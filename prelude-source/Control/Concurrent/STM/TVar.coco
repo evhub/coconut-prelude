@@ -2,9 +2,12 @@
 Control.Concurrent.STM.TVar: transactional variables.
 """
 
+import typing as T
 import threading as _threading
 
 from prelude.base.io import IO, unIO
+from prelude.base.types import Just
+from prelude.System.Mem.Weak import Weak, mkWeakPtr
 from prelude.Control.Monad.STM import (
     TVar,
     newTVar,
@@ -36,6 +39,13 @@ def registerDelay(microseconds: int) -> IO[TVar[bool]] =
     IO(() => _register_delay(microseconds))
 
 
+def mkWeakTVar[A](tvar: TVar[A], finalizer: IO[T.Any]) -> IO[Weak[TVar[A]]] =
+    """
+    mkWeakTVar :: TVar a -> IO () -> IO (Weak (TVar a))
+    """
+    mkWeakPtr(tvar, Just(finalizer))
+
+
 __all__ = [
     "TVar",
     "newTVar",
@@ -48,4 +58,5 @@ __all__ = [
     "stateTVar",
     "swapTVar",
     "registerDelay",
+    "mkWeakTVar",
 ]

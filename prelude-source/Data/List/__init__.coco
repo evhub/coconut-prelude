@@ -23,6 +23,7 @@ from prelude.base.types import (
     nothing,
     maybe,
 )
+from prelude.base.indexing import atMaybe  # NOQA (re-exported)
 from prelude.base.foldable import (
     toList,
     foldl,
@@ -170,16 +171,6 @@ def at[A](xs: A$[], n: int) -> A:
     if n < 0:
         raise IndexError("Prelude.!!: negative index")
     return xs$[n]
-
-
-def atMaybe[A](xs: A$[], n: int) -> Maybe[A]:
-    """
-    atMaybe :: [a] -> Int -> Maybe a
-    atMaybe = (!?)
-    """
-    if n < 0:
-        return nothing
-    return xs$[n : n + 1] |> map$(Just) |> next$(?, nothing)  # type: ignore
 
 
 # List transformations:

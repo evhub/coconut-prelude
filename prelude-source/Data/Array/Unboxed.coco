@@ -1,15 +1,17 @@
 """
-Data.Array.Unboxed: the same as Data.Array, since Python has no unboxed
-arrays; UArray is Array.
+Data.Array.Unboxed: the same as Data.Array.IArray, since Python has no
+unboxed arrays; UArray is Array.
 """
 
-from prelude.Data.Array import *  # NOQA (re-exported)
-from prelude.Data.Array import __all__ as _array_all
-from prelude.Data.Array import Array
+import prelude.Data.Array.IArray as _IArray
+from prelude.Data.Array.IArray import *  # NOQA (re-exported)
 
 
 #: data UArray i e
-UArray = Array
+UArray = _IArray.Array
 
 
-__all__ = ["UArray"] + _array_all
+__all__ = [
+    "UArray",
+]
+__all__.extend(_IArray.__all__)  # NOQA (re-exported; pyright reads this form)

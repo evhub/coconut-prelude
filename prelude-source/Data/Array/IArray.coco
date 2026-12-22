@@ -1,0 +1,87 @@
+"""
+Data.Array.IArray: the interface to immutable arrays. There is only one
+immutable array type here, Array, so this is Data.Array with a few more
+functions, including folds and traversals over an array's elements.
+"""
+
+import typing as T
+
+import prelude.Data.Array as _Array
+from prelude.Data.Array import *  # NOQA (re-exported)
+from prelude.Data.Array import Array, listArray, elems
+from prelude.Data.Ix import range_
+from prelude.base.foldable import traverse_, foldrM, foldlM
+from prelude.base.operators import operator !, operator !?  # NOQA (re-exported)
+
+IArray = Array
+
+
+def genArray[E](bnds: (T.Any; T.Any), func: T.Any -> E) -> Array[E] =
+    """
+    genArray :: Ix i => (i, i) -> (i -> e) -> a i e
+    -- the array whose element at i is func(i)
+    """
+    listArray(bnds, map(func, range_(bnds)))
+
+
+def foldrArray[E, B](func: (E, B) -> B, z: B, arr: Array[E]) -> B =
+    """
+    foldrArray :: Ix i => (e -> b -> b) -> b -> a i e -> b
+    """
+    reduce((acc, x) => func(x, acc), reversed(elems(arr)), z)
+
+
+def foldlArray[E, B](func: (B, E) -> B, z: B, arr: Array[E]) -> B =
+    """
+    foldlArray :: Ix i => (b -> e -> b) -> b -> a i e -> b
+    """
+    reduce(func, elems(arr), z)
+
+
+foldrArray_ = foldrArray  # foldrArray' (evaluation is already strict)
+foldlArray_ = foldlArray  # foldlArray'
+
+
+def traverseArray_[E](func: E -> T.Any, arr: Array[E]) -> T.Any =
+    """
+    traverseArray_ :: (Ix i, Applicative f) => (e -> f b) -> a i e -> f ()
+    """
+    traverse_(func, elems(arr))
+
+
+def forArray_[E](arr: Array[E], func: E -> T.Any) -> T.Any =
+    """
+    forArray_ :: (Ix i, Applicative f) => a i e -> (e -> f b) -> f ()
+    """
+    traverseArray_(func, arr)
+
+
+def foldlArrayM_[E](func: (T.Any, E) -> T.Any, z: T.Any, arr: Array[E]) -> T.Any =
+    """
+    foldlArrayM' :: (Ix i, Monad m) => (b -> e -> m b) -> b -> a i e -> m b
+    """
+    foldlM(func, z, elems(arr))
+
+
+def foldrArrayM_[E](func: (E, T.Any) -> T.Any, z: T.Any, arr: Array[E]) -> T.Any =
+    """
+    foldrArrayM' :: (Ix i, Monad m) => (e -> b -> m b) -> b -> a i e -> m b
+    """
+    foldrM(func, z, elems(arr))
+
+
+__all__ = [
+    "IArray",
+    "genArray",
+    "foldrArray",
+    "foldlArray",
+    "foldrArray_",
+    "foldlArray_",
+    "traverseArray_",
+    "forArray_",
+    "foldlArrayM_",
+    "foldrArrayM_",
+    (!).__name__,
+    (!?).__name__,
+]
+__all__.extend(_Array.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -311,6 +311,7 @@ from prelude.base.operators import (
     operator ++,
     operator !!,
     operator !?,
+    operator !,
     operator ^^,
 )  # NOQA (re-exported)
 
@@ -629,5 +630,6 @@ __all__ = [
     (++).__name__,
     (!!).__name__,
     (!?).__name__,
+    (!).__name__,
     (^^).__name__,
 ]

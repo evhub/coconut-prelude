@@ -1,0 +1,252 @@
+"""Tests for the newer parts of containers, array, stm, and deepseq (most of the examples are from their docs)."""
+
+import typing as T
+import io as _io
+
+import prelude.Control.Concurrent.STM.TArray as TA
+import prelude.Data.Array.IArray as A
+import prelude.Data.IntMap as IM
+import prelude.Data.IntSet as IS
+import prelude.Data.Map as M
+import prelude.Data.Map.Merge.Set.Strict as MSet
+import prelude.Data.Map.Merge.Strict as MM
+import prelude.Data.Sequence as Seq
+import prelude.Data.Set as S
+import prelude.Data.Set.Merge as SM
+from prelude import Just, Maybe, nothing, maybe, show, unIO, IO, toList, foldMap, seqM, \fmap, lt, eq
+from prelude import operator !, operator !?, operator !!
+from prelude.Control.Concurrent.STM import atomically, newTBQueueIO, newTVarIO, newTMVarIO
+from prelude.Control.Concurrent.STM.TBQueue import capacityTBQueue
+from prelude.Control.Concurrent.STM.TMVar import mkWeakTMVar
+from prelude.Control.Concurrent.STM.TVar import mkWeakTVar
+from prelude.Control.DeepSeq import rnf1, liftRnf, liftRnf2, Unit, operator <$!!>
+from prelude.Control.Monad.State import State, get, put, runState
+from prelude.Data.Array.IO import (
+    newListArray,
+    hGetArray,
+    hPutArray,
+    getElems,
+    foldlMArray_,
+    foldrMArrayM_,
+    mapMArrayM_,
+)
+from prelude.Data.Graph import bcc, buildG, NECyclicSCC, CyclicSCC, AcyclicSCC, flattenSCC1
+from prelude.Data.IORef import newIORef, readIORef, modifyIORef
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Semigroup import Arg
+from prelude.Data.Sequence import operator ><
+from prelude.Data.Tree import Node, PostOrder, unfoldTreeM, unfoldTreeM_BF, levels
+from prelude.System.Mem.Weak import deRefWeak
+from prelude.tests.helpers import raised
+
+
+def test_indexing_operators() -> None:
+    m = M.fromList([(1, "a"), (2, "b")])
+    arr = A.listArray((1, 3), "xyz")
+    assert (m ! 1, m !? 2, m !? 3) == ("a", Just("b"), nothing)
+    assert (arr ! 2, arr !? 3, arr !? 4) == ("y", Just("z"), nothing)
+    assert ([5, 6] ! 1, [5, 6] !! 1, [5, 6] !? 2, [5, 6] !? -1) == (6, 6, nothing, nothing)
+    assert (count() ! 10, Seq.fromList("ab") !? 0) == (10, Just("a"))
+    grid = A.listArray(((0, 0), (1, 1)), [1, 2, 3, 4])
+    assert (grid ! (1, 0), grid !? (1, 0), grid !? (2, 0)) == (3, Just(3), nothing)
+    assert "Map.!" in str(raised(=> m ! 3))
+    assert raised(=> [1] ! -1) `isinstance` IndexError
+
+
+def test_map_construction() -> None:
+    collect = (x, old) => maybe([x], ([x]).__add__, old)
+    assert M.fromListUpsert(collect, [(5, "a"), (5, "b"), (3, "c"), (3, "d"), (5, "e")]) == M.fromList(
+        [(3, ["d", "c"]), (5, ["e", "b", "a"])]
+    )
+    div6: int -> Maybe[int] = k => nothing if k == 0 else Just(6 // k)
+    assert M.fromSetA(div6, S.fromList([1, 2, 3, 4])) == Just(M.fromList([(1, 6), (2, 3), (3, 2), (4, 1)]))
+    assert M.fromSetA(div6, S.fromList([0, 1, 2])) == nothing
+    evens: int -> Maybe[str] = k => Just("a" * k) if k % 2 == 0 else nothing
+    assert M.fromSetMaybe(evens, S.fromList([1, 2, 3, 4])) == M.fromList([(2, "aa"), (4, "aaaa")])
+    assert M.fromSetMaybeA(k => Just(evens(k)), S.fromList([1, 2])) == Just(M.fromList([(2, "aa")]))
+    assert M.fromArgSet(S.fromList([Arg(3, "aaa"), Arg(5, "aaaaa")])) == M.fromList([(3, "aaa"), (5, "aaaaa")])
+    assert M.fromDescListWith((+), [(5, "a"), (5, "b"), (3, "b")]) == M.fromList([(3, "b"), (5, "ba")])
+
+
+def test_map_updates() -> None:
+    inc = n => maybe(1, (.+1), n)
+    m = M.fromList([("a", 1), ("c", 2)])
+    assert M.upsert(inc, "a", m) == M.fromList([("a", 2), ("c", 2)])
+    assert M.toList(M.upsert(inc, "b", m)) == [("a", 1), ("b", 1), ("c", 2)]
+    assert M.pop("a", m) == Just((1, M.fromList([("c", 2)]))) and M.pop("b", m) == nothing
+    diff = M.differenceWithKey(
+        (k, x, y) => Just(f"{k}:{x}|{y}") if x == "b" else nothing,
+        M.fromList([(5, "a"), (3, "b")]),
+        M.fromList([(5, "A"), (3, "B"), (10, "C")]),
+    )
+    assert diff == M.singleton(3, "3:b|B")
+    sym = M.symmetricDifference(M.fromList(zip([0, 2, 4, 6], "qbwo")), M.fromList(zip([0, 3, 6, 9], "erts")))
+    assert M.toList(sym) == [(2, "b"), (3, "r"), (4, "w"), (9, "s")]
+    assert (
+        M.traverseMaybeWithKey((k, x) => Just(Just(k) if x else nothing), M.fromList([(1, True), (2, False)]))
+        == Just(M.fromList([(1, 1)]))
+    )
+    assert M.filterKeys((.>4), M.fromList([(5, "a"), (3, "b")])) == M.singleton(5, "a")
+    assert M.mapAssocsMonotonic((k, x) => (k + 1, x * 2), M.fromList([(1, "a")])) == M.singleton(2, "aa")
+    assert M.isProperSubmapOfBy((<=), M.fromList([(1, 1)]), M.fromList([(1, 1), (2, 2)]))
+    assert not M.isProperSubmapOfBy((==), M.fromList([(1, 1)]), M.fromList([(1, 1)]))
+    assert M.valid(M.fromAscList([(5, "a"), (3, "b")])) and not M.valid({5: "a", 3: "b"})
+    assert IM.compareSize(IM.fromList([(1, 1)]), 2) == lt and IM.pop(1, IM.fromList([(1, 2)])) == Just((2, IM.empty))
+
+
+def test_sets() -> None:
+    evens, threes = S.fromList([0, 2, 4, 6]), S.fromList([0, 3, 6, 9])
+    assert S.symmetricDifference(evens, threes) == S.fromList([2, 3, 4, 9])
+    assert S.pop(2, evens) == Just(S.fromList([0, 4, 6])) and S.pop(1, evens) == nothing
+    assert S.intersections([evens, threes, {6, 7}]) == S.fromList([6])
+    both = S.Intersection(evens).__mappend__(S.Intersection(threes))
+    assert both == S.Intersection(S.fromList([0, 6]))
+    assert S.filterA(x => Just(x > 2), evens) == Just(S.fromList([4, 6]))
+    assert S.filterA(x => [True, False], {1}) == [S.fromList([1]), S.empty]
+    assert S.mapMaybe(x => Just(x // 2) if x else nothing, evens) == S.fromList([1, 2, 3])
+    assert IS.fromRange((3, 6)) == IS.fromList([3, 4, 5, 6]) and IS.fromRange((3, 2)) == IS.empty
+    assert IS.compareSize(IS.fromRange((1, 3)), 3) == eq and IS.deleteFindMin(IS.fromList([2, 1])) == (
+        1, IS.fromList([2])
+    )
+
+
+def test_merging_sets() -> None:
+    s1, s2 = S.fromList(range(2, 13, 2)), S.fromList([3, 6, 9, 12])
+    assert (
+        SM.merge(SM.filterMissing((==)$(2)), SM.filterMissing((==)$(3)), SM.filterMatched((==)$(6)), s1, s2)
+        == S.fromList([2, 3, 6])
+    )
+    assert SM.merge(SM.dropMissing, SM.preserveMissing, SM.dropMatched, s1, s2) == S.difference(s2, s1)
+    seen = unIO(newIORef([]))
+    keep = k => modifyIORef(seen, (. + [k])).__fmap__(=> k % 3 == 0)
+    assert (
+        unIO(SM.mergeA(SM.filterAMissing(keep), SM.dropMissing, SM.filterAMatched(keep), {4, 9, 6}, {6, 1}))
+        == S.fromList([6, 9])
+    )
+    assert unIO(readIORef(seen)) == [4, 6, 9]
+    assert SM.runWhenMissing(SM.filterAMissing(x => Just(x > 1)), 1) == Just(False)
+    m = M.fromList([(1, "a"), (2, "b")])
+    assert MSet.merge(MSet.dropMissing, MSet.generateMissingSet(show), MSet.preserveMatched, m, {2, 3}) == M.fromList(
+        [(2, "b"), (3, "3")]
+    )
+    assert MSet.mergeA(MSet.preserveMissing, MSet.generateAMissingSet(k => Just("new")), MSet.traverseMatched((k, x) => Just(x * k)), m, {2, 3}) == Just(
+        M.fromList([(1, "a"), (2, "bb"), (3, "new")])
+    )
+
+
+def test_merge_tactics() -> None:
+    m1, m2 = M.fromList([(1, 1), (2, 2)]), M.fromList([(2, 10), (3, 30)])
+    add = MM.zipWithMatched((k, x, y) => x + y)
+    assert MM.merge(MM.preserveMissing, fmap((.+1), MM.preserveMissing), fmap((-), add), m1, m2) == M.fromList(
+        [(1, 1), (2, -12), (3, 31)]
+    )
+    assert MM.merge(MM.preserveMissing, MM.preserveMissing, MM.dropMatched, m1, m2) == M.symmetricDifference(m1, m2)
+    assert (
+        MM.merge(
+            MM.lmapWhenMissing((.*2), MM.preserveMissing),
+            MM.dropMissing,
+            MM.contramapFirstWhenMatched((.*3), MM.contramapSecondWhenMatched((-), add)),
+            m1,
+            m2,
+        )
+        == M.fromList([(1, 2), (2, -4)])
+    )
+    halves = MM.whenMissing((k, x) => Just(Just(x // 2) if x % 2 == 0 else nothing))
+    assert (
+        MM.mergeA(
+            MM.mapWhenMissing(show, halves), MM.dropMissing, MM.dropMatched, M.fromList([(1, 4), (2, 5)]), M.empty
+        )
+        == Just(M.fromList([(1, "2")]))
+    )
+
+
+def test_sequences() -> None:
+    s = Seq.fromList(range(5))
+    assert (Seq.takeR(2, s), Seq.dropR(2, s)) == (Seq.Seq(3, 4), Seq.Seq(0, 1, 2)) == Seq.splitAtR(2, s)[::-1]
+    assert (Seq.takeR(-1, s), Seq.dropR(9, s), Seq.takeR(9, s)) == (Seq.empty, Seq.empty, s)
+    assert Seq.Seq(1) >< Seq.Seq(2, 3) == Seq.Seq(1, 2, 3)
+    assert Seq.mapMaybe(x => Just(-x) if x > 2 else nothing, s) == Seq.Seq(-3, -4)
+    assert Seq.zipWith4((a, b, c, d) => a + b + c + d, s, s, s, Seq.Seq(1, 1)) == Seq.Seq(1, 4)
+    assert Seq.fromArray(A.listArray((1, 2), "ab")) == Seq.Seq("a", "b")
+    assert Seq.unstableSortOn(len, Seq.Seq("alligator", "monkey", "zebra")) == Seq.Seq("zebra", "monkey", "alligator")
+
+
+def numbered(depth: int) -> State[int, (int; T.List[int])] =
+    """Labels a node with the order it was reached in."""
+    get.__bind__(n => put(n + 1).__fmap__(=> (n, [depth - 1] * 2 if depth else [])))
+
+
+def test_trees() -> None:
+    deep, broad = (runState(build(numbered, 2), 0) for build in (unfoldTreeM, unfoldTreeM_BF))
+    assert levels(deep[0]) == [[0], [1, 4], [2, 3, 5, 6]]
+    assert levels(broad[0]) == [[0], [1, 2], [3, 4, 5, 6]] and broad[1] == 7
+    tree = Node(1, [Node(2, [Node(3)]), Node(4)])
+    assert toList(PostOrder(tree)) == [3, 2, 4, 1]
+    seen = unIO(newIORef([]))
+    visit = x => modifyIORef(seen, (. + [x])).__fmap__(=> x * 2)
+    assert unIO(PostOrder(tree).__traverse__(visit)) == PostOrder(fmap((.*2), tree))
+    assert unIO(readIORef(seen)) == [3, 2, 4, 1]
+
+
+def undirected(bounds: (int; int), edges: (int; int)[]) -> T.Any = buildG(bounds, [e for v, w in edges for e in ((v, w), (w, v))])
+
+
+def test_biconnected_components() -> None:
+    # two triangles that share vertex 2, and an edge hanging off vertex 4
+    g = undirected((0, 6), [(0, 1), (1, 2), (2, 0), (2, 3), (3, 4), (4, 2), (4, 5)])
+    trees = bcc(g)
+    comps = [sorted(vs) for t in trees for vs in toList(t)]
+    assert sorted(comps) == [[0, 1, 2], [2, 3, 4], [4, 5]]
+    assert len(trees) == 1 and sorted(trees[0].rootLabel) == [0, 1, 2]
+    # a long path is a component per edge (and doesn't overflow the stack)
+    path = undirected((0, 3000), [(n, n + 1) for n in range(3000)])
+    assert sum(len(list(toList(t))) for t in bcc(path)) == 3000
+    assert NECyclicSCC(NonEmpty(1, [2])) == CyclicSCC([1, 2])
+    assert flattenSCC1(CyclicSCC([1, 2])) == NonEmpty(1, [2]) and flattenSCC1(AcyclicSCC(3)) == NonEmpty(3, [])
+
+
+def test_arrays() -> None:
+    squares = A.genArray((1, 4), (.**2))
+    assert A.elems(squares) == [1, 4, 9, 16]
+    assert A.foldrArray((-), 0, squares) == 1 - (4 - (9 - 16)) and A.foldlArray((-), 0, squares) == -30
+    assert A.foldlArrayM_((acc, x) => Just(acc + x) if x < 10 else nothing, 0, squares) == nothing
+    assert A.traverseArray_(x => Just(x), squares) == Just(())
+    arr = unIO(newListArray((0, 3), [1, 2, 3, 4]))
+    assert unIO(foldlMArray_((+), 0, arr)) == 10
+    total = unIO(newIORef(0))
+    unIO(mapMArrayM_(x => modifyIORef(total, (.+x)), arr))
+    assert unIO(readIORef(total)) == 10
+    assert unIO(foldrMArrayM_((x, acc) => IO.__pure__(acc + [x]), [], arr)) == [4, 3, 2, 1]
+    out = _io.BytesIO()
+    unIO(hPutArray(out, arr, 3))
+    assert out.getvalue() == b"\x01\x02\x03"
+    assert unIO(hGetArray(_io.BytesIO(b"\xff\xfe"), arr, 4)) == 2
+    assert unIO(getElems(arr)) == [255, 254, 3, 4]
+
+
+def test_stm_arrays() -> None:
+    arr = unIO(atomically(TA.newListArray((1, 3), [1, 2, 3])))
+    unIO(atomically(TA.writeArray(arr, 1, 10) `seqM` TA.modifyArray(arr, 3, (.*2))))
+    assert unIO(atomically(TA.getElems(arr))) == [10, 2, 6]
+    assert unIO(atomically(TA.getAssocs(arr))) == [(1, 10), (2, 2), (3, 6)]
+    assert unIO(atomically(TA.freeze(arr))) == A.listArray((1, 3), [10, 2, 6])
+    unset = unIO(atomically(TA.newArray_((0, 1))))
+    assert "undefined array element" in str(raised(=> unIO(atomically(TA.readArray(unset, 0)))))
+    # a transaction that fails changes nothing
+    raised(=> unIO(atomically(TA.writeArray(arr, 1, 0) `seqM` TA.writeArray(arr, 9, 0))))
+    assert unIO(atomically(TA.readArray(arr, 1))) == 10
+    assert capacityTBQueue(unIO(newTBQueueIO(5))) == 5
+    tvar, tmvar = unIO(newTVarIO(1)), unIO(newTMVarIO(1))
+    assert unIO(deRefWeak(unIO(mkWeakTVar(tvar, IO.__pure__(()))))) == Just(tvar)
+    assert unIO(deRefWeak(unIO(mkWeakTMVar(tmvar, IO.__pure__(()))))) == Just(tmvar)
+
+
+def test_deepseq() -> None:
+    log: T.List[T.Any] = []
+    liftRnf(log.append, Just(1))
+    liftRnf2(log.append, (x => log.append(-x)), (1, 2))
+    assert log == [1, 1, -2]
+    assert rnf1([map(log.append, [5])]) is None and log[-1] == 5
+    assert foldMap(const(Unit()), [1, 2]) == Unit()
+    # <$!!> maps over a dict's values, as the prelude's fmap does
+    assert ((x => map((.+1), x)) <$!!> {"a": [1]}) == {"a": [2]}

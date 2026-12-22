@@ -127,6 +127,13 @@ def isFullTBQueue(q: TBQueue[T.Any]) -> STM[bool] =
     readTVar(q.size) |> fmap$(.>=q.capacity)
 
 
+def capacityTBQueue(q: TBQueue[T.Any]) -> int =
+    """
+    capacityTBQueue :: TBQueue a -> Natural
+    """
+    q.capacity
+
+
 __all__ = [
     "TBQueue",
     "newTBQueue",
@@ -141,4 +148,5 @@ __all__ = [
     "lengthTBQueue",
     "isEmptyTBQueue",
     "isFullTBQueue",
+    "capacityTBQueue",
 ]

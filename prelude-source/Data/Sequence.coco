@@ -6,8 +6,9 @@ Seq is itself the tuple of its elements: Seq(1, 2, 3) has length 3, can
 be indexed and sliced, and matches patterns like Seq(x, *rest). It is
 shown as "fromList [1,2,3]".
 
-Haskell's x <| s, s |> x, and s >< t (Coconut uses <| and |> for pipes)
-are cons(x, s), snoc(s, x), and append(s, t) (or s <> t). Haskell's Seq is
+Haskell's x <| s and s |> x (Coconut uses <| and |> for pipes) are
+cons(x, s) and snoc(s, x), and the patterns x :<| s, s :|> x, and Empty are
+Seq(x, *s), Seq(*s, x), and Seq(). Haskell's Seq is
 a finger tree; this one is a tuple, so operations at the ends copy it.
 """
 
@@ -19,6 +20,7 @@ from prelude.base.classes import \fmap, Monadic, mconcat
 from prelude.base.foldable import traverse
 from prelude.base.show import showsPrec
 from prelude.Data.List import sortBy as _list_sortBy, unfoldr as _list_unfoldr
+from prelude.Data.Array import Array, elems
 import prelude.Data.List as _L
 
 
@@ -142,6 +144,11 @@ def append(s: Seq[A], t: Seq[A]) -> Seq[A] =
     Seq(*s, *t)
 
 
+operator ><
+
+(><) = append
+
+
 def null(s: Seq[T.Any]) -> bool =
     """
     null :: Seq a -> Bool
@@ -240,6 +247,29 @@ def splitAt(n: int, s: Seq[A]) -> (Seq[A]; Seq[A]) =
     (take(n, s), drop(n, s))
 
 
+def takeR(n: int, s: Seq[A]) -> Seq[A] =
+    """
+    takeR :: Int -> Seq a -> Seq a
+    -- the last n elements
+    """
+    drop(len(s) - max(n, 0), s)
+
+
+def dropR(n: int, s: Seq[A]) -> Seq[A] =
+    """
+    dropR :: Int -> Seq a -> Seq a
+    -- all but the last n elements
+    """
+    take(len(s) - max(n, 0), s)
+
+
+def splitAtR(n: int, s: Seq[A]) -> (Seq[A]; Seq[A]) =
+    """
+    splitAtR :: Int -> Seq a -> (Seq a, Seq a)
+    """
+    (dropR(n, s), takeR(n, s))
+
+
 def chunksOf(n: int, s: Seq[A]) -> Seq[Seq[A]] =
     """
     chunksOf :: Int -> Seq a -> Seq (Seq a)
@@ -297,6 +327,13 @@ def filter_(pred: A -> bool, s: Seq[A]) -> Seq[A] =
     filter :: (a -> Bool) -> Seq a -> Seq a
     """
     Seq(*_builtins.filter(pred, s))
+
+
+def mapMaybe(func: A -> Maybe[B], s: Seq[A]) -> Seq[B] =
+    """
+    mapMaybe :: (a -> Maybe b) -> Seq a -> Seq b
+    """
+    Seq(*(y.x for y in map(func, s) if y `isinstance` Just))
 
 
 def partition(pred: A -> bool, s: Seq[A]) -> (Seq[A]; Seq[A]) =
@@ -418,6 +455,7 @@ def sortOn(key: A -> T.Any, s: Seq[A]) -> Seq[A] =
 
 unstableSort = sort
 unstableSortBy = sortBy
+unstableSortOn = sortOn
 
 
 def zip_(s: Seq[A], t: Seq[B]) -> Seq[(A; B)] =
@@ -568,6 +606,29 @@ def zipWith3(func: (A, B, T.Any) -> T.Any, s: Seq[A], t: Seq[B], u: Seq[T.Any]) 
     Seq(*map(func, s, t, u))
 
 
+def zip4(s: Seq[A], t: Seq[B], u: Seq[T.Any], v: Seq[T.Any]) -> Seq[(A; B; T.Any; T.Any)] =
+    """
+    zip4 :: Seq a -> Seq b -> Seq c -> Seq d -> Seq (a, b, c, d)
+    """
+    Seq(*zip(s, t, u, v))
+
+
+def zipWith4(
+    func: (A, B, T.Any, T.Any) -> T.Any, s: Seq[A], t: Seq[B], u: Seq[T.Any], v: Seq[T.Any]
+) -> Seq[T.Any] =
+    """
+    zipWith4 :: (a -> b -> c -> d -> e) -> Seq a -> Seq b -> Seq c -> Seq d -> Seq e
+    """
+    Seq(*map(func, s, t, u, v))
+
+
+def fromArray(arr: Array[A]) -> Seq[A] =
+    """
+    fromArray :: Ix i => Array i a -> Seq a
+    """
+    fromList(elems(arr))
+
+
 def unzipWith(func: A -> (T.Any; T.Any), s: Seq[A]) -> (Seq[T.Any]; Seq[T.Any]) =
     """
     unzipWith :: (a -> (b, c)) -> Seq a -> (Seq b, Seq c)
@@ -654,4 +715,13 @@ __all__ = [
     "zip3",
     "zipWith3",
     "unzipWith",
+    "takeR",
+    "dropR",
+    "splitAtR",
+    "mapMaybe",
+    "unstableSortOn",
+    "zip4",
+    "zipWith4",
+    "fromArray",
+    (><).__name__,
 ]

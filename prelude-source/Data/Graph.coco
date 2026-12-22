@@ -11,7 +11,8 @@ from prelude.base.classes import \fmap
 from prelude.base.foldable import traverse
 from prelude.base.types import Maybe, Unit, Just, nothing
 from prelude.Data.Array import Array, accumArray, bounds, indices, assocs, index, listArray
-from prelude.Data.Tree import Node, \flatten, postorder
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Tree import Node, Tree, Forest, rootLabel, subForest, foldTree, \flatten, preorder, postorder  # NOQA (re-exported)
 
 
 Vertex = int
@@ -56,6 +57,22 @@ def flattenSCC[A](scc: SCC[A]) -> T.List[A]:
             return [v]
         case CyclicSCC(vs):
             return list(vs)
+
+
+def flattenSCC1[A](scc: SCC[A]) -> NonEmpty[A] =
+    """
+    flattenSCC1 :: SCC vertex -> NonEmpty vertex
+    """
+    NonEmpty(vs[0], vs[1:]) where:
+        vs = flattenSCC(scc)
+
+
+def NECyclicSCC[A](vs: NonEmpty[A]) -> SCC[A] =
+    """
+    NECyclicSCC :: NonEmpty vertex -> SCC vertex
+    -- CyclicSCC, from a NonEmpty (which newer versions of containers use)
+    """
+    CyclicSCC([vs.head, *vs.tail])
 
 
 def flattenSCCs[A](sccs: SCC[A]$[]) -> T.List[A] =
@@ -244,6 +261,39 @@ def components(g: Array[T.List[int]]) -> T.List[Node[int]] =
     dff(buildG(bounds(g), edges(g) + [(w, v) for v, w in edges(g)]))
 
 
+def bcc(g: Array[T.List[int]]) -> T.List[Node[T.List[int]]] =
+    """
+    bcc :: Graph -> [Tree [Vertex]]
+    -- the biconnected components of an undirected graph (one with an edge
+    --  each way): the vertices of each, in trees where a component is
+    --  below the one it shares a vertex with
+    """
+    [
+        Node([root.rootLabel, *vs], comps)
+        for root in forest
+        for _, vs, comps in map(foldTree$(_bicomponents$(g, number)), root.subForest)
+    ] where:
+        forest = dff(g)
+        number = {t.rootLabel: n for n, t in enumerate(t for root in forest for t in preorder(root))}
+
+
+#: how far up the search tree a subtree's edges reach, the vertices of it
+#:  that are in the same component as its parent, and the components below that
+type _Bicomp = (int; T.List[int]; T.List[Node[T.List[int]]])
+
+
+def _bicomponents(g: Array[T.List[int]], number: T.Dict[int, int], v: int, children: T.List[_Bicomp]) -> _Bicomp =
+    (low, [v] + above, below) where:
+        here = number[v]
+        low = min([here] + [number[w] for w in index(g, v)] + [child_low for child_low, _, _ in children])
+        above = [w for child_low, ws, _ in children if child_low < here for w in ws]
+        below = [
+            comp
+            for child_low, ws, comps in children
+            for comp in (comps if child_low < here else [Node([v] + ws, comps)])
+        ]
+
+
 def scc(g: Array[T.List[int]]) -> T.List[Node[int]] =
     """
     scc :: Graph -> [Tree Vertex]
@@ -326,4 +376,13 @@ __all__ = [
     "path",
     "stronglyConnCompR",
     "stronglyConnComp",
+    "NECyclicSCC",
+    "flattenSCC1",
+    "bcc",
+    "Tree",
+    "Forest",
+    "Node",
+    "rootLabel",
+    "subForest",
+    "foldTree",
 ]

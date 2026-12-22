@@ -1,0 +1,188 @@
+"""
+Data.Map.Merge.Set.Strict: merging a Map with a Set into a Map, with
+tactics as in Data.Map.Merge.Strict: one for the keys only in the map, one
+for the keys only in the set, and one for the keys in both.
+
+    # give every key in the set a value, keeping the ones the map has
+    merge(dropMissing, generateMissingSet(const(0)), preserveMatched, m, s)
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.base.classes import \fmap
+from prelude.Data.Map import fromSet
+import prelude.Data.Map.Merge.Strict as _M
+from prelude.Data.Map.Merge.Strict import (  # NOQA (re-exported)
+    WhenMissing,
+    WhenMatched,
+    dropMissing,
+    preserveMissing,
+    mapMissing,
+    filterMissing,
+    mapMaybeMissing,
+    filterAMissing,
+    traverseMissing,
+    traverseMaybeMissing,
+    whenMissing,
+    dropMatched,
+)
+
+type _Map = T.Mapping[T.Any, T.Any]
+
+#: a tactic for keys that are only in the set, whose run takes the key and ()
+type WhenMissingSet = WhenMissing
+type SimpleWhenMissing = WhenMissing
+type SimpleWhenMissingSet = WhenMissing
+type SimpleWhenMatched = WhenMatched
+
+
+# Tactics for keys only in the set:
+
+#: dropMissingSet :: Applicative f => WhenMissingSet f k y
+dropMissingSet: WhenMissing = dropMissing
+
+
+def generateMissingSet(func: T.Any -> T.Any) -> WhenMissing =
+    """
+    generateMissingSet :: Applicative f => (k -> y) -> WhenMissingSet f k y
+    """
+    WhenMissing((k, _) => Just(func(k)), False)
+
+
+def generateMaybeMissingSet(func: T.Any -> Maybe) -> WhenMissing =
+    """
+    generateMaybeMissingSet :: Applicative f => (k -> Maybe y) -> WhenMissingSet f k y
+    """
+    WhenMissing((k, _) => func(k), False)
+
+
+def generateAMissingSet(func: T.Any -> T.Any) -> WhenMissing =
+    """
+    generateAMissingSet :: Applicative f => (k -> f y) -> WhenMissingSet f k y
+    """
+    WhenMissing((k, _) => fmap(Just, func(k)), True)
+
+
+def generateMaybeAMissingSet(func: T.Any -> T.Any) -> WhenMissing =
+    """
+    generateMaybeAMissingSet :: (k -> f (Maybe y)) -> WhenMissingSet f k y
+    """
+    WhenMissing((k, _) => func(k), True)
+
+
+# Tactics for keys in both:
+
+#: preserveMatched :: Applicative f => WhenMatched f k x x
+preserveMatched: WhenMatched = WhenMatched((k, x, _) => Just(x), False)
+
+
+def filterMatched(pred: (T.Any, T.Any) -> bool) -> WhenMatched =
+    """
+    filterMatched :: Applicative f => (k -> x -> Bool) -> WhenMatched f k x x
+    """
+    WhenMatched((k, x, _) => Just(x) if pred(k, x) else nothing, False)
+
+
+def mapMatched(func: (T.Any, T.Any) -> T.Any) -> WhenMatched =
+    """
+    mapMatched :: Applicative f => (k -> x -> y) -> WhenMatched f k x y
+    """
+    WhenMatched((k, x, _) => Just(func(k, x)), False)
+
+
+def mapMaybeMatched(func: (T.Any, T.Any) -> Maybe) -> WhenMatched =
+    """
+    mapMaybeMatched :: Applicative f => (k -> x -> Maybe y) -> WhenMatched f k x y
+    """
+    WhenMatched((k, x, _) => func(k, x), False)
+
+
+def filterAMatched(pred: (T.Any, T.Any) -> T.Any) -> WhenMatched =
+    """
+    filterAMatched :: Applicative f => (k -> x -> f Bool) -> WhenMatched f k x x
+    """
+    WhenMatched((k, x, _) => fmap(keep => Just(x) if keep else nothing, pred(k, x)), True)
+
+
+def traverseMatched(func: (T.Any, T.Any) -> T.Any) -> WhenMatched =
+    """
+    traverseMatched :: Applicative f => (k -> x -> f y) -> WhenMatched f k x y
+    """
+    WhenMatched((k, x, _) => fmap(Just, func(k, x)), True)
+
+
+def traverseMaybeMatched(func: (T.Any, T.Any) -> T.Any) -> WhenMatched =
+    """
+    traverseMaybeMatched :: (k -> x -> f (Maybe y)) -> WhenMatched f k x y
+    """
+    WhenMatched((k, x, _) => func(k, x), True)
+
+
+# Running merges:
+
+
+def merge(only_map: WhenMissing, only_set: WhenMissing, both: WhenMatched, m: _Map, s: T.AbstractSet[T.Any]) -> _Map =
+    """
+    merge :: Ord k => SimpleWhenMissing k a b -> SimpleWhenMissingSet k b -> SimpleWhenMatched k a b -> Map k a -> Set k -> Map k b
+    """
+    _M.merge(only_map, only_set, both, m, fromSet(const(()), s))
+
+
+def mergeA(
+    only_map: WhenMissing, only_set: WhenMissing, both: WhenMatched, m: _Map, s: T.AbstractSet[T.Any]
+) -> T.Any =
+    """
+    mergeA :: (Applicative f, Ord k) => WhenMissing f k a b -> WhenMissingSet f k b -> WhenMatched f k a b -> Map k a -> Set k -> f (Map k b)
+    """
+    _M.mergeA(only_map, only_set, both, m, fromSet(const(()), s))
+
+
+def runWhenMatched(tactic: WhenMatched, k: T.Any, x: T.Any) -> T.Any =
+    """
+    runWhenMatched :: WhenMatched f k x y -> k -> x -> f (Maybe y)
+    """
+    _M.runWhenMatched(tactic, k, x, ())
+
+
+def runWhenMissingSet(tactic: WhenMissing, k: T.Any) -> T.Any =
+    """
+    runWhenMissingSet :: WhenMissingSet f k y -> k -> f (Maybe y)
+    """
+    _M.runWhenMissing(tactic, k, ())
+
+
+__all__ = [
+    "WhenMissing",
+    "WhenMissingSet",
+    "WhenMatched",
+    "SimpleWhenMissing",
+    "SimpleWhenMissingSet",
+    "SimpleWhenMatched",
+    "dropMissing",
+    "preserveMissing",
+    "mapMissing",
+    "filterMissing",
+    "mapMaybeMissing",
+    "filterAMissing",
+    "traverseMissing",
+    "traverseMaybeMissing",
+    "whenMissing",
+    "dropMissingSet",
+    "generateMissingSet",
+    "generateMaybeMissingSet",
+    "generateAMissingSet",
+    "generateMaybeAMissingSet",
+    "dropMatched",
+    "preserveMatched",
+    "filterMatched",
+    "mapMatched",
+    "mapMaybeMatched",
+    "filterAMatched",
+    "traverseMatched",
+    "traverseMaybeMatched",
+    "merge",
+    "mergeA",
+    "runWhenMatched",
+    "runWhenMissingSet",
+]

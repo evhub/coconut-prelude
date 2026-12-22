@@ -82,7 +82,7 @@ class TVar[A]:
     data TVar a
     -- a transactional variable; TVars compare and hash by identity
     """
-    __slots__ = ("_value",)
+    __slots__ = ("_value", "__weakref__")
 
     def __init__(self, value: A) -> None:
         self._value = value  # NOQA (initialization)

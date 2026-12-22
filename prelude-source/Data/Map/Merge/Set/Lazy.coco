@@ -1,0 +1,7 @@
+"""
+Data.Map.Merge.Set.Lazy: the same as Data.Map.Merge.Set.Strict, since
+Python is strict.
+"""
+
+from prelude.Data.Map.Merge.Set.Strict import *  # NOQA (re-exported)
+from prelude.Data.Map.Merge.Set.Strict import __all__  # NOQA (re-exported)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1923d23e
+# __coconut_hash__ = 0x39c35bfe
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Data/IntSet.coco by the Coconut compiler; edit that file rather than this one.
@@ -82,57 +82,46 @@ else:
 
 
 
-from prelude.Data.Set import Set  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import empty  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import singleton  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import fromList  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import fromAscList  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import fromDistinctAscList  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import insert  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import delete  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import member  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import notMember  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import size  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import null  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import isSubsetOf  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import isProperSubsetOf  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import disjoint  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import union  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import unions  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import difference  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import intersection  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import cartesianProduct  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import powerSet  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import filter  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import partition  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import split  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import splitMember  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import map  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import foldr  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import foldl  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import toList  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import elems  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import toAscList  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import toDescList  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import lookupMin  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import lookupMax  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import findMin  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import findMax  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import deleteMin  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import deleteMax  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import minView  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import maxView  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import lookupLT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import lookupGT  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import lookupLE  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import lookupGE  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import elemAt  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import findIndex  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.Data.Set import lookupIndex  # NOQA (re-exported)  #7 (line in Coconut source)
+if TYPE_CHECKING:  #7 (line in Coconut source)
+    import typing as T  #7 (line in Coconut source)
+else:  #7 (line in Coconut source)
+    try:  #7 (line in Coconut source)
+        T = _coconut.typing  #7 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+
+import prelude.Data.Set as _Set  #9 (line in Coconut source)
+from prelude.Data.Set import *  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.base.types import Ordering  #11 (line in Coconut source)
+from prelude.base.types import compare  #11 (line in Coconut source)
 
 
-IntSet = Set  #58 (line in Coconut source)
-Key = int  #59 (line in Coconut source)
+IntSet = _Set.Set  #14 (line in Coconut source)
+Key = int  #15 (line in Coconut source)
 
 
-__all__ = ["IntSet", "Key", "Set", "empty", "singleton", "fromList", "fromAscList", "fromDistinctAscList", "insert", "delete", "member", "notMember", "size", "null", "isSubsetOf", "isProperSubsetOf", "disjoint", "union", "unions", "difference", "intersection", "cartesianProduct", "powerSet", "filter", "partition", "split", "splitMember", "map", "foldr", "foldl", "toList", "elems", "toAscList", "toDescList", "lookupMin", "lookupMax", "findMin", "findMax", "deleteMin", "deleteMax", "minView", "maxView", "lookupLT", "lookupGT", "lookupLE", "lookupGE", "elemAt", "findIndex", "lookupIndex"]  #62 (line in Coconut source)
+@_coconut_tco  #18 (line in Coconut source)
+def fromRange(bounds: (_coconut.typing.Tuple[int, int])) -> T.FrozenSet[int]:  #18 (line in Coconut source)
+    """
+    fromRange :: (Key, Key) -> IntSet
+    -- fromRange((low, high)) is {low..high}
+    """  #22 (line in Coconut source)
+    return _coconut_tail_call_of(frozenset)(range(bounds[0], bounds[1] + 1))  #23 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRange)  #18 (line in Coconut source)
+
+
+@_coconut_tco  #26 (line in Coconut source)
+def compareSize(s: T.AbstractSet[int], n: int) -> Ordering:  #26 (line in Coconut source)
+    """
+    compareSize :: IntSet -> Int -> Ordering
+    """  #29 (line in Coconut source)
+    return _coconut_tail_call_of(compare)(len(s), n)  #30 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareSize)  #26 (line in Coconut source)
+
+
+__all__ = ["IntSet", "Key", "fromRange", "compareSize"]  #33 (line in Coconut source)
+__all__.extend(_Set.__all__)  # NOQA (re-exported; pyright reads this form)  #39 (line in Coconut source)

@@ -12,7 +12,7 @@ import typing as T
 
 from prelude.base.io import IO, asIO
 from prelude.base.types import Unit
-from prelude.base.foldable import traverse
+from prelude.base.foldable import traverse, mapM_, foldrM, foldlM
 from prelude.Data.Array import Array, _unset, _defined
 from prelude.Data.Ix import range_, rangeSize, index as ix_index
 
@@ -37,6 +37,14 @@ class MArray[I, E]:
 def _store(arr: MArray, i: T.Any, x: T.Any) -> tuple:
     arr._elems[ix_index(arr.arrBounds, i)] = x  # NOQA (mutable arrays are mutable by design)
     return ()
+
+
+def _store_from(arr: MArray, xs: T.Any[]) -> int:
+    """Overwrites the start of arr with xs, and returns how many elements that is."""
+    if len(xs) > len(arr._elems):
+        raise IndexError("the array is too small to hold that many elements")
+    arr._elems[: len(xs)] = xs  # NOQA (mutable arrays are mutable by design)
+    return len(xs)
 
 
 def newArray[I, E](bnds: (I; I), x: E) -> IO[MArray[I, E]] =
@@ -163,6 +171,51 @@ def mapIndices[I, J, E](bnds: (I; I), func: I -> J, arr: MArray[J, E]) -> IO[MAr
     IO(() => MArray(bnds, [arr._elems[ix_index(arr.arrBounds, func(i))] for i in range_(bnds)]))
 
 
+# Folds over an array's elements, all of which read the whole array first:
+
+
+def foldlMArray_[E, B](func: (B, E) -> B, z: B, arr: MArray[T.Any, E]) -> IO[B] =
+    """
+    foldlMArray' :: (MArray a e m, Ix i) => (b -> e -> b) -> b -> a i e -> m b
+    """
+    getElems(arr).__fmap__(xs => reduce(func, xs, z))
+
+
+def foldrMArray_[E, B](func: (E, B) -> B, z: B, arr: MArray[T.Any, E]) -> IO[B] =
+    """
+    foldrMArray' :: (MArray a e m, Ix i) => (e -> b -> b) -> b -> a i e -> m b
+    """
+    getElems(arr).__fmap__(xs => reduce((acc, x) => func(x, acc), reversed(xs), z))
+
+
+def mapMArrayM_[E](func: E -> IO[T.Any], arr: MArray[T.Any, E]) -> IO[Unit] =
+    """
+    mapMArrayM_ :: (MArray a e m, Ix i) => (e -> m b) -> a i e -> m ()
+    """
+    getElems(arr).__bind__(xs => asIO(mapM_(func, xs)))
+
+
+def forMArrayM_[E](arr: MArray[T.Any, E], func: E -> IO[T.Any]) -> IO[Unit] =
+    """
+    forMArrayM_ :: (MArray a e m, Ix i) => a i e -> (e -> m b) -> m ()
+    """
+    mapMArrayM_(func, arr)
+
+
+def foldlMArrayM_[E, B](func: (B, E) -> IO[B], z: B, arr: MArray[T.Any, E]) -> IO[B] =
+    """
+    foldlMArrayM' :: (MArray a e m, Ix i) => (b -> e -> m b) -> b -> a i e -> m b
+    """
+    getElems(arr).__bind__(xs => asIO(foldlM(func, z, xs)))
+
+
+def foldrMArrayM_[E, B](func: (E, B) -> IO[B], z: B, arr: MArray[T.Any, E]) -> IO[B] =
+    """
+    foldrMArrayM' :: (MArray a e m, Ix i) => (e -> b -> m b) -> b -> a i e -> m b
+    """
+    getElems(arr).__bind__(xs => asIO(foldrM(func, z, xs)))
+
+
 __all__ = [
     "MArray",
     "newArray",
@@ -183,4 +236,10 @@ __all__ = [
     "unsafeThaw",
     "mapArray",
     "mapIndices",
+    "foldlMArray_",
+    "foldrMArray_",
+    "mapMArrayM_",
+    "forMArrayM_",
+    "foldlMArrayM_",
+    "foldrMArrayM_",
 ]

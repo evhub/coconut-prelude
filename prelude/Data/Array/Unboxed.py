@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b4a6321
+# __coconut_hash__ = 0x6e87bc18
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/Array/Unboxed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Data.Array.Unboxed: the same as Data.Array, since Python has no unboxed
-arrays; UArray is Array.
+Data.Array.Unboxed: the same as Data.Array.IArray, since Python has no
+unboxed arrays; UArray is Array.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -81,13 +81,13 @@ else:
 
 
 
-from prelude.Data.Array import *  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array import __all__ as _array_all  #7 (line in Coconut source)
-from prelude.Data.Array import Array  #8 (line in Coconut source)
+import prelude.Data.Array.IArray as _IArray  #6 (line in Coconut source)
+from prelude.Data.Array.IArray import *  # NOQA (re-exported)  #7 (line in Coconut source)
 
 
 #: data UArray i e
-UArray = Array  #12 (line in Coconut source)
+UArray = _IArray.Array  #11 (line in Coconut source)
 
 
-__all__ = ["UArray",] + _array_all  #15 (line in Coconut source)
+__all__ = ["UArray",]  #14 (line in Coconut source)
+__all__.extend(_IArray.__all__)  # NOQA (re-exported; pyright reads this form)  #17 (line in Coconut source)

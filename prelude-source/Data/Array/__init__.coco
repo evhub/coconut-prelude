@@ -2,7 +2,8 @@
 Data.Array: immutable boxed arrays indexed by any Ix type (ints, chars,
 tuples of them, ...).
 
-Haskell's (!) is index and (//) is update (Python has no such operators).
+Haskell's (!) is index or the operator ! (from prelude import operator !),
+and (//) is update (Coconut already uses it for floor division).
 An Array is a Functor, Foldable (over its elements), and Traversable.
 Elements that array or listArray leave unset raise ErrorCall when read.
 """
@@ -12,7 +13,7 @@ import typing as T
 from prelude.base.classes import \fmap
 from prelude.base.foldable import traverse
 from prelude.base.show import showsPrec
-from prelude.base.types import error
+from prelude.base.types import Maybe, Just, nothing, error
 from prelude.Data.Ix import (  # NOQA (re-exported)
     range_,
     inRange,
@@ -42,6 +43,10 @@ data Array[E](arrBounds: (T.Any; T.Any), arrElems: T.Tuple[E, ...]):
     """
 
     def __toList__(self) -> T.List[E] = elems(self)
+
+    def __at__(self, i: T.Any) -> E = index(self, i)
+
+    def __atMaybe__(self, i: T.Any) -> Maybe[E] = indexMaybe(self, i)
 
     def __fmap__[B](self, func: E -> B) -> Array[B] =
         Array(self.arrBounds, self.arrElems |> map$(x => _unset if x is _unset else func(x)) |> tuple)
@@ -102,6 +107,14 @@ def index(arr: Array[E], i: T.Any) -> E =
     (!) :: Ix i => Array i e -> i -> e
     """
     _defined(arr.arrElems[ix_index(arr.arrBounds, i)])
+
+
+def indexMaybe(arr: Array[E], i: T.Any) -> Maybe[E] =
+    """
+    (!?) :: Ix i => Array i e -> i -> Maybe e
+    -- Nothing if i is out of bounds
+    """
+    Just(index(arr, i)) if inRange(arr.arrBounds, i) else nothing
 
 
 def bounds(arr: Array[T.Any]) -> (T.Any; T.Any) =
@@ -194,4 +207,5 @@ __all__ = [
     "range_",
     "inRange",
     "rangeSize",
+    "indexMaybe",
 ]

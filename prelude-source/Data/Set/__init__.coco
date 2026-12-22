@@ -12,6 +12,8 @@ import itertools as _itertools
 
 from prelude.base.types import Maybe, Just, nothing, error, Either, Left, Right
 from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.newtype import Wrapper
 
 
 type Set[A] = T.AbstractSet[A]
@@ -43,6 +45,8 @@ def fromList(xs: A$[]) -> T.FrozenSet[A] =
 
 fromAscList = fromList
 fromDistinctAscList = fromList
+fromDescList = fromList
+fromDistinctDescList = fromList
 
 
 def insert(x: A, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
@@ -57,6 +61,14 @@ def delete(x: A, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
     delete :: Ord a => a -> Set a -> Set a
     """
     frozenset(s) - {x}
+
+
+def pop(x: A, s: T.AbstractSet[A]) -> Maybe[T.FrozenSet[A]] =
+    """
+    pop :: Ord a => a -> Set a -> Maybe (Set a)
+    -- the set without x, if x is in it
+    """
+    Just(delete(x, s)) if x in s else nothing
 
 
 def member(x: A, s: T.AbstractSet[A]) -> bool =
@@ -137,6 +149,22 @@ def intersection(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A] =
     frozenset(s1) & frozenset(s2)
 
 
+def intersections(ss: T.AbstractSet[A]$[]) -> T.FrozenSet[A] =
+    """
+    intersections :: Ord a => NonEmpty (Set a) -> Set a
+    -- (ss can be any iterable, but not an empty one)
+    """
+    reduce(intersection, [frozenset(s) for s in ss])
+
+
+def symmetricDifference(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> T.FrozenSet[A] =
+    """
+    symmetricDifference :: Ord a => Set a -> Set a -> Set a
+    -- the elements in exactly one of the sets
+    """
+    frozenset(s1) ^ frozenset(s2)
+
+
 def cartesianProduct(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[(A; B)] =
     """
     cartesianProduct :: Set a -> Set b -> Set (a, b)
@@ -160,6 +188,23 @@ def \filter(pred: A -> bool, s: T.AbstractSet[A]) -> T.FrozenSet[A] =
     filter :: (a -> Bool) -> Set a -> Set a
     """
     frozenset(x for x in s if pred(x))
+
+
+def filterA(pred: A -> T.Any, s: T.AbstractSet[A]) -> T.Any =
+    """
+    filterA :: Applicative f => (a -> f Bool) -> Set a -> f (Set a)
+    -- runs pred in ascending order
+    """
+    traverse(x => fmap(keep => (x, keep), pred(x)), _sorted(s)) |> fmap$(
+        kept => frozenset(x for x, keep in kept if keep)
+    )
+
+
+def mapMaybe(func: A -> Maybe[B], s: T.AbstractSet[A]) -> T.FrozenSet[B] =
+    """
+    mapMaybe :: Ord b => (a -> Maybe b) -> Set a -> Set b
+    """
+    frozenset(my.x for x in s for my in (func(x),) if my `isinstance` Just)
 
 
 def partition(pred: A -> bool, s: T.AbstractSet[A]) -> (T.FrozenSet[A]; T.FrozenSet[A]) =
@@ -204,6 +249,11 @@ def foldl(func: (T.Any, A) -> T.Any, z: T.Any, s: T.AbstractSet[A]) -> T.Any =
     foldl :: (a -> b -> a) -> a -> Set b -> a
     """
     _sorted(s) |> reduce$(func, ?, z)
+
+
+foldr_ = foldr  # foldr' (evaluation is already strict)
+foldl_ = foldl  # foldl'
+fold = foldr
 
 
 def toList(s: T.AbstractSet[A]) -> T.List[A] =
@@ -356,6 +406,24 @@ def disjointUnion(s1: T.AbstractSet[A], s2: T.AbstractSet[B]) -> T.FrozenSet[Eit
 mapMonotonic = \map
 
 
+def valid(s: T.AbstractSet[T.Any]) -> bool =
+    """
+    valid :: Ord a => Set a -> Bool
+    -- (a frozenset has no structure that could be wrong)
+    """
+    True
+
+
+data Intersection[A](getIntersection: T.AbstractSet[A]) from Wrapper:
+    """
+    newtype Intersection a = Intersection {getIntersection :: Set a}
+    -- the Semigroup of sets under intersection
+    """
+
+    def __mappend__(self, other: Intersection[A]) -> Intersection[A] =
+        Intersection(intersection(self.getIntersection, other.getIntersection))
+
+
 def spanAntitone(pred: A -> bool, s: T.AbstractSet[A]) -> (T.FrozenSet[A]; T.FrozenSet[A]) =
     """
     spanAntitone :: (a -> Bool) -> Set a -> (Set a, Set a)
@@ -497,4 +565,16 @@ __all__ = [
     "deleteAt",
     "deleteFindMin",
     "deleteFindMax",
+    "fromDescList",
+    "fromDistinctDescList",
+    "pop",
+    "intersections",
+    "symmetricDifference",
+    "filterA",
+    "mapMaybe",
+    "foldr_",
+    "foldl_",
+    "fold",
+    "valid",
+    "Intersection",
 ]

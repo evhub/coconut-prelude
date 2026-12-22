@@ -26,6 +26,8 @@ data WhenMissing(run: (...) -> T.Any, applicative: bool):
     -- what to do with a key that's only in one map: run(k, x) gives Maybe y
     --  (an f (Maybe y) when applicative), Nothing dropping the key
     """
+    def __fmap__(self, func: T.Any) -> WhenMissing = mapWhenMissing(func, self)
+
     def __repr__(self) -> str = "<WhenMissing>"
 
 
@@ -35,6 +37,8 @@ data WhenMatched(run: (...) -> T.Any, applicative: bool):
     -- what to do with a key that's in both maps: run(k, x, y) gives Maybe z
     --  (an f (Maybe z) when applicative), Nothing dropping the key
     """
+    def __fmap__(self, func: T.Any) -> WhenMatched = mapWhenMatched(func, self)
+
     def __repr__(self) -> str = "<WhenMatched>"
 
 
@@ -95,7 +99,19 @@ def filterAMissing(pred: (T.Any, T.Any) -> T.Any) -> WhenMissing =
     WhenMissing((k, x) => fmap(keep => Just(x) if keep else nothing, pred(k, x)), True)
 
 
+def whenMissing(func: (T.Any, T.Any) -> T.Any, func_all: _Map -> T.Any = ident) -> WhenMissing =
+    """
+    whenMissing :: (k -> x -> f (Maybe y)) -> (Map k x -> f (Map k y)) -> WhenMissing f k x y
+    -- traverseMaybeMissing(func) (func_all is supposed to be a faster way
+    --  to run func on a whole map, but isn't used here)
+    """
+    WhenMissing(func, True)
+
+
 # Tactics for keys in both maps:
+
+#: dropMatched :: Applicative f => WhenMatched f k x y z
+dropMatched: WhenMatched = WhenMatched((k, x, y) => nothing, False)
 
 
 def zipWithMatched(func: (T.Any, T.Any, T.Any) -> T.Any) -> WhenMatched =
@@ -124,6 +140,49 @@ def zipWithMaybeAMatched(func: (T.Any, T.Any, T.Any) -> T.Any) -> WhenMatched =
     zipWithMaybeAMatched :: (k -> x -> y -> f (Maybe z)) -> WhenMatched f k x y z
     """
     WhenMatched(func, True)
+
+
+# Mapping over what tactics take and give:
+
+
+def _mapping(func: T.Any -> T.Any, applicative: bool) -> T.Any -> T.Any =
+    """Maps func over a tactic's results."""
+    fmap$(fmap$(func)) if applicative else fmap$(func)
+
+
+def mapWhenMissing(func: T.Any -> T.Any, tactic: WhenMissing) -> WhenMissing =
+    """
+    mapWhenMissing :: Monad f => (a -> b) -> WhenMissing f k x a -> WhenMissing f k x b
+    """
+    WhenMissing(tactic.run ..> _mapping(func, tactic.applicative), tactic.applicative)
+
+
+def mapWhenMatched(func: T.Any -> T.Any, tactic: WhenMatched) -> WhenMatched =
+    """
+    mapWhenMatched :: Functor f => (a -> b) -> WhenMatched f k x y a -> WhenMatched f k x y b
+    """
+    WhenMatched(tactic.run ..> _mapping(func, tactic.applicative), tactic.applicative)
+
+
+def lmapWhenMissing(func: T.Any -> T.Any, tactic: WhenMissing) -> WhenMissing =
+    """
+    lmapWhenMissing :: (b -> a) -> WhenMissing f k a x -> WhenMissing f k b x
+    """
+    WhenMissing((k, x) => tactic.run(k, func(x)), tactic.applicative)
+
+
+def contramapFirstWhenMatched(func: T.Any -> T.Any, tactic: WhenMatched) -> WhenMatched =
+    """
+    contramapFirstWhenMatched :: (b -> a) -> WhenMatched f k a y z -> WhenMatched f k b y z
+    """
+    WhenMatched((k, x, y) => tactic.run(k, func(x), y), tactic.applicative)
+
+
+def contramapSecondWhenMatched(func: T.Any -> T.Any, tactic: WhenMatched) -> WhenMatched =
+    """
+    contramapSecondWhenMatched :: (b -> a) -> WhenMatched f k x a z -> WhenMatched f k x b z
+    """
+    WhenMatched((k, x, y) => tactic.run(k, x, func(y)), tactic.applicative)
 
 
 # Running merges:
@@ -213,4 +272,11 @@ __all__ = [
     "mergeA",
     "runWhenMissing",
     "runWhenMatched",
+    "whenMissing",
+    "dropMatched",
+    "mapWhenMissing",
+    "mapWhenMatched",
+    "lmapWhenMissing",
+    "contramapFirstWhenMatched",
+    "contramapSecondWhenMatched",
 ]

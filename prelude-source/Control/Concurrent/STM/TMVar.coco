@@ -7,6 +7,7 @@ import typing as T
 from prelude.base.classes import seqM, bind, \fmap
 from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.base.io import IO
+from prelude.System.Mem.Weak import Weak
 from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, retry, check
 
 
@@ -112,6 +113,13 @@ def writeTMVar[A](m: TMVar[A], value: A) -> STM[Unit] =
     writeTVar(m.tvar, Just(value))
 
 
+def mkWeakTMVar[A](tmvar: TMVar[A], finalizer: IO[T.Any]) -> IO[Weak[TMVar[A]]] =
+    """
+    mkWeakTMVar :: TMVar a -> IO () -> IO (Weak (TMVar a))
+    """
+    IO(() => Weak(tmvar.tvar, TMVar, Just(finalizer)))
+
+
 __all__ = [
     "TMVar",
     "newTMVar",
@@ -127,4 +135,5 @@ __all__ = [
     "swapTMVar",
     "writeTMVar",
     "isEmptyTMVar",
+    "mkWeakTMVar",
 ]

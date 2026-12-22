@@ -14,6 +14,9 @@ import typing as T
 import collections.abc as _abc
 
 from prelude.base.instances import defines, method
+from prelude.base.classes import \fmap
+from prelude.base.foldable import toList
+from prelude.Data.Bifoldable import bifoldMap
 
 
 def _is_lazy(x: T.Any) -> bool =
@@ -63,6 +66,50 @@ def rwhnf(x: T.Any) -> None =
     None
 
 
+def rnf1(x: T.Any) -> None =
+    """
+    rnf1 :: (NFData1 f, NFData a) => f a -> ()
+    -- rnf, since rnf already works on every type constructor
+    """
+    rnf(x)
+
+
+rnf2 = rnf1
+
+
+def liftRnf(func: T.Any -> T.Any, x: T.Any) -> None =
+    """
+    liftRnf :: NFData1 f => (a -> ()) -> f a -> ()
+    -- evaluates x's elements with func
+    """
+    ident(None, side_effect=_ => consume(map(func, toList(x))))
+
+
+def liftRnf2(func1: T.Any -> T.Any, func2: T.Any -> T.Any, x: T.Any) -> None =
+    """
+    liftRnf2 :: NFData2 p => (a -> ()) -> (b -> ()) -> p a b -> ()
+    """
+    ident(None, side_effect=_ => bifoldMap((y => [func1(y)]), (y => [func2(y)]), x))
+
+
+data Unit():
+    """
+    newtype Unit = Unit {runUnit :: ()}
+    -- a Monoid whose (<>) is seq, for evaluating things with foldMap
+    """
+    def __mappend__(self, other: Unit) -> Unit = other
+
+    @staticmethod
+    def __mempty__() -> Unit = Unit()
+
+
+def runUnit(unit: Unit) -> T.Tuple[()] =
+    """
+    runUnit :: Unit -> ()
+    """
+    ()
+
+
 operator $!!
 
 
@@ -92,4 +139,10 @@ __all__ = [
     "rwhnf",
     ($!!).__name__,
     (<$!!>).__name__,
+    "rnf1",
+    "rnf2",
+    "liftRnf",
+    "liftRnf2",
+    "Unit",
+    "runUnit",
 ]

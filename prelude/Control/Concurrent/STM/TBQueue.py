@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x18b2a9af
+# __coconut_hash__ = 0xa41f07d3
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TBQueue.coco by the Coconut compiler; edit that file rather than this one.
@@ -327,4 +327,14 @@ def isFullTBQueue(q: TBQueue[T.Any]) -> STM[bool]:  #123 (line in Coconut source
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(isFullTBQueue)  #123 (line in Coconut source)
 
 
-__all__ = ["TBQueue", "newTBQueue", "newTBQueueIO", "writeTBQueue", "readTBQueue", "tryReadTBQueue", "flushTBQueue", "peekTBQueue", "tryPeekTBQueue", "unGetTBQueue", "lengthTBQueue", "isEmptyTBQueue", "isFullTBQueue"]  #130 (line in Coconut source)
+def capacityTBQueue(q: TBQueue[T.Any]) -> int:  #130 (line in Coconut source)
+    """
+    capacityTBQueue :: TBQueue a -> Natural
+    """  #133 (line in Coconut source)
+    return q.capacity  #134 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(capacityTBQueue)  #130 (line in Coconut source)
+
+
+__all__ = ["TBQueue", "newTBQueue", "newTBQueueIO", "writeTBQueue", "readTBQueue", "tryReadTBQueue", "flushTBQueue", "peekTBQueue", "tryPeekTBQueue", "unGetTBQueue", "lengthTBQueue", "isEmptyTBQueue", "isFullTBQueue", "capacityTBQueue"]  #137 (line in Coconut source)

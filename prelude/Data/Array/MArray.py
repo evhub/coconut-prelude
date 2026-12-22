@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5242adbd
+# __coconut_hash__ = 0x93b4632f
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/Array/MArray.coco by the Coconut compiler; edit that file rather than this one.
@@ -98,6 +98,9 @@ from prelude.base.io import IO  #13 (line in Coconut source)
 from prelude.base.io import asIO  #13 (line in Coconut source)
 from prelude.base.types import Unit  #14 (line in Coconut source)
 from prelude.base.foldable import traverse  #15 (line in Coconut source)
+from prelude.base.foldable import mapM_  #15 (line in Coconut source)
+from prelude.base.foldable import foldrM  #15 (line in Coconut source)
+from prelude.base.foldable import foldlM  #15 (line in Coconut source)
 from prelude.Data.Array import Array  #16 (line in Coconut source)
 from prelude.Data.Array import _unset  #16 (line in Coconut source)
 from prelude.Data.Array import _defined  #16 (line in Coconut source)
@@ -138,228 +141,324 @@ def _store(arr: MArray, i: T.Any, x: T.Any) -> tuple:  #37 (line in Coconut sour
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_store)  #37 (line in Coconut source)
 
 
-_coconut_typevar_I_1 = _coconut.typing.TypeVar("_coconut_typevar_I_1", infer_variance=True)  #42 (line in Coconut source)
-_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #42 (line in Coconut source)
+def _store_from(arr: MArray, xs: _coconut.typing.Sequence[T.Any]) -> int:  #42 (line in Coconut source)
+    """Overwrites the start of arr with xs, and returns how many elements that is."""  #43 (line in Coconut source)
+    if len(xs) > len(arr._elems):  #44 (line in Coconut source)
+        raise IndexError("the array is too small to hold that many elements")  #45 (line in Coconut source)
+    arr._elems[:len(xs)] = xs  # NOQA (mutable arrays are mutable by design)  #46 (line in Coconut source)
+    return len(xs)  #47 (line in Coconut source)
 
-@_coconut_tco  #42 (line in Coconut source)
-def newArray(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_1, _coconut_typevar_I_1]), x: _coconut_typevar_E_1) -> IO[MArray[_coconut_typevar_I_1, _coconut_typevar_E_1]]:  #42 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_store_from)  #42 (line in Coconut source)
+
+
+_coconut_typevar_I_1 = _coconut.typing.TypeVar("_coconut_typevar_I_1", infer_variance=True)  #50 (line in Coconut source)
+_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #50 (line in Coconut source)
+
+@_coconut_tco  #50 (line in Coconut source)
+def newArray(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_1, _coconut_typevar_I_1]), x: _coconut_typevar_E_1) -> IO[MArray[_coconut_typevar_I_1, _coconut_typevar_E_1]]:  #50 (line in Coconut source)
     """
     newArray :: (MArray a e m, Ix i) => (i, i) -> e -> m (a i e)
     -- an array with every element x
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: MArray(bnds, [x,] * rangeSize(bnds)))  #47 (line in Coconut source)
+    """  #54 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: MArray(bnds, [x,] * rangeSize(bnds)))  #55 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newArray)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newArray)  #50 (line in Coconut source)
 
 
-_coconut_typevar_I_2 = _coconut.typing.TypeVar("_coconut_typevar_I_2", infer_variance=True)  #50 (line in Coconut source)
+_coconut_typevar_I_2 = _coconut.typing.TypeVar("_coconut_typevar_I_2", infer_variance=True)  #58 (line in Coconut source)
 
-@_coconut_tco  #50 (line in Coconut source)
-def newArray_(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_2, _coconut_typevar_I_2])) -> IO[MArray[_coconut_typevar_I_2, T.Any]]:  #50 (line in Coconut source)
+@_coconut_tco  #58 (line in Coconut source)
+def newArray_(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_2, _coconut_typevar_I_2])) -> IO[MArray[_coconut_typevar_I_2, T.Any]]:  #58 (line in Coconut source)
     """
     newArray_ :: (MArray a e m, Ix i) => (i, i) -> m (a i e)
     -- an array whose elements are undefined until written
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of(newArray)(bnds, _unset)  #55 (line in Coconut source)
+    """  #62 (line in Coconut source)
+    return _coconut_tail_call_of(newArray)(bnds, _unset)  #63 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newArray_)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newArray_)  #58 (line in Coconut source)
 
 
-_coconut_typevar_I_3 = _coconut.typing.TypeVar("_coconut_typevar_I_3", infer_variance=True)  #58 (line in Coconut source)
-_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #58 (line in Coconut source)
+_coconut_typevar_I_3 = _coconut.typing.TypeVar("_coconut_typevar_I_3", infer_variance=True)  #66 (line in Coconut source)
+_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #66 (line in Coconut source)
 
-def newListArray(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_3, _coconut_typevar_I_3]), xs: _coconut.typing.Iterable[_coconut_typevar_E_2]) -> IO[MArray[_coconut_typevar_I_3, _coconut_typevar_E_2]]:  #58 (line in Coconut source)
+def newListArray(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_3, _coconut_typevar_I_3]), xs: _coconut.typing.Iterable[_coconut_typevar_E_2]) -> IO[MArray[_coconut_typevar_I_3, _coconut_typevar_E_2]]:  #66 (line in Coconut source)
     """
     newListArray :: (MArray a e m, Ix i) => (i, i) -> [e] -> m (a i e)
     -- fills the array in index order; a short list leaves the rest undefined
-    """  #62 (line in Coconut source)
-    _coconut_where_size_0 = rangeSize(bnds)  #64 (line in Coconut source)
-    _coconut_where_items_0 = (list)(_coconut_iter_getitem(xs, _coconut.slice(None, _coconut_where_size_0)))  #65 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    _coconut_where_size_0 = rangeSize(bnds)  #72 (line in Coconut source)
+    _coconut_where_items_0 = (list)(_coconut_iter_getitem(xs, _coconut.slice(None, _coconut_where_size_0)))  #73 (line in Coconut source)
 
 
-    return IO(lambda: MArray(bnds, _coconut_where_items_0 + [_unset,] * (_coconut_where_size_0 - len(_coconut_where_items_0))))  #63 (line in Coconut source)
+    return IO(lambda: MArray(bnds, _coconut_where_items_0 + [_unset,] * (_coconut_where_size_0 - len(_coconut_where_items_0))))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newListArray)  #58 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newListArray)  #66 (line in Coconut source)
 
 
-_coconut_typevar_I_4 = _coconut.typing.TypeVar("_coconut_typevar_I_4", infer_variance=True)  #63 (line in Coconut source)
-_coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #63 (line in Coconut source)
+_coconut_typevar_I_4 = _coconut.typing.TypeVar("_coconut_typevar_I_4", infer_variance=True)  #71 (line in Coconut source)
+_coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #71 (line in Coconut source)
 
-@_coconut_tco  #63 (line in Coconut source)
-def newGenArray(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_4, _coconut_typevar_I_4]), func: _coconut.typing.Callable[[_coconut_typevar_I_4], IO[_coconut_typevar_E_3]]) -> IO[MArray[_coconut_typevar_I_4, _coconut_typevar_E_3]]:  #68 (line in Coconut source)
+@_coconut_tco  #71 (line in Coconut source)
+def newGenArray(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_4, _coconut_typevar_I_4]), func: _coconut.typing.Callable[[_coconut_typevar_I_4], IO[_coconut_typevar_E_3]]) -> IO[MArray[_coconut_typevar_I_4, _coconut_typevar_E_3]]:  #76 (line in Coconut source)
     """
     newGenArray :: (MArray a e m, Ix i) => (i, i) -> (i -> m e) -> m (a i e)
     -- each element is the result of running func on its index, in order
-    """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(asIO(traverse(func, range_(bnds))).__fmap__)(lambda xs: MArray(bnds, list(xs)))  #73 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(asIO(traverse(func, range_(bnds))).__fmap__)(lambda xs: MArray(bnds, list(xs)))  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newGenArray)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newGenArray)  #76 (line in Coconut source)
 
 
-_coconut_typevar_I_5 = _coconut.typing.TypeVar("_coconut_typevar_I_5", infer_variance=True)  #76 (line in Coconut source)
-_coconut_typevar_E_4 = _coconut.typing.TypeVar("_coconut_typevar_E_4", infer_variance=True)  #76 (line in Coconut source)
+_coconut_typevar_I_5 = _coconut.typing.TypeVar("_coconut_typevar_I_5", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_E_4 = _coconut.typing.TypeVar("_coconut_typevar_E_4", infer_variance=True)  #84 (line in Coconut source)
 
-@_coconut_tco  #76 (line in Coconut source)
-def readArray(arr: MArray[_coconut_typevar_I_5, _coconut_typevar_E_4], i: _coconut_typevar_I_5) -> IO[_coconut_typevar_E_4]:  #76 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def readArray(arr: MArray[_coconut_typevar_I_5, _coconut_typevar_E_4], i: _coconut_typevar_I_5) -> IO[_coconut_typevar_E_4]:  #84 (line in Coconut source)
     """
     readArray :: (MArray a e m, Ix i) => a i e -> i -> m e
-    """  #79 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _defined(arr._elems[ix_index(arr.arrBounds, i)]))  #80 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _defined(arr._elems[ix_index(arr.arrBounds, i)]))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readArray)  #76 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readArray)  #84 (line in Coconut source)
 
 
-_coconut_typevar_I_6 = _coconut.typing.TypeVar("_coconut_typevar_I_6", infer_variance=True)  #83 (line in Coconut source)
-_coconut_typevar_E_5 = _coconut.typing.TypeVar("_coconut_typevar_E_5", infer_variance=True)  #83 (line in Coconut source)
+_coconut_typevar_I_6 = _coconut.typing.TypeVar("_coconut_typevar_I_6", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_E_5 = _coconut.typing.TypeVar("_coconut_typevar_E_5", infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #83 (line in Coconut source)
-def writeArray(arr: MArray[_coconut_typevar_I_6, _coconut_typevar_E_5], i: _coconut_typevar_I_6, x: _coconut_typevar_E_5) -> IO[Unit]:  #83 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def writeArray(arr: MArray[_coconut_typevar_I_6, _coconut_typevar_E_5], i: _coconut_typevar_I_6, x: _coconut_typevar_E_5) -> IO[Unit]:  #91 (line in Coconut source)
     """
     writeArray :: (MArray a e m, Ix i) => a i e -> i -> e -> m ()
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _store(arr, i, x))  #87 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _store(arr, i, x))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeArray)  #83 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeArray)  #91 (line in Coconut source)
 
 
-_coconut_typevar_I_7 = _coconut.typing.TypeVar("_coconut_typevar_I_7", infer_variance=True)  #90 (line in Coconut source)
-_coconut_typevar_E_6 = _coconut.typing.TypeVar("_coconut_typevar_E_6", infer_variance=True)  #90 (line in Coconut source)
+_coconut_typevar_I_7 = _coconut.typing.TypeVar("_coconut_typevar_I_7", infer_variance=True)  #98 (line in Coconut source)
+_coconut_typevar_E_6 = _coconut.typing.TypeVar("_coconut_typevar_E_6", infer_variance=True)  #98 (line in Coconut source)
 
-@_coconut_tco  #90 (line in Coconut source)
-def modifyArray(arr: MArray[_coconut_typevar_I_7, _coconut_typevar_E_6], i: _coconut_typevar_I_7, func: _coconut.typing.Callable[[_coconut_typevar_E_6], _coconut_typevar_E_6]) -> IO[Unit]:  #90 (line in Coconut source)
+@_coconut_tco  #98 (line in Coconut source)
+def modifyArray(arr: MArray[_coconut_typevar_I_7, _coconut_typevar_E_6], i: _coconut_typevar_I_7, func: _coconut.typing.Callable[[_coconut_typevar_E_6], _coconut_typevar_E_6]) -> IO[Unit]:  #98 (line in Coconut source)
     """
     modifyArray :: (MArray a e m, Ix i) => a i e -> i -> (e -> e) -> m ()
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of(readArray(arr, i).__bind__)(lambda x: writeArray(arr, i, func(x)))  #94 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(readArray(arr, i).__bind__)(lambda x: writeArray(arr, i, func(x)))  #102 (line in Coconut source)
 
 
 #: modifyArray' (evaluation is already strict)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyArray)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyArray)  #98 (line in Coconut source)
 
 
-modifyArray_ = modifyArray  #98 (line in Coconut source)
+modifyArray_ = modifyArray  #106 (line in Coconut source)
 
 
-_coconut_typevar_I_8 = _coconut.typing.TypeVar("_coconut_typevar_I_8", infer_variance=True)  #101 (line in Coconut source)
+_coconut_typevar_I_8 = _coconut.typing.TypeVar("_coconut_typevar_I_8", infer_variance=True)  #109 (line in Coconut source)
 
-@_coconut_tco  #101 (line in Coconut source)
-def getBounds(arr: MArray[_coconut_typevar_I_8, T.Any]) -> IO[(_coconut.typing.Tuple[_coconut_typevar_I_8, _coconut_typevar_I_8])]:  #101 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def getBounds(arr: MArray[_coconut_typevar_I_8, T.Any]) -> IO[(_coconut.typing.Tuple[_coconut_typevar_I_8, _coconut_typevar_I_8])]:  #109 (line in Coconut source)
     """
     getBounds :: (MArray a e m, Ix i) => a i e -> m (i, i)
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: arr.arrBounds)  #105 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: arr.arrBounds)  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getBounds)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getBounds)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def getNumElements(arr: MArray[T.Any, T.Any]) -> IO[int]:  #108 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def getNumElements(arr: MArray[T.Any, T.Any]) -> IO[int]:  #116 (line in Coconut source)
     """
     getNumElements :: (MArray a e m, Ix i) => a i e -> m Int
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: len(arr._elems))  #112 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: len(arr._elems))  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNumElements)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNumElements)  #116 (line in Coconut source)
 
 
-_coconut_typevar_E_7 = _coconut.typing.TypeVar("_coconut_typevar_E_7", infer_variance=True)  #115 (line in Coconut source)
+_coconut_typevar_E_7 = _coconut.typing.TypeVar("_coconut_typevar_E_7", infer_variance=True)  #123 (line in Coconut source)
 
-@_coconut_tco  #115 (line in Coconut source)
-def getElems(arr: MArray[T.Any, _coconut_typevar_E_7]) -> IO[T.List[_coconut_typevar_E_7]]:  #115 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
+def getElems(arr: MArray[T.Any, _coconut_typevar_E_7]) -> IO[T.List[_coconut_typevar_E_7]]:  #123 (line in Coconut source)
     """
     getElems :: (MArray a e m, Ix i) => a i e -> m [e]
-    """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (list)((map)(_defined, arr._elems)))  #119 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (list)((map)(_defined, arr._elems)))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getElems)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getElems)  #123 (line in Coconut source)
 
 
-_coconut_typevar_I_9 = _coconut.typing.TypeVar("_coconut_typevar_I_9", infer_variance=True)  #122 (line in Coconut source)
-_coconut_typevar_E_8 = _coconut.typing.TypeVar("_coconut_typevar_E_8", infer_variance=True)  #122 (line in Coconut source)
+_coconut_typevar_I_9 = _coconut.typing.TypeVar("_coconut_typevar_I_9", infer_variance=True)  #130 (line in Coconut source)
+_coconut_typevar_E_8 = _coconut.typing.TypeVar("_coconut_typevar_E_8", infer_variance=True)  #130 (line in Coconut source)
 
-@_coconut_tco  #122 (line in Coconut source)
-def getAssocs(arr: MArray[_coconut_typevar_I_9, _coconut_typevar_E_8]) -> IO[T.List[(_coconut.typing.Tuple[_coconut_typevar_I_9, _coconut_typevar_E_8])]]:  #122 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def getAssocs(arr: MArray[_coconut_typevar_I_9, _coconut_typevar_E_8]) -> IO[T.List[(_coconut.typing.Tuple[_coconut_typevar_I_9, _coconut_typevar_E_8])]]:  #130 (line in Coconut source)
     """
     getAssocs :: (MArray a e m, Ix i) => a i e -> m [(i, e)]
-    """  #125 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: (list)(zip(range_(arr.arrBounds), (map)(_defined, arr._elems))))  #126 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: (list)(zip(range_(arr.arrBounds), (map)(_defined, arr._elems))))  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAssocs)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getAssocs)  #130 (line in Coconut source)
 
 
-_coconut_typevar_E_9 = _coconut.typing.TypeVar("_coconut_typevar_E_9", infer_variance=True)  #129 (line in Coconut source)
+_coconut_typevar_E_9 = _coconut.typing.TypeVar("_coconut_typevar_E_9", infer_variance=True)  #137 (line in Coconut source)
 
-@_coconut_tco  #129 (line in Coconut source)
-def freeze(arr: MArray[T.Any, _coconut_typevar_E_9]) -> IO[Array[_coconut_typevar_E_9]]:  #129 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def freeze(arr: MArray[T.Any, _coconut_typevar_E_9]) -> IO[Array[_coconut_typevar_E_9]]:  #137 (line in Coconut source)
     """
     freeze :: (Ix i, MArray a e m, IArray b e) => a i e -> m (b i e)
     -- an immutable copy
-    """  #133 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: Array(arr.arrBounds, tuple(arr._elems)))  #134 (line in Coconut source)
+    """  #141 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: Array(arr.arrBounds, tuple(arr._elems)))  #142 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeze)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(freeze)  #137 (line in Coconut source)
 
 
-_coconut_typevar_E_10 = _coconut.typing.TypeVar("_coconut_typevar_E_10", infer_variance=True)  #137 (line in Coconut source)
+_coconut_typevar_E_10 = _coconut.typing.TypeVar("_coconut_typevar_E_10", infer_variance=True)  #145 (line in Coconut source)
 
-@_coconut_tco  #137 (line in Coconut source)
-def thaw(arr: Array[_coconut_typevar_E_10]) -> IO[MArray[T.Any, _coconut_typevar_E_10]]:  #137 (line in Coconut source)
+@_coconut_tco  #145 (line in Coconut source)
+def thaw(arr: Array[_coconut_typevar_E_10]) -> IO[MArray[T.Any, _coconut_typevar_E_10]]:  #145 (line in Coconut source)
     """
     thaw :: (Ix i, IArray a e, MArray b e m) => a i e -> m (b i e)
     -- a mutable copy
-    """  #141 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: MArray(arr.arrBounds, list(arr.arrElems)))  #142 (line in Coconut source)
+    """  #149 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: MArray(arr.arrBounds, list(arr.arrElems)))  #150 (line in Coconut source)
 
 
 #: unsafeFreeze and unsafeThaw copy too, which is always safe
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(thaw)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(thaw)  #145 (line in Coconut source)
 
 
-unsafeFreeze = freeze  #146 (line in Coconut source)
-unsafeThaw = thaw  #147 (line in Coconut source)
+unsafeFreeze = freeze  #154 (line in Coconut source)
+unsafeThaw = thaw  #155 (line in Coconut source)
 
 
-_coconut_typevar_I_10 = _coconut.typing.TypeVar("_coconut_typevar_I_10", infer_variance=True)  #150 (line in Coconut source)
-_coconut_typevar_E_11 = _coconut.typing.TypeVar("_coconut_typevar_E_11", infer_variance=True)  #150 (line in Coconut source)
-_coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_variance=True)  #150 (line in Coconut source)
+_coconut_typevar_I_10 = _coconut.typing.TypeVar("_coconut_typevar_I_10", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_E_11 = _coconut.typing.TypeVar("_coconut_typevar_E_11", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_variance=True)  #158 (line in Coconut source)
 
-@_coconut_tco  #150 (line in Coconut source)
-def mapArray(func: _coconut.typing.Callable[[_coconut_typevar_E_11], _coconut_typevar_F_0], arr: MArray[_coconut_typevar_I_10, _coconut_typevar_E_11]) -> IO[MArray[_coconut_typevar_I_10, _coconut_typevar_F_0]]:  #150 (line in Coconut source)
+@_coconut_tco  #158 (line in Coconut source)
+def mapArray(func: _coconut.typing.Callable[[_coconut_typevar_E_11], _coconut_typevar_F_0], arr: MArray[_coconut_typevar_I_10, _coconut_typevar_E_11]) -> IO[MArray[_coconut_typevar_I_10, _coconut_typevar_F_0]]:  #158 (line in Coconut source)
     """
     mapArray :: (MArray a e' m, MArray a e m, Ix i) => (e' -> e) -> a i e' -> m (a i e)
     -- a new array of func applied to each element
-    """  #154 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: MArray(arr.arrBounds, [T.cast(T.Any, x) if x is _unset else func(x) for x in arr._elems]))  #155 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: MArray(arr.arrBounds, [T.cast(T.Any, x) if x is _unset else func(x) for x in arr._elems]))  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapArray)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapArray)  #158 (line in Coconut source)
 
 
-_coconut_typevar_I_11 = _coconut.typing.TypeVar("_coconut_typevar_I_11", infer_variance=True)  #158 (line in Coconut source)
-_coconut_typevar_J_0 = _coconut.typing.TypeVar("_coconut_typevar_J_0", infer_variance=True)  #158 (line in Coconut source)
-_coconut_typevar_E_12 = _coconut.typing.TypeVar("_coconut_typevar_E_12", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_I_11 = _coconut.typing.TypeVar("_coconut_typevar_I_11", infer_variance=True)  #166 (line in Coconut source)
+_coconut_typevar_J_0 = _coconut.typing.TypeVar("_coconut_typevar_J_0", infer_variance=True)  #166 (line in Coconut source)
+_coconut_typevar_E_12 = _coconut.typing.TypeVar("_coconut_typevar_E_12", infer_variance=True)  #166 (line in Coconut source)
 
-@_coconut_tco  #158 (line in Coconut source)
-def mapIndices(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_11, _coconut_typevar_I_11]), func: _coconut.typing.Callable[[_coconut_typevar_I_11], _coconut_typevar_J_0], arr: MArray[_coconut_typevar_J_0, _coconut_typevar_E_12]) -> IO[MArray[_coconut_typevar_I_11, _coconut_typevar_E_12]]:  #158 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def mapIndices(bnds: (_coconut.typing.Tuple[_coconut_typevar_I_11, _coconut_typevar_I_11]), func: _coconut.typing.Callable[[_coconut_typevar_I_11], _coconut_typevar_J_0], arr: MArray[_coconut_typevar_J_0, _coconut_typevar_E_12]) -> IO[MArray[_coconut_typevar_I_11, _coconut_typevar_E_12]]:  #166 (line in Coconut source)
     """
     mapIndices :: (MArray a e m, Ix i, Ix j) => (i, i) -> (i -> j) -> a j e -> m (a i e)
     -- a new array with bounds bnds, whose element at i is arr's at func(i)
-    """  #162 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: MArray(bnds, [arr._elems[ix_index(arr.arrBounds, func(i))] for i in range_(bnds)]))  #163 (line in Coconut source)
+    """  #170 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: MArray(bnds, [arr._elems[ix_index(arr.arrBounds, func(i))] for i in range_(bnds)]))  #171 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapIndices)  #158 (line in Coconut source)
+# Folds over an array's elements, all of which read the whole array first:
 
 
-__all__ = ["MArray", "newArray", "newArray_", "newListArray", "newGenArray", "readArray", "writeArray", "modifyArray", "modifyArray_", "getBounds", "getNumElements", "getElems", "getAssocs", "freeze", "thaw", "unsafeFreeze", "unsafeThaw", "mapArray", "mapIndices"]  #166 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapIndices)  #166 (line in Coconut source)
+
+
+_coconut_typevar_E_13 = _coconut.typing.TypeVar("_coconut_typevar_E_13", infer_variance=True)  #177 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #177 (line in Coconut source)
+
+@_coconut_tco  #177 (line in Coconut source)
+def foldlMArray_(func: _coconut.typing.Callable[[_coconut_typevar_B_0, _coconut_typevar_E_13], _coconut_typevar_B_0], z: _coconut_typevar_B_0, arr: MArray[T.Any, _coconut_typevar_E_13]) -> IO[_coconut_typevar_B_0]:  #177 (line in Coconut source)
+    """
+    foldlMArray' :: (MArray a e m, Ix i) => (b -> e -> b) -> b -> a i e -> m b
+    """  #180 (line in Coconut source)
+    return _coconut_tail_call_of(getElems(arr).__fmap__)(lambda xs: reduce(func, xs, z))  #181 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlMArray_)  #177 (line in Coconut source)
+
+
+_coconut_typevar_E_14 = _coconut.typing.TypeVar("_coconut_typevar_E_14", infer_variance=True)  #184 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #184 (line in Coconut source)
+
+@_coconut_tco  #184 (line in Coconut source)
+def foldrMArray_(func: _coconut.typing.Callable[[_coconut_typevar_E_14, _coconut_typevar_B_1], _coconut_typevar_B_1], z: _coconut_typevar_B_1, arr: MArray[T.Any, _coconut_typevar_E_14]) -> IO[_coconut_typevar_B_1]:  #184 (line in Coconut source)
+    """
+    foldrMArray' :: (MArray a e m, Ix i) => (e -> b -> b) -> b -> a i e -> m b
+    """  #187 (line in Coconut source)
+    return _coconut_tail_call_of(getElems(arr).__fmap__)(lambda xs: reduce(lambda acc, x: func(x, acc), reversed(xs), z))  #188 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrMArray_)  #184 (line in Coconut source)
+
+
+_coconut_typevar_E_15 = _coconut.typing.TypeVar("_coconut_typevar_E_15", infer_variance=True)  #191 (line in Coconut source)
+
+@_coconut_tco  #191 (line in Coconut source)
+def mapMArrayM_(func: _coconut.typing.Callable[[_coconut_typevar_E_15], IO[T.Any]], arr: MArray[T.Any, _coconut_typevar_E_15]) -> IO[Unit]:  #191 (line in Coconut source)
+    """
+    mapMArrayM_ :: (MArray a e m, Ix i) => (e -> m b) -> a i e -> m ()
+    """  #194 (line in Coconut source)
+    return _coconut_tail_call_of(getElems(arr).__bind__)(lambda xs: asIO(mapM_(func, xs)))  #195 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMArrayM_)  #191 (line in Coconut source)
+
+
+_coconut_typevar_E_16 = _coconut.typing.TypeVar("_coconut_typevar_E_16", infer_variance=True)  #198 (line in Coconut source)
+
+@_coconut_tco  #198 (line in Coconut source)
+def forMArrayM_(arr: MArray[T.Any, _coconut_typevar_E_16], func: _coconut.typing.Callable[[_coconut_typevar_E_16], IO[T.Any]]) -> IO[Unit]:  #198 (line in Coconut source)
+    """
+    forMArrayM_ :: (MArray a e m, Ix i) => a i e -> (e -> m b) -> m ()
+    """  #201 (line in Coconut source)
+    return _coconut_tail_call_of(mapMArrayM_)(func, arr)  #202 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forMArrayM_)  #198 (line in Coconut source)
+
+
+_coconut_typevar_E_17 = _coconut.typing.TypeVar("_coconut_typevar_E_17", infer_variance=True)  #205 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #205 (line in Coconut source)
+
+@_coconut_tco  #205 (line in Coconut source)
+def foldlMArrayM_(func: _coconut.typing.Callable[[_coconut_typevar_B_2, _coconut_typevar_E_17], IO[_coconut_typevar_B_2]], z: _coconut_typevar_B_2, arr: MArray[T.Any, _coconut_typevar_E_17]) -> IO[_coconut_typevar_B_2]:  #205 (line in Coconut source)
+    """
+    foldlMArrayM' :: (MArray a e m, Ix i) => (b -> e -> m b) -> b -> a i e -> m b
+    """  #208 (line in Coconut source)
+    return _coconut_tail_call_of(getElems(arr).__bind__)(lambda xs: asIO(foldlM(func, z, xs)))  #209 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlMArrayM_)  #205 (line in Coconut source)
+
+
+_coconut_typevar_E_18 = _coconut.typing.TypeVar("_coconut_typevar_E_18", infer_variance=True)  #212 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #212 (line in Coconut source)
+
+@_coconut_tco  #212 (line in Coconut source)
+def foldrMArrayM_(func: _coconut.typing.Callable[[_coconut_typevar_E_18, _coconut_typevar_B_3], IO[_coconut_typevar_B_3]], z: _coconut_typevar_B_3, arr: MArray[T.Any, _coconut_typevar_E_18]) -> IO[_coconut_typevar_B_3]:  #212 (line in Coconut source)
+    """
+    foldrMArrayM' :: (MArray a e m, Ix i) => (e -> b -> m b) -> b -> a i e -> m b
+    """  #215 (line in Coconut source)
+    return _coconut_tail_call_of(getElems(arr).__bind__)(lambda xs: asIO(foldrM(func, z, xs)))  #216 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrMArrayM_)  #212 (line in Coconut source)
+
+
+__all__ = ["MArray", "newArray", "newArray_", "newListArray", "newGenArray", "readArray", "writeArray", "modifyArray", "modifyArray_", "getBounds", "getNumElements", "getElems", "getAssocs", "freeze", "thaw", "unsafeFreeze", "unsafeThaw", "mapArray", "mapIndices", "foldlMArray_", "foldrMArray_", "mapMArrayM_", "forMArrayM_", "foldlMArrayM_", "foldrMArrayM_"]  #219 (line in Coconut source)

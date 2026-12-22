@@ -1,0 +1,140 @@
+"""
+Control.Concurrent.STM.TArray: transactional arrays. A TArray is an
+immutable array of TVars, with the functions of Data.Array.MArray, run in
+STM instead of IO (so import one module's or the other's).
+
+Two transactions only conflict here if they use the same elements in
+Haskell; since all transactions run one at a time here, that makes no
+difference to what a program can see.
+"""
+
+import typing as T
+
+from prelude.base.foldable import traverse, mapM_
+from prelude.base.types import Unit
+from prelude.Control.Monad.STM import STM, asSTM, TVar, newTVar, readTVar, writeTVar, modifyTVar
+from prelude.Data.Array import Array, _unset, _defined, index, listArray, bounds, assocs, elems
+from prelude.Data.Ix import range_, rangeSize
+
+
+data TArray[E](arrVars: Array[TVar[E]]):
+    """
+    data TArray i e
+    """
+    def __repr__(self) -> str = f"<TArray {bounds(self.arrVars)!r}>"
+
+
+def newGenArray[E](bnds: (T.Any; T.Any), func: T.Any -> STM[E]) -> STM[TArray[E]] =
+    """
+    newGenArray :: Ix i => (i, i) -> (i -> STM e) -> STM (TArray i e)
+    """
+    asSTM(traverse(i => func(i).__bind__(newTVar), range_(bnds))).__fmap__(vs => TArray(listArray(bnds, vs)))
+
+
+def newListArray[E](bnds: (T.Any; T.Any), xs: E$[]) -> STM[TArray[E]] =
+    """
+    newListArray :: Ix i => (i, i) -> [e] -> STM (TArray i e)
+    """
+    asSTM(traverse(newTVar, elems_)).__fmap__(vs => TArray(listArray(bnds, vs))) where:
+        size = rangeSize(bnds)
+        given = xs$[:size] |> list
+        elems_: T.List[T.Any] = given + [_unset] * (size - len(given))
+
+
+def newArray[E](bnds: (T.Any; T.Any), x: E) -> STM[TArray[E]] =
+    """
+    newArray :: Ix i => (i, i) -> e -> STM (TArray i e)
+    """
+    newListArray(bnds, [x] * rangeSize(bnds))
+
+
+def newArray_(bnds: (T.Any; T.Any)) -> STM[TArray[T.Any]] =
+    """
+    newArray_ :: Ix i => (i, i) -> STM (TArray i e)
+    """
+    newListArray(bnds, [])
+
+
+def readArray[E](arr: TArray[E], i: T.Any) -> STM[E] =
+    """
+    readArray :: Ix i => TArray i e -> i -> STM e
+    """
+    readTVar(index(arr.arrVars, i)).__fmap__(_defined)
+
+
+def writeArray[E](arr: TArray[E], i: T.Any, x: E) -> STM[Unit] =
+    """
+    writeArray :: Ix i => TArray i e -> i -> e -> STM ()
+    """
+    writeTVar(index(arr.arrVars, i), x)
+
+
+def modifyArray[E](arr: TArray[E], i: T.Any, func: E -> E) -> STM[Unit] =
+    """
+    modifyArray :: Ix i => TArray i e -> i -> (e -> e) -> STM ()
+    """
+    modifyTVar(index(arr.arrVars, i), _defined ..> func)
+
+
+modifyArray_ = modifyArray  # modifyArray' (evaluation is already strict)
+
+
+def getBounds(arr: TArray[T.Any]) -> STM[(T.Any; T.Any)] =
+    """
+    getBounds :: Ix i => TArray i e -> STM (i, i)
+    """
+    STM.__pure__(bounds(arr.arrVars))
+
+
+def getElems[E](arr: TArray[E]) -> STM[T.List[E]] =
+    """
+    getElems :: Ix i => TArray i e -> STM [e]
+    """
+    asSTM(traverse(var => readTVar(var).__fmap__(_defined), elems(arr.arrVars)))
+
+
+def getAssocs[E](arr: TArray[E]) -> STM[T.List[(T.Any; E)]] =
+    """
+    getAssocs :: Ix i => TArray i e -> STM [(i, e)]
+    """
+    getElems(arr).__fmap__(xs => zip([i for i, _ in assocs(arr.arrVars)], xs) |> list)
+
+
+def freeze[E](arr: TArray[E]) -> STM[Array[E]] =
+    """
+    freeze :: Ix i => TArray i e -> STM (Array i e)
+    """
+    asSTM(traverse(readTVar, elems(arr.arrVars))).__fmap__(xs => listArray(bounds(arr.arrVars), xs))
+
+
+def thaw[E](arr: Array[E]) -> STM[TArray[E]] =
+    """
+    thaw :: Ix i => Array i e -> STM (TArray i e)
+    """
+    newListArray(arr.arrBounds, arr.arrElems)
+
+
+def mapMArrayM_[E](func: E -> STM[T.Any], arr: TArray[E]) -> STM[Unit] =
+    """
+    mapMArrayM_ :: Ix i => (e -> STM b) -> TArray i e -> STM ()
+    """
+    getElems(arr).__bind__(xs => asSTM(mapM_(func, xs)))
+
+
+__all__ = [
+    "TArray",
+    "newArray",
+    "newArray_",
+    "newListArray",
+    "newGenArray",
+    "readArray",
+    "writeArray",
+    "modifyArray",
+    "modifyArray_",
+    "getBounds",
+    "getElems",
+    "getAssocs",
+    "freeze",
+    "thaw",
+    "mapMArrayM_",
+]

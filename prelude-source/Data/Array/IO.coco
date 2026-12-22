@@ -3,27 +3,14 @@ Data.Array.IO: mutable arrays in the IO monad (see Data.Array.MArray).
 IOUArray is the same as IOArray, since Python has no unboxed arrays.
 """
 
-from prelude.Data.Array.MArray import (  # NOQA (re-exported)
-    MArray,
-    newArray,
-    newArray_,
-    newListArray,
-    newGenArray,
-    readArray,
-    writeArray,
-    modifyArray,
-    modifyArray_,
-    getBounds,
-    getNumElements,
-    getElems,
-    getAssocs,
-    freeze,
-    thaw,
-    unsafeFreeze,
-    unsafeThaw,
-    mapArray,
-    mapIndices,
-)
+import typing as T
+
+import prelude.Data.Array.MArray as _MArray
+from prelude.Data.Array.MArray import *  # NOQA (re-exported)
+from prelude.Data.Array.MArray import MArray, _store_from, getElems
+from prelude.Data.ByteString import hGet, hPut
+from prelude.base.io import IO
+from prelude.base.types import Unit
 
 
 #: data IOArray i e
@@ -33,26 +20,27 @@ IOArray = MArray
 IOUArray = MArray
 
 
+def hGetArray(h: T.Any, arr: MArray[T.Any, int], n: int) -> IO[int] =
+    """
+    hGetArray :: Handle -> IOUArray Int Word8 -> Int -> IO Int
+    -- reads up to n bytes from a binary handle into the start of arr, and
+    --  returns how many it read
+    """
+    hGet(h, n).__fmap__(bs => _store_from(arr, bs))
+
+
+def hPutArray(h: T.Any, arr: MArray[T.Any, int], n: int) -> IO[Unit] =
+    """
+    hPutArray :: Handle -> IOUArray Int Word8 -> Int -> IO ()
+    -- writes the first n elements of arr to a binary handle as bytes
+    """
+    getElems(arr).__bind__(xs => hPut(h, bytes(xs[:n])))
+
+
 __all__ = [
     "IOArray",
     "IOUArray",
-    "MArray",
-    "newArray",
-    "newArray_",
-    "newListArray",
-    "newGenArray",
-    "readArray",
-    "writeArray",
-    "modifyArray",
-    "modifyArray_",
-    "getBounds",
-    "getNumElements",
-    "getElems",
-    "getAssocs",
-    "freeze",
-    "thaw",
-    "unsafeFreeze",
-    "unsafeThaw",
-    "mapArray",
-    "mapIndices",
+    "hGetArray",
+    "hPutArray",
 ]
+__all__.extend(_MArray.__all__)  # NOQA (re-exported; pyright reads this form)

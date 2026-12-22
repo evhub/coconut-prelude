@@ -1,0 +1,117 @@
+"""
+Data.Set.Merge: merging two sets with tactics, which say which elements to
+keep of those only in the first set, only in the second, and in both. (These
+are the tactics of Data.Map.Merge.Strict, on maps from each element to
+itself.)
+
+    merge(dropMissing, preserveMissing, dropMatched, s1, s2) == difference(s2, s1)
+"""
+
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.base.classes import \fmap
+from prelude.Data.Map import fromSet, keysSet
+import prelude.Data.Map.Merge.Strict as _M
+from prelude.Data.Map.Merge.Strict import (  # NOQA (re-exported)
+    WhenMissing,
+    WhenMatched,
+    dropMissing,
+    preserveMissing,
+    dropMatched,
+)
+
+type SimpleWhenMissing = WhenMissing
+type SimpleWhenMatched = WhenMatched
+
+type _Set = T.AbstractSet[T.Any]
+
+
+def filterMissing(pred: T.Any -> bool) -> WhenMissing =
+    """
+    filterMissing :: Applicative f => (a -> Bool) -> WhenMissing f a
+    """
+    _M.filterMissing((x, _) => pred(x))
+
+
+def filterAMissing(pred: T.Any -> T.Any) -> WhenMissing =
+    """
+    filterAMissing :: Applicative f => (a -> f Bool) -> WhenMissing f a
+    """
+    _M.filterAMissing((x, _) => pred(x))
+
+
+def whenMissing(pred: T.Any -> T.Any, pred_all: _Set -> T.Any = ident) -> WhenMissing =
+    """
+    whenMissing :: (a -> f Bool) -> (Set a -> f (Set a)) -> WhenMissing f a
+    -- filterAMissing(pred) (pred_all isn't used here)
+    """
+    filterAMissing(pred)
+
+
+#: preserveMatched :: Applicative f => WhenMatched f a
+preserveMatched: WhenMatched = WhenMatched((x, *_) => Just(x), False)
+
+
+def filterMatched(pred: T.Any -> bool) -> WhenMatched =
+    """
+    filterMatched :: Applicative f => (a -> Bool) -> WhenMatched f a
+    """
+    WhenMatched((x, *_) => Just(x) if pred(x) else nothing, False)
+
+
+def filterAMatched(pred: T.Any -> T.Any) -> WhenMatched =
+    """
+    filterAMatched :: Applicative f => (a -> f Bool) -> WhenMatched f a
+    """
+    WhenMatched((x, *_) => fmap(keep => Just(x) if keep else nothing, pred(x)), True)
+
+
+def merge(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, s1: _Set, s2: _Set) -> T.FrozenSet[T.Any] =
+    """
+    merge :: Ord a => SimpleWhenMissing a -> SimpleWhenMissing a -> SimpleWhenMatched a -> Set a -> Set a -> Set a
+    """
+    _M.merge(only1, only2, both, fromSet(ident, s1), fromSet(ident, s2)) |> keysSet
+
+
+def mergeA(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, s1: _Set, s2: _Set) -> T.Any =
+    """
+    mergeA :: (Applicative f, Ord a) => WhenMissing f a -> WhenMissing f a -> WhenMatched f a -> Set a -> Set a -> f (Set a)
+    -- merge with Applicative tactics, run in ascending order
+    """
+    _M.mergeA(only1, only2, both, fromSet(ident, s1), fromSet(ident, s2)) |> fmap$(keysSet)
+
+
+def runWhenMissing(tactic: WhenMissing, x: T.Any) -> T.Any =
+    """
+    runWhenMissing :: Functor f => WhenMissing f a -> a -> f Bool
+    """
+    _M.runWhenMissing(tactic, x, x) |> fmap$(kept => kept `isinstance` Just)
+
+
+def runWhenMatched(tactic: WhenMatched, x: T.Any) -> T.Any =
+    """
+    runWhenMatched :: Functor f => WhenMatched f a -> a -> f Bool
+    """
+    _M.runWhenMatched(tactic, x, x, x) |> fmap$(kept => kept `isinstance` Just)
+
+
+__all__ = [
+    "WhenMissing",
+    "WhenMatched",
+    "SimpleWhenMissing",
+    "SimpleWhenMatched",
+    "merge",
+    "mergeA",
+    "dropMissing",
+    "preserveMissing",
+    "filterMissing",
+    "filterAMissing",
+    "whenMissing",
+    "dropMatched",
+    "preserveMatched",
+    "filterMatched",
+    "filterAMatched",
+    "runWhenMissing",
+    "runWhenMatched",
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6019b7f3
+# __coconut_hash__ = 0xb6927201
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/Array/IO.coco by the Coconut compiler; edit that file rather than this one.
@@ -81,32 +81,56 @@ else:
 
 
 
-from prelude.Data.Array.MArray import MArray  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import newArray  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import newArray_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import newListArray  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import newGenArray  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import readArray  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import writeArray  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import modifyArray  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import modifyArray_  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import getBounds  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import getNumElements  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import getElems  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import getAssocs  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import freeze  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import thaw  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import unsafeFreeze  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import unsafeThaw  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import mapArray  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.Data.Array.MArray import mapIndices  # NOQA (re-exported)  #6 (line in Coconut source)
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
+
+import prelude.Data.Array.MArray as _MArray  #8 (line in Coconut source)
+from prelude.Data.Array.MArray import *  # NOQA (re-exported)  #9 (line in Coconut source)
+from prelude.Data.Array.MArray import MArray  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import _store_from  #10 (line in Coconut source)
+from prelude.Data.Array.MArray import getElems  #10 (line in Coconut source)
+from prelude.Data.ByteString import hGet  #11 (line in Coconut source)
+from prelude.Data.ByteString import hPut  #11 (line in Coconut source)
+from prelude.base.io import IO  #12 (line in Coconut source)
+from prelude.base.types import Unit  #13 (line in Coconut source)
 
 
 #: data IOArray i e
-IOArray = MArray  #30 (line in Coconut source)
+IOArray = MArray  #17 (line in Coconut source)
 
 #: data IOUArray i e
-IOUArray = MArray  #33 (line in Coconut source)
+IOUArray = MArray  #20 (line in Coconut source)
 
 
-__all__ = ["IOArray", "IOUArray", "MArray", "newArray", "newArray_", "newListArray", "newGenArray", "readArray", "writeArray", "modifyArray", "modifyArray_", "getBounds", "getNumElements", "getElems", "getAssocs", "freeze", "thaw", "unsafeFreeze", "unsafeThaw", "mapArray", "mapIndices"]  #36 (line in Coconut source)
+@_coconut_tco  #23 (line in Coconut source)
+def hGetArray(h: T.Any, arr: MArray[T.Any, int], n: int) -> IO[int]:  #23 (line in Coconut source)
+    """
+    hGetArray :: Handle -> IOUArray Int Word8 -> Int -> IO Int
+    -- reads up to n bytes from a binary handle into the start of arr, and
+    --  returns how many it read
+    """  #28 (line in Coconut source)
+    return _coconut_tail_call_of(hGet(h, n).__fmap__)(lambda bs: _store_from(arr, bs))  #29 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetArray)  #23 (line in Coconut source)
+
+
+@_coconut_tco  #32 (line in Coconut source)
+def hPutArray(h: T.Any, arr: MArray[T.Any, int], n: int) -> IO[Unit]:  #32 (line in Coconut source)
+    """
+    hPutArray :: Handle -> IOUArray Int Word8 -> Int -> IO ()
+    -- writes the first n elements of arr to a binary handle as bytes
+    """  #36 (line in Coconut source)
+    return _coconut_tail_call_of(getElems(arr).__bind__)(lambda xs: hPut(h, bytes(xs[:n])))  #37 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hPutArray)  #32 (line in Coconut source)
+
+
+__all__ = ["IOArray", "IOUArray", "hGetArray", "hPutArray"]  #40 (line in Coconut source)
+__all__.extend(_MArray.__all__)  # NOQA (re-exported; pyright reads this form)  #46 (line in Coconut source)

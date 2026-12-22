@@ -7,8 +7,9 @@ a Forest is a list of trees.
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, bind, asTypeOf
-from prelude.base.foldable import traverse
+from prelude.base.classes import \fmap, Monadic, bind, asTypeOf, liftA2, pure
+from prelude.base.foldable import traverse, sequenceA
+from prelude.base.newtype import Wrapper
 from prelude.base.show import show
 from prelude.util import deriving
 from prelude.Data.List.NonEmpty import NonEmpty
@@ -46,13 +47,31 @@ data Node[A](rootLabel: A, subForest: T.List[Node[A]]) from Monadic[A]:
         self `bind` (f => fmap(f, xs))
 
     def __traverse__(self, func: T.Any) -> T.Any =
-        from prelude.base.classes import liftA2
         liftA2(Node, func(self.rootLabel), traverse(t => t.__traverse__(func), self.subForest))
 
 
 deriving("Read")(Node)
 
 Tree = Node
+
+
+data PostOrder[A](unPostOrder: Node[A]) from Wrapper:
+    """
+    newtype PostOrder a = PostOrder {unPostOrder :: Tree a}
+    -- a tree whose Foldable and Traversable instances visit each node after
+    --  its children
+    """
+    def __toList__(self) -> T.List[A] = [t.rootLabel for t in postorder(self.unPostOrder)]
+
+    def __fmap__[B](self, func: A -> B) -> PostOrder[B] = PostOrder(self.unPostOrder.__fmap__(func))
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        fmap(
+            PostOrder,
+            foldTree((x, ts) => liftA2(flip(Node), sequenceA(ts), func(x)), self.unPostOrder),
+        )
+
+
 type Forest = T.List[Node]
 
 
@@ -179,6 +198,33 @@ def unfoldForestM(func: T.Any -> T.Any, seeds: T.Any$[]) -> T.Any =
     traverse(unfoldTreeM$(func), list(seeds))
 
 
+def unfoldTreeM_BF(func: T.Any -> T.Any, seed: T.Any) -> T.Any =
+    """
+    unfoldTreeM_BF :: Monad m => (b -> m (a, [b])) -> b -> m (Tree a)
+    -- unfoldTreeM, but running func on the seeds level by level
+    """
+    unfoldForestM_BF(func, [seed]) |> fmap$(.[0])
+
+
+def unfoldForestM_BF(func: T.Any -> T.Any, seeds: T.Any$[]) -> T.Any =
+    """
+    unfoldForestM_BF :: Monad m => (b -> m (a, [b])) -> [b] -> m [Tree a]
+    """
+    traverse(func, level) `bind` (rows => _grow(func, rows)) if level else pure([]) where:
+        level = list(seeds)
+
+
+def _grow(func: T.Any -> T.Any, rows: (T.Any; T.Any$[])$[]) -> T.Any =
+    """Unfolds the next level, and gives each label in rows its share of the trees."""
+    unfoldForestM_BF(func, [b for _, bs in level for b in bs]) |> fmap$(_adopt$([(x, len(bs)) for x, bs in level])) where:
+        level = [(x, list(bs)) for x, bs in rows]
+
+
+def _adopt[A](parents: T.List[(A; int)], children: T.List[Node[A]]) -> T.List[Node[A]] =
+    [Node(x, children[end - n : end]) for (x, n), end in zip(parents, ends)] where:
+        ends = scan((+), [n for _, n in parents])
+
+
 def leaves[A](tree: Node[A]) -> T.List[A] =
     """
     leaves :: Tree a -> [a]
@@ -272,4 +318,7 @@ __all__ = [
     "drawTree",
     "drawForest",
     "showTree",
+    "PostOrder",
+    "unfoldTreeM_BF",
+    "unfoldForestM_BF",
 ]

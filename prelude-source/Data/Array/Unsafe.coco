@@ -1,0 +1,13 @@
+"""
+Data.Array.Unsafe: conversions that in Haskell don't copy the array. Here
+unsafeFreeze and unsafeThaw do copy, so they're safe, and the casts are
+omitted, since arrays aren't stored as raw memory.
+"""
+
+from prelude.Data.Array.MArray import unsafeFreeze, unsafeThaw  # NOQA (re-exported)
+
+
+__all__ = [
+    "unsafeFreeze",
+    "unsafeThaw",
+]

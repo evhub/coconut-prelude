@@ -4,109 +4,36 @@ ordered elements, an IntSet is just a Set, and this module re-exports
 Data.Set.
 """
 
-from prelude.Data.Set import (  # NOQA (re-exported)
-    Set,
-    empty,
-    singleton,
-    fromList,
-    fromAscList,
-    fromDistinctAscList,
-    insert,
-    delete,
-    member,
-    notMember,
-    size,
-    null,
-    isSubsetOf,
-    isProperSubsetOf,
-    disjoint,
-    union,
-    unions,
-    difference,
-    intersection,
-    cartesianProduct,
-    powerSet,
-    \filter,
-    partition,
-    split,
-    splitMember,
-    \map,
-    foldr,
-    foldl,
-    toList,
-    elems,
-    toAscList,
-    toDescList,
-    lookupMin,
-    lookupMax,
-    findMin,
-    findMax,
-    deleteMin,
-    deleteMax,
-    minView,
-    maxView,
-    lookupLT,
-    lookupGT,
-    lookupLE,
-    lookupGE,
-    elemAt,
-    findIndex,
-    lookupIndex,
-)
+import typing as T
+
+import prelude.Data.Set as _Set
+from prelude.Data.Set import *  # NOQA (re-exported)
+from prelude.base.types import Ordering, compare
 
 
-IntSet = Set
+IntSet = _Set.Set
 Key = int
+
+
+def fromRange(bounds: (int; int)) -> T.FrozenSet[int] =
+    """
+    fromRange :: (Key, Key) -> IntSet
+    -- fromRange((low, high)) is {low..high}
+    """
+    frozenset(range(bounds[0], bounds[1] + 1))
+
+
+def compareSize(s: T.AbstractSet[int], n: int) -> Ordering =
+    """
+    compareSize :: IntSet -> Int -> Ordering
+    """
+    compare(len(s), n)
 
 
 __all__ = [
     "IntSet",
     "Key",
-    "Set",
-    "empty",
-    "singleton",
-    "fromList",
-    "fromAscList",
-    "fromDistinctAscList",
-    "insert",
-    "delete",
-    "member",
-    "notMember",
-    "size",
-    "null",
-    "isSubsetOf",
-    "isProperSubsetOf",
-    "disjoint",
-    "union",
-    "unions",
-    "difference",
-    "intersection",
-    "cartesianProduct",
-    "powerSet",
-    "filter",
-    "partition",
-    "split",
-    "splitMember",
-    "map",
-    "foldr",
-    "foldl",
-    "toList",
-    "elems",
-    "toAscList",
-    "toDescList",
-    "lookupMin",
-    "lookupMax",
-    "findMin",
-    "findMax",
-    "deleteMin",
-    "deleteMax",
-    "minView",
-    "maxView",
-    "lookupLT",
-    "lookupGT",
-    "lookupLE",
-    "lookupGE",
-    "elemAt",
-    "findIndex",
-    "lookupIndex",
+    "fromRange",
+    "compareSize",
 ]
+__all__.extend(_Set.__all__)  # NOQA (re-exported; pyright reads this form)

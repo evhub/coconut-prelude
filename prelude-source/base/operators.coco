@@ -24,7 +24,8 @@ from prelude.base.classes import (
 )
 from prelude.base.types import apply, cbv
 from prelude.base.num import over, fracPower
-from prelude.Data.List import chain, at, atMaybe
+from prelude.base.indexing import index, atMaybe
+from prelude.Data.List import chain, at
 
 
 operator $$  # apply ($)
@@ -48,6 +49,7 @@ operator <|>  # alt
 operator ++  # chain
 operator !!  # at
 operator !?  # atMaybe
+operator !  # index
 operator ^^  # fracPower
 
 ($$) = apply
@@ -71,6 +73,7 @@ operator ^^  # fracPower
 (++) = chain
 (!!) = at
 (!?) = atMaybe
+(!) = index
 (^^) = fracPower
 
 
@@ -96,5 +99,6 @@ __all__ = [
     (++).__name__,
     (!!).__name__,
     (!?).__name__,
+    (!).__name__,
     (^^).__name__,
 ]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x818310c3
+# __coconut_hash__ = 0x7bfadab1
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Control/Monad/STM.coco by the Coconut compiler; edit that file rather than this one.
@@ -244,7 +244,7 @@ class TVar(_coconut.typing.Generic[_coconut_typevar_A_2]):  #80 (line in Coconut
     data TVar a
     -- a transactional variable; TVars compare and hash by identity
     """  #84 (line in Coconut source)
-    __slots__ = ("_value",)  #85 (line in Coconut source)
+    __slots__ = ("_value", "__weakref__")  #85 (line in Coconut source)
 
     def __init__(self, value: _coconut_typevar_A_2) -> None:  #87 (line in Coconut source)
         self._value = value  # NOQA (initialization)  #88 (line in Coconut source)

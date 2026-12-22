@@ -118,12 +118,12 @@ unIO(main)
 | `prelude.Data.Ratio`, `.Complex`, `.Bits` | `approxRational`, `mkPolar`, `.&.`, `.\|.`, `popCount`, `rotate`, … |
 | `prelude.Data.IORef`, `.Void`, `.Unique`, `.Proxy` | Mutable references in IO; the uninhabited type; unique identifiers; proxies |
 | `prelude.Data.Ix` | `range_`, `index`, `inRange`, `rangeSize` (including tuple indices) |
-| `prelude.Data.Map`, `.Set`, `.IntMap`, `.IntSet` | Immutable, hashable maps and sets: Coconut `frozendict`s and `frozenset`s; `Data.Map.Merge.Strict` (and `.Lazy`, and `Data.IntMap.Merge`) for merging with tactics (`merge`, `mergeA`, `preserveMissing`, `zipWithMatched`, `traverseMissing`, …) |
+| `prelude.Data.Map`, `.Set`, `.IntMap`, `.IntSet` | Immutable, hashable maps and sets: Coconut `frozendict`s and `frozenset`s; `Data.Map.Merge.Strict` (and `.Lazy`, and `Data.IntMap.Merge`) (and `Data.Map.Merge.Set`, `Data.Set.Merge`) for merging with tactics (`merge`, `mergeA`, `preserveMissing`, `zipWithMatched`, `traverseMissing`, …) |
 | `prelude.Data.HashMap.Strict` (`.Lazy`), `prelude.Data.HashSet` | The unordered-containers API (`lookupDefault`, `alterF`, `compose`, `toMap`, …) on the same `frozendict`s and `frozenset`s |
 | `.Strict` and `.Lazy` modules | `Data.Map.Strict`, `Data.IntMap.Strict`, `Control.Monad.State.Strict`, `Control.Monad.Trans.Writer.Strict`, `Data.Text.Lazy`, `Data.ByteString.Lazy`, … (and the `.Lazy` ones) re-export their base modules, since Python is strict |
 | `prelude.Data.Sequence` | `Seq`, a data type with a starred field (`Seq(x, *rest)` matches it), with `viewl`/`viewr`, `index`, `adjust`, `insertAt`, `chunksOf`, … |
 | `prelude.Data.Tree` | Rose trees (`Node`) with Functor/Foldable/Traversable/Monad instances, `foldTree`, `unfoldTree`, `levels`, `drawTree` (all stack-safe) |
-| `prelude.Data.Array` | Immutable arrays indexed by any `Ix` type: `listArray`, `accumArray`, `index` (`!`), `update` (`//`), `ixmap`, … |
+| `prelude.Data.Array` (`.IArray`) | Immutable arrays indexed by any `Ix` type: `listArray`, `accumArray`, `index` (`!`), `update` (`//`), `ixmap`, `genArray`, `foldlArray`, … |
 | `prelude.Data.Array.MArray`, `.ST`, `.IO`, `.Unboxed` | Mutable arrays in `ST` or `IO` (`newArray`, `readArray`, `writeArray`, `freeze`, `thaw`, `runSTArray`); `UArray` |
 | `prelude.Data.Vector` (`.Mutable`) | The vector package on tuples (import it qualified): `generate`, `index`/`!?`, `update` (`//`), `slice`, `imap`, `ifoldl`, `izipWith`, `backpermute`, `accum`, `uniq`, `prescanl`/`postscanl`, …; mutable vectors in ST/IO (`read`, `write`, `swap`, `nextPermutation`, slices that share storage) with `create`, `modify`, `thaw`, and `freeze` |
 | `prelude.Data.Graph` | `buildG`, `graphFromEdges`, `dfs`, `topSort`, `scc`, `stronglyConnComp`, `reachable`, … |
@@ -161,7 +161,7 @@ unIO(main)
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.QSem`, `.QSemN`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, `Chan`s, and semaphores on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
-| `prelude.Control.Concurrent.STM` (`.TVar`, `.TMVar`, `.TChan`, `.TQueue`, `.TBQueue`, `.TSem`), `prelude.Control.Monad.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `registerDelay`, `TMVar`, `TChan` (with `dupTChan` and broadcast channels), `TQueue`, bounded `TBQueue`, and `TSem` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
+| `prelude.Control.Concurrent.STM` (`.TVar`, `.TMVar`, `.TChan`, `.TQueue`, `.TBQueue`, `.TSem`, `.TArray`), `prelude.Control.Monad.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `registerDelay`, `TMVar`, `TChan` (with `dupTChan` and broadcast channels), `TQueue`, bounded `TBQueue`, `TSem`, and `TArray` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
 | `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
 | `prelude.Control.DeepSeq` | `force`, `deepseq`, `rnf`, `$!!`: evaluate the lazy iterators anywhere inside a value |
@@ -206,7 +206,8 @@ Haskell operators and names that collide with Python keywords are renamed:
 | `(>>=)`, `(>>)`, `(=<<)` | `bind`, `seqM`, `bindFrom` | `>>>=`, `>>>`, `=<<<` |
 | `(>=>)`, `(<=<)` | `kleisli`, `kleisliFrom` | `>=>`, `<=<` |
 | `(<>)`, `(<\|>)` | `mappend`, `alt` | `<>`, `<\|>` |
-| `(:)`, `(++)`, `(!!)`, `(!?)` | `cons`, `chain`, `at`, `atMaybe` | `++`, `!!`, `!?` |
+| `(:)`, `(++)`, `(!!)` | `cons`, `chain`, `at` | `++`, `!!` |
+| `(!)`, `(!?)` (for lists, Maps, arrays, Seqs, and Vectors) | `index`, `atMaybe` | `!`, `!?` |
 | `(^)`, `(^^)`, `(%)` | `power`, `fracPower`, `over` | `^^`, `%%` |
 | `(\\)` | `difference` | |
 | `not`, `and`, `or`, `return`, `break`, `pass`, `for` | `not_`, `and_`, `or_`, `return_`, `break_`, `pass_`, `forA` | |
@@ -301,6 +302,11 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes since 0.5.0 (not released yet)
+
+- The rest of containers (up to 0.8.1), array, stm, and deepseq: `upsert`, `pop`, `symmetricDifference`, `fromListUpsert`, `Data.Set.Merge`, `Data.Map.Merge.Set`, `bcc`, `unfoldTreeM_BF`, `Data.Array.IArray`, `TArray`, ….
+- One `!` and one `!?` operator index every container, and any type that defines `__at__` and `__atMaybe__`. On a dict, `!?` now looks up a key.
 
 ## Changes in 0.5.0
 

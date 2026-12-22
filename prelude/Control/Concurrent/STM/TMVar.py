@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf287c6fd
+# __coconut_hash__ = 0x31cdcf87
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TMVar.coco by the Coconut compiler; edit that file rather than this one.
@@ -96,213 +96,227 @@ from prelude.base.types import Maybe  #8 (line in Coconut source)
 from prelude.base.types import Just  #8 (line in Coconut source)
 from prelude.base.types import nothing  #8 (line in Coconut source)
 from prelude.base.io import IO  #9 (line in Coconut source)
-from prelude.Control.Monad.STM import STM  #10 (line in Coconut source)
-from prelude.Control.Monad.STM import TVar  #10 (line in Coconut source)
-from prelude.Control.Monad.STM import newTVar  #10 (line in Coconut source)
-from prelude.Control.Monad.STM import readTVar  #10 (line in Coconut source)
-from prelude.Control.Monad.STM import writeTVar  #10 (line in Coconut source)
-from prelude.Control.Monad.STM import retry  #10 (line in Coconut source)
-from prelude.Control.Monad.STM import check  #10 (line in Coconut source)
+from prelude.System.Mem.Weak import Weak  #10 (line in Coconut source)
+from prelude.Control.Monad.STM import STM  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import TVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import newTVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import readTVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import writeTVar  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import retry  #11 (line in Coconut source)
+from prelude.Control.Monad.STM import check  #11 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #13 (line in Coconut source)
-if TYPE_CHECKING:  #13 (line in Coconut source)
-    class _coconut_data_fields_TMVar(_coconut.typing.Tuple['TVar[Maybe[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #13 (line in Coconut source)
-        __match_args__ = ('tvar',)  #13 (line in Coconut source)
-        def __new__(cls, tvar: 'TVar[Maybe[_coconut_typevar_A_0]]'):  #13 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #13 (line in Coconut source)
-        @_coconut.property  #13 (line in Coconut source)
-        def tvar(self) -> 'TVar[Maybe[_coconut_typevar_A_0]]':  #13 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #13 (line in Coconut source)
-else:  #13 (line in Coconut source)
-    class _coconut_data_fields_TMVar(_coconut.typing.NamedTuple("TMVar", [("tvar", 'TVar[Maybe[_coconut_typevar_A_0]]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #13 (line in Coconut source)
-        __slots__ = ()  #13 (line in Coconut source)
-class TMVar(_coconut_data_fields_TMVar[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #13 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #14 (line in Coconut source)
+if TYPE_CHECKING:  #14 (line in Coconut source)
+    class _coconut_data_fields_TMVar(_coconut.typing.Tuple['TVar[Maybe[_coconut_typevar_A_0]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
+        __match_args__ = ('tvar',)  #14 (line in Coconut source)
+        def __new__(cls, tvar: 'TVar[Maybe[_coconut_typevar_A_0]]'):  #14 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #14 (line in Coconut source)
+        @_coconut.property  #14 (line in Coconut source)
+        def tvar(self) -> 'TVar[Maybe[_coconut_typevar_A_0]]':  #14 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #14 (line in Coconut source)
+else:  #14 (line in Coconut source)
+    class _coconut_data_fields_TMVar(_coconut.typing.NamedTuple("TMVar", [("tvar", 'TVar[Maybe[_coconut_typevar_A_0]]')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
+        __slots__ = ()  #14 (line in Coconut source)
+class TMVar(_coconut_data_fields_TMVar[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #14 (line in Coconut source)
     """
     data TMVar a
     -- a TVar that's either empty or full: the STM version of an MVar
-    """  #17 (line in Coconut source)
-    __slots__ = ()  #13 (line in Coconut source)
-    _coconut_is_data = True  #13 (line in Coconut source)
-    __match_args__ = ('tvar',)  #13 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #13 (line in Coconut source)
-    def __eq__(self, other):  #13 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #13 (line in Coconut source)
-    def __hash__(self):  #13 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #13 (line in Coconut source)
-    if not TYPE_CHECKING:  #13 (line in Coconut source)
-        tvar: TVar[Maybe[_coconut_typevar_A_0]]  #13 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #13 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #13 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #13 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #13 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (tvar,) = _coconut.data_field_getters(1)  #13 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #13 (line in Coconut source)
+    """  #18 (line in Coconut source)
+    __slots__ = ()  #14 (line in Coconut source)
+    _coconut_is_data = True  #14 (line in Coconut source)
+    __match_args__ = ('tvar',)  #14 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #14 (line in Coconut source)
+    def __eq__(self, other):  #14 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #14 (line in Coconut source)
+    def __hash__(self):  #14 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #14 (line in Coconut source)
+    if not TYPE_CHECKING:  #14 (line in Coconut source)
+        tvar: TVar[Maybe[_coconut_typevar_A_0]]  #14 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #14 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #14 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #14 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (tvar,) = _coconut.data_field_getters(1)  #14 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
 
-    def __repr__(self) -> str:  #18 (line in Coconut source)
-        return "<TMVar>"  #18 (line in Coconut source)
+    def __repr__(self) -> str:  #19 (line in Coconut source)
+        return "<TMVar>"  #19 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tvar',))  #18 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tvar',))  #19 (line in Coconut source)
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #21 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #22 (line in Coconut source)
 
-@_coconut_tco  #21 (line in Coconut source)
-def newTMVar(value: _coconut_typevar_A_1) -> STM[TMVar[_coconut_typevar_A_1]]:  #21 (line in Coconut source)
+@_coconut_tco  #22 (line in Coconut source)
+def newTMVar(value: _coconut_typevar_A_1) -> STM[TMVar[_coconut_typevar_A_1]]:  #22 (line in Coconut source)
     """
     newTMVar :: a -> STM (TMVar a)
-    """  #24 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(TMVar, newTVar(Just(value)))  #25 (line in Coconut source)
+    """  #25 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(TMVar, newTVar(Just(value)))  #26 (line in Coconut source)
 
 
 #: newEmptyTMVar :: STM (TMVar a)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTMVar)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTMVar)  #22 (line in Coconut source)
 
 
-newEmptyTMVar: STM[TMVar[T.Any]] = (fmap)(TMVar, newTVar(nothing))  #29 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #29 (line in Coconut source)
+newEmptyTMVar: STM[TMVar[T.Any]] = (fmap)(TMVar, newTVar(nothing))  #30 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #30 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #32 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #33 (line in Coconut source)
 
-@_coconut_tco  #32 (line in Coconut source)
-def newTMVarIO(value: _coconut_typevar_A_2) -> IO[TMVar[_coconut_typevar_A_2]]:  #32 (line in Coconut source)
+@_coconut_tco  #33 (line in Coconut source)
+def newTMVarIO(value: _coconut_typevar_A_2) -> IO[TMVar[_coconut_typevar_A_2]]:  #33 (line in Coconut source)
     """
     newTMVarIO :: a -> IO (TMVar a)
-    """  #35 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: TMVar(TVar(Just(value))))  #36 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: TMVar(TVar(Just(value))))  #37 (line in Coconut source)
 
 
 #: newEmptyTMVarIO :: IO (TMVar a)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTMVarIO)  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newTMVarIO)  #33 (line in Coconut source)
 
 
-newEmptyTMVarIO: IO[TMVar[T.Any]] = IO(lambda: TMVar(TVar(nothing)))  #40 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #40 (line in Coconut source)
+newEmptyTMVarIO: IO[TMVar[T.Any]] = IO(lambda: TMVar(TVar(nothing)))  #41 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #41 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #43 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #44 (line in Coconut source)
 
-@_coconut_tco  #43 (line in Coconut source)
-def tryTakeTMVar(m: TMVar[_coconut_typevar_A_3]) -> STM[Maybe[_coconut_typevar_A_3]]:  #43 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def tryTakeTMVar(m: TMVar[_coconut_typevar_A_3]) -> STM[Maybe[_coconut_typevar_A_3]]:  #44 (line in Coconut source)
     """
     tryTakeTMVar :: TMVar a -> STM (Maybe a)
-    """  #46 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: (seqM)(writeTVar(m.tvar, nothing), STM.__pure__(x))))  #47 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: (seqM)(writeTVar(m.tvar, nothing), STM.__pure__(x))))  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryTakeTMVar)  #43 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryTakeTMVar)  #44 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #50 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #51 (line in Coconut source)
 
-@_coconut_tco  #50 (line in Coconut source)
-def takeTMVar(m: TMVar[_coconut_typevar_A_4]) -> STM[_coconut_typevar_A_4]:  #50 (line in Coconut source)
+@_coconut_tco  #51 (line in Coconut source)
+def takeTMVar(m: TMVar[_coconut_typevar_A_4]) -> STM[_coconut_typevar_A_4]:  #51 (line in Coconut source)
     """
     takeTMVar :: TMVar a -> STM a
     -- empties m, retrying while it's empty
-    """  #54 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: (seqM)(writeTVar(m.tvar, nothing), STM.__pure__(x.x)) if (isinstance)(x, Just) else retry))  #55 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: (seqM)(writeTVar(m.tvar, nothing), STM.__pure__(x.x)) if (isinstance)(x, Just) else retry))  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeTMVar)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeTMVar)  #51 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #60 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #61 (line in Coconut source)
 
-@_coconut_tco  #60 (line in Coconut source)
-def readTMVar(m: TMVar[_coconut_typevar_A_5]) -> STM[_coconut_typevar_A_5]:  #60 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def readTMVar(m: TMVar[_coconut_typevar_A_5]) -> STM[_coconut_typevar_A_5]:  #61 (line in Coconut source)
     """
     readTMVar :: TMVar a -> STM a
     -- retries while m is empty
-    """  #64 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: STM.__pure__(x.x) if (isinstance)(x, Just) else retry))  #65 (line in Coconut source)
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: STM.__pure__(x.x) if (isinstance)(x, Just) else retry))  #66 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTMVar)  #60 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readTMVar)  #61 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #68 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #69 (line in Coconut source)
 
-@_coconut_tco  #68 (line in Coconut source)
-def tryReadTMVar(m: TMVar[_coconut_typevar_A_6]) -> STM[Maybe[_coconut_typevar_A_6]]:  #68 (line in Coconut source)
+@_coconut_tco  #69 (line in Coconut source)
+def tryReadTMVar(m: TMVar[_coconut_typevar_A_6]) -> STM[Maybe[_coconut_typevar_A_6]]:  #69 (line in Coconut source)
     """
     tryReadTMVar :: TMVar a -> STM (Maybe a)
-    """  #71 (line in Coconut source)
-    return _coconut_tail_call_of(readTVar)(m.tvar)  #72 (line in Coconut source)
+    """  #72 (line in Coconut source)
+    return _coconut_tail_call_of(readTVar)(m.tvar)  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTMVar)  #68 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadTMVar)  #69 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #76 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
-def tryPutTMVar(m: TMVar[_coconut_typevar_A_7], value: _coconut_typevar_A_7) -> STM[bool]:  #75 (line in Coconut source)
+@_coconut_tco  #76 (line in Coconut source)
+def tryPutTMVar(m: TMVar[_coconut_typevar_A_7], value: _coconut_typevar_A_7) -> STM[bool]:  #76 (line in Coconut source)
     """
     tryPutTMVar :: TMVar a -> a -> STM Bool
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: STM.__pure__(False) if (isinstance)(x, Just) else (seqM)(writeTVar(m.tvar, Just(value)), STM.__pure__(True))))  #79 (line in Coconut source)
+    """  #79 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(readTVar(m.tvar), (lambda x: STM.__pure__(False) if (isinstance)(x, Just) else (seqM)(writeTVar(m.tvar, Just(value)), STM.__pure__(True))))  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPutTMVar)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPutTMVar)  #76 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #85 (line in Coconut source)
 
-@_coconut_tco  #84 (line in Coconut source)
-def putTMVar(m: TMVar[_coconut_typevar_A_8], value: _coconut_typevar_A_8) -> STM[Unit]:  #84 (line in Coconut source)
+@_coconut_tco  #85 (line in Coconut source)
+def putTMVar(m: TMVar[_coconut_typevar_A_8], value: _coconut_typevar_A_8) -> STM[Unit]:  #85 (line in Coconut source)
     """
     putTMVar :: TMVar a -> a -> STM ()
     -- fills m, retrying while it's full
-    """  #88 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(tryPutTMVar(m, value), check)  #89 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(tryPutTMVar(m, value), check)  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTMVar)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putTMVar)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
-def isEmptyTMVar(m: TMVar[T.Any]) -> STM[bool]:  #92 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def isEmptyTMVar(m: TMVar[T.Any]) -> STM[bool]:  #93 (line in Coconut source)
     """
     isEmptyTMVar :: TMVar a -> STM Bool
-    """  #95 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda x: not ((isinstance)(x, Just)), readTVar(m.tvar))  #96 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda x: not ((isinstance)(x, Just)), readTVar(m.tvar))  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTMVar)  #92 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyTMVar)  #93 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #99 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #100 (line in Coconut source)
 
-@_coconut_tco  #99 (line in Coconut source)
-def swapTMVar(m: TMVar[_coconut_typevar_A_9], value: _coconut_typevar_A_9) -> STM[_coconut_typevar_A_9]:  #99 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def swapTMVar(m: TMVar[_coconut_typevar_A_9], value: _coconut_typevar_A_9) -> STM[_coconut_typevar_A_9]:  #100 (line in Coconut source)
     """
     swapTMVar :: TMVar a -> a -> STM a
     -- replaces m's value, returning the old one; retries while m is empty
-    """  #103 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(takeTMVar(m), (lambda old: (seqM)(putTMVar(m, value), STM.__pure__(old))))  #104 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(takeTMVar(m), (lambda old: (seqM)(putTMVar(m, value), STM.__pure__(old))))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapTMVar)  #99 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapTMVar)  #100 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #107 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #108 (line in Coconut source)
 
-@_coconut_tco  #107 (line in Coconut source)
-def writeTMVar(m: TMVar[_coconut_typevar_A_10], value: _coconut_typevar_A_10) -> STM[Unit]:  #107 (line in Coconut source)
+@_coconut_tco  #108 (line in Coconut source)
+def writeTMVar(m: TMVar[_coconut_typevar_A_10], value: _coconut_typevar_A_10) -> STM[Unit]:  #108 (line in Coconut source)
     """
     writeTMVar :: TMVar a -> a -> STM ()
     -- fills m, replacing its value if it's full
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(writeTVar)(m.tvar, Just(value))  #112 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(writeTVar)(m.tvar, Just(value))  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTMVar)  #107 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeTMVar)  #108 (line in Coconut source)
 
 
-__all__ = ["TMVar", "newTMVar", "newEmptyTMVar", "newTMVarIO", "newEmptyTMVarIO", "takeTMVar", "tryTakeTMVar", "readTMVar", "tryReadTMVar", "putTMVar", "tryPutTMVar", "swapTMVar", "writeTMVar", "isEmptyTMVar"]  #115 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #116 (line in Coconut source)
+
+@_coconut_tco  #116 (line in Coconut source)
+def mkWeakTMVar(tmvar: TMVar[_coconut_typevar_A_11], finalizer: IO[T.Any]) -> IO[Weak[TMVar[_coconut_typevar_A_11]]]:  #116 (line in Coconut source)
+    """
+    mkWeakTMVar :: TMVar a -> IO () -> IO (Weak (TMVar a))
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: Weak(tmvar.tvar, TMVar, Just(finalizer)))  #120 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkWeakTMVar)  #116 (line in Coconut source)
+
+
+__all__ = ["TMVar", "newTMVar", "newEmptyTMVar", "newTMVarIO", "newEmptyTMVarIO", "takeTMVar", "tryTakeTMVar", "readTMVar", "tryReadTMVar", "putTMVar", "tryPutTMVar", "swapTMVar", "writeTMVar", "isEmptyTMVar", "mkWeakTMVar"]  #123 (line in Coconut source)

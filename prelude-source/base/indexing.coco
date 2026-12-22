@@ -1,0 +1,45 @@
+"""
+Indexing for every container: (!) and (!?) work on lists (any iterable),
+Maps, arrays, Seqs, and Vectors, and on any type with an __at__ and an
+__atMaybe__ method. (Haskell has one of each per module, told apart by
+qualified imports, which Coconut's operators can't have.)
+"""
+
+import typing as T
+import collections.abc as _abc
+
+from prelude.base.types import Maybe, Just, nothing, error
+from prelude.base.instances import defines, method
+
+
+case def index:
+    """
+    (!) :: container -> index -> element
+    -- raises an error if there's nothing at that index
+    """
+    type(xs: T.Any, i: T.Any) -> T.Any
+    case(xs, i if xs `defines` "__at__") = method(xs, "__at__")(i)
+    case(m `isinstance` _abc.Mapping, k) = m[k] if k in m else error("Map.!: given key is not an element in the map")
+    case(xs, i if i < 0):
+        raise IndexError("Prelude.!!: negative index")
+    case(xs, i) = xs$[i]
+
+
+case def atMaybe[K, A]:
+    """
+    (!?) :: container -> index -> Maybe element
+    atMaybe :: [a] -> Int -> Maybe a
+    """
+    type(xs: T.Mapping[K, A], i: K) -> Maybe[A]
+    type(xs: A$[], i: int) -> Maybe[A]
+    type(xs: T.Any, i: T.Any) -> Maybe[T.Any]
+    case(xs, i if xs `defines` "__atMaybe__") = method(xs, "__atMaybe__")(i)
+    case(m `isinstance` _abc.Mapping, k) = Just(m[k]) if k in m else nothing
+    case(_, i if i < 0) = nothing
+    case(xs, i) = xs$[i : i + 1] |> map$(Just) |> next$(?, nothing)  # type: ignore
+
+
+__all__ = [
+    "index",
+    "atMaybe",
+]

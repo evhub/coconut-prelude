@@ -12,8 +12,16 @@ in Haskell.
 import typing as T
 import bisect as _bisect
 
-from prelude.base.types import Maybe, Just, Nothing, nothing, error, Either, Left, Right
+from prelude.base.types import Maybe, Just, Nothing, nothing, error, Either, Left, Right, Ordering, compare
 from prelude.base.classes import mempty, mappend, pure, liftA2, \fmap
+from prelude.base.foldable import traverse
+from prelude.base.indexing import index, atMaybe
+
+operator !
+operator !?
+
+(!) = index  # NOQA (re-exported)
+(!?) = atMaybe  # NOQA (re-exported)
 
 
 type Map[K, V] = T.Mapping[K, V]
@@ -54,6 +62,8 @@ def fromList(items: (T.Any; V)$[]) -> T.Mapping[T.Any, V] =
 
 fromAscList = fromList
 fromDistinctAscList = fromList
+fromDescList = fromList
+fromDistinctDescList = fromList
 
 
 def fromListWith(func: (V, V) -> V, items: (T.Any; V)$[]) -> T.Mapping[T.Any, V] =
@@ -79,11 +89,66 @@ def fromListWithKey(func: (T.Any, V, V) -> V, items: (T.Any; V)$[]) -> T.Mapping
     )
 
 
+fromAscListWith = fromListWith
+fromDescListWith = fromListWith
+fromAscListWithKey = fromListWithKey
+fromDescListWithKey = fromListWithKey
+
+
+def fromListUpsert(func: (W, Maybe[V]) -> V, items: (T.Any; W)$[]) -> T.Mapping[T.Any, V] =
+    """
+    fromListUpsert :: Ord k => (a -> Maybe b -> b) -> [(k, a)] -> Map k b
+    -- upserts func$(x) at k for each (k, x), e.g. (_, n) => maybe(1, (.+1), n)
+    --  counts the keys
+    """
+    _sorted_dict(
+        (k, T.cast(Just, reduce((old, x) => Just(func(x, old)), xs, T.cast(T.Any, nothing))).x)
+        for k, xs in collectby(.[0], items, value_func=.[1]).items()
+    )
+
+
+fromAscListUpsert = fromListUpsert
+fromDescListUpsert = fromListUpsert
+
+
 def fromSet(func: T.Any -> V, keys: T.Any$[]) -> T.Mapping[T.Any, V] =
     """
     fromSet :: (k -> a) -> Set k -> Map k a
     """
     fd{k: func(k) for k in sorted(keys)}
+
+
+def fromSetMaybe(func: T.Any -> Maybe[V], keys: T.Any$[]) -> T.Mapping[T.Any, V] =
+    """
+    fromSetMaybe :: (k -> Maybe a) -> Set k -> Map k a
+    -- leaves out the keys func gives Nothing for
+    """
+    fd{k: mv.x for k in sorted(keys) for mv in (func(k),) if mv `isinstance` Just}
+
+
+def fromSetA(func: T.Any -> T.Any, keys: T.Any$[]) -> T.Any =
+    """
+    fromSetA :: Applicative f => (k -> f a) -> Set k -> f (Map k a)
+    -- in ascending order of the keys
+    """
+    traverse(k => fmap(v => (k, v), func(k)), sorted(keys)) |> fmap$(frozendict)
+
+
+def _justs(m: T.Mapping[T.Any, Maybe[V]]) -> T.Mapping[T.Any, V] = mapMaybe((x => x), m)
+
+
+def fromSetMaybeA(func: T.Any -> T.Any, keys: T.Any$[]) -> T.Any =
+    """
+    fromSetMaybeA :: Applicative f => (k -> f (Maybe a)) -> Set k -> f (Map k a)
+    """
+    fromSetA(func, keys) |> fmap$(_justs)
+
+
+def fromArgSet(args: T.Any$[]) -> T.Mapping[T.Any, T.Any] =
+    """
+    fromArgSet :: Set (Arg k a) -> Map k a
+    """
+    _sorted_dict((arg.arg, arg.value) for arg in args)
 
 
 # Insertion and deletion:
@@ -149,6 +214,22 @@ def alter(func: Maybe[V] -> Maybe[V], k: T.Any, m: T.Mapping[T.Any, V]) -> T.Map
     _set(k, m, func(lookup(k, m)))
 
 
+def upsert(func: Maybe[V] -> V, k: T.Any, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    upsert :: Ord k => (Maybe a -> a) -> k -> Map k a -> Map k a
+    -- sets k to func(Just(its current value)), or to func(Nothing)
+    """
+    insert(k, func(lookup(k, m)), m)
+
+
+def pop(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[(V; T.Mapping[T.Any, V])] =
+    """
+    pop :: Ord k => k -> Map k a -> Maybe (a, Map k a)
+    -- k's value and the map without it, if k is present
+    """
+    Just((m[k], delete(k, m))) if k in m else nothing
+
+
 case def _set:
     """Sets k to the value in mv, or deletes k if mv is Nothing."""
     type(k: T.Any, m: T.Mapping[T.Any, V], mv: Maybe[V]) -> T.Mapping[T.Any, V]
@@ -202,14 +283,6 @@ def lookup(k: T.Any, m: T.Mapping[T.Any, V]) -> Maybe[V] =
     lookup :: Ord k => k -> Map k a -> Maybe a
     """
     Just(m[k]) if k in m else nothing
-
-
-def index(m: T.Mapping[T.Any, V], k: T.Any) -> V =
-    """
-    (!) :: Ord k => Map k a -> k -> a
-    -- raises ErrorCall if k isn't present
-    """
-    m[k] if k in m else error("Map.!: given key is not an element in the map")
 
 
 def findWithDefault(default: V, k: T.Any, m: T.Mapping[T.Any, V]) -> V =
@@ -347,7 +420,25 @@ def differenceWith(func: (V, W) -> Maybe[V], m1: T.Mapping[T.Any, V], m2: T.Mapp
     """
     differenceWith :: Ord k => (a -> b -> Maybe a) -> Map k a -> Map k b -> Map k a
     """
-    fd{k: mv.x for k, v in m1.items() for mv in ((func(v, m2[k]) if k in m2 else Just(v)),) if mv `isinstance` Just}
+    differenceWithKey((_, v, w) => func(v, w), m1, m2)
+
+
+def differenceWithKey(
+    func: (T.Any, V, W) -> Maybe[V], m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]
+) -> T.Mapping[T.Any, V] =
+    """
+    differenceWithKey :: Ord k => (k -> a -> b -> Maybe a) -> Map k a -> Map k b -> Map k a
+    -- the keys in both maps get the value func gives, or are dropped
+    """
+    mapMaybeWithKey((k, v) => func(k, v, m2[k]) if k in m2 else Just(v), m1)
+
+
+def symmetricDifference(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    symmetricDifference :: Ord k => Map k a -> Map k a -> Map k a
+    -- the entries whose keys are in exactly one of the maps
+    """
+    union(difference(m1, m2), difference(m2, m1))
 
 
 def intersection(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, T.Any]) -> T.Mapping[T.Any, V] =
@@ -435,6 +526,13 @@ def traverseWithKey(func: (T.Any, V) -> T.Any, m: T.Mapping[T.Any, V]) -> T.Any 
         ?,
         pure(fd{}),
     )
+
+
+def traverseMaybeWithKey(func: (T.Any, V) -> T.Any, m: T.Mapping[T.Any, V]) -> T.Any =
+    """
+    traverseMaybeWithKey :: Applicative f => (k -> a -> f (Maybe b)) -> Map k a -> f (Map k b)
+    """
+    traverseWithKey(func, m) |> fmap$(_justs)
 
 
 def _with_key(k: T.Any, d: T.Any, v: T.Any) -> T.Mapping[T.Any, T.Any] = d | {k: v}
@@ -619,6 +717,13 @@ def filterWithKey(pred: (T.Any, V) -> bool, m: T.Mapping[T.Any, V]) -> T.Mapping
     fd{k: v for k, v in m.items() if pred(k, v)}
 
 
+def filterKeys(pred: T.Any -> bool, m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    filterKeys :: (k -> Bool) -> Map k a -> Map k a
+    """
+    fd{k: v for k, v in m.items() if pred(k)}
+
+
 def partition(pred: V -> bool, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
     """
     partition :: (a -> Bool) -> Map k a -> (Map k a, Map k a)
@@ -799,6 +904,16 @@ def mapAccumRWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: T.Map
 
 
 mapKeysMonotonic = mapKeys
+
+
+def mapAssocsMonotonic(func: (T.Any, V) -> (T.Any; W), m: T.Mapping[T.Any, V]) -> T.Mapping[T.Any, W] =
+    """
+    mapAssocsMonotonic :: (k1 -> a1 -> (k2, a2)) -> Map k1 a1 -> Map k2 a2
+    -- (func doesn't need to be monotonic here)
+    """
+    _sorted_dict(func(k, v) for k, v in toList(m))
+
+
 foldr_ = foldr  # foldr' (evaluation is already strict)
 foldl_ = foldl  # foldl'
 foldrWithKey_ = foldrWithKey  # foldrWithKey'
@@ -817,6 +932,29 @@ def isProperSubmapOf(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> bool =
     isProperSubmapOf :: (Ord k, Eq a) => Map k a -> Map k a -> Bool
     """
     len(m1) < len(m2) and isSubmapOf(m1, m2)
+
+
+def isProperSubmapOfBy(eq: (V, W) -> bool, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, W]) -> bool =
+    """
+    isProperSubmapOfBy :: Ord k => (a -> b -> Bool) -> Map k a -> Map k b -> Bool
+    """
+    len(m1) < len(m2) and isSubmapOfBy(eq, m1, m2)
+
+
+def compareSize(m: T.Mapping[T.Any, T.Any], n: int) -> Ordering =
+    """
+    compareSize :: Map k a -> Int -> Ordering
+    """
+    compare(len(m), n)
+
+
+def valid(m: T.Mapping[T.Any, T.Any]) -> bool =
+    """
+    valid :: Ord k => Map k a -> Bool
+    -- whether the keys are in ascending order, as they are in every map
+    --  made by this module
+    """
+    list(m) == _keys(m)
 
 
 def spanAntitone(pred: T.Any -> bool, m: T.Mapping[T.Any, V]) -> (T.Mapping[T.Any, V]; T.Mapping[T.Any, V]) =
@@ -1035,4 +1173,29 @@ __all__ = [
     "updateMin",
     "updateMax",
     "argSet",
+    "fromDescList",
+    "fromDistinctDescList",
+    "fromAscListWith",
+    "fromDescListWith",
+    "fromAscListWithKey",
+    "fromDescListWithKey",
+    "fromListUpsert",
+    "fromAscListUpsert",
+    "fromDescListUpsert",
+    "fromSetMaybe",
+    "fromSetA",
+    "fromSetMaybeA",
+    "fromArgSet",
+    "upsert",
+    "pop",
+    "differenceWithKey",
+    "symmetricDifference",
+    "traverseMaybeWithKey",
+    "filterKeys",
+    "mapAssocsMonotonic",
+    "isProperSubmapOfBy",
+    "compareSize",
+    "valid",
+    (!).__name__,
+    (!?).__name__,
 ]
