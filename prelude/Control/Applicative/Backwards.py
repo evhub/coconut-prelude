@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3952c12
+# __coconut_hash__ = 0xd42f3e9b
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Applicative/Backwards.coco by the Coconut compiler; edit that file rather than this one.
@@ -124,47 +124,48 @@ class Backwards(_coconut.collections.namedtuple("Backwards", ('forwards',)), Wra
         __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (forwards,) = _coconut.data_field_getters(1)  #14 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
+    __record_syntax__ = False  #20 (line in Coconut source)
 
-    def __fmap__(self, func: T.Any) -> Backwards:  #20 (line in Coconut source)
-        return Backwards(fmap(func, self.forwards))  #20 (line in Coconut source)
-
-
-    @classmethod  #22 (line in Coconut source)
-    def __pure__(cls, x: T.Any) -> Backwards:  #23 (line in Coconut source)
-        return Backwards(pure(x))  #23 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> Backwards:  #22 (line in Coconut source)
+        return Backwards(fmap(func, self.forwards))  #22 (line in Coconut source)
 
 
-    def __ap__(self, other: Backwards) -> Backwards:  #25 (line in Coconut source)
-        return Backwards(apFlipped(other.forwards, self.forwards))  #25 (line in Coconut source)
+    @classmethod  #24 (line in Coconut source)
+    def __pure__(cls, x: T.Any) -> Backwards:  #25 (line in Coconut source)
+        return Backwards(pure(x))  #25 (line in Coconut source)
 
 
-    @staticmethod  #27 (line in Coconut source)
-    def __empty__() -> Backwards:  #28 (line in Coconut source)
-        return Backwards(empty)  #28 (line in Coconut source)
+    def __ap__(self, other: Backwards) -> Backwards:  #27 (line in Coconut source)
+        return Backwards(apFlipped(other.forwards, self.forwards))  #27 (line in Coconut source)
 
 
-    def __alt__(self, other: Backwards) -> Backwards:  #30 (line in Coconut source)
-        return Backwards(alt(self.forwards, other.forwards))  #30 (line in Coconut source)
+    @staticmethod  #29 (line in Coconut source)
+    def __empty__() -> Backwards:  #30 (line in Coconut source)
+        return Backwards(empty)  #30 (line in Coconut source)
 
 
-    @_coconut_tco  #32 (line in Coconut source)
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #32 (line in Coconut source)
-        from prelude.base.foldable import toList  #33 (line in Coconut source)
-        return _coconut_tail_call_of(toList)(self.forwards)  #34 (line in Coconut source)
+    def __alt__(self, other: Backwards) -> Backwards:  #32 (line in Coconut source)
+        return Backwards(alt(self.forwards, other.forwards))  #32 (line in Coconut source)
 
 
-    @_coconut_tco  #36 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #36 (line in Coconut source)
-        from prelude.base.foldable import traverse  #37 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(Backwards, traverse(func, self.forwards))  #38 (line in Coconut source)
+    @_coconut_tco  #34 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #34 (line in Coconut source)
+        from prelude.base.foldable import toList  #35 (line in Coconut source)
+        return _coconut_tail_call_of(toList)(self.forwards)  #36 (line in Coconut source)
+
+
+    @_coconut_tco  #38 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #38 (line in Coconut source)
+        from prelude.base.foldable import traverse  #39 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(Backwards, traverse(func, self.forwards))  #40 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #38 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #40 (line in Coconut source)
 
-forwards = ((lambda _coconut_obj: _coconut_obj.forwards) if TYPE_CHECKING else _coconut.operator.attrgetter("forwards"))  #41 (line in Coconut source)
+forwards = ((lambda _coconut_obj: _coconut_obj.forwards) if TYPE_CHECKING else _coconut.operator.attrgetter("forwards"))  #43 (line in Coconut source)
 
 
-__all__ = [  #44 (line in Coconut source)
-    "Backwards",  #45 (line in Coconut source)
-    "forwards"]  #46 (line in Coconut source)
+__all__ = [  #46 (line in Coconut source)
+    "Backwards",  #47 (line in Coconut source)
+    "forwards"]  #48 (line in Coconut source)

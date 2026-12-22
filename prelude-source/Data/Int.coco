@@ -48,7 +48,9 @@ class _IntBase(int):
 
     def __str__(self) -> str = str(int(self))
 
-    def __show__(self) -> str = str(int(self))
+    def __showsPrec__(self, d: int) -> str -> str =
+        s => (f"({n})" if d > 6 and n < 0 else str(n)) + s where:
+            n = int(self)
 
 
 class FixedInt(_IntBase):

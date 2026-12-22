@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x27775d6e
+# __coconut_hash__ = 0x372073e4
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Either/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -96,12 +96,12 @@ from prelude.base.types import either  # NOQA (re-exported)  #7 (line in Coconut
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #15 (line in Coconut source)
 
-def lefts(es: _coconut.typing.Iterable[Either[_coconut_typevar_A_0, T.Any]]) -> T.Iterator[_coconut_typevar_A_0]:  #15 (line in Coconut source)
+def lefts(es: _coconut.typing.Iterable[Either[_coconut_typevar_A_0, T.Any]]) -> _coconut.typing.Iterable[_coconut_typevar_A_0]:  #15 (line in Coconut source)
     """
     lefts :: [Either a b] -> [a]
-    -- lazy
+    -- lazy, and can be used more than once
     """  #19 (line in Coconut source)
-    return (e.x for e in es if (isinstance)(e, Left))  #20 (line in Coconut source)
+    return reiterable((e.x for e in es if (isinstance)(e, Left)))  #20 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lefts)  #15 (line in Coconut source)
@@ -109,12 +109,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lefts)  #15 (line in Coconut so
 
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #23 (line in Coconut source)
 
-def rights(es: _coconut.typing.Iterable[Either[T.Any, _coconut_typevar_B_0]]) -> T.Iterator[_coconut_typevar_B_0]:  #23 (line in Coconut source)
+def rights(es: _coconut.typing.Iterable[Either[T.Any, _coconut_typevar_B_0]]) -> _coconut.typing.Iterable[_coconut_typevar_B_0]:  #23 (line in Coconut source)
     """
     rights :: [Either a b] -> [b]
-    -- lazy
+    -- lazy, and can be used more than once
     """  #27 (line in Coconut source)
-    return (e.x for e in es if (isinstance)(e, Right))  #28 (line in Coconut source)
+    return reiterable((e.x for e in es if (isinstance)(e, Right)))  #28 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(rights)  #23 (line in Coconut source)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb9699c0d
+# __coconut_hash__ = 0x64860667
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Lens/Operators.coco by the Coconut compiler; edit that file rather than this one.
@@ -117,6 +117,7 @@ from prelude.Control.Lens.Getter import view  #26 (line in Coconut source)
 from prelude.Control.Lens.Getter import iview  #26 (line in Coconut source)
 from prelude.Control.Lens.Indexed import icompose  #27 (line in Coconut source)
 from prelude.Control.Lens.Indexed import indexBy  #27 (line in Coconut source)
+from prelude.Control.Lens.Lens import overWith  #28 (line in Coconut source)
 from prelude.Control.Lens.Lens import overNew  #28 (line in Coconut source)
 from prelude.Control.Lens.Lens import overOld  #28 (line in Coconut source)
 from prelude.Control.Lens.Lens import modifyingWith  #28 (line in Coconut source)
@@ -473,9 +474,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3f_U7e)  #365 (lin
 
 def _coconut_op_U3c_U3f_U7e(l: Lens, x: T.Any) -> _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]:  #373 (line in Coconut source)
     """
-    (<?~) :: Lens s t a b -> b -> s -> (b, t)
+    (<?~) :: Lens s t a (Maybe b) -> b -> s -> (b, t)
     """  #376 (line in Coconut source)
-    return _coconut_partial(overNew, l, const(Just(x)))  #377 (line in Coconut source)
+    return _coconut_partial(overWith, l, const((x, Just(x))))  #377 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3f_U7e)  #373 (line in Coconut source)
@@ -507,7 +508,7 @@ def _coconut_op_U3c_U3f_U7e_U3d(l: Lens, x: T.Any) -> T.Any:  #394 (line in Coco
     """
     (<?~=) :: MonadState s m => Lens s s a b -> b -> m b
     """  #397 (line in Coconut source)
-    return _coconut_tail_call_of(modifyingWith)(l, _coconut_base_compose(const(Just(x)), ((lambda y: (y, y)), 0, False)))  #398 (line in Coconut source)
+    return _coconut_tail_call_of(modifyingWith)(l, const((x, Just(x))))  #398 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3f_U7e_U3d)  #394 (line in Coconut source)

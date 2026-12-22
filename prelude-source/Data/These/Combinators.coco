@@ -113,28 +113,28 @@ case def justThese[A, B]:
 # The cat functions are lazy.
 
 
-def catThis[A](ts: These_[A, T.Any]$[]) -> T.Iterator[A] =
+def catThis[A](ts: These_[A, T.Any]$[]) -> A$[] =
     """
     catThis :: [These a b] -> [a]
     """
     mapMaybe(justThis, ts)
 
 
-def catThat[B](ts: These_[T.Any, B]$[]) -> T.Iterator[B] =
+def catThat[B](ts: These_[T.Any, B]$[]) -> B$[] =
     """
     catThat :: [These a b] -> [b]
     """
     mapMaybe(justThat, ts)
 
 
-def catThese[A, B](ts: These_[A, B]$[]) -> T.Iterator[(A; B)] =
+def catThese[A, B](ts: These_[A, B]$[]) -> (A; B)$[] =
     """
     catThese :: [These a b] -> [(a, b)]
     """
     mapMaybe(justThese, ts)
 
 
-def catHere[A](ts: These_[A, T.Any]$[]) -> T.Iterator[A] =
+def catHere[A](ts: These_[A, T.Any]$[]) -> A$[] =
     """
     catHere :: [These a b] -> [a]
     -- the values of the Thises and the first values of the Theses
@@ -142,7 +142,7 @@ def catHere[A](ts: These_[A, T.Any]$[]) -> T.Iterator[A] =
     mapMaybe(justHere, ts)
 
 
-def catThere[B](ts: These_[T.Any, B]$[]) -> T.Iterator[B] =
+def catThere[B](ts: These_[T.Any, B]$[]) -> B$[] =
     """
     catThere :: [These a b] -> [b]
     -- the values of the Thats and the second values of the Theses

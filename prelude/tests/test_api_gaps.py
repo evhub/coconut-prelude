@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb607575d
+# __coconut_hash__ = 0x580e439b
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_api_gaps.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,6 +94,7 @@ from prelude import minimum  #5 (line in Coconut source)
 from prelude import maximum  #5 (line in Coconut source)
 from prelude import traverse  #5 (line in Coconut source)
 from prelude import unIO  #5 (line in Coconut source)
+from prelude.base.types import Maybe  #8 (line in Coconut source)
 from prelude.base.types import NonTermination  #8 (line in Coconut source)
 from prelude.Control.Applicative import some  #9 (line in Coconut source)
 from prelude.Control.Applicative import many  #9 (line in Coconut source)
@@ -432,4 +433,14 @@ def test_dict_views_are_lists() -> None:  #254 (line in Coconut source)
     assert unIO(mapM(lambda n: IO(lambda: n + 1), ages.values())) == [37, 42]  #257 (line in Coconut source)
     assert traverse(lambda name: Just(len(name)), ages.keys()) == Just([3, 4])  #258 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_dict_views_are_lists)  #254 (line in Coconut source)
+
+
+def test_covariance() -> None:  #261 (line in Coconut source)
+# (pyright checks these: a Maybe or a Tree of a subtype is one of the type)
+    xs: Maybe[bool] = Just(True)  #263 (line in Coconut source)
+    ys: Maybe[int] = xs  #264 (line in Coconut source)
+    assert ys == Just(1)  #265 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_covariance)  #261 (line in Coconut source)

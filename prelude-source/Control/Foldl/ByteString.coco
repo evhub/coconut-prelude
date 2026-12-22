@@ -1,0 +1,148 @@
+"""
+Control.Foldl.ByteString (the foldl package): folds over the chunks of a ByteString,
+which give the same results however it's split up.
+
+    import prelude.Control.Foldl.ByteString as LB
+    LB.fold(LB.length, b"abc") == 3
+    L.fold(LB.count(0x61), chunks)
+
+Haskell's module also re-exports the types of Control.Foldl.
+"""
+
+import typing as T
+
+import prelude.Control.Foldl as _L
+from prelude.base.types import Maybe
+from prelude.Control.Foldl import Fold, FoldM  # NOQA (re-exported)
+from prelude.Control.Lens.Fold import folded
+from prelude.Data.ByteString.Lazy import toChunks
+
+
+def _elements(f: Fold[T.Any, T.Any]) -> Fold[T.Any, T.Any] =
+    """f on every element of every chunk."""
+    _L.handles(folded, f)
+
+
+def fold[B](f: Fold[bytes, B], xs: bytes) -> B =
+    """
+    fold :: Fold ByteString a -> LazyByteString -> a
+    """
+    _L.fold(f, toChunks(xs))
+
+
+def foldM(f: FoldM[bytes, T.Any], xs: bytes) -> T.Any =
+    """
+    foldM :: Monad m => FoldM m ByteString a -> LazyByteString -> m a
+    """
+    _L.foldM(f, toChunks(xs))
+
+
+#: head :: Fold ByteString (Maybe Word8)
+head: Fold[bytes, Maybe[int]] = _elements(_L.head)
+
+#: last :: Fold ByteString (Maybe Word8)
+last: Fold[bytes, Maybe[int]] = _elements(_L.last)
+
+#: null :: Fold ByteString Bool
+null: Fold[bytes, bool] = Fold((empty, chunk) => empty and not chunk, True, ident)
+
+#: length :: Fold ByteString Int
+length: Fold[bytes, int] = Fold((n, chunk) => n + len(chunk), 0, ident)
+
+
+def \any(pred: int -> bool) -> Fold[bytes, bool] =
+    """
+    any :: (Word8 -> Bool) -> Fold ByteString Bool
+    """
+    _elements(_L.\any(pred))
+
+
+def \all(pred: int -> bool) -> Fold[bytes, bool] =
+    """
+    all :: (Word8 -> Bool) -> Fold ByteString Bool
+    """
+    _elements(_L.\all(pred))
+
+
+#: maximum :: Fold ByteString (Maybe Word8)
+maximum: Fold[bytes, Maybe[int]] = _elements(_L.maximum)
+
+#: minimum :: Fold ByteString (Maybe Word8)
+minimum: Fold[bytes, Maybe[int]] = _elements(_L.minimum)
+
+
+def elem(x: int) -> Fold[bytes, bool] =
+    """
+    elem :: Word8 -> Fold ByteString Bool
+    """
+    Fold((found, chunk) => found or x in chunk, False, ident)
+
+
+def notElem(x: int) -> Fold[bytes, bool] =
+    """
+    notElem :: Word8 -> Fold ByteString Bool
+    """
+    elem(x) |> fmap$((not))
+
+
+def find(pred: int -> bool) -> Fold[bytes, Maybe[int]] =
+    """
+    find :: (Word8 -> Bool) -> Fold ByteString (Maybe Word8)
+    """
+    _elements(_L.find(pred))
+
+
+def index(i: int) -> Fold[bytes, Maybe[int]] =
+    """
+    index :: Int -> Fold ByteString (Maybe Word8)
+    """
+    _elements(_L.index(i))
+
+
+def elemIndex(x: int) -> Fold[bytes, Maybe[int]] =
+    """
+    elemIndex :: Word8 -> Fold ByteString (Maybe Int)
+    """
+    _elements(_L.elemIndex(x))
+
+
+def findIndex(pred: int -> bool) -> Fold[bytes, Maybe[int]] =
+    """
+    findIndex :: (Word8 -> Bool) -> Fold ByteString (Maybe Int)
+    """
+    _elements(_L.findIndex(pred))
+
+
+def \count(x: int) -> Fold[bytes, int] =
+    """
+    count :: Word8 -> Fold ByteString Int
+    """
+    Fold((n, chunk) => n + chunk.count(x), 0, ident)
+
+
+#: lazy :: Fold ByteString LazyByteString
+lazy: Fold[bytes, bytes] = _L.\list |> fmap$(b"".join)
+
+
+__all__ = [
+    "fold",
+    "foldM",
+    "head",
+    "last",
+    "null",
+    "length",
+    "any",
+    "all",
+    "maximum",
+    "minimum",
+    "elem",
+    "notElem",
+    "find",
+    "index",
+    "elemIndex",
+    "findIndex",
+    "count",
+    "lazy",
+    "Fold",
+    "FoldM",
+]

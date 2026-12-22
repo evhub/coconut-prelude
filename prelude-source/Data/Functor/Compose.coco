@@ -4,7 +4,7 @@ Data.Functor.Compose: composition of functors.
 
 import typing as T
 
-from prelude.base.classes import \fmap, liftA2, ap, pure
+from prelude.base.classes import mappend, mempty, \fmap, liftA2, ap, pure
 from prelude.base.newtype import Wrapper
 
 
@@ -14,12 +14,19 @@ data Compose(getCompose) from Wrapper:
     -- the composition of two Functors (or Applicatives) is a Functor (or
     --  Applicative), but not necessarily a Monad
     """
+    __record_syntax__ = False
+
     def __fmap__(self, func: T.Any) -> Compose = Compose(fmap(fmap$(func), self.getCompose))
 
     @classmethod
     def __pure__(cls, x: T.Any) -> Compose = Compose(pure(pure(x)))
 
     def __ap__(self, other: Compose) -> Compose = Compose(liftA2(ap, self.getCompose, other.getCompose))
+
+    def __mappend__(self, other: Compose) -> Compose = Compose(mappend(self.getCompose, other.getCompose))
+
+    @staticmethod
+    def __mempty__() -> Compose = Compose(mempty)
 
     def __toList__(self) -> T.Any$[] =
         from prelude.base.foldable import concatMap, toList

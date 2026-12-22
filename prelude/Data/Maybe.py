@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x136cb09f
+# __coconut_hash__ = 0xb5ebe325
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Maybe.coco by the Coconut compiler; edit that file rather than this one.
@@ -184,12 +184,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(listToMaybe)  #55 (line in Coco
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #63 (line in Coconut source)
 
-def catMaybes(ms: _coconut.typing.Iterable[Maybe[_coconut_typevar_A_4]]) -> T.Iterator[_coconut_typevar_A_4]:  #63 (line in Coconut source)
+def catMaybes(ms: _coconut.typing.Iterable[Maybe[_coconut_typevar_A_4]]) -> _coconut.typing.Iterable[_coconut_typevar_A_4]:  #63 (line in Coconut source)
     """
     catMaybes :: [Maybe a] -> [a]
-    -- lazy
+    -- lazy, and can be used more than once
     """  #67 (line in Coconut source)
-    return (m.x for m in ms if (isinstance)(m, Just))  #68 (line in Coconut source)
+    return reiterable((m.x for m in ms if (isinstance)(m, Just)))  #68 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(catMaybes)  #63 (line in Coconut source)
@@ -199,7 +199,7 @@ _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_var
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #71 (line in Coconut source)
 
 @_coconut_tco  #71 (line in Coconut source)
-def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_5], Maybe[_coconut_typevar_B_0]], xs: _coconut.typing.Iterable[_coconut_typevar_A_5]) -> T.Iterator[_coconut_typevar_B_0]:  #71 (line in Coconut source)
+def mapMaybe(func: _coconut.typing.Callable[[_coconut_typevar_A_5], Maybe[_coconut_typevar_B_0]], xs: _coconut.typing.Iterable[_coconut_typevar_A_5]) -> _coconut.typing.Iterable[_coconut_typevar_B_0]:  #71 (line in Coconut source)
     """
     mapMaybe :: (a -> Maybe b) -> [a] -> [b]
     -- lazy

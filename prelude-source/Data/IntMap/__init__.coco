@@ -1,15 +1,30 @@
 """
 Data.IntMap: maps from Int keys (Haskell's Data.IntMap.Strict). Since a
 Data.Map is a frozendict accepting any ordered keys, an IntMap is just a
-Map, and this module re-exports Data.Map.
+Map, and this module re-exports Data.Map (updateLookupWithKey, which gives
+the old value rather than the new one, is the only difference in Haskell).
 """
 
+import typing as T
+
 import prelude.Data.Map as _Map
-from prelude.Data.Map import *  # NOQA (re-exported)
+from prelude.base.types import Maybe
+from prelude.Data.Map import *  # type: ignore  # NOQA (re-exported)
 
 
 IntMap = _Map.Map
 Key = int
+
+
+def updateLookupWithKey[A](
+    func: (int, A) -> Maybe[A], k: int, m: T.Mapping[int, A]
+) -> (Maybe[A]; T.Mapping[int, A]) =
+    """
+    updateLookupWithKey :: (Key -> a -> Maybe a) -> Key -> IntMap a -> (Maybe a, IntMap a)
+    -- updateWithKey, also returning the old value (unlike Data.Map's, which
+    --  returns the new one if there is one)
+    """
+    (_Map.lookup(k, m), _Map.updateWithKey(func, k, m))
 
 
 __all__ = [

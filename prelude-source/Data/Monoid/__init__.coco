@@ -16,9 +16,12 @@ from prelude.base.classes import (
     pure,
     asTypeOf,
 )  # NOQA (re-exported)
+from prelude.base.classes import \fmap, ap, liftA2, bind, alt, empty
+from prelude.base.arithmetic import LiftedNum
 from prelude.base.types import Maybe, Just, nothing
 from prelude.base.enum import minBound, maxBound
 from prelude.util import deriving
+from prelude.base.newtype import Wrapper
 from prelude.base.newtype import Newtype  # NOQA (re-exported)
 
 
@@ -120,7 +123,7 @@ data First[A](getFirst: Maybe[A]) from Newtype:
         case Just(x) = func(x) `asTypeOf` self
         case _ = self
 
-    def __toList__(self) -> T.Any$[] = tuple(self.getFirst)
+    def __toList__(self) -> T.Any$[] = list(self.getFirst)
 
 
 data Last[A](getLast: Maybe[A]) from Newtype:
@@ -144,7 +147,7 @@ data Last[A](getLast: Maybe[A]) from Newtype:
         case Just(x) = func(x) `asTypeOf` self
         case _ = self
 
-    def __toList__(self) -> T.Any$[] = tuple(self.getLast)
+    def __toList__(self) -> T.Any$[] = list(self.getLast)
 
 
 # Function and wrapper monoids:
@@ -174,35 +177,63 @@ data Dual[A](getDual: A) from Newtype:
     def __mempty__() -> Dual[T.Any] = Dual(mempty)
 
 
-data Ap(getAp: T.Any) from Newtype:
+class _InFunctor(Wrapper):
+    """
+    A newtype around a functor's value, f a, which is a Functor, Applicative,
+    Monad, Alternative, Foldable, and Traversable in the same way as f.
+    """
+    __slots__ = ()
+
+    def _of(self, x: T.Any) -> T.Any = type(self)(x)  # type: ignore
+
+    def __fmap__(self, func: T.Any) -> T.Any = self._of(\fmap(func, self.unwrap()))
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> T.Any = cls(pure(x))  # type: ignore
+
+    def __ap__(self, other: T.Any) -> T.Any = self._of(ap(self.unwrap(), other.unwrap()))
+
+    def __bind__(self, func: T.Any) -> T.Any =
+        self._of(self.unwrap() `bind` (x => (func(x) `asTypeOf` self).unwrap()))
+
+    def __alt__(self, other: T.Any) -> T.Any = self._of(alt(self.unwrap(), other.unwrap()))
+
+    @classmethod
+    def __empty__(cls) -> T.Any = cls(empty)  # type: ignore
+
+    def __toList__(self) -> T.Any$[] =
+        from prelude.base.foldable import toList
+        toList(self.unwrap())
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        from prelude.base.foldable import traverse
+        traverse(func, self.unwrap()) |> fmap$(self._of)
+
+
+data Ap(getAp: T.Any) from _InFunctor, LiftedNum:
     """
     newtype Ap f a = Ap {getAp :: f a}
     -- the Monoid lifted through an Applicative: Ap(x) <> Ap(y) ==
-    --  Ap(liftA2(mappend, x, y))
+    --  Ap(liftA2(mappend, x, y)), and arithmetic lifted in the same way:
+    --  Ap([10, 20]) + Ap([1, 2]) == Ap([11, 12, 21, 22])
     """
 
-    def __mappend__(self, other: Ap) -> Ap =
-        from prelude.base.classes import liftA2
-        Ap(liftA2(mappend, self.getAp, other.getAp))
+    def __mappend__(self, other: Ap) -> Ap = Ap(liftA2(mappend, self.getAp, other.getAp))
 
     @staticmethod
     def __mempty__() -> Ap = Ap(pure(mempty))
 
 
-data Alt(getAlt: T.Any) from Newtype:
+data Alt(getAlt: T.Any) from _InFunctor:
     """
     newtype Alt f a = Alt {getAlt :: f a}
     -- the Monoid under (<|>)
     """
 
-    def __mappend__(self, other: Alt) -> Alt =
-        from prelude.base.classes import alt
-        Alt(alt(self.getAlt, other.getAlt))
+    def __mappend__(self, other: Alt) -> Alt = Alt(alt(self.getAlt, other.getAlt))
 
     @staticmethod
-    def __mempty__() -> Alt =
-        from prelude.base.classes import empty
-        Alt(empty)
+    def __mempty__() -> Alt = Alt(empty)
 
 
 deriving("Read")(Sum, Product, Min, Max, Any, All, First, Last, Dual)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd964dc43
+# __coconut_hash__ = 0x3d82884e
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Heap.coco by the Coconut compiler; edit that file rather than this one.
@@ -211,7 +211,7 @@ class Heap(_coconut_data_fields_Heap[_coconut_typevar_A_1], _coconut.typing.Gene
         return self.total > 0  #62 (line in Coconut source)
 
 
-    def __toList__(self) -> T.List[_coconut_typevar_A_1]:  #64 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_1]:  #64 (line in Coconut source)
         return list(self)  #64 (line in Coconut source)
 
 

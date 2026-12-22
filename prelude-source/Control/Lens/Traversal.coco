@@ -5,9 +5,9 @@ Control.Lens.Traversal: optics with any number of foci.
 import typing as T
 from collections.abc import Mapping as _Mapping
 
-from prelude.base.classes import \fmap, pure
+from prelude.base.classes import \fmap, pure, pure_as, ap, asTypeOf, Polymorphic
 from prelude.base.foldable import traverse as _traverse, mapAccumL, mapAccumR
-from prelude.base.types import Maybe, Just, nothing
+from prelude.base.types import Maybe, Just, nothing, EmptyStructure
 from prelude.Control.Applicative import ZipList
 from prelude.Control.Comonad.Store import Store
 from prelude.Control.Lens.Internal import (
@@ -19,6 +19,7 @@ from prelude.Control.Lens.Internal import (
     foci_from,
     refill,
     onFoci,
+    _contravariant,
 )
 from prelude.Control.Lens.Fold import has, toListOf
 from prelude.Control.Lens.Lens import lens
@@ -73,6 +74,10 @@ def both(k: T.Any) -> T.Any =
 
 
 both1 = both
+
+#: traverse1 :: Traversable1 t => IndexedTraversal1 Int (t a) (t b) a b
+#: -- every element of something that has to have one
+traverse1 = traversed
 
 
 def beside(l: Traversal, r: Traversal) -> Traversal =
@@ -153,22 +158,50 @@ def element(n: int) -> IndexedTraversal =
     elementOf(traversed, n)
 
 
-def _first_only(k: (T.Any, T.Any) -> T.Any, xs: (T.Any; T.Any)$[]) -> T.Any$[]:
-    first = xs$[:1] |> list
-    if not first:
-        raise ValueError("singular: the traversal has no foci")
-    return [k(*first[0])]
+data _Unfocused(name: str, val: T.Any) from Polymorphic:
+    """
+    What a lens onto something that turned out not to be there gives: like
+    pure(val), since there's nothing to set, but an error to look at.
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any:
+        if _contravariant(example):
+            raise EmptyStructure(f"{self.name}: empty traversal")
+        return pure_as(self.val, example)
+
+    def __fmap__(self, func: T.Any) -> T.Any = _Unfocused(self.name, func(self.val))
+
+    def __ap__(self, other: T.Any) -> T.Any =
+        ap(self `asTypeOf` other, other) if not other `isinstance` Polymorphic else other |> fmap$(self.val)
+
+
+def _one_focus(name: str, n: int, l: Traversal) -> Lens =
+    """The nth focus of l (only the first or the last, 0 or -1), as a lens."""
+    onFoci$(l, _run_one$(name, n))
+
+
+def _run_one(name: str, n: int, k: (T.Any, T.Any) -> T.Any, xs: (T.Any; T.Any)$[]) -> T.Any$[] =
+    found = list(xs$[:1] if n == 0 else xs)
+    [pure(x) for _, x in found[:-1]] + [k(*found[-1]) if found else _Unfocused(name, None)]
 
 
 def singular(l: Traversal) -> Lens =
     """
     singular :: Traversal s t a a -> Lens s t a a
-    -- a traversal as a lens onto its first focus, which has to exist
+    -- a traversal as a lens onto its first focus, which has to exist to
+    --  look at it (setting it does nothing if it doesn't)
     """
-    onFoci$(l, _first_only)
+    _one_focus("singular", 0, l)
 
 
 unsafeSingular = singular
+
+#: head1 :: Traversable1 t => Lens' (t a) a
+#: -- the first element of something that has to have one, such as a NonEmpty
+head1: Lens = _one_focus("head1", 0, traversed)
+
+#: last1 :: Traversable1 t => Lens' (t a) a
+last1: Lens = _one_focus("last1", -1, traversed)
 
 
 def partsOf(l: Traversal) -> Lens =
@@ -386,6 +419,9 @@ __all__ = [
     "indexing64",
     "both",
     "both1",
+    "traverse1",
+    "head1",
+    "last1",
     "beside",
     "ignored",
     "failing",

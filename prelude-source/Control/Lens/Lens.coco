@@ -106,13 +106,17 @@ def locus(k: T.Any) -> T.Any -> T.Any =
     lens(.position, (w, p) => Store(w.accessor, p))(k)
 
 
-def storing(l: Lens, s: T.Any) -> Store[T.Any, T.Any] =
+case def storing:
     """
-    storing :: Lens s t a b -> s -> Store b t
-    -- s taken apart into its focus and what's around it: extract gives s back,
-    --  and peek(b, ...) sets the focus (lens's (^#) gives a Context)
+    storing :: ALens s t a b -> b -> s -> t
+    -- set; and storing(l, s) takes s apart into a Store of its focus and
+    --  what's around it (what lens calls a Context): extract gives s back,
+    --  and peek(b, ...) sets the focus
     """
-    applied(l, x => Store(ident, x), s)
+    type(l: Lens, x: T.Any, s: T.Any) -> T.Any
+    type(l: Lens, s: T.Any) -> Store[T.Any, T.Any]
+    case(l, x, s) = \set(l, x, s)
+    case(l, s) = applied(l, x => Store(ident, x), s)
 
 
 def overA(l: Lens, func: T.Any -> T.Any) -> T.Any -> T.Any =

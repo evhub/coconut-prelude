@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x20ba8234
+# __coconut_hash__ = 0x75576acb
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/DList.coco by the Coconut compiler; edit that file rather than this one.
@@ -194,7 +194,7 @@ class DList(Rope, Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconu
 
 
     @_coconut_tco  #69 (line in Coconut source)
-    def __toList__(self) -> T.List[_coconut_typevar_A_0]:  #69 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #69 (line in Coconut source)
         return _coconut_tail_call_of(toList)(self)  #69 (line in Coconut source)
 
 

@@ -255,11 +255,19 @@ def arbitrary(tp: T.Any = int) -> Gen[T.Any] =
     arbitrary :: Arbitrary a => Gen a
     -- the generator for a type: int, float, bool, str, list[a], tuple[a, b],
     --  tuple[a, ...], dict[k, v], frozenset[a], Maybe[a], Either[a, b],
-    --  Optional/Union types, None, any class with __arbitrary__, or a data
-    --  type with annotated fields (T.Any generates ints)
+    --  Optional/Union types, None, any class with __arbitrary__, a data
+    --  type with annotated fields (T.Any generates ints), or one of the
+    --  types in Test.QuickCheck.Instances (Word8, UTCTime, Seq[a], ...)
     """
     _arbitrary_as(origin, args, tp) where:
+        _load_instances()
         origin, args = type_parts(tp)
+
+
+@memoize()
+def _load_instances() -> None:
+    """Import the instances of other modules' types the first time that they might be needed."""
+    import prelude.Test.QuickCheck.Instances  # NOQA (for its instances)
 
 
 case def _arbitrary_as:
@@ -364,6 +372,7 @@ def shrink(tp: T.Any, x: T.Any) -> T.Any$[] =
     -- smaller values than x of type tp, simplest first
     """
     _shrink_as(origin, args, x) where:
+        _load_instances()
         origin, args = type_parts(tp)
 
 

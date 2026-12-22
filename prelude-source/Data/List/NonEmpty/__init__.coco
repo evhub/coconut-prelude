@@ -14,6 +14,7 @@ import prelude.Data.List as _L
 
 from prelude.base.types import Maybe, Just, nothing, error
 from prelude.base.classes import \fmap, Monadic, mappend
+from prelude.base.foldable import toList as _toList
 from prelude.base.show import showsPrec
 from prelude.util import readable_infix_constructors
 
@@ -29,7 +30,7 @@ data NonEmpty[A](head: A, tail: T.List[A]) from Monadic[A]:
     def __new__(cls, head: A, tail: A$[] = ()) -> NonEmpty[A] =
         makedata(cls, head, list(tail))  # type: ignore
 
-    def __toList__(self) -> T.List[A] = [self.head] + self.tail
+    def __toList__(self) -> A[] = [self.head] + self.tail
 
     def __fmap__[B](self, func: A -> B) -> NonEmpty[B] = NonEmpty(func(self.head), [func(x) for x in self.tail])
 
@@ -66,7 +67,7 @@ def nonEmpty[A](xs: A$[]) -> Maybe[NonEmpty[A]] =
     nonEmpty :: [a] -> Maybe (NonEmpty a)
     """
     Just(NonEmpty(items[0], items[1:])) if items else nothing where:
-        items = list(xs)
+        items = _elements(xs)
 
 
 def fromList[A](xs: A$[]) -> NonEmpty[A] =
@@ -75,7 +76,7 @@ def fromList[A](xs: A$[]) -> NonEmpty[A] =
     -- raises ErrorCall on an empty list
     """
     NonEmpty(items[0], items[1:]) if items else error("NonEmpty.fromList: empty list") where:
-        items = list(xs)
+        items = _elements(xs)
 
 
 def toList[A](ne: NonEmpty[A]) -> T.List[A] =
@@ -83,6 +84,11 @@ def toList[A](ne: NonEmpty[A]) -> T.List[A] =
     toList :: NonEmpty a -> [a]
     """
     [ne.head] + ne.tail
+
+
+def _elements[A](xs: A$[]) -> T.List[A] =
+    """The elements of any Foldable."""
+    list(_toList(xs))
 
 
 def head[A](ne: NonEmpty[A]) -> A =
@@ -175,7 +181,7 @@ def groupBy[A](eq: (A, A) -> bool, xs: A$[]) -> T.List[NonEmpty[A]] =
     groupBy :: Foldable f => (a -> a -> Bool) -> f a -> [NonEmpty a]
     """
     from prelude.Data.List import groupBy as list_groupBy
-    [fromList(g) for g in list_groupBy(eq, list(xs))]
+    [fromList(g) for g in list_groupBy(eq, _elements(xs))]
 
 
 def group[A](xs: A$[]) -> T.List[NonEmpty[A]] =
@@ -197,7 +203,7 @@ def groupAllWith[A](key: A -> T.Any, xs: A$[]) -> T.List[NonEmpty[A]] =
     groupAllWith :: Ord b => (a -> b) -> [a] -> [NonEmpty a]
     -- Coconut's collectby, in key order
     """
-    [fromList(members) for _, members in sorted(collectby(key, xs).items(), key=.[0])]
+    [fromList(members) for _, members in sorted(collectby(key, _elements(xs)).items(), key=.[0])]
 
 
 def \zip[A, B](ne1: NonEmpty[A], ne2: NonEmpty[B]) -> NonEmpty[(A; B)] =
@@ -246,14 +252,14 @@ def appendList[A](ne: NonEmpty[A], xs: A$[]) -> NonEmpty[A] =
     """
     appendList :: NonEmpty a -> [a] -> NonEmpty a
     """
-    NonEmpty(ne.head, ne.tail + list(xs))
+    NonEmpty(ne.head, ne.tail + _elements(xs))
 
 
 def prependList[A](xs: A$[], ne: NonEmpty[A]) -> NonEmpty[A] =
     """
     prependList :: [a] -> NonEmpty a -> NonEmpty a
     """
-    fromList(list(xs) + toList(ne))
+    fromList(_elements(xs) + toList(ne))
 
 
 def unfoldr[A, B](func: B -> (A; Maybe[B]), seed: B) -> NonEmpty[A] =
@@ -275,14 +281,14 @@ def scanl[A, B](func: (B, A) -> B, init: B, xs: A$[]) -> NonEmpty[B] =
     """
     scanl :: Foldable f => (b -> a -> b) -> b -> f a -> NonEmpty b
     """
-    _L.scanl(func, init, list(xs)) |> fromList
+    _L.scanl(func, init, _elements(xs)) |> fromList
 
 
 def scanr[A, B](func: (A, B) -> B, init: B, xs: A$[]) -> NonEmpty[B] =
     """
     scanr :: Foldable f => (a -> b -> b) -> b -> f a -> NonEmpty b
     """
-    _L.scanr(func, init, list(xs)) |> fromList
+    _L.scanr(func, init, _elements(xs)) |> fromList
 
 
 def scanl1[A](func: (A, A) -> A, ne: NonEmpty[A]) -> NonEmpty[A] =
@@ -311,7 +317,7 @@ def inits[A](xs: A$[]) -> NonEmpty[A[]] =
     inits :: Foldable f => f a -> NonEmpty [a]
     -- starts with []
     """
-    _L.inits(list(xs)) |> fromList
+    _L.inits(_elements(xs)) |> fromList
 
 
 def tails[A](xs: A$[]) -> NonEmpty[A[]] =
@@ -319,7 +325,7 @@ def tails[A](xs: A$[]) -> NonEmpty[A[]] =
     tails :: Foldable f => f a -> NonEmpty [a]
     -- ends with []
     """
-    _L.tails(list(xs)) |> fromList
+    _L.tails(_elements(xs)) |> fromList
 
 
 def inits1[A](ne: NonEmpty[A]) -> NonEmpty[NonEmpty[A]] =
@@ -341,7 +347,7 @@ def insert[A](x: A, xs: A$[]) -> NonEmpty[A] =
     insert :: (Foldable f, Ord a) => a -> f a -> NonEmpty a
     -- inserts x before the first element that's greater than it
     """
-    _L.insert(x, list(xs)) |> fromList
+    _L.insert(x, _elements(xs)) |> fromList
 
 
 def take[A](n: int, ne: NonEmpty[A]) -> T.List[A] =
@@ -411,7 +417,7 @@ def isPrefixOf[A](xs: A$[], ne: NonEmpty[A]) -> bool =
     """
     isPrefixOf :: Eq a => [a] -> NonEmpty a -> Bool
     """
-    _L.isPrefixOf(list(xs), toList(ne))
+    _L.isPrefixOf(_elements(xs), toList(ne))
 
 
 def nubBy[A](eq: (A, A) -> bool, ne: NonEmpty[A]) -> NonEmpty[A] =
@@ -469,7 +475,7 @@ def permutations[A](xs: A$[]) -> NonEmpty[A[]] =
     permutations :: [a] -> NonEmpty [a]
     -- in Data.List's order, starting with xs itself
     """
-    _L.permutations(list(xs)) |> fromList
+    _L.permutations(_elements(xs)) |> fromList
 
 
 def permutations1[A](ne: NonEmpty[A]) -> NonEmpty[NonEmpty[A]] =

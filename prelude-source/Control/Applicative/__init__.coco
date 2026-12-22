@@ -3,8 +3,8 @@ Control.Applicative: the Applicative and Alternative classes, and ZipList.
 """
 
 import typing as T
-from collections.abc import Sized as _Sized
 
+from prelude.base.foldable import is_finite
 from prelude.base.instances import defines, method
 from prelude.base.classes import (
     Generalizable,
@@ -50,7 +50,7 @@ data ZipList(getZipList: T.Any$[]) from Wrapper:
     def __ap__(self, other: ZipList) -> ZipList =
         ZipList(
             _to_list_if_sized(
-                self.getZipList if self.getZipList `isinstance` _Sized else other.getZipList,
+                self.getZipList if is_finite(self.getZipList) else other.getZipList,
                 map((f, x) => f(x), self.getZipList, other.getZipList),
             )
         )
@@ -73,7 +73,7 @@ data ZipList(getZipList: T.Any$[]) from Wrapper:
 
 
 def _to_list_if_sized(example: T.Any$[], items: T.Any$[]) -> T.Any$[] =
-    list(items) if example `isinstance` _Sized else items
+    list(items) if is_finite(example) else items
 
 
 getZipList = .getZipList

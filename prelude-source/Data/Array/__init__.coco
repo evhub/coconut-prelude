@@ -42,7 +42,7 @@ data Array[E](arrBounds: (T.Any; T.Any), arrElems: T.Tuple[E, ...]):
     --  build arrays with array, listArray, or accumArray
     """
 
-    def __toList__(self) -> T.List[E] = elems(self)
+    def __toList__(self) -> E[] = elems(self)
 
     def __at__(self, i: T.Any) -> E = index(self, i)
 

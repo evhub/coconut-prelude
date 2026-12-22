@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x602faa2f
+# __coconut_hash__ = 0x10fb339
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/MultiSet.coco by the Coconut compiler; edit that file rather than this one.
@@ -221,7 +221,7 @@ class MultiSet(_coconut_data_fields_MultiSet[_coconut_typevar_A_0], _coconut.typ
         return _coconut_tail_call_of(showParen)(d > 10, _coconut_base_compose(showsPrec(11, toOccurList(self)), (showString("fromOccurList "), 0, False)))  #69 (line in Coconut source)
 
 
-    def __toList__(self) -> T.List[_coconut_typevar_A_0]:  #71 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #71 (line in Coconut source)
         return list(self)  #71 (line in Coconut source)
 
 

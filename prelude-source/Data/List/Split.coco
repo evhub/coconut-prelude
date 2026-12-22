@@ -46,7 +46,8 @@ def _sublist_matcher(sub: T.Any[], xs: T.Any[], i: int) -> int? =
 def onSublist(sub: T.Any$[]) -> Splitter =
     """
     onSublist :: Eq a => [a] -> Splitter a
-    -- a delimiter is the whole sublist sub
+    -- a delimiter is the whole sublist sub (which, if it's empty, is found
+    --  just before every element)
     """
     _splitter(_sublist_matcher$(tuple(sub)))
 
@@ -68,7 +69,7 @@ def whenElt(pred: T.Any -> bool) -> Splitter =
     _splitter((xs, i) => 1 if pred(xs[i]) else None)
 
 
-defaultSplitter: Splitter = onSublist(())
+defaultSplitter: Splitter = whenElt(const(False))
 
 
 def dropDelims(s: Splitter) -> Splitter =
@@ -99,7 +100,7 @@ def condense(s: Splitter) -> Splitter =
     condense :: Splitter a -> Splitter a
     -- treats a run of consecutive delimiters as a single delimiter
     """
-    s._replace(condensing=True)
+    s._replace(condensing=True, inner_blanks=True)
 
 
 def dropInitBlank(s: Splitter) -> Splitter =
@@ -119,19 +120,22 @@ def dropFinalBlank(s: Splitter) -> Splitter =
 def dropInnerBlanks(s: Splitter) -> Splitter =
     """
     dropInnerBlanks :: Splitter a -> Splitter a
+    -- drops the blank chunks between consecutive delimiters, which stay
+    --  separate
     """
-    s._replace(inner_blanks=False)
+    s._replace(condensing=False, inner_blanks=False)
 
 
 def dropBlanks(s: Splitter) -> Splitter =
     """
     dropBlanks :: Splitter a -> Splitter a
+    -- drops every blank chunk, by condensing consecutive delimiters into one
     """
     (
         s
-        |> dropInitBlank
+        |> condense
         |> dropFinalBlank
-        |> dropInnerBlanks
+        |> dropInitBlank
     )
 
 
@@ -164,25 +168,24 @@ def endsWith(sub: T.Any$[]) -> Splitter =
 
 def _find(s: Splitter, xs: T.Any[], start: int) -> (int; int)? =
     """The (start, end) of the first delimiter at or after start, if any."""
-    next(((i, i + n) for i in range(start, len(xs)) if (n := s.matcher(xs, i))), None)
+    next(((i, i + n) for i in range(start, len(xs)) if (n := s.matcher(xs, i)) is not None), None)
 
 
 def _delimiters(s: Splitter, xs: T.Any[]) -> T.List[(int; int)] =
     """The positions of the delimiters in xs, found left to right without overlapping."""
     (
-        iterate(span => _find(s, xs, span[1]), _find(s, xs, 0))
-        |> takewhile$(bool)
+        iterate((def ((a, b)) => _find(s, xs, max(b, a + 1))), _find(s, xs, 0))
+        |> takewhile$(span => span is not None)
         |> list
     )  # type: ignore
 
 
 def _condensed(spans: T.List[(int; int)]) -> T.List[(int; int)] =
     """Merge delimiters with nothing between them."""
-    reduce(
-        (acc, span) => acc[:-1] + [(acc[-1][0], span[1])] if acc and acc[-1][1] == span[0] else acc + [span],
-        spans,
-        [],
-    )
+    zip(
+        (start for (_, end), (start, _) in zip([(None, None)] + spans, spans) if start != end),
+        (end for (_, end), (start, _) in zip(spans, spans[1:] + [(None, None)]) if start != end),
+    ) |> list
 
 
 def _chunks(s: Splitter, xs: T.Any[]) -> T.List[(str; T.Any)]:
@@ -209,7 +212,9 @@ def _apply_blank_policy(s: Splitter, chunks: T.List[(str; T.Any)]) -> T.List[(st
         chunk
         for i, chunk in enumerate(chunks)
         if chunk[0] == "delim" or len(chunk[1]) or (
-            s.init_blank if i == 0 else s.final_blank if i == len(chunks) - 1 else s.inner_blanks
+            (s.init_blank or i > 0)
+            and (s.final_blank or i < len(chunks) - 1)
+            and (s.inner_blanks or i in (0, len(chunks) - 1))
         )
     ]
 
@@ -228,10 +233,6 @@ def split(s: Splitter, xs: A$[]) -> T.List[T.Any] =
         items = xs if xs `isinstance` (str, tuple, list) else list(xs)
 
 
-def _split_empty(xs: A$[]) -> T.List[T.Any] =
-    [xs[:0] if xs `isinstance` str else []] + [rebuild(xs, (x,)) if xs `isinstance` str else [x] for x in xs]
-
-
 # Convenience functions:
 
 
@@ -240,7 +241,7 @@ def splitOn(delim: A[], xs: A$[]) -> T.List[T.Any] =
     splitOn :: Eq a => [a] -> [a] -> [[a]]
     -- splitOn(",", "a,b,,c") == ["a", "b", "", "c"]
     """
-    split(dropDelims(onSublist(delim)), xs) if len(delim) else _split_empty(xs)
+    split(dropDelims(onSublist(delim)), xs)
 
 
 def splitOneOf(delims: A$[], xs: A$[]) -> T.List[T.Any] =

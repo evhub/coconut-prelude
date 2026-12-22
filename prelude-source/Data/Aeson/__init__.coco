@@ -50,7 +50,8 @@ import collections.abc as _abc
 
 from fractions import Fraction as _Fraction
 
-from prelude.base.classes import asTypeOf, pure
+from prelude.base.classes import \fmap, asTypeOf, liftA2, pure
+from prelude.base.show import showParen, showString, showsPrec
 from prelude.base.instances import defines, method, instance
 from prelude.base.io import IO
 from prelude.base.newtype import Wrapper
@@ -103,11 +104,48 @@ union Value:
     --  float, or (if a float would change or lose any of its digits) a Scientific
     """
     data Object(items: T.Mapping[str, T.Any])
-    data Array(elems: T.Tuple[T.Any, ...])
+
+    data Array(elems: T.Tuple[T.Any, ...]):
+        def __showsPrec__(self, d: int) -> str -> str =
+            showParen(d > 10, showString("Array ") .. showsPrec(11, list(self.elems)))
+
     data String(text: str)
     data Number(n: int | float | Scientific)
     data Bool(b: bool)
     data Null()
+
+    with:
+        @staticmethod
+        def __arbitrary__() -> T.Any =
+            """Any JSON value, whose parts share out its size."""
+            from prelude.Test.QuickCheck import sized
+            sized(_arbitrary_value)
+
+        def __shrink__(self) -> T.Any$[] =
+            from prelude.Test.QuickCheck import shrink
+            match self:
+                case Object(items) = shrink(T.Dict[str, Value], items) |> map$(frozendict ..> Object)
+                case Array(elems) = shrink(T.List[Value], elems) |> map$(tuple ..> Array)
+                case String(text) = shrink(str, text) |> map$(String)
+                case Number(n) = shrink(type(n), n) |> map$(Number)
+                case Bool(b) = shrink(bool, b) |> map$(Bool)
+                case Null() = ()
+
+
+def _arbitrary_value(size: int) -> T.Any =
+    from prelude.Test.QuickCheck import arbitrary, elements, listOf, oneof, resize
+    texts = arbitrary(str)
+    parts = resize(size // 4, arbitrary(Value))
+    leaves = [
+        elements([Null(), Bool(True), Bool(False)]),
+        texts |> fmap$(String),
+        arbitrary(int) |> fmap$(Number),
+        arbitrary(Scientific) |> fmap$(_plainest ..> Number),
+    ]
+    oneof(leaves if size < 2 else leaves + [
+        listOf(parts) |> fmap$(tuple ..> Array),
+        listOf(liftA2((,), texts, parts)) |> fmap$(frozendict ..> Object),
+    ])
 
 
 def _value_type_name(v: T.Any) -> str = type(v).__name__ if v `isinstance` Value else "a non-Value"

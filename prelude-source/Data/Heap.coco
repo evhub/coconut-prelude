@@ -61,7 +61,7 @@ data Heap[A](total: T.Any, tree: T.Any):
 
     def __bool__(self) -> bool = self.total > 0
 
-    def __toList__(self) -> T.List[A] = list(self)
+    def __toList__(self) -> A[] = list(self)
 
     def __contains__(self, x: T.Any) -> bool = x in list(self)
 

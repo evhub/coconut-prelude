@@ -424,7 +424,7 @@ def takeEnd(n: int, t: str) -> str =
     """
     takeEnd :: Int -> Text -> Text
     """
-    t[len(t) - n :] if n > 0 else ""
+    t[max(0, len(t) - n) :] if n > 0 else ""
 
 
 def drop(n: int, t: str) -> str =

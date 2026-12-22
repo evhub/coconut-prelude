@@ -12,9 +12,9 @@ from prelude.base.classes import \fmap, pure, asTypeOf
 from prelude.base.types import Maybe, Either, Left, Right, Just, nothing, either, maybe
 from prelude.base.foldable import traverse
 from prelude.base.show import show
-from prelude.Control.Lens.Internal import Market, run_identity
+from prelude.Control.Lens.Internal import Market, run_identity, applied, foci
 from prelude.Control.Lens.Lens import lens
-from prelude.Control.Lens.Type import Prism, Lens
+from prelude.Control.Lens.Type import Prism, Lens, Traversal
 from prelude.Data.Functor.Identity import Identity
 from prelude.Data.Profunctor import dimap, right_
 from prelude.Data.Void import absurd
@@ -52,7 +52,13 @@ def matching(p: Prism, s: T.Any) -> Either =
     withPrism(p, (_, match_) => match_(s))
 
 
-matching_ = matching
+def matching_(l: Traversal, s: T.Any) -> Either =
+    """
+    matching_ :: Traversal s t a b -> s -> Either t a
+    matching_ = matching'
+    -- like matching, but for any optic: Right of the first focus
+    """
+    next(iter(foci(l, s)) |> map$(Right), None) or Left(run_identity(applied(l, Identity, s)))
 
 
 #: _Left :: Prism (Either a c) (Either b c) a b

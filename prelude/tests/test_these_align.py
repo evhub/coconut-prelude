@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4fbecb5c
+# __coconut_hash__ = 0xacea86a
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_these_align.coco by the Coconut compiler; edit that file rather than this one.
@@ -170,7 +170,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_these_eliminators)  #74 (l
 def test_these_instances() -> None:  #82 (line in Coconut source)
     assert [fmap((((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper"))), t) for t in ts] == [This(1), That("A"), These(2, "B")]  #83 (line in Coconut source)
     assert [bimap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (((lambda _coconut_obj: _coconut_obj.upper()) if TYPE_CHECKING else _coconut.operator.methodcaller("upper"))), t) for t in ts] == [This(2), That("A"), These(3, "B")]  #84 (line in Coconut source)
-    assert [toList(t) for t in ts] == [(), ("a",), ("b",)]  #85 (line in Coconut source)
+    assert [toList(t) for t in ts] == [[], ["a",], ["b",]]  #85 (line in Coconut source)
     assert sum(These(1, 2)) == 2  #86 (line in Coconut source)
     assert [biList(t) for t in ts] == [[1,], ["a",], [2, "b"]]  #87 (line in Coconut source)
     assert traverse(lambda x: [x, x * 2], These("w", 1)) == [These("w", 1), These("w", 2)]  #88 (line in Coconut source)

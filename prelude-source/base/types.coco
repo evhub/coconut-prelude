@@ -4,6 +4,7 @@ the Eq and Ord type classes, and basic combinators.
 """
 
 import typing as T
+import builtins as _builtins
 
 from prelude.base.classes import (
     Monadic,
@@ -14,7 +15,7 @@ from prelude.base.classes import (
     Polymorphic,
     asTypeOf,
 )
-from prelude.util import deriving
+from prelude.util import deriving, or_builtin
 
 
 #: Haskell's (), whose only value is ()
@@ -109,20 +110,22 @@ case def compare[A <: Ord]:
     case(_, _) = gt
 
 
+@or_builtin(_builtins.max)
 def \max[A <: Ord](x: A, y: A) -> A =
     """
     max :: Ord a => a -> a -> a
-    -- unlike Python's max, max takes exactly two arguments
-    --  (see maximum for the maximum of a Foldable)
+    -- given anything but two arguments, this is Python's max (see maximum
+    --  for the maximum of a Foldable)
     """
     y if x <= y else x
 
 
+@or_builtin(_builtins.min)
 def \min[A <: Ord](x: A, y: A) -> A =
     """
     min :: Ord a => a -> a -> a
-    -- unlike Python's min, min takes exactly two arguments
-    --  (see minimum for the minimum of a Foldable)
+    -- given anything but two arguments, this is Python's min (see minimum
+    --  for the minimum of a Foldable)
     """
     x if x <= y else y
 
@@ -168,6 +171,11 @@ union Maybe[A] from Monadic[A]:
             case(Just(_) as m, _) = m
             case(Nothing(), other) = other
 
+        case def __toList__:
+            type(self) -> A[]
+            case(Just(x)) = [x]
+            case(Nothing()) = []
+
         case def __alt__:
             type(self, other: T.Any) -> Maybe[A]
             case(Just(_) as m, _) = m
@@ -206,7 +214,7 @@ union Either[L, R] from Monadic[R]:
     data Left(x: L):
         def __bool__(self) -> bool = False
 
-        def __toList__(self) -> T.Tuple[()] = ()
+        def __toList__(self) -> R[] = []
 
     data Right(x: R)
 
@@ -338,6 +346,19 @@ class ErrorCall(Exception):
     """
     The exception raised by error and undefined.
     """
+
+
+class EmptyStructure(ErrorCall, IndexError, ValueError):
+    """
+    The ErrorCall raised by a function that needs at least one element (head,
+    maximum, foldr1, ...). It's also the IndexError or ValueError that Python's
+    own functions would raise.
+    """
+
+
+def _require_some(name: str, kind: str = "list") -> T.NoReturn:
+    """Raise GHC's error for calling a partial function with something empty."""
+    raise EmptyStructure(f"Prelude.{name}: empty {kind}") from None
 
 
 class NonTermination(Exception):

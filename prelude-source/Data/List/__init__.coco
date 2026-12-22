@@ -5,14 +5,20 @@ Operations on lists. These accept any iterable, and, following Coconut's
 conventions, return lazy iterators where Haskell's laziness matters (so that
 they work on infinite lists), keep sequences as sequences where they can
 (e.g. take(2, [1, 2, 3]) == [1, 2]), and otherwise return lists, except that
-functions that rebuild a String from a String return a str.
+functions that rebuild a String from a String return a str. The functions that
+return lists return lazy iterables (which can be iterated over more than once)
+for something whose length isn't known, such as a filter or an infinite list,
+if Haskell would give some of the result before the end of it: nub, group,
+partition, span, tails, union, and so on.
 """
 
 import typing as T
 import builtins as _builtins
 from functools import cmp_to_key as _cmp_to_key
+from itertools import groupby as _groupby
 
 
+from prelude.base.types import _require_some
 from prelude.base.types import (
     Ordering,
     lt,
@@ -24,6 +30,7 @@ from prelude.base.types import (
     maybe,
 )
 from prelude.base.indexing import atMaybe  # NOQA (re-exported)
+from prelude.base.foldable import is_finite, known_length
 from prelude.base.foldable import (
     toList,
     foldl,
@@ -66,6 +73,22 @@ def _like(xs: T.Any, items: T.Any$[]) -> T.Any =
     "".join(items) if xs `isinstance` str else list(items)
 
 
+def _built(xs: T.Any$[], items: T.Any$[]) -> T.Any =
+    """_like, but lazy if xs might be infinite."""
+    _like(xs, items) if is_finite(xs) else reiterable(items)
+
+
+def _built_all(xs: T.Any$[], items: T.Any$[]) -> T.Any =
+    """A list of items, but lazy if xs might be infinite."""
+    list(items) if is_finite(xs) else reiterable(items)
+
+
+def _built_up_to(size: int, xs: T.Any$[], items: T.Any$[]) -> T.Any =
+    """A list of items, but lazy if xs has more than size elements."""
+    reiterable(items) if n is None or n > size else list(items) where:
+        n = known_length(xs)
+
+
 def _ordering_to_int(o: Ordering) -> int =
     -1 if o == lt else 1 if o == gt else 0
 
@@ -98,38 +121,40 @@ def head[A](xs: A$[]) -> A =
     """
     head :: [a] -> a
     """
-    xs$[0]
+    _require_some("head") if first is _missing else first where:
+        first: T.Any = next(iter(xs), _missing)
 
 
 def last[A](xs: A$[]) -> A =
     """
     last :: [a] -> a
     """
-    xs$[-1]
+    _require_some("last") if known_length(xs) == 0 else xs$[-1]
 
 
 def tail[A](xs: A$[]) -> A$[] =
     """
     tail :: [a] -> [a]
+    -- lazy if xs is, in which case the tail of an empty xs is empty
     """
-    xs$[1:]
+    _require_some("tail") if known_length(xs) == 0 else xs$[1:]
 
 
 def init[A](xs: A$[]) -> A$[] =
     """
     init :: [a] -> [a]
+    -- lazy if xs is, in which case the init of an empty xs is empty
     """
-    xs$[:-1]
+    _require_some("init") if known_length(xs) == 0 else xs$[:-1]
 
 
-def uncons[A](xs: A$[]) -> Maybe[(A; A$[])]:
+def uncons[A](xs: A$[]) -> Maybe[(A; A$[])] =
     """
     uncons :: [a] -> Maybe (a, [a])
     """
-    match [x] :: rest in xs:
-        return Just((x, rest))
-    else:
-        return nothing
+    # (the rest can be used more than once, even if xs is an iterator)
+    items: T.Any = xs if is_finite(xs) else reiterable(xs)
+    nothing if null(items) else Just((head(items), items$[1:]))
 
 
 def unsnoc[A](xs: A$[]) -> Maybe[(A[]; A)] =
@@ -213,7 +238,8 @@ def transpose[A](xss: A$[]$[]) -> A[][] =
     transpose :: [[a]] -> [[a]]
     -- rows may have different lengths, as in Haskell
     """
-    zip_longest(*xss, fillvalue=_missing) |> map$(row => [x for x in row if x is not _missing]) |> list  # type: ignore
+    columns = zip_longest(*xss, fillvalue=_missing) |> map$(row => [x for x in row if x is not _missing])
+    _built_all(columns, columns)
 
 
 _missing = sentinel("_missing")
@@ -222,43 +248,38 @@ _missing = sentinel("_missing")
 def subsequences[A](xs: A$[]) -> A[][] =
     """
     subsequences :: [a] -> [[a]]
-    -- in the same order as Haskell's
+    -- in the same order as Haskell's (lazily for more than 20 elements,
+    --  which have over a million)
     """
-    [[]] + _nonEmptySubsequences(list(xs))
+    _built_up_to(20, xs, scan(_with_added, xs, ([[]], [[]])) |> map$(.[1]) |> flatten |> map$(_like$(xs)))
 
 
-def _nonEmptySubsequences(xs: T.List[T.Any]) -> T.List[T.Any]:
-    if not xs:
-        return []
-    x, rest = xs[0], xs[1:]
-    return [[x]] + [ys2 for ys in _nonEmptySubsequences(rest) for ys2 in (ys, [x] + ys)]
+def _with_added(acc: T.Any, x: T.Any) -> T.Any =
+    """The subsequences so far, and the ones among them that end in x."""
+    seen = acc[0]
+    added = [ys + [x] for ys in seen]
+    (seen + added, added)
 
 
 def permutations[A](xs: A$[]) -> A[][] =
     """
     permutations :: [a] -> [[a]]
-    -- in the same order as Haskell's
+    -- in the same order as Haskell's (lazily for more than 9 elements,
+    --  which have millions)
     """
-    [items] + _perms(items, []) where:
-        items = list(xs)
+    _built_up_to(9, xs, _all_perms(list(xs)) |> map$(_like$(xs)))
 
 
-def _perms(tts: T.List[T.Any], is_: T.List[T.Any]) -> T.List[T.List[T.Any]]:
-    if not tts:
-        return []
-    t, ts = tts[0], tts[1:]
+def _all_perms(xs: T.List[T.Any]) -> T.List[T.Any]$[] = [xs] :: _perms(xs, [])
 
-    def interleave_(f: T.List[T.Any] -> T.List[T.Any], ys: T.List[T.Any], r: T.List[T.List[T.Any]]) -> (T.List[T.Any]; T.List[T.List[T.Any]]):
-        if not ys:
-            return (ts, r)
-        y, ys_rest = ys[0], ys[1:]
-        us, zs = interleave_(([y] + .) ..> f, ys_rest, r)
-        return ([y] + us, [f([t, y] + us)] + zs)
 
-    def interleave(xs_: T.List[T.Any], r: T.List[T.List[T.Any]]) -> T.List[T.List[T.Any]] =
-        interleave_(ident, xs_, r)[1]
-
-    return foldr(interleave, _perms(ts, [t] + is_), [list(is_)] + _perms(is_, []))
+case def _perms:
+    """The permutations that move an element of ts to somewhere among the ones before it, which are given reversed."""
+    type(ts: T.List[T.Any], before: T.List[T.Any]) -> T.List[T.Any]$[]
+    case([], _) = ()
+    case([t] + ts, before) = (
+        ys[:i] + [t] + ys[i:] + ts for ys in _all_perms(before) for i in range(len(ys))
+    ) :: _perms(ts, [t] + before)
 
 
 # Reducing lists (folds):
@@ -342,7 +363,7 @@ def \cycle[A](xs: A$[]) -> A$[]:
     """
     items = reiterable(xs)
     if null(items):
-        raise ValueError("Prelude.cycle: empty list")
+        _require_some("cycle")
     return _builtin_cycle(items)
 
 
@@ -405,14 +426,8 @@ def span[A](pred: A -> bool, xs: A$[]) -> (A[]; A[]) =
     """
     span :: (a -> Bool) -> [a] -> ([a], [a])
     """
-    (_like(xs, items[:n]), _like(xs, items[n:])) where:
-        items = list(xs)
-        n = (
-            items
-            |> takewhile$(pred)
-            |> tuple
-            |> len
-        )
+    (_built(xs, takewhile(pred, items)), _built(xs, dropwhile(pred, items))) where:
+        items = reiterable(xs)
 
 
 def break_[A](pred: A -> bool, xs: A$[]) -> (A[]; A[]) =
@@ -427,9 +442,8 @@ def stripPrefix[A](prefix: A$[], xs: A$[]) -> Maybe[A$[]] =
     """
     stripPrefix :: Eq a => [a] -> [a] -> Maybe [a]
     """
-    Just(_like(xs, items[len(pre) :])) if items[: len(pre)] == pre else nothing where:
-        pre = list(prefix)
-        items = list(xs)
+    Just(_built(xs, items$[length(prefix) :])) if isPrefixOf(prefix, items) else nothing where:
+        items = xs if xs `isinstance` str else reiterable(xs)
 
 
 def stripSuffix[A](suffix: A$[], xs: A$[]) -> Maybe[A$[]] =
@@ -447,68 +461,72 @@ def group[A](xs: A$[]) -> A[][] =
     groupBy((==), xs)
 
 
-def groupBy[A](eq_func: (A, A) -> bool, xs: A$[]) -> A[][]:
+def groupBy[A](eq_func: (A, A) -> bool, xs: A$[]) -> A[][] =
     """
     groupBy :: (a -> a -> Bool) -> [a] -> [[a]]
     -- each element is compared to the first element of its group, as in Haskell
     """
-
-    def go(groups: T.Tuple[T.Any, ...], x: T.Any) -> T.Tuple[T.Any, ...] =
-        groups[:-1] + (groups[-1] + (x,),) if groups and eq_func(groups[-1][0], x) else groups + ((x,),)
-
-    return (
-        reduce(go, xs, ())
-        |> map$(_like$(xs))
-        |> list
-    )
+    # (each x with the number and the first element of its group)
+    # (typed as Any, since there's no first element to start with)
+    same: T.Any = eq_func
+    _built_all(xs, scan(
+        (def ((n, first, _), x) => (n, first, x) if n and same(first, x) else (n + 1, x, x)), xs, (0, None, None),
+    ) |> .$[1:] |> _groupby$(?, .[0]) |> map$(def ((_, found)) => _like(xs, map(.[2], found))))
 
 
-def inits[A](xs: A$[]) -> A[][] =
+def inits[A](xs: A$[]) -> A[][]:
     """
     inits :: [a] -> [[a]]
     """
-    items = list(xs)
-    (
-        range(len(items) + 1)
-        |> map$(n => _like(xs, items[:n]))
-        |> list
-    )
+    if is_finite(xs):
+        items: T.Any = xs if xs `isinstance` (str, list) else list(xs)
+        return [items[:n] for n in range(len(items) + 1)]
+    return _built_all(xs, scan((ys, x) => ys + [x], xs, []))
 
 
-def tails[A](xs: A$[]) -> A[][] =
+def tails[A](xs: A$[]) -> A[][]:
     """
     tails :: [a] -> [[a]]
     """
-    items = list(xs)
-    (
-        range(len(items) + 1)
-        |> map$(n => _like(xs, items[n:]))
-        |> list
-    )
+    if is_finite(xs):
+        items: T.Any = xs if xs `isinstance` (str, list) else list(xs)
+        return [items[n:] for n in range(len(items) + 1)]
+    longer = _builtin_iterate(ys => reiterable(ys$[1:]), reiterable(xs)) |> takewhile$(ys => not null(ys))
+    return _built_all(xs, longer :: ([],))
 
 
 # Predicates:
 
 
-def isPrefixOf[A](prefix: A$[], xs: A$[]) -> bool =
+case def isPrefixOf[A]:
     """
     isPrefixOf :: Eq a => [a] -> [a] -> Bool
     """
-    stripPrefix(prefix, xs) != nothing
+    type(prefix: A$[], xs: A$[]) -> bool
+    case(prefix `isinstance` str, xs `isinstance` str) = xs.startswith(prefix)
+    case(prefix, xs) = _builtins.all(next(items, _missing) == x for x in prefix) where:
+        items: T.Iterator[T.Any] = iter(xs)
 
 
-def isSuffixOf[A](suffix: A$[], xs: A$[]) -> bool =
+case def isSuffixOf[A]:
     """
     isSuffixOf :: Eq a => [a] -> [a] -> Bool
     """
-    isPrefixOf(reversed(list(suffix)), reversed(list(xs)))
+    type(suffix: A$[], xs: A$[]) -> bool
+    case(suffix `isinstance` str, xs `isinstance` str) = xs.endswith(suffix)
+    case(suffix, xs) = not end or items[-len(end) :] == end where:
+        items = list(xs)
+        # (enough of it to tell if it's longer)
+        end = list(suffix$[: len(items) + 1])
 
 
-def isInfixOf[A](needle: A$[], haystack: A$[]) -> bool =
+case def isInfixOf[A]:
     """
     isInfixOf :: Eq a => [a] -> [a] -> Bool
     """
-    tails(haystack) |> any$(isPrefixOf$(list(needle)))
+    type(needle: A$[], haystack: A$[]) -> bool
+    case(needle `isinstance` str, haystack `isinstance` str) = needle in haystack
+    case(needle, haystack) = tails(haystack) |> any$(isPrefixOf$(reiterable(needle)))
 
 
 def isSubsequenceOf[A](xs: A$[], ys: A$[]) -> bool:
@@ -529,7 +547,7 @@ def lookup[A, B](key: A, assocs: (A; B)$[]) -> Maybe[B] =
     assocs |> filter$(pair => pair[0] == key) |> map$(pair => Just(pair[1])) |> next$(?, nothing)  # type: ignore
 
 
-def \filter[A](pred: A -> bool, xs: A$[]) -> A$[] =
+def \filter[A](pred: (A -> bool)?, xs: A$[]) -> A$[] =
     """
     filter :: (a -> Bool) -> [a] -> [a]
     -- the result is lazy, unless xs is a str, in which case it's a str
@@ -542,8 +560,8 @@ def partition[A](pred: A -> bool, xs: A$[]) -> (A[]; A[]) =
     """
     partition :: (a -> Bool) -> [a] -> ([a], [a])
     """
-    (_like(xs, items |> filter$(pred)), _like(xs, items |> filter$(x => not pred(x)))) where:
-        items = list(xs)
+    (_built(xs, items |> filter$(pred)), _built(xs, items |> filter$(x => not pred(x)))) where:
+        items = reiterable(xs)
 
 
 # Indexing lists:
@@ -601,7 +619,7 @@ def zip3[A, B, C](xs: A$[], ys: B$[], zs: C$[]) -> (A; B; C)$[] =
     _builtin_zip(xs, ys, zs)
 
 
-def zipN(*xss: T.Any$[]) -> T.Iterator[T.Tuple[T.Any, ...]] =
+def zipN(*xss: T.Any$[]) -> T.Tuple[T.Any, ...]$[] =
     """
     zipN(xs1, xs2, ...) is zip, zip3, zip4, ... for any number of lists
     """
@@ -625,7 +643,7 @@ def zipWith3[A, B, C, D](func: (A, B, C) -> D, xs: A$[], ys: B$[], zs: C$[]) -> 
     _builtin_map(func, xs, ys, zs)
 
 
-def zipWithN(func: (...) -> T.Any, *xss: T.Any$[]) -> T.Iterator[T.Any] =
+def zipWithN(func: (...) -> T.Any, *xss: T.Any$[]) -> T.Any$[] =
     """
     zipWithN(func, xs1, xs2, ...) is zipWith, zipWith3, ... for any number of lists
     """
@@ -709,7 +727,11 @@ def nubBy[A](eq_func: (A, A) -> bool, xs: A$[]) -> A$[] =
     """
     nubBy :: (a -> a -> Bool) -> [a] -> [a]
     """
-    _like(xs, reduce((seen, x) => seen if _builtins.any(eq_func(y, x) for y in seen) else seen + (x,), xs, ()))  # type: ignore
+    _built(xs, scan(
+        (def ((seen, _), x) => (seen, _missing) if _builtins.any(eq_func(y, x) for y in seen) else (seen + (x,), x)),
+        xs,
+        ((), _missing),
+    ) |> map$(.[1]) |> filter$(x => x is not _missing))
 
 
 def nubOrd[A](xs: A$[]) -> A$[] =
@@ -732,9 +754,9 @@ def deleteBy[A](eq_func: (A, A) -> bool, x: A, xs: A$[]) -> A[] =
     """
     deleteBy :: (a -> a -> Bool) -> a -> [a] -> [a]
     """
-    _like(xs, items[:i] + items[i + 1 :]) if i is not None else _like(xs, items) where:
-        items = list(xs)
-        i = next((j for j, y in enumerate(items) if eq_func(x, y)), None)
+    _built(xs, takewhile(is_other, items) :: dropwhile(is_other, items)$[1:]) where:
+        items = reiterable(xs)
+        is_other = y => not eq_func(x, y)
 
 
 def difference[A](xs: A$[], ys: A$[]) -> A[] =
@@ -749,7 +771,7 @@ def deleteFirstsBy[A](eq_func: (A, A) -> bool, xs: A$[], ys: A$[]) -> A[] =
     """
     deleteFirstsBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
     """
-    foldl((acc, y) => deleteBy(eq_func, y, acc), _like(xs, xs), ys)
+    foldl((acc, y) => deleteBy(eq_func, y, acc), _built(xs, xs), ys)
 
 
 def union[A](xs: A$[], ys: A$[]) -> A[] =
@@ -763,8 +785,9 @@ def unionBy[A](eq_func: (A, A) -> bool, xs: A$[], ys: A$[]) -> A[] =
     """
     unionBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
     """
-    _like(xs, items + list(foldl((acc, x) => deleteBy(eq_func, x, acc), list(nubBy(eq_func, ys)), items))) where:
-        items = list(xs)
+    # (what's added is only worked out if the end of xs is reached)
+    _built(xs, items :: foldl((acc, x) => deleteBy(eq_func, x, acc), nubBy(eq_func, ys), items)) where:
+        items = reiterable(xs)
 
 
 def intersect[A](xs: A$[], ys: A$[]) -> A[] =
@@ -778,8 +801,8 @@ def intersectBy[A](eq_func: (A, A) -> bool, xs: A$[], ys: A$[]) -> A[] =
     """
     intersectBy :: (a -> a -> Bool) -> [a] -> [a] -> [a]
     """
-    _like(xs, xs |> filter$(x => _builtins.any(eq_func(x, y) for y in others))) where:
-        others = list(ys)
+    _built(xs, xs |> filter$(x => _builtins.any(eq_func(x, y) for y in others))) where:
+        others = reiterable(ys)
 
 
 # Ordered lists:
@@ -818,14 +841,9 @@ def insertBy[A](cmp: (A, A) -> Ordering, x: A, xs: A$[]) -> A[] =
     """
     insertBy :: (a -> a -> Ordering) -> a -> [a] -> [a]
     """
-    _like(xs, items[:n] + [x] + items[n:]) where:
-        items = list(xs)
-        n = (
-            items
-            |> takewhile$(y => cmp(x, y) == gt)
-            |> tuple
-            |> len
-        )
+    _built(xs, takewhile(is_less, items) :: (x,) :: dropwhile(is_less, items)) where:
+        items = reiterable(xs)
+        is_less = y => cmp(x, y) == gt
 
 
 # Generalized functions:
@@ -853,7 +871,7 @@ def inits1[A](xs: A$[]) -> T.List[T.Any] =
     -- the non-empty prefixes of xs
     """
     from prelude.Data.List.NonEmpty import fromList
-    [fromList(ys) for ys in inits(xs)[1:]]
+    _built_all(xs, inits(xs)$[1:] |> map$(fromList))
 
 
 def tails1[A](xs: A$[]) -> T.List[T.Any] =
@@ -862,7 +880,7 @@ def tails1[A](xs: A$[]) -> T.List[T.Any] =
     -- the non-empty suffixes of xs
     """
     from prelude.Data.List.NonEmpty import fromList
-    [fromList(ys) for ys in tails(xs)[:-1]]
+    _built_all(xs, tails(xs) |> filter$(ys => not null(ys)) |> map$(fromList))
 
 
 __all__ = [

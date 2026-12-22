@@ -18,7 +18,7 @@ data Proxy(typ: T.Any = None):
 
     def __bind__(self, func: T.Any) -> Proxy = self
 
-    def __toList__(self) -> T.Tuple[()] = ()
+    def __toList__(self) -> T.Any[] = []
 
     def __mappend__(self, other: Proxy) -> Proxy = self
 

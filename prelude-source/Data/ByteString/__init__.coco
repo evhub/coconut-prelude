@@ -384,7 +384,7 @@ def dropEnd(n: int, bs: bytes) -> bytes =
     """
     dropEnd :: Int -> ByteString -> ByteString
     """
-    bs[: len(bs) - n] if n > 0 else bs
+    bs[: max(0, len(bs) - n)] if n > 0 else bs
 
 
 def splitAt(n: int, bs: bytes) -> (bytes; bytes) =

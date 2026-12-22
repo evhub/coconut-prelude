@@ -12,6 +12,7 @@ from collections.abc import (
 )
 
 from prelude.base.instances import defines, method
+from prelude.base.classes import _is_data
 from prelude.base.classes import Polymorphic, Pure, Fail, Mempty, Empty
 
 
@@ -116,10 +117,6 @@ case def showFloat:
 
 def _paren(cond: bool, s: str) -> str =
     "(" + s + ")" if cond else s
-
-
-def _is_data(x: T.Any) -> bool =
-    x `isinstance` tuple and type(x) is not tuple and x `hasattr` "_fields"
 
 
 def _show_items(items: T.Any$[], open_: str, close: str) -> str =

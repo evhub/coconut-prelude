@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5fca9893
+# __coconut_hash__ = 0xceab7f4e
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Ord.coco by the Coconut compiler; edit that file rather than this one.
@@ -198,8 +198,8 @@ else:  #24 (line in Coconut source)
 
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #36 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #44 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #49 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #46 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #51 (line in Coconut source)
 if TYPE_CHECKING:  #36 (line in Coconut source)
     class _coconut_data_fields_Down(_coconut.typing.Tuple['_coconut_typevar_A_1'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_1]):  #36 (line in Coconut source)
         __match_args__ = ('getDown',)  #36 (line in Coconut source)
@@ -238,70 +238,71 @@ class Down(_coconut_data_fields_Down[_coconut_typevar_A_1], Wrapper, _coconut.ty
         __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getDown,) = _coconut.data_field_getters(1)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
+    __record_syntax__ = False  #42 (line in Coconut source)
 
-    def __lt__(self, other: Down[_coconut_typevar_A_1]) -> bool:  # type: ignore  #42 (line in Coconut source)
-        return other.getDown < self.getDown  # type: ignore  #42 (line in Coconut source)
-
-
-    @_coconut_tco  #44 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_1]) -> Down[_coconut_typevar_B_1]:  #44 (line in Coconut source)
-        return _coconut_tail_call_of(Down)(func(self.getDown))  #44 (line in Coconut source)
+    def __lt__(self, other: Down[_coconut_typevar_A_1]) -> bool:  # type: ignore  #44 (line in Coconut source)
+        return other.getDown < self.getDown  # type: ignore  #44 (line in Coconut source)
 
 
-    @staticmethod  #46 (line in Coconut source)
-    @_coconut_tco  #47 (line in Coconut source)
-    def __pure__(x: T.Any) -> Down[T.Any]:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(Down)(x)  #47 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_1]) -> Down[_coconut_typevar_B_1]:  #46 (line in Coconut source)
+        return _coconut_tail_call_of(Down)(func(self.getDown))  #46 (line in Coconut source)
 
 
+    @staticmethod  #48 (line in Coconut source)
     @_coconut_tco  #49 (line in Coconut source)
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], Down[_coconut_typevar_B_2]]) -> Down[_coconut_typevar_B_2]:  #49 (line in Coconut source)
-        return _coconut_tail_call_of(func)(self.getDown)  #49 (line in Coconut source)
+    def __pure__(x: T.Any) -> Down[T.Any]:  #49 (line in Coconut source)
+        return _coconut_tail_call_of(Down)(x)  #49 (line in Coconut source)
 
 
     @_coconut_tco  #51 (line in Coconut source)
-    def __mappend__(self, other: Down[_coconut_typevar_A_1]) -> Down[_coconut_typevar_A_1]:  #51 (line in Coconut source)
-        from prelude.base.classes import mappend  #52 (line in Coconut source)
-        return _coconut_tail_call_of(Down)(mappend(self.getDown, other.getDown))  #53 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_1], Down[_coconut_typevar_B_2]]) -> Down[_coconut_typevar_B_2]:  #51 (line in Coconut source)
+        return _coconut_tail_call_of(func)(self.getDown)  #51 (line in Coconut source)
+
+
+    @_coconut_tco  #53 (line in Coconut source)
+    def __mappend__(self, other: Down[_coconut_typevar_A_1]) -> Down[_coconut_typevar_A_1]:  #53 (line in Coconut source)
+        from prelude.base.classes import mappend  #54 (line in Coconut source)
+        return _coconut_tail_call_of(Down)(mappend(self.getDown, other.getDown))  #55 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getDown',))  #53 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getDown',))  #55 (line in Coconut source)
 
-deriving("Read")(Down)  #56 (line in Coconut source)
+deriving("Read")(Down)  #58 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", bound='Ord', infer_variance=True)  #59 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", bound='Ord', infer_variance=True)  #61 (line in Coconut source)
 
-@_coconut_tco  #59 (line in Coconut source)
-def clamp(bounds: (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_A_2]), x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #59 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def clamp(bounds: (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_A_2]), x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #61 (line in Coconut source)
     """
     clamp :: Ord a => (a, a) -> a -> a
-    """  #62 (line in Coconut source)
-    _coconut_where_lo_0, _coconut_where_hi_0 = bounds  #64 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    _coconut_where_lo_0, _coconut_where_hi_0 = bounds  #66 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(min)(_coconut_where_hi_0, max(_coconut_where_lo_0, x))  #63 (line in Coconut source)
+    return _coconut_tail_call_of(min)(_coconut_where_hi_0, max(_coconut_where_lo_0, x))  #65 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #59 (line in Coconut source)
-
-
-getDown = ((lambda _coconut_obj: _coconut_obj.getDown) if TYPE_CHECKING else _coconut.operator.attrgetter("getDown"))  #67 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(clamp)  #61 (line in Coconut source)
 
 
-__all__ = [  #70 (line in Coconut source)
-    "Ord",  #71 (line in Coconut source)
-    "Ordering",  #72 (line in Coconut source)
-    "LT",  #73 (line in Coconut source)
-    "EQ",  #74 (line in Coconut source)
-    "GT",  #75 (line in Coconut source)
-    "lt",  #76 (line in Coconut source)
-    "eq",  #77 (line in Coconut source)
-    "gt",  #78 (line in Coconut source)
-    "compare",  #79 (line in Coconut source)
-    "max",  #80 (line in Coconut source)
-    "min",  #81 (line in Coconut source)
-    "comparing",  #82 (line in Coconut source)
-    "Down",  #83 (line in Coconut source)
-    "clamp",  #84 (line in Coconut source)
-    "getDown"]  #85 (line in Coconut source)
+getDown = ((lambda _coconut_obj: _coconut_obj.getDown) if TYPE_CHECKING else _coconut.operator.attrgetter("getDown"))  #69 (line in Coconut source)
+
+
+__all__ = [  #72 (line in Coconut source)
+    "Ord",  #73 (line in Coconut source)
+    "Ordering",  #74 (line in Coconut source)
+    "LT",  #75 (line in Coconut source)
+    "EQ",  #76 (line in Coconut source)
+    "GT",  #77 (line in Coconut source)
+    "lt",  #78 (line in Coconut source)
+    "eq",  #79 (line in Coconut source)
+    "gt",  #80 (line in Coconut source)
+    "compare",  #81 (line in Coconut source)
+    "max",  #82 (line in Coconut source)
+    "min",  #83 (line in Coconut source)
+    "comparing",  #84 (line in Coconut source)
+    "Down",  #85 (line in Coconut source)
+    "clamp",  #86 (line in Coconut source)
+    "getDown"]  #87 (line in Coconut source)

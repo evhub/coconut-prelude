@@ -10,7 +10,9 @@ from prelude.base.classes import Monadic, asTypeOf
 class Wrapper:
     """
     Base class for single-field wrapper data types: provides record syntax
-    for show/read, ordering by the wrapped value, and unwrap().
+    for show/read (set __record_syntax__ = False for the types that GHC shows
+    without their field, like Identity), ordering by the wrapped value, and
+    unwrap().
     """
     __slots__ = ()
     __record_syntax__ = True
@@ -35,7 +37,7 @@ class Newtype(Wrapper, Monadic[T.Any]):
 
     def __bind__(self, func: T.Any) -> T.Any = func(self.unwrap()) `asTypeOf` self
 
-    def __toList__(self) -> T.Any$[] = (self.unwrap(),)
+    def __toList__(self) -> T.Any$[] = [self.unwrap()]
 
     def __traverse__(self, func: T.Any) -> T.Any =
         from prelude.base.classes import \fmap

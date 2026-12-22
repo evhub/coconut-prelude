@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5a0e273c
+# __coconut_hash__ = 0x6abfb063
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Array/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -171,7 +171,7 @@ class Array(_coconut_data_fields_Array[_coconut_typevar_E_0], _coconut.typing.Ge
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
 
     @_coconut_tco  #45 (line in Coconut source)
-    def __toList__(self) -> T.List[_coconut_typevar_E_0]:  #45 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_E_0]:  #45 (line in Coconut source)
         return _coconut_tail_call_of(elems)(self)  #45 (line in Coconut source)
 
 

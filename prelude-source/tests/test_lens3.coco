@@ -1,25 +1,8 @@
-"""Tests for the lens modules of particular types: Data.*.Lens, Numeric.Lens, System.*.Lens, and Control.Exception.Lens."""
+"""Tests for the rest of Control.Lens: examples from lens's documentation, Reified, and Unsound."""
 
-import cmath
-import typing as T
-
-from prelude import Just, nothing, Left, Right, IO, unIO, error, pure
-from prelude.Control.Exception import evaluate, throwIO, DivideByZero, ErrorCall
-from prelude.Control.Exception.Lens import (
-    exception,
-    catching,
-    catching_,
-    handling,
-    trying,
-    trying_,
-    throwingM,
-    _ErrorCall,
-    _DivideByZero,
-    _ArithException,
-    _IOException,
-    _AssertionFailed,
-)
-from prelude.Control.Lens import from_, review, preview, indices, itraversed, taking, both, ix, has
+from prelude import Just, nothing, Left, Right, liftA2, alt, mappend, ErrorCall
+from prelude.Control import Lens as L
+from prelude.Control.Lens import _1, _2, _3, _Just, both, each, traversed, singular
 from prelude.Control.Lens import (
     operator ^.,
     operator ^..,
@@ -29,185 +12,92 @@ from prelude.Control.Lens import (
     operator +~,
     operator *~,
 )
-from prelude.Control.Lens import operator ?~, operator ^@.., operator %@~
-from prelude.Data.Aeson import toJSON, String, Number, Null, Bool, Object
-import prelude.Data.Aeson.Lens as J
-from prelude.Data.Array import listArray
-from prelude.Data.Array.Lens import ixmapped
-from prelude.Data.Bits.Lens import bitAt, byteAt, bits, bytewise, operator .|.~, operator .&.~
-import prelude.Data.ByteString.Lens as B
-from prelude.Data.Complex.Lens import _realPart, _imagPart, _polar, _magnitude, _phase, _conjugate
-from prelude.Data.Data.Lens import template
-from prelude.Data.Dynamic import toDyn
-from prelude.Data.Dynamic.Lens import _Dynamic
-from prelude.Data.List.Lens import stripSuffix
-from prelude.Data.Map.Lens import toMapOf
-from prelude.Data.Sequence import Seq
-from prelude.Data.Sequence.Lens import viewL, viewR, sliced as slicedSeq, slicedTo, slicedFrom, seqOf
-from prelude.Data.Set.Lens import setmapped, setOf
-from prelude.Data.Text.Lens import packed, unpacked, builder, text
-from prelude.Data.Tree import Node
-from prelude.Data.Tree.Lens import root, branches
-from prelude.Data.Typeable.Lens import _cast
-from prelude.Data.Vector.Lens import vector, sliced, ordinals, toVectorOf
-from prelude.Numeric.Lens import base, hex_, binary, adding, multiplying, exponentiating, negated, integral
-from prelude.System.Exit.Lens import _ExitFailure, _ExitSuccess
-from prelude.System.FilePath.Lens import basename, directory, extension, filename, operator </>~, operator <.>~
-from prelude.System.IO.Error import mkIOError, doesNotExistErrorType, ioeGetErrorType
-import prelude.System.IO.Error.Lens as E
+from prelude.Control.Lens import operator <?~, operator <<?~, operator <?~=
+from prelude.Control.Lens.Reified import Getter, Fold, IndexedGetter, IndexedFold
+from prelude.Control.Lens.Unsound import lensProduct, prismSum, adjoin
+from prelude.Control.Monad.State import runState
+from prelude.Data.Complex.Lens import _magnitude
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Vector.Lens import ordinals
 from prelude.tests.helpers import raised
 
 
-def test_numeric() -> None:
-    assert ("ff" ^? hex_, "-FF" ^? hex_, "fg" ^? hex_, "0xff" ^? hex_, "" ^? hex_, " 1" ^? hex_) == (
-        Just(255), Just(-255), nothing, nothing, nothing, nothing
-    )
-    assert (review(hex_, 255), review(binary, -5), review(base(36), 35), review(hex_, 0)) == ("ff", "-101", "z", "0")
-    assert raised(() => base(1)) `isinstance` ValueError
-    assert 5 |> adding(2) *~ 10 == 68
-    assert (5 ^. multiplying(4), 5 ^. negated, 3 ^. exponentiating(2)) == (20, -5, 9)
-    assert raised(() => multiplying(0)) `isinstance` ValueError
-    assert (2.0 ^? integral, 2.5 ^? integral) == (Just(2), nothing)
+def test_singular():
+    assert [] |> singular(traversed) .~ 0 == []
+    err = raised(=> [] ^. singular(traversed))
+    assert err `isinstance` ErrorCall and str(err) == "singular: empty traversal"
+    assert raised(=> [] ^.. singular(traversed)) `isinstance` ErrorCall
+    # inside another traversal, some of which has a focus
+    xss = [[], [1, 2], []]
+    assert xss |> traversed .. singular(traversed) %~ (.+10) == [[], [11, 2], []]
+    assert [[3], []] |> traversed .. singular(traversed) %~ (.+10) == [[13], []]
 
 
-def test_bits() -> None:
-    assert (0 |> bitAt(3) .~ True, 15 |> bitAt(0) .~ False, 8 ^. bitAt(3)) == (8, 14, True)
-    assert (0x1234 ^. byteAt(1), 0x1234 |> byteAt(0) .~ 0xFF) == (0x12, 0x12FF)
-    assert 5 ^.. taking(4, bits) == [True, False, True, False]
-    assert -1 ^.. bits == [True]
-    assert [n |> bits %~ (not) for n in (5, 0, -1, 12)] == [~n for n in (5, 0, -1, 12)]
-    assert 0b1111 |> bits .. indices(i => i % 2 == 0) .~ False == 0b1010
-    assert 0x0102 |> bytewise +~ 1 == 0x0203
-    assert ((1, 6) |> both .|.~ 1, (1, 6) |> both .&.~ 4) == ((1, 7), (0, 4))
+def test_head1_last1():
+    xs = NonEmpty(2, [3, 4])
+    assert xs |> L.head1 +~ 10 == NonEmpty(12, [3, 4]) and xs |> L.last1 +~ 10 == NonEmpty(2, [3, 14])
+    assert xs ^. L.head1 == 2 and xs ^. L.last1 == 4 and [7] ^. L.last1 == 7
+    assert L.first1Of(L.traverse1, xs) == 2 and L.maximum1Of(L.traverse1, xs) == 4
 
 
-def test_text() -> None:
-    assert ("ab" ^. unpacked, ["a", "b"] ^. packed, "ab" |> unpacked %~ .[::-1]) == (["a", "b"], "ab", "ba")
-    assert "ab" ^. builder .. from_(builder) == "ab"
-    assert "ab" |> text %@~ ((i, c) => c if i else "z") == "zb"
-    assert (b"ab" ^. B.unpackedBytes, [97] ^. B.packedBytes, "\xff" ^. B.packedChars) == ([97, 98], b"a", b"\xff")
-    assert (b"ab" |> B.chars %~ str.upper, b"ab" |> B.bytes_ +~ 1) == (b"AB", b"bc")
-    assert (stripSuffix(".py", "a.py"), stripSuffix([1], [2])) == (Just("a"), nothing)
+def test_matching_():
+    assert L.matching_(_2 .. _Just, ("x", Just(True))) == Right(True)
+    assert L.matching_(_2 .. _Just, ("x", nothing)) == Left(("x", nothing))
+    assert L.matching_(traversed, "") == Left("") and L.matching_(traversed, "xyz") == Right("x")
+    assert L.matching_(_Just, Just(1)) == Right(1) and L.matching(_Just, nothing) == Left(nothing)
 
 
-def test_containers() -> None:
-    assert [5, 6] |> toMapOf$(itraversed) == {0: 5, 1: 6}
-    assert ({1, 2, 3} |> setmapped %~ (n => n // 2), setOf(both, (1, 1))) == ({0, 1}, {1})
-    assert Seq(1, 2) |> viewL .. from_(viewL) .. ix(0) .~ 5 == Seq(5, 2)
-    assert (Seq() ^. viewL .. from_(viewL), Seq(1, 2) ^. viewR .. from_(viewR)) == (Seq(), Seq(1, 2))
-    assert Seq(1, 2, 3, 4) |> slicedSeq(1, 3) .~ 0 == Seq(1, 0, 0, 4)
-    assert (Seq(1, 2, 3) ^.. slicedTo(2), Seq(1, 2, 3) ^@.. slicedFrom(2)) == ([1, 2], [(2, 3)])
-    assert seqOf(both, (1, 2)) == Seq(1, 2)
-    assert Node(1, [Node(2)]) |> root .~ 5 |> branches .~ [] == Node(5)
-    assert ([1, 2] ^. vector, toVectorOf(both, (1, 2))) == ((1, 2), (1, 2))
-    assert (1, 2, 3, 4) |> sliced(1, 2) %~ .[::-1] == (1, 3, 2, 4)
-    assert (1, 2, 3, 4) |> ordinals([0, 3]) *~ 10 == (10, 2, 3, 40)
-    assert listArray((0, 2), "abc") |> ixmapped((1, 3)) .~ 0 == listArray((1, 3), "aaa")
-    assert listArray((0, 2), "abc") |> ixmapped((1, 3)) %~ (i => i - 1) == listArray((1, 3), "abc")
+def test_operators():
+    s = (42, {"goodnight": "gracie"})
+    new = (42, {"goodnight": "gracie", "hello": "world"})
+    assert s |> _2 .. L.at("hello") <?~ "world" == ("world", new)
+    assert s |> _2 .. L.at("hello") <<?~ "world" == (nothing, new)
+    assert runState(_1 <?~= 3, (nothing, 0)) == (3, (Just(3), 0))
+    assert L.storing(_2, "world", ("hello", "there")) == ("hello", "world")
 
 
-def test_complex() -> None:
-    z = 3 + 4j
-    assert (z ^. _realPart, z |> _imagPart .~ 0, z ^. _magnitude, z ^. _conjugate) == (3, 3 + 0j, 5, 3 - 4j)
-    assert cmath.isclose(z |> _magnitude .~ 10, 6 + 8j) and cmath.isclose(z |> _phase .~ 0, 5 + 0j)
-    assert cmath.isclose((2, 0) ^. from_(_polar), 2 + 0j)
+def test_types():
+    assert range(2, 41, 2) |> tuple |> L.toListOf$(ordinals([1, 3, 2, 5, 9, 10, 1, 99])) == [4, 8, 6, 12, 20, 22]
+    assert tuple(range(5)) |> ordinals([3, 0]) *~ 10 == (0, 1, 2, 30, 4)
+    assert complex(10, 20) |> _magnitude *~ 2 == complex(20, 40)
+    assert 0j |> _magnitude .~ 2 == 2
 
 
-def test_dynamic() -> None:
-    assert (toDyn(5) ^? _Dynamic(int), toDyn(5) ^? _Dynamic(str)) == (Just(5), nothing)
-    assert [1, "a", 2] ^.. itraversed .. _cast(int) == [1, 2]
-    assert [("a", 1), ("b", [2, 3])] ^.. template(int) == [1, 2, 3]
-    assert [("a", 1), ("b", [2, 3])] |> template(int) *~ 2 == [("a", 2), ("b", [4, 6])]
+def test_Getter():
+    size = Getter(_1 .. L.to(len))
+    pair = liftA2((,), Getter(_2), size)
+    assert ("hello", "world") ^. pair.runGetter == ("world", 5)
+    assert ("ab", 1) ^. fmap((.*2), size).runGetter == 4
+    assert ("ab", 1) ^. (size.__bind__(n => Getter(_2 .. L.to((.+n))))).runGetter == 3
+    assert ("ab", "c") ^. (Getter(_1) `mappend` Getter(_2)).runGetter == "abc"
 
 
-def test_filepath() -> None:
-    p = "src/lib/main.tar.gz"
-    assert (p ^. basename, p ^. extension, p ^. filename, p ^. directory) == (
-        "main.tar", ".gz", "main.tar.gz", "src/lib"
-    )
-    assert p |> extension .~ ".py" == "src/lib/main.tar.py"
-    assert (p |> basename .~ "x", p |> filename .~ "x", p |> directory .~ "y") == (
-        "src/lib/x.gz", "src/lib/x", "y/main.tar.gz"
-    )
-    assert ("main.py" |> basename %~ str.upper, "main.py" |> filename .~ "x") == ("MAIN.py", "x")
-    assert (("a", "b") |> both </>~ "c", ("a", "b") |> both <.>~ "py") == (("a/c", "b/c"), ("a.py", "b.py"))
+def test_Fold():
+    xs = ("hello", "world")
+    pairs = liftA2((,), Fold(_2), Fold(both))
+    assert xs ^.. pairs.runFold == [("world", "hello"), ("world", "world")]
+    assert xs ^.. (Fold(_2) `alt` Fold(_1)).runFold == ["world", "hello"]
+    assert xs ^.. (Fold(both).__bind__(s => Fold(L.to(const(len(s)))))).runFold == [5, 5]
+    assert xs ^.. Fold.__empty__().runFold == []
+    # (an infinite one is fine, too)
+    assert count() ^? (Fold(L.folded) `alt` Fold(L.folded)).runFold == Just(0)
 
 
-def test_exit() -> None:
-    assert (SystemExit(3) ^? _ExitFailure, SystemExit(0) ^? _ExitFailure, SystemExit("no") ^? _ExitFailure) == (
-        Just(3), nothing, Just(1)
-    )
-    assert (SystemExit() ^? _ExitSuccess, SystemExit(3) ^? _ExitSuccess, ValueError() ^? _ExitSuccess) == (
-        Just(()), nothing, nothing
-    )
-    assert review(_ExitFailure, 2).code == 2
+def test_indexed():
+    getter = IndexedGetter(L.ito(xs => (len(xs), xs[0]))) |> fmap$(str)
+    assert L.iview(getter.runIndexedGetter, [5, 6]) == (2, "5")
+    fold = IndexedFold(L.ifolded) |> fmap$((.*2))
+    assert L.itoListOf((fold `mappend` fold).runIndexedFold, [1, 2]) == [(0, 2), (1, 4)] * 2
 
 
-def test_ioerror() -> None:
-    err = mkIOError(doesNotExistErrorType, "load", nothing, Just("app.cfg"))
-    assert (err ^. E.location, err ^. E.fileName, err ^. E.handle) == ("load", Just("app.cfg"), nothing)
-    assert (err ^? E.errorType .. E._NoSuchThing, err ^? E.errorType .. E._EOF) == (Just(()), nothing)
-    moved = (
-        err
-        |> E.location .~ "save"
-        |> E.fileName .~ Just("b")
-        |> E.description .~ "gone"
-    )
-    assert (moved ^. E.location, moved ^. E.fileName, moved ^. E.description) == ("save", Just("b"), "gone")
-    assert (moved `isinstance` FileNotFoundError, err ^. E.location) == (True, "load")
-    denied = err |> E.errno ?~ 13
-    assert (denied `isinstance` PermissionError, denied ^. E.location) == (True, "load")
-    assert ioeGetErrorType(denied) == ioeGetErrorType(PermissionError())
-    assert (review(E._EOF, ()) ^? E._EOF) == Just(())
-
-
-def test_exceptions() -> None:
-    divide = evaluate(() => 1 // 0)
-    assert unIO(catching(_DivideByZero, divide, _ => pure("caught"))) == "caught"
-    assert unIO(catching_(_ArithException, divide, pure("caught"))) == "caught"
-    assert raised(() => unIO(catching(_ErrorCall, divide, pure))) `isinstance` DivideByZero
-    assert unIO(handling(_ErrorCall, msg => pure(msg + "!"), IO(() => error("oops")))) == "oops!"
-    assert unIO(trying(_ErrorCall, IO(() => error("oops")))) == Left("oops")
-    assert unIO(trying(_ErrorCall, IO(() => 5))) == Right(5)
-    assert (unIO(trying_(_DivideByZero, divide)), unIO(trying_(_DivideByZero, IO(() => 5)))) == (nothing, Just(5))
-    assert unIO(trying(_AssertionFailed, throwingM(_AssertionFailed, "bad"))) == Left("bad")
-    missing = throwIO(mkIOError(doesNotExistErrorType, "load", nothing, Just("x")))
-    assert unIO(trying(_IOException .. E.fileName, missing)) == Left(Just("x"))
-    assert unIO(trying(exception(OSError) .. E.errorType .. E._NoSuchThing, missing)) == Left(())
-    assert ErrorCall("x") |> has$(_ErrorCall)
-
-
-_DOC: T.Any = {"users": [{"name": "Ann", "age": 30}, {"name": "Bo"}], "ok": True, "none": None, "pi": 3.5}
-
-
-def test_json() -> None:
-    v = toJSON(_DOC)
-    names = J.key("users") .. J.values .. J.key("name")
-    assert v ^.. names .. J._String == ["Ann", "Bo"]
-    assert (v |> names .. J._String %~ str.upper) ^.. names == [String("ANN"), String("BO")]
-    older = v |> J.key("users") .. J.nth(0) .. J.key("age") .. J._Number +~ 1
-    assert older ^? J.key("users") .. J.nth(0) .. J.key("age") == Just(Number(31))
-    assert (v ^? J.key("ok") .. J._Bool, v ^? J.key("none") .. J._Null, v ^? J.key("none") .. J.nonNull) == (
-        Just(True), Just(()), nothing
-    )
-    assert (v ^? J.key("pi") .. J._Integer, v ^? J.key("pi") .. J._Double, v ^? J.key("pi") .. J._String) == (
-        Just(3), Just(3.5), nothing
-    )
-    assert (v ^? J.key("missing"), v ^? J.nth(0), v ^? J.key("users") .. J.nth(9)) == (nothing, nothing, nothing)
-    assert v ^@.. J.key("users") .. J.nth(0) .. J.members == [("name", String("Ann")), ("age", Number(30))]
-    assert review(J._String, "a") == String("a")
-    assert review(J.nonNull .. J._Bool, True) == Bool(True)
-    assert (review(J._Null, ()), review(J._Object, {})) == (Null(), Object({}))
-    assert v ^? J.key("users") .. J.nth(0) .. J.key("age") .. J._JSON(int) == Just(30)
-    assert v ^? J.key("users") .. J._JSON(int) == nothing
-    assert b"key" ^. J._Key == "key"
-
-
-def test_json_text() -> None:
-    assert '{"a": [1, 2]}' |> J.key("a") .. J.nth(0) .~ 5 == '{"a":[5,2]}'
-    assert b'{"a": 1}' |> J.atKey("b") ?~ [True] == b'{"a":1,"b":[true]}'
-    assert '{"a": 1, "b": 2}' |> J.atKey("a") .~ nothing == '{"b":2}'
-    assert "[1, 2]" |> J.values .. J._Number *~ 2 == "[2,4]"
-    assert ("oops" ^? J._Value, "oops" |> J.values .~ 1) == (nothing, "oops")
-    assert '"a"' |> J._String %~ str.upper == '"A"'
-    assert preview(J._JSON(T.List[int]), "[1, 2]") == Just([1, 2])
+def test_Unsound():
+    ends = lensProduct(_1, _3)
+    assert (1, 2, 3) ^. ends == (1, 3) and (1, 2, 3) |> ends .~ (4, 5) == (4, 2, 5)
+    # (which isn't a lawful lens if they overlap)
+    same = lensProduct(_1, _1)
+    assert (3, "x") |> same .~ (1, 2) |> L.view$(same) == (2, 2)
+    either_ = prismSum(L._Left, L._Right)
+    assert Left(1) ^? either_ == Just(Left(1)) and Right(1) ^? either_ == Just(Right(1))
+    assert L.review(either_, Right(2)) == Right(2)
+    assert (1, (2, 3), 4) ^.. adjoin(_1, _2 .. each) == [1, 2, 3]
+    assert (1, (2, 3), 4) |> adjoin(_1, _2 .. each) *~ 2 == (2, (4, 6), 4)

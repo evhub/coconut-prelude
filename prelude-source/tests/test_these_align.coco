@@ -82,7 +82,7 @@ def test_these_eliminators() -> None:
 def test_these_instances() -> None:
     assert [fmap((.upper()), t) for t in ts] == [This(1), That("A"), These(2, "B")]
     assert [bimap((.+1), (.upper()), t) for t in ts] == [This(2), That("A"), These(3, "B")]
-    assert [toList(t) for t in ts] == [(), ("a",), ("b",)]
+    assert [toList(t) for t in ts] == [[], ["a"], ["b"]]
     assert sum(These(1, 2)) == 2
     assert [biList(t) for t in ts] == [[1], ["a"], [2, "b"]]
     assert traverse(x => [x, x * 2], These("w", 1)) == [These("w", 1), These("w", 2)]

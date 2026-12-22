@@ -17,6 +17,8 @@ data IdentityT[M, A](runIdentityT: T.Any) from Wrapper, Monadic[A]:
     """
     newtype IdentityT m a = IdentityT {runIdentityT :: m a}
     """
+    __record_syntax__ = False
+
     def __fmap__[B](self, func: A -> B) -> IdentityT[M, B] = IdentityT(fmap(func, self.runIdentityT))
 
     @classmethod

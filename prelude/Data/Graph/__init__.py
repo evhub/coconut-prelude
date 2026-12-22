@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd920cc6
+# __coconut_hash__ = 0x77f516a2
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Graph/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -147,7 +147,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
         _coconut_union_variants = ('AcyclicSCC', 'CyclicSCC')  #25 (line in Coconut source)
 
     if TYPE_CHECKING:  #35 (line in Coconut source)
-        def __toList__(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]]) -> T.List[_coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #35 (line in Coconut source)
+        def __toList__(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]]) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  # pyright: ignore[reportGeneralTypeIssues]  #35 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #35 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #35 (line in Coconut source)
@@ -157,7 +157,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                 _coconut.match_must_be_total(self)  #35 (line in Coconut source)
 
     else:  #35 (line in Coconut source)
-        @_coconut_match_params('1 self', {"return": 'T.List[_coconut_typevar_A_0]'}, classdict=_coconut.locals())  #35 (line in Coconut source)
+        @_coconut_match_params('1 self', {"return": '_coconut.typing.Sequence[_coconut_typevar_A_0]'}, classdict=_coconut.locals())  #35 (line in Coconut source)
         def __toList__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #35 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #35 (line in Coconut source)

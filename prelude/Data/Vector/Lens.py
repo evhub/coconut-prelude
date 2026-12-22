@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e2fee1
+# __coconut_hash__ = 0xc9ad4f89
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Vector/Lens.coco by the Coconut compiler; edit that file rather than this one.
@@ -88,11 +88,12 @@ else:  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
 
-from prelude.Control.Lens.Internal import foci  #7 (line in Coconut source)
-from prelude.Control.Lens.Iso import iso  #8 (line in Coconut source)
-from prelude.Control.Lens.Lens import lens  #9 (line in Coconut source)
-from prelude.Control.Lens.Traversal import elementsOf  #10 (line in Coconut source)
-from prelude.Control.Lens.Traversal import traversed  #10 (line in Coconut source)
+from prelude.base.classes import fmap  #7 (line in Coconut source)
+from prelude.Control.Lens.Internal import foci  #8 (line in Coconut source)
+from prelude.Control.Lens.Internal import in_sequence  #8 (line in Coconut source)
+from prelude.Control.Lens.Internal import withIndices  #8 (line in Coconut source)
+from prelude.Control.Lens.Iso import iso  #9 (line in Coconut source)
+from prelude.Control.Lens.Lens import lens  #10 (line in Coconut source)
 from prelude.Control.Lens.Type import Fold  #11 (line in Coconut source)
 from prelude.Control.Lens.Type import Iso  #11 (line in Coconut source)
 from prelude.Control.Lens.Type import Lens  #11 (line in Coconut source)
@@ -131,21 +132,38 @@ def sliced(i: int, n: int) -> Lens:  #29 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sliced)  #29 (line in Coconut source)
 
 
-@_coconut_tco  #37 (line in Coconut source)
 def ordinals(indices: _coconut.typing.Iterable[int]) -> IndexedTraversal:  #37 (line in Coconut source)
     """
     ordinals :: [Int] -> IndexedTraversal' Int (Vector a) a
-    -- the elements at some indices
-    """  #41 (line in Coconut source)
-    return _coconut_tail_call_of(elementsOf)(traversed, frozenset(indices).__contains__)  #42 (line in Coconut source)
+    -- the elements at some indices, in the order they're given in (without
+    --  any duplicates)
+    """  #42 (line in Coconut source)
+    return _coconut_partial(withIndices, _coconut_partial(_at_indices, dict.fromkeys(indices)))  #43 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ordinals)  #37 (line in Coconut source)
 
 
-__all__ = [  #45 (line in Coconut source)
-    "vector",  #46 (line in Coconut source)
-    "forced",  #47 (line in Coconut source)
-    "toVectorOf",  #48 (line in Coconut source)
-    "sliced",  #49 (line in Coconut source)
-    "ordinals"]  #50 (line in Coconut source)
+@_coconut_tco  #46 (line in Coconut source)
+def _at_indices(indices: _coconut.typing.Iterable[int], k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], v: Vector[T.Any]) -> T.Any:  #46 (line in Coconut source)
+    found = [i for i in indices if 0 <= i < len(v)]  #47 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut_partial(_updated, v, found), in_sequence((k(i, v[i]) for i in found)))  #48 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_indices)  #46 (line in Coconut source)
+
+
+def _updated(v: Vector[T.Any], indices: _coconut.typing.Sequence[int], xs: _coconut.typing.Iterable[T.Any]) -> Vector[T.Any]:  #51 (line in Coconut source)
+    new = dict(zip(indices, xs))  #52 (line in Coconut source)
+    return tuple((new.get(i, x) for i, x in enumerate(v)))  #53 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_updated)  #51 (line in Coconut source)
+
+
+__all__ = [  #56 (line in Coconut source)
+    "vector",  #57 (line in Coconut source)
+    "forced",  #58 (line in Coconut source)
+    "toVectorOf",  #59 (line in Coconut source)
+    "sliced",  #60 (line in Coconut source)
+    "ordinals"]  #61 (line in Coconut source)

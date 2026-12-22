@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x61adef80
+# __coconut_hash__ = 0xf35948e8
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Tree/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -156,7 +156,7 @@ class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], Monadic[_coconut_typ
 
 
     @_coconut_tco  #29 (line in Coconut source)
-    def __toList__(self) -> T.List[_coconut_typevar_A_0]:  #29 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #29 (line in Coconut source)
         return _coconut_tail_call_of(flatten)(self)  #29 (line in Coconut source)
 
 
@@ -244,7 +244,7 @@ class PostOrder(_coconut_data_fields_PostOrder[_coconut_typevar_A_1], Wrapper, _
         if _coconut.namedtuple_fields_use_overrides: (unPostOrder,) = _coconut.data_field_getters(1)  #58 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #58 (line in Coconut source)
 
-    def __toList__(self) -> T.List[_coconut_typevar_A_1]:  #64 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_1]:  #64 (line in Coconut source)
         return [t.rootLabel for t in postorder(self.unPostOrder)]  #64 (line in Coconut source)
 
 

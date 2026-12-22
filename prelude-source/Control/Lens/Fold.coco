@@ -601,6 +601,12 @@ def sequenceOf_(l: Fold, s: T.Any) -> T.Any =
     mapMOf_(l, ident, s)
 
 
+# (a fold that has at least one focus is an ordinary Fold here)
+traverse1Of_ = traverseOf_
+for1Of_ = forOf_
+sequence1Of_ = sequenceAOf_
+
+
 def foldByOf(l: Fold, op: (T.Any, T.Any) -> T.Any, unit: T.Any, s: T.Any) -> T.Any =
     """
     foldByOf :: Fold s a -> (a -> a -> a) -> a -> s -> a
@@ -863,6 +869,9 @@ __all__ = [
     "findMOf",
     "lookupOf",
     "traverseOf_",
+    "traverse1Of_",
+    "for1Of_",
+    "sequence1Of_",
     "forOf_",
     "sequenceAOf_",
     "mapMOf_",

@@ -25,7 +25,7 @@ from prelude.Control.Lens.Cons import cons, snoc
 from prelude.Control.Lens.Fold import toListOf, itoListOf, preview, ipreview
 from prelude.Control.Lens.Getter import view, iview
 from prelude.Control.Lens.Indexed import icompose, indexBy
-from prelude.Control.Lens.Lens import overNew, overOld, modifyingWith
+from prelude.Control.Lens.Lens import overWith, overNew, overOld, modifyingWith
 from prelude.Control.Lens.Setter import over, iover, assign, modifying, imodifying, \set, iset
 from prelude.Control.Lens.Traversal import traverseOf, itraverseOf
 from prelude.Control.Lens.Type import (
@@ -372,9 +372,9 @@ def (l: Setter) ?~ (x: T.Any) -> T.Any -> T.Any =
 
 def (l: Lens) <?~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
     """
-    (<?~) :: Lens s t a b -> b -> s -> (b, t)
+    (<?~) :: Lens s t a (Maybe b) -> b -> s -> (b, t)
     """
-    overNew$(l, const(Just(x)))
+    overWith$(l, const((x, Just(x))))
 
 
 def (l: Lens) <<?~ (x: T.Any) -> T.Any -> (T.Any; T.Any) =
@@ -395,7 +395,7 @@ def (l: Lens) <?~= (x: T.Any) -> T.Any =
     """
     (<?~=) :: MonadState s m => Lens s s a b -> b -> m b
     """
-    modifyingWith(l, const(Just(x)) ..> (y => (y, y)))
+    modifyingWith(l, const((x, Just(x))))
 
 
 def (l: Lens) <<?~= (x: T.Any) -> T.Any =

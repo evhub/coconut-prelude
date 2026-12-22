@@ -140,7 +140,7 @@ data OrdPSQ[K, P, V](tree: T.Any):
 
     def __fmap__(self, func: V -> T.Any) -> OrdPSQ[K, P, T.Any] = map((_, _p, v) => func(v), self)
 
-    def __toList__(self) -> T.List[V] = [v for _, _p, v in self]
+    def __toList__(self) -> V[] = [v for _, _p, v in self]
 
     def __traverse__(self, func: T.Any) -> T.Any =
         traverse(func, list(self.__toList__())) |> fmap$(

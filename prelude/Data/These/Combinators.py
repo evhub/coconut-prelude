@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb4e68cfc
+# __coconut_hash__ = 0x7a61b831
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/These/Combinators.coco by the Coconut compiler; edit that file rather than this one.
@@ -901,7 +901,7 @@ else:  #104 (line in Coconut source)
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #116 (line in Coconut source)
 
 @_coconut_tco  #116 (line in Coconut source)
-def catThis(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_5, T.Any]]) -> T.Iterator[_coconut_typevar_A_5]:  #116 (line in Coconut source)
+def catThis(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_5, T.Any]]) -> _coconut.typing.Iterable[_coconut_typevar_A_5]:  #116 (line in Coconut source)
     """
     catThis :: [These a b] -> [a]
     """  #119 (line in Coconut source)
@@ -914,7 +914,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catThis)  #116 (line in Coconut
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #123 (line in Coconut source)
 
 @_coconut_tco  #123 (line in Coconut source)
-def catThat(ts: _coconut.typing.Iterable[These_[T.Any, _coconut_typevar_B_5]]) -> T.Iterator[_coconut_typevar_B_5]:  #123 (line in Coconut source)
+def catThat(ts: _coconut.typing.Iterable[These_[T.Any, _coconut_typevar_B_5]]) -> _coconut.typing.Iterable[_coconut_typevar_B_5]:  #123 (line in Coconut source)
     """
     catThat :: [These a b] -> [b]
     """  #126 (line in Coconut source)
@@ -928,7 +928,7 @@ _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_var
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #130 (line in Coconut source)
 
 @_coconut_tco  #130 (line in Coconut source)
-def catThese(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_6, _coconut_typevar_B_6]]) -> T.Iterator[(_coconut.typing.Tuple[_coconut_typevar_A_6, _coconut_typevar_B_6])]:  #130 (line in Coconut source)
+def catThese(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_6, _coconut_typevar_B_6]]) -> _coconut.typing.Iterable[(_coconut.typing.Tuple[_coconut_typevar_A_6, _coconut_typevar_B_6])]:  #130 (line in Coconut source)
     """
     catThese :: [These a b] -> [(a, b)]
     """  #133 (line in Coconut source)
@@ -941,7 +941,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catThese)  #130 (line in Coconu
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #137 (line in Coconut source)
 
 @_coconut_tco  #137 (line in Coconut source)
-def catHere(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_7, T.Any]]) -> T.Iterator[_coconut_typevar_A_7]:  #137 (line in Coconut source)
+def catHere(ts: _coconut.typing.Iterable[These_[_coconut_typevar_A_7, T.Any]]) -> _coconut.typing.Iterable[_coconut_typevar_A_7]:  #137 (line in Coconut source)
     """
     catHere :: [These a b] -> [a]
     -- the values of the Thises and the first values of the Theses
@@ -955,7 +955,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catHere)  #137 (line in Coconut
 _coconut_typevar_B_7 = _coconut.typing.TypeVar("_coconut_typevar_B_7", infer_variance=True)  #145 (line in Coconut source)
 
 @_coconut_tco  #145 (line in Coconut source)
-def catThere(ts: _coconut.typing.Iterable[These_[T.Any, _coconut_typevar_B_7]]) -> T.Iterator[_coconut_typevar_B_7]:  #145 (line in Coconut source)
+def catThere(ts: _coconut.typing.Iterable[These_[T.Any, _coconut_typevar_B_7]]) -> _coconut.typing.Iterable[_coconut_typevar_B_7]:  #145 (line in Coconut source)
     """
     catThere :: [These a b] -> [b]
     -- the values of the Thats and the second values of the Theses

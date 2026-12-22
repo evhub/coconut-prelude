@@ -104,6 +104,11 @@ def _is_plain_tuple(example: T.Any) -> bool =
     _type_of(example) is tuple
 
 
+def _is_data(x: T.Any) -> bool =
+    """Whether x is a value of a data type."""
+    x `isinstance` tuple and not x `_is_plain_tuple` and x `hasattr` "_fields"
+
+
 def _is_function(obj: T.Any) -> bool =
     """Whether obj should get the function (reader) instances."""
     callable(obj) and not obj `isinstance` (_Iterable, Polymorphic)
@@ -240,7 +245,7 @@ data Fail(msg) from Polymorphic:
 
     def __bind__(self, func: T.Any) -> T.Any = self
 
-    def __toList__(self) -> T.Any$[] = ()
+    def __toList__(self) -> T.Any$[] = []
 
     def __repr__(self) -> str =
         "fail(" + repr(self.msg) + ")"
@@ -711,6 +716,12 @@ case def _mappend:
     case(x `isinstance` _Mapping, y) = rebuild(x, (|y.items(), x.items()|) |> flatten)
     case(f `_is_function`, g) = (*args, **kwargs) => mappend(f(*args, **kwargs), g(*args, **kwargs))
     case(x `isinstance` _Iterator, y) = x :: y
+    # (only a data type with any number of fields, data Xs(*xs), is a list of them)
+    case(x `_is_data`, y) = (
+        safe_call(=> rebuild(x, x :: y))
+        .expect_error(TypeError)
+        .result_or_else(_ => noInstance("Semigroup", x))
+    )
     case(x `isinstance` _Iterable, y) = rebuild(x, x :: y)
     case(x, _) = noInstance("Semigroup", x)
 

@@ -72,8 +72,8 @@ def mtimesDefault[A](n: int, x: A) -> A:
     -- like stimes, but returns mempty for n == 0
     """
     if n == 0:
-        from prelude.base.classes import mempty
-        return mempty  # type: ignore
+        from prelude.base.classes import mempty, asTypeOf
+        return mempty `asTypeOf` x
     return stimes(n, x)
 
 

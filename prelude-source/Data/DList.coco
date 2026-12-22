@@ -66,7 +66,7 @@ class DList[A](Rope, Monadic[A]):
 
     def __alt__[B](self, other: DList[B]) -> DList[A | B] = append(self, other)  # type: ignore
 
-    def __toList__(self) -> T.List[A] = toList(self)
+    def __toList__(self) -> A[] = toList(self)
 
     def __traverse__(self, func: A -> T.Any) -> T.Any = _F.traverse(func, toList(self)) |> fmap$(fromList)
 

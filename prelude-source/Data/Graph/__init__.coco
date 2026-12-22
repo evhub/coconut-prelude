@@ -33,7 +33,7 @@ union SCC[A]:
 
     with:
         case def __toList__:
-            type(self) -> T.List[A]
+            type(self) -> A[]
             case(AcyclicSCC(v)) = [v]
             case(CyclicSCC(vs)) = list(vs)
 

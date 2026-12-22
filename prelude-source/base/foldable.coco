@@ -3,7 +3,7 @@ The Foldable and Traversable type classes.
 """
 
 import typing as T
-from collections.abc import Mapping as _Mapping, Sized as _Sized
+from collections.abc import Mapping as _Mapping, Sequence as _Sequence
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import (
@@ -19,12 +19,14 @@ from prelude.base.classes import (
     alt,
     empty,
 )
+from prelude.util import with_arity
 from prelude.base.types import (
     Ordering,
     gt,
     Maybe,
     Just,
     nothing,
+    _require_some,
 )
 
 
@@ -84,14 +86,23 @@ def foldr1[A](func: (A, A) -> A, xs: A$[]) -> A =
     """
     foldr1 :: Foldable t => (a -> a -> a) -> t a -> a
     """
-    reversed(toList_(xs)) |> reduce$((acc, x) => func(x, acc))
+    reversed(items) |> reduce$((acc, x) => func(x, acc)) if items else _require_some("foldr1") where:
+        items = toList_(xs)
 
 
 def foldl1[A](func: (A, A) -> A, xs: A$[]) -> A =
     """
     foldl1 :: Foldable t => (a -> a -> a) -> t a -> a
     """
-    reduce(func, toList(xs))
+    _reduce1("foldl1", func, xs)
+
+
+def _reduce1(name: str, func: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any =
+    items = iter(toList(xs))
+    first = next(items, _sentinel)
+    _require_some(name, "structure" if name != "foldl1" else "list") if first is _sentinel else reduce(
+        func, items, first
+    )
 
 
 def foldMap[A](func: A -> T.Any, xs: A$[]) -> T.Any =
@@ -112,36 +123,42 @@ def fold(xs: T.Any) -> T.Any =
     foldMap(ident, xs)
 
 
-def null(xs: T.Any) -> bool:
+def null(xs: T.Any) -> bool =
     """
     null :: Foldable t => t a -> Bool
     """
-    items = toList(xs)
-    if items `isinstance` _Sized:
-        return len(items) == 0
-    return (
-        items
-        |> iter
-        |> next$(?, _sentinel)
-        |> (is)$(_sentinel)
-    )
+    next(iter(items), _sentinel) is _sentinel if known is None else known == 0 where:
+        items = toList(xs)
+        known = known_length(items)
 
 
 _sentinel = sentinel("_sentinel")
 
 
-def length(xs: T.Any) -> int:
+def known_length(xs: T.Any$[]) -> int?:
+    """
+    How long xs is, if it can say so without being iterated over. (Coconut's
+    lazy types always have a __len__, which raises a TypeError if what
+    they're made from doesn't have one, so isinstance(xs, Sized) doesn't tell.)
+    """
+    try:
+        return len(xs)  # type: ignore
+    except TypeError:
+        return None
+
+
+def is_finite(xs: T.Any$[]) -> bool =
+    """Whether xs is known to end, since it has a length."""
+    known_length(xs) is not None
+
+
+def length(xs: T.Any) -> int =
     """
     length :: Foldable t => t a -> Int
     """
-    items = toList(xs)
-    if items `isinstance` _Sized:
-        return len(items)
-    return (
-        items
-        |> map$(const(1))
-        |> _builtin_sum
-    )
+    _builtin_sum(1 for _ in items) if known is None else known where:
+        items = toList(xs)
+        known = known_length(items)
 
 
 def elem[A](x: A, xs: A$[]) -> bool =
@@ -162,14 +179,16 @@ def maximum[A](xs: A$[]) -> A =
     """
     maximum :: (Foldable t, Ord a) => t a -> a
     """
-    _builtin_max(toList(xs))
+    found = _builtin_max(toList(xs), default=_sentinel)
+    _require_some("maximum") if found is _sentinel else found
 
 
 def minimum[A](xs: A$[]) -> A =
     """
     minimum :: (Foldable t, Ord a) => t a -> a
     """
-    _builtin_min(toList(xs))
+    found = _builtin_min(toList(xs), default=_sentinel)
+    _require_some("minimum") if found is _sentinel else found
 
 
 def maximumBy[A](cmp: (A, A) -> Ordering, xs: A$[]) -> A =
@@ -177,7 +196,7 @@ def maximumBy[A](cmp: (A, A) -> Ordering, xs: A$[]) -> A =
     maximumBy :: Foldable t => (a -> a -> Ordering) -> t a -> a
     -- returns the last of the largest elements, as in Haskell
     """
-    foldl1((x, y) => x if cmp(x, y) == gt else y, xs)
+    _reduce1("maximumBy", (x, y) => x if cmp(x, y) == gt else y, xs)
 
 
 def minimumBy[A](cmp: (A, A) -> Ordering, xs: A$[]) -> A =
@@ -185,14 +204,19 @@ def minimumBy[A](cmp: (A, A) -> Ordering, xs: A$[]) -> A =
     minimumBy :: Foldable t => (a -> a -> Ordering) -> t a -> a
     -- returns the first of the smallest elements, as in Haskell
     """
-    foldl1((x, y) => y if cmp(x, y) == gt else x, xs)
+    _reduce1("minimumBy", (x, y) => y if cmp(x, y) == gt else x, xs)
 
 
-def \sum[N](xs: N$[]) -> N =
+@with_arity(1)
+case def \sum[N]:
     """
     sum :: (Foldable t, Num a) => t a -> a
+    -- (Python's sum(xs, start) works too)
     """
-    _builtin_sum(toList(xs))
+    type(xs: N$[]) -> N
+    type(xs: T.Any$[], start: N) -> N
+    case(xs) = _builtin_sum(toList(xs))
+    case(xs, start) = _builtin_sum(toList(xs), start)
 
 
 def product[N](xs: N$[]) -> N =
@@ -218,26 +242,36 @@ def or_(xs: bool$[]) -> bool =
     _builtin_any(toList(xs))
 
 
-def \any[A](pred: A -> bool, xs: A$[]) -> bool =
+@with_arity(2)
+case def \any[A]:
     """
     any :: Foldable t => (a -> Bool) -> t a -> Bool
+    -- (Python's any(xs) works too; it's Haskell's or)
     """
-    (
+    type(pred: A -> bool, xs: A$[]) -> bool
+    type(xs: T.Any$[]) -> bool
+    case(pred, xs) = (
         toList(xs)
         |> map$(pred)
         |> _builtin_any
     )
+    case(xs) = _builtin_any(toList(xs))
 
 
-def \all[A](pred: A -> bool, xs: A$[]) -> bool =
+@with_arity(2)
+case def \all[A]:
     """
     all :: Foldable t => (a -> Bool) -> t a -> Bool
+    -- (Python's all(xs) works too; it's Haskell's and)
     """
-    (
+    type(pred: A -> bool, xs: A$[]) -> bool
+    type(xs: T.Any$[]) -> bool
+    case(pred, xs) = (
         toList(xs)
         |> map$(pred)
         |> _builtin_all
     )
+    case(xs) = _builtin_all(toList(xs))
 
 
 def concat[A](xss: A$[]$[]) -> A$[] =
@@ -391,22 +425,39 @@ def forM(xs: T.Any, func: T.Any) -> T.Any =
     traverse(func, xs)
 
 
-def mapAccumL[S, A, B](func: (S, A) -> (S; B), init: S, xs: A$[]) -> (S; B[]):
+def mapAccumL[S, A, B](func: (S, A) -> (S; B), init: S, xs: A$[]) -> (S; T.Any) =
     """
     import Data.Traversable
     mapAccumL :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
     """
-    steps: T.List[T.Any] = scan((acc_y, x) => func(acc_y[0], x), toList(xs), (init, None)) |> list
-    return (steps[-1][0], steps[1:] |> map$(.[1]) |> list)
+    (acc, _replaced(xs, ys)) where:
+        acc, ys = _map_accum(func, init, toList(xs))
 
 
-def mapAccumR[S, A, B](func: (S, A) -> (S; B), init: S, xs: A$[]) -> (S; B[]) =
+def mapAccumR[S, A, B](func: (S, A) -> (S; B), init: S, xs: A$[]) -> (S; T.Any) =
     """
     import Data.Traversable
     mapAccumR :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
     """
-    (acc, ys[::-1]) where:
-        acc, ys = mapAccumL(func, init, reversed(toList_(xs)))
+    (acc, _replaced(xs, ys[::-1])) where:
+        acc, ys = _map_accum(func, init, reversed(toList_(xs)))
+
+
+def _map_accum(func: T.Any, init: T.Any, xs: T.Any$[]) -> (T.Any; T.List[T.Any]) =
+    steps: T.List[T.Any] = list(scan((acc_y, x) => func(acc_y[0], x), xs, (init, None)))
+    (steps[-1][0], [y for _, y in steps[1:]])
+
+
+case def _replaced:
+    """xs with its elements replaced by the ones in ys."""
+    type(xs: T.Any, ys: T.List[T.Any]) -> T.Any
+    case(xs, ys if xs `defines` "__traverse__") =
+        from prelude.Data.Functor.Identity import Identity, runIdentity
+        rest = iter(ys)
+        runIdentity(traverse(_ => Identity(next(rest)), xs))
+    case(xs `isinstance` _Mapping, ys) = rebuild(xs, zip(xs.keys(), ys))
+    case(xs `isinstance` _Sequence, ys) = rebuild(xs, ys)
+    case(_, ys) = ys
 
 
 __all__ = [

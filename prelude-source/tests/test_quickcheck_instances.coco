@@ -1,0 +1,101 @@
+"""Tests for Test.QuickCheck.Instances."""
+
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+import prelude.Data.Aeson as A
+import prelude.Data.Binary as Binary
+import prelude.Data.Bimap as Bimap
+import prelude.Data.Heap as Heap
+import prelude.Data.MultiSet as MultiSet
+import prelude.Data.OrdPSQ as OrdPSQ
+import prelude.Data.Serialize as Serialize
+from prelude import Just, Right, show
+from prelude.base.io import unIO
+from prelude.Data.Array import Array
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Data.DList import DList
+from prelude.Data.Fixed import Centi
+from prelude.Data.Int import Int64
+from prelude.Data.Sequence import Seq
+from prelude.Data.Time import Day, DiffTime, LocalTime, NominalDiffTime, TimeOfDay, TimeZone, UTCTime, ZonedTime
+from prelude.Data.UUID import UUID
+from prelude.Data.Version import Version
+from prelude.Data.Word import Word8
+from prelude.Numeric.Natural import Natural
+from prelude.Test.QuickCheck import arbitrary, generate, resize, shrink
+
+
+def samples(tp: T.Any) -> T.List[T.Any] = [unIO(generate(resize(i, arbitrary(tp)))) for i in range(30)]
+
+
+simple = [
+    Word8,
+    Int64,
+    Natural,
+    Centi,
+    Fraction,
+    complex,
+    bytes,
+    Day,
+    DiffTime,
+    NominalDiffTime,
+    UTCTime,
+    TimeOfDay,
+    TimeZone,
+    LocalTime, UUID, Version,
+]
+applied = [
+    CI[str], Seq[str], DList[int], MultiSet.MultiSet[int], Heap.Heap[int], Bimap.Bimap[int, str],
+    OrdPSQ.OrdPSQ[int, int, str], Array[str],
+]
+
+
+@pytest.mark.parametrize("tp", simple + applied)
+def test_types(tp):
+    xs = samples(tp)
+    wanted = T.get_origin(tp) or tp
+    assert all(x `isinstance` wanted for x in xs)
+    # shrinking gives values of the same type, and ends
+    smaller = (
+        iterate(x => next(iter(shrink(tp, x)), None), xs[-1])
+        |> takewhile$(x => x is not None)
+        |> list
+    )
+    assert len(smaller) < 200 and all(x `isinstance` wanted for x in smaller)
+
+
+@pytest.mark.parametrize(
+    "tp", [A.Value, Word8, Centi, Fraction, UTCTime, TimeOfDay, LocalTime, ZonedTime, UUID, Version, Day, Seq[str]]
+)
+def test_json_round_trip(tp):
+    xs = samples(tp)
+    assert [A.eitherDecode(tp, A.encode(x)) for x in xs] == [Right(x) for x in xs]
+
+
+@pytest.mark.parametrize("tp", [Word8, Int64, Natural, Centi, Fraction, bytes, Day, UTCTime, UUID, Seq[str]])
+def test_binary_round_trip(tp):
+    xs = samples(tp)
+    assert [Binary.decode(tp, Binary.encode(x)) for x in xs] == xs
+    assert [Serialize.decode(tp, Serialize.encode(x)) for x in xs] == [Right(x) for x in xs]
+
+
+def test_binary_format():
+    assert Binary.encode(Natural(258)) == b"\0" * 7 + b"\x01\x02"
+    assert Binary.encode(Natural(2**64)) == b"\x01" + b"\0" * 7 + b"\x09" + b"\0" * 8 + b"\x01"
+    assert Binary.encode(Centi(1.5)) == Binary.encode(150)
+
+
+def test_show_values():
+    assert show(A.toJSON([1, None])) == "Array [Number 1,Null]"
+    assert show(Just(Int64(-6))) == "Just (-6)" and show(Just(Int64(6))) == "Just 6"
+
+
+def test_invariants():
+    assert all(x == mk(x.original) for x in samples(CI[str]))
+    assert all(0 <= t.utctDayTime.seconds() < 86400 for t in samples(UTCTime))
+    assert all(v.versionBranch for v in samples(Version))
+    assert shrink(CI[str], mk("b")) |> list == [mk(""), mk("a")]
+    assert shrink(bytes, b"\x02")$[:2] |> list == [b"", b"\x00"]

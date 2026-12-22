@@ -6,6 +6,7 @@ Bools, Orderings, other Enum types, and tuples of them.
 import typing as T
 import math as _math
 
+from prelude.base.classes import _is_plain_tuple
 from prelude.base.enum import enumFromTo, fromEnum
 
 
@@ -16,7 +17,7 @@ case def range_:
     --  last component fastest)
     """
     type(bounds: (T.Any; T.Any)) -> T.List[T.Any]
-    case((lo `isinstance` tuple, hi)) = cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))) |> list
+    case((lo `_is_plain_tuple`, hi)) = cartesian_product(*(range_((l, h)) for l, h in zip(lo, hi))) |> list
     case((lo, hi)) = list(enumFromTo(lo, hi))
 
 
@@ -25,7 +26,7 @@ case def inRange:
     inRange :: Ix a => (a, a) -> a -> Bool
     """
     type(bounds: (T.Any; T.Any), ix: T.Any) -> bool
-    case((lo `isinstance` tuple, hi), ix) = len(ix) == len(lo) and all(
+    case((lo `_is_plain_tuple`, hi), ix) = len(ix) == len(lo) and all(
         inRange((l, h), i) for l, h, i in zip(lo, hi, ix)
     )
     case((lo, hi), ix) = fromEnum(lo) <= fromEnum(ix) <= fromEnum(hi)
@@ -36,7 +37,7 @@ case def rangeSize:
     rangeSize :: Ix a => (a, a) -> Int
     """
     type(bounds: (T.Any; T.Any)) -> int
-    case((lo `isinstance` tuple, hi)) = _math.prod(rangeSize((l, h)) for l, h in zip(lo, hi))
+    case((lo `_is_plain_tuple`, hi)) = _math.prod(rangeSize((l, h)) for l, h in zip(lo, hi))
     case((lo, hi)) = max(0, fromEnum(hi) - fromEnum(lo) + 1)
 
 
@@ -50,7 +51,7 @@ case def index:
     case(bounds, ix if not inRange(bounds, ix)):
         raise IndexError(f"Ix.index: index {ix!r} out of range {bounds!r}")
     # the indices of tuples are in row-major order
-    case((lo `isinstance` tuple, hi), ix) = reduce(
+    case((lo `_is_plain_tuple`, hi), ix) = reduce(
         (def (acc, (l, h, i)) => acc * rangeSize((l, h)) + index((l, h), i)),
         zip(lo, hi, ix),
         0,

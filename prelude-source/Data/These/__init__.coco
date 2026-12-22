@@ -65,10 +65,10 @@ union These_[A, B] from Monadic[B]:
             _from_parts(mappend(justHere(self), justHere(other)), mappend(justThere(self), justThere(other)))
 
         case def __toList__:
-            type(self) -> T.Tuple[B, ...]
-            case(This(_)) = ()
-            case(That(y)) = (y,)
-            case(These(_, y)) = (y,)
+            type(self) -> B[]
+            case(This(_)) = []
+            case(That(y)) = [y]
+            case(These(_, y)) = [y]
 
         case def __traverse__:
             type(self, func: B -> T.Any) -> T.Any

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6a471ed7
+# __coconut_hash__ = 0x1a0eeb3d
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Proxy.coco by the Coconut compiler; edit that file rather than this one.
@@ -129,8 +129,8 @@ class Proxy(_coconut.typing.NamedTuple("Proxy", [("typ", 'T.Any')])):  #8 (line 
         return self  #19 (line in Coconut source)
 
 
-    def __toList__(self) -> T.Tuple[()]:  #21 (line in Coconut source)
-        return ()  #21 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[T.Any]:  #21 (line in Coconut source)
+        return []  #21 (line in Coconut source)
 
 
     def __mappend__(self, other: Proxy) -> Proxy:  #23 (line in Coconut source)

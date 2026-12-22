@@ -16,6 +16,7 @@ are actions.
 import typing as T
 from math import sqrt as _sqrt
 
+from prelude.base.arithmetic import LiftedNum
 from prelude.base.classes import \fmap, pure, bind, mappend, mempty, liftA2
 from prelude.base.foldable import foldlM, toList, _push, _pushed
 from prelude.base.io import IO
@@ -35,7 +36,7 @@ _list = list
 _dict = frozendict
 
 
-data Fold[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> B):
+data Fold[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> B) from LiftedNum:
     """
     data Fold a b = forall x. Fold (x -> a -> x) x (x -> b)
     -- a left fold: the step, the initial accumulator, and a function that
@@ -64,45 +65,8 @@ data Fold[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> B):
 
     def __duplicate__(self) -> Fold[A, Fold[A, B]] = Fold(self.step, self.begin, x => Fold(self.step, x, self.done))
 
-    def _with(self, op: T.Any, other: T.Any, flipped: bool = False) -> Fold[A, T.Any] = (
-        self |> fmap$(x => op(other, x) if flipped else op(x, other)) if not other `isinstance` Fold
-        else liftA2(op, self, other)
-    )
 
-    def __add__(self, other: T.Any) -> Fold[A, T.Any] = self._with((+), other)  # type: ignore[override]
-
-    def __radd__(self, other: T.Any) -> Fold[A, T.Any] = self._with((+), other, True)  # type: ignore[override]
-
-    def __sub__(self, other: T.Any) -> Fold[A, T.Any] = self._with((-), other)
-
-    def __rsub__(self, other: T.Any) -> Fold[A, T.Any] = self._with((-), other, True)
-
-    def __mul__(self, other: T.Any) -> Fold[A, T.Any] = self._with((*), other)  # type: ignore[override]
-
-    def __rmul__(self, other: T.Any) -> Fold[A, T.Any] = self._with((*), other, True)  # type: ignore[override]
-
-    def __truediv__(self, other: T.Any) -> Fold[A, T.Any] = self._with((/), other)
-
-    def __rtruediv__(self, other: T.Any) -> Fold[A, T.Any] = self._with((/), other, True)
-
-    def __floordiv__(self, other: T.Any) -> Fold[A, T.Any] = self._with((//), other)
-
-    def __rfloordiv__(self, other: T.Any) -> Fold[A, T.Any] = self._with((//), other, True)
-
-    def __mod__(self, other: T.Any) -> Fold[A, T.Any] = self._with((%), other)
-
-    def __rmod__(self, other: T.Any) -> Fold[A, T.Any] = self._with((%), other, True)
-
-    def __pow__(self, other: T.Any) -> Fold[A, T.Any] = self._with((**), other)
-
-    def __rpow__(self, other: T.Any) -> Fold[A, T.Any] = self._with((**), other, True)
-
-    def __neg__(self) -> Fold[A, T.Any] = self |> fmap$(x => -x)
-
-    def __abs__(self) -> Fold[A, T.Any] = self |> fmap$(abs)
-
-
-data FoldM[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> T.Any):
+data FoldM[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> T.Any) from LiftedNum:
     """
     data FoldM m a b = forall x. FoldM (x -> a -> m x) (m x) (x -> m b)
     """

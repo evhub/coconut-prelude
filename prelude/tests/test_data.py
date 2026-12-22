@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3808d54
+# __coconut_hash__ = 0x3a514add
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_data.coco by the Coconut compiler; edit that file rather than this one.
@@ -226,8 +226,8 @@ def test_Ord() -> None:  #77 (line in Coconut source)
 # (<=, >, and >= are derived from __lt__ by derive_data_methods)
     assert Down(1) >= Down(2) and Down(2) <= Down(1) and Down(1) <= Down(1) and not Down(2) > Down(1)  #83 (line in Coconut source)
     assert sortBy(_coconut_partial(comparing, Down), [1, 3, 2]) == [3, 2, 1]  #84 (line in Coconut source)
-    assert show(Down(1)) == "Down {getDown = 1}"  #85 (line in Coconut source)
-    assert read("Down {getDown = 1}") == Down(1)  #86 (line in Coconut source)
+    assert show(Down(1)) == "Down 1"  #85 (line in Coconut source)
+    assert read("Down 1") == Down(1)  #86 (line in Coconut source)
     assert clamp((0, 10), 11) == 10 and clamp((0, 10), -1) == 0 and clamp((0, 10), 5) == 5  #87 (line in Coconut source)
     assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), Down(1)) == Down(2)  #88 (line in Coconut source)
 

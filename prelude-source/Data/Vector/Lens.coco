@@ -4,10 +4,10 @@ Data.Vector.Lens: optics for Vectors.
 
 import typing as T
 
-from prelude.Control.Lens.Internal import foci
+from prelude.base.classes import \fmap
+from prelude.Control.Lens.Internal import foci, in_sequence, withIndices
 from prelude.Control.Lens.Iso import iso
 from prelude.Control.Lens.Lens import lens
-from prelude.Control.Lens.Traversal import elementsOf, traversed
 from prelude.Control.Lens.Type import Fold, Iso, Lens, IndexedTraversal
 from prelude.Data.Vector import Vector
 
@@ -37,9 +37,20 @@ def sliced(i: int, n: int) -> Lens =
 def ordinals(indices: int$[]) -> IndexedTraversal =
     """
     ordinals :: [Int] -> IndexedTraversal' Int (Vector a) a
-    -- the elements at some indices
+    -- the elements at some indices, in the order they're given in (without
+    --  any duplicates)
     """
-    elementsOf(traversed, frozenset(indices).__contains__)
+    withIndices$(_at_indices$(dict.fromkeys(indices)))
+
+
+def _at_indices(indices: int$[], k: (T.Any, T.Any) -> T.Any, v: Vector[T.Any]) -> T.Any =
+    found = [i for i in indices if 0 <= i < len(v)]
+    in_sequence(k(i, v[i]) for i in found) |> fmap$(_updated$(v, found))
+
+
+def _updated(v: Vector[T.Any], indices: int[], xs: T.Any$[]) -> Vector[T.Any] =
+    new = dict(zip(indices, xs))
+    tuple(new.get(i, x) for i, x in enumerate(v))
 
 
 __all__ = [

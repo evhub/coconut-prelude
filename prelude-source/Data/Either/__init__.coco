@@ -12,20 +12,20 @@ from prelude.base.types import (
 )  # NOQA (re-exported)
 
 
-def lefts[A](es: Either[A, T.Any]$[]) -> T.Iterator[A] =
+def lefts[A](es: Either[A, T.Any]$[]) -> A$[] =
     """
     lefts :: [Either a b] -> [a]
-    -- lazy
+    -- lazy, and can be used more than once
     """
-    (e.x for e in es if e `isinstance` Left)
+    reiterable(e.x for e in es if e `isinstance` Left)
 
 
-def rights[B](es: Either[T.Any, B]$[]) -> T.Iterator[B] =
+def rights[B](es: Either[T.Any, B]$[]) -> B$[] =
     """
     rights :: [Either a b] -> [b]
-    -- lazy
+    -- lazy, and can be used more than once
     """
-    (e.x for e in es if e `isinstance` Right)
+    reiterable(e.x for e in es if e `isinstance` Right)
 
 
 def partitionEithers[A, B](es: Either[A, B]$[]) -> (list[A]; list[B]) =

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x116f18bf
+# __coconut_hash__ = 0xa332b79a
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/IntMap/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -9,7 +9,8 @@
 """
 Data.IntMap: maps from Int keys (Haskell's Data.IntMap.Strict). Since a
 Data.Map is a frozendict accepting any ordered keys, an IntMap is just a
-Map, and this module re-exports Data.Map.
+Map, and this module re-exports Data.Map (updateLookupWithKey, which gives
+the old value rather than the new one, is the only difference in Haskell).
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -82,15 +83,40 @@ else:
 
 
 
-import prelude.Data.Map as _Map  #7 (line in Coconut source)
-from prelude.Data.Map import *  # NOQA (re-exported)  #8 (line in Coconut source)
+if TYPE_CHECKING:  #8 (line in Coconut source)
+    import typing as T  #8 (line in Coconut source)
+else:  #8 (line in Coconut source)
+    try:  #8 (line in Coconut source)
+        T = _coconut.typing  #8 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #8 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #8 (line in Coconut source)
+
+import prelude.Data.Map as _Map  #10 (line in Coconut source)
+from prelude.base.types import Maybe  #11 (line in Coconut source)
+from prelude.Data.Map import *  # type: ignore  # NOQA (re-exported)  #12 (line in Coconut source)
 
 
-IntMap = _Map.Map  #11 (line in Coconut source)
-Key = int  #12 (line in Coconut source)
+IntMap = _Map.Map  #15 (line in Coconut source)
+Key = int  #16 (line in Coconut source)
 
 
-__all__ = [  #15 (line in Coconut source)
-    "IntMap",  #16 (line in Coconut source)
-    "Key"]  #17 (line in Coconut source)
-__all__.extend(_Map.__all__)  # NOQA (re-exported; pyright reads this form)  #19 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #19 (line in Coconut source)
+
+def updateLookupWithKey(  #19 (line in Coconut source)
+    func: _coconut.typing.Callable[[int, _coconut_typevar_A_0], Maybe[_coconut_typevar_A_0]], k: int, m: T.Mapping[int, _coconut_typevar_A_0]) -> (  #20 (line in Coconut source)
+    _coconut.typing.Tuple[Maybe[_coconut_typevar_A_0], T.Mapping[int, _coconut_typevar_A_0]]):  #21 (line in Coconut source)
+    """
+    updateLookupWithKey :: (Key -> a -> Maybe a) -> Key -> IntMap a -> (Maybe a, IntMap a)
+    -- updateWithKey, also returning the old value (unlike Data.Map's, which
+    --  returns the new one if there is one)
+    """  #26 (line in Coconut source)
+    return (_Map.lookup(k, m), _Map.updateWithKey(func, k, m))  #27 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(updateLookupWithKey)  #19 (line in Coconut source)
+
+
+__all__ = [  #30 (line in Coconut source)
+    "IntMap",  #31 (line in Coconut source)
+    "Key"]  #32 (line in Coconut source)
+__all__.extend(_Map.__all__)  # NOQA (re-exported; pyright reads this form)  #34 (line in Coconut source)

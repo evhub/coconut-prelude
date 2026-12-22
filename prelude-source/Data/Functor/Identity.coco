@@ -12,6 +12,7 @@ data Identity[A](runIdentity: A) from Newtype:
     """
     newtype Identity a = Identity {runIdentity :: a}
     """
+    __record_syntax__ = False
 
     def __mappend__(self, other: Identity[A]) -> Identity[A] =
         from prelude.base.classes import mappend

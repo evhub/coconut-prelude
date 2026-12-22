@@ -17,6 +17,7 @@ data Tagged[A](unTagged: A) from Newtype:
     """
     newtype Tagged s b = Tagged {unTagged :: b}
     """
+    __record_syntax__ = False
 
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Tagged = Tagged(g(self.unTagged))
 

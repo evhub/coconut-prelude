@@ -87,7 +87,7 @@ class Hashed[A]:
 
     def __hashWithSalt__(self, salt: int) -> int = _mix(salt, self._hash)
 
-    def __toList__(self) -> T.List[A] = [self._value]
+    def __toList__(self) -> A[] = [self._value]
 
     def __showsPrec__(self, d: int) -> str -> str = showsPrec(d, self._value)
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa17985da
+# __coconut_hash__ = 0x56a574d1
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Applicative/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -87,8 +87,8 @@ else:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
-from collections.abc import Sized as _Sized  #6 (line in Coconut source)
 
+from prelude.base.foldable import is_finite  #7 (line in Coconut source)
 from prelude.base.instances import defines  #8 (line in Coconut source)
 from prelude.base.instances import method  #8 (line in Coconut source)
 from prelude.base.classes import Generalizable  # NOQA (re-exported)  #9 (line in Coconut source)
@@ -171,7 +171,7 @@ class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", '_coconut.ty
     def __ap__(self, other: ZipList) -> ZipList:  #50 (line in Coconut source)
         return ZipList(  #51 (line in Coconut source)
             _to_list_if_sized(  #52 (line in Coconut source)
-                self.getZipList if (isinstance)(self.getZipList, _Sized) else other.getZipList,  #53 (line in Coconut source)
+                self.getZipList if is_finite(self.getZipList) else other.getZipList,  #53 (line in Coconut source)
                 map(lambda f, x: f(x), self.getZipList, other.getZipList)))  #54 (line in Coconut source)
 
 
@@ -206,7 +206,7 @@ class ZipList(_coconut.typing.NamedTuple("ZipList", [("getZipList", '_coconut.ty
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getZipList',))  #72 (line in Coconut source)
 
 def _to_list_if_sized(example: _coconut.typing.Iterable[T.Any], items: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Iterable[T.Any]:  #75 (line in Coconut source)
-    return list(items) if (isinstance)(example, _Sized) else items  #76 (line in Coconut source)
+    return list(items) if is_finite(example) else items  #76 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_to_list_if_sized)  #75 (line in Coconut source)

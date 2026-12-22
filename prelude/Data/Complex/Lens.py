@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x252ac44b
+# __coconut_hash__ = 0xd29a1158
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Complex/Lens.coco by the Coconut compiler; edit that file rather than this one.
@@ -134,7 +134,7 @@ _polar: Iso = iso(_cmath.polar, (((lambda _coconut_lambda_arg_0: ([(_cmath.rect(
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #20 (line in Coconut source)
 
 #: _magnitude :: RealFloat a => Lens' (Complex a) a
-_magnitude: Lens = lens(abs, lambda z, r: _cmath.rect(r, _cmath.phase(z)))  #23 (line in Coconut source)
+_magnitude: Lens = lens(abs, lambda z, r: z * (r / abs(z)) if z else complex(r))  #23 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #23 (line in Coconut source)
 
 #: _phase :: RealFloat a => Lens' (Complex a) a

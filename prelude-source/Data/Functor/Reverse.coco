@@ -17,6 +17,8 @@ data Reverse(getReverse) from Wrapper, Monadic[T.Any]:
     -- the same Functor, Applicative, Monad, and Alternative as f, but
     --  folded and traversed from the right
     """
+    __record_syntax__ = False
+
     def __fmap__(self, func: T.Any) -> Reverse = Reverse(fmap(func, self.getReverse))
 
     @classmethod

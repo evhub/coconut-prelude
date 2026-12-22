@@ -1,0 +1,177 @@
+"""
+Control.Lens.Reified: optics as values with type class instances of their
+own, for combining what several of them see.
+
+    # name and age together, from whatever has them
+    summary = Getter(_name) |> liftA2$((n, a) => f"{n}, {a}", ?, Getter(_age))
+    person ^. summary.runGetter
+
+Any optic can be stored in a data structure without these: here they're for
+Getter and Fold, which are Applicatives and Monads (like functions and lists).
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.newtype import Wrapper
+from prelude.Control.Lens.Fold import folding, ifolding
+from prelude.Control.Lens.Getter import to, ito, view, iview
+from prelude.Control.Lens.Internal import foci, foci_from
+from prelude.Control.Lens import Type as _Type
+
+
+data Lens(runLens: _Type.Lens) from Wrapper:
+    """newtype ReifiedLens s t a b = Lens {runLens :: Lens s t a b}"""
+
+
+data IndexedLens(runIndexedLens: _Type.IndexedLens) from Wrapper:
+    """newtype ReifiedIndexedLens i s t a b = IndexedLens {runIndexedLens :: IndexedLens i s t a b}"""
+
+
+data Traversal(runTraversal: _Type.Traversal) from Wrapper:
+    """newtype ReifiedTraversal s t a b = Traversal {runTraversal :: Traversal s t a b}"""
+
+
+data IndexedTraversal(runIndexedTraversal: _Type.IndexedTraversal) from Wrapper:
+    """newtype ReifiedIndexedTraversal i s t a b = IndexedTraversal {runIndexedTraversal :: …}"""
+
+
+data Setter(runSetter: _Type.Setter) from Wrapper:
+    """newtype ReifiedSetter s t a b = Setter {runSetter :: Setter s t a b}"""
+
+
+data IndexedSetter(runIndexedSetter: _Type.IndexedSetter) from Wrapper:
+    """newtype ReifiedIndexedSetter i s t a b = IndexedSetter {runIndexedSetter :: …}"""
+
+
+data Iso(runIso: _Type.Iso) from Wrapper:
+    """newtype ReifiedIso s t a b = Iso {runIso :: Iso s t a b}"""
+
+
+data Prism(runPrism: _Type.Prism) from Wrapper:
+    """newtype ReifiedPrism s t a b = Prism {runPrism :: Prism s t a b}"""
+
+
+data Getter(runGetter: _Type.Getter) from Wrapper:
+    """
+    newtype ReifiedGetter s a = Getter {runGetter :: Getter s a}
+    -- a Monad in the same way as functions, and a Semigroup if what it gets is
+    """
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> Getter = Getter(to(const(x)))
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Getter = Getter(self.runGetter .. to(func))
+
+    def __ap__(self, other: Getter) -> Getter = Getter(
+        to(s => view(self.runGetter, s)(view(other.runGetter, s)))
+    )
+
+    def __bind__(self, func: T.Any -> Getter) -> Getter = Getter(
+        to(s => view(func(view(self.runGetter, s)).runGetter, s))
+    )
+
+    def __mappend__(self, other: Getter) -> Getter = Getter(
+        to(s => mappend(view(self.runGetter, s), view(other.runGetter, s)))
+    )
+
+    @staticmethod
+    def __mempty__() -> Getter = Getter(to(const(mempty)))
+
+
+data IndexedGetter(runIndexedGetter: _Type.IndexedGetter) from Wrapper:
+    """newtype ReifiedIndexedGetter i s a = IndexedGetter {runIndexedGetter :: IndexedGetter i s a}"""
+
+    def __fmap__(self, func: T.Any -> T.Any) -> IndexedGetter = IndexedGetter(
+        ito(s => iview(self.runIndexedGetter, s) |> (def ((i, x)) => (i, func(x))))
+    )
+
+
+data Fold(runFold: _Type.Fold) from Wrapper:
+    """
+    newtype ReifiedFold s a = Fold {runFold :: Fold s a}
+    -- a Monad and an Alternative in the same way as (functions to) lists;
+    --  <> and <|> give one's foci and then the other's
+    """
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> Fold = Fold(to(const(x)))
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Fold = Fold(self.runFold .. to(func))
+
+    def __ap__(self, other: Fold) -> Fold = Fold(
+        folding(s => (f(x) for f in foci(self.runFold, s) for x in foci(other.runFold, s)))
+    )
+
+    def __bind__(self, func: T.Any -> Fold) -> Fold = Fold(
+        folding(s => (y for x in foci(self.runFold, s) for y in foci(func(x).runFold, s)))
+    )
+
+    def __alt__(self, other: Fold) -> Fold = Fold(folding(s => foci(self.runFold, s) :: foci(other.runFold, s)))
+
+    @staticmethod
+    def __empty__() -> Fold = Fold(folding(const(())))
+
+    def __mappend__(self, other: Fold) -> Fold = self.__alt__(other)
+
+    @staticmethod
+    def __mempty__() -> Fold = Fold.__empty__()
+
+
+data IndexedFold(runIndexedFold: _Type.IndexedFold) from Wrapper:
+    """
+    newtype ReifiedIndexedFold i s a = IndexedFold {runIndexedFold :: IndexedFold i s a}
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> IndexedFold = IndexedFold(
+        ifolding(s => ((i, func(x)) for i, x in foci_from(self.runIndexedFold, (), s)))
+    )
+
+    def __mappend__(self, other: IndexedFold) -> IndexedFold = IndexedFold(
+        ifolding(s => foci_from(self.runIndexedFold, (), s) :: foci_from(other.runIndexedFold, (), s))
+    )
+
+    @staticmethod
+    def __mempty__() -> IndexedFold = IndexedFold(ifolding(const(())))
+
+
+type ReifiedLens = Lens
+type ReifiedIndexedLens = IndexedLens
+type ReifiedTraversal = Traversal
+type ReifiedIndexedTraversal = IndexedTraversal
+type ReifiedSetter = Setter
+type ReifiedIndexedSetter = IndexedSetter
+type ReifiedIso = Iso
+type ReifiedPrism = Prism
+type ReifiedGetter = Getter
+type ReifiedIndexedGetter = IndexedGetter
+type ReifiedFold = Fold
+type ReifiedIndexedFold = IndexedFold
+
+
+__all__ = [
+    "Lens",
+    "IndexedLens",
+    "Traversal",
+    "IndexedTraversal",
+    "Setter",
+    "IndexedSetter",
+    "Iso",
+    "Prism",
+    "Getter",
+    "IndexedGetter",
+    "Fold",
+    "IndexedFold",
+    "ReifiedLens",
+    "ReifiedIndexedLens",
+    "ReifiedTraversal",
+    "ReifiedIndexedTraversal",
+    "ReifiedSetter",
+    "ReifiedIndexedSetter",
+    "ReifiedIso",
+    "ReifiedPrism",
+    "ReifiedGetter",
+    "ReifiedIndexedGetter",
+    "ReifiedFold",
+    "ReifiedIndexedFold",
+]

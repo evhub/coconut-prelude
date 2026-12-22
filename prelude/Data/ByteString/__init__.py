@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d237a70
+# __coconut_hash__ = 0x142e511f
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/ByteString/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -629,7 +629,7 @@ def dropEnd(n: int, bs: bytes) -> bytes:  #383 (line in Coconut source)
     """
     dropEnd :: Int -> ByteString -> ByteString
     """  #386 (line in Coconut source)
-    return bs[:len(bs) - n] if n > 0 else bs  #387 (line in Coconut source)
+    return bs[:max(0, len(bs) - n)] if n > 0 else bs  #387 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropEnd)  #383 (line in Coconut source)

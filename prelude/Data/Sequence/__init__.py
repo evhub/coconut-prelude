@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9fee2af2
+# __coconut_hash__ = 0xfdbddf50
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Sequence/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -178,8 +178,8 @@ class Seq(_coconut_data_fields_Seq[_coconut_typevar_A_0], Monadic[_coconut_typev
         def items(self) -> _coconut.typing.Tuple[_coconut_typevar_A_0, ...]:  #31 (line in Coconut source)
             return _coconut_tuple_getitem(self, _coconut_all_fields)  #31 (line in Coconut source)
 
-    def __toList__(self) -> T.Tuple[_coconut_typevar_A_0, ...]:  #37 (line in Coconut source)
-        return tuple(self)  #37 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #37 (line in Coconut source)
+        return list(self)  #37 (line in Coconut source)
 
 
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Seq[_coconut_typevar_B_0]:  #39 (line in Coconut source)

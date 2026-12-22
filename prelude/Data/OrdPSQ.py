@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x35bf0e6
+# __coconut_hash__ = 0x338e74d8
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/OrdPSQ.coco by the Coconut compiler; edit that file rather than this one.
@@ -346,7 +346,7 @@ class OrdPSQ(_coconut_data_fields_OrdPSQ[_coconut_typevar_K_0, _coconut_typevar_
         return _coconut_tail_call_of(map)(lambda _, _p, v: func(v), self)  #141 (line in Coconut source)
 
 
-    def __toList__(self) -> T.List[_coconut_typevar_V_0]:  #143 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_V_0]:  #143 (line in Coconut source)
         return [v for _, _p, v in self]  #143 (line in Coconut source)
 
 

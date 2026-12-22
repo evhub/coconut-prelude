@@ -34,7 +34,7 @@ data Seq[A](*items: A) from Monadic[A]:
     -- Seq(x, y, z) is the sequence [x, y, z]; use fromList for iterables
     """
 
-    def __toList__(self) -> T.Tuple[A, ...] = tuple(self)
+    def __toList__(self) -> A[] = list(self)
 
     def __fmap__[B](self, func: A -> B) -> Seq[B] = Seq(*map(func, self))
 

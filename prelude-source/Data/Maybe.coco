@@ -60,15 +60,15 @@ def listToMaybe[A](xs: A$[]) -> Maybe[A] =
     next(iter(xs) |> map$(Just), nothing)
 
 
-def catMaybes[A](ms: Maybe[A]$[]) -> T.Iterator[A] =
+def catMaybes[A](ms: Maybe[A]$[]) -> A$[] =
     """
     catMaybes :: [Maybe a] -> [a]
-    -- lazy
+    -- lazy, and can be used more than once
     """
-    (m.x for m in ms if m `isinstance` Just)
+    reiterable(m.x for m in ms if m `isinstance` Just)
 
 
-def mapMaybe[A, B](func: A -> Maybe[B], xs: A$[]) -> T.Iterator[B] =
+def mapMaybe[A, B](func: A -> Maybe[B], xs: A$[]) -> B$[] =
     """
     mapMaybe :: (a -> Maybe b) -> [a] -> [b]
     -- lazy

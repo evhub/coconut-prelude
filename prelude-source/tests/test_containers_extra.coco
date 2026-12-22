@@ -163,7 +163,7 @@ def test_Sequence() -> None:
     assert Q.fromFunction(3, (.**2)) == Q.Seq(0, 1, 4)
     assert Q.unfoldr(n => Just((n, n - 1)) if n else nothing, 3) == Q.Seq(3, 2, 1)
     # class instances
-    assert fmap(str, s) == Q.Seq("3", "1", "2") and sum(s) == 6 and toList(s) == (3, 1, 2)
+    assert fmap(str, s) == Q.Seq("3", "1", "2") and sum(s) == 6 and toList(s) == [3, 1, 2]
     assert traverse(Just, s) == Just(s) and (s >>>= (x => Q.replicate(x, x))) == Q.Seq(3, 3, 3, 1, 2, 2)  # type: ignore
     assert Q.traverseWithIndex((i, x) => Just(i + x), s) == Just(Q.Seq(3, 2, 4))
     assert (Q.empty <|> s) == s  # type: ignore

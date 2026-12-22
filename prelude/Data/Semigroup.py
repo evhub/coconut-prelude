@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc60b609d
+# __coconut_hash__ = 0xfeef8fae
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Semigroup.coco by the Coconut compiler; edit that file rather than this one.
@@ -237,7 +237,8 @@ def mtimesDefault(n: int, x: _coconut_typevar_A_2) -> _coconut_typevar_A_2:  #69
     """  #73 (line in Coconut source)
     if n == 0:  #74 (line in Coconut source)
         from prelude.base.classes import mempty  #75 (line in Coconut source)
-        return mempty  # type: ignore  #76 (line in Coconut source)
+        from prelude.base.classes import asTypeOf  #75 (line in Coconut source)
+        return _coconut_tail_call_of((asTypeOf))(mempty, x)  #76 (line in Coconut source)
     return _coconut_tail_call_of(stimes)(n, x)  #77 (line in Coconut source)
 
 

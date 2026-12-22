@@ -1,0 +1,229 @@
+"""
+Test.QuickCheck.Instances: arbitrary and shrink for the types of the other
+modules whose values can't be made just by filling in their fields: the
+instances that QuickCheck itself has for base and containers, and those of
+the quickcheck-instances package. arbitrary finds them without this being
+imported, and gives
+
+    arbitrary(UTCTime), arbitrary(Word8), arbitrary(Seq[str]), ...
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import \fmap, liftA2
+from prelude.base.foldable import toList
+from prelude.base.instances import instance
+from prelude.Data.Array import Array, listArray
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Data.DList import DList
+from prelude.Data.Fixed import Fixed
+from prelude.Data.Int import FixedInt
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import Seq
+from prelude.Data.Time.Calendar import Day
+from prelude.Data.Time.Clock import DiffTime, NominalDiffTime, UTCTime
+from prelude.Data.Time.LocalTime import (
+    TimeOfDay,
+    TimeZone,
+    minutesToTimeZone,
+    timeOfDayToTime,
+    timeToTimeOfDay,
+)
+from prelude.Data.UUID import UUID
+from prelude.Data.Version import Version
+from prelude.Numeric.Natural import Natural
+from prelude.Test.QuickCheck import (
+    Gen,
+    Positive,
+    arbitrary,
+    choose,
+    oneof,
+    shrink,
+    shrinkIntegral,
+    shrinkList,
+    shrinkMap,
+    sized,
+)
+import prelude.Data.Bimap as _Bimap
+import prelude.Data.Heap as _Heap
+import prelude.Data.MultiSet as _MultiSet
+import prelude.Data.OrdPSQ as _OrdPSQ
+
+
+def _via(tp: T.Any, via: (...) -> T.Any, to: T.Any -> T.Any, back: T.Any -> T.Any) -> None:
+    """
+    Declare the instance of a type whose values to makes from those of the
+    type that via gives for its arguments, and that back turns into one again.
+    """
+
+    @instance(tp)
+    class _Via:
+        @staticmethod
+        def __arbitrary__(*args: T.Any) -> Gen[T.Any] = arbitrary(via(*args)) |> fmap$(to)
+
+        def __shrink__(self, *args: T.Any) -> T.Any$[] = shrinkMap(to, back, via(*args), self)
+
+
+# Numbers:
+
+
+@instance(FixedInt)
+class _FixedIntArbitrary(FixedInt):
+    @classmethod
+    def __arbitrary__(cls) -> Gen[T.Any] =
+        lo, hi = int(cls.__minBound__()), int(cls.__maxBound__())
+        Gen((n, r) => cls(r.randint(max(lo, -n), min(hi, n)) if r.random() < 0.8 else r.randint(lo, hi)))
+
+    def __shrink__(self) -> T.Any$[] = shrinkIntegral(int(self)) |> map$(type(self))
+
+
+@instance(Natural)
+class _NaturalArbitrary(Natural):
+    @staticmethod
+    def __arbitrary__() -> Gen[T.Any] = arbitrary(int) |> fmap$(abs ..> Natural)
+
+    def __shrink__(self) -> T.Any$[] = shrinkIntegral(int(self)) |> map$(Natural)
+
+
+@instance(Fixed)
+class _FixedArbitrary(Fixed):
+    @classmethod
+    def __arbitrary__(cls) -> Gen[T.Any] = arbitrary(int) |> fmap$(cls.MkFixed)
+
+    def __shrink__(self) -> T.Any$[] = shrinkIntegral(self.__fromEnum__()) |> map$(type(self).MkFixed)
+
+
+type _Ratio = (int; Positive[int])
+type _Parts = (float; float)
+
+_via(_Fraction, () => _Ratio, (def ((n, d)) => _Fraction(n, d.getPositive)), q => (q.numerator, Positive(q.denominator)))
+_via(complex, () => _Parts, (def ((x, y)) => complex(x, y)), z => (z.real, z.imag))
+
+
+# Strings:
+
+
+@instance(bytes)
+class _BytesArbitrary(bytes):
+    @staticmethod
+    def __arbitrary__() -> Gen[bytes] = Gen((n, r) => bytes(r.randrange(256) for _ in range(r.randint(0, n))))
+
+    def __shrink__(self) -> bytes$[] = shrinkList(shrinkIntegral, list(self)) |> map$(bytes)
+
+
+_via(CI, (a=str) => a, mk, .original)
+
+
+# Collections:
+
+
+def _list_of(a: T.Any = int) -> T.Any = T.List[a]
+
+
+_via(Seq, _list_of, xs => Seq(*xs), toList)
+_via(DList, _list_of, tuple ..> DList, toList)
+_via(_MultiSet.MultiSet, _list_of, _MultiSet.fromList, _MultiSet.toList)
+_via(_Heap.Heap, _list_of, _Heap.fromList, toList)
+_via(_Bimap.Bimap, (a=int, b=int) => T.List[T.Tuple[a, b]], _Bimap.fromList, _Bimap.toList)
+_via(_OrdPSQ.OrdPSQ, (k=int, p=int, v=int) => T.List[T.Tuple[k, p, v]], _OrdPSQ.fromList, _OrdPSQ.toList)
+_via(
+    Array,
+    (a=int) => T.Tuple[int, T.List[a]],
+    (def ((lo, xs)) => listArray((lo, lo + len(xs) - 1), xs)),
+    xs => (xs.arrBounds[0], toList(xs)),
+)
+
+
+# Times:
+
+
+_PICO = 10**12
+_DAY = 86400 * _PICO
+
+
+def _picoseconds(low: int, high: int) -> Gen[int] =
+    """A length of time in a range, which is a whole number of seconds half of the time."""
+    oneof([
+        Gen((_, r) => r.randint(low // _PICO, high // _PICO) * _PICO),
+        Gen((_, r) => r.randint(low, high)),
+    ])
+
+
+def _shrink_picoseconds(pico: int) -> int$[] =
+    """First to a whole number of seconds, and then to fewer of them."""
+    shrinkIntegral(pico // _PICO) |> map$(.*_PICO) if pico % _PICO == 0 else (pico // _PICO * _PICO,)
+
+
+@instance(Day)
+class _DayArbitrary:
+    """Days in the decades around the start of 2000."""
+
+    @staticmethod
+    def __arbitrary__() -> Gen[Day] = Gen((n, r) => Day(_Y2K + r.randint(-n, n) * r.randint(1, 2 * n + 1)))
+
+    def __shrink__(self) -> Day$[] = shrinkIntegral(T.cast(Day, self).toModifiedJulianDay - _Y2K) |> map$(
+        (.+_Y2K) ..> Day
+    )
+
+
+_Y2K = 51544
+
+
+@instance(DiffTime, NominalDiffTime)
+class _DiffTimeArbitrary:
+    @classmethod
+    def __arbitrary__(cls) -> Gen[T.Any] =
+        sized(n => _picoseconds(-n * 100 * _PICO, n * 100 * _PICO)) |> fmap$(T.cast(T.Any, cls))
+
+    def __shrink__(self) -> T.Any$[] =
+        _shrink_picoseconds(T.cast(DiffTime, self).picoseconds) |> map$(T.cast(T.Any, type(self)))
+
+
+@instance(UTCTime)
+class _UTCTimeArbitrary:
+    @staticmethod
+    def __arbitrary__() -> Gen[UTCTime] = liftA2(UTCTime, arbitrary(Day), _picoseconds(0, _DAY - 1) |> fmap$(DiffTime))
+
+    def __shrink__(self) -> UTCTime$[] =
+        (UTCTime(d, t) for d in shrink(Day, day)) :: (UTCTime(day, u) for u in shrink(DiffTime, t)) where:
+            day, t = T.cast(UTCTime, self)
+
+
+@instance(TimeOfDay)
+class _TimeOfDayArbitrary:
+    @staticmethod
+    def __arbitrary__() -> Gen[TimeOfDay] = _picoseconds(0, _DAY - 1) |> fmap$(DiffTime ..> timeToTimeOfDay)
+
+    def __shrink__(self) -> TimeOfDay$[] =
+        _shrink_picoseconds(timeOfDayToTime(T.cast(TimeOfDay, self)).picoseconds) |> map$(DiffTime ..> timeToTimeOfDay)
+
+
+@instance(TimeZone)
+class _TimeZoneArbitrary:
+    @staticmethod
+    def __arbitrary__() -> Gen[TimeZone] = choose((-12 * 60, 14 * 60)) |> fmap$(minutesToTimeZone)
+
+    def __shrink__(self) -> TimeZone$[] =
+        shrinkIntegral(T.cast(TimeZone, self).timeZoneMinutes) |> map$(minutesToTimeZone)
+
+
+# Identifiers:
+
+
+@instance(UUID)
+class _UUIDArbitrary:
+    @staticmethod
+    def __arbitrary__() -> Gen[UUID] = Gen((_, r) => UUID(r.getrandbits(128)))
+
+    def __shrink__(self) -> UUID$[] = ()
+
+
+type _Branch = NonEmpty[Natural]
+
+_via(Version, () => _Branch, branch => Version([int(n) for n in toList(branch)], []), v => NonEmpty(
+    Natural(v.versionBranch[0]), v.versionBranch[1:] |> map$(Natural)
+))
+
+
+__all__: T.List[str] = []

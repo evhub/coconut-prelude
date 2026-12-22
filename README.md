@@ -199,10 +199,12 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Parallel.Strategies` | `parMap`, `parFmap` (over any Traversable), `parBuffer` (lazily), `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
 | `prelude.Control.DeepSeq` | `force`, `deepseq`, `rnf`, `$!!`: evaluate the lazy iterators anywhere inside a value |
 | `prelude.Control.Lens` | The lens package: lenses, traversals, folds, isos, prisms, and their indexed versions, all plain functions that compose with Coconut's `..`. `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_19`, `ix`, `at`, `traversed`, `itraversed`, `partsOf`, `holesOf`, `_Just`/`_Left`/`_Right`, `non`, `from_`, `review`, `field`, `makeLenses`, `makePrisms`, `zoom`, … |
-| `prelude.Control.Foldl` | Folds as values that can be combined and run in one pass (the foldl package): `fold(liftA2((/), sum, genericLength), xs)`, `premap`, `prefilter`, `handles` (with a traversal), `foldM` |
+| `prelude.Control.Foldl` | Folds as values that can be combined and run in one pass (the foldl package): `fold(liftA2((/), sum, genericLength), xs)`, `premap`, `prefilter`, `handles` (with a traversal), `foldM`; with `.NonEmpty` (`Fold1`), `.Text`, and `.ByteString` |
+| `prelude.Control.Scanl` | Scans as values (the foldl package): `scan(postscan(L.sum / L.length), xs)` is a running average; they compose as arrows, and `ScanM`s have effects |
 | `prelude.Control.Selective` (`.Free`) | Selective functors (the selective package), between Applicative and Monad: `ifS`, `whenS`, `branch`, `<*?`, `<\|\|>`, and `Over`/`Under`, which find a computation's possible and certain effects without running it |
 | `prelude.Data.Either.Validation` | `Validation`, an `Either` that collects every error: `traverse(validate(...), fields)` |
 | `prelude.Witherable` | `mapMaybe`, `catMaybes`, `filter`, `wither` (filtering with an effect), and `ordNub`, for any container |
+| `prelude.Control.Lens.Reified`, `.Unsound` | Optics as values with instances (`Fold(both) <> Fold(_3)`), and the combinators that can break the lens laws (`lensProduct`, `prismSum`, `adjoin`) |
 | `prelude.Control.Lens.Plated` | Rewriting recursive types (uniplate): `transform`, `rewrite`, `universe`, `children`, `cosmos`, `para`, for any `union` without writing an instance |
 | `prelude.Data.Aeson.Lens` | Reading and editing JSON (the lens-aeson package): `key`, `nth`, `values`, `members`, `_String`, `_Number`, …, on a `Value` or directly on JSON text |
 | `prelude.Control.Exception.Lens`, `prelude.System.IO.Error.Lens`, `.Exit.Lens`, `.FilePath.Lens` | `catching(_DivideByZero, …)`, `trying`, `throwing`; `errorType`, `location`; `_ExitFailure`; `basename`, `extension`, `directory` |
@@ -360,6 +362,19 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.21.0
+
+This release checks the prelude against the examples in the documentation of base, containers, vector, lens, text, bytestring, split, foldl, and these, over 2000 of which can be run automatically, and fixes what differed.
+
+- `Data.List`'s functions are lazy on infinite lists wherever Haskell's are (`inits`, `tails`, `groupBy`, `partition`, `isPrefixOf`, `subsequences`, …), and `null` and `length` work on lazy lists that don't know their length.
+- `head`, `maximum`, `foldr1`, and the like raise `EmptyStructure` on empty lists, with GHC's message. It's an `ErrorCall`, an `IndexError`, and a `ValueError`.
+- `from prelude import *` no longer breaks ordinary Python calls: `min(xs, key=f)`, `max(a, b, c)`, `sum(xs, start)`, `any(xs)`, `all(xs)`, and `round(x, 2)` do what they do in Python.
+- `catMaybes`, `mapMaybe`, `lefts`, `rights`, and the rest of an `uncons` can be iterated over more than once.
+- `Identity`, `Const`, `Down`, `Compose`, and `Tagged` are shown as GHC shows them (`Identity 1`), and `<>` on a data type that isn't a Semigroup is an error rather than a concatenation of its fields.
+- New: `Control.Scanl` and `Control.Foldl.NonEmpty`, `.Text`, and `.ByteString` (the rest of the foldl package), `Control.Lens.Reified` and `Control.Lens.Unsound`, `Data.Vector.Primitive`, and `Test.QuickCheck.Instances` (`arbitrary` for `UTCTime`, `Word8`, `UUID`, `Seq[a]`, JSON values, …).
+- `Ap` and `Alt` have their instances: `Ap([10, 20]) + Ap([1, 2]) == Ap([11, 12, 21, 22])`. `Natural` and the `Fixed` types can be written with `Data.Binary`.
+- Fixed: `Data.Text.takeEnd` and `Data.ByteString.dropEnd` with more than there is; `dropBlanks`, and `onSublist` of an empty list, in `Data.List.Split`; `Data.List.NonEmpty`'s functions of any Foldable (`group`, `inits`, …) given a `NonEmpty`; `Data.IntMap.updateLookupWithKey`; `index` on constructors in `Data.Ix`; `mapAccumL` on things that aren't lists; `Data.Bits.Lens.bits` on fixed-size numbers; `show(Just(Int8(-1)))`; and `singular`, `matching_`, `<?~`, `ordinals`, and `storing` in lens.
 
 ## Changes in 0.20.0
 

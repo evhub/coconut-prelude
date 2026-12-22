@@ -12,6 +12,7 @@ from prelude.Control.Lens.Internal import withIndices, in_sequence
 from prelude.Control.Lens.Lens import ilens
 from prelude.Control.Lens.Setter import over
 from prelude.Control.Lens.Type import Setter, IndexedLens, IndexedTraversal
+from prelude.Data.Int import FixedInt
 
 
 operator .|.~
@@ -60,15 +61,19 @@ def _signed(n: int, x: int) -> int =
 
 def _chunks(size: int, wrap: int -> T.Any, k: (T.Any, T.Any) -> T.Any, x: int) -> T.Any:
     # an int has no fixed size, so this uses the bits up to its sign bit, which stands for all the ones above it
-    n = max(x, ~x).bit_length() // size + 1
-    results = in_sequence(k(i, wrap(x >> size * i & (1 << size) - 1)) for i in range(n))
+    fixed: T.Any = type(x) if x `isinstance` FixedInt else None
+    val = int(x)
+    n = fixed._bits // size if fixed else max(val, ~val).bit_length() // size + 1
+    results = in_sequence(k(i, wrap(val >> size * i & (1 << size) - 1)) for i in range(n))
     return results |> fmap$(
-        new => _signed(size * n, reduce((acc, chunk) => acc << size | int(chunk), list(new)[::-1], 0))
+        new => reduce((acc, chunk) => acc << size | int(chunk), list(new)[::-1], 0)
+        |> _signed$(size * n)
+        |> (fixed or int)
     )
 
 
 #: bits :: (Num b, Bits b) => IndexedTraversal' Int b Bool
-#: -- every bit, from the least significant to the sign bit
+#: -- every bit, from the least significant (to the sign bit, for an int)
 bits: IndexedTraversal = withIndices$(_chunks$(1, bool))
 
 #: bytewise :: (Integral b, Bits b) => IndexedTraversal' Int b Word8

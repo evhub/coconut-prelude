@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x31c67a3e
+# __coconut_hash__ = 0xff1f16d0
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Monad/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -88,276 +88,277 @@ else:  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
 
-from prelude.base.classes import fmap  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import fmapConst  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import void  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import pure  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import return_  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import fail  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import ap  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import liftA2  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import bind  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import bindFrom  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import seqM  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import join  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import kleisli  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import kleisliFrom  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import liftM  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import liftM2  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import mplus  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import mzero  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.classes import guard  # NOQA (re-exported)  #7 (line in Coconut source)
-from prelude.base.foldable import mapM  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.base.foldable import mapM_  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.base.foldable import forM  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.base.foldable import forM_  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.base.foldable import sequence  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.base.foldable import sequence_  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.base.foldable import msum  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.base.foldable import foldlM  # NOQA (re-exported)  #28 (line in Coconut source)
-from prelude.base.foldable import sequenceA  # NOQA (re-exported)  #28 (line in Coconut source)
+from prelude.base.classes import asTypeOf  #7 (line in Coconut source)
+from prelude.base.classes import fmap  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import fmapConst  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import void  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import pure  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import return_  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import fail  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import ap  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import liftA2  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import bind  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import bindFrom  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import seqM  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import join  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import kleisli  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import kleisliFrom  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import liftM  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import liftM2  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import mplus  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import mzero  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.classes import guard  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.base.foldable import mapM  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.base.foldable import mapM_  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.base.foldable import forM  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.base.foldable import forM_  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.base.foldable import sequence  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.base.foldable import sequence_  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.base.foldable import msum  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.base.foldable import foldlM  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.base.foldable import sequenceA  # NOQA (re-exported)  #29 (line in Coconut source)
 
 
-@_coconut_tco  #41 (line in Coconut source)
-def when(cond: bool, m: T.Any) -> T.Any:  #41 (line in Coconut source)
+@_coconut_tco  #42 (line in Coconut source)
+def when(cond: bool, m: T.Any) -> T.Any:  #42 (line in Coconut source)
     """
     when :: Applicative f => Bool -> f () -> f ()
-    """  #44 (line in Coconut source)
-    if cond:  #45 (line in Coconut source)
-        return m  #45 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(())  #45 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    if cond:  #46 (line in Coconut source)
+        return m  #46 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(pure(()), m)  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(when)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(when)  #42 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def unless(cond: bool, m: T.Any) -> T.Any:  #48 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def unless(cond: bool, m: T.Any) -> T.Any:  #49 (line in Coconut source)
     """
     unless :: Applicative f => Bool -> f () -> f ()
-    """  #51 (line in Coconut source)
-    if cond:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(pure)(())  #52 (line in Coconut source)
-    return m  #52 (line in Coconut source)
+    """  #52 (line in Coconut source)
+    if cond:  #53 (line in Coconut source)
+        return _coconut_tail_call_of((asTypeOf))(pure(()), m)  #53 (line in Coconut source)
+    return m  #53 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unless)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unless)  #49 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def forever(m: T.Any) -> T.Any:  #55 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def forever(m: T.Any) -> T.Any:  #56 (line in Coconut source)
     """
     forever :: Applicative f => f a -> f b
     -- lazy: in IO (or State/Reader), loops in constant stack space until
     --  an exception is raised
-    """  #60 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(m, (lambda _: forever(m)))  #61 (line in Coconut source)
+    """  #61 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m, (lambda _: forever(m)))  #62 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forever)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forever)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #64 (line in Coconut source)
-def replicateM(n: int, m: T.Any) -> T.Any:  #64 (line in Coconut source)
+@_coconut_tco  #65 (line in Coconut source)
+def replicateM(n: int, m: T.Any) -> T.Any:  #65 (line in Coconut source)
     """
     replicateM :: Applicative m => Int -> m a -> m [a]
-    """  #67 (line in Coconut source)
-    return _coconut_tail_call_of(sequenceA)([m,] * max(n, 0))  #68 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call_of(sequenceA)([m,] * max(n, 0))  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateM)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateM)  #65 (line in Coconut source)
 
 
-@_coconut_tco  #71 (line in Coconut source)
-def replicateM_(n: int, m: T.Any) -> T.Any:  #71 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def replicateM_(n: int, m: T.Any) -> T.Any:  #72 (line in Coconut source)
     """
     replicateM_ :: Applicative m => Int -> m a -> m ()
-    """  #74 (line in Coconut source)
-    return _coconut_tail_call_of(sequence_)([m,] * max(n, 0))  #75 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return _coconut_tail_call_of(sequence_)([m,] * max(n, 0))  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateM_)  #71 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicateM_)  #72 (line in Coconut source)
 
 
-def _cons_if(x: T.Any) -> _coconut.typing.Callable[[bool, list], list]:  #78 (line in Coconut source)
-    return lambda keep, ys: [x,] + ys if keep else ys  #79 (line in Coconut source)
+def _cons_if(x: T.Any) -> _coconut.typing.Callable[[bool, list], list]:  #79 (line in Coconut source)
+    return lambda keep, ys: [x,] + ys if keep else ys  #80 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cons_if)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cons_if)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def filterM(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #82 (line in Coconut source)
+@_coconut_tco  #83 (line in Coconut source)
+def filterM(pred: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #83 (line in Coconut source)
     """
     filterM :: Applicative m => (a -> m Bool) -> [a] -> m [a]
     -- e.g. filterM(const([True, False]), xs) is the powerset of xs
-    """  #86 (line in Coconut source)
-    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0:  #87 (line in Coconut source)
-        lambda acc, x: liftA2(_cons_if(x), pred(x), acc), 2:  #88 (line in Coconut source)
-        pure([])}, 3, ())))(  #90 (line in Coconut source)
-        reversed(tuple(xs)))  #87 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of((_coconut_complex_partial(reduce, {0:  #88 (line in Coconut source)
+        lambda acc, x: liftA2(_cons_if(x), pred(x), acc), 2:  #89 (line in Coconut source)
+        pure([])}, 3, ())))(  #91 (line in Coconut source)
+        reversed(tuple(xs)))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterM)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterM)  #83 (line in Coconut source)
 
 
-@_coconut_tco  #94 (line in Coconut source)
-def foldM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #94 (line in Coconut source)
+@_coconut_tco  #95 (line in Coconut source)
+def foldM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #95 (line in Coconut source)
     """
     foldM :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m b
-    """  #97 (line in Coconut source)
-    return _coconut_tail_call_of(foldlM)(func, z, xs)  #98 (line in Coconut source)
+    """  #98 (line in Coconut source)
+    return _coconut_tail_call_of(foldlM)(func, z, xs)  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
-def foldM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #101 (line in Coconut source)
+@_coconut_tco  #102 (line in Coconut source)
+def foldM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], z: T.Any, xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #102 (line in Coconut source)
     """
     foldM_ :: (Foldable t, Monad m) => (b -> a -> m b) -> b -> t a -> m ()
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of((fmapConst))((), foldM(func, z, xs))  #105 (line in Coconut source)
+    """  #105 (line in Coconut source)
+    return _coconut_tail_call_of((fmapConst))((), foldM(func, z, xs))  #106 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM_)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldM_)  #102 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
-def zipWithM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #108 (line in Coconut source)
+@_coconut_tco  #109 (line in Coconut source)
+def zipWithM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #109 (line in Coconut source)
     """
     zipWithM :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m [c]
-    """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(sequenceA)([func(x, y) for x, y in zip(xs, ys)])  #112 (line in Coconut source)
+    """  #112 (line in Coconut source)
+    return _coconut_tail_call_of(sequenceA)([func(x, y) for x, y in zip(xs, ys)])  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithM)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithM)  #109 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
-def zipWithM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #115 (line in Coconut source)
+@_coconut_tco  #116 (line in Coconut source)
+def zipWithM_(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> T.Any:  #116 (line in Coconut source)
     """
     zipWithM_ :: Applicative m => (a -> b -> m c) -> [a] -> [b] -> m ()
-    """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(sequence_)([func(x, y) for x, y in zip(xs, ys)])  #119 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(sequence_)([func(x, y) for x, y in zip(xs, ys)])  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithM_)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithM_)  #116 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
-def mapAndUnzipM(func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #122 (line in Coconut source)
+@_coconut_tco  #123 (line in Coconut source)
+def mapAndUnzipM(func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #123 (line in Coconut source)
     """
     mapAndUnzipM :: Applicative m => (a -> m (b, c)) -> [a] -> m ([b], [c])
-    """  #125 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(lambda pairs: ([b for b, _ in pairs], [c for _, c in pairs]), mapM(func, xs))  #126 (line in Coconut source)
+    """  #126 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(lambda pairs: ([b for b, _ in pairs], [c for _, c in pairs]), mapM(func, xs))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAndUnzipM)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAndUnzipM)  #123 (line in Coconut source)
 
 
-@_coconut_tco  #129 (line in Coconut source)
-def mfilter(pred: _coconut.typing.Callable[[T.Any], bool], m: T.Any) -> T.Any:  #129 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def mfilter(pred: _coconut.typing.Callable[[T.Any], bool], m: T.Any) -> T.Any:  #130 (line in Coconut source)
     """
     mfilter :: MonadPlus m => (a -> Bool) -> m a -> m a
-    """  #132 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(m, (lambda x: pure(x) if pred(x) else mzero))  #133 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m, (lambda x: pure(x) if pred(x) else mzero))  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mfilter)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mfilter)  #130 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def liftM3(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], m1: T.Any, m2: T.Any, m3: T.Any) -> T.Any:  #136 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def liftM3(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], m1: T.Any, m2: T.Any, m3: T.Any) -> T.Any:  #137 (line in Coconut source)
     """
     liftM3 :: Monad m => (a1 -> a2 -> a3 -> r) -> m a1 -> m a2 -> m a3 -> m r
-    """  #139 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(m1, (lambda x1: (bind)(m2, (lambda x2: (bind)(m3, (lambda x3: pure(func(x1, x2, x3))))))))  #140 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m1, (lambda x1: (bind)(m2, (lambda x2: (bind)(m3, (lambda x3: pure(func(x1, x2, x3))))))))  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM3)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM3)  #137 (line in Coconut source)
 
 
-@_coconut_tco  #143 (line in Coconut source)
-def liftM4(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any], T.Any], m1: T.Any, m2: T.Any, m3: T.Any, m4: T.Any) -> T.Any:  #143 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def liftM4(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any], T.Any], m1: T.Any, m2: T.Any, m3: T.Any, m4: T.Any) -> T.Any:  #144 (line in Coconut source)
     """
     liftM4 :: Monad m => (a1 -> a2 -> a3 -> a4 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m r
-    """  #146 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(m1, (lambda x1: liftM3(lambda x2, x3, x4: func(x1, x2, x3, x4), m2, m3, m4)))  #147 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m1, (lambda x1: liftM3(lambda x2, x3, x4: func(x1, x2, x3, x4), m2, m3, m4)))  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM4)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM4)  #144 (line in Coconut source)
 
 
-@_coconut_tco  #150 (line in Coconut source)
-def liftM5(  #150 (line in Coconut source)
-    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any, T.Any], T.Any],  #151 (line in Coconut source)
-    m1: T.Any,  #152 (line in Coconut source)
-    m2: T.Any,  #153 (line in Coconut source)
-    m3: T.Any,  #154 (line in Coconut source)
-    m4: T.Any,  #155 (line in Coconut source)
-    m5: T.Any,  #156 (line in Coconut source)
-    ) -> T.Any:  #157 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def liftM5(  #151 (line in Coconut source)
+    func: _coconut.typing.Callable[[T.Any, T.Any, T.Any, T.Any, T.Any], T.Any],  #152 (line in Coconut source)
+    m1: T.Any,  #153 (line in Coconut source)
+    m2: T.Any,  #154 (line in Coconut source)
+    m3: T.Any,  #155 (line in Coconut source)
+    m4: T.Any,  #156 (line in Coconut source)
+    m5: T.Any,  #157 (line in Coconut source)
+    ) -> T.Any:  #158 (line in Coconut source)
     """
     liftM5 :: Monad m => (a1 -> a2 -> a3 -> a4 -> a5 -> r) -> m a1 -> m a2 -> m a3 -> m a4 -> m a5 -> m r
-    """  #160 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(m1, (lambda x1: liftM4(lambda x2, x3, x4, x5: func(x1, x2, x3, x4, x5), m2, m3, m4, m5)))  #161 (line in Coconut source)
+    """  #161 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(m1, (lambda x1: liftM4(lambda x2, x3, x4, x5: func(x1, x2, x3, x4, x5), m2, m3, m4, m5)))  #162 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM5)  #150 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftM5)  #151 (line in Coconut source)
 
 
-@_coconut_tco  #164 (line in Coconut source)
-def strictFmap(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #164 (line in Coconut source)
+@_coconut_tco  #165 (line in Coconut source)
+def strictFmap(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #165 (line in Coconut source)
     """
     (<$!>) :: Monad m => (a -> b) -> m a -> m b
     -- since Python is strict, the same as fmap
-    """  #168 (line in Coconut source)
-    return _coconut_tail_call_of(fmap)(func, m)  #169 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(func, m)  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(strictFmap)  #164 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(strictFmap)  #165 (line in Coconut source)
 
 
-__all__ = [  #172 (line in Coconut source)
-    "fmap",  #173 (line in Coconut source)
-    "fmapConst",  #174 (line in Coconut source)
-    "void",  #175 (line in Coconut source)
-    "pure",  #176 (line in Coconut source)
-    "return_",  #177 (line in Coconut source)
-    "fail",  #178 (line in Coconut source)
-    "ap",  #179 (line in Coconut source)
-    "bind",  #180 (line in Coconut source)
-    "bindFrom",  #181 (line in Coconut source)
-    "seqM",  #182 (line in Coconut source)
-    "join",  #183 (line in Coconut source)
-    "kleisli",  #184 (line in Coconut source)
-    "kleisliFrom",  #185 (line in Coconut source)
-    "liftM",  #186 (line in Coconut source)
-    "liftM2",  #187 (line in Coconut source)
-    "liftM3",  #188 (line in Coconut source)
-    "liftM4",  #189 (line in Coconut source)
-    "liftM5",  #190 (line in Coconut source)
-    "mplus",  #191 (line in Coconut source)
-    "mzero",  #192 (line in Coconut source)
-    "guard",  #193 (line in Coconut source)
-    "mapM",  #194 (line in Coconut source)
-    "mapM_",  #195 (line in Coconut source)
-    "forM",  #196 (line in Coconut source)
-    "forM_",  #197 (line in Coconut source)
-    "sequence",  #198 (line in Coconut source)
-    "sequence_",  #199 (line in Coconut source)
-    "msum",  #200 (line in Coconut source)
-    "when",  #201 (line in Coconut source)
-    "unless",  #202 (line in Coconut source)
-    "forever",  #203 (line in Coconut source)
-    "replicateM",  #204 (line in Coconut source)
-    "replicateM_",  #205 (line in Coconut source)
-    "filterM",  #206 (line in Coconut source)
-    "foldM",  #207 (line in Coconut source)
-    "foldM_",  #208 (line in Coconut source)
-    "zipWithM",  #209 (line in Coconut source)
-    "zipWithM_",  #210 (line in Coconut source)
-    "mapAndUnzipM",  #211 (line in Coconut source)
-    "mfilter",  #212 (line in Coconut source)
-    "strictFmap"]  #213 (line in Coconut source)
+__all__ = [  #173 (line in Coconut source)
+    "fmap",  #174 (line in Coconut source)
+    "fmapConst",  #175 (line in Coconut source)
+    "void",  #176 (line in Coconut source)
+    "pure",  #177 (line in Coconut source)
+    "return_",  #178 (line in Coconut source)
+    "fail",  #179 (line in Coconut source)
+    "ap",  #180 (line in Coconut source)
+    "bind",  #181 (line in Coconut source)
+    "bindFrom",  #182 (line in Coconut source)
+    "seqM",  #183 (line in Coconut source)
+    "join",  #184 (line in Coconut source)
+    "kleisli",  #185 (line in Coconut source)
+    "kleisliFrom",  #186 (line in Coconut source)
+    "liftM",  #187 (line in Coconut source)
+    "liftM2",  #188 (line in Coconut source)
+    "liftM3",  #189 (line in Coconut source)
+    "liftM4",  #190 (line in Coconut source)
+    "liftM5",  #191 (line in Coconut source)
+    "mplus",  #192 (line in Coconut source)
+    "mzero",  #193 (line in Coconut source)
+    "guard",  #194 (line in Coconut source)
+    "mapM",  #195 (line in Coconut source)
+    "mapM_",  #196 (line in Coconut source)
+    "forM",  #197 (line in Coconut source)
+    "forM_",  #198 (line in Coconut source)
+    "sequence",  #199 (line in Coconut source)
+    "sequence_",  #200 (line in Coconut source)
+    "msum",  #201 (line in Coconut source)
+    "when",  #202 (line in Coconut source)
+    "unless",  #203 (line in Coconut source)
+    "forever",  #204 (line in Coconut source)
+    "replicateM",  #205 (line in Coconut source)
+    "replicateM_",  #206 (line in Coconut source)
+    "filterM",  #207 (line in Coconut source)
+    "foldM",  #208 (line in Coconut source)
+    "foldM_",  #209 (line in Coconut source)
+    "zipWithM",  #210 (line in Coconut source)
+    "zipWithM_",  #211 (line in Coconut source)
+    "mapAndUnzipM",  #212 (line in Coconut source)
+    "mfilter",  #213 (line in Coconut source)
+    "strictFmap"]  #214 (line in Coconut source)

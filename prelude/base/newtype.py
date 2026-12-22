@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc3822855
+# __coconut_hash__ = 0x39f2799
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/base/newtype.coco by the Coconut compiler; edit that file rather than this one.
@@ -95,55 +95,57 @@ from prelude.base.classes import asTypeOf  #7 (line in Coconut source)
 class Wrapper():  #10 (line in Coconut source)
     """
     Base class for single-field wrapper data types: provides record syntax
-    for show/read, ordering by the wrapped value, and unwrap().
-    """  #14 (line in Coconut source)
-    __slots__ = ()  #15 (line in Coconut source)
-    __record_syntax__ = True  #16 (line in Coconut source)
+    for show/read (set __record_syntax__ = False for the types that GHC shows
+    without their field, like Identity), ordering by the wrapped value, and
+    unwrap().
+    """  #16 (line in Coconut source)
+    __slots__ = ()  #17 (line in Coconut source)
+    __record_syntax__ = True  #18 (line in Coconut source)
 
-    @_coconut_tco  #18 (line in Coconut source)
-    def unwrap(self) -> T.Any:  #18 (line in Coconut source)
-        """The wrapped value."""  #19 (line in Coconut source)
-        return _coconut_tail_call_of(tuple.__getitem__)(self, 0)  # type: ignore  #20 (line in Coconut source)
+    @_coconut_tco  #20 (line in Coconut source)
+    def unwrap(self) -> T.Any:  #20 (line in Coconut source)
+        """The wrapped value."""  #21 (line in Coconut source)
+        return _coconut_tail_call_of(tuple.__getitem__)(self, 0)  # type: ignore  #22 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # type: ignore  #20 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # type: ignore  #22 (line in Coconut source)
 
-class Newtype(Wrapper, Monadic[T.Any]):  #23 (line in Coconut source)
+class Newtype(Wrapper, Monadic[T.Any]):  #25 (line in Coconut source)
     """
     Base class for single-field wrapper data types that are Functors,
     Applicatives, Monads, Foldables, and Traversables in the same way as
     the identity functor (plus everything Wrapper provides).
-    """  #28 (line in Coconut source)
-    __slots__ = ()  #29 (line in Coconut source)
+    """  #30 (line in Coconut source)
+    __slots__ = ()  #31 (line in Coconut source)
 
-    @_coconut_tco  # type: ignore  #31 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> T.Any:  # type: ignore  #31 (line in Coconut source)
-        return _coconut_tail_call_of(type(self))(func(self.unwrap()))  # type: ignore  #31 (line in Coconut source)
-
-
-    @classmethod  #33 (line in Coconut source)
-    @_coconut_tco  # type: ignore  #34 (line in Coconut source)
-    def __pure__(cls, x: T.Any) -> T.Any:  # type: ignore  #34 (line in Coconut source)
-        return _coconut_tail_call_of(cls)(x)  # type: ignore  #34 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #33 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> T.Any:  # type: ignore  #33 (line in Coconut source)
+        return _coconut_tail_call_of(type(self))(func(self.unwrap()))  # type: ignore  #33 (line in Coconut source)
 
 
-    @_coconut_tco  #36 (line in Coconut source)
-    def __bind__(self, func: T.Any) -> T.Any:  #36 (line in Coconut source)
-        return _coconut_tail_call_of((asTypeOf))(func(self.unwrap()), self)  #36 (line in Coconut source)
+    @classmethod  #35 (line in Coconut source)
+    @_coconut_tco  # type: ignore  #36 (line in Coconut source)
+    def __pure__(cls, x: T.Any) -> T.Any:  # type: ignore  #36 (line in Coconut source)
+        return _coconut_tail_call_of(cls)(x)  # type: ignore  #36 (line in Coconut source)
 
 
-    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #38 (line in Coconut source)
-        return (self.unwrap(),)  #38 (line in Coconut source)
+    @_coconut_tco  #38 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> T.Any:  #38 (line in Coconut source)
+        return _coconut_tail_call_of((asTypeOf))(func(self.unwrap()), self)  #38 (line in Coconut source)
 
 
-    @_coconut_tco  #40 (line in Coconut source)
-    def __traverse__(self, func: T.Any) -> T.Any:  #40 (line in Coconut source)
-        from prelude.base.classes import fmap  #41 (line in Coconut source)
-        return _coconut_tail_call_of(fmap)(type(self), func(self.unwrap()))  #42 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Iterable[T.Any]:  #40 (line in Coconut source)
+        return [self.unwrap(),]  #40 (line in Coconut source)
+
+
+    @_coconut_tco  #42 (line in Coconut source)
+    def __traverse__(self, func: T.Any) -> T.Any:  #42 (line in Coconut source)
+        from prelude.base.classes import fmap  #43 (line in Coconut source)
+        return _coconut_tail_call_of(fmap)(type(self), func(self.unwrap()))  #44 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #42 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #44 (line in Coconut source)
 
-__all__ = ["Wrapper", "Newtype"]  #45 (line in Coconut source)
+__all__ = ["Wrapper", "Newtype"]  #47 (line in Coconut source)

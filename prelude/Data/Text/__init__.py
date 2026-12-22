@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3ae29d6
+# __coconut_hash__ = 0xb4fa23c8
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Text/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -706,7 +706,7 @@ def takeEnd(n: int, t: str) -> str:  #423 (line in Coconut source)
     """
     takeEnd :: Int -> Text -> Text
     """  #426 (line in Coconut source)
-    return t[len(t) - n:] if n > 0 else ""  #427 (line in Coconut source)
+    return t[max(0, len(t) - n):] if n > 0 else ""  #427 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeEnd)  #423 (line in Coconut source)

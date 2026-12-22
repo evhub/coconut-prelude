@@ -1,0 +1,148 @@
+"""
+Control.Foldl.Text (the foldl package): folds over the chunks of a Text,
+which give the same results however it's split up.
+
+    import prelude.Control.Foldl.Text as LT
+    LT.fold(LT.length, "abc") == 3
+    L.fold(LT.count("a"), chunks)
+
+Haskell's module also re-exports the types of Control.Foldl.
+"""
+
+import typing as T
+
+import prelude.Control.Foldl as _L
+from prelude.base.types import Maybe
+from prelude.Control.Foldl import Fold, FoldM  # NOQA (re-exported)
+from prelude.Control.Lens.Fold import folded
+from prelude.Data.Text.Lazy import toChunks
+
+
+def _elements(f: Fold[T.Any, T.Any]) -> Fold[T.Any, T.Any] =
+    """f on every element of every chunk."""
+    _L.handles(folded, f)
+
+
+def fold[B](f: Fold[str, B], xs: str) -> B =
+    """
+    fold :: Fold Text a -> LazyText -> a
+    """
+    _L.fold(f, toChunks(xs))
+
+
+def foldM(f: FoldM[str, T.Any], xs: str) -> T.Any =
+    """
+    foldM :: Monad m => FoldM m Text a -> LazyText -> m a
+    """
+    _L.foldM(f, toChunks(xs))
+
+
+#: head :: Fold Text (Maybe Char)
+head: Fold[str, Maybe[str]] = _elements(_L.head)
+
+#: last :: Fold Text (Maybe Char)
+last: Fold[str, Maybe[str]] = _elements(_L.last)
+
+#: null :: Fold Text Bool
+null: Fold[str, bool] = Fold((empty, chunk) => empty and not chunk, True, ident)
+
+#: length :: Fold Text Int
+length: Fold[str, int] = Fold((n, chunk) => n + len(chunk), 0, ident)
+
+
+def \any(pred: str -> bool) -> Fold[str, bool] =
+    """
+    any :: (Char -> Bool) -> Fold Text Bool
+    """
+    _elements(_L.\any(pred))
+
+
+def \all(pred: str -> bool) -> Fold[str, bool] =
+    """
+    all :: (Char -> Bool) -> Fold Text Bool
+    """
+    _elements(_L.\all(pred))
+
+
+#: maximum :: Fold Text (Maybe Char)
+maximum: Fold[str, Maybe[str]] = _elements(_L.maximum)
+
+#: minimum :: Fold Text (Maybe Char)
+minimum: Fold[str, Maybe[str]] = _elements(_L.minimum)
+
+
+def elem(x: str) -> Fold[str, bool] =
+    """
+    elem :: Char -> Fold Text Bool
+    """
+    Fold((found, chunk) => found or x in chunk, False, ident)
+
+
+def notElem(x: str) -> Fold[str, bool] =
+    """
+    notElem :: Char -> Fold Text Bool
+    """
+    elem(x) |> fmap$((not))
+
+
+def find(pred: str -> bool) -> Fold[str, Maybe[str]] =
+    """
+    find :: (Char -> Bool) -> Fold Text (Maybe Char)
+    """
+    _elements(_L.find(pred))
+
+
+def index(i: int) -> Fold[str, Maybe[str]] =
+    """
+    index :: Int -> Fold Text (Maybe Char)
+    """
+    _elements(_L.index(i))
+
+
+def elemIndex(x: str) -> Fold[str, Maybe[int]] =
+    """
+    elemIndex :: Char -> Fold Text (Maybe Int)
+    """
+    _elements(_L.elemIndex(x))
+
+
+def findIndex(pred: str -> bool) -> Fold[str, Maybe[int]] =
+    """
+    findIndex :: (Char -> Bool) -> Fold Text (Maybe Int)
+    """
+    _elements(_L.findIndex(pred))
+
+
+def \count(x: str) -> Fold[str, int] =
+    """
+    count :: Char -> Fold Text Int
+    """
+    Fold((n, chunk) => n + chunk.count(x), 0, ident)
+
+
+#: lazy :: Fold Text LazyText
+lazy: Fold[str, str] = _L.\list |> fmap$("".join)
+
+
+__all__ = [
+    "fold",
+    "foldM",
+    "head",
+    "last",
+    "null",
+    "length",
+    "any",
+    "all",
+    "maximum",
+    "minimum",
+    "elem",
+    "notElem",
+    "find",
+    "index",
+    "elemIndex",
+    "findIndex",
+    "count",
+    "lazy",
+    "Fold",
+    "FoldM",
+]

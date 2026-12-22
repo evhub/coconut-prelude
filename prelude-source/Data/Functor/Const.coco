@@ -16,6 +16,8 @@ data Const(getConst) from Wrapper:
     -- fmap ignores the function, and ap mappends the wrapped values
     --  (so it's an Applicative when the wrapped value is a Monoid)
     """
+    __record_syntax__ = False
+
     def __fmap__(self, func: T.Any) -> Const = self
 
     @classmethod
@@ -28,7 +30,7 @@ data Const(getConst) from Wrapper:
     @staticmethod
     def __mempty__() -> Const = Const(mempty)
 
-    def __toList__(self) -> T.Tuple[()] = ()
+    def __toList__(self) -> T.Any[] = []
 
     def __traverse__(self, func: T.Any) -> T.Any =
         from prelude.base.classes import pure

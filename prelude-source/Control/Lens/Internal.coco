@@ -69,6 +69,8 @@ def _next_focus(stack: T.Any) -> T.Any:
             return _next_focus((left, (right, rest)))
         case NoFoci() or Pure(_) or Blank():
             return _next_focus(rest)
+        case _ `isinstance` Polymorphic:
+            return _next_focus((top `asTypeOf` NoFoci(), rest))
         case Lazily(trees):
             return _next_focus((Remaining(iter(trees)), rest))
         case Remaining(trees):

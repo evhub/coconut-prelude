@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2426b1b1
+# __coconut_hash__ = 0x70409237
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/These/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -456,7 +456,7 @@ class _coconut_union_These_(_coconut.union_base, Monadic[_coconut_typevar_B_0], 
 
 
     if TYPE_CHECKING:  #67 (line in Coconut source)
-        def __toList__(self: _coconut.typing.Union[This[_coconut_typevar_A_0, _coconut_typevar_B_0], That[_coconut_typevar_A_0, _coconut_typevar_B_0], These[_coconut_typevar_A_0, _coconut_typevar_B_0]]) -> T.Tuple[_coconut_typevar_B_0, ...]:  # pyright: ignore[reportGeneralTypeIssues]  #67 (line in Coconut source)
+        def __toList__(self: _coconut.typing.Union[This[_coconut_typevar_A_0, _coconut_typevar_B_0], That[_coconut_typevar_A_0, _coconut_typevar_B_0], These[_coconut_typevar_A_0, _coconut_typevar_B_0]]) -> _coconut.typing.Sequence[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #67 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #67 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_3(self: _coconut.typing.Union[This[_coconut_typevar_A_0, _coconut_typevar_B_0], That[_coconut_typevar_A_0, _coconut_typevar_B_0], These[_coconut_typevar_A_0, _coconut_typevar_B_0]]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #67 (line in Coconut source)
@@ -466,7 +466,7 @@ class _coconut_union_These_(_coconut.union_base, Monadic[_coconut_typevar_B_0], 
                 _coconut.match_must_be_total(self)  #67 (line in Coconut source)
 
     else:  #67 (line in Coconut source)
-        @_coconut_match_params('1 self', {"return": 'T.Tuple[_coconut_typevar_B_0, ...]'}, classdict=_coconut.locals())  #67 (line in Coconut source)
+        @_coconut_match_params('1 self', {"return": '_coconut.typing.Sequence[_coconut_typevar_B_0]'}, classdict=_coconut.locals())  #67 (line in Coconut source)
         def __toList__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #67 (line in Coconut source)
 
             _coconut_match_check_3 = False  # type: _coconut.bool  #67 (line in Coconut source)
@@ -486,7 +486,7 @@ class _coconut_union_These_(_coconut.union_base, Monadic[_coconut_typevar_B_0], 
                                 _coconut_match_check_3 = True  #69 (line in Coconut source)
                 if _coconut_match_check_3:  #69 (line in Coconut source)
 
-                    return ()  #69 (line in Coconut source)
+                    return []  #69 (line in Coconut source)
 
             if not _coconut_match_check_3:  #70 (line in Coconut source)
                 if TYPE_CHECKING:  #70 (line in Coconut source)
@@ -504,7 +504,7 @@ class _coconut_union_These_(_coconut.union_base, Monadic[_coconut_typevar_B_0], 
                 if _coconut_match_check_3:  #70 (line in Coconut source)
                     y = _coconut_match_set_name_y  #70 (line in Coconut source)
 
-                    return (y,)  #70 (line in Coconut source)
+                    return [y,]  #70 (line in Coconut source)
 
             if not _coconut_match_check_3:  #71 (line in Coconut source)
                 if TYPE_CHECKING:  #71 (line in Coconut source)
@@ -522,7 +522,7 @@ class _coconut_union_These_(_coconut.union_base, Monadic[_coconut_typevar_B_0], 
                 if _coconut_match_check_3:  #71 (line in Coconut source)
                     y = _coconut_match_set_name_y  #71 (line in Coconut source)
 
-                    return (y,)  #71 (line in Coconut source)
+                    return [y,]  #71 (line in Coconut source)
 
 
             if _coconut_match_check_3 is False:  #67 (line in Coconut source)

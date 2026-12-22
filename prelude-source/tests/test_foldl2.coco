@@ -1,0 +1,112 @@
+"""Tests for the rest of the foldl package: Control.Scanl and Control.Foldl's submodules."""
+
+import prelude.Control.Foldl as L
+import prelude.Control.Foldl.ByteString as LB
+import prelude.Control.Foldl.NonEmpty as L1
+import prelude.Control.Foldl.Text as LT
+import prelude.Control.Scanl as SL
+from prelude import ErrorCall, IO, Just, asTypeOf, compare, do, liftA2, nothing, pure, runIO
+from prelude.Control.Arrow import first, operator &&&
+from prelude.Control.Category import andThen
+from prelude.Control.Lens import both
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import Alt, Ap
+from prelude.Data.Traversable import mapAccumL, mapAccumR
+from prelude.Data.Tree import Node
+from prelude.tests.helpers import raised
+
+
+xs = [3, 1, 4, 1, 5]
+
+
+def test_fold1():
+    assert L1.fold1(L1.maximum, xs) == 5 and L1.fold1(L1.minimum, xs) == 1
+    assert L1.fold1(L1.maximum - L1.minimum, xs) == 4
+    assert L1.fold1(liftA2((,), L1.head, L1.last), xs) == (3, 5)
+    assert L1.fold1(L1.nonEmpty, xs) == NonEmpty(3, [1, 4, 1, 5])
+    assert L1.fold1(L1.sconcat, ["a", "b", "c"]) == "abc"
+    assert raised(-> L1.fold1(L1.head, [])) `isinstance` ErrorCall
+
+
+def test_fold1_by():
+    pairs = [(1, "a"), (0, "b"), (1, "c"), (0, "d")]
+    on_first = (x, y) => compare(x[0], y[0])
+    assert L1.fold1(L1.maximumBy(on_first), pairs) == (1, "c")
+    assert L1.fold1(L1.minimumBy(on_first), pairs) == (0, "b")
+
+
+def test_fold1_conversions():
+    assert L1.fold1(L1.fromFold(L.sum), xs) == 14
+    assert L.fold(L1.toFold(L1.maximum), xs) == Just(5) and L.fold(L1.toFold(L1.maximum), []) == nothing
+    assert L1.fold1(L1.premap((.*2), L1.maximum), xs) == 10
+    assert L1.fold1(L1.handles(both, L1.nonEmpty), [(1, 2), (3, 4)]) == NonEmpty(1, [2, 3, 4])
+    assert L1.foldOver(both, L1.maximum, (7, 2)) == 7
+    assert L1.purely_((begin, step) => reduce(step, [2, 3], begin(1)), L1.fromFold(L.sum)) == 6
+
+
+def test_chunks():
+    chunks = ["ab", "", "cab"]
+    assert L.fold(LT.length, chunks) == 5 and L.fold(LT.count("a"), chunks) == 2
+    assert L.fold(LT.head, chunks) == Just("a") and L.fold(LT.last, chunks) == Just("b")
+    assert L.fold(LT.index(3), chunks) == Just("a") and L.fold(LT.index(9), chunks) == nothing
+    assert L.fold(LT.findIndex((.=="c")), chunks) == L.fold(LT.elemIndex("c"), chunks) == Just(2)
+    assert L.fold(LT.lazy, chunks) == "abcab"
+    assert LT.fold(LT.null, "") and not L.fold(LT.null, chunks)
+    assert L.fold(LT.elem("c"), chunks) and L.fold(LT.notElem("z"), chunks)
+    assert LB.fold(LB.maximum, b"abc") == Just(0x63) and L.fold(LB.length, [b"ab", b"c"]) == 3
+    assert L.fold(LB.all((.<0x64)), [b"ab", b"c"]) and L.fold(LB.any((.==0x63)), [b"ab", b"c"])
+
+
+def test_scan():
+    assert SL.scan(SL.postscan(L.sum), xs) == [3, 4, 8, 9, 14]
+    assert SL.scan(SL.prescan(L.sum), xs) == [0, 3, 4, 8, 9]
+    assert SL.scanr(SL.postscan(L.sum), xs) == [14, 11, 10, 6, 5]
+    assert SL.scan(SL.postscan(L.sum / L.length), [1, 2, 6]) == [1, 1.5, 3]
+    assert SL.scan(SL.postscan(L.sum) - 1, xs) == [2, 3, 7, 8, 13]
+    assert SL.scan(SL.postscan(L.sum), {"a": 1, "b": 2}) == {"a": 1, "b": 3}
+    assert SL.scan(SL.postscan(L.sum), Node(1, [Node(2, []), Node(3, [])])) == Node(1, [Node(3, []), Node(6, [])])
+
+
+def test_scan_arrows():
+    total = SL.postscan(L.sum)
+    assert SL.scan(total `andThen` total, [1, 1, 1]) == [1, 3, 6]
+    assert SL.scan(first(total), [(1, "a"), (2, "b")]) == [(1, "a"), (3, "b")]
+    assert SL.scan(total &&& (.+1), [1, 2]) == [(1, 2), (3, 3)]
+    assert SL.scan((.*2) `andThen` total, [1, 2]) == [2, 6]
+
+
+@runIO
+@do
+async def scan_with_log() -> IO[(list; list)]:
+    ref = await newIORef([])
+    log = SL.arrM(x => modifyIORef(ref, (. + [x])) |> fmap$(_ => x * 10))
+    total = SL.generalize(SL.postscan(L.sum))
+    ys = await SL.scanM(log `andThen` total, [1, 2, 3])
+    return pure((ys, await readIORef(ref)))
+
+
+def test_scanM():
+    assert scan_with_log() == ([10, 30, 60], [1, 2, 3])
+    total = SL.generalize(SL.postscan(L.sum))
+    assert SL.scanM(SL.premapM(x => Just(x) if x else nothing, total), [1, 2]) == Just([1, 3])
+    assert SL.scanM(SL.premapM(x => Just(x) if x else nothing, total), [1, 0]) == nothing
+    assert SL.scan(SL.simplify(SL.arrM((.+1) ..> Identity)), [1, 2]) == [2, 3]
+    assert SL.scanM(SL.hoists(runIdentity ..> Just, SL.arrM(Identity)), [1]) == Just([1])
+    assert SL.scanM(SL.hoists(ident, total + total), [1, 2]) `asTypeOf` Just(()) == Just([2, 6])
+
+
+def test_mapAccum_containers():
+    step = (acc, x) => (acc + x, acc)
+    assert mapAccumL(step, 0, {"a": 1, "b": 2}) == (3, {"a": 0, "b": 1})
+    assert mapAccumR(step, 0, (1, 2, 3)) == (6, (5, 3, 0))
+    assert mapAccumL(step, 0, NonEmpty(1, [2])) == (3, NonEmpty(0, [1]))
+    assert mapAccumL((n, c) => (n + 1, c.upper()), 0, "abc") == (3, "ABC")
+
+
+def test_Ap_Alt():
+    assert Ap([10, 20]) + Ap([1, 2]) == Ap([11, 12, 21, 22])
+    assert Ap(Just(3)) * 2 - 1 == Ap(Just(5)) and -Ap(Just(1)) == Ap(Just(-1))
+    assert (Ap(Just(1)) |> fmap$((.+1))) == Ap(Just(2))
+    assert sum(Alt([1, 2]) |> fmap$((.+1)) |> .getAlt) == 5

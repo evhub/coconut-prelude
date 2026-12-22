@@ -1,0 +1,32 @@
+"""Tests that Python's ways of calling the builtins that the Prelude redefines still work after `from prelude import *`."""
+
+import typing as T
+
+from prelude import Just, \of, signum, \abs, \all, \any, \filter, \map, \max, \min, \round, \sum, \zip
+from prelude.util import curried
+
+
+def test_min_max():
+    assert max(1, 2) == 2 and min(1, 2) == 1
+    assert max([1, 3, 2]) == max(1, 3, 2) == 3 and min(["aa", "b"], key=len) == "b"
+    assert min([], default=0) == 0
+    assert reduce(max, [1, 3, 2]) == 3 and max$(3)(1) == 3
+    assert of(of(max, 1), 2) == curried(max)(1)(2) == 2
+
+
+def test_sum_any_all():
+    assert sum([1, 2]) == 3 and sum([1, 2], 3) == 6 and sum(Just(3)) == 3
+    assert sum([[1], [2]], []) == [1, 2]
+    assert any(x > 1 for x in [1, 2]) and not all([1, 0]) and any((.>1), [1, 2]) and all((.>0), Just(1))
+    assert of(any, (.>1))([1, 2]) and of(all, (.>1), []) and of(sum, [1, 2]) == 3
+
+
+def test_round_abs():
+    assert round(2.5) == 2 and round(1.26, 1) == 1.3
+    assert abs(-2) == 2 and abs(3 + 4j) == 5 and signum(T.cast(T.Any, 3 + 4j)) == 0.6 + 0.8j and signum(-2) == -1
+
+
+def test_zip_map_filter():
+    assert zip([1], [2], [3]) |> list == [(1, 2, 3)]
+    assert map((+), [1, 2], [3, 4]) |> list == [4, 6]
+    assert filter(None, [1, 0]) |> list == [1]

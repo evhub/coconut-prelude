@@ -1,0 +1,211 @@
+"""
+Control.Foldl.NonEmpty (the foldl package): folds over at least one element,
+which don't need an initial accumulator, so that maximum and head give an
+element rather than a Maybe.
+
+    import prelude.Control.Foldl.NonEmpty as L1
+    L1.fold1(L1.maximum, [3, 1, 4]) == 4
+    L1.fold1(L1.maximum - L1.minimum, [3, 1, 4]) == 3    # one pass
+"""
+
+import typing as T
+
+import prelude.Control.Foldl as _L
+from prelude.base.arithmetic import LiftedNum
+from prelude.base.classes import \fmap, liftA2, mappend, mempty
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, nothing, gt
+from prelude.Control.Foldl import Fold
+from prelude.Control.Lens.Fold import folded, toListOf
+from prelude.Control.Lens.Type import Fold as _Optic
+from prelude.Data.Foldable1 import toNonEmpty
+from prelude.Data.List.NonEmpty import NonEmpty
+
+
+data Fold1[A, B](start: A -> Fold[A, B]) from LiftedNum:
+    """
+    data Fold1 a b = Fold1 (a -> Fold a b)
+    -- the fold to go on with after the first element
+    """
+
+    def __fmap__(self, func: B -> T.Any) -> Fold1[A, T.Any] = Fold1(self.start ..> fmap$(func))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Fold1[T.Any, T.Any] = Fold1(_ => Fold.__pure__(x))
+
+    def __ap__(self, other: Fold1[A, T.Any]) -> Fold1[A, T.Any] = Fold1(
+        x => self.start(x).__ap__(other.start(x))
+    )
+
+    def __mappend__(self, other: Fold1[A, B]) -> Fold1[A, B] = liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> Fold1[T.Any, T.Any] = Fold1.__pure__(mempty)
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Fold1[T.Any, T.Any] = premap(f, \fmap(g, self))
+
+
+def Fold1_[A](begin: A -> T.Any, step: (T.Any, A) -> T.Any, done: T.Any -> T.Any) -> Fold1[A, T.Any] =
+    """
+    Fold1_ :: (a -> x) -> (x -> a -> x) -> (x -> b) -> Fold1 a b
+    -- a fold whose accumulator starts as a function of the first element
+    """
+    Fold1(x => Fold(step, begin(x), done))
+
+
+def fold1[A, B](f: Fold1[A, B], xs: A$[]) -> B:
+    """
+    fold1 :: Foldable1 f => Fold1 a b -> f a -> b
+    -- raises an ErrorCall if xs is empty
+    """
+    first, rest = toNonEmpty(xs)
+    return _L.fold(f.start(first), rest)
+
+
+def fromFold[A, B](f: Fold[A, B]) -> Fold1[A, B] =
+    """
+    fromFold :: Fold a b -> Fold1 a b
+    """
+    Fold1(_advance$(f))
+
+
+def toFold(f: Fold1[T.Any, T.Any]) -> Fold[T.Any, T.Any] =
+    """
+    toFold :: Fold1 a b -> Fold a (Maybe b)
+    -- Nothing for no elements
+    """
+    Fold(
+        (m, x) => Just(_advance(m.x, x) if m `isinstance` Just else f.start(x)),
+        nothing,
+        fmap$(_result),
+    )
+
+
+def _advance[A, B](f: Fold[A, B], x: A) -> Fold[A, B] = Fold(f.step, f.step(f.begin, x), f.done)
+
+
+def _result[A, B](f: Fold[A, B]) -> B = f.done(f.begin)
+
+
+def _picking(step: (T.Any, T.Any) -> T.Any) -> Fold1[T.Any, T.Any] = Fold1_(ident, step, ident)
+
+
+#: sconcat :: Semigroup a => Fold1 a a
+sconcat: Fold1[T.Any, T.Any] = _picking(mappend)
+
+#: head :: Fold1 a a
+head: Fold1[T.Any, T.Any] = _picking((x, _) => x)
+
+#: last :: Fold1 a a
+last: Fold1[T.Any, T.Any] = _picking((_, x) => x)
+
+#: maximum :: Ord a => Fold1 a a
+maximum: Fold1[T.Any, T.Any] = _picking(max)
+
+#: minimum :: Ord a => Fold1 a a
+minimum: Fold1[T.Any, T.Any] = _picking(min)
+
+
+def maximumBy(cmp: (T.Any, T.Any) -> T.Any) -> Fold1[T.Any, T.Any] =
+    """
+    maximumBy :: (a -> a -> Ordering) -> Fold1 a a
+    -- the last one, if there are several
+    """
+    _picking((x, y) => x if cmp(x, y) == gt else y)
+
+
+def minimumBy(cmp: (T.Any, T.Any) -> T.Any) -> Fold1[T.Any, T.Any] =
+    """
+    minimumBy :: (a -> a -> Ordering) -> Fold1 a a
+    -- the first one, if there are several
+    """
+    _picking((x, y) => y if cmp(x, y) == gt else x)
+
+
+#: nonEmpty :: Fold1 a (NonEmpty a)
+nonEmpty: Fold1[T.Any, NonEmpty[T.Any]] = Fold1(x => _L.\list |> fmap$(NonEmpty$(x)))
+
+
+def purely(func: (T.Any, T.Any, T.Any) -> T.Any, f: Fold1[T.Any, T.Any]) -> T.Any =
+    """
+    purely :: (forall x. (a -> x) -> (x -> a -> x) -> (x -> b) -> r) -> Fold1 a b -> r
+    -- for functions that take the parts of a fold separately
+    """
+    func(f.start, _advance, _result)
+
+
+def purely_(func: (T.Any, T.Any) -> T.Any, f: Fold1[T.Any, T.Any]) -> T.Any =
+    """
+    purely_ :: (forall x. (a -> x) -> (x -> a -> x) -> x) -> Fold1 a b -> b
+    """
+    purely((begin, step, done) => done(func(begin, step)), f)
+
+
+def premap[A, B, R](func: A -> B, f: Fold1[B, R]) -> Fold1[A, R] =
+    """
+    premap :: (a -> b) -> Fold1 b r -> Fold1 a r
+    """
+    Fold1(func ..> f.start ..> _L.premap$(func))
+
+
+data FromMaybe(appFromMaybe: T.Any -> T.Any) from Wrapper:
+    """
+    newtype FromMaybe b = FromMaybe { appFromMaybe :: Maybe b -> b }
+    -- a Semigroup of the steps of a fold with no initial accumulator, which
+    --  composes them like functions, so that the one on the right runs first
+    """
+
+    def __mappend__(self, other: FromMaybe) -> FromMaybe =
+        FromMaybe(other.appFromMaybe ..> Just ..> self.appFromMaybe)
+
+
+type Handler1 = _Optic
+
+
+def handles(l: _Optic, f: Fold1[T.Any, T.Any]) -> Fold1[T.Any, T.Any] =
+    """
+    handles :: Handler1 a b -> Fold1 b r -> Fold1 a r
+    -- f on the foci of an optic, which has to have some in the first element
+    """
+    Fold1(_start_handling$(l, f))
+
+
+def _start_handling(l: _Optic, f: Fold1[T.Any, T.Any], s: T.Any) -> Fold[T.Any, T.Any] =
+    first, rest = toNonEmpty(toListOf(l, s))
+    _L.handles(l, reduce(_advance, rest, f.start(first)))
+
+
+def foldOver(l: _Optic, f: Fold1[T.Any, T.Any], s: T.Any) -> T.Any =
+    """
+    foldOver :: Handler1 s a -> Fold1 a b -> s -> b
+    """
+    fold1(f, toListOf(l, s))
+
+
+#: folded1 :: (Contravariant f, Apply f, Foldable1 t) => (a -> f a) -> t a -> f (t a)
+folded1: _Optic = folded
+
+
+__all__ = [
+    "Fold1",
+    "Fold1_",
+    "fold1",
+    "fromFold",
+    "toFold",
+    "sconcat",
+    "head",
+    "last",
+    "maximum",
+    "maximumBy",
+    "minimum",
+    "minimumBy",
+    "nonEmpty",
+    "purely",
+    "purely_",
+    "premap",
+    "FromMaybe",
+    "Handler1",
+    "handles",
+    "foldOver",
+    "folded1",
+]

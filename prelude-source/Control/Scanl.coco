@@ -1,0 +1,245 @@
+"""
+Control.Scanl (the foldl package): scans as values. A Scan turns each element
+into a result with the help of a state, so it's a fold that gives as many
+results as there were elements; they combine in the same ways as folds do.
+
+    import prelude.Control.Scanl as SL
+    running = SL.postscan(L.sum / L.length)      # a running average
+    SL.scan(running, [1, 2, 6]) == [1, 1.5, 3]
+
+Scans also compose: scan2 .. scan1 (and Control.Arrow's functions) gives each
+of scan1's results to scan2. A ScanM is a Scan whose steps are actions.
+"""
+
+import typing as T
+
+from prelude.base.arithmetic import LiftedNum
+from prelude.base.classes import \fmap, pure, bind, liftA2, mappend, mempty
+from prelude.base.foldable import traverse, mapAccumL, mapAccumR
+from prelude.Control.Foldl import Fold, _identity
+from prelude.Control.Monad.State import State, state, runState
+from prelude.Control.Monad.Trans.State import StateT, runStateT, evalStateT
+
+
+case def _combined:
+    """(f, x) and (a, y) into (f(a), (x, y)), for scans that run side by side."""
+    type(fx: (T.Any; T.Any), ay: (T.Any; T.Any)) -> (T.Any; (T.Any; T.Any))
+    case((f, x), (a, y)) = (f(a), (x, y))
+
+
+data Scan[A, B](step: A -> State[T.Any, B], begin: T.Any) from LiftedNum:
+    """
+    data Scan a b = forall x. Scan (a -> State x b) x
+    -- what to do with each element, and the initial state
+    """
+
+    def __fmap__[C](self, func: B -> C) -> Scan[A, C] = Scan(self.step ..> fmap$(func), self.begin)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Scan[T.Any, T.Any] = Scan(_ => State.__pure__(x), ())
+
+    def __ap__(self, other: Scan[A, T.Any]) -> Scan[A, T.Any] = Scan(
+        a => state(def ((x, y)) => _combined(runState(self.step(a), x), runState(other.step(a), y))),
+        (self.begin, other.begin),
+    )
+
+    def __mappend__(self, other: Scan[A, B]) -> Scan[A, B] = liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> Scan[T.Any, T.Any] = Scan.__pure__(mempty)
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Scan[T.Any, T.Any] = premap(f, \fmap(g, self))
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Scan[T.Any, T.Any] = Scan(func ..> State.__pure__, ())
+
+    def __andThen__(self, other: Scan[B, T.Any]) -> Scan[A, T.Any]:
+        def step(a: A, xy: (T.Any; T.Any)) -> (T.Any; T.Any):
+            x, y = xy
+            b, new_x = runState(self.step(a), x)
+            c, new_y = runState(other.step(b), y)
+            return (c, (new_x, new_y))
+
+        return Scan(a => state(step$(a)), (self.begin, other.begin))
+
+    def __first__(self) -> Scan[(A; T.Any), (B; T.Any)] =
+        Scan((def ((a, c)) => self.step(a) |> fmap$(b => (b, c))), self.begin)
+
+
+data ScanM[A, B](step: A -> StateT[T.Any, T.Any, B], begin: T.Any) from LiftedNum:
+    """
+    data ScanM m a b = forall x. ScanM (a -> StateT x m b) (m x)
+    """
+
+    def __fmap__[C](self, func: B -> C) -> ScanM[A, C] = ScanM(self.step ..> fmap$(func), self.begin)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> ScanM[T.Any, T.Any] = ScanM(_ => StateT.__pure__(x), pure(()))
+
+    def __ap__(self, other: ScanM[A, T.Any]) -> ScanM[A, T.Any] = ScanM(
+        a => StateT(def ((x, y)) => liftA2(_combined, runStateT(self.step(a), x), runStateT(other.step(a), y))),
+        liftA2((,), self.begin, other.begin),
+    )
+
+    def __mappend__(self, other: ScanM[A, B]) -> ScanM[A, B] = liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> ScanM[T.Any, T.Any] = ScanM.__pure__(mempty)
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> ScanM[T.Any, T.Any] =
+        ScanM(f ..> self.step ..> fmap$(g), self.begin)
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> ScanM[T.Any, T.Any] = ScanM(func ..> StateT.__pure__, pure(()))
+
+    def __andThen__(self, other: ScanM[B, T.Any]) -> ScanM[A, T.Any]:
+        def step(a: A, xy: (T.Any; T.Any)) -> T.Any =
+            runStateT(self.step(a), xy[0]) `bind` (def ((b, x)) => (
+                runStateT(other.step(b), xy[1]) |> fmap$(def ((c, y)) => (c, (x, y)))
+            ))
+
+        return ScanM(a => StateT(step$(a)), liftA2((,), self.begin, other.begin))
+
+    def __first__(self) -> ScanM[(A; T.Any), (B; T.Any)] =
+        ScanM((def ((a, c)) => self.step(a) |> fmap$(b => (b, c))), self.begin)
+
+
+# Scanning:
+
+
+def \scan(f: Scan[T.Any, T.Any], xs: T.Any) -> T.Any =
+    """
+    scan :: Traversable t => Scan a b -> t a -> t b
+    -- replaces each element with its result, from the left
+    """
+    mapAccumL(_step_of(f), f.begin, xs)[1]
+
+
+def scanr(f: Scan[T.Any, T.Any], xs: T.Any) -> T.Any =
+    """
+    scanr :: Traversable t => Scan a b -> t a -> t b
+    -- replaces each element with its result, from the right
+    """
+    mapAccumR(_step_of(f), f.begin, xs)[1]
+
+
+def _step_of(f: Scan[T.Any, T.Any]) -> (T.Any, T.Any) -> (T.Any; T.Any) =
+    (x, a) => runState(f.step(a), x)[::-1]
+
+
+def scanM(f: ScanM[T.Any, T.Any], xs: T.Any) -> T.Any =
+    """
+    scanM :: (Traversable t, Monad m) => ScanM m a b -> t a -> m (t b)
+    """
+    f.begin `bind` evalStateT$(traverse(f.step, xs))
+
+
+def prescan[A, B](f: Fold[A, B]) -> Scan[A, B] =
+    """
+    prescan :: Fold a b -> Scan a b
+    -- the fold's result before each element
+    """
+    Scan(a => state(x => (f.done(x), f.step(x, a))), f.begin)
+
+
+def postscan[A, B](f: Fold[A, B]) -> Scan[A, B] =
+    """
+    postscan :: Fold a b -> Scan a b
+    -- the fold's result after each element
+    """
+    Scan(a => state(x => f.step(x, a) |> lift((,), f.done, ident)), f.begin)
+
+
+# Utilities:
+
+
+def purely(func: (T.Any, T.Any) -> T.Any, f: Scan[T.Any, T.Any]) -> T.Any =
+    """
+    purely :: (forall x. (a -> State x b) -> x -> r) -> Scan a b -> r
+    -- for functions that take the parts of a scan separately
+    """
+    func(f.step, f.begin)
+
+
+def purely_(func: (T.Any, T.Any) -> T.Any, f: Scan[T.Any, T.Any]) -> T.Any =
+    """
+    purely_ :: (forall x. (x -> a -> (x, b)) -> x -> r) -> Scan a b -> r
+    """
+    func(_step_of(f), f.begin)
+
+
+def impurely(func: (T.Any, T.Any) -> T.Any, f: ScanM[T.Any, T.Any]) -> T.Any =
+    """
+    impurely :: (forall x. (a -> StateT x m b) -> m x -> r) -> ScanM m a b -> r
+    """
+    func(f.step, f.begin)
+
+
+def impurely_(func: (T.Any, T.Any) -> T.Any, f: ScanM[T.Any, T.Any]) -> T.Any =
+    """
+    impurely_ :: Monad m => (forall x. (x -> a -> m (x, b)) -> m x -> r) -> ScanM m a b -> r
+    """
+    func((x, a) => runStateT(f.step(a), x) |> fmap$(.[::-1]), f.begin)
+
+
+def generalize[A, B](f: Scan[A, B]) -> ScanM[A, B] =
+    """
+    generalize :: Monad m => Scan a b -> ScanM m a b
+    """
+    ScanM(a => StateT(runState$(f.step(a)) ..> pure), pure(f.begin))
+
+
+def simplify[A, B](f: ScanM[A, B]) -> Scan[A, B] =
+    """
+    simplify :: ScanM Identity a b -> Scan a b
+    """
+    Scan(a => state(runStateT$(f.step(a)) ..> _identity), _identity(f.begin))
+
+
+def hoists(func: T.Any -> T.Any, f: ScanM[T.Any, T.Any]) -> ScanM[T.Any, T.Any] =
+    """
+    hoists :: (forall x. m x -> n x) -> ScanM m a b -> ScanM n a b
+    """
+    ScanM(a => StateT(runStateT$(f.step(a)) ..> func), func(f.begin))
+
+
+def arrM(func: T.Any -> T.Any) -> ScanM[T.Any, T.Any] =
+    """
+    arrM :: Monad m => (b -> m c) -> ScanM m b c
+    """
+    ScanM(b => StateT(x => func(b) |> fmap$(c => (c, x))), pure(()))
+
+
+def premap[A, B, R](func: A -> B, f: Scan[B, R]) -> Scan[A, R] =
+    """
+    premap :: (a -> b) -> Scan b r -> Scan a r
+    """
+    Scan(func ..> f.step, f.begin)
+
+
+def premapM(func: T.Any -> T.Any, f: ScanM[T.Any, T.Any]) -> ScanM[T.Any, T.Any] =
+    """
+    premapM :: Monad m => (a -> m b) -> ScanM m b r -> ScanM m a r
+    """
+    ScanM(a => StateT(x => func(a) `bind` (b => runStateT(f.step(b), x))), f.begin)
+
+
+__all__ = [
+    "Scan",
+    "ScanM",
+    "scan",
+    "scanM",
+    "scanr",
+    "prescan",
+    "postscan",
+    "purely",
+    "purely_",
+    "impurely",
+    "impurely_",
+    "generalize",
+    "simplify",
+    "hoists",
+    "arrM",
+    "premap",
+    "premapM",
+]

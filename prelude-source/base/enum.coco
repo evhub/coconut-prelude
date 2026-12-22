@@ -212,12 +212,17 @@ case def enumFromThen[A]:
     enumFromThen(x, x2) == [x, x2..]
     """
     type(x: A, x2: A) -> A$[]
-    case(x, x2 if _is_fractional(x) or _is_fractional(x2)) = _fractional_enum_from_then(x, x2)
+    case(x, x2 if _is_fractional(x) or _is_fractional(x2)) = _fractional_enum_from_then(_like_other(x, x2), x2)
     case(x `_is_number`, x2) = count(x, x2 - x)  # type: ignore
     case(x, x2 if _bounds(x) is not None) = enumFromThenTo(  # type: ignore
         x, x2, toEnum(_bounds(x)[1] if fromEnum(x2) >= fromEnum(x) else _bounds(x)[0], type(x))  # type: ignore
     )
     case(x, x2) = count(fromEnum(x), fromEnum(x2) - fromEnum(x)) |> map$(_to_enum_like(x))
+
+
+def _like_other(x: T.Any, y: T.Any) -> T.Any =
+    """x as the type of y, if x is an int (in Haskell, they have the same type)."""
+    type(y)(x) if x `isinstance` int else x
 
 
 case def enumFromTo[A]:
@@ -227,9 +232,9 @@ case def enumFromTo[A]:
     -- enumerations of Chars are Strings, as in Haskell
     """
     type(x: A, y: A) -> A$[]
-    case(x, y if _is_fractional(x) or _is_fractional(y)) = (
-        _fractional_enum_from_then(x, x + 1) |> takewhile$(. <= y + _Fraction(1, 2))  # type: ignore
-    )
+    case(x, y if _is_fractional(x) or _is_fractional(y)) =
+        start = x `_like_other` y
+        _fractional_enum_from_then(start, start + 1) |> takewhile$(. <= y + _Fraction(1, 2))  # type: ignore
     case(x `_is_number`, y) = range(x, y + 1)  # type: ignore
     case(x, y) = (
         range(fromEnum(x), fromEnum(y) + 1)
@@ -248,7 +253,8 @@ case def enumFromThenTo[A]:
     case(x, x2, y if _is_fractional(x) or _is_fractional(x2) or _is_fractional(y)) =
         mid = (x2 - x) / 2  # type: ignore
         cond = (. <= y + mid) if x2 >= x else (. >= y + mid)  # type: ignore
-        _fractional_enum_from_then(x, x2) |> takewhile$(cond)
+        start = x `_like_other` x2 `_like_other` y
+        _fractional_enum_from_then(start, x2 `_like_other` start) |> takewhile$(cond)
     case(x `_is_number`, x2, y) = _int_enum_from_then_to(x, x2, y)  # type: ignore
     case(x, x2, y) = (
         _int_enum_from_then_to(fromEnum(x), fromEnum(x2), fromEnum(y))

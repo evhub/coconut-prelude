@@ -26,7 +26,7 @@ data Node[A](rootLabel: A, subForest: T.List[Node[A]]) from Monadic[A]:
     def __new__(cls, rootLabel: A, subForest: Node[A]$[] = ()) -> Node[A] =
         makedata(cls, rootLabel, list(subForest))  # type: ignore
 
-    def __toList__(self) -> T.List[A] = flatten(self)
+    def __toList__(self) -> A[] = flatten(self)
 
     def __fmap__[B](self, func: A -> B) -> Node[B] = foldTree((x, ts) => Node(func(x), ts), self)
 
@@ -61,7 +61,7 @@ data PostOrder[A](unPostOrder: Node[A]) from Wrapper:
     -- a tree whose Foldable and Traversable instances visit each node after
     --  its children
     """
-    def __toList__(self) -> T.List[A] = [t.rootLabel for t in postorder(self.unPostOrder)]
+    def __toList__(self) -> A[] = [t.rootLabel for t in postorder(self.unPostOrder)]
 
     def __fmap__[B](self, func: A -> B) -> PostOrder[B] = PostOrder(self.unPostOrder.__fmap__(func))
 

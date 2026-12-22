@@ -4,6 +4,7 @@ Utilities for bridging Haskell's semantics and Python's: Haskell-style
 """
 
 import typing as T
+import functools as _functools
 import inspect as _inspect
 
 
@@ -58,6 +59,41 @@ def of(func: (...) -> T.Any, *args: T.Any, **kwargs: T.Any) -> T.Any:
     if n < 0:
         return curried(func$(*args, **kwargs))
     return of(func(*args[:n]), *args[n:], **kwargs)
+
+
+def or_builtin[F](builtin: F) -> T.Any -> F:
+    """
+    A decorator for a Haskell function with the name of a Python builtin,
+    which leaves the calls that only the builtin takes, like min(xs) or
+    min(xs, key=f), to the builtin, so that \"from prelude import *\" doesn't
+    break ordinary Python code. (of and curried see the Haskell function's
+    arguments, so they still apply it to one at a time.)
+    """
+
+    def decorator(func: T.Any) -> T.Any:
+        arity = len(_inspect.signature(func).parameters)
+
+        @_functools.wraps(func)
+        def dispatch(*args: T.Any, **kwargs: T.Any) -> T.Any =
+            func(*args) if len(args) == arity and not kwargs else T.cast(T.Any, builtin)(*args, **kwargs)
+
+        return dispatch
+
+    return T.cast(T.Any, decorator)
+
+
+def with_arity[F](n: int) -> F -> F:
+    """
+    A decorator for a case def that can be called in several ways, to say
+    how many arguments it has in Haskell, for of and curried.
+    """
+
+    def decorator(func: T.Any) -> T.Any:
+        params = [_inspect.Parameter(f"x{i}", _inspect.Parameter.POSITIONAL_ONLY) for i in range(1, n + 1)]
+        func.__signature__ = _inspect.Signature(params)  # NOQA (only set once, when it's defined)
+        return func
+
+    return T.cast(T.Any, decorator)
 
 
 data curried(func):

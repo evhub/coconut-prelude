@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf0e0df90
+# __coconut_hash__ = 0xb7f61c9a
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Data/Bits/Lens.coco by the Coconut compiler; edit that file rather than this one.
@@ -99,95 +99,101 @@ from prelude.Control.Lens.Setter import over  #13 (line in Coconut source)
 from prelude.Control.Lens.Type import Setter  #14 (line in Coconut source)
 from prelude.Control.Lens.Type import IndexedLens  #14 (line in Coconut source)
 from prelude.Control.Lens.Type import IndexedTraversal  #14 (line in Coconut source)
+from prelude.Data.Int import FixedInt  #15 (line in Coconut source)
 
 
 
 
-def _coconut_op_U2e_U7c_U2e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #21 (line in Coconut source)
+def _coconut_op_U2e_U7c_U2e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #22 (line in Coconut source)
     """
     (.|.~) :: Bits a => Setter s t a a -> a -> s -> t
-    """  #24 (line in Coconut source)
-    return _coconut_lambda_partial(over, l, lambda y: y | x)  #25 (line in Coconut source)
+    """  #25 (line in Coconut source)
+    return _coconut_lambda_partial(over, l, lambda y: y | x)  #26 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U7c_U2e_U7e)  #21 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U7c_U2e_U7e)  #22 (line in Coconut source)
 
 
-def _coconut_op_U2e_U26_U2e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #28 (line in Coconut source)
+def _coconut_op_U2e_U26_U2e_U7e(l: Setter, x: T.Any) -> _coconut.typing.Callable[[T.Any], T.Any]:  #29 (line in Coconut source)
     """
     (.&.~) :: Bits a => Setter s t a a -> a -> s -> t
-    """  #31 (line in Coconut source)
-    return _coconut_lambda_partial(over, l, lambda y: y & x)  #32 (line in Coconut source)
+    """  #32 (line in Coconut source)
+    return _coconut_lambda_partial(over, l, lambda y: y & x)  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U26_U2e_U7e)  #28 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U2e_U26_U2e_U7e)  #29 (line in Coconut source)
 
 
-def _with_bits(i: int, n: int, x: int, new: int) -> int:  #35 (line in Coconut source)
-    """x with the n bits from i replaced."""  #36 (line in Coconut source)
-    return x & ~(((1 << n) - 1) << i) | new << i  #37 (line in Coconut source)
+def _with_bits(i: int, n: int, x: int, new: int) -> int:  #36 (line in Coconut source)
+    """x with the n bits from i replaced."""  #37 (line in Coconut source)
+    return x & ~(((1 << n) - 1) << i) | new << i  #38 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_bits)  #35 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_bits)  #36 (line in Coconut source)
 
 
-@_coconut_tco  #40 (line in Coconut source)
-def bitAt(i: int) -> IndexedLens:  #40 (line in Coconut source)
+@_coconut_tco  #41 (line in Coconut source)
+def bitAt(i: int) -> IndexedLens:  #41 (line in Coconut source)
     """
     bitAt :: Bits b => Int -> IndexedLens' Int b Bool
     -- the bit at a position, from the least significant
-    """  #44 (line in Coconut source)
-    return _coconut_tail_call_of(ilens)(lambda x: (i, bool(x >> i & 1)), lambda x, b: _with_bits(i, 1, x, int(b)))  #45 (line in Coconut source)
+    """  #45 (line in Coconut source)
+    return _coconut_tail_call_of(ilens)(lambda x: (i, bool(x >> i & 1)), lambda x, b: _with_bits(i, 1, x, int(b)))  #46 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitAt)  #40 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(bitAt)  #41 (line in Coconut source)
 
 
-@_coconut_tco  #48 (line in Coconut source)
-def byteAt(i: int) -> IndexedLens:  #48 (line in Coconut source)
+@_coconut_tco  #49 (line in Coconut source)
+def byteAt(i: int) -> IndexedLens:  #49 (line in Coconut source)
     """
     byteAt :: (Integral b, Bits b) => Int -> IndexedLens' Int b Word8
     -- the byte at a position, from the least significant
-    """  #52 (line in Coconut source)
-    return _coconut_tail_call_of(ilens)(lambda x: (i, x >> 8 * i & 255), lambda x, b: _with_bits(8 * i, 8, x, b))  #53 (line in Coconut source)
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call_of(ilens)(lambda x: (i, x >> 8 * i & 255), lambda x, b: _with_bits(8 * i, 8, x, b))  #54 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteAt)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteAt)  #49 (line in Coconut source)
 
 
-def _signed(n: int, x: int) -> int:  #56 (line in Coconut source)
-    """The number whose lowest n bits are x, the last of them being its sign."""  #57 (line in Coconut source)
-    return x - (1 << n) if x >> n - 1 & 1 else x  #58 (line in Coconut source)
+def _signed(n: int, x: int) -> int:  #57 (line in Coconut source)
+    """The number whose lowest n bits are x, the last of them being its sign."""  #58 (line in Coconut source)
+    return x - (1 << n) if x >> n - 1 & 1 else x  #59 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_signed)  #56 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_signed)  #57 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def _chunks(size: int, wrap: _coconut.typing.Callable[[int], T.Any], k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: int) -> T.Any:  #61 (line in Coconut source)
+@_coconut_tco  #62 (line in Coconut source)
+def _chunks(size: int, wrap: _coconut.typing.Callable[[int], T.Any], k: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: int) -> T.Any:  #62 (line in Coconut source)
 # an int has no fixed size, so this uses the bits up to its sign bit, which stands for all the ones above it
-    n = max(x, ~x).bit_length() // size + 1  #63 (line in Coconut source)
-    results = in_sequence((k(i, wrap(x >> size * i & (1 << size) - 1)) for i in range(n)))  #64 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(  #65 (line in Coconut source)
-        lambda new: _signed(size * n, reduce(lambda acc, chunk: acc << size | int(chunk), list(new)[::-1], 0)), results)  #66 (line in Coconut source)
+    fixed: T.Any = type(x) if (isinstance)(x, FixedInt) else None  #64 (line in Coconut source)
+    val = int(x)  #65 (line in Coconut source)
+    n = fixed._bits // size if fixed else max(val, ~val).bit_length() // size + 1  #66 (line in Coconut source)
+    results = in_sequence((k(i, wrap(val >> size * i & (1 << size) - 1)) for i in range(n)))  #67 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(  #68 (line in Coconut source)
+        lambda new:  #69 (line in Coconut source)
+        ((fixed or int))(  #71 (line in Coconut source)
+        (_signed)(size * n,  #70 (line in Coconut source)
+        reduce(lambda acc, chunk: acc << size | int(chunk), list(new)[::-1], 0))), results)  #69 (line in Coconut source)
 
 
 #: bits :: (Num b, Bits b) => IndexedTraversal' Int b Bool
-#: -- every bit, from the least significant to the sign bit
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunks)  #61 (line in Coconut source)
+#: -- every bit, from the least significant (to the sign bit, for an int)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunks)  #62 (line in Coconut source)
 
 
-bits: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_chunks, 1, bool))  #72 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #72 (line in Coconut source)
+bits: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_chunks, 1, bool))  #77 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
 
 #: bytewise :: (Integral b, Bits b) => IndexedTraversal' Int b Word8
 #: -- every byte, from the least significant
-bytewise: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_chunks, 8, ident))  #76 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
+bytewise: IndexedTraversal = _coconut_partial(withIndices, _coconut_partial(_chunks, 8, ident))  #81 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
 
 
-__all__ = [  #79 (line in Coconut source)
-    "bitAt",  #80 (line in Coconut source)
-    "byteAt",  #81 (line in Coconut source)
-    "bits",  #82 (line in Coconut source)
-    "bytewise", "_coconut_op_U2e_U7c_U2e_U7e", "_coconut_op_U2e_U26_U2e_U7e"]  #83 (line in Coconut source)
+__all__ = [  #84 (line in Coconut source)
+    "bitAt",  #85 (line in Coconut source)
+    "byteAt",  #86 (line in Coconut source)
+    "bits",  #87 (line in Coconut source)
+    "bytewise", "_coconut_op_U2e_U7c_U2e_U7e", "_coconut_op_U2e_U26_U2e_U7e"]  #88 (line in Coconut source)

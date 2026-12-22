@@ -4,6 +4,7 @@ Control.Monad: the Functor and Monad classes and general monadic functions.
 
 import typing as T
 
+from prelude.base.classes import asTypeOf
 from prelude.base.classes import (
     \fmap,
     fmapConst,
@@ -42,14 +43,14 @@ def when(cond: bool, m: T.Any) -> T.Any =
     """
     when :: Applicative f => Bool -> f () -> f ()
     """
-    m if cond else pure(())
+    m if cond else pure(()) `asTypeOf` m
 
 
 def unless(cond: bool, m: T.Any) -> T.Any =
     """
     unless :: Applicative f => Bool -> f () -> f ()
     """
-    pure(()) if cond else m
+    pure(()) `asTypeOf` m if cond else m
 
 
 def forever(m: T.Any) -> T.Any =

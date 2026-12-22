@@ -20,7 +20,7 @@ _imagPart: Lens = lens(.imag, (z, y) => complex(z.real, y))
 _polar: Iso = iso(_cmath.polar, (def ((r, theta)) => _cmath.rect(r, theta)))
 
 #: _magnitude :: RealFloat a => Lens' (Complex a) a
-_magnitude: Lens = lens(abs, (z, r) => _cmath.rect(r, _cmath.phase(z)))
+_magnitude: Lens = lens(abs, (z, r) => z * (r / abs(z)) if z else complex(r))
 
 #: _phase :: RealFloat a => Lens' (Complex a) a
 _phase: Lens = lens(_cmath.phase, (z, theta) => _cmath.rect(abs(z), theta))

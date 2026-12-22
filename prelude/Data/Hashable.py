@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8e1d30a2
+# __coconut_hash__ = 0x9ca61ee9
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/Data/Hashable.coco by the Coconut compiler; edit that file rather than this one.
@@ -431,7 +431,7 @@ class Hashed(_coconut.typing.Generic[_coconut_typevar_A_0]):  #71 (line in Cocon
         return _coconut_tail_call_of(_mix)(salt, self._hash)  #88 (line in Coconut source)
 
 
-    def __toList__(self) -> T.List[_coconut_typevar_A_0]:  #90 (line in Coconut source)
+    def __toList__(self) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #90 (line in Coconut source)
         return [self._value,]  #90 (line in Coconut source)
 
 

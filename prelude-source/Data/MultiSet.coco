@@ -68,7 +68,7 @@ data MultiSet[A](occurs: T.Any):
     def __showsPrec__(self, d: int) -> ShowS =
         showParen(d > 10, showsPrec(11, toOccurList(self)) ..> showString("fromOccurList "))
 
-    def __toList__(self) -> T.List[A] = list(self)
+    def __toList__(self) -> A[] = list(self)
 
     def __mappend__(self, other: MultiSet[A]) -> MultiSet[A] = union(self, other)
 

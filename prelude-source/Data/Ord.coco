@@ -39,6 +39,8 @@ data Down[A](getDown: A) from Wrapper:
     -- reverses the ordering of the wrapped value; e.g. sortOn(Down, xs)
     --  sorts xs in descending order
     """
+    __record_syntax__ = False
+
     def __lt__(self, other: Down[A]) -> bool = other.getDown < self.getDown  # type: ignore
 
     def __fmap__[B](self, func: A -> B) -> Down[B] = Down(func(self.getDown))

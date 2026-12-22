@@ -17,6 +17,8 @@ data Backwards(forwards) from Wrapper:
     -- the same Functor as f, but its <*> runs the right side's effects
     --  first; it's Foldable and Traversable like f
     """
+    __record_syntax__ = False
+
     def __fmap__(self, func: T.Any) -> Backwards = Backwards(fmap(func, self.forwards))
 
     @classmethod

@@ -1,0 +1,63 @@
+"""
+Base class for Applicatives that do arithmetic on their results, which in
+Haskell have an instance (Num a) => Num (f a).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2
+
+
+class LiftedNum:
+    """
+    x + y is liftA2((+), x, y), and the same goes for the other operators; if
+    y isn't in the Applicative, it's a constant, as a literal is in Haskell.
+    """
+    __slots__ = ()
+
+    def __init_subclass__(cls, **kwargs: T.Any) -> None:
+        super().__init_subclass__(**kwargs)
+        # a data type defines the operators that tuple has itself, to turn them off, which hides a base class's
+        ("__add__", "__radd__", "__mul__", "__rmul__") |> map$(
+            name => setattr(cls, name, LiftedNum.__dict__[name])
+        ) |> consume  # NOQA (each data type gets its own copies)
+
+    def _with(self, op: T.Any, other: T.Any, flipped: bool = False) -> T.Any = (
+        liftA2(op, self, other) if other `isinstance` LiftedNum
+        else self |> fmap$(x => op(other, x) if flipped else op(x, other))
+    )
+
+    def __add__(self, other: T.Any) -> T.Any = self._with((+), other)
+
+    def __radd__(self, other: T.Any) -> T.Any = self._with((+), other, True)
+
+    def __sub__(self, other: T.Any) -> T.Any = self._with((-), other)
+
+    def __rsub__(self, other: T.Any) -> T.Any = self._with((-), other, True)
+
+    def __mul__(self, other: T.Any) -> T.Any = self._with((*), other)
+
+    def __rmul__(self, other: T.Any) -> T.Any = self._with((*), other, True)
+
+    def __truediv__(self, other: T.Any) -> T.Any = self._with((/), other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Any = self._with((/), other, True)
+
+    def __floordiv__(self, other: T.Any) -> T.Any = self._with((//), other)
+
+    def __rfloordiv__(self, other: T.Any) -> T.Any = self._with((//), other, True)
+
+    def __mod__(self, other: T.Any) -> T.Any = self._with((%), other)
+
+    def __rmod__(self, other: T.Any) -> T.Any = self._with((%), other, True)
+
+    def __pow__(self, other: T.Any) -> T.Any = self._with((**), other)
+
+    def __rpow__(self, other: T.Any) -> T.Any = self._with((**), other, True)
+
+    def __neg__(self) -> T.Any = self |> fmap$(x => -x)
+
+    def __abs__(self) -> T.Any = self |> fmap$(abs)
+
+
+__all__ = ["LiftedNum"]

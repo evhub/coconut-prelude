@@ -41,6 +41,7 @@ from prelude.Data.Binary.Get import (
     getWord8,
     getInt32be,
     getInt64be,
+    getWord64be,
     getByteString,
     runGet,
     runGetOrFail,
@@ -53,14 +54,17 @@ from prelude.Data.Binary.Put import (
     putWord8,
     putInt32be,
     putInt64be,
+    putWord64be,
     putByteString,
     putBuilder,
     runPut,
 )
 from prelude.Data.ByteString.Builder import _fixed
+from prelude.Data.Fixed import Fixed
 from prelude.Data.Int import FixedInt
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Sequence import Seq
+from prelude.Numeric.Natural import Natural
 import prelude.Data.ByteString as _B
 
 
@@ -106,6 +110,10 @@ case def _put_as:
         putWord8(1) `_then` putWord8(1 if x > 0 else 0xff) `_then` _put_bytes(
             abs(x).to_bytes((x.bit_length() + 7) // 8, "little")
         )
+    case(_, origin, _, x if origin `_is_class` Natural and x < 2**64) = putWord8(0) `_then` putWord64be(int(x))
+    case(_, origin, _, x if origin `_is_class` Natural) =
+        putWord8(1) `_then` _put_bytes(int(x).to_bytes((x.bit_length() + 7) // 8, "little"))
+    case(fmt, origin, _, x if origin `_is_class` Fixed) = _put(fmt, x.__fromEnum__())
     case(fmt, ==float, _, x) = fmt.put_float(x)
     case(_, ==str, _, x) = _put_bytes(x.encode("utf-8"))
     case(_, origin, _, x if origin `_is_class` (bytes, bytearray)) = _put_bytes(bytes(x))
@@ -215,6 +223,10 @@ case def _get_as:
         _get_int(origin._bits // 8, "big", origin._signed).__fmap__(origin)
     case(_, ==bool, _) = getWord8.__bind__(_get_bool)
     case(_, ==int, _) = getWord8.__bind__(_get_integer)
+    case(_, origin, _ if origin `_is_class` Natural) = getWord8.__bind__(tag =>
+        getWord64be if tag == 0 else _get_bytes.__fmap__(int.from_bytes$(?, "little"))
+    ).__fmap__(origin)
+    case(fmt, origin, _ if origin `_is_class` Fixed) = _get(fmt, int).__fmap__(origin.MkFixed)
     case(fmt, ==float, _) = fmt.get_float
     case(_, ==str, _) = _get_bytes.__fmap__(.decode("utf-8"))
     case(_, origin, _ if origin `_is_class` (bytes, bytearray)) = _get_bytes.__fmap__(origin)

@@ -5,7 +5,7 @@ import pytest
 from prelude import (
     IO, Just, nothing, Left, Right, \fmap, mapM, mappend, mconcat, mempty, minimum, maximum, traverse, unIO,
 )
-from prelude.base.types import NonTermination
+from prelude.base.types import Maybe, NonTermination
 from prelude.Control.Applicative import some, many
 from prelude.Text.ParserCombinators.ReadP import readP_to_S, char
 import prelude.Data.List.NonEmpty as NE
@@ -256,3 +256,10 @@ def test_dict_views_are_lists() -> None:
     assert fmap((.+1), ages.values()) == [37, 42]
     assert unIO(mapM(n => IO(() => n + 1), ages.values())) == [37, 42]
     assert traverse(name => Just(len(name)), ages.keys()) == Just([3, 4])
+
+
+def test_covariance() -> None:
+    # (pyright checks these: a Maybe or a Tree of a subtype is one of the type)
+    xs: Maybe[bool] = Just(True)
+    ys: Maybe[int] = xs
+    assert ys == Just(1)

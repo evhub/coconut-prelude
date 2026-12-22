@@ -4,6 +4,7 @@ Floating, RealFrac, and RealFloat.
 """
 
 import typing as T
+import builtins as _builtins
 import sys as _sys
 import math as _math
 from abc import abstractmethod as _abstractmethod
@@ -34,7 +35,11 @@ from math import (
 
 
 # Python's round, before we shadow it
+from prelude.util import or_builtin
+
+
 _round: T.Any = round
+_abs: T.Any = abs
 
 
 # Numeric types:
@@ -104,15 +109,16 @@ def negate[N <: Num](x: N) -> N =
 def \abs[N <: Num](x: N) -> N =
     """
     abs :: Num a => a -> a
+    -- (Haskell's abs of a complex number is complex too)
     """
-    -x if x < 0 else x  # type: ignore
+    complex(_abs(x)) if x `isinstance` complex else -x if x < 0 else x  # type: ignore
 
 
 def signum[N <: Real](x: N) -> N =
     """
     signum :: Num a => a -> a
     """
-    type(x)((x > 0) - (x < 0)) if not isNaN(x) else x  # type: ignore
+    (x / _abs(x) if x else x) if x `isinstance` complex else type(x)((x > 0) - (x < 0)) if not isNaN(x) else x  # type: ignore
 
 
 def fromInteger(x: int) -> int =
@@ -319,10 +325,12 @@ def properFraction(x: RealFrac) -> (int; RealFrac) =
         n = truncate(x)
 
 
+@or_builtin(_builtins.round)
 def \round(x: RealFrac) -> int =
     """
     round :: (RealFrac a, Integral b) => a -> b
     -- round to the nearest integer, rounding halves to even, as in Haskell
+    --  (given a number of digits as well, this is Python's round)
     """
     _round(x)
 

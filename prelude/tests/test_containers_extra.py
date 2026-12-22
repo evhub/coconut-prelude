@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf901860d
+# __coconut_hash__ = 0x56fb3cc8
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_containers_extra.coco by the Coconut compiler; edit that file rather than this one.
@@ -302,7 +302,7 @@ def test_Sequence() -> None:  #131 (line in Coconut source)
     assert Q.fromFunction(3, (_coconut_complex_partial(_coconut.operator.pow, {1: 2}, 2, ()))) == Q.Seq(0, 1, 4)  #163 (line in Coconut source)
     assert Q.unfoldr(lambda n: Just((n, n - 1)) if n else nothing, 3) == Q.Seq(3, 2, 1)  #164 (line in Coconut source)
 # class instances
-    assert fmap(str, s) == Q.Seq("3", "1", "2") and sum(s) == 6 and toList(s) == (3, 1, 2)  #166 (line in Coconut source)
+    assert fmap(str, s) == Q.Seq("3", "1", "2") and sum(s) == 6 and toList(s) == [3, 1, 2]  #166 (line in Coconut source)
     assert traverse(Just, s) == Just(s) and ((_coconut_op_U3e_U3e_U3e_U3d)(s, (lambda x: Q.replicate(x, x)))) == Q.Seq(3, 3, 3, 1, 2, 2)  # type: ignore  #167 (line in Coconut source)
     assert Q.traverseWithIndex(lambda i, x: Just(i + x), s) == Just(Q.Seq(3, 2, 4))  #168 (line in Coconut source)
     assert ((_coconut_op_U3c_U7c_U3e)(Q.empty, s)) == s  # type: ignore  #169 (line in Coconut source)

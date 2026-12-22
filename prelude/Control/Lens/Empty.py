@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb8564747
+# __coconut_hash__ = 0xa6cf96d8
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Control/Lens/Empty.coco by the Coconut compiler; edit that file rather than this one.
@@ -87,10 +87,10 @@ else:  #5 (line in Coconut source)
         T = _coconut.typing  #5 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
-from collections.abc import Sized as _Sized  #6 (line in Coconut source)
 
-from prelude.base.classes import mempty  #8 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #8 (line in Coconut source)
+from prelude.base.classes import mempty  #7 (line in Coconut source)
+from prelude.base.classes import asTypeOf  #7 (line in Coconut source)
+from prelude.base.foldable import is_finite  #8 (line in Coconut source)
 from prelude.base.types import Just  #9 (line in Coconut source)
 from prelude.base.types import nothing  #9 (line in Coconut source)
 from prelude.base.types import Nothing  #9 (line in Coconut source)
@@ -147,14 +147,16 @@ else:  #14 (line in Coconut source)
                 s = _coconut_sentinel  #18 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("s" in _coconut_match_kwargs)):  #18 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("s")  #18 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_4, _Sized):  #18 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_4  #18 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #18 (line in Coconut source)
-                        _coconut_match_check_0 = True  #18 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_match_temp_4  #18 (line in Coconut source)
+                if not _coconut_match_kwargs:  #18 (line in Coconut source)
+                    _coconut_match_check_0 = True  #18 (line in Coconut source)
             if _coconut_match_check_0:  #18 (line in Coconut source)
                 s = _coconut_match_set_name_s  #18 (line in Coconut source)
+                if is_finite(s):  #18 (line in Coconut source)
 
-                return len(s) == 0  #18 (line in Coconut source)
+                    return len(s) == 0  #18 (line in Coconut source)
+                else:  #18 (line in Coconut source)
+                    _coconut_match_check_0 = False  #18 (line in Coconut source)
 
         if not _coconut_match_check_0:  #19 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #19 (line in Coconut source)

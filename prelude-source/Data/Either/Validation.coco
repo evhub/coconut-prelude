@@ -62,7 +62,7 @@ union Validation[E, A]:
             case(Success(x), _, g) = Success(g(x))
 
         case def __toList__:
-            type(self) -> T.List[A]
+            type(self) -> A[]
             case(Success(x)) = [x]
             case(Failure(_)) = []
 
