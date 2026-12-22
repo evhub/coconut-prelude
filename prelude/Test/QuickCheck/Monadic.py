@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5df372a1
+# __coconut_hash__ = 0x63d5a0af
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../prelude-source/Test/QuickCheck/Monadic.coco by the Coconut compiler; edit that file rather than this one.
@@ -104,6 +104,7 @@ from prelude.base.classes import fmap  #19 (line in Coconut source)
 from prelude.base.classes import Monadic  #19 (line in Coconut source)
 from prelude.base.classes import pure  #19 (line in Coconut source)
 from prelude.base.classes import bind  #19 (line in Coconut source)
+from prelude.base.classes import asActionOf  #19 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #19 (line in Coconut source)
 from prelude.base.types import Unit  #20 (line in Coconut source)
 from prelude.base.io import IO  #21 (line in Coconut source)
@@ -203,7 +204,7 @@ def asPropertyM(m: PropertyM[_coconut_typevar_A_1]) -> PropertyM[_coconut_typeva
     asPropertyM :: PropertyM m a -> PropertyM m a
     -- resolves placeholders like pure(x) and lift(m) to PropertyM
     """  #64 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, PropertyM.__pure__(None))  #65 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, PropertyM.__pure__(None))  #65 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asPropertyM)  #60 (line in Coconut source)

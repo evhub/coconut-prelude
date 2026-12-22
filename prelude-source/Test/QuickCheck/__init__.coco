@@ -34,7 +34,7 @@ import collections.abc as _abc
 
 from prelude.base.instances import defines, method
 from prelude.util import type_parts, field_types, _union_variants
-from prelude.base.classes import Monadic, asTypeOf, \fmap
+from prelude.base.classes import Monadic, asActionOf, \fmap
 from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right, maybe
 from prelude.base.show import show
 from prelude.base.io import IO, unIO
@@ -67,7 +67,7 @@ def asGen[A](g: Gen[A]) -> Gen[A] =
     asGen :: Gen a -> Gen a
     -- resolves placeholders like pure(x) to Gen
     """
-    g `asTypeOf` Gen.__pure__(None)
+    g `asActionOf` Gen.__pure__(None)
 
 
 def choose(bounds: (T.Any; T.Any)) -> Gen[T.Any] =

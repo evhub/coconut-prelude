@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf0ff8bc
+# __coconut_hash__ = 0x29105da1
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/base/trampoline.coco by the Coconut compiler; edit that file rather than this one.
@@ -276,21 +276,23 @@ def advance(m: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.t
                     _coconut.match_unhandled(_coconut_case_match_to_1)  #66 (line in Coconut source)
 
         result, new_state = step(m[0], state)  #69 (line in Coconut source)
-        if not conts:  #70 (line in Coconut source)
-            return (result, new_state)  #71 (line in Coconut source)
-        next_cont, rest = conts  #72 (line in Coconut source)
-        next_m = next_cont(result)  #73 (line in Coconut source)
-        if not (isinstance)(next_m, (type(m), Pure)):  #74 (line in Coconut source)
-            return (Stopped(next_m, rest), new_state)  #75 (line in Coconut source)
-        try:  #76 (line in Coconut source)
-            _coconut_tre_check_0 = advance is _coconut_recursive_func_1  #76 (line in Coconut source)
-        except _coconut.NameError:  #76 (line in Coconut source)
-            _coconut_tre_check_0 = False  #76 (line in Coconut source)
-        if _coconut_tre_check_0:  #76 (line in Coconut source)
-            (m, step, state, conts,) = ((asTypeOf)(next_m, m), step, new_state, rest,)  #76 (line in Coconut source)
-            continue  #76 (line in Coconut source)
-        else:  #76 (line in Coconut source)
-            return _coconut_tail_call_of(advance)((asTypeOf)(next_m, m), step, new_state, rest)  #76 (line in Coconut source)
+        if (isinstance)(result, Stopped):  #70 (line in Coconut source)
+            return (Stopped(result.resume(), conts), new_state)  #71 (line in Coconut source)
+        if not conts:  #72 (line in Coconut source)
+            return (result, new_state)  #73 (line in Coconut source)
+        next_cont, rest = conts  #74 (line in Coconut source)
+        next_m = next_cont(result)  #75 (line in Coconut source)
+        if not (isinstance)(next_m, (type(m), Pure)):  #76 (line in Coconut source)
+            return (Stopped(next_m, rest), new_state)  #77 (line in Coconut source)
+        try:  #78 (line in Coconut source)
+            _coconut_tre_check_0 = advance is _coconut_recursive_func_1  #78 (line in Coconut source)
+        except _coconut.NameError:  #78 (line in Coconut source)
+            _coconut_tre_check_0 = False  #78 (line in Coconut source)
+        if _coconut_tre_check_0:  #78 (line in Coconut source)
+            (m, step, state, conts,) = ((asTypeOf)(next_m, m), step, new_state, rest,)  #78 (line in Coconut source)
+            continue  #78 (line in Coconut source)
+        else:  #78 (line in Coconut source)
+            return _coconut_tail_call_of(advance)((asTypeOf)(next_m, m), step, new_state, rest)  #78 (line in Coconut source)
         return None  #54 (line in Coconut source)
 
 
@@ -299,16 +301,16 @@ _coconut_recursive_func_1 = advance  #54 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(advance)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #79 (line in Coconut source)
-def resumed(result: T.Any) -> T.Any:  #79 (line in Coconut source)
-    """What's left after advance, as an action."""  #80 (line in Coconut source)
-    from prelude.base.classes import pure  #81 (line in Coconut source)
-    if (isinstance)(result, Stopped):  #82 (line in Coconut source)
-        return _coconut_tail_call_of(result.resume)()  #82 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(result)  #82 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def resumed(result: T.Any) -> T.Any:  #81 (line in Coconut source)
+    """What's left after advance, as an action."""  #82 (line in Coconut source)
+    from prelude.base.classes import pure  #83 (line in Coconut source)
+    if (isinstance)(result, Stopped):  #84 (line in Coconut source)
+        return _coconut_tail_call_of(result.resume)()  #84 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(result)  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(resumed)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resumed)  #81 (line in Coconut source)
 
 
-__all__ = ["Bind", "drive", "Stopped", "go_on", "advance", "resumed"]  #85 (line in Coconut source)
+__all__ = ["Bind", "drive", "Stopped", "go_on", "advance", "resumed"]  #87 (line in Coconut source)

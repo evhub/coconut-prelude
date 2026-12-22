@@ -5,7 +5,7 @@ ReaderT, WriterT, and StateT over an inner monad.
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, mappend, mempty, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, mappend, mempty, Pure
 from prelude.base.trampoline import Bind
 from prelude.base.types import Maybe, Just
 from prelude.Data.Functor.Identity import runIdentity
@@ -71,7 +71,7 @@ def asRWST(m: T.Any) -> RWST =
     asRWST :: RWST r w s m a -> RWST r w s m a
     -- resolves placeholders like pure(x) and lift(m) to RWST
     """
-    m `asTypeOf` _nullRWST
+    m `asActionOf` _nullRWST
 
 
 def _run(m: RWST, r: T.Any, s: T.Any, w: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:

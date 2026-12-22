@@ -67,6 +67,8 @@ def advance(
         case Bind(inner, cont):
             return advance(inner, step, state, (cont, conts))
     result, new_state = step(m[0], state)
+    if result `isinstance` Stopped:
+        return (Stopped(result.resume(), conts), new_state)
     if not conts:
         return (result, new_state)
     next_cont, rest = conts

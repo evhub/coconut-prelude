@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xac67ba39
+# __coconut_hash__ = 0x1d66e431
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../prelude-source/Test/QuickCheck/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -122,7 +122,7 @@ from prelude.util import type_parts  #36 (line in Coconut source)
 from prelude.util import field_types  #36 (line in Coconut source)
 from prelude.util import _union_variants  #36 (line in Coconut source)
 from prelude.base.classes import Monadic  #37 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #37 (line in Coconut source)
+from prelude.base.classes import asActionOf  #37 (line in Coconut source)
 from prelude.base.classes import fmap  #37 (line in Coconut source)
 from prelude.base.types import Unit  #38 (line in Coconut source)
 from prelude.base.types import Maybe  #38 (line in Coconut source)
@@ -210,7 +210,7 @@ def asGen(g: Gen[_coconut_typevar_A_1]) -> Gen[_coconut_typevar_A_1]:  #65 (line
     asGen :: Gen a -> Gen a
     -- resolves placeholders like pure(x) to Gen
     """  #69 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(g, Gen.__pure__(None))  #70 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(g, Gen.__pure__(None))  #70 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asGen)  #65 (line in Coconut source)

@@ -17,7 +17,7 @@ of what allocates it. release frees one early.
 import typing as T
 
 from prelude.base.instances import defines, method
-from prelude.base.classes import ByType, Monadic, asTypeOf, bind, noInstance, pure, liftIO, seqM, \fmap
+from prelude.base.classes import ByType, Monadic, asActionOf, bind, noInstance, pure, liftIO, seqM, \fmap
 from prelude.base.io import IO, unIO
 from prelude.base.types import Maybe, Just, Nothing, maybe, nothing, Either, Left, Unit
 from prelude.Control.Concurrent import forkIO
@@ -132,7 +132,7 @@ def asResourceT(m: T.Any) -> ResourceT =
     asResourceT :: ResourceT m a -> ResourceT m a
     -- resolves placeholders like pure(x), lift(m), and allocate(...) to ResourceT
     """
-    m `asTypeOf` _nullResourceT
+    m `asActionOf` _nullResourceT
 
 
 _nullResourceT: ResourceT = ResourceT.__pure__(None)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd217d9a
+# __coconut_hash__ = 0x44e09010
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../prelude-source/Control/Monad/Accum.coco by the Coconut compiler; edit that file rather than this one.
@@ -97,10 +97,10 @@ else:  #11 (line in Coconut source)
 from prelude.base.instances import defines  #13 (line in Coconut source)
 from prelude.base.instances import method  #13 (line in Coconut source)
 from prelude.base.classes import fmap  #14 (line in Coconut source)
-from prelude.base.classes import bind  #14 (line in Coconut source)
 from prelude.base.classes import mempty  #14 (line in Coconut source)
 from prelude.base.classes import Polymorphic  #14 (line in Coconut source)
 from prelude.base.classes import Deferred  #14 (line in Coconut source)
+from prelude.base.classes import DeferredBind  #14 (line in Coconut source)
 from prelude.base.classes import noInstance  #14 (line in Coconut source)
 from prelude.Control.Monad.Trans.Accum import Accum  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
 from prelude.Control.Monad.Trans.Accum import runAccum  # NOQA (re-exported, as mtl does)  #15 (line in Coconut source)
@@ -250,7 +250,7 @@ class AccumOp(_coconut.collections.namedtuple("AccumOp", ('func',)), Polymorphic
 
     @_coconut_tco  #55 (line in Coconut source)
     def __bind__(self, func: T.Any) -> T.Any:  #55 (line in Coconut source)
-        return _coconut_tail_call_of(Deferred)(self, _coconut_complex_partial(bind, {1: func}, 2, ()))  #55 (line in Coconut source)
+        return _coconut_tail_call_of(DeferredBind)(self, func)  #55 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #57 (line in Coconut source)

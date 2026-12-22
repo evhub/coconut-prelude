@@ -18,6 +18,7 @@ import typing as T
 from prelude.base.instances import defines, method
 from prelude.base.types import Either, Left, Right, Just, Nothing, nothing, either
 from prelude.base.classes import (
+    Generalizable,
     \fmap,
     pure,
     bind,
@@ -95,6 +96,7 @@ case def catchError:
     case(m `isinstance` Polymorphic, handler) = Deferred(m, catchError$(?, handler))
     case(m, handler if m `defines` "__catchError__") = method(m, "__catchError__")(handler)
     case(m, handler if m `defines` "__controlT__") = _lift_catch(m, catchError, m, handler)
+    case(m `isinstance` Generalizable, handler) = catchError(m.generalize(), handler)
     case(Left(err), handler) = handler(err)
     case(Nothing(), handler) = handler(())
     case(m `isinstance` (Right, Just), _) = m

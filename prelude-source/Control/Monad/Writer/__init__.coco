@@ -4,7 +4,8 @@ Control.Monad.Writer: the Writer monad, which accumulates a Monoid output.
 
 import typing as T
 
-from prelude.base.classes import Generalizable, Monadic, Polymorphic, Pure, bind, mappend, mempty
+import prelude.Control.Monad.Writer.Class as _class
+from prelude.base.classes import Generalizable, asActionOf, Monadic, Polymorphic, Pure, bind, mappend, mempty
 from prelude.base.instances import defines
 from prelude.base.types import Unit
 from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, execWriterT, mapWriterT, writerT  # NOQA (re-exported, as mtl does)
@@ -26,7 +27,7 @@ data Writer[W, A](runWriter: (A; W)) from Monadic[A], Generalizable:
     def __bind__[B](self, func: A -> Writer[W, B]) -> Writer[W, B]:
         a, w1 = self.runWriter
         next_m: T.Any = func(a)
-        if next_m `isinstance` Polymorphic and not next_m `isinstance` Pure or next_m `defines` "__lift__":
+        if not next_m `isinstance` (Writer, Pure) and (next_m `isinstance` Polymorphic or next_m `defines` "__bind__"):
             # a do block whose first action is of Writer, but which is in a transformer
             return self.generalize() `bind` (_ => next_m)
         b, w2 = asWriter(next_m).runWriter
@@ -36,8 +37,7 @@ data Writer[W, A](runWriter: (A; W)) from Monadic[A], Generalizable:
     def __writer__(aw: (T.Any; T.Any)) -> Writer = Writer(aw)
 
     def generalize(self) -> T.Any =
-        from prelude.Control.Monad.Writer.Class import writer as any_writer
-        any_writer(runWriter(self))
+        _class.writer(self.runWriter)
 
     def __listen__(self) -> Writer = listen(self)
 
@@ -49,8 +49,7 @@ def asWriter(m: T.Any) -> Writer =
     asWriter :: Writer w a -> Writer w a
     -- resolves placeholders like pure(x) to Writer
     """
-    from prelude.base.classes import asTypeOf
-    m `asTypeOf` Writer((None, mempty))
+    m `asActionOf` Writer((None, mempty))
 
 
 def runWriter[W, A](m: Writer[W, A]) -> (A; W) =
@@ -81,28 +80,34 @@ def tell[W](w: W) -> Writer[W, Unit] =
     Writer(((), w))
 
 
-def listen[W, A](m: Writer[W, A]) -> Writer[W, (A; W)] =
+case def listen[W, A]:
     """
-    listen :: Writer w a -> Writer w (a, w)
+    listen :: MonadWriter w m => m a -> m (a, w)
     """
-    Writer(((a, w), w)) where:
-        a, w = runWriter(m)
+    type(m: Writer[W, A]) -> Writer[W, (A; W)]
+    type(m: T.Any) -> T.Any
+    case(Writer((a, w))) = Writer(((a, w), w))
+    case(m) = _class.listen(m)
 
 
-def listens[W, A, B](func: W -> B, m: Writer[W, A]) -> Writer[W, (A; B)] =
+case def listens[W, A, B]:
     """
-    listens :: (w -> b) -> Writer w a -> Writer w (a, b)
+    listens :: MonadWriter w m => (w -> b) -> m a -> m (a, b)
     """
-    Writer(((a, func(w)), w)) where:
-        a, w = runWriter(m)
+    type(func: W -> B, m: Writer[W, A]) -> Writer[W, (A; B)]
+    type(func: T.Any -> T.Any, m: T.Any) -> T.Any
+    case(func, Writer((a, w))) = Writer(((a, func(w)), w))
+    case(func, m) = _class.listens(func, m)
 
 
-def pass_[W, A](m: Writer[W, (A; W -> W)]) -> Writer[W, A] =
+case def pass_[W, A]:
     """
-    pass :: Writer w (a, w -> w) -> Writer w a
+    pass :: MonadWriter w m => m (a, w -> w) -> m a
     """
-    Writer((a, f(w))) where:
-        (a, f), w = runWriter(m)
+    type(m: Writer[W, (A; W -> W)]) -> Writer[W, A]
+    type(m: T.Any) -> T.Any
+    case(Writer(((a, f), w))) = Writer((a, f(w)))
+    case(m) = _class.pass_(m)
 
 
 def mapWriter[W, V, A, B](func: (A; W) -> (B; V), m: Writer[W, A]) -> Writer[V, B] =
@@ -112,12 +117,14 @@ def mapWriter[W, V, A, B](func: (A; W) -> (B; V), m: Writer[W, A]) -> Writer[V, 
     Writer(func(runWriter(m)))
 
 
-def censor[W, A](func: W -> W, m: Writer[W, A]) -> Writer[W, A] =
+case def censor[W, A]:
     """
-    censor :: (w -> w) -> Writer w a -> Writer w a
+    censor :: MonadWriter w m => (w -> w) -> m a -> m a
     """
-    Writer((a, func(w))) where:
-        a, w = runWriter(m)
+    type(func: W -> W, m: Writer[W, A]) -> Writer[W, A]
+    type(func: T.Any -> T.Any, m: T.Any) -> T.Any
+    case(func, Writer((a, w))) = Writer((a, func(w)))
+    case(func, m) = _class.censor(func, m)
 
 
 __all__ = [

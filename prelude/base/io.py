@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x24ed7ce5
+# __coconut_hash__ = 0x73a2375a
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/base/io.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,7 +92,7 @@ import builtins as _builtins  #7 (line in Coconut source)
 import weakref as _weakref  #8 (line in Coconut source)
 
 from prelude.base.classes import Monadic  #10 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #10 (line in Coconut source)
+from prelude.base.classes import asActionOf  #10 (line in Coconut source)
 from prelude.base.classes import mappend  #10 (line in Coconut source)
 from prelude.base.classes import mempty  #10 (line in Coconut source)
 from prelude.base.classes import liftA2  #10 (line in Coconut source)
@@ -214,7 +214,7 @@ def asIO(io: IO[_coconut_typevar_A_1]) -> IO[_coconut_typevar_A_1]:  #62 (line i
     -- asIO(x) is x `asTypeOf` IO(...), which resolves placeholders like
     --  pure(x) to IO
     """  #67 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(io, _nullIO)  #68 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(io, _nullIO)  #68 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asIO)  #62 (line in Coconut source)

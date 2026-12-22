@@ -9,7 +9,7 @@ import weakref as _weakref
 
 from prelude.base.classes import (
     Monadic,
-    asTypeOf,
+    asActionOf,
     mappend,
     mempty,
     liftA2,
@@ -65,7 +65,7 @@ def asIO[A](io: IO[A]) -> IO[A] =
     -- asIO(x) is x `asTypeOf` IO(...), which resolves placeholders like
     --  pure(x) to IO
     """
-    io `asTypeOf` _nullIO
+    io `asActionOf` _nullIO
 
 
 def _run_primitive(func: T.Any, state: T.Any) -> (T.Any; T.Any) =

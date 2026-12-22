@@ -6,7 +6,7 @@ failure (Nothing) to an inner monad.
 import typing as T
 
 from prelude.base.types import Maybe, Just, nothing, Left, Right
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, Pure
 from prelude.base.trampoline import Bind
 from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch, _lift_listen, _lift_pass
 
@@ -57,7 +57,7 @@ def asMaybeT(m: T.Any) -> MaybeT =
     asMaybeT :: MaybeT m a -> MaybeT m a
     -- resolves placeholders like pure(x) and lift(m) to MaybeT
     """
-    m `asTypeOf` _nullMaybeT
+    m `asActionOf` _nullMaybeT
 
 
 def _continue(ma: Maybe[T.Any], next_cont: T.Any, rest: T.Tuple[T.Any, ...]) -> T.Any =

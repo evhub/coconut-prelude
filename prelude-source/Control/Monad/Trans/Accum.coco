@@ -6,7 +6,7 @@ the history, and add appends to it.
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, mappend, mempty, empty, alt, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, mappend, mempty, empty, alt, Pure
 from prelude.base.trampoline import Bind
 from prelude.base.types import Maybe, Just
 from prelude.Data.Functor.Identity import runIdentity
@@ -64,7 +64,7 @@ def asAccumT(m: T.Any) -> AccumT =
     asAccumT :: AccumT w m a -> AccumT w m a
     -- resolves placeholders like pure(x) and lift(m) to AccumT
     """
-    m `asTypeOf` _nullAccumT
+    m `asActionOf` _nullAccumT
 
 
 def _run(m: AccumT, history: T.Any, added: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:

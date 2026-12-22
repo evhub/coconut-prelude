@@ -5,7 +5,7 @@ accumulated Monoid output to an inner monad.
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, mappend, mempty, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, mappend, mempty, Pure
 from prelude.base.trampoline import Bind
 from prelude.base.types import Maybe, Just
 from prelude.Data.Functor.Identity import runIdentity
@@ -61,7 +61,7 @@ def asWriterT(m: T.Any) -> WriterT =
     asWriterT :: WriterT w m a -> WriterT w m a
     -- resolves placeholders like pure(x) and lift(m) to WriterT
     """
-    m `asTypeOf` _nullWriterT
+    m `asActionOf` _nullWriterT
 
 
 def _run(m: WriterT, acc: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:

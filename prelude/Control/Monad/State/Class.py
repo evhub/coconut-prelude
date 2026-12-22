@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9998c482
+# __coconut_hash__ = 0xc3e77782
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/State/Class.coco by the Coconut compiler; edit that file rather than this one.
@@ -98,9 +98,9 @@ else:  #12 (line in Coconut source)
 from prelude.base.instances import defines  #14 (line in Coconut source)
 from prelude.base.instances import method  #14 (line in Coconut source)
 from prelude.base.classes import fmap  #15 (line in Coconut source)
-from prelude.base.classes import bind  #15 (line in Coconut source)
 from prelude.base.classes import Polymorphic  #15 (line in Coconut source)
 from prelude.base.classes import Deferred  #15 (line in Coconut source)
+from prelude.base.classes import DeferredBind  #15 (line in Coconut source)
 
 
 class MonadState(T.Protocol):  #18 (line in Coconut source)
@@ -237,7 +237,7 @@ class StateOp(_coconut.collections.namedtuple("StateOp", ('func',)), Polymorphic
 
     @_coconut_tco  #43 (line in Coconut source)
     def __bind__(self, func: T.Any) -> T.Any:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(Deferred)(self, _coconut_complex_partial(bind, {1: func}, 2, ()))  #43 (line in Coconut source)
+        return _coconut_tail_call_of(DeferredBind)(self, func)  #43 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #45 (line in Coconut source)

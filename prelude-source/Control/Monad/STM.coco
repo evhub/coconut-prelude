@@ -21,7 +21,7 @@ import typing as T
 import threading as _threading
 
 from prelude.base.types import Unit
-from prelude.base.classes import Monadic, asTypeOf, seqM, bind
+from prelude.base.classes import Monadic, asActionOf, seqM, bind
 from prelude.base.trampoline import Bind, drive
 from prelude.base.io import IO
 from prelude.Control.Exception import NestedAtomically, BlockedIndefinitelyOnSTM, _handled_type
@@ -66,7 +66,7 @@ def asSTM[A](stm: STM[A]) -> STM[A] =
     asSTM :: STM a -> STM a
     -- resolves placeholders like pure(x) to STM
     """
-    stm `asTypeOf` retry
+    stm `asActionOf` retry
 
 
 def _step(func: T.Any, log: _Log) -> (T.Any; _Log) =

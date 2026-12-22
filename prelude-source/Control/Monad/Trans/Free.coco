@@ -28,8 +28,8 @@ from prelude.base.classes import (
     join,
     \lift,
     liftIO,
-    asTypeOf,
-    Deferred,
+    asActionOf,
+    DeferredBind,
     Pure as _PurePlaceholder,
 )
 from prelude.base.foldable import traverse
@@ -80,7 +80,7 @@ def asFreeT(m: T.Any) -> FreeT =
     asFreeT :: FreeT f m a -> FreeT f m a
     -- resolves placeholders like pure(x) and lift(m) to FreeT
     """
-    m `asTypeOf` _nullFreeT
+    m `asActionOf` _nullFreeT
 
 
 data _Conts(conts):
@@ -160,7 +160,7 @@ def iterT(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
 
 def _suspended(func: T.Any -> T.Any, x: T.Any) -> T.Any =
     """func(x), as an action that only calls func once it runs in some monad."""
-    Deferred(pure(x), bind$(?, func))
+    DeferredBind(pure(x), func)
 
 
 def _over(step_action: T.Any, on_pure: T.Any -> T.Any, on_free: T.Any -> T.Any) -> T.Any =

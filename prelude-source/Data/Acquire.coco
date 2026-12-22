@@ -16,7 +16,7 @@ An Acquire can also be used in a ResourceT, with allocateAcquire.
 
 import typing as T
 
-from prelude.base.classes import Monadic, asTypeOf, pure, seqM
+from prelude.base.classes import Monadic, asActionOf, pure, seqM
 from prelude.base.io import IO
 from prelude.base.types import Unit
 from prelude.Control.Exception import catch, finally_, mask, throwIO
@@ -67,7 +67,7 @@ def asAcquire(a: T.Any) -> Acquire[T.Any] =
     asAcquire :: Acquire a -> Acquire a
     -- resolves placeholders like pure(x) to Acquire
     """
-    a `asTypeOf` _nullAcquire
+    a `asActionOf` _nullAcquire
 
 
 def _nothing_to_free(_: ReleaseType) -> IO[Unit] = IO.__pure__(())

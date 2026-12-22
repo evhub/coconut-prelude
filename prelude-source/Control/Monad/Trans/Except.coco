@@ -6,7 +6,7 @@ exceptions (Left) to an inner monad.
 import typing as T
 
 from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, Pure
 from prelude.base.trampoline import Bind
 from prelude.Data.Functor.Identity import runIdentity
 from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_listen, _lift_pass
@@ -62,7 +62,7 @@ def asExceptT(m: T.Any) -> ExceptT =
     asExceptT :: ExceptT e m a -> ExceptT e m a
     -- resolves placeholders like pure(x) and lift(m) to ExceptT
     """
-    m `asTypeOf` _nullExceptT
+    m `asActionOf` _nullExceptT
 
 
 def _continue(ea: Either[T.Any, T.Any], next_cont: T.Any, rest: T.Tuple[T.Any, ...]) -> T.Any =

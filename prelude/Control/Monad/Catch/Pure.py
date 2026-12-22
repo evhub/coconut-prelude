@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7375d65e
+# __coconut_hash__ = 0xc649a14c
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Catch/Pure.coco by the Coconut compiler; edit that file rather than this one.
@@ -93,7 +93,7 @@ else:  #7 (line in Coconut source)
 import prelude.Control.Monad.Catch as _Catch  #9 (line in Coconut source)
 from prelude.Control.Monad.Catch import *  # NOQA (re-exported)  #10 (line in Coconut source)
 from prelude.base.classes import Monadic  #11 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #11 (line in Coconut source)
+from prelude.base.classes import asActionOf  #11 (line in Coconut source)
 from prelude.base.classes import liftIO  #11 (line in Coconut source)
 from prelude.base.types import Either  #12 (line in Coconut source)
 from prelude.base.types import Maybe  #12 (line in Coconut source)
@@ -200,7 +200,7 @@ def asCatchT(m: T.Any) -> CatchT:  #59 (line in Coconut source)
     asCatchT :: CatchT m a -> CatchT m a
     -- resolves placeholders like pure(x) and lift(m) to CatchT
     """  #63 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, CatchT.__pure__(None))  #64 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, CatchT.__pure__(None))  #64 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asCatchT)  #59 (line in Coconut source)

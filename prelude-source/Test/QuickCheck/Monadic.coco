@@ -16,7 +16,7 @@ random values (pick), preconditions (pre), and assertions (assert_):
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, pure, bind, asTypeOf
+from prelude.base.classes import \fmap, Monadic, pure, bind, asActionOf, asTypeOf
 from prelude.base.types import Unit
 from prelude.base.io import IO, unIO
 from prelude.Control.Monad.ST import runST
@@ -62,7 +62,7 @@ def asPropertyM[A](m: PropertyM[A]) -> PropertyM[A] =
     asPropertyM :: PropertyM m a -> PropertyM m a
     -- resolves placeholders like pure(x) and lift(m) to PropertyM
     """
-    m `asTypeOf` PropertyM.__pure__(None)
+    m `asActionOf` PropertyM.__pure__(None)
 
 
 def run(m: T.Any) -> PropertyM[T.Any] =

@@ -8,7 +8,7 @@ import typing as T
 
 import prelude.Control.Monad.Catch as _Catch
 from prelude.Control.Monad.Catch import *  # NOQA (re-exported)
-from prelude.base.classes import Monadic, asTypeOf, liftIO
+from prelude.base.classes import Monadic, asActionOf, liftIO
 from prelude.base.types import Either, Maybe
 from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT, throwE, catchE
 from prelude.Data.Functor.Identity import runIdentity
@@ -61,7 +61,7 @@ def asCatchT(m: T.Any) -> CatchT =
     asCatchT :: CatchT m a -> CatchT m a
     -- resolves placeholders like pure(x) and lift(m) to CatchT
     """
-    m `asTypeOf` CatchT.__pure__(None)
+    m `asActionOf` CatchT.__pure__(None)
 
 
 def runCatchT(m: T.Any) -> T.Any =

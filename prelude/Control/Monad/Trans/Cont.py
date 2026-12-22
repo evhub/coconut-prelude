@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xec1e7ca
+# __coconut_hash__ = 0xd7b2a7e6
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Cont.coco by the Coconut compiler; edit that file rather than this one.
@@ -96,7 +96,7 @@ from prelude.base.classes import Monadic  #11 (line in Coconut source)
 from prelude.base.classes import pure  #11 (line in Coconut source)
 from prelude.base.classes import bind  #11 (line in Coconut source)
 from prelude.base.classes import liftIO  #11 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #11 (line in Coconut source)
+from prelude.base.classes import asActionOf  #11 (line in Coconut source)
 from prelude.base.classes import Pure  #11 (line in Coconut source)
 from prelude.base.trampoline import Bind  #12 (line in Coconut source)
 from prelude.Control.Monad.Reader.Class import ask  #13 (line in Coconut source)
@@ -184,7 +184,7 @@ def asContT(m: T.Any) -> ContT:  #49 (line in Coconut source)
     asContT :: ContT r m a -> ContT r m a
     -- resolves placeholders like pure(x) and lift(m) to ContT
     """  #53 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullContT)  #54 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullContT)  #54 (line in Coconut source)
 
 
 # Continuations are objects whose apply method makes a tail call, which

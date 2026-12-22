@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef5df0bb
+# __coconut_hash__ = 0x1d5de47
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Reader/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,9 +94,11 @@ else:  #9 (line in Coconut source)
 
 from prelude.base.classes import Generalizable  #11 (line in Coconut source)
 from prelude.base.classes import Monadic  #11 (line in Coconut source)
+from prelude.base.classes import asActionOf  #11 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #11 (line in Coconut source)
 from prelude.base.classes import bind  #11 (line in Coconut source)
 from prelude.base.trampoline import Bind  #12 (line in Coconut source)
+from prelude.base.trampoline import Stopped  #12 (line in Coconut source)
 from prelude.base.trampoline import advance  #12 (line in Coconut source)
 from prelude.base.trampoline import drive  #12 (line in Coconut source)
 from prelude.base.trampoline import resumed  #12 (line in Coconut source)
@@ -107,194 +109,445 @@ from prelude.Control.Monad.Trans.Reader import mapReaderT  # NOQA (re-exported, 
 from prelude.Control.Monad.Trans.Reader import withReaderT  # NOQA (re-exported, as mtl does)  #14 (line in Coconut source)
 
 
-_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #17 (line in Coconut source)
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #17 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #26 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #29 (line in Coconut source)
-if TYPE_CHECKING:  #17 (line in Coconut source)
-    class _coconut_data_fields_Reader(_coconut.typing.Tuple['_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
-        __match_args__ = ('action',)  #17 (line in Coconut source)
-        def __new__(cls, action: '_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]'):  #17 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #17 (line in Coconut source)
-        @_coconut.property  #17 (line in Coconut source)
-        def action(self) -> '_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]':  #17 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #17 (line in Coconut source)
-else:  #17 (line in Coconut source)
-    class _coconut_data_fields_Reader(_coconut.typing.NamedTuple("Reader", [("action", '_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]')]), _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
-        __slots__ = ()  #17 (line in Coconut source)
-class Reader(_coconut_data_fields_Reader[_coconut_typevar_R_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], Generalizable, _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_A_0]):  #17 (line in Coconut source)
+@_coconut_tco  #17 (line in Coconut source)
+def _any_local(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #17 (line in Coconut source)
+    from prelude.Control.Monad.Reader.Class import local as any_local  #18 (line in Coconut source)
+    return _coconut_tail_call_of(any_local)(func, m)  #19 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_any_local)  #17 (line in Coconut source)
+
+
+class _Local(_coconut.collections.namedtuple("_Local", ('func', 'm'))):  #22 (line in Coconut source)
+    """The primitive of local(func, m)."""  #23 (line in Coconut source)
+
+
+    __slots__ = ()  #22 (line in Coconut source)
+    _coconut_is_data = True  #22 (line in Coconut source)
+    __match_args__ = ('func', 'm')  #22 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
+    def __eq__(self, other):  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+    def __hash__(self):  #22 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (func, m,) = _coconut.data_field_getters(2)  #22 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
+
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #35 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #38 (line in Coconut source)
+if TYPE_CHECKING:  #26 (line in Coconut source)
+    class _coconut_data_fields_Reader(_coconut.typing.Tuple['_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind, _Local]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_A_0]):  #26 (line in Coconut source)
+        __match_args__ = ('action',)  #26 (line in Coconut source)
+        def __new__(cls, action: '_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind, _Local]'):  #26 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #26 (line in Coconut source)
+        @_coconut.property  #26 (line in Coconut source)
+        def action(self) -> '_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind, _Local]':  #26 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #26 (line in Coconut source)
+else:  #26 (line in Coconut source)
+    class _coconut_data_fields_Reader(_coconut.typing.NamedTuple("Reader", [("action", '_coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind, _Local]')]), _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_A_0]):  #26 (line in Coconut source)
+        __slots__ = ()  #26 (line in Coconut source)
+class Reader(_coconut_data_fields_Reader[_coconut_typevar_R_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], Generalizable, _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_A_0]):  #26 (line in Coconut source)
     """
     newtype Reader r a = Reader {runReader :: r -> a}
     -- Reader(func) wraps a function from an environment to a result; run
     --  it with runReader(m, env)
-    """  #22 (line in Coconut source)
-    __slots__ = ()  #17 (line in Coconut source)
-    _coconut_is_data = True  #17 (line in Coconut source)
-    __match_args__ = ('action',)  #17 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
-    def __eq__(self, other):  #17 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
-    def __hash__(self):  #17 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
-    if not TYPE_CHECKING:  #17 (line in Coconut source)
-        action: _coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]  #17 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #17 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
-
-    @staticmethod  #23 (line in Coconut source)
-    def __pure__(x: T.Any) -> Reader[T.Any, T.Any]:  #24 (line in Coconut source)
-        return Reader(lambda _: x)  #24 (line in Coconut source)
-
-
-    @_coconut_tco  #26 (line in Coconut source)
-    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Reader[_coconut_typevar_R_0, _coconut_typevar_B_0]:  #26 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bind__)(lambda x: Reader(lambda _: func(x)))  #27 (line in Coconut source)
-
-
-    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Reader[_coconut_typevar_R_0, _coconut_typevar_B_1]]) -> Reader[_coconut_typevar_R_0, _coconut_typevar_B_1]:  #29 (line in Coconut source)
-        return Reader(Bind(self, func))  #30 (line in Coconut source)
-
+    """  #31 (line in Coconut source)
+    __slots__ = ()  #26 (line in Coconut source)
+    _coconut_is_data = True  #26 (line in Coconut source)
+    __match_args__ = ('action',)  #26 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
+    def __eq__(self, other):  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+    def __hash__(self):  #26 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
+    if not TYPE_CHECKING:  #26 (line in Coconut source)
+        action: _coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind, _Local]  #26 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
     @staticmethod  #32 (line in Coconut source)
-    def __reader__(func: T.Any) -> Reader:  #33 (line in Coconut source)
-        return Reader(func)  #33 (line in Coconut source)
+    def __pure__(x: T.Any) -> Reader[T.Any, T.Any]:  #33 (line in Coconut source)
+        return Reader(lambda _: x)  #33 (line in Coconut source)
 
 
     @_coconut_tco  #35 (line in Coconut source)
-    def __local__(self, func: T.Any) -> Reader:  #35 (line in Coconut source)
-        return _coconut_tail_call_of(local)(func, self)  #35 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Reader[_coconut_typevar_R_0, _coconut_typevar_B_0]:  #35 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bind__)(lambda x: Reader(lambda _: func(x)))  #36 (line in Coconut source)
 
 
-    @staticmethod  #37 (line in Coconut source)
-    def __mfix__(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T.Any]) -> Reader:  #38 (line in Coconut source)
-        @_coconut_tco  #39 (line in Coconut source)
-        def action(r: T.Any) -> T.Any:  #39 (line in Coconut source)
-            knot = _Knot()  #40 (line in Coconut source)
-            return _coconut_tail_call_of(knot.tie)(runReader(func(knot), r))  #41 (line in Coconut source)
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(action, None, {"T": lambda: T})  #39 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Reader[_coconut_typevar_R_0, _coconut_typevar_B_1]]) -> Reader[_coconut_typevar_R_0, _coconut_typevar_B_1]:  #38 (line in Coconut source)
+        return Reader(Bind(self, func))  #39 (line in Coconut source)
 
 
-        return Reader(action)  #43 (line in Coconut source)
+    @staticmethod  #41 (line in Coconut source)
+    def __reader__(func: T.Any) -> Reader:  #42 (line in Coconut source)
+        return Reader(func)  #42 (line in Coconut source)
 
 
-    @_coconut_tco  #45 (line in Coconut source)
-    def generalize(self) -> T.Any:  #45 (line in Coconut source)
-        from prelude.Control.Monad.Reader.Class import reader as any_reader  #46 (line in Coconut source)
-        return _coconut_tail_call_of((bind))(any_reader(lambda r: advance(self, _run_step, r)[0]), resumed)  #47 (line in Coconut source)
+    def __local__(self, func: T.Any) -> Reader:  #44 (line in Coconut source)
+        return Reader(_Local(func, self))  #44 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #49 (line in Coconut source)
-        return "<Reader>"  #49 (line in Coconut source)
+    @staticmethod  #46 (line in Coconut source)
+    def __mfix__(func: _coconut.typing.Callable[[_coconut.typing.Callable[[], T.Any]], T.Any]) -> Reader:  #47 (line in Coconut source)
+        @_coconut_tco  #48 (line in Coconut source)
+        def action(r: T.Any) -> T.Any:  #48 (line in Coconut source)
+            knot = _Knot()  #49 (line in Coconut source)
+            return _coconut_tail_call_of(knot.tie)(runReader(func(knot), r))  #50 (line in Coconut source)
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(action, None, {"T": lambda: T})  #48 (line in Coconut source)
+
+
+        return Reader(action)  #52 (line in Coconut source)
+
+
+    @_coconut_tco  #54 (line in Coconut source)
+    def generalize(self) -> T.Any:  #54 (line in Coconut source)
+        from prelude.Control.Monad.Reader.Class import reader as any_reader  #55 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(any_reader(lambda r: advance(self, _part_step, r)[0]), resumed)  #56 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #58 (line in Coconut source)
+        return "<Reader>"  #58 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #49 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #58 (line in Coconut source)
 
-_nullReader: Reader = Reader(lambda _: None)  #52 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #52 (line in Coconut source)
+_nullReader: Reader = Reader(lambda _: None)  #61 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #61 (line in Coconut source)
 
 
-@_coconut_tco  #55 (line in Coconut source)
-def asReader(m: T.Any) -> Reader:  #55 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def asReader(m: T.Any) -> Reader:  #64 (line in Coconut source)
     """
     asReader :: Reader r a -> Reader r a
     -- resolves placeholders like pure(x) to Reader
-    """  #59 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullReader)  #60 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullReader)  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asReader)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asReader)  #64 (line in Coconut source)
 
 
-def _run_step(func: T.Any, env: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #63 (line in Coconut source)
-    return (func(env), env)  #63 (line in Coconut source)
+if TYPE_CHECKING:  #72 (line in Coconut source)
+    def _run_step(primitive: T.Any, env: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #72 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #72 (line in Coconut source)
+else:  #72 (line in Coconut source)
+    @_coconut_match_params('1 primitive, env', {"primitive": 'T.Any', "env": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.Any])'})  #72 (line in Coconut source)
+    def _run_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #72 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #72 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #72 (line in Coconut source)
+
+        if TYPE_CHECKING:  #72 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #72 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #72 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #72 (line in Coconut source)
+        if not _coconut_match_check_0:  #74 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #74 (line in Coconut source)
+            if TYPE_CHECKING:  #74 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #74 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_sentinel  #74 (line in Coconut source)
+                _coconut_match_set_name_env = _coconut_sentinel  #74 (line in Coconut source)
+                func = _coconut_sentinel  #74 (line in Coconut source)
+                m = _coconut_sentinel  #74 (line in Coconut source)
+                env = _coconut_sentinel  #74 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("env" in _coconut_match_kwargs)):  #74 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #74 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("env")  #74 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, _Local):  #74 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _Local and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, _Local, '_Local', 2)  #74 (line in Coconut source)
+                    _coconut_match_set_name_env = _coconut_match_temp_1  #74 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #74 (line in Coconut source)
+                        _coconut_match_set_name_func = _coconut_match_temp_2[0]  #74 (line in Coconut source)
+                        _coconut_match_set_name_m = _coconut_match_temp_2[1]  #74 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #74 (line in Coconut source)
+                            _coconut_match_check_0 = True  #74 (line in Coconut source)
+            if _coconut_match_check_0:  #74 (line in Coconut source)
+                func = _coconut_match_set_name_func  #74 (line in Coconut source)
+                m = _coconut_match_set_name_m  #74 (line in Coconut source)
+                env = _coconut_match_set_name_env  #74 (line in Coconut source)
+
+                return (runReader(m, func(env)), env)  #74 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #75 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #75 (line in Coconut source)
+            if TYPE_CHECKING:  #75 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #75 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #75 (line in Coconut source)
+                _coconut_match_set_name_env = _coconut_sentinel  #75 (line in Coconut source)
+                func = _coconut_sentinel  #75 (line in Coconut source)
+                env = _coconut_sentinel  #75 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("env" in _coconut_match_kwargs)):  #75 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #75 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("env")  #75 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_3  #75 (line in Coconut source)
+                _coconut_match_set_name_env = _coconut_match_temp_4  #75 (line in Coconut source)
+                if not _coconut_match_kwargs:  #75 (line in Coconut source)
+                    _coconut_match_check_0 = True  #75 (line in Coconut source)
+            if _coconut_match_check_0:  #75 (line in Coconut source)
+                func = _coconut_match_set_name_func  #75 (line in Coconut source)
+                env = _coconut_match_set_name_env  #75 (line in Coconut source)
+
+                return (func(env), env)  #75 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run_step)  #63 (line in Coconut source)
+
+        if _coconut_match_check_0 is False:  #72 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _run_step:', _coconut_match_args)  #72 (line in Coconut source)
 
 
-_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #66 (line in Coconut source)
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #66 (line in Coconut source)
 
-def reader(func: _coconut.typing.Callable[[_coconut_typevar_R_1], _coconut_typevar_A_1]) -> Reader[_coconut_typevar_R_1, _coconut_typevar_A_1]:  #66 (line in Coconut source)
+
+if TYPE_CHECKING:  #78 (line in Coconut source)
+    def _part_step(primitive: T.Any, env: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #78 (line in Coconut source)
+        """_run_step for advance, where m might go on in some other monad."""  #78 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #78 (line in Coconut source)
+else:  #78 (line in Coconut source)
+    @_coconut_match_params('1 primitive, env', {"primitive": 'T.Any', "env": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.Any])'})  #78 (line in Coconut source)
+    def _part_step(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
+        """_run_step for advance, where m might go on in some other monad."""  #78 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #78 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #78 (line in Coconut source)
+
+        if TYPE_CHECKING:  #78 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #78 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #78 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #78 (line in Coconut source)
+        if not _coconut_match_check_1:  #81 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #81 (line in Coconut source)
+            if TYPE_CHECKING:  #81 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #81 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_sentinel  #81 (line in Coconut source)
+                _coconut_match_set_name_env = _coconut_sentinel  #81 (line in Coconut source)
+                func = _coconut_sentinel  #81 (line in Coconut source)
+                m = _coconut_sentinel  #81 (line in Coconut source)
+                env = _coconut_sentinel  #81 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("env" in _coconut_match_kwargs)):  #81 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0]  #81 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("env")  #81 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, _Local):  #81 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is _Local and _coconut.len(_coconut_match_temp_5) == 2 else _coconut_match_data_fields(_coconut_match_temp_5, _Local, '_Local', 2)  #81 (line in Coconut source)
+                    _coconut_match_set_name_env = _coconut_match_temp_6  #81 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #81 (line in Coconut source)
+                        _coconut_match_set_name_func = _coconut_match_temp_7[0]  #81 (line in Coconut source)
+                        _coconut_match_set_name_m = _coconut_match_temp_7[1]  #81 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #81 (line in Coconut source)
+                            _coconut_match_check_1 = True  #81 (line in Coconut source)
+            if _coconut_match_check_1:  #81 (line in Coconut source)
+                func = _coconut_match_set_name_func  #81 (line in Coconut source)
+                m = _coconut_match_set_name_m  #81 (line in Coconut source)
+                env = _coconut_match_set_name_env  #81 (line in Coconut source)
+
+                result = advance((asTypeOf)(m, _nullReader), _part_step, func(env))[0]  #82 (line in Coconut source)
+                return (Stopped(_any_local(func, result.resume()), ()) if (isinstance)(result, Stopped) else result, env)  #83 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #84 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #84 (line in Coconut source)
+            if TYPE_CHECKING:  #84 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #84 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #84 (line in Coconut source)
+                _coconut_match_set_name_env = _coconut_sentinel  #84 (line in Coconut source)
+                func = _coconut_sentinel  #84 (line in Coconut source)
+                env = _coconut_sentinel  #84 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("env" in _coconut_match_kwargs)):  #84 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #84 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("env")  #84 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_8  #84 (line in Coconut source)
+                _coconut_match_set_name_env = _coconut_match_temp_9  #84 (line in Coconut source)
+                if not _coconut_match_kwargs:  #84 (line in Coconut source)
+                    _coconut_match_check_1 = True  #84 (line in Coconut source)
+            if _coconut_match_check_1:  #84 (line in Coconut source)
+                func = _coconut_match_set_name_func  #84 (line in Coconut source)
+                env = _coconut_match_set_name_env  #84 (line in Coconut source)
+
+                return (func(env), env)  #84 (line in Coconut source)
+
+
+
+        if _coconut_match_check_1 is False:  #78 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _part_step:', _coconut_match_args)  #78 (line in Coconut source)
+
+
+
+
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #87 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #87 (line in Coconut source)
+
+def reader(func: _coconut.typing.Callable[[_coconut_typevar_R_1], _coconut_typevar_A_1]) -> Reader[_coconut_typevar_R_1, _coconut_typevar_A_1]:  #87 (line in Coconut source)
     """
     reader :: (r -> a) -> Reader r a
-    """  #69 (line in Coconut source)
-    return Reader(func)  #70 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    return Reader(func)  #91 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reader)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reader)  #87 (line in Coconut source)
 
 
-_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #73 (line in Coconut source)
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #73 (line in Coconut source)
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #94 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #94 (line in Coconut source)
 
-def runReader(m: Reader[_coconut_typevar_R_2, _coconut_typevar_A_2], env: _coconut_typevar_R_2) -> _coconut_typevar_A_2:  #73 (line in Coconut source)
+def runReader(m: Reader[_coconut_typevar_R_2, _coconut_typevar_A_2], env: _coconut_typevar_R_2) -> _coconut_typevar_A_2:  #94 (line in Coconut source)
     """
     runReader :: Reader r a -> r -> a
-    """  #76 (line in Coconut source)
-    return drive(asReader(m), _run_step, env, asReader)[0]  #77 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    return drive(asReader(m), _run_step, env, asReader)[0]  #98 (line in Coconut source)
 
 
 #: ask :: Reader r r
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runReader)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runReader)  #94 (line in Coconut source)
 
 
-ask: Reader[T.Any, T.Any] = Reader(lambda env: env)  #81 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
+ask: Reader[T.Any, T.Any] = Reader(lambda env: env)  #102 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #102 (line in Coconut source)
 
 
-_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #84 (line in Coconut source)
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #105 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #105 (line in Coconut source)
 
-def asks(func: _coconut.typing.Callable[[_coconut_typevar_R_3], _coconut_typevar_A_3]) -> Reader[_coconut_typevar_R_3, _coconut_typevar_A_3]:  #84 (line in Coconut source)
+def asks(func: _coconut.typing.Callable[[_coconut_typevar_R_3], _coconut_typevar_A_3]) -> Reader[_coconut_typevar_R_3, _coconut_typevar_A_3]:  #105 (line in Coconut source)
     """
     asks :: (r -> a) -> Reader r a
-    """  #87 (line in Coconut source)
-    return Reader(func)  #88 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return Reader(func)  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #84 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #105 (line in Coconut source)
 
 
-_coconut_typevar_R_4 = _coconut.typing.TypeVar("_coconut_typevar_R_4", infer_variance=True)  #91 (line in Coconut source)
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #91 (line in Coconut source)
-
-def local(func: _coconut.typing.Callable[[_coconut_typevar_R_4], _coconut_typevar_R_4], m: Reader[_coconut_typevar_R_4, _coconut_typevar_A_4]) -> Reader[_coconut_typevar_R_4, _coconut_typevar_A_4]:  #91 (line in Coconut source)
-    """
-    local :: (r -> r) -> Reader r a -> Reader r a
+if TYPE_CHECKING:  #112 (line in Coconut source)
+    _coconut_typevar_R_4 = _coconut.typing.TypeVar("_coconut_typevar_R_4", infer_variance=True)  #112 (line in Coconut source)
+    _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #112 (line in Coconut source)
+    @_coconut.typing.overload  #112 (line in Coconut source)
+    @_coconut_tco  #112 (line in Coconut source)
+    def local(func: _coconut.typing.Callable[[_coconut_typevar_R_4], _coconut_typevar_R_4], m: Reader[_coconut_typevar_R_4, _coconut_typevar_A_4]) -> Reader[_coconut_typevar_R_4, _coconut_typevar_A_4]:  #112 (line in Coconut source)
+        """
+    local :: MonadReader r m => (r -> r) -> m a -> m a
     -- runs m in an environment modified by func
-    """  #95 (line in Coconut source)
-    return Reader(lambda env: runReader(m, func(env)))  #96 (line in Coconut source)
+    """  #112 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #112 (line in Coconut source)
+    @_coconut.typing.overload  #112 (line in Coconut source)
+    @_coconut_tco  #112 (line in Coconut source)
+    def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> T.Any:  #112 (line in Coconut source)
+        """
+    local :: MonadReader r m => (r -> r) -> m a -> m a
+    -- runs m in an environment modified by func
+    """  #112 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #112 (line in Coconut source)
+    @_coconut_tco  #112 (line in Coconut source)
+    def local(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #112 (line in Coconut source)
+        """
+    local :: MonadReader r m => (r -> r) -> m a -> m a
+    -- runs m in an environment modified by func
+    """  #112 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #112 (line in Coconut source)
+else:  #112 (line in Coconut source)
+    @_coconut_tco  #112 (line in Coconut source)
+    @_coconut_match_params('0 func, m')  #116 (line in Coconut source)
+    def local(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #112 (line in Coconut source)
+        """
+    local :: MonadReader r m => (r -> r) -> m a -> m a
+    -- runs m in an environment modified by func
+    """  #112 (line in Coconut source)
+
+        _coconut_match_check_2 = False  # type: _coconut.bool  #112 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #112 (line in Coconut source)
+
+        if TYPE_CHECKING:  #112 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #112 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #112 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #112 (line in Coconut source)
+        if not _coconut_match_check_2:  #119 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #119 (line in Coconut source)
+            if TYPE_CHECKING:  #119 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #119 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_sentinel  #119 (line in Coconut source)
+                func = _coconut_sentinel  #119 (line in Coconut source)
+                m = _coconut_sentinel  #119 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #119 (line in Coconut source)
+                _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #119 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #119 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_11, Reader):  #119 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_10  #119 (line in Coconut source)
+                    _coconut_match_set_name_m = _coconut_match_temp_11  #119 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #119 (line in Coconut source)
+                        _coconut_match_check_2 = True  #119 (line in Coconut source)
+            if _coconut_match_check_2:  #119 (line in Coconut source)
+                func = _coconut_match_set_name_func  #119 (line in Coconut source)
+                m = _coconut_match_set_name_m  #119 (line in Coconut source)
+
+                return Reader(_Local(func, m))  #119 (line in Coconut source)
+
+        if not _coconut_match_check_2:  #120 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #120 (line in Coconut source)
+            if TYPE_CHECKING:  #120 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #120 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_sentinel  #120 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_sentinel  #120 (line in Coconut source)
+                func = _coconut_sentinel  #120 (line in Coconut source)
+                m = _coconut_sentinel  #120 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #120 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #120 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #120 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_12  #120 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_13  #120 (line in Coconut source)
+                if not _coconut_match_kwargs:  #120 (line in Coconut source)
+                    _coconut_match_check_2 = True  #120 (line in Coconut source)
+            if _coconut_match_check_2:  #120 (line in Coconut source)
+                func = _coconut_match_set_name_func  #120 (line in Coconut source)
+                m = _coconut_match_set_name_m  #120 (line in Coconut source)
+
+                return _coconut_tail_call_of(_any_local)(func, m)  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #91 (line in Coconut source)
+
+        if _coconut_match_check_2 is False:  #112 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def local[R, A]:', _coconut_match_args)  #112 (line in Coconut source)
 
 
-withReader = local  #99 (line in Coconut source)
 
 
-_coconut_typevar_R_5 = _coconut.typing.TypeVar("_coconut_typevar_R_5", infer_variance=True)  #102 (line in Coconut source)
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #102 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #102 (line in Coconut source)
+withReader = local  #123 (line in Coconut source)
 
-@_coconut_tco  #102 (line in Coconut source)
-def mapReader(func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut_typevar_B_2], m: Reader[_coconut_typevar_R_5, _coconut_typevar_A_5]) -> Reader[_coconut_typevar_R_5, _coconut_typevar_B_2]:  #102 (line in Coconut source)
+
+_coconut_typevar_R_5 = _coconut.typing.TypeVar("_coconut_typevar_R_5", infer_variance=True)  #126 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #126 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #126 (line in Coconut source)
+
+@_coconut_tco  #126 (line in Coconut source)
+def mapReader(func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut_typevar_B_2], m: Reader[_coconut_typevar_R_5, _coconut_typevar_A_5]) -> Reader[_coconut_typevar_R_5, _coconut_typevar_B_2]:  #126 (line in Coconut source)
     """
     mapReader :: (a -> b) -> Reader r a -> Reader r b
-    """  #105 (line in Coconut source)
-    return _coconut_tail_call_of(m.__fmap__)(func)  #106 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return _coconut_tail_call_of(m.__fmap__)(func)  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapReader)  #102 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapReader)  #126 (line in Coconut source)
 
 
-__all__ = ["Reader", "asReader", "reader", "runReader", "ask", "asks", "local", "withReader", "ReaderT", "runReaderT", "mapReaderT", "withReaderT", "mapReader"]  #109 (line in Coconut source)
+__all__ = ["Reader", "asReader", "reader", "runReader", "ask", "asks", "local", "withReader", "ReaderT", "runReaderT", "mapReaderT", "withReaderT", "mapReader"]  #133 (line in Coconut source)

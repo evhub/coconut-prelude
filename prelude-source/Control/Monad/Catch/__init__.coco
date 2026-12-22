@@ -28,6 +28,7 @@ import typing as T
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import (
+    Generalizable,
     \fmap,
     bind,
     seqM,
@@ -145,6 +146,7 @@ case def _catch_all:
     case(m `isinstance` Right, _) = m
     case(Left(exc `isinstance` BaseException), handler) = handler(exc) `asTypeOf` Left(exc)
     case(m, handler if m `defines` "__controlT__") = _lift_catch(m, _catch_all, m, handler)
+    case(m `isinstance` Generalizable, handler) = _catch_all(m.generalize(), handler)
     case(m, _) = noInstance("MonadCatch", m)
 
 
@@ -335,6 +337,7 @@ case def generalBracket:
     type(acquire: T.Any, release: (T.Any, ExitCase) -> T.Any, use: T.Any -> T.Any) -> T.Any
     case(ThrowM(exc), _, _) = throwM(exc)
     case(acquire `isinstance` Polymorphic, release, use) = Deferred(acquire, generalBracket$(?, release, use))
+    case(acquire `isinstance` Generalizable, release, use) = generalBracket(acquire.generalize(), release, use)
     case(acquire, release, use if acquire `defines` "__generalBracket__") =
         method(acquire, "__generalBracket__")(release, use)
     case(acquire, release, use if acquire `isinstance` (IO, STM, Left, Right) or acquire `defines` "__catch__") =

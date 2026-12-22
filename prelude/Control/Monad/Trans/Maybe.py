@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc83d089d
+# __coconut_hash__ = 0xa99eae0f
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Maybe.coco by the Coconut compiler; edit that file rather than this one.
@@ -99,7 +99,7 @@ from prelude.base.classes import Monadic  #9 (line in Coconut source)
 from prelude.base.classes import pure  #9 (line in Coconut source)
 from prelude.base.classes import bind  #9 (line in Coconut source)
 from prelude.base.classes import liftIO  #9 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #9 (line in Coconut source)
+from prelude.base.classes import asActionOf  #9 (line in Coconut source)
 from prelude.base.classes import Pure  #9 (line in Coconut source)
 from prelude.base.trampoline import Bind  #10 (line in Coconut source)
 from prelude.Control.Monad.Trans.Control import _lift_callCC  #11 (line in Coconut source)
@@ -200,7 +200,7 @@ def asMaybeT(m: T.Any) -> MaybeT:  #55 (line in Coconut source)
     asMaybeT :: MaybeT m a -> MaybeT m a
     -- resolves placeholders like pure(x) and lift(m) to MaybeT
     """  #59 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullMaybeT)  #60 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullMaybeT)  #60 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asMaybeT)  #55 (line in Coconut source)

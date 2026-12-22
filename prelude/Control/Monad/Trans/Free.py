@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x41507d3
+# __coconut_hash__ = 0x8c5fc51e
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Free.coco by the Coconut compiler; edit that file rather than this one.
@@ -113,8 +113,8 @@ from prelude.base.classes import bind  #22 (line in Coconut source)
 from prelude.base.classes import join  #22 (line in Coconut source)
 from prelude.base.classes import lift  #22 (line in Coconut source)
 from prelude.base.classes import liftIO  #22 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #22 (line in Coconut source)
-from prelude.base.classes import Deferred  #22 (line in Coconut source)
+from prelude.base.classes import asActionOf  #22 (line in Coconut source)
+from prelude.base.classes import DeferredBind  #22 (line in Coconut source)
 from prelude.base.classes import Pure as _PurePlaceholder  #22 (line in Coconut source)
 from prelude.base.foldable import traverse  #35 (line in Coconut source)
 from prelude.base.trampoline import Bind  #36 (line in Coconut source)
@@ -321,7 +321,7 @@ def asFreeT(m: T.Any) -> FreeT:  #78 (line in Coconut source)
     asFreeT :: FreeT f m a -> FreeT f m a
     -- resolves placeholders like pure(x) and lift(m) to FreeT
     """  #82 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullFreeT)  #83 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullFreeT)  #83 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asFreeT)  #78 (line in Coconut source)
@@ -717,7 +717,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(iterT)  #152 (line in Coconut s
 @_coconut_tco  #161 (line in Coconut source)
 def _suspended(func: _coconut.typing.Callable[[T.Any], T.Any], x: T.Any) -> T.Any:  #161 (line in Coconut source)
     """func(x), as an action that only calls func once it runs in some monad."""  #162 (line in Coconut source)
-    return _coconut_tail_call_of(Deferred)(pure(x), _coconut_complex_partial(bind, {1: func}, 2, ()))  #163 (line in Coconut source)
+    return _coconut_tail_call_of(DeferredBind)(pure(x), func)  #163 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_suspended)  #161 (line in Coconut source)

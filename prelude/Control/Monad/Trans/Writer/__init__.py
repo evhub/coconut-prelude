@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x27d789a3
+# __coconut_hash__ = 0x35a0fe98
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Writer/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,7 +94,7 @@ from prelude.base.classes import Monadic  #8 (line in Coconut source)
 from prelude.base.classes import pure  #8 (line in Coconut source)
 from prelude.base.classes import bind  #8 (line in Coconut source)
 from prelude.base.classes import liftIO  #8 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #8 (line in Coconut source)
+from prelude.base.classes import asActionOf  #8 (line in Coconut source)
 from prelude.base.classes import mappend  #8 (line in Coconut source)
 from prelude.base.classes import mempty  #8 (line in Coconut source)
 from prelude.base.classes import Pure  #8 (line in Coconut source)
@@ -206,7 +206,7 @@ def asWriterT(m: T.Any) -> WriterT:  #59 (line in Coconut source)
     asWriterT :: WriterT w m a -> WriterT w m a
     -- resolves placeholders like pure(x) and lift(m) to WriterT
     """  #63 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullWriterT)  #64 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullWriterT)  #64 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asWriterT)  #59 (line in Coconut source)

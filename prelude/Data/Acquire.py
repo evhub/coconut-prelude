@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa4c5d6b7
+# __coconut_hash__ = 0x71bcb76a
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/Data/Acquire.coco by the Coconut compiler; edit that file rather than this one.
@@ -101,7 +101,7 @@ else:  #17 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #17 (line in Coconut source)
 
 from prelude.base.classes import Monadic  #19 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #19 (line in Coconut source)
+from prelude.base.classes import asActionOf  #19 (line in Coconut source)
 from prelude.base.classes import pure  #19 (line in Coconut source)
 from prelude.base.classes import seqM  #19 (line in Coconut source)
 from prelude.base.io import IO  #20 (line in Coconut source)
@@ -388,7 +388,7 @@ def asAcquire(a: T.Any) -> Acquire[T.Any]:  #65 (line in Coconut source)
     asAcquire :: Acquire a -> Acquire a
     -- resolves placeholders like pure(x) to Acquire
     """  #69 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(a, _nullAcquire)  #70 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(a, _nullAcquire)  #70 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asAcquire)  #65 (line in Coconut source)

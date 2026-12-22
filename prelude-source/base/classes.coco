@@ -244,7 +244,7 @@ data Fail(msg) from Polymorphic:
 
 data Deferred(inner, op) from Polymorphic:
     """
-    The result of fmap or bind on a placeholder that can't be applied until
+    The result of fmap, etc., on a placeholder that can't be applied until
     the placeholder's type is known (like lift(m) or liftIO(io)); resolving
     it resolves inner and then applies op.
     """
@@ -256,7 +256,25 @@ data Deferred(inner, op) from Polymorphic:
         Deferred(self, fmap$(func))
 
     def __bind__(self, func: T.Any) -> T.Any =
-        Deferred(self, bind$(?, func))
+        DeferredBind(self, func)
+
+    def __repr__(self) -> str = "<deferred " + repr(self.inner) + ">"
+
+
+data DeferredBind(inner, func) from Polymorphic:
+    """
+    Like Deferred, for bind: what func returns is resolved at the same type
+    as inner, so it's clear by then that it's in that monad.
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any =
+        (self.inner `asTypeOf` example) `bind` (self.func ..> asTypeOf$(?, example))
+
+    def __fmap__(self, func: T.Any) -> T.Any =
+        Deferred(self, fmap$(func))
+
+    def __bind__(self, func: T.Any) -> T.Any =
+        DeferredBind(self, func)
 
     def __repr__(self) -> str = "<deferred " + repr(self.inner) + ">"
 
@@ -274,7 +292,7 @@ data ByType(name, at) from Polymorphic:
         Deferred(self, fmap$(func))
 
     def __bind__(self, func: T.Any) -> T.Any =
-        Deferred(self, bind$(?, func))
+        DeferredBind(self, func)
 
     def __repr__(self) -> str = f"<{self.name}>"
 
@@ -292,7 +310,7 @@ data Lift(m) from Polymorphic:
         Deferred(self, fmap$(func))
 
     def __bind__(self, func: T.Any) -> T.Any =
-        Deferred(self, bind$(?, func))
+        DeferredBind(self, func)
 
     def __repr__(self) -> str = "lift(" + repr(self.m) + ")"
 
@@ -310,7 +328,7 @@ data LiftIO(io) from Polymorphic:
         Deferred(self, fmap$(func))
 
     def __bind__(self, func: T.Any) -> T.Any =
-        Deferred(self, bind$(?, func))
+        DeferredBind(self, func)
 
     def __repr__(self) -> str = "liftIO(" + repr(self.io) + ")"
 
@@ -412,6 +430,18 @@ def asTypeOf[A](x: A, y: A) -> A =
     _resolve(x, y)
 
 
+def asActionOf[A](x: A, example: A) -> A:
+    """asTypeOf, for running actions, where it's a mistake if x turns out to be something else."""
+    resolved = x `asTypeOf` example
+    if resolved `isinstance` type(example):
+        return resolved
+    hint = (
+        "an action of the monad inside a transformer needs lift or liftIO" if resolved `defines` "__bind__"
+        else "to make a plain value into an action, use pure(value)"
+    )
+    raise TypeError(f"expected an action of {type(example).__name__}, but got {resolved!r} ({hint})")
+
+
 # Functor:
 
 
@@ -489,6 +519,9 @@ def ap(fs: T.Any, xs: T.Any) -> T.Any:
     -- ap is overridden by the __ap__ method;
     --  the default implementation uses bind and fmap
     """
+    if fs `isinstance` Generalizable or xs `isinstance` Generalizable:
+        # (a placeholder shouldn't resolve to these, since the result might be in a transformer)
+        return fs `bind` (f => fmap(f, xs))
     resolved_fs = fs `asTypeOf` xs
     resolved_xs = xs `asTypeOf` resolved_fs
     if resolved_fs `defines` "__ap__":
@@ -733,6 +766,8 @@ case def alt:
     type(x: T.Any, y: T.Any) -> T.Any
     case(Empty(), y) = y
     case(x, Empty()) = x
+    case(x `isinstance` Generalizable, y) = x.generalize() `alt` y
+    case(x `isinstance` Polymorphic, y `isinstance` Generalizable) = x `alt` y.generalize()
     case(x, y) = (x `asTypeOf` y) |> rx => _alt(rx, y `asTypeOf` rx)
 
 
@@ -767,6 +802,7 @@ __all__ = [
     "Mempty",
     "Empty",
     "Deferred",
+    "DeferredBind",
     "Lift",
     "LiftIO",
     "lift",
@@ -782,6 +818,7 @@ __all__ = [
     "return_",
     "fail",
     "asTypeOf",
+    "asActionOf",
     "SupportsFmap",
     "fmap",
     "fmapConst",

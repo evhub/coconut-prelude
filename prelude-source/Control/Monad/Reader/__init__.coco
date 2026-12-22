@@ -8,13 +8,22 @@ Reader(f) is mostly useful for readability and for ask/local.
 
 import typing as T
 
-from prelude.base.classes import Generalizable, Monadic, asTypeOf, bind
-from prelude.base.trampoline import Bind, advance, drive, resumed
+from prelude.base.classes import Generalizable, Monadic, asActionOf, asTypeOf, bind
+from prelude.base.trampoline import Bind, Stopped, advance, drive, resumed
 from prelude.base.types import _Knot
 from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT, mapReaderT, withReaderT  # NOQA (re-exported, as mtl does)
 
 
-data Reader[R, A](action: (R -> A) | Bind) from Monadic[A], Generalizable:
+def _any_local(func: T.Any -> T.Any, m: T.Any) -> T.Any:
+    from prelude.Control.Monad.Reader.Class import local as any_local
+    return any_local(func, m)
+
+
+data _Local(func, m):
+    """The primitive of local(func, m)."""
+
+
+data Reader[R, A](action: (R -> A) | Bind | _Local) from Monadic[A], Generalizable:
     """
     newtype Reader r a = Reader {runReader :: r -> a}
     -- Reader(func) wraps a function from an environment to a result; run
@@ -32,7 +41,7 @@ data Reader[R, A](action: (R -> A) | Bind) from Monadic[A], Generalizable:
     @staticmethod
     def __reader__(func: T.Any) -> Reader = Reader(func)
 
-    def __local__(self, func: T.Any) -> Reader = local(func, self)
+    def __local__(self, func: T.Any) -> Reader = Reader(_Local(func, self))
 
     @staticmethod
     def __mfix__(func: (() -> T.Any) -> T.Any) -> Reader =
@@ -44,7 +53,7 @@ data Reader[R, A](action: (R -> A) | Bind) from Monadic[A], Generalizable:
 
     def generalize(self) -> T.Any =
         from prelude.Control.Monad.Reader.Class import reader as any_reader
-        any_reader(r => advance(self, _run_step, r)[0]) `bind` resumed
+        any_reader(r => advance(self, _part_step, r)[0]) `bind` resumed
 
     def __repr__(self) -> str = "<Reader>"
 
@@ -57,10 +66,22 @@ def asReader(m: T.Any) -> Reader =
     asReader :: Reader r a -> Reader r a
     -- resolves placeholders like pure(x) to Reader
     """
-    m `asTypeOf` _nullReader
+    m `asActionOf` _nullReader
 
 
-def _run_step(func: T.Any, env: T.Any) -> (T.Any; T.Any) = (func(env), env)
+case def _run_step:
+    type(primitive: T.Any, env: T.Any) -> (T.Any; T.Any)
+    case(_Local(func, m), env) = (runReader(m, func(env)), env)
+    case(func, env) = (func(env), env)
+
+
+case def _part_step:
+    """_run_step for advance, where m might go on in some other monad."""
+    type(primitive: T.Any, env: T.Any) -> (T.Any; T.Any)
+    case(_Local(func, m), env):
+        result = advance(m `asTypeOf` _nullReader, _part_step, func(env))[0]
+        return (Stopped(_any_local(func, result.resume()), ()) if result `isinstance` Stopped else result, env)
+    case(func, env) = (func(env), env)
 
 
 def reader[R, A](func: R -> A) -> Reader[R, A] =
@@ -88,12 +109,15 @@ def asks[R, A](func: R -> A) -> Reader[R, A] =
     Reader(func)
 
 
-def local[R, A](func: R -> R, m: Reader[R, A]) -> Reader[R, A] =
+case def local[R, A]:
     """
-    local :: (r -> r) -> Reader r a -> Reader r a
+    local :: MonadReader r m => (r -> r) -> m a -> m a
     -- runs m in an environment modified by func
     """
-    Reader(env => runReader(m, func(env)))
+    type(func: R -> R, m: Reader[R, A]) -> Reader[R, A]
+    type(func: T.Any -> T.Any, m: T.Any) -> T.Any
+    case(func, m `isinstance` Reader) = Reader(_Local(func, m))
+    case(func, m) = _any_local(func, m)
 
 
 withReader = local

@@ -7,6 +7,7 @@ from collections.abc import Sized as _Sized
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import (
+    Generalizable,
     \fmap,
     fmapConst,
     pure,
@@ -91,6 +92,7 @@ case def some:
     case(v if v `defines` "__some__") = method(v, "__some__")()
     case(Empty()) = empty
     case(v `isinstance` Polymorphic) = Deferred(v, some)
+    case(v `isinstance` Generalizable) = some(v.generalize())
     case(Nothing()) = nothing
     case(v `isinstance` Just):
         raise NonTermination()
@@ -113,6 +115,7 @@ case def many:
     case(v if v `defines` "__many__") = method(v, "__many__")()
     case(Empty()) = pure([])
     case(v `isinstance` Polymorphic) = Deferred(v, many)
+    case(v `isinstance` Generalizable) = many(v.generalize())
     case(Nothing()) = Just([])
     case(v `isinstance` Just):
         raise NonTermination()

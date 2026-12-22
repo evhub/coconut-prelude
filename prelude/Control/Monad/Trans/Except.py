@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe3b32130
+# __coconut_hash__ = 0x129cb0a0
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Except.coco by the Coconut compiler; edit that file rather than this one.
@@ -100,7 +100,7 @@ from prelude.base.classes import Monadic  #9 (line in Coconut source)
 from prelude.base.classes import pure  #9 (line in Coconut source)
 from prelude.base.classes import bind  #9 (line in Coconut source)
 from prelude.base.classes import liftIO  #9 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #9 (line in Coconut source)
+from prelude.base.classes import asActionOf  #9 (line in Coconut source)
 from prelude.base.classes import Pure  #9 (line in Coconut source)
 from prelude.base.trampoline import Bind  #10 (line in Coconut source)
 from prelude.Data.Functor.Identity import runIdentity  #11 (line in Coconut source)
@@ -210,7 +210,7 @@ def asExceptT(m: T.Any) -> ExceptT:  #60 (line in Coconut source)
     asExceptT :: ExceptT e m a -> ExceptT e m a
     -- resolves placeholders like pure(x) and lift(m) to ExceptT
     """  #64 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullExceptT)  #65 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullExceptT)  #65 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asExceptT)  #60 (line in Coconut source)

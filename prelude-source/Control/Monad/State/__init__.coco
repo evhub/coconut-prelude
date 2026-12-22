@@ -7,7 +7,7 @@ binds (e.g. mapM_ over a long list, or forever) run in constant stack space.
 
 import typing as T
 
-from prelude.base.classes import Generalizable, Monadic, asTypeOf, bind
+from prelude.base.classes import Generalizable, Monadic, asActionOf, bind
 from prelude.base.trampoline import Bind, advance, drive, resumed
 from prelude.base.types import Unit, _Knot
 from prelude.Control.Monad.Trans.State import StateT, runStateT, evalStateT, execStateT, mapStateT, withStateT  # NOQA (re-exported, as mtl does)
@@ -56,7 +56,7 @@ def asState(m: T.Any) -> State =
     asState :: State s a -> State s a
     -- resolves placeholders like pure(x) to State
     """
-    m `asTypeOf` _nullState
+    m `asActionOf` _nullState
 
 
 def _run_step(func: T.Any, s: T.Any) -> (T.Any; T.Any) = func(s)

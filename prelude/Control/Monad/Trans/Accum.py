@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdd9ae195
+# __coconut_hash__ = 0x41c9a285
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Accum.coco by the Coconut compiler; edit that file rather than this one.
@@ -95,7 +95,7 @@ from prelude.base.classes import Monadic  #9 (line in Coconut source)
 from prelude.base.classes import pure  #9 (line in Coconut source)
 from prelude.base.classes import bind  #9 (line in Coconut source)
 from prelude.base.classes import liftIO  #9 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #9 (line in Coconut source)
+from prelude.base.classes import asActionOf  #9 (line in Coconut source)
 from prelude.base.classes import mappend  #9 (line in Coconut source)
 from prelude.base.classes import mempty  #9 (line in Coconut source)
 from prelude.base.classes import empty  #9 (line in Coconut source)
@@ -211,7 +211,7 @@ def asAccumT(m: T.Any) -> AccumT:  #62 (line in Coconut source)
     asAccumT :: AccumT w m a -> AccumT w m a
     -- resolves placeholders like pure(x) and lift(m) to AccumT
     """  #66 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullAccumT)  #67 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullAccumT)  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asAccumT)  #62 (line in Coconut source)

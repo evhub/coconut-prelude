@@ -14,7 +14,7 @@ Control.Monad.Trans.Control).
 import typing as T
 
 from prelude.base.instances import defines, method
-from prelude.base.classes import \fmap, bind, Polymorphic, Pure, Deferred
+from prelude.base.classes import Generalizable, \fmap, Polymorphic, Pure, Deferred, DeferredBind
 from prelude.Control.Monad.Trans.Control import _lift_op
 
 
@@ -50,7 +50,7 @@ data ReaderOp(func) from Polymorphic:
 
     def __fmap__(self, func: T.Any) -> T.Any = Deferred(self, fmap$(func))
 
-    def __bind__(self, func: T.Any) -> T.Any = Deferred(self, bind$(?, func))
+    def __bind__(self, func: T.Any) -> T.Any = DeferredBind(self, func)
 
     def __repr__(self) -> str = "<reader>"
 
@@ -79,6 +79,7 @@ case def local:
     case(func, m `isinstance` Polymorphic) = Deferred(m, local$(func))
     case(func, m if m `defines` "__local__") = method(m, "__local__")(func)
     case(func, m if m `defines` "__controlT__") = _lift_op(m, local$(func), m)
+    case(func, m `isinstance` Generalizable) = local(func, m.generalize())
     case(func, m `_is_function`) = func ..> m
     case(_, m):
         raise TypeError(f"no MonadReader instance for {type(m).__name__}")

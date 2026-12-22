@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5822d6a2
+# __coconut_hash__ = 0xea771a37
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/State/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,7 +94,7 @@ from prelude.base.classes import Monadic  #8 (line in Coconut source)
 from prelude.base.classes import pure  #8 (line in Coconut source)
 from prelude.base.classes import bind  #8 (line in Coconut source)
 from prelude.base.classes import liftIO  #8 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #8 (line in Coconut source)
+from prelude.base.classes import asActionOf  #8 (line in Coconut source)
 from prelude.base.classes import empty  #8 (line in Coconut source)
 from prelude.base.classes import alt  #8 (line in Coconut source)
 from prelude.base.classes import Pure  #8 (line in Coconut source)
@@ -209,7 +209,7 @@ def asStateT(m: T.Any) -> StateT:  #62 (line in Coconut source)
     asStateT :: StateT s m a -> StateT s m a
     -- resolves placeholders like pure(x) and lift(m) to StateT
     """  #66 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullStateT)  #67 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullStateT)  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asStateT)  #62 (line in Coconut source)

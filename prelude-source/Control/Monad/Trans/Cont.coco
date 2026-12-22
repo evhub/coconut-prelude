@@ -8,7 +8,7 @@ values, so Cont and ContT share one implementation here.
 
 import typing as T
 
-from prelude.base.classes import Monadic, pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.classes import Monadic, pure, bind, liftIO, asActionOf, Pure
 from prelude.base.trampoline import Bind
 from prelude.Control.Monad.Reader.Class import ask, local
 
@@ -51,7 +51,7 @@ def asContT(m: T.Any) -> ContT =
     asContT :: ContT r m a -> ContT r m a
     -- resolves placeholders like pure(x) and lift(m) to ContT
     """
-    m `asTypeOf` _nullContT
+    m `asActionOf` _nullContT
 
 
 # Continuations are objects whose apply method makes a tail call, which

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbce57203
+# __coconut_hash__ = 0x203f3a70
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../prelude-source/Control/Monad/STM.coco by the Coconut compiler; edit that file rather than this one.
@@ -106,7 +106,7 @@ import threading as _threading  #21 (line in Coconut source)
 
 from prelude.base.types import Unit  #23 (line in Coconut source)
 from prelude.base.classes import Monadic  #24 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #24 (line in Coconut source)
+from prelude.base.classes import asActionOf  #24 (line in Coconut source)
 from prelude.base.classes import seqM  #24 (line in Coconut source)
 from prelude.base.classes import bind  #24 (line in Coconut source)
 from prelude.base.trampoline import Bind  #25 (line in Coconut source)
@@ -217,7 +217,7 @@ def asSTM(stm: STM[_coconut_typevar_A_1]) -> STM[_coconut_typevar_A_1]:  #64 (li
     asSTM :: STM a -> STM a
     -- resolves placeholders like pure(x) to STM
     """  #68 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(stm, retry)  #69 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(stm, retry)  #69 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asSTM)  #64 (line in Coconut source)

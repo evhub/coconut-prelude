@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3d3b1ea4
+# __coconut_hash__ = 0x581579b8
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Reader.coco by the Coconut compiler; edit that file rather than this one.
@@ -93,7 +93,7 @@ from prelude.base.classes import Monadic  #8 (line in Coconut source)
 from prelude.base.classes import pure  #8 (line in Coconut source)
 from prelude.base.classes import bind  #8 (line in Coconut source)
 from prelude.base.classes import liftIO  #8 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #8 (line in Coconut source)
+from prelude.base.classes import asActionOf  #8 (line in Coconut source)
 from prelude.base.classes import empty  #8 (line in Coconut source)
 from prelude.base.classes import alt  #8 (line in Coconut source)
 from prelude.base.classes import Pure  #8 (line in Coconut source)
@@ -208,7 +208,7 @@ def asReaderT(m: T.Any) -> ReaderT:  #61 (line in Coconut source)
     asReaderT :: ReaderT r m a -> ReaderT r m a
     -- resolves placeholders like pure(x) and lift(m) to ReaderT
     """  #65 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullReaderT)  #66 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullReaderT)  #66 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asReaderT)  #61 (line in Coconut source)

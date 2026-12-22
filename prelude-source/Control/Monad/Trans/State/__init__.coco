@@ -5,7 +5,7 @@ state to an inner monad.
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, empty, alt, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, empty, alt, Pure
 from prelude.base.trampoline import Bind
 from prelude.base.types import Maybe, Just
 from prelude.Data.Functor.Identity import runIdentity
@@ -64,7 +64,7 @@ def asStateT(m: T.Any) -> StateT =
     asStateT :: StateT s m a -> StateT s m a
     -- resolves placeholders like pure(x) and lift(m) to StateT
     """
-    m `asTypeOf` _nullStateT
+    m `asActionOf` _nullStateT
 
 
 def _run(m: StateT, s: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:

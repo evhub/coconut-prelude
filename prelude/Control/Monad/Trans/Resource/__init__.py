@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe2d16ce2
+# __coconut_hash__ = 0xa2981288
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Resource/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -104,7 +104,7 @@ from prelude.base.instances import defines  #19 (line in Coconut source)
 from prelude.base.instances import method  #19 (line in Coconut source)
 from prelude.base.classes import ByType  #20 (line in Coconut source)
 from prelude.base.classes import Monadic  #20 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #20 (line in Coconut source)
+from prelude.base.classes import asActionOf  #20 (line in Coconut source)
 from prelude.base.classes import bind  #20 (line in Coconut source)
 from prelude.base.classes import noInstance  #20 (line in Coconut source)
 from prelude.base.classes import pure  #20 (line in Coconut source)
@@ -381,7 +381,7 @@ def asResourceT(m: T.Any) -> ResourceT:  #130 (line in Coconut source)
     asResourceT :: ResourceT m a -> ResourceT m a
     -- resolves placeholders like pure(x), lift(m), and allocate(...) to ResourceT
     """  #134 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullResourceT)  #135 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullResourceT)  #135 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asResourceT)  #130 (line in Coconut source)

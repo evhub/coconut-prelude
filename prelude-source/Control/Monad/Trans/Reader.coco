@@ -5,7 +5,7 @@ read-only environment to an inner monad.
 
 import typing as T
 
-from prelude.base.classes import Monadic, pure, bind, liftIO, asTypeOf, empty, alt, Pure
+from prelude.base.classes import Monadic, pure, bind, liftIO, asActionOf, empty, alt, Pure
 from prelude.base.trampoline import Bind
 from prelude.base.types import Maybe, Just
 from prelude.Data.Functor.Identity import runIdentity
@@ -63,7 +63,7 @@ def asReaderT(m: T.Any) -> ReaderT =
     asReaderT :: ReaderT r m a -> ReaderT r m a
     -- resolves placeholders like pure(x) and lift(m) to ReaderT
     """
-    m `asTypeOf` _nullReaderT
+    m `asActionOf` _nullReaderT
 
 
 def _run(m: ReaderT, env: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:

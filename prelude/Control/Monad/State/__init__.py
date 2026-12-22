@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb3d41642
+# __coconut_hash__ = 0x4cc06c55
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/State/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -93,7 +93,7 @@ else:  #8 (line in Coconut source)
 
 from prelude.base.classes import Generalizable  #10 (line in Coconut source)
 from prelude.base.classes import Monadic  #10 (line in Coconut source)
-from prelude.base.classes import asTypeOf  #10 (line in Coconut source)
+from prelude.base.classes import asActionOf  #10 (line in Coconut source)
 from prelude.base.classes import bind  #10 (line in Coconut source)
 from prelude.base.trampoline import Bind  #11 (line in Coconut source)
 from prelude.base.trampoline import advance  #11 (line in Coconut source)
@@ -206,7 +206,7 @@ def asState(m: T.Any) -> State:  #54 (line in Coconut source)
     asState :: State s a -> State s a
     -- resolves placeholders like pure(x) to State
     """  #58 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullState)  #59 (line in Coconut source)
+    return _coconut_tail_call_of((asActionOf))(m, _nullState)  #59 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asState)  #54 (line in Coconut source)

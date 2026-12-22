@@ -337,6 +337,11 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.12.1
+
+- `State`, `Reader`, and `Writer` actions (including `get`, `ask`, and `tell`) can be mixed with those of other monads in any order, not only in `do` blocks but with `*>`, `<*>`, `<|>`, `traverse`, `many`, `local`, `listen`, `censor`, `catchError`, `try_`, `bracket`, etc., as long as they're all in the stack that runs them.
+- An action of the wrong monad, or a plain value where there should be an action, gives an error that says so, rather than a confusing one (or, in a `Reader`, a wrong result).
+
 ## Changes in 0.12.0
 
 - **Conduits** (`Conduit`, `Data.Conduit`): the conduit package, with its combinators, and conduit-extra's modules for parsing, text encodings, compression, and other processes.

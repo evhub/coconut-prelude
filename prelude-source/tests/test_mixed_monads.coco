@@ -1,0 +1,358 @@
+"""
+Tests of do blocks and class methods that mix the actions of different monads
+in one stack: each uses plain State, Reader, and Writer actions (what get, ask,
+and tell are) where the type of the whole stack isn't known until it's run.
+"""
+
+import typing as T
+
+from prelude import (
+    IO,
+    Just,
+    Left,
+    Right,
+    bind,
+    mapM_,
+    nothing,
+    pure,
+    traverse,
+    unIO,
+    asTypeOf,
+    do,
+    operator <|>,
+    operator *>,
+    operator <$>,
+    operator <*>,
+)
+from prelude.base.classes import liftIO
+from prelude.Control.Applicative import many
+from prelude.Control.Concurrent.STM.TVar import newTVarIO, readTVar
+from prelude.Control.Monad import filterM, foldM, forM_, forever, guard, when
+from prelude.Control.Monad.Catch import bracket, throwM, try_
+from prelude.Control.Monad.Cont import callCC, evalContT
+from prelude.Control.Monad.Except import catchError, runExceptT, throwError
+from prelude.Control.Monad.Logic import observeAllT
+from prelude.Control.Monad.RWS import runRWS
+from prelude.Control.Monad.Reader import ask, asks, local, runReader, runReaderT
+from prelude.Control.Monad.STM import atomically
+from prelude.Control.Monad.State import evalStateT, execState, get, gets, modify, put, runState, runStateT
+from prelude.Control.Monad.Trans.Maybe import runMaybeT
+from prelude.Control.Monad.Writer import censor, listen, runWriter, tell
+from prelude.Data.Foldable import asum
+from prelude.Pipes import each, runEffect, operator >->
+from prelude.tests.helpers import raised
+import prelude.Pipes.Prelude as PP
+
+
+def test_pure_first() -> None:
+    @do
+    async def m() -> T.Any:
+        x = await pure(5)
+        await modify((.+1))
+        return pure(x)
+
+    assert unIO(runStateT(m(), 0)) == (5, 1)
+
+
+def test_when() -> None:
+    @do
+    async def m(b: T.Any) -> T.Any:
+        await when(b, put(3))
+        await liftIO(IO(() => None))
+        return pure(())
+
+    assert unIO(runStateT(m(True), 0)) == ((), 3)
+
+
+def test_forM_() -> None:
+    out: T.List[T.Any] = []
+
+    @do
+    async def m() -> T.Any:
+        await forM_([1, 2, 3], x => modify((.+x)))
+        await forM_([1, 2, 3], x => liftIO(IO(() => out.append(x))))
+        return pure(out)
+
+    assert unIO(runStateT(m(), 0)) == ([1, 2, 3], 6)
+
+
+def test_three_effects() -> None:
+    @do
+    async def m() -> T.Any:
+        r = await ask
+        s = await get
+        await when(s > 5, throwError("big"))
+        await put(s + 1)
+        return pure(r + s + 1)
+
+    assert unIO(runStateT(runExceptT(runReaderT(m(), 10)), 1)) == (Right(12), 2)
+
+
+def test_writer_first() -> None:
+    @do
+    async def m() -> T.Any:
+        await tell(["a"])
+        s = await get
+        r = await ask
+        await put(s + r)
+        return pure(s)
+
+    assert runRWS(m(), 1, 3) == (3, 4, ["a"])
+
+
+def test_guard() -> None:
+    @do
+    async def m() -> T.Any:
+        n = await get
+        await guard(n > 5)
+        return pure(n)
+
+    assert unIO(evalStateT(runMaybeT(m()), 1)) == nothing
+
+
+def test_guard_alt() -> None:
+    @do
+    async def m() -> T.Any:
+        n = await get
+        await (guard(n > 5) <|> put(7))
+        return get
+
+    assert unIO(evalStateT(runMaybeT(m()), 1)) == Just(7)
+
+
+def test_callCC() -> None:
+    @do
+    async def body(k: T.Any) -> T.Any:
+        await forM_(range(10), i => modify((.+1)) *> when(i == 3, k(i)))
+        return pure(-1)
+
+    assert unIO(evalContT(runStateT(callCC(body), 0))) == (3, 4)
+
+
+def test_logicT() -> None:
+    @do
+    async def m() -> T.Any:
+        x = await asum(map(pure, range(1, 4)))
+        y = await asum(map(pure, range(3, 6)))
+        await guard(x + y == 6)
+        await liftIO(IO(() => None))
+        return pure((x, y))
+
+    assert unIO(observeAllT(m())) == [(1, 5), (2, 4), (3, 3)]
+
+
+def test_stm() -> None:
+    v = unIO(newTVarIO(5))
+
+    @do
+    async def m() -> T.Any:
+        await modify((.+1))
+        x = await liftIO(atomically(readTVar(v)))
+        return pure(x)
+
+    assert unIO(runStateT(m(), 0)) == (5, 1)
+
+
+def test_listen() -> None:
+    @do
+    async def inner() -> T.Any:
+        r = await ask
+        await tell(["x"])
+        return pure(r)
+
+    assert runWriter(runReaderT(listen(inner()), 3)) == ((3, ["x"]), ["x"])
+
+
+def test_local_state() -> None:
+    @do
+    async def inner() -> T.Any:
+        s = await get
+        r = await ask
+        return pure((r, s))
+
+    @do
+    async def m() -> T.Any:
+        a = await ask
+        b = await local((.+10), inner())
+        return pure(b)
+
+    assert runState(runReaderT(m(), 1), 1) == ((11, 1), 1)
+
+
+def test_catchError() -> None:
+    @do
+    async def bad() -> T.Any:
+        await modify((.+1))
+        await throwError("no")
+        return pure("yes")
+
+    assert runState(runExceptT(catchError(bad(), pure)), 0) == (Right("no"), 1)
+
+
+def test_catchError_after_get() -> None:
+    @do
+    async def bad() -> T.Any:
+        await modify((.+1))
+        await throwError("no")
+        return pure("yes")
+
+    @do
+    async def m() -> T.Any:
+        s = await get
+        r = await catchError(bad(), pure)
+        return pure(r)
+
+    assert runState(runExceptT(m()), 0) == (Right("no"), 1)
+
+
+def test_traverse() -> None:
+    @do
+    async def acc(x: T.Any) -> T.Any:
+        s = await get
+        await put(s + x)
+        await liftIO(IO(() => None))
+        return pure(s + x)
+
+    assert unIO(runStateT(traverse(acc, [1, 2, 3]), 0)) == ([1, 3, 6], 6)
+
+
+def test_applicative() -> None:
+    f = (x => y => x + y) <$> gets((.+1)) <*> asks((.+1))
+    assert runState(runReaderT(f, 0), 1) == (3, 1)
+
+
+def test_pipes() -> None:
+    assert execState(runEffect(each([1, 2, 3]) >-> PP.mapM_(x => modify((.+x)))), 0) == 6
+
+
+def test_local_lift() -> None:
+    @do
+    async def inner() -> T.Any:
+        r = await ask
+        await liftIO(IO(() => None))
+        r2 = await ask
+        return pure((r, r2))
+
+    assert unIO(runReaderT(local((.+10), inner()), 1)) == (11, 11)
+
+
+def test_nested_local() -> None:
+    @do
+    async def innermost() -> T.Any:
+        r = await ask
+        await put(5)
+        return pure(r)
+
+    @do
+    async def inner() -> T.Any:
+        r = await ask
+        r2 = await local((.+100), innermost())
+        r3 = await ask
+        return pure((r2, r3))
+
+    @do
+    async def m() -> T.Any:
+        a, b = await local((.+10), inner())
+        c = await ask
+        return pure((a, b, c))
+
+    assert runState(runReaderT(m(), 1), 0) == ((111, 11, 1), 5)
+
+
+def test_bracket() -> None:
+    log: T.List[T.Any] = []
+    say = s => liftIO(IO(() => log.append(s)))
+
+    @do
+    async def acquire() -> T.Any:
+        await modify((.+1))
+        await say("get")
+        return pure(1)
+
+    @do
+    async def m() -> T.Any:
+        await bracket(acquire(), _ => say("free"), _ => modify((.+1)) *> say("use"))
+        return pure(log)
+
+    assert unIO(runStateT(m(), 0)) == (["get", "use", "free"], 2)
+
+
+def test_try() -> None:
+    @do
+    async def bad() -> T.Any:
+        await modify((.+1))
+        await throwM(KeyError("k"))
+        return pure(1)
+
+    @do
+    async def m() -> T.Any:
+        await get
+        r = await try_(bad())
+        return pure(Left(type(r.x).__name__))
+
+    assert unIO(runStateT(m(), 0)) == (Left("KeyError"), 0)
+
+
+def test_alt() -> None:
+    r = unIO(runStateT(runMaybeT((gets((.+1)) `bind` (x => guard(x > 5) *> pure(x))) <|> gets((.+2))), 0))
+    assert (r[0].x, r[1]) == (2, 0)
+
+
+def test_many() -> None:
+    @do
+    async def char(c: T.Any) -> T.Any:
+        s = await get
+        await guard(s.startswith(c))
+        await put(s[1:])
+        return pure(c)
+
+    assert (runStateT(many(char("a")), "aab") `asTypeOf` nothing).x == (["a", "a"], "b")
+
+
+def test_traverse_seqAr() -> None:
+    assert unIO(runStateT(traverse(x => modify((.+1)) *> liftIO(IO(() => None)), [1, 2]), 0)) == ([None, None], 2)
+
+
+def test_foldM() -> None:
+    assert unIO(runStateT(foldM((acc, x) => modify((.+1)) *> liftIO(IO(() => acc + x)), 0, [1, 2, 3]), 0)) == (6, 3)
+
+
+def test_filterM() -> None:
+    assert unIO(runStateT(filterM(x => modify((.+1)) *> liftIO(IO(() => x == 2)), [1, 2, 3]), 0)) == ([2], 3)
+
+
+def test_mapM_() -> None:
+    assert runWriter(runStateT(mapM_(x => tell([x]) *> modify((.+x)), [1, 2]), 0)) == (((), 3), [1, 2])
+
+
+def test_censor() -> None:
+    assert runWriter(runStateT(censor(ws => [w.upper() for w in ws], modify((.+1)) *> tell(["x"])), 0)) == (
+        ((), 1), ["X"]
+    )
+
+
+def test_forever() -> None:
+    @do
+    async def m() -> T.Any:
+        n = await get
+        await when(n == 5, throwError("done"))
+        await put(n + 1)
+        return pure(())
+
+    assert runState(runExceptT(forever(m())), 0) == (Left("done"), 5)
+
+
+def test_deep_local() -> None:
+    @do
+    async def go(n: T.Any) -> T.Any:
+        r = await ask
+        return pure(r) if n == 0 else local((.+1), go(n - 1))
+
+    assert runReader(go(100), 2900) == 3000
+
+
+def test_wrong_monads() -> None:
+    # what isn't in the stack is still an error
+    assert raised(() => runWriter(tell(["a"]) *> liftIO(IO(() => None)))) `isinstance` TypeError
+    assert raised(() => runState(modify((.+1)) *> tell(["a"]), 0)) `isinstance` TypeError
+    assert raised(() => runReader(local((.+1), ask `bind` (_ => get)), 0)) `isinstance` TypeError
