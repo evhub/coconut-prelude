@@ -33,7 +33,7 @@ import builtins as _builtins
 import collections.abc as _abc
 
 from prelude.base.instances import defines, method
-from prelude.util import type_parts
+from prelude.util import type_parts, field_types, _union_variants
 from prelude.base.classes import Monadic, asTypeOf, \fmap
 from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right, maybe
 from prelude.base.show import show
@@ -232,17 +232,27 @@ def _arbitrary_char(n: int, r: _random.Random) -> str =
     r.choice(_chars) if r.random() < 0.9 else chr(r.randint(0x80, 0xD7FF))
 
 
-def _type_hints(cls: T.Any) -> T.Dict[str, T.Any] =
-    T.get_type_hints(cls) if hasattr(cls, "__annotations__") else {}
+def _mentions(tp: T.Any, owner: T.Any) -> bool =
+    """Whether a field of type tp can hold an owner."""
+    origin is owner or _builtins.any(arg `_mentions` owner for arg in args) where:
+        origin, args = type_parts(tp)
 
 
-def _data_fields(cls: T.Any) -> T.List[T.Any] =
-    [hints.get(name, T.Any) for name in cls._fields] where:
-        hints = _type_hints(cls)
+def _arbitrary_data(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Gen =
+    """A cls, which is owner or a variant of it, halving the size for the fields that are (or contain) owners."""
+    Gen((n, r) => cls(*(arbitrary(tp).run(n // 2 if tp `_mentions` owner else n, r) for tp in types))) where:
+        types = field_types(cls, args, owner).values() |> tuple
 
 
-def _arbitrary_data(cls: T.Any) -> Gen =
-    Gen((n, r) => cls(*(arbitrary(tp).run(n, r) for tp in _data_fields(cls))))
+def _arbitrary_union(union: T.Any, args: T.Tuple[T.Any, ...]) -> Gen =
+    """One of a union's variants (at size 0, one that isn't recursive, if there are any)."""
+    Gen((n, r) => r.choice(variants if n > 0 else simple or variants).run(n, r)) where:
+        classes = _union_variants(union)
+        variants = [_arbitrary_data(cls, args, union) for cls in classes]
+        simple = [
+            gen for cls, gen in zip(classes, variants)
+            if not _builtins.any(tp `_mentions` union for tp in field_types(cls, args, union).values())
+        ]
 
 
 def arbitrary(tp: T.Any = int) -> Gen[T.Any] =
@@ -289,7 +299,8 @@ case def _arbitrary_as:
         ]
     )
     case(==_abc.Callable, args, _) = Fun.__arbitrary__(*(args or (int, int)))
-    case(origin, _, _ if origin `hasattr` "_fields") = _arbitrary_data(origin)
+    case(origin, args, _ if origin `hasattr` "_fields") = _arbitrary_data(origin, args, origin)
+    case(origin, args, _ if origin `isinstance` type and _union_variants(origin)) = _arbitrary_union(origin, args)
     case(_, _, tp):
         raise TypeError("no Arbitrary instance for " + repr(tp))
 
@@ -389,9 +400,12 @@ case def _shrink_as:
     ]
     case(==Either, args, Left(l)) = [Left(z) for z in shrink(args[0] if args else int, l)]
     case(==Either, args, Right(r)) = [Right(z) for z in shrink(args[1] if len(args) > 1 else int, r)]
-    case(origin, _, x if origin `hasattr` "_fields" and x `isinstance` origin) = (
-        _shrink_tuple([shrink$(a) for a in _data_fields(origin)], tuple(x)) |> fmap$(xs => T.cast(T.Any, origin)(*xs))
-    )
+    case(origin, args, x if x `hasattr` "_fields" and x `isinstance` origin) = (
+        (y for y, tp in zip(fields, types) if type_parts(tp)[0] is origin)
+        :: (_shrink_tuple([shrink$(tp) for tp in types], fields) |> _builtins.map$(ys => T.cast(T.Any, type(x))(*ys)))
+    ) where:
+        fields = tuple(getattr(x, name) for name in x._fields)
+        types = field_types(type(x), args, origin).values() |> tuple
     case(_, _, _) = []
 
 

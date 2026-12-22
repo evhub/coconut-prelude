@@ -1,0 +1,62 @@
+"""Tests for generic data types and unions as the types to generate, encode, and decode."""
+
+import random
+import typing as T
+
+import prelude.Data.Binary as B
+import prelude.Test.QuickCheck as Q
+from prelude import Maybe, Just, nothing, unIO
+from prelude.util import field_types
+
+
+data Box[A](x: A, ys: list[A])
+
+
+union Tree[A, B]:
+    data Leaf(value: A)
+    data Fork(left: Tree[A, B], label: B, right: Tree[A, B])
+    data Tip()
+
+
+type IntTree = Tree[int, str]
+
+
+def samples(tp: T.Any) -> T.List[T.Any] = [Q.arbitrary(tp).run(n, random.Random(n)) for n in range(40)]
+
+
+def test_field_types() -> None:
+    assert field_types(Box, (int,)) == {"x": int, "ys": list[int]}
+    assert field_types(Box) == {"x": T.Any, "ys": list[T.Any]}
+    assert field_types(Leaf, (int, str), Tree) == {"value": int}
+
+
+def test_arbitrary_generic() -> None:
+    assert all(b.x `isinstance` str and all(y `isinstance` str for y in b.ys) for b in samples(Box[str]))
+    trees = samples(IntTree)
+    assert set(map(type, trees)) == {Leaf, Fork, Tip}
+    assert all(t.value `isinstance` int for t in trees if t `isinstance` Leaf)
+    assert all(t.label `isinstance` str for t in trees if t `isinstance` Fork)
+
+
+case def forks:
+    type(t: IntTree) -> int
+    case(Fork(l, _, r)) = 1 + forks(l) + forks(r)
+    case(_) = 0
+
+
+def test_shrink_union() -> None:
+    result = unIO(Q.quickCheckWithResult(
+        Q.stdArgs._replace(chatty=False, seed=1),
+        Q.forAllShrink(Q.arbitrary(IntTree), Q.shrink$(IntTree), t => forks(t) < 2)
+    ))
+    assert result `isinstance` Q.Failure
+    assert result.failingTestCase[0].count("Fork") == 2
+    assert result.failingTestCase[0].count('""') == 2
+
+
+def test_binary_generic() -> None:
+    boxes = samples(Box[Maybe[int]])
+    assert [B.decode(Box[Maybe[int]], B.encode(b, Box[Maybe[int]])) for b in boxes] == boxes
+    assert B.decode(Box[Maybe[int]], B.encode(Box(Just(1), [nothing]))) == Box(Just(1), [nothing])
+    trees = samples(IntTree)
+    assert [B.decode(IntTree, B.encode(t, IntTree)) for t in trees] == trees

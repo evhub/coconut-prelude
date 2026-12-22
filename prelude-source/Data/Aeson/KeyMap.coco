@@ -1,0 +1,125 @@
+"""
+Data.Aeson.KeyMap (the aeson package): the contents of an Object, a
+frozendict from strs, with the functions of Data.Map.
+"""
+
+import typing as T
+
+from prelude.base.foldable import traverse  # NOQA (re-exported)
+from prelude.Data.Map import (
+    alterF,
+    delete,
+    difference,
+    elems,
+    empty,
+    \filter,
+    filterWithKey,
+    foldMapWithKey,
+    foldl,
+    foldl_,
+    foldr,
+    foldr_,
+    foldrWithKey,
+    fromList,
+    fromListWith,
+    insert,
+    insertWith,
+    intersection,
+    intersectionWith,
+    intersectionWithKey,
+    keys,
+    lookup,
+    \map,
+    mapMaybe,
+    mapMaybeWithKey,
+    mapWithKey,
+    member,
+    null,
+    singleton,
+    size,
+    toAscList,
+    toList,
+    traverseWithKey,
+    union,
+    unionWith,
+    unionWithKey,
+)  # NOQA (re-exported)
+from prelude.Data.Semialign import alignWith  # NOQA (re-exported)
+
+
+type KeyMap[V] = T.Mapping[str, V]
+
+
+def mapKeyVal[K, V, W](func_key: K -> W, func: V -> T.Any, m: T.Mapping[K, V]) -> T.Mapping[W, T.Any] =
+    """
+    mapKeyVal :: (Text -> Key) -> (v1 -> v2) -> Map Text v1 -> KeyMap v2
+    """
+    fd{func_key(k): func(v) for k, v in m.items()}
+
+
+def fromMap[V](m: T.Mapping[str, V]) -> KeyMap[V] =
+    """
+    fromMap :: Map Key v -> KeyMap v
+    """
+    fd{**m}
+
+
+toMap = fromMap
+fromHashMap = fromMap
+toHashMap = fromMap
+fromMapText = fromMap
+toMapText = fromMap
+fromHashMapText = fromMap
+toHashMapText = fromMap
+
+
+__all__ = [
+    "KeyMap",
+    "alterF",
+    "delete",
+    "difference",
+    "elems",
+    "empty",
+    "filter",
+    "filterWithKey",
+    "foldMapWithKey",
+    "foldl",
+    "foldl_",
+    "foldr",
+    "foldr_",
+    "foldrWithKey",
+    "fromList",
+    "fromListWith",
+    "insert",
+    "insertWith",
+    "intersection",
+    "intersectionWith",
+    "intersectionWithKey",
+    "keys",
+    "lookup",
+    "map",
+    "mapMaybe",
+    "mapMaybeWithKey",
+    "mapWithKey",
+    "member",
+    "null",
+    "singleton",
+    "size",
+    "toAscList",
+    "toList",
+    "traverse",
+    "traverseWithKey",
+    "union",
+    "unionWith",
+    "unionWithKey",
+    "alignWith",
+    "mapKeyVal",
+    "fromMap",
+    "toMap",
+    "fromHashMap",
+    "toHashMap",
+    "fromMapText",
+    "toMapText",
+    "fromHashMapText",
+    "toHashMapText",
+]

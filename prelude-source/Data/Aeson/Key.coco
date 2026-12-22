@@ -1,0 +1,23 @@
+"""
+Data.Aeson.Key (the aeson package): the keys of an Object, which are strs.
+"""
+
+type Key = str
+
+#: fromString :: String -> Key
+fromString = ident
+#: toString :: Key -> String
+toString = ident
+#: fromText :: Text -> Key
+fromText = ident
+#: toText :: Key -> Text
+toText = ident
+
+
+__all__ = [
+    "Key",
+    "fromString",
+    "toString",
+    "fromText",
+    "toText",
+]

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev11
+# Compiled with Coconut version 3.4.0-post_dev13
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev11', '39', True)
+_coconut_header_info = ('3.4.0-post_dev13', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -1076,7 +1076,8 @@ def _coconut_is_deep_reiterable(iterable, levels):
     """Whether iterable, and its items down to the given number of levels, can already be iterated over multiple times."""
     if not _coconut_is_reiterable(iterable):
         return False
-    return not levels or _coconut.all(_coconut_is_deep_reiterable(it, levels - 1) for it in iterable)
+    # (only containers can be looked into, since getting the items of anything else could evaluate ones that are never used, as in xs :: ys)
+    return not levels or _coconut.isinstance(iterable, (_coconut.abc.Sequence, _coconut.abc.Mapping, _coconut.abc.Set)) and _coconut.all(_coconut_is_deep_reiterable(it, levels - 1) for it in iterable)
 def _coconut_deep_reiterable(iterable, levels):
     """Make iterable, and its items down to the given number of levels, reiterable."""
     if _coconut_is_deep_reiterable(iterable, levels):
@@ -1485,7 +1486,7 @@ def _coconut_if_op(cond, if_true, if_false):
     """If operator (if). Equivalent to (cond, if_true, if_false) => if_true if cond else if_false."""
     return if_true if cond else if_false
 _coconut_matmul = _coconut.operator.matmul
-_coconut_update_op_funcs = _coconut.dict((("%=", _coconut.operator.mod), ("&=", _coconut.operator.and_), ("**=", _coconut.operator.pow), ("*=", _coconut.operator.mul), ("+=", _coconut.operator.add), ("-=", _coconut.operator.sub), ("..**>=", _coconut_forward_dubstar_compose), ("..*>=", _coconut_forward_star_compose), ("..=", _coconut_back_compose), ("..>=", _coconut_forward_compose), ("..?**>=", _coconut_forward_none_dubstar_compose), ("..?*>=", _coconut_forward_none_star_compose), ("..?>=", _coconut_forward_none_compose), ("//=", _coconut.operator.floordiv), ("/=", _coconut.operator.truediv), ("::=", lambda a, b: _coconut_flatten((a, b))), ("<**..=", _coconut_back_dubstar_compose), ("<**?..=", _coconut_back_none_dubstar_compose), ("<**?|=", _coconut_back_none_dubstar_pipe), ("<**|=", _coconut_back_dubstar_pipe), ("<*..=", _coconut_back_star_compose), ("<*?..=", _coconut_back_none_star_compose), ("<*?|=", _coconut_back_none_star_pipe), ("<*|=", _coconut_back_star_pipe), ("<..=", _coconut_back_compose), ("<<=", _coconut.operator.lshift), ("<?..=", _coconut_back_none_compose), ("<?|=", _coconut_back_none_pipe), ("<|=", _coconut_back_pipe), (">>=", _coconut.operator.rshift), ("??=", _coconut_none_coalesce), ("@=", _coconut_matmul), ("^=", _coconut.operator.xor), ("|**>=", _coconut_dubstar_pipe), ("|*>=", _coconut_star_pipe), ("|=", _coconut.operator.or_), ("|>=", _coconut_pipe), ("|?**>=", _coconut_none_dubstar_pipe), ("|?*>=", _coconut_none_star_pipe), ("|?>=", _coconut_none_pipe)))
+_coconut_update_op_funcs = {"%=": _coconut.operator.mod, "&=": _coconut.operator.and_, "**=": _coconut.operator.pow, "*=": _coconut.operator.mul, "+=": _coconut.operator.add, "-=": _coconut.operator.sub, "..**>=": _coconut_forward_dubstar_compose, "..*>=": _coconut_forward_star_compose, "..=": _coconut_back_compose, "..>=": _coconut_forward_compose, "..?**>=": _coconut_forward_none_dubstar_compose, "..?*>=": _coconut_forward_none_star_compose, "..?>=": _coconut_forward_none_compose, "//=": _coconut.operator.floordiv, "/=": _coconut.operator.truediv, "::=": lambda a, b: _coconut_flatten((a, b)), "<**..=": _coconut_back_dubstar_compose, "<**?..=": _coconut_back_none_dubstar_compose, "<**?|=": _coconut_back_none_dubstar_pipe, "<**|=": _coconut_back_dubstar_pipe, "<*..=": _coconut_back_star_compose, "<*?..=": _coconut_back_none_star_compose, "<*?|=": _coconut_back_none_star_pipe, "<*|=": _coconut_back_star_pipe, "<..=": _coconut_back_compose, "<<=": _coconut.operator.lshift, "<?..=": _coconut_back_none_compose, "<?|=": _coconut_back_none_pipe, "<|=": _coconut_back_pipe, ">>=": _coconut.operator.rshift, "??=": _coconut_none_coalesce, "@=": _coconut_matmul, "^=": _coconut.operator.xor, "|**>=": _coconut_dubstar_pipe, "|*>=": _coconut_star_pipe, "|=": _coconut.operator.or_, "|>=": _coconut_pipe, "|?**>=": _coconut_none_dubstar_pipe, "|?*>=": _coconut_none_star_pipe, "|?>=": _coconut_none_pipe}
 def _coconut_update_error(obj, step, reason):
     what = "item " + _coconut.repr(step[0]) if _coconut.isinstance(step, _coconut.list) else "attribute '" + step + "'"
     return _coconut.TypeError("cannot update " + what + " of '" + _coconut_type(obj).__name__ + "' object" + reason)
@@ -1904,7 +1905,9 @@ class flatten(_coconut_has_iter):
     def __reduce__(self):
         return (self.__class__, (self.iter, self.levels))
     def __copy__(self):
-        return self.__class__(self.get_new_iter(), self.levels)
+        copy = self.__class__(self.get_new_iter(), self.levels)
+        copy._made_reit = True
+        return copy
     def __contains__(self, elem):
         if self.levels == 1:
             return _coconut.any(elem in it for it in self.get_new_iter())
@@ -1921,9 +1924,7 @@ class flatten(_coconut_has_iter):
         return map(func, self)
 class cartesian_product(_coconut_baseclass):
     __slots__ = ("iters", "repeat")
-    __doc__ = getattr(_coconut.itertools.product, "__doc__", "Cartesian product of input iterables.") + """
-
-Additionally supports Cartesian products of numpy arrays."""
+    __doc__ = getattr(_coconut.itertools.product, "__doc__", "Cartesian product of input iterables.") + "\n\nAdditionally supports Cartesian products of numpy arrays."
     def __new__(cls, *iterables, **kwargs):
         repeat = _coconut.operator.index(kwargs.pop("repeat", 1))
         if kwargs:
@@ -3182,15 +3183,39 @@ class recursive_generator(_coconut_base_callable):
         return "recursive_generator(%r)" % (self.func,)
     def __reduce__(self):
         return _coconut_name_to_pickle_by(self) or (self.__class__, (self.func,))
-_coconut_function_match_error_ns = _coconut_sys.__dict__.setdefault("_coconut_function_match_error_ns", _coconut.threading.local())
+class _coconut_PatternCalls(_coconut.list):
+    """Has an element for each call of one of an addpattern function's patterns that's in progress in any thread, so that pattern-matching functions can quickly check whether _coconut_get_function_match_error might have anything for them to get."""
+    __slots__ = ()
+    def __reduce__(self):
+        return _coconut_py_str("_coconut_pattern_calls")
+class _coconut_FunctionMatchErrorNamespace:
+    """The threading.local that every copy of the header stores the contexts for _coconut_get_function_match_error in, and the _coconut_pattern_calls that they all keep track of, so that patterns compiled separately (e.g. in a library and in the REPL) can be combined.
+
+    Copies from Coconut 3.4.0, which don't know about _coconut_pattern_calls, use this as if it were the threading.local itself, by getting its __dict__, after which there are always some calls in _coconut_pattern_calls."""
+    __slots__ = ("local", "pattern_calls", "old_calls")
+    def __init__(self):
+        self.local = _coconut.threading.local()
+        self.pattern_calls = _coconut_PatternCalls()
+        self.old_calls = []
+    @_coconut.property
+    def __dict__(self):
+        if not self.old_calls:
+            self.old_calls.append(None)
+            self.pattern_calls.append(None)
+        return self.local.__dict__
+_coconut_function_match_error_ns = _coconut_sys.__dict__.setdefault("_coconut_function_match_error_ns", _coconut_FunctionMatchErrorNamespace())
+if _coconut.hasattr(_coconut_function_match_error_ns, "pattern_calls"):
+    _coconut_match_error_local, _coconut_pattern_calls = _coconut_function_match_error_ns.local, _coconut_function_match_error_ns.pattern_calls
+else:
+    _coconut_match_error_local, _coconut_pattern_calls = _coconut_function_match_error_ns, _coconut_PatternCalls([None])
 def _coconut_get_function_match_error():
-    """Get the MatchError for a pattern-matching function to raise if its arguments don't match.
+    """Get the MatchError for a pattern-matching function to raise if its arguments don't match, if there are any _coconut_pattern_calls (it's always _coconut_MatchError otherwise).
 
     Each thread has a stack with an entry for each pattern-matching function call in progress: addpattern
     functions set their entry to their own FunctionMatchError before trying each pattern, and the first
     pattern-matching function to start then takes it (setting it to None), so that only it, and not any
     pattern-matching function that it calls, raises an error that makes the addpattern function try its next pattern."""
-    contexts = _coconut_function_match_error_ns.__dict__.get("contexts")
+    contexts = _coconut_match_error_local.__dict__.get("contexts")
     if contexts:
         exc_class = contexts[-1]
         if exc_class is not None:
@@ -3205,24 +3230,27 @@ def _coconut_register_async_generator(async_generator):
 def _coconut_pattern_first_step(FunctionMatchError, send, value):
     """Advance a coroutine, generator, or async generator that one of an addpattern function's patterns returned for the first time,
     which is when the pattern matches its arguments, such that it raises FunctionMatchError if they don't match."""
-    ns_dict = _coconut_function_match_error_ns.__dict__
+    ns_dict = _coconut_match_error_local.__dict__
     contexts = ns_dict.get("contexts")
     if contexts is None:
         contexts = ns_dict["contexts"] = []
+    _coconut_pattern_calls.append(None)
     contexts.append(FunctionMatchError)
     try:
         return send(value)
     finally:
         contexts.pop()
+        _coconut_pattern_calls.pop()
 def _coconut_try_pattern(FunctionMatchError, pattern, args, kwargs):
     """Call one of an addpattern function's patterns, returning (0, None) if it doesn't match, (1, result) if it does (or if it
     isn't a pattern-matching function), and (2, result) if result is a coroutine, generator, or async generator that only matches
     the pattern when it's first advanced."""
-    ns_dict = _coconut_function_match_error_ns.__dict__
+    ns_dict = _coconut_match_error_local.__dict__
     contexts = ns_dict.get("contexts")
     if contexts is None:
         contexts = ns_dict["contexts"] = []
     depth = _coconut.len(contexts)
+    _coconut_pattern_calls.append(None)
     contexts.append(FunctionMatchError)
     try:
         result = pattern(*args, **kwargs)
@@ -3231,6 +3259,7 @@ def _coconut_try_pattern(FunctionMatchError, pattern, args, kwargs):
         return 0, None
     finally:
         contexts.pop()
+        _coconut_pattern_calls.pop()
     return (1 if matched or _coconut_lazy_pattern_calls.get(_coconut_type(result)) is None else 2), result
 class _coconut_lazy_signature:
     """The __signature__ of a pattern-matching function, which only makes the inspect.Signature that it stands for once it's used,
@@ -3376,11 +3405,12 @@ class _coconut_base_pattern_func(_coconut_base_callable):
         last = _coconut.len(patterns) - 1
         if last:
             FunctionMatchError = self.FunctionMatchError
-            ns_dict = _coconut_function_match_error_ns.__dict__
+            ns_dict = _coconut_match_error_local.__dict__
             contexts = ns_dict.get("contexts")
             if contexts is None:
                 contexts = ns_dict["contexts"] = []
             depth = _coconut.len(contexts)
+            _coconut_pattern_calls.append(None)
             contexts.append(None)
             try:
                 for i in _coconut.range(last):
@@ -3396,6 +3426,7 @@ class _coconut_base_pattern_func(_coconut_base_callable):
                     return result
             finally:
                 contexts.pop()
+                _coconut_pattern_calls.pop()
         return patterns[last](*args, **kwargs)
     def _coconut_tail_caller(self, *args, **kwargs):
         return (_coconut_tail_call, self._coconut_tco_func, args, kwargs)
@@ -3404,11 +3435,12 @@ class _coconut_base_pattern_func(_coconut_base_callable):
         last = _coconut.len(patterns) - 1
         if last:
             FunctionMatchError = self.FunctionMatchError
-            ns_dict = _coconut_function_match_error_ns.__dict__
+            ns_dict = _coconut_match_error_local.__dict__
             contexts = ns_dict.get("contexts")
             if contexts is None:
                 contexts = ns_dict["contexts"] = []
             depth = _coconut.len(contexts)
+            _coconut_pattern_calls.append(None)
             contexts.append(None)
             try:
                 for i in _coconut.range(last):
@@ -3424,6 +3456,7 @@ class _coconut_base_pattern_func(_coconut_base_callable):
                     return result
             finally:
                 contexts.pop()
+                _coconut_pattern_calls.pop()
         return _coconut_tail_call(patterns[last], *args, **kwargs)
     def __repr__(self):
         return "addpattern(%r)(*%r)" % (self.patterns[0], self.patterns[1:])
@@ -3883,10 +3916,7 @@ def consume(iterable, keep_last=0):
     return _coconut.collections.deque(iterable, maxlen=keep_last)
 class starmap(_coconut_baseclass, _coconut.itertools.starmap):
     __slots__ = ("func", "iter")
-    __doc__ = getattr(_coconut.itertools.starmap, "__doc__", "starmap(func, iterable) = (func(*args) for args in iterable)") + """
-
-If map_using is passed, instead returns map_using(args => function(*args), iterable)
-(e.g. map_using=process_map), using a function that can be pickled if function can be."""
+    __doc__ = getattr(_coconut.itertools.starmap, "__doc__", "starmap(func, iterable) = (func(*args) for args in iterable)") + "\n\nIf map_using is passed, instead returns map_using(args => function(*args), iterable)\n(e.g. map_using=process_map), using a function that can be pickled if function can be."
     def __new__(cls, function, iterable, **kwargs):
         map_using = kwargs.pop("map_using", None)
         if kwargs:
@@ -5405,16 +5435,14 @@ def _coconut_is_data_type(cls):
     return _coconut.getattr(cls, "_coconut_is_data", False) or _coconut.isinstance(cls, _coconut.tuple) and _coconut.all(_coconut.getattr(c, "_coconut_is_data", False) for c in cls)
 def _coconut_match_fields(item, cls, cls_name, num_pos, names=(), star=False, dubstar=False, data=True):
     """Get the tuple of what the num_pos positional patterns in a pattern for cls, which item is an instance of, match (followed by what comes after them, which is everything that a starred pattern after them matches if star is passed), or None if item can't match. If data, item is matched as the tuple of its fields if cls is a data type, in which case all of them other than those in names have to be matched or have their defaults, unless star or dubstar is passed."""
-    if data and _coconut_is_data_type(cls):
+    if data and (_coconut.getattr(cls, "_coconut_is_data", False) or _coconut.isinstance(cls, _coconut.tuple) and _coconut_is_data_type(cls)):
         fields = _coconut_tuple_getitem(item, _coconut_all_fields)
         num_fields = _coconut.len(fields)
-        match_args = _coconut.getattr(item, "__match_args__", None)
-        if match_args is not None and _coconut.len(match_args) == num_pos == num_fields:
+        match_args = _coconut.getattr(item, "__match_args__", None) or ()
+        if num_fields == num_pos and _coconut.len(match_args) <= num_pos:
             return fields
         if star or dubstar:
             return fields if num_fields >= num_pos else None
-        if match_args is None or _coconut.len(match_args) <= num_pos:
-            return fields if num_fields == num_pos else None
         if not num_pos <= num_fields <= _coconut.len(match_args):
             return None
         defaults = _coconut.getattr(item, "_coconut_data_defaults", {})
@@ -5424,11 +5452,14 @@ def _coconut_match_fields(item, cls, cls_name, num_pos, names=(), star=False, du
         return fields
     if not (num_pos or star or dubstar):
         return ()
-    if _coconut_self_match(cls, item):
-        if num_pos > 1:
-            raise _coconut.TypeError("too many positional args in class match (pattern requires %s; '%s' only supports 1)" % (num_pos, cls_name))
-        return (item,)[:num_pos]
-    match_args = _coconut.getattr(cls, "__match_args__", ())
+    match_args = _coconut.getattr(cls, "__match_args__", _coconut_sentinel)
+    if match_args is _coconut_sentinel or not _coconut.isinstance(cls, _coconut_type):
+        if _coconut_self_match(cls, item):
+            if num_pos > 1:
+                raise _coconut.TypeError("too many positional args in class match (pattern requires %s; '%s' only supports 1)" % (num_pos, cls_name))
+            return (item,)[:num_pos]
+        if match_args is _coconut_sentinel:
+            match_args = ()
     if _coconut_type(match_args) is not _coconut.tuple:
         raise _coconut.TypeError("%s.__match_args__ must be a tuple" % (cls_name,))
     if _coconut.len(match_args) < num_pos:

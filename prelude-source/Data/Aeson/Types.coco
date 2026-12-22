@@ -1,0 +1,11 @@
+"""
+Data.Aeson.Types (the aeson package): Data.Aeson, with the names for writing
+parsers and conversions.
+"""
+
+import prelude.Data.Aeson as _Aeson
+from prelude.Data.Aeson import *  # NOQA (re-exported)
+
+
+__all__ = []
+__all__.extend(_Aeson.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,0 +1,40 @@
+"""
+Data.Aeson.TH (the aeson package): deriving JSON conversions with Options.
+Haskell needs Template Haskell for these; here they work on the type itself.
+"""
+
+from prelude.Data.Aeson import (
+    Options,
+    SumEncoding,
+    TaggedObject,
+    UntaggedValue,
+    ObjectWithSingleField,
+    TwoElemArray,
+    defaultOptions,
+    defaultTaggedObject,
+    deriveJSON,
+    genericToJSON,
+    genericParseJSON,
+)  # NOQA (re-exported)
+
+
+#: mkToJSON :: Options -> Name -> Q Exp -- :: a -> Value
+mkToJSON = genericToJSON
+
+#: mkParseJSON :: Options -> Name -> Q Exp -- :: Value -> Parser a
+mkParseJSON = genericParseJSON
+
+
+__all__ = [
+    "Options",
+    "SumEncoding",
+    "TaggedObject",
+    "UntaggedValue",
+    "ObjectWithSingleField",
+    "TwoElemArray",
+    "defaultOptions",
+    "defaultTaggedObject",
+    "deriveJSON",
+    "mkToJSON",
+    "mkParseJSON",
+]

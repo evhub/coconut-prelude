@@ -1,0 +1,28 @@
+"""
+Data.Aeson.Text (the aeson package): encoding to a str instead of bytes.
+"""
+
+import typing as T
+
+from prelude.Data.Aeson import encode
+from prelude.Data.Text.Lazy.Builder import Builder, fromText
+
+
+def encodeToLazyText(x: T.Any) -> str =
+    """
+    encodeToLazyText :: ToJSON a => a -> Text
+    """
+    encode(x).decode("utf-8")
+
+
+def encodeToTextBuilder(x: T.Any) -> Builder =
+    """
+    encodeToTextBuilder :: ToJSON a => a -> Builder
+    """
+    fromText(encodeToLazyText(x))
+
+
+__all__ = [
+    "encodeToLazyText",
+    "encodeToTextBuilder",
+]

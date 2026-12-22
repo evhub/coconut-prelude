@@ -1,0 +1,1332 @@
+"""
+Data.Aeson: JSON (the aeson package).
+
+JSON values are the Value sum type (Object, Array, String, Number, Bool,
+Null), so they can be built and taken apart with pattern matching.
+toJSON and fromJSON convert to and from Python values, choosing a
+conversion from the type, much as aeson's ToJSON and FromJSON instances
+(with Generic deriving) do:
+
+    import prelude.Data.Aeson as A
+
+    data Person(name: str, age: int, email: Maybe[str])
+
+    A.encode(Person("Ada", 36, nothing)) == b'{"name":"Ada","age":36,"email":null}'
+    A.decode(Person, b'{"name":"Ada","age":36}') == Just(Person("Ada", 36, nothing))
+    A.eitherDecode(Person, b'{"name":"Ada"}')
+    # Left('Error in $: parsing Person failed, key "age" not found')
+
+Types convert as follows: None, bool, int, float, and str to Null, Bool,
+Number, and String; lists, tuples, and sets to Arrays; mappings to Objects
+(int keys become strings); Maybe to its value or null, Either to
+{"Left": x} or {"Right": y}; a data type to an Object of its fields; and
+a union's variants to Objects with a "tag" field naming the variant (or,
+if no variant has fields, to the variant's name as a String). Newtypes
+convert as what they wrap, and the types of Data.Time as aeson writes them
+("2024-01-05T12:30:00Z"). When decoding, a missing field gets its default,
+if it has one. Decoding to T.Any gives plain Python values (dicts, lists,
+and so on).
+
+To change how a data type or union converts, give deriveJSON some Options:
+
+    @A.deriveJSON(A.defaultOptions._replace(fieldLabelModifier=A.camelTo2$("_")))
+    data Person(firstName: str, homeTown: str)
+
+    A.deriveJSON(A.defaultOptions._replace(sumEncoding=A.ObjectWithSingleField()))(Shape)  # a union
+
+or define __toJSON__ (returning a Value) and a static __parseJSON__ (taking
+a Value, and any arguments of the type, and returning Either an error or the
+result), in the type or in an @instance for it.
+
+The aeson operators (.:) and (.:?) can't be custom operators (Coconut
+operators can't contain ':'), and (.=) is Coconut's own, so they are the
+functions field, fieldMaybe, and pair; (.!=) is an operator.
+"""
+
+import json as _json
+import re as _re
+import typing as T
+import collections.abc as _abc
+
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import asTypeOf, pure
+from prelude.base.instances import defines, method, instance
+from prelude.base.io import IO
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, Unit
+from prelude.util import _union_of as _variant_base, _union_variants as _cases, type_parts, field_types
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.Fixed import Fixed
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import Seq
+from prelude.Data.These import These_, This, That, These
+from prelude.Data.Time import (
+    Day,
+    DayOfWeek,
+    TimeOfDay,
+    LocalTime,
+    ZonedTime,
+    UTCTime,
+    DiffTime,
+    NominalDiffTime,
+    CalendarDiffDays,
+    CalendarDiffTime,
+    zonedTimeToUTC,
+    secondsToDiffTime,
+    secondsToNominalDiffTime,
+)
+from prelude.Data.Time.Calendar.Month import Month
+from prelude.Data.Time.Format.ISO8601 import iso8601Show, iso8601ParseM
+from prelude.Data.Tree import Node
+from prelude.Data.Version import Version, showVersion, parseVersion
+from prelude.Text.ParserCombinators.ReadP import readP_to_S
+
+
+# Values:
+
+
+union Value:
+    """
+    data Value = Object Object | Array Array | String Text | Number Scientific | Bool Bool | Null
+    -- an Object holds a frozendict, an Array a tuple, and a Number an int
+    --  or a float
+    """
+    data Object(items: T.Mapping[str, T.Any])
+    data Array(elems: T.Tuple[T.Any, ...])
+    data String(text: str)
+    data Number(n: int | float)
+    data Bool(b: bool)
+    data Null()
+
+
+def _value_type_name(v: T.Any) -> str = type(v).__name__ if v `isinstance` Value else "a non-Value"
+
+
+def \object(pairs: T.Any = (), **kwargs: T.Any) -> Value =
+    """
+    object :: [Pair] -> Value
+    -- from (key, value) pairs (from pair), a mapping, or keyword arguments;
+    --  the values are converted with toJSON
+    """
+    Object(fd{str(k): toJSON(v) for k, v in items}) where:
+        items = list(pairs.items() if pairs `isinstance` _abc.Mapping else pairs) + list(kwargs.items())
+
+
+def pair(key: str, value: T.Any) -> (str; Value) =
+    """
+    (.=) :: ToJSON v => Key -> v -> Pair
+    """
+    (key, toJSON(value))
+
+
+def pairOmit(key: str, value: T.Any) -> T.List[(str; Value)] =
+    """
+    (.?=) :: ToJSON v => Key -> v -> [Pair]
+    -- no pairs at all if value is Nothing (or None), otherwise one:
+    --  object([pair("a", 1), *pairOmit("b", b)])
+    """
+    [] if omitField(value) else [pair(key, value)]
+
+
+def explicitToField(encoder: T.Any -> Value, key: str, value: T.Any) -> (str; Value) =
+    """
+    explicitToField :: (v -> Value) -> Key -> v -> Pair
+    """
+    (key, encoder(value))
+
+
+emptyObject: Value = Object(fd{})
+emptyArray: Value = Array(())
+
+
+def isEmptyArray(v: Value) -> bool =
+    """
+    isEmptyArray :: Value -> Bool
+    """
+    v == emptyArray
+
+
+# Options:
+
+
+union SumEncoding:
+    """
+    data SumEncoding
+        = TaggedObject {tagFieldName :: String, contentsFieldName :: String}
+        | UntaggedValue | ObjectWithSingleField | TwoElemArray
+    -- how to write which variant of a union a value is: in a field beside
+    --  the variant's own, not at all, as {name: fields}, or as [name, fields]
+    --  (the fields of a data type always have names, so contentsFieldName
+    --  goes unused)
+    """
+    data TaggedObject(tagFieldName: str = "tag", contentsFieldName: str = "contents")
+    data UntaggedValue()
+    data ObjectWithSingleField()
+    data TwoElemArray()
+
+
+#: defaultTaggedObject :: SumEncoding
+defaultTaggedObject: SumEncoding = TaggedObject("tag", "contents")
+
+
+data Options(
+    fieldLabelModifier: str -> str = ident,
+    constructorTagModifier: str -> str = ident,
+    allNullaryToStringTag: bool = True,
+    omitNothingFields: bool = False,
+    allowOmittedFields: bool = True,
+    sumEncoding: SumEncoding = defaultTaggedObject,
+    unwrapUnaryRecords: bool = False,
+    tagSingleConstructors: bool = False,
+    rejectUnknownFields: bool = False,
+):
+    """
+    data Options = Options {fieldLabelModifier :: String -> String, ...}
+    -- how a data type converts to and from JSON, with aeson's fields:
+    --  change defaultOptions with _replace
+    """
+
+
+#: defaultOptions :: Options
+defaultOptions = Options()
+
+
+def camelTo2(sep: str, name: str) -> str =
+    """
+    camelTo2 :: Char -> String -> String
+    -- camelTo2("_", "CamelAPICase") == "camel_api_case"
+    """
+    (
+        name
+        |> _re.sub$(r"([^\W_])([A-Z][a-z])", rf"\1{sep}\2")
+        |> _re.sub$(r"([a-z0-9])([A-Z])", rf"\1{sep}\2")
+        |> .lower()
+    )
+
+
+# Encoding:
+
+
+def _all_nullary(base: T.Any) -> bool =
+    all(not c._fields for c in _cases(base))  # type: ignore
+
+
+case def toJSON:
+    """
+    toJSON :: ToJSON a => a -> Value
+    """
+    type(x: T.Any) -> Value
+    case(x `isinstance` Value) = x
+    case(x if x `defines` "__toJSON__") = method(x, "__toJSON__")()
+    case(None) = Null()
+    case(x `isinstance` bool) = Bool(x)
+    case(x `isinstance` (int, float)) = Number(x)
+    case(x `isinstance` str) = String(x)
+    case(Just(y)) = toJSON(y)
+    case(Nothing()) = Null()
+    case(Left(l)) = Object(fd{"Left": toJSON(l)})
+    case(Right(r)) = Object(fd{"Right": toJSON(r)})
+    case(x `isinstance` Wrapper) = toJSON(x.unwrap())
+    case(x if x `hasattr` "_fields") = genericToJSON(defaultOptions, x)
+    case(x `isinstance` _abc.Mapping) = _mapping_to_json(x)
+    case(x `isinstance` (frozenset, set)) = Array(tuple(map(toJSON, _sorted_if_possible(x))))
+    case(x `isinstance` _abc.Iterable if not x `isinstance` (bytes, bytearray)) = Array(tuple(map(toJSON, x)))
+    case(x):
+        raise TypeError(f"no ToJSON instance for {type(x).__name__}")
+
+
+def omitField(x: T.Any) -> bool =
+    """
+    omitField :: ToJSON a => a -> Bool
+    -- whether omitNothingFields and pairOmit leave x out
+    """
+    x is None or x `isinstance` Nothing
+
+
+def _sorted_if_possible(xs: T.Any$[]) -> T.List[T.Any] =
+    sorted(xs) if all(x `isinstance` (int, float, str) for x in xs) else list(xs)
+
+
+def genericToJSON(opts: Options, x: T.Any) -> Value =
+    """
+    genericToJSON :: (Generic a, GToJSON (Rep a)) => Options -> a -> Value
+    -- the Value for a data type (or a variant of a union), as opts say
+    """
+    _encode_variant(opts, name, x) if base is not None or opts.tagSingleConstructors else _encode_fields(opts, x) where:
+        base = _variant_base(type(x))
+        name = opts.constructorTagModifier(type(x).__name__)
+
+
+def _encode_fields(opts: Options, x: T.Any) -> Value = (
+    toJSON(getattr(x, x._fields[0]))
+    if opts.unwrapUnaryRecords and len(x._fields) == 1 and _variant_base(type(x)) is None
+    else Object(
+        fd{
+            opts.fieldLabelModifier(name): toJSON(getattr(x, name)) for name in x._fields
+            if not (opts.omitNothingFields and omitField(getattr(x, name)))
+        }
+    )
+)
+
+
+def _encode_variant(opts: Options, name: str, x: T.Any) -> Value:
+    if opts.allNullaryToStringTag and _all_nullary(_variant_base(type(x)) ?? type(x)) and not x._fields:
+        return String(name)
+    fields = _encode_fields(opts, x)
+    return match opts.sumEncoding:
+        case TaggedObject(tag, _) = Object(fd{tag: String(name)} | T.cast(T.Any, fields).items)
+        case UntaggedValue() = fields if x._fields else String(name)
+        case ObjectWithSingleField() = Object(fd{name: fields if x._fields else emptyArray})
+        case TwoElemArray() = Array((String(name), fields if x._fields else emptyArray))
+
+
+case def toJSONKey:
+    """
+    toJSONKey :: ToJSONKey a => ToJSONKeyFunction a
+    -- the text to use for x as the key of an Object (ToJSONKeyText), or
+    --  Nothing if it has to be a Value (ToJSONKeyValue), in which case a
+    --  mapping becomes an Array of [key, value] pairs. A type can choose
+    --  its text with __toJSONKey__.
+    """
+    type(x: T.Any) -> Maybe[str]
+    case(x if x `defines` "__toJSONKey__") = Just(method(x, "__toJSONKey__")())
+    case(x `isinstance` str) = Just(x)
+    case(x `isinstance` bool) = Just("true" if x else "false")
+    case(x `isinstance` (int, float)) = Just(repr(x))
+    case(x `isinstance` Wrapper) = toJSONKey(x.unwrap())
+    case(x if _variant_base(type(x)) is not None and _all_nullary(_variant_base(type(x)))) = Just(type(x).__name__)
+    case(_) = nothing
+
+
+def _mapping_to_json(m: T.Mapping[T.Any, T.Any]) -> Value = (
+    Object(fd{T.cast(T.Any, k).x: toJSON(v) for k, v in zip(keys, m.values())})
+    if all(k `isinstance` Just for k in keys)
+    else Array(tuple(Array((toJSON(k), toJSON(v))) for k, v in m.items()))
+) where:
+    keys = (
+        m.keys()
+        |> map$(toJSONKey)
+        |> tuple
+    )
+
+
+def _plain(v: Value) -> T.Any:
+    """A Value as plain Python: dicts, lists, strs, numbers, bools, and None."""
+    match v:
+        case Object(items):
+            return {k: _plain(item) for k, item in items.items()}
+        case Array(elems):
+            return [_plain(e) for e in elems]
+        case String(text):
+            return text
+        case Number(n):
+            return n
+        case Bool(b):
+            return b
+        case _:
+            return None
+
+
+def _from_plain(x: T.Any) -> Value:
+    """The Value for json.loads's result."""
+    match x:
+        case None:
+            return Null()
+        case bool():
+            return Bool(x)
+        case int() or float():
+            return Number(x)
+        case str():
+            return String(x)
+        case list():
+            return Array(tuple(map(_from_plain, x)))
+        case _:
+            return Object(fd{k: _from_plain(v) for k, v in x.items()})
+
+
+def encode(x: T.Any) -> bytes =
+    """
+    encode :: ToJSON a => a -> ByteString
+    -- compact UTF-8 JSON (object keys keep their order: a data type's
+    --  fields are in declaration order)
+    """
+    _json.dumps(_plain(toJSON(x)), separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+def encodePretty(x: T.Any, indent: int = 4) -> bytes =
+    """
+    encodePretty :: ToJSON a => a -> ByteString
+    -- (from aeson-pretty) indented JSON
+    """
+    _json.dumps(_plain(toJSON(x)), indent=indent, ensure_ascii=False, allow_nan=False).encode("utf-8")
+
+
+# Decoding:
+
+
+union Result:
+    """
+    data Result a = Error String | Success a
+    """
+    data Error(msg: str)
+    data Success(x: T.Any)
+
+
+def _type_name(tp: T.Any) -> str =
+    getattr(tp, "__name__", None) or repr(tp).replace("typing.", "")
+
+
+def _mismatch(tp_name: str, expected: str, v: T.Any) -> Either =
+    Left(f"parsing {tp_name} failed, expected {expected}, but encountered {_value_type_name(v)}")
+
+
+def _sequence(results: Either$[]) -> Either =
+    """Right of the list of the values, or the first Left."""
+    next((r for r in items if r `isinstance` Left), None) ?? Right([r.x for r in items]) where:
+        items = tuple(results)
+
+
+def _key_path(key: str) -> str =
+    "." + key if key.isidentifier() else "[" + repr(key) + "]"
+
+
+def _at(path: str, result: Either) -> Either =
+    # prefixes a failure's message with where it happened (aeson's JSONPath)
+    Left(path + _path_sep(result.x)) if result `isinstance` Left else result
+
+
+def _path_sep(msg: str) -> str =
+    msg if msg.startswith((".", "[")) else ": " + msg
+
+
+def _is_optional(tp: T.Any) -> bool =
+    origin is Maybe or origin is Just or (origin is T.Union and type(None) in T.get_args(tp)) where:
+        origin = type_parts(tp)[0]
+
+
+def _is_value_type(origin: T.Any) -> bool =
+    origin is Value or origin `isinstance` type and origin `issubclass` Value
+
+
+def _is_array_type(origin: T.Any) -> bool =
+    origin is tuple or origin in _SEQUENCES or origin in _SETS
+
+
+def _parse(tp: T.Any, v: Value) -> Either =
+    """parseJSON at type tp: Right(the value) or Left(an error message, with its path relative to v)."""
+    _parse_as(origin, args, tp, v) where:
+        origin, args = type_parts(tp)
+
+
+case def _parse_as:
+    """_parse, given tp's origin and args."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, v: Value) -> Either
+    case(origin `_is_value_type`, _, _, v) = (
+        Right(v) if v `isinstance` origin else _mismatch(_type_name(origin), origin.__name__, v)
+    )
+    case(origin, args, _, v if origin `defines` "__parseJSON__") = method(origin, "__parseJSON__")(v, *args)
+    case(origin, _, _, v if origin is T.Any or origin is object) = Right(_plain(v))
+    case(origin, _, tp, Null() if origin is type(None) or tp is None) = Right(None)
+    case(origin, _, tp, v if origin is type(None) or tp is None) = _mismatch("()", "Null", v)
+    case(==bool, _, _, Bool(b)) = Right(b)
+    case(==bool, _, _, v) = _mismatch("Bool", "Bool", v)
+    case(==int, _, _, Number(n) if n `isinstance` int or n == int(n)) = Right(int(n))
+    case(==int, _, _, Number(m)) = Left(f"parsing Int failed, unexpected floating number {m}")
+    case(==int, _, _, v) = _mismatch("Int", "Number", v)
+    case(==float, _, _, Number(f)) = Right(float(f))
+    case(==float, _, _, v) = _mismatch("Double", "Number", v)
+    case(==str, _, _, String(text)) = Right(text)
+    case(==str, _, _, v) = _mismatch("Text", "String", v)
+    case(origin, _, _, v if origin `_is_subclass` int) = _parse_int_type(origin, v)
+    case(==T.Union, args, tp, v) = _parse_union(tp, args, v)
+    case(origin, _, _, Null() if origin is Maybe or origin is Just) = Right(nothing)
+    case(origin, args, _, v if origin is Maybe or origin is Just) = _parse(args[0] if args else T.Any, v) |> fmap$(
+        Just
+    )
+    case(==Either, args, _, Object(items) if len(items) == 1 and ("Left" in items or "Right" in items)) = (
+        _parse_either(args, items)
+    )
+    case(==Either, _, _, _) = Left(
+        'parsing Either failed, expected an object with a single property "Left" or "Right"'
+    )
+    case(origin `_is_array_type`, args, tp, Array(elems)) = _parse_array(tp, origin, args, elems)
+    case(origin `_is_array_type`, _, tp, v) = _mismatch(_type_name(tp), "Array", v)
+    case(origin, args, _, Object(items) if origin in _MAPPINGS) = _parse_mapping(args, items)
+    # (keys that aren't text are written as an Array of pairs)
+    case(origin, (key_tp, value_tp), _, Array(elems) if origin in _MAPPINGS and key_tp not in (str, int)) =
+        _parse(T.List[T.Tuple[key_tp, value_tp]], Array(elems)) |> fmap$(dict)
+    case(origin, _, tp, v if origin in _MAPPINGS) = _mismatch(_type_name(tp), "Object", v)
+    case(origin, args, _, v if origin `_is_subclass` Wrapper) = _parse(_wrapped(origin, args), v) |> fmap$(origin)
+    case(_, _, tp, v if _is_data(tp)) = genericParseJSON(defaultOptions, tp, v)
+    case(_, _, tp, _):
+        raise TypeError("no FromJSON instance for " + _type_name(tp))
+
+
+def _is_subclass(origin: T.Any, cls: type) -> bool = origin `isinstance` type and origin `issubclass` cls
+
+
+def _wrapped(newtype: T.Any, args: T.Tuple[T.Any, ...]) -> T.Any =
+    """The type that a newtype wraps."""
+    (
+        field_types(newtype, args).values()
+        |> iter
+        |> next
+    )
+
+
+def _is_data(tp: T.Any) -> bool =
+    """Whether tp is a data type or a union."""
+    origin `hasattr` "_fields" or origin `isinstance` type and bool(_cases(origin)) where:
+        origin = type_parts(tp)[0]
+
+
+def _exact(n: int | float) -> _Fraction =
+    """n as it's written, so that 0.1 is a tenth."""
+    _Fraction(str(n))
+
+
+def _parse_int_type(tp: T.Any, v: Value) -> Either =
+    """Natural, or one of the sized integers of Data.Int and Data.Word."""
+    _parse(int, v).__bind__(n =>
+        safe_call(tp, n) |> .result_or(None) |> x => (
+            Right(x) if x is not None and int(x) == n
+            else Left(f"parsing {tp.__name__} failed, value is out of range: {n}")
+        )
+    )
+
+
+def _parse_union(tp: T.Any, args: T.Tuple[T.Any, ...], v: Value) -> Either =
+    next((r for r in (_parse(a, v) for a in args) if r `isinstance` Right), None) ?? Left(
+        f"parsing {_type_name(tp)} failed, no alternative matched {_value_type_name(v)}"
+    )
+
+
+def _parse_either(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> Either = (
+    _at('.Left', _parse(args[0] if args else T.Any, items["Left"])) |> fmap$(Left)
+    if "Left" in items
+    else _at('.Right', _parse(args[1] if len(args) > 1 else T.Any, items["Right"])) |> fmap$(Right)
+)
+
+
+_SEQUENCES = (list, _abc.Sequence, _abc.Iterable)
+_SETS = (frozenset, set, _abc.Set)
+_MAPPINGS = (dict, _abc.Mapping, frozendict)
+
+
+case def _parse_array:
+    """Parse the elements of an Array at tp, whose origin and args are given."""
+    type(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], elems: T.Tuple[Value, ...]) -> Either
+    # a homogeneous tuple, T.Tuple[A, ...]
+    case(_, ==tuple, (elem_tp, ==Ellipsis), elems) = _parse_elems([elem_tp] * len(elems), elems) |> fmap$(tuple)
+    case(_, ==tuple, args, elems if args and len(args) != len(elems)) = Left(
+        f"parsing {len(args)}-tuple failed, expected an array of length {len(args)}, but encountered an array of length {len(elems)}"
+    )
+    case(_, ==tuple, args, elems) = _parse_elems(list(args) or [T.Any] * len(elems), elems) |> fmap$(tuple)
+    case(_, origin, args, elems) = _parse_elems([args[0] if args else T.Any] * len(elems), elems) |> fmap$(
+        origin if origin in (list, frozenset, set) else list if origin in _SEQUENCES else frozenset
+    )
+
+
+def _parse_elems(tps: T.List[T.Any], elems: Value[]) -> Either =
+    _sequence(_at(f"[{i}]", _parse(tp, e)) for i, (tp, e) in enumerate(zip(tps, elems)))
+
+
+case def fromJSONKey:
+    """
+    fromJSONKey :: FromJSONKey a => FromJSONKeyFunction a
+    -- here, parses the text of an Object's key at type tp, giving Right(the
+    --  key) or Left(an error message). A type can parse its own with a
+    --  static __parseJSONKey__.
+    """
+    type(tp: T.Any, key: str) -> Either
+    case(
+        tp, key if type_parts(tp)[0] `defines` "__parseJSONKey__"
+    ) = method(type_parts(tp)[0], "__parseJSONKey__")(key)
+    case(==bool, key) = {"true": Right(True), "false": Right(False)}.get(
+        key, Left(f"parsing Bool failed, cannot parse key {key!r} into Bool")
+    )
+    case(tp, key if tp `_is_subclass` int or tp is float) = (
+        safe_call(tp, key)
+        |> fmap$(Right)
+        |> .result_or(Left(f"parsing {_haskell_names.get(tp, tp.__name__)} failed, could not parse key {key!r}"))
+    )
+    case(tp, key if type_parts(tp)[0] `_is_subclass` Wrapper) = (
+        fromJSONKey(_wrapped(*type_parts(tp)), key) |> fmap$(type_parts(tp)[0])
+    )
+    case(tp, key if _is_data(tp)) = _parse(tp, String(key))
+    case(_, key) = Right(key)
+
+
+_haskell_names = {int: "Int", float: "Double"}
+
+
+def _parse_mapping(args: T.Tuple[T.Any, ...], items: T.Mapping[str, Value]) -> Either =
+    _sequence(
+        _at(_key_path(k), fromJSONKey(key_tp, k) `_both` _parse(value_tp, item))
+        for k, item in items.items()
+    ) |> fmap$(dict) where:
+        key_tp = args[0] if args else str
+        value_tp = args[1] if len(args) > 1 else T.Any
+
+
+def _both(a: Either, b: Either) -> Either =
+    a if a `isinstance` Left else b if b `isinstance` Left else Right((a.x, b.x))
+
+
+def genericParseJSON(opts: Options, tp: T.Any, v: Value) -> Either =
+    """
+    genericParseJSON :: (Generic a, GFromJSON (Rep a)) => Options -> Value -> Parser a
+    -- parses a data type, or a union, as opts say
+    """
+    (
+        _parse_data(opts, origin, args, origin, v)
+        if origin `hasattr` "_fields" and not opts.tagSingleConstructors
+        else _parse_variant(opts, origin, args, _cases(origin) or (origin,), v)
+    ) where:
+        origin, args = type_parts(tp)
+
+
+def _parse_data(opts: Options, cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any, v: Value) -> Either:
+    """A data type (or a variant of the union owner) from an Object of its fields."""
+    types = field_types(cls, args, owner)
+    if opts.unwrapUnaryRecords and len(types) == 1 and _variant_base(cls) is None:
+        return _parse(types[cls._fields[0]], v) |> fmap$(cls)
+    if not v `isinstance` Object:
+        return _mismatch(cls.__name__, "Object", v)
+    unknown = v.items.keys() - {*map(opts.fieldLabelModifier, types), _tag_field(opts.sumEncoding)}
+    if opts.rejectUnknownFields and unknown:
+        return Left(f"parsing {cls.__name__} failed, unknown fields: {sorted(unknown)!r}")
+    fields = (_parse_field(opts, cls, tp, v.items, name) for name, tp in types.items())
+    return _sequence(fields) |> fmap$(values => cls(*values))
+
+
+def _tag_field(encoding: SumEncoding) -> str? = encoding.tagFieldName if encoding `isinstance` TaggedObject else None
+
+
+def _parse_field(opts: Options, cls: T.Any, tp: T.Any, items: T.Mapping[str, Value], name: str) -> Either:
+    """The field called name (of type tp) of a cls, from the items of an Object."""
+    label = opts.fieldLabelModifier(name)
+    if label in items:
+        return _at(_key_path(label), _parse(tp, items[label]))
+    if name in cls._field_defaults:
+        return Right(cls._field_defaults[name])
+    if opts.allowOmittedFields and _is_optional(tp):
+        return Right(T.cast(Just[T.Any], omittedField(tp)).x)
+    return Left(f'parsing {cls.__name__} failed, key "{label}" not found')
+
+
+def omittedField(tp: T.Any) -> Maybe =
+    """
+    omittedField :: FromJSON a => Maybe a
+    -- what a missing field of type tp is, if it can be missing
+    """
+    nothing if not _is_optional(tp) else Just(nothing if type_parts(tp)[0] in (Maybe, Just) else None)
+
+
+def _parse_variant(
+    opts: Options, base: T.Any, args: T.Tuple[T.Any, ...], classes: T.Tuple[T.Any, ...], v: Value
+) -> Either:
+    """A union, by the name of its variant, however opts say that's written."""
+    variants = {opts.constructorTagModifier(cls.__name__): cls for cls in classes}
+    if opts.allNullaryToStringTag and _all_nullary(base) and v `isinstance` String and v.text in variants:
+        return Right(variants[v.text]())
+    if opts.sumEncoding `isinstance` UntaggedValue:
+        return _parse_untagged(opts, base, args, variants, v)
+    match _untag(opts.sumEncoding, v):
+        case (name, contents) if name in variants:
+            return _parse_data(
+                opts, variants[name], args, base, contents if variants[name]._fields else emptyObject
+            )
+        case _:
+            return Left(f"parsing {base.__name__} failed, expected one of the tags {sorted(variants)!r}")
+
+
+case def _untag:
+    """The name of the variant that v says it is, and the Value holding its fields, if v has the form for it."""
+    type(encoding: SumEncoding, v: Value) -> (str; Value)?
+    case(TaggedObject(tag, _), Object(items) if tag in items and items[tag] `isinstance` String) =
+        (items[tag].text, Object(items))
+    case(ObjectWithSingleField(), Object(items) if len(items) == 1) = tuple(items.items())[0]
+    case(TwoElemArray(), Array((String(name), contents))) = (name, contents)
+    case(_, _) = None
+
+
+def _parse_untagged(
+    opts: Options, base: T.Any, args: T.Tuple[T.Any, ...], variants: T.Mapping[str, T.Any], v: Value
+) -> Either =
+    """The first variant that v can be."""
+    next(successes, None) ?? Left(f"parsing {base.__name__} failed, no variant matched {_value_type_name(v)}") where:
+        results = (
+            _parse_data(opts, cls, args, base, v) if cls._fields
+            else Right(cls()) if v == String(name) else Left(name)
+            for name, cls in variants.items()
+        )
+        successes = (result for result in results if result `isinstance` Right)
+
+
+class _Deriver(T.Protocol):
+    """A decorator that returns the type it's given."""
+
+    def __call__[A](self, tp: A, /) -> A: ...
+
+
+def deriveJSON(opts: Options) -> _Deriver =
+    """
+    deriveJSON :: Options -> Name -> Q [Dec]
+    -- (from Data.Aeson.TH) a decorator for a data type, or a function to
+    --  call on a union, that makes it convert to and from JSON as opts say:
+    --      instance ToJSON a where toJSON = genericToJSON opts
+    --      instance FromJSON a where parseJSON = genericParseJSON opts
+    """
+    _derive_json$(opts)
+
+
+def _derive_json[A](opts: Options, tp: A) -> A:
+    @instance(tp)
+    class _Derived:
+        def __toJSON__(self) -> Value = genericToJSON(opts, self)
+
+        @classmethod
+        def __parseJSON__(cls, v: Value, *args: T.Any) -> Either =
+            genericParseJSON(opts, T.cast(T.Any, cls)[args] if args else cls, v)
+
+    return tp
+
+
+def fromJSON(tp: T.Any, v: Value) -> Result =
+    """
+    fromJSON :: FromJSON a => Value -> Result a
+    """
+    _parse(tp, v) |> (r => Success(r.x) if r `isinstance` Right else Error(r.x))
+
+
+def parseJSON(tp: T.Any, v: Value) -> Either =
+    """
+    parseJSON :: FromJSON a => Value -> Parser a
+    -- here, Right(the result) or Left(an error message)
+    """
+    _parse(tp, v)
+
+
+def _loads(s: bytes | str) -> Either[str, Value]:
+    """The Value for some JSON, or what's wrong with it."""
+    try:
+        plain = _json.loads(s, parse_constant=_no_constant)
+    except ValueError as err:
+        return Left(str(err))
+    return Right(_from_plain(plain))
+
+
+def _no_constant(name: str) -> T.NoReturn:
+    raise ValueError(f"{name} isn't JSON")
+
+
+def eitherDecode(tp: T.Any, s: bytes | str) -> Either =
+    """
+    eitherDecode :: FromJSON a => ByteString -> Either String a
+    """
+    _loads(s).__bind__(_parse$(tp)) |> _with_path_prefix
+
+
+def _with_path_prefix(result: Either) -> Either =
+    # aeson's messages read "Error in $.path: message"
+    Left("Error in $" + _path_sep(result.x)) if result `isinstance` Left else result
+
+
+def decode(tp: T.Any, s: bytes | str) -> Maybe =
+    """
+    decode :: FromJSON a => ByteString -> Maybe a
+    """
+    eitherDecode(tp, s) |> (r => Just(r.x) if r `isinstance` Right else nothing)
+
+
+decodeStrict = decode
+eitherDecodeStrict = eitherDecode
+decodeStrictText = decode
+eitherDecodeStrictText = eitherDecode
+# (the versions with a prime parse eagerly, as these always do)
+decode_ = decode
+eitherDecode_ = eitherDecode
+decodeStrict_ = decode
+eitherDecodeStrict_ = eitherDecode
+
+
+class AesonException(Exception):
+    """
+    newtype AesonException = AesonException String
+    -- what throwDecode throws
+    """
+
+
+def throwDecode(tp: T.Any, s: bytes | str) -> T.Any =
+    """
+    throwDecode :: (FromJSON a, MonadThrow m) => ByteString -> m a
+    """
+    eitherDecode(tp, s) |> (r => pure(r.x) if r `isinstance` Right else throwM(AesonException(r.x)))
+
+
+throwDecodeStrict = throwDecode
+throwDecodeStrictText = throwDecode
+
+
+def encodeFile(path: str, x: T.Any) -> IO[Unit] =
+    """
+    encodeFile :: ToJSON a => FilePath -> a -> IO ()
+    """
+    IO(() => _write_file(path, encode(x)))
+
+
+def _write_file(path: str, contents: bytes) -> Unit:
+    with open(path, "wb") as handle:
+        handle.write(contents)
+    return ()
+
+
+def _read_file(path: str) -> bytes:
+    with open(path, "rb") as handle:
+        return handle.read()
+
+
+def decodeFileStrict(tp: T.Any, path: str) -> IO[Maybe] =
+    """
+    decodeFileStrict :: FromJSON a => FilePath -> IO (Maybe a)
+    """
+    IO(() => decode(tp, _read_file(path)))
+
+
+def eitherDecodeFileStrict(tp: T.Any, path: str) -> IO[Either] =
+    """
+    eitherDecodeFileStrict :: FromJSON a => FilePath -> IO (Either String a)
+    """
+    IO(() => eitherDecode(tp, _read_file(path)))
+
+
+decodeFileStrict_ = decodeFileStrict
+eitherDecodeFileStrict_ = eitherDecodeFileStrict
+
+
+# Parsers for writing __parseJSON__:
+
+
+def parseEither(func: T.Any -> Either, x: T.Any) -> Either =
+    """
+    parseEither :: (a -> Parser b) -> a -> Either String b
+    """
+    func(x)
+
+
+def parseMaybe(func: T.Any -> Either, x: T.Any) -> Maybe =
+    """
+    parseMaybe :: (a -> Parser b) -> a -> Maybe b
+    """
+    func(x) |> (r => Just(r.x) if r `isinstance` Right else nothing)
+
+
+def _with(name: str, kind: type, func: T.Any -> Either, v: T.Any) -> Either =
+    func(v[0]) if v `isinstance` kind else Left(
+        f"parsing {name} failed, expected {kind.__name__}, but encountered {_value_type_name(v)}"
+    )
+
+
+def withObject(name: str, func: T.Mapping[str, Value] -> Either, v: Value) -> Either =
+    """
+    withObject :: String -> (Object -> Parser a) -> Value -> Parser a
+    """
+    _with(name, Object, func, v)
+
+
+def withArray(name: str, func: T.Tuple[Value, ...] -> Either, v: Value) -> Either =
+    """
+    withArray :: String -> (Array -> Parser a) -> Value -> Parser a
+    """
+    _with(name, Array, func, v)
+
+
+def withText(name: str, func: str -> Either, v: Value) -> Either =
+    """
+    withText :: String -> (Text -> Parser a) -> Value -> Parser a
+    """
+    _with(name, String, func, v)
+
+
+def withScientific(name: str, func: (int | float) -> Either, v: Value) -> Either =
+    """
+    withScientific :: String -> (Scientific -> Parser a) -> Value -> Parser a
+    """
+    _with(name, Number, func, v)
+
+
+def withBool(name: str, func: bool -> Either, v: Value) -> Either =
+    """
+    withBool :: String -> (Bool -> Parser a) -> Value -> Parser a
+    """
+    _with(name, Bool, func, v)
+
+
+def withEmbeddedJSON(name: str, func: Value -> Either, v: Value) -> Either =
+    """
+    withEmbeddedJSON :: String -> (Value -> Parser a) -> Value -> Parser a
+    -- for a String that itself holds JSON
+    """
+    withText(name, s => _loads(s).__bind__(func), v)
+
+
+def typeMismatch(expected: str, v: Value) -> Either =
+    """
+    typeMismatch :: String -> Value -> Parser a
+    -- fails, saying what kind of JSON value was expected instead of v
+    """
+    Left(f"expected {expected}, but encountered {_value_type_name(v)}")
+
+
+def unexpected(v: Value) -> Either =
+    """
+    unexpected :: Value -> Parser a
+    """
+    Left(f"unexpected {_value_type_name(v)}")
+
+
+def parseFail(msg: str) -> Either =
+    """
+    parseFail :: String -> Parser a
+    """
+    Left(msg)
+
+
+def modifyFailure(func: str -> str, parser: Either) -> Either =
+    """
+    modifyFailure :: (String -> String) -> Parser a -> Parser a
+    -- changes the message of a failure (but not where it happened)
+    """
+    Left(path + (": " if path else "") + func(msg)) if parser `isinstance` Left else parser where:
+        path, msg = _split_path(parser.x) if parser `isinstance` Left else ("", "")
+
+
+def _split_path(msg: str) -> (str; str) =
+    """Where a failure happened, and its message."""
+    (found.group(1), found.group(2)) if found else ("", msg) where:
+        found = _re.match(r"((?:\.\w+|\[\d+\]|\['.*?'\])+): (.*)", msg, _re.DOTALL)
+
+
+def prependFailure(prefix: str, parser: Either) -> Either =
+    """
+    prependFailure :: String -> Parser a -> Parser a
+    """
+    modifyFailure((prefix+.), parser)
+
+
+union JSONPathElement:
+    """
+    data JSONPathElement = Key Key | Index Int
+    """
+    data Key(key: str)
+    data Index(index: int)
+
+
+case def _element_path:
+    type(elem: JSONPathElement) -> str
+    case(Key(key)) = _key_path(key)
+    case(Index(i)) = f"[{i}]"
+
+
+def withPath(parser: Either, elem: JSONPathElement) -> Either =
+    """
+    (<?>) :: Parser a -> JSONPathElement -> Parser a
+    -- adds where in a value parser was parsing to its error message
+    """
+    _at(_element_path(elem), parser)
+
+
+operator <?>
+(<?>) = withPath
+
+
+def formatRelativePath(path: JSONPathElement$[]) -> str =
+    """
+    formatRelativePath :: JSONPath -> String
+    """
+    (
+        path
+        |> map$(_element_path)
+        |> "".join
+    )
+
+
+def formatPath(path: JSONPathElement$[]) -> str =
+    """
+    formatPath :: JSONPath -> String
+    -- formatPath([Key("a"), Index(0)]) == "$.a[0]"
+    """
+    "$" + formatRelativePath(path)
+
+
+def formatError(path: JSONPathElement$[], msg: str) -> str =
+    """
+    formatError :: JSONPath -> String -> String
+    """
+    f"Error in {formatPath(path)}: {msg}"
+
+
+def explicitParseField(parser: Value -> Either, obj: T.Mapping[str, Value], key: str) -> Either =
+    """
+    explicitParseField :: (Value -> Parser a) -> Object -> Key -> Parser a
+    -- the key's value, parsed with parser
+    """
+    _at(_key_path(key), parser(obj[key])) if key in obj else Left(f'key "{key}" not found')
+
+
+def explicitParseFieldMaybe(parser: Value -> Either, obj: T.Mapping[str, Value], key: str) -> Either =
+    """
+    explicitParseFieldMaybe :: (Value -> Parser a) -> Object -> Key -> Parser (Maybe a)
+    -- Nothing if the key is missing or null
+    """
+    Right(nothing) if obj.get(key) `isinstance` Null else explicitParseFieldMaybe_(parser, obj, key)
+
+
+def explicitParseFieldMaybe_(parser: Value -> Either, obj: T.Mapping[str, Value], key: str) -> Either =
+    """
+    explicitParseFieldMaybe' :: (Value -> Parser a) -> Object -> Key -> Parser (Maybe a)
+    -- Nothing if the key is missing
+    """
+    explicitParseField(parser, obj, key) |> fmap$(Just) if key in obj else Right(nothing)
+
+
+def field(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
+    """
+    (.:) :: FromJSON a => Object -> Key -> Parser a
+    -- the key's value, parsed at tp (plain Python by default)
+    """
+    explicitParseField(_parse$(tp), obj, key)
+
+
+def fieldMaybe(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
+    """
+    (.:?) :: FromJSON a => Object -> Key -> Parser (Maybe a)
+    -- Nothing if the key is missing or null
+    """
+    explicitParseFieldMaybe(_parse$(tp), obj, key)
+
+
+def fieldMaybe_(obj: T.Mapping[str, Value], key: str, tp: T.Any = T.Any) -> Either =
+    """
+    (.:!) :: FromJSON a => Object -> Key -> Parser (Maybe a)
+    -- Nothing if the key is missing (a null has to parse as a tp)
+    """
+    explicitParseFieldMaybe_(_parse$(tp), obj, key)
+
+
+def fieldOmit(obj: T.Mapping[str, Value], key: str, tp: T.Any) -> Either =
+    """
+    (.:?=) :: FromJSON a => Object -> Key -> Parser a
+    -- the omittedField of tp if the key is missing or null
+    """
+    match omittedField(tp):
+        case Just(default) = fieldMaybe(obj, key, tp) |> fmap$(m => m.x if m `isinstance` Just else default)
+        case Nothing() = field(obj, key, tp)
+
+
+parseField = field
+parseFieldMaybe = fieldMaybe
+parseFieldMaybe_ = fieldMaybe_
+parseFieldOmit = fieldOmit
+
+
+def parseIndexedJSON(parser: Value -> Either, i: int, v: Value) -> Either =
+    """
+    parseIndexedJSON :: (Value -> Parser a) -> Int -> Value -> Parser a
+    -- parses an element of an Array, adding its index to an error
+    """
+    _at(f"[{i}]", parser(v))
+
+
+def listParser(parser: Value -> Either, v: Value) -> Either =
+    """
+    listParser :: (Value -> Parser a) -> Value -> Parser [a]
+    """
+    withArray("[]", xs => _sequence(parseIndexedJSON(parser, i, x) for i, x in enumerate(xs)), v)
+
+
+operator .!=
+
+
+def (parser: Either) .!= (default: T.Any) -> Either =
+    """
+    (.!=) :: Parser (Maybe a) -> a -> Parser a
+    -- replaces a Nothing result with default
+    """
+    parser |> fmap$(m => m.x if m `isinstance` Just else default)
+
+
+# Instances for the prelude's own types:
+
+
+def _parse_text(name: str, parser: str -> Maybe[T.Any], text: str) -> Either =
+    match parser(text):
+        case Just(x) = Right(x)
+        case Nothing() = Left(f"could not parse {name}: {text!r}")
+
+
+def _parse_iso(tp: T.Any, text: str) -> Maybe[T.Any] = iso8601ParseM(tp, text) `asTypeOf` nothing
+
+
+@instance(Day, TimeOfDay, LocalTime, Month, CalendarDiffDays, CalendarDiffTime)
+class _ISO8601JSON:
+    """The types that are written in their ISO 8601 formats."""
+
+    def __toJSONKey__(self) -> str = iso8601Show(self)
+
+    def __toJSON__(self) -> Value = String(iso8601Show(self))
+
+    @classmethod
+    def __parseJSONKey__(cls, text: str) -> Either = _parse_text(cls.__name__, _parse_iso$(cls), text)
+
+    @classmethod
+    def __parseJSON__(cls, v: Value) -> Either = withText(cls.__name__, fromJSONKey$(cls), v)
+
+
+def _parse_zoned(text: str) -> Maybe[ZonedTime] =
+    """A time with an offset, which can be Z, and with a space for the T."""
+    _parse_iso(ZonedTime, _re.sub("Z$", "+00:00", text.replace(" ", "T", 1)))
+
+
+@instance(ZonedTime)
+class _ZonedTimeJSON:
+    def __toJSONKey__(self) -> str = iso8601Show(self) |> _re.sub$(r"\+00:00$", "Z")
+
+    def __toJSON__(self) -> Value = String(_ZonedTimeJSON.__toJSONKey__(self))
+
+    @staticmethod
+    def __parseJSONKey__(text: str) -> Either = _parse_text("ZonedTime", _parse_zoned, text)
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either = withText("ZonedTime", fromJSONKey$(ZonedTime), v)
+
+
+@instance(UTCTime)
+class _UTCTimeJSON:
+    def __toJSONKey__(self) -> str = iso8601Show(self)
+
+    def __toJSON__(self) -> Value = String(iso8601Show(self))
+
+    @staticmethod
+    def __parseJSONKey__(text: str) -> Either =
+        _parse_text("UTCTime", s => _parse_zoned(s) |> fmap$(zonedTimeToUTC), text)
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either = withText("UTCTime", fromJSONKey$(UTCTime), v)
+
+
+def _number(x: _Fraction) -> Value =
+    """The Number nearest to x."""
+    Number(x.numerator if x.denominator == 1 else float(x))
+
+
+@instance(DiffTime, NominalDiffTime)
+class _DiffTimeJSON:
+    """Lengths of time, as numbers of seconds."""
+
+    def __toJSON__(self) -> Value = _number(T.cast(DiffTime, self).seconds())
+
+    @classmethod
+    def __parseJSON__(cls, v: Value) -> Either =
+        withScientific(cls.__name__, _exact ..> to_diff_time ..> Right, v) where:
+            to_diff_time: T.Any = secondsToDiffTime if cls `issubclass` DiffTime else secondsToNominalDiffTime
+
+
+deriveJSON(defaultOptions._replace(constructorTagModifier=.lower()))(DayOfWeek)
+
+
+@instance(Fixed)
+class _FixedJSON:
+    def __toJSON__(self) -> Value = _number(_Fraction(T.cast(Fixed, self)))
+
+    @classmethod
+    def __parseJSON__(cls, v: Value) -> Either = withScientific(cls.__name__, _exact ..> cls ..> Right, v)
+
+
+@instance(_Fraction)
+class _RatioJSON:
+    def __toJSON__(self) -> Value =
+        \object(numerator=T.cast(_Fraction, self).numerator, denominator=T.cast(_Fraction, self).denominator)
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either =
+        withObject("Rational", o => field(o, "numerator", int) `_both` field(o, "denominator", int), v).__bind__(
+            _ratio
+        )
+
+
+case def _ratio:
+    type(parts: (int; int)) -> Either
+    case((_, 0)) = Left("Ratio has zero denominator")
+    case((n, d)) = Right(_Fraction(n, d))
+
+
+@instance(NonEmpty)
+class _NonEmptyJSON:
+    def __toJSON__(self) -> Value = toJSON([self.head, *self.tail])  # type: ignore
+
+    @staticmethod
+    def __parseJSON__(v: Value, tp: T.Any = T.Any) -> Either = _parse(T.List[tp], v).__bind__(_nonempty)
+
+
+case def _nonempty:
+    type(xs: T.List[T.Any]) -> Either
+    case([x] + xs) = Right(NonEmpty(x, xs))
+    case(_) = Left("parsing NonEmpty failed, unexpected empty list")
+
+
+@instance(Seq)
+class _SeqJSON:
+    def __toJSON__(self) -> Value = toJSON(tuple(T.cast(T.Any, self)))
+
+    @staticmethod
+    def __parseJSON__(v: Value, tp: T.Any = T.Any) -> Either = _parse(T.List[tp], v) |> fmap$(xs => Seq(*xs))
+
+
+@instance(Node)
+class _TreeJSON:
+    """A Tree, as [its label, [its subtrees]]."""
+
+    def __toJSON__(self) -> Value = toJSON((self.rootLabel, self.subForest))  # type: ignore
+
+    @staticmethod
+    def __parseJSON__(v: Value, tp: T.Any = T.Any) -> Either =
+        _parse(T.Tuple[tp, T.List[Node[tp]]], v) |> fmap$(def ((label, forest)) => Node(label, forest))
+
+
+@instance(These_)
+class _TheseJSON:
+    """{"This": x}, {"That": y}, or both."""
+
+    def __toJSON__(self) -> Value =
+        match T.cast(These_[T.Any, T.Any], self):
+            case This(x) = \object(This=x)
+            case That(y) = \object(That=y)
+            case These(x, y) = \object(This=x, That=y)
+
+    @staticmethod
+    def __parseJSON__(v: Value, a: T.Any = T.Any, b: T.Any = T.Any) -> Either =
+        withObject("These", _parse_these$(a, b), v)
+
+
+def _parse_these(a: T.Any, b: T.Any, obj: T.Mapping[str, Value]) -> Either =
+    match (set(obj), field(obj, "This", a), field(obj, "That", b)):
+        case ({"This", *()}, x, _) = x |> fmap$(This)
+        case ({"That", *()}, _, y) = y |> fmap$(That)
+        case ({"This", "That", *()}, x, y) = x `_both` y |> fmap$(def ((x, y)) => These(x, y))
+        case _ = Left("parsing These failed, expected 'This' or 'That' or both")
+
+
+def _parse_version(text: str) -> Maybe[Version] =
+    next((Just(version) for version, rest in readP_to_S(parseVersion, text) if not rest), None) ?? nothing
+
+
+@instance(Version)
+class _VersionJSON:
+    def __toJSONKey__(self) -> str = showVersion(T.cast(Version, self))
+
+    def __toJSON__(self) -> Value = String(showVersion(T.cast(Version, self)))
+
+    @staticmethod
+    def __parseJSONKey__(text: str) -> Either = _parse_text("Version", _parse_version, text)
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either = withText("Version", fromJSONKey$(Version), v)
+
+
+__all__ = [
+    "Value",
+    "Object",
+    "Array",
+    "String",
+    "Number",
+    "Bool",
+    "Null",
+    "object",
+    "pair",
+    "emptyObject",
+    "emptyArray",
+    "toJSON",
+    "encode",
+    "encodePretty",
+    "Result",
+    "Error",
+    "Success",
+    "fromJSON",
+    "parseJSON",
+    "eitherDecode",
+    "eitherDecodeStrict",
+    "decode",
+    "decodeStrict",
+    "parseEither",
+    "parseMaybe",
+    "withObject",
+    "withArray",
+    "withText",
+    "withScientific",
+    "withBool",
+    "field",
+    "fieldMaybe",
+    (.!=).__name__,
+    "pairOmit",
+    "explicitToField",
+    "isEmptyArray",
+    "SumEncoding",
+    "TaggedObject",
+    "UntaggedValue",
+    "ObjectWithSingleField",
+    "TwoElemArray",
+    "defaultTaggedObject",
+    "Options",
+    "defaultOptions",
+    "camelTo2",
+    "omitField",
+    "genericToJSON",
+    "toJSONKey",
+    "fromJSONKey",
+    "genericParseJSON",
+    "omittedField",
+    "deriveJSON",
+    "decodeStrictText",
+    "eitherDecodeStrictText",
+    "decode_",
+    "eitherDecode_",
+    "decodeStrict_",
+    "eitherDecodeStrict_",
+    "AesonException",
+    "throwDecode",
+    "throwDecodeStrict",
+    "throwDecodeStrictText",
+    "encodeFile",
+    "decodeFileStrict",
+    "eitherDecodeFileStrict",
+    "decodeFileStrict_",
+    "eitherDecodeFileStrict_",
+    "withEmbeddedJSON",
+    "typeMismatch",
+    "unexpected",
+    "parseFail",
+    "modifyFailure",
+    "prependFailure",
+    "JSONPathElement",
+    "Key",
+    "Index",
+    "withPath",
+    (<?>).__name__,
+    "formatRelativePath",
+    "formatPath",
+    "formatError",
+    "explicitParseField",
+    "explicitParseFieldMaybe",
+    "explicitParseFieldMaybe_",
+    "fieldMaybe_",
+    "fieldOmit",
+    "parseField",
+    "parseFieldMaybe",
+    "parseFieldMaybe_",
+    "parseFieldOmit",
+    "parseIndexedJSON",
+    "listParser",
+]

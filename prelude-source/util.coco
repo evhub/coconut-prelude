@@ -294,7 +294,30 @@ def type_parts(tp: T.Any) -> (T.Any; T.Tuple[T.Any, ...]) =
     unalias(tp) |> u => (T.get_origin(u) or u, T.get_args(u))
 
 
+case def _substitute:
+    """tp with its type variables replaced (with T.Any for any that aren't known)."""
+    type(tp: T.Any, known: T.Mapping[T.Any, T.Any]) -> T.Any
+    case(tp `isinstance` T.TypeVar, known) = known.get(tp, T.Any)
+    case(tp, known if T.get_origin(tp) is not None and getattr(tp, "__parameters__", ())) =
+        tp[tuple(known.get(param, T.Any) for param in tp.__parameters__)]
+    case(tp, _) = tp
+
+
+def field_types(cls: T.Any, args: T.Tuple[T.Any, ...] = (), owner: T.Any = None) -> T.Dict[str, T.Any] =
+    """
+    The type of each field of a data type, from its annotations (T.Any for
+    a field with none), given the arguments of the type if it's generic:
+    with data Box[A](x: A, ys: list[A]), field_types(Box, (int,)) is
+    {"x": int, "ys": list[int]}. For a variant of a union, args are those
+    of the union, which is given as owner.
+    """
+    {name: _substitute(unalias(hints.get(name, T.Any)), known) for name in cls._fields} where:
+        hints = T.get_type_hints(cls) if cls `hasattr` "__annotations__" else {}
+        known = dict(zip(getattr(owner ?? cls, "__parameters__", ()), args))
+
+
 __all__ = [
+    "field_types",
     "is_alias",
     "unalias",
     "type_parts",

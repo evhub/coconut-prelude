@@ -1,0 +1,201 @@
+"""Tests for Data.Aeson's Options, instances, keys, parsers, and files, and its submodules."""
+
+import typing as T
+from fractions import Fraction
+
+import prelude.Data.Aeson as A
+import prelude.Data.Aeson.KeyMap as KM
+import prelude.Data.Time as Time
+from prelude import Maybe, Just, nothing, Left, Right, IO, unIO, Ordering, lt
+from prelude.base.classes import asTypeOf
+from prelude.Data.Aeson import operator <?>
+from prelude.Data.Aeson.Text import encodeToLazyText, encodeToTextBuilder
+from prelude.Data.Aeson.Types import listParser, unexpected
+from prelude.Data.Fixed import Centi
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Int import Int8
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import Sum
+from prelude.Data.Sequence import Seq
+from prelude.Data.Text.Lazy.Builder import toLazyText
+from prelude.Data.These import These_, This, That, These
+from prelude.Data.Time.Calendar import DayOfWeek, Tuesday
+from prelude.Data.Tree import Node
+from prelude.Data.Version import Version, makeVersion
+from prelude.Numeric.Natural import Natural
+
+from .helpers import raised
+
+
+opts = A.defaultOptions
+
+
+@A.deriveJSON(opts._replace(fieldLabelModifier=A.camelTo2$("_"), omitNothingFields=True, rejectUnknownFields=True))
+data Person(firstName: str, nickName: Maybe[str])
+
+
+@A.deriveJSON(opts._replace(unwrapUnaryRecords=True))
+data Meters(meters: float)
+
+
+data Config(port: int = 80, host: str = "localhost")
+
+
+data Pair[A, B](fst: A, snd: B)
+
+
+union Shape[A]:
+    data Circle(r: A)
+    data Rect(w: A, h: A)
+    data Dot()
+
+
+union Single[A]:
+    data One(one: A)
+    data Zero()
+
+
+union Array2:
+    data Two(two: int)
+    data None2()
+
+
+union Untagged:
+    data Named(name: str)
+    data Numbered(number: int)
+
+
+A.deriveJSON(opts._replace(sumEncoding=A.ObjectWithSingleField(), constructorTagModifier=str.lower))(Single)
+A.deriveJSON(opts._replace(sumEncoding=A.TwoElemArray()))(Array2)
+A.deriveJSON(opts._replace(sumEncoding=A.UntaggedValue()))(Untagged)
+
+
+type IntShapes = list[Shape[int]]
+type IntSingles = list[Single[int]]
+type DayCounts = dict[Time.Day, int]
+type PairCounts = dict[(int; str), int]
+
+
+def round_trip(tp: T.Any, x: T.Any, json: bytes) -> bool =
+    (A.encode(x), A.eitherDecode(tp, json)) == (json, Right(x))
+
+
+def test_options() -> None:
+    assert round_trip(Person, Person("Ada", nothing), b'{"first_name":"Ada"}')
+    assert round_trip(Person, Person("Ada", Just("A")), b'{"first_name":"Ada","nick_name":"A"}')
+    assert A.eitherDecode(Person, b'{"first_name":"Ada","x":1}') == Left(
+        "Error in $: parsing Person failed, unknown fields: ['x']"
+    )
+    assert A.eitherDecode(Person, b'{}') == Left('Error in $: parsing Person failed, key "first_name" not found')
+    assert round_trip(Meters, Meters(1.5), b"1.5")
+    strict = opts._replace(allowOmittedFields=False)
+    assert A.genericParseJSON(strict, Pair[int, Maybe[int]], A.object(fst=1)) == Left(
+        'parsing Pair failed, key "snd" not found'
+    )
+
+
+def test_sum_encodings() -> None:
+    assert round_trip(IntShapes, [Circle(1), Dot()], b'[{"tag":"Circle","r":1},{"tag":"Dot"}]')
+    assert round_trip(IntSingles, [One(1), Zero()], b'[{"one":{"one":1}},{"zero":[]}]')
+    assert round_trip(list[Array2], [Two(1), None2()], b'[["Two",{"two":1}],["None2",[]]]')
+    assert round_trip(list[Untagged], [Named("x"), Numbered(3)], b'[{"name":"x"},{"number":3}]')
+    assert A.decode(Untagged, b"[]") == nothing
+    kind = opts._replace(sumEncoding=A.TaggedObject("kind"))
+    assert A.genericToJSON(kind, Rect(1, 2)) == A.object(kind="Rect", w=1, h=2)
+    assert A.genericParseJSON(kind, Shape[int], A.object(kind="Rect", w=1, h=2)) == Right(Rect(1, 2))
+    assert A.genericToJSON(opts._replace(tagSingleConstructors=True), Pair(1, 2)) == A.object(tag="Pair", fst=1, snd=2)
+
+
+def test_generic_types_and_defaults() -> None:
+    assert A.decode(Pair[int, Pair[str, bool]], b'{"fst":1,"snd":{"fst":"a","snd":true}}') == Just(
+        Pair(1, Pair("a", True))
+    )
+    assert A.eitherDecode(Pair[int, str], b'{"fst":1,"snd":2}') == Left(
+        "Error in $.snd: parsing Text failed, expected String, but encountered Number"
+    )
+    assert A.decode(Config, b'{"port":8080}') == Just(Config(8080, "localhost"))
+
+
+def test_camel_to() -> None:
+    assert [A.camelTo2("_", s) for s in ["CamelAPICase", "fooBar", "x1Y"]] == ["camel_api_case", "foo_bar", "x1_y"]
+
+
+def test_instances() -> None:
+    assert round_trip(Identity[int], Identity(1), b"1")
+    assert round_trip(Sum[int], Sum(1), b"1")
+    assert round_trip(NonEmpty[int], NonEmpty(1, [2]), b"[1,2]")
+    assert A.eitherDecode(NonEmpty[int], b"[]") == Left("Error in $: parsing NonEmpty failed, unexpected empty list")
+    assert round_trip(Seq[int], Seq(1, 2), b"[1,2]")
+    assert round_trip(Node[int], Node(1, [Node(2, [])]), b"[1,[[2,[]]]]")
+    assert round_trip(Version, makeVersion([1, 2]), b'"1.2"')
+    assert round_trip(Fraction, Fraction(1, 3), b'{"numerator":1,"denominator":3}')
+    assert A.decode(Fraction, b'{"numerator":1,"denominator":0}') == nothing
+    assert round_trip(Centi, Centi(Fraction(5, 4)), b"1.25")
+    assert round_trip(
+        list[These_[int, str]], [This(1), That("a"), These(1, "a")], b'[{"This":1},{"That":"a"},{"This":1,"That":"a"}]'
+    )
+    assert round_trip(Ordering, lt, b'"LT"')
+    assert round_trip(Int8, Int8(5), b"5")
+    assert A.eitherDecode(Int8, b"300") == Left("Error in $: parsing Int8 failed, value is out of range: 300")
+    assert A.decode(Natural, b"-1") == nothing
+
+
+def test_time_instances() -> None:
+    day = Time.fromGregorian(2024, 1, 5)
+    time = Time.TimeOfDay(12, 30, 0)
+    assert round_trip(Time.Day, day, b'"2024-01-05"')
+    assert round_trip(Time.TimeOfDay, time, b'"12:30:00"')
+    assert round_trip(Time.LocalTime, Time.LocalTime(day, time), b'"2024-01-05T12:30:00"')
+    utc = Time.UTCTime(day, Time.secondsToDiffTime(45000))
+    assert round_trip(Time.UTCTime, utc, b'"2024-01-05T12:30:00Z"')
+    assert A.decode(Time.UTCTime, b'"2024-01-05 13:30:00+01:00"') == Just(utc)
+    assert A.encode(Time.ZonedTime(Time.LocalTime(day, time), Time.utc)) == b'"2024-01-05T12:30:00Z"'
+    assert round_trip(Time.NominalDiffTime, Time.secondsToNominalDiffTime(Fraction(3, 2)), b"1.5")
+    assert round_trip(DayOfWeek, Tuesday(), b'"tuesday"')
+    assert A.eitherDecode(Time.Day, b'"soon"') == Left("Error in $: could not parse Day: 'soon'")
+
+
+def test_keys() -> None:
+    day = Time.fromGregorian(2024, 1, 5)
+    assert round_trip(DayCounts, {day: 1}, b'{"2024-01-05":1}')
+    assert round_trip(PairCounts, {(1, "a"): 2}, b'[[[1,"a"],2]]')
+    assert round_trip(dict[bool, int], {True: 1}, b'{"true":1}')
+    assert round_trip(dict[Ordering, int], {lt: 1}, b'{"LT":1}')
+    assert round_trip(dict[Identity[int], int], {Identity(3): 1}, b'{"3":1}')
+    assert A.eitherDecode(dict[int, int], b'{"a b":1}') == Left(
+        "Error in $['a b']: parsing Int failed, could not parse key 'a b'"
+    )
+
+
+def test_parsers() -> None:
+    obj = fd{"a": A.Null(), "b": A.Number(1)}
+    assert A.fieldMaybe_(obj, "c", int) == Right(nothing)
+    assert A.fieldMaybe_(obj, "a", int) `isinstance` Left
+    assert A.fieldOmit(obj, "c", Maybe[int]) == Right(nothing)
+    assert A.fieldOmit(obj, "b", Maybe[int]) == Right(Just(1))
+    assert A.explicitParseField(unexpected, obj, "b") == Left(".b: unexpected Number")
+    assert listParser(A.parseJSON$(int), A.toJSON([1, "a"])).x.startswith("[1]: parsing Int")
+    assert A.prependFailure("oh no: ", A.field(obj, "a", int)).x.startswith(".a: oh no: parsing Int failed")
+    assert A.modifyFailure(str.upper, Right(1)) == Right(1)
+    assert (Left("bad") <?> A.Index(0) <?> A.Key("k")) == Left(".k[0]: bad")
+    assert A.formatError([A.Key("a"), A.Index(0), A.Key("b c")], "bad") == "Error in $.a[0]['b c']: bad"
+    assert A.withEmbeddedJSON("E", A.parseJSON$(list[int]), A.String("[1]")) == Right([1])
+    assert A.object([A.pair("a", 1), *A.pairOmit("b", nothing), *A.pairOmit("c", 2)]) == A.object(a=1, c=2)
+
+
+def test_files_and_throwing(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "x.json")
+    unIO(A.encodeFile(path, [1, 2]))
+    assert unIO(A.decodeFileStrict(list[int], path)) == Just([1, 2])
+    assert unIO(A.eitherDecodeFileStrict(int, path)) `isinstance` Left
+    assert unIO(A.throwDecode(int, b"1") `asTypeOf` IO(() => 0)) == 1
+    assert raised(() => unIO(A.throwDecode(int, b"[]"))) `isinstance` A.AesonException
+    assert A.decode(float, b"NaN") == nothing
+
+
+def test_submodules() -> None:
+    assert encodeToLazyText({"é": 1}) == '{"é":1}'
+    assert toLazyText(encodeToTextBuilder([1])) == "[1]"
+    obj = KM.fromList([("a", 1), ("b", 2)])
+    assert KM.lookup("a", obj) == Just(1)
+    assert KM.mapKeyVal(str.upper, (.+1), obj) == {"A": 2, "B": 3}

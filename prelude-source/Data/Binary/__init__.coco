@@ -35,7 +35,7 @@ from prelude.base.classes import mconcat
 from prelude.base.io import IO
 from prelude.base.num import decodeFloat, encodeFloat
 from prelude.base.types import Unit, Maybe, Just, Nothing, nothing, Either, Left, Right
-from prelude.util import type_parts, _union_of, _union_variants
+from prelude.util import type_parts, field_types, _union_of, _union_variants
 from prelude.Data.Binary.Get import (
     Get,
     getWord8,
@@ -108,7 +108,9 @@ case def _put_as:
     case(==tuple, (tp, ==Ellipsis), x) = _put_elems(tp, x)
     case(==tuple, args, x) = _put_all(put(y, _arg(args, i)) for i, y in enumerate(x))
     case(==NonEmpty, args, x) = _put_elems(_arg(args, 0), [x.head, *x.tail])
-    case(origin, args, x if origin `hasattr` "_fields" and origin is not Seq or _union_variants(origin)) = _put_data(x)
+    case(
+        origin, args, x if origin `hasattr` "_fields" and origin is not Seq or _union_variants(origin)
+    ) = _put_data(origin, args, x)
     case(_, args, x `isinstance` _abc.Mapping) =
         putInt64be(len(x)) `_then` _put_all(
             put(k, _arg(args, 0)) `_then` put(v, _arg(args, 1)) for k, v in sorted(x.items(), key=.[0])
@@ -147,12 +149,6 @@ def putList(xs: T.Any$[]) -> Put =
     _put_elems(T.Any, xs)
 
 
-def _fields(cls: T.Any) -> T.List[T.Any] =
-    """The types of the fields of a data type."""
-    [hints.get(name, T.Any) for name in cls._fields] where:
-        hints = T.get_type_hints(cls) if cls `hasattr` "__annotations__" else {}
-
-
 def _variants(cls: T.Any) -> T.Tuple[T.Any, ...] =
     """The variants of a union, or of the one that cls is a variant of (just cls, if there isn't one)."""
     _union_variants(_union_of(cls) ?? cls) or (cls,)
@@ -163,9 +159,9 @@ def _tag_size(variants: T.Tuple[T.Any, ...]) -> int =
     0 if len(variants) == 1 else (len(variants) - 1).bit_length() |> (bits => (bits + 7) // 8)
 
 
-def _put_data(x: T.Any) -> Put =
+def _put_data(owner: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put =
     putBuilder(_fixed(size, "big", False, variants.index(cls))) `_then` _put_all(
-        put(getattr(x, name), tp) for name, tp in zip(cls._fields, _fields(cls))
+        put(getattr(x, name), tp) for name, tp in field_types(cls, args, owner).items()
     ) where:
         cls: T.Any = type(x)
         variants = _variants(cls)
@@ -219,8 +215,8 @@ case def _get_as:
     case(==tuple, args) = _get_all(args).__fmap__(tuple)
     case(==NonEmpty, args) = _get_elems(_arg(args, 0)).__bind__(_get_nonempty)
     case(==Seq, args) = _get_elems(_arg(args, 0)).__fmap__(xs => Seq(*xs))
-    case(origin, _ if origin `hasattr` "_fields") = _get_all(_fields(origin)).__fmap__(xs => origin(*xs))
-    case(origin, _ if _union_variants(origin)) = _get_variant(_variants(origin))
+    case(origin, args if origin `hasattr` "_fields") = _get_data(origin, args, origin)
+    case(origin, args if _union_variants(origin)) = _get_variant(_variants(origin), args, origin)
     case(origin, args if origin `_is_class` _abc.Mapping) =
         getInt64be.__bind__(n => _get_many(n, _get_all([_arg(args, 0), _arg(args, 1)]), None)).__fmap__(pairs =>
             fd{k: v for k, v in pairs}
@@ -258,9 +254,14 @@ def _get_all(tps: T.Any[]) -> Get[T.List[T.Any]] =
     )
 
 
-def _get_variant(variants: T.Tuple[T.Any, ...]) -> Get[T.Any] =
+def _get_data(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Get[T.Any] =
+    """A cls, which is owner or a variant of it."""
+    _get_all(field_types(cls, args, owner).values() |> tuple).__fmap__(xs => cls(*xs))
+
+
+def _get_variant(variants: T.Tuple[T.Any, ...], args: T.Tuple[T.Any, ...], owner: T.Any) -> Get[T.Any] =
     _get_int(_tag_size(variants), "big", False).__bind__(tag =>
-        _get_as(variants[tag], ()) if tag < len(variants)
+        _get_data(variants[tag], args, owner) if tag < len(variants)
         else Get.__fail__("Unknown encoding for constructor")
     )
 
