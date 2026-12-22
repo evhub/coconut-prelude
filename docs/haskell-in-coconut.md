@@ -1,6 +1,6 @@
 # Haskell in Coconut: what maps cleanly, what's awkward, and what's missing
 
-coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find out which Haskell features Coconut's built-in constructs can express directly, so the library uses a Coconut construct wherever one fits. Plain Python appears only where none does. This page records the results, as of coconut-develop 3.4.0.post0.dev5 ("the release" is 3.3.1, the version coconut-prelude first targeted, wherever it behaves differently).
+coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find out which Haskell features Coconut's built-in constructs can express directly, so the library uses a Coconut construct wherever one fits. Plain Python appears only where none does. This page records the results, as of coconut-develop 3.4.0.post0.dev6 ("the release" is 3.3.1, the version coconut-prelude first targeted, wherever it behaves differently).
 
 ## Features that map directly onto Coconut
 
@@ -57,6 +57,7 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `Pipes`' `Producer`, `Consumer`, and `Effect` (type synonyms that hide unused type variables with `forall`) | `type Producer[B, R] = Proxy[object, B, R]` and `type Consumer[A, R] = Proxy[A, T.Never, R]`: Coconut's inferred variance makes a pipe contravariant in what it awaits and covariant in what it yields, so subtyping does what `forall` does, and running a producer that nothing consumes is a type error | `Pipes` |
 | `forever $ do { x <- await; ...; yield y }` | an `@do async def` block whose last line returns itself, which runs in constant stack space | `Pipes.Prelude` |
 | A private "no value" marker (a constructor that isn't exported) | `sentinel("_missing")`, a unique object with a readable `repr` that survives copying and pickling | `Data.Semialign`, `Text.Printf`, `Control.Monad.Logic` |
+| Infinite list comprehensions (`[2 * n \| n <- [0 ..], odd n]`) | lazy list comprehensions, `(\| 2 * n for n in count() if n % 2 \|)`, which can be iterated over more than once | (from 3.4.0.post0.dev6; the prelude's lazy functions mostly return iterators instead) |
 | Sharing an infinite list between branches of a search (`[1, 3 ..]` used twice) | `reiterable`, which caches a one-shot iterator so that each branch iterates over it from the start | `Control.Monad.Logic`'s `Logic.of` |
 | Base functors and `fmap` over one layer | `union ListF`, `data NodeF` with `__fmap__`, so the built-in `fmap` maps over a layer's children | `Data.Functor.Foldable` |
 | `foldr` over a list in constant stack (the `cata` fast path) | `reduce` over `reversed(xs)` | `Data.Functor.Foldable`, `Data.ByteString` |

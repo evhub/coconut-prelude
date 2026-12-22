@@ -26,7 +26,7 @@ classifiers = [
 ]
 
 [project.optional-dependencies]
-dev = ["coconut-develop[watch,pyright]>=3.4.0.post0.dev5", "pytest"]
+dev = ["coconut-develop[watch,pyright]>=3.4.0.post0.dev6", "pytest"]
 
 [project.urls]
 Homepage = "https://github.com/evhub/coconut-prelude"

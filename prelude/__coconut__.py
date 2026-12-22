@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev5
+# Compiled with Coconut version 3.4.0-post_dev6
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev5', '39', True)
+_coconut_header_info = ('3.4.0-post_dev6', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -3959,9 +3959,9 @@ if _coconut_sys.version_info < (3, 15):
         def __deepcopy__(self, memo):
             return self
         def __or__(self, other):
-            return _coconut.typing.Union[self, other]
+            return _coconut.typing.Union[self, other] if _coconut.hasattr(_coconut.typing, "Union") else _coconut.NotImplemented
         def __ror__(self, other):
-            return _coconut.typing.Union[other, self]
+            return _coconut.typing.Union[other, self] if _coconut.hasattr(_coconut.typing, "Union") else _coconut.NotImplemented
         if _coconut_sys.version_info < (3, 11):
             def __call__(self, *args, **kwargs):
                 raise _coconut.TypeError("'sentinel' object is not callable")
@@ -5185,4 +5185,17 @@ def _coconut_self_match(cls, item):
     if _coconut.isinstance(cls, _coconut_type):
         return _coconut.issubclass(cls, _coconut_self_match_types) and not _coconut.hasattr(cls, "__match_args__")
     return _coconut_type(item) in _coconut_self_match_types
+def _coconut_caught(types):
+    """A tuple of the exception being handled if an except clause for types would catch it, and otherwise an empty tuple."""
+    exc_type, exc = _coconut_sys.exc_info()[:2]
+    exc_clses = types if _coconut.isinstance(types, _coconut.tuple) else (types,)
+    if not _coconut.all(_coconut.isinstance(exc_cls, _coconut_type) and _coconut.issubclass(exc_cls, _coconut.BaseException) for exc_cls in exc_clses):
+        raise _coconut.TypeError("catching classes that do not inherit from BaseException is not allowed")
+    return (exc,) if _coconut.any(_coconut_type.__subclasscheck__(exc_cls, exc_type) for exc_cls in exc_clses) else ()
+def _coconut_except_if(caught, guard=None):
+    """What an except clause with a guard catches: the exception being handled if it's in caught (see _coconut_caught) and guard(exception) is true (or, without a guard, if it's in caught as (exception, result of the guard)), and otherwise nothing."""
+    for exc in caught:
+        if exc[1] if guard is None else guard(exc):
+            return _coconut_sys.exc_info()[0]
+    return ()
 TYPE_CHECKING, _coconut_Expected, _coconut_MatchError, _coconut_cartesian_product, _coconut_count, _coconut_cycle, _coconut_enumerate, _coconut_flatten, _coconut_fmap, _coconut_filter, _coconut_groupsof, _coconut_ident, _coconut_lift, _coconut_map, _coconut_mapreduce, _coconut_multiset, _coconut_frozendict, _coconut_range, _coconut_reiterable, _coconut_reversed, _coconut_scan, _coconut_starmap, _coconut_tee, _coconut_windowsof, _coconut_zip, _coconut_zip_longest, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_update_target, _coconut_mk_dict, _coconut_match_signature = False, Expected, MatchError, cartesian_product, count, cycle, enumerate, flatten, fmap, filter, groupsof, ident, lift, map, mapreduce, multiset, frozendict, range, reiterable, reversed, scan, starmap, tee, windowsof, zip, zip_longest, _coconut_partial, _coconut_partial, _coconut_partial, ident, _coconut.dict, ident
