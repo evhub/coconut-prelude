@@ -1,0 +1,137 @@
+"""
+Data.Acquire (from the resourcet package): resources, along with how to free
+them, as values that can be combined.
+
+    @do
+    async def connection() -> Acquire[T.Any]:
+        config = await mkAcquire(openFile("config", ReadMode), hClose)
+        address = await liftIO(hGetLine(config))
+        return mkAcquire(connect(address), disconnect)
+
+    with_(connection(), conn => ...)
+    # disconnects and closes the config file when it's done, or if it fails
+
+An Acquire can also be used in a ResourceT, with allocateAcquire.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Exception import catch, finally_, mask, throwIO
+from prelude.Control.Monad.Trans.Control import control
+
+type _Free = ReleaseType -> IO[Unit]
+
+
+union ReleaseType:
+    """
+    data ReleaseType = ReleaseEarly | ReleaseNormal | ReleaseExceptionWith SomeException
+    -- why a resource is being freed: something released it, what used it
+    --  finished, or what used it failed
+    """
+    data ReleaseEarly()
+    data ReleaseNormal()
+    data ReleaseExceptionWith(exc: BaseException)
+
+
+data Acquire[A](run: (IO -> IO) -> IO[(A; _Free)]) from Monadic[A]:
+    """
+    newtype Acquire a
+    -- how to get a resource, and how to free it: a Monad, whose binds free
+    --  their resources in the opposite order
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Acquire[B] = Acquire(_ => pure((x, _nothing_to_free)))
+
+    def __fmap__[B](self, func: A -> B) -> Acquire[B] =
+        Acquire(restore => self.run(restore).__fmap__(def ((x, free)) => (func(x), free)))
+
+    def __bind__[B](self, func: A -> Acquire[B]) -> Acquire[B] =
+        Acquire(restore => self.run(restore).__bind__(def ((x, free)) => (
+            _freeing(free, asAcquire(func(x)).run(restore)).__fmap__(def ((y, free_y)) => (
+                (y, how => finally_(free_y(how), free(how)))
+            ))
+        )))
+
+    @staticmethod
+    def __liftIO__[B](io: IO[B]) -> Acquire[B] =
+        Acquire(restore => restore(io).__fmap__(x => (x, _nothing_to_free)))
+
+    def __repr__(self) -> str = "<Acquire>"
+
+
+def asAcquire(a: T.Any) -> Acquire[T.Any] =
+    """
+    asAcquire :: Acquire a -> Acquire a
+    -- resolves placeholders like pure(x) to Acquire
+    """
+    a `asTypeOf` _nullAcquire
+
+
+def _nothing_to_free(_: ReleaseType) -> IO[Unit] = IO.__pure__(())
+
+
+def _freeing[A](free: _Free, action: IO[A]) -> IO[A] =
+    """action, but frees the resource if it fails."""
+    catch(action, def (e: BaseException) => free(ReleaseExceptionWith(e)) `seqM` throwIO(e))
+
+
+_nullAcquire: Acquire[None] = Acquire.__pure__(None)
+
+
+def mkAcquire[A](create: IO[A], free: A -> IO[Unit]) -> Acquire[A] =
+    """
+    mkAcquire :: IO a -> (a -> IO ()) -> Acquire a
+    """
+    mkAcquireType(create, (x, _) => free(x))
+
+
+def mkAcquireType[A](create: IO[A], free: (A, ReleaseType) -> IO[Unit]) -> Acquire[A] =
+    """
+    mkAcquireType :: IO a -> (a -> ReleaseType -> IO ()) -> Acquire a
+    -- free also gets the reason why it was called
+    """
+    Acquire(_ => create.__fmap__(x => (x, free$(x))))
+
+
+def with_[A](resource: Acquire[A], use: A -> T.Any) -> T.Any =
+    """
+    with :: MonadUnliftIO m => Acquire a -> (a -> m b) -> m b
+    -- runs use with the resource, which is freed when it's done or fails; it
+    --  can be in any stack of transformers over IO
+    """
+    control(run => mask(restore => (
+        asAcquire(resource).run(restore).__bind__(def ((x, free)) => (
+            _freeing(free, restore(run(use(x)))).__bind__(result => free(ReleaseNormal()) `seqM` pure(result))
+        ))
+    )))
+
+
+withAcquire = with_
+
+
+def allocateAcquire(resource: Acquire[T.Any]) -> T.Any =
+    """
+    allocateAcquire :: MonadResource m => Acquire a -> m (ReleaseKey, a)
+    -- gets a resource that the ResourceT frees at the end, if it isn't
+    --  released before that
+    """
+    from prelude.Control.Monad.Trans.Resource import _allocate_type
+    _allocate_type(asAcquire(resource))
+
+
+__all__ = [
+    "ReleaseEarly",
+    "ReleaseNormal",
+    "ReleaseExceptionWith",
+    "ReleaseType",
+    "Acquire",
+    "asAcquire",
+    "mkAcquire",
+    "mkAcquireType",
+    "with_",
+    "withAcquire",
+    "allocateAcquire",
+]

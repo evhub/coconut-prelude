@@ -4,7 +4,8 @@ Control.Monad.Writer: the Writer monad, which accumulates a Monoid output.
 
 import typing as T
 
-from prelude.base.classes import Generalizable, Monadic, mappend, mempty
+from prelude.base.classes import Generalizable, Monadic, Polymorphic, Pure, bind, mappend, mempty
+from prelude.base.instances import defines
 from prelude.base.types import Unit
 from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, execWriterT, mapWriterT, writerT  # NOQA (re-exported, as mtl does)
 
@@ -22,9 +23,14 @@ data Writer[W, A](runWriter: (A; W)) from Monadic[A], Generalizable:
     def __fmap__[B](self, func: A -> B) -> Writer[W, B] = Writer((func(a), w)) where:
         a, w = self.runWriter
 
-    def __bind__[B](self, func: A -> Writer[W, B]) -> Writer[W, B] = Writer((b, mappend(w1, w2))) where:
+    def __bind__[B](self, func: A -> Writer[W, B]) -> Writer[W, B]:
         a, w1 = self.runWriter
-        b, w2 = asWriter(func(a)).runWriter
+        next_m: T.Any = func(a)
+        if next_m `isinstance` Polymorphic and not next_m `isinstance` Pure or next_m `defines` "__lift__":
+            # a do block whose first action is of Writer, but which is in a transformer
+            return self.generalize() `bind` (_ => next_m)
+        b, w2 = asWriter(next_m).runWriter
+        return Writer((b, mappend(w1, w2)))
 
     @staticmethod
     def __writer__(aw: (T.Any; T.Any)) -> Writer = Writer(aw)

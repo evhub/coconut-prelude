@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaa3a08fe
+# __coconut_hash__ = 0x3fd9dc2a
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/tests/test_layout.coco by the Coconut compiler; edit that file rather than this one.
@@ -78,14 +78,26 @@ else:
 
 
 
-from pathlib import Path  #3 (line in Coconut source)
+from importlib import import_module  #3 (line in Coconut source)
+from pathlib import Path  #4 (line in Coconut source)
+from pkgutil import walk_packages  #5 (line in Coconut source)
 
-import prelude  #5 (line in Coconut source)
+import prelude  #7 (line in Coconut source)
 
 
-def test_no_stale_modules() -> None:  #8 (line in Coconut source)
+def test_no_stale_modules() -> None:  #10 (line in Coconut source)
 # turning X.coco into X/__init__.coco leaves the X.py that was generated from it behind
-    root = Path(prelude.__file__).parent  #10 (line in Coconut source)
-    assert [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == []  #11 (line in Coconut source)
+    root = Path(prelude.__file__).parent  #12 (line in Coconut source)
+    assert [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == []  #13 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_stale_modules)  #8 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_stale_modules)  #10 (line in Coconut source)
+
+
+def test_all_names_exist() -> None:  #16 (line in Coconut source)
+    names = [info.name for info in walk_packages(prelude.__path__, "prelude.") if ".tests" not in info.name]  #17 (line in Coconut source)
+    modules = [import_module(name) for name in names if name != "prelude.__coconut__"]  #18 (line in Coconut source)
+    missing = [(m.__name__, x) for m in modules for x in getattr(m, "__all__", ()) if not hasattr(m, x)]  #19 (line in Coconut source)
+    assert missing == [] and len(modules) > 500  #20 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_all_names_exist)  #16 (line in Coconut source)

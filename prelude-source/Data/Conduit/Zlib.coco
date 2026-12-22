@@ -1,0 +1,130 @@
+"""
+Data.Conduit.Zlib (from the conduit-extra package): compressing and
+decompressing streams of bytes, in constant memory.
+
+    runConduitRes(sourceFile("log.gz") .| ungzip .| linesUnboundedAsciiC .| lengthC)
+"""
+
+import typing as T
+import zlib as _zlib
+
+from prelude.base.types import Maybe, Just
+from prelude.Data.Conduit import (
+    Chunk, Conduit, ConduitT, Flush, Flush_, awaitForever, fuse, fuseLeftovers, leftover, _await_with, _done, _Yield,
+)
+from prelude.Data.Conduit.Combinators import peekForeverE, _on_input, _then, _yield_chunk
+
+type _C = ConduitT[T.Any, T.Any, T.Any]
+
+_chunkSize = 32752
+
+
+data WindowBits(bits: int):
+    """
+    newtype WindowBits = WindowBits Int
+    -- the size of the window, as a power of 2, which also decides the format:
+    --  8 to 15 is zlib's, 16 more than that is gzip's, and a negative number
+    --  is a stream without a header
+    """
+
+
+#: defaultWindowBits :: WindowBits
+defaultWindowBits = WindowBits(15)
+
+_gzipWindowBits = WindowBits(31)
+
+_chunks: Conduit[bytes, Flush[bytes]] = awaitForever(Chunk ..> _Yield)
+_unchunked: Conduit[Flush[bytes], bytes] = awaitForever(x => _yield_chunk(x.x) if x `isinstance` Chunk else _done)
+
+
+def compressFlush(level: int, bits: WindowBits) -> Conduit[Flush[bytes], Flush[bytes]] =
+    """
+    compressFlush :: (PrimMonad m, MonadThrow m) => Int -> WindowBits -> ConduitT (Flush ByteString) (Flush ByteString) m ()
+    -- a flush makes everything before it available to whatever decompresses it
+    """
+    _on_input(x => _compressing(_zlib.compressobj(level, _zlib.DEFLATED, bits.bits), Just(x)))
+
+
+def compress(level: int, bits: WindowBits) -> Conduit[bytes, bytes] =
+    """
+    compress :: (PrimMonad m, MonadThrow m) => Int -> WindowBits -> ConduitT ByteString ByteString m ()
+    -- level goes from 0 (none) to 9 (the smallest), or is -1 for zlib's default
+    """
+    fuse(_chunks, fuse(compressFlush(level, bits), _unchunked))
+
+
+def _give(bs: bytes) -> _C = _Yield(Chunk(bs)) if bs else _done
+
+
+case def _compressing:
+    # (the compressor is made anew for each run, so it's safe that it's mutable)
+    type(compressor: T.Any, x: Maybe[Flush[bytes]]) -> _C
+    case(compressor, Just(Chunk(bs))) =
+        _then(_give(compressor.compress(bs)), () => _await_with(_compressing$(compressor)))
+    case(compressor, Just(_)) = _then(_give(compressor.flush(_zlib.Z_SYNC_FLUSH)), () => (
+        _then(_Yield(Flush_()), () => _await_with(_compressing$(compressor)))
+    ))
+    case(compressor, _) = _give(compressor.flush())
+
+
+def decompressFlush(bits: WindowBits) -> Conduit[Flush[bytes], Flush[bytes]] =
+    """
+    decompressFlush :: (PrimMonad m, MonadThrow m) => WindowBits -> ConduitT (Flush ByteString) (Flush ByteString) m ()
+    """
+    _on_input(x => _decompressing(_zlib.decompressobj(bits.bits), Just(x)))
+
+
+def decompress(bits: WindowBits) -> Conduit[bytes, bytes] =
+    """
+    decompress :: (PrimMonad m, MonadThrow m) => WindowBits -> ConduitT ByteString ByteString m ()
+    -- stops at the end of the compressed data, and puts back whatever comes
+    --  after it. If the data isn't valid, it raises a zlib.error.
+    """
+    fuseLeftovers(xs => [x.x for x in xs if x `isinstance` Chunk], _chunks, fuse(decompressFlush(bits), _unchunked))
+
+
+case def _decompressing:
+    type(decompressor: T.Any, x: Maybe[Flush[bytes]]) -> _C
+    case(decompressor, Just(Chunk(bs))) = _inflating(decompressor, decompressor.decompress(bs, _chunkSize))
+    case(decompressor, Just(flush)) = _then(_Yield(flush), () => _await_with(_decompressing$(decompressor)))
+    case(_, _) = _done
+
+
+def _inflating(decompressor: T.Any, bs: bytes) -> _C:
+    """Yields what's been decompressed, a chunk at a time, since it can be far bigger than its input."""
+    if decompressor.unused_data:
+        return _then(_give(bs), () => leftover(Chunk(decompressor.unused_data)))
+    if len(bs) == _chunkSize or decompressor.unconsumed_tail:
+        return _then(_give(bs), () => (
+            _inflating(decompressor, decompressor.decompress(decompressor.unconsumed_tail, _chunkSize))
+        ))
+    return _then(_give(bs), () => _await_with(_decompressing$(decompressor)))
+
+
+#: gzip :: (MonadThrow m, PrimMonad m) => ConduitT ByteString ByteString m ()
+gzip: Conduit[bytes, bytes] = compress(1, _gzipWindowBits)
+
+#: ungzip :: (PrimMonad m, MonadThrow m) => ConduitT ByteString ByteString m ()
+#: -- a gzip file can be several in a row: multiple(ungzip) decompresses them all
+ungzip: Conduit[bytes, bytes] = decompress(_gzipWindowBits)
+
+
+def multiple(inner: Conduit[bytes, T.Any]) -> Conduit[bytes, T.Any] =
+    """
+    multiple :: Monad m => ConduitT ByteString a m () -> ConduitT ByteString a m ()
+    -- runs inner again and again until the input ends
+    """
+    peekForeverE(inner)
+
+
+__all__ = [
+    "WindowBits",
+    "defaultWindowBits",
+    "compressFlush",
+    "compress",
+    "decompressFlush",
+    "decompress",
+    "gzip",
+    "ungzip",
+    "multiple",
+]

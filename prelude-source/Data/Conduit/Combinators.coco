@@ -1,0 +1,1382 @@
+"""
+Data.Conduit.Combinators: the sources, sinks, and transformers of the conduit
+package. Import it qualified, as most of its names are also Coconut's or the
+Prelude's, or import them from prelude.Conduit, where those end in a C:
+
+    import prelude.Data.Conduit.Combinators as C
+
+    runConduitRes(
+        C.sourceFile("access.log") .| C.decodeUtf8 .| C.linesUnbounded
+        .| C.filter((" 404 " in .)) .| C.length()
+    )
+
+The functions that end in an E work on the elements of a stream of chunks (strs,
+bytes, or lists): sumE() adds up all of the numbers in a stream of lists.
+"""
+
+import typing as T
+
+import prelude.Data.ByteString as _B
+import prelude.System.IO as _IO
+from prelude.base.classes import bind, pure, mempty, mappend, mconcat, seqM, liftIO, \fmap, empty, alt
+from prelude.base.enum import \enumFromTo as _enumFromTo
+from prelude.base.foldable import traverse, toList
+from prelude.base.io import IO, unIO, \print as _print
+from prelude.base.types import Unit, Maybe, Just, maybe, nothing, Either, Left, Right
+from prelude.Control.Exception import bracket, catch, finally_
+from prelude.Control.Monad.Trans.Control import control
+from prelude.Control.Monad.Trans.Resource import allocate
+from prelude.Data.ByteString.Builder import Builder, hPutBuilder, toLazyByteString
+from prelude.Data.Text.Encoding import Some, streamDecodeUtf8, streamDecodeUtf8With
+from prelude.Data.Text.Encoding.Error import lenientDecode
+from prelude.System.Directory import (
+    doesDirectoryExist,
+    doesFileExist,
+    getTemporaryDirectory,
+    listDirectory,
+    pathIsSymbolicLink,
+    removeFile,
+    renameFile,
+)
+from prelude.System.FilePath import takeDirectory, takeFileName, operator </>
+from prelude.Data.Conduit import (
+    Chunk,
+    ConduitT,
+    Conduit,
+    Flush,
+    Sink,
+    Source,
+    SealedConduitT,
+    awaitForever,
+    await_,
+    bracketP,
+    connectResume,
+    fuse,
+    leftover,
+    sealConduitT,
+    _Action,
+    _await_with,
+    _cells,
+    _done,
+    _in_order,
+    _maybe_do,
+    _Return,
+    _Then,
+    _Under,
+    _Yield,
+)
+
+type _C = ConduitT[T.Any, T.Any, T.Any]
+#: a str, bytes, or list
+type _Chunk = T.Any
+
+_chunkSize = 32752
+
+_none: Maybe[T.Any] = nothing
+
+
+def _then(p: _C, rest: () -> _C) -> _C = _Under(p, _Then(_ => rest()))
+
+
+def _on_input(func: T.Any -> _C) -> _C =
+    """func on the next input, if there is one."""
+    _await_with(_maybe_do$(func))
+
+
+def _yield_chunk(x: _Chunk) -> _C = _Yield(x) if x else _done
+
+
+def _leave(x: _Chunk) -> _C = leftover(x) if x else _done
+
+
+def _run_length(pred: T.Any -> bool, x: _Chunk) -> int =
+    """How many elements at the start of x pred holds for."""
+    next((i for i, y in enumerate(x) if not pred(y)), len(x))
+
+
+# Sources:
+
+
+def yieldMany[A](xs: A$[]) -> Source[A] =
+    """
+    yieldMany :: (Monad m, MonoFoldable mono) => mono -> ConduitT i (Element mono) m ()
+    -- each element of any iterable, which can be infinite
+    """
+    _in_order(_Yield, toList(xs))
+
+
+def \unfold[A, B](func: B -> Maybe[(A; B)], state: B) -> Source[A]:
+    """
+    unfold :: Monad m => (b -> Maybe (a, b)) -> b -> ConduitT i a m ()
+    """
+    match Just((x, new_state)) in func(state):
+        return _then(_Yield(x), () => \unfold(func, new_state))
+    return _done
+
+
+def \enumFromTo[A](x: A, y: A) -> Source[A] =
+    """
+    enumFromTo :: (Monad m, Enum a, Ord a) => a -> a -> ConduitT i a m ()
+    """
+    yieldMany(_enumFromTo(x, y))
+
+
+def \iterate[A](func: A -> A, x: A) -> Source[A] =
+    """
+    iterate :: Monad m => (a -> a) -> a -> ConduitT i a m ()
+    """
+    _then(_Yield(x), () => \iterate(func, func(x)))
+
+
+def repeat[A](x: A) -> Source[A] =
+    """
+    repeat :: Monad m => a -> ConduitT i a m ()
+    """
+    _then(_Yield(x), () => repeat(x))
+
+
+def replicate[A](n: int, x: A) -> Source[A] =
+    """
+    replicate :: Monad m => Int -> a -> ConduitT i a m ()
+    """
+    _then(_Yield(x), () => replicate(n - 1, x)) if n > 0 else _done
+
+
+sourceLazy = yieldMany
+
+
+def repeatM(m: T.Any) -> Source[T.Any] =
+    """
+    repeatM :: Monad m => m a -> ConduitT i a m ()
+    -- the results of running m again and again
+    """
+    repeatWhileM(m, const(True))
+
+
+def repeatWhileM(m: T.Any, pred: T.Any -> bool) -> Source[T.Any] =
+    """
+    repeatWhileM :: Monad m => m a -> (a -> Bool) -> ConduitT i a m ()
+    -- repeatM, until pred is False for a result, which isn't yielded
+    """
+    _run(m, x => _then(_Yield(x), () => repeatWhileM(m, pred)) if pred(x) else _done)
+
+
+def _run(m: T.Any, func: T.Any -> _C) -> _C = _Under(_Action(m), _Then(func))
+
+
+def replicateM(n: int, m: T.Any) -> Source[T.Any] =
+    """
+    replicateM :: Monad m => Int -> m a -> ConduitT i a m ()
+    """
+    _run(m, x => _then(_Yield(x), () => replicateM(n - 1, m))) if n > 0 else _done
+
+
+# Files:
+
+
+def sourceFile(path: str) -> Source[bytes] =
+    """
+    sourceFile :: MonadResource m => FilePath -> ConduitT i ByteString m ()
+    -- the contents of a file, in chunks; run it with runConduitRes
+    """
+    sourceIOHandle(_IO.openBinaryFile(path, _IO.ReadMode()))
+
+
+sourceFileBS = sourceFile
+
+
+def sourceHandle(handle: T.Any) -> Source[bytes] =
+    """
+    sourceHandle :: MonadIO m => Handle -> ConduitT i ByteString m ()
+    -- (doesn't close the handle)
+    """
+    repeatWhileM(liftIO(_B.hGetSome(handle, _chunkSize)), bool)
+
+
+sourceHandleUnsafe = sourceHandle
+
+
+def sourceIOHandle(\open: IO[T.Any]) -> Source[bytes] =
+    """
+    sourceIOHandle :: MonadResource m => IO Handle -> ConduitT i ByteString m ()
+    -- opens a handle when it's needed, and closes it as soon as it isn't
+    """
+    bracketP(\open, _IO.hClose, sourceHandle)
+
+
+#: stdin :: MonadIO m => ConduitT i ByteString m ()
+stdin: Source[bytes] = sourceHandle(_IO.stdin)
+
+
+def withSourceFile(path: str, use: Source[bytes] -> T.Any) -> T.Any =
+    """
+    withSourceFile :: (MonadUnliftIO m, MonadIO n) => FilePath -> (ConduitM i ByteString n () -> m a) -> m a
+    -- sourceFile, without a ResourceT
+    """
+    control(run => _IO.withBinaryFile(path, _IO.ReadMode(), sourceHandle ..> use ..> run))
+
+
+def sourceDirectory(path: str) -> Source[str] =
+    """
+    sourceDirectory :: MonadResource m => FilePath -> ConduitT i FilePath m ()
+    -- the paths of what's in a directory, files and directories alike
+    """
+    _run(liftIO(listDirectory(path)), names => yieldMany([path </> name for name in names]))
+
+
+def sourceDirectoryDeep(followSymlinks: bool, path: str) -> Source[str] =
+    """
+    sourceDirectoryDeep :: MonadResource m => Bool -> FilePath -> ConduitT i FilePath m ()
+    -- the paths of all of the files in a directory and the ones inside of it
+    """
+    fuse(sourceDirectory(path), awaitForever(_deeper$(followSymlinks)))
+
+
+def _deeper(followSymlinks: bool, path: str) -> _C =
+    _run(liftIO(_kind(path)), found) where:
+        case def found:
+            type(kind: (bool; bool; bool)) -> _C
+            case((True, _, _)) = _Yield(path)
+            case((_, True, link)) = _done if link and not followSymlinks else sourceDirectoryDeep(followSymlinks, path)
+            case(_) = _done
+
+
+def _kind(path: str) -> IO[(bool; bool; bool)] =
+    """Whether path is a file, a directory, and a symbolic link."""
+    IO(() => (unIO(doesFileExist(path)), unIO(doesDirectoryExist(path)), unIO(pathIsSymbolicLink(path))))
+
+
+# Sinks that gather all of the input:
+
+#: sinkNull :: Monad m => ConduitT a o m ()
+#: -- reads everything that's left, and ignores it
+sinkNull: Sink[T.Any, Unit] = awaitForever(const(_done))
+
+
+def _gather(func: T.Any -> T.Any, most: float, gathered: T.Any) -> _C:
+    """func on a list of the next inputs, given a linked list of the last ones."""
+    if most <= 0:
+        return _Return(func(list(reversed(_cells(gathered)))))
+    return _await_with(on_input) where:
+        case def on_input:
+            type(x: Maybe[T.Any]) -> _C
+            case(Just(x)) = _gather(func, most - 1, (x, gathered))
+            case(_) = _gather(func, 0, gathered)
+
+
+#: sinkList :: Monad m => ConduitT a o m [a]
+sinkList: Sink[T.Any, T.List[T.Any]] = _gather(ident, float("inf"), ())
+
+#: sinkVector :: (Vector v a, PrimMonad m) => ConduitT a o m (v a)
+#: -- (vectors are tuples)
+sinkVector: Sink[T.Any, (...)] = _gather(tuple, float("inf"), ())
+
+
+def sinkVectorN(size: int) -> Sink[T.Any, (...)] =
+    """
+    sinkVectorN :: (Vector v a, PrimMonad m) => Int -> ConduitT a o m (v a)
+    -- a vector of size inputs at most
+    """
+    _gather(tuple, size, ())
+
+
+#: sinkLazy :: (Monad m, LazySequence lazy strict) => ConduitT strict o m lazy
+#: -- all of the chunks as one (or mempty if there aren't any)
+sinkLazy: Sink[_Chunk, _Chunk] = _gather(mconcat, float("inf"), ())
+
+#: sinkLazyBuilder :: Monad m => ConduitT Builder o m LazyByteString
+sinkLazyBuilder: Sink[Builder, bytes] = _gather(
+    builders => toLazyByteString(reduce(mappend, builders, Builder.__mempty__())), float("inf"), ()
+)
+
+
+# Conduits that change each input:
+
+
+def \map[A, B](func: A -> B) -> Conduit[A, B] =
+    """
+    map :: Monad m => (a -> b) -> ConduitT a b m ()
+    """
+    awaitForever(func ..> _Yield)
+
+
+def mapE(func: T.Any -> T.Any) -> Conduit[_Chunk, _Chunk] =
+    """
+    mapE :: (Monad m, Functor f) => (a -> b) -> ConduitT (f a) (f b) m ()
+    """
+    \map(fmap$(func))
+
+
+omapE = mapE
+
+
+#: concat :: (Monad m, MonoFoldable mono) => ConduitT mono (Element mono) m ()
+#: -- yields each element of the inputs
+\concat: Conduit[_Chunk, T.Any] = awaitForever(yieldMany)
+
+
+def \concatMap[A, B](func: A -> B$[]) -> Conduit[A, B] =
+    """
+    concatMap :: (Monad m, MonoFoldable mono) => (a -> mono) -> ConduitT a (Element mono) m ()
+    """
+    awaitForever(func ..> yieldMany)
+
+
+def concatMapE(func: T.Any -> T.Any) -> Conduit[_Chunk, T.Any] =
+    """
+    concatMapE :: (Monad m, MonoFoldable mono, Monoid w) => (Element mono -> w) -> ConduitT mono w m ()
+    -- yields what func gives for all of the elements of a chunk, combined
+    """
+    \map(chunk => mconcat([func(x) for x in chunk]))
+
+
+def \filter[A](pred: A -> bool) -> Conduit[A, A] =
+    """
+    filter :: Monad m => (a -> Bool) -> ConduitT a a m ()
+    """
+    awaitForever(x => _Yield(x) if pred(x) else _done)
+
+
+def filterE(pred: T.Any -> bool) -> Conduit[_Chunk, _Chunk] =
+    """
+    filterE :: (IsSequence seq, Monad m) => (Element seq -> Bool) -> ConduitT seq seq m ()
+    """
+    \map(_filtered$(pred))
+
+
+case def _filtered:
+    type(pred: T.Any -> bool, chunk: _Chunk) -> _Chunk
+    case(pred, chunk `isinstance` str) = "".join([c for c in chunk if pred(c)])
+    case(pred, chunk) = type(chunk)([x for x in chunk if pred(x)])
+
+
+def mapM(func: T.Any -> T.Any) -> Conduit[T.Any, T.Any] =
+    """
+    mapM :: Monad m => (a -> m b) -> ConduitT a b m ()
+    """
+    awaitForever(x => _run(func(x), _Yield))
+
+
+def mapME(func: T.Any -> T.Any) -> Conduit[_Chunk, _Chunk] =
+    """
+    mapME :: (Monad m, Traversable f) => (a -> m b) -> ConduitT (f a) (f b) m ()
+    """
+    mapM(traverse$(func))
+
+
+omapME = mapME
+
+
+def iterM(func: T.Any -> T.Any) -> Conduit[T.Any, T.Any] =
+    """
+    iterM :: Monad m => (a -> m ()) -> ConduitT a a m ()
+    -- runs an action on each input as it passes through
+    """
+    awaitForever(x => _run(func(x), _ => _Yield(x)))
+
+
+def concatMapM(func: T.Any -> T.Any) -> Conduit[T.Any, T.Any] =
+    """
+    concatMapM :: (Monad m, MonoFoldable mono) => (a -> m mono) -> ConduitT a (Element mono) m ()
+    """
+    awaitForever(x => _run(func(x), yieldMany))
+
+
+def filterM(func: T.Any -> T.Any) -> Conduit[T.Any, T.Any] =
+    """
+    filterM :: Monad m => (a -> m Bool) -> ConduitT a a m ()
+    """
+    awaitForever(x => _run(func(x), keep => _Yield(x) if keep else _done))
+
+
+def filterME(func: T.Any -> T.Any) -> Conduit[_Chunk, _Chunk] =
+    """
+    filterME :: (Monad m, IsSequence seq) => (Element seq -> m Bool) -> ConduitT seq seq m ()
+    """
+    awaitForever(chunk => _run(traverse(func, list(chunk)), keeps => _Yield(_kept(chunk, keeps))))
+
+
+def _kept(chunk: _Chunk, keeps: T.Any) -> _Chunk =
+    kept = [chunk[i : i + 1] for i, keep in enumerate(keeps) if keep]
+    # (the empty slice gives an empty chunk of the same type)
+    reduce((+), kept, chunk[:0]) if chunk `isinstance` (list, tuple) else chunk[:0].join(kept)
+
+
+# Conduits that take some of the inputs:
+
+
+def \take(n: int) -> Conduit[T.Any, T.Any] =
+    """
+    take :: Monad m => Int -> ConduitT a a m ()
+    -- passes on n inputs at most. If downstream finishes first, the rest of
+    --  them aren't read; see takeExactly.
+    """
+    _on_input(x => _then(_Yield(x), () => \take(n - 1))) if n > 0 else _done
+
+
+def takeE(n: int) -> Conduit[_Chunk, _Chunk] =
+    """
+    takeE :: (Monad m, IsSequence seq) => Index seq -> ConduitT seq seq m ()
+    -- chunks with n elements in all, at most
+    """
+    _on_input(x => (
+        _then(_yield_chunk(x[:n]), () => _then(_leave(x[n:]), () => takeE(n - len(x))))
+    )) if n > 0 else _done
+
+
+def \takeWhile[A](pred: A -> bool) -> Conduit[A, A] =
+    """
+    takeWhile :: Monad m => (a -> Bool) -> ConduitT a a m ()
+    """
+    _on_input(x => _then(_Yield(x), () => \takeWhile(pred)) if pred(x) else leftover(x))
+
+
+def takeWhileE(pred: T.Any -> bool) -> Conduit[_Chunk, _Chunk] =
+    """
+    takeWhileE :: (Monad m, IsSequence seq) => (Element seq -> Bool) -> ConduitT seq seq m ()
+    """
+    _on_input(go_on) where:
+        def go_on(x) =
+            n = _run_length(pred, x)
+            _then(_yield_chunk(x[:n]), () => leftover(x[n:]) if n < len(x) else takeWhileE(pred))
+
+
+def _exactly(taken: _C, inner: _C) -> _C =
+    """inner on what taken passes on, all of which is read even if inner finishes first."""
+    fuse(taken, _Under(inner, _Then(result => _then(sinkNull, () => _Return(result)))))
+
+
+def takeExactly[A, B, R](n: int, inner: ConduitT[A, B, R]) -> ConduitT[A, B, R] =
+    """
+    takeExactly :: Monad m => Int -> ConduitT a b m r -> ConduitT a b m r
+    -- runs inner on the next n inputs, all of which are read, even if inner
+    --  finishes before the last one
+    """
+    _exactly(\take(n), inner)
+
+
+def takeExactlyE[B, R](n: int, inner: ConduitT[_Chunk, B, R]) -> ConduitT[_Chunk, B, R] =
+    """
+    takeExactlyE :: (Monad m, IsSequence a) => Index a -> ConduitT a b m r -> ConduitT a b m r
+    """
+    _exactly(takeE(n), inner)
+
+
+def takeExactlyUntilE[B, R](pred: T.Any -> bool, inner: ConduitT[_Chunk, B, R]) -> ConduitT[_Chunk, B, R] =
+    """
+    takeExactlyUntilE :: (Monad m, IsSequence seq) => (Element seq -> Bool) -> ConduitT seq o m r -> ConduitT seq o m r
+    -- runs inner on everything before the first element that pred holds for,
+    --  which is read, but isn't given to inner
+    """
+    _exactly(_until(pred), inner)
+
+
+def _until(pred: T.Any -> bool) -> Conduit[_Chunk, _Chunk] =
+    _on_input(go_on) where:
+        def go_on(x) =
+            n = _run_length(pred ..> (not), x)
+            _then(_yield_chunk(x[:n]), () => _leave(x[n + 1 :]) if n < len(x) else _until(pred))
+
+
+def line[B, R](inner: ConduitT[str, B, R]) -> ConduitT[str, B, R] =
+    """
+    line :: (Monad m, IsSequence seq, Element seq ~ Char) => ConduitT seq o m r -> ConduitT seq o m r
+    -- runs inner on the rest of a line (without the newline), all of which is read
+    """
+    takeExactlyUntilE((.=="\n"), inner)
+
+
+def lineAscii[B, R](inner: ConduitT[bytes, B, R]) -> ConduitT[bytes, B, R] =
+    """
+    lineAscii :: (Monad m, IsSequence seq, Element seq ~ Word8) => ConduitT seq o m r -> ConduitT seq o m r
+    """
+    takeExactlyUntilE((.==10), inner)
+
+
+def mapWhile[A, B](func: A -> Maybe[B]) -> Conduit[A, B] =
+    """
+    mapWhile :: Monad m => (a -> Maybe b) -> ConduitT a b m ()
+    -- until func gives Nothing for an input, which is put back
+    """
+    _on_input(go_on) where:
+        def go_on(x: T.Any) -> _C:
+            match func(x):
+                case Just(y):
+                    return _then(_Yield(y), () => mapWhile(func))
+                case _:
+                    return leftover(x)
+
+
+def peekForever[I, O](inner: ConduitT[I, O, Unit]) -> Conduit[I, O] =
+    """
+    peekForever :: Monad m => ConduitT i o m () -> ConduitT i o m ()
+    -- runs inner again and again until the input ends
+    """
+    _on_input(x => _then(leftover(x), () => _then(inner, () => peekForever(inner))))
+
+
+def peekForeverE[O](inner: ConduitT[_Chunk, O, Unit]) -> Conduit[_Chunk, O] =
+    """
+    peekForeverE :: (Monad m, MonoFoldable i) => ConduitT i o m () -> ConduitT i o m ()
+    -- peekForever, but ignores empty chunks
+    """
+    _on_input(x => (
+        _then(leftover(x), () => _then(inner, () => peekForeverE(inner))) if x else peekForeverE(inner)
+    ))
+
+
+# Conduits with a state:
+
+
+def scanl[A, B](func: (A, B) -> A, acc: A) -> Conduit[B, A] =
+    """
+    scanl :: Monad m => (a -> b -> a) -> a -> ConduitT b a m ()
+    """
+    _then(_Yield(acc), () => _on_input(x => scanl(func, func(acc, x))))
+
+
+def scanlM(func: (T.Any, T.Any) -> T.Any, acc: T.Any) -> Conduit[T.Any, T.Any] =
+    """
+    scanlM :: Monad m => (a -> b -> m a) -> a -> ConduitT b a m ()
+    """
+    _then(_Yield(acc), () => _on_input(x => _run(func(acc, x), scanlM$(func))))
+
+
+def mapAccumWhile(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+    """
+    mapAccumWhile :: Monad m => (a -> s -> Either s (s, b)) -> s -> ConduitT a b m s
+    -- func(x, state) gives Right((new state, output)), or Left(the last state)
+    """
+    mapAccumWhileM((x, s) => pure(func(x, s)), state)
+
+
+def mapAccumWhileM(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+    """
+    mapAccumWhileM :: Monad m => (a -> s -> m (Either s (s, b))) -> s -> ConduitT a b m s
+    """
+    _await_with(on_input) where:
+        case def on_input:
+            type(x: Maybe[T.Any]) -> _C
+            case(Just(x)) = _run(func(x, state), go_on)
+            case(_) = _Return(state)
+
+        case def go_on:
+            type(result: Either[T.Any, T.Any]) -> _C
+            case(Right((new_state, y))) = _then(_Yield(y), () => mapAccumWhileM(func, new_state))
+            case(Left(last_state)) = _Return(last_state)
+
+
+def concatMapAccum(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> Conduit[T.Any, T.Any] =
+    """
+    concatMapAccum :: Monad m => (a -> accum -> (accum, [b])) -> accum -> ConduitT a b m ()
+    """
+    concatMapAccumM((x, s) => pure(func(x, s)), state)
+
+
+def concatMapAccumM(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> Conduit[T.Any, T.Any] =
+    """
+    concatMapAccumM :: Monad m => (a -> accum -> m (accum, [b])) -> accum -> ConduitT a b m ()
+    """
+    _on_input(x => _run(func(x, state), def ((new_state, ys)) => (
+        _then(yieldMany(ys), () => concatMapAccumM(func, new_state))
+    )))
+
+
+def intersperse[A](sep: A) -> Conduit[A, A] =
+    """
+    intersperse :: Monad m => a -> ConduitT a a m ()
+    """
+    _on_input(x => _then(_Yield(x), () => \concatMap(y => [sep, y])))
+
+
+def slidingWindow(size: int) -> Conduit[T.Any, T.List[T.Any]] =
+    """
+    slidingWindow :: (Monad m, IsSequence seq, Element seq ~ a) => Int -> ConduitT a seq m ()
+    -- each size inputs in a row: slidingWindow(2) makes 1, 2, 3 into [1, 2],
+    --  [2, 3]. If there aren't that many, it yields what there is.
+    """
+    _filling_window(max(size, 1), [])
+
+
+def _filling_window(missing: int, window: T.List[T.Any]) -> _C:
+    if missing == 0:
+        return _then(_Yield(window), () => _on_input(x => _filling_window(0, window[1:] + [x])))
+    return _await_with(on_input) where:
+        case def on_input:
+            type(x: Maybe[T.Any]) -> _C
+            case(Just(x)) = _filling_window(missing - 1, window + [x])
+            case(_) = _Yield(window)
+
+
+# Conduits that divide the input up differently:
+
+
+def conduitVector(size: int) -> Conduit[T.Any, (...)] =
+    """
+    conduitVector :: (Vector v a, PrimMonad m) => Int -> ConduitT a (v a) m ()
+    -- vectors (which are tuples) of size inputs, and then one of what's left
+    """
+    _Under(sinkVectorN(size), _Then(v => _then(_Yield(v), () => conduitVector(size)) if v else _done))
+
+
+def chunksOfE(size: int) -> Conduit[_Chunk, _Chunk] =
+    """
+    chunksOfE :: (Monad m, IsSequence seq) => Index seq -> ConduitT seq seq m ()
+    -- chunks of size elements, and then one of what's left
+    """
+    _then(chunksOfExactlyE(size), () => _on_input(_Yield))
+
+
+def chunksOfExactlyE(size: int) -> Conduit[_Chunk, _Chunk] =
+    """
+    chunksOfExactlyE :: (Monad m, IsSequence seq) => Index seq -> ConduitT seq seq m ()
+    -- chunks of size elements. If there are fewer than that at the end,
+    --  they're put back.
+    """
+    _on_input(x => _chunking(size, x) if x else chunksOfExactlyE(size))
+
+
+def _chunking(size: int, x: _Chunk) -> _C:
+    if len(x) >= size:
+        return _then(_Yield(x[:size]), () => _chunking(size, x[size:]))
+    if not x:
+        return chunksOfExactlyE(size)
+    return _collecting(size, len(x), (x, ()))
+
+
+def _collecting(size: int, found: int, pieces: T.Any) -> _C =
+    _await_with(on_input) where:
+        case def on_input:
+            type(x: Maybe[T.Any]) -> _C
+            case(Just(x) if found + len(x) < size) = _collecting(size, found + len(x), (x, pieces))
+            case(Just(x)) = _chunking(size, _joined((x, pieces)))
+            case(_) = leftover(_joined(pieces))
+
+
+def _joined(pieces: T.Any) -> _Chunk =
+    """The chunks in a linked list, with the last one first, as one chunk."""
+    mconcat(list(reversed(_cells(pieces))))
+
+
+def splitOnUnboundedE(pred: T.Any -> bool) -> Conduit[_Chunk, _Chunk] =
+    """
+    splitOnUnboundedE :: (Monad m, IsSequence seq) => (Element seq -> Bool) -> ConduitT seq seq m ()
+    -- what's between the elements that pred holds for, however long that is
+    --  (so don't use it on input that you don't trust)
+    """
+    _on_input(_splitting$(pred, ()))
+
+
+def _splitting(pred: T.Any -> bool, pieces: T.Any, x: _Chunk) -> _C:
+    n = _run_length(pred ..> (not), x)
+    if n < len(x):
+        return _then(_Yield(_joined((x[:n], pieces))), () => _splitting(pred, (), x[n + 1 :]))
+    return _await_with(on_input) where:
+        case def on_input:
+            type(more: Maybe[T.Any]) -> _C
+            case(Just(more)) = _splitting(pred, (x, pieces), more)
+            case(_) = _yield_chunk(_joined((x, pieces)))
+
+
+#: linesUnbounded :: (Monad m, IsSequence seq, Element seq ~ Char) => ConduitT seq seq m ()
+#: -- the lines of some text, without their newlines
+linesUnbounded: Conduit[str, str] = splitOnUnboundedE((.=="\n"))
+
+#: linesUnboundedAscii :: (Monad m, IsSequence seq, Element seq ~ Word8) => ConduitT seq seq m ()
+linesUnboundedAscii: Conduit[bytes, bytes] = splitOnUnboundedE((.==10))
+
+#: unlines :: (Monad m, IsSequence seq, Element seq ~ Char) => ConduitT seq seq m ()
+#: -- adds a newline to the end of each input
+unlines: Conduit[str, str] = \map((.+"\n"))
+
+#: unlinesAscii :: (Monad m, IsSequence seq, Element seq ~ Word8) => ConduitT seq seq m ()
+unlinesAscii: Conduit[bytes, bytes] = \map((.+b"\n"))
+
+
+# Text and builders:
+
+
+#: encodeUtf8 :: (Monad m, Utf8 text binary) => ConduitT text binary m ()
+encodeUtf8: Conduit[str, bytes] = \map(.encode())
+
+
+def _decoding(decode: bytes -> Some) -> Conduit[bytes, str] =
+    _await_with(on_input) where:
+        case def on_input:
+            type(x: Maybe[T.Any]) -> _C
+            case(Just(bs)) = decode(bs) |> (def (Some(t, _, go_on)) => _then(_yield_chunk(t), () => _decoding(go_on)))
+            case(_) = decode(b"") |> (def (Some(t, rest, _)) => _then(_yield_chunk(t), () => _yield_chunk("\ufffd" * len(rest))))
+
+
+#: decodeUtf8 :: MonadThrow m => ConduitT ByteString Text m ()
+#: -- a character can be divided between chunks; invalid bytes raise an exception
+decodeUtf8: Conduit[bytes, str] = _decoding(streamDecodeUtf8)
+
+#: decodeUtf8Lenient :: Monad m => ConduitT ByteString Text m ()
+#: -- invalid bytes become U+FFFD
+decodeUtf8Lenient: Conduit[bytes, str] = _decoding(streamDecodeUtf8With$(lenientDecode))
+
+
+#: builderToByteString :: PrimMonad m => ConduitT Builder ByteString m ()
+#: -- (the empty ones are left out)
+builderToByteString: Conduit[Builder, bytes] = awaitForever(toLazyByteString ..> _yield_chunk)
+unsafeBuilderToByteString = builderToByteString
+
+
+case def _flushed:
+    type(x: Flush[Builder]) -> _C
+    case(Chunk(builder)) = \map(Chunk) |> (chunks => fuse(_yield_chunk(toLazyByteString(builder)), chunks))
+    case(flush) = _Yield(flush)
+
+
+#: builderToByteStringFlush :: PrimMonad m => ConduitT (Flush Builder) (Flush ByteString) m ()
+builderToByteStringFlush: Conduit[Flush[Builder], Flush[bytes]] = awaitForever(_flushed)
+
+
+# Sinks that skip:
+
+
+def \drop(n: int) -> Sink[T.Any, Unit] =
+    """
+    drop :: Monad m => Int -> ConduitT a o m ()
+    -- skips n inputs. It doesn't yield the others, so use it with bind:
+    --  drop(2) *> sinkList, not drop(2) .| sinkList
+    """
+    _on_input(_ => \drop(n - 1)) if n > 0 else _done
+
+
+def dropE(n: int) -> Sink[_Chunk, Unit] =
+    """
+    dropE :: (Monad m, IsSequence seq) => Index seq -> ConduitT seq o m ()
+    """
+    _on_input(x => _then(_leave(x[n:]), () => dropE(n - len(x)))) if n > 0 else _done
+
+
+def dropWhile[A](pred: A -> bool) -> Sink[A, Unit] =
+    """
+    dropWhile :: Monad m => (a -> Bool) -> ConduitT a o m ()
+    """
+    _on_input(x => dropWhile(pred) if pred(x) else leftover(x))
+
+
+def dropWhileE(pred: T.Any -> bool) -> Sink[_Chunk, Unit] =
+    """
+    dropWhileE :: (Monad m, IsSequence seq) => (Element seq -> Bool) -> ConduitT seq o m ()
+    """
+    _on_input(x => leftover(x[_run_length(pred, x) :]) if _run_length(pred, x) < len(x) else dropWhileE(pred))
+
+
+# Sinks that fold:
+
+
+def foldl[A, B](func: (B, A) -> B, acc: B) -> Sink[A, B] =
+    """
+    foldl :: Monad m => (a -> b -> a) -> a -> ConduitT b o m a
+    """
+    _await_with(go_on) where:
+        case def go_on:
+            type(x: Maybe[T.Any]) -> _C
+            case(Just(x)) = foldl(func, func(acc, x))
+            case(_) = _Return(acc)
+
+
+def foldlE(func: (T.Any, T.Any) -> T.Any, acc: T.Any) -> Sink[_Chunk, T.Any] =
+    """
+    foldlE :: (Monad m, MonoFoldable mono) => (a -> Element mono -> a) -> a -> ConduitT mono o m a
+    """
+    foldl((acc2, x) => reduce(func, x, acc2), acc)
+
+
+def foldl1[A](func: (A, A) -> A) -> Sink[A, Maybe[A]] =
+    """
+    foldl1 :: Monad m => (a -> a -> a) -> ConduitT a o m (Maybe a)
+    """
+    foldl((def (acc: Maybe[A], x: A) => Just(func(acc.x, x)) if acc `isinstance` Just else Just(x)), _none)
+
+
+def _foldl1E(func: (T.Any, T.Any) -> T.Any) -> Sink[_Chunk, Maybe[T.Any]] =
+    fuse(\concat, foldl1(func))
+
+
+#: fold :: (Monad m, Monoid a) => ConduitT a o m a
+#: -- all of the inputs, combined with <>
+fold: Sink[T.Any, T.Any] = sinkLazy
+
+
+#: foldE :: (Monad m, MonoFoldable mono, Monoid (Element mono)) => ConduitT mono o m (Element mono)
+foldE: Sink[_Chunk, T.Any] = fuse(\concat, fold)
+
+
+def foldMap(func: T.Any -> T.Any) -> Sink[T.Any, T.Any] =
+    """
+    foldMap :: (Monad m, Monoid b) => (a -> b) -> ConduitT a o m b
+    """
+    foldl((acc, x) => acc `mappend` func(x), mempty)
+
+
+def foldMapE(func: T.Any -> T.Any) -> Sink[_Chunk, T.Any] =
+    """
+    foldMapE :: (Monad m, MonoFoldable mono, Monoid w) => (Element mono -> w) -> ConduitT mono o m w
+    """
+    foldlE((acc, x) => acc `mappend` func(x), mempty)
+
+
+def foldWhile[A, S](func: (A, S) -> Either[T.Any, S], state: S) -> Sink[A, Either[T.Any, S]] =
+    """
+    foldWhile :: Monad m => (a -> s -> Either e s) -> s -> ConduitT a o m (Either e s)
+    -- a fold that stops when func gives Left
+    """
+    _await_with(go_on) where:
+        case def go_on:
+            type(x: Maybe[T.Any]) -> _C
+            case(Just(x)) = func(x, state) |> (r => foldWhile(func, r.x) if r `isinstance` Right else _Return(r))
+            case(_) = _Return(Right(state))
+
+
+def foldM(func: (T.Any, T.Any) -> T.Any, acc: T.Any) -> Sink[T.Any, T.Any] =
+    """
+    foldM :: Monad m => (a -> b -> m a) -> a -> ConduitT b o m a
+    """
+    _await_with(go_on) where:
+        case def go_on:
+            type(x: Maybe[T.Any]) -> _C
+            case(Just(x)) = _run(func(acc, x), foldM$(func))
+            case(_) = _Return(acc)
+
+
+def foldME(func: (T.Any, T.Any) -> T.Any, acc: T.Any) -> Sink[_Chunk, T.Any] =
+    """
+    foldME :: (Monad m, MonoFoldable mono) => (a -> Element mono -> m a) -> a -> ConduitT mono o m a
+    """
+    fuse(\concat, foldM(func, acc))
+
+
+def foldMapM(func: T.Any -> T.Any) -> Sink[T.Any, T.Any] =
+    """
+    foldMapM :: (Monad m, Monoid w) => (a -> m w) -> ConduitT a o m w
+    """
+    fuse(mapM(func), foldMap(ident))
+
+
+def foldMapME(func: T.Any -> T.Any) -> Sink[_Chunk, T.Any] =
+    """
+    foldMapME :: (Monad m, MonoFoldable mono, Monoid w) => (Element mono -> m w) -> ConduitT mono o m w
+    """
+    fuse(\concat, foldMapM(func))
+
+
+def mapM_(func: T.Any -> T.Any) -> Sink[T.Any, Unit] =
+    """
+    mapM_ :: Monad m => (a -> m ()) -> ConduitT a o m ()
+    """
+    awaitForever(func ..> _Action)
+
+
+def mapM_E(func: T.Any -> T.Any) -> Sink[_Chunk, Unit] =
+    """
+    mapM_E :: (Monad m, MonoFoldable mono) => (Element mono -> m ()) -> ConduitT mono o m ()
+    """
+    fuse(\concat, mapM_(func))
+
+
+#: length :: (Monad m, Num len) => ConduitT a o m len
+length: Sink[T.Any, int] = foldl((n, _) => n + 1, 0)
+
+
+#: lengthE :: (Monad m, Num len, MonoFoldable mono) => ConduitT mono o m len
+lengthE: Sink[_Chunk, int] = foldl((n, x) => n + len(x), 0)
+
+
+def lengthIf(pred: T.Any -> bool) -> Sink[T.Any, int] =
+    """
+    lengthIf :: (Monad m, Num len) => (a -> Bool) -> ConduitT a o m len
+    """
+    foldl((n, x) => n + 1 if pred(x) else n, 0)
+
+
+def lengthIfE(pred: T.Any -> bool) -> Sink[_Chunk, int] =
+    """
+    lengthIfE :: (Monad m, Num len, MonoFoldable mono) => (Element mono -> Bool) -> ConduitT mono o m len
+    """
+    foldlE((n, x) => n + 1 if pred(x) else n, 0)
+
+
+#: sum :: (Monad m, Num a) => ConduitT a o m a
+\sum: Sink[T.Any, T.Any] = foldl((+), 0)
+
+
+#: sumE :: (Monad m, MonoFoldable mono, Num (Element mono)) => ConduitT mono o m (Element mono)
+sumE: Sink[_Chunk, T.Any] = foldlE((+), 0)
+
+
+#: product :: (Monad m, Num a) => ConduitT a o m a
+product: Sink[T.Any, T.Any] = foldl((*), 1)
+
+
+#: productE :: (Monad m, MonoFoldable mono, Num (Element mono)) => ConduitT mono o m (Element mono)
+productE: Sink[_Chunk, T.Any] = foldlE((*), 1)
+
+
+# (as with Data.List's maximum, the last of equal ones is the greatest)
+
+
+def _greater(x: T.Any, y: T.Any) -> T.Any = x if x > y else y
+
+
+def _lesser(x: T.Any, y: T.Any) -> T.Any = y if y < x else x
+
+
+#: maximum :: (Monad m, Ord a) => ConduitT a o m (Maybe a)
+maximum: Sink[T.Any, Maybe[T.Any]] = foldl1(_greater)
+
+
+#: maximumE :: (Monad m, IsSequence seq, Ord (Element seq)) => ConduitT seq o m (Maybe (Element seq))
+maximumE: Sink[_Chunk, Maybe[T.Any]] = _foldl1E(_greater)
+
+
+#: minimum :: (Monad m, Ord a) => ConduitT a o m (Maybe a)
+minimum: Sink[T.Any, Maybe[T.Any]] = foldl1(_lesser)
+
+
+#: minimumE :: (Monad m, IsSequence seq, Ord (Element seq)) => ConduitT seq o m (Maybe (Element seq))
+minimumE: Sink[_Chunk, Maybe[T.Any]] = _foldl1E(_lesser)
+
+
+#: last :: Monad m => ConduitT a o m (Maybe a)
+last: Sink[T.Any, Maybe[T.Any]] = foldl((def (_acc: Maybe[T.Any], x) => Just(x)), _none)
+
+
+def lastDef[A](default: A) -> Sink[A, A] =
+    """
+    lastDef :: Monad m => a -> ConduitT a o m a
+    """
+    foldl((_, x) => x, default)
+
+
+#: lastE :: (Monad m, IsSequence seq) => ConduitT seq o m (Maybe (Element seq))
+lastE: Sink[_Chunk, Maybe[T.Any]] = foldl((def (acc: Maybe[T.Any], x) => Just(x[-1]) if x else acc), _none)
+
+
+#: asum :: (Monad m, Alternative f) => ConduitT (f a) o m (f a)
+asum: Sink[T.Any, T.Any] = foldl(alt, empty)
+
+
+# Sinks that stop when they've found what they want:
+
+
+def \find[A](pred: A -> bool) -> Sink[A, Maybe[A]] =
+    """
+    find :: Monad m => (a -> Bool) -> ConduitT a o m (Maybe a)
+    """
+    _await_with(go_on) where:
+        case def go_on:
+            type(x: Maybe[T.Any]) -> _C
+            case(found `isinstance` Just) = _Return(found) if pred(found.x) else \find(pred)
+            case(_) = _Return(nothing)
+
+
+def \any(pred: T.Any -> bool) -> Sink[T.Any, bool] =
+    """
+    any :: Monad m => (a -> Bool) -> ConduitT a o m Bool
+    """
+    \find(pred).__fmap__(. `isinstance` Just)
+
+
+def anyE(pred: T.Any -> bool) -> Sink[_Chunk, bool] =
+    """
+    anyE :: (Monad m, MonoFoldable mono) => (Element mono -> Bool) -> ConduitT mono o m Bool
+    """
+    fuse(\concat, \any(pred))
+
+
+def \all(pred: T.Any -> bool) -> Sink[T.Any, bool] =
+    """
+    all :: Monad m => (a -> Bool) -> ConduitT a o m Bool
+    """
+    \any(pred ..> (not)).__fmap__((not))
+
+
+def allE(pred: T.Any -> bool) -> Sink[_Chunk, bool] =
+    """
+    allE :: (Monad m, MonoFoldable mono) => (Element mono -> Bool) -> ConduitT mono o m Bool
+    """
+    fuse(\concat, \all(pred))
+
+
+#: and :: Monad m => ConduitT Bool o m Bool
+and_: Sink[bool, bool] = \all(ident)
+
+
+#: andE :: (Monad m, MonoFoldable mono, Element mono ~ Bool) => ConduitT mono o m Bool
+andE: Sink[_Chunk, bool] = allE(ident)
+
+
+#: or :: Monad m => ConduitT Bool o m Bool
+or_: Sink[bool, bool] = \any(ident)
+
+
+#: orE :: (Monad m, MonoFoldable mono, Element mono ~ Bool) => ConduitT mono o m Bool
+orE: Sink[_Chunk, bool] = anyE(ident)
+
+
+def elem(x: T.Any) -> Sink[T.Any, bool] =
+    """
+    elem :: (Monad m, Eq a) => a -> ConduitT a o m Bool
+    """
+    \any((.==x))
+
+
+def elemE(x: T.Any) -> Sink[_Chunk, bool] =
+    """
+    elemE :: (Monad m, IsSequence seq, Eq (Element seq)) => Element seq -> ConduitT seq o m Bool
+    """
+    \any(chunk => x in chunk)
+
+
+def notElem(x: T.Any) -> Sink[T.Any, bool] =
+    """
+    notElem :: (Monad m, Eq a) => a -> ConduitT a o m Bool
+    """
+    elem(x).__fmap__((not))
+
+
+def notElemE(x: T.Any) -> Sink[_Chunk, bool] =
+    """
+    notElemE :: (Monad m, IsSequence seq, Eq (Element seq)) => Element seq -> ConduitT seq o m Bool
+    """
+    elemE(x).__fmap__((not))
+
+
+# The next inputs:
+
+#: awaitNonNull :: (Monad m, MonoFoldable a) => ConduitT a o m (Maybe (NonNull a))
+#: -- the next chunk that isn't empty
+awaitNonNull: Sink[_Chunk, Maybe[_Chunk]] = \find(bool)
+
+#: head :: Monad m => ConduitT a o m (Maybe a)
+#: head = await
+head: Sink[T.Any, Maybe[T.Any]] = await_
+
+
+def headDef[A](default: A) -> Sink[A, A] =
+    """
+    headDef :: Monad m => a -> ConduitT a o m a
+    """
+    head.__fmap__(maybe$(default, ident))
+
+
+def _first(chunk: Maybe[_Chunk]) -> _C:
+    match Just(x) in chunk:
+        return _then(_leave(x[1:]), () => _Return(Just(x[0])))
+    return _Return(nothing)
+
+
+#: headE :: (Monad m, IsSequence seq) => ConduitT seq o m (Maybe (Element seq))
+#: -- the next element
+headE: Sink[_Chunk, Maybe[T.Any]] = _Under(awaitNonNull, _Then(_first))
+
+
+def _back(func: T.Any -> T.Any, x: Maybe[T.Any]) -> _C =
+    """Puts x back, if there is one, and gives func on it."""
+    _then(_maybe_do(leftover, x), () => _Return(func(x)))
+
+
+#: peek :: Monad m => ConduitT a o m (Maybe a)
+#: -- the next input, which stays there
+peek: Sink[T.Any, Maybe[T.Any]] = _Under(await_, _Then(_back$(ident)))
+
+#: peekE :: (Monad m, MonoFoldable mono) => ConduitT mono o m (Maybe (Element mono))
+peekE: Sink[_Chunk, Maybe[T.Any]] = _Under(awaitNonNull, _Then(_back$(fmap$(.[0]))))
+
+#: null :: Monad m => ConduitT a o m Bool
+#: -- whether there isn't any more input
+null: Sink[T.Any, bool] = _Under(await_, _Then(_back$(x => not x `isinstance` Just)))
+
+#: nullE :: (Monad m, MonoFoldable mono) => ConduitT mono o m Bool
+nullE: Sink[_Chunk, bool] = _Under(awaitNonNull, _Then(_back$(x => not x `isinstance` Just)))
+
+
+# Sinks that write:
+
+
+def sinkHandle(handle: T.Any) -> Sink[bytes, Unit] =
+    """
+    sinkHandle :: MonadIO m => Handle -> ConduitT ByteString o m ()
+    -- (doesn't flush or close the handle)
+    """
+    mapM_(bs => liftIO(_B.hPut(handle, bs)))
+
+
+def sinkIOHandle(\open: IO[T.Any]) -> Sink[bytes, Unit] =
+    """
+    sinkIOHandle :: MonadResource m => IO Handle -> ConduitT ByteString o m ()
+    """
+    bracketP(\open, _IO.hClose, sinkHandle)
+
+
+def sinkFile(path: str) -> Sink[bytes, Unit] =
+    """
+    sinkFile :: MonadResource m => FilePath -> ConduitT ByteString o m ()
+    """
+    sinkIOHandle(_IO.openBinaryFile(path, _IO.WriteMode()))
+
+
+sinkFileBS = sinkFile
+
+
+def _beside(path: str) -> IO[(str; T.Any)] =
+    """A temporary file that can be moved to path."""
+    _IO.openBinaryTempFile(takeDirectory(path), takeFileName(path) + ".tmp")
+
+
+def _discard(file: (str; T.Any)) -> IO[Unit] =
+    """Closes and removes a temporary file, if it's still there."""
+    finally_(_IO.hClose(file[1]), catch(removeFile(file[0]), def (e: FileNotFoundError) => IO.__pure__(())))
+
+
+def _keep(path: str, file: (str; T.Any)) -> IO[Unit] = _IO.hClose(file[1]) `seqM` renameFile(file[0], path)
+
+
+def sinkFileCautious(path: str) -> Sink[bytes, Unit] =
+    """
+    sinkFileCautious :: MonadResource m => FilePath -> ConduitM ByteString o m ()
+    -- writes to a temporary file, which replaces the one at path at the end;
+    --  if something fails before that, the one at path stays as it was
+    """
+    bracketP(_beside(path), _discard, file => _then(sinkHandle(file[1]), () => _Action(liftIO(_keep(path, file)))))
+
+
+def sinkTempFile(directory: str, template: str) -> Sink[bytes, str] =
+    """
+    sinkTempFile :: MonadResource m => FilePath -> String -> ConduitM ByteString o m FilePath
+    -- writes to a new file, which is removed at the end of the ResourceT, and
+    --  gives its path
+    """
+    _run(allocate(_IO.openBinaryTempFile(directory, template), _discard), def ((_, (path, handle))) => (
+        _then(sinkHandle(handle), () => _run(liftIO(_IO.hClose(handle)), _ => _Return(path)))
+    ))
+
+
+def sinkSystemTempFile(template: str) -> Sink[bytes, str] =
+    """
+    sinkSystemTempFile :: MonadResource m => String -> ConduitM ByteString o m FilePath
+    """
+    _run(liftIO(getTemporaryDirectory), sinkTempFile$(?, template))
+
+
+def withSinkFile(path: str, use: Sink[bytes, Unit] -> T.Any) -> T.Any =
+    """
+    withSinkFile :: (MonadUnliftIO m, MonadIO n) => FilePath -> (ConduitM ByteString o n () -> m a) -> m a
+    -- sinkFile, without a ResourceT
+    """
+    control(run => _IO.withBinaryFile(path, _IO.WriteMode(), sinkHandle ..> use ..> run))
+
+
+def withSinkFileBuilder(path: str, use: Sink[Builder, Unit] -> T.Any) -> T.Any =
+    """
+    withSinkFileBuilder :: (MonadUnliftIO m, MonadIO n) => FilePath -> (ConduitM Builder o n () -> m a) -> m a
+    """
+    control(run => _IO.withBinaryFile(path, _IO.WriteMode(), sinkHandleBuilder ..> use ..> run))
+
+
+def withSinkFileCautious(path: str, use: Sink[bytes, Unit] -> T.Any) -> T.Any =
+    """
+    withSinkFileCautious :: (MonadUnliftIO m, MonadIO n) => FilePath -> (ConduitM ByteString o n () -> m a) -> m a
+    -- sinkFileCautious, without a ResourceT
+    """
+    control(run => bracket(_beside(path), _discard, file => (
+        run(use(sinkHandle(file[1]))) `bind` (result => _keep(path, file) `seqM` pure(result))
+    )))
+
+
+def sinkHandleBuilder(handle: T.Any) -> Sink[Builder, Unit] =
+    """
+    sinkHandleBuilder :: MonadIO m => Handle -> ConduitM Builder o m ()
+    """
+    mapM_(builder => liftIO(hPutBuilder(handle, builder)))
+
+
+def sinkHandleFlush(handle: T.Any) -> Sink[Flush[bytes], Unit] =
+    """
+    sinkHandleFlush :: MonadIO m => Handle -> ConduitM (Flush ByteString) o m ()
+    """
+    mapM_(x => liftIO(_B.hPut(handle, x.x) if x `isinstance` Chunk else _IO.hFlush(handle)))
+
+
+#: print :: (Show a, MonadIO m) => ConduitT a o m ()
+\print: Sink[T.Any, Unit] = mapM_(_print ..> liftIO)
+
+#: stdout :: MonadIO m => ConduitT ByteString o m ()
+stdout: Sink[bytes, Unit] = sinkHandle(_IO.stdout)
+
+#: stderr :: MonadIO m => ConduitT ByteString o m ()
+stderr: Sink[bytes, Unit] = sinkHandle(_IO.stderr)
+
+
+# Using one stream to divide up another:
+
+
+def mapAccumS(
+    func: (T.Any, T.Any) -> Sink[T.Any, T.Any], state: T.Any, source: Source[T.Any]
+) -> Sink[T.Any, T.Any] =
+    """
+    mapAccumS :: Monad m => (a -> s -> ConduitT b Void m s) -> s -> ConduitT () b m () -> ConduitT a Void m s
+    -- for each input, runs the sink func(input, state) on some more of source,
+    --  which gives the next state
+    """
+    go(sealConduitT(source), state) where:
+        def go(rest: SealedConduitT[T.Any, T.Any, T.Any], s: T.Any) -> _C =
+            _await_with(on_input) where:
+                case def on_input:
+                    type(x: Maybe[T.Any]) -> _C
+                    case(Just(x)) = _run(connectResume(rest, func(x, s)), def ((rest2, s2)) => go(rest2, s2))
+                    case(_) = _Return(s)
+
+
+__all__ = [
+    "yieldMany",
+    "unfold",
+    "enumFromTo",
+    "iterate",
+    "repeat",
+    "replicate",
+    "sourceLazy",
+    "repeatM",
+    "repeatWhileM",
+    "replicateM",
+    "sourceFile",
+    "sourceFileBS",
+    "sourceHandle",
+    "sourceHandleUnsafe",
+    "sourceIOHandle",
+    "stdin",
+    "withSourceFile",
+    "sourceDirectory",
+    "sourceDirectoryDeep",
+    "sinkNull",
+    "sinkList",
+    "sinkVector",
+    "sinkVectorN",
+    "sinkLazy",
+    "sinkLazyBuilder",
+    "map",
+    "mapE",
+    "omapE",
+    "concat",
+    "concatMap",
+    "concatMapE",
+    "filter",
+    "filterE",
+    "mapM",
+    "mapME",
+    "omapME",
+    "iterM",
+    "concatMapM",
+    "filterM",
+    "filterME",
+    "take",
+    "takeE",
+    "takeWhile",
+    "takeWhileE",
+    "takeExactly",
+    "takeExactlyE",
+    "takeExactlyUntilE",
+    "line",
+    "lineAscii",
+    "mapWhile",
+    "peekForever",
+    "peekForeverE",
+    "scanl",
+    "scanlM",
+    "mapAccumWhile",
+    "mapAccumWhileM",
+    "concatMapAccum",
+    "concatMapAccumM",
+    "intersperse",
+    "slidingWindow",
+    "conduitVector",
+    "chunksOfE",
+    "chunksOfExactlyE",
+    "splitOnUnboundedE",
+    "linesUnbounded",
+    "linesUnboundedAscii",
+    "unlines",
+    "unlinesAscii",
+    "encodeUtf8",
+    "decodeUtf8",
+    "decodeUtf8Lenient",
+    "builderToByteString",
+    "unsafeBuilderToByteString",
+    "builderToByteStringFlush",
+    "drop",
+    "dropE",
+    "dropWhile",
+    "dropWhileE",
+    "foldl",
+    "foldlE",
+    "foldl1",
+    "fold",
+    "foldE",
+    "foldMap",
+    "foldMapE",
+    "foldWhile",
+    "foldM",
+    "foldME",
+    "foldMapM",
+    "foldMapME",
+    "mapM_",
+    "mapM_E",
+    "length",
+    "lengthE",
+    "lengthIf",
+    "lengthIfE",
+    "sum",
+    "sumE",
+    "product",
+    "productE",
+    "maximum",
+    "maximumE",
+    "minimum",
+    "minimumE",
+    "last",
+    "lastDef",
+    "lastE",
+    "asum",
+    "find",
+    "any",
+    "anyE",
+    "all",
+    "allE",
+    "and_",
+    "andE",
+    "or_",
+    "orE",
+    "elem",
+    "elemE",
+    "notElem",
+    "notElemE",
+    "awaitNonNull",
+    "head",
+    "headDef",
+    "headE",
+    "peek",
+    "peekE",
+    "null",
+    "nullE",
+    "sinkHandle",
+    "sinkIOHandle",
+    "sinkFile",
+    "sinkFileBS",
+    "sinkFileCautious",
+    "sinkTempFile",
+    "sinkSystemTempFile",
+    "withSinkFile",
+    "withSinkFileBuilder",
+    "withSinkFileCautious",
+    "sinkHandleBuilder",
+    "sinkHandleFlush",
+    "print",
+    "stdout",
+    "stderr",
+    "mapAccumS",
+]

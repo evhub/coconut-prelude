@@ -1,0 +1,31 @@
+"""
+Data.Conduit.Foldl (from the conduit-extra package): using the folds of
+Control.Foldl as sinks, with purely and impurely:
+
+    runConduitPure(yieldMany([1, 2, 3]) .| purely(sinkFold, L.mean)) == 2
+"""
+
+import typing as T
+
+from prelude.Data.Conduit import Sink, _Action, _Then, _Under
+from prelude.Data.Conduit.Combinators import foldl, foldM
+
+
+def sinkFold[X, A, B](step: (X, A) -> X, begin: X, done: X -> B) -> Sink[A, B] =
+    """
+    sinkFold :: Monad m => (x -> a -> x) -> x -> (x -> b) -> ConduitT a o m b
+    """
+    foldl(step, begin).__fmap__(done)
+
+
+def sinkFoldM(step: (T.Any, T.Any) -> T.Any, begin: T.Any, done: T.Any -> T.Any) -> Sink[T.Any, T.Any] =
+    """
+    sinkFoldM :: Monad m => (x -> a -> m x) -> m x -> (x -> m b) -> ConduitT a o m b
+    """
+    _Under(_Action(begin), _Then(x => _Under(foldM(step, x), _Then(done ..> _Action))))
+
+
+__all__ = [
+    "sinkFold",
+    "sinkFoldM",
+]

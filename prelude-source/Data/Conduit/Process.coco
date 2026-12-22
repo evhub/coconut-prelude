@@ -1,0 +1,141 @@
+"""
+Data.Conduit.Process (from the conduit-extra package): running other programs,
+whose input and output are streams.
+
+    unIO(sourceCmdWithConsumer("ls -l", linesUnboundedAsciiC .| lengthC))
+    == (ExitSuccess(), 12)
+"""
+
+import typing as T
+
+import prelude.System.IO as _IO
+from prelude.base.classes import bind, pure, seqM, liftIO
+from prelude.base.io import IO
+from prelude.base.types import Unit, Just, nothing
+from prelude.Control.Concurrent.Async import concurrently
+from prelude.Control.Exception import bracket, catch, finally_, onException, throwIO
+from prelude.Data.Conduit import Sink, Source, awaitForever, fuse, runConduit, _Action
+from prelude.Data.Conduit.Combinators import sourceHandle
+from prelude.System.Exit import ExitCode, ExitSuccess
+from prelude.System.Process import (
+    CreatePipe, CreateProcess, ProcessHandle, cleanupProcess, createProcess, shell, terminateProcess, waitForProcess,
+)
+import prelude.Data.ByteString as _B
+
+
+class ProcessExitedUnsuccessfully(Exception):
+    """
+    data ProcessExitedUnsuccessfully = ProcessExitedUnsuccessfully CreateProcess ExitCode
+    """
+
+    def __init__(self, process: CreateProcess, exitCode: ExitCode) -> None:
+        super().__init__(process, exitCode)
+        self.process = process  # NOQA (an exception's own fields)
+        self.exitCode = exitCode  # NOQA
+
+    def __str__(self) -> str = f"process exited with {self.exitCode!r}: {self.process.cmdspec!r}"
+
+
+def sourceProcessWithConsumer[R](cp: CreateProcess, consumer: Sink[bytes, R]) -> IO[(ExitCode; R)] =
+    """
+    sourceProcessWithConsumer :: MonadIO m => CreateProcess -> ConduitT ByteString Void m a -> m (ExitCode, a)
+    -- runs a process, and consumer on what it writes to stdout
+    """
+    bracket(createProcess(cp._replace(std_out=CreatePipe())), cleanupProcess, def ((_in, Just(stdout), _err, ph)) => (
+        finally_(runConduit(fuse(sourceHandle(stdout), consumer)), _IO.hClose(stdout)) `bind` _with_exit$(ph)
+    ))
+
+
+def _with_exit(ph: ProcessHandle, result: T.Any) -> IO[T.Any] =
+    waitForProcess(ph).__fmap__(code => (code, result))
+
+
+def sourceCmdWithConsumer[R](command: str, consumer: Sink[bytes, R]) -> IO[(ExitCode; R)] =
+    """
+    sourceCmdWithConsumer :: MonadIO m => String -> ConduitT ByteString Void m a -> m (ExitCode, a)
+    -- sourceProcessWithConsumer, on a command for the shell
+    """
+    sourceProcessWithConsumer(shell(command), consumer)
+
+
+def _feeding(handle: T.Any) -> Sink[bytes, Unit] =
+    """Writes to a process as soon as there's something to write."""
+    awaitForever(bs => _Action(liftIO(_B.hPut(handle, bs) `seqM` _IO.hFlush(handle))))
+
+
+def _piped(cp: CreateProcess, use: (...) -> IO[T.Any]) -> IO[T.Any] =
+    """use on the three pipes and the handle of a new process."""
+    bracket(
+        createProcess(cp._replace(std_in=CreatePipe(), std_out=CreatePipe(), std_err=CreatePipe())),
+        (def ((Just(stdin), stdout, stderr, ph)) => (
+            _ignoring_closed(_IO.hClose(stdin)) `seqM` cleanupProcess((nothing, stdout, stderr, ph))
+        )),
+        (def ((Just(stdin), Just(stdout), Just(stderr), ph)) => use(stdin, stdout, stderr, ph)),
+    )
+
+
+def _ignoring_closed(action: IO[Unit]) -> IO[Unit] =
+    """action, unless the process has finished without reading all of its input."""
+    catch(action, def (e: BrokenPipeError) => IO.__pure__(()))
+
+
+def sourceProcessWithStreams[A, B](
+    cp: CreateProcess, stdin: Source[bytes], stdout: Sink[bytes, A], stderr: Sink[bytes, B]
+) -> IO[(ExitCode; A; B)] =
+    """
+    sourceProcessWithStreams :: MonadUnliftIO m => CreateProcess -> ConduitT () ByteString m () -> ConduitT ByteString Void m a -> ConduitT ByteString Void m b -> m (ExitCode, a, b)
+    -- runs a process with what stdin yields as its input, and stdout and
+    --  stderr on its output, all at the same time. If one of them fails, the
+    --  process is terminated.
+    """
+    _piped(cp, run) where:
+        def run(hin: T.Any, hout: T.Any, herr: T.Any, ph: ProcessHandle) -> IO[T.Any]:
+            # (terminating it closes its ends of the pipes, so that whatever is reading from them finishes too)
+            guarded = conduit => runConduit(conduit) `onException` terminateProcess(ph)
+            feed = finally_(_ignoring_closed(guarded(fuse(stdin, _feeding(hin)))), _ignoring_closed(_IO.hClose(hin)))
+            outputs = concurrently(
+                guarded(fuse(sourceHandle(hout), stdout)), guarded(fuse(sourceHandle(herr), stderr))
+            )
+            return concurrently(feed, outputs) `bind` (def ((_, (out, err))) => (
+                waitForProcess(ph).__fmap__(code => (code, out, err))
+            ))
+
+
+def sourceCmdWithStreams[A, B](
+    command: str, stdin: Source[bytes], stdout: Sink[bytes, A], stderr: Sink[bytes, B]
+) -> IO[(ExitCode; A; B)] =
+    """
+    sourceCmdWithStreams :: MonadUnliftIO m => String -> ConduitT () ByteString m () -> ConduitT ByteString Void m a -> ConduitT ByteString Void m b -> m (ExitCode, a, b)
+    """
+    sourceProcessWithStreams(shell(command), stdin, stdout, stderr)
+
+
+def withCheckedProcessCleanup[R](
+    cp: CreateProcess, use: ((Sink[bytes, Unit]; IO[Unit]), Source[bytes], Source[bytes]) -> IO[R]
+) -> IO[R] =
+    """
+    withCheckedProcessCleanup :: (InputSource stdin, OutputSink stderr, OutputSink stdout, MonadUnliftIO m) => CreateProcess -> (stdin -> stdout -> stderr -> m b) -> m b
+    -- use((sink, close), stdout, stderr) while a process runs: sink writes to
+    --  its stdin until close is run. Raises ProcessExitedUnsuccessfully if
+    --  the process fails, and terminates it if use does.
+    """
+    _piped(cp, (hin, hout, herr, ph) => (
+        use((_feeding(hin), _ignoring_closed(_IO.hClose(hin))), sourceHandle(hout), sourceHandle(herr))
+        `onException` terminateProcess(ph)
+    ) `bind` (result => (
+        _ignoring_closed(_IO.hClose(hin)) `seqM` waitForProcess(ph) `bind` _check_exit$(cp, result)
+    )))
+
+
+def _check_exit(cp: CreateProcess, result: T.Any, code: ExitCode) -> IO[T.Any] =
+    pure(result) if code `isinstance` ExitSuccess else throwIO(ProcessExitedUnsuccessfully(cp, code))
+
+
+__all__ = [
+    "ProcessExitedUnsuccessfully",
+    "sourceProcessWithConsumer",
+    "sourceCmdWithConsumer",
+    "sourceProcessWithStreams",
+    "sourceCmdWithStreams",
+    "withCheckedProcessCleanup",
+]

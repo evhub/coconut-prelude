@@ -16,6 +16,7 @@ from prelude.Control.Monad.Trans.Maybe import runMaybeT, hoistMaybe, maybeToExce
 from prelude.Control.Monad.Trans.Except import runExceptT, throwE, catchE, tryE, withExceptT
 from prelude.Control.Monad.Trans.Reader import runReaderT, ask, asks, local
 from prelude.Control.Monad.Trans.Writer import runWriterT, execWriterT, tell, listen, censor
+from prelude.Control.Monad.Except import throwError
 from prelude import operator >>>=, operator >>>, operator <|>
 
 
@@ -315,3 +316,54 @@ def test_mtl_classes() -> None:
         return s
 
     assert RWST_.runRWST(rws_prog(), 3, 10) `asTypeOf` Id.Identity(None) == Id.Identity((13, 13, [3]))
+
+
+def test_do_blocks_that_start_with_plain_actions() -> None:
+    """A block whose first action is of State, Reader, or Writer can still be in a transformer."""
+    log, say = _logger()
+
+    @do
+    async def counting() -> T.Any:
+        n = await State.get
+        await State.put(n + 1)
+        await liftIO(say(n))
+        await State.modify((.*10))
+        return pure(n)
+
+    @do
+    async def asking() -> T.Any:
+        r = await Reader.ask
+        r2 = await Reader.asks((.+1))
+        await tlift(say((r, r2)))
+        return Reader.asks((.*r))
+
+    @do
+    async def telling() -> T.Any:
+        await Writer.tell(["a"])
+        await tlift(say("told"))
+        await Writer.tell(["b"])
+        return pure(1)
+
+    assert unIO(runStateT(counting(), 1)) == (1, 20) and unIO(runReaderT(asking(), 3)) == 9
+    assert unIO(runWriterT(telling())) == (1, ["a", "b"]) and log == [1, (3, 4), "told"]
+
+    @do
+    async def failing(n: int) -> T.Any:
+        s = await State.get
+        await State.put(s + n)
+        if s > 2:
+            return throwError("too big")
+        return failing(n)
+
+    # with the transformers either way around
+    assert State.runState(runExceptT(failing(1)), 0) == (Left("too big"), 4)
+    assert unIO(runExceptT(runStateT(failing(1), 0))) == Left("too big")
+
+    # a long run of them is still one action
+    @do
+    async def long() -> T.Any:
+        await mapM_(x => State.modify((.+x)), range(5000))
+        await tlift(say("end"))
+        return State.get
+
+    assert unIO(runStateT(long(), 0))[0] == sum(range(5000))

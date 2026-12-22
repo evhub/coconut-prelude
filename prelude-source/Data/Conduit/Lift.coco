@@ -1,0 +1,297 @@
+"""
+Data.Conduit.Lift: running a monad transformer that's inside of a conduit,
+leaving a conduit over the monad inside of that, so that a stage of a pipeline
+can have its own state (or environment, or errors) while the pipeline goes on:
+
+    @do
+    async def number(x: T.Any) -> Conduit[T.Any, (int; T.Any)]:
+        n = await lift(get)
+        await lift(put(n + 1))
+        return yield_((n, x))
+
+    yieldMany("ab") .| evalStateC(0, awaitForever(number)) .| sinkList
+
+(transPipe(evalStateT$(?, 0), ...) would start again from 0 each time.) The
+functions for the lazy transformers (stateLC, runStateLC, ...) are the same.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure, \fmap, mempty, mappend
+from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right
+from prelude.Control.Monad.Except import catchError, throwError
+from prelude.Control.Monad.Catch.Pure import runCatchT
+from prelude.Control.Monad.Reader.Class import ask
+from prelude.Control.Monad.State.Class import get, put
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Control.Monad.Trans.Except import runExceptT
+from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
+from prelude.Control.Monad.Trans.RWS import runRWST
+from prelude.Control.Monad.Trans.Reader import runReaderT
+from prelude.Control.Monad.Trans.State import runStateT
+from prelude.Control.Monad.Trans.Writer import runWriterT
+from prelude.Control.Monad.Writer.Class import tell
+from prelude.Data.Conduit import ConduitT, proceed, through, transPipe, _Return, _Action
+
+
+type _C = ConduitT[T.Any, T.Any, T.Any]
+
+
+def _lifted(p: _C) -> _C =
+    """p, over a transformer of its monad."""
+    transPipe(lift, p)
+
+
+# StateT:
+
+
+def runStateC(s: T.Any, p: _C) -> _C =
+    """
+    runStateC :: Monad m => s -> ConduitT i o (StateT s m) r -> ConduitT i o m (r, s)
+    """
+    through(
+        runStateT$(?, s),
+        (def ((stepped, s2)) => proceed(r => (r, s2), runStateC$(s2), stepped)),
+        p,
+    )
+
+
+def evalStateC(s: T.Any, p: _C) -> _C =
+    """
+    evalStateC :: Monad m => s -> ConduitT i o (StateT s m) r -> ConduitT i o m r
+    """
+    runStateC(s, p) |> fmap$(.[0])
+
+
+def execStateC(s: T.Any, p: _C) -> _C =
+    """
+    execStateC :: Monad m => s -> ConduitT i o (StateT s m) r -> ConduitT i o m s
+    """
+    runStateC(s, p) |> fmap$(.[1])
+
+
+def stateC(func: T.Any -> _C) -> _C =
+    """
+    stateC :: Monad m => (s -> ConduitT i o m (r, s)) -> ConduitT i o (StateT s m) r
+    -- the opposite of runStateC
+    """
+    _Action(get) `bind` (s =>
+        _lifted(func(s)) `bind` (def ((r, s2)) => _Action(put(s2)) `bind` const(_Return(r)))
+    )
+
+
+# ReaderT:
+
+
+def runReaderC(env: T.Any, p: _C) -> _C =
+    """
+    runReaderC :: Monad m => i -> ConduitT i o (ReaderT i m) r -> ConduitT i o m r
+    """
+    transPipe(runReaderT$(?, env), p)
+
+
+def readerC(func: T.Any -> _C) -> _C =
+    """
+    readerC :: Monad m => (i -> ConduitT i o m r) -> ConduitT i o (ReaderT i m) r
+    """
+    _Action(ask) `bind` (env => _lifted(func(env)))
+
+
+# WriterT:
+
+
+def _run_writer(told: T.Any, p: _C) -> _C =
+    through(
+        runWriterT,
+        (def ((stepped, w)) => proceed(r => (r, told `mappend` w), _run_writer$(told `mappend` w), stepped)),
+        p,
+    )
+
+
+def runWriterC(p: _C) -> _C =
+    """
+    runWriterC :: (Monad m, Monoid w) => ConduitT i o (WriterT w m) r -> ConduitT i o m (r, w)
+    """
+    _run_writer(mempty, p)
+
+
+def execWriterC(p: _C) -> _C =
+    """
+    execWriterC :: (Monad m, Monoid w) => ConduitT i o (WriterT w m) r -> ConduitT i o m w
+    """
+    runWriterC(p) |> fmap$(.[1])
+
+
+def writerC(p: _C) -> _C =
+    """
+    writerC :: (Monad m, Monoid w) => ConduitT i o m (r, w) -> ConduitT i o (WriterT w m) r
+    """
+    _lifted(p) `bind` (def ((r, w)) => _Action(tell(w)) `bind` const(_Return(r)))
+
+
+# RWST:
+
+
+def _run_rws(env: T.Any, s: T.Any, told: T.Any, p: _C) -> _C =
+    through(
+        runRWST$(?, env, s),
+        (
+            def ((stepped, s2, w)) =>
+            proceed(r => (r, s2, told `mappend` w), _run_rws$(env, s2, told `mappend` w), stepped)
+        ),
+        p,
+    )
+
+
+def runRWSC(env: T.Any, s: T.Any, p: _C) -> _C =
+    """
+    runRWSC :: (Monad m, Monoid w) => r -> s -> ConduitT i o (RWST r w s m) d -> ConduitT i o m (d, s, w)
+    """
+    _run_rws(env, s, mempty, p)
+
+
+def evalRWSC(env: T.Any, s: T.Any, p: _C) -> _C =
+    """
+    evalRWSC :: (Monad m, Monoid w) => r -> s -> ConduitT i o (RWST r w s m) d -> ConduitT i o m (d, w)
+    """
+    runRWSC(env, s, p) |> fmap$(def ((r, _, w)) => (r, w))
+
+
+def execRWSC(env: T.Any, s: T.Any, p: _C) -> _C =
+    """
+    execRWSC :: (Monad m, Monoid w) => r -> s -> ConduitT i o (RWST r w s m) d -> ConduitT i o m (s, w)
+    """
+    runRWSC(env, s, p) |> fmap$(def ((_, s2, w)) => (s2, w))
+
+
+def rwsC(func: (T.Any, T.Any) -> _C) -> _C =
+    """
+    rwsC :: (Monad m, Monoid w) => (r -> s -> ConduitT i o m (a, s, w)) -> ConduitT i o (RWST r w s m) a
+    """
+    _Action(ask) `bind` (env => _Action(get) `bind` (s =>
+        _lifted(func(env, s)) `bind` (def ((r, s2, w)) => (
+            _Action(put(s2)) `bind` (_ => _Action(tell(w)) `bind` const(_Return(r)))
+        ))
+    ))
+
+
+# MaybeT and ExceptT:
+
+
+case def _after_maybe:
+    type(stepped: Maybe[T.Any]) -> _C
+    case(Nothing()) = _Return(nothing)
+    case(Just(stepped)) = proceed(Just, runMaybeC, stepped)
+
+
+def runMaybeC(p: _C) -> _C =
+    """
+    runMaybeC :: Monad m => ConduitT i o (MaybeT m) r -> ConduitT i o m (Maybe r)
+    """
+    through(runMaybeT, _after_maybe, p)
+
+
+def maybeC(p: _C) -> _C =
+    """
+    maybeC :: Monad m => ConduitT i o m (Maybe r) -> ConduitT i o (MaybeT m) r
+    """
+    _lifted(p) `bind` (m => _Action(MaybeT(pure(m))))
+
+
+case def _after_except:
+    type(stepped: Either[T.Any, T.Any]) -> _C
+    case(Left(err)) = _Return(Left(err))
+    case(Right(stepped)) = proceed(Right, runExceptC, stepped)
+
+
+def runExceptC(p: _C) -> _C =
+    """
+    runExceptC :: Monad m => ConduitT i o (ExceptT e m) r -> ConduitT i o m (Either e r)
+    """
+    through(runExceptT, _after_except, p)
+
+
+def exceptC(p: _C) -> _C =
+    """
+    exceptC :: Monad m => ConduitT i o m (Either e r) -> ConduitT i o (ExceptT e m) r
+    """
+    _lifted(p) `bind` (r => _Return(r.x) if r `isinstance` Right else _Action(throwError(r.x)))
+
+
+def catchExceptC(p: _C, handler: T.Any -> _C) -> _C =
+    """
+    catchExceptC :: Monad m => ConduitT i o (ExceptT e m) r -> (e -> ConduitT i o (ExceptT e m) r) -> ConduitT i o (ExceptT e m) r
+    -- handles an error anywhere in p, including after it has yielded
+    """
+    through(
+        m => catchError(m `bind` (stepped => pure(Right(stepped))), err => pure(Left(err))),
+        (
+            def (r) => handler(r.x) if r `isinstance` Left
+            else proceed(ident, catchExceptC$(?, handler), r.x)
+        ),
+        p,
+    )
+
+
+def runCatchC(p: _C) -> _C =
+    """
+    runCatchC :: Monad m => ConduitT i o (CatchT m) r -> ConduitT i o m (Either SomeException r)
+    """
+    through(runCatchT, tried => _Return(tried) if tried `isinstance` Left else proceed(Right, runCatchC, tried.x), p)
+
+
+def catchCatchC(p: _C, handler: BaseException -> _C) -> _C =
+    """
+    catchCatchC :: Monad m => ConduitT i o (CatchT m) r -> (SomeException -> ConduitT i o (CatchT m) r) -> ConduitT i o (CatchT m) r
+    """
+    _lifted(runCatchC(p)) `bind` (tried => handler(tried.x) if tried `isinstance` Left else _Return(tried.x))
+
+
+# The lazy transformers are the same ones:
+
+stateLC = stateC
+runStateLC = runStateC
+evalStateLC = evalStateC
+execStateLC = execStateC
+writerLC = writerC
+runWriterLC = runWriterC
+execWriterLC = execWriterC
+rwsLC = rwsC
+runRWSLC = runRWSC
+evalRWSLC = evalRWSC
+execRWSLC = execRWSC
+
+
+__all__ = [
+    "runStateC",
+    "evalStateC",
+    "execStateC",
+    "stateC",
+    "runReaderC",
+    "readerC",
+    "runWriterC",
+    "execWriterC",
+    "writerC",
+    "runRWSC",
+    "evalRWSC",
+    "execRWSC",
+    "rwsC",
+    "runMaybeC",
+    "maybeC",
+    "runExceptC",
+    "exceptC",
+    "catchExceptC",
+    "runCatchC",
+    "catchCatchC",
+    "stateLC",
+    "runStateLC",
+    "evalStateLC",
+    "execStateLC",
+    "writerLC",
+    "runWriterLC",
+    "execWriterLC",
+    "rwsLC",
+    "runRWSLC",
+    "evalRWSLC",
+    "execRWSLC",
+]

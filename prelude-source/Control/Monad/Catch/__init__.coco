@@ -38,6 +38,7 @@ from prelude.base.classes import (
     Deferred,
     ByType,
     is_expected,
+    _is_plain_tuple,
     noInstance,
 )
 from prelude.base.io import IO, asIO, unIO
@@ -106,7 +107,7 @@ case def _throw_at:
     case(_, _ `isinstance` (Just, Nothing)) = nothing
     case(exc, example `is_expected`) = type(example)(error=exc)
     case(exc, example if example `defines` "__lift__") = method(example, "__lift__")(throwM(exc))
-    case(_, example `isinstance` (list, tuple)) = type(example)()
+    case(_, example if example `isinstance` list or _is_plain_tuple(example)) = type(example)()
     case(_, example) = noInstance("MonadThrow", example)
 
 

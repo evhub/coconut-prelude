@@ -1,0 +1,181 @@
+"""
+Data.Conduit.Binary (from the conduit-extra package): streams of bytes. Import
+it qualified: as in Data.Conduit.List, take is a sink that returns what it
+takes, and isolate passes it on.
+"""
+
+import typing as T
+
+import prelude.Data.ByteString as _B
+import prelude.Data.Conduit.Combinators as _C
+import prelude.System.IO as _IO
+from prelude.base.classes import asTypeOf, liftIO
+from prelude.base.types import Maybe, Just
+from prelude.Control.Monad.Trans.Resource import allocate, release
+from prelude.Data.Conduit import (
+    Conduit,
+    ConduitT,
+    Sink,
+    Source,
+    awaitForever,
+    bracketP,
+    fuse,
+    _Action,
+    _await_with,
+    _done,
+    _Return,
+    _Then,
+    _Under,
+    _Yield,
+)
+from prelude.Data.Conduit.Combinators import (
+    sinkFile,
+    sinkFileCautious,
+    sinkHandle,
+    sinkHandleBuilder,
+    sinkHandleFlush,
+    sinkIOHandle,
+    sinkSystemTempFile,
+    sinkTempFile,
+    sourceFile,
+    sourceHandle,
+    sourceHandleUnsafe,
+    sourceIOHandle,
+    withSinkFile,
+    withSinkFileBuilder,
+    withSinkFileCautious,
+    withSourceFile,
+    _chunkSize,
+    _discard,
+    _run,
+    _then,
+)  # NOQA (some are re-exported)
+from prelude.System.Directory import getTemporaryDirectory
+
+# These are the ones of Data.Conduit.Combinators that work on the elements of chunks:
+
+sourceLbs = _C.sourceLazy
+head = _C.headE
+\dropWhile = _C.dropWhileE
+\drop = _C.dropE
+mapM_ = _C.mapM_E
+isolate = _C.takeE
+\takeWhile = _C.takeWhileE
+lines = _C.linesUnboundedAscii
+
+#: sinkLbs :: Monad m => ConduitT ByteString o m LazyByteString
+sinkLbs: Sink[bytes, bytes] = _C.sinkLazy.__fmap__(asTypeOf$(?, b""))
+
+
+def \take(n: int) -> Sink[bytes, bytes] =
+    """
+    take :: Monad m => Int -> ConduitT ByteString o m LazyByteString
+    -- the next n bytes, or all of them if there are fewer
+    """
+    fuse(isolate(n), sinkLbs)
+
+
+def sourceFileRange(path: str, offset: Maybe[int], most: Maybe[int]) -> Source[bytes] =
+    """
+    sourceFileRange :: MonadResource m => FilePath -> Maybe Integer -> Maybe Integer -> ConduitT i ByteString m ()
+    -- the part of a file that starts at offset, of count bytes at most
+    """
+    bracketP(_IO.openBinaryFile(path, _IO.ReadMode()), _IO.hClose, sourceHandleRange$(?, offset, most))
+
+
+def sourceHandleRange(handle: T.Any, offset: Maybe[int], most: Maybe[int]) -> Source[bytes] =
+    """
+    sourceHandleRange :: MonadIO m => Handle -> Maybe Integer -> Maybe Integer -> ConduitT i ByteString m ()
+    """
+    sourceHandleRangeWithBuffer(handle, offset, most, _chunkSize)
+
+
+def sourceHandleRangeWithBuffer(handle: T.Any, offset: Maybe[int], most: Maybe[int], size: int) -> Source[bytes] =
+    """
+    sourceHandleRangeWithBuffer :: MonadIO m => Handle -> Maybe Integer -> Maybe Integer -> Int -> ConduitT i ByteString m ()
+    -- in chunks of size bytes at most
+    """
+    _then(seek, () => reading(most.x if most `isinstance` Just else float("inf"))) where:
+        seek = (
+            _Action(liftIO(_IO.hSeek(handle, _IO.AbsoluteSeek(), offset.x))) if offset `isinstance` Just
+            else _done
+        )
+
+        def reading(left: float) -> ConduitT[T.Any, T.Any, T.Any] =
+            _run(liftIO(_B.hGetSome(handle, int(min(left, size)))), bs => (
+                _then(_Yield(bs), () => reading(left - len(bs))) if bs else _done
+            )) if left > 0 else _done
+
+
+def conduitFile(path: str) -> Conduit[bytes, bytes] =
+    """
+    conduitFile :: MonadResource m => FilePath -> ConduitT ByteString ByteString m ()
+    -- passes everything on, and writes it to a file too
+    """
+    bracketP(_IO.openBinaryFile(path, _IO.WriteMode()), _IO.hClose, conduitHandle)
+
+
+def conduitHandle(handle: T.Any) -> Conduit[bytes, bytes] =
+    """
+    conduitHandle :: MonadIO m => Handle -> ConduitT ByteString ByteString m ()
+    """
+    awaitForever(bs => _then(_Action(liftIO(_B.hPut(handle, bs))), () => _Yield(bs)))
+
+
+def _caching(handle: T.Any, length: int) -> Sink[bytes, int] =
+    """Writes everything to handle, and counts it."""
+    _await_with(go_on) where:
+        case def go_on:
+            type(chunk: Maybe[bytes]) -> ConduitT[T.Any, T.Any, T.Any]
+            case(Just(bs)) = _then(_Action(liftIO(_B.hPut(handle, bs))), () => _caching(handle, length + len(bs)))
+            case(_) = _Return(length)
+
+
+#: sinkCacheLength :: (MonadResource m1, MonadResource m2) => ConduitT ByteString o m1 (Word64, ConduitT i ByteString m2 ())
+#: -- writes everything to a temporary file, and gives its length and a source
+#: --  that reads it back (once: that removes the file)
+sinkCacheLength: Sink[bytes, (int; Source[bytes])] = _run(liftIO(getTemporaryDirectory), directory => (
+    _run(allocate(_IO.openBinaryTempFile(directory, "conduit.cache"), _discard), def ((key, (path, handle))) => (
+        _Under(_caching(handle, 0), _Then(length => (
+            _run(liftIO(_IO.hClose(handle)), _ => (
+                _Return((length, _then(sourceFile(path), () => _Action(release(key)))))
+            ))
+        )))
+    ))
+))
+
+
+__all__ = [
+    "sinkFile",
+    "sinkFileCautious",
+    "sinkHandle",
+    "sinkHandleBuilder",
+    "sinkHandleFlush",
+    "sinkIOHandle",
+    "sinkSystemTempFile",
+    "sinkTempFile",
+    "sourceFile",
+    "sourceHandle",
+    "sourceHandleUnsafe",
+    "sourceIOHandle",
+    "withSinkFile",
+    "withSinkFileBuilder",
+    "withSinkFileCautious",
+    "withSourceFile",
+    "sourceLbs",
+    "sinkLbs",
+    "head",
+    "dropWhile",
+    "drop",
+    "mapM_",
+    "isolate",
+    "takeWhile",
+    "lines",
+    "take",
+    "sourceFileRange",
+    "sourceHandleRange",
+    "sourceHandleRangeWithBuffer",
+    "conduitFile",
+    "conduitHandle",
+    "sinkCacheLength",
+]

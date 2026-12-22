@@ -1,0 +1,257 @@
+"""
+Data.Conduit.Text (from the conduit-extra package): streams of text. Import it
+qualified. Most of these are also in Data.Conduit.Combinators; what this adds is
+encodings other than UTF-8, and going through the lines of a stream one by one,
+each as a stream of its own.
+"""
+
+import typing as T
+import codecs as _codecs
+
+import prelude.Data.Conduit.Binary as _B
+import prelude.Data.Conduit.Combinators as _C
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.Conduit import (
+    Conduit,
+    ConduitT,
+    Sink,
+    fuse,
+    leftover,
+    _Action,
+    _await_with,
+    _done,
+    _Return,
+    _Then,
+    _Under,
+    _Yield,
+)
+from prelude.Data.Conduit.Combinators import (
+    decodeUtf8,
+    decodeUtf8Lenient,
+    encodeUtf8,
+    peekE,
+    sinkNull,
+    _leave,
+    _run,
+    _run_length,
+    _then,
+    _yield_chunk,
+)  # NOQA (some are re-exported)
+
+type _Conduit = ConduitT[T.Any, T.Any, T.Any]
+
+\take = _C.takeE
+\drop = _C.dropE
+\takeWhile = _C.takeWhileE
+\dropWhile = _C.dropWhileE
+lines = _C.linesUnbounded
+
+
+data Codec(name: str, encoder: str -> bytes, decoder: (bytes, bool) -> (str; int)):
+    """
+    data Codec
+    -- an encoding: encoder(text), and decoder(bs, at_end), which gives the
+    --  text and how many bytes it was
+    """
+    def __show__(self) -> str = f'Codec "{self.name}"'
+    def __repr__(self) -> str = f"<Codec {self.name}>"
+
+
+class TextException(Exception):
+    """
+    data TextException = NewDecodeException Text Int ByteString | EncodeException Codec Char | LengthExceeded Int
+    -- the base class of this module's exceptions
+    """
+
+
+class NewDecodeException(TextException):
+    """
+    NewDecodeException :: Text -> Int -> ByteString -> TextException
+    -- the name of the encoding, how far into the stream the invalid bytes are,
+    --  and the first few of them
+    """
+    def __str__(self) -> str = (
+        f"Data.Conduit.Text.decode: Error decoding stream of {self.args[0]} bytes. Error encountered in stream at offset "
+        f"{self.args[1]}. Encountered at byte sequence {self.args[2]!r}"  # NOQA
+    )
+
+
+class EncodeException(TextException):
+    """
+    EncodeException :: Codec -> Char -> TextException
+    """
+    def __str__(self) -> str = f"Error encoding {self.args[0].name} when parsing char: {self.args[1]!r}"
+
+
+class LengthExceeded(TextException):
+    """
+    LengthExceeded :: Int -> TextException
+    """
+    def __str__(self) -> str = f"Data.Conduit.Text.linesBounded: line too long: {self.args[0]}"
+
+
+#: utf8 :: Codec
+utf8 = Codec("UTF-8", .encode("utf-8"), (bs, end) => _codecs.utf_8_decode(bs, "strict", end))
+
+#: utf16_le :: Codec
+utf16_le = Codec("UTF-16-LE", .encode("utf-16-le"), (bs, end) => _codecs.utf_16_le_decode(bs, "strict", end))
+
+#: utf16_be :: Codec
+utf16_be = Codec("UTF-16-BE", .encode("utf-16-be"), (bs, end) => _codecs.utf_16_be_decode(bs, "strict", end))
+
+#: utf32_le :: Codec
+utf32_le = Codec("UTF-32-LE", .encode("utf-32-le"), (bs, end) => _codecs.utf_32_le_decode(bs, "strict", end))
+
+#: utf32_be :: Codec
+utf32_be = Codec("UTF-32-BE", .encode("utf-32-be"), (bs, end) => _codecs.utf_32_be_decode(bs, "strict", end))
+
+#: ascii :: Codec
+\ascii = Codec("ASCII", .encode("ascii"), (bs, _) => _codecs.ascii_decode(bs))
+
+#: iso8859_1 :: Codec
+iso8859_1 = Codec("ISO-8859-1", .encode("latin-1"), (bs, _) => _codecs.latin_1_decode(bs))
+
+
+def _throw(e: Exception) -> _Conduit = _Action(throwM(e))
+
+
+def encode(codec: Codec) -> Conduit[str, bytes] =
+    """
+    encode :: MonadThrow m => Codec -> ConduitT Text ByteString m ()
+    -- throws an EncodeException for a character that codec doesn't have
+    """
+    _C.awaitForever(_encoded$(codec))
+
+
+def _encoded(codec: Codec, text: str) -> _Conduit =
+    match safe_call(codec.encoder, text):
+        case Expected(bs) = _yield_chunk(bs)
+        case Expected(error=e) = _throw(EncodeException(codec, text[e.start]))
+
+
+def decode(codec: Codec) -> Conduit[bytes, str] =
+    """
+    decode :: MonadThrow m => Codec -> ConduitT ByteString Text m ()
+    -- a character can be divided between chunks. Throws a NewDecodeException
+    --  for invalid bytes, which it puts back.
+    """
+    _decoding(codec, b"", 0)
+
+
+def _decoding(codec: Codec, rest: bytes, consumed: int) -> _Conduit =
+    """rest is the start of a character, which comes after consumed bytes."""
+    _await_with(on_input) where:
+        case def on_input:
+            type(chunk: Maybe[bytes]) -> _Conduit
+            case(Just(bs)) = _decoded(codec, rest + bs, consumed, False)
+            case(_) = _decoded(codec, rest, consumed, True)
+
+
+def _decoded(codec: Codec, bs: bytes, consumed: int, at_end: bool) -> _Conduit:
+    result: T.Any = safe_call(codec.decoder, bs, at_end)
+    if not result:
+        n = result.error.start
+        invalid = NewDecodeException(codec.name, consumed + n, bs[n : n + 4])
+        return _then(
+            _yield_chunk(codec.decoder(bs[:n], True)[0]), () => _then(leftover(bs[n:]), () => _throw(invalid))
+        )
+    text, size = result.result
+    return _then(_yield_chunk(text), () => _done if at_end else _decoding(codec, bs[size:], consumed + size))
+
+
+def _detected(start: bytes) -> _Conduit:
+    """Decodes what starts with these bytes, which have been read."""
+    size, codec = (
+        (4, utf32_be) if start == b"\0\0\xfe\xff"
+        else (4, utf32_le) if start == b"\xff\xfe\0\0"
+        else (2, utf16_be) if start.startswith(b"\xfe\xff")
+        else (2, utf16_le) if start.startswith(b"\xff\xfe")
+        else (3, utf8) if start.startswith(b"\xef\xbb\xbf")
+        else (0, utf8)
+    )
+    return _then(_leave(start[size:]), () => decode(codec))
+
+
+#: detectUtf :: MonadThrow m => ConduitT ByteString Text m ()
+#: -- decodes UTF-8, UTF-16, or UTF-32, depending on the byte order mark that
+#: --  the input starts with (it's UTF-8 if there isn't one)
+detectUtf: Conduit[bytes, str] = _Under(_B.take(4), _Then(_detected))
+
+
+def linesBounded(most: int) -> Conduit[str, str] =
+    """
+    linesBounded :: MonadThrow m => Int -> ConduitT Text Text m ()
+    -- lines, but throws a LengthExceeded if one is longer than most
+    """
+    _bounded(most, "")
+
+
+def _bounded(most: int, start: str) -> _Conduit =
+    _await_with(on_input) where:
+        case def on_input:
+            type(text: Maybe[str]) -> _Conduit
+            case(Just(text)) = _bounded_lines(most, start, text)
+            case(_) = _yield_chunk(start)
+
+
+def _bounded_lines(most: int, start: str, text: str) -> _Conduit:
+    n = _run_length((.!="\n"), text)
+    if len(start) + n > most:
+        return _throw(LengthExceeded(most))
+    if n == len(text):
+        return _bounded(most, start + text)
+    return _then(_Yield(start + text[:n]), () => _bounded_lines(most, "", text[n + 1 :]))
+
+
+def _on_line(consumer: Sink[str, T.Any]) -> _Conduit =
+    """consumer on the rest of the line, without the newline or any carriage returns."""
+    _C.line(fuse(_C.\map(.replace("\r", "")), consumer))
+
+
+def foldLines[A](func: A -> Sink[str, A], state: A) -> Sink[str, A] =
+    """
+    foldLines :: Monad m => (a -> ConduitM Text o m a) -> a -> ConduitT Text o m a
+    -- runs func(state) on each line, which gives the next state
+    """
+    _Under(_C.peek, _Then(x => (
+        _Under(_on_line(func(state)), _Then(foldLines$(func))) if x `isinstance` Just else _Return(state)
+    )))
+
+
+def withLine[A](consumer: Sink[str, A]) -> Sink[str, Maybe[A]] =
+    """
+    withLine :: Monad m => ConduitT Text Void m a -> ConduitT Text o m (Maybe a)
+    -- runs consumer on the next line, if there is one
+    """
+    _Under(_C.peek, _Then(x => _on_line(consumer).__fmap__(Just) if x `isinstance` Just else _Return(nothing)))
+
+
+__all__ = [
+    "decodeUtf8",
+    "decodeUtf8Lenient",
+    "encodeUtf8",
+    "take",
+    "drop",
+    "takeWhile",
+    "dropWhile",
+    "lines",
+    "Codec",
+    "TextException",
+    "NewDecodeException",
+    "EncodeException",
+    "LengthExceeded",
+    "utf8",
+    "utf16_le",
+    "utf16_be",
+    "utf32_le",
+    "utf32_be",
+    "ascii",
+    "iso8859_1",
+    "encode",
+    "decode",
+    "detectUtf",
+    "linesBounded",
+    "foldLines",
+    "withLine",
+]

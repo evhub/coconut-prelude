@@ -169,6 +169,9 @@ unIO(main)
 | `prelude.Control.Monad.Logic` | Fair backtracking search (the logict package): `Logic` with `interleave`, `>>-` (fair bind), `ifte`, `once`, `lnot`, `msplit`, `observe`/`observeMany`/`observeAll`, and `delay` for recursive searches (stack-safe); `LogicT` over another monad (`observeT`, `observeAllT`, …) |
 | `prelude.Control.Monad.Accum`, `prelude.Control.Monad.Trans.Accum`, `.Select` | `AccumT`, a writer that can `look` at what's been written so far (with mtl's `MonadAccum`), and `SelectT`, the selection monad: `select` picks each value by how the rest of the block will score it |
 | `prelude.Pipes`, `.Prelude`, `.Lift`, `.Core` | Composable effectful streams (the pipes package): `Producer`/`Pipe`/`Consumer`, `yield_`/`await_`, `each`, `>->`, `for_`/`~>`, `>~`, bidirectional `request`/`respond`, `ListT`, and `Pipes.Prelude`'s ready-made stages and folds, all in constant memory, stages with their own state, environment, or errors (`Pipes.Lift`'s `evalStateP`, `runReaderP`, `runExceptP`, …), and the five categories of `Pipes.Core` |
+| `prelude.Conduit`, `prelude.Data.Conduit` (`.Combinators`, `.List`, `.Lift`) | Streams that can put input back and that return results (the conduit package): `runConduitRes(sourceFile(path) .\| decodeUtf8C .\| linesUnboundedC .\| lengthC)`, with files and other resources freed when a stream stops early (`bracketP`), sources that can be run in part and resumed (`$$+`), and `ZipSink` to run several sinks on one stream |
+| `prelude.Data.Conduit.Attoparsec`, `.Binary`, `.Text`, `.Zlib`, `.Process`, `.Foldl` | The conduit-extra package: parsing a stream (`sinkParser`, and `conduitParser` with positions), encodings, `gzip`/`ungzip`, the output of other programs, and `Control.Foldl`'s folds as sinks |
+| `prelude.Control.Monad.Trans.Resource`, `prelude.Data.Acquire` | Resources that are freed at the end of a block, or earlier with `release` (the resourcet package): `runResourceT`, `allocate`, `register`, and `Acquire`, which packs a resource together with how to free it |
 | `prelude.Control.Monad.Morph` | Changing the monad inside a transformer (the mmorph package): `hoist`, `generalize`, `embed`, `squash` |
 | `prelude.Control.Monad.Loops` | Loops as functions (the monad-loops package): `whileM`, `untilM`, `iterateUntilM`, `unfoldM`, `whileJust`, … |
 | `prelude.Control.Monad.Par` | Parallel computations that always give the same result (the monad-par package): `spawn`, `get`, `parMap`, `runPar` |
@@ -333,6 +336,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.12.0
+
+- **Conduits** (`Conduit`, `Data.Conduit`): the conduit package, with its combinators, and conduit-extra's modules for parsing, text encodings, compression, and other processes.
+- **ResourceT** (`Control.Monad.Trans.Resource`) and **Acquire** (`Data.Acquire`), from the resourcet package.
+- Fixed: a `do` block in a monad transformer can start with a plain `get`, `ask`, or `tell` (or any other action of `State`, `Reader`, or `Writer`) and then use `lift`, `liftIO`, `throwError`, etc.
+- Fixed: `throwM` in a data type that isn't a `MonadThrow` says so.
 
 ## Changes in 0.11.0
 

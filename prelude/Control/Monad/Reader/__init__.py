@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x970278c2
+# __coconut_hash__ = 0xef5df0bb
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Reader/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -95,8 +95,11 @@ else:  #9 (line in Coconut source)
 from prelude.base.classes import Generalizable  #11 (line in Coconut source)
 from prelude.base.classes import Monadic  #11 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #11 (line in Coconut source)
+from prelude.base.classes import bind  #11 (line in Coconut source)
 from prelude.base.trampoline import Bind  #12 (line in Coconut source)
+from prelude.base.trampoline import advance  #12 (line in Coconut source)
 from prelude.base.trampoline import drive  #12 (line in Coconut source)
+from prelude.base.trampoline import resumed  #12 (line in Coconut source)
 from prelude.base.types import _Knot  #13 (line in Coconut source)
 from prelude.Control.Monad.Trans.Reader import ReaderT  # NOQA (re-exported, as mtl does)  #14 (line in Coconut source)
 from prelude.Control.Monad.Trans.Reader import runReaderT  # NOQA (re-exported, as mtl does)  #14 (line in Coconut source)
@@ -185,7 +188,7 @@ class Reader(_coconut_data_fields_Reader[_coconut_typevar_R_0, _coconut_typevar_
     @_coconut_tco  #45 (line in Coconut source)
     def generalize(self) -> T.Any:  #45 (line in Coconut source)
         from prelude.Control.Monad.Reader.Class import reader as any_reader  #46 (line in Coconut source)
-        return _coconut_tail_call_of(any_reader)(_coconut_partial(runReader, self))  #47 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(any_reader(lambda r: advance(self, _run_step, r)[0]), resumed)  #47 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #49 (line in Coconut source)

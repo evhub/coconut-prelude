@@ -1,0 +1,136 @@
+"""Tests for Control.Monad.Trans.Resource and Data.Acquire."""
+
+import typing as T
+
+from prelude import do, unIO, IO, nothing, pure, bind, seqM, Left
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Concurrent import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import throwIO, try_
+from prelude.Control.Monad.Catch import catch, finally_
+from prelude.Control.Monad.State import runStateT, get, modify
+from prelude.Control.Monad.Trans.Resource import *  # NOQA (every name)
+from prelude.Data.Acquire import (
+    Acquire, ReleaseEarly, ReleaseExceptionWith, ReleaseNormal, allocateAcquire, mkAcquire, mkAcquireType, with_,
+)
+from prelude.tests.helpers import raised
+
+
+def logging() -> T.Any:
+    """A list, and an action that adds to it."""
+    log: T.List[T.Any] = []
+    return log, x => IO(() => log.append(x))
+
+
+def test_resources_are_freed() -> None:
+    log, say = logging()
+
+    @do
+    async def body() -> ResourceT:
+        _, a = await allocate(say("get a") `seqM` pure(1), x => say(f"free {x}"))
+        key, _ = await allocate(say("get b") `seqM` pure(2), x => say(f"free {x}"))
+        await register(say("registered"))
+        await release(key)
+        await release(key)
+        await liftIO(say("end"))
+        return pure(a)
+
+    assert unIO(runResourceT(body())) == 1
+    assert log == ["get a", "get b", "free 2", "end", "registered", "free 1"]
+
+
+def test_failure() -> None:
+    log, say = logging()
+    failing = register(say("freed")) `seqM` liftIO(throwIO(ValueError("oh no")))
+    assert raised(() => unIO(runResourceT(failing))) `isinstance` ValueError and log == ["freed"]
+    # freeing goes on after a failure, which is reported at the end
+    bad = register(say("last")) `seqM` register(throwIO(KeyError("a"))) `seqM` register(throwIO(KeyError("b")))
+    e: T.Any = raised(() => unIO(runResourceT(bad)))
+    assert e `isinstance` ResourceCleanupException and log == ["freed", "last"]
+    assert (e.rceOriginalException, repr(e.rceFirstCleanupException)) == (nothing, "KeyError('b')")
+    assert [repr(x) for x in e.rceOtherCleanupExceptions] == ["KeyError('a')"]
+    also: T.Any = raised(() => unIO(runResourceT(bad `seqM` liftIO(throwIO(ValueError("c"))))))
+    assert repr(also.rceOriginalException) == "Just(x=ValueError('c'))"
+
+
+def test_unprotect() -> None:
+    log, say = logging()
+    free = unIO(runResourceT(register(say("freed")) `bind` unprotect))
+    assert log == []
+    unIO(free.x)
+    assert log == ["freed"] and unIO(runResourceT(pure(3))) == 3
+
+
+def test_in_a_stack() -> None:
+    log, say = logging()
+    # over and under another transformer
+    over = register(say("freed")) `seqM` modify((.+1)) `seqM` get
+    assert unIO(runResourceT(runStateT(over, 1))) == (2, 2) and log == ["freed"]
+    under = register(say("freed again")) `seqM` lift(modify((.+1)))
+    assert unIO(runStateT(runResourceT(under), 1))[1] == 2 and log == ["freed", "freed again"]
+    caught = catch(register(say("c")) `seqM` liftIO(throwIO(ValueError("x"))), e => pure(str(e)))
+    assert unIO(runResourceT(finally_(caught, liftIO(say("finally"))))) == "x"
+    assert log == ["freed", "freed again", "finally", "c"]
+
+
+def test_threads() -> None:
+    log, say = logging()
+    going = unIO(newEmptyMVar)
+    done = unIO(newEmptyMVar)
+
+    @do
+    async def body() -> ResourceT:
+        await register(say("freed") `seqM` putMVar(done, ()))
+        return resourceForkIO(liftIO(takeMVar(going) `seqM` say("thread")))
+
+    unIO(runResourceT(body()))
+    # the thread still has them
+    assert log == []
+    unIO(putMVar(going, ()) `seqM` takeMVar(done))
+    assert log == ["thread", "freed"]
+
+
+def test_internal_state() -> None:
+    log, say = logging()
+    state = unIO(createInternalState)
+    unIO(runInternalState(register(say("freed")), state))
+    assert log == []
+    unIO(closeInternalState(state))
+    assert log == ["freed"]
+    assert raised(() => unIO(runInternalState(register(say("x")), state))) `isinstance` InvalidAccess
+    assert (
+        unIO(runResourceT(joinResourceT(register(say("outer")) `seqM` lift(register(say("inner")) `seqM` pure(1)))))
+        == 1
+    )
+    assert log == ["freed", "inner", "outer"]
+
+
+def test_acquire() -> None:
+    log, say = logging()
+
+    def thing(name: str) -> Acquire[str] =
+        mkAcquireType(say(name) `seqM` IO.__pure__(name), (x, why) => say((x, why)))
+
+    @do
+    async def both() -> Acquire[str]:
+        a = await thing("a")
+        b = await mkAcquire(say("b") `seqM` IO.__pure__("b"), x => say("free " + x))
+        c = await liftIO(IO.__pure__("c"))
+        return pure(a + b + c)
+
+    assert unIO(with_(both(), x => say(x) `seqM` pure(len(x)))) == 3
+    assert log == ["a", "b", "abc", "free b", ("a", ReleaseNormal())]
+    error = ValueError("oh no")
+    assert unIO(try_(with_(both(), _ => throwIO(error)))) == Left(error)
+    assert log[-2:] == ["free b", ("a", ReleaseExceptionWith(error))]
+    # what was acquired first is freed if the second one fails
+    assert unIO(try_(with_(thing("a").__bind__(_ => liftIO(throwIO(error))), pure))) == Left(error)
+    assert log[-1] == ("a", ReleaseExceptionWith(error))
+
+    @do
+    async def body() -> ResourceT:
+        key, a = await allocateAcquire(both())
+        await release(key)
+        return pure(a)
+
+    assert unIO(runResourceT(body())) == "abc" and log[-1] == ("a", ReleaseEarly())

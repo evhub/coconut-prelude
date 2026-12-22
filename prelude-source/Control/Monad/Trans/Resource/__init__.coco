@@ -1,0 +1,423 @@
+"""
+Control.Monad.Trans.Resource (the resourcet package): a monad transformer in
+which any resource that's allocated is freed at the end, however it ends.
+
+    @do
+    async def copy() -> ResourceT[Unit]:
+        _, source = await allocate(openFile("in", ReadMode), hClose)
+        _, target = await allocate(openFile("out", WriteMode), hClose)
+        return liftIO(hGetContents(source) `bind` hPutStr$(target))
+
+    runResourceT(copy())  # an IO action that closes both files, whatever happens
+
+It does the same as bracket, but doesn't need what uses a resource to be inside
+of what allocates it. release frees one early.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.classes import ByType, Monadic, asTypeOf, bind, noInstance, pure, liftIO, seqM, \fmap
+from prelude.base.io import IO, unIO
+from prelude.base.types import Maybe, Just, Nothing, maybe, nothing, Either, Left, Unit
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Exception import catch, mask, mask_, throwIO, try_
+from prelude.Control.Monad.Trans.Control import control
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Data.Acquire import Acquire, ReleaseType, ReleaseEarly, ReleaseNormal, ReleaseExceptionWith
+from prelude.Data.IORef import IORef, newIORef, atomicModifyIORef
+
+
+# What there is to free, with the newest first:
+
+
+union ReleaseMap:
+    """What a ResourceT has to free, how many threads are using it, and the key for the next thing."""
+    data _Open(next_key: int, threads: int, releases: T.Mapping[int, ReleaseType -> IO[T.Any]])
+    data _Closed()
+
+
+type InternalState = IORef[ReleaseMap]
+
+
+data ReleaseKey(state: InternalState, key: int):
+    """
+    data ReleaseKey
+    -- what release frees
+    """
+    def __repr__(self) -> str = "<ReleaseKey>"
+
+
+class InvalidAccess(Exception):
+    """
+    newtype InvalidAccess = InvalidAccess {functionName :: String}
+    -- a resource was allocated after its ResourceT ended
+    """
+
+    def __init__(self, functionName: str) -> None:
+        super().__init__(
+            f"Control.Monad.Trans.Resource.{functionName}: The mutable state is being accessed after cleanup."
+        )
+        self.functionName = functionName  # NOQA (an exception's own fields)
+
+
+class ResourceCleanupException(Exception):
+    """
+    data ResourceCleanupException
+    -- something failed while it was being freed: the exception that ended the
+    --  ResourceT, if there was one, the first failure, and any others
+    """
+
+    def __init__(
+        self,
+        rceOriginalException: Maybe[BaseException],
+        rceFirstCleanupException: BaseException,
+        rceOtherCleanupExceptions: T.List[BaseException],
+    ) -> None:
+        super().__init__(rceOriginalException, rceFirstCleanupException, rceOtherCleanupExceptions)
+        self.rceOriginalException = rceOriginalException  # NOQA (an exception's own fields)
+        self.rceFirstCleanupException = rceFirstCleanupException  # NOQA
+        self.rceOtherCleanupExceptions = rceOtherCleanupExceptions  # NOQA
+
+
+# ResourceT:
+
+
+data ResourceT(reader: ReaderT) from Monadic[T.Any]:
+    """
+    newtype ResourceT m a
+    -- a Monad, MonadTrans, MonadIO, and Alternative; get, ask, catch, etc.
+    --  work in it if they do in m
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> ResourceT = ResourceT(ReaderT.__pure__(x))
+
+    def __fmap__(self, func: T.Any) -> ResourceT = ResourceT(self.reader.__fmap__(func))
+
+    def __bind__(self, func: T.Any) -> ResourceT = ResourceT(self.reader.__bind__(x => asResourceT(func(x)).reader))
+
+    @staticmethod
+    def __fail__(msg: str) -> ResourceT = ResourceT(ReaderT.__fail__(msg))
+
+    @staticmethod
+    def __empty__() -> ResourceT = ResourceT(ReaderT.__empty__())
+
+    def __alt__(self, other: ResourceT) -> ResourceT = ResourceT(self.reader.__alt__(other.reader))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> ResourceT = ResourceT(ReaderT.__lift__(m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> ResourceT = ResourceT(ReaderT.__liftIO__(io))
+
+    @staticmethod
+    def __liftResourceT__(m: T.Any) -> ResourceT = transResourceT(liftIO, m)
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> ResourceT = withInternalState(state => func(runInternalState$(?, state)))
+
+    @staticmethod
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
+
+    def __hoist__(self, nat: T.Any -> T.Any) -> ResourceT = transResourceT(nat, self)
+
+    def __repr__(self) -> str = "<ResourceT>"
+
+
+ResIO = ResourceT
+
+
+def asResourceT(m: T.Any) -> ResourceT =
+    """
+    asResourceT :: ResourceT m a -> ResourceT m a
+    -- resolves placeholders like pure(x), lift(m), and allocate(...) to ResourceT
+    """
+    m `asTypeOf` _nullResourceT
+
+
+_nullResourceT: ResourceT = ResourceT.__pure__(None)
+
+
+def withInternalState(func: InternalState -> T.Any) -> ResourceT =
+    """
+    withInternalState :: (InternalState -> m a) -> ResourceT m a
+    """
+    ResourceT(ReaderT(func))
+
+
+#: getInternalState :: Monad m => ResourceT m InternalState
+getInternalState: ResourceT = withInternalState(pure)
+
+
+def runInternalState(m: T.Any, state: InternalState) -> T.Any =
+    """
+    runInternalState :: ResourceT m a -> InternalState -> m a
+    -- runs m with resources that something else frees (closeInternalState)
+    """
+    runReaderT(asResourceT(m).reader, state)
+
+
+#: createInternalState :: MonadIO m => m InternalState
+createInternalState: T.Any = liftIO(newIORef(_Open(0, 1, frozendict())))
+
+
+def closeInternalState(state: InternalState) -> T.Any =
+    """
+    closeInternalState :: MonadIO m => InternalState -> m ()
+    """
+    liftIO(_release_all(ReleaseNormal(), state).__fmap__(const(())))
+
+
+def runResourceT(m: T.Any) -> T.Any =
+    """
+    runResourceT :: MonadUnliftIO m => ResourceT m a -> m a
+    -- runs m, and then frees everything that it allocated, newest first (or,
+    --  if m forked threads with resourceForkIO, once they've all ended). m can
+    --  be in any stack of transformers over IO.
+    """
+    control(run => createInternalState `bind` (state => mask(restore => (
+        catch(restore(run(runInternalState(m, state))), def (e: BaseException) => (
+            _release_checked(Just(e), state) `seqM` throwIO(e)
+        )).__bind__(result => _release_checked(nothing, state) `seqM` pure(result))
+    ))))
+
+
+runResourceTChecked = runResourceT
+
+
+def transResourceT(func: T.Any -> T.Any, m: T.Any) -> ResourceT =
+    """
+    transResourceT :: (m a -> n b) -> ResourceT m a -> ResourceT n b
+    """
+    withInternalState(state => func(runInternalState(m, state)))
+
+
+def joinResourceT(m: T.Any) -> ResourceT =
+    """
+    joinResourceT :: ResourceT (ResourceT m) a -> ResourceT m a
+    -- the resources of both layers are freed together
+    """
+    withInternalState(state => runInternalState(runInternalState(m, state), state))
+
+
+mapResourceT = transResourceT
+
+
+# Allocating and releasing, which any monad over a ResourceT can do:
+
+
+case def _liftResourceT_at:
+    type(m: T.Any, example: T.Any) -> T.Any
+    case(m, example if example `defines` "__liftResourceT__") = method(example, "__liftResourceT__")(m)
+    case(m, example if example `defines` "__lift__") = method(example, "__lift__")(liftResourceT(m))
+    case(_, example) = noInstance("MonadResource", example)
+
+
+def liftResourceT(m: T.Any) -> T.Any =
+    """
+    liftResourceT :: MonadResource m => ResourceT IO a -> m a
+    -- in any transformer over a ResourceT over IO, or a monad with a static
+    --  __liftResourceT__ method
+    """
+    ByType("liftResourceT", _liftResourceT_at$(m))
+
+
+def allocate(acquire: IO[T.Any], free: T.Any -> IO[T.Any]) -> T.Any =
+    """
+    allocate :: MonadResource m => IO a -> (a -> IO ()) -> m (ReleaseKey, a)
+    -- runs acquire, and free at the end of the ResourceT, or once it's
+    --  released with the key
+    """
+    liftResourceT(withInternalState(state => (
+        mask_(acquire.__bind__(x => _register(state, _ => free(x)).__fmap__(key => (key, x))))
+    )))
+
+
+def allocate_(acquire: IO[T.Any], free: IO[T.Any]) -> T.Any =
+    """
+    allocate_ :: MonadResource m => IO a -> IO () -> m ReleaseKey
+    -- allocate, for something whose value isn't needed
+    """
+    fmap(.[0], allocate(acquire, const(free)))
+
+
+def _allocate_type(resource: Acquire[T.Any]) -> T.Any =
+    """allocateAcquire, which is in Data.Acquire."""
+    liftResourceT(withInternalState(state => mask(restore => (
+        resource.run(restore).__bind__(def ((x, free)) => _register(state, free).__fmap__(key => (key, x)))
+    ))))
+
+
+def register(action: IO[T.Any]) -> T.Any =
+    """
+    register :: MonadResource m => IO () -> m ReleaseKey
+    -- something to do at the end
+    """
+    liftResourceT(withInternalState(state => _register(state, const(action))))
+
+
+def release(key: ReleaseKey) -> T.Any =
+    """
+    release :: MonadIO m => ReleaseKey -> m ()
+    -- frees something now, which does nothing if it's been freed already
+    """
+    liftIO(mask_(_unregister(key).__bind__(_free_now)))
+
+
+case def _free_now:
+    type(releasing: Maybe[ReleaseType -> IO[T.Any]]) -> IO[Unit]
+    case(Just(free)) = free(ReleaseEarly()).__fmap__(const(()))
+    case(Nothing()) = IO.__pure__(())
+
+
+def unprotect(key: ReleaseKey) -> T.Any =
+    """
+    unprotect :: MonadIO m => ReleaseKey -> m (Maybe (IO ()))
+    -- how to free something, which is now up to you
+    """
+    liftIO(_unregister(key).__fmap__(fmap$(free => free(ReleaseEarly()))))
+
+
+def resourceMask(body: (T.Any -> T.Any) -> T.Any) -> T.Any =
+    """
+    resourceMask :: MonadResource m => ((forall a. ResourceT IO a -> ResourceT IO a) -> ResourceT IO b) -> m b
+    -- mask, for something that allocates
+    """
+    liftResourceT(withInternalState(state => mask(restore => runInternalState(body(transResourceT$(restore)), state))))
+
+
+def resourceForkWith(fork: IO[Unit] -> IO[T.Any], m: T.Any) -> ResourceT =
+    """
+    resourceForkWith :: MonadUnliftIO m => (IO () -> IO a) -> ResourceT m () -> ResourceT m a
+    -- resourceForkIO, with something other than forkIO
+    """
+    withInternalState(state => control(run => mask(restore => (
+        _enter(state) `seqM` fork(
+            try_(restore(run(runInternalState(m, state))), BaseException).__bind__(result => (
+                _release_all(_why(result), state) `seqM` _reraise(result)
+            ))
+        ).__bind__(x => run(pure(x)))
+    ))))
+
+
+def resourceForkIO(m: T.Any) -> ResourceT =
+    """
+    resourceForkIO :: MonadUnliftIO m => ResourceT m () -> ResourceT m ThreadId
+    -- runs m in another thread, which shares this one's resources: they're
+    --  freed once all of the threads that use them have ended
+    """
+    resourceForkWith(forkIO, m)
+
+
+# How they work, in IO:
+
+
+def _register(state: InternalState, free: ReleaseType -> IO[T.Any]) -> IO[ReleaseKey] =
+    atomicModifyIORef(state, registered) where:
+        case def registered:
+            type(releases: ReleaseMap) -> (ReleaseMap; ReleaseKey)
+            case(_Open(key, threads, releases)) =
+                (_Open(key + 1, threads, releases | {key: free}), ReleaseKey(state, key))
+            case(_Closed()):
+                raise InvalidAccess("register'")
+
+
+def _unregister(key: ReleaseKey) -> IO[Maybe[ReleaseType -> IO[T.Any]]] =
+    atomicModifyIORef(key.state, unregistered) where:
+        case def unregistered:
+            type(releases: ReleaseMap) -> (ReleaseMap; Maybe[ReleaseType -> IO[T.Any]])
+            case(_Open(next_key, threads, releases) if key.key in releases) =
+                (
+                    _Open(next_key, threads, frozendict({k: free for k, free in releases.items() if k != key.key})),
+                    Just(releases[key.key]),
+                )
+            case(releases) = (releases, nothing)
+
+
+def _enter(state: InternalState) -> IO[Unit] =
+    """Counts another thread as using the resources."""
+    atomicModifyIORef(state, entered) where:
+        case def entered:
+            type(releases: ReleaseMap) -> (ReleaseMap; Unit)
+            case(_Open(next_key, threads, releases)) = (_Open(next_key, threads + 1, releases), ())
+            case(_Closed()):
+                raise InvalidAccess("stateAlloc")
+
+
+case def _left:
+    """What to free when a thread stops using the resources, newest first, which is everything if it's the last one."""
+    type(releases: ReleaseMap) -> (ReleaseMap; T.List[ReleaseType -> IO[T.Any]])
+    case(_Open(_, 1, releases)) = (_Closed(), [releases[key] for key in sorted(releases, reverse=True)])
+    case(_Open(next_key, threads, releases)) = (_Open(next_key, threads - 1, releases), [])
+    case(_Closed()):
+        raise InvalidAccess("stateCleanup")
+
+
+def _release_all(why: ReleaseType, state: InternalState) -> IO[T.List[BaseException]] =
+    """Frees everything, if no other thread is using it, and gives the exceptions that that raised."""
+    mask_(atomicModifyIORef(state, _left).__bind__(frees => (
+        IO(() => [e for free in frees for e in _failures(free(why))])
+    )))
+
+
+def _failures(free: IO[T.Any]) -> T.List[BaseException] =
+    match unIO(try_(free, BaseException)):
+        case Left(e) = [e]
+        case _ = []
+
+
+def _release_checked(original: Maybe[BaseException], state: InternalState) -> IO[Unit] =
+    """_release_all, but raises a ResourceCleanupException if something couldn't be freed."""
+    _release_all(maybe(ReleaseNormal(), ReleaseExceptionWith, original), state).__bind__(_raise_failures$(original))
+
+
+case def _raise_failures:
+    type(original: Maybe[BaseException], failures: T.List[BaseException]) -> IO[Unit]
+    case(_, []) = IO.__pure__(())
+    case(original, [e] + es) = throwIO(ResourceCleanupException(original, e, es))
+
+
+# For the result of a thread's action:
+
+
+case def _why:
+    type(result: Either[BaseException, T.Any]) -> ReleaseType
+    case(Left(e)) = ReleaseExceptionWith(e)
+    case(_) = ReleaseNormal()
+
+
+case def _reraise:
+    type(result: Either[BaseException, T.Any]) -> IO[T.Any]
+    case(Left(e)) = throwIO(e)
+    case(_) = IO.__pure__(())
+
+
+__all__ = [
+    "InternalState",
+    "ReleaseMap",
+    "ReleaseKey",
+    "InvalidAccess",
+    "ResourceCleanupException",
+    "ResourceT",
+    "ResIO",
+    "asResourceT",
+    "withInternalState",
+    "getInternalState",
+    "runInternalState",
+    "createInternalState",
+    "closeInternalState",
+    "runResourceT",
+    "runResourceTChecked",
+    "transResourceT",
+    "joinResourceT",
+    "mapResourceT",
+    "liftResourceT",
+    "allocate",
+    "allocate_",
+    "register",
+    "release",
+    "unprotect",
+    "resourceMask",
+    "resourceForkWith",
+    "resourceForkIO",
+]

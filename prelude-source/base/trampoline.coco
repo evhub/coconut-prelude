@@ -36,4 +36,50 @@ def drive(
     return drive(resolve(next_cont(result)), step, new_state, resolve, rest)
 
 
-__all__ = ["Bind", "drive"]
+data Stopped(m, conts):
+    """What's left of a computation once it gets to m, an action of another monad."""
+
+    def resume(self) -> T.Any = go_on(self.m, self.conts)
+
+
+def go_on(m: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:
+    """m, and then the continuations, whatever monads they're in."""
+    from prelude.base.classes import bind
+    if not conts:
+        return m
+    cont, rest = conts
+    return bind(m, x => go_on(cont(x), rest))
+
+
+def advance(
+    m: T.Any,
+    step: (T.Any, T.Any) -> (T.Any; T.Any),
+    state: T.Any,
+    conts: T.Tuple[T.Any, ...] = (),
+) -> (T.Any; T.Any):
+    """
+    drive, except that it stops if a continuation returns an action that
+    isn't of m's type, with a Stopped as the result. That's how a do block
+    whose first actions are of State can go on in a monad transformer.
+    """
+    from prelude.base.classes import Pure, asTypeOf
+    match m[0]:
+        case Bind(inner, cont):
+            return advance(inner, step, state, (cont, conts))
+    result, new_state = step(m[0], state)
+    if not conts:
+        return (result, new_state)
+    next_cont, rest = conts
+    next_m = next_cont(result)
+    if not next_m `isinstance` (type(m), Pure):
+        return (Stopped(next_m, rest), new_state)
+    return advance(next_m `asTypeOf` m, step, new_state, rest)
+
+
+def resumed(result: T.Any) -> T.Any =
+    """What's left after advance, as an action."""
+    from prelude.base.classes import pure
+    result.resume() if result `isinstance` Stopped else pure(result)
+
+
+__all__ = ["Bind", "drive", "Stopped", "go_on", "advance", "resumed"]

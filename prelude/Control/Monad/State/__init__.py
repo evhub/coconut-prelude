@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x26743fd8
+# __coconut_hash__ = 0xb3d41642
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/State/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,8 +94,11 @@ else:  #8 (line in Coconut source)
 from prelude.base.classes import Generalizable  #10 (line in Coconut source)
 from prelude.base.classes import Monadic  #10 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #10 (line in Coconut source)
+from prelude.base.classes import bind  #10 (line in Coconut source)
 from prelude.base.trampoline import Bind  #11 (line in Coconut source)
+from prelude.base.trampoline import advance  #11 (line in Coconut source)
 from prelude.base.trampoline import drive  #11 (line in Coconut source)
+from prelude.base.trampoline import resumed  #11 (line in Coconut source)
 from prelude.base.types import Unit  #12 (line in Coconut source)
 from prelude.base.types import _Knot  #12 (line in Coconut source)
 from prelude.Control.Monad.Trans.State import StateT  # NOQA (re-exported, as mtl does)  #13 (line in Coconut source)
@@ -183,7 +186,7 @@ class State(_coconut_data_fields_State[_coconut_typevar_S_0, _coconut_typevar_A_
     @_coconut_tco  #44 (line in Coconut source)
     def generalize(self) -> T.Any:  #44 (line in Coconut source)
         from prelude.Control.Monad.State.Class import state as any_state  #45 (line in Coconut source)
-        return _coconut_tail_call_of(any_state)(_coconut_partial(runState, self))  #46 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(any_state(_coconut_partial(advance, self, _run_step)), resumed)  #46 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #48 (line in Coconut source)

@@ -90,6 +90,9 @@ class Generalizable:
         """The same action in any monad that supports it, as a placeholder."""
         raise NotImplementedError
 
+    def __bind__(self, func: T.Any) -> T.Any:
+        raise NotImplementedError
+
 
 def _type_of(example: T.Any) -> type =
     example if example `isinstance` type else type(example)
@@ -575,6 +578,9 @@ case def bind[A, B, R, F]:
     type(m: T.Tuple[A, ...], func: A -> T.Tuple[B, ...]) -> T.Tuple[B, ...]
     type(m: T.Any, func: T.Any) -> T.Any
     case(m `_is_polymorphic_monad`, func) = method(m, "__bind__")(func)
+    # (these resolve func's placeholders themselves, since func might return an
+    #  action of a monad transformer)
+    case(m `isinstance` Generalizable, func) = m.__bind__(func)
     # (the other cases resolve func's placeholders, like pure(x), against m)
     case(m `defines` "__bind__", func) = method(m, "__bind__")(func ..> asTypeOf$(?, m))
     case(m `defines` "__join__", func) = method(fmap(func ..> asTypeOf$(?, m), m), "__join__")()

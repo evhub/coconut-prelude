@@ -334,8 +334,10 @@ def each[B](xs: B$[]) -> Producer[B, Unit] =
     each :: (Monad m, Foldable f) => f a -> Producer' a m ()
     -- yields each element of any iterable, which can be infinite
     """
-    start = _tee(toList(xs), 1)[0]
-    _Return(()) `bind` (_ => _each(start))
+    items = toList(xs)
+    # (an iterator has to be kept from its beginning, for the next run)
+    shared = _tee(items, 1)[0] if iter(items) is items else items
+    _Return(()) `bind` (_ => _each(_tee(shared, 1)[0]))
 
 
 #: cat :: Monad m => Pipe a a m r

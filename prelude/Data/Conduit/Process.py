@@ -1,0 +1,440 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x54fc994b
+
+# Compiled with Coconut version 3.4.0-post_dev14
+# This file was compiled from ../../../prelude-source/Data/Conduit/Process.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Data.Conduit.Process (from the conduit-extra package): running other programs,
+whose input and output are streams.
+
+    unIO(sourceCmdWithConsumer("ls -l", linesUnboundedAsciiC .| lengthC))
+    == (ExitSuccess(), 12)
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev14', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #9 (line in Coconut source)
+    import typing as T  #9 (line in Coconut source)
+else:  #9 (line in Coconut source)
+    try:  #9 (line in Coconut source)
+        T = _coconut.typing  #9 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #9 (line in Coconut source)
+
+import prelude.System.IO as _IO  #11 (line in Coconut source)
+from prelude.base.classes import bind  #12 (line in Coconut source)
+from prelude.base.classes import pure  #12 (line in Coconut source)
+from prelude.base.classes import seqM  #12 (line in Coconut source)
+from prelude.base.classes import liftIO  #12 (line in Coconut source)
+from prelude.base.io import IO  #13 (line in Coconut source)
+from prelude.base.types import Unit  #14 (line in Coconut source)
+from prelude.base.types import Just  #14 (line in Coconut source)
+from prelude.base.types import nothing  #14 (line in Coconut source)
+from prelude.Control.Concurrent.Async import concurrently  #15 (line in Coconut source)
+from prelude.Control.Exception import bracket  #16 (line in Coconut source)
+from prelude.Control.Exception import catch  #16 (line in Coconut source)
+from prelude.Control.Exception import finally_  #16 (line in Coconut source)
+from prelude.Control.Exception import onException  #16 (line in Coconut source)
+from prelude.Control.Exception import throwIO  #16 (line in Coconut source)
+from prelude.Data.Conduit import Sink  #17 (line in Coconut source)
+from prelude.Data.Conduit import Source  #17 (line in Coconut source)
+from prelude.Data.Conduit import awaitForever  #17 (line in Coconut source)
+from prelude.Data.Conduit import fuse  #17 (line in Coconut source)
+from prelude.Data.Conduit import runConduit  #17 (line in Coconut source)
+from prelude.Data.Conduit import _Action  #17 (line in Coconut source)
+from prelude.Data.Conduit.Combinators import sourceHandle  #18 (line in Coconut source)
+from prelude.System.Exit import ExitCode  #19 (line in Coconut source)
+from prelude.System.Exit import ExitSuccess  #19 (line in Coconut source)
+from prelude.System.Process import CreatePipe  #20 (line in Coconut source)
+from prelude.System.Process import CreateProcess  #20 (line in Coconut source)
+from prelude.System.Process import ProcessHandle  #20 (line in Coconut source)
+from prelude.System.Process import cleanupProcess  #20 (line in Coconut source)
+from prelude.System.Process import createProcess  #20 (line in Coconut source)
+from prelude.System.Process import shell  #20 (line in Coconut source)
+from prelude.System.Process import terminateProcess  #20 (line in Coconut source)
+from prelude.System.Process import waitForProcess  #20 (line in Coconut source)
+import prelude.Data.ByteString as _B  #23 (line in Coconut source)
+
+
+class ProcessExitedUnsuccessfully(Exception):  #26 (line in Coconut source)
+    """
+    data ProcessExitedUnsuccessfully = ProcessExitedUnsuccessfully CreateProcess ExitCode
+    """  #29 (line in Coconut source)
+
+    def __init__(self, process: CreateProcess, exitCode: ExitCode) -> None:  #31 (line in Coconut source)
+        super().__init__(process, exitCode)  #32 (line in Coconut source)
+        self.process = process  # NOQA (an exception's own fields)  #33 (line in Coconut source)
+        self.exitCode = exitCode  # NOQA  #34 (line in Coconut source)
+
+
+    def __str__(self) -> str:  #36 (line in Coconut source)
+        return "process exited with {_coconut_format_0!r}: {_coconut_format_1!r}".format(_coconut_format_0=(self.exitCode), _coconut_format_1=(self.process.cmdspec))  #36 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #36 (line in Coconut source)
+
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #39 (line in Coconut source)
+
+@_coconut_tco  #39 (line in Coconut source)
+def sourceProcessWithConsumer(cp: CreateProcess, consumer: Sink[bytes, _coconut_typevar_R_0]) -> IO[(_coconut.typing.Tuple[ExitCode, _coconut_typevar_R_0])]:  #39 (line in Coconut source)
+    """
+    sourceProcessWithConsumer :: MonadIO m => CreateProcess -> ConduitT ByteString Void m a -> m (ExitCode, a)
+    -- runs a process, and consumer on what it writes to stdout
+    """  #43 (line in Coconut source)
+    @_coconut_tco  #44 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #44 (line in Coconut source)
+    def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
+        _coconut_match_check_0 = False  #44 (line in Coconut source)
+        if TYPE_CHECKING:  #44 (line in Coconut source)
+            _coconut_match_set_name__in = _coconut_sentinel  #44 (line in Coconut source)
+            _coconut_match_set_name_stdout = _coconut_sentinel  #44 (line in Coconut source)
+            _coconut_match_set_name__err = _coconut_sentinel  #44 (line in Coconut source)
+            _coconut_match_set_name_ph = _coconut_sentinel  #44 (line in Coconut source)
+            _in = _coconut_sentinel  #44 (line in Coconut source)
+            stdout = _coconut_sentinel  #44 (line in Coconut source)
+            _err = _coconut_sentinel  #44 (line in Coconut source)
+            ph = _coconut_sentinel  #44 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #44 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #44 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #44 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_args[0]  #44 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 4):  #44 (line in Coconut source)
+                _coconut_match_set_name__in = _coconut_match_temp_0[0]  #44 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_temp_0[1]  #44 (line in Coconut source)
+                _coconut_match_set_name__err = _coconut_match_temp_0[2]  #44 (line in Coconut source)
+                _coconut_match_set_name_ph = _coconut_match_temp_0[3]  #44 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_1, Just):  #44 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  #44 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #44 (line in Coconut source)
+                        _coconut_match_set_name_stdout = _coconut_match_temp_2[0]  #44 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #44 (line in Coconut source)
+                            _coconut_match_check_0 = True  #44 (line in Coconut source)
+        if _coconut_match_check_0:  #44 (line in Coconut source)
+            _in = _coconut_match_set_name__in  #44 (line in Coconut source)
+            stdout = _coconut_match_set_name_stdout  #44 (line in Coconut source)
+            _err = _coconut_match_set_name__err  #44 (line in Coconut source)
+            ph = _coconut_match_set_name_ph  #44 (line in Coconut source)
+        if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #44 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'bracket(createProcess(cp._replace(std_out=CreatePipe())), cleanupProcess, def ((_in, Just(stdout), _err, ph)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #44 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #44 (line in Coconut source)
+            raise _coconut_FunctionMatchError('bracket(createProcess(cp._replace(std_out=CreatePipe())), cleanupProcess, def ((_in, Just(stdout), _err, ph)) => (', _coconut_match_args)  #44 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(finally_(runConduit(fuse(sourceHandle(stdout), consumer)), _IO.hClose(stdout)), _coconut_partial(_with_exit, ph))  #44 (line in Coconut source)
+
+    return _coconut_tail_call_of(bracket)(createProcess(cp._replace(std_out=CreatePipe())), cleanupProcess, _coconut_lambda_0)  #44 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourceProcessWithConsumer)  #39 (line in Coconut source)
+
+
+@_coconut_tco  #49 (line in Coconut source)
+def _with_exit(ph: ProcessHandle, result: T.Any) -> IO[T.Any]:  #49 (line in Coconut source)
+    return _coconut_tail_call_of(waitForProcess(ph).__fmap__)(lambda code: (code, result))  #50 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_exit)  #49 (line in Coconut source)
+
+
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #53 (line in Coconut source)
+
+@_coconut_tco  #53 (line in Coconut source)
+def sourceCmdWithConsumer(command: str, consumer: Sink[bytes, _coconut_typevar_R_1]) -> IO[(_coconut.typing.Tuple[ExitCode, _coconut_typevar_R_1])]:  #53 (line in Coconut source)
+    """
+    sourceCmdWithConsumer :: MonadIO m => String -> ConduitT ByteString Void m a -> m (ExitCode, a)
+    -- sourceProcessWithConsumer, on a command for the shell
+    """  #57 (line in Coconut source)
+    return _coconut_tail_call_of(sourceProcessWithConsumer)(shell(command), consumer)  #58 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourceCmdWithConsumer)  #53 (line in Coconut source)
+
+
+@_coconut_tco  #61 (line in Coconut source)
+def _feeding(handle: T.Any) -> Sink[bytes, Unit]:  #61 (line in Coconut source)
+    """Writes to a process as soon as there's something to write."""  #62 (line in Coconut source)
+    return _coconut_tail_call_of(awaitForever)(lambda bs: _Action(liftIO((seqM)(_B.hPut(handle, bs), _IO.hFlush(handle)))))  #63 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_feeding)  #61 (line in Coconut source)
+
+
+@_coconut_tco  #66 (line in Coconut source)
+def _piped(cp: CreateProcess, use: _coconut.typing.Callable[..., IO[T.Any]]) -> IO[T.Any]:  #66 (line in Coconut source)
+    """use on the three pipes and the handle of a new process."""  #67 (line in Coconut source)
+    @_coconut_tco  #68 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #68 (line in Coconut source)
+    def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #68 (line in Coconut source)
+        _coconut_match_check_1 = False  #68 (line in Coconut source)
+        if TYPE_CHECKING:  #68 (line in Coconut source)
+            _coconut_match_set_name_stdin = _coconut_sentinel  #68 (line in Coconut source)
+            _coconut_match_set_name_stdout = _coconut_sentinel  #68 (line in Coconut source)
+            _coconut_match_set_name_stderr = _coconut_sentinel  #68 (line in Coconut source)
+            _coconut_match_set_name_ph = _coconut_sentinel  #68 (line in Coconut source)
+            stdin = _coconut_sentinel  #68 (line in Coconut source)
+            stdout = _coconut_sentinel  #68 (line in Coconut source)
+            stderr = _coconut_sentinel  #68 (line in Coconut source)
+            ph = _coconut_sentinel  #68 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #68 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #68 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #68 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_args[0]  #68 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 4):  #68 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_temp_3[0]  #68 (line in Coconut source)
+                _coconut_match_set_name_stdout = _coconut_match_temp_3[1]  #68 (line in Coconut source)
+                _coconut_match_set_name_stderr = _coconut_match_temp_3[2]  #68 (line in Coconut source)
+                _coconut_match_set_name_ph = _coconut_match_temp_3[3]  #68 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, Just):  #68 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Just, 'Just', 1)  #68 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #68 (line in Coconut source)
+                        _coconut_match_set_name_stdin = _coconut_match_temp_5[0]  #68 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #68 (line in Coconut source)
+                            _coconut_match_check_1 = True  #68 (line in Coconut source)
+        if _coconut_match_check_1:  #68 (line in Coconut source)
+            stdin = _coconut_match_set_name_stdin  #68 (line in Coconut source)
+            stdout = _coconut_match_set_name_stdout  #68 (line in Coconut source)
+            stderr = _coconut_match_set_name_stderr  #68 (line in Coconut source)
+            ph = _coconut_match_set_name_ph  #68 (line in Coconut source)
+        if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_3, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_3, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)):  #68 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((Just(stdin), stdout, stderr, ph)) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #68 (line in Coconut source)
+        if _coconut_match_check_1 is False:  #68 (line in Coconut source)
+            raise _coconut_FunctionMatchError('(def ((Just(stdin), stdout, stderr, ph)) => (', _coconut_match_args)  #68 (line in Coconut source)
+        return _coconut_tail_call_of((seqM))(_ignoring_closed(_IO.hClose(stdin)), cleanupProcess((nothing, stdout, stderr, ph)))  #68 (line in Coconut source)
+
+    @_coconut_tco  #68 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #68 (line in Coconut source)
+    def _coconut_lambda_2(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #68 (line in Coconut source)
+        _coconut_match_check_2 = False  #68 (line in Coconut source)
+        if TYPE_CHECKING:  #68 (line in Coconut source)
+            _coconut_match_set_name_stdin = _coconut_sentinel  #68 (line in Coconut source)
+            _coconut_match_set_name_stdout = _coconut_sentinel  #68 (line in Coconut source)
+            _coconut_match_set_name_stderr = _coconut_sentinel  #68 (line in Coconut source)
+            _coconut_match_set_name_ph = _coconut_sentinel  #68 (line in Coconut source)
+            stdin = _coconut_sentinel  #68 (line in Coconut source)
+            stdout = _coconut_sentinel  #68 (line in Coconut source)
+            stderr = _coconut_sentinel  #68 (line in Coconut source)
+            ph = _coconut_sentinel  #68 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #68 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #68 (line in Coconut source)
+        if _coconut_match_args_len == 1:  #68 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_args[0]  #68 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 4):  #68 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_temp_6[0]  #68 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_temp_6[1]  #68 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_temp_6[2]  #68 (line in Coconut source)
+                _coconut_match_set_name_ph = _coconut_match_temp_6[3]  #68 (line in Coconut source)
+                if (_coconut.isinstance(_coconut_match_temp_7, Just)) and (_coconut.isinstance(_coconut_match_temp_8, Just)) and (_coconut.isinstance(_coconut_match_temp_9, Just)):  #68 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_7, Just, 'Just', 1)  #68 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_8, Just, 'Just', 1)  #68 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_9, Just, 'Just', 1)  #68 (line in Coconut source)
+                    if (_coconut_match_temp_10 is not None) and (_coconut_match_temp_11 is not None) and (_coconut_match_temp_12 is not None):  #68 (line in Coconut source)
+                        _coconut_match_set_name_stdin = _coconut_match_temp_10[0]  #68 (line in Coconut source)
+                        _coconut_match_set_name_stdout = _coconut_match_temp_11[0]  #68 (line in Coconut source)
+                        _coconut_match_set_name_stderr = _coconut_match_temp_12[0]  #68 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #68 (line in Coconut source)
+                            _coconut_match_check_2 = True  #68 (line in Coconut source)
+        if _coconut_match_check_2:  #68 (line in Coconut source)
+            stdin = _coconut_match_set_name_stdin  #68 (line in Coconut source)
+            stdout = _coconut_match_set_name_stdout  #68 (line in Coconut source)
+            stderr = _coconut_match_set_name_stderr  #68 (line in Coconut source)
+            ph = _coconut_match_set_name_ph  #68 (line in Coconut source)
+        if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types)):  #68 (line in Coconut source)
+            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'(def ((Just(stdin), Just(stdout), Just(stderr), ph)) => use(stdin, stdout, stderr, ph)),\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #68 (line in Coconut source)
+        if _coconut_match_check_2 is False:  #68 (line in Coconut source)
+            raise _coconut_FunctionMatchError('(def ((Just(stdin), Just(stdout), Just(stderr), ph)) => use(stdin, stdout, stderr, ph)),', _coconut_match_args)  #68 (line in Coconut source)
+        return _coconut_tail_call_of(use)(stdin, stdout, stderr, ph)  #68 (line in Coconut source)
+
+    return _coconut_tail_call_of(bracket)(createProcess(cp._replace(std_in=CreatePipe(), std_out=CreatePipe(), std_err=CreatePipe())), (_coconut_lambda_1), (_coconut_lambda_2))  #68 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_piped)  #66 (line in Coconut source)
+
+
+@_coconut_tco  #77 (line in Coconut source)
+def _ignoring_closed(action: IO[Unit]) -> IO[Unit]:  #77 (line in Coconut source)
+    """action, unless the process has finished without reading all of its input."""  #78 (line in Coconut source)
+    @_coconut_tco  #79 (line in Coconut source)
+    def _coconut_lambda_3(e: BrokenPipeError):  #79 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(())  #79 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_3, None, {"BrokenPipeError": lambda: BrokenPipeError})  #79 (line in Coconut source)
+
+
+
+    return _coconut_tail_call_of(catch)(action, _coconut_lambda_3)  #79 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_ignoring_closed)  #77 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #82 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #82 (line in Coconut source)
+
+def sourceProcessWithStreams(cp: CreateProcess, stdin: Source[bytes], stdout: Sink[bytes, _coconut_typevar_A_0], stderr: Sink[bytes, _coconut_typevar_B_0]) -> IO[(_coconut.typing.Tuple[ExitCode, _coconut_typevar_A_0, _coconut_typevar_B_0])]:  #82 (line in Coconut source)
+    """
+    sourceProcessWithStreams :: MonadUnliftIO m => CreateProcess -> ConduitT () ByteString m () -> ConduitT ByteString Void m a -> ConduitT ByteString Void m b -> m (ExitCode, a, b)
+    -- runs a process with what stdin yields as its input, and stdout and
+    --  stderr on its output, all at the same time. If one of them fails, the
+    --  process is terminated.
+    """  #90 (line in Coconut source)
+    @_coconut_tco  #91 (line in Coconut source)
+    def _coconut_where_run_0(_coconut_where_hin_0: T.Any, _coconut_where_hout_0: T.Any, _coconut_where_herr_0: T.Any, _coconut_where_ph_0: ProcessHandle) -> IO[T.Any]:  #92 (line in Coconut source)
+# (terminating it closes its ends of the pipes, so that whatever is reading from them finishes too)
+        _coconut_where_guarded_0 = lambda conduit: (onException)(runConduit(conduit), terminateProcess(_coconut_where_ph_0))  #94 (line in Coconut source)
+        _coconut_where_feed_0 = finally_(_ignoring_closed(_coconut_where_guarded_0(fuse(stdin, _feeding(_coconut_where_hin_0)))), _ignoring_closed(_IO.hClose(_coconut_where_hin_0)))  #95 (line in Coconut source)
+        _coconut_where_outputs_0 = concurrently(_coconut_where_guarded_0(fuse(sourceHandle(_coconut_where_hout_0), stdout)), _coconut_where_guarded_0(fuse(sourceHandle(_coconut_where_herr_0), stderr)))  #96 (line in Coconut source)
+        @_coconut_tco  #99 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #99 (line in Coconut source)
+        def _coconut_lambda_4(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #99 (line in Coconut source)
+            _coconut_match_check_3 = False  #99 (line in Coconut source)
+            if TYPE_CHECKING:  #99 (line in Coconut source)
+                _coconut_match_set_name_out = _coconut_sentinel  #99 (line in Coconut source)
+                _coconut_match_set_name_err = _coconut_sentinel  #99 (line in Coconut source)
+                _coconut_where_out_0 = _coconut_sentinel  #99 (line in Coconut source)
+                _coconut_where_err_0 = _coconut_sentinel  #99 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #99 (line in Coconut source)
+
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #99 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #99 (line in Coconut source)
+                _coconut_match_temp_13 = _coconut_match_args[0]  #99 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) == 2):  #99 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_temp_13[1]  #99 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list) or _coconut.isinstance(_coconut_match_temp_14, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_14) == 2):  #99 (line in Coconut source)
+                        _coconut_match_set_name_out = _coconut_match_temp_14[0]  #99 (line in Coconut source)
+                        _coconut_match_set_name_err = _coconut_match_temp_14[1]  #99 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #99 (line in Coconut source)
+                            _coconut_match_check_3 = True  #99 (line in Coconut source)
+            if _coconut_match_check_3:  #99 (line in Coconut source)
+                _coconut_where_out_0 = _coconut_match_set_name_out  #99 (line in Coconut source)
+                _coconut_where_err_0 = _coconut_match_set_name_err  #99 (line in Coconut source)
+            if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_14, _coconut.str_like_types)):  #99 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'return concurrently(feed, outputs) `bind` (def ((_, (out, err))) => (\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #99 (line in Coconut source)
+            if _coconut_match_check_3 is False:  #99 (line in Coconut source)
+                raise _coconut_FunctionMatchError('return concurrently(feed, outputs) `bind` (def ((_, (out, err))) => (', _coconut_match_args)  #99 (line in Coconut source)
+            return _coconut_tail_call_of(waitForProcess(_coconut_where_ph_0).__fmap__)(lambda code: (code, _coconut_where_out_0, _coconut_where_err_0))  #99 (line in Coconut source)
+
+        return _coconut_tail_call_of((bind))(concurrently(_coconut_where_feed_0, _coconut_where_outputs_0), (_coconut_lambda_4))  #99 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_run_0, None, {"T": lambda: T, "ProcessHandle": lambda: ProcessHandle, "IO": lambda: IO})  #92 (line in Coconut source)
+
+
+    return _piped(cp, _coconut_where_run_0)  #91 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourceProcessWithStreams)  #82 (line in Coconut source)
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #91 (line in Coconut source)
+
+@_coconut_tco  #91 (line in Coconut source)
+def sourceCmdWithStreams(command: str, stdin: Source[bytes], stdout: Sink[bytes, _coconut_typevar_A_1], stderr: Sink[bytes, _coconut_typevar_B_1]) -> IO[(_coconut.typing.Tuple[ExitCode, _coconut_typevar_A_1, _coconut_typevar_B_1])]:  #104 (line in Coconut source)
+    """
+    sourceCmdWithStreams :: MonadUnliftIO m => String -> ConduitT () ByteString m () -> ConduitT ByteString Void m a -> ConduitT ByteString Void m b -> m (ExitCode, a, b)
+    """  #109 (line in Coconut source)
+    return _coconut_tail_call_of(sourceProcessWithStreams)(shell(command), stdin, stdout, stderr)  #110 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourceCmdWithStreams)  #104 (line in Coconut source)
+
+
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #113 (line in Coconut source)
+
+@_coconut_tco  #113 (line in Coconut source)
+def withCheckedProcessCleanup(cp: CreateProcess, use: _coconut.typing.Callable[[(_coconut.typing.Tuple[Sink[bytes, Unit], IO[Unit]]), Source[bytes], Source[bytes]], IO[_coconut_typevar_R_2]]) -> IO[_coconut_typevar_R_2]:  #113 (line in Coconut source)
+    """
+    withCheckedProcessCleanup :: (InputSource stdin, OutputSink stderr, OutputSink stdout, MonadUnliftIO m) => CreateProcess -> (stdin -> stdout -> stderr -> m b) -> m b
+    -- use((sink, close), stdout, stderr) while a process runs: sink writes to
+    --  its stdin until close is run. Raises ProcessExitedUnsuccessfully if
+    --  the process fails, and terminates it if use does.
+    """  #121 (line in Coconut source)
+    return _coconut_tail_call_of(_piped)(cp, lambda hin, hout, herr, ph: (bind)(((onException)(use((_feeding(hin), _ignoring_closed(_IO.hClose(hin))), sourceHandle(hout), sourceHandle(herr)), terminateProcess(ph))), (lambda result: ((bind)((seqM)(_ignoring_closed(_IO.hClose(hin)), waitForProcess(ph)), _coconut_partial(_check_exit, cp, result))))))  #122 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withCheckedProcessCleanup)  #113 (line in Coconut source)
+
+
+@_coconut_tco  #130 (line in Coconut source)
+def _check_exit(cp: CreateProcess, result: T.Any, code: ExitCode) -> IO[T.Any]:  #130 (line in Coconut source)
+    if (isinstance)(code, ExitSuccess):  #131 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(result)  #131 (line in Coconut source)
+    return _coconut_tail_call_of(throwIO)(ProcessExitedUnsuccessfully(cp, code))  #131 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_exit)  #130 (line in Coconut source)
+
+
+__all__ = ["ProcessExitedUnsuccessfully", "sourceProcessWithConsumer", "sourceCmdWithConsumer", "sourceProcessWithStreams", "sourceCmdWithStreams", "withCheckedProcessCleanup"]  #134 (line in Coconut source)

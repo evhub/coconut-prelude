@@ -1,0 +1,320 @@
+"""
+Data.Conduit.List: the conduits that work on one input at a time, named after
+the functions of Data.List. Import it qualified.
+
+Data.Conduit.Combinators has most of these too, sometimes with a different
+meaning: this module's take is a sink that returns a list, and its fold is a
+left fold.
+"""
+
+import typing as T
+
+import prelude.Data.Conduit.Combinators as _C
+from prelude.base.classes import \fmap
+from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right
+from prelude.Data.Conduit import (
+    ConduitT,
+    Conduit,
+    Sink,
+    SealedConduitT,
+    Source,
+    awaitForever,
+    await_,
+    fuse,
+    leftover,
+    runConduitPure,
+    unconsEitherM,
+    unconsM,
+    _Action,
+    _await_with,
+    _cells,
+    _done,
+    _maybe_do,
+    _next_output,
+    _Return,
+    _Then,
+    _Under,
+    _Yield,
+)  # NOQA (some are re-exported)
+from prelude.Data.Conduit.Combinators import (
+    yieldMany,
+    \concatMap,
+    \concat,
+    concatMapAccum,
+    concatMapAccumM,
+    concatMapM,
+    \drop,
+    \enumFromTo,
+    \filter,
+    foldM,
+    foldMap,
+    foldMapM,
+    head,
+    \iterate,
+    iterM,
+    \map,
+    mapM,
+    mapM_,
+    peek,
+    replicate,
+    replicateM,
+    sinkList,
+    sinkNull,
+    \unfold,
+    _gather,
+    _on_input,
+    _run,
+    _then,
+)  # NOQA (some are re-exported)
+from prelude.Data.List.NonEmpty import NonEmpty
+
+sourceList = yieldMany
+
+#: sourceNull :: Monad m => ConduitT i o m ()
+sourceNull: Source[T.Any] = _done
+
+#: consume :: Monad m => ConduitT a o m [a]
+\consume: Sink[T.Any, T.List[T.Any]] = sinkList
+
+\fold = _C.foldl
+
+mapFoldable = \concatMap
+mapFoldableM = concatMapM
+
+isolate = _C.\take
+
+
+def unfoldEither(func: T.Any -> Either[T.Any, (T.Any; T.Any)], state: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+    """
+    unfoldEither :: Monad m => (b -> Either r (a, b)) -> b -> ConduitT i a m r
+    -- unfold, with a result at the end
+    """
+    _unfolding(unfoldEither$(func), func(state))
+
+
+def unfoldEitherM(func: T.Any -> T.Any, state: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+    """
+    unfoldEitherM :: Monad m => (b -> m (Either r (a, b))) -> b -> ConduitT i a m r
+    """
+    _run(func(state), _unfolding$(unfoldEitherM$(func)))
+
+
+case def _unfolding:
+    type(go_on: T.Any -> T.Any, result: Either[T.Any, (T.Any; T.Any)]) -> ConduitT[T.Any, T.Any, T.Any]
+    case(go_on, Right((x, state))) = _then(_Yield(x), () => go_on(state))
+    case(_, Left(x)) = _Return(x)
+
+
+def unfoldM(func: T.Any -> T.Any, state: T.Any) -> Source[T.Any] =
+    """
+    unfoldM :: Monad m => (b -> m (Maybe (a, b))) -> b -> ConduitT i a m ()
+    """
+    _run(func(state), _maybe_do$(def ((x, new_state)) => _then(_Yield(x), () => unfoldM(func, new_state))))
+
+
+def uncons(source: SealedConduitT[T.Any, T.Any, Unit]) -> Maybe[(T.Any; SealedConduitT[T.Any, T.Any, Unit])] =
+    """
+    uncons :: SealedConduitT () o Identity () -> Maybe (o, SealedConduitT () o Identity ())
+    -- the first output of a source that has no effects, and the rest of it
+    """
+    match unconsEither(source):
+        case Right(x) = Just(x)
+        case Left(_) = nothing
+
+
+def unconsEither(source: SealedConduitT[T.Any, T.Any, T.Any]) -> Either[T.Any, (T.Any; SealedConduitT[T.Any, T.Any, T.Any])] =
+    """
+    unconsEither :: SealedConduitT () o Identity r -> Either r (o, SealedConduitT () o Identity r)
+    -- uncons, with the source's result if it has ended
+    """
+    runConduitPure(_next_output(source.conduit).__fmap__(.__fmap__(def ((x, rest)) => (x, SealedConduitT(rest)))))
+
+
+def \take(n: int) -> Sink[T.Any, T.List[T.Any]] =
+    """
+    take :: Monad m => Int -> ConduitT a o m [a]
+    -- a list of the next n inputs. (isolate passes them on.)
+    """
+    _gather(ident, n, ())
+
+
+def mapMaybe[A, B](func: A -> Maybe[B]) -> Conduit[A, B] =
+    """
+    mapMaybe :: Monad m => (a -> Maybe b) -> ConduitT a b m ()
+    """
+    awaitForever(func ..> _maybe_do$(_Yield))
+
+
+def mapMaybeM(func: T.Any -> T.Any) -> Conduit[T.Any, T.Any] =
+    """
+    mapMaybeM :: Monad m => (a -> m (Maybe b)) -> ConduitT a b m ()
+    """
+    awaitForever(x => _run(func(x), _maybe_do$(_Yield)))
+
+
+#: catMaybes :: Monad m => ConduitT (Maybe a) a m ()
+catMaybes: Conduit[Maybe[T.Any], T.Any] = mapMaybe(ident)
+
+
+def mapAccum[A, B, S](func: (A, S) -> (S; B), state: S) -> ConduitT[A, B, S] =
+    """
+    mapAccum :: Monad m => (a -> s -> (s, b)) -> s -> ConduitT a b m s
+    -- func(x, state) gives the new state and an output; the result is the
+    --  last state
+    """
+    _await_with(go_on) where:
+        case def go_on:
+            type(x: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]
+            case(Just(x)) = func(x, state) |> (def ((new_state, y)) => _then(_Yield(y), () => mapAccum(func, new_state)))
+            case(_) = _Return(state)
+
+
+def mapAccumM(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+    """
+    mapAccumM :: Monad m => (a -> s -> m (s, b)) -> s -> ConduitT a b m s
+    """
+    _await_with(go_on) where:
+        case def go_on:
+            type(x: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]
+            case(Just(x)) =
+                _run(func(x, state), def ((new_state, y)) => _then(_Yield(y), () => mapAccumM(func, new_state)))
+            case(_) = _Return(state)
+
+
+def scanl[A, B, S](func: (A, S) -> (S; B), state: S) -> Conduit[A, B] =
+    """
+    scanl :: Monad m => (a -> s -> (s, b)) -> s -> ConduitT a b m ()
+    -- mapAccum, without the last state
+    """
+    _Under(mapAccum(func, state), _Then(const(_done)))
+
+
+def scanlM(func: (T.Any, T.Any) -> T.Any, state: T.Any) -> Conduit[T.Any, T.Any] =
+    """
+    scanlM :: Monad m => (a -> s -> m (s, b)) -> s -> ConduitT a b m ()
+    """
+    _Under(mapAccumM(func, state), _Then(const(_done)))
+
+
+def \scan[A, B](func: (A, B) -> B, acc: B) -> ConduitT[A, B, B] =
+    """
+    scan :: Monad m => (a -> b -> b) -> b -> ConduitT a b m b
+    -- yields each state that a fold goes through, except for the first
+    """
+    mapAccum((x, s) => func(x, s) |> (new => (new, new)), acc)
+
+
+def scanM(func: (T.Any, T.Any) -> T.Any, acc: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+    """
+    scanM :: Monad m => (a -> b -> m b) -> b -> ConduitT a b m b
+    """
+    mapAccumM((x, s) => fmap(new => (new, new), func(x, s)), acc)
+
+
+def chunksOf(size: int) -> Conduit[T.Any, T.List[T.Any]]:
+    """
+    chunksOf :: Monad m => Int -> ConduitT a [a] m ()
+    -- lists of size inputs, and then one of what's left
+    """
+    if size <= 0:
+        raise ValueError(f"chunksOf size must be positive (given {size})")
+    return _Under(\take(size), _Then(xs => _then(_Yield(xs), () => chunksOf(size)) if xs else _done))
+
+
+def _grouping(same: (T.Any, T.Any) -> bool, first: T.Any, others: T.Any) -> ConduitT[T.Any, T.Any, T.Any] =
+    """Yields first and the inputs in a row that are the same as it, for each group."""
+    _Under(await_, _Then(go_on)) where:
+        group = () => (first, list(reversed(_cells(others))))
+
+        case def go_on:
+            type(x: Maybe[T.Any]) -> ConduitT[T.Any, T.Any, T.Any]
+            case(Just(x) if same(first, x)) = _grouping(same, first, (x, others))
+            case(Just(x)) = _then(_Yield(group()), () => _grouping(same, x, ()))
+            case(_) = _Yield(group())
+
+
+def \groupBy(same: (T.Any, T.Any) -> bool) -> Conduit[T.Any, T.List[T.Any]] =
+    """
+    groupBy :: Monad m => (a -> a -> Bool) -> ConduitT a [a] m ()
+    -- lists of the inputs in a row that are the same as the first of them
+    """
+    fuse(_on_input(x => _grouping(same, x, ())), \map(def ((x, xs)) => [x] + xs))
+
+
+def groupOn1(key: T.Any -> T.Any) -> Conduit[T.Any, (T.Any; T.List[T.Any])] =
+    """
+    groupOn1 :: (Monad m, Eq b) => (a -> b) -> ConduitT a (a, [a]) m ()
+    -- the first of each group with the same key, and the others
+    """
+    _on_input(x => _grouping((a, b) => key(a) == key(b), x, ()))
+
+
+def groupOn(key: T.Any -> T.Any) -> Conduit[T.Any, NonEmpty[T.Any]] =
+    """
+    groupOn :: (Monad m, Eq b) => (a -> b) -> ConduitT a (NonEmpty a) m ()
+    """
+    fuse(groupOn1(key), \map(def ((x, xs)) => NonEmpty(x, xs)))
+
+
+def sequence(sink: ConduitT[T.Any, T.Any, T.Any]) -> Conduit[T.Any, T.Any] =
+    """
+    sequence :: Monad m => ConduitT i o m o -> ConduitT i o m ()
+    -- runs a sink again and again until the input ends, and yields its results
+    """
+    awaitForever(x => _then(leftover(x), () => _Under(sink, _Then(_Yield))))
+
+
+__all__ = [
+    "concatMap",
+    "concat",
+    "concatMapAccum",
+    "concatMapAccumM",
+    "concatMapM",
+    "drop",
+    "enumFromTo",
+    "filter",
+    "foldM",
+    "foldMap",
+    "foldMapM",
+    "head",
+    "iterate",
+    "iterM",
+    "map",
+    "mapM",
+    "mapM_",
+    "peek",
+    "replicate",
+    "replicateM",
+    "sinkList",
+    "sinkNull",
+    "unfold",
+    "unconsM",
+    "unconsEitherM",
+    "sourceList",
+    "sourceNull",
+    "consume",
+    "fold",
+    "mapFoldable",
+    "mapFoldableM",
+    "isolate",
+    "unfoldEither",
+    "unfoldEitherM",
+    "unfoldM",
+    "uncons",
+    "unconsEither",
+    "take",
+    "mapMaybe",
+    "mapMaybeM",
+    "catMaybes",
+    "mapAccum",
+    "mapAccumM",
+    "scanl",
+    "scanlM",
+    "scan",
+    "scanM",
+    "chunksOf",
+    "groupBy",
+    "groupOn1",
+    "groupOn",
+    "sequence",
+]

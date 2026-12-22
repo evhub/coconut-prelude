@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x703f8bee
+# __coconut_hash__ = 0xbf0ff8bc
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/base/trampoline.coco by the Coconut compiler; edit that file rather than this one.
@@ -184,4 +184,131 @@ _coconut_recursive_func_0 = drive  #14 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(drive)  #14 (line in Coconut source)
 
 
-__all__ = ["Bind", "drive"]  #39 (line in Coconut source)
+class Stopped(_coconut.collections.namedtuple("Stopped", ('m', 'conts'))):  #39 (line in Coconut source)
+    """What's left of a computation once it gets to m, an action of another monad."""  #40 (line in Coconut source)
+
+    __slots__ = ()  #39 (line in Coconut source)
+    _coconut_is_data = True  #39 (line in Coconut source)
+    __match_args__ = ('m', 'conts')  #39 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
+    def __eq__(self, other):  #39 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
+    def __hash__(self):  #39 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
+    if not TYPE_CHECKING:  #39 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #39 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (m, conts,) = _coconut.data_field_getters(2)  #39 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
+
+    @_coconut_tco  #42 (line in Coconut source)
+    def resume(self) -> T.Any:  #42 (line in Coconut source)
+        return _coconut_tail_call_of(go_on)(self.m, self.conts)  #42 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #42 (line in Coconut source)
+
+@_coconut_tco  #45 (line in Coconut source)
+def go_on(m: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:  #45 (line in Coconut source)
+    """m, and then the continuations, whatever monads they're in."""  #46 (line in Coconut source)
+    from prelude.base.classes import bind  #47 (line in Coconut source)
+    if not conts:  #48 (line in Coconut source)
+        return m  #49 (line in Coconut source)
+    cont, rest = conts  #50 (line in Coconut source)
+    return _coconut_tail_call_of(bind)(m, lambda x: go_on(cont(x), rest))  #51 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(go_on)  #45 (line in Coconut source)
+
+
+@_coconut_tco  #54 (line in Coconut source)
+def advance(m: T.Any, step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any])], state: T.Any, conts: T.Tuple[T.Any, ...]=(),) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #54 (line in Coconut source)
+    """
+    drive, except that it stops if a continuation returns an action that
+    isn't of m's type, with a Stopped as the result. That's how a do block
+    whose first actions are of State can go on in a monad transformer.
+    """  #64 (line in Coconut source)
+    while True:  #54 (line in Coconut source)
+        from prelude.base.classes import Pure  #64 (line in Coconut source)
+        from prelude.base.classes import asTypeOf  #65 (line in Coconut source)
+        _coconut_case_match_to_1 = m[0]  #66 (line in Coconut source)
+        _coconut_case_match_check_1 = False  # type: _coconut.bool  #67 (line in Coconut source)
+        if TYPE_CHECKING:  #67 (line in Coconut source)
+            _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #67 (line in Coconut source)
+            _coconut_match_set_name_inner = _coconut_sentinel  #67 (line in Coconut source)
+            _coconut_match_set_name_cont = _coconut_sentinel  #67 (line in Coconut source)
+            inner = _coconut_sentinel  #67 (line in Coconut source)
+            cont = _coconut_sentinel  #67 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Bind):  #67 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Bind and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_match_data_fields(_coconut_case_match_to_1, Bind, 'Bind', 2)  #67 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #67 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut_match_temp_1[0]  #67 (line in Coconut source)
+                _coconut_match_set_name_cont = _coconut_match_temp_1[1]  #67 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #67 (line in Coconut source)
+        if _coconut_case_match_check_1:  #67 (line in Coconut source)
+            inner = _coconut_match_set_name_inner  #67 (line in Coconut source)
+            cont = _coconut_match_set_name_cont  #67 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #67 (line in Coconut source)
+            try:  #68 (line in Coconut source)
+                _coconut_tre_check_0 = advance is _coconut_recursive_func_1  #68 (line in Coconut source)
+            except _coconut.NameError:  #68 (line in Coconut source)
+                _coconut_tre_check_0 = False  #68 (line in Coconut source)
+            if _coconut_tre_check_0:  #68 (line in Coconut source)
+                (m, step, state, conts,) = (inner, step, state, (cont, conts),)  #68 (line in Coconut source)
+                continue  #68 (line in Coconut source)
+            else:  #68 (line in Coconut source)
+                return _coconut_tail_call_of(advance)(inner, step, state, (cont, conts))  #68 (line in Coconut source)
+
+        if _coconut_case_match_check_1 is False:  #66 (line in Coconut source)
+            if TYPE_CHECKING:  #66 (line in Coconut source)
+                _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #66 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_1, Bind):  #66 (line in Coconut source)
+                    _coconut.match_already_handled()  #66 (line in Coconut source)
+                else:  #66 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_case_match_to_1)  #66 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_case_match_to_1)  #66 (line in Coconut source)
+
+        result, new_state = step(m[0], state)  #69 (line in Coconut source)
+        if not conts:  #70 (line in Coconut source)
+            return (result, new_state)  #71 (line in Coconut source)
+        next_cont, rest = conts  #72 (line in Coconut source)
+        next_m = next_cont(result)  #73 (line in Coconut source)
+        if not (isinstance)(next_m, (type(m), Pure)):  #74 (line in Coconut source)
+            return (Stopped(next_m, rest), new_state)  #75 (line in Coconut source)
+        try:  #76 (line in Coconut source)
+            _coconut_tre_check_0 = advance is _coconut_recursive_func_1  #76 (line in Coconut source)
+        except _coconut.NameError:  #76 (line in Coconut source)
+            _coconut_tre_check_0 = False  #76 (line in Coconut source)
+        if _coconut_tre_check_0:  #76 (line in Coconut source)
+            (m, step, state, conts,) = ((asTypeOf)(next_m, m), step, new_state, rest,)  #76 (line in Coconut source)
+            continue  #76 (line in Coconut source)
+        else:  #76 (line in Coconut source)
+            return _coconut_tail_call_of(advance)((asTypeOf)(next_m, m), step, new_state, rest)  #76 (line in Coconut source)
+        return None  #54 (line in Coconut source)
+
+
+_coconut_recursive_func_1 = advance  #54 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(advance)  #54 (line in Coconut source)
+
+
+@_coconut_tco  #79 (line in Coconut source)
+def resumed(result: T.Any) -> T.Any:  #79 (line in Coconut source)
+    """What's left after advance, as an action."""  #80 (line in Coconut source)
+    from prelude.base.classes import pure  #81 (line in Coconut source)
+    if (isinstance)(result, Stopped):  #82 (line in Coconut source)
+        return _coconut_tail_call_of(result.resume)()  #82 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(result)  #82 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(resumed)  #79 (line in Coconut source)
+
+
+__all__ = ["Bind", "drive", "Stopped", "go_on", "advance", "resumed"]  #85 (line in Coconut source)

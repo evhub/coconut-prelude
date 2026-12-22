@@ -1,0 +1,167 @@
+"""
+Data.Conduit.Attoparsec (from the conduit-extra package): parsing the input of
+a conduit with an attoparsec parser, of strs or of bytes, however it's divided
+into chunks.
+
+    runConduitRes(C.sourceFile("numbers") .| sinkParser(sepBy(decimal, endOfLine)))
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, Either, Left, Right
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.Attoparsec.Internal import Parser, IResult, Done, Fail, Partial, parse
+from prelude.Data.Conduit import (
+    ConduitT, Conduit, Sink, awaitForever, fuse, leftover, _Action, _await_with, _done, _Return, _Then, _Under, _Yield,
+)
+
+type _C = ConduitT[T.Any, T.Any, T.Any]
+
+
+data Position(posLine: int, posCol: int, posOffset: int):
+    """
+    data Position = Position {posLine :: Int, posCol :: Int, posOffset :: Int}
+    -- lines and columns count from 1, and the offset from 0
+    """
+    def __show__(self) -> str = f"{self.posLine}:{self.posCol} ({self.posOffset})"
+
+    def after(self, chunk: str | bytes) -> Position:
+        """The position after chunk, which starts at this one."""
+        newline: T.Any = "\n" if chunk `isinstance` str else b"\n"
+        lines = chunk.count(newline)
+        start = 1 if lines else self.posCol
+        return Position(
+            self.posLine + lines,
+            start + len(chunk) - (chunk.rfind(newline) + 1),
+            self.posOffset + len(chunk),
+        )
+
+
+data PositionRange(posRangeStart: Position, posRangeEnd: Position):
+    """
+    data PositionRange = PositionRange {posRangeStart :: Position, posRangeEnd :: Position}
+    """
+    def __show__(self) -> str = f"{self.posRangeStart.__show__()}-{self.posRangeEnd.__show__()}"
+
+
+class ParseError(Exception):
+    """
+    data ParseError = ParseError {errorContexts :: [String], errorMessage :: String, errorPosition :: Position}
+    """
+
+    def __init__(self, errorContexts: T.List[str], errorMessage: str, errorPosition: Position) -> None:
+        super().__init__(errorContexts, errorMessage, errorPosition)
+        self.errorContexts = errorContexts  # NOQA (an exception's own fields)
+        self.errorMessage = errorMessage  # NOQA
+        self.errorPosition = errorPosition  # NOQA
+
+    def __str__(self) -> str = (
+        f"{self.errorPosition.__show__()}: {' > '.join([*self.errorContexts, self.errorMessage])}"
+    )
+
+
+_start = Position(1, 1, 0)
+
+
+def sinkParser(p: Parser[T.Any], empty: str | bytes = "") -> Sink[T.Any, T.Any] =
+    """
+    sinkParser :: (AttoparsecInput a, MonadThrow m) => Parser a b -> ConduitT a o m b
+    -- throws a ParseError if it fails. What the parser doesn't read is put back.
+    --  If p is a parser of bytes, and there might not be any input at all,
+    --  empty should be b"".
+    """
+    _Under(sinkParserEither(p, empty), _Then(_or_throw))
+
+
+def sinkParserEither(p: Parser[T.Any], empty: str | bytes = "") -> Sink[T.Any, Either[ParseError, T.Any]] =
+    """
+    sinkParserEither :: (AttoparsecInput a, Monad m) => Parser a b -> ConduitT a o m (Either ParseError b)
+    """
+    _feeding(_start, empty, parse$(p)).__fmap__(.__fmap__(.[1]))
+
+
+def conduitParser(p: Parser[T.Any]) -> Conduit[T.Any, (PositionRange; T.Any)] =
+    """
+    conduitParser :: (AttoparsecInput a, MonadThrow m) => Parser a b -> ConduitT a (PositionRange, b) m ()
+    -- runs the parser again and again until the input ends, and yields its
+    --  results with where they were
+    """
+    fuse(conduitParserEither(p), awaitForever(result => _Under(_or_throw(result), _Then(_Yield))))
+
+
+def conduitParserEither(p: Parser[T.Any]) -> Conduit[T.Any, Either[ParseError, (PositionRange; T.Any)]] =
+    """
+    conduitParserEither :: (Monad m, AttoparsecInput a) => Parser a b -> ConduitT a (Either ParseError (PositionRange, b)) m ()
+    -- conduitParser, but yields the error at the end if the parser fails
+    """
+    _parsing_all(p, _start)
+
+
+def _parsing_all(p: Parser[T.Any], pos: Position) -> _C =
+    _await_with(on_input) where:
+        case def on_input:
+            type(chunk: Maybe[T.Any]) -> _C
+            case(Just(chunk)) = _Under(
+                leftover(chunk), _Then(_ => _Under(_feeding(pos, chunk[:0], parse$(p)), _Then(go_on)))
+            )
+            case(_) = _done
+
+        case def go_on:
+            type(result: Either[ParseError, (Position; T.Any)]) -> _C
+            case(Right((end, x))) =
+                _Under(_Yield(Right((PositionRange(pos, end), x))), _Then(_ => _parsing_all(p, end)))
+            case(failed) = _Yield(failed)
+
+
+def _or_throw(result: Either[ParseError, T.Any]) -> _C =
+    _Return(result.x) if result `isinstance` Right else _Action(throwM(result.x))
+
+
+def _feeding(
+    pos: Position, empty: str | bytes, run: T.Any -> IResult
+) -> ConduitT[T.Any, T.Any, Either[ParseError, (Position; T.Any)]] =
+    """Gives chunks to run, the next of which starts at pos: the parser's result, and where it ended."""
+    _await_with(on_input) where:
+        case def on_input:
+            type(chunk: Maybe[T.Any]) -> _C
+            case(Just(chunk)) = _parsed(pos, chunk, run(chunk)) if chunk else _feeding(pos, empty, run)
+            case(_) = _ended(pos, empty, run(empty))
+
+
+def _parsed(pos: Position, chunk: T.Any, result: IResult) -> _C:
+    match result:
+        case Partial(resume):
+            return _feeding(pos.after(chunk), chunk[:0], resume)
+        case Done(rest, x):
+            return _Under(_put_back(rest), _Then(_ => _Return(Right((_before(pos, chunk, rest), x)))))
+        case Fail(rest, contexts, msg):
+            return _Return(Left(ParseError(contexts, msg, _before(pos, chunk, rest))))
+
+
+def _put_back(rest: T.Any) -> _C = leftover(rest) if rest else _done
+
+
+def _before(pos: Position, chunk: T.Any, rest: T.Any) -> Position =
+    """Where rest starts, if it's the end of chunk, which starts at pos."""
+    pos.after(chunk[: max(len(chunk) - len(rest), 0)])
+
+
+def _ended(pos: Position, empty: str | bytes, result: IResult) -> _C:
+    match result:
+        case Partial(resume):
+            return _ended(pos, empty, resume(empty))
+        case Done(rest, x):
+            return _Under(_put_back(rest), _Then(_ => _Return(Right((pos, x)))))
+        case Fail(_, contexts, msg):
+            return _Return(Left(ParseError(contexts, msg, pos)))
+
+
+__all__ = [
+    "Position",
+    "PositionRange",
+    "ParseError",
+    "sinkParser",
+    "sinkParserEither",
+    "conduitParser",
+    "conduitParserEither",
+]
