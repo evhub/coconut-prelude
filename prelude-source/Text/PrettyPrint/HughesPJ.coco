@@ -1,0 +1,783 @@
+"""
+Text.PrettyPrint.HughesPJ: John Hughes's and Simon Peyton Jones's pretty
+printing library (the pretty package). prelude.Prettyprinter is the more
+modern one.
+
+    from prelude.Text.PrettyPrint import *
+    from prelude import operator <>
+
+    def pp(name, args, body) = hang(text(name) <> parens(hsep(punctuate(comma, map(text, args)))), 4, sep(map(text, body)))
+    render(pp("f", ["x", "y"], ["return x", "+ y"]))  # f(x, y) return x + y
+
+Documents are put side by side with <> and <+>, and above each other with $$
+(which lets the second go on the first one's last line, if it's indented past
+its end) and $+$ (which doesn't). sep, cat, fsep, and fcat choose a layout
+that fits. All operators have the same precedence in Coconut, unlike in
+Haskell, where <> and <+> bind tighter than $$ and $+$.
+
+Long documents are fine, but ones that are nested more than about 100 levels
+deep can overflow Python's stack.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+from functools import cached_property as _cached_property
+
+from prelude.base.show import show
+from prelude.base.operators import operator <>
+from prelude.util import deriving
+
+
+union TextDetails:
+    """
+    data TextDetails = Chr Char | Str String | PStr String
+    -- a piece of output, as fullRender gives it to its function
+    """
+    data Chr(c: str)
+    data Str(s: str)
+    data PStr(p: str)
+
+
+union Doc:
+    """
+    data Doc
+    -- a document; a Monoid, where <> puts documents side by side
+    """
+    data _Empty()
+    data _NilAbove(below: T.Any)  # a new line, and then below
+    data _TextBeside(details: TextDetails, size: int, rest: T.Any)
+    data _Nest(k: int, nested: T.Any)
+    data _Union(wide: T.Any, narrow: T.Any)  # the same text, laid out in two ways
+    data _NoDoc()  # no layouts at all
+    data _Beside(left: T.Any, spaced: bool, right: T.Any)
+    data _Above(upper: T.Any, no_overlap: bool, lower: T.Any)
+
+    with:
+        def __mappend__(self, other: Doc) -> Doc = _beside_(self, False, other)
+
+        @staticmethod
+        def __mempty__() -> Doc = empty
+
+        def __str__(self) -> str = render(self)
+
+        def __repr__(self) -> str = f"<Doc {render(self)!r}>"
+
+        def __show__(self) -> str = render(self)
+
+        def __eq__(self, other: T.Any) -> bool = other `isinstance` Doc and render(self) == render(other)
+
+        def __ne__(self, other: T.Any) -> bool = not self == other
+
+        def __hash__(self) -> int = hash(render(self))
+
+
+#: empty :: Doc
+#: -- the identity of <>, <+>, $$, and $+$, which takes up no space at all
+empty: Doc = _Empty()
+
+
+# Haskell's version relies on laziness to lay out only as much of each
+#  alternative as it needs to, so the fields of a reduced document (one
+#  without _Beside or _Above, which is what everything below works on) are
+#  _Laters. _force gets the document that one stands for.
+
+
+class _Later:
+    """A document that isn't computed until it's needed, and then only once."""
+
+    def __init__(self, thunk: () -> T.Any) -> None:
+        self.thunk = thunk  # NOQA (initialization)
+
+    @_cached_property
+    def value(self) -> T.Any = self.thunk()
+
+
+def _force(d: T.Any) -> Doc = _force(d.value) if d `isinstance` _Later else d
+
+
+# Building documents:
+
+
+def isEmpty(d: Doc) -> bool =
+    """
+    isEmpty :: Doc -> Bool
+    """
+    d `isinstance` _Empty
+
+
+def sizedText(size: int, s: str) -> Doc =
+    """
+    sizedText :: Int -> String -> Doc
+    -- text that counts as size characters wide
+    """
+    _TextBeside(Str(s), size, empty)
+
+
+def text(s: str) -> Doc =
+    """
+    text :: String -> Doc
+    -- s should be on one line
+    """
+    sizedText(len(s), s)
+
+
+def ptext(s: str) -> Doc =
+    """
+    ptext :: String -> Doc
+    """
+    _TextBeside(PStr(s), len(s), empty)
+
+
+def zeroWidthText(s: str) -> Doc =
+    """
+    zeroWidthText :: String -> Doc
+    -- text that doesn't count towards the width, like an HTML tag
+    """
+    sizedText(0, s)
+
+
+def char(c: str) -> Doc =
+    """
+    char :: Char -> Doc
+    """
+    _TextBeside(Chr(c), 1, empty)
+
+
+semi: Doc = char(";")
+comma: Doc = char(",")
+colon: Doc = char(":")
+space: Doc = char(" ")
+equals: Doc = char("=")
+lparen: Doc = char("(")
+rparen: Doc = char(")")
+lbrack: Doc = char("[")
+rbrack: Doc = char("]")
+lbrace: Doc = char("{")
+rbrace: Doc = char("}")
+
+
+def integer(n: int) -> Doc =
+    """
+    integer :: Integer -> Doc
+    """
+    text(str(n))
+
+
+int_ = integer
+
+
+def double(x: float) -> Doc =
+    """
+    double :: Double -> Doc
+    """
+    text(show(float(x)))
+
+
+float_ = double
+
+
+def rational(r: _Fraction) -> Doc =
+    """
+    rational :: Rational -> Doc
+    """
+    text(show(r))
+
+
+def parens(d: Doc) -> Doc =
+    """
+    parens :: Doc -> Doc
+    """
+    lparen <> d <> rparen
+
+
+def brackets(d: Doc) -> Doc =
+    """
+    brackets :: Doc -> Doc
+    """
+    lbrack <> d <> rbrack
+
+
+def braces(d: Doc) -> Doc =
+    """
+    braces :: Doc -> Doc
+    """
+    lbrace <> d <> rbrace
+
+
+def quotes(d: Doc) -> Doc =
+    """
+    quotes :: Doc -> Doc
+    -- in single quotes
+    """
+    char("'") <> d <> char("'")
+
+
+def doubleQuotes(d: Doc) -> Doc =
+    """
+    doubleQuotes :: Doc -> Doc
+    """
+    char('"') <> d <> char('"')
+
+
+def _maybe_wrap(wrap: Doc -> Doc, cond: bool, d: Doc) -> Doc =
+    wrap(d) if cond else d
+
+
+#: maybeParens :: Bool -> Doc -> Doc
+#: -- parens, if the condition is true
+maybeParens: (bool, Doc) -> Doc = _maybe_wrap$(parens)
+maybeBrackets: (bool, Doc) -> Doc = _maybe_wrap$(brackets)
+maybeBraces: (bool, Doc) -> Doc = _maybe_wrap$(braces)
+maybeQuotes: (bool, Doc) -> Doc = _maybe_wrap$(quotes)
+maybeDoubleQuotes: (bool, Doc) -> Doc = _maybe_wrap$(doubleQuotes)
+
+
+# Combining documents:
+
+
+def _beside_(p: Doc, spaced: bool, q: Doc) -> Doc =
+    p if isEmpty(q) else q if isEmpty(p) else _Beside(p, spaced, q)
+
+
+def _above_(p: Doc, no_overlap: bool, q: Doc) -> Doc =
+    p if isEmpty(q) else q if isEmpty(p) else _Above(p, no_overlap, q)
+
+
+operator <+>
+operator $$
+operator $+$
+
+
+def (p: Doc) <+> (q: Doc) -> Doc =
+    """
+    (<+>) :: Doc -> Doc -> Doc
+    -- side by side, with a space between them if neither is empty
+    """
+    _beside_(p, True, q)
+
+
+def (p: Doc) $$ (q: Doc) -> Doc =
+    """
+    ($$) :: Doc -> Doc -> Doc
+    -- p above q, except that q goes on p's last line if it's indented past the
+    --  end of it: text("hi") $$ nest(5, text("there")) is "hi   there"
+    """
+    _above_(p, False, q)
+
+
+def (p: Doc) $+$ (q: Doc) -> Doc =
+    """
+    ($+$) :: Doc -> Doc -> Doc
+    -- p above q, which always starts on a new line
+    """
+    _above_(p, True, q)
+
+
+def _fold(join: (Doc, bool, Doc) -> Doc, flag: bool, ds: Doc$[]) -> Doc =
+    reduce((acc, d) => join(d, flag, acc), reversed(list(ds)), empty)
+
+
+def hcat(ds: Doc$[]) -> Doc =
+    """
+    hcat :: [Doc] -> Doc
+    -- a list version of <>
+    """
+    _fold(_beside_, False, ds)
+
+
+def hsep(ds: Doc$[]) -> Doc =
+    """
+    hsep :: [Doc] -> Doc
+    -- a list version of <+>
+    """
+    _fold(_beside_, True, ds)
+
+
+def vcat(ds: Doc$[]) -> Doc =
+    """
+    vcat :: [Doc] -> Doc
+    -- a list version of $$
+    """
+    _fold(_above_, False, ds)
+
+
+def nest(k: int, d: Doc) -> Doc =
+    """
+    nest :: Int -> Doc -> Doc
+    -- indents d by k more spaces (which can be negative)
+    """
+    _mk_nest(k, _reduce(d))
+
+
+def hang(d1: Doc, n: int, d2: Doc) -> Doc =
+    """
+    hang :: Doc -> Int -> Doc -> Doc
+    -- d1, and d2 beside it or, if that doesn't fit, below it, indented by n
+    """
+    sep([d1, nest(n, d2)])
+
+
+def punctuate(p: Doc, ds: Doc$[]) -> T.List[Doc] =
+    """
+    punctuate :: Doc -> [Doc] -> [Doc]
+    -- adds p after every document except for the last one
+    """
+    [d <> p for d in docs[:-1]] + docs[-1:] where:
+        docs = list(ds)
+
+
+def sep(ds: Doc$[]) -> Doc =
+    """
+    sep :: [Doc] -> Doc
+    -- hsep if it fits, or else vcat
+    """
+    _sep_x(True, tuple(ds))
+
+
+def cat(ds: Doc$[]) -> Doc =
+    """
+    cat :: [Doc] -> Doc
+    -- hcat if it fits, or else vcat
+    """
+    _sep_x(False, tuple(ds))
+
+
+def fsep(ds: Doc$[]) -> Doc =
+    """
+    fsep :: [Doc] -> Doc
+    -- as many documents as fit on each line, like words in a paragraph
+    """
+    _fill(True, tuple(ds))
+
+
+def fcat(ds: Doc$[]) -> Doc =
+    """
+    fcat :: [Doc] -> Doc
+    -- fsep, without the spaces
+    """
+    _fill(False, tuple(ds))
+
+
+# Reducing documents, so that they start with either _Empty, _NoDoc, or the
+#  first line's text (perhaps inside a _Nest or a _Union). These follow the
+#  Haskell source, where the invariants that they rely on are written down.
+#  An argument that's annotated as a Doc has been forced.
+
+
+def _reduce(d: T.Any) -> Doc =
+    """reduceDoc: gets rid of the _Beside or _Above at the start of a document."""
+    _reduced(_force(d))
+
+
+case def _reduced:
+    type(d: Doc) -> Doc
+    case(_Beside(p, g, q)) = _beside(p, g, _Later(=> _reduce(q)))
+    case(_Above(p, g, q)) = _above(p, g, _Later(=> _reduce(q)))
+    case(d) = d
+
+
+reduceDoc = _reduce
+
+
+case def _mk_nest:
+    type(k: int, d: Doc) -> Doc
+    case(k, _Nest(k1, p)) = _mk_nest(k + k1, _force(p))
+    case(_, d if d `isinstance` (_NoDoc, _Empty)) = d
+    case(0, d) = d
+    case(k, d) = _Nest(k, d)
+
+
+def _mk_union(p: Doc, q: T.Any) -> Doc =
+    p if isEmpty(p) else _Union(p, q)
+
+
+case def _above:
+    """p above q (which is reduced, but maybe not forced)."""
+    type(p: Doc, g: bool, q: T.Any) -> Doc
+    case(_Above(p, g1, q1), g2, q2) = _above(p, g1, _Later(=> _above(q1, g2, q2)))
+    case(p, g, q) = _above_nest(_reduce(p), g, 0, q)
+
+
+case def _above_nest:
+    """p above nest(k, q)."""
+    type(p: Doc, g: bool, k: int, q: T.Any) -> Doc
+    case(p `isinstance` _NoDoc, _, _, _) = p
+    case(_Union(p1, p2), g, k, q) = _Union(
+        _Later(=> _above_nest(_force(p1), g, k, q)), _Later(=> _above_nest(_force(p2), g, k, q))
+    )
+    case(_Empty(), _, k, q) = _mk_nest(k, _force(q))
+    case(_Nest(k1, p), g, k, q) = _Nest(k1, _Later(=> _above_nest(_force(p), g, k - k1, q)))
+    case(_NilAbove(p), g, k, q) = _NilAbove(_Later(=> _above_nest(_force(p), g, k, q)))
+    case(_TextBeside(s, size, p), g, k, q) = _TextBeside(s, size, _Later(=> _above_rest(_force(p), g, k - size, q)))
+    case(p `isinstance` (_Beside, _Above), g, k, q) = _above_nest(_reduce(p), g, k, q)
+
+
+case def _above_rest:
+    type(p: Doc, g: bool, k: int, q: T.Any) -> Doc
+    case(_Empty(), g, k, q) = _nil_above_nest(g, k, _force(q))
+    case(p, g, k, q) = _above_nest(p, g, k, q)
+
+
+case def _nil_above_nest:
+    """nest(k, q), after the end of a line (which it can go on, if it's to the right of it and not g)."""
+    type(g: bool, k: int, q: Doc) -> Doc
+    case(_, _, q `isinstance` _Empty) = q
+    case(g, k, _Nest(k1, q)) = _nil_above_nest(g, k + k1, _force(q))
+    case(False, k, q if k > 0) = _TextBeside(Str(" " * k), k, q)
+    case(_, k, q) = _NilAbove(_mk_nest(k, q))
+
+
+case def _beside:
+    """p beside q (which is reduced, but maybe not forced), with a space between them if g."""
+    type(p: Doc, g: bool, q: T.Any) -> Doc
+    case(p `isinstance` _NoDoc, _, _) = p
+    case(_Union(p1, p2), g, q) = _Union(_Later(=> _beside(_force(p1), g, q)), _Later(=> _beside(_force(p2), g, q)))
+    case(_Empty(), _, q) = _force(q)
+    case(_Nest(k, p), g, q) = _Nest(k, _Later(=> _beside(_force(p), g, q)))
+    case(_Beside(p1, g1, q1), g2, q2 if g1 == g2) = _beside(p1, g1, _Later(=> _beside(q1, g2, q2)))
+    case(_NilAbove(p), g, q) = _NilAbove(_Later(=> _beside(_force(p), g, q)))
+    case(_TextBeside(s, size, p), g, q) = _TextBeside(s, size, _Later(=> _beside_rest(_force(p), g, q)))
+    case(p `isinstance` (_Beside, _Above), g, q) = _beside(_reduce(p), g, q)
+
+
+case def _beside_rest:
+    type(p: Doc, g: bool, q: T.Any) -> Doc
+    case(_Empty(), g, q) = _nil_beside(g, _force(q))
+    case(p, g, q) = _beside(p, g, q)
+
+
+case def _nil_beside:
+    """q, after some text on the same line."""
+    type(g: bool, q: Doc) -> Doc
+    case(_, q `isinstance` _Empty) = q
+    case(g, _Nest(_, q)) = _nil_beside(g, _force(q))
+    case(True, q) = _TextBeside(Chr(" "), 1, q)
+    case(_, q) = q
+
+
+type _Docs = T.Tuple[Doc, ...]
+
+
+def _sep_x(g: bool, ds: _Docs) -> Doc =
+    _sep1(g, _reduce(ds[0]), 0, ds[1:]) if ds else empty
+
+
+def _vcat_later(ds: _Docs) -> _Later = _Later(=> _reduce(vcat(ds)))
+
+
+case def _sep1:
+    """sep of p and nest(k, d) for every d in ds."""
+    type(g: bool, p: Doc, k: int, ds: _Docs) -> Doc
+    case(_, p `isinstance` _NoDoc, _, _) = p
+    case(g, _Union(p, q), k, ds) = _Union(
+        _Later(=> _sep1(g, _force(p), k, ds)), _Later(=> _above_nest(_force(q), False, k, _vcat_later(ds)))
+    )
+    case(g, _Empty(), k, ds) = _mk_nest(k, _sep_x(g, ds))
+    case(g, _Nest(n, p), k, ds) = _Nest(n, _Later(=> _sep1(g, _force(p), k - n, ds)))
+    case(_, _NilAbove(p), k, ds) = _NilAbove(_Later(=> _above_nest(_force(p), False, k, _vcat_later(ds))))
+    case(g, _TextBeside(s, size, p), k, ds) = _TextBeside(s, size, _Later(=> _sep_nb(g, _force(p), k - size, ds)))
+    case(g, p `isinstance` (_Beside, _Above), k, ds) = _sep1(g, _reduce(p), k, ds)
+
+
+case def _sep_nb:
+    """_sep1, after some text."""
+    type(g: bool, p: Doc, k: int, ds: _Docs) -> Doc
+    case(g, _Nest(_, p), k, ds) = _sep_nb(g, _force(p), k, ds)
+    case(g, _Empty(), k, ds) = _mk_union(
+        _one_liner(_nil_beside(g, _reduce(hsep(ds) if g else hcat(ds)))),
+        _Later(=> _nil_above_nest(False, k, _reduce(vcat(ds)))),
+    )
+    case(g, p, k, ds) = _sep1(g, p, k, ds)
+
+
+def _fill(g: bool, ds: _Docs) -> Doc =
+    _fill1(g, _reduce(ds[0]), 0, ds[1:]) if ds else empty
+
+
+def _fill_later(g: bool, ds: _Docs) -> _Later = _Later(=> _fill(g, ds))
+
+
+case def _fill1:
+    """fsep (or fcat) of p and nest(k, d) for every d in ds."""
+    type(g: bool, p: Doc, k: int, ds: _Docs) -> Doc
+    case(_, p `isinstance` _NoDoc, _, _) = p
+    case(g, _Union(p, q), k, ds) = _Union(
+        _Later(=> _fill1(g, _force(p), k, ds)), _Later(=> _above_nest(_force(q), False, k, _fill_later(g, ds)))
+    )
+    case(g, _Empty(), k, ds) = _mk_nest(k, _fill(g, ds))
+    case(g, _Nest(n, p), k, ds) = _Nest(n, _Later(=> _fill1(g, _force(p), k - n, ds)))
+    case(g, _NilAbove(p), k, ds) = _NilAbove(_Later(=> _above_nest(_force(p), False, k, _fill_later(g, ds))))
+    case(g, _TextBeside(s, size, p), k, ds) = _TextBeside(s, size, _Later(=> _fill_nb(g, _force(p), k - size, ds)))
+    case(g, p `isinstance` (_Beside, _Above), k, ds) = _fill1(g, _reduce(p), k, ds)
+
+
+case def _fill_nb:
+    """_fill1, after some text."""
+    type(g: bool, p: Doc, k: int, ds: _Docs) -> Doc
+    case(g, _Nest(_, p), k, ds) = _fill_nb(g, _force(p), k, ds)
+    case(_, p `isinstance` _Empty, _, ()) = p
+    case(g, p `isinstance` _Empty, k, (_Empty(),) + ds) = _fill_nb(g, p, k, ds)
+    case(g, _Empty(), k, ds) = _mk_union(
+        _nil_beside(g, _fill1(g, _elide_nest(_one_liner(_reduce(ds[0]))), k - 1 if g else k, ds[1:])),
+        _Later(=> _nil_above_nest(False, k, _fill(g, ds))),
+    )
+    case(g, p, k, ds) = _fill1(g, p, k, ds)
+
+
+case def _elide_nest:
+    type(d: Doc) -> Doc
+    case(_Nest(_, d)) = _force(d)
+    case(d) = d
+
+
+case def _one_liner:
+    """Only the layouts of a document that are on one line."""
+    type(d: Doc) -> Doc
+    case(_NilAbove(_)) = _NoDoc()
+    case(_TextBeside(s, size, p)) = _TextBeside(s, size, _Later(=> _one_liner(_force(p))))
+    case(_Nest(k, p)) = _Nest(k, _Later(=> _one_liner(_force(p))))
+    case(_Union(p, _)) = _one_liner(_force(p))
+    case(d) = d
+
+
+# Choosing a layout. _best gets rid of the _Unions, by picking the first
+#  layout if its first line fits. width is how much space is left, and used is
+#  how much of it the text on this line so far takes up (or None at the start
+#  of a line).
+
+
+case def _best:
+    type(ribbon: int, width: float, used: int?, d: Doc) -> Doc
+    case(r, w, used, _NilAbove(p)) = _NilAbove(_Later(=> _best(r, w - (used ?? 0), None, _force(p))))
+    case(r, w, used, _TextBeside(s, size, p)) =
+        _TextBeside(s, size, _Later(=> _best(r, w, (used ?? 0) + size, _force(p))))
+    case(r, w, None, _Nest(k, p)) = _Nest(k, _Later(=> _best(r, w - k, None, _force(p))))
+    case(r, w, used, _Nest(_, p)) = _best(r, w, used, _force(p))
+    case(r, w, used, _Union(p, q)) =
+        wide if _fits(min(w, r) - (used ?? 0), wide) else _best(r, w, used, _force(q)) where:
+            wide = _best(r, w, used, _force(p))
+    case(_, _, _, d) = d
+
+
+case def _fits:
+    """Whether the first line of a document fits in n characters."""
+    type(n: float, d: Doc) -> bool
+    case(n, d if n < 0 or d `isinstance` _NoDoc) = False
+    case(n, _TextBeside(_, size, p)) = _fits(n - size, _force(p))
+    case(_, _) = True
+
+
+case def _non_empty_set:
+    """Whether a document has any layouts."""
+    type(d: Doc) -> bool
+    case(_NoDoc()) = False
+    case(_TextBeside(_, _, p)) = _non_empty_set(_force(p))
+    case(_Nest(_, p)) = _non_empty_set(_force(p))
+    case(_) = True
+
+
+# Rendering:
+
+
+union Mode:
+    """
+    data Mode = PageMode | ZigZagMode | LeftMode | OneLineMode
+    -- how to lay out a document: PageMode is the normal way, ZigZagMode moves
+    --  text that's indented too far back to the left, between lines of
+    --  slashes, LeftMode leaves out all indentation, and OneLineMode puts
+    --  everything on one line
+    """
+    data PageMode()
+    data ZigZagMode()
+    data LeftMode()
+    data OneLineMode()
+
+
+deriving("Enum", "Bounded", "Read")(Mode)
+
+
+data Style(mode: Mode = PageMode(), lineLength: int = 100, ribbonsPerLine: float = 1.5):
+    """
+    data Style = Style {mode :: Mode, lineLength :: Int, ribbonsPerLine :: Float}
+    -- ribbonsPerLine is the ratio of lineLength to how much of it can be text
+    --  rather than indentation
+    """
+
+
+mode = .mode
+lineLength = .lineLength
+ribbonsPerLine = .ribbonsPerLine
+
+#: style :: Style
+#: -- PageMode, with lines of 100 characters and 1.5 ribbons on each
+style: Style = Style()
+
+
+type _Pieces = T.Any  # a linked list, (last piece, the ones before it) or None
+
+
+def _lay_easily(newline: TextDetails, one_line: bool, d: Doc, done: _Pieces) -> _Pieces:
+    """Adds the pieces of a document's simplest layout, without any indentation, to done."""
+    match d:
+        case _Union(p, q):
+            # (on one line, the last layout is the one with the fewest spaces in it)
+            choice = q if one_line or not _non_empty_set(_force(p)) else p
+            return _lay_easily(newline, one_line, _force(choice), done)
+        case _Nest(_, p):
+            return _lay_easily(newline, one_line, _force(p), done)
+        case _NilAbove(p):
+            return _lay_easily(newline, one_line, _force(p), (newline, done))
+        case _TextBeside(s, _, p):
+            return _lay_easily(newline, one_line, _force(p), (s, done))
+        case _:
+            return done
+
+
+_newline = Chr("\n")
+
+
+def _lay(zigzag: (int; int)?, k: int, starting: bool, d: Doc, done: _Pieces) -> _Pieces:
+    """
+    Adds the pieces of a document that _best has chosen a layout for to
+    done. k is the indentation at the start of a line, and otherwise the
+    column. zigzag is when to shift the text to the left, and how far.
+    """
+    match d:
+        case _Nest(k1, p):
+            return _lay(zigzag, k + k1 if starting else k, starting, _force(p), done)
+        case _NilAbove(p):
+            return _lay(zigzag, k, True, _force(p), (_newline, done))
+        case _TextBeside(s, size, p) if not starting:
+            return _lay(zigzag, k + size, False, _force(p), (s, done))
+        case _TextBeside(s, size, p) if zigzag is not None and k >= zigzag[0]:
+            return _lay(
+                zigzag, k - zigzag[1] + size, False, _force(p), _zigzag("/", zigzag[1], k - zigzag[1], s, done)
+            )
+        case _TextBeside(s, size, p) if zigzag is not None and k < 0:
+            return _lay(
+                zigzag, k + zigzag[1] + size, False, _force(p), _zigzag("\\", zigzag[1], k + zigzag[1], s, done)
+            )
+        case _TextBeside(s, size, p):
+            return _lay(zigzag, k + size, False, _force(p), (s, (Str(" " * k), done)))
+        case _:
+            return done
+
+
+def _zigzag(slash: str, shift: int, k: int, s: TextDetails, done: _Pieces) -> _Pieces =
+    (s, (Str(" " * k), (_newline, (Str(slash * shift), (_newline, done)))))
+
+
+case def _pieces:
+    """The pieces of a document's layout, last to first."""
+    type(m: Mode, line: int, ribbons: float, d: Doc) -> _Pieces
+    case(OneLineMode(), _, _, d) = _lay_easily(Chr(" "), True, _reduce(d), None)
+    case(LeftMode(), _, _, d) = _lay_easily(_newline, False, _reduce(d), None)
+    case(m, line, ribbons, d) = _lay(zigzag, 0, True, _best(ribbon, width, None, _reduce(d)), None) where:
+        ribbon = round(line / ribbons)
+        zigzag = (line - ribbon, (line - ribbon) // 2) if m `isinstance` ZigZagMode else None
+        width = line if zigzag is None else float("inf")
+
+
+def fullRender[A](
+    mode: Mode, lineLength: int, ribbonsPerLine: float, txt: (TextDetails, A) -> A, end: A, d: Doc
+) -> A =
+    """
+    fullRender :: Mode -> Int -> Float -> (TextDetails -> a -> a) -> a -> Doc -> a
+    -- a right fold with txt over the pieces of the output, starting from end
+    """
+    reduce((acc, piece) => txt(piece, acc), unfold(ident, _pieces(mode, lineLength, ribbonsPerLine, d)), end)
+
+
+def renderStyle(style: Style, d: Doc) -> str =
+    """
+    renderStyle :: Style -> Doc -> String
+    """
+    "".join(piece[0] for piece in list(unfold(ident, pieces))[::-1]) where:
+        pieces = _pieces(style.mode, style.lineLength, style.ribbonsPerLine, d)
+
+
+def render(d: Doc) -> str =
+    """
+    render :: Doc -> String
+    -- renderStyle(style, d)
+    """
+    renderStyle(style, d)
+
+
+def \first(p: Doc, q: Doc) -> Doc =
+    """
+    first :: Doc -> Doc -> Doc
+    -- p, if it has any layouts, or else q
+    """
+    p if _non_empty_set(_reduce(p)) else q
+
+
+__all__ = [
+    "Doc",
+    "TextDetails",
+    "Chr",
+    "Str",
+    "PStr",
+    "char",
+    "text",
+    "ptext",
+    "sizedText",
+    "zeroWidthText",
+    "int_",
+    "integer",
+    "float_",
+    "double",
+    "rational",
+    "semi",
+    "comma",
+    "colon",
+    "space",
+    "equals",
+    "lparen",
+    "rparen",
+    "lbrack",
+    "rbrack",
+    "lbrace",
+    "rbrace",
+    "parens",
+    "brackets",
+    "braces",
+    "quotes",
+    "doubleQuotes",
+    "maybeParens",
+    "maybeBrackets",
+    "maybeBraces",
+    "maybeQuotes",
+    "maybeDoubleQuotes",
+    "empty",
+    (<>).__name__,
+    (<+>).__name__,
+    "hcat",
+    "hsep",
+    ($$).__name__,
+    ($+$).__name__,
+    "vcat",
+    "sep",
+    "cat",
+    "fsep",
+    "fcat",
+    "nest",
+    "hang",
+    "punctuate",
+    "isEmpty",
+    "first",
+    "reduceDoc",
+    "render",
+    "Style",
+    "mode",
+    "lineLength",
+    "ribbonsPerLine",
+    "style",
+    "renderStyle",
+    "Mode",
+    "PageMode",
+    "ZigZagMode",
+    "LeftMode",
+    "OneLineMode",
+    "fullRender",
+]

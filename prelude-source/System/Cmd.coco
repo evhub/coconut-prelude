@@ -1,0 +1,12 @@
+"""
+System.Cmd: running commands (deprecated in Haskell in favour of
+System.Process).
+"""
+
+from prelude.System.Process import system, rawSystem  # NOQA (re-exported)
+
+
+__all__ = [
+    "system",
+    "rawSystem",
+]

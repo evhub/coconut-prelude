@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85b9d628
+# __coconut_hash__ = 0x850179cd
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Text/Parsec/Language.coco by the Coconut compiler; edit that file rather than this one.
@@ -198,4 +198,21 @@ haskellDef: LanguageDef = haskell98Def._replace(identLetter=(_alt)(_ident_letter
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
 
 
-__all__ = ["LanguageDef", "GenLanguageDef", "emptyDef", "haskellStyle", "javaStyle", "haskell98Def", "haskellDef"]  #103 (line in Coconut source)
+#: mondrianDef :: LanguageDef st
+mondrianDef: LanguageDef = javaStyle._replace(reservedNames=("case", "class", "default", "extends", "import", "in", "infix", "instance", "let", "new", "of", "package"), caseSensitive=True)  #104 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #104 (line in Coconut source)
+
+from prelude.Text.Parsec.Token import GenTokenParser  # NOQA (it needs LanguageDef)  #111 (line in Coconut source)
+from prelude.Text.Parsec.Token import makeTokenParser  # NOQA (it needs LanguageDef)  #111 (line in Coconut source)
+
+#: haskell :: TokenParser st
+#: -- a lexer for Haskell
+haskell: GenTokenParser = makeTokenParser(haskellDef)  #115 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #115 (line in Coconut source)
+
+#: mondrian :: TokenParser st
+mondrian: GenTokenParser = makeTokenParser(mondrianDef)  #118 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #118 (line in Coconut source)
+
+
+__all__ = ["LanguageDef", "GenLanguageDef", "emptyDef", "haskellStyle", "javaStyle", "haskell98Def", "haskellDef", "mondrianDef", "haskell", "mondrian"]  #121 (line in Coconut source)

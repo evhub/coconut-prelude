@@ -100,6 +100,24 @@ haskellDef: LanguageDef = haskell98Def._replace(
 )
 
 
+#: mondrianDef :: LanguageDef st
+mondrianDef: LanguageDef = javaStyle._replace(
+    reservedNames=(
+        "case", "class", "default", "extends", "import", "in", "infix", "instance", "let", "new", "of", "package"
+    ),
+    caseSensitive=True,
+)
+
+from prelude.Text.Parsec.Token import GenTokenParser, makeTokenParser  # NOQA (it needs LanguageDef)
+
+#: haskell :: TokenParser st
+#: -- a lexer for Haskell
+haskell: GenTokenParser = makeTokenParser(haskellDef)
+
+#: mondrian :: TokenParser st
+mondrian: GenTokenParser = makeTokenParser(mondrianDef)
+
+
 __all__ = [
     "LanguageDef",
     "GenLanguageDef",
@@ -108,4 +126,7 @@ __all__ = [
     "javaStyle",
     "haskell98Def",
     "haskellDef",
+    "mondrianDef",
+    "haskell",
+    "mondrian",
 ]

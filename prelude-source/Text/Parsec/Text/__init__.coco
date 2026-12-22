@@ -1,0 +1,16 @@
+"""
+Text.Parsec.Text: parsers of Texts (which are strs).
+"""
+
+from prelude.Text.Parsec import (
+    Parser,
+    GenParser,
+    parseFromFile,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "Parser",
+    "GenParser",
+    "parseFromFile",
+]

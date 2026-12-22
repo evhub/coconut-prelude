@@ -1,0 +1,7 @@
+"""
+Text.Parsec.ByteString.Lazy: the same as Text.Parsec.ByteString (a lazy
+ByteString is bytes too).
+"""
+
+from prelude.Text.Parsec.ByteString import *  # NOQA (re-exported)
+from prelude.Text.Parsec.ByteString import __all__  # NOQA (re-exported)

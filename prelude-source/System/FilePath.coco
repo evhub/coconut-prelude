@@ -7,9 +7,11 @@ operators </> and <.> (from prelude.System.FilePath import operator </>).
 """
 
 import typing as T
+import os as _os
 import os.path as _path
 import re as _re
 
+from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, Nothing
 
 
@@ -35,12 +37,83 @@ def isPathSeparator(c: str) -> bool =
     c in pathSeparators
 
 
+def isSearchPathSeparator(c: str) -> bool =
+    """
+    isSearchPathSeparator :: Char -> Bool
+    """
+    c == searchPathSeparator
+
+
+def isExtSeparator(c: str) -> bool =
+    """
+    isExtSeparator :: Char -> Bool
+    """
+    c == extSeparator
+
+
 def splitSearchPath(s: str) -> T.List[str] =
     """
     splitSearchPath :: String -> [FilePath]
     -- splits a PATH-style list (blank entries mean the current directory)
     """
     [p or "." for p in s.split(searchPathSeparator)]
+
+
+#: getSearchPath :: IO [FilePath]
+#: -- the directories in the PATH environment variable
+getSearchPath: IO[T.List[str]] = IO(() => splitSearchPath(_os.environ.get("PATH", "")))
+
+
+# Drives (on POSIX, the only one is /):
+
+
+def splitDrive(p: str) -> (str; str) =
+    """
+    splitDrive :: FilePath -> (FilePath, FilePath)
+    -- splitDrive("/test") == ("/", "test") on POSIX, and
+    --  splitDrive("c:/file") == ("c:/", "file") on Windows
+    """
+    (p[:end], p[end:]) where:
+        drive, rest = _path.splitdrive(p)
+        end = len(p) - len(rest.lstrip(pathSeparators)) if drive or _os.name != "nt" else 0
+
+
+def takeDrive(p: str) -> str =
+    """
+    takeDrive :: FilePath -> FilePath
+    """
+    splitDrive(p)[0]
+
+
+def dropDrive(p: str) -> str =
+    """
+    dropDrive :: FilePath -> FilePath
+    """
+    splitDrive(p)[1]
+
+
+def hasDrive(p: str) -> bool =
+    """
+    hasDrive :: FilePath -> Bool
+    """
+    bool(takeDrive(p))
+
+
+def isDrive(p: str) -> bool =
+    """
+    isDrive :: FilePath -> Bool
+    -- whether p is just a drive
+    """
+    bool(p) and not dropDrive(p)
+
+
+def joinDrive(drive: str, p: str) -> str =
+    """
+    joinDrive :: FilePath -> FilePath -> FilePath
+    """
+    drive + p if not (drive and p) or isPathSeparator(drive[-1]) or (_os.name == "nt" and drive[1:] == ":") else (
+        drive + pathSeparator + p
+    )
 
 
 # Extensions:
@@ -136,7 +209,24 @@ def dropExtensions(p: str) -> str =
     splitExtensions(p)[0]
 
 
+def replaceExtensions(p: str, ext: str) -> str =
+    """
+    replaceExtensions :: FilePath -> String -> FilePath
+    -- replaceExtensions("file.fred.bob", "txt") == "file.txt"
+    """
+    addExtension(dropExtensions(p), ext)
+
+
 operator <.>
+operator -<.>
+
+
+def (p: str) -<.> (ext: str) -> str =
+    """
+    (-<.>) :: FilePath -> String -> FilePath
+    -- replaceExtension
+    """
+    replaceExtension(p, ext)
 
 
 def (p: str) <.> (ext: str) -> str =
@@ -335,6 +425,13 @@ def isValid(p: str) -> bool =
     bool(p) and "\0" not in p
 
 
+def makeValid(p: str) -> str =
+    """
+    makeValid :: FilePath -> FilePath
+    """
+    p.replace("\0", "_") or "_"
+
+
 __all__ = [
     "FilePath",
     "pathSeparator",
@@ -377,4 +474,16 @@ __all__ = [
     "dropTrailingPathSeparator",
     "equalFilePath",
     "isValid",
+    "isSearchPathSeparator",
+    "isExtSeparator",
+    "getSearchPath",
+    "splitDrive",
+    "joinDrive",
+    "takeDrive",
+    "dropDrive",
+    "hasDrive",
+    "isDrive",
+    "replaceExtensions",
+    (-<.>).__name__,
+    "makeValid",
 ]

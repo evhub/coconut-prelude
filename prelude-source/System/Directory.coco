@@ -14,7 +14,8 @@ import datetime as _datetime
 from prelude.base.classes import \fmap, seqM
 from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.base.io import IO, unIO
-from prelude.System.FilePath import makeRelative
+from prelude.System.FilePath import makeRelative, getSearchPath, splitSearchPath
+from prelude.util import deriving
 from prelude.Control.Exception import bracket
 
 
@@ -127,6 +128,13 @@ def createDirectoryLink(target: str, link: str) -> IO[Unit] =
 # Listing and the current directory:
 
 
+def removeDirectoryLink(path: str) -> IO[Unit] =
+    """
+    removeDirectoryLink :: FilePath -> IO ()
+    """
+    removeDirectory(path) if _os.name == "nt" else removeFile(path)
+
+
 def listDirectory(path: str) -> IO[T.List[str]] =
     """
     listDirectory :: FilePath -> IO [FilePath]
@@ -179,6 +187,91 @@ def getAppUserDataDirectory(app: str) -> IO[str] =
             _os.environ["APPDATA"], app
         ) if _os.name == "nt" and "APPDATA" in _os.environ else _os.path.join(_os.path.expanduser("~"), "." + app)
     )
+
+
+union XdgDirectory:
+    """
+    data XdgDirectory = XdgData | XdgConfig | XdgCache | XdgState
+    -- directories for an application's files: data (like /usr/share, but for
+    --  one user), configuration, a cache, and state (like logs and history)
+    """
+    data XdgData()
+    data XdgConfig()
+    data XdgCache()
+    data XdgState()
+
+
+union XdgDirectoryList:
+    """
+    data XdgDirectoryList = XdgDataDirs | XdgConfigDirs
+    -- the directories to search for data and configuration files, after the
+    --  user's own
+    """
+    data XdgDataDirs()
+    data XdgConfigDirs()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(XdgDirectory)
+deriving("Ord", "Enum", "Bounded", "Read")(XdgDirectoryList)
+
+
+case def _xdg_place:
+    """The variable that sets a directory, and where it is by default on POSIX and (under which variable) on Windows."""
+    type(kind: XdgDirectory) -> (str; str; (str; str))
+    case(XdgData()) = ("XDG_DATA_HOME", ".local/share", ("APPDATA", ""))
+    case(XdgConfig()) = ("XDG_CONFIG_HOME", ".config", ("APPDATA", ""))
+    case(XdgCache()) = ("XDG_CACHE_HOME", ".cache", ("LOCALAPPDATA", "cache"))
+    case(XdgState()) = ("XDG_STATE_HOME", ".local/state", ("LOCALAPPDATA", ""))
+
+
+def _absolute_or(path: str, default: str) -> str =
+    # (the specification says to ignore relative paths)
+    path if _os.path.isabs(path) else default
+
+
+def _xdg_directory(kind: XdgDirectory, path: str) -> str =
+    (_os.path.join(base, path) if path else base) where:
+        var, posix, (windows_var, windows) = _xdg_place(kind)
+        default = _os.path.join(
+            _os.path.expanduser("~"), posix
+        ) if _os.name != "nt" else _os.path.join(_os.environ.get(windows_var, _os.path.expanduser("~")), windows)
+        base = _absolute_or(_os.environ.get(var, ""), default)
+
+
+def getXdgDirectory(kind: XdgDirectory, path: str) -> IO[str] =
+    """
+    getXdgDirectory :: XdgDirectory -> FilePath -> IO FilePath
+    -- path (usually an application's name) in one of the XDG directories,
+    --  e.g. unIO(getXdgDirectory(XdgConfig(), "app")) == "/home/me/.config/app"
+    """
+    IO(() => _xdg_directory(kind, path))
+
+
+case def getXdgDirectoryList:
+    """
+    getXdgDirectoryList :: XdgDirectoryList -> IO [FilePath]
+    """
+    type(kind: XdgDirectoryList) -> IO[T.List[str]]
+    case(XdgDataDirs()) = _xdg_list("XDG_DATA_DIRS", ["/usr/local/share/", "/usr/share/"])
+    case(XdgConfigDirs()) = _xdg_list("XDG_CONFIG_DIRS", ["/etc/xdg"])
+
+
+def _xdg_list(var: str, posix: T.List[str]) -> IO[T.List[str]] =
+    IO(() => (
+        splitSearchPath(_os.environ[var]) if _os.environ.get(var)
+        else posix if _os.name != "nt"
+        else [_os.environ.get("PROGRAMDATA", "C:\\ProgramData")]
+    ))
+
+
+#: getUserDocumentsDirectory :: IO FilePath
+#: -- the home directory, except on Windows
+getUserDocumentsDirectory: IO[str] = IO(
+    () => _os.path.join(_os.path.expanduser("~"), "Documents") if _os.name == "nt" else _os.path.expanduser("~")
+)
+
+#: getExecSearchPath :: IO [FilePath]
+getExecSearchPath: IO[T.List[str]] = getSearchPath
 
 
 # Paths:
@@ -254,6 +347,21 @@ def findExecutable(name: str) -> IO[Maybe[str]] =
     IO(() => _maybe(_shutil.which(name)))
 
 
+def findExecutablesInDirectories(dirs: str$[], name: str) -> IO[T.List[str]] =
+    """
+    findExecutablesInDirectories :: [FilePath] -> String -> IO [FilePath]
+    """
+    IO(() => _find_files(dirs, name + exeExtension, p => _os.access(p, _os.X_OK)))
+
+
+def findExecutables(name: str) -> IO[T.List[str]] =
+    """
+    findExecutables :: String -> IO [FilePath]
+    -- every executable called name in the PATH
+    """
+    getExecSearchPath.__bind__(findExecutablesInDirectories$(?, name))
+
+
 def _find_files(dirs: str$[], name: str, cond: str -> bool) -> T.List[str] =
     [p for p in (_os.path.join(d, name) for d in dirs) if _os.path.isfile(p) and cond(p)]
 
@@ -279,6 +387,13 @@ def findFile(dirs: str$[], name: str) -> IO[Maybe[str]] =
     -- the first dir </> name in dirs that's a file
     """
     findFiles(dirs, name) |> fmap$(fs => Just(fs[0]) if fs else nothing)
+
+
+def findFileWith(cond: str -> IO[bool], dirs: str$[], name: str) -> IO[Maybe[str]] =
+    """
+    findFileWith :: (FilePath -> IO Bool) -> [FilePath] -> String -> IO (Maybe FilePath)
+    """
+    findFilesWith(cond, dirs, name) |> fmap$(fs => Just(fs[0]) if fs else nothing)
 
 
 # Metadata:
@@ -308,6 +423,29 @@ def getAccessTime(path: str) -> IO[_datetime.datetime] =
     getAccessTime :: FilePath -> IO UTCTime
     """
     IO(() => _utc(_os.path.getatime(path)))
+
+
+def _set_times(path: str, atime: _datetime.datetime?, mtime: _datetime.datetime?) -> None =
+    _os.utime(path, ns=(_nanoseconds(atime) ?? now.st_atime_ns, _nanoseconds(mtime) ?? now.st_mtime_ns)) where:
+        now = _os.stat(path)
+
+
+def _nanoseconds(t: _datetime.datetime?) -> int? =
+    None if t is None else (t - _utc(0)) // _datetime.timedelta(microseconds=1) * 1000
+
+
+def setAccessTime(path: str, t: _datetime.datetime) -> IO[Unit] =
+    """
+    setAccessTime :: FilePath -> UTCTime -> IO ()
+    """
+    _unit_io(_set_times, path, t, None)
+
+
+def setModificationTime(path: str, t: _datetime.datetime) -> IO[Unit] =
+    """
+    setModificationTime :: FilePath -> UTCTime -> IO ()
+    """
+    _unit_io(_set_times, path, None, t)
 
 
 data Permissions(readable: bool, writable: bool, executable: bool, searchable: bool):
@@ -388,6 +526,19 @@ def setPermissions(path: str, p: Permissions) -> IO[Unit] =
     _unit_io(_set_permissions, path, p)
 
 
+readable = .readable
+writable = .writable
+executable = .executable
+searchable = .searchable
+
+
+def copyPermissions(source: str, target: str) -> IO[Unit] =
+    """
+    copyPermissions :: FilePath -> FilePath -> IO ()
+    """
+    _unit_io(_shutil.copymode, source, target)
+
+
 __all__ = [
     "createDirectory",
     "createDirectoryIfMissing",
@@ -434,4 +585,27 @@ __all__ = [
     "setOwnerSearchable",
     "getPermissions",
     "setPermissions",
+    "XdgDirectory",
+    "XdgData",
+    "XdgConfig",
+    "XdgCache",
+    "XdgState",
+    "getXdgDirectory",
+    "XdgDirectoryList",
+    "XdgDataDirs",
+    "XdgConfigDirs",
+    "getXdgDirectoryList",
+    "getUserDocumentsDirectory",
+    "getExecSearchPath",
+    "findExecutables",
+    "findExecutablesInDirectories",
+    "findFileWith",
+    "removeDirectoryLink",
+    "readable",
+    "writable",
+    "executable",
+    "searchable",
+    "copyPermissions",
+    "setAccessTime",
+    "setModificationTime",
 ]

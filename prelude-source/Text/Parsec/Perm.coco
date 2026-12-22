@@ -1,0 +1,109 @@
+"""
+Text.Parsec.Perm: parsing things that can come in any order.
+
+    from prelude.Text.Parsec.Perm import permute, operator <$$>, operator <$?>, operator <||>, operator <|?>
+
+    # an optional string of a's, a b, and an optional c, in any order
+    test = permute(((a, b, c) => (a, b, c)) <$?> ("", many1(char("a"))) <||> char("b") <|?> ("_", char("c")))
+    parse(test, "", "caab") == Right((["a", "a"], "b", "c"))
+
+The function takes all of the results as its arguments, in the order that
+the parsers were given in.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Text.Parsec import Parsec, asParsec, choice, parserReturn
+
+
+data PermParser(func: (...) -> T.Any, items: T.Tuple[(Parsec[T.Any]; Maybe[T.Any]), ...]):
+    """
+    data PermParser tok st a
+    -- a function, and the parsers (with their results if they're left out,
+    --  for the ones that can be) that parse its arguments
+    """
+    def __repr__(self) -> str = f"<PermParser of {len(self.items)} parsers>"
+
+
+StreamPermParser = PermParser
+
+
+def permute(perm: PermParser) -> Parsec[T.Any] =
+    """
+    permute :: PermParser tok st a -> GenParser tok st a
+    -- runs perm's parsers in whichever order their input comes in
+    """
+    _permute(perm.func, perm.items, {})
+
+
+def _permute(func: (...) -> T.Any, items: T.Tuple[T.Any, ...], results: T.Dict[int, T.Any]) -> Parsec[T.Any] =
+    choice([p.__bind__(_with_result$(func, items, results, i)) for i, (p, _) in remaining] + finished) where:
+        remaining = [(i, item) for i, item in enumerate(items) if i not in results]
+        # (the results are finished if every parser that hasn't run has a default)
+        finished = [
+            parserReturn(func(*(results[i] if i in results else default.x for i, (_, default) in enumerate(items))))
+        ] if all(default `isinstance` Just for _, (_, default) in remaining) else []
+
+
+def _with_result(func: (...) -> T.Any, items: T.Any, results: T.Dict[int, T.Any], i: int, x: T.Any) -> Parsec[T.Any] =
+    _permute(func, items, results | {i: x})
+
+
+def _add(perm: PermParser, p: Parsec[T.Any], default: Maybe[T.Any]) -> PermParser =
+    perm._replace(items=perm.items + ((asParsec(p), default),))
+
+
+def newperm(func: (...) -> T.Any) -> PermParser =
+    """
+    newperm :: (a -> b) -> PermParser tok st (a -> b)
+    """
+    PermParser(func, ())
+
+
+operator <||>
+operator <$$>
+operator <|?>
+operator <$?>
+
+
+def (perm: PermParser) <||> (p: Parsec[T.Any]) -> PermParser =
+    """
+    (<||>) :: PermParser tok st (a -> b) -> GenParser tok st a -> PermParser tok st b
+    -- adds a parser that has to succeed
+    """
+    _add(perm, p, nothing)
+
+
+def (func: (...) -> T.Any) <$$> (p: Parsec[T.Any]) -> PermParser =
+    """
+    (<$$>) :: (a -> b) -> GenParser tok st a -> PermParser tok st b
+    """
+    newperm(func) <||> p
+
+
+def (perm: PermParser) <|?> (optional: (T.Any; Parsec[T.Any])) -> PermParser =
+    """
+    (<|?>) :: PermParser tok st (a -> b) -> (a, GenParser tok st a) -> PermParser tok st b
+    -- adds a parser that can be left out, with what its result is if it is
+    """
+    _add(perm, optional[1], Just(optional[0]))
+
+
+def (func: (...) -> T.Any) <$?> (optional: (T.Any; Parsec[T.Any])) -> PermParser =
+    """
+    (<$?>) :: (a -> b) -> (a, GenParser tok st a) -> PermParser tok st b
+    """
+    newperm(func) <|?> optional
+
+
+__all__ = [
+    "PermParser",
+    "StreamPermParser",
+    "permute",
+    "newperm",
+    (<||>).__name__,
+    (<$$>).__name__,
+    (<|?>).__name__,
+    (<$?>).__name__,
+]

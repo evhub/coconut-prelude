@@ -1,0 +1,48 @@
+"""
+Text.ParserCombinators.Parsec.Error: Text.Parsec.Error with the names that Parsec 2 used.
+"""
+
+from prelude.Text.Parsec import (
+    Message,
+    SysUnExpect,
+    UnExpect,
+    Expect,
+    Msg,
+    messageString,
+    ParseError,
+    errorPos,
+    errorMessages,
+    errorIsUnknown,
+    showErrorMessages,
+    newErrorMessage,
+    newErrorUnknown,
+    addErrorMessage,
+    setErrorPos,
+    setErrorMessage,
+    mergeError,
+    messageCompare,
+    messageEq,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "Message",
+    "SysUnExpect",
+    "UnExpect",
+    "Expect",
+    "Msg",
+    "messageString",
+    "ParseError",
+    "errorPos",
+    "errorMessages",
+    "errorIsUnknown",
+    "showErrorMessages",
+    "newErrorMessage",
+    "newErrorUnknown",
+    "addErrorMessage",
+    "setErrorPos",
+    "setErrorMessage",
+    "mergeError",
+    "messageCompare",
+    "messageEq",
+]

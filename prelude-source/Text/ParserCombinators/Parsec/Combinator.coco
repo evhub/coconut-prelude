@@ -1,0 +1,6 @@
+"""
+Text.ParserCombinators.Parsec.Combinator: the same as Text.Parsec.Combinator.
+"""
+
+from prelude.Text.Parsec.Combinator import *  # NOQA (re-exported)
+from prelude.Text.Parsec.Combinator import __all__  # NOQA (re-exported)

@@ -1,0 +1,6 @@
+"""
+Text.ParserCombinators.Parsec.Perm: the same as Text.Parsec.Perm.
+"""
+
+from prelude.Text.Parsec.Perm import *  # NOQA (re-exported)
+from prelude.Text.Parsec.Perm import __all__  # NOQA (re-exported)

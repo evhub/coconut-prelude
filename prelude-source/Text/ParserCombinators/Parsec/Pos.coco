@@ -1,0 +1,6 @@
+"""
+Text.ParserCombinators.Parsec.Pos: the same as Text.Parsec.Pos.
+"""
+
+from prelude.Text.Parsec.Pos import *  # NOQA (re-exported)
+from prelude.Text.Parsec.Pos import __all__  # NOQA (re-exported)

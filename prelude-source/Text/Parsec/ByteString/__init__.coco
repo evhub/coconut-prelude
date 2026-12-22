@@ -1,0 +1,29 @@
+"""
+Text.Parsec.ByteString: parsers of ByteStrings, where each byte is a
+character, as in Data.ByteString.Char8.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Either
+from prelude.Text.Parsec import (  # NOQA (re-exported)
+    Parsec,
+    Parser,
+    GenParser,
+    ParseError,
+    parse,
+)
+import prelude.Data.ByteString as _B
+
+
+def parseFromFile[A](p: Parsec[A], path: str) -> IO[Either[ParseError, A]] =
+    """
+    parseFromFile :: Parser a -> FilePath -> IO (Either ParseError a)
+    """
+    _B.readFile(path).__fmap__(parse$(p, path))
+
+
+__all__ = [
+    "Parser",
+    "GenParser",
+    "parseFromFile",
+]

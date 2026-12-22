@@ -1,0 +1,119 @@
+"""
+Text.PrettyPrint.HughesPJClass: a type class for values that can be pretty
+printed, by defining __pPrintPrec__(self, level, prec) (or just
+__pPrint__(self)) to return a Doc.
+"""
+
+import typing as T
+import collections.abc as _abc
+from fractions import Fraction as _Fraction
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import show
+from prelude.base.types import Just, Nothing, Left, Right, Ordering
+from prelude.util import derivingOrd
+import prelude.Text.PrettyPrint.HughesPJ as _H
+from prelude.Text.PrettyPrint.HughesPJ import *  # NOQA (re-exported)
+from prelude.Text.PrettyPrint.HughesPJ import (
+    brackets,
+    comma,
+    fsep,
+    maybeParens,
+    parens,
+    punctuate,
+    render,
+    text,
+    operator <+>,
+)
+
+
+data PrettyLevel(level: int):
+    """
+    newtype PrettyLevel = PrettyLevel Int
+    -- how much detail to show
+    """
+
+
+derivingOrd(PrettyLevel)
+
+#: prettyNormal :: PrettyLevel
+prettyNormal: PrettyLevel = PrettyLevel(0)
+
+
+class Pretty(T.Protocol):
+    """
+    class Pretty a where
+        pPrintPrec :: PrettyLevel -> Rational -> a -> Doc
+    """
+    def __pPrintPrec__(self, level: PrettyLevel, prec: int | _Fraction, /) -> _H.Doc: ...
+
+
+#: appPrec :: Rational
+_app_prec = 10
+
+
+def _apply(level: PrettyLevel, prec: int | _Fraction, name: str, x: T.Any) -> _H.Doc =
+    """A constructor and its argument, in parentheses if they're an argument themselves."""
+    maybeParens(prec > _app_prec, text(name) <+> pPrintPrec(level, _app_prec + 1, x))
+
+
+case def pPrintPrec:
+    """
+    pPrintPrec :: Pretty a => PrettyLevel -> Rational -> a -> Doc
+    """
+    type(level: PrettyLevel, prec: int | _Fraction, x: T.Any) -> _H.Doc
+    case(level, prec, x if x `defines` "__pPrintPrec__") = method(x, "__pPrintPrec__")(level, prec)
+    case(_, _, x if x `defines` "__pPrint__") = method(x, "__pPrint__")()
+    case(_, _, x if x is None or x == ()) = text("()")
+    case(
+        _, prec, x `isinstance` (int, float) if not x `isinstance` bool
+    ) = maybeParens(prec > 6 and x < 0, text(show(x)))
+    case(_, _, x if x `isinstance` (bool, str, Ordering, Nothing)) = text(show(x))
+    case(level, prec, Just(x)) = _apply(level, prec, "Just", x)
+    case(level, prec, Left(x)) = _apply(level, prec, "Left", x)
+    case(level, prec, Right(x)) = _apply(level, prec, "Right", x)
+    case(level, _, xs if type(xs) is tuple) = parens(_separated(level, xs))
+    case(level, _, xs `isinstance` _abc.Iterable) = pPrintList(level, xs)
+    case(_, _, x) = noInstance("Pretty", x)
+
+
+def _separated(level: PrettyLevel, xs: T.Any$[]) -> _H.Doc =
+    fsep(punctuate(comma, map(pPrintPrec$(level, 0), xs)))
+
+
+def pPrintList(level: PrettyLevel, xs: T.Any$[]) -> _H.Doc =
+    """
+    pPrintList :: Pretty a => PrettyLevel -> [a] -> Doc
+    """
+    brackets(_separated(level, xs))
+
+
+def pPrint(x: T.Any) -> _H.Doc =
+    """
+    pPrint :: Pretty a => a -> Doc
+    """
+    pPrintPrec(prettyNormal, 0, x)
+
+
+def prettyShow(x: T.Any) -> str =
+    """
+    prettyShow :: Pretty a => a -> String
+    """
+    render(pPrint(x))
+
+
+#: prettyParen :: Bool -> Doc -> Doc
+prettyParen: (bool, _H.Doc) -> _H.Doc = maybeParens
+
+
+__all__ = [
+    "PrettyLevel",
+    "Pretty",
+    "pPrintPrec",
+    "pPrint",
+    "pPrintList",
+    "prettyNormal",
+    "prettyShow",
+    "prettyParen",
+]
+__all__.extend(_H.__all__)  # NOQA (re-exported; pyright reads this form)

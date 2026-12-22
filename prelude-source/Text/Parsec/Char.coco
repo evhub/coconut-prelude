@@ -1,0 +1,50 @@
+"""
+Text.Parsec.Char: parsers of characters.
+"""
+
+from prelude.Text.Parsec import (
+    spaces,
+    space,
+    newline,
+    crlf,
+    endOfLine,
+    tab,
+    upper,
+    lower,
+    alphaNum,
+    letter,
+    digit,
+    hexDigit,
+    octDigit,
+    char,
+    string,
+    string_,
+    anyChar,
+    oneOf,
+    noneOf,
+    satisfy,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "spaces",
+    "space",
+    "newline",
+    "crlf",
+    "endOfLine",
+    "tab",
+    "upper",
+    "lower",
+    "alphaNum",
+    "letter",
+    "digit",
+    "hexDigit",
+    "octDigit",
+    "char",
+    "string",
+    "string_",
+    "anyChar",
+    "oneOf",
+    "noneOf",
+    "satisfy",
+]

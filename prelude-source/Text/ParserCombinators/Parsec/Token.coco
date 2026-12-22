@@ -1,0 +1,6 @@
+"""
+Text.ParserCombinators.Parsec.Token: the same as Text.Parsec.Token.
+"""
+
+from prelude.Text.Parsec.Token import *  # NOQA (re-exported)
+from prelude.Text.Parsec.Token import __all__  # NOQA (re-exported)

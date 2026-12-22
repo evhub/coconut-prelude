@@ -1,0 +1,7 @@
+"""
+Text.PrettyPrint: the pretty package's pretty printing combinators (see
+Text.PrettyPrint.HughesPJ).
+"""
+
+from prelude.Text.PrettyPrint.HughesPJ import *  # NOQA (re-exported)
+from prelude.Text.PrettyPrint.HughesPJ import __all__  # NOQA (re-exported)

@@ -1,0 +1,6 @@
+"""
+Text.ParserCombinators.Parsec.Expr: the same as Text.Parsec.Expr.
+"""
+
+from prelude.Text.Parsec.Expr import *  # NOQA (re-exported)
+from prelude.Text.Parsec.Expr import __all__  # NOQA (re-exported)

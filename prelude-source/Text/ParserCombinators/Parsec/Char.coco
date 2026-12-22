@@ -1,0 +1,55 @@
+"""
+Text.ParserCombinators.Parsec.Char: Text.Parsec.Char with the names that Parsec 2 used.
+"""
+
+from prelude.Text.Parsec import (
+    spaces,
+    space,
+    newline,
+    crlf,
+    endOfLine,
+    tab,
+    upper,
+    lower,
+    alphaNum,
+    letter,
+    digit,
+    hexDigit,
+    octDigit,
+    char,
+    string,
+    string_,
+    anyChar,
+    oneOf,
+    noneOf,
+    satisfy,
+    GenParser,
+)  # NOQA (re-exported)
+
+CharParser = GenParser
+
+
+__all__ = [
+    "spaces",
+    "space",
+    "newline",
+    "crlf",
+    "endOfLine",
+    "tab",
+    "upper",
+    "lower",
+    "alphaNum",
+    "letter",
+    "digit",
+    "hexDigit",
+    "octDigit",
+    "char",
+    "string",
+    "string_",
+    "anyChar",
+    "oneOf",
+    "noneOf",
+    "satisfy",
+    "GenParser",
+    "CharParser",
+]

@@ -1,0 +1,248 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xaaa6abf9
+
+# Compiled with Coconut version 3.4.0-post_dev11
+# This file was compiled from ../../prelude-source/tests/test_hughespj.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""Tests for Text.PrettyPrint."""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #3 (line in Coconut source)
+    import typing as T  #3 (line in Coconut source)
+else:  #3 (line in Coconut source)
+    try:  #3 (line in Coconut source)
+        T = _coconut.typing  #3 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
+
+import prelude.Text.PrettyPrint as P  #5 (line in Coconut source)
+from prelude import Just  #6 (line in Coconut source)
+from prelude import nothing  #6 (line in Coconut source)
+from prelude import Left  #6 (line in Coconut source)
+from prelude import Right  #6 (line in Coconut source)
+from prelude import mempty  #6 (line in Coconut source)
+from prelude import mconcat  #6 (line in Coconut source)
+from prelude import show  #6 (line in Coconut source)
+from prelude import _coconut_op_U3c_U3e  #7 (line in Coconut source)
+from prelude.Text.PrettyPrint import Doc  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import LeftMode  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import OneLineMode  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import Str  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import Style  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import ZigZagMode  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import cat  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import comma  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import fcat  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import fsep  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import hang  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import hcat  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import hsep  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import nest  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import parens  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import punctuate  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import render  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import renderStyle  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import sep  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import text  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import vcat  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import _coconut_op_U3c_U2b_U3e  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import _coconut_op_U24_U24  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint import _coconut_op_U24_U2b_U24  #8 (line in Coconut source)
+from prelude.Text.PrettyPrint.HughesPJClass import pPrintPrec  #34 (line in Coconut source)
+from prelude.Text.PrettyPrint.HughesPJClass import prettyShow  #34 (line in Coconut source)
+from prelude.Text.PrettyPrint.HughesPJClass import PrettyLevel  #34 (line in Coconut source)
+
+a, b, c = map(text, "abc")  #36 (line in Coconut source)
+
+
+@_coconut_tco  #39 (line in Coconut source)
+def narrow(width: int, d: Doc) -> str:  #39 (line in Coconut source)
+    return _coconut_tail_call_of(renderStyle)(Style(lineLength=width, ribbonsPerLine=1), d)  #39 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(narrow)  #39 (line in Coconut source)
+
+
+def test_the_documentations_examples() -> None:  #42 (line in Coconut source)
+    assert render((_coconut_op_U24_U24)(text("hi"), nest(5, text("there")))) == "hi   there"  #43 (line in Coconut source)
+    assert render((_coconut_op_U24_U2b_U24)(text("hi"), nest(5, text("there")))) == "hi\n     there"  #44 (line in Coconut source)
+    assert render((_coconut_op_U24_U24)(text("hi"), nest(2, text("there")))) == "hi\n  there"  #45 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_the_documentations_examples)  #42 (line in Coconut source)
+
+
+def test_the_laws() -> None:  #48 (line in Coconut source)
+    d = (_coconut_op_U24_U24)(a, nest(3, (_coconut_op_U3c_U3e)(b, c)))  #49 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(((_coconut_op_U3c_U3e)(a, b)), c) == (_coconut_op_U3c_U3e)(a, ((_coconut_op_U3c_U3e)(b, c))) and (_coconut_op_U3c_U2b_U3e)(((_coconut_op_U3c_U2b_U3e)(a, b)), c) == (_coconut_op_U3c_U2b_U3e)(a, ((_coconut_op_U3c_U2b_U3e)(b, c))) and (_coconut_op_U24_U24)(((_coconut_op_U24_U24)(a, b)), c) == (_coconut_op_U24_U24)(a, ((_coconut_op_U24_U24)(b, c)))  #50 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(P.empty, d) == d == (_coconut_op_U3c_U3e)(d, P.empty) and (_coconut_op_U3c_U2b_U3e)(P.empty, d) == d == (_coconut_op_U3c_U2b_U3e)(d, P.empty)  #51 (line in Coconut source)
+    assert (_coconut_op_U24_U24)(P.empty, d) == d == (_coconut_op_U24_U24)(d, P.empty) and (_coconut_op_U24_U2b_U24)(P.empty, d) == d == (_coconut_op_U24_U2b_U24)(d, P.empty)  #52 (line in Coconut source)
+    assert (_coconut_op_U24_U24)(nest(2, nest(3, a)), b) == (_coconut_op_U24_U24)(nest(5, a), b) and nest(2, (_coconut_op_U24_U24)(a, b)) == (_coconut_op_U24_U24)(nest(2, a), nest(2, b))  #53 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(a, nest(5, b)) == (_coconut_op_U3c_U3e)(a, b) and (_coconut_op_U3c_U3e)(((_coconut_op_U24_U24)(a, b)), c) == (_coconut_op_U24_U24)(a, ((_coconut_op_U3c_U3e)(b, c)))  #54 (line in Coconut source)
+# text after a block lines up with the start of the text
+    assert render((_coconut_op_U3c_U3e)(a, ((_coconut_op_U24_U24)(b, c)))) == "ab\n c"  #56 (line in Coconut source)
+    assert (_coconut_op_U3c_U3e)(a, mempty) == a and mconcat([a, b]) == (_coconut_op_U3c_U3e)(a, b) and a != b and hash((_coconut_op_U3c_U3e)(a, b)) == hash(text("ab"))  #57 (line in Coconut source)
+    assert str(a) == show(a) == "a" and P.isEmpty((_coconut_op_U3c_U3e)(P.empty, P.empty)) and not P.isEmpty(text(""))  #58 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_the_laws)  #48 (line in Coconut source)
+
+
+def test_choosing_a_layout() -> None:  #61 (line in Coconut source)
+    words = [text("w" * 4),] * 4  #62 (line in Coconut source)
+    assert [narrow(n, sep(words)) for n in (19, 18)] == ["wwww wwww wwww wwww", "wwww\nwwww\nwwww\nwwww"]  #63 (line in Coconut source)
+    assert [narrow(n, cat(words)) for n in (16, 15)] == ["w" * 16, "wwww\nwwww\nwwww\nwwww"]  #64 (line in Coconut source)
+    assert [narrow(n, fsep(words)) for n in (19, 18, 9, 8)] == ["wwww wwww wwww wwww", "wwww wwww wwww\nwwww", "wwww wwww\nwwww wwww", "wwww\nwwww\nwwww\nwwww"]  #65 (line in Coconut source)
+    assert narrow(12, fcat(words)) == "wwwwwwwwwwww\nwwww"  #68 (line in Coconut source)
+    applied = hang(text("function"), 4, parens(fsep(punctuate(comma, words))))  #69 (line in Coconut source)
+    assert [narrow(n, applied) for n in (40, 20)] == ["function (wwww, wwww, wwww, wwww)", "function\n    (wwww, wwww,\n     wwww, wwww)"]  #70 (line in Coconut source)
+# the ribbon limits how much text is on a line, not counting its indentation
+    assert renderStyle(Style(lineLength=20, ribbonsPerLine=2), nest(8, sep(words[:2]))) == "        wwww wwww"  #74 (line in Coconut source)
+    assert renderStyle(Style(lineLength=20, ribbonsPerLine=2), nest(8, sep(words[:3]))) == "\n".join(["        wwww",] * 3)  #75 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_choosing_a_layout)  #61 (line in Coconut source)
+
+
+def test_modes() -> None:  #80 (line in Coconut source)
+    d = (_coconut_op_U3c_U2b_U3e)(text("if"), ((_coconut_op_U24_U2b_U24)(a, nest(2, sep([b, c])))))  #81 (line in Coconut source)
+    assert render(d) == "if a\n     b c"  #82 (line in Coconut source)
+    assert renderStyle(Style(LeftMode()), d) == "if a\nb c" and renderStyle(Style(OneLineMode()), d) == "if a b c"  #83 (line in Coconut source)
+    deep = nest(12, (_coconut_op_U24_U24)(text("abc"), text("def")))  #84 (line in Coconut source)
+    assert renderStyle(Style(ZigZagMode(), 20, 2), deep) == "\n/////\n       abc\n       def"  #85 (line in Coconut source)
+    pieces = P.fullRender(P.PageMode(), 80, 1.5, lambda piece, rest: [piece,] + rest, [], (_coconut_op_U3c_U2b_U3e)(a, P.integer(-1)))  #86 (line in Coconut source)
+    assert pieces == [Str(""), Str("a"), P.Chr(" "), Str("-1")]  #87 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_modes)  #80 (line in Coconut source)
+
+
+def test_basic_documents() -> None:  #90 (line in Coconut source)
+    assert render((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(P.maybeParens(True, a), P.maybeBrackets(False, b)), P.braces(P.quotes(c)))) == "(a)b{'c'}"  #91 (line in Coconut source)
+    assert render((_coconut_op_U3c_U2b_U3e)((_coconut_op_U3c_U2b_U3e)(P.doubleQuotes(P.double(1.0)), P.int_(-1)), P.brackets((_coconut_op_U3c_U3e)(P.semi, P.colon)))) == '"1.0" -1 [;:]'  #92 (line in Coconut source)
+# an HTML tag shouldn't count towards the width
+    assert narrow(3, sep([(_coconut_op_U3c_U3e)(P.zeroWidthText("<b>"), a), b])) == "<b>a b"  #94 (line in Coconut source)
+    assert render(hcat([])) == "" == render(vcat([P.empty,])) and punctuate(comma, []) == []  #95 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_basic_documents)  #90 (line in Coconut source)
+
+
+def test_long_documents() -> None:  #98 (line in Coconut source)
+    words = [text("word"),] * 3000  #99 (line in Coconut source)
+    assert render(vcat(words)) == "\n".join(["word",] * 3000) == render(sep(words))  #100 (line in Coconut source)
+    assert render(hsep(words)) == " ".join(["word",] * 3000) == render(fsep(words)).replace("\n", " ")  #101 (line in Coconut source)
+    assert render(reduce((_coconut_op_U3c_U2b_U3e), words)) == " ".join(["word",] * 3000)  #102 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_long_documents)  #98 (line in Coconut source)
+
+
+class Account(_coconut.typing.NamedTuple("Account", [("name", 'str'), ("balance", 'int')])):  #105 (line in Coconut source)
+    __slots__ = ()  #105 (line in Coconut source)
+    _coconut_is_data = True  #105 (line in Coconut source)
+    __match_args__ = ('name', 'balance')  #105 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #105 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #105 (line in Coconut source)
+    def __eq__(self, other):  #105 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #105 (line in Coconut source)
+    def __hash__(self):  #105 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #105 (line in Coconut source)
+    if not TYPE_CHECKING:  #105 (line in Coconut source)
+        name: str  #105 (line in Coconut source)
+        balance: int  #105 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #105 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #105 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #105 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #105 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #105 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, balance,) = _coconut.data_field_getters(2)  #105 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #105 (line in Coconut source)
+
+    @_coconut_tco  #106 (line in Coconut source)
+    def __pPrintPrec__(self, level: PrettyLevel, prec: T.Any) -> Doc:  #106 (line in Coconut source)
+        return _coconut_tail_call_of(P.maybeParens)(prec > 10, (_coconut_op_U3c_U2b_U3e)(text("Account"), pPrintPrec(level, 11, self.balance)))  #107 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'balance'))  #107 (line in Coconut source)
+
+def test_pretty_class() -> None:  #110 (line in Coconut source)
+    assert prettyShow([Just(-1), nothing]) == "[Just (-1), Nothing]"  #111 (line in Coconut source)
+    assert prettyShow((1, "a", True, Left(Right(2.5)), ())) == '(1, "a", True, Left (Right 2.5), ())'  #112 (line in Coconut source)
+    assert prettyShow(Just(Account("me", -5))) == "Just (Account (-5))"  #113 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pretty_class)  #110 (line in Coconut source)
