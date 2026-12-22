@@ -1,0 +1,198 @@
+"""
+Test.Tasty.Options: options that tests and ingredients can have, which are
+set on the command line, in the environment, or for part of a test tree.
+
+An option is a type that has IsOption as a base class:
+
+    data Retries(getRetries: int) from IsOption:
+        __optionName__ = "retries"
+        __optionHelp__ = "How many times to retry a test"
+
+        @staticmethod
+        def __defaultValue__() = Retries(0)
+
+        @staticmethod
+        def __parseValue__(text) = safeRead(int, text) |> fmap$(Retries)
+
+Python can't tell which option a caller wants from its type, so lookupOption
+takes it: lookupOption(Retries, options).getRetries.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend
+from prelude.base.types import Maybe, Just, nothing, maybe
+from prelude.Text.Read import readMaybe
+from prelude.Options.Applicative import Mod, Parser, ReadM, flag_, \help, idm, long, option, readerError, short, str_
+
+
+class IsOption:
+    """
+    class Typeable v => IsOption v where
+        defaultValue :: v
+        parseValue :: String -> Maybe v
+        optionName :: Tagged v String
+        optionHelp :: Tagged v String
+        showDefaultValue :: v -> Maybe String
+        optionCLParser :: Parser v
+    -- a base class for options. The methods are __defaultValue__,
+    --  __parseValue__, and so on; __optionName__ and __optionHelp__ are
+    --  strings, and the last two methods can be left out
+    """
+    __optionName__: str
+    __optionHelp__: str
+
+    @staticmethod
+    def __defaultValue__() -> T.Any:
+        raise NotImplementedError("an option needs a __defaultValue__")
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[T.Any]:
+        raise NotImplementedError("an option needs a __parseValue__")
+
+    @staticmethod
+    def __showDefaultValue__(x: T.Any) -> Maybe[str] = nothing
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser[T.Any] = mkOptionCLParser(cls)
+
+
+type OptionType = type[IsOption]
+
+
+def _option_type(x: IsOption) -> OptionType =
+    """The type of an option's value, which is the union if it's in one."""
+    next((c for c in type(x).__mro__ if "__union_variants__" in vars(c)), type(x))
+
+
+data OptionSet(options: T.Mapping[OptionType, IsOption] = {}):
+    """
+    newtype OptionSet
+    -- a value for each of some options; a Monoid, in which the second value
+    --  of an option wins
+    """
+    def __mappend__(self, other: OptionSet) -> OptionSet = OptionSet({**self.options, **other.options})
+
+    @staticmethod
+    def __mempty__() -> OptionSet = OptionSet()
+
+
+def setOption(x: IsOption, options: OptionSet) -> OptionSet =
+    """
+    setOption :: IsOption v => v -> OptionSet -> OptionSet
+    """
+    options `mappend` singleOption(x)
+
+
+def singleOption(x: IsOption) -> OptionSet =
+    """
+    singleOption :: IsOption v => v -> OptionSet
+    """
+    OptionSet({_option_type(x): x})
+
+
+case def lookupOption[A]:
+    """
+    lookupOption :: forall v . IsOption v => OptionSet -> v
+    -- the option's default value if it isn't set
+    """
+    type(tp: type[A], options: OptionSet) -> A
+    # (a union isn't a type[A])
+    type(tp: T.Any, options: OptionSet) -> T.Any
+    case(tp, OptionSet(options) if tp in options) = options[tp]
+    case(tp, _) = tp.__defaultValue__()
+
+
+def changeOption(tp: T.Any, func: T.Any -> T.Any, options: OptionSet) -> OptionSet =
+    """
+    changeOption :: forall v . IsOption v => (v -> v) -> OptionSet -> OptionSet
+    """
+    setOption(func(lookupOption(tp, options)), options)
+
+
+data Option(optionType: T.Any):
+    """
+    data OptionDescription where Option :: IsOption v => Proxy v -> OptionDescription
+    -- an option that something has, such as Option(Timeout)
+    """
+
+
+type OptionDescription = Option
+
+
+def uniqueOptionDescriptions(descriptions: Option$[]) -> T.List[Option] =
+    """
+    uniqueOptionDescriptions :: [OptionDescription] -> [OptionDescription]
+    """
+    list(dict.fromkeys(descriptions))
+
+
+# Parsers for the command line:
+
+
+def _names(tp: OptionType) -> Mod = long(tp.__optionName__) `mappend` help(tp.__optionHelp__)
+
+
+def flagCLParser(letter: Maybe[str], x: IsOption) -> Parser[T.Any] =
+    """
+    flagCLParser :: forall v . IsOption v => Maybe Char -> v -> Parser v
+    -- a flag (with a short name, maybe) that sets the option to x
+    """
+    mkFlagCLParser(maybe(idm, short, letter), x)
+
+
+def mkFlagCLParser(mod: Mod, x: IsOption) -> Parser[T.Any] =
+    """
+    mkFlagCLParser :: forall v . IsOption v => Mod FlagFields v -> v -> Parser v
+    """
+    flag_(x, _names(_option_type(x)) `mappend` mod)
+
+
+def mkOptionCLParser(tp: T.Any, mod: Mod = idm) -> Parser[T.Any] =
+    """
+    mkOptionCLParser :: forall v . IsOption v => Mod OptionFields v -> Parser v
+    -- an option whose argument is read with __parseValue__
+    """
+    option(_reader(tp), _names(tp) `mappend` mod)
+
+
+def _reader(tp: OptionType) -> ReadM[T.Any] =
+    str_.__bind__(text => maybe(
+        readerError(f"Could not parse: {text} is not a valid {tp.__optionName__}"),
+        ReadM.__pure__,
+        tp.__parseValue__(text),
+    ))
+
+
+def safeRead(tp: T.Any, text: str) -> Maybe[T.Any] =
+    """
+    safeRead :: Read a => String -> Maybe a
+    """
+    readMaybe(text, tp)
+
+
+def safeReadBool(text: str) -> Maybe[bool] =
+    """
+    safeReadBool :: String -> Maybe Bool
+    -- true or false, in any case
+    """
+    Just(text.lower() == "true") if text.lower() in ("true", "false") else nothing
+
+
+__all__ = [
+    "IsOption",
+    "OptionType",
+    "OptionDescription",
+    "OptionSet",
+    "setOption",
+    "singleOption",
+    "lookupOption",
+    "changeOption",
+    "Option",
+    "uniqueOptionDescriptions",
+    "flagCLParser",
+    "mkFlagCLParser",
+    "mkOptionCLParser",
+    "safeRead",
+    "safeReadBool",
+]

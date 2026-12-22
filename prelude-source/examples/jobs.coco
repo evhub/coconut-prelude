@@ -1,0 +1,96 @@
+"""
+A job runner, as an application over ReaderT: its workers share a log and a
+counter through the environment, each job has a time limit, and one that fails
+doesn't stop the others. UnliftIO's functions take the application's actions
+directly, with no lifting.
+
+    python -m prelude.examples.jobs
+"""
+
+
+from prelude import IO, Unit, Maybe, Just, Nothing, Either, Left, Right, do, mapM_, pure, putStrLn, show
+from prelude.base.io import unsafePerformIO
+from prelude.Control.Monad.Reader.Class import ask, local
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.UnliftIO import (
+    MVar, TVar, atomically, modifyMVar_, modifyTVar_, newMVar, newTVarIO, pooledForConcurrentlyN, readMVar,
+    readTVarIO, throwIO, timeout, tryAny,
+)
+from prelude.UnliftIO.Concurrent import threadDelay
+
+
+data Job(name: str, millis: int, fails: bool = False)
+
+
+data Env(log: MVar, finished: TVar, prefix: str)
+
+
+type App[A] = ReaderT[Env, IO, A]
+
+
+@do
+async def say(message: str) -> App[Unit]:
+    """Adds a line to the log."""
+    env = await ask
+    return modifyMVar_(env.log, messages => pure([*messages, env.prefix + message]))
+
+
+@do
+async def run_job(job: Job) -> App[int]:
+    """Runs a job, for how long it took."""
+    await say("started")
+    await threadDelay(job.millis * 1000)
+    if job.fails:
+        await throwIO(ValueError(f"{job.name} went wrong"))
+    env = await ask
+    await atomically(modifyTVar_(env.finished, (.+1)))
+    return pure(job.millis)
+
+
+@do
+async def report(limit: int, job: Job) -> App[str]:
+    """Runs a job for at most limit milliseconds, and says how it went."""
+    in_job = def (env: Env) => Env(env.log, env.finished, f"{job.name}: ")
+    result: Maybe[Either[Exception, int]] = await timeout(limit * 1000, tryAny(local(in_job, run_job(job))))
+    match result:
+        case Nothing():
+            return pure(f"{job.name} ran out of time")
+        case Just(Left(e)):
+            return pure(f"{job.name} failed: {e}")
+        case Just(Right(millis)):
+            return pure(f"{job.name} took {millis} ms")
+
+
+@do
+async def run_all(jobs: Job[], limit: int = 200) -> IO[(str[]; str[]; int)]:
+    """Runs jobs, three at a time, for their reports, the log, and how many finished."""
+    env = Env(await newMVar([]), await newTVarIO(0), "")
+    reports: str[] = await runReaderT(pooledForConcurrentlyN(3, jobs, report$(limit)), env)
+    log: str[] = await readMVar(env.log)
+    finished: int = await readTVarIO(env.finished)
+    return pure((reports, log, finished))
+
+
+@do
+async def main() -> IO[Unit]:
+    reports, _, finished = await run_all([
+        Job("backup", 20), Job("import", 5000), Job("email", 5, fails=True), Job("cleanup", 10),
+    ])
+    await mapM_(putStrLn, reports)
+    return putStrLn("finished: " + show(finished))
+
+
+if __name__ == "__main__":
+    unsafePerformIO(main())
+
+
+__all__ = [
+    "Job",
+    "Env",
+    "App",
+    "say",
+    "run_job",
+    "report",
+    "run_all",
+    "main",
+]

@@ -5,7 +5,7 @@ import typing as T
 import pytest
 
 from prelude.base.io import unIO
-from prelude.examples import bank, language
+from prelude.examples import bank, jobs, language
 from prelude.examples.report import main as report_main
 from prelude.System.Environment import withArgs
 from prelude.tests.helpers import raised
@@ -25,6 +25,15 @@ def test_language() -> None:
         "input:1:7:\n  |\n1 | let in = 3 in 4\n  |       ^\nkeyword in cannot be a variable\n",
         "input:1:4:\n  |\n1 | 1 +\n  |    ^\nunexpected end of input\nexpecting '(', integer, or variable\n",
     ]
+
+
+def test_jobs() -> None:
+    reports, log, finished = unIO(jobs.run_all(
+        [jobs.Job("a", 1), jobs.Job("b", 60_000), jobs.Job("c", 1, fails=True), jobs.Job("d", 2)], limit=1000
+    ))
+    assert reports == ["a took 1 ms", "b ran out of time", "c failed: c went wrong", "d took 2 ms"]
+    assert sorted(log) == ["a: started", "b: started", "c: started", "d: started"]
+    assert finished == 2
 
 
 def test_bank() -> None:

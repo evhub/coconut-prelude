@@ -1,0 +1,117 @@
+"""
+Test.Tasty: test suites made of a tree of tests of any kind (the tasty
+package): unit tests from Test.Tasty.HUnit, properties from
+Test.Tasty.QuickCheck, or your own, from Test.Tasty.Providers.
+
+    from prelude.Test.Tasty import *
+    from prelude.Test.Tasty.HUnit import testCase, operator @?=
+    from prelude.Test.Tasty.QuickCheck import testProperty
+
+    def reversing(xs: T.List[int]) -> bool = xs[::-1][::-1] == xs
+
+    tests = testGroup("Lists", [
+        testCase("sorting", sorted([2, 1]) @?= [1, 2]),
+        testProperty("reversing", reversing),
+    ])
+
+    if __name__ == "__main__":
+        unsafePerformIO(defaultMain(tests))
+
+defaultMain reads the command line's options (see --help): -p selects tests
+(see Test.Tasty.Patterns), -j is how many run at once, -t is how long each can
+take, and -l lists them. It exits with status 1 if a test fails.
+
+Options can also be set for part of a tree, with localOption and adjustOption;
+since Python has no types to find the option by, adjustOption and askOption
+take it: adjustOption(QuickCheckTests, ..., tree).
+
+Haskell's tasty also turns signals like SIGTERM into exceptions; this doesn't,
+since that would keep deadlocks from being detected, which makes the test
+that's stuck fail.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Test.Tasty.CmdLine import defaultMainWithIngredients
+from prelude.Test.Tasty.Core import (
+    AllFinish, AllSucceed, AskOptions, DependencyType, PlusTestOptions, ResourceSpec, TestName, TestTree,
+    WithResource, after, after_, dependentTestGroup, inOrderTestGroup, sequentialTestGroup, testGroup,
+)  # NOQA (re-exported)
+from prelude.Test.Tasty.Ingredients.Basic import consoleTestReporter, includingOptions, listingTests
+from prelude.Test.Tasty.Options import changeOption, lookupOption, setOption, IsOption
+from prelude.Test.Tasty.Options.Core import NoTimeout, Timeout, TimeoutAfter, mkTimeout  # NOQA (re-exported)
+
+
+#: defaultIngredients :: [Ingredient]
+defaultIngredients = [listingTests, consoleTestReporter]
+
+
+def defaultMain(tree: TestTree) -> IO[Unit] =
+    """
+    defaultMain :: TestTree -> IO ()
+    -- runs the tests, with the options on the command line, and exits
+    """
+    defaultMainWithIngredients(defaultIngredients, tree)
+
+
+def adjustOption(tp: T.Any, func: T.Any -> T.Any, tree: TestTree) -> TestTree =
+    """
+    adjustOption :: forall v. IsOption v => (v -> v) -> TestTree -> TestTree
+    -- changes the value of an option in a tree
+    """
+    PlusTestOptions(changeOption$(tp, func), tree)
+
+
+def localOption(x: IsOption, tree: TestTree) -> TestTree =
+    """
+    localOption :: IsOption v => v -> TestTree -> TestTree
+    -- sets an option in a tree
+    """
+    PlusTestOptions(setOption$(x), tree)
+
+
+def askOption(tp: T.Any, func: T.Any -> TestTree) -> TestTree =
+    """
+    askOption :: IsOption v => (v -> TestTree) -> TestTree
+    -- a tree that depends on the value of an option
+    """
+    AskOptions(options => func(lookupOption(tp, options)))
+
+
+def withResource(acquire: IO[T.Any], release: T.Any -> IO[T.Any], tree: IO[T.Any] -> TestTree) -> TestTree =
+    """
+    withResource :: IO a -> (a -> IO ()) -> (IO a -> TestTree) -> TestTree
+    -- a resource that the tests in a tree share, which is acquired before the
+    --  first of them that runs, and released after the last. The tree is
+    --  given an action to get it, which only works inside the tests
+    """
+    WithResource(ResourceSpec(acquire, release), tree)
+
+
+__all__ = [
+    "TestName",
+    "TestTree",
+    "testGroup",
+    "dependentTestGroup",
+    "sequentialTestGroup",
+    "inOrderTestGroup",
+    "defaultMain",
+    "defaultMainWithIngredients",
+    "defaultIngredients",
+    "includingOptions",
+    "adjustOption",
+    "localOption",
+    "askOption",
+    "Timeout",
+    "TimeoutAfter",
+    "NoTimeout",
+    "mkTimeout",
+    "withResource",
+    "DependencyType",
+    "AllSucceed",
+    "AllFinish",
+    "after",
+    "after_",
+]

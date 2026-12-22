@@ -2,7 +2,9 @@
 
 import pytest
 
-from prelude import Just, nothing, Left, Right, mappend, mconcat, mempty, minimum, maximum
+from prelude import (
+    IO, Just, nothing, Left, Right, \fmap, mapM, mappend, mconcat, mempty, minimum, maximum, traverse, unIO,
+)
 from prelude.base.types import NonTermination
 from prelude.Control.Applicative import some, many
 from prelude.Text.ParserCombinators.ReadP import readP_to_S, char
@@ -204,7 +206,6 @@ def test_char_case_and_echo() -> None:
     import io
     from prelude.Data.Char import isLowerCase, isUpperCase
     from prelude.System.IO import hGetEcho, hSetEcho
-    from prelude.base.io import unIO
     assert isLowerCase("a") and not isLowerCase("A") and isUpperCase("\u01c5") and not isUpperCase("1")
     # a handle that isn't a terminal always "echoes", and setting echo does nothing
     handle = io.StringIO()
@@ -248,3 +249,10 @@ def test_map_merge() -> None:
     assert runWhenMatched(ok, 1, "x", "y") == Right(Just("y"))
     with pytest.raises(TypeError):
         merge(traverseMissing((k, x) => Right(x)), dropMissing, ok, m1, m2)
+
+
+def test_dict_views_are_lists() -> None:
+    ages = {"ada": 36, "alan": 41}
+    assert fmap((.+1), ages.values()) == [37, 42]
+    assert unIO(mapM(n => IO(() => n + 1), ages.values())) == [37, 42]
+    assert traverse(name => Just(len(name)), ages.keys()) == Just([3, 4])

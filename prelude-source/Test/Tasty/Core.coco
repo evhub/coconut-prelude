@@ -1,0 +1,499 @@
+"""
+Test.Tasty.Core: test trees, and the results of tests.
+"""
+
+import typing as T
+import traceback as _traceback
+
+from prelude.base.classes import mconcat, mempty, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, Nothing, Unit, error, maybe, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Text.Read import readMaybe
+from prelude.Options.Applicative import Parser, internal
+from prelude.Test.Tasty.Options import (
+    IsOption, Option, OptionSet, lookupOption, mkOptionCLParser, setOption, uniqueOptionDescriptions,
+)
+from prelude.Test.Tasty.Patterns import Expr, Path, TestPattern, parseExpr, testPatternMatches
+from prelude.util import deriving
+
+
+type TestName = str
+type Time = float
+
+
+# Formats, for Test.Tasty.Providers.ConsoleFormat:
+
+
+data ConsoleFormat(codes: str):
+    """
+    data ConsoleFormat = ConsoleFormat {consoleIntensity :: ConsoleIntensity, colorIntensity :: ColorIntensity, color :: Color}
+    -- here, the parameters of the terminal's escape sequence for them, such
+    --  as "1;31"
+    """
+
+
+type ConsoleFormatPrinter = (ConsoleFormat, IO[T.Any]) -> IO[T.Any]
+
+
+data ResultDetailsPrinter(printDetails: (int, ConsoleFormatPrinter) -> IO[T.Any]):
+    """
+    newtype ResultDetailsPrinter = ResultDetailsPrinter (Int -> ConsoleFormatPrinter -> IO ())
+    -- prints more about a result, given how deep in the tree the test is,
+    --  and something that runs an action whose output has a format
+    """
+
+    def __show__(self) -> str = "ResultDetailsPrinter"
+
+
+def _no_details(level: int, printer: ConsoleFormatPrinter) -> IO[Unit] = IO.__pure__(())
+
+
+#: noResultDetails :: ResultDetailsPrinter
+noResultDetails = ResultDetailsPrinter(_no_details)
+
+#: failFormat, infoFailFormat, okFormat, infoOkFormat, skippedFormat :: ConsoleFormat
+failFormat = ConsoleFormat("1;91")
+infoFailFormat = ConsoleFormat("31")
+okFormat = ConsoleFormat("32")
+infoOkFormat = ConsoleFormat("37")
+skippedFormat = ConsoleFormat("35")
+
+
+# Results:
+
+
+union FailureReason:
+    """
+    data FailureReason
+      = TestFailed                         -- the code was wrong
+      | TestThrewException SomeException
+      | TestTimedOut Integer               -- after this many microseconds
+      | TestDepFailed                      -- a test that it depends on failed
+    """
+    data TestFailed()
+    data TestThrewException(exception: BaseException)
+    data TestTimedOut(micros: int)
+    data TestDepFailed()
+
+
+union Outcome:
+    """
+    data Outcome = Success | Failure FailureReason
+    """
+    data Success()
+    data Failure(reason: FailureReason)
+
+
+data Result(
+    resultOutcome: Outcome,
+    resultDescription: str,
+    resultShortDescription: str,
+    resultTime: Time = 0.0,
+    resultDetailsPrinter: ResultDetailsPrinter = noResultDetails,
+):
+    """
+    data Result = Result {resultOutcome :: Outcome, resultDescription :: String, resultShortDescription :: String, ...}
+    -- the short description comes after the test's name, and the other one
+    --  below it; the time is in seconds
+    """
+
+
+def resultSuccessful(result: Result) -> bool =
+    """
+    resultSuccessful :: Result -> Bool
+    """
+    result.resultOutcome `isinstance` Success
+
+
+def exceptionResult(exc: BaseException) -> Result =
+    """
+    exceptionResult :: SomeException -> Result
+    """
+    Result(Failure(TestThrewException(exc)), "Exception: " + shown, "FAIL") where:
+        shown = "".join(_traceback.format_exception_only(type(exc), exc)).strip()
+
+
+def testFailed(description: str) -> Result =
+    """
+    testFailed :: String -> Result
+    """
+    Result(Failure(TestFailed()), description, "FAIL")
+
+
+data Progress(progressText: str, progressPercent: float):
+    """
+    data Progress = Progress {progressText :: String, progressPercent :: Float}
+    -- how far along a test is; the percentage is from 0 to 1
+    """
+
+
+#: emptyProgress :: Progress
+emptyProgress = Progress("", 0.0)
+
+
+class IsTest:
+    """
+    class Typeable t => IsTest t where
+        run :: OptionSet -> t -> (Progress -> IO ()) -> IO Result
+        testOptions :: Tagged t [OptionDescription]
+    -- a base class for kinds of tests. __run__ takes the test's options, and
+    --  a function to report progress with; __testOptions__, which can be left
+    --  out, is a list of the options it uses
+    """
+    __testOptions__: T.ClassVar[Option[]] = ()
+
+    def __run__(self, options: OptionSet, report: Progress -> IO[T.Any]) -> IO[Result]:
+        raise NotImplementedError("a kind of test needs a __run__")
+
+
+# Trees:
+
+
+data ResourceSpec(acquire: IO[T.Any], release: T.Any -> IO[T.Any]):
+    """
+    data ResourceSpec a = ResourceSpec (IO a) (a -> IO ())
+    """
+
+
+class ResourceError(Exception):
+    """
+    data ResourceError = NotRunningTests | UnexpectedState String String | UseOutsideOfTest
+    """
+
+
+class NotRunningTests(ResourceError):
+    def __init__(self) -> None:
+        super().__init__("Unhandled resource. Probably a bug in the runner you're using.")
+
+
+class UnexpectedState(ResourceError):
+    def __init__(self, where_: str, what: str) -> None:
+        super().__init__(f"Unexpected state of the resource ({what}) in {where_}.")
+
+
+class UseOutsideOfTest(ResourceError):
+    def __init__(self) -> None:
+        super().__init__(
+            "It looks like you're attempting to use a resource outside of its test. Don't do that!"
+        )
+
+
+union DependencyType:
+    """
+    data DependencyType = AllSucceed | AllFinish
+    -- whether a test that depends on others is skipped if one of them fails
+    """
+    data AllSucceed()
+    data AllFinish()
+
+
+deriving("Read")(DependencyType)
+
+
+union Parallel:
+    """
+    data Parallel = Parallel | NonParallel
+    -- the first constructor is InParallel here, since a union can't have a
+    --  variant with its own name
+    """
+    data InParallel()
+    data NonParallel()
+
+
+deriving("Read")(Parallel)
+
+
+union ExecutionMode from IsOption:
+    """
+    data ExecutionMode = Dependent DependencyType | Independent Parallel
+    -- how the tests in a group depend on each other
+    """
+    data Dependent(dependency: DependencyType)
+    data Independent(parallel: Parallel)
+    with:
+        __optionName__ = "execution-mode"
+        __optionHelp__ = "Whether tests have dependencies or not"
+
+        @staticmethod
+        def __defaultValue__() -> ExecutionMode = Independent(InParallel())
+
+        @staticmethod
+        def __parseValue__(text: str) -> Maybe[ExecutionMode] = readMaybe(text, ExecutionMode)
+
+        @classmethod
+        def __optionCLParser__(cls) -> Parser = mkOptionCLParser(ExecutionMode, internal)
+
+
+deriving("Read")(ExecutionMode)
+
+
+union TestTree:
+    """
+    data TestTree
+      = forall t. IsTest t => SingleTest TestName t
+      | TestGroup TestName [TestTree]
+      | PlusTestOptions (OptionSet -> OptionSet) TestTree
+      | forall a. WithResource (ResourceSpec a) (IO a -> TestTree)
+      | AskOptions (OptionSet -> TestTree)
+      | After DependencyType Expr TestTree
+    """
+    data SingleTest(name: TestName, test: IsTest)
+    data TestGroup(name: TestName, trees: TestTree[])
+    data PlusTestOptions(change: OptionSet -> OptionSet, tree: TestTree)
+    data WithResource(resource: ResourceSpec, tree: IO[T.Any] -> TestTree)
+    data AskOptions(tree: OptionSet -> TestTree)
+    data After(dependency: DependencyType, pattern: Expr, tree: TestTree)
+
+
+def testGroup(name: TestName, trees: TestTree$[]) -> TestTree =
+    """
+    testGroup :: TestName -> [TestTree] -> TestTree
+    """
+    TestGroup(name, tuple(trees))
+
+
+def _with_mode(outer: ExecutionMode, name: TestName, trees: TestTree$[]) -> TestTree =
+    """A group with an execution mode, which the groups inside it don't have."""
+    in_mode(outer, testGroup(name, map(in_mode$(Independent(InParallel())), trees))) where:
+        def in_mode(mode, tree) = PlusTestOptions(setOption$(mode), tree)
+
+
+def dependentTestGroup(name: TestName, dependency: DependencyType, trees: TestTree$[]) -> TestTree =
+    """
+    dependentTestGroup :: TestName -> DependencyType -> [TestTree] -> TestTree
+    -- a group whose tests run in order, each depending on the one before it
+    """
+    _with_mode(Dependent(dependency), name, trees)
+
+
+def sequentialTestGroup(name: TestName, dependency: DependencyType, trees: TestTree$[]) -> TestTree =
+    """
+    sequentialTestGroup :: TestName -> DependencyType -> [TestTree] -> TestTree
+    -- an older name of dependentTestGroup
+    """
+    dependentTestGroup(name, dependency, trees)
+
+
+def inOrderTestGroup(name: TestName, trees: TestTree$[]) -> TestTree =
+    """
+    inOrderTestGroup :: TestName -> [TestTree] -> TestTree
+    -- a group whose tests run in order, without depending on each other: a
+    --  pattern can select some of them
+    """
+    _with_mode(Independent(NonParallel()), name, trees)
+
+
+def after_(dependency: DependencyType, pattern: Expr, tree: TestTree) -> TestTree =
+    """
+    after_ :: DependencyType -> Expr -> TestTree -> TestTree
+    """
+    After(dependency, pattern, tree)
+
+
+def after(dependency: DependencyType, pattern: str, tree: TestTree) -> TestTree =
+    """
+    after :: DependencyType -> String -> TestTree -> TestTree
+    -- runs tree after the tests that match a pattern
+    """
+    match parseExpr(pattern):
+        case Just(e) = After(dependency, e, tree)
+        case Nothing() = error(f"Could not parse pattern {pattern!r}")
+
+
+# Folding trees:
+
+
+data TreeFold(
+    foldSingle: (OptionSet, TestName, T.Any) -> T.Any,
+    foldGroup: (OptionSet, TestName, T.List[T.Any]) -> T.Any,
+    foldResource: (OptionSet, ResourceSpec, IO[T.Any] -> T.Any) -> T.Any,
+    foldAfter: (OptionSet, DependencyType, Expr, T.Any) -> T.Any,
+):
+    """
+    data TreeFold b = TreeFold
+      { foldSingle :: forall t. IsTest t => OptionSet -> TestName -> t -> b
+      , foldGroup :: OptionSet -> TestName -> [b] -> b
+      , foldResource :: forall a. OptionSet -> ResourceSpec a -> (IO a -> b) -> b
+      , foldAfter :: OptionSet -> DependencyType -> Expr -> b -> b }
+    -- an algebra for foldTestTree. Change trivialFold with _replace
+    """
+
+
+#: what a tree uses for its resources when it's not being run
+_not_running: IO[T.Any] = throwIO(NotRunningTests())
+
+#: trivialFold :: Monoid b => TreeFold b
+trivialFold = TreeFold(
+    (*_) => mempty,
+    (_options, _name, xs) => mconcat(xs),
+    (_options, _resource, func) => func(_not_running),
+    (_options, _dependency, _pattern, x) => x,
+)
+
+
+def foldTestTree(fold: TreeFold, options: OptionSet, tree: TestTree) -> T.Any =
+    """
+    foldTestTree :: Monoid b => TreeFold b -> OptionSet -> TestTree -> b
+    -- folds the tests that the options' pattern selects
+    """
+    foldTestTree0(mempty, fold, options, tree)
+
+
+def foldTestTree0(empty: T.Any, fold: TreeFold, options: OptionSet, tree: TestTree) -> T.Any =
+    """
+    foldTestTree0 :: b -> TreeFold b -> OptionSet -> TestTree -> b
+    -- foldTestTree, with the result for a tree without any tests
+    """
+    maybe(empty, _fold_selected$(fold), _select(False, _located(options, (), tree))[1])
+
+
+union _Located:
+    """A tree in which each node has its options and path, and options aren't changed or asked for any more."""
+    data _Test(options: OptionSet, path: Path, test: T.Any)
+    data _Group(options: OptionSet, path: Path, name: str, trees: _Located[])
+    data _Resource(options: OptionSet, resource: ResourceSpec, tree: IO[T.Any] -> _Located)
+    data _After(options: OptionSet, dependency: DependencyType, pattern: Expr, tree: _Located)
+
+
+case def _located:
+    type(options: OptionSet, path: Path, tree: TestTree) -> _Located
+    case(options, path, SingleTest(name, test)) = _Test(options, (*path, name), test)
+    case(options, path, TestGroup(name, trees)) =
+        inside = (*path, name)
+        _Group(options, inside, name, [_located(options, inside, t) for t in trees])
+    case(options, path, PlusTestOptions(change, tree)) = _located(change(options), path, tree)
+    case(options, path, WithResource(resource, tree)) =
+        _Resource(options, resource, get => _located(options, path, tree(get)))
+    case(options, path, AskOptions(tree)) = _located(options, path, tree(options))
+    case(options, path, After(dependency, pattern, tree)) =
+        _After(options, dependency, pattern, _located(options, path, tree))
+
+
+type _Selected = (bool; Maybe[_Located])
+
+
+case def _select:
+    """
+    Whether any test in a tree is selected, and the tree with only those that
+    are. If forced, all of them are, since a selected test depends on them.
+    """
+    type(forced: bool, tree: _Located) -> _Selected
+    case(forced, tree `isinstance` _Test) =
+        selected = forced or testPatternMatches(lookupOption(TestPattern, tree.options), tree.path)
+        (selected, Just(tree) if selected else nothing)
+    case(forced, _Group(options, path, name, trees)) =
+        any_selected, chosen = _select_all(forced, lookupOption(ExecutionMode, options), trees)
+        (any_selected, Just(_Group(options, path, name, chosen)) if chosen else nothing)
+    case(forced, _Resource(options, resource, tree)) =
+        selected, chosen = _select(forced, tree(_not_running))
+        (selected, chosen |> fmap$(const(_Resource(
+            options, resource, get => _just(_select(forced, tree(get))[1])
+        ))))
+    case(forced, _After(options, dependency, pattern, tree)) =
+        selected, chosen = _select(forced, tree)
+        (selected, chosen |> fmap$(_After$(options, dependency, pattern)))
+
+
+def _just(tree: Maybe[_Located]) -> _Located = maybe(_Group(OptionSet(), (), "", ()), ident, tree)
+
+
+case def _select_all:
+    """_select for the trees in a group."""
+    type(forced: bool, mode: ExecutionMode, trees: _Located[]) -> (bool; T.List[_Located])
+    case(forced, Dependent(_), trees) =
+        # (from the last to the first, since each depends on those before it)
+        results = list(scan(
+            (acc, tree) => _select(acc[0], tree), reversed(trees), (forced, T.cast(Maybe[_Located], nothing))
+        ))
+        (results[-1][0], _chosen(reversed(results)))
+    case(forced, _, trees) =
+        results = [_select(forced, tree) for tree in trees]
+        (any(selected for selected, _ in results), _chosen(results))
+
+
+def _chosen(results: _Selected$[]) -> T.List[_Located] = [tree for _, found in results for tree in found]
+
+
+case def _fold_selected:
+    type(fold: TreeFold, tree: _Located) -> T.Any
+    case(fold, _Test(options, path, test)) = fold.foldSingle(options, path[-1], test)
+    case(fold, _Group(options, _, name, trees)) =
+        fold.foldGroup(options, name, [_fold_selected(fold, t) for t in trees])
+    case(fold, _Resource(options, resource, tree)) =
+        fold.foldResource(options, resource, get => _fold_selected(fold, tree(get)))
+    case(fold, _After(options, dependency, pattern, tree)) =
+        fold.foldAfter(options, dependency, pattern, _fold_selected(fold, tree))
+
+
+def treeOptions(tree: TestTree) -> T.List[Option] =
+    """
+    treeOptions :: TestTree -> [OptionDescription]
+    -- the options that the kinds of tests in a tree use
+    """
+    uniqueOptionDescriptions([*foldTestTree0([], trivialFold._replace(
+        foldSingle=(_options, _name, test) => list(test.__testOptions__),
+        foldGroup=(_options, _name, xs) => list(flatten(xs)),
+    ), OptionSet(), tree)])
+
+
+__all__ = [
+    "ConsoleFormat",
+    "ConsoleFormatPrinter",
+    "ResultDetailsPrinter",
+    "noResultDetails",
+    "failFormat",
+    "infoFailFormat",
+    "okFormat",
+    "infoOkFormat",
+    "skippedFormat",
+    "FailureReason",
+    "TestThrewException",
+    "TestFailed",
+    "TestTimedOut",
+    "TestDepFailed",
+    "Outcome",
+    "Success",
+    "Failure",
+    "Result",
+    "resultSuccessful",
+    "exceptionResult",
+    "testFailed",
+    "Progress",
+    "emptyProgress",
+    "IsTest",
+    "ResourceSpec",
+    "ResourceError",
+    "NotRunningTests",
+    "UnexpectedState",
+    "UseOutsideOfTest",
+    "DependencyType",
+    "AllSucceed",
+    "AllFinish",
+    "Parallel",
+    "InParallel",
+    "NonParallel",
+    "ExecutionMode",
+    "Dependent",
+    "Independent",
+    "TestTree",
+    "SingleTest",
+    "TestGroup",
+    "PlusTestOptions",
+    "WithResource",
+    "AskOptions",
+    "After",
+    "TestName",
+    "Time",
+    "testGroup",
+    "dependentTestGroup",
+    "sequentialTestGroup",
+    "inOrderTestGroup",
+    "after_",
+    "after",
+    "TreeFold",
+    "trivialFold",
+    "foldTestTree",
+    "foldTestTree0",
+    "treeOptions",
+]

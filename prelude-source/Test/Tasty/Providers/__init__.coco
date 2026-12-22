@@ -1,0 +1,53 @@
+"""
+Test.Tasty.Providers: writing a new kind of test.
+
+A kind of test is a type that has IsTest as a base class:
+
+    data FileExists(path: str) from IsTest:
+        def __run__(self, options, report) =
+            doesFileExist(self.path) |> fmap$(
+                found => testPassed("") if found else testFailed(f"{self.path} is missing")
+            )
+
+    def fileExists(name, path) = singleTest(name, FileExists(path))
+"""
+
+from prelude.Test.Tasty.Core import (  # NOQA (re-exported)
+    IsTest, Progress, Result, SingleTest, Success, TestName, TestTree, testFailed,
+)  # NOQA (re-exported)
+from prelude.Test.Tasty.Providers.ConsoleFormat import ResultDetailsPrinter
+
+
+def singleTest(name: TestName, test: IsTest) -> TestTree =
+    """
+    singleTest :: IsTest t => TestName -> t -> TestTree
+    """
+    SingleTest(name, test)
+
+
+def testPassed(description: str) -> Result =
+    """
+    testPassed :: String -> Result
+    -- the description can be empty
+    """
+    Result(Success(), description, "OK")
+
+
+def testFailedDetails(description: str, printer: ResultDetailsPrinter) -> Result =
+    """
+    testFailedDetails :: String -> ResultDetailsPrinter -> Result
+    """
+    testFailed(description)._replace(resultDetailsPrinter=printer)
+
+
+__all__ = [
+    "IsTest",
+    "testPassed",
+    "testFailed",
+    "testFailedDetails",
+    "Result",
+    "Progress",
+    "TestName",
+    "TestTree",
+    "singleTest",
+]

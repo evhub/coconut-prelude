@@ -6,4 +6,6 @@ Complete programs that use the prelude:
 - report: a command (Options.Applicative) that turns a CSV file (Data.Csv)
   into a page of totals (Lucid)
 - bank: transfers between accounts by many threads at once (STM, Async)
+- jobs: a job runner, as an application over ReaderT, with a log, time
+  limits, and a pool of workers (UnliftIO)
 """

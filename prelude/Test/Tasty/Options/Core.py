@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xd25ab1a9
+
+# Compiled with Coconut version 3.4.0-post_dev16
+# This file was compiled from ../../../../prelude-source/Test/Tasty/Options/Core.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Test.Tasty.Options.Core: the options that every test suite has.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import re as _re  #5 (line in Coconut source)
+
+from prelude.base.classes import mappend  #7 (line in Coconut source)
+from prelude.base.classes import fmap  #7 (line in Coconut source)
+from prelude.base.types import Maybe  #8 (line in Coconut source)
+from prelude.base.types import Just  #8 (line in Coconut source)
+from prelude.base.types import nothing  #8 (line in Coconut source)
+from prelude.Control.Concurrent import getNumCapabilities  #9 (line in Coconut source)
+from prelude.base.io import unsafePerformIO  #10 (line in Coconut source)
+from prelude.Options.Applicative import metavar  #11 (line in Coconut source)
+from prelude.Options.Applicative import short  #11 (line in Coconut source)
+from prelude.Options.Applicative import Parser  #11 (line in Coconut source)
+from prelude.Test.Tasty.Options import IsOption  #12 (line in Coconut source)
+from prelude.Test.Tasty.Options import Option  #12 (line in Coconut source)
+from prelude.Test.Tasty.Options import mkFlagCLParser  #12 (line in Coconut source)
+from prelude.Test.Tasty.Options import mkOptionCLParser  #12 (line in Coconut source)
+from prelude.Test.Tasty.Options import safeRead  #12 (line in Coconut source)
+from prelude.Test.Tasty.Options import safeReadBool  #12 (line in Coconut source)
+from prelude.Test.Tasty.Options import idm  #12 (line in Coconut source)
+from prelude.Test.Tasty.Patterns import TestPattern  #15 (line in Coconut source)
+from prelude.util import deriving  #16 (line in Coconut source)
+
+
+class NumThreads(_coconut.typing.NamedTuple("NumThreads", [("getNumThreads", 'int')]), IsOption):  #19 (line in Coconut source)
+    """
+    newtype NumThreads = NumThreads {getNumThreads :: Int}
+    -- how many tests can run at once (by default, only one on a Python with
+    --  a global interpreter lock)
+    """  #24 (line in Coconut source)
+    __slots__ = ()  #19 (line in Coconut source)
+    _coconut_is_data = True  #19 (line in Coconut source)
+    __match_args__ = ('getNumThreads',)  #19 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #19 (line in Coconut source)
+    def __eq__(self, other):  #19 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #19 (line in Coconut source)
+    def __hash__(self):  #19 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #19 (line in Coconut source)
+    if not TYPE_CHECKING:  #19 (line in Coconut source)
+        getNumThreads: int  #19 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #19 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getNumThreads,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
+    __optionName__ = "num-threads"  #25 (line in Coconut source)
+    __optionHelp__ = "Number of threads to use for tests execution"  #26 (line in Coconut source)
+
+    @staticmethod  #28 (line in Coconut source)
+    def __defaultValue__() -> NumThreads:  #29 (line in Coconut source)
+        return NumThreads(unsafePerformIO(getNumCapabilities))  #29 (line in Coconut source)
+
+
+    @staticmethod  #31 (line in Coconut source)
+    @_coconut_tco  #32 (line in Coconut source)
+    def __parseValue__(text: str) -> Maybe[NumThreads]:  #32 (line in Coconut source)
+        _coconut_case_match_to_0 = safeRead(int, text)  #32 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #33 (line in Coconut source)
+        if TYPE_CHECKING:  #33 (line in Coconut source)
+            _coconut_match_set_name_n = _coconut_sentinel  #33 (line in Coconut source)
+            n = _coconut_sentinel  #33 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #33 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #33 (line in Coconut source)
+            if _coconut_match_temp_0 is not None:  #33 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_match_temp_0[0]  #33 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #33 (line in Coconut source)
+        if _coconut_case_match_check_0:  #33 (line in Coconut source)
+            n = _coconut_match_set_name_n  #33 (line in Coconut source)
+        if _coconut_case_match_check_0 and not (n > 0):  #33 (line in Coconut source)
+            _coconut_case_match_check_0 = False  #33 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #33 (line in Coconut source)
+            if TYPE_CHECKING:  #33 (line in Coconut source)
+                assert n > 0  #33 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(NumThreads(n))  #33 (line in Coconut source)
+        return nothing  #34 (line in Coconut source)
+
+
+    @staticmethod  #36 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __showDefaultValue__(x: NumThreads) -> Maybe[str]:  #37 (line in Coconut source)
+        return _coconut_tail_call_of(Just)("# of cores/capabilities")  #37 (line in Coconut source)
+
+
+    @classmethod  #39 (line in Coconut source)
+    @_coconut_tco  #40 (line in Coconut source)
+    def __optionCLParser__(cls) -> Parser:  #40 (line in Coconut source)
+        return _coconut_tail_call_of(mkOptionCLParser)(cls, (mappend)(short("j"), metavar("NUMBER")))  #40 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getNumThreads',))  #40 (line in Coconut source)
+
+class _coconut_union_Timeout(_coconut.union_base, IsOption):  #43 (line in Coconut source)
+    """
+    data Timeout = Timeout Integer String | NoTimeout
+    -- how long each test can take: a number of microseconds, and how to show
+    --  it. The first constructor is TimeoutAfter here, since a union can't
+    --  have a variant with its own name; make one with mkTimeout
+    """  #49 (line in Coconut source)
+    __slots__ = ()  #43 (line in Coconut source)
+    if TYPE_CHECKING:  #43 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[TimeoutAfter], _coconut.typing.Type[NoTimeout]], ...]]'  #43 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Timeout]]'  #43 (line in Coconut source)
+    else:  #43 (line in Coconut source)
+        _coconut_union_variants = ('TimeoutAfter', 'NoTimeout')  #43 (line in Coconut source)
+    __optionName__ = "timeout"  #53 (line in Coconut source)
+    __optionHelp__ = "Timeout for individual tests (suffixes: ms,s,m,h; default: s)"  #54 (line in Coconut source)
+
+    @staticmethod  #56 (line in Coconut source)
+    def __defaultValue__() -> Timeout:  #57 (line in Coconut source)
+        return NoTimeout()  #57 (line in Coconut source)
+
+
+    @staticmethod  #59 (line in Coconut source)
+    @_coconut_tco  #60 (line in Coconut source)
+    def __parseValue__(text: str) -> Maybe[Timeout]:  #60 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda n: TimeoutAfter(n, text), parseDuration(text))  #60 (line in Coconut source)
+
+
+    @classmethod  #62 (line in Coconut source)
+    @_coconut_tco  #63 (line in Coconut source)
+    def __optionCLParser__(cls) -> Parser:  #63 (line in Coconut source)
+        return _coconut_tail_call_of(mkOptionCLParser)(cls, (mappend)(short("t"), metavar("DURATION")))  #63 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #43 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Timeout'))(_coconut_union_Timeout)  #43 (line in Coconut source)
+class TimeoutAfter(_coconut_union_Timeout, _coconut.typing.NamedTuple("TimeoutAfter", [("micros", 'int'), ("shown", 'str')]), _coconut.union_variant, IsOption):  #50 (line in Coconut source)
+    __slots__ = ()  #50 (line in Coconut source)
+    _coconut_is_data = True  #50 (line in Coconut source)
+    __match_args__ = ('micros', 'shown')  #50 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
+    def __eq__(self, other):  #50 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
+    def __hash__(self):  #50 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #50 (line in Coconut source)
+    if not TYPE_CHECKING:  #50 (line in Coconut source)
+        micros: int  #50 (line in Coconut source)
+        shown: str  #50 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #50 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #50 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #50 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #50 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (micros, shown,) = _coconut.data_field_getters(2)  #50 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('micros', 'shown'))  #50 (line in Coconut source)
+class NoTimeout(_coconut_union_Timeout, _coconut.collections.namedtuple("NoTimeout", ()), _coconut.union_variant, IsOption):  #51 (line in Coconut source)
+    __slots__ = ()  #51 (line in Coconut source)
+    _coconut_is_data = True  #51 (line in Coconut source)
+    __match_args__ = ()  #51 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #51 (line in Coconut source)
+    def __eq__(self, other):  #51 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
+    def __hash__(self):  #51 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #51 (line in Coconut source)
+    if not TYPE_CHECKING:  #51 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #51 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #51 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #51 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #51 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #51 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
+
+if TYPE_CHECKING:  #43 (line in Coconut source)
+    Timeout = TimeoutAfter | NoTimeout  #43 (line in Coconut source)
+else:  #43 (line in Coconut source)
+    _coconut_union_Timeout.__union_variants__ = (TimeoutAfter, NoTimeout)  #43 (line in Coconut source)
+    _coconut_union_Timeout.__union__ = _coconut_union_Timeout  #43 (line in Coconut source)
+    Timeout = _coconut_union_Timeout  #43 (line in Coconut source)
+
+_seconds = {"ms": 0.001, "": 1, "s": 1, "m": 60, "h": 3600}  #66 (line in Coconut source)
+
+
+@_coconut_tco  #69 (line in Coconut source)
+def parseDuration(text: str) -> Maybe[int]:  #69 (line in Coconut source)
+    """
+    parseDuration :: String -> Maybe Integer
+    -- the microseconds in something like 10, 1.5s, 200ms, 3m, or 1h
+    """  #73 (line in Coconut source)
+    _coconut_where_found_0 = _re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(ms|s|m|h|)", text)  #75 (line in Coconut source)
+
+
+    if _coconut_where_found_0:  #74 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(round(float(_coconut_where_found_0[1]) * _seconds[_coconut_where_found_0[2]] * 10**6))  #74 (line in Coconut source)
+    return nothing  #74 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseDuration)  #69 (line in Coconut source)
+
+
+def mkTimeout(micros: int) -> Timeout:  #78 (line in Coconut source)
+    """
+    mkTimeout :: Integer -> Timeout
+    """  #81 (line in Coconut source)
+    return TimeoutAfter(micros, "{_coconut_format_0:.6f}".format(_coconut_format_0=(micros / 10**6)).rstrip("0").rstrip(".") + "s")  #82 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTimeout)  #78 (line in Coconut source)
+
+
+class HideProgress(_coconut.typing.NamedTuple("HideProgress", [("getHideProgress", 'bool')]), IsOption):  #85 (line in Coconut source)
+    """
+    newtype HideProgress = HideProgress {getHideProgress :: Bool}
+    """  #88 (line in Coconut source)
+    __slots__ = ()  #85 (line in Coconut source)
+    _coconut_is_data = True  #85 (line in Coconut source)
+    __match_args__ = ('getHideProgress',)  #85 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #85 (line in Coconut source)
+    def __eq__(self, other):  #85 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #85 (line in Coconut source)
+    def __hash__(self):  #85 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #85 (line in Coconut source)
+    if not TYPE_CHECKING:  #85 (line in Coconut source)
+        getHideProgress: bool  #85 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #85 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #85 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #85 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #85 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #85 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (getHideProgress,) = _coconut.data_field_getters(1)  #85 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #85 (line in Coconut source)
+    __optionName__ = "hide-progress"  #89 (line in Coconut source)
+    __optionHelp__ = "Do not show progress"  #90 (line in Coconut source)
+
+    @staticmethod  #92 (line in Coconut source)
+    def __defaultValue__() -> HideProgress:  #93 (line in Coconut source)
+        return HideProgress(False)  #93 (line in Coconut source)
+
+
+    @staticmethod  #95 (line in Coconut source)
+    @_coconut_tco  #96 (line in Coconut source)
+    def __parseValue__(text: str) -> Maybe[HideProgress]:  #96 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(HideProgress, safeReadBool(text))  #96 (line in Coconut source)
+
+
+    @classmethod  #98 (line in Coconut source)
+    @_coconut_tco  #99 (line in Coconut source)
+    def __optionCLParser__(cls) -> Parser:  #99 (line in Coconut source)
+        return _coconut_tail_call_of(mkFlagCLParser)(idm, HideProgress(True))  #99 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getHideProgress',))  #99 (line in Coconut source)
+
+deriving("Ord")(NumThreads)  #102 (line in Coconut source)
+deriving("Ord")(Timeout)  #103 (line in Coconut source)
+deriving("Ord")(HideProgress)  #104 (line in Coconut source)
+
+
+#: coreOptions :: [OptionDescription]
+coreOptions = [Option(TestPattern), Option(Timeout), Option(HideProgress)]  #108 (line in Coconut source)
+
+
+__all__ = ["NumThreads", "Timeout", "TimeoutAfter", "NoTimeout", "parseDuration", "mkTimeout", "HideProgress", "coreOptions"]  #111 (line in Coconut source)

@@ -1,0 +1,110 @@
+"""
+Test.Tasty.CmdLine: running a test suite with the options that it's given on
+the command line and in the environment (TASTY_TIMEOUT=10s, for --timeout).
+"""
+
+
+from prelude import operator <**>, operator <*>
+from prelude.base.classes import alt, liftA2, mappend, \fmap, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Nothing, Unit, maybe, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Options.Applicative import Parser, execParser, header, helper, info
+from prelude.Options.Applicative.Common import mapParserOptions
+from prelude.Options.Applicative.Types import Nil
+from prelude.System.Environment import getEnvironment
+from prelude.System.Exit import exitFailure, exitSuccess
+from prelude.System.IO import hPutStrLn, stderr
+from prelude.Test.Tasty.Core import TestTree
+from prelude.Test.Tasty.Ingredients import Ingredient, suiteOptions, tryIngredients
+from prelude.Test.Tasty.Options import Option, OptionSet, singleOption
+
+
+class BadOption(Exception):
+    """
+    data EnvOptionException = BadOption String String String
+    """
+
+    def __init__(self, option: str, variable: str, value: str) -> None:
+        super().__init__(f"Bad environment variable {variable}='{value}' (parsed as option {option})")
+
+
+def optionParser(options: Option[]) -> Parser[OptionSet] =
+    """
+    optionParser :: [OptionDescription] -> ([String], Parser OptionSet)
+    -- (without the warnings about odd optionCLParsers)
+    """
+    reduce(liftA2$(mappend), map(_option_parser, options), Nil(OptionSet()))
+
+
+def _option_parser(description: Option) -> Parser[OptionSet] =
+    (given |> fmap$(singleOption)) `alt` Nil(OptionSet()) where:
+        tp = description.optionType
+        shown = maybe(None, ident, tp.__showDefaultValue__(tp.__defaultValue__()))
+        given = mapParserOptions(
+            o => o._replace(optProps=o.optProps._replace(propShowDefault=shown)), tp.__optionCLParser__()
+        )
+
+
+def suiteOptionParser(ingredients: Ingredient[], tree: TestTree) -> Parser[OptionSet] =
+    """
+    suiteOptionParser :: [Ingredient] -> TestTree -> ([String], Parser OptionSet)
+    """
+    optionParser(suiteOptions(ingredients, tree))
+
+
+@do
+async def suiteEnvOptions(ingredients: Ingredient[], tree: TestTree) -> IO[OptionSet]:
+    """
+    suiteEnvOptions :: [Ingredient] -> TestTree -> IO OptionSet
+    -- the options in environment variables whose names start with TASTY_
+    """
+    env = dict(await getEnvironment)
+    found = [
+        (tp, name, env[name])
+        for description in suiteOptions(ingredients, tree)
+        for tp in [description.optionType]
+        for name in ["TASTY_" + tp.__optionName__.upper().replace("-", "_")]
+        if name in env
+    ]
+    values = [(tp.__parseValue__(text), tp.__optionName__, name, text) for tp, name, text in found]
+    bad = [BadOption(option, name, text) for value, option, name, text in values if value == nothing]
+    return throwIO(bad[0]) if bad else IO.__pure__(
+        reduce(mappend, [singleOption(x) for value, _, _, _ in values for x in value], OptionSet())
+    )
+
+
+@do
+async def parseOptions(ingredients: Ingredient[], tree: TestTree) -> IO[OptionSet]:
+    """
+    parseOptions :: [Ingredient] -> TestTree -> IO OptionSet
+    """
+    parser = suiteOptionParser(ingredients, tree)
+    given: OptionSet = await execParser(info(Nil(ident) <**> helper <*> parser, header("Mmm... tasty test suite")))
+    from_env = await suiteEnvOptions(ingredients, tree)
+    return pure(from_env `mappend` given)
+
+
+@do
+async def defaultMainWithIngredients(ingredients: Ingredient[], tree: TestTree) -> IO[Unit]:
+    """
+    defaultMainWithIngredients :: [Ingredient] -> TestTree -> IO ()
+    -- runs a test suite, and exits
+    """
+    options = await parseOptions(ingredients, tree)
+    match tryIngredients(ingredients, options, tree):
+        case Just(run):
+            went_well = await run
+            return exitSuccess if went_well else exitFailure
+        case Nothing():
+            return hPutStrLn(stderr, (
+                "No ingredients agreed to run. Something is wrong either with your ingredient set or the options."
+            )) `seqM` exitFailure
+
+
+__all__ = [
+    "BadOption",
+    "optionParser",
+    "suiteOptionParser",
+]

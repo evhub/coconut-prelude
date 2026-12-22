@@ -1,0 +1,105 @@
+"""
+Test.Tasty.Ingredients: what can be done with a test tree. The first of a
+suite's ingredients that agrees to run, given the options, does.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, error, nothing
+from prelude.Control.Concurrent.Async import concurrently
+from prelude.Test.Tasty.Core import TestTree, Time, treeOptions
+from prelude.Test.Tasty.Options import Option, OptionSet, uniqueOptionDescriptions
+from prelude.Test.Tasty.Options.Core import NumThreads, coreOptions
+from prelude.Test.Tasty.Run import StatusMap, applyTopLevelPlusTestOptions, launchTestTree
+
+
+type Reporter = StatusMap -> IO[Time -> IO[bool]]
+
+
+union Ingredient:
+    """
+    data Ingredient
+      = TestReporter [OptionDescription]
+          (OptionSet -> TestTree -> Maybe (StatusMap -> IO (Time -> IO Bool)))
+      | TestManager [OptionDescription] (OptionSet -> TestTree -> Maybe (IO Bool))
+    -- a reporter runs the tests, and is given their statuses; a manager does
+    --  anything else with them. Both say whether everything went well
+    """
+    data TestReporter(options: Option[], report: (OptionSet, TestTree) -> Maybe[Reporter])
+    data TestManager(options: Option[], manage: (OptionSet, TestTree) -> Maybe[IO[bool]])
+
+
+case def _try_ingredient:
+    type(options: OptionSet, tree: TestTree, ingredient: Ingredient) -> Maybe[IO[bool]]
+    case(options, tree, TestReporter(_, report)) = report(options, tree) |> fmap$(launchTestTree$(options, tree))
+    case(options, tree, TestManager(_, manage)) = manage(options, tree)
+
+
+def tryIngredients(ingredients: Ingredient[], options: OptionSet, tree: TestTree) -> Maybe[IO[bool]] =
+    """
+    tryIngredients :: [Ingredient] -> OptionSet -> TestTree -> Maybe (IO Bool)
+    -- runs the first ingredient that agrees to
+    """
+    next((Just(io) for ingredient in ingredients for io in _try_ingredient(top, inside, ingredient)), nothing) where:
+        top, inside = applyTopLevelPlusTestOptions(options, tree)
+
+
+case def ingredientOptions:
+    """
+    ingredientOptions :: Ingredient -> [OptionDescription]
+    """
+    type(ingredient: Ingredient) -> Option[]
+    case(TestReporter(options, _)) = [Option(NumThreads), *options]
+    case(TestManager(options, _)) = options
+
+
+def ingredientsOptions(ingredients: Ingredient[]) -> T.List[Option] =
+    """
+    ingredientsOptions :: [Ingredient] -> [OptionDescription]
+    """
+    uniqueOptionDescriptions([option for ingredient in ingredients for option in ingredientOptions(ingredient)])
+
+
+def suiteOptions(ingredients: Ingredient[], tree: TestTree) -> T.List[Option] =
+    """
+    suiteOptions :: [Ingredient] -> TestTree -> [OptionDescription]
+    -- all the options of a test suite
+    """
+    uniqueOptionDescriptions([*coreOptions, *ingredientsOptions(ingredients), *treeOptions(tree)])
+
+
+case def composeReporters:
+    """
+    composeReporters :: Ingredient -> Ingredient -> Ingredient
+    -- reports in both ways at once
+    """
+    type(first: Ingredient, second: Ingredient) -> Ingredient
+    case(TestReporter(options1, report1), TestReporter(options2, report2)) = TestReporter(
+        [*options1, *options2], (options, tree) => _both(report1(options, tree), report2(options, tree))
+    )
+    case(_, _) = error("Only TestReporters can be composed")
+
+
+case def _both:
+    type(first: Maybe[Reporter], second: Maybe[Reporter]) -> Maybe[Reporter]
+    case(Just(f), Just(g)) = Just(statuses => (
+        concurrently(f(statuses), g(statuses)) |> fmap$(def ((end1, end2)) => time => (
+            concurrently(end1(time), end2(time)) |> fmap$(all)
+        ))
+    ))
+    case(Just(f), _) = Just(f)
+    case(_, second) = second
+
+
+__all__ = [
+    "Ingredient",
+    "TestReporter",
+    "TestManager",
+    "tryIngredients",
+    "ingredientOptions",
+    "ingredientsOptions",
+    "suiteOptions",
+    "composeReporters",
+]

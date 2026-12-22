@@ -30,13 +30,13 @@ type Expectation = IO[Unit]
 
 def _call_site() -> Maybe[SrcLoc]:
     """
-    Where Test.Hspec was called from, if that's not in the prelude (which it
+    Where Test.Hspec (or the like) was called from, if that's not in the prelude (which it
     is if the function that called it was optimized away as a tail call).
     """
     frame = next(
         (
             f for f in unfold(_unwind, _sys._getframe(1))
-            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith("prelude.Test.Hspec")
+            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith("prelude.Test.")
         ),
         None,
     )

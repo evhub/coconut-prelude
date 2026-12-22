@@ -1,0 +1,262 @@
+"""
+Test.Tasty.QuickCheck: QuickCheck's properties as tests for tasty (the
+tasty-quickcheck package).
+
+    def reversing(xs: T.List[int]) -> bool = xs[::-1][::-1] == xs
+
+    main = defaultMain(testProperty("reversing", reversing))
+
+The rest of Test.QuickCheck is exported from here too.
+"""
+
+import typing as T
+
+import prelude.Test.QuickCheck as _QC
+from prelude.Test.QuickCheck import Args
+from prelude.base.classes import liftA2, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Options.Applicative import Parser, metavar
+from prelude.Test.QuickCheck import *  # type: ignore  # NOQA (re-exported)
+from prelude.Test.Tasty.Core import testGroup
+from prelude.Test.Tasty.Options import (
+    IsOption, Option, OptionSet, idm, lookupOption, mkFlagCLParser, mkOptionCLParser, safeRead, safeReadBool,
+)
+from prelude.Test.Tasty.Providers import (
+    IsTest, Progress, Result as TestResult, TestName, TestTree, singleTest, testFailed, testPassed,
+)
+from prelude.util import deriving
+
+
+def _number(tp: T.Any, text: str) -> Maybe[T.Any] = safeRead(int, text.replace("_", "")) |> fmap$(tp)
+
+
+data QuickCheckTests(getTests: int) from IsOption:
+    """
+    newtype QuickCheckTests = QuickCheckTests Int
+    """
+    __optionName__ = "quickcheck-tests"
+    __optionHelp__ = "Number of test cases for QuickCheck to generate. Underscores accepted: e.g. 10_000_000"
+
+    @staticmethod
+    def __defaultValue__() -> QuickCheckTests = QuickCheckTests(100)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[QuickCheckTests] = _number(QuickCheckTests, text)
+
+    @staticmethod
+    def __showDefaultValue__(x: QuickCheckTests) -> Maybe[str] = Just(str(x.getTests))
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
+
+
+union QuickCheckReplay from IsOption:
+    """
+    data QuickCheckReplay
+      = QuickCheckReplayNone
+      | QuickCheckReplayLegacy Int
+      | QuickCheckReplay (QCGen, Int)
+    -- which test cases to try: any, those from a seed, or first the one that
+    --  a failure said to replay (whose constructor is ReplayCase here)
+    """
+    data QuickCheckReplayNone()
+    data QuickCheckReplayLegacy(seed: int)
+    data ReplayCase(seed: int, size: int)
+    with:
+        __optionName__ = "quickcheck-replay"
+        __optionHelp__ = "Random seed to use for replaying a previous test run"
+
+        @staticmethod
+        def __defaultValue__() -> QuickCheckReplay = QuickCheckReplayNone()
+
+        @staticmethod
+        def __parseValue__(text: str) -> Maybe[QuickCheckReplay] = match text.strip("() ").split(","):
+            case [seed] = safeRead(int, seed) |> fmap$(QuickCheckReplayLegacy)
+            case [seed, size] = liftA2(ReplayCase, safeRead(int, seed), safeRead(int, size))
+            case _ = nothing
+
+        @classmethod
+        def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("SEED"))
+
+
+data QuickCheckShowReplay(isShowing: bool) from IsOption:
+    """
+    newtype QuickCheckShowReplay = QuickCheckShowReplay Bool
+    """
+    __optionName__ = "quickcheck-show-replay"
+    __optionHelp__ = "Show a replay token for replaying tests"
+
+    @staticmethod
+    def __defaultValue__() -> QuickCheckShowReplay = QuickCheckShowReplay(True)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[QuickCheckShowReplay] = safeReadBool(text) |> fmap$(QuickCheckShowReplay)
+
+
+data QuickCheckMaxSize(getMaxSize: int) from IsOption:
+    """
+    newtype QuickCheckMaxSize = QuickCheckMaxSize Int
+    """
+    __optionName__ = "quickcheck-max-size"
+    __optionHelp__ = "Size of the biggest test cases quickcheck generates"
+
+    @staticmethod
+    def __defaultValue__() -> QuickCheckMaxSize = QuickCheckMaxSize(_QC.stdArgs.maxSize)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[QuickCheckMaxSize] = _number(QuickCheckMaxSize, text)
+
+    @staticmethod
+    def __showDefaultValue__(x: QuickCheckMaxSize) -> Maybe[str] = Just(str(x.getMaxSize))
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
+
+
+data QuickCheckMaxRatio(getMaxRatio: int) from IsOption:
+    """
+    newtype QuickCheckMaxRatio = QuickCheckMaxRatio Int
+    """
+    __optionName__ = "quickcheck-max-ratio"
+    __optionHelp__ = "Maximum number of discarded tests per successful test before giving up"
+
+    @staticmethod
+    def __defaultValue__() -> QuickCheckMaxRatio = QuickCheckMaxRatio(_QC.stdArgs.maxDiscardRatio)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[QuickCheckMaxRatio] = _number(QuickCheckMaxRatio, text)
+
+    @staticmethod
+    def __showDefaultValue__(x: QuickCheckMaxRatio) -> Maybe[str] = Just(str(x.getMaxRatio))
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
+
+
+data QuickCheckVerbose(isVerbose: bool) from IsOption:
+    """
+    newtype QuickCheckVerbose = QuickCheckVerbose Bool
+    """
+    __optionName__ = "quickcheck-verbose"
+    __optionHelp__ = "Show the generated test cases"
+
+    @staticmethod
+    def __defaultValue__() -> QuickCheckVerbose = QuickCheckVerbose(False)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[QuickCheckVerbose] = safeReadBool(text) |> fmap$(QuickCheckVerbose)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkFlagCLParser(idm, QuickCheckVerbose(True))
+
+
+data QuickCheckMaxShrinks(getMaxShrinks: int) from IsOption:
+    """
+    newtype QuickCheckMaxShrinks = QuickCheckMaxShrinks Int
+    """
+    __optionName__ = "quickcheck-shrinks"
+    __optionHelp__ = "Number of shrinks allowed before QuickCheck will fail a test"
+
+    @staticmethod
+    def __defaultValue__() -> QuickCheckMaxShrinks = QuickCheckMaxShrinks(_QC.stdArgs.maxShrinks)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[QuickCheckMaxShrinks] = _number(QuickCheckMaxShrinks, text)
+
+    @staticmethod
+    def __showDefaultValue__(x: QuickCheckMaxShrinks) -> Maybe[str] = Just(str(x.getMaxShrinks))
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
+
+
+deriving("Ord")(QuickCheckTests)
+deriving("Ord")(QuickCheckMaxSize)
+deriving("Ord")(QuickCheckMaxRatio)
+deriving("Ord")(QuickCheckMaxShrinks)
+
+
+def optionSetToArgs(options: OptionSet) -> Args =
+    """
+    optionSetToArgs :: OptionSet -> IO (Int, QC.Args)
+    """
+    _with_replay(lookupOption(QuickCheckReplay, options), _QC.stdArgs._replace(
+        chatty=False,
+        maxSuccess=lookupOption(QuickCheckTests, options).getTests,
+        maxSize=lookupOption(QuickCheckMaxSize, options).getMaxSize,
+        maxDiscardRatio=lookupOption(QuickCheckMaxRatio, options).getMaxRatio,
+        maxShrinks=lookupOption(QuickCheckMaxShrinks, options).getMaxShrinks,
+    ))
+
+
+case def _with_replay:
+    type(replay: QuickCheckReplay, args: Args) -> Args
+    case(QuickCheckReplayNone(), args) = args
+    case(QuickCheckReplayLegacy(seed), args) = args._replace(seed=seed)
+    case(ReplayCase(seed, size), args) = args._replace(replay=(seed, size))
+
+
+case def _outcome:
+    """A test's result, from QuickCheck's."""
+    type(show_replay: bool, result: Result) -> TestResult
+    case(_, result if _QC.isSuccess(result)) = testPassed(result.output)
+    case(True, result `isinstance` _QC.Failure) = testFailed(
+        f'{result.output}\nUse --quickcheck-replay="({result.usedSeed},{result.usedSize})" to reproduce.'
+    )
+    case(_, result) = testFailed(result.output)
+
+
+data QC(prop: T.Any) from IsTest:
+    """
+    newtype QC = QC QC.Property
+    """
+    __testOptions__ = [
+        Option(QuickCheckTests),
+        Option(QuickCheckReplay),
+        Option(QuickCheckShowReplay),
+        Option(QuickCheckMaxSize),
+        Option(QuickCheckMaxRatio),
+        Option(QuickCheckVerbose),
+        Option(QuickCheckMaxShrinks),
+    ]
+
+    def __run__(self, options: OptionSet, report: Progress -> IO[T.Any]) -> IO[TestResult] =
+        _QC.quickCheckWithResult(optionSetToArgs(options), prop) |> fmap$(
+            _outcome$(lookupOption(QuickCheckShowReplay, options).isShowing)
+        ) where:
+            prop = _QC.verbose(self.prop) if lookupOption(QuickCheckVerbose, options).isVerbose else self.prop
+
+
+def testProperty(name: TestName, prop: T.Any) -> TestTree =
+    """
+    testProperty :: Testable a => TestName -> a -> TestTree
+    """
+    singleTest(name, QC(prop))
+
+
+def testProperties(name: TestName, props: (str; T.Any)$[]) -> TestTree =
+    """
+    testProperties :: TestName -> [(String, Property)] -> TestTree
+    -- testProperties("Lists", allProperties(module)), for example
+    """
+    testGroup(name, [testProperty(title, prop) for title, prop in props])
+
+
+__all__ = [
+    "testProperty",
+    "testProperties",
+    "QuickCheckTests",
+    "QuickCheckReplay",
+    "QuickCheckReplayNone",
+    "QuickCheckReplayLegacy",
+    "ReplayCase",
+    "QuickCheckShowReplay",
+    "QuickCheckMaxSize",
+    "QuickCheckMaxRatio",
+    "QuickCheckVerbose",
+    "QuickCheckMaxShrinks",
+    "QC",
+    "optionSetToArgs",
+]
+__all__.extend(_QC.__all__)  # NOQA (re-exported; pyright reads this form)

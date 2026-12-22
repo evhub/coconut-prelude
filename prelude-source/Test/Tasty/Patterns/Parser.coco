@@ -1,0 +1,156 @@
+"""
+Test.Tasty.Patterns.Parser: parsing patterns, in awk's syntax.
+"""
+
+import typing as T
+
+from prelude.base.classes import alt, asTypeOf, bind, pure, \fmap
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Monad.Combinators.Expr import (
+    makeExprParser, InfixL, InfixN, Prefix, Postfix, TernR, Operator,
+)
+from prelude.Text.ParserCombinators.ReadP import (
+    ReadP, between, char, choice, many, munch1, option, readP_to_S, satisfy, skipSpaces, string,
+)
+from prelude.Test.Tasty.Patterns.Types import (
+    Expr, IntLit, NF, Add, Sub, Neg, Not, And, LT, GT, LE, GE, EQ, NE, Or, Concat, Match, NoMatch, Field,
+    StringLit, If, ERE, ToUpperFn, ToLowerFn, LengthFn, MatchFn, SubstrFn,
+)
+
+
+type Parser[A] = ReadP[A]
+
+
+union ParseResult[A]:
+    """
+    data ParseResult a = Success a | Invalid | Ambiguous [a]
+    """
+    data Success(value: A)
+    data Invalid()
+    data Ambiguous(values: T.List[A])
+
+
+def _token(p: ReadP[T.Any]) -> ReadP[T.Any] = p `bind` (x => skipSpaces |> fmap$(const(x)))
+
+
+def _sym(text: str) -> ReadP[T.Any] = _token(string(text))
+
+
+def _then(first: ReadP[T.Any], second: ReadP[T.Any]) -> ReadP[T.Any] =
+    """first, and then second's result (*>)."""
+    first `bind` (_ => second)
+
+
+def runParser[A](p: Parser[A], text: str) -> ParseResult[A] =
+    """
+    runParser :: Parser a -> String -> ParseResult a
+    """
+    match [x for x, rest in readP_to_S(_then(skipSpaces, p), text) if not rest]:
+        case [x] = Success(x)
+        case [] = Invalid()
+        case xs = Ambiguous(xs)
+
+
+# The tokens:
+
+
+def _delimited(end: str) -> ReadP[str] =
+    """Text that's between two ends, in which a backslash can come before an end or a backslash."""
+    _token(between(char(end), char(end), many(plain `alt` escaped)) |> fmap$("".join)) where:
+        plain = satisfy(c => c not in (end, "\\"))
+        escaped = _then(char("\\"), satisfy(c => c in (end, "\\")))
+
+
+_pattern = _delimited("/")
+
+
+# The expressions, from what binds tightest:
+
+
+def _inner() -> ReadP[Expr] =
+    """A whole expression, inside another."""
+    pure(()) `asTypeOf` skipSpaces `bind` (_ => expr)
+
+
+def _call(name: str, args: ReadP[T.Any]) -> ReadP[T.Any] = _then(_sym(name), _between_parens(args))
+
+
+def _between_parens(p: ReadP[T.Any]) -> ReadP[T.Any] = between(_sym("("), _sym(")"), p)
+
+
+def _after_comma(p: ReadP[T.Any]) -> ReadP[T.Any] = _then(_sym(","), p)
+
+
+_functions: T.List[ReadP[Expr]] = [
+    _call("length", option(None, _inner()) |> fmap$(LengthFn)),
+    _call("toupper", _inner() |> fmap$(ToUpperFn)),
+    _call("tolower", _inner() |> fmap$(ToLowerFn)),
+    _call("match", _inner() `bind` (x => _after_comma(_pattern) |> fmap$(pattern => MatchFn(x, pattern)))),
+    _call("substr", _inner() `bind` (x => _after_comma(_inner()) `bind` (start => (
+        option(None, _after_comma(_inner())) |> fmap$(length => SubstrFn(x, start, length))
+    )))),
+]
+
+_atom: ReadP[Expr] = choice([
+    _between_parens(_inner()),
+    _token(munch1(.isdecimal())) |> fmap$(digits => IntLit(int(digits))),
+    _delimited('"') |> fmap$(StringLit),
+    _pattern |> fmap$(ERE),
+    _sym("NF") |> fmap$(const(NF())),
+    *_functions,
+])
+
+
+def _infix(make: T.Any -> Operator, operators: T.Mapping[str, (Expr, Expr) -> Expr]) -> T.List[Operator] =
+    [make(_sym(text) |> fmap$(const(f))) for text, f in operators.items()]
+
+
+_field: ReadP[Expr] = makeExprParser(_atom, [[Prefix(_sym("$") |> fmap$(const(Field)))]])
+
+
+def _sum(signs: Operator[]) -> ReadP[Expr] =
+    makeExprParser(_field, [
+        [Prefix(_sym("!") |> fmap$(const(Not))), *signs],
+        _infix(InfixL, {"+": Add, "-": Sub}),
+    ])
+
+
+# (what's concatenated can't start with a minus sign, or 1 -1 would be ambiguous)
+_unsigned = _sum([])
+
+
+def _concatenated() -> ReadP[Expr] =
+    _unsigned `bind` (x => (_unsigned `alt` _concatenated()) |> fmap$(y => Concat(x, y)))
+
+
+#: expr :: Parser Expr
+expr: ReadP[Expr] = makeExprParser(
+    pure(()) `asTypeOf` skipSpaces `bind` (_ => _concatenated()) `alt` _sum([Prefix(_sym("-") |> fmap$(const(Neg)))]),
+    [
+        _infix(InfixN, {"<": LT, ">": GT, "<=": LE, ">=": GE, "==": EQ, "!=": NE}),
+        [
+            Postfix(_then(_sym("~"), _pattern) |> fmap$(pattern => x => Match(x, pattern))),
+            Postfix(_then(_sym("!~"), _pattern) |> fmap$(pattern => x => NoMatch(x, pattern))),
+        ],
+        _infix(InfixL, {"&&": And}),
+        _infix(InfixL, {"||": Or}),
+        [TernR(_sym("?") |> fmap$(const(_sym(":") |> fmap$(const(If)))))],
+    ],
+)
+
+
+def parseAwkExpr(text: str) -> Maybe[Expr] =
+    """
+    parseAwkExpr :: String -> Maybe Expr
+    """
+    match runParser(expr, text):
+        case Success(e) = Just(e)
+        case _ = nothing
+
+
+__all__ = [
+    "ParseResult",
+    "runParser",
+    "expr",
+    "parseAwkExpr",
+]

@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xde929ea0
+
+# Compiled with Coconut version 3.4.0-post_dev16
+# This file was compiled from ../../prelude-source/examples/jobs.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+A job runner, as an application over ReaderT: its workers share a log and a
+counter through the environment, each job has a time limit, and one that fails
+doesn't stop the others. UnliftIO's functions take the application's actions
+directly, with no lifting.
+
+    python -m prelude.examples.jobs
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev16', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+
+from prelude import IO  #11 (line in Coconut source)
+from prelude import Unit  #11 (line in Coconut source)
+from prelude import Maybe  #11 (line in Coconut source)
+from prelude import Just  #11 (line in Coconut source)
+from prelude import Nothing  #11 (line in Coconut source)
+from prelude import Either  #11 (line in Coconut source)
+from prelude import Left  #11 (line in Coconut source)
+from prelude import Right  #11 (line in Coconut source)
+from prelude import do  #11 (line in Coconut source)
+from prelude import mapM_  #11 (line in Coconut source)
+from prelude import pure  #11 (line in Coconut source)
+from prelude import putStrLn  #11 (line in Coconut source)
+from prelude import show  #11 (line in Coconut source)
+from prelude.base.io import unsafePerformIO  #12 (line in Coconut source)
+from prelude.Control.Monad.Reader.Class import ask  #13 (line in Coconut source)
+from prelude.Control.Monad.Reader.Class import local  #13 (line in Coconut source)
+from prelude.Control.Monad.Trans.Reader import ReaderT  #14 (line in Coconut source)
+from prelude.Control.Monad.Trans.Reader import runReaderT  #14 (line in Coconut source)
+from prelude.UnliftIO import MVar  #15 (line in Coconut source)
+from prelude.UnliftIO import TVar  #15 (line in Coconut source)
+from prelude.UnliftIO import atomically  #15 (line in Coconut source)
+from prelude.UnliftIO import modifyMVar_  #15 (line in Coconut source)
+from prelude.UnliftIO import modifyTVar_  #15 (line in Coconut source)
+from prelude.UnliftIO import newMVar  #15 (line in Coconut source)
+from prelude.UnliftIO import newTVarIO  #15 (line in Coconut source)
+from prelude.UnliftIO import pooledForConcurrentlyN  #15 (line in Coconut source)
+from prelude.UnliftIO import readMVar  #15 (line in Coconut source)
+from prelude.UnliftIO import readTVarIO  #15 (line in Coconut source)
+from prelude.UnliftIO import throwIO  #15 (line in Coconut source)
+from prelude.UnliftIO import timeout  #15 (line in Coconut source)
+from prelude.UnliftIO import tryAny  #15 (line in Coconut source)
+from prelude.UnliftIO.Concurrent import threadDelay  #19 (line in Coconut source)
+
+
+class Job(_coconut.typing.NamedTuple("Job", [("name", 'str'), ("millis", 'int'), ("fails", 'bool')])):  #22 (line in Coconut source)
+    __slots__ = ()  #22 (line in Coconut source)
+    _coconut_is_data = True  #22 (line in Coconut source)
+    __match_args__ = ('name', 'millis', 'fails')  #22 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
+    def __eq__(self, other):  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+    def __hash__(self):  #22 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        name: str  #22 (line in Coconut source)
+        millis: int  #22 (line in Coconut source)
+        fails: bool  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, millis, fails,) = _coconut.data_field_getters(3)  #22 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
+    def __new__(cls, name: str, millis: int, fails: bool=False):  #22 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (name, millis, fails))  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        _coconut_data_defaults = {2: __new__.__defaults__[0]}  #22 (line in Coconut source)
+        _field_defaults = {"fails": __new__.__defaults__[0]}  #22 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'millis', 'fails'))  #22 (line in Coconut source)
+
+
+class Env(_coconut.typing.NamedTuple("Env", [("log", 'MVar'), ("finished", 'TVar'), ("prefix", 'str')])):  #25 (line in Coconut source)
+    __slots__ = ()  #25 (line in Coconut source)
+    _coconut_is_data = True  #25 (line in Coconut source)
+    __match_args__ = ('log', 'finished', 'prefix')  #25 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
+    def __eq__(self, other):  #25 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
+    def __hash__(self):  #25 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
+    if not TYPE_CHECKING:  #25 (line in Coconut source)
+        log: MVar  #25 (line in Coconut source)
+        finished: TVar  #25 (line in Coconut source)
+        prefix: str  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (log, finished, prefix,) = _coconut.data_field_getters(3)  #25 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('log', 'finished', 'prefix'))  #25 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #28 (line in Coconut source)
+if TYPE_CHECKING:  #28 (line in Coconut source)
+    App: _coconut.typing.TypeAlias = 'ReaderT[Env, IO, _coconut_typevar_A_0]'  #28 (line in Coconut source)
+else:  #28 (line in Coconut source)
+    App = _coconut_type_alias('App', 'ReaderT[Env, IO, _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #28 (line in Coconut source)
+
+
+
+@do  #31 (line in Coconut source)
+async def say(message: str) -> App[Unit]:  #32 (line in Coconut source)
+    """Adds a line to the log."""  #33 (line in Coconut source)
+    env = await ask  #34 (line in Coconut source)
+    return modifyMVar_(env.log, lambda messages: pure([*messages, env.prefix + message]))  #35 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(say)  #31 (line in Coconut source)
+
+
+@do  #38 (line in Coconut source)
+async def run_job(job: Job) -> App[int]:  #39 (line in Coconut source)
+    """Runs a job, for how long it took."""  #40 (line in Coconut source)
+    await say("started")  #41 (line in Coconut source)
+    await threadDelay(job.millis * 1000)  #42 (line in Coconut source)
+    if job.fails:  #43 (line in Coconut source)
+        await throwIO(ValueError("{_coconut_format_0} went wrong".format(_coconut_format_0=(job.name))))  #44 (line in Coconut source)
+    env = await ask  #45 (line in Coconut source)
+    await atomically(modifyTVar_(env.finished, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))  #46 (line in Coconut source)
+    return pure(job.millis)  #47 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_job)  #38 (line in Coconut source)
+
+
+@do  #50 (line in Coconut source)
+async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source)
+    """Runs a job for at most limit milliseconds, and says how it went."""  #52 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def _coconut_lambda_0(env: Env):  #53 (line in Coconut source)
+        return _coconut_tail_call_of(Env)(env.log, env.finished, "{_coconut_format_0}: ".format(_coconut_format_0=(job.name)))  #53 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"Env": lambda: Env})  #53 (line in Coconut source)
+
+
+
+    in_job = _coconut_lambda_0  #53 (line in Coconut source)
+    result: Maybe[Either[Exception, int]] = await timeout(limit * 1000, tryAny(local(in_job, run_job(job))))  #54 (line in Coconut source)
+    _coconut_case_match_to_0 = result  #55 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #56 (line in Coconut source)
+    if TYPE_CHECKING:  #56 (line in Coconut source)
+        _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #56 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #56 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  #56 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #56 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #56 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #56 (line in Coconut source)
+        return pure("{_coconut_format_0} ran out of time".format(_coconut_format_0=(job.name)))  #57 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #58 (line in Coconut source)
+        if TYPE_CHECKING:  #58 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #58 (line in Coconut source)
+            _coconut_match_set_name_e = _coconut_sentinel  #58 (line in Coconut source)
+            e = _coconut_sentinel  #58 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #58 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #58 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #58 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_temp_1[0]  #58 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Left):  #58 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Left, 'Left', 1)  #58 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #58 (line in Coconut source)
+                        _coconut_match_set_name_e = _coconut_match_temp_3[0]  #58 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #58 (line in Coconut source)
+        if _coconut_case_match_check_0:  #58 (line in Coconut source)
+            e = _coconut_match_set_name_e  #58 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #58 (line in Coconut source)
+            return pure("{_coconut_format_0} failed: {_coconut_format_1}".format(_coconut_format_0=(job.name), _coconut_format_1=(e)))  #59 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #60 (line in Coconut source)
+        if TYPE_CHECKING:  #60 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #60 (line in Coconut source)
+            _coconut_match_set_name_millis = _coconut_sentinel  #60 (line in Coconut source)
+            millis = _coconut_sentinel  #60 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, Just):  #60 (line in Coconut source)
+            _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #60 (line in Coconut source)
+            if _coconut_match_temp_4 is not None:  #60 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_temp_4[0]  #60 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_5, Right):  #60 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Right, 'Right', 1)  #60 (line in Coconut source)
+                    if _coconut_match_temp_6 is not None:  #60 (line in Coconut source)
+                        _coconut_match_set_name_millis = _coconut_match_temp_6[0]  #60 (line in Coconut source)
+                        _coconut_case_match_check_0 = True  #60 (line in Coconut source)
+        if _coconut_case_match_check_0:  #60 (line in Coconut source)
+            millis = _coconut_match_set_name_millis  #60 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #60 (line in Coconut source)
+            return pure("{_coconut_format_0} took {_coconut_format_1} ms".format(_coconut_format_0=(job.name), _coconut_format_1=(millis)))  #61 (line in Coconut source)
+
+
+    if _coconut_case_match_check_0 is False:  #55 (line in Coconut source)
+        if TYPE_CHECKING:  #55 (line in Coconut source)
+            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #55 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #55 (line in Coconut source)
+                _coconut.match_already_handled()  #55 (line in Coconut source)
+            elif _coconut.isinstance(_coconut_case_match_to_0, Just):  #55 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #55 (line in Coconut source)
+                _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(_coconut_case_match_to_0)[0]  #55 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, Left) or _coconut.isinstance(_coconut_exhaustiveness_field_0, Right):  #55 (line in Coconut source)
+                    _coconut.match_already_handled()  #55 (line in Coconut source)
+                else:  #55 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #55 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #55 (line in Coconut source)
+            else:  #55 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_0)  #55 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_0)  #55 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(report)  #50 (line in Coconut source)
+
+
+@do  #64 (line in Coconut source)
+async def run_all(jobs: _coconut.typing.Sequence[Job], limit: int=200) -> IO[(_coconut.typing.Tuple[_coconut.typing.Sequence[str], _coconut.typing.Sequence[str], int])]:  #65 (line in Coconut source)
+    """Runs jobs, three at a time, for their reports, the log, and how many finished."""  #66 (line in Coconut source)
+    env = Env(await newMVar([]), await newTVarIO(0), "")  #67 (line in Coconut source)
+    reports: _coconut.typing.Sequence[str] = await runReaderT(pooledForConcurrentlyN(3, jobs, _coconut_partial(report, limit)), env)  #68 (line in Coconut source)
+    log: _coconut.typing.Sequence[str] = await readMVar(env.log)  #69 (line in Coconut source)
+    finished: int = await readTVarIO(env.finished)  #70 (line in Coconut source)
+    return pure((reports, log, finished))  #71 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_all)  #64 (line in Coconut source)
+
+
+@do  #74 (line in Coconut source)
+async def main() -> IO[Unit]:  #75 (line in Coconut source)
+    reports, _, finished = await run_all([Job("backup", 20), Job("import", 5000), Job("email", 5, fails=True), Job("cleanup", 10)])  #76 (line in Coconut source)
+    await mapM_(putStrLn, reports)  #79 (line in Coconut source)
+    return putStrLn("finished: " + show(finished))  #80 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #74 (line in Coconut source)
+
+
+if __name__ == "__main__":  #83 (line in Coconut source)
+    unsafePerformIO(main())  #84 (line in Coconut source)
+
+
+__all__ = ["Job", "Env", "App", "say", "run_job", "report", "run_all", "main"]  #87 (line in Coconut source)

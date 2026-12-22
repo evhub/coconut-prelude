@@ -1,0 +1,145 @@
+"""
+Test.Tasty.Patterns.Eval: evaluating patterns.
+
+A computation (Haskell's M a) is a function from a path's fields:
+
+    withFields(["Lists", "sort"], eval(ERE("sort")) ..> asB) == Right(True)
+"""
+
+import re as _re
+import typing as T
+from operator import add as _add, sub as _sub
+
+from prelude.base.types import Either, Left, Right, error
+from prelude.Test.Tasty.Patterns.Types import (
+    Expr, Path, IntLit, NF, Add, Sub, Neg, Not, And, LT, GT, LE, GE, EQ, NE, Or, Concat, Match, NoMatch, Field,
+    StringLit, If, ERE, ToUpperFn, ToLowerFn, LengthFn, MatchFn, SubstrFn,
+)
+
+
+union Value:
+    """
+    data Value = VN Int | VS Bool String | Uninitialized
+    -- VS's Bool is whether the string can be used as a number, if it looks
+    --  like one
+    """
+    data VN(number: int)
+    data VS(numeric: bool, text: str)
+    data Uninitialized()
+
+
+case def _as_s:
+    type(x: Value) -> str
+    case(VN(n)) = str(n)
+    case(VS(_, s)) = s
+    case(Uninitialized()) = ""
+
+
+def _is_int(s: str) -> bool = _re.fullmatch(r"\s*-?\d+\s*", s) is not None
+
+
+case def _as_n:
+    type(x: Value) -> int
+    case(VN(n)) = n
+    case(Uninitialized()) = 0
+    case(VS(True, s) if _is_int(s)) = int(s)
+    case(VS(True, s)) = error(f"Not a number: {s}")
+    case(VS(_, s)) = error(f"String is not numeric: {s}")
+
+
+case def asB:
+    """
+    asB :: Value -> M Bool
+    """
+    type(x: Value) -> bool
+    case(VN(0) | VS(_, "")) = False
+    case(_) = True
+
+
+def _from_b(x: bool) -> Value = VN(int(x))
+
+
+def eval_(e: Expr) -> (Path -> Value) =
+    """
+    eval :: Expr -> M Value
+    """
+    fields => _eval(fields, e)
+
+
+case def _eval:
+    """The value of an expression, given the fields, of which the first is the whole name."""
+    type(fields: Path, e: Expr) -> Value
+    case(_, IntLit(n)) = VN(n)
+    case(_, StringLit(s)) = VS(False, s)
+    case(fields, NF()) = VN(len(fields) - 1)
+    case(fields, Add(x, y)) = _arithmetic(_add, fields, x, y)
+    case(fields, Sub(x, y)) = _arithmetic(_sub, fields, x, y)
+    case(fields, Neg(x)) = VN(-_as_n(_eval(fields, x)))
+    case(fields, Not(x)) = _from_b(not _holds(fields, x))
+    case(fields, And(x, y)) = _from_b(_holds(fields, x) and _holds(fields, y))
+    case(fields, Or(x, y)) = _from_b(_holds(fields, x) or _holds(fields, y))
+    case(fields, LT(x, y)) = _comparison((<), fields, x, y)
+    case(fields, LE(x, y)) = _comparison((<=), fields, x, y)
+    case(fields, GT(x, y)) = _comparison((>), fields, x, y)
+    case(fields, GE(x, y)) = _comparison((>=), fields, x, y)
+    case(fields, EQ(x, y)) = _comparison((==), fields, x, y)
+    case(fields, NE(x, y)) = _comparison((!=), fields, x, y)
+    case(fields, Concat(x, y)) = VS(False, _text(fields, x) + _text(fields, y))
+    case(fields, If(cond, x, y)) = _eval(fields, x if _holds(fields, cond) else y)
+    case(fields, Field(x)) = _field(fields, _as_n(_eval(fields, x)))
+    case(fields, ERE(pattern)) = _from_b(pattern in fields[0])
+    case(fields, Match(x, pattern)) = _from_b(pattern in _text(fields, x))
+    case(fields, NoMatch(x, pattern)) = _from_b(pattern not in _text(fields, x))
+    case(fields, ToUpperFn(x)) = VS(True, _text(fields, x).upper())
+    case(fields, ToLowerFn(x)) = VS(True, _text(fields, x).lower())
+    case(fields, LengthFn(None)) = VN(len(fields[0]))
+    case(fields, LengthFn(x)) = VN(len(_text(fields, x)))
+    case(fields, MatchFn(x, pattern)) = VN(_text(fields, x).find(pattern) + 1)
+    case(fields, SubstrFn(x, start, length)) =
+        rest = _text(fields, x)[max(_as_n(_eval(fields, start)) - 1, 0) :]
+        VS(True, rest if length is None else rest[: max(_as_n(_eval(fields, length)), 0)])
+
+
+def _field(fields: Path, n: int) -> Value =
+    VS(True, fields[n]) if 0 <= n < len(fields) else Uninitialized()
+
+
+def _text(fields: Path, e: Expr) -> str = _as_s(_eval(fields, e))
+
+
+def _holds(fields: Path, e: Expr) -> bool = asB(_eval(fields, e))
+
+
+def _arithmetic(op: (int, int) -> int, fields: Path, x: Expr, y: Expr) -> Value =
+    VN(op(_as_n(_eval(fields, x)), _as_n(_eval(fields, y))))
+
+
+case def _is_numeric:
+    """Whether a value can be compared with a number as a number."""
+    type(x: Value) -> bool
+    case(VS(numeric, s)) = numeric and _is_int(s)
+    case(_) = True
+
+
+def _comparison(op: (T.Any, T.Any) -> bool, fields: Path, x: Expr, y: Expr) -> Value =
+    _from_b(op(_as_n(a), _as_n(b)) if as_numbers else op(_as_s(a), _as_s(b))) where:
+        a = _eval(fields, x)
+        b = _eval(fields, y)
+        as_numbers = (a `isinstance` VN and _is_numeric(b)) or (b `isinstance` VN and _is_numeric(a))
+
+
+def withFields[A](fields: Path, action: Path -> A) -> Either[str, A] =
+    """
+    withFields :: Seq String -> M a -> Either String a
+    """
+    match safe_call(action, [".".join(fields), *fields]):
+        case Expected(x, None) = Right(T.cast(A, x))
+        case Expected(_, e) = Left(str(e))
+
+
+__all__ = [
+    "Value",
+    "asB",
+    "eval_",
+    "withFields",
+]

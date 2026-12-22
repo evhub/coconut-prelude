@@ -1,0 +1,86 @@
+"""
+Test.Tasty.Patterns: selecting tests, with the -p option or with after.
+
+A pattern of only letters, digits, spaces, and any of ._- selects the tests
+that have it in their name, after the names of the groups they're in, with
+dots between them. Anything else is an awk expression, in which $0 is all of
+that name, and $1, $2, ... are its parts: $2 == "Lists" && /sort/.
+"""
+
+import re as _re
+
+from prelude.base.classes import mappend, \fmap
+from prelude.base.foldable import foldr1
+from prelude.base.types import Maybe, Just, nothing, either, error
+from prelude.Control.Applicative import some
+from prelude.Options.Applicative import Parser, metavar, short
+from prelude.Test.Tasty.Options import IsOption, mkOptionCLParser
+from prelude.Test.Tasty.Patterns.Eval import asB, eval_, withFields
+from prelude.Test.Tasty.Patterns.Parser import parseAwkExpr
+from prelude.Test.Tasty.Patterns.Types import And, ERE, Expr, Path
+
+
+data TestPattern(expr: Maybe[Expr]) from IsOption:
+    """
+    newtype TestPattern = TestPattern (Maybe Expr)
+    """
+    __optionName__ = "pattern"
+    __optionHelp__ = "Select only tests which satisfy a pattern or awk expression."
+
+    @staticmethod
+    def __defaultValue__() -> TestPattern = noPattern
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[TestPattern] = parseTestPattern(text)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser =
+        some(mkOptionCLParser(cls, short("p") `mappend` metavar("PATTERN"))) |> fmap$(_all_of)
+
+
+def _all_of(patterns: TestPattern[]) -> TestPattern =
+    """What matches all of some patterns."""
+    TestPattern(Just(foldr1(And, exprs)) if exprs else nothing) where:
+        exprs = [e for p in patterns for e in p.expr]
+
+
+#: noPattern :: TestPattern
+noPattern = TestPattern(nothing)
+
+
+def parseExpr(text: str) -> Maybe[Expr] =
+    """
+    parseExpr :: String -> Maybe Expr
+    """
+    Just(ERE(text)) if _re.fullmatch(r"[\w. -]*", text) else parseAwkExpr(text)
+
+
+def parseTestPattern(text: str) -> Maybe[TestPattern] =
+    """
+    parseTestPattern :: String -> Maybe TestPattern
+    """
+    parseExpr(text) |> fmap$(e => TestPattern(Just(e))) if text else Just(noPattern)
+
+
+def exprMatches(e: Expr, path: Path) -> bool =
+    """
+    exprMatches :: Expr -> Path -> Bool
+    """
+    either(error, asB, withFields(path, eval_(e)))
+
+
+def testPatternMatches(pattern: TestPattern, path: Path) -> bool =
+    """
+    testPatternMatches :: TestPattern -> Path -> Bool
+    """
+    all(exprMatches(e, path) for e in pattern.expr)
+
+
+__all__ = [
+    "TestPattern",
+    "noPattern",
+    "parseExpr",
+    "parseTestPattern",
+    "exprMatches",
+    "testPatternMatches",
+]

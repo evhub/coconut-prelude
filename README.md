@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a command that turns a CSV file into a page of HTML, and a bank whose accounts many threads use at once.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, and a bank whose accounts many threads use at once.
 
 ## Modules
 
@@ -190,7 +190,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.QSem`, `.QSemN`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, `Chan`s, and semaphores on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
 | `prelude.Control.Concurrent.STM` (`.TVar`, `.TMVar`, `.TChan`, `.TQueue`, `.TBQueue`, `.TSem`, `.TArray`), `prelude.Control.Monad.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `registerDelay`, `TMVar`, `TChan` (with `dupTChan` and broadcast channels), `TQueue`, bounded `TBQueue`, `TSem`, and `TArray` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
 | `prelude.Control.Concurrent.Async` | `async_`, `withAsync`, `wait`, `cancel`, `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative |
-| `prelude.UnliftIO`, `prelude.Control.Monad.IO.Unlift` | The functions above, and those for `MVar`s, `STM`, files, processes, temporary files, …, for actions that aren't plain `IO`, such as a `ReaderT` with your program's configuration (the unliftio package); also thread pools (`pooledMapConcurrently`), `Conc`, and `memoizeMVar` |
+| `prelude.UnliftIO`, `prelude.Control.Monad.IO.Unlift` | The functions above, and those for `MVar`s, `STM`, files, processes, temporary files, …, for actions that aren't plain `IO`, such as a `ReaderT` with your program's configuration (the unliftio package); also thread pools (`pooledMapConcurrently`), `Conc`, and `memoizeMVar`. Their results have no type of their own, so annotate them: `r: Maybe[int] = await timeout(…)` |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `parFmap` (over any Traversable), `parBuffer` (lazily), `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
 | `prelude.Control.DeepSeq` | `force`, `deepseq`, `rnf`, `$!!`: evaluate the lazy iterators anywhere inside a value |
 | `prelude.Control.Lens` | The lens package: lenses, traversals, folds, isos, prisms, and their indexed versions, all plain functions that compose with Coconut's `..`. `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_19`, `ix`, `at`, `traversed`, `itraversed`, `partsOf`, `holesOf`, `_Just`/`_Left`/`_Right`, `non`, `from_`, `review`, `field`, `makeLenses`, `makePrisms`, `zoom`, … |
@@ -207,6 +207,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest; random functions (`Fun`, or any `A -> B` annotation), coverage (`cover`, `tabulate`, `checkCoverage`), `within`, `expectFailure`, `quickCheckAll`, and monadic properties (`.Monadic`) |
 | `prelude.Test.HUnit` | Unit tests as values (the HUnit package): `TestList`, `label`, `@?=`, `~?=`, `assertBool`, `runTestTT` |
 | `prelude.Test.Hspec` (`.QuickCheck`, `.Runner`, `.Formatters`, `.Megaparsec`) | Tests that read as a description (the hspec package): `describe`, `it`, `prop`, expectations (`shouldBe`, `shouldSatisfy`, `shouldThrow`, …) that say what went wrong with a colored diff, hooks (`before`, `around`, `beforeAll`, …) that can give examples an argument, `focus`, `pending`, `parallel`, and hspec's command line (`--match`, `--fail-fast`, `--rerun`, …) |
+| `prelude.Test.Tasty` (`.HUnit`, `.QuickCheck`, `.Options`, `.Patterns`, `.Providers`, `.Ingredients`, `.Runners`) | Test suites made of a tree of tests of any kind (the tasty, tasty-hunit, and tasty-quickcheck packages): `testGroup`, `testCase`, `testProperty`, resources that tests share (`withResource`), tests that depend on others (`sequentialTestGroup`, `after`), timeouts, options for part of a tree (`localOption`), awk patterns to choose tests (`-p '$2 == "Unit"'`), and tasty's command line and output. New kinds of tests, options, and reporters can be added |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Applicative.Backwards`, `.Lift`, `prelude.Data.Functor.Reverse`, `.Constant` | The transformers package's Applicative wrappers: `Backwards` (effects in reverse order), `Lift` and `Errors` (`failure`/`runErrors`: validation that collects every error), and `Reverse` (fold and traverse from the right) |
 | `prelude.Control.Exception` | `catch`, `handle`, `catches`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, `mapException`, … and asynchronous exceptions as in GHC: `throwTo`, `mask`/`uninterruptibleMask`, `allowInterrupt`, interruptible blocking operations, and deadlock detection (`BlockedIndefinitelyOnMVar`, `BlockedIndefinitelyOnSTM`) |
@@ -348,6 +349,12 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.17.0
+
+- New: **tasty** (`Test.Tasty`, with `Test.Tasty.HUnit` and `Test.Tasty.QuickCheck`), which runs unit tests and properties as one tree, with its patterns, options, resources, dependencies, and console output.
+- New example: a job runner, whose workers share their configuration with `ReaderT` and `UnliftIO`.
+- Fixed: `fmap` and `traverse` (so `mapM` too) raised a `TypeError` on a dict's `keys()`, `values()`, and `items()`; they give lists now.
 
 ## Changes in 0.16.0
 

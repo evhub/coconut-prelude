@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5e2eafb
+# __coconut_hash__ = 0xc83bfcad
 
 # Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/examples/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -14,6 +14,8 @@ Complete programs that use the prelude:
 - report: a command (Options.Applicative) that turns a CSV file (Data.Csv)
   into a page of totals (Lucid)
 - bank: transfers between accounts by many threads at once (STM, Async)
+- jobs: a job runner, as an application over ReaderT, with a log, time
+  limits, and a pool of workers (UnliftIO)
 """
 
 # Coconut Header: -------------------------------------------------------------

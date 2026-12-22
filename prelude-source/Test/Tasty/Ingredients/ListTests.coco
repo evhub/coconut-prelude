@@ -1,0 +1,63 @@
+"""
+Test.Tasty.Ingredients.ListTests: printing the names of the tests.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Options.Applicative import Parser, short
+from prelude.Test.Tasty.Core import TestName, TestTree, foldTestTree0, trivialFold
+from prelude.Test.Tasty.Ingredients import TestManager
+from prelude.Test.Tasty.Options import IsOption, Option, OptionSet, lookupOption, mkFlagCLParser, safeReadBool
+from prelude.util import deriving
+
+
+data ListTests(isListing: bool) from IsOption:
+    """
+    newtype ListTests = ListTests Bool
+    """
+    __optionName__ = "list-tests"
+    __optionHelp__ = "Do not run the tests; just print their names"
+
+    @staticmethod
+    def __defaultValue__() -> ListTests = ListTests(False)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[ListTests] = safeReadBool(text) |> fmap$(ListTests)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkFlagCLParser(short("l"), ListTests(True))
+
+
+deriving("Ord")(ListTests)
+
+
+def testsNames(options: OptionSet, tree: TestTree) -> T.List[TestName] =
+    """
+    testsNames :: OptionSet -> TestTree -> [TestName]
+    -- each test's name, after those of the groups it's in
+    """
+    foldTestTree0([], trivialFold._replace(
+        foldSingle=(_options, name, _test) => [name],
+        foldGroup=(_options, group, names) => [f"{group}.{name}" for name in flatten(names)],
+    ), options, tree)
+
+
+def _list(options: OptionSet, tree: TestTree) -> Maybe[IO[bool]] =
+    Just(mapM_(putStrLn, testsNames(options, tree)) |> fmap$(const(True))) if (
+        lookupOption(ListTests, options).isListing
+    ) else nothing
+
+
+#: listingTests :: Ingredient
+listingTests = TestManager([Option(ListTests)], _list)
+
+
+__all__ = [
+    "ListTests",
+    "testsNames",
+    "listingTests",
+]

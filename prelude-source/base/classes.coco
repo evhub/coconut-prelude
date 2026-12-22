@@ -36,6 +36,7 @@ from collections.abc import (
     Iterable as _Iterable,
     Iterator as _Iterator,
     Mapping as _Mapping,
+    MappingView as _MappingView,
 )
 
 from prelude.base.instances import declares, defines, method, noInstance
@@ -125,7 +126,7 @@ case def rebuild:
             else bytearray(byte_values) if _is_subtype(example, bytearray)
             else bytes(byte_values)
         )
-    case(example, items if _is_subtype(example, range)) = list(items)
+    case(example, items if _is_subtype(example, (range, _MappingView))) = list(items)
     case(example, items if _is_subtype(example, _Mapping)) = _type_of(example)(items)  # type: ignore
     case(example, items if _is_subtype(example, _Iterator) or not _is_subtype(example, _Iterable)) = iter(tuple(items))
     case(example, items) = makedata(_type_of(example), *items, fallback_to_init=True)
@@ -474,6 +475,8 @@ case def \fmap[A, B, R, F]:
     #  where Coconut's fmap would join longer strs or raise on anything else)
     case(func, obj `isinstance` (str, bytes, bytearray)) = rebuild(obj, map(func, obj))
     case(_, None | (_ `isinstance` (int, float, complex)) as obj) = noInstance("Functor", obj)
+    # (what a dict's keys(), values(), and items() give can't be made from anything else)
+    case(func, obj `isinstance` _MappingView) = list(map(func, obj))
     # (Coconut's fmap maps a Mapping's items and rebuilds it; Haskell's maps its values)
     case(func, obj `isinstance` _Mapping if not obj `defines` "__fmap__") = _builtin_fmap((def ((k, v)) => (k, func(v))), obj)
     case(func, obj) = _builtin_fmap(func, obj)

@@ -1,0 +1,54 @@
+"""
+Test.Tasty.Patterns.Types: the expressions that select tests, which are awk's.
+"""
+
+
+type Path = str[]
+
+
+union Expr:
+    """
+    data Expr
+      = IntLit Int
+      | NF                                 -- number of fields
+      | Add Expr Expr | Sub Expr Expr | Neg Expr
+      | Not Expr | And Expr Expr | Or Expr Expr
+      | LT Expr Expr | GT Expr Expr | LE Expr Expr | GE Expr Expr | EQ Expr Expr | NE Expr Expr
+      | Concat Expr Expr
+      | Match Expr String | NoMatch Expr String
+      | Field Expr                         -- nth name in the path; 0 is all of it, with dots
+      | StringLit String
+      | If Expr Expr Expr
+      | ERE String                         -- /foo/ by itself
+      | ToUpperFn Expr | ToLowerFn Expr
+      | LengthFn (Maybe Expr)
+      | MatchFn Expr String
+      | SubstrFn Expr Expr (Maybe Expr)
+    -- a Maybe is None if it's not there
+    """
+    data IntLit(value: int)
+    data NF()
+    data Add(x: Expr, y: Expr)
+    data Sub(x: Expr, y: Expr)
+    data Neg(x: Expr)
+    data Not(x: Expr)
+    data And(x: Expr, y: Expr)
+    data LT(x: Expr, y: Expr)
+    data GT(x: Expr, y: Expr)
+    data LE(x: Expr, y: Expr)
+    data GE(x: Expr, y: Expr)
+    data EQ(x: Expr, y: Expr)
+    data NE(x: Expr, y: Expr)
+    data Or(x: Expr, y: Expr)
+    data Concat(x: Expr, y: Expr)
+    data Match(x: Expr, pattern: str)
+    data NoMatch(x: Expr, pattern: str)
+    data Field(number: Expr)
+    data StringLit(value: str)
+    data If(cond: Expr, x: Expr, y: Expr)
+    data ERE(pattern: str)
+    data ToUpperFn(x: Expr)
+    data ToLowerFn(x: Expr)
+    data LengthFn(x: Expr?)
+    data MatchFn(x: Expr, pattern: str)
+    data SubstrFn(x: Expr, start: Expr, length: Expr?)

@@ -1,0 +1,557 @@
+"""
+Test.Tasty.Ingredients.ConsoleReporter: showing the results of tests in the
+terminal, as they come in.
+"""
+
+import typing as T
+import os as _os
+import shutil as _shutil
+import sys as _sys
+
+from prelude.base.classes import bind, mappend, \fmap, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Maybe, Just, Unit, either, nothing
+from prelude.Control.Exception import finally_
+from prelude.Control.Monad import foldM, when
+from prelude.Control.Monad.Extra import loopM
+from prelude.Control.Monad.STM import STM, TVar, atomically, readTVar, retry
+from prelude.Options.Applicative import Parser, metavar, short
+from prelude.Test.Tasty.Core import (
+    Failure, Progress, Result, Success, TestDepFailed, TestName, TestTree, Time, emptyProgress, foldTestTree0,
+    resultSuccessful, trivialFold,
+)
+from prelude.Test.Tasty.Ingredients import Ingredient, TestReporter
+from prelude.Test.Tasty.Ingredients.ListTests import testsNames
+from prelude.Test.Tasty.Options import (
+    IsOption, Option, OptionSet, changeOption, idm, lookupOption, mkFlagCLParser, mkOptionCLParser, safeReadBool,
+)
+from prelude.Test.Tasty.Options.Core import parseDuration
+from prelude.Test.Tasty.Patterns import TestPattern
+from prelude.Test.Tasty.Patterns.Printer import printAwkExpr
+from prelude.Test.Tasty.Patterns.Types import And, EQ, ERE, Expr, Field, IntLit, StringLit
+from prelude.Test.Tasty.Providers.ConsoleFormat import (
+    ConsoleFormat, failFormat, infoFailFormat, infoOkFormat, okFormat, skippedFormat,
+)
+from prelude.Test.Tasty.Run import Done, Executing, Status, StatusMap, patiently
+from prelude.util import deriving
+
+
+# Options:
+
+
+data Quiet(isQuiet: bool) from IsOption:
+    """
+    newtype Quiet = Quiet Bool
+    """
+    __optionName__ = "quiet"
+    __optionHelp__ = "Do not produce any output; indicate success only by the exit code"
+
+    @staticmethod
+    def __defaultValue__() -> Quiet = Quiet(False)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[Quiet] = safeReadBool(text) |> fmap$(Quiet)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkFlagCLParser(short("q"), Quiet(True))
+
+
+data HideSuccesses(isHiding: bool) from IsOption:
+    """
+    newtype HideSuccesses = HideSuccesses Bool
+    """
+    __optionName__ = "hide-successes"
+    __optionHelp__ = "Do not print tests that passed successfully"
+
+    @staticmethod
+    def __defaultValue__() -> HideSuccesses = HideSuccesses(False)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[HideSuccesses] = safeReadBool(text) |> fmap$(HideSuccesses)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkFlagCLParser(idm, HideSuccesses(True))
+
+
+data MinDurationToReport(minDurationMicros: int) from IsOption:
+    """
+    newtype MinDurationToReport = MinDurationToReport {minDurationMicros :: Integer}
+    """
+    __optionName__ = "min-duration-to-report"
+    __optionHelp__ = (
+        "The minimum amount of time a test can take before tasty prints timing information"
+        + " (suffixes: ms,s,m,h; default: s)"
+    )
+
+    @staticmethod
+    def __defaultValue__() -> MinDurationToReport = MinDurationToReport(10_000)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[MinDurationToReport] = parseDuration(text) |> fmap$(MinDurationToReport)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("DURATION"))
+
+
+union UseColor from IsOption:
+    """
+    data UseColor = Never | Always | Auto
+    -- Auto is for only in a terminal
+    """
+    data Never()
+    data Always()
+    data Auto()
+    with:
+        __optionName__ = "color"
+        __optionHelp__ = "When to use colored output"
+
+        @staticmethod
+        def __defaultValue__() -> UseColor = Auto()
+
+        @staticmethod
+        def __parseValue__(text: str) -> Maybe[UseColor] =
+            next((Just(x) for x in (Never(), Always(), Auto()) if _shown(x) == text.lower()), nothing)
+
+        @staticmethod
+        def __showDefaultValue__(x: UseColor) -> Maybe[str] = Just(_shown(x))
+
+        @classmethod
+        def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("never|always|auto"))
+
+
+def _shown(x: UseColor) -> str = type(x).__name__.lower()
+
+
+def useColor(when_: UseColor, isTerm: bool) -> bool =
+    """
+    useColor :: UseColor -> Bool -> Bool
+    """
+    match when_:
+        case Never() = False
+        case Always() = True
+        case Auto() = isTerm
+
+
+data AnsiTricks(getAnsiTricks: bool) from IsOption:
+    """
+    newtype AnsiTricks = AnsiTricks {getAnsiTricks :: Bool}
+    """
+    __optionName__ = "ansi-tricks"
+    __optionHelp__ = "Enable various ANSI terminal tricks. Can be set to 'true' or 'false'."
+
+    @staticmethod
+    def __defaultValue__() -> AnsiTricks = AnsiTricks(True)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[AnsiTricks] = safeReadBool(text) |> fmap$(AnsiTricks)
+
+    @staticmethod
+    def __showDefaultValue__(x: AnsiTricks) -> Maybe[str] = Just(str(x.getAnsiTricks).lower())
+
+
+deriving("Ord")(Quiet)
+deriving("Ord")(HideSuccesses)
+deriving("Ord")(MinDurationToReport)
+deriving("Ord")(UseColor)
+
+
+# Writing:
+
+
+def _write(text: str) -> IO[Unit] = IO(() => ident((), side_effect=_ => _sys.stdout.write(text)))
+
+
+_flush: IO[Unit] = IO(() => ident((), side_effect=_ => _sys.stdout.flush()))
+
+
+def withConsoleFormat(colors: bool, style: ConsoleFormat, action: IO[T.Any]) -> IO[T.Any] =
+    """
+    withConsoleFormat :: (?colors :: Bool) => ConsoleFormatPrinter
+    -- runs an action whose output has a format, if there are colors
+    """
+    (_write(f"\x1b[{style.codes}m") `seqM` action) `finally_` _write("\x1b[0m") if colors else action
+
+
+#: what goes to the start of the line, and clears it
+_clear_line = "\r\x1b[2K"
+
+
+# What there is to print:
+
+
+union TestOutput:
+    """
+    data TestOutput
+      = PrintTest String (IO ()) (Progress -> IO ()) (Result -> IO ())
+      | PrintHeading String (IO ()) TestOutput
+      | Skip
+      | Seq TestOutput TestOutput
+    -- a Monoid: how to print a test's name, its progress, and its result, or
+    --  the name of a group and what's in it
+    """
+    data PrintTest(
+        name: str, printName: IO[T.Any], printProgress: Progress -> IO[T.Any], printResult: Result -> IO[T.Any]
+    )
+    data PrintHeading(name: str, printHeading: IO[T.Any], body: TestOutput)
+    data Skip()
+    data Seq(first: TestOutput, second: TestOutput)
+    with:
+        def __mappend__(self, other: TestOutput) -> TestOutput = Seq(self, other)
+
+        @staticmethod
+        def __mempty__() -> TestOutput = Skip()
+
+
+case def applyHook:
+    """
+    applyHook :: ([TestName] -> Result -> IO Result) -> TestOutput -> TestOutput
+    -- changes each result before it's printed; the names are the test's, and
+    --  those of the groups it's in, from the inside out
+    """
+    type(hook: (TestName[], Result) -> IO[Result], output: TestOutput, path: TestName[] = ...) -> TestOutput
+    case(hook, PrintTest(name, start, progress, end), path=()) =
+        PrintTest(name, start, progress, result => hook([name, *path], result) `bind` end)
+    case(hook, PrintHeading(name, heading, body), path=()) =
+        PrintHeading(name, heading, applyHook(hook, body, [name, *path]))
+    case(hook, Seq(a, b), path=()) = Seq(applyHook(hook, a, path), applyHook(hook, b, path))
+    case(_, Skip(), path=()) = Skip()
+
+
+def _indent(level: int) -> str = "  " * level
+
+
+def _alignment(options: OptionSet, tree: TestTree) -> int =
+    """How far to the right the results go: the width of the longest name, with its indentation."""
+    foldTestTree0(level => 0, trivialFold._replace(
+        foldSingle=(_options, name, _test) => level => len(name) + 2 * level,
+        foldGroup=(_options, _name, widths) => level => max((width(level + 1) for width in widths), default=0),
+    ), options, tree)(0)
+
+
+def _format_description(level: int, text: str) -> str =
+    """Text at a level of indentation, after its first line."""
+    text.rstrip("\n").replace("\n", "\n" + _indent(level))
+
+
+def _progress_text(progress: Progress) -> str:
+    text = progress.progressText.splitlines()[0] if progress.progressText.strip() else ""
+    percent = f"{100 * progress.progressPercent:.0f}% "
+    return percent if not text else text if progress.progressPercent == 0 else f"{text}: {percent}"
+
+
+def buildTestOutput(colors: bool, options: OptionSet, tree: TestTree) -> TestOutput =
+    """
+    buildTestOutput :: (?colors :: Bool) => OptionSet -> TestTree -> TestOutput
+    """
+    foldTestTree0(level => Skip(), trivialFold._replace(
+        foldSingle=(_options, name, _test) => _test_output$(
+            colors, tricks, lookupOption(MinDurationToReport, options).minDurationMicros, width, name
+        ),
+        foldGroup=(_options, name, outputs) => level => PrintHeading(
+            name, _write(f"{_indent(level)}{name}\n"), reduce(mappend, [f(level + 1) for f in outputs], Skip())
+        ),
+    ), options, tree)(0) where:
+        tricks = lookupOption(AnsiTricks, options).getAnsiTricks
+        # (leaving some room for the result)
+        room = _shutil.get_terminal_size().columns - 20 if tricks else _sys.maxsize
+        width = min(_alignment(options, tree), room)
+
+
+def _test_output(colors: bool, tricks: bool, min_micros: int, width: int, name: str, level: int) -> TestOutput:
+    title = f"{_indent(level)}{name}: ".ljust(width + 2)
+    restart = _clear_line + title if tricks else ""
+
+    def styled(style: ConsoleFormat, text: str) -> IO[Unit] = withConsoleFormat(colors, style, _write(text))
+
+    def print_progress(progress: Progress) -> IO[Unit] =
+        _write(restart) `seqM` styled(infoOkFormat, _progress_text(progress)) `seqM` _flush if (
+            tricks and progress != emptyProgress
+        ) else pure(())
+
+    @do
+    async def print_result(result: Result) -> IO[Unit]:
+        style, info_style = _styles(result)
+        time = f" ({result.resultTime:.2f}s)" if result.resultTime * 10**6 >= min_micros else ""
+        await _write(restart)
+        await styled(style, result.resultShortDescription + time + "\n")
+        await when(result.resultDescription != "", styled(
+            info_style, f"{_indent(level + 1)}{_format_description(level + 1, result.resultDescription)}\n"
+        ))
+        await result.resultDetailsPrinter.printDetails(level, withConsoleFormat$(colors))
+        return _flush
+
+    return PrintTest(name, _write(title) `seqM` _flush, print_progress, print_result)
+
+
+def _styles(result: Result) -> (ConsoleFormat; ConsoleFormat) =
+    """The formats of a result's short description, and of its description."""
+    match result.resultOutcome:
+        case Success() = (okFormat, infoOkFormat)
+        case Failure(TestDepFailed()) = (skippedFormat, infoFailFormat)
+        case _ = (failFormat, infoFailFormat)
+
+
+# Printing it:
+
+
+def _until_done(status: TVar[T.Any], printProgress: Progress -> IO[T.Any]) -> IO[Result] =
+    """Waits for a test's result, printing its progress."""
+    loopM(old => patiently(atomically(readTVar(status) `bind` _news$(old))) `bind` (
+        either$(progress => printProgress(progress) |> fmap$(const(Left(progress))), Right ..> pure)
+    ), emptyProgress)
+
+
+case def _news:
+    type(old: Progress, status: Status) -> STM[Either[Progress, Result]]
+    case(old, Executing(progress) if progress != old) = pure(Left(progress))
+    case(_, Done(result)) = pure(Right(result))
+    case(_, _) = retry
+
+
+type _FoldTest = (str, IO[T.Any], IO[Result], Result -> IO[T.Any]) -> T.Any
+
+
+def foldTestOutput(
+    foldTest: _FoldTest,
+    foldHeading: (str, IO[T.Any], T.Any) -> T.Any,
+    empty: T.Any,
+    output: TestOutput,
+    statuses: StatusMap
+) -> T.Any =
+    """
+    foldTestOutput :: Monoid b => (String -> IO () -> IO Result -> (Result -> IO ()) -> b) -> (String -> IO () -> b -> b) -> TestOutput -> StatusMap -> b
+    -- what's to be done for each test and heading, given how to print it and
+    --  how to wait for the result; empty is the monoid's mempty
+    """
+    _fold_output(foldTest, foldHeading, empty, iter(statuses.values()), output)
+
+
+case def _fold_output:
+    type(
+        test: _FoldTest,
+        heading: (str, IO[T.Any], T.Any) -> T.Any,
+        empty: T.Any,
+        statuses: T.Iterator[TVar[T.Any]],
+        output: TestOutput,
+    ) -> T.Any
+    case(test, _, _, statuses, PrintTest(name, start, progress, end)) =
+        test(name, start, _until_done(next(statuses), progress), end)
+    case(test, heading, empty, statuses, PrintHeading(name, start, body)) =
+        heading(name, start, _fold_output(test, heading, empty, statuses, body))
+    case(_, _, empty, _, Skip()) = empty
+    case(test, heading, empty, statuses, Seq(a, b)) =
+        first = _fold_output(test, heading, empty, statuses, a)
+        first `mappend` _fold_output(test, heading, empty, statuses, b)
+
+
+data _Printing(run: IO[T.Any], hasTests: bool = True):
+    """How to print part of a tree, and whether there are any tests in it."""
+
+    def __mappend__(self, other: _Printing) -> _Printing =
+        _Printing(self.run `seqM` other.run, self.hasTests or other.hasTests)
+
+
+def _console_output(output: TestOutput, statuses: StatusMap) -> IO[T.Any] =
+    foldTestOutput(
+        (_, start, result, end) => _Printing(start `seqM` result `bind` end),
+        (_, heading, body) => _Printing(heading `seqM` body.run, True) if body.hasTests else nothing_printed,
+        nothing_printed, output, statuses,
+    ).run where:
+        nothing_printed = _Printing(IO.__pure__(()), False)
+
+
+data _Hiding(run: IO[bool]):
+    """Prints part of a tree without its successes, saying whether there were any failures."""
+
+    def __mappend__(self, other: _Hiding) -> _Hiding =
+        _Hiding(self.run `bind` (a => other.run |> fmap$(b => a or b)))
+
+
+def _output_hiding_successes(output: TestOutput, statuses: StatusMap) -> IO[T.Any] =
+    """Prints everything, and then clears the successes."""
+    foldTestOutput(
+        (_, start, result, end) => _Hiding(start `seqM` result `bind` (r => (
+            _write(_clear_line) if resultSuccessful(r) else end(r)
+        ) |> fmap$(const(not resultSuccessful(r))))),
+        (_, heading, body) => _Hiding(heading `seqM` body.run `bind` (failed => (
+            pure(()) if failed else _write("\x1b[1F" + _clear_line)
+        ) |> fmap$(const(failed)))),
+        _Hiding(IO.__pure__(False)), output, statuses,
+    ).run
+
+
+data _Streaming(run: IO[T.Any][] -> IO[IO[T.Any][]]):
+    """Prints part of a tree, given the headings that haven't been printed yet, for those that still haven't been."""
+
+    def __mappend__(self, other: _Streaming) -> _Streaming =
+        _Streaming(headings => self.run(headings) `bind` other.run)
+
+
+def _stream_hiding_successes(output: TestOutput, statuses: StatusMap) -> IO[T.Any] =
+    """Prints each failure, after the headings above it that haven't been printed."""
+    foldTestOutput(
+        (_, start, result, end) => _Streaming(headings => result `bind` (r => (
+            IO.__pure__(headings) if resultSuccessful(r) else (
+                reduce(seqM, [*headings, start, end(r)]) |> fmap$(const(()))
+            )
+        ))),
+        (_, heading, body) => _Streaming(headings => (
+            # (if nothing in it was printed, then its own heading wasn't either)
+            body.run([*headings, heading]) |> fmap$(left => left[: len(headings)])
+        )),
+        _Streaming(IO.__pure__), output, statuses,
+    ).run(())
+
+
+# Statistics:
+
+
+data Statistics(statTotal: int, statFailures: int):
+    """
+    data Statistics = Statistics {statTotal :: Int, statFailures :: Int}
+    -- a Monoid
+    """
+
+    def __mappend__(self, other: Statistics) -> Statistics =
+        Statistics(self.statTotal + other.statTotal, self.statFailures + other.statFailures)
+
+    @staticmethod
+    def __mempty__() -> Statistics = Statistics(0, 0)
+
+
+def computeStatistics(statuses: StatusMap) -> IO[Statistics] =
+    """
+    computeStatistics :: StatusMap -> IO Statistics
+    -- waits for all of the tests
+    """
+    foldM(
+        (total, status) => _until_done(status, const(IO.__pure__(()))) |> fmap$(
+            result => total `mappend` Statistics(1, int(not resultSuccessful(result)))
+        ),
+        Statistics(0, 0),
+        statuses.values(),
+    )
+
+
+def _statistics(colors: bool, stats: Statistics, ending: str) -> IO[Unit] =
+    withConsoleFormat(colors, failFormat, _write(
+        f"{stats.statFailures} out of {stats.statTotal} tests failed{ending}\n"
+    )) if stats.statFailures else (
+        withConsoleFormat(colors, okFormat, _write(f"All {stats.statTotal} tests passed{ending}\n"))
+    )
+
+
+def printStatistics(colors: bool, stats: Statistics, time: Time) -> IO[Unit] =
+    """
+    printStatistics :: (?colors :: Bool) => Statistics -> Time -> IO ()
+    """
+    _write("\n") `seqM` _statistics(colors, stats, f" ({time:.2f}s)")
+
+
+def printStatisticsNoTime(colors: bool, stats: Statistics) -> IO[Unit] =
+    """
+    printStatisticsNoTime :: (?colors :: Bool) => Statistics -> IO ()
+    """
+    _statistics(colors, stats, "")
+
+
+# The reporter:
+
+
+#: consoleTestReporterOptions :: [OptionDescription]
+consoleTestReporterOptions = [
+    Option(Quiet), Option(HideSuccesses), Option(MinDurationToReport), Option(UseColor), Option(AnsiTricks),
+]
+
+
+def consoleTestReporterWithHook(hook: (TestName[], Result) -> IO[Result]) -> Ingredient =
+    """
+    consoleTestReporterWithHook :: ([TestName] -> Result -> IO Result) -> Ingredient
+    -- consoleTestReporter, with something that can change the results before
+    --  they're printed, given the test's name and those of its groups, from
+    --  the inside out
+    """
+    TestReporter(consoleTestReporterOptions, (options, tree) => Just(_report$(hook, options, tree)))
+
+
+@do
+async def _report(
+    hook: (TestName[], Result) -> IO[Result], options: OptionSet, tree: TestTree, statuses: StatusMap
+) -> IO[Time -> IO[bool]]:
+    is_terminal = await IO(() => _sys.stdout.isatty() and _os.environ.get("TERM") != "dumb")
+    colors = useColor(lookupOption(UseColor, options), is_terminal and "NO_COLOR" not in _os.environ)
+    used = changeOption(AnsiTricks, old => AnsiTricks(old.getAnsiTricks and is_terminal), options)
+    tricks = lookupOption(AnsiTricks, used).getAnsiTricks
+
+    @do
+    async def finish(time: Time) -> IO[bool]:
+        stats = await computeStatistics(statuses)
+        await when(not quiet, printStatistics(colors, stats, time))
+        return pure(stats.statFailures == 0)
+
+    quiet = lookupOption(Quiet, options).isQuiet
+    if quiet:
+        # (finish waits for the tests, but they'd be stopped before then)
+        await computeStatistics(statuses)
+    else:
+        show_all = _printer(lookupOption(HideSuccesses, options).isHiding, tricks)
+        printing = show_all(applyHook(hook, buildTestOutput(colors, used, tree)), statuses)
+        await (
+            _write("\x1b[?25l") `seqM` printing `finally_` (_write("\x1b[?25h") `seqM` _flush) if tricks else printing
+        )
+    return pure(finish)
+
+
+def _printer(hiding: bool, tricks: bool) -> (TestOutput, StatusMap) -> IO[T.Any] =
+    _console_output if not hiding else _output_hiding_successes if tricks else _stream_hiding_successes
+
+
+def _with_pattern(tests: TestName[], pattern: Maybe[Expr], names: TestName[], result: Result) -> Result =
+    """A failure, with a pattern that selects only that test (if there are others)."""
+    result if resultSuccessful(result) or len(tests) == 1 else result._replace(
+        resultDescription=f"{result.resultDescription}\nUse -p '{quoted}' to rerun this test only.".lstrip("\n")
+    ) where:
+        only = _narrowed([test for test in tests if names[0] in test], names[0], names[1:])
+        quoted = printAwkExpr(reduce(And, [*pattern, only])).replace("'", "'\\''")
+
+
+case def _narrowed:
+    """What selects a test, adding the groups that it's in to its name for as long as there are others."""
+    type(tests: TestName[], name: str, groups: TestName[]) -> Expr
+    case([_], name, _) = ERE(name)
+    case(_, name, []) = EQ(Field(IntLit(0)), StringLit(name))
+    case(tests, name, [group, *groups]) =
+        longer = f"{group}.{name}"
+        _narrowed([test for test in tests if longer in test], longer, groups)
+
+
+#: consoleTestReporter :: Ingredient
+#: -- prints the results in the terminal
+consoleTestReporter = TestReporter(consoleTestReporterOptions, (options, tree) => Just(_report$(
+    (names, result) => IO.__pure__(_with_pattern(
+        testsNames(options, tree), lookupOption(TestPattern, options).expr, names, result
+    )), options, tree
+)))
+
+
+__all__ = [
+    "Quiet",
+    "HideSuccesses",
+    "MinDurationToReport",
+    "UseColor",
+    "useColor",
+    "AnsiTricks",
+    "withConsoleFormat",
+    "TestOutput",
+    "applyHook",
+    "buildTestOutput",
+    "foldTestOutput",
+    "Statistics",
+    "computeStatistics",
+    "printStatistics",
+    "printStatisticsNoTime",
+    "consoleTestReporterOptions",
+    "consoleTestReporterWithHook",
+    "consoleTestReporter",
+]

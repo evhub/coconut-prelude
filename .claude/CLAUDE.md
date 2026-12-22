@@ -76,7 +76,7 @@ prelude-source/
 ├── Text/                    # Read (+ Lex), Show, Printf, ParserCombinators.ReadP/ReadPrec, Parsec (+ Char, Combinator, Expr, Token, Language, Perm, …), Megaparsec (+ Char, Byte, their Lexers, Error, …), PrettyPrint (the pretty package), Regex (+ TDFA, Posix, PCRE, Base; Internal holds the POSIX engine)
 ├── Debug/                   # Debug.Trace
 ├── GHC/                     # Stack, Records, Exts, Float, Conc
-├── Test/                    # Test.QuickCheck (+ Monadic, All), Test.HUnit, Test.Hspec (Core holds Spec, Hooks, Formatters, and Runner; + Expectations, QuickCheck, Megaparsec)
+├── Test/                    # Test.QuickCheck (+ Monadic, All), Test.HUnit, Test.Hspec (Core holds Spec, Hooks, Formatters, and Runner; + Expectations, QuickCheck, Megaparsec), Test.Tasty (Core holds the tree and results, Run its workers over STM; + HUnit, QuickCheck, Options, Patterns, Providers, Ingredients, CmdLine, Runners)
 ├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process, Random, CPUTime, Info, Mem (+ Weak, StableName)
 ├── Numeric/                 # Numeric and Numeric.Natural
 ├── Prettyprinter/           # Wadler/Leijen pretty printing (the prettyprinter package), + Util, Render (Text, String, Terminal, Util), Symbols
@@ -89,7 +89,7 @@ prelude-source/
 ├── Witherable.coco          # filtering containers with effects
 ├── Extra.coco               # everything the extra package adds, from the Extra modules
 ├── Options/                 # Options.Applicative (the optparse-applicative package): Types, Common (the parser), Builder, Extra (running and failing), Help, BashCompletion
-├── examples/                # complete programs (a language, a CSV report, a bank), tested by test_examples
+├── examples/                # complete programs (a language, a CSV report, a bank, a job runner), tested by test_examples
 └── tests/                   # pytest tests (test_*.coco)
 ```
 

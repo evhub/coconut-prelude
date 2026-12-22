@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5d358e44
+# __coconut_hash__ = 0xb9d1b909
 
 # Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/tests/test_examples.coco by the Coconut compiler; edit that file rather than this one.
@@ -90,6 +90,7 @@ import pytest  #5 (line in Coconut source)
 
 from prelude.base.io import unIO  #7 (line in Coconut source)
 from prelude.examples import bank  #8 (line in Coconut source)
+from prelude.examples import jobs  #8 (line in Coconut source)
 from prelude.examples import language  #8 (line in Coconut source)
 from prelude.examples.report import main as report_main  #9 (line in Coconut source)
 from prelude.System.Environment import withArgs  #10 (line in Coconut source)
@@ -104,23 +105,33 @@ def test_language() -> None:  #14 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_language)  #14 (line in Coconut source)
 
 
-def test_bank() -> None:  #30 (line in Coconut source)
-    assert unIO(bank.simulate(4, 5)) == [10, 0, 0, 0]  #31 (line in Coconut source)
+def test_jobs() -> None:  #30 (line in Coconut source)
+    reports, log, finished = unIO(jobs.run_all([jobs.Job("a", 1), jobs.Job("b", 60000), jobs.Job("c", 1, fails=True), jobs.Job("d", 2)], limit=1000))  #31 (line in Coconut source)
+    assert reports == ["a took 1 ms", "b ran out of time", "c failed: c went wrong", "d took 2 ms"]  #34 (line in Coconut source)
+    assert sorted(log) == ["a: started", "b: started", "c: started", "d: started"]  #35 (line in Coconut source)
+    assert finished == 2, _coconut_assert_msg('finished == 2', 'finished', finished)  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bank)  #30 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_jobs)  #30 (line in Coconut source)
 
 
-def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #34 (line in Coconut source)
-    sales = tmp_path / "sales.csv"  #35 (line in Coconut source)
-    sales.write_text("region,product,amount\nNorth,Tea,2.5\nR&D,Tea,10\nNorth,Milk,3\n")  #36 (line in Coconut source)
-    unIO(withArgs([str(sales), "--title", "Q1"], report_main))  #37 (line in Coconut source)
-    page = capsys.readouterr().out  #38 (line in Coconut source)
-    assert "<title>Q1</title>" in page and "<td>R&amp;D</td><td>10.00</td></tr><tr><td>North</td><td>5.50</td>" in page  #39 (line in Coconut source)
-    unIO(withArgs([str(sales), "-o", str(tmp_path / "out.html")], report_main))  #40 (line in Coconut source)
-    assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text()  #41 (line in Coconut source)
-    sales.write_text("region,product,amount\nNorth,Tea,lots\n")  #42 (line in Coconut source)
-    assert (isinstance)(raised(lambda: unIO(withArgs([str(sales),], report_main))), SystemExit)  #43 (line in Coconut source)
-    assert "expected Double" in capsys.readouterr().err  #44 (line in Coconut source)
+def test_bank() -> None:  #39 (line in Coconut source)
+    assert unIO(bank.simulate(4, 5)) == [10, 0, 0, 0]  #40 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_report)  #34 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bank)  #39 (line in Coconut source)
+
+
+def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #43 (line in Coconut source)
+    sales = tmp_path / "sales.csv"  #44 (line in Coconut source)
+    sales.write_text("region,product,amount\nNorth,Tea,2.5\nR&D,Tea,10\nNorth,Milk,3\n")  #45 (line in Coconut source)
+    unIO(withArgs([str(sales), "--title", "Q1"], report_main))  #46 (line in Coconut source)
+    page = capsys.readouterr().out  #47 (line in Coconut source)
+    assert "<title>Q1</title>" in page and "<td>R&amp;D</td><td>10.00</td></tr><tr><td>North</td><td>5.50</td>" in page  #48 (line in Coconut source)
+    unIO(withArgs([str(sales), "-o", str(tmp_path / "out.html")], report_main))  #49 (line in Coconut source)
+    assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text()  #50 (line in Coconut source)
+    sales.write_text("region,product,amount\nNorth,Tea,lots\n")  #51 (line in Coconut source)
+    assert (isinstance)(raised(lambda: unIO(withArgs([str(sales),], report_main))), SystemExit)  #52 (line in Coconut source)
+    assert "expected Double" in capsys.readouterr().err  #53 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_report)  #43 (line in Coconut source)

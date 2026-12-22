@@ -1,0 +1,32 @@
+"""
+Test.Tasty.Ingredients.Basic: the ingredients that come with tasty.
+"""
+
+from prelude.Test.Tasty.Ingredients import Ingredient, TestManager
+from prelude.Test.Tasty.Ingredients.ConsoleReporter import (  # NOQA (re-exported)
+    AnsiTricks, HideSuccesses, Quiet, UseColor, consoleTestReporter,
+)  # NOQA (re-exported)
+from prelude.Test.Tasty.Ingredients.ListTests import ListTests, listingTests, testsNames  # NOQA (re-exported)
+from prelude.Test.Tasty.Options import Option
+from prelude.base.types import nothing
+
+
+def includingOptions(options: Option[]) -> Ingredient =
+    """
+    includingOptions :: [OptionDescription] -> Ingredient
+    -- does nothing, except to add options to the command line
+    """
+    TestManager(options, (_options, _tree) => nothing)
+
+
+__all__ = [
+    "consoleTestReporter",
+    "Quiet",
+    "HideSuccesses",
+    "AnsiTricks",
+    "UseColor",
+    "listingTests",
+    "ListTests",
+    "testsNames",
+    "includingOptions",
+]

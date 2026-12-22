@@ -1,0 +1,120 @@
+"""
+Test.Tasty.Options.Core: the options that every test suite has.
+"""
+
+import re as _re
+
+from prelude.base.classes import mappend, \fmap
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Concurrent import getNumCapabilities
+from prelude.base.io import unsafePerformIO
+from prelude.Options.Applicative import metavar, short, Parser
+from prelude.Test.Tasty.Options import (
+    IsOption, Option, mkFlagCLParser, mkOptionCLParser, safeRead, safeReadBool, idm,
+)
+from prelude.Test.Tasty.Patterns import TestPattern
+from prelude.util import deriving
+
+
+data NumThreads(getNumThreads: int) from IsOption:
+    """
+    newtype NumThreads = NumThreads {getNumThreads :: Int}
+    -- how many tests can run at once (by default, only one on a Python with
+    --  a global interpreter lock)
+    """
+    __optionName__ = "num-threads"
+    __optionHelp__ = "Number of threads to use for tests execution"
+
+    @staticmethod
+    def __defaultValue__() -> NumThreads = NumThreads(unsafePerformIO(getNumCapabilities))
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[NumThreads] = match safeRead(int, text):
+        case Just(n) if n > 0 = Just(NumThreads(n))
+        case _ = nothing
+
+    @staticmethod
+    def __showDefaultValue__(x: NumThreads) -> Maybe[str] = Just("# of cores/capabilities")
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, short("j") `mappend` metavar("NUMBER"))
+
+
+union Timeout from IsOption:
+    """
+    data Timeout = Timeout Integer String | NoTimeout
+    -- how long each test can take: a number of microseconds, and how to show
+    --  it. The first constructor is TimeoutAfter here, since a union can't
+    --  have a variant with its own name; make one with mkTimeout
+    """
+    data TimeoutAfter(micros: int, shown: str)
+    data NoTimeout()
+    with:
+        __optionName__ = "timeout"
+        __optionHelp__ = "Timeout for individual tests (suffixes: ms,s,m,h; default: s)"
+
+        @staticmethod
+        def __defaultValue__() -> Timeout = NoTimeout()
+
+        @staticmethod
+        def __parseValue__(text: str) -> Maybe[Timeout] = parseDuration(text) |> fmap$(n => TimeoutAfter(n, text))
+
+        @classmethod
+        def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, short("t") `mappend` metavar("DURATION"))
+
+
+_seconds = {"ms": 0.001, "": 1, "s": 1, "m": 60, "h": 3600}
+
+
+def parseDuration(text: str) -> Maybe[int] =
+    """
+    parseDuration :: String -> Maybe Integer
+    -- the microseconds in something like 10, 1.5s, 200ms, 3m, or 1h
+    """
+    Just(round(float(found[1]) * _seconds[found[2]] * 10**6)) if found else nothing where:
+        found = _re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*(ms|s|m|h|)", text)
+
+
+def mkTimeout(micros: int) -> Timeout =
+    """
+    mkTimeout :: Integer -> Timeout
+    """
+    TimeoutAfter(micros, f"{micros / 10**6:.6f}".rstrip("0").rstrip(".") + "s")
+
+
+data HideProgress(getHideProgress: bool) from IsOption:
+    """
+    newtype HideProgress = HideProgress {getHideProgress :: Bool}
+    """
+    __optionName__ = "hide-progress"
+    __optionHelp__ = "Do not show progress"
+
+    @staticmethod
+    def __defaultValue__() -> HideProgress = HideProgress(False)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[HideProgress] = safeReadBool(text) |> fmap$(HideProgress)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkFlagCLParser(idm, HideProgress(True))
+
+
+deriving("Ord")(NumThreads)
+deriving("Ord")(Timeout)
+deriving("Ord")(HideProgress)
+
+
+#: coreOptions :: [OptionDescription]
+coreOptions = [Option(TestPattern), Option(Timeout), Option(HideProgress)]
+
+
+__all__ = [
+    "NumThreads",
+    "Timeout",
+    "TimeoutAfter",
+    "NoTimeout",
+    "parseDuration",
+    "mkTimeout",
+    "HideProgress",
+    "coreOptions",
+]

@@ -1,0 +1,65 @@
+"""
+Test.Tasty.Patterns.Printer: writing patterns, in awk's syntax.
+"""
+
+from prelude.Test.Tasty.Patterns.Types import (
+    Expr, IntLit, NF, Add, Sub, Neg, Not, And, LT, GT, LE, GE, EQ, NE, Or, Concat, Match, NoMatch, Field,
+    StringLit, If, ERE, ToUpperFn, ToLowerFn, LengthFn, MatchFn, SubstrFn,
+)
+
+
+def printAwkExpr(e: Expr) -> str =
+    """
+    printAwkExpr :: Expr -> String
+    -- what parseAwkExpr reads
+    """
+    _print(0, e)
+
+
+def _parens(cond: bool, text: str) -> str = f"({text})" if cond else text
+
+
+def _infix(p: int, level: int, x: Expr, op: str, y: Expr) -> str =
+    _parens(p >= level, _print(level, x) + op + _print(level, y))
+
+
+def _call(name: str, *args: Expr?) -> str = f"{name}({','.join(_print(0, x) for x in args if x is not None)})"
+
+
+def _escaped(end: str, text: str) -> str = text.replace("\\", "\\\\").replace(end, "\\" + end)
+
+
+case def _print:
+    """An expression, in parentheses if it binds no tighter than p."""
+    type(p: int, e: Expr) -> str
+    case(_, NF()) = "NF"
+    case(_, IntLit(n)) = str(n)
+    case(_, StringLit(s)) = '"' + _escaped('"', s) + '"'
+    case(_, ERE(pattern)) = "/" + _escaped("/", pattern) + "/"
+    case(p, Field(x)) = _parens(p >= 9, "$" + _print(9, x))
+    case(p, Neg(x)) = _parens(p >= 6, "-" + _print(8, x))
+    case(p, Not(x)) = _parens(p >= 8, "!" + _print(8, x))
+    case(p, Add(x, y)) = _infix(p, 7, x, "+", y)
+    case(p, Sub(x, y)) = _infix(p, 7, x, "-", y)
+    case(p, Concat(x, y)) = _infix(p, 6, x, " ", y)
+    case(p, LT(x, y)) = _infix(p, 5, x, "<", y)
+    case(p, LE(x, y)) = _infix(p, 5, x, "<=", y)
+    case(p, GT(x, y)) = _infix(p, 5, x, ">", y)
+    case(p, GE(x, y)) = _infix(p, 5, x, ">=", y)
+    case(p, EQ(x, y)) = _infix(p, 5, x, "==", y)
+    case(p, NE(x, y)) = _infix(p, 5, x, "!=", y)
+    case(p, Match(x, pattern)) = _infix(p, 4, x, "~", ERE(pattern))
+    case(p, NoMatch(x, pattern)) = _infix(p, 4, x, "!~", ERE(pattern))
+    case(p, And(x, y)) = _infix(p, 2, x, "&&", y)
+    case(p, Or(x, y)) = _infix(p, 1, x, "||", y)
+    case(_, If(cond, x, y)) = f"({_print(0, cond)}?{_print(0, x)}:{_print(0, y)})"
+    case(_, ToUpperFn(x)) = _call("toupper", x)
+    case(_, ToLowerFn(x)) = _call("tolower", x)
+    case(_, LengthFn(x)) = _call("length", x)
+    case(_, MatchFn(x, pattern)) = _call("match", x, ERE(pattern))
+    case(_, SubstrFn(x, start, length)) = _call("substr", x, start, length)
+
+
+__all__ = [
+    "printAwkExpr",
+]

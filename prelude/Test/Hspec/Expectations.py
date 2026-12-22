@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4e94a32b
+# __coconut_hash__ = 0x305d9572
 
 # Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Test/Hspec/Expectations.coco by the Coconut compiler; edit that file rather than this one.
@@ -134,10 +134,10 @@ else:  #28 (line in Coconut source)
 @_coconut_tco  #31 (line in Coconut source)
 def _call_site() -> Maybe[SrcLoc]:  #31 (line in Coconut source)
     """
-    Where Test.Hspec was called from, if that's not in the prelude (which it
+    Where Test.Hspec (or the like) was called from, if that's not in the prelude (which it
     is if the function that called it was optimized away as a tail call).
     """  #35 (line in Coconut source)
-    frame = next((f for f in unfold(_unwind, _sys._getframe(1)) if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith("prelude.Test.Hspec")), None)  #36 (line in Coconut source)
+    frame = next((f for f in unfold(_unwind, _sys._getframe(1)) if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith("prelude.Test.")), None)  #36 (line in Coconut source)
     if frame is None or _is_library(frame.f_globals.get("__name__", "")):  #43 (line in Coconut source)
         return nothing  #43 (line in Coconut source)
     return _coconut_tail_call_of(Just)(_location(frame, frame.f_lineno))  #43 (line in Coconut source)

@@ -1,0 +1,285 @@
+"""Tests for Test.Tasty, and its HUnit and QuickCheck providers."""
+
+import re
+import time
+import typing as T
+
+import pytest
+
+from prelude import IO, Unit, Just, bind, do, nothing, pure, seqM, unIO
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.MVar import newEmptyMVar, takeMVar
+from prelude.Data.IORef import IORef, atomicModifyIORef_, newIORef, readIORef
+from prelude.System.Environment import withArgs
+import prelude.Test.Tasty as Tasty  # (qualified, since pytest would take testCase for a test)
+import prelude.Test.Tasty.HUnit as HU
+import prelude.Test.Tasty.QuickCheck as QC
+from prelude.Test.Tasty.HUnit import operator @?=
+import prelude.Test.Tasty.Ingredients as I
+import prelude.Test.Tasty.Ingredients.Basic as Basic
+from prelude.Test.Tasty.Options import IsOption, Option, OptionSet, lookupOption, safeRead, singleOption
+from prelude.Test.Tasty.Options.Core import NumThreads, TimeoutAfter, parseDuration
+import prelude.Test.Tasty.Patterns as Patterns
+from prelude.Test.Tasty.Patterns.Parser import parseAwkExpr
+from prelude.Test.Tasty.Patterns.Printer import printAwkExpr
+import prelude.Test.Tasty.Providers as P
+from prelude.Test.Tasty.QuickCheck import QuickCheckTests
+from prelude.Test.Tasty.Run import DependencyLoop, launchTestTree
+from prelude.tests.helpers import raised
+
+
+def outcomes(tree: Tasty.TestTree, *options: IsOption) -> T.List[str]:
+    """The short descriptions of a tree's results, in order."""
+    from prelude.Test.Tasty.Ingredients.ConsoleReporter import _until_done
+    from prelude.Control.Monad import mapM
+
+    @do
+    async def watch(statuses) -> IO[T.Any]:
+        results = await mapM(status => _until_done(status, _ => pure(())), statuses.values())
+        return pure(_ => IO.__pure__([r.resultShortDescription for r in results]))
+
+    return unIO(launchTestTree(OptionSet({type(x): x for x in options}), tree, watch))
+
+
+def run_main(capsys: T.Any, tree: Tasty.TestTree, *args: str) -> (int; str):
+    """The exit code and output of a test suite."""
+    exited = raised(() => unIO(withArgs(list(args), Tasty.defaultMain(tree))))
+    code = T.cast(T.Any, exited).code
+    return (code or 0, re.sub(r" \(\d+\.\d\ds\)", "", capsys.readouterr().out))  # (without the times)
+
+
+def reversing(xs: T.List[int]) -> bool = xs[::-1][::-1] == xs
+
+
+def is_short(xs: T.List[int]) -> bool = len(xs) < 3
+
+
+def test_output(capsys: T.Any) -> None:
+    tree = Tasty.testGroup("All", [
+        HU.testCase("adds", 2 + 2 @?= 4),
+        Tasty.testGroup("Inside", [
+            HU.testCaseInfo("info", pure("more")),
+            HU.testCase("raises", IO(() => int("x"))),
+            HU.testCase("a message", HU.assertBool("no", False)),
+        ]),
+        QC.testProperty("reversing", reversing),
+    ])
+    code, out = run_main(capsys, tree)
+    assert code == 1
+    assert re.sub(r"\S*test_tasty\.\w+:\d+", "HERE", out) == """All
+  adds:        OK
+  Inside
+    info:      OK
+      more
+    raises:    FAIL
+      Exception: ValueError: invalid literal for int() with base 10: 'x'
+      Use -p '/raises/' to rerun this test only.
+    a message: FAIL
+      HERE:
+      no
+      Use -p '/a message/' to rerun this test only.
+  reversing:   OK
+    +++ OK, passed 100 tests.
+
+2 out of 5 tests failed
+"""
+    assert run_main(capsys, tree, "-p", "reversing", "--quickcheck-tests=3") == (
+        0, "All\n  reversing: OK\n    +++ OK, passed 3 tests.\n\nAll 1 tests passed\n"
+    )
+    assert run_main(capsys, tree, "-l") == (0, "".join(name + "\n" for name in [
+        "All.adds", "All.Inside.info", "All.Inside.raises", "All.Inside.a message", "All.reversing"
+    ]))
+    assert run_main(capsys, tree, "--quiet") == (1, "")
+    status, failures = run_main(capsys, tree, "--hide-successes", "-p", "/raises/ || /reversing/")
+    assert (status, failures.splitlines()[:3]) == (1, ["All", "  Inside", "    raises:  FAIL"])
+    assert "reversing:" not in failures
+
+
+def test_failed_properties_can_be_replayed(capsys: T.Any) -> None:
+    tree = QC.testProperty("short", is_short)
+    _, out = run_main(capsys, tree)
+    found = T.cast(T.Any, re.search(r'--quickcheck-replay="(\(\d+,\d+\))"', out))
+    assert "[0,0,0]" in out
+    _, again = run_main(capsys, tree, "--quickcheck-replay=" + found[1])
+    assert "(after 1 test" in again
+
+
+def test_steps(capsys: T.Any) -> None:
+    @do
+    async def steps(step) -> IO[Unit]:
+        await step("one")
+        await step("two")
+        await HU.assertFailure("oh no")
+        return step("three")
+
+    _, out = run_main(capsys, HU.testCaseSteps("steps", steps))
+    lines = [line.strip() for line in out.splitlines()]
+    assert lines[:3] + lines[4:5] == ["steps: FAIL", "one", "two", "oh no"]
+
+
+def test_patterns() -> None:
+    path = ["Lists", "sort by", "x1"]
+    cases = [
+        ("sort", True), ("Lists.sort by", True), ("rot", False), ("", True),
+        ("/sort/", True), ("!/sort/", False), ("/sort/ && /x2/", False), ("/sort/ || /x2/", True),
+        ("$1 == \"Lists\"", True), ("$2 == \"Lists\"", False), ("NF == 3", True), ("$NF == \"x1\"", True),
+        ("$9 == \"\"", True), ("$1 ~ /ist/", True), ("$1 !~ /ist/", False), ("length($1) == 5", True),
+        ("toupper($1) == \"LISTS\"", True), ("tolower($1) == \"lists\"", True), ("match($1, /st/) == 3", True),
+        ("substr($1, 2) == \"ists\"", True), ("substr($1, 2, 2) == \"is\"", True), ("1 + 2 - 4 == -1", True),
+        ("$1 $3 == \"Listsx1\"", True), ("NF > 3 ? /sort/ : /x1/", True), ("(1 < 2) + 1 == 2", True),
+        ("$(1 + 1) == \"sort by\"", True), ("substr($3, 2) < 10", True), ("length() == 16", True),
+    ]
+    parsed = [Patterns.parseExpr(text) for text, _ in cases]
+    assert [Patterns.exprMatches(e, path) for found in parsed for e in found] == [expected for _, expected in cases]
+    # what's printed reads back as the same thing
+    awk = [e for found in parsed[4:] for e in found]
+    assert [parseAwkExpr(printAwkExpr(e)) for e in awk] == [Just(e) for e in awk]
+    assert [Patterns.parseExpr(text) for text in ["$", "/a", "1 +", "foo(1)"]] == [nothing] * 4
+    assert Patterns.parseTestPattern("") == Just(Patterns.TestPattern(nothing))
+
+
+def test_durations_and_options() -> None:
+    assert [parseDuration(text) for text in ["1", "1.5s", "20ms", "2m", "1h", "x", "1 day"]] == [
+        Just(10**6), Just(1_500_000), Just(20_000), Just(120 * 10**6), Just(3600 * 10**6), nothing, nothing
+    ]
+    assert Tasty.mkTimeout(1_500_000) == TimeoutAfter(1_500_000, "1.5s")
+    assert lookupOption(QuickCheckTests, OptionSet()) == QuickCheckTests(100)
+    assert lookupOption(QuickCheckTests, singleOption(QuickCheckTests(3))) == QuickCheckTests(3)
+
+
+data Retries(count: int) from IsOption:
+    __optionName__ = "retries"
+    __optionHelp__ = "How many retries"
+
+    @staticmethod
+    def __defaultValue__() = Retries(1)
+
+    @staticmethod
+    def __parseValue__(text) = safeRead(int, text) |> fmap$(Retries)
+
+
+data NeedsRetries(count: int) from P.IsTest:
+    __testOptions__ = [Option(Retries)]
+
+    def __run__(self, options, report) =
+        retries = lookupOption(Retries, options).count
+        IO.__pure__(P.testPassed("") if retries >= self.count else P.testFailed(f"only {retries}"))
+
+
+def test_new_kinds_of_tests_and_options(capsys: T.Any, monkeypatch: T.Any) -> None:
+    tree = Tasty.testGroup("all", [
+        P.singleTest("a", NeedsRetries(2)),
+        Tasty.localOption(Retries(2), P.singleTest("b", NeedsRetries(2))),
+        Tasty.adjustOption(Retries, old => Retries(old.count + 4), P.singleTest("c", NeedsRetries(5))),
+        Tasty.askOption(Retries, r => HU.testCase(f"with {r.count}", pure(()))),
+    ])
+    assert outcomes(tree) == ["FAIL", "OK", "OK", "OK"]
+    assert Basic.testsNames(OptionSet(), tree) == ["all.a", "all.b", "all.c", "all.with 1"]
+    code, out = run_main(capsys, tree, "--retries", "3")
+    assert code == 0 and "with 3: OK" in out
+    monkeypatch.setenv("TASTY_RETRIES", "4")
+    assert "with 4: OK" in run_main(capsys, tree)[1]
+    assert "with 5: OK" in run_main(capsys, tree, "--retries=5")[1]
+    monkeypatch.setenv("TASTY_RETRIES", "many")
+    assert "TASTY_RETRIES='many'" in str(raised(() => unIO(withArgs([], Tasty.defaultMain(tree)))))
+
+
+def test_dependencies() -> None:
+    ok = name => HU.testCase(name, pure(()))
+    bad = name => HU.testCase(name, HU.assertFailure("bad"))
+    trees = [ok("a"), bad("b"), ok("c"), ok("d")]
+    assert outcomes(Tasty.dependentTestGroup("g", Tasty.AllSucceed(), trees)) == ["OK", "FAIL", "SKIP", "SKIP"]
+    assert outcomes(Tasty.dependentTestGroup("g", Tasty.AllFinish(), trees)) == ["OK", "FAIL", "OK", "OK"]
+    assert outcomes(Tasty.inOrderTestGroup("g", trees), NumThreads(4)) == ["OK", "FAIL", "OK", "OK"]
+    assert outcomes(Tasty.testGroup("g", [Tasty.after(Tasty.AllSucceed(), "b", ok("x")), Tasty.after(Tasty.AllFinish(), "b", ok("y")), bad("b")])) == [
+        "SKIP", "OK", "FAIL"
+    ]
+    # selecting a test selects those it depends on, if that's how its group works
+    only_c = OptionSet({Patterns.TestPattern: T.cast(T.Any, Patterns.parseTestPattern("/c/")).x})
+    assert Basic.testsNames(only_c, Tasty.dependentTestGroup("g", Tasty.AllSucceed(), trees)) == ["g.a", "g.b", "g.c"]
+    assert Basic.testsNames(only_c, Tasty.inOrderTestGroup("g", trees)) == ["g.c"]
+    loop = Tasty.testGroup(
+        "g", [Tasty.after(Tasty.AllFinish(), "bb", ok("aa")), Tasty.after(Tasty.AllFinish(), "aa", ok("bb"))]
+    )
+    with pytest.raises(DependencyLoop, match="cycles"):
+        outcomes(loop)
+
+
+def test_order(capsys: T.Any) -> None:
+    @do
+    async def go() -> IO[T.List[str]]:
+        log: IORef[T.List[str]] = await newIORef([])
+        say = text => atomicModifyIORef_(log, old => ([*old, text], ()))
+        slow_first = Tasty.inOrderTestGroup("g", [
+            HU.testCase("a", threadDelay(30_000) `seqM` say("a")),
+            HU.testCase("b", say("b")),
+            HU.testCase("c", say("c")),
+        ])
+        await IO(() => outcomes(slow_first, NumThreads(3)))
+        return readIORef(log)
+
+    assert unIO(go()) == ["a", "b", "c"]
+
+
+def test_tests_run_at_once() -> None:
+    start = time.monotonic()
+    assert outcomes(
+        Tasty.testGroup("g", [HU.testCase(str(i), threadDelay(200_000)) for i in range(8)]), NumThreads(8)
+    ) == ["OK"] * 8
+    assert time.monotonic() - start < 1.2
+
+
+def test_resources() -> None:
+    @do
+    async def go(pattern: str, threads: int) -> IO[T.List[str]]:
+        log: IORef[T.List[str]] = await newIORef([])
+        say = text => atomicModifyIORef_(log, old => ([*old, text], ()))
+        tree = Tasty.testGroup("g", [
+            HU.testCase("before", say("before")),
+            Tasty.withResource(say("acquire") `seqM` pure(5), n => say(f"release {n}"), get => Tasty.testGroup("in", [
+                HU.testCase(name, get `bind` (n => say(f"use {n}"))) for name in "ab"
+            ])),
+            HU.testCase("after", say("after")),
+        ])
+        found = T.cast(T.Any, Patterns.parseTestPattern(pattern)).x
+        results = await IO(() => outcomes(tree, found, NumThreads(threads)))
+        assert results == ["OK"] * len(results)
+        return readIORef(log)
+
+    assert unIO(go("", 1)) == ["before", "acquire", "use 5", "use 5", "release 5", "after"]
+    assert unIO(go("/in/", 4)) == ["acquire", "use 5", "use 5", "release 5"]
+    # a resource that no test uses is never acquired
+    assert unIO(go("before", 1)) == ["before"]
+
+
+def test_resources_that_fail() -> None:
+    fail = IO(() => 1 // 0)
+    use = get => Tasty.testGroup(
+        "g", [HU.testCase("a", get `bind` (n => n @?= 5)), HU.testCase("b", get `bind` (n => n @?= 5))]
+    )
+    assert outcomes(Tasty.withResource(fail, _ => pure(()), use)) == ["FAIL", "FAIL"]
+    # (the last test to use it is the one that releases it)
+    assert outcomes(Tasty.withResource(IO.__pure__(5), _ => fail, use)) == ["OK", "FAIL"]
+
+
+def test_timeouts_and_deadlocks() -> None:
+    forever_blocked = newEmptyMVar `bind` takeMVar
+    assert outcomes(Tasty.testGroup("g", [
+        Tasty.localOption(Tasty.mkTimeout(50_000), HU.testCase("slow", threadDelay(10**7))),
+        HU.testCase("fine", pure(())),
+        HU.testCase("exits", IO(() => exit(3))),
+    ])) == ["TIMEOUT", "OK", "FAIL"]
+    assert outcomes(HU.testCase("blocked", forever_blocked)) == ["FAIL"]
+
+
+def test_ingredients() -> None:
+    counting = I.TestReporter(
+        [], (_options, _tree) => Just(statuses => IO.__pure__(_time => IO.__pure__(len(statuses) == 1)))
+    )
+    never = I.TestReporter([], (_options, _tree) => nothing)
+    tree = HU.testCase("a", pure(()))
+    assert I.tryIngredients([never], OptionSet(), tree) == nothing
+    assert (
+        [unIO(run) for run in I.tryIngredients([never, I.composeReporters(counting, counting)], OptionSet(), tree)]
+        == [True]
+    )
