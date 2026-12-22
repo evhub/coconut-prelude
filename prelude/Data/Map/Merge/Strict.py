@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3c9ae9ee
+# __coconut_hash__ = 0x69b0e741
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Data/Map/Merge/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ ascending key order.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -58,7 +58,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -204,67 +204,61 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #51 (l
 preserveMissing_ = preserveMissing  #53 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
 def mapMissing(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> WhenMissing:  #56 (line in Coconut source)
     """
     mapMissing :: Applicative f => (k -> x -> y) -> WhenMissing f k x y
     """  #59 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMissing)(lambda k, x: Just(func(k, x)), False)  #60 (line in Coconut source)
+    return WhenMissing(lambda k, x: Just(func(k, x)), False)  #60 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMissing)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #63 (line in Coconut source)
 def mapMaybeMissing(func: _coconut.typing.Callable[[T.Any, T.Any], Maybe]) -> WhenMissing:  #63 (line in Coconut source)
     """
     mapMaybeMissing :: Applicative f => (k -> x -> Maybe y) -> WhenMissing f k x y
     """  #66 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMissing)(func, False)  #67 (line in Coconut source)
+    return WhenMissing(func, False)  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapMaybeMissing)  #63 (line in Coconut source)
 
 
-@_coconut_tco  #70 (line in Coconut source)
 def filterMissing(pred: _coconut.typing.Callable[[T.Any, T.Any], bool]) -> WhenMissing:  #70 (line in Coconut source)
     """
     filterMissing :: Applicative f => (k -> x -> Bool) -> WhenMissing f k x x
     """  #73 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMissing)(lambda k, x: Just(x) if pred(k, x) else nothing, False)  #74 (line in Coconut source)
+    return WhenMissing(lambda k, x: Just(x) if pred(k, x) else nothing, False)  #74 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterMissing)  #70 (line in Coconut source)
 
 
-@_coconut_tco  #77 (line in Coconut source)
 def traverseMissing(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> WhenMissing:  #77 (line in Coconut source)
     """
     traverseMissing :: Applicative f => (k -> x -> f y) -> WhenMissing f k x y
     """  #80 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMissing)(lambda k, x: fmap(Just, func(k, x)), True)  #81 (line in Coconut source)
+    return WhenMissing(lambda k, x: fmap(Just, func(k, x)), True)  #81 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseMissing)  #77 (line in Coconut source)
 
 
-@_coconut_tco  #84 (line in Coconut source)
 def traverseMaybeMissing(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> WhenMissing:  #84 (line in Coconut source)
     """
     traverseMaybeMissing :: Applicative f => (k -> x -> f (Maybe y)) -> WhenMissing f k x y
     """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMissing)(func, True)  #88 (line in Coconut source)
+    return WhenMissing(func, True)  #88 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(traverseMaybeMissing)  #84 (line in Coconut source)
 
 
-@_coconut_tco  #91 (line in Coconut source)
 def filterAMissing(pred: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> WhenMissing:  #91 (line in Coconut source)
     """
     filterAMissing :: Applicative f => (k -> x -> f Bool) -> WhenMissing f k x x
     """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMissing)(lambda k, x: fmap(lambda keep: Just(x) if keep else nothing, pred(k, x)), True)  #95 (line in Coconut source)
+    return WhenMissing(lambda k, x: fmap(lambda keep: Just(x) if keep else nothing, pred(k, x)), True)  #95 (line in Coconut source)
 
 
 # Tactics for keys in both maps:
@@ -273,45 +267,41 @@ def filterAMissing(pred: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> Whe
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filterAMissing)  #91 (line in Coconut source)
 
 
-@_coconut_tco  #101 (line in Coconut source)
 def zipWithMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any]) -> WhenMatched:  #101 (line in Coconut source)
     """
     zipWithMatched :: Applicative f => (k -> x -> y -> z) -> WhenMatched f k x y z
     """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMatched)(lambda k, x, y: Just(func(k, x, y)), False)  #105 (line in Coconut source)
+    return WhenMatched(lambda k, x, y: Just(func(k, x, y)), False)  #105 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithMatched)  #101 (line in Coconut source)
 
 
-@_coconut_tco  #108 (line in Coconut source)
 def zipWithMaybeMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], Maybe]) -> WhenMatched:  #108 (line in Coconut source)
     """
     zipWithMaybeMatched :: Applicative f => (k -> x -> y -> Maybe z) -> WhenMatched f k x y z
     """  #111 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMatched)(func, False)  #112 (line in Coconut source)
+    return WhenMatched(func, False)  #112 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithMaybeMatched)  #108 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
 def zipWithAMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any]) -> WhenMatched:  #115 (line in Coconut source)
     """
     zipWithAMatched :: Applicative f => (k -> x -> y -> f z) -> WhenMatched f k x y z
     """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMatched)(lambda k, x, y: fmap(Just, func(k, x, y)), True)  #119 (line in Coconut source)
+    return WhenMatched(lambda k, x, y: fmap(Just, func(k, x, y)), True)  #119 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithAMatched)  #115 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
 def zipWithMaybeAMatched(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any]) -> WhenMatched:  #122 (line in Coconut source)
     """
     zipWithMaybeAMatched :: (k -> x -> y -> f (Maybe z)) -> WhenMatched f k x y z
     """  #125 (line in Coconut source)
-    return _coconut_tail_call_of(WhenMatched)(func, True)  #126 (line in Coconut source)
+    return WhenMatched(func, True)  #126 (line in Coconut source)
 
 
 # Running merges:
@@ -333,7 +323,7 @@ if TYPE_CHECKING:  #137 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #137 (line in Coconut source)
 else:  #137 (line in Coconut source)
-    @_coconut_mark_as_match  #137 (line in Coconut source)
+    @_coconut_match_params('0 only1, only2, both, m1, m2, k', {"only1": 'WhenMissing', "only2": 'WhenMissing', "both": 'WhenMatched', "m1": '_Map', "m2": '_Map', "k": 'T.Any', "return": 'T.Any'})  #137 (line in Coconut source)
     def _step(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #137 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #137 (line in Coconut source)
@@ -469,7 +459,7 @@ if TYPE_CHECKING:  #148 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #148 (line in Coconut source)
 else:  #148 (line in Coconut source)
     @_coconut_tco  #148 (line in Coconut source)
-    @_coconut_mark_as_match  #149 (line in Coconut source)
+    @_coconut_match_params('0 tactic, args', {"tactic": '_coconut.typing.Union[WhenMissing, WhenMatched]', "args": 'T.Tuple[T.Any, ...]', "return": 'Maybe'})  #149 (line in Coconut source)
     def _run_pure(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #148 (line in Coconut source)
 
         _coconut_match_check_1 = False  # type: _coconut.bool  #148 (line in Coconut source)
@@ -561,7 +551,7 @@ def mergeA(only1: WhenMissing, only2: WhenMissing, both: WhenMatched, m1: _Map, 
         _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(fmap(lambda r: (k, r), _run_applicative(tactic, args))) for [k, _coconut_lambda_arg_0_1] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [tactic, args] in ((_coconut_lambda_arg_0_1,) if _coconut.isinstance(_coconut_lambda_arg_0_1, _coconut.abc.Iterable) else ())][0]))  #175 (line in Coconut source)
     else:  #175 (line in Coconut source)
         @_coconut_tco  #175 (line in Coconut source)
-        @_coconut_mark_as_match  #175 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #175 (line in Coconut source)
         def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #175 (line in Coconut source)
             _coconut_match_check_2 = False  #175 (line in Coconut source)
             _coconut_match_temp_9 = False  #175 (line in Coconut source)

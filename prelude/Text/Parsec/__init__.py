@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x72d509c9
+# __coconut_hash__ = 0x490b72d8
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Text/Parsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ a parser until it runs:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -74,7 +74,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -348,34 +348,23 @@ class _Err(_coconut.typing.NamedTuple("_Err", [("index", 'int'), ("messages", 'T
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('index', 'messages'))  #91 (line in Coconut source)
 
 
-@_coconut_tco  #94 (line in Coconut source)
 def _unknown(idx: int) -> _Err:  #94 (line in Coconut source)
-    return _coconut_tail_call_of(_Err)(idx, ())  #94 (line in Coconut source)
+    return _Err(idx, ())  #94 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unknown)  #94 (line in Coconut source)
 
 
-@_coconut_tco  #97 (line in Coconut source)
 def _merge(e1: _Err, e2: _Err) -> _Err:  #97 (line in Coconut source)
-    if e1.messages and not e2.messages:  #97 (line in Coconut source)
-        return e1  #97 (line in Coconut source)
-    if e2.messages and not e1.messages:  #97 (line in Coconut source)
-        return e2  #97 (line in Coconut source)
-    if e1.index == e2.index:  #97 (line in Coconut source)
-        return _coconut_tail_call_of(_Err)(e1.index, e1.messages + e2.messages)  #97 (line in Coconut source)
-    if e1.index > e2.index:  #97 (line in Coconut source)
-        return e1  #97 (line in Coconut source)
-    return e2  #97 (line in Coconut source)
+    return (e1 if e1.messages and not e2.messages else e2 if e2.messages and not e1.messages else _Err(e1.index, e1.messages + e2.messages) if e1.index == e2.index else e1 if e1.index > e2.index else e2)  #97 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_merge)  #97 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
 def _set_expect(err: _Err, labels: T.Tuple[str, ...]) -> _Err:  #106 (line in Coconut source)
 # setExpectErrors: replace err's Expect messages with labels
-    return _coconut_tail_call_of(_Err)(err.index, tuple((m for m in err.messages if not (isinstance)(m, Expect))) + (tuple((Expect(l) for l in labels)) or (Expect(""),)))  #108 (line in Coconut source)
+    return _Err(err.index, tuple((m for m in err.messages if not (isinstance)(m, Expect))) + (tuple((Expect(l) for l in labels)) or (Expect(""),)))  #108 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_expect)  #106 (line in Coconut source)
@@ -595,9 +584,8 @@ class _coconut_union_Parsec(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
         _coconut_union_variants = ('_Prim', '_Pure', '_Lazy', '_Bind', '_Alt', '_Try', '_Label', '_LookAhead', '_Many')  #188 (line in Coconut source)
 
     @staticmethod  #205 (line in Coconut source)
-    @_coconut_tco  #206 (line in Coconut source)
     def __pure__(x: T.Any) -> Parsec:  #206 (line in Coconut source)
-        return _coconut_tail_call_of(_Pure)(x)  #206 (line in Coconut source)
+        return _Pure(x)  #206 (line in Coconut source)
 
 
     @staticmethod  #208 (line in Coconut source)
@@ -611,24 +599,20 @@ class _coconut_union_Parsec(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
         return parserZero  #212 (line in Coconut source)
 
 
-    @_coconut_tco  #214 (line in Coconut source)
     def __fmap__(self: _coconut.typing.Union[_Prim[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Lazy[_coconut_typevar_A_0], _Bind[_coconut_typevar_A_0], _Alt[_coconut_typevar_A_0], _Try[_coconut_typevar_A_0], _Label[_coconut_typevar_A_0], _LookAhead[_coconut_typevar_A_0], _Many[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Parsec[_coconut_typevar_B_0]:  # pyright: ignore[reportGeneralTypeIssues]  #214 (line in Coconut source)
-        return _coconut_tail_call_of(_Bind)(self, _coconut_base_compose(func, (_Pure, 0, False)))  #215 (line in Coconut source)
+        return _Bind(self, _coconut_base_compose(func, (_Pure, 0, False)))  #215 (line in Coconut source)
 
 
-    @_coconut_tco  #217 (line in Coconut source)
     def __ap__(self: _coconut.typing.Union[_Prim[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Lazy[_coconut_typevar_A_0], _Bind[_coconut_typevar_A_0], _Alt[_coconut_typevar_A_0], _Try[_coconut_typevar_A_0], _Label[_coconut_typevar_A_0], _LookAhead[_coconut_typevar_A_0], _Many[_coconut_typevar_A_0]], other: T.Any) -> Parsec:  # pyright: ignore[reportGeneralTypeIssues]  #217 (line in Coconut source)
-        return _coconut_tail_call_of(_Bind)(self, lambda f: asParsec(other).__fmap__(f))  #218 (line in Coconut source)
+        return _Bind(self, lambda f: asParsec(other).__fmap__(f))  #218 (line in Coconut source)
 
 
-    @_coconut_tco  #220 (line in Coconut source)
     def __bind__(self: _coconut.typing.Union[_Prim[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Lazy[_coconut_typevar_A_0], _Bind[_coconut_typevar_A_0], _Alt[_coconut_typevar_A_0], _Try[_coconut_typevar_A_0], _Label[_coconut_typevar_A_0], _LookAhead[_coconut_typevar_A_0], _Many[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], Parsec[_coconut_typevar_B_1]]) -> Parsec[_coconut_typevar_B_1]:  # pyright: ignore[reportGeneralTypeIssues]  #220 (line in Coconut source)
-        return _coconut_tail_call_of(_Bind)(self, func)  #221 (line in Coconut source)
+        return _Bind(self, func)  #221 (line in Coconut source)
 
 
-    @_coconut_tco  #223 (line in Coconut source)
     def __alt__(self: _coconut.typing.Union[_Prim[_coconut_typevar_A_0], _Pure[_coconut_typevar_A_0], _Lazy[_coconut_typevar_A_0], _Bind[_coconut_typevar_A_0], _Alt[_coconut_typevar_A_0], _Try[_coconut_typevar_A_0], _Label[_coconut_typevar_A_0], _LookAhead[_coconut_typevar_A_0], _Many[_coconut_typevar_A_0]], other: Parsec[_coconut_typevar_B_2]) -> Parsec[_coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_2]]:  # pyright: ignore[reportGeneralTypeIssues]  #223 (line in Coconut source)
-        return _coconut_tail_call_of(_Alt)(self, asParsec(other))  #224 (line in Coconut source)
+        return _Alt(self, asParsec(other))  #224 (line in Coconut source)
 
 
     @_coconut_tco  #226 (line in Coconut source)
@@ -990,14 +974,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(asParsec)  #243 (line in Coconu
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #251 (line in Coconut source)
 
-@_coconut_tco  #251 (line in Coconut source)
 def lazy(thunk: _coconut.typing.Callable[[], Parsec[_coconut_typevar_A_2]]) -> Parsec[_coconut_typevar_A_2]:  #251 (line in Coconut source)
     """
     lazy :: (() -> Parsec s u a) -> Parsec s u a
     -- the parser thunk() returns, built only when it runs (for recursive
     --  grammars, since Python evaluates p <|> q eagerly)
     """  #256 (line in Coconut source)
-    return _coconut_tail_call_of(_Lazy)(thunk)  #257 (line in Coconut source)
+    return _Lazy(thunk)  #257 (line in Coconut source)
 
 
 # The interpreter: _parse(node, ctx, idx, user, stack) runs node at idx,
@@ -1889,35 +1872,30 @@ def _show_char(c: str) -> str:  #420 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_char)  #420 (line in Coconut source)
 
 
-@_coconut_tco  #425 (line in Coconut source)
 def satisfy(pred: _coconut.typing.Callable[[str], bool]) -> Parsec[str]:  #425 (line in Coconut source)
     """
     satisfy :: (Char -> Bool) -> Parsec s u Char
     """  #428 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(_coconut_partial(_satisfy, pred))  #429 (line in Coconut source)
+    return _Prim(_coconut_partial(_satisfy, pred))  #429 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfy)  #425 (line in Coconut source)
 
 
-@_coconut_tco  #432 (line in Coconut source)
 def _satisfy(pred: _coconut.typing.Callable[[str], bool], ctx: _Ctx, idx: int, user: T.Any) -> _Reply:  #432 (line in Coconut source)
-    if idx < len(ctx.inp) and pred(ctx.inp[idx]):  #432 (line in Coconut source)
-        return _coconut_tail_call_of(_Ok)(ctx.inp[idx], idx + 1, user, _unknown(idx + 1))  #432 (line in Coconut source)
-    return _coconut_tail_call_of(_Error)(_Err(idx, (SysUnExpect(_show_token(ctx.inp[idx]) if idx < len(ctx.inp) else ""),)), False)  #432 (line in Coconut source)
+    return (_Ok(ctx.inp[idx], idx + 1, user, _unknown(idx + 1)) if idx < len(ctx.inp) and pred(ctx.inp[idx]) else _Error(_Err(idx, (SysUnExpect(_show_token(ctx.inp[idx]) if idx < len(ctx.inp) else ""),)), False))  #432 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_satisfy)  #432 (line in Coconut source)
 
 
-@_coconut_tco  #439 (line in Coconut source)
 def string(s: str) -> Parsec[str]:  #439 (line in Coconut source)
     """
     string :: String -> Parsec s u String
     -- consumes input if it matches a nonempty prefix of s, even if it then
     --  fails (wrap it in try_ to backtrack, or use string_)
     """  #444 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(_coconut_partial(_string, s))  #445 (line in Coconut source)
+    return _Prim(_coconut_partial(_string, s))  #445 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(string)  #439 (line in Coconut source)
@@ -1952,25 +1930,23 @@ eof: Parsec[Unit] = _Prim(lambda ctx, idx, user: (_Ok((), idx, user, _unknown(id
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #470 (line in Coconut source)
 
 
-@_coconut_tco  #477 (line in Coconut source)
 def unexpected(msg: str) -> Parsec[T.Any]:  #477 (line in Coconut source)
     """
     unexpected :: String -> Parsec s u a
     -- fails (without consuming input) with "unexpected msg"
     """  #481 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(lambda ctx, idx, user: _Error(_Err(idx, (UnExpect(msg),)), False))  #482 (line in Coconut source)
+    return _Prim(lambda ctx, idx, user: _Error(_Err(idx, (UnExpect(msg),)), False))  #482 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unexpected)  #477 (line in Coconut source)
 
 
-@_coconut_tco  #485 (line in Coconut source)
 def parserFail(msg: str) -> Parsec[T.Any]:  #485 (line in Coconut source)
     """
     parserFail :: String -> Parsec s u a
     -- fails (without consuming input) with the message msg (also fail)
     """  #489 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(lambda ctx, idx, user: _Error(_Err(idx, (Msg(msg),)), False))  #490 (line in Coconut source)
+    return _Prim(lambda ctx, idx, user: _Error(_Err(idx, (Msg(msg),)), False))  #490 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserFail)  #485 (line in Coconut source)
@@ -1978,13 +1954,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserFail)  #485 (line in Coco
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #493 (line in Coconut source)
 
-@_coconut_tco  #493 (line in Coconut source)
 def try_(p: Parsec[_coconut_typevar_A_5]) -> Parsec[_coconut_typevar_A_5]:  #493 (line in Coconut source)
     """
     try :: Parsec s u a -> Parsec s u a
     -- p, but if p fails after consuming input, as if it hadn't consumed any
     """  #497 (line in Coconut source)
-    return _coconut_tail_call_of(_Try)(asParsec(p))  #498 (line in Coconut source)
+    return _Try(asParsec(p))  #498 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(try_)  #493 (line in Coconut source)
@@ -1992,14 +1967,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(try_)  #493 (line in Coconut so
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #501 (line in Coconut source)
 
-@_coconut_tco  #501 (line in Coconut source)
 def lookAhead(p: Parsec[_coconut_typevar_A_6]) -> Parsec[_coconut_typevar_A_6]:  #501 (line in Coconut source)
     """
     lookAhead :: Parsec s u a -> Parsec s u a
     -- p's result, without consuming input (if p fails after consuming
     --  input, lookAhead does too)
     """  #506 (line in Coconut source)
-    return _coconut_tail_call_of(_LookAhead)(asParsec(p))  #507 (line in Coconut source)
+    return _LookAhead(asParsec(p))  #507 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookAhead)  #501 (line in Coconut source)
@@ -2022,12 +1996,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(label)  #510 (line in Coconut s
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #519 (line in Coconut source)
 
-@_coconut_tco  #519 (line in Coconut source)
 def labels(p: Parsec[_coconut_typevar_A_8], msgs: _coconut.typing.Iterable[str]) -> Parsec[_coconut_typevar_A_8]:  #519 (line in Coconut source)
     """
     labels :: Parsec s u a -> [String] -> Parsec s u a
     """  #522 (line in Coconut source)
-    return _coconut_tail_call_of(_Label)(asParsec(p), tuple(msgs))  #523 (line in Coconut source)
+    return _Label(asParsec(p), tuple(msgs))  #523 (line in Coconut source)
 
 
 
@@ -2048,13 +2021,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_op_U3c_U3f_U3e)  #529 
 
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #536 (line in Coconut source)
 
-@_coconut_tco  #536 (line in Coconut source)
 def many(p: Parsec[_coconut_typevar_A_9]) -> Parsec[T.List[_coconut_typevar_A_9]]:  #536 (line in Coconut source)
     """
     many :: Parsec s u a -> Parsec s u [a]
     -- p zero or more times (p must consume input when it succeeds)
     """  #540 (line in Coconut source)
-    return _coconut_tail_call_of(_Many)(asParsec(p))  #541 (line in Coconut source)
+    return _Many(asParsec(p))  #541 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(many)  #536 (line in Coconut source)
@@ -2087,12 +2059,11 @@ getState: Parsec[T.Any] = _Prim(lambda ctx, idx, user: _Ok(user, idx, user, _unk
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #563 (line in Coconut source)
 
 
-@_coconut_tco  #566 (line in Coconut source)
 def putState(state: T.Any) -> Parsec[Unit]:  #566 (line in Coconut source)
     """
     putState :: u -> Parsec s u ()
     """  #569 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(lambda ctx, idx, user: _Ok((), idx, state, _unknown(idx)))  #570 (line in Coconut source)
+    return _Prim(lambda ctx, idx, user: _Ok((), idx, state, _unknown(idx)))  #570 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(putState)  #566 (line in Coconut source)
@@ -2100,12 +2071,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(putState)  #566 (line in Coconu
 
 _coconut_typevar_U_0 = _coconut.typing.TypeVar("_coconut_typevar_U_0", infer_variance=True)  #573 (line in Coconut source)
 
-@_coconut_tco  #573 (line in Coconut source)
 def modifyState(func: _coconut.typing.Callable[[_coconut_typevar_U_0], _coconut_typevar_U_0]) -> Parsec[Unit]:  #573 (line in Coconut source)
     """
     modifyState :: (u -> u) -> Parsec s u ()
     """  #576 (line in Coconut source)
-    return _coconut_tail_call_of(_Prim)(lambda ctx, idx, user: _Ok((), idx, func(user), _unknown(idx)))  #577 (line in Coconut source)
+    return _Prim(lambda ctx, idx, user: _Ok((), idx, func(user), _unknown(idx)))  #577 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyState)  #573 (line in Coconut source)
@@ -2390,15 +2360,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sepEndBy)  #735 (line in Coconu
 
 _coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #742 (line in Coconut source)
 
-@_coconut_tco  #742 (line in Coconut source)
 def count(n: int, p: Parsec[_coconut_typevar_A_21]) -> Parsec[T.List[_coconut_typevar_A_21]]:  #742 (line in Coconut source)
     """
     count :: Int -> Parsec s u a -> Parsec s u [a]
     -- p exactly n times
     """  #746 (line in Coconut source)
-    if n > 0:  #747 (line in Coconut source)
-        return reduce(lambda acc, _: _cons_onto(p, acc), range(n), _Pure([]))  #747 (line in Coconut source)
-    return _coconut_tail_call_of(_Pure)([])  #747 (line in Coconut source)
+    return reduce(lambda acc, _: _cons_onto(p, acc), range(n), _Pure([])) if n > 0 else _Pure([])  #747 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #742 (line in Coconut source)

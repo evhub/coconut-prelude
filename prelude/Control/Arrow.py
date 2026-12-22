@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5ee45f21
+# __coconut_hash__ = 0x26f0ef17
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Control/Arrow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ the Monad operator here), or Coconut's ..> and <.. for functions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -69,7 +69,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -182,7 +182,7 @@ class Kleisli(_coconut_data_fields_Kleisli[_coconut_typevar_A_0, _coconut_typeva
     else:  #40 (line in Coconut source)
         @staticmethod  #40 (line in Coconut source)
         @_coconut_tco  #41 (line in Coconut source)
-        @_coconut_mark_as_match  #41 (line in Coconut source)
+        @_coconut_match_params('0 func', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'Kleisli[T.Any, T.Any]'}, classdict=_coconut.locals())  #41 (line in Coconut source)
         def __arr__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #41 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #41 (line in Coconut source)
@@ -232,7 +232,7 @@ class Kleisli(_coconut_data_fields_Kleisli[_coconut_typevar_A_0, _coconut_typeva
 
                 if _coconut_match_check_0:  #45 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Kleisli)(_coconut_base_compose(func, (pure, 0, False)))  #45 (line in Coconut source)
+                        return Kleisli(_coconut_base_compose(func, (pure, 0, False)))  #45 (line in Coconut source)
 
 
             if _coconut_match_check_0 is False:  #41 (line in Coconut source)
@@ -241,18 +241,16 @@ class Kleisli(_coconut_data_fields_Kleisli[_coconut_typevar_A_0, _coconut_typeva
 
 
 
-    @_coconut_tco  #47 (line in Coconut source)
     def __andThen__(self, other: Kleisli[_coconut_typevar_B_0, _coconut_typevar_C_0]) -> Kleisli[_coconut_typevar_A_0, _coconut_typevar_C_0]:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(Kleisli)(kleisli(self.runKleisli, other.runKleisli))  #48 (line in Coconut source)
+        return Kleisli(kleisli(self.runKleisli, other.runKleisli))  #48 (line in Coconut source)
 
 
-    @_coconut_tco  #50 (line in Coconut source)
     def __first__(self) -> Kleisli[(_coconut.typing.Tuple[_coconut_typevar_A_0, T.Any]), (_coconut.typing.Tuple[_coconut_typevar_B_0, T.Any])]:  #50 (line in Coconut source)
         if TYPE_CHECKING:  #51 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(fmap(lambda y: (y, z), self.runKleisli(x))) for [x, z] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #51 (line in Coconut source)
         else:  #51 (line in Coconut source)
             @_coconut_tco  #51 (line in Coconut source)
-            @_coconut_mark_as_match  #51 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #51 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #51 (line in Coconut source)
                 _coconut_match_check_1 = False  #51 (line in Coconut source)
                 _coconut_match_temp_2 = False  #51 (line in Coconut source)
@@ -284,12 +282,11 @@ class Kleisli(_coconut_data_fields_Kleisli[_coconut_typevar_A_0, _coconut_typeva
                     raise _coconut_FunctionMatchError('Kleisli(def ((x, z)) => fmap(y => (y, z), self.runKleisli(x)))', _coconut_match_args)  #51 (line in Coconut source)
                 return _coconut_tail_call_of(fmap)(lambda y: (y, z), self.runKleisli(x))  #51 (line in Coconut source)
 
-        return _coconut_tail_call_of(Kleisli)(((lambda _coconut_lambda_arg_0: ([(fmap(lambda y: (y, z), self.runKleisli(x))) for [x, z] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #51 (line in Coconut source)
+        return Kleisli(((lambda _coconut_lambda_arg_0: ([(fmap(lambda y: (y, z), self.runKleisli(x))) for [x, z] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0))  #51 (line in Coconut source)
 
 
-    @_coconut_tco  #53 (line in Coconut source)
     def __left__(self) -> Kleisli[Either[_coconut_typevar_A_0, T.Any], Either[_coconut_typevar_B_0, T.Any]]:  #53 (line in Coconut source)
-        return _coconut_tail_call_of(Kleisli)(_coconut_lambda_partial(either, lambda x: fmap(Left, self.runKleisli(x)), _coconut_base_compose(Right, (pure, 0, False))))  #54 (line in Coconut source)
+        return Kleisli(_coconut_lambda_partial(either, lambda x: fmap(Left, self.runKleisli(x)), _coconut_base_compose(Right, (pure, 0, False))))  #54 (line in Coconut source)
 
 
     def __loop__(self) -> Kleisli[T.Any, T.Any]:  #56 (line in Coconut source)
@@ -299,13 +296,12 @@ class Kleisli(_coconut_data_fields_Kleisli[_coconut_typevar_A_0, _coconut_typeva
 
 
     @staticmethod  #60 (line in Coconut source)
-    @_coconut_tco  #61 (line in Coconut source)
     def __app__() -> Kleisli[T.Any, T.Any]:  #61 (line in Coconut source)
         if TYPE_CHECKING:  #61 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([(f.runKleisli(x)) for [f, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #61 (line in Coconut source)
         else:  #61 (line in Coconut source)
             @_coconut_tco  #61 (line in Coconut source)
-            @_coconut_mark_as_match  #61 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #61 (line in Coconut source)
             def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #61 (line in Coconut source)
                 _coconut_match_check_2 = False  #61 (line in Coconut source)
                 _coconut_match_temp_4 = False  #61 (line in Coconut source)
@@ -337,18 +333,16 @@ class Kleisli(_coconut_data_fields_Kleisli[_coconut_typevar_A_0, _coconut_typeva
                     raise _coconut_FunctionMatchError('def __app__() -> Kleisli[T.Any, T.Any] = Kleisli(def ((f, x)) => f.runKleisli(x))', _coconut_match_args)  #61 (line in Coconut source)
                 return _coconut_tail_call_of(f.runKleisli)(x)  #61 (line in Coconut source)
 
-        return _coconut_tail_call_of(Kleisli)(((lambda _coconut_lambda_arg_0: ([(f.runKleisli(x)) for [f, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1))  #61 (line in Coconut source)
+        return Kleisli(((lambda _coconut_lambda_arg_0: ([(f.runKleisli(x)) for [f, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_1))  #61 (line in Coconut source)
 
 
     @staticmethod  #63 (line in Coconut source)
-    @_coconut_tco  #64 (line in Coconut source)
     def __empty__() -> Kleisli[T.Any, T.Any]:  #64 (line in Coconut source)
-        return _coconut_tail_call_of(Kleisli)(const(empty))  #64 (line in Coconut source)
+        return Kleisli(const(empty))  #64 (line in Coconut source)
 
 
-    @_coconut_tco  #66 (line in Coconut source)
     def __alt__(self, other: Kleisli[_coconut_typevar_A_0, _coconut_typevar_C_1]) -> Kleisli[_coconut_typevar_A_0, _coconut.typing.Union[_coconut_typevar_B_0, _coconut_typevar_C_1]]:  #66 (line in Coconut source)
-        return _coconut_tail_call_of(Kleisli)(lambda x: (alt)(self.runKleisli(x), other.runKleisli(x)))  #67 (line in Coconut source)
+        return Kleisli(lambda x: (alt)(self.runKleisli(x), other.runKleisli(x)))  #67 (line in Coconut source)
 
 
 # Arrow:
@@ -409,7 +403,7 @@ if TYPE_CHECKING:  #82 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #82 (line in Coconut source)
 else:  #82 (line in Coconut source)
     @_coconut_tco  #82 (line in Coconut source)
-    @_coconut_mark_as_match  #85 (line in Coconut source)
+    @_coconut_match_params('0 func')  #85 (line in Coconut source)
     def first(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #82 (line in Coconut source)
         """
     first :: Arrow a => a b c -> a (b, d) (c, d)
@@ -482,7 +476,7 @@ else:  #82 (line in Coconut source)
 
             if _coconut_match_check_3:  #91 (line in Coconut source)
 
-                    @_coconut_mark_as_match  #92 (line in Coconut source)
+                    @_coconut_match_params('1 _coconut_match_arg_0')  #92 (line in Coconut source)
                     def _coconut_lambda_2(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #92 (line in Coconut source)
                         _coconut_match_check_4 = False  #92 (line in Coconut source)
                         _coconut_match_temp_9 = False  #92 (line in Coconut source)
@@ -561,7 +555,7 @@ if TYPE_CHECKING:  #94 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #94 (line in Coconut source)
 else:  #94 (line in Coconut source)
     @_coconut_tco  #94 (line in Coconut source)
-    @_coconut_mark_as_match  #97 (line in Coconut source)
+    @_coconut_match_params('0 func')  #97 (line in Coconut source)
     def second(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #94 (line in Coconut source)
         """
     second :: Arrow a => a b c -> a (d, b) (d, c)
@@ -611,7 +605,7 @@ else:  #94 (line in Coconut source)
 
             if _coconut_match_check_5:  #102 (line in Coconut source)
 
-                    @_coconut_mark_as_match  #103 (line in Coconut source)
+                    @_coconut_match_params('1 _coconut_match_arg_0')  #103 (line in Coconut source)
                     def _coconut_lambda_3(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #103 (line in Coconut source)
                         _coconut_match_check_6 = False  #103 (line in Coconut source)
                         _coconut_match_temp_13 = False  #103 (line in Coconut source)
@@ -695,7 +689,7 @@ if TYPE_CHECKING:  #105 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #105 (line in Coconut source)
 else:  #105 (line in Coconut source)
     @_coconut_tco  #105 (line in Coconut source)
-    @_coconut_mark_as_match  #109 (line in Coconut source)
+    @_coconut_match_params('0 f, g')  #109 (line in Coconut source)
     def split(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #105 (line in Coconut source)
         """
     (***) :: Arrow a => a b c -> a b' c' -> a (b, b') (c, c')
@@ -812,7 +806,7 @@ if TYPE_CHECKING:  #117 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #117 (line in Coconut source)
 else:  #117 (line in Coconut source)
     @_coconut_tco  #117 (line in Coconut source)
-    @_coconut_mark_as_match  #121 (line in Coconut source)
+    @_coconut_match_params('0 f, g')  #121 (line in Coconut source)
     def fanout(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #117 (line in Coconut source)
         """
     (&&&) :: Arrow a => a b c -> a b c' -> a b (c, c')
@@ -932,7 +926,7 @@ if TYPE_CHECKING:  #136 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #136 (line in Coconut source)
 else:  #136 (line in Coconut source)
     @_coconut_tco  #136 (line in Coconut source)
-    @_coconut_mark_as_match  #139 (line in Coconut source)
+    @_coconut_match_params('0 func')  #139 (line in Coconut source)
     def left(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #136 (line in Coconut source)
         """
     left :: ArrowChoice a => a b c -> a (Either b d) (Either c d)
@@ -1063,7 +1057,7 @@ if TYPE_CHECKING:  #151 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #151 (line in Coconut source)
 else:  #151 (line in Coconut source)
     @_coconut_tco  #151 (line in Coconut source)
-    @_coconut_mark_as_match  #154 (line in Coconut source)
+    @_coconut_match_params('0 func')  #154 (line in Coconut source)
     def right(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #151 (line in Coconut source)
         """
     right :: ArrowChoice a => a b c -> a (Either d b) (Either d c)
@@ -1161,7 +1155,7 @@ if TYPE_CHECKING:  #162 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #162 (line in Coconut source)
 else:  #162 (line in Coconut source)
     @_coconut_tco  #162 (line in Coconut source)
-    @_coconut_mark_as_match  #165 (line in Coconut source)
+    @_coconut_match_params('0 f, g')  #165 (line in Coconut source)
     def choose(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #162 (line in Coconut source)
         """
     (+++) :: ArrowChoice a => a b c -> a b' c' -> a (Either b b') (Either c c')
@@ -1273,7 +1267,7 @@ if TYPE_CHECKING:  #173 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #173 (line in Coconut source)
 else:  #173 (line in Coconut source)
     @_coconut_tco  #173 (line in Coconut source)
-    @_coconut_mark_as_match  #176 (line in Coconut source)
+    @_coconut_match_params('0 f, g')  #176 (line in Coconut source)
     def fanin(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #173 (line in Coconut source)
         """
     (|||) :: ArrowChoice a => a b d -> a c d -> a (Either b c) d
@@ -1412,30 +1406,25 @@ class ArrowMonad(_coconut_data_fields_ArrowMonad[_coconut_typevar_B_12], Monadic
         __reduce__ = _coconut_data_reduce  #197 (line in Coconut source)
 
     @staticmethod  #202 (line in Coconut source)
-    @_coconut_tco  #203 (line in Coconut source)
     def __pure__(x: _coconut_typevar_C_10) -> ArrowMonad[_coconut_typevar_C_10]:  #203 (line in Coconut source)
-        return _coconut_tail_call_of(ArrowMonad)(const(x))  #203 (line in Coconut source)
+        return ArrowMonad(const(x))  #203 (line in Coconut source)
 
 
-    @_coconut_tco  #205 (line in Coconut source)
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_B_12], _coconut_typevar_C_11]) -> ArrowMonad[_coconut_typevar_C_11]:  #205 (line in Coconut source)
-        return _coconut_tail_call_of(ArrowMonad)((andThen)(self.runArrowMonad, func))  #205 (line in Coconut source)
+        return ArrowMonad((andThen)(self.runArrowMonad, func))  #205 (line in Coconut source)
 
 
-    @_coconut_tco  #207 (line in Coconut source)
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_B_12], ArrowMonad[_coconut_typevar_C_12]]) -> ArrowMonad[_coconut_typevar_C_12]:  #207 (line in Coconut source)
-        return _coconut_tail_call_of(ArrowMonad)((andThen)((andThen)(self.runArrowMonad, (lambda x: (_unit_arrow(func(x), self), ()))), app))  #208 (line in Coconut source)
+        return ArrowMonad((andThen)((andThen)(self.runArrowMonad, (lambda x: (_unit_arrow(func(x), self), ()))), app))  #208 (line in Coconut source)
 
 
     @staticmethod  #210 (line in Coconut source)
-    @_coconut_tco  #211 (line in Coconut source)
     def __empty__() -> ArrowMonad[T.Any]:  #211 (line in Coconut source)
-        return _coconut_tail_call_of(ArrowMonad)(empty)  #211 (line in Coconut source)
+        return ArrowMonad(empty)  #211 (line in Coconut source)
 
 
-    @_coconut_tco  #213 (line in Coconut source)
     def __alt__(self, other: ArrowMonad[_coconut_typevar_C_13]) -> ArrowMonad[_coconut.typing.Union[_coconut_typevar_B_12, _coconut_typevar_C_13]]:  #213 (line in Coconut source)
-        return _coconut_tail_call_of(ArrowMonad)((alt)(self.runArrowMonad, other.runArrowMonad))  #214 (line in Coconut source)
+        return ArrowMonad((alt)(self.runArrowMonad, other.runArrowMonad))  #214 (line in Coconut source)
 
 
 
@@ -1490,7 +1479,7 @@ if TYPE_CHECKING:  #241 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #241 (line in Coconut source)
 else:  #241 (line in Coconut source)
     @_coconut_tco  #241 (line in Coconut source)
-    @_coconut_mark_as_match  #250 (line in Coconut source)
+    @_coconut_match_params('0 func', {"func": 'T.Any', "return": 'T.Any'})  #250 (line in Coconut source)
     def loop(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #241 (line in Coconut source)
         """
     loop :: ArrowLoop a => a (b, d) (c, d) -> a b c

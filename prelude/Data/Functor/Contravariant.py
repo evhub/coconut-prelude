@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd6bfeb44
+# __coconut_hash__ = 0xd6b98796
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/Functor/Contravariant.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ available as custom operators.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -54,7 +54,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -174,20 +174,17 @@ class Predicate(_coconut.typing.NamedTuple("Predicate", [("getPredicate", '_coco
         if _coconut.namedtuple_fields_use_overrides: (getPredicate,) = _coconut.data_field_getters(1)  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
 
-    @_coconut_tco  #56 (line in Coconut source)
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Predicate:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(Predicate)(_coconut_base_compose(func, (self.getPredicate, 0, False)))  #56 (line in Coconut source)
+        return Predicate(_coconut_base_compose(func, (self.getPredicate, 0, False)))  #56 (line in Coconut source)
 
 
-    @_coconut_tco  #58 (line in Coconut source)
     def __mappend__(self, other: Predicate) -> Predicate:  #58 (line in Coconut source)
-        return _coconut_tail_call_of(Predicate)(lambda x: self.getPredicate(x) and other.getPredicate(x))  #59 (line in Coconut source)
+        return Predicate(lambda x: self.getPredicate(x) and other.getPredicate(x))  #59 (line in Coconut source)
 
 
     @staticmethod  #61 (line in Coconut source)
-    @_coconut_tco  #62 (line in Coconut source)
     def __mempty__() -> Predicate:  #62 (line in Coconut source)
-        return _coconut_tail_call_of(Predicate)(lambda _: True)  #62 (line in Coconut source)
+        return Predicate(lambda _: True)  #62 (line in Coconut source)
 
 
     @_coconut_tco  #64 (line in Coconut source)
@@ -226,20 +223,17 @@ class Comparison(_coconut.typing.NamedTuple("Comparison", [("getComparison", '_c
         if _coconut.namedtuple_fields_use_overrides: (getComparison,) = _coconut.data_field_getters(1)  #67 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #67 (line in Coconut source)
 
-    @_coconut_tco  #74 (line in Coconut source)
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Comparison:  #74 (line in Coconut source)
-        return _coconut_tail_call_of(Comparison)(lambda x, y: self.getComparison(func(x), func(y)))  #75 (line in Coconut source)
+        return Comparison(lambda x, y: self.getComparison(func(x), func(y)))  #75 (line in Coconut source)
 
 
-    @_coconut_tco  #77 (line in Coconut source)
     def __mappend__(self, other: Comparison) -> Comparison:  #77 (line in Coconut source)
-        return _coconut_tail_call_of(Comparison)(lambda x, y: mappend(self.getComparison(x, y), other.getComparison(x, y)))  #78 (line in Coconut source)
+        return Comparison(lambda x, y: mappend(self.getComparison(x, y), other.getComparison(x, y)))  #78 (line in Coconut source)
 
 
     @staticmethod  #80 (line in Coconut source)
-    @_coconut_tco  #81 (line in Coconut source)
     def __mempty__() -> Comparison:  #81 (line in Coconut source)
-        return _coconut_tail_call_of(Comparison)(lambda x, y: mempty_ordering)  #81 (line in Coconut source)
+        return Comparison(lambda x, y: mempty_ordering)  #81 (line in Coconut source)
 
 
     @_coconut_tco  #83 (line in Coconut source)
@@ -277,20 +271,17 @@ class Equivalence(_coconut.typing.NamedTuple("Equivalence", [("getEquivalence", 
         if _coconut.namedtuple_fields_use_overrides: (getEquivalence,) = _coconut.data_field_getters(1)  #86 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #86 (line in Coconut source)
 
-    @_coconut_tco  #92 (line in Coconut source)
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Equivalence:  #92 (line in Coconut source)
-        return _coconut_tail_call_of(Equivalence)(lambda x, y: self.getEquivalence(func(x), func(y)))  #93 (line in Coconut source)
+        return Equivalence(lambda x, y: self.getEquivalence(func(x), func(y)))  #93 (line in Coconut source)
 
 
-    @_coconut_tco  #95 (line in Coconut source)
     def __mappend__(self, other: Equivalence) -> Equivalence:  #95 (line in Coconut source)
-        return _coconut_tail_call_of(Equivalence)(lambda x, y: self.getEquivalence(x, y) and other.getEquivalence(x, y))  #96 (line in Coconut source)
+        return Equivalence(lambda x, y: self.getEquivalence(x, y) and other.getEquivalence(x, y))  #96 (line in Coconut source)
 
 
     @staticmethod  #98 (line in Coconut source)
-    @_coconut_tco  #99 (line in Coconut source)
     def __mempty__() -> Equivalence:  #99 (line in Coconut source)
-        return _coconut_tail_call_of(Equivalence)(lambda x, y: True)  #99 (line in Coconut source)
+        return Equivalence(lambda x, y: True)  #99 (line in Coconut source)
 
 
     @_coconut_tco  #101 (line in Coconut source)
@@ -327,20 +318,17 @@ class Op(_coconut.typing.NamedTuple("Op", [("getOp", '_coconut.typing.Callable[[
         if _coconut.namedtuple_fields_use_overrides: (getOp,) = _coconut.data_field_getters(1)  #104 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #104 (line in Coconut source)
 
-    @_coconut_tco  #109 (line in Coconut source)
     def __contramap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Op:  #109 (line in Coconut source)
-        return _coconut_tail_call_of(Op)(_coconut_base_compose(func, (self.getOp, 0, False)))  #109 (line in Coconut source)
+        return Op(_coconut_base_compose(func, (self.getOp, 0, False)))  #109 (line in Coconut source)
 
 
-    @_coconut_tco  #111 (line in Coconut source)
     def __mappend__(self, other: Op) -> Op:  #111 (line in Coconut source)
-        return _coconut_tail_call_of(Op)(lambda x: mappend(self.getOp(x), other.getOp(x)))  #111 (line in Coconut source)
+        return Op(lambda x: mappend(self.getOp(x), other.getOp(x)))  #111 (line in Coconut source)
 
 
     @staticmethod  #113 (line in Coconut source)
-    @_coconut_tco  #114 (line in Coconut source)
     def __mempty__() -> Op:  #114 (line in Coconut source)
-        return _coconut_tail_call_of(Op)(lambda _: mempty)  #114 (line in Coconut source)
+        return Op(lambda _: mempty)  #114 (line in Coconut source)
 
 
     @_coconut_tco  #116 (line in Coconut source)
@@ -363,12 +351,11 @@ defaultEquivalence: Equivalence = Equivalence((_coconut.operator.eq))  #126 (lin
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #126 (line in Coconut source)
 
 
-@_coconut_tco  #129 (line in Coconut source)
 def comparisonEquivalence(c: Comparison) -> Equivalence:  #129 (line in Coconut source)
     """
     comparisonEquivalence :: Comparison a -> Equivalence a
     """  #132 (line in Coconut source)
-    return _coconut_tail_call_of(Equivalence)(lambda x, y: c.getComparison(x, y) == mempty_ordering)  #133 (line in Coconut source)
+    return Equivalence(lambda x, y: c.getComparison(x, y) == mempty_ordering)  #133 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(comparisonEquivalence)  #129 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x88bc00c1
+# __coconut_hash__ = 0xa85ff1f3
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Data/Sequence.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ a finger tree; this one is a tuple, so operations at the ends copy it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -59,7 +59,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -179,42 +179,35 @@ class Seq(_coconut_data_fields_Seq[_coconut_typevar_A_0], Monadic[_coconut_typev
         return tuple(self)  #35 (line in Coconut source)
 
 
-    @_coconut_tco  #37 (line in Coconut source)
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> Seq[_coconut_typevar_B_0]:  #37 (line in Coconut source)
-        return _coconut_tail_call_of(Seq)(*map(func, self))  #37 (line in Coconut source)
+        return Seq(*map(func, self))  #37 (line in Coconut source)
 
 
     @staticmethod  #39 (line in Coconut source)
-    @_coconut_tco  #40 (line in Coconut source)
     def __pure__(x: T.Any) -> Seq[T.Any]:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(Seq)(x)  #40 (line in Coconut source)
+        return Seq(x)  #40 (line in Coconut source)
 
 
-    @_coconut_tco  #42 (line in Coconut source)
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], Seq[_coconut_typevar_B_1]]) -> Seq[_coconut_typevar_B_1]:  #42 (line in Coconut source)
-        return _coconut_tail_call_of(Seq)(*(y for x in self for y in func(x)))  #42 (line in Coconut source)
+        return Seq(*(y for x in self for y in func(x)))  #42 (line in Coconut source)
 
 
-    @_coconut_tco  #44 (line in Coconut source)
     def __mappend__(self, other: Seq[_coconut_typevar_A_0]) -> Seq[_coconut_typevar_A_0]:  #44 (line in Coconut source)
-        return _coconut_tail_call_of(Seq)(*self, *other)  #44 (line in Coconut source)
+        return Seq(*self, *other)  #44 (line in Coconut source)
 
 
     @staticmethod  #46 (line in Coconut source)
-    @_coconut_tco  #47 (line in Coconut source)
     def __mempty__() -> Seq[T.Any]:  #47 (line in Coconut source)
-        return _coconut_tail_call_of(Seq)()  #47 (line in Coconut source)
+        return Seq()  #47 (line in Coconut source)
 
 
     @staticmethod  #49 (line in Coconut source)
-    @_coconut_tco  #50 (line in Coconut source)
     def __empty__() -> Seq[T.Any]:  #50 (line in Coconut source)
-        return _coconut_tail_call_of(Seq)()  #50 (line in Coconut source)
+        return Seq()  #50 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
     def __alt__(self, other: Seq[_coconut_typevar_A_0]) -> Seq[_coconut_typevar_A_0]:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(Seq)(*self, *other)  #52 (line in Coconut source)
+        return Seq(*self, *other)  #52 (line in Coconut source)
 
 
     @_coconut_tco  #54 (line in Coconut source)
@@ -393,56 +386,51 @@ empty: Seq[T.Any] = Seq()  #79 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #79 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
 def singleton(x: A) -> Seq[A]:  #82 (line in Coconut source)
     """
     singleton :: a -> Seq a
     """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(x)  #86 (line in Coconut source)
+    return Seq(x)  #86 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #82 (line in Coconut source)
 
 
-@_coconut_tco  #89 (line in Coconut source)
 def fromList(xs: _coconut.typing.Iterable[A]) -> Seq[A]:  #89 (line in Coconut source)
     """
     fromList :: [a] -> Seq a
     """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*xs)  #93 (line in Coconut source)
+    return Seq(*xs)  #93 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromList)  #89 (line in Coconut source)
 
 
-@_coconut_tco  #96 (line in Coconut source)
 def fromFunction(n: int, func: _coconut.typing.Callable[[int], A]) -> Seq[A]:  #96 (line in Coconut source)
     """
     fromFunction :: Int -> (Int -> a) -> Seq a
     """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*map(func, range(n)))  #100 (line in Coconut source)
+    return Seq(*map(func, range(n)))  #100 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromFunction)  #96 (line in Coconut source)
 
 
-@_coconut_tco  #103 (line in Coconut source)
 def replicate(n: int, x: A) -> Seq[A]:  #103 (line in Coconut source)
     """
     replicate :: Int -> a -> Seq a
     """  #106 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*(x,) * max(n, 0))  #107 (line in Coconut source)
+    return Seq(*(x,) * max(n, 0))  #107 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #103 (line in Coconut source)
 
 
-@_coconut_tco  #110 (line in Coconut source)
 def iterateN(n: int, func: _coconut.typing.Callable[[A], A], x: A) -> Seq[A]:  #110 (line in Coconut source)
     """
     iterateN :: Int -> (a -> a) -> a -> Seq a
     """  #113 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*_coconut_iter_getitem(iterate(func, x), _coconut.slice(None, max(n, 0))))  #114 (line in Coconut source)
+    return Seq(*_coconut_iter_getitem(iterate(func, x), _coconut.slice(None, max(n, 0))))  #114 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(iterateN)  #110 (line in Coconut source)
@@ -459,34 +447,31 @@ def unfoldr(func: _coconut.typing.Callable[[B], Maybe[(_coconut.typing.Tuple[A, 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldr)  #117 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
 def cons(x: A, s: Seq[A]) -> Seq[A]:  #124 (line in Coconut source)
     """
     (<|) :: a -> Seq a -> Seq a
     """  #127 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(x, *s)  #128 (line in Coconut source)
+    return Seq(x, *s)  #128 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
 def snoc(s: Seq[A], x: A) -> Seq[A]:  #131 (line in Coconut source)
     """
     (|>) :: Seq a -> a -> Seq a
     """  #134 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*s, x)  #135 (line in Coconut source)
+    return Seq(*s, x)  #135 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(snoc)  #131 (line in Coconut source)
 
 
-@_coconut_tco  #138 (line in Coconut source)
 def append(s: Seq[A], t: Seq[A]) -> Seq[A]:  #138 (line in Coconut source)
     """
     (><) :: Seq a -> Seq a -> Seq a
     """  #141 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*s, *t)  #142 (line in Coconut source)
+    return Seq(*s, *t)  #142 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #138 (line in Coconut source)
@@ -512,27 +497,21 @@ def length(s: Seq[T.Any]) -> int:  #152 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #152 (line in Coconut source)
 
 
-@_coconut_tco  #159 (line in Coconut source)
 def viewl(s: Seq[A]) -> ViewL[A]:  #159 (line in Coconut source)
     """
     viewl :: Seq a -> ViewL a
     """  #162 (line in Coconut source)
-    if s:  #163 (line in Coconut source)
-        return _coconut_tail_call_of(ConsL)(s[0], fromList(s[1:]))  #163 (line in Coconut source)
-    return _coconut_tail_call_of(EmptyL)()  #163 (line in Coconut source)
+    return ConsL(s[0], fromList(s[1:])) if s else EmptyL()  #163 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(viewl)  #159 (line in Coconut source)
 
 
-@_coconut_tco  #166 (line in Coconut source)
 def viewr(s: Seq[A]) -> ViewR[A]:  #166 (line in Coconut source)
     """
     viewr :: Seq a -> ViewR a
     """  #169 (line in Coconut source)
-    if s:  #170 (line in Coconut source)
-        return _coconut_tail_call_of(SnocR)(fromList(s[:-1]), s[-1])  #170 (line in Coconut source)
-    return _coconut_tail_call_of(EmptyR)()  #170 (line in Coconut source)
+    return SnocR(fromList(s[:-1]), s[-1]) if s else EmptyR()  #170 (line in Coconut source)
 
 
 # Indexing:
@@ -565,15 +544,12 @@ def index(s: Seq[A], i: int) -> A:  #183 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #183 (line in Coconut source)
 
 
-@_coconut_tco  #191 (line in Coconut source)
 def adjust(func: _coconut.typing.Callable[[A], A], i: int, s: Seq[A]) -> Seq[A]:  #191 (line in Coconut source)
     """
     adjust :: (a -> a) -> Int -> Seq a -> Seq a
     -- s is unchanged if i is out of range
     """  #195 (line in Coconut source)
-    if 0 <= i < len(s):  #196 (line in Coconut source)
-        return _coconut_tail_call_of(Seq)(*s[:i], func(s[i]), *s[i + 1:])  #196 (line in Coconut source)
-    return s  #196 (line in Coconut source)
+    return Seq(*s[:i], func(s[i]), *s[i + 1:]) if 0 <= i < len(s) else s  #196 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(adjust)  #191 (line in Coconut source)
@@ -604,14 +580,11 @@ def insertAt(i: int, x: A, s: Seq[A]) -> Seq[A]:  #206 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(insertAt)  #206 (line in Coconut source)
 
 
-@_coconut_tco  #211 (line in Coconut source)
 def deleteAt(i: int, s: Seq[A]) -> Seq[A]:  #215 (line in Coconut source)
     """
     deleteAt :: Int -> Seq a -> Seq a
     """  #218 (line in Coconut source)
-    if 0 <= i < len(s):  #219 (line in Coconut source)
-        return _coconut_tail_call_of(Seq)(*s[:i], *s[i + 1:])  #219 (line in Coconut source)
-    return s  #219 (line in Coconut source)
+    return Seq(*s[:i], *s[i + 1:]) if 0 <= i < len(s) else s  #219 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteAt)  #215 (line in Coconut source)
@@ -649,12 +622,11 @@ def splitAt(n: int, s: Seq[A]) -> (_coconut.typing.Tuple[Seq[A], Seq[A]]):  #236
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #236 (line in Coconut source)
 
 
-@_coconut_tco  #243 (line in Coconut source)
 def chunksOf(n: int, s: Seq[A]) -> Seq[Seq[A]]:  #243 (line in Coconut source)
     """
     chunksOf :: Int -> Seq a -> Seq (Seq a)
     """  #246 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*(fromList(s[i:i + n]) for i in range(0, len(s), n)))  #247 (line in Coconut source)
+    return Seq(*(fromList(s[i:i + n]) for i in range(0, len(s), n)))  #247 (line in Coconut source)
 
 
 # Transformations:
@@ -674,23 +646,21 @@ def reverse(s: Seq[A]) -> Seq[A]:  #253 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverse)  #253 (line in Coconut source)
 
 
-@_coconut_tco  #260 (line in Coconut source)
 def intersperse(sep: A, s: Seq[A]) -> Seq[A]:  #260 (line in Coconut source)
     """
     intersperse :: a -> Seq a -> Seq a
     """  #263 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*(y for i, x in enumerate(s) for y in ((sep, x) if i else (x,))))  #264 (line in Coconut source)
+    return Seq(*(y for i, x in enumerate(s) for y in ((sep, x) if i else (x,))))  #264 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperse)  #260 (line in Coconut source)
 
 
-@_coconut_tco  #267 (line in Coconut source)
 def mapWithIndex(func: _coconut.typing.Callable[[int, A], B], s: Seq[A]) -> Seq[B]:  #267 (line in Coconut source)
     """
     mapWithIndex :: (Int -> a -> b) -> Seq a -> Seq b
     """  #270 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*(func(i, x) for i, x in enumerate(s)))  #271 (line in Coconut source)
+    return Seq(*(func(i, x) for i, x in enumerate(s)))  #271 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWithIndex)  #267 (line in Coconut source)
@@ -705,7 +675,7 @@ def traverseWithIndex(func: _coconut.typing.Callable[[int, A], T.Any], s: Seq[A]
         _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(func(i, x)) for [i, x] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #278 (line in Coconut source)
     else:  #278 (line in Coconut source)
         @_coconut_tco  #278 (line in Coconut source)
-        @_coconut_mark_as_match  #278 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #278 (line in Coconut source)
         def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #278 (line in Coconut source)
             _coconut_match_check_0 = False  #278 (line in Coconut source)
             _coconut_match_temp_0 = False  #278 (line in Coconut source)
@@ -763,12 +733,11 @@ def foldrWithIndex(func: _coconut.typing.Callable[[int, A, B], B], init: B, s: S
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrWithIndex)  #288 (line in Coconut source)
 
 
-@_coconut_tco  #295 (line in Coconut source)
 def filter_(pred: _coconut.typing.Callable[[A], bool], s: Seq[A]) -> Seq[A]:  #295 (line in Coconut source)
     """
     filter :: (a -> Bool) -> Seq a -> Seq a
     """  #298 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*_builtins.filter(pred, s))  #299 (line in Coconut source)
+    return Seq(*_builtins.filter(pred, s))  #299 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter_)  #295 (line in Coconut source)
@@ -784,69 +753,63 @@ def partition(pred: _coconut.typing.Callable[[A], bool], s: Seq[A]) -> (_coconut
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #302 (line in Coconut source)
 
 
-@_coconut_tco  #309 (line in Coconut source)
 def scanl(func: _coconut.typing.Callable[[B, A], B], init: B, s: Seq[A]) -> Seq[B]:  #309 (line in Coconut source)
     """
     scanl :: (b -> a -> b) -> b -> Seq a -> Seq b
     """  #312 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*scan(func, s, init))  #313 (line in Coconut source)
+    return Seq(*scan(func, s, init))  #313 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl)  #309 (line in Coconut source)
 
 
-@_coconut_tco  #316 (line in Coconut source)
 def tails(s: Seq[A]) -> Seq[Seq[A]]:  #316 (line in Coconut source)
     """
     tails :: Seq a -> Seq (Seq a)
     """  #319 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*(fromList(s[i:]) for i in range(len(s) + 1)))  #320 (line in Coconut source)
+    return Seq(*(fromList(s[i:]) for i in range(len(s) + 1)))  #320 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tails)  #316 (line in Coconut source)
 
 
-@_coconut_tco  #323 (line in Coconut source)
 def inits(s: Seq[A]) -> Seq[Seq[A]]:  #323 (line in Coconut source)
     """
     inits :: Seq a -> Seq (Seq a)
     """  #326 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*(fromList(s[:i]) for i in range(len(s) + 1)))  #327 (line in Coconut source)
+    return Seq(*(fromList(s[:i]) for i in range(len(s) + 1)))  #327 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(inits)  #323 (line in Coconut source)
 
 
-@_coconut_tco  #330 (line in Coconut source)
 def takeWhileL(pred: _coconut.typing.Callable[[A], bool], s: Seq[A]) -> Seq[A]:  #330 (line in Coconut source)
     """
     takeWhileL :: (a -> Bool) -> Seq a -> Seq a
     """  #333 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*takewhile(pred, s))  #334 (line in Coconut source)
+    return Seq(*takewhile(pred, s))  #334 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileL)  #330 (line in Coconut source)
 
 
-@_coconut_tco  #337 (line in Coconut source)
 def dropWhileL(pred: _coconut.typing.Callable[[A], bool], s: Seq[A]) -> Seq[A]:  #337 (line in Coconut source)
     """
     dropWhileL :: (a -> Bool) -> Seq a -> Seq a
     """  #340 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*dropwhile(pred, s))  #341 (line in Coconut source)
+    return Seq(*dropwhile(pred, s))  #341 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhileL)  #337 (line in Coconut source)
 
 
-@_coconut_tco  #344 (line in Coconut source)
 def takeWhileR(pred: _coconut.typing.Callable[[A], bool], s: Seq[A]) -> Seq[A]:  #344 (line in Coconut source)
     """
     takeWhileR :: (a -> Bool) -> Seq a -> Seq a
     -- the longest suffix whose elements satisfy pred (in reverse order,
     --  as in Haskell)
     """  #349 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*takewhile(pred, s[::-1]))  #350 (line in Coconut source)
+    return Seq(*takewhile(pred, s[::-1]))  #350 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileR)  #344 (line in Coconut source)
@@ -919,34 +882,31 @@ def elemIndicesL(x: A, s: Seq[A]) -> T.List[int]:  #388 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(elemIndicesL)  #388 (line in Coconut source)
 
 
-@_coconut_tco  #398 (line in Coconut source)
 def sort(s: Seq[A]) -> Seq[A]:  #398 (line in Coconut source)
     """
     sort :: Ord a => Seq a -> Seq a
     """  #401 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*sorted(s))  # type: ignore  #402 (line in Coconut source)
+    return Seq(*sorted(s))  # type: ignore  #402 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sort)  #398 (line in Coconut source)
 
 
-@_coconut_tco  #405 (line in Coconut source)
 def sortBy(cmp: _coconut.typing.Callable[[A, A], Ordering], s: Seq[A]) -> Seq[A]:  #405 (line in Coconut source)
     """
     sortBy :: (a -> a -> Ordering) -> Seq a -> Seq a
     """  #408 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*_list_sortBy(cmp, list(s)))  #409 (line in Coconut source)
+    return Seq(*_list_sortBy(cmp, list(s)))  #409 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortBy)  #405 (line in Coconut source)
 
 
-@_coconut_tco  #412 (line in Coconut source)
 def sortOn(key: _coconut.typing.Callable[[A], T.Any], s: Seq[A]) -> Seq[A]:  #412 (line in Coconut source)
     """
     sortOn :: Ord b => (a -> b) -> Seq a -> Seq a
     """  #415 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*sorted(s, key=key))  #416 (line in Coconut source)
+    return Seq(*sorted(s, key=key))  #416 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sortOn)  #412 (line in Coconut source)
@@ -956,23 +916,21 @@ unstableSort = sort  #419 (line in Coconut source)
 unstableSortBy = sortBy  #420 (line in Coconut source)
 
 
-@_coconut_tco  #423 (line in Coconut source)
 def zip_(s: Seq[A], t: Seq[B]) -> Seq[(_coconut.typing.Tuple[A, B])]:  #423 (line in Coconut source)
     """
     zip :: Seq a -> Seq b -> Seq (a, b)
     """  #426 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*zip(s, t))  #427 (line in Coconut source)
+    return Seq(*zip(s, t))  #427 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip_)  #423 (line in Coconut source)
 
 
-@_coconut_tco  #430 (line in Coconut source)
 def zipWith(func: _coconut.typing.Callable[[A, B], T.Any], s: Seq[A], t: Seq[B]) -> Seq[T.Any]:  #430 (line in Coconut source)
     """
     zipWith :: (a -> b -> c) -> Seq a -> Seq b -> Seq c
     """  #433 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*map(func, s, t))  #434 (line in Coconut source)
+    return Seq(*map(func, s, t))  #434 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith)  #430 (line in Coconut source)
@@ -1035,7 +993,7 @@ def unfoldl(func: _coconut.typing.Callable[[B], Maybe[(_coconut.typing.Tuple[B, 
         if TYPE_CHECKING:  #471 (line in Coconut source)
             _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((a, b2)) for [b2, a] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #471 (line in Coconut source)
         else:  #471 (line in Coconut source)
-            @_coconut_mark_as_match  #471 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #471 (line in Coconut source)
             def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #471 (line in Coconut source)
                 _coconut_match_check_1 = False  #471 (line in Coconut source)
                 _coconut_match_temp_2 = False  #471 (line in Coconut source)
@@ -1197,23 +1155,21 @@ def foldMapWithIndex(func: _coconut.typing.Callable[[int, A], T.Any], s: Seq[A])
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapWithIndex)  #550 (line in Coconut source)
 
 
-@_coconut_tco  #557 (line in Coconut source)
 def zip3(s: Seq[A], t: Seq[B], u: Seq[T.Any]) -> Seq[(_coconut.typing.Tuple[A, B, T.Any])]:  #557 (line in Coconut source)
     """
     zip3 :: Seq a -> Seq b -> Seq c -> Seq (a, b, c)
     """  #560 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*zip(s, t, u))  #561 (line in Coconut source)
+    return Seq(*zip(s, t, u))  #561 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip3)  #557 (line in Coconut source)
 
 
-@_coconut_tco  #564 (line in Coconut source)
 def zipWith3(func: _coconut.typing.Callable[[A, B, T.Any], T.Any], s: Seq[A], t: Seq[B], u: Seq[T.Any]) -> Seq[T.Any]:  #564 (line in Coconut source)
     """
     zipWith3 :: (a -> b -> c -> d) -> Seq a -> Seq b -> Seq c -> Seq d
     """  #567 (line in Coconut source)
-    return _coconut_tail_call_of(Seq)(*map(func, s, t, u))  #568 (line in Coconut source)
+    return Seq(*map(func, s, t, u))  #568 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith3)  #564 (line in Coconut source)

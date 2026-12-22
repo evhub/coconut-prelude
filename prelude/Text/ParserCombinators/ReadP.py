@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1eb29e6d
+# __coconut_hash__ = 0x7f3de021
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadP.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ shares its name with Control.Arrow's; import whichever you need.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -63,7 +63,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -166,14 +166,12 @@ class ReadP(_coconut_data_fields_ReadP[_coconut_typevar_A_0], Monadic[_coconut_t
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
 
     @staticmethod  #37 (line in Coconut source)
-    @_coconut_tco  #38 (line in Coconut source)
     def __pure__(x: _coconut_typevar_B_0) -> ReadP[_coconut_typevar_B_0]:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(ReadP)(lambda s, i: [(x, i),])  #38 (line in Coconut source)
+        return ReadP(lambda s, i: [(x, i),])  #38 (line in Coconut source)
 
 
-    @_coconut_tco  #40 (line in Coconut source)
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> ReadP[_coconut_typevar_B_1]:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(ReadP)(lambda s, i: [(func(a), j) for a, j in self.run(s, i)])  #41 (line in Coconut source)
+        return ReadP(lambda s, i: [(func(a), j) for a, j in self.run(s, i)])  #41 (line in Coconut source)
 
 
     @_coconut_tco  #43 (line in Coconut source)
@@ -181,9 +179,8 @@ class ReadP(_coconut_data_fields_ReadP[_coconut_typevar_A_0], Monadic[_coconut_t
         return _coconut_tail_call_of(T.cast(ReadP[T.Any], self).__bind__)(lambda f: asReadP(other).__fmap__(f))  #44 (line in Coconut source)
 
 
-    @_coconut_tco  #46 (line in Coconut source)
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], ReadP[_coconut_typevar_B_2]]) -> ReadP[_coconut_typevar_B_2]:  #46 (line in Coconut source)
-        return _coconut_tail_call_of(ReadP)(lambda s, i: [r for a, j in self.run(s, i) for r in asReadP(func(a)).run(s, j)])  #47 (line in Coconut source)
+        return ReadP(lambda s, i: [r for a, j in self.run(s, i) for r in asReadP(func(a)).run(s, j)])  #47 (line in Coconut source)
 
 
     @staticmethod  #49 (line in Coconut source)
@@ -235,7 +232,7 @@ if TYPE_CHECKING:  #69 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #69 (line in Coconut source)
 else:  #69 (line in Coconut source)
     @_coconut_tco  #69 (line in Coconut source)
-    @_coconut_mark_as_match  #73 (line in Coconut source)
+    @_coconut_match_params('0 p', {"p": 'T.Any', "return": 'ReadP'})  #73 (line in Coconut source)
     def asReadP(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #69 (line in Coconut source)
         """
     asReadP :: ReadP a -> ReadP a
@@ -328,13 +325,12 @@ def readP_to_S(p: T.Any, s: str) -> T.List[(_coconut.typing.Tuple[T.Any, str])]:
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readP_to_S)  #81 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
 def readS_to_P(func: _coconut.typing.Callable[[str], _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, str])]]) -> ReadP:  #90 (line in Coconut source)
     """
     readS_to_P :: ReadS a -> ReadP a
     -- converts a ReadS parser (like reads) into a ReadP
     """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: [(a, len(s) - len(rest)) for a, rest in func(s[i:])])  #95 (line in Coconut source)
+    return ReadP(lambda s, i: [(a, len(s) - len(rest)) for a, rest in func(s[i:])])  #95 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(readS_to_P)  #90 (line in Coconut source)
@@ -378,19 +374,17 @@ eof: ReadP[Unit] = ReadP(lambda s, i: [((), i),] if i >= len(s) else [])  #121 (
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #121 (line in Coconut source)
 
 
-@_coconut_tco  #124 (line in Coconut source)
 def choice2(p: ReadP, q: ReadP) -> ReadP:  #124 (line in Coconut source)
     """
     (+++) :: ReadP a -> ReadP a -> ReadP a
     -- symmetric choice: all the parses of both p and q
     """  #128 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: p.run(s, i) + q.run(s, i))  #129 (line in Coconut source)
+    return ReadP(lambda s, i: p.run(s, i) + q.run(s, i))  #129 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice2)  #124 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
 def leftChoice(p: ReadP, q: ReadP) -> ReadP:  #132 (line in Coconut source)
     """
     (<++) :: ReadP a -> ReadP a -> ReadP a
@@ -407,7 +401,7 @@ def leftChoice(p: ReadP, q: ReadP) -> ReadP:  #132 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"str": lambda: str, "int": lambda: int, "Results": lambda: Results})  #138 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(ReadP)(run)  #142 (line in Coconut source)
+    return ReadP(run)  #142 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(leftChoice)  #132 (line in Coconut source)
@@ -419,13 +413,12 @@ _coconut_op_U3c_U2b_U2b = leftChoice  #148 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #151 (line in Coconut source)
 
-@_coconut_tco  #151 (line in Coconut source)
 def gather(p: ReadP[_coconut_typevar_A_2]) -> ReadP[(_coconut.typing.Tuple[str, _coconut_typevar_A_2])]:  #151 (line in Coconut source)
     """
     gather :: ReadP a -> ReadP (String, a)
     -- also returns the input that p consumed
     """  #155 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: [((s[i:j], a), j) for a, j in p.run(s, i)])  #156 (line in Coconut source)
+    return ReadP(lambda s, i: [((s[i:j], a), j) for a, j in p.run(s, i)])  #156 (line in Coconut source)
 
 
 # Character and string parsers:
@@ -434,12 +427,11 @@ def gather(p: ReadP[_coconut_typevar_A_2]) -> ReadP[(_coconut.typing.Tuple[str, 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(gather)  #151 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
 def satisfy(pred: _coconut.typing.Callable[[str], bool]) -> ReadP[str]:  #162 (line in Coconut source)
     """
     satisfy :: (Char -> Bool) -> ReadP Char
     """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: [(s[i], i + 1),] if i < len(s) and pred(s[i]) else [])  #166 (line in Coconut source)
+    return ReadP(lambda s, i: [(s[i], i + 1),] if i < len(s) and pred(s[i]) else [])  #166 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(satisfy)  #162 (line in Coconut source)
@@ -456,12 +448,11 @@ def char(c: str) -> ReadP[str]:  #169 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(char)  #169 (line in Coconut source)
 
 
-@_coconut_tco  #176 (line in Coconut source)
 def string(target: str) -> ReadP[str]:  #176 (line in Coconut source)
     """
     string :: String -> ReadP String
     """  #179 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: [(target, i + len(target)),] if s.startswith(target, i) else [])  #180 (line in Coconut source)
+    return ReadP(lambda s, i: [(target, i + len(target)),] if s.startswith(target, i) else [])  #180 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(string)  #176 (line in Coconut source)
@@ -475,26 +466,24 @@ def _munch_end(pred: _coconut.typing.Callable[[str], bool], s: str, i: int) -> i
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_munch_end)  #183 (line in Coconut source)
 
 
-@_coconut_tco  #188 (line in Coconut source)
 def munch(pred: _coconut.typing.Callable[[str], bool]) -> ReadP[str]:  #188 (line in Coconut source)
     """
     munch :: (Char -> Bool) -> ReadP String
     -- greedily consumes zero or more characters satisfying pred (with only
     --  one result: the longest)
     """  #193 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: (lambda j: [(s[i:j], j),])(_munch_end(pred, s, i)))  #194 (line in Coconut source)
+    return ReadP(lambda s, i: (lambda j: [(s[i:j], j),])(_munch_end(pred, s, i)))  #194 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(munch)  #188 (line in Coconut source)
 
 
-@_coconut_tco  #197 (line in Coconut source)
 def munch1(pred: _coconut.typing.Callable[[str], bool]) -> ReadP[str]:  #197 (line in Coconut source)
     """
     munch1 :: (Char -> Bool) -> ReadP String
     -- greedily consumes one or more characters satisfying pred
     """  #201 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: (lambda j: [(s[i:j], j),] if j > i else [])(_munch_end(pred, s, i)))  #202 (line in Coconut source)
+    return ReadP(lambda s, i: (lambda j: [(s[i:j], j),] if j > i else [])(_munch_end(pred, s, i)))  #202 (line in Coconut source)
 
 
 #: skipSpaces :: ReadP ()
@@ -557,13 +546,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_repeat)  #223 (line in Coconut
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #243 (line in Coconut source)
 
-@_coconut_tco  #243 (line in Coconut source)
 def count(n: int, p: ReadP[_coconut_typevar_A_4]) -> ReadP[T.List[_coconut_typevar_A_4]]:  #243 (line in Coconut source)
     """
     count :: Int -> ReadP a -> ReadP [a]
     -- exactly n repetitions of p
     """  #247 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: _repeat(p, s, i, n, n))  #248 (line in Coconut source)
+    return ReadP(lambda s, i: _repeat(p, s, i, n, n))  #248 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #243 (line in Coconut source)
@@ -571,13 +559,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #243 (line in Coconut s
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #251 (line in Coconut source)
 
-@_coconut_tco  #251 (line in Coconut source)
 def many(p: ReadP[_coconut_typevar_A_5]) -> ReadP[T.List[_coconut_typevar_A_5]]:  #251 (line in Coconut source)
     """
     many :: ReadP a -> ReadP [a]
     -- zero or more repetitions of p (all of the possible parses)
     """  #255 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: _repeat(p, s, i, 0, None))  #256 (line in Coconut source)
+    return ReadP(lambda s, i: _repeat(p, s, i, 0, None))  #256 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(many)  #251 (line in Coconut source)
@@ -585,12 +572,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(many)  #251 (line in Coconut so
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #259 (line in Coconut source)
 
-@_coconut_tco  #259 (line in Coconut source)
 def many1(p: ReadP[_coconut_typevar_A_6]) -> ReadP[T.List[_coconut_typevar_A_6]]:  #259 (line in Coconut source)
     """
     many1 :: ReadP a -> ReadP [a]
     """  #262 (line in Coconut source)
-    return _coconut_tail_call_of(ReadP)(lambda s, i: _repeat(p, s, i, 1, None))  #263 (line in Coconut source)
+    return ReadP(lambda s, i: _repeat(p, s, i, 1, None))  #263 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(many1)  #259 (line in Coconut source)
@@ -717,7 +703,6 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(endBy)  #326 (line in Coconut s
 
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #333 (line in Coconut source)
 
-@_coconut_tco  #333 (line in Coconut source)
 def manyTill(p: ReadP[_coconut_typevar_A_13], end: ReadP[T.Any]) -> ReadP[T.List[_coconut_typevar_A_13]]:  #333 (line in Coconut source)
     """
     manyTill :: ReadP a -> ReadP end -> ReadP [a]
@@ -754,7 +739,7 @@ def manyTill(p: ReadP[_coconut_typevar_A_13], end: ReadP[T.Any]) -> ReadP[T.List
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(run, None, {"str": lambda: str, "int": lambda: int, "Results": lambda: Results})  #339 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(ReadP)(run)  #349 (line in Coconut source)
+    return ReadP(run)  #349 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(manyTill)  #333 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb85057d
+# __coconut_hash__ = 0x370a6ae5
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Control/Applicative/Lift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ error instead of stopping at the first (unlike Either):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -57,7 +57,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -121,13 +121,11 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
         _coconut_union_variants = ('Pure', 'Other')  #20 (line in Coconut source)
 
     @staticmethod  #29 (line in Coconut source)
-    @_coconut_tco  #30 (line in Coconut source)
     def __pure__(x: T.Any) -> Lift:  #30 (line in Coconut source)
-        return _coconut_tail_call_of(Pure)(x)  #30 (line in Coconut source)
+        return Pure(x)  #30 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #32 (line in Coconut source)
-        @_coconut_tco  #32 (line in Coconut source)
         def __fmap__(self: Lift, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Lift:  # pyright: ignore[reportGeneralTypeIssues]  #32 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #32 (line in Coconut source)
@@ -138,8 +136,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #32 (line in Coconut source)
 
     else:  #32 (line in Coconut source)
-        @_coconut_tco  #32 (line in Coconut source)
-        @_coconut_mark_as_match  #33 (line in Coconut source)
+        @_coconut_match_params('1 self, func', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'Lift'}, classdict=_coconut.locals())  #32 (line in Coconut source)
         def __fmap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #32 (line in Coconut source)
 
             _coconut_match_check_0 = False  # type: _coconut.bool  #32 (line in Coconut source)
@@ -176,7 +173,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
                 if _coconut_match_check_0:  #34 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Pure)(func(x))  #34 (line in Coconut source)
+                        return Pure(func(x))  #34 (line in Coconut source)
 
             if not _coconut_match_check_0:  #35 (line in Coconut source)
                 if TYPE_CHECKING or ((1 <= _coconut_match_args_len <= 2)) and (_coconut.isinstance(_coconut_match_args[0], Other)):  #35 (line in Coconut source)
@@ -205,7 +202,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
                 if _coconut_match_check_0:  #35 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Other)(fmap(func, fx))  #35 (line in Coconut source)
+                        return Other(fmap(func, fx))  #35 (line in Coconut source)
 
 
             if _coconut_match_check_0 is False:  #32 (line in Coconut source)
@@ -215,7 +212,6 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
 
     if TYPE_CHECKING:  #37 (line in Coconut source)
-        @_coconut_tco  #37 (line in Coconut source)
         def __ap__(self: Lift, other: Lift) -> Lift:  # pyright: ignore[reportGeneralTypeIssues]  #37 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #37 (line in Coconut source)
@@ -238,8 +234,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #37 (line in Coconut source)
 
     else:  #37 (line in Coconut source)
-        @_coconut_tco  #37 (line in Coconut source)
-        @_coconut_mark_as_match  #38 (line in Coconut source)
+        @_coconut_match_params('2 self, other', {"other": 'Lift', "return": 'Lift'}, classdict=_coconut.locals())  #37 (line in Coconut source)
         def __ap__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #37 (line in Coconut source)
 
             _coconut_match_check_1 = False  # type: _coconut.bool  #37 (line in Coconut source)
@@ -279,7 +274,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
                 if _coconut_match_check_1:  #39 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Pure)(f(x))  #39 (line in Coconut source)
+                        return Pure(f(x))  #39 (line in Coconut source)
 
             if not _coconut_match_check_1:  #40 (line in Coconut source)
                 if TYPE_CHECKING or _coconut_case_fact_0 and (_coconut.isinstance(_coconut_match_args[0], Pure)) and (_coconut.isinstance(_coconut_match_args[1], Other)):  #40 (line in Coconut source)
@@ -309,7 +304,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
                 if _coconut_match_check_1:  #40 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Other)(fmap(f, fx))  #40 (line in Coconut source)
+                        return Other(fmap(f, fx))  #40 (line in Coconut source)
 
             if not _coconut_match_check_1:  #41 (line in Coconut source)
                 if TYPE_CHECKING or _coconut_case_fact_0 and (_coconut.isinstance(_coconut_match_args[0], Other)) and (_coconut.isinstance(_coconut_match_args[1], Pure)):  #41 (line in Coconut source)
@@ -339,7 +334,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
                 if _coconut_match_check_1:  #41 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Other)(fmap(lambda f: f(x), ff))  #41 (line in Coconut source)
+                        return Other(fmap(lambda f: f(x), ff))  #41 (line in Coconut source)
 
             if not _coconut_match_check_1:  #42 (line in Coconut source)
                 if TYPE_CHECKING or _coconut_case_fact_0 and (_coconut.isinstance(_coconut_match_args[0], Other)) and (_coconut.isinstance(_coconut_match_args[1], Other)):  #42 (line in Coconut source)
@@ -369,7 +364,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
                 if _coconut_match_check_1:  #42 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Other)(ap(ff, fx))  #42 (line in Coconut source)
+                        return Other(ap(ff, fx))  #42 (line in Coconut source)
 
 
             if _coconut_match_check_1 is False:  #37 (line in Coconut source)
@@ -391,7 +386,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
     else:  #44 (line in Coconut source)
         @_coconut_tco  #44 (line in Coconut source)
-        @_coconut_mark_as_match  #45 (line in Coconut source)
+        @_coconut_match_params('1 self', {"return": '_coconut.typing.Iterable[T.Any]'}, classdict=_coconut.locals())  #45 (line in Coconut source)
         def __toList__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #44 (line in Coconut source)
 
             _coconut_match_check_2 = False  # type: _coconut.bool  #44 (line in Coconut source)
@@ -467,7 +462,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
     else:  #49 (line in Coconut source)
         @_coconut_tco  #49 (line in Coconut source)
-        @_coconut_mark_as_match  #50 (line in Coconut source)
+        @_coconut_match_params('1 self, func', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'T.Any'}, classdict=_coconut.locals())  #50 (line in Coconut source)
         def __traverse__(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #49 (line in Coconut source)
 
             _coconut_match_check_3 = False  # type: _coconut.bool  #49 (line in Coconut source)
@@ -608,7 +603,7 @@ if TYPE_CHECKING:  #55 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #55 (line in Coconut source)
 else:  #55 (line in Coconut source)
     @_coconut_tco  #55 (line in Coconut source)
-    @_coconut_mark_as_match  #59 (line in Coconut source)
+    @_coconut_match_params('0 m', {"m": 'Lift', "return": 'T.Any'})  #59 (line in Coconut source)
     def unLift(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #55 (line in Coconut source)
         """
     unLift :: Applicative f => Lift f a -> f a
@@ -697,7 +692,6 @@ else:  #55 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #66 (line in Coconut source)
-    @_coconut_tco  #66 (line in Coconut source)
     def mapLift(func: _coconut.typing.Callable[[T.Any], T.Any], m: Lift) -> Lift:  #66 (line in Coconut source)
         """
     mapLift :: (f a -> g a) -> Lift f a -> Lift g a
@@ -712,8 +706,7 @@ if TYPE_CHECKING:  #66 (line in Coconut source)
             _coconut.match_must_be_total(m)  #66 (line in Coconut source)
 
 else:  #66 (line in Coconut source)
-    @_coconut_tco  #66 (line in Coconut source)
-    @_coconut_mark_as_match  #70 (line in Coconut source)
+    @_coconut_match_params('2 func, m', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "m": 'Lift', "return": 'Lift'})  #66 (line in Coconut source)
     def mapLift(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #66 (line in Coconut source)
         """
     mapLift :: (f a -> g a) -> Lift f a -> Lift g a
@@ -748,7 +741,7 @@ else:  #66 (line in Coconut source)
 
             if _coconut_match_check_5:  #72 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Pure)(x)  #72 (line in Coconut source)
+                    return Pure(x)  #72 (line in Coconut source)
 
         if not _coconut_match_check_5:  #73 (line in Coconut source)
             if TYPE_CHECKING or ((_coconut_match_args_len == 2)) and (_coconut.isinstance(_coconut_match_args[1], Other)):  #73 (line in Coconut source)
@@ -776,7 +769,7 @@ else:  #66 (line in Coconut source)
 
             if _coconut_match_check_5:  #73 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Other)(func(fx))  #73 (line in Coconut source)
+                    return Other(func(fx))  #73 (line in Coconut source)
 
 
 
@@ -802,7 +795,7 @@ if TYPE_CHECKING:  #76 (line in Coconut source)
 
 else:  #76 (line in Coconut source)
     @_coconut_tco  #76 (line in Coconut source)
-    @_coconut_mark_as_match  #79 (line in Coconut source)
+    @_coconut_match_params('3 on_pure, on_other, m', {"on_pure": '_coconut.typing.Callable[[T.Any], T.Any]', "on_other": '_coconut.typing.Callable[[T.Any], T.Any]', "m": 'Lift', "return": 'T.Any'})  #79 (line in Coconut source)
     def elimLift(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #76 (line in Coconut source)
         """
     elimLift :: (a -> r) -> (f a -> r) -> Lift f a -> r
@@ -888,13 +881,12 @@ else:  #87 (line in Coconut source)
 
 
 
-@_coconut_tco  #90 (line in Coconut source)
 def failure(e: T.Any) -> Lift:  #90 (line in Coconut source)
     """
     failure :: e -> Errors e a
     -- an error (errors are combined with <>, so e is usually a list)
     """  #94 (line in Coconut source)
-    return _coconut_tail_call_of(Other)(Const(e))  #95 (line in Coconut source)
+    return Other(Const(e))  #95 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(failure)  #90 (line in Coconut source)
@@ -911,7 +903,7 @@ if TYPE_CHECKING:  #98 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #98 (line in Coconut source)
 else:  #98 (line in Coconut source)
     @_coconut_tco  #98 (line in Coconut source)
-    @_coconut_mark_as_match  #102 (line in Coconut source)
+    @_coconut_match_params('0 m', {"m": 'Lift', "return": 'T.Any'})  #102 (line in Coconut source)
     def runErrors(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #98 (line in Coconut source)
         """
     runErrors :: Errors e a -> Either e a

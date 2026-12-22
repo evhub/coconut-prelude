@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x843b7b23
+# __coconut_hash__ = 0x48110334
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Data/Data.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ See Data.Generics for traversals of whole structures made from these.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -62,7 +62,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -279,7 +279,7 @@ if TYPE_CHECKING:  #64 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #64 (line in Coconut source)
 else:  #64 (line in Coconut source)
     @_coconut_tco  #64 (line in Coconut source)
-    @_coconut_mark_as_match  #68 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'Constr'})  #68 (line in Coconut source)
     def toConstr(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #64 (line in Coconut source)
         """
     toConstr :: Data a => a -> Constr
@@ -354,7 +354,7 @@ else:  #64 (line in Coconut source)
 
             if _coconut_match_check_0:  #72 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Constr)("(" + "," * max(len(x) - 1, 0) + ")", tuple)  #72 (line in Coconut source)
+                    return Constr("(" + "," * max(len(x) - 1, 0) + ")", tuple)  #72 (line in Coconut source)
 
         if not _coconut_match_check_0:  #73 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #73 (line in Coconut source)
@@ -374,7 +374,7 @@ else:  #64 (line in Coconut source)
 
             if _coconut_match_check_0:  #73 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Constr)(str(x), bool)  #73 (line in Coconut source)
+                    return Constr(str(x), bool)  #73 (line in Coconut source)
 
         if not _coconut_match_check_0:  #74 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #74 (line in Coconut source)
@@ -387,7 +387,7 @@ else:  #64 (line in Coconut source)
 
             if _coconut_match_check_0:  #74 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Constr)("()", type(None))  #74 (line in Coconut source)
+                    return Constr("()", type(None))  #74 (line in Coconut source)
 
         if not _coconut_match_check_0:  #75 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #75 (line in Coconut source)
@@ -407,7 +407,7 @@ else:  #64 (line in Coconut source)
 
             if _coconut_match_check_0:  #75 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Constr)(show(x), type(x), (), x)  #75 (line in Coconut source)
+                    return Constr(show(x), type(x), (), x)  #75 (line in Coconut source)
 
         if not _coconut_match_check_0:  #76 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #76 (line in Coconut source)
@@ -427,7 +427,7 @@ else:  #64 (line in Coconut source)
 
             if _coconut_match_check_0:  #76 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Constr)("[]" if not x else "(:)", list)  #76 (line in Coconut source)
+                    return Constr("[]" if not x else "(:)", list)  #76 (line in Coconut source)
 
         if not _coconut_match_check_0:  #77 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #77 (line in Coconut source)
@@ -447,7 +447,7 @@ else:  #64 (line in Coconut source)
 
             if _coconut_match_check_0:  #77 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Constr)("fromList", _canonical(type(x)))  #77 (line in Coconut source)
+                    return Constr("fromList", _canonical(type(x)))  #77 (line in Coconut source)
 
         if not _coconut_match_check_0:  #78 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #78 (line in Coconut source)
@@ -466,7 +466,7 @@ else:  #64 (line in Coconut source)
 
             if _coconut_match_check_0:  #78 (line in Coconut source)
 
-                    return _coconut_tail_call_of(Constr)(type(x).__name__, _canonical(type(x)))  #78 (line in Coconut source)
+                    return Constr(type(x).__name__, _canonical(type(x)))  #78 (line in Coconut source)
 
 
 
@@ -476,10 +476,9 @@ else:  #64 (line in Coconut source)
 
 
 
-@_coconut_tco  #81 (line in Coconut source)
 def _data_constr(cls: T.Any) -> Constr:  #81 (line in Coconut source)
     """The constructor of a data type, or one variant of a union."""  #82 (line in Coconut source)
-    return _coconut_tail_call_of(Constr)(cls.__name__, _canonical(cls), tuple(cls._fields))  #83 (line in Coconut source)
+    return Constr(cls.__name__, _canonical(cls), tuple(cls._fields))  #83 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_data_constr)  #81 (line in Coconut source)
@@ -496,12 +495,11 @@ def dataTypeOf(x: T.Any) -> DataType:  #86 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dataTypeOf)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #93 (line in Coconut source)
 def constrType(con: Constr) -> DataType:  #93 (line in Coconut source)
     """
     constrType :: Constr -> DataType
     """  #96 (line in Coconut source)
-    return _coconut_tail_call_of(DataType)(getattr(con.conType, "__name__", repr(con.conType)), con.conType)  #97 (line in Coconut source)
+    return DataType(getattr(con.conType, "__name__", repr(con.conType)), con.conType)  #97 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(constrType)  #93 (line in Coconut source)
@@ -524,7 +522,7 @@ if TYPE_CHECKING:  #100 (line in Coconut source)
 
 else:  #100 (line in Coconut source)
     @_coconut_tco  #100 (line in Coconut source)
-    @_coconut_mark_as_match  #104 (line in Coconut source)
+    @_coconut_match_params('1 tp', {"tp": 'DataType', "return": 'T.List[Constr]'})  #104 (line in Coconut source)
     def dataTypeConstrs(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #100 (line in Coconut source)
         """
     dataTypeConstrs :: DataType -> [Constr]
@@ -713,14 +711,11 @@ def constrFields(con: Constr) -> T.List[str]:  #133 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(constrFields)  #133 (line in Coconut source)
 
 
-@_coconut_tco  #140 (line in Coconut source)
 def constrFixity(con: Constr) -> Fixity:  #140 (line in Coconut source)
     """
     constrFixity :: Constr -> Fixity
     """  #143 (line in Coconut source)
-    if con.conString == "(:)":  #144 (line in Coconut source)
-        return _coconut_tail_call_of(Infix)()  #144 (line in Coconut source)
-    return _coconut_tail_call_of(Prefix)()  #144 (line in Coconut source)
+    return Infix() if con.conString == "(:)" else Prefix()  #144 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(constrFixity)  #140 (line in Coconut source)
@@ -788,7 +783,7 @@ if TYPE_CHECKING:  #179 (line in Coconut source)
 
 else:  #179 (line in Coconut source)
     @_coconut_tco  #179 (line in Coconut source)
-    @_coconut_mark_as_match  #183 (line in Coconut source)
+    @_coconut_match_params('2 make, con', {"make": '_coconut.typing.Callable[[], T.Any]', "con": 'Constr', "return": 'T.Any'})  #183 (line in Coconut source)
     def fromConstrB(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #179 (line in Coconut source)
         """
     fromConstrB :: Data a => (forall d. Data d => d) -> Constr -> a
@@ -997,7 +992,7 @@ if TYPE_CHECKING:  #215 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #215 (line in Coconut source)
 else:  #215 (line in Coconut source)
     @_coconut_tco  #215 (line in Coconut source)
-    @_coconut_mark_as_match  #216 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": '_coconut.typing.Iterable[T.Any]'})  #216 (line in Coconut source)
     def _children(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #215 (line in Coconut source)
 
         _coconut_match_check_3 = False  # type: _coconut.bool  #215 (line in Coconut source)
@@ -1101,7 +1096,7 @@ if TYPE_CHECKING:  #223 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #223 (line in Coconut source)
 else:  #223 (line in Coconut source)
     @_coconut_tco  #223 (line in Coconut source)
-    @_coconut_mark_as_match  #227 (line in Coconut source)
+    @_coconut_match_params('0 func, x', {"func": '_coconut.typing.Callable[[T.Any], T.Any]', "x": 'T.Any', "return": 'T.Any'})  #227 (line in Coconut source)
     def gmapT(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #223 (line in Coconut source)
         """
     gmapT :: Data a => (forall b. Data b => b -> b) -> a -> a
@@ -1185,7 +1180,7 @@ if TYPE_CHECKING:  #233 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #233 (line in Coconut source)
 else:  #233 (line in Coconut source)
     @_coconut_tco  #233 (line in Coconut source)
-    @_coconut_mark_as_match  #234 (line in Coconut source)
+    @_coconut_match_params('0 x, children', {"x": 'T.Any', "children": 'T.List[T.Any]', "return": 'T.Any'})  #234 (line in Coconut source)
     def _with_children(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #233 (line in Coconut source)
         """x with its children replaced (x itself if they're the same, so that traversals share what they don't change)."""  #233 (line in Coconut source)
 

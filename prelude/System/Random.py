@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3443d2f7
+# __coconut_hash__ = 0x1b2e042b
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/System/Random.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ __split__.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -70,7 +70,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -210,12 +210,11 @@ class StdGen(_coconut.typing.NamedTuple("StdGen", [("seed", 'int'), ("gamma", 'i
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('seed', 'gamma'))  #78 (line in Coconut source)
 
-@_coconut_tco  #79 (line in Coconut source)
 def mkStdGen(n: int) -> StdGen:  #84 (line in Coconut source)
     """
     mkStdGen :: Int -> StdGen
     """  #87 (line in Coconut source)
-    return _coconut_tail_call_of(StdGen)(_mix64(n & _MASK64), _mix_gamma((n + _GOLDEN_GAMMA) & _MASK64))  #88 (line in Coconut source)
+    return StdGen(_mix64(n & _MASK64), _mix_gamma((n + _GOLDEN_GAMMA) & _MASK64))  #88 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkStdGen)  #84 (line in Coconut source)
@@ -238,7 +237,7 @@ def genWord32(g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #98 (line in Co
     genWord32 :: RandomGen g => g -> (Word32, g)
     -- the low 32 bits of genWord64
     """  #102 (line in Coconut source)
-    @_coconut_mark_as_match  #103 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #103 (line in Coconut source)
     def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #103 (line in Coconut source)
         _coconut_match_check_0 = False  #103 (line in Coconut source)
         _coconut_match_temp_0 = False  #103 (line in Coconut source)
@@ -363,7 +362,7 @@ if TYPE_CHECKING:  #139 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #139 (line in Coconut source)
 else:  #139 (line in Coconut source)
     @_coconut_tco  #139 (line in Coconut source)
-    @_coconut_mark_as_match  #144 (line in Coconut source)
+    @_coconut_match_params('1 bounds, g', {"bounds": '(_coconut.typing.Tuple[T.Any, T.Any])', "g": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.Any])'})  #144 (line in Coconut source)
     def randomR(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #139 (line in Coconut source)
         """
     randomR :: (Random a, RandomGen g) => (a, a) -> g -> (a, g)
@@ -454,7 +453,7 @@ else:  #139 (line in Coconut source)
 
             if _coconut_match_check_1:  #147 (line in Coconut source)
 
-                    @_coconut_mark_as_match  #148 (line in Coconut source)
+                    @_coconut_match_params('1 _coconut_match_arg_0')  #148 (line in Coconut source)
                     def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #148 (line in Coconut source)
                         _coconut_match_check_2 = False  #148 (line in Coconut source)
                         _coconut_match_temp_8 = False  #148 (line in Coconut source)
@@ -594,7 +593,7 @@ else:  #139 (line in Coconut source)
 
             if _coconut_match_check_1:  #151 (line in Coconut source)
 
-                    @_coconut_mark_as_match  #152 (line in Coconut source)
+                    @_coconut_match_params('1 _coconut_match_arg_0')  #152 (line in Coconut source)
                     def _coconut_lambda_2(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #152 (line in Coconut source)
                         _coconut_match_check_3 = False  #152 (line in Coconut source)
                         _coconut_match_temp_19 = False  #152 (line in Coconut source)
@@ -662,7 +661,7 @@ else:  #139 (line in Coconut source)
 
             if _coconut_match_check_1:  #153 (line in Coconut source)
 
-                    @_coconut_mark_as_match  #154 (line in Coconut source)
+                    @_coconut_match_params('1 _coconut_match_arg_0')  #154 (line in Coconut source)
                     def _coconut_lambda_3(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #154 (line in Coconut source)
                         _coconut_match_check_4 = False  #154 (line in Coconut source)
                         _coconut_match_temp_24 = False  #154 (line in Coconut source)
@@ -771,7 +770,7 @@ else:  #139 (line in Coconut source)
 
 @_coconut_tco  #161 (line in Coconut source)
 def _random_int_r(lo: int, hi: int, g: T.Any) -> (_coconut.typing.Tuple[int, T.Any]):  #161 (line in Coconut source)
-    @_coconut_mark_as_match  #162 (line in Coconut source)
+    @_coconut_match_params('1 _coconut_match_arg_0')  #162 (line in Coconut source)
     def _coconut_lambda_4(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #162 (line in Coconut source)
         _coconut_match_check_5 = False  #162 (line in Coconut source)
         _coconut_match_temp_31 = False  #162 (line in Coconut source)
@@ -830,7 +829,7 @@ def _random_each(step: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing
             except _coconut.NameError: pass  #175 (line in Coconut source)
             try: arg = _coconut_lambda_locals_0['arg'] if 'arg' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #175 (line in Coconut source)
             except _coconut.NameError: pass  #175 (line in Coconut source)
-        @_coconut_mark_as_match  #175 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #175 (line in Coconut source)
         def _coconut_lambda_5(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #175 (line in Coconut source)
             _coconut_match_check_6 = False  #175 (line in Coconut source)
             _coconut_match_temp_33 = False  #175 (line in Coconut source)
@@ -888,7 +887,7 @@ if TYPE_CHECKING:  #185 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #185 (line in Coconut source)
 else:  #185 (line in Coconut source)
     @_coconut_tco  #185 (line in Coconut source)
-    @_coconut_mark_as_match  #190 (line in Coconut source)
+    @_coconut_match_params('0 tp, g', {"tp": 'T.Any', "g": 'T.Any', "return": '(_coconut.typing.Tuple[T.Any, T.Any])'})  #190 (line in Coconut source)
     def random(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #185 (line in Coconut source)
         """
     random :: (Random a, RandomGen g) => g -> (a, g)
@@ -1058,7 +1057,7 @@ else:  #185 (line in Coconut source)
 
                         if TYPE_CHECKING:  #196 (line in Coconut source)
                             assert _origin(tp) is int  #196 (line in Coconut source)
-                        @_coconut_mark_as_match  #197 (line in Coconut source)
+                        @_coconut_match_params('1 _coconut_match_arg_0')  #197 (line in Coconut source)
                         def _coconut_lambda_6(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #197 (line in Coconut source)
                             _coconut_match_check_8 = False  #197 (line in Coconut source)
                             _coconut_match_temp_45 = False  #197 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xffb4842a
+# __coconut_hash__ = 0x85154b94
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Pipes/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -45,7 +45,7 @@ Proxy[A, T.Never, R]. The inner monad isn't part of the type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -80,7 +80,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -156,44 +156,37 @@ class _coconut_union_Proxy(_coconut.union_base, Monadic[_coconut_typevar_R_0], _
         _coconut_union_variants = ('_Return', '_Action', '_Request', '_Respond', '_Under', '_Resume')  #45 (line in Coconut source)
 
     @staticmethod  #59 (line in Coconut source)
-    @_coconut_tco  #60 (line in Coconut source)
     def __pure__(x: T.Any) -> Proxy[T.Any, T.Any, T.Any]:  #60 (line in Coconut source)
-        return _coconut_tail_call_of(_Return)(x)  #60 (line in Coconut source)
+        return _Return(x)  #60 (line in Coconut source)
 
 
     @staticmethod  #62 (line in Coconut source)
-    @_coconut_tco  #63 (line in Coconut source)
     def __lift__(m: T.Any) -> Proxy[T.Any, T.Any, T.Any]:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(_Action)(m)  #63 (line in Coconut source)
+        return _Action(m)  #63 (line in Coconut source)
 
 
     @staticmethod  #65 (line in Coconut source)
-    @_coconut_tco  #66 (line in Coconut source)
     def __liftIO__(io: T.Any) -> Proxy[T.Any, T.Any, T.Any]:  #66 (line in Coconut source)
-        return _coconut_tail_call_of(_Action)(liftIO(io))  #66 (line in Coconut source)
+        return _Action(liftIO(io))  #66 (line in Coconut source)
 
 
     @staticmethod  #68 (line in Coconut source)
-    @_coconut_tco  #69 (line in Coconut source)
     def __fail__(msg: str) -> Proxy[T.Any, T.Any, T.Any]:  #69 (line in Coconut source)
         from prelude.base.classes import fail  #70 (line in Coconut source)
-        return _coconut_tail_call_of(_Action)(fail(msg))  #71 (line in Coconut source)
+        return _Action(fail(msg))  #71 (line in Coconut source)
 
 
-    @_coconut_tco  #73 (line in Coconut source)
     def __fmap__(self: _coconut.typing.Union[_Return[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Action[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Request[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Respond[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Under[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Resume[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0]], func: _coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_C_0]) -> Proxy[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_C_0]:  # pyright: ignore[reportGeneralTypeIssues]  #73 (line in Coconut source)
-        return _coconut_tail_call_of(_Under)(self, _Then(_coconut_base_compose(func, (_Return, 0, False))))  #73 (line in Coconut source)
+        return _Under(self, _Then(_coconut_base_compose(func, (_Return, 0, False))))  #73 (line in Coconut source)
 
 
-    @_coconut_tco  #75 (line in Coconut source)
     def __bind__(self: _coconut.typing.Union[_Return[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Action[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Request[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Respond[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Under[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Resume[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0]], func: _coconut.typing.Callable[[_coconut_typevar_R_0], Proxy[T.Any, T.Any, _coconut_typevar_C_1]]) -> Proxy[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_C_1]:  # pyright: ignore[reportGeneralTypeIssues]  #75 (line in Coconut source)
-        return _coconut_tail_call_of(_Under)(self, _Then(func))  #75 (line in Coconut source)
+        return _Under(self, _Then(func))  #75 (line in Coconut source)
 
 
-    @_coconut_tco  #77 (line in Coconut source)
     def after(self: _coconut.typing.Union[_Return[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Action[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Request[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Respond[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Under[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Resume[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0]], source: Proxy[_coconut_typevar_X_0, _coconut_typevar_A_0, _coconut_typevar_S_0]) -> Proxy[_coconut_typevar_X_0, _coconut_typevar_B_0, _coconut.typing.Union[_coconut_typevar_R_0, _coconut_typevar_S_0]]:  # pyright: ignore[reportGeneralTypeIssues]  #77 (line in Coconut source)
         """p.after(source) = source >-> p"""  #78 (line in Coconut source)
-        return _coconut_tail_call_of(_Under)(self, _Upstream(const(source)))  #79 (line in Coconut source)
+        return _Under(self, _Upstream(const(source)))  #79 (line in Coconut source)
 
 
     def __repr__(self: _coconut.typing.Union[_Return[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Action[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Request[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Respond[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Under[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0], _Resume[_coconut_typevar_A_0, _coconut_typevar_B_0, _coconut_typevar_R_0]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #81 (line in Coconut source)
@@ -1260,14 +1253,13 @@ _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_var
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #236 (line in Coconut source)
 _coconut_typevar_R_6 = _coconut.typing.TypeVar("_coconut_typevar_R_6", infer_variance=True)  #236 (line in Coconut source)
 
-@_coconut_tco  #236 (line in Coconut source)
 def step(p: Proxy[_coconut_typevar_A_4, _coconut_typevar_B_4, _coconut_typevar_R_6]) -> Proxy[T.Any, T.Any, Stepped[_coconut_typevar_A_4, _coconut_typevar_B_4, _coconut_typevar_R_6]]:  #236 (line in Coconut source)
     """
     step(p) runs p until it finishes, awaits, or yields. It's what to write a
     stage with when that stage has to look inside of another one, as
     Pipes.Prelude's tee and zip do.
     """  #241 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(p, _Step())  #242 (line in Coconut source)
+    return _Under(p, _Step())  #242 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(step)  #236 (line in Coconut source)
@@ -1291,9 +1283,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(next)  #245 (line in Coconut so
 _coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #253 (line in Coconut source)
 _coconut_typevar_R_8 = _coconut.typing.TypeVar("_coconut_typevar_R_8", infer_variance=True)  #253 (line in Coconut source)
 
-@_coconut_tco  #253 (line in Coconut source)
 def _next(p: Producer[_coconut_typevar_B_6, _coconut_typevar_R_8]) -> Proxy[T.Any, T.Any, Either[_coconut_typevar_R_8, (_coconut.typing.Tuple[_coconut_typevar_B_6, Producer[_coconut_typevar_B_6, _coconut_typevar_R_8]])]]:  #253 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(step(p), _Then(_coconut_base_compose(_as_either, (_Return, 0, False))))  #254 (line in Coconut source)
+    return _Under(step(p), _Then(_coconut_base_compose(_as_either, (_Return, 0, False))))  #254 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next)  #253 (line in Coconut source)
@@ -1314,7 +1305,7 @@ if TYPE_CHECKING:  #257 (line in Coconut source)
 
 else:  #257 (line in Coconut source)
     @_coconut_tco  #257 (line in Coconut source)
-    @_coconut_mark_as_match  #258 (line in Coconut source)
+    @_coconut_match_params('1 stepped')  #258 (line in Coconut source)
     def _as_either(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #257 (line in Coconut source)
 
         _coconut_match_check_0 = False  # type: _coconut.bool  #257 (line in Coconut source)
@@ -1405,13 +1396,12 @@ else:  #257 (line in Coconut source)
 
 
 
-@_coconut_tco  #268 (line in Coconut source)
 def request(x: T.Any) -> Proxy[T.Any, T.Never, T.Any]:  #268 (line in Coconut source)
     """
     request :: Monad m => a' -> Proxy a' a y' y m a
     -- sends x upstream and awaits the reply
     """  #272 (line in Coconut source)
-    return _coconut_tail_call_of(_Request)(x)  #273 (line in Coconut source)
+    return _Request(x)  #273 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(request)  #268 (line in Coconut source)
@@ -1419,13 +1409,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(request)  #268 (line in Coconut
 
 _coconut_typevar_B_8 = _coconut.typing.TypeVar("_coconut_typevar_B_8", infer_variance=True)  #276 (line in Coconut source)
 
-@_coconut_tco  #276 (line in Coconut source)
 def respond(x: _coconut_typevar_B_8) -> Producer[_coconut_typevar_B_8, T.Any]:  #276 (line in Coconut source)
     """
     respond :: Monad m => b -> Proxy x' x b' b m b'
     -- sends x downstream and awaits the next request
     """  #280 (line in Coconut source)
-    return _coconut_tail_call_of(_Respond)(x)  #281 (line in Coconut source)
+    return _Respond(x)  #281 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(respond)  #276 (line in Coconut source)
@@ -1433,12 +1422,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(respond)  #276 (line in Coconut
 
 _coconut_typevar_B_9 = _coconut.typing.TypeVar("_coconut_typevar_B_9", infer_variance=True)  #284 (line in Coconut source)
 
-@_coconut_tco  #284 (line in Coconut source)
 def yield_(x: _coconut_typevar_B_9) -> Producer[_coconut_typevar_B_9, Unit]:  #284 (line in Coconut source)
     """
     yield :: Monad m => b -> Producer b m ()
     """  #287 (line in Coconut source)
-    return _coconut_tail_call_of(_Respond)(x)  #288 (line in Coconut source)
+    return _Respond(x)  #288 (line in Coconut source)
 
 
 #: await :: Monad m => Consumer a m a
@@ -1474,7 +1462,7 @@ def _each(it: T.Any) -> Producer[T.Any, Unit]:  #295 (line in Coconut source)
             rest = _coconut_match_set_name_rest  #298 (line in Coconut source)
     if _coconut_match_check_1:  #298 (line in Coconut source)
         return _coconut_tail_call_of((bind))(_Respond(x), (lambda _: _each(_tee(rest, 1)[0])))  #299 (line in Coconut source)
-    return _coconut_tail_call_of(_Return)(())  #300 (line in Coconut source)
+    return _Return(())  #300 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_each)  #295 (line in Coconut source)
@@ -1546,14 +1534,13 @@ _coconut_typevar_B_13 = _coconut.typing.TypeVar("_coconut_typevar_B_13", infer_v
 _coconut_typevar_C_4 = _coconut.typing.TypeVar("_coconut_typevar_C_4", infer_variance=True)  #337 (line in Coconut source)
 _coconut_typevar_R_12 = _coconut.typing.TypeVar("_coconut_typevar_R_12", infer_variance=True)  #337 (line in Coconut source)
 
-@_coconut_tco  #337 (line in Coconut source)
 def for_(p: Proxy[_coconut_typevar_A_7, _coconut_typevar_B_13, _coconut_typevar_R_12], body: _coconut.typing.Callable[[_coconut_typevar_B_13], Proxy[_coconut_typevar_A_7, _coconut_typevar_C_4, T.Any]]) -> Proxy[_coconut_typevar_A_7, _coconut_typevar_C_4, _coconut_typevar_R_12]:  #337 (line in Coconut source)
     """
     for :: Monad m => Proxy x' x b' b m a' -> (b -> Proxy x' x c' c m b') -> Proxy x' x c' c m a'
     for_ = (//>)
     -- replaces each yield_(x) in p with body(x)
     """  #342 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(p, _For(body))  #343 (line in Coconut source)
+    return _Under(p, _For(body))  #343 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(for_)  #337 (line in Coconut source)
@@ -1581,20 +1568,18 @@ _coconut_typevar_B_15 = _coconut.typing.TypeVar("_coconut_typevar_B_15", infer_v
 _coconut_typevar_C_6 = _coconut.typing.TypeVar("_coconut_typevar_C_6", infer_variance=True)  #355 (line in Coconut source)
 _coconut_typevar_R_13 = _coconut.typing.TypeVar("_coconut_typevar_R_13", infer_variance=True)  #355 (line in Coconut source)
 
-@_coconut_tco  #355 (line in Coconut source)
 def feed(source: Proxy[_coconut_typevar_A_9, _coconut_typevar_C_6, _coconut_typevar_B_15], p: Proxy[_coconut_typevar_B_15, _coconut_typevar_C_6, _coconut_typevar_R_13]) -> Proxy[_coconut_typevar_A_9, _coconut_typevar_C_6, _coconut_typevar_R_13]:  #355 (line in Coconut source)
     """
     (>~) :: Monad m => Proxy a' a y' y m b -> Proxy () b y' y m c -> Proxy a' a y' y m c
     feed = (>~)
     -- replaces each await_ in p with source, whose result is the value
     """  #360 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(p, _Feed(const(source)))  #361 (line in Coconut source)
+    return _Under(p, _Feed(const(source)))  #361 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(feed)  #355 (line in Coconut source)
 
 
-@_coconut_tco  #364 (line in Coconut source)
 def pull(serve: _coconut.typing.Callable[[T.Any], Proxy[T.Any, T.Any, T.Any]], client: T.Any) -> Proxy[T.Any, T.Any, T.Any]:  #364 (line in Coconut source)
     """
     (+>>) :: Monad m => (b' -> Proxy a' a b' b m r) -> Proxy b' b c' c m r -> Proxy a' a c' c m r
@@ -1602,20 +1587,19 @@ def pull(serve: _coconut.typing.Callable[[T.Any], Proxy[T.Any, T.Any, T.Any]], c
     -- runs client, sending its first request to serve, which responds and is
     --  given each later request as the result of its last respond
     """  #370 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(client, _Upstream(serve))  #371 (line in Coconut source)
+    return _Under(client, _Upstream(serve))  #371 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(pull)  #364 (line in Coconut source)
 
 
-@_coconut_tco  #374 (line in Coconut source)
 def push(server: T.Any, receive: _coconut.typing.Callable[[T.Any], Proxy[T.Any, T.Any, T.Any]]) -> Proxy[T.Any, T.Any, T.Any]:  #374 (line in Coconut source)
     """
     (>>~) :: Monad m => Proxy a' a b' b m r -> (b -> Proxy b' b c' c m r) -> Proxy a' a c' c m r
     push = (>>~)
     -- like pull, but starting with server, whose first respond goes to receive
     """  #379 (line in Coconut source)
-    return _coconut_tail_call_of(_Under)(server, _Downstream(receive))  #380 (line in Coconut source)
+    return _Under(server, _Downstream(receive))  #380 (line in Coconut source)
 
 
 
@@ -1678,15 +1662,13 @@ class ListT(_coconut_data_fields_ListT[_coconut_typevar_A_10], Monadic[_coconut_
         __reduce__ = _coconut_data_reduce  #401 (line in Coconut source)
 
     @staticmethod  #409 (line in Coconut source)
-    @_coconut_tco  #410 (line in Coconut source)
     def __pure__(x: T.Any) -> ListT[T.Any]:  #410 (line in Coconut source)
-        return _coconut_tail_call_of(ListT)(yield_(x))  #410 (line in Coconut source)
+        return ListT(yield_(x))  #410 (line in Coconut source)
 
 
     @staticmethod  #412 (line in Coconut source)
-    @_coconut_tco  #413 (line in Coconut source)
     def __lift__(m: T.Any) -> ListT[T.Any]:  #413 (line in Coconut source)
-        return _coconut_tail_call_of(ListT)((bind)(_Action(m), yield_))  #413 (line in Coconut source)
+        return ListT((bind)(_Action(m), yield_))  #413 (line in Coconut source)
 
 
     @staticmethod  #415 (line in Coconut source)
@@ -1696,9 +1678,8 @@ class ListT(_coconut_data_fields_ListT[_coconut_typevar_A_10], Monadic[_coconut_
 
 
     @staticmethod  #418 (line in Coconut source)
-    @_coconut_tco  #419 (line in Coconut source)
     def __empty__() -> ListT[T.Any]:  #419 (line in Coconut source)
-        return _coconut_tail_call_of(ListT)(_Return(()))  #419 (line in Coconut source)
+        return ListT(_Return(()))  #419 (line in Coconut source)
 
 
     @staticmethod  #421 (line in Coconut source)
@@ -1713,19 +1694,16 @@ class ListT(_coconut_data_fields_ListT[_coconut_typevar_A_10], Monadic[_coconut_
         return _coconut_tail_call_of(ListT.__empty__)()  #425 (line in Coconut source)
 
 
-    @_coconut_tco  #427 (line in Coconut source)
     def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_10], _coconut_typevar_B_16]) -> ListT[_coconut_typevar_B_16]:  #427 (line in Coconut source)
-        return _coconut_tail_call_of(ListT)(for_(self.enumerate, _coconut_base_compose(func, (yield_, 0, False))))  #427 (line in Coconut source)
+        return ListT(for_(self.enumerate, _coconut_base_compose(func, (yield_, 0, False))))  #427 (line in Coconut source)
 
 
-    @_coconut_tco  #429 (line in Coconut source)
     def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_10], ListT[_coconut_typevar_B_17]]) -> ListT[_coconut_typevar_B_17]:  #429 (line in Coconut source)
-        return _coconut_tail_call_of(ListT)(for_(self.enumerate, lambda x: ((asTypeOf)(func(x), _emptyListT)).enumerate))  #430 (line in Coconut source)
+        return ListT(for_(self.enumerate, lambda x: ((asTypeOf)(func(x), _emptyListT)).enumerate))  #430 (line in Coconut source)
 
 
-    @_coconut_tco  #432 (line in Coconut source)
     def __alt__(self, other: ListT[_coconut_typevar_B_18]) -> ListT[_coconut.typing.Union[_coconut_typevar_A_10, _coconut_typevar_B_18]]:  #432 (line in Coconut source)
-        return _coconut_tail_call_of(ListT)((bind)(self.enumerate, (lambda _: ((asTypeOf)(other, _emptyListT)).enumerate)))  #433 (line in Coconut source)
+        return ListT((bind)(self.enumerate, (lambda _: ((asTypeOf)(other, _emptyListT)).enumerate)))  #433 (line in Coconut source)
 
 
     @_coconut_tco  #435 (line in Coconut source)

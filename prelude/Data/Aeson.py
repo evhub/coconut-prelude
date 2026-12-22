@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5718d221
+# __coconut_hash__ = 0xf37976b4
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../prelude-source/Data/Aeson.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -44,7 +44,7 @@ functions field, fieldMaybe, and pair; (.!=) is an operator.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -79,7 +79,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -346,7 +346,7 @@ if TYPE_CHECKING:  #91 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #91 (line in Coconut source)
 else:  #91 (line in Coconut source)
     @_coconut_tco  #91 (line in Coconut source)
-    @_coconut_mark_as_match  #94 (line in Coconut source)
+    @_coconut_match_params('0 x', {"x": 'T.Any', "return": 'Value'})  #94 (line in Coconut source)
     def toJSON(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #91 (line in Coconut source)
         """
     toJSON :: ToJSON a => a -> Value
@@ -416,7 +416,7 @@ else:  #91 (line in Coconut source)
 
                 if _coconut_match_check_0:  #98 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Null)()  #98 (line in Coconut source)
+                        return Null()  #98 (line in Coconut source)
 
             if not _coconut_match_check_0:  #99 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #99 (line in Coconut source)
@@ -436,7 +436,7 @@ else:  #91 (line in Coconut source)
 
                 if _coconut_match_check_0:  #99 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Bool)(x)  #99 (line in Coconut source)
+                        return Bool(x)  #99 (line in Coconut source)
 
             if not _coconut_match_check_0:  #100 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #100 (line in Coconut source)
@@ -456,7 +456,7 @@ else:  #91 (line in Coconut source)
 
                 if _coconut_match_check_0:  #100 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Number)(x)  #100 (line in Coconut source)
+                        return Number(x)  #100 (line in Coconut source)
 
             if not _coconut_match_check_0:  #101 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #101 (line in Coconut source)
@@ -476,7 +476,7 @@ else:  #91 (line in Coconut source)
 
                 if _coconut_match_check_0:  #101 (line in Coconut source)
 
-                        return _coconut_tail_call_of(String)(x)  #101 (line in Coconut source)
+                        return String(x)  #101 (line in Coconut source)
 
             if not _coconut_match_check_0:  #102 (line in Coconut source)
                 if not TYPE_CHECKING:  #102 (line in Coconut source)
@@ -527,7 +527,7 @@ else:  #91 (line in Coconut source)
 
                 if _coconut_match_check_0:  #103 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Null)()  #103 (line in Coconut source)
+                        return Null()  #103 (line in Coconut source)
 
             if not _coconut_match_check_0:  #104 (line in Coconut source)
                 if TYPE_CHECKING or _coconut_case_fact_0 and (_coconut.isinstance(_coconut_match_args[0], Left)):  #104 (line in Coconut source)
@@ -550,7 +550,7 @@ else:  #91 (line in Coconut source)
 
                 if _coconut_match_check_0:  #104 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Object)(_coconut_frozendict({"Left": toJSON(l)}))  #104 (line in Coconut source)
+                        return Object(_coconut_frozendict({"Left": toJSON(l)}))  #104 (line in Coconut source)
 
             if not _coconut_match_check_0:  #105 (line in Coconut source)
                 if TYPE_CHECKING or _coconut_case_fact_0 and (_coconut.isinstance(_coconut_match_args[0], Right)):  #105 (line in Coconut source)
@@ -573,7 +573,7 @@ else:  #91 (line in Coconut source)
 
                 if _coconut_match_check_0:  #105 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Object)(_coconut_frozendict({"Right": toJSON(r)}))  #105 (line in Coconut source)
+                        return Object(_coconut_frozendict({"Right": toJSON(r)}))  #105 (line in Coconut source)
 
             if not _coconut_match_check_0:  #106 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #106 (line in Coconut source)
@@ -636,7 +636,7 @@ else:  #91 (line in Coconut source)
 
                 if _coconut_match_check_0:  #108 (line in Coconut source)
 
-                        return _coconut_tail_call_of(Array)(tuple(map(toJSON, _sorted_if_possible(x))))  #108 (line in Coconut source)
+                        return Array(tuple(map(toJSON, _sorted_if_possible(x))))  #108 (line in Coconut source)
 
             if not _coconut_match_check_0:  #109 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #109 (line in Coconut source)
@@ -660,7 +660,7 @@ else:  #91 (line in Coconut source)
 
                         if TYPE_CHECKING:  #109 (line in Coconut source)
                             assert not (isinstance)(x, (bytes, bytearray))  #109 (line in Coconut source)
-                        return _coconut_tail_call_of(Array)(tuple(map(toJSON, x)))  #109 (line in Coconut source)
+                        return Array(tuple(map(toJSON, x)))  #109 (line in Coconut source)
 
             if not _coconut_match_check_0:  #110 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #110 (line in Coconut source)
@@ -709,11 +709,8 @@ def _data_to_json(x: T.Any) -> Value:  #118 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_data_to_json)  #118 (line in Coconut source)
 
 
-@_coconut_tco  #119 (line in Coconut source)
 def _mapping_to_json(m: T.Mapping[T.Any, T.Any]) -> Value:  #119 (line in Coconut source)
-    if all(((isinstance)(k, (str, int)) and not (isinstance)(k, bool) for k in m)):  #130 (line in Coconut source)
-        return _coconut_tail_call_of(Object)(_coconut_frozendict({str(k): toJSON(v) for k, v in m.items()}))  #130 (line in Coconut source)
-    return _coconut_tail_call_of(Array)(tuple((Array((toJSON(k), toJSON(v))) for k, v in m.items())))  #130 (line in Coconut source)
+    return (Object(_coconut_frozendict({str(k): toJSON(v) for k, v in m.items()})) if all(((isinstance)(k, (str, int)) and not (isinstance)(k, bool) for k in m)) else Array(tuple((Array((toJSON(k), toJSON(v))) for k, v in m.items()))))  #130 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mapping_to_json)  #130 (line in Coconut source)
@@ -804,7 +801,6 @@ def _plain(v: Value) -> T.Any:  #137 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plain)  #137 (line in Coconut source)
 
 
-@_coconut_tco  #154 (line in Coconut source)
 def _from_plain(x: T.Any) -> Value:  #154 (line in Coconut source)
     """The Value for json.loads's result."""  #155 (line in Coconut source)
     _coconut_case_match_to_1 = x  #156 (line in Coconut source)
@@ -814,14 +810,14 @@ def _from_plain(x: T.Any) -> Value:  #154 (line in Coconut source)
     if _coconut_case_match_to_1 is None:  #157 (line in Coconut source)
         _coconut_case_match_check_1 = True  #157 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #157 (line in Coconut source)
-        return _coconut_tail_call_of(Null)()  #158 (line in Coconut source)
+        return Null()  #158 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #159 (line in Coconut source)
         if TYPE_CHECKING:  #159 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #159 (line in Coconut source)
         if (_coconut.isinstance(_coconut_case_match_to_1, bool)) and ((bool is _coconut.bool or _coconut_match_fields(_coconut_case_match_to_1, bool, 'bool', 0) is not None)):  #159 (line in Coconut source)
             _coconut_case_match_check_1 = True  #159 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #159 (line in Coconut source)
-            return _coconut_tail_call_of(Bool)(x)  #160 (line in Coconut source)
+            return Bool(x)  #160 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #161 (line in Coconut source)
         if TYPE_CHECKING:  #161 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #161 (line in Coconut source)
@@ -838,23 +834,23 @@ def _from_plain(x: T.Any) -> Value:  #154 (line in Coconut source)
 
 
         if _coconut_case_match_check_1 is True:  #161 (line in Coconut source)
-            return _coconut_tail_call_of(Number)(x)  #162 (line in Coconut source)
+            return Number(x)  #162 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #163 (line in Coconut source)
         if TYPE_CHECKING:  #163 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #163 (line in Coconut source)
         if (_coconut.isinstance(_coconut_case_match_to_1, str)) and ((str is _coconut.str or _coconut_match_fields(_coconut_case_match_to_1, str, 'str', 0) is not None)):  #163 (line in Coconut source)
             _coconut_case_match_check_1 = True  #163 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #163 (line in Coconut source)
-            return _coconut_tail_call_of(String)(x)  #164 (line in Coconut source)
+            return String(x)  #164 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #165 (line in Coconut source)
         if TYPE_CHECKING:  #165 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #165 (line in Coconut source)
         if (_coconut.isinstance(_coconut_case_match_to_1, list)) and ((list is _coconut.list or _coconut_match_fields(_coconut_case_match_to_1, list, 'list', 0) is not None)):  #165 (line in Coconut source)
             _coconut_case_match_check_1 = True  #165 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #165 (line in Coconut source)
-            return _coconut_tail_call_of(Array)(tuple(map(_from_plain, x)))  #166 (line in Coconut source)
+            return Array(tuple(map(_from_plain, x)))  #166 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #167 (line in Coconut source)
-        return _coconut_tail_call_of(Object)(_coconut_frozendict({k: _from_plain(v) for k, v in x.items()}))  #168 (line in Coconut source)
+        return Object(_coconut_frozendict({k: _from_plain(v) for k, v in x.items()}))  #168 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_from_plain)  #154 (line in Coconut source)
@@ -1049,7 +1045,7 @@ if TYPE_CHECKING:  #245 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #245 (line in Coconut source)
 else:  #245 (line in Coconut source)
     @_coconut_tco  #245 (line in Coconut source)
-    @_coconut_mark_as_match  #246 (line in Coconut source)
+    @_coconut_match_params('0 origin, args, tp, v', {"origin": 'T.Any', "args": 'T.Tuple[T.Any, ...]', "tp": 'T.Any', "v": 'Value', "return": 'Either'})  #246 (line in Coconut source)
     def _parse_as(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #245 (line in Coconut source)
         """_parse, given tp's origin and args."""  #245 (line in Coconut source)
 
@@ -1804,7 +1800,7 @@ if TYPE_CHECKING:  #303 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #303 (line in Coconut source)
 else:  #303 (line in Coconut source)
     @_coconut_tco  #303 (line in Coconut source)
-    @_coconut_mark_as_match  #304 (line in Coconut source)
+    @_coconut_match_params('1 tp, origin, args, elems', {"tp": 'T.Any', "origin": 'T.Any', "args": 'T.Tuple[T.Any, ...]', "elems": 'T.Tuple[Value, ...]', "return": 'Either'})  #304 (line in Coconut source)
     def _parse_array(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #303 (line in Coconut source)
         """Parse the elements of an Array at tp, whose origin and args are given."""  #303 (line in Coconut source)
 
@@ -1956,7 +1952,7 @@ if TYPE_CHECKING:  #321 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #321 (line in Coconut source)
 else:  #321 (line in Coconut source)
     @_coconut_tco  #321 (line in Coconut source)
-    @_coconut_mark_as_match  #322 (line in Coconut source)
+    @_coconut_match_params('1 tp, key', {"tp": 'T.Any', "key": 'str', "return": 'Either'})  #322 (line in Coconut source)
     def _parse_key(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #321 (line in Coconut source)
 
         _coconut_match_check_3 = False  # type: _coconut.bool  #321 (line in Coconut source)
@@ -2057,7 +2053,7 @@ if TYPE_CHECKING:  #353 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #353 (line in Coconut source)
 else:  #353 (line in Coconut source)
     @_coconut_tco  #353 (line in Coconut source)
-    @_coconut_mark_as_match  #354 (line in Coconut source)
+    @_coconut_match_params('0 cls, tp, items, name', {"cls": 'T.Any', "tp": 'T.Any', "items": 'T.Mapping[str, Value]', "name": 'str', "return": 'Either'})  #354 (line in Coconut source)
     def _parse_field(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #353 (line in Coconut source)
         """The field name (of type tp) of a cls, from the items of an Object."""  #353 (line in Coconut source)
 

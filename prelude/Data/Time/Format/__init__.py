@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe5db6951
+# __coconut_hash__ = 0xdc370fca
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ uppercases, # lowercases, and a number sets the width.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -67,7 +67,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -262,7 +262,7 @@ if TYPE_CHECKING:  #136 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #136 (line in Coconut source)
 else:  #136 (line in Coconut source)
     @_coconut_tco  #136 (line in Coconut source)
-    @_coconut_mark_as_match  #137 (line in Coconut source)
+    @_coconut_match_params('0 t', {"t": 'T.Any', "return": '_Parts'})  #137 (line in Coconut source)
     def _parts(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #136 (line in Coconut source)
 
         def _coconut_mock_0(_coconut_match_first_arg=_coconut_sentinel, *_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #136 (line in Coconut source)
@@ -293,7 +293,7 @@ else:  #136 (line in Coconut source)
 
                 if _coconut_match_check_0:  #138 (line in Coconut source)
 
-                        return _coconut_tail_call_of(_Parts)(t, None, None, None)  #138 (line in Coconut source)
+                        return _Parts(t, None, None, None)  #138 (line in Coconut source)
 
             if not _coconut_match_check_0:  #139 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #139 (line in Coconut source)
@@ -313,7 +313,7 @@ else:  #136 (line in Coconut source)
 
                 if _coconut_match_check_0:  #139 (line in Coconut source)
 
-                        return _coconut_tail_call_of(_Parts)(None, t, None, None)  #139 (line in Coconut source)
+                        return _Parts(None, t, None, None)  #139 (line in Coconut source)
 
             if not _coconut_match_check_0:  #140 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #140 (line in Coconut source)
@@ -333,7 +333,7 @@ else:  #136 (line in Coconut source)
 
                 if _coconut_match_check_0:  #140 (line in Coconut source)
 
-                        return _coconut_tail_call_of(_Parts)(t.localDay, t.localTimeOfDay, None, None)  #140 (line in Coconut source)
+                        return _Parts(t.localDay, t.localTimeOfDay, None, None)  #140 (line in Coconut source)
 
             if not _coconut_match_check_0:  #141 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #141 (line in Coconut source)
@@ -353,7 +353,7 @@ else:  #136 (line in Coconut source)
 
                 if _coconut_match_check_0:  #141 (line in Coconut source)
 
-                        return _coconut_tail_call_of(_Parts)(None, None, t, None)  #141 (line in Coconut source)
+                        return _Parts(None, None, t, None)  #141 (line in Coconut source)
 
             if not _coconut_match_check_0:  #142 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #142 (line in Coconut source)
@@ -373,7 +373,7 @@ else:  #136 (line in Coconut source)
 
                 if _coconut_match_check_0:  #142 (line in Coconut source)
 
-                        return _coconut_tail_call_of(_Parts)(t.zonedTimeToLocalTime.localDay, t.zonedTimeToLocalTime.localTimeOfDay, t.zonedTimeZone, utcTimeToPOSIXSeconds(localTimeToUTC(t.zonedTimeZone, t.zonedTimeToLocalTime)))  #142 (line in Coconut source)
+                        return _Parts(t.zonedTimeToLocalTime.localDay, t.zonedTimeToLocalTime.localTimeOfDay, t.zonedTimeZone, utcTimeToPOSIXSeconds(localTimeToUTC(t.zonedTimeZone, t.zonedTimeToLocalTime)))  #142 (line in Coconut source)
 
             if not _coconut_match_check_0:  #148 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #148 (line in Coconut source)
@@ -550,7 +550,7 @@ if TYPE_CHECKING:  #224 (line in Coconut source)
 
 else:  #224 (line in Coconut source)
     @_coconut_tco  #224 (line in Coconut source)
-    @_coconut_mark_as_match  #225 (line in Coconut source)
+    @_coconut_match_params('1 value, modifier, width, locale, parts', {"value": '_coconut.typing.Union[_Num, _Text, _Sub]', "modifier": 'str', "width": 'str', "locale": 'TimeLocale', "parts": '_Parts', "return": 'str'})  #225 (line in Coconut source)
     def _render(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #224 (line in Coconut source)
         """The text of a specifier's value, with the modifier and width applied."""  #224 (line in Coconut source)
 
@@ -743,7 +743,7 @@ if TYPE_CHECKING:  #241 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #241 (line in Coconut source)
 else:  #241 (line in Coconut source)
     @_coconut_tco  #241 (line in Coconut source)
-    @_coconut_mark_as_match  #242 (line in Coconut source)
+    @_coconut_match_params('0 m, locale, parts', {"m": '_re.Match[str]', "locale": 'TimeLocale', "parts": '_Parts', "return": 'str'})  #242 (line in Coconut source)
     def _expand(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #241 (line in Coconut source)
         """The text that a match of _spec_re stands for."""  #241 (line in Coconut source)
 
@@ -975,7 +975,7 @@ if TYPE_CHECKING:  #316 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #316 (line in Coconut source)
 else:  #316 (line in Coconut source)
-    @_coconut_mark_as_match  #316 (line in Coconut source)
+    @_coconut_match_params('0 m, res', {"m": '_re.Match[str]', "res": 'T.Dict[str, str]', "return": '(_coconut.typing.Tuple[str, _coconut.typing.Optional[str]])'})  #316 (line in Coconut source)
     def _piece(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #316 (line in Coconut source)
 
         _coconut_match_check_3 = False  # type: _coconut.bool  #316 (line in Coconut source)
@@ -1129,7 +1129,7 @@ if TYPE_CHECKING:  #334 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #334 (line in Coconut source)
 else:  #334 (line in Coconut source)
     @_coconut_tco  #334 (line in Coconut source)
-    @_coconut_mark_as_match  #335 (line in Coconut source)
+    @_coconut_match_params('0 fields, locale', {"fields": 'T.Dict[str, str]', "locale": 'TimeLocale', "return": '_coconut.typing.Optional[TimeZone]'})  #335 (line in Coconut source)
     def _zone(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #334 (line in Coconut source)
 
         _coconut_match_check_4 = False  # type: _coconut.bool  #334 (line in Coconut source)
@@ -1217,7 +1217,7 @@ if TYPE_CHECKING:  #347 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #347 (line in Coconut source)
 else:  #347 (line in Coconut source)
-    @_coconut_mark_as_match  #347 (line in Coconut source)
+    @_coconut_match_params('0 fields', {"fields": 'T.Dict[str, str]', "return": 'int'})  #347 (line in Coconut source)
     def _year(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #347 (line in Coconut source)
 
         _coconut_match_check_5 = False  # type: _coconut.bool  #347 (line in Coconut source)
@@ -1323,7 +1323,7 @@ if TYPE_CHECKING:  #357 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #357 (line in Coconut source)
 else:  #357 (line in Coconut source)
     @_coconut_tco  #357 (line in Coconut source)
-    @_coconut_mark_as_match  #358 (line in Coconut source)
+    @_coconut_match_params('0 fields, locale', {"fields": 'T.Dict[str, str]', "locale": 'TimeLocale', "return": 'Maybe'})  #358 (line in Coconut source)
     def _day(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #357 (line in Coconut source)
 
         _coconut_match_check_6 = False  # type: _coconut.bool  #357 (line in Coconut source)
@@ -1430,7 +1430,7 @@ if TYPE_CHECKING:  #385 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #385 (line in Coconut source)
 else:  #385 (line in Coconut source)
     @_coconut_tco  #385 (line in Coconut source)
-    @_coconut_mark_as_match  #386 (line in Coconut source)
+    @_coconut_match_params('0 fields, locale', {"fields": 'T.Dict[str, str]', "locale": 'TimeLocale', "return": 'Maybe'})  #386 (line in Coconut source)
     def _time_of_day(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #385 (line in Coconut source)
 
         _coconut_match_check_7 = False  # type: _coconut.bool  #385 (line in Coconut source)
@@ -1525,7 +1525,7 @@ if TYPE_CHECKING:  #408 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #408 (line in Coconut source)
 else:  #408 (line in Coconut source)
     @_coconut_tco  #408 (line in Coconut source)
-    @_coconut_mark_as_match  #409 (line in Coconut source)
+    @_coconut_match_params('0 tp, fields, locale', {"tp": 'T.Any', "fields": 'T.Dict[str, str]', "locale": 'TimeLocale', "return": 'Maybe'})  #409 (line in Coconut source)
     def _build(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #408 (line in Coconut source)
         """The value of type tp that the parsed fields describe, or Nothing."""  #408 (line in Coconut source)
 
@@ -1783,7 +1783,7 @@ if TYPE_CHECKING:  #469 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #469 (line in Coconut source)
 else:  #469 (line in Coconut source)
-    @_coconut_mark_as_match  #469 (line in Coconut source)
+    @_coconut_match_params('0 t', {"t": 'T.Any', "return": 'str'})  #469 (line in Coconut source)
     def _iso_format(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #469 (line in Coconut source)
 
         _coconut_match_check_9 = False  # type: _coconut.bool  #469 (line in Coconut source)

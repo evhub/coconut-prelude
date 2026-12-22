@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -617,6 +617,8 @@ class _coconut_base_callable(_coconut_baseclass):
         return _coconut.types.MethodType(self, obj)
 class _coconut_Sentinel(_coconut_baseclass):
     __slots__ = ()
+    def __repr__(self):
+        return "..."
     def __reduce__(self):
         if self is _coconut_sentinel:
             return _coconut_py_str("_coconut_sentinel")
@@ -741,75 +743,64 @@ class _coconut_base_FunctionMatchError(MatchError):
             MatchError.__init__(self, *self.args[:2])
         # (not object.__getattribute__, which on Python 2 is that of Coconut's own object class, which PyPy only lets take instances of it)
         return _coconut.Exception.__getattribute__(self, name)
+_coconut_tuple, _coconut_FunctionType, _coconut_MethodType = _coconut.tuple, _coconut.types.FunctionType, _coconut.types.MethodType
 def _coconut_tail_call(_coconut_func, *args, **kwargs):
     """Make a tail call of _coconut_func, for the loop of the tail call optimized function that it's returned to to make.
 
-    Tail calls are tuples that start with this function, which nothing else can return, since they're the fastest objects to make and recognize."""
+    Tail calls are tuples that start with this function, which nothing else can return, since they're the fastest objects to make and recognize.
+    What comes next is what the loop has to call, which for a tail call optimized function is the function that it wraps (see _coconut_tail_call_of)."""
+    tail_caller = _coconut_tail_call_of(_coconut_func)
+    if tail_caller is not _coconut_func:
+        return tail_caller(*args, **kwargs)
     return (_coconut_tail_call, _coconut_func, args, kwargs)
 def _coconut_tco(func):
     def tail_caller(*args, **kwargs):
         return (_coconut_tail_call, func, args, kwargs)
-    @_coconut_wraps(func)
     def tail_call_optimized_func(*args, **kwargs):
-        result = func(*args, **kwargs)  # use 'coconut --no-tco' to clean up your traceback
-        while _coconut_type(result) is _coconut.tuple and result and result[0] is _coconut_tail_call:
+        # (passing on empty **kwargs is slower, and some built-ins, like string.templatelib.Template, even reject it)
+        result = func(*args, **kwargs) if kwargs else func(*args)  # use 'coconut --no-tco' to clean up your traceback
+        while _coconut_type(result) is _coconut_tuple and result and result[0] is _coconut_tail_call:
             _, call_func, args, kwargs = result
-            # (tail calls to other tail call optimized functions call the functions they wrap here, rather than
-            #  starting another loop; those are exactly the functions with this function's code, and the function
-            #  each one wraps is read from its closure, since decorators that use functools.wraps copy attributes
-            #  like _coconut_tco_func onto their wrappers, which may themselves be tail call optimized)
-            call_type = _coconut_type(call_func)
-            if call_type is _coconut.types.FunctionType:
-                if call_func.__code__ is _coconut_tco_code:
-                    call_func = call_func.__closure__[_coconut_tco_func_cell].cell_contents
-            elif call_type is _coconut.types.MethodType:
-                method_func = call_func.__func__
-                if _coconut_type(method_func) is _coconut.types.FunctionType and method_func.__code__ is _coconut_tco_code:
-                    if call_func.__self__ is not None:
-                        args = (call_func.__self__,) + args
-                    call_func = method_func.__closure__[_coconut_tco_func_cell].cell_contents
-                elif _coconut.isinstance(method_func, _coconut_base_pattern_func):
-                    if call_func.__self__ is not None:
-                        args = (call_func.__self__,) + args
-                    call_func = method_func._coconut_tco_func
-            elif _coconut.isinstance(call_func, _coconut_base_pattern_func):
-                call_func = call_func._coconut_tco_func
-            # (some built-ins, like string.templatelib.Template, reject even empty **kwargs)
             result = call_func(*args, **kwargs) if kwargs else call_func(*args)  # use 'coconut --no-tco' to clean up your traceback
         return result
         tail_caller
+    _coconut.functools.update_wrapper(tail_call_optimized_func, func)
     tail_call_optimized_func._coconut_tco_func = func
-    tail_call_optimized_func.__module__ = _coconut.getattr(func, "__module__", None)
-    tail_call_optimized_func.__name__ = _coconut.getattr(func, "__name__", None)
-    tail_call_optimized_func.__qualname__ = _coconut.getattr(func, "__qualname__", None)
     return tail_call_optimized_func
 _coconut_tco_code = _coconut_tco(lambda: None).__code__
-_coconut_tco_func_cell = _coconut_tco_code.co_freevars.index("func")
 _coconut_tco_tail_caller_cell = _coconut_tco_code.co_freevars.index("tail_caller")
-def _coconut_tail_call_of(func, _type=_coconut_type, _FunctionType=_coconut.types.FunctionType, _MethodType=_coconut.types.MethodType, _tco_code=_coconut_tco_code, _tail_caller_cell=_coconut_tco_tail_caller_cell):
+def _coconut_tail_call_of(func):
     """Get what a tail call of func calls, as in 'return _coconut_tail_call_of(func)(*args)' in a tail call optimized function.
 
     That's a function that returns a tail call of func, for the loop of the tail call optimized function to make in its place,
     if func can return tail calls itself (it's a tail call optimized function, a pattern-matching function defined with
     addpattern, or a method of one), and func itself otherwise, since then making the tail call would only call func from
     that loop (the frame of the tail call optimized function stays on the stack while it runs, as it would if the function
-    weren't tail call optimized)."""
-    func_type = _type(func)
-    if func_type is _FunctionType:
-        if func.__code__ is not _tco_code:
+    weren't tail call optimized).
+
+    The tail calls of a tail call optimized function call the function that it wraps, rather than starting another loop. Those
+    are exactly the functions with _coconut_tco_code, and what makes their tail calls is read from their closure, since decorators
+    that use functools.wraps copy attributes like _coconut_tco_func onto their wrappers, which may themselves be tail call optimized."""
+    func_type = _coconut_type(func)
+    if func_type is _coconut_FunctionType:
+        if func.__code__ is not _coconut_tco_code:
             return func
-        # (read from the closure, rather than from an attribute that decorators using functools.wraps would copy onto their wrappers)
-        return func.__closure__[_tail_caller_cell].cell_contents
-    if func_type is _MethodType:
+        return func.__closure__[_coconut_tco_tail_caller_cell].cell_contents
+    if func_type is _coconut_MethodType:
         method_func = func.__func__
-        if not (
-            _type(method_func) is _FunctionType and method_func.__code__ is _tco_code
-            or _coconut.issubclass(_type(method_func), _coconut_base_pattern_func)
-        ):
+        method_func_type = _coconut_type(method_func)
+        if method_func_type is _coconut_FunctionType:
+            if method_func.__code__ is not _coconut_tco_code:
+                return func
+            tail_caller = method_func.__closure__[_coconut_tco_tail_caller_cell].cell_contents
+        elif method_func_type is _coconut_base_pattern_func:
+            tail_caller = method_func._coconut_tail_caller
+        else:
             return func
-    elif not _coconut.issubclass(func_type, _coconut_base_pattern_func):
-        return func
-    return _coconut.functools.partial(_coconut_tail_call, func)
+        return tail_caller if func.__self__ is None else _coconut_MethodType(tail_caller, func.__self__)
+    if func_type is _coconut_base_pattern_func:
+        return func._coconut_tail_caller
+    return func
 def _coconut_is_reiterable(iterable):
     """Whether iterable is known to give the same items every time it's iterated over."""
     while _coconut.isinstance(iterable, _coconut_lazy_slice):
@@ -3241,8 +3232,128 @@ def _coconut_try_pattern(FunctionMatchError, pattern, args, kwargs):
     finally:
         contexts.pop()
     return (1 if matched or _coconut_lazy_pattern_calls.get(_coconut_type(result)) is None else 2), result
+class _coconut_lazy_signature:
+    """The __signature__ of a pattern-matching function, which only makes the inspect.Signature that it stands for once it's used,
+    since doing that (and importing inspect) for every pattern-matching function when it's defined would be slow.
+
+    all_params has a string for each of the function's patterns, with the number of its parameters that are positional-only,
+    a space, and the parameters of a lambda that takes the same arguments, where '...' is any default that only gets evaluated
+    in calls. func_ref is a weak reference to the function, if its parameters might have annotations."""
+    __slots__ = ("_coconut_args", "_coconut_signature")
+    def __init__(self, all_params, func_ref=None, **kwargs):
+        self._coconut_args = (all_params, func_ref)
+        self._coconut_signature = None
+        if kwargs:
+            import inspect
+            self._coconut_signature = inspect.Signature(all_params, **kwargs)
+    @_coconut.property
+    def __class__(self):
+        import inspect
+        return inspect.Signature
+    def _coconut_load(self):
+        if self._coconut_signature is None:
+            self._coconut_signature = _coconut_make_match_signature(*self._coconut_args)
+        return self._coconut_signature
+    def __getattr__(self, name):
+        return _coconut.getattr(self._coconut_load(), name)
+    def __repr__(self):
+        return _coconut.repr(self._coconut_load())
+    def __str__(self):
+        return _coconut.str(self._coconut_load())
+    def __eq__(self, other):
+        return self._coconut_load() == other
+    def __hash__(self):
+        return _coconut.hash(self._coconut_load())
+    def __reduce__(self):
+        return self._coconut_load().__reduce__()
+def _coconut_make_match_signature(all_params, func_ref=None):
+    """Make the inspect.Signature that a _coconut_lazy_signature stands for."""
+    import inspect
+    func = None if func_ref is None else func_ref()
+    if func is None:
+        annotations = {}
+    elif _coconut_sys.version_info >= (3, 14):
+        import annotationlib
+        annotations = annotationlib.get_annotations(func, format=annotationlib.Format.FORWARDREF)
+    else:
+        annotations = func.__annotations__
+    signatures = []
+    for params in all_params:
+        num_pos_only, params = params.split(" ", 1)
+        signatures.append([
+            param.replace(
+                kind=param.POSITIONAL_ONLY if i < _coconut.int(num_pos_only) else param.kind,
+                default=_coconut_sentinel if param.default is _coconut.Ellipsis else param.default,
+                annotation=annotations.get(param.name, param.empty),
+            ) for i, param in _coconut.enumerate(inspect.signature(_coconut.eval("lambda " + params + ": None")).parameters.values())
+        ])
+    return inspect.Signature(_coconut_merge_match_params(signatures), return_annotation=annotations.get("return", inspect.Signature.empty))
+def _coconut_merge_match_params(signatures):
+    """Get the parameters of a function that can be called in any way that a function with any of the given lists of parameters can be.
+
+    The parameters that all of them start with are kept, and whatever else any of them takes goes in *args and **kwargs."""
+    from inspect import Parameter
+    if _coconut.len(signatures) == 1:
+        return signatures[0]
+    pos_params = [[param for param in params if param.kind in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD)] for params in signatures]
+    kwd_params = [{param.name: param for param in params if param.kind == param.KEYWORD_ONLY} for params in signatures]
+    kwd_names = [_coconut.set(param.name for param in params if param.kind in (param.POSITIONAL_OR_KEYWORD, param.KEYWORD_ONLY)) for params in signatures]
+    kinds = _coconut.set(param.kind for params in signatures for param in params)
+    def merge(name, params, kind):
+        """Merge parameters into one, or get None if they only have a default in some of the signatures."""
+        if _coconut.len(_coconut.set(param.default is param.empty for param in params)) > 1:
+            return None
+        default = params[0].default if _coconut.len(_coconut.set(_coconut.repr(param.default) for param in params)) == 1 else _coconut_sentinel
+        return Parameter(name, kind, default=default)
+    merged = []
+    for params in _coconut.zip(*pos_params):
+        # (what one of them can only be passed positionally doesn't need to have the name that the others can be passed it by,
+        #  as long as that name isn't something else for it)
+        kind = _coconut.max(param.kind for param in params)
+        names = _coconut.set(param.name for param in params if param.kind == kind)
+        if kind == Parameter.POSITIONAL_ONLY:
+            names = [name for name in names if not name.startswith("_coconut") and name not in [param.name for param in merged]]
+            if _coconut.len(names) != 1:
+                names = ["_coconut_match_arg_" + _coconut.str(_coconut.len(merged))]
+        elif _coconut.any(param.kind != kind and (names & kwd_names[i] or signatures[i][-1].kind == Parameter.VAR_KEYWORD) for i, param in _coconut.enumerate(params)):
+            break
+        param = merge(_coconut.next(_coconut.iter(names)), params, kind) if _coconut.len(names) == 1 else None
+        if param is None:
+            break
+        merged.append(param)
+    extra_params = [param for params in pos_params for param in params[_coconut.len(merged):]]
+    kwd_merged = [merge(name, [params[name] for params in kwd_params], Parameter.KEYWORD_ONLY) for name in kwd_params[0] if _coconut.all(name in params for params in kwd_params)]
+    kwd_merged = [param for param in kwd_merged if param is not None]
+    names = _coconut.set(param.name for param in merged + kwd_merged if param.kind != param.POSITIONAL_ONLY)
+    merged = [param.replace(name="_coconut_match_arg_" + _coconut.str(i)) if param.kind == param.POSITIONAL_ONLY and param.name in names else param for i, param in _coconut.enumerate(merged)]
+    names.update(param.name for param in merged)
+    def var_param(kind, default_name):
+        var_names = _coconut.set(param.name for params in signatures for param in params if param.kind == kind)
+        return Parameter(var_names.pop() if _coconut.len(var_names) == 1 and not var_names & names else default_name, kind)
+    if extra_params or Parameter.VAR_POSITIONAL in kinds:
+        merged.append(var_param(Parameter.VAR_POSITIONAL, "_coconut_match_args"))
+    merged += kwd_merged
+    if Parameter.POSITIONAL_OR_KEYWORD in [param.kind for param in extra_params] or Parameter.VAR_KEYWORD in kinds or _coconut.any(_coconut.len(params) > _coconut.len(kwd_merged) for params in kwd_params):
+        merged.append(var_param(Parameter.VAR_KEYWORD, "_coconut_match_kwargs"))
+    return merged
+class _coconut_pattern_func_signature:
+    """The __signature__ of a _coconut_base_pattern_func, which is made when it's accessed, since patterns can be added at any time."""
+    __slots__ = ()
+    def __get__(self, obj, objtype=None):
+        if obj is None:
+            return None
+        if _coconut_sys.version_info < (3, 3):
+            raise _coconut.AttributeError("__signature__")
+        import inspect
+        signatures = []
+        for func in obj.patterns:
+            if not _coconut.getattr(func, "_coconut_is_match", False):
+                func = lambda *_coconut_match_args, **_coconut_match_kwargs: None
+            signatures.append(_coconut.list(inspect.signature(func).parameters.values()))
+        return inspect.Signature(_coconut_merge_match_params(signatures))
 class _coconut_base_pattern_func(_coconut_base_callable):
     _coconut_is_match = True
+    __signature__ = _coconut_pattern_func_signature()
     def __init__(self, *funcs):
         self.FunctionMatchError = _coconut_type('MatchError', (_coconut_base_FunctionMatchError,), {})
         self.patterns = []
@@ -3286,6 +3397,8 @@ class _coconut_base_pattern_func(_coconut_base_callable):
             finally:
                 contexts.pop()
         return patterns[last](*args, **kwargs)
+    def _coconut_tail_caller(self, *args, **kwargs):
+        return (_coconut_tail_call, self._coconut_tco_func, args, kwargs)
     def _coconut_tco_func(self, *args, **kwargs):
         patterns = self.patterns
         last = _coconut.len(patterns) - 1
@@ -3320,6 +3433,54 @@ def _coconut_mark_as_match(base_func):
     base_func._coconut_is_match = True
     return base_func
 _coconut_mark_new_as_match = _coconut_mark_as_match
+_coconut_match_params_decorators = {}
+def _coconut_match_params(all_params, annotations=None, closure=None, classdict=None):
+    """Decorator for a pattern-matching function that sets its __signature__ to a _coconut_lazy_signature for all_params
+    (or, for just one pattern, its string).
+
+    annotations are the sources of the annotations of its parameters, if they or what it returns have any, which are evaluated
+    like those of any other function (see _coconut_lazy_annotations), with closure as the names from the functions that it's in,
+    and classdict as the namespace of the class that it's a method of."""
+    mark = _coconut_match_params_decorators.get(all_params) if annotations is None else None
+    if mark is not None:
+        return mark
+    if _coconut_sys.version_info < (3, 3):
+        return _coconut_mark_as_match
+    params_tuple = all_params if _coconut.isinstance(all_params, _coconut.tuple) else (all_params,)
+    if annotations is None:
+        signature = _coconut_lazy_signature(params_tuple)
+        def mark(base_func):
+            base_func._coconut_is_match = True
+            base_func.__signature__ = signature
+            return base_func
+        _coconut_match_params_decorators[all_params] = mark
+    else:
+        def mark(base_func):
+            _coconut_annotate_match(base_func, annotations, closure, classdict)
+            base_func._coconut_is_match = True
+            base_func.__signature__ = _coconut_lazy_signature(params_tuple, _coconut.weakref.ref(base_func))
+            return base_func
+    return mark
+_coconut_new_match_params = _coconut_match_params
+def _coconut_annotate_match(func, annotations, closure, classdict):
+    """Replace the annotations of the parameters of a pattern-matching function (see _coconut_match_params)."""
+    def get_annotations(func_annotations):
+        new_annotations = _coconut.dict(annotations)
+        if "return" in func_annotations:
+            new_annotations.setdefault("return", func_annotations["return"])
+        return new_annotations
+    globals, type_params = func.__globals__, _coconut.getattr(func, "__type_params__", None)
+    if _coconut_sys.version_info >= (3, 14):
+        annotate = func.__annotate__
+        def __annotate__(format):
+            import annotationlib
+            if format == annotationlib.Format.VALUE_WITH_FAKE_GLOBALS:
+                raise _coconut.NotImplementedError
+            new_annotations = get_annotations({} if annotate is None else annotationlib.call_annotate_function(annotate, format, owner=func))
+            return new_annotations if format == annotationlib.Format.STRING else _coconut_lazy_annotations(new_annotations, globals, classdict, closure, type_params)
+        func.__annotate__ = __annotate__
+    else:
+        func.__annotations__ = _coconut_lazy_annotations(get_annotations(func.__annotations__), globals, classdict, closure, type_params)
 def _coconut_type_params_dict(type_params):
     """Get a dictionary of the given __type_params__, which only code compiled for Python 3.12+ has, by name."""
     return _coconut.dict((type_param.__name__, type_param) for type_param in type_params or ())
@@ -3360,18 +3521,16 @@ class _coconut_lazy_annotations(_coconut_py_dict):
     (e.g. because it refers to a name that hasn't been defined yet) stays a string until they're accessed again."""
     __slots__ = ("_coconut_pending", "_coconut_globals", "_coconut_classdict", "_coconut_closure", "_coconut_type_params", "_coconut_data_fields", "_coconut_are_field_types", "_coconut_lock", "_coconut_evaluating")
     def __init__(self, annotations, globals, classdict=None, closure=None, type_params=None, data_fields=(), are_field_types=False):
-        _coconut_py_dict.__init__(self)
-        self._coconut_pending = _coconut.set()
+        _coconut_py_dict.__init__(self, annotations)
+        self._coconut_pending = _coconut.set(annotations)
         self._coconut_lock = _coconut.threading.RLock()
         self._coconut_evaluating = False
         self._coconut_globals = globals
         self._coconut_classdict = classdict
         self._coconut_closure = {} if closure is None else _coconut.dict(closure)
-        self._coconut_type_params = _coconut_type_params_dict(type_params)
+        self._coconut_type_params = _coconut_type_params_dict(type_params) if type_params else {}
         self._coconut_data_fields = data_fields
         self._coconut_are_field_types = are_field_types
-        for name, value in _coconut.dict(annotations).items():
-            self[name] = value
     def _coconut_evaluate(self):
         if not self._coconut_pending:
             return

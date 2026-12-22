@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x61b6f3ee
+# __coconut_hash__ = 0x7d031179
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/Writer/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ accumulated Monoid output to an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -51,7 +51,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -128,9 +128,8 @@ class WriterT(_coconut.collections.namedtuple("WriterT", ('action',)), Monadic[T
         __reduce__ = _coconut_data_reduce  #12 (line in Coconut source)
 
     @staticmethod  #19 (line in Coconut source)
-    @_coconut_tco  #20 (line in Coconut source)
     def __pure__(x: T.Any) -> WriterT:  #20 (line in Coconut source)
-        return _coconut_tail_call_of(WriterT)(pure((x, mempty)))  #20 (line in Coconut source)
+        return WriterT(pure((x, mempty)))  #20 (line in Coconut source)
 
 
     @_coconut_tco  #22 (line in Coconut source)
@@ -138,22 +137,19 @@ class WriterT(_coconut.collections.namedtuple("WriterT", ('action',)), Monadic[T
         return _coconut_tail_call_of(self.__bind__)(lambda a: WriterT(pure((func(a), mempty))))  #22 (line in Coconut source)
 
 
-    @_coconut_tco  #24 (line in Coconut source)
     def __bind__(self, func: T.Any) -> WriterT:  #24 (line in Coconut source)
-        return _coconut_tail_call_of(WriterT)(Bind(self, func))  #24 (line in Coconut source)
+        return WriterT(Bind(self, func))  #24 (line in Coconut source)
 
 
     @staticmethod  #26 (line in Coconut source)
-    @_coconut_tco  #27 (line in Coconut source)
     def __fail__(msg: str) -> WriterT:  #27 (line in Coconut source)
         from prelude.base.classes import fail  #28 (line in Coconut source)
-        return _coconut_tail_call_of(WriterT)(fail(msg))  #29 (line in Coconut source)
+        return WriterT(fail(msg))  #29 (line in Coconut source)
 
 
     @staticmethod  #31 (line in Coconut source)
-    @_coconut_tco  #32 (line in Coconut source)
     def __lift__(m: T.Any) -> WriterT:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(WriterT)(fmap(lambda a: (a, mempty), m))  #32 (line in Coconut source)
+        return WriterT(fmap(lambda a: (a, mempty), m))  #32 (line in Coconut source)
 
 
     @staticmethod  #34 (line in Coconut source)
@@ -162,16 +158,14 @@ class WriterT(_coconut.collections.namedtuple("WriterT", ('action',)), Monadic[T
         return _coconut_tail_call_of(WriterT.__lift__)(liftIO(io))  #35 (line in Coconut source)
 
 
-    @_coconut_tco  #37 (line in Coconut source)
     def __catchError__(self, handler: T.Any) -> WriterT:  #37 (line in Coconut source)
         from prelude.Control.Monad.Except import catchError  #38 (line in Coconut source)
-        return _coconut_tail_call_of(WriterT)(catchError(runWriterT(self), lambda e: runWriterT(handler(e))))  #39 (line in Coconut source)
+        return WriterT(catchError(runWriterT(self), lambda e: runWriterT(handler(e))))  #39 (line in Coconut source)
 
 
     @staticmethod  #41 (line in Coconut source)
-    @_coconut_tco  #42 (line in Coconut source)
     def __writer__(aw: (_coconut.typing.Tuple[T.Any, T.Any])) -> WriterT:  #42 (line in Coconut source)
-        return _coconut_tail_call_of(WriterT)(pure(aw))  #42 (line in Coconut source)
+        return WriterT(pure(aw))  #42 (line in Coconut source)
 
 
     @_coconut_tco  #44 (line in Coconut source)
@@ -179,12 +173,11 @@ class WriterT(_coconut.collections.namedtuple("WriterT", ('action',)), Monadic[T
         return _coconut_tail_call_of(listen)(self)  #44 (line in Coconut source)
 
 
-    @_coconut_tco  #46 (line in Coconut source)
     def __pass__(self) -> WriterT:  #46 (line in Coconut source)
         if TYPE_CHECKING:  #46 (line in Coconut source)
             _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((a, f(w))) for [_coconut_lambda_arg_0_0, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [a, f] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0]))  #46 (line in Coconut source)
         else:  #46 (line in Coconut source)
-            @_coconut_mark_as_match  #46 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #46 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #46 (line in Coconut source)
                 _coconut_match_check_0 = False  #46 (line in Coconut source)
                 _coconut_match_temp_0 = False  #46 (line in Coconut source)
@@ -225,13 +218,12 @@ class WriterT(_coconut.collections.namedtuple("WriterT", ('action',)), Monadic[T
                     raise _coconut_FunctionMatchError('def __pass__(self) -> WriterT = WriterT(fmap((def (((a, f), w)) => (a, f(w))), runWriterT(self)))', _coconut_match_args)  #46 (line in Coconut source)
                 return (a, f(w))  #46 (line in Coconut source)
 
-        return _coconut_tail_call_of(WriterT)(fmap((((lambda _coconut_lambda_arg_0: ([((a, f(w))) for [_coconut_lambda_arg_0_0, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [a, f] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), runWriterT(self)))  #46 (line in Coconut source)
+        return WriterT(fmap((((lambda _coconut_lambda_arg_0: ([((a, f(w))) for [_coconut_lambda_arg_0_0, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [a, f] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), runWriterT(self)))  #46 (line in Coconut source)
 
 
-    @_coconut_tco  #48 (line in Coconut source)
     def __local__(self, func: T.Any) -> WriterT:  #48 (line in Coconut source)
         from prelude.Control.Monad.Reader.Class import local  #49 (line in Coconut source)
-        return _coconut_tail_call_of(WriterT)(local(func, runWriterT(self)))  #50 (line in Coconut source)
+        return WriterT(local(func, runWriterT(self)))  #50 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #52 (line in Coconut source)
@@ -294,7 +286,7 @@ def _run(m: WriterT, acc: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:  #66 (lin
             if TYPE_CHECKING:  #71 (line in Coconut source)
                 _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((a, mappend(acc, w))) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #71 (line in Coconut source)
             else:  #71 (line in Coconut source)
-                @_coconut_mark_as_match  #71 (line in Coconut source)
+                @_coconut_match_params('1 _coconut_match_arg_0')  #71 (line in Coconut source)
                 def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #71 (line in Coconut source)
                     _coconut_match_check_2 = False  #71 (line in Coconut source)
                     _coconut_match_temp_5 = False  #71 (line in Coconut source)
@@ -355,7 +347,7 @@ def _run(m: WriterT, acc: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:  #66 (lin
         if _coconut_match_check_3:  #73 (line in Coconut source)
             return _coconut_tail_call_of(_run)(asWriterT(next_cont(a)), mappend(acc, w), rest)  #74 (line in Coconut source)
         @_coconut_tco  #75 (line in Coconut source)
-        @_coconut_mark_as_match  #75 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #75 (line in Coconut source)
         def _coconut_lambda_2(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #75 (line in Coconut source)
             _coconut_match_check_4 = False  #75 (line in Coconut source)
             _coconut_match_temp_10 = False  #75 (line in Coconut source)
@@ -418,29 +410,26 @@ def execWriterT(m: T.Any) -> T.Any:  #85 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(execWriterT)  #85 (line in Coconut source)
 
 
-@_coconut_tco  #92 (line in Coconut source)
 def writer(aw: (_coconut.typing.Tuple[T.Any, T.Any])) -> WriterT:  #92 (line in Coconut source)
     """
     writer :: Monad m => (a, w) -> WriterT w m a
     """  #95 (line in Coconut source)
-    return _coconut_tail_call_of(WriterT)(pure(aw))  #96 (line in Coconut source)
+    return WriterT(pure(aw))  #96 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(writer)  #92 (line in Coconut source)
 
 
-@_coconut_tco  #99 (line in Coconut source)
 def tell(w: T.Any) -> WriterT:  #99 (line in Coconut source)
     """
     tell :: Monad m => w -> WriterT w m ()
     """  #102 (line in Coconut source)
-    return _coconut_tail_call_of(WriterT)(pure(((), w)))  #103 (line in Coconut source)
+    return WriterT(pure(((), w)))  #103 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tell)  #99 (line in Coconut source)
 
 
-@_coconut_tco  #106 (line in Coconut source)
 def listen(m: T.Any) -> WriterT:  #106 (line in Coconut source)
     """
     listen :: Monad m => WriterT w m a -> WriterT w m (a, w)
@@ -448,7 +437,7 @@ def listen(m: T.Any) -> WriterT:  #106 (line in Coconut source)
     if TYPE_CHECKING:  #110 (line in Coconut source)
         _coconut_lambda_3 = (lambda _coconut_lambda_arg_0: ([(((a, w), w)) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #110 (line in Coconut source)
     else:  #110 (line in Coconut source)
-        @_coconut_mark_as_match  #110 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #110 (line in Coconut source)
         def _coconut_lambda_3(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #110 (line in Coconut source)
             _coconut_match_check_5 = False  #110 (line in Coconut source)
             _coconut_match_temp_12 = False  #110 (line in Coconut source)
@@ -480,13 +469,12 @@ def listen(m: T.Any) -> WriterT:  #106 (line in Coconut source)
                 raise _coconut_FunctionMatchError('WriterT(fmap((def ((a, w)) => ((a, w), w)), runWriterT(m)))', _coconut_match_args)  #110 (line in Coconut source)
             return ((a, w), w)  #110 (line in Coconut source)
 
-    return _coconut_tail_call_of(WriterT)(fmap((((lambda _coconut_lambda_arg_0: ([(((a, w), w)) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3)), runWriterT(m)))  #110 (line in Coconut source)
+    return WriterT(fmap((((lambda _coconut_lambda_arg_0: ([(((a, w), w)) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_3)), runWriterT(m)))  #110 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #106 (line in Coconut source)
 
 
-@_coconut_tco  #113 (line in Coconut source)
 def censor(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> WriterT:  #113 (line in Coconut source)
     """
     censor :: Monad m => (w -> w) -> WriterT w m a -> WriterT w m a
@@ -494,7 +482,7 @@ def censor(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> WriterT:
     if TYPE_CHECKING:  #117 (line in Coconut source)
         _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([((a, func(w))) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #117 (line in Coconut source)
     else:  #117 (line in Coconut source)
-        @_coconut_mark_as_match  #117 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #117 (line in Coconut source)
         def _coconut_lambda_4(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #117 (line in Coconut source)
             _coconut_match_check_6 = False  #117 (line in Coconut source)
             _coconut_match_temp_14 = False  #117 (line in Coconut source)
@@ -526,18 +514,17 @@ def censor(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> WriterT:
                 raise _coconut_FunctionMatchError('WriterT(fmap((def ((a, w)) => (a, func(w))), runWriterT(m)))', _coconut_match_args)  #117 (line in Coconut source)
             return (a, func(w))  #117 (line in Coconut source)
 
-    return _coconut_tail_call_of(WriterT)(fmap((((lambda _coconut_lambda_arg_0: ([((a, func(w))) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)), runWriterT(m)))  #117 (line in Coconut source)
+    return WriterT(fmap((((lambda _coconut_lambda_arg_0: ([((a, func(w))) for [a, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_4)), runWriterT(m)))  #117 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(censor)  #113 (line in Coconut source)
 
 
-@_coconut_tco  #120 (line in Coconut source)
 def mapWriterT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> WriterT:  #120 (line in Coconut source)
     """
     mapWriterT :: (m (a, w) -> n (b, w')) -> WriterT w m a -> WriterT w' n b
     """  #123 (line in Coconut source)
-    return _coconut_tail_call_of(WriterT)(func(runWriterT(m)))  #124 (line in Coconut source)
+    return WriterT(func(runWriterT(m)))  #124 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapWriterT)  #120 (line in Coconut source)

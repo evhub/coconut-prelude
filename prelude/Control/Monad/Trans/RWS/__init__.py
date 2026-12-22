@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf22a3e25
+# __coconut_hash__ = 0x9deea76a
 
-# Compiled with Coconut version 3.4.0-post_dev10
+# Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/RWS/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ ReaderT, WriterT, and StateT over an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev10', '39', True)
+_coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -51,7 +51,7 @@ if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_c
                             _coconut_v_type.__module__ = _coconut_full_module_name
             _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
-from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
 if _coconut_pop_path:
     _coconut_sys.path.pop(0)
     _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
@@ -129,9 +129,8 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
         __reduce__ = _coconut_data_reduce  #12 (line in Coconut source)
 
     @staticmethod  #20 (line in Coconut source)
-    @_coconut_tco  #21 (line in Coconut source)
     def __pure__(x: T.Any) -> RWST:  #21 (line in Coconut source)
-        return _coconut_tail_call_of(RWST)(lambda r, s: pure((x, s, mempty)))  #21 (line in Coconut source)
+        return RWST(lambda r, s: pure((x, s, mempty)))  #21 (line in Coconut source)
 
 
     @_coconut_tco  #23 (line in Coconut source)
@@ -139,22 +138,19 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
         return _coconut_tail_call_of(self.__bind__)(lambda a: RWST(lambda r, s: pure((func(a), s, mempty))))  #24 (line in Coconut source)
 
 
-    @_coconut_tco  #26 (line in Coconut source)
     def __bind__(self, func: T.Any) -> RWST:  #26 (line in Coconut source)
-        return _coconut_tail_call_of(RWST)(Bind(self, func))  #26 (line in Coconut source)
+        return RWST(Bind(self, func))  #26 (line in Coconut source)
 
 
     @staticmethod  #28 (line in Coconut source)
-    @_coconut_tco  #29 (line in Coconut source)
     def __fail__(msg: str) -> RWST:  #29 (line in Coconut source)
         from prelude.base.classes import fail  #30 (line in Coconut source)
-        return _coconut_tail_call_of(RWST)(lambda r, s: fail(msg))  #31 (line in Coconut source)
+        return RWST(lambda r, s: fail(msg))  #31 (line in Coconut source)
 
 
     @staticmethod  #33 (line in Coconut source)
-    @_coconut_tco  #34 (line in Coconut source)
     def __lift__(m: T.Any) -> RWST:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(RWST)(lambda r, s: fmap(lambda a: (a, s, mempty), m))  #34 (line in Coconut source)
+        return RWST(lambda r, s: fmap(lambda a: (a, s, mempty), m))  #34 (line in Coconut source)
 
 
     @staticmethod  #36 (line in Coconut source)
@@ -164,7 +160,6 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
 
 
     @staticmethod  #39 (line in Coconut source)
-    @_coconut_tco  #40 (line in Coconut source)
     def __state__(func: T.Any) -> RWST:  #40 (line in Coconut source)
         def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #40 (line in Coconut source)
             if TYPE_CHECKING:  #40 (line in Coconut source)
@@ -174,7 +169,7 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
                 except _coconut.NameError: pass  #40 (line in Coconut source)
                 try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #40 (line in Coconut source)
                 except _coconut.NameError: pass  #40 (line in Coconut source)
-            @_coconut_mark_as_match  #40 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #40 (line in Coconut source)
             def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #40 (line in Coconut source)
                 _coconut_match_check_0 = False  #40 (line in Coconut source)
                 _coconut_match_temp_0 = False  #40 (line in Coconut source)
@@ -207,19 +202,17 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
                 return (a, s2, mempty)  #40 (line in Coconut source)
 
             return _coconut_lambda_0  #40 (line in Coconut source)
-        return _coconut_tail_call_of(RWST)(lambda r, s: pure(((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, )))))(func(s))))  #40 (line in Coconut source)
+        return RWST(lambda r, s: pure(((_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, )))))(func(s))))  #40 (line in Coconut source)
 
 
     @staticmethod  #42 (line in Coconut source)
-    @_coconut_tco  #43 (line in Coconut source)
     def __reader__(func: T.Any) -> RWST:  #43 (line in Coconut source)
-        return _coconut_tail_call_of(RWST)(lambda r, s: pure((func(r), s, mempty)))  #43 (line in Coconut source)
+        return RWST(lambda r, s: pure((func(r), s, mempty)))  #43 (line in Coconut source)
 
 
     @staticmethod  #45 (line in Coconut source)
-    @_coconut_tco  #46 (line in Coconut source)
     def __writer__(aw: (_coconut.typing.Tuple[T.Any, T.Any])) -> RWST:  #46 (line in Coconut source)
-        return _coconut_tail_call_of(RWST)(lambda r, s: pure((aw[0], s, aw[1])))  #46 (line in Coconut source)
+        return RWST(lambda r, s: pure((aw[0], s, aw[1])))  #46 (line in Coconut source)
 
 
     @_coconut_tco  #48 (line in Coconut source)
@@ -232,7 +225,6 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
         return _coconut_tail_call_of(listen)(self)  #50 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
     def __pass__(self) -> RWST:  #52 (line in Coconut source)
         def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #53 (line in Coconut source)
             if TYPE_CHECKING:  #53 (line in Coconut source)
@@ -245,7 +237,7 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
             if TYPE_CHECKING:  #53 (line in Coconut source)
                 _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((a, s2, f(w))) for [_coconut_lambda_arg_0_0, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [a, f] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0]))  #53 (line in Coconut source)
             else:  #53 (line in Coconut source)
-                @_coconut_mark_as_match  #53 (line in Coconut source)
+                @_coconut_match_params('1 _coconut_match_arg_0')  #53 (line in Coconut source)
                 def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #53 (line in Coconut source)
                     _coconut_match_check_1 = False  #53 (line in Coconut source)
                     _coconut_match_temp_2 = False  #53 (line in Coconut source)
@@ -292,7 +284,7 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
                     return (a, s2, f(w))  #53 (line in Coconut source)
 
             return _coconut_lambda_1  #53 (line in Coconut source)
-        return _coconut_tail_call_of(RWST)(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([((a, s2, f(w))) for [_coconut_lambda_arg_0_0, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [a, f] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(self, r, s)))  #53 (line in Coconut source)
+        return RWST(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([((a, s2, f(w))) for [_coconut_lambda_arg_0_0, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ()) for [a, f] in ((_coconut_lambda_arg_0_0,) if _coconut.isinstance(_coconut_lambda_arg_0_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(self, r, s)))  #53 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #55 (line in Coconut source)
@@ -355,7 +347,7 @@ def _run(m: RWST, r: T.Any, s: T.Any, w: T.Any, conts: T.Tuple[T.Any, ...]) -> T
             if TYPE_CHECKING:  #74 (line in Coconut source)
                 _coconut_lambda_2 = (lambda _coconut_lambda_arg_0: ([((a, s2, mappend(w, w2))) for [a, s2, w2] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #74 (line in Coconut source)
             else:  #74 (line in Coconut source)
-                @_coconut_mark_as_match  #74 (line in Coconut source)
+                @_coconut_match_params('1 _coconut_match_arg_0')  #74 (line in Coconut source)
                 def _coconut_lambda_2(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #74 (line in Coconut source)
                     _coconut_match_check_3 = False  #74 (line in Coconut source)
                     _coconut_match_temp_7 = False  #74 (line in Coconut source)
@@ -426,7 +418,7 @@ def _run(m: RWST, r: T.Any, s: T.Any, w: T.Any, conts: T.Tuple[T.Any, ...]) -> T
         if _coconut_match_check_4:  #76 (line in Coconut source)
             return _coconut_tail_call_of(_run)(asRWST(next_cont(a)), r, new_s, mappend(w, new_w), rest)  #77 (line in Coconut source)
         @_coconut_tco  #78 (line in Coconut source)
-        @_coconut_mark_as_match  #78 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #78 (line in Coconut source)
         def _coconut_lambda_3(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
             _coconut_match_check_5 = False  #78 (line in Coconut source)
             _coconut_match_temp_12 = False  #78 (line in Coconut source)
@@ -491,7 +483,7 @@ def evalRWST(m: T.Any, r: T.Any, s: T.Any) -> T.Any:  #88 (line in Coconut sourc
     if TYPE_CHECKING:  #92 (line in Coconut source)
         _coconut_lambda_4 = (lambda _coconut_lambda_arg_0: ([((a, w)) for [a, _coconut_wildcard, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #92 (line in Coconut source)
     else:  #92 (line in Coconut source)
-        @_coconut_mark_as_match  #92 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #92 (line in Coconut source)
         def _coconut_lambda_4(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #92 (line in Coconut source)
             _coconut_match_check_6 = False  #92 (line in Coconut source)
             _coconut_match_temp_14 = False  #92 (line in Coconut source)
@@ -537,7 +529,7 @@ def execRWST(m: T.Any, r: T.Any, s: T.Any) -> T.Any:  #95 (line in Coconut sourc
     if TYPE_CHECKING:  #99 (line in Coconut source)
         _coconut_lambda_5 = (lambda _coconut_lambda_arg_0: ([((s2, w)) for [_coconut_wildcard, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #99 (line in Coconut source)
     else:  #99 (line in Coconut source)
-        @_coconut_mark_as_match  #99 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #99 (line in Coconut source)
         def _coconut_lambda_5(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #99 (line in Coconut source)
             _coconut_match_check_7 = False  #99 (line in Coconut source)
             _coconut_match_temp_16 = False  #99 (line in Coconut source)
@@ -575,12 +567,11 @@ def execRWST(m: T.Any, r: T.Any, s: T.Any) -> T.Any:  #95 (line in Coconut sourc
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(execRWST)  #95 (line in Coconut source)
 
 
-@_coconut_tco  #102 (line in Coconut source)
 def rws(func: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tuple[T.Any, T.Any, T.Any])]) -> RWST:  #102 (line in Coconut source)
     """
     rws :: (Monoid w, Monad m) => (r -> s -> (a, s, w)) -> RWST r w s m a
     """  #105 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, s: pure(func(r, s)))  #106 (line in Coconut source)
+    return RWST(lambda r, s: pure(func(r, s)))  #106 (line in Coconut source)
 
 
 # Reader operations:
@@ -593,23 +584,21 @@ ask: RWST = RWST(lambda r, s: pure((r, s, mempty)))  #112 (line in Coconut sourc
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #112 (line in Coconut source)
 
 
-@_coconut_tco  #115 (line in Coconut source)
 def asks(func: _coconut.typing.Callable[[T.Any], T.Any]) -> RWST:  #115 (line in Coconut source)
     """
     asks :: (Monoid w, Monad m) => (r -> a) -> RWST r w s m a
     """  #118 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, s: pure((func(r), s, mempty)))  #119 (line in Coconut source)
+    return RWST(lambda r, s: pure((func(r), s, mempty)))  #119 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(asks)  #115 (line in Coconut source)
 
 
-@_coconut_tco  #122 (line in Coconut source)
 def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  #122 (line in Coconut source)
     """
     local :: (r -> r) -> RWST r w s m a -> RWST r w s m a
     """  #125 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, s: runRWST(m, func(r), s))  #126 (line in Coconut source)
+    return RWST(lambda r, s: runRWST(m, func(r), s))  #126 (line in Coconut source)
 
 
 # Writer operations:
@@ -618,18 +607,16 @@ def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  #1
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #132 (line in Coconut source)
 def tell(w: T.Any) -> RWST:  #132 (line in Coconut source)
     """
     tell :: Monad m => w -> RWST r w s m ()
     """  #135 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, s: pure(((), s, w)))  #136 (line in Coconut source)
+    return RWST(lambda r, s: pure(((), s, w)))  #136 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(tell)  #132 (line in Coconut source)
 
 
-@_coconut_tco  #139 (line in Coconut source)
 def listen(m: T.Any) -> RWST:  #139 (line in Coconut source)
     """
     listen :: Monad m => RWST r w s m a -> RWST r w s m (a, w)
@@ -645,7 +632,7 @@ def listen(m: T.Any) -> RWST:  #139 (line in Coconut source)
         if TYPE_CHECKING:  #143 (line in Coconut source)
             _coconut_lambda_6 = (lambda _coconut_lambda_arg_0: ([(((a, w), s2, w)) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #143 (line in Coconut source)
         else:  #143 (line in Coconut source)
-            @_coconut_mark_as_match  #143 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #143 (line in Coconut source)
             def _coconut_lambda_6(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #143 (line in Coconut source)
                 _coconut_match_check_8 = False  #143 (line in Coconut source)
                 _coconut_match_temp_18 = False  #143 (line in Coconut source)
@@ -683,13 +670,12 @@ def listen(m: T.Any) -> RWST:  #139 (line in Coconut source)
                 return ((a, w), s2, w)  #143 (line in Coconut source)
 
         return _coconut_lambda_6  #143 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([(((a, w), s2, w)) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #143 (line in Coconut source)
+    return RWST(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([(((a, w), s2, w)) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_2(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #143 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #139 (line in Coconut source)
 
 
-@_coconut_tco  #146 (line in Coconut source)
 def censor(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  #146 (line in Coconut source)
     """
     censor :: Monad m => (w -> w) -> RWST r w s m a -> RWST r w s m a
@@ -705,7 +691,7 @@ def censor(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  #
         if TYPE_CHECKING:  #150 (line in Coconut source)
             _coconut_lambda_7 = (lambda _coconut_lambda_arg_0: ([((a, s2, func(w))) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #150 (line in Coconut source)
         else:  #150 (line in Coconut source)
-            @_coconut_mark_as_match  #150 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #150 (line in Coconut source)
             def _coconut_lambda_7(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #150 (line in Coconut source)
                 _coconut_match_check_9 = False  #150 (line in Coconut source)
                 _coconut_match_temp_20 = False  #150 (line in Coconut source)
@@ -743,7 +729,7 @@ def censor(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  #
                 return (a, s2, func(w))  #150 (line in Coconut source)
 
         return _coconut_lambda_7  #150 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([((a, s2, func(w))) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #150 (line in Coconut source)
+    return RWST(lambda r, s: fmap((((lambda _coconut_lambda_arg_0: ([((a, s2, func(w))) for [a, s2, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_3(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, ))))), runRWST(m, r, s)))  #150 (line in Coconut source)
 
 
 # State operations:
@@ -756,40 +742,36 @@ get: RWST = RWST(lambda r, s: pure((s, s, mempty)))  #156 (line in Coconut sourc
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #156 (line in Coconut source)
 
 
-@_coconut_tco  #159 (line in Coconut source)
 def put(s: T.Any) -> RWST:  #159 (line in Coconut source)
     """
     put :: (Monoid w, Monad m) => s -> RWST r w s m ()
     """  #162 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, _: pure(((), s, mempty)))  #163 (line in Coconut source)
+    return RWST(lambda r, _: pure(((), s, mempty)))  #163 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #159 (line in Coconut source)
 
 
-@_coconut_tco  #166 (line in Coconut source)
 def modify(func: _coconut.typing.Callable[[T.Any], T.Any]) -> RWST:  #166 (line in Coconut source)
     """
     modify :: (Monoid w, Monad m) => (s -> s) -> RWST r w s m ()
     """  #169 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, s: pure(((), func(s), mempty)))  #170 (line in Coconut source)
+    return RWST(lambda r, s: pure(((), func(s), mempty)))  #170 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #166 (line in Coconut source)
 
 
-@_coconut_tco  #173 (line in Coconut source)
 def gets(func: _coconut.typing.Callable[[T.Any], T.Any]) -> RWST:  #173 (line in Coconut source)
     """
     gets :: (Monoid w, Monad m) => (s -> a) -> RWST r w s m a
     """  #176 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, s: pure((func(s), s, mempty)))  #177 (line in Coconut source)
+    return RWST(lambda r, s: pure((func(s), s, mempty)))  #177 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(gets)  #173 (line in Coconut source)
 
 
-@_coconut_tco  #180 (line in Coconut source)
 def state(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> RWST:  #180 (line in Coconut source)
     """
     state :: (Monoid w, Monad m) => (s -> (a, s)) -> RWST r w s m a
@@ -803,7 +785,7 @@ def state(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, 
             try: s = _coconut_lambda_locals_4['s'] if 's' in _coconut_lambda_locals_4 else _coconut_lambda_refs_4()[1]()  #184 (line in Coconut source)
             except _coconut.NameError: pass  #184 (line in Coconut source)
         @_coconut_tco  #184 (line in Coconut source)
-        @_coconut_mark_as_match  #184 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #184 (line in Coconut source)
         def _coconut_lambda_8(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #184 (line in Coconut source)
             _coconut_match_check_10 = False  #184 (line in Coconut source)
             _coconut_match_temp_22 = False  #184 (line in Coconut source)
@@ -836,7 +818,7 @@ def state(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, 
             return _coconut_tail_call_of(pure)((a, s2, mempty))  #184 (line in Coconut source)
 
         return _coconut_lambda_8  #184 (line in Coconut source)
-    return _coconut_tail_call_of(RWST)(lambda r, s: (((_coconut_lambda_builder_4(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, )))))(func(s))))  #184 (line in Coconut source)
+    return RWST(lambda r, s: (((_coconut_lambda_builder_4(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: r, lambda: s, )))))(func(s))))  #184 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(state)  #180 (line in Coconut source)
