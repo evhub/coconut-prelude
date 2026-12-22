@@ -1,0 +1,13 @@
+"""
+Data.HashPSQ (the psqueues package): priority search queues for hashable keys, which are the
+same as Data.OrdPSQ's here.
+"""
+
+from prelude.Data.OrdPSQ import *  # NOQA (re-exported)
+import prelude.Data.OrdPSQ as _OrdPSQ
+
+HashPSQ = _OrdPSQ.OrdPSQ
+
+
+__all__ = ["HashPSQ"]
+__all__.extend(_OrdPSQ.__all__)  # NOQA (re-exported; pyright reads this form)

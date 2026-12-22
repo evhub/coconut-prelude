@@ -1,0 +1,173 @@
+"""
+Control.Concurrent.Extra (the extra package): locks, variables, barriers, and
+actions that run once, along with everything in Control.Concurrent.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure, seqM, void
+from prelude.base.io import IO
+from prelude.base.types import Either, Unit, Maybe, Just, nothing, either, error
+from prelude.Control.Concurrent import *  # NOQA (re-exported)
+import prelude.Control.Concurrent as _Concurrent
+from prelude.Control.Concurrent.MVar import (
+    MVar,
+    newMVar,
+    newEmptyMVar,
+    readMVar,
+    swapMVar,
+    withMVar,
+    modifyMVar,
+    modifyMVar_,
+    tryTakeMVar,
+    putMVar,
+    tryPutMVar,
+    tryReadMVar,
+)
+from prelude.Control.Exception import try_, throwIO, finally_, mask
+
+
+def withNumCapabilities[A](_: int, action: IO[A]) -> IO[A] =
+    """
+    withNumCapabilities :: Int -> IO a -> IO a
+    -- (Python has no such setting, so this just runs action)
+    """
+    action
+
+
+def once[A](action: IO[A]) -> IO[IO[A]] =
+    """
+    once :: IO a -> IO (IO a)
+    -- an action that runs action the first time, and then gives (or raises)
+    --  the same thing again
+    """
+    newMVar(nothing) `bind` (var => pure(modifyMVar(var, _remember$(action)) `bind` either$(throwIO, pure)))
+
+
+case def _remember:
+    type(action: IO[T.Any], m: Maybe[T.Any]) -> IO[(Maybe[Either]; Either)]
+    case(_, Just(result) as m) = IO(() => (m, result))
+    case(action, _) = try_(action) `bind` (result => pure((Just(result), result)))
+
+
+def onceFork[A](action: IO[A]) -> IO[IO[A]] =
+    """
+    onceFork :: IO a -> IO (IO a)
+    -- once, but it starts running action in another thread right away
+    """
+    once(action) `bind` (run => forkIO(void(try_(run))) `seqM` pure(run))
+
+
+# Locks:
+
+
+data Lock(var: MVar[Unit]):
+    """
+    data Lock
+    """
+
+
+#: newLock :: IO Lock
+newLock: IO[Lock] = newMVar(()) `bind` (var => IO(() => Lock(var)))
+
+
+def withLock[A](lock: Lock, action: IO[A]) -> IO[A] =
+    """
+    withLock :: Lock -> IO a -> IO a
+    -- only one of the actions using a lock runs at a time
+    """
+    withMVar(lock.var, const(action))
+
+
+def withLockTry[A](lock: Lock, action: IO[A]) -> IO[Maybe[A]] =
+    """
+    withLockTry :: Lock -> IO a -> IO (Maybe a)
+    -- withLock, but gives Nothing if something else has the lock
+    """
+    mask(restore => tryTakeMVar(lock.var) `bind` (m => (
+        (restore(action) `bind` (x => IO(() => Just(x)))) `finally_` putMVar(lock.var, ()) if m `isinstance` Just
+        else IO(() => nothing)
+    )))
+
+
+# Vars (MVars that are never empty):
+
+Var = MVar
+newVar = newMVar
+readVar = readMVar
+modifyVar = modifyMVar
+modifyVar_ = modifyMVar_  # (also extra's modifyVar_', since Python is strict)
+withVar = withMVar
+
+
+def writeVar[A](var: MVar[A], x: A) -> IO[Unit] =
+    """
+    writeVar :: Var a -> a -> IO ()
+    """
+    void(swapMVar(var, x))
+
+
+writeVar_ = writeVar
+
+
+# Barriers:
+
+
+data Barrier[A](var: MVar[A]):
+    """
+    newtype Barrier a = Barrier (Var a)
+    -- a value that's given once, and that any number of threads can wait for
+    """
+
+
+#: newBarrier :: IO (Barrier a)
+newBarrier: IO[Barrier[T.Any]] = newEmptyMVar `bind` (var => IO(() => Barrier(var)))
+
+
+def signalBarrier[A](barrier: Barrier[A], x: A) -> IO[Unit] =
+    """
+    signalBarrier :: Barrier a -> a -> IO ()
+    """
+    tryPutMVar(barrier.var, x) `bind` (ok => (
+        pure(()) if ok
+        else IO(() => error("Control.Concurrent.Extra.signalBarrier: the barrier has already been signaled"))
+    ))
+
+
+def waitBarrier[A](barrier: Barrier[A]) -> IO[A] =
+    """
+    waitBarrier :: Barrier a -> IO a
+    """
+    readMVar(barrier.var)
+
+
+def waitBarrierMaybe[A](barrier: Barrier[A]) -> IO[Maybe[A]] =
+    """
+    waitBarrierMaybe :: Barrier a -> IO (Maybe a)
+    """
+    tryReadMVar(barrier.var)
+
+
+__all__ = [
+    "withNumCapabilities",
+    "once",
+    "onceFork",
+    "Lock",
+    "newLock",
+    "withLock",
+    "withLockTry",
+    "Var",
+    "newVar",
+    "readVar",
+    "modifyVar",
+    "modifyVar_",
+    "withVar",
+    "writeVar",
+    "writeVar_",
+    "Barrier",
+    "newBarrier",
+    "signalBarrier",
+    "waitBarrier",
+    "waitBarrierMaybe",
+]
+__all__.extend(_Concurrent.__all__)  # NOQA (re-exported; pyright reads this form)

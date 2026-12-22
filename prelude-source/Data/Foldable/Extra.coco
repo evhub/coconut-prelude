@@ -1,0 +1,62 @@
+"""
+Data.Foldable.Extra (the extra package): more functions on Foldables, along with
+everything in Data.Foldable.
+"""
+
+import typing as T
+
+from prelude.Control.Monad.Extra import orM, andM, anyM, allM, findM, firstJustM  # NOQA (re-exported)
+from prelude.Data.Foldable import *  # NOQA (re-exported)
+import prelude.Data.Foldable as _Foldable
+from prelude.Data.List import compareLength as _compareLength
+
+#: sum' :: (Foldable f, Num a) => f a -> a
+sum_ = _Foldable.sum
+
+#: product' :: (Foldable f, Num a) => f a -> a
+product_ = _Foldable.product
+
+
+def notNull(xs: T.Any) -> bool =
+    """
+    notNull :: Foldable f => f a -> Bool
+    """
+    not null(xs)
+
+
+def sumOn_(key: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    sumOn' :: (Foldable f, Num b) => (a -> b) -> f a -> b
+    """
+    foldl_((total, x) => total + key(x), 0, xs)
+
+
+def productOn_(key: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    productOn' :: (Foldable f, Num b) => (a -> b) -> f a -> b
+    """
+    foldl_((total, x) => total * key(x), 1, xs)
+
+
+def compareLength(xs: T.Any, n: int) -> T.Any =
+    """
+    compareLength :: Foldable f => f a -> Int -> Ordering
+    """
+    _compareLength(toList(xs), n)
+
+
+__all__ = [
+    "orM",
+    "andM",
+    "anyM",
+    "allM",
+    "findM",
+    "firstJustM",
+    "sum_",
+    "product_",
+    "notNull",
+    "sumOn_",
+    "productOn_",
+    "compareLength",
+]
+__all__.extend(_Foldable.__all__)  # NOQA (re-exported; pyright reads this form)

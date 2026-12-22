@@ -1,0 +1,175 @@
+"""
+Data.Either.Validation (the either package): an Either that keeps every error.
+
+    def check(name, age) = liftA2(
+        Person,
+        validate(["no name"], bool, name),
+        validate(["too young"], (.>=18), age),
+    )
+    check("", 5) == Failure(["no name", "too young"])
+
+It's an Applicative that combines errors with mappend, so it can't also be
+a Monad: use andThen for a check that needs the result of another.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, mappend, mempty, pure
+from prelude.base.types import Either, Left, Right
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.Prism import prism
+from prelude.Control.Lens.Type import Iso, Prism
+from prelude.util import deriving
+
+
+union Validation[E, A]:
+    """
+    data Validation e a = Failure e | Success a
+    """
+    data Failure(e: E)
+    data Success(a: A)
+
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> Validation[T.Any, B] = Success(x)
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Validation[E, B]
+            case(Success(x), func) = Success(func(x))
+            case(Failure(e), _) = Failure(e)
+
+        case def __ap__:
+            type(self, other: Validation[E, T.Any]) -> Validation[E, T.Any]
+            case(Failure(e1), Failure(e2)) = Failure(e1 `mappend` e2)
+            case(Failure(e), _) = Failure(e)
+            case(_, Failure(e)) = Failure(e)
+            case(Success(f), Success(x)) = Success(T.cast(T.Any, f)(x))
+
+        case def __alt__:
+            type(self, other: Validation[E, A]) -> Validation[E, A]
+            case(Failure(e1), Failure(e2)) = Failure(e1 `mappend` e2)
+            case(Failure(_), other) = other
+            case(v, _) = v
+
+        def __mappend__(self, other: Validation[E, A]) -> Validation[E, A] = self.__alt__(other)
+
+        @staticmethod
+        def __mempty__() -> Validation[T.Any, T.Any] = Failure(mempty)
+
+        case def __bimap__[E2, B]:
+            type(self, f: E -> E2, g: A -> B) -> Validation[E2, B]
+            case(Failure(e), f, _) = Failure(f(e))
+            case(Success(x), _, g) = Success(g(x))
+
+        case def __toList__:
+            type(self) -> T.List[A]
+            case(Success(x)) = [x]
+            case(Failure(_)) = []
+
+        case def __traverse__:
+            type(self, func: T.Any -> T.Any) -> T.Any
+            case(Success(x), func) = func(x) |> fmap$(Success)
+            case(v, _) = pure(v)
+
+        case def __select__:
+            type(self, other: Validation[E, T.Any]) -> Validation[E, T.Any]
+            case(Failure(e), _) = Failure(e)
+            case(Success(Left(x)), other) = other.__fmap__(f => f(x))
+            case(Success(Right(x)), _) = Success(x)
+            case(Success(x), _):
+                raise TypeError(f"select: expected an Either, but got {x!r}")
+
+
+deriving("Ord", "Read")(Validation)
+
+
+case def validation[E, A, B]:
+    """
+    validation :: (e -> b) -> (a -> b) -> Validation e a -> b
+    """
+    type(f: E -> B, g: A -> B, v: Validation[E, A]) -> B
+    case(f, _, Failure(e)) = f(e)
+    case(_, g, Success(x)) = g(x)
+
+
+def validate[E, A](err: E, pred: A -> bool, x: A) -> Validation[E, A] =
+    """
+    validate :: e -> (a -> Bool) -> a -> Validation e a
+    -- x if it satisfies pred, and otherwise err (from the validation package)
+    """
+    Success(x) if pred(x) else Failure(err)
+
+
+case def andThen[E, A, B]:
+    """
+    andThen :: Validation e a -> (a -> Validation e b) -> Validation e b
+    -- like bind for Either: func is only called for a Success, so its errors
+    --  aren't combined with the ones before it
+    """
+    type(v: Validation[E, A], func: A -> Validation[E, B]) -> Validation[E, B]
+    case(Success(x), func) = func(x)
+    case(Failure(e), _) = Failure(e)
+
+
+case def eitherToValidation[E, A]:
+    """
+    eitherToValidation :: Either e a -> Validation e a
+    """
+    type(e: Either[E, A]) -> Validation[E, A]
+    case(Left(e)) = Failure(e)
+    case(Right(x)) = Success(x)
+
+
+case def validationToEither[E, A]:
+    """
+    validationToEither :: Validation e a -> Either e a
+    """
+    type(v: Validation[E, A]) -> Either[E, A]
+    case(Failure(e)) = Left(e)
+    case(Success(x)) = Right(x)
+
+
+#: _Success :: Prism (Validation c a) (Validation c b) a b
+_Success: Prism = prism(Success, v => Right(v.a) if v `isinstance` Success else Left(v))
+
+#: _Failure :: Prism (Validation a c) (Validation b c) a b
+_Failure: Prism = prism(Failure, v => Right(v.e) if v `isinstance` Failure else Left(v))
+
+#: _Validation :: Iso (Validation e a) (Validation g b) (Either e a) (Either g b)
+_Validation: Iso = iso(validationToEither, eitherToValidation)
+
+
+def _with_either(func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any =
+    validationToEither(func(eitherToValidation(x), eitherToValidation(y)))
+
+
+def vap(ef: Either, ex: Either) -> Either =
+    """
+    vap :: Semigroup m => Either m (a -> b) -> Either m a -> Either m b
+    -- <*> for Eithers, but combining the errors
+    """
+    _with_either((f, x) => f.__ap__(x), ef, ex)
+
+
+def ealt[E, A](v1: Validation[E, A], v2: Validation[E, A]) -> Validation[E, A] =
+    """
+    ealt :: Validation e a -> Validation e a -> Validation e a
+    """
+    v1.__alt__(v2)
+
+
+__all__ = [
+    "Failure",
+    "Success",
+    "Validation",
+    "validation",
+    "validate",
+    "andThen",
+    "eitherToValidation",
+    "validationToEither",
+    "_Success",
+    "_Failure",
+    "_Validation",
+    "vap",
+    "ealt",
+]

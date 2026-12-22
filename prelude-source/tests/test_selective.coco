@@ -1,0 +1,177 @@
+"""Tests for Control.Selective, Data.Either.Validation, and Witherable."""
+
+import typing as T
+
+from prelude import Just, nothing, mempty, Left, Right, IO, unIO, liftA2, traverse, pure, \fmap, sequenceA, foldMap
+from prelude.Control.Applicative import ZipList
+from prelude.Control.Lens import over, review, preview
+from prelude.Control.Monad.State import state, runState
+from prelude.Control.Selective import (
+    select,
+    branch,
+    ifS,
+    whenS,
+    apS,
+    fromMaybeS,
+    anyS,
+    allS,
+    orElse,
+    andAlso,
+    foldS,
+    whileS,
+    untilRight,
+    matchS,
+    matchM,
+    bindS,
+    casesEnum,
+    Over,
+    Under,
+    getOver,
+    getUnder,
+    operator <*?,
+    operator <||>,
+    operator <&&>,
+)
+from prelude.Control.Selective.Free import liftSelect, runSelect, foldSelect, getEffects, getNecessaryEffects, getPure
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Either.Validation import (
+    Validation,
+    Success,
+    Failure,
+    validation,
+    validate,
+    andThen,
+    eitherToValidation,
+    validationToEither,
+    vap,
+    ealt,
+    _Success,
+    _Failure,
+    _Validation,
+)
+from prelude.Data.Sequence import Seq
+from prelude.Text.Read import readMaybe
+import prelude.Witherable as W
+from prelude.Witherable import operator <$?>, operator <&?>
+
+
+def test_validation() -> None:
+    def check(name: str, age: int) -> Validation = liftA2(
+        (,), validate(["no name"], bool, name), validate(["too young"], (.>=18), age)
+    )
+    assert check("Ann", 20) == Success(("Ann", 20))
+    assert (check("", 20), check("", 5)) == (Failure(["no name"]), Failure(["no name", "too young"]))
+    odd = n => validate([n], x => x % 2 == 1, n)
+    assert (traverse(odd, [1, 2, 3, 4]), traverse(odd, [1, 3])) == (Failure([2, 4]), Success([1, 3]))
+    assert sequenceA([Success(1), Success(2)]) == Success([1, 2])
+    assert (validation(len, str, Failure("abc")), validation(len, str, Success(1))) == (3, "1")
+    assert Success(1) `andThen` (x => Failure([x])) == Failure([1])
+    assert (Failure([1]) `ealt` Failure([2]), Failure([1]) `ealt` Success(5)) == (Failure([1, 2]), Success(5))
+    assert (Left([1]) `vap` Left([2]), Right((.+1)) `vap` Right(1)) == (Left([1, 2]), Right(2))
+    assert (eitherToValidation(Left(1)), validationToEither(Success(1))) == (Failure(1), Right(1))
+    assert (over(_Success, (.+1), Success(1)), preview(_Failure, Failure(1)), review(_Success, 1)) == (
+        Success(2), Just(1), Success(1)
+    )
+    assert over(_Validation, const(Left(5)), Success(1)) == Failure(5)
+    assert (bimap(len, str, Failure("ab")), bimap(len, str, Success(1))) == (Failure(2), Success("1"))
+    assert (foldMap(x => [x], Success(1)), foldMap(x => [x], Failure(1)) == mempty) == ([1], True)
+    assert traverse(x => [x, x + 1], Success(1)) == [Success(1), Success(2)]
+    assert Failure(9) < Success(1)
+
+
+def test_selective() -> None:
+    assert (select(Just(Left(1)), Just((.+1))), select(Just(Right(1)), nothing)) == (Just(2), Just(1))
+    assert (select([Left(1), Right(5)], [(.+1), (.*10)])) == [2, 10, 5]
+    assert (Just(Left(1)) <*? Just((.+1)), apS(Just((.+1)), Just(1))) == (Just(2), Just(2))
+    assert (branch(Just(Left(1)), Just((.+1)), nothing), branch(Just(Right(1)), nothing, Just((.*7)))) == (
+        Just(2), Just(7)
+    )
+    assert (ifS(Just(True), Just(1), nothing), ifS(Just(False), nothing, Just(2)), ifS(nothing, Just(1), Just(1))) == (
+        Just(1), Just(2), nothing
+    )
+    done = []
+    note = x => IO(() => done.append(x))  # NOQA (recording the order of effects)
+    unIO(whenS(IO(() => True), note(1)))
+    unIO(whenS(IO(() => False), note(2)))
+    assert done == [1]
+    assert (fromMaybeS(Just(0), Just(nothing)), fromMaybeS(nothing, Just(Just(1)))) == (Just(0), Just(1))
+    assert ((Just(True) <||> nothing), (Just(False) <&&> nothing), (Just(True) <&&> Just(False))) == (
+        Just(True), Just(False), Just(False)
+    )
+    assert (anyS(x => Just(x > 1), [1, 2]), allS(x => Just(x > 1), [2, 1])) == (Just(True), Just(False))
+    assert (orElse(Just(Left("a")), Just(Left("b"))), orElse(Just(Right(1)), nothing)) == (
+        Just(Left("ab")), Just(Right(1))
+    )
+    assert (andAlso(Just(Right("a")), Just(Right("b"))), andAlso(Just(Left(1)), nothing)) == (
+        Just(Right("ab")), Just(Left(1))
+    )
+    assert foldS([Just(Right([1])), Just(Right([2]))]) == Just(Right([1, 2]))
+    tick = state(n => (n, n + 1))
+    assert runState(whileS(tick |> fmap$((.<5))), 0) == ((), 6)
+    assert runState(untilRight(tick |> fmap$(n => Left([n]) if n < 3 else Right(n))), 0) == (([0, 1, 2], 3), 4)
+
+
+def test_selective_applicatives() -> None:
+    both = ifS(ZipList([True, False]), ZipList([1, 2]), ZipList([10, 20]))
+    assert list(both.getZipList) == [1, 20]
+    assert select(Success(Right(1)), Failure(["skipped"])) == Success(1)
+    assert select(Success(Left(1)), Success((.+1))) == Success(2)
+    shape = ifS(Failure(["no shape"]), Failure(["no radius"]), Failure(["no width"]))
+    assert shape == Failure(["no shape"])
+    assert ifS(Success(True), Failure(["no radius"]), Failure(["no width"])) == Failure(["no radius"])
+
+
+def test_static_analysis() -> None:
+    assert ifS(Over(["ask"]), Over(["yes"]), Over(["no"])) == Over(["ask", "yes", "no"])
+    assert ifS(Under(["ask"]), Under(["yes"]), Under(["no"])) == Under(["ask"])
+    assert (getOver(Over(1)), getUnder(Under(1))) == (1, 1)
+    assert casesEnum(bool) == [False, True]
+    assert bindS(bool, Over(["a"]), x => Over([str(x)])) == Over(["a", "False", "True"])
+    assert bindS(bool, Just(True), x => Just(str(x))) == Just("True")
+    assert (matchS([1, 2], Just(2), x => Just(x * 10)), matchS([1], Just(2), x => Just(x))) == (
+        Just(Right(20)), Just(Left(2))
+    )
+    assert (matchM([1, 2], Just(2), x => Just(x * 10)), matchM([1], Just(2), x => Just(x))) == (
+        Just(Right(20)), Just(Left(2))
+    )
+
+
+def test_free() -> None:
+    program = ifS(liftSelect("sure?"), liftSelect("which?"), pure("never mind"))
+    assert (getEffects(program), getNecessaryEffects(program)) == (["sure?", "which?"], ["sure?"])
+    answers = {"sure?": True, "which?": "this"}
+    asked = []
+
+    def ask(question: str) -> IO[T.Any] = IO(() => (asked.append(question), answers[question])[1])  # NOQA (recording)
+
+    assert (unIO(runSelect(ask, program)), asked) == ("this", ["sure?", "which?"])
+    assert foldSelect(x => [len(x)], program) == [5, 6]
+    assert (getPure(program), getPure(liftSelect("a") `select` liftSelect("b"))) == (nothing, nothing)
+
+
+def test_witherable() -> None:
+    parse = readMaybe$(?, int)
+    assert W.mapMaybe(parse, ["1", "x", "2"]) == [1, 2]
+    assert W.mapMaybe(parse, {"a": "1", "b": "x"}) == {"a": 1}
+    assert (W.mapMaybe(parse, Just("x")), W.mapMaybe(parse, Just("1")), W.mapMaybe(parse, nothing)) == (
+        nothing, Just(1), nothing
+    )
+    assert (W.catMaybes((Just(1), nothing)), W.catMaybes(Seq(Just(1), nothing))) == ((1,), Seq(1))
+    assert (
+        (W.filter((.>1), Seq(1, 2)), W.filter((.>"a"), "abc"), W.filter((.>1), Just(1)), W.filter((.>1), {1, 2}))
+        == (Seq(2), "bc", nothing, {2})
+    )
+    assert (W.drain([1, 2]), W.drain({"a": 1})) == ([], {})
+    half = x => Just(Just(x // 2) if x % 2 == 0 else nothing) if x else nothing
+    assert (W.wither(half, [1, 2, 4]), W.wither(half, [1, 0]), W.wither(half, {"a": 2, "b": 1})) == (
+        Just([1, 2]), nothing, Just({"a": 1})
+    )
+    assert W.filterA(_ => [True, False], [1, 2]) == [[1, 2], [1], [2], []]
+    assert W.filterA(c => Just(c != "b"), "abc") == Just("ac")
+    assert (W.forMaybe([2], half), W.witherMap(sum, half, [2, 4])) == (Just([1]), Just(3))
+    assert (W.ordNub((1, 2, 1)), W.ordNubOn(len, ["a", "b", "cc"])) == ((1, 2), ["a", "cc"])
+    assert W.ifilter((i, _) => i % 2 == 0, "abc") == "ac"
+    assert W.imapMaybe((key, x) => Just(key * x) if x > 1 else nothing, {"a": 1, "b": 2}) == {"b": "bb"}
+    assert W.ifilterA((i, x) => Just(i < x), [0, 5]) == Just([5])
+    assert W.iwither((i, x) => Just(Just((i, x))), ["a"]) == Just([(0, "a")])
+    assert ((parse <$?> ["1", "x"]), (["1", "x"] <&?> parse)) == ([1], [1])

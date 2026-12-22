@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x18c0ca95
+
+# Compiled with Coconut version 3.4.0-post_dev13
+# This file was compiled from ../../../prelude-source/Control/Selective/Free.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Control.Selective.Free: computations made of effects that can be looked at
+before they're run.
+
+    data Ask(question: str)
+    ask = question => liftSelect(Ask(question))
+    program = ifS(ask("sure?"), ask("which one?"), pure(nothing))
+    getEffects(program) == [Ask("sure?"), Ask("which one?")]
+    getNecessaryEffects(program) == [Ask("sure?")]
+    runSelect(def (Ask(question)) => IO(() => input(question)), program)
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev13', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #13 (line in Coconut source)
+    import typing as T  #13 (line in Coconut source)
+else:  #13 (line in Coconut source)
+    try:  #13 (line in Coconut source)
+        T = _coconut.typing  #13 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #13 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
+
+from prelude.base.classes import fmap  #15 (line in Coconut source)
+from prelude.base.classes import ap  #15 (line in Coconut source)
+from prelude.base.classes import mempty  #15 (line in Coconut source)
+from prelude.base.classes import pure  #15 (line in Coconut source)
+from prelude.base.classes import Pure  #15 (line in Coconut source)
+from prelude.base.types import Maybe  #16 (line in Coconut source)
+from prelude.base.types import Just  #16 (line in Coconut source)
+from prelude.base.types import nothing  #16 (line in Coconut source)
+from prelude.Control.Selective import select  #17 (line in Coconut source)
+from prelude.Control.Selective import Over  #17 (line in Coconut source)
+from prelude.Control.Selective import Under  #17 (line in Coconut source)
+
+
+class Select(_coconut.typing.NamedTuple("Select", [("run", '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]')])):  #20 (line in Coconut source)
+    """
+    newtype Select f a = Select (forall g. Selective g => (forall x. f x -> g x) -> g a)
+    """  #23 (line in Coconut source)
+
+    __slots__ = ()  #20 (line in Coconut source)
+    _coconut_is_data = True  #20 (line in Coconut source)
+    __match_args__ = ('run',)  #20 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
+    def __eq__(self, other):  #20 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
+    def __hash__(self):  #20 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
+    if not TYPE_CHECKING:  #20 (line in Coconut source)
+        run: _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any]], T.Any]  #20 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (run,) = _coconut.data_field_getters(1)  #20 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
+
+    def __fmap__(self, func: _coconut.typing.Callable[[T.Any], T.Any]) -> Select:  #25 (line in Coconut source)
+        return Select(lambda k: (fmap)(func, self.run(k)))  #25 (line in Coconut source)
+
+
+    @staticmethod  #27 (line in Coconut source)
+    def __pure__(x: T.Any) -> Select:  #28 (line in Coconut source)
+        return Select(lambda _: pure(x))  #28 (line in Coconut source)
+
+
+    def __ap__(self, other: Select) -> Select:  #30 (line in Coconut source)
+        return Select(lambda k: (ap)(self.run(k), _run(other, k)))  #30 (line in Coconut source)
+
+
+    def __select__(self, other: Select) -> Select:  #32 (line in Coconut source)
+        return Select(lambda k: select(self.run(k), _run(other, k)))  #32 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run',))  #32 (line in Coconut source)
+
+@_coconut_tco  #35 (line in Coconut source)
+def _run(m: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #35 (line in Coconut source)
+# (m can also be a pure that hasn't met a Select yet)
+    if (isinstance)(m, Select):  #37 (line in Coconut source)
+        return _coconut_tail_call_of(m.run)(func)  #37 (line in Coconut source)
+    return m  #37 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #35 (line in Coconut source)
+
+
+def liftSelect(effect: T.Any) -> Select:  #40 (line in Coconut source)
+    """
+    liftSelect :: f a -> Select f a
+    """  #43 (line in Coconut source)
+    return Select(lambda k: k(effect))  #44 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftSelect)  #40 (line in Coconut source)
+
+
+@_coconut_tco  #47 (line in Coconut source)
+def runSelect(func: _coconut.typing.Callable[[T.Any], T.Any], m: Select) -> T.Any:  #47 (line in Coconut source)
+    """
+    runSelect :: Selective g => (forall x. f x -> g x) -> Select f a -> g a
+    -- the computation, with func giving what each effect does
+    """  #51 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(m, func)  #52 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runSelect)  #47 (line in Coconut source)
+
+
+@_coconut_tco  #55 (line in Coconut source)
+def foldSelect(func: _coconut.typing.Callable[[T.Any], T.Any], m: Select) -> T.Any:  #55 (line in Coconut source)
+    """
+    foldSelect :: Monoid m => (forall x. f x -> m) -> Select f a -> m
+    """  #58 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda r: mempty if (isinstance)(r, Pure) else r.getOver)))(_run(m, _coconut_base_compose(func, (Over, 0, False))))  #59 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldSelect)  #55 (line in Coconut source)
+
+
+@_coconut_tco  #62 (line in Coconut source)
+def getEffects(m: Select) -> T.List[T.Any]:  #62 (line in Coconut source)
+    """
+    getEffects :: Functor f => Select f a -> [f ()]
+    -- all the effects that a computation could have
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(_effects)(_run(m, lambda x: Over([x,])), ((lambda _coconut_obj: _coconut_obj.getOver) if TYPE_CHECKING else _coconut.operator.attrgetter("getOver")))  #67 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getEffects)  #62 (line in Coconut source)
+
+
+@_coconut_tco  #70 (line in Coconut source)
+def getNecessaryEffects(m: Select) -> T.List[T.Any]:  #70 (line in Coconut source)
+    """
+    getNecessaryEffects :: Functor f => Select f a -> [f ()]
+    -- the effects that a computation is sure to have
+    """  #74 (line in Coconut source)
+    return _coconut_tail_call_of(_effects)(_run(m, lambda x: Under([x,])), ((lambda _coconut_obj: _coconut_obj.getUnder) if TYPE_CHECKING else _coconut.operator.attrgetter("getUnder")))  #75 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getNecessaryEffects)  #70 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #78 (line in Coconut source)
+    def _effects(result: T.Any, get: _coconut.typing.Callable[[T.Any], T.Any]) -> T.List[T.Any]:  #78 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #78 (line in Coconut source)
+else:  #78 (line in Coconut source)
+    @_coconut_match_params('0 result, get', {"result": 'T.Any', "get": '_coconut.typing.Callable[[T.Any], T.Any]', "return": 'T.List[T.Any]'})  #78 (line in Coconut source)
+    def _effects(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #78 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #78 (line in Coconut source)
+
+        if TYPE_CHECKING:  #78 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #78 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #78 (line in Coconut source)
+        if not _coconut_match_check_0:  #81 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #81 (line in Coconut source)
+                if (isinstance)(_coconut_match_args[0], Pure):  #81 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #81 (line in Coconut source)
+                        _coconut_match_check_0 = True  #81 (line in Coconut source)
+            if _coconut_match_check_0:  #81 (line in Coconut source)
+
+                return []  #81 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #82 (line in Coconut source)
+            if TYPE_CHECKING:  #82 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #82 (line in Coconut source)
+                _coconut_match_set_name_result = _coconut_sentinel  #82 (line in Coconut source)
+                _coconut_match_set_name_get = _coconut_sentinel  #82 (line in Coconut source)
+                result = _coconut_sentinel  #82 (line in Coconut source)
+                get = _coconut_sentinel  #82 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("result" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("get" in _coconut_match_kwargs)):  #82 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("result")  #82 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("get")  #82 (line in Coconut source)
+                _coconut_match_set_name_result = _coconut_match_temp_0  #82 (line in Coconut source)
+                _coconut_match_set_name_get = _coconut_match_temp_1  #82 (line in Coconut source)
+                if not _coconut_match_kwargs:  #82 (line in Coconut source)
+                    _coconut_match_check_0 = True  #82 (line in Coconut source)
+            if _coconut_match_check_0:  #82 (line in Coconut source)
+                result = _coconut_match_set_name_result  #82 (line in Coconut source)
+                get = _coconut_match_set_name_get  #82 (line in Coconut source)
+
+                return list(get(result))  #82 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #78 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _effects:', _coconut_match_args)  #78 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #85 (line in Coconut source)
+def getPure(m: Select) -> Maybe[T.Any]:  #85 (line in Coconut source)
+    """
+    getPure :: Select f a -> Maybe a
+    -- the result of a computation, if no effects are needed for it
+    """  #89 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda r: Just(r.val) if (isinstance)(r, Pure) else r)))(_run(m, const(nothing)))  #90 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getPure)  #85 (line in Coconut source)
+
+
+__all__ = ["Select", "liftSelect", "runSelect", "foldSelect", "getEffects", "getNecessaryEffects", "getPure"]  #93 (line in Coconut source)

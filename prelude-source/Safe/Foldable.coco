@@ -1,0 +1,244 @@
+"""
+Safe.Foldable (the safe package): folds that need at least one element, without
+raising an error when there are none.
+
+Each has a version that gives a Maybe (minimumMay), one that takes a default
+(minimumDef), and one that takes a note for its error message (minimumNote).
+"""
+
+import typing as T
+
+from prelude.base.classes import mempty
+from prelude.base.enum import minBound, maxBound
+from prelude.base.foldable import foldl, foldr, foldl1, foldr1, find, maximumBy, minimumBy, toList
+from prelude.base.types import Maybe, Just, Nothing, nothing, compare, error
+from prelude.Data.Maybe import fromJust, fromMaybe
+
+
+def _def(may: (...) -> Maybe[T.Any]) -> (...) -> T.Any = (default, *args) => fromMaybe(default, may(*args))
+
+
+def _note(name: str, may: (...) -> Maybe[T.Any]) -> (...) -> T.Any = (note, *args) => _noted(name, note, may(*args))
+
+
+case def _noted:
+    type(name: str, note: str, m: Maybe[T.Any]) -> T.Any
+    case(_, _, Just(x)) = x
+    case(name, note, Nothing()) = error(f"{name}, {note}")
+
+
+def _nonempty(func: T.Any -> T.Any, xs: T.Any) -> Maybe[T.Any] =
+    # func on the elements, if there are any
+    Just(func(items)) if items else nothing where:
+        items = toList(xs)
+
+
+def foldl1May(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> Maybe[T.Any] =
+    """
+    foldl1May :: Foldable t => (a -> a -> a) -> t a -> Maybe a
+    """
+    _nonempty(foldl1$(func), xs)
+
+
+#: foldl1Def :: Foldable t => a -> (a -> a -> a) -> t a -> a
+foldl1Def = _def(foldl1May)
+
+#: foldl1Note :: Foldable t => String -> (a -> a -> a) -> t a -> a
+foldl1Note = _note("Safe.foldl1Note", foldl1May)
+
+
+# (Python is strict anyway)
+foldl1May_ = foldl1May
+foldl1Def_ = foldl1Def
+foldl1Note_ = foldl1Note
+
+
+def foldr1May(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> Maybe[T.Any] =
+    """
+    foldr1May :: Foldable t => (a -> a -> a) -> t a -> Maybe a
+    """
+    _nonempty(foldr1$(func), xs)
+
+
+#: foldr1Def :: Foldable t => a -> (a -> a -> a) -> t a -> a
+foldr1Def = _def(foldr1May)
+
+#: foldr1Note :: Foldable t => String -> (a -> a -> a) -> t a -> a
+foldr1Note = _note("Safe.foldr1Note", foldr1May)
+
+
+def minimumMay(xs: T.Any) -> Maybe[T.Any] =
+    """
+    minimumMay :: (Foldable t, Ord a) => t a -> Maybe a
+    """
+    minimumByMay(compare, xs)
+
+
+#: minimumDef :: (Foldable t, Ord a) => a -> t a -> a
+minimumDef = _def(minimumMay)
+
+#: minimumNote :: (Foldable t, Ord a) => String -> t a -> a
+minimumNote = _note("Safe.minimumNote", minimumMay)
+
+
+def minimumByMay(cmp: (T.Any, T.Any) -> T.Any, xs: T.Any) -> Maybe[T.Any] =
+    """
+    minimumByMay :: Foldable t => (a -> a -> Ordering) -> t a -> Maybe a
+    """
+    _nonempty(minimumBy$(cmp), xs)
+
+
+#: minimumByDef :: Foldable t => a -> (a -> a -> Ordering) -> t a -> a
+minimumByDef = _def(minimumByMay)
+
+#: minimumByNote :: Foldable t => String -> (a -> a -> Ordering) -> t a -> a
+minimumByNote = _note("Safe.minimumByNote", minimumByMay)
+
+
+def maximumMay(xs: T.Any) -> Maybe[T.Any] =
+    """
+    maximumMay :: (Foldable t, Ord a) => t a -> Maybe a
+    """
+    maximumByMay(compare, xs)
+
+
+#: maximumDef :: (Foldable t, Ord a) => a -> t a -> a
+maximumDef = _def(maximumMay)
+
+#: maximumNote :: (Foldable t, Ord a) => String -> t a -> a
+maximumNote = _note("Safe.maximumNote", maximumMay)
+
+
+def maximumByMay(cmp: (T.Any, T.Any) -> T.Any, xs: T.Any) -> Maybe[T.Any] =
+    """
+    maximumByMay :: Foldable t => (a -> a -> Ordering) -> t a -> Maybe a
+    """
+    _nonempty(maximumBy$(cmp), xs)
+
+
+#: maximumByDef :: Foldable t => a -> (a -> a -> Ordering) -> t a -> a
+maximumByDef = _def(maximumByMay)
+
+#: maximumByNote :: Foldable t => String -> (a -> a -> Ordering) -> t a -> a
+maximumByNote = _note("Safe.maximumByNote", maximumByMay)
+
+
+def minimumBound(bound: T.Any, xs: T.Any) -> T.Any =
+    """
+    minimumBound :: (Foldable t, Ord a) => a -> t a -> a
+    -- the smallest of bound and the elements
+    """
+    minimumBoundBy(bound, compare, xs)
+
+
+def minimumBoundBy(bound: T.Any, cmp: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    minimumBoundBy :: Foldable t => a -> (a -> a -> Ordering) -> t a -> a
+    """
+    minimumBy(cmp, [bound, *toList(xs)])
+
+
+def minimumBounded(xs: T.Any, tp: T.Any) -> T.Any =
+    """
+    minimumBounded :: (Foldable t, Ord a, Bounded a) => t a -> a
+    -- the smallest element, or maxBound if there aren't any (tp is the type
+    --  of the elements, which Haskell infers)
+    """
+    minimumBound(maxBound(tp), xs)
+
+
+def maximumBound(bound: T.Any, xs: T.Any) -> T.Any =
+    """
+    maximumBound :: (Foldable t, Ord a) => a -> t a -> a
+    -- the largest of bound and the elements
+    """
+    maximumBoundBy(bound, compare, xs)
+
+
+def maximumBoundBy(bound: T.Any, cmp: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    maximumBoundBy :: Foldable t => a -> (a -> a -> Ordering) -> t a -> a
+    """
+    maximumBy(cmp, [bound, *toList(xs)])
+
+
+def maximumBounded(xs: T.Any, tp: T.Any) -> T.Any =
+    """
+    maximumBounded :: (Foldable t, Ord a, Bounded a) => t a -> a
+    -- the largest element, or minBound if there aren't any (tp is the type
+    --  of the elements, which Haskell infers)
+    """
+    maximumBound(minBound(tp), xs)
+
+
+def findJust(pred: T.Any -> bool, xs: T.Any) -> T.Any =
+    """
+    findJust :: Foldable t => (a -> Bool) -> t a -> a
+    -- find, but an error if there's no such element
+    """
+    fromJust(find(pred, xs))
+
+
+#: findJustDef :: Foldable t => a -> (a -> Bool) -> t a -> a
+findJustDef = _def(find)
+
+#: findJustNote :: Foldable t => String -> (a -> Bool) -> t a -> a
+findJustNote = _note("Safe.findJustNote", find)
+
+
+def foldl1Safe(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    foldl1Safe :: (Monoid m, Foldable t) => (m -> m -> m) -> t m -> m
+    """
+    foldl(func, mempty, xs)
+
+
+def foldr1Safe(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    foldr1Safe :: (Monoid m, Foldable t) => (m -> m -> m) -> t m -> m
+    """
+    foldr(func, mempty, xs)
+
+
+def findJustSafe(pred: T.Any -> bool, xs: T.Any) -> T.Any =
+    """
+    findJustSafe :: (Monoid m, Foldable t) => (m -> Bool) -> t m -> m
+    """
+    findJustDef(mempty, pred, xs)
+
+
+__all__ = [
+    "foldl1May",
+    "foldl1Def",
+    "foldl1Note",
+    "foldl1May_",
+    "foldl1Def_",
+    "foldl1Note_",
+    "foldr1May",
+    "foldr1Def",
+    "foldr1Note",
+    "minimumMay",
+    "minimumDef",
+    "minimumNote",
+    "minimumByMay",
+    "minimumByDef",
+    "minimumByNote",
+    "maximumMay",
+    "maximumDef",
+    "maximumNote",
+    "maximumByMay",
+    "maximumByDef",
+    "maximumByNote",
+    "minimumBound",
+    "minimumBoundBy",
+    "minimumBounded",
+    "maximumBound",
+    "maximumBoundBy",
+    "maximumBounded",
+    "findJust",
+    "findJustDef",
+    "findJustNote",
+    "foldl1Safe",
+    "foldr1Safe",
+    "findJustSafe",
+]

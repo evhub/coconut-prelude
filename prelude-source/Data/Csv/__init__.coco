@@ -1,0 +1,659 @@
+"""
+Data.Csv: CSV files (the cassava package).
+
+Records convert to and from Python values by type, as cassava's instances (with
+Generic deriving) do:
+
+    import prelude.Data.Csv as C
+
+    data Person(name: str, age: int, email: Maybe[str])
+
+    people = [Person("Ada", 36, Just("ada@example.com")), Person("Alan", 41, nothing)]
+    text = C.encodeDefaultOrderedByName(people)
+    # b'name,age,email\\r\\nAda,36,ada@example.com\\r\\nAlan,41,\\r\\n'
+    C.decodeByName(Person, text) == Right((["name", "age", "email"], people))
+
+    type Row = (str; int)
+    C.decode(Row, C.NoHeader(), "a,1\\nb,2\\n") == Right([("a", 1), ("b", 2)])
+    C.decode(Row, C.NoHeader(), "a,1\\nb,x\\n")
+    # Left('conversion error in record 2: field 2: expected Int, got "x"')
+
+The type of a record can be a data type, a tuple, or a list (any number of
+fields of the same type), or, by name, a data type or a dict. The type of a
+field can be str, bytes, int, float, bool, a Maybe (nothing if the field is
+empty), an Either[str, A] (Left the field if it can't be converted), a newtype
+of any of those, or a union whose variants have no fields (as their names).
+
+To name a data type's columns differently, give deriveCSV some Options:
+
+    @C.deriveCSV(C.defaultOptions._replace(fieldLabelModifier=str.title))
+    data Person(name: str, age: int)
+
+To convert a type in another way, define __toField__ and a static
+__parseField__; __toRecord__ and __parseRecord__; or __toNamedRecord__,
+__parseNamedRecord__, and __headerOrder__, in the type or in an @instance for
+it. The __parse…__ methods give an Either.
+
+cassava's (.:) and (.=) can't be custom operators, so they're field and
+namedField.
+"""
+
+import csv as _csv
+import io as _io
+import typing as T
+import collections.abc as _abc
+
+from prelude.base.classes import \fmap, bind
+from prelude.base.instances import defines, method, instance
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, either
+from prelude.util import _union_variants, type_parts, field_types
+
+
+# Fields are strs, a Record is a list of them, and a NamedRecord is a dict.
+type Field = str
+type Name = str
+type Header = Name[]
+type Record = Field[]
+type NamedRecord = T.Mapping[Name, Field]
+
+
+union HeaderOption:
+    """
+    data HasHeader = HasHeader | NoHeader
+    -- whether decode should skip a header
+    """
+    data HasHeader()
+    data NoHeader()
+
+
+union Quoting:
+    """
+    data Quoting = QuoteNone | QuoteMinimal | QuoteAll
+    -- which fields to quote: QuoteMinimal quotes the ones that need it
+    """
+    data QuoteNone()
+    data QuoteMinimal()
+    data QuoteAll()
+
+
+data DecodeOptions(decDelimiter: str = ","):
+    """
+    data DecodeOptions = DecodeOptions {decDelimiter :: Word8}
+    """
+
+
+data EncodeOptions(
+    encDelimiter: str = ",",
+    encUseCrLf: bool = True,
+    encIncludeHeader: bool = True,
+    encQuoting: Quoting = QuoteMinimal(),
+):
+    """
+    data EncodeOptions = EncodeOptions {encDelimiter :: Word8, encUseCrLf :: Bool, ...}
+    """
+
+
+data Options(fieldLabelModifier: str -> str = ident):
+    """
+    data Options = Options {fieldLabelModifier :: String -> String}
+    -- how a data type's fields are named in a header
+    """
+
+
+#: defaultDecodeOptions :: DecodeOptions
+defaultDecodeOptions = DecodeOptions()
+
+#: defaultEncodeOptions :: EncodeOptions
+defaultEncodeOptions = EncodeOptions()
+
+#: defaultOptions :: Options
+defaultOptions = Options()
+
+
+data Only[A](fromOnly: A) from Wrapper:
+    """
+    newtype Only a = Only {fromOnly :: a}
+    -- a record with one field
+    """
+
+
+fromOnly = .fromOnly
+
+
+# Fields:
+
+
+case def toField:
+    """
+    toField :: ToField a => a -> Field
+    """
+    type(x: T.Any) -> str
+    case(x if x `defines` "__toField__") = method(x, "__toField__")()
+    case(x `isinstance` str) = str(x)
+    case(x `isinstance` bool) = "true" if x else "false"
+    case(x `isinstance` float) = repr(x)
+    case(x `isinstance` int) = str(x)
+    case(x `isinstance` (bytes, bytearray)) = x.decode(errors="surrogateescape")
+    case(None) = ""
+    case(Nothing()) = ""
+    case(Just(y)) = toField(y)
+    case(Left(l)) = toField(l)
+    case(Right(r)) = toField(r)
+    case(x `isinstance` Wrapper) = toField(x.unwrap())
+    case(x if x `hasattr` "_fields" and not x._fields) = type(x).__name__
+    case(x):
+        raise TypeError(f"no ToField instance for {type(x).__name__}")
+
+
+def parseField(tp: T.Any, s: str) -> Either[str, T.Any] =
+    """
+    parseField :: FromField a => Field -> Parser a
+    -- s as a tp, or an error message
+    """
+    _parse_field(origin, args, s) where:
+        origin, args = type_parts(tp)
+
+
+case def _parse_field:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], s: str) -> Either[str, T.Any]
+    case(origin, args, s if origin `defines` "__parseField__") = method(origin, "__parseField__")(s, *args)
+    case(origin, _, s if origin in (str, T.Any, object)) = Right(s)
+    case(==bytes, _, s) = Right(s.encode(errors="surrogateescape"))
+    case(==bool, _, s) = {"true": Right(True), "false": Right(False)}.get(s.strip().lower(), _expected("Bool", s))
+    case(origin, _, s if origin `_is_subclass` int) = _number(origin, "Int", s)
+    case(==float, _, s) = _number(float, "Double", s)
+    case(origin, _, "" if origin is Maybe or origin is Just) = Right(nothing)
+    case(origin, args, s if origin is Maybe or origin is Just) = parseField(_arg(args), s) |> fmap$(Just)
+    case(==T.Union, args, "" if type(None) in args) = Right(None)
+    case(==T.Union, args, s) = _first_that_fits([tp for tp in args if tp is not type(None)], s)
+    case(==Either, args, s) = Right(either(const(Left(s)), Right, parseField(_arg(args[1:]), s)))
+    case(origin, args, s if origin `_is_subclass` Wrapper) = parseField(_arg(_types(origin, args)), s) |> fmap$(origin)
+    case(origin, _, s if _is_enumeration(origin)) = (
+        {tp.__name__: Right(tp()) for tp in _variants(origin)}.get(s, _expected(origin.__name__, s))
+    )
+    case(origin, _, _):
+        raise TypeError(f"no FromField instance for {_type_name(origin)}")
+
+
+def _type_name(tp: T.Any) -> str = getattr(tp, "__name__", None) or repr(tp).replace("typing.", "")
+
+
+def _expected(name: str, s: str) -> Either = Left(f'expected {name}, got "{s}"')
+
+
+def _number(tp: T.Any, name: str, s: str) -> Either =
+    _expected(name, s) if parsed.error else Right(parsed.result) where:
+        parsed = safe_call(tp, s)
+
+
+def _arg(args: T.Any[]) -> T.Any = args[0] if args else T.Any
+
+
+def _is_subclass(origin: T.Any, cls: type) -> bool = origin `isinstance` type and origin `issubclass` cls
+
+
+def _types(cls: T.Any, args: T.Tuple[T.Any, ...]) -> T.List[T.Any] = field_types(cls, args).values() |> list
+
+
+def _variants(origin: T.Any) -> T.List[T.Any] =
+    list(_union_variants(origin)) or ([origin] if origin `hasattr` "_fields" else [])
+
+
+def _is_enumeration(origin: T.Any) -> bool =
+    origin `isinstance` type and bool(_variants(origin)) and all(not tp._fields for tp in _variants(origin))
+
+
+def _first_that_fits(tps: T.List[T.Any], s: str) -> Either =
+    next((r for r in results if r `isinstance` Right), results[-1]) where:
+        results = [parseField(tp, s) for tp in tps]
+
+
+# Records:
+
+
+def _collect(results: Either$[]) -> Either =
+    """Right of the list of the values, or the first Left."""
+    next((r for r in items if r `isinstance` Left), None) ?? Right([r.x for r in items]) where:
+        items = tuple(results)
+
+
+def _in(place: str, result: Either) -> Either = Left(f"{place}: {result.x}") if result `isinstance` Left else result
+
+
+case def toRecord:
+    """
+    toRecord :: ToRecord a => a -> Record
+    """
+    type(x: T.Any) -> T.List[str]
+    case(x if x `defines` "__toRecord__") = list(method(x, "__toRecord__")())
+    case(
+        x `isinstance` _abc.Iterable if not x `isinstance` (str, bytes, bytearray, _abc.Mapping)
+    ) = list(map(toField, x))
+    case(x):
+        raise TypeError(f"no ToRecord instance for {type(x).__name__}")
+
+
+def parseRecord(tp: T.Any, rec: Record) -> Either[str, T.Any] =
+    """
+    parseRecord :: FromRecord a => Record -> Parser a
+    """
+    _parse_record(origin, args, rec) where:
+        origin, args = type_parts(tp)
+
+
+case def _parse_record:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], rec: Record) -> Either[str, T.Any]
+    case(origin, args, rec if origin `defines` "__parseRecord__") = method(origin, "__parseRecord__")(rec, *args)
+    case(origin, _, rec if origin is T.Any or origin is object) = Right(list(rec))
+    case(==tuple, (tp, ==...), rec) = _parse_fields([tp] * len(rec), rec) |> fmap$(tuple)
+    case(==tuple, (), rec) = Right(tuple(rec))
+    case(==tuple, args, rec) = _parse_exactly("a tuple", list(args), rec) |> fmap$(tuple)
+    case(
+        origin, args, rec if origin in (list, _abc.Sequence, _abc.Iterable)
+    ) = _parse_fields([_arg(args)] * len(rec), rec)
+    case(origin, args, rec if origin `hasattr` "_fields") = (
+        _parse_exactly(origin.__name__, _types(origin, args), rec) |> fmap$(fields => origin(*fields))
+    )
+    case(origin, _, _):
+        raise TypeError(f"no FromRecord instance for {_type_name(origin)}")
+
+
+def _parse_exactly(name: str, tps: T.List[T.Any], rec: Record) -> Either =
+    (
+        _parse_fields(tps, rec) if len(tps) == len(rec)
+        else Left(f"cannot unpack {len(rec)} fields into {name} (which has {len(tps)}): {list(rec)!r}")
+    )
+
+
+def _parse_fields(tps: T.List[T.Any], rec: Record) -> Either =
+    _collect(_in(f"field {i}", parseField(tp, s)) for i, (tp, s) in enumerate(zip(tps, rec), 1))
+
+
+case def toNamedRecord:
+    """
+    toNamedRecord :: ToNamedRecord a => a -> NamedRecord
+    """
+    type(x: T.Any) -> NamedRecord
+    case(x if x `defines` "__toNamedRecord__") = method(x, "__toNamedRecord__")()
+    case(x `isinstance` _abc.Mapping) = {toField(key): toField(val) for key, val in x.items()}
+    case(x if x `hasattr` "_fields") = genericToNamedRecord(defaultOptions, x)
+    case(x):
+        raise TypeError(f"no ToNamedRecord instance for {type(x).__name__}")
+
+
+def parseNamedRecord(tp: T.Any, rec: NamedRecord) -> Either[str, T.Any] =
+    """
+    parseNamedRecord :: FromNamedRecord a => NamedRecord -> Parser a
+    """
+    _parse_named(origin, args, rec) where:
+        origin, args = type_parts(tp)
+
+
+case def _parse_named:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], rec: NamedRecord) -> Either[str, T.Any]
+    case(
+        origin, args, rec if origin `defines` "__parseNamedRecord__"
+    ) = method(origin, "__parseNamedRecord__")(rec, *args)
+    case(origin, _, rec if origin is T.Any or origin is object) = Right(dict(rec))
+    case(origin, args, rec if origin in (dict, _abc.Mapping)) = (
+        _collect(_in(f'field "{name}"', parseField(_arg(args[1:]), s)) for name, s in rec.items())
+        |> fmap$(vals => dict(zip(rec, vals)))
+    )
+    case(origin, args, rec if origin `hasattr` "_fields") = genericParseNamedRecord(
+        defaultOptions, origin[args] if args else origin, rec
+    )
+    case(origin, _, _):
+        raise TypeError(f"no FromNamedRecord instance for {_type_name(origin)}")
+
+
+case def headerOrder:
+    """
+    headerOrder :: DefaultOrdered a => a -> Header
+    -- the names of a data type's columns, given the type or a value
+    """
+    type(x: T.Any) -> T.List[str]
+    case(x if x `defines` "__headerOrder__") = list(method(x, "__headerOrder__")())
+    case(x if x `hasattr` "_fields") = genericHeaderOrder(defaultOptions, x)
+    case(x):
+        raise TypeError(f"no DefaultOrdered instance for {_type_name(x)}")
+
+
+def genericToRecord(_: Options, x: T.Any) -> T.List[str] =
+    """
+    genericToRecord :: (Generic a, GToRecord (Rep a) Field) => Options -> a -> Record
+    """
+    [toField(field) for field in x]
+
+
+def genericParseRecord(_: Options, tp: T.Any, rec: Record) -> Either[str, T.Any] =
+    """
+    genericParseRecord :: (Generic a, GFromRecord (Rep a)) => Options -> Record -> Parser a
+    """
+    parseRecord(tp, rec)
+
+
+def genericToNamedRecord(opts: Options, x: T.Any) -> NamedRecord =
+    """
+    genericToNamedRecord :: (Generic a, GToRecord (Rep a) (Name, Field)) => Options -> a -> NamedRecord
+    """
+    {opts.fieldLabelModifier(name): toField(getattr(x, name)) for name in x._fields}
+
+
+def genericParseNamedRecord(opts: Options, tp: T.Any, rec: NamedRecord) -> Either[str, T.Any] =
+    """
+    genericParseNamedRecord :: (Generic a, GFromNamedRecord (Rep a)) => Options -> NamedRecord -> Parser a
+    -- (a field that isn't there gets its default, if it has one)
+    """
+    _collect(
+        Right(origin._field_defaults[name]) if label not in rec and name in origin._field_defaults
+        else field(rec, label, tp2)
+        for name, label, tp2 in labels
+    ) |> fmap$(fields => origin(*fields)) where:
+        origin, args = type_parts(tp)
+        labels = [(name, opts.fieldLabelModifier(name), tp2) for name, tp2 in field_types(origin, args).items()]
+
+
+def genericHeaderOrder(opts: Options, x: T.Any) -> T.List[str] =
+    """
+    genericHeaderOrder :: (Generic a, GToNamedRecordHeader (Rep a)) => Options -> a -> Header
+    """
+    [opts.fieldLabelModifier(name) for name in x._fields]
+
+
+class _Deriver(T.Protocol):
+    """A decorator that returns the type it's given."""
+
+    def __call__[A](self, tp: A, /) -> A: ...
+
+
+def deriveCSV(opts: Options) -> _Deriver =
+    """
+    A decorator for a data type that names its columns as opts say, like
+        instance ToNamedRecord a where toNamedRecord = genericToNamedRecord opts
+        instance FromNamedRecord a where parseNamedRecord = genericParseNamedRecord opts
+        instance DefaultOrdered a where headerOrder = genericHeaderOrder opts
+    """
+    _derive_csv$(opts)
+
+
+def _derive_csv[A](opts: Options, tp: A) -> A:
+    @instance(tp)
+    class _Derived:
+        def __toNamedRecord__(self) -> NamedRecord = genericToNamedRecord(opts, self)
+
+        @classmethod
+        def __parseNamedRecord__(cls, rec: NamedRecord, *args: T.Any) -> Either =
+            genericParseNamedRecord(opts, T.cast(T.Any, cls)[args] if args else cls, rec)
+
+        @classmethod
+        def __headerOrder__(cls) -> T.List[str] = genericHeaderOrder(opts, cls)
+
+    return tp
+
+
+# Taking records apart, and building them:
+
+
+def index(rec: Record, i: int, tp: T.Any = str) -> Either[str, T.Any] =
+    """
+    (.!) :: FromField a => Record -> Int -> Parser a
+    -- the field at i, as a tp
+    """
+    _in(f"field {i + 1}", parseField(tp, rec[i])) if 0 <= i < len(rec) else Left(f"invalid field index {i}")
+
+
+unsafeIndex = index
+
+
+def field(rec: NamedRecord, name: str, tp: T.Any = str) -> Either[str, T.Any] =
+    """
+    (.:) :: FromField a => NamedRecord -> ByteString -> Parser a
+    -- the field with a name, as a tp
+    """
+    _in(f'field "{name}"', parseField(tp, rec[name])) if name in rec else Left(f'no field named "{name}"')
+
+
+lookup = field
+
+
+def record(fields: str$[]) -> T.List[str] =
+    """
+    record :: [ByteString] -> Record
+    """
+    list(fields)
+
+
+def namedField(name: str, x: T.Any) -> (str; str) =
+    """
+    (.=) :: ToField a => ByteString -> a -> (ByteString, ByteString)
+    """
+    (name, toField(x))
+
+
+def namedRecord(pairs: (str; str)$[]) -> NamedRecord =
+    """
+    namedRecord :: [(ByteString, ByteString)] -> NamedRecord
+    """
+    dict(pairs)
+
+
+def header(names: str$[]) -> T.List[str] =
+    """
+    header :: [ByteString] -> Header
+    """
+    list(names)
+
+
+def runParser(p: Either[str, T.Any]) -> Either[str, T.Any] =
+    """
+    runParser :: Parser a -> Either String a
+    -- (parsers are just Eithers here)
+    """
+    p
+
+
+# Decoding:
+
+
+def _text(s: str | bytes) -> str =
+    s if s `isinstance` str else bytes(s).decode("utf-8-sig", errors="surrogateescape")
+
+
+def _records(opts: DecodeOptions, lines: str$[]) -> Either[str, T.List[str]]$[]:
+    """The records in some lines, skipping blank ones, and ending with a Left if they're malformed."""
+    try:
+        yield from (Right(rec) for rec in _csv.reader(lines, delimiter=opts.decDelimiter, strict=True) if rec)
+    except _csv.Error as err:
+        yield Left(f"parse error: {err}")
+
+
+def _all_records(opts: DecodeOptions, s: str | bytes) -> Either[str, T.List[T.List[str]]] =
+    _collect(_records(opts, _io.StringIO(_text(s), newline="")))
+
+
+def _converted(parser: T.Any -> Either, i: int, rec: T.Any) -> Either = _in(
+    f"conversion error in record {i}", parser(rec)
+)
+
+
+def decode(tp: T.Any, hasHeader: HeaderOption, s: str | bytes) -> Either[str, T.List[T.Any]] =
+    """
+    decode :: FromRecord a => HasHeader -> ByteString -> Either String (Vector a)
+    -- s as a list of tps, skipping its header if it has one
+    """
+    decodeWith(defaultDecodeOptions, tp, hasHeader, s)
+
+
+def decodeWith(opts: DecodeOptions, tp: T.Any, hasHeader: HeaderOption, s: str | bytes) -> Either[str, T.List[T.Any]] =
+    """
+    decodeWith :: FromRecord a => DecodeOptions -> HasHeader -> ByteString -> Either String (Vector a)
+    """
+    decodeWithP(parseRecord$(tp), opts, hasHeader, s)
+
+
+def decodeWithP(
+    parser: T.List[str] -> Either[str, T.Any], opts: DecodeOptions, hasHeader: HeaderOption, s: str | bytes
+) -> Either[str, T.List[T.Any]] =
+    """
+    decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> ByteString -> Either String (Vector a)
+    """
+    _all_records(opts, s) `bind` (recs => _collect(starmap(_converted$(parser), enumerate(recs[skipped:], 1)))) where:
+        skipped = 0 if hasHeader `isinstance` NoHeader else 1
+
+
+def decodeByName(tp: T.Any, s: str | bytes) -> Either[str, (T.List[str]; T.List[T.Any])] =
+    """
+    decodeByName :: FromNamedRecord a => ByteString -> Either String (Header, Vector a)
+    -- s as its header and a list of tps
+    """
+    decodeByNameWith(defaultDecodeOptions, tp, s)
+
+
+def decodeByNameWith(
+    opts: DecodeOptions, tp: T.Any, s: str | bytes
+) -> Either[str, (T.List[str]; T.List[T.Any])] =
+    """
+    decodeByNameWith :: FromNamedRecord a => DecodeOptions -> ByteString -> Either String (Header, Vector a)
+    """
+    decodeByNameWithP(parseNamedRecord$(tp), opts, s)
+
+
+def decodeByNameWithP(
+    parser: NamedRecord -> Either[str, T.Any], opts: DecodeOptions, s: str | bytes
+) -> Either[str, (T.List[str]; T.List[T.Any])] =
+    """
+    decodeByNameWithP :: (NamedRecord -> Parser a) -> DecodeOptions -> ByteString -> Either String (Header, Vector a)
+    """
+    _all_records(opts, s) `bind` _with_header$(parser)
+
+
+case def _with_header:
+    type(parser: NamedRecord -> Either, recs: T.List[T.List[str]]) -> Either
+    case(_, []) = Left("parse error: there is no header")
+    case(parser, [names] + recs) = (
+        _collect(starmap(_converted$(parser), enumerate(map(rec => dict(zip(names, rec)), recs), 1)))
+        |> fmap$(rows => (names, rows))
+    )
+
+
+# Encoding:
+
+
+def _quoted(opts: EncodeOptions, s: str) -> str =
+    (
+        '"' + s.replace('"', '""') + '"'
+        if opts.encQuoting `isinstance` QuoteAll
+        or opts.encQuoting `isinstance` QuoteMinimal and any(c in s for c in ('"', "\n", "\r", opts.encDelimiter))
+        else s
+    )
+
+
+def _line(opts: EncodeOptions, rec: Record) -> str =
+    (
+        # (a blank line wouldn't be a record)
+        '""' if list(rec) == [""] and not opts.encQuoting `isinstance` QuoteNone
+        else opts.encDelimiter.join(_quoted(opts, s) for s in rec)
+    ) + ("\r\n" if opts.encUseCrLf else "\n")
+
+
+def encode(rows: T.Any$[]) -> bytes =
+    """
+    encode :: ToRecord a => [a] -> ByteString
+    """
+    encodeWith(defaultEncodeOptions, rows)
+
+
+def encodeWith(opts: EncodeOptions, rows: T.Any$[]) -> bytes =
+    """
+    encodeWith :: ToRecord a => EncodeOptions -> [a] -> ByteString
+    """
+    "".join(_line(opts, toRecord(row)) for row in rows).encode(errors="surrogateescape")
+
+
+def encodeByName(names: Header, rows: T.Any$[]) -> bytes =
+    """
+    encodeByName :: ToNamedRecord a => Header -> [a] -> ByteString
+    -- the columns of rows that names lists, in that order
+    """
+    encodeByNameWith(defaultEncodeOptions, names, rows)
+
+
+def encodeByNameWith(opts: EncodeOptions, names: Header, rows: T.Any$[]) -> bytes =
+    """
+    encodeByNameWith :: ToNamedRecord a => EncodeOptions -> Header -> [a] -> ByteString
+    """
+    "".join(first :: (_line(opts, _in_order(names, toNamedRecord(row))) for row in rows)).encode(errors="surrogateescape") where:
+        first = [_line(opts, names)] if opts.encIncludeHeader else []
+
+
+def _in_order(names: Header, rec: NamedRecord) -> T.List[str]:
+    missing = [name for name in names if name not in rec]
+    if missing:
+        raise KeyError(f"the header has fields that the record {dict(rec)!r} doesn't: {missing!r}")
+    return [rec[name] for name in names]
+
+
+def encodeDefaultOrderedByName(rows: T.Any$[], tp: T.Any = None) -> bytes =
+    """
+    encodeDefaultOrderedByName :: (DefaultOrdered a, ToNamedRecord a) => [a] -> ByteString
+    -- encodeByName, with the header from the type of the rows (without any
+    --  rows, there's only a header if tp says what their type is)
+    """
+    encodeDefaultOrderedByNameWith(defaultEncodeOptions, rows, tp)
+
+
+def encodeDefaultOrderedByNameWith(opts: EncodeOptions, rows: T.Any$[], tp: T.Any = None) -> bytes =
+    """
+    encodeDefaultOrderedByNameWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> [a] -> ByteString
+    """
+    encodeByNameWith(opts, headerOrder(type_parts(tp)[0] if tp is not None else items[0]), items) if items or tp is not None else b"" where:
+        items = list(rows)
+
+
+__all__ = [
+    "field",
+    "namedField",
+    "HeaderOption",
+    "Quoting",
+    "DecodeOptions",
+    "EncodeOptions",
+    "Options",
+    "defaultDecodeOptions",
+    "defaultEncodeOptions",
+    "defaultOptions",
+    "Only",
+    "fromOnly",
+    "toField",
+    "parseField",
+    "toRecord",
+    "parseRecord",
+    "toNamedRecord",
+    "parseNamedRecord",
+    "headerOrder",
+    "genericToRecord",
+    "genericParseRecord",
+    "genericToNamedRecord",
+    "genericParseNamedRecord",
+    "genericHeaderOrder",
+    "deriveCSV",
+    "index",
+    "unsafeIndex",
+    "lookup",
+    "record",
+    "namedRecord",
+    "header",
+    "runParser",
+    "decode",
+    "decodeWith",
+    "decodeWithP",
+    "decodeByName",
+    "decodeByNameWith",
+    "decodeByNameWithP",
+    "encode",
+    "encodeWith",
+    "encodeByName",
+    "encodeByNameWith",
+    "encodeDefaultOrderedByName",
+    "encodeDefaultOrderedByNameWith",
+]

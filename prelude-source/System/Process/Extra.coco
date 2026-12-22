@@ -1,0 +1,58 @@
+"""
+System.Process.Extra (the extra package): running shell commands, along with
+everything in System.Process.
+"""
+
+import typing as T
+import subprocess as _subprocess
+
+from prelude.base.classes import bind, pure
+from prelude.base.io import IO
+from prelude.base.types import Unit, error
+from prelude.System.Exit import ExitCode, ExitSuccess, ExitFailure
+from prelude.System.Process import *  # NOQA (re-exported)
+import prelude.System.Process as _Process
+
+
+def _check(command: str, code: ExitCode, result: T.Any) -> IO[T.Any] =
+    (
+        pure(result) if code `isinstance` ExitSuccess
+        else IO(() => error(f"Failed when running system command: {command}\n{code}"))
+    )
+
+
+def system_(command: str) -> IO[Unit] =
+    """
+    system_ :: String -> IO ()
+    -- system, but it raises an error if the command fails
+    """
+    system(command) `bind` (code => _check(command, code, ()))
+
+
+def systemOutput(command: str) -> IO[(ExitCode; str)] =
+    """
+    systemOutput :: String -> IO (ExitCode, String)
+    -- system, with what the command writes to stdout and stderr
+    """
+    IO(() => _run(command))
+
+
+def _run(command: str) -> (ExitCode; str) =
+    (ExitFailure(done.returncode) if done.returncode else ExitSuccess(), done.stdout) where:
+        done = _subprocess.run(command, shell=True, stdout=_subprocess.PIPE, stderr=_subprocess.STDOUT, text=True)
+
+
+def systemOutput_(command: str) -> IO[str] =
+    """
+    systemOutput_ :: String -> IO String
+    -- systemOutput, but it raises an error if the command fails
+    """
+    systemOutput(command) `bind` (def ((code, output)) => _check(command, code, output))
+
+
+__all__ = [
+    "system_",
+    "systemOutput",
+    "systemOutput_",
+]
+__all__.extend(_Process.__all__)  # NOQA (re-exported; pyright reads this form)

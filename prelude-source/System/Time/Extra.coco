@@ -1,0 +1,72 @@
+"""
+System.Time.Extra (the extra package): sleeping, timing, and timeouts, in seconds.
+"""
+
+import typing as T
+import time as _time
+
+from prelude.base.classes import \fmap, bind, liftIO, pure
+from prelude.base.io import IO
+from prelude.base.types import Unit, Maybe, nothing
+from prelude.Control.Concurrent import threadDelay
+from prelude.Numeric.Extra import showDP
+import prelude.System.Timeout as _Timeout
+
+#: type Seconds = Double
+Seconds = float
+
+
+def sleep(seconds: float) -> IO[Unit] =
+    """
+    sleep :: Seconds -> IO ()
+    """
+    threadDelay(round(seconds * 10**6))
+
+
+def timeout[A](seconds: float, action: IO[A]) -> IO[Maybe[A]] =
+    """
+    timeout :: Seconds -> IO a -> IO (Maybe a)
+    -- Nothing if action takes longer than that
+    """
+    _Timeout.timeout(max(round(seconds * 10**6), 1), action) if seconds > 0 else IO(() => nothing)
+
+
+def showDuration(seconds: float) -> str =
+    """
+    showDuration :: Seconds -> String
+    -- showDuration(3.435) == "3.44s", showDuration(623.8) == "10m24s"
+    """
+    (
+        parts(seconds / 60, "h", "m") if seconds >= 3600
+        else parts(seconds, "m", "s") if seconds >= 60
+        else showDP(2, seconds) + "s"
+    ) where:
+        def parts(x: float, big: str, small: str) -> str =
+            f"{total // 60}{big}{total % 60:02}{small}" where:
+                total = round(x)
+
+
+#: offsetTime :: IO (IO Seconds)
+#: -- run it once to start, and then run what it gives to get the time since then
+offsetTime: IO[IO[float]] = IO(_time.monotonic) |> fmap$(start => IO(() => _time.monotonic() - start))
+
+offsetTimeIncrease = offsetTime
+
+
+def duration(action: T.Any) -> T.Any =
+    """
+    duration :: MonadIO m => m a -> m (Seconds, a)
+    -- how long action takes, with its result
+    """
+    liftIO(offsetTime) `bind` (time => action `bind` (x => liftIO(time) `bind` (t => pure((t, x)))))
+
+
+__all__ = [
+    "Seconds",
+    "sleep",
+    "timeout",
+    "showDuration",
+    "offsetTime",
+    "offsetTimeIncrease",
+    "duration",
+]

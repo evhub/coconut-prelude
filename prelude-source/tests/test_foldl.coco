@@ -1,0 +1,116 @@
+"""Tests for Control.Foldl."""
+
+import math
+import typing as T
+
+from prelude import Just, nothing, Left, Right, IO, unIO, liftA2, compare, \fmap, mappend
+from prelude.base.classes import mempty
+from prelude.Control.Comonad import extract, duplicate
+import prelude.Control.Foldl as L
+from prelude.Control.Lens import _Just, traversed, _2
+from prelude.Control.Monad.State import modify, runState, evalStateT
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Monoid import Sum
+from prelude.Pipes import each
+import prelude.Pipes.Prelude as P
+
+
+def test_folds() -> None:
+    xs = [3, 1, 4, 1, 5]
+    results: T.Any = [
+        (L.sum, 14), (L.product, 60), (L.length, 5), (L.null, False), (L.mean, 2.8), (L.head, Just(3)),
+        (L.last, Just(5)), (L.lastDef(0), 5), (L.lastN(2), [1, 5]), (L.maximum, Just(5)), (L.minimum, Just(1)),
+        (L.elem(4), True), (L.notElem(4), False), (L.find((.>3)), Just(4)), (L.findIndex((.>3)), Just(2)),
+        (L.elemIndex(9), nothing), (L.index(1), Just(1)), (L.index(9), nothing), (L.list, xs), (L.revList, xs[::-1]),
+        (L.nub, [3, 1, 4, 5]), (L.eqNub, [3, 1, 4, 5]), (L.set, frozenset(xs)), (L.vector, tuple(xs)),
+        (L.all((.>0)), True), (L.any((.>9)), False), (L.maximumBy(compare), Just(5)), (L.minimumBy(compare), Just(1)),
+        (L.premap(str, L.mconcat), "31415"), (L.foldMap(Sum, .getSum), 14),
+    ]
+    assert [L.fold(f, xs) for f, _ in results] == [expected for _, expected in results]
+    some: T.Any = (L.sum, L.length, L.null, L.head, L.mean, L.variance, L.lastN(3))
+    assert [L.fold(f, []) for f in some] == [0, 0, True, nothing, 0, 0, []]
+    assert (L.fold(L.and_, [True, False]), L.fold(L.or_, [True, False])) == (False, True)
+    assert (L.fold(L.variance, [1, 2, 3, 4]), L.fold(L.std, [2, 4])) == (1.25, 1.0)
+    assert math.isclose(L.fold(L.variance, [10**9 + n for n in range(4)]), 1.25)
+    assert L.fold(L.eqNub, [[1], [2], [1]]) == [[1], [2]]
+
+
+def test_applicative() -> None:
+    assert L.fold(L.sum / L.length, iter([1, 2, 3, 4])) == 2.5
+    assert L.fold(liftA2((,), L.minimum, L.maximum), [2, 1, 3]) == (Just(1), Just(3))
+    assert L.fold(2 * L.sum + 1 - L.length, [5, 5]) == 19
+    assert L.fold(L.sum |> fmap$(str), [1, 2]) == "3"
+    assert L.fold(L.list `mappend` L.revList, [1, 2]) == [1, 2, 2, 1]
+    assert L.fold(L.premap(Sum, L.mconcat) `mappend` mempty, [1, 2]) == Sum(3)
+    assert (extract(L.sum), L.fold(L.fold(duplicate(L.sum), [1, 2]), [3])) == (0, 6)
+    assert L.fold(-L.sum, [1, 2]) == -3
+    n = 100000
+    assert L.fold(L.sum / L.length, range(n)) == (n - 1) / 2
+
+
+def test_keys() -> None:
+    pairs = [("a", 1), ("b", 2), ("b", 20), ("a", 10)]
+    assert L.fold(L.foldByKeyMap(L.sum), pairs) == {"a": 11, "b": 22}
+    assert L.fold(L.groupBy(len, L.list), ["a", "bb", "c"]) == {1: ["a", "c"], 2: ["bb"]}
+    assert (L.fold(L.map, pairs), L.fold(L.lookup("b"), pairs)) == ({"a": 10, "b": 20}, Just(2))
+
+
+def test_scans() -> None:
+    assert list(L.scan(L.length, "abc")) == [0, 1, 2, 3]
+    assert (L.prescan(L.sum, [1, 2, 3]), L.postscan(L.sum, (1, 2, 3))) == ([0, 1, 3], (1, 3, 6))
+    assert L.postscan(L.sum, {"a": 1, "b": 2}) == {"a": 1, "b": 3}
+    assert list(L.scan(L.sum, count(1))$[:4]) == [0, 1, 3, 6]
+
+
+def test_changing_input() -> None:
+    assert L.fold(L.premap(len, L.sum), ["a", "bb"]) == 3
+    assert L.fold(L.prefilter((.>5), L.sum), range(11)) == 40
+    assert L.fold(L.predropWhile((.>5), L.sum), [10, 9, 5, 9]) == 14
+    assert (L.fold(L.drop(3, L.sum), [10, 20, 30, 1, 2, 3]), L.fold(L.drop(10, L.sum), [1])) == (6, 0)
+    assert L.fold(L.either(L.sum, L.mconcat), [Left(1), Right("a"), Left(2), Right("b")]) == (3, "ab")
+    assert L.fold(L.nest(L.sum), [Just(1), Just(2)]) == Just(3)
+    assert (L.fold(L.nest(L.sum), [Just(1), nothing]), L.fold(L.nest(L.sum), [[1, 2], [10, 20]])) == (
+        nothing, [11, 21, 12, 22]
+    )
+    assert L.fold(L.handles(_Just, L.sum), [Just(1), nothing, Just(2)]) == 3
+    assert L.fold(L.handles(traversed .. traversed, L.sum), [[nothing, Just(2)], [Just(13), nothing]]) == 15
+    assert L.fold(L.handles(L.filtered(n => n % 2 == 0), L.sum), range(1, 11)) == 30
+    assert L.foldOver(traversed .. _2, L.list, [(1, "a"), (2, "b")]) == ["a", "b"]
+
+
+def test_foldM() -> None:
+    logged = []
+    log = x => IO(() => logged.append(x))  # NOQA (recording the order of effects)
+    assert unIO(L.foldM(L.mapM_(log), [1, 2])) == ()
+    assert unIO(L.foldM(liftA2((,), L.generalize(L.sum), L.mapM_(log)), [3, 4])) == (7, ())
+    assert logged == [1, 2, 3, 4]
+    halve = x => Just(x // 2) if x % 2 == 0 else nothing
+    halves = L.premapM(halve, L.generalize(L.sum))
+    assert (L.foldM(halves, [2, 4]), L.foldM(halves, [2, 3])) == (Just(3), nothing)
+    assert L.foldM(L.postmapM(halve, L.generalize(L.sum)), [2, 4]) == Just(3)
+    assert L.foldM(L.prefilterM(x => Just(x > 2), L.generalize(L.sum)), [2, 4]) == Just(4)
+    assert L.foldM(L.sink(x => Just([x])), [1, 2]) == Just([1, 2])
+    assert L.foldM(L.dropM(1, L.sink(x => Just([x]))), [1, 2]) == Just([2])
+    assert L.foldM(L.eitherM(L.sink(x => Just([x])), L.sink(x => Just(x))), [Left(1), Right("a")]) == Just(([1], "a"))
+    assert L.fold(L.simplify(L.generalize(L.sum)), [1, 2]) == 3
+    assert L.fold(L.simplify(L.sink(x => Identity([x]))), [1, 2]) == [1, 2]
+    assert L.foldM(L.hoists(m => [*m, *m], L.sink(x => [[x]])), [1]) != nothing
+    assert L.foldOverM(traversed, L.sink(x => Just([x])), [1, 2]) == Just([1, 2])
+    assert L.foldM(L.handlesM(_Just, L.sink(x => Just([x]))), [Just(1), nothing]) == Just([1])
+    assert runState(L.foldM(L.mapM_(x => modify((.+x))), [1, 2, 3]), 0) == ((), 6)
+    assert unIO(evalStateT(L.foldM(L.lifts(L.mapM_(log)), [5]), 0)) == ()
+    assert unIO(unIO(L.foldM(L.duplicateM(L.sink(x => IO(() => [x]))), [1])) |> (f => L.foldM(f, [2]))) == [1, 2]
+
+
+def test_random() -> None:
+    assert unIO(L.foldM(L.random, [])) == nothing
+    assert all(unIO(L.foldM(L.random, "abc")).x in "abc" for _ in range(20))
+    chosen = unIO(L.foldM(L.randomN(3), range(100)))
+    assert len(set(chosen.x)) == 3 and unIO(L.foldM(L.randomN(3), [1])) == nothing
+
+
+def test_purely() -> None:
+    assert L.purely((step, begin, done) => done(reduce(step, [1, 2], begin)), L.sum) == 3
+    assert L.purely_((step, begin) => reduce(step, [1, 2], begin), L.sum / L.length) == 1.5
+    summed: T.Any = L.purely((step, begin, done) => P.fold$(step, begin, done), L.sum / L.length)
+    assert unIO(summed(each([1, 2, 3, 4]))) == 2.5

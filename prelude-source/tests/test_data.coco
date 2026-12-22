@@ -27,7 +27,8 @@ from prelude.Data.Bits import operator .&., operator .|.
 from prelude.Data.Complex import mkComplex, magnitude, realPart, imagPart, conjugate, mkPolar, polar
 from prelude.Data.IORef import newIORef, readIORef, modifyIORef, writeIORef, atomicModifyIORef
 from prelude.Data.Void import absurd
-from prelude.Data.Traversable import forA, mapAccumL
+from prelude.Data.Tree import Node
+from prelude.Data.Traversable import forA, mapAccumL, mapAccumR
 from prelude.base.io import unIO
 from prelude import operator >>>=, operator >>>, operator <*>, operator <>
 
@@ -207,3 +208,11 @@ def test_Void() -> None:
 def test_Traversable() -> None:
     assert forA([1, 2], x => Just(x)) == Just([1, 2])
     assert mapAccumL((acc, x) => (acc + x, acc * x), 0, [1, 2, 3]) == (6, [0, 2, 9])
+    count_up = (i, x) => (i + 1, (i, x))
+    assert mapAccumL(count_up, 0, Node("a", [Node("b"), Node("c")])) == (
+        3, T.cast(T.Any, Node)((0, "a"), [Node((1, "b")), Node((2, "c"))])
+    )
+    assert mapAccumR(count_up, 0, {"a": 1, "b": 2}) == (2, {"a": (1, 1), "b": (0, 2)})
+    assert (mapAccumL(count_up, 0, Just("x")), mapAccumR(count_up, 0, (5, 6))) == (
+        (1, Just((0, "x"))), (2, ((1, 5), (0, 6)))
+    )

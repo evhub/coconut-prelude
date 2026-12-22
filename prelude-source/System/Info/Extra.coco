@@ -1,0 +1,20 @@
+"""
+System.Info.Extra (the extra package): everything in System.Info, and which kind
+of system it is.
+"""
+
+from prelude.System.Info import *  # NOQA (re-exported)
+import prelude.System.Info as _Info
+
+#: isWindows :: Bool
+isWindows: bool = _Info.os == "mingw32"
+
+#: isMac :: Bool
+isMac: bool = _Info.os == "darwin"
+
+
+__all__ = [
+    "isWindows",
+    "isMac",
+]
+__all__.extend(_Info.__all__)  # NOQA (re-exported; pyright reads this form)

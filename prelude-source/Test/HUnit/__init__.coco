@@ -1,0 +1,438 @@
+"""
+Test.HUnit (the HUnit package): unit tests as values.
+
+    tests = TestList([
+        TestLabel("addition", 1 + 1 ~?= 2),
+        TestLabel("reading", TestCase(readFile("x") `bind` (s => s @?= "hello"))),
+    ])
+    runTestTT(tests)    # Cases: 2  Tried: 2  Errors: 0  Failures: 0
+
+An Assertion is an IO action that raises an HUnitFailure (which is an
+AssertionError, so that these work inside pytest and unittest too) if it fails.
+
+HUnit's (~:) can't be a custom operator, since those can't have colons, so it's
+label: label("name", t) makes a Test out of t, as test does, and names it.
+"""
+
+import sys as _sys
+import typing as T
+import collections.abc as _abc
+
+from prelude.base.classes import asTypeOf, bind, pure
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Unit, Left
+from prelude.Control.Exception import SomeAsyncException, throwIO, try_
+from prelude.Data.Foldable import foldlM, mapM_
+from prelude.System.Exit import exitFailure, exitSuccess
+
+
+class HUnitFailure(AssertionError):
+    """
+    data HUnitFailure = HUnitFailure (Maybe SrcLoc) FailureReason
+    """
+
+
+type Assertion = IO[Unit]
+
+
+# Assertions:
+
+
+def assertFailure(msg: str) -> IO[T.Any] =
+    """
+    assertFailure :: String -> IO a
+    """
+    IO(() => _fail(msg))
+
+
+def _fail(msg: str) -> T.NoReturn:
+    raise HUnitFailure(msg)
+
+
+def assertBool(msg: str, cond: bool) -> Assertion =
+    """
+    assertBool :: String -> Bool -> Assertion
+    -- fails with msg if cond is False
+    """
+    pure(()) if cond else assertFailure(msg)
+
+
+def assertString(msg: str) -> Assertion =
+    """
+    assertString :: String -> Assertion
+    -- fails with msg if it isn't empty
+    """
+    assertBool(msg, msg == "")
+
+
+def assertEqual(preface: str, expected: T.Any, actual: T.Any) -> Assertion =
+    """
+    assertEqual :: (Eq a, Show a) => String -> a -> a -> Assertion
+    """
+    assertBool(f"{preface}\nexpected: {_shown(expected)}\n but got: {_shown(actual)}".lstrip("\n"), actual == expected)
+
+
+def _shown(x: T.Any) -> str =
+    T.cast(str, repr(x) if shown.error else shown.result) where:
+        shown = safe_call(show, x)
+
+
+case def assertionPredicate:
+    """
+    assertionPredicate :: AssertionPredicable t => t -> IO Bool
+    """
+    type(cond: T.Any) -> IO[bool]
+    case(cond `isinstance` IO) = cond `bind` assertionPredicate
+    case(cond) = pure(bool(cond)) `asTypeOf` _none
+
+
+_none: IO[T.Any] = IO(() => None)
+
+
+case def assert_:
+    """
+    assert :: Assertable t => t -> Assertion
+    -- t can be (), a bool, a message (which passes if it's empty), a list of
+    --  those, or an action that gives one of them
+    """
+    type(t: T.Any) -> Assertion
+    case(t `isinstance` str) = assertString(t) `asTypeOf` _none
+    case(()) = pure(()) `asTypeOf` _none
+    case(t `isinstance` IO) = t `bind` assert_
+    case(t `isinstance` list) = mapM_(assert_, t) `asTypeOf` _none
+    case(t) = assertBool("", bool(t)) `asTypeOf` _none
+
+
+# Tests:
+
+
+union Test:
+    """
+    data Test = TestCase Assertion | TestList [Test] | TestLabel String Test
+    """
+    data TestCase(assertion: Assertion)
+    data TestList(tests: T.List[Test])
+    data TestLabel(name: str, test: Test)
+    with:
+        # (so that pytest doesn't try to collect these)
+        __test__ = False
+
+
+case def test:
+    """
+    test :: Testable t => t -> Test
+    -- a Test from a Test, an assertion, or a list of them
+    """
+    type(t: T.Any) -> Test
+    case(t `isinstance` Test) = t
+    case(t `isinstance` _abc.Iterable if not t `isinstance` (str, tuple)) = TestList(list(map(test, t)))
+    case(t) = TestCase(assert_(t))
+
+
+def label(name: str, t: T.Any) -> Test =
+    """
+    (~:) :: Testable t => String -> t -> Test
+    """
+    TestLabel(name, test(t))
+
+
+operator @=?
+operator @?=
+operator @?
+operator ~=?
+operator ~?=
+operator ~?
+
+
+def (expected: T.Any) @=? (actual: T.Any) -> Assertion =
+    """
+    (@=?) :: (Eq a, Show a) => a -> a -> Assertion
+    """
+    assertEqual("", expected, actual)
+
+
+def (actual: T.Any) @?= (expected: T.Any) -> Assertion =
+    """
+    (@?=) :: (Eq a, Show a) => a -> a -> Assertion
+    """
+    assertEqual("", expected, actual)
+
+
+def (cond: T.Any) @? (msg: str) -> Assertion =
+    """
+    (@?) :: AssertionPredicable t => t -> String -> Assertion
+    """
+    assertionPredicate(cond) `bind` assertBool$(msg)
+
+
+def (expected: T.Any) ~=? (actual: T.Any) -> Test =
+    """
+    (~=?) :: (Eq a, Show a) => a -> a -> Test
+    """
+    TestCase(assertEqual("", expected, actual))
+
+
+def (actual: T.Any) ~?= (expected: T.Any) -> Test =
+    """
+    (~?=) :: (Eq a, Show a) => a -> a -> Test
+    """
+    TestCase(assertEqual("", expected, actual))
+
+
+def (cond: T.Any) ~? (msg: str) -> Test =
+    """
+    (~?) :: AssertionPredicable t => t -> String -> Test
+    """
+    TestCase(cond @? msg)
+
+
+case def testCaseCount:
+    """
+    testCaseCount :: Test -> Int
+    """
+    type(t: Test) -> int
+    case(TestCase(_)) = 1
+    case(TestList(ts)) = sum(map(testCaseCount, ts))
+    case(TestLabel(_, t)) = testCaseCount(t)
+
+
+union Node:
+    """
+    data Node = ListItem Int | Label String
+    -- a step of the way to a test case
+    """
+    data ListItem(index: int)
+    data Label(name: str)
+
+
+# (the innermost step comes first)
+type Path = T.Tuple[Node, ...]
+
+
+def testCasePaths(t: Test) -> T.List[Path] =
+    """
+    testCasePaths :: Test -> [Path]
+    """
+    [path for path, _ in _cases((), t)]
+
+
+case def _cases:
+    # (the test cases in a test, with their paths)
+    type(path: Path, t: Test) -> T.List[(Path; Assertion)]
+    case(path, TestCase(assertion)) = [(path, assertion)]
+    case(path, TestLabel(name, t)) = _cases((Label(name), *path), t)
+    case(path, TestList(ts)) = [found for i, t in enumerate(ts) for found in _cases((ListItem(i), *path), t)]
+
+
+def showPath(path: Path) -> str =
+    """
+    showPath :: Path -> String
+    -- its steps, starting with the outermost, separated by colons
+    """
+    ":".join(map(_show_node, reversed(path)))
+
+
+case def _show_node:
+    type(node: Node) -> str
+    case(ListItem(i)) = str(i)
+    case(Label(name)) = show(name) if ":" in name or show(name) != f'"{name}"' else name
+
+
+# Running tests:
+
+
+data Counts(cases: int, tried: int, errors: int, failures: int):
+    """
+    data Counts = Counts {cases, tried, errors, failures :: Int}
+    """
+
+
+data State(path: Path, counts: Counts):
+    """
+    data State = State {path :: Path, counts :: Counts}
+    """
+
+
+def showCounts(done: Counts) -> str =
+    """
+    showCounts :: Counts -> String
+    """
+    f"Cases: {done.cases}  Tried: {done.tried}  Errors: {done.errors}  Failures: {done.failures}"
+
+
+union Result:
+    """
+    data Result = Success | Failure (Maybe SrcLoc) String | Error (Maybe SrcLoc) String
+    """
+    data Success()
+    data Failure(msg: str)
+    data Error(msg: str)
+
+
+def performTestCase(assertion: Assertion) -> IO[Result] =
+    """
+    performTestCase :: Assertion -> IO Result
+    -- (an asynchronous exception, such as KeyboardInterrupt, isn't caught)
+    """
+    try_(assertion) `bind` (result => _judged(result.x) if result `isinstance` Left else IO(Success))
+
+
+case def _judged:
+    type(exc: BaseException) -> IO[Result]
+    case(exc `isinstance` AssertionError) = IO(() => Failure(str(exc)))
+    case(exc `isinstance` (SomeAsyncException, KeyboardInterrupt, SystemExit)) = throwIO(exc)
+    case(exc) = IO(() => Error(f"{type(exc).__name__}: {exc}"))
+
+
+def performTest(
+    reportStart: (State, T.Any) -> IO[T.Any],
+    reportError: (str, State, T.Any) -> IO[T.Any],
+    reportFailure: (str, State, T.Any) -> IO[T.Any],
+    init: T.Any,
+    t: Test,
+) -> IO[(Counts; T.Any)] =
+    """
+    performTest :: ReportStart us -> ReportProblem us -> ReportProblem us -> us -> Test -> IO (Counts, us)
+    -- runs every test case, threading a state through the reports
+    """
+    foldlM(
+        _perform$(reportStart, reportError, reportFailure),
+        (Counts(testCaseCount(t), 0, 0, 0), init),
+        _cases((), t),
+    ) `asTypeOf` _none
+
+
+def _perform(
+    reportStart: (State, T.Any) -> IO[T.Any],
+    reportError: (str, State, T.Any) -> IO[T.Any],
+    reportFailure: (str, State, T.Any) -> IO[T.Any],
+    so_far: (Counts; T.Any),
+    case_: (Path; Assertion),
+) -> IO[(Counts; T.Any)] =
+    reportStart(State(path, done), us) `bind` (us2 => performTestCase(assertion) `bind` report$(us2)) where:
+        done, us = so_far
+        path, assertion = case_
+        tried = done._replace(tried=done.tried + 1)
+
+        def report(us2: T.Any, result: Result) -> IO[(Counts; T.Any)] =
+            _reported(result, tried, path, us2, reportError, reportFailure)
+
+
+case def _reported:
+    type(
+        result: Result,
+        tried: Counts,
+        path: Path,
+        us: T.Any,
+        reportError: (str, State, T.Any) -> IO[T.Any],
+        reportFailure: (str, State, T.Any) -> IO[T.Any],
+    ) -> IO[(Counts; T.Any)]
+    case(Success(), tried, _, us, _, _) = IO(() => (tried, us))
+    case(Error(msg), tried, path, us, reportError, _) = reportError(msg, State(path, new), us) `bind` (x => IO(() => (new, x))) where:
+        new = tried._replace(errors=tried.errors + 1)
+    case(Failure(msg), tried, path, us, _, reportFailure) = reportFailure(msg, State(path, new), us) `bind` (x => IO(() => (new, x))) where:
+        new = tried._replace(failures=tried.failures + 1)
+
+
+data PutText(put: (str, bool, T.Any) -> IO[T.Any], init: T.Any):
+    """
+    data PutText st = PutText (String -> Bool -> st -> IO st) st
+    -- what to do with each line of a report, given whether it's a lasting one
+    --  (rather than progress), and a state
+    """
+
+
+def putTextToHandle(handle: T.Any, progress: bool) -> PutText =
+    """
+    putTextToHandle :: Handle -> Bool -> PutText Int
+    -- writes to handle, with the progress, on one line, only if progress
+    """
+    PutText(_put_line$(handle, progress), 0)
+
+
+def _put_line(handle: T.Any, progress: bool, line: str, lasting: bool, width: int) -> IO[int] =
+    # (width is that of the progress that's on the line now)
+    IO(() => (
+        (handle.write("\r" + line.ljust(width) + "\n" if width else line + "\n"), 0)[1] if lasting
+        else (handle.write("\r" + line.ljust(width)), handle.flush(), len(line))[2] if progress
+        else width
+    ))
+
+
+#: putTextToShowS :: PutText ShowS
+#: -- gathers the lasting lines
+putTextToShowS: PutText = PutText(
+    (line, lasting, func) => IO(() => (s => func(line + "\n" + s)) if lasting else func), ident
+)
+
+
+def runTestText(out: PutText, t: Test) -> IO[(Counts; T.Any)] =
+    """
+    runTestText :: PutText st -> Test -> IO (Counts, st)
+    """
+    performTest(
+        (state, us) => out.put(showCounts(state.counts), False, us),
+        _report_problem$(out, "Error:", "Error in:   "),
+        _report_problem$(out, "Failure:", "Failure in: "),
+        out.init,
+        t,
+    ) `bind` (def ((done, us)) => out.put(showCounts(done), True, us) `bind` (us2 => IO(() => (done, us2))))
+
+
+def _report_problem(out: PutText, bare: str, titled: str, msg: str, state: State, us: T.Any) -> IO[T.Any] =
+    out.put(f"### {titled + showPath(state.path) if state.path else bare}\n{msg}", True, us)
+
+
+def runTestTT(t: Test) -> IO[Counts] =
+    """
+    runTestTT :: Test -> IO Counts
+    -- runs t, reporting on stderr
+    """
+    IO(() => putTextToHandle(_sys.stderr, _sys.stderr.isatty())) `bind` (out => runTestText(out, t)) `bind` (
+        result => IO(() => result[0])
+    )
+
+
+def runTestTTAndExit(t: Test) -> IO[T.Any] =
+    """
+    runTestTTAndExit :: Test -> IO ()
+    -- runTestTT, and then exits, successfully if every test passed
+    """
+    runTestTT(t) `bind` (done => exitSuccess if done.errors + done.failures == 0 else exitFailure)
+
+
+__all__ = [
+    "Test",
+    "label",
+    "HUnitFailure",
+    "assertFailure",
+    "assertBool",
+    "assertString",
+    "assertEqual",
+    "assertionPredicate",
+    "assert_",
+    "test",
+    "testCaseCount",
+    "Node",
+    "testCasePaths",
+    "showPath",
+    "Counts",
+    "State",
+    "showCounts",
+    "Result",
+    "performTestCase",
+    "performTest",
+    "PutText",
+    "putTextToHandle",
+    "putTextToShowS",
+    "runTestText",
+    "runTestTT",
+    "runTestTTAndExit",
+    (@=?).__name__,
+    (@?=).__name__,
+    (@?).__name__,
+    (~=?).__name__,
+    (~?=).__name__,
+    (~?).__name__,
+]

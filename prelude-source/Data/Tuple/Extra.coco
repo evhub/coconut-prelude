@@ -1,0 +1,114 @@
+"""
+Data.Tuple.Extra (the extra package): more functions on pairs and triples,
+along with everything in Data.Tuple.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Control.Arrow import first, second, operator ***, operator &&&  # NOQA (re-exported)
+from prelude.Data.Tuple import *  # NOQA (re-exported)
+import prelude.Data.Tuple as _Tuple
+
+
+def dupe[A](x: A) -> (A; A) =
+    """
+    dupe :: a -> (a, a)
+    """
+    (x, x)
+
+
+def both[A, B](func: A -> B, pair: (A; A)) -> (B; B) =
+    """
+    both :: (a -> b) -> (a, a) -> (b, b)
+    """
+    (func(pair[0]), func(pair[1]))
+
+
+def firstM(func: T.Any -> T.Any, pair: (T.Any; T.Any)) -> T.Any =
+    """
+    firstM :: Functor m => (a -> m a') -> (a, b) -> m (a', b)
+    """
+    func(pair[0]) |> fmap$(x => (x, pair[1]))
+
+
+def secondM(func: T.Any -> T.Any, pair: (T.Any; T.Any)) -> T.Any =
+    """
+    secondM :: Functor m => (b -> m b') -> (a, b) -> m (a, b')
+    """
+    func(pair[1]) |> fmap$(y => (pair[0], y))
+
+
+def fst3[A](t: (A; T.Any; T.Any)) -> A =
+    """
+    fst3 :: (a, b, c) -> a
+    """
+    t[0]
+
+
+def snd3[B](t: (T.Any; B; T.Any)) -> B =
+    """
+    snd3 :: (a, b, c) -> b
+    """
+    t[1]
+
+
+def thd3[C](t: (T.Any; T.Any; C)) -> C =
+    """
+    thd3 :: (a, b, c) -> c
+    """
+    t[2]
+
+
+def first3[A, B, C, D](func: A -> D, t: (A; B; C)) -> (D; B; C) =
+    """
+    first3 :: (a -> a') -> (a, b, c) -> (a', b, c)
+    """
+    (func(t[0]), t[1], t[2])
+
+
+def second3[A, B, C, D](func: B -> D, t: (A; B; C)) -> (A; D; C) =
+    """
+    second3 :: (b -> b') -> (a, b, c) -> (a, b', c)
+    """
+    (t[0], func(t[1]), t[2])
+
+
+def third3[A, B, C, D](func: C -> D, t: (A; B; C)) -> (A; B; D) =
+    """
+    third3 :: (c -> c') -> (a, b, c) -> (a, b, c')
+    """
+    (t[0], t[1], func(t[2]))
+
+
+def curry3[A, B, C, D](func: (A; B; C) -> D) -> (A, B, C) -> D =
+    """
+    curry3 :: ((a, b, c) -> d) -> a -> b -> c -> d
+    """
+    (x, y, z) => func((x, y, z))
+
+
+def uncurry3[A, B, C, D](func: (A, B, C) -> D) -> (A; B; C) -> D =
+    """
+    uncurry3 :: (a -> b -> c -> d) -> (a, b, c) -> d
+    """
+    t => func(*t)
+
+
+__all__ = [
+    "first",
+    "second",
+    "dupe",
+    "both",
+    "firstM",
+    "secondM",
+    "fst3",
+    "snd3",
+    "thd3",
+    "first3",
+    "second3",
+    "third3",
+    "curry3",
+    "uncurry3",
+]
+__all__.extend(_Tuple.__all__)  # NOQA (re-exported; pyright reads this form)

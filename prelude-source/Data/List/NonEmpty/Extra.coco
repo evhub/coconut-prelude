@@ -1,0 +1,148 @@
+"""
+Data.List.NonEmpty.Extra (the extra package): more functions on NonEmpty lists,
+along with everything in Data.List.NonEmpty.
+
+(extra's |> operator is snoc here, since Coconut has its own |>, and xs |: x is
+appendr(xs, singleton(x)), since custom operators can't have colons.)
+"""
+
+import typing as T
+
+from prelude.base.types import compare, eq
+import prelude.Data.List as _List
+import prelude.Data.List.Extra as _ListExtra
+from prelude.Data.List.NonEmpty import *  # NOQA (re-exported)
+import prelude.Data.List.NonEmpty as _NonEmpty
+
+
+def snoc(ne: NonEmpty[T.Any], x: T.Any) -> NonEmpty[T.Any] =
+    """
+    (|>) :: NonEmpty a -> a -> NonEmpty a
+    """
+    appendList(ne, [x])
+
+
+def appendl(ne: NonEmpty[T.Any], xs: T.Any$[]) -> NonEmpty[T.Any] =
+    """
+    appendl :: NonEmpty a -> [a] -> NonEmpty a
+    """
+    appendList(ne, xs)
+
+
+def appendr(xs: T.Any$[], ne: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
+    """
+    appendr :: [a] -> NonEmpty a -> NonEmpty a
+    """
+    prependList(xs, ne)
+
+
+def union(ne1: NonEmpty[T.Any], ne2: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
+    """
+    union :: Eq a => NonEmpty a -> NonEmpty a -> NonEmpty a
+    """
+    unionBy((==), ne1, ne2)
+
+
+def unionBy(same: (T.Any, T.Any) -> bool, ne1: NonEmpty[T.Any], ne2: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
+    """
+    unionBy :: (a -> a -> Bool) -> NonEmpty a -> NonEmpty a -> NonEmpty a
+    """
+    fromList(_List.unionBy(same, toList(ne1), toList(ne2)))
+
+
+def nubOrd(ne: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
+    """
+    nubOrd :: Ord a => NonEmpty a -> NonEmpty a
+    """
+    nubOrdOn(ident, ne)
+
+
+def nubOrdOn(key: T.Any -> T.Any, ne: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
+    """
+    nubOrdOn :: Ord b => (a -> b) -> NonEmpty a -> NonEmpty a
+    """
+    fromList(_ListExtra.nubOrdOn(key, toList(ne)))
+
+
+def nubOrdBy(cmp: (T.Any, T.Any) -> T.Any, ne: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
+    """
+    nubOrdBy :: (a -> a -> Ordering) -> NonEmpty a -> NonEmpty a
+    """
+    nubBy((x, y) => cmp(x, y) == eq, ne)
+
+
+def maximum1(ne: NonEmpty[T.Any]) -> T.Any =
+    """
+    maximum1 :: Ord a => NonEmpty a -> a
+    """
+    maximumBy1(compare, ne)
+
+
+def minimum1(ne: NonEmpty[T.Any]) -> T.Any =
+    """
+    minimum1 :: Ord a => NonEmpty a -> a
+    """
+    minimumBy1(compare, ne)
+
+
+def maximumBy1(cmp: (T.Any, T.Any) -> T.Any, ne: NonEmpty[T.Any]) -> T.Any =
+    """
+    maximumBy1 :: (a -> a -> Ordering) -> NonEmpty a -> a
+    """
+    _List.maximumBy(cmp, toList(ne))
+
+
+def minimumBy1(cmp: (T.Any, T.Any) -> T.Any, ne: NonEmpty[T.Any]) -> T.Any =
+    """
+    minimumBy1 :: (a -> a -> Ordering) -> NonEmpty a -> a
+    """
+    _List.minimumBy(cmp, toList(ne))
+
+
+def maximumOn1(key: T.Any -> T.Any, ne: NonEmpty[T.Any]) -> T.Any =
+    """
+    maximumOn1 :: Ord b => (a -> b) -> NonEmpty a -> a
+    """
+    max(toList(ne), key=key)
+
+
+def minimumOn1(key: T.Any -> T.Any, ne: NonEmpty[T.Any]) -> T.Any =
+    """
+    minimumOn1 :: Ord b => (a -> b) -> NonEmpty a -> a
+    """
+    min(toList(ne), key=key)
+
+
+def foldl1_(func: (T.Any, T.Any) -> T.Any, ne: NonEmpty[T.Any]) -> T.Any =
+    """
+    foldl1' :: (a -> a -> a) -> NonEmpty a -> a
+    """
+    reduce(func, toList(ne))
+
+
+def repeatedly(func: NonEmpty[T.Any] -> (T.Any; T.Any$[]), ne: NonEmpty[T.Any]) -> NonEmpty[T.Any] =
+    """
+    repeatedly :: (NonEmpty a -> (b, [a])) -> NonEmpty a -> NonEmpty b
+    """
+    fromList(_ListExtra.repeatedlyNE(func, toList(ne)))
+
+
+__all__ = [
+    "snoc",
+    "appendl",
+    "appendr",
+    "union",
+    "unionBy",
+    "nubOrd",
+    "nubOrdOn",
+    "nubOrdBy",
+    "maximum1",
+    "minimum1",
+    "maximumBy1",
+    "minimumBy1",
+    "maximumOn1",
+    "minimumOn1",
+    "foldl1_",
+    "repeatedly",
+]
+__all__.extend(_NonEmpty.__all__)  # NOQA (re-exported; pyright reads this form)

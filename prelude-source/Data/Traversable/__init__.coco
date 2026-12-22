@@ -8,8 +8,9 @@ etc.); the result is rebuilt with the same type as the input.
 """
 
 import typing as T
+from collections.abc import Mapping as _Mapping
 
-from prelude.base.classes import \fmap
+from prelude.base.classes import \fmap, rebuild
 from prelude.base.foldable import (
     Traversable,
     traverse,
@@ -17,9 +18,38 @@ from prelude.base.foldable import (
     mapM,
     sequence,
     forM,
-    mapAccumL,
-    mapAccumR,
 )  # NOQA (re-exported)
+
+
+import prelude.base.foldable as _foldable
+from prelude.base.instances import defines
+
+
+case def _refill:
+    # (the structure of xs, with ys as its elements)
+    type(xs: T.Any, ys: T.Any[]) -> T.Any
+    case(xs, ys if xs `defines` "__traverse__" or xs `isinstance` _Mapping) =
+        from prelude.Control.Monad.State import evalState, state
+        evalState(traverse(_ => state(i => (ys[i], i + 1)), xs), 0)
+    case(xs, ys) = rebuild(xs, ys)
+
+
+def mapAccumL[S](func: (S, T.Any) -> (S; T.Any), init: S, xs: T.Any) -> (S; T.Any) =
+    """
+    mapAccumL :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
+    -- maps over the elements from left to right, passing along a state
+    """
+    (acc, _refill(xs, ys)) where:
+        acc, ys = _foldable.mapAccumL(func, init, _foldable.toList(xs))
+
+
+def mapAccumR[S](func: (S, T.Any) -> (S; T.Any), init: S, xs: T.Any) -> (S; T.Any) =
+    """
+    mapAccumR :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
+    -- mapAccumL, but from right to left
+    """
+    (acc, _refill(xs, ys)) where:
+        acc, ys = _foldable.mapAccumR(func, init, _foldable.toList(xs))
 
 
 def forA(xs: T.Any, func: T.Any -> T.Any) -> T.Any =

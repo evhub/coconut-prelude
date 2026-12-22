@@ -1,0 +1,361 @@
+"""
+Control.Monad.Extra (the extra package): loops, conditions, and list
+functions whose conditions are themselves actions.
+
+    whenM(doesFileExist(path), removeFile(path))
+    loopM(n => pure(Left(n - 1) if n > 0 else Right("done")), 10**6)
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    \fmap,
+    pure,
+    asTypeOf,
+    bind,
+    void,
+    empty,
+    mappend,
+    mempty,
+    Pure,
+)
+from prelude.base.foldable import foldlM, mapM, toList, _push, _pushed
+from prelude.base.types import Either, Left, Right, Maybe, Just, nothing, either, maybe
+from prelude.Control.Monad import *  # NOQA (re-exported)
+import prelude.Control.Monad as _Monad
+from prelude.Data.Functor.Identity import Identity
+
+
+# Loops:
+
+
+def loop(func: T.Any -> Either, x: T.Any) -> T.Any =
+    """
+    loop :: (a -> Either a b) -> a -> b
+    -- calls func on its own results until it gives a Right
+    """
+    match func(x):
+        case Left(y) = loop(func, y)
+        case Right(y) = y
+
+
+#: the monads with at most one result that's already there, which loopM can look at without a bind
+_strict: T.Any = (Just, Right, Identity, Pure)
+
+
+case def _looped:
+    type(func: T.Any -> T.Any, m: T.Any) -> T.Any
+    case(func, m if m `isinstance` _strict and m[0] `isinstance` Left) = _looped(func, func(m[0].x) `asTypeOf` m)
+    case(func, m `isinstance` _strict) = m |> fmap$(.x)
+    case(func, m) = m `bind` either$(x => loopM(func, x), pure)
+
+
+def loopM(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    loopM :: Monad m => (a -> m (Either a b)) -> a -> m b
+    -- loop, but func gives an action; it takes constant stack space in
+    --  Maybe, Either, Identity, IO, State, Reader, and STM
+    """
+    _looped(func, func(x))
+
+
+def _fold_until(step: (T.Any, T.Any) -> T.Any, done: T.Any -> T.Any, start: T.Any, xs: T.Any$[]) -> T.Any =
+    """Folds xs with step, which gives Left of a new accumulator, or Right of a result to stop at."""
+    loopM(go, (0, start)) where:
+        items = tuple(toList(xs))
+        def go((i, acc)) = (
+            step(acc, items[i]) |> fmap$(either$(new => Left((i + 1, new)), Right)) if i < len(items)
+            else done(acc) |> fmap$(Right)
+        )
+
+
+def whileM(m: T.Any) -> T.Any =
+    """
+    whileM :: Monad m => m Bool -> m ()
+    -- runs m until it gives False
+    """
+    loopM(_ => m |> fmap$(again => Left(()) if again else Right(())), ())
+
+
+def whileJustM(m: T.Any) -> T.Any =
+    """
+    whileJustM :: (Monad m, Monoid a) => m (Maybe a) -> m a
+    -- runs m until it gives Nothing, combining what it gives before that
+    """
+    loopM(acc => m |> fmap$(maybe$(Right(acc), x => Left(acc `mappend` x))), mempty)
+
+
+def untilJustM(m: T.Any) -> T.Any =
+    """
+    untilJustM :: Monad m => m (Maybe a) -> m a
+    -- runs m until it gives a Just
+    """
+    loopM(_ => m |> fmap$(maybe$(Left(()), Right)), ())
+
+
+# Conditions:
+
+
+def whenJust(m: Maybe, func: T.Any -> T.Any) -> T.Any =
+    """
+    whenJust :: Applicative m => Maybe a -> (a -> m ()) -> m ()
+    """
+    maybe(pure(()), func, m)
+
+
+def whenJustM(m: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    whenJustM :: Monad m => m (Maybe a) -> (a -> m ()) -> m ()
+    """
+    m `bind` (x => whenJust(x, func))
+
+
+def pureIf(cond: bool, x: T.Any) -> T.Any =
+    """
+    pureIf :: Alternative m => Bool -> a -> m a
+    """
+    pure(x) if cond else empty
+
+
+def whenMaybe(cond: bool, m: T.Any) -> T.Any =
+    """
+    whenMaybe :: Applicative m => Bool -> m a -> m (Maybe a)
+    """
+    m |> fmap$(Just) if cond else pure(nothing)
+
+
+def whenMaybeM(cond: T.Any, m: T.Any) -> T.Any =
+    """
+    whenMaybeM :: Monad m => m Bool -> m a -> m (Maybe a)
+    """
+    cond `bind` (c => whenMaybe(c, m))
+
+
+#: unit :: m () -> m ()
+#: -- the identity function, to say that an action gives ()
+unit = ident
+
+
+def maybeM(default: T.Any, func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    maybeM :: Monad m => m b -> (a -> m b) -> m (Maybe a) -> m b
+    """
+    m `bind` maybe$(default, func)
+
+
+def fromMaybeM(default: T.Any, m: T.Any) -> T.Any =
+    """
+    fromMaybeM :: Monad m => m a -> m (Maybe a) -> m a
+    """
+    maybeM(default, pure, m)
+
+
+def eitherM(left: T.Any -> T.Any, right: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    eitherM :: Monad m => (a -> m c) -> (b -> m c) -> m (Either a b) -> m c
+    """
+    m `bind` either$(left, right)
+
+
+def guarded(pred: T.Any -> bool, x: T.Any) -> T.Any =
+    """
+    guarded :: Alternative m => (a -> Bool) -> a -> m a
+    -- pure(x) if it satisfies pred, and empty otherwise
+    """
+    pureIf(pred(x), x)
+
+
+def guardedA(pred: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    guardedA :: (Functor f, Alternative m) => (a -> f Bool) -> a -> f (m a)
+    """
+    pred(x) |> fmap$(cond => pureIf(cond, x))
+
+
+def whenM(cond: T.Any, m: T.Any) -> T.Any =
+    """
+    whenM :: Monad m => m Bool -> m () -> m ()
+    """
+    ifM(cond, m, pure(()))
+
+
+def unlessM(cond: T.Any, m: T.Any) -> T.Any =
+    """
+    unlessM :: Monad m => m Bool -> m () -> m ()
+    """
+    ifM(cond, pure(()), m)
+
+
+def ifM(cond: T.Any, m1: T.Any, m2: T.Any) -> T.Any =
+    """
+    ifM :: Monad m => m Bool -> m a -> m a -> m a
+    """
+    cond `bind` (c => m1 if c else m2)
+
+
+def notM(m: T.Any) -> T.Any =
+    """
+    notM :: Functor m => m Bool -> m Bool
+    """
+    m |> fmap$((not))
+
+
+operator ||^
+operator &&^
+
+
+def (m1: T.Any) ||^ (m2: T.Any) -> T.Any =
+    """
+    (||^) :: Monad m => m Bool -> m Bool -> m Bool
+    -- only runs m2 if m1 gives False
+    """
+    ifM(m1, pure(True), m2)
+
+
+def (m1: T.Any) &&^ (m2: T.Any) -> T.Any =
+    """
+    (&&^) :: Monad m => m Bool -> m Bool -> m Bool
+    -- only runs m2 if m1 gives True
+    """
+    ifM(m1, m2, pure(False))
+
+
+# Lists:
+
+
+def anyM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    anyM :: Monad m => (a -> m Bool) -> [a] -> m Bool
+    -- stops at the first True
+    """
+    _fold_until((_, x) => pred(x) |> fmap$(ok => Right(True) if ok else Left(())), _ => pure(False), (), xs)
+
+
+def allM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    allM :: Monad m => (a -> m Bool) -> [a] -> m Bool
+    -- stops at the first False
+    """
+    _fold_until((_, x) => pred(x) |> fmap$(ok => Left(()) if ok else Right(False)), _ => pure(True), (), xs)
+
+
+def orM(ms: T.Any$[]) -> T.Any =
+    """
+    orM :: Monad m => [m Bool] -> m Bool
+    """
+    anyM(ident, ms)
+
+
+def andM(ms: T.Any$[]) -> T.Any =
+    """
+    andM :: Monad m => [m Bool] -> m Bool
+    """
+    allM(ident, ms)
+
+
+def findM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    findM :: Monad m => (a -> m Bool) -> [a] -> m (Maybe a)
+    """
+    firstJustM(x => pred(x) |> fmap$(ok => Just(x) if ok else nothing), xs)
+
+
+def firstJustM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    firstJustM :: Monad m => (a -> m (Maybe b)) -> [a] -> m (Maybe b)
+    -- stops at the first Just
+    """
+    _fold_until(
+        (_, x) => func(x) |> fmap$(m => Right(m) if m `isinstance` Just else Left(())), _ => pure(nothing), (), xs
+    )
+
+
+def partitionM(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    partitionM :: Monad m => (a -> m Bool) -> [a] -> m ([a], [a])
+    """
+    foldlM(step, ((), ()), xs) |> fmap$(def ((yes, no)) => (_pushed(yes), _pushed(no))) where:
+        def step((yes, no), x) = pred(x) |> fmap$(ok => (_push(yes, x), no) if ok else (yes, _push(no, x)))
+
+
+def concatMapM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    concatMapM :: Monad m => (a -> m [b]) -> [a] -> m [b]
+    """
+    mapM(func, list(xs)) |> fmap$(flatten ..> list)
+
+
+def concatForM(xs: T.Any$[], func: T.Any -> T.Any) -> T.Any =
+    """
+    concatForM :: Monad m => [a] -> (a -> m [b]) -> m [b]
+    """
+    concatMapM(func, xs)
+
+
+def mconcatMapM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    mconcatMapM :: (Monad m, Monoid b) => (a -> m b) -> [a] -> m b
+    """
+    foldlM((acc, x) => func(x) |> fmap$(y => acc `mappend` y), mempty, xs)
+
+
+def mapMaybeM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    mapMaybeM :: Monad m => (a -> m (Maybe b)) -> [a] -> m [b]
+    """
+    mapM(func, list(xs)) |> fmap$(ys => [y.x for y in ys if y `isinstance` Just])
+
+
+def fold1M(func: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    fold1M :: Monad m => (a -> a -> m a) -> [a] -> m a
+    """
+    foldlM(func, items[0], items[1:]) where:
+        items = tuple(xs)
+
+
+def fold1M_(func: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    fold1M_ :: Monad m => (a -> a -> m a) -> [a] -> m ()
+    """
+    fold1M(func, xs) |> void
+
+
+__all__ = [
+    "loop",
+    "loopM",
+    "whileM",
+    "whileJustM",
+    "untilJustM",
+    "whenJust",
+    "whenJustM",
+    "pureIf",
+    "whenMaybe",
+    "whenMaybeM",
+    "unit",
+    "maybeM",
+    "fromMaybeM",
+    "eitherM",
+    "guarded",
+    "guardedA",
+    "whenM",
+    "unlessM",
+    "ifM",
+    "notM",
+    "anyM",
+    "allM",
+    "orM",
+    "andM",
+    "findM",
+    "firstJustM",
+    "partitionM",
+    "concatMapM",
+    "concatForM",
+    "mconcatMapM",
+    "mapMaybeM",
+    "fold1M",
+    "fold1M_",
+    (||^).__name__,
+    (&&^).__name__,
+]
+__all__.extend(_Monad.__all__)  # NOQA (re-exported; pyright reads this form)

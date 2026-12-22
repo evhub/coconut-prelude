@@ -1,0 +1,34 @@
+"""
+Numeric.Extra (the extra package): conversions between numbers.
+"""
+
+
+def showDP(places: int, x: float) -> str =
+    """
+    showDP :: RealFloat a => Int -> a -> String
+    -- x to a fixed number of decimal places: showDP(2, 3) == "3.00"
+    """
+    f"{x:.{places}f}"
+
+
+#: intToDouble :: Int -> Double
+intToDouble = float
+
+#: intToFloat :: Int -> Float
+intToFloat = float
+
+#: floatToDouble :: Float -> Double
+#: -- (Python's floats are all doubles)
+floatToDouble = float
+
+#: doubleToFloat :: Double -> Float
+doubleToFloat = float
+
+
+__all__ = [
+    "showDP",
+    "intToDouble",
+    "intToFloat",
+    "floatToDouble",
+    "doubleToFloat",
+]

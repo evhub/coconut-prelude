@@ -1,0 +1,299 @@
+"""
+Control.Selective (the selective package): between Applicative and Monad.
+
+A selective functor can skip an effect depending on the result of another,
+like a Monad, but the effects that it could have are known in advance, like
+an Applicative's:
+
+    whenS(asksYesNo("Delete it?"), delete)
+    getOver(ifS(Over(["ask"]), Over(["yes"]), Over(["no"]))) == ["ask", "yes", "no"]
+    getUnder(ifS(Under(["ask"]), Under(["yes"]), Under(["no"]))) == ["ask"]
+
+Every Monad is one, as is every Applicative (which never skips anything);
+define __select__ for a type to do something else.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, asTypeOf, bind, liftA2, mappend, mempty, pure, Polymorphic
+from prelude.base.enum import enumFromTo, minBound, maxBound
+from prelude.base.foldable import foldr
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Left, Right, either, maybe
+from prelude.Control.Monad.Extra import loopM
+
+
+# Instances:
+
+
+class Selective(T.Protocol):
+    """
+    class Applicative f => Selective f where
+        select :: f (Either a b) -> f (a -> b) -> f b
+    """
+    def __select__(self, other: T.Any, /) -> T.Any: ...
+
+
+case def select:
+    """
+    select :: Selective f => f (Either a b) -> f (a -> b) -> f b
+    -- calls the function on what's in a Left, and skips it (and its effects,
+    --  if possible) for a Right
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic, y if not (y `isinstance` Polymorphic)) = select(x `asTypeOf` y, y)
+    case(x, y if x `defines` "__select__") = method(x, "__select__")(y `asTypeOf` x)
+    case(x, y if x `defines` "__ap__" and not (x `defines` "__bind__" or x `defines` "__join__")) = selectA(x, y)
+    case(x, y) = selectM(x, y)
+
+
+def selectA(x: T.Any, y: T.Any) -> T.Any =
+    """
+    selectA :: Applicative f => f (Either a b) -> f (a -> b) -> f b
+    -- a select for any Applicative, which always has the effects of both
+    """
+    liftA2((def (e: T.Any, f: T.Any) => either(f, ident, e)), x, y)
+
+
+def selectM(x: T.Any, y: T.Any) -> T.Any =
+    """
+    selectM :: Monad f => f (Either a b) -> f (a -> b) -> f b
+    -- a select for any Monad, which skips y for a Right
+    """
+    x `bind` either$(z => y |> fmap$(f => f(z)), pure)
+
+
+operator <*?
+operator <||>
+operator <&&>
+
+
+def (x: T.Any) <*? (y: T.Any) -> T.Any =
+    """
+    (<*?) = select
+    """
+    select(x, y)
+
+
+def apS(f: T.Any, x: T.Any) -> T.Any =
+    """
+    apS :: Selective f => f (a -> b) -> f a -> f b
+    -- <*>, from select
+    """
+    select(f |> fmap$(Left), x |> fmap$(y => g => g(y)))
+
+
+# Conditions:
+
+
+def branch(x: T.Any, left: T.Any, right: T.Any) -> T.Any =
+    """
+    branch :: Selective f => f (Either a b) -> f (a -> c) -> f (b -> c) -> f c
+    """
+    select(select(x |> fmap$(either$(Left, Left ..> Right)), left |> fmap$(f => f ..> Right)), right)
+
+
+def ifS(cond: T.Any, m1: T.Any, m2: T.Any) -> T.Any =
+    """
+    ifS :: Selective f => f Bool -> f a -> f a -> f a
+    """
+    branch(cond |> fmap$(c => Left(()) if c else Right(())), m1 |> fmap$(const), m2 |> fmap$(const))
+
+
+def whenS(cond: T.Any, m: T.Any) -> T.Any =
+    """
+    whenS :: Selective f => f Bool -> f () -> f ()
+    """
+    select(cond |> fmap$(c => Left(()) if c else Right(())), m |> fmap$(const))
+
+
+def fromMaybeS(default: T.Any, m: T.Any) -> T.Any =
+    """
+    fromMaybeS :: Selective f => f a -> f (Maybe a) -> f a
+    """
+    select(m |> fmap$(maybe$(Left(()), Right)), default |> fmap$(const))
+
+
+def (m1: T.Any) <||> (m2: T.Any) -> T.Any =
+    """
+    (<||>) :: Selective f => f Bool -> f Bool -> f Bool
+    """
+    ifS(m1, pure(True), m2)
+
+
+def (m1: T.Any) <&&> (m2: T.Any) -> T.Any =
+    """
+    (<&&>) :: Selective f => f Bool -> f Bool -> f Bool
+    """
+    ifS(m1, m2, pure(False))
+
+
+def anyS(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    anyS :: Selective f => (a -> f Bool) -> [a] -> f Bool
+    """
+    foldr((x, acc) => pred(x) <||> acc, pure(False), xs)
+
+
+def allS(pred: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    allS :: Selective f => (a -> f Bool) -> [a] -> f Bool
+    """
+    foldr((x, acc) => pred(x) <&&> acc, pure(True), xs)
+
+
+def _swap(m: T.Any) -> T.Any = m |> fmap$(either$(Right, Left))
+
+
+def orElse(m1: T.Any, m2: T.Any) -> T.Any =
+    """
+    orElse :: (Selective f, Semigroup e) => f (Either e a) -> f (Either e a) -> f (Either e a)
+    -- the first Right, or the errors of both
+    """
+    branch(m1, m2 |> fmap$(e2 => e1 => either(x => Left(e1 `mappend` x), Right, e2)), pure(Right))
+
+
+def andAlso(m1: T.Any, m2: T.Any) -> T.Any =
+    """
+    andAlso :: (Selective f, Semigroup a) => f (Either e a) -> f (Either e a) -> f (Either e a)
+    -- the results of both, or the first Left
+    """
+    _swap(orElse(_swap(m1), _swap(m2)))
+
+
+def foldS(ms: T.Any$[]) -> T.Any =
+    """
+    foldS :: (Selective f, Foldable t, Monoid a) => t (f (Either e a)) -> f (Either e a)
+    -- combines the results, stopping at the first Left
+    """
+    foldr(andAlso, pure(Right(mempty)), ms)
+
+
+# Loops:
+
+
+def whileS(m: T.Any) -> T.Any =
+    """
+    whileS :: Selective f => f Bool -> f ()
+    -- runs m until it gives False (here, f has to be a Monad: an infinite
+    --  tree of effects would need laziness)
+    """
+    loopM(_ => m |> fmap$(again => Left(()) if again else Right(())), ())
+
+
+def untilRight(m: T.Any) -> T.Any =
+    """
+    untilRight :: (Monoid a, Selective f) => f (Either a b) -> f (a, b)
+    -- runs m until it gives a Right, combining the Lefts (f has to be a Monad)
+    """
+    loopM(acc => m |> fmap$(either$(x => Left(acc `mappend` x), y => Right((acc, y)))), mempty)
+
+
+# Choosing by value:
+
+
+def casesEnum(tp: T.Any) -> T.List[T.Any] =
+    """
+    casesEnum :: (Bounded a, Enum a) => Cases a
+    -- all the values of a type, which Haskell infers
+    """
+    list(enumFromTo(minBound(tp), maxBound(tp)))
+
+
+def matchS(cases: T.Any$[], m: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    matchS :: (Eq a, Selective f) => Cases a -> f a -> (a -> f b) -> f (Either a b)
+    -- func on the result of m, if it's one of the cases, which makes it
+    --  possible to know the effects of func; Left of it if it isn't
+    """
+    reduce(try_case, cases, m |> fmap$(Left)) where:
+        def try_case(tried, val) = select(
+            tried |> fmap$(e => Left(()) if e == Left(val) else Right(e)),
+            func(val) |> fmap$(Right ..> const),
+        )
+
+
+def matchM(cases: T.Any$[], m: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    matchM :: Monad m => Cases a -> m a -> (a -> m b) -> m (Either a b)
+    """
+    m `bind` (x => func(x) |> fmap$(Right) if x in cases else pure(Left(x)))
+
+
+def bindS(tp: T.Any, m: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    bindS :: (Bounded a, Enum a, Eq a, Selective f) => f a -> (a -> f b) -> f b
+    -- bind for a type with finitely many values, given first
+    """
+    matchS(casesEnum(tp), m, func) |> fmap$(.x)
+
+
+# Static analysis:
+
+
+data Over[M](getOver: M) from Wrapper:
+    """
+    newtype Over m a = Over {getOver :: m}
+    -- only the effects (a Monoid) of a computation: all that it could have
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Over[M] = self
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> Over[T.Any] = Over(mempty)
+
+    def __ap__(self, other: Over[M]) -> Over[M] = Over(self.getOver `mappend` other.getOver)
+
+    def __select__(self, other: Over[M]) -> Over[M] = Over(self.getOver `mappend` other.getOver)
+
+
+data Under[M](getUnder: M) from Wrapper:
+    """
+    newtype Under m a = Under {getUnder :: m}
+    -- only the effects (a Monoid) that a computation is sure to have
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Under[M] = self
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> Under[T.Any] = Under(mempty)
+
+    def __ap__(self, other: Under[M]) -> Under[M] = Under(self.getUnder `mappend` other.getUnder)
+
+    def __select__(self, other: Under[M]) -> Under[M] = self
+
+
+getOver = .getOver
+getUnder = .getUnder
+
+
+__all__ = [
+    "Selective",
+    "select",
+    "selectA",
+    "selectM",
+    "apS",
+    "branch",
+    "ifS",
+    "whenS",
+    "fromMaybeS",
+    "anyS",
+    "allS",
+    "orElse",
+    "andAlso",
+    "foldS",
+    "whileS",
+    "untilRight",
+    "casesEnum",
+    "matchS",
+    "matchM",
+    "bindS",
+    "Over",
+    "Under",
+    "getOver",
+    "getUnder",
+    (<*?).__name__,
+    (<||>).__name__,
+    (<&&>).__name__,
+]

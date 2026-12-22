@@ -1,0 +1,139 @@
+"""
+Control.Exception.Extra (the extra package): retrying and ignoring, along with
+everything in Control.Exception.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure, void
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import errorWithoutStackTrace  # NOQA (re-exported)
+from prelude.base.types import Either, Unit, Just, nothing, either, error
+from prelude.Control.Exception import *  # NOQA (re-exported)
+import prelude.Control.Exception as _Exception
+
+
+def retry[A](n: int, action: IO[A]) -> IO[A] =
+    """
+    retry :: Int -> IO a -> IO a
+    -- runs action until it doesn't raise, at most n times
+    """
+    retryBool(const(True), n, action)
+
+
+def retryBool[A](pred: T.Any -> bool, n: int, action: IO[A]) -> IO[A]:
+    """
+    retryBool :: Exception e => (e -> Bool) -> Int -> IO a -> IO a
+    -- retry, but only for the exceptions that satisfy pred
+    """
+    if n <= 0:
+        return error("Control.Exception.Extra.retry: count must be 1 or more")
+    return action if n == 1 else tryBool(pred, action) `bind` either$(_ => retryBool(pred, n - 1, action), pure)
+
+
+# (In the prelude, these catch every exception anyway. In Haskell, they're
+#  the versions for SomeException.)
+catch_ = catch
+handle_ = handle
+catchJust_ = catchJust
+handleJust_ = handleJust
+tryJust_ = tryJust
+
+
+_end: T.Any = sentinel("_end")
+
+
+def errorIO(msg: str) -> IO[T.Any] =
+    """
+    errorIO :: String -> IO a
+    -- calls error when it's run
+    """
+    IO(() => error(msg))
+
+
+def assertIO(cond: bool) -> IO[Unit] =
+    """
+    assertIO :: Bool -> IO ()
+    """
+    pure(()) if cond else throwIO(AssertionFailed("Assertion failed"))
+
+
+def ignore(action: IO[T.Any]) -> IO[Unit] =
+    """
+    ignore :: IO () -> IO ()
+    -- ignores any exception that action raises
+    """
+    void(action) `catch` (_ => pure(()))
+
+
+_joined: T.Any = "".join
+
+
+def stringException(s: T.Any$[]) -> IO[str] =
+    """
+    stringException :: String -> IO String
+    -- joins some characters (or strings), ending with "<Exception>" if
+    --  getting one of them raises
+    """
+    IO(() => unfold(following, safe_call(iter, s)) |> _joined) where:
+        def following(step):
+            if step is None or step.error:
+                return None if step is None else ("<Exception>", None)
+            char = safe_call(next, step.result, _end)
+            return (
+                ("<Exception>", None) if char.error
+                else None if char.result is _end
+                else (char.result, step)
+            )
+
+
+def showException(exc: BaseException) -> IO[str] =
+    """
+    showException :: Show e => e -> IO String
+    -- shows exc, or gives "<Exception>" if that raises
+    """
+    IO(() => show(exc)) `catch` (_ => pure("<Exception>"))
+
+
+def tryBool[A](pred: T.Any -> bool, action: IO[A]) -> IO[Either[T.Any, A]] =
+    """
+    tryBool :: Exception e => (e -> Bool) -> IO a -> IO (Either e a)
+    -- try, but only for the exceptions that satisfy pred
+    """
+    tryJust(exc => Just(exc) if pred(exc) else nothing, action)
+
+
+def catchBool(pred: T.Any -> bool, action: IO[T.Any], handler: T.Any -> IO[T.Any]) -> IO[T.Any] =
+    """
+    catchBool :: Exception e => (e -> Bool) -> IO a -> (e -> IO a) -> IO a
+    """
+    catchJust(exc => Just(exc) if pred(exc) else nothing, action, handler)
+
+
+def handleBool(pred: T.Any -> bool, handler: T.Any -> IO[T.Any], action: IO[T.Any]) -> IO[T.Any] =
+    """
+    handleBool :: Exception e => (e -> Bool) -> (e -> IO a) -> IO a -> IO a
+    """
+    catchBool(pred, action, handler)
+
+
+__all__ = [
+    "errorWithoutStackTrace",
+    "retry",
+    "retryBool",
+    "catch_",
+    "handle_",
+    "catchJust_",
+    "handleJust_",
+    "tryJust_",
+    "errorIO",
+    "assertIO",
+    "ignore",
+    "stringException",
+    "showException",
+    "tryBool",
+    "catchBool",
+    "handleBool",
+]
+__all__.extend(_Exception.__all__)  # NOQA (re-exported; pyright reads this form)

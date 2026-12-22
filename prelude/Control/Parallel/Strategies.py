@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1da64e0
+# __coconut_hash__ = 0xb3c5e90b
 
 # Compiled with Coconut version 3.4.0-post_dev13
 # This file was compiled from ../../../prelude-source/Control/Parallel/Strategies.coco by the Coconut compiler; edit that file rather than this one.
@@ -100,88 +100,157 @@ else:  #16 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #16 (line in Coconut source)
 
 from prelude.base.classes import rebuild  #18 (line in Coconut source)
+from prelude.base.foldable import toList  #19 (line in Coconut source)
+from prelude.Data.Traversable import mapAccumL  #20 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #21 (line in Coconut source)
-    Strategy: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Iterable[T.Any]], _coconut.typing.Iterable[T.Any]]'  #21 (line in Coconut source)
-else:  #21 (line in Coconut source)
-    Strategy = _coconut_type_alias('Strategy', '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Iterable[T.Any]], _coconut.typing.Iterable[T.Any]]', _coconut.globals())  #21 (line in Coconut source)
+if TYPE_CHECKING:  #23 (line in Coconut source)
+    Strategy: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Iterable[T.Any]], _coconut.typing.Iterable[T.Any]]'  #23 (line in Coconut source)
+else:  #23 (line in Coconut source)
+    Strategy = _coconut_type_alias('Strategy', '_coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], _coconut.typing.Iterable[T.Any]], _coconut.typing.Iterable[T.Any]]', _coconut.globals())  #23 (line in Coconut source)
 
 
 
 #: rseq :: Strategy a
 #: -- evaluate sequentially
-rseq: Strategy = map  #26 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #26 (line in Coconut source)
+rseq: Strategy = map  #28 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #28 (line in Coconut source)
 
 #: rpar :: Strategy a
 #: -- evaluate in parallel, in threads
-rpar: Strategy = thread_map  #30 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #30 (line in Coconut source)
+rpar: Strategy = thread_map  #32 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #32 (line in Coconut source)
 
 #: rparProcesses :: Strategy a
 #: -- evaluate in parallel, in processes
-rparProcesses: Strategy = process_map  #34 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #34 (line in Coconut source)
+rparProcesses: Strategy = process_map  #36 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
 
 #: r0 :: Strategy a
 #: -- (strict Python always evaluates, so this is rseq)
-r0: Strategy = rseq  #38 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (line in Coconut source)
-rdeepseq: Strategy = rseq  #39 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #39 (line in Coconut source)
+r0: Strategy = rseq  #40 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #40 (line in Coconut source)
+rdeepseq: Strategy = rseq  #41 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #41 (line in Coconut source)
 
 
-def parListChunk(n: int, strategy: Strategy) -> Strategy:  #42 (line in Coconut source)
+def parListChunk(n: int, strategy: Strategy) -> Strategy:  #44 (line in Coconut source)
     """
     parListChunk :: Int -> Strategy a -> Strategy [a]
     -- like strategy, but handing items to workers n at a time
-    """  #46 (line in Coconut source)
-    return _coconut_partial(T.cast(T.Any, strategy), chunksize=n) if strategy in (rpar, rparProcesses) else strategy  #47 (line in Coconut source)
+    """  #48 (line in Coconut source)
+    return _coconut_partial(T.cast(T.Any, strategy), chunksize=n) if strategy in (rpar, rparProcesses) else strategy  #49 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parListChunk)  #42 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parListChunk)  #44 (line in Coconut source)
 
 
-def parList(strategy: Strategy) -> Strategy:  #50 (line in Coconut source)
+def parList(strategy: Strategy) -> Strategy:  #52 (line in Coconut source)
     """
     parList :: Strategy a -> Strategy [a]
-    """  #53 (line in Coconut source)
-    return strategy  #54 (line in Coconut source)
+    """  #55 (line in Coconut source)
+    return strategy  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parList)  #50 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parList)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #57 (line in Coconut source)
-def parMap(strategy: Strategy, func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #57 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def parListN(n: int, strategy: Strategy) -> Strategy:  #59 (line in Coconut source)
+    """
+    parListN :: Int -> Strategy a -> Strategy [a]
+    -- the first n elements with strategy, and the rest with rseq
+    """  #63 (line in Coconut source)
+    return _coconut_tail_call_of(parListSplitAt)(n, strategy, rseq)  #64 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parListN)  #59 (line in Coconut source)
+
+
+def parListSplitAt(n: int, first: Strategy, second: Strategy) -> Strategy:  #67 (line in Coconut source)
+    """
+    parListSplitAt :: Int -> Strategy [a] -> Strategy [a] -> Strategy [a]
+    -- the first n elements with one strategy, and the rest with another
+    """  #71 (line in Coconut source)
+    return lambda func, xs: _at(n, func, list(xs), first, second)  #72 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parListSplitAt)  #67 (line in Coconut source)
+
+
+def _at(n: int, func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.List[T.Any], first: Strategy, second: Strategy) -> _coconut.typing.Iterable[T.Any]:  #75 (line in Coconut source)
+    return _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: first(func, xs[:n]), lambda: second(func, xs[n:]))))  #76 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at)  #75 (line in Coconut source)
+
+
+def parBuffer(n: int, strategy: Strategy) -> Strategy:  #79 (line in Coconut source)
+    """
+    parBuffer :: Int -> Strategy a -> Strategy [a]
+    -- lazily, n elements at a time, so that xs can be infinite:
+    --  parBuffer(8, rpar)(fetch, count())$[:20]
+    """  #84 (line in Coconut source)
+    return lambda func, xs: (flatten)((map)(lambda group: list(strategy(func, group)), groupsof(n, xs)))  #85 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parBuffer)  #79 (line in Coconut source)
+
+
+@_coconut_tco  #88 (line in Coconut source)
+def parMap(strategy: Strategy, func: _coconut.typing.Callable[[T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any]) -> T.Any:  #88 (line in Coconut source)
     """
     parMap :: Strategy b -> (a -> b) -> [a] -> [b]
     -- e.g. parMap(rpar, expensive, xs); the result has the type of xs
-    """  #61 (line in Coconut source)
-    return _coconut_tail_call_of(rebuild)(xs, strategy(func, xs))  #62 (line in Coconut source)
+    """  #92 (line in Coconut source)
+    return _coconut_tail_call_of(rebuild)(xs, strategy(func, xs))  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMap)  #57 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parMap)  #88 (line in Coconut source)
 
 
-@_coconut_tco  #65 (line in Coconut source)
-def using(xs: _coconut.typing.Iterable[T.Any], strategy: Strategy) -> T.Any:  #65 (line in Coconut source)
+def parTraversable(strategy: Strategy) -> _coconut.typing.Callable[[_coconut.typing.Callable[[T.Any], T.Any], T.Any], T.Any]:  #96 (line in Coconut source)
+    """
+    parTraversable :: Traversable t => Strategy a -> Strategy (t a)
+    -- applies func to every element of any Traversable, giving the same shape
+    """  #100 (line in Coconut source)
+    return _coconut_partial(parFmap, strategy)  #101 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parTraversable)  #96 (line in Coconut source)
+
+
+def parFmap(strategy: Strategy, func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #104 (line in Coconut source)
+    """
+    parFmap :: Traversable t => Strategy b -> (a -> b) -> t a -> t b
+    -- parMap, for any Traversable: parFmap(rpar, expensive, tree)
+    """  #108 (line in Coconut source)
+    _coconut_where_results_0 = list(strategy(func, toList(xs)))  #110 (line in Coconut source)
+
+
+    return mapAccumL(lambda i, _: (i + 1, _coconut_where_results_0[i]), 0, xs)[1]  #109 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parFmap)  #104 (line in Coconut source)
+
+
+@_coconut_tco  #109 (line in Coconut source)
+def using(xs: _coconut.typing.Iterable[T.Any], strategy: Strategy) -> T.Any:  #113 (line in Coconut source)
     """
     using :: a -> Strategy a -> a
     -- evaluates (the items of) xs with strategy; e.g. using(map(f, xs), rpar)
     --  runs f over xs in parallel (Coconut's map objects remember their
     --  function and inputs, which is what using takes apart)
-    """  #71 (line in Coconut source)
-    if (isinstance)(xs, map):  # type: ignore  #72 (line in Coconut source)
-        return _coconut_tail_call_of(rebuild)(xs, strategy(xs.func, *xs.iters))  # type: ignore  #72 (line in Coconut source)
-    return _coconut_tail_call_of(rebuild)(xs, strategy(ident, xs))  # type: ignore  #72 (line in Coconut source)
+    """  #119 (line in Coconut source)
+    if (isinstance)(xs, map):  # type: ignore  #120 (line in Coconut source)
+        return _coconut_tail_call_of(rebuild)(xs, strategy(xs.func, *xs.iters))  # type: ignore  #120 (line in Coconut source)
+    return _coconut_tail_call_of(rebuild)(xs, strategy(ident, xs))  # type: ignore  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(using)  #65 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(using)  #113 (line in Coconut source)
 
 
-withStrategy = lambda strategy, xs: using(xs, strategy)  #75 (line in Coconut source)
+withStrategy = lambda strategy, xs: using(xs, strategy)  #123 (line in Coconut source)
 
 
-__all__ = ["Strategy", "rseq", "rpar", "rparProcesses", "r0", "rdeepseq", "parListChunk", "parList", "parMap", "using", "withStrategy"]  #78 (line in Coconut source)
+__all__ = ["Strategy", "rseq", "rpar", "rparProcesses", "r0", "rdeepseq", "parListChunk", "parList", "parListN", "parListSplitAt", "parBuffer", "parMap", "parTraversable", "parFmap", "using", "withStrategy"]  #126 (line in Coconut source)

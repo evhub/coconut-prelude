@@ -16,6 +16,8 @@ to map a function.
 import typing as T
 
 from prelude.base.classes import rebuild
+from prelude.base.foldable import toList
+from prelude.Data.Traversable import mapAccumL
 
 
 type Strategy = (T.Any -> T.Any, T.Any$[]) -> T.Any$[]
@@ -54,12 +56,58 @@ def parList(strategy: Strategy) -> Strategy =
     strategy
 
 
+def parListN(n: int, strategy: Strategy) -> Strategy =
+    """
+    parListN :: Int -> Strategy a -> Strategy [a]
+    -- the first n elements with strategy, and the rest with rseq
+    """
+    parListSplitAt(n, strategy, rseq)
+
+
+def parListSplitAt(n: int, first: Strategy, second: Strategy) -> Strategy =
+    """
+    parListSplitAt :: Int -> Strategy [a] -> Strategy [a] -> Strategy [a]
+    -- the first n elements with one strategy, and the rest with another
+    """
+    (func, xs) => _at(n, func, list(xs), first, second)
+
+
+def _at(n: int, func: T.Any -> T.Any, xs: T.List[T.Any], first: Strategy, second: Strategy) -> T.Any$[] =
+    first(func, xs[:n]) :: second(func, xs[n:])
+
+
+def parBuffer(n: int, strategy: Strategy) -> Strategy =
+    """
+    parBuffer :: Int -> Strategy a -> Strategy [a]
+    -- lazily, n elements at a time, so that xs can be infinite:
+    --  parBuffer(8, rpar)(fetch, count())$[:20]
+    """
+    (func, xs) => groupsof(n, xs) |> map$(group => list(strategy(func, group))) |> flatten
+
+
 def parMap(strategy: Strategy, func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
     """
     parMap :: Strategy b -> (a -> b) -> [a] -> [b]
     -- e.g. parMap(rpar, expensive, xs); the result has the type of xs
     """
     rebuild(xs, strategy(func, xs))
+
+
+def parTraversable(strategy: Strategy) -> (T.Any -> T.Any, T.Any) -> T.Any =
+    """
+    parTraversable :: Traversable t => Strategy a -> Strategy (t a)
+    -- applies func to every element of any Traversable, giving the same shape
+    """
+    parFmap$(strategy)
+
+
+def parFmap(strategy: Strategy, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    parFmap :: Traversable t => Strategy b -> (a -> b) -> t a -> t b
+    -- parMap, for any Traversable: parFmap(rpar, expensive, tree)
+    """
+    mapAccumL((i, _) => (i + 1, results[i]), 0, xs)[1] where:
+        results = list(strategy(func, toList(xs)))
 
 
 def using(xs: T.Any$[], strategy: Strategy) -> T.Any =
@@ -84,7 +132,12 @@ __all__ = [
     "rdeepseq",
     "parListChunk",
     "parList",
+    "parListN",
+    "parListSplitAt",
+    "parBuffer",
     "parMap",
+    "parTraversable",
+    "parFmap",
     "using",
     "withStrategy",
 ]

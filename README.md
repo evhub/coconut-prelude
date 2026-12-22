@@ -148,6 +148,10 @@ unIO(main)
 | `prelude.Data.Profunctor` | Profunctors (the profunctors package): `dimap`, `lmap`, `rmap`, Strong (`first_`, `second_`, `strong`), Choice (`left_`, `right_`), Closed (`closed`, `curry_`), Mapping (`map_`), Traversing (`wander` over Control.Lens traversals, `traverseP`), for functions and the `Star`, `Costar`, and `Forget` profunctors |
 | `prelude.Data.Functor.Foldable` | Recursion schemes (the recursion-schemes package): `Fix`, `ListF`, `TreeF`, `project`/`embed`, `cata`, `para`, `histo` (with `Cofree`), `ana`, `apo`, `hylo`, `refix`, `hoist`, all in constant stack space |
 | `prelude.Data.List.Split` | The split package: `splitOn`, `splitWhen`, `chunksOf`, `wordsBy`, `linesBy`, `splitPlaces`, `divvy`, and its `Splitter` combinators (`oneOf`, `dropDelims`, `keepDelimsL`, `condense`, `dropBlanks`, …) |
+| `prelude.Extra` (`Data.List.Extra`, `Control.Monad.Extra`, `Control.Concurrent.Extra`, `Control.Exception.Extra`, `System.Directory.Extra`, `System.IO.Extra`, `System.Time.Extra`, …) | The extra package: `breakOn`, `groupSort`, `nubOrdOn`, `replace`, `whenJustM`, `loopM`, `anyM`, `once`, `Lock`, `Barrier`, `retry`, `listFilesRecursive`, `withTempDir`, `captureOutput`, `showDuration`, … (each module includes the one it extends) |
+| `prelude.Safe` (`.Exact`, `.Foldable`) | Partial functions made safe (the safe package): `headMay`, `headDef`, `headNote`, `tailSafe`, `atMay`, `lookupJustNote`, `minimumMay`, `succSafe`, `takeExactMay`, `zipExact`, … |
+| `prelude.Data.Csv` (`.Streaming`, `.Builder`) | CSV files (the cassava package), decoded by type: `decode(Row, NoHeader(), s)`, `decodeByName(Person, s)`, `encodeDefaultOrderedByName`, custom columns with `deriveCSV`, and errors that say which record and field they're about |
+| `prelude.Data.Heap`, `prelude.Data.OrdPSQ` (`.IntPSQ`, `.HashPSQ`) | Immutable priority queues (the heaps package), and ones that are also maps, so that priorities can change (psqueues) |
 | `prelude.Control.Monad.Fix`, `.Fail`, `prelude.Control.Category` | `mfix` for Maybe, Either, lists, functions, IO (`fixIO`), State, Reader, and newtypes, passing a thunk that raises `NonTermination` if forced too early; `fail`; `andThen` (`>>>`) |
 | `prelude.Control.Comonad` (`.Store`, `.Env`, `.Traced`) | Comonads (the comonad package): `extract`, `duplicate`, `extend` (`=>>`, `<<<=`), co-Kleisli composition (`=>=`, `=<=`), with instances for `NonEmpty`, `Tree`, `Identity`, and the store, environment, and traced comonads (`peeks`, `seek`, `experiment`, …); the transformers `EnvT`, `StoreT`, and `TracedT` (`.Trans`), and `.Cofree` |
 | `prelude.Control.Monad.Zip` | `mzip`, `mzipWith`, `munzip` |
@@ -161,6 +165,8 @@ unIO(main)
 | `prelude.Control.Monad.Accum`, `prelude.Control.Monad.Trans.Accum`, `.Select` | `AccumT`, a writer that can `look` at what's been written so far (with mtl's `MonadAccum`), and `SelectT`, the selection monad: `select` picks each value by how the rest of the block will score it |
 | `prelude.Pipes`, `.Prelude`, `.Lift`, `.Core` | Composable effectful streams (the pipes package): `Producer`/`Pipe`/`Consumer`, `yield_`/`await_`, `each`, `>->`, `for_`/`~>`, `>~`, bidirectional `request`/`respond`, `ListT`, and `Pipes.Prelude`'s ready-made stages and folds, all in constant memory, stages with their own state, environment, or errors (`Pipes.Lift`'s `evalStateP`, `runReaderP`, `runExceptP`, …), and the five categories of `Pipes.Core` |
 | `prelude.Control.Monad.Morph` | Changing the monad inside a transformer (the mmorph package): `hoist`, `generalize`, `embed`, `squash` |
+| `prelude.Control.Monad.Loops` | Loops as functions (the monad-loops package): `whileM`, `untilM`, `iterateUntilM`, `unfoldM`, `whileJust`, … |
+| `prelude.Control.Monad.Par` | Parallel computations that always give the same result (the monad-par package): `spawn`, `get`, `parMap`, `runPar` |
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Monad.Catch` (`.Pure`) | Exceptions in any monad (the exceptions package): `throwM`, `catch`, `try_`, `mask`, `bracket`, `finally_`, `generalBracket`, … for `IO`, `STM`, `Either`, and the transformers over them, where a `bracket` also releases its resource after a `Left` or a `Nothing`; and `CatchT` |
 | `prelude.Control.Monad.Trans.Control` | Functions that take `IO` actions, used in a stack of transformers (as in monad-control): `control`, `liftBaseWith`, `liftBaseOp`, … |
@@ -168,9 +174,13 @@ unIO(main)
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.QSem`, `.QSemN`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, `Chan`s, and semaphores on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
 | `prelude.Control.Concurrent.STM` (`.TVar`, `.TMVar`, `.TChan`, `.TQueue`, `.TBQueue`, `.TSem`, `.TArray`), `prelude.Control.Monad.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `registerDelay`, `TMVar`, `TChan` (with `dupTChan` and broadcast channels), `TQueue`, bounded `TBQueue`, `TSem`, and `TArray` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
 | `prelude.Control.Concurrent.Async` | `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative (on Coconut's `thread_map`) |
-| `prelude.Control.Parallel.Strategies` | `parMap`, `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
+| `prelude.Control.Parallel.Strategies` | `parMap`, `parFmap` (over any Traversable), `parBuffer` (lazily), `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
 | `prelude.Control.DeepSeq` | `force`, `deepseq`, `rnf`, `$!!`: evaluate the lazy iterators anywhere inside a value |
 | `prelude.Control.Lens` | The lens package: lenses, traversals, folds, isos, prisms, and their indexed versions, all plain functions that compose with Coconut's `..`. `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_19`, `ix`, `at`, `traversed`, `itraversed`, `partsOf`, `holesOf`, `_Just`/`_Left`/`_Right`, `non`, `from_`, `review`, `field`, `makeLenses`, `makePrisms`, `zoom`, … |
+| `prelude.Control.Foldl` | Folds as values that can be combined and run in one pass (the foldl package): `fold(liftA2((/), sum, genericLength), xs)`, `premap`, `prefilter`, `handles` (with a traversal), `foldM` |
+| `prelude.Control.Selective` (`.Free`) | Selective functors (the selective package), between Applicative and Monad: `ifS`, `whenS`, `branch`, `<*?`, `<\|\|>`, and `Over`/`Under`, which find a computation's possible and certain effects without running it |
+| `prelude.Data.Either.Validation` | `Validation`, an `Either` that collects every error: `traverse(validate(...), fields)` |
+| `prelude.Witherable` | `mapMaybe`, `catMaybes`, `filter`, `wither` (filtering with an effect), and `ordNub`, for any container |
 | `prelude.Control.Lens.Plated` | Rewriting recursive types (uniplate): `transform`, `rewrite`, `universe`, `children`, `cosmos`, `para`, for any `union` without writing an instance |
 | `prelude.Data.Aeson.Lens` | Reading and editing JSON (the lens-aeson package): `key`, `nth`, `values`, `members`, `_String`, `_Number`, …, on a `Value` or directly on JSON text |
 | `prelude.Control.Exception.Lens`, `prelude.System.IO.Error.Lens`, `.Exit.Lens`, `.FilePath.Lens` | `catching(_DivideByZero, …)`, `trying`, `throwing`; `errorType`, `location`; `_ExitFailure`; `basename`, `extension`, `directory` |
@@ -178,6 +188,7 @@ unIO(main)
 | `prelude.Data.Functor.WithIndex`, `.Foldable.WithIndex`, `.Traversable.WithIndex` | The indexed-traversable package: `imap`, `ifoldMap`, `ifoldr`, `itoList`, `itraverse`, `ifor` |
 | `prelude.Data.Tagged` | `Tagged`, `retag`, `untag` |
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest; random functions (`Fun`, or any `A -> B` annotation), coverage (`cover`, `tabulate`, `checkCoverage`), `within`, `expectFailure`, `quickCheckAll`, and monadic properties (`.Monadic`) |
+| `prelude.Test.HUnit` | Unit tests as values (the HUnit package): `TestList`, `label`, `@?=`, `~?=`, `assertBool`, `runTestTT` |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Applicative.Backwards`, `.Lift`, `prelude.Data.Functor.Reverse`, `.Constant` | The transformers package's Applicative wrappers: `Backwards` (effects in reverse order), `Lift` and `Errors` (`failure`/`runErrors`: validation that collects every error), and `Reverse` (fold and traverse from the right) |
 | `prelude.Control.Exception` | `catch`, `handle`, `catches`, `try_`, `bracket`, `finally_`, `throwIO`, `evaluate`, `mapException`, … and asynchronous exceptions as in GHC: `throwTo`, `mask`/`uninterruptibleMask`, `allowInterrupt`, interruptible blocking operations, and deadlock detection (`BlockedIndefinitelyOnMVar`, `BlockedIndefinitelyOnSTM`) |
@@ -313,6 +324,15 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.9.0
+
+- **CSV** (`Data.Csv`): records decode and encode by type, as JSON does in `Data.Aeson`.
+- **The extra and safe packages**: hundreds of small functions that Haskell programs tend to need, such as `breakOn`, `groupSort`, `retry`, `withTempDir`, `headMay`, and `zipExact`.
+- **Selective functors** (`Control.Selective`), whose effects can be listed before they're run, and `Validation`, which collects every error rather than stopping at the first.
+- **`Control.Foldl`**: folds that combine into one pass over the data.
+- **`Control.Monad.Par`**, `Control.Monad.Loops`, `Witherable`, priority queues (`Data.Heap`, `Data.OrdPSQ`), and `Test.HUnit`.
+- `mapAccumL` and `mapAccumR` in `Data.Traversable` keep the shape of any Traversable (a `Tree`, a dict, a `Maybe`) instead of giving a list.
 
 ## Changes in 0.8.0
 

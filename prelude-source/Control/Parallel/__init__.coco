@@ -1,5 +1,30 @@
 """
-Control.Parallel (from the parallel package). Python is strict, so par
-and pseq can't spark lazy evaluation; see Control.Parallel.Strategies for
-parallel maps built on Coconut's thread_map and process_map.
+Control.Parallel (from the parallel package): par and pseq.
+
+They're only here for completeness. Python evaluates both of their arguments
+before calling them, so they just give the second one. For actual parallelism,
+use Control.Parallel.Strategies (parallel maps, on Coconut's thread_map and
+process_map) or Control.Monad.Par.
 """
+
+import typing as T
+
+
+def par[B](_: T.Any, y: B) -> B =
+    """
+    par :: a -> b -> b
+    """
+    y
+
+
+def pseq[B](_: T.Any, y: B) -> B =
+    """
+    pseq :: a -> b -> b
+    """
+    y
+
+
+__all__ = [
+    "par",
+    "pseq",
+]

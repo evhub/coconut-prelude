@@ -1,0 +1,197 @@
+"""
+System.IO.Extra (the extra package): encodings, temporary files, and capturing
+output, along with everything in System.IO.
+"""
+
+import typing as T
+import contextlib as _contextlib
+import io as _io
+import os as _os
+import shutil as _shutil
+import tempfile as _tempfile
+
+from prelude.base.classes import \fmap, seqM
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit
+from prelude.Control.Exception import bracket
+from prelude.System.IO import *  # NOQA (re-exported)
+import prelude.System.IO as _SystemIO
+
+
+def captureOutput[A](action: IO[A]) -> IO[(str; A)] =
+    """
+    captureOutput :: IO a -> IO (String, a)
+    -- what action writes to stdout and stderr, with its result
+    """
+    IO(() => _captured(action))
+
+
+def _captured(action: IO[T.Any]) -> (str; T.Any):
+    buffer = _io.StringIO()
+    with _contextlib.redirect_stdout(buffer), _contextlib.redirect_stderr(buffer):
+        x = unIO(action)
+    return (buffer.getvalue(), x)
+
+
+def withBuffering[A](handle: T.Any, mode: T.Any, action: IO[A]) -> IO[A] =
+    """
+    withBuffering :: Handle -> BufferMode -> IO a -> IO a
+    """
+    bracket(
+        hGetBuffering(handle),
+        old => hSetBuffering(handle, old),
+        _ => hSetBuffering(handle, mode) `seqM` action,
+    )
+
+
+# Reading and writing:
+
+
+def _write(path: str, contents: T.Any, mode: str, encoding: str?) -> Unit:
+    with open(path, mode, encoding=encoding, newline=None if encoding is None else "") as file:
+        file.write(contents)
+    return ()
+
+
+def _read(path: str, mode: str, encoding: str?) -> T.Any:
+    with open(path, mode, encoding=encoding, newline=None if encoding is None else "") as file:
+        return file.read()
+
+
+def readFileEncoding(encoding: TextEncoding, path: str) -> IO[str] =
+    """
+    readFileEncoding :: TextEncoding -> FilePath -> IO String
+    """
+    withFile(path, ReadMode(), h => hSetEncoding(h, encoding) `seqM` hGetContents_(h))
+
+
+def writeFileEncoding(encoding: TextEncoding, path: str, contents: str) -> IO[Unit] =
+    """
+    writeFileEncoding :: TextEncoding -> FilePath -> String -> IO ()
+    """
+    withFile(path, WriteMode(), h => hSetEncoding(h, encoding) `seqM` hPutStr(h, contents))
+
+
+def readFileUTF8(path: str) -> IO[str] =
+    """
+    readFileUTF8 :: FilePath -> IO String
+    """
+    IO(() => _read(path, "r", "utf-8"))
+
+
+def writeFileUTF8(path: str, contents: str) -> IO[Unit] =
+    """
+    writeFileUTF8 :: FilePath -> String -> IO ()
+    """
+    IO(() => _write(path, contents, "w", "utf-8"))
+
+
+def readFileBinary(path: str) -> IO[str] =
+    """
+    readFileBinary :: FilePath -> IO String
+    -- each byte as a character
+    """
+    IO(() => _read(path, "r", "latin-1"))
+
+
+# (the prelude always reads whole files, as these do)
+readFileEncoding_ = readFileEncoding
+readFileUTF8_ = readFileUTF8
+readFileBinary_ = readFileBinary
+
+
+def writeFileBinary(path: str, contents: str) -> IO[Unit] =
+    """
+    writeFileBinary :: FilePath -> String -> IO ()
+    """
+    IO(() => _write(path, contents, "w", "latin-1"))
+
+
+def fileEq(path1: str, path2: str) -> IO[bool] =
+    """
+    fileEq :: FilePath -> FilePath -> IO Bool
+    -- whether two files have the same contents
+    """
+    IO(() => _read(path1, "rb", None) == _read(path2, "rb", None))
+
+
+# Temporary files:
+
+
+def _new_file(parent: str? = None) -> str:
+    handle, path = _tempfile.mkstemp(dir=parent)
+    _os.close(handle)
+    return path
+
+
+def _remove_file(path: str) -> Unit:
+    with _contextlib.suppress(FileNotFoundError):
+        _os.remove(path)
+    return ()
+
+
+def _remove_dir(path: str) -> Unit:
+    _shutil.rmtree(path, ignore_errors=True)
+    return ()
+
+
+#: newTempFile :: IO (FilePath, IO ())
+#: -- a new empty file, and an action to delete it
+newTempFile: IO[(str; IO[Unit])] = IO(_new_file) |> fmap$(path => (path, IO(() => _remove_file(path))))
+
+#: newTempDir :: IO (FilePath, IO ())
+newTempDir: IO[(str; IO[Unit])] = IO(_tempfile.mkdtemp) |> fmap$(path => (path, IO(() => _remove_dir(path))))
+
+
+def newTempFileWithin(parent: str) -> IO[(str; IO[Unit])] =
+    """
+    newTempFileWithin :: FilePath -> IO (FilePath, IO ())
+    -- newTempFile, in a directory
+    """
+    IO(() => _new_file(parent)) |> fmap$(path => (path, IO(() => _remove_file(path))))
+
+
+def newTempDirWithin(parent: str) -> IO[(str; IO[Unit])] =
+    """
+    newTempDirWithin :: FilePath -> IO (FilePath, IO ())
+    """
+    IO(() => _tempfile.mkdtemp(dir=parent)) |> fmap$(path => (path, IO(() => _remove_dir(path))))
+
+
+def withTempFile[A](func: str -> IO[A]) -> IO[A] =
+    """
+    withTempFile :: (FilePath -> IO a) -> IO a
+    -- runs func on a new empty file, and then deletes it
+    """
+    bracket(newTempFile, (.[1]), (.[0]) ..> func)
+
+
+def withTempDir[A](func: str -> IO[A]) -> IO[A] =
+    """
+    withTempDir :: (FilePath -> IO a) -> IO a
+    -- runs func on a new empty directory, and then deletes it
+    """
+    bracket(newTempDir, (.[1]), (.[0]) ..> func)
+
+
+__all__ = [
+    "captureOutput",
+    "withBuffering",
+    "readFileEncoding",
+    "writeFileEncoding",
+    "readFileUTF8",
+    "writeFileUTF8",
+    "readFileBinary",
+    "readFileEncoding_",
+    "readFileUTF8_",
+    "readFileBinary_",
+    "writeFileBinary",
+    "fileEq",
+    "newTempFile",
+    "newTempDir",
+    "newTempFileWithin",
+    "newTempDirWithin",
+    "withTempFile",
+    "withTempDir",
+]
+__all__.extend(_SystemIO.__all__)  # NOQA (re-exported; pyright reads this form)

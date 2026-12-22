@@ -1,0 +1,89 @@
+"""Tests for the safe package."""
+
+import typing as T
+
+from prelude import Just, nothing, mempty, compare, Left, Right, Ordering, LT, GT
+from prelude.Data.Maybe import fromJust
+from prelude.Data.Monoid import Sum
+import prelude.Safe as S
+import prelude.Safe.Exact as Ex
+from prelude.tests.helpers import raised
+
+
+def message(thunk: () -> T.Any) -> str = str(raised(thunk))
+
+
+def test_lists() -> None:
+    assert (S.headMay([]), S.headMay("ab"), S.headDef(0, []), S.headDef(0, [1])) == (nothing, Just("a"), 0, 1)
+    assert "Safe.headNote, no users" in message(() => S.headNote("no users", []))
+    assert (S.lastMay([1, 2]), S.lastDef(0, []), S.lastNote("", [1])) == (Just(2), 0, 1)
+    assert (S.tailMay([]), S.tailMay([1, 3, 4]), S.tailDef([12], []), S.tailSafe([]), S.tailSafe([1, 2])) == (
+        nothing, Just([3, 4]), [12], [], [2]
+    )
+    assert (S.initMay("abc"), S.initSafe(""), S.initDef([1], [])) == (Just("ab"), "", [1])
+    assert (S.headErr([1]), S.tailErr([1, 2])) == (1, [2])
+    assert (S.atMay([1, 2], 1), S.atMay([1, 2], 5), S.at([1, 2], 0)) == (Just(2), nothing, 1)
+    assert "Safe.atNote, oops" in message(() => S.atNote("oops", [1], 3))
+    assert S.scanl1Def([], (+), []) == []
+    assert [list(fromJust(m)) for m in (S.scanl1May((+), [1, 2]), S.scanr1May((+), [1, 2]))] == [[1, 3], [3, 2]]
+    assert (S.cycleMay([]), list(fromJust(S.cycleMay([1, 2]))$[:3])) == (nothing, [1, 2, 1])
+
+
+def test_searching() -> None:
+    pairs = [(1, "a"), (2, "b")]
+    assert (S.lookupJust(2, pairs), S.lookupJustDef("z", 3, pairs)) == ("b", "z")
+    assert "Safe.lookupJustNote, no 3" in message(() => S.lookupJustNote("no 3", 3, pairs))
+    assert (
+        (S.findJust((.>1), [1, 2]), S.findJustDef(0, (.>5), [1]), S.findJustSafe(_ => False, [Sum(1)]) == mempty)
+        == (2, 0, True)
+    )
+    assert (S.elemIndexJust(2, [1, 2]), S.elemIndexJustDef(-1, 5, [1])) == (1, -1)
+    assert (S.findIndexJust((.>1), [1, 2]), S.findIndexJustDef(-1, (.>5), [1])) == (1, -1)
+    assert raised(() => S.elemIndexJust(5, [1])) is not None
+
+
+def test_folds() -> None:
+    assert (S.minimumMay([]), S.minimumMay([2, 1]), S.maximumDef(0, []), S.maximumDef(0, [1, 3])) == (
+        nothing, Just(1), 0, 3
+    )
+    assert (S.maximumByMay(compare, Just(1)), S.minimumByDef(9, compare, nothing)) == (Just(1), 9)
+    assert "Safe.minimumNote, none" in message(() => S.minimumNote("none", []))
+    assert (S.foldl1May((-), [5, 1, 2]), S.foldr1May((-), [5, 1, 2]), S.foldr1Def(0, (-), [])) == (Just(2), Just(6), 0)
+    assert (S.minimumBound(3, [5]), S.maximumBound(3, [5]), S.minimumBoundBy(1, compare, [])) == (3, 5, 1)
+    assert (S.minimumBounded([], Ordering), S.maximumBounded([], Ordering), S.maximumBounded([True], bool)) == (
+        GT(), LT(), True
+    )
+
+
+def test_enums_and_reading() -> None:
+    assert (S.succMay(True), S.succMay(False), S.succSafe(True), S.succDef(False, True), S.succMay(1)) == (
+        nothing, Just(True), True, False, Just(2)
+    )
+    assert (S.predMay(False), S.predSafe(False), S.predSafe(True)) == (nothing, False, False)
+    assert "Safe.succNote, last" in message(() => S.succNote("last", True))
+    assert (S.toEnumMay(1, bool), S.toEnumMay(5, bool), S.toEnumSafe(5, bool), S.toEnumSafe(-5, bool)) == (
+        Just(True), nothing, True, False
+    )
+    assert (S.readMay("1", int), S.readMay("x", int), S.readDef(0, "x", int)) == (Just(1), nothing, 0)
+    assert (S.readEitherSafe("1", int), S.readEitherSafe("x", int) `isinstance` Left) == (Right(1), True)
+    assert (S.indexMay((1, 5), 3), S.indexMay((1, 5), 9), S.indexDef(-1, (1, 5), 0)) == (Just(2), nothing, -1)
+    assert (S.fromJustDef(0, nothing), S.fromJustNote("", Just(1)), S.assertNote("", True, 1)) == (0, 1, 1)
+    assert ("bad" in message(() => S.assertNote("bad", False, 1)), "stop" in message(() => S.abort("stop"))) == (
+        True, True
+    )
+    assert "gone" in message(() => S.fromJustNote("gone", nothing))
+
+
+def test_exact() -> None:
+    assert (Ex.takeExact(2, [1, 2, 3]), Ex.dropExact(2, "abc"), Ex.splitAtExact(1, "abc")) == (
+        [1, 2], "c", ("a", "bc")
+    )
+    assert (Ex.takeExactMay(5, [1]), Ex.takeExactMay(-1, [1]), Ex.takeExactDef([], 5, [1])) == (nothing, nothing, [])
+    assert "Safe.Exact.dropExactNote, " in message(() => Ex.dropExact(5, [1]))
+    assert (Ex.zipExact([1, 2], "ab"), Ex.zipExactMay([1], "ab"), Ex.zipExactDef([], [1], "ab")) == (
+        [(1, "a"), (2, "b")], nothing, []
+    )
+    assert (Ex.zipWithExact((+), [1], [2]), Ex.zip3Exact([1], [2], [3]), Ex.zipWith3ExactMay((,), [1], [2], [])) == (
+        [3], [(1, 2, 3)], nothing
+    )
+    assert "mine" in message(() => Ex.zipExactNote("mine", [1], []))

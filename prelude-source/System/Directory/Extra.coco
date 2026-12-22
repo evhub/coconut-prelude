@@ -1,0 +1,72 @@
+"""
+System.Directory.Extra (the extra package): listing files, along with everything
+in System.Directory. The paths listed start with the directory they're in.
+"""
+
+import typing as T
+import os as _os
+
+from prelude.base.classes import \fmap, bind, pure
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Monad.Extra import concatMapM, filterM, partitionM
+from prelude.System.Directory import *  # NOQA (re-exported)
+import prelude.System.Directory as _Directory
+from prelude.System.FilePath import operator </>
+
+
+def listContents(path: str) -> IO[T.List[str]] =
+    """
+    listContents :: FilePath -> IO [FilePath]
+    -- the files and directories in a directory
+    """
+    listDirectory(path) |> fmap$(names => [path </> name for name in sorted(names)])
+
+
+def listDirectories(path: str) -> IO[T.List[str]] =
+    """
+    listDirectories :: FilePath -> IO [FilePath]
+    """
+    listContents(path) `bind` filterM$(doesDirectoryExist)
+
+
+def listFiles(path: str) -> IO[T.List[str]] =
+    """
+    listFiles :: FilePath -> IO [FilePath]
+    """
+    listContents(path) `bind` filterM$(doesFileExist)
+
+
+def listFilesInside(pred: str -> IO[bool], path: str) -> IO[T.List[str]] =
+    """
+    listFilesInside :: (FilePath -> IO Bool) -> FilePath -> IO [FilePath]
+    -- the files in a directory and in every directory inside it that satisfies pred
+    """
+    pred(path) `bind` (ok => listContents(path) `bind` partitionM$(doesDirectoryExist) `bind` recurse if ok else pure([])) where:
+        def recurse((dirs, files)) = concatMapM(listFilesInside$(pred), dirs) |> fmap$(more => files + more)
+
+
+def listFilesRecursive(path: str) -> IO[T.List[str]] =
+    """
+    listFilesRecursive :: FilePath -> IO [FilePath]
+    """
+    listFilesInside(const(pure(True)), path)
+
+
+def createDirectoryPrivate(path: str) -> IO[Unit] =
+    """
+    createDirectoryPrivate :: String -> IO ()
+    -- a directory that only the current user can use
+    """
+    IO(() => _os.mkdir(path, 0o700) ?? ())
+
+
+__all__ = [
+    "listContents",
+    "listDirectories",
+    "listFiles",
+    "listFilesInside",
+    "listFilesRecursive",
+    "createDirectoryPrivate",
+]
+__all__.extend(_Directory.__all__)  # NOQA (re-exported; pyright reads this form)

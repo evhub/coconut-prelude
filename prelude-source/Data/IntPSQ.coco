@@ -1,0 +1,13 @@
+"""
+Data.IntPSQ (the psqueues package): priority search queues for int keys, which are the
+same as Data.OrdPSQ's here.
+"""
+
+from prelude.Data.OrdPSQ import *  # NOQA (re-exported)
+import prelude.Data.OrdPSQ as _OrdPSQ
+
+IntPSQ = _OrdPSQ.OrdPSQ
+
+
+__all__ = ["IntPSQ"]
+__all__.extend(_OrdPSQ.__all__)  # NOQA (re-exported; pyright reads this form)

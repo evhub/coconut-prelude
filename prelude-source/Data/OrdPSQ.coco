@@ -1,0 +1,406 @@
+"""
+Data.OrdPSQ (the psqueues package): priority search queues, which are both a map
+from keys and a queue ordered by priority.
+
+    queue = fromList([("ada", 3, "x"), ("alan", 1, "y")])
+    findMin(queue) == Just(("alan", 1, "y"))
+    lookup("ada", queue) == Just((3, "x"))
+    findMin(insert("ada", 0, "x", queue)) == Just(("ada", 0, "x"))   # changes its priority
+
+Queues are immutable. Looking up, inserting, deleting, and finding the minimum
+all take O(log n) time or less, which makes them a good fit for Dijkstra's
+algorithm, caches, and timers.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.show import showParen, showString, showsPrec
+from prelude.base.types import Maybe, Just, Nothing, nothing
+
+# A weight-balanced tree, ordered by key: (size, key, priority, value, left,
+#  right, best), where best is the smallest (priority, key) in the tree.
+type _Node = T.Tuple[T.Any, ...]?
+
+
+def _count(node: _Node) -> int = 0 if node is None else node[0]
+
+
+def _node(k: T.Any, p: T.Any, v: T.Any, left: _Node, right: _Node) -> _Node =
+    (
+        _count(left) + _count(right) + 1, k, p, v, left, right,
+        min([(p, k), *(child[6] for child in (left, right) if child is not None)]),
+    )
+
+
+def _balanced(k: T.Any, p: T.Any, v: T.Any, left: _Node, right: _Node) -> _Node:
+    """_node, for when an insertion or a deletion has changed one side's size by one."""
+    size_l, size_r = _count(left), _count(right)
+    if size_l + size_r <= 1 or (size_l <= 3 * size_r and size_r <= 3 * size_l):
+        return _node(k, p, v, left, right)
+    if size_r > size_l:
+        _, k2, p2, v2, mid, far, _ = T.cast(T.Any, right)
+        if _count(mid) < 2 * _count(far):
+            return _node(k2, p2, v2, _node(k, p, v, left, mid), far)
+        _, k3, p3, v3, a, b, _ = mid
+        return _node(k3, p3, v3, _node(k, p, v, left, a), _node(k2, p2, v2, b, far))
+    _, l2, q2, w2, outer, inner, _ = T.cast(T.Any, left)
+    if _count(inner) < 2 * _count(outer):
+        return _node(l2, q2, w2, outer, _node(k, p, v, inner, right))
+    _, l3, q3, w3, c, d, _ = inner
+    return _node(l3, q3, w3, _node(l2, q2, w2, outer, c), _node(k, p, v, d, right))
+
+
+def _find(key: T.Any, node: _Node) -> _Node:
+    if node is None or key == node[1]:
+        return node
+    return _find(key, node[4] if key < node[1] else node[5])
+
+
+def _insert(key: T.Any, p: T.Any, v: T.Any, node: _Node) -> _Node:
+    if node is None:
+        return _node(key, p, v, None, None)
+    _, k2, p2, v2, left, right, _ = node
+    if key == k2:
+        return _node(key, p, v, left, right)
+    if key < k2:
+        return _balanced(k2, p2, v2, _insert(key, p, v, left), right)
+    return _balanced(k2, p2, v2, left, _insert(key, p, v, right))
+
+
+def _delete(key: T.Any, node: _Node) -> _Node:
+    if node is None:
+        return None
+    _, k2, p2, v2, left, right, _ = node
+    if key == k2:
+        return _glued(left, right)
+    if key < k2:
+        return _balanced(k2, p2, v2, _delete(key, left), right)
+    return _balanced(k2, p2, v2, left, _delete(key, right))
+
+
+def _glued(left: _Node, right: _Node) -> _Node:
+    """Two trees whose sizes are balanced, with every key in left before every key in right."""
+    if left is None or right is None:
+        return right if left is None else left
+    # (the key next to the other tree, from the larger one, goes in the middle)
+    if _count(left) > _count(right):
+        _, k, p, v, _, _, _ = _outermost(5, left)
+        return _balanced(k, p, v, _delete(k, left), right)
+    _, k2, p2, v2, _, _, _ = _outermost(4, right)
+    return _balanced(k2, p2, v2, left, _delete(k2, right))
+
+
+def _outermost(side: int, node: T.Any) -> T.Any:
+    if node[side] is None:
+        return node
+    return _outermost(side, node[side])
+
+
+def _items(node: _Node) -> (T.Any; T.Any; T.Any)$[]:
+    if node is not None:
+        yield from _items(node[4])
+        yield (node[1], node[2], node[3])
+        yield from _items(node[5])
+
+
+def _mapped(func: (T.Any, T.Any, T.Any) -> T.Any, node: _Node) -> _Node:
+    if node is None:
+        return None
+    n, k, p, v, left, right, best = node
+    return (n, k, p, func(k, p, v), _mapped(func, left), _mapped(func, right), best)
+
+
+# (type checkers take what a data type iterates over from its fields' types)
+@derive_data_methods
+data OrdPSQ[K, P, V](tree: T.Any):
+    """
+    data OrdPSQ k p v
+    """
+
+    def __iter__(self) -> T.Iterator[(K; P; V)] = iter(_items(self.tree))
+
+    def __len__(self) -> int = _count(self.tree)
+
+    def __getitem__(self, i: T.Any) -> T.Any = list(self)[i]
+
+    def __bool__(self) -> bool = self.tree is not None
+
+    def __contains__(self, key: T.Any) -> bool = _find(key, self.tree) is not None
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` OrdPSQ and list(self) == list(other)
+
+    def __hash__(self) -> int = hash(tuple(self))
+
+    def __repr__(self) -> str = f"fromList({list(self)!r})"
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        showParen(d > 10, showsPrec(11, list(self)) ..> showString("fromList "))
+
+    def __fmap__(self, func: V -> T.Any) -> OrdPSQ[K, P, T.Any] = map((_, _p, v) => func(v), self)
+
+    def __toList__(self) -> T.List[V] = [v for _, _p, v in self]
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        traverse(func, list(self.__toList__())) |> fmap$(
+            vals => fromList((k, p, v) for (k, p, _), v in zip(self, vals))
+        )
+
+
+#: empty :: OrdPSQ k p v
+empty: OrdPSQ[T.Any, T.Any, T.Any] = OrdPSQ(None)
+
+
+def null(queue: OrdPSQ[T.Any, T.Any, T.Any]) -> bool =
+    """
+    null :: OrdPSQ k p v -> Bool
+    """
+    queue.tree is None
+
+
+def size(queue: OrdPSQ[T.Any, T.Any, T.Any]) -> int =
+    """
+    size :: OrdPSQ k p v -> Int
+    """
+    len(queue)
+
+
+def member(key: T.Any, queue: OrdPSQ[T.Any, T.Any, T.Any]) -> bool =
+    """
+    member :: Ord k => k -> OrdPSQ k p v -> Bool
+    """
+    key in queue
+
+
+case def lookup[P, V]:
+    """
+    lookup :: Ord k => k -> OrdPSQ k p v -> Maybe (p, v)
+    -- the priority and the value of a key
+    """
+    type(key: T.Any, queue: OrdPSQ[T.Any, P, V]) -> Maybe[(P; V)]
+    case(key, OrdPSQ(root)) = nothing if node is None else Just((node[2], node[3])) where:
+        node = _find(key, root)
+
+
+case def findMin[K, P, V]:
+    """
+    findMin :: (Ord k, Ord p) => OrdPSQ k p v -> Maybe (k, p, v)
+    -- the element with the smallest priority (and, of those, the smallest key)
+    """
+    type(queue: OrdPSQ[K, P, V]) -> Maybe[(K; P; V)]
+    case(OrdPSQ(None)) = nothing
+    case(OrdPSQ(root)) = Just(node[1:4]) where:
+        node: T.Any = _find(root[6][1], root)
+
+
+def singleton[K, P, V](key: K, priority: P, val: V) -> OrdPSQ[K, P, V] =
+    """
+    singleton :: k -> p -> v -> OrdPSQ k p v
+    """
+    OrdPSQ(_node(key, priority, val, None, None))
+
+
+def insert[K, P, V, K2, P2, V2](
+    key: K, priority: P, val: V, queue: OrdPSQ[K2, P2, V2]
+) -> OrdPSQ[K | K2, P | P2, V | V2] =
+    """
+    insert :: (Ord k, Ord p) => k -> p -> v -> OrdPSQ k p v -> OrdPSQ k p v
+    -- replaces the priority and value of key, if it's there already
+    """
+    OrdPSQ(_insert(key, priority, val, queue.tree))
+
+
+def delete[K, P, V](key: T.Any, queue: OrdPSQ[K, P, V]) -> OrdPSQ[K, P, V] =
+    """
+    delete :: (Ord k, Ord p) => k -> OrdPSQ k p v -> OrdPSQ k p v
+    """
+    OrdPSQ(_delete(key, queue.tree)) if key in queue else queue
+
+
+def deleteMin[K, P, V](queue: OrdPSQ[K, P, V]) -> OrdPSQ[K, P, V] =
+    """
+    deleteMin :: (Ord k, Ord p) => OrdPSQ k p v -> OrdPSQ k p v
+    """
+    queue if queue.tree is None else OrdPSQ(_delete(queue.tree[6][1], queue.tree))
+
+
+case def _changed:
+    # (the rest of a queue, with an element if there is one)
+    type(item: Maybe[T.Any], rest: OrdPSQ) -> T.Any
+    case(Nothing(), rest) = rest
+    case(Just(item), rest) = _put(rest, item)
+
+
+def _put(queue: OrdPSQ, item: T.Any) -> OrdPSQ = OrdPSQ(_insert(item[0], item[1], item[2], queue.tree))
+
+
+def alter[K, P, V, B, K2, P2, V2](
+    func: Maybe[(P; V)] -> (B; Maybe[(P2; V2)]), key: K2, queue: OrdPSQ[K, P, V]
+) -> (B; OrdPSQ[K | K2, P | P2, V | V2]) =
+    """
+    alter :: (Ord k, Ord p) => (Maybe (p, v) -> (b, Maybe (p, v))) -> k -> OrdPSQ k p v -> (b, OrdPSQ k p v)
+    -- inserts, changes, or deletes key, giving another result as well
+    """
+    (extra, _changed(fmap(rest => (key, *rest), new), delete(key, queue))) where:
+        extra, new = T.cast(T.Any, func(lookup(key, queue)))
+
+
+def alterMin[K, P, V, B, K2, P2, V2](
+    func: Maybe[(K; P; V)] -> (B; Maybe[(K2; P2; V2)]), queue: OrdPSQ[K, P, V]
+) -> (B; OrdPSQ[K | K2, P | P2, V | V2]) =
+    """
+    alterMin :: (Ord k, Ord p) => (Maybe (k, p, v) -> (b, Maybe (k, p, v))) -> OrdPSQ k p v -> (b, OrdPSQ k p v)
+    -- changes (or deletes) the element with the smallest priority
+    """
+    (extra, _changed(new, deleteMin(queue))) where:
+        extra, new = T.cast(T.Any, func(findMin(queue)))
+
+
+def fromList[K, P, V](items: (K; P; V)$[]) -> OrdPSQ[K, P, V] =
+    """
+    fromList :: (Ord k, Ord p) => [(k, p, v)] -> OrdPSQ k p v
+    -- (the last of the elements with the same key counts)
+    """
+    reduce(_put, items, empty)
+
+
+def toList[K, P, V](queue: OrdPSQ[K, P, V]) -> T.List[(K; P; V)] =
+    """
+    toList :: OrdPSQ k p v -> [(k, p, v)]
+    """
+    list(queue)
+
+
+#: toAscList :: OrdPSQ k p v -> [(k, p, v)]
+#: -- ordered by key, as toList is here
+toAscList = toList
+
+
+def keys[K](queue: OrdPSQ[K, T.Any, T.Any]) -> T.List[K] =
+    """
+    keys :: OrdPSQ k p v -> [k]
+    """
+    [k for k, _, _v in queue]
+
+
+# Views:
+
+
+def insertView[K, P, V, K2, P2, V2](
+    key: K, priority: P, val: V, queue: OrdPSQ[K2, P2, V2]
+) -> (Maybe[(P2; V2)]; OrdPSQ[K | K2, P | P2, V | V2]) =
+    """
+    insertView :: (Ord k, Ord p) => k -> p -> v -> OrdPSQ k p v -> (Maybe (p, v), OrdPSQ k p v)
+    -- insert, with the priority and the value that it replaced
+    """
+    (lookup(T.cast(T.Any, key), queue), insert(key, priority, val, queue))
+
+
+def deleteView[K, P, V](key: T.Any, queue: OrdPSQ[K, P, V]) -> Maybe[(P; V; OrdPSQ[K, P, V])] =
+    """
+    deleteView :: (Ord k, Ord p) => k -> OrdPSQ k p v -> Maybe (p, v, OrdPSQ k p v)
+    """
+    nothing if node is None else Just((node[2], node[3], delete(key, queue))) where:
+        node = _find(key, queue.tree)
+
+
+def minView[K, P, V](queue: OrdPSQ[K, P, V]) -> Maybe[(K; P; V; OrdPSQ[K, P, V])] =
+    """
+    minView :: (Ord k, Ord p) => OrdPSQ k p v -> Maybe (k, p, v, OrdPSQ k p v)
+    -- the element with the smallest priority, and the rest
+    """
+    nothing if found `isinstance` Nothing else Just((*found.x, deleteMin(queue))) where:
+        found: T.Any = findMin(queue)
+
+
+def atMostView[K, P, V](limit: T.Any, queue: OrdPSQ[K, P, V]) -> (T.List[(K; P; V)]; OrdPSQ[K, P, V]) =
+    """
+    atMostView :: (Ord k, Ord p) => p -> OrdPSQ k p v -> ([(k, p, v)], OrdPSQ k p v)
+    -- the elements whose priority is at most limit, in order, and the rest
+    """
+    ([item for item, _ in taken], taken[-1][1] if taken else queue) where:
+        taken = unfold(_next_due$(limit), queue) |> list
+
+
+def _next_due(limit: T.Any, queue: OrdPSQ[T.Any, T.Any, T.Any]) -> T.Any =
+    ((found.x, rest), rest) if found `isinstance` Just and found.x[1] <= limit else None where:
+        found: T.Any = findMin(queue)
+        rest = deleteMin(queue)
+
+
+# Traversals:
+
+
+def \map[K, P, V, W](func: (K, P, V) -> W, queue: OrdPSQ[K, P, V]) -> OrdPSQ[K, P, W] =
+    """
+    map :: (k -> p -> v -> w) -> OrdPSQ k p v -> OrdPSQ k p w
+    """
+    OrdPSQ(_mapped(func, queue.tree))
+
+
+def unsafeMapMonotonic(
+    func: (T.Any, T.Any, T.Any) -> (T.Any; T.Any), queue: OrdPSQ[T.Any, T.Any, T.Any]
+) -> OrdPSQ[T.Any, T.Any, T.Any] =
+    """
+    unsafeMapMonotonic :: (k -> p -> v -> (q, w)) -> OrdPSQ k p v -> OrdPSQ k q w
+    -- changes the priorities too (safely, here)
+    """
+    fromList((k, *func(k, p, v)) for k, p, v in queue)
+
+
+def fold_[K, P, V, A](func: (K, P, V, A) -> A, init: A, queue: OrdPSQ[K, P, V]) -> A =
+    """
+    fold' :: (k -> p -> v -> a -> a) -> a -> OrdPSQ k p v -> a
+    """
+    reduce((acc, item) => func(item[0], item[1], item[2], acc), queue, init)
+
+
+def valid(queue: OrdPSQ[T.Any, T.Any, T.Any]) -> bool =
+    """
+    valid :: (Ord k, Ord p) => OrdPSQ k p v -> Bool
+    -- whether the tree inside is ordered and balanced
+    """
+    ks == sorted(set(ks)) and _valid(queue.tree) where:
+        ks = keys(queue)
+
+
+def _valid(node: _Node) -> bool:
+    if node is None:
+        return True
+    left, right = _count(node[4]), _count(node[5])
+    return (
+        (left + right <= 1 or (left <= 3 * right and right <= 3 * left))
+        and node == _node(*node[1:6])
+        and _valid(node[4])
+        and _valid(node[5])
+    )
+
+
+__all__ = [
+    "OrdPSQ",
+    "empty",
+    "null",
+    "size",
+    "member",
+    "lookup",
+    "findMin",
+    "singleton",
+    "insert",
+    "delete",
+    "deleteMin",
+    "alter",
+    "alterMin",
+    "fromList",
+    "toList",
+    "toAscList",
+    "keys",
+    "insertView",
+    "deleteView",
+    "minView",
+    "atMostView",
+    "map",
+    "unsafeMapMonotonic",
+    "fold_",
+    "valid",
+]

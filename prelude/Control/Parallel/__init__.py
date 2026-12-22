@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3bd3d7e8
+# __coconut_hash__ = 0x2baf92ff
 
 # Compiled with Coconut version 3.4.0-post_dev13
 # This file was compiled from ../../../prelude-source/Control/Parallel/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Control.Parallel (from the parallel package). Python is strict, so par
-and pseq can't spark lazy evaluation; see Control.Parallel.Strategies for
-parallel maps built on Coconut's thread_map and process_map.
+Control.Parallel (from the parallel package): par and pseq.
+
+They're only here for completeness. Python evaluates both of their arguments
+before calling them, so they just give the second one. For actual parallelism,
+use Control.Parallel.Strategies (parallel maps, on Coconut's thread_map and
+process_map) or Control.Monad.Par.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -79,3 +82,40 @@ else:
         __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
 
 # Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #10 (line in Coconut source)
+    import typing as T  #10 (line in Coconut source)
+else:  #10 (line in Coconut source)
+    try:  #10 (line in Coconut source)
+        T = _coconut.typing  #10 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #10 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #10 (line in Coconut source)
+
+
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #13 (line in Coconut source)
+
+def par(_: T.Any, y: _coconut_typevar_B_0) -> _coconut_typevar_B_0:  #13 (line in Coconut source)
+    """
+    par :: a -> b -> b
+    """  #16 (line in Coconut source)
+    return y  #17 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(par)  #13 (line in Coconut source)
+
+
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #20 (line in Coconut source)
+
+def pseq(_: T.Any, y: _coconut_typevar_B_1) -> _coconut_typevar_B_1:  #20 (line in Coconut source)
+    """
+    pseq :: a -> b -> b
+    """  #23 (line in Coconut source)
+    return y  #24 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pseq)  #20 (line in Coconut source)
+
+
+__all__ = ["par", "pseq"]  #27 (line in Coconut source)

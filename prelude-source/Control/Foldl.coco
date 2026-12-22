@@ -1,0 +1,719 @@
+"""
+Control.Foldl (the foldl package): left folds as values, which can be
+combined and then run together in one pass over the data.
+
+    import prelude.Control.Foldl as L
+    L.fold(L.sum, [1, 2, 3]) == 6
+    L.fold(L.sum / L.length, [1, 2, 3, 4]) == 2.5       # one pass, even over an iterator
+    L.fold(liftA2(of(tuple), L.minimum, L.maximum), xs)
+
+A Fold is an Applicative (so liftA2 and <*> combine folds), and does
+arithmetic on its results; premap, prefilter, and handles (with any of
+Control.Lens's folds) change what it's given. A FoldM is a Fold whose steps
+are actions.
+"""
+
+import typing as T
+from math import sqrt as _sqrt
+
+from prelude.base.classes import \fmap, pure, bind, mappend, mempty, liftA2
+from prelude.base.foldable import foldlM, toList, _push, _pushed
+from prelude.base.io import IO
+from prelude.base.newtype import Newtype
+from prelude.base.types import Unit, Either, Left, Maybe, Just, nothing, gt
+from prelude.Control.Lens.Fold import toListOf, folded, filtered  # NOQA (re-exported)
+from prelude.Control.Lens.Type import Fold as _Optic
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.System.Random import randomRIO
+
+
+# (this module defines its own versions of these)
+_map = map
+_scan = scan
+_list = list
+_dict = frozendict
+
+
+data Fold[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> B):
+    """
+    data Fold a b = forall x. Fold (x -> a -> x) x (x -> b)
+    -- a left fold: the step, the initial accumulator, and a function that
+    --  gets the result from the last one
+    """
+
+    def __fmap__[C](self, func: B -> C) -> Fold[A, C] = Fold(self.step, self.begin, self.done ..> func)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Fold[T.Any, T.Any] = Fold((_, _x) => (), (), const(x))
+
+    def __ap__(self, other: Fold[A, T.Any]) -> Fold[A, T.Any] = Fold(
+        (def ((x, y), a) => (self.step(x, a), other.step(y, a))),
+        (self.begin, other.begin),
+        (def ((x, y)) => T.cast(T.Any, self).done(x)(other.done(y))),
+    )
+
+    def __mappend__(self, other: Fold[A, B]) -> Fold[A, B] = liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> Fold[T.Any, T.Any] = Fold.__pure__(mempty)
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Fold[T.Any, T.Any] = premap(f, \fmap(g, self))
+
+    def __extract__(self) -> B = self.done(self.begin)
+
+    def __duplicate__(self) -> Fold[A, Fold[A, B]] = Fold(self.step, self.begin, x => Fold(self.step, x, self.done))
+
+    def _with(self, op: T.Any, other: T.Any, flipped: bool = False) -> Fold[A, T.Any] = (
+        self |> fmap$(x => op(other, x) if flipped else op(x, other)) if not other `isinstance` Fold
+        else liftA2(op, self, other)
+    )
+
+    def __add__(self, other: T.Any) -> Fold[A, T.Any] = self._with((+), other)  # type: ignore[override]
+
+    def __radd__(self, other: T.Any) -> Fold[A, T.Any] = self._with((+), other, True)  # type: ignore[override]
+
+    def __sub__(self, other: T.Any) -> Fold[A, T.Any] = self._with((-), other)
+
+    def __rsub__(self, other: T.Any) -> Fold[A, T.Any] = self._with((-), other, True)
+
+    def __mul__(self, other: T.Any) -> Fold[A, T.Any] = self._with((*), other)  # type: ignore[override]
+
+    def __rmul__(self, other: T.Any) -> Fold[A, T.Any] = self._with((*), other, True)  # type: ignore[override]
+
+    def __truediv__(self, other: T.Any) -> Fold[A, T.Any] = self._with((/), other)
+
+    def __rtruediv__(self, other: T.Any) -> Fold[A, T.Any] = self._with((/), other, True)
+
+    def __floordiv__(self, other: T.Any) -> Fold[A, T.Any] = self._with((//), other)
+
+    def __rfloordiv__(self, other: T.Any) -> Fold[A, T.Any] = self._with((//), other, True)
+
+    def __mod__(self, other: T.Any) -> Fold[A, T.Any] = self._with((%), other)
+
+    def __rmod__(self, other: T.Any) -> Fold[A, T.Any] = self._with((%), other, True)
+
+    def __pow__(self, other: T.Any) -> Fold[A, T.Any] = self._with((**), other)
+
+    def __rpow__(self, other: T.Any) -> Fold[A, T.Any] = self._with((**), other, True)
+
+    def __neg__(self) -> Fold[A, T.Any] = self |> fmap$(x => -x)
+
+    def __abs__(self) -> Fold[A, T.Any] = self |> fmap$(abs)
+
+
+data FoldM[A, B](step: (T.Any, A) -> T.Any, begin: T.Any, done: T.Any -> T.Any):
+    """
+    data FoldM m a b = forall x. FoldM (x -> a -> m x) (m x) (x -> m b)
+    """
+
+    def __fmap__(self, func: B -> T.Any) -> FoldM[A, T.Any] =
+        FoldM(self.step, self.begin, x => self.done(x) |> fmap$(func))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> FoldM[T.Any, T.Any] = FoldM((_, _x) => pure(()), pure(()), _ => pure(x))
+
+    def __ap__(self, other: FoldM[A, T.Any]) -> FoldM[A, T.Any] = FoldM(
+        (def ((x, y), a) => liftA2((,), self.step(x, a), other.step(y, a))),
+        liftA2((,), self.begin, other.begin),
+        (def ((x, y)) => liftA2((def (f: T.Any, z) => f(z)), self.done(x), other.done(y))),
+    )
+
+    def __mappend__(self, other: FoldM[A, B]) -> FoldM[A, B] = liftA2(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> FoldM[T.Any, T.Any] = FoldM.__pure__(mempty)
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> FoldM[T.Any, T.Any] =
+        FoldM((x, a) => self.step(x, f(a)), self.begin, x => self.done(x) |> fmap$(g))
+
+
+# Running folds:
+
+
+def fold[A, B](f: Fold[A, B], xs: A$[]) -> B =
+    """
+    fold :: Foldable f => Fold a b -> f a -> b
+    """
+    f.done(reduce(f.step, toList(xs), f.begin))
+
+
+def foldM(f: FoldM[T.Any, T.Any], xs: T.Any$[]) -> T.Any =
+    """
+    foldM :: (Foldable f, Monad m) => FoldM m a b -> f a -> m b
+    """
+    f.begin `bind` (x => foldlM(f.step, x, xs) `bind` f.done)
+
+
+def \scan[A, B](f: Fold[A, B], xs: A$[]) -> B$[] =
+    """
+    scan :: Fold a b -> [a] -> [b]
+    -- the result after each element, starting with none of them (lazily)
+    """
+    _scan(f.step, xs, f.begin) |> _map$(f.done)
+
+
+def prescan(f: Fold[T.Any, T.Any], xs: T.Any) -> T.Any =
+    """
+    prescan :: Traversable t => Fold a b -> t a -> t b
+    -- the result before each element
+    """
+    _along(f, xs, 0)
+
+
+def postscan(f: Fold[T.Any, T.Any], xs: T.Any) -> T.Any =
+    """
+    postscan :: Traversable t => Fold a b -> t a -> t b
+    -- the result after each element
+    """
+    _along(f, xs, 1)
+
+
+def _along(f: Fold[T.Any, T.Any], xs: T.Any, start: int) -> T.Any =
+    from prelude.Control.Lens.Internal import refill
+    from prelude.Control.Lens.Traversal import traversed
+    refill(traversed, xs, \scan(f, toList(xs))$[start:])
+
+
+# Folds:
+
+
+def _Fold1[A](step: (A, A) -> A) -> Fold[A, Maybe[A]] =
+    """
+    _Fold1 :: (a -> a -> a) -> Fold a (Maybe a)
+    -- a fold with no initial accumulator, which gives Nothing for no elements
+    """
+    Fold((m, x) => Just(step(m.x, x)) if m `isinstance` Just else Just(x), nothing, ident)
+
+
+#: mconcat :: Monoid a => Fold a a
+mconcat: Fold[T.Any, T.Any] = Fold(mappend, mempty, ident)
+
+
+def foldMap(func: T.Any -> T.Any, done: T.Any -> T.Any) -> Fold[T.Any, T.Any] =
+    """
+    foldMap :: Monoid w => (a -> w) -> (w -> b) -> Fold a b
+    """
+    Fold((acc, x) => acc `mappend` func(x), mempty, done)
+
+
+#: head :: Fold a (Maybe a)
+head: Fold[T.Any, Maybe[T.Any]] = _Fold1((x, _) => x)
+
+#: last :: Fold a (Maybe a)
+last: Fold[T.Any, Maybe[T.Any]] = _Fold1((_, x) => x)
+
+
+def lastDef[A](default: A) -> Fold[A, A] =
+    """
+    lastDef :: a -> Fold a a
+    """
+    Fold((_, x) => x, default, ident)
+
+
+def lastN(n: int) -> Fold[T.Any, T.List[T.Any]] =
+    """
+    lastN :: Int -> Fold a [a]
+    """
+    Fold((acc, x) => (*acc, x)[-n:] if n > 0 else (), (), _list)
+
+
+#: null :: Fold a Bool
+null: Fold[T.Any, bool] = Fold((_, _x) => False, True, ident)
+
+#: length :: Fold a Int
+length: Fold[T.Any, int] = Fold((n, _) => n + 1, 0, ident)
+
+genericLength = length
+
+#: and :: Fold Bool Bool
+and_: Fold[bool, bool] = Fold((x, y) => x and y, True, ident)
+
+#: or :: Fold Bool Bool
+or_: Fold[bool, bool] = Fold((x, y) => x or y, False, ident)
+
+
+def \all[A](pred: A -> bool) -> Fold[A, bool] =
+    """
+    all :: (a -> Bool) -> Fold a Bool
+    """
+    Fold((ok, x) => ok and pred(x), True, ident)
+
+
+def \any[A](pred: A -> bool) -> Fold[A, bool] =
+    """
+    any :: (a -> Bool) -> Fold a Bool
+    """
+    Fold((ok, x) => ok or pred(x), False, ident)
+
+
+#: sum :: Num a => Fold a a
+\sum: Fold[T.Any, T.Any] = Fold((+), 0, ident)
+
+#: product :: Num a => Fold a a
+product: Fold[T.Any, T.Any] = Fold((*), 1, ident)
+
+
+def _next_mean((n, m, s), x) = (n + 1, m + d / (n + 1), s + d * d * n / (n + 1)) where:
+    d = x - m
+
+
+#: mean :: Fractional a => Fold a a
+#: -- the numerically stable mean (0 if there are no elements)
+mean: Fold[T.Any, T.Any] = Fold(_next_mean, (0, 0, 0), .[1])
+
+#: variance :: Fractional a => Fold a a
+#: -- the population variance
+variance: Fold[T.Any, T.Any] = Fold(_next_mean, (0, 0, 0), (def ((n, _, s)) => s / n if n else 0))
+
+#: std :: Floating a => Fold a a
+#: -- the population standard deviation
+std: Fold[T.Any, float] = Fold(variance.step, variance.begin, variance.done ..> _sqrt)
+
+#: maximum :: Ord a => Fold a (Maybe a)
+maximum: Fold[T.Any, Maybe[T.Any]] = _Fold1(max)
+
+#: minimum :: Ord a => Fold a (Maybe a)
+minimum: Fold[T.Any, Maybe[T.Any]] = _Fold1(min)
+
+
+def maximumBy(cmp: (T.Any, T.Any) -> T.Any) -> Fold[T.Any, Maybe[T.Any]] =
+    """
+    maximumBy :: (a -> a -> Ordering) -> Fold a (Maybe a)
+    -- the last one, if there are several
+    """
+    _Fold1((x, y) => x if cmp(x, y) == gt else y)
+
+
+def minimumBy(cmp: (T.Any, T.Any) -> T.Any) -> Fold[T.Any, Maybe[T.Any]] =
+    """
+    minimumBy :: (a -> a -> Ordering) -> Fold a (Maybe a)
+    -- the first one, if there are several
+    """
+    _Fold1((x, y) => y if cmp(x, y) == gt else x)
+
+
+def elem(x: T.Any) -> Fold[T.Any, bool] =
+    """
+    elem :: Eq a => a -> Fold a Bool
+    """
+    \any((.==x))
+
+
+def notElem(x: T.Any) -> Fold[T.Any, bool] =
+    """
+    notElem :: Eq a => a -> Fold a Bool
+    """
+    \all((.!=x))
+
+
+def find[A](pred: A -> bool) -> Fold[A, Maybe[A]] =
+    """
+    find :: (a -> Bool) -> Fold a (Maybe a)
+    """
+    Fold((m, x) => Just(x) if not m `isinstance` Just and pred(x) else m, nothing, ident)
+
+
+def lookup(key: T.Any) -> Fold[(T.Any; T.Any), Maybe[T.Any]] =
+    """
+    lookup :: Eq a => a -> Fold (a, b) (Maybe b)
+    """
+    find((.[0]) ..> (.==key)) |> fmap$(fmap$(.[1]))
+
+
+def findIndex(pred: T.Any -> bool) -> Fold[T.Any, Maybe[int]] =
+    """
+    findIndex :: (a -> Bool) -> Fold a (Maybe Int)
+    """
+    Fold((def ((i, m), x) => (i + 1, Just(i) if not m `isinstance` Just and pred(x) else m)), (0, nothing), .[1])
+
+
+def elemIndex(x: T.Any) -> Fold[T.Any, Maybe[int]] =
+    """
+    elemIndex :: Eq a => a -> Fold a (Maybe Int)
+    """
+    findIndex((.==x))
+
+
+def index(i: int) -> Fold[T.Any, Maybe[T.Any]] =
+    """
+    index :: Int -> Fold a (Maybe a)
+    """
+    drop(i, head)
+
+
+genericIndex = index
+
+#: list :: Fold a [a]
+\list: Fold[T.Any, T.List[T.Any]] = Fold(_push, (), _pushed)
+
+#: revList :: Fold a [a]
+revList: Fold[T.Any, T.List[T.Any]] = \list |> fmap$(.[::-1])
+
+#: nub :: Ord a => Fold a [a]
+nub: Fold[T.Any, T.List[T.Any]] = \list |> fmap$(dict.fromkeys ..> _list)
+
+#: eqNub :: Eq a => Fold a [a]
+#: -- nub for elements that aren't hashable
+eqNub: Fold[T.Any, T.List[T.Any]] = Fold((acc, x) => acc if x in acc else (*acc, x), (), _list)
+
+#: set :: Ord a => Fold a (Set a)
+\set: Fold[T.Any, T.FrozenSet[T.Any]] = \list |> fmap$(frozenset)
+
+hashSet = \set
+
+#: map :: Ord a => Fold (a, b) (Map a b)
+\map: Fold[T.Any, T.Any] = \list |> fmap$(_dict)
+
+hashMap = \map
+
+#: vector :: Fold a (Vector a)
+vector: Fold[T.Any, T.Tuple[T.Any, ...]] = \list |> fmap$(tuple)
+
+
+def groupBy(key: T.Any -> T.Any, f: Fold[T.Any, T.Any]) -> Fold[T.Any, T.Mapping[T.Any, T.Any]] =
+    """
+    groupBy :: Ord k => (a -> k) -> Fold a b -> Fold a (Map k b)
+    -- runs f on the elements with each key
+    """
+    premap(x => (key(x), x), foldByKeyMap(f))
+
+
+def foldByKeyMap(f: Fold[T.Any, T.Any]) -> Fold[T.Any, T.Any] =
+    """
+    foldByKeyMap :: Ord k => Fold a b -> Fold (k, a) (Map k b)
+    -- runs f on the values with each key
+    """
+    \list |> fmap$(pairs => fd{key: fold(f, vals) for key, vals in collectby(.[0], pairs, value_func=.[1]).items()})
+
+
+foldByKeyHashMap = foldByKeyMap
+
+
+# Folds with effects:
+
+
+def mapM_(func: T.Any -> T.Any) -> FoldM[T.Any, Unit] =
+    """
+    mapM_ :: Monad m => (a -> m ()) -> FoldM m a ()
+    """
+    FoldM((_, x) => func(x), pure(()), _ => pure(()))
+
+
+def sink(func: T.Any -> T.Any) -> FoldM[T.Any, T.Any] =
+    """
+    sink :: (Monoid w, Monad m) => (a -> m w) -> FoldM m a w
+    """
+    FoldM((acc, x) => func(x) |> fmap$(w => acc `mappend` w), pure(mempty), pure)
+
+
+#: random :: FoldM IO a (Maybe a)
+#: -- a random element, each being equally likely
+random: FoldM[T.Any, Maybe[T.Any]] = FoldM(
+    (def ((n, m), x) => randomRIO((0, n)) |> fmap$(i => (n + 1, Just(x) if i == 0 else m))),
+    pure((0, nothing)),
+    (def ((_, m)) => IO.__pure__(m)),
+)
+
+
+def randomN(n: int) -> FoldM[T.Any, Maybe[T.List[T.Any]]] =
+    """
+    randomN :: Vector v a => Int -> FoldM IO a (Maybe (v a))
+    -- n random elements (reservoir sampling), if there are that many
+    """
+    FoldM(step, pure((0, ())), (def ((_, chosen)) => IO.__pure__(Just(_list(chosen)) if len(chosen) == n else nothing))) where:
+        def step((seen, kept), x) = (
+            pure((seen + 1, (*kept, x))) if seen < n
+            else randomRIO((0, seen)) |> fmap$(i => (seen + 1, (*kept[:i], x, *kept[i + 1 :]) if i < n else kept))
+        )
+
+
+# Working with folds:
+
+
+def purely(func: (T.Any, T.Any, T.Any) -> T.Any, f: Fold[T.Any, T.Any]) -> T.Any =
+    """
+    purely :: (forall x. (x -> a -> x) -> x -> (x -> b) -> r) -> Fold a b -> r
+    -- for functions that take the parts of a fold:
+    --  purely((*parts) => Pipes.Prelude.fold(*parts, producer), L.sum)
+    """
+    func(f.step, f.begin, f.done)
+
+
+def purely_(func: (T.Any, T.Any) -> T.Any, f: Fold[T.Any, T.Any]) -> T.Any =
+    """
+    purely_ :: (forall x. (x -> a -> x) -> x -> x) -> Fold a b -> b
+    """
+    f.done(func(f.step, f.begin))
+
+
+def impurely(func: (T.Any, T.Any, T.Any) -> T.Any, f: FoldM[T.Any, T.Any]) -> T.Any =
+    """
+    impurely :: (forall x. (x -> a -> m x) -> m x -> (x -> m b) -> r) -> FoldM m a b -> r
+    """
+    func(f.step, f.begin, f.done)
+
+
+def impurely_(func: (T.Any, T.Any) -> T.Any, f: FoldM[T.Any, T.Any]) -> T.Any =
+    """
+    impurely_ :: Monad m => (forall x. (x -> a -> m x) -> m x -> m x) -> FoldM m a b -> m b
+    """
+    func(f.step, f.begin) `bind` f.done
+
+
+def generalize[A, B](f: Fold[A, B]) -> FoldM[A, B] =
+    """
+    generalize :: Monad m => Fold a b -> FoldM m a b
+    """
+    FoldM(f.step ..> pure, pure(f.begin), f.done ..> pure)
+
+
+def simplify[A, B](f: FoldM[A, B]) -> Fold[A, B] =
+    """
+    simplify :: FoldM Identity a b -> Fold a b
+    """
+    Fold(f.step ..> _identity, _identity(f.begin), f.done ..> _identity)
+
+
+def _identity(m: T.Any) -> T.Any = runIdentity(m) if m `isinstance` Identity else m.val
+
+
+def hoists(func: T.Any -> T.Any, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
+    """
+    hoists :: (forall x. m x -> n x) -> FoldM m a b -> FoldM n a b
+    """
+    FoldM(f.step ..> func, func(f.begin), f.done ..> func)
+
+
+def lifts(f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
+    """
+    lifts :: (Monad m, MonadTrans t) => FoldM m a b -> FoldM (t m) a b
+    """
+    hoists(\lift, f)
+
+
+def duplicateM(f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
+    """
+    duplicateM :: Applicative m => FoldM m a b -> FoldM m a (FoldM m a b)
+    -- a fold that gives a fold to go on with
+    """
+    FoldM(f.step, f.begin, x => pure(FoldM(f.step, pure(x), f.done)))
+
+
+def premap[A, B, R](func: A -> B, f: Fold[B, R]) -> Fold[A, R] =
+    """
+    premap :: (a -> b) -> Fold b r -> Fold a r
+    -- fold(premap(func, f), xs) == fold(f, map(func, xs))
+    """
+    Fold((acc, x) => f.step(acc, func(x)), f.begin, f.done)
+
+
+def premapM(func: T.Any -> T.Any, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
+    """
+    premapM :: Monad m => (a -> m b) -> FoldM m b r -> FoldM m a r
+    """
+    FoldM((acc, x) => func(x) `bind` f.step$(acc), f.begin, f.done)
+
+
+def postmapM(func: T.Any -> T.Any, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
+    """
+    postmapM :: Monad m => (a -> m r) -> FoldM m x a -> FoldM m x r
+    """
+    FoldM(f.step, f.begin, x => f.done(x) `bind` func)
+
+
+def prefilter[A, R](pred: A -> bool, f: Fold[A, R]) -> Fold[A, R] =
+    """
+    prefilter :: (a -> Bool) -> Fold a r -> Fold a r
+    """
+    Fold((acc, x) => f.step(acc, x) if pred(x) else acc, f.begin, f.done)
+
+
+def prefilterM(pred: T.Any -> T.Any, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
+    """
+    prefilterM :: Monad m => (a -> m Bool) -> FoldM m a r -> FoldM m a r
+    """
+    FoldM((acc, x) => pred(x) `bind` (ok => f.step(acc, x) if ok else pure(acc)), f.begin, f.done)
+
+
+def predropWhile[A, R](pred: A -> bool, f: Fold[A, R]) -> Fold[A, R] =
+    """
+    predropWhile :: (a -> Bool) -> Fold a r -> Fold a r
+    -- ignores elements until one doesn't satisfy pred
+    """
+    Fold(step, (True, f.begin), (def ((_, acc)) => f.done(acc))) where:
+        def step((dropping, acc), x) = (True, acc) if dropping and pred(x) else (False, f.step(acc, x))
+
+
+def drop[A, R](n: int, f: Fold[A, R]) -> Fold[A, R] =
+    """
+    drop :: Natural -> Fold a b -> Fold a b
+    -- ignores the first n elements
+    """
+    Fold(step, (n, f.begin), (def ((_, acc)) => f.done(acc))) where:
+        def step((left, acc), x) = (left - 1, acc) if left > 0 else (0, f.step(acc, x))
+
+
+def dropM(n: int, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
+    """
+    dropM :: Monad m => Natural -> FoldM m a b -> FoldM m a b
+    """
+    FoldM(step, f.begin |> fmap$(acc => (n, acc)), (def ((_, acc)) => f.done(acc))) where:
+        def step((left, acc), x) =
+            pure((left - 1, acc)) if left > 0 else f.step(acc, x) |> fmap$(new => (0, new))
+
+
+def either(f: Fold[T.Any, T.Any], g: Fold[T.Any, T.Any]) -> Fold[Either[T.Any, T.Any], (T.Any; T.Any)] =
+    """
+    either :: Fold a1 b1 -> Fold a2 b2 -> Fold (Either a1 a2) (b1, b2)
+    -- f for what's in the Lefts, and g for what's in the Rights
+    """
+    Fold(step, (f.begin, g.begin), (def ((x, y)) => (f.done(x), g.done(y)))) where:
+        def step((x, y), e) = (f.step(x, e.x), y) if e `isinstance` Left else (x, g.step(y, e.x))
+
+
+def eitherM(f: FoldM[T.Any, T.Any], g: FoldM[T.Any, T.Any]) -> FoldM[Either[T.Any, T.Any], (T.Any; T.Any)] =
+    """
+    eitherM :: Monad m => FoldM m a1 b1 -> FoldM m a2 b2 -> FoldM m (Either a1 a2) (b1, b2)
+    """
+    FoldM(step, liftA2((,), f.begin, g.begin), (def ((x, y)) => liftA2((,), f.done(x), g.done(y)))) where:
+        def step((x, y), e) = (
+            f.step(x, e.x) |> fmap$(new => (new, y)) if e `isinstance` Left
+            else g.step(y, e.x) |> fmap$(new => (x, new))
+        )
+
+
+def nest(f: Fold[T.Any, T.Any]) -> Fold[T.Any, T.Any] =
+    """
+    nest :: Applicative f => Fold a b -> Fold (f a) (f b)
+    """
+    Fold((acc, m) => liftA2(f.step, acc, m), pure(f.begin), fmap$(f.done))
+
+
+# Folding over optics:
+
+
+def handles(l: _Optic, f: Fold[T.Any, T.Any]) -> Fold[T.Any, T.Any] =
+    """
+    handles :: Handler a b -> Fold b r -> Fold a r
+    -- f on the foci of an optic in each element:
+    --  fold(handles(_Just, sum), [Just(1), nothing, Just(2)]) == 3
+    """
+    Fold((acc, s) => reduce(f.step, toListOf(l, s), acc), f.begin, f.done)
+
+
+def foldOver(l: _Optic, f: Fold[T.Any, T.Any], s: T.Any) -> T.Any =
+    """
+    foldOver :: Handler s a -> Fold a b -> s -> b
+    """
+    fold(f, toListOf(l, s))
+
+
+data EndoM(appEndoM: T.Any -> T.Any) from Newtype:
+    """
+    newtype EndoM m a = EndoM { appEndoM :: a -> m a }
+    """
+
+    def __mappend__(self, other: EndoM) -> EndoM = EndoM(x => other.appEndoM(x) `bind` self.appEndoM)
+
+    @staticmethod
+    def __mempty__() -> EndoM = EndoM(pure)
+
+
+def handlesM(l: _Optic, f: FoldM[T.Any, T.Any]) -> FoldM[T.Any, T.Any] =
+    """
+    handlesM :: Monad m => HandlerM m a b -> FoldM m b r -> FoldM m a r
+    """
+    FoldM((acc, s) => foldlM(f.step, acc, toListOf(l, s)), f.begin, f.done)
+
+
+def foldOverM(l: _Optic, f: FoldM[T.Any, T.Any], s: T.Any) -> T.Any =
+    """
+    foldOverM :: Monad m => HandlerM m s a -> FoldM m a b -> s -> m b
+    """
+    foldM(f, toListOf(l, s))
+
+
+__all__ = [
+    "folded",
+    "filtered",
+    "Fold",
+    "FoldM",
+    "fold",
+    "foldM",
+    "scan",
+    "prescan",
+    "postscan",
+    "_Fold1",
+    "mconcat",
+    "foldMap",
+    "head",
+    "last",
+    "lastDef",
+    "lastN",
+    "null",
+    "length",
+    "genericLength",
+    "and_",
+    "or_",
+    "all",
+    "any",
+    "sum",
+    "product",
+    "mean",
+    "variance",
+    "std",
+    "maximum",
+    "minimum",
+    "maximumBy",
+    "minimumBy",
+    "elem",
+    "notElem",
+    "find",
+    "lookup",
+    "findIndex",
+    "elemIndex",
+    "index",
+    "genericIndex",
+    "list",
+    "revList",
+    "nub",
+    "eqNub",
+    "set",
+    "hashSet",
+    "map",
+    "hashMap",
+    "vector",
+    "groupBy",
+    "foldByKeyMap",
+    "foldByKeyHashMap",
+    "mapM_",
+    "sink",
+    "random",
+    "randomN",
+    "purely",
+    "purely_",
+    "impurely",
+    "impurely_",
+    "generalize",
+    "simplify",
+    "hoists",
+    "lifts",
+    "duplicateM",
+    "premap",
+    "premapM",
+    "postmapM",
+    "prefilter",
+    "prefilterM",
+    "predropWhile",
+    "drop",
+    "dropM",
+    "either",
+    "eitherM",
+    "nest",
+    "handles",
+    "foldOver",
+    "EndoM",
+    "handlesM",
+    "foldOverM",
+]

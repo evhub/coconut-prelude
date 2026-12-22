@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7ded5aa0
+# __coconut_hash__ = 0x8777a92d
 
 # Compiled with Coconut version 3.4.0-post_dev13
 # This file was compiled from ../../../prelude-source/Data/Traversable/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,147 +92,254 @@ else:  #10 (line in Coconut source)
         T = _coconut.typing  #10 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #10 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #10 (line in Coconut source)
+from collections.abc import Mapping as _Mapping  #11 (line in Coconut source)
 
-from prelude.base.classes import fmap  #12 (line in Coconut source)
-from prelude.base.foldable import Traversable  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.base.foldable import traverse  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.base.foldable import sequenceA  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.base.foldable import mapM  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.base.foldable import sequence  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.base.foldable import forM  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.base.foldable import mapAccumL  # NOQA (re-exported)  #13 (line in Coconut source)
-from prelude.base.foldable import mapAccumR  # NOQA (re-exported)  #13 (line in Coconut source)
+from prelude.base.classes import fmap  #13 (line in Coconut source)
+from prelude.base.classes import rebuild  #13 (line in Coconut source)
+from prelude.base.foldable import Traversable  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.base.foldable import traverse  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.base.foldable import sequenceA  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.base.foldable import mapM  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.base.foldable import sequence  # NOQA (re-exported)  #14 (line in Coconut source)
+from prelude.base.foldable import forM  # NOQA (re-exported)  #14 (line in Coconut source)
 
 
-@_coconut_tco  #25 (line in Coconut source)
-def forA(xs: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #25 (line in Coconut source)
+import prelude.base.foldable as _foldable  #24 (line in Coconut source)
+from prelude.base.instances import defines  #25 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #28 (line in Coconut source)
+    @_coconut_tco  #28 (line in Coconut source)
+    def _refill(xs: T.Any, ys: _coconut.typing.Sequence[T.Any]) -> T.Any:  #28 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #28 (line in Coconut source)
+else:  #28 (line in Coconut source)
+    @_coconut_tco  #28 (line in Coconut source)
+    @_coconut_match_params('0 xs, ys', {"xs": 'T.Any', "ys": '_coconut.typing.Sequence[T.Any]', "return": 'T.Any'})  # (the structure of xs, with ys as its elements)  #29 (line in Coconut source)
+    def _refill(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #28 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #28 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #28 (line in Coconut source)
+
+        if TYPE_CHECKING:  #28 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #28 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #28 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #28 (line in Coconut source)
+        if not _coconut_match_check_0:  #31 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #31 (line in Coconut source)
+            if TYPE_CHECKING:  #31 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_sentinel  #31 (line in Coconut source)
+                _coconut_match_set_name_ys = _coconut_sentinel  #31 (line in Coconut source)
+                xs = _coconut_sentinel  #31 (line in Coconut source)
+                ys = _coconut_sentinel  #31 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("ys" in _coconut_match_kwargs)):  #31 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #31 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("ys")  #31 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_0  #31 (line in Coconut source)
+                _coconut_match_set_name_ys = _coconut_match_temp_1  #31 (line in Coconut source)
+                if not _coconut_match_kwargs:  #31 (line in Coconut source)
+                    _coconut_match_check_0 = True  #31 (line in Coconut source)
+            if _coconut_match_check_0:  #31 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #31 (line in Coconut source)
+                ys = _coconut_match_set_name_ys  #31 (line in Coconut source)
+                if (defines)(xs, "__traverse__") or (isinstance)(xs, _Mapping):  #31 (line in Coconut source)
+
+                    from prelude.Control.Monad.State import evalState  #32 (line in Coconut source)
+                    from prelude.Control.Monad.State import state  #32 (line in Coconut source)
+                    return _coconut_tail_call_of(evalState)(traverse(lambda _: state(lambda i: (ys[i], i + 1)), xs), 0)  #33 (line in Coconut source)
+                else:  #31 (line in Coconut source)
+                    _coconut_match_check_0 = False  #31 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #34 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #34 (line in Coconut source)
+            if TYPE_CHECKING:  #34 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #34 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_sentinel  #34 (line in Coconut source)
+                _coconut_match_set_name_ys = _coconut_sentinel  #34 (line in Coconut source)
+                xs = _coconut_sentinel  #34 (line in Coconut source)
+                ys = _coconut_sentinel  #34 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("ys" in _coconut_match_kwargs)):  #34 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #34 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("ys")  #34 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_2  #34 (line in Coconut source)
+                _coconut_match_set_name_ys = _coconut_match_temp_3  #34 (line in Coconut source)
+                if not _coconut_match_kwargs:  #34 (line in Coconut source)
+                    _coconut_match_check_0 = True  #34 (line in Coconut source)
+            if _coconut_match_check_0:  #34 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #34 (line in Coconut source)
+                ys = _coconut_match_set_name_ys  #34 (line in Coconut source)
+
+                return _coconut_tail_call_of(rebuild)(xs, ys)  #34 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #28 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _refill:', _coconut_match_args)  #28 (line in Coconut source)
+
+
+
+
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #37 (line in Coconut source)
+
+def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_S_0, T.Any], (_coconut.typing.Tuple[_coconut_typevar_S_0, T.Any])], init: _coconut_typevar_S_0, xs: T.Any) -> (_coconut.typing.Tuple[_coconut_typevar_S_0, T.Any]):  #37 (line in Coconut source)
+    """
+    mapAccumL :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
+    -- maps over the elements from left to right, passing along a state
+    """  #41 (line in Coconut source)
+    _coconut_where_acc_0, _coconut_where_ys_0 = _foldable.mapAccumL(func, init, _foldable.toList(xs))  #43 (line in Coconut source)
+
+
+    return (_coconut_where_acc_0, _refill(xs, _coconut_where_ys_0))  #42 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #37 (line in Coconut source)
+
+
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #42 (line in Coconut source)
+
+def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_S_1, T.Any], (_coconut.typing.Tuple[_coconut_typevar_S_1, T.Any])], init: _coconut_typevar_S_1, xs: T.Any) -> (_coconut.typing.Tuple[_coconut_typevar_S_1, T.Any]):  #46 (line in Coconut source)
+    """
+    mapAccumR :: Traversable t => (s -> a -> (s, b)) -> s -> t a -> (s, t b)
+    -- mapAccumL, but from right to left
+    """  #50 (line in Coconut source)
+    _coconut_where_acc_1, _coconut_where_ys_1 = _foldable.mapAccumR(func, init, _foldable.toList(xs))  #52 (line in Coconut source)
+
+
+    return (_coconut_where_acc_1, _refill(xs, _coconut_where_ys_1))  #51 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #46 (line in Coconut source)
+
+
+@_coconut_tco  #51 (line in Coconut source)
+def forA(xs: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #55 (line in Coconut source)
     """
     for :: (Traversable t, Applicative f) => t a -> (a -> f b) -> f (t b)
     -- Haskell's for (renamed to avoid both the Python keyword and
     --  Foldable's for_)
-    """  #30 (line in Coconut source)
-    return _coconut_tail_call_of(traverse)(func, xs)  #31 (line in Coconut source)
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(traverse)(func, xs)  #61 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forA)  #25 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forA)  #55 (line in Coconut source)
 
 
-@_coconut_tco  #34 (line in Coconut source)
-def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any, xs: T.Any) -> T.Any:  #34 (line in Coconut source)
+@_coconut_tco  #64 (line in Coconut source)
+def mapAccumM(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], init: T.Any, xs: T.Any) -> T.Any:  #64 (line in Coconut source)
     """
     mapAccumM :: (Monad m, Traversable t) => (s -> a -> m (s, b)) -> s -> t a -> m (s, t b)
     -- as in base: a traversal in StateT s m
-    """  #38 (line in Coconut source)
-    from prelude.Control.Monad.Trans.State import StateT  #39 (line in Coconut source)
-    from prelude.Control.Monad.Trans.State import runStateT  #39 (line in Coconut source)
-    if TYPE_CHECKING:  #40 (line in Coconut source)
-        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #40 (line in Coconut source)
-    else:  #40 (line in Coconut source)
-        @_coconut_match_params('1 _coconut_match_arg_0')  #40 (line in Coconut source)
-        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #40 (line in Coconut source)
-            _coconut_match_check_0 = False  #40 (line in Coconut source)
-            if TYPE_CHECKING:  #40 (line in Coconut source)
-                _coconut_match_set_name_ys = _coconut_sentinel  #40 (line in Coconut source)
-                _coconut_match_set_name_s = _coconut_sentinel  #40 (line in Coconut source)
-                ys = _coconut_sentinel  #40 (line in Coconut source)
-                s = _coconut_sentinel  #40 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #40 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    from prelude.Control.Monad.Trans.State import StateT  #69 (line in Coconut source)
+    from prelude.Control.Monad.Trans.State import runStateT  #69 (line in Coconut source)
+    if TYPE_CHECKING:  #70 (line in Coconut source)
+        _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #70 (line in Coconut source)
+    else:  #70 (line in Coconut source)
+        @_coconut_match_params('1 _coconut_match_arg_0')  #70 (line in Coconut source)
+        def _coconut_lambda_0(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #70 (line in Coconut source)
+            _coconut_match_check_1 = False  #70 (line in Coconut source)
+            if TYPE_CHECKING:  #70 (line in Coconut source)
+                _coconut_match_set_name_ys = _coconut_sentinel  #70 (line in Coconut source)
+                _coconut_match_set_name_s = _coconut_sentinel  #70 (line in Coconut source)
+                ys = _coconut_sentinel  #70 (line in Coconut source)
+                s = _coconut_sentinel  #70 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #70 (line in Coconut source)
 
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #40 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #40 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #40 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #40 (line in Coconut source)
-                    _coconut_match_set_name_ys = _coconut_match_temp_0[0]  #40 (line in Coconut source)
-                    _coconut_match_set_name_s = _coconut_match_temp_0[1]  #40 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #40 (line in Coconut source)
-                        _coconut_match_check_0 = True  #40 (line in Coconut source)
-            if _coconut_match_check_0:  #40 (line in Coconut source)
-                ys = _coconut_match_set_name_ys  #40 (line in Coconut source)
-                s = _coconut_match_set_name_s  #40 (line in Coconut source)
-            if _coconut_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #40 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'|> fmap$(def ((ys, s)) => (s, ys))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #40 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #40 (line in Coconut source)
-                raise _coconut_FunctionMatchError('|> fmap$(def ((ys, s)) => (s, ys))', _coconut_match_args)  #40 (line in Coconut source)
-            return (s, ys)  #40 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #70 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #70 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #70 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2):  #70 (line in Coconut source)
+                    _coconut_match_set_name_ys = _coconut_match_temp_4[0]  #70 (line in Coconut source)
+                    _coconut_match_set_name_s = _coconut_match_temp_4[1]  #70 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #70 (line in Coconut source)
+                        _coconut_match_check_1 = True  #70 (line in Coconut source)
+            if _coconut_match_check_1:  #70 (line in Coconut source)
+                ys = _coconut_match_set_name_ys  #70 (line in Coconut source)
+                s = _coconut_match_set_name_s  #70 (line in Coconut source)
+            if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_4, _coconut.str_like_types)):  #70 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'|> fmap$(def ((ys, s)) => (s, ys))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #70 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #70 (line in Coconut source)
+                raise _coconut_FunctionMatchError('|> fmap$(def ((ys, s)) => (s, ys))', _coconut_match_args)  #70 (line in Coconut source)
+            return (s, ys)  #70 (line in Coconut source)
 
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #40 (line in Coconut source)
-        if TYPE_CHECKING:  #40 (line in Coconut source)
-            s = x = _coconut.typing.cast(_coconut.typing.Any, None)  #40 (line in Coconut source)
-        else:  #40 (line in Coconut source)
-            try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #40 (line in Coconut source)
-            except _coconut.NameError: pass  #40 (line in Coconut source)
-            try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #40 (line in Coconut source)
-            except _coconut.NameError: pass  #40 (line in Coconut source)
-        if TYPE_CHECKING:  #40 (line in Coconut source)
-            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #40 (line in Coconut source)
-        else:  #40 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #40 (line in Coconut source)
-            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #40 (line in Coconut source)
-                _coconut_match_check_1 = False  #40 (line in Coconut source)
-                if TYPE_CHECKING:  #40 (line in Coconut source)
-                    _coconut_match_set_name_s2 = _coconut_sentinel  #40 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_sentinel  #40 (line in Coconut source)
-                    s2 = _coconut_sentinel  #40 (line in Coconut source)
-                    y = _coconut_sentinel  #40 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #40 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #70 (line in Coconut source)
+        if TYPE_CHECKING:  #70 (line in Coconut source)
+            s = x = _coconut.typing.cast(_coconut.typing.Any, None)  #70 (line in Coconut source)
+        else:  #70 (line in Coconut source)
+            try: s = _coconut_lambda_locals_0['s'] if 's' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #70 (line in Coconut source)
+            except _coconut.NameError: pass  #70 (line in Coconut source)
+            try: x = _coconut_lambda_locals_0['x'] if 'x' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #70 (line in Coconut source)
+            except _coconut.NameError: pass  #70 (line in Coconut source)
+        if TYPE_CHECKING:  #70 (line in Coconut source)
+            _coconut_lambda_1 = (lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #70 (line in Coconut source)
+        else:  #70 (line in Coconut source)
+            @_coconut_match_params('1 _coconut_match_arg_0')  #70 (line in Coconut source)
+            def _coconut_lambda_1(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #70 (line in Coconut source)
+                _coconut_match_check_2 = False  #70 (line in Coconut source)
+                if TYPE_CHECKING:  #70 (line in Coconut source)
+                    _coconut_match_set_name_s2 = _coconut_sentinel  #70 (line in Coconut source)
+                    _coconut_match_set_name_y = _coconut_sentinel  #70 (line in Coconut source)
+                    s2 = _coconut_sentinel  #70 (line in Coconut source)
+                    y = _coconut_sentinel  #70 (line in Coconut source)
+                _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #70 (line in Coconut source)
 
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #40 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #40 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0]  #40 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #40 (line in Coconut source)
-                        _coconut_match_set_name_s2 = _coconut_match_temp_1[0]  #40 (line in Coconut source)
-                        _coconut_match_set_name_y = _coconut_match_temp_1[1]  #40 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #40 (line in Coconut source)
-                            _coconut_match_check_1 = True  #40 (line in Coconut source)
-                if _coconut_match_check_1:  #40 (line in Coconut source)
-                    s2 = _coconut_match_set_name_s2  #40 (line in Coconut source)
-                    y = _coconut_match_set_name_y  #40 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #40 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'traverse(x => StateT(s => func(s, x) |> fmap$(def ((s2, y)) => (y, s2))), xs)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #40 (line in Coconut source)
-                if _coconut_match_check_1 is False:  #40 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('traverse(x => StateT(s => func(s, x) |> fmap$(def ((s2, y)) => (y, s2))), xs)', _coconut_match_args)  #40 (line in Coconut source)
-                return (y, s2)  #40 (line in Coconut source)
+                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #70 (line in Coconut source)
+                if _coconut_match_args_len == 1:  #70 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_args[0]  #70 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list) or _coconut.isinstance(_coconut_match_temp_5, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_5) == 2):  #70 (line in Coconut source)
+                        _coconut_match_set_name_s2 = _coconut_match_temp_5[0]  #70 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut_match_temp_5[1]  #70 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #70 (line in Coconut source)
+                            _coconut_match_check_2 = True  #70 (line in Coconut source)
+                if _coconut_match_check_2:  #70 (line in Coconut source)
+                    s2 = _coconut_match_set_name_s2  #70 (line in Coconut source)
+                    y = _coconut_match_set_name_y  #70 (line in Coconut source)
+                if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_5, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_5, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_5, _coconut.str_like_types)):  #70 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'traverse(x => StateT(s => func(s, x) |> fmap$(def ((s2, y)) => (y, s2))), xs)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #70 (line in Coconut source)
+                if _coconut_match_check_2 is False:  #70 (line in Coconut source)
+                    raise _coconut_FunctionMatchError('traverse(x => StateT(s => func(s, x) |> fmap$(def ((s2, y)) => (y, s2))), xs)', _coconut_match_args)  #70 (line in Coconut source)
+                return (y, s2)  #70 (line in Coconut source)
 
-        return _coconut_lambda_1  #40 (line in Coconut source)
-    return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), (_coconut_complex_partial(runStateT, {1: init}, 2, ()))(traverse(lambda x: StateT(lambda s: (fmap)(((lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, lambda: x, )))), func(s, x))), xs)))  #40 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumM)  #34 (line in Coconut source)
+        return _coconut_lambda_1  #70 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(((lambda _coconut_lambda_arg_0: ([((s, ys)) for [ys, s] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0), (_coconut_complex_partial(runStateT, {1: init}, 2, ()))(traverse(lambda x: StateT(lambda s: (fmap)(((lambda _coconut_lambda_arg_0: ([((y, s2)) for [s2, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: s, lambda: x, )))), func(s, x))), xs)))  #70 (line in Coconut source)
 
 
-@_coconut_tco  #47 (line in Coconut source)
-def forAccumM(init: T.Any, xs: T.Any, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumM)  #64 (line in Coconut source)
+
+
+@_coconut_tco  #77 (line in Coconut source)
+def forAccumM(init: T.Any, xs: T.Any, func: _coconut.typing.Callable[[T.Any, T.Any], T.Any]) -> T.Any:  #77 (line in Coconut source)
     """
     forAccumM :: (Monad m, Traversable t) => s -> t a -> (s -> a -> m (s, b)) -> m (s, t b)
-    """  #50 (line in Coconut source)
-    return _coconut_tail_call_of(mapAccumM)(func, init, xs)  #51 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(mapAccumM)(func, init, xs)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAccumM)  #47 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(forAccumM)  #77 (line in Coconut source)
 
 
-def fmapDefault(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #54 (line in Coconut source)
+def fmapDefault(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #84 (line in Coconut source)
     """
     fmapDefault :: Traversable t => (a -> b) -> t a -> t b
     -- fmap defined from traverse, in the Identity applicative
-    """  #58 (line in Coconut source)
-    from prelude.Data.Functor.Identity import Identity  #59 (line in Coconut source)
-    return traverse(_coconut_base_compose(func, (Identity, 0, False)), xs).runIdentity  #60 (line in Coconut source)
+    """  #88 (line in Coconut source)
+    from prelude.Data.Functor.Identity import Identity  #89 (line in Coconut source)
+    return traverse(_coconut_base_compose(func, (Identity, 0, False)), xs).runIdentity  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapDefault)  #54 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fmapDefault)  #84 (line in Coconut source)
 
 
-def foldMapDefault(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #63 (line in Coconut source)
+def foldMapDefault(func: _coconut.typing.Callable[[T.Any], T.Any], xs: T.Any) -> T.Any:  #93 (line in Coconut source)
     """
     foldMapDefault :: (Traversable t, Monoid m) => (a -> m) -> t a -> m
     -- foldMap defined from traverse, in the Const applicative
-    """  #67 (line in Coconut source)
-    from prelude.Data.Functor.Const import Const  #68 (line in Coconut source)
-    return traverse(_coconut_base_compose(func, (Const, 0, False)), xs).getConst  #69 (line in Coconut source)
+    """  #97 (line in Coconut source)
+    from prelude.Data.Functor.Const import Const  #98 (line in Coconut source)
+    return traverse(_coconut_base_compose(func, (Const, 0, False)), xs).getConst  #99 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapDefault)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldMapDefault)  #93 (line in Coconut source)
 
 
-__all__ = ["Traversable", "traverse", "sequenceA", "mapM", "sequence", "forM", "mapAccumL", "mapAccumR", "forA", "mapAccumM", "forAccumM", "fmapDefault", "foldMapDefault"]  #72 (line in Coconut source)
+__all__ = ["Traversable", "traverse", "sequenceA", "mapM", "sequence", "forM", "mapAccumL", "mapAccumR", "forA", "mapAccumM", "forAccumM", "fmapDefault", "foldMapDefault"]  #102 (line in Coconut source)

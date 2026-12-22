@@ -1,0 +1,25 @@
+"""
+Data.Version.Extra (the extra package): everything in Data.Version, and
+readVersion.
+"""
+
+from prelude.base.types import error
+from prelude.Data.Version import *  # NOQA (re-exported)
+import prelude.Data.Version as _Version
+from prelude.Text.ParserCombinators.ReadP import readP_to_S
+
+
+def readVersion(s: str) -> Version =
+    """
+    readVersion :: String -> Version
+    -- an error if s isn't a version
+    """
+    match [v for v, rest in readP_to_S(parseVersion, s) if not rest]:
+        case [v] + _ = v
+        case _ = error(f"Data.Version.Extra.readVersion: couldn't parse {s!r}")
+
+
+__all__ = [
+    "readVersion",
+]
+__all__.extend(_Version.__all__)  # NOQA (re-exported; pyright reads this form)

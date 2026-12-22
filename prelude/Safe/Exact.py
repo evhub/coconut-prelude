@@ -1,0 +1,276 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xdb76625a
+
+# Compiled with Coconut version 3.4.0-post_dev13
+# This file was compiled from ../../prelude-source/Safe/Exact.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Safe.Exact (the safe package): takes, drops, splits, and zips that must fit
+exactly.
+
+    takeExact(2, [1, 2, 3]) == [1, 2]
+    takeExactMay(5, [1, 2, 3]) == nothing
+    zipExactMay([1, 2], "abc") == nothing
+
+The functions without a suffix raise an error if their arguments don't fit. (In
+Haskell, they give the elements before the problem first, but Python's lists
+aren't lazy.)
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev13', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #14 (line in Coconut source)
+    import typing as T  #14 (line in Coconut source)
+else:  #14 (line in Coconut source)
+    try:  #14 (line in Coconut source)
+        T = _coconut.typing  #14 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #14 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #14 (line in Coconut source)
+from collections.abc import Sequence as _Sequence  #15 (line in Coconut source)
+
+from prelude.base.classes import fmap  #17 (line in Coconut source)
+from prelude.base.types import Maybe  #18 (line in Coconut source)
+from prelude.base.types import Just  #18 (line in Coconut source)
+from prelude.base.types import nothing  #18 (line in Coconut source)
+from prelude.Safe.Foldable import _def  #19 (line in Coconut source)
+from prelude.Safe.Foldable import _note  #19 (line in Coconut source)
+
+
+def _split(n: int, xs: T.Any) -> Maybe[(_coconut.typing.Tuple[T.Any, T.Any])]:  #22 (line in Coconut source)
+    _coconut_where_items_0 = xs if (isinstance)(xs, _Sequence) else list(xs)  #24 (line in Coconut source)
+
+
+    return Just((_coconut_where_items_0[:n], _coconut_where_items_0[n:])) if 0 <= n <= len(_coconut_where_items_0) else nothing  #23 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split)  #22 (line in Coconut source)
+
+
+def _zipped(func: _coconut.typing.Callable[..., T.Any], *xss: _coconut.typing.Iterable[T.Any]) -> Maybe[T.List[T.Any]]:  #27 (line in Coconut source)
+    _coconut_where_items_1 = [list(xs) for xs in xss]  #29 (line in Coconut source)
+
+
+    return Just([func(*row) for row in zip(*_coconut_where_items_1)]) if all_equal(map(len, _coconut_where_items_1)) else nothing  #28 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_zipped)  #27 (line in Coconut source)
+
+
+@_coconut_tco  #28 (line in Coconut source)
+def takeExactMay(n: int, xs: T.Any) -> Maybe[T.Any]:  #32 (line in Coconut source)
+    """
+    takeExactMay :: Int -> [a] -> Maybe [a]
+    """  #35 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut.operator.itemgetter((0)), _split(n, xs))  #36 (line in Coconut source)
+
+
+#: takeExactDef :: [a] -> Int -> [a] -> [a]
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeExactMay)  #32 (line in Coconut source)
+
+
+takeExactDef = _def(takeExactMay)  #40 (line in Coconut source)
+
+#: takeExactNote :: String -> Int -> [a] -> [a]
+takeExactNote = _note("Safe.Exact.takeExactNote", takeExactMay)  #43 (line in Coconut source)
+
+#: takeExact :: Int -> [a] -> [a]
+takeExact = _coconut_partial(takeExactNote, "the list is too short")  #46 (line in Coconut source)
+
+
+@_coconut_tco  #49 (line in Coconut source)
+def dropExactMay(n: int, xs: T.Any) -> Maybe[T.Any]:  #49 (line in Coconut source)
+    """
+    dropExactMay :: Int -> [a] -> Maybe [a]
+    """  #52 (line in Coconut source)
+    return _coconut_tail_call_of((fmap))(_coconut.operator.itemgetter((1)), _split(n, xs))  #53 (line in Coconut source)
+
+
+#: dropExactDef :: [a] -> Int -> [a] -> [a]
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropExactMay)  #49 (line in Coconut source)
+
+
+dropExactDef = _def(dropExactMay)  #57 (line in Coconut source)
+
+#: dropExactNote :: String -> Int -> [a] -> [a]
+dropExactNote = _note("Safe.Exact.dropExactNote", dropExactMay)  #60 (line in Coconut source)
+
+#: dropExact :: Int -> [a] -> [a]
+dropExact = _coconut_partial(dropExactNote, "the list is too short")  #63 (line in Coconut source)
+
+
+@_coconut_tco  #66 (line in Coconut source)
+def splitAtExactMay(n: int, xs: T.Any) -> Maybe[T.Any]:  #66 (line in Coconut source)
+    """
+    splitAtExactMay :: Int -> [a] -> Maybe ([a], [a])
+    """  #69 (line in Coconut source)
+    return _coconut_tail_call_of(_split)(n, xs)  #70 (line in Coconut source)
+
+
+#: splitAtExactDef :: ([a], [a]) -> Int -> [a] -> ([a], [a])
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAtExactMay)  #66 (line in Coconut source)
+
+
+splitAtExactDef = _def(splitAtExactMay)  #74 (line in Coconut source)
+
+#: splitAtExactNote :: String -> Int -> [a] -> ([a], [a])
+splitAtExactNote = _note("Safe.Exact.splitAtExactNote", splitAtExactMay)  #77 (line in Coconut source)
+
+#: splitAtExact :: Int -> [a] -> ([a], [a])
+splitAtExact = _coconut_partial(splitAtExactNote, "the list is too short")  #80 (line in Coconut source)
+
+
+@_coconut_tco  #83 (line in Coconut source)
+def zipExactMay(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #83 (line in Coconut source)
+    """
+    zipExactMay :: [a] -> [b] -> Maybe [(a, b)]
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(_zipped)((_coconut_comma_op), xs, ys)  #87 (line in Coconut source)
+
+
+#: zipExactDef :: [(a, b)] -> [a] -> [b] -> [(a, b)]
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipExactMay)  #83 (line in Coconut source)
+
+
+zipExactDef = _def(zipExactMay)  #91 (line in Coconut source)
+
+#: zipExactNote :: String -> [a] -> [b] -> [(a, b)]
+zipExactNote = _note("Safe.Exact.zipExactNote", zipExactMay)  #94 (line in Coconut source)
+
+#: zipExact :: [a] -> [b] -> [(a, b)]
+zipExact = _coconut_partial(zipExactNote, "the lists have different lengths")  #97 (line in Coconut source)
+
+
+@_coconut_tco  #100 (line in Coconut source)
+def zipWithExactMay(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #100 (line in Coconut source)
+    """
+    zipWithExactMay :: (a -> b -> c) -> [a] -> [b] -> Maybe [c]
+    """  #103 (line in Coconut source)
+    return _coconut_tail_call_of(_zipped)(func, xs, ys)  #104 (line in Coconut source)
+
+
+#: zipWithExactDef :: [c] -> (a -> b -> c) -> [a] -> [b] -> [c]
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWithExactMay)  #100 (line in Coconut source)
+
+
+zipWithExactDef = _def(zipWithExactMay)  #108 (line in Coconut source)
+
+#: zipWithExactNote :: String -> (a -> b -> c) -> [a] -> [b] -> [c]
+zipWithExactNote = _note("Safe.Exact.zipWithExactNote", zipWithExactMay)  #111 (line in Coconut source)
+
+#: zipWithExact :: (a -> b -> c) -> [a] -> [b] -> [c]
+zipWithExact = _coconut_partial(zipWithExactNote, "the lists have different lengths")  #114 (line in Coconut source)
+
+
+@_coconut_tco  #117 (line in Coconut source)
+def zip3ExactMay(xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any], zs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #117 (line in Coconut source)
+    """
+    zip3ExactMay :: [a] -> [b] -> [c] -> Maybe [(a, b, c)]
+    """  #120 (line in Coconut source)
+    return _coconut_tail_call_of(_zipped)((_coconut_comma_op), xs, ys, zs)  #121 (line in Coconut source)
+
+
+#: zip3ExactDef :: [(a, b, c)] -> [a] -> [b] -> [c] -> [(a, b, c)]
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip3ExactMay)  #117 (line in Coconut source)
+
+
+zip3ExactDef = _def(zip3ExactMay)  #125 (line in Coconut source)
+
+#: zip3ExactNote :: String -> [a] -> [b] -> [c] -> [(a, b, c)]
+zip3ExactNote = _note("Safe.Exact.zip3ExactNote", zip3ExactMay)  #128 (line in Coconut source)
+
+#: zip3Exact :: [a] -> [b] -> [c] -> [(a, b, c)]
+zip3Exact = _coconut_partial(zip3ExactNote, "the lists have different lengths")  #131 (line in Coconut source)
+
+
+@_coconut_tco  #134 (line in Coconut source)
+def zipWith3ExactMay(func: _coconut.typing.Callable[[T.Any, T.Any, T.Any], T.Any], xs: _coconut.typing.Iterable[T.Any], ys: _coconut.typing.Iterable[T.Any], zs: _coconut.typing.Iterable[T.Any]) -> Maybe[T.Any]:  #134 (line in Coconut source)
+    """
+    zipWith3ExactMay :: (a -> b -> c -> d) -> [a] -> [b] -> [c] -> Maybe [d]
+    """  #137 (line in Coconut source)
+    return _coconut_tail_call_of(_zipped)(func, xs, ys, zs)  #138 (line in Coconut source)
+
+
+#: zipWith3ExactDef :: [d] -> (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith3ExactMay)  #134 (line in Coconut source)
+
+
+zipWith3ExactDef = _def(zipWith3ExactMay)  #142 (line in Coconut source)
+
+#: zipWith3ExactNote :: String -> (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
+zipWith3ExactNote = _note("Safe.Exact.zipWith3ExactNote", zipWith3ExactMay)  #145 (line in Coconut source)
+
+#: zipWith3Exact :: (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
+zipWith3Exact = _coconut_partial(zipWith3ExactNote, "the lists have different lengths")  #148 (line in Coconut source)
+
+
+__all__ = ["takeExactMay", "takeExactDef", "takeExactNote", "takeExact", "dropExactMay", "dropExactDef", "dropExactNote", "dropExact", "splitAtExactMay", "splitAtExactDef", "splitAtExactNote", "splitAtExact", "zipExactMay", "zipExactDef", "zipExactNote", "zipExact", "zipWithExactMay", "zipWithExactDef", "zipWithExactNote", "zipWithExact", "zip3ExactMay", "zip3ExactDef", "zip3ExactNote", "zip3Exact", "zipWith3ExactMay", "zipWith3ExactDef", "zipWith3ExactNote", "zipWith3Exact"]  #151 (line in Coconut source)

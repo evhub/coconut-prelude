@@ -1,0 +1,65 @@
+"""Tests for Test.HUnit."""
+
+import io
+import typing as T
+
+from prelude import IO, unIO, bind
+import prelude.Test.HUnit as H
+from prelude.Test.HUnit import (
+    TestCase, TestLabel, TestList, assertBool, assertEqual, assertFailure, assertString, label, runTestText,
+    operator @=?, operator @?=, operator @?, operator ~=?, operator ~?=, operator ~?,
+)
+from prelude.tests.helpers import raised
+
+
+def outcome(assertion: IO[T.Any]) -> str = str(raised(() => unIO(assertion)) ?? "ok")
+
+
+def test_assertions() -> None:
+    assert [outcome(a) for a in (assertBool("m", True), assertBool("m", False), assertString(""), assertString("s"), assertFailure("f"))] == [
+        "ok", "m", "ok", "s", "f"
+    ]
+    assert outcome(1 @?= 1) == outcome(1 @=? 1) == outcome(True @? "no") == "ok"
+    assert outcome(1 @?= 2) == "expected: 2\n but got: 1" == outcome(2 @=? 1)
+    assert outcome(assertEqual("sum", [1], [2])) == "sum\nexpected: [1]\n but got: [2]"
+    assert (outcome(False @? "no"), outcome(IO(() => False) @? "later"), outcome(IO(() => True) @? "later")) == (
+        "no", "later", "ok"
+    )
+    assert (
+        (outcome(H.assert_([True, ""])), outcome(H.assert_([True, "bad"])), outcome(H.assert_(IO(() => "worse"))))
+        == ("ok", "bad", "worse")
+    )
+    assert raised(() => unIO(assertFailure("f"))) `isinstance` AssertionError
+
+
+tests = TestList([
+    label("math", [1 + 1 ~?= 2, 2 ~=? 3]),
+    TestLabel("a:b", TestCase(IO(() => 1 // 0) `bind` H.assert_)),
+    True ~? "fine",
+])
+
+
+def test_running() -> None:
+    assert H.testCaseCount(tests) == 4
+    assert list(map(H.showPath, H.testCasePaths(tests))) == ["0:math:0", "0:math:1", '1:"a:b"', "2"]
+    done, report = unIO(runTestText(H.putTextToShowS, tests))
+    assert done == H.Counts(4, 4, 1, 1)
+    assert report("").split("\n") == [
+        "### Failure in: 0:math:1", "expected: 2", " but got: 3",
+        '### Error in:   1:"a:b"', "ZeroDivisionError: " + str(raised(() => 1 // 0)),
+        "Cases: 4  Tried: 4  Errors: 1  Failures: 1", "",
+    ]
+    assert unIO(runTestText(H.putTextToShowS, H.test([])))[1]("") == "Cases: 0  Tried: 0  Errors: 0  Failures: 0\n"
+    assert unIO(runTestText(H.putTextToShowS, H.test(False)))[1]("").startswith("### Failure:\n")
+
+
+def test_progress(capsys: T.Any) -> None:
+    out = io.StringIO()
+    unIO(runTestText(H.putTextToHandle(out, True), 1 ~?= 1))
+    assert (
+        out.getvalue() == "\rCases: 1  Tried: 0  Errors: 0  Failures: 0\rCases: 1  Tried: 1  Errors: 0  Failures: 0\n"
+    )
+    assert unIO(H.runTestTT(tests)).failures == 1
+    assert capsys.readouterr().err.endswith("Cases: 4  Tried: 4  Errors: 1  Failures: 1\n")
+    codes: T.List[T.Any] = [raised(() => unIO(H.runTestTTAndExit(t))) for t in (tests, True ~? "")]
+    assert [code.code for code in codes] == [1, 0]

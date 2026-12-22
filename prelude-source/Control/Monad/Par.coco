@@ -1,0 +1,202 @@
+"""
+Control.Monad.Par (from the monad-par package): parallel computations that
+always give the same result.
+
+    @do
+    async def fib(n: int) -> Par[int]:
+        if n < 2:
+            return pure(n)
+        left = await spawn(fib(n - 1))
+        right = await fib(n - 2)
+        return pure(await get(left) + right)
+
+    runPar(fib(10)) == 55
+
+Each fork runs in its own thread. Threads communicate through IVars, which can
+only be filled once, and which can only be read by waiting until they're full, so
+the result doesn't depend on which thread runs first.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, \fmap, bind, pure
+from prelude.base.io import IO, unIO
+from prelude.base.foldable import foldlM, traverse
+from prelude.base.types import Either, Left, Unit, either
+from prelude.Control.Concurrent.Async import Async, async_, waitCatch
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, newMVar, readMVar, tryPutMVar
+from prelude.Control.Exception import mask, throwIO, try_
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef
+
+
+data Par[A](run: IORef[T.List[Async]] -> IO[A]) from Monadic[A]:
+    """
+    data Par a
+    -- run gets a reference to the forks that nothing has waited for yet
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Par[B] = Par(forks => self.run(forks) |> fmap$(func))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Par[T.Any] = Par(_ => IO(() => x))
+
+    def __ap__(self, other: T.Any) -> Par[T.Any] =
+        self.__bind__(func => (other `asTypeOf` self) |> fmap$(func))
+
+    def __bind__[B](self, func: A -> Par[B]) -> Par[B] =
+        Par(forks => self.run(forks) `bind` (x => (func(x) `asTypeOf` self).run(forks)))
+
+
+data IVar[A](var: MVar[A]):
+    """
+    data IVar a
+    -- a variable that's filled once
+    """
+
+
+def _lift[A](action: IO[A]) -> Par[A] = Par(_ => action)
+
+
+def runPar[A](p: Par[A]) -> A =
+    """
+    runPar :: Par a -> a
+    -- (an exception in any fork is raised here)
+    """
+    unIO(runParIO(p))
+
+
+def runParIO[A](p: Par[A]) -> IO[A] =
+    """
+    runParIO :: Par a -> IO a
+    """
+    newIORef([]) `bind` (forks => try_(p.run(forks)) `bind` (_finish$(forks, []))) `bind` either$(throwIO, pure)
+
+
+def _finish(forks: IORef, failures: T.List[T.Any], result: Either) -> IO[Either] =
+    # (waits for all of the forks, and any that they start in the meantime)
+    atomicModifyIORef(forks, started => ([], started)) `bind` (started => (
+        traverse(waitCatch, started) `bind` (
+            results => _finish(forks, failures + [r for r in results if r `isinstance` Left], result)
+        )
+        if started
+        else pure((failures :: [result])$[0])
+    ))
+
+
+def fork(p: Par[T.Any]) -> Par[Unit] =
+    """
+    fork :: Par () -> Par ()
+    """
+    Par(forks => mask(_ => async_(p.run(forks)) `bind` (a => atomicModifyIORef(forks, others => (others + [a], ())))))
+
+
+#: new :: Par (IVar a)
+new: Par[IVar[T.Any]] = _lift(newEmptyMVar |> fmap$(IVar))
+
+
+def newFull[A](x: A) -> Par[IVar[A]] =
+    """
+    newFull :: a -> Par (IVar a)
+    """
+    _lift(newMVar(x) |> fmap$(IVar))
+
+
+def get[A](ivar: IVar[A]) -> Par[A] =
+    """
+    get :: IVar a -> Par a
+    -- waits until ivar is full
+    """
+    _lift(readMVar(ivar.var))
+
+
+def put[A](ivar: IVar[A], x: A) -> Par[Unit] =
+    """
+    put :: IVar a -> a -> Par ()
+    -- an error if ivar is full already
+    """
+    _lift(tryPutMVar(ivar.var, x) `bind` (def (ok: bool) =>
+        pure(()) if ok else throwIO(ValueError("Control.Monad.Par.put: the IVar is already full"))
+    ))
+
+
+def spawn[A](p: Par[A]) -> Par[IVar[A]] =
+    """
+    spawn :: Par a -> Par (IVar a)
+    -- fork, with an IVar for the result
+    """
+    new `bind` (ivar => fork(p `bind` put$(ivar)) |> fmap$(_ => ivar))
+
+
+def spawnP[A](thunk: () -> A) -> Par[IVar[A]] =
+    """
+    spawnP :: a -> Par (IVar a)
+    -- spawn, for a computation without effects (a thunk, since Python would
+    --  evaluate anything else before calling this)
+    """
+    spawn(_lift(IO(thunk)))
+
+
+# (Python is strict, so these are the same)
+newFull_ = newFull
+put_ = put
+spawn_ = spawn
+
+
+def parMap(func: T.Any -> T.Any, xs: T.Any) -> Par[T.Any] =
+    """
+    parMap :: Traversable t => (a -> b) -> t a -> Par (t b)
+    """
+    parMapM(x => _lift(IO(() => func(x))), xs)
+
+
+def parMapM(func: T.Any -> Par[T.Any], xs: T.Any) -> Par[T.Any] =
+    """
+    parMapM :: Traversable t => (a -> Par b) -> t a -> Par (t b)
+    """
+    traverse(func ..> spawn, xs) `bind` (ivars => traverse(get, ivars))
+
+
+def parMapReduceRange(
+    threshold: int,
+    bounds: (int; int),
+    func: int -> Par[T.Any],
+    combine: (T.Any, T.Any) -> Par[T.Any],
+    init: T.Any,
+) -> Par[T.Any] =
+    """
+    parMapReduceRange :: InclusiveRange -> (Int -> Par a) -> (a -> a -> Par a) -> a -> Par a
+    -- func of every int in bounds (inclusive), put together with combine;
+    --  up to threshold of them are done in the same thread
+    """
+    go(*bounds) where:
+        def go(low: int, high: int) -> Par[T.Any]:
+            if high - low < threshold:
+                return foldlM((acc, i) => func(i) `bind` combine$(acc), init, range(low, high + 1)) `asTypeOf` _none
+            middle = (low + high) // 2
+            return spawn(go(low, middle)) `bind` (
+                left => go(middle + 1, high) `bind` (y => get(left) `bind` (x => combine(x, y)))
+            )
+
+
+_none: Par[None] = Par.__pure__(None)
+
+
+__all__ = [
+    "Par",
+    "IVar",
+    "runPar",
+    "runParIO",
+    "fork",
+    "new",
+    "newFull",
+    "get",
+    "put",
+    "spawn",
+    "spawnP",
+    "newFull_",
+    "put_",
+    "spawn_",
+    "parMap",
+    "parMapM",
+    "parMapReduceRange",
+]

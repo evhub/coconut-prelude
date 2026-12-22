@@ -1,0 +1,23 @@
+"""
+Data.Monoid.Extra (the extra package): everything in Data.Monoid, and mwhen.
+"""
+
+import typing as T
+
+from prelude.base.classes import mempty
+from prelude.Data.Monoid import *  # NOQA (re-exported)
+import prelude.Data.Monoid as _Monoid
+
+
+def mwhen(cond: bool, x: T.Any) -> T.Any =
+    """
+    mwhen :: Monoid a => Bool -> a -> a
+    -- x if cond, and otherwise mempty
+    """
+    x if cond else mempty
+
+
+__all__ = [
+    "mwhen",
+]
+__all__.extend(_Monoid.__all__)  # NOQA (re-exported; pyright reads this form)

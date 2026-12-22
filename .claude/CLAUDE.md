@@ -67,19 +67,22 @@ prelude-source/
 │   ├── do_notation.coco     # do notation from async functions (or generators), and among
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
-├── Data/                    # Data.List (package, with NonEmpty and Split), Text and ByteString (packages, with builders on base/builder.coco), Binary (+ Get, Put), Time (package), Maybe, Either,
+├── Data/                    # Data.List (package, with NonEmpty, Split, and Extra), Text and ByteString (packages, with builders on base/builder.coco), Binary (+ Get, Put), Time (package), Maybe, Either,
 │                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable; Unboxed, Strict, Storable, and Generic re-export it), Tree, Array (+ MArray, ST, IO, Unboxed), Graph,
-│                            #   Functor.Foldable (recursion schemes), Functor.Classes, Functor/Foldable/Traversable.WithIndex, Tagged, These, Semialign/Align/Crosswalk, Aeson (JSON; a package, with Types, Key, KeyMap, Text, TH), Typeable, Dynamic, Coerce, Char, …
-├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Accum, Fix, Free, Logic, Morph, STM, Trans.*, IO.Class, ST), Lens (a package; optics are functions from profunctor to profunctor, built on Lens/Internal's `plain`/`withIndices`, plus a Lens module beside each type: Data.Aeson.Lens, …), Comonad (+ Env, Store, Traced, Cofree, Trans.*),
-│                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, Async, QSem), Parallel.Strategies, DeepSeq
+│                            #   Functor.Foldable (recursion schemes), Functor.Classes, Functor/Foldable/Traversable.WithIndex, Tagged, These, Semialign/Align/Crosswalk, Aeson (JSON; a package, with Types, Key, KeyMap, Text, TH), Csv (cassava; + Streaming, Builder), Heap, OrdPSQ (psqueues), Either.Validation, Typeable, Dynamic, Coerce, Char, …
+├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Accum, Extra, Fix, Free, Logic, Loops, Morph, Par, STM, Trans.*, IO.Class, ST), Lens (a package; optics are functions from profunctor to profunctor, built on Lens/Internal's `plain`/`withIndices`, plus a Lens module beside each type: Data.Aeson.Lens, …), Comonad (+ Env, Store, Traced, Cofree, Trans.*),
+│                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, Async, QSem), Parallel.Strategies, DeepSeq, Foldl, Selective (+ Free)
 ├── Text/                    # Read (+ Lex), Show, Printf, ParserCombinators.ReadP/ReadPrec, Parsec (+ Char, Combinator, Expr, Token, Language, Perm, …), PrettyPrint (the pretty package)
 ├── Debug/                   # Debug.Trace
 ├── GHC/                     # Stack, Records, Exts, Float, Conc
-├── Test/                    # Test.QuickCheck (+ Monadic, All)
+├── Test/                    # Test.QuickCheck (+ Monadic, All), Test.HUnit
 ├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process, Random, CPUTime, Info, Mem (+ Weak, StableName)
 ├── Numeric/                 # Numeric and Numeric.Natural
 ├── Prettyprinter/           # Wadler/Leijen pretty printing (the prettyprinter package), + Util, Render (Text, String, Terminal, Util), Symbols
 ├── Pipes/                   # effectful streams (the pipes package): a frame-stack interpreter, + Prelude's stages and folds, Lift, and Core
+├── Safe/                    # total versions of partial functions (the safe package), + Exact and Foldable
+├── Witherable.coco          # filtering containers with effects
+├── Extra.coco               # everything the extra package adds, from the Extra modules
 ├── Options/                 # Options.Applicative (the optparse-applicative package): Types, Common (the parser), Builder, Extra (running and failing), Help, BashCompletion
 └── tests/                   # pytest tests (test_*.coco)
 ```

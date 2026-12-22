@@ -1,0 +1,677 @@
+"""
+Data.List.Extra (the extra package): more functions on lists and strings,
+along with everything in Data.List.
+
+    breakOn("::", "a::b::c") == ("a", "::b::c")
+    groupSort([(1, "t"), (3, "t"), (2, "e"), (2, "s")]) == [(1, ["t"]), (2, ["e", "s"]), (3, ["t"])]
+
+Slices of a str are strs, as everywhere in the prelude.
+"""
+
+import typing as T
+import html as _html
+import json as _json
+from collections.abc import Sequence as _Sequence
+
+# Coconut's map, before Data.List's shadows it
+_map: T.Any = map
+
+from prelude.base.classes import mappend, mempty, rebuild
+from prelude.base.enum import enumFrom, enumFromTo, minBound, maxBound
+from prelude.base.operators import operator !?  # NOQA (re-exported)
+from prelude.base.types import Maybe, Just, nothing, compare, lt, eq, gt
+from prelude.Data.List import *  # NOQA (re-exported)
+import prelude.Data.List as _List
+from prelude.Data.List.NonEmpty import NonEmpty, fromList
+from prelude.Data.List.Split import splitOn, chunksOf, splitWhen, wordsBy, linesBy  # NOQA (re-exported)
+
+
+def _seq(xs: T.Any) -> T.Any = xs if xs `isinstance` _Sequence else list(xs)
+
+
+# Strings:
+
+
+def lower(s: str) -> str =
+    """
+    lower :: String -> String
+    """
+    s.lower()
+
+
+def upper(s: str) -> str =
+    """
+    upper :: String -> String
+    """
+    s.upper()
+
+
+def trim(s: str) -> str =
+    """
+    trim :: String -> String
+    -- without the spaces at both ends
+    """
+    s.strip()
+
+
+def trimStart(s: str) -> str =
+    """
+    trimStart :: String -> String
+    """
+    s.lstrip()
+
+
+def trimEnd(s: str) -> str =
+    """
+    trimEnd :: String -> String
+    """
+    s.rstrip()
+
+
+def word1(s: str) -> (str; str) =
+    """
+    word1 :: String -> (String, String)
+    -- the first word, and the rest of the string from the second one
+    """
+    (parts[0], parts[1]) where:
+        parts = [*s.split(maxsplit=1), "", ""]
+
+
+def line1(s: str) -> (str; str) =
+    """
+    line1 :: String -> (String, String)
+    -- the first line, and the rest of the string
+    """
+    (first, rest) where:
+        (first, _, rest) = s.partition("\n")
+
+
+def escapeHTML(s: str) -> str =
+    """
+    escapeHTML :: String -> String
+    """
+    _html.escape(s).replace("&#x27;", "&#39;")
+
+
+def unescapeHTML(s: str) -> str =
+    """
+    unescapeHTML :: String -> String
+    """
+    _html.unescape(s)
+
+
+def escapeJSON(s: str) -> str =
+    """
+    escapeJSON :: String -> String
+    -- what goes between the quotes of a JSON string
+    """
+    _json.dumps(s, ensure_ascii=False)[1:-1]
+
+
+def unescapeJSON(s: str) -> str =
+    """
+    unescapeJSON :: String -> String
+    """
+    _json.loads('"' + s + '"', strict=False)
+
+
+# Splitting:
+
+
+def dropEnd(n: int, xs: T.Any) -> T.Any =
+    """
+    dropEnd :: Int -> [a] -> [a]
+    """
+    splitAtEnd(n, xs)[0]
+
+
+def takeEnd(n: int, xs: T.Any) -> T.Any =
+    """
+    takeEnd :: Int -> [a] -> [a]
+    """
+    splitAtEnd(n, xs)[1]
+
+
+def splitAtEnd(n: int, xs: T.Any) -> (T.Any; T.Any) =
+    """
+    splitAtEnd :: Int -> [a] -> ([a], [a])
+    -- the last n elements, and the ones before them
+    """
+    (ys[:i], ys[i:]) where:
+        ys = _seq(xs)
+        i = max(len(ys) - max(n, 0), 0)
+
+
+def spanEnd(pred: T.Any -> bool, xs: T.Any) -> (T.Any; T.Any) =
+    """
+    spanEnd :: (a -> Bool) -> [a] -> ([a], [a])
+    -- span, but from the end: spanEnd(isLower, "youRE") == ("youRE", "")
+    """
+    splitAtEnd(len(list(takewhile(pred, reversed(ys)))), ys) where:
+        ys = _seq(xs)
+
+
+def breakEnd(pred: T.Any -> bool, xs: T.Any) -> (T.Any; T.Any) =
+    """
+    breakEnd :: (a -> Bool) -> [a] -> ([a], [a])
+    -- breakEnd(isLower, "youRE") == ("you", "RE")
+    """
+    spanEnd(pred ..> (not), xs)
+
+
+def takeWhileEnd(pred: T.Any -> bool, xs: T.Any) -> T.Any =
+    """
+    takeWhileEnd :: (a -> Bool) -> [a] -> [a]
+    """
+    spanEnd(pred, xs)[1]
+
+
+def _like(xs: T.Any, items: T.Any$[]) -> T.Any = rebuild(xs if xs `isinstance` _Sequence else [], items)
+
+
+def _find(needle: T.Any, xs: T.Any, starts: int$[]) -> Maybe[int]:
+    """The first of some positions in xs that needle is at."""
+    n = len(needle)
+    return next((Just(i) for i in starts if xs[i : i + n] == needle), nothing)
+
+
+def _positions(needle: T.Any, xs: T.Any) -> range = range(len(xs) - len(needle) + 1)
+
+
+def breakOn(needle: T.Any, xs: T.Any) -> (T.Any; T.Any) =
+    """
+    breakOn :: Eq a => [a] -> [a] -> ([a], [a])
+    -- what's before the first needle, and the rest starting from it
+    """
+    (ys[: i.x], ys[i.x :]) if i `isinstance` Just else (ys, ys[:0]) where:
+        ys = _seq(xs)
+        i = _find(needle, ys, _positions(needle, ys))
+
+
+def breakOnEnd(needle: T.Any, xs: T.Any) -> (T.Any; T.Any) =
+    """
+    breakOnEnd :: Eq a => [a] -> [a] -> ([a], [a])
+    -- everything up to the last needle, including it, and what's after it
+    """
+    (ys[: i.x + n], ys[i.x + n :]) if i `isinstance` Just else (ys[:0], ys) where:
+        ys = _seq(xs)
+        n = len(needle)
+        i = _find(needle, ys, _positions(needle, ys)[::-1])
+
+
+def stripInfix(needle: T.Any, xs: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    stripInfix :: Eq a => [a] -> [a] -> Maybe ([a], [a])
+    -- what's before and after the first needle, if there is one
+    """
+    Just((ys[: i.x], ys[i.x + len(needle) :])) if i `isinstance` Just else nothing where:
+        ys = _seq(xs)
+        i = _find(needle, ys, _positions(needle, ys))
+
+
+def stripInfixEnd(needle: T.Any, xs: T.Any) -> Maybe[(T.Any; T.Any)] =
+    """
+    stripInfixEnd :: Eq a => [a] -> [a] -> Maybe ([a], [a])
+    -- what's before and after the last needle, if there is one
+    """
+    Just((ys[: i.x], ys[i.x + len(needle) :])) if i `isinstance` Just else nothing where:
+        ys = _seq(xs)
+        i = _find(needle, ys, _positions(needle, ys)[::-1])
+
+
+def dropPrefix(prefix: T.Any, xs: T.Any) -> T.Any =
+    """
+    dropPrefix :: Eq a => [a] -> [a] -> [a]
+    -- xs without prefix, if it starts with it
+    """
+    ys[len(prefix) :] if ys[: len(prefix)] == prefix else ys where:
+        ys = _seq(xs)
+
+
+def dropSuffix(suffix: T.Any, xs: T.Any) -> T.Any =
+    """
+    dropSuffix :: Eq a => [a] -> [a] -> [a]
+    -- xs without suffix, if it ends with it
+    """
+    rest if end == suffix else _seq(xs) where:
+        (rest, end) = splitAtEnd(len(suffix), xs)
+
+
+def split(pred: T.Any -> bool, xs: T.Any) -> T.List[T.Any] =
+    """
+    split :: (a -> Bool) -> [a] -> [[a]]
+    -- the pieces between the elements that satisfy pred
+    """
+    splitWhen(pred, xs)
+
+
+def replace(old: T.Any, new: T.Any, xs: T.Any) -> T.Any =
+    """
+    replace :: Eq a => [a] -> [a] -> [a] -> [a]
+    -- replaces every occurrence of old
+    """
+    (
+        xs.replace(old, new) if xs `isinstance` str
+        else rebuild(xs, _replaced(old, new, _seq(xs)))
+    )
+
+
+def _replaced(old: T.Any, new: T.Any, xs: T.Any) -> T.Any$[] = (
+    flatten((*new, x) for x in xs) :: new if not old
+    else flatten((*new, *piece) for piece in splitOn(old, xs)) |> .$[len(new) :]
+)
+
+
+# Building and transforming:
+
+
+def headDef(default: T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    headDef :: a -> [a] -> a
+    """
+    next(iter(xs), default)
+
+
+def lastDef(default: T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    lastDef :: a -> [a] -> a
+    """
+    reduce((_, x) => x, xs, default)
+
+
+def notNull(xs: T.Any$[]) -> bool =
+    """
+    notNull :: [a] -> Bool
+    """
+    not null(xs)
+
+
+def list_(default: T.Any, func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    list :: b -> (a -> [a] -> b) -> [a] -> b
+    -- maybe, but for a list: func gets its head and its tail
+    """
+    func(ys[0], ys[1:]) if ys else default where:
+        ys = _seq(xs)
+
+
+def snoc(xs: T.Any, x: T.Any) -> T.Any =
+    """
+    snoc :: [a] -> a -> [a]
+    """
+    rebuild(xs, (*xs, x))
+
+
+def drop1(xs: T.Any) -> T.Any =
+    """
+    drop1 :: [a] -> [a]
+    """
+    _seq(xs)[1:]
+
+
+def dropEnd1(xs: T.Any) -> T.Any =
+    """
+    dropEnd1 :: [a] -> [a]
+    """
+    _seq(xs)[:-1]
+
+
+def mconcatMap(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    mconcatMap :: Monoid b => (a -> b) -> [a] -> b
+    """
+    reduce(mappend, _map(func, xs), mempty)
+
+
+def enumerate_(tp: T.Any) -> T.List[T.Any] =
+    """
+    enumerate :: (Enum a, Bounded a) => [a]
+    -- all the values of a type, which Haskell infers
+    """
+    list(enumFromTo(minBound(tp), maxBound(tp)))
+
+
+def repeatedly(func: T.Any -> (T.Any; T.Any), xs: T.Any) -> T.List[T.Any] =
+    """
+    repeatedly :: ([a] -> (b, [a])) -> [a] -> [b]
+    -- func gives an element and the rest of the list, until it's empty
+    """
+    unfold(rest => func(rest) if rest else None, _seq(xs)) |> list
+
+
+def repeatedlyNE(func: NonEmpty -> (T.Any; T.Any), xs: T.Any$[]) -> T.List[T.Any] =
+    """
+    repeatedlyNE :: (NonEmpty a -> (b, [a])) -> [a] -> [b]
+    -- repeatedly, with func getting a NonEmpty
+    """
+    repeatedly(fromList ..> func, xs)
+
+
+def firstJust(func: T.Any -> Maybe[T.Any], xs: T.Any$[]) -> Maybe[T.Any] =
+    """
+    firstJust :: (a -> Maybe b) -> [a] -> Maybe b
+    """
+    next((m for m in _map(func, xs) if m `isinstance` Just), nothing)
+
+
+def _joined(xss: T.List[T.Any]) -> T.Any = rebuild(xss[0], flatten(xss)) if xss else []
+
+
+def concatUnzip(pairs: (T.Any; T.Any)$[]) -> (T.Any; T.Any) =
+    """
+    concatUnzip :: [([a], [b])] -> ([a], [b])
+    """
+    (_joined([xs for xs, _ in items]), _joined([ys for _, ys in items])) where:
+        items = list(pairs)
+
+
+def concatUnzip3(triples: (T.Any; T.Any; T.Any)$[]) -> (T.Any; T.Any; T.Any) =
+    """
+    concatUnzip3 :: [([a], [b], [c])] -> ([a], [b], [c])
+    """
+    (_joined([t[0] for t in items]), _joined([t[1] for t in items]), _joined([t[2] for t in items])) where:
+        items = list(triples)
+
+
+def zipFrom(start: T.Any, xs: T.Any$[]) -> T.List[(T.Any; T.Any)] =
+    """
+    zipFrom :: Enum a => a -> [b] -> [(a, b)]
+    -- numbers the elements, from start
+    """
+    zipWithFrom((,), start, xs)
+
+
+def zipWithFrom(func: (T.Any, T.Any) -> T.Any, start: T.Any, xs: T.Any$[]) -> T.List[T.Any] =
+    """
+    zipWithFrom :: Enum a => (a -> b -> c) -> a -> [b] -> [c]
+    """
+    _map(func, enumFrom(start), xs) |> list
+
+
+def zipWithLongest(func: (Maybe, Maybe) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.List[T.Any] =
+    """
+    zipWithLongest :: (Maybe a -> Maybe b -> c) -> [a] -> [b] -> [c]
+    """
+    (
+        zip_longest(_map(Just, xs), _map(Just, ys), fillvalue=nothing)
+        |> starmap$(func)
+        |> list
+    )
+
+
+# Sorting and grouping:
+
+
+def groupOn(key: T.Any -> T.Any, xs: T.Any$[]) -> T.List[T.Any] =
+    """
+    groupOn :: Eq k => (a -> k) -> [a] -> [[a]]
+    -- groups adjacent elements with the same key
+    """
+    [group_ for _, group_ in groupOnKey(key, xs)]
+
+
+def groupOnKey(key: T.Any -> T.Any, xs: T.Any$[]) -> T.List[(T.Any; T.Any)] =
+    """
+    groupOnKey :: Eq k => (a -> k) -> [a] -> [(k, [a])]
+    """
+    [
+        (pairs[0][0], _like(xs, [x for _, x in pairs]))
+        for pairs in groupBy((a, b) => a[0] == b[0], [(key(x), x) for x in xs])
+    ]
+
+
+def groupSort(pairs: (T.Any; T.Any)$[]) -> T.List[(T.Any; T.List[T.Any])] =
+    """
+    groupSort :: Ord k => [(k, v)] -> [(k, [v])]
+    -- the values with each key, sorted by key
+    """
+    [(group_[0][0], [val for _, val in group_]) for group_ in groupOn((.[0]), sortOn((.[0]), pairs))]
+
+
+def groupSortOn(key: T.Any -> T.Any, xs: T.Any$[]) -> T.List[T.Any] =
+    """
+    groupSortOn :: Ord b => (a -> b) -> [a] -> [[a]]
+    """
+    groupOn(key, sortOn(key, xs))
+
+
+def groupSortBy(cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.List[T.Any] =
+    """
+    groupSortBy :: (a -> a -> Ordering) -> [a] -> [[a]]
+    """
+    groupBy((x, y) => cmp(x, y) == eq, sortBy(cmp, xs)) |> list
+
+
+def nubOrdOn(key: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    nubOrdOn :: Ord b => (a -> b) -> [a] -> [a]
+    -- keeps the first element with each key
+    """
+    _like(xs, collectby(key, xs).values() |> _map$(.[0]))
+
+
+def nubOn(key: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    nubOn :: Eq b => (a -> b) -> [a] -> [a]
+    -- nubOrdOn, for keys that aren't hashable
+    """
+    _like(xs, nubBy((x, y) => key(x) == key(y), xs))
+
+
+def nubOrdBy(cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    nubOrdBy :: (a -> a -> Ordering) -> [a] -> [a]
+    """
+    _like(xs, nubBy((x, y) => cmp(x, y) == eq, xs))
+
+
+def nubSort(xs: T.Any$[]) -> T.Any =
+    """
+    nubSort :: Ord a => [a] -> [a]
+    """
+    nubSortOn(ident, xs)
+
+
+def nubSortOn(key: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    nubSortOn :: Ord b => (a -> b) -> [a] -> [a]
+    """
+    _like(xs, [group_[0] for group_ in groupSortOn(key, xs)])
+
+
+def nubSortBy(cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    nubSortBy :: (a -> a -> Ordering) -> [a] -> [a]
+    """
+    _like(xs, [group_[0] for group_ in groupSortBy(cmp, xs)])
+
+
+def maximumOn(key: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    maximumOn :: Ord b => (a -> b) -> [a] -> a
+    -- the first element with the largest key
+    """
+    max(xs, key=key)
+
+
+def minimumOn(key: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    minimumOn :: Ord b => (a -> b) -> [a] -> a
+    """
+    min(xs, key=key)
+
+
+def sumOn_(key: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    sumOn' :: Num b => (a -> b) -> [a] -> b
+    """
+    reduce((+), _map(key, xs), 0)
+
+
+def productOn_(key: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    productOn' :: Num b => (a -> b) -> [a] -> b
+    """
+    reduce((*), _map(key, xs), 1)
+
+
+def merge(xs: T.Any$[], ys: T.Any$[]) -> T.Any =
+    """
+    merge :: Ord a => [a] -> [a] -> [a]
+    -- merges two sorted lists
+    """
+    mergeBy(compare, xs, ys)
+
+
+def mergeBy(cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> T.Any =
+    """
+    mergeBy :: (a -> a -> Ordering) -> [a] -> [a] -> [a]
+    """
+    _like(xs, unfold(smallest, (0, 0))) where:
+        left = _seq(xs)
+        right = _seq(ys)
+        def smallest((i, j)) = (
+            None if i == len(left) and j == len(right)
+            else (left[i], (i + 1, j)) if j == len(right) or (i < len(left) and cmp(left[i], right[j]) != gt)
+            else (right[j], (i, j + 1))
+        )
+
+
+#: sum' :: Num a => [a] -> a
+sum_ = _List.sum
+
+#: product' :: Num a => [a] -> a
+product_ = _List.product
+
+#: dropWhileEnd' :: (a -> Bool) -> [a] -> [a]
+dropWhileEnd_ = dropWhileEnd
+
+
+# Properties:
+
+
+def comparingLength(xs: T.Any$[], ys: T.Any$[]) -> T.Any =
+    """
+    comparingLength :: [a] -> [b] -> Ordering
+    -- lazily, so one of them can be infinite
+    """
+    next((lt if x is _end else gt for x, y in pairs if x is _end or y is _end), eq) where:
+        pairs = zip_longest(xs, ys, fillvalue=_end)
+
+
+_end: T.Any = sentinel("_end")
+
+
+def disjoint(xs: T.Any$[], ys: T.Any$[]) -> bool =
+    """
+    disjoint :: Eq a => [a] -> [a] -> Bool
+    """
+    not any((. in _seq(ys)), xs)
+
+
+def disjointOrdBy(cmp: (T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> bool =
+    """
+    disjointOrdBy :: (a -> a -> Ordering) -> [a] -> [a] -> Bool
+    """
+    all((def ((x, y)) => cmp(x, y) != eq), cartesian_product(list(xs), list(ys)))
+
+
+def disjointOrd(xs: T.Any$[], ys: T.Any$[]) -> bool =
+    """
+    disjointOrd :: Ord a => [a] -> [a] -> Bool
+    -- disjoint, for hashable elements
+    """
+    frozenset(xs).isdisjoint(ys)
+
+
+def allSame(xs: T.Any$[]) -> bool =
+    """
+    allSame :: Eq a => [a] -> Bool
+    """
+    all_equal(xs)
+
+
+def anySame(xs: T.Any$[]) -> bool =
+    """
+    anySame :: Eq a => [a] -> Bool
+    -- whether any element occurs more than once; stops at the first one that does
+    """
+    any((def ((i, x)) => x in seen[:i]), enumerate(seen)) where:
+        seen = _seq(xs)
+
+
+__all__ = [
+    "splitOn",
+    "chunksOf",
+    "wordsBy",
+    "linesBy",
+    "lower",
+    "upper",
+    "trim",
+    "trimStart",
+    "trimEnd",
+    "word1",
+    "line1",
+    "escapeHTML",
+    "unescapeHTML",
+    "escapeJSON",
+    "unescapeJSON",
+    "dropEnd",
+    "takeEnd",
+    "splitAtEnd",
+    "spanEnd",
+    "breakEnd",
+    "takeWhileEnd",
+    "breakOn",
+    "breakOnEnd",
+    "stripInfix",
+    "stripInfixEnd",
+    "dropPrefix",
+    "dropSuffix",
+    "split",
+    "replace",
+    "headDef",
+    "lastDef",
+    "notNull",
+    "list_",
+    "snoc",
+    "drop1",
+    "dropEnd1",
+    "mconcatMap",
+    "enumerate_",
+    "repeatedly",
+    "repeatedlyNE",
+    "firstJust",
+    "concatUnzip",
+    "concatUnzip3",
+    "zipFrom",
+    "zipWithFrom",
+    "zipWithLongest",
+    "groupOn",
+    "groupOnKey",
+    "groupSort",
+    "groupSortOn",
+    "groupSortBy",
+    "nubOrdOn",
+    "nubOn",
+    "nubOrdBy",
+    "nubSort",
+    "nubSortOn",
+    "nubSortBy",
+    "maximumOn",
+    "minimumOn",
+    "sumOn_",
+    "productOn_",
+    "merge",
+    "mergeBy",
+    "sum_",
+    "product_",
+    "dropWhileEnd_",
+    "comparingLength",
+    "disjoint",
+    "disjointOrdBy",
+    "disjointOrd",
+    "allSame",
+    "anySame",
+]
+__all__.extend(_List.__all__)  # NOQA (re-exported; pyright reads this form)

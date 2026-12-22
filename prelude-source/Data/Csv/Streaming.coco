@@ -1,0 +1,98 @@
+"""
+Data.Csv.Streaming (from the cassava package): reading CSV records one at a time.
+
+    with open("people.csv", newline="") as file:
+        for person in decodeByName(Person, file)[1]:
+            ...  # Right(the person) or Left(an error message)
+
+These take the lines of a CSV file, such as an open file, and give their records
+as they're needed. A record that can't be converted doesn't stop the ones after
+it from being read. (cassava's Records are iterators of Eithers here.)
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left
+from prelude.Data.Csv import (
+    DecodeOptions,
+    Header,
+    HeaderOption,
+    NamedRecord,
+    HasHeader,
+    NoHeader,
+    defaultDecodeOptions,
+    parseNamedRecord,
+    parseRecord,
+    _converted,
+    _records,
+)  # NOQA (re-exported)
+
+type Records = Either[str, T.Any]$[]
+
+
+def decode(tp: T.Any, hasHeader: HeaderOption, lines: str$[]) -> Records =
+    """
+    decode :: FromRecord a => HasHeader -> ByteString -> Records a
+    """
+    decodeWith(defaultDecodeOptions, tp, hasHeader, lines)
+
+
+def decodeWith(opts: DecodeOptions, tp: T.Any, hasHeader: HeaderOption, lines: str$[]) -> Records =
+    """
+    decodeWith :: FromRecord a => DecodeOptions -> HasHeader -> ByteString -> Records a
+    """
+    decodeWithP(parseRecord$(tp), opts, hasHeader, lines)
+
+
+def decodeWithP(
+    parser: T.List[str] -> Either[str, T.Any], opts: DecodeOptions, hasHeader: HeaderOption, lines: str$[]
+) -> Records =
+    """
+    decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> ByteString -> Records a
+    """
+    _convert(parser, _records(opts, lines)$[0 if hasHeader `isinstance` NoHeader else 1 :])
+
+
+def _convert(parser: T.Any -> Either, recs: Either$[]) -> Records =
+    enumerate(recs, 1) |> starmap$((i, rec) => rec if rec `isinstance` Left else _converted(parser, i, rec.x))
+
+
+def decodeByName(tp: T.Any, lines: str$[]) -> (Header; Records) =
+    """
+    decodeByName :: FromNamedRecord a => ByteString -> Either String (Header, Records a)
+    -- (a file that doesn't start with a header has an empty one, and a Left
+    --  as its only record)
+    """
+    decodeByNameWith(defaultDecodeOptions, tp, lines)
+
+
+def decodeByNameWith(opts: DecodeOptions, tp: T.Any, lines: str$[]) -> (Header; Records) =
+    """
+    decodeByNameWith :: FromNamedRecord a => DecodeOptions -> ByteString -> Either String (Header, Records a)
+    """
+    decodeByNameWithP(parseNamedRecord$(tp), opts, lines)
+
+
+def decodeByNameWithP(
+    parser: NamedRecord -> Either[str, T.Any], opts: DecodeOptions, lines: str$[]
+) -> (Header; Records):
+    """
+    decodeByNameWithP :: (NamedRecord -> Parser a) -> DecodeOptions -> ByteString -> Either String (Header, Records a)
+    """
+    recs = iter(_records(opts, lines))
+    first = next(recs, Left("parse error: there is no header"))
+    if first `isinstance` Left:
+        return ([], [first])
+    return (first.x, _convert(rec => parser(dict(zip(first.x, rec))), recs))
+
+
+__all__ = [
+    "HasHeader",
+    "NoHeader",
+    "decode",
+    "decodeWith",
+    "decodeWithP",
+    "decodeByName",
+    "decodeByNameWith",
+    "decodeByNameWithP",
+]

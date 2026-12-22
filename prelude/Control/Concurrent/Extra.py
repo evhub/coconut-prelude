@@ -1,0 +1,407 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xada0dae8
+
+# Compiled with Coconut version 3.4.0-post_dev13
+# This file was compiled from ../../../prelude-source/Control/Concurrent/Extra.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Control.Concurrent.Extra (the extra package): locks, variables, barriers, and
+actions that run once, along with everything in Control.Concurrent.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev13', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
+
+from prelude.base.classes import bind  #8 (line in Coconut source)
+from prelude.base.classes import pure  #8 (line in Coconut source)
+from prelude.base.classes import seqM  #8 (line in Coconut source)
+from prelude.base.classes import void  #8 (line in Coconut source)
+from prelude.base.io import IO  #9 (line in Coconut source)
+from prelude.base.types import Either  #10 (line in Coconut source)
+from prelude.base.types import Unit  #10 (line in Coconut source)
+from prelude.base.types import Maybe  #10 (line in Coconut source)
+from prelude.base.types import Just  #10 (line in Coconut source)
+from prelude.base.types import nothing  #10 (line in Coconut source)
+from prelude.base.types import either  #10 (line in Coconut source)
+from prelude.base.types import error  #10 (line in Coconut source)
+from prelude.Control.Concurrent import *  # NOQA (re-exported)  #11 (line in Coconut source)
+import prelude.Control.Concurrent as _Concurrent  #12 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import MVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import newMVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import newEmptyMVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import readMVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import swapMVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import withMVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import modifyMVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import modifyMVar_  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import tryTakeMVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import putMVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import tryPutMVar  #13 (line in Coconut source)
+from prelude.Control.Concurrent.MVar import tryReadMVar  #13 (line in Coconut source)
+from prelude.Control.Exception import try_  #27 (line in Coconut source)
+from prelude.Control.Exception import throwIO  #27 (line in Coconut source)
+from prelude.Control.Exception import finally_  #27 (line in Coconut source)
+from prelude.Control.Exception import mask  #27 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #30 (line in Coconut source)
+
+def withNumCapabilities(_: int, action: IO[_coconut_typevar_A_0]) -> IO[_coconut_typevar_A_0]:  #30 (line in Coconut source)
+    """
+    withNumCapabilities :: Int -> IO a -> IO a
+    -- (Python has no such setting, so this just runs action)
+    """  #34 (line in Coconut source)
+    return action  #35 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withNumCapabilities)  #30 (line in Coconut source)
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #38 (line in Coconut source)
+
+@_coconut_tco  #38 (line in Coconut source)
+def once(action: IO[_coconut_typevar_A_1]) -> IO[IO[_coconut_typevar_A_1]]:  #38 (line in Coconut source)
+    """
+    once :: IO a -> IO (IO a)
+    -- an action that runs action the first time, and then gives (or raises)
+    --  the same thing again
+    """  #43 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(newMVar(nothing), (lambda var: pure((bind)(modifyMVar(var, _coconut_partial(_remember, action)), _coconut_partial(either, throwIO, pure)))))  #44 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(once)  #38 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #47 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    def _remember(action: IO[T.Any], m: Maybe[T.Any]) -> IO[(_coconut.typing.Tuple[Maybe[Either], Either])]:  #47 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #47 (line in Coconut source)
+else:  #47 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    @_coconut_match_params('0 action, m', {"action": 'IO[T.Any]', "m": 'Maybe[T.Any]', "return": 'IO[(_coconut.typing.Tuple[Maybe[Either], Either])]'})  #48 (line in Coconut source)
+    def _remember(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #47 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #47 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #47 (line in Coconut source)
+
+        if TYPE_CHECKING:  #47 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #47 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #47 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #47 (line in Coconut source)
+        if not _coconut_match_check_0:  #49 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #49 (line in Coconut source)
+            if TYPE_CHECKING:  #49 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_sentinel  #49 (line in Coconut source)
+                _coconut_match_set_name_result = _coconut_sentinel  #49 (line in Coconut source)
+                m = _coconut_sentinel  #49 (line in Coconut source)
+                result = _coconut_sentinel  #49 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #49 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #49 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Just):  #49 (line in Coconut source)
+                    _coconut_match_set_name_m = _coconut_match_temp_0  #49 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  #49 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #49 (line in Coconut source)
+                        _coconut_match_set_name_result = _coconut_match_temp_1[0]  #49 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #49 (line in Coconut source)
+                            _coconut_match_check_0 = True  #49 (line in Coconut source)
+            if _coconut_match_check_0:  #49 (line in Coconut source)
+                m = _coconut_match_set_name_m  #49 (line in Coconut source)
+                result = _coconut_match_set_name_result  #49 (line in Coconut source)
+
+                return _coconut_tail_call_of(IO)(lambda: (m, result))  #49 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #50 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #50 (line in Coconut source)
+            if TYPE_CHECKING:  #50 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #50 (line in Coconut source)
+                _coconut_match_set_name_action = _coconut_sentinel  #50 (line in Coconut source)
+                action = _coconut_sentinel  #50 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("action" not in _coconut_match_kwargs):  #50 (line in Coconut source)
+                _coconut_match_set_name_action = _coconut_match_args[0]  #50 (line in Coconut source)
+                if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                    _coconut_match_check_0 = True  #50 (line in Coconut source)
+            if _coconut_match_check_0:  #50 (line in Coconut source)
+                action = _coconut_match_set_name_action  #50 (line in Coconut source)
+
+                return _coconut_tail_call_of((bind))(try_(action), (lambda result: pure((Just(result), result))))  #50 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #47 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _remember:', _coconut_match_args)  #47 (line in Coconut source)
+
+
+
+
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #53 (line in Coconut source)
+
+@_coconut_tco  #53 (line in Coconut source)
+def onceFork(action: IO[_coconut_typevar_A_2]) -> IO[IO[_coconut_typevar_A_2]]:  #53 (line in Coconut source)
+    """
+    onceFork :: IO a -> IO (IO a)
+    -- once, but it starts running action in another thread right away
+    """  #57 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(once(action), (lambda run: (seqM)(forkIO(void(try_(run))), pure(run))))  #58 (line in Coconut source)
+
+
+# Locks:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(onceFork)  #53 (line in Coconut source)
+
+
+class Lock(_coconut.typing.NamedTuple("Lock", [("var", 'MVar[Unit]')])):  #64 (line in Coconut source)
+    """
+    data Lock
+    """  #67 (line in Coconut source)
+
+
+#: newLock :: IO Lock
+    __slots__ = ()  #64 (line in Coconut source)
+    _coconut_is_data = True  #64 (line in Coconut source)
+    __match_args__ = ('var',)  #64 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #64 (line in Coconut source)
+    def __eq__(self, other):  #64 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #64 (line in Coconut source)
+    def __hash__(self):  #64 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #64 (line in Coconut source)
+    if not TYPE_CHECKING:  #64 (line in Coconut source)
+        var: MVar[Unit]  #64 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #64 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #64 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #64 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #64 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #64 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (var,) = _coconut.data_field_getters(1)  #64 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #64 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('var',))  #64 (line in Coconut source)
+
+newLock: IO[Lock] = (bind)(newMVar(()), (lambda var: IO(lambda: Lock(var))))  #71 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #71 (line in Coconut source)
+
+
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #74 (line in Coconut source)
+
+@_coconut_tco  #74 (line in Coconut source)
+def withLock(lock: Lock, action: IO[_coconut_typevar_A_3]) -> IO[_coconut_typevar_A_3]:  #74 (line in Coconut source)
+    """
+    withLock :: Lock -> IO a -> IO a
+    -- only one of the actions using a lock runs at a time
+    """  #78 (line in Coconut source)
+    return _coconut_tail_call_of(withMVar)(lock.var, const(action))  #79 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withLock)  #74 (line in Coconut source)
+
+
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #82 (line in Coconut source)
+
+@_coconut_tco  #82 (line in Coconut source)
+def withLockTry(lock: Lock, action: IO[_coconut_typevar_A_4]) -> IO[Maybe[_coconut_typevar_A_4]]:  #82 (line in Coconut source)
+    """
+    withLockTry :: Lock -> IO a -> IO (Maybe a)
+    -- withLock, but gives Nothing if something else has the lock
+    """  #86 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore: (bind)(tryTakeMVar(lock.var), (lambda m: ((finally_)(((bind)(restore(action), (lambda x: IO(lambda: Just(x))))), putMVar(lock.var, ())) if (isinstance)(m, Just) else IO(lambda: nothing)))))  #87 (line in Coconut source)
+
+
+# Vars (MVars that are never empty):
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withLockTry)  #82 (line in Coconut source)
+
+
+Var = MVar  #95 (line in Coconut source)
+newVar = newMVar  #96 (line in Coconut source)
+readVar = readMVar  #97 (line in Coconut source)
+modifyVar = modifyMVar  #98 (line in Coconut source)
+modifyVar_ = modifyMVar_  # (also extra's modifyVar_', since Python is strict)  #99 (line in Coconut source)
+withVar = withMVar  #100 (line in Coconut source)
+
+
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #103 (line in Coconut source)
+
+@_coconut_tco  #103 (line in Coconut source)
+def writeVar(var: MVar[_coconut_typevar_A_5], x: _coconut_typevar_A_5) -> IO[Unit]:  #103 (line in Coconut source)
+    """
+    writeVar :: Var a -> a -> IO ()
+    """  #106 (line in Coconut source)
+    return _coconut_tail_call_of(void)(swapMVar(var, x))  #107 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(writeVar)  #103 (line in Coconut source)
+
+
+writeVar_ = writeVar  #110 (line in Coconut source)
+
+
+# Barriers:
+
+
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #116 (line in Coconut source)
+if TYPE_CHECKING:  #116 (line in Coconut source)
+    class _coconut_data_fields_Barrier(_coconut.typing.Tuple['MVar[_coconut_typevar_A_6]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_6]):  #116 (line in Coconut source)
+        __match_args__ = ('var',)  #116 (line in Coconut source)
+        def __new__(cls, var: 'MVar[_coconut_typevar_A_6]'):  #116 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #116 (line in Coconut source)
+        @_coconut.property  #116 (line in Coconut source)
+        def var(self) -> 'MVar[_coconut_typevar_A_6]':  #116 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #116 (line in Coconut source)
+else:  #116 (line in Coconut source)
+    class _coconut_data_fields_Barrier(_coconut.typing.NamedTuple("Barrier", [("var", 'MVar[_coconut_typevar_A_6]')]), _coconut.typing.Generic[_coconut_typevar_A_6]):  #116 (line in Coconut source)
+        __slots__ = ()  #116 (line in Coconut source)
+class Barrier(_coconut_data_fields_Barrier[_coconut_typevar_A_6], _coconut.typing.Generic[_coconut_typevar_A_6]):  #116 (line in Coconut source)
+    """
+    newtype Barrier a = Barrier (Var a)
+    -- a value that's given once, and that any number of threads can wait for
+    """  #120 (line in Coconut source)
+
+
+#: newBarrier :: IO (Barrier a)
+    __slots__ = ()  #116 (line in Coconut source)
+    _coconut_is_data = True  #116 (line in Coconut source)
+    __match_args__ = ('var',)  #116 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #116 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #116 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #116 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #116 (line in Coconut source)
+    def __eq__(self, other):  #116 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #116 (line in Coconut source)
+    def __hash__(self):  #116 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #116 (line in Coconut source)
+    if not TYPE_CHECKING:  #116 (line in Coconut source)
+        var: MVar[_coconut_typevar_A_6]  #116 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #116 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #116 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #116 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #116 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #116 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (var,) = _coconut.data_field_getters(1)  #116 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #116 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('var',))  #116 (line in Coconut source)
+
+newBarrier: IO[Barrier[T.Any]] = (bind)(newEmptyMVar, (lambda var: IO(lambda: Barrier(var))))  #124 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #124 (line in Coconut source)
+
+
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #127 (line in Coconut source)
+
+@_coconut_tco  #127 (line in Coconut source)
+def signalBarrier(barrier: Barrier[_coconut_typevar_A_7], x: _coconut_typevar_A_7) -> IO[Unit]:  #127 (line in Coconut source)
+    """
+    signalBarrier :: Barrier a -> a -> IO ()
+    """  #130 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(tryPutMVar(barrier.var, x), (lambda ok: (pure(()) if ok else IO(lambda: error("Control.Concurrent.Extra.signalBarrier: the barrier has already been signaled")))))  #131 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(signalBarrier)  #127 (line in Coconut source)
+
+
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #137 (line in Coconut source)
+
+@_coconut_tco  #137 (line in Coconut source)
+def waitBarrier(barrier: Barrier[_coconut_typevar_A_8]) -> IO[_coconut_typevar_A_8]:  #137 (line in Coconut source)
+    """
+    waitBarrier :: Barrier a -> IO a
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(readMVar)(barrier.var)  #141 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitBarrier)  #137 (line in Coconut source)
+
+
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #144 (line in Coconut source)
+
+@_coconut_tco  #144 (line in Coconut source)
+def waitBarrierMaybe(barrier: Barrier[_coconut_typevar_A_9]) -> IO[Maybe[_coconut_typevar_A_9]]:  #144 (line in Coconut source)
+    """
+    waitBarrierMaybe :: Barrier a -> IO (Maybe a)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(tryReadMVar)(barrier.var)  #148 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(waitBarrierMaybe)  #144 (line in Coconut source)
+
+
+__all__ = ["withNumCapabilities", "once", "onceFork", "Lock", "newLock", "withLock", "withLockTry", "Var", "newVar", "readVar", "modifyVar", "modifyVar_", "withVar", "writeVar", "writeVar_", "Barrier", "newBarrier", "signalBarrier", "waitBarrier", "waitBarrierMaybe"]  #151 (line in Coconut source)
+__all__.extend(_Concurrent.__all__)  # NOQA (re-exported; pyright reads this form)  #173 (line in Coconut source)

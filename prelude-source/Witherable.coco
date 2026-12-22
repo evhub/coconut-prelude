@@ -1,0 +1,190 @@
+"""
+Witherable (the witherable package): Functors that elements can be taken out
+of, with or without effects.
+
+    mapMaybe(readMaybe$(?, int), {"a": "1", "b": "x"}) == {"a": 1}
+    wither(lookupEnv, names)
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.classes import \fmap, rebuild
+from prelude.base.foldable import traverse, toList
+from prelude.base.instances import defines, method
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.Traversable.WithIndex import itraverse
+
+
+class Filterable(T.Protocol):
+    """
+    class Functor f => Filterable f where
+        mapMaybe :: (a -> Maybe b) -> f a -> f b
+    """
+    def __mapMaybe__(self, func: T.Any -> Maybe[T.Any], /) -> T.Any: ...
+
+
+case def mapMaybe:
+    """
+    mapMaybe :: Filterable f => (a -> Maybe b) -> f a -> f b
+    -- keeps the type of container, unlike Data.Maybe's
+    """
+    type(func: T.Any -> Maybe[T.Any], xs: T.Any) -> T.Any
+    case(func, xs if xs `defines` "__mapMaybe__") = method(xs, "__mapMaybe__")(func)
+    case(func, Just(x)) = func(x)
+    case(_, xs `isinstance` Maybe) = xs
+    case(func, xs `isinstance` _Mapping) =
+        found = xs.items() |> starmap$((key, x) => (key, func(x)))
+        rebuild(xs, {key: m.x for key, m in found if m `isinstance` Just})
+    case(func, xs) = rebuild(xs, (m.x for m in map(func, toList(xs)) if m `isinstance` Just))
+
+
+def catMaybes(xs: T.Any) -> T.Any =
+    """
+    catMaybes :: Filterable f => f (Maybe a) -> f a
+    """
+    mapMaybe(ident, xs)
+
+
+def \filter(pred: T.Any -> bool, xs: T.Any) -> T.Any =
+    """
+    filter :: Filterable f => (a -> Bool) -> f a -> f a
+    """
+    mapMaybe(x => Just(x) if pred(x) else nothing, xs)
+
+
+def drain(xs: T.Any) -> T.Any =
+    """
+    drain :: Filterable f => f a -> f b
+    -- xs without any elements
+    """
+    mapMaybe(const(nothing), xs)
+
+
+def _withered(traversing: T.Any -> T.Any, xs: T.Any) -> T.Any = (
+    # (a str can't hold the Maybes that the results are made of)
+    traversing(list(xs)) |> fmap$(catMaybes ..> rebuild$(xs)) if xs `isinstance` (str, bytes)
+    else traversing(xs) |> fmap$(catMaybes)
+)
+
+
+def wither(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    wither :: (Witherable t, Applicative f) => (a -> f (Maybe b)) -> t a -> f (t b)
+    -- traverse, but leaving out the elements that func gives Nothing for
+    """
+    _withered(traverse$(func), xs)
+
+
+witherM = wither
+
+
+def forMaybe(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    forMaybe :: (Witherable t, Applicative f) => t a -> (a -> f (Maybe b)) -> f (t b)
+    """
+    wither(func, xs)
+
+
+def filterA(pred: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    filterA :: (Witherable t, Applicative f) => (a -> f Bool) -> t a -> f (t a)
+    """
+    wither(x => pred(x) |> fmap$(ok => Just(x) if ok else nothing), xs)
+
+
+def witherMap(done: T.Any -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    witherMap :: (Witherable t, Applicative m) => (t b -> r) -> (a -> m (Maybe b)) -> t a -> m r
+    """
+    wither(func, xs) |> fmap$(done)
+
+
+def ordNubOn(key: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    ordNubOn :: (Witherable t, Ord b) => (a -> b) -> t a -> t a
+    -- keeps the first element with each key
+    """
+    rebuild(xs, collectby(key, toList(xs)).values() |> map$(.[0]))
+
+
+def ordNub(xs: T.Any) -> T.Any =
+    """
+    ordNub :: (Witherable t, Ord a) => t a -> t a
+    """
+    ordNubOn(ident, xs)
+
+
+hashNub = ordNub
+hashNubOn = ordNubOn
+
+
+def iwither(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    iwither :: (WitherableWithIndex i t, Applicative f) => (i -> a -> f (Maybe b)) -> t a -> f (t b)
+    """
+    _withered(itraverse$(func), xs)
+
+
+def ifilterA(pred: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    ifilterA :: (WitherableWithIndex i t, Applicative f) => (i -> a -> f Bool) -> t a -> f (t a)
+    """
+    iwither((i, x) => pred(i, x) |> fmap$(ok => Just(x) if ok else nothing), xs)
+
+
+def imapMaybe(func: (T.Any, T.Any) -> Maybe[T.Any], xs: T.Any) -> T.Any =
+    """
+    imapMaybe :: FilterableWithIndex i t => (i -> a -> Maybe b) -> t a -> t b
+    """
+    iwither(func ..> Identity, xs) |> runIdentity
+
+
+def ifilter(pred: (T.Any, T.Any) -> bool, xs: T.Any) -> T.Any =
+    """
+    ifilter :: FilterableWithIndex i t => (i -> a -> Bool) -> t a -> t a
+    """
+    imapMaybe((i, x) => Just(x) if pred(i, x) else nothing, xs)
+
+
+operator <$?>
+operator <&?>
+
+
+def (func: T.Any -> Maybe[T.Any]) <$?> (xs: T.Any) -> T.Any =
+    """
+    (<$?>) = mapMaybe
+    """
+    mapMaybe(func, xs)
+
+
+def (xs: T.Any) <&?> (func: T.Any -> Maybe[T.Any]) -> T.Any =
+    """
+    (<&?>) = flip mapMaybe
+    """
+    mapMaybe(func, xs)
+
+
+__all__ = [
+    "Filterable",
+    "mapMaybe",
+    "catMaybes",
+    "filter",
+    "drain",
+    "wither",
+    "witherM",
+    "forMaybe",
+    "filterA",
+    "witherMap",
+    "ordNubOn",
+    "ordNub",
+    "hashNub",
+    "hashNubOn",
+    "iwither",
+    "ifilterA",
+    "imapMaybe",
+    "ifilter",
+    (<$?>).__name__,
+    (<&?>).__name__,
+]

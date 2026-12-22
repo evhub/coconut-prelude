@@ -1,0 +1,101 @@
+"""
+Control.Selective.Free: computations made of effects that can be looked at
+before they're run.
+
+    data Ask(question: str)
+    ask = question => liftSelect(Ask(question))
+    program = ifS(ask("sure?"), ask("which one?"), pure(nothing))
+    getEffects(program) == [Ask("sure?"), Ask("which one?")]
+    getNecessaryEffects(program) == [Ask("sure?")]
+    runSelect(def (Ask(question)) => IO(() => input(question)), program)
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, ap, mempty, pure, Pure
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Selective import select, Over, Under
+
+
+data Select(run: (T.Any -> T.Any) -> T.Any):
+    """
+    newtype Select f a = Select (forall g. Selective g => (forall x. f x -> g x) -> g a)
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Select = Select(k => self.run(k) |> fmap$(func))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Select = Select(_ => pure(x))
+
+    def __ap__(self, other: Select) -> Select = Select(k => self.run(k) `ap` _run(other, k))
+
+    def __select__(self, other: Select) -> Select = Select(k => select(self.run(k), _run(other, k)))
+
+
+def _run(m: T.Any, func: T.Any -> T.Any) -> T.Any =
+    # (m can also be a pure that hasn't met a Select yet)
+    m.run(func) if m `isinstance` Select else m
+
+
+def liftSelect(effect: T.Any) -> Select =
+    """
+    liftSelect :: f a -> Select f a
+    """
+    Select(k => k(effect))
+
+
+def runSelect(func: T.Any -> T.Any, m: Select) -> T.Any =
+    """
+    runSelect :: Selective g => (forall x. f x -> g x) -> Select f a -> g a
+    -- the computation, with func giving what each effect does
+    """
+    _run(m, func)
+
+
+def foldSelect(func: T.Any -> T.Any, m: Select) -> T.Any =
+    """
+    foldSelect :: Monoid m => (forall x. f x -> m) -> Select f a -> m
+    """
+    _run(m, func ..> Over) |> (r => mempty if r `isinstance` Pure else r.getOver)
+
+
+def getEffects(m: Select) -> T.List[T.Any] =
+    """
+    getEffects :: Functor f => Select f a -> [f ()]
+    -- all the effects that a computation could have
+    """
+    _effects(_run(m, x => Over([x])), .getOver)
+
+
+def getNecessaryEffects(m: Select) -> T.List[T.Any] =
+    """
+    getNecessaryEffects :: Functor f => Select f a -> [f ()]
+    -- the effects that a computation is sure to have
+    """
+    _effects(_run(m, x => Under([x])), .getUnder)
+
+
+case def _effects:
+    type(result: T.Any, get: T.Any -> T.Any) -> T.List[T.Any]
+    # (a computation without any effects is just a pure)
+    case(_ `isinstance` Pure, _) = []
+    case(result, get) = list(get(result))
+
+
+def getPure(m: Select) -> Maybe[T.Any] =
+    """
+    getPure :: Select f a -> Maybe a
+    -- the result of a computation, if no effects are needed for it
+    """
+    _run(m, const(nothing)) |> (r => Just(r.val) if r `isinstance` Pure else r)
+
+
+__all__ = [
+    "Select",
+    "liftSelect",
+    "runSelect",
+    "foldSelect",
+    "getEffects",
+    "getNecessaryEffects",
+    "getPure",
+]

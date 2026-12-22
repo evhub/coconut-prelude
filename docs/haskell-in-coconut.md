@@ -26,6 +26,10 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `Data.Set`, set products, `Data.Ix.range` | `frozenset` (`fs{}`), `cartesian_product` | `Data.Set`, `Data.Ix` |
 | `mapConcurrently`, `concurrently`, `race`, `timeout`, the `Concurrently` applicative | `thread_map` (results stream in completion order with `ordered=False, stream=True`) | `Control.Concurrent.Async`, `System.Timeout` |
 | `parMap`, `using`, strategies | `thread_map`, `process_map`; Coconut's `map` objects keep `.func`/`.iters`, which `using` takes apart | `Control.Parallel.Strategies` |
+| `parFmap` over any Traversable | `thread_map` over the elements, then `mapAccumL` to put the results back in the same shape | `Control.Parallel.Strategies`, `Data.Traversable` |
+| `parBuffer` (a lazy rolling buffer of sparks) | `groupsof`, a lazy `map` that runs each group with `thread_map`, and `flatten` | `Control.Parallel.Strategies` |
+| Heaps and priority search queues | plain tuples as tree nodes; `unfold` for reading a heap in order and `reduce` for building one | `Data.Heap`, `Data.OrdPSQ` |
+| Trying something that may raise (`readMay`, `succMay`, parsing a field) | `safe_call`, whose `Expected` becomes a `Maybe` or an `Either` | `Safe`, `Data.Csv` |
 | `Debug.Trace.trace` | `ident(x, side_effect=...)` | `Debug.Trace` |
 | `Data.Sequence.Seq` | a `data` type with a starred field, `data Seq(*items)`: the value is the tuple of its elements, so `len`, indexing, slicing, iteration, `fmap`, and the pattern `Seq(x, *rest)` all work without extra code | `Data.Sequence` |
 | Stack-safe tree folds, preorder/postorder traversals, `levels` | `iterate` over an explicit stack (a cons list of pending subtrees) with `takewhile`, and `reduce` | `Data.Tree` |

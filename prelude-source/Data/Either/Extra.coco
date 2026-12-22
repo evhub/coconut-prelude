@@ -1,0 +1,83 @@
+"""
+Data.Either.Extra (the extra package): more functions on Eithers, along with
+everything in Data.Either.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing, error, maybe
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Either import *  # NOQA (re-exported)
+import prelude.Data.Either as _Either
+
+
+case def fromEither[A]:
+    """
+    fromEither :: Either a a -> a
+    """
+    type(e: Either[A, A]) -> A
+    case(Left(x)) = x
+    case(Right(x)) = x
+
+
+case def fromLeft_[A]:
+    """
+    fromLeft' :: Either l r -> l
+    -- an error if it's a Right
+    """
+    type(e: Either[A, T.Any]) -> A
+    case(Left(x)) = x
+    case(Right(_)) = error("fromLeft', given a Right")
+
+
+case def fromRight_[B]:
+    """
+    fromRight' :: Either l r -> r
+    -- an error if it's a Left
+    """
+    type(e: Either[T.Any, B]) -> B
+    case(Right(x)) = x
+    case(Left(_)) = error("fromRight', given a Left")
+
+
+case def eitherToMaybe[B]:
+    """
+    eitherToMaybe :: Either a b -> Maybe b
+    """
+    type(e: Either[T.Any, B]) -> Maybe[B]
+    case(Right(x)) = Just(x)
+    case(Left(_)) = nothing
+
+
+def maybeToEither[A, B](err: A, m: Maybe[B]) -> Either[A, B] =
+    """
+    maybeToEither :: a -> Maybe b -> Either a b
+    -- err if m is Nothing
+    """
+    maybe(Left(err), Right, m)
+
+
+def mapLeft(func: T.Any -> T.Any, e: Either[T.Any, T.Any]) -> Either[T.Any, T.Any] =
+    """
+    mapLeft :: (a -> c) -> Either a b -> Either c b
+    """
+    bimap(func, ident, e)
+
+
+def mapRight(func: T.Any -> T.Any, e: Either[T.Any, T.Any]) -> Either[T.Any, T.Any] =
+    """
+    mapRight :: (b -> c) -> Either a b -> Either a c
+    """
+    bimap(ident, func, e)
+
+
+__all__ = [
+    "fromEither",
+    "fromLeft_",
+    "fromRight_",
+    "eitherToMaybe",
+    "maybeToEither",
+    "mapLeft",
+    "mapRight",
+]
+__all__.extend(_Either.__all__)  # NOQA (re-exported; pyright reads this form)

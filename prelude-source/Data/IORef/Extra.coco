@@ -1,0 +1,23 @@
+"""
+Data.IORef.Extra (the extra package): everything in Data.IORef, with names for
+writing strictly, as Python always does.
+
+(extra's atomicModifyIORef_, which has no result, isn't here: Data.IORef's
+atomicModifyIORef_ is atomicModifyIORef'.)
+"""
+
+from prelude.Data.IORef import *  # NOQA (re-exported)
+import prelude.Data.IORef as _IORef
+
+#: writeIORef' :: IORef a -> a -> IO ()
+writeIORef_ = _IORef.writeIORef
+
+#: atomicWriteIORef' :: IORef a -> a -> IO ()
+atomicWriteIORef_ = _IORef.atomicWriteIORef
+
+
+__all__ = [
+    "writeIORef_",
+    "atomicWriteIORef_",
+]
+__all__.extend(_IORef.__all__)  # NOQA (re-exported; pyright reads this form)

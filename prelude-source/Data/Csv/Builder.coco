@@ -1,0 +1,84 @@
+"""
+Data.Csv.Builder (from the cassava package): encoding CSV records one at a time,
+as ByteString Builders, which can be put together with (<>).
+"""
+
+import typing as T
+
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.Data.Csv import (
+    EncodeOptions,
+    Header,
+    defaultEncodeOptions,
+    encodeByNameWith,
+    encodeDefaultOrderedByNameWith,
+    encodeWith,
+)
+
+
+def encodeHeader(names: Header) -> Builder =
+    """
+    encodeHeader :: Header -> Builder
+    """
+    encodeRecord(names)
+
+
+def encodeHeaderWith(opts: EncodeOptions, names: Header) -> Builder =
+    """
+    encodeHeaderWith :: EncodeOptions -> Header -> Builder
+    """
+    encodeRecordWith(opts, names)
+
+
+def encodeRecord(x: T.Any) -> Builder =
+    """
+    encodeRecord :: ToRecord a => a -> Builder
+    """
+    encodeRecordWith(defaultEncodeOptions, x)
+
+
+def encodeRecordWith(opts: EncodeOptions, x: T.Any) -> Builder =
+    """
+    encodeRecordWith :: ToRecord a => EncodeOptions -> a -> Builder
+    """
+    byteString(encodeWith(opts, [x]))
+
+
+def encodeNamedRecord(names: Header, x: T.Any) -> Builder =
+    """
+    encodeNamedRecord :: ToNamedRecord a => Header -> a -> Builder
+    """
+    encodeNamedRecordWith(defaultEncodeOptions, names, x)
+
+
+def encodeNamedRecordWith(opts: EncodeOptions, names: Header, x: T.Any) -> Builder =
+    """
+    encodeNamedRecordWith :: ToNamedRecord a => EncodeOptions -> Header -> a -> Builder
+    """
+    byteString(encodeByNameWith(opts._replace(encIncludeHeader=False), names, [x]))
+
+
+def encodeDefaultOrderedNamedRecord(x: T.Any) -> Builder =
+    """
+    encodeDefaultOrderedNamedRecord :: (DefaultOrdered a, ToNamedRecord a) => a -> Builder
+    """
+    encodeDefaultOrderedNamedRecordWith(defaultEncodeOptions, x)
+
+
+def encodeDefaultOrderedNamedRecordWith(opts: EncodeOptions, x: T.Any) -> Builder =
+    """
+    encodeDefaultOrderedNamedRecordWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> a -> Builder
+    """
+    byteString(encodeDefaultOrderedByNameWith(opts._replace(encIncludeHeader=False), [x]))
+
+
+__all__ = [
+    "encodeHeader",
+    "encodeHeaderWith",
+    "encodeRecord",
+    "encodeRecordWith",
+    "encodeNamedRecord",
+    "encodeNamedRecordWith",
+    "encodeDefaultOrderedNamedRecord",
+    "encodeDefaultOrderedNamedRecordWith",
+]

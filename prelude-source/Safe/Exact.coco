@@ -1,0 +1,180 @@
+"""
+Safe.Exact (the safe package): takes, drops, splits, and zips that must fit
+exactly.
+
+    takeExact(2, [1, 2, 3]) == [1, 2]
+    takeExactMay(5, [1, 2, 3]) == nothing
+    zipExactMay([1, 2], "abc") == nothing
+
+The functions without a suffix raise an error if their arguments don't fit. (In
+Haskell, they give the elements before the problem first, but Python's lists
+aren't lazy.)
+"""
+
+import typing as T
+from collections.abc import Sequence as _Sequence
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Safe.Foldable import _def, _note
+
+
+def _split(n: int, xs: T.Any) -> Maybe[(T.Any; T.Any)] =
+    Just((items[:n], items[n:])) if 0 <= n <= len(items) else nothing where:
+        items = xs if xs `isinstance` _Sequence else list(xs)
+
+
+def _zipped(func: (...) -> T.Any, *xss: T.Any$[]) -> Maybe[T.List[T.Any]] =
+    Just([func(*row) for row in zip(*items)]) if all_equal(map(len, items)) else nothing where:
+        items = [list(xs) for xs in xss]
+
+
+def takeExactMay(n: int, xs: T.Any) -> Maybe[T.Any] =
+    """
+    takeExactMay :: Int -> [a] -> Maybe [a]
+    """
+    _split(n, xs) |> fmap$(.[0])
+
+
+#: takeExactDef :: [a] -> Int -> [a] -> [a]
+takeExactDef = _def(takeExactMay)
+
+#: takeExactNote :: String -> Int -> [a] -> [a]
+takeExactNote = _note("Safe.Exact.takeExactNote", takeExactMay)
+
+#: takeExact :: Int -> [a] -> [a]
+takeExact = takeExactNote$("the list is too short")
+
+
+def dropExactMay(n: int, xs: T.Any) -> Maybe[T.Any] =
+    """
+    dropExactMay :: Int -> [a] -> Maybe [a]
+    """
+    _split(n, xs) |> fmap$(.[1])
+
+
+#: dropExactDef :: [a] -> Int -> [a] -> [a]
+dropExactDef = _def(dropExactMay)
+
+#: dropExactNote :: String -> Int -> [a] -> [a]
+dropExactNote = _note("Safe.Exact.dropExactNote", dropExactMay)
+
+#: dropExact :: Int -> [a] -> [a]
+dropExact = dropExactNote$("the list is too short")
+
+
+def splitAtExactMay(n: int, xs: T.Any) -> Maybe[T.Any] =
+    """
+    splitAtExactMay :: Int -> [a] -> Maybe ([a], [a])
+    """
+    _split(n, xs)
+
+
+#: splitAtExactDef :: ([a], [a]) -> Int -> [a] -> ([a], [a])
+splitAtExactDef = _def(splitAtExactMay)
+
+#: splitAtExactNote :: String -> Int -> [a] -> ([a], [a])
+splitAtExactNote = _note("Safe.Exact.splitAtExactNote", splitAtExactMay)
+
+#: splitAtExact :: Int -> [a] -> ([a], [a])
+splitAtExact = splitAtExactNote$("the list is too short")
+
+
+def zipExactMay(xs: T.Any$[], ys: T.Any$[]) -> Maybe[T.Any] =
+    """
+    zipExactMay :: [a] -> [b] -> Maybe [(a, b)]
+    """
+    _zipped((,), xs, ys)
+
+
+#: zipExactDef :: [(a, b)] -> [a] -> [b] -> [(a, b)]
+zipExactDef = _def(zipExactMay)
+
+#: zipExactNote :: String -> [a] -> [b] -> [(a, b)]
+zipExactNote = _note("Safe.Exact.zipExactNote", zipExactMay)
+
+#: zipExact :: [a] -> [b] -> [(a, b)]
+zipExact = zipExactNote$("the lists have different lengths")
+
+
+def zipWithExactMay(func: (T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[]) -> Maybe[T.Any] =
+    """
+    zipWithExactMay :: (a -> b -> c) -> [a] -> [b] -> Maybe [c]
+    """
+    _zipped(func, xs, ys)
+
+
+#: zipWithExactDef :: [c] -> (a -> b -> c) -> [a] -> [b] -> [c]
+zipWithExactDef = _def(zipWithExactMay)
+
+#: zipWithExactNote :: String -> (a -> b -> c) -> [a] -> [b] -> [c]
+zipWithExactNote = _note("Safe.Exact.zipWithExactNote", zipWithExactMay)
+
+#: zipWithExact :: (a -> b -> c) -> [a] -> [b] -> [c]
+zipWithExact = zipWithExactNote$("the lists have different lengths")
+
+
+def zip3ExactMay(xs: T.Any$[], ys: T.Any$[], zs: T.Any$[]) -> Maybe[T.Any] =
+    """
+    zip3ExactMay :: [a] -> [b] -> [c] -> Maybe [(a, b, c)]
+    """
+    _zipped((,), xs, ys, zs)
+
+
+#: zip3ExactDef :: [(a, b, c)] -> [a] -> [b] -> [c] -> [(a, b, c)]
+zip3ExactDef = _def(zip3ExactMay)
+
+#: zip3ExactNote :: String -> [a] -> [b] -> [c] -> [(a, b, c)]
+zip3ExactNote = _note("Safe.Exact.zip3ExactNote", zip3ExactMay)
+
+#: zip3Exact :: [a] -> [b] -> [c] -> [(a, b, c)]
+zip3Exact = zip3ExactNote$("the lists have different lengths")
+
+
+def zipWith3ExactMay(func: (T.Any, T.Any, T.Any) -> T.Any, xs: T.Any$[], ys: T.Any$[], zs: T.Any$[]) -> Maybe[T.Any] =
+    """
+    zipWith3ExactMay :: (a -> b -> c -> d) -> [a] -> [b] -> [c] -> Maybe [d]
+    """
+    _zipped(func, xs, ys, zs)
+
+
+#: zipWith3ExactDef :: [d] -> (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
+zipWith3ExactDef = _def(zipWith3ExactMay)
+
+#: zipWith3ExactNote :: String -> (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
+zipWith3ExactNote = _note("Safe.Exact.zipWith3ExactNote", zipWith3ExactMay)
+
+#: zipWith3Exact :: (a -> b -> c -> d) -> [a] -> [b] -> [c] -> [d]
+zipWith3Exact = zipWith3ExactNote$("the lists have different lengths")
+
+
+__all__ = [
+    "takeExactMay",
+    "takeExactDef",
+    "takeExactNote",
+    "takeExact",
+    "dropExactMay",
+    "dropExactDef",
+    "dropExactNote",
+    "dropExact",
+    "splitAtExactMay",
+    "splitAtExactDef",
+    "splitAtExactNote",
+    "splitAtExact",
+    "zipExactMay",
+    "zipExactDef",
+    "zipExactNote",
+    "zipExact",
+    "zipWithExactMay",
+    "zipWithExactDef",
+    "zipWithExactNote",
+    "zipWithExact",
+    "zip3ExactMay",
+    "zip3ExactDef",
+    "zip3ExactNote",
+    "zip3Exact",
+    "zipWith3ExactMay",
+    "zipWith3ExactDef",
+    "zipWith3ExactNote",
+    "zipWith3Exact",
+]
