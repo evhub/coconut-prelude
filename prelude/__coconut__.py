@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev6
+# Compiled with Coconut version 3.4.0-post_dev8
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev6', '39', True)
+_coconut_header_info = ('3.4.0-post_dev8', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -238,6 +238,10 @@ class _coconut:
     def inspect():
         import inspect
         return inspect
+    @_coconut_lazy_import
+    def array():
+        import array
+        return array
     import copyreg
     @_coconut_lazy_import
     def asyncio():
@@ -325,7 +329,9 @@ class _coconut:
     jax_numpy_modules = ('jaxlib',)
     tee_type = type(itertools.tee((), 1)[0])
     reiterables = abc.Sequence, abc.Mapping, abc.Set
-    fmappables = list, tuple, dict, set, frozenset, bytes, bytearray
+    UserDict, UserList = collections.UserDict, collections.UserList
+    fmappables = list, tuple, dict, set, frozenset, bytes, bytearray, UserDict, UserList
+    mappings_from_dicts = collections.Counter, collections.ChainMap, types.MappingProxyType
     abc.Sequence.register(collections.deque)
     Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, bytearray, StopAsyncIteration = Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, print, bytearray, StopAsyncIteration
     str_like_types = str, bytes, bytearray
@@ -4122,6 +4128,8 @@ def fmap(func, obj, **kwargs):
     * Coconut data types
     * `str`, `dict`, `list`, `tuple`, `set`, `frozenset`, `bytes`, `bytearray`
     * `dict` (maps over .items())
+    * `range`, iterators, and what a `dict`'s .keys(), .values(), and .items() return (gives a lazy `map`)
+    * `array.array`, `types.MappingProxyType`, and the containers in `collections`
     * asynchronous iterables
     * numpy arrays (uses np.vectorize)
     * pandas objects (uses .apply)
@@ -4171,12 +4179,17 @@ def fmap(func, obj, **kwargs):
         mapped_obj = (starmap if starmap_over_mappings else map)(func, obj.items())
         if _coconut.isinstance(obj, _coconut.collections.defaultdict):
             return obj.__class__(obj.default_factory, mapped_obj)
-        if _coconut.isinstance(obj, _coconut.collections.Counter):
+        if _coconut.isinstance(obj, _coconut.mappings_from_dicts):
             return obj.__class__(_coconut_py_dict(mapped_obj))
     else:
         mapped_obj = _coconut_map(func, _coconut.tuple.__iter__(obj) if _coconut.isinstance(obj, _coconut.tuple) and _coconut_type(obj) is not _coconut.tuple else obj)
         if _coconut.isinstance(obj, _coconut.collections.deque):
             return obj.__class__(mapped_obj, obj.maxlen)
+        if not _coconut.isinstance(obj, _coconut.fmappables):
+            if _coconut.isinstance(obj, _coconut.abc.MappingView):
+                return mapped_obj
+            if _coconut.hasattr(obj, "typecode") and _coconut.isinstance(obj, _coconut.array.array):
+                return obj.__class__(obj.typecode, mapped_obj)
     return _coconut_base_makedata(obj.__class__, mapped_obj, from_fmap=True, fallback_to_init=fallback_to_init)
 def memoize(*args, **kwargs):
     """Decorator that memoizes a function, preventing it from being recomputed
@@ -5198,4 +5211,47 @@ def _coconut_except_if(caught, guard=None):
         if exc[1] if guard is None else guard(exc):
             return _coconut_sys.exc_info()[0]
     return ()
+def _coconut_is_data_type(cls):
+    """Whether cls is a data type (or a tuple of them)."""
+    return _coconut.getattr(cls, "_coconut_is_data", False) or _coconut.isinstance(cls, _coconut.tuple) and _coconut.all(_coconut.getattr(c, "_coconut_is_data", False) for c in cls)
+def _coconut_match_fields(item, cls, cls_name, num_pos, names=(), star=False, dubstar=False, data=True):
+    """Get the tuple of what the num_pos positional patterns in a pattern for cls, which item is an instance of, match (followed by what comes after them, which is everything that a starred pattern after them matches if star is passed), or None if item can't match. If data, item is matched as the tuple of its fields if cls is a data type, in which case all of them other than those in names have to be matched or have their defaults, unless star or dubstar is passed."""
+    if data and _coconut_is_data_type(cls):
+        fields = _coconut_tuple_getitem(item, _coconut_all_fields)
+        num_fields = _coconut.len(fields)
+        match_args = _coconut.getattr(item, "__match_args__", None)
+        if match_args is not None and _coconut.len(match_args) == num_pos == num_fields:
+            return fields
+        if star or dubstar:
+            return fields if num_fields >= num_pos else None
+        if match_args is None or _coconut.len(match_args) <= num_pos:
+            return fields if num_fields == num_pos else None
+        if not num_pos <= num_fields <= _coconut.len(match_args):
+            return None
+        defaults = _coconut.getattr(item, "_coconut_data_defaults", {})
+        for i in _coconut.range(num_pos, _coconut.len(match_args)):
+            if match_args[i] not in names and not (i in defaults and fields[i] == defaults[i]):
+                return None
+        return fields
+    if not (num_pos or star or dubstar):
+        return ()
+    if _coconut_self_match(cls, item):
+        if num_pos > 1:
+            raise _coconut.TypeError("too many positional args in class match (pattern requires %s; '%s' only supports 1)" % (num_pos, cls_name))
+        return (item,)[:num_pos]
+    match_args = _coconut.getattr(cls, "__match_args__", ())
+    if _coconut_type(match_args) is not _coconut.tuple:
+        raise _coconut.TypeError("%s.__match_args__ must be a tuple" % (cls_name,))
+    if _coconut.len(match_args) < num_pos:
+        raise _coconut.TypeError("too many positional args in class match (pattern requires %s; '%s' only supports %s)" % (num_pos, cls_name, _coconut.len(match_args)))
+    fields = []
+    for attr in match_args[:num_pos]:
+        field = _coconut.getattr(item, attr, _coconut_sentinel)
+        if field is _coconut_sentinel:
+            return None
+        fields.append(field)
+    if star:
+        fields += [_coconut.getattr(item, attr) for attr in match_args[num_pos:]]
+    return _coconut.tuple(fields)
+_coconut_match_data_fields = _coconut_match_fields
 TYPE_CHECKING, _coconut_Expected, _coconut_MatchError, _coconut_cartesian_product, _coconut_count, _coconut_cycle, _coconut_enumerate, _coconut_flatten, _coconut_fmap, _coconut_filter, _coconut_groupsof, _coconut_ident, _coconut_lift, _coconut_map, _coconut_mapreduce, _coconut_multiset, _coconut_frozendict, _coconut_range, _coconut_reiterable, _coconut_reversed, _coconut_scan, _coconut_starmap, _coconut_tee, _coconut_windowsof, _coconut_zip, _coconut_zip_longest, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_update_target, _coconut_mk_dict, _coconut_match_signature = False, Expected, MatchError, cartesian_product, count, cycle, enumerate, flatten, fmap, filter, groupsof, ident, lift, map, mapreduce, multiset, frozendict, range, reiterable, reversed, scan, starmap, tee, windowsof, zip, zip_longest, _coconut_partial, _coconut_partial, _coconut_partial, ident, _coconut.dict, ident

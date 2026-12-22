@@ -10,7 +10,7 @@ from prelude.base.io import IO
 from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, writeTVar, modifyTVar, retry
 
 #: a cons list: () or (head, tail)
-type _Cons = tuple
+type _Cons = (T.Any; _Cons) | Unit
 
 
 def _items(xs: _Cons) -> T.Any$[] =

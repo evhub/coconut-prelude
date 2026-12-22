@@ -192,11 +192,11 @@ def partitionEithersNE(es: T.Any$[]) -> These_[T.Any, T.Any] =
         lefts, rights = partitionEithers(es)
 
 
-case def distrThesePair:
+case def distrThesePair[A, B, C]:
     """
     distrThesePair :: These (a, b) c -> (These a c, These b c)
     """
-    type(t: These_[T.Any, T.Any]) -> (These_[T.Any, T.Any]; These_[T.Any, T.Any])
+    type(t: These_[(A; B), C]) -> (These_[A, C]; These_[B, C])
     case(This((a, b))) = (This(a), This(b))
     case(That(c)) = (That(c), That(c))
     case(These((a, b), c)) = (These(a, c), These(b, c))
@@ -222,11 +222,11 @@ def distrPairThese(pair: (These_[T.Any, T.Any]; T.Any)) -> These_[T.Any, T.Any] 
         t, c = pair
 
 
-case def undistrPairThese:
+case def undistrPairThese[A, B, C]:
     """
     undistrPairThese :: These (a, c) (b, c) -> (These a b, c)
     """
-    type(t: These_[T.Any, T.Any]) -> (These_[T.Any, T.Any]; T.Any)
+    type(t: These_[(A; C), (B; C)]) -> (These_[A, B]; C)
     case(This((a, c))) = (This(a), c)
     case(That((b, c))) = (That(b), c)
     case(These((a, c), (b, _))) = (These(a, b), c)

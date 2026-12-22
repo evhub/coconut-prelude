@@ -86,8 +86,12 @@ case def _format_one:
         raise ErrorCall("printf: bad formatting char " + repr(conv))
 
 
+#: the flags, width, precision, and conversion of a format specifier
+type _Spec = (str; str?; str?; str)
+
+
 case def _format_spec:
-    type(groups: T.Tuple[str, ...], next_arg: () -> T.Any) -> str
+    type(spec: _Spec, next_arg: () -> T.Any) -> str
     case((_, _, _, "%"), _) = "%"
     case((flags, width_s, prec_s, conv), next_arg) =
         width_arg = next_arg() if width_s == "*" else (int(width_s) if width_s else None)
@@ -125,7 +129,7 @@ def printfString(fmt: str, *args: T.Any) -> str:
     tail = fmt[starts[-1] :]
     if "%" in tail:
         raise ErrorCall("printf: formatting string ended prematurely")
-    formatted = [_format_spec(m.groups(), next_arg) for m in matches]
+    formatted = [_format_spec(T.cast(_Spec, m.groups()), next_arg) for m in matches]
     if next(arg_iter, _missing) is not _missing:
         raise ErrorCall("printf: formatting string ended prematurely")
     return "".join(lit + f for lit, f in zip(literals, formatted)) + tail
