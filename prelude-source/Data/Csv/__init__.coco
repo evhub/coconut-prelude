@@ -46,7 +46,8 @@ import collections.abc as _abc
 from prelude.base.classes import \fmap, bind
 from prelude.base.instances import defines, method, instance
 from prelude.base.newtype import Wrapper
-from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, either
+from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, either, maybe
+from prelude.Data.Scientific import Scientific, _from_text
 from prelude.util import _union_variants, type_parts, field_types
 
 
@@ -133,7 +134,7 @@ case def toField:
     case(x `isinstance` str) = str(x)
     case(x `isinstance` bool) = "true" if x else "false"
     case(x `isinstance` float) = repr(x)
-    case(x `isinstance` int) = str(x)
+    case(x `isinstance` (int, Scientific)) = str(x)
     case(x `isinstance` (bytes, bytearray)) = x.decode(errors="surrogateescape")
     case(None) = ""
     case(Nothing()) = ""
@@ -163,6 +164,7 @@ case def _parse_field:
     case(==bool, _, s) = {"true": Right(True), "false": Right(False)}.get(s.strip().lower(), _expected("Bool", s))
     case(origin, _, s if origin `_is_subclass` int) = _number(origin, "Int", s)
     case(==float, _, s) = _number(float, "Double", s)
+    case(==Scientific, _, s) = maybe(_expected("Scientific", s), Right, _from_text(s.strip()))
     case(origin, _, "" if origin is Maybe or origin is Just) = Right(nothing)
     case(origin, args, s if origin is Maybe or origin is Just) = parseField(_arg(args), s) |> fmap$(Just)
     case(==T.Union, args, "" if type(None) in args) = Right(None)

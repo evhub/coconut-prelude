@@ -1,0 +1,18 @@
+"""
+Data.CaseInsensitive.Unsafe: making a CI from text whose case is known to be
+folded already.
+"""
+
+from prelude.Data.CaseInsensitive import CI
+
+
+def unsafeMk[S](s: S) -> CI[S] =
+    """
+    unsafeMk :: FoldCase s => s -> CI s
+    -- mk(s) without folding its case; if foldCase(s) != s, comparisons with
+    --  the result are wrong
+    """
+    CI(s, s)
+
+
+__all__ = ["unsafeMk"]

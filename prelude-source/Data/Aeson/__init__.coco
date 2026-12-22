@@ -54,11 +54,21 @@ from prelude.base.classes import asTypeOf, pure
 from prelude.base.instances import defines, method, instance
 from prelude.base.io import IO
 from prelude.base.newtype import Wrapper
-from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, Unit
+from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, Unit, maybe
 from prelude.util import _union_of as _variant_base, _union_variants as _cases, type_parts, field_types
 from prelude.Control.Monad.Catch import throwM
 from prelude.Data.Fixed import Fixed
 from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Scientific import (
+    Scientific,
+    Generic,
+    formatScientific,
+    isInteger,
+    _as_scientific,
+    _from_text,
+    _simplest,
+    _terminating,
+)
 from prelude.Data.Sequence import Seq
 from prelude.Data.These import These_, This, That, These
 from prelude.Data.Time import (
@@ -89,13 +99,13 @@ from prelude.Text.ParserCombinators.ReadP import readP_to_S
 union Value:
     """
     data Value = Object Object | Array Array | String Text | Number Scientific | Bool Bool | Null
-    -- an Object holds a frozendict, an Array a tuple, and a Number an int
-    --  or a float
+    -- an Object holds a frozendict, an Array a tuple, and a Number an int, a
+    --  float, or (if a float would change or lose any of its digits) a Scientific
     """
     data Object(items: T.Mapping[str, T.Any])
     data Array(elems: T.Tuple[T.Any, ...])
     data String(text: str)
-    data Number(n: int | float)
+    data Number(n: int | float | Scientific)
     data Bool(b: bool)
     data Null()
 
@@ -245,7 +255,7 @@ def omitField(x: T.Any) -> bool =
 
 
 def _sorted_if_possible(xs: T.Any$[]) -> T.List[T.Any] =
-    sorted(xs) if all(x `isinstance` (int, float, str) for x in xs) else list(xs)
+    sorted(xs) if all(x `isinstance` (int, float, str, Scientific) for x in xs) else list(xs)
 
 
 def genericToJSON(opts: Options, x: T.Any) -> Value =
@@ -311,17 +321,20 @@ def _mapping_to_json(m: T.Mapping[T.Any, T.Any]) -> Value = (
     )
 
 
-def _plain(v: Value) -> T.Any:
+def _python_number(n: int | float | Scientific) -> int | float = float(n) if n `isinstance` Scientific else n
+
+
+def _plain(v: Value, number: T.Any -> T.Any = _python_number) -> T.Any:
     """A Value as plain Python: dicts, lists, strs, numbers, bools, and None."""
     match v:
         case Object(items):
-            return {k: _plain(item) for k, item in items.items()}
+            return {k: _plain(item, number) for k, item in items.items()}
         case Array(elems):
-            return [_plain(e) for e in elems]
+            return [_plain(e, number) for e in elems]
         case String(text):
             return text
         case Number(n):
-            return n
+            return number(n)
         case Bool(b):
             return b
         case _:
@@ -335,7 +348,7 @@ def _from_plain(x: T.Any) -> Value:
             return Null()
         case bool():
             return Bool(x)
-        case int() or float():
+        case int() or float() or Scientific(_, _):
             return Number(x)
         case str():
             return String(x)
@@ -345,13 +358,68 @@ def _from_plain(x: T.Any) -> Value:
             return Object(fd{k: _from_plain(v) for k, v in x.items()})
 
 
+class _NeedsAllDigits(Exception):
+    """Raised for a Value with a number that json.dumps would write as a different one."""
+
+
+case def _plainest:
+    """The most ordinary number that's written in the same way as n."""
+    type(n: int | float | Scientific) -> int | float | Scientific
+    case(n if not n `isinstance` Scientific) = n
+    # (up to the exponent that aeson writes an integer out in full for)
+    case(Scientific(_, e) as n if e <= 1024 and isInteger(n)) = int(n)
+    case(n) = _simplest(n)
+
+
+def _dumpable(n: int | float | Scientific) -> T.Any:
+    """A number for json.dumps to write."""
+    plain = _plainest(n)
+    if plain `isinstance` Scientific:
+        raise _NeedsAllDigits()
+    return plain
+
+
+def _dumps(v: Value, indent: int?) -> bytes:
+    try:
+        text = _json.dumps(_plain(v, _dumpable), **_style(indent))
+    except _NeedsAllDigits:
+        return _written(indent, "\n", v).encode("utf-8")
+    return text.encode("utf-8")
+
+
+def _style(indent: int?) -> dict[str, T.Any] =
+    {"indent": indent, "separators": (",", ":" if indent is None else ": "), "ensure_ascii": False, "allow_nan": False}
+
+
+case def _written:
+    """What json.dumps would write for a Value, if it could write a Scientific; margin starts a new line."""
+    type(indent: int?, margin: str, v: Value) -> str
+    case(indent, margin, Object(items) if items) =
+        colon = ":" if indent is None else ": "
+        inner = margin + " " * (indent ?? 0)
+        _bracketed("{", "}", indent, margin, [
+            _json.dumps(k, ensure_ascii=False) + colon + _written(indent, inner, item) for k, item in items.items()
+        ])
+    case(indent, margin, Array(elems) if elems) =
+        _bracketed("[", "]", indent, margin, [_written(indent, margin + " " * (indent ?? 0), e) for e in elems])
+    case(
+        _, _, Number(n) if _plainest(n) `isinstance` Scientific
+    ) = formatScientific(Generic(), nothing, T.cast(T.Any, n))
+    case(indent, _, v) = _json.dumps(_plain(v, _dumpable), **_style(indent))
+
+
+def _bracketed(start: str, end: str, indent: int?, margin: str, items: T.List[str]) -> str =
+    start + f",{gap}".join(["", *items])[1:] + ("" if indent is None else margin) + end where:
+        gap = "" if indent is None else margin + " " * indent
+
+
 def encode(x: T.Any) -> bytes =
     """
     encode :: ToJSON a => a -> ByteString
     -- compact UTF-8 JSON (object keys keep their order: a data type's
     --  fields are in declaration order)
     """
-    _json.dumps(_plain(toJSON(x)), separators=(",", ":"), ensure_ascii=False, allow_nan=False).encode("utf-8")
+    _dumps(toJSON(x), None)
 
 
 def encodePretty(x: T.Any, indent: int = 4) -> bytes =
@@ -359,7 +427,7 @@ def encodePretty(x: T.Any, indent: int = 4) -> bytes =
     encodePretty :: ToJSON a => a -> ByteString
     -- (from aeson-pretty) indented JSON
     """
-    _json.dumps(_plain(toJSON(x)), indent=indent, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    _dumps(toJSON(x), indent)
 
 
 # Decoding:
@@ -431,7 +499,8 @@ case def _parse_as:
     case(origin, _, tp, v if origin is type(None) or tp is None) = _mismatch("()", "Null", v)
     case(==bool, _, _, Bool(b)) = Right(b)
     case(==bool, _, _, v) = _mismatch("Bool", "Bool", v)
-    case(==int, _, _, Number(n) if n `isinstance` int or n == int(n)) = Right(int(n))
+    case(==int, _, _, Number(n) if n `isinstance` Scientific) = _bounded(n).__bind__(_parse_integral)
+    case(==int, _, _, Number(n) if n `isinstance` int or n.is_integer()) = Right(int(n))
     case(==int, _, _, Number(m)) = Left(f"parsing Int failed, unexpected floating number {m}")
     case(==int, _, _, v) = _mismatch("Int", "Number", v)
     case(==float, _, _, Number(f)) = Right(float(f))
@@ -481,9 +550,24 @@ def _is_data(tp: T.Any) -> bool =
         origin = type_parts(tp)[0]
 
 
-def _exact(n: int | float) -> _Fraction =
+case def _bounded:
+    """n, unless it's one that would take up a lot of memory as an int or a Fraction."""
+    type(n: int | float | Scientific) -> Either[str, int | float | Scientific]
+    case(Scientific(_, e) if abs(e) > 1024) = Left(
+        f"found a number with exponent {e}, but it must not be greater than 1024 (or less than -1024)"
+    )
+    case(n) = Right(n)
+
+
+def _parse_integral(n: T.Any) -> Either =
+    Right(int(n)) if isInteger(n) else Left(f"parsing Int failed, unexpected floating number {n}")
+
+
+case def _exact:
     """n as it's written, so that 0.1 is a tenth."""
-    _Fraction(str(n))
+    type(n: int | float | Scientific) -> Either[str, _Fraction]
+    case(n `isinstance` Scientific) = _bounded(n) |> fmap$(_Fraction)
+    case(n) = Right(_Fraction(str(n)))
 
 
 def _parse_int_type(tp: T.Any, v: Value) -> Either =
@@ -709,10 +793,20 @@ def parseJSON(tp: T.Any, v: Value) -> Either =
     _parse(tp, v)
 
 
+def _float_or_exact(s: str) -> float | Scientific:
+    """The number that s is, as a float if that has the same digits."""
+    near = float(s)
+    # (every number of up to 15 digits does)
+    if len(s) <= 16 and 1e-300 < abs(near) < 1e300:
+        return near
+    exact = T.cast(Just[Scientific], _from_text(s)).x
+    return near if near == 0 and not exact else _simplest(exact)
+
+
 def _loads(s: bytes | str) -> Either[str, Value]:
     """The Value for some JSON, or what's wrong with it."""
     try:
-        plain = _json.loads(s, parse_constant=_no_constant)
+        plain = _json.loads(s, parse_constant=_no_constant, parse_float=_float_or_exact)
     except ValueError as err:
         return Left(str(err))
     return Right(_from_plain(plain))
@@ -850,7 +944,7 @@ def withText(name: str, func: str -> Either, v: Value) -> Either =
     _with(name, String, func, v)
 
 
-def withScientific(name: str, func: (int | float) -> Either, v: Value) -> Either =
+def withScientific(name: str, func: (int | float | Scientific) -> Either, v: Value) -> Either =
     """
     withScientific :: String -> (Scientific -> Parser a) -> Value -> Parser a
     """
@@ -1118,8 +1212,21 @@ class _UTCTimeJSON:
 
 
 def _number(x: _Fraction) -> Value =
-    """The Number nearest to x."""
-    Number(x.numerator if x.denominator == 1 else float(x))
+    """The Number for x, or the nearest one to it if its digits never end."""
+    Number(x.numerator if x.denominator == 1 else maybe(float(x), _simplest, _terminating(x)))
+
+
+@instance(Scientific)
+class _ScientificJSON:
+    def __toJSONKey__(self) -> str = str(self)
+
+    def __toJSON__(self) -> Value = Number(_plainest(T.cast(Scientific, self)))
+
+    @staticmethod
+    def __parseJSONKey__(text: str) -> Either = _parse_text("Scientific", _from_text, text)
+
+    @staticmethod
+    def __parseJSON__(v: Value) -> Either = withScientific("Scientific", _as_scientific ..> Right, v)
 
 
 @instance(DiffTime, NominalDiffTime)
@@ -1130,7 +1237,7 @@ class _DiffTimeJSON:
 
     @classmethod
     def __parseJSON__(cls, v: Value) -> Either =
-        withScientific(cls.__name__, _exact ..> to_diff_time ..> Right, v) where:
+        withScientific(cls.__name__, _exact ..> fmap$(to_diff_time), v) where:
             to_diff_time: T.Any = secondsToDiffTime if cls `issubclass` DiffTime else secondsToNominalDiffTime
 
 
@@ -1142,7 +1249,7 @@ class _FixedJSON:
     def __toJSON__(self) -> Value = _number(_Fraction(T.cast(Fixed, self)))
 
     @classmethod
-    def __parseJSON__(cls, v: Value) -> Either = withScientific(cls.__name__, _exact ..> cls ..> Right, v)
+    def __parseJSON__(cls, v: Value) -> Either = withScientific(cls.__name__, _exact ..> fmap$(cls), v)
 
 
 @instance(_Fraction)

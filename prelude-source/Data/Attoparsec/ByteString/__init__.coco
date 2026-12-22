@@ -1,0 +1,257 @@
+"""
+Data.Attoparsec.ByteString (the attoparsec package): fast parsers of bytes that
+might arrive in pieces.
+
+    from prelude.Data.Attoparsec.ByteString import *
+
+    @do
+    async def packet() -> Parser[(int; bytes)]:
+        kind = await anyWord8
+        size = await anyWord8
+        return take(size).__fmap__(payload => (kind, payload))
+
+    parseOnly(packet(), b"\x01\x03abc") == Right((1, b"abc"))
+
+These work with Word8s, which are ints; Data.Attoparsec.ByteString.Char8 has
+the same parsers for bytes that hold text. Data.Attoparsec.Text explains how to
+parse input a piece at a time.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.Data.Attoparsec.Combinator import *  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Combinator import operator <?>  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Internal import (
+    Parser,
+    IResult,
+    Fail,
+    Partial,
+    Done,
+    asParser,
+    compareResults,
+    eitherResult,
+    match_,
+    maybeResult,
+    parse,
+    parseOnly,
+    parseTest,
+    parseWith,
+    string,
+    _class_members,
+    _element,
+    _including,
+    _peek,
+    _peek_now,
+    _chunk,
+    _reader,
+    _rest,
+    _scanner,
+    _take_while,
+    _take_while1,
+    \take,
+)  # NOQA (re-exported)
+
+Result = IResult
+
+
+# Word8s:
+
+
+def satisfy(pred: int -> bool) -> Parser[int] =
+    """
+    satisfy :: (Word8 -> Bool) -> Parser Word8
+    """
+    _element(pred, "satisfy")
+
+
+def satisfyWith[A](func: int -> A, pred: A -> bool) -> Parser[A] =
+    """
+    satisfyWith :: (Word8 -> a) -> (a -> Bool) -> Parser a
+    -- the next byte, converted with func, if pred holds for that
+    """
+    _element(pred, "satisfyWith", func)
+
+
+def skip(pred: int -> bool) -> Parser[Unit] =
+    """
+    skip :: (Word8 -> Bool) -> Parser ()
+    """
+    _element(pred, "skip").__fmap__(const(()))
+
+
+def word8(w: int) -> Parser[int] =
+    """
+    word8 :: Word8 -> Parser Word8
+    """
+    satisfy((.==w)) <?> str(w)
+
+
+def notWord8(w: int) -> Parser[int] =
+    """
+    notWord8 :: Word8 -> Parser Word8
+    """
+    satisfy((.!=w)) <?> f"not {w}"
+
+
+#: anyWord8 :: Parser Word8
+anyWord8: Parser[int] = satisfy(const(True))
+
+#: peekWord8 :: Parser (Maybe Word8)
+#: -- the next byte, or Nothing at the end, without reading it
+peekWord8: Parser[Maybe[int]] = _reader(_peek$(ident))
+
+#: peekWord8' :: Parser Word8
+#: -- the next byte, without reading it; fails at the end
+peekWord8_: Parser[int] = _reader(_peek_now$(ident))
+
+
+def _class_bytes(spec: str) -> T.FrozenSet[int] = frozenset(map(ord, _class_members(spec)))
+
+
+def inClass(spec: str) -> int -> bool:
+    """
+    inClass :: String -> Word8 -> Bool
+    -- whether a byte is one of those in spec, which can have ranges:
+    --  inClass("a-zA-Z_"). (To include a -, put it first or last.)
+    """
+    members = _class_bytes(spec)
+    return w => w in members
+
+
+def notInClass(spec: str) -> int -> bool:
+    """
+    notInClass :: String -> Word8 -> Bool
+    """
+    members = _class_bytes(spec)
+    return w => w not in members
+
+
+# ByteStrings:
+
+
+def \takeWhile(pred: int -> bool) -> Parser[bytes] =
+    """
+    takeWhile :: (Word8 -> Bool) -> Parser ByteString
+    -- the longest run of bytes that pred holds for, which can be empty (so
+    --  many(takeWhile(...)) never ends)
+    """
+    _take_while(pred)
+
+
+def takeWhile1(pred: int -> bool) -> Parser[bytes] =
+    """
+    takeWhile1 :: (Word8 -> Bool) -> Parser ByteString
+    -- takeWhile, but fails if there isn't at least one
+    """
+    _take_while1(pred)
+
+
+def takeWhileIncluding(pred: int -> bool) -> Parser[bytes] =
+    """
+    takeWhileIncluding :: (Word8 -> Bool) -> Parser ByteString
+    -- takeWhile, and the byte that ended it; fails if the input ends first
+    """
+    _reader(_including$(pred, 0))
+
+
+def takeTill(pred: int -> bool) -> Parser[bytes] =
+    """
+    takeTill :: (Word8 -> Bool) -> Parser ByteString
+    -- everything before the first byte that pred holds for
+    """
+    _take_while(pred ..> (not))
+
+
+def skipWhile(pred: int -> bool) -> Parser[Unit] =
+    """
+    skipWhile :: (Word8 -> Bool) -> Parser ()
+    """
+    _take_while(pred).__fmap__(const(()))
+
+
+def \scan[S](state: S, func: (S, int) -> Maybe[S]) -> Parser[bytes] =
+    """
+    scan :: s -> (s -> Word8 -> Maybe s) -> Parser ByteString
+    -- bytes for as long as func gives a new state for them
+    """
+    _scanner(state, func).__fmap__(.[0])
+
+
+def runScanner[S](state: S, func: (S, int) -> Maybe[S]) -> Parser[(bytes; S)] =
+    """
+    runScanner :: s -> (s -> Word8 -> Maybe s) -> Parser (ByteString, s)
+    -- scan, with the last state
+    """
+    _scanner(state, func)
+
+
+#: takeByteString :: Parser ByteString
+#: -- all of the rest of the input
+takeByteString: Parser[bytes] = _reader(_rest)
+takeLazyByteString = takeByteString
+
+#: getChunk :: Parser (Maybe ByteString)
+#: -- what's left of the pieces of input that have arrived, without reading it,
+#: --  or Nothing at the end
+getChunk: Parser[Maybe[bytes]] = _reader(_chunk)
+
+
+__all__ = [
+    (<?>).__name__,
+    "IResult",
+    "Fail",
+    "Partial",
+    "Done",
+    "compareResults",
+    "eitherResult",
+    "match_",
+    "maybeResult",
+    "parse",
+    "parseOnly",
+    "parseTest",
+    "parseWith",
+    "string",
+    "take",
+    "Parser",
+    "atEnd",
+    "endOfInput",
+    "feed",
+    "try_",
+    "choice",
+    "option",
+    "many_",
+    "many1",
+    "many1_",
+    "count",
+    "manyTill",
+    "manyTill_",
+    "sepBy",
+    "sepBy_",
+    "sepBy1",
+    "sepBy1_",
+    "skipMany",
+    "skipMany1",
+    "eitherP",
+    "Result",
+    "satisfy",
+    "satisfyWith",
+    "skip",
+    "word8",
+    "notWord8",
+    "anyWord8",
+    "peekWord8",
+    "peekWord8_",
+    "inClass",
+    "notInClass",
+    "takeWhile",
+    "takeWhile1",
+    "takeWhileIncluding",
+    "takeTill",
+    "skipWhile",
+    "scan",
+    "runScanner",
+    "takeByteString",
+    "takeLazyByteString",
+    "getChunk",
+]

@@ -1,12 +1,11 @@
 """Tests for Text.Megaparsec, most of them from the megaparsec package's own test suite."""
 
 import typing as T
-from decimal import Decimal
 
 import pytest
 
 from prelude import (
-    Just, nothing, Left, Right, eq, gt, \fmap, pure, mempty, do, unIO,
+    Just, nothing, Left, Right, eq, gt, \fmap, pure, mempty, do, read, unIO,
     operator <|>,
     operator <>,
     operator <*,
@@ -25,6 +24,7 @@ from prelude.Control.Monad.Combinators import many as many_of
 from prelude.Text.Megaparsec import *  # NOQA (every name)
 from prelude.Text.Megaparsec import operator <?>
 from prelude.Text.Megaparsec.Char import *  # NOQA (every name)
+from prelude.Data.Scientific import Scientific
 import prelude.Text.Megaparsec.Char.Lexer as L
 import prelude.Text.Megaparsec.Byte as B
 import prelude.Text.Megaparsec.Byte.Binary as Bin
@@ -36,6 +36,8 @@ from prelude.Text.Megaparsec.Error.Builder import (
 
 
 none: T.Any = mempty
+
+sci = read$(?, Scientific)
 
 
 def prs(p: T.Any, s: T.Any) -> T.Any:
@@ -409,10 +411,10 @@ def test_lexer() -> None:
         (L.binary, "1012", 5, "2"),
         (L.octal, "178", 15, "8"),
         (L.hexadecimal, "fFg", 255, "g"),
-        (L.scientific, "12", Decimal(12), ""),
-        (L.scientific, "12.50e-3", Decimal("12.50e-3"), ""),
-        (L.scientific, "12.err", Decimal(12), ".err"),
-        (L.scientific, "12.5err", Decimal("12.5"), "err"),
+        (L.scientific, "12", Scientific(12), ""),
+        (L.scientific, "12.50e-3", sci("12.50e-3"), ""),
+        (L.scientific, "12.err", Scientific(12), ".err"),
+        (L.scientific, "12.5err", sci("12.5"), "err"),
         (L.float, "123e3", 123e3, ""),
         (L.float, "123E+3", 123e3, ""),
         (L.float, "1.5e-3x", 1.5e-3, "x"),
@@ -477,7 +479,7 @@ def test_bytes_and_other_tokens() -> None:
         (B.hspace *> B.eol, b" \r\n", b"\r\n", b""),
         (BL.symbol(B.space, b"x") *> BL.signed(B.space, BL.float), b"x -1.5e1", -15.0, b""),
         (BL.hexadecimal, b"ff", 255, b""),
-        (BL.scientific, b"12.5E+1", Decimal("12.5e1"), b""),
+        (BL.scientific, b"12.5E+1", sci("12.5e1"), b""),
         (Bin.word16be, b"\x01\x02\x03", 258, b"\x03"),
         (Bin.word16le, b"\x01\x02\x03", 513, b"\x03"),
         (Bin.int8, b"\xff", -1, b""),

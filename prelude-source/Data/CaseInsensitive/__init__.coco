@@ -1,0 +1,127 @@
+"""
+Data.CaseInsensitive (the case-insensitive package): text that compares,
+sorts, and hashes without regard to case, but remembers how it was written.
+
+    import prelude.Data.CaseInsensitive as CI
+
+    CI.mk("Content-Type") == CI.mk("content-type")
+    CI.original(CI.mk("Content-Type")) == "Content-Type"
+
+    headers = frozendict({CI.mk("Content-Type"): "text/html"})
+    headers[CI.mk("CONTENT-TYPE")] == "text/html"
+
+A type can say how to fold its case with a __foldCase__ method.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty, \fmap, asTypeOf
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.read import readsPrec
+from prelude.base.show import showsPrec, ShowS
+
+
+@derive_data_methods
+data CI[S](original: S, foldedCase: S):
+    """
+    data CI s
+    -- make one with mk(s)
+    """
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` CI and self.foldedCase == other.foldedCase
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __lt__(self, other: T.Any) -> bool = T.cast(T.Any, self.foldedCase) < other.foldedCase
+
+    def __le__(self, other: T.Any) -> bool = T.cast(T.Any, self.foldedCase) <= other.foldedCase
+
+    def __gt__(self, other: T.Any) -> bool = T.cast(T.Any, self.foldedCase) > other.foldedCase
+
+    def __ge__(self, other: T.Any) -> bool = T.cast(T.Any, self.foldedCase) >= other.foldedCase
+
+    def __hash__(self) -> int = hash(self.foldedCase)
+
+    def __str__(self) -> str = str(self.original)
+
+    def __repr__(self) -> str = f"mk({self.original!r})"
+
+    def __showsPrec__(self, d: int) -> ShowS = showsPrec(d, self.original)
+
+    def __foldCase__(self) -> CI[S] = CI(self.foldedCase, self.foldedCase)
+
+    def __mappend__(self, other: CI[S]) -> CI[S] =
+        CI(self.original `mappend` other.original, self.foldedCase `mappend` other.foldedCase)
+
+    def __mempty__(self) -> CI[S] = CI(nil, nil) where:
+        nil: T.Any = mempty `asTypeOf` self.original
+
+    @staticmethod
+    def __fromString__(s: str) -> CI[str] = mk(s)
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (CI[T.Any]; str)[] = [(mk(x), rest) for x, rest in readsPrec(d, s)]
+
+
+case def foldCase[S]:
+    """
+    foldCase :: FoldCase s => s -> s
+    -- s in the form that's the same for any way of writing it: a str's full
+    --  case folding (so "Straße" and "STRASSE" are the same), or bytes read
+    --  as ISO-8859-1 in lower case; the elements of a list are each folded
+    """
+    type(s: S) -> S
+    case(s if s `defines` "__foldCase__") = method(s, "__foldCase__")()
+    case(s `isinstance` str) = s.casefold()
+    case(s `isinstance` bytes) = s.decode("latin-1").lower().encode("latin-1")
+    case(s `isinstance` (list, tuple)) = type(s)([foldCase(x) for x in s])
+    case(s) = noInstance("FoldCase", s)
+
+
+def mk[S](s: S) -> CI[S] =
+    """
+    mk :: FoldCase s => s -> CI s
+    """
+    CI(s, foldCase(s))
+
+
+def original[S](x: CI[S]) -> S =
+    """
+    original :: CI s -> s
+    -- as it was written
+    """
+    x.original
+
+
+def foldedCase[S](x: CI[S]) -> S =
+    """
+    foldedCase :: CI s -> s
+    -- the form that's compared
+    """
+    x.foldedCase
+
+
+def \map[S, R](func: S -> R, x: CI[S]) -> CI[R] =
+    """
+    map :: FoldCase s2 => (s1 -> s2) -> CI s1 -> CI s2
+    -- (CI isn't a Functor: what func does to the case has to be undone)
+    """
+    mk(func(x.original))
+
+
+def traverse(func: T.Any -> T.Any, x: CI[T.Any]) -> T.Any =
+    """
+    traverse :: (FoldCase s2, Applicative f) => (s1 -> f s2) -> CI s1 -> f (CI s2)
+    """
+    fmap(mk, func(x.original))
+
+
+__all__ = [
+    "CI",
+    "foldCase",
+    "mk",
+    "original",
+    "foldedCase",
+    "map",
+    "traverse",
+]

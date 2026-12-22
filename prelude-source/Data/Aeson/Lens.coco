@@ -14,6 +14,7 @@ Unlike in Haskell, whatever is put where there was a Value is converted with
 toJSON, so there's no need to write Number(5) there.
 """
 
+import math as _math
 import typing as T
 
 from prelude.base.classes import \fmap, pure
@@ -107,7 +108,7 @@ _Double: Prism = _Number .. iso(float, ident)
 
 #: _Integer :: AsNumber t => Prism' t Integer
 #: -- rounded down
-_Integer: Prism = _Number .. iso(n => int(n // 1), ident)
+_Integer: Prism = _Number .. iso(_math.floor, ident)
 
 _Integral = _Integer
 

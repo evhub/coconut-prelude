@@ -1,0 +1,211 @@
+import typing as T
+from itertools import product
+
+from prelude import (
+    Just, nothing, Left, Right, ErrorCall, show, read, unIO, mempty, foldr, \sum, compare, mconcat,
+    operator !, operator !?, operator <>,
+)
+from prelude.Test.QuickCheck import isSuccess, quickCheckResult
+from prelude.tests.helpers import raised
+import prelude.Data.Bimap as Bimap
+import prelude.Data.CaseInsensitive as CI
+import prelude.Data.IntMultiSet as IntMultiSet
+import prelude.Data.MultiSet as MultiSet
+from prelude.Data.Bimap import operator !>, operator !?>
+from prelude.Data.CaseInsensitive.Unsafe import unsafeMk
+from prelude.Data.String import fromString
+
+type Pairs = T.List[(int; int)]
+
+
+# Data.Bimap:
+
+codes = Bimap.fromList([("b", 2), ("a", 1), ("c", 3)])
+
+
+def test_bimap_lookup() -> None:
+    assert Bimap.lookup("a", codes) == Just(1) and Bimap.lookupR(2, codes) == Just("b")
+    assert Bimap.lookup("z", codes) == nothing and Bimap.lookupR(9, codes) == nothing
+    assert codes ! "a" == 1 and codes !> 1 == "a"
+    assert codes !? "z" == nothing and codes !?> 3 == Just("c")
+    assert raised(=> codes ! "z") `isinstance` ErrorCall and raised(=> codes !> 9) `isinstance` ErrorCall
+    assert (Bimap.member("a", codes), Bimap.memberR(1, codes), Bimap.notMember("a", codes), Bimap.notMemberR(9, codes)) == (
+        True, True, False, True
+    )
+    assert Bimap.pairMember(("a", 1), codes) and Bimap.pairNotMember(("a", 2), codes)
+    assert Bimap.size(codes) == 3 and Bimap.null(Bimap.empty) and not Bimap.null(codes)
+
+
+def test_bimap_changes() -> None:
+    assert Bimap.toList(Bimap.insert("a", 2, codes)) == [("a", 2), ("c", 3)]
+    assert Bimap.tryInsert("a", 2, codes) == codes and Bimap.size(Bimap.tryInsert("d", 4, codes)) == 4
+    assert Bimap.toList(Bimap.delete("a", codes)) == [("b", 2), ("c", 3)] == Bimap.toList(Bimap.deleteR(1, codes))
+    assert Bimap.delete("z", codes) == codes
+    assert Bimap.toList(Bimap.adjust((.*10), "a", codes)) == [("a", 10), ("b", 2), ("c", 3)]
+    # (changing a key to one that's there deletes the pair that had it)
+    assert Bimap.toList(Bimap.adjust((.+1), "a", codes)) == [("a", 2), ("c", 3)]
+    assert Bimap.toList(Bimap.adjustR(.upper(), 1, codes)) == [("A", 1), ("b", 2), ("c", 3)]
+    assert Bimap.lookup("a", Bimap.adjustWithKey((k, v) => len(k) + 9, "a", codes)) == Just(10)
+    assert Bimap.lookupR(1, Bimap.adjustWithKeyR((k, v) => v * k * 2, 1, codes)) == Just("aa")
+    assert Bimap.toList(Bimap.update(const(nothing), "a", codes)) == [("b", 2), ("c", 3)]
+    assert Bimap.toList(Bimap.updateR(const(nothing), 2, codes)) == [("a", 1), ("c", 3)]
+    assert Bimap.updateWithKey((k, v) => Just(v), "a", codes) == codes
+    assert Bimap.updateWithKeyR((k, v) => Just(v), 1, codes) == codes
+
+
+def test_bimap_ends() -> None:
+    bi = Bimap.fromList([(1, "z"), (2, "y"), (3, "x")])
+    assert (Bimap.findMin(bi), Bimap.findMinR(bi)) == ((1, "z"), ("x", 3))
+    assert (Bimap.findMax(bi), Bimap.findMaxR(bi)) == ((3, "x"), ("z", 1))
+    assert (
+        Bimap.deleteFindMin(bi) == ((1, "z"), Bimap.deleteMaxR(bi))
+        and Bimap.deleteFindMax(bi)[1] == Bimap.deleteMinR(bi)
+    )
+    assert (
+        Bimap.deleteFindMinR(bi) == (("x", 3), Bimap.deleteMax(bi))
+        and Bimap.deleteFindMaxR(bi)[1] == Bimap.deleteMin(bi)
+    )
+    assert raised(=> Bimap.findMin(Bimap.empty)) `isinstance` ErrorCall
+
+
+def test_bimap_conversions() -> None:
+    assert Bimap.toAscListR(codes) == [(1, "a"), (2, "b"), (3, "c")]
+    assert (Bimap.keys(codes), Bimap.keysR(codes)) == (["a", "b", "c"], [1, 2, 3])
+    assert Bimap.fromList([(1, "a"), (1, "b"), (2, "b")]) |> Bimap.toList == [(2, "b")]
+    assert Bimap.fromAList([(1, "a"), (1, "b"), (2, "b")]) |> Bimap.toList == [(1, "a"), (2, "b")]
+    assert Bimap.fromAscPairList([(1, 2), (3, 4)]) == Bimap.fromList([(3, 4), (1, 2)])
+    assert raised(=> Bimap.fromAscPairList([(1, 4), (3, 2)])) `isinstance` ErrorCall
+    assert Bimap.twist(Bimap.twist(codes)) == codes and Bimap.toMapR(codes) == Bimap.toMap(Bimap.twist(codes))
+    assert Bimap.toList(Bimap.map(.upper(), codes))[0] == ("A", 1) and Bimap.toList(Bimap.mapR((-), codes))[0] == (
+        "a", -1
+    )
+    assert Bimap.fold((x, y, acc) => [x * y] + acc, [], codes) == ["a", "bb", "ccc"]
+    assert Bimap.toList(Bimap.filter((_, y) => y > 1, codes)) == [("b", 2), ("c", 3)]
+    odd, rest = Bimap.partition((_, y) => y % 2 == 1, codes)
+    assert (Bimap.keys(odd), Bimap.keys(rest)) == (["a", "c"], ["b"])
+    assert show(Just(codes)) == 'Just (fromList [("a",1),("b",2),("c",3)])'
+    assert Bimap.fromList([(1, 2)]) < Bimap.fromList([(1, 3)]) and len({codes, Bimap.fromList([("a", 1)])}) == 2
+
+
+def test_bimap_properties() -> None:
+    # (the bimap package's own properties)
+    def by_insertion(pairs: Pairs) -> T.Any = reduce((bi, pair) => Bimap.insert(*pair, bi), pairs, Bimap.empty)
+
+    def is_consistent(pairs: Pairs) -> bool =
+        bi == by_insertion(pairs) and Bimap.valid(bi) and all(bi !> (bi ! x) == x for x in Bimap.keys(bi)) where:
+            bi = Bimap.fromList(pairs)
+
+    def keeps_the_rest(pairs: Pairs, x: int, y: int) -> bool =
+        all(Bimap.pairMember(pair, Bimap.tryInsert(x, y, bi)) for pair in Bimap.toList(bi)) where:
+            bi = Bimap.fromList(pairs)
+
+    def inserts(pairs: Pairs, x: int, y: int) -> bool =
+        Bimap.pairMember((x, y), bi) and Bimap.valid(bi) where:
+            bi = Bimap.insert(x, y, Bimap.fromList(pairs))
+
+    assert all(isSuccess(unIO(quickCheckResult(law))) for law in (is_consistent, keeps_the_rest, inserts))
+
+
+# Data.MultiSet:
+
+letters = MultiSet.fromList("mississippi")
+
+
+def test_multiset_queries() -> None:
+    assert MultiSet.toOccurList(letters) == [("i", 4), ("m", 1), ("p", 2), ("s", 4)]
+    assert (MultiSet.size(letters), MultiSet.distinctSize(letters)) == (11, 4)
+    assert (MultiSet.occur("s", letters), MultiSet.occur("z", letters)) == (4, 0)
+    assert MultiSet.member("m", letters) and MultiSet.notMember("z", letters)
+    small = MultiSet.fromList("miss")
+    assert MultiSet.isSubsetOf(small, letters) and not MultiSet.isSubsetOf(MultiSet.fromList("mm"), letters)
+    assert MultiSet.isProperSubsetOf(small, letters) and not MultiSet.isProperSubsetOf(small, small)
+    assert MultiSet.null(MultiSet.empty) and not MultiSet.null(small)
+
+
+def test_multiset_changes() -> None:
+    ms = MultiSet.fromList([1, 2, 2])
+    assert MultiSet.toList(MultiSet.insert(1, ms)) == [1, 1, 2, 2]
+    assert MultiSet.toList(MultiSet.insertMany(0, 3, ms)) == [0, 0, 0, 1, 2, 2]
+    assert MultiSet.insertMany(5, 0, ms) == ms and MultiSet.insertMany(2, -1, ms) == MultiSet.delete(2, ms)
+    assert [MultiSet.toList(MultiSet.deleteMany(2, n, ms)) for n in (0, 1, 2, 3)] == [[1, 2, 2], [1, 2], [1], [1]]
+    assert MultiSet.deleteAll(2, ms) == MultiSet.singleton(1) and MultiSet.delete(9, ms) == ms
+
+
+def test_multiset_combining() -> None:
+    a, b = MultiSet.fromList([1, 1, 2]), MultiSet.fromList([1, 3])
+    combined = [f(a, b) |> MultiSet.toList for f in (
+        MultiSet.union, MultiSet.maxUnion, MultiSet.difference, MultiSet.intersection
+    )]
+    assert combined == [[1, 1, 1, 2, 3], [1, 1, 2, 3], [1, 2], [1]]
+    assert a <> b == MultiSet.unions([a, b]) == mconcat([a, b]) and a <> mempty == a
+
+
+def test_multiset_functions() -> None:
+    ms = MultiSet.fromList([1, 2, 2, 3])
+    assert MultiSet.toList(MultiSet.map((.//2), ms)) == [0, 1, 1, 1]
+    assert MultiSet.toList(MultiSet.filter((.>1), ms)) == [2, 2, 3]
+    assert MultiSet.partition((.>1), ms) == (MultiSet.fromList([2, 2, 3]), MultiSet.singleton(1))
+    assert MultiSet.splitOccur(2, ms) == (MultiSet.singleton(1), 2, MultiSet.singleton(3))
+    assert MultiSet.split(2, ms) == (MultiSet.singleton(1), MultiSet.singleton(3))
+    assert MultiSet.toList(MultiSet.mapMaybe(x => Just(-x) if x > 1 else nothing, ms)) == [-3, -2, -2]
+    assert MultiSet.mapEither(x => Right(x) if x > 1 else Left(str(x)), ms) == (
+        MultiSet.singleton("1"), MultiSet.fromList([2, 2, 3])
+    )
+    assert MultiSet.toList(MultiSet.concatMap(x => [x, 0], ms)) == [0, 0, 0, 0, 1, 2, 2, 3]
+    twice = x => MultiSet.fromList([x, x])
+    assert MultiSet.bind(ms, twice) == MultiSet.unionsMap(twice, ms) == MultiSet.join(MultiSet.map(twice, ms))
+    assert MultiSet.occur(2, MultiSet.bind(ms, twice)) == 4
+
+
+def test_multiset_folds() -> None:
+    ms = MultiSet.fromList([3, 1, 2, 2])
+    assert MultiSet.fold((x, acc) => [x] + acc, [], ms) == [1, 2, 2, 3] == foldr((x, acc) => [x] + acc, [], ms)
+    assert MultiSet.foldOccur((x, n, acc) => x * n + acc, 0, ms) == 8 == sum(ms)
+    assert (MultiSet.findMin(ms), MultiSet.findMax(ms)) == (1, 3)
+    assert MultiSet.toList(MultiSet.deleteMax(MultiSet.deleteMin(ms))) == [2, 2]
+    assert MultiSet.toList(MultiSet.deleteMinAll(MultiSet.deleteMin(ms))) == [3]
+    assert MultiSet.toList(MultiSet.deleteMaxAll(ms)) == [1, 2, 2]
+    assert MultiSet.minView(ms) == Just((1, MultiSet.fromList([2, 2, 3])))
+    assert (
+        MultiSet.maxView(ms) == Just((3, MultiSet.fromList([1, 2, 2]))) and MultiSet.minView(MultiSet.empty) == nothing
+    )
+    assert MultiSet.deleteMin(MultiSet.empty) == MultiSet.empty
+    assert raised(=> MultiSet.findMin(MultiSet.empty)) `isinstance` ErrorCall
+
+
+def test_multiset_conversions() -> None:
+    ms = MultiSet.fromList([2, 1, 2])
+    assert ms == MultiSet.fromMap(m{1, 2, 2}) and multiset(MultiSet.toMap(ms)) == m{1, 2, 2}
+    assert MultiSet.fromMap({1: 0, 2: -1, 3: 1}) == MultiSet.singleton(3)
+    assert MultiSet.toSet(ms) == {1, 2} and MultiSet.fromSet({1, 2}) == MultiSet.fromList([1, 2])
+    assert MultiSet.fromOccurList([(1, 1), (2, 1), (2, 1)]) == ms and MultiSet.distinctElems(ms) == [1, 2]
+    assert show(Just(ms)) == "Just (fromOccurList [(1,1),(2,2)])" and 2 in ms and len(ms) == 3
+    assert {ms: "x"}[MultiSet.fromList([1, 2, 2])] == "x" and MultiSet.valid(ms)
+    assert IntMultiSet.fromList([1, 1]) == MultiSet.fromList([1, 1])
+
+
+# Data.CaseInsensitive:
+
+
+def test_case_insensitive() -> None:
+    assert CI.mk("Content-Type") == CI.mk("content-type") != CI.mk("content")
+    assert CI.original(CI.mk("Content-Type")) == "Content-Type" and CI.foldedCase(CI.mk("ABC")) == "abc"
+    assert CI.mk("Straße") == CI.mk("STRASSE")
+    assert {CI.mk("Host"): 1}[CI.mk("HOST")] == 1
+    assert [str(x) for x in sorted(map(CI.mk, ["b", "C", "A"]))] == ["A", "b", "C"]
+    assert compare(CI.mk("a"), CI.mk("B")) == compare("a", "b")
+    assert show(Just(CI.mk("Ab"))) == 'Just "Ab"' and read('"Ab"', CI.CI) == CI.mk("aB")
+    assert CI.mk("Ab") <> CI.mk("cD") == CI.mk("abcd") and CI.original(CI.mk("Ab") <> mempty) == "Ab"
+    assert CI.map(.[::-1], CI.mk("Ab")) == CI.mk("bA") and CI.traverse(Just, CI.mk("A")) == Just(CI.mk("a"))
+    assert fromString("A", CI.CI) == CI.mk("a") and unsafeMk("A") != CI.mk("a")
+    assert CI.foldCase(CI.mk("Ab")).original == "ab" and CI.foldCase(["A", "b"]) == ["a", "b"]
+
+
+def test_case_insensitive_bytes() -> None:
+    # every ISO-8859-1 letter except for two, whose capitals aren't in it
+    latin = bytes(range(256))
+    upper = bytes(b if chr(b) in "µÿß" else ord(chr(b).upper()) for b in latin)
+    assert CI.mk(latin) == CI.mk(upper)
+    assert [(a, b) for a, b in product(range(256), repeat=2) if a < b and CI.foldCase(bytes([a])) == CI.foldCase(bytes([b]))] == [
+        (n, n + 32) for n in range(256) if 65 <= n <= 90 or 192 <= n <= 222 and n != 215
+    ]

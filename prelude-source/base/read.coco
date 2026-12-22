@@ -354,14 +354,23 @@ case def _convert:
         raise ValueError("Prelude.read: no parse (expected " + typ.__name__ + " but got " + repr(x) + ")")
 
 
+case def _reads_as:
+    """reads, for a type that might have a Read instance: its own __readsPrec__(d, s)."""
+    type(typ: T.Any, s: str) -> (T.Any; str)[]
+    case(None, s) = reads(s)
+    case(typ, s if unalias(typ) `defines` "__readsPrec__") = method(unalias(typ), "__readsPrec__")(0, s)
+    case(_, s) = reads(s)
+
+
 def read(s: str, typ: T.Any = None) -> T.Any:
     """
     read :: Read a => String -> a
     -- read(s) parses s as Haskell syntax (see Read); read(s, T) also
     --  checks that the result is a T, converting numbers if necessary
-    --  (e.g. read("1", float) == 1.0)
+    --  (e.g. read("1", float) == 1.0). A type can read itself, with a static
+    --  method __readsPrec__(d, s) that's a ReadS.
     """
-    match [x for x, t in reads(s) if lex(t) == [("", "")]]:
+    match [x for x, t in _reads_as(typ, s) if lex(t) == [("", "")]]:
         case [x]:
             return _convert(x, typ)
         case []:

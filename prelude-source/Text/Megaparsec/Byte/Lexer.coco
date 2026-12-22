@@ -8,10 +8,10 @@ parsers of bytes). Import it with a name:
 
 import typing as T
 from builtins import float as _Float
-from decimal import Decimal as _Decimal
 
 from prelude.base.types import Just, Unit
 from prelude.Data.Char import isDigit, isHexDigit, isOctDigit
+from prelude.Data.Scientific import Scientific
 from prelude.Text.Megaparsec import Parsec, anySingle, asParsec, chunk, label, lazy, manyTill, option, takeWhileP
 from prelude.Text.Megaparsec.Byte import char, char_, string_
 from prelude.Text.Megaparsec.Char.Lexer import space, lexeme, symbol, _digits, _integer, _numbers  # NOQA (re-exported)
@@ -58,15 +58,15 @@ hexadecimal: Parsec[int] = _integer(16, "hexadecimal integer", chr ..> isHexDigi
 _scientific, _float = _numbers(char(46), char_(101), char(43).__alt__(char(45)).__fmap__(chr), _decimal)
 
 #: scientific :: MonadParsec e s m => m Scientific
-#: -- a number, as a decimal.Decimal
-scientific: Parsec[_Decimal] = _scientific
+#: -- a number, with or without a decimal point and an exponent
+scientific: Parsec[Scientific] = _scientific
 
 #: float :: (MonadParsec e s m, RealFloat a) => m a
 #: -- a number that has a decimal point, an exponent, or both
 \float: Parsec[_Float] = _float
 
 
-def signed[N: (_Float, _Decimal)](spaces: Parsec[T.Any], p: Parsec[N]) -> Parsec[N] =
+def signed[N: (_Float, Scientific)](spaces: Parsec[T.Any], p: Parsec[N]) -> Parsec[N] =
     """
     signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
     """

@@ -1,0 +1,5 @@
+"""
+Data.Attoparsec (the attoparsec package): fast parsers for input that might
+arrive in pieces, such as from a socket. See Data.Attoparsec.Text for strs, and
+Data.Attoparsec.ByteString.Char8 for bytes.
+"""

@@ -1,0 +1,404 @@
+"""
+Data.Attoparsec.Text (the attoparsec package): fast parsers of text that might
+arrive in pieces.
+
+    from prelude.Data.Attoparsec.Text import *
+
+    @do
+    async def setting() -> Parser[(str; int)]:
+        name = await takeWhile1(isAlpha)
+        await skipSpace
+        await char("=")
+        await skipSpace
+        return decimal.__fmap__(n => (name, n))
+
+    parseOnly(setting(), "width = 80") == Right(("width", 80))
+
+parse runs a parser on input that isn't all there yet. If the parser needs
+more, the result is a Partial, and feed gives it the next piece, or an empty
+str at the end:
+
+    result = parse(setting(), "wid")
+    feed(feed(feed(result, "th=8"), "0"), "") == Done("", ("width", 80))
+
+A parser that ends with something that might go on, as a number does, needs to
+be told that the input ended; parseOnly does that.
+
+Parsers always go back to where they started when they fail, so there's no
+try, and the error messages are short; for messages that are meant for people,
+use Text.Megaparsec.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import seqAl, seqAr
+from prelude.base.foldable import mapM_
+from prelude.base.show import showLitChar
+from prelude.base.types import Maybe, Left, Right, Unit
+from prelude.Data.Attoparsec.Combinator import *  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Combinator import operator <?>  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Internal import (
+    Parser,
+    IResult,
+    Fail,
+    Partial,
+    Done,
+    asParser,
+    compareResults,
+    eitherResult,
+    match_,
+    maybeResult,
+    parse,
+    parseOnly,
+    parseTest,
+    parseWith,
+    string,
+    _class_members,
+    _element,
+    _int_or_float,
+    _number_parser,
+    _peek,
+    _peek_now,
+    _reader,
+    _rest,
+    _scanner,
+    _signed,
+    _take_while,
+    _take_while1,
+    _unsigned_str,
+    \take,
+)  # NOQA (re-exported)
+from prelude.Data.Char import isAlpha, isDigit, isHexDigit, isSpace
+from prelude.Data.Scientific import Scientific, toRealFloat
+
+operator .*>
+operator <*.
+
+Result = IResult
+
+
+# Characters:
+
+
+def satisfy(pred: str -> bool) -> Parser[str] =
+    """
+    satisfy :: (Char -> Bool) -> Parser Char
+    """
+    _element(pred, "satisfy")
+
+
+def satisfyWith[A](func: str -> A, pred: A -> bool) -> Parser[A] =
+    """
+    satisfyWith :: (Char -> a) -> (a -> Bool) -> Parser a
+    -- the next character, converted with func, if pred holds for that
+    """
+    _element(pred, "satisfyWith", func)
+
+
+def skip(pred: str -> bool) -> Parser[Unit] =
+    """
+    skip :: (Char -> Bool) -> Parser ()
+    """
+    _element(pred, "skip").__fmap__(const(()))
+
+
+def char(c: str) -> Parser[str] =
+    """
+    char :: Char -> Parser Char
+    """
+    satisfy((.==c)) <?> showLitChar(c)
+
+
+def notChar(c: str) -> Parser[str] =
+    """
+    notChar :: Char -> Parser Char
+    """
+    satisfy((.!=c)) <?> "not " + showLitChar(c)
+
+
+#: anyChar :: Parser Char
+anyChar: Parser[str] = satisfy(const(True))
+#: digit :: Parser Char
+#: -- one of 0 to 9
+digit: Parser[str] = satisfy(isDigit) <?> "digit"
+#: letter :: Parser Char
+letter: Parser[str] = satisfy(isAlpha) <?> "letter"
+#: space :: Parser Char
+space: Parser[str] = satisfy(isSpace) <?> "space"
+
+#: peekChar :: Parser (Maybe Char)
+#: -- the next character, or Nothing at the end, without reading it
+peekChar: Parser[Maybe[str]] = _reader(_peek$(ident))
+
+#: peekChar' :: Parser Char
+#: -- the next character, without reading it; fails at the end
+peekChar_: Parser[str] = _reader(_peek_now$(ident))
+
+
+def inClass(spec: str) -> str -> bool:
+    """
+    inClass :: String -> Char -> Bool
+    -- whether a character is one of those in spec, which can have ranges:
+    --  inClass("a-zA-Z_"). (To include a -, put it first or last.)
+    """
+    members = _class_members(spec)
+    return c => c in members
+
+
+def notInClass(spec: str) -> str -> bool:
+    """
+    notInClass :: String -> Char -> Bool
+    """
+    members = _class_members(spec)
+    return c => c not in members
+
+
+# Strings:
+
+
+def stringCI(s: str) -> Parser[str] =
+    """
+    stringCI :: Text -> Parser Text
+    -- s, regardless of case; gives the text as it was in the input. (asciiCI
+    --  is faster, if s is only ASCII.)
+    """
+    _reader(_folded$(s.casefold(), 0))
+
+
+def _folded(target: str, size: int, buf: str, start: int, done: bool) -> T.Any:
+    # (folding can change how many characters there are)
+    if size > len(target):
+        return Left("Failed reading: stringCI")
+    if start + size > len(buf):
+        return _folded$(target, size)
+    if buf[start : start + size].casefold() == target:
+        return Right((buf[start : start + size], start + size))
+    return _folded(target, size + 1, buf, start, done)
+
+
+def asciiCI(s: str) -> Parser[str] =
+    """
+    asciiCI :: Text -> Parser Text
+    -- s, regardless of the case of any ASCII letters; gives the text as it
+    --  was in the input
+    """
+    match_(asParser(mapM_(_ascii_char_ci, s))).__fmap__(.[0])
+
+
+def _ascii_char_ci(c: str) -> Parser[str] =
+    char(c).__alt__(char(c.swapcase())) if c.isascii() and c.isalpha() else char(c)
+
+
+def \takeWhile(pred: str -> bool) -> Parser[str] =
+    """
+    takeWhile :: (Char -> Bool) -> Parser Text
+    -- the longest run of characters that pred holds for, which can be empty
+    --  (so many(takeWhile(...)) never ends)
+    """
+    _take_while(pred)
+
+
+def takeWhile1(pred: str -> bool) -> Parser[str] =
+    """
+    takeWhile1 :: (Char -> Bool) -> Parser Text
+    -- takeWhile, but fails if there isn't at least one
+    """
+    _take_while1(pred)
+
+
+def takeTill(pred: str -> bool) -> Parser[str] =
+    """
+    takeTill :: (Char -> Bool) -> Parser Text
+    -- everything before the first character that pred holds for
+    """
+    _take_while(pred ..> (not))
+
+
+def skipWhile(pred: str -> bool) -> Parser[Unit] =
+    """
+    skipWhile :: (Char -> Bool) -> Parser ()
+    """
+    _take_while(pred).__fmap__(const(()))
+
+
+#: skipSpace :: Parser ()
+skipSpace: Parser[Unit] = skipWhile(isSpace)
+
+
+def \scan[S](state: S, func: (S, str) -> Maybe[S]) -> Parser[str] =
+    """
+    scan :: s -> (s -> Char -> Maybe s) -> Parser Text
+    -- characters for as long as func gives a new state for them
+    """
+    _scanner(state, func).__fmap__(.[0])
+
+
+def runScanner[S](state: S, func: (S, str) -> Maybe[S]) -> Parser[(str; S)] =
+    """
+    runScanner :: s -> (s -> Char -> Maybe s) -> Parser (Text, s)
+    -- scan, with the last state
+    """
+    _scanner(state, func)
+
+
+#: takeText :: Parser Text
+#: -- all of the rest of the input
+takeText: Parser[str] = _reader(_rest)
+takeLazyText = takeText
+
+
+def (s: str) .*> (p: Parser[T.Any]) -> Parser[T.Any] =
+    """
+    (.*>) :: Text -> Parser a -> Parser a
+    -- p after s
+    """
+    asParser(string(s) `seqAr` p)
+
+
+def (p: Parser[T.Any]) <*. (s: str) -> Parser[T.Any] =
+    """
+    (<*.) :: Parser a -> Text -> Parser a
+    -- p before s
+    """
+    asParser(p `seqAl` string(s))
+
+
+def isEndOfLine(c: str) -> bool =
+    """
+    isEndOfLine :: Char -> Bool
+    """
+    c in ("\n", "\r")
+
+
+def isHorizontalSpace(c: str) -> bool =
+    """
+    isHorizontalSpace :: Char -> Bool
+    """
+    c in (" ", "\t")
+
+
+#: endOfLine :: Parser ()
+#: -- "\n" or "\r\n"
+endOfLine: Parser[Unit] = char("\n").__alt__(string("\r\n")).__fmap__(const(()))
+
+
+# Numbers:
+
+
+#: data Number = I Integer | D Double
+type Number = int | float
+
+
+#: decimal :: Integral a => Parser a
+#: -- an integer without a sign
+decimal: Parser[int] = takeWhile1(isDigit).__fmap__(int)
+
+#: hexadecimal :: (Integral a, Bits a) => Parser a
+#: -- a hexadecimal integer, without a 0x
+hexadecimal: Parser[int] = takeWhile1(isHexDigit).__fmap__(int$(?, 16))
+
+
+def signed[N](p: Parser[N]) -> Parser[N] =
+    """
+    signed :: Num a => Parser a -> Parser a
+    -- a number that might have a sign before it
+    """
+    _signed(char("-"), char("+"), p)
+
+
+#: scientific :: Parser Scientific
+#: -- a number that might have a sign, a decimal point, and an exponent
+scientific: Parser[Scientific] = _number_parser(_unsigned_str, ident)
+
+#: double :: Parser Double
+#: -- the float nearest to scientific's result (there's no syntax for NaN or
+#: --  infinity)
+double: Parser[float] = scientific.__fmap__(toRealFloat)
+
+#: rational :: Fractional a => Parser a
+#: -- scientific's result as a Rational. Don't use it on input from someone
+#: --  else: 1e1000000000 takes up a lot of memory.
+rational: Parser[_Fraction] = scientific.__fmap__(_Fraction)
+
+#: number :: Parser Number
+#: -- an int, or a float if it has digits after the decimal point; what
+#: --  rational says about large exponents is true of this one as well
+number: Parser[Number] = scientific.__fmap__(_int_or_float)
+
+
+__all__ = [
+    (<?>).__name__,
+    "IResult",
+    "Fail",
+    "Partial",
+    "Done",
+    "compareResults",
+    "eitherResult",
+    "match_",
+    "maybeResult",
+    "parse",
+    "parseOnly",
+    "parseTest",
+    "parseWith",
+    "string",
+    "take",
+    "Parser",
+    "atEnd",
+    "endOfInput",
+    "feed",
+    "try_",
+    "choice",
+    "option",
+    "many_",
+    "many1",
+    "many1_",
+    "count",
+    "manyTill",
+    "manyTill_",
+    "sepBy",
+    "sepBy_",
+    "sepBy1",
+    "sepBy1_",
+    "skipMany",
+    "skipMany1",
+    "eitherP",
+    "Result",
+    "satisfy",
+    "satisfyWith",
+    "skip",
+    "char",
+    "notChar",
+    "anyChar",
+    "digit",
+    "letter",
+    "space",
+    "peekChar",
+    "peekChar_",
+    "inClass",
+    "notInClass",
+    "stringCI",
+    "asciiCI",
+    "takeWhile",
+    "takeWhile1",
+    "takeTill",
+    "skipWhile",
+    "skipSpace",
+    "scan",
+    "runScanner",
+    "takeText",
+    "takeLazyText",
+    "isEndOfLine",
+    "isHorizontalSpace",
+    "endOfLine",
+    "decimal",
+    "hexadecimal",
+    "signed",
+    "scientific",
+    "double",
+    "rational",
+    "Number",
+    "number",
+    (.*>).__name__,
+    (<*.).__name__,
+]

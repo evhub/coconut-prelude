@@ -19,13 +19,13 @@ parser that also skips newlines.
 
 import typing as T
 from builtins import float as _Float
-from decimal import Decimal as _Decimal
 
 from prelude.base.classes import pure
 from prelude.base.do_notation import do
 from prelude.base.foldable import _push, _pushed
 from prelude.base.types import Maybe, Just, Nothing, nothing, Ordering, Unit, compare, eq, gt
 from prelude.Data.Char import isDigit, isHexDigit, isOctDigit, readLitChar
+from prelude.Data.Scientific import Scientific, _from_text
 from prelude.Text.Megaparsec import (
     ErrorIndentation,
     Parsec,
@@ -293,7 +293,7 @@ def _numbers(point: Parsec[T.Any], exponent: Parsec[T.Any], sign: Parsec[T.Any],
     """The scientific and float parsers, given parsers of ".", "e", "-" or "+", and digits."""
     (
         digits.__bind__(whole => option("", try_(fraction)).__bind__(
-            part => option("", try_(power)).__fmap__(e => _Decimal(whole + part + e))
+            part => option("", try_(power)).__fmap__(e => T.cast(Just[Scientific], _from_text(whole + part + e)).x)
         )),
         digits.__bind__(whole => (
             fraction.__bind__(part => option("", try_(power)).__fmap__((part+.)))
@@ -307,9 +307,9 @@ def _numbers(point: Parsec[T.Any], exponent: Parsec[T.Any], sign: Parsec[T.Any],
 _scientific, _float = _numbers(char("."), char_("e"), char("+").__alt__(char("-")), _decimal)
 
 #: scientific :: MonadParsec e s m => m Scientific
-#: -- a number, with or without a decimal point and an exponent, as an
-#: --  (exact) decimal.Decimal
-scientific: Parsec[_Decimal] = _scientific
+#: -- a number, with or without a decimal point and an exponent, and
+#: --  without rounding it
+scientific: Parsec[Scientific] = _scientific
 
 #: float :: (MonadParsec e s m, RealFloat a) => m a
 #: -- a number that has a decimal point, an exponent, or both; for numbers
@@ -317,7 +317,7 @@ scientific: Parsec[_Decimal] = _scientific
 \float: Parsec[_Float] = _float
 
 
-def signed[N: (_Float, _Decimal)](spaces: Parsec[T.Any], p: Parsec[N]) -> Parsec[N] =
+def signed[N: (_Float, Scientific)](spaces: Parsec[T.Any], p: Parsec[N]) -> Parsec[N] =
     """
     signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
     -- a number that might have a sign before it, with spaces allowed after

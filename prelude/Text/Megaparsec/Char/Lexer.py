@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xacd1091d
+# __coconut_hash__ = 0x811606e4
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Char/Lexer.coco by the Coconut compiler; edit that file rather than this one.
@@ -103,25 +103,26 @@ else:  #20 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #20 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #20 (line in Coconut source)
 from builtins import float as _Float  #21 (line in Coconut source)
-from decimal import Decimal as _Decimal  #22 (line in Coconut source)
 
-from prelude.base.classes import pure  #24 (line in Coconut source)
-from prelude.base.do_notation import do  #25 (line in Coconut source)
-from prelude.base.foldable import _push  #26 (line in Coconut source)
-from prelude.base.foldable import _pushed  #26 (line in Coconut source)
-from prelude.base.types import Maybe  #27 (line in Coconut source)
-from prelude.base.types import Just  #27 (line in Coconut source)
-from prelude.base.types import Nothing  #27 (line in Coconut source)
-from prelude.base.types import nothing  #27 (line in Coconut source)
-from prelude.base.types import Ordering  #27 (line in Coconut source)
-from prelude.base.types import Unit  #27 (line in Coconut source)
-from prelude.base.types import compare  #27 (line in Coconut source)
-from prelude.base.types import eq  #27 (line in Coconut source)
-from prelude.base.types import gt  #27 (line in Coconut source)
-from prelude.Data.Char import isDigit  #28 (line in Coconut source)
-from prelude.Data.Char import isHexDigit  #28 (line in Coconut source)
-from prelude.Data.Char import isOctDigit  #28 (line in Coconut source)
-from prelude.Data.Char import readLitChar  #28 (line in Coconut source)
+from prelude.base.classes import pure  #23 (line in Coconut source)
+from prelude.base.do_notation import do  #24 (line in Coconut source)
+from prelude.base.foldable import _push  #25 (line in Coconut source)
+from prelude.base.foldable import _pushed  #25 (line in Coconut source)
+from prelude.base.types import Maybe  #26 (line in Coconut source)
+from prelude.base.types import Just  #26 (line in Coconut source)
+from prelude.base.types import Nothing  #26 (line in Coconut source)
+from prelude.base.types import nothing  #26 (line in Coconut source)
+from prelude.base.types import Ordering  #26 (line in Coconut source)
+from prelude.base.types import Unit  #26 (line in Coconut source)
+from prelude.base.types import compare  #26 (line in Coconut source)
+from prelude.base.types import eq  #26 (line in Coconut source)
+from prelude.base.types import gt  #26 (line in Coconut source)
+from prelude.Data.Char import isDigit  #27 (line in Coconut source)
+from prelude.Data.Char import isHexDigit  #27 (line in Coconut source)
+from prelude.Data.Char import isOctDigit  #27 (line in Coconut source)
+from prelude.Data.Char import readLitChar  #27 (line in Coconut source)
+from prelude.Data.Scientific import Scientific  #28 (line in Coconut source)
+from prelude.Data.Scientific import _from_text  #28 (line in Coconut source)
 from prelude.Text.Megaparsec import ErrorIndentation  #29 (line in Coconut source)
 from prelude.Text.Megaparsec import Parsec  #29 (line in Coconut source)
 from prelude.Text.Megaparsec import Pos  #29 (line in Coconut source)
@@ -746,7 +747,7 @@ def _numbers(point: Parsec[T.Any], exponent: Parsec[T.Any], sign: Parsec[T.Any],
     _coconut_where_power_0 = exponent.__bind__(lambda _: option("", sign)).__bind__(lambda s: digits.__fmap__(lambda ds: "e" + s + ds))  #304 (line in Coconut source)
 
 
-    return (digits.__bind__(lambda whole: option("", try_(_coconut_where_fraction_0)).__bind__(lambda part: option("", try_(_coconut_where_power_0)).__fmap__(lambda e: _Decimal(whole + part + e)))), digits.__bind__(lambda whole: (_coconut_where_fraction_0.__bind__(lambda part: option("", try_(_coconut_where_power_0)).__fmap__((_coconut_left_section(_coconut.operator.add, part)))).__alt__(_coconut_where_power_0).__fmap__(lambda rest: _Float(whole + rest)))))  #294 (line in Coconut source)
+    return (digits.__bind__(lambda whole: option("", try_(_coconut_where_fraction_0)).__bind__(lambda part: option("", try_(_coconut_where_power_0)).__fmap__(lambda e: T.cast(Just[Scientific], _from_text(whole + part + e)).x))), digits.__bind__(lambda whole: (_coconut_where_fraction_0.__bind__(lambda part: option("", try_(_coconut_where_power_0)).__fmap__((_coconut_left_section(_coconut.operator.add, part)))).__alt__(_coconut_where_power_0).__fmap__(lambda rest: _Float(whole + rest)))))  #294 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_numbers)  #292 (line in Coconut source)
@@ -755,9 +756,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_numbers)  #292 (line in Coconu
 _scientific, _float = _numbers(char("."), char_("e"), char("+").__alt__(char("-")), _decimal)  #307 (line in Coconut source)
 
 #: scientific :: MonadParsec e s m => m Scientific
-#: -- a number, with or without a decimal point and an exponent, as an
-#: --  (exact) decimal.Decimal
-scientific: Parsec[_Decimal] = _scientific  #312 (line in Coconut source)
+#: -- a number, with or without a decimal point and an exponent, and
+#: --  without rounding it
+scientific: Parsec[Scientific] = _scientific  #312 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #312 (line in Coconut source)
 
 #: float :: (MonadParsec e s m, RealFloat a) => m a
@@ -767,7 +768,7 @@ float: Parsec[_Float] = _float  #317 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #317 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", '_Float', '_Decimal', infer_variance=True)  #320 (line in Coconut source)
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", '_Float', 'Scientific', infer_variance=True)  #320 (line in Coconut source)
 
 def signed(spaces: Parsec[T.Any], p: Parsec[_coconut_typevar_N_0]) -> Parsec[_coconut_typevar_N_0]:  #320 (line in Coconut source)
     """

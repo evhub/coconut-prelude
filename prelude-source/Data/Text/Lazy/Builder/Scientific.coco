@@ -1,0 +1,31 @@
+"""
+Data.Text.Lazy.Builder.Scientific (the scientific package): Scientific numbers
+as text, for a Builder.
+"""
+
+from prelude.base.types import Maybe, nothing
+from prelude.Data.Scientific import Scientific, formatScientific
+from prelude.Data.Text.Lazy.Builder import Builder
+from prelude.Data.Text.Lazy.Builder.RealFloat import FPFormat, Generic
+
+
+def scientificBuilder(x: Scientific) -> Builder =
+    """
+    scientificBuilder :: Scientific -> Builder
+    -- as show writes it
+    """
+    formatScientificBuilder(Generic(), nothing, x)
+
+
+def formatScientificBuilder(fmt: FPFormat, decs: Maybe[int], x: Scientific) -> Builder =
+    """
+    formatScientificBuilder :: FPFormat -> Maybe Int -> Scientific -> Builder
+    -- (as formatScientific)
+    """
+    Builder(formatScientific(fmt, decs, x))
+
+
+__all__ = [
+    "scientificBuilder",
+    "formatScientificBuilder",
+]

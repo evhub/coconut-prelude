@@ -115,12 +115,15 @@ unIO(main)
 | `prelude.Data.Bifunctor`, `.Bifoldable`, `.Bitraversable` | `bimap`, `first`, `second`, `bifoldMap`, `bitraverse`, … over `Either`, tuples, and `Const` |
 | `prelude.Data.Foldable`, `.Traversable` | The Foldable and Traversable classes |
 | `prelude.Data.Char`, `.String` | Character classification (with Haskell's semantics), `GeneralCategory`, `digitToInt`, … |
+| `prelude.Data.CaseInsensitive` | Strings that compare and hash regardless of case: `mk`, `original`, `foldedCase` |
 | `prelude.Data.Int`, `.Word` | Fixed-width integers (`Int8`…`Int64`, `Word`, `Word8`…`Word64`) that wrap on overflow |
 | `prelude.Data.Ratio`, `.Complex`, `.Bits` | `approxRational`, `mkPolar`, `.&.`, `.\|.`, `popCount`, `rotate`, … |
+| `prelude.Data.Scientific` | Exact decimal numbers as a coefficient and an exponent (the scientific package), safe with huge exponents such as `1e1000000000`: `toBoundedInteger`, `floatingOrInteger`, `formatScientific`, … |
 | `prelude.Data.IORef`, `.Void`, `.Unique`, `.Proxy` | Mutable references in IO; the uninhabited type; unique identifiers; proxies |
 | `prelude.Data.Ix` | `range_`, `index`, `inRange`, `rangeSize` (including tuple indices) |
 | `prelude.Data.Map`, `.Set`, `.IntMap`, `.IntSet` | Immutable, hashable maps and sets: Coconut `frozendict`s and `frozenset`s; `Data.Map.Merge.Strict` (and `.Lazy`, and `Data.IntMap.Merge`) (and `Data.Map.Merge.Set`, `Data.Set.Merge`) for merging with tactics (`merge`, `mergeA`, `preserveMissing`, `zipWithMatched`, `traverseMissing`, …) |
 | `prelude.Data.HashMap.Strict` (`.Lazy`), `prelude.Data.HashSet` | The unordered-containers API (`lookupDefault`, `alterF`, `compose`, `toMap`, …) on the same `frozendict`s and `frozenset`s |
+| `prelude.Data.MultiSet`, `.IntMultiSet`, `prelude.Data.Bimap` | Immutable sets that count how often each element is in them (the multiset package): `occur`, `insertMany`, `foldOccur`, …; maps that can be looked up in both directions (the bimap package): `lookupR`, `twist`, `tryInsert`, … |
 | `.Strict` and `.Lazy` modules | `Data.Map.Strict`, `Data.IntMap.Strict`, `Control.Monad.State.Strict`, `Control.Monad.Trans.Writer.Strict`, `Data.Text.Lazy`, `Data.ByteString.Lazy`, … (and the `.Lazy` ones) re-export their base modules, since Python is strict |
 | `prelude.Data.Sequence` | `Seq`, a data type with a starred field (`Seq(x, *rest)` matches it), with `viewl`/`viewr`, `index`, `adjust`, `insertAt`, `chunksOf`, … |
 | `prelude.Data.Tree` | Rose trees (`Node`) with Functor/Foldable/Traversable/Monad instances, `foldTree`, `unfoldTree`, `levels`, `drawTree` (all stack-safe) |
@@ -201,6 +204,7 @@ unIO(main)
 | `prelude.Text.ParserCombinators.ReadPrec` | `ReadP` parsers that know their context's precedence: `prec`, `step`, `reset`, `lift`, `readPrec_to_S` |
 | `prelude.Text.Parsec` (`.Char`, `.Combinator`, `.Expr`, `.Token`, `.Language`, `.Perm`, …) | Parsec's committed-choice parser combinators with its error messages (`"name" (line 1, column 3):` / `unexpected "x"` / `expecting digit or ","`): `try_`, `<?>`, `many1`, `sepBy`, `between`, `chainl1`, `manyTill`, `notFollowedBy`, user state, `getPosition`, `buildExpressionParser` for operator tables, and `makeTokenParser` lexers from language definitions (`haskellDef`, `javaStyle`, …); parsers of lists of tokens (`token`, `tokenPrim`), `setInput`, and `permute` for things in any order; `Text.ParserCombinators.Parsec` has Parsec 2's names; stack-safe, with `lazy` for recursive grammars |
 | `prelude.Text.Megaparsec` (`.Char`, `.Char.Lexer`, `.Byte`, `.Byte.Lexer`, `.Byte.Binary`, `.Error`, `.Error.Builder`, `.Debug`) | Parsec's successor (the megaparsec package): error messages that show the line that's wrong, `withRecovery` and `registerParseError` for reporting several errors at once, custom errors, lexers for indentation-sensitive languages (`indentBlock`, `lineFold`), parsers of `str`, `bytes`, or any list of tokens, and `dbg` |
+| `prelude.Data.Attoparsec.Text`, `.ByteString`, `.ByteString.Char8` (and their `.Lazy`), `.Combinator`, `.Types` | Parsers for input that arrives in pieces (the attoparsec package): `parse` gives a `Partial` when it needs more, and `feed` or `parseWith` provides it; `takeWhile1`, `string`, `scan`, `match_`, `double`, … |
 | `prelude.Control.Monad.Combinators` (`.Expr`, `.NonEmpty`), `prelude.Control.Monad.Permutations` | Combinators for any parser, or anything else with `<\|>` (the parser-combinators package): `sepBy`, `between`, `manyTill`, `someTill`, `skipMany`, `makeExprParser` for operator tables, and `runPermutation` |
 | `prelude.System.Mem` (`.Weak`, `.StableName`) | `performGC`; weak pointers with finalizers (`mkWeak`, `deRefWeak`, `addFinalizer`, and `mkWeakIORef`/`mkWeakMVar`/`mkWeakThreadId`); `makeStableName` |
 | `prelude.GHC.Stack`, `.Records`, `.Exts`, `.Float`, `.Conc` | `callStack`/`prettyCallStack`; `getField`; `the`, `sortWith`, `groupWith`; `castDoubleToWord64`, …; `threadStatus`, `labelThread`, … |
@@ -329,6 +333,14 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.11.0
+
+- **Attoparsec** (`Data.Attoparsec`): parsers of text or bytes that arrive in pieces, such as from a socket.
+- **Scientific** (`Data.Scientific`): exact decimal numbers that stay small however large their exponents are. Aeson now keeps every digit of a number that a float can't hold, Csv has fields of them, and an Aeson or Csv number with an enormous exponent can't use up the memory.
+- **Case-insensitive strings** (`Data.CaseInsensitive`), **multisets** (`Data.MultiSet`, `Data.IntMultiSet`), and **bidirectional maps** (`Data.Bimap`).
+- Changed: Megaparsec's `scientific` gives a `Scientific` rather than a `decimal.Decimal`, and an Aeson `Number` can hold one when it has more digits than a float.
+- `read(s, T)` works for any type with a static `__readsPrec__`.
 
 ## Changes in 0.10.0
 

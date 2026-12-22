@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd31995c5
+# __coconut_hash__ = 0xea598e30
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Byte/Lexer.coco by the Coconut compiler; edit that file rather than this one.
@@ -92,13 +92,13 @@ else:  #9 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #9 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #9 (line in Coconut source)
 from builtins import float as _Float  #10 (line in Coconut source)
-from decimal import Decimal as _Decimal  #11 (line in Coconut source)
 
-from prelude.base.types import Just  #13 (line in Coconut source)
-from prelude.base.types import Unit  #13 (line in Coconut source)
-from prelude.Data.Char import isDigit  #14 (line in Coconut source)
-from prelude.Data.Char import isHexDigit  #14 (line in Coconut source)
-from prelude.Data.Char import isOctDigit  #14 (line in Coconut source)
+from prelude.base.types import Just  #12 (line in Coconut source)
+from prelude.base.types import Unit  #12 (line in Coconut source)
+from prelude.Data.Char import isDigit  #13 (line in Coconut source)
+from prelude.Data.Char import isHexDigit  #13 (line in Coconut source)
+from prelude.Data.Char import isOctDigit  #13 (line in Coconut source)
+from prelude.Data.Scientific import Scientific  #14 (line in Coconut source)
 from prelude.Text.Megaparsec import Parsec  #15 (line in Coconut source)
 from prelude.Text.Megaparsec import anySingle  #15 (line in Coconut source)
 from prelude.Text.Megaparsec import asParsec  #15 (line in Coconut source)
@@ -182,8 +182,8 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (l
 _scientific, _float = _numbers(char(46), char_(101), char(43).__alt__(char(45)).__fmap__(chr), _decimal)  #58 (line in Coconut source)
 
 #: scientific :: MonadParsec e s m => m Scientific
-#: -- a number, as a decimal.Decimal
-scientific: Parsec[_Decimal] = _scientific  #62 (line in Coconut source)
+#: -- a number, with or without a decimal point and an exponent
+scientific: Parsec[Scientific] = _scientific  #62 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
 
 #: float :: (MonadParsec e s m, RealFloat a) => m a
@@ -192,7 +192,7 @@ float: Parsec[_Float] = _float  #66 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", '_Float', '_Decimal', infer_variance=True)  #69 (line in Coconut source)
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", '_Float', 'Scientific', infer_variance=True)  #69 (line in Coconut source)
 
 def signed(spaces: Parsec[T.Any], p: Parsec[_coconut_typevar_N_0]) -> Parsec[_coconut_typevar_N_0]:  #69 (line in Coconut source)
     """

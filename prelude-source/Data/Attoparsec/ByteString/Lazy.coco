@@ -1,0 +1,152 @@
+"""
+Data.Attoparsec.ByteString.Lazy (the attoparsec package): the parsers of
+Data.Attoparsec.ByteString, for input that's an iterable of pieces, which are only taken
+from it when they're needed.
+
+    parseOnly(sepBy(takeWhile1((.!=44)), word8(44)), [b"1,2", b"3,4"]) == Right([b"1", b"23", b"4"])
+
+As the whole input is there, a result is never a Partial. The rest of the input
+in it is an iterable of pieces too. (A bytes counts as input that's in one piece.)
+"""
+
+import typing as T
+
+from prelude.Data.Attoparsec.ByteString import (
+    IResult,
+    Fail,
+    Partial,
+    Done,
+    compareResults,
+    eitherResult,
+    match_,
+    maybeResult,
+    parseWith,
+    string,
+    \take,
+    Parser,
+    atEnd,
+    endOfInput,
+    feed,
+    try_,
+    choice,
+    option,
+    many_,
+    many1,
+    many1_,
+    \count,
+    manyTill,
+    manyTill_,
+    sepBy,
+    sepBy_,
+    sepBy1,
+    sepBy1_,
+    skipMany,
+    skipMany1,
+    eitherP,
+    Result,
+    satisfy,
+    satisfyWith,
+    skip,
+    word8,
+    notWord8,
+    anyWord8,
+    peekWord8,
+    peekWord8_,
+    inClass,
+    notInClass,
+    \takeWhile,
+    takeWhile1,
+    takeWhileIncluding,
+    takeTill,
+    skipWhile,
+    \scan,
+    runScanner,
+    takeByteString,
+    takeLazyByteString,
+    getChunk,
+    operator <?>,
+)  # NOQA (re-exported)
+from prelude.base.io import IO, \print
+from prelude.base.types import Either, Unit
+from prelude.Data.Attoparsec.Internal import _parse_pieces
+
+
+def parse(p: Parser[T.Any], s: bytes | bytes$[]) -> IResult =
+    """
+    parse :: Parser a -> LazyByteString -> Result a
+    """
+    _parse_pieces(b"", p, s)
+
+
+def parseOnly[A](p: Parser[A], s: bytes | bytes$[]) -> Either[str, A] =
+    """
+    parseOnly :: Parser a -> LazyByteString -> Either String a
+    """
+    eitherResult(parse(p, s))
+
+
+def parseTest(p: Parser[T.Any], s: bytes | bytes$[]) -> IO[Unit] =
+    """
+    parseTest :: Show a => Parser a -> LazyByteString -> IO ()
+    """
+    print(parse(p, s))
+
+
+__all__ = [
+    "parse",
+    "parseOnly",
+    "parseTest",
+    "IResult",
+    "Fail",
+    "Partial",
+    "Done",
+    "compareResults",
+    "eitherResult",
+    "match_",
+    "maybeResult",
+    "parseWith",
+    "string",
+    "take",
+    "Parser",
+    "atEnd",
+    "endOfInput",
+    "feed",
+    "try_",
+    "choice",
+    "option",
+    "many_",
+    "many1",
+    "many1_",
+    "count",
+    "manyTill",
+    "manyTill_",
+    "sepBy",
+    "sepBy_",
+    "sepBy1",
+    "sepBy1_",
+    "skipMany",
+    "skipMany1",
+    "eitherP",
+    "Result",
+    "satisfy",
+    "satisfyWith",
+    "skip",
+    "word8",
+    "notWord8",
+    "anyWord8",
+    "peekWord8",
+    "peekWord8_",
+    "inClass",
+    "notInClass",
+    "takeWhile",
+    "takeWhile1",
+    "takeWhileIncluding",
+    "takeTill",
+    "skipWhile",
+    "scan",
+    "runScanner",
+    "takeByteString",
+    "takeLazyByteString",
+    "getChunk",
+    (<?>).__name__,
+]

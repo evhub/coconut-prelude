@@ -1,0 +1,620 @@
+"""
+Data.Bimap (the bimap package): maps that can be looked up in both directions,
+as each value belongs to only one key.
+
+    import prelude.Data.Bimap as Bimap
+
+    codes = Bimap.fromList([("a", 1), ("b", 2)])
+    Bimap.lookup("a", codes) == Just(1)
+    Bimap.lookupR(2, codes) == Just("b")
+
+The two sides are the left keys and the right keys, and a function whose name
+ends in R works on the right ones. Inserting a pair deletes any others with
+the same left key or the same right key.
+"""
+
+import typing as T
+
+import prelude.Data.Map as _Map
+from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
+from prelude.base.foldable import foldr as _foldr
+from prelude.base.show import showParen, showString, showsPrec, ShowS
+from prelude.base.types import Maybe, Just, Nothing, error
+
+operator !>
+operator !?>
+
+
+# (type checkers take what a data type iterates over from its fields' types)
+@derive_data_methods
+data Bimap[A, B](left: T.Any, right: T.Any):
+    """
+    data Bimap a b
+    -- a Data.Map in each direction
+    """
+
+    def __iter__(self) -> T.Iterator[(A; B)] = iter(self.left.items())
+
+    def __len__(self) -> int = len(self.left)
+
+    def __getitem__(self, x: T.Any) -> T.Any = self.left[x]
+
+    def __at__(self, x: T.Any) -> B = _found("Left", "!", lookup(x, self))
+
+    def __atMaybe__(self, x: T.Any) -> Maybe[B] = lookup(x, self)
+
+    def __bool__(self) -> bool = bool(self.left)
+
+    def __contains__(self, x: T.Any) -> bool = x in self.left
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` Bimap and self.left == other.left
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.left)
+
+    def __lt__(self, other: T.Any) -> bool = toList(self) < toList(other)
+
+    def __le__(self, other: T.Any) -> bool = toList(self) <= toList(other)
+
+    def __gt__(self, other: T.Any) -> bool = toList(self) > toList(other)
+
+    def __ge__(self, other: T.Any) -> bool = toList(self) >= toList(other)
+
+    def __repr__(self) -> str = f"fromList({toList(self)!r})"
+
+    def __showsPrec__(self, d: int) -> ShowS =
+        showParen(d > 10, showsPrec(11, toList(self)) ..> showString("fromList "))
+
+
+#: empty :: Bimap a b
+empty: Bimap[T.Any, T.Any] = Bimap(fd{}, fd{})
+
+
+def twist[A, B](bi: Bimap[A, B]) -> Bimap[B, A] =
+    """
+    twist :: Bimap a b -> Bimap b a
+    -- swaps the two sides
+    """
+    Bimap(bi.right, bi.left)
+
+
+def twisted[A, B, C, D](func: Bimap[A, B] -> Bimap[C, D]) -> Bimap[B, A] -> Bimap[D, C] =
+    """
+    twisted :: (Bimap a b -> Bimap a b) -> Bimap b a -> Bimap b a
+    -- makes a function work on the other sides
+    """
+    twist ..> func ..> twist
+
+
+# Querying:
+
+
+def null(bi: Bimap[T.Any, T.Any]) -> bool =
+    """
+    null :: Bimap a b -> Bool
+    """
+    not bi
+
+
+def size(bi: Bimap[T.Any, T.Any]) -> int =
+    """
+    size :: Bimap a b -> Int
+    """
+    len(bi)
+
+
+def member(x: T.Any, bi: Bimap[T.Any, T.Any]) -> bool =
+    """
+    member :: (Ord a, Ord b) => a -> Bimap a b -> Bool
+    """
+    x in bi.left
+
+
+def memberR(y: T.Any, bi: Bimap[T.Any, T.Any]) -> bool =
+    """
+    memberR :: (Ord a, Ord b) => b -> Bimap a b -> Bool
+    """
+    y in bi.right
+
+
+def notMember(x: T.Any, bi: Bimap[T.Any, T.Any]) -> bool =
+    """
+    notMember :: (Ord a, Ord b) => a -> Bimap a b -> Bool
+    """
+    x not in bi.left
+
+
+def notMemberR(y: T.Any, bi: Bimap[T.Any, T.Any]) -> bool =
+    """
+    notMemberR :: (Ord a, Ord b) => b -> Bimap a b -> Bool
+    """
+    y not in bi.right
+
+
+def pairMember(pair: (T.Any; T.Any), bi: Bimap[T.Any, T.Any]) -> bool =
+    """
+    pairMember :: (Ord a, Ord b) => (a, b) -> Bimap a b -> Bool
+    -- whether the two keys belong to each other
+    """
+    lookup(pair[0], bi) == Just(pair[1])
+
+
+def pairNotMember(pair: (T.Any; T.Any), bi: Bimap[T.Any, T.Any]) -> bool =
+    """
+    pairNotMember :: (Ord a, Ord b) => (a, b) -> Bimap a b -> Bool
+    """
+    not pairMember(pair, bi)
+
+
+def lookup[B](x: T.Any, bi: Bimap[T.Any, B]) -> Maybe[B] =
+    """
+    lookup :: (Ord a, Ord b) => a -> Bimap a b -> Maybe b
+    -- (in any MonadThrow in Haskell)
+    """
+    _Map.lookup(x, bi.left)
+
+
+def lookupR[A](y: T.Any, bi: Bimap[A, T.Any]) -> Maybe[A] =
+    """
+    lookupR :: (Ord a, Ord b) => b -> Bimap a b -> Maybe a
+    """
+    _Map.lookup(y, bi.right)
+
+
+case def _found:
+    type(side: str, op: str, key: Maybe[T.Any]) -> T.Any
+    case(_, _, Just(key)) = key
+    case(side, op, Nothing()) = error(f"Data.Bimap.({op}): {side} key not found")
+
+
+def (bi: Bimap[T.Any, T.Any]) !> (y: T.Any) =
+    """
+    (!>) :: (Ord a, Ord b) => Bimap a b -> b -> a
+    -- the left key for y; raises an ErrorCall if there isn't one
+    """
+    _found("Right", "!>", lookupR(y, bi))
+
+
+def (bi: Bimap[T.Any, T.Any]) !?> (y: T.Any) =
+    """
+    (!?>) :: (Ord a, Ord b) => Bimap a b -> b -> Maybe a
+    """
+    lookupR(y, bi)
+
+
+# Inserting and deleting:
+
+
+def singleton[A, B](x: A, y: B) -> Bimap[A, B] =
+    """
+    singleton :: a -> b -> Bimap a b
+    """
+    Bimap(fd{x: y}, fd{y: x})
+
+
+def insert[A, B](x: A, y: B, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    insert :: (Ord a, Ord b) => a -> b -> Bimap a b -> Bimap a b
+    -- deletes any pairs that x or y was in
+    """
+    (
+        bi
+        |> delete$(x)
+        |> deleteR$(y)
+        |> _added$(x, y)
+    )
+
+
+def _added(x: T.Any, y: T.Any, bi: Bimap) -> Bimap =
+    Bimap(_Map.insert(x, y, bi.left), _Map.insert(y, x, bi.right))
+
+
+def tryInsert[A, B](x: A, y: B, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    tryInsert :: (Ord a, Ord b) => a -> b -> Bimap a b -> Bimap a b
+    -- does nothing if x or y is there already
+    """
+    bi if x in bi.left or y in bi.right else _added(x, y, bi)
+
+
+def delete[A, B](x: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    delete :: (Ord a, Ord b) => a -> Bimap a b -> Bimap a b
+    -- deletes a left key, and the right key that belongs to it
+    """
+    Bimap(_Map.delete(x, bi.left), _Map.delete(bi.left[x], bi.right)) if x in bi.left else bi
+
+
+def deleteR[A, B](y: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    deleteR :: (Ord a, Ord b) => b -> Bimap a b -> Bimap a b
+    """
+    bi |> twisted(delete$(y))
+
+
+def adjust[A, B](func: B -> B, x: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    adjust :: (Ord a, Ord b) => (b -> b) -> a -> Bimap a b -> Bimap a b
+    -- changes the right key that belongs to x
+    """
+    update(func ..> Just, x, bi)
+
+
+def adjustR[A, B](func: A -> A, y: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    adjustR :: (Ord a, Ord b) => (a -> a) -> b -> Bimap a b -> Bimap a b
+    """
+    bi |> twisted(adjust$(func, y))
+
+
+def adjustWithKey[A, B](func: (A, B) -> B, x: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    adjustWithKey :: (Ord a, Ord b) => (a -> b -> b) -> a -> Bimap a b -> Bimap a b
+    """
+    adjust(func$(x), x, bi)
+
+
+def adjustWithKeyR[A, B](func: (B, A) -> A, y: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    adjustWithKeyR :: (Ord a, Ord b) => (b -> a -> a) -> b -> Bimap a b -> Bimap a b
+    """
+    bi |> twisted(adjustWithKey$(func, y))
+
+
+case def update[A, B]:
+    """
+    update :: (Ord a, Ord b) => (b -> Maybe b) -> a -> Bimap a b -> Bimap a b
+    -- changes the right key that belongs to x, or deletes the pair if func
+    --  gives Nothing
+    """
+    type(func: B -> Maybe[B], x: T.Any, bi: Bimap[A, B]) -> Bimap[A, B]
+    case(func, x, bi if x in bi.left) = match func(bi.left[x]):
+        case Just(y) = insert(x, y, bi)
+        case Nothing() = delete(x, bi)
+    case(_, _, bi) = bi
+
+
+def updateR[A, B](func: A -> Maybe[A], y: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    updateR :: (Ord a, Ord b) => (a -> Maybe a) -> b -> Bimap a b -> Bimap a b
+    """
+    bi |> twisted(update$(func, y))
+
+
+def updateWithKey[A, B](func: (A, B) -> Maybe[B], x: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    updateWithKey :: (Ord a, Ord b) => (a -> b -> Maybe b) -> a -> Bimap a b -> Bimap a b
+    """
+    update(func$(x), x, bi)
+
+
+def updateWithKeyR[A, B](func: (B, A) -> Maybe[A], y: T.Any, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    updateWithKeyR :: (Ord a, Ord b) => (b -> a -> Maybe a) -> b -> Bimap a b -> Bimap a b
+    """
+    bi |> twisted(updateWithKey$(func, y))
+
+
+# The smallest and largest keys:
+
+
+def _nonempty[A, B](name: str, bi: Bimap[A, B]) -> T.Mapping[A, B] =
+    bi.left if bi else error(f"Data.Bimap.{name}: empty bimap")
+
+
+def findMin[A, B](bi: Bimap[A, B]) -> (A; B) =
+    """
+    findMin :: Bimap a b -> (a, b)
+    -- the pair with the smallest left key
+    """
+    _Map.findMin(_nonempty("findMin", bi))
+
+
+def findMinR[A, B](bi: Bimap[A, B]) -> (B; A) =
+    """
+    findMinR :: Bimap a b -> (b, a)
+    -- the pair with the smallest right key, with that first
+    """
+    findMin(twist(bi))
+
+
+def findMax[A, B](bi: Bimap[A, B]) -> (A; B) =
+    """
+    findMax :: Bimap a b -> (a, b)
+    """
+    _Map.findMax(_nonempty("findMax", bi))
+
+
+def findMaxR[A, B](bi: Bimap[A, B]) -> (B; A) =
+    """
+    findMaxR :: Bimap a b -> (b, a)
+    """
+    findMax(twist(bi))
+
+
+def deleteFindMin[A, B](bi: Bimap[A, B]) -> ((A; B); Bimap[A, B]) =
+    """
+    deleteFindMin :: Bimap a b -> ((a, b), Bimap a b)
+    """
+    (found, delete(found[0], bi)) where:
+        found = findMin(bi)
+
+
+def deleteFindMinR[A, B](bi: Bimap[A, B]) -> ((B; A); Bimap[A, B]) =
+    """
+    deleteFindMinR :: Bimap a b -> ((b, a), Bimap a b)
+    """
+    (found, deleteR(found[0], bi)) where:
+        found = findMinR(bi)
+
+
+def deleteFindMax[A, B](bi: Bimap[A, B]) -> ((A; B); Bimap[A, B]) =
+    """
+    deleteFindMax :: Bimap a b -> ((a, b), Bimap a b)
+    """
+    (found, delete(found[0], bi)) where:
+        found = findMax(bi)
+
+
+def deleteFindMaxR[A, B](bi: Bimap[A, B]) -> ((B; A); Bimap[A, B]) =
+    """
+    deleteFindMaxR :: Bimap a b -> ((b, a), Bimap a b)
+    """
+    (found, deleteR(found[0], bi)) where:
+        found = findMaxR(bi)
+
+
+def deleteMin[A, B](bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    deleteMin :: Bimap a b -> Bimap a b
+    """
+    deleteFindMin(bi)[1]
+
+
+def deleteMinR[A, B](bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    deleteMinR :: Bimap a b -> Bimap a b
+    """
+    deleteFindMinR(bi)[1]
+
+
+def deleteMax[A, B](bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    deleteMax :: Bimap a b -> Bimap a b
+    """
+    deleteFindMax(bi)[1]
+
+
+def deleteMaxR[A, B](bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    deleteMaxR :: Bimap a b -> Bimap a b
+    """
+    deleteFindMaxR(bi)[1]
+
+
+# Filtering, mapping, and folding:
+
+
+def \filter[A, B](pred: (A, B) -> bool, bi: Bimap[A, B]) -> Bimap[A, B] =
+    """
+    filter :: (a -> b -> Bool) -> Bimap a b -> Bimap a b
+    """
+    _from_unique(pair for pair in bi.left.items() if pred(*pair))
+
+
+def _from_unique(pairs: (T.Any; T.Any)$[]) -> Bimap =
+    """fromList, for pairs with all different keys on both sides."""
+    Bimap(_Map.fromList(items), _Map.fromList((y, x) for x, y in items)) where:
+        items = list(pairs)
+
+
+def partition[A, B](pred: (A, B) -> bool, bi: Bimap[A, B]) -> (Bimap[A, B]; Bimap[A, B]) =
+    """
+    partition :: (a -> b -> Bool) -> Bimap a b -> (Bimap a b, Bimap a b)
+    """
+    (filter(pred, bi), filter((x, y) => not pred(x, y), bi))
+
+
+def \map[A, B, C](func: A -> C, bi: Bimap[A, B]) -> Bimap[C, B] =
+    """
+    map :: Ord c => (a -> c) -> Bimap a b -> Bimap c b
+    -- over the left keys (if func makes two of them the same, the pair of the
+    --  larger one stays; in Haskell, the result is then invalid)
+    """
+    fromList((func(x), y) for x, y in bi.left.items())
+
+
+def mapR[A, B, C](func: B -> C, bi: Bimap[A, B]) -> Bimap[A, C] =
+    """
+    mapR :: Ord c => (b -> c) -> Bimap a b -> Bimap a c
+    -- over the right keys
+    """
+    bi |> twisted(\map$(func))
+
+
+#: mapMonotonic :: (a -> c) -> Bimap a b -> Bimap c b
+mapMonotonic = \map
+#: mapMonotonicR :: (b -> c) -> Bimap a b -> Bimap a c
+mapMonotonicR = mapR
+
+
+def fold[A, B, C](func: (A, B, C) -> C, z: C, bi: Bimap[A, B]) -> C =
+    """
+    fold :: (a -> b -> c -> c) -> c -> Bimap a b -> c
+    -- a right fold over the pairs, in order of the left keys
+    """
+    _foldr((pair, acc) => func(*pair, acc), z, toList(bi))
+
+
+# Conversions:
+
+
+def fromList[A, B](pairs: (A; B)$[]) -> Bimap[A, B] =
+    """
+    fromList :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
+    -- a pair replaces any earlier ones that share a key with it
+    """
+    _from_list((bi, pair) => insert(*pair, bi), list(pairs))
+
+
+def _from_list(step: (Bimap, (T.Any; T.Any)) -> Bimap, pairs: T.List[(T.Any; T.Any)]) -> Bimap =
+    """Inserts the pairs one by one, but only if some of them share a key, as that takes quadratic time."""
+    _from_unique(pairs) if len(set(lefts)) == len(pairs) == len(set(rights)) else reduce(step, pairs, empty) where:
+        lefts = [x for x, _ in pairs]
+        rights = [y for _, y in pairs]
+
+
+def fromAList[A, B](pairs: (A; B)$[]) -> Bimap[A, B] =
+    """
+    fromAList :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
+    -- fromList, but the earlier pairs stay
+    """
+    _from_list((bi, pair) => tryInsert(*pair, bi), list(pairs))
+
+
+def fromAscPairList[A, B](pairs: (A; B)$[]) -> Bimap[A, B] =
+    """
+    fromAscPairList :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
+    -- raises an ErrorCall unless both sides are in strictly ascending order
+    """
+    fromAscPairListUnchecked(items) if ascending else error(
+        "Data.Bimap.fromAscPairList: list not correctly ascending"
+    ) where:
+        items: T.List[T.Any] = list(pairs)
+        ascending = all(x1 < x2 and y1 < y2 for (x1, y1), (x2, y2) in zip(items, items[1:]))
+
+
+def fromAscPairListUnchecked[A, B](pairs: (A; B)$[]) -> Bimap[A, B] =
+    """
+    fromAscPairListUnchecked :: (Ord a, Ord b) => [(a, b)] -> Bimap a b
+    """
+    _from_unique(pairs)
+
+
+def toList[A, B](bi: Bimap[A, B]) -> T.List[(A; B)] =
+    """
+    toList :: Bimap a b -> [(a, b)]
+    -- in order of the left keys
+    """
+    _Map.toList(bi.left)
+
+
+toAscList = toList
+assocs = toList
+
+
+def toAscListR[A, B](bi: Bimap[A, B]) -> T.List[(B; A)] =
+    """
+    toAscListR :: Bimap a b -> [(b, a)]
+    -- in order of the right keys, with those first
+    """
+    _Map.toList(bi.right)
+
+
+def keys[A](bi: Bimap[A, T.Any]) -> T.List[A] =
+    """
+    keys :: Bimap a b -> [a]
+    """
+    _Map.keys(bi.left)
+
+
+def keysR[B](bi: Bimap[T.Any, B]) -> T.List[B] =
+    """
+    keysR :: Bimap a b -> [b]
+    """
+    _Map.keys(bi.right)
+
+
+elems = keysR
+
+
+def toMap[A, B](bi: Bimap[A, B]) -> T.Mapping[A, B] =
+    """
+    toMap :: Bimap a b -> Map a b
+    """
+    bi.left
+
+
+def toMapR[A, B](bi: Bimap[A, B]) -> T.Mapping[B, A] =
+    """
+    toMapR :: Bimap a b -> Map b a
+    """
+    bi.right
+
+
+def valid(bi: Bimap[T.Any, T.Any]) -> bool =
+    """
+    valid :: (Ord a, Ord b) => Bimap a b -> Bool
+    -- whether the two sides agree, as they always do unless
+    --  fromAscPairListUnchecked was given something else
+    """
+    _Map.valid(bi.left) and _Map.valid(bi.right) and bi.left == fd{x: y for y, x in bi.right.items()}
+
+
+__all__ = [
+    "Bimap",
+    "empty",
+    "twist",
+    "twisted",
+    "null",
+    "size",
+    "member",
+    "memberR",
+    "notMember",
+    "notMemberR",
+    "pairMember",
+    "pairNotMember",
+    "lookup",
+    "lookupR",
+    "singleton",
+    "insert",
+    "tryInsert",
+    "delete",
+    "deleteR",
+    "adjust",
+    "adjustR",
+    "adjustWithKey",
+    "adjustWithKeyR",
+    "update",
+    "updateR",
+    "updateWithKey",
+    "updateWithKeyR",
+    "findMin",
+    "findMinR",
+    "findMax",
+    "findMaxR",
+    "deleteFindMin",
+    "deleteFindMinR",
+    "deleteFindMax",
+    "deleteFindMaxR",
+    "deleteMin",
+    "deleteMinR",
+    "deleteMax",
+    "deleteMaxR",
+    "filter",
+    "partition",
+    "map",
+    "mapR",
+    "mapMonotonic",
+    "mapMonotonicR",
+    "fold",
+    "fromList",
+    "fromAList",
+    "fromAscPairList",
+    "fromAscPairListUnchecked",
+    "toList",
+    "toAscList",
+    "assocs",
+    "toAscListR",
+    "keys",
+    "keysR",
+    "elems",
+    "toMap",
+    "toMapR",
+    "valid",
+    (!).__name__,
+    (!?).__name__,
+    (!>).__name__,
+    (!?>).__name__,
+]

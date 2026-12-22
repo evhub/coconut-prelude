@@ -1,0 +1,597 @@
+"""
+Data.MultiSet (the multiset package): sets that count how many times each
+element occurs.
+
+    import prelude.Data.MultiSet as MultiSet
+
+    letters = MultiSet.fromList("mississippi")
+    MultiSet.occur("s", letters) == 4
+    MultiSet.toOccurList(letters) == [("i", 4), ("m", 1), ("p", 2), ("s", 4)]
+    toList(MultiSet.fromList([2, 1, 2])) == [1, 2, 2]
+
+A MultiSet is immutable and hashable, unlike Coconut's multiset, so it can be
+an element of a Set or of another MultiSet. To convert between the two, use
+fromMap(m{1, 1, 2}) and multiset(toMap(ms)). As a Foldable, a MultiSet has each
+element as many times as it occurs, and as a Monoid, (<>) adds up the
+occurrences.
+"""
+
+import typing as T
+
+import prelude.Data.Map as _Map
+from prelude.base.foldable import foldr as _foldr
+from prelude.base.show import showParen, showString, showsPrec, ShowS
+from prelude.base.types import Maybe, Just, nothing, Either, Left, Right, error, maybe
+
+
+#: how many times something occurs
+type Occur = int
+
+
+# (type checkers take what a data type iterates over from its fields' types)
+@derive_data_methods
+data MultiSet[A](occurs: T.Any):
+    """
+    data MultiSet a
+    -- a Data.Map of how many times each element occurs
+    """
+
+    def __iter__(self) -> T.Iterator[A] = (x for x, n in self.occurs.items() for _ in range(n))
+
+    def __len__(self) -> int = sum(self.occurs.values())
+
+    def __getitem__(self, i: T.Any) -> T.Any = list(self)[i]
+
+    def __bool__(self) -> bool = bool(self.occurs)
+
+    def __contains__(self, x: T.Any) -> bool = x in self.occurs
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` MultiSet and self.occurs == other.occurs
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.occurs)
+
+    # (as in Haskell, these compare the occurrences in order; isSubsetOf is
+    #  the comparison that Python's sets use < for)
+
+    def __lt__(self, other: T.Any) -> bool = toOccurList(self) < toOccurList(other)
+
+    def __le__(self, other: T.Any) -> bool = toOccurList(self) <= toOccurList(other)
+
+    def __gt__(self, other: T.Any) -> bool = toOccurList(self) > toOccurList(other)
+
+    def __ge__(self, other: T.Any) -> bool = toOccurList(self) >= toOccurList(other)
+
+    def __repr__(self) -> str = f"fromOccurList({toOccurList(self)!r})"
+
+    def __showsPrec__(self, d: int) -> ShowS =
+        showParen(d > 10, showsPrec(11, toOccurList(self)) ..> showString("fromOccurList "))
+
+    def __toList__(self) -> T.List[A] = list(self)
+
+    def __mappend__(self, other: MultiSet[A]) -> MultiSet[A] = union(self, other)
+
+    @staticmethod
+    def __mempty__() -> MultiSet[T.Any] = empty
+
+
+#: empty :: MultiSet a
+empty: MultiSet[T.Any] = MultiSet(fd{})
+
+
+# Querying:
+
+
+def null(ms: MultiSet[T.Any]) -> bool =
+    """
+    null :: MultiSet a -> Bool
+    """
+    not ms.occurs
+
+
+def size(ms: MultiSet[T.Any]) -> int =
+    """
+    size :: MultiSet a -> Occur
+    -- counting every occurrence
+    """
+    len(ms)
+
+
+def distinctSize(ms: MultiSet[T.Any]) -> int =
+    """
+    distinctSize :: MultiSet a -> Occur
+    -- the number of different elements
+    """
+    len(ms.occurs)
+
+
+def member(x: T.Any, ms: MultiSet[T.Any]) -> bool =
+    """
+    member :: Ord a => a -> MultiSet a -> Bool
+    """
+    x in ms
+
+
+def notMember(x: T.Any, ms: MultiSet[T.Any]) -> bool =
+    """
+    notMember :: Ord a => a -> MultiSet a -> Bool
+    """
+    x not in ms
+
+
+def occur(x: T.Any, ms: MultiSet[T.Any]) -> int =
+    """
+    occur :: Ord a => a -> MultiSet a -> Occur
+    -- how many times x occurs, which is 0 if it isn't there
+    """
+    ms.occurs.get(x, 0)
+
+
+def isSubsetOf(ms1: MultiSet[T.Any], ms2: MultiSet[T.Any]) -> bool =
+    """
+    isSubsetOf :: Ord a => MultiSet a -> MultiSet a -> Bool
+    -- whether everything in ms1 occurs at least as many times in ms2
+    """
+    _Map.isSubmapOfBy((<=), ms1.occurs, ms2.occurs)
+
+
+def isProperSubsetOf(ms1: MultiSet[T.Any], ms2: MultiSet[T.Any]) -> bool =
+    """
+    isProperSubsetOf :: Ord a => MultiSet a -> MultiSet a -> Bool
+    -- isSubsetOf for two MultiSets that aren't equal
+    """
+    ms1 != ms2 and ms1 `isSubsetOf` ms2
+
+
+# Changing:
+
+
+def singleton[A](x: A) -> MultiSet[A] =
+    """
+    singleton :: a -> MultiSet a
+    """
+    MultiSet(fd{x: 1})
+
+
+def insert[A](x: A, ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    insert :: Ord a => a -> MultiSet a -> MultiSet a
+    """
+    insertMany(x, 1, ms)
+
+
+def insertMany[A](x: A, n: int, ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    insertMany :: Ord a => a -> Occur -> MultiSet a -> MultiSet a
+    -- inserts x n times, or deletes it -n times if n is negative
+    """
+    MultiSet(_Map.alter(old => _positive(maybe(0, ident, old) + n), x, ms.occurs))
+
+
+def _positive(n: int) -> Maybe[int] = Just(n) if n > 0 else nothing
+
+
+def delete[A](x: T.Any, ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    delete :: Ord a => a -> MultiSet a -> MultiSet a
+    -- deletes one occurrence of x, if there is one
+    """
+    deleteMany(x, 1, ms)
+
+
+def deleteMany[A](x: T.Any, n: int, ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    deleteMany :: Ord a => a -> Occur -> MultiSet a -> MultiSet a
+    -- deletes up to n occurrences of x
+    """
+    insertMany(x, -n, ms)
+
+
+def deleteAll[A](x: T.Any, ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    deleteAll :: Ord a => a -> MultiSet a -> MultiSet a
+    -- deletes every occurrence of x
+    """
+    MultiSet(_Map.delete(x, ms.occurs))
+
+
+# Combining:
+
+
+def union[A](ms1: MultiSet[A], ms2: MultiSet[A]) -> MultiSet[A] =
+    """
+    union :: Ord a => MultiSet a -> MultiSet a -> MultiSet a
+    -- adds up the occurrences: something in ms1 and in ms2 is there twice
+    """
+    MultiSet(_Map.unionWith((+), ms1.occurs, ms2.occurs))
+
+
+def unions[A](mss: MultiSet[A]$[]) -> MultiSet[A] =
+    """
+    unions :: Ord a => [MultiSet a] -> MultiSet a
+    """
+    fromOccurList(item for ms in mss for item in ms.occurs.items())
+
+
+def maxUnion[A](ms1: MultiSet[A], ms2: MultiSet[A]) -> MultiSet[A] =
+    """
+    maxUnion :: Ord a => MultiSet a -> MultiSet a -> MultiSet a
+    -- each element as many times as in the one where it occurs the most
+    """
+    MultiSet(_Map.unionWith(max, ms1.occurs, ms2.occurs))
+
+
+def difference[A](ms1: MultiSet[A], ms2: MultiSet[T.Any]) -> MultiSet[A] =
+    """
+    difference :: Ord a => MultiSet a -> MultiSet a -> MultiSet a
+    -- deletes each occurrence in ms2 from ms1 (\\\\ can't be a Coconut operator)
+    """
+    MultiSet(_Map.differenceWith((n, m) => _positive(n - m), ms1.occurs, ms2.occurs))
+
+
+def intersection[A](ms1: MultiSet[A], ms2: MultiSet[T.Any]) -> MultiSet[A] =
+    """
+    intersection :: Ord a => MultiSet a -> MultiSet a -> MultiSet a
+    -- each element as many times as in the one where it occurs the least
+    """
+    MultiSet(_Map.intersectionWith(min, ms1.occurs, ms2.occurs))
+
+
+# Filtering:
+
+
+def \filter[A](pred: A -> bool, ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    filter :: (a -> Bool) -> MultiSet a -> MultiSet a
+    """
+    MultiSet(_Map.filterKeys(pred, ms.occurs))
+
+
+def partition[A](pred: A -> bool, ms: MultiSet[A]) -> (MultiSet[A]; MultiSet[A]) =
+    """
+    partition :: (a -> Bool) -> MultiSet a -> (MultiSet a, MultiSet a)
+    """
+    (filter(pred, ms), filter(pred ..> (not), ms))
+
+
+def split[A](x: T.Any, ms: MultiSet[A]) -> (MultiSet[A]; MultiSet[A]) =
+    """
+    split :: Ord a => a -> MultiSet a -> (MultiSet a, MultiSet a)
+    -- the elements less than x, and the elements greater than x
+    """
+    (less, greater) where:
+        less, _, greater = splitOccur(x, ms)
+
+
+def splitOccur[A](x: T.Any, ms: MultiSet[A]) -> (MultiSet[A]; int; MultiSet[A]) =
+    """
+    splitOccur :: Ord a => a -> MultiSet a -> (MultiSet a, Occur, MultiSet a)
+    -- split, with how many times x occurs
+    """
+    (MultiSet(less), occur(x, ms), MultiSet(greater)) where:
+        less, greater = _Map.split(x, ms.occurs)
+
+
+# Mapping (each of these calls func once for each different element):
+
+
+def \map[A, B](func: A -> B, ms: MultiSet[A]) -> MultiSet[B] =
+    """
+    map :: Ord b => (a -> b) -> MultiSet a -> MultiSet b
+    """
+    fromOccurList((func(x), n) for x, n in ms.occurs.items())
+
+
+#: mapMonotonic :: (a -> b) -> MultiSet a -> MultiSet b
+mapMonotonic = \map
+
+
+def mapMaybe[A, B](func: A -> Maybe[B], ms: MultiSet[A]) -> MultiSet[B] =
+    """
+    mapMaybe :: Ord b => (a -> Maybe b) -> MultiSet a -> MultiSet b
+    """
+    fromOccurList((y.x, n) for x, n in ms.occurs.items() for y in (func(x),) if y `isinstance` Just)
+
+
+def mapEither[A, B, C](func: A -> Either[B, C], ms: MultiSet[A]) -> (MultiSet[B]; MultiSet[C]) =
+    """
+    mapEither :: (Ord b, Ord c) => (a -> Either b c) -> MultiSet a -> (MultiSet b, MultiSet c)
+    """
+    (
+        fromOccurList((y.x, n) for y, n in results if y `isinstance` Left),
+        fromOccurList((y.x, n) for y, n in results if y `isinstance` Right),
+    ) where:
+        results = [(func(x), n) for x, n in ms.occurs.items()]
+
+
+def concatMap[A, B](func: A -> B$[], ms: MultiSet[A]) -> MultiSet[B] =
+    """
+    concatMap :: Ord b => (a -> [b]) -> MultiSet a -> MultiSet b
+    """
+    fromOccurList((y, n) for x, n in ms.occurs.items() for y in func(x))
+
+
+def unionsMap[A, B](func: A -> MultiSet[B], ms: MultiSet[A]) -> MultiSet[B] =
+    """
+    unionsMap :: Ord b => (a -> MultiSet b) -> MultiSet a -> MultiSet b
+    """
+    fromOccurList((y, n * m) for x, n in ms.occurs.items() for y, m in func(x).occurs.items())
+
+
+def bind[A, B](ms: MultiSet[A], func: A -> MultiSet[B]) -> MultiSet[B] =
+    """
+    bind :: Ord b => MultiSet a -> (a -> MultiSet b) -> MultiSet b
+    -- (it can't be a Monad in Haskell, as b has to be an Ord)
+    """
+    unionsMap(func, ms)
+
+
+def \join[A](mss: MultiSet[MultiSet[A]]) -> MultiSet[A] =
+    """
+    join :: Ord a => MultiSet (MultiSet a) -> MultiSet a
+    """
+    unionsMap(ident, mss)
+
+
+# Folding:
+
+
+def fold[A, B](func: (A, B) -> B, z: B, ms: MultiSet[A]) -> B =
+    """
+    fold :: (a -> b -> b) -> b -> MultiSet a -> b
+    -- a right fold over every occurrence
+    """
+    _foldr(func, z, list(ms))
+
+
+def foldOccur[A, B](func: (A, int, B) -> B, z: B, ms: MultiSet[A]) -> B =
+    """
+    foldOccur :: (a -> Occur -> b -> b) -> b -> MultiSet a -> b
+    -- a right fold over the different elements
+    """
+    _Map.foldrWithKey(func, z, ms.occurs)
+
+
+# The smallest and largest elements:
+
+
+def findMin[A](ms: MultiSet[A]) -> A =
+    """
+    findMin :: MultiSet a -> a
+    """
+    _Map.findMin(ms.occurs)[0] if ms else error("MultiSet.findMin: empty multiset has no minimal element")
+
+
+def findMax[A](ms: MultiSet[A]) -> A =
+    """
+    findMax :: MultiSet a -> a
+    """
+    _Map.findMax(ms.occurs)[0] if ms else error("MultiSet.findMax: empty multiset has no maximal element")
+
+
+def deleteMin[A](ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    deleteMin :: MultiSet a -> MultiSet a
+    -- deletes one occurrence of the smallest element
+    """
+    delete(findMin(ms), ms) if ms else ms
+
+
+def deleteMax[A](ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    deleteMax :: MultiSet a -> MultiSet a
+    """
+    delete(findMax(ms), ms) if ms else ms
+
+
+def deleteMinAll[A](ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    deleteMinAll :: MultiSet a -> MultiSet a
+    -- deletes every occurrence of the smallest element
+    """
+    MultiSet(_Map.deleteMin(ms.occurs))
+
+
+def deleteMaxAll[A](ms: MultiSet[A]) -> MultiSet[A] =
+    """
+    deleteMaxAll :: MultiSet a -> MultiSet a
+    """
+    MultiSet(_Map.deleteMax(ms.occurs))
+
+
+def deleteFindMin[A](ms: MultiSet[A]) -> (A; MultiSet[A]) =
+    """
+    deleteFindMin :: MultiSet a -> (a, MultiSet a)
+    """
+    (findMin(ms), deleteMin(ms))
+
+
+def deleteFindMax[A](ms: MultiSet[A]) -> (A; MultiSet[A]) =
+    """
+    deleteFindMax :: MultiSet a -> (a, MultiSet a)
+    """
+    (findMax(ms), deleteMax(ms))
+
+
+def minView[A](ms: MultiSet[A]) -> Maybe[(A; MultiSet[A])] =
+    """
+    minView :: MultiSet a -> Maybe (a, MultiSet a)
+    """
+    Just(deleteFindMin(ms)) if ms else nothing
+
+
+def maxView[A](ms: MultiSet[A]) -> Maybe[(A; MultiSet[A])] =
+    """
+    maxView :: MultiSet a -> Maybe (a, MultiSet a)
+    """
+    Just(deleteFindMax(ms)) if ms else nothing
+
+
+# Conversions:
+
+
+def toList[A](ms: MultiSet[A]) -> T.List[A] =
+    """
+    toList :: MultiSet a -> [a]
+    -- every occurrence, in ascending order
+    """
+    list(ms)
+
+
+toAscList = toList
+elems = toList
+
+
+def distinctElems[A](ms: MultiSet[A]) -> T.List[A] =
+    """
+    distinctElems :: MultiSet a -> [a]
+    """
+    _Map.keys(ms.occurs)
+
+
+def fromList[A](xs: A$[]) -> MultiSet[A] =
+    """
+    fromList :: Ord a => [a] -> MultiSet a
+    """
+    fromOccurList((x, 1) for x in xs)
+
+
+fromAscList = fromList
+fromDistinctAscList = fromList
+
+
+def toOccurList[A](ms: MultiSet[A]) -> T.List[(A; int)] =
+    """
+    toOccurList :: MultiSet a -> [(a, Occur)]
+    """
+    _Map.toList(ms.occurs)
+
+
+toAscOccurList = toOccurList
+
+
+def fromOccurList[A](items: (A; int)$[]) -> MultiSet[A] =
+    """
+    fromOccurList :: Ord a => [(a, Occur)] -> MultiSet a
+    -- (the occurrences of an element that's there more than once add up)
+    """
+    MultiSet(_Map.fromListWith((+), items))
+
+
+fromAscOccurList = fromOccurList
+fromDistinctAscOccurList = fromOccurList
+
+
+def toMap[A](ms: MultiSet[A]) -> T.Mapping[A, int] =
+    """
+    toMap :: MultiSet a -> Map a Occur
+    """
+    ms.occurs
+
+
+def fromMap[A](m: T.Mapping[A, int]) -> MultiSet[A] =
+    """
+    fromMap :: Map a Occur -> MultiSet a
+    -- from any mapping, which includes Coconut's multisets
+    """
+    fromOccurList((x, n) for x, n in m.items() if n > 0)
+
+
+def fromOccurMap[A](m: T.Mapping[A, int]) -> MultiSet[A] =
+    """
+    fromOccurMap :: Map a Occur -> MultiSet a
+    -- for a Data.Map that's known to have no occurrences less than 1
+    """
+    MultiSet(m)
+
+
+def toSet[A](ms: MultiSet[A]) -> T.FrozenSet[A] =
+    """
+    toSet :: MultiSet a -> Set a
+    """
+    _Map.keysSet(ms.occurs)
+
+
+def fromSet[A](xs: T.AbstractSet[A]) -> MultiSet[A] =
+    """
+    fromSet :: Set a -> MultiSet a
+    """
+    fromList(xs)
+
+
+def valid(ms: MultiSet[T.Any]) -> bool =
+    """
+    valid :: Ord a => MultiSet a -> Bool
+    -- whether the elements are in order and occur at least once, which is
+    --  always so unless fromOccurMap was given something else
+    """
+    _Map.valid(ms.occurs) and all(n > 0 for n in ms.occurs.values())
+
+
+__all__ = [
+    "Occur",
+    "fromMap",
+    "MultiSet",
+    "empty",
+    "null",
+    "size",
+    "distinctSize",
+    "member",
+    "notMember",
+    "occur",
+    "isSubsetOf",
+    "isProperSubsetOf",
+    "singleton",
+    "insert",
+    "insertMany",
+    "delete",
+    "deleteMany",
+    "deleteAll",
+    "union",
+    "unions",
+    "maxUnion",
+    "difference",
+    "intersection",
+    "filter",
+    "partition",
+    "split",
+    "splitOccur",
+    "map",
+    "mapMonotonic",
+    "mapMaybe",
+    "mapEither",
+    "concatMap",
+    "unionsMap",
+    "bind",
+    "join",
+    "fold",
+    "foldOccur",
+    "findMin",
+    "findMax",
+    "deleteMin",
+    "deleteMax",
+    "deleteMinAll",
+    "deleteMaxAll",
+    "deleteFindMin",
+    "deleteFindMax",
+    "minView",
+    "maxView",
+    "toList",
+    "toAscList",
+    "elems",
+    "distinctElems",
+    "fromList",
+    "fromAscList",
+    "fromDistinctAscList",
+    "toOccurList",
+    "toAscOccurList",
+    "fromOccurList",
+    "fromAscOccurList",
+    "fromDistinctAscOccurList",
+    "toMap",
+    "fromOccurMap",
+    "toSet",
+    "fromSet",
+    "valid",
+]

@@ -1,0 +1,186 @@
+"""
+Data.Attoparsec.Text.Lazy (the attoparsec package): the parsers of
+Data.Attoparsec.Text, for input that's an iterable of pieces, which are only taken
+from it when they're needed.
+
+    parseOnly(sepBy(decimal, char(",")), ["1,2", "3,4"]) == Right([1, 23, 4])
+
+As the whole input is there, a result is never a Partial. The rest of the input
+in it is an iterable of pieces too. (A str counts as input that's in one piece.)
+"""
+
+import typing as T
+
+from prelude.Data.Attoparsec.Text import (
+    IResult,
+    Fail,
+    Partial,
+    Done,
+    compareResults,
+    eitherResult,
+    match_,
+    maybeResult,
+    parseWith,
+    string,
+    \take,
+    Parser,
+    atEnd,
+    endOfInput,
+    feed,
+    try_,
+    choice,
+    option,
+    many_,
+    many1,
+    many1_,
+    \count,
+    manyTill,
+    manyTill_,
+    sepBy,
+    sepBy_,
+    sepBy1,
+    sepBy1_,
+    skipMany,
+    skipMany1,
+    eitherP,
+    Result,
+    satisfy,
+    satisfyWith,
+    skip,
+    char,
+    notChar,
+    anyChar,
+    digit,
+    letter,
+    space,
+    peekChar,
+    peekChar_,
+    inClass,
+    notInClass,
+    stringCI,
+    asciiCI,
+    \takeWhile,
+    takeWhile1,
+    takeTill,
+    skipWhile,
+    skipSpace,
+    \scan,
+    runScanner,
+    takeText,
+    takeLazyText,
+    isEndOfLine,
+    isHorizontalSpace,
+    endOfLine,
+    decimal,
+    hexadecimal,
+    signed,
+    scientific,
+    double,
+    rational,
+    Number,
+    number,
+    operator <?>,
+    operator .*>,
+    operator <*.,
+)  # NOQA (re-exported)
+from prelude.base.io import IO, \print
+from prelude.base.types import Either, Unit
+from prelude.Data.Attoparsec.Internal import _parse_pieces
+
+
+def parse(p: Parser[T.Any], s: str | str$[]) -> IResult =
+    """
+    parse :: Parser a -> Text -> Result a
+    """
+    _parse_pieces("", p, s)
+
+
+def parseOnly[A](p: Parser[A], s: str | str$[]) -> Either[str, A] =
+    """
+    parseOnly :: Parser a -> Text -> Either String a
+    """
+    eitherResult(parse(p, s))
+
+
+def parseTest(p: Parser[T.Any], s: str | str$[]) -> IO[Unit] =
+    """
+    parseTest :: Show a => Parser a -> Text -> IO ()
+    """
+    print(parse(p, s))
+
+
+__all__ = [
+    "parse",
+    "parseOnly",
+    "parseTest",
+    "IResult",
+    "Fail",
+    "Partial",
+    "Done",
+    "compareResults",
+    "eitherResult",
+    "match_",
+    "maybeResult",
+    "parseWith",
+    "string",
+    "take",
+    "Parser",
+    "atEnd",
+    "endOfInput",
+    "feed",
+    "try_",
+    "choice",
+    "option",
+    "many_",
+    "many1",
+    "many1_",
+    "count",
+    "manyTill",
+    "manyTill_",
+    "sepBy",
+    "sepBy_",
+    "sepBy1",
+    "sepBy1_",
+    "skipMany",
+    "skipMany1",
+    "eitherP",
+    "Result",
+    "satisfy",
+    "satisfyWith",
+    "skip",
+    "char",
+    "notChar",
+    "anyChar",
+    "digit",
+    "letter",
+    "space",
+    "peekChar",
+    "peekChar_",
+    "inClass",
+    "notInClass",
+    "stringCI",
+    "asciiCI",
+    "takeWhile",
+    "takeWhile1",
+    "takeTill",
+    "skipWhile",
+    "skipSpace",
+    "scan",
+    "runScanner",
+    "takeText",
+    "takeLazyText",
+    "isEndOfLine",
+    "isHorizontalSpace",
+    "endOfLine",
+    "decimal",
+    "hexadecimal",
+    "signed",
+    "scientific",
+    "double",
+    "rational",
+    "Number",
+    "number",
+    (<?>).__name__,
+    (.*>).__name__,
+    (<*.).__name__,
+]

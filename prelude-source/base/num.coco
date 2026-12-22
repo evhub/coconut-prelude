@@ -6,7 +6,9 @@ Floating, RealFrac, and RealFloat.
 import typing as T
 import sys as _sys
 import math as _math
+from abc import abstractmethod as _abstractmethod
 from fractions import Fraction as _Fraction
+from numbers import Rational as _Rational
 from math import (
     pi,
     exp,
@@ -47,12 +49,36 @@ Rational = _Fraction
 
 # Numeric type classes:
 
-type Num = int | float | complex | _Fraction
-type Real = int | float | _Fraction
+
+class ExactNumber(_Rational):
+    """
+    The base class of exact number types that aren't Fractions, such as
+    Scientific: the functions here take one anywhere they take a Rational.
+    """
+    __slots__ = ()
+
+    @_abstractmethod
+    def __int__(self) -> int: ...
+
+    @_abstractmethod
+    def __floor__(self) -> int: ...
+
+    @_abstractmethod
+    def __ceil__(self) -> int: ...
+
+    @_abstractmethod
+    def __hash__(self) -> int: ...  # type: ignore[override]
+
+    @_abstractmethod
+    def __sub__(self, other: T.Any) -> T.Any: ...
+
+
+type Num = int | float | complex | _Fraction | ExactNumber
+type Real = int | float | _Fraction | ExactNumber
 type Integral = int
-type Fractional = float | complex | _Fraction
+type Fractional = float | complex | _Fraction | ExactNumber
 type Floating = float | complex
-type RealFrac = float | _Fraction
+type RealFrac = float | _Fraction | ExactNumber
 type RealFloat = float
 
 

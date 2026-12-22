@@ -1,0 +1,24 @@
+"""
+Data.Attoparsec.Types: the types of attoparsec's parsers and their results, for
+libraries that work with both kinds of input.
+"""
+
+from prelude.Data.Attoparsec.Internal import Parser, IResult, Fail, Partial, Done  # NOQA (re-exported)
+
+
+def chunkElemToChar(x: str | int) -> str =
+    """
+    chunkElemToChar :: Chunk c => c -> ChunkElem c -> Char
+    -- an element of a str or of bytes as a character
+    """
+    chr(x) if x `isinstance` int else x
+
+
+__all__ = [
+    "Parser",
+    "IResult",
+    "Fail",
+    "Partial",
+    "Done",
+    "chunkElemToChar",
+]

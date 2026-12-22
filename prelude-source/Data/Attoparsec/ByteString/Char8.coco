@@ -1,0 +1,407 @@
+"""
+Data.Attoparsec.ByteString.Char8 (the attoparsec package): fast parsers of
+bytes that hold text in ASCII, or in an 8-bit encoding such as ISO-8859-1, and
+might arrive in pieces.
+
+    from prelude.Data.Attoparsec.ByteString.Char8 import *
+
+    header = takeTill((.==":")).__bind__(name => (
+        string(b":") *> skipSpace *> takeTill(isEndOfLine_) <* endOfLine
+    ).__fmap__(value => (name, value)))
+
+The characters are strs, and the text is bytes. Data.Attoparsec.Text explains
+how to parse input a piece at a time.
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import seqAl, seqAr
+from prelude.base.types import Maybe, Left, Right, Unit
+from prelude.Data.Attoparsec.Combinator import *  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Combinator import operator <?>  # NOQA (re-exported)
+from prelude.Data.Attoparsec.Internal import (
+    Parser,
+    IResult,
+    Fail,
+    Partial,
+    Done,
+    asParser,
+    compareResults,
+    eitherResult,
+    match_,
+    maybeResult,
+    parse,
+    parseOnly,
+    parseTest,
+    parseWith,
+    string,
+    _class_members,
+    _element,
+    _int_or_float,
+    _number_parser,
+    _peek,
+    _peek_now,
+    _reader,
+    _scanner,
+    _signed,
+    _take_while,
+    _take_while1,
+    _unsigned_bytes,
+    \take,
+)  # NOQA (re-exported)
+from prelude.Data.Attoparsec.ByteString import takeByteString, takeLazyByteString  # NOQA (re-exported)
+from prelude.Data.Char import isDigit, isHexDigit
+from prelude.Data.Scientific import Scientific, toRealFloat
+
+operator .*>
+operator <*.
+
+Result = IResult
+
+
+# Characters:
+
+
+def satisfy(pred: str -> bool) -> Parser[str] =
+    """
+    satisfy :: (Char -> Bool) -> Parser Char
+    """
+    _element(pred, "satisfy", chr)
+
+
+def char(c: str) -> Parser[str] =
+    """
+    char :: Char -> Parser Char
+    """
+    satisfy((.==c)) <?> c
+
+
+def notChar(c: str) -> Parser[str] =
+    """
+    notChar :: Char -> Parser Char
+    """
+    satisfy((.!=c)) <?> "not " + c
+
+
+#: anyChar :: Parser Char
+anyChar: Parser[str] = satisfy(const(True))
+
+
+def char8(c: str) -> Parser[int] =
+    """
+    char8 :: Char -> Parser Word8
+    -- char, giving a Word8
+    """
+    char(c).__fmap__(ord)
+
+
+#: digit :: Parser Char
+#: -- one of 0 to 9
+digit: Parser[str] = satisfy(isDigit) <?> "digit"
+
+
+#: peekChar :: Parser (Maybe Char)
+#: -- the next character, or Nothing at the end, without reading it
+peekChar: Parser[Maybe[str]] = _reader(_peek$(chr))
+
+#: peekChar' :: Parser Char
+#: -- the next character, without reading it; fails at the end
+peekChar_: Parser[str] = _reader(_peek_now$(chr))
+
+
+def inClass(spec: str) -> str -> bool:
+    """
+    inClass :: String -> Char -> Bool
+    -- whether a character is one of those in spec, which can have ranges:
+    --  inClass("a-zA-Z_"). (To include a -, put it first or last.)
+    """
+    members = _class_members(spec)
+    return c => c in members
+
+
+def notInClass(spec: str) -> str -> bool:
+    """
+    notInClass :: String -> Char -> Bool
+    """
+    members = _class_members(spec)
+    return c => c not in members
+
+
+def isAlpha_ascii(c: str) -> bool =
+    """
+    isAlpha_ascii :: Char -> Bool
+    """
+    "a" <= c <= "z" or "A" <= c <= "Z"
+
+
+_not_letters = _class_members("\xa7\xa9\xab-\xb3\xb6\xb7\xb9\xbb\xbf\xd7\xf7")
+
+
+def isAlpha_iso8859_15(c: str) -> bool =
+    """
+    isAlpha_iso8859_15 :: Char -> Bool
+    """
+    isAlpha_ascii(c) or c >= "\xa6" and c not in _not_letters
+
+
+def isSpace(c: str) -> bool =
+    """
+    isSpace :: Char -> Bool
+    -- (only the ASCII ones)
+    """
+    c == " " or "\t" <= c <= "\r"
+
+
+def isDigit_w8(w: int) -> bool =
+    """
+    isDigit_w8 :: Word8 -> Bool
+    """
+    48 <= w <= 57
+
+
+def isSpace_w8(w: int) -> bool =
+    """
+    isSpace_w8 :: Word8 -> Bool
+    """
+    w == 32 or 9 <= w <= 13
+
+
+def isEndOfLine(w: int) -> bool =
+    """
+    isEndOfLine :: Word8 -> Bool
+    """
+    w in b"\r\n"
+
+
+def isHorizontalSpace(w: int) -> bool =
+    """
+    isHorizontalSpace :: Word8 -> Bool
+    """
+    w in b" \t"
+
+
+#: letter_ascii :: Parser Char
+letter_ascii: Parser[str] = satisfy(isAlpha_ascii) <?> "letter_ascii"
+#: letter_iso8859_15 :: Parser Char
+letter_iso8859_15: Parser[str] = satisfy(isAlpha_iso8859_15) <?> "letter_iso8859_15"
+#: space :: Parser Char
+space: Parser[str] = satisfy(isSpace) <?> "space"
+
+
+# ByteStrings:
+
+
+def stringCI(s: bytes) -> Parser[bytes] =
+    """
+    stringCI :: ByteString -> Parser ByteString
+    -- s, regardless of the case of any ASCII letters; gives the text as it
+    --  was in the input
+    """
+    _reader(_lowered$(s.lower()))
+
+
+def _lowered(target: bytes, buf: bytes, start: int, done: bool) -> T.Any:
+    found = buf[start : start + len(target)]
+    if found.lower() == target:
+        return Right((found, start + len(target)))
+    more = len(found) < len(target) and target.startswith(found.lower())
+    return _lowered$(target) if more else Left("string")
+
+
+def \takeWhile(pred: str -> bool) -> Parser[bytes] =
+    """
+    takeWhile :: (Char -> Bool) -> Parser ByteString
+    -- the longest run of characters that pred holds for, which can be empty
+    --  (so many(takeWhile(...)) never ends)
+    """
+    _take_while(chr ..> pred)
+
+
+def takeWhile1(pred: str -> bool) -> Parser[bytes] =
+    """
+    takeWhile1 :: (Char -> Bool) -> Parser ByteString
+    -- takeWhile, but fails if there isn't at least one
+    """
+    _take_while1(chr ..> pred)
+
+
+def takeTill(pred: str -> bool) -> Parser[bytes] =
+    """
+    takeTill :: (Char -> Bool) -> Parser ByteString
+    -- everything before the first character that pred holds for
+    """
+    _take_while(chr ..> pred ..> (not))
+
+
+def skipWhile(pred: str -> bool) -> Parser[Unit] =
+    """
+    skipWhile :: (Char -> Bool) -> Parser ()
+    """
+    _take_while(chr ..> pred).__fmap__(const(()))
+
+
+#: skipSpace :: Parser ()
+skipSpace: Parser[Unit] = skipWhile(isSpace)
+
+
+def \scan[S](state: S, func: (S, str) -> Maybe[S]) -> Parser[bytes] =
+    """
+    scan :: s -> (s -> Char -> Maybe s) -> Parser ByteString
+    -- characters for as long as func gives a new state for them
+    """
+    _scanner(state, (s, w) => func(s, chr(w))).__fmap__(.[0])
+
+
+def runScanner[S](state: S, func: (S, str) -> Maybe[S]) -> Parser[(bytes; S)] =
+    """
+    runScanner :: s -> (s -> Char -> Maybe s) -> Parser (ByteString, s)
+    -- scan, with the last state
+    """
+    _scanner(state, (s, w) => func(s, chr(w)))
+
+
+def (s: bytes) .*> (p: Parser[T.Any]) -> Parser[T.Any] =
+    """
+    (.*>) :: ByteString -> Parser a -> Parser a
+    -- p after s
+    """
+    asParser(string(s) `seqAr` p)
+
+
+def (p: Parser[T.Any]) <*. (s: bytes) -> Parser[T.Any] =
+    """
+    (<*.) :: Parser a -> ByteString -> Parser a
+    -- p before s
+    """
+    asParser(p `seqAl` string(s))
+
+
+#: endOfLine :: Parser ()
+#: -- "\n" or "\r\n"
+endOfLine: Parser[Unit] = string(b"\n").__alt__(string(b"\r\n")).__fmap__(const(()))
+
+
+# Numbers:
+
+
+#: data Number = I Integer | D Double
+type Number = int | float
+
+
+#: decimal :: Integral a => Parser a
+#: -- an integer without a sign
+decimal: Parser[int] = takeWhile1(isDigit).__fmap__(int)
+
+#: hexadecimal :: (Integral a, Bits a) => Parser a
+#: -- a hexadecimal integer, without a 0x
+hexadecimal: Parser[int] = takeWhile1(isHexDigit).__fmap__(int$(?, 16))
+
+
+def signed[N](p: Parser[N]) -> Parser[N] =
+    """
+    signed :: Num a => Parser a -> Parser a
+    -- a number that might have a sign before it
+    """
+    _signed(char("-"), char("+"), p)
+
+
+#: scientific :: Parser Scientific
+#: -- a number that might have a sign, a decimal point, and an exponent
+scientific: Parser[Scientific] = _number_parser(_unsigned_bytes, chr)
+
+#: double :: Parser Double
+#: -- the float nearest to scientific's result (there's no syntax for NaN or
+#: --  infinity)
+double: Parser[float] = scientific.__fmap__(toRealFloat)
+
+#: rational :: Fractional a => Parser a
+#: -- scientific's result as a Rational. Don't use it on input from someone
+#: --  else: 1e1000000000 takes up a lot of memory.
+rational: Parser[_Fraction] = scientific.__fmap__(_Fraction)
+
+#: number :: Parser Number
+#: -- an int, or a float if it has digits after the decimal point; what
+#: --  rational says about large exponents is true of this one as well
+number: Parser[Number] = scientific.__fmap__(_int_or_float)
+
+
+__all__ = [
+    (<?>).__name__,
+    "IResult",
+    "Fail",
+    "Partial",
+    "Done",
+    "compareResults",
+    "eitherResult",
+    "match_",
+    "maybeResult",
+    "parse",
+    "parseOnly",
+    "parseTest",
+    "parseWith",
+    "string",
+    "take",
+    "Parser",
+    "atEnd",
+    "endOfInput",
+    "feed",
+    "try_",
+    "choice",
+    "option",
+    "many_",
+    "many1",
+    "many1_",
+    "count",
+    "manyTill",
+    "manyTill_",
+    "sepBy",
+    "sepBy_",
+    "sepBy1",
+    "sepBy1_",
+    "skipMany",
+    "skipMany1",
+    "eitherP",
+    "Result",
+    "satisfy",
+    "char",
+    "notChar",
+    "anyChar",
+    "char8",
+    "digit",
+    "peekChar",
+    "peekChar_",
+    "inClass",
+    "notInClass",
+    "isAlpha_ascii",
+    "isAlpha_iso8859_15",
+    "isSpace",
+    "isDigit_w8",
+    "isSpace_w8",
+    "isEndOfLine",
+    "isHorizontalSpace",
+    "letter_ascii",
+    "letter_iso8859_15",
+    "space",
+    "stringCI",
+    "takeWhile",
+    "takeWhile1",
+    "takeByteString",
+    "takeLazyByteString",
+    "takeTill",
+    "skipWhile",
+    "skipSpace",
+    "scan",
+    "runScanner",
+    "endOfLine",
+    "decimal",
+    "hexadecimal",
+    "signed",
+    "scientific",
+    "double",
+    "rational",
+    "Number",
+    "number",
+    (.*>).__name__,
+    (<*.).__name__,
+]

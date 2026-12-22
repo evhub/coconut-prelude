@@ -1,0 +1,154 @@
+"""
+Data.Attoparsec.Combinator: combinators for attoparsec's parsers.
+
+The ones that Haskell names with a prime (which are strict there) end in an
+underscore, and do the same as the ones without it. many and some are in
+Control.Applicative, but many_ and many1 have more exact types.
+"""
+
+import typing as T
+
+import prelude.Control.Monad.Combinators as _C
+from prelude.base.types import Either, Unit
+from prelude.Data.Attoparsec.Internal import (
+    Parser,
+    asParser,
+    atEnd,
+    endOfInput,
+    feed,
+    lookAhead,
+    satisfyElem,
+    operator <?>,
+)  # NOQA (re-exported)
+
+
+def try_[A](p: Parser[A]) -> Parser[A] =
+    """
+    try :: Parser i a -> Parser i a
+    -- does nothing, as a parser always goes back to where it started if it
+    --  fails; it's here to make it easy to switch from Parsec
+    """
+    p
+
+
+def choice[A](ps: Parser[A]$[]) -> Parser[A] =
+    """
+    choice :: Alternative f => [f a] -> f a
+    -- the first of the parsers that succeeds
+    """
+    asParser(_C.choice(ps))
+
+
+def option[A, B](x: A, p: Parser[B]) -> Parser[A | B] =
+    """
+    option :: Alternative f => a -> f a -> f a
+    -- p, or x if it fails
+    """
+    asParser(p).__alt__(Parser.__pure__(x))
+
+
+def many_[A](p: Parser[A]) -> Parser[T.List[A]] =
+    """
+    many' :: MonadPlus m => m a -> m [a]
+    -- p zero or more times (it must read some input when it succeeds)
+    """
+    _C.many(asParser(p))
+
+
+def many1[A](p: Parser[A]) -> Parser[T.List[A]] =
+    """
+    many1 :: Alternative f => f a -> f [a]
+    -- p one or more times
+    """
+    _C.some(asParser(p))
+
+
+many1_ = many1
+
+
+def \count[A](n: int, p: Parser[A]) -> Parser[T.List[A]] =
+    """
+    count :: Monad m => Int -> m a -> m [a]
+    -- p exactly n times
+    """
+    asParser(_C.count(n, asParser(p)))
+
+
+def manyTill[A](p: Parser[A], end: Parser[T.Any]) -> Parser[T.List[A]] =
+    """
+    manyTill :: Alternative f => f a -> f b -> f [a]
+    -- p until end succeeds: string("<!--") *> manyTill(anyChar, string("-->"))
+    """
+    _C.manyTill(asParser(p), asParser(end))
+
+
+manyTill_ = manyTill
+
+
+def sepBy[A](p: Parser[A], sep: Parser[T.Any]) -> Parser[T.List[A]] =
+    """
+    sepBy :: Alternative f => f a -> f s -> f [a]
+    -- p zero or more times, with sep between each two
+    """
+    _C.sepBy(asParser(p), asParser(sep))
+
+
+sepBy_ = sepBy
+
+
+def sepBy1[A](p: Parser[A], sep: Parser[T.Any]) -> Parser[T.List[A]] =
+    """
+    sepBy1 :: Alternative f => f a -> f s -> f [a]
+    """
+    _C.sepBy1(asParser(p), asParser(sep))
+
+
+sepBy1_ = sepBy1
+
+
+def skipMany(p: Parser[T.Any]) -> Parser[Unit] =
+    """
+    skipMany :: Alternative f => f a -> f ()
+    """
+    _C.skipMany(asParser(p))
+
+
+def skipMany1(p: Parser[T.Any]) -> Parser[Unit] =
+    """
+    skipMany1 :: Alternative f => f a -> f ()
+    """
+    _C.skipSome(asParser(p))
+
+
+def eitherP[A, B](p: Parser[A], q: Parser[B]) -> Parser[Either[A, B]] =
+    """
+    eitherP :: Alternative f => f a -> f b -> f (Either a b)
+    """
+    _C.eitherP(asParser(p), asParser(q))
+
+
+__all__ = [
+    (<?>).__name__,
+    "Parser",
+    "atEnd",
+    "endOfInput",
+    "feed",
+    "lookAhead",
+    "satisfyElem",
+    "try_",
+    "choice",
+    "option",
+    "many_",
+    "many1",
+    "many1_",
+    "count",
+    "manyTill",
+    "manyTill_",
+    "sepBy",
+    "sepBy_",
+    "sepBy1",
+    "sepBy1_",
+    "skipMany",
+    "skipMany1",
+    "eitherP",
+]

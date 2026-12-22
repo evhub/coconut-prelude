@@ -1,0 +1,18 @@
+"""
+Data.IntMultiSet (the multiset package): MultiSets of Ints. Since a MultiSet
+can hold any ordered elements, this module re-exports Data.MultiSet.
+"""
+
+import prelude.Data.MultiSet as _MultiSet
+from prelude.Data.MultiSet import *  # NOQA (re-exported)
+
+
+IntMultiSet = _MultiSet.MultiSet
+Key = int
+
+
+__all__ = [
+    "IntMultiSet",
+    "Key",
+]
+__all__.extend(_MultiSet.__all__)  # NOQA (re-exported; pyright reads this form)

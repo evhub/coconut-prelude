@@ -1,0 +1,600 @@
+"""
+Data.Scientific (the scientific package): exact decimal numbers, stored in
+scientific notation as a coefficient and an exponent of 10.
+
+    price = read("19.99", Scientific)
+    price * 3 == read("59.97", Scientific)
+    price == scientific(1999, -2)
+    show(scientific(6022, 20)) == "6.022e23"
+
+They're for reading and writing numbers without rounding them, however large
+or precise they are. scientific(1, 10**9) takes no more space than
+scientific(1, 0), and comparing it to something doesn't need any more; but
+converting it to an int or to a Rational does, so check numbers that come from
+someone else with toBoundedInteger or toBoundedRealFloat first.
+
+In arithmetic, ints and floats can be mixed in, and a float counts as the
+number it's written as (so 0.1 is a tenth). Arithmetic with a Rational gives a
+Rational. Dividing raises an ErrorCall if the result's decimal expansion never
+ends, as 1/3's doesn't.
+"""
+
+import math as _math
+import re as _re
+import typing as T
+from sys import float_info as _float_info, hash_info as _hash_info
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import \fmap, liftA2, pure, seqAr
+from prelude.base.do_notation import do
+from prelude.base.enum import maxBound, minBound
+from prelude.base.num import ExactNumber
+from prelude.base.read import readParen
+from prelude.base.show import showParen, showString, ShowS
+from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, either, error, maybe
+from prelude.Data.Int import FixedInt
+from prelude.Data.Text.Lazy.Builder.RealFloat import FPFormat, Exponent, Fixed, Generic
+from prelude.Numeric import floatToDigits, _fmt_exponent, _fmt_fixed
+from prelude.Numeric.Natural import Natural
+from prelude.Text.ParserCombinators.ReadP import (
+    ReadP,
+    char,
+    leftChoice,
+    munch1,
+    option,
+    readP_to_S,
+    satisfy,
+    skipSpaces,
+)
+
+# Python's round, which isn't the prelude's
+_pyround: T.Any = \round
+
+
+@derive_data_methods
+data Scientific(coefficient: int, base10Exponent: int = 0) from ExactNumber:  # type: ignore
+    """
+    data Scientific
+    -- Scientific(c, e) is c * 10^e; e can be left out if it's 0
+    """
+
+    @staticmethod
+    def __fromRational__(x: _Fraction) -> Scientific = _from_rational(x)
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (Scientific; str)[] = _reads(s)
+
+    def __showsPrec__(self, d: int) -> ShowS =
+        showParen(d > 6 and self.coefficient < 0, showString(str(self)))
+
+    def __str__(self) -> str = formatScientific(Generic(), nothing, self)
+
+    # As a Rational, and other Python numbers:
+
+    @property
+    def numerator(self) -> int = _Fraction(*_ratio(self)).numerator
+
+    @property
+    def denominator(self) -> int = _Fraction(*_ratio(self)).denominator
+
+    def __float__(self) -> float = toRealFloat(self)
+
+    def __bool__(self) -> bool = self.coefficient != 0
+
+    def __trunc__(self) -> int = -_math.floor(-self) if self.coefficient < 0 else _math.floor(self)
+
+    def __int__(self) -> int = _math.trunc(self)
+
+    def __floor__(self) -> int = _floor(self)
+
+    def __ceil__(self) -> int = -_math.floor(-self)
+
+    def __round__(self, ndigits: int? = None) -> T.Any = _round_to(self, ndigits)
+
+    def __hash__(self) -> int = _hash(self)
+
+    # Comparisons:
+
+    def __eq__(self, other: T.Any) -> bool = _compared((==), self, other)
+
+    def __ne__(self, other: T.Any) -> bool = _compared((!=), self, other)
+
+    def __lt__(self, other: T.Any) -> bool = _compared((<), self, other)
+
+    def __le__(self, other: T.Any) -> bool = _compared((<=), self, other)
+
+    def __gt__(self, other: T.Any) -> bool = _compared((>), self, other)
+
+    def __ge__(self, other: T.Any) -> bool = _compared((>=), self, other)
+
+    # Arithmetic:
+
+    def __pos__(self) -> Scientific = self
+
+    def __neg__(self) -> Scientific = Scientific(-self.coefficient, self.base10Exponent)
+
+    def __abs__(self) -> Scientific = -self if self.coefficient < 0 else self
+
+    def __add__(self, other: T.Any) -> T.Any = _arithmetic(_plus, (+), self, other)
+
+    def __radd__(self, other: T.Any) -> T.Any = _arithmetic(_plus, (+), other, self)
+
+    def __sub__(self, other: T.Any) -> T.Any = _arithmetic(_minus, (-), self, other)
+
+    def __rsub__(self, other: T.Any) -> T.Any = _arithmetic(_minus, (-), other, self)
+
+    def __mul__(self, other: T.Any) -> T.Any = _arithmetic(_times, (*), self, other)
+
+    def __rmul__(self, other: T.Any) -> T.Any = _arithmetic(_times, (*), other, self)
+
+    def __truediv__(self, other: T.Any) -> T.Any = _arithmetic(_divided, (/), self, other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Any = _arithmetic(_divided, (/), other, self)
+
+    def __floordiv__(self, other: T.Any) -> T.Any = _arithmetic(_quotient, (//), self, other)
+
+    def __rfloordiv__(self, other: T.Any) -> T.Any = _arithmetic(_quotient, (//), other, self)
+
+    def __mod__(self, other: T.Any) -> T.Any = _arithmetic(_modulo, (%), self, other)
+
+    def __rmod__(self, other: T.Any) -> T.Any = _arithmetic(_modulo, (%), other, self)
+
+    def __pow__(self, n: T.Any) -> T.Any = _power(self, n)
+
+    def __rpow__(self, x: T.Any) -> T.Any = x ** _Fraction(self)
+
+
+#: scientific :: Integer -> Int -> Scientific
+#: -- scientific(c, e) is c * 10^e
+scientific = Scientific
+
+
+# Sizes and signs, which don't need 10^e to be worked out:
+
+
+def _log10(n: int) -> int =
+    """The floor of log10(n), for n > 0."""
+    guess if 10**guess <= n else guess - 1 where:
+        guess = int(n.bit_length() * 0.30102999566398120)
+
+
+def _sign(x: Scientific) -> int = (x.coefficient > 0) - (x.coefficient < 0)
+
+
+def _magnitude(x: Scientific) -> int =
+    """The exponent that x (which isn't 0) has in scientific notation."""
+    _log10(abs(x.coefficient)) + x.base10Exponent
+
+
+def _stripped(c: int, e: int) -> Scientific:
+    if c % 10 != 0:
+        return Scientific(c, e)
+    return _stripped(c // 10, e + 1)
+
+
+def normalize(x: Scientific) -> Scientific =
+    """
+    normalize :: Scientific -> Scientific
+    -- the same number with the smallest coefficient: one that's not a
+    --  multiple of 10 (or 0)
+    """
+    _stripped(x.coefficient, x.base10Exponent) if x.coefficient else Scientific(0)
+
+
+def _hash(x: Scientific) -> int:
+    """The hash that Python gives an equal int or Fraction, found without working it out."""
+    prime = _hash_info.modulus
+    size = abs(x.coefficient) * pow(10, x.base10Exponent, prime) % prime
+    return hash(size if x.coefficient >= 0 else -size)
+
+
+# Comparing:
+
+
+case def _difference:
+    """A number with the same sign as x - y."""
+    type(x: Scientific, y: Scientific) -> int
+    case(x, y if _sign(x) != _sign(y) or not x) = _sign(x) - _sign(y)
+    case(x, y if _magnitude(x) != _magnitude(y)) = _sign(x) * (_magnitude(x) - _magnitude(y))
+    case(x, y) = _minus(x, y).coefficient
+
+
+case def _compared:
+    """op(x, y), for a comparison op. Like Python's other exact numbers, x is compared to a float's exact value."""
+    type(op: (T.Any, T.Any) -> bool, x: Scientific, y: T.Any) -> T.Any
+    case(op, x, y `isinstance` Scientific) = op(_difference(x, y), 0)
+    case(op, x, y `isinstance` int) = op(_difference(x, Scientific(y)), 0)
+    case(op, _, y `isinstance` float if not _math.isfinite(y)) = op(0.0, y)
+    case(op, x, y `isinstance` float) = op(_difference(x, _from_rational(_Fraction(y))), 0)
+    case(op, x, y `isinstance` _Fraction) = op(_Fraction(x), y)
+    case(_, _, _) = NotImplemented
+
+
+# Arithmetic:
+
+
+case def _arithmetic:
+    """exact(x, y) if both can be Scientific, or op(x, y) if one of them is a Rational."""
+    type(exact: (Scientific, Scientific) -> T.Any, op: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any
+    case(_, op, x `isinstance` _Fraction, y) = op(x, _Fraction(y))
+    case(_, op, x, y `isinstance` _Fraction) = op(_Fraction(x), y)
+    case(exact, _, x `isinstance` (Scientific, int, float), y `isinstance` (Scientific, int, float)) =
+        exact(_as_scientific(x), _as_scientific(y))
+    case(_, _, _, _) = NotImplemented
+
+
+case def _as_scientific:
+    type(x: Scientific | int | float) -> Scientific
+    case(x `isinstance` Scientific) = x
+    case(x `isinstance` int) = Scientific(int(x))
+    case(x) = fromFloatDigits(x)
+
+
+def _aligned(x: Scientific, y: Scientific) -> (int; int; int) =
+    """x's and y's coefficients when they both have the smaller of their exponents, and that exponent."""
+    (x.coefficient * 10 ** (x.base10Exponent - e), y.coefficient * 10 ** (y.base10Exponent - e), e) where:
+        e = min(x.base10Exponent, y.base10Exponent)
+
+
+def _plus(x: Scientific, y: Scientific) -> Scientific =
+    Scientific(a + b, e) where:
+        a, b, e = _aligned(x, y)
+
+
+def _minus(x: Scientific, y: Scientific) -> Scientific = _plus(x, -y)
+
+
+def _times(x: Scientific, y: Scientific) -> Scientific =
+    Scientific(x.coefficient * y.coefficient, x.base10Exponent + y.base10Exponent)
+
+
+def _divided(x: Scientific, y: Scientific) -> Scientific =
+    Scientific(q.coefficient, q.base10Exponent + x.base10Exponent - y.base10Exponent) where:
+        q = _from_rational(_Fraction(x.coefficient, y.coefficient))
+
+
+def _quotient(x: Scientific, y: Scientific) -> int =
+    a // b where:
+        a, b, _ = _aligned(x, y)
+
+
+def _modulo(x: Scientific, y: Scientific) -> Scientific =
+    Scientific(a % b, e) where:
+        a, b, e = _aligned(x, y)
+
+
+case def _power:
+    type(x: Scientific, n: T.Any) -> T.Any
+    case(Scientific(c, e), n `isinstance` int if n >= 0) = Scientific(c**n, e * n)
+    case(x, n `isinstance` int) = 1 / x**-n
+    case(x, n) = float(x) ** n
+
+
+# Rounding:
+
+
+case def _floor:
+    type(x: Scientific) -> int
+    case(Scientific(c, e) if e >= 0) = c * 10**e
+    # (don't work out 10^-e if x is tiny)
+    case(x if not x or _magnitude(x) < 0) = min(_sign(x), 0)
+    case(Scientific(c, e)) = c // 10**-e
+
+
+case def _round_to:
+    """round(x, ndigits), with halves rounded to even; an int if ndigits is None."""
+    type(x: Scientific, ndigits: int?) -> T.Any
+    case(x, None) = int(_round_to(x, 0))
+    case(x, ndigits if x.base10Exponent >= -ndigits) = x
+    case(x, ndigits if not x or _magnitude(x) < -ndigits - 1) = Scientific(0, -ndigits)
+    case(Scientific(c, e), ndigits) = Scientific(_pyround(_Fraction(c, 10 ** (-ndigits - e))), -ndigits)
+
+
+# Conversions:
+
+
+def _ratio(x: Scientific) -> (int; int) =
+    (x.coefficient * 10 ** max(x.base10Exponent, 0), 10 ** max(-x.base10Exponent, 0))
+
+
+case def _terminating:
+    """x, if its decimal expansion ends."""
+    type(x: _Fraction) -> Maybe[Scientific]
+    case(x if x.denominator == 1) = Just(Scientific(x.numerator))
+    # (if d divides any power of 10, it divides 10^places, as it has fewer
+    #  than places factors of 2 and of 5)
+    case(x) =
+        places = x.denominator.bit_length()
+        c, r = divmod(x.numerator * 10**places, x.denominator)
+        Just(_stripped(c, -places)) if r == 0 else nothing
+
+
+case def _from_rational:
+    type(x: _Fraction) -> Scientific
+    case(x) = match _terminating(x):
+        case Just(s) = s
+        case Nothing() = error(
+            f"Data.Scientific.fromRational: {x} has a repeating decimal expansion, which a Scientific can't hold"
+            + " (convert to a float instead, or use fromRationalRepetend)"
+        )
+
+
+# Repeating decimals. Without the powers of 2 and 5 in its denominator, 1/d
+#  repeats from its first digit, and it does so after as many digits as it
+#  takes for 10^digits to be 1 more than a multiple of d.
+
+
+def _split(d: int, start: int = 0) -> (int; int):
+    """Where the digits of a fraction with denominator d start to repeat, and d without its factors of 2 and 5."""
+    shared = _math.gcd(d, 10)
+    if shared == 1:
+        return (start, d)
+    return _split(d // shared, start + 1)
+
+
+def _period(d: int, limit: int?) -> int? =
+    """How many digits 1/d repeats (0 for an integer), or None if it's more than limit."""
+    0 if d == 1 else next((n for n, r in zip(lengths, powers) if r == 1), None) where:
+        lengths = \count(1) if limit is None else range(1, limit + 1)
+        powers = iterate((r => r * 10 % d), 10 % d)
+
+
+case def _expansion:
+    type(limit: int?, x: _Fraction) -> Either[(Scientific; _Fraction), (Scientific; Maybe[int])]
+    case(limit, x if x < 0) = match _expansion(limit, -x):
+        case Left((s, rest)) = Left((-s, -rest))
+        case Right((s, repetend)) = Right((-s, repetend))
+    case(limit, x if limit is not None and limit <= 0) = (
+        Left((Scientific(0), x)) if x else Right((Scientific(0), nothing))
+    )
+    case(limit, x):
+        start, rest = _split(x.denominator)
+        period = _period(rest, limit)
+        if period is None:
+            return _cut_off(x, T.cast(int, limit) - 1)
+        end = start + period
+        whole = _math.floor(x * 10**end)
+        # (a last digit of 0 doesn't count towards the limit)
+        if limit is not None and end - (whole % 10 == 0) >= limit:
+            return _cut_off(x, limit - 1)
+        return Right((Scientific(whole, -end), Just(start) if period else nothing))
+
+
+def _cut_off(x: _Fraction, places: int) -> Either[(Scientific; _Fraction), T.Any] =
+    Left((s, x - _Fraction(s))) where:
+        s = Scientific(_math.floor(x * 10**places), -places)
+
+
+def fromRationalRepetend(
+    limit: Maybe[int], rational: _Fraction | int
+) -> Either[(Scientific; _Fraction), (Scientific; Maybe[int])] =
+    """
+    fromRationalRepetend :: Maybe Int -> Rational -> Either (Scientific, Rational) (Scientific, Maybe Int)
+    -- the digits of a Rational up to the end of the first repetition, and
+    --  where the part that repeats starts, or Nothing if they just end:
+    --  1/28 is 0.03(571428), so it's Right((3.571428e-2, Just(2))). If that
+    --  takes more than limit digits, Left of fewer digits and the remainder.
+    """
+    _expansion(maybe(None, ident, limit), _Fraction(rational))
+
+
+def fromRationalRepetendLimited(
+    limit: int, rational: _Fraction | int
+) -> Either[(Scientific; _Fraction), (Scientific; Maybe[int])] =
+    """
+    fromRationalRepetendLimited :: Int -> Rational -> Either (Scientific, Rational) (Scientific, Maybe Int)
+    """
+    _expansion(limit, _Fraction(rational))
+
+
+def fromRationalRepetendUnlimited(rational: _Fraction | int) -> (Scientific; Maybe[int]) =
+    """
+    fromRationalRepetendUnlimited :: Rational -> (Scientific, Maybe Int)
+    -- (1/d can have as many as d - 1 digits)
+    """
+    T.cast(T.Any, _expansion(None, _Fraction(rational))).x
+
+
+def toRationalRepetend(x: Scientific, start: int) -> _Fraction =
+    """
+    toRationalRepetend :: Scientific -> Int -> Rational
+    -- the number whose digits after the decimal point repeat forever from
+    --  the one at start (from 0): toRationalRepetend(0.03571428, 2) == 1/28
+    """
+    (
+        error("toRationalRepetend: Negative repetend index!") if start < 0
+        else error("toRationalRepetend: Repetend index >= than number of digits in the fractional part!") if start >= places
+        else _sign(x) * (fixed + _Fraction(repeating, 10 ** (places - start) - 1)) / 10**start
+    ) where:
+        places = -x.base10Exponent
+        fixed, repeating = divmod(abs(x.coefficient), 10 ** max(places - start, 0))
+
+
+def unsafeFromRational(rational: _Fraction | int) -> Scientific =
+    """
+    unsafeFromRational :: Rational -> Scientific
+    -- raises an ErrorCall if the digits never end (in Haskell, it loops)
+    """
+    _from_rational(_Fraction(rational))
+
+
+# Floats and integers:
+
+
+def fromFloatDigits(x: float) -> Scientific =
+    """
+    fromFloatDigits :: RealFloat a => a -> Scientific
+    -- the number that x is written as, which is the shortest one that rounds
+    --  to x: fromFloatDigits(0.1) is a tenth
+    """
+    (
+        error(f"Data.Scientific.fromFloatDigits: {x} isn't a finite number") if not _math.isfinite(x)
+        else -fromFloatDigits(-x) if x < 0
+        else Scientific(reduce((n, d) => n * 10 + d, digits, 0), e - len(digits) if x else 0)
+    ) where:
+        digits, e = floatToDigits(10, abs(x) if _math.isfinite(x) else 0.0)
+
+
+case def toBoundedRealFloat:
+    """
+    toBoundedRealFloat :: RealFloat a => Scientific -> Either a a
+    -- the nearest float, or Left of an infinity or a 0 if x is too large or
+    --  too small to be a float
+    """
+    type(x: Scientific) -> Either[float, float]
+    case(x if not x) = Right(0.0)
+    case(x if _magnitude(x) > _float_info.max_10_exp) = Left(_sign(x) * _math.inf)
+    case(x if _magnitude(x) < _float_info.min_10_exp - _float_info.dig - 2) = Left(_sign(x) * 0.0)
+    # (a number just above the largest float is too large to divide)
+    case(x) = Right(safe_call((/), *_ratio(x)).result_or(_sign(x) * _math.inf))
+
+
+def toRealFloat(x: Scientific) -> float =
+    """
+    toRealFloat :: RealFloat a => Scientific -> a
+    -- the nearest float, which is an infinity or 0 if x is too large or small
+    """
+    either(ident, ident, toBoundedRealFloat(x))
+
+
+def isInteger(x: Scientific) -> bool =
+    """
+    isInteger :: Scientific -> Bool
+    """
+    x.base10Exponent >= 0 or normalize(x).base10Exponent >= 0
+
+
+def isFloating(x: Scientific) -> bool =
+    """
+    isFloating :: Scientific -> Bool
+    -- whether x has any digits after the decimal point
+    """
+    not isInteger(x)
+
+
+def toBoundedInteger[I <: int](tp: type[I], x: Scientific) -> Maybe[I] =
+    """
+    toBoundedInteger :: (Integral i, Bounded i) => Scientific -> Maybe i
+    -- x as a tp (such as Int64 or Word8), if it's an integer that fits in
+    --  one. This is safe for any x, except that if tp is int or Natural,
+    --  which are unbounded, 1e1000000000 fits.
+    """
+    Just(tp(int(x))) if fits else nothing where:
+        lowest, highest = _bounds(tp)
+        fits = isInteger(x) and lowest <= x <= highest
+
+
+case def _bounds:
+    type(tp: type[int]) -> (int | float; int | float)
+    case(tp `issubclass` FixedInt) = (int(minBound(tp)), int(maxBound(tp)))
+    case(tp `issubclass` Natural) = (0, _math.inf)
+    case(_) = (-_math.inf, _math.inf)
+
+
+def floatingOrInteger(x: Scientific) -> Either[float, int] =
+    """
+    floatingOrInteger :: (RealFloat r, Integral i) => Scientific -> Either r i
+    """
+    Right(int(x)) if isInteger(x) else Left(toRealFloat(x))
+
+
+# Text:
+
+
+def toDecimalDigits(x: Scientific) -> (T.List[int]; int) =
+    """
+    toDecimalDigits :: Scientific -> ([Int], Int)
+    -- toDecimalDigits(x) for x >= 0 is (digits, e) such that
+    --  x == 0.d1d2...dn * 10^e, as in Numeric's floatToDigits
+    """
+    ([0], 0) if not x else ([int(d) for d in digits], len(digits) + e) where:
+        c, e = normalize(x)
+        digits = str(c)
+
+
+case def formatScientific:
+    """
+    formatScientific :: FPFormat -> Maybe Int -> Scientific -> String
+    -- in scientific notation (Exponent()), as a plain decimal (Fixed()), or
+    --  whichever show would use (Generic()), with the given number of digits
+    --  after the decimal point, or as many as needed
+    """
+    type(fmt: FPFormat, decs: Maybe[int], x: Scientific) -> str
+    case(fmt, decs, x if x.coefficient < 0) = "-" + formatScientific(fmt, decs, -x)
+    case(Exponent(), decs, x) = _fmt_exponent(*toDecimalDigits(x), fmap(max$(1), decs))
+    case(Fixed(), decs, x) = _fmt_fixed(*toDecimalDigits(x), decs)
+    case(Generic(), decs, x) =
+        _, e = toDecimalDigits(x)
+        formatScientific(Fixed() if 0 <= e <= 7 else Exponent(), decs, x)
+
+
+def _number(sign: str, whole: str, fraction: str, power: str) -> Scientific =
+    """The number that's written as those pieces."""
+    Scientific(int(sign + whole + fraction), int(power or 0) - len(fraction))
+
+
+_syntax = _re.compile(r"([+-]?)([0-9]+)(?:\.([0-9]+))?(?:[eE]([+-]?[0-9]+))?")
+
+
+def _from_text(s: str) -> Maybe[Scientific] =
+    """The number that s is, for the modules that find numbers in text in their own ways."""
+    nothing if m is None else Just(_number(*m.groups(""))) where:
+        m = _syntax.fullmatch(s)
+
+
+def _simplest(x: Scientific) -> float | Scientific =
+    """x as a float, if that would be written in the same way, for the modules that prefer Python's numbers."""
+    near if _math.isfinite(near) and fromFloatDigits(near) == x else x where:
+        near = toRealFloat(x)
+
+
+_digits: ReadP[str] = munch1(=> _ in "0123456789")
+
+_sign_char: ReadP[str] = option("", satisfy(=> _ in "+-"))
+
+
+_fraction: ReadP[str] = char(".") `seqAr` _digits
+
+_exponent: ReadP[str] = satisfy(=> _ in "eE") `seqAr` liftA2((+), _sign_char, _digits)
+
+
+@do
+async def _scientific() -> ReadP[Scientific]:
+    sign = await _sign_char
+    whole = await _digits
+    fraction = await leftChoice(_fraction, ReadP.__pure__(""))
+    power = await option("", _exponent)
+    return pure(_number(sign, whole, fraction, power))
+
+
+#: scientificP :: ReadP Scientific
+#: -- e.g. -3.0e-2 (of which -3.0 is also a parse)
+scientificP: ReadP[Scientific] = _scientific()
+
+_reads = readParen(False, readP_to_S$(skipSpaces `seqAr` scientificP))
+
+
+__all__ = [
+    "FPFormat",
+    "Exponent",
+    "Fixed",
+    "Generic",
+    "scientific",
+    "Scientific",
+    "normalize",
+    "fromRationalRepetend",
+    "fromRationalRepetendLimited",
+    "fromRationalRepetendUnlimited",
+    "toRationalRepetend",
+    "unsafeFromRational",
+    "fromFloatDigits",
+    "toBoundedRealFloat",
+    "toRealFloat",
+    "isInteger",
+    "isFloating",
+    "toBoundedInteger",
+    "floatingOrInteger",
+    "toDecimalDigits",
+    "formatScientific",
+    "scientificP",
+]
