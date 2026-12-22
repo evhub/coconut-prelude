@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1d46ed9d
+# __coconut_hash__ = 0xb86cd8c1
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Control/Concurrent/Async.coco by the Coconut compiler; edit that file rather than this one.
@@ -121,7 +121,7 @@ from prelude.base.foldable import toList  #24 (line in Coconut source)
 from prelude.base.io import IO  #25 (line in Coconut source)
 from prelude.base.io import unIO  #25 (line in Coconut source)
 from prelude.base.newtype import Wrapper  #26 (line in Coconut source)
-from prelude.Control.Exception import AsyncException  #27 (line in Coconut source)
+from prelude.Control.Exception import SomeAsyncException  #27 (line in Coconut source)
 from prelude.Control.Exception import mask  #27 (line in Coconut source)
 from prelude.Control.Exception import uninterruptibleMask_  #27 (line in Coconut source)
 from prelude.Control.Exception import try_  #27 (line in Coconut source)
@@ -141,7 +141,7 @@ from prelude.Control.Concurrent.STM import putTMVar  #37 (line in Coconut source
 from prelude.Control.Concurrent.STM import readTMVar  #37 (line in Coconut source)
 
 
-class AsyncCancelled(AsyncException):  #49 (line in Coconut source)
+class AsyncCancelled(SomeAsyncException):  #49 (line in Coconut source)
     """The exception cancel throws to an Async's thread."""  #50 (line in Coconut source)
 
     def __eq__(self, other: object) -> bool:  #52 (line in Coconut source)

@@ -21,6 +21,8 @@ from prelude.Control.Exception import (
     _with_mask,
     _run_thread,
     _interruptible_point,
+    _wait_until,
+    BlockedIndefinitelyOnMVar,
 )  # NOQA (re-exported)
 from prelude.Control.Concurrent.MVar import (
     MVar,
@@ -34,7 +36,7 @@ from prelude.Control.Concurrent.MVar import (
     tryTakeMVar,
     tryPutMVar,
 )  # NOQA (re-exported)
-from prelude.Control.Concurrent.Chan import Chan, newChan, writeChan, readChan, getChanContents, writeList2Chan  # NOQA (re-exported)
+from prelude.Control.Concurrent.Chan import Chan, newChan, writeChan, readChan, dupChan, getChanContents, writeList2Chan  # NOQA (re-exported)
 
 
 class ThreadId:
@@ -131,7 +133,11 @@ def waitThread(tid: ThreadId) -> IO[Unit] =
     waitThread :: ThreadId -> IO ()
     -- waits for a thread to finish (not in Haskell, where you'd use an MVar)
     """
-    IO(() => tid.thread.join() or ())
+    IO(
+        () => _wait_until(
+            () => tid.thread.join(0.05), () => not tid.thread.is_alive(), BlockedIndefinitelyOnMVar
+        ) or ()
+    )
 
 
 __all__ = [
@@ -159,6 +165,7 @@ __all__ = [
     "newChan",
     "writeChan",
     "readChan",
+    "dupChan",
     "getChanContents",
     "writeList2Chan",
 ]

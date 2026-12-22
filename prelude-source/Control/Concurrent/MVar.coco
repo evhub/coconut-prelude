@@ -9,15 +9,17 @@ import threading as _threading
 from prelude.base.types import Maybe, Unit, Just, nothing
 from prelude.base.io import IO
 from prelude.base.classes import bind, seqM, pure
-from prelude.Control.Exception import mask, mask_, onException, _wait_until
+from prelude.Control.Exception import mask, mask_, onException, BlockedIndefinitelyOnMVar, _wait_on
 
 
 class MVar[A]:
     """
     data MVar a
-    -- takeMVar blocks while the MVar is empty, and putMVar while it's full
+    -- takeMVar blocks while the MVar is empty, and putMVar while it's full;
+    --  if no thread is left that could end the wait, they raise
+    --  BlockedIndefinitelyOnMVar
     """
-    __slots__ = ("_value", "_full", "_cond")
+    __slots__ = ("_value", "_full", "_cond", "__weakref__")
 
     def __init__(self) -> None:
         self._value: T.Any = None  # NOQA (MVar is mutable by design)
@@ -28,7 +30,7 @@ class MVar[A]:
         with self._cond:
             if not self._full and not block:
                 return nothing
-            _wait_until(self._cond, () => self._full)
+            _wait_on(self._cond, () => self._full, BlockedIndefinitelyOnMVar)
             value = self._value
             self._value = None  # NOQA (MVar is mutable by design)
             self._full = False  # NOQA (MVar is mutable by design)
@@ -39,7 +41,7 @@ class MVar[A]:
         with self._cond:
             if self._full and not block:
                 return False
-            _wait_until(self._cond, () => not self._full)
+            _wait_on(self._cond, () => not self._full, BlockedIndefinitelyOnMVar)
             self._value = value  # NOQA (MVar is mutable by design)
             self._full = True  # NOQA (MVar is mutable by design)
             self._cond.notify_all()
@@ -49,7 +51,7 @@ class MVar[A]:
         with self._cond:
             if not block:
                 return Just(self._value) if self._full else nothing
-            _wait_until(self._cond, () => self._full)
+            _wait_on(self._cond, () => self._full, BlockedIndefinitelyOnMVar)
             return self._value
 
     def __repr__(self) -> str = "<MVar>"

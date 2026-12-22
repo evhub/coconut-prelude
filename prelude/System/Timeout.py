@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3dff1934
+# __coconut_hash__ = 0x7be039e8
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/System/Timeout.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,14 +94,14 @@ from prelude.base.classes import fmap  #8 (line in Coconut source)
 from prelude.base.classes import bind  #8 (line in Coconut source)
 from prelude.base.classes import seqM  #8 (line in Coconut source)
 from prelude.base.io import IO  #9 (line in Coconut source)
-from prelude.Control.Exception import AsyncException  #10 (line in Coconut source)
+from prelude.Control.Exception import SomeAsyncException  #10 (line in Coconut source)
 from prelude.Control.Exception import handleJust  #10 (line in Coconut source)
 from prelude.Control.Exception import bracket  #10 (line in Coconut source)
 from prelude.Control.Exception import uninterruptibleMask_  #10 (line in Coconut source)
 from prelude.Control.Exception import throwTo  #10 (line in Coconut source)
 
 
-class Timeout(AsyncException):  #13 (line in Coconut source)
+class Timeout(SomeAsyncException):  #13 (line in Coconut source)
     """
     newtype Timeout = Timeout Unique
     -- what timeout throws to the thread it's limiting (each call throws its

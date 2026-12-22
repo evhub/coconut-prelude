@@ -1,0 +1,207 @@
+"""
+Control.Exception.Context: annotations on exceptions, and catching
+exceptions along with them.
+
+An exception carries its context as Python 3.11's notes (which Python
+shows in tracebacks, and which this sets on older versions too), so a
+context is never lost by catching an exception and throwing it again:
+
+    annotateIO(ErrorAnnotation("while reading " + path), action)
+
+Python records the exception that was being handled when another was raised
+(GHC's WhileHandling) itself. Since the context is part of the exception
+object, throwing the same object twice adds to the same context.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+from prelude.base.io import IO, unIO
+from prelude.Control.Exception import SomeException, throwIO, _attempt
+from prelude.Data.Either import fromExpected
+
+
+def displayExceptionAnnotation(ann: T.Any) -> str =
+    """
+    class Typeable a => ExceptionAnnotation a where
+        displayExceptionAnnotation :: a -> String
+    -- anything can be an annotation; a __displayExceptionAnnotation__ method
+    --  overrides how it's displayed (by default, a str as it is and other
+    --  values with show)
+    """
+    (
+        method(ann, "__displayExceptionAnnotation__")() if ann `defines` "__displayExceptionAnnotation__"
+        else ann if ann `isinstance` str
+        else show(ann)
+    )
+
+
+data ErrorAnnotation(message: str):
+    """An annotation that's a message."""
+    def __displayExceptionAnnotation__(self) -> str = self.message
+
+
+data ExceptionContext(annotations: T.Tuple[T.Any, ...] = ()):
+    """
+    data ExceptionContext
+    -- the annotations on an exception, newest first; a Monoid
+    """
+
+    def __mappend__(self, other: ExceptionContext) -> ExceptionContext =
+        ExceptionContext(self.annotations + other.annotations)
+
+    @staticmethod
+    def __mempty__() -> ExceptionContext = ExceptionContext()
+
+
+#: emptyExceptionContext :: ExceptionContext
+emptyExceptionContext = ExceptionContext()
+
+
+def addExceptionAnnotation(ann: T.Any, context: ExceptionContext) -> ExceptionContext =
+    """
+    addExceptionAnnotation :: ExceptionAnnotation a => a -> ExceptionContext -> ExceptionContext
+    """
+    ExceptionContext((ann,) + context.annotations)
+
+
+def getExceptionAnnotations(tp: type, context: ExceptionContext) -> T.List[T.Any] =
+    """
+    getExceptionAnnotations :: ExceptionAnnotation a => ExceptionContext -> [a]
+    -- the annotations of type tp
+    """
+    [ann for ann in context.annotations if ann `isinstance` tp]
+
+
+def getAllExceptionAnnotations(context: ExceptionContext) -> T.List[T.Any] =
+    """
+    getAllExceptionAnnotations :: ExceptionContext -> [SomeExceptionAnnotation]
+    """
+    list(context.annotations)
+
+
+def mergeExceptionContext(x: ExceptionContext, y: ExceptionContext) -> ExceptionContext =
+    """
+    mergeExceptionContext :: ExceptionContext -> ExceptionContext -> ExceptionContext
+    """
+    x.__mappend__(y)
+
+
+def displayExceptionContext(context: ExceptionContext) -> str =
+    """
+    displayExceptionContext :: ExceptionContext -> String
+    """
+    "\n".join(displayExceptionAnnotation(ann) for ann in context.annotations)
+
+
+def someExceptionContext(exc: BaseException) -> ExceptionContext =
+    """
+    someExceptionContext :: SomeException -> ExceptionContext
+    -- notes that were added with Python's add_note count as annotations
+    """
+    vars(exc) |> attrs => ExceptionContext(
+        attrs.get("_annotations", ()) + tuple(
+            note for note in reversed(attrs.get("__notes__", ())) if note not in attrs.get("_annotation_notes", ())
+        )
+    )
+
+
+def addExceptionContext[E <: BaseException](ann: T.Any, exc: E) -> E:
+    """
+    addExceptionContext :: ExceptionAnnotation a => a -> SomeException -> SomeException
+    -- adds ann to exc itself, and returns it
+    """
+    attrs = vars(exc)
+    note = displayExceptionAnnotation(ann)
+    attrs.update(  # NOQA (an exception's context is part of the exception)
+        _annotations=(ann,) + attrs.get("_annotations", ()),
+        _annotation_notes=(note,) + attrs.get("_annotation_notes", ()),
+        __notes__=attrs.get("__notes__", []) + [note],
+    )
+    return exc
+
+
+def annotateIO[A](ann: T.Any, io: IO[A]) -> IO[A] =
+    """
+    annotateIO :: ExceptionAnnotation e => e -> IO a -> IO a
+    -- adds ann to any exception that io raises
+    """
+    IO(() => _attempt(io) |> (r => r if r else Expected(error=addExceptionContext(ann, r.error))) |> .unwrap())
+
+
+data ExceptionWithContext[E](context: ExceptionContext, exception: E):
+    """
+    data ExceptionWithContext a = ExceptionWithContext ExceptionContext a
+    """
+
+
+def tryWithContext[A](
+    action: IO[A], exc_type: T.Any = SomeException
+) -> IO[Either[ExceptionWithContext[T.Any], A]] =
+    """
+    tryWithContext :: Exception e => IO a -> IO (Either (ExceptionWithContext e) a)
+    -- try, which also returns the context of the exception
+    """
+    IO(() => _attempt(action).expect_error(exc_type) |> fromExpected |> _add_context)
+
+
+case def _add_context:
+    type(result: Either[T.Any, T.Any]) -> Either[T.Any, T.Any]
+    case(Left(e)) = Left(ExceptionWithContext(someExceptionContext(e), e))
+    case(result) = result
+
+
+def catchNoPropagate[A, B](
+    action: IO[A],
+    handler: ExceptionWithContext[T.Any] -> IO[B],
+    exc_type: T.Any = SomeException,
+) -> IO[A | B] =
+    """
+    catchNoPropagate :: Exception e => IO a -> (ExceptionWithContext e -> IO a) -> IO a
+    -- catch, which also gives handler the context, and doesn't chain an
+    --  exception that handler raises to the one that it's handling
+    """
+    IO(() => _attempt(action).handle(
+        exc_type, e => unIO(handler(ExceptionWithContext(someExceptionContext(e), e)))
+    ).unwrap())
+
+
+def handleNoPropagate[A, B](
+    handler: ExceptionWithContext[T.Any] -> IO[B],
+    action: IO[A],
+    exc_type: T.Any = SomeException,
+) -> IO[A | B] =
+    """
+    handleNoPropagate :: Exception e => (ExceptionWithContext e -> IO a) -> IO a -> IO a
+    """
+    catchNoPropagate(action, handler, exc_type)
+
+
+def rethrowIO(exc: ExceptionWithContext[T.Any]) -> IO[T.Any] =
+    """
+    rethrowIO :: Exception e => ExceptionWithContext e -> IO a
+    """
+    throwIO(exc.exception)
+
+
+__all__ = [
+    "displayExceptionAnnotation",
+    "ErrorAnnotation",
+    "ExceptionContext",
+    "emptyExceptionContext",
+    "addExceptionAnnotation",
+    "getExceptionAnnotations",
+    "getAllExceptionAnnotations",
+    "mergeExceptionContext",
+    "displayExceptionContext",
+    "someExceptionContext",
+    "addExceptionContext",
+    "annotateIO",
+    "ExceptionWithContext",
+    "tryWithContext",
+    "catchNoPropagate",
+    "handleNoPropagate",
+    "rethrowIO",
+]

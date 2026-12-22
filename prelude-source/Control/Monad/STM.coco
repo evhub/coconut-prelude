@@ -24,7 +24,7 @@ from prelude.base.types import Unit
 from prelude.base.classes import Monadic, asTypeOf, seqM, bind
 from prelude.base.trampoline import Bind, drive
 from prelude.base.io import IO
-from prelude.Control.Exception import _wait_until
+from prelude.Control.Exception import NestedAtomically, BlockedIndefinitelyOnSTM, _wait_on
 
 
 class _Retry(Exception):
@@ -92,6 +92,17 @@ class TVar[A]:
 _lock = _threading.Condition(_threading.RLock())
 #: how many transactions that wrote something have committed
 _commits = [0]
+#: whether a transaction is running (rather than waiting to be retried)
+_running = [False]
+
+
+def _run_transaction(stm: T.Any) -> (T.Any; _Log):
+    """Runs stm with an empty log; _lock must be held."""
+    _running[0] = True  # NOQA (to detect nested transactions)
+    try:
+        return _run(stm, {})
+    finally:
+        _running[0] = False  # NOQA (to detect nested transactions)
 
 
 def _commit(log: _Log) -> None:
@@ -108,9 +119,9 @@ def _attempt(stm: T.Any) -> T.Any:
     the stack); _lock must be held.
     """
     seen = _commits[0]
-    outcome = safe_call(_run, stm, {})
+    outcome = safe_call(_run_transaction, stm)
     if outcome.error `isinstance` _Retry:
-        _wait_until(_lock, () => _commits[0] != seen)
+        _wait_on(_lock, () => _commits[0] != seen, BlockedIndefinitelyOnSTM)
         return _attempt(stm)
     result, log = outcome.unwrap()  # raises any other error
     _commit(log)
@@ -119,13 +130,17 @@ def _attempt(stm: T.Any) -> T.Any:
 
 def _atomically(stm: T.Any) -> T.Any:
     with _lock:
+        if _running[0]:
+            raise NestedAtomically()
         return _attempt(stm)
 
 
 def atomically[A](stm: STM[A]) -> IO[A] =
     """
     atomically :: STM a -> IO a
-    -- runs stm atomically, blocking (and starting over) whenever it retries
+    -- runs stm atomically, blocking (and starting over) whenever it
+    --  retries, or raising BlockedIndefinitelyOnSTM if no thread is left
+    --  that could change what it read
     """
     IO(() => _atomically(stm))
 

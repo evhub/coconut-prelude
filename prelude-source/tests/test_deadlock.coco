@@ -1,0 +1,221 @@
+"""Tests for the exceptions of Control.Exception, exception contexts, deadlock detection, and Chan."""
+
+import typing as T
+import threading
+
+from prelude import IO, Unit, Just, nothing, Left, Right, unIO, do, pure, bind, seqM, mappend, mempty
+from prelude.Control.Exception import (
+    BlockedIndefinitelyOnMVar,
+    BlockedIndefinitelyOnSTM,
+    NestedAtomically,
+    PatternMatchFail,
+    RecSelError,
+    RecConError,
+    SomeException,
+    SomeAsyncException,
+    ThreadKilled,
+    allowInterrupt,
+    catch,
+    finally_,
+    fromException,
+    mapException,
+    mask_,
+    throwIO,
+    toException,
+    try_,
+)
+from prelude.Control.Exception.Context import (
+    ErrorAnnotation,
+    ExceptionContext,
+    addExceptionAnnotation,
+    annotateIO,
+    catchNoPropagate,
+    displayExceptionContext,
+    emptyExceptionContext,
+    getExceptionAnnotations,
+    rethrowIO,
+    someExceptionContext,
+    tryWithContext,
+)
+from prelude.Control.Concurrent import forkIO, killThread, threadDelay, waitThread, throwTo, myThreadId
+from prelude.Control.Concurrent.Chan import newChan, writeChan, readChan, dupChan, getChanContents, writeList2Chan
+from prelude.Control.Concurrent.MVar import MVar, newMVar, newEmptyMVar, takeMVar, putMVar, readMVar
+from prelude.Control.Concurrent.STM import atomically, newTVarIO, readTVar, writeTVar, check
+from prelude.System.IO.Unsafe import unsafePerformIO
+from prelude.System.Timeout import timeout
+from prelude.tests.helpers import raised
+
+
+def alone() -> bool =
+    """Whether no other test (or tool) has left a thread running, which could always wake this one."""
+    threading.active_count() == 1
+
+
+def test_exception_types() -> None:
+    def half(x: int) -> int:
+        match x:
+            case 2:
+                return 1
+            case _:
+                match {"never": _} in x:  # type: ignore
+                    return 0
+        return -1
+
+    def \only_one(1) = "one"
+
+    assert raised(=> only_one(2)) `isinstance` PatternMatchFail  # type: ignore
+    assert half(3) == -1
+    assert raised(=> Just(1).y) `isinstance` RecSelError  # type: ignore
+    assert raised(=> Just()) `isinstance` RecConError  # type: ignore
+    err = ValueError("x")
+    assert toException(err) is err
+    assert fromException(ValueError, err) == Just(err)
+    assert fromException(KeyError, err) == nothing
+    assert issubclass(ThreadKilled, SomeAsyncException) and not issubclass(ThreadKilled, SomeException)
+
+
+def test_mapException() -> None:
+    wrap = def (e: ZeroDivisionError) => ValueError("wrapped: " + str(e))
+    err = raised(=> mapException(wrap, () => 1 // 0))
+    assert err `isinstance` ValueError and err.__cause__ `isinstance` ZeroDivisionError
+    assert mapException(wrap, () => 1) == 1
+    assert raised(=> mapException(wrap, () => {}["k"])) `isinstance` KeyError  # type: ignore
+
+
+def test_blocked_indefinitely_on_an_MVar() -> None:
+    assert alone()
+    mvar: MVar[int] = unIO(newEmptyMVar)
+    assert raised(=> unIO(takeMVar(mvar))) `isinstance` BlockedIndefinitelyOnMVar
+    assert raised(=> unIO(readMVar(mvar))) `isinstance` BlockedIndefinitelyOnMVar
+    full = unIO(newMVar(1))
+    assert raised(=> unIO(putMVar(full, 2))) `isinstance` BlockedIndefinitelyOnMVar
+    # the exception can be handled like any other
+    recovered = catch(takeMVar(mvar), def (_: BlockedIndefinitelyOnMVar) => IO.__pure__(0))
+    assert unIO(recovered) == 0
+
+
+def test_deadlock_between_threads() -> None:
+    assert alone()
+
+    @do
+    async def lock_both() -> IO[T.Any]:
+        x: MVar[int] = await newMVar(1)
+        y: MVar[int] = await newMVar(2)
+        started: MVar[Unit] = await newEmptyMVar
+        await takeMVar(x)
+        # this thread takes y and then waits for x, and the main one the other way around
+        tid = await forkIO(takeMVar(y) `seqM` putMVar(started, ()) `seqM` takeMVar(x))
+        await takeMVar(started)
+        result = await try_(takeMVar(y))
+        await putMVar(x, 1) if result `isinstance` Left else IO.__pure__(())
+        await waitThread(tid)
+        return IO.__pure__(result)
+
+    result = unIO(lock_both())
+    # whichever thread notices first gets the exception; if it's the other one, y stays taken
+    assert result `isinstance` Left and result.x `isinstance` BlockedIndefinitelyOnMVar
+
+
+def test_threads_that_can_be_woken_wait() -> None:
+    @do
+    async def wait_for_sleeper() -> IO[int]:
+        mvar: MVar[int] = await newEmptyMVar
+        await forkIO(threadDelay(400_000) `seqM` putMVar(mvar, 5))
+        return takeMVar(mvar)
+
+    assert unIO(wait_for_sleeper()) == 5
+
+    # a thread that catches its exception can still wake others, even if everyone is waiting
+    @do
+    async def wake_from_handler() -> IO[int]:
+        mvar: MVar[int] = await newEmptyMVar
+        never: MVar[int] = await newEmptyMVar
+        tid = await forkIO(finally_(takeMVar(never), putMVar(mvar, 7)))
+        await threadDelay(20_000)
+        await killThread(tid)
+        return takeMVar(mvar)
+
+    assert [unIO(wake_from_handler()) for _ in range(10)] == [7] * 10
+    # a timeout's timer thread can end any wait
+    forever: MVar[int] = unIO(newEmptyMVar)
+    assert unIO(timeout(300_000, takeMVar(forever))) == nothing
+
+
+def test_blocked_indefinitely_on_STM() -> None:
+    assert alone()
+    tvar = unIO(newTVarIO(0))
+    wait_for = (n => atomically(readTVar(tvar) `bind` (x => check(x >= n))))
+    assert raised(=> unIO(wait_for(1))) `isinstance` BlockedIndefinitelyOnSTM
+    woken = forkIO(threadDelay(300_000) `seqM` atomically(writeTVar(tvar, 1))) `seqM` wait_for(1)
+    unIO(woken)
+    nested = readTVar(tvar) `bind` (_ => unsafePerformIO(atomically(readTVar(tvar))) |> pure)
+    assert raised(=> unIO(atomically(nested))) `isinstance` NestedAtomically
+    # and the transaction that was in the way is over
+    assert unIO(atomically(readTVar(tvar))) == 1
+
+
+def test_allowInterrupt() -> None:
+    @do
+    async def interrupted() -> IO[T.Any]:
+        me = await myThreadId
+        thrown: MVar[Unit] = await newEmptyMVar
+        await forkIO(throwTo(me, ThreadKilled()) `seqM` putMVar(thrown, ()))
+        # (waiting for the MVar here could be interrupted)
+        await IO(() => threading.Event().wait(0.2))
+        before = await IO(() => "still here")
+        result = await try_(allowInterrupt, ThreadKilled)
+        return IO.__pure__((before, result `isinstance` Left))
+
+    assert unIO(mask_(interrupted())) == ("still here", True)
+
+
+def test_exception_context() -> None:
+    failing = IO(() => ValueError("bad")) `bind` throwIO
+    annotated = annotateIO(ErrorAnnotation("outer"), annotateIO(3, annotateIO("inner", failing)))
+    result = unIO(tryWithContext(annotated))
+    match Left(e) in result:
+        assert e.context == ExceptionContext((ErrorAnnotation("outer"), 3, "inner"))
+        assert displayExceptionContext(e.context) == "outer\n3\ninner"
+        assert getExceptionAnnotations(ErrorAnnotation, e.context) == [ErrorAnnotation("outer")]
+        assert e.exception.__notes__ == ["inner", "3", "outer"]
+        # throwing it again keeps the context
+        again = unIO(tryWithContext(annotateIO("again", rethrowIO(e))))
+        assert again.x.context == addExceptionAnnotation("again", e.context)  # type: ignore
+    else:
+        assert False
+    assert unIO(tryWithContext(annotateIO("unused", IO.__pure__(1)))) == Right(1)
+    assert mappend(mempty, emptyExceptionContext) == emptyExceptionContext
+    noted = ValueError()
+    noted.__notes__ = ["from Python"]  # type: ignore  # NOQA (as add_note does)
+    assert someExceptionContext(noted) == ExceptionContext(("from Python",))
+    handled = catchNoPropagate(annotated, e => IO.__pure__(len(e.context.annotations)))
+    assert unIO(handled) == 3
+    assert raised(=> unIO(catchNoPropagate(annotated, e => IO.__pure__(0), KeyError))) `isinstance` ValueError
+
+
+def test_Chan() -> None:
+    @do
+    async def broadcast() -> IO[T.List[T.Any]]:
+        chan = await newChan
+        await writeChan(chan, 1)
+        copy = await dupChan(chan)
+        await writeList2Chan(chan, [2, 3])
+        await writeChan(copy, 4)
+        ours = await getChanContents(chan)
+        theirs = await getChanContents(copy)
+        return IO.__pure__([list(ours$[:4]), list(theirs$[:3])])
+
+    assert unIO(broadcast()) == [[1, 2, 3, 4], [2, 3, 4]]
+
+    # a thread that's killed while it reads doesn't lose anything
+    @do
+    async def killed_reader() -> IO[int]:
+        chan = await newChan
+        tid = await forkIO(readChan(chan))
+        await threadDelay(20_000)
+        await killThread(tid)
+        await waitThread(tid)
+        await writeChan(chan, 6)
+        return readChan(chan)
+
+    assert unIO(killed_reader()) == 6

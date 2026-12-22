@@ -7,10 +7,10 @@ import typing as T
 from prelude.base.types import Just, nothing
 from prelude.base.classes import \fmap, bind, seqM
 from prelude.base.io import IO
-from prelude.Control.Exception import AsyncException, handleJust, bracket, uninterruptibleMask_, throwTo
+from prelude.Control.Exception import SomeAsyncException, handleJust, bracket, uninterruptibleMask_, throwTo
 
 
-class Timeout(AsyncException):
+class Timeout(SomeAsyncException):
     """
     newtype Timeout = Timeout Unique
     -- what timeout throws to the thread it's limiting (each call throws its

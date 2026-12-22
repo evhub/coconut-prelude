@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd35e2777
+# __coconut_hash__ = 0x60911da2
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Control/Concurrent/MVar.coco by the Coconut compiler; edit that file rather than this one.
@@ -101,361 +101,364 @@ from prelude.base.classes import pure  #11 (line in Coconut source)
 from prelude.Control.Exception import mask  #12 (line in Coconut source)
 from prelude.Control.Exception import mask_  #12 (line in Coconut source)
 from prelude.Control.Exception import onException  #12 (line in Coconut source)
-from prelude.Control.Exception import _wait_until  #12 (line in Coconut source)
+from prelude.Control.Exception import BlockedIndefinitelyOnMVar  #12 (line in Coconut source)
+from prelude.Control.Exception import _wait_on  #12 (line in Coconut source)
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #15 (line in Coconut source)
 class MVar(_coconut.typing.Generic[_coconut_typevar_A_0]):  #15 (line in Coconut source)
     """
     data MVar a
-    -- takeMVar blocks while the MVar is empty, and putMVar while it's full
-    """  #19 (line in Coconut source)
-    __slots__ = ("_value", "_full", "_cond")  #20 (line in Coconut source)
+    -- takeMVar blocks while the MVar is empty, and putMVar while it's full;
+    --  if no thread is left that could end the wait, they raise
+    --  BlockedIndefinitelyOnMVar
+    """  #21 (line in Coconut source)
+    __slots__ = ("_value", "_full", "_cond", "__weakref__")  #22 (line in Coconut source)
 
-    def __init__(self) -> None:  #22 (line in Coconut source)
-        self._value: T.Any = None  # NOQA (MVar is mutable by design)  #23 (line in Coconut source)
-        self._full = False  # NOQA (MVar is mutable by design)  #24 (line in Coconut source)
-        self._cond = _threading.Condition()  # NOQA (MVar is mutable by design)  #25 (line in Coconut source)
-
-
-    def _take(self, block: bool=True) -> T.Any:  #27 (line in Coconut source)
-        with self._cond:  #28 (line in Coconut source)
-            if not self._full and not block:  #29 (line in Coconut source)
-                return nothing  #30 (line in Coconut source)
-            _wait_until(self._cond, lambda: self._full)  #31 (line in Coconut source)
-            value = self._value  #32 (line in Coconut source)
-            self._value = None  # NOQA (MVar is mutable by design)  #33 (line in Coconut source)
-            self._full = False  # NOQA (MVar is mutable by design)  #34 (line in Coconut source)
-            self._cond.notify_all()  #35 (line in Coconut source)
-            return Just(value) if not block else value  #36 (line in Coconut source)
+    def __init__(self) -> None:  #24 (line in Coconut source)
+        self._value: T.Any = None  # NOQA (MVar is mutable by design)  #25 (line in Coconut source)
+        self._full = False  # NOQA (MVar is mutable by design)  #26 (line in Coconut source)
+        self._cond = _threading.Condition()  # NOQA (MVar is mutable by design)  #27 (line in Coconut source)
 
 
-    def _put(self, value: _coconut_typevar_A_0, block: bool=True) -> T.Any:  #38 (line in Coconut source)
-        with self._cond:  #39 (line in Coconut source)
-            if self._full and not block:  #40 (line in Coconut source)
-                return False  #41 (line in Coconut source)
-            _wait_until(self._cond, lambda: not self._full)  #42 (line in Coconut source)
-            self._value = value  # NOQA (MVar is mutable by design)  #43 (line in Coconut source)
-            self._full = True  # NOQA (MVar is mutable by design)  #44 (line in Coconut source)
-            self._cond.notify_all()  #45 (line in Coconut source)
-            return True if not block else ()  #46 (line in Coconut source)
+    def _take(self, block: bool=True) -> T.Any:  #29 (line in Coconut source)
+        with self._cond:  #30 (line in Coconut source)
+            if not self._full and not block:  #31 (line in Coconut source)
+                return nothing  #32 (line in Coconut source)
+            _wait_on(self._cond, lambda: self._full, BlockedIndefinitelyOnMVar)  #33 (line in Coconut source)
+            value = self._value  #34 (line in Coconut source)
+            self._value = None  # NOQA (MVar is mutable by design)  #35 (line in Coconut source)
+            self._full = False  # NOQA (MVar is mutable by design)  #36 (line in Coconut source)
+            self._cond.notify_all()  #37 (line in Coconut source)
+            return Just(value) if not block else value  #38 (line in Coconut source)
 
 
-    def _read(self, block: bool=True) -> T.Any:  #48 (line in Coconut source)
-        with self._cond:  #49 (line in Coconut source)
-            if not block:  #50 (line in Coconut source)
-                return Just(self._value) if self._full else nothing  #51 (line in Coconut source)
-            _wait_until(self._cond, lambda: self._full)  #52 (line in Coconut source)
-            return self._value  #53 (line in Coconut source)
+    def _put(self, value: _coconut_typevar_A_0, block: bool=True) -> T.Any:  #40 (line in Coconut source)
+        with self._cond:  #41 (line in Coconut source)
+            if self._full and not block:  #42 (line in Coconut source)
+                return False  #43 (line in Coconut source)
+            _wait_on(self._cond, lambda: not self._full, BlockedIndefinitelyOnMVar)  #44 (line in Coconut source)
+            self._value = value  # NOQA (MVar is mutable by design)  #45 (line in Coconut source)
+            self._full = True  # NOQA (MVar is mutable by design)  #46 (line in Coconut source)
+            self._cond.notify_all()  #47 (line in Coconut source)
+            return True if not block else ()  #48 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #55 (line in Coconut source)
-        return "<MVar>"  #55 (line in Coconut source)
+    def _read(self, block: bool=True) -> T.Any:  #50 (line in Coconut source)
+        with self._cond:  #51 (line in Coconut source)
+            if not block:  #52 (line in Coconut source)
+                return Just(self._value) if self._full else nothing  #53 (line in Coconut source)
+            _wait_on(self._cond, lambda: self._full, BlockedIndefinitelyOnMVar)  #54 (line in Coconut source)
+            return self._value  #55 (line in Coconut source)
+
+
+    def __repr__(self) -> str:  #57 (line in Coconut source)
+        return "<MVar>"  #57 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #55 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #57 (line in Coconut source)
 
-def _new_full(x: T.Any) -> MVar:  #58 (line in Coconut source)
-    mvar = MVar()  #59 (line in Coconut source)
-    mvar._put(x)  #60 (line in Coconut source)
-    return mvar  #61 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_full)  #58 (line in Coconut source)
+def _new_full(x: T.Any) -> MVar:  #60 (line in Coconut source)
+    mvar = MVar()  #61 (line in Coconut source)
+    mvar._put(x)  #62 (line in Coconut source)
+    return mvar  #63 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_new_full)  #60 (line in Coconut source)
 
-@_coconut_tco  #64 (line in Coconut source)
-def newMVar(x: _coconut_typevar_A_1) -> IO[MVar[_coconut_typevar_A_1]]:  #64 (line in Coconut source)
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #66 (line in Coconut source)
+
+@_coconut_tco  #66 (line in Coconut source)
+def newMVar(x: _coconut_typevar_A_1) -> IO[MVar[_coconut_typevar_A_1]]:  #66 (line in Coconut source)
     """
     newMVar :: a -> IO (MVar a)
-    """  #67 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _new_full(x))  #68 (line in Coconut source)
+    """  #69 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _new_full(x))  #70 (line in Coconut source)
 
 
 #: newEmptyMVar :: IO (MVar a)
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(newMVar)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(newMVar)  #66 (line in Coconut source)
 
 
-newEmptyMVar: IO[MVar[T.Any]] = IO(MVar)  #72 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #72 (line in Coconut source)
+newEmptyMVar: IO[MVar[T.Any]] = IO(MVar)  #74 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #74 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #75 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #77 (line in Coconut source)
 
-@_coconut_tco  #75 (line in Coconut source)
-def takeMVar(mvar: MVar[_coconut_typevar_A_2]) -> IO[_coconut_typevar_A_2]:  #75 (line in Coconut source)
+@_coconut_tco  #77 (line in Coconut source)
+def takeMVar(mvar: MVar[_coconut_typevar_A_2]) -> IO[_coconut_typevar_A_2]:  #77 (line in Coconut source)
     """
     takeMVar :: MVar a -> IO a
-    """  #78 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: mvar._take())  #79 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: mvar._take())  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeMVar)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeMVar)  #77 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #82 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #84 (line in Coconut source)
 
-@_coconut_tco  #82 (line in Coconut source)
-def putMVar(mvar: MVar[_coconut_typevar_A_3], x: _coconut_typevar_A_3) -> IO[Unit]:  #82 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def putMVar(mvar: MVar[_coconut_typevar_A_3], x: _coconut_typevar_A_3) -> IO[Unit]:  #84 (line in Coconut source)
     """
     putMVar :: MVar a -> a -> IO ()
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: mvar._put(x))  #86 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: mvar._put(x))  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMVar)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putMVar)  #84 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #89 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #91 (line in Coconut source)
 
-@_coconut_tco  #89 (line in Coconut source)
-def readMVar(mvar: MVar[_coconut_typevar_A_4]) -> IO[_coconut_typevar_A_4]:  #89 (line in Coconut source)
+@_coconut_tco  #91 (line in Coconut source)
+def readMVar(mvar: MVar[_coconut_typevar_A_4]) -> IO[_coconut_typevar_A_4]:  #91 (line in Coconut source)
     """
     readMVar :: MVar a -> IO a
-    """  #92 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: mvar._read())  #93 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: mvar._read())  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMVar)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readMVar)  #91 (line in Coconut source)
 
 
-_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #96 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #98 (line in Coconut source)
 
-@_coconut_tco  #96 (line in Coconut source)
-def tryTakeMVar(mvar: MVar[_coconut_typevar_A_5]) -> IO[Maybe[_coconut_typevar_A_5]]:  #96 (line in Coconut source)
+@_coconut_tco  #98 (line in Coconut source)
+def tryTakeMVar(mvar: MVar[_coconut_typevar_A_5]) -> IO[Maybe[_coconut_typevar_A_5]]:  #98 (line in Coconut source)
     """
     tryTakeMVar :: MVar a -> IO (Maybe a)
-    """  #99 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: mvar._take(block=False))  #100 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: mvar._take(block=False))  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryTakeMVar)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryTakeMVar)  #98 (line in Coconut source)
 
 
-_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #103 (line in Coconut source)
+_coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #105 (line in Coconut source)
 
-@_coconut_tco  #103 (line in Coconut source)
-def tryPutMVar(mvar: MVar[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> IO[bool]:  #103 (line in Coconut source)
+@_coconut_tco  #105 (line in Coconut source)
+def tryPutMVar(mvar: MVar[_coconut_typevar_A_6], x: _coconut_typevar_A_6) -> IO[bool]:  #105 (line in Coconut source)
     """
     tryPutMVar :: MVar a -> a -> IO Bool
-    """  #106 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: mvar._put(x, block=False))  #107 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: mvar._put(x, block=False))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPutMVar)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryPutMVar)  #105 (line in Coconut source)
 
 
-_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #110 (line in Coconut source)
+_coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #112 (line in Coconut source)
 
-@_coconut_tco  #110 (line in Coconut source)
-def tryReadMVar(mvar: MVar[_coconut_typevar_A_7]) -> IO[Maybe[_coconut_typevar_A_7]]:  #110 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def tryReadMVar(mvar: MVar[_coconut_typevar_A_7]) -> IO[Maybe[_coconut_typevar_A_7]]:  #112 (line in Coconut source)
     """
     tryReadMVar :: MVar a -> IO (Maybe a)
-    """  #113 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: mvar._read(block=False))  #114 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: mvar._read(block=False))  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadMVar)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryReadMVar)  #112 (line in Coconut source)
 
 
-@_coconut_tco  #117 (line in Coconut source)
-def isEmptyMVar(mvar: MVar[T.Any]) -> IO[bool]:  #117 (line in Coconut source)
+@_coconut_tco  #119 (line in Coconut source)
+def isEmptyMVar(mvar: MVar[T.Any]) -> IO[bool]:  #119 (line in Coconut source)
     """
     isEmptyMVar :: MVar a -> IO Bool
-    """  #120 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: not mvar._full)  #121 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: not mvar._full)  #123 (line in Coconut source)
 
 
 # The rest are defined as in base: masked, so that an exception (even one
 # thrown by another thread) can't leave the MVar empty.
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyMVar)  #117 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isEmptyMVar)  #119 (line in Coconut source)
 
 
-_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #128 (line in Coconut source)
+_coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #130 (line in Coconut source)
 
-@_coconut_tco  #128 (line in Coconut source)
-def swapMVar(mvar: MVar[_coconut_typevar_A_8], new: _coconut_typevar_A_8) -> IO[_coconut_typevar_A_8]:  #128 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def swapMVar(mvar: MVar[_coconut_typevar_A_8], new: _coconut_typevar_A_8) -> IO[_coconut_typevar_A_8]:  #130 (line in Coconut source)
     """
     swapMVar :: MVar a -> a -> IO a
-    """  #131 (line in Coconut source)
-    return _coconut_tail_call_of(mask_)((bind)(takeMVar(mvar), (lambda old: (seqM)(putMVar(mvar, new), pure(old)))))  #132 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    return _coconut_tail_call_of(mask_)((bind)(takeMVar(mvar), (lambda old: (seqM)(putMVar(mvar, new), pure(old)))))  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapMVar)  #128 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(swapMVar)  #130 (line in Coconut source)
 
 
-_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #135 (line in Coconut source)
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #135 (line in Coconut source)
+_coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #137 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #137 (line in Coconut source)
 
-@_coconut_tco  #135 (line in Coconut source)
-def withMVar(mvar: MVar[_coconut_typevar_A_9], func: _coconut.typing.Callable[[_coconut_typevar_A_9], IO[_coconut_typevar_B_0]]) -> IO[_coconut_typevar_B_0]:  #135 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def withMVar(mvar: MVar[_coconut_typevar_A_9], func: _coconut.typing.Callable[[_coconut_typevar_A_9], IO[_coconut_typevar_B_0]]) -> IO[_coconut_typevar_B_0]:  #137 (line in Coconut source)
     """
     withMVar :: MVar a -> (a -> IO b) -> IO b
     -- runs func on the MVar's value, putting the value back afterwards
     --  (even if func raises)
-    """  #140 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(lambda restore: ((bind)(takeMVar(mvar), (lambda value: (bind)(onException(restore(func(value)), putMVar(mvar, value)), (lambda result: (seqM)(putMVar(mvar, value), pure(result))))))))  #141 (line in Coconut source)
+    """  #142 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore: ((bind)(takeMVar(mvar), (lambda value: (bind)(onException(restore(func(value)), putMVar(mvar, value)), (lambda result: (seqM)(putMVar(mvar, value), pure(result))))))))  #143 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withMVar)  #135 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withMVar)  #137 (line in Coconut source)
 
 
-_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #149 (line in Coconut source)
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #149 (line in Coconut source)
+_coconut_typevar_A_10 = _coconut.typing.TypeVar("_coconut_typevar_A_10", infer_variance=True)  #151 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #151 (line in Coconut source)
 
-@_coconut_tco  #149 (line in Coconut source)
-def withMVarMasked(mvar: MVar[_coconut_typevar_A_10], func: _coconut.typing.Callable[[_coconut_typevar_A_10], IO[_coconut_typevar_B_1]]) -> IO[_coconut_typevar_B_1]:  #149 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def withMVarMasked(mvar: MVar[_coconut_typevar_A_10], func: _coconut.typing.Callable[[_coconut_typevar_A_10], IO[_coconut_typevar_B_1]]) -> IO[_coconut_typevar_B_1]:  #151 (line in Coconut source)
     """
     withMVarMasked :: MVar a -> (a -> IO b) -> IO b
     -- like withMVar, but func runs masked too
-    """  #153 (line in Coconut source)
-    return _coconut_tail_call_of(mask_)((bind)(takeMVar(mvar), (lambda value: (bind)(onException(func(value), putMVar(mvar, value)), (lambda result: (seqM)(putMVar(mvar, value), pure(result)))))))  #154 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    return _coconut_tail_call_of(mask_)((bind)(takeMVar(mvar), (lambda value: (bind)(onException(func(value), putMVar(mvar, value)), (lambda result: (seqM)(putMVar(mvar, value), pure(result)))))))  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withMVarMasked)  #149 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withMVarMasked)  #151 (line in Coconut source)
 
 
-_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #162 (line in Coconut source)
-_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #162 (line in Coconut source)
+_coconut_typevar_A_11 = _coconut.typing.TypeVar("_coconut_typevar_A_11", infer_variance=True)  #164 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #164 (line in Coconut source)
 
-@_coconut_tco  #162 (line in Coconut source)
-def modifyMVar(mvar: MVar[_coconut_typevar_A_11], func: _coconut.typing.Callable[[_coconut_typevar_A_11], IO[(_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut_typevar_B_2])]]) -> IO[_coconut_typevar_B_2]:  #162 (line in Coconut source)
+@_coconut_tco  #164 (line in Coconut source)
+def modifyMVar(mvar: MVar[_coconut_typevar_A_11], func: _coconut.typing.Callable[[_coconut_typevar_A_11], IO[(_coconut.typing.Tuple[_coconut_typevar_A_11, _coconut_typevar_B_2])]]) -> IO[_coconut_typevar_B_2]:  #164 (line in Coconut source)
     """
     modifyMVar :: MVar a -> (a -> IO (a, b)) -> IO b
     -- exception-safe: restores the old value if func raises
-    """  #166 (line in Coconut source)
-    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #167 (line in Coconut source)
-        if TYPE_CHECKING:  #167 (line in Coconut source)
-            restore = value = _coconut.typing.cast(_coconut.typing.Any, None)  #167 (line in Coconut source)
-        else:  #167 (line in Coconut source)
-            try: restore = _coconut_lambda_locals_0['restore'] if 'restore' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #167 (line in Coconut source)
-            except _coconut.NameError: pass  #167 (line in Coconut source)
-            try: value = _coconut_lambda_locals_0['value'] if 'value' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #167 (line in Coconut source)
-            except _coconut.NameError: pass  #167 (line in Coconut source)
-        @_coconut_tco  #167 (line in Coconut source)
-        @_coconut_mark_as_match  #167 (line in Coconut source)
-        def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #167 (line in Coconut source)
-            _coconut_match_check_0 = False  #167 (line in Coconut source)
-            _coconut_match_temp_0 = False  #167 (line in Coconut source)
-            _coconut_match_set_name_new_value = _coconut_sentinel  #167 (line in Coconut source)
-            _coconut_match_set_name_result = _coconut_sentinel  #167 (line in Coconut source)
-            if TYPE_CHECKING:  #167 (line in Coconut source)
-                new_value = _coconut_sentinel  #167 (line in Coconut source)
-                result = _coconut_sentinel  #167 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #167 (line in Coconut source)
-            if _coconut_match_first_arg is not _coconut_sentinel:  #167 (line in Coconut source)
-                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #167 (line in Coconut source)
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #167 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #167 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[0]  #167 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #167 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)  #167 (line in Coconut source)
-                    _coconut_match_set_name_new_value = _coconut_match_temp_1[0]  #167 (line in Coconut source)
-                    _coconut_match_set_name_result = _coconut_match_temp_1[1]  #167 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #167 (line in Coconut source)
-                        _coconut_match_check_0 = True  #167 (line in Coconut source)
-            if _coconut_match_check_0:  #167 (line in Coconut source)
-                if _coconut_match_set_name_new_value is not _coconut_sentinel:  #167 (line in Coconut source)
-                    new_value = _coconut_match_set_name_new_value  #167 (line in Coconut source)
-                if _coconut_match_set_name_result is not _coconut_sentinel:  #167 (line in Coconut source)
-                    result = _coconut_match_set_name_result  #167 (line in Coconut source)
-            if _coconut_match_check_0 and (_coconut_match_temp_0):  #167 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #167 (line in Coconut source)
-            if _coconut_match_check_0 is False:  #167 (line in Coconut source)
-                raise _coconut_FunctionMatchError('`bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))', _coconut_match_args)  #167 (line in Coconut source)
-            return _coconut_tail_call_of((seqM))(putMVar(mvar, new_value), pure(result))  #167 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #169 (line in Coconut source)
+        if TYPE_CHECKING:  #169 (line in Coconut source)
+            restore = value = _coconut.typing.cast(_coconut.typing.Any, None)  #169 (line in Coconut source)
+        else:  #169 (line in Coconut source)
+            try: restore = _coconut_lambda_locals_0['restore'] if 'restore' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #169 (line in Coconut source)
+            except _coconut.NameError: pass  #169 (line in Coconut source)
+            try: value = _coconut_lambda_locals_0['value'] if 'value' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[1]()  #169 (line in Coconut source)
+            except _coconut.NameError: pass  #169 (line in Coconut source)
+        @_coconut_tco  #169 (line in Coconut source)
+        @_coconut_mark_as_match  #169 (line in Coconut source)
+        def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #169 (line in Coconut source)
+            _coconut_match_check_0 = False  #169 (line in Coconut source)
+            _coconut_match_temp_0 = False  #169 (line in Coconut source)
+            _coconut_match_set_name_new_value = _coconut_sentinel  #169 (line in Coconut source)
+            _coconut_match_set_name_result = _coconut_sentinel  #169 (line in Coconut source)
+            if TYPE_CHECKING:  #169 (line in Coconut source)
+                new_value = _coconut_sentinel  #169 (line in Coconut source)
+                result = _coconut_sentinel  #169 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #169 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #169 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #169 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #169 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #169 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[0]  #169 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #169 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)  #169 (line in Coconut source)
+                    _coconut_match_set_name_new_value = _coconut_match_temp_1[0]  #169 (line in Coconut source)
+                    _coconut_match_set_name_result = _coconut_match_temp_1[1]  #169 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #169 (line in Coconut source)
+                        _coconut_match_check_0 = True  #169 (line in Coconut source)
+            if _coconut_match_check_0:  #169 (line in Coconut source)
+                if _coconut_match_set_name_new_value is not _coconut_sentinel:  #169 (line in Coconut source)
+                    new_value = _coconut_match_set_name_new_value  #169 (line in Coconut source)
+                if _coconut_match_set_name_result is not _coconut_sentinel:  #169 (line in Coconut source)
+                    result = _coconut_match_set_name_result  #169 (line in Coconut source)
+            if _coconut_match_check_0 and (_coconut_match_temp_0):  #169 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #169 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #169 (line in Coconut source)
+                raise _coconut_FunctionMatchError('`bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))', _coconut_match_args)  #169 (line in Coconut source)
+            return _coconut_tail_call_of((seqM))(putMVar(mvar, new_value), pure(result))  #169 (line in Coconut source)
 
-        return _coconut_lambda_0  #167 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(lambda restore: ((bind)(takeMVar(mvar), (lambda value: (bind)(onException(restore(func(value)), putMVar(mvar, value)), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: value, )))))))))  #167 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar)  #162 (line in Coconut source)
+        return _coconut_lambda_0  #169 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore: ((bind)(takeMVar(mvar), (lambda value: (bind)(onException(restore(func(value)), putMVar(mvar, value)), (_coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: restore, lambda: value, )))))))))  #169 (line in Coconut source)
 
 
-_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar)  #164 (line in Coconut source)
 
-@_coconut_tco  #175 (line in Coconut source)
-def modifyMVar_(mvar: MVar[_coconut_typevar_A_12], func: _coconut.typing.Callable[[_coconut_typevar_A_12], IO[_coconut_typevar_A_12]]) -> IO[Unit]:  #175 (line in Coconut source)
+
+_coconut_typevar_A_12 = _coconut.typing.TypeVar("_coconut_typevar_A_12", infer_variance=True)  #177 (line in Coconut source)
+
+@_coconut_tco  #177 (line in Coconut source)
+def modifyMVar_(mvar: MVar[_coconut_typevar_A_12], func: _coconut.typing.Callable[[_coconut_typevar_A_12], IO[_coconut_typevar_A_12]]) -> IO[Unit]:  #177 (line in Coconut source)
     """
     modifyMVar_ :: MVar a -> (a -> IO a) -> IO ()
-    """  #178 (line in Coconut source)
-    return _coconut_tail_call_of(mask)(lambda restore: ((bind)(takeMVar(mvar), (lambda value: (bind)(onException(restore(func(value)), putMVar(mvar, value)), _coconut_partial(putMVar, mvar))))))  #179 (line in Coconut source)
+    """  #180 (line in Coconut source)
+    return _coconut_tail_call_of(mask)(lambda restore: ((bind)(takeMVar(mvar), (lambda value: (bind)(onException(restore(func(value)), putMVar(mvar, value)), _coconut_partial(putMVar, mvar))))))  #181 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar_)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVar_)  #177 (line in Coconut source)
 
 
-_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #187 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #187 (line in Coconut source)
+_coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #189 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #189 (line in Coconut source)
 
-@_coconut_tco  #187 (line in Coconut source)
-def modifyMVarMasked(mvar: MVar[_coconut_typevar_A_13], func: _coconut.typing.Callable[[_coconut_typevar_A_13], IO[(_coconut.typing.Tuple[_coconut_typevar_A_13, _coconut_typevar_B_3])]]) -> IO[_coconut_typevar_B_3]:  #187 (line in Coconut source)
+@_coconut_tco  #189 (line in Coconut source)
+def modifyMVarMasked(mvar: MVar[_coconut_typevar_A_13], func: _coconut.typing.Callable[[_coconut_typevar_A_13], IO[(_coconut.typing.Tuple[_coconut_typevar_A_13, _coconut_typevar_B_3])]]) -> IO[_coconut_typevar_B_3]:  #189 (line in Coconut source)
     """
     modifyMVarMasked :: MVar a -> (a -> IO (a, b)) -> IO b
     -- like modifyMVar, but func runs masked too
-    """  #191 (line in Coconut source)
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #192 (line in Coconut source)
-        if TYPE_CHECKING:  #192 (line in Coconut source)
-            value = _coconut.typing.cast(_coconut.typing.Any, None)  #192 (line in Coconut source)
-        else:  #192 (line in Coconut source)
-            try: value = _coconut_lambda_locals_1['value'] if 'value' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #192 (line in Coconut source)
-            except _coconut.NameError: pass  #192 (line in Coconut source)
-        @_coconut_tco  #192 (line in Coconut source)
-        @_coconut_mark_as_match  #192 (line in Coconut source)
-        def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #192 (line in Coconut source)
-            _coconut_match_check_1 = False  #192 (line in Coconut source)
-            _coconut_match_temp_2 = False  #192 (line in Coconut source)
-            _coconut_match_set_name_new_value = _coconut_sentinel  #192 (line in Coconut source)
-            _coconut_match_set_name_result = _coconut_sentinel  #192 (line in Coconut source)
-            if TYPE_CHECKING:  #192 (line in Coconut source)
-                new_value = _coconut_sentinel  #192 (line in Coconut source)
-                result = _coconut_sentinel  #192 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #192 (line in Coconut source)
-            if _coconut_match_first_arg is not _coconut_sentinel:  #192 (line in Coconut source)
-                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #192 (line in Coconut source)
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #192 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #192 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0]  #192 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_3, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #192 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)  #192 (line in Coconut source)
-                    _coconut_match_set_name_new_value = _coconut_match_temp_3[0]  #192 (line in Coconut source)
-                    _coconut_match_set_name_result = _coconut_match_temp_3[1]  #192 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #192 (line in Coconut source)
-                        _coconut_match_check_1 = True  #192 (line in Coconut source)
-            if _coconut_match_check_1:  #192 (line in Coconut source)
-                if _coconut_match_set_name_new_value is not _coconut_sentinel:  #192 (line in Coconut source)
-                    new_value = _coconut_match_set_name_new_value  #192 (line in Coconut source)
-                if _coconut_match_set_name_result is not _coconut_sentinel:  #192 (line in Coconut source)
-                    result = _coconut_match_set_name_result  #192 (line in Coconut source)
-            if _coconut_match_check_1 and (_coconut_match_temp_2):  #192 (line in Coconut source)
-                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #192 (line in Coconut source)
-            if _coconut_match_check_1 is False:  #192 (line in Coconut source)
-                raise _coconut_FunctionMatchError('`bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))', _coconut_match_args)  #192 (line in Coconut source)
-            return _coconut_tail_call_of((seqM))(putMVar(mvar, new_value), pure(result))  #192 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #194 (line in Coconut source)
+        if TYPE_CHECKING:  #194 (line in Coconut source)
+            value = _coconut.typing.cast(_coconut.typing.Any, None)  #194 (line in Coconut source)
+        else:  #194 (line in Coconut source)
+            try: value = _coconut_lambda_locals_1['value'] if 'value' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #194 (line in Coconut source)
+            except _coconut.NameError: pass  #194 (line in Coconut source)
+        @_coconut_tco  #194 (line in Coconut source)
+        @_coconut_mark_as_match  #194 (line in Coconut source)
+        def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #194 (line in Coconut source)
+            _coconut_match_check_1 = False  #194 (line in Coconut source)
+            _coconut_match_temp_2 = False  #194 (line in Coconut source)
+            _coconut_match_set_name_new_value = _coconut_sentinel  #194 (line in Coconut source)
+            _coconut_match_set_name_result = _coconut_sentinel  #194 (line in Coconut source)
+            if TYPE_CHECKING:  #194 (line in Coconut source)
+                new_value = _coconut_sentinel  #194 (line in Coconut source)
+                result = _coconut_sentinel  #194 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error()  #194 (line in Coconut source)
+            if _coconut_match_first_arg is not _coconut_sentinel:  #194 (line in Coconut source)
+                _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #194 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #194 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #194 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0]  #194 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_3, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 2):  #194 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)  #194 (line in Coconut source)
+                    _coconut_match_set_name_new_value = _coconut_match_temp_3[0]  #194 (line in Coconut source)
+                    _coconut_match_set_name_result = _coconut_match_temp_3[1]  #194 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #194 (line in Coconut source)
+                        _coconut_match_check_1 = True  #194 (line in Coconut source)
+            if _coconut_match_check_1:  #194 (line in Coconut source)
+                if _coconut_match_set_name_new_value is not _coconut_sentinel:  #194 (line in Coconut source)
+                    new_value = _coconut_match_set_name_new_value  #194 (line in Coconut source)
+                if _coconut_match_set_name_result is not _coconut_sentinel:  #194 (line in Coconut source)
+                    result = _coconut_match_set_name_result  #194 (line in Coconut source)
+            if _coconut_match_check_1 and (_coconut_match_temp_2):  #194 (line in Coconut source)
+                _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'`bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #194 (line in Coconut source)
+            if _coconut_match_check_1 is False:  #194 (line in Coconut source)
+                raise _coconut_FunctionMatchError('`bind` (def ((new_value, result)) => putMVar(mvar, new_value) `seqM` pure(result))', _coconut_match_args)  #194 (line in Coconut source)
+            return _coconut_tail_call_of((seqM))(putMVar(mvar, new_value), pure(result))  #194 (line in Coconut source)
 
-        return _coconut_lambda_1  #192 (line in Coconut source)
-    return _coconut_tail_call_of(mask_)((bind)(takeMVar(mvar), (lambda value: (bind)(onException(func(value), putMVar(mvar, value)), (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: value, ))))))))  #192 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVarMasked)  #187 (line in Coconut source)
+        return _coconut_lambda_1  #194 (line in Coconut source)
+    return _coconut_tail_call_of(mask_)((bind)(takeMVar(mvar), (lambda value: (bind)(onException(func(value), putMVar(mvar, value)), (_coconut_lambda_builder_1(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: value, ))))))))  #194 (line in Coconut source)
 
 
-_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVarMasked)  #189 (line in Coconut source)
 
-@_coconut_tco  #200 (line in Coconut source)
-def modifyMVarMasked_(mvar: MVar[_coconut_typevar_A_14], func: _coconut.typing.Callable[[_coconut_typevar_A_14], IO[_coconut_typevar_A_14]]) -> IO[Unit]:  #200 (line in Coconut source)
+
+_coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #202 (line in Coconut source)
+
+@_coconut_tco  #202 (line in Coconut source)
+def modifyMVarMasked_(mvar: MVar[_coconut_typevar_A_14], func: _coconut.typing.Callable[[_coconut_typevar_A_14], IO[_coconut_typevar_A_14]]) -> IO[Unit]:  #202 (line in Coconut source)
     """
     modifyMVarMasked_ :: MVar a -> (a -> IO a) -> IO ()
-    """  #203 (line in Coconut source)
-    return _coconut_tail_call_of(mask_)((bind)(takeMVar(mvar), (lambda value: (bind)(onException(func(value), putMVar(mvar, value)), _coconut_partial(putMVar, mvar)))))  #204 (line in Coconut source)
+    """  #205 (line in Coconut source)
+    return _coconut_tail_call_of(mask_)((bind)(takeMVar(mvar), (lambda value: (bind)(onException(func(value), putMVar(mvar, value)), _coconut_partial(putMVar, mvar)))))  #206 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVarMasked_)  #200 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(modifyMVarMasked_)  #202 (line in Coconut source)
 
 
-__all__ = ["MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "tryTakeMVar", "tryPutMVar", "modifyMVar", "modifyMVar_", "tryReadMVar", "isEmptyMVar", "swapMVar", "withMVar", "withMVarMasked", "modifyMVarMasked", "modifyMVarMasked_"]  #207 (line in Coconut source)
+__all__ = ["MVar", "newMVar", "newEmptyMVar", "takeMVar", "putMVar", "readMVar", "tryTakeMVar", "tryPutMVar", "modifyMVar", "modifyMVar_", "tryReadMVar", "isEmptyMVar", "swapMVar", "withMVar", "withMVarMasked", "modifyMVarMasked", "modifyMVarMasked_"]  #209 (line in Coconut source)

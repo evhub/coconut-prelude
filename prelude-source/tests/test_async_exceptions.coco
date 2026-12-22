@@ -190,7 +190,7 @@ def test_catches_and_displayException() -> None:
     assert unIO(catches(IO(() => 5), handlers)) == 5
     assert unIO(try_(catches(IO(() => int("x")), handlers))) `isinstance` Left
     assert displayException(ValueError("bad value")) == "bad value"
-    assert displayException(ThreadKilled()) == "ThreadKilled"
+    assert displayException(ThreadKilled()) == "thread killed"
 
 
 def test_timeout_stops_the_action() -> None:

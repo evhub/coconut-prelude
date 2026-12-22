@@ -15,17 +15,24 @@ between bytecodes, so a thread blocked in a single long call (a
 time.sleep, a lock) receives it when that call returns. AsyncExceptions
 are BaseExceptions, like SystemExit, so a handler that catches any
 Exception doesn't catch them.
+
+As in GHC, a thread that can never be woken gets an exception instead of
+hanging: when every thread is waiting for an MVar, a transaction's TVars,
+or another thread to finish (and so none can wake any of the others), the
+waits raise BlockedIndefinitelyOnMVar or BlockedIndefinitelyOnSTM.
 """
 
 import typing as T
 import ctypes as _ctypes
 import inspect as _inspect
+import signal as _signal
+import sys as _sys
 import threading as _threading
 import weakref as _weakref
 
 from prelude.base.instances import defines, method
 from prelude.util import unalias
-from prelude.base.types import Either, Maybe, Unit, ErrorCall, NonTermination, FixIOException, Left, Right, Just  # NOQA (re-exported)
+from prelude.base.types import Either, Maybe, Unit, ErrorCall, NonTermination, FixIOException, Left, Right, Just, nothing  # NOQA (re-exported)
 from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
 from prelude.base.classes import \fmap, bind, seqM, pure
 from prelude.Data.Either import fromExpected
@@ -41,6 +48,16 @@ AssertionFailed = AssertionError
 StackOverflow = RecursionError
 HeapOverflow = MemoryError
 UserInterrupt = KeyboardInterrupt
+
+#: -- a match statement or a pattern-matching function that no case matched
+PatternMatchFail = MatchError
+#: -- a class method that has no definition
+NoMethodError = NotImplementedError
+#: -- a constructor called without all of its fields
+RecConError = TypeError
+#: -- a field that the constructor doesn't have
+RecSelError = AttributeError
+\TypeError = RecConError
 
 
 class Underflow(ArithmeticError):
@@ -66,7 +83,34 @@ class RatioZeroDenominator(ZeroDivisionError):
     def __str__(self) -> str = "Ratio has zero denominator"
 
 
-class AsyncException(BaseException):
+class NestedAtomically(Exception):
+    """The exception raised by running atomically inside a transaction (as with unsafePerformIO)."""
+    def __str__(self) -> str = "Control.Concurrent.STM.atomically was nested"
+
+
+class BlockedIndefinitelyOnMVar(Exception):
+    """The exception raised by waiting for an MVar that no thread can fill or empty any more."""
+    def __str__(self) -> str = "thread blocked indefinitely in an MVar operation"
+
+
+class BlockedIndefinitelyOnSTM(Exception):
+    """The exception raised by retrying a transaction when no thread can change its TVars any more."""
+    def __str__(self) -> str = "thread blocked indefinitely in an STM transaction"
+
+
+class Deadlock(Exception):
+    """An exception for deadlocks (GHC's runtime, and this one, raise BlockedIndefinitelyOnMVar or -STM)."""
+    def __str__(self) -> str = "<<deadlock>>"
+
+
+class SomeAsyncException(BaseException):
+    """
+    data SomeAsyncException = forall e. Exception e => SomeAsyncException e
+    -- the superclass of the exceptions that are thrown to other threads
+    """
+
+
+class AsyncException(SomeAsyncException):
     """
     data AsyncException = StackOverflow | HeapOverflow | ThreadKilled | UserInterrupt
     -- StackOverflow, HeapOverflow, and UserInterrupt are Python's
@@ -76,6 +120,30 @@ class AsyncException(BaseException):
 
 class ThreadKilled(AsyncException):
     """The exception killThread throws to a thread."""
+    def __str__(self) -> str = "thread killed"
+
+
+def toException[E <: BaseException](exc: E) -> E =
+    """
+    toException :: Exception e => e -> SomeException
+    -- the identity, since SomeException is a superclass here
+    """
+    exc
+
+
+asyncExceptionToException = toException
+
+
+def fromException[E <: BaseException](exc_type: T.Type[E], exc: BaseException) -> Maybe[E] =
+    """
+    fromException :: Exception e => SomeException -> Maybe e
+    -- Just(exc) if it's an exc_type (like cast(tp, x), this takes the type
+    --  that Haskell would infer)
+    """
+    Just(exc) if exc `isinstance` exc_type else nothing
+
+
+asyncExceptionFromException = fromException
 
 
 def displayException(exc: BaseException) -> str =
@@ -170,6 +238,18 @@ def _first_handler(handlers: T.Tuple[Handler, ...], exc: BaseException) -> T.Any
     if handler is None:
         raise exc
     return unIO(handler(exc))
+
+
+def mapException[E <: BaseException, A](func: E -> BaseException, thunk: () -> A) -> A:
+    """
+    mapException :: (Exception e1, Exception e2) => (e1 -> e2) -> a -> a
+    -- the value of thunk() (Haskell's a is lazy), with func applied to any
+    --  exception that it raises of the type func's parameter is annotated with
+    """
+    result = safe_call(thunk)
+    if result.error `isinstance` _handled_type(func):
+        raise func(T.cast(E, result.error)) from result.error
+    return result.unwrap()
 
 
 def handle[A, B](handler: T.Any -> IO[B], action: IO[A]) -> IO[A | B] =
@@ -352,8 +432,7 @@ def mask_[A](action: IO[A]) -> IO[A] =
 def uninterruptibleMask[A](body: (IO -> IO) -> IO[A]) -> IO[A] =
     """
     uninterruptibleMask :: ((forall a. IO a -> IO a) -> IO b) -> IO b
-    -- the same as mask here, since no operation is interruptible, except
-    --  that getMaskingState reports it
+    -- like mask, but even waiting for an MVar can't be interrupted
     """
     _masking(MaskedUninterruptible(), body)
 
@@ -378,18 +457,85 @@ def _interruptible_point() -> None:
         raise thrown[0]
 
 
-def _wait_until(cond: _threading.Condition, ready: () -> bool) -> None:
+class _Wait:
     """
-    Waits on cond (which the caller holds) until ready(), as an
+    A thread's current wait: whether what it's waiting for has happened, how
+    many times it has checked, and the state that every thread's wait was in
+    when it first looked as if none of them could end.
+    """
+    __slots__ = ("ready", "steps", "stuck")
+
+    def __init__(self, ready: () -> bool) -> None:
+        self.ready = ready  # NOQA (initialization)
+        self.steps = 0  # NOQA (counted by the waiting thread)
+        self.stuck: T.Dict[int, T.Tuple[_Wait, int]] = {}  # NOQA (kept by the waiting thread)
+
+
+#: what each blocked thread is waiting for, by thread ident
+_waits: T.Dict[int, _Wait] = {}
+
+
+def _handles_signals() -> bool =
+    """Whether the program has signal handlers, which could wake a thread at any time."""
+    any(
+        callable(handler) and handler is not _signal.default_int_handler
+        for handler in map(_signal.getsignal, _signal.valid_signals())
+    )
+
+
+def _deadlocked(wait: _Wait) -> bool:
+    """
+    Whether no thread can ever be woken: every Python thread (running code
+    outside the prelude counts as being able to wake the others) is in the
+    same wait as when this first looked, none of them has what it's waiting
+    for, and each has checked since then, so that no exception thrown to one
+    of them can still be on its way.
+    """
+    if len(_waits) < _threading.active_count():
+        return False
+    waits = {tid: _waits.get(tid) for tid in _sys._current_frames()}
+    if waits != {tid: w for tid, (w, _) in wait.stuck.items()}:
+        wait.stuck = {tid: (w, w.steps) for tid, w in waits.items() if w is not None}  # NOQA (starting over)
+        return False
+    return (
+        all(w.steps >= steps + 2 and not w.ready() for w, steps in wait.stuck.values())
+        and all(_waits.get(tid) is w for tid, w in waits.items())
+        and not _handles_signals()
+    )
+
+
+def _wait_until(step: () -> T.Any, ready: () -> bool, blocked: () -> BaseException) -> None:
+    """
+    Repeats step, which should wait for a moment, until ready(), as an
     interruptible operation: as in GHC, exceptions thrown to the thread
     arrive while it waits, even inside mask (but not uninterruptibleMask),
-    so a thread blocked on an MVar or in atomically can be killed. It waits
-    in short steps, since Python only delivers an asynchronous exception
-    between bytecodes.
+    so a thread blocked on an MVar or in atomically can be killed. The steps
+    have to be short, since Python only delivers an asynchronous exception
+    between bytecodes. Raises blocked() if no thread can make it ready.
     """
-    while not ready():
-        _interruptible_point()
-        cond.wait(0.05)
+    if ready():
+        return
+    me = _threading.get_ident()
+    outer = _waits.get(me)  # (a signal handler or finalizer can wait while its thread does)
+    wait = _Wait(ready)
+    _waits[me] = wait  # NOQA (each thread's current wait)
+    try:
+        while not ready():
+            _interruptible_point()
+            step()
+            wait.steps += 1  # NOQA (counting steps)
+            if _deadlocked(wait):
+                raise blocked()
+    finally:
+        if outer is None:
+            _waits.pop(me, None)  # NOQA (each thread's current wait)
+        else:
+            _waits[me] = outer  # NOQA (each thread's current wait)
+
+
+def _wait_on(cond: _threading.Condition, ready: () -> bool, blocked: () -> BaseException) -> None =
+    """_wait_until for something that's announced on cond, which the caller holds."""
+    _wait_until(() => cond.wait(0.05), ready, blocked)
 
 
 def interruptible[A](action: IO[A]) -> IO[A] =
@@ -402,6 +548,12 @@ def interruptible[A](action: IO[A]) -> IO[A] =
             _threading.get_ident()
         ) `isinstance` MaskedInterruptible else unIO(action)
     )
+
+
+#: allowInterrupt :: IO ()
+#: -- raises an exception that's been thrown to the thread, if there is one,
+#: --  even inside mask
+allowInterrupt: IO[Unit] = interruptible(IO.__pure__(()))
 
 
 def _async_raise(thread_ident: int, exc: BaseException) -> None:
@@ -424,8 +576,8 @@ def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:
 
 def _run_thread(state: MaskingState, action: T.Any) -> None:
     """
-    Runs a forked thread's action with the given masking state (ThreadKilled
-    ends it quietly). When the action is done, the thread is marked finished
+    Runs a forked thread's action with the given masking state (as in GHC,
+    being killed or blocked indefinitely ends it quietly). When the action is done, the thread is marked finished
     without unmasking, so that an exception thrown to it while it was masked
     is dropped (as GHC drops one thrown to a finished thread) instead of
     escaping the thread; this also forgets the thread's masking state, since
@@ -436,7 +588,7 @@ def _run_thread(state: MaskingState, action: T.Any) -> None:
         _mask_states[me] = state  # NOQA (per-thread masking state)
     try:
         unIO(action)
-    except ThreadKilled:
+    except (ThreadKilled, BlockedIndefinitelyOnMVar, BlockedIndefinitelyOnSTM):
         pass
     finally:
         with _mask_lock:
@@ -475,8 +627,22 @@ __all__ = [
     "StackOverflow",
     "HeapOverflow",
     "UserInterrupt",
+    "PatternMatchFail",
+    "NoMethodError",
+    "RecConError",
+    "RecSelError",
+    "TypeError",
+    "NestedAtomically",
+    "BlockedIndefinitelyOnMVar",
+    "BlockedIndefinitelyOnSTM",
+    "Deadlock",
+    "SomeAsyncException",
     "AsyncException",
     "ThreadKilled",
+    "toException",
+    "fromException",
+    "asyncExceptionToException",
+    "asyncExceptionFromException",
     "displayException",
     "Handler",
     "catches",
@@ -495,6 +661,7 @@ __all__ = [
     "throw",
     "throwIO",
     "evaluate",
+    "mapException",
     "catch",
     "handle",
     "catchJust",
@@ -516,6 +683,7 @@ __all__ = [
     "uninterruptibleMask_",
     "getMaskingState",
     "interruptible",
+    "allowInterrupt",
     "throwTo",
     "assert_",
 ]

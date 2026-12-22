@@ -3,33 +3,62 @@ Control.Concurrent.Chan: unbounded FIFO channels between threads.
 """
 
 import typing as T
-import queue as _queue
 
 from prelude.base.types import Unit
-from prelude.base.io import IO
+from prelude.base.io import IO, unIO
+from prelude.base.classes import bind
+from prelude.base.foldable import mapM_
+from prelude.Control.Exception import mask_
+from prelude.Control.Concurrent.MVar import MVar, newMVar, newEmptyMVar, takeMVar, putMVar, readMVar, modifyMVar
+from prelude.base.do_notation import do
 
 
-class Chan[A]:
+data _Item[A](value: A, rest: MVar[_Item[A]])
+
+
+#: a stream of items, ending in an empty MVar for the next one to be written
+type _Stream[A] = MVar[_Item[A]]
+
+
+data Chan[A](read_end: MVar[_Stream[A]], write_end: MVar[_Stream[A]]):
     """
-    data Chan a
+    data Chan a = Chan (MVar (Stream a)) (MVar (Stream a))
+    -- as in base, a linked list of MVars, with an MVar for each end
     """
-    __slots__ = ("_queue",)
 
-    def __init__(self) -> None:
-        self._queue: _queue.Queue[A] = _queue.Queue()  # NOQA (initialization)
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Chan and self.read_end is other.read_end
+
+    def __hash__(self) -> int = hash(self.read_end)
 
     def __repr__(self) -> str = "<Chan>"
 
 
+@do
+async def _new_chan() -> IO[Chan[T.Any]]:
+    hole = await newEmptyMVar
+    read_end = await newMVar(hole)
+    write_end = await newMVar(hole)
+    return IO.__pure__(Chan(read_end, write_end))
+
+
 #: newChan :: IO (Chan a)
-newChan: IO[Chan[T.Any]] = IO(Chan)
+newChan: IO[Chan[T.Any]] = _new_chan()
+
+
+@do
+async def _write[A](chan: Chan[A], x: A) -> IO[Unit]:
+    new_hole: _Stream[A] = await newEmptyMVar
+    old_hole = await takeMVar(chan.write_end)
+    await putMVar(old_hole, _Item(x, new_hole))
+    return putMVar(chan.write_end, new_hole)
 
 
 def writeChan[A](chan: Chan[A], x: A) -> IO[Unit] =
     """
     writeChan :: Chan a -> a -> IO ()
     """
-    IO(() => chan._queue.put(x) or ())
+    mask_(_write(chan, x))
 
 
 def readChan[A](chan: Chan[A]) -> IO[A] =
@@ -37,27 +66,38 @@ def readChan[A](chan: Chan[A]) -> IO[A] =
     readChan :: Chan a -> IO a
     -- blocks until a value is available
     """
-    IO(() => chan._queue.get())
+    modifyMVar(chan.read_end, stream => readMVar(stream) `bind` (item => IO.__pure__((item.rest, item.value))))
 
 
-def _contents(chan: Chan) -> T.Iterator[T.Any]:
-    while True:
-        yield chan._queue.get()
+@do
+async def _dup[A](chan: Chan[A]) -> IO[Chan[A]]:
+    hole = await readMVar(chan.write_end)
+    read_end = await newMVar(hole)
+    return IO.__pure__(Chan(read_end, chan.write_end))
 
 
-def getChanContents[A](chan: Chan[A]) -> IO[T.Iterator[A]] =
+def dupChan[A](chan: Chan[A]) -> IO[Chan[A]] =
+    """
+    dupChan :: Chan a -> IO (Chan a)
+    -- a channel that starts empty and gets everything that's written to
+    --  either channel from now on (so channels can broadcast)
+    """
+    _dup(chan)
+
+
+def getChanContents[A](chan: Chan[A]) -> IO[A$[]] =
     """
     getChanContents :: Chan a -> IO [a]
-    -- a lazy (infinite) iterator over the values written to the channel
+    -- a lazy (infinite) list of the values written to the channel
     """
-    IO(() => _contents(chan))
+    IO(() => (unIO(readChan(chan)) for _ in count()))
 
 
 def writeList2Chan[A](chan: Chan[A], xs: A$[]) -> IO[Unit] =
     """
     writeList2Chan :: Chan a -> [a] -> IO ()
     """
-    IO(() => ident((), side_effect=_ => xs |> map$(chan._queue.put) |> consume))
+    mapM_(writeChan$(chan), xs)
 
 
 __all__ = [
@@ -65,6 +105,7 @@ __all__ = [
     "newChan",
     "writeChan",
     "readChan",
+    "dupChan",
     "getChanContents",
     "writeList2Chan",
 ]

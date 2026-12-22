@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x905bc484
+# __coconut_hash__ = 0xe1199c22
 
 # Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_async_exceptions.coco by the Coconut compiler; edit that file rather than this one.
@@ -328,7 +328,7 @@ def test_catches_and_displayException() -> None:  #183 (line in Coconut source)
     assert unIO(catches(IO(lambda: 5), handlers)) == 5  #190 (line in Coconut source)
     assert (isinstance)(unIO(try_(catches(IO(lambda: int("x")), handlers))), Left)  #191 (line in Coconut source)
     assert displayException(ValueError("bad value")) == "bad value"  #192 (line in Coconut source)
-    assert displayException(ThreadKilled()) == "ThreadKilled"  #193 (line in Coconut source)
+    assert displayException(ThreadKilled()) == "thread killed"  #193 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_catches_and_displayException)  #183 (line in Coconut source)

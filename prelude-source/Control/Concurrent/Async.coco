@@ -25,7 +25,7 @@ from prelude.base.foldable import toList
 from prelude.base.io import IO, unIO
 from prelude.base.newtype import Wrapper
 from prelude.Control.Exception import (
-    AsyncException,
+    SomeAsyncException,
     mask,
     uninterruptibleMask_,
     try_,
@@ -46,7 +46,7 @@ from prelude.Control.Concurrent.STM import (
 )
 
 
-class AsyncCancelled(AsyncException):
+class AsyncCancelled(SomeAsyncException):
     """The exception cancel throws to an Async's thread."""
 
     def __eq__(self, other: object) -> bool = other `isinstance` AsyncCancelled
