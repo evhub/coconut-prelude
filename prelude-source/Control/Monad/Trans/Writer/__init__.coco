@@ -7,12 +7,12 @@ import typing as T
 
 from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, mappend, mempty, Pure
 from prelude.base.trampoline import Bind
-from prelude.base.types import Maybe, Just
+from prelude.base.types import Maybe, Just, Unit
 from prelude.Data.Functor.Identity import runIdentity
 from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch
 
 
-data WriterT(action) from Monadic[T.Any]:
+data WriterT[W, M, A](action: T.Any) from Monadic[A]:
     """
     newtype WriterT w m a = WriterT {runWriterT :: m (a, w)}
     -- WriterT(m) wraps an inner monadic (result, output) pair; binds are
@@ -20,11 +20,11 @@ data WriterT(action) from Monadic[T.Any]:
     --  when the inner monad is pure or stack-safe itself
     """
     @staticmethod
-    def __pure__(x: T.Any) -> WriterT = WriterT(pure((x, mempty)))
+    def __pure__[B](x: B) -> WriterT[T.Any, T.Any, B] = WriterT(pure((x, mempty)))
 
-    def __fmap__(self, func: T.Any) -> WriterT = self.__bind__(a => WriterT(pure((func(a), mempty))))
+    def __fmap__[B](self, func: A -> B) -> WriterT[W, M, B] = self.__bind__(a => WriterT(pure((func(a), mempty))))
 
-    def __bind__(self, func: T.Any) -> WriterT = WriterT(Bind(self, func))
+    def __bind__[B](self, func: A -> WriterT[W, M, B]) -> WriterT[W, M, B] = WriterT(Bind(self, func))
 
     @staticmethod
     def __fail__(msg: str) -> WriterT =
@@ -90,14 +90,14 @@ def execWriterT(m: T.Any) -> T.Any =
     fmap(.[1], runWriterT(m))
 
 
-def writer(aw: (T.Any; T.Any)) -> WriterT =
+def writer[A, W](aw: (A; W)) -> WriterT[W, T.Any, A] =
     """
     writer :: Monad m => (a, w) -> WriterT w m a
     """
     WriterT(pure(aw))
 
 
-def tell(w: T.Any) -> WriterT =
+def tell[W](w: W) -> WriterT[W, T.Any, Unit] =
     """
     tell :: Monad m => w -> WriterT w m ()
     """

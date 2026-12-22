@@ -1,0 +1,44 @@
+"""Tests for the example programs."""
+
+import typing as T
+
+import pytest
+
+from prelude.base.io import unIO
+from prelude.examples import bank, language
+from prelude.examples.report import main as report_main
+from prelude.System.Environment import withArgs
+from prelude.tests.helpers import raised
+
+
+def test_language() -> None:
+    programs = [
+        "1 + 2 * 3",
+        "(\\x y -> x - y) 5 3",
+        "let twice = \\f x -> f (f x) in twice (\\x -> x * x) 3",
+        "if 1 == 2 then 3 else 4",
+        "nope", "3 4", "let in = 3 in 4", "1 +",
+    ]
+    assert [language.report(source) for source in programs] == [
+        "= 7, in 5 steps", "= 2, in 9 steps", "= 81, in 19 steps", "= 4, in 5 steps",
+        "no variable nope", "3 isn't a function",
+        "input:1:7:\n  |\n1 | let in = 3 in 4\n  |       ^\nkeyword in cannot be a variable\n",
+        "input:1:4:\n  |\n1 | 1 +\n  |    ^\nunexpected end of input\nexpecting '(', integer, or variable\n",
+    ]
+
+
+def test_bank() -> None:
+    assert unIO(bank.simulate(4, 5)) == [10, 0, 0, 0]
+
+
+def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    sales = tmp_path / "sales.csv"
+    sales.write_text("region,product,amount\nNorth,Tea,2.5\nR&D,Tea,10\nNorth,Milk,3\n")
+    unIO(withArgs([str(sales), "--title", "Q1"], report_main))
+    page = capsys.readouterr().out
+    assert "<title>Q1</title>" in page and "<td>R&amp;D</td><td>10.00</td></tr><tr><td>North</td><td>5.50</td>" in page
+    unIO(withArgs([str(sales), "-o", str(tmp_path / "out.html")], report_main))
+    assert "<h1>Report</h1>" in (tmp_path / "out.html").read_text()
+    sales.write_text("region,product,amount\nNorth,Tea,lots\n")
+    assert raised(() => unIO(withArgs([str(sales)], report_main))) `isinstance` SystemExit
+    assert "expected Double" in capsys.readouterr().err

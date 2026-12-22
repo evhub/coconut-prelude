@@ -21,8 +21,9 @@ from collections.abc import Mapping as _Mapping
 from prelude.base.instances import defines, method
 from prelude.base.types import Maybe, Either, Ordering, compare, Unit, Left, Right, Just, nothing, either
 from prelude.base.classes import rebuild, \fmap, bind, seqM, pure
-from prelude.base.foldable import toList, mapM_
-from prelude.base.io import IO, unIO
+from prelude.base.foldable import toList, mapM, mapM_
+from prelude.base.do_notation import do
+from prelude.base.io import IO
 from prelude.base.newtype import Wrapper
 from prelude.Control.Exception import (
     SomeAsyncException,
@@ -35,6 +36,8 @@ from prelude.Control.Exception import (
     onException,
 )
 from prelude.Control.Concurrent import ThreadId, forkIO, forkIOWithUnmask, forkOS, myThreadId
+from prelude.Control.Concurrent.Chan import Chan, newChan, readChan, writeChan
+from prelude.Control.Monad import replicateM
 from prelude.Control.Concurrent.STM import (
     STM,
     atomically,
@@ -93,7 +96,7 @@ def withAsync[A, B](action: IO[A], inner: Async[A] -> IO[B]) -> IO[B] =
     -- runs inner with action running in another thread, and cancels
     --  action when inner finishes (or raises)
     """
-    bracket(async_(action), uninterruptibleCancel, inner)
+    mask(restore => bracket(async_(restore(action)), uninterruptibleCancel, a => restore(inner(a))))
 
 
 def waitCatchSTM[A](a: Async[A]) -> STM[Either[BaseException, A]] =
@@ -314,36 +317,48 @@ def link2(a: Async[T.Any], b: Async[T.Any]) -> IO[Unit] =
     link2Only(_not_cancelled, a, b)
 
 
-def _run_all(actions: T.Any$[]) -> T.Tuple[T.Any, ...] =
-    thread_map(unIO, actions) |> tuple
+def _run_all(actions: T.Any$[]) -> IO[T.Tuple[T.Any, ...]] =
+    """
+    Runs every action at once, each in its own thread. If one raises, or
+    this thread is killed, they're all cancelled.
+    """
+    mask(restore => _run_masked(tuple(actions), restore))
 
 
-case def _map_concurrently:
-    type(func: T.Any -> T.Any, xs: T.Any) -> T.Any
-    case(func, xs `isinstance` _Mapping) =
-        fd{k: v for k, v in zip(xs.keys(), _run_all(xs.values() |> map$(func)))}
-    case(func, xs if xs `defines` "__traverse__") =
-        # rebuild a general Traversable by traversing it with a supply of results
-        from prelude.Control.Monad.State import evalState, state
-        results = _run_all(toList(xs) |> map$(func))
-        evalState(method(xs, "__traverse__")(_ => state(def ((r, *rs)) => (r, rs))), results)
-    case(func, xs) = rebuild(xs, _run_all(toList(xs) |> map$(func)))
+@do
+async def _run_masked(actions: T.Tuple[T.Any, ...], restore: IO -> IO) -> IO[T.Tuple[T.Any, ...]]:
+    # (a Chan, so that nobody has to wait for this thread to look at a result that it no longer wants)
+    finished: Chan[(int; Either[BaseException, T.Any])] = await newChan
+    report = (i, action) => try_(restore(action), BaseException) `bind` (result => writeChan(finished, (i, result)))
+    threads: T.List[Async] = await mapM(async_, [report(i, action) for i, action in enumerate(actions)])
+    next_result = readChan(finished) `bind` (def ((i, result)) => either(throwIO, x => pure((i, x)), result))
+    cancel_all = uninterruptibleMask_(cancelMany(threads))
+    results = await (restore(replicateM(len(actions), next_result)) `onException` cancel_all)
+    return pure(tuple(x for _, x in sorted(results, key=.[0])))
 
 
-def mapConcurrently(func: T.Any -> T.Any, xs: T.Any) -> IO =
+case def mapConcurrently:
     """
     mapConcurrently :: Traversable t => (a -> IO b) -> t a -> IO (t b)
     -- runs func(x) for every x at once, and collects the results in the
-    --  shape of xs
+    --  shape of xs; if one raises, the others are cancelled
     """
-    IO(() => _map_concurrently(func, xs))
+    type(func: T.Any -> T.Any, xs: T.Any) -> IO
+    case(func, xs `isinstance` _Mapping) = _run_all(xs.values() |> map$(func)) |> fmap$(
+        rs => fd{k: r for k, r in zip(xs.keys(), rs)}
+    )
+    case(func, xs if xs `defines` "__traverse__") =
+        # rebuild a general Traversable by traversing it with a supply of results
+        from prelude.Control.Monad.State import evalState, state
+        fmap(evalState$(method(xs, "__traverse__")(_ => state(def ((r, *rs)) => (r, rs)))), _run_all(toList(xs) |> map$(func)))
+    case(func, xs) = _run_all(toList(xs) |> map$(func)) |> fmap$(rebuild$(xs))
 
 
 def mapConcurrently_(func: T.Any -> T.Any, xs: T.Any$[]) -> IO[Unit] =
     """
     mapConcurrently_ :: Foldable f => (a -> IO b) -> f a -> IO ()
     """
-    IO(() => _run_all(toList(xs) |> map$(func)) and ())
+    _run_all(toList(xs) |> map$(func)).__fmap__(_ => ())
 
 
 def forConcurrently(xs: T.Any, func: T.Any -> T.Any) -> IO =
@@ -364,14 +379,14 @@ def replicateConcurrently[A](n: int, action: IO[A]) -> IO[T.List[A]] =
     """
     replicateConcurrently :: Int -> IO a -> IO [a]
     """
-    IO(() => _run_all((action,) * max(n, 0)) |> list)
+    _run_all((action,) * n) |> fmap$(list)
 
 
 def replicateConcurrently_(n: int, action: IO[T.Any]) -> IO[Unit] =
     """
     replicateConcurrently_ :: Int -> IO a -> IO ()
     """
-    IO(() => _run_all((action,) * max(n, 0)) and ())
+    _run_all((action,) * n).__fmap__(_ => ())
 
 
 def concurrently[A, B](a: IO[A], b: IO[B]) -> IO[(A; B)] =
@@ -534,7 +549,7 @@ def withAsyncBound[A, B](action: IO[A], inner: Async[A] -> IO[B]) -> IO[B] =
     """
     withAsyncBound :: IO a -> (Async a -> IO b) -> IO b
     """
-    bracket(asyncBound(action), uninterruptibleCancel, inner)
+    mask(restore => bracket(asyncBound(restore(action)), uninterruptibleCancel, a => restore(inner(a))))
 
 
 def withAsyncOn[A, B](_: int, action: IO[A], inner: Async[A] -> IO[B]) -> IO[B] =

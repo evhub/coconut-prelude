@@ -147,13 +147,16 @@ def singleton[A](x: A) -> A[] =
     [x]
 
 
-def \map[A, B](func: A -> B, xs: A$[]) -> B$[] =
+case def \map[A, B]:
     """
     map :: (a -> b) -> [a] -> [b]
     -- the result is a lazy Coconut map, which supports len and indexing
-    --  whenever xs does
+    --  whenever xs does; as with Python's map, more lists give the function
+    --  more arguments (Haskell's zipWith)
     """
-    _builtin_map(func, xs)
+    type(func: A -> B, xs: A$[]) -> B$[]
+    type(func: (...) -> B, xs: T.Any$[], ys: T.Any$[], *more: T.Any$[]) -> B$[]
+    case(func, *xss) = _builtin_map(func, *xss)
 
 
 def reverse[A](xs: A$[]) -> A$[] =
@@ -581,11 +584,14 @@ def findIndices[A](pred: A -> bool, xs: A$[]) -> int$[] =
 # Zipping and unzipping lists:
 
 
-def \zip[A, B](xs: A$[], ys: B$[]) -> (A; B)$[] =
+case def \zip[A, B]:
     """
     zip :: [a] -> [b] -> [(a, b)]
+    -- as with Python's zip, any number of lists will do (see zip3)
     """
-    _builtin_zip(xs, ys)
+    type(xs: A$[], ys: B$[]) -> (A; B)$[]
+    type(*xss: T.Any$[]) -> T.Tuple[T.Any, ...]$[]
+    case(*xss) = _builtin_zip(*xss)
 
 
 def zip3[A, B, C](xs: A$[], ys: B$[], zs: C$[]) -> (A; B; C)$[] =

@@ -3,8 +3,10 @@ Haskell's do notation, using Python coroutines (or generators).
 """
 
 import typing as T
-import inspect as _inspect
+import builtins as _builtins
 import functools as _functools
+import inspect as _inspect
+import re as _re
 
 from prelude.base.classes import Monadic, Polymorphic, pure, bind
 from prelude.base.instances import defines
@@ -16,6 +18,28 @@ def _advance(gen: T.Any, value: T.Any) -> (bool; T.Any):
         return (True, gen.send(value))
     except StopIteration as err:
         return (False, err.value)
+    except TypeError as err:
+        found = _bad_await.fullmatch(str(err))
+        if found is None:
+            raise
+        raise TypeError(f"{err} in a do block{_await_hint(found[1] or found[2])}") from err
+
+
+# (3.14 changed the message)
+_bad_await = _re.compile(r"object (\S+) can't be used in 'await' expression|'(\S+)' object can't be awaited")
+
+
+case def _await_hint:
+    """What to await instead of a value of the type with this name."""
+    type(name: str) -> str
+    case("lift") =
+        ": this is Coconut's own lift, and Haskell's is in prelude.Control.Monad.Trans.Class (from ... import \\lift)"
+    case("function" | "method" | "partial" | "builtin_function_or_method" | "type") =
+        "; is it missing its arguments? (To await a function, for the reader monad, use await among(f).)"
+    case(
+        name if getattr(_builtins, name, None) `hasattr` "__iter__"
+    ) = f"; use await among(xs), if this is the {name} monad"
+    case(_) = ", which only actions can be used in"
 
 
 data _Block(start: () -> T.Any, finish: T.Any -> T.Any):

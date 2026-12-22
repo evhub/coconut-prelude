@@ -1,0 +1,119 @@
+"""Tests that no thread can keep an MVar or STM to itself, and that MVars serve waiting threads in order."""
+
+import typing as T
+import time
+
+from prelude.base.classes import bind, pure, seqM
+from prelude.base.io import IO, ioError, unIO, userError
+from prelude.base.types import Just, Right, nothing
+from prelude.Control.Concurrent import forkIO, killThread, threadDelay
+from prelude.Control.Concurrent.Async import mapConcurrently, mapConcurrently_, race, withAsync
+from prelude.Control.Concurrent.MVar import (
+    newEmptyMVar, newMVar, putMVar, readMVar, takeMVar, tryPutMVar, tryReadMVar, tryTakeMVar, withMVar,
+)
+from prelude.Control.Concurrent.STM import atomically, check, modifyTVar, newTVarIO, readTVar, readTVarIO, writeTVar
+from prelude.Control.Exception import onException
+from prelude.Control.Monad import forever
+from prelude.tests.helpers import raised
+
+
+def _while_busy(hog: IO[T.Any], action: IO[T.Any]) -> float:
+    """How long action takes while another thread does hog over and over."""
+    thread = unIO(forkIO(forever(hog)))
+    time.sleep(0.05)
+    start = time.time()
+    consume(unIO(action) for _ in range(20))
+    elapsed = time.time() - start
+    unIO(killThread(thread))
+    return elapsed
+
+
+def test_no_starvation() -> None:
+    work = IO(() => sum(range(500)))
+    mvar = unIO(newMVar(0))
+    assert _while_busy(withMVar(mvar, _ => work), withMVar(mvar, _ => work)) < 5
+    tvar = unIO(newTVarIO(0))
+    assert _while_busy(atomically(readTVar(tvar)), atomically(modifyTVar(tvar, (.+1)))) < 5
+    assert unIO(atomically(readTVar(tvar))) == 20
+
+
+def test_waking_while_busy() -> None:
+    # a thread that has to be woken up by a transaction also gets its turn
+    tvar = unIO(newTVarIO(False))
+    done = unIO(newEmptyMVar)
+    unIO(forkIO(atomically(readTVar(tvar) `bind` check) `seqM` putMVar(done, "woken")))
+    hog = unIO(forkIO(forever(atomically(readTVar(tvar)))))
+    unIO(atomically(writeTVar(tvar, True)))
+    assert unIO(takeMVar(done)) == "woken"
+    unIO(killThread(hog))
+
+
+def _in_order(actions: IO[T.Any][]) -> T.List[T.Any]:
+    """Threads that do each of the actions, started in order."""
+    return [(unIO(forkIO(action)), time.sleep(0.02))[0] for action in actions]
+
+
+def test_mvar_order() -> None:
+    mvar = unIO(newEmptyMVar)
+    results = unIO(newEmptyMVar)
+    takers = _in_order([*map(n => takeMVar(mvar) `bind` (x => putMVar(results, (n, x))), range(4))])
+    unIO(killThread(takers[1]))
+    consume(unIO(putMVar(mvar, x)) for x in "abc")
+    assert sorted(unIO(takeMVar(results)) for _ in range(3)) == [(0, "a"), (2, "b"), (3, "c")]
+    # putMVars wait in order too
+    _in_order([putMVar(mvar, n) for n in range(4)])
+    assert [unIO(takeMVar(mvar)) for _ in range(4)] == [0, 1, 2, 3] and unIO(tryTakeMVar(mvar)) == nothing
+
+
+def test_mvar_readers() -> None:
+    # as in GHC, everyone who's reading sees the next value, even if someone was already waiting to take it
+    mvar = unIO(newEmptyMVar)
+    results = unIO(newEmptyMVar)
+    report = (name, action) => action `bind` (x => putMVar(results, (name, x)))
+    threads = _in_order(
+        [
+            report("take", takeMVar(mvar)),
+            report("read", readMVar(mvar)),
+            report("read", readMVar(mvar)),
+            readMVar(mvar),
+        ]
+    )
+    unIO(killThread(threads[3]))
+    assert unIO(tryPutMVar(mvar, 1))
+    assert sorted(unIO(takeMVar(results)) for _ in range(3)) == [("read", 1), ("read", 1), ("take", 1)]
+    assert unIO(tryReadMVar(mvar)) == nothing and unIO(tryPutMVar(mvar, 2)) and not unIO(tryPutMVar(mvar, 3))
+    assert unIO(tryReadMVar(mvar)) == Just(2)
+
+
+def test_with_async_unmasks() -> None:
+    # an action that never blocks can only be cancelled if it isn't masked
+    assert unIO(withAsync(forever(pure(()) `seqM` IO(() => ())), _ => pure(1))) == 1
+    assert unIO(race(forever(IO(() => ())), threadDelay(10000) `seqM` pure("done"))) == Right("done")
+
+
+def test_map_concurrently() -> None:
+    # every action has its own thread, however many there are, so they can all wait for each other
+    n = 100
+    arrived = unIO(newTVarIO(0))
+    meet = _ => atomically(modifyTVar(arrived, (.+1))) `seqM` atomically(readTVar(arrived) `bind` (k => check(k == n)))
+    unIO(mapConcurrently_(meet, range(n)))
+    assert unIO(mapConcurrently(x => IO(() => x * 2), {"a": 1, "b": 2})) == {"a": 2, "b": 4}
+    assert (
+        unIO(mapConcurrently(x => IO(() => x * 2), Just(3))) == Just(6)
+        and unIO(mapConcurrently(IO.__pure__, [])) == []
+    )
+    # if one raises, the rest are cancelled before the exception goes on
+    cancelled = unIO(newTVarIO(0))
+    sleep = threadDelay(10**7) `onException` atomically(modifyTVar(cancelled, (.+1)))
+    actions = [sleep, sleep, threadDelay(20000) `seqM` ioError(userError("oh no"))]
+    assert "oh no" in str(raised(() => unIO(mapConcurrently(ident, actions)))) and unIO(readTVarIO(cancelled)) == 2
+
+
+def test_kill_comes_first() -> None:
+    # a thread that's killed while it waits doesn't take what comes later
+    mvar = unIO(newEmptyMVar)
+    for_each = _ => (
+        forkIO(takeMVar(mvar))
+        `bind` (tid => threadDelay(2000) `seqM` killThread(tid) `seqM` putMVar(mvar, 1) `seqM` takeMVar(mvar))
+    )
+    assert [unIO(for_each(n)) for n in range(30)] == [1] * 30

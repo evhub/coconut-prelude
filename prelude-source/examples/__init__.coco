@@ -1,0 +1,9 @@
+"""
+Complete programs that use the prelude:
+
+- language: a functional language, with a parser (Megaparsec) and an evaluator
+  (monad transformers)
+- report: a command (Options.Applicative) that turns a CSV file (Data.Csv)
+  into a page of totals (Lucid)
+- bank: transfers between accounts by many threads at once (STM, Async)
+"""

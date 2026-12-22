@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa99eae0f
+# __coconut_hash__ = 0x9bf99a56
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Maybe.coco by the Coconut compiler; edit that file rather than this one.
@@ -108,7 +108,24 @@ from prelude.Control.Monad.Trans.Control import _lift_listen  #11 (line in Cocon
 from prelude.Control.Monad.Trans.Control import _lift_pass  #11 (line in Coconut source)
 
 
-class MaybeT(_coconut.collections.namedtuple("MaybeT", ('action',)), Monadic[T.Any]):  #14 (line in Coconut source)
+_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #14 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #14 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #22 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #24 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #34 (line in Coconut source)
+if TYPE_CHECKING:  #14 (line in Coconut source)
+    class _coconut_data_fields_MaybeT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #14 (line in Coconut source)
+        __match_args__ = ('action',)  #14 (line in Coconut source)
+        def __new__(cls, action: 'T.Any') -> 'MaybeT[_coconut.typing.Any, _coconut.typing.Any]':  #14 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #14 (line in Coconut source)
+        @_coconut.property  #14 (line in Coconut source)
+        def action(self) -> 'T.Any':  #14 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #14 (line in Coconut source)
+else:  #14 (line in Coconut source)
+    class _coconut_data_fields_MaybeT(_coconut.typing.NamedTuple("MaybeT", [("action", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #14 (line in Coconut source)
+        __slots__ = ()  #14 (line in Coconut source)
+class MaybeT(_coconut_data_fields_MaybeT[_coconut_typevar_M_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_M_0, _coconut_typevar_A_0]):  #14 (line in Coconut source)
     """
     newtype MaybeT m a = MaybeT {runMaybeT :: m (Maybe a)}
     -- MaybeT(m) wraps an inner monadic Maybe; binds are run by a loop, so
@@ -127,6 +144,7 @@ class MaybeT(_coconut.collections.namedtuple("MaybeT", ('action',)), Monadic[T.A
     def __hash__(self):  #14 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #14 (line in Coconut source)
     if not TYPE_CHECKING:  #14 (line in Coconut source)
+        action: T.Any  #14 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #14 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #14 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #14 (line in Coconut source)
@@ -135,16 +153,16 @@ class MaybeT(_coconut.collections.namedtuple("MaybeT", ('action',)), Monadic[T.A
         __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
 
     @staticmethod  #21 (line in Coconut source)
-    def __pure__(x: T.Any) -> MaybeT:  #22 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_0) -> MaybeT[T.Any, _coconut_typevar_B_0]:  #22 (line in Coconut source)
         return MaybeT(pure(Just(x)))  #22 (line in Coconut source)
 
 
     @_coconut_tco  #24 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> MaybeT:  #24 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_1]:  #24 (line in Coconut source)
         return _coconut_tail_call_of(self.__bind__)(lambda a: MaybeT(pure(Just(func(a)))))  #24 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> MaybeT:  #26 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_2]]) -> MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_2]:  #26 (line in Coconut source)
         return MaybeT(Bind(self, func))  #26 (line in Coconut source)
 
 
@@ -158,7 +176,7 @@ class MaybeT(_coconut.collections.namedtuple("MaybeT", ('action',)), Monadic[T.A
         return MaybeT(pure(nothing))  #32 (line in Coconut source)
 
 
-    def __alt__(self, other: MaybeT) -> MaybeT:  #34 (line in Coconut source)
+    def __alt__(self, other: MaybeT[_coconut_typevar_M_0, _coconut_typevar_B_3]) -> MaybeT[_coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #34 (line in Coconut source)
         return MaybeT((bind)(runMaybeT(self), (lambda ma: pure(ma) if (isinstance)(ma, Just) else runMaybeT(other))))  #35 (line in Coconut source)
 
 
@@ -188,7 +206,7 @@ class MaybeT(_coconut.collections.namedtuple("MaybeT", ('action',)), Monadic[T.A
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #49 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #49 (line in Coconut source)
 
 _nullMaybeT: MaybeT = MaybeT(pure(nothing))  #52 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #52 (line in Coconut source)
@@ -297,7 +315,9 @@ def runMaybeT(m: T.Any) -> T.Any:  #79 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runMaybeT)  #79 (line in Coconut source)
 
 
-def hoistMaybe(m: Maybe[T.Any]) -> MaybeT:  #86 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #86 (line in Coconut source)
+
+def hoistMaybe(m: Maybe[_coconut_typevar_A_1]) -> MaybeT[T.Any, _coconut_typevar_A_1]:  #86 (line in Coconut source)
     """
     hoistMaybe :: Applicative m => Maybe b -> MaybeT m b
     """  #89 (line in Coconut source)

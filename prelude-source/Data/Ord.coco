@@ -21,12 +21,15 @@ from prelude.util import deriving
 from prelude.base.newtype import Wrapper
 
 
-def comparing[A, B <: Ord](func: A -> B, x: A, y: A) -> Ordering =
+case def comparing[A, B <: Ord]:
     """
     comparing :: Ord a => (b -> a) -> b -> b -> Ordering
-    -- e.g. sortBy(comparing$(fst), xs)
+    -- e.g. sortBy(comparing(fst) <> comparing(snd), xs)
     """
-    compare(func(x), func(y))
+    type(func: A -> B) -> (A, A) -> Ordering
+    type(func: A -> B, x: A, y: A) -> Ordering
+    case(func) = (x, y) => compare(func(x), func(y))
+    case(func, x, y) = compare(func(x), func(y))
 
 
 @derive_data_methods

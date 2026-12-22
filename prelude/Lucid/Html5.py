@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x33c2c366
+# __coconut_hash__ = 0xc20b0c4f
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/Lucid/Html5.coco by the Coconut compiler; edit that file rather than this one.
@@ -112,12 +112,12 @@ from prelude.Lucid.Base import voidElement  #18 (line in Coconut source)
 
 
 #: doctype_ :: Applicative m => HtmlT m ()
-doctype_: HtmlT[Unit] = toHtmlRaw("<!DOCTYPE HTML>")  #25 (line in Coconut source)
+doctype_: HtmlT[T.Any, Unit] = toHtmlRaw("<!DOCTYPE HTML>")  #25 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #25 (line in Coconut source)
 
 
 @_coconut_tco  #28 (line in Coconut source)
-def doctypehtml_(*children: T.Any) -> HtmlT[T.Any]:  #28 (line in Coconut source)
+def doctypehtml_(*children: T.Any) -> HtmlT[T.Any, T.Any]:  #28 (line in Coconut source)
     """
     doctypehtml_ :: Applicative m => HtmlT m a -> HtmlT m a
     -- html_, with the doctype before it

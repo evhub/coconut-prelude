@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x67c64fca
+# __coconut_hash__ = 0x51dc187
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/tests/test_lucid.coco by the Coconut compiler; edit that file rather than this one.
@@ -179,7 +179,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_monad)  #100 (line in Coco
 
 
 @do  #111 (line in Coconut source)
-async def _numbered() -> HtmlT[Unit]:  #112 (line in Coconut source)
+async def _numbered() -> HtmlT[T.Any, Unit]:  #112 (line in Coconut source)
     x = await get  #113 (line in Coconut source)
     await put(x + 1)  #114 (line in Coconut source)
     return li_(show(x))  #115 (line in Coconut source)
@@ -198,12 +198,12 @@ def test_transformer() -> None:  #118 (line in Coconut source)
     assert runWriter(renderTextT(b_((bind)(lift(tell(["log",])), (lambda _: i_("x")))))) == ("<b><i>x</i></b>", ["log",])  #124 (line in Coconut source)
 
     @do  #126 (line in Coconut source)
-    async def relaxed() -> HtmlT[Unit]:  #127 (line in Coconut source)
+    async def relaxed() -> HtmlT[T.Any, Unit]:  #127 (line in Coconut source)
         await modify(_coconut_partial((_coconut.operator.add), 1))  #128 (line in Coconut source)
         return relaxHtmlT(p_("x"))  #129 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(relaxed, None, {"HtmlT": lambda: HtmlT, "Unit": lambda: Unit})  #126 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(relaxed, None, {"HtmlT": lambda: HtmlT, "T": lambda: T, "Unit": lambda: Unit})  #126 (line in Coconut source)
 
 
     assert runState(renderTextT(relaxed()), 1) == ("<p>x</p>", 2)  #131 (line in Coconut source)
@@ -214,7 +214,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transformer)  #118 (line i
 
 def test_io() -> None:  #134 (line in Coconut source)
     @do  #135 (line in Coconut source)
-    async def page(ref: T.Any) -> HtmlT[Unit]:  #136 (line in Coconut source)
+    async def page(ref: T.Any) -> HtmlT[T.Any, Unit]:  #136 (line in Coconut source)
         await p_("before")  #137 (line in Coconut source)
         await lift(modifyIORef(ref, _coconut_partial((_coconut.operator.add), 1)))  #138 (line in Coconut source)
         n = await lift(readIORef(ref))  #139 (line in Coconut source)

@@ -24,6 +24,13 @@ recursive grammar refers to itself through lazy, which defers building
 a parser until it runs:
 
     expr = lazy(() => number <|> between(char("("), char(")"), expr))
+
+or, with do notation, where expr is then a parser rather than a function,
+
+    @lazy
+    @do
+    async def expr() -> Parsec[Expr]:
+        ...
 """
 
 import typing as T

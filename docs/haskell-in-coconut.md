@@ -24,7 +24,7 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | `Data.Map` (immutable, hashable) | `frozendict` (`fd{...}` comprehensions, `\|` to update) | `Data.Map` |
 | `Data.Map.fromListWith`, `groupAllWith` | `collectby` | `Data.Map`, `Data.List.NonEmpty` |
 | `Data.Set`, set products, `Data.Ix.range` | `frozenset` (`fs{}`), `cartesian_product` | `Data.Set`, `Data.Ix` |
-| `mapConcurrently`, `concurrently`, `race`, `timeout`, the `Concurrently` applicative | `thread_map` (results stream in completion order with `ordered=False, stream=True`) | `Control.Concurrent.Async`, `System.Timeout` |
+| `mapConcurrently`, `concurrently`, `race`, `timeout`, the `Concurrently` applicative | a thread for each action, whose results come back through a `Chan` (`thread_map` has a fixed number of threads, so actions that wait for each other could deadlock, and can't cancel the rest when one fails) | `Control.Concurrent.Async` |
 | `parMap`, `using`, strategies | `thread_map`, `process_map`; Coconut's `map` objects keep `.func`/`.iters`, which `using` takes apart | `Control.Parallel.Strategies` |
 | `parFmap` over any Traversable | `thread_map` over the elements, then `mapAccumL` to put the results back in the same shape | `Control.Parallel.Strategies`, `Data.Traversable` |
 | `parBuffer` (a lazy rolling buffer of sparks) | `groupsof`, a lazy `map` that runs each group with `thread_map`, and `flatten` | `Control.Parallel.Strategies` |
@@ -137,6 +137,7 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 
 | Haskell | Why there's no Coconut construct | What the prelude uses |
 | --- | --- | --- |
+| Fairness (no thread can keep an `MVar`, or STM, to itself) | Python's locks can go back to the thread that just released them before one that was waiting has woken up | a queue of waiting threads for each `MVar`, and for STM a second lock that the next thread in line holds |
 | `forkIO`, `ThreadId` | Coconut's parallelism is map-shaped (`thread_map`, `process_map`), with no way to start a task and come back for its result later (no spawn or future) | `threading.Thread` |
 | `async`/`wait` (async package) | Same. `thread_map` objects don't start until iterated, so they can't stand in for a future | a thread per `Async`, with an STM transaction that waits for its result, as in the async package |
 | Asynchronous exceptions (`throwTo`, `killThread`, `mask`, and cancellation in `race` and `timeout`) | No cancellation anywhere, and `thread_map` takes no timeout; Python itself only offers this through CPython's C API | `ctypes.pythonapi.PyThreadState_SetAsyncExc`, with a per-thread masking state that queues exceptions for masked threads; blocking operations (`takeMVar`, `atomically`, `threadDelay`) wait in short steps so that exceptions arrive promptly. Python can deliver one between a lock's `__enter__` and its `with` block, so locks are only held while masked; and it ignores one that arrives in a finalizer or weakref callback, so `sys.unraisablehook` throws those again |

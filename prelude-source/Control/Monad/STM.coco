@@ -90,20 +90,50 @@ class TVar[A]:
     def __repr__(self) -> str = "<TVar>"
 
 
-_lock = _threading.Condition(_threading.RLock())
+class _FairLock:
+    """
+    A lock that a thread can't keep to itself by acquiring it again as soon
+    as it has released it (which Python's locks allow, since a thread that
+    was waiting takes a while to wake up): the next thread to get the lock
+    holds _next while it waits, so everyone else has to queue behind it.
+    """
+    __slots__ = ("_held", "_next")
+
+    def __init__(self) -> None:
+        self._held = _threading.Lock()  # NOQA (initialization)
+        self._next = _threading.Lock()  # NOQA (initialization)
+
+    def acquire(self, blocking: bool = True) -> bool:
+        if not blocking:
+            return self._held.acquire(False)
+        with self._next:
+            return self._held.acquire()
+
+    def release(self) -> None:
+        self._held.release()
+
+    def locked(self) -> bool = self._held.locked()
+
+    def __enter__(self) -> bool = self.acquire()
+
+    def __exit__(self, *_: T.Any) -> None:
+        self.release()
+
+
+_lock = _threading.Condition(T.cast(T.Any, _FairLock()))
 #: how many transactions that wrote something have committed
 _commits = [0]
-#: whether a transaction is running (rather than waiting to be retried)
-_running = [False]
+#: the thread that's running a transaction (rather than waiting to retry one), if any
+_running: T.List[int?] = [None]
 
 
 def _run_transaction(stm: T.Any, state: MaskingState) -> (T.Any; _Log):
     """Runs stm with an empty log and the given masking state; _lock must be held."""
-    _running[0] = True  # NOQA (to detect nested transactions)
+    _running[0] = _threading.get_ident()  # NOQA (to detect nested transactions)
     try:
         return _with_mask(state, () => _run(stm, {}))
     finally:
-        _running[0] = False  # NOQA (to detect nested transactions)
+        _running[0] = None  # NOQA (to detect nested transactions)
 
 
 def _commit(log: _Log) -> None:
@@ -131,9 +161,9 @@ def _attempt(stm: T.Any, state: MaskingState) -> T.Any:
 
 
 def _atomically(stm: T.Any, state: MaskingState) -> T.Any:
+    if _running[0] == _threading.get_ident():
+        raise NestedAtomically()
     with _lock:
-        if _running[0]:
-            raise NestedAtomically()
         return _attempt(stm, state)
 
 

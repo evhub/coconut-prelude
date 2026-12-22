@@ -8,12 +8,12 @@ import typing as T
 
 from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, mappend, mempty, empty, alt, Pure
 from prelude.base.trampoline import Bind
-from prelude.base.types import Maybe, Just
-from prelude.Data.Functor.Identity import runIdentity
+from prelude.base.types import Maybe, Just, Unit
+from prelude.Data.Functor.Identity import Identity, runIdentity
 from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch, _lift_listen, _lift_pass
 
 
-data AccumT(action) from Monadic[T.Any]:
+data AccumT[W, M, A](action: T.Any) from Monadic[A]:
     """
     newtype AccumT w m a = AccumT (w -> m (a, w))
     -- AccumT(func) wraps a function from the history to an inner monadic
@@ -22,11 +22,11 @@ data AccumT(action) from Monadic[T.Any]:
     --  monad is pure or stack-safe itself (like IO)
     """
     @staticmethod
-    def __pure__(x: T.Any) -> AccumT = AccumT(_ => pure((x, mempty)))
+    def __pure__[B](x: B) -> AccumT[T.Any, T.Any, B] = AccumT(_ => pure((x, mempty)))
 
-    def __fmap__(self, func: T.Any) -> AccumT = self.__bind__(a => AccumT.__pure__(func(a)))
+    def __fmap__[B](self, func: A -> B) -> AccumT[W, M, B] = self.__bind__(a => AccumT.__pure__(func(a)))
 
-    def __bind__(self, func: T.Any) -> AccumT = AccumT(Bind(self, func))
+    def __bind__[B](self, func: A -> AccumT[W, M, B]) -> AccumT[W, M, B] = AccumT(Bind(self, func))
 
     @staticmethod
     def __fail__(msg: str) -> AccumT =
@@ -36,7 +36,9 @@ data AccumT(action) from Monadic[T.Any]:
     @staticmethod
     def __empty__() -> AccumT = AccumT(_ => empty)
 
-    def __alt__(self, other: AccumT) -> AccumT = AccumT(w => alt(runAccumT(self, w), runAccumT(other, w)))
+    def __alt__[B](self, other: AccumT[W, M, B]) -> AccumT[W, M, A | B] = AccumT(
+        w => alt(runAccumT(self, w), runAccumT(other, w))
+    )
 
     @staticmethod
     def __lift__(m: T.Any) -> AccumT = AccumT(_ => fmap(a => (a, mempty), m))
@@ -130,7 +132,7 @@ def mapAccumT(func: T.Any -> T.Any, m: T.Any) -> AccumT =
     AccumT(w => func(runAccumT(m, w)))
 
 
-def accum(func: T.Any -> (T.Any; T.Any)) -> AccumT =
+def accum[W, A](func: W -> (A; W)) -> AccumT[W, T.Any, A] =
     """
     accum :: Monad m => (w -> (a, w)) -> AccumT w m a
     """
@@ -141,14 +143,14 @@ def accum(func: T.Any -> (T.Any; T.Any)) -> AccumT =
 look: AccumT = AccumT(w => pure((w, mempty)))
 
 
-def looks(func: T.Any -> T.Any) -> AccumT =
+def looks[W, A](func: W -> A) -> AccumT[W, T.Any, A] =
     """
     looks :: (Monoid w, Monad m) => (w -> a) -> AccumT w m a
     """
     AccumT(w => pure((func(w), mempty)))
 
 
-def add(w: T.Any) -> AccumT =
+def add[W](w: W) -> AccumT[W, T.Any, Unit] =
     """
     add :: Monad m => w -> AccumT w m ()
     """
@@ -180,7 +182,7 @@ def accumToStateT(m: T.Any) -> T.Any =
 
 
 #: Accum w is AccumT w Identity
-Accum = AccumT
+type Accum[W, A] = AccumT[W, Identity, A]
 
 
 def mapAccum(func: (T.Any; T.Any) -> (T.Any; T.Any), m: T.Any) -> AccumT =

@@ -22,7 +22,7 @@ from prelude.base.io import IO
 from prelude.base.types import Maybe, Just, Unit, error
 from prelude.Control.Monad.Trans.Writer import WriterT, censor, mapWriterT, runWriterT
 from prelude.Data.ByteString import writeFile
-from prelude.Data.Functor.Identity import runIdentity
+from prelude.Data.Functor.Identity import Identity, runIdentity
 from prelude.Data.Text.Lazy.Builder import Builder, fromText, toLazyText
 
 
@@ -78,7 +78,7 @@ def _merged(attributes: T.Tuple[Attribute, ...]) -> Attribute[] =
 # HtmlT:
 
 
-data HtmlT[A](writer: WriterT, attribute: Attribute? = None) from Monadic[A]:
+data HtmlT[M, A](writer: WriterT, attribute: Attribute? = None) from Monadic[A]:
     """
     newtype HtmlT m a = HtmlT {runHtmlT :: m (Seq Attribute -> Builder, a)}
     -- HTML from the monad m, with a result; a Monad, Monoid, MonadTrans, and
@@ -87,58 +87,60 @@ data HtmlT[A](writer: WriterT, attribute: Attribute? = None) from Monadic[A]:
     --  attributes too, such as title_("Home")
     """
     @staticmethod
-    def __pure__[B](x: B) -> HtmlT[B] = _html(x, _no_markup)
+    def __pure__[B](x: B) -> HtmlT[T.Any, B] = _html(x, _no_markup)
 
-    def __fmap__[B](self, func: A -> B) -> HtmlT[B] = HtmlT(self.writer.__fmap__(func))
+    def __fmap__[B](self, func: A -> B) -> HtmlT[M, B] = HtmlT(self.writer.__fmap__(func))
 
-    def __bind__[B](self, func: A -> HtmlT[B]) -> HtmlT[B] = HtmlT(self.writer.__bind__(x => asHtmlT(func(x)).writer))
+    def __bind__[B](self, func: A -> HtmlT[M, B]) -> HtmlT[M, B] = HtmlT(
+        self.writer.__bind__(x => asHtmlT(func(x)).writer)
+    )
 
-    def __mappend__(self, other: T.Any) -> HtmlT[T.Any] = _append(self, toHtml(other))
-
-    @staticmethod
-    def __mempty__() -> HtmlT[Unit] = _html((), _no_markup)
-
-    @staticmethod
-    def __fail__(msg: str) -> HtmlT[T.Any] = HtmlT(WriterT.__fail__(msg))
+    def __mappend__(self, other: T.Any) -> HtmlT[T.Any, T.Any] = _append(self, toHtml(other))
 
     @staticmethod
-    def __lift__(m: T.Any) -> HtmlT[T.Any] = HtmlT(WriterT.__lift__(m))
+    def __mempty__() -> HtmlT[T.Any, Unit] = _html((), _no_markup)
 
     @staticmethod
-    def __liftIO__(io: T.Any) -> HtmlT[T.Any] = HtmlT(WriterT.__liftIO__(io))
+    def __fail__(msg: str) -> HtmlT[T.Any, T.Any] = HtmlT(WriterT.__fail__(msg))
 
     @staticmethod
-    def __controlT__(func: T.Any) -> HtmlT[T.Any] = HtmlT(WriterT(func(runHtmlT)))
+    def __lift__(m: T.Any) -> HtmlT[T.Any, T.Any] = HtmlT(WriterT.__lift__(m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> HtmlT[T.Any, T.Any] = HtmlT(WriterT.__liftIO__(io))
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> HtmlT[T.Any, T.Any] = HtmlT(WriterT(func(runHtmlT)))
 
     @staticmethod
     def __resultT__(state: (T.Any; _Markup)) -> Maybe[T.Any] = Just(state[0])
 
-    def __hoist__(self, nat: T.Any -> T.Any) -> HtmlT[A] = HtmlT(mapWriterT(nat, self.writer))
+    def __hoist__(self, nat: T.Any -> T.Any) -> HtmlT[M, A] = HtmlT(mapWriterT(nat, self.writer))
 
-    def __show__(self) -> str = renderText(self)
+    def __show__(self) -> str = renderText(T.cast(T.Any, self))
 
     def __repr__(self) -> str =
         """The HTML, if it doesn't need another monad's effects."""
         match self.writer.action:
-            case Pure(_) = renderText(self)
+            case Pure(_) = renderText(T.cast(T.Any, self))
             case _ = "<HtmlT>"
 
 
 #: type Html = HtmlT Identity
-Html = HtmlT
+type Html[A] = HtmlT[Identity, A]
 
 
-def _html[A](x: A, markup: _Markup) -> HtmlT[A] = HtmlT(WriterT(Pure((x, markup))))
+def _html[A](x: A, markup: _Markup) -> HtmlT[T.Any, A] = HtmlT(WriterT(Pure((x, markup))))
 
 
 case def _append:
     """(>>), in constant time for HTML with no effects."""
-    type(m: HtmlT[T.Any], n: HtmlT[T.Any]) -> HtmlT[T.Any]
+    type(m: HtmlT[T.Any, T.Any], n: HtmlT[T.Any, T.Any]) -> HtmlT[T.Any, T.Any]
     case(HtmlT(WriterT(Pure((_, above))), _), HtmlT(WriterT(Pure((x, below))), _)) = _html(x, above.__mappend__(below))
     case(m, n) = seqM(m, n)
 
 
-def asHtmlT[A](m: HtmlT[A]) -> HtmlT[A] =
+def asHtmlT[A](m: HtmlT[T.Any, A]) -> HtmlT[T.Any, A] =
     """
     asHtmlT :: HtmlT m a -> HtmlT m a
     -- resolves placeholders like pure(x), lift(m), and mempty to HtmlT
@@ -146,7 +148,7 @@ def asHtmlT[A](m: HtmlT[A]) -> HtmlT[A] =
     m `asActionOf` _html(T.cast(T.Any, None), _no_markup)
 
 
-def runHtmlT(m: HtmlT[T.Any]) -> T.Any =
+def runHtmlT(m: HtmlT[T.Any, T.Any]) -> T.Any =
     """
     runHtmlT :: HtmlT m a -> m (a, Html)
     -- (the HTML is of an abstract type, not a function; execHtmlT renders it)
@@ -165,7 +167,7 @@ class ToHtml(T.Protocol):
     -- implemented by the __toHtml__() and __toHtmlRaw__() methods, for your
     --  own types; strings and ByteStrings (as UTF-8) are ToHtml too
     """
-    def __toHtml__(self) -> HtmlT[T.Any]: ...
+    def __toHtml__(self) -> HtmlT[T.Any, T.Any]: ...
 
 
 case def toHtml:
@@ -173,7 +175,7 @@ case def toHtml:
     toHtml :: (ToHtml a, Monad m) => a -> HtmlT m ()
     -- a string is escaped: toHtml("a < b") is a &lt; b
     """
-    type(x: T.Any) -> HtmlT[T.Any]
+    type(x: T.Any) -> HtmlT[T.Any, T.Any]
     case(s `isinstance` str) = _html((), _Markup(_Raw(s.translate(_escapes))))
     case(s `isinstance` bytes) = toHtml(s.decode())
     case(x if x `defines` "__toHtml__") = method(x, "__toHtml__")()
@@ -187,7 +189,7 @@ case def toHtmlRaw:
     toHtmlRaw :: (ToHtml a, Monad m) => a -> HtmlT m ()
     -- a string is taken to be HTML already: toHtmlRaw("<b>a</b>")
     """
-    type(x: T.Any) -> HtmlT[T.Any]
+    type(x: T.Any) -> HtmlT[T.Any, T.Any]
     case(s `isinstance` str) = _html((), _Markup(_Raw(s)))
     case(s `isinstance` bytes) = toHtmlRaw(s.decode())
     case(x if x `defines` "__toHtmlRaw__") = method(x, "__toHtmlRaw__")()
@@ -212,7 +214,7 @@ case def _asAttribute:
     case(x) = error(f"Lucid: {x!r} isn't an attribute (what's inside an element isn't in a list; use *list for that)")
 
 
-def makeElement[A](name: str, children: HtmlT[A]) -> HtmlT[A] =
+def makeElement[A](name: str, children: HtmlT[T.Any, A]) -> HtmlT[T.Any, A] =
     """
     makeElement :: Functor m => Text -> HtmlT m a -> HtmlT m a
     """
@@ -222,7 +224,7 @@ def makeElement[A](name: str, children: HtmlT[A]) -> HtmlT[A] =
 def _then(builder: Builder, s: str) -> Builder = builder.__mappend__(fromText(s))
 
 
-def makeElementNoEnd(name: str) -> HtmlT[Unit] =
+def makeElementNoEnd(name: str) -> HtmlT[T.Any, Unit] =
     """
     makeElementNoEnd :: Applicative m => Text -> HtmlT m ()
     -- an element that has no end tag, and nothing inside, like br
@@ -230,7 +232,7 @@ def makeElementNoEnd(name: str) -> HtmlT[Unit] =
     _html((), _Markup(_Tag(name, (), ">", fromText(""))))
 
 
-def makeXmlElementNoEnd(name: str) -> HtmlT[Unit] =
+def makeXmlElementNoEnd(name: str) -> HtmlT[T.Any, Unit] =
     """
     makeXmlElementNoEnd :: Applicative m => Text -> HtmlT m ()
     -- the same, but ending in />
@@ -239,7 +241,7 @@ def makeXmlElementNoEnd(name: str) -> HtmlT[Unit] =
 
 
 case def _over_markup:
-    type(func: _Markup -> _Markup, m: HtmlT[T.Any]) -> HtmlT[T.Any]
+    type(func: _Markup -> _Markup, m: HtmlT[T.Any, T.Any]) -> HtmlT[T.Any, T.Any]
     case(func, HtmlT(WriterT(Pure((x, markup))), _)) = _html(x, func(markup))
     case(func, HtmlT(writer, _)) = HtmlT(censor(w => func(_no_markup if w `isinstance` Mempty else w), writer))
 
@@ -251,8 +253,8 @@ case def with_:
     --  outermost elements, e.g. with_(p_, [class_("note")]). A value for an
     --  attribute that's already there is added to the end of it
     """
-    type(m: HtmlT[T.Any], attributes: T.Any[]) -> HtmlT[T.Any]
-    type(func: (...) -> HtmlT[T.Any], attributes: T.Any[]) -> (...) -> HtmlT[T.Any]
+    type(m: HtmlT[T.Any, T.Any], attributes: T.Any[]) -> HtmlT[T.Any, T.Any]
+    type(func: (...) -> HtmlT[T.Any, T.Any], attributes: T.Any[]) -> (...) -> HtmlT[T.Any, T.Any]
     case(m `isinstance` HtmlT, attributes) = _over_markup(_add_attributes$(tuple(map(_asAttribute, attributes))), m)
     case(func, attributes) = with_$(?, attributes) .. func
 
@@ -268,7 +270,7 @@ def _add_attributes(attributes: T.Tuple[Attribute, ...], markup: _Markup) -> _Ma
     return reduce((above, below) => above.__mappend__(below), map(added, markup.chunks()), _no_markup)
 
 
-def term(name: str, *args: T.Any) -> HtmlT[T.Any] =
+def term(name: str, *args: T.Any) -> HtmlT[T.Any, T.Any] =
     """
     term :: Term arg result => Text -> arg -> result
     -- an element with some attributes, if the first argument is a list, and
@@ -279,7 +281,7 @@ def term(name: str, *args: T.Any) -> HtmlT[T.Any] =
     termWith(name, [], *args)
 
 
-def termWith(name: str, attributes: T.Any[], *args: T.Any) -> HtmlT[T.Any] =
+def termWith(name: str, attributes: T.Any[], *args: T.Any) -> HtmlT[T.Any, T.Any] =
     """
     termWith :: Term arg result => Text -> [Attribute] -> arg -> result
     -- term, with some attributes that come before the ones it's given
@@ -287,7 +289,7 @@ def termWith(name: str, attributes: T.Any[], *args: T.Any) -> HtmlT[T.Any] =
     _term(toHtml, name, attributes, args)
 
 
-def termRaw(name: str, *args: T.Any) -> HtmlT[T.Any] =
+def termRaw(name: str, *args: T.Any) -> HtmlT[T.Any, T.Any] =
     """
     termRaw :: TermRaw arg result => Text -> arg -> result
     -- term, for strings that shouldn't be escaped, as in script and style
@@ -295,7 +297,7 @@ def termRaw(name: str, *args: T.Any) -> HtmlT[T.Any] =
     termRawWith(name, [], *args)
 
 
-def termRawWith(name: str, attributes: T.Any[], *args: T.Any) -> HtmlT[T.Any] =
+def termRawWith(name: str, attributes: T.Any[], *args: T.Any) -> HtmlT[T.Any, T.Any] =
     """
     termRawWith :: TermRaw arg result => Text -> [Attribute] -> arg -> result
     """
@@ -303,7 +305,9 @@ def termRawWith(name: str, attributes: T.Any[], *args: T.Any) -> HtmlT[T.Any] =
 
 
 case def _term:
-    type(asHtml: T.Any -> HtmlT[T.Any], name: str, before: T.Any[], args: T.Tuple[T.Any, ...]) -> HtmlT[T.Any]
+    type(asHtml: T.Any -> HtmlT[T.Any, T.Any], name: str, before: T.Any[], args: T.Tuple[T.Any, ...]) -> HtmlT[
+        T.Any, T.Any
+    ]
     case(asHtml, name, before, (attributes `isinstance` list,) + children) =
         with_(_term(asHtml, name, [], children), [*before, *attributes])
     case(asHtml, name, before, children if before) = with_(_term(asHtml, name, [], children), before)
@@ -312,7 +316,7 @@ case def _term:
     case(asHtml, name, _, children) = makeElement(name, reduce(_append, map(asHtml, children), _html((), _no_markup)))
 
 
-def voidElement(name: str, attributes: T.Any[] = ()) -> HtmlT[Unit] =
+def voidElement(name: str, attributes: T.Any[] = ()) -> HtmlT[T.Any, Unit] =
     """
     with (makeElementNoEnd name) :: Applicative m => [Attribute] -> HtmlT m ()
     -- (not in Haskell's module)
@@ -323,7 +327,7 @@ def voidElement(name: str, attributes: T.Any[] = ()) -> HtmlT[Unit] =
 # Rendering:
 
 
-def execHtmlT(m: HtmlT[T.Any]) -> T.Any =
+def execHtmlT(m: HtmlT[T.Any, T.Any]) -> T.Any =
     """
     execHtmlT :: Monad m => HtmlT m a -> m Builder
     -- a Data.Text.Lazy.Builder
@@ -331,7 +335,7 @@ def execHtmlT(m: HtmlT[T.Any]) -> T.Any =
     fmap((def ((_, markup)) => markup.build()), runHtmlT(m))
 
 
-def evalHtmlT(m: HtmlT[T.Any]) -> T.Any =
+def evalHtmlT(m: HtmlT[T.Any, T.Any]) -> T.Any =
     """
     evalHtmlT :: Monad m => HtmlT m a -> m a
     -- the result, without the HTML
@@ -354,14 +358,14 @@ def renderBS(html: Html[T.Any]) -> bytes =
     renderText(html).encode()
 
 
-def renderTextT(m: HtmlT[T.Any]) -> T.Any =
+def renderTextT(m: HtmlT[T.Any, T.Any]) -> T.Any =
     """
     renderTextT :: Monad m => HtmlT m a -> m Text
     """
     fmap(toLazyText, execHtmlT(toHtml(m)))
 
 
-def renderBST(m: HtmlT[T.Any]) -> T.Any =
+def renderBST(m: HtmlT[T.Any, T.Any]) -> T.Any =
     """
     renderBST :: Monad m => HtmlT m a -> m ByteString
     """
@@ -375,7 +379,7 @@ def renderToFile(path: str, html: Html[T.Any]) -> IO[Unit] =
     writeFile(path, renderBS(html))
 
 
-def relaxHtmlT[A](html: Html[A]) -> HtmlT[A] =
+def relaxHtmlT[A](html: Html[A]) -> HtmlT[T.Any, A] =
     """
     relaxHtmlT :: Monad m => HtmlT Identity a -> HtmlT m a
     -- HTML with no effects, for use in any monad (HTML that was made without
@@ -384,7 +388,7 @@ def relaxHtmlT[A](html: Html[A]) -> HtmlT[A] =
     html.__hoist__(runIdentity ..> pure)
 
 
-def commuteHtmlT(m: HtmlT[T.Any]) -> T.Any =
+def commuteHtmlT(m: HtmlT[T.Any, T.Any]) -> T.Any =
     """
     commuteHtmlT :: (Functor m, Monad n) => HtmlT m a -> m (HtmlT n a)
     -- does the effects, giving the HTML

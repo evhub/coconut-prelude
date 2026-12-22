@@ -234,3 +234,15 @@ def test_do_without_an_action_at_the_end() -> None:
 
     err = raised(() => evalStateT(plain(), 1))
     assert err `isinstance` TypeError and "return pure(value)" in str(err)
+
+
+def test_awaiting_values() -> None:
+    message = x => str(raised(() => _awaiting(x)))
+    assert "among(xs)" in message([1, 2]) and "missing its arguments" in message(len)
+    assert "prelude.Control.Monad.Trans.Class" in message(type("lift", (), {})()) and "only actions" in message(1)
+
+
+@do
+async def _awaiting(x: T.Any) -> Maybe[int]:
+    y = await x
+    return Just(y)

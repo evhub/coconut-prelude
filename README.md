@@ -101,6 +101,8 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a command that turns a CSV file into a page of HTML, and a bank whose accounts many threads use at once.
+
 ## Modules
 
 | Module | Contents |
@@ -343,6 +345,15 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.15.0
+
+- **Typed monad transformers:** `StateT[S, M, A]`, `ReaderT[R, M, A]`, `ExceptT[E, M, A]`, `RWST[R, W, S, M, A]`, and the rest take the same parameters as in Haskell, so `await` in a `do` block over a stack of monads has a type. `Except[E, A]`, `RWS[R, W, S, A]`, `Cont[R, A]`, `Select[R, A]`, `Accum[W, A]`, and `Html[A]` are aliases that you can write in a signature (and `SelectT` and `HtmlT` now have all of their parameters).
+- **Fair concurrency, as in GHC:** threads waiting for an `MVar` have their turns in order, everyone in `readMVar` gets the next value, and a thread running one transaction after another can't keep STM to itself. `mapConcurrently` and the like give every action its own thread, however many there are, and cancel the rest when one fails. `withAsync` and `race` can cancel an action that never blocks, and a killed thread never takes a value that arrived after it was killed.
+- `prelude.examples` has complete programs: a functional language, a command that turns CSV into HTML, and a bank with many threads.
+- `comparing(f)` is a function (`sortBy(comparing(fst) <> comparing(snd), xs)`), `map` and `zip` take any number of lists, as Python's do, and `either` and `maybe` take a `pure(x)` that nothing has made concrete yet.
+- Awaiting something that isn't an action in a `do` block says what to do about it: `among` for a list, arguments for a function, and the right `lift` instead of Coconut's own.
+- `@lazy` works on a `do` block for a recursive grammar.
 
 ## Changes in 0.14.0
 

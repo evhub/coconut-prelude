@@ -23,10 +23,10 @@ from prelude.Control.Monad.Trans.Free import FreeT, FreeF, Pure, Free, runFreeT,
 from prelude.Data.Functor.Identity import Identity, runIdentity
 
 
-IterT = FreeT
+type IterT[M, A] = FreeT[Identity, M, A]
 
 #: Iter: IterT over Identity (or over nothing in particular)
-Iter = FreeT
+type Iter[A] = IterT[Identity, A]
 
 
 case def _to_either:

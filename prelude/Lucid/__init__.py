@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd02c9bcd
+# __coconut_hash__ = 0xa4e34c3d
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/Lucid/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -22,7 +22,7 @@ Text is escaped. HTML is a monad too, so it can be written in a do block,
 where each await adds some, and HtmlT adds HTML to other monads:
 
     @do
-    async def row(user) -> HtmlT[Unit]:
+    async def row(user) -> HtmlT[IO, Unit]:
         await td_(user.name)
         friends = await lift(countFriends(user))  # an IO action
         return td_(show(friends))

@@ -52,16 +52,16 @@ union FreeF:
             case(Free(fx), func) = Free(fmap(func, fx))
 
 
-data FreeT(action) from Monadic[T.Any]:
+data FreeT[F, M, A](action: T.Any) from Monadic[A]:
     """
     newtype FreeT f m a = FreeT {runFreeT :: m (FreeF f a (FreeT f m a))}
     """
     @staticmethod
-    def __pure__(x: T.Any) -> FreeT = FreeT(pure(Pure(x)))
+    def __pure__[B](x: B) -> FreeT[T.Any, T.Any, B] = FreeT(pure(Pure(x)))
 
-    def __fmap__(self, func: T.Any) -> FreeT = self.__bind__(a => FreeT(pure(Pure(func(a)))))
+    def __fmap__[B](self, func: A -> B) -> FreeT[F, M, B] = self.__bind__(a => FreeT(pure(Pure(func(a)))))
 
-    def __bind__(self, func: T.Any) -> FreeT = FreeT(Bind(self, func))
+    def __bind__[B](self, func: A -> FreeT[F, M, B]) -> FreeT[F, M, B] = FreeT(Bind(self, func))
 
     @staticmethod
     def __lift__(m: T.Any) -> FreeT = FreeT(fmap(Pure, m))

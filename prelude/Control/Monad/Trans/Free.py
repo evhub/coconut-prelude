@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c5fc51e
+# __coconut_hash__ = 0x9757fea3
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Free.coco by the Coconut compiler; edit that file rather than this one.
@@ -256,7 +256,24 @@ else:  #40 (line in Coconut source)
     _coconut_union_FreeF.__union__ = _coconut_union_FreeF  #40 (line in Coconut source)
     FreeF = _coconut_union_FreeF  #40 (line in Coconut source)
 
-class FreeT(_coconut.collections.namedtuple("FreeT", ('action',)), Monadic[T.Any]):  #55 (line in Coconut source)
+_coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_variance=True)  #55 (line in Coconut source)
+_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #55 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #55 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #60 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #62 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #64 (line in Coconut source)
+if TYPE_CHECKING:  #55 (line in Coconut source)
+    class _coconut_data_fields_FreeT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_F_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #55 (line in Coconut source)
+        __match_args__ = ('action',)  #55 (line in Coconut source)
+        def __new__(cls, action: 'T.Any') -> 'FreeT[_coconut.typing.Any, _coconut.typing.Any, _coconut.typing.Any]':  #55 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #55 (line in Coconut source)
+        @_coconut.property  #55 (line in Coconut source)
+        def action(self) -> 'T.Any':  #55 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #55 (line in Coconut source)
+else:  #55 (line in Coconut source)
+    class _coconut_data_fields_FreeT(_coconut.typing.NamedTuple("FreeT", [("action", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_F_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #55 (line in Coconut source)
+        __slots__ = ()  #55 (line in Coconut source)
+class FreeT(_coconut_data_fields_FreeT[_coconut_typevar_F_0, _coconut_typevar_M_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_F_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #55 (line in Coconut source)
     """
     newtype FreeT f m a = FreeT {runFreeT :: m (FreeF f a (FreeT f m a))}
     """  #58 (line in Coconut source)
@@ -272,6 +289,7 @@ class FreeT(_coconut.collections.namedtuple("FreeT", ('action',)), Monadic[T.Any
     def __hash__(self):  #55 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #55 (line in Coconut source)
     if not TYPE_CHECKING:  #55 (line in Coconut source)
+        action: T.Any  #55 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #55 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #55 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #55 (line in Coconut source)
@@ -280,16 +298,16 @@ class FreeT(_coconut.collections.namedtuple("FreeT", ('action',)), Monadic[T.Any
         __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
 
     @staticmethod  #59 (line in Coconut source)
-    def __pure__(x: T.Any) -> FreeT:  #60 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_0) -> FreeT[T.Any, T.Any, _coconut_typevar_B_0]:  #60 (line in Coconut source)
         return FreeT(pure(Pure(x)))  #60 (line in Coconut source)
 
 
     @_coconut_tco  #62 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> FreeT:  #62 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> FreeT[_coconut_typevar_F_0, _coconut_typevar_M_0, _coconut_typevar_B_1]:  #62 (line in Coconut source)
         return _coconut_tail_call_of(self.__bind__)(lambda a: FreeT(pure(Pure(func(a)))))  #62 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> FreeT:  #64 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], FreeT[_coconut_typevar_F_0, _coconut_typevar_M_0, _coconut_typevar_B_2]]) -> FreeT[_coconut_typevar_F_0, _coconut_typevar_M_0, _coconut_typevar_B_2]:  #64 (line in Coconut source)
         return FreeT(Bind(self, func))  #64 (line in Coconut source)
 
 
@@ -309,7 +327,7 @@ class FreeT(_coconut.collections.namedtuple("FreeT", ('action',)), Monadic[T.Any
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #72 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #72 (line in Coconut source)
 
 _nullFreeT: FreeT = FreeT(pure(Pure(None)))  #75 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #75 (line in Coconut source)

@@ -109,7 +109,7 @@ def test_monad() -> None:
 
 
 @do
-async def _numbered() -> HtmlT[Unit]:
+async def _numbered() -> HtmlT[T.Any, Unit]:
     x = await get
     await put(x + 1)
     return li_(show(x))
@@ -124,7 +124,7 @@ def test_transformer() -> None:
     assert runWriter(renderTextT(b_(lift(tell(["log"])) `bind` (_ => i_("x"))))) == ("<b><i>x</i></b>", ["log"])
 
     @do
-    async def relaxed() -> HtmlT[Unit]:
+    async def relaxed() -> HtmlT[T.Any, Unit]:
         await modify((+)$(1))
         return relaxHtmlT(p_("x"))
 
@@ -133,7 +133,7 @@ def test_transformer() -> None:
 
 def test_io() -> None:
     @do
-    async def page(ref: T.Any) -> HtmlT[Unit]:
+    async def page(ref: T.Any) -> HtmlT[T.Any, Unit]:
         await p_("before")
         await lift(modifyIORef(ref, (+)$(1)))
         n = await lift(readIORef(ref))

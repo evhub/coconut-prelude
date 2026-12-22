@@ -11,7 +11,7 @@ from prelude.base.trampoline import Bind
 from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch, _lift_listen, _lift_pass
 
 
-data MaybeT(action) from Monadic[T.Any]:
+data MaybeT[M, A](action: T.Any) from Monadic[A]:
     """
     newtype MaybeT m a = MaybeT {runMaybeT :: m (Maybe a)}
     -- MaybeT(m) wraps an inner monadic Maybe; binds are run by a loop, so
@@ -19,11 +19,11 @@ data MaybeT(action) from Monadic[T.Any]:
     --  monad is pure or stack-safe itself
     """
     @staticmethod
-    def __pure__(x: T.Any) -> MaybeT = MaybeT(pure(Just(x)))
+    def __pure__[B](x: B) -> MaybeT[T.Any, B] = MaybeT(pure(Just(x)))
 
-    def __fmap__(self, func: T.Any) -> MaybeT = self.__bind__(a => MaybeT(pure(Just(func(a)))))
+    def __fmap__[B](self, func: A -> B) -> MaybeT[M, B] = self.__bind__(a => MaybeT(pure(Just(func(a)))))
 
-    def __bind__(self, func: T.Any) -> MaybeT = MaybeT(Bind(self, func))
+    def __bind__[B](self, func: A -> MaybeT[M, B]) -> MaybeT[M, B] = MaybeT(Bind(self, func))
 
     @staticmethod
     def __fail__(msg: str) -> MaybeT = MaybeT(pure(nothing))
@@ -31,7 +31,7 @@ data MaybeT(action) from Monadic[T.Any]:
     @staticmethod
     def __empty__() -> MaybeT = MaybeT(pure(nothing))
 
-    def __alt__(self, other: MaybeT) -> MaybeT =
+    def __alt__[B](self, other: MaybeT[M, B]) -> MaybeT[M, A | B] =
         MaybeT(runMaybeT(self) `bind` (ma => pure(ma) if ma `isinstance` Just else runMaybeT(other)))
 
     @staticmethod
@@ -83,7 +83,7 @@ def runMaybeT(m: T.Any) -> T.Any =
     _run(asMaybeT(m), ())
 
 
-def hoistMaybe(m: Maybe[T.Any]) -> MaybeT =
+def hoistMaybe[A](m: Maybe[A]) -> MaybeT[T.Any, A] =
     """
     hoistMaybe :: Applicative m => Maybe b -> MaybeT m b
     """

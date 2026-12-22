@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x810b39a8
+# __coconut_hash__ = 0xbd8d925b
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/RWS/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -101,13 +101,34 @@ from prelude.base.classes import Pure  #8 (line in Coconut source)
 from prelude.base.trampoline import Bind  #9 (line in Coconut source)
 from prelude.base.types import Maybe  #10 (line in Coconut source)
 from prelude.base.types import Just  #10 (line in Coconut source)
+from prelude.base.types import Unit  #10 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  #11 (line in Coconut source)
 from prelude.Data.Functor.Identity import runIdentity  #11 (line in Coconut source)
 from prelude.Control.Monad.Trans.Control import _lift_callCC_reset  #12 (line in Coconut source)
 from prelude.Control.Monad.Trans.Control import _lift_callCC  #12 (line in Coconut source)
 from prelude.Control.Monad.Trans.Control import _lift_catch  #12 (line in Coconut source)
 
 
-class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any]):  #15 (line in Coconut source)
+_coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #15 (line in Coconut source)
+_coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", infer_variance=True)  #15 (line in Coconut source)
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #15 (line in Coconut source)
+_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #15 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #15 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #24 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #29 (line in Coconut source)
+if TYPE_CHECKING:  #15 (line in Coconut source)
+    class _coconut_data_fields_RWST(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_W_0, _coconut_typevar_S_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #15 (line in Coconut source)
+        __match_args__ = ('action',)  #15 (line in Coconut source)
+        def __new__(cls, action: 'T.Any') -> 'RWST[_coconut.typing.Any, _coconut.typing.Any, _coconut.typing.Any, _coconut.typing.Any, _coconut.typing.Any]':  #15 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #15 (line in Coconut source)
+        @_coconut.property  #15 (line in Coconut source)
+        def action(self) -> 'T.Any':  #15 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #15 (line in Coconut source)
+else:  #15 (line in Coconut source)
+    class _coconut_data_fields_RWST(_coconut.typing.NamedTuple("RWST", [("action", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_W_0, _coconut_typevar_S_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #15 (line in Coconut source)
+        __slots__ = ()  #15 (line in Coconut source)
+class RWST(_coconut_data_fields_RWST[_coconut_typevar_R_0, _coconut_typevar_W_0, _coconut_typevar_S_0, _coconut_typevar_M_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_R_0, _coconut_typevar_W_0, _coconut_typevar_S_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #15 (line in Coconut source)
     """
     newtype RWST r w s m a = RWST {runRWST :: r -> s -> m (a, s, w)}
     -- RWST(func) wraps a function from an environment and a state to an
@@ -127,6 +148,7 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
     def __hash__(self):  #15 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #15 (line in Coconut source)
     if not TYPE_CHECKING:  #15 (line in Coconut source)
+        action: T.Any  #15 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #15 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #15 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #15 (line in Coconut source)
@@ -135,16 +157,16 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
     @staticmethod  #23 (line in Coconut source)
-    def __pure__(x: T.Any) -> RWST:  #24 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_0) -> RWST[T.Any, T.Any, T.Any, T.Any, _coconut_typevar_B_0]:  #24 (line in Coconut source)
         return RWST(lambda r, s: pure((x, s, mempty)))  #24 (line in Coconut source)
 
 
     @_coconut_tco  #26 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> RWST:  #26 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> RWST[_coconut_typevar_R_0, _coconut_typevar_W_0, _coconut_typevar_S_0, _coconut_typevar_M_0, _coconut_typevar_B_1]:  #26 (line in Coconut source)
         return _coconut_tail_call_of(self.__bind__)(lambda a: RWST(lambda r, s: pure((func(a), s, mempty))))  #27 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> RWST:  #29 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], RWST[_coconut_typevar_R_0, _coconut_typevar_W_0, _coconut_typevar_S_0, _coconut_typevar_M_0, _coconut_typevar_B_2]]) -> RWST[_coconut_typevar_R_0, _coconut_typevar_W_0, _coconut_typevar_S_0, _coconut_typevar_M_0, _coconut_typevar_B_2]:  #29 (line in Coconut source)
         return RWST(Bind(self, func))  #29 (line in Coconut source)
 
 
@@ -248,7 +270,7 @@ class RWST(_coconut.collections.namedtuple("RWST", ('action',)), Monadic[T.Any])
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #63 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #63 (line in Coconut source)
 
 _nullRWST: RWST = RWST(lambda r, s: pure((None, s, mempty)))  #66 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
@@ -511,7 +533,10 @@ ask: RWST = RWST(lambda r, s: pure((r, s, mempty)))  #120 (line in Coconut sourc
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #120 (line in Coconut source)
 
 
-def asks(func: _coconut.typing.Callable[[T.Any], T.Any]) -> RWST:  #123 (line in Coconut source)
+_coconut_typevar_R_1 = _coconut.typing.TypeVar("_coconut_typevar_R_1", infer_variance=True)  #123 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #123 (line in Coconut source)
+
+def asks(func: _coconut.typing.Callable[[_coconut_typevar_R_1], _coconut_typevar_A_1]) -> RWST[_coconut_typevar_R_1, T.Any, T.Any, T.Any, _coconut_typevar_A_1]:  #123 (line in Coconut source)
     """
     asks :: (Monoid w, Monad m) => (r -> a) -> RWST r w s m a
     """  #126 (line in Coconut source)
@@ -537,7 +562,9 @@ def local(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> RWST:  #1
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #133 (line in Coconut source)
 
 
-def tell(w: T.Any) -> RWST:  #143 (line in Coconut source)
+_coconut_typevar_W_1 = _coconut.typing.TypeVar("_coconut_typevar_W_1", infer_variance=True)  #143 (line in Coconut source)
+
+def tell(w: _coconut_typevar_W_1) -> RWST[T.Any, _coconut_typevar_W_1, T.Any, T.Any, Unit]:  #143 (line in Coconut source)
     """
     tell :: Monad m => w -> RWST r w s m ()
     """  #146 (line in Coconut source)
@@ -600,8 +627,11 @@ def listen(m: T.Any) -> RWST:  #150 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(listen)  #150 (line in Coconut source)
 
 
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #157 (line in Coconut source)
+_coconut_typevar_W_2 = _coconut.typing.TypeVar("_coconut_typevar_W_2", infer_variance=True)  #157 (line in Coconut source)
+
 @_coconut_tco  #157 (line in Coconut source)
-def writer(aw: (_coconut.typing.Tuple[T.Any, T.Any])) -> RWST:  #157 (line in Coconut source)
+def writer(aw: (_coconut.typing.Tuple[_coconut_typevar_A_2, _coconut_typevar_W_2])) -> RWST[T.Any, _coconut_typevar_W_2, T.Any, T.Any, _coconut_typevar_A_2]:  #157 (line in Coconut source)
     """
     writer :: Monad m => (a, w) -> RWST r w s m a
     """  #160 (line in Coconut source)
@@ -783,7 +813,9 @@ get: RWST = RWST(lambda r, s: pure((s, s, mempty)))  #188 (line in Coconut sourc
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #188 (line in Coconut source)
 
 
-def put(s: T.Any) -> RWST:  #191 (line in Coconut source)
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #191 (line in Coconut source)
+
+def put(s: _coconut_typevar_S_1) -> RWST[T.Any, T.Any, _coconut_typevar_S_1, T.Any, Unit]:  #191 (line in Coconut source)
     """
     put :: (Monoid w, Monad m) => s -> RWST r w s m ()
     """  #194 (line in Coconut source)
@@ -793,7 +825,9 @@ def put(s: T.Any) -> RWST:  #191 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(put)  #191 (line in Coconut source)
 
 
-def modify(func: _coconut.typing.Callable[[T.Any], T.Any]) -> RWST:  #198 (line in Coconut source)
+_coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #198 (line in Coconut source)
+
+def modify(func: _coconut.typing.Callable[[_coconut_typevar_S_2], _coconut_typevar_S_2]) -> RWST[T.Any, T.Any, _coconut_typevar_S_2, T.Any, Unit]:  #198 (line in Coconut source)
     """
     modify :: (Monoid w, Monad m) => (s -> s) -> RWST r w s m ()
     """  #201 (line in Coconut source)
@@ -803,7 +837,10 @@ def modify(func: _coconut.typing.Callable[[T.Any], T.Any]) -> RWST:  #198 (line 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(modify)  #198 (line in Coconut source)
 
 
-def gets(func: _coconut.typing.Callable[[T.Any], T.Any]) -> RWST:  #205 (line in Coconut source)
+_coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #205 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #205 (line in Coconut source)
+
+def gets(func: _coconut.typing.Callable[[_coconut_typevar_S_3], _coconut_typevar_A_3]) -> RWST[T.Any, T.Any, _coconut_typevar_S_3, T.Any, _coconut_typevar_A_3]:  #205 (line in Coconut source)
     """
     gets :: (Monoid w, Monad m) => (s -> a) -> RWST r w s m a
     """  #208 (line in Coconut source)
@@ -813,7 +850,10 @@ def gets(func: _coconut.typing.Callable[[T.Any], T.Any]) -> RWST:  #205 (line in
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(gets)  #205 (line in Coconut source)
 
 
-def state(func: _coconut.typing.Callable[[T.Any], (_coconut.typing.Tuple[T.Any, T.Any])]) -> RWST:  #212 (line in Coconut source)
+_coconut_typevar_S_4 = _coconut.typing.TypeVar("_coconut_typevar_S_4", infer_variance=True)  #212 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #212 (line in Coconut source)
+
+def state(func: _coconut.typing.Callable[[_coconut_typevar_S_4], (_coconut.typing.Tuple[_coconut_typevar_A_4, _coconut_typevar_S_4])]) -> RWST[T.Any, T.Any, _coconut_typevar_S_4, T.Any, _coconut_typevar_A_4]:  #212 (line in Coconut source)
     """
     state :: (Monoid w, Monad m) => (s -> (a, s)) -> RWST r w s m a
     """  #215 (line in Coconut source)
@@ -892,7 +932,15 @@ def withRWST(func: _coconut.typing.Callable[[T.Any, T.Any], (_coconut.typing.Tup
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(withRWST)  #233 (line in Coconut source)
 
 
-RWS = RWST  #242 (line in Coconut source)
+_coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #242 (line in Coconut source)
+_coconut_typevar_W_3 = _coconut.typing.TypeVar("_coconut_typevar_W_3", infer_variance=True)  #242 (line in Coconut source)
+_coconut_typevar_S_5 = _coconut.typing.TypeVar("_coconut_typevar_S_5", infer_variance=True)  #242 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #242 (line in Coconut source)
+if TYPE_CHECKING:  #242 (line in Coconut source)
+    RWS: _coconut.typing.TypeAlias = 'RWST[_coconut_typevar_R_2, _coconut_typevar_W_3, _coconut_typevar_S_5, Identity, _coconut_typevar_A_5]'  #242 (line in Coconut source)
+else:  #242 (line in Coconut source)
+    RWS = _coconut_type_alias('RWS', 'RWST[_coconut_typevar_R_2, _coconut_typevar_W_3, _coconut_typevar_S_5, Identity, _coconut_typevar_A_5]', _coconut.globals(), None, None, (_coconut_typevar_R_2, _coconut_typevar_W_3, _coconut_typevar_S_5, _coconut_typevar_A_5,))  #242 (line in Coconut source)
+
 
 
 @_coconut_tco  #245 (line in Coconut source)

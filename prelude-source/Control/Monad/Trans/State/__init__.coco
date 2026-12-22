@@ -7,12 +7,12 @@ import typing as T
 
 from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, empty, alt, Pure
 from prelude.base.trampoline import Bind
-from prelude.base.types import Maybe, Just
+from prelude.base.types import Maybe, Just, Unit
 from prelude.Data.Functor.Identity import runIdentity
 from prelude.Control.Monad.Trans.Control import _lift_callCC_reset, _lift_callCC, _lift_catch, _lift_listen, _lift_pass
 
 
-data StateT(action) from Monadic[T.Any]:
+data StateT[S, M, A](action: T.Any) from Monadic[A]:
     """
     newtype StateT s m a = StateT {runStateT :: s -> m (a, s)}
     -- StateT(func) wraps a function from a state to an inner monadic
@@ -21,12 +21,12 @@ data StateT(action) from Monadic[T.Any]:
     --  or stack-safe itself (like IO)
     """
     @staticmethod
-    def __pure__(x: T.Any) -> StateT = StateT(s => pure((x, s)))
+    def __pure__[B](x: B) -> StateT[T.Any, T.Any, B] = StateT(s => pure((x, s)))
 
-    def __fmap__(self, func: T.Any) -> StateT =
+    def __fmap__[B](self, func: A -> B) -> StateT[S, M, B] =
         self.__bind__(a => StateT(s => pure((func(a), s))))
 
-    def __bind__(self, func: T.Any) -> StateT = StateT(Bind(self, func))
+    def __bind__[B](self, func: A -> StateT[S, M, B]) -> StateT[S, M, B] = StateT(Bind(self, func))
 
     @staticmethod
     def __fail__(msg: str) -> StateT =
@@ -36,7 +36,9 @@ data StateT(action) from Monadic[T.Any]:
     @staticmethod
     def __empty__() -> StateT = StateT(_ => empty)
 
-    def __alt__(self, other: StateT) -> StateT = StateT(s => alt(runStateT(self, s), runStateT(other, s)))
+    def __alt__[B](self, other: StateT[S, M, B]) -> StateT[S, M, A | B] = StateT(
+        s => alt(runStateT(self, s), runStateT(other, s))
+    )
 
     @staticmethod
     def __lift__(m: T.Any) -> StateT = StateT(s => fmap(a => (a, s), m))
@@ -100,7 +102,7 @@ def execStateT(m: T.Any, s: T.Any) -> T.Any =
     fmap(.[1], runStateT(m, s))
 
 
-def state(func: T.Any -> (T.Any; T.Any)) -> StateT =
+def state[S, A](func: S -> (A; S)) -> StateT[S, T.Any, A] =
     """
     state :: Monad m => (s -> (a, s)) -> StateT s m a
     """
@@ -111,14 +113,14 @@ def state(func: T.Any -> (T.Any; T.Any)) -> StateT =
 get: StateT = StateT(s => pure((s, s)))
 
 
-def put(s: T.Any) -> StateT =
+def put[S](s: S) -> StateT[S, T.Any, Unit] =
     """
     put :: Monad m => s -> StateT s m ()
     """
     StateT(_ => pure(((), s)))
 
 
-def modify(func: T.Any -> T.Any) -> StateT =
+def modify[S](func: S -> S) -> StateT[S, T.Any, Unit] =
     """
     modify :: Monad m => (s -> s) -> StateT s m ()
     """
@@ -128,7 +130,7 @@ def modify(func: T.Any -> T.Any) -> StateT =
 modify_ = modify
 
 
-def gets(func: T.Any -> T.Any) -> StateT =
+def gets[S, A](func: S -> A) -> StateT[S, T.Any, A] =
     """
     gets :: Monad m => (s -> a) -> StateT s m a
     """

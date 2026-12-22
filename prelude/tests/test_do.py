@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xec231779
+# __coconut_hash__ = 0xdac45975
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/tests/test_do.coco by the Coconut compiler; edit that file rather than this one.
@@ -534,4 +534,23 @@ def test_do_without_an_action_at_the_end() -> None:  #230 (line in Coconut sourc
     err = raised(lambda: evalStateT(plain(), 1))  #235 (line in Coconut source)
     assert (isinstance)(err, TypeError) and "return pure(value)" in str(err)  #236 (line in Coconut source)
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_without_an_action_at_the_end)  #230 (line in Coconut source)
+
+
+def test_awaiting_values() -> None:  #239 (line in Coconut source)
+    message = lambda x: str(raised(lambda: _awaiting(x)))  #240 (line in Coconut source)
+    assert "among(xs)" in message([1, 2]) and "missing its arguments" in message(len)  #241 (line in Coconut source)
+    assert "prelude.Control.Monad.Trans.Class" in message(type("lift", (), {})()) and "only actions" in message(1)  #242 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_awaiting_values)  #239 (line in Coconut source)
+
+
+@do  #245 (line in Coconut source)
+async def _awaiting(x: T.Any) -> Maybe[int]:  #246 (line in Coconut source)
+    y = await x  #247 (line in Coconut source)
+    return Just(y)  #248 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_awaiting)  #245 (line in Coconut source)

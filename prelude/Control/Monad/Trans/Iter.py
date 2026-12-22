@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x234229c3
+# __coconut_hash__ = 0x5ed131d0
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Iter.coco by the Coconut compiler; edit that file rather than this one.
@@ -123,10 +123,21 @@ from prelude.Data.Functor.Identity import Identity  #23 (line in Coconut source)
 from prelude.Data.Functor.Identity import runIdentity  #23 (line in Coconut source)
 
 
-IterT = FreeT  #26 (line in Coconut source)
+_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #26 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #26 (line in Coconut source)
+if TYPE_CHECKING:  #26 (line in Coconut source)
+    IterT: _coconut.typing.TypeAlias = 'FreeT[Identity, _coconut_typevar_M_0, _coconut_typevar_A_0]'  #26 (line in Coconut source)
+else:  #26 (line in Coconut source)
+    IterT = _coconut_type_alias('IterT', 'FreeT[Identity, _coconut_typevar_M_0, _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_M_0, _coconut_typevar_A_0,))  #26 (line in Coconut source)
+
 
 #: Iter: IterT over Identity (or over nothing in particular)
-Iter = FreeT  #29 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #29 (line in Coconut source)
+if TYPE_CHECKING:  #29 (line in Coconut source)
+    Iter: _coconut.typing.TypeAlias = 'IterT[Identity, _coconut_typevar_A_1]'  #29 (line in Coconut source)
+else:  #29 (line in Coconut source)
+    Iter = _coconut_type_alias('Iter', 'IterT[Identity, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #29 (line in Coconut source)
+
 
 
 if TYPE_CHECKING:  #32 (line in Coconut source)

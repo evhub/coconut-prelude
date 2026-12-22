@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x129cb0a0
+# __coconut_hash__ = 0xf1c67f76
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Except.coco by the Coconut compiler; edit that file rather than this one.
@@ -103,13 +103,32 @@ from prelude.base.classes import liftIO  #9 (line in Coconut source)
 from prelude.base.classes import asActionOf  #9 (line in Coconut source)
 from prelude.base.classes import Pure  #9 (line in Coconut source)
 from prelude.base.trampoline import Bind  #10 (line in Coconut source)
+from prelude.Data.Functor.Identity import Identity  #11 (line in Coconut source)
 from prelude.Data.Functor.Identity import runIdentity  #11 (line in Coconut source)
 from prelude.Control.Monad.Trans.Control import _lift_callCC  #12 (line in Coconut source)
 from prelude.Control.Monad.Trans.Control import _lift_listen  #12 (line in Coconut source)
 from prelude.Control.Monad.Trans.Control import _lift_pass  #12 (line in Coconut source)
 
 
-class ExceptT(_coconut.collections.namedtuple("ExceptT", ('action',)), Monadic[T.Any]):  #15 (line in Coconut source)
+_coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #15 (line in Coconut source)
+_coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #15 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #15 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #23 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #25 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #27 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #32 (line in Coconut source)
+if TYPE_CHECKING:  #15 (line in Coconut source)
+    class _coconut_data_fields_ExceptT(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #15 (line in Coconut source)
+        __match_args__ = ('action',)  #15 (line in Coconut source)
+        def __new__(cls, action: 'T.Any') -> 'ExceptT[_coconut.typing.Any, _coconut.typing.Any, _coconut.typing.Any]':  #15 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #15 (line in Coconut source)
+        @_coconut.property  #15 (line in Coconut source)
+        def action(self) -> 'T.Any':  #15 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #15 (line in Coconut source)
+else:  #15 (line in Coconut source)
+    class _coconut_data_fields_ExceptT(_coconut.typing.NamedTuple("ExceptT", [("action", 'T.Any')]), _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #15 (line in Coconut source)
+        __slots__ = ()  #15 (line in Coconut source)
+class ExceptT(_coconut_data_fields_ExceptT[_coconut_typevar_E_0, _coconut_typevar_M_0, _coconut_typevar_A_0], Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_E_0, _coconut_typevar_M_0, _coconut_typevar_A_0]):  #15 (line in Coconut source)
     """
     newtype ExceptT e m a = ExceptT (m (Either e a))
     -- ExceptT(m) wraps an inner monadic Either; binds are run by a loop,
@@ -128,6 +147,7 @@ class ExceptT(_coconut.collections.namedtuple("ExceptT", ('action',)), Monadic[T
     def __hash__(self):  #15 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #15 (line in Coconut source)
     if not TYPE_CHECKING:  #15 (line in Coconut source)
+        action: T.Any  #15 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #15 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #15 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #15 (line in Coconut source)
@@ -136,16 +156,16 @@ class ExceptT(_coconut.collections.namedtuple("ExceptT", ('action',)), Monadic[T
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
     @staticmethod  #22 (line in Coconut source)
-    def __pure__(x: T.Any) -> ExceptT:  #23 (line in Coconut source)
+    def __pure__(x: _coconut_typevar_B_0) -> ExceptT[T.Any, T.Any, _coconut_typevar_B_0]:  #23 (line in Coconut source)
         return ExceptT(pure(Right(x)))  #23 (line in Coconut source)
 
 
     @_coconut_tco  #25 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> ExceptT:  #25 (line in Coconut source)
+    def __fmap__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> ExceptT[_coconut_typevar_E_0, _coconut_typevar_M_0, _coconut_typevar_B_1]:  #25 (line in Coconut source)
         return _coconut_tail_call_of(self.__bind__)(lambda a: ExceptT(pure(Right(func(a)))))  #25 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> ExceptT:  #27 (line in Coconut source)
+    def __bind__(self, func: _coconut.typing.Callable[[_coconut_typevar_A_0], ExceptT[_coconut_typevar_E_0, _coconut_typevar_M_0, _coconut_typevar_B_2]]) -> ExceptT[_coconut_typevar_E_0, _coconut_typevar_M_0, _coconut_typevar_B_2]:  #27 (line in Coconut source)
         return ExceptT(Bind(self, func))  #27 (line in Coconut source)
 
 
@@ -154,7 +174,7 @@ class ExceptT(_coconut.collections.namedtuple("ExceptT", ('action',)), Monadic[T
         return ExceptT(pure(Left(msg)))  #30 (line in Coconut source)
 
 
-    def __alt__(self, other: ExceptT) -> ExceptT:  #32 (line in Coconut source)
+    def __alt__(self, other: ExceptT[_coconut_typevar_E_0, _coconut_typevar_M_0, _coconut_typevar_B_3]) -> ExceptT[_coconut_typevar_E_0, _coconut_typevar_M_0, _coconut.typing.Union[_coconut_typevar_A_0, _coconut_typevar_B_3]]:  #32 (line in Coconut source)
         return ExceptT((bind)(runExceptT(self), (lambda ea: pure(ea) if (isinstance)(ea, Right) else runExceptT(other))))  #33 (line in Coconut source)
 
 
@@ -198,7 +218,7 @@ class ExceptT(_coconut.collections.namedtuple("ExceptT", ('action',)), Monadic[T
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #54 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #54 (line in Coconut source)
 
 _nullExceptT: ExceptT = ExceptT(pure(Right(None)))  #57 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
@@ -307,7 +327,10 @@ def runExceptT(m: T.Any) -> T.Any:  #84 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(runExceptT)  #84 (line in Coconut source)
 
 
-def except_(e: Either[T.Any, T.Any]) -> ExceptT:  #91 (line in Coconut source)
+_coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #91 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #91 (line in Coconut source)
+
+def except_(e: Either[_coconut_typevar_E_1, _coconut_typevar_A_1]) -> ExceptT[_coconut_typevar_E_1, T.Any, _coconut_typevar_A_1]:  #91 (line in Coconut source)
     """
     except :: Monad m => Either e a -> ExceptT e m a
     """  #94 (line in Coconut source)
@@ -317,7 +340,9 @@ def except_(e: Either[T.Any, T.Any]) -> ExceptT:  #91 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(except_)  #91 (line in Coconut source)
 
 
-def throwE(err: T.Any) -> ExceptT:  #98 (line in Coconut source)
+_coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #98 (line in Coconut source)
+
+def throwE(err: _coconut_typevar_E_2) -> ExceptT[_coconut_typevar_E_2, T.Any, T.Any]:  #98 (line in Coconut source)
     """
     throwE :: Monad m => e -> ExceptT e m a
     """  #101 (line in Coconut source)
@@ -403,7 +428,13 @@ def onE(m: T.Any, handler: T.Any) -> ExceptT:  #147 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(onE)  #147 (line in Coconut source)
 
 
-Except = ExceptT  #158 (line in Coconut source)
+_coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #158 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #158 (line in Coconut source)
+if TYPE_CHECKING:  #158 (line in Coconut source)
+    Except: _coconut.typing.TypeAlias = 'ExceptT[_coconut_typevar_E_3, Identity, _coconut_typevar_A_2]'  #158 (line in Coconut source)
+else:  #158 (line in Coconut source)
+    Except = _coconut_type_alias('Except', 'ExceptT[_coconut_typevar_E_3, Identity, _coconut_typevar_A_2]', _coconut.globals(), None, None, (_coconut_typevar_E_3, _coconut_typevar_A_2,))  #158 (line in Coconut source)
+
 
 
 @_coconut_tco  #161 (line in Coconut source)

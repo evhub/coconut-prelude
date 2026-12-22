@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f78778e
+# __coconut_hash__ = 0x8273cdd8
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/base/masking.coco by the Coconut compiler; edit that file rather than this one.
@@ -453,113 +453,114 @@ def _wait_until(step: _coconut.typing.Callable[[], T.Any], ready: _coconut.typin
     wait = _Wait(ready, blocked)  #206 (line in Coconut source)
     _waits[me] = wait  # NOQA (each thread's current wait)  #207 (line in Coconut source)
     try:  #208 (line in Coconut source)
-        while not ready():  #209 (line in Coconut source)
-            _interruptible_point()  #210 (line in Coconut source)
-            step()  #211 (line in Coconut source)
-            wait.steps += 1  # NOQA (counting steps)  #212 (line in Coconut source)
-            if _deadlocked(wait):  #213 (line in Coconut source)
-                raise blocked()  #214 (line in Coconut source)
-    finally:  #215 (line in Coconut source)
-        if outer is None:  #216 (line in Coconut source)
-            _waits.pop(me, None)  # NOQA (each thread's current wait)  #217 (line in Coconut source)
-        else:  #218 (line in Coconut source)
-            _waits[me] = outer  # NOQA (each thread's current wait)  #219 (line in Coconut source)
+# (an exception that came first wins, or else a killed thread could
+#  take, and lose, something that was meant for another)
+        while _interruptible_point() or not ready():  #211 (line in Coconut source)
+            step()  #212 (line in Coconut source)
+            wait.steps += 1  # NOQA (counting steps)  #213 (line in Coconut source)
+            if _deadlocked(wait):  #214 (line in Coconut source)
+                raise blocked()  #215 (line in Coconut source)
+    finally:  #216 (line in Coconut source)
+        if outer is None:  #217 (line in Coconut source)
+            _waits.pop(me, None)  # NOQA (each thread's current wait)  #218 (line in Coconut source)
+        else:  #219 (line in Coconut source)
+            _waits[me] = outer  # NOQA (each thread's current wait)  #220 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_until)  #193 (line in Coconut source)
 
 
-@_coconut_tco  #222 (line in Coconut source)
-def _wait_on(cond: _threading.Condition, ready: _coconut.typing.Callable[[], bool], blocked: _coconut.typing.Callable[[], BaseException]) -> None:  #222 (line in Coconut source)
-    """_wait_until for something that's announced on cond, which the caller holds."""  #223 (line in Coconut source)
-    return _coconut_tail_call_of(_wait_until)(lambda: cond.wait(0.05), ready, blocked)  #224 (line in Coconut source)
+@_coconut_tco  #223 (line in Coconut source)
+def _wait_on(cond: _threading.Condition, ready: _coconut.typing.Callable[[], bool], blocked: _coconut.typing.Callable[[], BaseException]) -> None:  #223 (line in Coconut source)
+    """_wait_until for something that's announced on cond, which the caller holds."""  #224 (line in Coconut source)
+    return _coconut_tail_call_of(_wait_until)(lambda: cond.wait(0.05), ready, blocked)  #225 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_on)  #222 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wait_on)  #223 (line in Coconut source)
 
 
-def _async_raise(thread_ident: int, exc: BaseException) -> None:  #227 (line in Coconut source)
-    """Raises exc in another thread (CPython raises an instance of the class it's given, so the class makes exc itself)."""  #228 (line in Coconut source)
-    if not getattr(_sys.unraisablehook, "_throws_again", False):  #229 (line in Coconut source)
-        _sys.unraisablehook = _throwing_again(_sys.unraisablehook)  # NOQA (see _throwing_again)  #230 (line in Coconut source)
-    setattr(exc, "_thrown_to", thread_ident)  # NOQA (so that _throwing_again can recognize it)  #231 (line in Coconut source)
-    def _coconut_lambda_0(cls, *args, **kwargs):  #232 (line in Coconut source)
-        return exc  #232 (line in Coconut source)
+def _async_raise(thread_ident: int, exc: BaseException) -> None:  #228 (line in Coconut source)
+    """Raises exc in another thread (CPython raises an instance of the class it's given, so the class makes exc itself)."""  #229 (line in Coconut source)
+    if not getattr(_sys.unraisablehook, "_throws_again", False):  #230 (line in Coconut source)
+        _sys.unraisablehook = _throwing_again(_sys.unraisablehook)  # NOQA (see _throwing_again)  #231 (line in Coconut source)
+    setattr(exc, "_thrown_to", thread_ident)  # NOQA (so that _throwing_again can recognize it)  #232 (line in Coconut source)
+    def _coconut_lambda_0(cls, *args, **kwargs):  #233 (line in Coconut source)
+        return exc  #233 (line in Coconut source)
 
-    carrier = type(type(exc).__name__, (type(exc),), {"__new__": (_coconut_lambda_0)})  #232 (line in Coconut source)
-    _ctypes.pythonapi.PyThreadState_SetAsyncExc(_ctypes.c_ulong(thread_ident), _ctypes.py_object(carrier))  #233 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_async_raise)  #227 (line in Coconut source)
+    carrier = type(type(exc).__name__, (type(exc),), {"__new__": (_coconut_lambda_0)})  #233 (line in Coconut source)
+    _ctypes.pythonapi.PyThreadState_SetAsyncExc(_ctypes.c_ulong(thread_ident), _ctypes.py_object(carrier))  #234 (line in Coconut source)
 
 
-def _is_running(frame: _types.FrameType, tid: int) -> bool:  #236 (line in Coconut source)
-    """Whether frame is on the stack of the thread with ident tid."""  #237 (line in Coconut source)
-    return frame in unfold(_unwind, _sys._current_frames().get(tid))  #238 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_async_raise)  #228 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_running)  #236 (line in Coconut source)
+def _is_running(frame: _types.FrameType, tid: int) -> bool:  #237 (line in Coconut source)
+    """Whether frame is on the stack of the thread with ident tid."""  #238 (line in Coconut source)
+    return frame in unfold(_unwind, _sys._current_frames().get(tid))  #239 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #241 (line in Coconut source)
-    def _unwind(frame: _coconut.typing.Optional[_types.FrameType]) -> _coconut.typing.Optional[(_coconut.typing.Tuple[_types.FrameType, _coconut.typing.Optional[_types.FrameType]])]:  #241 (line in Coconut source)
-        """Steps from a frame to its caller, for unfold."""  #241 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_running)  #237 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #241 (line in Coconut source)
-else:  #241 (line in Coconut source)
-    @_coconut_match_params('0 frame', {"frame": '_coconut.typing.Optional[_types.FrameType]', "return": '_coconut.typing.Optional[(_coconut.typing.Tuple[_types.FrameType, _coconut.typing.Optional[_types.FrameType]])]'})  #241 (line in Coconut source)
-    def _unwind(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #241 (line in Coconut source)
-        """Steps from a frame to its caller, for unfold."""  #241 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #241 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #241 (line in Coconut source)
+if TYPE_CHECKING:  #242 (line in Coconut source)
+    def _unwind(frame: _coconut.typing.Optional[_types.FrameType]) -> _coconut.typing.Optional[(_coconut.typing.Tuple[_types.FrameType, _coconut.typing.Optional[_types.FrameType]])]:  #242 (line in Coconut source)
+        """Steps from a frame to its caller, for unfold."""  #242 (line in Coconut source)
 
-        if TYPE_CHECKING:  #241 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #241 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #241 (line in Coconut source)
-        if not _coconut_match_check_1:  #244 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #244 (line in Coconut source)
-                if _coconut_match_args[0] is None:  #244 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #244 (line in Coconut source)
-                        _coconut_match_check_1 = True  #244 (line in Coconut source)
-            if _coconut_match_check_1:  #244 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #242 (line in Coconut source)
+else:  #242 (line in Coconut source)
+    @_coconut_match_params('0 frame', {"frame": '_coconut.typing.Optional[_types.FrameType]', "return": '_coconut.typing.Optional[(_coconut.typing.Tuple[_types.FrameType, _coconut.typing.Optional[_types.FrameType]])]'})  #242 (line in Coconut source)
+    def _unwind(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #242 (line in Coconut source)
+        """Steps from a frame to its caller, for unfold."""  #242 (line in Coconut source)
 
-                return None  #244 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #242 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #242 (line in Coconut source)
 
+        if TYPE_CHECKING:  #242 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #242 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #242 (line in Coconut source)
         if not _coconut_match_check_1:  #245 (line in Coconut source)
-            if TYPE_CHECKING:  #245 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #245 (line in Coconut source)
-                _coconut_match_set_name_frame = _coconut_sentinel  #245 (line in Coconut source)
-                frame = _coconut_sentinel  #245 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("frame" in _coconut_match_kwargs)):  #245 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("frame")  #245 (line in Coconut source)
-                _coconut_match_set_name_frame = _coconut_match_temp_3  #245 (line in Coconut source)
-                if not _coconut_match_kwargs:  #245 (line in Coconut source)
-                    _coconut_match_check_1 = True  #245 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #245 (line in Coconut source)
+                if _coconut_match_args[0] is None:  #245 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #245 (line in Coconut source)
+                        _coconut_match_check_1 = True  #245 (line in Coconut source)
             if _coconut_match_check_1:  #245 (line in Coconut source)
-                frame = _coconut_match_set_name_frame  #245 (line in Coconut source)
 
-                return (frame, frame.f_back)  #245 (line in Coconut source)
+                return None  #245 (line in Coconut source)
 
+        if not _coconut_match_check_1:  #246 (line in Coconut source)
+            if TYPE_CHECKING:  #246 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #246 (line in Coconut source)
+                _coconut_match_set_name_frame = _coconut_sentinel  #246 (line in Coconut source)
+                frame = _coconut_sentinel  #246 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("frame" in _coconut_match_kwargs)):  #246 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("frame")  #246 (line in Coconut source)
+                _coconut_match_set_name_frame = _coconut_match_temp_3  #246 (line in Coconut source)
+                if not _coconut_match_kwargs:  #246 (line in Coconut source)
+                    _coconut_match_check_1 = True  #246 (line in Coconut source)
+            if _coconut_match_check_1:  #246 (line in Coconut source)
+                frame = _coconut_match_set_name_frame  #246 (line in Coconut source)
 
-
-        if _coconut_match_check_1 is False:  #241 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _unwind:', _coconut_match_args)  #241 (line in Coconut source)
-
-
-
-
-def _throw_after(frame: _types.FrameType, thread: _threading.Thread, exc: BaseException) -> None:  #248 (line in Coconut source)
-    """Throws exc to thread once it has left frame."""  #249 (line in Coconut source)
-    while thread.ident is not None and _is_running(frame, thread.ident):  #250 (line in Coconut source)
-        _time.sleep(0.0005)  #251 (line in Coconut source)
-    _throw_to(thread, exc)  #252 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throw_after)  #248 (line in Coconut source)
+                return (frame, frame.f_back)  #246 (line in Coconut source)
 
 
-def _throwing_again(hook: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #255 (line in Coconut source)
+
+        if _coconut_match_check_1 is False:  #242 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _unwind:', _coconut_match_args)  #242 (line in Coconut source)
+
+
+
+
+def _throw_after(frame: _types.FrameType, thread: _threading.Thread, exc: BaseException) -> None:  #249 (line in Coconut source)
+    """Throws exc to thread once it has left frame."""  #250 (line in Coconut source)
+    while thread.ident is not None and _is_running(frame, thread.ident):  #251 (line in Coconut source)
+        _time.sleep(0.0005)  #252 (line in Coconut source)
+    _throw_to(thread, exc)  #253 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throw_after)  #249 (line in Coconut source)
+
+
+def _throwing_again(hook: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.typing.Callable[[T.Any], T.Any]:  #256 (line in Coconut source)
     """
     A sys.unraisablehook that doesn't lose asynchronous exceptions. Python
     ignores an exception raised in a finalizer or a weak reference's
@@ -567,63 +568,63 @@ def _throwing_again(hook: _coconut.typing.Callable[[T.Any], T.Any]) -> _coconut.
     thread, and only happened to arrive while it was in one, it's thrown
     again (from another thread, once this hook is over, since Python
     ignores what's raised in the hook too).
-    """  #263 (line in Coconut source)
+    """  #264 (line in Coconut source)
 
-    def throw_again(unraisable: T.Any) -> None:  #265 (line in Coconut source)
-        exc = unraisable.exc_value  #266 (line in Coconut source)
-        if getattr(exc, "_thrown_to", None) != _threading.get_ident():  #267 (line in Coconut source)
-            hook(unraisable)  #268 (line in Coconut source)
-        else:  #269 (line in Coconut source)
-            _threading.Thread(target=_coconut_partial(_throw_after, _sys._getframe(), _threading.current_thread(), exc), daemon=True).start()  #270 (line in Coconut source)
+    def throw_again(unraisable: T.Any) -> None:  #266 (line in Coconut source)
+        exc = unraisable.exc_value  #267 (line in Coconut source)
+        if getattr(exc, "_thrown_to", None) != _threading.get_ident():  #268 (line in Coconut source)
+            hook(unraisable)  #269 (line in Coconut source)
+        else:  #270 (line in Coconut source)
+            _threading.Thread(target=_coconut_partial(_throw_after, _sys._getframe(), _threading.current_thread(), exc), daemon=True).start()  #271 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(throw_again, None, {"T": lambda: T})  #265 (line in Coconut source)
-
-
-    setattr(throw_again, "_throws_again", True)  # NOQA (initialization)  #274 (line in Coconut source)
-    return throw_again  #275 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(throw_again, None, {"T": lambda: T})  #266 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing_again)  #255 (line in Coconut source)
+    setattr(throw_again, "_throws_again", True)  # NOQA (initialization)  #275 (line in Coconut source)
+    return throw_again  #276 (line in Coconut source)
 
 
-def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:  #278 (line in Coconut source)
-    """Throws exc to thread: at once if it's unmasked, or when it unmasks or waits if it's masked."""  #279 (line in Coconut source)
-    if thread is _threading.current_thread():  #280 (line in Coconut source)
-        raise exc  #281 (line in Coconut source)
-    tid = thread.ident  #282 (line in Coconut source)
-    if tid is None:  #283 (line in Coconut source)
-        return  #284 (line in Coconut source)
-    key = object()  #285 (line in Coconut source)
-    try:  #286 (line in Coconut source)
-        _throwing[key] = (tid, exc)  # NOQA (announcing the throw)  #287 (line in Coconut source)
-        if getattr(thread, "_finished", False) or getattr(exc, "_withdrawn", False) or not thread.is_alive():  #288 (line in Coconut source)
-            pass  #289 (line in Coconut source)
-        elif (isinstance)(_mask_states.get(tid, Unmasked()), Unmasked):  #290 (line in Coconut source)
-            _async_raise(tid, exc)  #291 (line in Coconut source)
-        else:  #292 (line in Coconut source)
-            _pending.setdefault(tid, _deque()).append(exc)  # NOQA (exceptions waiting for a masked thread)  #293 (line in Coconut source)
-    finally:  #294 (line in Coconut source)
-        _throwing.pop(key, None)  # NOQA (the throw is done)  #295 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throwing_again)  #256 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throw_to)  #278 (line in Coconut source)
+def _throw_to(thread: _threading.Thread, exc: BaseException) -> None:  #279 (line in Coconut source)
+    """Throws exc to thread: at once if it's unmasked, or when it unmasks or waits if it's masked."""  #280 (line in Coconut source)
+    if thread is _threading.current_thread():  #281 (line in Coconut source)
+        raise exc  #282 (line in Coconut source)
+    tid = thread.ident  #283 (line in Coconut source)
+    if tid is None:  #284 (line in Coconut source)
+        return  #285 (line in Coconut source)
+    key = object()  #286 (line in Coconut source)
+    try:  #287 (line in Coconut source)
+        _throwing[key] = (tid, exc)  # NOQA (announcing the throw)  #288 (line in Coconut source)
+        if getattr(thread, "_finished", False) or getattr(exc, "_withdrawn", False) or not thread.is_alive():  #289 (line in Coconut source)
+            pass  #290 (line in Coconut source)
+        elif (isinstance)(_mask_states.get(tid, Unmasked()), Unmasked):  #291 (line in Coconut source)
+            _async_raise(tid, exc)  #292 (line in Coconut source)
+        else:  #293 (line in Coconut source)
+            _pending.setdefault(tid, _deque()).append(exc)  # NOQA (exceptions waiting for a masked thread)  #294 (line in Coconut source)
+    finally:  #295 (line in Coconut source)
+        _throwing.pop(key, None)  # NOQA (the throw is done)  #296 (line in Coconut source)
 
 
-def _withdraw(exc: BaseException) -> None:  #298 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_throw_to)  #279 (line in Coconut source)
+
+
+def _withdraw(exc: BaseException) -> None:  #299 (line in Coconut source)
     """
     Forgets an exception that was thrown to this thread but hasn't arrived,
     and any later throw of it; the thread has to be masked. (In GHC, throwTo
     waits for the exception to arrive, so killing the thread that threw it
     does this.)
-    """  #304 (line in Coconut source)
-    setattr(exc, "_withdrawn", True)  # NOQA (withdrawing the exception)  #305 (line in Coconut source)
-    _wait_for_throws(lambda _, thrown: thrown is exc)  #306 (line in Coconut source)
-    queue = _pending.get(_threading.get_ident())  #307 (line in Coconut source)
-    if queue and exc in queue:  #308 (line in Coconut source)
-        queue.remove(exc)  # NOQA (exceptions waiting for this thread)  #309 (line in Coconut source)
+    """  #305 (line in Coconut source)
+    setattr(exc, "_withdrawn", True)  # NOQA (withdrawing the exception)  #306 (line in Coconut source)
+    _wait_for_throws(lambda _, thrown: thrown is exc)  #307 (line in Coconut source)
+    queue = _pending.get(_threading.get_ident())  #308 (line in Coconut source)
+    if queue and exc in queue:  #309 (line in Coconut source)
+        queue.remove(exc)  # NOQA (exceptions waiting for this thread)  #310 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_withdraw)  #298 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_withdraw)  #299 (line in Coconut source)
 
 
-__all__ = ["MaskingState", "Unmasked", "MaskedInterruptible", "MaskedUninterruptible"]  #312 (line in Coconut source)
+__all__ = ["MaskingState", "Unmasked", "MaskedInterruptible", "MaskedUninterruptible"]  #313 (line in Coconut source)

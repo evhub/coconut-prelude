@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8cd26f21
+# __coconut_hash__ = 0x13310496
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../prelude-source/tests/test_accum_select.coco by the Coconut compiler; edit that file rather than this one.
@@ -187,7 +187,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_accum_stack_safety)  #53 (
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #58 (line in Coconut source)
 
 @_coconut_tco  #58 (line in Coconut source)
-def minimize(options: _coconut.typing.Sequence[_coconut_typevar_A_0]) -> SelectT[_coconut_typevar_A_0]:  #58 (line in Coconut source)
+def minimize(options: _coconut.typing.Sequence[_coconut_typevar_A_0]) -> SelectT[T.Any, T.Any, _coconut_typevar_A_0]:  #58 (line in Coconut source)
     return _coconut_tail_call_of(select)(lambda score: min(options, key=score))  #58 (line in Coconut source)
 
 
@@ -195,7 +195,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimize)  #58 (line in Coconut
 
 
 @do  #61 (line in Coconut source)
-async def closest() -> SelectT[(_coconut.typing.Tuple[int, int])]:  #62 (line in Coconut source)
+async def closest() -> SelectT[T.Any, T.Any, (_coconut.typing.Tuple[int, int])]:  #62 (line in Coconut source)
     x = await minimize(range(10))  #63 (line in Coconut source)
     y = await minimize(range(10))  #64 (line in Coconut source)
     return pure((x, y))  #65 (line in Coconut source)
@@ -244,7 +244,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_select)  #68 (line in Coco
 
 
 @do  #73 (line in Coconut source)
-async def satisfy(n: int) -> SelectT[T.Tuple[bool, ...]]:  #74 (line in Coconut source)
+async def satisfy(n: int) -> SelectT[T.Any, T.Any, T.Tuple[bool, ...]]:  #74 (line in Coconut source)
     """An assignment of n variables that satisfies the score, if there is one."""  #75 (line in Coconut source)
     if n == 0:  #76 (line in Coconut source)
         return pure(())  #77 (line in Coconut source)

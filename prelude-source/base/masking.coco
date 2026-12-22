@@ -206,8 +206,9 @@ def _wait_until(step: () -> T.Any, ready: () -> bool, blocked: () -> BaseExcepti
     wait = _Wait(ready, blocked)
     _waits[me] = wait  # NOQA (each thread's current wait)
     try:
-        while not ready():
-            _interruptible_point()
+        # (an exception that came first wins, or else a killed thread could
+        #  take, and lose, something that was meant for another)
+        while _interruptible_point() or not ready():
             step()
             wait.steps += 1  # NOQA (counting steps)
             if _deadlocked(wait):

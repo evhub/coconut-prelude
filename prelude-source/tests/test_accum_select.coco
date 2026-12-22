@@ -55,11 +55,11 @@ def test_accum_stack_safety() -> None:
     assert execAccum(mapM_(_ => add(Sum(1)), range(n)), Sum(0)) == Sum(n)
 
 
-def minimize[A](options: A[]) -> SelectT[A] = select(score => min(options, key=score))
+def minimize[A](options: A[]) -> SelectT[T.Any, T.Any, A] = select(score => min(options, key=score))
 
 
 @do
-async def closest() -> SelectT[(int; int)]:
+async def closest() -> SelectT[T.Any, T.Any, (int; int)]:
     x = await minimize(range(10))
     y = await minimize(range(10))
     return pure((x, y))
@@ -71,7 +71,7 @@ def test_select() -> None:
 
 
 @do
-async def satisfy(n: int) -> SelectT[T.Tuple[bool, ...]]:
+async def satisfy(n: int) -> SelectT[T.Any, T.Any, T.Tuple[bool, ...]]:
     """An assignment of n variables that satisfies the score, if there is one."""
     if n == 0:
         return pure(())

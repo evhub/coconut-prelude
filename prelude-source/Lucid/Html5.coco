@@ -22,10 +22,10 @@ from prelude.Lucid.Base import Attribute, HtmlT, makeAttribute, term, termRaw, t
 
 
 #: doctype_ :: Applicative m => HtmlT m ()
-doctype_: HtmlT[Unit] = toHtmlRaw("<!DOCTYPE HTML>")
+doctype_: HtmlT[T.Any, Unit] = toHtmlRaw("<!DOCTYPE HTML>")
 
 
-def doctypehtml_(*children: T.Any) -> HtmlT[T.Any] =
+def doctypehtml_(*children: T.Any) -> HtmlT[T.Any, T.Any] =
     """
     doctypehtml_ :: Applicative m => HtmlT m a -> HtmlT m a
     -- html_, with the doctype before it

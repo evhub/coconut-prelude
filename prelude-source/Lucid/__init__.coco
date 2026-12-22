@@ -14,7 +14,7 @@ Text is escaped. HTML is a monad too, so it can be written in a do block,
 where each await adds some, and HtmlT adds HTML to other monads:
 
     @do
-    async def row(user) -> HtmlT[Unit]:
+    async def row(user) -> HtmlT[IO, Unit]:
         await td_(user.name)
         friends = await lift(countFriends(user))  # an IO action
         return td_(show(friends))

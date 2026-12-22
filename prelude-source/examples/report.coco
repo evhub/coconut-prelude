@@ -1,0 +1,92 @@
+"""
+A command that turns a CSV file of sales into a page of HTML, with a total for
+each region.
+
+    python -m prelude.examples.report sales.csv --title "Sales" -o sales.html
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <**>, operator <*>, operator <$>, operator <>, operator >>>=
+from prelude.base.io import unsafePerformIO
+import prelude.Data.ByteString as B
+import prelude.Data.Csv as C
+import prelude.Data.Map as Map
+from prelude.Data.List import sortOn
+from prelude.Data.Ord import Down
+from prelude.Lucid import (
+    Html, body_, class_, doctypehtml_, h1_, head_, renderText, table_, td_, th_, title_, tr_,
+)
+from prelude.Options.Applicative import (
+    Parser,
+    execParser,
+    fullDesc,
+    helper,
+    info,
+    long,
+    metavar,
+    optional,
+    progDesc,
+    short,
+    showDefault,
+    strArgument,
+    strOption,
+    value,
+)
+from prelude.Text.Printf import printfString
+from prelude.System.Exit import die
+
+
+data Sale(region: str, product: str, amount: float)
+
+
+data Options(file: str, title: str, output: Maybe[str])
+
+
+options: Parser = curried(Options) <$> strArgument(metavar("FILE")) <*> strOption(
+    long("title") <> metavar("TEXT") <> value("Report") <> showDefault
+) <*> optional(strOption(long("output") <> short("o") <> metavar("FILE")))
+
+
+def totals(sales: Sale[]) -> (str; float)[] =
+    """The total of each region, the largest first."""
+    (
+        Map.fromListWith((+), [(sale.region, sale.amount) for sale in sales])
+        |> Map.toList
+        |> sortOn$(p => Down(p[1]))
+    )
+
+
+def page(heading: str, rows: (str; float)[]) -> Html[T.Any] =
+    doctypehtml_(
+        head_(title_(heading)),
+        body_(
+            h1_(heading),
+            table_(
+                [class_("totals")],
+                tr_(th_("Region"), th_("Total")),
+                *[tr_(td_(region), td_(printfString("%.2f", total))) for region, total in rows],
+            ),
+        ),
+    )
+
+
+@do
+async def report(opts: Options) -> IO[Unit]:
+    contents = await B.readFile(opts.file)
+    match C.decodeByName(Sale, contents):
+        case Left(err):
+            return die(f"{opts.file}: {err}")
+        case Right((_, sales)):
+            html = renderText(page(opts.title, totals(sales)))
+            return maybe(putStrLn(html), writeFile$(?, html), opts.output)
+
+
+main: IO[Unit] = execParser(
+    info(options <**> helper, fullDesc <> progDesc("Totals sales by region"))
+) >>>= report
+
+
+if __name__ == "__main__":
+    unsafePerformIO(main)

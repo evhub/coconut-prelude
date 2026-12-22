@@ -75,7 +75,8 @@ def test_Function() -> None:
 
 
 def test_Ord() -> None:
-    assert comparing(len, "ab", "c") == gt
+    assert comparing(len, "ab", "c") == gt == comparing(len)("ab", "c")
+    assert sortBy(comparing(len) <> comparing(toUpper), ["b", "aa", "a"]) == ["a", "b", "aa"]
     assert sortOn(Down, [1, 3, 2]) == [3, 2, 1]
     assert Down(1) > Down(2)
     # (<=, >, and >= are derived from __lt__ by derive_data_methods)

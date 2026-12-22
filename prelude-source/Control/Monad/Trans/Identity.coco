@@ -13,24 +13,26 @@ from prelude.base.types import Maybe, Just
 from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch
 
 
-data IdentityT(runIdentityT) from Wrapper, Monadic[T.Any]:
+data IdentityT[M, A](runIdentityT: T.Any) from Wrapper, Monadic[A]:
     """
     newtype IdentityT m a = IdentityT {runIdentityT :: m a}
     """
-    def __fmap__(self, func: T.Any) -> IdentityT = IdentityT(fmap(func, self.runIdentityT))
+    def __fmap__[B](self, func: A -> B) -> IdentityT[M, B] = IdentityT(fmap(func, self.runIdentityT))
 
     @classmethod
-    def __pure__(cls, x: T.Any) -> IdentityT = IdentityT(pure(x))
+    def __pure__[B](cls, x: B) -> IdentityT[T.Any, B] = IdentityT(pure(x))
 
     def __ap__(self, other: IdentityT) -> IdentityT = IdentityT(ap(self.runIdentityT, other.runIdentityT))
 
-    def __bind__(self, func: T.Any) -> IdentityT =
+    def __bind__[B](self, func: A -> IdentityT[M, B]) -> IdentityT[M, B] =
         IdentityT(self.runIdentityT `bind` (x => (func(x) `asTypeOf` self).runIdentityT))
 
     @staticmethod
     def __empty__() -> IdentityT = IdentityT(empty)
 
-    def __alt__(self, other: IdentityT) -> IdentityT = IdentityT(alt(self.runIdentityT, other.runIdentityT))
+    def __alt__[B](self, other: IdentityT[M, B]) -> IdentityT[M, A | B] = IdentityT(
+        alt(self.runIdentityT, other.runIdentityT)
+    )
 
     @staticmethod
     def __lift__(m: T.Any) -> IdentityT = IdentityT(m)

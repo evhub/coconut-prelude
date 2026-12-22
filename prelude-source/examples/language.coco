@@ -1,0 +1,150 @@
+"""
+A small functional language, with a parser written with Megaparsec and an
+evaluator in a stack of monads: the variables are read, the steps are counted,
+and there can be an error.
+
+    python -m prelude.examples.language "let double = \\x -> x * 2 in double (double 5)"
+"""
+
+import sys
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <$>, operator <|>, operator <*, operator *>, operator <$
+from prelude.base.io import unsafePerformIO
+from prelude.Control.Monad.Combinators.Expr import InfixL, InfixN, makeExprParser
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.RWS import RWST, ask, local, modify, runRWST
+from prelude.Data.Char import isAlpha
+import prelude.Data.Map as Map
+from prelude.Text.Megaparsec import (
+    Parsec, between, eof as end, errorBundlePretty, lazy, notFollowedBy, parse, some, takeWhile1P, try_ as attempt,
+)
+from prelude.Text.Megaparsec import operator <?>
+from prelude.Text.Megaparsec.Char import alphaNumChar, space1, string
+import prelude.Text.Megaparsec.Char.Lexer as L
+
+
+union Expr:
+    data Lit(value: int)
+    data Var(name: str)
+    data Lam(param: str, body: Expr)
+    data App(func: Expr, arg: Expr)
+    data Op(op: str, left: Expr, right: Expr)
+    data If(cond: Expr, yes: Expr, no: Expr)
+    data Let(name: str, value: Expr, body: Expr)
+
+
+# Parsing
+
+sc = L.space(space1, L.skipLineComment("--"), L.skipBlockComment("{-", "-}"))
+symbol = L.symbol$(sc)
+lexeme = L.lexeme$(sc)
+parens = between$(symbol("("), symbol(")"))
+
+keywords = {"let", "in", "if", "then", "else"}
+
+def keyword(word: str) -> Parsec[str] = lexeme(attempt(string(word) <* notFollowedBy(alphaNumChar)))
+
+
+@do
+async def name() -> Parsec[str]:
+    word = await takeWhile1P(Just("letter"), isAlpha)
+    if word in keywords:
+        return fail(f"keyword {word} cannot be a variable")
+    return pure(word)
+
+
+identifier = lexeme(attempt(name())) <?> "variable"
+
+
+@lazy
+@do
+async def expr() -> Parsec[Expr]:
+    return letIn <|> ifThenElse <|> lam <|> operators
+
+
+@do
+async def let_() -> Parsec[Expr]:
+    x = await (keyword("let") *> identifier)
+    value = await (symbol("=") *> expr)
+    body = await (keyword("in") *> expr)
+    return pure(Let(x, value, body))
+
+
+@do
+async def if_() -> Parsec[Expr]:
+    cond = await (keyword("if") *> expr)
+    yes = await (keyword("then") *> expr)
+    no = await (keyword("else") *> expr)
+    return pure(If(cond, yes, no))
+
+
+@do
+async def lam_() -> Parsec[Expr]:
+    params = await (symbol("\\") *> some(identifier))
+    body = await (symbol("->") *> expr)
+    return pure(foldr(Lam, body, params))
+
+
+letIn, ifThenElse, lam = let_(), if_(), lam_()
+
+atom = parens(expr) <|> (Lit <$> lexeme(L.decimal)) <|> (Var <$> identifier)
+
+def binary(op: str) = Op$(op) <$ symbol(op)
+
+operators = makeExprParser(foldl1$(App) <$> some(atom), [
+    [InfixL(binary("*"))],
+    [InfixL(binary("+")), InfixL(binary("-"))],
+    [InfixN(binary("=="))],
+])
+
+# Evaluation
+
+type Value = int | (Value -> Eval[Value])
+type Env = T.Mapping[str, Value]
+type Eval[A] = RWST[Env, T.Any, int, Either[str, T.Any], A]
+
+ops = {"+": (+), "-": (-), "*": (*), "==": (a, b) => int(a == b)}
+
+
+@do
+async def ev(e: Expr) -> Eval[Value]:
+    await modify(.+1)
+    env = await ask
+    match e:
+        case Lit(value):
+            return pure(value)
+        case Var(name_):
+            return maybe(throwError(f"no variable {name_}"), pure, Map.lookup(name_, env))
+        case Lam(param, inside):
+            return pure(x => local(_ => Map.insert(param, x, env), ev(inside)))
+        case App(f, x):
+            func = await ev(f)
+            arg = await ev(x)
+            return func(arg) if callable(func) else throwError(f"{func} isn't a function")
+        case Op(op, a, b):
+            left = await ev(a)
+            right = await ev(b)
+            return pure(ops[op](left, right))
+        case If(c, yes, no):
+            cond = await ev(c)
+            return ev(yes if cond else no)
+        case Let(name_, v, body):
+            val = await ev(v)
+            return local(Map.insert$(name_, val), ev(body))
+
+
+def run(source: str) -> Either[str, (Value; int)] =
+    """The value of a program, and how many steps it took, or what's wrong with it."""
+    match parse(sc *> expr <* end, "input", source):
+        case Left(err) = Left(errorBundlePretty(err))
+        case Right(e) = either(Left, Right, fmap((def ((v, steps, _)) => (v, steps)), runRWST(ev(e), Map.empty, 0)))
+
+
+def report(source: str) -> str =
+    either(ident, (def ((v, steps)) => f"= {v}, in {steps} steps"), run(source))
+
+
+if __name__ == "__main__":
+    unsafePerformIO(putStrLn(report(" ".join(sys.argv[1:]))))

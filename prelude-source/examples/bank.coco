@@ -1,0 +1,61 @@
+"""
+Many threads that move money between accounts at once, with software
+transactional memory: a transfer waits until there's enough money, and nobody
+ever sees money that has left one account but not reached another.
+
+    python -m prelude.examples.bank
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.base.io import unsafePerformIO
+from prelude.Control.Concurrent.Async import mapConcurrently_, race_
+from prelude.Control.Concurrent.STM import STM, TVar, atomically, check, modifyTVar, newTVarIO, readTVar
+from prelude.Control.Monad import forever, replicateM_, unless
+
+type Account = TVar[int]
+
+
+@do
+async def transfer(source: Account, target: Account, amount: int) -> STM[Unit]:
+    balance = await readTVar(source)
+    await check(balance >= amount)  # try again once the balance changes
+    await modifyTVar(source, (.-amount))
+    return modifyTVar(target, (.+amount))
+
+
+@do
+async def total(accounts: Account[]) -> STM[int]:
+    balances = await mapM(readTVar, accounts)
+    return pure(sum(balances))
+
+
+@do
+async def audit(accounts: Account[], expected: int) -> IO[Unit]:
+    now = await atomically(total(accounts))
+    return unless(now == expected, ioError(userError(f"the total is {now}")))
+
+
+@do
+async def simulate(n: int, rounds: int) -> IO[T.List[int]]:
+    """
+    n accounts in a circle, with a thread for each that keeps paying the next
+    one, and another thread that keeps checking the total.
+    """
+    # only the first account has any money, so the others have to wait for it
+    accounts = await mapM(newTVarIO, [10] + [0] * (n - 1))
+    pay = (a, b) => replicateM_(rounds, atomically(transfer(a, b, 10)))
+    payments = mapConcurrently_(id, map(pay, accounts, accounts[1:] + accounts[:1]))
+    await race_(forever(audit(accounts, 10)), payments)
+    return mapM(atomically .. readTVar, accounts)
+
+
+@do
+async def main() -> IO[Unit]:
+    balances = await simulate(5, 10)
+    return print(balances)
+
+
+if __name__ == "__main__":
+    unsafePerformIO(main())

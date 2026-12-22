@@ -5,6 +5,7 @@ empty or full.
 
 import typing as T
 import threading as _threading
+from collections import deque as _deque
 
 from prelude.base.types import Maybe, Unit, Just, nothing
 from prelude.base.io import IO
@@ -19,44 +20,83 @@ class MVar[A]:
     data MVar a
     -- takeMVar blocks while the MVar is empty, and putMVar while it's full;
     --  if no thread is left that could end the wait, they raise
-    --  BlockedIndefinitelyOnMVar
+    --  BlockedIndefinitelyOnMVar. The threads that are waiting have their
+    --  turns in the order in which they came, so that no other thread can
+    --  keep an MVar to itself
     """
-    __slots__ = ("_value", "_full", "_cond", "__weakref__")
+    __slots__ = ("_value", "_full", "_lock", "_takers", "_putters", "_readers", "__weakref__")
 
     def __init__(self) -> None:
         self._value: T.Any = None  # NOQA (MVar is mutable by design)
         self._full = False  # NOQA (MVar is mutable by design)
-        self._cond = _threading.Condition()  # NOQA (MVar is mutable by design)
+        self._lock = _threading.Lock()  # NOQA (MVar is mutable by design)
+        # what each waiting thread is waiting on, in order; a reader's has a list for the value
+        self._takers: _deque[_threading.Condition] = _deque()  # NOQA (MVar is mutable by design)
+        self._putters: _deque[_threading.Condition] = _deque()  # NOQA (MVar is mutable by design)
+        self._readers: _deque[(_threading.Condition; T.List[A])] = _deque()  # NOQA (MVar is mutable by design)
+
+    def _wait_turn(self, queue: _deque[_threading.Condition], full: bool) -> None:
+        """Waits until this thread is the first in queue and the MVar is as full as it needs to be."""
+        me = _threading.Condition(self._lock)
+        queue.append(me)  # NOQA (MVar is mutable by design)
+        try:
+            _wait_on(me, () => self._full is full and queue[0] is me, BlockedIndefinitelyOnMVar)
+        except BaseException:
+            # (this might have been the thread whose turn it was)
+            queue.remove(me)  # NOQA (MVar is mutable by design)
+            _wake(queue)
+            raise
+        queue.popleft()  # NOQA (MVar is mutable by design)
 
     def _take(self, block: bool = True) -> T.Any:
-        with self._cond:
-            if not self._full and not block:
-                return nothing
-            _wait_on(self._cond, () => self._full, BlockedIndefinitelyOnMVar)
+        with self._lock:
+            if self._takers or not self._full:
+                if not block:
+                    return nothing
+                self._wait_turn(self._takers, full=True)
             value = self._value
             self._value = None  # NOQA (MVar is mutable by design)
             self._full = False  # NOQA (MVar is mutable by design)
-            self._cond.notify_all()
+            _wake(self._putters)
             return Just(value) if not block else value
 
     def _put(self, value: A, block: bool = True) -> T.Any:
-        with self._cond:
-            if self._full and not block:
-                return False
-            _wait_on(self._cond, () => not self._full, BlockedIndefinitelyOnMVar)
+        with self._lock:
+            if self._putters or self._full:
+                if not block:
+                    return False
+                self._wait_turn(self._putters, full=False)
             self._value = value  # NOQA (MVar is mutable by design)
             self._full = True  # NOQA (MVar is mutable by design)
-            self._cond.notify_all()
+            # as in GHC, everyone who's reading gets the value before anyone can take it
+            consume(map((def ((cond, cell)) => cell.append(value) or cond.notify()), self._readers))
+            self._readers.clear()  # NOQA (MVar is mutable by design)
+            _wake(self._takers)
             return True if not block else ()
 
     def _read(self, block: bool = True) -> T.Any:
-        with self._cond:
+        with self._lock:
             if not block:
                 return Just(self._value) if self._full else nothing
-            _wait_on(self._cond, () => self._full, BlockedIndefinitelyOnMVar)
-            return self._value
+            if self._full:
+                return self._value
+            cell: T.List[A] = []
+            reader = (_threading.Condition(self._lock), cell)
+            self._readers.append(reader)  # NOQA (MVar is mutable by design)
+            try:
+                _wait_on(reader[0], () => bool(cell), BlockedIndefinitelyOnMVar)
+            finally:
+                if not cell:
+                    self._readers.remove(reader)  # NOQA (MVar is mutable by design)
+            return cell[0]
 
     def __repr__(self) -> str = "<MVar>"
+
+
+def _wake(queue: _deque[_threading.Condition]) -> None:
+    """Wakes the thread whose turn it is, if any."""
+    if queue:
+        queue[0].notify()
 
 
 def _new_full(x: T.Any) -> MVar:

@@ -34,6 +34,13 @@ parser only when it runs:
 
     expr = lazy(() => number <|> between(char("("), char(")"), expr))
 
+or, with do notation, where expr is then a parser rather than a function,
+
+    @lazy
+    @do
+    async def expr() -> Parsec[Expr]:
+        ...
+
 Haskell's ParsecT e s m only comes as Parsec e s here: put a transformer
 over the parser instead (such as StateT, with lift for the parsers in it).
 Names with a prime in Haskell end in an underscore (runParser_).
