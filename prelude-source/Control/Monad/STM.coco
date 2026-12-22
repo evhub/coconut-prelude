@@ -3,8 +3,8 @@ Control.Monad.STM: software transactional memory (the stm package; see
 Control.Concurrent.STM for TVars, TMVars, TChans, and the queues).
 
 An STM action reads and writes TVars; atomically(stm) runs it as a single
-atomic IO action. retry blocks the transaction until another one commits,
-and orElse(a, b) runs b if a retries. Transactions are run one at a time
+atomic IO action. retry blocks the transaction until another one commits a
+change to something that it read, and orElse(a, b) runs b if a retries. Transactions are run one at a time
 under a global lock, which makes them trivially atomic and isolated (Python
 threads don't run Python code in parallel anyway), and like IO, State, and
 the transformers, STM runs long chains of binds in constant stack space.
@@ -82,10 +82,13 @@ class TVar[A]:
     data TVar a
     -- a transactional variable; TVars compare and hash by identity
     """
-    __slots__ = ("_value", "__weakref__")
+    __slots__ = ("_value", "_version", "_waiters", "__weakref__")
 
     def __init__(self, value: A) -> None:
         self._value = value  # NOQA (initialization)
+        # how many times it's been written, and the transactions that are waiting for it to be again
+        self._version = 0  # NOQA (initialization)
+        self._waiters: T.Tuple[_threading.Condition, ...] = ()  # NOQA (initialization)
 
     def __repr__(self) -> str = "<TVar>"
 
@@ -120,15 +123,16 @@ class _FairLock:
         self.release()
 
 
-_lock = _threading.Condition(T.cast(T.Any, _FairLock()))
-#: how many transactions that wrote something have committed
-_commits = [0]
+_lock = _FairLock()
 #: the thread that's running a transaction (rather than waiting to retry one), if any
 _running: T.List[int?] = [None]
+#: what the transaction that's running has read, even in the parts of it that retried, as {tvar: its version}
+_reads: T.List[T.Dict[TVar, int]] = [{}]
 
 
 def _run_transaction(stm: T.Any, state: MaskingState) -> (T.Any; _Log):
     """Runs stm with an empty log and the given masking state; _lock must be held."""
+    _reads[0] = {}  # NOQA (for retry to know what to wait for)
     _running[0] = _threading.get_ident()  # NOQA (to detect nested transactions)
     try:
         return _with_mask(state, () => _run(stm, {}))
@@ -136,27 +140,42 @@ def _run_transaction(stm: T.Any, state: MaskingState) -> (T.Any; _Log):
         _running[0] = None  # NOQA (to detect nested transactions)
 
 
-def _commit(log: _Log) -> None:
-    consume(setattr(tvar, "_value", value) for tvar, value in log.items())  # NOQA (committing a transaction is the point)
-    if log:
-        _commits[0] += 1  # NOQA (counting commits, for retry to wait on)
-        _lock.notify_all()
+def _write(tvar: TVar, value: T.Any) -> None:
+    tvar._value = value  # NOQA (committing a transaction is the point)
+    tvar._version += 1  # NOQA (committing a transaction is the point)
+    consume(waiter.notify_all() for waiter in tvar._waiters)
+
+
+def _wait_for_change(reads: T.Dict[TVar, int]) -> None:
+    """
+    Waits for a commit that writes any of the TVars in reads, since until
+    then, a transaction that read them and retried would only do so again.
+    """
+    waiter = _threading.Condition(T.cast(T.Any, _lock))
+    consume(setattr(tvar, "_waiters", (*tvar._waiters, waiter)) for tvar in reads)
+    try:
+        _wait_on(
+            waiter,
+            () => any(tvar._version != version for tvar, version in reads.items()),
+            BlockedIndefinitelyOnSTM,
+        )
+    finally:
+        consume(setattr(tvar, "_waiters", tuple(w for w in tvar._waiters if w is not waiter)) for tvar in reads)
 
 
 def _attempt(stm: T.Any, state: MaskingState) -> T.Any:
     """
-    Runs stm and commits it, or, if it retries, waits for another
-    transaction to commit and starts over (a tail call, so it doesn't grow
-    the stack); _lock must be held, masked, though stm runs with the given
+    Runs stm and commits it, or, if it retries, waits for something that it
+    read to change and starts over (a tail call, so it doesn't grow the
+    stack); _lock must be held, masked, though stm runs with the given
     masking state, so that a transaction that takes forever can be killed.
     """
-    seen = _commits[0]
     outcome = safe_call(_run_transaction, stm, state)
     if outcome.error `isinstance` _Retry:
-        _wait_on(_lock, () => _commits[0] != seen, BlockedIndefinitelyOnSTM)
+        _wait_for_change(_reads[0])
         return _attempt(stm, state)
     result, log = outcome.unwrap()  # raises any other error
-    _commit(log)
+    consume(_write(tvar, value) for tvar, value in log.items())
     return result
 
 
@@ -183,7 +202,7 @@ def _raise_retry(log: _Log) -> T.NoReturn:
 
 #: retry :: STM a
 #: -- abandons the transaction, and runs it again once another transaction
-#: --  has committed
+#: --  has written something that it read
 retry: STM[T.Any] = STM(_raise_retry)
 
 
@@ -257,8 +276,11 @@ def newTVarIO[A](value: A) -> IO[TVar[A]] =
     IO(() => TVar(value))
 
 
-def _read(tvar: TVar, log: _Log) -> T.Any =
-    log[tvar] if tvar in log else tvar._value
+def _read(tvar: TVar, log: _Log) -> T.Any:
+    if tvar in log:
+        return log[tvar]
+    _reads[0][tvar] = tvar._version  # NOQA (for retry to know what to wait for)
+    return tvar._value
 
 
 def readTVar[A](tvar: TVar[A]) -> STM[A] =
