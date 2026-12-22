@@ -1,0 +1,349 @@
+"""
+Data.Binary: encoding values as compact binary data and decoding them (the
+binary package), in the same format as Haskell's. Data.Binary.Put and
+Data.Binary.Get are for writing and reading other formats.
+
+    encode([Just("a"), nothing])
+    decode(T.List[Maybe[str]], encode([Just("a"), nothing])) == [Just("a"), nothing]
+
+As with Data.Aeson, functions that decode take the type to decode. Types are
+encoded as Haskell's instances encode the matching type:
+
+    int                      Integer
+    Data.Int's and .Word's   that many bytes, big-endian (Int is 64 bits)
+    float                    Double (a decodeFloat pair)
+    str, bytes               Text and ByteString: the size and then the bytes
+    lists, tuple[A, ...],
+     sets, mappings          the size and then the elements (in order)
+    tuples, None             the elements, one after another
+    unions and data types    the variant's number (if it has any siblings) and
+                             then the fields, as an instance derived from
+                             Generic does
+
+A field of a data type is encoded as the type it's annotated with, so an int
+in a field annotated Word8 takes one byte. Define __putBinary__(self),
+returning a Put, and a static __getBinary__(*type_args), returning a Get, to
+use another format for a type.
+"""
+
+import collections.abc as _abc
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.classes import mconcat
+from prelude.base.io import IO
+from prelude.base.num import decodeFloat, encodeFloat
+from prelude.base.types import Unit, Maybe, Just, Nothing, nothing, Either, Left, Right
+from prelude.util import type_parts, _union_of, _union_variants
+from prelude.Data.Binary.Get import (
+    Get,
+    getWord8,
+    getInt32be,
+    getInt64be,
+    getByteString,
+    runGet,
+    runGetOrFail,
+    _get_int,
+)
+from prelude.Data.Binary.Put import (
+    PutM,
+    Put,
+    asPutM,
+    putWord8,
+    putInt32be,
+    putInt64be,
+    putByteString,
+    putBuilder,
+    runPut,
+)
+from prelude.Data.ByteString.Builder import _fixed
+from prelude.Data.Int import FixedInt
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Sequence import Seq
+import prelude.Data.ByteString as _B
+
+
+# Encoding:
+
+
+def put(x: T.Any, tp: T.Any = T.Any) -> Put =
+    """
+    put :: Binary t => t -> Put
+    -- encodes x as a tp (by default, as whatever type it is)
+    """
+    _put_as(origin, args, x) where:
+        origin, args = type_parts(tp)
+
+
+def _is_class(origin: T.Any, *classes: type) -> bool =
+    origin `isinstance` type and origin `issubclass` classes
+
+
+case def _put_as:
+    """put, given the origin and arguments of the type to encode x as."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put
+    case(_, _, x if x `defines` "__putBinary__") = asPutM(method(x, "__putBinary__")())
+    case(
+        origin, _, x if origin is not type(x) and (not _is_class(origin, object) or origin in (T.Any, object))
+    ) = _put_as(type(x), (), x)
+    case(origin, _, x if origin `_is_class` FixedInt) =
+        putBuilder(_fixed(origin._bits // 8, "big", origin._signed, x))
+    case(==bool, _, x) = putWord8(1 if x else 0)
+    case(==int, _, x if -(2**31) <= x < 2**31) = putWord8(0) `_then` putInt32be(x)
+    case(==int, _, x) =
+        putWord8(1) `_then` putWord8(1 if x > 0 else 0xff) `_then` _put_bytes(
+            abs(x).to_bytes((x.bit_length() + 7) // 8, "little")
+        )
+    case(==float, _, x) = _put_as(int, (), m) `_then` putInt64be(e) where:
+        m, e = decodeFloat(x)
+    case(==str, _, x) = _put_bytes(x.encode("utf-8"))
+    case(origin, _, x if origin `_is_class` (bytes, bytearray)) = _put_bytes(bytes(x))
+    case(_, _, None) = _putNothing
+    case(_, _, Nothing()) = putWord8(0)
+    case(_, args, Just(y)) = putWord8(1) `_then` put(y, _arg(args, 0))
+    case(_, args, Left(l)) = putWord8(0) `_then` put(l, _arg(args, 0))
+    case(_, args, Right(r)) = putWord8(1) `_then` put(r, _arg(args, 1))
+    case(==_Fraction, _, x) = put(x.numerator) `_then` put(x.denominator)
+    case(==tuple, (tp, ==Ellipsis), x) = _put_elems(tp, x)
+    case(==tuple, args, x) = _put_all(put(y, _arg(args, i)) for i, y in enumerate(x))
+    case(==NonEmpty, args, x) = _put_elems(_arg(args, 0), [x.head, *x.tail])
+    case(origin, args, x if origin `hasattr` "_fields" and origin is not Seq or _union_variants(origin)) = _put_data(x)
+    case(_, args, x `isinstance` _abc.Mapping) =
+        putInt64be(len(x)) `_then` _put_all(
+            put(k, _arg(args, 0)) `_then` put(v, _arg(args, 1)) for k, v in sorted(x.items(), key=.[0])
+        )
+    case(_, args, x `isinstance` _abc.Set) = _put_elems(_arg(args, 0), sorted(x))
+    case(_, args, x `isinstance` _abc.Iterable) = _put_elems(_arg(args, 0), x)
+    case(_, _, x) = noInstance("Binary", x)
+
+
+_putNothing: Put = PutM.__mempty__()
+
+
+def _then(a: Put, b: Put) -> Put = a.__mappend__(b)
+
+
+def _put_all(puts: Put$[]) -> Put = asPutM(mconcat(puts))
+
+
+def _arg(args: T.Tuple[T.Any, ...], i: int) -> T.Any =
+    """The type of a container's elements, if it's known."""
+    args[i] if i < len(args) else T.Any
+
+
+def _put_bytes(bs: bytes) -> Put = putInt64be(len(bs)) `_then` putByteString(bs)
+
+
+def _put_elems(tp: T.Any, xs: T.Any$[]) -> Put =
+    putInt64be(len(elems)) `_then` _put_all(put(x, tp) for x in elems) where:
+        elems = list(xs)
+
+
+def putList(xs: T.Any$[]) -> Put =
+    """
+    putList :: Binary t => [t] -> Put
+    """
+    _put_elems(T.Any, xs)
+
+
+def _fields(cls: T.Any) -> T.List[T.Any] =
+    """The types of the fields of a data type."""
+    [hints.get(name, T.Any) for name in cls._fields] where:
+        hints = T.get_type_hints(cls) if cls `hasattr` "__annotations__" else {}
+
+
+def _variants(cls: T.Any) -> T.Tuple[T.Any, ...] =
+    """The variants of a union, or of the one that cls is a variant of (just cls, if there isn't one)."""
+    _union_variants(_union_of(cls) ?? cls) or (cls,)
+
+
+def _tag_size(variants: T.Tuple[T.Any, ...]) -> int =
+    """How many bytes the number of a variant takes."""
+    0 if len(variants) == 1 else (len(variants) - 1).bit_length() |> (bits => (bits + 7) // 8)
+
+
+def _put_data(x: T.Any) -> Put =
+    putBuilder(_fixed(size, "big", False, variants.index(cls))) `_then` _put_all(
+        put(getattr(x, name), tp) for name, tp in zip(cls._fields, _fields(cls))
+    ) where:
+        cls: T.Any = type(x)
+        variants = _variants(cls)
+        size = _tag_size(variants)
+
+
+# Decoding:
+
+
+def get(tp: T.Any) -> Get[T.Any] =
+    """
+    get :: Binary t => Get t
+    -- decodes a tp
+    """
+    _get_as(origin, args) where:
+        origin, args = type_parts(tp)
+
+
+def _get_integer(tag: int) -> Get[int] =
+    getInt32be if tag == 0 else getWord8.__bind__(sign =>
+        _get_bytes.__fmap__(bs => (1 if sign == 1 else -1) * int.from_bytes(bs, "little"))
+    )
+
+
+#: a size and then that many bytes
+_get_bytes: Get[bytes] = getInt64be.__bind__(getByteString)
+
+
+case def _get_as:
+    """get, given the type's origin and arguments."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> Get[T.Any]
+    case(origin, args if origin `defines` "__getBinary__") = method(origin, "__getBinary__")(*args)
+    case(origin, _ if origin is None or origin is type(None)) = Get.__pure__(None)
+    case(origin, _ if not _is_class(origin, object) or origin in (T.Any, object)):
+        raise TypeError(f"no Binary instance for {origin!r} (decoding needs a specific type)")
+    case(origin, _ if origin `_is_class` FixedInt) =
+        _get_int(origin._bits // 8, "big", origin._signed).__fmap__(origin)
+    case(==bool, _) = getWord8.__bind__(_get_bool)
+    case(==int, _) = getWord8.__bind__(_get_integer)
+    case(==float, _) = get(int).__bind__(m => getInt64be.__fmap__(e => encodeFloat(m, e)))
+    case(==str, _) = _get_bytes.__fmap__(.decode("utf-8"))
+    case(origin, _ if origin `_is_class` (bytes, bytearray)) = _get_bytes.__fmap__(origin)
+    case(origin, args if origin `_is_class` Maybe) = getWord8.__bind__(tag =>
+        Get.__pure__(nothing) if tag == 0 else get(_arg(args, 0)).__fmap__(Just)
+    )
+    case(origin, args if origin `_is_class` Either) = getWord8.__bind__(tag =>
+        get(_arg(args, 0)).__fmap__(Left) if tag == 0 else get(_arg(args, 1)).__fmap__(Right)
+    )
+    case(==_Fraction, _) = _get_all([int, int]).__fmap__(def ((n, d)) => _Fraction(n, d))
+    case(==tuple, (tp, ==Ellipsis)) = _get_elems(tp).__fmap__(tuple)
+    case(==tuple, args) = _get_all(args).__fmap__(tuple)
+    case(==NonEmpty, args) = _get_elems(_arg(args, 0)).__bind__(_get_nonempty)
+    case(==Seq, args) = _get_elems(_arg(args, 0)).__fmap__(xs => Seq(*xs))
+    case(origin, _ if origin `hasattr` "_fields") = _get_all(_fields(origin)).__fmap__(xs => origin(*xs))
+    case(origin, _ if _union_variants(origin)) = _get_variant(_variants(origin))
+    case(origin, args if origin `_is_class` _abc.Mapping) =
+        getInt64be.__bind__(n => _get_many(n, _get_all([_arg(args, 0), _arg(args, 1)]), None)).__fmap__(pairs =>
+            fd{k: v for k, v in pairs}
+        )
+    case(origin, args if origin `_is_class` _abc.Set) = _get_elems(_arg(args, 0)).__fmap__(frozenset)
+    case(origin, args if origin `_is_class` _abc.Iterable) = _get_elems(_arg(args, 0))
+    case(origin, _) = noInstance("Binary", origin)
+
+
+def _get_bool(n: int) -> Get[bool] =
+    Get.__pure__(n == 1) if n in (0, 1) else Get.__fail__(f"Could not map value {n} to Bool")
+
+
+case def _get_nonempty:
+    type(xs: T.List[T.Any]) -> Get[NonEmpty[T.Any]]
+    case([x] + xs) = Get.__pure__(NonEmpty(x, xs))
+    case(_) = Get.__fail__("NonEmpty.fromList: empty list")
+
+
+def _get_many(n: int, m: Get[T.Any], got: T.Any) -> Get[T.List[T.Any]] =
+    """Runs m n times; got is the results so far, last to first, as a linked list."""
+    m.__bind__(x => _get_many(n - 1, m, (x, got))) if n > 0 else Get.__pure__(list(unfold(ident, got))[::-1])
+
+
+def _get_elems(tp: T.Any) -> Get[T.List[T.Any]] =
+    getInt64be.__bind__(n => _get_many(n, get(tp), None))
+
+
+def _get_all(tps: T.Any[]) -> Get[T.List[T.Any]] =
+    """One of each type."""
+    reduce(
+        (m, tp) => m.__bind__(xs => get(tp).__fmap__(x => xs + [x])),
+        tps,
+        T.cast(Get[T.List[T.Any]], Get.__pure__([])),
+    )
+
+
+def _get_variant(variants: T.Tuple[T.Any, ...]) -> Get[T.Any] =
+    _get_int(_tag_size(variants), "big", False).__bind__(tag =>
+        _get_as(variants[tag], ()) if tag < len(variants)
+        else Get.__fail__("Unknown encoding for constructor")
+    )
+
+
+# Whole values:
+
+
+def encode(x: T.Any, tp: T.Any = T.Any) -> bytes =
+    """
+    encode :: Binary a => a -> ByteString
+    -- encodes x as a tp (by default, as whatever type it is)
+    """
+    runPut(put(x, tp))
+
+
+def decode(tp: T.Any, bs: bytes) -> T.Any =
+    """
+    decode :: Binary a => ByteString -> a
+    -- raises an ErrorCall if bs isn't a tp (see decodeOrFail)
+    """
+    runGet(get(tp), bs)
+
+
+def decodeOrFail(tp: T.Any, bs: bytes) -> Either[(bytes; int; str), (bytes; int; T.Any)] =
+    """
+    decodeOrFail :: Binary a => ByteString -> Either (ByteString, ByteOffset, String) (ByteString, ByteOffset, a)
+    -- the unused input, how much was used, and the error or the result
+    """
+    runGetOrFail(get(tp), bs)
+
+
+def encodeFile(path: str, x: T.Any, tp: T.Any = T.Any) -> IO[Unit] =
+    """
+    encodeFile :: Binary a => FilePath -> a -> IO ()
+    """
+    _B.writeFile(path, encode(x, tp))
+
+
+def decodeFile(tp: T.Any, path: str) -> IO[T.Any] =
+    """
+    decodeFile :: Binary a => FilePath -> IO a
+    """
+    _B.readFile(path).__fmap__(decode$(tp))
+
+
+def decodeFileOrFail(tp: T.Any, path: str) -> IO[Either[(int; str), T.Any]] =
+    """
+    decodeFileOrFail :: Binary a => FilePath -> IO (Either (ByteOffset, String) a)
+    """
+    _B.readFile(path).__fmap__(decodeOrFail$(tp) ..> _file_result)
+
+
+case def _file_result:
+    type(result: Either[(bytes; int; str), (bytes; int; T.Any)]) -> Either[(int; str), T.Any]
+    case(Left((_, offset, msg))) = Left((offset, msg))
+    case(Right((_, _, x))) = Right(x)
+
+
+class Binary(T.Protocol):
+    """
+    class Binary t where
+        put :: t -> Put
+        get :: Get t
+    """
+    def __putBinary__(self) -> Put: ...
+
+    @staticmethod
+    def __getBinary__(*args: T.Any) -> Get[T.Any]: ...
+
+
+__all__ = [
+    "Binary",
+    "put",
+    "get",
+    "putList",
+    "Get",
+    "Put",
+    "putWord8",
+    "getWord8",
+    "encode",
+    "decode",
+    "decodeOrFail",
+    "encodeFile",
+    "decodeFile",
+    "decodeFileOrFail",
+]

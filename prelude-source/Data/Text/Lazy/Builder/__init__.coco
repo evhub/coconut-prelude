@@ -1,0 +1,63 @@
+"""
+Data.Text.Lazy.Builder: putting together long Texts from small pieces, with
+a constant-time (<>). See Data.Text.Lazy.Builder.Int and .RealFloat for
+numbers.
+"""
+
+from prelude.base.builder import Rope
+
+
+class Builder(Rope):
+    """
+    data Builder
+    -- a Monoid, whose (<>) takes constant time
+    """
+    __slots__ = ()
+    _empty = ""
+
+
+LazyTextBuilder = Builder
+
+
+def toLazyText(builder: Builder) -> str =
+    """
+    toLazyText :: Builder -> LazyText
+    """
+    builder.build()
+
+
+def toLazyTextWith(chunk_size: int, builder: Builder) -> str =
+    """
+    toLazyTextWith :: Int -> Builder -> LazyText
+    -- a str only has one chunk, whatever its size
+    """
+    builder.build()
+
+
+def fromText(t: str) -> Builder =
+    """
+    fromText :: Text -> Builder
+    """
+    Builder(t)
+
+
+fromLazyText = fromText
+fromString = fromText
+singleton = fromText
+
+#: flush :: Builder
+#: -- starts a new chunk in Haskell, and does nothing here
+flush: Builder = Builder("")
+
+
+__all__ = [
+    "Builder",
+    "LazyTextBuilder",
+    "toLazyText",
+    "toLazyTextWith",
+    "singleton",
+    "fromText",
+    "fromLazyText",
+    "fromString",
+    "flush",
+]

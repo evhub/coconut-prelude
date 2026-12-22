@@ -1,0 +1,82 @@
+"""
+Data.Text.Encoding.Error: what to do about invalid input, for the decode
+functions of Data.Text.Encoding whose names end in With.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, Nothing, nothing
+
+#: data UnicodeException = DecodeError String (Maybe Word8) | EncodeError String (Maybe Char)
+UnicodeException = UnicodeError
+DecodeError = UnicodeDecodeError
+EncodeError = UnicodeEncodeError
+
+#: type OnError a b = String -> Maybe a -> Maybe b
+#: -- given a description of what's wrong and the invalid byte (or character),
+#: --  if there is one, what to replace it with, or Nothing to leave it out
+type OnError[A, B] = (str, Maybe[A]) -> Maybe[B]
+type OnDecodeError = OnError[int, str]
+type OnEncodeError = OnError[str, int]
+
+
+def lenientDecode(msg: str, byte: Maybe[int]) -> Maybe[str] =
+    """
+    lenientDecode :: OnDecodeError
+    -- replaces an invalid byte with U+FFFD
+    """
+    Just("\ufffd")
+
+
+def _strict(verb: str, kind: str, msg: str, x: T.Any) -> T.Any:
+    raise UnicodeException(f"Cannot {verb} {kind}{x}: {msg}")
+
+
+case def strictDecode:
+    """
+    strictDecode :: OnDecodeError
+    -- raises a UnicodeException
+    """
+    type(msg: str, byte: Maybe[int]) -> Maybe[str]
+    case(msg, Just(b)) = _strict("decode", "byte ", msg, f"'\\x{b:02x}'")
+    case(msg, Nothing()) = _strict("decode", "input", msg, "")
+
+
+case def strictEncode:
+    """
+    strictEncode :: OnEncodeError
+    -- raises a UnicodeException
+    """
+    type(msg: str, char: Maybe[str]) -> Maybe[int]
+    case(msg, Just(c)) = _strict("encode", "character ", msg, f"'\\x{ord(c):02x}'")
+    case(msg, Nothing()) = _strict("encode", "input", msg, "")
+
+
+def ignore(msg: str, x: Maybe[T.Any]) -> Maybe[T.Any] =
+    """
+    ignore :: OnError a b
+    -- leaves out an invalid byte
+    """
+    nothing
+
+
+def replace[B](x: B) -> (str, Maybe[T.Any]) -> Maybe[B] =
+    """
+    replace :: b -> OnError a b
+    """
+    (msg, _) => Just(x)
+
+
+__all__ = [
+    "UnicodeException",
+    "DecodeError",
+    "EncodeError",
+    "OnError",
+    "OnDecodeError",
+    "OnEncodeError",
+    "lenientDecode",
+    "strictDecode",
+    "strictEncode",
+    "ignore",
+    "replace",
+]

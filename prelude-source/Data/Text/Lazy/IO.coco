@@ -1,0 +1,6 @@
+"""
+Data.Text.Lazy.IO: the same as Data.Text.IO, since a lazy Text is a str too.
+"""
+
+from prelude.Data.Text.IO import *  # NOQA (re-exported)
+from prelude.Data.Text.IO import __all__  # NOQA (re-exported)

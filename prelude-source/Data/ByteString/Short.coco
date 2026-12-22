@@ -1,0 +1,28 @@
+"""
+Data.ByteString.Short: the same as Data.ByteString. Haskell's
+ShortByteString takes less memory for short strings, but here it's bytes
+too.
+"""
+
+import prelude.Data.ByteString as _B
+from prelude.Data.ByteString import *  # NOQA (re-exported)
+
+ShortByteString = bytes
+
+
+def toShort(bs: bytes) -> bytes =
+    """
+    toShort :: ByteString -> ShortByteString
+    """
+    bs
+
+
+fromShort = toShort
+
+
+__all__ = [
+    "ShortByteString",
+    "toShort",
+    "fromShort",
+]
+__all__.extend(_B.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -13,10 +13,16 @@ zip, count, ...) clash with the Prelude's.
 import typing as T
 import builtins as _builtins
 
+from prelude.base.classes import \fmap as _fmap, bind as _bind, pure as _pure
+from prelude.base.foldable import foldlM
+from prelude.base.show import show
 from prelude.base.types import Maybe, Just, nothing, Ordering, compare, error, maybe
+from prelude.Data.List.NonEmpty import NonEmpty
 
 
 Text = str
+StrictText = str
+LazyText = str
 
 
 def _nonempty(name: str, t: str) -> str =
@@ -778,6 +784,80 @@ def copy(t: str) -> str =
     t
 
 
+fromString = pack
+foldl1_ = foldl1  # foldl1' (evaluation is already strict)
+foldr_ = foldr  # foldr'
+
+
+def foldlM_(func: (T.Any, str) -> T.Any, z: T.Any, t: str) -> T.Any =
+    """
+    foldlM' :: Monad m => (a -> Char -> m a) -> a -> Text -> m a
+    """
+    foldlM(func, z, t)
+
+
+def _spanM(pred: str -> T.Any, cs: str, n: int) -> T.Any =
+    """How many of the characters in cs, from the nth on, satisfy pred before one doesn't (plus n)."""
+    pred(cs[n]) `_bind` (ok => _spanM(pred, cs, n + 1) if ok else _pure(n)) if n < len(cs) else _pure(n)
+
+
+def spanM(pred: str -> T.Any, t: str) -> T.Any =
+    """
+    spanM :: Monad m => (Char -> m Bool) -> Text -> m (Text, Text)
+    -- span, with a predicate that has effects
+    """
+    _fmap(splitAt$(?, t), _spanM(pred, t, 0))
+
+
+def spanEndM(pred: str -> T.Any, t: str) -> T.Any =
+    """
+    spanEndM :: Monad m => (Char -> m Bool) -> Text -> m (Text, Text)
+    -- the longest suffix whose characters (from the last one back) satisfy
+    --  pred, and what comes before it
+    """
+    _fmap(n => splitAt(len(t) - n, t), _spanM(pred, t[::-1], 0))
+
+
+def _nonEmpty(ts: T.List[str]) -> NonEmpty[str] = NonEmpty(ts[0], ts[1:])
+
+
+def initsNE(t: str) -> NonEmpty[str] =
+    """
+    initsNE :: Text -> NonEmpty Text
+    """
+    _nonEmpty(inits(t))
+
+
+def tailsNE(t: str) -> NonEmpty[str] =
+    """
+    tailsNE :: Text -> NonEmpty Text
+    """
+    _nonEmpty(tails(t))
+
+
+def splitOnNE(sep: str, t: str) -> NonEmpty[str] =
+    """
+    splitOnNE :: Text -> Text -> NonEmpty Text
+    """
+    _nonEmpty(splitOn(sep, t))
+
+
+def splitNE(pred: str -> bool, t: str) -> NonEmpty[str] =
+    """
+    splitNE :: (Char -> Bool) -> Text -> NonEmpty Text
+    """
+    _nonEmpty(split(pred, t))
+
+
+def measureOff(n: int, t: str) -> int =
+    """
+    measureOff :: Int -> Text -> Int
+    -- the size in UTF-8 of t's first n characters, or, if it has fewer,
+    --  minus how many it has
+    """
+    len(t[:n].encode("utf-8")) if n <= len(t) else -len(t)
+
+
 __all__ = [
     "Text",
     "pack",
@@ -875,4 +955,18 @@ __all__ = [
     "zip",
     "zipWith",
     "copy",
+    "StrictText",
+    "LazyText",
+    "show",
+    "fromString",
+    "foldl1_",
+    "foldr_",
+    "foldlM_",
+    "spanM",
+    "spanEndM",
+    "initsNE",
+    "tailsNE",
+    "splitOnNE",
+    "splitNE",
+    "measureOff",
 ]

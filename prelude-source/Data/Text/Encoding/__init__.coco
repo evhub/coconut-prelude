@@ -1,0 +1,345 @@
+"""
+Data.Text.Encoding: converting between Text (str) and ByteStrings (bytes).
+"""
+
+import codecs as _codecs
+import typing as T
+
+from prelude.base.classes import asTypeOf, mconcat
+from prelude.base.types import Either, Maybe, Just, nothing, maybe
+from prelude.Data.Either import fromExpected
+from prelude.Data.ByteString.Builder import Builder as _Builder, byteString as _byteString
+from prelude.Data.Text.Encoding.Error import OnDecodeError, strictDecode
+from prelude.Data.Text.Lazy.Builder import Builder as StrictBuilder, fromText, toLazyText
+
+
+def encodeUtf8(t: str) -> bytes =
+    """
+    encodeUtf8 :: Text -> ByteString
+    """
+    t.encode("utf-8")
+
+
+def decodeUtf8(b: bytes) -> str =
+    """
+    decodeUtf8 :: ByteString -> Text
+    -- raises a UnicodeDecodeError on invalid UTF-8 (see decodeUtf8_)
+    """
+    b.decode("utf-8")
+
+
+def decodeUtf8_(b: bytes) -> Either[BaseException, str] =
+    """
+    decodeUtf8' :: ByteString -> Either UnicodeException Text
+    """
+    safe_call(decodeUtf8, b) |> fromExpected
+
+
+def decodeUtf8Lenient(b: bytes) -> str =
+    """
+    decodeUtf8Lenient :: ByteString -> Text
+    -- replaces invalid UTF-8 with U+FFFD
+    """
+    b.decode("utf-8", errors="replace")
+
+
+def encodeUtf16LE(t: str) -> bytes =
+    """
+    encodeUtf16LE :: Text -> ByteString
+    """
+    t.encode("utf-16-le")
+
+
+def decodeUtf16LE(b: bytes) -> str =
+    """
+    decodeUtf16LE :: ByteString -> Text
+    """
+    b.decode("utf-16-le")
+
+
+def encodeUtf32LE(t: str) -> bytes =
+    """
+    encodeUtf32LE :: Text -> ByteString
+    """
+    t.encode("utf-32-le")
+
+
+def decodeUtf32LE(b: bytes) -> str =
+    """
+    decodeUtf32LE :: ByteString -> Text
+    """
+    b.decode("utf-32-le")
+
+
+def decodeLatin1(b: bytes) -> str =
+    """
+    decodeLatin1 :: ByteString -> Text
+    """
+    b.decode("latin-1")
+
+
+def decodeASCII(b: bytes) -> str =
+    """
+    decodeASCII :: ByteString -> Text
+    """
+    b.decode("ascii")
+
+
+# Decoding with a function that says what to do about errors:
+
+
+def _pieces(codec: str, on_error: OnDecodeError, bs: bytes, done: T.Tuple[str, ...]) -> str:
+    decoded = safe_call(bs.decode, codec)
+    if not decoded.error `isinstance` UnicodeDecodeError:
+        return "".join((*done, decoded.unwrap()))
+    err = T.cast(UnicodeDecodeError, decoded.error)
+    replacement = on_error(err.reason, Just(bs[err.start])) |> maybe$("", ident)
+    return _pieces(codec, on_error, bs[err.end :], (*done, bs[: err.start].decode(codec), replacement))
+
+
+def decodeUtf8With(on_error: OnDecodeError, bs: bytes) -> str =
+    """
+    decodeUtf8With :: OnDecodeError -> ByteString -> Text
+    """
+    _pieces("utf-8", on_error, bs, ())
+
+
+def decodeUtf16LEWith(on_error: OnDecodeError, bs: bytes) -> str =
+    """
+    decodeUtf16LEWith :: OnDecodeError -> ByteString -> Text
+    """
+    _pieces("utf-16-le", on_error, bs, ())
+
+
+def decodeUtf16BEWith(on_error: OnDecodeError, bs: bytes) -> str =
+    """
+    decodeUtf16BEWith :: OnDecodeError -> ByteString -> Text
+    """
+    _pieces("utf-16-be", on_error, bs, ())
+
+
+def decodeUtf32LEWith(on_error: OnDecodeError, bs: bytes) -> str =
+    """
+    decodeUtf32LEWith :: OnDecodeError -> ByteString -> Text
+    """
+    _pieces("utf-32-le", on_error, bs, ())
+
+
+def decodeUtf32BEWith(on_error: OnDecodeError, bs: bytes) -> str =
+    """
+    decodeUtf32BEWith :: OnDecodeError -> ByteString -> Text
+    """
+    _pieces("utf-32-be", on_error, bs, ())
+
+
+def decodeASCII_(bs: bytes) -> Maybe[str] =
+    """
+    decodeASCII' :: ByteString -> Maybe Text
+    """
+    Just(bs.decode("ascii")) if bs.isascii() else nothing
+
+
+def decodeASCIIPrefix(bs: bytes) -> (str; Maybe[(int; bytes)]) =
+    """
+    decodeASCIIPrefix :: ByteString -> (Text, Maybe (Word8, ByteString))
+    -- decodes up to the first byte that isn't ASCII, and returns it and what
+    --  comes after it
+    """
+    (bs[:n].decode("ascii"), Just((bs[n], bs[n + 1 :])) if n < len(bs) else nothing) where:
+        n = next((i for i, b in enumerate(bs) if b >= 0x80), len(bs))
+
+
+def encodeUtf8Builder(t: str) -> _Builder =
+    """
+    encodeUtf8Builder :: Text -> ByteString.Builder
+    """
+    _byteString(t.encode("utf-8"))
+
+
+def encodeUtf8BuilderEscaped(escape: int -> _Builder, t: str) -> _Builder =
+    """
+    encodeUtf8BuilderEscaped :: BoundedPrim Word8 -> Text -> ByteString.Builder
+    -- encodes each ASCII character with escape, a function from the
+    --  character's byte to a Builder
+    """
+    mconcat([escape(b) if b < 0x80 else _byteString(bytes((b,))) for b in t.encode("utf-8")]) `asTypeOf` _byteString(
+        b""
+    )
+
+
+# Decoding UTF-8 that arrives in pieces:
+
+
+data Decoding(text: str, undecoded: bytes, more: bytes -> T.Any):
+    """
+    data Decoding = Some Text ByteString (ByteString -> Decoding)
+    -- the text decoded so far, the bytes at the end that are the start of a
+    --  character, and a function that decodes the next piece of input
+    """
+    def __repr__(self) -> str = f"Some({self.text!r}, {self.undecoded!r}, _)"
+
+
+Some = Decoding
+
+
+def streamDecodeUtf8With(on_error: OnDecodeError, bs: bytes) -> Decoding =
+    """
+    streamDecodeUtf8With :: OnDecodeError -> ByteString -> Decoding
+    """
+    Some(decodeUtf8With(on_error, bs[:n]), bs[n:], more => streamDecodeUtf8With(on_error, bs[n:] + more)) where:
+        n = len(bs) - _incomplete(bs)
+
+
+def streamDecodeUtf8(bs: bytes) -> Decoding =
+    """
+    streamDecodeUtf8 :: ByteString -> Decoding
+    -- raises a UnicodeException on invalid UTF-8
+    """
+    streamDecodeUtf8With(strictDecode, bs)
+
+
+def _incomplete(bs: bytes) -> int =
+    """How many bytes at the end of bs are the start of a character."""
+    next(
+        (n for n in range(1, min(3, len(bs)) + 1) if not safe_call(_decode_prefix, bs[-n:]).result_or(True)),
+        0,
+    )
+
+
+def _decode_prefix(bs: bytes) -> bool =
+    """Whether anything in bs can be decoded (raises an error if nothing ever could be)."""
+    _codecs.utf_8_decode(bs, "strict", False)[1] > 0
+
+
+data Utf8State(undecoded: bytes):
+    """
+    data Utf8State
+    -- the start of a character that the next chunk should continue
+    """
+
+
+#: startUtf8State :: Utf8State
+startUtf8State: Utf8State = Utf8State(b"")
+
+
+def validateUtf8More(state: Utf8State, bs: bytes) -> (int; Maybe[Utf8State]) =
+    """
+    validateUtf8More :: Utf8State -> ByteString -> (Int, Maybe Utf8State)
+    -- how much of bs is valid (negative if a character started in an earlier
+    --  chunk isn't), and the state to go on from, unless what comes next is
+    --  invalid
+    """
+    (
+        n - len(state.undecoded),
+        Just(Utf8State(whole[n:])) if n + _incomplete(whole) == len(whole) else nothing,
+    ) where:
+        whole = state.undecoded + bs
+        n = _valid_length(whole)
+
+
+def _valid_length(bs: bytes) -> int =
+    error.start if error `isinstance` UnicodeDecodeError else len(bs) where:
+        error = safe_call(bs.decode, "utf-8").error
+
+
+def validateUtf8Chunk(bs: bytes) -> (int; Maybe[Utf8State]) =
+    """
+    validateUtf8Chunk :: ByteString -> (Int, Maybe Utf8State)
+    """
+    validateUtf8More(startUtf8State, bs)
+
+
+def decodeUtf8More(state: Utf8State, bs: bytes) -> (StrictBuilder; bytes; Maybe[Utf8State]) =
+    """
+    decodeUtf8More :: Utf8State -> ByteString -> (StrictBuilder, ByteString, Maybe Utf8State)
+    -- the text decoded, what's left of bs, and the state to go on from,
+    --  unless what's left is invalid
+    """
+    (textToStrictBuilder(whole[:n].decode("utf-8")), whole[max(n, len(state.undecoded)) :] if n else bs, new_state) where:
+        whole = state.undecoded + bs
+        n = _valid_length(whole)
+        new_state = validateUtf8More(state, bs)[1]
+
+
+def decodeUtf8Chunk(bs: bytes) -> (StrictBuilder; bytes; Maybe[Utf8State]) =
+    """
+    decodeUtf8Chunk :: ByteString -> (StrictBuilder, ByteString, Maybe Utf8State)
+    """
+    decodeUtf8More(startUtf8State, bs)
+
+
+StrictTextBuilder = StrictBuilder
+
+#: textToStrictBuilder :: Text -> StrictBuilder
+textToStrictBuilder = fromText
+#: strictBuilderToText :: StrictBuilder -> Text
+strictBuilderToText = toLazyText
+
+
+def encodeUtf16BE(t: str) -> bytes =
+    """
+    encodeUtf16BE :: Text -> ByteString
+    """
+    t.encode("utf-16-be")
+
+
+def decodeUtf16BE(b: bytes) -> str =
+    """
+    decodeUtf16BE :: ByteString -> Text
+    """
+    b.decode("utf-16-be")
+
+
+def encodeUtf32BE(t: str) -> bytes =
+    """
+    encodeUtf32BE :: Text -> ByteString
+    """
+    t.encode("utf-32-be")
+
+
+def decodeUtf32BE(b: bytes) -> str =
+    """
+    decodeUtf32BE :: ByteString -> Text
+    """
+    b.decode("utf-32-be")
+
+
+__all__ = [
+    "encodeUtf8",
+    "decodeUtf8",
+    "decodeUtf8_",
+    "decodeUtf8Lenient",
+    "encodeUtf16LE",
+    "decodeUtf16LE",
+    "encodeUtf32LE",
+    "decodeUtf32LE",
+    "decodeLatin1",
+    "decodeASCII",
+    "decodeUtf8With",
+    "decodeUtf16LEWith",
+    "decodeUtf16BEWith",
+    "decodeUtf32LEWith",
+    "decodeUtf32BEWith",
+    "decodeUtf16BE",
+    "decodeUtf32BE",
+    "encodeUtf16BE",
+    "encodeUtf32BE",
+    "encodeUtf8Builder",
+    "encodeUtf8BuilderEscaped",
+    "decodeASCII_",
+    "decodeASCIIPrefix",
+    "Decoding",
+    "Some",
+    "streamDecodeUtf8",
+    "streamDecodeUtf8With",
+    "validateUtf8Chunk",
+    "Utf8State",
+    "startUtf8State",
+    "validateUtf8More",
+    "decodeUtf8Chunk",
+    "decodeUtf8More",
+    "StrictBuilder",
+    "StrictTextBuilder",
+    "textToStrictBuilder",
+    "strictBuilderToText",
+]

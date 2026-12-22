@@ -1,0 +1,330 @@
+"""
+Data.ByteString.Builder: putting together long ByteStrings from small
+pieces, with a constant-time (<>). (On bytes, a <> b copies both a and b, so
+building something up with it takes quadratic time.)
+
+    import prelude.Data.ByteString.Builder as BB
+
+    row = xs => intercalateMap(BB.char8(","), BB.intDec, xs)
+    BB.toLazyByteString(BB.intDec(42) <> BB.charUtf8(",") <> BB.word16BE(258)) == b"42,\x01\x02"
+"""
+
+import struct as _struct
+import typing as T
+
+from prelude.base.builder import Rope
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.ByteString import _binary
+
+
+class Builder(Rope):
+    """
+    data Builder
+    -- a Monoid, whose (<>) takes constant time
+    """
+    __slots__ = ()
+    _empty = b""
+
+
+def toLazyByteString(builder: Builder) -> bytes =
+    """
+    toLazyByteString :: Builder -> LazyByteString
+    """
+    builder.build()
+
+
+def _write(h: T.Any, builder: Builder) -> Unit =
+    _binary(h).writelines(builder.chunks()) ?? ()
+
+
+def hPutBuilder(h: T.Any, builder: Builder) -> IO[Unit] =
+    """
+    hPutBuilder :: Handle -> Builder -> IO ()
+    -- writes the pieces one at a time, without joining them first
+    """
+    IO(() => _write(h, builder))
+
+
+def _write_file(path: str, builder: Builder) -> Unit:
+    with open(path, "wb") as f:
+        return _write(f, builder)
+
+
+def writeFile(path: str, builder: Builder) -> IO[Unit] =
+    """
+    writeFile :: FilePath -> Builder -> IO ()
+    """
+    IO(() => _write_file(path, builder))
+
+
+def byteString(bs: bytes) -> Builder =
+    """
+    byteString :: StrictByteString -> Builder
+    """
+    Builder(bs)
+
+
+lazyByteString = byteString
+shortByteString = byteString
+
+
+def byteStringHex(bs: bytes) -> Builder =
+    """
+    byteStringHex :: StrictByteString -> Builder
+    -- two hexadecimal digits for each byte
+    """
+    Builder(bs.hex().encode("ascii"))
+
+
+lazyByteStringHex = byteStringHex
+
+
+def _fixed(size: int, order: T.Literal["big", "little"], signed: bool, n: int) -> Builder =
+    Builder(int(n).to_bytes(size, order, signed=signed))
+
+
+def _ascii(to_str: T.Any -> str, x: T.Any) -> Builder =
+    Builder(to_str(x).encode("ascii"))
+
+
+def _fixed_hex(bits: int, n: int) -> Builder =
+    Builder(f"{n & ((1 << bits) - 1):0{bits // 4}x}".encode("ascii"))
+
+
+# Fixed-width binary encodings, which raise an OverflowError for a number
+#  that doesn't fit (big-endian, and then little-endian):
+
+#: int8 :: Int8 -> Builder
+int8: int -> Builder = _fixed$(1, "big", True)
+
+#: word8 :: Word8 -> Builder
+word8: int -> Builder = _fixed$(1, "big", False)
+
+#: int16BE :: Int16 -> Builder
+int16BE: int -> Builder = _fixed$(2, "big", True)
+
+#: int32BE :: Int32 -> Builder
+int32BE: int -> Builder = _fixed$(4, "big", True)
+
+#: int64BE :: Int64 -> Builder
+int64BE: int -> Builder = _fixed$(8, "big", True)
+
+#: word16BE :: Word16 -> Builder
+word16BE: int -> Builder = _fixed$(2, "big", False)
+
+#: word32BE :: Word32 -> Builder
+word32BE: int -> Builder = _fixed$(4, "big", False)
+
+#: word64BE :: Word64 -> Builder
+word64BE: int -> Builder = _fixed$(8, "big", False)
+
+#: floatBE :: Float -> Builder
+#: -- an IEEE 754 single
+floatBE: float -> Builder = _struct.Struct(">f").pack ..> Builder
+
+#: doubleBE :: Double -> Builder
+#: -- an IEEE 754 double
+doubleBE: float -> Builder = _struct.Struct(">d").pack ..> Builder
+
+#: int16LE :: Int16 -> Builder
+int16LE: int -> Builder = _fixed$(2, "little", True)
+
+#: int32LE :: Int32 -> Builder
+int32LE: int -> Builder = _fixed$(4, "little", True)
+
+#: int64LE :: Int64 -> Builder
+int64LE: int -> Builder = _fixed$(8, "little", True)
+
+#: word16LE :: Word16 -> Builder
+word16LE: int -> Builder = _fixed$(2, "little", False)
+
+#: word32LE :: Word32 -> Builder
+word32LE: int -> Builder = _fixed$(4, "little", False)
+
+#: word64LE :: Word64 -> Builder
+word64LE: int -> Builder = _fixed$(8, "little", False)
+
+#: floatLE :: Float -> Builder
+#: -- an IEEE 754 single
+floatLE: float -> Builder = _struct.Struct("<f").pack ..> Builder
+
+#: doubleLE :: Double -> Builder
+#: -- an IEEE 754 double
+doubleLE: float -> Builder = _struct.Struct("<d").pack ..> Builder
+
+
+# Characters and strings:
+
+#: char7 :: Char -> Builder
+#: -- keeps only the low 7 bits
+char7: str -> Builder = c => Builder(bytes((ord(c) & 0x7f,)))
+
+#: string7 :: String -> Builder
+string7: str -> Builder = s => Builder(bytes(ord(c) & 0x7f for c in s))
+
+#: char8 :: Char -> Builder
+#: -- keeps only the low 8 bits
+char8: str -> Builder = c => Builder(bytes((ord(c) & 0xff,)))
+
+#: string8 :: String -> Builder
+string8: str -> Builder = s => Builder(bytes(ord(c) & 0xff for c in s))
+
+#: charUtf8 :: Char -> Builder
+charUtf8: str -> Builder = .encode("utf-8") ..> Builder
+
+#: stringUtf8 :: String -> Builder
+stringUtf8: str -> Builder = .encode("utf-8") ..> Builder
+
+
+# Numbers as decimal text:
+
+#: intDec :: Int -> Builder
+intDec: int -> Builder = _ascii$(int ..> str)
+
+#: integerDec :: Integer -> Builder
+integerDec: int -> Builder = intDec
+
+#: int8Dec :: Int8 -> Builder
+int8Dec: int -> Builder = intDec
+
+#: int16Dec :: Int16 -> Builder
+int16Dec: int -> Builder = intDec
+
+#: int32Dec :: Int32 -> Builder
+int32Dec: int -> Builder = intDec
+
+#: int64Dec :: Int64 -> Builder
+int64Dec: int -> Builder = intDec
+
+#: wordDec :: Word -> Builder
+wordDec: int -> Builder = intDec
+
+#: word8Dec :: Word8 -> Builder
+word8Dec: int -> Builder = intDec
+
+#: word16Dec :: Word16 -> Builder
+word16Dec: int -> Builder = intDec
+
+#: word32Dec :: Word32 -> Builder
+word32Dec: int -> Builder = intDec
+
+#: word64Dec :: Word64 -> Builder
+word64Dec: int -> Builder = intDec
+
+
+# Numbers as hexadecimal text, in lowercase and big-endian: the shortest,
+#  and then with every digit of the type (in two's complement if negative):
+
+#: wordHex :: Word -> Builder
+wordHex: int -> Builder = _ascii$("{:x}".format)
+
+#: word8Hex :: Word8 -> Builder
+word8Hex: int -> Builder = wordHex
+
+#: word16Hex :: Word16 -> Builder
+word16Hex: int -> Builder = wordHex
+
+#: word32Hex :: Word32 -> Builder
+word32Hex: int -> Builder = wordHex
+
+#: word64Hex :: Word64 -> Builder
+word64Hex: int -> Builder = wordHex
+
+#: int8HexFixed :: Int8 -> Builder
+int8HexFixed: int -> Builder = _fixed_hex$(8)
+
+#: int16HexFixed :: Int16 -> Builder
+int16HexFixed: int -> Builder = _fixed_hex$(16)
+
+#: int32HexFixed :: Int32 -> Builder
+int32HexFixed: int -> Builder = _fixed_hex$(32)
+
+#: int64HexFixed :: Int64 -> Builder
+int64HexFixed: int -> Builder = _fixed_hex$(64)
+
+#: word8HexFixed :: Word8 -> Builder
+word8HexFixed: int -> Builder = _fixed_hex$(8)
+
+#: word16HexFixed :: Word16 -> Builder
+word16HexFixed: int -> Builder = _fixed_hex$(16)
+
+#: word32HexFixed :: Word32 -> Builder
+word32HexFixed: int -> Builder = _fixed_hex$(32)
+
+#: word64HexFixed :: Word64 -> Builder
+word64HexFixed: int -> Builder = _fixed_hex$(64)
+
+#: floatHexFixed :: Float -> Builder
+floatHexFixed: float -> Builder = floatBE ..> .build() ..> byteStringHex
+
+#: doubleHexFixed :: Double -> Builder
+doubleHexFixed: float -> Builder = doubleBE ..> .build() ..> byteStringHex
+
+
+from prelude.Data.ByteString.Builder.RealFloat import floatDec, doubleDec  # NOQA (re-exported; it needs Builder)
+
+
+__all__ = [
+    "Builder",
+    "toLazyByteString",
+    "hPutBuilder",
+    "writeFile",
+    "byteString",
+    "lazyByteString",
+    "shortByteString",
+    "int8",
+    "word8",
+    "int16BE",
+    "int32BE",
+    "int64BE",
+    "word16BE",
+    "word32BE",
+    "word64BE",
+    "floatBE",
+    "doubleBE",
+    "int16LE",
+    "int32LE",
+    "int64LE",
+    "word16LE",
+    "word32LE",
+    "word64LE",
+    "floatLE",
+    "doubleLE",
+    "char7",
+    "string7",
+    "char8",
+    "string8",
+    "charUtf8",
+    "stringUtf8",
+    "intDec",
+    "integerDec",
+    "int8Dec",
+    "int16Dec",
+    "int32Dec",
+    "int64Dec",
+    "wordDec",
+    "word8Dec",
+    "word16Dec",
+    "word32Dec",
+    "word64Dec",
+    "wordHex",
+    "word8Hex",
+    "word16Hex",
+    "word32Hex",
+    "word64Hex",
+    "int8HexFixed",
+    "int16HexFixed",
+    "int32HexFixed",
+    "int64HexFixed",
+    "word8HexFixed",
+    "word16HexFixed",
+    "word32HexFixed",
+    "word64HexFixed",
+    "floatHexFixed",
+    "doubleHexFixed",
+    "byteStringHex",
+    "lazyByteStringHex",
+    "floatDec",
+    "doubleDec",
+]

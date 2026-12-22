@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x516e0eac
+# __coconut_hash__ = 0x9a8a99ae
 
 # Compiled with Coconut version 3.4.0-post_dev11
-# This file was compiled from ../../../prelude-source/Data/Text/IO.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../../../prelude-source/Data/ByteString/Lazy/Char8.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Data.Text.IO: Text input and output. Since Text is str, these are the
-System.IO functions.
+Data.ByteString.Lazy.Char8: the same as Data.ByteString.Char8 (a lazy
+ByteString is bytes here too), with the functions on a lazy ByteString's
+chunks.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -18,7 +19,7 @@ import sys as _coconut_sys
 import os as _coconut_os
 _coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -81,18 +82,17 @@ else:
 
 
 
-from prelude.System.IO import putStr  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import putStrLn  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import getLine  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import getContents  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import interact  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import readFile  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import writeFile  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import appendFile  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import hGetLine  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import hGetContents  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import hPutStr  # NOQA (re-exported)  #6 (line in Coconut source)
-from prelude.System.IO import hPutStrLn  # NOQA (re-exported)  #6 (line in Coconut source)
+import prelude.Data.ByteString.Char8 as _C  #7 (line in Coconut source)
+from prelude.Data.ByteString.Char8 import *  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Data.ByteString.Char8 import cons  #9 (line in Coconut source)
+from prelude.Data.ByteString.Lazy import fromChunks  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.ByteString.Lazy import toChunks  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.ByteString.Lazy import foldrChunks  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.ByteString.Lazy import foldlChunks  # NOQA (re-exported)  #10 (line in Coconut source)
+from prelude.Data.ByteString.Lazy import compareLength  # NOQA (re-exported)  #10 (line in Coconut source)
+
+cons_ = cons  # cons'  #18 (line in Coconut source)
 
 
-__all__ = ["putStr", "putStrLn", "getLine", "getContents", "interact", "readFile", "writeFile", "appendFile", "hGetLine", "hGetContents", "hPutStr", "hPutStrLn"]  #22 (line in Coconut source)
+__all__ = ["fromChunks", "toChunks", "foldrChunks", "foldlChunks", "compareLength", "cons_"]  #21 (line in Coconut source)
+__all__.extend(_C.__all__)  # NOQA (re-exported; pyright reads this form)  #29 (line in Coconut source)

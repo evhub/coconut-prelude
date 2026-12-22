@@ -1,0 +1,62 @@
+"""
+Data.ByteString.Lazy: the same as Data.ByteString (a lazy ByteString is
+bytes here too), with the functions on a lazy ByteString's chunks. The ones
+that make an infinite ByteString (repeat, cycle, and iterate) are omitted.
+"""
+
+import typing as T
+
+import prelude.Data.ByteString as _B
+from prelude.base.types import Ordering, compare
+from prelude.Data.ByteString import *  # NOQA (re-exported)
+from prelude.Data.ByteString import cons
+
+
+def fromChunks(chunks: bytes$[]) -> bytes =
+    """
+    fromChunks :: [StrictByteString] -> LazyByteString
+    """
+    b"".join(chunks)
+
+
+def toChunks(bs: bytes) -> T.List[bytes] =
+    """
+    toChunks :: LazyByteString -> [StrictByteString]
+    -- bytes are a single chunk
+    """
+    [bs] if bs else []
+
+
+def foldrChunks[A](func: (bytes, A) -> A, z: A, bs: bytes) -> A =
+    """
+    foldrChunks :: (StrictByteString -> a -> a) -> a -> LazyByteString -> a
+    """
+    func(bs, z) if bs else z
+
+
+def foldlChunks[A](func: (A, bytes) -> A, z: A, bs: bytes) -> A =
+    """
+    foldlChunks :: (a -> StrictByteString -> a) -> a -> LazyByteString -> a
+    """
+    func(z, bs) if bs else z
+
+
+def compareLength(bs: bytes, n: int) -> Ordering =
+    """
+    compareLength :: LazyByteString -> Int64 -> Ordering
+    """
+    compare(len(bs), n)
+
+
+cons_ = cons  # cons'
+
+
+__all__ = [
+    "fromChunks",
+    "toChunks",
+    "foldrChunks",
+    "foldlChunks",
+    "compareLength",
+    "cons_",
+]
+__all__.extend(_B.__all__)  # NOQA (re-exported; pyright reads this form)

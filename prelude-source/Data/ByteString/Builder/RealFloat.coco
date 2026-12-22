@@ -1,0 +1,92 @@
+"""
+Data.ByteString.Builder.RealFloat: floating point numbers as decimal text.
+"""
+
+import struct as _struct
+
+from prelude.Numeric import showEFloat, showFFloat, showGFloat
+from prelude.base.show import show
+from prelude.base.types import Just, nothing
+from prelude.Data.ByteString.Builder import Builder
+
+
+data FloatFormat(digits: float -> str):
+    """
+    data FloatFormat
+    -- how to write a number: standard(n), standardDefaultPrecision,
+    --  scientific, or generic
+    """
+    def __repr__(self) -> str = "<FloatFormat>"
+
+
+def standard(n: int) -> FloatFormat =
+    """
+    standard :: Int -> FloatFormat
+    -- without an exponent, and with n digits after the decimal point
+    """
+    FloatFormat(x => showFFloat(Just(n), x)(""))
+
+
+#: standardDefaultPrecision :: FloatFormat
+#: -- without an exponent, and with as many digits as needed
+standardDefaultPrecision: FloatFormat = FloatFormat(x => showFFloat(nothing, x)(""))
+
+#: scientific :: FloatFormat
+#: -- with an exponent
+scientific: FloatFormat = FloatFormat(x => showEFloat(nothing, x)(""))
+
+#: generic :: FloatFormat
+#: -- as show writes it: with an exponent unless 0.1 <= |x| < 10^7
+generic: FloatFormat = FloatFormat(x => showGFloat(nothing, x)(""))
+
+
+def formatDouble(fmt: FloatFormat, x: float) -> Builder =
+    """
+    formatDouble :: FloatFormat -> Double -> Builder
+    """
+    Builder(fmt.digits(x).encode("ascii"))
+
+
+def formatFloat(fmt: FloatFormat, x: float) -> Builder =
+    """
+    formatFloat :: FloatFormat -> Float -> Builder
+    -- formatDouble, with only the digits that a single-precision number has
+    """
+    formatDouble(fmt, _shortest_single(x))
+
+
+def _to_single(x: float) -> float = _struct.unpack("f", _struct.pack("f", x))[0]
+
+
+def _shortest_single(x: float) -> float =
+    """The double with the fewest digits that rounds to the same single as x."""
+    next((y for y in candidates if _to_single(y) == _to_single(x)), x) where:
+        candidates = (float(f"{x:.{precision}g}") for precision in range(1, 10))
+
+
+def doubleDec(x: float) -> Builder =
+    """
+    doubleDec :: Double -> Builder
+    -- as show writes it
+    """
+    Builder(show(float(x)).encode("ascii"))
+
+
+def floatDec(x: float) -> Builder =
+    """
+    floatDec :: Float -> Builder
+    """
+    doubleDec(_shortest_single(x))
+
+
+__all__ = [
+    "FloatFormat",
+    "standard",
+    "standardDefaultPrecision",
+    "scientific",
+    "generic",
+    "formatFloat",
+    "formatDouble",
+    "floatDec",
+    "doubleDec",
+]

@@ -1,0 +1,104 @@
+"""
+Data.Text.IO.Utf8: Text input and output that's always in UTF-8, whatever
+the locale or the handle's encoding, and doesn't translate line endings.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.Text.Encoding import encodeUtf8, decodeUtf8
+import prelude.Data.ByteString as _B
+
+
+def readFile(path: str) -> IO[str] =
+    """
+    readFile :: FilePath -> IO Text
+    """
+    _B.readFile(path).__fmap__(decodeUtf8)
+
+
+def writeFile(path: str, t: str) -> IO[Unit] =
+    """
+    writeFile :: FilePath -> Text -> IO ()
+    """
+    _B.writeFile(path, encodeUtf8(t))
+
+
+def appendFile(path: str, t: str) -> IO[Unit] =
+    """
+    appendFile :: FilePath -> Text -> IO ()
+    """
+    _B.appendFile(path, encodeUtf8(t))
+
+
+def hGetContents(h: T.Any) -> IO[str] =
+    """
+    hGetContents :: Handle -> IO Text
+    """
+    _B.hGetContents(h).__fmap__(decodeUtf8)
+
+
+def hGetLine(h: T.Any) -> IO[str] =
+    """
+    hGetLine :: Handle -> IO Text
+    """
+    _B.hGetLine(h).__fmap__(decodeUtf8)
+
+
+def hPutStr(h: T.Any, t: str) -> IO[Unit] =
+    """
+    hPutStr :: Handle -> Text -> IO ()
+    """
+    _B.hPut(h, encodeUtf8(t))
+
+
+def hPutStrLn(h: T.Any, t: str) -> IO[Unit] =
+    """
+    hPutStrLn :: Handle -> Text -> IO ()
+    """
+    hPutStr(h, t + "\n")
+
+
+#: getContents :: IO Text
+getContents: IO[str] = _B.getContents.__fmap__(decodeUtf8)
+
+#: getLine :: IO Text
+getLine: IO[str] = _B.getLine.__fmap__(decodeUtf8)
+
+
+def putStr(t: str) -> IO[Unit] =
+    """
+    putStr :: Text -> IO ()
+    """
+    _B.putStr(encodeUtf8(t))
+
+
+def putStrLn(t: str) -> IO[Unit] =
+    """
+    putStrLn :: Text -> IO ()
+    """
+    putStr(t + "\n")
+
+
+def interact(func: str -> str) -> IO[Unit] =
+    """
+    interact :: (Text -> Text) -> IO ()
+    """
+    getContents.__bind__(func ..> putStr)
+
+
+__all__ = [
+    "readFile",
+    "writeFile",
+    "appendFile",
+    "hGetContents",
+    "hGetLine",
+    "hPutStr",
+    "hPutStrLn",
+    "interact",
+    "getContents",
+    "getLine",
+    "putStr",
+    "putStrLn",
+]

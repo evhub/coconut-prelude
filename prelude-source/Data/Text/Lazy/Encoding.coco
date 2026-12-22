@@ -1,0 +1,6 @@
+"""
+Data.Text.Lazy.Encoding: the same as Data.Text.Encoding, since a lazy Text is a str too.
+"""
+
+from prelude.Data.Text.Encoding import *  # NOQA (re-exported)
+from prelude.Data.Text.Encoding import __all__  # NOQA (re-exported)

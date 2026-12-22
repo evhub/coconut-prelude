@@ -1,0 +1,111 @@
+"""
+Data.Binary.Builder: Data.ByteString.Builder, with the names that the binary
+package uses.
+"""
+
+from prelude.base.classes import mappend
+from prelude.Data.ByteString.Builder import (
+    Builder,
+    toLazyByteString,
+    byteString,
+    charUtf8,
+    int16BE,
+    int16LE,
+    int32BE,
+    int32LE,
+    int64BE,
+    int64LE,
+    stringUtf8,
+    word16BE,
+    word16LE,
+    word32BE,
+    word32LE,
+    word64BE,
+    word64LE,
+    word8,
+)
+from prelude.Data.ByteString.Builder.Extra import (
+    flush,
+    int16Host,
+    int32Host,
+    int64Host,
+    word16Host,
+    word32Host,
+    word64Host,
+)
+
+
+#: empty :: Builder
+empty: Builder = byteString(b"")
+
+singleton = word8
+
+
+def append(a: Builder, b: Builder) -> Builder =
+    """
+    append :: Builder -> Builder -> Builder
+    """
+    a `mappend` b
+
+
+fromByteString = byteString
+fromLazyByteString = byteString
+fromShortByteString = byteString
+
+putWord16be = word16BE
+putWord32be = word32BE
+putWord64be = word64BE
+putInt16be = int16BE
+putInt32be = int32BE
+putInt64be = int64BE
+putWord16le = word16LE
+putWord32le = word32LE
+putWord64le = word64LE
+putInt16le = int16LE
+putInt32le = int32LE
+putInt64le = int64LE
+putWord16host = word16Host
+putWord32host = word32Host
+putWord64host = word64Host
+putInt16host = int16Host
+putInt32host = int32Host
+putInt64host = int64Host
+putWordhost = word64Host
+putInthost = int64Host
+putCharUtf8 = charUtf8
+putStringUtf8 = stringUtf8
+
+
+__all__ = [
+    "Builder",
+    "toLazyByteString",
+    "empty",
+    "singleton",
+    "append",
+    "fromByteString",
+    "fromLazyByteString",
+    "fromShortByteString",
+    "flush",
+    "putWord16be",
+    "putWord32be",
+    "putWord64be",
+    "putInt16be",
+    "putInt32be",
+    "putInt64be",
+    "putWord16le",
+    "putWord32le",
+    "putWord64le",
+    "putInt16le",
+    "putInt32le",
+    "putInt64le",
+    "putWord16host",
+    "putWord32host",
+    "putWord64host",
+    "putInt16host",
+    "putInt32host",
+    "putInt64host",
+    "putWordhost",
+    "putInthost",
+    "putCharUtf8",
+    "putStringUtf8",
+]

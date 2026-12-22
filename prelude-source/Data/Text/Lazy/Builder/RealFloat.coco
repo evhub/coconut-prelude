@@ -1,0 +1,53 @@
+"""
+Data.Text.Lazy.Builder.RealFloat: floating point numbers as text, for a
+Builder.
+"""
+
+from prelude.Numeric import showEFloat, showFFloat, showGFloat
+from prelude.util import deriving
+from prelude.base.types import Maybe, nothing
+from prelude.Data.Text.Lazy.Builder import Builder
+
+
+union FPFormat:
+    """
+    data FPFormat = Exponent | Fixed | Generic
+    -- scientific notation, a plain decimal, or (Generic) whichever show
+    --  would use: a plain decimal if 0.1 <= |x| < 10^7
+    """
+    data Exponent()
+    data Fixed()
+    data Generic()
+
+
+deriving("Enum", "Read")(FPFormat)
+
+
+case def formatRealFloat:
+    """
+    formatRealFloat :: RealFloat a => FPFormat -> Maybe Int -> a -> Builder
+    -- with the given number of digits after the decimal point, or as many as
+    --  needed
+    """
+    type(fmt: FPFormat, decs: Maybe[int], x: float) -> Builder
+    case(Exponent(), decs, x) = Builder(showEFloat(decs, x)(""))
+    case(Fixed(), decs, x) = Builder(showFFloat(decs, x)(""))
+    case(Generic(), decs, x) = Builder(showGFloat(decs, x)(""))
+
+
+def realFloat(x: float) -> Builder =
+    """
+    realFloat :: RealFloat a => a -> Builder
+    -- as show writes it
+    """
+    formatRealFloat(Generic(), nothing, x)
+
+
+__all__ = [
+    "FPFormat",
+    "Exponent",
+    "Fixed",
+    "Generic",
+    "realFloat",
+    "formatRealFloat",
+]

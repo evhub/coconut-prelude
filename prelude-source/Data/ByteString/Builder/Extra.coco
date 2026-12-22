@@ -1,0 +1,102 @@
+"""
+Data.ByteString.Builder.Extra: numbers in the machine's own byte order, and
+functions that only make a difference to how Haskell runs a Builder.
+"""
+
+import sys as _sys
+
+from prelude.Data.ByteString.Builder import (
+    Builder,
+    byteString,
+    int16LE,
+    int16BE,
+    int32LE,
+    int32BE,
+    int64LE,
+    int64BE,
+    word16LE,
+    word16BE,
+    word32LE,
+    word32BE,
+    word64LE,
+    word64BE,
+    floatLE,
+    floatBE,
+    doubleLE,
+    doubleBE,
+)
+
+
+def _host[A](little: A, big: A) -> A =
+    little if _sys.byteorder == "little" else big
+
+
+#: int16Host :: Int16 -> Builder
+int16Host: int -> Builder = _host(int16LE, int16BE)
+
+#: int32Host :: Int32 -> Builder
+int32Host: int -> Builder = _host(int32LE, int32BE)
+
+#: int64Host :: Int64 -> Builder
+int64Host: int -> Builder = _host(int64LE, int64BE)
+
+#: word16Host :: Word16 -> Builder
+word16Host: int -> Builder = _host(word16LE, word16BE)
+
+#: word32Host :: Word32 -> Builder
+word32Host: int -> Builder = _host(word32LE, word32BE)
+
+#: word64Host :: Word64 -> Builder
+word64Host: int -> Builder = _host(word64LE, word64BE)
+
+#: floatHost :: Float -> Builder
+floatHost: float -> Builder = _host(floatLE, floatBE)
+
+#: doubleHost :: Double -> Builder
+doubleHost: float -> Builder = _host(doubleLE, doubleBE)
+
+intHost = int64Host
+wordHost = word64Host
+
+
+#: byteStringCopy :: StrictByteString -> Builder
+byteStringCopy = byteString
+#: byteStringInsert :: StrictByteString -> Builder
+byteStringInsert = byteString
+lazyByteStringCopy = byteString
+lazyByteStringInsert = byteString
+
+
+def byteStringThreshold(n: int, bs: bytes) -> Builder =
+    """
+    byteStringThreshold :: Int -> StrictByteString -> Builder
+    """
+    byteString(bs)
+
+
+lazyByteStringThreshold = byteStringThreshold
+
+#: flush :: Builder
+#: -- starts a new chunk in Haskell, and does nothing here
+flush: Builder = byteString(b"")
+
+
+__all__ = [
+    "int16Host",
+    "int32Host",
+    "int64Host",
+    "word16Host",
+    "word32Host",
+    "word64Host",
+    "floatHost",
+    "doubleHost",
+    "intHost",
+    "wordHost",
+    "byteStringCopy",
+    "byteStringInsert",
+    "byteStringThreshold",
+    "lazyByteStringCopy",
+    "lazyByteStringInsert",
+    "lazyByteStringThreshold",
+    "flush",
+]

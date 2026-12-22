@@ -1,0 +1,59 @@
+"""
+Data.Text.Lazy: the same as Data.Text (a lazy Text is a str here too),
+with the functions on a lazy Text's chunks.
+"""
+
+import typing as T
+
+import prelude.Data.Text as _Text
+from prelude.Data.Text import *  # NOQA (re-exported)
+
+
+def fromStrict(t: str) -> str =
+    """
+    fromStrict :: StrictText -> LazyText
+    """
+    t
+
+
+toStrict = fromStrict
+
+
+def fromChunks(ts: str$[]) -> str =
+    """
+    fromChunks :: [StrictText] -> LazyText
+    """
+    "".join(ts)
+
+
+def toChunks(t: str) -> T.List[str] =
+    """
+    toChunks :: LazyText -> [StrictText]
+    -- a str is a single chunk
+    """
+    [t] if t else []
+
+
+def foldrChunks[A](func: (str, A) -> A, z: A, t: str) -> A =
+    """
+    foldrChunks :: (StrictText -> a -> a) -> a -> LazyText -> a
+    """
+    func(t, z) if t else z
+
+
+def foldlChunks[A](func: (A, str) -> A, z: A, t: str) -> A =
+    """
+    foldlChunks :: (a -> StrictText -> a) -> a -> LazyText -> a
+    """
+    func(z, t) if t else z
+
+
+__all__ = [
+    "fromStrict",
+    "toStrict",
+    "fromChunks",
+    "toChunks",
+    "foldrChunks",
+    "foldlChunks",
+]
+__all__.extend(_Text.__all__)  # NOQA (re-exported; pyright reads this form)

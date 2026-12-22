@@ -1,6 +1,0 @@
-"""
-Data.Text.Lazy: the same as Data.Text (a lazy Text is a str here too).
-"""
-
-from prelude.Data.Text import *  # NOQA (re-exported)
-from prelude.Data.Text import __all__  # NOQA (re-exported)

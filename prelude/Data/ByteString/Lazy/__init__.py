@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x729e4921
+# __coconut_hash__ = 0x29fe00c
 
 # Compiled with Coconut version 3.4.0-post_dev11
-# This file was compiled from ../../../prelude-source/Data/Text/Lazy.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../../../prelude-source/Data/ByteString/Lazy/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Data.Text.Lazy: the same as Data.Text (a lazy Text is a str here too).
+Data.ByteString.Lazy: the same as Data.ByteString (a lazy ByteString is
+bytes here too), with the functions on a lazy ByteString's chunks. The ones
+that make an infinite ByteString (repeat, cycle, and iterate) are omitted.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -17,7 +19,7 @@ import sys as _coconut_sys
 import os as _coconut_os
 _coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -80,5 +82,85 @@ else:
 
 
 
-from prelude.Data.Text import *  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.Text import __all__  # NOQA (re-exported)  #6 (line in Coconut source)
+if TYPE_CHECKING:  #7 (line in Coconut source)
+    import typing as T  #7 (line in Coconut source)
+else:  #7 (line in Coconut source)
+    try:  #7 (line in Coconut source)
+        T = _coconut.typing  #7 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+
+import prelude.Data.ByteString as _B  #9 (line in Coconut source)
+from prelude.base.types import Ordering  #10 (line in Coconut source)
+from prelude.base.types import compare  #10 (line in Coconut source)
+from prelude.Data.ByteString import *  # NOQA (re-exported)  #11 (line in Coconut source)
+from prelude.Data.ByteString import cons  #12 (line in Coconut source)
+
+
+def fromChunks(chunks: _coconut.typing.Iterable[bytes]) -> bytes:  #15 (line in Coconut source)
+    """
+    fromChunks :: [StrictByteString] -> LazyByteString
+    """  #18 (line in Coconut source)
+    return b"".join(chunks)  #19 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromChunks)  #15 (line in Coconut source)
+
+
+def toChunks(bs: bytes) -> T.List[bytes]:  #22 (line in Coconut source)
+    """
+    toChunks :: LazyByteString -> [StrictByteString]
+    -- bytes are a single chunk
+    """  #26 (line in Coconut source)
+    return [bs,] if bs else []  #27 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toChunks)  #22 (line in Coconut source)
+
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #30 (line in Coconut source)
+
+@_coconut_tco  #30 (line in Coconut source)
+def foldrChunks(func: _coconut.typing.Callable[[bytes, _coconut_typevar_A_0], _coconut_typevar_A_0], z: _coconut_typevar_A_0, bs: bytes) -> _coconut_typevar_A_0:  #30 (line in Coconut source)
+    """
+    foldrChunks :: (StrictByteString -> a -> a) -> a -> LazyByteString -> a
+    """  #33 (line in Coconut source)
+    if bs:  #34 (line in Coconut source)
+        return _coconut_tail_call_of(func)(bs, z)  #34 (line in Coconut source)
+    return z  #34 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldrChunks)  #30 (line in Coconut source)
+
+
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #37 (line in Coconut source)
+
+@_coconut_tco  #37 (line in Coconut source)
+def foldlChunks(func: _coconut.typing.Callable[[_coconut_typevar_A_1, bytes], _coconut_typevar_A_1], z: _coconut_typevar_A_1, bs: bytes) -> _coconut_typevar_A_1:  #37 (line in Coconut source)
+    """
+    foldlChunks :: (a -> StrictByteString -> a) -> a -> LazyByteString -> a
+    """  #40 (line in Coconut source)
+    if bs:  #41 (line in Coconut source)
+        return _coconut_tail_call_of(func)(z, bs)  #41 (line in Coconut source)
+    return z  #41 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlChunks)  #37 (line in Coconut source)
+
+
+@_coconut_tco  #44 (line in Coconut source)
+def compareLength(bs: bytes, n: int) -> Ordering:  #44 (line in Coconut source)
+    """
+    compareLength :: LazyByteString -> Int64 -> Ordering
+    """  #47 (line in Coconut source)
+    return _coconut_tail_call_of(compare)(len(bs), n)  #48 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareLength)  #44 (line in Coconut source)
+
+
+cons_ = cons  # cons'  #51 (line in Coconut source)
+
+
+__all__ = ["fromChunks", "toChunks", "foldrChunks", "foldlChunks", "compareLength", "cons_"]  #54 (line in Coconut source)
+__all__.extend(_B.__all__)  # NOQA (re-exported; pyright reads this form)  #62 (line in Coconut source)

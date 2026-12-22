@@ -1,0 +1,29 @@
+"""
+Data.ByteString.Lazy.Char8: the same as Data.ByteString.Char8 (a lazy
+ByteString is bytes here too), with the functions on a lazy ByteString's
+chunks.
+"""
+
+import prelude.Data.ByteString.Char8 as _C
+from prelude.Data.ByteString.Char8 import *  # NOQA (re-exported)
+from prelude.Data.ByteString.Char8 import cons
+from prelude.Data.ByteString.Lazy import (  # NOQA (re-exported)
+    fromChunks,
+    toChunks,
+    foldrChunks,
+    foldlChunks,
+    compareLength,
+)
+
+cons_ = cons  # cons'
+
+
+__all__ = [
+    "fromChunks",
+    "toChunks",
+    "foldrChunks",
+    "foldlChunks",
+    "compareLength",
+    "cons_",
+]
+__all__.extend(_C.__all__)  # NOQA (re-exported; pyright reads this form)

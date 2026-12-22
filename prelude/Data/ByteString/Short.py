@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf00b99ff
+# __coconut_hash__ = 0xdd46f051
 
 # Compiled with Coconut version 3.4.0-post_dev11
-# This file was compiled from ../../../prelude-source/Data/ByteString/Lazy.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../../prelude-source/Data/ByteString/Short.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Data.ByteString.Lazy: the same as Data.ByteString (a lazy ByteString is bytes here too).
+Data.ByteString.Short: the same as Data.ByteString. Haskell's
+ShortByteString takes less memory for short strings, but here it's bytes
+too.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -80,5 +82,24 @@ else:
 
 
 
-from prelude.Data.ByteString import *  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Data.ByteString import __all__  # NOQA (re-exported)  #6 (line in Coconut source)
+import prelude.Data.ByteString as _B  #7 (line in Coconut source)
+from prelude.Data.ByteString import *  # NOQA (re-exported)  #8 (line in Coconut source)
+
+ShortByteString = bytes  #10 (line in Coconut source)
+
+
+def toShort(bs: bytes) -> bytes:  #13 (line in Coconut source)
+    """
+    toShort :: ByteString -> ShortByteString
+    """  #16 (line in Coconut source)
+    return bs  #17 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toShort)  #13 (line in Coconut source)
+
+
+fromShort = toShort  #20 (line in Coconut source)
+
+
+__all__ = ["ShortByteString", "toShort", "fromShort"]  #23 (line in Coconut source)
+__all__.extend(_B.__all__)  # NOQA (re-exported; pyright reads this form)  #28 (line in Coconut source)

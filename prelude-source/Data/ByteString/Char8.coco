@@ -15,6 +15,7 @@ the low 8 bits of each character's code point, as Haskell's does:
 import builtins as _builtins
 import typing as T
 
+from prelude.base.operators import operator !?  # NOQA (re-exported)
 import prelude.Data.ByteString as _B
 from prelude.Data.ByteString import (
     ByteString,
@@ -39,7 +40,12 @@ from prelude.Data.ByteString import (
     breakSubstring,
     group,
     inits,
+    initsNE,
     tails,
+    tailsNE,
+    fromFilePath,
+    toFilePath,
+    hGetNonBlocking,
     stripPrefix,
     stripSuffix,
     isPrefixOf,
@@ -590,6 +596,54 @@ def readInt(bs: bytes) -> Maybe[(int; bytes)] =
 readInteger = readInt
 
 
+def _read_bounded(lo: int, hi: int, bs: bytes) -> Maybe[(int; bytes)] =
+    """readInt, but Nothing if the number isn't between lo and hi."""
+    result if result `isinstance` Just and lo <= result.x[0] <= hi else nothing where:
+        result = readInt(bs)
+
+
+def _read_unsigned(hi: int, bs: bytes) -> Maybe[(int; bytes)] =
+    """_read_bounded, for the types whose numbers can't have a sign."""
+    _read_bounded(0, hi, bs) if bs[:1].isdigit() else nothing
+
+
+# These give Nothing if the number is too big for the type:
+
+#: readInt64 :: ByteString -> Maybe (Int64, ByteString)
+readInt64 = _read_bounded$(-(2**63), 2**63 - 1)
+
+#: readInt32 :: ByteString -> Maybe (Int32, ByteString)
+readInt32 = _read_bounded$(-(2**31), 2**31 - 1)
+
+#: readInt16 :: ByteString -> Maybe (Int16, ByteString)
+readInt16 = _read_bounded$(-(2**15), 2**15 - 1)
+
+#: readInt8 :: ByteString -> Maybe (Int8, ByteString)
+readInt8 = _read_bounded$(-(2**7), 2**7 - 1)
+
+#: readWord :: ByteString -> Maybe (Word, ByteString)
+readWord = _read_unsigned$(2**64 - 1)
+
+#: readWord64 :: ByteString -> Maybe (Word64, ByteString)
+readWord64 = _read_unsigned$(2**64 - 1)
+
+#: readWord32 :: ByteString -> Maybe (Word32, ByteString)
+readWord32 = _read_unsigned$(2**32 - 1)
+
+#: readWord16 :: ByteString -> Maybe (Word16, ByteString)
+readWord16 = _read_unsigned$(2**16 - 1)
+
+#: readWord8 :: ByteString -> Maybe (Word8, ByteString)
+readWord8 = _read_unsigned$(2**8 - 1)
+
+
+def readNatural(bs: bytes) -> Maybe[(int; bytes)] =
+    """
+    readNatural :: ByteString -> Maybe (Natural, ByteString)
+    """
+    readInt(bs) if bs[:1].isdigit() else nothing
+
+
 # Output:
 
 
@@ -722,4 +776,20 @@ __all__ = [
     "getLine",
     "getContents",
     "interact",
+    "readInt64",
+    "readInt32",
+    "readInt16",
+    "readInt8",
+    "readWord",
+    "readWord64",
+    "readWord32",
+    "readWord16",
+    "readWord8",
+    "readNatural",
+    "initsNE",
+    "tailsNE",
+    "fromFilePath",
+    "toFilePath",
+    "hGetNonBlocking",
+    (!?).__name__,
 ]

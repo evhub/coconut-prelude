@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8092f641
+# __coconut_hash__ = 0xadfd28e4
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/Text/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -97,1136 +97,1260 @@ else:  #13 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #13 (line in Coconut source)
 import builtins as _builtins  #14 (line in Coconut source)
 
-from prelude.base.types import Maybe  #16 (line in Coconut source)
-from prelude.base.types import Just  #16 (line in Coconut source)
-from prelude.base.types import nothing  #16 (line in Coconut source)
-from prelude.base.types import Ordering  #16 (line in Coconut source)
-from prelude.base.types import compare  #16 (line in Coconut source)
-from prelude.base.types import error  #16 (line in Coconut source)
-from prelude.base.types import maybe  #16 (line in Coconut source)
+from prelude.base.classes import fmap as _fmap  #16 (line in Coconut source)
+from prelude.base.classes import bind as _bind  #16 (line in Coconut source)
+from prelude.base.classes import pure as _pure  #16 (line in Coconut source)
+from prelude.base.foldable import foldlM  #17 (line in Coconut source)
+from prelude.base.show import show  #18 (line in Coconut source)
+from prelude.base.types import Maybe  #19 (line in Coconut source)
+from prelude.base.types import Just  #19 (line in Coconut source)
+from prelude.base.types import nothing  #19 (line in Coconut source)
+from prelude.base.types import Ordering  #19 (line in Coconut source)
+from prelude.base.types import compare  #19 (line in Coconut source)
+from prelude.base.types import error  #19 (line in Coconut source)
+from prelude.base.types import maybe  #19 (line in Coconut source)
+from prelude.Data.List.NonEmpty import NonEmpty  #20 (line in Coconut source)
 
 
-Text = str  #19 (line in Coconut source)
+Text = str  #23 (line in Coconut source)
+StrictText = str  #24 (line in Coconut source)
+LazyText = str  #25 (line in Coconut source)
 
 
-@_coconut_tco  #22 (line in Coconut source)
-def _nonempty(name: str, t: str) -> str:  #22 (line in Coconut source)
-    if t:  #23 (line in Coconut source)
-        return t  #23 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Data.Text." + name + ": empty input")  #23 (line in Coconut source)
+@_coconut_tco  #28 (line in Coconut source)
+def _nonempty(name: str, t: str) -> str:  #28 (line in Coconut source)
+    if t:  #29 (line in Coconut source)
+        return t  #29 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Data.Text." + name + ": empty input")  #29 (line in Coconut source)
 
 
 # Creation and elimination:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #22 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #28 (line in Coconut source)
 
 
-def pack(s: _coconut.typing.Iterable[str]) -> str:  #29 (line in Coconut source)
+def pack(s: _coconut.typing.Iterable[str]) -> str:  #35 (line in Coconut source)
     """
     pack :: String -> Text
     -- joins any iterable of characters into a str
-    """  #33 (line in Coconut source)
-    return s if (isinstance)(s, str) else "".join(s)  #34 (line in Coconut source)
+    """  #39 (line in Coconut source)
+    return s if (isinstance)(s, str) else "".join(s)  #40 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack)  #29 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pack)  #35 (line in Coconut source)
 
 
-def unpack(t: str) -> str:  #37 (line in Coconut source)
+def unpack(t: str) -> str:  #43 (line in Coconut source)
     """
     unpack :: Text -> String
     -- the identity: a str is already a String
-    """  #41 (line in Coconut source)
-    return t  #42 (line in Coconut source)
+    """  #47 (line in Coconut source)
+    return t  #48 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unpack)  #37 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unpack)  #43 (line in Coconut source)
 
 
-def singleton(c: str) -> str:  #45 (line in Coconut source)
+def singleton(c: str) -> str:  #51 (line in Coconut source)
     """
     singleton :: Char -> Text
-    """  #48 (line in Coconut source)
-    return c  #49 (line in Coconut source)
+    """  #54 (line in Coconut source)
+    return c  #55 (line in Coconut source)
 
 
 #: empty :: Text
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(singleton)  #51 (line in Coconut source)
 
 
-empty: str = ""  #53 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #53 (line in Coconut source)
+empty: str = ""  #59 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
 
 
 # Basic interface:
 
 
-def cons(c: str, t: str) -> str:  #59 (line in Coconut source)
+def cons(c: str, t: str) -> str:  #65 (line in Coconut source)
     """
     cons :: Char -> Text -> Text
-    """  #62 (line in Coconut source)
-    return c + t  #63 (line in Coconut source)
+    """  #68 (line in Coconut source)
+    return c + t  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(cons)  #65 (line in Coconut source)
 
 
-def snoc(t: str, c: str) -> str:  #66 (line in Coconut source)
+def snoc(t: str, c: str) -> str:  #72 (line in Coconut source)
     """
     snoc :: Text -> Char -> Text
-    """  #69 (line in Coconut source)
-    return t + c  #70 (line in Coconut source)
+    """  #75 (line in Coconut source)
+    return t + c  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(snoc)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(snoc)  #72 (line in Coconut source)
 
 
-def append(a: str, b: str) -> str:  #73 (line in Coconut source)
+def append(a: str, b: str) -> str:  #79 (line in Coconut source)
     """
     append :: Text -> Text -> Text
-    """  #76 (line in Coconut source)
-    return a + b  #77 (line in Coconut source)
+    """  #82 (line in Coconut source)
+    return a + b  #83 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(append)  #79 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def uncons(t: str) -> Maybe[(_coconut.typing.Tuple[str, str])]:  #80 (line in Coconut source)
+@_coconut_tco  #86 (line in Coconut source)
+def uncons(t: str) -> Maybe[(_coconut.typing.Tuple[str, str])]:  #86 (line in Coconut source)
     """
     uncons :: Text -> Maybe (Char, Text)
-    """  #83 (line in Coconut source)
-    if t:  #84 (line in Coconut source)
-        return _coconut_tail_call_of(Just)((t[0], t[1:]))  #84 (line in Coconut source)
-    return nothing  #84 (line in Coconut source)
+    """  #89 (line in Coconut source)
+    if t:  #90 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((t[0], t[1:]))  #90 (line in Coconut source)
+    return nothing  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncons)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(uncons)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #87 (line in Coconut source)
-def unsnoc(t: str) -> Maybe[(_coconut.typing.Tuple[str, str])]:  #87 (line in Coconut source)
+@_coconut_tco  #93 (line in Coconut source)
+def unsnoc(t: str) -> Maybe[(_coconut.typing.Tuple[str, str])]:  #93 (line in Coconut source)
     """
     unsnoc :: Text -> Maybe (Text, Char)
-    """  #90 (line in Coconut source)
-    if t:  #91 (line in Coconut source)
-        return _coconut_tail_call_of(Just)((t[:-1], t[-1]))  #91 (line in Coconut source)
-    return nothing  #91 (line in Coconut source)
+    """  #96 (line in Coconut source)
+    if t:  #97 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((t[:-1], t[-1]))  #97 (line in Coconut source)
+    return nothing  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsnoc)  #87 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unsnoc)  #93 (line in Coconut source)
 
 
-def head(t: str) -> str:  #94 (line in Coconut source)
+def head(t: str) -> str:  #100 (line in Coconut source)
     """
     head :: Text -> Char
-    """  #97 (line in Coconut source)
-    return _nonempty("head", t)[0]  #98 (line in Coconut source)
+    """  #103 (line in Coconut source)
+    return _nonempty("head", t)[0]  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(head)  #94 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(head)  #100 (line in Coconut source)
 
 
-def last(t: str) -> str:  #101 (line in Coconut source)
+def last(t: str) -> str:  #107 (line in Coconut source)
     """
     last :: Text -> Char
-    """  #104 (line in Coconut source)
-    return _nonempty("last", t)[-1]  #105 (line in Coconut source)
+    """  #110 (line in Coconut source)
+    return _nonempty("last", t)[-1]  #111 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #101 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(last)  #107 (line in Coconut source)
 
 
-def tail(t: str) -> str:  #108 (line in Coconut source)
+def tail(t: str) -> str:  #114 (line in Coconut source)
     """
     tail :: Text -> Text
-    """  #111 (line in Coconut source)
-    return _nonempty("tail", t)[1:]  #112 (line in Coconut source)
+    """  #117 (line in Coconut source)
+    return _nonempty("tail", t)[1:]  #118 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #114 (line in Coconut source)
 
 
-def init(t: str) -> str:  #115 (line in Coconut source)
+def init(t: str) -> str:  #121 (line in Coconut source)
     """
     init :: Text -> Text
-    """  #118 (line in Coconut source)
-    return _nonempty("init", t)[:-1]  #119 (line in Coconut source)
+    """  #124 (line in Coconut source)
+    return _nonempty("init", t)[:-1]  #125 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(init)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(init)  #121 (line in Coconut source)
 
 
-def null(t: str) -> bool:  #122 (line in Coconut source)
+def null(t: str) -> bool:  #128 (line in Coconut source)
     """
     null :: Text -> Bool
-    """  #125 (line in Coconut source)
-    return not t  #126 (line in Coconut source)
+    """  #131 (line in Coconut source)
+    return not t  #132 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(null)  #128 (line in Coconut source)
 
 
-def length(t: str) -> int:  #129 (line in Coconut source)
+def length(t: str) -> int:  #135 (line in Coconut source)
     """
     length :: Text -> Int
-    """  #132 (line in Coconut source)
-    return len(t)  #133 (line in Coconut source)
+    """  #138 (line in Coconut source)
+    return len(t)  #139 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(length)  #135 (line in Coconut source)
 
 
-@_coconut_tco  #136 (line in Coconut source)
-def compareLength(t: str, n: int) -> Ordering:  #136 (line in Coconut source)
+@_coconut_tco  #142 (line in Coconut source)
+def compareLength(t: str, n: int) -> Ordering:  #142 (line in Coconut source)
     """
     compareLength :: Text -> Int -> Ordering
-    """  #139 (line in Coconut source)
-    return _coconut_tail_call_of(compare)(len(t), n)  #140 (line in Coconut source)
+    """  #145 (line in Coconut source)
+    return _coconut_tail_call_of(compare)(len(t), n)  #146 (line in Coconut source)
 
 
 # Transformations:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareLength)  #136 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareLength)  #142 (line in Coconut source)
 
 
-def map(func: _coconut.typing.Callable[[str], str], t: str) -> str:  #146 (line in Coconut source)
+def map(func: _coconut.typing.Callable[[str], str], t: str) -> str:  #152 (line in Coconut source)
     """
     map :: (Char -> Char) -> Text -> Text
-    """  #149 (line in Coconut source)
-    return "".join((func(c) for c in t))  #150 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    return "".join((func(c) for c in t))  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(map)  #152 (line in Coconut source)
 
 
-@_coconut_tco  #153 (line in Coconut source)
-def intercalate(sep: str, ts: _coconut.typing.Iterable[str]) -> str:  #153 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
+def intercalate(sep: str, ts: _coconut.typing.Iterable[str]) -> str:  #159 (line in Coconut source)
     """
     intercalate :: Text -> [Text] -> Text
-    """  #156 (line in Coconut source)
-    return _coconut_tail_call_of(sep.join)(ts)  #157 (line in Coconut source)
+    """  #162 (line in Coconut source)
+    return _coconut_tail_call_of(sep.join)(ts)  #163 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intercalate)  #159 (line in Coconut source)
 
 
-@_coconut_tco  #160 (line in Coconut source)
-def intersperse(c: str, t: str) -> str:  #160 (line in Coconut source)
+@_coconut_tco  #166 (line in Coconut source)
+def intersperse(c: str, t: str) -> str:  #166 (line in Coconut source)
     """
     intersperse :: Char -> Text -> Text
-    """  #163 (line in Coconut source)
-    return _coconut_tail_call_of(c.join)(t)  #164 (line in Coconut source)
+    """  #169 (line in Coconut source)
+    return _coconut_tail_call_of(c.join)(t)  #170 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperse)  #160 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(intersperse)  #166 (line in Coconut source)
 
 
-def transpose(ts: _coconut.typing.Iterable[str]) -> T.List[str]:  #167 (line in Coconut source)
+def transpose(ts: _coconut.typing.Iterable[str]) -> T.List[str]:  #173 (line in Coconut source)
     """
     transpose :: [Text] -> [Text]
     -- transpose(["abc", "de"]) == ["ad", "be", "c"]
-    """  #171 (line in Coconut source)
-    return ["".join(column) for column in zip_longest(*ts, fillvalue="")]  #172 (line in Coconut source)
+    """  #177 (line in Coconut source)
+    return ["".join(column) for column in zip_longest(*ts, fillvalue="")]  #178 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(transpose)  #167 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(transpose)  #173 (line in Coconut source)
 
 
-def reverse(t: str) -> str:  #175 (line in Coconut source)
+def reverse(t: str) -> str:  #181 (line in Coconut source)
     """
     reverse :: Text -> Text
-    """  #178 (line in Coconut source)
-    return t[::-1]  #179 (line in Coconut source)
+    """  #184 (line in Coconut source)
+    return t[::-1]  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverse)  #175 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(reverse)  #181 (line in Coconut source)
 
 
-@_coconut_tco  #182 (line in Coconut source)
-def replace(needle: str, replacement: str, haystack: str) -> str:  #182 (line in Coconut source)
+@_coconut_tco  #188 (line in Coconut source)
+def replace(needle: str, replacement: str, haystack: str) -> str:  #188 (line in Coconut source)
     """
     replace :: Text -> Text -> Text -> Text
     -- replaces every (non-overlapping) needle in haystack
-    """  #186 (line in Coconut source)
-    return _coconut_tail_call_of(haystack.replace)(_nonempty("replace", needle), replacement)  #187 (line in Coconut source)
+    """  #192 (line in Coconut source)
+    return _coconut_tail_call_of(haystack.replace)(_nonempty("replace", needle), replacement)  #193 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replace)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replace)  #188 (line in Coconut source)
 
 
-@_coconut_tco  #190 (line in Coconut source)
-def toCaseFold(t: str) -> str:  #190 (line in Coconut source)
+@_coconut_tco  #196 (line in Coconut source)
+def toCaseFold(t: str) -> str:  #196 (line in Coconut source)
     """
     toCaseFold :: Text -> Text
     -- for caseless comparison (e.g. "ß" becomes "ss")
-    """  #194 (line in Coconut source)
-    return _coconut_tail_call_of(t.casefold)()  #195 (line in Coconut source)
+    """  #200 (line in Coconut source)
+    return _coconut_tail_call_of(t.casefold)()  #201 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toCaseFold)  #190 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toCaseFold)  #196 (line in Coconut source)
 
 
-@_coconut_tco  #198 (line in Coconut source)
-def toLower(t: str) -> str:  #198 (line in Coconut source)
+@_coconut_tco  #204 (line in Coconut source)
+def toLower(t: str) -> str:  #204 (line in Coconut source)
     """
     toLower :: Text -> Text
-    """  #201 (line in Coconut source)
-    return _coconut_tail_call_of(t.lower)()  #202 (line in Coconut source)
+    """  #207 (line in Coconut source)
+    return _coconut_tail_call_of(t.lower)()  #208 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLower)  #198 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLower)  #204 (line in Coconut source)
 
 
-@_coconut_tco  #205 (line in Coconut source)
-def toUpper(t: str) -> str:  #205 (line in Coconut source)
+@_coconut_tco  #211 (line in Coconut source)
+def toUpper(t: str) -> str:  #211 (line in Coconut source)
     """
     toUpper :: Text -> Text
-    """  #208 (line in Coconut source)
-    return _coconut_tail_call_of(t.upper)()  #209 (line in Coconut source)
+    """  #214 (line in Coconut source)
+    return _coconut_tail_call_of(t.upper)()  #215 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toUpper)  #205 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toUpper)  #211 (line in Coconut source)
 
 
-@_coconut_tco  #212 (line in Coconut source)
-def toTitle(t: str) -> str:  #212 (line in Coconut source)
+@_coconut_tco  #218 (line in Coconut source)
+def toTitle(t: str) -> str:  #218 (line in Coconut source)
     """
     toTitle :: Text -> Text
-    """  #215 (line in Coconut source)
-    return _coconut_tail_call_of(t.title)()  #216 (line in Coconut source)
+    """  #221 (line in Coconut source)
+    return _coconut_tail_call_of(t.title)()  #222 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(toTitle)  #212 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toTitle)  #218 (line in Coconut source)
 
 
-@_coconut_tco  #219 (line in Coconut source)
-def justifyLeft(k: int, c: str, t: str) -> str:  #219 (line in Coconut source)
+@_coconut_tco  #225 (line in Coconut source)
+def justifyLeft(k: int, c: str, t: str) -> str:  #225 (line in Coconut source)
     """
     justifyLeft :: Int -> Char -> Text -> Text
     -- pads t on the right with c to length k
-    """  #223 (line in Coconut source)
-    return _coconut_tail_call_of(t.ljust)(k, c)  #224 (line in Coconut source)
+    """  #229 (line in Coconut source)
+    return _coconut_tail_call_of(t.ljust)(k, c)  #230 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(justifyLeft)  #219 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(justifyLeft)  #225 (line in Coconut source)
 
 
-@_coconut_tco  #227 (line in Coconut source)
-def justifyRight(k: int, c: str, t: str) -> str:  #227 (line in Coconut source)
+@_coconut_tco  #233 (line in Coconut source)
+def justifyRight(k: int, c: str, t: str) -> str:  #233 (line in Coconut source)
     """
     justifyRight :: Int -> Char -> Text -> Text
-    """  #230 (line in Coconut source)
-    return _coconut_tail_call_of(t.rjust)(k, c)  #231 (line in Coconut source)
+    """  #236 (line in Coconut source)
+    return _coconut_tail_call_of(t.rjust)(k, c)  #237 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(justifyRight)  #227 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(justifyRight)  #233 (line in Coconut source)
 
 
-def center(k: int, c: str, t: str) -> str:  #234 (line in Coconut source)
+def center(k: int, c: str, t: str) -> str:  #240 (line in Coconut source)
     """
     center :: Int -> Char -> Text -> Text
     -- center(8, "x", "HS") == "xxxHSxxx" (any extra padding goes on the left)
-    """  #238 (line in Coconut source)
-    _coconut_where_pad_0 = max(0, k - len(t))  #240 (line in Coconut source)
+    """  #244 (line in Coconut source)
+    _coconut_where_pad_0 = max(0, k - len(t))  #246 (line in Coconut source)
 
 
 # Folds:
 
 
-    return c * (_coconut_where_pad_0 - _coconut_where_pad_0 // 2) + t + c * (_coconut_where_pad_0 // 2)  #239 (line in Coconut source)
+    return c * (_coconut_where_pad_0 - _coconut_where_pad_0 // 2) + t + c * (_coconut_where_pad_0 // 2)  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #234 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(center)  #240 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #239 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #245 (line in Coconut source)
 
-def foldl(func: _coconut.typing.Callable[[_coconut_typevar_A_0, str], _coconut_typevar_A_0], z: _coconut_typevar_A_0, t: str) -> _coconut_typevar_A_0:  #246 (line in Coconut source)
+def foldl(func: _coconut.typing.Callable[[_coconut_typevar_A_0, str], _coconut_typevar_A_0], z: _coconut_typevar_A_0, t: str) -> _coconut_typevar_A_0:  #252 (line in Coconut source)
     """
     foldl :: (a -> Char -> a) -> a -> Text -> a
-    """  #249 (line in Coconut source)
-    return reduce(func, t, z)  #250 (line in Coconut source)
+    """  #255 (line in Coconut source)
+    return reduce(func, t, z)  #256 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #246 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl)  #252 (line in Coconut source)
 
 
-foldl_ = foldl  #253 (line in Coconut source)
+foldl_ = foldl  #259 (line in Coconut source)
 
 
-def foldl1(func: _coconut.typing.Callable[[str, str], str], t: str) -> str:  #256 (line in Coconut source)
+def foldl1(func: _coconut.typing.Callable[[str, str], str], t: str) -> str:  #262 (line in Coconut source)
     """
     foldl1 :: (Char -> Char -> Char) -> Text -> Char
-    """  #259 (line in Coconut source)
-    return reduce(func, _nonempty("foldl1", t))  #260 (line in Coconut source)
+    """  #265 (line in Coconut source)
+    return reduce(func, _nonempty("foldl1", t))  #266 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1)  #256 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldl1)  #262 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #263 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #269 (line in Coconut source)
 
-def foldr(func: _coconut.typing.Callable[[str, _coconut_typevar_A_1], _coconut_typevar_A_1], z: _coconut_typevar_A_1, t: str) -> _coconut_typevar_A_1:  #263 (line in Coconut source)
+def foldr(func: _coconut.typing.Callable[[str, _coconut_typevar_A_1], _coconut_typevar_A_1], z: _coconut_typevar_A_1, t: str) -> _coconut_typevar_A_1:  #269 (line in Coconut source)
     """
     foldr :: (Char -> a -> a) -> a -> Text -> a
-    """  #266 (line in Coconut source)
-    return reduce(lambda acc, c: func(c, acc), reversed(t), z)  #267 (line in Coconut source)
+    """  #272 (line in Coconut source)
+    return reduce(lambda acc, c: func(c, acc), reversed(t), z)  #273 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #263 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr)  #269 (line in Coconut source)
 
 
-def foldr1(func: _coconut.typing.Callable[[str, str], str], t: str) -> str:  #270 (line in Coconut source)
+def foldr1(func: _coconut.typing.Callable[[str, str], str], t: str) -> str:  #276 (line in Coconut source)
     """
     foldr1 :: (Char -> Char -> Char) -> Text -> Char
-    """  #273 (line in Coconut source)
-    return reduce(lambda acc, c: func(c, acc), reversed(_nonempty("foldr1", t)))  #274 (line in Coconut source)
+    """  #279 (line in Coconut source)
+    return reduce(lambda acc, c: func(c, acc), reversed(_nonempty("foldr1", t)))  #280 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1)  #270 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldr1)  #276 (line in Coconut source)
 
 
-def concat(ts: _coconut.typing.Iterable[str]) -> str:  #277 (line in Coconut source)
+def concat(ts: _coconut.typing.Iterable[str]) -> str:  #283 (line in Coconut source)
     """
     concat :: [Text] -> Text
-    """  #280 (line in Coconut source)
-    return "".join(ts)  #281 (line in Coconut source)
+    """  #286 (line in Coconut source)
+    return "".join(ts)  #287 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #277 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(concat)  #283 (line in Coconut source)
 
 
-def concatMap(func: _coconut.typing.Callable[[str], str], t: str) -> str:  #284 (line in Coconut source)
+def concatMap(func: _coconut.typing.Callable[[str], str], t: str) -> str:  #290 (line in Coconut source)
     """
     concatMap :: (Char -> Text) -> Text -> Text
-    """  #287 (line in Coconut source)
-    return "".join((func(c) for c in t))  #288 (line in Coconut source)
+    """  #293 (line in Coconut source)
+    return "".join((func(c) for c in t))  #294 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #284 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(concatMap)  #290 (line in Coconut source)
 
 
-@_coconut_tco  #291 (line in Coconut source)
-def any(pred: _coconut.typing.Callable[[str], bool], t: str) -> bool:  #291 (line in Coconut source)
+@_coconut_tco  #297 (line in Coconut source)
+def any(pred: _coconut.typing.Callable[[str], bool], t: str) -> bool:  #297 (line in Coconut source)
     """
     any :: (Char -> Bool) -> Text -> Bool
-    """  #294 (line in Coconut source)
-    return _coconut_tail_call_of(_builtins.any)((pred(c) for c in t))  #295 (line in Coconut source)
+    """  #300 (line in Coconut source)
+    return _coconut_tail_call_of(_builtins.any)((pred(c) for c in t))  #301 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #291 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(any)  #297 (line in Coconut source)
 
 
-@_coconut_tco  #298 (line in Coconut source)
-def all(pred: _coconut.typing.Callable[[str], bool], t: str) -> bool:  #298 (line in Coconut source)
+@_coconut_tco  #304 (line in Coconut source)
+def all(pred: _coconut.typing.Callable[[str], bool], t: str) -> bool:  #304 (line in Coconut source)
     """
     all :: (Char -> Bool) -> Text -> Bool
-    """  #301 (line in Coconut source)
-    return _coconut_tail_call_of(_builtins.all)((pred(c) for c in t))  #302 (line in Coconut source)
+    """  #307 (line in Coconut source)
+    return _coconut_tail_call_of(_builtins.all)((pred(c) for c in t))  #308 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #298 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(all)  #304 (line in Coconut source)
 
 
-def maximum(t: str) -> str:  #305 (line in Coconut source)
+def maximum(t: str) -> str:  #311 (line in Coconut source)
     """
     maximum :: Text -> Char
-    """  #308 (line in Coconut source)
-    return max(_nonempty("maximum", t))  #309 (line in Coconut source)
+    """  #314 (line in Coconut source)
+    return max(_nonempty("maximum", t))  #315 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximum)  #305 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(maximum)  #311 (line in Coconut source)
 
 
-def minimum(t: str) -> str:  #312 (line in Coconut source)
+def minimum(t: str) -> str:  #318 (line in Coconut source)
     """
     minimum :: Text -> Char
-    """  #315 (line in Coconut source)
-    return min(_nonempty("minimum", t))  #316 (line in Coconut source)
+    """  #321 (line in Coconut source)
+    return min(_nonempty("minimum", t))  #322 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimum)  #312 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(minimum)  #318 (line in Coconut source)
 
 
-@_coconut_tco  #319 (line in Coconut source)
-def isAscii(t: str) -> bool:  #319 (line in Coconut source)
+@_coconut_tco  #325 (line in Coconut source)
+def isAscii(t: str) -> bool:  #325 (line in Coconut source)
     """
     isAscii :: Text -> Bool
-    """  #322 (line in Coconut source)
-    return _coconut_tail_call_of(t.isascii)()  #323 (line in Coconut source)
+    """  #328 (line in Coconut source)
+    return _coconut_tail_call_of(t.isascii)()  #329 (line in Coconut source)
 
 
 # Scans and accumulating maps:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAscii)  #319 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isAscii)  #325 (line in Coconut source)
 
 
-@_coconut_tco  #329 (line in Coconut source)
-def scanl(func: _coconut.typing.Callable[[str, str], str], z: str, t: str) -> str:  #329 (line in Coconut source)
+@_coconut_tco  #335 (line in Coconut source)
+def scanl(func: _coconut.typing.Callable[[str, str], str], z: str, t: str) -> str:  #335 (line in Coconut source)
     """
     scanl :: (Char -> Char -> Char) -> Char -> Text -> Text
     -- scanl(f, z, t) has length len(t) + 1
-    """  #333 (line in Coconut source)
-    return _coconut_tail_call_of(("".join))(scan(func, t, z))  #334 (line in Coconut source)
+    """  #339 (line in Coconut source)
+    return _coconut_tail_call_of(("".join))(scan(func, t, z))  #340 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl)  #329 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl)  #335 (line in Coconut source)
 
 
-@_coconut_tco  #337 (line in Coconut source)
-def scanl1(func: _coconut.typing.Callable[[str, str], str], t: str) -> str:  #337 (line in Coconut source)
+@_coconut_tco  #343 (line in Coconut source)
+def scanl1(func: _coconut.typing.Callable[[str, str], str], t: str) -> str:  #343 (line in Coconut source)
     """
     scanl1 :: (Char -> Char -> Char) -> Text -> Text
-    """  #340 (line in Coconut source)
-    return _coconut_tail_call_of(("".join))(scan(func, t))  #341 (line in Coconut source)
+    """  #346 (line in Coconut source)
+    return _coconut_tail_call_of(("".join))(scan(func, t))  #347 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1)  #337 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanl1)  #343 (line in Coconut source)
 
 
-@_coconut_tco  #344 (line in Coconut source)
-def scanr(func: _coconut.typing.Callable[[str, str], str], z: str, t: str) -> str:  #344 (line in Coconut source)
+@_coconut_tco  #350 (line in Coconut source)
+def scanr(func: _coconut.typing.Callable[[str, str], str], z: str, t: str) -> str:  #350 (line in Coconut source)
     """
     scanr :: (Char -> Char -> Char) -> Char -> Text -> Text
-    """  #347 (line in Coconut source)
-    return _coconut_tail_call_of((reverse))(("".join)(scan(lambda acc, c: func(c, acc), reversed(t), z)))  #348 (line in Coconut source)
+    """  #353 (line in Coconut source)
+    return _coconut_tail_call_of((reverse))(("".join)(scan(lambda acc, c: func(c, acc), reversed(t), z)))  #354 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr)  #344 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr)  #350 (line in Coconut source)
 
 
-@_coconut_tco  #355 (line in Coconut source)
-def scanr1(func: _coconut.typing.Callable[[str, str], str], t: str) -> str:  #355 (line in Coconut source)
+@_coconut_tco  #361 (line in Coconut source)
+def scanr1(func: _coconut.typing.Callable[[str, str], str], t: str) -> str:  #361 (line in Coconut source)
     """
     scanr1 :: (Char -> Char -> Char) -> Text -> Text
-    """  #358 (line in Coconut source)
-    return _coconut_tail_call_of((reverse))(("".join)(scan(lambda acc, c: func(c, acc), reversed(t))))  #359 (line in Coconut source)
+    """  #364 (line in Coconut source)
+    return _coconut_tail_call_of((reverse))(("".join)(scan(lambda acc, c: func(c, acc), reversed(t))))  #365 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1)  #355 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scanr1)  #361 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #366 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #372 (line in Coconut source)
 
-def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_A_2, str], (_coconut.typing.Tuple[_coconut_typevar_A_2, str])], acc: _coconut_typevar_A_2, t: str) -> (_coconut.typing.Tuple[_coconut_typevar_A_2, str]):  #366 (line in Coconut source)
+def mapAccumL(func: _coconut.typing.Callable[[_coconut_typevar_A_2, str], (_coconut.typing.Tuple[_coconut_typevar_A_2, str])], acc: _coconut_typevar_A_2, t: str) -> (_coconut.typing.Tuple[_coconut_typevar_A_2, str]):  #372 (line in Coconut source)
     """
     mapAccumL :: (a -> Char -> (a, Char)) -> a -> Text -> (a, Text)
-    """  #369 (line in Coconut source)
-    _coconut_where_steps_0: T.List[T.Any] = (list)(scan(lambda acc_c, c: func(acc_c[0], c), t, (acc, "")))  #371 (line in Coconut source)
+    """  #375 (line in Coconut source)
+    _coconut_where_steps_0: T.List[T.Any] = (list)(scan(lambda acc_c, c: func(acc_c[0], c), t, (acc, "")))  #377 (line in Coconut source)
 
 
-    return (_coconut_where_steps_0[-1][0], ("".join)((fmap)(_coconut.operator.itemgetter((1)), _coconut_where_steps_0[1:])))  #370 (line in Coconut source)
+    return (_coconut_where_steps_0[-1][0], ("".join)((fmap)(_coconut.operator.itemgetter((1)), _coconut_where_steps_0[1:])))  #376 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #366 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumL)  #372 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #370 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #376 (line in Coconut source)
 
-def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_A_3, str], (_coconut.typing.Tuple[_coconut_typevar_A_3, str])], acc: _coconut_typevar_A_3, t: str) -> (_coconut.typing.Tuple[_coconut_typevar_A_3, str]):  #374 (line in Coconut source)
+def mapAccumR(func: _coconut.typing.Callable[[_coconut_typevar_A_3, str], (_coconut.typing.Tuple[_coconut_typevar_A_3, str])], acc: _coconut_typevar_A_3, t: str) -> (_coconut.typing.Tuple[_coconut_typevar_A_3, str]):  #380 (line in Coconut source)
     """
     mapAccumR :: (a -> Char -> (a, Char)) -> a -> Text -> (a, Text)
-    """  #377 (line in Coconut source)
-    _coconut_where_out_acc_0, _coconut_where_out_0 = mapAccumL(func, acc, reverse(t))  #379 (line in Coconut source)
+    """  #383 (line in Coconut source)
+    _coconut_where_out_acc_0, _coconut_where_out_0 = mapAccumL(func, acc, reverse(t))  #385 (line in Coconut source)
 
 
 # Generation:
 
 
-    return (_coconut_where_out_acc_0, reverse(_coconut_where_out_0))  #378 (line in Coconut source)
+    return (_coconut_where_out_acc_0, reverse(_coconut_where_out_0))  #384 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #374 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapAccumR)  #380 (line in Coconut source)
 
 
-def replicate(n: int, t: str) -> str:  #385 (line in Coconut source)
+def replicate(n: int, t: str) -> str:  #391 (line in Coconut source)
     """
     replicate :: Int -> Text -> Text
-    """  #388 (line in Coconut source)
-    return t * n  #389 (line in Coconut source)
+    """  #394 (line in Coconut source)
+    return t * n  #395 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #385 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(replicate)  #391 (line in Coconut source)
 
 
-_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #392 (line in Coconut source)
+_coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #398 (line in Coconut source)
 
-@_coconut_tco  #392 (line in Coconut source)
-def unfoldr(func: _coconut.typing.Callable[[_coconut_typevar_B_0], Maybe[(_coconut.typing.Tuple[str, _coconut_typevar_B_0])]], seed: _coconut_typevar_B_0) -> str:  #392 (line in Coconut source)
+@_coconut_tco  #398 (line in Coconut source)
+def unfoldr(func: _coconut.typing.Callable[[_coconut_typevar_B_0], Maybe[(_coconut.typing.Tuple[str, _coconut_typevar_B_0])]], seed: _coconut_typevar_B_0) -> str:  #398 (line in Coconut source)
     """
     unfoldr :: (a -> Maybe (Char, a)) -> a -> Text
-    """  #395 (line in Coconut source)
-    return _coconut_tail_call_of(("".join))(unfold(lambda b: maybe(None, ident, func(b)), seed))  #396 (line in Coconut source)
+    """  #401 (line in Coconut source)
+    return _coconut_tail_call_of(("".join))(unfold(lambda b: maybe(None, ident, func(b)), seed))  #402 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldr)  #392 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldr)  #398 (line in Coconut source)
 
 
-_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #399 (line in Coconut source)
+_coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #405 (line in Coconut source)
 
-@_coconut_tco  #399 (line in Coconut source)
-def unfoldrN(n: int, func: _coconut.typing.Callable[[_coconut_typevar_B_1], Maybe[(_coconut.typing.Tuple[str, _coconut_typevar_B_1])]], seed: _coconut_typevar_B_1) -> str:  #399 (line in Coconut source)
+@_coconut_tco  #405 (line in Coconut source)
+def unfoldrN(n: int, func: _coconut.typing.Callable[[_coconut_typevar_B_1], Maybe[(_coconut.typing.Tuple[str, _coconut_typevar_B_1])]], seed: _coconut_typevar_B_1) -> str:  #405 (line in Coconut source)
     """
     unfoldrN :: Int -> (a -> Maybe (Char, a)) -> a -> Text
     -- like unfoldr, but produces at most n characters
-    """  #403 (line in Coconut source)
-    return _coconut_tail_call_of(("".join))(_coconut_iter_getitem(unfold(lambda b: maybe(None, ident, func(b)), seed), _coconut.slice(None, n)))  #404 (line in Coconut source)
+    """  #409 (line in Coconut source)
+    return _coconut_tail_call_of(("".join))(_coconut_iter_getitem(unfold(lambda b: maybe(None, ident, func(b)), seed), _coconut.slice(None, n)))  #410 (line in Coconut source)
 
 
 # Substrings:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldrN)  #399 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unfoldrN)  #405 (line in Coconut source)
 
 
-def take(n: int, t: str) -> str:  #410 (line in Coconut source)
+def take(n: int, t: str) -> str:  #416 (line in Coconut source)
     """
     take :: Int -> Text -> Text
-    """  #413 (line in Coconut source)
-    return t[:max(0, n)]  #414 (line in Coconut source)
+    """  #419 (line in Coconut source)
+    return t[:max(0, n)]  #420 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #410 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(take)  #416 (line in Coconut source)
 
 
-def takeEnd(n: int, t: str) -> str:  #417 (line in Coconut source)
+def takeEnd(n: int, t: str) -> str:  #423 (line in Coconut source)
     """
     takeEnd :: Int -> Text -> Text
-    """  #420 (line in Coconut source)
-    return t[len(t) - n:] if n > 0 else ""  #421 (line in Coconut source)
+    """  #426 (line in Coconut source)
+    return t[len(t) - n:] if n > 0 else ""  #427 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeEnd)  #417 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeEnd)  #423 (line in Coconut source)
 
 
-def drop(n: int, t: str) -> str:  #424 (line in Coconut source)
+def drop(n: int, t: str) -> str:  #430 (line in Coconut source)
     """
     drop :: Int -> Text -> Text
-    """  #427 (line in Coconut source)
-    return t[max(0, n):]  #428 (line in Coconut source)
+    """  #433 (line in Coconut source)
+    return t[max(0, n):]  #434 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #424 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(drop)  #430 (line in Coconut source)
 
 
-def dropEnd(n: int, t: str) -> str:  #431 (line in Coconut source)
+def dropEnd(n: int, t: str) -> str:  #437 (line in Coconut source)
     """
     dropEnd :: Int -> Text -> Text
-    """  #434 (line in Coconut source)
-    return t[:max(0, len(t) - n)] if n > 0 else t  #435 (line in Coconut source)
+    """  #440 (line in Coconut source)
+    return t[:max(0, len(t) - n)] if n > 0 else t  #441 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropEnd)  #431 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropEnd)  #437 (line in Coconut source)
 
 
-_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #438 (line in Coconut source)
+_coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #444 (line in Coconut source)
 
-def _prefix_length(pred: _coconut.typing.Callable[[_coconut_typevar_A_4], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> int:  #438 (line in Coconut source)
-    return sum((1 for _ in takewhile(pred, xs)))  #439 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prefix_length)  #438 (line in Coconut source)
+def _prefix_length(pred: _coconut.typing.Callable[[_coconut_typevar_A_4], bool], xs: _coconut.typing.Iterable[_coconut_typevar_A_4]) -> int:  #444 (line in Coconut source)
+    return sum((1 for _ in takewhile(pred, xs)))  #445 (line in Coconut source)
 
 
-def takeWhile(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_prefix_length)  #444 (line in Coconut source)
+
+
+def takeWhile(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #448 (line in Coconut source)
     """
     takeWhile :: (Char -> Bool) -> Text -> Text
-    """  #445 (line in Coconut source)
-    return t[:_prefix_length(pred, t)]  #446 (line in Coconut source)
+    """  #451 (line in Coconut source)
+    return t[:_prefix_length(pred, t)]  #452 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile)  #442 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhile)  #448 (line in Coconut source)
 
 
-def takeWhileEnd(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #449 (line in Coconut source)
+def takeWhileEnd(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #455 (line in Coconut source)
     """
     takeWhileEnd :: (Char -> Bool) -> Text -> Text
-    """  #452 (line in Coconut source)
-    return t[len(t) - _prefix_length(pred, t[::-1]):]  #453 (line in Coconut source)
+    """  #458 (line in Coconut source)
+    return t[len(t) - _prefix_length(pred, t[::-1]):]  #459 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileEnd)  #449 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(takeWhileEnd)  #455 (line in Coconut source)
 
 
-def dropWhile(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #456 (line in Coconut source)
+def dropWhile(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #462 (line in Coconut source)
     """
     dropWhile :: (Char -> Bool) -> Text -> Text
-    """  #459 (line in Coconut source)
-    return t[_prefix_length(pred, t):]  #460 (line in Coconut source)
+    """  #465 (line in Coconut source)
+    return t[_prefix_length(pred, t):]  #466 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhile)  #456 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhile)  #462 (line in Coconut source)
 
 
-def dropWhileEnd(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #463 (line in Coconut source)
+def dropWhileEnd(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #469 (line in Coconut source)
     """
     dropWhileEnd :: (Char -> Bool) -> Text -> Text
-    """  #466 (line in Coconut source)
-    return t[:len(t) - _prefix_length(pred, t[::-1])]  #467 (line in Coconut source)
+    """  #472 (line in Coconut source)
+    return t[:len(t) - _prefix_length(pred, t[::-1])]  #473 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhileEnd)  #463 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropWhileEnd)  #469 (line in Coconut source)
 
 
-@_coconut_tco  #470 (line in Coconut source)
-def dropAround(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #470 (line in Coconut source)
+@_coconut_tco  #476 (line in Coconut source)
+def dropAround(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #476 (line in Coconut source)
     """
     dropAround :: (Char -> Bool) -> Text -> Text
-    """  #473 (line in Coconut source)
-    return _coconut_tail_call_of((dropWhileEnd))(pred, (dropWhile)(pred, t))  #474 (line in Coconut source)
+    """  #479 (line in Coconut source)
+    return _coconut_tail_call_of((dropWhileEnd))(pred, (dropWhile)(pred, t))  #480 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropAround)  #470 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(dropAround)  #476 (line in Coconut source)
 
 
-@_coconut_tco  #481 (line in Coconut source)
-def strip(t: str) -> str:  #481 (line in Coconut source)
+@_coconut_tco  #487 (line in Coconut source)
+def strip(t: str) -> str:  #487 (line in Coconut source)
     """
     strip :: Text -> Text
     -- removes leading and trailing whitespace
-    """  #485 (line in Coconut source)
-    return _coconut_tail_call_of(t.strip)()  #486 (line in Coconut source)
+    """  #491 (line in Coconut source)
+    return _coconut_tail_call_of(t.strip)()  #492 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(strip)  #481 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(strip)  #487 (line in Coconut source)
 
 
-@_coconut_tco  #489 (line in Coconut source)
-def stripStart(t: str) -> str:  #489 (line in Coconut source)
+@_coconut_tco  #495 (line in Coconut source)
+def stripStart(t: str) -> str:  #495 (line in Coconut source)
     """
     stripStart :: Text -> Text
-    """  #492 (line in Coconut source)
-    return _coconut_tail_call_of(t.lstrip)()  #493 (line in Coconut source)
+    """  #498 (line in Coconut source)
+    return _coconut_tail_call_of(t.lstrip)()  #499 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripStart)  #489 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripStart)  #495 (line in Coconut source)
 
 
-@_coconut_tco  #496 (line in Coconut source)
-def stripEnd(t: str) -> str:  #496 (line in Coconut source)
+@_coconut_tco  #502 (line in Coconut source)
+def stripEnd(t: str) -> str:  #502 (line in Coconut source)
     """
     stripEnd :: Text -> Text
-    """  #499 (line in Coconut source)
-    return _coconut_tail_call_of(t.rstrip)()  #500 (line in Coconut source)
+    """  #505 (line in Coconut source)
+    return _coconut_tail_call_of(t.rstrip)()  #506 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripEnd)  #496 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripEnd)  #502 (line in Coconut source)
 
 
-def splitAt(n: int, t: str) -> (_coconut.typing.Tuple[str, str]):  #503 (line in Coconut source)
+def splitAt(n: int, t: str) -> (_coconut.typing.Tuple[str, str]):  #509 (line in Coconut source)
     """
     splitAt :: Int -> Text -> (Text, Text)
-    """  #506 (line in Coconut source)
-    return (take(n, t), drop(n, t))  #507 (line in Coconut source)
+    """  #512 (line in Coconut source)
+    return (take(n, t), drop(n, t))  #513 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #503 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitAt)  #509 (line in Coconut source)
 
 
-def breakOn(needle: str, haystack: str) -> (_coconut.typing.Tuple[str, str]):  #510 (line in Coconut source)
+def breakOn(needle: str, haystack: str) -> (_coconut.typing.Tuple[str, str]):  #516 (line in Coconut source)
     """
     breakOn :: Text -> Text -> (Text, Text)
     -- breakOn("::", "a::b::c") == ("a", "::b::c")
-    """  #514 (line in Coconut source)
-    _coconut_where_i_0 = haystack.find(_nonempty("breakOn", needle))  #516 (line in Coconut source)
+    """  #520 (line in Coconut source)
+    _coconut_where_i_0 = haystack.find(_nonempty("breakOn", needle))  #522 (line in Coconut source)
 
 
-    return (haystack, "") if _coconut_where_i_0 < 0 else (haystack[:_coconut_where_i_0], haystack[_coconut_where_i_0:])  #515 (line in Coconut source)
+    return (haystack, "") if _coconut_where_i_0 < 0 else (haystack[:_coconut_where_i_0], haystack[_coconut_where_i_0:])  #521 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakOn)  #510 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakOn)  #516 (line in Coconut source)
 
 
-def breakOnEnd(needle: str, haystack: str) -> (_coconut.typing.Tuple[str, str]):  #519 (line in Coconut source)
+def breakOnEnd(needle: str, haystack: str) -> (_coconut.typing.Tuple[str, str]):  #525 (line in Coconut source)
     """
     breakOnEnd :: Text -> Text -> (Text, Text)
     -- breakOnEnd("::", "a::b::c") == ("a::b::", "c")
-    """  #523 (line in Coconut source)
-    _coconut_where_i_1 = haystack.rfind(_nonempty("breakOnEnd", needle))  #525 (line in Coconut source)
+    """  #529 (line in Coconut source)
+    _coconut_where_i_1 = haystack.rfind(_nonempty("breakOnEnd", needle))  #531 (line in Coconut source)
 
 
-    return ("", haystack) if _coconut_where_i_1 < 0 else (haystack[:_coconut_where_i_1 + len(needle)], haystack[_coconut_where_i_1 + len(needle):])  #524 (line in Coconut source)
+    return ("", haystack) if _coconut_where_i_1 < 0 else (haystack[:_coconut_where_i_1 + len(needle)], haystack[_coconut_where_i_1 + len(needle):])  #530 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakOnEnd)  #519 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakOnEnd)  #525 (line in Coconut source)
 
 
-def breakOnAll(needle: str, haystack: str) -> T.List[(_coconut.typing.Tuple[str, str])]:  #528 (line in Coconut source)
+def breakOnAll(needle: str, haystack: str) -> T.List[(_coconut.typing.Tuple[str, str])]:  #534 (line in Coconut source)
     """
     breakOnAll :: Text -> Text -> [(Text, Text)]
     -- every way of splitting haystack at a (non-overlapping) needle:
     --  breakOnAll("::", "a::b::c") == [("a", "::b::c"), ("a::b", "::c")]
-    """  #533 (line in Coconut source)
-    return [(haystack[:i], haystack[i:]) for i in _find_all(_nonempty("breakOnAll", needle), haystack)]  #534 (line in Coconut source)
+    """  #539 (line in Coconut source)
+    return [(haystack[:i], haystack[i:]) for i in _find_all(_nonempty("breakOnAll", needle), haystack)]  #540 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakOnAll)  #528 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(breakOnAll)  #534 (line in Coconut source)
 
 
-def _find_all(needle: str, haystack: str) -> _coconut.typing.Iterable[int]:  #537 (line in Coconut source)
-    return (takewhile)(_coconut_complex_partial(_coconut.operator.ge, {1: 0}, 2, ()), iterate(lambda i: haystack.find(needle, i + len(needle)), haystack.find(needle)))  #538 (line in Coconut source)
+def _find_all(needle: str, haystack: str) -> _coconut.typing.Iterable[int]:  #543 (line in Coconut source)
+    return (takewhile)(_coconut_complex_partial(_coconut.operator.ge, {1: 0}, 2, ()), iterate(lambda i: haystack.find(needle, i + len(needle)), haystack.find(needle)))  #544 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find_all)  #537 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_find_all)  #543 (line in Coconut source)
 
 
-@_coconut_tco  #541 (line in Coconut source)
-def break_(pred: _coconut.typing.Callable[[str], bool], t: str) -> (_coconut.typing.Tuple[str, str]):  #541 (line in Coconut source)
+@_coconut_tco  #547 (line in Coconut source)
+def break_(pred: _coconut.typing.Callable[[str], bool], t: str) -> (_coconut.typing.Tuple[str, str]):  #547 (line in Coconut source)
     """
     break :: (Char -> Bool) -> Text -> (Text, Text)
-    """  #544 (line in Coconut source)
-    return _coconut_tail_call_of(span)(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), t)  #545 (line in Coconut source)
+    """  #550 (line in Coconut source)
+    return _coconut_tail_call_of(span)(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), t)  #551 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(break_)  #541 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(break_)  #547 (line in Coconut source)
 
 
-@_coconut_tco  #548 (line in Coconut source)
-def span(pred: _coconut.typing.Callable[[str], bool], t: str) -> (_coconut.typing.Tuple[str, str]):  #548 (line in Coconut source)
+@_coconut_tco  #554 (line in Coconut source)
+def span(pred: _coconut.typing.Callable[[str], bool], t: str) -> (_coconut.typing.Tuple[str, str]):  #554 (line in Coconut source)
     """
     span :: (Char -> Bool) -> Text -> (Text, Text)
-    """  #551 (line in Coconut source)
-    return _coconut_tail_call_of(splitAt)(_prefix_length(pred, t), t)  #552 (line in Coconut source)
+    """  #557 (line in Coconut source)
+    return _coconut_tail_call_of(splitAt)(_prefix_length(pred, t), t)  #558 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(span)  #548 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(span)  #554 (line in Coconut source)
 
 
-def groupBy(eq: _coconut.typing.Callable[[str, str], bool], t: str) -> T.List[str]:  #555 (line in Coconut source)
+def groupBy(eq: _coconut.typing.Callable[[str, str], bool], t: str) -> T.List[str]:  #561 (line in Coconut source)
     """
     groupBy :: (Char -> Char -> Bool) -> Text -> [Text]
     -- each group runs while eq(first character of the group, c)
-    """  #559 (line in Coconut source)
-    return ((list)((fmap)(lambda rest: rest[:_group_length(eq, rest)], (takewhile)(bool, iterate(lambda rest: rest[_group_length(eq, rest):], t)))))  #560 (line in Coconut source)
+    """  #565 (line in Coconut source)
+    return ((list)((fmap)(lambda rest: rest[:_group_length(eq, rest)], (takewhile)(bool, iterate(lambda rest: rest[_group_length(eq, rest):], t)))))  #566 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupBy)  #555 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(groupBy)  #561 (line in Coconut source)
 
 
-def _group_length(eq: _coconut.typing.Callable[[str, str], bool], t: str) -> int:  #568 (line in Coconut source)
-    return 1 + _prefix_length(_coconut_partial(eq, t[0]), t[1:])  #569 (line in Coconut source)
+def _group_length(eq: _coconut.typing.Callable[[str, str], bool], t: str) -> int:  #574 (line in Coconut source)
+    return 1 + _prefix_length(_coconut_partial(eq, t[0]), t[1:])  #575 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_group_length)  #568 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_group_length)  #574 (line in Coconut source)
 
 
-@_coconut_tco  #572 (line in Coconut source)
-def group(t: str) -> T.List[str]:  #572 (line in Coconut source)
+@_coconut_tco  #578 (line in Coconut source)
+def group(t: str) -> T.List[str]:  #578 (line in Coconut source)
     """
     group :: Text -> [Text]
     -- group("Mississippi") == ["M", "i", "ss", "i", "ss", "i", "pp", "i"]
-    """  #576 (line in Coconut source)
-    return _coconut_tail_call_of(groupBy)((_coconut.operator.eq), t)  #577 (line in Coconut source)
+    """  #582 (line in Coconut source)
+    return _coconut_tail_call_of(groupBy)((_coconut.operator.eq), t)  #583 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(group)  #572 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(group)  #578 (line in Coconut source)
 
 
-def inits(t: str) -> T.List[str]:  #580 (line in Coconut source)
+def inits(t: str) -> T.List[str]:  #586 (line in Coconut source)
     """
     inits :: Text -> [Text]
-    """  #583 (line in Coconut source)
-    return [t[:i] for i in range(len(t) + 1)]  #584 (line in Coconut source)
+    """  #589 (line in Coconut source)
+    return [t[:i] for i in range(len(t) + 1)]  #590 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(inits)  #580 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(inits)  #586 (line in Coconut source)
 
 
-def tails(t: str) -> T.List[str]:  #587 (line in Coconut source)
+def tails(t: str) -> T.List[str]:  #593 (line in Coconut source)
     """
     tails :: Text -> [Text]
-    """  #590 (line in Coconut source)
-    return [t[i:] for i in range(len(t) + 1)]  #591 (line in Coconut source)
+    """  #596 (line in Coconut source)
+    return [t[i:] for i in range(len(t) + 1)]  #597 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tails)  #587 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tails)  #593 (line in Coconut source)
 
 
-@_coconut_tco  #594 (line in Coconut source)
-def splitOn(sep: str, t: str) -> T.List[str]:  #594 (line in Coconut source)
+@_coconut_tco  #600 (line in Coconut source)
+def splitOn(sep: str, t: str) -> T.List[str]:  #600 (line in Coconut source)
     """
     splitOn :: Text -> Text -> [Text]
     -- splitOn(",", "a,b,,c") == ["a", "b", "", "c"]; the separator
     --  can't be empty
-    """  #599 (line in Coconut source)
-    return _coconut_tail_call_of(t.split)(_nonempty("splitOn", sep))  #600 (line in Coconut source)
+    """  #605 (line in Coconut source)
+    return _coconut_tail_call_of(t.split)(_nonempty("splitOn", sep))  #606 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOn)  #594 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOn)  #600 (line in Coconut source)
 
 
-def split(pred: _coconut.typing.Callable[[str], bool], t: str) -> T.List[str]:  #603 (line in Coconut source)
+def split(pred: _coconut.typing.Callable[[str], bool], t: str) -> T.List[str]:  #609 (line in Coconut source)
     """
     split :: (Char -> Bool) -> Text -> [Text]
     -- splits at every character satisfying pred:
     --  split((=="a"), "aabbaca") == ["", "", "bb", "c", ""]
-    """  #608 (line in Coconut source)
-    _coconut_where_cuts_0 = [i for i, c in enumerate(t) if pred(c)]  #610 (line in Coconut source)
+    """  #614 (line in Coconut source)
+    _coconut_where_cuts_0 = [i for i, c in enumerate(t) if pred(c)]  #616 (line in Coconut source)
 
 
-    return [t[start:stop] for start, stop in _builtins.zip(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (0,), lambda: (i + 1 for i in _coconut_where_cuts_0)))), _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_cuts_0), lambda: (len(t),)))))]  #609 (line in Coconut source)
+    return [t[start:stop] for start, stop in _builtins.zip(_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (0,), lambda: (i + 1 for i in _coconut_where_cuts_0)))), _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (_coconut_eager_thunk(lambda: _coconut_where_cuts_0), lambda: (len(t),)))))]  #615 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #603 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(split)  #609 (line in Coconut source)
 
 
-def chunksOf(k: int, t: str) -> T.List[str]:  #613 (line in Coconut source)
+def chunksOf(k: int, t: str) -> T.List[str]:  #619 (line in Coconut source)
     """
     chunksOf :: Int -> Text -> [Text]
     -- chunksOf(3, "foobarba") == ["foo", "bar", "ba"]; [] if k <= 0
-    """  #617 (line in Coconut source)
-    return [t[i:i + k] for i in range(0, len(t), k)] if k > 0 else []  #618 (line in Coconut source)
+    """  #623 (line in Coconut source)
+    return [t[i:i + k] for i in range(0, len(t), k)] if k > 0 else []  #624 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(chunksOf)  #613 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(chunksOf)  #619 (line in Coconut source)
 
 
-@_coconut_tco  #621 (line in Coconut source)
-def lines(t: str) -> T.List[str]:  #621 (line in Coconut source)
+@_coconut_tco  #627 (line in Coconut source)
+def lines(t: str) -> T.List[str]:  #627 (line in Coconut source)
     """
     lines :: Text -> [Text]
     -- splits at newlines (only "\\n", as in Haskell)
-    """  #625 (line in Coconut source)
-    if t.endswith("\n"):  #626 (line in Coconut source)
-        return t.split("\n")[:-1]  #626 (line in Coconut source)
-    if t:  #626 (line in Coconut source)
-        return _coconut_tail_call_of(t.split)("\n")  #626 (line in Coconut source)
-    return []  #626 (line in Coconut source)
+    """  #631 (line in Coconut source)
+    if t.endswith("\n"):  #632 (line in Coconut source)
+        return t.split("\n")[:-1]  #632 (line in Coconut source)
+    if t:  #632 (line in Coconut source)
+        return _coconut_tail_call_of(t.split)("\n")  #632 (line in Coconut source)
+    return []  #632 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(lines)  #621 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(lines)  #627 (line in Coconut source)
 
 
-@_coconut_tco  #629 (line in Coconut source)
-def words(t: str) -> T.List[str]:  #629 (line in Coconut source)
+@_coconut_tco  #635 (line in Coconut source)
+def words(t: str) -> T.List[str]:  #635 (line in Coconut source)
     """
     words :: Text -> [Text]
-    """  #632 (line in Coconut source)
-    return _coconut_tail_call_of(t.split)()  #633 (line in Coconut source)
+    """  #638 (line in Coconut source)
+    return _coconut_tail_call_of(t.split)()  #639 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(words)  #629 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(words)  #635 (line in Coconut source)
 
 
-def unlines(ts: _coconut.typing.Iterable[str]) -> str:  #636 (line in Coconut source)
+def unlines(ts: _coconut.typing.Iterable[str]) -> str:  #642 (line in Coconut source)
     """
     unlines :: [Text] -> Text
-    """  #639 (line in Coconut source)
-    return "".join((line + "\n" for line in ts))  #640 (line in Coconut source)
+    """  #645 (line in Coconut source)
+    return "".join((line + "\n" for line in ts))  #646 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlines)  #636 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unlines)  #642 (line in Coconut source)
 
 
-def unwords(ts: _coconut.typing.Iterable[str]) -> str:  #643 (line in Coconut source)
+def unwords(ts: _coconut.typing.Iterable[str]) -> str:  #649 (line in Coconut source)
     """
     unwords :: [Text] -> Text
-    """  #646 (line in Coconut source)
-    return " ".join(ts)  #647 (line in Coconut source)
+    """  #652 (line in Coconut source)
+    return " ".join(ts)  #653 (line in Coconut source)
 
 
 # Predicates and views:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(unwords)  #643 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(unwords)  #649 (line in Coconut source)
 
 
-@_coconut_tco  #653 (line in Coconut source)
-def isPrefixOf(a: str, b: str) -> bool:  #653 (line in Coconut source)
+@_coconut_tco  #659 (line in Coconut source)
+def isPrefixOf(a: str, b: str) -> bool:  #659 (line in Coconut source)
     """
     isPrefixOf :: Text -> Text -> Bool
-    """  #656 (line in Coconut source)
-    return _coconut_tail_call_of(b.startswith)(a)  #657 (line in Coconut source)
+    """  #662 (line in Coconut source)
+    return _coconut_tail_call_of(b.startswith)(a)  #663 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPrefixOf)  #653 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isPrefixOf)  #659 (line in Coconut source)
 
 
-@_coconut_tco  #660 (line in Coconut source)
-def isSuffixOf(a: str, b: str) -> bool:  #660 (line in Coconut source)
+@_coconut_tco  #666 (line in Coconut source)
+def isSuffixOf(a: str, b: str) -> bool:  #666 (line in Coconut source)
     """
     isSuffixOf :: Text -> Text -> Bool
-    """  #663 (line in Coconut source)
-    return _coconut_tail_call_of(b.endswith)(a)  #664 (line in Coconut source)
+    """  #669 (line in Coconut source)
+    return _coconut_tail_call_of(b.endswith)(a)  #670 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSuffixOf)  #660 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isSuffixOf)  #666 (line in Coconut source)
 
 
-def isInfixOf(a: str, b: str) -> bool:  #667 (line in Coconut source)
+def isInfixOf(a: str, b: str) -> bool:  #673 (line in Coconut source)
     """
     isInfixOf :: Text -> Text -> Bool
-    """  #670 (line in Coconut source)
-    return a in b  #671 (line in Coconut source)
+    """  #676 (line in Coconut source)
+    return a in b  #677 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(isInfixOf)  #667 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isInfixOf)  #673 (line in Coconut source)
 
 
-@_coconut_tco  #674 (line in Coconut source)
-def stripPrefix(prefix: str, t: str) -> Maybe[str]:  #674 (line in Coconut source)
+@_coconut_tco  #680 (line in Coconut source)
+def stripPrefix(prefix: str, t: str) -> Maybe[str]:  #680 (line in Coconut source)
     """
     stripPrefix :: Text -> Text -> Maybe Text
-    """  #677 (line in Coconut source)
-    if t.startswith(prefix):  #678 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(t[len(prefix):])  #678 (line in Coconut source)
-    return nothing  #678 (line in Coconut source)
+    """  #683 (line in Coconut source)
+    if t.startswith(prefix):  #684 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(t[len(prefix):])  #684 (line in Coconut source)
+    return nothing  #684 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripPrefix)  #674 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripPrefix)  #680 (line in Coconut source)
 
 
-@_coconut_tco  #681 (line in Coconut source)
-def stripSuffix(suffix: str, t: str) -> Maybe[str]:  #681 (line in Coconut source)
+@_coconut_tco  #687 (line in Coconut source)
+def stripSuffix(suffix: str, t: str) -> Maybe[str]:  #687 (line in Coconut source)
     """
     stripSuffix :: Text -> Text -> Maybe Text
-    """  #684 (line in Coconut source)
-    if t.endswith(suffix):  #685 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(t[:len(t) - len(suffix)])  #685 (line in Coconut source)
-    return nothing  #685 (line in Coconut source)
+    """  #690 (line in Coconut source)
+    if t.endswith(suffix):  #691 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(t[:len(t) - len(suffix)])  #691 (line in Coconut source)
+    return nothing  #691 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripSuffix)  #681 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripSuffix)  #687 (line in Coconut source)
 
 
-def commonPrefixes(a: str, b: str) -> Maybe[(_coconut.typing.Tuple[str, str, str])]:  #688 (line in Coconut source)
+def commonPrefixes(a: str, b: str) -> Maybe[(_coconut.typing.Tuple[str, str, str])]:  #694 (line in Coconut source)
     """
     commonPrefixes :: Text -> Text -> Maybe (Text, Text, Text)
     -- commonPrefixes("foobar", "fooquux") == Just(("foo", "bar", "quux")),
     --  and Nothing if a and b have no common prefix
-    """  #693 (line in Coconut source)
-    _coconut_where_n_0 = _prefix_length(lambda i: a[i] == b[i], range(min(len(a), len(b))))  #695 (line in Coconut source)
+    """  #699 (line in Coconut source)
+    _coconut_where_n_0 = _prefix_length(lambda i: a[i] == b[i], range(min(len(a), len(b))))  #701 (line in Coconut source)
 
 
 # Searching:
 
 
-    return Just((a[:_coconut_where_n_0], a[_coconut_where_n_0:], b[_coconut_where_n_0:])) if _coconut_where_n_0 else nothing  #694 (line in Coconut source)
+    return Just((a[:_coconut_where_n_0], a[_coconut_where_n_0:], b[_coconut_where_n_0:])) if _coconut_where_n_0 else nothing  #700 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(commonPrefixes)  #688 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(commonPrefixes)  #694 (line in Coconut source)
 
 
-def filter(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #701 (line in Coconut source)
+def filter(pred: _coconut.typing.Callable[[str], bool], t: str) -> str:  #707 (line in Coconut source)
     """
     filter :: (Char -> Bool) -> Text -> Text
-    """  #704 (line in Coconut source)
-    return "".join((c for c in t if pred(c)))  #705 (line in Coconut source)
+    """  #710 (line in Coconut source)
+    return "".join((c for c in t if pred(c)))  #711 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #701 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(filter)  #707 (line in Coconut source)
 
 
-def find(pred: _coconut.typing.Callable[[str], bool], t: str) -> Maybe[str]:  #708 (line in Coconut source)
+def find(pred: _coconut.typing.Callable[[str], bool], t: str) -> Maybe[str]:  #714 (line in Coconut source)
     """
     find :: (Char -> Bool) -> Text -> Maybe Char
-    """  #711 (line in Coconut source)
-    _coconut_where_i_2 = _prefix_length(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), t)  #713 (line in Coconut source)
+    """  #717 (line in Coconut source)
+    _coconut_where_i_2 = _prefix_length(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), t)  #719 (line in Coconut source)
 
 
-    return Just(t[_coconut_where_i_2]) if _coconut_where_i_2 < len(t) else nothing  #712 (line in Coconut source)
+    return Just(t[_coconut_where_i_2]) if _coconut_where_i_2 < len(t) else nothing  #718 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #708 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(find)  #714 (line in Coconut source)
 
 
-def elem(c: str, t: str) -> bool:  #716 (line in Coconut source)
+def elem(c: str, t: str) -> bool:  #722 (line in Coconut source)
     """
     elem :: Char -> Text -> Bool
-    """  #719 (line in Coconut source)
-    return c in t  #720 (line in Coconut source)
+    """  #725 (line in Coconut source)
+    return c in t  #726 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(elem)  #716 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(elem)  #722 (line in Coconut source)
 
 
-def partition(pred: _coconut.typing.Callable[[str], bool], t: str) -> (_coconut.typing.Tuple[str, str]):  #723 (line in Coconut source)
+def partition(pred: _coconut.typing.Callable[[str], bool], t: str) -> (_coconut.typing.Tuple[str, str]):  #729 (line in Coconut source)
     """
     partition :: (Char -> Bool) -> Text -> (Text, Text)
-    """  #726 (line in Coconut source)
-    return ("".join((c for c in t if pred(c))), "".join((c for c in t if not pred(c))))  #727 (line in Coconut source)
+    """  #732 (line in Coconut source)
+    return ("".join((c for c in t if pred(c))), "".join((c for c in t if not pred(c))))  #733 (line in Coconut source)
 
 
 # Indexing:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #723 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(partition)  #729 (line in Coconut source)
 
 
-@_coconut_tco  #733 (line in Coconut source)
-def index(t: str, n: int) -> str:  #733 (line in Coconut source)
+@_coconut_tco  #739 (line in Coconut source)
+def index(t: str, n: int) -> str:  #739 (line in Coconut source)
     """
     index :: Text -> Int -> Char
-    """  #736 (line in Coconut source)
-    if 0 <= n < len(t):  #737 (line in Coconut source)
-        return t[n]  #737 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Data.Text.index: index out of bounds")  #737 (line in Coconut source)
+    """  #742 (line in Coconut source)
+    if 0 <= n < len(t):  #743 (line in Coconut source)
+        return t[n]  #743 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Data.Text.index: index out of bounds")  #743 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #733 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #739 (line in Coconut source)
 
 
-def findIndex(pred: _coconut.typing.Callable[[str], bool], t: str) -> Maybe[int]:  #740 (line in Coconut source)
+def findIndex(pred: _coconut.typing.Callable[[str], bool], t: str) -> Maybe[int]:  #746 (line in Coconut source)
     """
     findIndex :: (Char -> Bool) -> Text -> Maybe Int
-    """  #743 (line in Coconut source)
-    _coconut_where_i_3 = _prefix_length(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), t)  #745 (line in Coconut source)
+    """  #749 (line in Coconut source)
+    _coconut_where_i_3 = _prefix_length(_coconut_base_compose(pred, ((_coconut.operator.not_), 0, False)), t)  #751 (line in Coconut source)
 
 
-    return Just(_coconut_where_i_3) if _coconut_where_i_3 < len(t) else nothing  #744 (line in Coconut source)
+    return Just(_coconut_where_i_3) if _coconut_where_i_3 < len(t) else nothing  #750 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #740 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(findIndex)  #746 (line in Coconut source)
 
 
-@_coconut_tco  #744 (line in Coconut source)
-def count(needle: str, haystack: str) -> int:  #748 (line in Coconut source)
+@_coconut_tco  #750 (line in Coconut source)
+def count(needle: str, haystack: str) -> int:  #754 (line in Coconut source)
     """
     count :: Text -> Text -> Int
     -- the number of non-overlapping occurrences of needle in haystack
-    """  #752 (line in Coconut source)
-    return _coconut_tail_call_of(haystack.count)(_nonempty("count", needle))  #753 (line in Coconut source)
+    """  #758 (line in Coconut source)
+    return _coconut_tail_call_of(haystack.count)(_nonempty("count", needle))  #759 (line in Coconut source)
 
 
 # Zipping:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #748 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(count)  #754 (line in Coconut source)
 
 
-def zip(a: str, b: str) -> T.List[(_coconut.typing.Tuple[str, str])]:  #759 (line in Coconut source)
+def zip(a: str, b: str) -> T.List[(_coconut.typing.Tuple[str, str])]:  #765 (line in Coconut source)
     """
     zip :: Text -> Text -> [(Char, Char)]
-    """  #762 (line in Coconut source)
-    return (list)(_builtins.zip(a, b))  #763 (line in Coconut source)
+    """  #768 (line in Coconut source)
+    return (list)(_builtins.zip(a, b))  #769 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip)  #759 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zip)  #765 (line in Coconut source)
 
 
-def zipWith(func: _coconut.typing.Callable[[str, str], str], a: str, b: str) -> str:  #766 (line in Coconut source)
+def zipWith(func: _coconut.typing.Callable[[str, str], str], a: str, b: str) -> str:  #772 (line in Coconut source)
     """
     zipWith :: (Char -> Char -> Char) -> Text -> Text -> Text
-    """  #769 (line in Coconut source)
-    return "".join((func(x, y) for x, y in _builtins.zip(a, b)))  #770 (line in Coconut source)
+    """  #775 (line in Coconut source)
+    return "".join((func(x, y) for x, y in _builtins.zip(a, b)))  #776 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith)  #766 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(zipWith)  #772 (line in Coconut source)
 
 
-def copy(t: str) -> str:  #773 (line in Coconut source)
+def copy(t: str) -> str:  #779 (line in Coconut source)
     """
     copy :: Text -> Text
     -- the identity (strs are immutable)
-    """  #777 (line in Coconut source)
-    return t  #778 (line in Coconut source)
+    """  #783 (line in Coconut source)
+    return t  #784 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(copy)  #773 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copy)  #779 (line in Coconut source)
 
 
-__all__ = ["Text", "pack", "unpack", "singleton", "empty", "cons", "snoc", "append", "uncons", "unsnoc", "head", "last", "tail", "init", "null", "length", "compareLength", "map", "intercalate", "intersperse", "transpose", "reverse", "replace", "toCaseFold", "toLower", "toUpper", "toTitle", "justifyLeft", "justifyRight", "center", "foldl", "foldl_", "foldl1", "foldr", "foldr1", "concat", "concatMap", "any", "all", "maximum", "minimum", "isAscii", "scanl", "scanl1", "scanr", "scanr1", "mapAccumL", "mapAccumR", "replicate", "unfoldr", "unfoldrN", "take", "takeEnd", "drop", "dropEnd", "takeWhile", "takeWhileEnd", "dropWhile", "dropWhileEnd", "dropAround", "strip", "stripStart", "stripEnd", "splitAt", "breakOn", "breakOnEnd", "breakOnAll", "break_", "span", "groupBy", "group", "inits", "tails", "splitOn", "split", "chunksOf", "lines", "words", "unlines", "unwords", "isPrefixOf", "isSuffixOf", "isInfixOf", "stripPrefix", "stripSuffix", "commonPrefixes", "filter", "find", "elem", "partition", "index", "findIndex", "count", "zip", "zipWith", "copy"]  #781 (line in Coconut source)
+fromString = pack  #787 (line in Coconut source)
+foldl1_ = foldl1  # foldl1' (evaluation is already strict)  #788 (line in Coconut source)
+foldr_ = foldr  # foldr'  #789 (line in Coconut source)
+
+
+@_coconut_tco  #792 (line in Coconut source)
+def foldlM_(func: _coconut.typing.Callable[[T.Any, str], T.Any], z: T.Any, t: str) -> T.Any:  #792 (line in Coconut source)
+    """
+    foldlM' :: Monad m => (a -> Char -> m a) -> a -> Text -> m a
+    """  #795 (line in Coconut source)
+    return _coconut_tail_call_of(foldlM)(func, z, t)  #796 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlM_)  #792 (line in Coconut source)
+
+
+@_coconut_tco  #799 (line in Coconut source)
+def _spanM(pred: _coconut.typing.Callable[[str], T.Any], cs: str, n: int) -> T.Any:  #799 (line in Coconut source)
+    """How many of the characters in cs, from the nth on, satisfy pred before one doesn't (plus n)."""  #800 (line in Coconut source)
+    if n < len(cs):  #801 (line in Coconut source)
+        return _coconut_tail_call_of((_bind))(pred(cs[n]), (lambda ok: _spanM(pred, cs, n + 1) if ok else _pure(n)))  #801 (line in Coconut source)
+    return _coconut_tail_call_of(_pure)(n)  #801 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_spanM)  #799 (line in Coconut source)
+
+
+@_coconut_tco  #804 (line in Coconut source)
+def spanM(pred: _coconut.typing.Callable[[str], T.Any], t: str) -> T.Any:  #804 (line in Coconut source)
+    """
+    spanM :: Monad m => (Char -> m Bool) -> Text -> m (Text, Text)
+    -- span, with a predicate that has effects
+    """  #808 (line in Coconut source)
+    return _coconut_tail_call_of(_fmap)(_coconut_complex_partial(splitAt, {1: t}, 2, ()), _spanM(pred, t, 0))  #809 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanM)  #804 (line in Coconut source)
+
+
+@_coconut_tco  #812 (line in Coconut source)
+def spanEndM(pred: _coconut.typing.Callable[[str], T.Any], t: str) -> T.Any:  #812 (line in Coconut source)
+    """
+    spanEndM :: Monad m => (Char -> m Bool) -> Text -> m (Text, Text)
+    -- the longest suffix whose characters (from the last one back) satisfy
+    --  pred, and what comes before it
+    """  #817 (line in Coconut source)
+    return _coconut_tail_call_of(_fmap)(lambda n: splitAt(len(t) - n, t), _spanM(pred, t[::-1], 0))  #818 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(spanEndM)  #812 (line in Coconut source)
+
+
+@_coconut_tco  #821 (line in Coconut source)
+def _nonEmpty(ts: T.List[str]) -> NonEmpty[str]:  #821 (line in Coconut source)
+    return _coconut_tail_call_of(NonEmpty)(ts[0], ts[1:])  #821 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonEmpty)  #821 (line in Coconut source)
+
+
+@_coconut_tco  #824 (line in Coconut source)
+def initsNE(t: str) -> NonEmpty[str]:  #824 (line in Coconut source)
+    """
+    initsNE :: Text -> NonEmpty Text
+    """  #827 (line in Coconut source)
+    return _coconut_tail_call_of(_nonEmpty)(inits(t))  #828 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(initsNE)  #824 (line in Coconut source)
+
+
+@_coconut_tco  #831 (line in Coconut source)
+def tailsNE(t: str) -> NonEmpty[str]:  #831 (line in Coconut source)
+    """
+    tailsNE :: Text -> NonEmpty Text
+    """  #834 (line in Coconut source)
+    return _coconut_tail_call_of(_nonEmpty)(tails(t))  #835 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tailsNE)  #831 (line in Coconut source)
+
+
+@_coconut_tco  #838 (line in Coconut source)
+def splitOnNE(sep: str, t: str) -> NonEmpty[str]:  #838 (line in Coconut source)
+    """
+    splitOnNE :: Text -> Text -> NonEmpty Text
+    """  #841 (line in Coconut source)
+    return _coconut_tail_call_of(_nonEmpty)(splitOn(sep, t))  #842 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitOnNE)  #838 (line in Coconut source)
+
+
+@_coconut_tco  #845 (line in Coconut source)
+def splitNE(pred: _coconut.typing.Callable[[str], bool], t: str) -> NonEmpty[str]:  #845 (line in Coconut source)
+    """
+    splitNE :: (Char -> Bool) -> Text -> NonEmpty Text
+    """  #848 (line in Coconut source)
+    return _coconut_tail_call_of(_nonEmpty)(split(pred, t))  #849 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(splitNE)  #845 (line in Coconut source)
+
+
+def measureOff(n: int, t: str) -> int:  #852 (line in Coconut source)
+    """
+    measureOff :: Int -> Text -> Int
+    -- the size in UTF-8 of t's first n characters, or, if it has fewer,
+    --  minus how many it has
+    """  #857 (line in Coconut source)
+    return len(t[:n].encode("utf-8")) if n <= len(t) else -len(t)  #858 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(measureOff)  #852 (line in Coconut source)
+
+
+__all__ = ["Text", "pack", "unpack", "singleton", "empty", "cons", "snoc", "append", "uncons", "unsnoc", "head", "last", "tail", "init", "null", "length", "compareLength", "map", "intercalate", "intersperse", "transpose", "reverse", "replace", "toCaseFold", "toLower", "toUpper", "toTitle", "justifyLeft", "justifyRight", "center", "foldl", "foldl_", "foldl1", "foldr", "foldr1", "concat", "concatMap", "any", "all", "maximum", "minimum", "isAscii", "scanl", "scanl1", "scanr", "scanr1", "mapAccumL", "mapAccumR", "replicate", "unfoldr", "unfoldrN", "take", "takeEnd", "drop", "dropEnd", "takeWhile", "takeWhileEnd", "dropWhile", "dropWhileEnd", "dropAround", "strip", "stripStart", "stripEnd", "splitAt", "breakOn", "breakOnEnd", "breakOnAll", "break_", "span", "groupBy", "group", "inits", "tails", "splitOn", "split", "chunksOf", "lines", "words", "unlines", "unwords", "isPrefixOf", "isSuffixOf", "isInfixOf", "stripPrefix", "stripSuffix", "commonPrefixes", "filter", "find", "elem", "partition", "index", "findIndex", "count", "zip", "zipWith", "copy", "StrictText", "LazyText", "show", "fromString", "foldl1_", "foldr_", "foldlM_", "spanM", "spanEndM", "initsNE", "tailsNE", "splitOnNE", "splitNE", "measureOff"]  #861 (line in Coconut source)

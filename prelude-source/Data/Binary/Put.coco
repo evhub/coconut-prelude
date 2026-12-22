@@ -1,0 +1,386 @@
+"""
+Data.Binary.Put: a monad for encoding binary data (the binary package),
+which is a Writer of a ByteString Builder.
+
+    @do
+    async def packet(kind: int, payload: bytes) -> Put:
+        await putWord8(kind)
+        await putWord16be(len(payload))
+        return putByteString(payload)
+
+    runPut(packet(1, b"abc")) == b"\x01\x00\x03abc"
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.types import Unit
+from prelude.Data.ByteString.Builder import (
+    Builder,
+    byteString,
+    charUtf8,
+    doubleBE,
+    doubleLE,
+    floatBE,
+    floatLE,
+    int16BE,
+    int16LE,
+    int32BE,
+    int32LE,
+    int64BE,
+    int64LE,
+    int8,
+    stringUtf8,
+    word16BE,
+    word16LE,
+    word32BE,
+    word32LE,
+    word64BE,
+    word64LE,
+    word8,
+)
+from prelude.Data.ByteString.Builder.Extra import (
+    doubleHost,
+    floatHost,
+    int16Host,
+    int32Host,
+    int64Host,
+    word16Host,
+    word32Host,
+    word64Host,
+)
+
+
+data PutM[A](result: A, builder: Builder) from Monadic[A]:
+    """
+    newtype PutM a = Put {unPut :: PairS a}
+    -- a result, and a Builder of what's been written; a Put (which is
+    --  PutM[Unit]) is also a Monoid
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> PutM[T.Any] = PutM(x, _empty)
+
+    def __fmap__[B](self, func: A -> B) -> PutM[B] = PutM(func(self.result), self.builder)
+
+    def __bind__[B](self, func: A -> PutM[B]) -> PutM[B] =
+        PutM(more.result, self.builder.__mappend__(more.builder)) where:
+            more = asPutM(func(self.result))
+
+    def __mappend__[B](self, other: PutM[B]) -> PutM[B] =
+        PutM(other.result, self.builder.__mappend__(other.builder))
+
+    @staticmethod
+    def __mempty__() -> PutM[Unit] = PutM((), _empty)
+
+    def __repr__(self) -> str = f"<PutM {self.result!r} {self.builder!r}>"
+
+
+type Put = PutM[Unit]
+
+_empty: Builder = byteString(b"")
+
+
+def asPutM(m: T.Any) -> PutM[T.Any] =
+    """
+    asPutM :: PutM a -> PutM a
+    -- resolves placeholders like pure(x) to PutM
+    """
+    m `asTypeOf` PutM.__pure__(())
+
+
+def runPut(m: PutM[T.Any]) -> bytes =
+    """
+    runPut :: Put -> ByteString
+    """
+    execPut(m).build()
+
+
+def runPutM[A](m: PutM[A]) -> (A; bytes) =
+    """
+    runPutM :: PutM a -> (a, ByteString)
+    """
+    (asPutM(m).result, runPut(m))
+
+
+def execPut(m: PutM[T.Any]) -> Builder =
+    """
+    execPut :: PutM a -> Builder
+    """
+    asPutM(m).builder
+
+
+def putBuilder(builder: Builder) -> Put =
+    """
+    putBuilder :: Builder -> Put
+    """
+    PutM((), builder)
+
+
+def putByteString(bs: bytes) -> Put =
+    """
+    putByteString :: ByteString -> Put
+    """
+    putBuilder(byteString(bs))
+
+
+putLazyByteString = putByteString
+putShortByteString = putByteString
+
+#: flush :: Put
+#: -- starts a new chunk in Haskell, and does nothing here
+flush: Put = putBuilder(_empty)
+
+
+def putWord8(x: int) -> Put =
+    """
+    putWord8 :: Word8 -> Put
+    """
+    putBuilder(word8(x))
+
+
+def putInt8(x: int) -> Put =
+    """
+    putInt8 :: Int8 -> Put
+    """
+    putBuilder(int8(x))
+
+
+def putWord16be(x: int) -> Put =
+    """
+    putWord16be :: Word16 -> Put
+    """
+    putBuilder(word16BE(x))
+
+
+def putWord32be(x: int) -> Put =
+    """
+    putWord32be :: Word32 -> Put
+    """
+    putBuilder(word32BE(x))
+
+
+def putWord64be(x: int) -> Put =
+    """
+    putWord64be :: Word64 -> Put
+    """
+    putBuilder(word64BE(x))
+
+
+def putInt16be(x: int) -> Put =
+    """
+    putInt16be :: Int16 -> Put
+    """
+    putBuilder(int16BE(x))
+
+
+def putInt32be(x: int) -> Put =
+    """
+    putInt32be :: Int32 -> Put
+    """
+    putBuilder(int32BE(x))
+
+
+def putInt64be(x: int) -> Put =
+    """
+    putInt64be :: Int64 -> Put
+    """
+    putBuilder(int64BE(x))
+
+
+def putFloatbe(x: float) -> Put =
+    """
+    putFloatbe :: Float -> Put
+    """
+    putBuilder(floatBE(x))
+
+
+def putDoublebe(x: float) -> Put =
+    """
+    putDoublebe :: Double -> Put
+    """
+    putBuilder(doubleBE(x))
+
+
+def putWord16le(x: int) -> Put =
+    """
+    putWord16le :: Word16 -> Put
+    """
+    putBuilder(word16LE(x))
+
+
+def putWord32le(x: int) -> Put =
+    """
+    putWord32le :: Word32 -> Put
+    """
+    putBuilder(word32LE(x))
+
+
+def putWord64le(x: int) -> Put =
+    """
+    putWord64le :: Word64 -> Put
+    """
+    putBuilder(word64LE(x))
+
+
+def putInt16le(x: int) -> Put =
+    """
+    putInt16le :: Int16 -> Put
+    """
+    putBuilder(int16LE(x))
+
+
+def putInt32le(x: int) -> Put =
+    """
+    putInt32le :: Int32 -> Put
+    """
+    putBuilder(int32LE(x))
+
+
+def putInt64le(x: int) -> Put =
+    """
+    putInt64le :: Int64 -> Put
+    """
+    putBuilder(int64LE(x))
+
+
+def putFloatle(x: float) -> Put =
+    """
+    putFloatle :: Float -> Put
+    """
+    putBuilder(floatLE(x))
+
+
+def putDoublele(x: float) -> Put =
+    """
+    putDoublele :: Double -> Put
+    """
+    putBuilder(doubleLE(x))
+
+
+def putWord16host(x: int) -> Put =
+    """
+    putWord16host :: Word16 -> Put
+    """
+    putBuilder(word16Host(x))
+
+
+def putWord32host(x: int) -> Put =
+    """
+    putWord32host :: Word32 -> Put
+    """
+    putBuilder(word32Host(x))
+
+
+def putWord64host(x: int) -> Put =
+    """
+    putWord64host :: Word64 -> Put
+    """
+    putBuilder(word64Host(x))
+
+
+def putInt16host(x: int) -> Put =
+    """
+    putInt16host :: Int16 -> Put
+    """
+    putBuilder(int16Host(x))
+
+
+def putInt32host(x: int) -> Put =
+    """
+    putInt32host :: Int32 -> Put
+    """
+    putBuilder(int32Host(x))
+
+
+def putInt64host(x: int) -> Put =
+    """
+    putInt64host :: Int64 -> Put
+    """
+    putBuilder(int64Host(x))
+
+
+def putFloathost(x: float) -> Put =
+    """
+    putFloathost :: Float -> Put
+    """
+    putBuilder(floatHost(x))
+
+
+def putDoublehost(x: float) -> Put =
+    """
+    putDoublehost :: Double -> Put
+    """
+    putBuilder(doubleHost(x))
+
+
+def putWordhost(x: int) -> Put =
+    """
+    putWordhost :: Word -> Put
+    """
+    putBuilder(word64Host(x))
+
+
+def putInthost(x: int) -> Put =
+    """
+    putInthost :: Int -> Put
+    """
+    putBuilder(int64Host(x))
+
+
+def putCharUtf8(x: str) -> Put =
+    """
+    putCharUtf8 :: Char -> Put
+    """
+    putBuilder(charUtf8(x))
+
+
+def putStringUtf8(x: str) -> Put =
+    """
+    putStringUtf8 :: String -> Put
+    """
+    putBuilder(stringUtf8(x))
+
+
+__all__ = [
+    "PutM",
+    "Put",
+    "asPutM",
+    "runPut",
+    "runPutM",
+    "execPut",
+    "putBuilder",
+    "putByteString",
+    "putLazyByteString",
+    "putShortByteString",
+    "flush",
+    "putWord8",
+    "putInt8",
+    "putWord16be",
+    "putWord32be",
+    "putWord64be",
+    "putInt16be",
+    "putInt32be",
+    "putInt64be",
+    "putFloatbe",
+    "putDoublebe",
+    "putWord16le",
+    "putWord32le",
+    "putWord64le",
+    "putInt16le",
+    "putInt32le",
+    "putInt64le",
+    "putFloatle",
+    "putDoublele",
+    "putWord16host",
+    "putWord32host",
+    "putWord64host",
+    "putInt16host",
+    "putInt32host",
+    "putInt64host",
+    "putFloathost",
+    "putDoublehost",
+    "putWordhost",
+    "putInthost",
+    "putCharUtf8",
+    "putStringUtf8",
+]

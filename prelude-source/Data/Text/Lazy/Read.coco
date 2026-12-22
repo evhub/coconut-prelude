@@ -1,0 +1,6 @@
+"""
+Data.Text.Lazy.Read: the same as Data.Text.Read, since a lazy Text is a str too.
+"""
+
+from prelude.Data.Text.Read import *  # NOQA (re-exported)
+from prelude.Data.Text.Read import __all__  # NOQA (re-exported)

@@ -1,0 +1,62 @@
+"""
+The base class of the string builders (Data.ByteString.Builder's and
+Data.Text.Lazy.Builder's Builder): a Monoid whose (<>) takes constant time,
+however long its arguments are, so that putting a string together from
+many small pieces takes time linear in its length.
+"""
+
+import typing as T
+
+
+data _Append(left, right):
+    """Two pieces of a builder, to be joined later."""
+
+
+class Rope:
+    """
+    A piece: a str or bytes, or an _Append of two pieces. Subclasses set
+    _empty to the empty string. Two builders are equal if they build equal
+    strings.
+    """
+    __slots__ = ("_piece",)
+    _empty: T.ClassVar[T.Any]
+
+    def __init__(self, piece: T.Any) -> None:
+        self._piece = piece  # NOQA (initialization)
+
+    def __mappend__(self, other: T.Self) -> T.Self = type(self)(_Append(self._piece, other._piece))
+
+    @classmethod
+    def __mempty__(cls) -> T.Self = cls(cls._empty)
+
+    def chunks(self) -> T.Any$[] =
+        """The strings that the builder was made from, in order."""
+        unfold(ident, _collect((self._piece, None), None))
+
+    def build(self) -> T.Any =
+        """The whole string."""
+        self._empty.join(self.chunks())
+
+    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.build() == other.build()
+
+    def __hash__(self) -> int = hash(self.build())
+
+    def __repr__(self) -> str = f"<{type(self).__name__} {self.build()!r}>"
+
+
+# A linked list of pieces, (piece, rest) or None, is what unfold(ident)
+#  takes, and makes this run in constant stack space and linear time.
+
+
+def _collect(todo: T.Any, done: T.Any) -> T.Any:
+    """Adds the strings in todo, which holds the last pieces first, to the front of done."""
+    match todo:
+        case (_Append(left, right), rest):
+            return _collect((right, (left, rest)), done)
+        case (chunk, others):
+            return _collect(others, (chunk, done))
+        case _:
+            return done
+
+
+__all__ = ["Rope"]

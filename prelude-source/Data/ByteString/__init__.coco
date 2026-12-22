@@ -11,17 +11,21 @@ Char8 view, where the elements are characters, see Data.ByteString.Char8.
     B.split(ord(","), b"a,b,,c") == [b"a", b"b", b"", b"c"]
     B.breakSubstring(b"::", b"key::value") == (b"key", b"::value")
 
-The lazy (Data.ByteString.Lazy) and builder interfaces aren't separate
-types: toStrict and fromStrict are the identity.
+A lazy ByteString (Data.ByteString.Lazy) is bytes too: toStrict and
+fromStrict are the identity. To put together a long ByteString from small
+pieces, use Data.ByteString.Builder.
 """
 
 import builtins as _builtins
+import os as _os
 import sys as _sys
 import typing as T
 from itertools import accumulate as _accumulate
 
 from prelude.base.types import Unit, Maybe, Just, nothing, maybe, error
 from prelude.base.io import IO
+from prelude.base.operators import operator !?  # NOQA (re-exported)
+from prelude.Data.List.NonEmpty import NonEmpty
 
 
 ByteString = bytes
@@ -838,6 +842,58 @@ def interact(func: bytes -> bytes) -> IO[Unit] =
     getContents.__bind__(func ..> putStr)
 
 
+def fromFilePath(path: str) -> IO[bytes] =
+    """
+    fromFilePath :: FilePath -> IO ByteString
+    -- the bytes that a path has in the file system
+    """
+    IO(() => _os.fsencode(path))
+
+
+def toFilePath(bs: bytes) -> IO[str] =
+    """
+    toFilePath :: ByteString -> IO FilePath
+    """
+    IO(() => _os.fsdecode(bs))
+
+
+def _nonEmpty(xs: T.List[bytes]) -> NonEmpty[bytes] = NonEmpty(xs[0], xs[1:])
+
+
+def initsNE(bs: bytes) -> NonEmpty[bytes] =
+    """
+    initsNE :: ByteString -> NonEmpty ByteString
+    """
+    _nonEmpty(inits(bs))
+
+
+def tailsNE(bs: bytes) -> NonEmpty[bytes] =
+    """
+    tailsNE :: ByteString -> NonEmpty ByteString
+    """
+    _nonEmpty(tails(bs))
+
+
+def _get_nonblocking(raw: T.Any, n: int) -> bytes:
+    # what's buffered, plus one read that can't wait for more
+    fd, was_blocking = raw.fileno(), _os.get_blocking(raw.fileno())
+    _os.set_blocking(fd, False)
+    try:
+        return raw.read1(n) or b""
+    except BlockingIOError:
+        return b""
+    finally:
+        _os.set_blocking(fd, was_blocking)
+
+
+def hGetNonBlocking(handle: T.Any, n: int) -> IO[bytes] =
+    """
+    hGetNonBlocking :: Handle -> Int -> IO ByteString
+    -- reads up to n bytes, without waiting for any that aren't available yet
+    """
+    IO(() => _get_nonblocking(_binary(handle), n))
+
+
 __all__ = [
     "ByteString",
     "StrictByteString",
@@ -948,4 +1004,10 @@ __all__ = [
     "getLine",
     "getContents",
     "interact",
+    "fromFilePath",
+    "toFilePath",
+    "initsNE",
+    "tailsNE",
+    "hGetNonBlocking",
+    (!?).__name__,
 ]

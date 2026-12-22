@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6a94395f
+# __coconut_hash__ = 0xcc9b77c2
 
 # Compiled with Coconut version 3.4.0-post_dev11
-# This file was compiled from ../../../prelude-source/Data/Text/Encoding.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../../../../prelude-source/Data/Text/Lazy/Builder/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Data.Text.Encoding: converting between Text (str) and ByteStrings (bytes).
+Data.Text.Lazy.Builder: putting together long Texts from small pieces, with
+a constant-time (<>). See Data.Text.Lazy.Builder.Int and .RealFloat for
+numbers.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -17,7 +19,7 @@ import sys as _coconut_sys
 import os as _coconut_os
 _coconut_header_info = ('3.4.0-post_dev11', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -80,120 +82,62 @@ else:
 
 
 
-from prelude.base.types import Either  #5 (line in Coconut source)
-from prelude.Data.Either import fromExpected  #6 (line in Coconut source)
+from prelude.base.builder import Rope  #7 (line in Coconut source)
 
 
-@_coconut_tco  #9 (line in Coconut source)
-def encodeUtf8(t: str) -> bytes:  #9 (line in Coconut source)
+class Builder(Rope):  #10 (line in Coconut source)
     """
-    encodeUtf8 :: Text -> ByteString
-    """  #12 (line in Coconut source)
-    return _coconut_tail_call_of(t.encode)("utf-8")  #13 (line in Coconut source)
+    data Builder
+    -- a Monoid, whose (<>) takes constant time
+    """  #14 (line in Coconut source)
+    __slots__ = ()  #15 (line in Coconut source)
+    _empty = ""  #16 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf8)  #9 (line in Coconut source)
+LazyTextBuilder = Builder  #19 (line in Coconut source)
 
 
-@_coconut_tco  #16 (line in Coconut source)
-def decodeUtf8(b: bytes) -> str:  #16 (line in Coconut source)
+@_coconut_tco  #22 (line in Coconut source)
+def toLazyText(builder: Builder) -> str:  #22 (line in Coconut source)
     """
-    decodeUtf8 :: ByteString -> Text
-    -- raises a UnicodeDecodeError on invalid UTF-8 (see decodeUtf8_)
-    """  #20 (line in Coconut source)
-    return _coconut_tail_call_of(b.decode)("utf-8")  #21 (line in Coconut source)
+    toLazyText :: Builder -> LazyText
+    """  #25 (line in Coconut source)
+    return _coconut_tail_call_of(builder.build)()  #26 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8)  #16 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLazyText)  #22 (line in Coconut source)
 
 
-@_coconut_tco  #24 (line in Coconut source)
-def decodeUtf8_(b: bytes) -> Either[BaseException, str]:  #24 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def toLazyTextWith(chunk_size: int, builder: Builder) -> str:  #29 (line in Coconut source)
     """
-    decodeUtf8' :: ByteString -> Either UnicodeException Text
-    """  #27 (line in Coconut source)
-    return _coconut_tail_call_of((fromExpected))(safe_call(decodeUtf8, b))  #28 (line in Coconut source)
+    toLazyTextWith :: Int -> Builder -> LazyText
+    -- a str only has one chunk, whatever its size
+    """  #33 (line in Coconut source)
+    return _coconut_tail_call_of(builder.build)()  #34 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8_)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(toLazyTextWith)  #29 (line in Coconut source)
 
 
-@_coconut_tco  #31 (line in Coconut source)
-def decodeUtf8Lenient(b: bytes) -> str:  #31 (line in Coconut source)
+def fromText(t: str) -> Builder:  #37 (line in Coconut source)
     """
-    decodeUtf8Lenient :: ByteString -> Text
-    -- replaces invalid UTF-8 with U+FFFD
-    """  #35 (line in Coconut source)
-    return _coconut_tail_call_of(b.decode)("utf-8", errors="replace")  #36 (line in Coconut source)
+    fromText :: Text -> Builder
+    """  #40 (line in Coconut source)
+    return Builder(t)  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf8Lenient)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromText)  #37 (line in Coconut source)
 
 
-@_coconut_tco  #39 (line in Coconut source)
-def encodeUtf16LE(t: str) -> bytes:  #39 (line in Coconut source)
-    """
-    encodeUtf16LE :: Text -> ByteString
-    """  #42 (line in Coconut source)
-    return _coconut_tail_call_of(t.encode)("utf-16-le")  #43 (line in Coconut source)
+fromLazyText = fromText  #44 (line in Coconut source)
+fromString = fromText  #45 (line in Coconut source)
+singleton = fromText  #46 (line in Coconut source)
+
+#: flush :: Builder
+#: -- starts a new chunk in Haskell, and does nothing here
+flush: Builder = Builder("")  #50 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf16LE)  #39 (line in Coconut source)
-
-
-@_coconut_tco  #46 (line in Coconut source)
-def decodeUtf16LE(b: bytes) -> str:  #46 (line in Coconut source)
-    """
-    decodeUtf16LE :: ByteString -> Text
-    """  #49 (line in Coconut source)
-    return _coconut_tail_call_of(b.decode)("utf-16-le")  #50 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf16LE)  #46 (line in Coconut source)
-
-
-@_coconut_tco  #53 (line in Coconut source)
-def encodeUtf32LE(t: str) -> bytes:  #53 (line in Coconut source)
-    """
-    encodeUtf32LE :: Text -> ByteString
-    """  #56 (line in Coconut source)
-    return _coconut_tail_call_of(t.encode)("utf-32-le")  #57 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeUtf32LE)  #53 (line in Coconut source)
-
-
-@_coconut_tco  #60 (line in Coconut source)
-def decodeUtf32LE(b: bytes) -> str:  #60 (line in Coconut source)
-    """
-    decodeUtf32LE :: ByteString -> Text
-    """  #63 (line in Coconut source)
-    return _coconut_tail_call_of(b.decode)("utf-32-le")  #64 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeUtf32LE)  #60 (line in Coconut source)
-
-
-@_coconut_tco  #67 (line in Coconut source)
-def decodeLatin1(b: bytes) -> str:  #67 (line in Coconut source)
-    """
-    decodeLatin1 :: ByteString -> Text
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of(b.decode)("latin-1")  #71 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeLatin1)  #67 (line in Coconut source)
-
-
-@_coconut_tco  #74 (line in Coconut source)
-def decodeASCII(b: bytes) -> str:  #74 (line in Coconut source)
-    """
-    decodeASCII :: ByteString -> Text
-    """  #77 (line in Coconut source)
-    return _coconut_tail_call_of(b.decode)("ascii")  #78 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeASCII)  #74 (line in Coconut source)
-
-
-__all__ = ["encodeUtf8", "decodeUtf8", "decodeUtf8_", "decodeUtf8Lenient", "encodeUtf16LE", "decodeUtf16LE", "encodeUtf32LE", "decodeUtf32LE", "decodeLatin1", "decodeASCII"]  #81 (line in Coconut source)
+__all__ = ["Builder", "LazyTextBuilder", "toLazyText", "toLazyTextWith", "singleton", "fromText", "fromLazyText", "fromString", "flush"]  #53 (line in Coconut source)

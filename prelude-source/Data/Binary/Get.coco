@@ -1,0 +1,575 @@
+"""
+Data.Binary.Get: a monad for decoding binary data (the binary package).
+
+    @do
+    async def packet() -> Get[(int; bytes)]:
+        kind = await getWord8
+        size = await getWord16be
+        payload = await getByteString(size)
+        return pure((kind, payload))
+
+    runGet(packet(), b"\x01\x00\x03abc") == (1, b"abc")
+
+runGetIncremental decodes input that arrives in pieces: it returns a
+Decoder that's Partial (a function to give the next piece to) until there's
+enough input. Long chains of binds run in constant stack space.
+"""
+
+import struct as _struct
+import sys as _sys
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.trampoline import Bind
+from prelude.base.types import Unit, Maybe, Just, Nothing, nothing, Either, Left, Right, error
+
+
+data Get[A](action: T.Any) from Monadic[A]:
+    """
+    data Get a
+    -- a decoder; as an Alternative, x `alt` y runs y from where x started
+    --  if x fails
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> Get[T.Any] = Get(_Return(x))
+
+    def __fmap__[B](self, func: A -> B) -> Get[B] = self.__bind__(x => Get(_Return(func(x))))
+
+    def __bind__[B](self, func: A -> Get[B]) -> Get[B] = Get(Bind(self, func))
+
+    @staticmethod
+    def __fail__(msg: str) -> Get[T.Any] = Get(_Fail(msg))
+
+    @staticmethod
+    def __empty__() -> Get[T.Any] = Get(_Fail("Data.Binary.Get(Alternative).empty"))
+
+    def __alt__[B](self, other: Get[B]) -> Get[A | B] = Get(_Alt(self, other))
+
+    def __repr__(self) -> str = "<Get>"
+
+
+def asGet(m: T.Any) -> Get[T.Any] =
+    """
+    asGet :: Get a -> Get a
+    -- resolves placeholders like pure(x) to Get
+    """
+    m `asTypeOf` _nullGet
+
+
+#: how many bytes had been read when something happened
+type ByteOffset = int
+
+
+union Decoder:
+    """
+    data Decoder a = Fail ByteString ByteOffset String
+                   | Partial (Maybe ByteString -> Decoder a)
+                   | Done ByteString ByteOffset a
+    -- the state of a decoder: finished, with the input it didn't use, or
+    --  waiting for the next piece of input (Nothing if there isn't any)
+    """
+    data Fail(rest: bytes, offset: int, msg: str)
+    data Partial(resume: Maybe[bytes] -> T.Any)
+    data Done(rest: bytes, offset: int, value: T.Any)
+
+
+# What a Get can hold (besides a Bind), for _run to interpret:
+
+
+data _Return(x):
+    """pure(x)."""
+
+
+data _Fail(msg):
+    """fail(msg)."""
+
+
+data _Read(step):
+    """
+    Reads some input: step(buf, start, end, done) returns Right((result, new
+    start)), Left(an error message), or None if it needs more than what's in
+    buf[start:end] (which is an error if done, when there won't be more).
+    """
+
+
+data _BytesRead():
+    """bytesRead."""
+
+
+data _Alt(first, second):
+    """first `alt` second."""
+
+
+data _LookAhead(m, keep):
+    """Runs m, and goes back to where it started unless keep(m's result)."""
+
+
+data _Isolate(n, m):
+    """Runs m on exactly the next n bytes."""
+
+
+data _Label(name, m):
+    """Adds name to m's error messages."""
+
+
+# The interpreter. The input is a buffer and the position that it starts at;
+#  all other positions are absolute. A window is the position that bytesRead
+#  counts from and the one that input can be read up to (None if there's no
+#  limit), which isolate changes. The frames are what's left to do, as a
+#  linked list, (frame, rest) or (): a function from a Bind, or one of the
+#  data types below.
+
+
+data _Input(buf, base, done)
+
+
+data _Or(second, pos, window):
+    """If this fails, runs second from pos."""
+
+
+data _Back(pos, keep):
+    """Goes back to pos unless keep(the result)."""
+
+
+data _EndIsolate(window):
+    """Checks that everything in the window was read, and goes back to the one outside it."""
+
+
+data _Named(name):
+    """Adds name to an error message."""
+
+
+def _run(m: Get[T.Any], inp: _Input, pos: int, window: T.Any, frames: T.Any) -> Decoder:
+    match m.action:
+        case Bind(inner, func):
+            return _run(asGet(inner), inp, pos, window, (func, frames))
+        case _Return(x):
+            return _succeed(x, inp, pos, window, frames)
+        case _Fail(msg):
+            return _give_up(msg, inp, pos, frames)
+        case _Read(step):
+            return _step(step, inp, pos, window, frames)
+        case _BytesRead():
+            return _succeed(pos - window[0], inp, pos, window, frames)
+        case _Alt(first, second):
+            return _run(asGet(first), inp, pos, window, (_Or(second, pos, window), frames))
+        case _LookAhead(ahead, keep):
+            return _run(asGet(ahead), inp, pos, window, (_Back(pos, keep), frames))
+        case _Isolate(n, isolated):
+            end = pos + n if window[1] is None else min(pos + n, window[1])
+            return _run(asGet(isolated), inp, pos, (pos, end), (_EndIsolate(window), frames))
+        case _Label(name, labelled):
+            return _run(asGet(labelled), inp, pos, window, (_Named(name), frames))
+        case _:
+            raise TypeError(f"not a Get: {m!r}")
+
+
+def _step(step: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> Decoder:
+    have = inp.base + len(inp.buf)
+    limited = window[1] is not None and window[1] <= have
+    end = window[1] if limited else have
+    match step(inp.buf, pos - inp.base, end - inp.base, inp.done or limited):
+        case Right((x, new_start)):
+            return _succeed(x, inp, inp.base + new_start, window, frames)
+        case Left(msg):
+            return _give_up(msg, inp, pos, frames)
+        case _ if inp.done or limited:
+            return _give_up("not enough bytes", inp, pos, frames)
+        case _:
+            return Partial(_resume$(step, _trimmed(inp, pos, frames), pos, window, frames))
+
+
+def _trimmed(inp: _Input, pos: int, frames: T.Any) -> _Input =
+    """Drops the input that's been read, unless something could go back to it."""
+    inp if _goes_back(frames) else _Input(inp.buf[pos - inp.base :], pos, inp.done)
+
+
+def _goes_back(frames: T.Any) -> bool:
+    match frames:
+        case (_Or(_, _, _) | _Back(_, _), _):
+            return True
+        case (_, rest):
+            return _goes_back(rest)
+        case _:
+            return False
+
+
+case def _resume:
+    type(step: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any, chunk: Maybe[bytes]) -> Decoder
+    case(step, inp, pos, window, frames, Just(more)) =
+        _step(step, _Input(inp.buf + more, inp.base, False), pos, window, frames)
+    case(step, inp, pos, window, frames, Nothing()) =
+        _step(step, _Input(inp.buf, inp.base, True), pos, window, frames)
+
+
+def _succeed(x: T.Any, inp: _Input, pos: int, window: T.Any, frames: T.Any) -> Decoder:
+    match frames:
+        case (_Back(start, keep), rest):
+            return _succeed(x, inp, pos if keep(x) else start, window, rest)
+        case (_EndIsolate(_), rest) if pos < window[1]:
+            return _give_up(_isolate_error(pos - window[0], window[1] - window[0]), inp, pos, rest)
+        case (_EndIsolate(outside), rest):
+            return _succeed(x, inp, pos, outside, rest)
+        case (_Or(_, _, _) | _Named(_), rest):
+            return _succeed(x, inp, pos, window, rest)
+        case (func, rest):
+            return _run(asGet(func(x)), inp, pos, window, rest)
+        case _:
+            return Done(inp.buf[pos - inp.base :], pos, x)
+
+
+def _isolate_error(used: int, size: int) -> str =
+    f"isolate: the decoder consumed {used} bytes which is less than the expected {size} bytes"
+
+
+def _give_up(msg: str, inp: _Input, pos: int, frames: T.Any) -> Decoder:
+    match frames:
+        case (_Or(second, start, window), rest):
+            return _run(asGet(second), inp, start, window, rest)
+        case (_Named(name), rest):
+            return _give_up(msg + "\n" + name, inp, pos, rest)
+        case (_, rest):
+            return _give_up(msg, inp, pos, rest)
+        case _:
+            return Fail(inp.buf[pos - inp.base :], pos, msg)
+
+
+_nullGet: Get[None] = Get(_Return(None))
+
+
+# Running decoders:
+
+
+def _start(m: Get[T.Any], bs: bytes, offset: int, done: bool) -> Decoder =
+    _run(asGet(m), _Input(bs, offset, done), offset, (offset, None), ())
+
+
+def _finished(decoder: Decoder) -> (bytes; int; T.Any) =
+    match decoder:
+        case Done(rest, offset, x) = (rest, offset, x)
+        case Fail(_, offset, msg) = error(f"Data.Binary.Get.runGet at position {offset}: {msg}")
+        case Partial(_) = error("Data.Binary.Get: a finished decoder needed more input")
+
+
+def runGet[A](m: Get[A], bs: bytes) -> A =
+    """
+    runGet :: Get a -> ByteString -> a
+    -- raises an ErrorCall if m fails
+    """
+    _finished(_start(m, bs, 0, True))[2]
+
+
+def runGetOrFail[A](m: Get[A], bs: bytes) -> Either[(bytes; int; str), (bytes; int; A)] =
+    """
+    runGetOrFail :: Get a -> ByteString -> Either (ByteString, ByteOffset, String) (ByteString, ByteOffset, a)
+    -- the unused input, how much was used, and the error or the result
+    """
+    match _start(m, bs, 0, True):
+        case Done(rest, offset, x) = Right((rest, offset, x))
+        case Fail(unused, end, msg) = Left((unused, end, msg))
+        case Partial(_) = error("Data.Binary.Get: a finished decoder needed more input")
+
+
+def runGetState[A](m: Get[A], bs: bytes, offset: int) -> (A; bytes; int) =
+    """
+    runGetState :: Get a -> ByteString -> ByteOffset -> (a, ByteString, ByteOffset)
+    """
+    (x, rest, end) where:
+        rest, end, x = _finished(_start(m, bs, offset, True))
+
+
+def runGetIncremental(m: Get[T.Any]) -> Decoder =
+    """
+    runGetIncremental :: Get a -> Decoder a
+    -- a decoder to give input to with pushChunk and pushEndOfInput
+    """
+    _start(m, b"", 0, False)
+
+
+case def pushChunk:
+    """
+    pushChunk :: Decoder a -> ByteString -> Decoder a
+    """
+    type(decoder: Decoder, bs: bytes) -> Decoder
+    case(Partial(resume), bs) = resume(Just(bs))
+    case(Done(rest, offset, x), bs) = Done(rest + bs, offset, x)
+    case(Fail(unused, end, msg), bs) = Fail(unused + bs, end, msg)
+
+
+def pushChunks(decoder: Decoder, chunks: bytes | bytes$[]) -> Decoder =
+    """
+    pushChunks :: Decoder a -> LazyByteString -> Decoder a
+    -- takes a ByteString or an iterable of chunks
+    """
+    pushChunk(decoder, chunks) if chunks `isinstance` bytes else reduce(pushChunk, chunks, decoder)
+
+
+case def pushEndOfInput:
+    """
+    pushEndOfInput :: Decoder a -> Decoder a
+    """
+    type(decoder: Decoder) -> Decoder
+    case(Partial(resume)) = resume(nothing)
+    case(decoder) = decoder
+
+
+# Reading bytes:
+
+
+def _take(n: int, buf: bytes, start: int, end: int, done: bool) -> T.Any =
+    Right((buf[start : start + n], start + n)) if start + n <= end else None
+
+
+def getByteString(n: int) -> Get[bytes] =
+    """
+    getByteString :: Int -> Get ByteString
+    -- the next n bytes; fails if there aren't that many
+    """
+    Get(_Read(_take$(max(n, 0))))
+
+
+getLazyByteString = getByteString
+getBytes = getByteString
+
+
+def skip(n: int) -> Get[Unit] =
+    """
+    skip :: Int -> Get ()
+    """
+    getByteString(n).__fmap__(const(()))
+
+
+def _take_to_nul(buf: bytes, start: int, end: int, done: bool) -> T.Any =
+    Right((buf[start:nul], nul + 1)) if nul >= 0 else None where:
+        nul = buf.find(b"\0", start, end)
+
+
+#: getLazyByteStringNul :: Get ByteString
+#: -- the bytes before the next NUL byte, which is also read
+getLazyByteStringNul: Get[bytes] = Get(_Read(_take_to_nul))
+
+
+def _take_rest(buf: bytes, start: int, end: int, done: bool) -> T.Any =
+    Right((buf[start:end], end)) if done else None
+
+
+#: getRemainingLazyByteString :: Get ByteString
+getRemainingLazyByteString: Get[bytes] = Get(_Read(_take_rest))
+
+
+def _count_rest(buf: bytes, start: int, end: int, done: bool) -> T.Any =
+    Right((end - start, start)) if done else None
+
+
+#: remaining :: Get Int64
+#: -- how many bytes are left (which has to read all of the input)
+remaining: Get[int] = Get(_Read(_count_rest))
+
+
+def _at_end(buf: bytes, start: int, end: int, done: bool) -> T.Any =
+    Right((start == end, start)) if start < end or done else None
+
+
+#: isEmpty :: Get Bool
+#: -- whether all of the input has been read
+isEmpty: Get[bool] = Get(_Read(_at_end))
+
+#: bytesRead :: Get Int64
+#: -- how many bytes have been read (since the start of the nearest isolate)
+bytesRead: Get[int] = Get(_BytesRead())
+
+
+# Combinators:
+
+
+def isolate[A](n: int, m: Get[A]) -> Get[A] =
+    """
+    isolate :: Int -> Get a -> Get a
+    -- runs m on just the next n bytes, and fails if it doesn't use them all
+    """
+    Get(_Isolate(n, m) if n >= 0 else _Fail("isolate: negative size"))
+
+
+def lookAhead[A](m: Get[A]) -> Get[A] =
+    """
+    lookAhead :: Get a -> Get a
+    -- runs m without consuming its input
+    """
+    Get(_LookAhead(m, const(False)))
+
+
+def lookAheadM[A](m: Get[Maybe[A]]) -> Get[Maybe[A]] =
+    """
+    lookAheadM :: Get (Maybe a) -> Get (Maybe a)
+    -- runs m, and only consumes its input if it returns a Just
+    """
+    Get(_LookAhead(m, (. `isinstance` Just)))
+
+
+def lookAheadE[A, B](m: Get[Either[A, B]]) -> Get[Either[A, B]] =
+    """
+    lookAheadE :: Get (Either a b) -> Get (Either a b)
+    -- runs m, and only consumes its input if it returns a Right
+    """
+    Get(_LookAhead(m, (. `isinstance` Right)))
+
+
+def label[A](name: str, m: Get[A]) -> Get[A] =
+    """
+    label :: String -> Get a -> Get a
+    -- if m fails, adds name to the error message, on a line of its own
+    """
+    Get(_Label(name, m))
+
+
+# Decoding numbers (the results are Python ints and floats):
+
+
+def _get_int(size: int, order: T.Literal["big", "little"], signed: bool) -> Get[int] =
+    getByteString(size).__fmap__(bs => int.from_bytes(bs, order, signed=signed))
+
+
+def _get_float(fmt: str, size: int) -> Get[float] =
+    getByteString(size).__fmap__(_struct.Struct(fmt).unpack ..> .[0])
+
+
+#: getWord8 :: Get Word8
+getWord8: Get[int] = _get_int(1, "big", False)
+
+#: getInt8 :: Get Int8
+getInt8: Get[int] = _get_int(1, "big", True)
+
+#: getWord16be :: Get Word16
+getWord16be: Get[int] = _get_int(2, "big", False)
+
+#: getWord32be :: Get Word32
+getWord32be: Get[int] = _get_int(4, "big", False)
+
+#: getWord64be :: Get Word64
+getWord64be: Get[int] = _get_int(8, "big", False)
+
+#: getInt16be :: Get Int16
+getInt16be: Get[int] = _get_int(2, "big", True)
+
+#: getInt32be :: Get Int32
+getInt32be: Get[int] = _get_int(4, "big", True)
+
+#: getInt64be :: Get Int64
+getInt64be: Get[int] = _get_int(8, "big", True)
+
+#: getFloatbe :: Get Float
+getFloatbe: Get[float] = _get_float(">f", 4)
+
+#: getDoublebe :: Get Double
+getDoublebe: Get[float] = _get_float(">d", 8)
+
+#: getWord16le :: Get Word16
+getWord16le: Get[int] = _get_int(2, "little", False)
+
+#: getWord32le :: Get Word32
+getWord32le: Get[int] = _get_int(4, "little", False)
+
+#: getWord64le :: Get Word64
+getWord64le: Get[int] = _get_int(8, "little", False)
+
+#: getInt16le :: Get Int16
+getInt16le: Get[int] = _get_int(2, "little", True)
+
+#: getInt32le :: Get Int32
+getInt32le: Get[int] = _get_int(4, "little", True)
+
+#: getInt64le :: Get Int64
+getInt64le: Get[int] = _get_int(8, "little", True)
+
+#: getFloatle :: Get Float
+getFloatle: Get[float] = _get_float("<f", 4)
+
+#: getDoublele :: Get Double
+getDoublele: Get[float] = _get_float("<d", 8)
+
+#: getWord16host :: Get Word16
+getWord16host: Get[int] = _get_int(2, _sys.byteorder, False)
+
+#: getWord32host :: Get Word32
+getWord32host: Get[int] = _get_int(4, _sys.byteorder, False)
+
+#: getWord64host :: Get Word64
+getWord64host: Get[int] = _get_int(8, _sys.byteorder, False)
+
+#: getInt16host :: Get Int16
+getInt16host: Get[int] = _get_int(2, _sys.byteorder, True)
+
+#: getInt32host :: Get Int32
+getInt32host: Get[int] = _get_int(4, _sys.byteorder, True)
+
+#: getInt64host :: Get Int64
+getInt64host: Get[int] = _get_int(8, _sys.byteorder, True)
+
+#: getFloathost :: Get Float
+getFloathost: Get[float] = _get_float("=f", 4)
+
+#: getDoublehost :: Get Double
+getDoublehost: Get[float] = _get_float("=d", 8)
+
+getWordhost = getWord64host
+getInthost = getInt64host
+
+
+__all__ = [
+    "Get",
+    "asGet",
+    "runGet",
+    "runGetOrFail",
+    "ByteOffset",
+    "Decoder",
+    "Fail",
+    "Partial",
+    "Done",
+    "runGetIncremental",
+    "pushChunk",
+    "pushChunks",
+    "pushEndOfInput",
+    "runGetState",
+    "skip",
+    "isEmpty",
+    "bytesRead",
+    "isolate",
+    "lookAhead",
+    "lookAheadM",
+    "lookAheadE",
+    "label",
+    "getByteString",
+    "getLazyByteString",
+    "getLazyByteStringNul",
+    "getRemainingLazyByteString",
+    "getBytes",
+    "remaining",
+    "getWord8",
+    "getInt8",
+    "getWordhost",
+    "getInthost",
+    "getWord16be",
+    "getWord32be",
+    "getWord64be",
+    "getInt16be",
+    "getInt32be",
+    "getInt64be",
+    "getFloatbe",
+    "getDoublebe",
+    "getWord16le",
+    "getWord32le",
+    "getWord64le",
+    "getInt16le",
+    "getInt32le",
+    "getInt64le",
+    "getFloatle",
+    "getDoublele",
+    "getWord16host",
+    "getWord32host",
+    "getWord64host",
+    "getInt16host",
+    "getInt32host",
+    "getInt64host",
+    "getFloathost",
+    "getDoublehost",
+]

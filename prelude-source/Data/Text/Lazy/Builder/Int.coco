@@ -1,0 +1,27 @@
+"""
+Data.Text.Lazy.Builder.Int: integers as text, for a Builder.
+"""
+
+from prelude.base.types import error
+from prelude.Data.Text.Lazy.Builder import Builder
+
+
+def decimal(n: int) -> Builder =
+    """
+    decimal :: Integral a => a -> Builder
+    """
+    Builder(str(int(n)))
+
+
+def hexadecimal(n: int) -> Builder =
+    """
+    hexadecimal :: Integral a => a -> Builder
+    -- in lowercase; n can't be negative
+    """
+    Builder(f"{n:x}") if n >= 0 else error("Data.Text.Lazy.Builder.Int.hexadecimal: applied to negative number")
+
+
+__all__ = [
+    "decimal",
+    "hexadecimal",
+]
