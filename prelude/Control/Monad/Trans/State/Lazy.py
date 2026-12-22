@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb3c57b0
+# __coconut_hash__ = 0x24b4fb68
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../../prelude-source/Control/Monad/Trans/State/Lazy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Control.Monad.Trans.State.Lazy: the same as Control.Monad.Trans.State, since Python is strict.
+Control.Monad.Trans.State.Lazy: the same as Control.Monad.Trans.State,
+since Python is strict.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -80,5 +81,14 @@ else:
 
 
 
-from prelude.Control.Monad.Trans.State import *  # NOQA (re-exported)  #5 (line in Coconut source)
-from prelude.Control.Monad.Trans.State import __all__  # NOQA (re-exported)  #6 (line in Coconut source)
+import prelude.Control.Monad.Trans.State as _State  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.State import *  # NOQA (re-exported)  #7 (line in Coconut source)
+
+#: strictToLazyStateT :: Functor m => Strict.StateT s m a -> StateT s m a
+strictToLazyStateT = ident  #10 (line in Coconut source)
+#: lazyToStrictStateT :: Functor m => StateT s m a -> Strict.StateT s m a
+lazyToStrictStateT = ident  #12 (line in Coconut source)
+
+
+__all__ = ["strictToLazyStateT", "lazyToStrictStateT"]  #15 (line in Coconut source)
+__all__.extend(_State.__all__)  # NOQA (re-exported; pyright reads this form)  #19 (line in Coconut source)

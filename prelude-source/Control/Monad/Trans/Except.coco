@@ -5,9 +5,11 @@ exceptions (Left) to an inner monad.
 
 import typing as T
 
-from prelude.base.types import Either, Left, Right
+from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
 from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, Pure
 from prelude.base.trampoline import Bind
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_listen, _lift_pass
 
 
 data ExceptT(action) from Monadic[T.Any]:
@@ -41,26 +43,18 @@ data ExceptT(action) from Monadic[T.Any]:
 
     def __catchError__(self, handler: T.Any) -> ExceptT = catchE(self, handler)
 
-    def __local__(self, func: T.Any) -> ExceptT =
-        from prelude.Control.Monad.Reader.Class import local
-        ExceptT(local(func, runExceptT(self)))
+    @staticmethod
+    def __controlT__(func: T.Any) -> ExceptT = ExceptT(func(runExceptT))
 
-    def __listen__(self) -> ExceptT =
-        from prelude.Control.Monad.Writer.Class import listen
-        ExceptT(fmap((def ((ea, w)) => fmap(a => (a, w), ea)), listen(runExceptT(self))))
-
-    def __pass__(self) -> ExceptT =
-        from prelude.Control.Monad.Writer.Class import pass_
-        ExceptT(pass_(fmap(_pass_either, runExceptT(self))))
+    @staticmethod
+    def __resultT__(state: Either[T.Any, T.Any]) -> Maybe[T.Any] = (
+        Just(state.x) if state `isinstance` Right else nothing
+    )
 
     def __repr__(self) -> str = "<ExceptT>"
 
 
 _nullExceptT: ExceptT = ExceptT(pure(Right(None)))
-
-
-def _pass_either(ea: Either[T.Any, T.Any]) -> (Either[T.Any, T.Any]; T.Any -> T.Any) =
-    (Right(ea.x[0]), ea.x[1]) if ea `isinstance` Right else (ea, ident)
 
 
 def asExceptT(m: T.Any) -> ExceptT =
@@ -150,6 +144,54 @@ def mapExceptT(func: T.Any -> T.Any, m: T.Any) -> ExceptT =
     ExceptT(func(runExceptT(m)))
 
 
+def onE(m: T.Any, handler: T.Any) -> ExceptT =
+    """
+    onE :: Monad m => ExceptT e m a -> ExceptT e m b -> ExceptT e m a
+    -- runs handler, and then fails with m's error (or handler's, if it has
+    --  one), if m fails
+    """
+    catchE(m, err => asExceptT(handler).__bind__(_ => throwE(err)))
+
+
+# Except e = ExceptT e Identity:
+
+Except = ExceptT
+
+
+def runExcept(m: T.Any) -> Either[T.Any, T.Any] =
+    """
+    runExcept :: Except e a -> Either e a
+    """
+    runIdentity(runExceptT(m))
+
+
+def mapExcept(func: Either[T.Any, T.Any] -> Either[T.Any, T.Any], m: T.Any) -> ExceptT =
+    """
+    mapExcept :: (Either e a -> Either e' b) -> Except e a -> Except e' b
+    """
+    mapExceptT(runIdentity ..> func ..> pure, m)
+
+
+def withExcept(func: T.Any -> T.Any, m: T.Any) -> ExceptT =
+    """
+    withExcept :: (e -> e') -> Except e a -> Except e' a
+    """
+    withExceptT(func, m)
+
+
+# Lifting other operations (see Control.Monad.Signatures for their types):
+
+#: liftCallCC :: CallCC m a' b' -> CallCC (ExceptT m) a b
+#: -- where a' is what the inner monad returns for an a
+liftCallCC = _lift_callCC$(ExceptT)
+
+#: liftListen :: Monad m => Listen w m a' -> Listen w (ExceptT m) a
+liftListen = _lift_listen$(ExceptT)
+
+#: liftPass :: Monad m => Pass w m a' -> Pass w (ExceptT m) a
+liftPass = _lift_pass$(ExceptT)
+
+
 __all__ = [
     "ExceptT",
     "asExceptT",
@@ -162,4 +204,12 @@ __all__ = [
     "finallyE",
     "withExceptT",
     "mapExceptT",
+    "onE",
+    "Except",
+    "runExcept",
+    "mapExcept",
+    "withExcept",
+    "liftCallCC",
+    "liftListen",
+    "liftPass",
 ]

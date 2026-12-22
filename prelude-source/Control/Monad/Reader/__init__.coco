@@ -95,6 +95,13 @@ def local[R, A](func: R -> R, m: Reader[R, A]) -> Reader[R, A] =
 withReader = local
 
 
+def mapReader[R, A, B](func: A -> B, m: Reader[R, A]) -> Reader[R, B] =
+    """
+    mapReader :: (a -> b) -> Reader r a -> Reader r b
+    """
+    m.__fmap__(func)
+
+
 __all__ = [
     "Reader",
     "asReader",
@@ -108,4 +115,5 @@ __all__ = [
     "runReaderT",
     "mapReaderT",
     "withReaderT",
+    "mapReader",
 ]

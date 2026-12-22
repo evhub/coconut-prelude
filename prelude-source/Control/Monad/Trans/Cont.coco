@@ -10,6 +10,7 @@ import typing as T
 
 from prelude.base.classes import Monadic, pure, bind, liftIO, asTypeOf, Pure
 from prelude.base.trampoline import Bind
+from prelude.Control.Monad.Reader.Class import ask, local
 
 
 data ContT(action) from Monadic[T.Any]:
@@ -27,10 +28,15 @@ data ContT(action) from Monadic[T.Any]:
     def __bind__(self, func: T.Any) -> ContT = ContT(Bind(self, func))
 
     @staticmethod
-    def __lift__(m: T.Any) -> ContT = ContT(k => m `bind` k)
+    def __lift__(m: T.Any) -> ContT = ContT(_Lifted(m))
 
     @staticmethod
     def __liftIO__(io: T.Any) -> ContT = ContT.__lift__(liftIO(io))
+
+    @staticmethod
+    def __callCC__(func: T.Any) -> ContT = callCC(func)
+
+    def __local__(self, func: T.Any) -> ContT = liftLocal(ask, local, func, self)
 
     def __repr__(self) -> str = "<ContT>"
 
@@ -69,12 +75,38 @@ data _Final(func):
     def __call__(self, a: T.Any) -> T.Any = self.func(a)
 
 
+# What a ContT can hold instead of a function, for _run to interpret (since
+#  what a function calls can't be a tail call of _run's):
+
+
+data _Lifted(m):
+    """An action in the inner monad."""
+
+
+data _CallCC(func):
+    """callCC(func)."""
+
+
+data _Escape(cont, a):
+    """Runs the rest of the computation from a callCC, ignoring what comes next."""
+
+
 def _run(m: ContT, k: T.Any) -> T.Any:
-    match Bind(inner, func) in m.action:
-        return _run(asContT(inner), _Then(func, k))
-    match Pure(a) in m.action:
-        return k.apply(a)
-    return m.action(k)
+    match m.action:
+        case Bind(inner, func):
+            return _run(asContT(inner), _Then(func, k))
+        case Pure(a):
+            return k.apply(a)
+        case _Lifted(Pure(b)):
+            return k.apply(b)
+        case _Lifted(action):
+            return action `bind` k
+        case _CallCC(body):
+            return _run(asContT(body(x => ContT(_Escape(k, x)))), k)
+        case _Escape(cont, c):
+            return cont.apply(c)
+        case run:
+            return run(k)
 
 
 def _as_cont(k: T.Any) -> T.Any =
@@ -142,7 +174,7 @@ def callCC(func: (T.Any -> ContT) -> T.Any) -> ContT =
     -- call with current continuation: func gets an escape function, and
     --  calling escape(x) makes the whole callCC(...) return x at once
     """
-    ContT(k => runContT(func(a => ContT(_ => k(a))), k))
+    ContT(_CallCC(func))
 
 
 def resetT(m: T.Any) -> ContT =
@@ -177,6 +209,17 @@ def shift(func: (T.Any -> T.Any) -> T.Any) -> ContT =
     ContT(k => evalCont(func(k)))
 
 
+def liftLocal(
+    asking: T.Any, locally: (T.Any -> T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, m: T.Any
+) -> ContT =
+    """
+    liftLocal :: Monad m => m r' -> ((r' -> r') -> m r -> m r) -> (r' -> r') -> ContT r m a -> ContT r m a
+    -- runs m in the changed environment, but its continuation in the
+    --  original one
+    """
+    ContT(k => asking `bind` (r => locally(func, runContT(m, a => locally(const(r), k(a))))))
+
+
 __all__ = [
     "ContT",
     "Cont",
@@ -195,4 +238,5 @@ __all__ = [
     "shiftT",
     "reset",
     "shift",
+    "liftLocal",
 ]

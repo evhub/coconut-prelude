@@ -3,50 +3,37 @@ Control.Monad.RWS: the RWS monad, combining Reader, Writer, and State
 (RWST over Identity). Long chains of binds run in constant stack space.
 """
 
-import typing as T
-
-from prelude.base.classes import asTypeOf
-from prelude.Data.Functor.Identity import Identity
-from prelude.Control.Monad.Trans.RWS import (
+from prelude.Control.Monad.Trans.RWS import (  # NOQA (re-exported)
+    RWS,
     RWST,
+    runRWS,
+    evalRWS,
+    execRWS,
+    mapRWS,
+    withRWS,
     runRWST,
+    evalRWST,
+    execRWST,
+    mapRWST,
+    withRWST,
+    rwsT,
     rws,
+    reader,
     ask,
     asks,
     local,
+    writer,
     tell,
     listen,
+    listens,
+    pass_,
     censor,
     get,
     put,
     modify,
     gets,
     state,
-)  # NOQA (re-exported)
-
-
-RWS = RWST
-
-
-def runRWS(m: T.Any, r: T.Any, s: T.Any) -> (T.Any; T.Any; T.Any) =
-    """
-    runRWS :: Monoid w => RWS r w s a -> r -> s -> (a, s, w)
-    """
-    (runRWST(m, r, s) `asTypeOf` Identity(None)).runIdentity
-
-
-def evalRWS(m: T.Any, r: T.Any, s: T.Any) -> (T.Any; T.Any) =
-    """
-    evalRWS :: Monoid w => RWS r w s a -> r -> s -> (a, w)
-    """
-    runRWS(m, r, s) |> (def ((a, _, w)) => (a, w))
-
-
-def execRWS(m: T.Any, r: T.Any, s: T.Any) -> (T.Any; T.Any) =
-    """
-    execRWS :: Monoid w => RWS r w s a -> r -> s -> (s, w)
-    """
-    runRWS(m, r, s) |> (def ((_, s2, w)) => (s2, w))
+)
 
 
 __all__ = [
@@ -55,12 +42,24 @@ __all__ = [
     "runRWS",
     "evalRWS",
     "execRWS",
+    "mapRWS",
+    "withRWS",
+    "runRWST",
+    "evalRWST",
+    "execRWST",
+    "mapRWST",
+    "withRWST",
+    "rwsT",
     "rws",
+    "reader",
     "ask",
     "asks",
     "local",
+    "writer",
     "tell",
     "listen",
+    "listens",
+    "pass_",
     "censor",
     "get",
     "put",

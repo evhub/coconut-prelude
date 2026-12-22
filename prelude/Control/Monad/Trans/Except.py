@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x47348702
+# __coconut_hash__ = 0xe7c89c53
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Except.coco by the Coconut compiler; edit that file rather than this one.
@@ -89,6 +89,9 @@ else:  #6 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
 
+from prelude.base.types import Maybe  #8 (line in Coconut source)
+from prelude.base.types import Just  #8 (line in Coconut source)
+from prelude.base.types import nothing  #8 (line in Coconut source)
 from prelude.base.types import Either  #8 (line in Coconut source)
 from prelude.base.types import Left  #8 (line in Coconut source)
 from prelude.base.types import Right  #8 (line in Coconut source)
@@ -100,333 +103,356 @@ from prelude.base.classes import liftIO  #9 (line in Coconut source)
 from prelude.base.classes import asTypeOf  #9 (line in Coconut source)
 from prelude.base.classes import Pure  #9 (line in Coconut source)
 from prelude.base.trampoline import Bind  #10 (line in Coconut source)
+from prelude.Data.Functor.Identity import runIdentity  #11 (line in Coconut source)
+from prelude.Control.Monad.Trans.Control import _lift_callCC  #12 (line in Coconut source)
+from prelude.Control.Monad.Trans.Control import _lift_listen  #12 (line in Coconut source)
+from prelude.Control.Monad.Trans.Control import _lift_pass  #12 (line in Coconut source)
 
 
-class ExceptT(_coconut.collections.namedtuple("ExceptT", ('action',)), Monadic[T.Any]):  #13 (line in Coconut source)
+class ExceptT(_coconut.collections.namedtuple("ExceptT", ('action',)), Monadic[T.Any]):  #15 (line in Coconut source)
     """
     newtype ExceptT e m a = ExceptT (m (Either e a))
     -- ExceptT(m) wraps an inner monadic Either; binds are run by a loop,
     --  so long chains of binds run in constant stack space when the inner
     --  monad is pure or stack-safe itself
-    """  #19 (line in Coconut source)
-    __slots__ = ()  #13 (line in Coconut source)
-    _coconut_is_data = True  #13 (line in Coconut source)
-    __match_args__ = ('action',)  #13 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #13 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #13 (line in Coconut source)
-    def __eq__(self, other):  #13 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #13 (line in Coconut source)
-    def __hash__(self):  #13 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #13 (line in Coconut source)
-    if not TYPE_CHECKING:  #13 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #13 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #13 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #13 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #13 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #13 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #13 (line in Coconut source)
+    """  #21 (line in Coconut source)
+    __slots__ = ()  #15 (line in Coconut source)
+    _coconut_is_data = True  #15 (line in Coconut source)
+    __match_args__ = ('action',)  #15 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #15 (line in Coconut source)
+    def __eq__(self, other):  #15 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #15 (line in Coconut source)
+    def __hash__(self):  #15 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #15 (line in Coconut source)
+    if not TYPE_CHECKING:  #15 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #15 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #15 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #15 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #15 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #15 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
-    @staticmethod  #20 (line in Coconut source)
-    def __pure__(x: T.Any) -> ExceptT:  #21 (line in Coconut source)
-        return ExceptT(pure(Right(x)))  #21 (line in Coconut source)
-
-
-    @_coconut_tco  #23 (line in Coconut source)
-    def __fmap__(self, func: T.Any) -> ExceptT:  #23 (line in Coconut source)
-        return _coconut_tail_call_of(self.__bind__)(lambda a: ExceptT(pure(Right(func(a)))))  #23 (line in Coconut source)
+    @staticmethod  #22 (line in Coconut source)
+    def __pure__(x: T.Any) -> ExceptT:  #23 (line in Coconut source)
+        return ExceptT(pure(Right(x)))  #23 (line in Coconut source)
 
 
-    def __bind__(self, func: T.Any) -> ExceptT:  #25 (line in Coconut source)
-        return ExceptT(Bind(self, func))  #25 (line in Coconut source)
+    @_coconut_tco  #25 (line in Coconut source)
+    def __fmap__(self, func: T.Any) -> ExceptT:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(self.__bind__)(lambda a: ExceptT(pure(Right(func(a)))))  #25 (line in Coconut source)
 
 
-    @staticmethod  #27 (line in Coconut source)
-    def __fail__(msg: str) -> ExceptT:  #28 (line in Coconut source)
-        return ExceptT(pure(Left(msg)))  #28 (line in Coconut source)
+    def __bind__(self, func: T.Any) -> ExceptT:  #27 (line in Coconut source)
+        return ExceptT(Bind(self, func))  #27 (line in Coconut source)
 
 
-    def __alt__(self, other: ExceptT) -> ExceptT:  #30 (line in Coconut source)
-        return ExceptT((bind)(runExceptT(self), (lambda ea: pure(ea) if (isinstance)(ea, Right) else runExceptT(other))))  #31 (line in Coconut source)
+    @staticmethod  #29 (line in Coconut source)
+    def __fail__(msg: str) -> ExceptT:  #30 (line in Coconut source)
+        return ExceptT(pure(Left(msg)))  #30 (line in Coconut source)
 
 
-    @staticmethod  #33 (line in Coconut source)
-    def __lift__(m: T.Any) -> ExceptT:  #34 (line in Coconut source)
-        return ExceptT(fmap(Right, m))  #34 (line in Coconut source)
+    def __alt__(self, other: ExceptT) -> ExceptT:  #32 (line in Coconut source)
+        return ExceptT((bind)(runExceptT(self), (lambda ea: pure(ea) if (isinstance)(ea, Right) else runExceptT(other))))  #33 (line in Coconut source)
 
 
-    @staticmethod  #36 (line in Coconut source)
-    @_coconut_tco  #37 (line in Coconut source)
-    def __liftIO__(io: T.Any) -> ExceptT:  #37 (line in Coconut source)
-        return _coconut_tail_call_of(ExceptT.__lift__)(liftIO(io))  #37 (line in Coconut source)
+    @staticmethod  #35 (line in Coconut source)
+    def __lift__(m: T.Any) -> ExceptT:  #36 (line in Coconut source)
+        return ExceptT(fmap(Right, m))  #36 (line in Coconut source)
 
 
-    @staticmethod  #39 (line in Coconut source)
-    @_coconut_tco  #40 (line in Coconut source)
-    def __throwError__(err: T.Any) -> ExceptT:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(throwE)(err)  #40 (line in Coconut source)
+    @staticmethod  #38 (line in Coconut source)
+    @_coconut_tco  #39 (line in Coconut source)
+    def __liftIO__(io: T.Any) -> ExceptT:  #39 (line in Coconut source)
+        return _coconut_tail_call_of(ExceptT.__lift__)(liftIO(io))  #39 (line in Coconut source)
 
 
+    @staticmethod  #41 (line in Coconut source)
     @_coconut_tco  #42 (line in Coconut source)
-    def __catchError__(self, handler: T.Any) -> ExceptT:  #42 (line in Coconut source)
-        return _coconut_tail_call_of(catchE)(self, handler)  #42 (line in Coconut source)
+    def __throwError__(err: T.Any) -> ExceptT:  #42 (line in Coconut source)
+        return _coconut_tail_call_of(throwE)(err)  #42 (line in Coconut source)
 
 
-    def __local__(self, func: T.Any) -> ExceptT:  #44 (line in Coconut source)
-        from prelude.Control.Monad.Reader.Class import local  #45 (line in Coconut source)
-        return ExceptT(local(func, runExceptT(self)))  #46 (line in Coconut source)
+    @_coconut_tco  #44 (line in Coconut source)
+    def __catchError__(self, handler: T.Any) -> ExceptT:  #44 (line in Coconut source)
+        return _coconut_tail_call_of(catchE)(self, handler)  #44 (line in Coconut source)
 
 
-    def __listen__(self) -> ExceptT:  #48 (line in Coconut source)
-        from prelude.Control.Monad.Writer.Class import listen  #49 (line in Coconut source)
-        if TYPE_CHECKING:  #50 (line in Coconut source)
-            _coconut_lambda_0 = (lambda _coconut_lambda_arg_0: ([(fmap(lambda a: (a, w), ea)) for [ea, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #50 (line in Coconut source)
-        else:  #50 (line in Coconut source)
-            @_coconut_tco  #50 (line in Coconut source)
-            @_coconut_match_params('1 _coconut_match_arg_0')  #50 (line in Coconut source)
-            def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #50 (line in Coconut source)
-                _coconut_match_check_0 = False  #50 (line in Coconut source)
-                _coconut_match_temp_0 = False  #50 (line in Coconut source)
-                _coconut_match_set_name_ea = _coconut_sentinel  #50 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_sentinel  #50 (line in Coconut source)
-                if TYPE_CHECKING:  #50 (line in Coconut source)
-                    ea = _coconut_sentinel  #50 (line in Coconut source)
-                    w = _coconut_sentinel  #50 (line in Coconut source)
-                _coconut_FunctionMatchError = _coconut_get_function_match_error()  #50 (line in Coconut source)
-                if _coconut_match_first_arg is not _coconut_sentinel:  #50 (line in Coconut source)
-                    _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #50 (line in Coconut source)
-                _coconut_match_args_len = _coconut.len(_coconut_match_args)  #50 (line in Coconut source)
-                if _coconut_match_args_len == 1:  #50 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0]  #50 (line in Coconut source)
-                    if ((_coconut.isinstance(_coconut_match_temp_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #50 (line in Coconut source)
-                        _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)  #50 (line in Coconut source)
-                        _coconut_match_set_name_ea = _coconut_match_temp_1[0]  #50 (line in Coconut source)
-                        _coconut_match_set_name_w = _coconut_match_temp_1[1]  #50 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #50 (line in Coconut source)
-                            _coconut_match_check_0 = True  #50 (line in Coconut source)
-                if _coconut_match_check_0:  #50 (line in Coconut source)
-                    if _coconut_match_set_name_ea is not _coconut_sentinel:  #50 (line in Coconut source)
-                        ea = _coconut_match_set_name_ea  #50 (line in Coconut source)
-                    if _coconut_match_set_name_w is not _coconut_sentinel:  #50 (line in Coconut source)
-                        w = _coconut_match_set_name_w  #50 (line in Coconut source)
-                if _coconut_match_check_0 and (_coconut_match_temp_0):  #50 (line in Coconut source)
-                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'ExceptT(fmap((def ((ea, w)) => fmap(a => (a, w), ea)), listen(runExceptT(self))))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #50 (line in Coconut source)
-                if _coconut_match_check_0 is False:  #50 (line in Coconut source)
-                    raise _coconut_FunctionMatchError('ExceptT(fmap((def ((ea, w)) => fmap(a => (a, w), ea)), listen(runExceptT(self))))', _coconut_match_args)  #50 (line in Coconut source)
-                return _coconut_tail_call_of(fmap)(lambda a: (a, w), ea)  #50 (line in Coconut source)
-
-        return ExceptT(fmap((((lambda _coconut_lambda_arg_0: ([(fmap(lambda a: (a, w), ea)) for [ea, w] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), listen(runExceptT(self))))  #50 (line in Coconut source)
+    @staticmethod  #46 (line in Coconut source)
+    def __controlT__(func: T.Any) -> ExceptT:  #47 (line in Coconut source)
+        return ExceptT(func(runExceptT))  #47 (line in Coconut source)
 
 
-    def __pass__(self) -> ExceptT:  #52 (line in Coconut source)
-        from prelude.Control.Monad.Writer.Class import pass_  #53 (line in Coconut source)
-        return ExceptT(pass_(fmap(_pass_either, runExceptT(self))))  #54 (line in Coconut source)
+    @staticmethod  #49 (line in Coconut source)
+    @_coconut_tco  #50 (line in Coconut source)
+    def __resultT__(state: Either[T.Any, T.Any]) -> Maybe[T.Any]:  #50 (line in Coconut source)
+        if (isinstance)(state, Right):  #50 (line in Coconut source)
+            return _coconut_tail_call_of(Just)(state.x)  #50 (line in Coconut source)
+        return nothing  #50 (line in Coconut source)
 
 
-    def __repr__(self) -> str:  #56 (line in Coconut source)
-        return "<ExceptT>"  #56 (line in Coconut source)
+    def __repr__(self) -> str:  #54 (line in Coconut source)
+        return "<ExceptT>"  #54 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #54 (line in Coconut source)
 
-_nullExceptT: ExceptT = ExceptT(pure(Right(None)))  #59 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #59 (line in Coconut source)
-
-
-def _pass_either(ea: Either[T.Any, T.Any]) -> (_coconut.typing.Tuple[Either[T.Any, T.Any], _coconut.typing.Callable[[T.Any], T.Any]]):  #62 (line in Coconut source)
-    return (Right(ea.x[0]), ea.x[1]) if (isinstance)(ea, Right) else (ea, ident)  #63 (line in Coconut source)
+_nullExceptT: ExceptT = ExceptT(pure(Right(None)))  #57 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pass_either)  #62 (line in Coconut source)
-
-
-@_coconut_tco  #66 (line in Coconut source)
-def asExceptT(m: T.Any) -> ExceptT:  #66 (line in Coconut source)
+@_coconut_tco  #60 (line in Coconut source)
+def asExceptT(m: T.Any) -> ExceptT:  #60 (line in Coconut source)
     """
     asExceptT :: ExceptT e m a -> ExceptT e m a
     -- resolves placeholders like pure(x) and lift(m) to ExceptT
-    """  #70 (line in Coconut source)
-    return _coconut_tail_call_of((asTypeOf))(m, _nullExceptT)  #71 (line in Coconut source)
+    """  #64 (line in Coconut source)
+    return _coconut_tail_call_of((asTypeOf))(m, _nullExceptT)  #65 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(asExceptT)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(asExceptT)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #74 (line in Coconut source)
-def _continue(ea: Either[T.Any, T.Any], next_cont: T.Any, rest: T.Tuple[T.Any, ...]) -> T.Any:  #74 (line in Coconut source)
-    if (isinstance)(ea, Right):  #75 (line in Coconut source)
-        return _coconut_tail_call_of(_run)(asExceptT(next_cont(ea.x)), rest)  #75 (line in Coconut source)
-    return _coconut_tail_call_of(pure)(ea)  #75 (line in Coconut source)
+@_coconut_tco  #68 (line in Coconut source)
+def _continue(ea: Either[T.Any, T.Any], next_cont: T.Any, rest: T.Tuple[T.Any, ...]) -> T.Any:  #68 (line in Coconut source)
+    if (isinstance)(ea, Right):  #69 (line in Coconut source)
+        return _coconut_tail_call_of(_run)(asExceptT(next_cont(ea.x)), rest)  #69 (line in Coconut source)
+    return _coconut_tail_call_of(pure)(ea)  #69 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continue)  #74 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_continue)  #68 (line in Coconut source)
 
 
-@_coconut_tco  #78 (line in Coconut source)
-def _run(m: ExceptT, conts: T.Tuple[T.Any, ...]) -> T.Any:  #78 (line in Coconut source)
-    while True:  #78 (line in Coconut source)
-        _coconut_match_to_0 = m.action  #79 (line in Coconut source)
+@_coconut_tco  #72 (line in Coconut source)
+def _run(m: ExceptT, conts: T.Tuple[T.Any, ...]) -> T.Any:  #72 (line in Coconut source)
+    while True:  #72 (line in Coconut source)
+        _coconut_match_to_0 = m.action  #73 (line in Coconut source)
+        _coconut_match_check_0 = False  #73 (line in Coconut source)
+        _coconut_match_set_name_inner = _coconut_sentinel  #73 (line in Coconut source)
+        _coconut_match_set_name_cont = _coconut_sentinel  #73 (line in Coconut source)
+        if TYPE_CHECKING:  #73 (line in Coconut source)
+            inner = _coconut_sentinel  #73 (line in Coconut source)
+            cont = _coconut_sentinel  #73 (line in Coconut source)
+        if _coconut.isinstance(_coconut_match_to_0, Bind):  #73 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  #73 (line in Coconut source)
+            if _coconut_match_temp_0 is not None:  #73 (line in Coconut source)
+                _coconut_match_set_name_inner = _coconut_match_temp_0[0]  #73 (line in Coconut source)
+                _coconut_match_set_name_cont = _coconut_match_temp_0[1]  #73 (line in Coconut source)
+                _coconut_match_check_0 = True  #73 (line in Coconut source)
+        if _coconut_match_check_0:  #73 (line in Coconut source)
+            if _coconut_match_set_name_inner is not _coconut_sentinel:  #73 (line in Coconut source)
+                inner = _coconut_match_set_name_inner  #73 (line in Coconut source)
+            if _coconut_match_set_name_cont is not _coconut_sentinel:  #73 (line in Coconut source)
+                cont = _coconut_match_set_name_cont  #73 (line in Coconut source)
+        if _coconut_match_check_0:  #73 (line in Coconut source)
+            try:  #74 (line in Coconut source)
+                _coconut_tre_check_0 = _run is _coconut_recursive_func_0  #74 (line in Coconut source)
+            except _coconut.NameError:  #74 (line in Coconut source)
+                _coconut_tre_check_0 = False  #74 (line in Coconut source)
+            if _coconut_tre_check_0:  #74 (line in Coconut source)
+                (m, conts,) = (asExceptT(inner), (cont, conts),)  #74 (line in Coconut source)
+                continue  #74 (line in Coconut source)
+            else:  #74 (line in Coconut source)
+                return _coconut_tail_call_of(_run)(asExceptT(inner), (cont, conts))  #74 (line in Coconut source)
+
+        result = m.action  #75 (line in Coconut source)
+        if not conts:  #76 (line in Coconut source)
+            return result  #77 (line in Coconut source)
+        next_cont, rest = conts  #78 (line in Coconut source)
+        _coconut_match_to_1 = result  #79 (line in Coconut source)
         _coconut_match_check_1 = False  #79 (line in Coconut source)
-        _coconut_match_set_name_inner = _coconut_sentinel  #79 (line in Coconut source)
-        _coconut_match_set_name_cont = _coconut_sentinel  #79 (line in Coconut source)
+        _coconut_match_set_name_a = _coconut_sentinel  #79 (line in Coconut source)
         if TYPE_CHECKING:  #79 (line in Coconut source)
-            inner = _coconut_sentinel  #79 (line in Coconut source)
-            cont = _coconut_sentinel  #79 (line in Coconut source)
-        if _coconut.isinstance(_coconut_match_to_0, Bind):  #79 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  #79 (line in Coconut source)
-            if _coconut_match_temp_2 is not None:  #79 (line in Coconut source)
-                _coconut_match_set_name_inner = _coconut_match_temp_2[0]  #79 (line in Coconut source)
-                _coconut_match_set_name_cont = _coconut_match_temp_2[1]  #79 (line in Coconut source)
-                _coconut_match_check_1 = True  #79 (line in Coconut source)
+            a = _coconut_sentinel  #79 (line in Coconut source)
+        if _coconut.isinstance(_coconut_match_to_1, Pure):  #79 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Pure, 'Pure', 1)  #79 (line in Coconut source)
+            if _coconut_match_temp_1 is not None:  #79 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_temp_1[0]  #79 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Right):  #79 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  #79 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #79 (line in Coconut source)
+                        _coconut_match_set_name_a = _coconut_match_temp_3[0]  #79 (line in Coconut source)
+                        _coconut_match_check_1 = True  #79 (line in Coconut source)
         if _coconut_match_check_1:  #79 (line in Coconut source)
-            if _coconut_match_set_name_inner is not _coconut_sentinel:  #79 (line in Coconut source)
-                inner = _coconut_match_set_name_inner  #79 (line in Coconut source)
-            if _coconut_match_set_name_cont is not _coconut_sentinel:  #79 (line in Coconut source)
-                cont = _coconut_match_set_name_cont  #79 (line in Coconut source)
+            if _coconut_match_set_name_a is not _coconut_sentinel:  #79 (line in Coconut source)
+                a = _coconut_match_set_name_a  #79 (line in Coconut source)
         if _coconut_match_check_1:  #79 (line in Coconut source)
             try:  #80 (line in Coconut source)
                 _coconut_tre_check_0 = _run is _coconut_recursive_func_0  #80 (line in Coconut source)
             except _coconut.NameError:  #80 (line in Coconut source)
                 _coconut_tre_check_0 = False  #80 (line in Coconut source)
             if _coconut_tre_check_0:  #80 (line in Coconut source)
-                (m, conts,) = (asExceptT(inner), (cont, conts),)  #80 (line in Coconut source)
+                (m, conts,) = (asExceptT(next_cont(a)), rest,)  #80 (line in Coconut source)
                 continue  #80 (line in Coconut source)
             else:  #80 (line in Coconut source)
-                return _coconut_tail_call_of(_run)(asExceptT(inner), (cont, conts))  #80 (line in Coconut source)
+                return _coconut_tail_call_of(_run)(asExceptT(next_cont(a)), rest)  #80 (line in Coconut source)
 
-        result = m.action  #81 (line in Coconut source)
-        if not conts:  #82 (line in Coconut source)
-            return result  #83 (line in Coconut source)
-        next_cont, rest = conts  #84 (line in Coconut source)
-        _coconut_match_to_1 = result  #85 (line in Coconut source)
-        _coconut_match_check_2 = False  #85 (line in Coconut source)
-        _coconut_match_set_name_a = _coconut_sentinel  #85 (line in Coconut source)
-        if TYPE_CHECKING:  #85 (line in Coconut source)
-            a = _coconut_sentinel  #85 (line in Coconut source)
-        if _coconut.isinstance(_coconut_match_to_1, Pure):  #85 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_to_1, Pure, 'Pure', 1)  #85 (line in Coconut source)
-            if _coconut_match_temp_3 is not None:  #85 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_temp_3[0]  #85 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, Right):  #85 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Right, 'Right', 1)  #85 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #85 (line in Coconut source)
-                        _coconut_match_set_name_a = _coconut_match_temp_5[0]  #85 (line in Coconut source)
-                        _coconut_match_check_2 = True  #85 (line in Coconut source)
-        if _coconut_match_check_2:  #85 (line in Coconut source)
-            if _coconut_match_set_name_a is not _coconut_sentinel:  #85 (line in Coconut source)
-                a = _coconut_match_set_name_a  #85 (line in Coconut source)
-        if _coconut_match_check_2:  #85 (line in Coconut source)
-            try:  #86 (line in Coconut source)
-                _coconut_tre_check_0 = _run is _coconut_recursive_func_0  #86 (line in Coconut source)
-            except _coconut.NameError:  #86 (line in Coconut source)
-                _coconut_tre_check_0 = False  #86 (line in Coconut source)
-            if _coconut_tre_check_0:  #86 (line in Coconut source)
-                (m, conts,) = (asExceptT(next_cont(a)), rest,)  #86 (line in Coconut source)
-                continue  #86 (line in Coconut source)
-            else:  #86 (line in Coconut source)
-                return _coconut_tail_call_of(_run)(asExceptT(next_cont(a)), rest)  #86 (line in Coconut source)
-
-        return _coconut_tail_call_of((bind))(result, (lambda ea: _continue(ea, next_cont, rest)))  #87 (line in Coconut source)
-        return None  #78 (line in Coconut source)
+        return _coconut_tail_call_of((bind))(result, (lambda ea: _continue(ea, next_cont, rest)))  #81 (line in Coconut source)
+        return None  #72 (line in Coconut source)
 
 
-_coconut_recursive_func_0 = _run  #78 (line in Coconut source)
+_coconut_recursive_func_0 = _run  #72 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #78 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #72 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def runExceptT(m: T.Any) -> T.Any:  #90 (line in Coconut source)
+@_coconut_tco  #84 (line in Coconut source)
+def runExceptT(m: T.Any) -> T.Any:  #84 (line in Coconut source)
     """
     runExceptT :: ExceptT e m a -> m (Either e a)
-    """  #93 (line in Coconut source)
-    return _coconut_tail_call_of(_run)(asExceptT(m), ())  #94 (line in Coconut source)
+    """  #87 (line in Coconut source)
+    return _coconut_tail_call_of(_run)(asExceptT(m), ())  #88 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runExceptT)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runExceptT)  #84 (line in Coconut source)
 
 
-def except_(e: Either[T.Any, T.Any]) -> ExceptT:  #97 (line in Coconut source)
+def except_(e: Either[T.Any, T.Any]) -> ExceptT:  #91 (line in Coconut source)
     """
     except :: Monad m => Either e a -> ExceptT e m a
-    """  #100 (line in Coconut source)
-    return ExceptT(pure(e))  #101 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return ExceptT(pure(e))  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(except_)  #97 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(except_)  #91 (line in Coconut source)
 
 
-def throwE(err: T.Any) -> ExceptT:  #104 (line in Coconut source)
+def throwE(err: T.Any) -> ExceptT:  #98 (line in Coconut source)
     """
     throwE :: Monad m => e -> ExceptT e m a
-    """  #107 (line in Coconut source)
-    return ExceptT(pure(Left(err)))  #108 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    return ExceptT(pure(Left(err)))  #102 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwE)  #104 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(throwE)  #98 (line in Coconut source)
 
 
-def catchE(m: T.Any, handler: _coconut.typing.Callable[[T.Any], T.Any]) -> ExceptT:  #111 (line in Coconut source)
+def catchE(m: T.Any, handler: _coconut.typing.Callable[[T.Any], T.Any]) -> ExceptT:  #105 (line in Coconut source)
     """
     catchE :: Monad m => ExceptT e m a -> (e -> ExceptT e' m a) -> ExceptT e' m a
-    """  #114 (line in Coconut source)
-    return ExceptT((bind)(runExceptT(m), (lambda ea: runExceptT(handler(ea.x)) if (isinstance)(ea, Left) else pure(ea))))  #115 (line in Coconut source)
+    """  #108 (line in Coconut source)
+    return ExceptT((bind)(runExceptT(m), (lambda ea: runExceptT(handler(ea.x)) if (isinstance)(ea, Left) else pure(ea))))  #109 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchE)  #111 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(catchE)  #105 (line in Coconut source)
 
 
-@_coconut_tco  #118 (line in Coconut source)
-def handleE(handler: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> ExceptT:  #118 (line in Coconut source)
+@_coconut_tco  #112 (line in Coconut source)
+def handleE(handler: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> ExceptT:  #112 (line in Coconut source)
     """
     handleE :: Monad m => (e -> ExceptT e' m a) -> ExceptT e m a -> ExceptT e' m a
-    """  #121 (line in Coconut source)
-    return _coconut_tail_call_of(catchE)(m, handler)  #122 (line in Coconut source)
+    """  #115 (line in Coconut source)
+    return _coconut_tail_call_of(catchE)(m, handler)  #116 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleE)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(handleE)  #112 (line in Coconut source)
 
 
-def tryE(m: T.Any) -> ExceptT:  #125 (line in Coconut source)
+def tryE(m: T.Any) -> ExceptT:  #119 (line in Coconut source)
     """
     tryE :: Monad m => ExceptT e m a -> ExceptT e m (Either e a)
-    """  #128 (line in Coconut source)
-    return ExceptT(fmap(Right, runExceptT(m)))  #129 (line in Coconut source)
+    """  #122 (line in Coconut source)
+    return ExceptT(fmap(Right, runExceptT(m)))  #123 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryE)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tryE)  #119 (line in Coconut source)
 
 
-def finallyE(m: T.Any, closer: T.Any) -> ExceptT:  #132 (line in Coconut source)
+def finallyE(m: T.Any, closer: T.Any) -> ExceptT:  #126 (line in Coconut source)
     """
     finallyE :: Monad m => ExceptT e m a -> ExceptT e m () -> ExceptT e m a
-    """  #135 (line in Coconut source)
-    return ExceptT((bind)(runExceptT(m), (lambda ea: (bind)(runExceptT(closer), (lambda eb: pure(ea if (isinstance)(eb, Right) else eb))))))  #136 (line in Coconut source)
+    """  #129 (line in Coconut source)
+    return ExceptT((bind)(runExceptT(m), (lambda ea: (bind)(runExceptT(closer), (lambda eb: pure(ea if (isinstance)(eb, Right) else eb))))))  #130 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(finallyE)  #132 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(finallyE)  #126 (line in Coconut source)
 
 
-def withExceptT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> ExceptT:  #139 (line in Coconut source)
+def withExceptT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> ExceptT:  #133 (line in Coconut source)
     """
     withExceptT :: Functor m => (e -> e') -> ExceptT e m a -> ExceptT e' m a
-    """  #142 (line in Coconut source)
-    return ExceptT(fmap(lambda ea: Left(func(ea.x)) if (isinstance)(ea, Left) else ea, runExceptT(m)))  #143 (line in Coconut source)
+    """  #136 (line in Coconut source)
+    return ExceptT(fmap(lambda ea: Left(func(ea.x)) if (isinstance)(ea, Left) else ea, runExceptT(m)))  #137 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(withExceptT)  #139 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withExceptT)  #133 (line in Coconut source)
 
 
-def mapExceptT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> ExceptT:  #146 (line in Coconut source)
+def mapExceptT(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> ExceptT:  #140 (line in Coconut source)
     """
     mapExceptT :: (m (Either e a) -> n (Either e' b)) -> ExceptT e m a -> ExceptT e' n b
-    """  #149 (line in Coconut source)
-    return ExceptT(func(runExceptT(m)))  #150 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return ExceptT(func(runExceptT(m)))  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapExceptT)  #146 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapExceptT)  #140 (line in Coconut source)
 
 
-__all__ = ["ExceptT", "asExceptT", "runExceptT", "except_", "throwE", "catchE", "handleE", "tryE", "finallyE", "withExceptT", "mapExceptT"]  #153 (line in Coconut source)
+@_coconut_tco  #147 (line in Coconut source)
+def onE(m: T.Any, handler: T.Any) -> ExceptT:  #147 (line in Coconut source)
+    """
+    onE :: Monad m => ExceptT e m a -> ExceptT e m b -> ExceptT e m a
+    -- runs handler, and then fails with m's error (or handler's, if it has
+    --  one), if m fails
+    """  #152 (line in Coconut source)
+    return _coconut_tail_call_of(catchE)(m, lambda err: asExceptT(handler).__bind__(lambda _: throwE(err)))  #153 (line in Coconut source)
+
+
+# Except e = ExceptT e Identity:
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(onE)  #147 (line in Coconut source)
+
+
+Except = ExceptT  #158 (line in Coconut source)
+
+
+@_coconut_tco  #161 (line in Coconut source)
+def runExcept(m: T.Any) -> Either[T.Any, T.Any]:  #161 (line in Coconut source)
+    """
+    runExcept :: Except e a -> Either e a
+    """  #164 (line in Coconut source)
+    return _coconut_tail_call_of(runIdentity)(runExceptT(m))  #165 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runExcept)  #161 (line in Coconut source)
+
+
+@_coconut_tco  #168 (line in Coconut source)
+def mapExcept(func: _coconut.typing.Callable[[Either[T.Any, T.Any]], Either[T.Any, T.Any]], m: T.Any) -> ExceptT:  #168 (line in Coconut source)
+    """
+    mapExcept :: (Either e a -> Either e' b) -> Except e a -> Except e' b
+    """  #171 (line in Coconut source)
+    return _coconut_tail_call_of(mapExceptT)(_coconut_base_compose(runIdentity, (func, 0, False), (pure, 0, False)), m)  #172 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapExcept)  #168 (line in Coconut source)
+
+
+@_coconut_tco  #175 (line in Coconut source)
+def withExcept(func: _coconut.typing.Callable[[T.Any], T.Any], m: T.Any) -> ExceptT:  #175 (line in Coconut source)
+    """
+    withExcept :: (e -> e') -> Except e a -> Except e' a
+    """  #178 (line in Coconut source)
+    return _coconut_tail_call_of(withExceptT)(func, m)  #179 (line in Coconut source)
+
+
+# Lifting other operations (see Control.Monad.Signatures for their types):
+
+#: liftCallCC :: CallCC m a' b' -> CallCC (ExceptT m) a b
+#: -- where a' is what the inner monad returns for an a
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(withExcept)  #175 (line in Coconut source)
+
+
+liftCallCC = _coconut_partial(_lift_callCC, ExceptT)  #186 (line in Coconut source)
+
+#: liftListen :: Monad m => Listen w m a' -> Listen w (ExceptT m) a
+liftListen = _coconut_partial(_lift_listen, ExceptT)  #189 (line in Coconut source)
+
+#: liftPass :: Monad m => Pass w m a' -> Pass w (ExceptT m) a
+liftPass = _coconut_partial(_lift_pass, ExceptT)  #192 (line in Coconut source)
+
+
+__all__ = ["ExceptT", "asExceptT", "runExceptT", "except_", "throwE", "catchE", "handleE", "tryE", "finallyE", "withExceptT", "mapExceptT", "onE", "Except", "runExcept", "mapExcept", "withExcept", "liftCallCC", "liftListen", "liftPass"]  #195 (line in Coconut source)

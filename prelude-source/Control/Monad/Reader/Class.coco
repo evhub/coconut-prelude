@@ -6,18 +6,32 @@ over one of those (ask is lifted into it automatically, and local runs
 the inner computation in the modified environment).
 
 Instances: a static __reader__(func) method, where func maps the
-environment to a result, and a __local__(self, func) method.
-Transformers without __reader__ lift it with __lift__.
+environment to a result, and a __local__(self, func) method. The ones that
+a transformer doesn't have are lifted to its inner monad (see
+Control.Monad.Trans.Control).
 """
 
 import typing as T
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, bind, Polymorphic, Pure, Deferred
+from prelude.Control.Monad.Trans.Control import _lift_op
 
 
 def _is_function(x: T.Any) -> bool =
     callable(x) and not x `isinstance` Polymorphic and not x `defines` "__fmap__"
+
+
+class MonadReader(T.Protocol):
+    """
+    class Monad m => MonadReader r m | m -> r where
+        reader :: (r -> a) -> m a
+        local :: (r -> r) -> m a -> m a
+    """
+    @staticmethod
+    def __reader__(func: T.Any, /) -> T.Any: ...
+
+    def __local__(self, func: T.Any, /) -> T.Any: ...
 
 
 data ReaderOp(func) from Polymorphic:
@@ -64,6 +78,7 @@ case def local:
     case(_, m `isinstance` Pure) = m
     case(func, m `isinstance` Polymorphic) = Deferred(m, local$(func))
     case(func, m if m `defines` "__local__") = method(m, "__local__")(func)
+    case(func, m if m `defines` "__controlT__") = _lift_op(m, local$(func), m)
     case(func, m `_is_function`) = func ..> m
     case(_, m):
         raise TypeError(f"no MonadReader instance for {type(m).__name__}")
@@ -75,4 +90,5 @@ __all__ = [
     "ask",
     "asks",
     "local",
+    "MonadReader",
 ]

@@ -24,7 +24,7 @@ from prelude.base.types import Unit
 from prelude.base.classes import Monadic, asTypeOf, seqM, bind
 from prelude.base.trampoline import Bind, drive
 from prelude.base.io import IO
-from prelude.Control.Exception import NestedAtomically, BlockedIndefinitelyOnSTM
+from prelude.Control.Exception import NestedAtomically, BlockedIndefinitelyOnSTM, _handled_type
 from prelude.base.masking import MaskingState, _masked, _masking_state, _wait_on, _with_mask
 
 
@@ -192,21 +192,22 @@ def throwSTM(err: BaseException) -> STM[T.Any] =
     STM(_ => _throw(err))
 
 
-def _catch(stm: T.Any, handler: T.Any, log: _Log) -> (T.Any; _Log):
+def _catch(exc_type: T.Any, stm: T.Any, handler: T.Any, log: _Log) -> (T.Any; _Log):
     try:
         return _run(stm, log)
     except _Retry:
         raise
-    except Exception as err:
+    except exc_type as err:
         return _run(handler(err), log)
 
 
 def catchSTM[A](stm: STM[A], handler: T.Any -> STM[A]) -> STM[A] =
     """
     catchSTM :: Exception e => STM a -> (e -> STM a) -> STM a
-    -- if stm raises, discards its writes and runs handler(err)
+    -- if stm raises, discards its writes and runs handler(err); like catch,
+    --  this catches the type that handler's parameter is annotated with
     """
-    STM(log => _catch(stm, handler, log))
+    STM(_catch$(_handled_type(handler), stm, handler))
 
 
 # TVars:

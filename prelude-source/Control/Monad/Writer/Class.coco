@@ -6,14 +6,31 @@ one of those (tell is lifted into it automatically, and listen and pass_
 reach the inner output).
 
 Instances: a static __writer__(aw) method, where aw is a (result, output)
-pair, and __listen__(self) and __pass__(self) methods. Transformers
-without __writer__ lift it with __lift__.
+pair, and __listen__(self) and __pass__(self) methods. The ones
+that a transformer doesn't have are lifted to its inner monad (see
+Control.Monad.Trans.Control).
 """
 
 import typing as T
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, bind, Polymorphic, Pure, Deferred, mempty
+from prelude.Control.Monad.Trans.Control import _lift_listen, _lift_pass
+
+
+class MonadWriter(T.Protocol):
+    """
+    class (Monoid w, Monad m) => MonadWriter w m | m -> w where
+        writer :: (a, w) -> m a
+        listen :: m a -> m (a, w)
+        pass :: m (a, w -> w) -> m a
+    """
+    @staticmethod
+    def __writer__(aw: T.Any, /) -> T.Any: ...
+
+    def __listen__(self) -> T.Any: ...
+
+    def __pass__(self) -> T.Any: ...
 
 
 data WriterOp(aw) from Polymorphic:
@@ -61,6 +78,7 @@ case def listen:
     case(WriterOp((x, out))) = WriterOp(((x, out), out))
     case(m `isinstance` Polymorphic) = Deferred(m, listen)
     case(m if m `defines` "__listen__") = method(m, "__listen__")()
+    case(m if m `defines` "__controlT__") = _lift_listen(m, listen, m)
     case(m):
         raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
 
@@ -76,6 +94,7 @@ case def pass_:
     case(WriterOp(((x, func), out))) = WriterOp((x, func(out)))
     case(m `isinstance` Polymorphic) = Deferred(m, pass_)
     case(m if m `defines` "__pass__") = method(m, "__pass__")()
+    case(m if m `defines` "__controlT__") = _lift_pass(m, pass_, m)
     case(m):
         raise TypeError(f"no MonadWriter instance for {type(m).__name__}")
 
@@ -102,4 +121,5 @@ __all__ = [
     "pass_",
     "listens",
     "censor",
+    "MonadWriter",
 ]

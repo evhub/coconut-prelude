@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc443896a
+# __coconut_hash__ = 0xb2998a51
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Control/Monad/Reader/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -272,4 +272,19 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(local)  #87 (line in Coconut so
 withReader = local  #95 (line in Coconut source)
 
 
-__all__ = ["Reader", "asReader", "reader", "runReader", "ask", "asks", "local", "withReader", "ReaderT", "runReaderT", "mapReaderT", "withReaderT"]  #98 (line in Coconut source)
+_coconut_typevar_R_5 = _coconut.typing.TypeVar("_coconut_typevar_R_5", infer_variance=True)  #98 (line in Coconut source)
+_coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #98 (line in Coconut source)
+_coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #98 (line in Coconut source)
+
+@_coconut_tco  #98 (line in Coconut source)
+def mapReader(func: _coconut.typing.Callable[[_coconut_typevar_A_5], _coconut_typevar_B_2], m: Reader[_coconut_typevar_R_5, _coconut_typevar_A_5]) -> Reader[_coconut_typevar_R_5, _coconut_typevar_B_2]:  #98 (line in Coconut source)
+    """
+    mapReader :: (a -> b) -> Reader r a -> Reader r b
+    """  #101 (line in Coconut source)
+    return _coconut_tail_call_of(m.__fmap__)(func)  #102 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(mapReader)  #98 (line in Coconut source)
+
+
+__all__ = ["Reader", "asReader", "reader", "runReader", "ask", "asks", "local", "withReader", "ReaderT", "runReaderT", "mapReaderT", "withReaderT", "mapReader"]  #105 (line in Coconut source)

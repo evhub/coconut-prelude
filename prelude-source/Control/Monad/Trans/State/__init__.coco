@@ -7,6 +7,9 @@ import typing as T
 
 from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, empty, alt, Pure
 from prelude.base.trampoline import Bind
+from prelude.base.types import Maybe, Just
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.Control.Monad.Trans.Control import _lift_callCC_reset, _lift_callCC, _lift_catch, _lift_listen, _lift_pass
 
 
 data StateT(action) from Monadic[T.Any]:
@@ -41,24 +44,14 @@ data StateT(action) from Monadic[T.Any]:
     @staticmethod
     def __liftIO__(io: T.Any) -> StateT = StateT.__lift__(liftIO(io))
 
-    def __catchError__(self, handler: T.Any) -> StateT =
-        from prelude.Control.Monad.Except import catchError
-        StateT(s => catchError(runStateT(self, s), e => runStateT(handler(e), s)))
-
     @staticmethod
     def __state__(func: T.Any) -> StateT = StateT(s => pure(func(s)))
 
-    def __local__(self, func: T.Any) -> StateT =
-        from prelude.Control.Monad.Reader.Class import local
-        StateT(s => local(func, runStateT(self, s)))
+    @staticmethod
+    def __controlT__(func: T.Any) -> StateT = StateT(s => func(runStateT$(?, s)))
 
-    def __listen__(self) -> StateT =
-        from prelude.Control.Monad.Writer.Class import listen
-        StateT(s => fmap((def (((a, s2), w)) => ((a, w), s2)), listen(runStateT(self, s))))
-
-    def __pass__(self) -> StateT =
-        from prelude.Control.Monad.Writer.Class import pass_
-        StateT(s => pass_(fmap((def (((a, f), s2)) => ((a, s2), f)), runStateT(self, s))))
+    @staticmethod
+    def __resultT__(state: (T.Any; T.Any)) -> Maybe[T.Any] = Just(state[0])
 
     def __repr__(self) -> str = "<StateT>"
 
@@ -156,6 +149,70 @@ def withStateT(func: T.Any -> T.Any, m: T.Any) -> StateT =
     StateT(s => runStateT(m, func(s)))
 
 
+def modifyM(func: T.Any -> T.Any) -> StateT =
+    """
+    modifyM :: Monad m => (s -> m s) -> StateT s m ()
+    """
+    StateT(s => fmap(new_s => ((), new_s), func(s)))
+
+
+# State s = StateT s Identity (Control.Monad.State has a faster State type):
+
+State = StateT
+
+
+def runState(m: T.Any, s: T.Any) -> (T.Any; T.Any) =
+    """
+    runState :: State s a -> s -> (a, s)
+    """
+    runIdentity(runStateT(m, s))
+
+
+def evalState(m: T.Any, s: T.Any) -> T.Any =
+    """
+    evalState :: State s a -> s -> a
+    """
+    runState(m, s)[0]
+
+
+def execState(m: T.Any, s: T.Any) -> T.Any =
+    """
+    execState :: State s a -> s -> s
+    """
+    runState(m, s)[1]
+
+
+def mapState(func: (T.Any; T.Any) -> (T.Any; T.Any), m: T.Any) -> StateT =
+    """
+    mapState :: ((a, s) -> (b, s)) -> State s a -> State s b
+    """
+    mapStateT(runIdentity ..> func ..> pure, m)
+
+
+withState = withStateT
+
+
+# Lifting other operations (see Control.Monad.Signatures for their types):
+
+#: liftCallCC :: CallCC m a' b' -> CallCC (StateT m) a b
+#: -- where a' is what the inner monad returns for an a
+#: --  (escaping goes back to the state that callCC was called in)
+liftCallCC = _lift_callCC_reset$(StateT)
+
+#: liftCallCC' :: CallCC m a' b' -> CallCC (StateT m) a b
+#: -- like liftCallCC, but escaping keeps the current state
+liftCallCC_ = _lift_callCC$(StateT)
+
+#: liftCatch :: Catch e m a' -> Catch e (StateT m) a
+liftCatch = _lift_catch$(StateT)
+
+#: liftListen :: Monad m => Listen w m a' -> Listen w (StateT m) a
+liftListen = _lift_listen$(StateT)
+
+#: liftPass :: Monad m => Pass w m a' -> Pass w (StateT m) a
+liftPass = _lift_pass$(StateT)
+
+
 __all__ = [
     "StateT",
     "asStateT",
@@ -170,4 +227,16 @@ __all__ = [
     "gets",
     "mapStateT",
     "withStateT",
+    "modifyM",
+    "State",
+    "runState",
+    "evalState",
+    "execState",
+    "mapState",
+    "withState",
+    "liftCallCC",
+    "liftCallCC_",
+    "liftCatch",
+    "liftListen",
+    "liftPass",
 ]

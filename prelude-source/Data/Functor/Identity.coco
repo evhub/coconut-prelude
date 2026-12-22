@@ -2,6 +2,8 @@
 Data.Functor.Identity: the identity functor and monad.
 """
 
+import typing as T
+
 from prelude.base.newtype import Newtype
 from prelude.util import deriving
 
@@ -22,7 +24,15 @@ data Identity[A](runIdentity: A) from Newtype:
 
 deriving("Read")(Identity)
 
-runIdentity = .runIdentity
+
+def runIdentity[A](m: Identity[A]) -> A =
+    """
+    runIdentity :: Identity a -> a
+    -- also takes a placeholder such as pure(x), which is what running a
+    --  monad transformer gives if nothing in it used the inner monad
+    """
+    from prelude.base.classes import asTypeOf
+    (m `asTypeOf` Identity(T.cast(A, None))).runIdentity
 
 
 __all__ = [

@@ -9,6 +9,8 @@ import typing as T
 from prelude.base.classes import \fmap, Monadic, pure, ap, bind, empty, alt, liftIO, asTypeOf
 from prelude.base.foldable import toList, traverse
 from prelude.base.newtype import Wrapper
+from prelude.base.types import Maybe, Just
+from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch
 
 
 data IdentityT(runIdentityT) from Wrapper, Monadic[T.Any]:
@@ -36,17 +38,11 @@ data IdentityT(runIdentityT) from Wrapper, Monadic[T.Any]:
     @staticmethod
     def __liftIO__(io: T.Any) -> IdentityT = IdentityT(liftIO(io))
 
-    def __local__(self, func: T.Any) -> IdentityT =
-        from prelude.Control.Monad.Reader.Class import local
-        IdentityT(local(func, self.runIdentityT))
+    @staticmethod
+    def __controlT__(func: T.Any) -> IdentityT = IdentityT(func(m => (m `asTypeOf` IdentityT(None)).runIdentityT))
 
-    def __listen__(self) -> IdentityT =
-        from prelude.Control.Monad.Writer.Class import listen
-        IdentityT(listen(self.runIdentityT))
-
-    def __pass__(self) -> IdentityT =
-        from prelude.Control.Monad.Writer.Class import pass_
-        IdentityT(pass_(self.runIdentityT))
+    @staticmethod
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
 
     def __toList__(self) -> T.Any$[] = toList(self.runIdentityT)
 
@@ -63,8 +59,20 @@ def mapIdentityT(func: T.Any -> T.Any, m: IdentityT) -> IdentityT =
     IdentityT(func(m.runIdentityT))
 
 
+# Lifting other operations (see Control.Monad.Signatures for their types):
+
+#: liftCallCC :: CallCC m a' b' -> CallCC (IdentityT m) a b
+#: -- where a' is what the inner monad returns for an a
+liftCallCC = _lift_callCC$(IdentityT)
+
+#: liftCatch :: Catch e m a' -> Catch e (IdentityT m) a
+liftCatch = _lift_catch$(IdentityT)
+
+
 __all__ = [
     "IdentityT",
     "runIdentityT",
     "mapIdentityT",
+    "liftCallCC",
+    "liftCatch",
 ]

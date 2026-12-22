@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd4ef834a
+# __coconut_hash__ = 0xa2e4845
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Control/Monad/Writer/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -96,6 +96,7 @@ from prelude.Control.Monad.Trans.Writer import WriterT  # NOQA (re-exported, as 
 from prelude.Control.Monad.Trans.Writer import runWriterT  # NOQA (re-exported, as mtl does)  #9 (line in Coconut source)
 from prelude.Control.Monad.Trans.Writer import execWriterT  # NOQA (re-exported, as mtl does)  #9 (line in Coconut source)
 from prelude.Control.Monad.Trans.Writer import mapWriterT  # NOQA (re-exported, as mtl does)  #9 (line in Coconut source)
+from prelude.Control.Monad.Trans.Writer import writerT  # NOQA (re-exported, as mtl does)  #9 (line in Coconut source)
 
 
 _coconut_typevar_W_0 = _coconut.typing.TypeVar("_coconut_typevar_W_0", infer_variance=True)  #12 (line in Coconut source)
@@ -319,4 +320,4 @@ def censor(func: _coconut.typing.Callable[[_coconut_typevar_W_9], _coconut_typev
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(censor)  #105 (line in Coconut source)
 
 
-__all__ = ["Writer", "asWriter", "runWriter", "execWriter", "writer", "tell", "listen", "listens", "pass_", "censor", "mapWriter", "WriterT", "runWriterT", "execWriterT", "mapWriterT"]  #113 (line in Coconut source)
+__all__ = ["Writer", "asWriter", "runWriter", "execWriter", "writer", "tell", "listen", "listens", "pass_", "censor", "mapWriter", "WriterT", "runWriterT", "execWriterT", "mapWriterT", "writerT"]  #113 (line in Coconut source)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x533c0d23
+# __coconut_hash__ = 0x98743f2
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Control/Monad/RWS/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -81,129 +81,35 @@ else:
 
 
 
-if TYPE_CHECKING:  #6 (line in Coconut source)
-    import typing as T  #6 (line in Coconut source)
-else:  #6 (line in Coconut source)
-    try:  #6 (line in Coconut source)
-        T = _coconut.typing  #6 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
-
-from prelude.base.classes import asTypeOf  #8 (line in Coconut source)
-from prelude.Data.Functor.Identity import Identity  #9 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import RWST  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import runRWST  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import rws  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import ask  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import asks  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import local  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import tell  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import listen  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import censor  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import get  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import put  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import modify  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import gets  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.Control.Monad.Trans.RWS import state  # NOQA (re-exported)  #10 (line in Coconut source)
-
-
-RWS = RWST  #28 (line in Coconut source)
-
-
-def runRWS(m: T.Any, r: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any, T.Any]):  #31 (line in Coconut source)
-    """
-    runRWS :: Monoid w => RWS r w s a -> r -> s -> (a, s, w)
-    """  #34 (line in Coconut source)
-    return ((asTypeOf)(runRWST(m, r, s), Identity(None))).runIdentity  #35 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import RWS  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import RWST  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import runRWS  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import evalRWS  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import execRWS  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import mapRWS  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import withRWS  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import runRWST  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import evalRWST  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import execRWST  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import mapRWST  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import withRWST  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import rwsT  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import rws  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import reader  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import ask  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import asks  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import local  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import writer  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import tell  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import listen  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import listens  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import pass_  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import censor  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import get  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import put  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import modify  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import gets  # NOQA (re-exported)  #6 (line in Coconut source)
+from prelude.Control.Monad.Trans.RWS import state  # NOQA (re-exported)  #6 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(runRWS)  #31 (line in Coconut source)
-
-
-@_coconut_tco  #38 (line in Coconut source)
-def evalRWS(m: T.Any, r: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #38 (line in Coconut source)
-    """
-    evalRWS :: Monoid w => RWS r w s a -> r -> s -> (a, w)
-    """  #41 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #42 (line in Coconut source)
-    def _coconut_lambda_0(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #42 (line in Coconut source)
-        _coconut_match_check_0 = False  #42 (line in Coconut source)
-        _coconut_match_temp_0 = False  #42 (line in Coconut source)
-        _coconut_match_set_name_a = _coconut_sentinel  #42 (line in Coconut source)
-        _coconut_match_set_name_w = _coconut_sentinel  #42 (line in Coconut source)
-        if TYPE_CHECKING:  #42 (line in Coconut source)
-            a = _coconut_sentinel  #42 (line in Coconut source)
-            w = _coconut_sentinel  #42 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #42 (line in Coconut source)
-        if _coconut_match_first_arg is not _coconut_sentinel:  #42 (line in Coconut source)
-            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #42 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #42 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #42 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_args[0]  #42 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_1, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 3):  #42 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)  #42 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_match_temp_1[0]  #42 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_match_temp_1[2]  #42 (line in Coconut source)
-                if not _coconut_match_kwargs:  #42 (line in Coconut source)
-                    _coconut_match_check_0 = True  #42 (line in Coconut source)
-        if _coconut_match_check_0:  #42 (line in Coconut source)
-            if _coconut_match_set_name_a is not _coconut_sentinel:  #42 (line in Coconut source)
-                a = _coconut_match_set_name_a  #42 (line in Coconut source)
-            if _coconut_match_set_name_w is not _coconut_sentinel:  #42 (line in Coconut source)
-                w = _coconut_match_set_name_w  #42 (line in Coconut source)
-        if _coconut_match_check_0 and (_coconut_match_temp_0):  #42 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'runRWS(m, r, s) |> (def ((a, _, w)) => (a, w))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #42 (line in Coconut source)
-        if _coconut_match_check_0 is False:  #42 (line in Coconut source)
-            raise _coconut_FunctionMatchError('runRWS(m, r, s) |> (def ((a, _, w)) => (a, w))', _coconut_match_args)  #42 (line in Coconut source)
-        return (a, w)  #42 (line in Coconut source)
-
-    return _coconut_tail_call_of(((_coconut_lambda_0)))(runRWS(m, r, s))  #42 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(evalRWS)  #38 (line in Coconut source)
-
-
-@_coconut_tco  #45 (line in Coconut source)
-def execRWS(m: T.Any, r: T.Any, s: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Any]):  #45 (line in Coconut source)
-    """
-    execRWS :: Monoid w => RWS r w s a -> r -> s -> (s, w)
-    """  #48 (line in Coconut source)
-    @_coconut_match_params('1 _coconut_match_arg_0')  #49 (line in Coconut source)
-    def _coconut_lambda_1(_coconut_match_first_arg: _coconut.typing.Any = _coconut_sentinel, *_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #49 (line in Coconut source)
-        _coconut_match_check_1 = False  #49 (line in Coconut source)
-        _coconut_match_temp_2 = False  #49 (line in Coconut source)
-        _coconut_match_set_name_s2 = _coconut_sentinel  #49 (line in Coconut source)
-        _coconut_match_set_name_w = _coconut_sentinel  #49 (line in Coconut source)
-        if TYPE_CHECKING:  #49 (line in Coconut source)
-            s2 = _coconut_sentinel  #49 (line in Coconut source)
-            w = _coconut_sentinel  #49 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error()  #49 (line in Coconut source)
-        if _coconut_match_first_arg is not _coconut_sentinel:  #49 (line in Coconut source)
-            _coconut_match_args = (_coconut_match_first_arg,) + _coconut_match_args  #49 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #49 (line in Coconut source)
-        if _coconut_match_args_len == 1:  #49 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_args[0]  #49 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_3, (_coconut.tuple, _coconut.list)) or _coconut.isinstance(_coconut_match_temp_3, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_3) == 3):  #49 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut.isinstance(_coconut_match_temp_3, _coconut.str_like_types)  #49 (line in Coconut source)
-                _coconut_match_set_name_s2 = _coconut_match_temp_3[1]  #49 (line in Coconut source)
-                _coconut_match_set_name_w = _coconut_match_temp_3[2]  #49 (line in Coconut source)
-                if not _coconut_match_kwargs:  #49 (line in Coconut source)
-                    _coconut_match_check_1 = True  #49 (line in Coconut source)
-        if _coconut_match_check_1:  #49 (line in Coconut source)
-            if _coconut_match_set_name_s2 is not _coconut_sentinel:  #49 (line in Coconut source)
-                s2 = _coconut_match_set_name_s2  #49 (line in Coconut source)
-            if _coconut_match_set_name_w is not _coconut_sentinel:  #49 (line in Coconut source)
-                w = _coconut_match_set_name_w  #49 (line in Coconut source)
-        if _coconut_match_check_1 and (_coconut_match_temp_2):  #49 (line in Coconut source)
-            _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'runRWS(m, r, s) |> (def ((_, s2, w)) => (s2, w))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #49 (line in Coconut source)
-        if _coconut_match_check_1 is False:  #49 (line in Coconut source)
-            raise _coconut_FunctionMatchError('runRWS(m, r, s) |> (def ((_, s2, w)) => (s2, w))', _coconut_match_args)  #49 (line in Coconut source)
-        return (s2, w)  #49 (line in Coconut source)
-
-    return _coconut_tail_call_of(((_coconut_lambda_1)))(runRWS(m, r, s))  #49 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(execRWS)  #45 (line in Coconut source)
-
-
-__all__ = ["RWS", "RWST", "runRWS", "evalRWS", "execRWS", "rws", "ask", "asks", "local", "tell", "listen", "censor", "get", "put", "modify", "gets", "state"]  #52 (line in Coconut source)
+__all__ = ["RWS", "RWST", "runRWS", "evalRWS", "execRWS", "mapRWS", "withRWS", "runRWST", "evalRWST", "execRWST", "mapRWST", "withRWST", "rwsT", "rws", "reader", "ask", "asks", "local", "writer", "tell", "listen", "listens", "pass_", "censor", "get", "put", "modify", "gets", "state"]  #39 (line in Coconut source)

@@ -1,0 +1,194 @@
+"""
+Control.Monad.Trans.Control: running functions that take actions, like
+catch, mask, forkIO, and timeout, in a stack of monad transformers (as in
+the monad-control package).
+
+control gives you a function run, which turns an action in the whole stack
+into one in the base monad (such as IO) that also returns the state of the
+layers above it, and restores that state from the result:
+
+    # timeout, for any stack of transformers over IO
+    control(run => fmap(fromJust, timeout(1000, run(action))))
+
+Instances: a transformer defines a static __controlT__(func) method (which
+is controlT, for one layer) and a static __resultT__(state) method, which
+gives Just the result in the state that run returns, or Nothing if the
+layer failed (such as ExceptT with a Left). The prelude also uses these to
+lift the other classes' operations through a transformer that doesn't
+define its own version: local, listen, pass_, catchError, callCC, and
+Control.Monad.Catch's catch, mask, and generalBracket.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.classes import \fmap, bind, pure, asTypeOf, ByType, noInstance
+from prelude.base.types import Maybe, Just
+
+type Run = T.Any -> T.Any
+
+
+class MonadTransControl(T.Protocol):
+    """
+    class MonadTrans t => MonadTransControl t where
+        liftWith :: Monad m => (Run t -> m a) -> t m a
+        restoreT :: Monad m => m (StT t a) -> t m a
+    -- implemented by the static methods __controlT__, from which liftWith
+    --  and restoreT come, and __resultT__
+    """
+    @staticmethod
+    def __controlT__(func: Run -> T.Any, /) -> T.Any: ...
+
+    @staticmethod
+    def __resultT__(state: T.Any, /) -> Maybe[T.Any]: ...
+
+
+# For one transformer:
+
+
+case def _controlT_at:
+    type(func: Run -> T.Any, example: T.Any) -> T.Any
+    case(func, example if example `defines` "__controlT__") = method(example, "__controlT__")(func)
+    case(_, example) = noInstance("MonadTransControl", example)
+
+
+def controlT(func: Run -> T.Any) -> T.Any =
+    """
+    controlT :: (MonadTransControl t, Monad m) => (Run t -> m (StT t a)) -> t m a
+    -- func gets a function that runs an action in the inner monad, giving
+    --  its result and the state of this layer, which controlT restores
+    """
+    ByType("controlT", _controlT_at$(func))
+
+
+def liftWith(func: Run -> T.Any) -> T.Any =
+    """
+    liftWith :: (MonadTransControl t, Monad m) => (Run t -> m a) -> t m a
+    -- controlT, for a func whose result isn't something that run returned
+    """
+    controlT(run => func(run) `bind` (x => run(pure(x))))
+
+
+def restoreT(m: T.Any) -> T.Any =
+    """
+    restoreT :: (MonadTransControl t, Monad m) => m (StT t a) -> t m a
+    -- an action in the inner monad that returns what run did
+    """
+    controlT(_ => m)
+
+
+# For a whole stack:
+
+
+case def _control_at:
+    type(func: Run -> T.Any, example: T.Any) -> T.Any
+    case(func, example if example `defines` "__controlT__") =
+        method(example, "__controlT__")(run => control(run_base => func(run ..> run_base)))
+    case(func, base) = func(m => m `asTypeOf` base) `asTypeOf` base
+
+
+def control(func: Run -> T.Any) -> T.Any =
+    """
+    control :: MonadBaseControl b m => (RunInBase m b -> b (StM m a)) -> m a
+    -- controlT, through every layer down to the monad at the base
+    """
+    ByType("control", _control_at$(func))
+
+
+def liftBaseWith(func: Run -> T.Any) -> T.Any =
+    """
+    liftBaseWith :: MonadBaseControl b m => (RunInBase m b -> b a) -> m a
+    -- control, for a func whose result isn't something that run returned,
+    --  e.g. liftBaseWith(run => forkIO(void(run(action))))
+    """
+    control(run => func(run) `bind` (x => run(pure(x))))
+
+
+def restoreM(m: T.Any) -> T.Any =
+    """
+    restoreM :: MonadBaseControl b m => b (StM m a) -> m a
+    -- an action in the base monad that returns what run did
+    """
+    control(_ => m)
+
+
+def liftBaseOp(op: (T.Any -> T.Any) -> T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    liftBaseOp :: MonadBaseControl b m => ((a -> b (StM m c)) -> b (StM m d)) -> (a -> m c) -> m d
+    -- e.g. liftBaseOp(bracket$(acquire, release), use), where only use is
+    --  an action in the whole stack
+    """
+    control(run => op(func ..> run))
+
+
+def liftBaseOp_(op: T.Any -> T.Any, action: T.Any) -> T.Any =
+    """
+    liftBaseOp_ :: MonadBaseControl b m => (b (StM m a) -> b (StM m c)) -> m a -> m c
+    -- e.g. liftBaseOp_(mask_, action)
+    """
+    control(run => op(run(action)))
+
+
+# How to lift each class's operations through a transformer t (an instance
+#  or a class), given the operation in the inner monad:
+
+
+def _layer(t: T.Any, func: Run -> T.Any) -> T.Any = method(t, "__controlT__")(func)
+
+
+def _restored(t: T.Any, state: T.Any) -> T.Any =
+    """The action that puts back a state that run returned, and gives its result."""
+    _layer(t, _ => pure(state))
+
+
+def _result(t: T.Any, state: T.Any) -> Maybe[T.Any] = method(t, "__resultT__")(state)
+
+
+def _lift_op(t: T.Any, op: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """Applies op, which changes an action without looking at its result, to m."""
+    _layer(t, run => op(run(m)))
+
+
+def _lift_catch(t: T.Any, catch: T.Any, m: T.Any, handler: T.Any -> T.Any) -> T.Any =
+    _layer(t, run => catch(run(m), handler ..> run))
+
+
+def _lift_listen(t: T.Any, listen: T.Any, m: T.Any) -> T.Any =
+    _layer(t, run => listen(run(m)) `bind` (def ((state, w)) => run(fmap(a => (a, w), _restored(t, state)))))
+
+
+def _lift_pass(t: T.Any, pass_: T.Any, m: T.Any) -> T.Any =
+    _layer(t, run => pass_(run(m) `bind` (state => fmap(
+        new_state => (new_state, _pass_func(_result(t, state))),
+        run(fmap(.[0], _restored(t, state))),
+    ))))
+
+
+case def _pass_func:
+    """The function that pass_ applies to the output (none, if the layer failed)."""
+    type(result: Maybe[T.Any]) -> (T.Any -> T.Any)
+    case(Just((_, func))) = func
+    case(_) = (w => w)
+
+
+def _lift_callCC(t: T.Any, callCC: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """Escaping keeps the state of this layer, as mtl's callCC does (transformers' liftCallCC')."""
+    _layer(t, run => callCC(k => run(func(a => _layer(t, run_there => run_there(pure(a)) `bind` k)))))
+
+
+def _lift_callCC_reset(t: T.Any, callCC: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """Escaping goes back to the state that callCC was called in (transformers' liftCallCC)."""
+    _layer(t, run => callCC(k => run(func(a => _layer(t, _ => run(pure(a)) `bind` k)))))
+
+
+__all__ = [
+    "MonadTransControl",
+    "controlT",
+    "liftWith",
+    "restoreT",
+    "control",
+    "liftBaseWith",
+    "restoreM",
+    "liftBaseOp",
+    "liftBaseOp_",
+]

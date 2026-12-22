@@ -1,0 +1,99 @@
+"""
+Control.Monad.Catch.Pure: the CatchT monad transformer, which adds
+Control.Monad.Catch's exceptions to a monad that can't throw any (such as
+State, or none at all: Catch), for example to test code without IO.
+"""
+
+import typing as T
+
+import prelude.Control.Monad.Catch as _Catch
+from prelude.Control.Monad.Catch import *  # NOQA (re-exported)
+from prelude.base.classes import Monadic, asTypeOf, liftIO
+from prelude.base.types import Either, Maybe
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT, throwE, catchE
+from prelude.Data.Functor.Identity import runIdentity
+
+
+data CatchT(exceptT: ExceptT) from Monadic[T.Any]:
+    """
+    newtype CatchT m a = CatchT {runCatchT :: m (Either SomeException a)}
+    -- an ExceptT whose errors are exceptions, and are for Control.Monad.Catch
+    --  (so that an ExceptT over it can have errors of its own)
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> CatchT = CatchT(ExceptT.__pure__(x))
+
+    def __fmap__(self, func: T.Any) -> CatchT = CatchT(self.exceptT.__fmap__(func))
+
+    def __bind__(self, func: T.Any) -> CatchT = CatchT(self.exceptT.__bind__(x => asCatchT(func(x)).exceptT))
+
+    @staticmethod
+    def __fail__(msg: str) -> CatchT = CatchT(throwE(ValueError(msg)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> CatchT = CatchT(ExceptT.__lift__(m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> CatchT = CatchT.__lift__(liftIO(io))
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> CatchT = CatchT(ExceptT(func(runCatchT)))
+
+    @staticmethod
+    def __resultT__(state: Either[T.Any, T.Any]) -> Maybe[T.Any] = ExceptT.__resultT__(state)
+
+    @staticmethod
+    def __throwM__(exc: BaseException) -> CatchT = CatchT(throwE(exc))
+
+    def __catch__(self, handler: BaseException -> T.Any) -> CatchT =
+        CatchT(catchE(self.exceptT, exc => asCatchT(handler(exc)).exceptT))
+
+    @staticmethod
+    def __mask__(body: T.Any) -> T.Any = body(ident)
+
+    __uninterruptibleMask__ = __mask__
+
+    def __repr__(self) -> str = "<CatchT>"
+
+
+def asCatchT(m: T.Any) -> CatchT =
+    """
+    asCatchT :: CatchT m a -> CatchT m a
+    -- resolves placeholders like pure(x) and lift(m) to CatchT
+    """
+    m `asTypeOf` CatchT.__pure__(None)
+
+
+def runCatchT(m: T.Any) -> T.Any =
+    """
+    runCatchT :: CatchT m a -> m (Either SomeException a)
+    """
+    runExceptT(asCatchT(m).exceptT)
+
+
+#: type Catch = CatchT Identity
+Catch = CatchT
+
+
+def runCatch(m: T.Any) -> Either[BaseException, T.Any] =
+    """
+    runCatch :: Catch a -> Either SomeException a
+    """
+    runIdentity(runCatchT(m))
+
+
+def mapCatchT(func: T.Any -> T.Any, m: T.Any) -> CatchT =
+    """
+    mapCatchT :: (m (Either SomeException a) -> n (Either SomeException b)) -> CatchT m a -> CatchT n b
+    """
+    CatchT(ExceptT(func(runCatchT(m))))
+
+
+__all__ = [
+    "CatchT",
+    "Catch",
+    "runCatchT",
+    "runCatch",
+    "mapCatchT",
+]
+__all__.extend(_Catch.__all__)  # NOQA (re-exported; pyright reads this form)

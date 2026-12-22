@@ -15,6 +15,16 @@ from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, bind, Polymorphic, Deferred
 
 
+class MonadState(T.Protocol):
+    """
+    class Monad m => MonadState s m | m -> s where
+        state :: (s -> (a, s)) -> m a
+    -- get, put, and the rest come from state
+    """
+    @staticmethod
+    def __state__(func: T.Any, /) -> T.Any: ...
+
+
 data StateOp(func) from Polymorphic:
     """
     state(func) before it knows what MonadState it's in; resolved using the
@@ -78,4 +88,5 @@ __all__ = [
     "modify",
     "modify_",
     "gets",
+    "MonadState",
 ]

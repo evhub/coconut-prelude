@@ -12,7 +12,30 @@ import typing as T
 
 from prelude.base.instances import defines, method
 from prelude.base.classes import \fmap, bind, mempty, Polymorphic, Deferred, noInstance
-from prelude.Control.Monad.Trans.Accum import AccumT, runAccumT, execAccumT, evalAccumT, runAccum, execAccum, evalAccum  # NOQA (re-exported, as mtl does)
+from prelude.Control.Monad.Trans.Accum import (  # NOQA (re-exported, as mtl does)
+    Accum,
+    runAccum,
+    execAccum,
+    evalAccum,
+    mapAccum,
+    AccumT,
+    runAccumT,
+    execAccumT,
+    evalAccumT,
+    mapAccumT,
+    readerToAccumT,
+    writerToAccumT,
+    accumToStateT,
+)
+
+
+class MonadAccum(T.Protocol):
+    """
+    class (Monoid w, Monad m) => MonadAccum w m | m -> w where
+        accum :: (w -> (a, w)) -> m a
+    """
+    @staticmethod
+    def __accum__(func: T.Any, /) -> T.Any: ...
 
 
 data AccumOp(func) from Polymorphic:
@@ -72,4 +95,11 @@ __all__ = [
     "look",
     "looks",
     "add",
+    "MonadAccum",
+    "Accum",
+    "mapAccum",
+    "mapAccumT",
+    "readerToAccumT",
+    "writerToAccumT",
+    "accumToStateT",
 ]

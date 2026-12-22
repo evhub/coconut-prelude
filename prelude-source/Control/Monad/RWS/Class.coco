@@ -1,0 +1,29 @@
+"""
+Control.Monad.RWS.Class: the MonadRWS class (as in Haskell's mtl), which is
+MonadReader, MonadWriter, and MonadState together: this re-exports the
+functions of all three, which work in any monad that is all three.
+"""
+
+import typing as T
+
+import prelude.Control.Monad.Reader.Class as _Reader
+import prelude.Control.Monad.State.Class as _State
+import prelude.Control.Monad.Writer.Class as _Writer
+from prelude.Control.Monad.Reader.Class import *  # NOQA (re-exported)
+from prelude.Control.Monad.Reader.Class import MonadReader
+from prelude.Control.Monad.State.Class import *  # NOQA (re-exported)
+from prelude.Control.Monad.State.Class import MonadState
+from prelude.Control.Monad.Writer.Class import *  # NOQA (re-exported)
+from prelude.Control.Monad.Writer.Class import MonadWriter
+
+
+class MonadRWS(MonadReader, MonadWriter, MonadState, T.Protocol):
+    """
+    class (Monoid w, MonadReader r m, MonadWriter w m, MonadState s m) => MonadRWS r w s m
+    """
+
+
+__all__ = ["MonadRWS"]
+__all__.extend(_Reader.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_State.__all__)  # NOQA (as above)
+__all__.extend(_Writer.__all__)  # NOQA (as above)

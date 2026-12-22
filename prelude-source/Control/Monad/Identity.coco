@@ -1,0 +1,15 @@
+"""
+Control.Monad.Identity: the identity monad and monad transformer.
+"""
+
+from prelude.Data.Functor.Identity import Identity, runIdentity  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.Identity import IdentityT, runIdentityT, mapIdentityT  # NOQA (re-exported)
+
+
+__all__ = [
+    "Identity",
+    "runIdentity",
+    "IdentityT",
+    "runIdentityT",
+    "mapIdentityT",
+]

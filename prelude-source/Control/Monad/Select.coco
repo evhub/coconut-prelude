@@ -1,0 +1,60 @@
+"""
+Control.Monad.Select: the MonadSelect class (as in Haskell's mtl), whose
+select works in SelectT and in any other monad transformer over it, into
+which it is lifted automatically. See Control.Monad.Trans.Select for what
+it does.
+
+Instances: a static __select__(func) method. Transformers without one lift
+it with __lift__.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.classes import ByType, noInstance
+from prelude.Control.Monad.Trans.Select import (  # NOQA (re-exported, as mtl does)
+    Select,
+    runSelect,
+    mapSelect,
+    SelectT,
+    runSelectT,
+    mapSelectT,
+    selectToContT,
+)
+
+
+class MonadSelect(T.Protocol):
+    """
+    class Monad m => MonadSelect r m | m -> r where
+        select :: ((a -> r) -> a) -> m a
+    """
+    @staticmethod
+    def __select__(func: T.Any, /) -> T.Any: ...
+
+
+case def _select_at:
+    type(func: T.Any, example: T.Any) -> T.Any
+    case(func, example if example `defines` "__select__") = method(example, "__select__")(func)
+    case(func, example if example `defines` "__lift__") = method(example, "__lift__")(select(func))
+    case(_, example) = noInstance("MonadSelect", example)
+
+
+def select(func: (T.Any -> T.Any) -> T.Any) -> T.Any =
+    """
+    select :: MonadSelect r m => ((a -> r) -> a) -> m a
+    -- func picks a result, given how good each one would turn out to be
+    """
+    ByType("select", _select_at$(func))
+
+
+__all__ = [
+    "MonadSelect",
+    "select",
+    "Select",
+    "runSelect",
+    "mapSelect",
+    "SelectT",
+    "runSelectT",
+    "mapSelectT",
+    "selectToContT",
+]

@@ -1,6 +1,19 @@
 """
-Control.Monad.Trans.State.Lazy: the same as Control.Monad.Trans.State, since Python is strict.
+Control.Monad.Trans.State.Lazy: the same as Control.Monad.Trans.State,
+since Python is strict.
 """
 
+import prelude.Control.Monad.Trans.State as _State
 from prelude.Control.Monad.Trans.State import *  # NOQA (re-exported)
-from prelude.Control.Monad.Trans.State import __all__  # NOQA (re-exported)
+
+#: strictToLazyStateT :: Functor m => Strict.StateT s m a -> StateT s m a
+strictToLazyStateT = ident
+#: lazyToStrictStateT :: Functor m => StateT s m a -> Strict.StateT s m a
+lazyToStrictStateT = ident
+
+
+__all__ = [
+    "strictToLazyStateT",
+    "lazyToStrictStateT",
+]
+__all__.extend(_State.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -8,6 +8,9 @@ import typing as T
 
 from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, mappend, mempty, empty, alt, Pure
 from prelude.base.trampoline import Bind
+from prelude.base.types import Maybe, Just
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch, _lift_listen, _lift_pass
 
 
 data AccumT(action) from Monadic[T.Any]:
@@ -44,13 +47,11 @@ data AccumT(action) from Monadic[T.Any]:
     @staticmethod
     def __accum__(func: T.Any) -> AccumT = AccumT(func ..> pure)
 
-    def __catchError__(self, handler: T.Any) -> AccumT =
-        from prelude.Control.Monad.Except import catchError
-        AccumT(w => catchError(runAccumT(self, w), e => runAccumT(handler(e), w)))
+    @staticmethod
+    def __controlT__(func: T.Any) -> AccumT = AccumT(w => func(runAccumT$(?, w)))
 
-    def __local__(self, func: T.Any) -> AccumT =
-        from prelude.Control.Monad.Reader.Class import local
-        AccumT(w => local(func, runAccumT(self, w)))
+    @staticmethod
+    def __resultT__(state: (T.Any; T.Any)) -> Maybe[T.Any] = Just(state[0])
 
     def __repr__(self) -> str = "<AccumT>"
 
@@ -105,7 +106,7 @@ def runAccum(m: T.Any, w: T.Any) -> (T.Any; T.Any) =
     """
     runAccum :: Accum w a -> w -> (a, w)
     """
-    runAccumT(m, w).val
+    runIdentity(runAccumT(m, w))
 
 
 def execAccum(m: T.Any, w: T.Any) -> T.Any =
@@ -178,6 +179,33 @@ def accumToStateT(m: T.Any) -> T.Any =
     StateT(s => fmap((def ((a, w)) => (a, mappend(s, w))), runAccumT(m, s)))
 
 
+#: Accum w is AccumT w Identity
+Accum = AccumT
+
+
+def mapAccum(func: (T.Any; T.Any) -> (T.Any; T.Any), m: T.Any) -> AccumT =
+    """
+    mapAccum :: ((a, w) -> (b, w)) -> Accum w a -> Accum w b
+    """
+    mapAccumT(runIdentity ..> func ..> pure, m)
+
+
+# Lifting other operations (see Control.Monad.Signatures for their types):
+
+#: liftCallCC :: CallCC m a' b' -> CallCC (AccumT m) a b
+#: -- where a' is what the inner monad returns for an a
+liftCallCC = _lift_callCC$(AccumT)
+
+#: liftCatch :: Catch e m a' -> Catch e (AccumT m) a
+liftCatch = _lift_catch$(AccumT)
+
+#: liftListen :: Monad m => Listen w m a' -> Listen w (AccumT m) a
+liftListen = _lift_listen$(AccumT)
+
+#: liftPass :: Monad m => Pass w m a' -> Pass w (AccumT m) a
+liftPass = _lift_pass$(AccumT)
+
+
 __all__ = [
     "AccumT",
     "asAccumT",
@@ -195,4 +223,10 @@ __all__ = [
     "readerToAccumT",
     "writerToAccumT",
     "accumToStateT",
+    "Accum",
+    "mapAccum",
+    "liftCallCC",
+    "liftCatch",
+    "liftListen",
+    "liftPass",
 ]

@@ -6,7 +6,7 @@ import typing as T
 
 from prelude.base.classes import Monadic, mappend, mempty
 from prelude.base.types import Unit
-from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, execWriterT, mapWriterT  # NOQA (re-exported, as mtl does)
+from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT, execWriterT, mapWriterT, writerT  # NOQA (re-exported, as mtl does)
 
 
 data Writer[W, A](runWriter: (A; W)) from Monadic[A]:
@@ -126,4 +126,5 @@ __all__ = [
     "runWriterT",
     "execWriterT",
     "mapWriterT",
+    "writerT",
 ]

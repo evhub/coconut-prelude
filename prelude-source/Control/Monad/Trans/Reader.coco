@@ -7,6 +7,9 @@ import typing as T
 
 from prelude.base.classes import Monadic, pure, bind, liftIO, asTypeOf, empty, alt, Pure
 from prelude.base.trampoline import Bind
+from prelude.base.types import Maybe, Just
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch
 
 
 data ReaderT(action) from Monadic[T.Any]:
@@ -38,22 +41,16 @@ data ReaderT(action) from Monadic[T.Any]:
     @staticmethod
     def __liftIO__(io: T.Any) -> ReaderT = ReaderT.__lift__(liftIO(io))
 
-    def __catchError__(self, handler: T.Any) -> ReaderT =
-        from prelude.Control.Monad.Except import catchError
-        ReaderT(r => catchError(runReaderT(self, r), e => runReaderT(handler(e), r)))
-
     @staticmethod
     def __reader__(func: T.Any) -> ReaderT = ReaderT(r => pure(func(r)))
 
     def __local__(self, func: T.Any) -> ReaderT = local(func, self)
 
-    def __listen__(self) -> ReaderT =
-        from prelude.Control.Monad.Writer.Class import listen
-        ReaderT(r => listen(runReaderT(self, r)))
+    @staticmethod
+    def __controlT__(func: T.Any) -> ReaderT = ReaderT(r => func(runReaderT$(?, r)))
 
-    def __pass__(self) -> ReaderT =
-        from prelude.Control.Monad.Writer.Class import pass_
-        ReaderT(r => pass_(runReaderT(self, r)))
+    @staticmethod
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
 
     def __repr__(self) -> str = "<ReaderT>"
 
@@ -123,6 +120,38 @@ def mapReaderT(func: T.Any -> T.Any, m: T.Any) -> ReaderT =
     ReaderT(r => func(runReaderT(m, r)))
 
 
+# Reader r = ReaderT r Identity (Control.Monad.Reader has a faster Reader type):
+
+Reader = ReaderT
+
+
+def runReader(m: T.Any, env: T.Any) -> T.Any =
+    """
+    runReader :: Reader r a -> r -> a
+    """
+    runIdentity(runReaderT(m, env))
+
+
+def mapReader(func: T.Any -> T.Any, m: T.Any) -> ReaderT =
+    """
+    mapReader :: (a -> b) -> Reader r a -> Reader r b
+    """
+    mapReaderT(runIdentity ..> func ..> pure, m)
+
+
+withReader = withReaderT
+
+
+# Lifting other operations (see Control.Monad.Signatures for their types):
+
+#: liftCallCC :: CallCC m a' b' -> CallCC (ReaderT m) a b
+#: -- where a' is what the inner monad returns for an a
+liftCallCC = _lift_callCC$(ReaderT)
+
+#: liftCatch :: Catch e m a' -> Catch e (ReaderT m) a
+liftCatch = _lift_catch$(ReaderT)
+
+
 __all__ = [
     "ReaderT",
     "asReaderT",
@@ -133,4 +162,10 @@ __all__ = [
     "local",
     "withReaderT",
     "mapReaderT",
+    "Reader",
+    "runReader",
+    "mapReader",
+    "withReader",
+    "liftCallCC",
+    "liftCatch",
 ]

@@ -7,6 +7,9 @@ import typing as T
 
 from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, mappend, mempty, Pure
 from prelude.base.trampoline import Bind
+from prelude.base.types import Maybe, Just
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.Control.Monad.Trans.Control import _lift_callCC_reset, _lift_callCC, _lift_catch
 
 
 data RWST(action) from Monadic[T.Any]:
@@ -49,8 +52,13 @@ data RWST(action) from Monadic[T.Any]:
 
     def __listen__(self) -> RWST = listen(self)
 
-    def __pass__(self) -> RWST =
-        RWST((r, s) => fmap((def (((a, f), s2, w)) => (a, s2, f(w))), runRWST(self, r, s)))
+    def __pass__(self) -> RWST = pass_(self)
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> RWST = RWST((r, s) => func(runRWST$(?, r, s)))
+
+    @staticmethod
+    def __resultT__(state: (T.Any; T.Any; T.Any)) -> Maybe[T.Any] = Just(state[0])
 
     def __repr__(self) -> str = "<RWST>"
 
@@ -119,6 +127,9 @@ def asks(func: T.Any -> T.Any) -> RWST =
     RWST((r, s) => pure((func(r), s, mempty)))
 
 
+reader = asks
+
+
 def local(func: T.Any -> T.Any, m: T.Any) -> RWST =
     """
     local :: (r -> r) -> RWST r w s m a -> RWST r w s m a
@@ -141,6 +152,27 @@ def listen(m: T.Any) -> RWST =
     listen :: Monad m => RWST r w s m a -> RWST r w s m (a, w)
     """
     RWST((r, s) => fmap((def ((a, s2, w)) => ((a, w), s2, w)), runRWST(m, r, s)))
+
+
+def writer(aw: (T.Any; T.Any)) -> RWST =
+    """
+    writer :: Monad m => (a, w) -> RWST r w s m a
+    """
+    RWST.__writer__(aw)
+
+
+def listens(func: T.Any -> T.Any, m: T.Any) -> RWST =
+    """
+    listens :: Monad m => (w -> b) -> RWST r w s m a -> RWST r w s m (a, b)
+    """
+    RWST((r, s) => fmap((def ((a, s2, w)) => ((a, func(w)), s2, w)), runRWST(m, r, s)))
+
+
+def pass_(m: T.Any) -> RWST =
+    """
+    pass :: Monad m => RWST r w s m (a, w -> w) -> RWST r w s m a
+    """
+    RWST((r, s) => fmap((def (((a, func), s2, w)) => (a, s2, func(w))), runRWST(m, r, s)))
 
 
 def censor(func: T.Any -> T.Any, m: T.Any) -> RWST =
@@ -184,6 +216,78 @@ def state(func: T.Any -> (T.Any; T.Any)) -> RWST =
     RWST((r, s) => (func(s) |> (def ((a, s2)) => pure((a, s2, mempty)))))
 
 
+def rwsT(func: (T.Any, T.Any) -> T.Any) -> RWST =
+    """
+    rwsT :: Functor m => (r -> s -> m (a, s, w)) -> RWST r w s m a
+    """
+    RWST(func)
+
+
+def mapRWST(func: T.Any -> T.Any, m: T.Any) -> RWST =
+    """
+    mapRWST :: (m (a, s, w) -> n (b, s, w')) -> RWST r w s m a -> RWST r w' s n b
+    """
+    RWST((r, s) => func(runRWST(m, r, s)))
+
+
+def withRWST(func: (T.Any, T.Any) -> (T.Any; T.Any), m: T.Any) -> RWST =
+    """
+    withRWST :: (r' -> s -> (r, s)) -> RWST r w s m a -> RWST r' w s m a
+    """
+    RWST((r, s) => runRWST(m, *func(r, s)))
+
+
+# RWS r w s = RWST r w s Identity:
+
+RWS = RWST
+
+
+def runRWS(m: T.Any, r: T.Any, s: T.Any) -> (T.Any; T.Any; T.Any) =
+    """
+    runRWS :: Monoid w => RWS r w s a -> r -> s -> (a, s, w)
+    """
+    runIdentity(runRWST(m, r, s))
+
+
+def evalRWS(m: T.Any, r: T.Any, s: T.Any) -> (T.Any; T.Any) =
+    """
+    evalRWS :: Monoid w => RWS r w s a -> r -> s -> (a, w)
+    """
+    runIdentity(evalRWST(m, r, s))
+
+
+def execRWS(m: T.Any, r: T.Any, s: T.Any) -> (T.Any; T.Any) =
+    """
+    execRWS :: Monoid w => RWS r w s a -> r -> s -> (s, w)
+    """
+    runIdentity(execRWST(m, r, s))
+
+
+def mapRWS(func: (T.Any; T.Any; T.Any) -> (T.Any; T.Any; T.Any), m: T.Any) -> RWST =
+    """
+    mapRWS :: ((a, s, w) -> (b, s, w')) -> RWS r w s a -> RWS r w' s b
+    """
+    mapRWST(runIdentity ..> func ..> pure, m)
+
+
+withRWS = withRWST
+
+
+# Lifting other operations (see Control.Monad.Signatures for their types):
+
+#: liftCallCC :: CallCC m a' b' -> CallCC (RWST m) a b
+#: -- where a' is what the inner monad returns for an a
+#: --  (escaping goes back to the state that callCC was called in)
+liftCallCC = _lift_callCC_reset$(RWST)
+
+#: liftCallCC' :: CallCC m a' b' -> CallCC (RWST m) a b
+#: -- like liftCallCC, but escaping keeps the current state
+liftCallCC_ = _lift_callCC$(RWST)
+
+#: liftCatch :: Catch e m a' -> Catch e (RWST m) a
+liftCatch = _lift_catch$(RWST)
+
+
 __all__ = [
     "RWST",
     "asRWST",
@@ -202,4 +306,20 @@ __all__ = [
     "modify",
     "gets",
     "state",
+    "reader",
+    "writer",
+    "listens",
+    "pass_",
+    "mapRWST",
+    "withRWST",
+    "rwsT",
+    "RWS",
+    "runRWS",
+    "evalRWS",
+    "execRWS",
+    "mapRWS",
+    "withRWS",
+    "liftCallCC",
+    "liftCallCC_",
+    "liftCatch",
 ]

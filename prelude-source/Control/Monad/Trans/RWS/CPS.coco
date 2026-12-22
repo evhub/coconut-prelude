@@ -1,0 +1,6 @@
+"""
+Control.Monad.Trans.RWS.CPS: the same as Control.Monad.Trans.RWS, which never builds up a chain of thunks.
+"""
+
+from prelude.Control.Monad.Trans.RWS import *  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.RWS import __all__  # NOQA (re-exported)

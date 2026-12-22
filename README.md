@@ -152,13 +152,15 @@ unIO(main)
 | `prelude.Control.Monad` | `when`, `unless`, `forever`, `replicateM`, `filterM`, `foldM`, `zipWithM`, `mfilter`, `liftM3`, … |
 | `prelude.Control.Monad.State`, `.Reader`, `.Writer`, `.RWS` | The standard effect monads (State, Reader, and RWS are stack-safe) |
 | `prelude.Control.Monad.Trans.State`, `.Reader`, `.Writer`, `.RWS`, `.Maybe`, `.Except`, `.Cont`, `.Identity` | Stack-safe monad transformers (`StateT`, `ReaderT`, `WriterT`, `RWST`, `MaybeT`, `ExceptT`, `ContT`, `IdentityT`) with `lift` and `liftIO` (`Control.Monad.Trans`, `Control.Monad.IO.Class`) |
-| `prelude.Control.Monad.Cont` | The continuation monad: `callCC` for early exits, `reset`/`shift` for delimited continuations |
+| `prelude.Control.Monad.Cont` | The continuation monad: `callCC` for early exits (in `ContT` or any transformer over it), `label` for loops, `reset`/`shift` for delimited continuations |
 | `prelude.Control.Monad.State.Class`, `.Reader.Class`, `.Writer.Class` | mtl's `MonadState`, `MonadReader`, `MonadWriter`: `get`, `put`, `modify`, `ask`, `local`, `tell`, `listen`, `censor`, … that work in any monad stack with that effect (lifted through the other transformers automatically) |
 | `prelude.Control.Monad.Free` | Free monads (the free package): `liftF`, `foldFree`, `iterM`, `iter`, `retract`, `hoistFree`, `resume` (stack-safe) |
 | `prelude.Control.Monad.Logic` | Fair backtracking search (the logict package): `Logic` with `interleave`, `>>-` (fair bind), `ifte`, `once`, `lnot`, `msplit`, `observe`/`observeMany`/`observeAll`, and `delay` for recursive searches (stack-safe) |
 | `prelude.Control.Monad.Accum`, `prelude.Control.Monad.Trans.Accum`, `.Select` | `AccumT`, a writer that can `look` at what's been written so far (with mtl's `MonadAccum`), and `SelectT`, the selection monad: `select` picks each value by how the rest of the block will score it |
 | `prelude.Pipes`, `prelude.Pipes.Prelude` | Composable effectful streams (the pipes package): `Producer`/`Pipe`/`Consumer`, `yield_`/`await_`, `each`, `>->`, `for_`/`~>`, `>~`, bidirectional `request`/`respond`, `ListT`, and `Pipes.Prelude`'s ready-made stages and folds, all in constant memory |
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
+| `prelude.Control.Monad.Catch` (`.Pure`) | Exceptions in any monad (the exceptions package): `throwM`, `catch`, `try_`, `mask`, `bracket`, `finally_`, `generalBracket`, … for `IO`, `STM`, `Either`, and the transformers over them, where a `bracket` also releases its resource after a `Left` or a `Nothing`; and `CatchT` |
+| `prelude.Control.Monad.Trans.Control` | Functions that take `IO` actions, used in a stack of transformers (as in monad-control): `control`, `liftBaseWith`, `liftBaseOp`, … |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.QSem`, `.QSemN`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, `Chan`s, and semaphores on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
 | `prelude.Control.Concurrent.STM` (`.TVar`, `.TMVar`, `.TChan`, `.TQueue`, `.TBQueue`, `.TSem`, `.TArray`), `prelude.Control.Monad.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `registerDelay`, `TMVar`, `TChan` (with `dupTChan` and broadcast channels), `TQueue`, bounded `TBQueue`, `TSem`, and `TArray` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
@@ -306,6 +308,7 @@ make watch    # recompile on changes
 ## Changes since 0.5.0 (not released yet)
 
 - The rest of containers (up to 0.8.1), array, stm, and deepseq: `upsert`, `pop`, `symmetricDifference`, `fromListUpsert`, `Data.Set.Merge`, `Data.Map.Merge.Set`, `bcc`, `unfoldTreeM_BF`, `Data.Array.IArray`, `TArray`, ….
+- `Control.Monad.Catch`, `Control.Monad.Trans.Control`, and the rest of mtl and transformers: `MonadCont`, `MonadSelect`, the `.Class` and `.CPS` modules, `runState` and the like in `Control.Monad.Trans`, `mapRWST`, `modifyError`, `label`, …. `listen`, `pass_`, `local`, and `catchError` now reach through every transformer.
 - One `!` and one `!?` operator index every container, and any type that defines `__at__` and `__atMaybe__`. On a dict, `!?` now looks up a key.
 
 ## Changes in 0.5.0

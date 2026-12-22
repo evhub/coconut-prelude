@@ -8,6 +8,7 @@ import typing as T
 from prelude.base.types import Maybe, Just, nothing, Left, Right
 from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, Pure
 from prelude.base.trampoline import Bind
+from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch, _lift_listen, _lift_pass
 
 
 data MaybeT(action) from Monadic[T.Any]:
@@ -39,17 +40,11 @@ data MaybeT(action) from Monadic[T.Any]:
     @staticmethod
     def __liftIO__(io: T.Any) -> MaybeT = MaybeT.__lift__(liftIO(io))
 
-    def __local__(self, func: T.Any) -> MaybeT =
-        from prelude.Control.Monad.Reader.Class import local
-        MaybeT(local(func, runMaybeT(self)))
+    @staticmethod
+    def __controlT__(func: T.Any) -> MaybeT = MaybeT(func(runMaybeT))
 
-    def __listen__(self) -> MaybeT =
-        from prelude.Control.Monad.Writer.Class import listen
-        MaybeT(fmap((def ((ma, w)) => fmap(a => (a, w), ma)), listen(runMaybeT(self))))
-
-    def __pass__(self) -> MaybeT =
-        from prelude.Control.Monad.Writer.Class import pass_
-        MaybeT(pass_(fmap(ma => (Just(ma.x[0]), ma.x[1]) if ma `isinstance` Just else (ma, ident), runMaybeT(self))))
+    @staticmethod
+    def __resultT__(state: Maybe[T.Any]) -> Maybe[T.Any] = state
 
     def __repr__(self) -> str = "<MaybeT>"
 
@@ -118,6 +113,22 @@ def exceptToMaybeT(m: T.Any) -> MaybeT =
     MaybeT(fmap(ea => Just(ea.x) if ea `isinstance` Right else nothing, runExceptT(m)))
 
 
+# Lifting other operations (see Control.Monad.Signatures for their types):
+
+#: liftCallCC :: CallCC m a' b' -> CallCC (MaybeT m) a b
+#: -- where a' is what the inner monad returns for an a
+liftCallCC = _lift_callCC$(MaybeT)
+
+#: liftCatch :: Catch e m a' -> Catch e (MaybeT m) a
+liftCatch = _lift_catch$(MaybeT)
+
+#: liftListen :: Monad m => Listen w m a' -> Listen w (MaybeT m) a
+liftListen = _lift_listen$(MaybeT)
+
+#: liftPass :: Monad m => Pass w m a' -> Pass w (MaybeT m) a
+liftPass = _lift_pass$(MaybeT)
+
+
 __all__ = [
     "MaybeT",
     "asMaybeT",
@@ -126,4 +137,8 @@ __all__ = [
     "mapMaybeT",
     "maybeToExceptT",
     "exceptToMaybeT",
+    "liftCallCC",
+    "liftCatch",
+    "liftListen",
+    "liftPass",
 ]

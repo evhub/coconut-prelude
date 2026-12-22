@@ -3,6 +3,7 @@ Control.Monad.Cont: the continuation monad (as in Haskell's mtl), with
 callCC for early exits and reset/shift for delimited continuations.
 """
 
+from prelude.Control.Monad.Cont.Class import MonadCont, callCC, label, label_  # NOQA (re-exported)
 from prelude.Control.Monad.Trans.Cont import (  # NOQA (re-exported)
     ContT,
     Cont,
@@ -16,7 +17,6 @@ from prelude.Control.Monad.Trans.Cont import (  # NOQA (re-exported)
     withContT,
     mapCont,
     withCont,
-    callCC,
     resetT,
     shiftT,
     reset,
@@ -42,4 +42,7 @@ __all__ = [
     "shiftT",
     "reset",
     "shift",
+    "MonadCont",
+    "label",
+    "label_",
 ]

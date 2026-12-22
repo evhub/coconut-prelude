@@ -1,0 +1,75 @@
+"""
+Control.Monad.Cont.Class: the MonadCont class (as in Haskell's mtl), whose
+callCC works in ContT and in any other monad transformer over it. Escaping
+from a transformer over ContT keeps the state that it has at that point.
+
+Instances: a static __callCC__(func) method. Transformers without one lift
+it to their inner monad (see Control.Monad.Trans.Control).
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.classes import \fmap, pure, bind, \lift, ByType, noInstance
+from prelude.Control.Monad.Trans.Control import _lift_callCC
+
+
+class MonadCont(T.Protocol):
+    """
+    class Monad m => MonadCont m where
+        callCC :: ((a -> m b) -> m a) -> m a
+    """
+    @staticmethod
+    def __callCC__(func: T.Any, /) -> T.Any: ...
+
+
+case def _callCC_at:
+    type(func: T.Any, example: T.Any) -> T.Any
+    case(func, example if example `defines` "__callCC__") = method(example, "__callCC__")(func)
+    case(func, example if example `defines` "__controlT__") = _lift_callCC(example, callCC, func)
+    case(_, example) = noInstance("MonadCont", example)
+
+
+def callCC(func: (T.Any -> T.Any) -> T.Any) -> T.Any =
+    """
+    callCC :: MonadCont m => ((a -> m b) -> m a) -> m a
+    -- call with current continuation: func gets an escape function, and
+    --  running escape(x) makes the whole callCC(...) return x at once
+    """
+    ByType("callCC", _callCC_at$(func))
+
+
+def label(x: T.Any) -> T.Any =
+    """
+    label :: MonadCont m => a -> m (a -> m b, a)
+    -- returns a function that comes back to this point with a new value,
+    --  and x, e.g. (again, n) = await label(0) and then again(n + 1)
+    """
+    callCC(_labelled$(x))
+
+
+def _labelled(x: T.Any, escape: T.Any -> T.Any) -> T.Any:
+    def go(y: T.Any) -> T.Any = escape((go, y))
+    return pure((go, x))
+
+
+#: label_ :: MonadCont m => m (m a)
+#: -- an action that comes back to this point
+label_: T.Any = fmap((def ((again, _)) => again(())), label(()))
+
+
+def liftCallCC(call: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    liftCallCC :: (MonadTrans t, Monad m) => CallCC m (t m a) b -> CallCC (t m) a b
+    -- callCC for a transformer that only has lift, given the inner monad's
+    """
+    lift(call(escape => pure(func(a => lift(escape(pure(a))))))) `bind` (m => m)
+
+
+__all__ = [
+    "MonadCont",
+    "callCC",
+    "label",
+    "label_",
+    "liftCallCC",
+]

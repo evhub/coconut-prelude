@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xedd7fd24
+# __coconut_hash__ = 0xa1bb4a91
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../prelude-source/Data/Functor/Identity.coco by the Coconut compiler; edit that file rather than this one.
@@ -80,67 +80,88 @@ else:
 
 
 
-from prelude.base.newtype import Newtype  #5 (line in Coconut source)
-from prelude.util import deriving  #6 (line in Coconut source)
+if TYPE_CHECKING:  #5 (line in Coconut source)
+    import typing as T  #5 (line in Coconut source)
+else:  #5 (line in Coconut source)
+    try:  #5 (line in Coconut source)
+        T = _coconut.typing  #5 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+
+from prelude.base.newtype import Newtype  #7 (line in Coconut source)
+from prelude.util import deriving  #8 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #9 (line in Coconut source)
-if TYPE_CHECKING:  #9 (line in Coconut source)
-    class _coconut_data_fields_Identity(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #9 (line in Coconut source)
-        __match_args__ = ('runIdentity',)  #9 (line in Coconut source)
-        def __new__(cls, runIdentity: '_coconut_typevar_A_0'):  #9 (line in Coconut source)
-            return _coconut.tuple.__new__(cls)  #9 (line in Coconut source)
-        @_coconut.property  #9 (line in Coconut source)
-        def runIdentity(self) -> '_coconut_typevar_A_0':  #9 (line in Coconut source)
-            raise _coconut.NotImplementedError()  #9 (line in Coconut source)
-else:  #9 (line in Coconut source)
-    class _coconut_data_fields_Identity(_coconut.typing.NamedTuple("Identity", [("runIdentity", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #9 (line in Coconut source)
-        __slots__ = ()  #9 (line in Coconut source)
-class Identity(_coconut_data_fields_Identity[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #9 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #11 (line in Coconut source)
+if TYPE_CHECKING:  #11 (line in Coconut source)
+    class _coconut_data_fields_Identity(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #11 (line in Coconut source)
+        __match_args__ = ('runIdentity',)  #11 (line in Coconut source)
+        def __new__(cls, runIdentity: '_coconut_typevar_A_0'):  #11 (line in Coconut source)
+            return _coconut.tuple.__new__(cls)  #11 (line in Coconut source)
+        @_coconut.property  #11 (line in Coconut source)
+        def runIdentity(self) -> '_coconut_typevar_A_0':  #11 (line in Coconut source)
+            raise _coconut.NotImplementedError()  #11 (line in Coconut source)
+else:  #11 (line in Coconut source)
+    class _coconut_data_fields_Identity(_coconut.typing.NamedTuple("Identity", [("runIdentity", '_coconut_typevar_A_0')]), _coconut.typing.Generic[_coconut_typevar_A_0]):  #11 (line in Coconut source)
+        __slots__ = ()  #11 (line in Coconut source)
+class Identity(_coconut_data_fields_Identity[_coconut_typevar_A_0], Newtype, _coconut.typing.Generic[_coconut_typevar_A_0]):  #11 (line in Coconut source)
     """
     newtype Identity a = Identity {runIdentity :: a}
-    """  #12 (line in Coconut source)
+    """  #14 (line in Coconut source)
 
-    __slots__ = ()  #9 (line in Coconut source)
-    _coconut_is_data = True  #9 (line in Coconut source)
-    __match_args__ = ('runIdentity',)  #9 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #9 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #9 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #9 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #9 (line in Coconut source)
-    def __eq__(self, other):  #9 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #9 (line in Coconut source)
-    def __hash__(self):  #9 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #9 (line in Coconut source)
-    if not TYPE_CHECKING:  #9 (line in Coconut source)
-        runIdentity: _coconut_typevar_A_0  #9 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #9 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #9 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #9 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #9 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #9 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (runIdentity,) = _coconut.data_field_getters(1)  #9 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #9 (line in Coconut source)
+    __slots__ = ()  #11 (line in Coconut source)
+    _coconut_is_data = True  #11 (line in Coconut source)
+    __match_args__ = ('runIdentity',)  #11 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
+    def __eq__(self, other):  #11 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
+    def __hash__(self):  #11 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
+    if not TYPE_CHECKING:  #11 (line in Coconut source)
+        runIdentity: _coconut_typevar_A_0  #11 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #11 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #11 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #11 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (runIdentity,) = _coconut.data_field_getters(1)  #11 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
 
-    def __mappend__(self, other: Identity[_coconut_typevar_A_0]) -> Identity[_coconut_typevar_A_0]:  #14 (line in Coconut source)
-        from prelude.base.classes import mappend  #15 (line in Coconut source)
-        return Identity(mappend(self.runIdentity, other.runIdentity))  #16 (line in Coconut source)
-
-
-    def __extract__(self) -> _coconut_typevar_A_0:  #18 (line in Coconut source)
-        return self.runIdentity  #18 (line in Coconut source)
+    def __mappend__(self, other: Identity[_coconut_typevar_A_0]) -> Identity[_coconut_typevar_A_0]:  #16 (line in Coconut source)
+        from prelude.base.classes import mappend  #17 (line in Coconut source)
+        return Identity(mappend(self.runIdentity, other.runIdentity))  #18 (line in Coconut source)
 
 
-    def __duplicate__(self) -> Identity[Identity[_coconut_typevar_A_0]]:  #20 (line in Coconut source)
-        return Identity(Identity(self.runIdentity))  #20 (line in Coconut source)
+    def __extract__(self) -> _coconut_typevar_A_0:  #20 (line in Coconut source)
+        return self.runIdentity  #20 (line in Coconut source)
+
+
+    def __duplicate__(self) -> Identity[Identity[_coconut_typevar_A_0]]:  #22 (line in Coconut source)
+        return Identity(Identity(self.runIdentity))  #22 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIdentity',))  #20 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIdentity',))  #22 (line in Coconut source)
 
-deriving("Read")(Identity)  #23 (line in Coconut source)
-
-runIdentity = ((lambda _coconut_obj: _coconut_obj.runIdentity) if TYPE_CHECKING else _coconut.operator.attrgetter("runIdentity"))  #25 (line in Coconut source)
+deriving("Read")(Identity)  #25 (line in Coconut source)
 
 
-__all__ = ["Identity", "runIdentity"]  #28 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #28 (line in Coconut source)
+
+def runIdentity(m: Identity[_coconut_typevar_A_1]) -> _coconut_typevar_A_1:  #28 (line in Coconut source)
+    """
+    runIdentity :: Identity a -> a
+    -- also takes a placeholder such as pure(x), which is what running a
+    --  monad transformer gives if nothing in it used the inner monad
+    """  #33 (line in Coconut source)
+    from prelude.base.classes import asTypeOf  #34 (line in Coconut source)
+    return ((asTypeOf)(m, Identity(T.cast(_coconut_typevar_A_1, None)))).runIdentity  #35 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runIdentity)  #28 (line in Coconut source)
+
+
+__all__ = ["Identity", "runIdentity"]  #38 (line in Coconut source)

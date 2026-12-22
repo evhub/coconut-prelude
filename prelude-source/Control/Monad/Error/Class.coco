@@ -1,0 +1,173 @@
+"""
+Control.Monad.Error.Class: the MonadError class (as in Haskell's mtl), whose
+throwError and catchError work in any monad that can fail with an error:
+
+    Either e          throwError(e) == Left(e)
+    Maybe             throwError(()) == Nothing
+    IO                throwError(exc) raises exc (a string raises userError)
+    Expected          throwError(exc) == Expected(error=exc)
+    ExceptT e m       throwError(e) == throwE(e)
+    the other transformers over a MonadError: lifted to the inner monad
+
+Instances: a static __throwError__(err) method and a __catchError__(self,
+handler) method; transformers without __throwError__ lift it with __lift__.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Left, Right, Just, Nothing, nothing, either
+from prelude.base.classes import (
+    \fmap,
+    pure,
+    bind,
+    asTypeOf,
+    Polymorphic,
+    Pure,
+    Deferred,
+    is_expected,
+)
+from prelude.base.io import IO, unIO, ioError, userError
+from prelude.Control.Monad.Trans.Control import _lift_catch
+
+
+class MonadError(T.Protocol):
+    """
+    class Monad m => MonadError e m | m -> e where
+        throwError :: e -> m a
+        catchError :: m a -> (e -> m a) -> m a
+    """
+    @staticmethod
+    def __throwError__(err: T.Any, /) -> T.Any: ...
+
+    def __catchError__(self, handler: T.Any, /) -> T.Any: ...
+
+
+case def _throw_as:
+    """throwError(err) at the type of example."""
+    type(err: T.Any, example: T.Any) -> T.Any
+    case(err, example if example `defines` "__throwError__") = method(example, "__throwError__")(err)
+    case(err, _ `isinstance` (Left, Right)) = Left(err)
+    case(_, _ `isinstance` (Just, Nothing)) = nothing
+    case(err `isinstance` BaseException, _ `isinstance` IO) = ioError(err)
+    case(err, _ `isinstance` IO) = ioError(userError(str(err)))
+    case(err, example `is_expected`) = type(example)(error=err)
+    case(err, example if example `defines` "__lift__") = method(example, "__lift__")(ThrowError(err))
+    case(_, example):
+        raise TypeError(f"no MonadError instance for {type(example).__name__}")
+
+
+data ThrowError(err) from Polymorphic:
+    """
+    throwError(err) before it knows what MonadError it's in; resolved
+    using the __throwError__ method (see asTypeOf)
+    """
+
+    def resolve_as(self, example: T.Any) -> T.Any = _throw_as(self.err, example)
+
+    def __fmap__(self, func: T.Any) -> T.Any = self
+
+    def __bind__(self, func: T.Any) -> T.Any = self
+
+    def __repr__(self) -> str = "throwError(" + repr(self.err) + ")"
+
+
+def throwError(err: T.Any) -> T.Any =
+    """
+    throwError :: MonadError e m => e -> m a
+    """
+    ThrowError(err)
+
+
+def _catch_io(m: IO, handler: T.Any -> T.Any) -> T.Any =
+    safe_call(unIO, m).handle(Exception, e => unIO(handler(e) `asTypeOf` m)).unwrap()
+
+
+case def catchError:
+    """
+    catchError :: MonadError e m => m a -> (e -> m a) -> m a
+    -- runs handler on the error if m fails with one (catchError is
+    --  overridden by the __catchError__ method)
+    """
+    type(m: T.Any, handler: T.Any -> T.Any) -> T.Any
+    case(ThrowError(err), handler) = handler(err)
+    case(m `isinstance` Pure, _) = m
+    case(m `isinstance` Polymorphic, handler) = Deferred(m, catchError$(?, handler))
+    case(m, handler if m `defines` "__catchError__") = method(m, "__catchError__")(handler)
+    case(m, handler if m `defines` "__controlT__") = _lift_catch(m, catchError, m, handler)
+    case(Left(err), handler) = handler(err)
+    case(Nothing(), handler) = handler(())
+    case(m `isinstance` (Right, Just), _) = m
+    case(m `isinstance` IO, handler) = IO(() => _catch_io(m, handler))
+    case(m `is_expected`, handler) = m if m else handler(m.error)
+    case(m, _):
+        raise TypeError(f"no MonadError instance for {type(m).__name__}")
+
+
+def handleError(handler: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    handleError :: MonadError e m => (e -> m a) -> m a -> m a
+    """
+    catchError(m, handler)
+
+
+def liftEither(e: Either[T.Any, T.Any]) -> T.Any =
+    """
+    liftEither :: MonadError e m => Either e a -> m a
+    """
+    either(throwError, pure, e)
+
+
+def tryError(m: T.Any) -> T.Any =
+    """
+    tryError :: MonadError e m => m a -> m (Either e a)
+    """
+    catchError(fmap(Right, m), e => pure(Left(e)))
+
+
+def withError(func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    withError :: MonadError e m => (e -> e) -> m a -> m a
+    """
+    catchError(m, e => throwError(func(e)))
+
+
+def onError(m: T.Any, handler: T.Any) -> T.Any =
+    """
+    onError :: MonadError e m => m a -> m b -> m a
+    -- runs handler, and then fails with m's error (or handler's, if it has
+    --  one), if m fails
+    """
+    catchError(m, err => handler `bind` (_ => throwError(err)))
+
+
+def modifyError(func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    modifyError :: MonadError e' m => (e -> e') -> ExceptT e m a -> m a
+    -- runs an ExceptT, throwing its error, modified by func, in the inner
+    --  monad
+    """
+    from prelude.Control.Monad.Trans.Except import runExceptT
+    runExceptT(m) `bind` either$(func ..> throwError, pure)
+
+
+def mapError(func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    mapError :: (MonadError e m, MonadError e' n) => (m (Either e a) -> n (Either e' b)) -> m a -> n b
+    """
+    func(tryError(m)) `bind` liftEither
+
+
+__all__ = [
+    "MonadError",
+    "ThrowError",
+    "throwError",
+    "catchError",
+    "handleError",
+    "liftEither",
+    "tryError",
+    "withError",
+    "mapError",
+    "onError",
+    "modifyError",
+]

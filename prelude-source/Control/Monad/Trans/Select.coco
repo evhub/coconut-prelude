@@ -16,7 +16,7 @@ the block for every option that it scores, so this explores the whole tree.
 
 import typing as T
 
-from prelude.base.classes import Monadic, pure, bind, liftIO, asTypeOf, Pure
+from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asTypeOf, Pure
 
 
 data SelectT[A](run: (A -> T.Any) -> T.Any) from Monadic[A]:
@@ -53,6 +53,9 @@ data SelectT[A](run: (A -> T.Any) -> T.Any) from Monadic[A]:
 
     @staticmethod
     def __liftIO__(io: T.Any) -> SelectT[T.Any] = SelectT(_ => liftIO(io))
+
+    @staticmethod
+    def __select__(func: T.Any) -> SelectT[T.Any] = select(func)
 
     def __repr__(self) -> str = "<SelectT>"
 
@@ -97,6 +100,13 @@ def mapSelectT(func: T.Any -> T.Any, m: T.Any) -> SelectT[T.Any] =
     SelectT(score => func(runSelectT(m, score)))
 
 
+def mapSelect(func: T.Any -> T.Any, m: T.Any) -> SelectT[T.Any] =
+    """
+    mapSelect :: (a -> a) -> Select r a -> Select r a
+    """
+    mapSelectT(fmap$(func), m)
+
+
 def selectToContT(m: T.Any) -> T.Any =
     """
     selectToContT :: Monad m => SelectT r m a -> ContT r m a
@@ -113,4 +123,5 @@ __all__ = [
     "runSelect",
     "mapSelectT",
     "selectToContT",
+    "mapSelect",
 ]
