@@ -1,0 +1,32 @@
+"""
+Lucid (the lucid package): writing HTML in Coconut.
+
+    page = doctypehtml_(
+        head_(title_("Shopping")),
+        body_(
+            h1_([class_("top")], "To buy"),
+            ul_(*(li_(item) for item in ["eggs", "salt & pepper"])),
+        ),
+    )
+    renderText(page)  # <!DOCTYPE HTML><html><head><title>Shopping</title>...
+
+Text is escaped. HTML is a monad too, so it can be written in a do block,
+where each await adds some, and HtmlT adds HTML to other monads:
+
+    @do
+    async def row(user) -> HtmlT[Unit]:
+        await td_(user.name)
+        friends = await lift(countFriends(user))  # an IO action
+        return td_(show(friends))
+
+    renderToFile("out.html", table_(tr_("...")))
+"""
+
+import prelude.Lucid.Base as _Base
+import prelude.Lucid.Html5 as _Html5
+from prelude.Lucid.Base import *  # type: ignore  # NOQA (re-exported)
+from prelude.Lucid.Html5 import *  # type: ignore  # NOQA (re-exported)
+
+__all__ = []
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Html5.__all__)  # NOQA (re-exported; pyright reads this form)

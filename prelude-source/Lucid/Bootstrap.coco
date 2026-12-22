@@ -1,0 +1,47 @@
+"""
+Lucid.Bootstrap (the lucid package): the elements of Bootstrap 2's grid, as
+divs with its classes.
+"""
+
+from prelude.Lucid.Base import termWith
+from prelude.Lucid.Html5 import class_
+
+#: container_ :: Term arg result => arg -> result
+container_ = termWith$("div", [class_(" container ")])
+containerFluid_ = termWith$("div", [class_(" container-fluid ")])
+row_ = termWith$("div", [class_(" row ")])
+rowFluid_ = termWith$("div", [class_(" row-fluid ")])
+
+# (this many of the 12 columns)
+span1_ = termWith$("div", [class_(" span1 ")])
+span2_ = termWith$("div", [class_(" span2 ")])
+span3_ = termWith$("div", [class_(" span3 ")])
+span4_ = termWith$("div", [class_(" span4 ")])
+span5_ = termWith$("div", [class_(" span5 ")])
+span6_ = termWith$("div", [class_(" span6 ")])
+span7_ = termWith$("div", [class_(" span7 ")])
+span8_ = termWith$("div", [class_(" span8 ")])
+span9_ = termWith$("div", [class_(" span9 ")])
+span10_ = termWith$("div", [class_(" span10 ")])
+span11_ = termWith$("div", [class_(" span11 ")])
+span12_ = termWith$("div", [class_(" span12 ")])
+
+
+__all__ = [
+    "container_",
+    "containerFluid_",
+    "row_",
+    "rowFluid_",
+    "span1_",
+    "span2_",
+    "span3_",
+    "span4_",
+    "span5_",
+    "span6_",
+    "span7_",
+    "span8_",
+    "span9_",
+    "span10_",
+    "span11_",
+    "span12_",
+]

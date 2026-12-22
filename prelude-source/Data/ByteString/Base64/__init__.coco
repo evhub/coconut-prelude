@@ -1,0 +1,66 @@
+"""
+Data.ByteString.Base64 (the base64-bytestring package): bytes as letters,
+digits, +, and /. Data.ByteString.Base64.URL has - and _ in place of the last
+two, for URLs and file names.
+"""
+
+import base64
+import re
+
+from prelude.base.types import Either, Left, Right
+
+
+def encode(bs: bytes) -> bytes =
+    """
+    encode :: ByteString -> ByteString
+    """
+    base64.b64encode(bs)
+
+
+def decode(bs: bytes) -> Either[str, bytes] =
+    """
+    decode :: ByteString -> Either String ByteString
+    -- or what's wrong with it; it has to have its padding
+    """
+    _decoded(bs) if len(bs) % 4 == 0 else Left(
+        _size_error(bs, "Base64-encoded bytestring is unpadded or has invalid padding")
+    )
+
+
+def decodeLenient(bs: bytes) -> bytes =
+    """
+    decodeLenient :: ByteString -> ByteString
+    -- ignores anything that isn't base64, and whether there's padding
+    """
+    base64.b64decode(_padded(whole)) where:
+        digits = re.sub(rb"[^A-Za-z0-9+/]", b"", bs.split(b"=")[0] if b"=" in bs.rstrip(b"=\r\n") else bs)
+        # (one digit isn't enough for a byte)
+        whole = digits[:-1] if len(digits) % 4 == 1 else digits
+
+
+def _padded(bs: bytes) -> bytes = bs + b"=" * (-len(bs) % 4)
+
+
+def _size_error(bs: bytes, otherwise: str) -> str =
+    "Base64-encoded bytestring has invalid size" if len(bs) % 4 == 1 else otherwise
+
+
+def _decoded(bs: bytes, letters: bytes = b"A-Za-z0-9+/") -> Either[str, bytes]:
+    """Decodes base64 whose length is right, with letters for its digits."""
+    digits = re.match(b"[" + letters + b"]*", bs)
+    size = digits.end() if digits else 0
+    padding = bs[size:]
+    if padding not in (b"", b"=", b"==") or size % 4 == 1 or size + len(padding) != len(bs):
+        kind = "padding" if padding[:1] == b"=" else "character"
+        return Left(f"invalid {kind} at offset: {size}")
+    result = base64.urlsafe_b64decode(bs.translate(_to_url))
+    # (each string has just one encoding, whose unused bits are zeros)
+    if base64.urlsafe_b64encode(result) != bs.translate(_to_url):
+        return Left(f"non-canonical encoding detected at offset: {size - 1}")
+    return Right(result)
+
+
+_to_url = bytes.maketrans(b"+/", b"-_")
+
+
+__all__ = ["encode", "decode", "decodeLenient"]

@@ -1,0 +1,152 @@
+"""Tests for prelude.Lucid, many of them from the lucid package's own."""
+
+import os
+import tempfile
+
+import typing as T
+
+from prelude.base.classes import bind, mempty, pure, \lift
+from prelude.base.do_notation import do
+from prelude.base.foldable import foldMap
+from prelude.base.io import unsafePerformIO
+from prelude.base.show import show
+from prelude.base.types import Unit
+from prelude.Control.Monad import forM_, replicateM_
+from prelude.Control.Monad.Reader import asks, local, runReader
+from prelude.Control.Monad.State import evalState, get, modify, put, runState
+from prelude.Control.Monad.Writer import runWriter, tell
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Lucid import *  # type: ignore  # NOQA
+from prelude.Lucid.Bootstrap import container_, span3_
+from prelude.tests.helpers import raised
+
+type Rendered = (T.Any; str)
+
+
+def _wrong(cases: T.List[Rendered]) -> T.Any[] =
+    [(renderText(html), text) for html, text in cases if renderText(html) != text]
+
+
+def test_text() -> None:
+    assert _wrong(
+        [
+            ("foo", "foo"),
+            (toHtml("'<>\"&"), "&#39;&lt;&gt;&quot;&amp;"),
+            (toHtmlRaw("<b>1</b>"), "<b>1</b>"),
+            (toHtml("fóo ♫".encode()), "fóo ♫"),
+            (toHtmlRaw(b"<i>"), "<i>"),
+            (mempty, ""),
+        ]
+    ) == []
+    assert "Show" not in str(raised(() => toHtml(3))) and raised(() => p_(None)) `isinstance` TypeError
+
+
+def test_elements() -> None:
+    assert _wrong(
+        [
+            (p_("foo"), "<p>foo</p>"),
+            (p_("'<>"), "<p>&#39;&lt;&gt;</p>"),
+            (p_(p_("Hello!")), "<p><p>Hello!</p></p>"),
+            (p_(), "<p></p>"),
+            (p_(p_("")), "<p><p></p></p>"),
+            (p_(style_("")), "<p><style></style></p>"),
+            (p_(input_()), "<p><input></p>"),
+            (makeXmlElementNoEnd("p"), "<p/>"),
+            (br_([]), "<br>"),
+            (input_([type_("text")]), '<input type="text">'),
+            (script_("alert('Hello, World!')"), "<script>alert('Hello, World!')</script>"),
+            (script_([src_("a.js")], ""), '<script src="a.js"></script>'),
+            (style_([style_("inception")], "a > b"), '<style style="inception">a > b</style>'),
+            (ul_(*map(li_, "abc")), "<ul><li>a</li><li>b</li><li>c</li></ul>"),
+            (ul_(foldMap(li_, ["a", "b"])), "<ul><li>a</li><li>b</li></ul>"),
+            (p_("1 < 2, ", em_("always"), "!"), "<p>1 &lt; 2, <em>always</em>!</p>"),
+            (doctypehtml_(body_("x")), "<!DOCTYPE HTML><html><body>x</body></html>"),
+            (term("my-element", [term("my-attr", "1")], "x"), '<my-element my-attr="1">x</my-element>'),
+        ]
+    ) == []
+
+
+def test_attributes() -> None:
+    assert _wrong(
+        [
+            (p_([class_("foo")], "foo"), '<p class="foo">foo</p>'),
+            (p_([class_("foo<>")], "'<>"), '<p class="foo&lt;&gt;">&#39;&lt;&gt;</p>'),
+            (p_([class_("foo"), id_("zot")], "foo"), '<p class="foo" id="zot">foo</p>'),
+            (p_([class_("foo"), style_("attrib")], style_("")), '<p class="foo" style="attrib"><style></style></p>'),
+            (p_([data_("zot", "foo"), checked_], "Go!"), '<p data-zot="foo" checked>Go!</p>'),
+            (a_([title_("<Home>")], title_("Home")), '<a title="&lt;Home&gt;"><title>Home</title></a>'),
+            (p_([classes_(["a", "b"])]), '<p class="a b"></p>'),
+            (with_(p_, [class_("foo")])("foo"), '<p class="foo">foo</p>'),
+            (with_(p_("foo"), [class_("foo")]), '<p class="foo">foo</p>'),
+            (with_(with_(p_, [class_("foo")]), [class_("bar")])("foo"), '<p class="foobar">foo</p>'),
+            (with_(input_([type_("text")]), [class_("zot")]), '<input type="text" class="zot">'),
+            (with_(p_("a").__mappend__("b").__mappend__(p_("c")), [id_("x")]), '<p id="x">a</p>b<p id="x">c</p>'),
+            (with_(p_(em_("a")), [id_("x")]), '<p id="x"><em>a</em></p>'),
+            (container_("Foo!"), '<div class=" container ">Foo!</div>'),
+            (container_([class_("bar"), id_("zot")], span3_("Foo!")),
+                '<div class=" container bar" id="zot"><div class=" span3 ">Foo!</div></div>'),
+        ]
+    ) == []
+    assert "isn't an attribute" in str(raised(() => ul_([li_(em_("a"))])))
+
+
+@do
+async def _table(rows: T.List[T.List[int]]) -> Html[int]:
+    await tr_(th_("n"))
+    await forM_(rows, row => tr_(*(td_(show(x)) for x in row)))
+    return pure(len(rows))
+
+
+def test_monad() -> None:
+    assert renderText(table_(_table([[1, 2], [3]]))) == (
+        "<table><tr><th>n</th></tr><tr><td>1</td><td>2</td></tr><tr><td>3</td></tr></table>"
+    )
+    assert evalHtmlT(table_(_table([[1], [2]]))) == pure(2)
+    assert show(p_("x")) == "<p>x</p>" == repr(p_("x")) and renderBS(p_("é")) == "<p>é</p>".encode()
+    size = 20_000
+    assert len(renderText(forM_(range(size), _ => br_()))) == 4 * size
+    assert len(renderText(reduce((inner, _) => b_(inner), range(size), toHtml("")))) == 7 * size
+
+
+@do
+async def _numbered() -> HtmlT[Unit]:
+    x = await get
+    await put(x + 1)
+    return li_(show(x))
+
+
+def test_transformer() -> None:
+    expected = "<ul>" + "".join(f"<li>{i}</li>" for i in range(1, 4)) + "</ul>"
+    page = ul_(replicateM_(3, _numbered()))
+    assert renderText(evalState(commuteHtmlT(page), 1)) == expected
+    assert runState(renderTextT(page), 1) == (expected, 4)
+    assert runReader(renderTextT(local((+)$(1), asks(show) `bind` p_)), 1) == "<p>2</p>"
+    assert runWriter(renderTextT(b_(lift(tell(["log"])) `bind` (_ => i_("x"))))) == ("<b><i>x</i></b>", ["log"])
+
+    @do
+    async def relaxed() -> HtmlT[Unit]:
+        await modify((+)$(1))
+        return relaxHtmlT(p_("x"))
+
+    assert runState(renderTextT(relaxed()), 1) == ("<p>x</p>", 2)
+
+
+def test_io() -> None:
+    @do
+    async def page(ref: T.Any) -> HtmlT[Unit]:
+        await p_("before")
+        await lift(modifyIORef(ref, (+)$(1)))
+        n = await lift(readIORef(ref))
+        return with_(p_, [id_("n")])(show(n))
+
+    ref = unsafePerformIO(newIORef(1))
+    assert unsafePerformIO(renderBST(page(ref))) == b'<p>before</p><p id="n">2</p>'
+    assert (
+        unsafePerformIO(renderTextT(with_(page(ref), [class_("x")])))
+        == '<p class="x">before</p><p id="n" class="x">3</p>'
+    )
+    with tempfile.TemporaryDirectory() as folder:
+        path = os.path.join(folder, "out.html")
+        unsafePerformIO(renderToFile(path, p_("saved")))
+        with open(path) as file:
+            assert file.read() == "<p>saved</p>"

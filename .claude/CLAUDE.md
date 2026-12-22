@@ -70,10 +70,10 @@ prelude-source/
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty, Split, and Extra), Text and ByteString (packages, with builders on base/builder.coco), Binary (+ Get, Put), Time (package), Maybe, Either,
 │                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable; Unboxed, Strict, Storable, and Generic re-export it), Tree, Array (+ MArray, ST, IO, Unboxed), Graph (+ Inductive, a package: fgl's graphs, on base/inttree's persistent maps),
-│                            #   Algorithm.Diff, Semiring/Star/Euclidean/Field/Ring (semirings), Functor.Foldable (recursion schemes), Functor.Classes, Functor/Foldable/Traversable.WithIndex, Tagged, These, Semialign/Align/Crosswalk, Aeson (JSON; a package, with Types, Key, KeyMap, Text, TH), Csv (cassava; + Streaming, Builder), Heap, OrdPSQ (psqueues), MultiSet/IntMultiSet, Bimap, Scientific, CaseInsensitive, Attoparsec (a package; Internal holds the parsers and their interpreter, which Text and ByteString share), Either.Validation, Conduit (a package; + Combinators, List, Lift, Attoparsec, Binary, Text, Zlib, Process, Foldl), Acquire, Typeable, Dynamic, Coerce, Char, …
+│                            #   Algorithm.Diff, Semiring/Star/Euclidean/Field/Ring (semirings), Functor.Foldable (recursion schemes), Functor.Classes, Functor/Foldable/Traversable.WithIndex, Tagged, These, Semialign/Align/Crosswalk, Aeson (JSON; a package, with Types, Key, KeyMap, Text, TH), Csv (cassava; + Streaming, Builder), Heap, OrdPSQ (psqueues), MultiSet/IntMultiSet, Bimap, Scientific, CaseInsensitive, Attoparsec (a package; Internal holds the parsers and their interpreter, which Text and ByteString share), Either.Validation, UUID (+ V1, V3, V4, V5, Named, Util), Hashable, Conduit (a package; + Combinators, List, Lift, Attoparsec, Binary, Text, Zlib, Process, Foldl), Acquire, Typeable, Dynamic, Coerce, Char, …
 ├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Accum, Combinators and Permutations (parser-combinators), Extra, Fix, Free, Logic, Loops, Morph, Par, STM, Trans.*, IO.Class, ST), Lens (a package; optics are functions from profunctor to profunctor, built on Lens/Internal's `plain`/`withIndices`, plus a Lens module beside each type: Data.Aeson.Lens, …), Comonad (+ Env, Store, Traced, Cofree, Trans.*),
 │                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, Async, QSem), Parallel.Strategies, DeepSeq, Foldl, Selective (+ Free)
-├── Text/                    # Read (+ Lex), Show, Printf, ParserCombinators.ReadP/ReadPrec, Parsec (+ Char, Combinator, Expr, Token, Language, Perm, …), Megaparsec (+ Char, Byte, their Lexers, Error, …), PrettyPrint (the pretty package)
+├── Text/                    # Read (+ Lex), Show, Printf, ParserCombinators.ReadP/ReadPrec, Parsec (+ Char, Combinator, Expr, Token, Language, Perm, …), Megaparsec (+ Char, Byte, their Lexers, Error, …), PrettyPrint (the pretty package), Regex (+ TDFA, Posix, PCRE, Base; Internal holds the POSIX engine)
 ├── Debug/                   # Debug.Trace
 ├── GHC/                     # Stack, Records, Exts, Float, Conc
 ├── Test/                    # Test.QuickCheck (+ Monadic, All), Test.HUnit, Test.Hspec (Core holds Spec, Hooks, Formatters, and Runner; + Expectations, QuickCheck, Megaparsec)
@@ -82,6 +82,8 @@ prelude-source/
 ├── Prettyprinter/           # Wadler/Leijen pretty printing (the prettyprinter package), + Util, Render (Text, String, Terminal, Util), Symbols
 ├── Pipes/                   # effectful streams (the pipes package): a frame-stack interpreter, + Prelude's stages and folds, Lift, and Core
 ├── Conduit.coco            # the conduit package: Data/Conduit (a frame-stack interpreter like Pipes', with leftovers), and its Combinators with a C after their names
+├── Lucid/                   # HTML (the lucid package): Base (HtmlT, a WriterT over a Rope of elements), Html5, Bootstrap
+├── Network/URI/             # the network-uri package, + Lens
 ├── Safe/                    # total versions of partial functions (the safe package), + Exact and Foldable
 ├── Witherable.coco          # filtering containers with effects
 ├── Extra.coco               # everything the extra package adds, from the Extra modules

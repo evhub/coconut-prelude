@@ -1,0 +1,22 @@
+"""
+Data.UUID.V1 (the uuid package): UUIDs from the time and the address of the
+computer's network card.
+"""
+
+import uuid as _uuid
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Just
+from prelude.Data.UUID import UUID
+
+
+def nextUUID() -> IO[Maybe[UUID]] =
+    """
+    nextUUID :: IO (Maybe UUID)
+    -- Haskell's gives Nothing if it's asked for too many at once; this one
+    --  always has another
+    """
+    IO(() => Just(UUID(_uuid.uuid1().int)))
+
+
+__all__ = ["nextUUID"]

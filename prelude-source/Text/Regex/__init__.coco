@@ -1,0 +1,90 @@
+"""
+Text.Regex (the regex-compat package): matching, replacing, and splitting with
+POSIX regular expressions.
+
+    subRegex(mkRegex("([a-z]+)=([0-9]+)"), "a=1, b=2", "\\\\2:\\\\1") == "1:a, 2:b"
+    splitRegex(mkRegex(" *, *"), "one, two ,three") == ["one", "two", "three"]
+
+Text.Regex.TDFA describes the regular expressions, and has the (=~) operator.
+"""
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Array import elems
+from prelude.Text.Regex.Base import MatchResult, getAllMatches, matchAllText
+from prelude.Text.Regex.TDFA import CompOption, Regex, defaultExecOpt, makeRegex, makeRegexOpts
+
+
+def mkRegex(source: str) -> Regex =
+    """
+    mkRegex :: String -> Regex
+    -- ^ and $ match at each line, and case matters
+    """
+    makeRegex(source)
+
+
+def mkRegexWithOpts(source: str, single_line: bool, case_sensitive: bool) -> Regex =
+    """
+    mkRegexWithOpts :: String -> Bool -> Bool -> Regex
+    -- whether ^ and $ match at each line, and . doesn't match a newline; and
+    --  whether case matters
+    """
+    makeRegexOpts(CompOption(case_sensitive, single_line), defaultExecOpt, source)
+
+
+def matchRegex(regex: Regex, s: str) -> Maybe[str[]] =
+    """
+    matchRegex :: Regex -> String -> Maybe [String]
+    -- the groups of the first match
+    """
+    Just(found.mrSubList) if found else nothing where:
+        found = MatchResult(regex, s)
+
+
+def matchRegexAll(regex: Regex, s: str) -> Maybe[(str; str; str; str[])] =
+    """
+    matchRegexAll :: Regex -> String -> Maybe (String, String, String, [String])
+    -- what's before the first match, the match, what's after it, and its groups
+    """
+    Just(tuple(found)) if found else nothing where:
+        found = MatchResult(regex, s)
+
+
+def subRegex(regex: Regex, s: str, replacement: str) -> str =
+    """
+    subRegex :: Regex -> String -> String -> String
+    -- replaces every match. In the replacement, \\1 is the first group, \\2 the
+    --  second, and so on, \\0 is the whole match, and \\\\ is a backslash
+    """
+    "".join(flatten(zip_longest(_between(regex, s), new, fillvalue=""))) if s else "" where:
+        new = [_filled(replacement, [text for text, _ in elems(texts)]) for texts in matchAllText(regex, s)]
+
+
+_reference = makeRegex(r"\\(\\|[0-9]+)")
+
+
+def _filled(replacement: str, groups: str[]) -> str =
+    """The replacement, with the groups that it refers to."""
+    "".join(flatten(zip_longest(_between(_reference, replacement), new, fillvalue=""))) where:
+        new = ["\\" if ref == "\\" else groups[int(ref)] for ref in _references(replacement)]
+
+
+def _references(replacement: str) -> str$[] = [elems(texts)[1][0] for texts in matchAllText(_reference, replacement)]
+
+
+def _between(regex: Regex, s: str) -> str[] =
+    """What's before, between, and after the matches."""
+    [s[start:end] for start, end in zip([0, *ends], [*starts, None])] where:
+        places = getAllMatches(MatchResult(regex, s))
+        starts = [start for start, _ in places]
+        ends = [start + size for start, size in places]
+
+
+def splitRegex(regex: Regex, s: str) -> str[] =
+    """
+    splitRegex :: Regex -> String -> [String]
+    -- what's between the matches, which are the delimiters
+    """
+    _between(regex, s) if s else []
+
+
+__all__ = ["Regex", "mkRegex", "mkRegexWithOpts", "matchRegex", "matchRegexAll", "subRegex", "splitRegex"]

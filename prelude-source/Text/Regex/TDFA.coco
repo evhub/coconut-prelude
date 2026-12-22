@@ -1,0 +1,147 @@
+"""
+Text.Regex.TDFA (the regex-tdfa package): POSIX extended regular expressions.
+
+    from prelude.Text.Regex.TDFA import operator =~
+    from prelude.Text.Regex.TDFA import getAllTextMatches
+
+    if email =~ "^[^@ ]+@[^@ ]+$": ...
+    getAllTextMatches("rgb(12, 0, 255)" =~ "[0-9]+") == ["12", "0", "255"]
+
+They match the longest string that they can, starting as far left as they can,
+so "ab" =~ "a|ab" matches "ab", where Text.Regex.PCRE and Python's re would
+match "a". Besides what POSIX has, such as [[:alpha:]], there are \\d, \\w, and
+\\s, their opposites \\D, \\W, and \\S, and \\b, \\B, \\<, and \\> for the edges of
+words. See Text.Regex.Base for what to do with a match.
+"""
+
+import typing as T
+
+import prelude.Text.Regex.Base as _Base
+from prelude.base.classes import fail, pure
+from prelude.base.types import Either, Left, Right, error
+from prelude.Text.Regex.Base import *  # type: ignore  # NOQA (re-exported)
+from prelude.Text.Regex.Base import _operators
+from prelude.Text.Regex.Internal import Options, Program, compileRegex, matchesOf
+
+
+operator =~
+operator =~~
+
+
+data CompOption(caseSensitive: bool = True, multiline: bool = True, extended: bool = True):
+    """
+    data CompOption = CompOption {caseSensitive :: Bool, multiline :: Bool, ...}
+    -- with multiline, ^ and $ match at each line, and . and [^...] don't match
+    --  newlines. (extended is not Haskell's: without it, ( ) { } | + and ? are
+    --  ordinary characters unless there's a backslash before them)
+    """
+
+
+data ExecOption(captureGroups: bool = True):
+    """
+    data ExecOption = ExecOption {captureGroups :: Bool}
+    -- without captureGroups, a match doesn't say where its groups are
+    """
+
+
+#: defaultCompOpt :: CompOption
+defaultCompOpt = CompOption()
+#: blankCompOpt :: CompOption
+blankCompOpt = CompOption(multiline=False)
+#: defaultExecOpt :: ExecOption
+defaultExecOpt = ExecOption()
+#: blankExecOpt :: ExecOption
+blankExecOpt = defaultExecOpt
+
+
+data Regex(program: Program, comp: CompOption, exec_: ExecOption, source: str | bytes):
+    """
+    data Regex
+    -- a compiled regular expression, which makeRegex makes
+    """
+
+    def __spans__(self, source: T.Any) -> T.Any$[]:
+        some = None if self.exec_.captureGroups else 1
+        return map(.[:some], matchesOf(self.program, _chars(source)))
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Regex and (self.source, self.comp, self.exec_) == (other.source, other.comp, other.exec_)
+
+    def __hash__(self) -> int = hash((self.source, self.comp, self.exec_))
+
+    def __repr__(self) -> str = f"<Regex {self.source!r}>"
+
+
+def _chars(source: str | bytes) -> str =
+    """A str with one character for each one of source, or each byte."""
+    source.decode("latin-1") if source `isinstance` bytes else source
+
+
+def compile_(comp: CompOption, exec_: ExecOption, source: str | bytes) -> Either[str, Regex] =
+    """
+    compile :: CompOption -> ExecOption -> String -> Either String Regex
+    -- (from Text.Regex.TDFA.String) or what's wrong with the regular expression
+    """
+    match compileRegex(Options(comp.extended, comp.caseSensitive, comp.multiline), _chars(source)):
+        case Left(message) = Left(message)
+        case Right(program) = Right(Regex(program, comp, exec_, source))
+
+
+def makeRegex(source: str | bytes) -> Regex =
+    """
+    makeRegex :: RegexMaker regex compOpt execOpt source => source -> regex
+    -- an error if it's not a regular expression
+    """
+    makeRegexOpts(defaultCompOpt, defaultExecOpt, source)
+
+
+def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: str | bytes) -> Regex =
+    """
+    makeRegexOpts :: RegexMaker regex compOpt execOpt source => compOpt -> execOpt -> source -> regex
+    """
+    match compile_(comp, exec_, source):
+        case Left(message) = error(f"Text.Regex: {source!r} isn't a regular expression:\n{message}")
+        case Right(regex) = regex
+
+
+def makeRegexM(source: str | bytes) -> T.Any =
+    """
+    makeRegexM :: (RegexMaker regex compOpt execOpt source, MonadFail m) => source -> m regex
+    """
+    makeRegexOptsM(defaultCompOpt, defaultExecOpt, source)
+
+
+def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: str | bytes) -> T.Any =
+    """
+    makeRegexOptsM :: (RegexMaker regex compOpt execOpt source, MonadFail m)
+                   => compOpt -> execOpt -> source -> m regex
+    """
+    match compile_(comp, exec_, source):
+        case Left(message) = fail(message)
+        case Right(regex) = pure(regex)
+
+
+#: (=~) :: source -> source1 -> target
+#: -- the first match of a regular expression in a string: see Text.Regex.Base
+#: (=~~) :: MonadFail m => source -> source1 -> m target
+#: -- the same, but it fails if there's no match
+(=~), (=~~) = _operators(makeRegex)
+
+
+__all__ = [
+    (=~).__name__,
+    (=~~).__name__,
+    "CompOption",
+    "ExecOption",
+    "defaultCompOpt",
+    "blankCompOpt",
+    "defaultExecOpt",
+    "blankExecOpt",
+    "Regex",
+    "compile_",
+    "makeRegex",
+    "makeRegexOpts",
+    "makeRegexM",
+    "makeRegexOptsM",
+]
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)

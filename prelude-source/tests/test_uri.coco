@@ -1,0 +1,457 @@
+"""Tests for Network.URI, from the network-uri package's own."""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Lens import set_, view
+from prelude.Network.URI import (
+    URI,
+    URIAuth,
+    escapeURIString,
+    isAbsoluteURI,
+    isIPv4address,
+    isIPv6address,
+    isRelativeReference,
+    isURI,
+    isURIReference,
+    isUnescapedInURI,
+    isUnescapedInURIComponent,
+    nonStrictRelativeTo,
+    normalizeCase,
+    normalizeEscape,
+    normalizePathSegments,
+    nullURI,
+    parseURI,
+    parseURIReference,
+    pathSegments,
+    rectify,
+    relativeFrom,
+    relativeTo,
+    scheme,
+    authority,
+    path,
+    query,
+    fragment, unEscapeString, uriToString,
+)
+from prelude.Network.URI.Lens import uriAuthorityLens, uriPathLens
+
+
+_absolute = [
+    "mailto:local@domain.org",
+    "http://example.org",
+    "http://[FEDC:BA98:7654:3210:FEDC:BA98:7654:3210]:80/index.html",
+    "http://[1080:0:0:0:8:800:200C:417A]/index.html",
+    "http://[3ffe:2a00:100:7031::1]",
+    "http://[1080::8:800:200C:417A]/foo",
+    "http://[::192.9.5.5]/ipng",
+    "http://[::FFFF:129.144.52.38]:80/index.html",
+    "http://[2010:836B:4179::836B:4179]",
+    "http://[fe80::ff:fe00:1%25eth0]",
+    "g:h",
+    "file:///C:/DEV/Haskell/lib/HXmlToolbox-3.01/examples/",
+    "http://46229EFFE16A9BD60B9F1BE88B2DB047ADDED785/demo.mp3",
+    "dcp.tcp.pft://192.168.0.1:1002?fec=1&crc=0",
+    "foo://",
+    "http://192.168.0.1.example.com/",
+    "http://192.168.0.1.example.com./",
+    "http://192.168.0.1test.example.com/",
+    "http://[v9.123.abc;456.def]/",
+]
+
+_with_fragments = [
+    "http://example.org/aaa/bbb#ccc",
+    "mailto:local@domain.org#frag",
+    "HTTP://EXAMPLE.ORG/AAA/BBB#CCC",
+    "http://example.org/aaa%2fbbb#ccc",
+    "http://example.org/aaa%2Fbbb#ccc",
+    "http://example.org:80/aaa/bbb#ccc",
+    "http://example.org:/aaa/bbb#ccc",
+    "http://example.org./aaa/bbb#ccc",
+    "http://example.123./aaa/bbb#ccc",
+    "http://example/Andr&#567;",
+]
+
+_relative = [
+    "//example.org/aaa/bbb#ccc",
+    "/aaa/bbb#ccc",
+    "bbb#ccc",
+    "#ccc",
+    "#",
+    "/",
+    "%2F",
+    "aaa%2Fbbb",
+    "//[2010:836B:4179::836B:4179]",
+    "./aaa",
+    "../aaa",
+    "g",
+    "./g",
+    "g/",
+    "/g",
+    "//g",
+    "?y",
+    "g?y",
+    "#s",
+    "g#s",
+    "g?y#s",
+    ";x",
+    "g;x",
+    "g;x?y#s",
+    ".",
+    "./",
+    "..",
+    "../",
+    "../g",
+    "../..",
+    "../../",
+    "../../g",
+    "../../../g",
+    "../../../../g",
+    "/./g",
+    "/../g",
+    "g.",
+    ".g",
+    "g..",
+    "..g",
+    "./../g",
+    "./g/.",
+    "g/./h",
+    "g/../h",
+    "g;x=1/./y",
+    "g;x=1/../y",
+    "g?y/./x",
+    "g?y/../x",
+    "g#s/./x",
+    "g#s/../x",
+    "",
+    "A'C",
+    "A$C",
+    "A@C",
+    "A,C",
+]
+
+_invalid = [
+    "[2010:836B:4179::836B:4179]",
+    "http://foo.org:80Path/More",
+    "::",
+    " ",
+    "%",
+    "A%Z",
+    "%ZZ",
+    "%AZ",
+    "A C",
+    "A\"C",
+    "A`C",
+    "A<C",
+    "A>C",
+    "A^C",
+    "A\\C",
+    "A{C",
+    "A|C",
+    "A}C",
+    "A[C",
+    "A]C",
+    "A[**]C",
+    "http://[xyz]/",
+    "http://]/",
+    "http://example.org/[2010:836B:4179::836B:4179]",
+    "http://example.org/abc#[2010:836B:4179::836B:4179]",
+    "http://example.org/xxx/[qwerty]#a[b]",
+    "http://example.org/xxx/qwerty#a#b",
+    "dcp.tcp.pft://192.168.0.1:1002:3002?fec=1&crc=0",
+]
+
+# (base, absolute, relative)
+_both_ways = [
+    ("foo:xyz", "bar:abc", "bar:abc"),
+    ("http://example/x/y/z", "http://example/x/abc", "../abc"),
+    ("http://example2/x/y/z", "http://example/x/abc", "//example/x/abc"),
+    ("http://ex/x/y/z", "http://ex/x/r", "../r"),
+    ("http://ex/x/y/z", "http://ex/r", "/r"),
+    ("http://ex/x/y/z", "http://ex/x/y/q/r", "q/r"),
+    ("http://ex/x/y", "http://ex/x/q/r#s", "q/r#s"),
+    ("http://ex/x/y", "http://ex/x/q/r#s/t", "q/r#s/t"),
+    ("http://ex/x/y", "ftp://ex/x/q/r", "ftp://ex/x/q/r"),
+    ("http://ex/x/y", "http://ex/x/y", ""),
+    ("http://ex/x/y/", "http://ex/x/y/", ""),
+    ("http://ex/x/y/pdq", "http://ex/x/y/pdq", ""),
+    ("http://ex/x/y/", "http://ex/x/y/z/", "z/"),
+    ("file:/swap/test/animal.rdf", "file:/swap/test/animal.rdf#Animal", "#Animal"),
+    ("file:/e/x/y/z", "file:/e/x/abc", "../abc"),
+    ("file:/example2/x/y/z", "file:/example/x/abc", "/example/x/abc"),
+    ("file:/ex/x/y/z", "file:/ex/x/r", "../r"),
+    ("file:/ex/x/y/z", "file:/r", "/r"),
+    ("file:/ex/x/y", "file:/ex/x/q/r", "q/r"),
+    ("file:/ex/x/y", "file:/ex/x/q/r#s", "q/r#s"),
+    ("file:/ex/x/y", "file:/ex/x/q/r#", "q/r#"),
+    ("file:/ex/x/y", "file:/ex/x/q/r#s/t", "q/r#s/t"),
+    ("file:/ex/x/y", "ftp://ex/x/q/r", "ftp://ex/x/q/r"),
+    ("file:/ex/x/y", "file:/ex/x/y", ""),
+    ("file:/ex/x/y/", "file:/ex/x/y/", ""),
+    ("file:/ex/x/y/pdq", "file:/ex/x/y/pdq", ""),
+    ("file:/ex/x/y/", "file:/ex/x/y/z/", "z/"),
+    (
+        "file:/devel/WWW/2000/10/swap/test/reluri-1.n3",
+        "file://meetings.example.com/cal#m1",
+        "//meetings.example.com/cal#m1",
+    ),
+    (
+        "file:/home/connolly/w3ccvs/WWW/2000/10/swap/test/reluri-1.n3",
+        "file://meetings.example.com/cal#m1",
+        "//meetings.example.com/cal#m1",
+    ),
+    ("file:/some/dir/foo", "file:/some/dir/#blort", "./#blort"),
+    ("file:/some/dir/foo", "file:/some/dir/#", "./#"),
+    ("http://ex/x/y", "http://ex/x/q:r", "./q:r"),
+    ("http://ex/x/y", "http://ex/x/p=q:r", "./p=q:r"),
+    ("http://ex/x/y?pp/qq", "http://ex/x/y?pp/rr", "?pp/rr"),
+    ("http://ex/x/y?pp/qq", "http://ex/x/y/z", "y/z"),
+    ("mailto:local", "mailto:local/qual@domain.org#frag", "local/qual@domain.org#frag"),
+    ("mailto:local/qual1@domain1.org", "mailto:local/more/qual2@domain2.org#frag", "more/qual2@domain2.org#frag"),
+    ("http://ex/x/z?q", "http://ex/x/y?q", "y?q"),
+    ("http://ex?p", "http://ex/x/y?q", "/x/y?q"),
+    ("foo:a/b", "foo:a/c/d", "c/d"),
+    ("foo:a/b", "foo:/c/d", "/c/d"),
+    ("foo:a/b?c#d", "foo:a/b?c", ""),
+    ("foo:a", "foo:b/c", "b/c"),
+    ("foo:/a/y/z", "foo:/a/b/c", "../b/c"),
+    ("http://example/x/y%2Fz", "http://example/x/abc", "abc"),
+    ("http://example/a/x/y/z", "http://example/a/x%2Fabc", "../../x%2Fabc"),
+    ("http://example/a/x/y%2Fz", "http://example/a/x%2Fabc", "../x%2Fabc"),
+    ("http://example/x%2Fy/z", "http://example/x%2Fy/abc", "abc"),
+    ("http://ex/x/y", "http://ex/x/q%3Ar", "q%3Ar"),
+    ("http://example/x/y%2Fz", "http://example/x%2Fabc", "/x%2Fabc"),
+    ("http://example/x/y/z", "http://example/x%2Fabc", "/x%2Fabc"),
+    ("http://example/x/y%2Fz", "http://example/x%2Fabc", "/x%2Fabc"),
+    ("mailto:local1@domain1?query1", "mailto:local2@domain2", "local2@domain2"),
+    ("mailto:local1@domain1", "mailto:local2@domain2?query2", "local2@domain2?query2"),
+    ("mailto:local1@domain1?query1", "mailto:local2@domain2?query2", "local2@domain2?query2"),
+    ("mailto:local@domain?query1", "mailto:local@domain?query2", "?query2"),
+    ("mailto:?query1", "mailto:local@domain?query2", "local@domain?query2"),
+    ("mailto:local@domain?query1", "mailto:local@domain?query2", "?query2"),
+    ("foo:bar", "http://example/a/b?c/../d", "http://example/a/b?c/../d"),
+    ("foo:bar", "http://example/a/b#c/../d", "http://example/a/b#c/../d"),
+    ("http://www.example.com/data/limit/..", "http://www.example.com/data/limit/test.xml", "test.xml"),
+    ("file:/some/dir/foo", "file:/some/dir/#blort", "./#blort"),
+    ("file:/some/dir/foo", "file:/some/dir/#", "./#"),
+    ("file:/some/dir/..", "file:/some/dir/#blort", "./#blort"),
+    ("foo:a/y/z", "foo:a/b/c", "../b/c"),
+    ("http://ex", "http://ex/x/y?q", "/x/y?q"),
+    ("http://ex?p", "http://ex/x/y?q", "/x/y?q"),
+    ("http://ex#f", "http://ex/x/y?q", "/x/y?q"),
+    ("http://ex?p", "http://ex/x/y#g", "/x/y#g"),
+    ("http://ex", "http://ex/", "/"),
+    ("http://ex", "http://ex/a/b", "/a/b"),
+]
+
+# (base, relative, absolute)
+_only_to = [
+    ("foo:a", "./b/c", "foo:b/c"),
+    ("foo:a", "/./b/c", "foo:/b/c"),
+    ("foo://a//b/c", "../../d", "foo://a/d"),
+    ("foo:a", ".", "foo:"),
+    ("foo:a", "..", "foo:"),
+    ("ftp://example/x/y", "http://example/a/b/../../c", "http://example/c"),
+    ("ftp://example/x/y", "http://example/a/b/c/../../", "http://example/a/"),
+    ("ftp://example/x/y", "http://example/a/b/c/./", "http://example/a/b/c/"),
+    ("ftp://example/x/y", "http://example/a/b/c/.././", "http://example/a/b/"),
+    ("ftp://example/x/y", "http://example/a/b/c/d/../../../../e", "http://example/e"),
+    ("ftp://example/x/y", "http://example/a/b/c/d/../.././../../e", "http://example/e"),
+    ("http://example.org/base/uri", "http:this", "http:this"),
+    ("http:base", "http:this", "http:this"),
+    ("f:/a", ".//g", "f://g"),
+    ("f://example.org/base/a", "b/c//d/e", "f://example.org/base/b/c//d/e"),
+    (
+        "mid:m@example.ord/c@example.org",
+        "m2@example.ord/c2@example.org",
+        "mid:m@example.ord/m2@example.ord/c2@example.org",
+    ),
+    (
+        "file:///C:/DEV/Haskell/lib/HXmlToolbox-3.01/examples/",
+        "mini1.xml",
+        "file:///C:/DEV/Haskell/lib/HXmlToolbox-3.01/examples/mini1.xml",
+    ),
+    ("f:/a/", "..//g", "f://g"),
+    ("http://a/b/c/d;p?q", "g:h", "g:h"),
+    ("http://a/b/c/d;p?q", "g", "http://a/b/c/g"),
+    ("http://a/b/c/d;p?q", "./g", "http://a/b/c/g"),
+    ("http://a/b/c/d;p?q", "g/", "http://a/b/c/g/"),
+    ("http://a/b/c/d;p?q", "/g", "http://a/g"),
+    ("http://a/b/c/d;p?q", "//g", "http://g"),
+    ("http://a/b/c/d;p?q", "?y", "http://a/b/c/d;p?y"),
+    ("http://a/b/c/d;p?q", "g?y", "http://a/b/c/g?y"),
+    ("http://a/b/c/d;p?q", "?q#s", "http://a/b/c/d;p?q#s"),
+    ("http://a/b/c/d;p?q", "#s", "http://a/b/c/d;p?q#s"),
+    ("http://a/b/c/d;p?q", "g#s", "http://a/b/c/g#s"),
+    ("http://a/b/c/d;p?q", "g?y#s", "http://a/b/c/g?y#s"),
+    ("http://a/b/c/d;p?q", ";x", "http://a/b/c/;x"),
+    ("http://a/b/c/d;p?q", "g;x", "http://a/b/c/g;x"),
+    ("http://a/b/c/d;p?q", "g;x?y#s", "http://a/b/c/g;x?y#s"),
+    ("http://a/b/c/d;p?q", "", "http://a/b/c/d;p?q"),
+    ("http://a/b/c/d;p?q", ".", "http://a/b/c/"),
+    ("http://a/b/c/d;p?q", "./", "http://a/b/c/"),
+    ("http://a/b/c/d;p?q", "..", "http://a/b/"),
+    ("http://a/b/c/d;p?q", "../", "http://a/b/"),
+    ("http://a/b/c/d;p?q", "../g", "http://a/b/g"),
+    ("http://a/b/c/d;p?q", "../..", "http://a/"),
+    ("http://a/b/c/d;p?q", "../../", "http://a/"),
+    ("http://a/b/c/d;p?q", "../../g", "http://a/g"),
+    ("http://a/b/c/d;p?q", "?q", "http://a/b/c/d;p?q"),
+    ("http://a/b/c/d;p?q", "../../../g", "http://a/g"),
+    ("http://a/b/c/d;p?q", "../../../../g", "http://a/g"),
+    ("http://a/b/c/d;p?q", "/./g", "http://a/g"),
+    ("http://a/b/c/d;p?q", "/../g", "http://a/g"),
+    ("http://a/b/c/d;p?q", "g.", "http://a/b/c/g."),
+    ("http://a/b/c/d;p?q", ".g", "http://a/b/c/.g"),
+    ("http://a/b/c/d;p?q", "g..", "http://a/b/c/g.."),
+    ("http://a/b/c/d;p?q", "..g", "http://a/b/c/..g"),
+    ("http://a/b/c/d;p?q", "./../g", "http://a/b/g"),
+    ("http://a/b/c/d;p?q", "./g/.", "http://a/b/c/g/"),
+    ("http://a/b/c/d;p?q", "g/./h", "http://a/b/c/g/h"),
+    ("http://a/b/c/d;p?q", "g/../h", "http://a/b/c/h"),
+    ("http://a/b/c/d;p?q", "g;x=1/./y", "http://a/b/c/g;x=1/y"),
+    ("http://a/b/c/d;p?q", "g;x=1/../y", "http://a/b/c/y"),
+    ("http://a/b/c/d;p?q", "g?y/./x", "http://a/b/c/g?y/./x"),
+    ("http://a/b/c/d;p?q", "g?y/../x", "http://a/b/c/g?y/../x"),
+    ("http://a/b/c/d;p?q", "g#s/./x", "http://a/b/c/g#s/./x"),
+    ("http://a/b/c/d;p?q", "g#s/../x", "http://a/b/c/g#s/../x"),
+    ("http://a/b/c/d;p?q", "http:x", "http:x"),
+    ("http://ex", "x/y?q", "http://ex/x/y?q"),
+    ("http://ex?p", "x/y?q", "http://ex/x/y?q"),
+    ("http://ex#f", "x/y?q", "http://ex/x/y?q"),
+    ("http://ex?p", "x/y#g", "http://ex/x/y#g"),
+    ("http://ex", "./", "http://ex/"),
+    ("mailto:local/option@domain.org?notaquery#frag", "more@domain", "mailto:local/more@domain"),
+    ("mailto:local/option@domain.org?notaquery#frag", "#newfrag", "mailto:local/option@domain.org?notaquery#newfrag"),
+    ("mailto:local/option@domain.org?notaquery#frag", "l1/q1@domain", "mailto:local/l1/q1@domain"),
+    ("mailto:local1@domain1?query1", "mailto:local2@domain2", "mailto:local2@domain2"),
+    ("mailto:local1@domain1", "mailto:local2@domain2?query2", "mailto:local2@domain2?query2"),
+    ("mailto:local1@domain1?query1", "mailto:local2@domain2?query2", "mailto:local2@domain2?query2"),
+    ("mailto:local@domain?query1", "mailto:local@domain?query2", "mailto:local@domain?query2"),
+    ("mailto:?query1", "mailto:local@domain?query2", "mailto:local@domain?query2"),
+    ("mailto:local@domain?query1", "?query2", "mailto:local@domain?query2"),
+    ("info:name/1234/../567", "name/9876/../543", "info:name/name/543"),
+    ("info:/name/1234/../567", "name/9876/../543", "info:/name/name/543"),
+]
+
+
+def _uri(s: str) -> URI:
+    Just(uri) = parseURIReference(s)
+    return uri
+
+
+def test_kinds() -> None:
+    kinds = s => (isAbsoluteURI(s), isURI(s), isRelativeReference(s), isURIReference(s))
+    assert [s for s in _absolute if kinds(s) != (True, True, False, True)] == []
+    assert [s for s in _with_fragments if kinds(s) != (False, True, False, True)] == []
+    assert [s for s in _relative if kinds(s) != (False, False, True, True)] == []
+    assert [s for s in _invalid if any(kinds(s))] == []
+    assert [s for s in _absolute + _with_fragments + _relative if uriToString(ident, _uri(s))("") != s] == []
+
+
+def test_addresses() -> None:
+    good = ["::", "::1", "1::", "1:2:3:4:5:6:7:8", "1:2:3:4:5:6:7::", "::ffff:1.2.3.4", "1:2:3:4:5:6:1.2.3.4"]
+    bad = [
+        "",
+        ":",
+        ":::",
+        "1:2:3:4:5:6:7:8:9",
+        "1:2:3:4:5:6:7",
+        "1::2::3",
+        "12345::",
+        "g::",
+        "::1.2.3.256",
+        "1:2:3:4:5:6:7::8",
+    ]
+    assert [s for s in good if not isIPv6address(s)] == [] == [s for s in bad if isIPv6address(s)]
+    assert isIPv4address("192.168.0.1") and not any(
+        map(isIPv4address, ["1.2.3", "1.2.3.256", "1.2.3.4.5", "1.2.3.4a"])
+    )
+
+
+def test_parts() -> None:
+    host = Just(URIAuth("user:pass@", "example.org", ":99"))
+    assert [(s, uri) for s, uri in _parts(host) if parseURI(s) != uri] == []
+    assert parseURI("http://[v9.123.abc;456.def]:42/") == Just(
+        URI("http:", Just(URIAuth("", "[v9.123.abc;456.def]", ":42")), "/")
+    )
+    uri = _uri("http://user:pass@example.org:99/a/b?c#d")
+    assert (scheme(uri), authority(uri), path(uri), query(uri), fragment(uri)) == (
+        "http", "user:pass@example.org:99", "/a/b", "c", "d"
+    )
+    assert (
+        view(uriAuthorityLens, uri) == host
+        and show(set_(uriPathLens, "/x", uri)) == "http://user:...@example.org:99/x?c#d"
+    )
+
+
+def _parts(host: Maybe[URIAuth]) -> T.List[(str; Maybe[URI])] = [
+    ("http://user:pass@example.org:99/aaa/bbb?qqq#fff", Just(URI("http:", host, "/aaa/bbb", "?qqq", "#fff"))),
+    ("http://user:pass@example.org:99aaa/bbb", nothing),
+    ("http://user:pass@example.org:99?aaa/bbb", Just(URI("http:", host, "", "?aaa/bbb"))),
+    ("http://user:pass@example.org:99#aaa/bbb", Just(URI("http:", host, "", "", "#aaa/bbb"))),
+    ("news:comp.infosystems.www.servers.unix", Just(URI("news:", nothing, "comp.infosystems.www.servers.unix"))),
+    ("mailto:John.Doe@example.com", Just(URI("mailto:", nothing, "John.Doe@example.com"))),
+    ("tel:+1-816-555-1212", Just(URI("tel:", nothing, "+1-816-555-1212"))),
+    ("about:", Just(URI("about:"))),
+    ("file://windowsauth/d$", Just(URI("file:", Just(URIAuth("", "windowsauth", "")), "/d$"))),
+]
+
+
+def test_relative() -> None:
+    to = def ((base, ref, uri)) => show(_uri(ref) `relativeTo` _uri(base)) == uri
+    from_ = def ((base, uri, ref)) => show(_uri(uri) `relativeFrom` _uri(base)) == ref
+    assert [c for c in _both_ways if not from_(c)] == []
+    assert [(base, ref, uri) for base, uri, ref in _both_ways if not to((base, ref, uri))] == []
+    assert [c for c in _only_to if not to(c)] == []
+    base = _uri("http://bar.org/")
+    assert show(_uri("http:foo") `relativeTo` base) == "http:foo"
+    assert show(_uri("http:foo") `nonStrictRelativeTo` base) == "http://bar.org/foo"
+
+
+def test_normalize() -> None:
+    assert normalizeCase("HTTP://EXAMPLE.com/Root/%2a?%2b#%2c") == "http://EXAMPLE.com/Root/%2A?%2B#%2C"
+    assert (
+        normalizeEscape("foo:%40%41%5a%5b%60%61%7a%7b%2f%30%39%3a%2d%2e%5f%7e") == "foo:%40AZ%5b%60az%7b%2f09%3a-._~"
+    )
+    paths = [
+        ("http://example/a/b/../../c", "http://example/c"),
+        ("http://example/a/b/c/../../", "http://example/a/"),
+        ("http://example/a/b/c/./", "http://example/a/b/c/"),
+        ("http://example/a/b/c/d/../.././../../e", "http://example/e"),
+        ("http://example/a/b/../.././../../e", "http://example/e"),
+        ("foo:a/b/../.././../../e", "foo:e"),
+        ("example://a/./b/../b/c/foo", "example://a/b/c/foo"),
+        ("file:/x/..//y", "file://y"),
+        ("file:x/..//y/", "file:/y/"),
+        ("not a uri", "not a uri"),
+    ]
+    assert [normalizePathSegments(s) for s, _ in paths] == [expected for _, expected in paths]
+
+
+def test_escape() -> None:
+    s = "http://example.org/az/09-_/.~:/?#[]@!$&'()*+,;="
+    assert escapeURIString(isUnescapedInURI, s) == s == unEscapeString(s)
+    assert escapeURIString(isUnescapedInURIComponent, s) == (
+        "http%3A%2F%2Fexample.org%2Faz%2F09-_%2F.~%3A%2F%3F%23%5B%5D%40%21%24%26%27%28%29%2A%2B%2C%3B%3D"
+    )
+    assert escapeURIString(isUnescapedInURIComponent, "helloø©日本") == "hello%C3%B8%C2%A9%E6%97%A5%E6%9C%AC"
+    texts = [" 䡥汬漬⁗潲汤", "Москва", "a%b", "\U0001f965", ""]
+    assert [unEscapeString(escapeURIString(_ => False, text)) for text in texts] == texts
+    assert unEscapeString("%FFa%zz%41") == "\ufffda%zzA"
+
+
+def test_show() -> None:
+    assert (
+        show(nullURI) == ""
+        and show(Just(_uri("http://user:anonymous@example.org/a"))) == "Just http://user:...@example.org/a"
+    )
+    assert [show(_uri(f"http://{info}@a/")) for info in ["u", "u:", ""]] == [
+        "http://u@a/", "http://u:@a/", "http://@a/"
+    ]
+    loose = URI("http", Just(URIAuth("ezra", "www.google.com", "80")), "/foo/bar", "foo=bar&baz=quz", "chap10")
+    assert show(rectify(loose)) == "http://ezra@www.google.com:80/foo/bar?foo=bar&baz=quz#chap10"
+    uris = ["", "/", "//", "foo//bar/", "/foo//bar/", "http://example.org//", "http://ex.ca/foo//bar/"]
+    assert [pathSegments(_uri(s)) for s in uris] == [
+        [], [], [], ["foo", "", "bar"], ["foo", "", "bar"], [""], ["foo", "", "bar"]
+    ]

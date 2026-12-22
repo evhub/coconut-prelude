@@ -1,0 +1,35 @@
+"""
+Network.URI.Lens (the network-uri package): lenses for the parts of URIs.
+"""
+
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Type import Lens
+
+#: uriRegNameLens :: Lens' URIAuth String
+uriRegNameLens: Lens = field("uriRegName")
+#: uriUserInfoLens :: Lens' URIAuth String
+uriUserInfoLens: Lens = field("uriUserInfo")
+#: uriPortLens :: Lens' URIAuth String
+uriPortLens: Lens = field("uriPort")
+#: uriAuthorityLens :: Lens' URI (Maybe URIAuth)
+uriAuthorityLens: Lens = field("uriAuthority")
+#: uriSchemeLens :: Lens' URI String
+uriSchemeLens: Lens = field("uriScheme")
+#: uriPathLens :: Lens' URI String
+uriPathLens: Lens = field("uriPath")
+#: uriQueryLens :: Lens' URI String
+uriQueryLens: Lens = field("uriQuery")
+#: uriFragmentLens :: Lens' URI String
+uriFragmentLens: Lens = field("uriFragment")
+
+
+__all__ = [
+    "uriRegNameLens",
+    "uriUserInfoLens",
+    "uriPortLens",
+    "uriAuthorityLens",
+    "uriSchemeLens",
+    "uriPathLens",
+    "uriQueryLens",
+    "uriFragmentLens",
+]

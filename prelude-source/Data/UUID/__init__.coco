@@ -1,0 +1,205 @@
+"""
+Data.UUID (the uuid package): universally unique identifiers.
+
+    from prelude.Data.UUID.V4 import nextRandom
+
+    uuid <- nextRandom()   # with >>>=, or await in a do block
+    fromString("c2cc10e1-57d6-4b6f-9899-38d972112d8c")  # Just(...)
+
+A UUID is shown (and read) as its text, orders by it, and is Random, Binary,
+Hashable, and FromJSON/ToJSON (as itself or as a key). The other modules make
+them: V1 from the time and the network address, V4 from random numbers, and V3
+and V5 from a name. Data.UUID.Util has what's inside of one.
+"""
+
+import re
+import typing as T
+
+from prelude.base.types import Either, Left, Right, Maybe, Just, maybe, nothing
+from prelude.Data.Hashable import hashUsing
+
+
+data UUID(number: int):
+    """
+    data UUID
+    -- 128 bits, as a number
+    """
+    def __show__(self) -> str = toString(self)
+
+    def __repr__(self) -> str = f"<UUID {toString(self)}>"
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (UUID; str)[] =
+        [(uuid, text[36:]) for uuid in fromString(text[:36])] where:
+            text = s.lstrip()
+
+    @staticmethod
+    def __random__(g: T.Any) -> (UUID; T.Any):
+        """A version 4 UUID."""
+        from prelude.System.Random import genWord64
+        high, g2 = genWord64(g)
+        low, g3 = genWord64(g2)
+        return _versioned(4, high << 64 | low), g3
+
+    def __putBinary__(self) -> T.Any:
+        from prelude.Data.Binary.Put import putByteString
+        return putByteString(toByteString(self))
+
+    @staticmethod
+    def __getBinary__() -> T.Any:
+        from prelude.Data.Binary.Get import getByteString
+        return getByteString(16).__fmap__(_from_bytes)
+
+    def __toJSON__(self) -> T.Any:
+        from prelude.Data.Aeson import String
+        return String(toString(self))
+
+    def __toJSONKey__(self) -> str = toString(self)
+
+    @staticmethod
+    def __parseJSON__(v: T.Any) -> T.Any:
+        from prelude.Data.Aeson import withText
+        return withText("UUID", UUID.__parseJSONKey__, v)
+
+    @staticmethod
+    def __parseJSONKey__(text: str) -> Either[str, UUID] = maybe(Left("Invalid UUID"), Right, fromString(text))
+
+    def __hashWithSalt__(self, salt: int) -> int = hashUsing(toByteString, salt, self)
+
+
+def _versioned(version: int, number: int) -> UUID =
+    """A UUID with the bits of a number, other than those that say what kind it is."""
+    UUID(number & ~(0xF000 << 64 | 0xC000 << 48) | version << 76 | 0x8000 << 48)
+
+
+def _from_bytes(bs: bytes) -> UUID = UUID(int.from_bytes(bs, "big"))
+
+
+#: nil :: UUID
+#: -- the one that's all zeros
+nil: UUID = UUID(0)
+
+
+def \null(uuid: UUID) -> bool =
+    """
+    null :: UUID -> Bool
+    -- whether it's nil
+    """
+    uuid == nil
+
+
+def toString(uuid: UUID) -> str =
+    """
+    toString :: UUID -> String
+    -- in lower case, with hyphens
+    """
+    "-".join((digits[:8], digits[8:12], digits[12:16], digits[16:20], digits[20:])) where:
+        digits = f"{uuid.number:032x}"
+
+
+_text = re.compile("-".join(f"[0-9a-fA-F]{{{n}}}" for n in (8, 4, 4, 4, 12)))
+
+
+def fromString(s: str) -> Maybe[UUID] =
+    """
+    fromString :: String -> Maybe UUID
+    -- in upper or lower case; the hyphens are needed
+    """
+    Just(UUID(int(s.replace("-", ""), 16))) if _text.fullmatch(s) else nothing
+
+
+#: toText :: UUID -> Text
+toText = toString
+#: fromText :: Text -> Maybe UUID
+fromText = fromString
+
+
+def toASCIIBytes(uuid: UUID) -> bytes =
+    """
+    toASCIIBytes :: UUID -> ByteString
+    """
+    toString(uuid).encode()
+
+
+def fromASCIIBytes(bs: bytes) -> Maybe[UUID] =
+    """
+    fromASCIIBytes :: ByteString -> Maybe UUID
+    """
+    fromString(bs.decode("latin-1"))
+
+
+toLazyASCIIBytes = toASCIIBytes
+fromLazyASCIIBytes = fromASCIIBytes
+
+
+def toByteString(uuid: UUID) -> bytes =
+    """
+    toByteString :: UUID -> ByteString
+    -- its 16 bytes
+    """
+    uuid.number.to_bytes(16, "big")
+
+
+def fromByteString(bs: bytes) -> Maybe[UUID] =
+    """
+    fromByteString :: ByteString -> Maybe UUID
+    -- for 16 bytes
+    """
+    Just(_from_bytes(bs)) if len(bs) == 16 else nothing
+
+
+def toWords(uuid: UUID) -> (int; int; int; int) =
+    """
+    toWords :: UUID -> (Word32, Word32, Word32, Word32)
+    """
+    T.cast(T.Any, _parts(uuid, 4, 32))
+
+
+def fromWords(w0: int, w1: int, w2: int, w3: int) -> UUID =
+    """
+    fromWords :: Word32 -> Word32 -> Word32 -> Word32 -> UUID
+    """
+    _joined(32, (w0, w1, w2, w3))
+
+
+def toWords64(uuid: UUID) -> (int; int) =
+    """
+    toWords64 :: UUID -> (Word64, Word64)
+    """
+    T.cast(T.Any, _parts(uuid, 2, 64))
+
+
+def fromWords64(w0: int, w1: int) -> UUID =
+    """
+    fromWords64 :: Word64 -> Word64 -> UUID
+    """
+    _joined(64, (w0, w1))
+
+
+def _parts(uuid: UUID, n: int, bits: int) -> T.Tuple[int, ...] =
+    tuple(uuid.number >> bits * i & (1 << bits) - 1 for i in reversed(range(n)))
+
+
+def _joined(bits: int, parts: int$[]) -> UUID =
+    UUID(reduce((number, part) => number << bits | int(part) & (1 << bits) - 1, parts, 0))
+
+
+__all__ = [
+    "UUID",
+    "nil",
+    "null",
+    "toString",
+    "fromString",
+    "toText",
+    "fromText",
+    "toASCIIBytes",
+    "fromASCIIBytes",
+    "toLazyASCIIBytes",
+    "fromLazyASCIIBytes",
+    "toByteString",
+    "fromByteString",
+    "toWords",
+    "fromWords",
+    "toWords64",
+    "fromWords64",
+]

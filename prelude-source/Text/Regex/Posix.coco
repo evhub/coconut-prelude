@@ -1,0 +1,88 @@
+"""
+Text.Regex.Posix (the regex-posix package): POSIX regular expressions, with
+options that are flags, to be joined with (.|.). Text.Regex.TDFA has the same
+regular expressions, and says more about them.
+
+    from prelude.Text.Regex.Posix import operator =~
+
+    if "key = 12" =~ "[0-9]+": ...
+    makeRegexOpts(compExtended | compIgnoreCase, execBlank, "[a-z]+")
+"""
+
+import typing as T
+
+import prelude.Text.Regex.Base as _Base
+import prelude.Text.Regex.TDFA as _TDFA
+from prelude.Text.Regex.Base import *  # type: ignore  # NOQA (re-exported)
+from prelude.Text.Regex.TDFA import Regex, makeRegex, makeRegexM  # NOQA (re-exported)
+from prelude.Text.Regex.TDFA import operator =~, operator =~~  # NOQA (re-exported)
+
+
+type CompOption = int
+type ExecOption = int
+
+#: compBlank :: CompOption
+#: -- a basic regular expression: ( ) { } | + and ? are ordinary characters
+#: --  unless there's a backslash before them
+compBlank = 0
+#: compExtended :: CompOption
+compExtended = 1
+#: compIgnoreCase :: CompOption
+compIgnoreCase = 2
+#: compNewline :: CompOption
+#: -- ^ and $ match at each line, and . and [^...] don't match newlines
+compNewline = 4
+#: compNoSub :: CompOption
+#: -- matches don't say where their groups are
+compNoSub = 8
+#: defaultCompOpt :: CompOption
+defaultCompOpt = compExtended | compNewline
+
+#: execBlank :: ExecOption
+execBlank = 0
+#: defaultExecOpt :: ExecOption
+defaultExecOpt = execBlank
+
+
+def _options(comp: CompOption) -> (_TDFA.CompOption; _TDFA.ExecOption) =
+    (
+        _TDFA.CompOption(not comp & compIgnoreCase, bool(comp & compNewline), bool(comp & compExtended)),
+        _TDFA.ExecOption(not comp & compNoSub),
+    )
+
+
+def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: str | bytes) -> Regex =
+    """
+    makeRegexOpts :: RegexMaker regex compOpt execOpt source => compOpt -> execOpt -> source -> regex
+    """
+    _TDFA.makeRegexOpts(*_options(comp), source)
+
+
+def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: str | bytes) -> T.Any =
+    """
+    makeRegexOptsM :: (RegexMaker regex compOpt execOpt source, MonadFail m)
+                   => compOpt -> execOpt -> source -> m regex
+    """
+    _TDFA.makeRegexOptsM(*_options(comp), source)
+
+
+__all__ = [
+    (=~).__name__,
+    (=~~).__name__,
+    "Regex",
+    "CompOption",
+    "ExecOption",
+    "compBlank",
+    "compExtended",
+    "compIgnoreCase",
+    "compNewline",
+    "compNoSub",
+    "defaultCompOpt",
+    "execBlank",
+    "defaultExecOpt",
+    "makeRegex",
+    "makeRegexM",
+    "makeRegexOpts",
+    "makeRegexOptsM",
+]
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)

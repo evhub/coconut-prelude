@@ -1,0 +1,32 @@
+"""
+Data.UUID.Named (the uuid package): what Data.UUID.V3 and Data.UUID.V5 have in
+common, which make a UUID from a name: the same one for the same name. A
+name is in a namespace, which is a UUID too.
+"""
+
+from prelude.Data.Maybe import fromJust
+from prelude.Data.UUID import UUID, _from_bytes, _versioned, fromString, toByteString
+
+
+def generateNamed(hash_: bytes -> bytes, version: int, namespace: UUID, name: bytes | int$[]) -> UUID =
+    """
+    generateNamed :: (ByteString -> ByteString) -> Word8 -> UUID -> [Word8] -> UUID
+    -- given a hash function, and the version that goes with it
+    """
+    _versioned(version, _from_bytes(hash_(toByteString(namespace) + bytes(name))[:16]).number)
+
+
+#: namespaceDNS :: UUID
+#: -- for domain names
+namespaceDNS: UUID = fromJust(fromString("6ba7b810-9dad-11d1-80b4-00c04fd430c8"))
+#: namespaceURL :: UUID
+namespaceURL: UUID = fromJust(fromString("6ba7b811-9dad-11d1-80b4-00c04fd430c8"))
+#: namespaceOID :: UUID
+#: -- for ISO object identifiers
+namespaceOID: UUID = fromJust(fromString("6ba7b812-9dad-11d1-80b4-00c04fd430c8"))
+#: namespaceX500 :: UUID
+#: -- for X.500 distinguished names
+namespaceX500: UUID = fromJust(fromString("6ba7b814-9dad-11d1-80b4-00c04fd430c8"))
+
+
+__all__ = ["generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"]

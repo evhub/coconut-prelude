@@ -1,0 +1,557 @@
+"""
+Network.URI (the network-uri package): parsing, showing, and combining URIs.
+
+    Just(uri) = parseURI("http://me:secret@example.org:8080/a/b?q=1#top")
+    uri.uriPath                                 # "/a/b"
+    uri.uriAuthority                            # Just(URIAuth("me:secret@", "example.org", ":8080"))
+    show(uri)                                   # with ...@ for the password
+    show(relativeTo(parseURIReference("../c").x, uri))   # .../c
+
+A URI keeps the characters between its parts with them: the scheme's :, the
+authority's @ and :, the query's ?, and the fragment's #. It's always escaped:
+escape what goes into one, with escapeURIString(isUnescapedInURIComponent, s),
+and take the escapes out only once it's in pieces, with unEscapeString.
+"""
+
+import re
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Maybe, Just, Nothing, nothing
+
+
+data URIAuth(uriUserInfo: str = "", uriRegName: str = "", uriPort: str = ""):
+    """
+    data URIAuth = URIAuth {uriUserInfo :: String, uriRegName :: String, uriPort :: String}
+    -- such as URIAuth("anonymous@", "www.haskell.org", ":42")
+    """
+
+
+data URI(
+    uriScheme: str = "",
+    uriAuthority: Maybe[URIAuth] = nothing,
+    uriPath: str = "",
+    uriQuery: str = "",
+    uriFragment: str = "",
+):
+    """
+    data URI = URI
+        {uriScheme :: String, uriAuthority :: Maybe URIAuth, uriPath :: String,
+         uriQuery :: String, uriFragment :: String}
+    -- such as URI("https:", Just(URIAuth("", "a.org", "")), "/b", "?c", "#d")
+    """
+    def __show__(self) -> str = uriToString(_without_password, self)("")
+
+
+#: nullURI :: URI
+nullURI: URI = URI()
+#: nullURIAuth :: URIAuth
+nullURIAuth: URIAuth = URIAuth()
+
+
+def _without_password(info: str) -> str =
+    info if password in ("", "@", ":@") else user + ":...@" where:
+        user = info.split(":")[0]
+        password = info[len(user) :]
+
+
+def _replaced(uri: URI, **changes: T.Any) -> URI = T.cast(T.Any, uri)._replace(**changes)
+
+
+# Parsing. The generic syntax (RFC 3986, appendix B) splits any string into
+#  its parts, and each part then has its own rules:
+
+
+_escape = "%[0-9A-Fa-f]{2}"
+_subdelims = "!$&'()*+,;="
+_name = f"(?:[A-Za-z0-9._~{_subdelims}-]|{_escape})"
+_segment_chars = f"(?:[A-Za-z0-9._~{_subdelims}:@-]|{_escape})"
+
+_split = re.compile(r"(?:([A-Za-z][A-Za-z0-9+.-]*:))?(//[^/?#]*)?([^?#]*)(\?[^#]*)?(#[\s\S]*)?")
+_path = re.compile(f"(?:{_segment_chars}|/)*")
+_query = re.compile(f"(?:{_segment_chars}|[/?])*")
+_authority = re.compile(rf"((?:{_name}|:)*@)?(\[.*\]|{_name}{{0,255}})(:[0-9]*)?")
+_future_ip = re.compile(rf"v[0-9A-Fa-f]\.[A-Za-z0-9._~{_subdelims}-]+")
+_ipv4 = re.compile(r"[0-9]{1,3}(\.[0-9]{1,3}){3}")
+_ipv6_piece = re.compile("[0-9A-Fa-f]{1,4}")
+_zone = re.compile(f"%25(?:[A-Za-z0-9._~-]|{_escape})+")
+
+
+def parseURIReference(s: str) -> Maybe[URI]:
+    """
+    parseURIReference :: String -> Maybe URI
+    -- a URI, or a relative reference to one, such as ../b?c
+    """
+    m = _split.fullmatch(s)
+    if m is None:
+        return nothing
+    scheme_, auth, path_, query_, fragment_ = m.groups(default="")
+    if not (_path.fullmatch(path_) and _query.fullmatch(query_[1:]) and _query.fullmatch(fragment_[1:])):
+        return nothing
+    # (a : in the first segment would be the end of a scheme, and // the start of an authority)
+    if not auth and (path_.startswith("//") or not scheme_ and ":" in path_.split("/")[0]):
+        return nothing
+    build = auth_ => URI(scheme_, auth_, path_, query_, fragment_)
+    return fmap(build .. Just, _parse_authority(auth[2:])) if auth else Just(build(nothing))
+
+
+def _parse_authority(s: str) -> Maybe[URIAuth]:
+    m = _authority.fullmatch(s)
+    if m is None:
+        return nothing
+    info, name, port_ = m.groups(default="")
+    return Just(URIAuth(info, name, port_)) if not name.startswith("[") or _is_ip_literal(name[1:-1]) else nothing
+
+
+def _is_ip_literal(s: str) -> bool =
+    """Whether s can be in the brackets of an address."""
+    _future_ip.fullmatch(s) is not None or isIPv6address(address) and (not zone or _zone.fullmatch(zone) is not None) where:
+        address = s.split("%")[0]
+        zone = s[len(address) :]
+
+
+def _having(test: URI -> bool, parsed: Maybe[URI]) -> Maybe[URI] =
+    match parsed:
+        case Just(uri) if test(uri) = parsed
+        case _ = nothing
+
+
+def parseURI(s: str) -> Maybe[URI] =
+    """
+    parseURI :: String -> Maybe URI
+    -- an absolute URI, which can have a fragment
+    """
+    _having(uriIsAbsolute, parseURIReference(s))
+
+
+def parseRelativeReference(s: str) -> Maybe[URI] =
+    """
+    parseRelativeReference :: String -> Maybe URI
+    """
+    _having(uriIsRelative, parseURIReference(s))
+
+
+def parseAbsoluteURI(s: str) -> Maybe[URI] =
+    """
+    parseAbsoluteURI :: String -> Maybe URI
+    -- one with no fragment, not even an empty one
+    """
+    _having(uri => not uri.uriFragment, parseURI(s))
+
+
+def _is_just(m: Maybe[T.Any]) -> bool = m != nothing
+
+
+def isURI(s: str) -> bool =
+    """
+    isURI :: String -> Bool
+    """
+    _is_just(parseURI(s))
+
+
+def isURIReference(s: str) -> bool =
+    """
+    isURIReference :: String -> Bool
+    """
+    _is_just(parseURIReference(s))
+
+
+def isRelativeReference(s: str) -> bool =
+    """
+    isRelativeReference :: String -> Bool
+    """
+    _is_just(parseRelativeReference(s))
+
+
+def isAbsoluteURI(s: str) -> bool =
+    """
+    isAbsoluteURI :: String -> Bool
+    """
+    _is_just(parseAbsoluteURI(s))
+
+
+def isIPv4address(s: str) -> bool =
+    """
+    isIPv4address :: String -> Bool
+    """
+    _ipv4.fullmatch(s) is not None and all(int(part) < 256 for part in s.split("."))
+
+
+def isIPv6address(s: str) -> bool:
+    """
+    isIPv6address :: String -> Bool
+    -- (without the brackets that it has in a URI)
+    """
+    halves = s.split("::")
+    pieces = [half.split(":") if half else [] for half in halves]
+    # (the last two pieces can be written as an IPv4 address)
+    has_ipv4 = bool(pieces[-1]) and isIPv4address(pieces[-1][-1])
+    hex_pieces = [*flatten(pieces)][: -1 if has_ipv4 else None]
+    size = len(hex_pieces) + (2 if has_ipv4 else 0)
+    return (
+        all(_ipv6_piece.fullmatch(piece) for piece in hex_pieces)
+        and (len(halves) == 1 and size == 8 or len(halves) == 2 and size < 8)
+    )
+
+
+def uriIsAbsolute(uri: URI) -> bool =
+    """
+    uriIsAbsolute :: URI -> Bool
+    """
+    uri.uriScheme != ""
+
+
+def uriIsRelative(uri: URI) -> bool =
+    """
+    uriIsRelative :: URI -> Bool
+    """
+    uri.uriScheme == ""
+
+
+# Showing:
+
+
+def uriToString(show_info: str -> str, uri: URI) -> str -> str =
+    """
+    uriToString :: (String -> String) -> URI -> ShowS
+    -- given what to do with the user name and password: show leaves the
+    --  password out, and uriToString(ident, uri)("") doesn't
+    """
+    rest => (
+        uri.uriScheme
+        + uriAuthToString(show_info, uri.uriAuthority)(uri.uriPath + uri.uriQuery + uri.uriFragment + rest)
+    )
+
+
+case def uriAuthToString:
+    """
+    uriAuthToString :: (String -> String) -> Maybe URIAuth -> ShowS
+    """
+    type(show_info: str -> str, auth: Maybe[URIAuth]) -> str -> str
+    case(_, Nothing()) = ident
+    case(show_info, Just(URIAuth(info, name, port_))) =
+        rest => "//" + (show_info(info) if info else "") + name + port_ + rest
+
+
+def rectifyAuth(auth: URIAuth) -> URIAuth =
+    """
+    rectifyAuth :: URIAuth -> URIAuth
+    -- adds the @ and : that a user name and port should have
+    """
+    URIAuth(_with_end("@", auth.uriUserInfo), auth.uriRegName, _with_start(":", auth.uriPort))
+
+
+def rectify(uri: URI) -> URI =
+    """
+    rectify :: URI -> URI
+    -- adds any missing characters from between the parts:
+    --  show(rectify(URI("https", nothing, "a", "b"))) == "https:a?b"
+    """
+    URI(
+        uri.uriScheme if uri.uriScheme.endswith(":") else uri.uriScheme + ":",
+        fmap(rectifyAuth, uri.uriAuthority),
+        uri.uriPath,
+        _with_start("?", uri.uriQuery),
+        _with_start("#", uri.uriFragment),
+    )
+
+
+def _with_start(c: str, s: str) -> str = c + s if s and not s.startswith(c) else s
+
+
+def _with_end(c: str, s: str) -> str = s + c if s and not s.endswith(c) else s
+
+
+# Escaping:
+
+
+_unreserved_chars = fs{*"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_.~"}
+
+
+def isReserved(c: str) -> bool =
+    """
+    isReserved :: Char -> Bool
+    -- a character that can separate the parts of a URI
+    """
+    c in ":/?#[]@" + _subdelims
+
+
+def isUnreserved(c: str) -> bool =
+    """
+    isUnreserved :: Char -> Bool
+    -- a character that means itself anywhere in a URI: a letter or digit, or
+    --  one of -_.~
+    """
+    c in _unreserved_chars
+
+
+def isAllowedInURI(c: str) -> bool =
+    """
+    isAllowedInURI :: Char -> Bool
+    """
+    isUnescapedInURI(c) or c == "%"
+
+
+def isUnescapedInURI(c: str) -> bool =
+    """
+    isUnescapedInURI :: Char -> Bool
+    -- for escapeURIString, for a whole URI
+    """
+    isReserved(c) or isUnreserved(c)
+
+
+def isUnescapedInURIComponent(c: str) -> bool =
+    """
+    isUnescapedInURIComponent :: Char -> Bool
+    -- for escapeURIString, for a string that will be part of a URI
+    """
+    isUnreserved(c)
+
+
+def escapeURIChar(keep: str -> bool, c: str) -> str =
+    """
+    escapeURIChar :: (Char -> Bool) -> Char -> String
+    -- c if keep(c), and otherwise a % and two digits for each byte of its UTF-8
+    """
+    c if keep(c) else "".join(f"%{byte:02X}" for byte in c.encode())
+
+
+def escapeURIString(keep: str -> bool, s: str) -> str =
+    """
+    escapeURIString :: (Char -> Bool) -> String -> String
+    -- e.g. escapeURIString(isUnescapedInURIComponent, "a b&c") == "a%20b%26c"
+    """
+    "".join(map(escapeURIChar$(keep), s))
+
+
+def unEscapeString(s: str) -> str =
+    """
+    unEscapeString :: String -> String
+    -- decodes escapes as UTF-8, with U+FFFD for what isn't; this is for a
+    --  part of a URI, since what an escape stands for can also separate parts
+    """
+    re.sub(f"(?:{_escape})+", m => bytes.fromhex(m[0].replace("%", "")).decode("utf-8", "replace"), s)
+
+
+# Relative references:
+
+
+def _segments(p: str) -> str[] =
+    """The segments of a path, each with the / after it."""
+    re.findall("[^/]*/|[^/]+", p)
+
+
+def _without_dots(p: str) -> str =
+    """A path without . and .. segments."""
+    p[:start] + "".join(reduce(_add_segment, _segments(p[start:]), [])) where:
+        start = 1 if p.startswith("/") else 0
+
+
+case def _add_segment:
+    type(done: str[], segment: str) -> str[]
+    case(done, "." | "./") = done
+    case(done, ".." | "../") = done[:-1]
+    case(done, segment) = [*done, segment]
+
+
+def _split_last(p: str) -> (str; str) =
+    """A path up to its last /, and the name after that."""
+    p[:end], p[end:] where:
+        end = p.rfind("/") + 1
+
+
+def relativeTo(ref: URI, base: URI) -> URI:
+    """
+    relativeTo :: URI -> URI -> URI
+    -- the URI that ref is, in a document that came from base
+    """
+    absolute = _replaced(ref, uriPath=_without_dots(ref.uriPath))
+    if ref.uriScheme:
+        return absolute
+    if ref.uriAuthority != nothing:
+        return _replaced(absolute, uriScheme=base.uriScheme)
+    folder, _ = _split_last(base.uriPath)
+    joined = folder or ("/" if base.uriAuthority != nothing and not base.uriPath else "")
+    path_ = ref.uriPath if ref.uriPath.startswith("/") else joined + ref.uriPath if ref.uriPath else base.uriPath
+    query_ = ref.uriQuery or ("" if ref.uriPath else base.uriQuery)
+    return URI(base.uriScheme, base.uriAuthority, _without_dots(path_), query_, ref.uriFragment)
+
+
+def nonStrictRelativeTo(ref: URI, base: URI) -> URI =
+    """
+    nonStrictRelativeTo :: URI -> URI -> URI
+    -- relativeTo, but ref is relative even if it has base's scheme, like http:a
+    """
+    (_replaced(ref, uriScheme="") if ref.uriScheme == base.uriScheme else ref) `relativeTo` base
+
+
+def relativeFrom(uri: URI, base: URI) -> URI:
+    """
+    relativeFrom :: URI -> URI -> URI
+    -- a short reference to uri in a document that came from base, so that
+    --  (uri `relativeFrom` base) `relativeTo` base is uri
+    """
+    if uri.uriScheme != base.uriScheme:
+        return uri
+    if uri.uriAuthority != base.uriAuthority:
+        return _replaced(uri, uriScheme="")
+    tidy = p => _without_dots(_split_last(p)[0]) + _split_last(p)[1]
+    if uri.uriPath != base.uriPath:
+        return URI("", nothing, _path_from(tidy(uri.uriPath), tidy(base.uriPath)), uri.uriQuery, uri.uriFragment)
+    return URI("", nothing, "", uri.uriQuery if uri.uriQuery != base.uriQuery else "", uri.uriFragment)
+
+
+case def _path_from:
+    """A path relative to another."""
+    type(p: str, base: str) -> str
+    case("", _) = "/"
+    case(p, "") = p
+    # (paths with nothing in common, after the / if they're absolute, are kept)
+    case(p, base if _segments(p)[: 1 + p.startswith("/")] != _segments(base)[: 1 + p.startswith("/")]) = p
+    case(p, base) = _name_from(_split_last(p), _split_last(base))
+
+
+def _name_from((folder, name), (base_folder, base_name)) =
+    up + name if up else "" if name == base_name else "./" + name if not name or ":" in name else name where:
+        ours, theirs = _segments(folder), _segments(base_folder)
+        shared = len([*takewhile((def ((a, b)) => a == b), zip(ours, theirs))])
+        up = "../" * (len(theirs) - shared) + "".join(ours[shared:])
+
+
+def pathSegments(uri: URI) -> str[] =
+    """
+    pathSegments :: URI -> [String]
+    -- e.g. ["a", "b"] for the path /a/b
+    """
+    [segment.removesuffix("/") for segment in _segments(uri.uriPath.removeprefix("/"))]
+
+
+# Normalization:
+
+
+def normalizeCase(s: str) -> str =
+    """
+    normalizeCase :: String -> String
+    -- the scheme in lower case, and the digits of escapes in upper case
+    """
+    re.sub(_escape, m => m[0].upper(), re.sub("^[A-Za-z0-9+.-]*:", m => m[0].lower(), s))
+
+
+def normalizeEscape(s: str) -> str =
+    """
+    normalizeEscape :: String -> String
+    -- without escapes for unreserved characters
+    """
+    re.sub(_escape, m => unEscapeString(m[0]) if isUnreserved(unEscapeString(m[0])) else m[0], s)
+
+
+def normalizePathSegments(s: str) -> str =
+    """
+    normalizePathSegments :: String -> String
+    -- without . and .. segments
+    """
+    match parseURI(s):
+        case Just(uri) = uriToString(_without_password, _replaced(uri, uriPath=_without_dots(uri.uriPath)))("")
+        case _ = s
+
+
+# Deprecated, as in Haskell:
+
+
+parseabsoluteURI = parseAbsoluteURI
+reserved = isReserved
+unreserved = isUnreserved
+
+
+def escapeString(s: str, keep: str -> bool) -> str =
+    """
+    escapeString :: String -> (Char -> Bool) -> String
+    """
+    escapeURIString(keep, s)
+
+
+def scheme(uri: URI) -> str =
+    """
+    scheme :: URI -> String
+    -- without the :
+    """
+    uri.uriScheme[:-1]
+
+
+def authority(uri: URI) -> str =
+    """
+    authority :: URI -> String
+    -- without the //
+    """
+    uriAuthToString(ident, uri.uriAuthority)("")[2:]
+
+
+def path(uri: URI) -> str =
+    """
+    path :: URI -> String
+    """
+    uri.uriPath
+
+
+def query(uri: URI) -> str =
+    """
+    query :: URI -> String
+    -- without the ?
+    """
+    uri.uriQuery[1:]
+
+
+def fragment(uri: URI) -> str =
+    """
+    fragment :: URI -> String
+    -- without the #
+    """
+    uri.uriFragment[1:]
+
+
+__all__ = [
+    "authority",
+    "URIAuth",
+    "URI",
+    "nullURI",
+    "nullURIAuth",
+    "parseURIReference",
+    "parseURI",
+    "parseRelativeReference",
+    "parseAbsoluteURI",
+    "isURI",
+    "isURIReference",
+    "isRelativeReference",
+    "isAbsoluteURI",
+    "isIPv4address",
+    "isIPv6address",
+    "uriIsAbsolute",
+    "uriIsRelative",
+    "uriToString",
+    "uriAuthToString",
+    "rectifyAuth",
+    "rectify",
+    "isReserved",
+    "isUnreserved",
+    "isAllowedInURI",
+    "isUnescapedInURI",
+    "isUnescapedInURIComponent",
+    "escapeURIChar",
+    "escapeURIString",
+    "unEscapeString",
+    "relativeTo",
+    "nonStrictRelativeTo",
+    "relativeFrom",
+    "pathSegments",
+    "normalizeCase",
+    "normalizeEscape",
+    "normalizePathSegments",
+    "parseabsoluteURI",
+    "reserved",
+    "unreserved",
+    "escapeString",
+    "scheme",
+    "path",
+    "query",
+    "fragment",
+]

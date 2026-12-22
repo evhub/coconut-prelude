@@ -1,0 +1,39 @@
+"""
+Data.ByteString.Base16 (the base16-bytestring package): bytes as hexadecimal
+digits.
+"""
+
+import re
+
+from prelude.base.types import Either, Left, Right
+
+
+def encode(bs: bytes) -> bytes =
+    """
+    encode :: ByteString -> ByteString
+    -- encode(b"foo") == b"666f6f"
+    """
+    bs.hex().encode()
+
+
+def decode(bs: bytes) -> Either[str, bytes]:
+    """
+    decode :: ByteString -> Either String ByteString
+    -- or what's wrong with it
+    """
+    if len(bs) % 2:
+        return Left("invalid bytestring size")
+    wrong = re.search(rb"[^0-9a-fA-F]", bs)
+    return Left(f"invalid character at offset: {wrong.start()}") if wrong else Right(bytes.fromhex(bs.decode()))
+
+
+def decodeLenient(bs: bytes) -> bytes =
+    """
+    decodeLenient :: ByteString -> ByteString
+    -- ignores anything that isn't a digit
+    """
+    bytes.fromhex(digits[: len(digits) // 2 * 2].decode()) where:
+        digits = re.sub(rb"[^0-9a-fA-F]", b"", bs)
+
+
+__all__ = ["encode", "decode", "decodeLenient"]

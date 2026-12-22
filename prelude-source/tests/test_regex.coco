@@ -1,0 +1,192 @@
+"""Tests for Text.Regex, and its Base, TDFA, Posix, and PCRE modules."""
+
+import random
+import re
+
+import typing as T
+
+import prelude.Text.Regex.PCRE as PCRE
+import prelude.Text.Regex.Posix as Posix
+import prelude.Text.Regex.TDFA as TDFA
+from prelude.base.classes import asTypeOf
+from prelude.base.show import show
+from prelude.base.types import Just, Left, nothing
+from prelude.Data.Array import elems
+from prelude.Text.Regex import matchRegex, matchRegexAll, mkRegex, mkRegexWithOpts, splitRegex, subRegex
+from prelude.Text.Regex.TDFA import operator =~, operator =~~
+from prelude.Text.Regex.TDFA import (
+    CompOption, ExecOption, MatchResult, compile_, defaultExecOpt, getAllMatches, getAllSubmatches, getAllTextMatches,
+    getAllTextSubmatches, makeRegex, makeRegexM, makeRegexOpts, matchAll, matchM, matchOnce, matchOnceText,
+)
+from prelude.tests.helpers import raised
+
+type Place = (int; int)?
+
+
+def _places(pattern: str, s: str) -> Place[] =
+    """Where the first match and its groups are, as in AT&T's tests."""
+    [(start, start + size) if start >= 0 else None for start, size in getAllSubmatches(s =~ pattern)]
+
+
+# From AT&T's testregex suite, which is about what POSIX says matches what:
+
+_basic: T.List[(str; str; Place[])] = [
+    ("abracadabra$", "abracadabracadabra", [(7, 18)]),
+    ("a...b", "abababbb", [(2, 7)]),
+    ("XXXXXX", "..XXXXXX", [(2, 8)]),
+    ("[]]", "]]a", [(0, 1)]),
+    ("[^]]", "]]a", [(2, 3)]),
+    (".*", "", [(0, 0)]),
+    ("^^", "", [(0, 0)]),
+    ("$$", "", [(0, 0)]),
+    ("a+a+a+", "xaaaay", [(1, 5)]),
+    ("(ab)", "zab", [(1, 3), (1, 3)]),
+    ("(a*)*", "a", [(0, 1), (0, 1)]),
+    ("(a*)*", "x", [(0, 0), (0, 0)]),
+    ("(a*)*", "aaaaaax", [(0, 6), (0, 6)]),
+    ("(a*)+", "aaaaaax", [(0, 6), (0, 6)]),
+    ("([ab]*)*", "ababab", [(0, 6), (0, 6)]),
+    ("([^b]*)*", "aaaaaab", [(0, 6), (0, 6)]),
+    ("((z)+|a)*", "zabcde", [(0, 2), (1, 2), None]),
+    ("(a|ab)(c|bcd)(d*)", "abcd", [(0, 4), (0, 2), (2, 3), (3, 4)]),
+    ("(ab|a)(bcd|c)(d*)", "abcd", [(0, 4), (0, 2), (2, 3), (3, 4)]),
+    ("(a*)(b|abc)", "abc", [(0, 3), (0, 0), (0, 3)]),
+    ("((..)|(.)){2}", "aaa", [(0, 3), (2, 3), None, (2, 3)]),
+    ("(a|ab|c|bcd)*(d*)", "ababcd", [(0, 6), (3, 6), (6, 6)]),
+    ("(..)*(...)*", "abcde", [(0, 5), (0, 2), (2, 5)]),
+    ("x{2,3}(y)?", "xxxxy", [(0, 3), None]),
+    ("(Ab|cD)*", "aBcD", [(0, 0), None]),
+    ("[[:upper:]]", "aB", [(1, 2)]),
+    ("[[.a.]-c[=x=]]+", "zabcxd", [(1, 5)]),
+    ("a{2}|b{0}c", "bcaa", [(1, 2)]),
+    ("[a-]+", "b-a", [(1, 3)]),
+    ("a|b|c|d|e|f|g", "xg", [(1, 2)]),
+    ("\\<w\\w*\\>", "aw wow", [(3, 6)]),
+    ("a{,2}", "xa{,2}", [(1, 6)]),
+]
+
+
+def test_posix() -> None:
+    assert [(p, s, _places(p, s)) for p, s, places in _basic if _places(p, s) != places] == []
+
+
+def _random_pattern(gen: random.Random, depth: int) -> str:
+    again = () => _random_pattern(gen, depth - 1)
+    return match gen.randrange(7 if depth else 2):
+        case 0 | 1 = gen.choice(["a", "b", "ab", "[ab]"])
+        case 2 = f"({again()}|{again()})"
+        case 3 = f"({again()}){gen.choice(["*", "+", "?", "{2}", "{1,2}", "{0,2}", "{2,}"])}"
+        case _ = again() + again()
+
+
+def _expected(pattern: str, s: str) -> (int; int)?:
+    """The longest leftmost match, by trying them all."""
+    regex = re.compile(pattern)
+    return next(
+        ((i, j) for i in range(len(s) + 1) for j in range(len(s), i - 1, -1) if regex.fullmatch(s, i, j)), None
+    )
+
+
+def test_random_patterns() -> None:
+    gen = random.Random(1)
+    cases = [(_random_pattern(gen, 3), "".join(gen.choices("ab", k=gen.randrange(7)))) for _ in range(500)]
+    assert [(p, s) for p, s in cases if (_places(p, s)[:1] or [None])[0] != _expected(p, s)] == []
+
+
+def test_hard_patterns() -> None:
+    assert _places("(a*)*b", "a" * 300) == []
+    assert _places("(a|aa)+$", "a" * 300 + "b") == [] and _places("(a?){30}a{30}", "a" * 30)[0] == (0, 30)
+    assert len(getAllMatches("word " * 5000 =~ "[a-z]+")) == 5000
+
+
+def test_errors() -> None:
+    assert isinstance(compile_(CompOption(), defaultExecOpt, "(a"), Left)
+    assert "never" not in str(raised(() => makeRegex("*a"))) and "isn't a regular expression" in str(
+        raised(() => makeRegex("*a"))
+    )
+    assert "Text.Regex.PCRE" in str(raised(() => makeRegex("(a)\\1")))
+    assert "[:alhpa:]" in str(raised(() => makeRegex("[[:alhpa:]]")))
+    assert all(raised(() => makeRegex(p)) for p in ["a)", "[z-a]", "[]", "a{3,2}", "[a", "a|*"])
+
+
+def test_match_result() -> None:
+    result = "key = 12" =~ "([a-z]+) *(=)"
+    start, m, rest, groups = result
+    assert (start, m, rest, groups) == ("", "key =", " 12", ["key", "="])
+    assert (result.mrMatch, result.mrSubList, elems(result.mrSubs)) == (m, groups, [m, *groups])
+    missing = "abc" =~ "[0-9]"
+    assert result and not missing and list(missing) == ["abc", "", "", []]
+    assert getAllTextMatches("1, 2, 34" =~ "[0-9]+") == ["1", "2", "34"]
+    assert getAllMatches("1, 2, 34" =~ "[0-9]+") == [(0, 1), (3, 1), (6, 2)]
+    assert getAllTextSubmatches(result) == [m, *groups] and getAllTextSubmatches(missing) == [] == getAllSubmatches(
+        missing
+    )
+    assert Just(m) == Just(("key = 12" =~ "[a-z]+ =").mrMatch) and result == ("key = 12" =~ "([a-z]+) *(=)")
+    assert (b"\xff12" =~ b"[0-9]+").mrMatch == b"12" and getAllMatches(b"\xff1" =~ b"[0-9]+") == [(1, 1)]
+
+
+def _maybe(m: T.Any) -> T.Any = m `asTypeOf` nothing
+
+
+def test_match_types() -> None:
+    regex = makeRegex("([a-z])([0-9])?")
+    s = "a1 b 2"
+    assert (TDFA.match(regex, s, bool), TDFA.match(regex, s, int), TDFA.match(regex, s, str)) == (True, 2, "a1")
+    assert TDFA.match(regex, s, T.List[T.List[str]]) == [["a1", "a", "1"], ["b", "b", ""]]
+    assert TDFA.match(regex, s) == MatchResult(regex, s) and TDFA.match(regex, "123", str) == ""
+    assert _maybe(matchM(regex, s, str)) == Just("a1") and _maybe(matchM(regex, "1", str)) == nothing
+    assert _maybe("a1" =~~ regex) == Just(MatchResult(regex, "a1")) and _maybe("1" =~~ regex) == nothing == _maybe(
+        makeRegexM("(")
+    )
+    assert show(matchAll(regex, "a")) == "[array (0,2) [(0,(0,1)),(1,(0,1)),(2,(-1,0))]]"
+    assert matchOnce(regex, "1") == nothing == matchOnceText(regex, "1")
+    Just((b, texts, a)) = matchOnceText(regex, "1b2c")
+    assert (b, elems(texts), a) == ("1", [("b2", (1, 2)), ("b", (1, 1)), ("2", (2, 1))], "c")
+
+
+def test_options() -> None:
+    find = (options, p, s) => getAllTextMatches(MatchResult(makeRegexOpts(options, defaultExecOpt, p), s))
+    s = "One\none\ntwo"
+    assert find(CompOption(caseSensitive=False), "^one$", s) == ["One", "one"]
+    assert find(CompOption(multiline=False), "^one.*", s) == [] and find(CompOption(multiline=False), "[^x]+", s) == [
+        s
+    ]
+    assert find(CompOption(), "[^x]+", s) == s.split("\n")
+    assert getAllSubmatches(MatchResult(makeRegexOpts(CompOption(), ExecOption(False), "(a)"), "a")) == [(0, 1)]
+
+
+def test_basic_regular_expressions() -> None:
+    find = (p, s) => getAllTextSubmatches(MatchResult(Posix.makeRegexOpts(Posix.compBlank, Posix.execBlank, p), s))
+    assert find("\\(a*\\)b$", "aab") == ["aab", "aa"] and find("*a+(b|c)", "*a+(b|c)") == ["*a+(b|c)"]
+    assert find("a\\{2\\}", "aaa") == ["aa"] and find("a^b$c", "a^b$c") == ["a^b$c"] and find("a\\|b", "b") == ["b"]
+    comp = Posix.compExtended | Posix.compIgnoreCase | Posix.compNoSub
+    assert getAllTextSubmatches(MatchResult(Posix.makeRegexOpts(comp, Posix.execBlank, "(A)"), "a")) == ["a"]
+
+
+def test_pcre() -> None:
+    html = "<b>one</b> <b>two</b>"
+    regex = PCRE.makeRegex("<b>(.*?)</b>")
+    assert MatchResult(regex, html).mrSubList == ["one"] and PCRE.match(regex, html, list) == [
+        ["<b>one</b>", "one"], ["<b>two</b>", "two"]
+    ]
+    assert PCRE.match(PCRE.makeRegex(r"(a)|(b)\2"), "bb", list) == [["bb", "", "b"]]
+    assert PCRE.match(PCRE.makeRegexOpts(PCRE.compCaseless, PCRE.execBlank, b"a|ab"), b"AB", bytes) == b"A"
+    assert _maybe(PCRE.makeRegexM("(")) == nothing
+    assert _maybe(PCRE.matchM(PCRE.makeRegex("(?<=a)x"), "ax", str)) == Just("x")
+
+
+def test_compat() -> None:
+    assert (
+        matchRegex(mkRegex("([a-z]+)=([0-9]+)"), "x a=1") == Just(["a", "1"])
+        and matchRegex(mkRegex("a"), "b") == nothing
+    )
+    assert matchRegexAll(mkRegex("(b)c"), "abcd") == Just(("a", "bc", "d", ["b"]))
+    assert subRegex(mkRegex("([a-z]+)=([0-9]+)"), "a=1, b=2", r"\2:\1") == "1:a, 2:b"
+    assert subRegex(mkRegex("b+"), "abbc", r"[\0\\0]") == r"a[bb\0]c" and subRegex(mkRegex("x"), "abc", "y") == "abc"
+    assert subRegex(mkRegex("^(.)"), "abc\ndef", r"|\1") == "|abc\n|def"
+    assert splitRegex(mkRegex(" *, *"), "one, two ,three") == ["one", "two", "three"]
+    assert splitRegex(mkRegex(","), ",a,") == ["", "a", ""] and splitRegex(mkRegex(","), "") == []
+    assert (
+        matchRegex(mkRegexWithOpts("^B", True, False), "a\nb") == Just([])
+        and matchRegex(mkRegexWithOpts("^b", False, True), "a\nb") == nothing
+    )

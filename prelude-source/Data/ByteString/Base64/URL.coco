@@ -1,0 +1,62 @@
+"""
+Data.ByteString.Base64.URL (the base64-bytestring package): base64 for URLs
+and file names, with - and _ rather than + and /.
+"""
+
+import base64
+
+from prelude.base.types import Either, Left
+from prelude.Data.ByteString.Base64 import _decoded, _padded, _size_error, decodeLenient as _decodeLenient
+
+_letters = b"A-Za-z0-9_-"
+_from_url = bytes.maketrans(b"-_", b"+/")
+
+
+def encode(bs: bytes) -> bytes =
+    """
+    encode :: ByteString -> ByteString
+    """
+    base64.urlsafe_b64encode(bs)
+
+
+def encodeUnpadded(bs: bytes) -> bytes =
+    """
+    encodeUnpadded :: ByteString -> ByteString
+    -- without any = at the end
+    """
+    encode(bs).rstrip(b"=")
+
+
+def decode(bs: bytes) -> Either[str, bytes] =
+    """
+    decode :: ByteString -> Either String ByteString
+    -- with or without padding
+    """
+    Left(_size_error(bs, "")) if len(bs) % 4 == 1 else _decoded(_padded(bs), _letters)
+
+
+def decodePadded(bs: bytes) -> Either[str, bytes] =
+    """
+    decodePadded :: ByteString -> Either String ByteString
+    """
+    _decoded(bs, _letters) if len(bs) % 4 == 0 else Left(
+        _size_error(bs, "Base64-encoded bytestring is unpadded or has invalid padding")
+    )
+
+
+def decodeUnpadded(bs: bytes) -> Either[str, bytes] =
+    """
+    decodeUnpadded :: ByteString -> Either String ByteString
+    """
+    Left("Base64-encoded bytestring has invalid padding") if bs.endswith(b"=") else decode(bs)
+
+
+def decodeLenient(bs: bytes) -> bytes =
+    """
+    decodeLenient :: ByteString -> ByteString
+    -- ignores anything that isn't base64, and whether there's padding
+    """
+    _decodeLenient(bs.translate(None, b"+/").translate(_from_url))
+
+
+__all__ = ["encode", "encodeUnpadded", "decode", "decodePadded", "decodeUnpadded", "decodeLenient"]

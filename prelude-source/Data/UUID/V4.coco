@@ -1,0 +1,20 @@
+"""
+Data.UUID.V4 (the uuid package): random UUIDs, from the operating system's
+source of random numbers. (random(UUID, g), from System.Random, makes one from
+a generator.)
+"""
+
+import secrets
+
+from prelude.base.io import IO
+from prelude.Data.UUID import UUID, _versioned
+
+
+def nextRandom() -> IO[UUID] =
+    """
+    nextRandom :: IO UUID
+    """
+    IO(() => _versioned(4, secrets.randbits(128)))
+
+
+__all__ = ["nextRandom"]

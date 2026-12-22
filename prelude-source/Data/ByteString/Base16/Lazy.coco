@@ -1,0 +1,7 @@
+"""
+Data.ByteString.Base16.Lazy: the same as Data.ByteString.Base16 (a lazy ByteString
+is bytes here too).
+"""
+
+from prelude.Data.ByteString.Base16 import *  # NOQA (re-exported)
+from prelude.Data.ByteString.Base16 import __all__  # NOQA (re-exported)

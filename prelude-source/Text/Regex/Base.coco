@@ -1,0 +1,279 @@
+"""
+Text.Regex.Base (the regex-base package): what the regular expression
+modules, Text.Regex.TDFA, Text.Regex.Posix, and Text.Regex.PCRE, have in
+common.
+
+In Haskell, the type of a =~ b decides what it gives. Here it's a MatchResult,
+which can be used as any of them:
+
+    if "key = 12" =~ "[0-9]+": ...               # Bool
+    ("key = 12" =~ "[0-9]+").mrMatch == "12"
+    before, m, after, groups = "key = 12" =~ "([a-z]+) *="
+    getAllTextMatches("1, 2, 34" =~ "[0-9]+") == ["1", "2", "34"]
+    match(makeRegex("[0-9]+"), "1, 2, 34", int) == 3
+
+A string is a str, or bytes, whose offsets are in bytes.
+"""
+
+import typing as T
+
+from prelude.base.classes import fail, pure
+from prelude.base.types import Maybe, Just, error, nothing
+from prelude.Data.Array import Array, elems, listArray
+
+#: type MatchOffset = Int
+type MatchOffset = int
+#: type MatchLength = Int
+type MatchLength = int
+#: type MatchArray = Array Int (MatchOffset, MatchLength)
+#: -- where the whole match is, at 0, and each group; (-1, 0) for a group that
+#: --  isn't part of the match
+type MatchArray = Array[(int; int)]
+#: type MatchText source = Array Int (source, (MatchOffset, MatchLength))
+type MatchText = Array[(T.Any; (int; int))]
+
+
+class RegexLike(T.Protocol):
+    """
+    class Extract source => RegexLike regex source
+    -- a compiled regular expression: its __spans__(source) method gives where
+    --  each match starts and ends, followed by where each group in it does
+    --  (or None)
+    """
+    def __spans__(self, source: T.Any, /) -> T.Any$[]: ...
+
+
+def _array[A](xs: A[]) -> Array[A] = listArray((0, len(xs) - 1), xs)
+
+
+def _match_array(spans: T.Any) -> Array[(int; int)] =
+    _array([(-1, 0) if span is None else (span[0], span[1] - span[0]) for span in spans])
+
+
+def matchAll(regex: RegexLike, source: T.Any) -> T.List[Array[(int; int)]] =
+    """
+    matchAll :: RegexLike regex source => regex -> source -> [MatchArray]
+    -- every match, from left to right; none of them overlap
+    """
+    [_match_array(spans) for spans in regex.__spans__(source)]
+
+
+def matchOnce(regex: RegexLike, source: T.Any) -> Maybe[Array[(int; int)]] =
+    """
+    matchOnce :: RegexLike regex source => regex -> source -> Maybe MatchArray
+    -- the first match
+    """
+    match next(iter(regex.__spans__(source)), None):
+        case None = nothing
+        case spans = Just(_match_array(spans))
+
+
+def matchCount(regex: RegexLike, source: T.Any) -> int =
+    """
+    matchCount :: RegexLike regex source => regex -> source -> Int
+    """
+    sum(1 for _ in regex.__spans__(source))
+
+
+def matchTest(regex: RegexLike, source: T.Any) -> bool =
+    """
+    matchTest :: RegexLike regex source => regex -> source -> Bool
+    """
+    next(iter(regex.__spans__(source)), None) is not None
+
+
+def _texts(source: T.Any, places: Array[(int; int)]) -> T.Any =
+    _array([(extract(place, source), place) for place in elems(places)])
+
+
+def matchAllText(regex: RegexLike, source: T.Any) -> T.List[Array[T.Any]] =
+    """
+    matchAllText :: RegexLike regex source => regex -> source -> [MatchText source]
+    -- matchAll, with the text of each match and group
+    """
+    [_texts(source, places) for places in matchAll(regex, source)]
+
+
+def matchOnceText(regex: RegexLike, source: T.Any) -> Maybe[(T.Any; T.Any; T.Any)] =
+    """
+    matchOnceText :: RegexLike regex source
+                  => regex -> source -> Maybe (source, MatchText source, source)
+    -- the first match, with what's before and after it
+    """
+    match next(iter(regex.__spans__(source)), None):
+        case None = nothing
+        case [(start, end), *_] as spans =
+            Just((before(start, source), _texts(source, _match_array(spans)), after(end, source)))
+
+
+# Extract:
+
+
+def before[S: (str, bytes)](n: int, source: S) -> S =
+    """
+    before :: Extract source => Int -> source -> source
+    """
+    source[: max(n, 0)]
+
+
+def after[S: (str, bytes)](n: int, source: S) -> S =
+    """
+    after :: Extract source => Int -> source -> source
+    """
+    source[max(n, 0) :]
+
+
+def extract[S: (str, bytes)](place: (int; int), source: S) -> S =
+    """
+    extract :: Extract source => (Int, Int) -> source -> source
+    """
+    before(place[1], after(place[0], source))
+
+
+# The results of a match:
+
+
+class MatchResult:
+    """
+    data MatchResult a = MR
+        {mrBefore :: a, mrMatch :: a, mrAfter :: a, mrSubList :: [a], mrSubs :: Array Int a}
+    -- the first match of a regular expression: true if there is one, and
+    --  otherwise mrBefore is all of the source. As a sequence it's Haskell's
+    --  (before, match, after, groups)
+    """
+
+    def __init__(self, regex: RegexLike, source: T.Any) -> None:
+        self.regex = regex  # NOQA (setting the fields of a new object)
+        self.source = source  # NOQA (setting the fields of a new object)
+        self._found = matchOnceText(regex, source)  # NOQA (setting the fields of a new object)
+
+    def _part(self, i: int, default: T.Any) -> T.Any =
+        match self._found:
+            case Just(parts) = parts[i]
+            case _ = default
+
+    @property
+    def mrBefore(self) -> T.Any = self._part(0, self.source)
+
+    @property
+    def mrMatch(self) -> T.Any = self._texts()[0] if self else self.source[:0]
+
+    @property
+    def mrAfter(self) -> T.Any = self._part(2, self.source[:0])
+
+    @property
+    def mrSubList(self) -> T.List[T.Any] = self._texts()[1:]
+
+    @property
+    def mrSubs(self) -> Array[T.Any] = _array(self._texts())
+
+    def _texts(self) -> T.List[T.Any] = [text for text, _ in elems(self._part(1, _array([])))]
+
+    def __bool__(self) -> bool = self._found != nothing
+
+    def __iter__(self) -> T.Iterator[T.Any] = iter((self.mrBefore, self.mrMatch, self.mrAfter, self.mrSubList))
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` MatchResult and tuple(self) == tuple(other)
+
+    def __hash__(self) -> int = hash((self.mrBefore, self.mrMatch, self.mrAfter))
+
+    def __repr__(self) -> str =
+        f"MR {{mrBefore = {self.mrBefore!r}, mrMatch = {self.mrMatch!r}, mrAfter = {self.mrAfter!r}, mrSubList = {self.mrSubList!r}}}"
+
+
+def \match(regex: RegexLike, source: T.Any, tp: T.Any = MatchResult) -> T.Any =
+    """
+    match :: RegexContext regex source target => regex -> source -> target
+    -- target is tp: a MatchResult, or bool; int, for the number of matches;
+    --  str or bytes, for the text of the first ("" if there's none); or list,
+    --  for the texts of every match, each followed by those of its groups
+    """
+    _as(tp, regex, source)
+
+
+def matchM(regex: RegexLike, source: T.Any, tp: T.Any = MatchResult) -> T.Any =
+    """
+    matchM :: (RegexContext regex source target, MonadFail m) => regex -> source -> m target
+    -- match, but it fails if there's no match
+    """
+    pure(\match(regex, source, tp)) if matchTest(regex, source) else fail("regex failed to match")
+
+
+case def _as:
+    type(tp: T.Any, regex: RegexLike, source: T.Any) -> T.Any
+    case(tp, regex, source if tp is MatchResult) = MatchResult(regex, source)
+    case(tp, regex, source if tp is bool) = matchTest(regex, source)
+    case(tp, regex, source if tp is int) = matchCount(regex, source)
+    case(tp, regex, source if tp in (str, bytes)) = MatchResult(regex, source).mrMatch
+    case(tp, regex, source if (T.get_origin(tp) or tp) is list) =
+        [[text for text, _ in elems(texts)] for texts in matchAllText(regex, source)]
+    case(tp, _, _) = error(f"Text.Regex: a match can't be given as {tp!r}")
+
+
+def getAllTextMatches(result: MatchResult) -> T.List[T.Any] =
+    """
+    getAllTextMatches :: AllTextMatches [] String -> [String]
+    -- the text of every match
+    """
+    [extract(place, result.source) for place in getAllMatches(result)]
+
+
+def getAllMatches(result: MatchResult) -> T.List[(int; int)] =
+    """
+    getAllMatches :: AllMatches [] (MatchOffset, MatchLength) -> [(MatchOffset, MatchLength)]
+    -- where every match is
+    """
+    [elems(places)[0] for places in matchAll(result.regex, result.source)]
+
+
+def getAllTextSubmatches(result: MatchResult) -> T.List[T.Any] =
+    """
+    getAllTextSubmatches :: AllTextSubmatches [] String -> [String]
+    -- the text of the first match and of each of its groups, if there is one
+    """
+    elems(result.mrSubs)
+
+
+def getAllSubmatches(result: MatchResult) -> T.List[(int; int)] =
+    """
+    getAllSubmatches :: AllSubmatches [] (MatchOffset, MatchLength) -> [(MatchOffset, MatchLength)]
+    -- where the first match and each of its groups are, if there is one
+    """
+    match matchOnce(result.regex, result.source):
+        case Just(places) = elems(places)
+        case _ = []
+
+
+# For the modules that make regular expressions:
+
+
+def _operators(make: T.Any -> RegexLike) -> ((T.Any, T.Any) -> MatchResult; (T.Any, T.Any) -> T.Any):
+    """(=~) and (=~~), given what makes a regular expression from a string."""
+    made = memoize(256)(make)
+    regex_of = regex => made(regex) if regex `isinstance` (str, bytes) else regex
+    return (source, regex) => MatchResult(regex_of(regex), source), (source, regex) => matchM(regex_of(regex), source)
+
+
+__all__ = [
+    "MatchOffset",
+    "MatchLength",
+    "MatchArray",
+    "MatchText",
+    "RegexLike",
+    "matchAll",
+    "matchOnce",
+    "matchCount",
+    "matchTest",
+    "matchAllText",
+    "matchOnceText",
+    "before",
+    "after",
+    "extract",
+    "MatchResult",
+    "match",
+    "matchM",
+    "getAllTextMatches",
+    "getAllMatches",
+    "getAllTextSubmatches",
+    "getAllSubmatches",
+]

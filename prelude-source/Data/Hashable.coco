@@ -1,0 +1,142 @@
+"""
+Data.Hashable (the hashable package): hashes that can be salted, and that are
+the same every time a program runs, which Python's own hash isn't for strings
+or anything that has one in it.
+
+Lists and Maps have hashes too. A data type's comes from its name and its
+fields, unless it has a __hashWithSalt__(salt) method. (HashMap and HashSet use
+Python's hash.)
+"""
+
+import builtins
+import hashlib
+import numbers
+import typing as T
+
+from prelude.base.classes import \fmap, noInstance
+from prelude.base.instances import defines, method
+from prelude.base.show import showsPrec
+
+_defaultSalt = -3750763034362895579
+
+
+def _mix(salt: int, x: int) -> int:
+    """Combines two hashes into another 64-bit one, scattering the bits (as SplitMix does)."""
+    a = ((salt * 0x100000001B3) ^ x) & 0xFFFFFFFFFFFFFFFF
+    b = ((a ^ (a >> 30)) * 0xBF58476D1CE4E5B9) & 0xFFFFFFFFFFFFFFFF
+    c = ((b ^ (b >> 27)) * 0x94D049BB133111EB) & 0xFFFFFFFFFFFFFFFF
+    d = c ^ (c >> 31)
+    return d - 2**64 if d >= 2**63 else d
+
+
+case def hashWithSalt:
+    """
+    hashWithSalt :: Hashable a => Int -> a -> Int
+    -- a different salt gives a different hash
+    """
+    type(salt: int, x: T.Any) -> int
+    case(salt, x if x `defines` "__hashWithSalt__") = method(x, "__hashWithSalt__")(salt)
+    case(salt, None) = _mix(salt, 0)
+    # (Python's hashes of numbers don't change, and are the same for equal ones)
+    case(salt, x `isinstance` numbers.Number) = _mix(salt, builtins.hash(x))
+    case(salt, s `isinstance` str) = hashWithSalt(salt, s.encode("utf-8", "surrogatepass"))
+    case(salt, bs `isinstance` (bytes, bytearray)) =
+        _mix(salt, int.from_bytes(hashlib.blake2b(bs, digest_size=8).digest(), "big"))
+    # (in any order)
+    case(salt, xs `isinstance` T.AbstractSet) = _mix(salt + 2, sum(hashWithSalt(salt, x) for x in xs))
+    case(salt, m `isinstance` T.Mapping) = _mix(salt + 1, sum(hashWithSalt(salt, kv) for kv in m.items()))
+    case(salt, x if x `hasattr` "_fields") = reduce(hashWithSalt, tuple(x), hashWithSalt(salt, type(x).__name__))
+    case(salt, xs `isinstance` T.Sequence) = _mix(reduce(hashWithSalt, xs, salt + 3), len(xs))
+    case(_, x) = noInstance("Hashable", x)
+
+
+def \hash(x: T.Any) -> int =
+    """
+    hash :: Hashable a => a -> Int
+    """
+    hashWithSalt(_defaultSalt, x)
+
+
+def hashUsing(func: T.Any -> T.Any, salt: int, x: T.Any) -> int =
+    """
+    hashUsing :: Hashable b => (a -> b) -> Int -> a -> Int
+    -- the hash of func(x), for writing a __hashWithSalt__ method
+    """
+    hashWithSalt(salt, func(x))
+
+
+# Hashed:
+
+
+class Hashed[A]:
+    """
+    data Hashed a
+    -- a value with its hash, which is only found once; two that have
+    --  different hashes are known to be different without looking further
+    """
+    __slots__ = ("_value", "_hash")
+
+    def __init__(self, value: A) -> None:
+        self._value = value  # NOQA (setting the fields of a new object)
+        self._hash = \hash(value)  # NOQA (setting the fields of a new object)
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Hashed and self._hash == other._hash and self._value == other._value
+
+    def __hash__(self) -> int = self._hash
+
+    def __hashWithSalt__(self, salt: int) -> int = _mix(salt, self._hash)
+
+    def __toList__(self) -> T.List[A] = [self._value]
+
+    def __showsPrec__(self, d: int) -> str -> str = showsPrec(d, self._value)
+
+    def __repr__(self) -> str = f"hashed({self._value!r})"
+
+
+def hashed[A](value: A) -> Hashed[A] =
+    """
+    hashed :: Hashable a => a -> Hashed a
+    """
+    Hashed(value)
+
+
+def unhashed[A](h: Hashed[A]) -> A =
+    """
+    unhashed :: Hashed a -> a
+    """
+    h._value
+
+
+def hashedHash(h: Hashed[T.Any]) -> int =
+    """
+    hashedHash :: Hashed a -> Int
+    """
+    h._hash
+
+
+def mapHashed[A, B](func: A -> B, h: Hashed[A]) -> Hashed[B] =
+    """
+    mapHashed :: Hashable b => (a -> b) -> Hashed a -> Hashed b
+    """
+    hashed(func(unhashed(h)))
+
+
+def traverseHashed(func: T.Any -> T.Any, h: Hashed[T.Any]) -> T.Any =
+    """
+    traverseHashed :: (Hashable b, Functor f) => (a -> f b) -> Hashed a -> f (Hashed b)
+    """
+    \fmap(hashed, func(unhashed(h)))
+
+
+__all__ = [
+    "hash",
+    "hashWithSalt",
+    "hashUsing",
+    "Hashed",
+    "hashed",
+    "unhashed",
+    "hashedHash",
+    "mapHashed",
+    "traverseHashed",
+]

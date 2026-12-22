@@ -1,0 +1,22 @@
+"""
+Data.UUID.V5 (the uuid package): UUIDs from names, with SHA-1.
+
+    generateNamed(namespaceURL, b"https://coconut-lang.org")
+"""
+
+import hashlib
+
+from prelude.Data.UUID import UUID
+from prelude.Data.UUID.Named import namespaceDNS, namespaceOID, namespaceURL, namespaceX500  # NOQA (re-exported)
+from prelude.Data.UUID.Named import generateNamed as _generateNamed
+
+
+def generateNamed(namespace: UUID, name: bytes | int$[]) -> UUID =
+    """
+    generateNamed :: UUID -> [Word8] -> UUID
+    -- given the namespace and the bytes of the name
+    """
+    _generateNamed(bs => hashlib.sha1(bs, usedforsecurity=False).digest(), 5, namespace, name)
+
+
+__all__ = ["generateNamed", "namespaceDNS", "namespaceURL", "namespaceOID", "namespaceX500"]

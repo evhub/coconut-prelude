@@ -1,0 +1,124 @@
+"""
+Text.Regex.PCRE (the regex-pcre package): regular expressions like Perl's,
+which are Python's own here, with everything that the re module supports, such
+as lookahead, backreferences, and .*?
+
+    from prelude.Text.Regex.PCRE import operator =~
+
+    ("<b>one</b> <b>two</b>" =~ "<b>(.*?)</b>").mrSubList == ["one"]
+
+See Text.Regex.Base for what to do with a match, and Text.Regex.TDFA for
+regular expressions that always match as much as they can, as POSIX says.
+"""
+
+import re
+import typing as T
+
+import prelude.Text.Regex.Base as _Base
+from prelude.base.classes import fail, pure
+from prelude.Text.Regex.Base import *  # type: ignore  # NOQA (re-exported)
+from prelude.Text.Regex.Base import _operators
+
+
+operator =~
+operator =~~
+
+
+type CompOption = int
+type ExecOption = int
+
+#: compBlank :: CompOption
+compBlank = 0
+#: compCaseless :: CompOption
+compCaseless = int(re.IGNORECASE)
+#: compDotAll :: CompOption
+#: -- . matches newlines too
+compDotAll = int(re.DOTALL)
+#: compExtended :: CompOption
+#: -- spaces in the regular expression are ignored, and # starts a comment
+compExtended = int(re.VERBOSE)
+#: compMultiline :: CompOption
+#: -- ^ and $ match at each line
+compMultiline = int(re.MULTILINE)
+#: defaultCompOpt :: CompOption
+defaultCompOpt = compMultiline
+
+#: execBlank :: ExecOption
+execBlank = 0
+#: defaultExecOpt :: ExecOption
+defaultExecOpt = execBlank
+
+
+data Regex(pattern: re.Pattern[T.Any]):
+    """
+    data Regex
+    -- a compiled regular expression, which is one of Python's
+    """
+    def __spans__(self, source: T.Any) -> T.Any$[] = map(_spans, self.pattern.finditer(source))
+
+    def __repr__(self) -> str = f"<Regex {self.pattern.pattern!r}>"
+
+
+def _spans(m: re.Match[T.Any]) -> T.Any$[] =
+    [None if m.start(i) < 0 else m.span(i) for i in range(m.re.groups + 1)]
+
+
+def makeRegex(source: str | bytes) -> Regex =
+    """
+    makeRegex :: RegexMaker regex compOpt execOpt source => source -> regex
+    -- raises re.error if it's not a regular expression
+    """
+    makeRegexOpts(defaultCompOpt, defaultExecOpt, source)
+
+
+def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: str | bytes) -> Regex =
+    """
+    makeRegexOpts :: RegexMaker regex compOpt execOpt source => compOpt -> execOpt -> source -> regex
+    """
+    Regex(re.compile(source, comp))
+
+
+def makeRegexM(source: str | bytes) -> T.Any =
+    """
+    makeRegexM :: (RegexMaker regex compOpt execOpt source, MonadFail m) => source -> m regex
+    """
+    makeRegexOptsM(defaultCompOpt, defaultExecOpt, source)
+
+
+def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: str | bytes) -> T.Any =
+    """
+    makeRegexOptsM :: (RegexMaker regex compOpt execOpt source, MonadFail m)
+                   => compOpt -> execOpt -> source -> m regex
+    """
+    match safe_call(makeRegexOpts, comp, exec_, source):
+        case Expected(regex) = pure(regex)
+        case Expected(error=err) = fail(str(err))
+
+
+#: (=~) :: source -> source1 -> target
+#: -- the first match of a regular expression in a string: see Text.Regex.Base
+#: (=~~) :: MonadFail m => source -> source1 -> m target
+#: -- the same, but it fails if there's no match
+(=~), (=~~) = _operators(makeRegex)
+
+
+__all__ = [
+    (=~).__name__,
+    (=~~).__name__,
+    "Regex",
+    "CompOption",
+    "ExecOption",
+    "compBlank",
+    "compCaseless",
+    "compDotAll",
+    "compExtended",
+    "compMultiline",
+    "defaultCompOpt",
+    "execBlank",
+    "defaultExecOpt",
+    "makeRegex",
+    "makeRegexM",
+    "makeRegexOpts",
+    "makeRegexOptsM",
+]
+__all__.extend(_Base.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,0 +1,624 @@
+"""
+Lucid.Html5 (the lucid package): HTML's elements and attributes, as functions
+that end in an underscore: p_, a_, table_, class_, href_, ...
+
+    p_("some text")
+    a_([href_("/"), title_("The first page")], "Home")
+    ul_(*map(li_, ["one", "two"]))
+    img_([src_("cat.png"), alt_("A cat")])
+
+An element takes a list of its attributes, if it has any, and then what's
+inside. The elements that share their names with attributes (title_, style_,
+label_, form_, cite_, span_, summary_, ...) can be used as either.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Lucid.Base import Attribute, HtmlT, makeAttribute, term, termRaw, toHtmlRaw, voidElement
+
+
+# The whole page:
+
+
+#: doctype_ :: Applicative m => HtmlT m ()
+doctype_: HtmlT[Unit] = toHtmlRaw("<!DOCTYPE HTML>")
+
+
+def doctypehtml_(*children: T.Any) -> HtmlT[T.Any] =
+    """
+    doctypehtml_ :: Applicative m => HtmlT m a -> HtmlT m a
+    -- html_, with the doctype before it
+    """
+    doctype_.__mappend__(html_(*children))
+
+
+# Elements (p_ :: Term arg result => arg -> result):
+
+
+a_ = term$("a")
+abbr_ = term$("abbr")
+address_ = term$("address")
+article_ = term$("article")
+aside_ = term$("aside")
+audio_ = term$("audio")
+b_ = term$("b")
+bdo_ = term$("bdo")
+blockquote_ = term$("blockquote")
+body_ = term$("body")
+button_ = term$("button")
+canvas_ = term$("canvas")
+caption_ = term$("caption")
+cite_ = term$("cite")
+code_ = term$("code")
+colgroup_ = term$("colgroup")
+command_ = term$("command")
+datalist_ = term$("datalist")
+dd_ = term$("dd")
+del_ = term$("del")
+details_ = term$("details")
+dfn_ = term$("dfn")
+div_ = term$("div")
+dl_ = term$("dl")
+dt_ = term$("dt")
+em_ = term$("em")
+fieldset_ = term$("fieldset")
+figcaption_ = term$("figcaption")
+figure_ = term$("figure")
+footer_ = term$("footer")
+form_ = term$("form")
+h1_ = term$("h1")
+h2_ = term$("h2")
+h3_ = term$("h3")
+h4_ = term$("h4")
+h5_ = term$("h5")
+h6_ = term$("h6")
+head_ = term$("head")
+header_ = term$("header")
+hgroup_ = term$("hgroup")
+html_ = term$("html")
+i_ = term$("i")
+iframe_ = term$("iframe")
+ins_ = term$("ins")
+kbd_ = term$("kbd")
+label_ = term$("label")
+legend_ = term$("legend")
+li_ = term$("li")
+map_ = term$("map")
+main_ = term$("main")
+mark_ = term$("mark")
+menu_ = term$("menu")
+meter_ = term$("meter")
+nav_ = term$("nav")
+noscript_ = term$("noscript")
+object_ = term$("object")
+ol_ = term$("ol")
+optgroup_ = term$("optgroup")
+option_ = term$("option")
+output_ = term$("output")
+p_ = term$("p")
+svg_ = term$("svg")
+pre_ = term$("pre")
+progress_ = term$("progress")
+q_ = term$("q")
+rp_ = term$("rp")
+rt_ = term$("rt")
+ruby_ = term$("ruby")
+samp_ = term$("samp")
+section_ = term$("section")
+select_ = term$("select")
+small_ = term$("small")
+span_ = term$("span")
+strong_ = term$("strong")
+sub_ = term$("sub")
+summary_ = term$("summary")
+sup_ = term$("sup")
+table_ = term$("table")
+tbody_ = term$("tbody")
+td_ = term$("td")
+textarea_ = term$("textarea")
+tfoot_ = term$("tfoot")
+th_ = term$("th")
+template_ = term$("template")
+thead_ = term$("thead")
+time_ = term$("time")
+title_ = term$("title")
+tr_ = term$("tr")
+ul_ = term$("ul")
+var_ = term$("var")
+video_ = term$("video")
+
+
+# Elements whose text isn't escaped (style_ :: TermRaw arg result => arg -> result):
+
+
+script_ = termRaw$("script")
+style_ = termRaw$("style")
+
+
+# Elements with nothing inside (br_ :: Applicative m => [Attribute] -> HtmlT m ()):
+
+
+area_ = voidElement$("area")
+base_ = voidElement$("base")
+br_ = voidElement$("br")
+col_ = voidElement$("col")
+embed_ = voidElement$("embed")
+hr_ = voidElement$("hr")
+img_ = voidElement$("img")
+input_ = voidElement$("input")
+keygen_ = voidElement$("keygen")
+link_ = voidElement$("link")
+menuitem_ = voidElement$("menuitem")
+meta_ = voidElement$("meta")
+param_ = voidElement$("param")
+source_ = voidElement$("source")
+track_ = voidElement$("track")
+wbr_ = voidElement$("wbr")
+
+
+# Attributes (class_ :: Text -> Attribute):
+
+
+accept_ = makeAttribute$("accept")
+acceptCharset_ = makeAttribute$("accept-charset")
+accesskey_ = makeAttribute$("accesskey")
+action_ = makeAttribute$("action")
+alt_ = makeAttribute$("alt")
+async_ = makeAttribute$("async")
+autocomplete_ = makeAttribute$("autocomplete")
+autofocus_ = makeAttribute("autofocus", "")
+autoplay_ = makeAttribute$("autoplay")
+challenge_ = makeAttribute$("challenge")
+charset_ = makeAttribute$("charset")
+checked_ = makeAttribute("checked", "")
+class_ = makeAttribute$("class")
+cols_ = makeAttribute$("cols")
+colspan_ = makeAttribute$("colspan")
+content_ = makeAttribute$("content")
+contenteditable_ = makeAttribute$("contenteditable")
+contextmenu_ = makeAttribute$("contextmenu")
+controls_ = makeAttribute$("controls")
+coords_ = makeAttribute$("coords")
+crossorigin_ = makeAttribute$("crossorigin")
+datetime_ = makeAttribute$("datetime")
+defer_ = makeAttribute$("defer")
+dir_ = makeAttribute$("dir")
+disabled_ = makeAttribute$("disabled")
+download_ = makeAttribute$("download")
+draggable_ = makeAttribute$("draggable")
+enctype_ = makeAttribute$("enctype")
+for_ = makeAttribute$("for")
+formaction_ = makeAttribute$("formaction")
+formenctype_ = makeAttribute$("formenctype")
+formmethod_ = makeAttribute$("formmethod")
+formnovalidate_ = makeAttribute$("formnovalidate")
+formtarget_ = makeAttribute$("formtarget")
+headers_ = makeAttribute$("headers")
+height_ = makeAttribute$("height")
+hidden_ = makeAttribute$("hidden")
+high_ = makeAttribute$("high")
+href_ = makeAttribute$("href")
+hreflang_ = makeAttribute$("hreflang")
+httpEquiv_ = makeAttribute$("http-equiv")
+icon_ = makeAttribute$("icon")
+id_ = makeAttribute$("id")
+integrity_ = makeAttribute$("integrity")
+ismap_ = makeAttribute$("ismap")
+item_ = makeAttribute$("item")
+itemprop_ = makeAttribute$("itemprop")
+keytype_ = makeAttribute$("keytype")
+lang_ = makeAttribute$("lang")
+list_ = makeAttribute$("list")
+loading_ = makeAttribute$("loading")
+loop_ = makeAttribute$("loop")
+low_ = makeAttribute$("low")
+manifest_ = makeAttribute$("manifest")
+max_ = makeAttribute$("max")
+maxlength_ = makeAttribute$("maxlength")
+media_ = makeAttribute$("media")
+method_ = makeAttribute$("method")
+min_ = makeAttribute$("min")
+minlength_ = makeAttribute$("minlength")
+multiple_ = makeAttribute$("multiple")
+name_ = makeAttribute$("name")
+novalidate_ = makeAttribute$("novalidate")
+onbeforeonload_ = makeAttribute$("onbeforeonload")
+onbeforeprint_ = makeAttribute$("onbeforeprint")
+onblur_ = makeAttribute$("onblur")
+oncanplay_ = makeAttribute$("oncanplay")
+oncanplaythrough_ = makeAttribute$("oncanplaythrough")
+onchange_ = makeAttribute$("onchange")
+onclick_ = makeAttribute$("onclick")
+oncontextmenu_ = makeAttribute$("oncontextmenu")
+ondblclick_ = makeAttribute$("ondblclick")
+ondrag_ = makeAttribute$("ondrag")
+ondragend_ = makeAttribute$("ondragend")
+ondragenter_ = makeAttribute$("ondragenter")
+ondragleave_ = makeAttribute$("ondragleave")
+ondragover_ = makeAttribute$("ondragover")
+ondragstart_ = makeAttribute$("ondragstart")
+ondrop_ = makeAttribute$("ondrop")
+ondurationchange_ = makeAttribute$("ondurationchange")
+onemptied_ = makeAttribute$("onemptied")
+onended_ = makeAttribute$("onended")
+onerror_ = makeAttribute$("onerror")
+onfocus_ = makeAttribute$("onfocus")
+onformchange_ = makeAttribute$("onformchange")
+onforminput_ = makeAttribute$("onforminput")
+onhaschange_ = makeAttribute$("onhaschange")
+oninput_ = makeAttribute$("oninput")
+oninvalid_ = makeAttribute$("oninvalid")
+onkeydown_ = makeAttribute$("onkeydown")
+onkeyup_ = makeAttribute$("onkeyup")
+onload_ = makeAttribute$("onload")
+onloadeddata_ = makeAttribute$("onloadeddata")
+onloadedmetadata_ = makeAttribute$("onloadedmetadata")
+onloadstart_ = makeAttribute$("onloadstart")
+onmessage_ = makeAttribute$("onmessage")
+onmousedown_ = makeAttribute$("onmousedown")
+onmousemove_ = makeAttribute$("onmousemove")
+onmouseout_ = makeAttribute$("onmouseout")
+onmouseover_ = makeAttribute$("onmouseover")
+onmouseup_ = makeAttribute$("onmouseup")
+onmousewheel_ = makeAttribute$("onmousewheel")
+ononline_ = makeAttribute$("ononline")
+onpagehide_ = makeAttribute$("onpagehide")
+onpageshow_ = makeAttribute$("onpageshow")
+onpause_ = makeAttribute$("onpause")
+onplay_ = makeAttribute$("onplay")
+onplaying_ = makeAttribute$("onplaying")
+onprogress_ = makeAttribute$("onprogress")
+onpropstate_ = makeAttribute$("onpropstate")
+onratechange_ = makeAttribute$("onratechange")
+onreadystatechange_ = makeAttribute$("onreadystatechange")
+onredo_ = makeAttribute$("onredo")
+onresize_ = makeAttribute$("onresize")
+onscroll_ = makeAttribute$("onscroll")
+onseeked_ = makeAttribute$("onseeked")
+onseeking_ = makeAttribute$("onseeking")
+onselect_ = makeAttribute$("onselect")
+onstalled_ = makeAttribute$("onstalled")
+onstorage_ = makeAttribute$("onstorage")
+onsubmit_ = makeAttribute$("onsubmit")
+onsuspend_ = makeAttribute$("onsuspend")
+ontimeupdate_ = makeAttribute$("ontimeupdate")
+onundo_ = makeAttribute$("onundo")
+onunload_ = makeAttribute$("onunload")
+onvolumechange_ = makeAttribute$("onvolumechange")
+onwaiting_ = makeAttribute$("onwaiting")
+open_ = makeAttribute$("open")
+optimum_ = makeAttribute$("optimum")
+pattern_ = makeAttribute$("pattern")
+ping_ = makeAttribute$("ping")
+placeholder_ = makeAttribute$("placeholder")
+poster_ = makeAttribute$("poster")
+preload_ = makeAttribute$("preload")
+pubdate_ = makeAttribute$("pubdate")
+radiogroup_ = makeAttribute$("radiogroup")
+readonly_ = makeAttribute$("readonly")
+rel_ = makeAttribute$("rel")
+required_ = makeAttribute$("required")
+reversed_ = makeAttribute$("reversed")
+role_ = makeAttribute$("role")
+rows_ = makeAttribute$("rows")
+rowspan_ = makeAttribute$("rowspan")
+sandbox_ = makeAttribute$("sandbox")
+scope_ = makeAttribute$("scope")
+scoped_ = makeAttribute$("scoped")
+seamless_ = makeAttribute$("seamless")
+selected_ = makeAttribute$("selected")
+shape_ = makeAttribute$("shape")
+size_ = makeAttribute$("size")
+sizes_ = makeAttribute$("sizes")
+spellcheck_ = makeAttribute$("spellcheck")
+src_ = makeAttribute$("src")
+srcdoc_ = makeAttribute$("srcdoc")
+start_ = makeAttribute$("start")
+step_ = makeAttribute$("step")
+subject_ = makeAttribute$("subject")
+tabindex_ = makeAttribute$("tabindex")
+target_ = makeAttribute$("target")
+type_ = makeAttribute$("type")
+usemap_ = makeAttribute$("usemap")
+value_ = makeAttribute$("value")
+width_ = makeAttribute$("width")
+wrap_ = makeAttribute$("wrap")
+xmlns_ = makeAttribute$("xmlns")
+
+
+def classes_(names: str$[]) -> Attribute =
+    """
+    classes_ :: [Text] -> Attribute
+    """
+    class_(" ".join(names))
+
+
+def data_(name: str, value: str) -> Attribute =
+    """
+    data_ :: Text -> Text -> Attribute
+    -- data_("size", "3") is data-size="3"
+    """
+    makeAttribute("data-" + name, value)
+
+
+__all__ = [
+    "doctype_",
+    "doctypehtml_",
+    "a_",
+    "abbr_",
+    "address_",
+    "article_",
+    "aside_",
+    "audio_",
+    "b_",
+    "bdo_",
+    "blockquote_",
+    "body_",
+    "button_",
+    "canvas_",
+    "caption_",
+    "cite_",
+    "code_",
+    "colgroup_",
+    "command_",
+    "datalist_",
+    "dd_",
+    "del_",
+    "details_",
+    "dfn_",
+    "div_",
+    "dl_",
+    "dt_",
+    "em_",
+    "fieldset_",
+    "figcaption_",
+    "figure_",
+    "footer_",
+    "form_",
+    "h1_",
+    "h2_",
+    "h3_",
+    "h4_",
+    "h5_",
+    "h6_",
+    "head_",
+    "header_",
+    "hgroup_",
+    "html_",
+    "i_",
+    "iframe_",
+    "ins_",
+    "kbd_",
+    "label_",
+    "legend_",
+    "li_",
+    "map_",
+    "main_",
+    "mark_",
+    "menu_",
+    "meter_",
+    "nav_",
+    "noscript_",
+    "object_",
+    "ol_",
+    "optgroup_",
+    "option_",
+    "output_",
+    "p_",
+    "svg_",
+    "pre_",
+    "progress_",
+    "q_",
+    "rp_",
+    "rt_",
+    "ruby_",
+    "samp_",
+    "section_",
+    "select_",
+    "small_",
+    "span_",
+    "strong_",
+    "sub_",
+    "summary_",
+    "sup_",
+    "table_",
+    "tbody_",
+    "td_",
+    "textarea_",
+    "tfoot_",
+    "th_",
+    "template_",
+    "thead_",
+    "time_",
+    "title_",
+    "tr_",
+    "ul_",
+    "var_",
+    "video_",
+    "script_",
+    "style_",
+    "area_",
+    "base_",
+    "br_",
+    "col_",
+    "embed_",
+    "hr_",
+    "img_",
+    "input_",
+    "keygen_",
+    "link_",
+    "menuitem_",
+    "meta_",
+    "param_",
+    "source_",
+    "track_",
+    "wbr_",
+    "accept_",
+    "acceptCharset_",
+    "accesskey_",
+    "action_",
+    "alt_",
+    "async_",
+    "autocomplete_",
+    "autofocus_",
+    "autoplay_",
+    "challenge_",
+    "charset_",
+    "checked_",
+    "class_",
+    "cols_",
+    "colspan_",
+    "content_",
+    "contenteditable_",
+    "contextmenu_",
+    "controls_",
+    "coords_",
+    "crossorigin_",
+    "datetime_",
+    "defer_",
+    "dir_",
+    "disabled_",
+    "download_",
+    "draggable_",
+    "enctype_",
+    "for_",
+    "formaction_",
+    "formenctype_",
+    "formmethod_",
+    "formnovalidate_",
+    "formtarget_",
+    "headers_",
+    "height_",
+    "hidden_",
+    "high_",
+    "href_",
+    "hreflang_",
+    "httpEquiv_",
+    "icon_",
+    "id_",
+    "integrity_",
+    "ismap_",
+    "item_",
+    "itemprop_",
+    "keytype_",
+    "lang_",
+    "list_",
+    "loading_",
+    "loop_",
+    "low_",
+    "manifest_",
+    "max_",
+    "maxlength_",
+    "media_",
+    "method_",
+    "min_",
+    "minlength_",
+    "multiple_",
+    "name_",
+    "novalidate_",
+    "onbeforeonload_",
+    "onbeforeprint_",
+    "onblur_",
+    "oncanplay_",
+    "oncanplaythrough_",
+    "onchange_",
+    "onclick_",
+    "oncontextmenu_",
+    "ondblclick_",
+    "ondrag_",
+    "ondragend_",
+    "ondragenter_",
+    "ondragleave_",
+    "ondragover_",
+    "ondragstart_",
+    "ondrop_",
+    "ondurationchange_",
+    "onemptied_",
+    "onended_",
+    "onerror_",
+    "onfocus_",
+    "onformchange_",
+    "onforminput_",
+    "onhaschange_",
+    "oninput_",
+    "oninvalid_",
+    "onkeydown_",
+    "onkeyup_",
+    "onload_",
+    "onloadeddata_",
+    "onloadedmetadata_",
+    "onloadstart_",
+    "onmessage_",
+    "onmousedown_",
+    "onmousemove_",
+    "onmouseout_",
+    "onmouseover_",
+    "onmouseup_",
+    "onmousewheel_",
+    "ononline_",
+    "onpagehide_",
+    "onpageshow_",
+    "onpause_",
+    "onplay_",
+    "onplaying_",
+    "onprogress_",
+    "onpropstate_",
+    "onratechange_",
+    "onreadystatechange_",
+    "onredo_",
+    "onresize_",
+    "onscroll_",
+    "onseeked_",
+    "onseeking_",
+    "onselect_",
+    "onstalled_",
+    "onstorage_",
+    "onsubmit_",
+    "onsuspend_",
+    "ontimeupdate_",
+    "onundo_",
+    "onunload_",
+    "onvolumechange_",
+    "onwaiting_",
+    "open_",
+    "optimum_",
+    "pattern_",
+    "ping_",
+    "placeholder_",
+    "poster_",
+    "preload_",
+    "pubdate_",
+    "radiogroup_",
+    "readonly_",
+    "rel_",
+    "required_",
+    "reversed_",
+    "role_",
+    "rows_",
+    "rowspan_",
+    "sandbox_",
+    "scope_",
+    "scoped_",
+    "seamless_",
+    "selected_",
+    "shape_",
+    "size_",
+    "sizes_",
+    "spellcheck_",
+    "src_",
+    "srcdoc_",
+    "start_",
+    "step_",
+    "subject_",
+    "tabindex_",
+    "target_",
+    "type_",
+    "usemap_",
+    "value_",
+    "width_",
+    "wrap_",
+    "xmlns_",
+    "classes_",
+    "data_",
+]

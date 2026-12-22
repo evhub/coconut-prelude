@@ -1,0 +1,91 @@
+"""
+Data.UUID.Util (the uuid package): what's inside of a UUID.
+"""
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.UUID import UUID, fromByteString, toByteString
+
+
+data UnpackedUUID(
+    time_low: int, time_mid: int, time_hi_and_version: int, clock_seq_hi_res: int, clock_seq_low: int,
+    node_0: int, node_1: int, node_2: int, node_3: int, node_4: int, node_5: int,
+):
+    """
+    data UnpackedUUID = UnpackedUUID
+        {time_low :: Word32, time_mid, time_hi_and_version :: Word16,
+         clock_seq_hi_res, clock_seq_low, node_0, ..., node_5 :: Word8}
+    """
+
+
+def unpack(uuid: UUID) -> UnpackedUUID =
+    """
+    unpack :: UUID -> UnpackedUUID
+    """
+    UnpackedUUID(int.from_bytes(bs[:4], "big"), int.from_bytes(bs[4:6], "big"), int.from_bytes(bs[6:8], "big"), *bs[8:]) where:
+        bs = toByteString(uuid)
+
+
+def pack(u: UnpackedUUID) -> UUID =
+    """
+    pack :: UnpackedUUID -> UUID
+    """
+    uuid where:
+        bs = u.time_low.to_bytes(4, "big") + u.time_mid.to_bytes(2, "big") + u.time_hi_and_version.to_bytes(2, "big")
+        Just(uuid) = fromByteString(bs + bytes(tuple(u)[3:]))
+
+
+def version(uuid: UUID) -> int =
+    """
+    version :: UUID -> Int
+    -- which kind of UUID it is: 4 for the ones from Data.UUID.V4, and so on
+    """
+    unpack(uuid).time_hi_and_version >> 12
+
+
+data MAC(a: int, b: int, c: int, d: int, e: int, f: int):
+    """
+    data MAC = MAC Word8 Word8 Word8 Word8 Word8 Word8
+    -- (from the network-info package) the address of a network card
+    """
+    def __show__(self) -> str = ":".join(f"{byte:02x}" for byte in tuple(self))
+
+
+def extractMac(uuid: UUID) -> Maybe[MAC] =
+    """
+    extractMac :: UUID -> Maybe MAC
+    -- the address of the computer that a version 1 UUID comes from
+    """
+    Just(MAC(*tuple(unpack(uuid))[5:])) if version(uuid) == 1 else nothing
+
+
+def extractTime(uuid: UUID) -> Maybe[int] =
+    """
+    extractTime :: UUID -> Maybe Int64
+    -- when a version 1 UUID was made, in tenths of a microsecond since
+    --  October 15, 1582, when the Gregorian calendar started
+    """
+    Just((u.time_hi_and_version & 0x0FFF) << 48 | u.time_mid << 32 | u.time_low) if version(uuid) == 1 else nothing where:
+        u = unpack(uuid)
+
+
+def setTime(uuid: UUID, time: int) -> Maybe[UUID] =
+    """
+    setTime :: (Integral a, Bits a) => UUID -> a -> Maybe UUID
+    -- a version 1 UUID, for another time
+    """
+    Just(pack(changed)) if version(uuid) == 1 else nothing where:
+        changed = UnpackedUUID(
+            time & 0xFFFFFFFF, time >> 32 & 0xFFFF, 0x1000 | time >> 48 & 0x0FFF, *tuple(unpack(uuid))[3:]
+        )
+
+
+__all__ = [
+    "UnpackedUUID",
+    "unpack",
+    "pack",
+    "version",
+    "MAC",
+    "extractMac",
+    "extractTime",
+    "setTime",
+]
