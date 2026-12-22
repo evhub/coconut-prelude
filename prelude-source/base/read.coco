@@ -7,7 +7,7 @@ from collections.abc import Mapping as _Mapping, Set as _Set
 from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
-from prelude.util import field_types, readable_constructors, readable_infix_constructors, type_parts, unalias
+from prelude.util import _constructors_named, field_types, readable_infix_constructors, type_parts, unalias
 
 
 class Read(T.Protocol):
@@ -270,10 +270,9 @@ case def _read_token:
         if items `isinstance` list
     ]
     case(_, ("NaN" | "Infinity") as token, rest) = [(float(token.lower().replace("infinity", "inf")), rest)]
-    case(d, token, rest if token in readable_constructors) = [
-        r for con in readable_constructors[token] for r in _read_constructor(d, con, rest)
-    ]
-    case(_, _, _) = []
+    case(d, token, rest) = next(filter(bool, (
+        [r for con in cons for r in _read_constructor(d, con, rest)] for cons in _constructors_named(token)
+    )), [])
 
 
 def _read_atom(d: int, s: str) -> (T.Any; str)[] =
@@ -423,8 +422,15 @@ def read(s: str, typ: T.Any = None) -> T.Any:
             return _convert(x, typ)
         case []:
             raise ValueError("Prelude.read: no parse")
-        case _:
-            raise ValueError("Prelude.read: ambiguous parse")
+        case several:
+            return _only([r.result for r in (safe_call(_convert, x, typ) for x in several) if r])
+
+
+def _only(xs: T.List[T.Any]) -> T.Any:
+    """The one of several parses that's of the type that was asked for."""
+    if len(xs) != 1:
+        raise ValueError("Prelude.read: ambiguous parse")
+    return xs[0]
 
 
 __all__ = [

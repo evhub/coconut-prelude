@@ -1,0 +1,151 @@
+"""
+Control.Concurrent.STM.TMQueue (the stm-chans package): queues that can be closed,
+so that whoever reads one can tell that there's nothing more to come:
+reading gives Nothing once it's closed and everything in it has been read.
+
+The functions that try, instead of waiting, give Nothing in that case, and
+Just(Nothing()) if it's only empty for now.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Concurrent.STM.TQueue import (
+    TQueue,
+    newTQueue,
+    newTQueueIO,
+    writeTQueue,
+    tryReadTQueue,
+    tryPeekTQueue,
+    unGetTQueue,
+    isEmptyTQueue,
+)
+from prelude.Control.Monad.STM import STM, TVar, retry, newTVar, readTVar, readTVarIO, writeTVar
+
+
+data TMQueue[A](queue: TQueue, closed: TVar):
+    """
+    data TMQueue a
+    """
+    def __repr__(self) -> str = "<TMQueue>"
+
+
+# (what TMChan, TBMQueue, and TBMChan need too:)
+
+
+def _retry_unless_closed[A](closed: TVar, attempt: STM[Maybe[A]]) -> STM[Maybe[A]] =
+    """The item that attempt gets if there is one, or Nothing if it's closed, and otherwise waits."""
+    attempt `bind` (x => STM.__pure__(x) if x `isinstance` Just else readTVar(closed) `bind` (
+        is_closed => STM.__pure__(nothing) if is_closed else retry
+    ))
+
+
+def _nothing_if_closed[A](closed: TVar, attempt: STM[Maybe[A]]) -> STM[Maybe[Maybe[A]]] =
+    """What attempt gets, unless there's nothing there and it's closed."""
+    attempt `bind` (x => STM.__pure__(Just(x)) if x `isinstance` Just else readTVar(closed) |> fmap$(
+        is_closed => nothing if is_closed else Just(nothing)
+    ))
+
+
+def _unless_closed(closed: TVar, otherwise: T.Any, action: STM[T.Any]) -> STM[T.Any] =
+    readTVar(closed) `bind` (is_closed => STM.__pure__(otherwise) if is_closed else action)
+
+
+#: newTMQueue :: STM (TMQueue a)
+newTMQueue: STM[TMQueue[T.Any]] = newTQueue `bind` (q => newTVar(False) |> fmap$(TMQueue$(q)))
+
+#: newTMQueueIO :: IO (TMQueue a)
+newTMQueueIO: IO[TMQueue[T.Any]] = newTQueueIO |> fmap$(q => TMQueue(q, TVar(False)))
+
+
+def readTMQueue[A](queue: TMQueue[A]) -> STM[Maybe[A]] =
+    """
+    readTMQueue :: TMQueue a -> STM (Maybe a)
+    -- waits for an item, or for the queue to be closed
+    """
+    _retry_unless_closed(queue.closed, tryReadTQueue(queue.queue))
+
+
+def peekTMQueue[A](queue: TMQueue[A]) -> STM[Maybe[A]] =
+    """
+    peekTMQueue :: TMQueue a -> STM (Maybe a)
+    """
+    _retry_unless_closed(queue.closed, tryPeekTQueue(queue.queue))
+
+
+def tryReadTMQueue[A](queue: TMQueue[A]) -> STM[Maybe[Maybe[A]]] =
+    """
+    tryReadTMQueue :: TMQueue a -> STM (Maybe (Maybe a))
+    """
+    _nothing_if_closed(queue.closed, tryReadTQueue(queue.queue))
+
+
+def tryPeekTMQueue[A](queue: TMQueue[A]) -> STM[Maybe[Maybe[A]]] =
+    """
+    tryPeekTMQueue :: TMQueue a -> STM (Maybe (Maybe a))
+    """
+    _nothing_if_closed(queue.closed, tryPeekTQueue(queue.queue))
+
+
+def writeTMQueue[A](queue: TMQueue[A], x: A) -> STM[Unit] =
+    """
+    writeTMQueue :: TMQueue a -> a -> STM ()
+    -- (writing to one that's closed does nothing)
+    """
+    _unless_closed(queue.closed, (), writeTQueue(queue.queue, x))
+
+
+def unGetTMQueue[A](queue: TMQueue[A], x: A) -> STM[Unit] =
+    """
+    unGetTMQueue :: TMQueue a -> a -> STM ()
+    -- puts an item back at the front
+    """
+    _unless_closed(queue.closed, (), unGetTQueue(queue.queue, x))
+
+
+def closeTMQueue(queue: TMQueue[T.Any]) -> STM[Unit] =
+    """
+    closeTMQueue :: TMQueue a -> STM ()
+    -- what's already in it can still be read
+    """
+    writeTVar(queue.closed, True)
+
+
+def isClosedTMQueue(queue: TMQueue[T.Any]) -> STM[bool] =
+    """
+    isClosedTMQueue :: TMQueue a -> STM Bool
+    """
+    readTVar(queue.closed)
+
+
+def isClosedTMQueueIO(queue: TMQueue[T.Any]) -> IO[bool] =
+    """
+    isClosedTMQueueIO :: TMQueue a -> IO Bool
+    """
+    readTVarIO(queue.closed)
+
+
+def isEmptyTMQueue(queue: TMQueue[T.Any]) -> STM[bool] =
+    """
+    isEmptyTMQueue :: TMQueue a -> STM Bool
+    """
+    isEmptyTQueue(queue.queue)
+
+
+__all__ = [
+    "TMQueue",
+    "newTMQueue",
+    "newTMQueueIO",
+    "readTMQueue",
+    "peekTMQueue",
+    "tryReadTMQueue",
+    "tryPeekTMQueue",
+    "writeTMQueue",
+    "unGetTMQueue",
+    "closeTMQueue",
+    "isClosedTMQueue",
+    "isClosedTMQueueIO",
+    "isEmptyTMQueue",
+]

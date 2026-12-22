@@ -1,0 +1,781 @@
+"""
+Control.Monad.Logger (the monad-logger package): a class of monads that can
+log messages, and transformers that say where the messages go.
+
+    @do
+    async def work(n: int) -> LoggingT[IO, int]:
+        await logInfo(f"working on {n}")
+        await logDebugSH({"n": n})
+        return pure(n * 2)
+
+    runStderrLoggingT(work(5))
+    # [Info] working on 5 @(app.main /home/me/app/main.coco:9)
+    # [Debug] fromList [("n",5)] @(app.main /home/me/app/main.coco:10)
+
+    # only from warnings up, and with the source of each message
+    runStdoutLoggingT(filterLogger((source, level) => level >= LevelWarn(), work(5)))
+
+logInfo and the like say where they were called; logInfoN and the like
+don't. The ones that end in S take a source, such as the name of a part of
+the program, and the ones that end in SH show any value.
+
+A LoggingT can be anywhere in a stack of transformers. LogStr is str.
+"""
+
+import typing as T
+
+from prelude.base.classes import (
+    ByType, Monadic, asActionOf, bind, \fmap, liftIO, noInstance, pure, seqM,
+)
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Unit, maybe
+from prelude.Control.Concurrent.Chan import Chan, readChan, writeChan
+from prelude.Control.Concurrent.STM.TBChan import (
+    TBChan, isFullTBChan, newTBChanIO, tryReadTBChan, writeTBChan,
+)
+from prelude.Control.Exception import bracket
+from prelude.Control.Monad import forever, when
+from prelude.Control.Monad.Catch import onException
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Control.Monad.STM import atomically
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Control.Monad.Trans.Writer import WriterT, runWriterT
+from prelude.Data.DList import DList, singleton, toList
+from prelude.GHC.Stack import CallStack, SrcLoc, _called_from
+from prelude.System.IO import (
+    AppendMode, Handle, LineBuffering, hClose, hPutStr, hSetBuffering, openFile, stderr, stdout,
+)
+from prelude.util import deriving
+
+
+# Messages:
+
+
+union LogLevel:
+    """
+    data LogLevel = LevelDebug | LevelInfo | LevelWarn | LevelError | LevelOther Text
+    """
+    data LevelDebug()
+    data LevelInfo()
+    data LevelWarn()
+    data LevelError()
+    data LevelOther(name: str)
+
+
+deriving("Ord", "Read")(LogLevel)
+
+type LogSource = str
+type LogStr = str
+
+#: -- where a message was logged (Haskell's Loc also has a package and columns)
+Loc = SrcLoc
+type LogLine = (SrcLoc; LogSource; LogLevel; LogStr)
+type LogFunc = (SrcLoc, LogSource, LogLevel, LogStr) -> IO[Unit]
+
+#: defaultLoc :: Loc
+#: -- the location of a message that doesn't say where it's from
+defaultLoc = SrcLoc("<unknown>", "<unknown>", 0)
+
+
+case def toLogStr:
+    """
+    toLogStr :: ToLogStr msg => msg -> LogStr
+    -- overridden by the __toLogStr__ method
+    """
+    type(msg: T.Any) -> str
+    case(msg if msg `defines` "__toLogStr__") = method(msg, "__toLogStr__")()
+    case(msg `isinstance` str) = str(msg)
+    case(msg `isinstance` (bytes, bytearray)) = msg.decode(errors="replace")
+    case(msg `isinstance` (int, float)) = show(msg)
+    case(msg) = noInstance("ToLogStr", msg)
+
+
+def fromLogStr(msg: LogStr) -> bytes =
+    """
+    fromLogStr :: LogStr -> ByteString
+    """
+    msg.encode()
+
+
+case def _level_name:
+    type(level: LogLevel) -> str
+    case(LevelOther(name)) = name
+    case(level) = type(level).__name__[len("Level") :]
+
+
+def defaultLogStr(loc: SrcLoc, source: LogSource, level: LogLevel, msg: LogStr) -> LogStr =
+    """
+    defaultLogStr :: Loc -> LogSource -> LogLevel -> LogStr -> LogStr
+    -- "[Info#source] message @(module file:line)" and a newline
+    """
+    f"[{_level_name(level)}{origin}] {msg}{place}\n" where:
+        origin = "#" + source if source else ""
+        place = "" if loc == defaultLoc else f" @({loc.srcLocModule} {loc.srcLocFile}:{loc.srcLocStartLine})"
+
+
+def defaultOutput(h: Handle, loc: SrcLoc, source: LogSource, level: LogLevel, msg: LogStr) -> IO[Unit] =
+    """
+    defaultOutput :: Handle -> Loc -> LogSource -> LogLevel -> LogStr -> IO ()
+    """
+    hPutStr(h, defaultLogStr(loc, source, level, msg))
+
+
+# The classes:
+
+
+class MonadLogger(T.Protocol):
+    """
+    class Monad m => MonadLogger m where
+        monadLoggerLog :: ToLogStr msg => Loc -> LogSource -> LogLevel -> msg -> m ()
+    -- a transformer without the method logs in its inner monad
+    """
+    @staticmethod
+    def __monadLoggerLog__(loc: SrcLoc, source: LogSource, level: LogLevel, msg: LogStr, /) -> T.Any: ...
+
+
+class MonadLoggerIO(MonadLogger, T.Protocol):
+    """
+    class (MonadLogger m, MonadIO m) => MonadLoggerIO m where
+        askLoggerIO :: m (Loc -> LogSource -> LogLevel -> LogStr -> IO ())
+    """
+    @staticmethod
+    def __askLoggerIO__() -> T.Any: ...
+
+
+case def _log_at:
+    type(line: LogLine, example: T.Any) -> T.Any
+    case(line, example if example `defines` "__monadLoggerLog__") = method(example, "__monadLoggerLog__")(*line)
+    case(line, example if example `defines` "__lift__") = method(example, "__lift__")(monadLoggerLog(*line))
+    case(_, example) = noInstance("MonadLogger", example)
+
+
+def monadLoggerLog(loc: SrcLoc, source: LogSource, level: LogLevel, msg: T.Any) -> T.Any =
+    """
+    monadLoggerLog :: (MonadLogger m, ToLogStr msg) => Loc -> LogSource -> LogLevel -> msg -> m ()
+    """
+    ByType("monadLoggerLog", _log_at$((loc, source, level, toLogStr(msg))))
+
+
+case def _ask_logger_at:
+    type(example: T.Any) -> T.Any
+    case(example if example `defines` "__askLoggerIO__") = method(example, "__askLoggerIO__")()
+    case(example if example `defines` "__lift__") = method(example, "__lift__")(askLoggerIO)
+    case(example) = noInstance("MonadLoggerIO", example)
+
+
+#: askLoggerIO :: MonadLoggerIO m => m (Loc -> LogSource -> LogLevel -> LogStr -> IO ())
+#: -- how messages are logged here, for logging from IO (or another thread)
+askLoggerIO: T.Any = ByType("askLoggerIO", _ask_logger_at)
+
+
+# LoggingT:
+
+
+data LoggingT[M, A](reader: ReaderT) from Monadic[A]:
+    """
+    newtype LoggingT m a = LoggingT { runLoggingT :: (Loc -> LogSource -> LogLevel -> LogStr -> IO ()) -> m a }
+    -- a Monad, MonadTrans, MonadIO, MonadUnliftIO, and Alternative; get, ask,
+    --  catch, etc. work in it if they do in m (loggingT makes one from a
+    --  function)
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> LoggingT[T.Any, B] = LoggingT(ReaderT.__pure__(x))
+
+    def __fmap__[B](self, func: A -> B) -> LoggingT[M, B] = LoggingT(self.reader.__fmap__(func))
+
+    def __bind__[B](self, func: A -> LoggingT[M, B]) -> LoggingT[M, B] = LoggingT(
+        self.reader.__bind__(x => asLoggingT(func(x)).reader)
+    )
+
+    @staticmethod
+    def __fail__(msg: str) -> LoggingT = LoggingT(ReaderT.__fail__(msg))
+
+    @staticmethod
+    def __empty__() -> LoggingT = LoggingT(ReaderT.__empty__())
+
+    def __alt__[B](self, other: LoggingT[M, B]) -> LoggingT[M, A | B] = LoggingT(self.reader.__alt__(other.reader))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> LoggingT = LoggingT(ReaderT.__lift__(m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> LoggingT = LoggingT(ReaderT.__liftIO__(io))
+
+    @staticmethod
+    def __monadLoggerLog__(loc: SrcLoc, source: LogSource, level: LogLevel, msg: LogStr) -> LoggingT =
+        loggingT(logger => liftIO(logger(loc, source, level, msg)))
+
+    @staticmethod
+    def __askLoggerIO__() -> LoggingT = loggingT(pure)
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> LoggingT = loggingT(logger => func(runLoggingT$(?, logger)))
+
+    @staticmethod
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
+
+    @staticmethod
+    def __withRunInIO__(inner: T.Any) -> LoggingT =
+        LoggingT.__controlT__(run => withRunInIO(run_io => inner(run ..> run_io)))
+
+    def __hoist__(self, nat: T.Any -> T.Any) -> LoggingT = mapLoggingT(nat, self)
+
+    def __repr__(self) -> str = "<LoggingT>"
+
+
+_nullLoggingT: LoggingT = LoggingT.__pure__(None)
+
+
+def asLoggingT(m: T.Any) -> LoggingT =
+    """
+    asLoggingT :: LoggingT m a -> LoggingT m a
+    -- resolves placeholders like pure(x), lift(m), and logInfo(msg) to LoggingT
+    """
+    m `asActionOf` _nullLoggingT
+
+
+def loggingT(func: LogFunc -> T.Any) -> LoggingT =
+    """
+    LoggingT :: ((Loc -> LogSource -> LogLevel -> LogStr -> IO ()) -> m a) -> LoggingT m a
+    """
+    LoggingT(ReaderT(func))
+
+
+def runLoggingT(m: T.Any, logger: LogFunc) -> T.Any =
+    """
+    runLoggingT :: LoggingT m a -> (Loc -> LogSource -> LogLevel -> LogStr -> IO ()) -> m a
+    -- logger logs each message
+    """
+    runReaderT(asLoggingT(m).reader, logger)
+
+
+def mapLoggingT(func: T.Any -> T.Any, m: T.Any) -> LoggingT =
+    """
+    mapLoggingT :: (m a -> n b) -> LoggingT m a -> LoggingT n b
+    """
+    loggingT(logger => func(runLoggingT(m, logger)))
+
+
+def filterLogger(pred: (LogSource, LogLevel) -> bool, m: T.Any) -> LoggingT =
+    """
+    filterLogger :: (LogSource -> LogLevel -> Bool) -> LoggingT m a -> LoggingT m a
+    -- only logs the messages whose source and level satisfy pred
+    """
+    loggingT(logger => runLoggingT(
+        m, (loc, source, level, msg) => when(pred(source, level), logger(loc, source, level, msg))
+    ))
+
+
+def runStderrLoggingT(m: T.Any) -> T.Any =
+    """
+    runStderrLoggingT :: MonadIO m => LoggingT m a -> m a
+    """
+    runLoggingT(m, defaultOutput$(stderr))
+
+
+def runStdoutLoggingT(m: T.Any) -> T.Any =
+    """
+    runStdoutLoggingT :: MonadIO m => LoggingT m a -> m a
+    """
+    runLoggingT(m, defaultOutput$(stdout))
+
+
+def runFileLoggingT(path: str, m: T.Any) -> T.Any =
+    """
+    runFileLoggingT :: MonadBaseControl IO m => FilePath -> LoggingT m a -> m a
+    -- appends to a file
+    """
+    withRunInIO(run => bracket(
+        openFile(path, AppendMode()),
+        hClose,
+        h => hSetBuffering(h, LineBuffering()) `seqM` run(runLoggingT(m, defaultOutput$(h))),
+    ))
+
+
+def runChanLoggingT(chan: Chan[LogLine], m: T.Any) -> T.Any =
+    """
+    runChanLoggingT :: MonadIO m => Chan LogLine -> LoggingT m a -> m a
+    -- writes the messages to a channel, for unChanLoggingT to log in another
+    --  thread
+    """
+    runLoggingT(m, (*line) => writeChan(chan, line))
+
+
+def unChanLoggingT(chan: Chan[LogLine]) -> T.Any =
+    """
+    unChanLoggingT :: (MonadLogger m, MonadIO m) => Chan LogLine -> m void
+    """
+    forever(liftIO(readChan(chan)) `bind` (line => monadLoggerLog(*line)))
+
+
+def withChannelLogger(size: int, m: T.Any) -> LoggingT =
+    """
+    withChannelLogger :: (MonadBaseControl IO m, MonadIO m) => Int -> LoggingT m a -> LoggingT m a
+    -- keeps the last size messages, and only logs them if m throws an
+    --  exception
+    """
+    loggingT(logger => liftIO(newTBChanIO(size)) `bind` (
+        chan => runLoggingT(m, (*line) => _keep_last(chan, logger(*line))) `onException` liftIO(_dump(chan))
+    ))
+
+
+def _keep_last(chan: TBChan[T.Any], action: IO[T.Any]) -> IO[Unit] =
+    atomically(
+        (isFullTBChan(chan) `bind` (is_full => when(is_full, tryReadTBChan(chan)))) `seqM` writeTBChan(chan, action)
+    )
+
+
+def _dump(chan: TBChan[IO[T.Any]]) -> IO[Unit] =
+    """Runs the actions that are in chan."""
+    atomically(tryReadTBChan(chan)) `bind` maybe$(IO.__pure__(()), action => action `seqM` _dump(chan))
+
+
+# NoLoggingT:
+
+
+data NoLoggingT[M, A](logging: LoggingT) from Monadic[A]:
+    """
+    newtype NoLoggingT m a = NoLoggingT { runNoLoggingT :: m a }
+    -- throws messages away
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> NoLoggingT[T.Any, B] = NoLoggingT(LoggingT.__pure__(x))
+
+    def __fmap__[B](self, func: A -> B) -> NoLoggingT[M, B] = NoLoggingT(self.logging.__fmap__(func))
+
+    def __bind__[B](self, func: A -> NoLoggingT[M, B]) -> NoLoggingT[M, B] = NoLoggingT(
+        self.logging.__bind__(x => asNoLoggingT(func(x)).logging)
+    )
+
+    @staticmethod
+    def __fail__(msg: str) -> NoLoggingT = NoLoggingT(LoggingT.__fail__(msg))
+
+    @staticmethod
+    def __empty__() -> NoLoggingT = NoLoggingT(LoggingT.__empty__())
+
+    def __alt__[B](self, other: NoLoggingT[M, B]) -> NoLoggingT[M, A | B] = NoLoggingT(
+        self.logging.__alt__(other.logging)
+    )
+
+    @staticmethod
+    def __lift__(m: T.Any) -> NoLoggingT = noLoggingT(m)
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> NoLoggingT = noLoggingT(liftIO(io))
+
+    @staticmethod
+    def __monadLoggerLog__(loc: SrcLoc, source: LogSource, level: LogLevel, msg: LogStr) -> NoLoggingT =
+        noLoggingT(pure(()))
+
+    @staticmethod
+    def __askLoggerIO__() -> NoLoggingT = noLoggingT(pure(_no_logger))
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> NoLoggingT = noLoggingT(func(runNoLoggingT))
+
+    @staticmethod
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
+
+    @staticmethod
+    def __withRunInIO__(inner: T.Any) -> NoLoggingT =
+        noLoggingT(withRunInIO(run_io => inner(runNoLoggingT ..> run_io)))
+
+    def __hoist__(self, nat: T.Any -> T.Any) -> NoLoggingT = mapNoLoggingT(nat, self)
+
+    def __repr__(self) -> str = "<NoLoggingT>"
+
+
+_nullNoLoggingT: NoLoggingT = NoLoggingT.__pure__(None)
+
+
+def _no_logger(loc: SrcLoc, source: LogSource, level: LogLevel, msg: LogStr) -> IO[Unit] = IO.__pure__(())
+
+
+def asNoLoggingT(m: T.Any) -> NoLoggingT =
+    """
+    asNoLoggingT :: NoLoggingT m a -> NoLoggingT m a
+    """
+    m `asActionOf` _nullNoLoggingT
+
+
+def noLoggingT(m: T.Any) -> NoLoggingT =
+    """
+    NoLoggingT :: m a -> NoLoggingT m a
+    """
+    NoLoggingT(LoggingT.__lift__(m))
+
+
+def runNoLoggingT(m: T.Any) -> T.Any =
+    """
+    runNoLoggingT :: NoLoggingT m a -> m a
+    """
+    runLoggingT(asNoLoggingT(m).logging, _no_logger)
+
+
+def mapNoLoggingT(func: T.Any -> T.Any, m: T.Any) -> NoLoggingT =
+    """
+    mapNoLoggingT :: (m a -> n b) -> NoLoggingT m a -> NoLoggingT n b
+    """
+    noLoggingT(func(runNoLoggingT(m)))
+
+
+# WriterLoggingT:
+
+
+data WriterLoggingT[M, A](writer: WriterT) from Monadic[A]:
+    """
+    newtype WriterLoggingT m a = WriterLoggingT { unWriterLoggingT :: m (a, DList LogLine) }
+    -- collects messages, for a program with no IO, or a test
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> WriterLoggingT[T.Any, B] = WriterLoggingT(WriterT.__pure__(x))
+
+    def __fmap__[B](self, func: A -> B) -> WriterLoggingT[M, B] = WriterLoggingT(self.writer.__fmap__(func))
+
+    def __bind__[B](self, func: A -> WriterLoggingT[M, B]) -> WriterLoggingT[M, B] = WriterLoggingT(
+        self.writer.__bind__(x => asWriterLoggingT(func(x)).writer)
+    )
+
+    @staticmethod
+    def __fail__(msg: str) -> WriterLoggingT = WriterLoggingT(WriterT.__fail__(msg))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> WriterLoggingT = WriterLoggingT(WriterT.__lift__(m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> WriterLoggingT = WriterLoggingT(WriterT.__liftIO__(io))
+
+    @staticmethod
+    def __monadLoggerLog__(loc: SrcLoc, source: LogSource, level: LogLevel, msg: LogStr) -> WriterLoggingT =
+        WriterLoggingT(WriterT.__writer__(((), singleton((loc, source, level, msg)))))
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> WriterLoggingT = WriterLoggingT(WriterT(func(unWriterLoggingT)))
+
+    @staticmethod
+    def __resultT__(state: (T.Any; T.Any)) -> Maybe[T.Any] = Just(state[0])
+
+    def __repr__(self) -> str = "<WriterLoggingT>"
+
+
+_nullWriterLoggingT: WriterLoggingT = WriterLoggingT.__pure__(None)
+
+
+def asWriterLoggingT(m: T.Any) -> WriterLoggingT =
+    """
+    asWriterLoggingT :: WriterLoggingT m a -> WriterLoggingT m a
+    """
+    m `asActionOf` _nullWriterLoggingT
+
+
+def unWriterLoggingT(m: T.Any) -> T.Any =
+    """
+    unWriterLoggingT :: WriterLoggingT m a -> m (a, DList LogLine)
+    """
+    runWriterT(asWriterLoggingT(m).writer)
+
+
+def runWriterLoggingT(m: T.Any) -> T.Any =
+    """
+    runWriterLoggingT :: Functor m => WriterLoggingT m a -> m (a, [LogLine])
+    -- the result, and the messages in order
+    """
+    unWriterLoggingT(m) |> fmap$(def ((x, lines)) => (x, _lines(lines)))
+
+
+def _lines(lines: T.Any) -> T.List[LogLine] = toList(lines) if lines `isinstance` DList else []
+
+
+def execWriterLoggingT(m: T.Any) -> T.Any =
+    """
+    execWriterLoggingT :: Functor m => WriterLoggingT m a -> m [LogLine]
+    """
+    runWriterLoggingT(m) |> fmap$(.[1])
+
+
+# Logging, with where it was called from:
+
+
+def _caller() -> SrcLoc = maybe(defaultLoc, ident, _called_from("prelude.Control.Monad.Logger"))
+
+
+def logDebug(msg: str) -> T.Any =
+    """
+    logDebug :: (HasCallStack, MonadLogger m) => Text -> m ()
+    """
+    monadLoggerLog(_caller(), "", LevelDebug(), msg)
+
+
+def logInfo(msg: str) -> T.Any =
+    """
+    logInfo :: (HasCallStack, MonadLogger m) => Text -> m ()
+    """
+    monadLoggerLog(_caller(), "", LevelInfo(), msg)
+
+
+def logWarn(msg: str) -> T.Any =
+    """
+    logWarn :: (HasCallStack, MonadLogger m) => Text -> m ()
+    """
+    monadLoggerLog(_caller(), "", LevelWarn(), msg)
+
+
+def logError(msg: str) -> T.Any =
+    """
+    logError :: (HasCallStack, MonadLogger m) => Text -> m ()
+    """
+    monadLoggerLog(_caller(), "", LevelError(), msg)
+
+
+def logOther(level: str, msg: str) -> T.Any =
+    """
+    logOther :: (HasCallStack, MonadLogger m) => Text -> Text -> m ()
+    -- with the name of a level of your own
+    """
+    monadLoggerLog(_caller(), "", LevelOther(level), msg)
+
+
+def logDebugSH(x: T.Any) -> T.Any =
+    """
+    logDebugSH :: (HasCallStack, MonadLogger m, Show a) => a -> m ()
+    """
+    monadLoggerLog(_caller(), "", LevelDebug(), show(x))
+
+
+def logInfoSH(x: T.Any) -> T.Any =
+    """
+    logInfoSH :: (HasCallStack, MonadLogger m, Show a) => a -> m ()
+    """
+    monadLoggerLog(_caller(), "", LevelInfo(), show(x))
+
+
+def logWarnSH(x: T.Any) -> T.Any =
+    """
+    logWarnSH :: (HasCallStack, MonadLogger m, Show a) => a -> m ()
+    """
+    monadLoggerLog(_caller(), "", LevelWarn(), show(x))
+
+
+def logErrorSH(x: T.Any) -> T.Any =
+    """
+    logErrorSH :: (HasCallStack, MonadLogger m, Show a) => a -> m ()
+    """
+    monadLoggerLog(_caller(), "", LevelError(), show(x))
+
+
+def logOtherSH(level: str, x: T.Any) -> T.Any =
+    """
+    logOtherSH :: (HasCallStack, MonadLogger m, Show a) => Text -> a -> m ()
+    """
+    monadLoggerLog(_caller(), "", LevelOther(level), show(x))
+
+
+def logDebugS(source: LogSource, msg: str) -> T.Any =
+    """
+    logDebugS :: (HasCallStack, MonadLogger m) => LogSource -> Text -> m ()
+    """
+    monadLoggerLog(_caller(), source, LevelDebug(), msg)
+
+
+def logInfoS(source: LogSource, msg: str) -> T.Any =
+    """
+    logInfoS :: (HasCallStack, MonadLogger m) => LogSource -> Text -> m ()
+    """
+    monadLoggerLog(_caller(), source, LevelInfo(), msg)
+
+
+def logWarnS(source: LogSource, msg: str) -> T.Any =
+    """
+    logWarnS :: (HasCallStack, MonadLogger m) => LogSource -> Text -> m ()
+    """
+    monadLoggerLog(_caller(), source, LevelWarn(), msg)
+
+
+def logErrorS(source: LogSource, msg: str) -> T.Any =
+    """
+    logErrorS :: (HasCallStack, MonadLogger m) => LogSource -> Text -> m ()
+    """
+    monadLoggerLog(_caller(), source, LevelError(), msg)
+
+
+def logOtherS(source: LogSource, level: str, msg: str) -> T.Any =
+    """
+    logOtherS :: (HasCallStack, MonadLogger m) => LogSource -> Text -> Text -> m ()
+    """
+    monadLoggerLog(_caller(), source, LevelOther(level), msg)
+
+
+# Without:
+
+
+def logWithoutLoc(source: LogSource, level: LogLevel, msg: T.Any) -> T.Any =
+    """
+    logWithoutLoc :: (MonadLogger m, ToLogStr msg) => LogSource -> LogLevel -> msg -> m ()
+    """
+    monadLoggerLog(defaultLoc, source, level, msg)
+
+
+#: logOtherNS :: MonadLogger m => LogSource -> LogLevel -> Text -> m ()
+logOtherNS = logWithoutLoc
+#: logOtherN :: MonadLogger m => LogLevel -> Text -> m ()
+logOtherN = logWithoutLoc$("")
+
+#: logDebugN :: MonadLogger m => Text -> m ()
+logDebugN = logOtherN$(LevelDebug())
+
+#: logInfoN :: MonadLogger m => Text -> m ()
+logInfoN = logOtherN$(LevelInfo())
+
+#: logWarnN :: MonadLogger m => Text -> m ()
+logWarnN = logOtherN$(LevelWarn())
+
+#: logErrorN :: MonadLogger m => Text -> m ()
+logErrorN = logOtherN$(LevelError())
+
+
+def logDebugNS(source: LogSource, msg: str) -> T.Any =
+    """
+    logDebugNS :: MonadLogger m => LogSource -> Text -> m ()
+    """
+    logWithoutLoc(source, LevelDebug(), msg)
+
+
+def logInfoNS(source: LogSource, msg: str) -> T.Any =
+    """
+    logInfoNS :: MonadLogger m => LogSource -> Text -> m ()
+    """
+    logWithoutLoc(source, LevelInfo(), msg)
+
+
+def logWarnNS(source: LogSource, msg: str) -> T.Any =
+    """
+    logWarnNS :: MonadLogger m => LogSource -> Text -> m ()
+    """
+    logWithoutLoc(source, LevelWarn(), msg)
+
+
+def logErrorNS(source: LogSource, msg: str) -> T.Any =
+    """
+    logErrorNS :: MonadLogger m => LogSource -> Text -> m ()
+    """
+    logWithoutLoc(source, LevelError(), msg)
+
+
+# With where a CallStack says:
+
+
+def _stack_location(stack: CallStack) -> SrcLoc = next((loc for _, loc in stack.calls), defaultLoc)
+
+
+def logOtherCS(stack: CallStack, level: LogLevel, msg: str) -> T.Any =
+    """
+    logOtherCS :: MonadLogger m => CallStack -> LogLevel -> Text -> m ()
+    """
+    monadLoggerLog(_stack_location(stack), "", level, msg)
+
+
+def logDebugCS(stack: CallStack, msg: str) -> T.Any =
+    """
+    logDebugCS :: MonadLogger m => CallStack -> Text -> m ()
+    """
+    logOtherCS(stack, LevelDebug(), msg)
+
+
+def logInfoCS(stack: CallStack, msg: str) -> T.Any =
+    """
+    logInfoCS :: MonadLogger m => CallStack -> Text -> m ()
+    """
+    logOtherCS(stack, LevelInfo(), msg)
+
+
+def logWarnCS(stack: CallStack, msg: str) -> T.Any =
+    """
+    logWarnCS :: MonadLogger m => CallStack -> Text -> m ()
+    """
+    logOtherCS(stack, LevelWarn(), msg)
+
+
+def logErrorCS(stack: CallStack, msg: str) -> T.Any =
+    """
+    logErrorCS :: MonadLogger m => CallStack -> Text -> m ()
+    """
+    logOtherCS(stack, LevelError(), msg)
+
+
+__all__ = [
+    "LevelDebug",
+    "LevelInfo",
+    "LevelWarn",
+    "LevelError",
+    "LevelOther",
+    "LogSource",
+    "LogStr",
+    "LogLine",
+    "LogFunc",
+    "logInfo",
+    "LogLevel",
+    "Loc",
+    "defaultLoc",
+    "toLogStr",
+    "fromLogStr",
+    "defaultLogStr",
+    "defaultOutput",
+    "MonadLogger",
+    "MonadLoggerIO",
+    "monadLoggerLog",
+    "askLoggerIO",
+    "LoggingT",
+    "asLoggingT",
+    "loggingT",
+    "runLoggingT",
+    "mapLoggingT",
+    "filterLogger",
+    "runStderrLoggingT",
+    "runStdoutLoggingT",
+    "runFileLoggingT",
+    "runChanLoggingT",
+    "unChanLoggingT",
+    "withChannelLogger",
+    "NoLoggingT",
+    "asNoLoggingT",
+    "noLoggingT",
+    "runNoLoggingT",
+    "mapNoLoggingT",
+    "WriterLoggingT",
+    "asWriterLoggingT",
+    "unWriterLoggingT",
+    "runWriterLoggingT",
+    "execWriterLoggingT",
+    "logDebug",
+    "logWarn",
+    "logError",
+    "logOther",
+    "logDebugSH",
+    "logInfoSH",
+    "logWarnSH",
+    "logErrorSH",
+    "logOtherSH",
+    "logDebugS",
+    "logInfoS",
+    "logWarnS",
+    "logErrorS",
+    "logOtherS",
+    "logWithoutLoc",
+    "logOtherNS",
+    "logOtherN",
+    "logDebugN",
+    "logInfoN",
+    "logWarnN",
+    "logErrorN",
+    "logDebugNS",
+    "logInfoNS",
+    "logWarnNS",
+    "logErrorNS",
+    "logOtherCS",
+    "logDebugCS",
+    "logInfoCS",
+    "logWarnCS",
+    "logErrorCS",
+]

@@ -1,0 +1,759 @@
+"""
+System.Process.Typed (the typed-process package): running other programs,
+with what's connected to their input and output in their configuration's type:
+
+    # a config is made by setting things one after another
+    out, err = unIO(proc("sort", ["-r"]) |> setStdin$(byteStringInput(b"a\nb\n")) |> readProcess_)
+
+    # interacting with a process while it runs
+    config = proc("cat", []) |> setStdin$(createPipe) |> setStdout$(byteStringOutput)
+    withProcessWait_(config, p => (
+        hPutStr(getStdin(p), "hello") `seqM` hClose(getStdin(p)) `seqM` atomically(getStdout(p))
+    ))
+
+A str is a config too, as it is in Haskell with OverloadedStrings: a command
+for the shell if it has any spaces, and otherwise a program's name. So
+readProcess_("ls -l") works.
+
+Functions whose names end in an underscore throw an ExitCodeException if the
+process fails, with what it wrote if that was being read. Handles are text
+Handles, as in System.Process, and byteStringOutput's results are bytes.
+
+A process that's still running when withProcessTerm and the like are done
+with it is terminated, and so is one whose thread gets an exception.
+
+Haskell's setDelegateCtlc isn't here, as Python has no way to hand over
+Ctrl-C from any thread but the main one.
+"""
+
+import typing as T
+import subprocess as _subprocess
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either, nothing
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.STM.TMVar import TMVar, newEmptyTMVarIO, putTMVar, readTMVar, tryReadTMVar
+from prelude.Control.Exception import bracket, finally_, mask_, onException
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.STM import STM, atomically, throwSTM
+from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess
+from prelude.System.Process import (
+    CreatePipe,
+    CreateProcess,
+    Inherit,
+    NoStream,
+    ProcessHandle,
+    ShellCommand,
+    StdStream,
+    UseHandle,
+    createProcess,
+    terminateProcess,
+    waitForProcess,
+)
+import prelude.System.Process as _P
+
+
+type Handle = T.Any
+
+type _Created[A] = IO[(A; IO[T.Any])]
+
+
+data StreamSpec[A](
+    ssStream: StdStream,
+    ssCreate: (T.Any, Maybe[Handle]) -> _Created[A],
+):
+    """
+    data StreamSpec (streamType :: StreamType) a
+    -- how to connect one of a process's streams, and what that gives:
+    --  ssCreate gets the config and any pipe, and returns that and what to do
+    --  when the process is done with
+    """
+    def __fmap__[B](self, func: A -> B) -> StreamSpec[B] = StreamSpec(
+        self.ssStream, (pc, h) => self.ssCreate(pc, h).__fmap__(def ((x, cleanup)) => (func(x), cleanup))
+    )
+
+    def __repr__(self) -> str = f"<StreamSpec {self.ssStream}>"
+
+
+# Streams:
+
+
+def mkStreamSpec[A](stream: StdStream, create: (T.Any, Maybe[Handle]) -> _Created[A]) -> StreamSpec[A] =
+    """
+    mkStreamSpec :: StdStream -> (ProcessConfig () () () -> Maybe Handle -> IO (a, IO ())) -> StreamSpec streamType a
+    """
+    StreamSpec(stream, create)
+
+
+def mkPipeStreamSpec[A](create: (T.Any, Handle) -> _Created[A]) -> StreamSpec[A] =
+    """
+    mkPipeStreamSpec :: (ProcessConfig () () () -> Handle -> IO (a, IO ())) -> StreamSpec streamType a
+    """
+    StreamSpec(CreatePipe(), (pc, h) => create(pc, h.x))  # type: ignore
+
+
+def _plain(stream: StdStream, cleanup: IO[T.Any] = pure(())) -> StreamSpec[Unit] =  # type: ignore
+    StreamSpec(stream, (_, _h) => IO.__pure__(((), cleanup)))
+
+
+#: inherit :: StreamSpec anyStreamType ()
+#: -- the stream of this process (the default)
+inherit: StreamSpec[Unit] = _plain(Inherit())
+
+#: nullStream :: StreamSpec anyStreamType ()
+#: -- nothing to read, or thrown away
+nullStream: StreamSpec[Unit] = _plain(NoStream())
+
+#: closed :: StreamSpec anyStreamType ()
+#: -- (the same as nullStream here, since Python can't start a process without
+#: --  the stream)
+closed: StreamSpec[Unit] = nullStream
+
+
+def byteStringInput(bs: bytes) -> StreamSpec[Unit] =
+    """
+    byteStringInput :: ByteString -> StreamSpec 'STInput ()
+    -- writes bs to the process's input, in another thread
+    """
+    mkPipeStreamSpec((_, h) => forkIO(IO(() => _write_all(h, bs))) `seqM` IO.__pure__(((), IO.__pure__(()))))
+
+
+def _write_all(h: Handle, bs: bytes) -> None:
+    # (a process doesn't have to read all of its input)
+    try:
+        h.buffer.write(bs)
+    except BrokenPipeError:
+        pass
+    finally:
+        _close(h)
+
+
+def _close(h: Handle) -> Unit:
+    try:
+        h.close()
+    except BrokenPipeError:
+        pass
+    return ()
+
+
+class ByteStringOutputException(Exception):
+    """
+    data ByteStringOutputException = ByteStringOutputException SomeException (ProcessConfig () () ())
+    -- reading a process's output failed
+    """
+
+
+def _read_output(pc: T.Any, h: Handle) -> _Created[STM[bytes]] =
+    newEmptyTMVarIO `bind` (var => (
+        forkIO(IO(() => _read_all(pc, h)) `bind` (result => atomically(putTMVar(var, result))))
+        `seqM` IO.__pure__((readTMVar(var) `bind` either$(throwSTM, STM.__pure__), IO.__pure__(())))
+    ))
+
+
+def _read_all(pc: T.Any, h: Handle) -> Either[Exception, bytes]:
+    try:
+        with h:
+            return Right(h.buffer.read())
+    except Exception as exc:
+        return Left(ByteStringOutputException(exc, pc))
+
+
+#: byteStringOutput :: StreamSpec 'STOutput (STM ByteString)
+#: -- reads all of the output, in another thread, for a transaction that waits
+#: --  for the end of it
+byteStringOutput: StreamSpec[STM[bytes]] = mkPipeStreamSpec(_read_output)
+
+#: createPipe :: StreamSpec anyStreamType Handle
+#: -- a Handle to write the input to or read the output from
+createPipe: StreamSpec[Handle] = mkPipeStreamSpec((_, h) => IO.__pure__((h, IO(() => _close(h)))))
+
+
+def useHandleOpen(h: Handle) -> StreamSpec[Unit] =
+    """
+    useHandleOpen :: Handle -> StreamSpec anyStreamType ()
+    """
+    _plain(UseHandle(h))
+
+
+def useHandleClose(h: Handle) -> StreamSpec[Unit] =
+    """
+    useHandleClose :: Handle -> StreamSpec anyStreamType ()
+    -- closes h when the process is done with
+    """
+    _plain(UseHandle(h), IO(() => _close(h)))
+
+
+# Configuration:
+
+
+data ProcessConfig[I, O, E](
+    pcProcess: CreateProcess,
+    pcStdin: StreamSpec[I],
+    pcStdout: StreamSpec[O],
+    pcStderr: StreamSpec[E],
+):
+    """
+    data ProcessConfig stdin stdout stderr
+    -- what to run and how, where the parameters are what getStdin, getStdout,
+    --  and getStderr give
+    """
+    def __repr__(self) -> str = _described(self.pcProcess)
+
+    def __show__(self) -> str = repr(self)
+
+
+def _described(cp: CreateProcess) -> str =
+    "\n".join([command, *where_, *env, ""]) where:
+        command = (
+            f"Shell command: {cp.cmdspec.command}" if cp.cmdspec `isinstance` ShellCommand
+            else "Raw command: " + " ".join(map(_escaped, [cp.cmdspec.executable, *cp.cmdspec.args]))
+        )
+        where_ = [f"Run from: {cp.cwd.x}"] if cp.cwd `isinstance` Just else []
+        env = (
+            ["Modified environment:", *(f"{k}={v}" for k, v in dict(cp.env.x).items())]
+            if cp.env `isinstance` Just
+            else []
+        )
+
+
+def _escaped(arg: str) -> str = (
+    arg if arg and not set(arg) & set(" \\\"'") else '"' + arg.replace("\\", "\\\\").replace('"', '\\"') + '"'
+)
+
+
+def proc(executable: str, args: str$[]) -> ProcessConfig[Unit, Unit, Unit] =
+    """
+    proc :: FilePath -> [String] -> ProcessConfig () () ()
+    """
+    ProcessConfig(_P.proc(executable, args), inherit, inherit, inherit)
+
+
+def shell(command: str) -> ProcessConfig[Unit, Unit, Unit] =
+    """
+    shell :: String -> ProcessConfig () () ()
+    """
+    ProcessConfig(_P.shell(command), inherit, inherit, inherit)
+
+
+case def _config:
+    """The config that a str is, as in Haskell's IsString instance."""
+    type(pc: T.Any) -> ProcessConfig[T.Any, T.Any, T.Any]
+    case(pc `isinstance` str if " " in pc) = shell(pc)
+    case(pc `isinstance` str) = proc(pc, [])
+    case(pc) = pc
+
+
+case def _input_spec:
+    type(spec: T.Any) -> StreamSpec[T.Any]
+    case(spec `isinstance` str) = byteStringInput(spec.encode())
+    case(spec `isinstance` bytes) = byteStringInput(spec)
+    case(spec) = spec
+
+
+def setStdin[I, O, E](
+    spec: StreamSpec[I] | str | bytes, pc: ProcessConfig[T.Any, O, E] | str
+) -> ProcessConfig[I, O, E] =
+    """
+    setStdin :: StreamSpec 'STInput stdin -> ProcessConfig stdin0 stdout stderr -> ProcessConfig stdin stdout stderr
+    -- (text or bytes are a byteStringInput)
+    """
+    _config(pc)._replace(pcStdin=_input_spec(spec))
+
+
+def setStdout[I, O, E](spec: StreamSpec[O], pc: ProcessConfig[I, T.Any, E] | str) -> ProcessConfig[I, O, E] =
+    """
+    setStdout :: StreamSpec 'STOutput stdout -> ProcessConfig stdin stdout0 stderr -> ProcessConfig stdin stdout stderr
+    """
+    _config(pc)._replace(pcStdout=spec)
+
+
+def setStderr[I, O, E](spec: StreamSpec[E], pc: ProcessConfig[I, O, T.Any] | str) -> ProcessConfig[I, O, E] =
+    """
+    setStderr :: StreamSpec 'STOutput stderr -> ProcessConfig stdin stdout stderr0 -> ProcessConfig stdin stdout stderr
+    """
+    _config(pc)._replace(pcStderr=spec)
+
+
+def _set[I, O, E](pc: ProcessConfig[I, O, E] | str, **fields: T.Any) -> ProcessConfig[I, O, E] =
+    config._replace(pcProcess=config.pcProcess._replace(**fields)) where:
+        config = _config(pc)
+
+
+def setWorkingDir[I, O, E](path: str, pc: ProcessConfig[I, O, E] | str) -> ProcessConfig[I, O, E] =
+    """
+    setWorkingDir :: FilePath -> ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, cwd=Just(path))
+
+
+def setWorkingDirInherit[I, O, E](pc: ProcessConfig[I, O, E]) -> ProcessConfig[I, O, E] =
+    """
+    setWorkingDirInherit :: ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, cwd=nothing)
+
+
+def setEnv[I, O, E](env: T.Any, pc: ProcessConfig[I, O, E] | str) -> ProcessConfig[I, O, E] =
+    """
+    setEnv :: [(String, String)] -> ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    -- all of the environment, as pairs or a dict
+    """
+    _set(pc, env=Just(env))
+
+
+def setEnvInherit[I, O, E](pc: ProcessConfig[I, O, E]) -> ProcessConfig[I, O, E] =
+    """
+    setEnvInherit :: ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, env=nothing)
+
+
+def setCloseFds[I, O, E](x: bool, pc: ProcessConfig[I, O, E] | str) -> ProcessConfig[I, O, E] =
+    """
+    setCloseFds :: Bool -> ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, close_fds=x)
+
+
+def setCreateGroup[I, O, E](x: bool, pc: ProcessConfig[I, O, E] | str) -> ProcessConfig[I, O, E] =
+    """
+    setCreateGroup :: Bool -> ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, create_group=x)
+
+
+def setNewSession[I, O, E](x: bool, pc: ProcessConfig[I, O, E] | str) -> ProcessConfig[I, O, E] =
+    """
+    setNewSession :: Bool -> ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, new_session=x)
+
+
+def setChildGroup[I, O, E](group: int, pc: ProcessConfig[I, O, E] | str) -> ProcessConfig[I, O, E] =
+    """
+    setChildGroup :: GroupID -> ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, child_group=Just(group))
+
+
+def setChildGroupInherit[I, O, E](pc: ProcessConfig[I, O, E]) -> ProcessConfig[I, O, E] =
+    """
+    setChildGroupInherit :: ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, child_group=nothing)
+
+
+def setChildUser[I, O, E](user: int, pc: ProcessConfig[I, O, E] | str) -> ProcessConfig[I, O, E] =
+    """
+    setChildUser :: UserID -> ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, child_user=Just(user))
+
+
+def setChildUserInherit[I, O, E](pc: ProcessConfig[I, O, E]) -> ProcessConfig[I, O, E] =
+    """
+    setChildUserInherit :: ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+    """
+    _set(pc, child_user=nothing)
+
+
+# Processes:
+
+
+data Process[I, O, E](
+    processConfig: ProcessConfig[T.Any, T.Any, T.Any],
+    processStdin: I,
+    processStdout: O,
+    processStderr: E,
+    unsafeProcessHandle: ProcessHandle,
+    processExitCode: TMVar[ExitCode],
+    processCleanup: IO[T.Any],
+):
+    """
+    data Process stdin stdout stderr
+    -- a process that's been started
+    """
+    def __repr__(self) -> str = f"<Process {self.unsafeProcessHandle.popen.pid}>"
+
+
+#: unsafeProcessHandle :: Process stdin stdout stderr -> ProcessHandle
+unsafeProcessHandle = .unsafeProcessHandle
+
+
+def getStdin[I](p: Process[I, T.Any, T.Any]) -> I =
+    """
+    getStdin :: Process stdin stdout stderr -> stdin
+    """
+    p.processStdin
+
+
+def getStdout[O](p: Process[T.Any, O, T.Any]) -> O =
+    """
+    getStdout :: Process stdin stdout stderr -> stdout
+    """
+    p.processStdout
+
+
+def getStderr[E](p: Process[T.Any, T.Any, E]) -> E =
+    """
+    getStderr :: Process stdin stdout stderr -> stderr
+    """
+    p.processStderr
+
+
+def getPid(p: Process[T.Any, T.Any, T.Any]) -> IO[Maybe[int]] =
+    """
+    getPid :: Process stdin stdout stderr -> IO (Maybe Pid)
+    """
+    _P.getPid(p.unsafeProcessHandle)
+
+
+def startProcess[I, O, E](pc: ProcessConfig[I, O, E] | str) -> IO[Process[I, O, E]] =
+    """
+    startProcess :: MonadIO m => ProcessConfig stdin stdout stderr -> m (Process stdin stdout stderr)
+    -- stopProcess has to be called on it at some point; withProcessWait and
+    --  withProcessTerm do that by themselves
+    """
+    mask_(createProcess(config.pcProcess._replace(
+        std_in=config.pcStdin.ssStream, std_out=config.pcStdout.ssStream, std_err=config.pcStderr.ssStream,
+    )) `bind` (def ((h_in, h_out, h_err, ph)) => _set_up(config, (h_in, h_out, h_err), ph))) where:
+        config = _config(pc)
+
+
+def _set_up(
+    config: ProcessConfig[T.Any, T.Any, T.Any], pipes: T.Any, ph: ProcessHandle
+) -> IO[Process[T.Any, T.Any, T.Any]] =
+    newEmptyTMVarIO `bind` (code => (
+        # (this thread waits even for a process that's been terminated)
+        forkIO(waitForProcess(ph) `bind` (result => atomically(putTMVar(code, result))))
+        `seqM` _connected(list(zip([config.pcStdin, config.pcStdout, config.pcStderr], pipes)), config, _stopped(code, ph))
+        |> fmap$(def ((streams, cleanup)) => Process(config, streams[0], streams[1], streams[2], ph, code, cleanup))
+    ))
+
+
+def _connected(specs: T.List[T.Any], config: T.Any, stop: IO[T.Any]) -> IO[(T.List[T.Any]; IO[T.Any])] =
+    """What each of specs gives, and what undoes them all, which happens if one fails."""
+    foldM(
+        (def ((done, cleanup), (spec, pipe)) => (
+            (spec.ssCreate(config, pipe) `onException` cleanup)
+            |> fmap$(def ((x, undo)) => ([*done, x], undo `finally_` cleanup))
+        )),
+        ([], stop),
+        specs,
+    )
+
+
+def _stopped(code: TMVar[ExitCode], ph: ProcessHandle) -> IO[T.Any] =
+    """Terminates a process if it's running, and waits for it."""
+    atomically(tryReadTMVar(code)) `bind` (
+        found => IO.__pure__(()) if found `isinstance` Just else terminateProcess(ph) `seqM` atomically(
+            readTMVar(code)
+        )
+    )
+
+
+def stopProcess(p: Process[T.Any, T.Any, T.Any]) -> IO[Unit] =
+    """
+    stopProcess :: MonadIO m => Process stdin stdout stderr -> m ()
+    -- closes its pipes, and terminates it if it's still running
+    """
+    p.processCleanup |> fmap$(const(()))
+
+
+def withProcessTerm[I, O, E, A](pc: ProcessConfig[I, O, E] | str, action: Process[I, O, E] -> IO[A]) -> IO[A] =
+    """
+    withProcessTerm :: MonadUnliftIO m => ProcessConfig stdin stdout stderr -> (Process stdin stdout stderr -> m a) -> m a
+    -- terminates the process once action is done
+    """
+    bracket(startProcess(pc), stopProcess, action)
+
+
+def withProcessWait[I, O, E, A](pc: ProcessConfig[I, O, E] | str, action: Process[I, O, E] -> IO[A]) -> IO[A] =
+    """
+    withProcessWait :: MonadUnliftIO m => ProcessConfig stdin stdout stderr -> (Process stdin stdout stderr -> m a) -> m a
+    -- waits for the process to finish once action is done
+    """
+    withProcessTerm(pc, p => action(p) `bind` (x => waitExitCode(p) |> fmap$(const(x))))
+
+
+def withProcessTerm_[I, O, E, A](pc: ProcessConfig[I, O, E] | str, action: Process[I, O, E] -> IO[A]) -> IO[A] =
+    """
+    withProcessTerm_ :: MonadUnliftIO m => ProcessConfig stdin stdout stderr -> (Process stdin stdout stderr -> m a) -> m a
+    -- (being terminated counts as failing)
+    """
+    bracket(startProcess(pc), p => stopProcess(p) `finally_` checkExitCode(p), action)
+
+
+def withProcessWait_[I, O, E, A](pc: ProcessConfig[I, O, E] | str, action: Process[I, O, E] -> IO[A]) -> IO[A] =
+    """
+    withProcessWait_ :: MonadUnliftIO m => ProcessConfig stdin stdout stderr -> (Process stdin stdout stderr -> m a) -> m a
+    """
+    withProcessTerm(pc, p => action(p) `bind` (x => checkExitCode(p) |> fmap$(const(x))))
+
+
+# Exit codes:
+
+
+class ExitCodeException(Exception):
+    """
+    data ExitCodeException = ExitCodeException {
+        eceExitCode :: ExitCode, eceProcessConfig :: ProcessConfig () () (), eceStdout :: ByteString, eceStderr :: ByteString
+    }
+    -- a process failed
+    """
+
+    def __init__(self, eceExitCode: ExitCode, eceProcessConfig: T.Any, eceStdout: bytes = b"", eceStderr: bytes = b""):
+        super().__init__(eceExitCode, eceProcessConfig, eceStdout, eceStderr)
+        self.eceExitCode = eceExitCode  # NOQA (an exception's fields)
+        self.eceProcessConfig = eceProcessConfig  # NOQA (an exception's fields)
+        self.eceStdout = eceStdout  # NOQA (an exception's fields)
+        self.eceStderr = eceStderr  # NOQA (an exception's fields)
+
+    def __str__(self) -> str =
+        # (without the environment, which could have secrets in it)
+        "".join([
+            f"Received {show(self.eceExitCode)} when running\n",
+            _described(self.eceProcessConfig.pcProcess._replace(env=nothing)),
+            "Standard output:\n\n" + self.eceStdout.decode(errors="replace") if self.eceStdout else "",
+            "Standard error:\n\n" + self.eceStderr.decode(errors="replace") if self.eceStderr else "",
+        ])
+
+
+def exitCodeExceptionNoOutput(p: Process[T.Any, T.Any, T.Any], code: ExitCode) -> ExitCodeException =
+    """
+    exitCodeExceptionNoOutput :: Process stdin stdout stderr -> ExitCode -> ExitCodeException
+    """
+    ExitCodeException(code, p.processConfig)
+
+
+def exitCodeExceptionWithOutput(p: Process[T.Any, STM[bytes], STM[bytes]]) -> IO[ExitCodeException] =
+    """
+    exitCodeExceptionWithOutput :: MonadIO m => Process stdin (STM ByteString) (STM ByteString) -> m ExitCodeException
+    """
+    atomically(_all_of(waitExitCodeSTM(p), getStdout(p), getStderr(p))) |> fmap$(
+        def ((code, out, err)) => ExitCodeException(code, p.processConfig, out, err)
+    )
+
+
+def waitExitCodeSTM(p: Process[T.Any, T.Any, T.Any]) -> STM[ExitCode] =
+    """
+    waitExitCodeSTM :: Process stdin stdout stderr -> STM ExitCode
+    """
+    readTMVar(p.processExitCode)
+
+
+def waitExitCode(p: Process[T.Any, T.Any, T.Any]) -> IO[ExitCode] =
+    """
+    waitExitCode :: MonadIO m => Process stdin stdout stderr -> m ExitCode
+    """
+    atomically(waitExitCodeSTM(p))
+
+
+def getExitCodeSTM(p: Process[T.Any, T.Any, T.Any]) -> STM[Maybe[ExitCode]] =
+    """
+    getExitCodeSTM :: Process stdin stdout stderr -> STM (Maybe ExitCode)
+    """
+    tryReadTMVar(p.processExitCode)
+
+
+def getExitCode(p: Process[T.Any, T.Any, T.Any]) -> IO[Maybe[ExitCode]] =
+    """
+    getExitCode :: MonadIO m => Process stdin stdout stderr -> m (Maybe ExitCode)
+    -- Nothing if it's still running
+    """
+    atomically(getExitCodeSTM(p))
+
+
+def checkExitCodeSTM(p: Process[T.Any, T.Any, T.Any]) -> STM[Unit] =
+    """
+    checkExitCodeSTM :: Process stdin stdout stderr -> STM ()
+    """
+    _checked(p, STM.__pure__(b""), STM.__pure__(b"")) |> fmap$(const(()))
+
+
+def checkExitCode(p: Process[T.Any, T.Any, T.Any]) -> IO[Unit] =
+    """
+    checkExitCode :: MonadIO m => Process stdin stdout stderr -> m ()
+    -- waits for the process, and throws an ExitCodeException if it failed
+    """
+    atomically(checkExitCodeSTM(p))
+
+
+def _checked(p: Process[T.Any, T.Any, T.Any], stdout: STM[bytes], stderr: STM[bytes]) -> STM[(bytes; bytes)] =
+    """The output of a process, unless it fails."""
+    _all_of(waitExitCodeSTM(p), stdout, stderr) `bind` (def ((code, out, err)) => (
+        STM.__pure__((out, err)) if code `isinstance` ExitSuccess
+        else throwSTM(ExitCodeException(code, p.processConfig, out, err))
+    ))
+
+
+def _all_of(*stms: STM[T.Any]) -> STM[T.Any] =
+    foldM((done, stm) => stm |> fmap$(x => (*done, x)), (), stms)
+
+
+# Running a process to the end:
+
+
+def runProcess(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[ExitCode] =
+    """
+    runProcess :: MonadIO m => ProcessConfig stdin stdout stderr -> m ExitCode
+    """
+    withProcessTerm(pc, waitExitCode)
+
+
+def runProcess_(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[Unit] =
+    """
+    runProcess_ :: MonadIO m => ProcessConfig stdin stdout stderr -> m ()
+    """
+    withProcessTerm(pc, checkExitCode)
+
+
+def readProcess(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(ExitCode; bytes; bytes)] =
+    """
+    readProcess :: MonadIO m => ProcessConfig stdin stdoutIgnored stderrIgnored -> m (ExitCode, ByteString, ByteString)
+    """
+    withProcessTerm(_reading_both(pc), p => atomically(_all_of(waitExitCodeSTM(p), getStdout(p), getStderr(p))))
+
+
+def readProcess_(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(bytes; bytes)] =
+    """
+    readProcess_ :: MonadIO m => ProcessConfig stdin stdoutIgnored stderrIgnored -> m (ByteString, ByteString)
+    """
+    withProcessTerm(_reading_both(pc), p => atomically(_checked(p, getStdout(p), getStderr(p))))
+
+
+def _reading_both(pc: T.Any) -> ProcessConfig[T.Any, STM[bytes], STM[bytes]] =
+    (
+        pc
+        |> setStdout$(byteStringOutput)
+        |> setStderr$(byteStringOutput)
+    )
+
+
+def readProcessStdout(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(ExitCode; bytes)] =
+    """
+    readProcessStdout :: MonadIO m => ProcessConfig stdin stdoutIgnored stderr -> m (ExitCode, ByteString)
+    """
+    withProcessTerm(setStdout(byteStringOutput, pc), p => atomically(_all_of(waitExitCodeSTM(p), getStdout(p))))
+
+
+def readProcessStdout_(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[bytes] =
+    """
+    readProcessStdout_ :: MonadIO m => ProcessConfig stdin stdoutIgnored stderr -> m ByteString
+    """
+    withProcessTerm(
+        setStdout(byteStringOutput, pc),
+        p => atomically(_checked(p, getStdout(p), STM.__pure__(b"")) |> fmap$(def ((out, _)) => out)),
+    )
+
+
+def readProcessStderr(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(ExitCode; bytes)] =
+    """
+    readProcessStderr :: MonadIO m => ProcessConfig stdin stdout stderrIgnored -> m (ExitCode, ByteString)
+    """
+    withProcessTerm(setStderr(byteStringOutput, pc), p => atomically(_all_of(waitExitCodeSTM(p), getStderr(p))))
+
+
+def readProcessStderr_(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[bytes] =
+    """
+    readProcessStderr_ :: MonadIO m => ProcessConfig stdin stdout stderrIgnored -> m ByteString
+    """
+    withProcessTerm(
+        setStderr(byteStringOutput, pc),
+        p => atomically(_checked(p, STM.__pure__(b""), getStderr(p)) |> fmap$(def ((_, err)) => err)),
+    )
+
+
+def _interleaved(pc: T.Any) -> ProcessConfig[T.Any, STM[bytes], T.Any] =
+    """With its errors going wherever its output does."""
+    pc |> setStderr$(useHandleOpen(_subprocess.STDOUT))
+
+
+def readProcessInterleaved(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[(ExitCode; bytes)] =
+    """
+    readProcessInterleaved :: MonadIO m => ProcessConfig stdin stdoutIgnored stderrIgnored -> m (ExitCode, ByteString)
+    -- the output and errors together, in the order they were written
+    """
+    readProcessStdout(_interleaved(pc))
+
+
+def readProcessInterleaved_(pc: ProcessConfig[T.Any, T.Any, T.Any] | str) -> IO[bytes] =
+    """
+    readProcessInterleaved_ :: MonadIO m => ProcessConfig stdin stdoutIgnored stderrIgnored -> m ByteString
+    """
+    readProcessStdout_(_interleaved(pc))
+
+
+__all__ = [
+    "Handle",
+    "ExitCode",
+    "ExitSuccess",
+    "ExitFailure",
+    "StdStream",
+    "Inherit",
+    "UseHandle",
+    "CreatePipe",
+    "NoStream",
+    "readProcess_",
+    "StreamSpec",
+    "mkStreamSpec",
+    "mkPipeStreamSpec",
+    "inherit",
+    "nullStream",
+    "closed",
+    "byteStringInput",
+    "ByteStringOutputException",
+    "byteStringOutput",
+    "createPipe",
+    "useHandleOpen",
+    "useHandleClose",
+    "ProcessConfig",
+    "proc",
+    "shell",
+    "setStdin",
+    "setStdout",
+    "setStderr",
+    "setWorkingDir",
+    "setWorkingDirInherit",
+    "setEnv",
+    "setEnvInherit",
+    "setCloseFds",
+    "setCreateGroup",
+    "setNewSession",
+    "setChildGroup",
+    "setChildGroupInherit",
+    "setChildUser",
+    "setChildUserInherit",
+    "Process",
+    "unsafeProcessHandle",
+    "getStdin",
+    "getStdout",
+    "getStderr",
+    "getPid",
+    "startProcess",
+    "stopProcess",
+    "withProcessTerm",
+    "withProcessWait",
+    "withProcessTerm_",
+    "withProcessWait_",
+    "ExitCodeException",
+    "exitCodeExceptionNoOutput",
+    "exitCodeExceptionWithOutput",
+    "waitExitCodeSTM",
+    "waitExitCode",
+    "getExitCodeSTM",
+    "getExitCode",
+    "checkExitCodeSTM",
+    "checkExitCode",
+    "runProcess",
+    "runProcess_",
+    "readProcess",
+    "readProcessStdout",
+    "readProcessStdout_",
+    "readProcessStderr",
+    "readProcessStderr_",
+    "readProcessInterleaved",
+    "readProcessInterleaved_",
+]

@@ -1,0 +1,64 @@
+"""
+Data.Colour.RGBSpace.HSL: a triple of red, green, and blue as its hue (from 0
+to 360), saturation, and lightness.
+"""
+
+from prelude.Data.Colour.RGBSpace import RGB
+
+
+def hsl(h: float, s: float, l: float) -> RGB[float] =
+    """
+    hsl :: a -> a -> a -> RGB a
+    """
+    RGB(*[component((h / 360 + third) % 1) for third in (1 / 3, 0, -1 / 3)]) where:
+        top = l * (1 + s) if l < 0.5 else l + s - l * s
+        bottom = 2 * l - top
+        def component(t: float) -> float = (
+            bottom + (top - bottom) * 6 * t if t < 1 / 6
+            else top if t < 1 / 2
+            else bottom + (top - bottom) * 6 * (2 / 3 - t) if t < 2 / 3
+            else bottom
+        )
+
+
+def hslView(x: RGB[float]) -> (float; float; float) =
+    """
+    hslView :: RGB a -> (a, a, a)
+    """
+    (hue(x), saturation(x), lightness(x))
+
+
+def hue(x: RGB[float]) -> float =
+    """
+    hue :: RGB a -> a
+    -- 0 for a gray
+    """
+    (0.0 if spread == 0 else (60 * (turn * 2 + (after - before) / spread)) % 360) where:
+        channels = [x.channelRed, x.channelGreen, x.channelBlue]
+        spread = max(channels) - min(channels)
+        turn = channels.index(max(channels))
+        after, before = channels[(turn + 1) % 3], channels[(turn + 2) % 3]
+
+
+def lightness(x: RGB[float]) -> float =
+    """
+    lightness :: RGB a -> a
+    """
+    (max(tuple.__iter__(x)) + min(tuple.__iter__(x))) / 2
+
+
+def saturation(x: RGB[float]) -> float =
+    """
+    saturation :: RGB a -> a
+    """
+    (0.0 if top == bottom else (top - bottom) / (top + bottom if top + bottom <= 1 else 2 - top - bottom)) where:
+        top, bottom = max(tuple.__iter__(x)), min(tuple.__iter__(x))
+
+
+__all__ = [
+    "hsl",
+    "hslView",
+    "hue",
+    "lightness",
+    "saturation",
+]

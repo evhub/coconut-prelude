@@ -1,0 +1,560 @@
+"""
+Database.SQLite.Simple (the sqlite-simple package): SQLite databases, with
+queries whose parameters and results are Haskell values.
+
+    data User(name: str, age: int, email: Maybe[str])
+
+    @do
+    async def example(conn: Connection) -> IO[Unit]:
+        await execute_(conn, "CREATE TABLE users (name TEXT, age INTEGER, email TEXT)")
+        await execute(conn, "INSERT INTO users VALUES (?, ?, ?)", User("Ada", 36, nothing))
+        adults = await query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))
+        n = await query_(int, conn, "SELECT count(*) FROM users")
+        return print_((adults, n))
+
+    unIO(withConnection("app.db", example))
+
+What Haskell infers a row's type to be is given first here, as for
+Data.Aeson's decode: a data type, a tuple's alias (type Row = (int; str)), or
+the type of a single column. SQLData can be anything, and T.Any is Python's
+own value.
+
+Parameters are always a row, so a single one is (x,) or Only(x), and a data
+type gives one for each of its fields. With queryNamed, they're
+{":name": value}, or a list of NamedParams.
+
+Text that isn't a query's own should always be a parameter, and never made
+part of the query.
+"""
+
+import typing as T
+import re as _re
+import sqlite3 as _sqlite3
+from collections import abc as _abc
+
+from prelude.base.classes import bind, \fmap, seqM
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+from prelude.Control.Exception import bracket, finally_, mask, onException
+from prelude.Control.Monad import mapM_
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef, writeIORef
+from prelude.Database.SQLite.Simple.FromField import ConversionFailed, Incompatible, ResultError, UnexpectedNull
+from prelude.Database.SQLite.Simple.FromRow import RowParser, _convert, field, fromRow
+from prelude.Database.SQLite.Simple.Internal import Connection, SQLError
+from prelude.Database.SQLite.Simple.ToField import toField
+from prelude.Database.SQLite.Simple.ToRow import toRow
+from prelude.Database.SQLite.Simple.Types import (
+    NamedParam,
+    Only,
+    Query,
+    SQLBlob,
+    SQLData,
+    SQLFloat,
+    SQLInteger,
+    SQLNull,
+    SQLText,
+    _sql_data,
+    fromOnly,
+    fromSQLData,
+)
+
+
+type NamedParams = T.Mapping[str, T.Any] | NamedParam$[]
+
+
+class FormatError(Exception):
+    """
+    data FormatError = FormatError { fmtMessage :: String, fmtQuery :: Query, fmtParams :: [String] }
+    -- the parameters aren't those of the query
+    """
+
+    def __init__(self, fmtMessage: str, fmtQuery: str = "", fmtParams: str[] = ()):
+        super().__init__(fmtMessage, fmtQuery, fmtParams)
+        self.fmtMessage = fmtMessage  # NOQA (an exception's fields)
+        self.fmtQuery = fmtQuery  # NOQA (an exception's fields)
+        self.fmtParams = fmtParams  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"{self.fmtMessage} (in {self.fmtQuery!r}, with [{', '.join(self.fmtParams)}])"
+
+
+# Connections:
+
+
+def \open(path: str) -> IO[Connection] =
+    """
+    open :: String -> IO Connection
+    -- ":memory:" is a new database that's only in memory; every statement is
+    --  committed at once, unless it's in one of the transactions below
+    """
+    newIORef(0) `bind` (counter => newIORef(frozendict()) `bind` (functions => IO(() => Connection(
+        _sqlite3.connect(path, isolation_level=None, check_same_thread=False), counter, functions,
+    ))))
+
+
+def close(conn: Connection) -> IO[Unit] =
+    """
+    close :: Connection -> IO ()
+    """
+    IO(() => ident((), side_effect=_ => conn.connectionHandle.close()))
+
+
+def withConnection[A](path: str, action: Connection -> IO[A]) -> IO[A] =
+    """
+    withConnection :: String -> (Connection -> IO a) -> IO a
+    """
+    bracket(open(path), close, action)
+
+
+def setTrace(conn: Connection, logger: Maybe[str -> IO[T.Any]]) -> IO[Unit] =
+    """
+    setTrace :: Connection -> Maybe (Text -> IO ()) -> IO ()
+    -- runs logger on each statement as it's run
+    """
+    IO(() => conn.connectionHandle.set_trace_callback(maybe(None, func => (sql => unIO(func(sql))), logger))) |> fmap$(
+        const(())
+    )
+
+
+# Statements:
+
+
+data Statement(
+    statementConnection: Connection, statementQuery: str, statementParams: IORef[T.Any], statementCursor: IORef[T.Any]
+):
+    """
+    data Statement
+    -- a query that can be run with several sets of parameters
+    """
+    def __repr__(self) -> str = f"<Statement {self.statementQuery!r}>"
+
+
+type ColumnIndex = int
+
+# (strings, quoted names, comments, and names, none of which have parameters in them, and then parameters)
+_PARAMS = _re.compile(
+    r"""'(?:[^']|'')*'|"(?:[^"]|"")*"|`(?:[^`]|``)*`|\[[^\]]*\]|--[^\n]*|/\*.*?(?:\*/|\Z)|[^\W\d][\w$]*"""
+    + r"|(\?\d*|[:@$]\w+)",
+    _re.DOTALL,
+)
+
+
+def _params_of(sql: str) -> T.List[str] =
+    """The parameters of a query: each ? in it, and each name once."""
+    [name for i, name in enumerate(found) if name == "?" or name not in found[:i]] where:
+        found = [m.group(1) for m in _PARAMS.finditer(sql) if m.group(1)]
+
+
+def _wrong_number(sql: str, wanted: T.List[str], shown: T.List[str]) -> FormatError =
+    FormatError(f"SQL query contains {len(wanted)} params, but {len(shown)} arguments given", sql, shown)
+
+
+def _positional(sql: str, params: T.Any) -> T.List[T.Any]:
+    """The values of sql's parameters, for sqlite3."""
+    row = toRow(params)
+    wanted = _params_of(sql)
+    if len(row) != len(wanted):
+        raise _wrong_number(sql, wanted, list(map(repr, row)))
+    named = [name for name in wanted if name != "?"]
+    if named:
+        raise FormatError(
+            f"Only unnamed '?' query parameters are accepted, {named[0]!r} given", sql, list(map(repr, row)),
+        )
+    return [fromSQLData(x) for x in row]
+
+
+def _named(sql: str, params: T.Any) -> T.Dict[str, T.Any]:
+    pairs = [
+        (name, toField(x)) for name, x in (params.items() if params `isinstance` _abc.Mapping else params)
+    ]
+    shown = [f"({name!r},{x!r})" for name, x in pairs]
+    wanted = _params_of(sql)
+    if len(pairs) != len(wanted):
+        raise _wrong_number(sql, wanted, shown)
+    unknown = [name for name, _ in pairs if name not in wanted]
+    if unknown:
+        raise FormatError(f"Unknown named parameter {unknown[0]!r}", sql, shown)
+    return {name[1:]: fromSQLData(x) for name, x in pairs}
+
+
+def openStatement(conn: Connection, sql: Query) -> IO[Statement] =
+    """
+    openStatement :: Connection -> Query -> IO Statement
+    -- (what's wrong with a query is only found once it's run, here)
+    """
+    newIORef(None) `bind` (params => newIORef(None) |> fmap$(Statement$(conn, sql, params)))
+
+
+def closeStatement(stmt: Statement) -> IO[Unit] =
+    """
+    closeStatement :: Statement -> IO ()
+    """
+    reset(stmt)
+
+
+def withStatement[A](conn: Connection, sql: Query, action: Statement -> IO[A]) -> IO[A] =
+    """
+    withStatement :: Connection -> Query -> (Statement -> IO a) -> IO a
+    """
+    bracket(openStatement(conn, sql), closeStatement, action)
+
+
+def bindParams(stmt: Statement, params: T.Any) -> IO[Unit] =
+    """
+    bind :: ToRow params => Statement -> params -> IO ()
+    -- gives a statement its parameters (called bind in Haskell, which is
+    --  (>>=) here)
+    """
+    _bound(stmt, _positional$(?, params))
+
+
+def bindNamed(stmt: Statement, params: NamedParams) -> IO[Unit] =
+    """
+    bindNamed :: Statement -> [NamedParam] -> IO ()
+    """
+    _bound(stmt, _named$(?, params))
+
+
+def _bound(stmt: Statement, params_for: str -> T.Any) -> IO[Unit] =
+    IO(() => params_for(stmt.statementQuery)) `bind` (
+        params => reset(stmt) `seqM` writeIORef(stmt.statementParams, params)
+    )
+
+
+def reset(stmt: Statement) -> IO[Unit] =
+    """
+    reset :: Statement -> IO ()
+    -- to run it again from the start, with the same parameters unless others
+    --  are given
+    """
+    readIORef(stmt.statementCursor) `bind` (
+        cursor => IO.__pure__(()) if cursor is None else IO(() => cursor.close()) `seqM` writeIORef(
+            stmt.statementCursor, None
+        )
+    )
+
+
+def withBind[A](stmt: Statement, params: T.Any, action: IO[A]) -> IO[A] =
+    """
+    withBind :: ToRow params => Statement -> params -> IO a -> IO a
+    -- resets the statement afterwards
+    """
+    bindParams(stmt, params) `seqM` (action `finally_` reset(stmt))
+
+
+def _started(stmt: Statement) -> IO[_sqlite3.Cursor] =
+    """The cursor of a statement, which runs it if it hasn't been."""
+    readIORef(stmt.statementCursor) `bind` (cursor => (
+        IO.__pure__(cursor) if cursor is not None
+        else readIORef(stmt.statementParams) `bind` (params => _run(stmt, params)) `bind` (
+            new => writeIORef(stmt.statementCursor, new) `seqM` IO.__pure__(new)
+        )
+    ))
+
+
+def _run(stmt: Statement, params: T.Any) -> IO[_sqlite3.Cursor] =
+    IO(() => stmt.statementConnection.connectionHandle.execute(
+        stmt.statementQuery, _positional(stmt.statementQuery, ()) if params is None else params,
+    ))
+
+
+def columnCount(stmt: Statement) -> IO[ColumnIndex] =
+    """
+    columnCount :: Statement -> IO ColumnIndex
+    -- (here, this and columnName start running the statement)
+    """
+    _started(stmt) |> fmap$(cursor => len(cursor.description ?? ()))
+
+
+def columnName(stmt: Statement, i: ColumnIndex) -> IO[str] =
+    """
+    columnName :: Statement -> ColumnIndex -> IO Text
+    """
+    _started(stmt) `bind` (cursor => IO(() => _name_at(cursor.description ?? (), i)))
+
+
+def _name_at(columns: T.Any, i: int) -> str:
+    if not 0 <= i < len(columns):
+        raise IndexError(f"Column index {i} out of bounds")
+    return columns[i][0]
+
+
+case def nextRow[A]:
+    """
+    nextRow :: FromRow r => Statement -> IO (Maybe r)
+    -- the next row as a tp, or Nothing if there are no more
+    """
+    type(tp: type[A], stmt: Statement) -> IO[Maybe[A]]
+    type(tp: T.Any, stmt: Statement) -> IO[Maybe[T.Any]]
+    case(tp, stmt) = nextRowWith(fromRow(tp), stmt)
+
+
+def nextRowWith[A](parser: RowParser[A], stmt: Statement) -> IO[Maybe[A]] =
+    """
+    nextRowWith :: RowParser r -> Statement -> IO (Maybe r)
+    """
+    _started(stmt) `bind` (cursor => IO(() => _next_from(cursor, parser)))
+
+
+def _next_from(cursor: _sqlite3.Cursor, parser: RowParser[T.Any]) -> Maybe[T.Any] =
+    nothing if row is None else Just(_convert(parser, tuple(map(_sql_data, row)))) where:
+        row = cursor.fetchone()
+
+
+# Queries:
+
+
+def _with_params[A](
+    conn: Connection, sql: str, set_params: Statement -> IO[Unit], action: Statement -> IO[A]
+) -> IO[A] =
+    withStatement(conn, sql, stmt => set_params(stmt) `seqM` action(stmt))
+
+
+def _all_rows[A](parser: RowParser[A], stmt: Statement) -> IO[T.List[A]] =
+    _started(stmt) `bind` (cursor => IO(() => [_convert(parser, tuple(map(_sql_data, row))) for row in cursor]))
+
+
+case def query[A]:
+    """
+    query :: (ToRow q, FromRow r) => Connection -> Query -> q -> IO [r]
+    -- every row, each as a tp
+    """
+    type(tp: type[A], conn: Connection, sql: Query, params: T.Any) -> IO[T.List[A]]
+    type(tp: T.Any, conn: Connection, sql: Query, params: T.Any) -> IO[T.List[T.Any]]
+    case(tp, conn, sql, params) = queryWith(fromRow(tp), conn, sql, params)
+
+
+case def query_[A]:
+    """
+    query_ :: FromRow r => Connection -> Query -> IO [r]
+    -- of a query without parameters
+    """
+    type(tp: type[A], conn: Connection, sql: Query) -> IO[T.List[A]]
+    type(tp: T.Any, conn: Connection, sql: Query) -> IO[T.List[T.Any]]
+    case(tp, conn, sql) = queryWith(fromRow(tp), conn, sql, ())
+
+
+case def queryNamed[A]:
+    """
+    queryNamed :: FromRow r => Connection -> Query -> [NamedParam] -> IO [r]
+    """
+    type(tp: type[A], conn: Connection, sql: Query, params: NamedParams) -> IO[T.List[A]]
+    type(tp: T.Any, conn: Connection, sql: Query, params: NamedParams) -> IO[T.List[T.Any]]
+    case(tp, conn, sql, params) = _with_params(conn, sql, bindNamed$(?, params), _all_rows$(fromRow(tp)))
+
+
+def queryWith[A](parser: RowParser[A], conn: Connection, sql: Query, params: T.Any) -> IO[T.List[A]] =
+    """
+    queryWith :: ToRow q => RowParser r -> Connection -> Query -> q -> IO [r]
+    """
+    _with_params(conn, sql, bindParams$(?, params), _all_rows$(parser))
+
+
+def queryWith_[A](parser: RowParser[A], conn: Connection, sql: Query) -> IO[T.List[A]] =
+    """
+    queryWith_ :: RowParser r -> Connection -> Query -> IO [r]
+    """
+    queryWith(parser, conn, sql, ())
+
+
+def fold[B](
+    tp: T.Any, conn: Connection, sql: Query, params: T.Any, initial: B, func: (B, T.Any) -> IO[B],
+) -> IO[B] =
+    """
+    fold :: (FromRow row, ToRow params) => Connection -> Query -> params -> a -> (a -> row -> IO a) -> IO a
+    -- one row at a time, for when there are too many to have at once
+    """
+    _with_params(conn, sql, bindParams$(?, params), _folded$(fromRow(tp), func, initial))
+
+
+def fold_[B](tp: T.Any, conn: Connection, sql: Query, initial: B, func: (B, T.Any) -> IO[B]) -> IO[B] =
+    """
+    fold_ :: FromRow row => Connection -> Query -> a -> (a -> row -> IO a) -> IO a
+    """
+    fold(tp, conn, sql, (), initial, func)
+
+
+def foldNamed[B](
+    tp: T.Any, conn: Connection, sql: Query, params: NamedParams, initial: B, func: (B, T.Any) -> IO[B],
+) -> IO[B] =
+    """
+    foldNamed :: FromRow row => Connection -> Query -> [NamedParam] -> a -> (a -> row -> IO a) -> IO a
+    """
+    _with_params(conn, sql, bindNamed$(?, params), _folded$(fromRow(tp), func, initial))
+
+
+def _folded(parser: RowParser[T.Any], func: (T.Any, T.Any) -> IO[T.Any], acc: T.Any, stmt: Statement) -> IO[T.Any] =
+    nextRowWith(parser, stmt) `bind` maybe$(
+        IO.__pure__(acc), row => func(acc, row) `bind` (new => _folded(parser, func, new, stmt))
+    )
+
+
+# Statements that don't return results:
+
+
+def execute(conn: Connection, sql: Query, params: T.Any) -> IO[Unit] =
+    """
+    execute :: ToRow q => Connection -> Query -> q -> IO ()
+    """
+    _with_params(conn, sql, bindParams$(?, params), _started) |> fmap$(const(()))
+
+
+def execute_(conn: Connection, sql: Query) -> IO[Unit] =
+    """
+    execute_ :: Connection -> Query -> IO ()
+    -- of a query without parameters
+    """
+    execute(conn, sql, ())
+
+
+def executeMany(conn: Connection, sql: Query, rows: T.Any$[]) -> IO[Unit] =
+    """
+    executeMany :: ToRow q => Connection -> Query -> [q] -> IO ()
+    -- runs sql with each of rows (which is much faster in a transaction)
+    """
+    IO(() => conn.connectionHandle.executemany(sql, map(_positional$(sql), rows)).close()) |> fmap$(const(()))
+
+
+def executeNamed(conn: Connection, sql: Query, params: NamedParams) -> IO[Unit] =
+    """
+    executeNamed :: Connection -> Query -> [NamedParam] -> IO ()
+    """
+    _with_params(conn, sql, bindNamed$(?, params), _started) |> fmap$(const(()))
+
+
+def lastInsertRowId(conn: Connection) -> IO[int] =
+    """
+    lastInsertRowId :: Connection -> IO Int64
+    """
+    _number(conn, "SELECT last_insert_rowid()")
+
+
+def changes(conn: Connection) -> IO[int] =
+    """
+    changes :: Connection -> IO Int
+    -- how many rows the last INSERT, UPDATE, or DELETE changed
+    """
+    _number(conn, "SELECT changes()")
+
+
+def totalChanges(conn: Connection) -> IO[int] =
+    """
+    totalChanges :: Connection -> IO Int
+    -- how many rows have been changed since the connection was opened
+    """
+    _number(conn, "SELECT total_changes()")
+
+
+def _number(conn: Connection, sql: str) -> IO[int] = query_(int, conn, sql) |> fmap$(.[0])
+
+
+# Transactions:
+
+
+def _transaction[A](conn: Connection, begin: str, commit: str, rollback: str[], action: IO[A]) -> IO[A] =
+    mask(restore => execute_(conn, begin) `seqM` (
+        (restore(action) `bind` (x => execute_(conn, commit) |> fmap$(const(x)))) `onException` undo
+    )) where:
+        # (some errors have already rolled everything back)
+        undo = IO(() => conn.connectionHandle.in_transaction) `bind` (
+            still_open => mapM_(execute_$(conn), rollback if still_open else [])
+        )
+
+
+def withTransaction[A](conn: Connection, action: IO[A]) -> IO[A] =
+    """
+    withTransaction :: Connection -> IO a -> IO a
+    -- does all of action or, if it raises an exception, none of it; for one
+    --  inside of another, use withSavepoint
+    """
+    _transaction(conn, "BEGIN TRANSACTION", "COMMIT TRANSACTION", ["ROLLBACK TRANSACTION"], action)
+
+
+def withImmediateTransaction[A](conn: Connection, action: IO[A]) -> IO[A] =
+    """
+    withImmediateTransaction :: Connection -> IO a -> IO a
+    -- nothing else can write to the database from the start
+    """
+    _transaction(conn, "BEGIN IMMEDIATE TRANSACTION", "COMMIT TRANSACTION", ["ROLLBACK TRANSACTION"], action)
+
+
+def withExclusiveTransaction[A](conn: Connection, action: IO[A]) -> IO[A] =
+    """
+    withExclusiveTransaction :: Connection -> IO a -> IO a
+    -- nor read from it
+    """
+    _transaction(conn, "BEGIN EXCLUSIVE TRANSACTION", "COMMIT TRANSACTION", ["ROLLBACK TRANSACTION"], action)
+
+
+def withSavepoint[A](conn: Connection, action: IO[A]) -> IO[A] =
+    """
+    withSavepoint :: Connection -> IO a -> IO a
+    -- like withTransaction, but can be nested
+    """
+    atomicModifyIORef(conn.connectionTempNameCounter, n => (n + 1, n)).__bind__(_savepoint$(conn, action))
+
+
+def _savepoint[A](conn: Connection, action: IO[A], n: int) -> IO[A] =
+    _transaction(conn, f"SAVEPOINT {name}", f"RELEASE {name}", [f"ROLLBACK TO {name}", f"RELEASE {name}"], action) where:
+        name = f"sqlite_simple_savepoint_{n}"
+
+
+__all__ = [
+    "Connection",
+    "NamedParam",
+    "Only",
+    "fromOnly",
+    "Query",
+    "SQLData",
+    "SQLInteger",
+    "SQLFloat",
+    "SQLText",
+    "SQLBlob",
+    "SQLNull",
+    "ResultError",
+    "Incompatible",
+    "UnexpectedNull",
+    "ConversionFailed",
+    "RowParser",
+    "field",
+    "fromRow",
+    "toRow",
+    "SQLError",
+    "ColumnIndex",
+    "NamedParams",
+    "FormatError",
+    "open",
+    "close",
+    "withConnection",
+    "setTrace",
+    "Statement",
+    "openStatement",
+    "closeStatement",
+    "withStatement",
+    "bindParams",
+    "bindNamed",
+    "reset",
+    "withBind",
+    "columnCount",
+    "columnName",
+    "nextRow",
+    "nextRowWith",
+    "query",
+    "query_",
+    "queryNamed",
+    "queryWith",
+    "queryWith_",
+    "fold",
+    "fold_",
+    "foldNamed",
+    "execute",
+    "execute_",
+    "executeMany",
+    "executeNamed",
+    "lastInsertRowId",
+    "changes",
+    "totalChanges",
+    "withTransaction",
+    "withImmediateTransaction",
+    "withExclusiveTransaction",
+    "withSavepoint",
+]

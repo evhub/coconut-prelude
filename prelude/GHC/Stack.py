@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xba80f80c
+# __coconut_hash__ = 0xeb577cb7
 
 # Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../prelude-source/GHC/Stack.coco by the Coconut compiler; edit that file rather than this one.
@@ -100,225 +100,245 @@ import sys as _sys  #15 (line in Coconut source)
 import types as _types  #16 (line in Coconut source)
 
 from prelude.base.types import ErrorCall  #18 (line in Coconut source)
+from prelude.base.types import Just  #18 (line in Coconut source)
+from prelude.base.types import Maybe  #18 (line in Coconut source)
+from prelude.base.types import nothing  #18 (line in Coconut source)
 from prelude.base.io import IO  #19 (line in Coconut source)
 from prelude.base.masking import _unwind  #20 (line in Coconut source)
+from prelude.util import _is_library  #21 (line in Coconut source)
 
 
-class SrcLoc(_coconut.typing.NamedTuple("SrcLoc", [("srcLocModule", 'str'), ("srcLocFile", 'str'), ("srcLocStartLine", 'int')])):  #23 (line in Coconut source)
+class SrcLoc(_coconut.typing.NamedTuple("SrcLoc", [("srcLocModule", 'str'), ("srcLocFile", 'str'), ("srcLocStartLine", 'int')])):  #24 (line in Coconut source)
     """
     data SrcLoc
     -- a place in the source (Python doesn't record packages or columns)
-    """  #27 (line in Coconut source)
+    """  #28 (line in Coconut source)
 
 
-    __slots__ = ()  #23 (line in Coconut source)
-    _coconut_is_data = True  #23 (line in Coconut source)
-    __match_args__ = ('srcLocModule', 'srcLocFile', 'srcLocStartLine')  #23 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
-    def __eq__(self, other):  #23 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
-    def __hash__(self):  #23 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
-    if not TYPE_CHECKING:  #23 (line in Coconut source)
-        srcLocModule: str  #23 (line in Coconut source)
-        srcLocFile: str  #23 (line in Coconut source)
-        srcLocStartLine: int  #23 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (srcLocModule, srcLocFile, srcLocStartLine,) = _coconut.data_field_getters(3)  #23 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('srcLocModule', 'srcLocFile', 'srcLocStartLine'))  #23 (line in Coconut source)
+    __slots__ = ()  #24 (line in Coconut source)
+    _coconut_is_data = True  #24 (line in Coconut source)
+    __match_args__ = ('srcLocModule', 'srcLocFile', 'srcLocStartLine')  #24 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
+    def __eq__(self, other):  #24 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #24 (line in Coconut source)
+    def __hash__(self):  #24 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #24 (line in Coconut source)
+    if not TYPE_CHECKING:  #24 (line in Coconut source)
+        srcLocModule: str  #24 (line in Coconut source)
+        srcLocFile: str  #24 (line in Coconut source)
+        srcLocStartLine: int  #24 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #24 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (srcLocModule, srcLocFile, srcLocStartLine,) = _coconut.data_field_getters(3)  #24 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('srcLocModule', 'srcLocFile', 'srcLocStartLine'))  #24 (line in Coconut source)
 
-class CallStack(_coconut.typing.NamedTuple("CallStack", [("calls", 'T.Tuple[(_coconut.typing.Tuple[str, SrcLoc]), ...]')])):  #30 (line in Coconut source)
+class CallStack(_coconut.typing.NamedTuple("CallStack", [("calls", 'T.Tuple[(_coconut.typing.Tuple[str, SrcLoc]), ...]')])):  #31 (line in Coconut source)
     """
     data CallStack
     -- the name of each function that was called and where it was called
     --  from, innermost first
-    """  #35 (line in Coconut source)
-    __slots__ = ()  #30 (line in Coconut source)
-    _coconut_is_data = True  #30 (line in Coconut source)
-    __match_args__ = ('calls',)  #30 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
-    def __eq__(self, other):  #30 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
-    def __hash__(self):  #30 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
-    if not TYPE_CHECKING:  #30 (line in Coconut source)
-        calls: T.Tuple[(_coconut.typing.Tuple[str, SrcLoc]), ...]  #30 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #30 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (calls,) = _coconut.data_field_getters(1)  #30 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
-    def __new__(cls, calls: T.Tuple[(_coconut.typing.Tuple[str, SrcLoc]), ...]=()):  #30 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (calls,))  #30 (line in Coconut source)
-    if not TYPE_CHECKING:  #30 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #30 (line in Coconut source)
-        _field_defaults = {"calls": __new__.__defaults__[0]}  #30 (line in Coconut source)
+    """  #36 (line in Coconut source)
+    __slots__ = ()  #31 (line in Coconut source)
+    _coconut_is_data = True  #31 (line in Coconut source)
+    __match_args__ = ('calls',)  #31 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
+    def __eq__(self, other):  #31 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+    def __hash__(self):  #31 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
+    if not TYPE_CHECKING:  #31 (line in Coconut source)
+        calls: T.Tuple[(_coconut.typing.Tuple[str, SrcLoc]), ...]  #31 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (calls,) = _coconut.data_field_getters(1)  #31 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
+    def __new__(cls, calls: T.Tuple[(_coconut.typing.Tuple[str, SrcLoc]), ...]=()):  #31 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (calls,))  #31 (line in Coconut source)
+    if not TYPE_CHECKING:  #31 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0]}  #31 (line in Coconut source)
+        _field_defaults = {"calls": __new__.__defaults__[0]}  #31 (line in Coconut source)
 
-    @_coconut_tco  #36 (line in Coconut source)
-    def __show__(self) -> str:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(prettyCallStack)(self)  #36 (line in Coconut source)
-
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('calls',))  #36 (line in Coconut source)
-
-emptyCallStack = CallStack()  #39 (line in Coconut source)
-
-_source_line = _re.compile(r"#.*?(\d+) \(line in Coconut source\)$")  #41 (line in Coconut source)
-
-
-def _location(frame: _types.FrameType, line: int) -> SrcLoc:  #44 (line in Coconut source)
-    """Where in the source line of frame's code is."""  #45 (line in Coconut source)
-    path = frame.f_code.co_filename  #46 (line in Coconut source)
-    module = frame.f_globals.get("__name__", "?")  #47 (line in Coconut source)
-    found = _source_line.search(_linecache.getline(path, line).rstrip())  #48 (line in Coconut source)
-    return (SrcLoc(module, path.removesuffix(".py") + ".coco", int(found.group(1))) if found else SrcLoc(module, path, line))  #49 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_location)  #44 (line in Coconut source)
-
-
-@_coconut_tco  #55 (line in Coconut source)
-def _is_runtime(frame: _types.FrameType) -> bool:  #55 (line in Coconut source)
-    """Whether frame is in Coconut's runtime (the header, or the __coconut__ module)."""  #56 (line in Coconut source)
-    if TYPE_CHECKING:  #57 (line in Coconut source)
-        return (frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__" or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func")))  #57 (line in Coconut source)
-    else:  #57 (line in Coconut source)
-        _coconut_tail_operand_0 = frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"  #57 (line in Coconut source)
-        if _coconut_tail_operand_0:  #57 (line in Coconut source)
-            return _coconut_tail_operand_0  #57 (line in Coconut source)
-        return _coconut_tail_call_of(frame.f_code.co_name.startswith)(("_coconut", "tail_call_optimized_func"))  #57 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __show__(self) -> str:  #37 (line in Coconut source)
+        return _coconut_tail_call_of(prettyCallStack)(self)  #37 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_runtime)  #55 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('calls',))  #37 (line in Coconut source)
+
+emptyCallStack = CallStack()  #40 (line in Coconut source)
+
+_source_line = _re.compile(r"#.*?(\d+) \(line in Coconut source\)$")  #42 (line in Coconut source)
 
 
-def _frames(innermost: _types.FrameType) -> _coconut.typing.Sequence[_types.FrameType]:  #63 (line in Coconut source)
-    """The frames from innermost out, without Coconut's."""  #64 (line in Coconut source)
-    return ((list)((filter)(lambda frame: not _is_runtime(frame), unfold(_unwind, innermost))))  #65 (line in Coconut source)
+def _location(frame: _types.FrameType, line: int) -> SrcLoc:  #45 (line in Coconut source)
+    """Where in the source line of frame's code is."""  #46 (line in Coconut source)
+    path = frame.f_code.co_filename  #47 (line in Coconut source)
+    module = frame.f_globals.get("__name__", "?")  #48 (line in Coconut source)
+    found = _source_line.search(_linecache.getline(path, line).rstrip())  #49 (line in Coconut source)
+    return (SrcLoc(module, path.removesuffix(".py") + ".coco", int(found.group(1))) if found else SrcLoc(module, path, line))  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_frames)  #63 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_location)  #45 (line in Coconut source)
 
 
-def _stack_from(innermost: _types.FrameType) -> CallStack:  #72 (line in Coconut source)
-    """The calls that led to innermost, each with where it was called from."""  #73 (line in Coconut source)
-    _coconut_where_frames_0 = _frames(innermost)  #78 (line in Coconut source)
+@_coconut_tco  #56 (line in Coconut source)
+def _is_runtime(frame: _types.FrameType) -> bool:  #56 (line in Coconut source)
+    """Whether frame is in Coconut's runtime (the header, or the __coconut__ module)."""  #57 (line in Coconut source)
+    if TYPE_CHECKING:  #58 (line in Coconut source)
+        return (frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__" or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func")))  #58 (line in Coconut source)
+    else:  #58 (line in Coconut source)
+        _coconut_tail_operand_0 = frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"  #58 (line in Coconut source)
+        if _coconut_tail_operand_0:  #58 (line in Coconut source)
+            return _coconut_tail_operand_0  #58 (line in Coconut source)
+        return _coconut_tail_call_of(frame.f_code.co_name.startswith)(("_coconut", "tail_call_optimized_func"))  #58 (line in Coconut source)
 
 
-    return CallStack(tuple(((callee.f_code.co_name, _location(caller, caller.f_lineno)) for callee, caller in zip(_coconut_where_frames_0, _coconut_where_frames_0[1:]))))  #74 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stack_from)  #72 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_runtime)  #56 (line in Coconut source)
 
 
-@_coconut_tco  #81 (line in Coconut source)
-def callStack() -> CallStack:  #81 (line in Coconut source)
+def _frames(innermost: _types.FrameType) -> _coconut.typing.Sequence[_types.FrameType]:  #64 (line in Coconut source)
+    """The frames from innermost out, without Coconut's."""  #65 (line in Coconut source)
+    return ((list)((filter)(lambda frame: not _is_runtime(frame), unfold(_unwind, innermost))))  #66 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_frames)  #64 (line in Coconut source)
+
+
+def _stack_from(innermost: _types.FrameType) -> CallStack:  #73 (line in Coconut source)
+    """The calls that led to innermost, each with where it was called from."""  #74 (line in Coconut source)
+    _coconut_where_frames_0 = _frames(innermost)  #79 (line in Coconut source)
+
+
+    return CallStack(tuple(((callee.f_code.co_name, _location(caller, caller.f_lineno)) for callee, caller in zip(_coconut_where_frames_0, _coconut_where_frames_0[1:]))))  #75 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stack_from)  #73 (line in Coconut source)
+
+
+@_coconut_tco  #82 (line in Coconut source)
+def _called_from(inside: str) -> Maybe[SrcLoc]:  #82 (line in Coconut source)
+    """
+    Where the modules whose names start with inside were called from, if
+    that's not in the prelude (which it is if the function that called them
+    was optimized away as a tail call).
+    """  #87 (line in Coconut source)
+    frame = next((f for f in unfold(_unwind, _sys._getframe(1)) if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith(inside)), None)  #88 (line in Coconut source)
+    if frame is None or _is_library(frame.f_globals.get("__name__", "")):  #95 (line in Coconut source)
+        return nothing  #95 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(_location(frame, frame.f_lineno))  #95 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_called_from)  #82 (line in Coconut source)
+
+
+@_coconut_tco  #100 (line in Coconut source)
+def callStack() -> CallStack:  #100 (line in Coconut source)
     """
     callStack :: HasCallStack => CallStack
     -- the calls that led to the function that calls this
-    """  #85 (line in Coconut source)
-    return _coconut_tail_call_of(_stack_from)(_sys._getframe(1))  #86 (line in Coconut source)
+    """  #104 (line in Coconut source)
+    return _coconut_tail_call_of(_stack_from)(_sys._getframe(1))  #105 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(callStack)  #81 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(callStack)  #100 (line in Coconut source)
 
 
-def getCallStack(stack: CallStack) -> T.List[(_coconut.typing.Tuple[str, SrcLoc])]:  #89 (line in Coconut source)
+def getCallStack(stack: CallStack) -> T.List[(_coconut.typing.Tuple[str, SrcLoc])]:  #108 (line in Coconut source)
     """
     getCallStack :: CallStack -> [([Char], SrcLoc)]
-    """  #92 (line in Coconut source)
-    return list(stack.calls)  #93 (line in Coconut source)
+    """  #111 (line in Coconut source)
+    return list(stack.calls)  #112 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCallStack)  #89 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCallStack)  #108 (line in Coconut source)
 
 
-def fromCallSiteList(calls: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, SrcLoc])]) -> CallStack:  #96 (line in Coconut source)
+def fromCallSiteList(calls: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, SrcLoc])]) -> CallStack:  #115 (line in Coconut source)
     """
     fromCallSiteList :: [([Char], SrcLoc)] -> CallStack
-    """  #99 (line in Coconut source)
-    return CallStack(tuple(calls))  #100 (line in Coconut source)
+    """  #118 (line in Coconut source)
+    return CallStack(tuple(calls))  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromCallSiteList)  #96 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromCallSiteList)  #115 (line in Coconut source)
 
 
-def pushCallStack(call_site: (_coconut.typing.Tuple[str, SrcLoc]), stack: CallStack) -> CallStack:  #103 (line in Coconut source)
+def pushCallStack(call_site: (_coconut.typing.Tuple[str, SrcLoc]), stack: CallStack) -> CallStack:  #122 (line in Coconut source)
     """
     pushCallStack :: ([Char], SrcLoc) -> CallStack -> CallStack
-    """  #106 (line in Coconut source)
-    return CallStack((call_site,) + stack.calls)  #107 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    return CallStack((call_site,) + stack.calls)  #126 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pushCallStack)  #103 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pushCallStack)  #122 (line in Coconut source)
 
 
-def popCallStack(stack: CallStack) -> CallStack:  #110 (line in Coconut source)
+def popCallStack(stack: CallStack) -> CallStack:  #129 (line in Coconut source)
     """
     popCallStack :: CallStack -> CallStack
     -- without the innermost call
-    """  #114 (line in Coconut source)
-    return CallStack(stack.calls[1:])  #115 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    return CallStack(stack.calls[1:])  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(popCallStack)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(popCallStack)  #129 (line in Coconut source)
 
 
-def prettySrcLoc(loc: SrcLoc) -> str:  #118 (line in Coconut source)
+def prettySrcLoc(loc: SrcLoc) -> str:  #137 (line in Coconut source)
     """
     prettySrcLoc :: SrcLoc -> String
-    """  #121 (line in Coconut source)
-    return "{_coconut_format_0}:{_coconut_format_1} in {_coconut_format_2}".format(_coconut_format_0=(loc.srcLocFile), _coconut_format_1=(loc.srcLocStartLine), _coconut_format_2=(loc.srcLocModule))  #122 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return "{_coconut_format_0}:{_coconut_format_1} in {_coconut_format_2}".format(_coconut_format_0=(loc.srcLocFile), _coconut_format_1=(loc.srcLocStartLine), _coconut_format_2=(loc.srcLocModule))  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettySrcLoc)  #118 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettySrcLoc)  #137 (line in Coconut source)
 
 
-def prettyCallStack(stack: CallStack) -> str:  #125 (line in Coconut source)
+def prettyCallStack(stack: CallStack) -> str:  #144 (line in Coconut source)
     """
     prettyCallStack :: CallStack -> String
-    """  #128 (line in Coconut source)
-    return "\n".join(["CallStack (from HasCallStack):",] + ["  {_coconut_format_0}, called at {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in stack.calls]) if stack.calls else ""  #129 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return "\n".join(["CallStack (from HasCallStack):",] + ["  {_coconut_format_0}, called at {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in stack.calls]) if stack.calls else ""  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyCallStack)  #125 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyCallStack)  #144 (line in Coconut source)
 
 
-def _current() -> T.List[str]:  #134 (line in Coconut source)
-    return ["{_coconut_format_0} ({_coconut_format_1})".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in reversed(_stack_from(_sys._getframe(1)).calls)]  #135 (line in Coconut source)
+def _current() -> T.List[str]:  #153 (line in Coconut source)
+    return ["{_coconut_format_0} ({_coconut_format_1})".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in reversed(_stack_from(_sys._getframe(1)).calls)]  #154 (line in Coconut source)
 
 
 #: currentCallStack :: IO [String]
 #: -- from the outermost call in
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_current)  #134 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_current)  #153 (line in Coconut source)
 
 
-currentCallStack: IO[T.List[str]] = IO(_current)  #140 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #140 (line in Coconut source)
+currentCallStack: IO[T.List[str]] = IO(_current)  #159 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #159 (line in Coconut source)
 
 
-def errorWithStackTrace(msg: str) -> T.NoReturn:  #143 (line in Coconut source)
+def errorWithStackTrace(msg: str) -> T.NoReturn:  #162 (line in Coconut source)
     """
     errorWithStackTrace :: String -> a
-    """  #146 (line in Coconut source)
-    raise ErrorCall(msg + "\n" + prettyCallStack(_stack_from(_sys._getframe(1))))  #147 (line in Coconut source)
+    """  #165 (line in Coconut source)
+    raise ErrorCall(msg + "\n" + prettyCallStack(_stack_from(_sys._getframe(1))))  #166 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorWithStackTrace)  #143 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorWithStackTrace)  #162 (line in Coconut source)
 
 
-__all__ = ["SrcLoc", "CallStack", "emptyCallStack", "callStack", "getCallStack", "fromCallSiteList", "pushCallStack", "popCallStack", "prettySrcLoc", "prettyCallStack", "currentCallStack", "errorWithStackTrace"]  #150 (line in Coconut source)
+__all__ = ["SrcLoc", "CallStack", "emptyCallStack", "callStack", "getCallStack", "fromCallSiteList", "pushCallStack", "popCallStack", "prettySrcLoc", "prettyCallStack", "currentCallStack", "errorWithStackTrace"]  #169 (line in Coconut source)

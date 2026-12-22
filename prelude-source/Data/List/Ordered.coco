@@ -1,0 +1,471 @@
+"""
+Data.List.Ordered (the data-ordlist package): lists that are in order, as sets
+(whose items are all different) or bags. The functions that combine two take
+linear time, and are lazy, so the lists can be infinite:
+
+    evens, odds = count(0, 2), count(1, 2)
+    merge(evens, odds)$[:4]          # 0, 1, 2, 3
+    minus(count(), evens)$[:3]       # 1, 3, 5
+    unionAll(count(n * n, n) for n in count(2))  # the numbers that aren't prime
+
+Those give lazy iterables; the rest give lists. Each function has a version
+that takes its own comparison, named with By.
+"""
+
+import typing as T
+
+import prelude.Data.Heap as H
+from prelude.base.types import Ordering, compare, lt, eq, gt
+from prelude.Data.List import _key_of, sort, sortBy, sortOn  # NOQA (re-exported)
+
+type _Cmp = (T.Any, T.Any) -> Ordering
+
+#: (at any type, since the items of an Iterable[A] aren't known to be comparable)
+_compare: _Cmp = compare
+
+
+# Predicates:
+
+
+def memberBy[A](cmp: (A, A) -> Ordering, x: A, xs: A$[]) -> bool =
+    """
+    memberBy :: (a -> a -> Ordering) -> a -> [a] -> Bool
+    """
+    next((cmp(x, y) == eq for y in xs if cmp(x, y) != gt), False)
+
+
+def member[A](x: A, xs: A$[]) -> bool =
+    """
+    member :: Ord a => a -> [a] -> Bool
+    -- stops at the first item that's no smaller
+    """
+    memberBy(_compare, x, xs)
+
+
+def hasBy[A](cmp: (A, A) -> Ordering, xs: A$[], x: A) -> bool =
+    """
+    hasBy :: (a -> a -> Ordering) -> [a] -> a -> Bool
+    """
+    memberBy(cmp, x, xs)
+
+
+def has[A](xs: A$[], x: A) -> bool =
+    """
+    has :: Ord a => [a] -> a -> Bool
+    -- member, the other way around
+    """
+    member(x, xs)
+
+
+def isSortedBy[A](pred: (A, A) -> bool, xs: A$[]) -> bool =
+    """
+    isSortedBy :: (a -> a -> Bool) -> [a] -> Bool
+    -- whether each item and the next satisfy pred
+    """
+    all(pred(x, y) for x, y in windowsof(2, xs))
+
+
+def isSorted(xs: T.Any$[]) -> bool =
+    """
+    isSorted :: Ord a => [a] -> Bool
+    """
+    isSortedBy((<=), xs)
+
+
+# Combining two lists. A step looks at the first item of each, and what to do
+#  depends on how they compare:
+
+
+data _Move(emit: int, takes: (bool; bool)):
+    """Which of the two items to give (0, 1, or -1 for neither), and which to go past."""
+
+
+type _Moves = T.Mapping[Ordering, _Move]
+type _Head = T.Tuple[T.Any, ...]
+
+
+def _head(it: T.Iterator[T.Any]) -> _Head = tuple(it$[:1])
+
+
+def _past(is_past: bool, head: _Head, rest: T.Iterator[T.Any]) -> _Head = _head(rest) if is_past else head
+
+
+def _combine(moves: _Moves, keeps: (bool; bool), cmp: _Cmp, xs: T.Any$[], ys: T.Any$[]) -> T.Any$[]:
+    """Combines two lists, keeping what's left of each when the other ends if keeps says so."""
+    x_items, y_items = iter(xs), iter(ys)
+
+    # (it goes past an item only when the next one is asked for, so that a list
+    #  can be defined in terms of itself)
+    def step(state: (_Head; _Head; (bool; bool))) -> T.Any:
+        x_head = _past(state[2][0], state[0], x_items)
+        y_head = _past(state[2][1], state[1], y_items)
+        match (x_head, y_head):
+            case ((x,), (y,)):
+                move = moves[cmp(x, y)]
+                after = (x_head, y_head, move.takes)
+                return step(after) if move.emit < 0 else ((x, y)[move.emit], after)
+            case ((x1,), ()) if keeps[0]:
+                return (x1, (x_head, (), _X))
+            case ((), (y1,)) if keeps[1]:
+                return (y1, ((), y_head, _Y))
+            case _:
+                return None
+
+    return _once(unfold(step, ((), (), _BOTH)))
+
+
+def _once(items: T.Any$[]) -> T.Any$[] =
+    """Makes an iterable that can only be gone through once keep its items, for the next time."""
+    reiterable(iter(items))
+
+
+_X, _Y, _BOTH = (True, False), (False, True), (True, True)
+
+
+def unionBy[A](cmp: (A, A) -> Ordering, xs: A$[], ys: A$[]) -> A$[] =
+    """
+    unionBy :: (a -> a -> Ordering) -> [a] -> [a] -> [a]
+    """
+    _combine({lt: _Move(0, _X), eq: _Move(0, _BOTH), gt: _Move(1, _Y)}, _BOTH, cmp, xs, ys)
+
+
+def union[A](xs: A$[], ys: A$[]) -> A$[] =
+    """
+    union :: Ord a => [a] -> [a] -> [a]
+    -- has each item as often as the list that has it the most
+    """
+    unionBy(_compare, xs, ys)
+
+
+def mergeBy[A](cmp: (A, A) -> Ordering, xs: A$[], ys: A$[]) -> A$[] =
+    """
+    mergeBy :: (a -> a -> Ordering) -> [a] -> [a] -> [a]
+    """
+    _combine({lt: _Move(0, _X), eq: _Move(0, _X), gt: _Move(1, _Y)}, _BOTH, cmp, xs, ys)
+
+
+def merge[A](xs: A$[], ys: A$[]) -> A$[] =
+    """
+    merge :: Ord a => [a] -> [a] -> [a]
+    -- has every item of both
+    """
+    mergeBy(_compare, xs, ys)
+
+
+def isectBy[A, B](cmp: (A, B) -> Ordering, xs: A$[], ys: B$[]) -> A$[] =
+    """
+    isectBy :: (a -> b -> Ordering) -> [a] -> [b] -> [a]
+    """
+    _combine({lt: _Move(-1, _X), eq: _Move(0, _BOTH), gt: _Move(-1, _Y)}, (False, False), cmp, xs, ys)
+
+
+def isect[A](xs: A$[], ys: A$[]) -> A$[] =
+    """
+    isect :: Ord a => [a] -> [a] -> [a]
+    -- the intersection, which has each item as often as the list that has it
+    --  the least
+    """
+    isectBy(_compare, xs, ys)
+
+
+def minusBy[A, B](cmp: (A, B) -> Ordering, xs: A$[], ys: B$[]) -> A$[] =
+    """
+    minusBy :: (a -> b -> Ordering) -> [a] -> [b] -> [a]
+    """
+    _combine({lt: _Move(0, _X), eq: _Move(-1, _BOTH), gt: _Move(-1, _Y)}, _X, cmp, xs, ys)
+
+
+def minus[A](xs: A$[], ys: A$[]) -> A$[] =
+    """
+    minus :: Ord a => [a] -> [a] -> [a]
+    -- xs, without one item for each equal one in ys
+    """
+    minusBy(_compare, xs, ys)
+
+
+def minusBy_[A, B](cmp: (A, B) -> Ordering, xs: A$[], ys: B$[]) -> A$[] =
+    """
+    minusBy' :: (a -> b -> Ordering) -> [a] -> [b] -> [a]
+    """
+    _combine({lt: _Move(0, _X), eq: _Move(-1, _X), gt: _Move(-1, _Y)}, _X, cmp, xs, ys)
+
+
+def minus_[A](xs: A$[], ys: A$[]) -> A$[] =
+    """
+    minus' :: Ord a => [a] -> [a] -> [a]
+    -- xs, without any item that's in ys
+    """
+    minusBy_(_compare, xs, ys)
+
+
+def xunionBy[A](cmp: (A, A) -> Ordering, xs: A$[], ys: A$[]) -> A$[] =
+    """
+    xunionBy :: (a -> a -> Ordering) -> [a] -> [a] -> [a]
+    """
+    _combine({lt: _Move(0, _X), eq: _Move(-1, _BOTH), gt: _Move(1, _Y)}, _BOTH, cmp, xs, ys)
+
+
+def xunion[A](xs: A$[], ys: A$[]) -> A$[] =
+    """
+    xunion :: Ord a => [a] -> [a] -> [a]
+    -- the exclusive union: for sets, what's in only one of them
+    """
+    xunionBy(_compare, xs, ys)
+
+
+def subsetBy[A](cmp: (A, A) -> Ordering, xs: A$[], ys: A$[]) -> bool =
+    """
+    subsetBy :: (a -> a -> Ordering) -> [a] -> [a] -> Bool
+    """
+    not any(True for _ in minusBy(cmp, xs, ys))
+
+
+def subset[A](xs: A$[], ys: A$[]) -> bool =
+    """
+    subset :: Ord a => [a] -> [a] -> Bool
+    -- whether xs is in ys
+    """
+    subsetBy(_compare, xs, ys)
+
+
+# Inserting:
+
+
+def insertBagBy[A](cmp: (A, A) -> Ordering, x: A, xs: A$[]) -> T.List[A] =
+    """
+    insertBagBy :: (a -> a -> Ordering) -> a -> [a] -> [a]
+    """
+    list(mergeBy(cmp, (x,), xs))
+
+
+def insertBag[A](x: A, xs: A$[]) -> T.List[A] =
+    """
+    insertBag :: Ord a => a -> [a] -> [a]
+    """
+    insertBagBy(_compare, x, xs)
+
+
+def insertSetBy[A](cmp: (A, A) -> Ordering, x: A, xs: A$[]) -> T.List[A] =
+    """
+    insertSetBy :: (a -> a -> Ordering) -> a -> [a] -> [a]
+    """
+    list(unionBy(cmp, (x,), xs))
+
+
+def insertSet[A](x: A, xs: A$[]) -> T.List[A] =
+    """
+    insertSet :: Ord a => a -> [a] -> [a]
+    -- x replaces an item that's equal to it
+    """
+    insertSetBy(_compare, x, xs)
+
+
+# Any number of lists. The ones that have been started are in a heap by their
+#  first items, and since the heads are in order, another is started only when
+#  its head is needed.
+
+
+type _Entry = (T.Any; int; T.Any; T.Iterator[T.Any])
+
+
+def _entry(key: T.Any -> T.Any, i: int, it: T.Iterator[T.Any]) -> T.Tuple[_Entry, ...] =
+    """List number i, by its next item, if it has one."""
+    tuple((key(x), i, x, it) for x in it$[:1])
+
+
+def _started(heap: H.Heap[_Entry], waiting: _Head, others: T.Iterator[_Entry], with_equals: bool) -> (H.Heap[_Entry]; _Head):
+    """Adds the lists to the heap that could have the next item, given the first one that isn't in it."""
+    match waiting:
+        case (entry,) if (
+            H.null(heap)
+            or entry[0] < H.minimum(heap)[0]
+            or with_equals and entry[0] == H.minimum(heap)[0]
+        ):
+            return _started(H.insert(entry, heap), _head(others), others, with_equals)
+        case _:
+            return (heap, waiting)
+
+
+def _popped(heap: H.Heap[_Entry], done: T.Tuple[_Entry, ...], with_equals: bool) -> (T.Tuple[_Entry, ...]; H.Heap[_Entry]) =
+    """Takes out the entry with the first item, and any whose items are equal to it."""
+    (
+        (done, heap) if H.null(heap) or done and not (with_equals and H.minimum(heap)[0] == done[0][0])
+        else _popped(H.deleteMin(heap), (*done, H.minimum(heap)), with_equals)
+    )
+
+
+def _all_by(cmp: _Cmp, with_equals: bool, xss: T.Any$[]$[]) -> T.Any$[]:
+    """The merge, or if with_equals the union, of the lists."""
+    key: T.Any = _key_of(cmp)
+    others = (entry for i, xs in enumerate(xss) for entry in _entry(key, i, iter(xs)))
+
+    # (as in _combine, the lists that gave the last item only go on when the
+    #  next is asked for)
+    def step(state: T.Any) -> T.Any:
+        old, last, was_waiting = state
+        resumed = reduce(
+            (h, entry) => H.insert(entry, h),
+            (entry for (_, i, _, it) in last for entry in _entry(key, i, it)),
+            old,
+        )
+        heap, waiting = _started(resumed, _head(others) if was_waiting is None else was_waiting, others, with_equals)
+        taken, rest = _popped(heap, (), with_equals)
+        return (taken[0][2], (rest, taken, waiting)) if taken else None
+
+    return _once(unfold(step, (H.fromList(()), (), None)))
+
+
+def mergeAllBy[A](cmp: (A, A) -> Ordering, xss: A$[]$[]) -> A$[] =
+    """
+    mergeAllBy :: (a -> a -> Ordering) -> [[a]] -> [a]
+    """
+    _all_by(cmp, False, xss)
+
+
+def mergeAll[A](xss: A$[]$[]) -> A$[] =
+    """
+    mergeAll :: Ord a => [[a]] -> [a]
+    -- merges any number of lists, even infinitely many, if their first items
+    --  are in order too
+    """
+    mergeAllBy(_compare, xss)
+
+
+def unionAllBy[A](cmp: (A, A) -> Ordering, xss: A$[]$[]) -> A$[] =
+    """
+    unionAllBy :: (a -> a -> Ordering) -> [[a]] -> [a]
+    """
+    _all_by(cmp, True, xss)
+
+
+def unionAll[A](xss: A$[]$[]) -> A$[] =
+    """
+    unionAll :: Ord a => [[a]] -> [a]
+    -- the union of any number of lists whose first items are in order
+    """
+    unionAllBy(_compare, xss)
+
+
+# Sorting (sort, sortBy, and sortOn are Data.List's):
+
+
+def sortOn_[A](func: A -> T.Any, xs: A$[]) -> A[] =
+    """
+    sortOn' :: Ord b => (a -> b) -> [a] -> [a]
+    """
+    sortOn(func, xs)
+
+
+def nubBy[A](pred: (A, A) -> bool, xs: A$[]) -> A$[]:
+    """
+    nubBy :: (a -> a -> Bool) -> [a] -> [a]
+    -- leaves out each item that, with the last one kept, doesn't satisfy pred
+    """
+    items = iter(xs)
+
+    def step(last: _Head) -> T.Any =
+        kept = _head(x for x in items if not last or pred(last[0], x))
+        (kept[0], kept) if kept else None
+
+    return _once(unfold(step, ()))
+
+
+def nub[A](xs: A$[]) -> A$[] =
+    """
+    nub :: Ord a => [a] -> [a]
+    -- leaves out duplicates, in linear time, and anything out of order
+    """
+    nubBy((<), xs)
+
+
+def nubSortBy[A](cmp: (A, A) -> Ordering, xs: A$[]) -> T.List[A] =
+    """
+    nubSortBy :: (a -> a -> Ordering) -> [a] -> [a]
+    """
+    list(nubBy((x, y) => cmp(x, y) == lt, sorted(xs, key=_key_of(cmp))))
+
+
+def nubSort[A](xs: A$[]) -> T.List[A] =
+    """
+    nubSort :: Ord a => [a] -> [a]
+    -- sorts, leaving out duplicates
+    """
+    nubSortBy(_compare, xs)
+
+
+def nubSortOn[A](func: A -> T.Any, xs: A$[]) -> T.List[A] =
+    """
+    nubSortOn :: Ord b => (a -> b) -> [a] -> [a]
+    """
+    nubSortBy((x, y) => compare(func(x), func(y)), xs)
+
+
+nubSortOn_ = nubSortOn
+
+
+# Folds:
+
+
+def _pairs(plus: (T.Any, T.Any) -> T.Any, xs: T.Any$[]) -> T.List[T.Any] =
+    [plus(*pair) if len(pair) == 2 else pair[0] for pair in groupsof(2, xs)]
+
+
+case def foldt_:
+    """
+    foldt' :: (a -> a -> a) -> a -> [a] -> a
+    -- folds a list as a balanced tree
+    """
+    type(plus: (T.Any, T.Any) -> T.Any, zero: T.Any, xs: T.Any$[]) -> T.Any
+    case(_, zero, []) = zero
+    case(_, _, [x]) = x
+    case(plus, zero, xs) = foldt_(plus, zero, _pairs(plus, xs))
+
+
+#: foldt :: (a -> a -> a) -> a -> [a] -> a
+#: -- Haskell's goes on forever with an infinite list, giving items as it goes;
+#: --  here the list has to end, so it's foldt'
+foldt = foldt_
+
+
+__all__ = [
+    "memberBy",
+    "member",
+    "hasBy",
+    "has",
+    "isSortedBy",
+    "isSorted",
+    "unionBy",
+    "union",
+    "mergeBy",
+    "merge",
+    "isectBy",
+    "isect",
+    "minusBy",
+    "minus",
+    "minusBy_",
+    "minus_",
+    "xunionBy",
+    "xunion",
+    "subsetBy",
+    "subset",
+    "insertBagBy",
+    "insertBag",
+    "insertSetBy",
+    "insertSet",
+    "mergeAllBy",
+    "mergeAll",
+    "unionAllBy",
+    "unionAll",
+    "sortOn_",
+    "nubBy",
+    "nub",
+    "nubSortBy",
+    "nubSort",
+    "nubSortOn",
+    "nubSortOn_",
+    "foldt_",
+    "foldt",
+    "sort",
+    "sortBy",
+    "sortOn",
+]

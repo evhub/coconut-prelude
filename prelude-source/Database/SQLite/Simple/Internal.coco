@@ -1,0 +1,33 @@
+"""
+Database.SQLite.Simple.Internal: connections, which wrap those of Python's
+sqlite3 module.
+"""
+
+import typing as T
+import sqlite3 as _sqlite3
+
+from prelude.Data.IORef import IORef
+
+
+#: data SQLError = SQLError { sqlError :: Error, sqlErrorDetails :: Text, sqlErrorContext :: Text }
+#: -- (sqlite3's own exceptions, such as IntegrityError and OperationalError,
+#: --  which have a sqlite_errorname from Python 3.11 on)
+SQLError = _sqlite3.Error
+
+
+data Connection(
+    connectionHandle: _sqlite3.Connection,
+    connectionTempNameCounter: IORef[int],
+    connectionFunctions: IORef[T.Any],
+):
+    """
+    data Connection
+    -- connectionHandle is the sqlite3.Connection
+    """
+    def __repr__(self) -> str = "<Connection>"
+
+
+__all__ = [
+    "SQLError",
+    "Connection",
+]

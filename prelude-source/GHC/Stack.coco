@@ -15,9 +15,10 @@ import re as _re
 import sys as _sys
 import types as _types
 
-from prelude.base.types import ErrorCall
+from prelude.base.types import ErrorCall, Just, Maybe, nothing
 from prelude.base.io import IO
 from prelude.base.masking import _unwind
+from prelude.util import _is_library
 
 
 data SrcLoc(srcLocModule: str, srcLocFile: str, srcLocStartLine: int):
@@ -76,6 +77,24 @@ def _stack_from(innermost: _types.FrameType) -> CallStack =
         for callee, caller in zip(frames, frames[1:])
     )) where:
         frames = _frames(innermost)
+
+
+def _called_from(inside: str) -> Maybe[SrcLoc]:
+    """
+    Where the modules whose names start with inside were called from, if
+    that's not in the prelude (which it is if the function that called them
+    was optimized away as a tail call).
+    """
+    frame = next(
+        (
+            f for f in unfold(_unwind, _sys._getframe(1))
+            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith(inside)
+        ),
+        None,
+    )
+    return nothing if frame is None or _is_library(frame.f_globals.get("__name__", "")) else (
+        Just(_location(frame, frame.f_lineno))
+    )
 
 
 def callStack() -> CallStack:

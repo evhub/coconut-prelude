@@ -1,0 +1,78 @@
+"""
+Runs commands that check something, trying each again a few times if it
+fails, and keeps their results in a database, to say what has changed since
+the last time:
+
+    python -m prelude.examples.checks checks.db "ping -c 1 localhost" "test -e /tmp"
+
+It logs to stderr as it goes (a LoggingT over IO), and the results are rows
+of the Check type.
+"""
+
+import typing as T
+import sys
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <>, operator >>>, operator >>>=
+from prelude.base.classes import liftIO
+from prelude.Control.Monad.Logger import LoggingT, logInfo, logWarn, runStderrLoggingT
+from prelude.Control.Retry import exponentialBackoff, limitRetries, retrying
+from prelude.Data.Maybe import listToMaybe
+from prelude.Data.Time import UTCTime, getCurrentTime
+from prelude.Database.SQLite.Simple import Connection, execute, execute_, query, withConnection
+from prelude.System.Exit import ExitSuccess
+from prelude.System.Process.Typed import readProcessInterleaved, shell
+
+
+data Check(command: str, passed: bool, output: str, at: UTCTime)
+
+
+#: three more times, after 50ms, 100ms, and 200ms
+policy = exponentialBackoff(50_000) <> limitRetries(3)
+
+
+def create(conn: Connection) -> IO[Unit] = execute_(conn, """
+    CREATE TABLE IF NOT EXISTS checks (command TEXT, passed INTEGER, output TEXT, at TEXT)
+""")
+
+
+def latest(conn: Connection, command: str) -> IO[Maybe[Check]] =
+    query(Check, conn, "SELECT * FROM checks WHERE command = ? ORDER BY at DESC LIMIT 1", (command,)) |> fmap$(
+        listToMaybe
+    )
+
+
+@do
+async def attempt(command: str) -> LoggingT[IO, Check]:
+    code, output = await liftIO(readProcessInterleaved(shell(command)))
+    at = await liftIO(getCurrentTime)
+    await (pure(()) if code == ExitSuccess() else logWarn(f"{command}: {show(code)}"))
+    return pure(Check(command, code == ExitSuccess(), output.decode(errors="replace"), at))
+
+
+@do
+async def check(conn: Connection, command: str) -> LoggingT[IO, str]:
+    """Runs a command, and describes how it went."""
+    before = await liftIO(latest(conn, command))
+    now: Check = await retrying(policy, (_, result) => pure(not result.passed), _ => attempt(command))
+    await liftIO(execute(conn, "INSERT INTO checks VALUES (?, ?, ?, ?)", now))
+    await logInfo(f"{command}: done")
+    return pure(f"{'ok  ' if now.passed else 'FAIL'} {command}{changed(before, now)}")
+
+
+case def changed:
+    type(before: Maybe[Check], now: Check) -> str
+    case(Just(before), now if before.passed != now.passed) = (
+        f" ({'fixed' if now.passed else 'broken'} since {show(before.at)})"
+    )
+    case(_, _) = ""
+
+
+def main(path: str, commands: T.List[str]) -> IO[Unit] =
+    withConnection(path, conn => create(conn) >>> runStderrLoggingT(mapM(check$(conn), commands))) >>>= mapM_$(
+        putStrLn
+    )
+
+
+if __name__ == "__main__":
+    unIO(main(sys.argv[1], sys.argv[2:]))

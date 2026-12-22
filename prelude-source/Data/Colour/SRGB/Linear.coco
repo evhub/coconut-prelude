@@ -1,0 +1,27 @@
+"""
+Data.Colour.SRGB.Linear: colours as amounts of light in sRGB's red, green, and
+blue. (Data.Colour.SRGB has the numbers that are used for screens.)
+"""
+
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.RGBSpace import RGB
+
+
+def rgb(r: float, g: float, b: float) -> Colour =
+    """
+    rgb :: a -> a -> a -> Colour a
+    """
+    Colour(r, g, b)
+
+
+def toRGB(c: Colour) -> RGB[float] =
+    """
+    toRGB :: Colour a -> RGB a
+    """
+    RGB(c.red, c.green, c.blue)
+
+
+__all__ = [
+    "rgb",
+    "toRGB",
+]

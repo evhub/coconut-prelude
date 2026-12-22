@@ -1,0 +1,153 @@
+"""
+Control.Concurrent.STM.TMChan (the stm-chans package): channels that can be closed,
+so that whoever reads one can tell that there's nothing more to come:
+reading gives Nothing once it's closed and everything in it has been read.
+
+The functions that try, instead of waiting, give Nothing in that case, and
+Just(Nothing()) if it's only empty for now.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit
+from prelude.Control.Concurrent.STM.TMQueue import _nothing_if_closed, _retry_unless_closed, _unless_closed
+from prelude.Control.Concurrent.STM.TChan import (
+    TChan,
+    newTChan,
+    newTChanIO,
+    writeTChan,
+    tryReadTChan,
+    tryPeekTChan,
+    unGetTChan,
+    isEmptyTChan,
+    dupTChan,
+    newBroadcastTChan,
+    newBroadcastTChanIO,
+)
+from prelude.Control.Monad.STM import STM, TVar, newTVar, readTVar, readTVarIO, writeTVar
+
+
+data TMChan[A](chan: TChan, closed: TVar):
+    """
+    data TMChan a
+    """
+    def __repr__(self) -> str = "<TMChan>"
+
+
+#: newTMChan :: STM (TMChan a)
+newTMChan: STM[TMChan[T.Any]] = newTChan `bind` (q => newTVar(False) |> fmap$(TMChan$(q)))
+
+#: newTMChanIO :: IO (TMChan a)
+newTMChanIO: IO[TMChan[T.Any]] = newTChanIO |> fmap$(q => TMChan(q, TVar(False)))
+
+
+#: newBroadcastTMChan :: STM (TMChan a)
+#: -- write-only: only its duplicates (dupTMChan) can be read
+newBroadcastTMChan: STM[TMChan[T.Any]] = newBroadcastTChan `bind` (q => newTVar(False) |> fmap$(TMChan$(q)))
+
+#: newBroadcastTMChanIO :: IO (TMChan a)
+newBroadcastTMChanIO: IO[TMChan[T.Any]] = newBroadcastTChanIO |> fmap$(q => TMChan(q, TVar(False)))
+
+
+def dupTMChan[A](chan: TMChan[A]) -> STM[TMChan[A]] =
+    """
+    dupTMChan :: TMChan a -> STM (TMChan a)
+    -- a new reader of what's written from now on, which closes along with it
+    """
+    dupTChan(chan.chan) |> fmap$(TMChan$(?, chan.closed))
+
+
+def readTMChan[A](chan: TMChan[A]) -> STM[Maybe[A]] =
+    """
+    readTMChan :: TMChan a -> STM (Maybe a)
+    -- waits for an item, or for the channel to be closed
+    """
+    _retry_unless_closed(chan.closed, tryReadTChan(chan.chan))
+
+
+def peekTMChan[A](chan: TMChan[A]) -> STM[Maybe[A]] =
+    """
+    peekTMChan :: TMChan a -> STM (Maybe a)
+    """
+    _retry_unless_closed(chan.closed, tryPeekTChan(chan.chan))
+
+
+def tryReadTMChan[A](chan: TMChan[A]) -> STM[Maybe[Maybe[A]]] =
+    """
+    tryReadTMChan :: TMChan a -> STM (Maybe (Maybe a))
+    """
+    _nothing_if_closed(chan.closed, tryReadTChan(chan.chan))
+
+
+def tryPeekTMChan[A](chan: TMChan[A]) -> STM[Maybe[Maybe[A]]] =
+    """
+    tryPeekTMChan :: TMChan a -> STM (Maybe (Maybe a))
+    """
+    _nothing_if_closed(chan.closed, tryPeekTChan(chan.chan))
+
+
+def writeTMChan[A](chan: TMChan[A], x: A) -> STM[Unit] =
+    """
+    writeTMChan :: TMChan a -> a -> STM ()
+    -- (writing to one that's closed does nothing)
+    """
+    _unless_closed(chan.closed, (), writeTChan(chan.chan, x))
+
+
+def unGetTMChan[A](chan: TMChan[A], x: A) -> STM[Unit] =
+    """
+    unGetTMChan :: TMChan a -> a -> STM ()
+    -- puts an item back at the front
+    """
+    _unless_closed(chan.closed, (), unGetTChan(chan.chan, x))
+
+
+def closeTMChan(chan: TMChan[T.Any]) -> STM[Unit] =
+    """
+    closeTMChan :: TMChan a -> STM ()
+    -- what's already in it can still be read
+    """
+    writeTVar(chan.closed, True)
+
+
+def isClosedTMChan(chan: TMChan[T.Any]) -> STM[bool] =
+    """
+    isClosedTMChan :: TMChan a -> STM Bool
+    """
+    readTVar(chan.closed)
+
+
+def isClosedTMChanIO(chan: TMChan[T.Any]) -> IO[bool] =
+    """
+    isClosedTMChanIO :: TMChan a -> IO Bool
+    """
+    readTVarIO(chan.closed)
+
+
+def isEmptyTMChan(chan: TMChan[T.Any]) -> STM[bool] =
+    """
+    isEmptyTMChan :: TMChan a -> STM Bool
+    """
+    isEmptyTChan(chan.chan)
+
+
+__all__ = [
+    "TMChan",
+    "newTMChan",
+    "newTMChanIO",
+    "newBroadcastTMChan",
+    "newBroadcastTMChanIO",
+    "dupTMChan",
+    "readTMChan",
+    "peekTMChan",
+    "tryReadTMChan",
+    "tryPeekTMChan",
+    "writeTMChan",
+    "unGetTMChan",
+    "closeTMChan",
+    "isClosedTMChan",
+    "isClosedTMChanIO",
+    "isEmptyTMChan",
+]

@@ -12,41 +12,23 @@ as in (() => int("x")) `shouldThrow` ValueError.
 """
 
 import typing as T
-import sys as _sys
 
 from prelude.base.classes import bind, pure
 from prelude.base.foldable import toList
 from prelude.base.io import IO
-from prelude.base.types import Maybe, Just, Unit, Left, ErrorCall, nothing
-from prelude.base.masking import _unwind
+from prelude.base.types import Maybe, Unit, Left, ErrorCall, nothing
 from prelude.Control.Exception import try_
 from prelude.Data.List import isPrefixOf, isSuffixOf, isInfixOf, deleteFirstsBy
-from prelude.GHC.Stack import SrcLoc, _is_runtime, _location
+from prelude.GHC.Stack import SrcLoc, _called_from
 from prelude.Test.HUnit import HUnitFailure, Reason, ExpectedButGot, _raise, _shown
 
 
 type Expectation = IO[Unit]
 
 
-def _call_site() -> Maybe[SrcLoc]:
-    """
-    Where Test.Hspec (or the like) was called from, if that's not in the prelude (which it
-    is if the function that called it was optimized away as a tail call).
-    """
-    frame = next(
-        (
-            f for f in unfold(_unwind, _sys._getframe(1))
-            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith("prelude.Test.")
-        ),
-        None,
-    )
-    return nothing if frame is None or _is_library(frame.f_globals.get("__name__", "")) else (
-        Just(_location(frame, frame.f_lineno))
-    )
-
-
-def _is_library(module: str) -> bool =
-    module.startswith("prelude.") and not module.startswith("prelude.tests.")
+def _call_site() -> Maybe[SrcLoc] =
+    """Where Test.Hspec (or the like) was called from."""
+    _called_from("prelude.Test.")
 
 
 def _failure(msg: str, location: Maybe[SrcLoc]) -> IO[T.Any] = IO(() => _raise(HUnitFailure(Reason(msg), location)))

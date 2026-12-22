@@ -1,0 +1,12 @@
+"""
+Control.Monad.Logger.CallStack: Control.Monad.Logger, whose functions already
+say where they were called from. (In Haskell, those there are Template
+Haskell, and these are functions.)
+"""
+
+from prelude.Control.Monad.Logger import *  # type: ignore  # NOQA (re-exported)
+import prelude.Control.Monad.Logger as _Logger
+
+
+__all__ = []
+__all__.extend(_Logger.__all__)  # NOQA (re-exported; pyright reads this form)

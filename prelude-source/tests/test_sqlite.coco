@@ -1,0 +1,306 @@
+"""Tests for Database.SQLite.Simple."""
+
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, Left, Maybe, Right, Unit, bind, do, liftA2, nothing, pure, seqM, unIO, alt, \fmap
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import mapM_
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Monoid import Sum
+from prelude.Data.Time import Day, UTCTime, fromGregorian, secondsToDiffTime
+from prelude.Database.SQLite.Simple import (
+    Connection, ConversionFailed, FormatError, NamedParam, Only, ResultError, SQLBlob, SQLData, SQLError, SQLFloat,
+    SQLInteger, SQLNull, SQLText, bindNamed, bindParams, changes, close, columnCount, columnName, execute, execute_,
+    executeMany, executeNamed, field, fold, fold_, foldNamed, lastInsertRowId, nextRow, \open, query, query_,
+    queryNamed, queryWith_, reset, setTrace, totalChanges, withBind, withConnection, withExclusiveTransaction,
+    withImmediateTransaction, withSavepoint, withStatement, withTransaction,
+)
+from prelude.Database.SQLite.Simple.FromField import Field, fromField, returnError
+from prelude.Database.SQLite.Simple.FromRow import RowParser, numFieldsRemaining
+from prelude.Database.SQLite.Simple.Function import createFunction, deleteFunction
+from prelude.Database.SQLite.Simple.Ok import Errors, ManyErrors, Ok
+from prelude.Database.SQLite.Simple.Time import parseDay, parseUTCTime
+from prelude.Database.SQLite.Simple.ToField import toField
+from prelude.Database.SQLite.Simple.ToRow import toRow
+from prelude.tests.helpers import raised
+
+
+union Role:
+    data Admin()
+    data Member()
+
+
+data User(name: str, age: int, email: Maybe[str])
+data Address(street: str, city: str)
+data Home(user: User, address: Maybe[Address])
+
+type Pair = (int; str)
+type Mixed = int | str
+type Binary = int | bytes
+
+
+data Color(red: int, green: int, blue: int):
+    """Stored as #rrggbb."""
+    def __toSQLData__(self) -> SQLData = SQLText(f"#{self.red:02x}{self.green:02x}{self.blue:02x}")
+
+    @staticmethod
+    def __fromField__(f: Field) -> T.Any:
+        match f.result:
+            case SQLText(text) if len(text) == 7:
+                return Ok(Color(*[int(text[i : i + 2], 16) for i in (1, 3, 5)]))
+            case _:
+                return returnError(ConversionFailed, f, "not a color", Color)
+
+
+data Backwards(first: str, second: str):
+    @staticmethod
+    def __fromRow__() -> RowParser[T.Any] = liftA2(
+        (def (b: T.Any, a: T.Any) => Backwards(a, b)), field(str), field(str)
+    )
+
+    def __toRow__(self) -> T.List[SQLData] = [toField(self.second), toField(self.first)]
+
+
+def with_db(action: Connection -> IO[T.Any]) -> T.Any = unIO(withConnection(":memory:", action))
+
+
+def one(tp: T.Any, sql: str, *params: T.Any) -> T.Any =
+    """The first row of a query without tables."""
+    with_db(conn => query(tp, conn, sql, params))[0]
+
+
+def test_users() -> None:
+    @do
+    async def go(conn: Connection) -> IO[T.Any]:
+        await execute_(conn, "CREATE TABLE users (name TEXT, age INTEGER, email TEXT)")
+        await execute(conn, "INSERT INTO users VALUES (?, ?, ?)", User("Ada", 36, nothing))
+        await executeMany(conn, "INSERT INTO users VALUES (?, ?, ?)", [User("Bo", 7, Just("bo@x")), ("Cy", 41, None)])
+        adults = await query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))
+        n = await query_(int, conn, "SELECT count(*) FROM users")
+        named = await queryNamed(str, conn, "SELECT name FROM users WHERE age = :age", {":age": 7})
+        await executeNamed(conn, "DELETE FROM users WHERE name = @name", [NamedParam("@name", "Bo")])
+        return liftA2((*xs) => (adults, n, named, *xs), changes(conn), totalChanges(conn))
+
+    assert with_db(go) == ([User("Ada", 36, nothing), User("Cy", 41, nothing)], [3], ["Bo"], 1, 4)
+
+
+def test_fields() -> None:
+    noon = UTCTime(fromGregorian(2020, 1, 2), secondsToDiffTime(12 * 60 * 60))
+    values: T.List[(T.Any; T.Any)] = [
+        (int, 5), (float, 2.5), (str, "it's"), (bytes, b"\0x"), (bool, True), (Maybe[int], nothing), (Maybe[int], Just(3)),
+        (Day, fromGregorian(1999, 12, 31)), (UTCTime, noon), (Sum[int], Sum(3)), (Role, Admin()), (Color, Color(1, 2, 255)),
+        (Only[str], Only("x")), (SQLData, SQLFloat(1.5)), (SQLData, SQLNull()), (T.Optional[str], None), (Mixed, "x"),
+    ]
+    assert [one(tp, "SELECT ?", x) for tp, x in values] == [x for _, x in values]
+    assert one(T.Any, "SELECT 1, 'a', NULL, x'00', 1.5") == (1, "a", None, b"\0", 1.5)
+    assert one(float, "SELECT 2") == 2.0
+    assert [toField(x) for x in (Just("a"), nothing, True, Color(0, 0, 0), SQLBlob(b""))] == [
+        SQLText("a"), SQLNull(), SQLInteger(1), SQLText("#000000"), SQLBlob(b""),
+    ]
+    assert raised(() => toField([1])) `isinstance` TypeError and raised(() => toRow("abc")) `isinstance` TypeError
+    assert raised(() => fromField(complex)) `isinstance` TypeError
+
+
+def test_times() -> None:
+    texts = ["2020-01-02 03:04:05", "2020-01-02T03:04:05Z", "2020-01-02 05:04:05+02:00", "2020-01-02 03:04:05.000"]
+    assert len({repr(parseUTCTime(text)) for text in texts}) == 1
+    assert parseUTCTime("2020-01-02 03:04") `isinstance` Right
+    assert parseUTCTime("yesterday") `isinstance` Left and parseDay("2020-13-01") `isinstance` Left
+    # as SQLite's own functions see them
+    assert one(Day, "SELECT date(?, '+1 day')", parseUTCTime(texts[0]).x) == fromGregorian(2020, 1, 3)
+    assert one(UTCTime, "SELECT datetime('2020-01-02', '+1 hour')") == parseUTCTime("2020-01-02 01:00:00").x
+
+
+def test_rows_of_rows() -> None:
+    sql = "SELECT 'Ada', 36, NULL, 'Main St', 'York' UNION ALL SELECT 'Bo', 7, 'bo@x', NULL, NULL ORDER BY 1"
+    ada, bo = User("Ada", 36, nothing), User("Bo", 7, Just("bo@x"))
+    assert with_db(conn => query_(Home, conn, sql)) == [Home(ada, Just(Address("Main St", "York"))), Home(bo, nothing)]
+    assert one(Pair, "SELECT ?, ?", (1, "a")) == (1, "a")
+    assert toRow((ada, (1, "x"), Just(2))) == [
+        SQLText("Ada"), SQLInteger(36), SQLNull(), SQLInteger(1), SQLText("x"), SQLInteger(2),
+    ]
+    assert one(T.List[int], "SELECT 1, 2, 3") == [1, 2, 3] and one(T.Tuple[int, ...], "SELECT 1, 2") == (1, 2)
+    assert one(Backwards, "SELECT ?, ?", Backwards("a", "b")) == Backwards("a", "b")
+
+
+def test_row_parsers() -> None:
+    either_way = fmap(str, field(int)) `alt` field(str)
+    assert with_db(conn => queryWith_(liftA2((,), either_way, either_way), conn, "SELECT 1, 'a'")) == [("1", "a")]
+    counting: RowParser = field(str) `bind` (name => numFieldsRemaining `bind` (n => (
+        fmap(xs => (name, n, xs), field(int)) if n == 1 else pure((name, n, 0))
+    )))
+    assert with_db(conn => queryWith_(counting, conn, "SELECT 'x', 5")) == [("x", 1, 5)]
+
+
+def test_conversion_errors() -> None:
+    def error(tp: T.Any, sql: str) -> T.Any = raised(() => one(tp, sql))
+
+    exc = error(int, "SELECT 'x'")
+    assert exc `isinstance` ConversionFailed and exc `isinstance` ResultError
+    assert (exc.errSQLType, exc.errHaskellType, exc.errMessage) == ("TEXT", "int", "need an int")
+    assert "2 values" in str(error(int, "SELECT 1, 2")) and "at least 3 slots" in str(error(User, "SELECT 'a', 1"))
+    assert "bool must be 0 or 1" in str(error(bool, "SELECT 2")) and "not a color" in str(error(Color, "SELECT 'x'"))
+    assert error(int, "SELECT NULL") `isinstance` ConversionFailed
+    assert error(Binary, "SELECT 'x'") `isinstance` ManyErrors
+    assert "not a Role: Guest" in str(error(Role, "SELECT 'Guest'"))
+
+
+def test_ok() -> None:
+    bad: T.Any = Errors([ValueError("a")])
+    assert (bad `alt` Ok(1)) == Ok(1) == (Ok(1) `alt` bad) and len((bad `alt` bad).errors) == 2
+    assert bad == Errors([]) != Ok(1) and (Ok(1) `bind` (x => pure(x + 1))) == Ok(2) == fmap((.+1), Ok(1))
+
+
+def test_parameters() -> None:
+    def problem(thunk: () -> T.Any) -> str:
+        exc = raised(thunk)
+        assert exc `isinstance` FormatError
+        return str(exc)
+
+    assert "contains 2 params, but 1 arguments given" in problem(() => one(int, "SELECT ? + ?", 1))
+    assert "Only unnamed '?' query parameters are accepted, ':x' given" in problem(() => one(int, "SELECT :x", 1))
+    named = (sql, params) => with_db(conn => queryNamed(int, conn, sql, params))
+    assert "Unknown named parameter ':y'" in problem(() => named("SELECT :x", {":y": 1}))
+    assert "contains 1 params, but 2" in problem(() => named("SELECT :x + :x", {":x": 1, ":y": 1}))
+    assert named("SELECT :x + :x + $y", {":x": 1, "$y": 5}) == [7]
+    # these aren't parameters
+    tricky = """SELECT '?', "a?", [b?], /* ? */ ? -- ?\n FROM (SELECT 1 AS "a?", 2 AS [b?])"""
+    assert one(T.Any, tricky, "it''s ?") == ("?", 1, 2, "it''s ?")
+
+
+def numbers(conn: Connection) -> IO[T.List[int]] = query_(int, conn, "SELECT n FROM t ORDER BY n")
+
+
+def with_table(action: Connection -> IO[T.Any]) -> T.Any =
+    with_db(conn => execute_(conn, "CREATE TABLE t (n INTEGER PRIMARY KEY)") `seqM` action(conn))
+
+
+def insert(conn: Connection, *ns: int) -> IO[Unit] = mapM_(n => execute(conn, "INSERT INTO t VALUES (?)", (n,)), ns)
+
+
+@pytest.mark.parametrize(
+    "transaction", [withTransaction, withImmediateTransaction, withExclusiveTransaction, withSavepoint],
+)
+def test_transactions(transaction: T.Any) -> None:
+    @do
+    async def go(conn: Connection) -> IO[T.Any]:
+        await insert(conn, 1)
+        await transaction(conn, insert(conn, 2, 3))
+        await IO(() => raised(() => unIO(transaction(conn, insert(conn, 4) `seqM` throwIO(KeyError("no"))))))
+        exc: T.Any = await IO(() => raised(() => unIO(transaction(conn, insert(conn, 5, 1)))))
+        assert exc `isinstance` SQLError and not conn.connectionHandle.in_transaction
+        return numbers(conn)
+
+    assert with_table(go) == [1, 2, 3]
+
+
+def test_savepoints_nest() -> None:
+    @do
+    async def go(conn: Connection) -> IO[T.Any]:
+        failing = withSavepoint(conn, insert(conn, 2) `seqM` throwIO(KeyError("no")))
+        await withTransaction(conn, (
+            insert(conn, 1) `seqM` IO(() => raised(() => unIO(failing))) `seqM` withSavepoint(conn, insert(conn, 3))
+        ))
+        return numbers(conn)
+
+    assert with_table(go) == [1, 3]
+
+
+def test_what_already_rolled_back() -> None:
+    # the error that's raised is the one that ended the transaction, and not one about there being none
+    exc = raised(() => with_table(conn => withTransaction(conn, (
+        insert(conn, 1) `seqM` execute_(conn, "INSERT OR ROLLBACK INTO t VALUES (1)")
+    ))))
+    assert exc `isinstance` SQLError and "UNIQUE" in str(exc)
+
+
+def test_folds() -> None:
+    @do
+    async def go(conn: Connection) -> IO[T.Any]:
+        await withTransaction(conn, executeMany(conn, "INSERT INTO t VALUES (?)", ((n,) for n in range(5000))))
+        total = await fold_(int, conn, "SELECT n FROM t", 0, (acc, n) => pure(acc + n))
+        some = await fold(int, conn, "SELECT n FROM t WHERE n < ?", (3,), [], (acc, n) => pure([*acc, n]))
+        named = await foldNamed(int, conn, "SELECT n FROM t WHERE n < :m", {":m": 3}, 0, (acc, n) => pure(acc + n))
+        return pure((total, some, named))
+
+    assert with_table(go) == (sum(range(5000)), [0, 1, 2], 3)
+
+
+def test_statements() -> None:
+    @do
+    async def go(conn: Connection) -> IO[T.Any]:
+        await insert(conn, 1, 2, 3)
+
+        @do
+        async def using(stmt) -> IO[T.Any]:
+            await bindParams(stmt, (1,))
+            rows = [await nextRow(int, stmt), await nextRow(int, stmt), await nextRow(int, stmt)]
+            await reset(stmt)
+            again = await nextRow(int, stmt)
+            other = await withBind(stmt, (2,), nextRow(int, stmt))
+            shape = (await columnCount(stmt), await columnName(stmt, 0))
+            return pure((rows, again, other, shape))
+
+        first = await withStatement(conn, "SELECT n AS num FROM t WHERE n > ? ORDER BY n", using)
+        named = await withStatement(conn, "SELECT :x", s => bindNamed(s, {":x": 5}) `seqM` nextRow(int, s))
+        return pure((first, named))
+
+    first, named = with_table(go)
+    assert first == ([Just(2), Just(3), nothing], Just(2), Just(3), (1, "num")) and named == Just(5)
+    unbound = raised(() => with_db(conn => withStatement(conn, "SELECT ?", s => nextRow(int, s))))
+    assert unbound `isinstance` FormatError
+    assert (
+        raised(() => with_db(conn => withStatement(conn, "SELECT 1", s => columnName(s, 1)))) `isinstance` IndexError
+    )
+
+
+def test_functions() -> None:
+    def shout(text: str, times: int) -> str = text.upper() + "!" * times
+    def maybe_next(n: Maybe[int]) -> Maybe[int] = fmap((.+1), n)
+    def longest(*texts: str) -> str = max(texts, key=len)
+
+    @do
+    async def go(conn: Connection) -> IO[T.Any]:
+        calls = await newIORef(0)
+
+        def counted(x: int) -> IO[int] = modifyIORef(calls, (.+1)) `seqM` pure(x)
+
+        created = [
+            await createFunction(conn, "shout", shout, deterministic=True),
+            await createFunction(conn, "maybe_next", maybe_next),
+            await createFunction(conn, "longest", longest),
+            await createFunction(conn, "counted", counted),
+        ]
+        assert created == [Right(())] * 4
+        found = await query_(T.Any, conn, """
+            SELECT shout('hi', 2), maybe_next(1), maybe_next(NULL), longest('a', 'bcd', 'ef'), counted(7), shout(1, 2)
+        """)
+        deleted = await deleteFunction(conn, "shout")
+        assert deleted == Right(())
+        exc: T.Any = await IO(() => raised(() => unIO(query_(T.Any, conn, "SELECT shout('hi', 2)"))))
+        assert exc `isinstance` SQLError
+        return readIORef(calls) |> fmap$(n => (found, n))
+
+    assert with_db(go) == ([("HI!!", 2, None, "bcd", 7, None)], 1)
+
+
+def test_the_rest(tmp_path: T.Any) -> None:
+    path = str(tmp_path / "x.db")
+
+    @do
+    async def go() -> IO[T.Any]:
+        conn = await open(path)
+        seen = await newIORef([])
+        await setTrace(conn, Just(sql => modifyIORef(seen, (. + [sql]))))
+        await execute_(conn, "CREATE TABLE t (n INTEGER PRIMARY KEY)")
+        await setTrace(conn, nothing)
+        await insert(conn, 41, 42)
+        last = await lastInsertRowId(conn)
+        await close(conn)
+        return readIORef(seen) |> fmap$(sqls => (last, sqls))
+
+    assert unIO(go()) == (42, ["CREATE TABLE t (n INTEGER PRIMARY KEY)"])
+    assert unIO(withConnection(path, numbers)) == [41, 42]
+    assert raised(() => with_db(conn => execute_(conn, "SELEC 1"))) `isinstance` SQLError

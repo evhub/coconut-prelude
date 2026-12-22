@@ -1,0 +1,96 @@
+"""
+Data.Colour.SRGB: colours as the numbers that screens, files, and most other
+libraries use.
+"""
+
+import typing as T
+import re as _re
+
+from prelude.base.classes import \fmap
+from prelude.base.types import error
+from prelude.Data.Colour import Colour
+from prelude.Data.Colour.RGBSpace import RGB
+from prelude.Data.Colour.SRGB.Linear import toRGB
+
+
+def _transfer(light: float) -> float =
+    1.0 if light == 1 else 12.92 * light if light <= 0.0031308 else 1.055 * light ** (1 / 2.4) - 0.055
+
+
+def _from_transfer(x: float) -> float = 1.0 if x == 1 else x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+
+
+def sRGB(r: float, g: float, b: float) -> Colour =
+    """
+    sRGB :: b -> b -> b -> Colour b
+    -- from numbers from 0 to 1
+    """
+    Colour(_from_transfer(r), _from_transfer(g), _from_transfer(b))
+
+
+def toSRGB(c: Colour) -> RGB[float] =
+    """
+    toSRGB :: Colour b -> RGB b
+    """
+    toRGB(c) |> fmap$(_transfer)
+
+
+def sRGB24(r: int, g: int, b: int) -> Colour =
+    """
+    sRGB24 :: Word8 -> Word8 -> Word8 -> Colour b
+    -- from numbers from 0 to 255
+    """
+    sRGB(r / 255, g / 255, b / 255)
+
+
+def toSRGB24(c: Colour) -> RGB[int] =
+    """
+    toSRGB24 :: Colour b -> RGB Word8
+    -- the nearest that there is
+    """
+    toSRGB(c) |> fmap$(x => max(0, min(255, round(255 * x))))
+
+
+def sRGB24show(c: Colour) -> str =
+    """
+    sRGB24show :: Colour b -> String
+    -- as "#rrggbb"
+    """
+    "#" + "".join(f"{x:02x}" for x in tuple.__iter__(toSRGB24(c)))
+
+
+def sRGB24shows(c: Colour, s: str) -> str =
+    """
+    sRGB24shows :: Colour b -> ShowS
+    """
+    sRGB24show(c) + s
+
+
+def sRGB24reads(s: str) -> T.List[(Colour; str)] =
+    """
+    sRGB24reads :: ReadS (Colour b)
+    """
+    [] if m is None else [(sRGB24(*[int(pair, 16) for pair in m.groups()]), s[m.end() :])] where:
+        m = _re.match("#?" + "([0-9a-fA-F]{2})" * 3, s)
+
+
+def sRGB24read(s: str) -> Colour =
+    """
+    sRGB24read :: String -> Colour b
+    -- of "#rrggbb" or "rrggbb"
+    """
+    match sRGB24reads(s):
+        case [(c, "")] = c
+        case _ = error("Data.Colour.SRGB.sRGB24read: no parse")
+
+
+__all__ = [
+    "sRGB",
+    "toSRGB",
+    "sRGB24",
+    "toSRGB24",
+    "sRGB24show",
+    "sRGB24shows",
+    "sRGB24reads",
+    "sRGB24read",
+]

@@ -1,0 +1,34 @@
+"""
+Data.Colour.RGBSpace: triples of red, green, and blue. (Haskell's has other
+RGB spaces than sRGB as well.)
+"""
+
+
+data RGB[A](channelRed: A, channelGreen: A, channelBlue: A):
+    """
+    data RGB a = RGB { channelRed :: a, channelGreen :: a, channelBlue :: a }
+    """
+
+    def __fmap__[B](self, func: A -> B) -> RGB[B] =
+        RGB(func(self.channelRed), func(self.channelGreen), func(self.channelBlue))
+
+
+def curryRGB[A, B](func: RGB[A] -> B) -> (A, A, A) -> B =
+    """
+    curryRGB :: (RGB a -> b) -> a -> a -> a -> b
+    """
+    (r, g, b) => func(RGB(r, g, b))
+
+
+def uncurryRGB[A, B](func: (A, A, A) -> B, x: RGB[A]) -> B =
+    """
+    uncurryRGB :: (a -> a -> a -> b) -> RGB a -> b
+    """
+    func(x.channelRed, x.channelGreen, x.channelBlue)
+
+
+__all__ = [
+    "RGB",
+    "curryRGB",
+    "uncurryRGB",
+]

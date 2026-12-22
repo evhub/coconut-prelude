@@ -160,11 +160,23 @@ def _derive_bounded(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
 
 #: the constructors that read knows about (see deriving(Read)), as {name:
 #:  constructors with that name, most recently registered first}; read tries
-#:  each, since different types can have constructors with the same name
+#:  each, since different types can have constructors with the same name, but
+#:  the prelude's own only if none of a program's can be read there
 readable_constructors: T.Dict[str, T.Tuple[T.Any, ...]] = {}
 
 #: infix constructors that read understands, as {operator: (precedence, constructor)}
 readable_infix_constructors: T.Dict[str, (int; T.Any)] = {}
+
+
+def _is_library(module: str) -> bool =
+    """Whether a module is part of the prelude, rather than of a program that uses it."""
+    module.startswith("prelude.") and not module.startswith(("prelude.tests.", "prelude.examples."))
+
+
+def _constructors_named(name: str) -> T.List[T.List[T.Any]] =
+    """The constructors that read takes a name for: a program's own, and then the prelude's."""
+    [[con for con in named if _is_library(con.__module__) is library] for library in (False, True)] where:
+        named = readable_constructors.get(name, ())
 
 
 def _derive_read(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:

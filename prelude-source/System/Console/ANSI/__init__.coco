@@ -1,0 +1,655 @@
+"""
+System.Console.ANSI (the ansi-terminal package): colors, the cursor, and the
+screen of a terminal.
+
+    @do
+    async def warning(text: str) -> IO[Unit]:
+        await setSGR([SetColor(Foreground(), Vivid(), Red()), SetConsoleIntensity(BoldIntensity())])
+        await putStr(text)
+        await setSGR([Reset()])
+        return putStrLn("")
+
+Each command has three forms: cursorUp(n) is an IO action, hCursorUp(h, n)
+is one for another Handle, and cursorUpCode(n) is the text that does it.
+Check hSupportsANSI(stdout) first if the output could be going to a file.
+Rows and columns count from 0.
+"""
+
+import typing as T
+import os as _os
+import re as _re
+import sys as _sys
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Data.Colour.RGBSpace import RGB
+from prelude.System.IO import hPutStr, stdout
+from prelude.System.Console.ANSI.Types import *  # type: ignore  # NOQA (re-exported)
+from prelude.System.Console.ANSI.Codes import (
+    cursorUpCode, cursorDownCode, cursorForwardCode, cursorBackwardCode, cursorUpLineCode, cursorDownLineCode,
+    setCursorColumnCode, setCursorPositionCode, saveCursorCode, restoreCursorCode, reportCursorPositionCode,
+    clearFromCursorToScreenEndCode, clearFromCursorToLineEndCode, clearFromCursorToScreenBeginningCode,
+    clearFromCursorToLineBeginningCode, clearScreenCode, clearLineCode, enableLineWrapCode, disableLineWrapCode,
+    scrollPageUpCode, scrollPageDownCode, useAlternateScreenBufferCode, useNormalScreenBufferCode, hideCursorCode,
+    showCursorCode, reportLayerColorCode, setSGRCode, hyperlinkWithParamsCode, hyperlinkWithIdCode, hyperlinkCode,
+    setTitleCode,
+)
+import prelude.System.Console.ANSI.Types as _Types
+
+
+type Handle = T.Any
+
+
+def cursorUp(n: int) -> IO[Unit] =
+    """
+    cursorUp :: Int -> IO ()
+    """
+    hPutStr(stdout, cursorUpCode(n))
+
+
+def hCursorUp(h: Handle, n: int) -> IO[Unit] =
+    """
+    hCursorUp :: Handle -> Int -> IO ()
+    """
+    hPutStr(h, cursorUpCode(n))
+
+
+def cursorDown(n: int) -> IO[Unit] =
+    """
+    cursorDown :: Int -> IO ()
+    """
+    hPutStr(stdout, cursorDownCode(n))
+
+
+def hCursorDown(h: Handle, n: int) -> IO[Unit] =
+    """
+    hCursorDown :: Handle -> Int -> IO ()
+    """
+    hPutStr(h, cursorDownCode(n))
+
+
+def cursorForward(n: int) -> IO[Unit] =
+    """
+    cursorForward :: Int -> IO ()
+    """
+    hPutStr(stdout, cursorForwardCode(n))
+
+
+def hCursorForward(h: Handle, n: int) -> IO[Unit] =
+    """
+    hCursorForward :: Handle -> Int -> IO ()
+    """
+    hPutStr(h, cursorForwardCode(n))
+
+
+def cursorBackward(n: int) -> IO[Unit] =
+    """
+    cursorBackward :: Int -> IO ()
+    """
+    hPutStr(stdout, cursorBackwardCode(n))
+
+
+def hCursorBackward(h: Handle, n: int) -> IO[Unit] =
+    """
+    hCursorBackward :: Handle -> Int -> IO ()
+    """
+    hPutStr(h, cursorBackwardCode(n))
+
+
+def cursorUpLine(n: int) -> IO[Unit] =
+    """
+    cursorUpLine :: Int -> IO ()
+    -- to the start of the line that's n lines up
+    """
+    hPutStr(stdout, cursorUpLineCode(n))
+
+
+def hCursorUpLine(h: Handle, n: int) -> IO[Unit] =
+    """
+    hCursorUpLine :: Handle -> Int -> IO ()
+    """
+    hPutStr(h, cursorUpLineCode(n))
+
+
+def cursorDownLine(n: int) -> IO[Unit] =
+    """
+    cursorDownLine :: Int -> IO ()
+    -- to the start of the line that's n lines down
+    """
+    hPutStr(stdout, cursorDownLineCode(n))
+
+
+def hCursorDownLine(h: Handle, n: int) -> IO[Unit] =
+    """
+    hCursorDownLine :: Handle -> Int -> IO ()
+    """
+    hPutStr(h, cursorDownLineCode(n))
+
+
+def setCursorColumn(n: int) -> IO[Unit] =
+    """
+    setCursorColumn :: Int -> IO ()
+    """
+    hPutStr(stdout, setCursorColumnCode(n))
+
+
+def hSetCursorColumn(h: Handle, n: int) -> IO[Unit] =
+    """
+    hSetCursorColumn :: Handle -> Int -> IO ()
+    """
+    hPutStr(h, setCursorColumnCode(n))
+
+
+def setCursorPosition(row: int, column: int) -> IO[Unit] =
+    """
+    setCursorPosition :: Int -> Int -> IO ()
+    """
+    hPutStr(stdout, setCursorPositionCode(row, column))
+
+
+def hSetCursorPosition(h: Handle, row: int, column: int) -> IO[Unit] =
+    """
+    hSetCursorPosition :: Handle -> Int -> Int -> IO ()
+    """
+    hPutStr(h, setCursorPositionCode(row, column))
+
+
+#: saveCursor :: IO ()
+saveCursor: IO[Unit] = hPutStr(stdout, saveCursorCode)
+
+
+def hSaveCursor(h: Handle) -> IO[Unit] =
+    """
+    hSaveCursor :: Handle -> IO ()
+    """
+    hPutStr(h, saveCursorCode)
+
+
+#: restoreCursor :: IO ()
+restoreCursor: IO[Unit] = hPutStr(stdout, restoreCursorCode)
+
+
+def hRestoreCursor(h: Handle) -> IO[Unit] =
+    """
+    hRestoreCursor :: Handle -> IO ()
+    """
+    hPutStr(h, restoreCursorCode)
+
+
+#: reportCursorPosition :: IO ()
+#: -- makes the terminal type the position (which getCursorPosition reads)
+reportCursorPosition: IO[Unit] = hPutStr(stdout, reportCursorPositionCode)
+
+
+def hReportCursorPosition(h: Handle) -> IO[Unit] =
+    """
+    hReportCursorPosition :: Handle -> IO ()
+    """
+    hPutStr(h, reportCursorPositionCode)
+
+
+#: clearFromCursorToScreenEnd :: IO ()
+clearFromCursorToScreenEnd: IO[Unit] = hPutStr(stdout, clearFromCursorToScreenEndCode)
+
+
+def hClearFromCursorToScreenEnd(h: Handle) -> IO[Unit] =
+    """
+    hClearFromCursorToScreenEnd :: Handle -> IO ()
+    """
+    hPutStr(h, clearFromCursorToScreenEndCode)
+
+
+#: clearFromCursorToLineEnd :: IO ()
+clearFromCursorToLineEnd: IO[Unit] = hPutStr(stdout, clearFromCursorToLineEndCode)
+
+
+def hClearFromCursorToLineEnd(h: Handle) -> IO[Unit] =
+    """
+    hClearFromCursorToLineEnd :: Handle -> IO ()
+    """
+    hPutStr(h, clearFromCursorToLineEndCode)
+
+
+#: clearFromCursorToScreenBeginning :: IO ()
+clearFromCursorToScreenBeginning: IO[Unit] = hPutStr(stdout, clearFromCursorToScreenBeginningCode)
+
+
+def hClearFromCursorToScreenBeginning(h: Handle) -> IO[Unit] =
+    """
+    hClearFromCursorToScreenBeginning :: Handle -> IO ()
+    """
+    hPutStr(h, clearFromCursorToScreenBeginningCode)
+
+
+#: clearFromCursorToLineBeginning :: IO ()
+clearFromCursorToLineBeginning: IO[Unit] = hPutStr(stdout, clearFromCursorToLineBeginningCode)
+
+
+def hClearFromCursorToLineBeginning(h: Handle) -> IO[Unit] =
+    """
+    hClearFromCursorToLineBeginning :: Handle -> IO ()
+    """
+    hPutStr(h, clearFromCursorToLineBeginningCode)
+
+
+#: clearScreen :: IO ()
+#: -- (without moving the cursor)
+clearScreen: IO[Unit] = hPutStr(stdout, clearScreenCode)
+
+
+def hClearScreen(h: Handle) -> IO[Unit] =
+    """
+    hClearScreen :: Handle -> IO ()
+    """
+    hPutStr(h, clearScreenCode)
+
+
+#: clearLine :: IO ()
+clearLine: IO[Unit] = hPutStr(stdout, clearLineCode)
+
+
+def hClearLine(h: Handle) -> IO[Unit] =
+    """
+    hClearLine :: Handle -> IO ()
+    """
+    hPutStr(h, clearLineCode)
+
+
+#: enableLineWrap :: IO ()
+enableLineWrap: IO[Unit] = hPutStr(stdout, enableLineWrapCode)
+
+
+def hEnableLineWrap(h: Handle) -> IO[Unit] =
+    """
+    hEnableLineWrap :: Handle -> IO ()
+    """
+    hPutStr(h, enableLineWrapCode)
+
+
+#: disableLineWrap :: IO ()
+disableLineWrap: IO[Unit] = hPutStr(stdout, disableLineWrapCode)
+
+
+def hDisableLineWrap(h: Handle) -> IO[Unit] =
+    """
+    hDisableLineWrap :: Handle -> IO ()
+    """
+    hPutStr(h, disableLineWrapCode)
+
+
+def scrollPageUp(n: int) -> IO[Unit] =
+    """
+    scrollPageUp :: Int -> IO ()
+    """
+    hPutStr(stdout, scrollPageUpCode(n))
+
+
+def hScrollPageUp(h: Handle, n: int) -> IO[Unit] =
+    """
+    hScrollPageUp :: Handle -> Int -> IO ()
+    """
+    hPutStr(h, scrollPageUpCode(n))
+
+
+def scrollPageDown(n: int) -> IO[Unit] =
+    """
+    scrollPageDown :: Int -> IO ()
+    """
+    hPutStr(stdout, scrollPageDownCode(n))
+
+
+def hScrollPageDown(h: Handle, n: int) -> IO[Unit] =
+    """
+    hScrollPageDown :: Handle -> Int -> IO ()
+    """
+    hPutStr(h, scrollPageDownCode(n))
+
+
+#: useAlternateScreenBuffer :: IO ()
+#: -- a screen that goes away again, for full-screen programs
+useAlternateScreenBuffer: IO[Unit] = hPutStr(stdout, useAlternateScreenBufferCode)
+
+
+def hUseAlternateScreenBuffer(h: Handle) -> IO[Unit] =
+    """
+    hUseAlternateScreenBuffer :: Handle -> IO ()
+    """
+    hPutStr(h, useAlternateScreenBufferCode)
+
+
+#: useNormalScreenBuffer :: IO ()
+useNormalScreenBuffer: IO[Unit] = hPutStr(stdout, useNormalScreenBufferCode)
+
+
+def hUseNormalScreenBuffer(h: Handle) -> IO[Unit] =
+    """
+    hUseNormalScreenBuffer :: Handle -> IO ()
+    """
+    hPutStr(h, useNormalScreenBufferCode)
+
+
+#: hideCursor :: IO ()
+hideCursor: IO[Unit] = hPutStr(stdout, hideCursorCode)
+
+
+def hHideCursor(h: Handle) -> IO[Unit] =
+    """
+    hHideCursor :: Handle -> IO ()
+    """
+    hPutStr(h, hideCursorCode)
+
+
+#: showCursor :: IO ()
+showCursor: IO[Unit] = hPutStr(stdout, showCursorCode)
+
+
+def hShowCursor(h: Handle) -> IO[Unit] =
+    """
+    hShowCursor :: Handle -> IO ()
+    """
+    hPutStr(h, showCursorCode)
+
+
+def reportLayerColor(layer: _Types.ConsoleLayer) -> IO[Unit] =
+    """
+    reportLayerColor :: ConsoleLayer -> IO ()
+    """
+    hPutStr(stdout, reportLayerColorCode(layer))
+
+
+def hReportLayerColor(h: Handle, layer: _Types.ConsoleLayer) -> IO[Unit] =
+    """
+    hReportLayerColor :: Handle -> ConsoleLayer -> IO ()
+    """
+    hPutStr(h, reportLayerColorCode(layer))
+
+
+def setSGR(sgrs: _Types.SGR$[]) -> IO[Unit] =
+    """
+    setSGR :: [SGR] -> IO ()
+    """
+    hPutStr(stdout, setSGRCode(sgrs))
+
+
+def hSetSGR(h: Handle, sgrs: _Types.SGR$[]) -> IO[Unit] =
+    """
+    hSetSGR :: Handle -> [SGR] -> IO ()
+    """
+    hPutStr(h, setSGRCode(sgrs))
+
+
+def hyperlinkWithParams(params: T.Any, uri: str, text: str) -> IO[Unit] =
+    """
+    hyperlinkWithParams :: [(String, String)] -> String -> String -> IO ()
+    """
+    hPutStr(stdout, hyperlinkWithParamsCode(params, uri, text))
+
+
+def hHyperlinkWithParams(h: Handle, params: T.Any, uri: str, text: str) -> IO[Unit] =
+    """
+    hHyperlinkWithParams :: Handle -> [(String, String)] -> String -> String -> IO ()
+    """
+    hPutStr(h, hyperlinkWithParamsCode(params, uri, text))
+
+
+def hyperlinkWithId(link_id: str, uri: str, text: str) -> IO[Unit] =
+    """
+    hyperlinkWithId :: String -> String -> String -> IO ()
+    -- links with the same id are highlighted together
+    """
+    hPutStr(stdout, hyperlinkWithIdCode(link_id, uri, text))
+
+
+def hHyperlinkWithId(h: Handle, link_id: str, uri: str, text: str) -> IO[Unit] =
+    """
+    hHyperlinkWithId :: Handle -> String -> String -> String -> IO ()
+    """
+    hPutStr(h, hyperlinkWithIdCode(link_id, uri, text))
+
+
+def hyperlink(uri: str, text: str) -> IO[Unit] =
+    """
+    hyperlink :: String -> String -> IO ()
+    """
+    hPutStr(stdout, hyperlinkCode(uri, text))
+
+
+def hHyperlink(h: Handle, uri: str, text: str) -> IO[Unit] =
+    """
+    hHyperlink :: Handle -> String -> String -> IO ()
+    """
+    hPutStr(h, hyperlinkCode(uri, text))
+
+
+def setTitle(title: str) -> IO[Unit] =
+    """
+    setTitle :: String -> IO ()
+    """
+    hPutStr(stdout, setTitleCode(title))
+
+
+def hSetTitle(h: Handle, title: str) -> IO[Unit] =
+    """
+    hSetTitle :: Handle -> String -> IO ()
+    """
+    hPutStr(h, setTitleCode(title))
+
+
+# What a terminal can do, and says:
+
+
+def hSupportsANSI(h: Handle) -> IO[bool] =
+    """
+    hSupportsANSI :: Handle -> IO Bool
+    -- whether h is a terminal, and not a "dumb" one
+    """
+    IO(() => h.isatty() and _os.environ.get("TERM") != "dumb")
+
+
+hNowSupportsANSI = hSupportsANSI
+hSupportsANSIColor = hSupportsANSI
+
+
+def hGetTerminalSize(h: Handle) -> IO[Maybe[(int; int)]] =
+    """
+    hGetTerminalSize :: Handle -> IO (Maybe (Int, Int))
+    -- how many rows and columns, or Nothing if h isn't a terminal
+    """
+    IO(() => _size(h))
+
+
+def _size(h: Handle) -> Maybe[(int; int)]:
+    try:
+        columns, lines = _os.get_terminal_size(h.fileno())
+    except (OSError, ValueError):
+        return nothing
+    return Just((lines, columns))
+
+
+#: getTerminalSize :: IO (Maybe (Int, Int))
+getTerminalSize: IO[Maybe[(int; int)]] = hGetTerminalSize(stdout)
+
+
+def cursorPosition(text: str) -> Maybe[(int; int)] =
+    """
+    cursorPosition :: ReadP (Int, Int)
+    -- the position in what a terminal types for reportCursorPosition
+    """
+    nothing if m is None else Just((int(m[1]) - 1, int(m[2]) - 1)) where:
+        m = _re.search(r"\x1b\[(\d+);(\d+)R", text)
+
+
+def layerColor(text: str) -> Maybe[RGB[int]] =
+    """
+    layerColor :: ConsoleLayer -> ReadP (RGB Word16)
+    -- the color in what a terminal types for reportLayerColor, with each
+    --  part from 0 to 65535
+    """
+    nothing if m is None else Just(RGB(*[int(x, 16) * 0xFFFF // (16 ** len(x) - 1) for x in m.groups()])) where:
+        m = _re.search(r"\x1b\]1[01];rgb:([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})/([0-9a-fA-F]{1,4})", text)
+
+
+def _asked(h: Handle, code: str, end: str | T.Tuple[str, ...]) -> str:
+    """What the terminal types when code is written to h, up to end, or nothing if it doesn't answer."""
+    if _os.name == "nt" or not _sys.stdin.isatty():
+        return ""
+    import termios
+    import tty
+    fd = _sys.stdin.fileno()
+    before = termios.tcgetattr(fd)
+    try:
+        tty.setcbreak(fd)
+        h.write(code)
+        h.flush()
+        return _typed(fd, end, "")
+    finally:
+        termios.tcsetattr(fd, termios.TCSANOW, before)
+
+
+def _typed(fd: int, end: str | T.Tuple[str, ...], so_far: str) -> str:
+    import select
+    if so_far.endswith(end) or not select.select([fd], [], [], 0.5)[0]:
+        return so_far
+    return _typed(fd, end, so_far + _os.read(fd, 1).decode("latin-1"))
+
+
+def hGetCursorPosition(h: Handle) -> IO[Maybe[(int; int)]] =
+    """
+    hGetCursorPosition :: Handle -> IO (Maybe (Int, Int))
+    -- the row and column of the cursor, or Nothing if it's not a terminal
+    --  that says; anything typed just before could be lost
+    """
+    IO(() => cursorPosition(_asked(h, reportCursorPositionCode, "R")) if h.isatty() else nothing)
+
+
+#: getCursorPosition :: IO (Maybe (Int, Int))
+getCursorPosition: IO[Maybe[(int; int)]] = IO(() => stdout) `bind` hGetCursorPosition
+
+
+def hGetLayerColor(h: Handle, layer: _Types.ConsoleLayer) -> IO[Maybe[RGB[int]]] =
+    """
+    hGetLayerColor :: Handle -> ConsoleLayer -> IO (Maybe (RGB Word16))
+    -- the terminal's own color for text or for what's behind it
+    """
+    IO(
+        () => layerColor(_asked(h, reportLayerColorCode(layer), ("\\", "\a"))) if h.isatty() and reportLayerColorCode(
+            layer
+        ) else nothing
+    )
+
+
+def getLayerColor(layer: _Types.ConsoleLayer) -> IO[Maybe[RGB[int]]] =
+    """
+    getLayerColor :: ConsoleLayer -> IO (Maybe (RGB Word16))
+    """
+    hGetLayerColor(stdout, layer)
+
+
+__all__ = [
+    "cursorUp",
+    "hCursorUp",
+    "cursorUpCode",
+    "cursorDown",
+    "hCursorDown",
+    "cursorDownCode",
+    "cursorForward",
+    "hCursorForward",
+    "cursorForwardCode",
+    "cursorBackward",
+    "hCursorBackward",
+    "cursorBackwardCode",
+    "cursorUpLine",
+    "hCursorUpLine",
+    "cursorUpLineCode",
+    "cursorDownLine",
+    "hCursorDownLine",
+    "cursorDownLineCode",
+    "setCursorColumn",
+    "hSetCursorColumn",
+    "setCursorColumnCode",
+    "setCursorPosition",
+    "hSetCursorPosition",
+    "setCursorPositionCode",
+    "saveCursor",
+    "hSaveCursor",
+    "saveCursorCode",
+    "restoreCursor",
+    "hRestoreCursor",
+    "restoreCursorCode",
+    "reportCursorPosition",
+    "hReportCursorPosition",
+    "reportCursorPositionCode",
+    "clearFromCursorToScreenEnd",
+    "hClearFromCursorToScreenEnd",
+    "clearFromCursorToScreenEndCode",
+    "clearFromCursorToLineEnd",
+    "hClearFromCursorToLineEnd",
+    "clearFromCursorToLineEndCode",
+    "clearFromCursorToScreenBeginning",
+    "hClearFromCursorToScreenBeginning",
+    "clearFromCursorToScreenBeginningCode",
+    "clearFromCursorToLineBeginning",
+    "hClearFromCursorToLineBeginning",
+    "clearFromCursorToLineBeginningCode",
+    "clearScreen",
+    "hClearScreen",
+    "clearScreenCode",
+    "clearLine",
+    "hClearLine",
+    "clearLineCode",
+    "enableLineWrap",
+    "hEnableLineWrap",
+    "enableLineWrapCode",
+    "disableLineWrap",
+    "hDisableLineWrap",
+    "disableLineWrapCode",
+    "scrollPageUp",
+    "hScrollPageUp",
+    "scrollPageUpCode",
+    "scrollPageDown",
+    "hScrollPageDown",
+    "scrollPageDownCode",
+    "useAlternateScreenBuffer",
+    "hUseAlternateScreenBuffer",
+    "useAlternateScreenBufferCode",
+    "useNormalScreenBuffer",
+    "hUseNormalScreenBuffer",
+    "useNormalScreenBufferCode",
+    "hideCursor",
+    "hHideCursor",
+    "hideCursorCode",
+    "showCursor",
+    "hShowCursor",
+    "showCursorCode",
+    "reportLayerColor",
+    "hReportLayerColor",
+    "reportLayerColorCode",
+    "setSGR",
+    "hSetSGR",
+    "setSGRCode",
+    "hyperlinkWithParams",
+    "hHyperlinkWithParams",
+    "hyperlinkWithParamsCode",
+    "hyperlinkWithId",
+    "hHyperlinkWithId",
+    "hyperlinkWithIdCode",
+    "hyperlink",
+    "hHyperlink",
+    "hyperlinkCode",
+    "setTitle",
+    "hSetTitle",
+    "setTitleCode",
+    "hSupportsANSI",
+    "hNowSupportsANSI",
+    "hSupportsANSIColor",
+    "getTerminalSize",
+    "hGetTerminalSize",
+    "cursorPosition",
+    "layerColor",
+    "getCursorPosition",
+    "hGetCursorPosition",
+    "getLayerColor",
+    "hGetLayerColor",
+]
+__all__.extend(_Types.__all__)  # NOQA (re-exported; pyright reads this form)

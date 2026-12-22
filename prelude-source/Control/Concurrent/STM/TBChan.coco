@@ -1,0 +1,155 @@
+"""
+Control.Concurrent.STM.TBChan (the stm-chans package): bounded channels.
+
+Writing waits while the channel is full.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit, maybe
+from prelude.Control.Concurrent.STM.TChan import (
+    TChan,
+    newTChan,
+    newTChanIO,
+    writeTChan,
+    tryReadTChan,
+    tryPeekTChan,
+    unGetTChan,
+    isEmptyTChan,
+    readTChan,
+    peekTChan,
+)
+from prelude.Control.Monad.STM import STM, TVar, check, modifyTVar, readTVar
+
+
+data TBChan[A](chan: TChan, free: TVar):
+    """
+    data TBChan a
+    """
+    def __repr__(self) -> str = "<TBChan>"
+
+
+def newTBChan(capacity: int) -> STM[TBChan[T.Any]] =
+    """
+    newTBChan :: Int -> STM (TBChan a)
+    """
+    newTChan |> fmap$(TBChan$(?, TVar(capacity)))
+
+
+def newTBChanIO(capacity: int) -> IO[TBChan[T.Any]] =
+    """
+    newTBChanIO :: Int -> IO (TBChan a)
+    """
+    newTChanIO |> fmap$(TBChan$(?, TVar(capacity)))
+
+
+def _freed(chan: TBChan, x: Maybe[T.Any]) -> STM[Maybe[T.Any]] =
+    """What was read, once its slot counts as free."""
+    maybe(pure(x), _ => modifyTVar(chan.free, (.+1)) `seqM` pure(x), x) `bind` STM.__pure__
+
+
+def readTBChan[A](chan: TBChan[A]) -> STM[A] =
+    """
+    readTBChan :: TBChan a -> STM a
+    """
+    readTChan(chan.chan) `bind` (x => modifyTVar(chan.free, (.+1)) `seqM` STM.__pure__(x))
+
+
+def tryReadTBChan[A](chan: TBChan[A]) -> STM[Maybe[A]] =
+    """
+    tryReadTBChan :: TBChan a -> STM (Maybe a)
+    """
+    tryReadTChan(chan.chan) `bind` _freed$(chan)
+
+
+def peekTBChan[A](chan: TBChan[A]) -> STM[A] =
+    """
+    peekTBChan :: TBChan a -> STM a
+    """
+    peekTChan(chan.chan)
+
+
+def tryPeekTBChan[A](chan: TBChan[A]) -> STM[Maybe[A]] =
+    """
+    tryPeekTBChan :: TBChan a -> STM (Maybe a)
+    """
+    tryPeekTChan(chan.chan)
+
+
+def writeTBChan[A](chan: TBChan[A], x: A) -> STM[Unit] =
+    """
+    writeTBChan :: TBChan a -> a -> STM ()
+    """
+    (readTVar(chan.free) `bind` (n => check(n > 0))) `seqM` modifyTVar(chan.free, (.-1)) `seqM` writeTChan(
+        chan.chan, x
+    )
+
+
+def tryWriteTBChan[A](chan: TBChan[A], x: A) -> STM[bool] =
+    """
+    tryWriteTBChan :: TBChan a -> a -> STM Bool
+    -- False if it's full
+    """
+    (
+        readTVar(chan.free)
+        `bind` (
+            n => modifyTVar(chan.free, (.-1)) `seqM` writeTChan(chan.chan, x) `seqM` pure(True) if n > 0 else pure(
+                False
+            )
+        )
+    ) `bind` STM.__pure__
+
+
+def unGetTBChan[A](chan: TBChan[A], x: A) -> STM[Unit] =
+    """
+    unGetTBChan :: TBChan a -> a -> STM ()
+    -- puts an item back at the front, even if that makes it more than full
+    """
+    modifyTVar(chan.free, (.-1)) `seqM` unGetTChan(chan.chan, x)
+
+
+def isEmptyTBChan(chan: TBChan[T.Any]) -> STM[bool] =
+    """
+    isEmptyTBChan :: TBChan a -> STM Bool
+    """
+    isEmptyTChan(chan.chan)
+
+
+def isFullTBChan(chan: TBChan[T.Any]) -> STM[bool] =
+    """
+    isFullTBChan :: TBChan a -> STM Bool
+    """
+    readTVar(chan.free) |> fmap$((.<=0))
+
+
+def freeSlotsTBChan(chan: TBChan[T.Any]) -> STM[int] =
+    """
+    freeSlotsTBChan :: TBChan a -> STM Int
+    -- (less than none, if unGetTBChan put in too many)
+    """
+    readTVar(chan.free)
+
+
+#: estimateFreeSlotsTBChan :: TBChan a -> STM Int
+#: -- (exact, here)
+estimateFreeSlotsTBChan = freeSlotsTBChan
+
+
+__all__ = [
+    "TBChan",
+    "newTBChan",
+    "newTBChanIO",
+    "readTBChan",
+    "tryReadTBChan",
+    "peekTBChan",
+    "tryPeekTBChan",
+    "writeTBChan",
+    "tryWriteTBChan",
+    "unGetTBChan",
+    "isEmptyTBChan",
+    "isFullTBChan",
+    "freeSlotsTBChan",
+    "estimateFreeSlotsTBChan",
+]

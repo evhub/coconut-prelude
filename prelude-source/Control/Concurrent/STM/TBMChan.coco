@@ -1,0 +1,186 @@
+"""
+Control.Concurrent.STM.TBMChan (the stm-chans package): bounded channels that can be closed,
+so that whoever reads one can tell that there's nothing more to come:
+reading gives Nothing once it's closed and everything in it has been read.
+
+The functions that try, instead of waiting, give Nothing in that case, and
+Just(Nothing()) if it's only empty for now.
+
+Writing waits while the channel is full.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+from prelude.Control.Concurrent.STM.TMQueue import _nothing_if_closed, _retry_unless_closed, _unless_closed
+from prelude.Control.Concurrent.STM.TChan import (
+    TChan,
+    newTChan,
+    newTChanIO,
+    writeTChan,
+    tryReadTChan,
+    tryPeekTChan,
+    unGetTChan,
+    isEmptyTChan,
+)
+from prelude.Control.Monad.STM import STM, TVar, check, modifyTVar, readTVar, writeTVar
+
+
+data TBMChan[A](chan: TChan, closed: TVar, free: TVar):
+    """
+    data TBMChan a
+    """
+    def __repr__(self) -> str = "<TBMChan>"
+
+
+def newTBMChan(capacity: int) -> STM[TBMChan[T.Any]] =
+    """
+    newTBMChan :: Int -> STM (TBMChan a)
+    """
+    newTChan |> fmap$(TBMChan$(?, TVar(False), TVar(capacity)))
+
+
+def newTBMChanIO(capacity: int) -> IO[TBMChan[T.Any]] =
+    """
+    newTBMChanIO :: Int -> IO (TBMChan a)
+    """
+    newTChanIO |> fmap$(TBMChan$(?, TVar(False), TVar(capacity)))
+
+
+def _freed(chan: TBMChan, x: Maybe[T.Any]) -> STM[Maybe[T.Any]] =
+    """What was read, once its slot counts as free."""
+    maybe(pure(x), _ => modifyTVar(chan.free, (.+1)) `seqM` pure(x), x) `bind` STM.__pure__
+
+
+def readTBMChan[A](chan: TBMChan[A]) -> STM[Maybe[A]] =
+    """
+    readTBMChan :: TBMChan a -> STM (Maybe a)
+    -- waits for an item, or for the channel to be closed
+    """
+    _retry_unless_closed(chan.closed, tryReadTChan(chan.chan) `bind` _freed$(chan))
+
+
+def peekTBMChan[A](chan: TBMChan[A]) -> STM[Maybe[A]] =
+    """
+    peekTBMChan :: TBMChan a -> STM (Maybe a)
+    """
+    _retry_unless_closed(chan.closed, tryPeekTChan(chan.chan))
+
+
+def tryReadTBMChan[A](chan: TBMChan[A]) -> STM[Maybe[Maybe[A]]] =
+    """
+    tryReadTBMChan :: TBMChan a -> STM (Maybe (Maybe a))
+    """
+    _nothing_if_closed(chan.closed, tryReadTChan(chan.chan) `bind` _freed$(chan))
+
+
+def tryPeekTBMChan[A](chan: TBMChan[A]) -> STM[Maybe[Maybe[A]]] =
+    """
+    tryPeekTBMChan :: TBMChan a -> STM (Maybe (Maybe a))
+    """
+    _nothing_if_closed(chan.closed, tryPeekTChan(chan.chan))
+
+
+def writeTBMChan[A](chan: TBMChan[A], x: A) -> STM[Unit] =
+    """
+    writeTBMChan :: TBMChan a -> a -> STM ()
+    -- (writing to one that's closed does nothing)
+    """
+    _unless_closed(
+        chan.closed,
+        (),
+        (readTVar(chan.free) `bind` (n => check(n > 0))) `seqM` modifyTVar(chan.free, (.-1)) `seqM` writeTChan(
+            chan.chan, x
+        ),
+    )
+
+
+def tryWriteTBMChan[A](chan: TBMChan[A], x: A) -> STM[Maybe[bool]] =
+    """
+    tryWriteTBMChan :: TBMChan a -> a -> STM (Maybe Bool)
+    -- Nothing if it's closed, Just(False) if it's full, and otherwise Just(True)
+    """
+    _unless_closed(
+        chan.closed,
+        nothing,
+        (
+            readTVar(chan.free)
+            `bind` (
+                n => modifyTVar(chan.free, (.-1)) `seqM` writeTChan(chan.chan, x) `seqM` pure(True) if n > 0 else pure(
+                    False
+                )
+            )
+        ) |> fmap$(Just),
+    )
+
+
+def unGetTBMChan[A](chan: TBMChan[A], x: A) -> STM[Unit] =
+    """
+    unGetTBMChan :: TBMChan a -> a -> STM ()
+    -- puts an item back at the front, even if that makes it more than full
+    """
+    _unless_closed(chan.closed, (), modifyTVar(chan.free, (.-1)) `seqM` unGetTChan(chan.chan, x))
+
+
+def closeTBMChan(chan: TBMChan[T.Any]) -> STM[Unit] =
+    """
+    closeTBMChan :: TBMChan a -> STM ()
+    -- what's already in it can still be read
+    """
+    writeTVar(chan.closed, True)
+
+
+def isClosedTBMChan(chan: TBMChan[T.Any]) -> STM[bool] =
+    """
+    isClosedTBMChan :: TBMChan a -> STM Bool
+    """
+    readTVar(chan.closed)
+
+
+def isEmptyTBMChan(chan: TBMChan[T.Any]) -> STM[bool] =
+    """
+    isEmptyTBMChan :: TBMChan a -> STM Bool
+    """
+    isEmptyTChan(chan.chan)
+
+
+def isFullTBMChan(chan: TBMChan[T.Any]) -> STM[bool] =
+    """
+    isFullTBMChan :: TBMChan a -> STM Bool
+    """
+    readTVar(chan.free) |> fmap$((.<=0))
+
+
+def freeSlotsTBMChan(chan: TBMChan[T.Any]) -> STM[int] =
+    """
+    freeSlotsTBMChan :: TBMChan a -> STM Int
+    -- (less than none, if unGetTBMChan put in too many)
+    """
+    readTVar(chan.free)
+
+
+#: estimateFreeSlotsTBMChan :: TBMChan a -> STM Int
+#: -- (exact, here)
+estimateFreeSlotsTBMChan = freeSlotsTBMChan
+
+
+__all__ = [
+    "TBMChan",
+    "newTBMChan",
+    "newTBMChanIO",
+    "readTBMChan",
+    "peekTBMChan",
+    "tryReadTBMChan",
+    "tryPeekTBMChan",
+    "writeTBMChan",
+    "tryWriteTBMChan",
+    "unGetTBMChan",
+    "closeTBMChan",
+    "isClosedTBMChan",
+    "isEmptyTBMChan",
+    "isFullTBMChan",
+    "freeSlotsTBMChan",
+    "estimateFreeSlotsTBMChan",
+]

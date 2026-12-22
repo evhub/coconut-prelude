@@ -1,0 +1,203 @@
+"""
+Data.DList (the dlist package): difference lists, which are lists that can be
+put together in constant time, however long they are and whichever way the
+appends are nested. They're for building a list from many small pieces, as a
+Writer does:
+
+    out: Writer[DList[str], Unit] = mapM_(line => tell(singleton(line)), lines)
+
+Haskell's are functions that put a list in front of another; these are trees
+of pieces (which is what the prelude's string builders are too), so that
+turning a long one back into a list doesn't overflow the stack.
+"""
+
+import typing as T
+
+import prelude.base.foldable as _F
+import prelude.Data.List as _L
+from prelude.base.builder import Rope
+from prelude.base.classes import Monadic, asTypeOf, \fmap
+from prelude.base.show import show
+from prelude.base.types import Maybe
+
+
+class DList[A](Rope, Monadic[A]):
+    """
+    newtype DList a
+    -- a Monoid, Monad, Alternative, and Traversable, that compares as a list
+    """
+    __slots__ = ()
+    _empty: T.ClassVar[T.Any] = ()
+
+    def __iter__(self) -> T.Iterator[A] = iter(flatten(self.chunks()))
+
+    def __bool__(self) -> bool = any(self.chunks())
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` DList and toList(self) == toList(other)
+
+    def __lt__(self, other: DList[A]) -> bool = toList(self) < toList(other)
+
+    def __le__(self, other: DList[A]) -> bool = toList(self) <= toList(other)
+
+    def __gt__(self, other: DList[A]) -> bool = toList(self) > toList(other)
+
+    def __ge__(self, other: DList[A]) -> bool = toList(self) >= toList(other)
+
+    def __hash__(self) -> int = hash(tuple(self))
+
+    def __repr__(self) -> str = f"fromList({toList(self)!r})"
+
+    def __showsPrec__(self, prec: int) -> str -> str =
+        text = f"fromList {show(toList(self))}"
+        (f"({text})" if prec > 10 else text) |> (shown => rest => shown + rest)
+
+    @staticmethod
+    def __pure__[B](x: B) -> DList[B] = singleton(x)
+
+    def __fmap__[B](self, func: A -> B) -> DList[B] = fromList(func(x) for x in self)
+
+    def __bind__[B](self, func: A -> DList[B]) -> DList[B] = concat(func(x) `asTypeOf` empty for x in self)
+
+    @staticmethod
+    def __fail__(msg: str) -> DList[T.Any] = empty
+
+    @staticmethod
+    def __empty__() -> DList[T.Any] = empty
+
+    def __alt__[B](self, other: DList[B]) -> DList[A | B] = append(self, other)  # type: ignore
+
+    def __toList__(self) -> T.List[A] = toList(self)
+
+    def __traverse__(self, func: A -> T.Any) -> T.Any = _F.traverse(func, toList(self)) |> fmap$(fromList)
+
+
+def fromList[A](xs: A$[]) -> DList[A] =
+    """
+    fromList :: [a] -> DList a
+    """
+    DList(tuple(xs))
+
+
+def toList[A](xs: DList[A]) -> T.List[A] =
+    """
+    toList :: DList a -> [a]
+    -- in linear time
+    """
+    list(flatten(xs.chunks()))
+
+
+def apply[A](xs: DList[A], ys: A$[]) -> T.List[A] =
+    """
+    apply :: DList a -> [a] -> [a]
+    """
+    [*xs, *ys]
+
+
+#: empty :: DList a
+empty: DList[T.Any] = DList(())
+
+
+def singleton[A](x: A) -> DList[A] =
+    """
+    singleton :: a -> DList a
+    """
+    DList((x,))
+
+
+def cons[A](x: A, xs: DList[A]) -> DList[A] =
+    """
+    cons :: a -> DList a -> DList a
+    """
+    append(singleton(x), xs)
+
+
+def snoc[A](xs: DList[A], x: A) -> DList[A] =
+    """
+    snoc :: DList a -> a -> DList a
+    -- in constant time, like cons and append
+    """
+    append(xs, singleton(x))
+
+
+def append[A](xs: DList[A], ys: DList[A]) -> DList[A] =
+    """
+    append :: DList a -> DList a -> DList a
+    """
+    xs.__mappend__(ys)
+
+
+def concat[A](xss: DList[A]$[]) -> DList[A] =
+    """
+    concat :: [DList a] -> DList a
+    """
+    reduce(append, xss, empty)
+
+
+def replicate[A](n: int, x: A) -> DList[A] =
+    """
+    replicate :: Int -> a -> DList a
+    """
+    DList((x,) * n)
+
+
+def head[A](xs: DList[A]) -> A =
+    """
+    head :: DList a -> a
+    """
+    _L.head(toList(xs))
+
+
+def tail[A](xs: DList[A]) -> T.List[A] =
+    """
+    tail :: DList a -> [a]
+    """
+    list(_L.tail(toList(xs)))
+
+
+def unfoldr[A, B](func: B -> Maybe[(A; B)], seed: B) -> DList[A] =
+    """
+    unfoldr :: (b -> Maybe (a, b)) -> b -> DList a
+    """
+    fromList(_L.unfoldr(func, seed))
+
+
+def foldr[A, B](func: (A, B) -> B, end: B, xs: DList[A]) -> B =
+    """
+    foldr :: (a -> b -> b) -> b -> DList a -> b
+    """
+    _F.foldr(func, end, toList(xs))
+
+
+def \map[A, B](func: A -> B, xs: DList[A]) -> DList[B] =
+    """
+    map :: (a -> b) -> DList a -> DList b
+    """
+    xs.__fmap__(func)
+
+
+def intercalate[A](sep: DList[A], xss: DList[A]$[]) -> DList[A] =
+    """
+    intercalate :: DList a -> [DList a] -> DList a
+    """
+    concat(flatten((sep, xs) for xs in xss)$[1:])
+
+
+__all__ = [
+    "DList",
+    "fromList",
+    "toList",
+    "apply",
+    "empty",
+    "singleton",
+    "cons",
+    "snoc",
+    "append",
+    "concat",
+    "replicate",
+    "head",
+    "tail",
+    "unfoldr",
+    "foldr",
+    "map",
+    "intercalate",
+]

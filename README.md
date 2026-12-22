@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, and a bank whose accounts many threads use at once.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, and a bank whose accounts many threads use at once.
 
 ## Modules
 
@@ -184,11 +184,14 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Monad.Par` | Parallel computations that always give the same result (the monad-par package): `spawn`, `get`, `parMap`, `runPar` |
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Exception.Safe` | `catchAny`, `tryAny`, `bracket`, … that never swallow a `killThread` or a `timeout`, and whose cleanup can't be interrupted (the safe-exceptions package) |
+| `prelude.Control.Retry` | Trying again (the retry package): `recovering` from exceptions or `retrying` until a result is good, with policies that add up: `exponentialBackoff(50_000) <> limitRetries(5)`, `capDelay`, `fullJitterBackoff`, `simulatePolicy` |
+| `prelude.Control.Monad.Logger` | Logging as an effect (the monad-logger package): `logInfo`, `logWarnS`, … say where they were called from, and `runStderrLoggingT`, `runFileLoggingT`, `runWriterLoggingT`, `filterLogger`, or `withChannelLogger` (which only logs what led up to an exception) say where the messages go |
 | `prelude.Control.Monad.Catch` (`.Pure`) | Exceptions in any monad (the exceptions package): `throwM`, `catch`, `try_`, `mask`, `bracket`, `finally_`, `generalBracket`, … for `IO`, `STM`, `Either`, and the transformers over them, where a `bracket` also releases its resource after a `Left` or a `Nothing`; and `CatchT` |
 | `prelude.Control.Monad.Trans.Control` | Functions that take `IO` actions, used in a stack of transformers (as in monad-control): `control`, `liftBaseWith`, `liftBaseOp`, … |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` (`.Strict`, `.Lazy`) | `runST` and local mutable references |
 | `prelude.Control.Concurrent` (`.MVar`, `.Chan`, `.QSem`, `.QSemN`, `.Async`) | `forkIO`, `forkFinally`, `killThread`, `threadDelay`, `MVar`s, `Chan`s, and semaphores on Python threads, and the async package's `async_`/`wait`/`cancel`/`withAsync`/`race`/`concurrently` (the losers and siblings are cancelled) |
 | `prelude.Control.Concurrent.STM` (`.TVar`, `.TMVar`, `.TChan`, `.TQueue`, `.TBQueue`, `.TSem`, `.TArray`), `prelude.Control.Monad.STM` | Software transactional memory (the stm package): `TVar`, `atomically`, `retry`, `orElse`, `check`, `registerDelay`, `TMVar`, `TChan` (with `dupTChan` and broadcast channels), `TQueue`, bounded `TBQueue`, `TSem`, and `TArray` (stack-safe, with `empty`/`<\|>` as `retry`/`orElse`) |
+| `prelude.Control.Concurrent.STM.TBMQueue` (`.TMQueue`, `.TMChan`, `.TBMChan`, `.TBChan`) | Queues and channels that can be closed, so that readers know when to stop, or bounded, or both (the stm-chans package) |
 | `prelude.Control.Concurrent.Async` | `async_`, `withAsync`, `wait`, `cancel`, `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative |
 | `prelude.UnliftIO`, `prelude.Control.Monad.IO.Unlift` | The functions above, and those for `MVar`s, `STM`, files, processes, temporary files, …, for actions that aren't plain `IO`, such as a `ReaderT` with your program's configuration (the unliftio package); also thread pools (`pooledMapConcurrently`), `Conc`, and `memoizeMVar`. Their results have no type of their own, so annotate them: `r: Maybe[int] = await timeout(…)` |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `parFmap` (over any Traversable), `parBuffer` (lazily), `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
@@ -233,6 +236,11 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.FilePath` | The filepath package: `</>`, `<.>`, `splitExtension`, `takeBaseName`, `splitPath`, `normalise`, `makeRelative`, `splitDrive`, `-<.>`, … (matching its documented examples) |
 | `prelude.System.Directory` | The directory package: `createDirectoryIfMissing`, `listDirectory`, `doesFileExist`, `withCurrentDirectory`, `findExecutable`, `getPermissions`, `getXdgDirectory`, … |
 | `prelude.System.Process` | The process package: `readProcess`, `readProcessWithExitCode`, `callProcess`, `proc`/`shell` with `CreateProcess` fields, `createProcess` pipes as Handles, `waitForProcess`, `createPipe`, `runInteractiveProcess`, process groups and sessions, … |
+| `prelude.System.Process.Typed` | Running programs, with what's connected to them in the type (the typed-process package): `proc("sort", []) \|> setStdin$(b"b\na\n") \|> readProcess_`, `withProcessWait`, `createPipe`, and `ExitCodeException`s that say what the program wrote |
+| `prelude.System.Console.ANSI` (`.Codes`, `.Types`) | A terminal's colors, cursor, and screen (the ansi-terminal package): `setSGR`, `setCursorPosition`, `clearLine`, `hyperlink`, `getTerminalSize`, `getCursorPosition` |
+| `prelude.Database.SQLite.Simple` (`.FromRow`, `.FromField`, `.Function`, …) | SQLite databases (the sqlite-simple package), with data types as rows: `query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))`, `executeMany`, `fold`, `withTransaction`, `withSavepoint`, and SQL functions written in Coconut |
+| `prelude.Data.Colour` (`.SRGB`, `.Names`, `.RGBSpace.HSL`, `.RGBSpace.HSV`) | Colors that blend as light does (the colour package): `blend(0.5, lime, red)`, `withOpacity`, `over`, `sRGB24show` |
+| `prelude.Data.DList`, `prelude.Data.List.Ordered` | Lists with a cheap append (the dlist package), and sorted lists as sets and bags, lazily enough for infinite ones (the data-ordlist package): `union`, `minus`, `mergeAll`, `nubSort` |
 | `prelude.System.Random` (`.Stateful`) | The random package: the SplitMix `StdGen` (`mkStdGen 42` and its outputs match Haskell's), `randomR`, `random`, `randomRs`/`randoms` (infinite iterators), `split`, `uniformR`, `uniformShuffleList`, seeds that can be saved, `randomRIO`/`getStdRandom` in IO, and generators that live in IO, ST, STM, or State (`uniformRM`, `runStateGen`) |
 | `prelude.System.CPUTime`, `.Info`, `.Mem` | `getCPUTime`; `os`, `arch`, `compilerVersion`; `performGC` |
 | `prelude.Numeric.Natural` | `Natural`, an int subclass whose arithmetic raises `Underflow` instead of going negative, and `minusNaturalMaybe` |
@@ -349,6 +357,12 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.18.0
+
+- New: packages for writing real programs: **sqlite-simple** (`Database.SQLite.Simple`), **monad-logger** (`Control.Monad.Logger`), **retry** (`Control.Retry`), **typed-process** (`System.Process.Typed`), **ansi-terminal** (`System.Console.ANSI`), **colour** (`Data.Colour`), **stm-chans** (`Control.Concurrent.STM.TBMQueue` and the like), **dlist** (`Data.DList`), and **data-ordlist** (`Data.List.Ordered`).
+- New example: a program that runs checks, which retries them, logs as it goes, and keeps their results in a database.
+- `read` prefers a program's own constructors to the prelude's with the same names, and with a type (`read("Red", Paint)`) takes the constructor of that type if several fit, rather than calling it ambiguous.
 
 ## Changes in 0.17.0
 

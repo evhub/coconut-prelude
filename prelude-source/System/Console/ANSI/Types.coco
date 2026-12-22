@@ -1,0 +1,175 @@
+"""
+System.Console.ANSI.Types: what terminals can do to text.
+"""
+
+from prelude.Data.Colour import Colour
+from prelude.base.types import error
+from prelude.base.enum import fromEnum
+from prelude.util import deriving
+
+
+union Color:
+    """
+    data Color = Black | Red | Green | Yellow | Blue | Magenta | Cyan | White
+    """
+    data Black()
+    data Red()
+    data Green()
+    data Yellow()
+    data Blue()
+    data Magenta()
+    data Cyan()
+    data White()
+
+
+union ColorIntensity:
+    """
+    data ColorIntensity = Dull | Vivid
+    """
+    data Dull()
+    data Vivid()
+
+
+union ConsoleLayer:
+    """
+    data ConsoleLayer = Foreground | Background | Underlining
+    -- Underlining is the color of underlines, which few terminals can set
+    """
+    data Foreground()
+    data Background()
+    data Underlining()
+
+
+union BlinkSpeed:
+    """
+    data BlinkSpeed = SlowBlink | RapidBlink | NoBlink
+    """
+    data SlowBlink()
+    data RapidBlink()
+    data NoBlink()
+
+
+union Underline:
+    """
+    data Underlining = SingleUnderline | DoubleUnderline | CurlyUnderline | DottedUnderline | DashedUnderline | NoUnderline
+    -- (called Underline here, since Underlining is a ConsoleLayer)
+    """
+    data SingleUnderline()
+    data DoubleUnderline()
+    data CurlyUnderline()
+    data DottedUnderline()
+    data DashedUnderline()
+    data NoUnderline()
+
+
+union ConsoleIntensity:
+    """
+    data ConsoleIntensity = BoldIntensity | FaintIntensity | NormalIntensity
+    """
+    data BoldIntensity()
+    data FaintIntensity()
+    data NormalIntensity()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(Color)
+deriving("Ord", "Enum", "Bounded", "Read")(ColorIntensity)
+deriving("Ord", "Enum", "Bounded", "Read")(ConsoleLayer)
+deriving("Ord", "Enum", "Bounded", "Read")(BlinkSpeed)
+deriving("Ord", "Enum", "Bounded", "Read")(Underline)
+deriving("Ord", "Enum", "Bounded", "Read")(ConsoleIntensity)
+
+
+union SGR:
+    """
+    data SGR = Reset | SetConsoleIntensity ConsoleIntensity | SetItalicized Bool | SetUnderlining Underlining
+             | SetBlinkSpeed BlinkSpeed | SetVisible Bool | SetSwapForegroundBackground Bool
+             | SetColor ConsoleLayer ColorIntensity Color | SetRGBColor ConsoleLayer (Colour Float)
+             | SetPaletteColor ConsoleLayer Word8 | SetDefaultColor ConsoleLayer
+    -- a Select Graphic Rendition command: how the text from here on looks
+    """
+    data Reset()
+    data SetConsoleIntensity(intensity: ConsoleIntensity)
+    data SetItalicized(italicized: bool)
+    data SetUnderlining(underline: Underline)
+    data SetBlinkSpeed(speed: BlinkSpeed)
+    data SetVisible(visible: bool)
+    data SetSwapForegroundBackground(swapped: bool)
+    data SetColor(layer: ConsoleLayer, intensity: ColorIntensity, color: Color)
+    data SetRGBColor(layer: ConsoleLayer, colour: Colour)
+    data SetPaletteColor(layer: ConsoleLayer, index: int)
+    data SetDefaultColor(layer: ConsoleLayer)
+
+
+def xterm6LevelRGB(r: int, g: int, b: int) -> int =
+    """
+    xterm6LevelRGB :: Int -> Int -> Int -> Word8
+    -- the index in xterm's palette of a color with levels from 0 to 5
+    """
+    (
+        16 + 36 * r + 6 * g + b if all(0 <= x < 6 for x in (r, g, b))
+        else error(f"{r} {g} {b} (r g b) is outside of a 6 level (6x6x6) color cube.")
+    )
+
+
+def xterm24LevelGray(y: int) -> int =
+    """
+    xterm24LevelGray :: Int -> Word8
+    """
+    232 + y if 0 <= y < 24 else error(f"{y} (gray) is outside of the range 0 to 23.")
+
+
+def xtermSystem(intensity: ColorIntensity, color: Color) -> int =
+    """
+    xtermSystem :: ColorIntensity -> Color -> Word8
+    """
+    fromEnum(color) + (8 if intensity `isinstance` Vivid else 0)
+
+
+__all__ = [
+    "Black",
+    "Red",
+    "Green",
+    "Yellow",
+    "Blue",
+    "Magenta",
+    "Cyan",
+    "White",
+    "Dull",
+    "Vivid",
+    "Foreground",
+    "Background",
+    "Underlining",
+    "SlowBlink",
+    "RapidBlink",
+    "NoBlink",
+    "SingleUnderline",
+    "DoubleUnderline",
+    "CurlyUnderline",
+    "DottedUnderline",
+    "DashedUnderline",
+    "NoUnderline",
+    "BoldIntensity",
+    "FaintIntensity",
+    "NormalIntensity",
+    "Reset",
+    "SetConsoleIntensity",
+    "SetItalicized",
+    "SetUnderlining",
+    "SetBlinkSpeed",
+    "SetVisible",
+    "SetSwapForegroundBackground",
+    "SetColor",
+    "SetRGBColor",
+    "SetPaletteColor",
+    "SetDefaultColor",
+    "Color",
+    "ColorIntensity",
+    "ConsoleLayer",
+    "BlinkSpeed",
+    "Underline",
+    "ConsoleIntensity",
+    "SGR",
+    "xterm6LevelRGB",
+    "xterm24LevelGray",
+    "xtermSystem",
+]

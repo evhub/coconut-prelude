@@ -1,0 +1,523 @@
+"""
+Control.Retry (the retry package): running an action again when it fails, as
+often as a policy says, with the delays it says:
+
+    policy = exponentialBackoff(50000) <> limitRetries(5)
+
+    # tries up to 6 times, with 50ms, 100ms, 200ms, ... in between
+    recovering(policy, [_ => Handler(def (exc: ConnectionError) => pure(True))], _ => fetch(url))
+    recoverAll(policy, _ => fetch(url))  # after any exception but an asynchronous one
+    retrying(policy, (_, page) => pure(page == ""), _ => fetch(url))  # going by the result
+
+Delays are in microseconds. These work in any monad with IO at the base, as
+long as catch does.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, liftIO, mappend, pure, seqM
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Either, Left, Maybe, Just, Right, Unit, either, maybe, nothing
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Exception import AsyncException, Handler, SomeAsyncException, _handled_type
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Monad import foldM, mapM_
+from prelude.Control.Monad.Catch import mask, throwM, try_
+from prelude.Control.Monad.Except import catchError, throwError
+from prelude.Data.Maybe import fromMaybe
+from prelude.System.Random import randomRIO
+from prelude.util import deriving
+
+
+data RetryStatus(rsIterNumber: int, rsCumulativeDelay: int, rsPreviousDelay: Maybe[int]):
+    """
+    data RetryStatus = RetryStatus
+      { rsIterNumber :: Int, rsCumulativeDelay :: Int, rsPreviousDelay :: Maybe Int }
+    -- how many retries there have been, and how long they waited
+    """
+
+
+deriving("Read")(RetryStatus)
+
+#: defaultRetryStatus :: RetryStatus
+#: -- the status of the first try
+defaultRetryStatus = RetryStatus(0, 0, nothing)
+
+rsIterNumber = .rsIterNumber
+rsCumulativeDelay = .rsCumulativeDelay
+rsPreviousDelay = .rsPreviousDelay
+
+#: rsIterNumberL :: Lens' RetryStatus Int
+rsIterNumberL = lens(rsIterNumber, (rs, n) => rs._replace(rsIterNumber=n))
+#: rsCumulativeDelayL :: Lens' RetryStatus Int
+rsCumulativeDelayL = lens(rsCumulativeDelay, (rs, n) => rs._replace(rsCumulativeDelay=n))
+#: rsPreviousDelayL :: Lens' RetryStatus (Maybe Int)
+rsPreviousDelayL = lens(rsPreviousDelay, (rs, n) => rs._replace(rsPreviousDelay=n))
+
+
+data RetryPolicyM(getRetryPolicyM: RetryStatus -> T.Any):
+    """
+    newtype RetryPolicyM m = RetryPolicyM { getRetryPolicyM :: RetryStatus -> m (Maybe Int) }
+    -- how long to wait before trying again, or Nothing to give up. With two
+    --  together, (<>), either can give up, and the longer delay is used
+    """
+    def __mappend__(self, other: RetryPolicyM) -> RetryPolicyM = RetryPolicyM(
+        status => self.getRetryPolicyM(status) `bind` (
+            a => pure(nothing) if a == nothing else fmap(_longer$(a), other.getRetryPolicyM(status))
+        )
+    )
+
+    @staticmethod
+    def __mempty__() -> RetryPolicyM = constantDelay(0)
+
+    def __repr__(self) -> str = "<RetryPolicyM>"
+
+
+#: type RetryPolicy = forall m. Monad m => RetryPolicyM m
+RetryPolicy = RetryPolicyM
+
+
+case def _longer:
+    type(a: Maybe[int], b: Maybe[int]) -> Maybe[int]
+    case(Just(x), Just(y)) = Just(max(x, y))
+    case(_, _) = nothing
+
+
+#: (as in Haskell, a delay doesn't grow past the largest Int)
+_LONGEST = 2**63 - 1
+
+
+# Policies:
+
+
+def retryPolicy(func: RetryStatus -> Maybe[int]) -> RetryPolicyM =
+    """
+    retryPolicy :: Monad m => (RetryStatus -> Maybe Int) -> RetryPolicyM m
+    -- a policy that has no effects of its own
+    """
+    RetryPolicyM(func ..> pure)
+
+
+def limitRetries(n: int) -> RetryPolicyM =
+    """
+    limitRetries :: Int -> RetryPolicy
+    -- retries at once, up to n times
+    """
+    retryPolicy(status => nothing if status.rsIterNumber >= n else Just(0))
+
+
+def constantDelay(delay: int) -> RetryPolicyM =
+    """
+    constantDelay :: Monad m => Int -> RetryPolicyM m
+    """
+    retryPolicy(const(Just(delay)))
+
+
+def exponentialBackoff(base: int) -> RetryPolicyM =
+    """
+    exponentialBackoff :: Monad m => Int -> RetryPolicyM m
+    -- twice as long each time
+    """
+    retryPolicy(status => Just(_doubled(base, status.rsIterNumber)))
+
+
+def _doubled(base: int, n: int) -> int = min(base * 2 ** min(n, 64), _LONGEST)
+
+
+def fullJitterBackoff(base: int) -> RetryPolicyM =
+    """
+    fullJitterBackoff :: MonadIO m => Int -> RetryPolicyM m
+    -- exponentialBackoff, with a random half of each delay, so that programs
+    --  that failed together don't try again together
+    """
+    RetryPolicyM(def (status) =>
+        half = _doubled(base, status.rsIterNumber) // 2;
+        liftIO(randomRIO((0, half))) |> fmap$(extra => Just(half + extra))
+    )
+
+
+def fibonacciBackoff(base: int) -> RetryPolicyM =
+    """
+    fibonacciBackoff :: Monad m => Int -> RetryPolicyM m
+    -- each delay is the sum of the last two
+    """
+    retryPolicy(status => Just((0, base) |> iterate$(def ((a, b)) => (b, min(a + b, _LONGEST))) |> .$[status.rsIterNumber + 1] |> .[0]))
+
+
+#: retryPolicyDefault :: Monad m => RetryPolicyM m
+#: -- a constant 50ms delay, up to 5 times
+retryPolicyDefault = constantDelay(50_000) `mappend` limitRetries(5)
+
+
+def natTransformRetryPolicy(nat: T.Any -> T.Any, policy: RetryPolicyM) -> RetryPolicyM =
+    """
+    natTransformRetryPolicy :: (forall a. m a -> n a) -> RetryPolicyM m -> RetryPolicyM n
+    """
+    RetryPolicyM(policy.getRetryPolicyM ..> nat)
+
+
+def _changed(change: (RetryStatus, int) -> Maybe[int], policy: RetryPolicyM) -> RetryPolicyM =
+    """A policy with each of its delays changed, or turned into giving up."""
+    RetryPolicyM(status => policy.getRetryPolicyM(status) |> fmap$(maybe$(nothing, change$(status))))
+
+
+def limitRetriesByDelay(limit: int, policy: RetryPolicyM) -> RetryPolicyM =
+    """
+    limitRetriesByDelay :: Monad m => Int -> RetryPolicyM m -> RetryPolicyM m
+    -- gives up once a single delay would be limit or longer
+    """
+    _changed((_, delay) => nothing if delay >= limit else Just(delay), policy)
+
+
+def limitRetriesByCumulativeDelay(limit: int, policy: RetryPolicyM) -> RetryPolicyM =
+    """
+    limitRetriesByCumulativeDelay :: Monad m => Int -> RetryPolicyM m -> RetryPolicyM m
+    -- gives up once all of the delays would be longer than limit together
+    """
+    _changed((status, delay) => nothing if status.rsCumulativeDelay + delay > limit else Just(delay), policy)
+
+
+def capDelay(limit: int, policy: RetryPolicyM) -> RetryPolicyM =
+    """
+    capDelay :: Monad m => Int -> RetryPolicyM m -> RetryPolicyM m
+    -- keeps each delay down to limit
+    """
+    _changed((_, delay) => Just(min(limit, delay)), policy)
+
+
+# Applying them:
+
+
+def applyPolicy(policy: RetryPolicyM, status: RetryStatus) -> T.Any =
+    """
+    applyPolicy :: Monad m => RetryPolicyM m -> RetryStatus -> m (Maybe RetryStatus)
+    -- the status of the next try, if there should be one
+    """
+    policy.getRetryPolicyM(status) |> fmap$(fmap$(delay => RetryStatus(
+        status.rsIterNumber + 1, min(status.rsCumulativeDelay + delay, _LONGEST), Just(delay)
+    )))
+
+
+def applyAndDelay(policy: RetryPolicyM, status: RetryStatus) -> T.Any =
+    """
+    applyAndDelay :: MonadIO m => RetryPolicyM m -> RetryStatus -> m (Maybe RetryStatus)
+    -- applyPolicy, and waits for as long as it says
+    """
+    applyPolicy(policy, status) `bind` maybe$(pure(nothing), _wait)
+
+
+def _wait(status: RetryStatus) -> T.Any =
+    liftIO(threadDelay(fromMaybe(0, status.rsPreviousDelay))) `seqM` pure(Just(status))
+
+
+union RetryAction:
+    """
+    data RetryAction = DontRetry | ConsultPolicy | ConsultPolicyOverrideDelay Int
+    -- what to do about a failure: the policy always has the last word on when
+    --  to stop, but its delay can be replaced
+    """
+    data DontRetry()
+    data ConsultPolicy()
+    data ConsultPolicyOverrideDelay(delay: int)
+
+
+deriving("Read")(RetryAction)
+
+
+def toRetryAction(retry: bool) -> RetryAction =
+    """
+    toRetryAction :: Bool -> RetryAction
+    """
+    ConsultPolicy() if retry else DontRetry()
+
+
+case def _go_on:
+    """Runs again(the next status) if the action and the policy say so, and otherwise give_up."""
+    type(
+        policy: RetryPolicyM, status: RetryStatus, give_up: T.Any, again: RetryStatus -> T.Any, action: RetryAction
+    ) -> T.Any
+    case(_, _, give_up, _, DontRetry()) = give_up
+    case(policy, status, give_up, again, ConsultPolicy()) = applyAndDelay(policy, status) `bind` maybe$(give_up, again)
+    case(policy, status, give_up, again, ConsultPolicyOverrideDelay(delay)) =
+        _go_on(_changed((_, _old) => Just(delay), policy), status, give_up, again, ConsultPolicy())
+
+
+# By the result:
+
+
+def resumeRetryingDynamic(
+    status: RetryStatus,
+    policy: RetryPolicyM,
+    check: (RetryStatus, T.Any) -> T.Any,
+    action: RetryStatus -> T.Any,
+) -> T.Any =
+    """
+    resumeRetryingDynamic :: MonadIO m => RetryStatus -> RetryPolicyM m -> (RetryStatus -> b -> m RetryAction) -> (RetryStatus -> m b) -> m b
+    """
+    action(status) `bind` (
+        result => check(status, result) `bind` _go_on$(
+            policy, status, pure(result), resumeRetryingDynamic$(?, policy, check, action)
+        )
+    )
+
+
+def resumeRetrying(
+    status: RetryStatus,
+    policy: RetryPolicyM,
+    check: (RetryStatus, T.Any) -> T.Any,
+    action: RetryStatus -> T.Any,
+) -> T.Any =
+    """
+    resumeRetrying :: MonadIO m => RetryStatus -> RetryPolicyM m -> (RetryStatus -> b -> m Bool) -> (RetryStatus -> m b) -> m b
+    -- retrying, starting from a given status
+    """
+    resumeRetryingDynamic(status, policy, check ..> fmap$(toRetryAction), action)
+
+
+#: retrying :: MonadIO m => RetryPolicyM m -> (RetryStatus -> b -> m Bool) -> (RetryStatus -> m b) -> m b
+#: -- runs an action again for as long as the check on its result says to and
+#: --  the policy allows, and gives the last result
+retrying = resumeRetrying$(defaultRetryStatus)
+
+#: retryingDynamic :: MonadIO m => RetryPolicyM m -> (RetryStatus -> b -> m RetryAction) -> (RetryStatus -> m b) -> m b
+#: -- retrying, where the check can also say how long to wait
+retryingDynamic = resumeRetryingDynamic$(defaultRetryStatus)
+
+
+# By exceptions:
+
+
+type _Handlers = (RetryStatus -> Handler[T.Any])$[]
+
+
+def _asked(handlers: _Handlers, status: RetryStatus, exc: BaseException) -> T.Any =
+    """What the first handler that catches exc says to do about it."""
+    next(
+        (h.handler for h in (handler(status) for handler in handlers) if exc `isinstance` _handled_type(h.handler)),
+        const(throwM(exc)),
+    )(exc)
+
+
+def resumeRecoveringDynamic(
+    status: RetryStatus, policy: RetryPolicyM, handlers: _Handlers, action: RetryStatus -> T.Any
+) -> T.Any =
+    """
+    resumeRecoveringDynamic :: (MonadIO m, MonadMask m) => RetryStatus -> RetryPolicyM m -> [RetryStatus -> Handler m RetryAction] -> (RetryStatus -> m a) -> m a
+    """
+    mask(restore => go(restore, status)) where:
+        known = tuple(handlers)
+
+        def go(restore: T.Any, current: RetryStatus) -> T.Any =
+            try_(restore(action(current)), BaseException) `bind` _recovered$(policy, known, current, go$(restore))
+
+
+case def _recovered:
+    type(
+        policy: RetryPolicyM,
+        handlers: _Handlers,
+        status: RetryStatus,
+        again: RetryStatus -> T.Any,
+        result: Either[BaseException, T.Any],
+    ) -> T.Any
+    case(_, _, _, _, Right(x)) = pure(x)
+    case(policy, handlers, status, again, Left(exc)) =
+        _asked(handlers, status, exc) `bind` _go_on$(policy, status, throwM(exc), again)
+
+
+def _with_actions(handlers: _Handlers) -> _Handlers =
+    """Handlers that return RetryActions, from ones that return bools."""
+    [_with_action$(handler) for handler in handlers]
+
+
+def _with_action(handler: RetryStatus -> Handler[T.Any], status: RetryStatus) -> Handler[T.Any]:
+    func = handler(status).handler
+    exc_type: T.Any = _handled_type(func)
+    return Handler(def (exc: exc_type) => func(exc) |> fmap$(toRetryAction))  # type: ignore
+
+
+def resumeRecovering(
+    status: RetryStatus, policy: RetryPolicyM, handlers: _Handlers, action: RetryStatus -> T.Any
+) -> T.Any =
+    """
+    resumeRecovering :: (MonadIO m, MonadMask m) => RetryStatus -> RetryPolicyM m -> [RetryStatus -> Handler m Bool] -> (RetryStatus -> m a) -> m a
+    -- recovering, starting from a given status
+    """
+    resumeRecoveringDynamic(status, policy, _with_actions(handlers), action)
+
+
+#: recovering :: (MonadIO m, MonadMask m) => RetryPolicyM m -> [RetryStatus -> Handler m Bool] -> (RetryStatus -> m a) -> m a
+#: -- runs an action again when it throws an exception for which the first
+#: --  handler that catches it returns True, for as long as the policy allows
+recovering = resumeRecovering$(defaultRetryStatus)
+
+#: recoveringDynamic :: (MonadIO m, MonadMask m) => RetryPolicyM m -> [RetryStatus -> Handler m RetryAction] -> (RetryStatus -> m a) -> m a
+#: -- recovering, where the handlers can also say how long to wait
+recoveringDynamic = resumeRecoveringDynamic$(defaultRetryStatus)
+
+#: skipAsyncExceptions :: MonadIO m => [RetryStatus -> Handler m Bool]
+#: -- handlers to put before others, that never retry after an exception that
+#: --  another thread threw
+skipAsyncExceptions: T.List[RetryStatus -> Handler[T.Any]] = [
+    _ => Handler(def (_: AsyncException) => pure(False)),
+    _ => Handler(def (_: SomeAsyncException) => pure(False)),
+]
+
+
+def resumeRecoverAll(status: RetryStatus, policy: RetryPolicyM, action: RetryStatus -> T.Any) -> T.Any =
+    """
+    resumeRecoverAll :: (MonadIO m, MonadMask m) => RetryStatus -> RetryPolicyM m -> (RetryStatus -> m a) -> m a
+    """
+    resumeRecovering(
+        status, policy, [*skipAsyncExceptions, _ => Handler(def (_: Exception) => pure(True))], action
+    )
+
+
+#: recoverAll :: (MonadIO m, MonadMask m) => RetryPolicyM m -> (RetryStatus -> m a) -> m a
+#: -- recovering, from any exception but the asynchronous ones
+recoverAll = resumeRecoverAll$(defaultRetryStatus)
+
+
+def stepping(
+    policy: RetryPolicyM,
+    handlers: _Handlers,
+    schedule: RetryStatus -> T.Any,
+    action: RetryStatus -> T.Any,
+    status: RetryStatus,
+) -> T.Any =
+    """
+    stepping :: (MonadIO m, MonadMask m) => RetryPolicyM m -> [RetryStatus -> Handler m Bool] -> (RetryStatus -> m ()) -> (RetryStatus -> m a) -> RetryStatus -> m (Maybe a)
+    -- recovering, one try at a time: if there should be another, gives the
+    --  status for it to schedule, and returns Nothing
+    """
+    try_(action(status), BaseException) `bind` either$(
+        exc => _asked(handlers, status, exc) `bind` (
+            retry => applyPolicy(policy, status) `bind` maybe$(
+                throwM(exc), later => schedule(later) `seqM` pure(nothing)
+            ) if retry else throwM(exc)
+        ),
+        Just ..> pure,
+    )
+
+
+def retryOnError(
+    policy: RetryPolicyM, check: (RetryStatus, T.Any) -> T.Any, action: RetryStatus -> T.Any
+) -> T.Any =
+    """
+    retryOnError :: (MonadIO m, MonadError e m) => RetryPolicyM m -> (RetryStatus -> e -> m Bool) -> (RetryStatus -> m a) -> m a
+    -- for the errors of a MonadError, such as an ExceptT's
+    """
+    go(defaultRetryStatus) where:
+        def go(status: RetryStatus) -> T.Any =
+            catchError(
+                action(status) |> fmap$(Right), err => check(status, err) |> fmap$(retry => Left((err, retry)))
+            ) `bind` either$(
+                (def ((failure, retry_it)) => _go_on(policy, status, throwError(failure), go, toRetryAction(retry_it))),
+                pure,
+            )
+
+
+# Reports:
+
+
+def logRetries(
+    test: T.Any -> T.Any, reporter: (bool, T.Any, RetryStatus) -> T.Any, status: RetryStatus
+) -> Handler[T.Any]:
+    """
+    logRetries :: (Monad m, Exception e) => (e -> m Bool) -> (Bool -> e -> RetryStatus -> m ()) -> RetryStatus -> Handler m Bool
+    -- a handler that reports the exceptions of the type that test's parameter
+    --  is annotated with, and whether they're retried:
+    --  recovering(policy, [logRetries$(test, (b, e, s) => putStrLn(defaultLogMsg(b, e, s)))], action)
+    """
+    exc_type: T.Any = _handled_type(test)
+    return Handler(def (exc: exc_type) => test(exc) `bind` (retry => reporter(retry, exc, status) `seqM` pure(retry)))  # type: ignore
+
+
+def defaultLogMsg(retry: bool, exc: BaseException, status: RetryStatus) -> str =
+    """
+    defaultLogMsg :: Exception e => Bool -> e -> RetryStatus -> String
+    """
+    f"[retry:{status.rsIterNumber}] Encountered {exc}. {'Retrying.' if retry else 'Crashing.'}"
+
+
+def simulatePolicy(n: int, policy: RetryPolicyM) -> T.Any =
+    """
+    simulatePolicy :: Monad m => Int -> RetryPolicyM m -> m [(Int, Maybe Int)]
+    -- what the policy says to the first n tries, without waiting
+    """
+    foldM(_simulated$(policy), (defaultRetryStatus, ()), range(n + 1)) |> fmap$(def ((_, delays)) => list(delays))
+
+
+def _simulated(policy: RetryPolicyM, so_far: (RetryStatus; T.Tuple[T.Any, ...]), i: int) -> T.Any =
+    policy.getRetryPolicyM(status) |> fmap$(delay => (
+        RetryStatus(i + 1, min(status.rsCumulativeDelay + fromMaybe(0, delay), _LONGEST), delay),
+        (*delays, (i, delay)),
+    )) where:
+        status, delays = so_far
+
+
+def simulatePolicyPP(n: int, policy: RetryPolicyM) -> IO[Unit] =
+    """
+    simulatePolicyPP :: Int -> RetryPolicyM IO -> IO ()
+    -- prints what simulatePolicy gives
+    """
+    (simulatePolicy(n, policy) `bind` _report) `bind` IO.__pure__
+
+
+def _report(delays: (int; Maybe[int])[]) -> IO[Unit] =
+    mapM_((def ((i, delay)) => putStrLn(f"{i}: {maybe('Inhibit', _milliseconds, delay)}")), delays) `seqM` putStrLn(
+        "Total cumulative delay would be: "
+        + _milliseconds(min(sum(fromMaybe(0, delay) for _, delay in delays), _LONGEST))
+    )
+
+
+def _milliseconds(delay: int) -> str = f"{delay}us" if delay < 1000 else f"{delay / 1000}ms"
+
+
+__all__ = [
+    "DontRetry",
+    "ConsultPolicy",
+    "ConsultPolicyOverrideDelay",
+    "Handler",
+    "RetryStatus",
+    "defaultRetryStatus",
+    "rsIterNumber",
+    "rsCumulativeDelay",
+    "rsPreviousDelay",
+    "rsIterNumberL",
+    "rsCumulativeDelayL",
+    "rsPreviousDelayL",
+    "RetryPolicyM",
+    "RetryPolicy",
+    "retryPolicy",
+    "limitRetries",
+    "constantDelay",
+    "exponentialBackoff",
+    "fullJitterBackoff",
+    "fibonacciBackoff",
+    "retryPolicyDefault",
+    "natTransformRetryPolicy",
+    "limitRetriesByDelay",
+    "limitRetriesByCumulativeDelay",
+    "capDelay",
+    "applyPolicy",
+    "applyAndDelay",
+    "RetryAction",
+    "toRetryAction",
+    "resumeRetryingDynamic",
+    "resumeRetrying",
+    "retrying",
+    "retryingDynamic",
+    "resumeRecoveringDynamic",
+    "resumeRecovering",
+    "recovering",
+    "recoveringDynamic",
+    "skipAsyncExceptions",
+    "resumeRecoverAll",
+    "recoverAll",
+    "stepping",
+    "retryOnError",
+    "logRetries",
+    "defaultLogMsg",
+    "simulatePolicy",
+    "simulatePolicyPP",
+]

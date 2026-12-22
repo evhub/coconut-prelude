@@ -1,0 +1,100 @@
+"""Tests for the closable and bounded channels of the stm-chans package."""
+
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, do, maybe, nothing, pure, seqM, unIO, bind
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.Async import withAsync, wait
+from prelude.Control.Monad import forM_, replicateM
+from prelude.Control.Monad.STM import atomically
+import prelude.Control.Concurrent.STM.TBChan as TBChan
+import prelude.Control.Concurrent.STM.TBMChan as TBMChan
+import prelude.Control.Concurrent.STM.TBMQueue as TBMQueue
+import prelude.Control.Concurrent.STM.TMChan as TMChan
+import prelude.Control.Concurrent.STM.TMQueue as TMQueue
+
+
+def run(stm: T.Any) -> T.Any = unIO(atomically(stm))
+
+
+def of(module: T.Any, name: str) -> T.Any =
+    """E.g. of(TMQueue, "read_") is readTMQueue."""
+    getattr(module, name.replace("_", module.__name__.rsplit(".", 1)[1]))
+
+
+CLOSABLE = [TMQueue, TMChan, TBMQueue, TBMChan]
+BOUNDED = [TBMQueue, TBMChan, TBChan]
+
+
+def new(module: T.Any, capacity: int = 10) -> T.Any =
+    unIO(of(module, "new_IO")(capacity)) if module in BOUNDED else unIO(of(module, "new_IO"))
+
+
+@pytest.mark.parametrize("module", CLOSABLE)
+def test_closing(module: T.Any) -> None:
+    q = new(module)
+    assert run(of(module, "tryRead_")(q)) == Just(nothing) == run(of(module, "tryPeek_")(q))
+    assert run(of(module, "write_")(q, 1) `seqM` of(module, "write_")(q, 2)) == ()
+    assert run(of(module, "read_")(q)) == Just(1)
+    assert run(of(module, "unGet_")(q, 0) `seqM` of(module, "peek_")(q)) == Just(0)
+    assert run(of(module, "isClosed_")(q)) is False
+    run(of(module, "close_")(q))
+    run(of(module, "write_")(q, 3))
+    assert run(of(module, "isClosed_")(q)) is True
+    # what was there can still be read
+    assert run(of(module, "tryRead_")(q)) == Just(Just(0))
+    assert run(of(module, "tryPeek_")(q)) == Just(Just(2))
+    assert run(of(module, "isEmpty_")(q)) is False
+    assert run(of(module, "read_")(q)) == Just(2)
+    assert run(of(module, "read_")(q)) == nothing == run(of(module, "peek_")(q))
+    assert run(of(module, "tryRead_")(q)) == nothing == run(of(module, "tryPeek_")(q))
+    assert run(of(module, "isEmpty_")(q)) is True
+
+
+@pytest.mark.parametrize("module", CLOSABLE)
+def test_consumers_stop_when_it_closes(module: T.Any) -> None:
+    @do
+    async def drained(q, total) -> IO[int]:
+        item: T.Any = await atomically(of(module, "read_")(q))
+        return maybe(pure(total), x => drained(q, total + x), item)
+
+    @do
+    async def go() -> IO[int]:
+        q = await IO(() => new(module, 2))
+        await forkIO(
+            forM_(range(100), x => atomically(of(module, "write_")(q, x))) `seqM` atomically(of(module, "close_")(q))
+        )
+        totals = await withAsync(drained(q, 0), a => drained(q, 0) `bind` (n => wait(a) `bind` (m => pure(n + m))))
+        return pure(totals)
+
+    assert unIO(go()) == sum(range(100))
+
+
+@pytest.mark.parametrize("module", BOUNDED)
+def test_bounds(module: T.Any) -> None:
+    just = Just if module in CLOSABLE else ident
+    q = new(module, 2)
+    try_write = of(module, "tryWrite_")
+    free = of(module, "freeSlots_")
+    assert [run(try_write(q, x)) for x in "abc"] == [just(True), just(True), just(False)]
+    assert run(of(module, "isFull_")(q)) is True and run(free(q)) == 0
+    assert run(of(module, "read_")(q)) == just("a")
+    assert run(free(q)) == 1
+    run(of(module, "unGet_")(q, "z") `seqM` of(module, "unGet_")(q, "y"))
+    assert run(free(q)) == -1 and run(of(module, "isFull_")(q)) is True
+    assert unIO(atomically(replicateM(3, of(module, "read_")(q)))) == [just("y"), just("z"), just("b")]
+    assert run(free(q)) == 2 == run(of(module, "estimateFreeSlots_")(q))
+    if module in CLOSABLE:
+        run(of(module, "close_")(q))
+        assert run(try_write(q, "x")) == nothing
+
+
+def test_broadcasts() -> None:
+    q = unIO(TMChan.newBroadcastTMChanIO)
+    readers = [run(TMChan.dupTMChan(q)) for _ in range(2)]
+    run(TMChan.writeTMChan(q, 1) `seqM` TMChan.closeTMChan(q))
+    assert [run(TMChan.readTMChan(r)) for r in readers] == [Just(1)] * 2
+    assert [run(TMChan.readTMChan(r)) for r in readers] == [nothing] * 2
+    assert unIO(TMChan.isClosedTMChanIO(readers[0])) is True

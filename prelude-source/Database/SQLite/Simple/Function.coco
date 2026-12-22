@@ -1,0 +1,108 @@
+"""
+Database.SQLite.Simple.Function: functions of your own to call from SQL:
+
+    def shout(text: str) -> str = text.upper() + "!"
+
+    createFunction(conn, "shout", shout) `seqM` query_(str, conn, "SELECT shout(name) FROM users")
+"""
+
+import typing as T
+import inspect as _inspect
+import types as _types
+
+from prelude.base.classes import bind, \fmap, seqM
+from prelude.base.io import IO, unIO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Control.Exception import try_
+from prelude.Data.IORef import modifyIORef, readIORef
+from prelude.Database.SQLite.Simple.FromField import Field, FieldParser, fromField
+from prelude.Database.SQLite.Simple.Internal import Connection, SQLError
+from prelude.Database.SQLite.Simple.Ok import Errors, ManyErrors, Ok
+from prelude.Database.SQLite.Simple.ToField import toField
+from prelude.Database.SQLite.Simple.Types import _sql_data, fromSQLData
+
+
+type Function = (...) -> T.Any
+
+
+def createFunction(
+    conn: Connection, name: str, func: Function, deterministic: bool = False
+) -> IO[Either[T.Any, Unit]] =
+    """
+    createFunction :: Function f => Connection -> Text -> f -> IO (Either Error ())
+    -- converts the arguments to what func's parameters are annotated as; its
+    --  result can be in IO, and is NULL if there's an exception. If it's
+    --  always the same for the same arguments, say that it's deterministic,
+    --  which lets SQLite call func less often
+    """
+    try_(IO(() => register()), SQLError) `bind` (
+        result => remember `seqM` IO.__pure__(Right(())) if result `isinstance` Right else IO.__pure__(Left(result.x))
+    ) where:
+        parsers, rest = _parameters(func)
+        arity = -1 if rest is not None else len(parsers)
+        remember = modifyIORef(conn.connectionFunctions, known => (
+            known | frozendict({name: known.get(name, frozenset()) | {arity}})
+        ))
+
+        def register() -> Unit =
+            conn.connectionHandle.create_function(
+                name, arity, _evaluated$(func, parsers, rest), deterministic=deterministic,
+            )
+            ()
+
+
+def deleteFunction(conn: Connection, name: str) -> IO[Either[T.Any, Unit]] =
+    """
+    deleteFunction :: Connection -> Text -> IO (Either Error ())
+    -- whichever numbers of arguments it was created with; calling it is an
+    --  SQLError from then on
+    """
+    readIORef(conn.connectionFunctions) `bind` (known => try_(
+        IO(() => consume(
+            conn.connectionHandle.create_function(name, arity, None) for arity in known.get(name, ())  # type: ignore
+        )),
+        SQLError,
+    )) |> fmap$(result => result |> fmap$(const(())))
+
+
+def _parameters(func: Function) -> (T.List[FieldParser[T.Any]]; FieldParser[T.Any]?):
+    """How to convert func's arguments, and any others that it takes as well."""
+    params = _inspect.signature(func).parameters.values() |> tuple
+    hints = T.get_type_hints(func) if func `isinstance` _types.FunctionType else {}
+
+    def parser(param: _inspect.Parameter) -> FieldParser[T.Any] = fromField(hints.get(param.name, T.Any))
+
+    several = [parser(param) for param in params if param.kind == param.VAR_POSITIONAL]
+    one_each = [
+        parser(param) for param in params
+        if param.kind in (param.POSITIONAL_ONLY, param.POSITIONAL_OR_KEYWORD) and param.default is param.empty
+    ]
+    return one_each, several[0] if several else None
+
+
+def _evaluated(
+    func: Function, parsers: T.List[FieldParser[T.Any]], rest: FieldParser[T.Any]?, *args: T.Any,
+) -> T.Any:
+    """What SQLite gets from calling func."""
+    try:
+        result = func(*[
+            _converted(parser, x, i) for i, (parser, x) in enumerate(zip([*parsers, *[rest] * len(args)], args))
+        ])
+        return fromSQLData(toField(unIO(result) if result `isinstance` IO else result))
+    except Exception:
+        return None
+
+
+def _converted(parser: T.Any, x: T.Any, i: int) -> T.Any:
+    match parser(Field(_sql_data(x), i)):
+        case Ok(y):
+            return y
+        case Errors(errors):
+            raise ManyErrors(errors)
+
+
+__all__ = [
+    "Function",
+    "createFunction",
+    "deleteFunction",
+]

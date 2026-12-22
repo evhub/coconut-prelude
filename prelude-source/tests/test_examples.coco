@@ -5,7 +5,7 @@ import typing as T
 import pytest
 
 from prelude.base.io import unIO
-from prelude.examples import bank, jobs, language
+from prelude.examples import bank, checks, jobs, language
 from prelude.examples.report import main as report_main
 from prelude.System.Environment import withArgs
 from prelude.tests.helpers import raised
@@ -51,3 +51,17 @@ def test_report(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
     sales.write_text("region,product,amount\nNorth,Tea,lots\n")
     assert raised(() => unIO(withArgs([str(sales)], report_main))) `isinstance` SystemExit
     assert "expected Double" in capsys.readouterr().err
+
+
+def test_checks(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    flag = tmp_path / "flag"
+    commands = ["echo hello there", f"test -e {flag}"]
+    run = checks.main(str(tmp_path / "checks.db"), commands)
+    unIO(run)
+    first = capsys.readouterr()
+    assert first.out == f"ok   echo hello there\nFAIL test -e {flag}\n"
+    # once, and then three more times
+    assert first.err.count("[Warn] test -e") == 4 and first.err.count("[Info]") == 2
+    flag.touch()
+    unIO(run)
+    assert f"ok   test -e {flag} (fixed since 20" in capsys.readouterr().out

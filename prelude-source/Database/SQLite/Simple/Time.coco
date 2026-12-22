@@ -1,0 +1,55 @@
+"""
+Database.SQLite.Simple.Time: how times and days are stored, which is as text
+that SQLite's own functions for dates understand: "2020-01-02 03:04:05.678"
+(in UTC) and "2020-01-02".
+"""
+
+from prelude.base.classes import asTypeOf
+from prelude.base.types import Either, Just, Left, Right, maybe, nothing
+from prelude.Data.Time import Day, UTCTime, defaultTimeLocale, formatTime, parseTimeM, showGregorian
+
+
+_TIME_FORMATS = tuple(
+    f"%Y-%m-%d{sep}%H:%M{seconds}{zone}"
+    for sep in (" ", "T")
+    for seconds in (":%S%Q", "")
+    for zone in ("", "%Z", "%Ez")
+)
+
+
+def showUTCTime(time: UTCTime) -> str =
+    """
+    utcTimeToBuilder :: UTCTime -> Builder
+    """
+    formatTime(defaultTimeLocale, "%Y-%m-%d %H:%M:%S%Q", time)
+
+
+#: dayToBuilder :: Day -> Builder
+showDay = showGregorian
+
+
+def parseUTCTime(text: str) -> Either[str, UTCTime] =
+    """
+    parseUTCTime :: Text -> Either String UTCTime
+    -- with or without seconds, a T in the middle, and a time zone
+    """
+    next((Right(time.x) for time in times if time `isinstance` Just), Left(f"not a time: {text!r}")) where:
+        times = (
+            (parseTimeM(UTCTime, False, defaultTimeLocale, fmt, text) `asTypeOf` nothing) for fmt in _TIME_FORMATS
+        )
+
+
+def parseDay(text: str) -> Either[str, Day] =
+    """
+    parseDay :: Text -> Either String Day
+    """
+    maybe(Left(f"not a day: {text!r}"), Right, day) where:
+        day = parseTimeM(Day, False, defaultTimeLocale, "%Y-%m-%d", text) `asTypeOf` nothing
+
+
+__all__ = [
+    "showUTCTime",
+    "showDay",
+    "parseUTCTime",
+    "parseDay",
+]

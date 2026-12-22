@@ -1,0 +1,186 @@
+"""
+Control.Concurrent.STM.TBMQueue (the stm-chans package): bounded queues that can be closed,
+so that whoever reads one can tell that there's nothing more to come:
+reading gives Nothing once it's closed and everything in it has been read.
+
+The functions that try, instead of waiting, give Nothing in that case, and
+Just(Nothing()) if it's only empty for now.
+
+Writing waits while the queue is full.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+from prelude.Control.Concurrent.STM.TMQueue import _nothing_if_closed, _retry_unless_closed, _unless_closed
+from prelude.Control.Concurrent.STM.TQueue import (
+    TQueue,
+    newTQueue,
+    newTQueueIO,
+    writeTQueue,
+    tryReadTQueue,
+    tryPeekTQueue,
+    unGetTQueue,
+    isEmptyTQueue,
+)
+from prelude.Control.Monad.STM import STM, TVar, check, modifyTVar, readTVar, writeTVar
+
+
+data TBMQueue[A](queue: TQueue, closed: TVar, free: TVar):
+    """
+    data TBMQueue a
+    """
+    def __repr__(self) -> str = "<TBMQueue>"
+
+
+def newTBMQueue(capacity: int) -> STM[TBMQueue[T.Any]] =
+    """
+    newTBMQueue :: Int -> STM (TBMQueue a)
+    """
+    newTQueue |> fmap$(TBMQueue$(?, TVar(False), TVar(capacity)))
+
+
+def newTBMQueueIO(capacity: int) -> IO[TBMQueue[T.Any]] =
+    """
+    newTBMQueueIO :: Int -> IO (TBMQueue a)
+    """
+    newTQueueIO |> fmap$(TBMQueue$(?, TVar(False), TVar(capacity)))
+
+
+def _freed(queue: TBMQueue, x: Maybe[T.Any]) -> STM[Maybe[T.Any]] =
+    """What was read, once its slot counts as free."""
+    maybe(pure(x), _ => modifyTVar(queue.free, (.+1)) `seqM` pure(x), x) `bind` STM.__pure__
+
+
+def readTBMQueue[A](queue: TBMQueue[A]) -> STM[Maybe[A]] =
+    """
+    readTBMQueue :: TBMQueue a -> STM (Maybe a)
+    -- waits for an item, or for the queue to be closed
+    """
+    _retry_unless_closed(queue.closed, tryReadTQueue(queue.queue) `bind` _freed$(queue))
+
+
+def peekTBMQueue[A](queue: TBMQueue[A]) -> STM[Maybe[A]] =
+    """
+    peekTBMQueue :: TBMQueue a -> STM (Maybe a)
+    """
+    _retry_unless_closed(queue.closed, tryPeekTQueue(queue.queue))
+
+
+def tryReadTBMQueue[A](queue: TBMQueue[A]) -> STM[Maybe[Maybe[A]]] =
+    """
+    tryReadTBMQueue :: TBMQueue a -> STM (Maybe (Maybe a))
+    """
+    _nothing_if_closed(queue.closed, tryReadTQueue(queue.queue) `bind` _freed$(queue))
+
+
+def tryPeekTBMQueue[A](queue: TBMQueue[A]) -> STM[Maybe[Maybe[A]]] =
+    """
+    tryPeekTBMQueue :: TBMQueue a -> STM (Maybe (Maybe a))
+    """
+    _nothing_if_closed(queue.closed, tryPeekTQueue(queue.queue))
+
+
+def writeTBMQueue[A](queue: TBMQueue[A], x: A) -> STM[Unit] =
+    """
+    writeTBMQueue :: TBMQueue a -> a -> STM ()
+    -- (writing to one that's closed does nothing)
+    """
+    _unless_closed(
+        queue.closed,
+        (),
+        (readTVar(queue.free) `bind` (n => check(n > 0))) `seqM` modifyTVar(queue.free, (.-1)) `seqM` writeTQueue(
+            queue.queue, x
+        ),
+    )
+
+
+def tryWriteTBMQueue[A](queue: TBMQueue[A], x: A) -> STM[Maybe[bool]] =
+    """
+    tryWriteTBMQueue :: TBMQueue a -> a -> STM (Maybe Bool)
+    -- Nothing if it's closed, Just(False) if it's full, and otherwise Just(True)
+    """
+    _unless_closed(
+        queue.closed,
+        nothing,
+        (
+            readTVar(queue.free)
+            `bind` (
+                n => modifyTVar(queue.free, (.-1)) `seqM` writeTQueue(queue.queue, x) `seqM` pure(
+                    True
+                ) if n > 0 else pure(False)
+            )
+        ) |> fmap$(Just),
+    )
+
+
+def unGetTBMQueue[A](queue: TBMQueue[A], x: A) -> STM[Unit] =
+    """
+    unGetTBMQueue :: TBMQueue a -> a -> STM ()
+    -- puts an item back at the front, even if that makes it more than full
+    """
+    _unless_closed(queue.closed, (), modifyTVar(queue.free, (.-1)) `seqM` unGetTQueue(queue.queue, x))
+
+
+def closeTBMQueue(queue: TBMQueue[T.Any]) -> STM[Unit] =
+    """
+    closeTBMQueue :: TBMQueue a -> STM ()
+    -- what's already in it can still be read
+    """
+    writeTVar(queue.closed, True)
+
+
+def isClosedTBMQueue(queue: TBMQueue[T.Any]) -> STM[bool] =
+    """
+    isClosedTBMQueue :: TBMQueue a -> STM Bool
+    """
+    readTVar(queue.closed)
+
+
+def isEmptyTBMQueue(queue: TBMQueue[T.Any]) -> STM[bool] =
+    """
+    isEmptyTBMQueue :: TBMQueue a -> STM Bool
+    """
+    isEmptyTQueue(queue.queue)
+
+
+def isFullTBMQueue(queue: TBMQueue[T.Any]) -> STM[bool] =
+    """
+    isFullTBMQueue :: TBMQueue a -> STM Bool
+    """
+    readTVar(queue.free) |> fmap$((.<=0))
+
+
+def freeSlotsTBMQueue(queue: TBMQueue[T.Any]) -> STM[int] =
+    """
+    freeSlotsTBMQueue :: TBMQueue a -> STM Int
+    -- (less than none, if unGetTBMQueue put in too many)
+    """
+    readTVar(queue.free)
+
+
+#: estimateFreeSlotsTBMQueue :: TBMQueue a -> STM Int
+#: -- (exact, here)
+estimateFreeSlotsTBMQueue = freeSlotsTBMQueue
+
+
+__all__ = [
+    "TBMQueue",
+    "newTBMQueue",
+    "newTBMQueueIO",
+    "readTBMQueue",
+    "peekTBMQueue",
+    "tryReadTBMQueue",
+    "tryPeekTBMQueue",
+    "writeTBMQueue",
+    "tryWriteTBMQueue",
+    "unGetTBMQueue",
+    "closeTBMQueue",
+    "isClosedTBMQueue",
+    "isEmptyTBMQueue",
+    "isFullTBMQueue",
+    "freeSlotsTBMQueue",
+    "estimateFreeSlotsTBMQueue",
+]

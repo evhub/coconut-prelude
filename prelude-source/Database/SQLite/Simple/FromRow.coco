@@ -1,0 +1,216 @@
+"""
+Database.SQLite.Simple.FromRow: values of a type from rows. A data type or a
+tuple has a column for each of its fields, and any fields that are rows
+themselves have several. For a type of your own that's different, give it a
+__fromRow__ method:
+
+    data User(name: str, age: int):
+        @staticmethod
+        def __fromRow__() -> RowParser[User] = liftA2(User, field(str), field(int))
+"""
+
+import typing as T
+from collections import abc as _abc
+
+from prelude.base.classes import Monadic, asTypeOf, \fmap
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Database.SQLite.Simple.FromField import (
+    ConversionFailed, Field, FieldParser, _field_parser, _is_enumeration, _is_subclass, _name_of, fromField,
+)
+from prelude.Database.SQLite.Simple.Ok import Errors, ManyErrors, Ok, Result
+from prelude.Database.SQLite.Simple.Types import SQLData, SQLNull, _type_name_of
+from prelude.Data.Time import Day, UTCTime
+from prelude.util import field_types, type_parts
+
+
+type Row = T.Tuple[SQLData, ...]
+
+
+class ColumnOutOfBounds(Exception):
+    """
+    newtype ColumnOutOfBounds = ColumnOutOfBounds { errorColumnIndex :: Int }
+    """
+    @property
+    def errorColumnIndex(self) -> int = self.args[0]
+
+
+data RowParser[A](run: (Row, int) -> Result[T.Any]) from Monadic[A]:
+    """
+    newtype RowParser a
+    -- a Monad and an Alternative that takes columns from the left of a row;
+    --  run gives the result with the index of the next column
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> RowParser[B] = RowParser((_, i) => Ok((x, i)))
+
+    @staticmethod
+    def __fail__(msg: str) -> RowParser[T.Any] = RowParser((_, _i) => Result.__fail__(msg))  # type: ignore
+
+    @staticmethod
+    def __empty__() -> RowParser[T.Any] = RowParser((_, _i) => Errors([]))
+
+    def __fmap__[B](self, func: A -> B) -> RowParser[B] =
+        RowParser((row, i) => self.run(row, i).__fmap__(def ((x, j)) => (func(x), j)))
+
+    def __bind__[B](self, func: A -> RowParser[B]) -> RowParser[B] = RowParser(
+        (row, i) => self.run(row, i).__bind__(def ((x, j)) => (func(x) `asTypeOf` self).run(row, j))
+    )
+
+    def __alt__[B](self, other: RowParser[B]) -> RowParser[A | B] =
+        RowParser((row, i) => self.run(row, i).__alt__(other.run(row, i)))
+
+    def __repr__(self) -> str = "<RowParser>"
+
+
+def fieldWith[A](parser: FieldParser[A]) -> RowParser[A] =
+    """
+    fieldWith :: FieldParser a -> RowParser a
+    -- the next column, converted with parser
+    """
+    RowParser((row, i) => (
+        parser(Field(row[i], i)) |> fmap$(x => (x, i + 1)) if i < len(row) else Errors([ColumnOutOfBounds(i + 1)])
+    ))
+
+
+case def field[A]:
+    """
+    field :: FromField a => RowParser a
+    -- the next column, as a tp
+    """
+    type(tp: type[A]) -> RowParser[A]
+    type(tp: T.Any) -> RowParser[T.Any]
+    case(tp) = fieldWith(fromField(tp))
+
+
+#: numFieldsRemaining :: RowParser Int
+numFieldsRemaining: RowParser[int] = RowParser((row, i) => Ok((len(row) - i, i)))
+
+
+case def fromRow[A]:
+    """
+    fromRow :: FromRow a => RowParser a
+    -- overridden by a static __fromRow__(*args) method, where args are the
+    --  type's arguments; a type that's one column is also a row of one, a
+    --  Maybe of a row is Nothing if all of its columns are NULL (as in a
+    --  LEFT JOIN), and T.Any is a tuple of whatever there is
+    """
+    type(tp: type[A]) -> RowParser[A]
+    type(tp: T.Any) -> RowParser[T.Any]
+    case(tp):
+        origin, args = type_parts(tp)
+        return _row_parser(origin, args)
+
+
+case def _row_parser:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> RowParser[T.Any]
+    case(origin, args if origin `defines` "__fromRow__") = method(origin, "__fromRow__")(*args)
+    case(origin, _ if origin in (T.Any, object)) = _rest(T.Any, tuple)
+    case(==tuple, (() | (_, ==...)) as args) = _rest(args[0] if args else T.Any, tuple)
+    case(origin, args if origin in (list, _abc.Sequence, _abc.Iterable)) = _rest(args[0] if args else T.Any, list)
+    case(origin, args if _is_row(origin)) = _sequence(
+        [fromRow(tp) for tp in _parts(origin, args)], tuple if origin is tuple else (xs => origin(*xs))
+    )
+    case(origin, (tp,) if origin is Maybe and _is_row(type_parts(tp)[0])) = _unless_null(_width(tp), fromRow(tp))
+    case(origin, args) = fieldWith(_field_parser(origin, args))
+
+
+def _is_row(origin: T.Any) -> bool =
+    """Whether a type has several columns, going by its fields."""
+    origin is tuple or (
+        origin `hasattr` "_fields"
+        and not origin `defines` "__fromField__"
+        and origin not in (Just, UTCTime, Day)
+        and not origin `_is_subclass` Wrapper
+        and not _is_enumeration(origin)
+    )
+
+
+def _parts(origin: T.Any, args: T.Tuple[T.Any, ...]) -> T.List[T.Any] =
+    list(args) if origin is tuple else list(field_types(origin, args).values())
+
+
+def _width(tp: T.Any) -> int:
+    """How many columns a type has."""
+    origin, args = type_parts(tp)
+    if (
+        origin `defines` "__fromRow__"
+        or origin in (list, T.Any)
+        or (origin is tuple and (not args or args[-1] is ...))
+    ):
+        raise TypeError(f"no FromRow instance for Maybe[{_name_of(origin)}], whose columns can't be counted")
+    if origin is Maybe and args:
+        return _width(args[0])
+    return sum(map(_width, _parts(origin, args))) if _is_row(origin) else 1
+
+
+def _sequence(parsers: T.List[RowParser[T.Any]], make: T.Any -> T.Any) -> RowParser[T.Any] =
+    """Each of parsers in turn."""
+    RowParser((row, i) => _in_turn(parsers, row, i, ()) |> fmap$(def ((xs, j)) => (make(xs), j)))
+
+
+def _in_turn(
+    parsers: T.List[RowParser[T.Any]], row: Row, i: int, done: T.Tuple[T.Any, ...],
+) -> Result[T.Any]:
+    if len(done) == len(parsers):
+        return Ok((done, i))
+    match parsers[len(done)].run(row, i):
+        case Ok((x, j)):
+            return _in_turn(parsers, row, j, (*done, x))
+        case errors:
+            return errors
+
+
+def _rest(tp: T.Any, make: T.Any -> T.Any) -> RowParser[T.Any]:
+    """The columns that are left, all as a tp."""
+    one = field(tp)
+    return RowParser((row, i) => _sequence([one] * (len(row) - i), make).run(row, i))
+
+
+def _unless_null(width: int, parser: RowParser[T.Any]) -> RowParser[T.Any] =
+    RowParser((row, i) => (
+        Ok((nothing, i + width)) if all(x `isinstance` SQLNull for x in row[i : i + width]) and i + width <= len(row)
+        else parser.run(row, i) |> fmap$(def ((x, j)) => (Just(x), j))
+    ))
+
+
+# Running a parser:
+
+
+def _mismatch(row: Row, slots: int) -> ConversionFailed =
+    ConversionFailed(
+        f"{len(row)} values: {[(_type_name_of(x), _shortened(repr(x))) for x in row]}",
+        f"at least {slots} slots in target type",
+        "mismatch between number of columns to convert and number in target type",
+    )
+
+
+def _shortened(text: str) -> str = text if len(text) <= 20 else text[:15] + "[...]"
+
+
+def _convert(parser: RowParser[T.Any], row: Row) -> T.Any:
+    """What parser makes of a whole row, or an exception."""
+    match parser.run(row, 0):
+        case Ok((x, used)):
+            if used != len(row):
+                raise _mismatch(row, used)
+            return x
+        case Errors([]):
+            raise ConversionFailed("", "", "unknown error")
+        case Errors([ColumnOutOfBounds() as exc]):
+            raise _mismatch(row, exc.errorColumnIndex)
+        case Errors([exc]):
+            raise exc
+        case Errors(errors):
+            raise ManyErrors(errors)
+
+
+__all__ = [
+    "ColumnOutOfBounds",
+    "RowParser",
+    "fieldWith",
+    "field",
+    "numFieldsRemaining",
+    "fromRow",
+]

@@ -8,6 +8,8 @@ import pytest
 from prelude import *  # NOQA
 from prelude.base.classes import guard
 from prelude import operator <>
+import prelude.Data.Tree as Tree
+from prelude.System.Console.ANSI import Dull
 from prelude.tests.helpers import raised
 from prelude import (
     operator <$>,
@@ -738,6 +740,35 @@ def test_deriving() -> None:
         pass
     else:
         assert False
+
+
+def lipstick() -> T.Any:
+    union Lipstick:
+        data Rouge()
+        data Vivid()
+
+    deriving("Read")(Lipstick)
+    return Lipstick
+
+
+def wine() -> T.Any:
+    union Wine:
+        data Rouge()
+        data Bottles(n: int)
+        data Node(x: int)
+
+    deriving("Read")(Wine)
+    return Wine
+
+
+def test_reading_constructors_with_the_same_name() -> None:
+    types = [lipstick(), wine()]
+    assert raised(() => read("Rouge")) `isinstance` ValueError
+    assert [type(read("Rouge", tp)) `issubclass` tp for tp in types] == [True, True]
+    assert read("Bottles 2").n == 2
+    # the prelude's own constructors don't get in the way of a program's
+    assert type(read("Vivid")) `issubclass` types[0] and read("Dull") == Dull()
+    assert read("Node 5").x == 5 and read("Node {rootLabel = 1, subForest = []}") == Tree.Node(1, [])
 
 
 def test_definesBind() -> None:

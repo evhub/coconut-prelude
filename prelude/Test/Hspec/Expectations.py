@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x305d9572
+# __coconut_hash__ = 0x19a2baa4
 
 # Compiled with Coconut version 3.4.0-post_dev16
 # This file was compiled from ../../../prelude-source/Test/Hspec/Expectations.coco by the Coconut compiler; edit that file rather than this one.
@@ -96,487 +96,470 @@ else:  #14 (line in Coconut source)
         T = _coconut.typing  #14 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #14 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #14 (line in Coconut source)
-import sys as _sys  #15 (line in Coconut source)
 
-from prelude.base.classes import bind  #17 (line in Coconut source)
-from prelude.base.classes import pure  #17 (line in Coconut source)
-from prelude.base.foldable import toList  #18 (line in Coconut source)
-from prelude.base.io import IO  #19 (line in Coconut source)
-from prelude.base.types import Maybe  #20 (line in Coconut source)
-from prelude.base.types import Just  #20 (line in Coconut source)
-from prelude.base.types import Unit  #20 (line in Coconut source)
-from prelude.base.types import Left  #20 (line in Coconut source)
-from prelude.base.types import ErrorCall  #20 (line in Coconut source)
-from prelude.base.types import nothing  #20 (line in Coconut source)
-from prelude.base.masking import _unwind  #21 (line in Coconut source)
-from prelude.Control.Exception import try_  #22 (line in Coconut source)
-from prelude.Data.List import isPrefixOf  #23 (line in Coconut source)
-from prelude.Data.List import isSuffixOf  #23 (line in Coconut source)
-from prelude.Data.List import isInfixOf  #23 (line in Coconut source)
-from prelude.Data.List import deleteFirstsBy  #23 (line in Coconut source)
-from prelude.GHC.Stack import SrcLoc  #24 (line in Coconut source)
-from prelude.GHC.Stack import _is_runtime  #24 (line in Coconut source)
-from prelude.GHC.Stack import _location  #24 (line in Coconut source)
-from prelude.Test.HUnit import HUnitFailure  #25 (line in Coconut source)
-from prelude.Test.HUnit import Reason  #25 (line in Coconut source)
-from prelude.Test.HUnit import ExpectedButGot  #25 (line in Coconut source)
-from prelude.Test.HUnit import _raise  #25 (line in Coconut source)
-from prelude.Test.HUnit import _shown  #25 (line in Coconut source)
+from prelude.base.classes import bind  #16 (line in Coconut source)
+from prelude.base.classes import pure  #16 (line in Coconut source)
+from prelude.base.foldable import toList  #17 (line in Coconut source)
+from prelude.base.io import IO  #18 (line in Coconut source)
+from prelude.base.types import Maybe  #19 (line in Coconut source)
+from prelude.base.types import Unit  #19 (line in Coconut source)
+from prelude.base.types import Left  #19 (line in Coconut source)
+from prelude.base.types import ErrorCall  #19 (line in Coconut source)
+from prelude.base.types import nothing  #19 (line in Coconut source)
+from prelude.Control.Exception import try_  #20 (line in Coconut source)
+from prelude.Data.List import isPrefixOf  #21 (line in Coconut source)
+from prelude.Data.List import isSuffixOf  #21 (line in Coconut source)
+from prelude.Data.List import isInfixOf  #21 (line in Coconut source)
+from prelude.Data.List import deleteFirstsBy  #21 (line in Coconut source)
+from prelude.GHC.Stack import SrcLoc  #22 (line in Coconut source)
+from prelude.GHC.Stack import _called_from  #22 (line in Coconut source)
+from prelude.Test.HUnit import HUnitFailure  #23 (line in Coconut source)
+from prelude.Test.HUnit import Reason  #23 (line in Coconut source)
+from prelude.Test.HUnit import ExpectedButGot  #23 (line in Coconut source)
+from prelude.Test.HUnit import _raise  #23 (line in Coconut source)
+from prelude.Test.HUnit import _shown  #23 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #28 (line in Coconut source)
-    Expectation: _coconut.typing.TypeAlias = 'IO[Unit]'  #28 (line in Coconut source)
-else:  #28 (line in Coconut source)
-    Expectation = _coconut_type_alias('Expectation', 'IO[Unit]', _coconut.globals())  #28 (line in Coconut source)
+if TYPE_CHECKING:  #26 (line in Coconut source)
+    Expectation: _coconut.typing.TypeAlias = 'IO[Unit]'  #26 (line in Coconut source)
+else:  #26 (line in Coconut source)
+    Expectation = _coconut_type_alias('Expectation', 'IO[Unit]', _coconut.globals())  #26 (line in Coconut source)
 
 
 
-@_coconut_tco  #31 (line in Coconut source)
-def _call_site() -> Maybe[SrcLoc]:  #31 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def _call_site() -> Maybe[SrcLoc]:  #29 (line in Coconut source)
+    """Where Test.Hspec (or the like) was called from."""  #30 (line in Coconut source)
+    return _coconut_tail_call_of(_called_from)("prelude.Test.")  #31 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_call_site)  #29 (line in Coconut source)
+
+
+@_coconut_tco  #34 (line in Coconut source)
+def _failure(msg: str, location: Maybe[SrcLoc]) -> IO[T.Any]:  #34 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _raise(HUnitFailure(Reason(msg), location)))  #34 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failure)  #34 (line in Coconut source)
+
+
+@_coconut_tco  #37 (line in Coconut source)
+def expectationFailure(msg: str) -> IO[T.Any]:  #37 (line in Coconut source)
     """
-    Where Test.Hspec (or the like) was called from, if that's not in the prelude (which it
-    is if the function that called it was optimized away as a tail call).
-    """  #35 (line in Coconut source)
-    frame = next((f for f in unfold(_unwind, _sys._getframe(1)) if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith("prelude.Test.")), None)  #36 (line in Coconut source)
-    if frame is None or _is_library(frame.f_globals.get("__name__", "")):  #43 (line in Coconut source)
-        return nothing  #43 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(_location(frame, frame.f_lineno))  #43 (line in Coconut source)
+    expectationFailure :: HasCallStack => String -> Expectation
+    """  #40 (line in Coconut source)
+    return _coconut_tail_call_of(_failure)(msg, _call_site())  #41 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_call_site)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(expectationFailure)  #37 (line in Coconut source)
 
 
-def _is_library(module: str) -> bool:  #48 (line in Coconut source)
-    return module.startswith("prelude.") and not module.startswith("prelude.tests.")  #49 (line in Coconut source)
+@_coconut_tco  #44 (line in Coconut source)
+def _expect_true(msg: _coconut.typing.Callable[[], str], cond: T.Any) -> Expectation:  #44 (line in Coconut source)
+    if cond:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(())  #45 (line in Coconut source)
+    return _coconut_tail_call_of(expectationFailure)(msg())  #45 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_library)  #48 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expect_true)  #44 (line in Coconut source)
+
+
+@_coconut_tco  #48 (line in Coconut source)
+def _compare_with(holds: T.Any, problem: str, actual: T.Any, expected: T.Any) -> Expectation:  #48 (line in Coconut source)
+    return _coconut_tail_call_of(_expect_true)(lambda: "{_coconut_format_0} {_coconut_format_1} {_coconut_format_2}".format(_coconut_format_0=(_shown(actual)), _coconut_format_1=(problem), _coconut_format_2=(_shown(expected))), holds)  #49 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_compare_with)  #48 (line in Coconut source)
 
 
 @_coconut_tco  #52 (line in Coconut source)
-def _failure(msg: str, location: Maybe[SrcLoc]) -> IO[T.Any]:  #52 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _raise(HUnitFailure(Reason(msg), location)))  #52 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_failure)  #52 (line in Coconut source)
-
-
-@_coconut_tco  #55 (line in Coconut source)
-def expectationFailure(msg: str) -> IO[T.Any]:  #55 (line in Coconut source)
+def shouldBe(actual: T.Any, expected: T.Any) -> Expectation:  #52 (line in Coconut source)
     """
-    expectationFailure :: HasCallStack => String -> Expectation
-    """  #58 (line in Coconut source)
-    return _coconut_tail_call_of(_failure)(msg, _call_site())  #59 (line in Coconut source)
+    shouldBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation
+    """  #55 (line in Coconut source)
+    if actual == expected:  #56 (line in Coconut source)
+        return _coconut_tail_call_of(IO.__pure__)(())  #56 (line in Coconut source)
+    return _coconut_tail_call_of(_not_equal)(_shown(expected), _shown(actual), _call_site())  #56 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(expectationFailure)  #55 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldBe)  #52 (line in Coconut source)
 
 
-@_coconut_tco  #62 (line in Coconut source)
-def _expect_true(msg: _coconut.typing.Callable[[], str], cond: T.Any) -> Expectation:  #62 (line in Coconut source)
-    if cond:  #63 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(())  #63 (line in Coconut source)
-    return _coconut_tail_call_of(expectationFailure)(msg())  #63 (line in Coconut source)
+@_coconut_tco  #59 (line in Coconut source)
+def _not_equal(expected: str, actual: str, location: Maybe[SrcLoc]) -> Expectation:  #59 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: _raise(HUnitFailure(ExpectedButGot(nothing, expected, actual), location)))  #60 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expect_true)  #62 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_not_equal)  #59 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def _compare_with(holds: T.Any, problem: str, actual: T.Any, expected: T.Any) -> Expectation:  #66 (line in Coconut source)
-    return _coconut_tail_call_of(_expect_true)(lambda: "{_coconut_format_0} {_coconut_format_1} {_coconut_format_2}".format(_coconut_format_0=(_shown(actual)), _coconut_format_1=(problem), _coconut_format_2=(_shown(expected))), holds)  #67 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #63 (line in Coconut source)
+
+@_coconut_tco  #63 (line in Coconut source)
+def shouldSatisfy(x: _coconut_typevar_A_0, pred: _coconut.typing.Callable[[_coconut_typevar_A_0], bool]) -> Expectation:  #63 (line in Coconut source)
+    """
+    shouldSatisfy :: (HasCallStack, Show a) => a -> (a -> Bool) -> Expectation
+    """  #66 (line in Coconut source)
+    return _coconut_tail_call_of(_expect_true)(lambda: "predicate failed on: " + _shown(x), pred(x))  #67 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_compare_with)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldSatisfy)  #63 (line in Coconut source)
 
 
 @_coconut_tco  #70 (line in Coconut source)
-def shouldBe(actual: T.Any, expected: T.Any) -> Expectation:  #70 (line in Coconut source)
+def shouldStartWith(xs: T.Any, prefix: T.Any) -> Expectation:  #70 (line in Coconut source)
     """
-    shouldBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation
+    shouldStartWith :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
     """  #73 (line in Coconut source)
-    if actual == expected:  #74 (line in Coconut source)
-        return _coconut_tail_call_of(IO.__pure__)(())  #74 (line in Coconut source)
-    return _coconut_tail_call_of(_not_equal)(_shown(expected), _shown(actual), _call_site())  #74 (line in Coconut source)
+    return _coconut_tail_call_of(_compare_with)(isPrefixOf(prefix, xs), "does not start with", xs, prefix)  #74 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldBe)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldStartWith)  #70 (line in Coconut source)
 
 
 @_coconut_tco  #77 (line in Coconut source)
-def _not_equal(expected: str, actual: str, location: Maybe[SrcLoc]) -> Expectation:  #77 (line in Coconut source)
-    return _coconut_tail_call_of(IO)(lambda: _raise(HUnitFailure(ExpectedButGot(nothing, expected, actual), location)))  #78 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_not_equal)  #77 (line in Coconut source)
-
-
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #81 (line in Coconut source)
-
-@_coconut_tco  #81 (line in Coconut source)
-def shouldSatisfy(x: _coconut_typevar_A_0, pred: _coconut.typing.Callable[[_coconut_typevar_A_0], bool]) -> Expectation:  #81 (line in Coconut source)
-    """
-    shouldSatisfy :: (HasCallStack, Show a) => a -> (a -> Bool) -> Expectation
-    """  #84 (line in Coconut source)
-    return _coconut_tail_call_of(_expect_true)(lambda: "predicate failed on: " + _shown(x), pred(x))  #85 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldSatisfy)  #81 (line in Coconut source)
-
-
-@_coconut_tco  #88 (line in Coconut source)
-def shouldStartWith(xs: T.Any, prefix: T.Any) -> Expectation:  #88 (line in Coconut source)
-    """
-    shouldStartWith :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
-    """  #91 (line in Coconut source)
-    return _coconut_tail_call_of(_compare_with)(isPrefixOf(prefix, xs), "does not start with", xs, prefix)  #92 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldStartWith)  #88 (line in Coconut source)
-
-
-@_coconut_tco  #95 (line in Coconut source)
-def shouldEndWith(xs: T.Any, suffix: T.Any) -> Expectation:  #95 (line in Coconut source)
+def shouldEndWith(xs: T.Any, suffix: T.Any) -> Expectation:  #77 (line in Coconut source)
     """
     shouldEndWith :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
-    """  #98 (line in Coconut source)
-    return _coconut_tail_call_of(_compare_with)(isSuffixOf(suffix, xs), "does not end with", xs, suffix)  #99 (line in Coconut source)
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(_compare_with)(isSuffixOf(suffix, xs), "does not end with", xs, suffix)  #81 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldEndWith)  #95 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldEndWith)  #77 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #102 (line in Coconut source)
-    @_coconut_tco  #102 (line in Coconut source)
-    def _contains(xs: T.Any, part: T.Any) -> bool:  #102 (line in Coconut source)
+if TYPE_CHECKING:  #84 (line in Coconut source)
+    @_coconut_tco  #84 (line in Coconut source)
+    def _contains(xs: T.Any, part: T.Any) -> bool:  #84 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #102 (line in Coconut source)
-else:  #102 (line in Coconut source)
-    @_coconut_tco  #102 (line in Coconut source)
-    @_coconut_match_params('0 xs, part', {"xs": 'T.Any', "part": 'T.Any', "return": 'bool'})  #103 (line in Coconut source)
-    def _contains(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #102 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #84 (line in Coconut source)
+else:  #84 (line in Coconut source)
+    @_coconut_tco  #84 (line in Coconut source)
+    @_coconut_match_params('0 xs, part', {"xs": 'T.Any', "part": 'T.Any', "return": 'bool'})  #85 (line in Coconut source)
+    def _contains(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #84 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #102 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #102 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #84 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #84 (line in Coconut source)
 
-        if TYPE_CHECKING:  #102 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #102 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #102 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #102 (line in Coconut source)
-        if not _coconut_match_check_0:  #104 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #104 (line in Coconut source)
-            if TYPE_CHECKING:  #104 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_sentinel  #104 (line in Coconut source)
-                _coconut_match_set_name_part = _coconut_sentinel  #104 (line in Coconut source)
-                xs = _coconut_sentinel  #104 (line in Coconut source)
-                part = _coconut_sentinel  #104 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("part" in _coconut_match_kwargs)):  #104 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #104 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("part")  #104 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_0, (str, bytes)):  #104 (line in Coconut source)
-                    _coconut_match_set_name_xs = _coconut_match_temp_0  #104 (line in Coconut source)
-                    _coconut_match_set_name_part = _coconut_match_temp_1  #104 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #104 (line in Coconut source)
-                        _coconut_match_check_0 = True  #104 (line in Coconut source)
-            if _coconut_match_check_0:  #104 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #104 (line in Coconut source)
-                part = _coconut_match_set_name_part  #104 (line in Coconut source)
+        if TYPE_CHECKING:  #84 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #84 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #84 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #84 (line in Coconut source)
+        if not _coconut_match_check_0:  #86 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #86 (line in Coconut source)
+            if TYPE_CHECKING:  #86 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_sentinel  #86 (line in Coconut source)
+                _coconut_match_set_name_part = _coconut_sentinel  #86 (line in Coconut source)
+                xs = _coconut_sentinel  #86 (line in Coconut source)
+                part = _coconut_sentinel  #86 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("part" in _coconut_match_kwargs)):  #86 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #86 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("part")  #86 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, (str, bytes)):  #86 (line in Coconut source)
+                    _coconut_match_set_name_xs = _coconut_match_temp_0  #86 (line in Coconut source)
+                    _coconut_match_set_name_part = _coconut_match_temp_1  #86 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #86 (line in Coconut source)
+                        _coconut_match_check_0 = True  #86 (line in Coconut source)
+            if _coconut_match_check_0:  #86 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #86 (line in Coconut source)
+                part = _coconut_match_set_name_part  #86 (line in Coconut source)
 
-                return part in xs  #104 (line in Coconut source)
+                return part in xs  #86 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #105 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #105 (line in Coconut source)
-            if TYPE_CHECKING:  #105 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #105 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_sentinel  #105 (line in Coconut source)
-                _coconut_match_set_name_part = _coconut_sentinel  #105 (line in Coconut source)
-                xs = _coconut_sentinel  #105 (line in Coconut source)
-                part = _coconut_sentinel  #105 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("part" in _coconut_match_kwargs)):  #105 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #105 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("part")  #105 (line in Coconut source)
-                _coconut_match_set_name_xs = _coconut_match_temp_2  #105 (line in Coconut source)
-                _coconut_match_set_name_part = _coconut_match_temp_3  #105 (line in Coconut source)
-                if not _coconut_match_kwargs:  #105 (line in Coconut source)
-                    _coconut_match_check_0 = True  #105 (line in Coconut source)
-            if _coconut_match_check_0:  #105 (line in Coconut source)
-                xs = _coconut_match_set_name_xs  #105 (line in Coconut source)
-                part = _coconut_match_set_name_part  #105 (line in Coconut source)
+        if not _coconut_match_check_0:  #87 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #87 (line in Coconut source)
+            if TYPE_CHECKING:  #87 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #87 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_sentinel  #87 (line in Coconut source)
+                _coconut_match_set_name_part = _coconut_sentinel  #87 (line in Coconut source)
+                xs = _coconut_sentinel  #87 (line in Coconut source)
+                part = _coconut_sentinel  #87 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("xs" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("part" in _coconut_match_kwargs)):  #87 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("xs")  #87 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("part")  #87 (line in Coconut source)
+                _coconut_match_set_name_xs = _coconut_match_temp_2  #87 (line in Coconut source)
+                _coconut_match_set_name_part = _coconut_match_temp_3  #87 (line in Coconut source)
+                if not _coconut_match_kwargs:  #87 (line in Coconut source)
+                    _coconut_match_check_0 = True  #87 (line in Coconut source)
+            if _coconut_match_check_0:  #87 (line in Coconut source)
+                xs = _coconut_match_set_name_xs  #87 (line in Coconut source)
+                part = _coconut_match_set_name_part  #87 (line in Coconut source)
 
-                return _coconut_tail_call_of(isInfixOf)(part, xs)  #105 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #102 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _contains:', _coconut_match_args)  #102 (line in Coconut source)
+                return _coconut_tail_call_of(isInfixOf)(part, xs)  #87 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #84 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _contains:', _coconut_match_args)  #84 (line in Coconut source)
 
-@_coconut_tco  #108 (line in Coconut source)
-def shouldContain(xs: T.Any, part: T.Any) -> Expectation:  #108 (line in Coconut source)
+
+
+
+@_coconut_tco  #90 (line in Coconut source)
+def shouldContain(xs: T.Any, part: T.Any) -> Expectation:  #90 (line in Coconut source)
     """
     shouldContain :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
     -- part is somewhere in xs, as in "abcd" `shouldContain` "bc"
-    """  #112 (line in Coconut source)
-    return _coconut_tail_call_of(_compare_with)((_contains)(xs, part), "does not contain", xs, part)  #113 (line in Coconut source)
+    """  #94 (line in Coconut source)
+    return _coconut_tail_call_of(_compare_with)((_contains)(xs, part), "does not contain", xs, part)  #95 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldContain)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldContain)  #90 (line in Coconut source)
 
 
-@_coconut_tco  #116 (line in Coconut source)
-def shouldMatchList(xs: T.Any, ys: T.Any) -> Expectation:  #116 (line in Coconut source)
+@_coconut_tco  #98 (line in Coconut source)
+def shouldMatchList(xs: T.Any, ys: T.Any) -> Expectation:  #98 (line in Coconut source)
     """
     shouldMatchList :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
     -- xs has the same elements as ys, in any order
-    """  #120 (line in Coconut source)
-    actual = list(toList(xs))  #121 (line in Coconut source)
-    expected = list(toList(ys))  #122 (line in Coconut source)
-    extra = deleteFirstsBy((_coconut.operator.eq), actual, expected)  #123 (line in Coconut source)
-    missing = deleteFirstsBy((_coconut.operator.eq), expected, actual)  #124 (line in Coconut source)
-    lines = [("expected elements: ", expected), ("actual elements:   ", actual)] + [(name, items) for name, items in [("missing elements:  ", missing), ("extra elements:    ", extra)] if items]  #125 (line in Coconut source)
-    return _coconut_tail_call_of(_expect_true)(lambda: "\n".join(["Actual list is not a permutation of expected list!",] + ["  {_coconut_format_0}{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(_shown(items))) for name, items in lines]), not extra and not missing)  #131 (line in Coconut source)
+    """  #102 (line in Coconut source)
+    actual = list(toList(xs))  #103 (line in Coconut source)
+    expected = list(toList(ys))  #104 (line in Coconut source)
+    extra = deleteFirstsBy((_coconut.operator.eq), actual, expected)  #105 (line in Coconut source)
+    missing = deleteFirstsBy((_coconut.operator.eq), expected, actual)  #106 (line in Coconut source)
+    lines = [("expected elements: ", expected), ("actual elements:   ", actual)] + [(name, items) for name, items in [("missing elements:  ", missing), ("extra elements:    ", extra)] if items]  #107 (line in Coconut source)
+    return _coconut_tail_call_of(_expect_true)(lambda: "\n".join(["Actual list is not a permutation of expected list!",] + ["  {_coconut_format_0}{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(_shown(items))) for name, items in lines]), not extra and not missing)  #113 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldMatchList)  #116 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldMatchList)  #98 (line in Coconut source)
 
 
-_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #140 (line in Coconut source)
+_coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #122 (line in Coconut source)
 
-@_coconut_tco  #140 (line in Coconut source)
-def shouldReturn(action: IO[_coconut_typevar_A_1], expected: _coconut_typevar_A_1) -> Expectation:  #140 (line in Coconut source)
+@_coconut_tco  #122 (line in Coconut source)
+def shouldReturn(action: IO[_coconut_typevar_A_1], expected: _coconut_typevar_A_1) -> Expectation:  #122 (line in Coconut source)
     """
     shouldReturn :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation
-    """  #143 (line in Coconut source)
-    location = _call_site()  #144 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(action, (lambda x: (_at)(location, shouldBe(x, expected))))  #145 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    location = _call_site()  #126 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(action, (lambda x: (_at)(location, shouldBe(x, expected))))  #127 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldReturn)  #140 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldReturn)  #122 (line in Coconut source)
 
 
-@_coconut_tco  #148 (line in Coconut source)
-def shouldNotBe(actual: T.Any, unexpected: T.Any) -> Expectation:  #148 (line in Coconut source)
+@_coconut_tco  #130 (line in Coconut source)
+def shouldNotBe(actual: T.Any, unexpected: T.Any) -> Expectation:  #130 (line in Coconut source)
     """
     shouldNotBe :: (HasCallStack, Show a, Eq a) => a -> a -> Expectation
-    """  #151 (line in Coconut source)
-    return _coconut_tail_call_of(_expect_true)(lambda: "not expected: " + _shown(actual), actual != unexpected)  #152 (line in Coconut source)
+    """  #133 (line in Coconut source)
+    return _coconut_tail_call_of(_expect_true)(lambda: "not expected: " + _shown(actual), actual != unexpected)  #134 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldNotBe)  #148 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldNotBe)  #130 (line in Coconut source)
 
 
-_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #155 (line in Coconut source)
+_coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #137 (line in Coconut source)
 
-@_coconut_tco  #155 (line in Coconut source)
-def shouldNotSatisfy(x: _coconut_typevar_A_2, pred: _coconut.typing.Callable[[_coconut_typevar_A_2], bool]) -> Expectation:  #155 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def shouldNotSatisfy(x: _coconut_typevar_A_2, pred: _coconut.typing.Callable[[_coconut_typevar_A_2], bool]) -> Expectation:  #137 (line in Coconut source)
     """
     shouldNotSatisfy :: (HasCallStack, Show a) => a -> (a -> Bool) -> Expectation
-    """  #158 (line in Coconut source)
-    return _coconut_tail_call_of(_expect_true)(lambda: "predicate succeeded on: " + _shown(x), not pred(x))  #159 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(_expect_true)(lambda: "predicate succeeded on: " + _shown(x), not pred(x))  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldNotSatisfy)  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldNotSatisfy)  #137 (line in Coconut source)
 
 
-@_coconut_tco  #162 (line in Coconut source)
-def shouldNotContain(xs: T.Any, part: T.Any) -> Expectation:  #162 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def shouldNotContain(xs: T.Any, part: T.Any) -> Expectation:  #144 (line in Coconut source)
     """
     shouldNotContain :: (HasCallStack, Show a, Eq a) => [a] -> [a] -> Expectation
-    """  #165 (line in Coconut source)
-    return _coconut_tail_call_of(_compare_with)(not (_contains)(xs, part), "does contain", xs, part)  #166 (line in Coconut source)
+    """  #147 (line in Coconut source)
+    return _coconut_tail_call_of(_compare_with)(not (_contains)(xs, part), "does contain", xs, part)  #148 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldNotContain)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldNotContain)  #144 (line in Coconut source)
 
 
-_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #169 (line in Coconut source)
+_coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #151 (line in Coconut source)
 
-@_coconut_tco  #169 (line in Coconut source)
-def shouldNotReturn(action: IO[_coconut_typevar_A_3], unexpected: _coconut_typevar_A_3) -> Expectation:  #169 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def shouldNotReturn(action: IO[_coconut_typevar_A_3], unexpected: _coconut_typevar_A_3) -> Expectation:  #151 (line in Coconut source)
     """
     shouldNotReturn :: (HasCallStack, Show a, Eq a) => IO a -> a -> Expectation
-    """  #172 (line in Coconut source)
-    location = _call_site()  #173 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(action, (lambda x: (_at)(location, shouldNotBe(x, unexpected))))  #174 (line in Coconut source)
+    """  #154 (line in Coconut source)
+    location = _call_site()  #155 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(action, (lambda x: (_at)(location, shouldNotBe(x, unexpected))))  #156 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldNotReturn)  #169 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldNotReturn)  #151 (line in Coconut source)
 
 
-@_coconut_tco  #177 (line in Coconut source)
-def _at(location: Maybe[SrcLoc], expectation: Expectation) -> Expectation:  #177 (line in Coconut source)
-    """expectation, failing at location (since an IO action runs away from where it was written)."""  #178 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(try_(expectation, HUnitFailure), (lambda result: IO(lambda: _raise(HUnitFailure(result.x.reason, location))) if (isinstance)(result, Left) else pure(())))  #179 (line in Coconut source)
+@_coconut_tco  #159 (line in Coconut source)
+def _at(location: Maybe[SrcLoc], expectation: Expectation) -> Expectation:  #159 (line in Coconut source)
+    """expectation, failing at location (since an IO action runs away from where it was written)."""  #160 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(try_(expectation, HUnitFailure), (lambda result: IO(lambda: _raise(HUnitFailure(result.x.reason, location))) if (isinstance)(result, Left) else pure(())))  #161 (line in Coconut source)
 
 
 # Exceptions:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at)  #159 (line in Coconut source)
 
 
-class Selector(_coconut.typing.NamedTuple("Selector", [("exceptionType", 'type'), ("matches", '_coconut.typing.Callable[[T.Any], bool]')])):  #187 (line in Coconut source)
+class Selector(_coconut.typing.NamedTuple("Selector", [("exceptionType", 'type'), ("matches", '_coconut.typing.Callable[[T.Any], bool]')])):  #169 (line in Coconut source)
     """
     type Selector a = a -> Bool
     -- which exceptions an action should throw: ones of a type (which
     --  Haskell gets from the type of the function) that a predicate holds for
-    """  #192 (line in Coconut source)
+    """  #174 (line in Coconut source)
 
 
 #: anyException :: Selector SomeException
-    __slots__ = ()  #187 (line in Coconut source)
-    _coconut_is_data = True  #187 (line in Coconut source)
-    __match_args__ = ('exceptionType', 'matches')  #187 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #187 (line in Coconut source)
-    def __eq__(self, other):  #187 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #187 (line in Coconut source)
-    def __hash__(self):  #187 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #187 (line in Coconut source)
-    if not TYPE_CHECKING:  #187 (line in Coconut source)
-        exceptionType: type  #187 (line in Coconut source)
-        matches: _coconut.typing.Callable[[T.Any], bool]  #187 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #187 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #187 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #187 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #187 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #187 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (exceptionType, matches,) = _coconut.data_field_getters(2)  #187 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #187 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('exceptionType', 'matches'))  #187 (line in Coconut source)
+    __slots__ = ()  #169 (line in Coconut source)
+    _coconut_is_data = True  #169 (line in Coconut source)
+    __match_args__ = ('exceptionType', 'matches')  #169 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #169 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #169 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #169 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #169 (line in Coconut source)
+    def __eq__(self, other):  #169 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #169 (line in Coconut source)
+    def __hash__(self):  #169 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #169 (line in Coconut source)
+    if not TYPE_CHECKING:  #169 (line in Coconut source)
+        exceptionType: type  #169 (line in Coconut source)
+        matches: _coconut.typing.Callable[[T.Any], bool]  #169 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #169 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #169 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #169 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #169 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #169 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (exceptionType, matches,) = _coconut.data_field_getters(2)  #169 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #169 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('exceptionType', 'matches'))  #169 (line in Coconut source)
 
-anyException = Selector(Exception, const(True))  #196 (line in Coconut source)
+anyException = Selector(Exception, const(True))  #178 (line in Coconut source)
 
 #: anyErrorCall :: Selector ErrorCall
-anyErrorCall = Selector(ErrorCall, const(True))  #199 (line in Coconut source)
+anyErrorCall = Selector(ErrorCall, const(True))  #181 (line in Coconut source)
 
 #: anyIOException :: Selector IOException
-anyIOException = Selector(OSError, const(True))  #202 (line in Coconut source)
+anyIOException = Selector(OSError, const(True))  #184 (line in Coconut source)
 
 #: anyArithException :: Selector ArithException
-anyArithException = Selector(ArithmeticError, const(True))  #205 (line in Coconut source)
+anyArithException = Selector(ArithmeticError, const(True))  #187 (line in Coconut source)
 
 
-def errorCall(msg: str) -> Selector:  #208 (line in Coconut source)
+def errorCall(msg: str) -> Selector:  #190 (line in Coconut source)
     """
     errorCall :: String -> Selector ErrorCall
-    """  #211 (line in Coconut source)
-    return Selector(ErrorCall, lambda exc: str(exc) == msg)  #212 (line in Coconut source)
+    """  #193 (line in Coconut source)
+    return Selector(ErrorCall, lambda exc: str(exc) == msg)  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorCall)  #208 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorCall)  #190 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #215 (line in Coconut source)
-    def _selector(p: T.Any) -> Selector:  #215 (line in Coconut source)
-        """What shouldThrow's second argument selects."""  #215 (line in Coconut source)
+if TYPE_CHECKING:  #197 (line in Coconut source)
+    def _selector(p: T.Any) -> Selector:  #197 (line in Coconut source)
+        """What shouldThrow's second argument selects."""  #197 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #215 (line in Coconut source)
-else:  #215 (line in Coconut source)
-    @_coconut_match_params('0 p', {"p": 'T.Any', "return": 'Selector'})  #215 (line in Coconut source)
-    def _selector(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #215 (line in Coconut source)
-        """What shouldThrow's second argument selects."""  #215 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #197 (line in Coconut source)
+else:  #197 (line in Coconut source)
+    @_coconut_match_params('0 p', {"p": 'T.Any', "return": 'Selector'})  #197 (line in Coconut source)
+    def _selector(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #197 (line in Coconut source)
+        """What shouldThrow's second argument selects."""  #197 (line in Coconut source)
 
-        _coconut_match_check_1 = False  # type: _coconut.bool  #215 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #215 (line in Coconut source)
+        _coconut_match_check_1 = False  # type: _coconut.bool  #197 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #197 (line in Coconut source)
 
-        if TYPE_CHECKING:  #215 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #215 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #215 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #215 (line in Coconut source)
-        if not _coconut_match_check_1:  #218 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #218 (line in Coconut source)
-            if TYPE_CHECKING:  #218 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #218 (line in Coconut source)
-                p = _coconut_sentinel  #218 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #218 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #218 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_4, Selector):  #218 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_4  #218 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #218 (line in Coconut source)
-                        _coconut_match_check_1 = True  #218 (line in Coconut source)
-            if _coconut_match_check_1:  #218 (line in Coconut source)
-                p = _coconut_match_set_name_p  #218 (line in Coconut source)
+        if TYPE_CHECKING:  #197 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #197 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #197 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #197 (line in Coconut source)
+        if not _coconut_match_check_1:  #200 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #200 (line in Coconut source)
+            if TYPE_CHECKING:  #200 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_sentinel  #200 (line in Coconut source)
+                p = _coconut_sentinel  #200 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #200 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #200 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_4, Selector):  #200 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_4  #200 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #200 (line in Coconut source)
+                        _coconut_match_check_1 = True  #200 (line in Coconut source)
+            if _coconut_match_check_1:  #200 (line in Coconut source)
+                p = _coconut_match_set_name_p  #200 (line in Coconut source)
 
-                return p  #218 (line in Coconut source)
+                return p  #200 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #219 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #219 (line in Coconut source)
-            if TYPE_CHECKING:  #219 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #219 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #219 (line in Coconut source)
-                p = _coconut_sentinel  #219 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #219 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #219 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_5, type):  #219 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_5  #219 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #219 (line in Coconut source)
-                        _coconut_match_check_1 = True  #219 (line in Coconut source)
-            if _coconut_match_check_1:  #219 (line in Coconut source)
-                p = _coconut_match_set_name_p  #219 (line in Coconut source)
+        if not _coconut_match_check_1:  #201 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #201 (line in Coconut source)
+            if TYPE_CHECKING:  #201 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #201 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_sentinel  #201 (line in Coconut source)
+                p = _coconut_sentinel  #201 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #201 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #201 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_5, type):  #201 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_5  #201 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #201 (line in Coconut source)
+                        _coconut_match_check_1 = True  #201 (line in Coconut source)
+            if _coconut_match_check_1:  #201 (line in Coconut source)
+                p = _coconut_match_set_name_p  #201 (line in Coconut source)
 
-                return Selector(p, const(True))  #219 (line in Coconut source)
+                return Selector(p, const(True))  #201 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #220 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #220 (line in Coconut source)
-            if TYPE_CHECKING:  #220 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #220 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #220 (line in Coconut source)
-                p = _coconut_sentinel  #220 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #220 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #220 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_6, BaseException):  #220 (line in Coconut source)
-                    _coconut_match_set_name_p = _coconut_match_temp_6  #220 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #220 (line in Coconut source)
-                        _coconut_match_check_1 = True  #220 (line in Coconut source)
-            if _coconut_match_check_1:  #220 (line in Coconut source)
-                p = _coconut_match_set_name_p  #220 (line in Coconut source)
+        if not _coconut_match_check_1:  #202 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #202 (line in Coconut source)
+            if TYPE_CHECKING:  #202 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #202 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_sentinel  #202 (line in Coconut source)
+                p = _coconut_sentinel  #202 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #202 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #202 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_6, BaseException):  #202 (line in Coconut source)
+                    _coconut_match_set_name_p = _coconut_match_temp_6  #202 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #202 (line in Coconut source)
+                        _coconut_match_check_1 = True  #202 (line in Coconut source)
+            if _coconut_match_check_1:  #202 (line in Coconut source)
+                p = _coconut_match_set_name_p  #202 (line in Coconut source)
 
-                return Selector(type(p), lambda exc: exc.args == p.args)  #220 (line in Coconut source)
+                return Selector(type(p), lambda exc: exc.args == p.args)  #202 (line in Coconut source)
 
-        if not _coconut_match_check_1:  #221 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #221 (line in Coconut source)
-            if TYPE_CHECKING:  #221 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #221 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #221 (line in Coconut source)
-                p = _coconut_sentinel  #221 (line in Coconut source)
-            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #221 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #221 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_match_temp_7  #221 (line in Coconut source)
-                if not _coconut_match_kwargs:  #221 (line in Coconut source)
-                    _coconut_match_check_1 = True  #221 (line in Coconut source)
-            if _coconut_match_check_1:  #221 (line in Coconut source)
-                p = _coconut_match_set_name_p  #221 (line in Coconut source)
+        if not _coconut_match_check_1:  #203 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #203 (line in Coconut source)
+            if TYPE_CHECKING:  #203 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #203 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_sentinel  #203 (line in Coconut source)
+                p = _coconut_sentinel  #203 (line in Coconut source)
+            if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #203 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #203 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_7  #203 (line in Coconut source)
+                if not _coconut_match_kwargs:  #203 (line in Coconut source)
+                    _coconut_match_check_1 = True  #203 (line in Coconut source)
+            if _coconut_match_check_1:  #203 (line in Coconut source)
+                p = _coconut_match_set_name_p  #203 (line in Coconut source)
 
-                return Selector(Exception, p)  #221 (line in Coconut source)
-
-
-
-        if _coconut_match_check_1 is False:  #215 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _selector:', _coconut_match_args)  #215 (line in Coconut source)
+                return Selector(Exception, p)  #203 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #197 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _selector:', _coconut_match_args)  #197 (line in Coconut source)
 
-@_coconut_tco  #224 (line in Coconut source)
-def shouldThrow(action: _coconut.typing.Union[IO[T.Any], (_coconut.typing.Callable[[], T.Any])], p: T.Any) -> Expectation:  #224 (line in Coconut source)
+
+
+
+@_coconut_tco  #206 (line in Coconut source)
+def shouldThrow(action: _coconut.typing.Union[IO[T.Any], (_coconut.typing.Callable[[], T.Any])], p: T.Any) -> Expectation:  #206 (line in Coconut source)
     """
     shouldThrow :: (HasCallStack, Exception e) => IO a -> Selector e -> Expectation
     -- p is a Selector (such as anyIOException or errorCall("msg")), a type
     --  of exceptions, an exception to compare with, or a predicate. action
     --  can also be a function to call. Other types of exceptions propagate
-    """  #230 (line in Coconut source)
-    location = _call_site()  #231 (line in Coconut source)
-    selector = _selector(p)  #232 (line in Coconut source)
-    name = selector.exceptionType.__name__  #233 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(try_(action if (isinstance)(action, IO) else IO(action), selector.exceptionType), (lambda result: (_failure("did not get expected exception: " + name, location) if not (isinstance)(result, Left) else pure(()) if selector.matches(result.x) else _failure("predicate failed on expected exception: {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(result.x)), location))))  #234 (line in Coconut source)
+    """  #212 (line in Coconut source)
+    location = _call_site()  #213 (line in Coconut source)
+    selector = _selector(p)  #214 (line in Coconut source)
+    name = selector.exceptionType.__name__  #215 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(try_(action if (isinstance)(action, IO) else IO(action), selector.exceptionType), (lambda result: (_failure("did not get expected exception: " + name, location) if not (isinstance)(result, Left) else pure(()) if selector.matches(result.x) else _failure("predicate failed on expected exception: {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(result.x)), location))))  #216 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldThrow)  #224 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldThrow)  #206 (line in Coconut source)
 
 
-__all__ = ["Expectation", "expectationFailure", "shouldBe", "shouldSatisfy", "shouldStartWith", "shouldEndWith", "shouldContain", "shouldMatchList", "shouldReturn", "shouldNotBe", "shouldNotSatisfy", "shouldNotContain", "shouldNotReturn", "shouldThrow", "Selector", "anyException", "anyErrorCall", "anyIOException", "anyArithException", "errorCall"]  #243 (line in Coconut source)
+__all__ = ["Expectation", "expectationFailure", "shouldBe", "shouldSatisfy", "shouldStartWith", "shouldEndWith", "shouldContain", "shouldMatchList", "shouldReturn", "shouldNotBe", "shouldNotSatisfy", "shouldNotContain", "shouldNotReturn", "shouldThrow", "Selector", "anyException", "anyErrorCall", "anyIOException", "anyArithException", "errorCall"]  #225 (line in Coconut source)

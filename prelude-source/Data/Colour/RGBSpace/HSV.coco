@@ -1,0 +1,43 @@
+"""
+Data.Colour.RGBSpace.HSV: a triple of red, green, and blue as its hue (from 0
+to 360), saturation, and value.
+"""
+
+from prelude.Data.Colour.RGBSpace import RGB
+from prelude.Data.Colour.RGBSpace.HSL import hue
+
+
+def hsv(h: float, s: float, v: float) -> RGB[float] =
+    """
+    hsv :: a -> a -> a -> RGB a
+    """
+    RGB(*[v - v * s * max(0, min(k, 4 - k, 1)) for k in ((n + h / 60) % 6 for n in (5, 3, 1))])
+
+
+def hsvView(x: RGB[float]) -> (float; float; float) =
+    """
+    hsvView :: RGB a -> (a, a, a)
+    """
+    (hue(x), saturation(x), value(x))
+
+
+def saturation(x: RGB[float]) -> float =
+    """
+    saturation :: RGB a -> a
+    """
+    0.0 if value(x) == 0 else (value(x) - min(tuple.__iter__(x))) / value(x)
+
+
+def value(x: RGB[float]) -> float =
+    """
+    value :: RGB a -> a
+    """
+    max(tuple.__iter__(x))
+
+
+__all__ = [
+    "hsv",
+    "hsvView",
+    "saturation",
+    "value",
+]

@@ -1,0 +1,41 @@
+"""
+Database.SQLite.Simple.ToField: what a value is in the database.
+"""
+
+import typing as T
+
+from prelude.base.classes import noInstance
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Just, Nothing
+from prelude.Data.Time import Day, UTCTime
+from prelude.Database.SQLite.Simple.Time import showDay, showUTCTime
+from prelude.Database.SQLite.Simple.Types import SQLBlob, SQLData, SQLFloat, SQLInteger, SQLNull, SQLText, Null
+
+
+case def toField:
+    """
+    toField :: ToField a => a -> SQLData
+    -- overridden by the __toSQLData__ method; a Maybe or an Optional can be
+    --  NULL, a newtype is what's in it, and a constructor without fields is
+    --  its name
+    """
+    type(x: T.Any) -> SQLData
+    case(x if x `defines` "__toSQLData__") = method(x, "__toSQLData__")()
+    case(x `isinstance` (SQLInteger, SQLFloat, SQLText, SQLBlob, SQLNull)) = x
+    case(x `isinstance` int) = SQLInteger(int(x))
+    case(x `isinstance` float) = SQLFloat(float(x))
+    case(x `isinstance` str) = SQLText(str(x))
+    case(x `isinstance` (bytes, bytearray, memoryview)) = SQLBlob(bytes(x))
+    case(x if x is None or x `isinstance` (Nothing, Null)) = SQLNull()
+    case(Just(x)) = toField(x)
+    case(x `isinstance` UTCTime) = SQLText(showUTCTime(x))
+    case(x `isinstance` Day) = SQLText(showDay(x))
+    case(x `isinstance` Wrapper) = toField(x.unwrap())
+    case(x if getattr(x, "_fields", None) == ()) = SQLText(type(x).__name__)
+    case(x) = noInstance("ToField", x)
+
+
+__all__ = [
+    "toField",
+]

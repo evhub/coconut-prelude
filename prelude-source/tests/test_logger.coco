@@ -1,0 +1,151 @@
+"""Tests for Control.Monad.Logger."""
+
+import re
+import typing as T
+
+from prelude import IO, do, pure, seqM, unIO, bind, \fmap
+from prelude.base.classes import \lift, liftIO
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.Chan import newChan
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import mapM_
+from prelude.Control.Monad.Catch import bracket_, catch
+from prelude.Control.Monad.Except import runExceptT, throwError
+from prelude.Control.Monad.Logger import (
+    LevelDebug, LevelError, LevelInfo, LevelOther, LevelWarn, LoggingT, askLoggerIO, defaultLoc, execWriterLoggingT,
+    filterLogger, logDebugN, logDebugSH, logError, logErrorNS, logInfo, logInfoN, logInfoCS, logOther, logOtherN,
+    logOtherS, logWarnS, runChanLoggingT, runFileLoggingT, runLoggingT, runNoLoggingT, runStderrLoggingT,
+    runStdoutLoggingT, runWriterLoggingT, toLogStr, unChanLoggingT, withChannelLogger,
+)
+from prelude.Control.Monad.Reader import ask, runReaderT
+from prelude.Control.Monad.State import StateT, get, modify, runStateT
+from prelude.Data.IORef import atomicModifyIORef_, newIORef, readIORef
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.GHC.Stack import CallStack, SrcLoc
+from prelude.UnliftIO import timeout, concurrently
+from prelude.tests.helpers import raised
+
+
+@do
+async def work(n: int) -> LoggingT[IO, int]:
+    await logInfo(f"working on {n}")
+    await logDebugSH({"n": n})
+    await logOther("Trace", "traced")
+    await logWarnS("db", "slow")
+    return pure(n * 2)
+
+
+def without_places(text: str) -> T.List[str] = re.sub(r" @\(.*\)", "", text).splitlines()
+
+
+def test_output(capsys: T.Any, tmp_path: T.Any) -> None:
+    expected = ["[Info] working on 5", '[Debug] fromList [("n",5)]', "[Trace] traced", "[Warn#db] slow"]
+    assert unIO(runStdoutLoggingT(work(5))) == 10
+    out = capsys.readouterr().out
+    assert without_places(out) == expected
+    assert re.search(r"working on 5 @\(prelude\.tests\.test_logger \S*test_logger\.\w+:\d+\)\n", out)
+    unIO(runStderrLoggingT(work(5)))
+    assert without_places(capsys.readouterr().err) == expected
+    path = str(tmp_path / "log")
+    unIO(runFileLoggingT(path, work(5)) `seqM` runFileLoggingT(path, logInfoN("again")))
+    with open(path) as f:
+        assert without_places(f.read()) == expected + ["[Info] again"]
+
+
+def logged(m: T.Any) -> T.List[T.Any]:
+    """The levels, sources, and messages that m logs."""
+
+    @do
+    async def go() -> IO[T.List[T.Any]]:
+        log = await newIORef([])
+        await runLoggingT(m, (_, source, level, msg) => atomicModifyIORef_(log, old => (
+            [*old, (level, source, msg)], ()
+        )))
+        return readIORef(log)
+
+    return unIO(go())
+
+
+def test_filtering() -> None:
+    assert logged(filterLogger((_, level) => level >= LevelWarn(), work(1))) == [
+        (LevelOther("Trace"), "", "traced"), (LevelWarn(), "db", "slow")
+    ]
+    assert logged(filterLogger((source, _) => source == "db", work(1))) == [(LevelWarn(), "db", "slow")]
+    assert unIO(runNoLoggingT(work(4))) == 8
+    assert LevelDebug() < LevelInfo() < LevelWarn() < LevelError() < LevelOther("a") < LevelOther("b")
+
+
+def test_places() -> None:
+    lines = runIdentity(execWriterLoggingT(logInfo("here") `seqM` logInfoN("nowhere")))
+    assert [msg for *_, msg in lines] == ["here", "nowhere"]
+    assert lines[0][0].srcLocModule == "prelude.tests.test_logger" and lines[1][0] == defaultLoc
+    place = SrcLoc("Main", "main.coco", 3)
+    assert runIdentity(execWriterLoggingT(logInfoCS(CallStack((("f", place),)), "x"))) == [
+        (place, "", LevelInfo(), "x")
+    ]
+
+
+def test_in_other_transformers() -> None:
+    @do
+    async def counting() -> StateT[int, T.Any, str]:
+        await logDebugN("start")
+        await modify((.+1))
+        n: int = await get
+        await logOtherN(LevelError(), f"n is {n}")
+        return pure("done")
+
+    assert logged(runStateT(counting(), 0)) == [(LevelDebug(), "", "start"), (LevelError(), "", "n is 1")]
+    result, lines = runIdentity(runWriterLoggingT(runStateT(counting(), 5)))
+    assert result == ("done", 6) and len(lines) == 2
+    # and other transformers' actions inside of it
+    asking = runLoggingT(ask `bind` (n => logInfoN(str(n)) `seqM` pure(n)), (*_) => pure(()))
+    assert unIO(runReaderT(asking, 7)) == 7
+    failing = runLoggingT(logInfoN("x") `seqM` throwError("no"), (*_) => pure(()))
+    assert unIO(runExceptT(failing)).x == "no"
+    assert runIdentity(runNoLoggingT(lift(Identity(3)) |> fmap$((.+1)))) == 4
+
+
+def test_exceptions_and_threads() -> None:
+    caught = catch(
+        logInfoN("trying") `seqM` liftIO(throwIO(KeyError("k"))), def (exc: KeyError) => logErrorNS("err", str(exc))
+    )
+    assert logged(caught) == [(LevelInfo(), "", "trying"), (LevelError(), "err", "'k'")]
+    assert logged(bracket_(logInfoN("a"), logInfoN("c"), logInfoN("b"))) == [(LevelInfo(), "", x) for x in "abc"]
+    assert sorted(msg for *_, msg in logged(concurrently(logInfoN("a"), logInfoN("b")))) == ["a", "b"]
+    assert logged(timeout(10**6, logInfoN("in time"))) == [(LevelInfo(), "", "in time")]
+    from_io = askLoggerIO `bind` (logger => liftIO(logger(defaultLoc, "s", LevelInfo(), "io")))
+    assert logged(from_io) == [(LevelInfo(), "s", "io")]
+
+
+def test_channels() -> None:
+    @do
+    async def go() -> IO[T.Any]:
+        chan = await newChan
+        done = await newEmptyMVar
+        await forkIO(runLoggingT(
+            unChanLoggingT(chan), (_, _s, _l, msg) => putMVar(done, msg)
+        ))
+        await runChanLoggingT(chan, logInfoN("over there"))
+        return takeMVar(done)
+
+    assert unIO(go()) == "over there"
+
+
+def test_only_what_led_to_an_exception() -> None:
+    counted = mapM_(n => logInfoN(str(n)), range(10))
+    assert logged(withChannelLogger(3, counted)) == []
+    failing = withChannelLogger(3, counted `seqM` liftIO(throwIO(ValueError()))) `catch` (
+        def (_: ValueError) => logError("failed")
+    )
+    assert [msg for *_, msg in logged(failing)] == ["7", "8", "9", "failed"]
+
+
+def test_messages() -> None:
+    assert [toLogStr(x) for x in ("a", b"b", 3, 2.5)] == ["a", "b", "3", "2.5"]
+    assert raised(() => toLogStr([])) `isinstance` TypeError
+    assert logged(logOtherS("src", "Trace", "x")) == [(LevelOther("Trace"), "src", "x")]
+
+
+def test_long_programs() -> None:
+    assert len(logged(mapM_(n => logInfoN(str(n)), range(5000)))) == 5000

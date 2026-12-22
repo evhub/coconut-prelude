@@ -1,0 +1,96 @@
+"""
+Database.SQLite.Simple.Types: SQLite's values, and the types that go in
+queries.
+
+Haskell's (a :. b), for a row that's made of one after another, is a tuple
+of rows here: (User; Address), or (int; User).
+"""
+
+import typing as T
+
+from prelude.base.newtype import Wrapper
+
+
+union SQLData:
+    """
+    data SQLData = SQLInteger Int64 | SQLFloat Double | SQLText Text | SQLBlob ByteString | SQLNull
+    """
+    data SQLInteger(value: int)
+    data SQLFloat(value: float)
+    data SQLText(value: str)
+    data SQLBlob(value: bytes)
+    data SQLNull()
+
+
+data Null():
+    """
+    data Null = Null
+    -- a column that's always NULL
+    """
+
+
+#: newtype Query = Query { fromQuery :: Text }
+#: -- never put values in a query yourself: give them as its parameters
+type Query = str
+
+
+data Only[A](fromOnly: A) from Wrapper:
+    """
+    newtype Only a = Only { fromOnly :: a }
+    -- a row with one column (which a type that isn't a row's can be, too:
+    --  query(int, conn, "SELECT ...", ()))
+    """
+
+
+fromOnly = .fromOnly
+
+
+data NamedParam(name: str, value: T.Any):
+    """
+    data NamedParam where (:=) :: ToField v => Text -> v -> NamedParam
+    -- the value of the parameter with a name, such as ":id"
+    """
+
+
+case def fromSQLData:
+    """
+    The Python value of some SQLData, with None for SQLNull.
+    """
+    type(value: SQLData) -> T.Any
+    case(SQLNull()) = None
+    case(x) = x.value
+
+
+case def _sql_data:
+    """The SQLData that a value from sqlite3 is."""
+    type(x: T.Any) -> SQLData
+    case(None) = SQLNull()
+    case(x `isinstance` int) = SQLInteger(x)
+    case(x `isinstance` float) = SQLFloat(x)
+    case(x `isinstance` str) = SQLText(x)
+    case(x) = SQLBlob(x)
+
+
+case def _type_name_of:
+    type(value: SQLData) -> str
+    case(SQLInteger(_)) = "INTEGER"
+    case(SQLFloat(_)) = "FLOAT"
+    case(SQLText(_)) = "TEXT"
+    case(SQLBlob(_)) = "BLOB"
+    case(SQLNull()) = "NULL"
+
+
+__all__ = [
+    "SQLInteger",
+    "SQLFloat",
+    "SQLText",
+    "SQLBlob",
+    "SQLNull",
+    "Query",
+    "SQLData",
+    "Null",
+    "Only",
+    "fromOnly",
+    "NamedParam",
+    "fromSQLData",
+]

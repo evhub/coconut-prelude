@@ -1,0 +1,155 @@
+"""
+Data.Colour (the colour package): colours that blend as light does.
+
+    from prelude.Data.Colour.Names import lime, red
+    from prelude.Data.Colour.SRGB import sRGB24show
+
+    sRGB24show(blend(0.5, lime, red))      # "#bcbc00", and not a murky "#808000"
+    sRGB24show(red `withOpacity` 0.5 `over` white)
+
+Data.Colour.SRGB converts them to and from what screens and other libraries
+use, and Data.Colour.Names has the names of SVG and CSS.
+"""
+
+import typing as T
+
+
+data Colour(red: float, green: float, blue: float):
+    """
+    data Colour a
+    -- how much of each of red, green, and blue light there is, from 0 to 1,
+    --  which isn't what sRGB's numbers are; (<>) adds the light, which can
+    --  give more than there can be on a screen
+    """
+    @staticmethod
+    def __mempty__() -> Colour = black
+
+    def __mappend__(self, other: Colour) -> Colour =
+        Colour(self.red + other.red, self.green + other.green, self.blue + other.blue)
+
+    def __darken__(self, s: float) -> Colour = Colour(s * self.red, s * self.green, s * self.blue)
+
+    def __under__(self, top: AlphaColour) -> Colour =
+        top.premultiplied.__mappend__(self.__darken__(1 - top.alpha))
+
+
+#: black :: Colour a
+black = Colour(0.0, 0.0, 0.0)
+
+
+data AlphaColour(premultiplied: Colour, alpha: float):
+    """
+    data AlphaColour a
+    -- a colour that's partly transparent; (<>) puts one over another
+    """
+    @staticmethod
+    def __mempty__() -> AlphaColour = transparent
+
+    def __mappend__(self, other: AlphaColour) -> AlphaColour = other.__under__(self)
+
+    def __darken__(self, s: float) -> AlphaColour = AlphaColour(self.premultiplied.__darken__(s), self.alpha)
+
+    def __under__(self, top: AlphaColour) -> AlphaColour =
+        AlphaColour(self.premultiplied.__under__(top), top.alpha + (1 - top.alpha) * self.alpha)
+
+
+type AnyColour = Colour | AlphaColour
+
+#: transparent :: AlphaColour a
+transparent = AlphaColour(black, 0.0)
+
+#: alphaChannel :: AlphaColour a -> a
+#: -- how opaque a colour is, from 0 to 1
+alphaChannel = .alpha
+
+
+def opaque(c: Colour) -> AlphaColour =
+    """
+    opaque :: Colour a -> AlphaColour a
+    """
+    AlphaColour(c, 1.0)
+
+
+def withOpacity(c: Colour, opacity: float) -> AlphaColour =
+    """
+    withOpacity :: Colour a -> a -> AlphaColour a
+    """
+    AlphaColour(darken(opacity, c), opacity)
+
+
+def dissolve(opacity: float, c: AlphaColour) -> AlphaColour =
+    """
+    dissolve :: a -> AlphaColour a -> AlphaColour a
+    -- c with its opacity multiplied by opacity
+    """
+    AlphaColour(darken(opacity, c.premultiplied), opacity * c.alpha)
+
+
+def darken[C <: AnyColour](s: float, c: C) -> C =
+    """
+    darken :: ColourOps f => a -> f a -> f a
+    -- blended with black, so that s of c is left
+    """
+    c.__darken__(s)  # type: ignore
+
+
+def over[C <: AnyColour](top: AlphaColour, c: C) -> C =
+    """
+    over :: ColourOps f => AlphaColour a -> f a -> f a
+    """
+    c.__under__(top)  # type: ignore
+
+
+def atop(top: AlphaColour, c: AlphaColour) -> AlphaColour =
+    """
+    atop :: AlphaColour a -> AlphaColour a -> AlphaColour a
+    -- like over, but only where there's any of c
+    """
+    AlphaColour(
+        darken(c.alpha, top.premultiplied).__mappend__(darken(1 - top.alpha, c.premultiplied)), c.alpha,
+    )
+
+
+def blend[C <: AnyColour](weight: float, x: C, y: C) -> C =
+    """
+    blend :: AffineSpace f => a -> f a -> f a -> f a
+    -- blend(0.4, x, y) is 0.4 of x and 0.6 of y
+    """
+    affineCombo([(weight, x)], y)  # type: ignore
+
+
+case def affineCombo:
+    """
+    affineCombo :: AffineSpace f => [(a, f a)] -> f a -> f a
+    -- each colour as much as its weight, and the rest of the last one
+    """
+    type(weighted: (float; Colour)[], rest: Colour) -> Colour
+    type(weighted: (float; AlphaColour)[], rest: AlphaColour) -> AlphaColour
+    case(weighted, rest `isinstance` Colour) = _sum(darken(w, c) for w, c in _with_rest(weighted, rest))
+    case(weighted, rest):
+        parts = [dissolve(w, c) for w, c in _with_rest(weighted, rest)]
+        return AlphaColour(_sum(c.premultiplied for c in parts), sum(c.alpha for c in parts))
+
+
+def _with_rest(weighted: T.Any, rest: T.Any) -> T.List[T.Any] = [(1 - sum(w for w, _ in weighted), rest), *weighted]
+
+
+def _sum(cs: Colour$[]) -> Colour = reduce((x, y) => x.__mappend__(y), cs, black)
+
+
+__all__ = [
+    "AnyColour",
+    "Colour",
+    "black",
+    "AlphaColour",
+    "transparent",
+    "alphaChannel",
+    "opaque",
+    "withOpacity",
+    "dissolve",
+    "darken",
+    "over",
+    "atop",
+    "blend",
+    "affineCombo",
+]
