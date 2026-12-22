@@ -1,0 +1,252 @@
+"""
+Text.Mustache.Types: what mustache templates are made of, and the data that
+they're filled in with.
+"""
+
+import typing as T
+import collections.abc as _abc
+import inspect as _inspect
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.instances import defines, method
+from prelude.base.show import \show as _show
+from prelude.base.types import Just, Nothing, Maybe
+from prelude.Data.Scientific import Scientific
+import prelude.Data.Aeson as _Aeson
+
+
+# Templates:
+
+#: type Key = Text
+type Key = str
+
+
+union DataIdentifier:
+    """
+    data DataIdentifier = NamedData [Key] | Implicit
+    -- what a tag is about: {{a.b}} is NamedData(["a", "b"]), and {{.}} Implicit()
+    """
+    data NamedData(keys: T.List[Key])
+    data Implicit()
+
+
+union Node:
+    """
+    data Node α
+        = TextBlock α
+        | Section DataIdentifier (ASTree α)
+        | InvertedSection DataIdentifier (ASTree α)
+        | Variable Bool DataIdentifier  -- whether it's escaped
+        | Partial (Maybe α) FilePath  -- with its indentation, if it's on a line of its own
+    """
+    data TextBlock(text: str)
+    data Section(target: DataIdentifier, body: T.List[Node])
+    data InvertedSection(target: DataIdentifier, body: T.List[Node])
+    data Variable(escaped: bool, target: DataIdentifier)
+    data Partial(indentation: Maybe[str], name: str)
+
+
+#: type STree = ASTree Text
+type STree = T.List[Node]
+
+#: type TemplateCache = HashMap String Template
+type TemplateCache = T.Mapping[str, Template]
+
+
+data Template(name: str, ast: STree, partials: TemplateCache = fd{}):
+    """
+    data Template = Template {name :: String, ast :: STree, partials :: TemplateCache}
+    """
+
+
+# Data:
+
+
+union Value:
+    """
+    data Value = Object Object | Array Array | Number Scientific | String Text | Lambda (STree -> SubM STree) | Bool Bool | Null
+    -- like Aeson's, with functions of a section's contents
+    """
+    data Object(fields: T.Mapping[str, Value])
+    data Array(elements: T.List[Value])
+    data Number(number: T.Any)
+    data String(text: str)
+    data Lambda(func: STree -> SubM[STree])
+    data Bool(value: bool)
+    data Null()
+
+    with:
+        def __show__(self) -> str = _show_value(self)
+
+
+case def _show_value:
+    type(v: Value) -> str
+    case(Object(fields)) = _show(fields)
+    case(Array(elements)) = _show(elements)
+    case(Number(n)) = _show(n)
+    case(String(text)) = _show(text)
+    case(Lambda(_)) = "Lambda function"
+    case(Bool(b)) = _show(b)
+    case(Null()) = "null"
+
+
+data Context(parents: T.List[Value], focus: Value):
+    """
+    data Context α = Context {ctxtParents :: [α], ctxtFocus :: α}
+    -- what the sections around a tag are about, the closest one first
+    """
+
+
+type _Pieces = T.Any$[]
+
+
+data SubM[A](runSubM: (Context, TemplateCache) -> (A; _Pieces)) from Monadic[A]:
+    """
+    newtype SubM a
+    -- an action during a substitution, for a Lambda: it can look at the
+    --  Context, and writes text and errors into the result
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> SubM[B] = SubM(const((x, [])))
+
+    def __fmap__[B](self, func: A -> B) -> SubM[B] = self.__bind__(x => SubM(const((func(x), []))))
+
+    def __bind__[B](self, func: A -> SubM[B]) -> SubM[B] = SubM(_then$(self, func))
+
+    def __repr__(self) -> str = "<SubM>"
+
+
+def _then(m: SubM[T.Any], func: T.Any -> T.Any, ctx: Context, partials: TemplateCache) -> (T.Any; _Pieces) =
+    (y, before :: after) where:
+        x, before = m.runSubM(ctx, partials)
+        y, after = asSubM(func(x)).runSubM(ctx, partials)
+
+
+def asSubM[A](m: SubM[A]) -> SubM[A] =
+    """
+    asSubM :: SubM a -> SubM a
+    -- resolves placeholders like pure(x) to SubM
+    """
+    m `asTypeOf` _example
+
+
+#: (which asTypeOf only needs the type of)
+_example: SubM[T.Any] = SubM(const(((), [])))
+
+#: askContext :: SubM (Context Value)
+askContext: SubM[Context] = SubM((ctx, _) => (ctx, []))
+
+#: askPartials :: SubM TemplateCache
+askPartials: SubM[TemplateCache] = SubM((_, partials) => (partials, []))
+
+
+# Conversion:
+
+
+case def toMustache:
+    """
+    toMustache :: ToMustache ω => ω -> Value
+    -- from Python's values, anything with a __toMustache__ method, or anything
+    --  that Data.Aeson's toJSON takes. A function is a Lambda, of the
+    --  contents of a section, or of the Context and the contents, that
+    --  results in new contents, or a str, or a SubM action for one of those.
+    """
+    type(x: T.Any) -> Value
+    case(x `isinstance` Value) = x
+    case(x if x `defines` "__toMustache__") = method(x, "__toMustache__")()
+    case(None) = Null()
+    case(Nothing()) = Null()
+    case(Just(y)) = toMustache(y)
+    case(x `isinstance` bool) = Bool(x)
+    case(x `isinstance` str) = String(x)
+    case(x `isinstance` (int, float, Scientific)) = Number(x)
+    case(x `isinstance` _abc.Mapping) = Object(fd{str(k): toMustache(v) for k, v in x.items()})
+    case(()) = Null()
+    case(x if type(x) in (list, tuple) or x `isinstance` _abc.Set) = Array(list(map(toMustache, x)))
+    case(_Aeson.Object(fields)) = toMustache(fields)
+    case(_Aeson.Array(elements)) = Array(list(map(toMustache, elements)))
+    case(_Aeson.Number(n)) = Number(n)
+    case(_Aeson.String(text)) = String(text)
+    case(_Aeson.Bool(b)) = Bool(b)
+    case(_Aeson.Null()) = Null()
+    case(x if callable(x) and not x `isinstance` tuple) = Lambda(_lambda(x))
+    case(x) = mFromJSON(x)
+
+
+def _lambda(func: T.Any) -> STree -> SubM[STree] = body => SubM((ctx, partials) => (
+    _run_lambda(func(ctx, body) if takes_context else func(body), ctx, partials)
+)) where:
+    takes_context = len(_inspect.signature(func).parameters) > 1
+
+
+def _run_lambda(result: T.Any, ctx: Context, partials: TemplateCache) -> (STree; _Pieces) =
+    (_as_tree(x), pieces) where:
+        x, pieces = asSubM(SubM.__pure__(result) if result `isinstance` (str, list) else result).runSubM(ctx, partials)
+
+
+def _as_tree(x: T.Any) -> STree = [TextBlock(x)] if x `isinstance` str else x
+
+
+def mFromJSON(x: T.Any) -> Value =
+    """
+    mFromJSON :: ToJSON ι => ι -> Value
+    """
+    toMustache(_Aeson.toJSON(x))
+
+
+#: integralToMustache :: Integral ω => ω -> Value
+integralToMustache = toMustache
+
+
+def \object(pairs: T.Any = (), **fields: T.Any) -> Value =
+    """
+    object :: [Pair] -> Value
+    -- of pairs (from ~>), a mapping, or keyword arguments
+    """
+    toMustache({**dict(pairs), **fields})
+
+
+operator ~>
+
+
+def (key: str) ~> (x: T.Any) -> (str; Value) =
+    """
+    (~>) :: ToMustache ω => Text -> ω -> Pair
+    """
+    (key, toMustache(x))
+
+
+__all__ = [
+    "DataIdentifier",
+    "Node",
+    "Template",
+    "Value",
+    "Context",
+    "SubM",
+    "asSubM",
+    "askContext",
+    "askPartials",
+    "toMustache",
+    "mFromJSON",
+    "integralToMustache",
+    "object",
+    (~>).__name__,
+    "Key",
+    "STree",
+    "TemplateCache",
+    "NamedData",
+    "Implicit",
+    "TextBlock",
+    "Section",
+    "InvertedSection",
+    "Variable",
+    "Partial",
+    "Object",
+    "Array",
+    "Number",
+    "String",
+    "Lambda",
+    "Bool",
+    "Null",
+]

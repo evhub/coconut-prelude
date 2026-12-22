@@ -1,0 +1,188 @@
+"""
+Data.Yaml.Config (the yaml package): settings from YAML files, defaults, and
+environment variables. In a file, "_env:NAME:default" stands for the
+environment variable NAME, or for the default without one:
+
+    # settings.yaml
+    port: "_env:PORT:3000"
+    database:
+      user: "_env:PGUSER:app"
+
+    from prelude.Data.Yaml.Config import loadYamlSettings, useEnv
+
+    loadYamlSettings(Settings, ["local.yaml", "settings.yaml"], [], useEnv)
+
+Files that come first take precedence, and the fields of mappings are merged.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right
+from prelude.Control.Exception import throwIO
+from prelude.Data.Aeson import Array, Null, Object, String, Value, _with_path_prefix, parseJSON, toJSON
+from prelude.Data.Yaml import decodeEither_
+from prelude.Data.Yaml.Include import decodeFileEither
+from prelude.Data.Yaml.Internal import LoadSettingsException
+from prelude.System.Environment import getArgs
+
+
+union EnvUsage:
+    """
+    data EnvUsage
+    -- how to use environment variables: ignoreEnv, useEnv, requireEnv,
+    --  useCustomEnv, or requireCustomEnv
+    """
+    data _IgnoreEnv()
+    data _UseEnv()
+    data _RequireEnv()
+    data _UseCustomEnv(env: T.Mapping[str, str])
+    data _RequireCustomEnv(env: T.Mapping[str, str])
+
+
+#: ignoreEnv :: EnvUsage
+#: -- only the defaults in the files
+ignoreEnv: EnvUsage = _IgnoreEnv()
+
+#: useEnv :: EnvUsage
+#: -- environment variables, or the defaults of ones that aren't set
+useEnv: EnvUsage = _UseEnv()
+
+#: requireEnv :: EnvUsage
+#: -- environment variables, which are null if they aren't set, even with defaults
+requireEnv: EnvUsage = _RequireEnv()
+
+
+def useCustomEnv(env: T.Mapping[str, str]) -> EnvUsage =
+    """
+    useCustomEnv :: KeyMap Text -> EnvUsage
+    -- useEnv with these instead of the actual environment variables
+    """
+    _UseCustomEnv(env)
+
+
+def requireCustomEnv(env: T.Mapping[str, str]) -> EnvUsage =
+    """
+    requireCustomEnv :: KeyMap Text -> EnvUsage
+    """
+    _RequireCustomEnv(env)
+
+
+case def applyEnvValue:
+    """
+    applyEnvValue :: Bool -> KeyMap Text -> Value -> Value
+    -- puts in these environment variables, and the defaults unless they're required
+    """
+    type(required: bool, env: T.Mapping[str, str], v: Value) -> Value
+    case(required, env, Object(items)) = Object(
+        frozendict({k: applyEnvValue(required, env, v) for k, v in items.items()})
+    )
+    case(required, env, Array(elems)) = Array(tuple(applyEnvValue(required, env, elem) for elem in elems))
+    case(required, env, String(text) if text.startswith("_env:")) =
+        name, colon, default = text[5:].partition(":")
+        fallback = _parsed(default) if colon else Null()
+        if name in env:
+            # with a default that's a string, so is the variable, even if it's a number
+            return String(env[name]) if colon and fallback `isinstance` String else _parsed(env[name])
+        Null() if required else fallback
+    case(_, _, v) = v
+
+
+def _parsed(text: str) -> Value:
+    """The value that some YAML is, or its text if it isn't any."""
+    match decodeEither_(Value, text):
+        case Right(value):
+            return value
+        case _:
+            return String(text)
+
+
+def getCurrentEnv() -> IO[T.Mapping[str, str]] =
+    """
+    getCurrentEnv :: IO (KeyMap Text)
+    """
+    IO(() => dict(_os.environ))
+
+
+def applyCurrentEnv(required: bool, v: Value) -> IO[Value] =
+    """
+    applyCurrentEnv :: Bool -> Value -> IO Value
+    """
+    getCurrentEnv() |> fmap$(applyEnvValue$(required, ?, v))
+
+
+case def _merged:
+    """Two sets of settings, where the first ones win."""
+    type(first: Value, second: Value) -> Value
+    case(Object(xs), Object(ys)) =
+        Object(frozendict({**ys, **{k: _merged(x, ys[k]) if k in ys else x for k, x in xs.items()}}))
+    case(first, _) = first
+
+
+case def _with_env:
+    type(usage: EnvUsage, v: Value) -> IO[Value]
+    case(_IgnoreEnv(), v) = pure(applyEnvValue(False, {}, v))
+    case(_UseEnv(), v) = applyCurrentEnv(False, v)
+    case(_RequireEnv(), v) = applyCurrentEnv(True, v)
+    case(_UseCustomEnv(env), v) = pure(applyEnvValue(False, env, v))
+    case(_RequireCustomEnv(env), v) = pure(applyEnvValue(True, env, v))
+
+
+@do
+async def loadYamlSettings(tp: T.Any, paths: str[], defaults: T.Any[], usage: EnvUsage) -> IO[T.Any]:
+    """
+    loadYamlSettings :: FromJSON settings => [FilePath] -> [Value] -> EnvUsage -> IO settings
+    -- the files' settings, and then these (as values, or anything with a
+    --  JSON conversion); the first ones win. The files can include others.
+    """
+    values = await traverse(_load, list(paths))
+    match [*values, *map(toJSON, defaults)]:
+        case []:
+            return throwIO(ValueError("loadYamlSettings: No configuration provided"))
+        case found:
+            settled = await _with_env(usage, reduce(_merged, found))
+            return _converted(_with_path_prefix(parseJSON(tp, settled)))
+
+
+@do
+async def _load(path: str) -> IO[Value]:
+    match await decodeFileEither(Value, path):
+        case Left(err):
+            return throwIO(LoadSettingsException(path, err))
+        case Right(value):
+            return pure(value)
+
+
+case def _converted:
+    type(result: Either[str, T.Any]) -> IO[T.Any]
+    case(Left(message)) = throwIO(ValueError("Could not convert to expected type: " + message))
+    case(Right(settings)) = pure(settings)
+
+
+@do
+async def loadYamlSettingsArgs(tp: T.Any, defaults: T.Any[], usage: EnvUsage) -> IO[T.Any]:
+    """
+    loadYamlSettingsArgs :: FromJSON settings => [Value] -> EnvUsage -> IO settings
+    -- loadYamlSettings with the files that the program's arguments name
+    """
+    paths = await getArgs
+    return loadYamlSettings(tp, paths, defaults, usage)
+
+
+__all__ = [
+    "loadYamlSettings",
+    "loadYamlSettingsArgs",
+    "EnvUsage",
+    "ignoreEnv",
+    "useEnv",
+    "requireEnv",
+    "useCustomEnv",
+    "requireCustomEnv",
+    "applyCurrentEnv",
+    "getCurrentEnv",
+    "applyEnvValue",
+]

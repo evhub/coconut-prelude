@@ -1,0 +1,148 @@
+"""
+Text.Mustache.Compile: reading mustache templates, with the partials that
+they include.
+"""
+
+import typing as T
+
+from prelude import operator <$>
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, readFile, unIO
+from prelude.base.types import Either, Just, Left, Nothing, Right
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.Trans.Except import ExceptT, except_, runExceptT
+from prelude.System.Directory import findFile
+from prelude.Text.Mustache.Parser import parse
+from prelude.Text.Mustache.Types import InvertedSection, Node, Partial, STree, Section, Template, TemplateCache
+from prelude.Text.Parsec import Msg, ParseError, initialPos, newErrorMessage
+
+
+def compileTemplate(name: str, text: str) -> Either[ParseError, Template] =
+    """
+    compileTemplate :: String -> Text -> Either ParseError Template
+    -- without its partials
+    """
+    parse(name, text) |> fmap$(Template$(name))
+
+
+def automaticCompile(directories: str[], name: str) -> IO[Either[ParseError, Template]] =
+    """
+    automaticCompile :: [FilePath] -> FilePath -> IO (Either ParseError Template)
+    -- a template from a file in one of the directories, and all the partials
+    --  that it needs, which are files there too (with their names as they
+    --  are in the template)
+    """
+    compileTemplateWithCache(directories, {}, name)
+
+
+def localAutomaticCompile(name: str) -> IO[Either[ParseError, Template]] =
+    """
+    localAutomaticCompile :: FilePath -> IO (Either ParseError Template)
+    -- from the current directory
+    """
+    automaticCompile(["."], name)
+
+
+def compileTemplateWithCache(
+    directories: str[], cache: TemplateCache, name: str
+) -> IO[Either[ParseError, Template]] =
+    """
+    compileTemplateWithCache :: [FilePath] -> TemplateCache -> FilePath -> IO (Either ParseError Template)
+    -- without reading the templates that are in the cache already
+    """
+    fmap(
+        fmap$(def (templates) => templates[name]._replace(partials=templates)),
+        runExceptT(_load(directories, cache, name)),
+    )
+
+
+@do
+async def _load(directories: str[], cache: TemplateCache, name: str) -> ExceptT[ParseError, IO, TemplateCache]:
+    """The cache with a template and everything that it includes in it."""
+    if name in cache:
+        return pure(cache)
+    text = await ExceptT(_find(directories, name))
+    template = await except_(compileTemplate(name, text))
+    return foldM(_load$(directories), {**cache, name: template}, getPartials(template.ast))
+
+
+@do
+async def _find(directories: str[], name: str) -> IO[Either[ParseError, str]]:
+    match await findFile(directories, name):
+        case Just(path):
+            return Right <$> readFile(path)
+        case Nothing():
+            return pure(Left(newErrorMessage(Msg(f"Template file '{name}' not found"), initialPos(name))))
+
+
+def cacheFromList(templates: Template$[]) -> TemplateCache =
+    """
+    cacheFromList :: [Template] -> TemplateCache
+    """
+    fd{t.name: t for t in templates}
+
+
+def getPartials(nodes: STree) -> T.List[str] =
+    """
+    getPartials :: STree -> [FilePath]
+    -- the names of the partials that are included
+    """
+    (
+        nodes
+        |> map$(_partials)
+        |> flatten
+        |> list
+    )
+
+
+case def _partials:
+    type(node: Node) -> str$[]
+    case(Partial(_, name)) = [name]
+    case(Section(_, body)) = getPartials(body)
+    case(InvertedSection(_, body)) = getPartials(body)
+    case(_) = []
+
+
+case def _or_raise:
+    type(result: Either[ParseError, Template]) -> Template
+    case(Right(template)) = template
+    case(Left(err)):
+        raise ValueError(f"Parse error in mustache template: {err}")
+
+
+def mustache(text: str) -> Template =
+    """
+    mustache :: QuasiQuoter
+    -- [mustache|...|]: a template from a program, which has to be right
+    """
+    _or_raise(compileTemplate("mustache", text))
+
+
+def embedTemplate(directories: str[], name: str) -> Template =
+    """
+    embedTemplate :: [FilePath] -> FilePath -> Q Exp
+    -- automaticCompile's template, read right away
+    """
+    _or_raise(unIO(automaticCompile(directories, name)))
+
+
+def embedSingleTemplate(path: str) -> Template =
+    """
+    embedSingleTemplate :: FilePath -> Q Exp
+    -- a template from a file, without its partials
+    """
+    _or_raise(compileTemplate(path, unIO(readFile(path))))
+
+
+__all__ = [
+    "compileTemplate",
+    "automaticCompile",
+    "localAutomaticCompile",
+    "compileTemplateWithCache",
+    "cacheFromList",
+    "getPartials",
+    "mustache",
+    "embedTemplate",
+    "embedSingleTemplate",
+]

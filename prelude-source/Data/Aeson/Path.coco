@@ -1,0 +1,59 @@
+"""
+Where something is in a JSON value (exported by Data.Aeson.Types). These are
+here since Data.Aeson.Key is a module, which would take the place of a Key in
+Data.Aeson.
+"""
+
+
+union JSONPathElement:
+    """
+    data JSONPathElement = Key Key | Index Int
+    """
+    data Key(key: str)
+    data Index(index: int)
+
+
+case def _element_path:
+    type(elem: JSONPathElement) -> str
+    case(Key(key)) = _key_path(key)
+    case(Index(i)) = f"[{i}]"
+
+
+def _key_path(key: str) -> str =
+    "." + key if key.isidentifier() else "[" + repr(key) + "]"
+
+
+def formatRelativePath(path: JSONPathElement$[]) -> str =
+    """
+    formatRelativePath :: JSONPath -> String
+    """
+    (
+        path
+        |> map$(_element_path)
+        |> "".join
+    )
+
+
+def formatPath(path: JSONPathElement$[]) -> str =
+    """
+    formatPath :: JSONPath -> String
+    -- formatPath([Key("a"), Index(0)]) == "$.a[0]"
+    """
+    "$" + formatRelativePath(path)
+
+
+def formatError(path: JSONPathElement$[], msg: str) -> str =
+    """
+    formatError :: JSONPath -> String -> String
+    """
+    f"Error in {formatPath(path)}: {msg}"
+
+
+__all__ = [
+    "JSONPathElement",
+    "Key",
+    "Index",
+    "formatRelativePath",
+    "formatPath",
+    "formatError",
+]

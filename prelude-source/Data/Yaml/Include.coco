@@ -1,0 +1,78 @@
+"""
+Data.Yaml.Include (the yaml package): YAML files that include others, with
+paths from the file that they're in:
+
+    database: !include database.yaml
+"""
+
+import os.path as _path
+import typing as T
+
+from prelude.base.classes import bind, liftIO
+from prelude.base.io import IO
+from prelude.base.types import Either, Maybe
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad import when
+from prelude.Data.Conduit import ConduitT, awaitForever, operator .|, yield_
+from prelude.Data.Conduit.Combinators import \filter
+from prelude.Data.Yaml import ParseException, _file_found, _without_warnings
+from prelude.Data.Yaml.Internal import CyclicIncludes, _Result, decodeHelper, decodeHelper_
+from prelude.System.Directory import canonicalizePath
+from prelude.Text.Libyaml import decodeFile as _file_events
+from prelude.Text.Libyaml.Types import (
+    Event,
+    EventDocumentEnd,
+    EventDocumentStart,
+    EventScalar,
+    EventStreamEnd,
+    EventStreamStart,
+    UriTag,
+)
+from prelude.base.do_notation import do
+
+
+def _events_from(seen: str[], path: str) -> ConduitT[T.Any, Event, T.Any] =
+    liftIO(canonicalizePath(path)) `bind` _expanded$(seen)
+
+
+@do
+async def _expanded(seen: str[], path: str) -> ConduitT[T.Any, Event, T.Any]:
+    """A file's events, with the ones of the files that it includes in place."""
+    await when(path in seen, liftIO(throwIO(CyclicIncludes())))
+    return _file_events(path) .| awaitForever(_include$([*seen, path], _path.dirname(path)))
+
+
+case def _include:
+    type(seen: str[], directory: str, event: Event) -> ConduitT[T.Any, Event, T.Any]
+    case(seen, directory, EventScalar(name, UriTag("!include"), _, _)) =
+        _events_from(seen, _path.join(directory, name)) .| \filter(event => event not in _around)
+    case(_, _, event) = yield_(event)
+
+
+# the events around a document's value
+_around: T.Tuple[Event, ...] = (EventStreamStart(), EventDocumentStart(), EventDocumentEnd(), EventStreamEnd())
+
+
+def decodeFileWithWarnings(tp: T.Any, path: str) -> IO[_Result[T.Any]] =
+    """
+    decodeFileWithWarnings :: FromJSON a => FilePath -> IO (Either ParseException ([Warning], a))
+    """
+    decodeHelper_(tp, _events_from([], path))
+
+
+def decodeFileEither(tp: T.Any, path: str) -> IO[Either[ParseException, T.Any]] =
+    """
+    decodeFileEither :: FromJSON a => FilePath -> IO (Either ParseException a)
+    -- fails with CyclicIncludes for files that include themselves
+    """
+    decodeFileWithWarnings(tp, path) |> fmap$(_without_warnings)
+
+
+def decodeFile(tp: T.Any, path: str) -> IO[Maybe[T.Any]] =
+    """
+    decodeFile :: FromJSON a => FilePath -> IO (Maybe a)
+    """
+    decodeHelper(tp, _events_from([], path)).__bind__(_file_found)
+
+
+__all__ = ["decodeFile", "decodeFileEither", "decodeFileWithWarnings"]

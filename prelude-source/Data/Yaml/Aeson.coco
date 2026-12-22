@@ -1,0 +1,11 @@
+"""
+Data.Yaml.Aeson (the yaml package): the same as Data.Yaml.
+"""
+
+import prelude.Data.Yaml as _Yaml
+
+from prelude.Data.Yaml import *  # NOQA (re-exported)
+
+
+__all__ = []
+__all__.extend(_Yaml.__all__)  # NOQA (re-exported; pyright reads this form)

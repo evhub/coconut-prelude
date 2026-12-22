@@ -1,0 +1,586 @@
+r"""
+Text.Libyaml.Emitter: writing the events of a YAML document as text.
+
+This is libyaml's emitter, so it lays documents out as Haskell's yaml does. As
+in the parser, a state is a function, here from the emitter and an event to the
+emitter after writing it.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.types import Just, Maybe
+from prelude.Text.Libyaml.Types import (
+    DoubleQuoted,
+    Event,
+    EventAlias,
+    EventDocumentEnd,
+    EventDocumentStart,
+    EventMappingEnd,
+    EventMappingStart,
+    EventScalar,
+    EventSequenceEnd,
+    EventSequenceStart,
+    EventStreamEnd,
+    EventStreamStart,
+    FlowMapping,
+    FlowSequence,
+    Folded,
+    Literal,
+    Plain,
+    PlainNoTag,
+    SingleQuoted,
+    Style,
+    Tag,
+    UriTag,
+    YamlException,
+    _uri,
+)
+
+
+union TagRender:
+    """
+    data TagRender = Explicit | Implicit
+    """
+    data Explicit()
+    data Implicit()
+
+
+case def renderScalarTags:
+    """
+    renderScalarTags :: Event -> TagRender
+    -- writes the tags of scalars, but not the ones of sequences and mappings
+    """
+    type(event: Event) -> TagRender
+    case(event `isinstance` EventScalar) = Explicit()
+    case(_) = Implicit()
+
+
+def renderAllTags(event: Event) -> TagRender =
+    """
+    renderAllTags :: Event -> TagRender
+    """
+    Explicit()
+
+
+def renderNoTags(event: Event) -> TagRender =
+    """
+    renderNoTags :: Event -> TagRender
+    """
+    Implicit()
+
+
+case def renderUriTags:
+    """
+    renderUriTags :: Event -> TagRender
+    -- writes the tags that aren't YAML's own, like !point
+    """
+    type(event: Event) -> TagRender
+    case(EventScalar(_, UriTag(_), _, _)) = Explicit()
+    case(EventSequenceStart(UriTag(_), _, _)) = Explicit()
+    case(EventMappingStart(UriTag(_), _, _)) = Explicit()
+    case(_) = Implicit()
+
+
+data FormatOptions(width: Maybe[int], tags: Event -> TagRender):
+    """
+    data FormatOptions
+    -- how to lay out a document: make them from defaultFormatOptions with setWidth and setTagRendering
+    """
+
+
+defaultFormatOptions: FormatOptions = FormatOptions(Just(80), renderScalarTags)
+
+
+def setWidth(width: Maybe[int], options: FormatOptions) -> FormatOptions =
+    """
+    setWidth :: Maybe Int -> FormatOptions -> FormatOptions
+    -- how wide a line can be before long scalars go on in the next one, or Nothing for no limit
+    """
+    options._replace(width=width)
+
+
+def setTagRendering(tags: Event -> TagRender, options: FormatOptions) -> FormatOptions =
+    """
+    setTagRendering :: (Event -> TagRender) -> FormatOptions -> FormatOptions
+    -- which tags to write: renderScalarTags, renderAllTags, renderNoTags, renderUriTags, or your own
+    """
+    options._replace(tags=tags)
+
+
+# An emitter's states get each event with the one after it, since a collection
+#  is written differently if it's empty.
+
+type _State = (_Emitter, Event, Event?) -> _Emitter
+
+
+data _Emitter(
+    options: FormatOptions,
+    width: float,
+    written: (T.Any; str)?,  # the pieces so far, the last on the outside
+    column: int,
+    spaced: bool,  # whether the last thing written was a space, or needs none after it
+    indented: bool,  # whether there's only indentation and dashes on this line so far
+    open_ended: bool,  # whether what's written last could go on after the document's end
+    indent: int,
+    indents: (int; T.Any)?,
+    state: _State,
+    after: (_State; T.Any)?,
+    flow: int,  # how many flow collections this is in
+    in_mapping: bool,
+    simple_key: bool,
+):
+    """What's written so far, and what's expected next."""
+
+
+def _put(e: _Emitter, text: str) -> _Emitter =
+    e._replace(written=(e.written, text), column=e.column + len(text))
+
+
+def _break_line(e: _Emitter, char: str = "\n") -> _Emitter = e._replace(written=(e.written, char), column=0)
+
+
+def _write_indent(e: _Emitter) -> _Emitter:
+    """Goes to the start of a line, if this isn't one already."""
+    indent = max(e.indent, 0)
+    fresh = e.indented and (e.column < indent or e.column == indent and e.spaced)
+    line = e if fresh else _break_line(e)
+    return _put(line, " " * (indent - line.column))._replace(spaced=True, indented=True)
+
+
+def _indicate(
+    e: _Emitter, indicator: str, space: bool = True, spaced: bool = False, indented: bool = False
+) -> _Emitter:
+    """Writes an indicator, after a space if it needs one."""
+    text = " " + indicator if space and not e.spaced else indicator
+    return _put(e, text)._replace(spaced=spaced, indented=e.indented and indented)
+
+
+def _increase_indent(e: _Emitter, flow: bool, indentless: bool = False) -> _Emitter:
+    indent = (2 if flow else 0) if e.indent < 0 else e.indent if indentless else e.indent + 2
+    return e._replace(indent=indent, indents=(e.indent, e.indents))
+
+
+def _decrease_indent(e: _Emitter) -> _Emitter:
+    match e.indents:
+        case None:
+            return e
+        case (indent, rest):
+            return e._replace(indent=indent, indents=rest)
+
+
+def _go_on(e: _Emitter) -> _Emitter:
+    """What's expected after the node that ends here."""
+    match e.after:
+        case None:
+            return e
+        case (state, rest):
+            return e._replace(state=state, after=rest)
+
+
+def _unexpected(what: str) -> YamlException = YamlException("expected " + what)
+
+
+# Streams and documents:
+
+
+def _stream_start(e: _Emitter, event: Event, _: Event?) -> _Emitter:
+    if event != EventStreamStart():
+        raise _unexpected("STREAM-START")
+    return e._replace(state=_first_document)
+
+
+def _first_document(e: _Emitter, event: Event, _: Event?) -> _Emitter:
+    """The first document doesn't get a ---."""
+    if event == EventDocumentStart():
+        return e._replace(state=_document_content)
+    return _stream_end(e, event)
+
+
+def _document_start(e: _Emitter, event: Event, _: Event?) -> _Emitter:
+    if event == EventDocumentStart():
+        return _indicate(_write_indent(e), "---")._replace(state=_document_content, open_ended=False)
+    return _stream_end(e, event)
+
+
+def _stream_end(e: _Emitter, event: Event) -> _Emitter:
+    if event != EventStreamEnd():
+        raise _unexpected("DOCUMENT-START or STREAM-END")
+    ended = _write_indent(_indicate(e, "...")) if e.open_ended else e
+    return ended._replace(state=_nothing)
+
+
+def _nothing(e: _Emitter, event: Event, _: Event?) -> _Emitter:
+    raise _unexpected("nothing after STREAM-END")
+
+
+def _document_content(e: _Emitter, event: Event, following: Event?) -> _Emitter =
+    _node(e, event, following, _document_end)
+
+
+def _document_end(e: _Emitter, event: Event, _: Event?) -> _Emitter:
+    if event != EventDocumentEnd():
+        raise _unexpected("DOCUMENT-END")
+    return _write_indent(e)._replace(state=_document_start)
+
+
+# Nodes:
+
+
+def _node(
+    e: _Emitter, event: Event, following: Event?, after: _State, in_mapping: bool = False, simple_key: bool = False
+) -> _Emitter:
+    """Writes a node, or the start of it, before what comes after it."""
+    here = e._replace(after=(after, e.after), in_mapping=in_mapping, simple_key=simple_key)
+    match event:
+        case EventAlias(name):
+            alias = _indicate(here, "*" + name)
+            # a : right after the name would be a part of it
+            return _go_on(_put(alias, " ") if simple_key else alias)
+        case EventScalar(_, _, _, _):
+            return _scalar(here, T.cast(EventScalar, event))
+        case EventSequenceStart(tag, style, anchor):
+            flows = here.flow > 0 or style == FlowSequence() or following == EventSequenceEnd()
+            return _properties(here, anchor, _shown_tag(e, event, tag))._replace(
+                state=_flow_sequence_start if flows else _block_sequence_start
+            )
+        case EventMappingStart(tag, style, anchor):
+            in_flow = here.flow > 0 or style == FlowMapping() or following == EventMappingEnd()
+            return _properties(here, anchor, _shown_tag(e, event, tag))._replace(
+                state=_flow_mapping_start if in_flow else _block_mapping_start
+            )
+        case _:
+            raise _unexpected("SCALAR, SEQUENCE-START, MAPPING-START, or ALIAS")
+
+
+def _properties(e: _Emitter, anchor: Maybe[str], tag: str) -> _Emitter:
+    anchored = _indicate(e, "&" + anchor.x) if anchor `isinstance` Just else e
+    return _indicate(anchored, tag) if tag else anchored
+
+
+_not_in_tag = _re.compile(r"[^-0-9A-Za-z_;/?:@&=+$,.~*'()\[\]]")
+
+
+def _shown_tag(e: _Emitter, event: Event, tag: Tag) -> str:
+    """A tag as it's written, or an empty string for one that isn't."""
+    uri = _uri(tag)
+    if not uri or e.options.tags(event) == Implicit():
+        return ""
+    if uri.startswith("!") and len(uri) > 1:
+        return "!" + _escaped_uri(uri[1:])
+    if uri.startswith("tag:yaml.org,2002:") and len(uri) > 18:
+        return "!!" + _escaped_uri(uri[18:])
+    return f"!<{_escaped_uri(uri)}>"
+
+
+def _escaped_uri(uri: str) -> str =
+    _not_in_tag.sub((m => "".join(f"%{byte:02X}" for byte in m.group().encode())), uri)
+
+
+# Collections:
+
+
+def _open(e: _Emitter, bracket: str) -> _Emitter =
+    _increase_indent(_indicate(e, bracket, spaced=True), True)._replace(flow=e.flow + 1)
+
+
+def _close(e: _Emitter, bracket: str) -> _Emitter =
+    _go_on(_indicate(_decrease_indent(e)._replace(flow=e.flow - 1), bracket, space=False))
+
+
+def _next_in_flow(e: _Emitter, comma: bool) -> _Emitter:
+    after = _indicate(e, ",", space=False) if comma else e
+    return _write_indent(after) if after.column > e.width else after
+
+
+def _flow_sequence_start(e: _Emitter, event: Event, following: Event?) -> _Emitter =
+    _flow_item(_open(e, "["), event, following, False)
+
+
+def _flow_item(e: _Emitter, event: Event, following: Event?, comma: bool = True) -> _Emitter:
+    if event == EventSequenceEnd():
+        return _close(e, "]")
+    return _node(_next_in_flow(e, comma), event, following, _flow_item)
+
+
+def _flow_mapping_start(e: _Emitter, event: Event, following: Event?) -> _Emitter =
+    _flow_key(_open(e, "{"), event, following, False)
+
+
+def _flow_key(e: _Emitter, event: Event, following: Event?, comma: bool = True) -> _Emitter:
+    if event == EventMappingEnd():
+        return _close(e, "}")
+    here = _next_in_flow(e, comma)
+    if _is_simple_key(here, event, following):
+        return _node(here, event, following, _flow_simple_value, True, True)
+    return _node(_indicate(here, "?"), event, following, _flow_value, True)
+
+
+def _flow_simple_value(e: _Emitter, event: Event, following: Event?) -> _Emitter =
+    _node(_indicate(e, ":", space=False), event, following, _flow_key, True)
+
+
+def _flow_value(e: _Emitter, event: Event, following: Event?) -> _Emitter =
+    _node(_indicate(_next_in_flow(e, False), ":"), event, following, _flow_key, True)
+
+
+def _block_sequence_start(e: _Emitter, event: Event, following: Event?) -> _Emitter =
+    """The dashes of a mapping's value go right under its key."""
+    _block_item(_increase_indent(e, False, e.in_mapping and not e.indented), event, following)
+
+
+def _block_item(e: _Emitter, event: Event, following: Event?) -> _Emitter:
+    if event == EventSequenceEnd():
+        return _go_on(_decrease_indent(e))
+    return _node(_indicate(_write_indent(e), "-", indented=True), event, following, _block_item)
+
+
+def _block_mapping_start(e: _Emitter, event: Event, following: Event?) -> _Emitter =
+    _block_key(_increase_indent(e, False), event, following)
+
+
+def _block_key(e: _Emitter, event: Event, following: Event?) -> _Emitter:
+    if event == EventMappingEnd():
+        return _go_on(_decrease_indent(e))
+    here = _write_indent(e)
+    if _is_simple_key(here, event, following):
+        return _node(here, event, following, _block_simple_value, True, True)
+    return _node(_indicate(here, "?", indented=True), event, following, _block_value, True)
+
+
+def _block_simple_value(e: _Emitter, event: Event, following: Event?) -> _Emitter =
+    _node(_indicate(e, ":", space=False), event, following, _block_key, True)
+
+
+def _block_value(e: _Emitter, event: Event, following: Event?) -> _Emitter =
+    _node(_indicate(_write_indent(e), ":", indented=True), event, following, _block_key, True)
+
+
+def _is_simple_key(e: _Emitter, event: Event, following: Event?) -> bool:
+    """Whether a key is short and on one line, so that it needs no ? before it."""
+    match event:
+        case EventAlias(name):
+            return len(name) <= 128
+        case EventScalar(text, tag, _, anchor):
+            return _break.search(text) is None and _length(e, event, tag, anchor) + len(text.encode()) <= 128
+        case EventSequenceStart(tag, _, anchor):
+            return following == EventSequenceEnd() and _length(e, event, tag, anchor) <= 128
+        case EventMappingStart(tag, _, anchor):
+            return following == EventMappingEnd() and _length(e, event, tag, anchor) <= 128
+        case _:
+            return False
+
+
+def _length(e: _Emitter, event: Event, tag: Tag, anchor: Maybe[str]) -> int =
+    len(_shown_tag(e, event, tag)) + (len(anchor.x) if anchor `isinstance` Just else 0)
+
+
+# Scalars:
+
+_BLANK = r"[ \t\n\u2028\u2029\0]"
+_break = _re.compile(r"[\n\u2028\u2029]")
+_breaks = _re.compile(r"([\n\u2028\u2029]+)")
+_unprintable = _re.compile(r"[^\n\x20-\x7e\xa0-\ud7ff\ue000-\ufefe\uff00-\ufffd\U00010000-\U0010ffff]")
+_outer_space = _re.compile(r"\A[ \n\u2028\u2029]|[ \n\u2028\u2029]\Z")
+_looks_like_yaml = _re.compile(
+    r"\A(?:---|\.\.\.|[#,\[\]{}&*!|>'%@`" + '"' + rf"]|[-?](?={_BLANK}|\Z))|:(?={_BLANK}|\Z)|(?<={_BLANK})#"
+)
+_looks_like_flow = _re.compile(r"[,?\[\]{}:]")
+_space_then_break = _re.compile(r" [\n\u2028\u2029]")
+_break_then_space = _re.compile(r"[\n\u2028\u2029] ")
+
+
+def _style(e: _Emitter, text: str, wanted: Style) -> Style:
+    """How to write a scalar, as wanted if its text can be written like that."""
+    never = _unprintable.search(text) or _space_then_break.search(text)
+    quoted = DoubleQuoted() if never or _break_then_space.search(text) else SingleQuoted()
+    match wanted:
+        case Literal() or Folded():
+            return DoubleQuoted() if never or not text or text.endswith(" ") or e.flow > 0 or e.simple_key else wanted
+        case DoubleQuoted():
+            return wanted
+        case _ if e.simple_key and _break.search(text):
+            return DoubleQuoted()
+        case SingleQuoted():
+            return quoted
+        case _ if not text:
+            return SingleQuoted() if e.flow > 0 or e.simple_key else Plain()
+        case _:
+            unsafe = (
+                never
+                or _break.search(text)
+                or _outer_space.search(text)
+                or _looks_like_yaml.search(text)
+                or e.flow > 0 and _looks_like_flow.search(text)
+            )
+            return quoted if unsafe else Plain()
+
+
+def _scalar(e: _Emitter, event: EventScalar) -> _Emitter:
+    shown = "" if event.style == PlainNoTag() else _shown_tag(e, event, event.tag)
+    here = _increase_indent(_properties(e, event.anchor, shown), True)
+    return _go_on(_decrease_indent(_write(here, event.text, _style(e, event.text, event.style))))
+
+
+def _write(e: _Emitter, text: str, style: Style) -> _Emitter:
+    match style:
+        case SingleQuoted():
+            return _indicate(_in_lines(_indicate(e, "'"), text.replace("'", "''"), True), "'", space=False)
+        case DoubleQuoted():
+            escaped = _special.sub((m => _escape(m.group())), text)
+            return _indicate(_fold(_indicate(e, '"'), escaped, _runs_of_spaces, "\\"), '"', space=False)
+        case Literal():
+            return _in_block(e, "|", text) |> _in_lines$(?, text, False)
+        case Folded():
+            return _in_block(e, ">", text) |> _folded_lines$(?, text)
+        case _:
+            spaced = e if e.spaced or not text else _put(e, " ")
+            return _fold(spaced, text, _single_spaces)._replace(spaced=False, indented=False)
+
+
+_single_spaces = _re.compile(r"(?<=[^ ]) (?=[^ ])")
+_runs_of_spaces = _re.compile(r"(?<=[^ ]) (?=.)")
+
+
+def _fold(e: _Emitter, text: str, spaces: _re.Pattern[str], escape: str = "") -> _Emitter:
+    """
+    Writes text without line breaks, going on in the next line at one of these
+    spaces if it gets too long, unless it's a key.
+    """
+    if e.simple_key or e.column + len(text) <= e.width:
+        return _put(e, text)
+    return reduce(_word$(escape), spaces.split(text), e._replace(spaced=True))
+
+
+def _word(escape: str, e: _Emitter, word: str) -> _Emitter:
+    # spaced until the first word is written, which goes right here
+    if e.spaced:
+        return _put(e, word)._replace(spaced=False, indented=False)
+    if e.column <= e.width:
+        return _put(e, " " + word)
+    line = _write_indent(e)
+    return _put(line, escape + word if word.startswith(" ") else word)._replace(spaced=False, indented=False)
+
+
+def _in_lines(e: _Emitter, text: str, quoted: bool) -> _Emitter:
+    """
+    Writes each line of the text in a line, indented. In quotes, a line break
+    needs another one before it, since one on its own is a space.
+    """
+    first, *rest = _breaks.split(text)
+    start = _in_line(e if quoted else _write_indent(e), first, quoted) if first else e
+    ended = reduce(_next_line$(quoted), zip(rest[::2], rest[1::2]), start)
+    return _write_indent(ended) if quoted and rest and not rest[-1] else ended
+
+
+def _in_line(e: _Emitter, line: str, folds: bool) -> _Emitter =
+    (_fold(e, line, _single_spaces) if folds else _put(e, line))._replace(spaced=False, indented=False)
+
+
+def _next_line(quoted: bool, e: _Emitter, line: (str; str)) -> _Emitter:
+    breaks, text = line
+    doubled = _break_line(e) if quoted and breaks[0] == "\n" else e
+    start = reduce(_break_line, breaks, doubled)._replace(indented=True, spaced=True)
+    return _in_line(_write_indent(start), text, quoted) if text else start
+
+
+def _in_block(e: _Emitter, indicator: str, text: str) -> _Emitter:
+    """Writes what comes before the lines of a block scalar."""
+    indentation = "2" if text[0] in " \n\u2028\u2029" else ""
+    stripped = _breaks.sub("", text[-2:])
+    chomping = "-" if text[-1] not in "\n\u2028\u2029" else "+" if not stripped else ""
+    start = _break_line(_indicate(e, indicator + indentation + chomping))
+    return start._replace(indented=True, spaced=True, open_ended=chomping == "+")
+
+
+def _folded_lines(e: _Emitter, text: str) -> _Emitter:
+    """
+    Writes the lines of a folded scalar. A line break needs another one before
+    it, except next to a line that starts with a space, which isn't folded.
+    """
+    first, *rest = _breaks.split(text)
+    start = _folded_line(_write_indent(e), first) if first else e
+    lines = [first, *rest[1::2]]
+    return reduce(_next_folded, zip(lines, rest[::2], lines[1:]), start)
+
+
+def _folded_line(e: _Emitter, line: str) -> _Emitter = _in_line(e, line, not line.startswith((" ", "\t")))
+
+
+def _next_folded(e: _Emitter, line: (str; str; str)) -> _Emitter:
+    before, breaks, text = line
+    folds = before and text and breaks[0] == "\n" and before[0] not in " \t" and text[0] not in " \t"
+    start = reduce(_break_line, breaks, _break_line(e) if folds else e)._replace(indented=True, spaced=True)
+    return _folded_line(_write_indent(start), text) if text else start
+
+
+_special = _re.compile(_unprintable.pattern + r'|[\n"\\\u2028\u2029]')
+
+_ESCAPES = frozendict({
+    "\0": "0",
+    "\a": "a",
+    "\b": "b",
+    "\t": "t",
+    "\n": "n",
+    "\v": "v",
+    "\f": "f",
+    "\r": "r",
+    "\x1b": "e",
+    '"': '"',
+    "\\": "\\",
+    "\x85": "N",
+    "\u2028": "L",
+    "\u2029": "P",
+})
+
+
+case def _escape:
+    type(char: str) -> str
+    case(char if char in _ESCAPES) = "\\" + _ESCAPES[char]
+    case(char if ord(char) <= 0xFF) = f"\\x{ord(char):02X}"
+    case(char if ord(char) <= 0xFFFF) = f"\\u{ord(char):04X}"
+    case(char) = f"\\U{ord(char):08X}"
+
+
+# Running it:
+
+
+def emit(options: FormatOptions, events: Event$[]) -> str:
+    """The text of a document with these events."""
+    given = list(events)
+    end = reduce(_step, zip(given, [*given[1:], None]), _start(options))
+    pieces = list(unfold((written => None if written is None else (written[1], written[0])), end.written))
+    return "".join(reversed(pieces))
+
+
+def _step(e: _Emitter, events: (Event; Event?)) -> _Emitter = e.state(e, *events)
+
+
+case def _limit:
+    """The width that lines are broken at."""
+    type(width: Maybe[int]) -> float
+    case(Just(n) if 0 <= n <= 4) = 80
+    case(Just(n) if n > 4) = n
+    case(_) = float("inf")
+
+
+def _start(options: FormatOptions) -> _Emitter:
+    return _Emitter(
+        options, _limit(options.width), None, 0, True, True, False, -1, None, _stream_start, None, 0, False, False
+    )
+
+
+__all__ = [
+    "TagRender",
+    "Explicit",
+    "Implicit",
+    "FormatOptions",
+    "defaultFormatOptions",
+    "setWidth",
+    "setTagRendering",
+    "renderScalarTags",
+    "renderAllTags",
+    "renderNoTags",
+    "renderUriTags",
+    "emit",
+]

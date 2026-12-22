@@ -1,0 +1,654 @@
+r"""
+Text.Libyaml.Scanner: splitting a YAML document into tokens.
+
+It follows libyaml's scanner, whose tokens include ones for the start and end
+of each block, from the indentation. What makes YAML hard to scan is that a
+mapping's key looks like any other node until the : after it, so the tokens
+for the key and its mapping are put in the queue afterwards, before the tokens
+that are already there. That's why next_token goes on scanning for as long as
+the next token could still turn out to be a key, which is until the end of its
+line at the latest.
+
+A Scanner never changes: each function here gives a new one, further along.
+"""
+
+import re as _re
+import typing as T
+from bisect import bisect_right as _bisect_right
+
+from prelude.Text.Libyaml.Types import (
+    DoubleQuoted,
+    Folded,
+    Literal,
+    Plain,
+    SingleQuoted,
+    Style,
+    YamlMark,
+    YamlParseException,
+)
+
+
+union Kind:
+    """What a token is."""
+    data StreamStart()
+    data StreamEnd()
+    data VersionDirective(major: int, minor: int)
+    data TagDirective(handle: str, prefix: str)
+    data DocumentStart()
+    data DocumentEnd()
+    data BlockSequenceStart()
+    data BlockMappingStart()
+    data BlockEnd()
+    data FlowSequenceStart()
+    data FlowSequenceEnd()
+    data FlowMappingStart()
+    data FlowMappingEnd()
+    data BlockEntry()
+    data FlowEntry()
+    data Key()
+    data Value()
+    data Alias(name: str)
+    data AnchorName(name: str)
+    data TagName(handle: str, suffix: str)
+    data Scalar(text: str, style: Style)
+
+
+data Token(kind: Kind, start: int, end: int):
+    """A token, and where it starts and ends in the document."""
+
+
+data Source(text: str, lines: T.List[int]):
+    """
+    A document, whose line breaks are all line feeds (or the breaks U+2028 and
+    U+2029, which YAML 1.1 has too), with some null characters after its end,
+    and where each of its lines starts.
+    """
+
+    def line(self, at: int) -> int = _bisect_right(self.lines, at) - 1
+
+    def column(self, at: int) -> int = at - self.lines[self.line(at)]
+
+    def mark(self, at: int) -> YamlMark =
+        line = self.line(at)
+        YamlMark(at, line, at - self.lines[line])
+
+    def place(self, at: int) -> YamlMark:
+        """The mark of a token, where the end of the document counts as being on a new line."""
+        mark = self.mark(at)
+        return (
+            mark._replace(yamlLine=mark.yamlLine + 1, yamlColumn=0)
+            if mark.yamlColumn and self.text[at] == "\0"
+            else mark
+        )
+
+
+data _SimpleKey(at: int, number: int, required: bool):
+    """
+    Where a key may have started, which token of the document it would come
+    before, and whether nothing else can be there.
+    """
+
+
+data Scanner(
+    source: Source,
+    at: int,
+    allowed: bool,  # whether a key may start here
+    indent: int,
+    indents: (int; T.Any)?,  # the indentation of the blocks around this one
+    keys: T.Tuple[_SimpleKey?, ...],  # one for this block and one for each flow collection that's open, the innermost last
+    queue: T.Tuple[Token, ...],
+    taken: int,  # how many tokens came before the queue
+):
+    """How far the scanner has come."""
+
+
+_BREAK = r"[\n\u2028\u2029]"
+_BLANK = r"[ \t\n\u2028\u2029\0]"
+_BLANKS = frozenset(" \t\n\u2028\u2029\0")
+_BREAKS = frozenset("\n\u2028\u2029")
+_COMMENT = r"(?:#[^\n\u2028\u2029\0]*)?"
+_WORD = r"[-0-9A-Za-z_]"
+_URI = r"[-0-9A-Za-z_;/?:@&=+$.%!~*'()]"
+
+_break = _re.compile(_BREAK)
+_indicator = _re.compile(r"(?:---|\.\.\.)(?=" + _BLANK + ")")
+
+# What's between two tokens. Tabs aren't allowed where indentation could be.
+_flow_space = _re.compile(rf"(?:[ \t]*{_COMMENT}{_BREAK}\ufeff?)*[ \t]*{_COMMENT}")
+_line_space = _re.compile(rf"(?: *{_COMMENT}{_BREAK}\ufeff?)* *{_COMMENT}")
+_end_of_line = _re.compile(rf"[ \t]*{_COMMENT}({_BREAK}\ufeff?)?")
+
+# The part of a plain scalar that's on one line.
+_plain_block = _re.compile(
+    r"(?:[^ \t\n\u2028\u2029\0:#]+|:(?!BLANK)|(?<!BLANK)#|[ \t]+(?![ \t\n\u2028\u2029\0#]|:BLANK))*".replace(
+        "BLANK", _BLANK
+    )
+)
+_plain_flow = _re.compile(
+    r"(?:[^ \t\n\u2028\u2029\0:#,\[\]{}]+|:(?!BLANK|[,?\[\]{}])|(?<!BLANK)#|[ \t]+(?![ \t\n\u2028\u2029\0#,\[\]{}]|:BLANK))*".replace(
+        "BLANK", _BLANK
+    )
+)
+_folds = _re.compile(rf"[ \t]*({_BREAK}(?:[ \t]*{_BREAK})*)[ \t]*")
+_tab_first = _re.compile(rf"{_BREAK}( *)\t")
+
+_single = _re.compile(r"'([^'\0]*(?:''[^'\0]*)*)'(?!')")
+_double = _re.compile(r'"([^"\\\0]*(?:\\[^\0][^"\\\0]*)*)"')
+_document_inside = _re.compile(rf"(?<={_BREAK})(?:---|\.\.\.)(?={_BLANK})")
+_escapes = _re.compile(
+    rf"\\({_BREAK}(?:[ \t]*{_BREAK})*)[ \t]*|\\(?:x([0-9A-Fa-f]{{2}})|u([0-9A-Fa-f]{{4}})|U([0-9A-Fa-f]{{8}})|(.))|"
+    + _folds.pattern
+)
+
+_ESCAPED = frozendict({
+    "0": "\0",
+    "a": "\a",
+    "b": "\b",
+    "t": "\t",
+    "\t": "\t",
+    "n": "\n",
+    "v": "\v",
+    "f": "\f",
+    "r": "\r",
+    "e": "\x1b",
+    " ": " ",
+    '"': '"',
+    "/": "/",
+    "\\": "\\",
+    "N": "\x85",
+    "_": "\xa0",
+    "L": "\u2028",
+    "P": "\u2029",
+})
+
+_block_header = _re.compile(rf"[|>](?:([+-])([0-9])?|([0-9])([+-])?)?[ \t]*{_COMMENT}")
+_leading_lines = _re.compile(rf"(?: *{_BREAK})*( *)")
+_folded_break = _re.compile(
+    rf"(?:\A|(?<={_BREAK}))([^ \t\n\u2028\u2029][^\n\u2028\u2029]*)\n({_BREAK}*)(?=[^ \t\n\u2028\u2029])"
+)
+_trailing_breaks = _re.compile(rf"{_BREAK}*\Z")
+
+_anchor = _re.compile(rf"[&*]({_WORD}*)([ \t\n\u2028\u2029\0?:,\]}}%@`])?")
+_verbatim_tag = _re.compile(r"!<((?:" + _URI + r"|[,\[\]])*)")
+_tag_handle = _re.compile(rf"!(?:{_WORD}*!)?")
+_uris = _re.compile(_URI + "*")
+_octets = _re.compile(r"(?:%[0-9A-Fa-f]{2})+")
+
+_directive = _re.compile(rf"%({_WORD}*)")
+_version = _re.compile(r"[ \t]*([0-9]{1,9})\.([0-9]{1,9})")
+_tag_prefix = _re.compile(rf"[ \t]*(!(?:{_WORD}*!)?)[ \t]+((?:{_URI}|[,\[\]])+)")
+_control = _re.compile(r"[^\t\n\r\x20-\x7e\x85\xa0-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+
+
+def scanner(text: str) -> Scanner:
+    """The scanner for a document, before its first token."""
+    normal = _re.sub("\r\n?|\x85", "\n", text.removeprefix("\ufeff"))
+    source = Source(normal + "\0" * 4, [0, *(m.end() for m in _break.finditer(normal))])
+    bad = _control.search(normal)
+    if bad is not None:
+        raise YamlParseException("control characters are not allowed", "", source.mark(bad.start()))
+    return Scanner(source, 0, True, -1, None, (None,), (Token(StreamStart(), 0, 0),), 0)
+
+
+def next_token(s: Scanner) -> Scanner:
+    """The scanner once the next token is the first in its queue for certain."""
+    match s.queue:
+        case ():
+            return next_token(_fetch(s))
+        case _:
+            current = _forget_stale(s)
+            if any(key is not None and key.number == s.taken for key in current.keys):
+                return next_token(_fetch(current))
+            return current
+
+
+def drop_token(s: Scanner) -> Scanner = s._replace(queue=s.queue[1:], taken=s.taken + 1)
+
+
+def _failure(source: Source, context: str, problem: str, at: int) -> YamlParseException =
+    YamlParseException(problem, context, source.mark(at))
+
+
+# Every function from here to the scalars goes from one scanner to the next.
+
+
+def _fetch(s: Scanner) -> Scanner:
+    """Puts at least one more token in the queue."""
+    at, allowed = _next_place(s)
+    here = _unroll(_forget_stale(s._replace(at=at, allowed=allowed)), s.source.column(at))
+    return _STARTS.get(s.source.text[at], _plain)(here)
+
+
+def _next_place(s: Scanner) -> (int; bool):
+    """Where the next token starts, and whether it can be a key."""
+    text = s.source.text
+    if len(s.keys) > 1:
+        return _end(_flow_space, text, s.at), s.allowed
+    if s.allowed:
+        return _end(_line_space, text, s.at), True
+    m = _found(_end_of_line, text, s.at)
+    if m.group(1) is None:
+        return m.end(), False
+    return _end(_line_space, text, m.end()), True
+
+
+def _found(pattern: _re.Pattern[str], text: str, at: int) -> _re.Match[str] =
+    """The match of a pattern that always matches."""
+    T.cast(_re.Match[str], pattern.match(text, at))
+
+
+def _end(pattern: _re.Pattern[str], text: str, at: int) -> int = _found(pattern, text, at).end()
+
+
+def _forget_stale(s: Scanner) -> Scanner:
+    """Without the keys that would have to have ended by now."""
+    if not any(s.keys):
+        return s
+    line = s.source.lines[s.source.line(s.at)]
+    stale = [key is not None and (key.at < line or key.at + 1024 < s.at) for key in s.keys]
+    if not any(stale):
+        return s
+    consume(_check_forgotten(s, key) for key, old in zip(s.keys, stale) if old)
+    return s._replace(keys=tuple(None if old else key for key, old in zip(s.keys, stale)))
+
+
+def _check_forgotten(s: Scanner, key: _SimpleKey?) -> None:
+    if key is not None and key.required:
+        raise YamlParseException("could not find expected ':'", "while scanning a simple key", s.source.place(s.at))
+
+
+def _without_key(s: Scanner) -> Scanner:
+    """What's here ends whatever could have been a key."""
+    match s.keys[-1]:
+        case None:
+            return s
+        case key:
+            _check_forgotten(s, key)
+            return s._replace(keys=(*s.keys[:-1], None))
+
+
+def _with_key(s: Scanner) -> Scanner:
+    """A key could start here."""
+    if not s.allowed:
+        return s
+    required = len(s.keys) == 1 and s.indent == s.source.column(s.at)
+    before = _without_key(s)
+    return before._replace(keys=(*before.keys[:-1], _SimpleKey(s.at, s.taken + len(s.queue), required)))
+
+
+def _add(s: Scanner, kind: Kind, end: int, allowed: bool) -> Scanner =
+    s._replace(at=end, allowed=allowed, queue=(*s.queue, Token(kind, s.at, end)))
+
+
+def _insert(s: Scanner, kind: Kind, number: int, at: int) -> Scanner =
+    """Puts in a token before one that's already in the queue, or at its end."""
+    place = number - s.taken
+    s._replace(queue=(*s.queue[:place], Token(kind, at, at), *s.queue[place:]))
+
+
+def _roll(s: Scanner, kind: Kind, number: int, at: int) -> Scanner:
+    """Starts a block at this token, if it's further in than the one around it."""
+    column = s.source.column(at)
+    if len(s.keys) > 1 or s.indent >= column:
+        return s
+    return _insert(s, kind, number, at)._replace(indent=column, indents=(s.indent, s.indents))
+
+
+def _unroll(s: Scanner, column: int) -> Scanner:
+    """Ends the blocks that are further in than this."""
+    if len(s.keys) > 1:
+        return s
+    match s.indents:
+        case (outer, rest) if s.indent > column:
+            return _unroll(
+                s._replace(indent=outer, indents=rest, queue=(*s.queue, Token(BlockEnd(), s.at, s.at))),
+                column,
+            )
+        case _:
+            return s
+
+
+def _is_blank(s: Scanner, at: int) -> bool = s.source.text[at] in _BLANKS
+
+
+def _is_document(s: Scanner) -> bool =
+    _indicator.match(s.source.text, s.at) is not None and s.source.column(s.at) == 0
+
+
+def _stream_end(s: Scanner) -> Scanner:
+    here = _unroll(s, -1)
+    consume(_check_forgotten(here, key) for key in here.keys)
+    return _add(here._replace(keys=tuple(None for _ in here.keys)), StreamEnd(), s.at, False)
+
+
+def _document(s: Scanner, kind: Kind) -> Scanner = _add(_without_key(_unroll(s, -1)), kind, s.at + 3, False)
+
+
+def _open_flow(kind: Kind, s: Scanner) -> Scanner:
+    inside = _add(_with_key(s), kind, s.at + 1, True)
+    return inside._replace(keys=(*inside.keys, None))
+
+
+def _close_flow(kind: Kind, s: Scanner) -> Scanner:
+    inside = _add(_without_key(s), kind, s.at + 1, False)
+    return inside._replace(keys=inside.keys[:-1]) if len(inside.keys) > 1 else inside
+
+
+def _flow_entry(s: Scanner) -> Scanner = _add(_without_key(s), FlowEntry(), s.at + 1, True)
+
+
+case def _dash:
+    type(s: Scanner) -> Scanner
+    case(s if _is_document(s)) = _document(s, DocumentStart())
+    case(s if not _is_blank(s, s.at + 1)) = _plain(s)
+    case(s) = _add(
+        _without_key(_block_item(s, "block sequence entries", BlockSequenceStart())), BlockEntry(), s.at + 1, True
+    )
+
+
+case def _question:
+    type(s: Scanner) -> Scanner
+    case(s if len(s.keys) > 1) = _add(_without_key(s), Key(), s.at + 1, False)
+    case(s if not _is_blank(s, s.at + 1)) = _plain(s)
+    case(s) = _add(_without_key(_block_item(s, "mapping keys", BlockMappingStart())), Key(), s.at + 1, True)
+
+
+def _block_item(s: Scanner, what: str, block: Kind) -> Scanner:
+    """Starts a block at this item of it, if there isn't one yet."""
+    if len(s.keys) > 1:
+        return s
+    if not s.allowed:
+        raise _failure(s.source, "", f"{what} are not allowed in this context", s.at)
+    return _roll(s, block, s.taken + len(s.queue), s.at)
+
+
+def _colon(s: Scanner) -> Scanner:
+    in_flow = len(s.keys) > 1
+    if not in_flow and not _is_blank(s, s.at + 1):
+        return _plain(s)
+    key = s.keys[-1]
+    if key is None:
+        # the value of a key that came after a ?, or of an empty one
+        return _add(_block_item(s, "mapping values", BlockMappingStart()), Value(), s.at + 1, not in_flow)
+    return (
+        _insert(s, Key(), key.number, key.at)
+        |> _roll$(?, BlockMappingStart(), key.number, key.at)
+        |> ._replace(keys=(*s.keys[:-1], None))
+        |> _add$(?, Value(), s.at + 1, False)
+    )
+
+
+def _dot(s: Scanner) -> Scanner = _document(s, DocumentEnd()) if _is_document(s) else _plain(s)
+
+
+def _name(s: Scanner, what: str, kind: str -> Kind) -> Scanner:
+    m = _found(_anchor, s.source.text, s.at)
+    if not m.group(1) or m.group(2) is None:
+        raise _failure(
+            s.source, f"while scanning {what}", "did not find expected alphabetic or numeric character", m.end(1)
+        )
+    return _add(_with_key(s), kind(m.group(1)), m.end(1), False)
+
+
+def _tag(s: Scanner) -> Scanner:
+    context = "while scanning a tag"
+    text = s.source.text
+    handle, suffix, end = _verbatim(s) if text.startswith("!<", s.at) else _shorthand(s)
+    if text[end] not in _BLANKS and not (len(s.keys) > 1 and text[end] == ","):
+        raise _failure(s.source, context, "did not find expected whitespace or line break", end)
+    return _add(_with_key(s), TagName(handle, _unescape_uri(s, suffix)), end, False)
+
+
+def _verbatim(s: Scanner) -> (str; str; int):
+    m = _found(_verbatim_tag, s.source.text, s.at)
+    if not m.group(1):
+        raise _failure(s.source, "while parsing a tag", "did not find expected tag URI", m.end())
+    if s.source.text[m.end()] != ">":
+        raise _failure(s.source, "while scanning a tag", "did not find the expected '>'", m.end())
+    return "", m.group(1), m.end() + 1
+
+
+def _shorthand(s: Scanner) -> (str; str; int):
+    m = _found(_tag_handle, s.source.text, s.at)
+    rest = _found(_uris, s.source.text, m.end())
+    if len(m.group()) > 1 and not rest.group():
+        raise _failure(s.source, "while parsing a tag", "did not find expected tag URI", rest.end())
+    # ! on its own is a tag, not a handle
+    return (m.group() if rest.group() else ""), rest.group() or "!", rest.end()
+
+
+def _unescape_uri(s: Scanner, uri: str) -> str:
+    """With the bytes that are written %C3 in place."""
+    if "%" in _octets.sub("", uri):
+        raise _failure(s.source, "while parsing a tag", "did not find URI escaped octet", s.at)
+    try:
+        return _octets.sub((m => bytes.fromhex(m.group().replace("%", "")).decode()), uri)
+    except UnicodeDecodeError:
+        raise _failure(s.source, "while parsing a tag", "found an incorrect leading UTF-8 octet", s.at) from None
+
+
+def _percent(s: Scanner) -> Scanner:
+    if s.source.column(s.at) != 0:
+        return _no_token(s)
+    m = _found(_directive, s.source.text, s.at)
+    context = "while scanning a directive"
+    kind, end = _directive_value(s, m.group(1), m.end())
+    after = _found(_end_of_line, s.source.text, end)
+    if after.group(1) is None and s.source.text[after.end()] != "\0":
+        raise _failure(s.source, context, "did not find expected comment or line break", after.end())
+    return _add(_without_key(_unroll(s, -1)), kind, end, False)._replace(at=after.end())
+
+
+case def _directive_value:
+    type(s: Scanner, name: str, at: int) -> (Kind; int)
+    case(s, "YAML", at):
+        match _version.match(s.source.text, at):
+            case None:
+                raise _failure(
+                    s.source, "while scanning a %YAML directive", "did not find expected version number", at
+                )
+            case m:
+                return VersionDirective(int(m.group(1)), int(m.group(2))), m.end()
+    case(s, "TAG", at):
+        match _tag_prefix.match(s.source.text, at):
+            case None:
+                raise _failure(
+                    s.source, "while scanning a %TAG directive", "did not find expected tag handle and prefix", at
+                )
+            case m if s.source.text[m.end()] not in _BLANKS:
+                raise _failure(
+                    s.source,
+                    "while scanning a %TAG directive",
+                    "did not find expected whitespace or line break",
+                    m.end()
+                )
+            case m:
+                return TagDirective(m.group(1), _unescape_uri(s, m.group(2))), m.end()
+    case(s, "", at):
+        raise _failure(s.source, "while scanning a directive", "could not find expected directive name", at)
+    case(s, _, at):
+        problem = "found unknown directive name" if _is_blank(s, at) else "found unexpected non-alphabetical character"
+        raise _failure(s.source, "while scanning a directive", problem, at)
+
+
+def _no_token(s: Scanner) -> Scanner:
+    raise _failure(
+        s.source, "while scanning for the next token", "found character that cannot start any token", s.at
+    )
+
+
+# Scalars:
+
+
+def _fold(breaks: str) -> str =
+    """What's left of the line breaks between two lines (and the blanks around them)."""
+    kept = breaks.replace(" ", "").replace("\t", "")
+    kept if kept[0] != "\n" else kept[1:] or " "
+
+
+def _plain(s: Scanner) -> Scanner:
+    """A scalar without quotes, which can go on over any number of lines that are further in."""
+    pieces, end, at = _plain_lines(s, len(s.keys) > 1, s.at, "", (), s.at)
+    after = _add(_with_key(s), Scalar("".join(pieces), Plain()), end, False)
+    return after if at == end else after._replace(at=at, allowed=True)
+
+
+def _plain_lines(
+    s: Scanner, in_flow: bool, at: int, between: str, pieces: T.Tuple[str, ...], end: int
+) -> (T.Tuple[str, ...]; int; int):
+    """The pieces of a plain scalar, where it ends, and where to go on from."""
+    text = s.source.text
+    m = _found(_plain_flow if in_flow else _plain_block, text, at)
+    if in_flow and text[m.end()] == ":" and text[m.end() + 1] in ",?[]{}":
+        raise _failure(s.source, "while scanning a plain scalar", "found unexpected ':'", m.end())
+    if m.end() == at or between and _indicator.match(text, at) and s.source.column(at) == 0:
+        return pieces, end, at
+    joined = (*pieces, between, m.group())
+    fold = _folds.match(text, m.end())
+    if fold is None:
+        return joined, m.end(), m.end()
+    tab = _tab_first.search(fold.group())
+    if tab is not None and len(tab.group(1)) <= s.indent:
+        raise _failure(
+            s.source, "while scanning a plain scalar", "found a tab character that violates indentation", m.end()
+        )
+    if not in_flow and s.source.column(fold.end()) <= s.indent:
+        return joined, m.end(), fold.end()
+    return _plain_lines(s, in_flow, fold.end(), _fold(fold.group(1)), joined, m.end())
+
+
+def _quoted(s: Scanner, pattern: _re.Pattern[str], unquote: (Scanner, str) -> str, style: Style) -> Scanner:
+    context = "while scanning a quoted scalar"
+    m = pattern.match(s.source.text, s.at)
+    if m is None:
+        raise _failure(s.source, context, "found unexpected end of stream", len(s.source.text) - 4)
+    inside = _document_inside.search(s.source.text, s.at, m.end())
+    if inside is not None:
+        raise _failure(s.source, context, "found unexpected document indicator", inside.start())
+    return _add(_with_key(s), Scalar(unquote(s, m.group(1)), style), m.end(), False)
+
+
+def _single_quoted(s: Scanner) -> Scanner =
+    _quoted(s, _single, (s, body) => _folds.sub((m => _fold(m.group(1))), body).replace("''", "'"), SingleQuoted())
+
+
+def _double_quoted(s: Scanner) -> Scanner =
+    _quoted(
+        s,
+        _double,
+        (s, body) => _escapes.sub(_unescape$(s), body) if "\\" in body or "\n" in body else _folds.sub(
+            (m => _fold(m.group(1))), body
+        ),
+        DoubleQuoted(),
+    )
+
+
+def _unescape(s: Scanner, m: _re.Match[str]) -> str =
+    """What an escape sequence, or a line break, in a double-quoted scalar stands for."""
+    _meaning(s, m, *m.groups())
+
+
+case def _meaning:
+    type(s: Scanner, m: _re.Match[str], breaks: str?, x: str?, u: str?, full: str?, char: str?, fold: str?) -> str
+    case(_, _, None, None, None, None, None, fold) = _fold(fold ?? "")
+    case(_, _, None, None, None, None, char, _ if char in _ESCAPED) = _ESCAPED[char ?? ""]
+    case(s, m, None, None, None, None, char, _):
+        problem, at = (
+            ("did not find expected hexdecimal number", m.end())
+            if char in ("x", "u", "U")
+            else ("found unknown escape character", m.start())
+        )
+        raise _failure(s.source, "while parsing a quoted scalar", problem, s.at + 1 + at)
+    case(s, m, None, x, u, full, _, _):
+        code = int(x or u or full or "", 16)
+        if 0xD800 <= code <= 0xDFFF or code > 0x10FFFF:
+            problem = "found invalid Unicode character escape code"
+            raise _failure(s.source, "while parsing a quoted scalar", problem, s.at + 3 + m.start())
+        return chr(code)
+    # the first break is escaped, and the others stay
+    case(_, _, breaks, _, _, _, _, _) = (breaks ?? "")[1:].replace(" ", "").replace("\t", "")
+
+
+def _block(s: Scanner, style: Style) -> Scanner:
+    """A scalar after | or >, whose text is all of the lines that are further in."""
+    context = "while scanning a block scalar"
+    text = s.source.text
+    header = _found(_block_header, text, s.at)
+    increment = header.group(2) or header.group(3)
+    if increment == "0":
+        raise _failure(
+            s.source, context, "found an indentation indicator equal to 0", max(header.span(2)[0], header.span(3)[0])
+        )
+    if text[header.end()] not in _BREAKS and text[header.end()] != "\0":
+        raise _failure(s.source, context, "did not find expected comment or line break", header.end())
+    start = min(header.end() + 1, len(text) - 4)
+    indent = _found_indent(s, start) if increment is None else max(s.indent, 0) + int(increment)
+    lines, margin = _lines_at(indent)
+    end = _end(lines, text, start)
+    if (
+        _found(_leading_lines, text, end).end() - end < indent
+        and text[_found(_leading_lines, text, end).end()] == "\t"
+    ):
+        raise _failure(s.source, context, "found a tab character where an indentation space is expected", end)
+    whole = margin.sub("", text[start:end])
+    last = T.cast(_re.Match[str], _trailing_breaks.search(whole)).start()
+    body = whole[:last]
+    folded = body if style == Literal() else _folded_break.sub((m => m.group(1) + (m.group(2) or " ")), body)
+    kept = whole[last:]
+    match header.group(1) or header.group(4):
+        case "+":
+            return _add(_without_key(s), Scalar(folded + kept, style), end, True)
+        case "-":
+            return _add(_without_key(s), Scalar(folded, style), end, True)
+        case _:
+            return _add(_without_key(s), Scalar(folded + kept[:1] if folded else "", style), end, True)
+
+
+def _found_indent(s: Scanner, start: int) -> int:
+    """The indentation of a block scalar's first line, or of the longest blank line before it."""
+    leading = _found(_leading_lines, s.source.text, start)
+    if s.source.text[leading.end()] == "\t":
+        raise _failure(
+            s.source,
+            "while scanning a block scalar",
+            "found a tab character where an indentation space is expected",
+            leading.end(),
+        )
+    return max(s.indent + 1, 1, *(_break.split(leading.group()) |> map$(len)))
+
+
+@memoize(maxsize=64)
+def _lines_at(indent: int) -> (_re.Pattern[str]; _re.Pattern[str]) =
+    """What matches the lines of a block scalar with this much indentation, and the indentation itself."""
+    (
+        _re.compile(rf"(?: {{0,{indent}}}{_BREAK}| {{{indent}}}[^\n\u2028\u2029\0]+(?:{_BREAK}|(?=\0)))*"),
+        _re.compile(rf"(?:\A|(?<={_BREAK})) {{1,{indent}}}"),
+    )
+
+
+_STARTS: frozendict[str, Scanner -> Scanner] = frozendict({
+    "\0": _stream_end,
+    "%": _percent,
+    "-": _dash,
+    ".": _dot,
+    "[": _open_flow$(FlowSequenceStart()),
+    "{": _open_flow$(FlowMappingStart()),
+    "]": _close_flow$(FlowSequenceEnd()),
+    "}": _close_flow$(FlowMappingEnd()),
+    ",": _flow_entry,
+    "?": _question,
+    ":": _colon,
+    "*": _name$(?, "an alias", x => Alias(x)),
+    "&": _name$(?, "an anchor", x => AnchorName(x)),
+    "!": _tag,
+    "|": s => _no_token(s) if len(s.keys) > 1 else _block(s, Literal()),
+    ">": s => _no_token(s) if len(s.keys) > 1 else _block(s, Folded()),
+    "'": _single_quoted,
+    '"': _double_quoted,
+    "\t": _no_token,
+    "@": _no_token,
+    "`": _no_token,
+})
+
+
+__all__ = ["Kind", "Token", "Scanner", "scanner", "next_token", "drop_token"]

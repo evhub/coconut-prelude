@@ -1,0 +1,305 @@
+"""
+Text.Mustache.Parser: from the text of a mustache template to its syntax tree.
+"""
+
+import typing as T
+
+from prelude import operator >>>=, operator >>>, operator <|>, operator <$>
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Maybe, Nothing, Unit, nothing
+from prelude.Control.Monad import \void
+from prelude.Data.Char import isAlphaNum, isSpace
+from prelude.Text.Mustache.Types import (
+    DataIdentifier,
+    Implicit,
+    InvertedSection,
+    NamedData,
+    Node,
+    Partial,
+    STree,
+    Section,
+    TextBlock,
+    Variable,
+)
+from prelude.Text.Parsec import (
+    ParseError,
+    Parsec,
+    anyChar,
+    char,
+    choice,
+    eof,
+    getState,
+    lookAhead,
+    many,
+    manyTill,
+    modifyState,
+    noneOf,
+    oneOf,
+    option,
+    parserFail,
+    runParser,
+    satisfy,
+    skipMany,
+    space,
+    spaces,
+    string,
+    try_,
+)
+
+sectionBegin = "#"
+sectionEnd = "/"
+invertedSectionBegin = "^"
+unescape2 = ("{", "}")
+unescape1 = "&"
+delimiterChange = "="
+nestingSeparator = "."
+
+
+data MustacheConf(delimiters: (str; str)):
+    """
+    data MustacheConf = MustacheConf {delimiters :: (String, String)}
+    """
+
+
+#: defaultConf :: MustacheConf
+defaultConf: MustacheConf = MustacheConf(("{{", "}}"))
+
+
+data MustacheState(
+    delimiters: (str; str),
+    text: str = "",
+    at_beginning: bool = True,
+    section: Maybe[DataIdentifier] = nothing,
+):
+    """
+    data MustacheState
+    -- the delimiters, the text since the last tag, whether this is the
+    --  beginning of a line, and the section that has to end next
+    """
+
+
+type Parser[A] = Parsec[A]
+
+
+union _Tag:
+    """What a tag turned out to be."""
+    data _Begin(inverted: bool, name: DataIdentifier)
+    data _End(name: DataIdentifier)
+    data _Tagged(node: Node)
+    data _Handled()
+
+
+def parse(name: str, text: str) -> Either[ParseError, STree] =
+    """
+    parse :: FilePath -> Text -> Either ParseError STree
+    -- the syntax tree of a template
+    """
+    parseWithConf(defaultConf, name, text)
+
+
+def parseWithConf(conf: MustacheConf, name: str, text: str) -> Either[ParseError, STree] =
+    """
+    parseWithConf :: MustacheConf -> FilePath -> Text -> Either ParseError STree
+    """
+    runParser(_text(), MustacheState(conf.delimiters), name, text)
+
+
+def _set(**changes: T.Any) -> Parser[Unit] = modifyState(def (s: MustacheState) => s._replace(**changes))
+
+
+def _push(text: str) -> Parser[Unit] = modifyState(def (s: MustacheState) => s._replace(text=s.text + text))
+
+
+_end_of_line: Parser[str] = try_(option("", string("\r")) >>>= (r => (r+.) <$> string("\n")))
+_blanks: Parser[T.List[str]] = many(oneOf(" \t"))
+
+
+@do
+async def _text() -> Parser[STree]:
+    state: MustacheState = await getState
+    return _line() if state.at_beginning else _rest_of_line()
+
+
+@do
+async def _rest_of_line() -> Parser[STree]:
+    state: MustacheState = await getState
+    start, _ = state.delimiters
+    text = await many(noneOf(start[0] + "\n\r"))
+    await _push("".join(text))
+    return choice([
+        _end_of_line >>>= _push >>> _set(at_beginning=True) >>> _text(),
+        try_(string(start)) >>> _tag() >>>= _after_tag,
+        eof >>> _finish(),
+        anyChar >>>= _push >>> _text(),
+    ])
+
+
+@do
+async def _line() -> Parser[STree]:
+    state: MustacheState = await getState
+    start, _ = state.delimiters
+    indentation = "".join(await _blanks)
+    return choice([
+        try_(string(start)) >>> _tag() >>>= (tag => _alone(indentation, tag) <|> _not_alone(indentation, tag)),
+        eof >>> _push(indentation) >>> _finish(),
+        _push(indentation) >>> _set(at_beginning=False) >>> _text(),
+    ])
+
+
+case def _alone:
+    """What comes after a tag that has a line of its own, which leaves nothing of that line."""
+    type(indentation: str, tag: _Tag) -> Parser[STree]
+    case(indentation, _Tagged(Partial(_, name))) =
+        _nothing_else >>> _after_tag(_Tagged(Partial(Just(indentation), name)))
+    case(_, _Tagged(_)) = parserFail("not alone")
+    case(_, tag) = _nothing_else >>> _after_tag(tag)
+
+
+def _not_alone(indentation: str, tag: _Tag) -> Parser[STree] =
+    _push(indentation) >>> _set(at_beginning=False) >>> _after_tag(tag)
+
+
+_nothing_else: Parser[Unit] = try_(skipMany(oneOf(" \t")) >>> (eof <|> \void(_end_of_line))) >>> _set(
+    at_beginning=True
+)
+
+
+@do
+async def _flush() -> Parser[STree]:
+    """The text since the last tag."""
+    state: MustacheState = await getState
+    await _set(text="")
+    return pure([TextBlock(state.text)] if state.text else [])
+
+
+@do
+async def _finish() -> Parser[STree]:
+    state: MustacheState = await getState
+    match state.section:
+        case Nothing():
+            return _flush()
+        case Just(name):
+            return parserFail(f"Unclosed section {_named(name)}")
+
+
+case def _named:
+    type(name: DataIdentifier) -> str
+    case(NamedData(keys)) = '"' + nestingSeparator.join(keys) + '"'
+    case(Implicit()) = f'"{nestingSeparator}"'
+
+
+case def _after_tag:
+    type(tag: _Tag) -> Parser[STree]
+    case(_Begin(inverted, name)) = _section(InvertedSection if inverted else Section, name)
+    case(_End(name)) = getState >>>= (def (s: MustacheState) => _end_section(name, s.section))
+    case(_Tagged(node)) = _with_node(node)
+    case(_Handled()) = _text()
+
+
+@do
+async def _with_node(node: Node) -> Parser[STree]:
+    before = await _flush()
+    after = await _text()
+    return pure([*before, node, *after])
+
+
+@do
+async def _section(make: T.Any, name: DataIdentifier) -> Parser[STree]:
+    before = await _flush()
+    state: MustacheState = await getState
+    await _set(section=Just(name))
+    inside = await _text()
+    await _set(section=state.section)
+    after = await _text()
+    return pure([*before, make(name, inside), *after])
+
+
+case def _end_section:
+    type(name: DataIdentifier, expected: Maybe[DataIdentifier]) -> Parser[STree]
+    case(name, Just(expected) if name == expected) = _flush()
+    case(name, Just(expected)) =
+        parserFail(f"Expected closing sequence for {_named(expected)} got {_named(name)}.")
+    case(name, Nothing()) =
+        parserFail(f"Encountered closing sequence for {_named(name)} which has never been opened.")
+
+
+@do
+async def _tag() -> Parser[_Tag]:
+    """The rest of a tag, after its start."""
+    state: MustacheState = await getState
+    _, end = state.delimiters
+    tagged = escaped => name => _Tagged(Variable(escaped, name))
+    tags: T.List[Parsec[T.Any]] = [
+        char(sectionBegin) >>> (_Begin$(False) <$> _identifier()),
+        char(sectionEnd) >>> (_End <$> _identifier()),
+        char(unescape1) >>> (tagged(False) <$> _identifier()),
+        char(unescape2[0]) >>> (tagged(False) <$> _identifier(unescape2[1])),
+        char(">") >>> spaces >>> (_partial <$> manyTill(noneOf(end), try_(spaces >>> string(end)))),
+        char(delimiterChange) >>> _change_delimiters(end),
+        char(invertedSectionBegin) >>> _identifier() >>>= _inverted,
+        char("!") >>> manyTill(anyChar, try_(string(end))) >>> pure(_Handled()),
+        tagged(True) <$> _identifier(),
+    ]
+    return choice(tags)
+
+
+def _partial(name: str[]) -> _Tag = _Tagged(Partial(nothing, "".join(name)))
+
+
+case def _inverted:
+    type(name: DataIdentifier) -> Parser[_Tag]
+    case(NamedData(_) as name) = pure(_Begin(True, name))
+    case(Implicit()) = parserFail("Inverted Sections can not be implicit.")
+
+
+_delimiter_char: Parser[str] = satisfy(c => not (isSpace(c) or isAlphaNum(c) or c == nestingSeparator))
+
+
+@do
+async def _change_delimiters(end: str) -> Parser[_Tag]:
+    await spaces
+    start = await manyTill(_delimiter_char, space)
+    await spaces
+    new_end = await manyTill(_delimiter_char, try_(spaces >>> string(delimiterChange + end)))
+    if not (start and new_end):
+        return parserFail("Tags must contain more than 0 characters")
+    await _set(delimiters=("".join(start), "".join(new_end)))
+    return pure(_Handled())
+
+
+@do
+async def _identifier(before_end: str = "") -> Parser[DataIdentifier]:
+    """What a tag is about, up to its end."""
+    state: MustacheState = await getState
+    start, end = state.delimiters
+    finish = spaces >>> string(before_end + end)
+    await spaces
+    return (try_(char(nestingSeparator) >>> finish) >>> pure(Implicit())) <|> (
+        NamedData <$> _keys(noneOf(nestingSeparator + start + end), finish)
+    )
+
+
+@do
+async def _keys(key_char: Parser[str], finish: Parser[str]) -> Parser[T.List[str]]:
+    stop = try_(\void(finish)) <|> \void(char(nestingSeparator))
+    key = await manyTill(key_char, lookAhead(stop))
+    others = await ((char(nestingSeparator) >>> _keys(key_char, finish)) <|> (finish >>> pure([])))
+    return pure(["".join(key), *others])
+
+
+__all__ = [
+    "sectionBegin",
+    "sectionEnd",
+    "invertedSectionBegin",
+    "unescape2",
+    "unescape1",
+    "delimiterChange",
+    "nestingSeparator",
+    "MustacheConf",
+    "defaultConf",
+    "MustacheState",
+    "parse",
+    "parseWithConf",
+    "Parser",
+]

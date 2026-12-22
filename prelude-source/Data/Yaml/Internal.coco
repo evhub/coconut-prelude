@@ -1,0 +1,616 @@
+"""
+Data.Yaml.Internal: between YAML's events and JSON's values. Data.Yaml has
+what most programs need.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Control.Exception import SomeAsyncException
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    Null,
+    Number,
+    Object,
+    String,
+    Value,
+    parseJSON,
+    toJSON,
+    _float_or_exact,
+    _with_path_prefix,
+    _written,
+)
+from prelude.Data.Aeson.Types import Index, JSONPathElement, Key, formatError
+from prelude.Data.Conduit import ConduitT, operator .|, runConduitRes
+from prelude.Data.Conduit.Combinators import sinkList
+from prelude.Text.Libyaml.Types import (
+    Anchor,
+    AnchorName,
+    AnyMapping,
+    AnySequence,
+    BoolTag,
+    DoubleQuoted,
+    Event,
+    EventAlias,
+    EventDocumentEnd,
+    EventDocumentStart,
+    EventMappingEnd,
+    EventMappingStart,
+    EventScalar,
+    EventSequenceEnd,
+    EventSequenceStart,
+    EventStreamEnd,
+    EventStreamStart,
+    Folded,
+    IntTag,
+    Literal,
+    NoTag,
+    NullTag,
+    PlainNoTag,
+    SingleQuoted,
+    StrTag,
+    Style,
+    Tag,
+    YamlException,
+    YamlParseException,
+)
+
+
+# Errors:
+
+
+class ParseException(Exception):
+    """
+    data ParseException = NonScalarKey | UnknownAlias AnchorName | UnexpectedEvent (Maybe Event) (Maybe Event)
+                        | InvalidYaml (Maybe YamlException) | MultipleDocuments | AesonException String
+                        | OtherParseException SomeException | NonStringKey JSONPath
+                        | NonStringKeyAlias AnchorName Value | CyclicIncludes
+                        | LoadSettingsException FilePath ParseException
+    -- each of these is a subclass. str gives what prettyPrintParseException does.
+    """
+
+    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.args == other.args
+
+    def __hash__(self) -> int = hash((type(self), show(self.args)))
+
+    def __repr__(self) -> str =
+        " ".join([type(self).__name__, *(self.args |> map$((x => f"({show(x)})")))])
+
+
+class NonScalarKey(ParseException):
+    def __str__(self) -> str = "Non scalar key"
+
+
+class UnknownAlias(ParseException):
+    """An alias to something that has no anchor before it."""
+    __match_args__ = ("name",)
+
+    def __init__(self, name: AnchorName) -> None:
+        super().__init__(name)
+        self.name = name  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"Unknown alias `{self.name}`"
+
+
+class UnexpectedEvent(ParseException):
+    """An event that can't come where it is, and the one that should have."""
+    __match_args__ = ("received", "expected")
+
+    def __init__(self, received: Maybe[Event], expected: Maybe[Event]) -> None:
+        super().__init__(received, expected)
+        self.received = received  # NOQA (an exception's fields)
+        self.expected = expected  # NOQA (an exception's fields)
+
+    def __str__(self) -> str =
+        f"Unexpected event: expected\n  {show(self.expected)}\nbut received\n  {show(self.received)}\n"
+
+
+class InvalidYaml(ParseException):
+    """Something that isn't YAML."""
+    __match_args__ = ("reason",)
+
+    def __init__(self, reason: Maybe[YamlException]) -> None:
+        super().__init__(reason)
+        self.reason = reason  # NOQA (an exception's fields)
+
+    def __str__(self) -> str =
+        match self.reason:
+            case Just(YamlParseException(problem, context, mark)) =
+                f"YAML parse exception at line {mark.yamlLine}, column {mark.yamlColumn}" + (
+                    f",\n{context}" if context else ""
+                ) + f":\n{problem}"
+            case Just(YamlException(problem)) = "YAML exception:\n" + problem
+            case _ = "Unspecified YAML error"
+
+
+class MultipleDocuments(ParseException):
+    def __str__(self) -> str = "Multiple YAML documents encountered"
+
+
+class AesonException(ParseException):
+    """A document that's YAML, but not what was asked for."""
+    __match_args__ = ("message",)
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message)
+        self.message = message  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = "Aeson exception:\n" + self.message
+
+
+class OtherParseException(ParseException):
+    __match_args__ = ("reason",)
+
+    def __init__(self, reason: BaseException) -> None:
+        super().__init__(reason)
+        self.reason = reason  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"Generic parse exception:\n{type(self.reason).__name__}: {self.reason}"
+
+
+class NonStringKey(ParseException):
+    """A mapping whose key is a sequence or a mapping, which JSON can't have."""
+    __match_args__ = ("path",)
+
+    def __init__(self, path: JSONPathElement[]) -> None:
+        super().__init__(path)
+        self.path = path  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = formatError(self.path, "Non-string keys are not supported")
+
+
+class NonStringKeyAlias(ParseException):
+    __match_args__ = ("name", "value")
+
+    def __init__(self, name: AnchorName, value: Value) -> None:
+        super().__init__(name, value)
+        self.name = name  # NOQA (an exception's fields)
+        self.value = value  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"Non-string key alias:\n  Anchor name: {self.name}\n  Value: {show(self.value)}\n"
+
+
+class CyclicIncludes(ParseException):
+    def __str__(self) -> str = "Cyclic includes"
+
+
+class LoadSettingsException(ParseException):
+    __match_args__ = ("path", "reason")
+
+    def __init__(self, path: str, reason: ParseException) -> None:
+        super().__init__(path, reason)
+        self.path = path  # NOQA (an exception's fields)
+        self.reason = reason  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"Could not parse file as YAML: {self.path}\n{self.reason}"
+
+
+def prettyPrintParseException(exc: ParseException) -> str =
+    """
+    prettyPrintParseException :: ParseException -> String
+    -- which str does too
+    """
+    str(exc)
+
+
+data DuplicateKey(path: JSONPathElement[]):
+    """
+    data Warning = DuplicateKey JSONPath
+    -- a key that a mapping has more than once; the last one counts
+    """
+
+
+type \Warning = DuplicateKey
+
+
+# Decoding: a fold over the events, whose state has a frame for each
+#  collection that isn't finished yet.
+
+
+type _Reversed[A] = (T.Any; A)?  # a list whose last element is on the outside
+
+
+data _Items(anchor: Anchor, items: _Reversed[Value], count: int):
+    """A sequence so far."""
+
+
+data _Pairs(anchor: Anchor, pairs: _Reversed[(str; Value)], key: str?):
+    """A mapping so far, and the key whose value comes next."""
+
+
+data _Decoding(
+    frames: _Reversed[_Items | _Pairs],
+    documents: _Reversed[Value],
+    anchors: frozendict[AnchorName, Value],
+    warnings: T.Tuple[Warning, ...],
+)
+
+
+def _in_order[A](xs: _Reversed[A]) -> T.List[A] =
+    list(unfold((rest => None if rest is None else (rest[1], rest[0])), xs))[::-1]
+
+
+def _path(frames: _Reversed[_Items | _Pairs]) -> T.List[JSONPathElement] =
+    [
+        Index(frame.count) if frame `isinstance` _Items else Key(frame.key ?? "")
+        for frame in _in_order(frames)
+    ]
+
+
+def _decode_event(d: _Decoding, event: Event) -> _Decoding = _decoded(d, event, d.frames)
+
+
+case def _decoded:
+    """The state after an event."""
+    type(d: _Decoding, event: Event, frames: _Reversed[_Items | _Pairs]) -> _Decoding
+    # where a key comes next
+    case(d, EventScalar(text, tag, style, anchor), (rest, _Pairs(outer, pairs, None))) =
+        _named(d, anchor, textToValue(style, tag, text))._replace(frames=(rest, _Pairs(outer, pairs, text)))
+    case(d, EventAlias(name), (rest, _Pairs(outer, pairs, None))) =
+        d._replace(frames=(rest, _Pairs(outer, pairs, _alias_key(name, _aliased(d, name)))))
+    case(d, EventMappingEnd(), (rest, _Pairs(anchor, pairs, None))) =
+        fields, repeated = _object(_in_order(pairs))
+        again = tuple(DuplicateKey([*_path(rest), Key(key)]) for key in repeated)
+        _with_value(d._replace(frames=rest, warnings=d.warnings + again), anchor, Object(fields))
+    case(_, _, (rest, _Pairs(_, _, None))):
+        raise NonStringKey(_path(rest))
+    # where a value does
+    case(d, EventScalar(text, tag, style, anchor), _) = _with_value(d, anchor, textToValue(style, tag, text))
+    case(d, EventAlias(name), _) = _with_value(d, nothing, _aliased(d, name))
+    case(d, EventSequenceStart(_, _, anchor), frames) = d._replace(frames=(frames, _Items(anchor, None, 0)))
+    case(d, EventMappingStart(_, _, anchor), frames) = d._replace(frames=(frames, _Pairs(anchor, None, None)))
+    case(d, EventSequenceEnd(), (rest, _Items(anchor, items, _))) =
+        _with_value(d._replace(frames=rest), anchor, Array(tuple(_in_order(items))))
+    case(d, EventStreamStart() or EventDocumentStart() or EventDocumentEnd() or EventStreamEnd(), None) = d
+    case(_, event, _):
+        raise UnexpectedEvent(Just(event), nothing)
+
+
+case def _alias_key:
+    """The key that an alias stands for."""
+    type(name: AnchorName, value: Value) -> str
+    case(_, String(text)) = text
+    case(name, value):
+        raise NonStringKeyAlias(name, value)
+
+
+def _aliased(d: _Decoding, name: AnchorName) -> Value:
+    if name not in d.anchors:
+        raise UnknownAlias(name)
+    return d.anchors[name]
+
+
+def _named(d: _Decoding, anchor: Anchor, value: Value) -> _Decoding =
+    d._replace(anchors=d.anchors | {anchor.x: value}) if anchor `isinstance` Just else d
+
+
+def _with_value(d: _Decoding, anchor: Anchor, value: Value) -> _Decoding =
+    """Adds a value to the innermost collection, or to the documents."""
+    _inside(_named(d, anchor, value), d.frames, value)
+
+
+case def _inside:
+    type(d: _Decoding, frames: _Reversed[_Items | _Pairs], value: Value) -> _Decoding
+    case(d, (rest, _Items(anchor, items, n)), value) =
+        d._replace(frames=(rest, _Items(anchor, (items, value), n + 1)))
+    case(d, (rest, _Pairs(anchor, pairs, key)), value) =
+        d._replace(frames=(rest, _Pairs(anchor, (pairs, (key ?? "", value)), None)))
+    case(d, _, value) = d._replace(documents=(d.documents, value))
+
+
+def _object(pairs: T.List[(str; Value)]) -> (frozendict[str, Value]; T.List[str]):
+    """The fields that a mapping has, and the keys that it repeats."""
+    fields = frozendict(pairs)
+    if len(fields) == len(pairs) and "<<" not in fields:
+        return fields, []
+    start: (frozendict[str, Value]; frozenset[str]; T.List[str]) = (frozendict(), frozenset(), [])
+    merged, _, repeated = reduce(_with_pair, pairs, start)
+    return merged, repeated
+
+
+case def _with_pair:
+    """
+    Adds a field, where <<: *other adds the ones of another mapping that
+    aren't here already, and that can be replaced later.
+    """
+    type(
+        state: (frozendict[str, Value]; frozenset[str]; T.List[str]), pair: (str; Value)
+    ) -> (frozendict[str, Value]; frozenset[str]; T.List[str])
+    case((fields, _, repeated), ("<<", Object(items))) = _merge(fields, items, repeated)
+    case((fields, _, repeated), ("<<", Array(elems))) =
+        others = [elem.items for elem in elems if elem `isinstance` Object]
+        nothing_yet: T.Mapping[str, Value] = {}
+        _merge(fields, reduce(((xs, ys) => {**ys, **xs}), others, nothing_yet), repeated)
+    case((fields, from_others, repeated), (key, value)) =
+        twice = [key] if key in fields and key not in from_others else []
+        (fields | {key: value}, from_others - {key}, repeated + twice)
+
+
+def _merge(
+    fields: frozendict[str, Value], others: T.Mapping[str, Value], repeated: T.List[str]
+) -> (frozendict[str, Value]; frozenset[str]; T.List[str]) =
+    new = {key: value for key, value in others.items() if key not in fields}
+    (fields | new, frozenset(new), repeated)
+
+
+_NULLS = frozenset(["null", "Null", "NULL", "~", ""])
+_TRUE = frozenset(cased for word in ["y", "yes", "on", "true"] for cased in (word, word.upper(), word.title()))
+_FALSE = frozenset(cased for word in ["n", "no", "off", "false"] for cased in (word, word.upper(), word.title()))
+_decimal = _re.compile(r"([+-]?[0-9]+)(\.[0-9]*)?([eE][+-]?[0-9]+)?")
+_whole = _re.compile(r"0x[0-9A-Fa-f]+|0o[0-7]+")
+
+
+case def textToValue:
+    """
+    textToValue :: Style -> Tag -> Text -> Value
+    -- what a scalar means: 1 is a Number, and yes is a Bool, unless it's in
+    --  quotes or tagged as !!str
+    """
+    type(style: Style, tag: Tag, text: str) -> Value
+    case(style `isinstance` (SingleQuoted, DoubleQuoted, Folded), _, text) = String(text)
+    case(_, ==StrTag(), text) = String(text)
+    case(_, _, text if text in _NULLS) = Null()
+    case(_, _, text if text in _TRUE) = Bool(True)
+    case(_, _, text if text in _FALSE) = Bool(False)
+    case(_, _, text) =
+        match textToScientific(text):
+            case Just(n) = Number(n)
+            case Nothing() = String(text)
+
+
+def textToScientific(text: str) -> Maybe[T.Any] =
+    """
+    textToScientific :: Text -> Either String Scientific
+    -- the number that a scalar is, if it's one, as an int or a float if
+    --  that has all of its digits
+    """
+    Just(int(text, 0)) if _whole.fullmatch(text) else _decimal_number(_decimal.fullmatch(text))
+
+
+case def _decimal_number:
+    type(m: T.Any) -> Maybe[T.Any]
+    case(None) = nothing
+    case(m if m.group(2) is None and m.group(3) is None) = Just(int(m.group(1)))
+    case(m) = Just(_float_or_exact(m.group(1) + (m.group(2) or "").rstrip(".") + (m.group(3) or "")))
+
+
+def _values(events: Event$[]) -> (T.List[Warning]; T.List[Value]):
+    """The value of each document, and what's odd about them."""
+    start = _Decoding(None, None, frozendict(), ())
+    end = reduce(_decode_event, events, start)
+    if end.frames is not None:
+        raise UnexpectedEvent(nothing, nothing)
+    return list(end.warnings), _in_order(end.documents)
+
+
+def _one_value(events: Event$[]) -> (T.List[Warning]; Value):
+    """A document that's empty is null."""
+    warnings, documents = _values(events)
+    match documents:
+        case []:
+            return warnings, Null()
+        case [document]:
+            return warnings, document
+        case _:
+            raise MultipleDocuments()
+
+
+type _Result[A] = Either[ParseException, (T.List[Warning]; A)]
+
+
+def _attempt[A](decode: () -> (T.List[Warning]; A)) -> _Result[A]:
+    try:
+        return Right(decode())
+    except ParseException as err:
+        return Left(err)
+    except YamlException as problem:
+        return Left(InvalidYaml(Just(problem)))
+
+
+def _parsed(tp: T.Any, value: Value) -> Either = _with_path_prefix(parseJSON(tp, value))
+
+
+def _parsed_all(tp: T.Any, values: T.List[Value]) -> Either[str, T.List[T.Any]] =
+    results = [_parsed(tp, value) for value in values]
+    failures = [result for result in results if result `isinstance` Left]
+    failures[0] if failures else Right([result.x for result in results])
+
+
+def _decode_one(tp: T.Any, events: Event$[]) -> _Result[Either] =
+    _attempt(() => _one_value(events)) |> fmap$(def (found) => (found[0], _parsed(tp, found[1])))
+
+
+def _decode_all(tp: T.Any, events: Event$[]) -> _Result[Either] =
+    _attempt(() => _values(events)) |> fmap$(def (found) => (found[0], _parsed_all(tp, found[1])))
+
+
+case def _flattened:
+    """A value of the wrong type as an error like any other."""
+    type(result: _Result[Either]) -> _Result[T.Any]
+    case(Right((_, Left(message)))) = Left(AesonException(message))
+    case(Right((warnings, Right(x)))) = Right((warnings, x))
+    case(failed) = failed
+
+
+def _from_source(decode: Event$[] -> _Result[T.Any], source: ConduitT) -> IO[_Result[T.Any]] =
+    """Decodes what a conduit gives."""
+    run = runConduitRes(source .| sinkList)
+    IO(() => _collected(decode, run))
+
+
+def _collected(decode: Event$[] -> _Result[T.Any], run: IO[T.List[Event]]) -> _Result[T.Any]:
+    match _attempt(() => ([], unIO(run))):
+        case Right((_, events)):
+            return decode(events)
+        case failed:
+            return failed
+
+
+def decodeHelper(tp: T.Any, source: ConduitT) -> IO[_Result[Either]] =
+    """
+    decodeHelper :: FromJSON a => ConduitM () Event Parse () -> IO (Either ParseException ([Warning], Either String a))
+    -- decodes the events that a conduit gives, for the functions of Text.Libyaml
+    """
+    _from_source(_decode_one$(tp), source)
+
+
+def decodeAllHelper(tp: T.Any, source: ConduitT) -> IO[_Result[Either]] =
+    """
+    decodeAllHelper :: FromJSON a => ConduitM () Event Parse () -> IO (Either ParseException ([Warning], Either String [a]))
+    """
+    _from_source(_decode_all$(tp), source)
+
+
+def decodeHelper_(tp: T.Any, source: ConduitT) -> IO[_Result[T.Any]] =
+    """
+    decodeHelper_ :: FromJSON a => ConduitM () Event Parse () -> IO (Either ParseException ([Warning], a))
+    -- where every exception, except asynchronous ones, is a ParseException
+    """
+    _catching(_from_source(_decode_one$(tp) ..> _flattened, source))
+
+
+def decodeAllHelper_(tp: T.Any, source: ConduitT) -> IO[_Result[T.Any]] =
+    """
+    decodeAllHelper_ :: FromJSON a => ConduitM () Event Parse () -> IO (Either ParseException ([Warning], [a]))
+    """
+    _catching(_from_source(_decode_all$(tp) ..> _flattened, source))
+
+
+def _catching(decoded: IO[_Result[T.Any]]) -> IO[_Result[T.Any]] = IO(() => _caught(decoded))
+
+
+def _caught(decoded: IO[_Result[T.Any]]) -> _Result[T.Any]:
+    try:
+        return unIO(decoded)
+    except SomeAsyncException:
+        raise
+    except Exception as err:
+        return Left(OtherParseException(err))
+
+
+# Encoding:
+
+
+type StringStyle = str -> (Tag; Style)
+
+
+#: specialStrings :: HashSet Text
+#: -- strings that would be something else without quotes
+specialStrings: frozenset[str] = frozenset(
+    "y Y yes Yes YES n N no No NO true True TRUE false False FALSE on On ON off Off OFF null Null NULL ~ *".split()
+)
+
+
+def isNumeric(text: str) -> bool = textToScientific(text) `isinstance` Just
+
+
+def isSpecialString(text: str) -> bool =
+    """
+    isSpecialString :: Text -> Bool
+    -- whether a string needs quotes, since it would be a Bool, a Number, or Null without them
+    """
+    text in specialStrings or isNumeric(text)
+
+
+case def defaultStringStyle:
+    """
+    defaultStringStyle :: StringStyle
+    -- a block for strings with line breaks, quotes for special ones, and nothing otherwise
+    """
+    type(text: str) -> (Tag; Style)
+    case(text if "\n" in text) = (NoTag(), Literal())
+    case(text if isSpecialString(text)) = (NoTag(), SingleQuoted())
+    case(_) = (NoTag(), PlainNoTag())
+
+
+case def stringScalar:
+    """
+    stringScalar :: StringStyle -> Maybe Text -> Text -> Event
+    """
+    type(style: StringStyle, anchor: Anchor, text: str) -> Event
+    case(_, anchor, "") = EventScalar("", NoTag(), SingleQuoted(), anchor)
+    case(style, anchor, text) =
+        tag, how = style(text)
+        EventScalar(text, tag, how, anchor)
+
+
+def objToStream(style: StringStyle, x: T.Any) -> T.List[Event] =
+    """
+    objToStream :: ToJSON a => StringStyle -> a -> [Event]
+    -- a document with a value in it
+    """
+    [
+        EventStreamStart(),
+        EventDocumentStart(),
+        *objToEvents(style, x),
+        EventDocumentEnd(),
+        EventStreamEnd(),
+    ]
+
+
+def objToEvents(style: StringStyle, x: T.Any) -> Event$[] =
+    """
+    objToEvents :: ToJSON a => StringStyle -> a -> [Event] -> [Event]
+    -- just the value's events (in Haskell, before the ones that it's given)
+    """
+    unfold(_next_event$(style), (toJSON(x), None))
+
+
+# What's left to write is a linked list, of values and of the events that end collections.
+type _Todo = (Value | Event; T.Any)?
+
+
+case def _next_event:
+    type(style: StringStyle, todo: _Todo) -> (Event; _Todo)?
+    case(_, None) = None
+    case(style, (String(text), rest)) = (stringScalar(style, nothing, text), rest)
+    case(_, (Array(elems), rest)) =
+        (EventSequenceStart(NoTag(), AnySequence(), nothing), _before(elems, (EventSequenceEnd(), rest)))
+    case(_, (Object(items), rest)) =
+        fields = [part for key, value in items.items() for part in (String(key), value)]
+        (EventMappingStart(NoTag(), AnyMapping(), nothing), _before(fields, (EventMappingEnd(), rest)))
+    case(_, (Null(), rest)) = (EventScalar("null", NullTag(), PlainNoTag(), nothing), rest)
+    case(_, (Bool(b), rest)) = (EventScalar("true" if b else "false", BoolTag(), PlainNoTag(), nothing), rest)
+    case(_, (Number(_) as n, rest)) = (EventScalar(_written(None, "", n), IntTag(), PlainNoTag(), nothing), rest)
+    # an event that ends a collection
+    case(_, (event, rest)) = (T.cast(Event, event), rest)
+
+
+def _before(values: Value[], rest: _Todo) -> _Todo = reduce(((after, value) => (value, after)), reversed(values), rest)
+
+
+__all__ = [
+    "ParseException",
+    "NonScalarKey",
+    "UnknownAlias",
+    "UnexpectedEvent",
+    "InvalidYaml",
+    "MultipleDocuments",
+    "AesonException",
+    "OtherParseException",
+    "NonStringKey",
+    "NonStringKeyAlias",
+    "CyclicIncludes",
+    "LoadSettingsException",
+    "prettyPrintParseException",
+    "Warning",
+    "DuplicateKey",
+    "decodeHelper",
+    "decodeHelper_",
+    "decodeAllHelper",
+    "decodeAllHelper_",
+    "textToValue",
+    "textToScientific",
+    "stringScalar",
+    "StringStyle",
+    "defaultStringStyle",
+    "isSpecialString",
+    "specialStrings",
+    "isNumeric",
+    "objToStream",
+    "objToEvents",
+]

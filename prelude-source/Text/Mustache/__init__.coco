@@ -1,0 +1,69 @@
+"""
+Text.Mustache: templates in the mustache language (the mustache package).
+
+    page = mustache("Hello {{name}}!{{#friends}} And {{.}}!{{/friends}}")
+    substitute(page, {"name": "Ada", "friends": ["Grace", "Alan"]})
+    # "Hello Ada! And Grace! And Alan!"
+
+The data can be dicts, lists, numbers, and so on, a data type (whose fields
+are used, as Data.Aeson would), anything with a __toMustache__ method, or
+functions, which get the contents of the section with their name:
+
+    substitute(mustache("{{#loud}}hi {{name}}{{/loud}}"), {"name": "Ada", "loud": overText(str.upper)})
+    # "HI ADA"
+
+automaticCompile reads a template from a file, with the partials ({{> name}})
+that it includes. What has no value turns into nothing; checkedSubstitute
+says what that was.
+"""
+
+from prelude.Text.Mustache.Compile import (
+    automaticCompile,
+    compileTemplate,
+    compileTemplateWithCache,
+    embedSingleTemplate,
+    embedTemplate,
+    localAutomaticCompile,
+    mustache,
+)  # NOQA (re-exported)
+from prelude.Text.Mustache.Render import (
+    catchSubstitute,
+    checkedSubstitute,
+    checkedSubstituteValue,
+    overText,
+    substitute,
+    substituteAST,
+    substituteNode,
+    substituteValue,
+)  # NOQA (re-exported)
+from prelude.Text.Mustache.Types import (
+    Template,
+    integralToMustache,
+    \object,
+    operator ~>,
+    toMustache,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "automaticCompile",
+    "localAutomaticCompile",
+    "compileTemplateWithCache",
+    "compileTemplate",
+    "embedTemplate",
+    "embedSingleTemplate",
+    "mustache",
+    "Template",
+    "substitute",
+    "checkedSubstitute",
+    "substituteValue",
+    "checkedSubstituteValue",
+    "substituteNode",
+    "substituteAST",
+    "catchSubstitute",
+    "toMustache",
+    "integralToMustache",
+    "object",
+    (~>).__name__,
+    "overText",
+]

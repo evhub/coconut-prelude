@@ -1,0 +1,206 @@
+"""Tests for Text.Mustache."""
+
+import typing as T
+
+import pytest
+
+from prelude import Just, Left, Right, do, nothing, pure, unIO
+from prelude.Data.Aeson import toJSON
+from prelude.Data.Either import fromRight
+from prelude.Data.Scientific import scientific
+from prelude.Text.Mustache import (
+    automaticCompile,
+    catchSubstitute,
+    checkedSubstitute,
+    compileTemplate,
+    embedSingleTemplate,
+    embedTemplate,
+    mustache,
+    \object, operator ~>, overText, substitute, substituteAST, toMustache,
+)
+from prelude.Text.Mustache.Compile import cacheFromList, getPartials
+from prelude.Text.Mustache.Parser import MustacheConf, parse, parseWithConf
+from prelude.Text.Mustache.Render import (
+    DirectlyRenderedValue, InvalidImplicitSectionContextType, PartialNotFound, SectionTargetNotFound,
+    VariableNotFound, search, toString,
+)
+from prelude.Text.Mustache.Types import (
+    Array, Bool, Implicit, InvertedSection, NamedData, Node, Null, Number, Object, Partial, STree, Section, String,
+    SubM, TemplateCache, TextBlock, Value, Variable,
+)
+from prelude.tests.helpers import raised
+
+
+# Parsing:
+
+one_node: T.List[T.Any] = [
+    ("test12356p0--=-34{}jnv,\n", TextBlock("test12356p0--=-34{}jnv,\n")),
+    ("{{name}}", Variable(True, NamedData(["name"]))),
+    ("{{ name-of_it  }}", Variable(True, NamedData(["name-of_it"]))),
+    ("{{{name}}}", Variable(False, NamedData(["name"]))),
+    ("{{{  name     }}}", Variable(False, NamedData(["name"]))),
+    ("{{& name}}", Variable(False, NamedData(["name"]))),
+    ("{{>test}}", Partial(Just(""), "test")),
+    ("  {{>  test  }}", Partial(Just("  "), "test")),
+    ("{{# name }}{{/name}}", Section(NamedData(["name"]), [])),
+    ("{{^name}}a{{/ name }}", InvertedSection(NamedData(["name"]), [TextBlock("a")])),
+    ("{{#.}}{{.}}{{/.}}", Section(Implicit(), [Variable(True, Implicit())])),
+    ("{{=<< >>=}}<<name>>", Variable(True, NamedData(["name"]))),
+    ("{{=<< >>=}}<<= -- -- =>>--name--", Variable(True, NamedData(["name"]))),
+    ("{{ name.val }}", Variable(True, NamedData(["name", "val"]))),
+    ("{{ val space }}", Variable(True, NamedData(["val space"]))),
+    ("{{! not here }}{{name}}", Variable(True, NamedData(["name"]))),
+]
+
+
+@pytest.mark.parametrize("text, node", one_node)
+def test_parse(text: str, node: Node) -> None:
+    assert parse("test", text) == Right([node])
+
+
+def test_parse_errors() -> None:
+    errors = {
+        "{{#&}}": "unexpected",
+        "{{#a}}": 'Unclosed section "a"',
+        "{{#a}}{{/b.c}}": 'Expected closing sequence for "a" got "b.c".',
+        "{{/a}}": 'Encountered closing sequence for "a" which has never been opened.',
+        "{{^.}}{{/.}}": "Inverted Sections can not be implicit.",
+        "{{=  <<=}}": "",
+    }
+    assert [text for text, msg in errors.items() if msg not in str(parse("file", text).x)] == []
+    assert all(parse("file", text) `isinstance` Left for text in errors)
+    assert "Parse error in mustache template" in str(raised(() => mustache("{{#a}}")))
+
+
+def test_parse_with_other_delimiters() -> None:
+    assert parseWithConf(MustacheConf(("<%", "%>")), "", "{{<%a%>") == Right([
+        TextBlock("{{"), Variable(True, NamedData(["a"])),
+    ])
+
+
+# Filling in (these are like the ones of mustache's specification):
+
+person = {"name": "Ada", "langs": [{"lang": "Analytical"}, {"lang": "Engine"}], "age": 36, "ok": True, "no": False}
+
+filled: T.List[T.Any] = [
+    ("Hello, {{name}}!", {"name": "world"}, "Hello, world!"),
+    ("{{x}} {{{x}}} {{&x}}", {"x": "\" ' < > &"}, "&quot; &#39; &lt; &gt; &amp; \" ' < > & \" ' < > &"),
+    ("{{a}} {{b}} {{c}} {{d}}", {"a": 85, "b": 1.21, "c": 2.0, "d": scientific(125, -2)}, "85 1.21 2 1.25"),
+    ("({{gone}}) ({{none}})", {}, "() ()"),
+    ("{{a.b.c}}{{#a}}{{b.c}}{{/a}}", {"a": {"b": {"c": "x"}}, "b": {"c": "y"}}, "xx"),
+    ("[{{a.b}}]", {"a": {}, "b": "no"}, "[]"),
+    ("{{#langs}}{{name}}: {{lang}}. {{/langs}}", person, "Ada: Analytical. Ada: Engine. "),
+    ("{{#ok}}yes{{/ok}}{{#no}}no{{/no}}{{^no}}!{{/no}}{{^gone}}?{{/gone}}{{^ok}}.{{/ok}}", person, "yes!?"),
+    ("{{#xs}}({{.}}){{/xs}}", {"xs": [1, "b", 2.5]}, "(1)(b)(2.5)"),
+    ("{{#xs}}{{.}}{{{.}}}{{/xs}}", {"xs": ["<"]}, "&lt;<"),
+    ("{{#xs}}({{#.}}{{.}}{{/.}}){{/xs}}", {"xs": [[1, 2], [3]]}, "(12)(3)"),
+    ("{{^xs}}none{{/xs}}{{#xs}}some{{/xs}}", {"xs": []}, "none"),
+    ("{{#xs}}{{y}}{{/xs}}", {"xs": [None, nothing, Just({"y": "z"})], "y": "o"}, "ooz"),
+    # tags on a line of their own leave nothing of it, except for variables
+    ("| a\n  {{#ok}}  \n| b\n  {{/ok}}\n| c", person, "| a\n| b\n| c"),
+    ("a\r\n{{! no }}\r\nb", {}, "a\r\nb"),
+    ("{{#ok}} \n{{/ok}}\n/", person, "/"),
+    (" {{name}}\n", person, " Ada\n"),
+    (" {{#ok}} a {{/ok}}\n", person, "  a \n"),
+    ("{{=| |=}}\n|name|\n|={{ }}=| {{name}}", person, "Ada\n Ada"),
+]
+
+
+@pytest.mark.parametrize("text, data, expected", filled)
+def test_substitute(text: str, data: T.Any, expected: str) -> None:
+    assert substitute(mustache(text), data) == expected
+
+
+def test_errors() -> None:
+    errors, text = checkedSubstitute(
+        mustache("{{a}}{{#b.c}}{{/b.c}}{{#n}}{{#.}}{{/.}}{{/n}}{{>p}}{{o}}"), {"n": 1, "o": {}}
+    )
+    assert errors == [
+        VariableNotFound(["a"]),
+        SectionTargetNotFound(["b", "c"]),
+        InvalidImplicitSectionContextType("Number"),
+        PartialNotFound("p"),
+        DirectlyRenderedValue(Object({})),
+    ]
+    assert text == "fromList []"
+
+
+def partials(**texts: str) -> TemplateCache = cacheFromList(
+    fromRight(mustache(""), compileTemplate(name, text)) for name, text in texts.items()
+)
+
+
+def test_partials() -> None:
+    fill = (text, data, **texts) => substitute(mustache(text)._replace(partials=partials(**texts)), data)
+    assert fill("[{{>p}}]", {"x": 1}, p="{{x}}") == "[1]"
+    tree = {"x": "a", "kids": [{"x": "b", "kids": []}]}
+    assert fill("{{>node}}", tree, node="{{x}}<{{#kids}}{{>node}}{{/kids}}>") == "a<b<>>"
+    # a partial on a line of its own is indented like it
+    assert fill("a\n  {{>p}}\nb", {}, p="1\n2\n") == "a\n  1\n  2\nb"
+    assert fill(" {{>p}}\n>", {"x": "<\n->"}, p="|\n{{{x}}}\n|\n") == " |\n <\n->\n |\n>"
+    assert fill("\t{{>p}}", {}, p="{{>q}}\n", q="x\ny\n") == "\tx\n\ty\n"
+    # (all of its lines, whatever they're made of)
+    p = "{{#ok}}\n{{>q}}\n1\n{{/ok}}\n{{x}}{{x}}\n{{#ok}}{{x}}{{/ok}}\n{{^no}}\n\n{{/no}}\n{{>q}}\n2"
+    assert fill(" {{>p}}\n", {"ok": [1, 2], "x": "\n"}, p=p, q="a\n") == (
+        " a\n 1\n a\n 1\n \n\n\n \n\n\n \n a\n 2"
+    )
+    assert getPartials(mustache("{{>a}}{{#x}}{{^y}}{{>b}}{{/y}}{{/x}}").ast) == ["a", "b"]
+
+
+# Lambdas:
+
+
+def test_lambdas() -> None:
+    shout = mustache("{{#f}}hi {{name}}{{/f}}")
+    fill = f => substitute(shout, {"name": "Ada", "f": f})
+    assert fill(overText(str.upper)) == "HI ADA"
+    assert fill(body => [*body, *body]) == "hi Adahi Ada"
+    assert fill(_ => "{{no}}") == "{{no}}"
+    assert fill(body => pure(body[:1])) == "hi "
+    assert fill((ctx, body) => str(len(ctx.focus.fields)) + str(len(body))) == "22"
+    assert substitute(mustache("{{f}}!"), {"f": _ => "<T>"}) == "&lt;T&gt;!"
+
+    @do
+    async def twice(body: STree) -> SubM[str]:
+        await substituteAST(body)
+        found = await search(["name"])
+        _, text = await catchSubstitute(substituteAST(body))
+        number = await toString(Number(3))
+        return pure(f" ({found == Just(String('Ada'))}, {text}, {number})")
+
+    assert fill(twice) == "hi Ada (True, hi Ada, 3)"
+
+
+# Data:
+
+data Address(street: str, number: int?)
+
+
+data User(name: str):
+    def __toMustache__(self) -> Value = \object(["name" ~> self.name, "initial" ~> self.name[0]])
+
+
+def test_toMustache() -> None:
+    assert toMustache("a") == String("a")
+    assert toMustache([1, None, (True, "b")]) == Array([Number(1), Null(), Array([Bool(True), String("b")])])
+    assert toMustache(toJSON({"a": [1]})) == toMustache({"a": [1]}) == \object(a=[1])
+    home = mustache("{{user.initial}}. {{home.street}} {{home.number}}")
+    assert substitute(home, {"user": User("Ada"), "home": Address("Main St", 5)}) == "A. Main St 5"
+
+
+# Files:
+
+
+def test_files(tmp_path: T.Any) -> None:
+    write = (name, text) => (tmp_path / name).write_text(text)
+    write("page.mustache", "{{>head.mustache}}{{>page2.mustache}}")
+    write("head.mustache", "<{{title}}>")
+    write("page2.mustache", "{{#next}}{{>page.mustache}}{{/next}}")
+    write("bad.mustache", "{{>gone.mustache}}")
+    folders = [str(tmp_path / "none"), str(tmp_path)]
+    template = fromRight(mustache(""), unIO(automaticCompile(folders, "page.mustache")))
+    assert sorted(template.partials) == ["head.mustache", "page.mustache", "page2.mustache"]
+    data = {"title": "a", "next": {"title": "b", "next": False}}
+    assert substitute(template, data) == substitute(embedTemplate(folders, "page.mustache"), data) == "<a><b>"
+    assert "'gone.mustache' not found" in str(unIO(automaticCompile(folders, "bad.mustache")).x)
+    assert embedSingleTemplate(str(tmp_path / "head.mustache")).ast == mustache("<{{title}}>").ast

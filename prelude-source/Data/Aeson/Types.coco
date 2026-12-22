@@ -5,7 +5,22 @@ parsers and conversions.
 
 import prelude.Data.Aeson as _Aeson
 from prelude.Data.Aeson import *  # NOQA (re-exported)
+from prelude.Data.Aeson.Path import (
+    Index,
+    JSONPathElement,
+    Key,
+    formatError,
+    formatPath,
+    formatRelativePath,
+)  # NOQA (re-exported)
 
 
-__all__ = []
+__all__ = [
+    "JSONPathElement",
+    "Key",
+    "Index",
+    "formatRelativePath",
+    "formatPath",
+    "formatError",
+]
 __all__.extend(_Aeson.__all__)  # NOQA (re-exported; pyright reads this form)

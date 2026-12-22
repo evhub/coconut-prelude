@@ -1,0 +1,322 @@
+"""
+Data.Yaml.Builder (the yaml package): writing YAML with anchors, aliases, and
+keys that aren't strings, which a Value can't have:
+
+    import prelude.Data.Yaml.Builder as B
+
+    B.toByteString(B.mapping([
+        ("base", B.namedMapping("base", [("retries", B.toYaml(3))])),
+        ("other", B.alias("base")),
+    ]))
+    # b"base: &base\\n  retries: 3\\nother: *base\\n"
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Data.Aeson import Number, _written
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Yaml.Internal import defaultStringStyle, stringScalar
+from prelude.Text.Libyaml import FormatOptions, _write_file, defaultFormatOptions, setWidth  # NOQA (re-exported)
+from prelude.Text.Libyaml.Emitter import emit
+from prelude.Text.Libyaml.Types import (
+    Anchor,
+    AnyMapping,
+    AnySequence,
+    Event,
+    EventAlias,
+    EventDocumentEnd,
+    EventDocumentStart,
+    EventMappingEnd,
+    EventMappingStart,
+    EventScalar,
+    EventSequenceEnd,
+    EventSequenceStart,
+    EventStreamEnd,
+    EventStreamStart,
+    NoTag,
+    PlainNoTag,
+)
+
+
+data YamlBuilder(events: T.Tuple[Event, ...]):
+    """
+    newtype YamlBuilder = YamlBuilder { unYamlBuilder :: [Event] -> [Event] }
+    -- a node of a document: its events
+    """
+
+    def unYamlBuilder(self, rest: Event[]) -> T.List[Event] =
+        """The events, before some others."""
+        [*self.events, *rest]
+
+
+case def toYaml:
+    """
+    toYaml :: ToYaml a => a -> YamlBuilder
+    -- a node for a str, a number, a bool, None or a Maybe, a list of these, a
+    --  mapping, or a list of pairs of a key and a value; or for whatever
+    --  defines __toYaml__
+    """
+    type(x: T.Any) -> YamlBuilder
+    case(x `isinstance` YamlBuilder) = x
+    case(x if x `defines` "__toYaml__") = method(x, "__toYaml__")()
+    case(Just(x)) = toYaml(x)
+    case(x if x is None or x `isinstance` Nothing) = \null
+    case(x if x is True or x is False) = \bool(x)
+    case(x `isinstance` str) = string(x)
+    case(x `isinstance` (int, float, Scientific)) = scientific(x)
+    case(x `isinstance` T.Mapping) = mappingComplex([(toYaml(k), toYaml(v)) for k, v in x.items()])
+    case(x `isinstance` (list, tuple) if x and all(_is_plain_tuple(p) and len(p) == 2 for p in x)) =
+        mappingComplex([(toYaml(k), toYaml(v)) for k, v in x])
+    case(x `isinstance` (list, tuple)) = array([toYaml(y) for y in x])
+    case(x):
+        raise TypeError(f"no instance ToYaml {type(x).__name__}: {show(x)}")
+
+
+def pair(key: str, x: T.Any) -> (str; YamlBuilder) =
+    """
+    (.=) :: ToYaml a => Text -> a -> (Text, YamlBuilder)
+    """
+    (key, toYaml(x))
+
+
+def maybeNamedMappingComplex(anchor: Anchor, pairs: (YamlBuilder; YamlBuilder)[]) -> YamlBuilder =
+    """
+    maybeNamedMappingComplex :: Maybe Text -> [(YamlBuilder, YamlBuilder)] -> YamlBuilder
+    """
+    YamlBuilder((
+        EventMappingStart(NoTag(), AnyMapping(), anchor),
+        *(event for key, value in pairs for event in key.events + value.events),
+        EventMappingEnd(),
+    ))
+
+
+def mappingComplex(pairs: (YamlBuilder; YamlBuilder)[]) -> YamlBuilder =
+    """
+    mappingComplex :: [(YamlBuilder, YamlBuilder)] -> YamlBuilder
+    -- a mapping with any nodes as its keys
+    """
+    maybeNamedMappingComplex(nothing, pairs)
+
+
+def namedMappingComplex(name: str, pairs: (YamlBuilder; YamlBuilder)[]) -> YamlBuilder =
+    """
+    namedMappingComplex :: Text -> [(YamlBuilder, YamlBuilder)] -> YamlBuilder
+    """
+    maybeNamedMappingComplex(Just(name), pairs)
+
+
+def maybeNamedMapping(anchor: Anchor, pairs: (str; YamlBuilder)[]) -> YamlBuilder =
+    """
+    maybeNamedMapping :: Maybe Text -> [(Text, YamlBuilder)] -> YamlBuilder
+    """
+    maybeNamedMappingComplex(anchor, [(string(key), value) for key, value in pairs])
+
+
+def mapping(pairs: (str; YamlBuilder)[]) -> YamlBuilder =
+    """
+    mapping :: [(Text, YamlBuilder)] -> YamlBuilder
+    """
+    maybeNamedMapping(nothing, pairs)
+
+
+def namedMapping(name: str, pairs: (str; YamlBuilder)[]) -> YamlBuilder =
+    """
+    namedMapping :: Text -> [(Text, YamlBuilder)] -> YamlBuilder
+    -- with an anchor, for an alias
+    """
+    maybeNamedMapping(Just(name), pairs)
+
+
+def maybeNamedArray(anchor: Anchor, items: YamlBuilder[]) -> YamlBuilder =
+    """
+    maybeNamedArray :: Maybe Text -> [YamlBuilder] -> YamlBuilder
+    """
+    YamlBuilder((
+        EventSequenceStart(NoTag(), AnySequence(), anchor),
+        *(event for item in items for event in item.events),
+        EventSequenceEnd(),
+    ))
+
+
+def array(items: YamlBuilder[]) -> YamlBuilder =
+    """
+    array :: [YamlBuilder] -> YamlBuilder
+    """
+    maybeNamedArray(nothing, items)
+
+
+def namedArray(name: str, items: YamlBuilder[]) -> YamlBuilder =
+    """
+    namedArray :: Text -> [YamlBuilder] -> YamlBuilder
+    """
+    maybeNamedArray(Just(name), items)
+
+
+def maybeNamedString(anchor: Anchor, text: str) -> YamlBuilder =
+    """
+    maybeNamedString :: Maybe Text -> Text -> YamlBuilder
+    """
+    YamlBuilder((stringScalar(defaultStringStyle, anchor, text),))
+
+
+def string(text: str) -> YamlBuilder =
+    """
+    string :: Text -> YamlBuilder
+    """
+    maybeNamedString(nothing, text)
+
+
+def namedString(name: str, text: str) -> YamlBuilder =
+    """
+    namedString :: Text -> Text -> YamlBuilder
+    """
+    maybeNamedString(Just(name), text)
+
+
+def _plain(anchor: Maybe[str], text: str) -> YamlBuilder =
+    YamlBuilder((EventScalar(text, NoTag(), PlainNoTag(), anchor),))
+
+
+def maybeNamedScientific(anchor: Anchor, n: int | float | Scientific) -> YamlBuilder =
+    """
+    maybeNamedScientific :: Maybe Text -> Scientific -> YamlBuilder
+    """
+    _plain(anchor, _written(None, "", Number(n)))
+
+
+def scientific(n: int | float | Scientific) -> YamlBuilder =
+    """
+    scientific :: Scientific -> YamlBuilder
+    """
+    maybeNamedScientific(nothing, n)
+
+
+def namedScientific(name: str, n: int | float | Scientific) -> YamlBuilder =
+    """
+    namedScientific :: Text -> Scientific -> YamlBuilder
+    """
+    maybeNamedScientific(Just(name), n)
+
+
+#: number :: Scientific -> YamlBuilder
+#: -- deprecated in Haskell, for scientific
+number = scientific
+
+
+def maybeNamedBool(anchor: Anchor, b: T.Any) -> YamlBuilder =
+    """
+    maybeNamedBool :: Maybe Text -> Bool -> YamlBuilder
+    """
+    _plain(anchor, "true" if b else "false")
+
+
+def \bool(b: T.Any) -> YamlBuilder =
+    """
+    bool :: Bool -> YamlBuilder
+    """
+    maybeNamedBool(nothing, b)
+
+
+def namedBool(name: str, b: T.Any) -> YamlBuilder =
+    """
+    namedBool :: Text -> Bool -> YamlBuilder
+    """
+    maybeNamedBool(Just(name), b)
+
+
+def maybeNamedNull(anchor: Anchor) -> YamlBuilder =
+    """
+    maybeNamedNull :: Maybe Text -> YamlBuilder
+    """
+    _plain(anchor, "null")
+
+
+#: null :: YamlBuilder
+null: YamlBuilder = maybeNamedNull(nothing)
+
+
+def namedNull(name: str) -> YamlBuilder =
+    """
+    namedNull :: Text -> YamlBuilder
+    """
+    maybeNamedNull(Just(name))
+
+
+def alias(name: str) -> YamlBuilder =
+    """
+    alias :: Text -> YamlBuilder
+    -- the node with this name again
+    """
+    YamlBuilder((EventAlias(name),))
+
+
+def toByteStringWith(options: FormatOptions, x: T.Any) -> bytes =
+    """
+    toByteStringWith :: ToYaml a => FormatOptions -> a -> ByteString
+    """
+    emit(
+        options,
+        [EventStreamStart(), EventDocumentStart(), *toYaml(x).events, EventDocumentEnd(), EventStreamEnd()],
+    ).encode()
+
+
+def toByteString(x: T.Any) -> bytes =
+    """
+    toByteString :: ToYaml a => a -> ByteString
+    """
+    toByteStringWith(defaultFormatOptions, x)
+
+
+def writeYamlFileWith(options: FormatOptions, path: str, x: T.Any) -> IO[Unit] =
+    """
+    writeYamlFileWith :: ToYaml a => FormatOptions -> FilePath -> a -> IO ()
+    """
+    _write_file(path, toByteStringWith(options, x))
+
+
+def writeYamlFile(path: str, x: T.Any) -> IO[Unit] =
+    """
+    writeYamlFile :: ToYaml a => FilePath -> a -> IO ()
+    """
+    writeYamlFileWith(defaultFormatOptions, path, x)
+
+
+__all__ = [
+    "setWidth",
+    "FormatOptions",
+    "YamlBuilder",
+    "toYaml",
+    "pair",
+    "maybeNamedMappingComplex",
+    "mappingComplex",
+    "namedMappingComplex",
+    "maybeNamedMapping",
+    "mapping",
+    "namedMapping",
+    "maybeNamedArray",
+    "array",
+    "namedArray",
+    "maybeNamedString",
+    "string",
+    "namedString",
+    "maybeNamedScientific",
+    "scientific",
+    "namedScientific",
+    "number",
+    "maybeNamedBool",
+    "bool",
+    "namedBool",
+    "maybeNamedNull",
+    "null",
+    "namedNull",
+    "alias",
+    "toByteStringWith",
+    "toByteString",
+    "writeYamlFileWith",
+    "writeYamlFile",
+]

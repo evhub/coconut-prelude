@@ -1,0 +1,252 @@
+"""
+Text.Libyaml (the libyaml package): YAML as a stream of events, which is what
+Data.Yaml is made from. Use this instead of it to keep what a Value doesn't
+have, such as tags, anchors, and the styles of scalars, or to change a
+document that you don't need as a whole:
+
+    from prelude.Data.Conduit import runConduitRes, operator .|
+    import prelude.Data.Conduit.Combinators as C
+    import prelude.Text.Libyaml as Y
+
+    runConduitRes(
+        Y.decode(b"greeting: 'hi'")
+        .| C.map(e => e._replace(style=Y.DoubleQuoted()) if e `isinstance` Y.EventScalar else e)
+        .| Y.encode
+    )
+    # an IO action that returns b'"greeting": "hi"\\n'
+
+The parser and the emitter are written in Coconut, following the C library
+that Haskell's package uses, so they accept the same documents, and write them
+in the same way.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, liftIO
+from prelude.Data.Conduit import ConduitT
+from prelude.Data.Conduit.Combinators import sinkList, yieldMany
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Text.Libyaml.Emitter import (
+    FormatOptions,
+    defaultFormatOptions,
+    emit,
+    renderAllTags,
+    renderNoTags,
+    renderScalarTags,
+    renderUriTags,
+    setTagRendering,
+    setWidth,
+)
+from prelude.Text.Libyaml.Parser import parse, parse_marked
+from prelude.Text.Libyaml.Types import (
+    Anchor,
+    AnchorName,
+    Any,
+    AnyMapping,
+    AnySequence,
+    BlockMapping,
+    BlockSequence,
+    BoolTag,
+    DoubleQuoted,
+    Event,
+    EventAlias,
+    EventDocumentEnd,
+    EventDocumentStart,
+    EventMappingEnd,
+    EventMappingStart,
+    EventScalar,
+    EventSequenceEnd,
+    EventSequenceStart,
+    EventStreamEnd,
+    EventStreamStart,
+    FloatTag,
+    FlowMapping,
+    FlowSequence,
+    Folded,
+    IntTag,
+    Literal,
+    MapTag,
+    MappingStyle,
+    MarkedEvent,
+    NoTag,
+    NullTag,
+    Plain,
+    PlainNoTag,
+    SeqTag,
+    SequenceStyle,
+    SetTag,
+    SingleQuoted,
+    StrTag,
+    Style,
+    Tag,
+    UriTag,
+    YamlException,
+    YamlMark,
+    YamlParseException,
+)  # NOQA (re-exported)
+
+
+def decode(document: bytes | str) -> ConduitT[T.Any, Event, Unit] =
+    """
+    decode :: MonadResource m => ByteString -> ConduitM i Event m ()
+    -- a document's events; it raises a YamlParseException at the first thing
+    --  that isn't YAML, after the events before it
+    """
+    yieldMany(_events(document))
+
+
+def decodeMarked(document: bytes | str) -> ConduitT[T.Any, MarkedEvent, Unit] =
+    """
+    decodeMarked :: MonadResource m => ByteString -> ConduitM i MarkedEvent m ()
+    -- with where each event is in the document
+    """
+    yieldMany(parse_marked(_text(document)) if document else [])
+
+
+def _events(document: bytes | str) -> Event$[] = parse(_text(document)) if document else []
+
+
+case def _text:
+    """The text of a document, which can be in UTF-16 if it starts with a byte order mark."""
+    type(document: bytes | str) -> str
+    case(document `isinstance` str) = document
+    case(document if document.startswith((b"\xff\xfe", b"\xfe\xff"))) = _decoded(document, "utf-16")
+    case(document) = _decoded(document, "utf-8")
+
+
+def _decoded(document: bytes, encoding: str) -> str:
+    try:
+        return document.decode(encoding)
+    except UnicodeDecodeError as err:
+        # a mark counts characters, and these are the ones before the problem
+        before = document[: err.start].decode(encoding, "replace")
+        line_start = before.rfind("\n") + 1
+        raise YamlParseException(
+            f"invalid {encoding.upper()} in the document",
+            "",
+            YamlMark(len(before), before.count("\n"), len(before) - line_start),
+        ) from None
+
+
+def decodeFile(path: str) -> ConduitT[T.Any, Event, Unit] =
+    """
+    decodeFile :: MonadResource m => FilePath -> ConduitM i Event m ()
+    """
+    liftIO(_read(path)) `bind` decode
+
+
+def decodeFileMarked(path: str) -> ConduitT[T.Any, MarkedEvent, Unit] =
+    """
+    decodeFileMarked :: MonadResource m => FilePath -> ConduitM i MarkedEvent m ()
+    """
+    liftIO(_read(path)) `bind` decodeMarked
+
+
+def _read(path: str) -> IO[bytes] = IO(() => _contents(path))
+
+
+def _contents(path: str) -> bytes:
+    try:
+        with open(path, "rb") as handle:
+            return handle.read()
+    except FileNotFoundError:
+        raise YamlException("Yaml file not found: " + path) from None
+
+
+def encodeWith(options: FormatOptions) -> ConduitT[Event, T.Any, bytes] =
+    """
+    encodeWith :: MonadResource m => FormatOptions -> ConduitM Event o m ByteString
+    """
+    fmap((events => emit(options, events).encode()), sinkList)
+
+
+#: encode :: MonadResource m => ConduitM Event o m ByteString
+encode: ConduitT[Event, T.Any, bytes] = encodeWith(defaultFormatOptions)
+
+
+def encodeFileWith(options: FormatOptions, path: str) -> ConduitT[Event, T.Any, Unit] =
+    """
+    encodeFileWith :: MonadResource m => FormatOptions -> FilePath -> ConduitM Event o m ()
+    """
+    encodeWith(options) `bind` (document => liftIO(_write_file(path, document)))
+
+
+def encodeFile(path: str) -> ConduitT[Event, T.Any, Unit] =
+    """
+    encodeFile :: MonadResource m => FilePath -> ConduitM Event o m ()
+    """
+    encodeFileWith(defaultFormatOptions, path)
+
+
+def _write_file(path: str, document: bytes) -> IO[Unit] = IO(() => _write_bytes(path, document))
+
+
+def _write_bytes(path: str, document: bytes) -> Unit:
+    with open(path, "wb") as handle:
+        handle.write(document)
+    return ()
+
+
+__all__ = [
+    "decode",
+    "decodeMarked",
+    "decodeFile",
+    "decodeFileMarked",
+    "encode",
+    "encodeWith",
+    "encodeFile",
+    "encodeFileWith",
+    "FormatOptions",
+    "defaultFormatOptions",
+    "setWidth",
+    "setTagRendering",
+    "renderScalarTags",
+    "renderAllTags",
+    "renderNoTags",
+    "renderUriTags",
+    "MarkedEvent",
+    "YamlMark",
+    "YamlException",
+    "YamlParseException",
+    "AnchorName",
+    "Anchor",
+    "Event",
+    "EventStreamStart",
+    "EventStreamEnd",
+    "EventDocumentStart",
+    "EventDocumentEnd",
+    "EventAlias",
+    "EventScalar",
+    "EventSequenceStart",
+    "EventSequenceEnd",
+    "EventMappingStart",
+    "EventMappingEnd",
+    "Style",
+    "Any",
+    "Plain",
+    "SingleQuoted",
+    "DoubleQuoted",
+    "Literal",
+    "Folded",
+    "PlainNoTag",
+    "SequenceStyle",
+    "AnySequence",
+    "BlockSequence",
+    "FlowSequence",
+    "MappingStyle",
+    "AnyMapping",
+    "BlockMapping",
+    "FlowMapping",
+    "Tag",
+    "StrTag",
+    "FloatTag",
+    "NullTag",
+    "BoolTag",
+    "SetTag",
+    "IntTag",
+    "SeqTag",
+    "MapTag",
+    "UriTag",
+    "NoTag",
+]

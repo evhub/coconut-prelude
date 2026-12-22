@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc9327812
+# __coconut_hash__ = 0x3705119a
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../prelude-source/Data/Aeson/Types.coco by the Coconut compiler; edit that file rather than this one.
@@ -83,7 +83,19 @@ else:
 
 import prelude.Data.Aeson as _Aeson  #6 (line in Coconut source)
 from prelude.Data.Aeson import *  # NOQA (re-exported)  #7 (line in Coconut source)
+from prelude.Data.Aeson.Path import Index  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Data.Aeson.Path import JSONPathElement  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Data.Aeson.Path import Key  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Data.Aeson.Path import formatError  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Data.Aeson.Path import formatPath  # NOQA (re-exported)  #8 (line in Coconut source)
+from prelude.Data.Aeson.Path import formatRelativePath  # NOQA (re-exported)  #8 (line in Coconut source)
 
 
-__all__ = []  #10 (line in Coconut source)
-__all__.extend(_Aeson.__all__)  # NOQA (re-exported; pyright reads this form)  #11 (line in Coconut source)
+__all__ = [  #18 (line in Coconut source)
+    "JSONPathElement",  #19 (line in Coconut source)
+    "Key",  #20 (line in Coconut source)
+    "Index",  #21 (line in Coconut source)
+    "formatRelativePath",  #22 (line in Coconut source)
+    "formatPath",  #23 (line in Coconut source)
+    "formatError"]  #24 (line in Coconut source)
+__all__.extend(_Aeson.__all__)  # NOQA (re-exported; pyright reads this form)  #26 (line in Coconut source)

@@ -1,0 +1,301 @@
+"""
+Text.Mustache.Render: filling mustache templates in.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.show import \show as _show
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Data.List import mapAccumL
+from prelude.Data.Scientific import Scientific, floatingOrInteger
+from prelude.Text.Mustache.Types import (
+    Array,
+    Bool,
+    Context,
+    Implicit,
+    InvertedSection,
+    Key,
+    Lambda,
+    NamedData,
+    Node,
+    Null,
+    Number,
+    Object,
+    Partial,
+    STree,
+    Section,
+    String,
+    SubM,
+    Template,
+    TemplateCache,
+    TextBlock,
+    Value,
+    Variable,
+    _Pieces,
+    toMustache,
+)
+
+
+union SubstitutionError:
+    """
+    data SubstitutionError
+        = VariableNotFound [Key]
+        | InvalidImplicitSectionContextType String
+        | InvertedImplicitSection
+        | SectionTargetNotFound [Key]
+        | PartialNotFound FilePath
+        | DirectlyRenderedValue Value
+    """
+    data VariableNotFound(keys: T.List[Key])
+    data InvalidImplicitSectionContextType(kind: str)
+    data InvertedImplicitSection()
+    data SectionTargetNotFound(keys: T.List[Key])
+    data PartialNotFound(name: str)
+    data DirectlyRenderedValue(value: Value)
+
+
+def substitute(template: Template, x: T.Any) -> str =
+    """
+    substitute :: ToMustache k => Template -> k -> Text
+    -- the template filled in with x, and with nothing where that has no value
+    """
+    substituteValue(template, toMustache(x))
+
+
+def checkedSubstitute(template: Template, x: T.Any) -> (T.List[SubstitutionError]; str) =
+    """
+    checkedSubstitute :: ToMustache k => Template -> k -> ([SubstitutionError], Text)
+    -- with what went wrong
+    """
+    checkedSubstituteValue(template, toMustache(x))
+
+
+def substituteValue(template: Template, value: Value) -> str =
+    """
+    substituteValue :: Template -> Value -> Text
+    """
+    checkedSubstituteValue(template, value)[1]
+
+
+def checkedSubstituteValue(template: Template, value: Value) -> (T.List[SubstitutionError]; str) =
+    """
+    checkedSubstituteValue :: Template -> Value -> ([SubstitutionError], Text)
+    """
+    _separated(_render(template.ast, Context([], value), template.partials))
+
+
+def _separated(pieces: _Pieces) -> (T.List[SubstitutionError]; str) =
+    ([x for x in everything if not x `isinstance` str], "".join(x for x in everything if x `isinstance` str)) where:
+        everything = list(pieces)
+
+
+def _render(nodes: STree, ctx: Context, partials: TemplateCache) -> _Pieces =
+    """The pieces of text that some nodes turn into, and the errors, in order."""
+    flatten(map(_node$(?, ctx, partials), nodes))
+
+
+def _enter(ctx: Context, focus: Value, *between: Value) -> Context =
+    """The context inside of a section."""
+    Context([*between, ctx.focus, *ctx.parents], focus)
+
+
+case def _node:
+    type(node: Node, ctx: Context, partials: TemplateCache) -> _Pieces
+    case(TextBlock(text), _, _) = [text]
+    case(Section(Implicit(), body), Context(_, focus) as ctx, partials) = _implicit_section(focus, body, ctx, partials)
+    case(Section(NamedData(keys), body), ctx, partials) = _section(keys, _search(keys, ctx), body, ctx, partials)
+    case(InvertedSection(Implicit(), _), _, _) = [InvertedImplicitSection()]
+    case(InvertedSection(NamedData(keys), body), ctx, partials) =
+        _render(body, ctx, partials) if _is_empty(_search(keys, ctx)) else []
+    # (Haskell doesn't escape these, unlike mustache's specification)
+    case(Variable(escaped, Implicit()), ctx, partials) = _variable([], escaped, Just(ctx.focus), ctx, partials)
+    case(Variable(escaped, NamedData(keys)), ctx, partials) =
+        _variable(keys, escaped, _search(keys, ctx), ctx, partials)
+    case(Partial(_, name), _, partials if name not in partials) = [PartialNotFound(name)]
+    case(Partial(indentation, name), ctx, partials) =
+        _render(_indented(indentation, partials[name].ast), ctx, {**partials, **partials[name].partials})
+
+
+case def _implicit_section:
+    type(focus: Value, body: STree, ctx: Context, partials: TemplateCache) -> _Pieces
+    case(Array(elements), body, ctx, partials) = flatten(_render(body, _enter(ctx, x), partials) for x in elements)
+    case(Object(_), body, ctx, partials) = _render(body, ctx, partials)
+    case(focus, _, _, _) = [InvalidImplicitSectionContextType(type(focus).__name__)]
+
+
+case def _section:
+    type(keys: T.List[Key], target: Maybe[Value], body: STree, ctx: Context, partials: TemplateCache) -> _Pieces
+    case(keys, Nothing(), _, _, _) = [SectionTargetNotFound(keys)]
+    case(_, target, _, _, _ if _is_empty(target)) = []
+    case(_, Just(Array(elements) as whole), body, ctx, partials) =
+        flatten(_render(body, _enter(ctx, x, whole), partials) for x in elements)
+    case(_, Just(Lambda(func)), body, ctx, partials) =
+        pieces :: _render(new_body, ctx, partials) where:
+            new_body, pieces = func(body).runSubM(ctx, partials)
+    case(_, Just(focus), body, ctx, partials) = _render(body, _enter(ctx, focus), partials)
+
+
+case def _is_empty:
+    """Whether an inverted section is there for a value, and a section isn't."""
+    type(target: Maybe[Value]) -> bool
+    case(Nothing()) = True
+    case(Just(Bool(b))) = not b
+    case(Just(Null())) = True
+    case(Just(Array(elements))) = not elements
+    case(_) = False
+
+
+case def _variable:
+    type(keys: T.List[Key], escaped: bool, target: Maybe[Value], ctx: Context, partials: TemplateCache) -> _Pieces
+    case(keys, _, Nothing(), _, _) = [VariableNotFound(keys)]
+    case(_, True, Just(value), ctx, partials) =
+        (x.translate(_escapes) if x `isinstance` str else x for x in _text_of(value, ctx, partials))
+    case(_, _, Just(value), ctx, partials) = _text_of(value, ctx, partials)
+
+
+#: what & < > " and ' are in XML
+_escapes = str.maketrans({'"': "&quot;", "'": "&#39;", "&": "&amp;", "<": "&lt;", ">": "&gt;"})
+
+
+case def _text_of:
+    type(value: Value, ctx: Context, partials: TemplateCache) -> _Pieces
+    case(String(text), _, _) = [text]
+    case(Number(n `isinstance` Scientific), _, _) = [_show(floatingOrInteger(n).x)]
+    case(Number(n), _, _) = [_show(int(n) if int(n) == n else n)]
+    case(Lambda(_) as value, ctx, partials) = _section([], Just(value), [], ctx, partials)
+    case(value, _, _) = [DirectlyRenderedValue(value), _show(value)]
+
+
+def _search(keys: T.List[Key], ctx: Context) -> Maybe[Value] =
+    """The value of the first key in the closest object that has it, and then of the others in that."""
+    (Just(found[0].fields[key]) if found else nothing) `bind` innerSearch$(others) where:
+        key, *others = keys
+        found = [x for x in [ctx.focus, *ctx.parents] if x `isinstance` Object and key in x.fields][:1]
+
+
+case def innerSearch:
+    """
+    innerSearch :: [Key] -> Value -> Maybe Value
+    -- the value of keys, each in the object that's the value of the one before
+    """
+    type(keys: T.List[Key], value: Value) -> Maybe[Value]
+    case([], value) = Just(value)
+    case([key] + keys, Object(fields) if key in fields) = innerSearch(keys, fields[key])
+    case(_, _) = nothing
+
+
+case def _indented:
+    """
+    The nodes of a partial, with an indentation at the start of each line. (Haskell's leaves out the lines after a
+    section, and indents a partial at the start of a partial twice.)
+    """
+    type(indentation: Maybe[str], nodes: STree) -> STree
+    case(Just(indentation), nodes if indentation) = _indent_all(indentation, True, nodes)[1]
+    case(_, nodes) = nodes
+
+
+def _indent_all(indentation: str, at_start: bool, nodes: STree) -> (bool; STree) =
+    """Indents nodes that begin at the start of a line, or don't, and says whether what's after them does."""
+    (at_end, list(flatten(indented))) where:
+        at_end, indented = mapAccumL(_indent$(indentation), at_start, nodes)
+
+
+case def _indent:
+    type(indentation: str, at_start: bool, node: Node) -> (bool; STree)
+    case(indentation, at_start, TextBlock(text)) = (text.endswith("\n"), [TextBlock(start + indented)]) where:
+        start = indentation if at_start else ""
+        indented = text.replace("\n", "\n" + indentation) |> (
+            .removesuffix(indentation) if text.endswith("\n") else ident
+        )
+    case(indentation, True, Partial(Just(more), name)) = (True, [Partial(Just(indentation + more), name)])
+    case(indentation, at_start, Section(target, body)) = _indent_section(indentation, at_start, Section$(target), body)
+    case(indentation, at_start, InvertedSection(target, body)) =
+        _indent_section(indentation, at_start, InvertedSection$(target), body)
+    case(indentation, True, node) = (False, [TextBlock(indentation), node])
+    case(_, _, node) = (False, [node])
+
+
+def _indent_section(indentation: str, at_start: bool, make: STree -> Node, body: STree) -> (bool; STree) =
+    # (if its body ends at the start of a line, then its tags are on lines of their own)
+    (at_start or at_end, [make(indented)]) if at_end or not at_start else (False, [TextBlock(indentation), make(inside)]) where:
+        at_end, indented = _indent_all(indentation, at_start, body)
+        _, inside = _indent_all(indentation, False, body)
+
+
+# For lambdas:
+
+
+def search(keys: T.List[Key]) -> SubM[Maybe[Value]] =
+    """
+    search :: [Key] -> SubM (Maybe Value)
+    -- what a variable with these keys would be
+    """
+    SubM((ctx, _) => (_search(keys, ctx), []))
+
+
+def substituteNode(node: Node) -> SubM[Unit] =
+    """
+    substituteNode :: Node Text -> SubM ()
+    """
+    substituteAST([node])
+
+
+def substituteAST(nodes: STree) -> SubM[Unit] =
+    """
+    substituteAST :: STree -> SubM ()
+    -- writes what the nodes turn into
+    """
+    SubM((ctx, partials) => ((), _render(nodes, ctx, partials)))
+
+
+def catchSubstitute[A](m: SubM[A]) -> SubM[(A; str)] =
+    """
+    catchSubstitute :: SubM a -> SubM (a, Text)
+    -- the text that m writes, instead of writing it
+    """
+    SubM((ctx, partials) => _caught(*m.runSubM(ctx, partials)))
+
+
+def _caught(x: T.Any, pieces: _Pieces) -> (T.Any; _Pieces) = ((x, text), errors) where:
+    errors, text = _separated(pieces)
+
+
+def toString(value: Value) -> SubM[str] =
+    """
+    toString :: Value -> SubM Text
+    """
+    catchSubstitute(SubM((ctx, partials) => ((), _text_of(value, ctx, partials)))).__fmap__(.[1])
+
+
+def overText(func: str -> str) -> Value =
+    """
+    overText :: (Text -> Text) -> Value
+    -- a Lambda that changes the text that a section turns into
+    """
+    Lambda(body => catchSubstitute(substituteAST(body)).__fmap__(_changed$(func)))
+
+
+def _changed(func: str -> str, caught: (Unit; str)) -> STree = [TextBlock(func(caught[1]))]
+
+
+__all__ = [
+    "SubstitutionError",
+    "substitute",
+    "checkedSubstitute",
+    "substituteValue",
+    "checkedSubstituteValue",
+    "innerSearch",
+    "search",
+    "substituteNode",
+    "substituteAST",
+    "catchSubstitute",
+    "toString",
+    "overText",
+    "VariableNotFound",
+    "InvalidImplicitSectionContextType",
+    "InvertedImplicitSection",
+    "SectionTargetNotFound",
+    "PartialNotFound",
+    "DirectlyRenderedValue",
+]

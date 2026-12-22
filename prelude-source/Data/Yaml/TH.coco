@@ -1,0 +1,32 @@
+"""
+Data.Yaml.TH (the yaml package): YAML in a program. Haskell needs a
+quasiquoter for this; here it's a function of a string, which raises a
+ParseException when the module is imported if it isn't YAML:
+
+    from prelude.Data.Yaml.TH import yamlQQ
+
+    defaults = yamlQQ('''
+        port: 3000
+        hosts: [localhost]
+    ''')
+"""
+
+from textwrap import dedent as _dedent
+
+from prelude.base.types import Left, Right
+from prelude.Data.Yaml import Value, decodeEither_
+
+
+def yamlQQ(text: str) -> Value:
+    """
+    yamlQQ :: QuasiQuoter
+    -- the Value that some YAML is, without the indentation that all of its lines have
+    """
+    match decodeEither_(Value, _dedent(text)):
+        case Left(err):
+            raise err
+        case Right(value):
+            return value
+
+
+__all__ = ["yamlQQ"]

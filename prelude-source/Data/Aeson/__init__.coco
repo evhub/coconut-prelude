@@ -58,6 +58,7 @@ from prelude.base.newtype import Wrapper
 from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right, Unit, maybe
 from prelude.util import _union_of as _variant_base, _union_variants as _cases, type_parts, field_types
 from prelude.Control.Monad.Catch import throwM
+from prelude.Data.Aeson.Path import JSONPathElement, _element_path, _key_path
 from prelude.Data.Fixed import Fixed
 from prelude.Data.List.NonEmpty import NonEmpty
 from prelude.Data.Scientific import (
@@ -491,10 +492,6 @@ def _sequence(results: Either$[]) -> Either =
     """Right of the list of the values, or the first Left."""
     next((r for r in items if r `isinstance` Left), None) ?? Right([r.x for r in items]) where:
         items = tuple(results)
-
-
-def _key_path(key: str) -> str =
-    "." + key if key.isidentifier() else "[" + repr(key) + "]"
 
 
 def _at(path: str, result: Either) -> Either =
@@ -1048,20 +1045,6 @@ def prependFailure(prefix: str, parser: Either) -> Either =
     modifyFailure((prefix+.), parser)
 
 
-union JSONPathElement:
-    """
-    data JSONPathElement = Key Key | Index Int
-    """
-    data Key(key: str)
-    data Index(index: int)
-
-
-case def _element_path:
-    type(elem: JSONPathElement) -> str
-    case(Key(key)) = _key_path(key)
-    case(Index(i)) = f"[{i}]"
-
-
 def withPath(parser: Either, elem: JSONPathElement) -> Either =
     """
     (<?>) :: Parser a -> JSONPathElement -> Parser a
@@ -1072,32 +1055,6 @@ def withPath(parser: Either, elem: JSONPathElement) -> Either =
 
 operator <?>
 (<?>) = withPath
-
-
-def formatRelativePath(path: JSONPathElement$[]) -> str =
-    """
-    formatRelativePath :: JSONPath -> String
-    """
-    (
-        path
-        |> map$(_element_path)
-        |> "".join
-    )
-
-
-def formatPath(path: JSONPathElement$[]) -> str =
-    """
-    formatPath :: JSONPath -> String
-    -- formatPath([Key("a"), Index(0)]) == "$.a[0]"
-    """
-    "$" + formatRelativePath(path)
-
-
-def formatError(path: JSONPathElement$[], msg: str) -> str =
-    """
-    formatError :: JSONPath -> String -> String
-    """
-    f"Error in {formatPath(path)}: {msg}"
 
 
 def explicitParseField(parser: Value -> Either, obj: T.Mapping[str, Value], key: str) -> Either =
@@ -1455,14 +1412,8 @@ __all__ = [
     "parseFail",
     "modifyFailure",
     "prependFailure",
-    "JSONPathElement",
-    "Key",
-    "Index",
     "withPath",
     (<?>).__name__,
-    "formatRelativePath",
-    "formatPath",
-    "formatError",
     "explicitParseField",
     "explicitParseFieldMaybe",
     "explicitParseFieldMaybe_",

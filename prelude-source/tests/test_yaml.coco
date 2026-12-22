@@ -1,0 +1,460 @@
+import os
+import typing as T
+
+import pytest
+
+import prelude.Data.Yaml as Y
+import prelude.Data.Yaml.Builder as B
+import prelude.Data.Yaml.Include as Include
+import prelude.Data.Yaml.Pretty as Pretty
+import prelude.Text.Libyaml as L
+from prelude import Just, Left, Right, compare, nothing, unIO
+from prelude.Data.Aeson.Types import Index, Key
+from prelude.Data.Conduit import runConduitRes, operator .|
+from prelude.Data.Conduit.Combinators import \map, sinkList, yieldMany
+from prelude.Data.Scientific import Scientific
+from prelude.Data.Yaml.Config import (
+    applyEnvValue,
+    ignoreEnv,
+    loadYamlSettings,
+    requireCustomEnv,
+    useCustomEnv,
+    useEnv,
+)
+from prelude.Data.Yaml.Internal import objToEvents
+from prelude.Data.Yaml.TH import yamlQQ
+from prelude.tests.helpers import raised
+
+
+data Server(host: str, port: int = 80)
+
+data Settings(name: str, servers: T.List[Server])
+
+
+def plain(document: bytes | str) -> T.Any = unIO(Y.decodeThrow(T.Any, document))
+
+
+def events_of(document: bytes | str) -> T.List[L.Event] = unIO(runConduitRes(L.decode(document) .| sinkList))
+
+
+def written(options: L.FormatOptions, events: L.Event[]) -> bytes:
+    whole = [L.EventStreamStart(), L.EventDocumentStart(), *events, L.EventDocumentEnd(), L.EventStreamEnd()]
+    return unIO(runConduitRes(yieldMany(whole) .| L.encodeWith(options)))
+
+
+# Decoding:
+
+
+def test_types():
+    document = """
+    name: example
+    servers:
+      - host: localhost
+        port: 8080
+      - {host: example.com}
+    """
+    settings = Settings("example", [Server("localhost", 8080), Server("example.com", 80)])
+    assert Y.decodeEither_(Settings, document) == Right(settings)
+    assert unIO(Y.decodeThrow(Settings, Y.encode(settings))) == settings
+
+
+def test_collections():
+    assert plain("- a\n- b: 1\n  c: [x, {y: z}]\n-\n  - nested\n") == [
+        "a", {"b": 1, "c": ["x", {"y": "z"}]}, ["nested"]
+    ]
+    assert plain("a:\n- 1\n- 2\nb: {}\nc: []\n") == {"a": [1, 2], "b": {}, "c": []}
+    assert plain("? complex\n: value\n? other\n") == {"complex": "value", "other": None}
+    assert plain('{"json": [1, 2.5, true, null, "x"]}') == {"json": [1, 2.5, True, None, "x"]}
+    assert plain("[a: 1, b]") == [{"a": 1}, "b"]
+
+
+SCALARS = [
+    ("null", None),
+    ("Null", None),
+    ("~", None),
+    ("", None),
+    ("yes", True),
+    ("Y", True),
+    ("On", True),
+    ("TRUE", True),
+    ("no", False),
+    ("Off", False),
+    ("12345", 12345),
+    ("+12345", 12345),
+    ("-7", -7),
+    ("0o14", 12),
+    ("0xdeadBEEF", 3735928559),
+    ("1.23015e+3", 1230.15),
+    ("9.78159610558926e-5", 9.78159610558926e-5),
+    ("12345a", "12345a"),
+    ("1234-foo", "1234-foo"),
+    ('"1234"', "1234"),
+    ("'yes'", "yes"),
+    ("!!str 1234", "1234"),
+    ("a b  c", "a b  c"),
+    ("it''s", "it''s"),
+    ("'it''s'", "it's"),
+    ("http://example.com/#x", "http://example.com/#x"),
+    ("x # comment", "x"),
+    (r'"\x41\u00e9\U0001F600\t\\\"\/"', "Aé😀\t\\\"/"),
+]
+
+
+@pytest.mark.parametrize("text, value", SCALARS)
+def test_scalars(text: str, value: T.Any):
+    assert plain(f"key: {text}") == {"key": value}
+
+
+def test_exact_numbers():
+    assert Y.decodeEither_(Y.Value, "x: 1e-100000") == Right(
+        Y.Object(frozendict({"x": Y.Number(Scientific(1, -100000))}))
+    )
+    assert Y.decodeEither_(Y.Value, Y.encode(Scientific(123, 4000))) == Right(Y.Number(Scientific(123, 4000)))
+
+
+def test_multiline_scalars():
+    assert plain("a: one\n  two\n\n  three\n") == {"a": "one two\nthree"}
+    assert plain("a: 'one\n  two\n\n\n  three'\n") == {"a": "one two\n\nthree"}
+    assert plain('a: "one \\\n  two\\n\n  three"\n') == {"a": "one two\n three"}
+    assert plain("a: |\n  one\n   two\n\n  three\n\n\nb: 1") == {"a": "one\n two\n\nthree\n", "b": 1}
+    assert plain("a: |-\n  one\n") == {"a": "one"}
+    assert plain("a: |+\n  one\n\nb: 1") == {"a": "one\n\n", "b": 1}
+    assert plain("a: |2\n    one\n  two\n") == {"a": "  one\ntwo\n"}
+    assert plain("a: >\n  one\n  two\n\n  three\n   more\n  four\n") == {"a": "one two\nthree\n more\nfour\n"}
+
+
+def test_line_breaks():
+    assert plain("a: 1\r\nb: |\r\n  x\r\n  y\r\n") == {"a": 1, "b": "x\ny\n"}
+    assert plain(b"\xef\xbb\xbfa: \xc3\xa9") == {"a": "é"}
+    assert plain("a: é".encode("utf-16")) == {"a": "é"}
+
+
+def test_aliases():
+    assert plain("- &anch foo\n- baz\n- *anch\n- &anch boo\n- *anch") == ["foo", "baz", "foo", "boo", "boo"]
+    assert plain("seq: &a\n  - foo\nseq2: *a") == {"seq": ["foo"], "seq2": ["foo"]}
+    assert plain("a:\n  &id5 value: 1.0\nb:\n  *id5: 1.2") == {"a": {"value": 1.0}, "b": {"value": 1.2}}
+    assert Y.decodeEither_(T.Any, "map: *anch") == Left(Y.UnknownAlias("anch"))
+    assert Y.decodeEither_(T.Any, "map: &anch\n  key: *anch") == Left(Y.UnknownAlias("anch"))
+
+
+def test_merging():
+    assert plain("foo1: foo\nfoo2: baz\nfoo1: buz") == {"foo1": "buz", "foo2": "baz"}
+    assert plain("foo1: foo\n<<:\n  foo1: buz\n  foo3: fuz") == {"foo1": "foo", "foo3": "fuz"}
+    assert plain("m1: &m1\n  k1: 1\n  k2: 2\nm2: &m2\n  k1: 3\n  k3: 4\nm3:\n  <<: [*m1, *m2]\n  k2: 5")["m3"] == {
+        "k1": 1,
+        "k2": 5,
+        "k3": 4,
+    }
+
+
+def test_documents():
+    decoded = [
+        Y.decodeAllEither_(T.Any, text) for text in ["", "# foo\n# bar", "foo: true", "--- 1\n--- 2", "1\n...\n---\n2"]
+    ]
+    assert decoded == [Right([]), Right([]), Right([{"foo": True}]), Right([1, 2]), Right([1, 2])]
+    assert Y.decodeEither_(T.Any, "--- 1\n--- 2") == Left(Y.MultipleDocuments())
+    assert Y.decodeEither_(Y.Value, "# comment\n") == Right(Y.Null())
+
+
+def problem(tp: T.Any, document: str | bytes) -> str = str(T.cast(Left, Y.decodeEither_(tp, document)).x)
+
+
+def test_errors():
+    assert problem(T.Any, "\tthis is 'not' valid :-)") == (
+        "YAML parse exception at line 0, column 0,\n"
+        + "while scanning for the next token:\nfound character that cannot start any token"
+    )
+    assert problem(T.Any, "a: 1\nb") == (
+        "YAML parse exception at line 2, column 0,\nwhile scanning a simple key:\ncould not find expected ':'"
+    )
+    assert problem(T.Any, "[1, 2") == (
+        "YAML parse exception at line 1, column 0,\nwhile parsing a flow sequence:\ndid not find expected ',' or ']'"
+    )
+    assert problem(T.Any, "a: b: c") == (
+        "YAML parse exception at line 0, column 4:\nmapping values are not allowed in this context"
+    )
+    assert problem(T.Any, "  - foo\n  - baz\nbuz").endswith("did not find expected <document start>")
+    assert problem(T.Any, "a: 'x") == (
+        "YAML parse exception at line 0, column 5,\nwhile scanning a quoted scalar:\nfound unexpected end of stream"
+    )
+    assert problem(T.Any, "a: %").endswith("found character that cannot start any token")
+    assert problem(T.Any, "a: \x01").endswith("control characters are not allowed")
+    assert (
+        problem(T.Any, b"a: 1\nb: \xff") == "YAML parse exception at line 1, column 3:\ninvalid UTF-8 in the document"
+    )
+    assert problem(T.Any, "- a\n- {[1]: 2}") == "Error in $[1]: Non-string keys are not supported"
+    assert problem(T.List[int], "- 1\n- x").startswith("Aeson exception:\nError in $[1]: parsing Int failed")
+
+
+def test_deep_nesting():
+    deep = "[" * 3000 + "]" * 3000
+    value = T.cast(Right, Y.decodeEither_(Y.Value, deep)).x
+    assert len(events_of(deep)) == 6004
+    assert unIO(runConduitRes(yieldMany(events_of(deep)) .| L.encodeWith(L.setWidth(nothing, L.defaultFormatOptions)))) == (
+        deep.encode() + b"\n"
+    )
+    assert len(list(objToEvents(Y.defaultStringStyle, value))) == 6000
+
+
+# Encoding:
+
+
+def test_encode():
+    assert Y.encode({"foo": None}) == b"foo: null\n"
+    assert Y.encode({"foo": 4, "bar": 0.5, "baz": True}) == b"foo: 4\nbar: 0.5\nbaz: true\n"
+    assert Y.encode({"foo": "*"}) == b"foo: '*'\n"
+    assert Y.encode({"xs": [1, [2, 3], {"a": []}], "o": {}}) == b"xs:\n- 1\n- - 2\n  - 3\n- a: []\no: {}\n"
+    assert Y.encode(".") == b".\n"
+    assert Y.encode("") == b"''\n"
+    assert Y.encode("one\ntwo\n") == b"|\n  one\n  two\n"
+    assert Y.encode({"text": "one\n\n two"}) == b"text: |-\n  one\n\n   two\n"
+    assert Y.encode({"true": 1, "1.2": 2, "x": "123"}) == b"'true': 1\n'1.2': 2\nx: '123'\n"
+    assert Y.encode({"é": "😀\x07"}) == '"é": "😀\\a"\n'.replace('"é"', "é").encode()
+
+
+ROUND_TRIPS = [
+    'fo"o',
+    "fo'o",
+    "fo\\'o",
+    "fo: o",
+    "foo\nbar\nbaz\n",
+    "\nfoo",
+    "foo\n\n\n",
+    " leading",
+    "trailing ",
+    "trailing \n",
+    "tab\there",
+    "- not a list",
+    "# not a comment",
+    "x #y",
+    "---",
+    "--- x",
+    "...",
+    "&a",
+    "%x",
+    "@x",
+    "`x",
+    "[x",
+    "x]",
+    "?",
+    "? x",
+    "\x85\u2028\u2029\xa0\ufeff",
+    "a long line " * 20,
+    "two\nlong lines " * 20,
+    "y",
+    "On",
+    "12e3",
+    "+123",
+    "0x1f",
+    "null",
+    "~",
+    "",
+    "\r\n",
+    "<<",
+]
+
+
+@pytest.mark.parametrize("text", ROUND_TRIPS)
+def test_strings_round_trip(text: str):
+    values = [text, [text], {text: text}, {"x": [text, {"y": text}]}]
+    assert [plain(Y.encode(value)) for value in values] == values
+    folded = Y.setStringStyle(s => (L.NoTag(), L.Folded()), Y.defaultEncodeOptions)
+    quoted = Y.setStringStyle(s => (L.NoTag(), L.SingleQuoted()), Y.defaultEncodeOptions)
+    doubled = Y.setStringStyle(s => (L.NoTag(), L.DoubleQuoted()), Y.defaultEncodeOptions)
+    assert [plain(Y.encodeWith(options, values)) for options in [folded, quoted, doubled]] == [values] * 3
+
+
+def test_width():
+    words = {"text": "some words " * 12 + "end"}
+    assert Y.encode(words) == (
+        b"text: some words some words some words some words some words some words some words\n"
+        + b"  some words some words some words some words some words end\n"
+    )
+    wide = Y.setFormat(Y.setWidth(nothing, Y.defaultFormatOptions), Y.defaultEncodeOptions)
+    assert Y.encodeWith(wide, words) == f"text: {words['text']}\n".encode()
+
+
+def test_files(tmp_path: T.Any):
+    path = str(tmp_path / "accenté.yaml")
+    unIO(Y.encodeFile(path, Server("localhost", 1)))
+    assert unIO(Y.decodeFileThrow(Server, path)) == Server("localhost", 1)
+    assert unIO(Y.decodeFile(int, path)) == nothing
+    missing = Y.InvalidYaml(Just(Y.YamlException("Yaml file not found: ./no.yaml")))
+    assert unIO(Y.decodeFileEither(Server, "./no.yaml")) == Left(missing)
+    assert raised(() => unIO(Y.decodeFileThrow(Server, "./no.yaml"))) == missing
+
+
+def test_warnings(tmp_path: T.Any):
+    def warnings(name: str, text: str) -> T.Any:
+        (tmp_path / name).write_text(text)
+        return unIO(Y.decodeFileWithWarnings(T.Any, str(tmp_path / name)))
+
+    assert warnings("a", "foo: 23\nfoo: bar\n") == Right(([Y.DuplicateKey([Key("foo")])], {"foo": "bar"}))
+    assert warnings("b", "foo:\n  - 42\n  - bar: 23\n    bar: baz\n") == Right((
+        [Y.DuplicateKey([Key("foo"), Index(1), Key("bar")])],
+        {"foo": [42, {"bar": "baz"}]},
+    ))
+    merged = "a: &ref\n  bar: 23\nb:\n  <<: *ref\n  bar: 42\n"
+    assert warnings("c", merged) == Right(([], {"a": {"bar": 23}, "b": {"bar": 42}}))
+    assert warnings("d", merged + "  bar: 65\n") == Right((
+        [Y.DuplicateKey([Key("b"), Key("bar")])],
+        {"a": {"bar": 23}, "b": {"bar": 65}},
+    ))
+
+
+def test_include(tmp_path: T.Any):
+    (tmp_path / "sub").mkdir()
+    (tmp_path / "foo.yaml").write_text("foo: 23\nbar: !include sub/bar.yaml\nbaz: 42\n")
+    (tmp_path / "sub" / "bar.yaml").write_text("one: 1\ntwo: !include ../two.yaml\n")
+    (tmp_path / "two.yaml").write_text("2")
+    (tmp_path / "loop.yaml").write_text("x: !include loop2.yaml")
+    (tmp_path / "loop2.yaml").write_text("- !include loop.yaml")
+    assert unIO(Include.decodeFileEither(T.Any, str(tmp_path / "foo.yaml"))) == Right(
+        {"foo": 23, "bar": {"one": 1, "two": 2}, "baz": 42}
+    )
+    assert unIO(Include.decodeFile(T.Any, str(tmp_path / "two.yaml"))) == Just(2)
+    assert unIO(Include.decodeFileEither(T.Any, str(tmp_path / "loop.yaml"))) == Left(Y.CyclicIncludes())
+
+
+def test_pretty():
+    value = {"b": None, "a": {"d": 1.5, "c": [True, "no"]}}
+    ordered = Pretty.setConfCompare(compare, Pretty.defConfig)
+    assert Pretty.encodePretty(Pretty.defConfig, value) == Y.encode(value)
+    assert Pretty.encodePretty(ordered, value) == b"a:\n  c:\n  - true\n  - 'no'\n  d: 1.5\nb: null\n"
+    assert (
+        Pretty.encodePretty(Pretty.setConfDropNull(True, ordered), value)
+        == b"a:\n  c:\n  - true\n  - 'no'\n  d: 1.5\n"
+    )
+
+
+def test_builder():
+    document = B.mapping([
+        ("base", B.namedMapping("base", [("retries", B.toYaml(3))])),
+        ("other", B.alias("base")),
+        B.pair("list", ["x", 1.5, None, Just(True), {"k": "v"}, [("a", 1)]]),
+    ])
+    assert B.toByteString(document) == (
+        b"base: &base\n  retries: 3\nother: *base\n"
+        + b"list:\n- x\n- 1.5\n- null\n- true\n- k: v\n- a: 1\n"
+    )
+    keyed = B.mappingComplex([(B.mapping([B.pair("foo", 1), B.pair("bar", 2)]), B.\bool(True))])
+    assert B.toByteString(keyed) == b"? foo: 1\n  bar: 2\n: true\n"
+    assert str(raised(() => B.toYaml(object()))).startswith("no instance ToYaml object")
+
+
+def test_yamlQQ():
+    assert yamlQQ("""
+        port: 3000
+        hosts: [localhost]
+    """) == Y.toJSON({"port": 3000, "hosts": ["localhost"]})
+    assert raised(() => yamlQQ("*x")) == Y.UnknownAlias("x")
+
+
+# Settings:
+
+
+def test_environment():
+    env = {"PORT": "8080", "PASSWORD": "1234"}
+    value = Y.toJSON(
+        {"port": "_env:PORT:3000", "password": "_env:PASSWORD:secret", "list": ["_env:HOME2:/root", "_env:X"]}
+    )
+    assert applyEnvValue(False, env, value) == Y.toJSON({"port": 8080, "password": "1234", "list": ["/root", None]})
+    assert applyEnvValue(True, env, value) == Y.toJSON({"port": 8080, "password": "1234", "list": [None, None]})
+
+
+def test_loadYamlSettings(tmp_path: T.Any, monkeypatch: T.Any):
+    (tmp_path / "local.yaml").write_text("name: local\nextra: {a: 1}\n")
+    (tmp_path / "main.yaml").write_text(
+        'name: main\nservers: [{host: h, port: "_env:TEST_YAML_PORT:1"}]\nextra: {a: 2, b: 3}\n'
+    )
+    paths = [str(tmp_path / "local.yaml"), str(tmp_path / "main.yaml")]
+    monkeypatch.setitem(os.environ, "TEST_YAML_PORT", "99")
+    usages = [ignoreEnv, useEnv, useCustomEnv({"TEST_YAML_PORT": "5"})]
+    loaded = [unIO(loadYamlSettings(Settings, paths, [], usage)) for usage in usages]
+    assert loaded == [Settings("local", [Server("h", port)]) for port in [1, 99, 5]]
+    assert unIO(loadYamlSettings(T.Any, paths, [{"extra": {"c": 4}}], ignoreEnv))["extra"] == {"a": 1, "b": 3, "c": 4}
+    assert str(raised(() => unIO(loadYamlSettings(Settings, paths, [], requireCustomEnv({}))))).startswith(
+        "Could not convert to expected type: Error in $.servers[0].port"
+    )
+    assert str(raised(() => unIO(loadYamlSettings(Settings, ["no.yaml"], [], useEnv)))) == (
+        "Could not parse file as YAML: no.yaml\nYAML exception:\nYaml file not found: "
+        + os.path.realpath("no.yaml")
+    )
+
+
+# Events:
+
+
+def test_events():
+    document = "foo: &anchor !bar\n  - 'bin1'\n  - *anchor\nbaz: ! {}"
+    assert events_of(document) == [
+        L.EventStreamStart(),
+        L.EventDocumentStart(),
+        L.EventMappingStart(L.NoTag(), L.BlockMapping(), nothing),
+        L.EventScalar("foo", L.NoTag(), L.Plain(), nothing),
+        L.EventSequenceStart(L.UriTag("!bar"), L.BlockSequence(), Just("anchor")),
+        L.EventScalar("bin1", L.NoTag(), L.SingleQuoted(), nothing),
+        L.EventAlias("anchor"),
+        L.EventSequenceEnd(),
+        L.EventScalar("baz", L.NoTag(), L.Plain(), nothing),
+        L.EventMappingStart(L.UriTag("!"), L.FlowMapping(), nothing),
+        L.EventMappingEnd(),
+        L.EventMappingEnd(),
+        L.EventDocumentEnd(),
+        L.EventStreamEnd(),
+    ]
+
+
+def test_marks():
+    marked = unIO(runConduitRes(L.decodeMarked("a:\n  - bc") .| sinkList))
+    places = [
+        (m.yamlEvent.text, m.yamlStartMark, m.yamlEndMark) for m in marked if m.yamlEvent `isinstance` L.EventScalar
+    ]
+    assert places == [
+        ("a", L.YamlMark(0, 0, 0), L.YamlMark(1, 0, 1)), ("bc", L.YamlMark(7, 1, 4), L.YamlMark(9, 1, 6))
+    ]
+
+
+def test_tag_directives():
+    assert [
+        event.tag
+        for event in events_of("%YAML 1.1\n%TAG !e! tag:example.com,2000:\n--- [!e!a%21b x, !<tag:x> y, !!int 3]")
+        if event `isinstance` L.EventScalar
+    ] == [L.UriTag("tag:example.com,2000:a!b"), L.UriTag("tag:x"), L.IntTag()]
+    assert problem(T.Any, "!e!x y").endswith("found undefined tag handle")
+    assert problem(T.Any, "%YAML 2.0\n--- x").endswith("found incompatible YAML document")
+
+
+def test_restyled():
+    restyle = \map(e => e._replace(style=L.DoubleQuoted()) if e `isinstance` L.EventScalar else e)
+    assert unIO(runConduitRes(L.decode(b"greeting: 'hi'") .| restyle .| L.encode)) == b'"greeting": "hi"\n'
+
+
+SAMPLE = [
+    L.EventMappingStart(L.NoTag(), L.BlockMapping(), Just("a")),
+    L.EventScalar("foo", L.UriTag("bar"), L.Plain(), Just("b")),
+    L.EventSequenceStart(L.UriTag("!baz"), L.FlowSequence(), Just("c")),
+    L.EventScalar("", L.NullTag(), L.Plain(), Just("d")),
+    L.EventSequenceEnd(),
+    L.EventMappingEnd(),
+]
+
+
+def test_tag_rendering():
+    def rendered(render: L.Event -> T.Any) -> bytes = written(
+        L.setTagRendering(render, L.defaultFormatOptions), SAMPLE
+    )
+
+    assert written(L.defaultFormatOptions, SAMPLE) == b"&a\n&b !<bar> foo: &c [&d !!null '']\n"
+    assert rendered(L.renderAllTags) == b"&a\n&b !<bar> foo: &c !baz [&d !!null '']\n"
+    assert rendered(L.renderUriTags) == b"&a\n&b !<bar> foo: &c !baz [&d '']\n"
+    assert rendered(L.renderNoTags) == b"&a\n&b foo: &c [&d '']\n"
+    styles = [L.DoubleQuoted(), L.SingleQuoted(), L.Literal(), L.Folded(), L.PlainNoTag()]
+    assert [written(L.defaultFormatOptions, [L.EventScalar("foo", L.StrTag(), style, nothing)]) for style in styles] == [
+        b'!!str "foo"\n',
+        b"!!str 'foo'\n",
+        b"!!str |-\n  foo\n",
+        b"!!str >-\n  foo\n",
+        b"foo\n",
+    ]
+    assert str(raised(() => written(L.defaultFormatOptions, [L.EventSequenceEnd()]))).startswith("expected SCALAR")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x89e78c30
+# __coconut_hash__ = 0x9c00c872
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../prelude-source/tests/test_aeson2.coco by the Coconut compiler; edit that file rather than this one.
@@ -103,6 +103,9 @@ from prelude.base.classes import asTypeOf  #10 (line in Coconut source)
 from prelude.Data.Aeson import _coconut_op_U3c_U3f_U3e  #11 (line in Coconut source)
 from prelude.Data.Aeson.Text import encodeToLazyText  #12 (line in Coconut source)
 from prelude.Data.Aeson.Text import encodeToTextBuilder  #12 (line in Coconut source)
+from prelude.Data.Aeson.Types import Index  #13 (line in Coconut source)
+from prelude.Data.Aeson.Types import Key  #13 (line in Coconut source)
+from prelude.Data.Aeson.Types import formatError  #13 (line in Coconut source)
 from prelude.Data.Aeson.Types import listParser  #13 (line in Coconut source)
 from prelude.Data.Aeson.Types import unexpected  #13 (line in Coconut source)
 from prelude.Data.Fixed import Centi  #14 (line in Coconut source)
@@ -696,8 +699,8 @@ def test_parsers() -> None:  #170 (line in Coconut source)
     assert listParser(_coconut_partial(A.parseJSON, int), A.toJSON([1, "a"])).x.startswith("[1]: parsing Int")  #177 (line in Coconut source)
     assert A.prependFailure("oh no: ", A.field(obj, "a", int)).x.startswith(".a: oh no: parsing Int failed")  #178 (line in Coconut source)
     assert A.modifyFailure(str.upper, Right(1)) == Right(1)  #179 (line in Coconut source)
-    assert ((_coconut_op_U3c_U3f_U3e)((_coconut_op_U3c_U3f_U3e)(Left("bad"), A.Index(0)), A.Key("k"))) == Left(".k[0]: bad")  #180 (line in Coconut source)
-    assert A.formatError([A.Key("a"), A.Index(0), A.Key("b c")], "bad") == "Error in $.a[0]['b c']: bad"  #181 (line in Coconut source)
+    assert ((_coconut_op_U3c_U3f_U3e)((_coconut_op_U3c_U3f_U3e)(Left("bad"), Index(0)), Key("k"))) == Left(".k[0]: bad")  #180 (line in Coconut source)
+    assert formatError([Key("a"), Index(0), Key("b c")], "bad") == "Error in $.a[0]['b c']: bad"  #181 (line in Coconut source)
     assert A.withEmbeddedJSON("E", _coconut_partial(A.parseJSON, list[int]), A.String("[1]")) == Right([1,])  #182 (line in Coconut source)
     assert A.object([A.pair("a", 1), *A.pairOmit("b", nothing), *A.pairOmit("c", 2)]) == A.object(a=1, c=2)  #183 (line in Coconut source)
 

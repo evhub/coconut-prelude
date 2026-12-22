@@ -1,0 +1,92 @@
+"""
+Data.Yaml.Pretty (the yaml package): YAML with the keys of mappings sorted, or
+without the ones whose values are null:
+
+    from prelude import compare
+    from prelude.Data.Yaml.Pretty import encodePretty, defConfig, setConfCompare
+
+    encodePretty(setConfCompare(compare, defConfig), {"b": 1, "a": 2}) == b"a: 2\\nb: 1\\n"
+"""
+
+import typing as T
+
+from prelude.base.types import EQ, Ordering
+from prelude.Data.Aeson import Array, Null, Object, Value, toJSON
+from prelude.Data.List import sortBy
+from prelude.Data.Yaml.Builder import YamlBuilder, array, mapping, toByteString, toYaml
+
+
+data Config(confCompare: (str, str) -> Ordering, confDropNull: bool):
+    """
+    data Config
+    -- make one from defConfig with setConfCompare and setConfDropNull
+    """
+
+
+#: defConfig :: Config
+#: -- keeps the order of keys, and nulls
+defConfig: Config = Config((x, y) => EQ(), False)
+
+
+def getConfCompare(config: Config) -> (str, str) -> Ordering =
+    """
+    getConfCompare :: Config -> Text -> Text -> Ordering
+    """
+    config.confCompare
+
+
+def setConfCompare(compare_keys: (str, str) -> Ordering, config: Config) -> Config =
+    """
+    setConfCompare :: (Text -> Text -> Ordering) -> Config -> Config
+    -- sorts the keys of every mapping by this
+    """
+    config._replace(confCompare=compare_keys)
+
+
+def getConfDropNull(config: Config) -> bool =
+    """
+    getConfDropNull :: Config -> Bool
+    """
+    config.confDropNull
+
+
+def setConfDropNull(drop_null: bool, config: Config) -> Config =
+    """
+    setConfDropNull :: Bool -> Config -> Config
+    -- leaves out the fields that are null
+    """
+    config._replace(confDropNull=drop_null)
+
+
+case def pretty:
+    """
+    pretty :: Config -> Value -> YamlBuilder
+    """
+    type(config: Config, v: Value) -> YamlBuilder
+    case(config, Object(items)) =
+        kept = [(k, v) for k, v in items.items() if not (config.confDropNull and v == Null())]
+        ordered = sortBy(((x, y) => config.confCompare(x[0], y[0])), kept)
+        mapping([(k, pretty(config, v)) for k, v in ordered])
+    case(config, Array(elems)) = array([pretty(config, elem) for elem in elems])
+    case(_, Null()) = toYaml(None)
+    # a String, a Number, or a Bool
+    case(_, scalar) = toYaml(T.cast(T.Any, scalar)[0])
+
+
+def encodePretty(config: Config, x: T.Any) -> bytes =
+    """
+    encodePretty :: ToJSON a => Config -> a -> ByteString
+    """
+    toByteString(pretty(config, toJSON(x)))
+
+
+__all__ = [
+    "encodePretty",
+    "Config",
+    "getConfCompare",
+    "setConfCompare",
+    "getConfDropNull",
+    "setConfDropNull",
+    "defConfig",
+    "pretty",
+]

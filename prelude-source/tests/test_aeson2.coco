@@ -10,7 +10,7 @@ from prelude import Maybe, Just, nothing, Left, Right, IO, unIO, Ordering, lt
 from prelude.base.classes import asTypeOf
 from prelude.Data.Aeson import operator <?>
 from prelude.Data.Aeson.Text import encodeToLazyText, encodeToTextBuilder
-from prelude.Data.Aeson.Types import listParser, unexpected
+from prelude.Data.Aeson.Types import Index, Key, formatError, listParser, unexpected
 from prelude.Data.Fixed import Centi
 from prelude.Data.Functor.Identity import Identity
 from prelude.Data.Int import Int8
@@ -177,8 +177,8 @@ def test_parsers() -> None:
     assert listParser(A.parseJSON$(int), A.toJSON([1, "a"])).x.startswith("[1]: parsing Int")
     assert A.prependFailure("oh no: ", A.field(obj, "a", int)).x.startswith(".a: oh no: parsing Int failed")
     assert A.modifyFailure(str.upper, Right(1)) == Right(1)
-    assert (Left("bad") <?> A.Index(0) <?> A.Key("k")) == Left(".k[0]: bad")
-    assert A.formatError([A.Key("a"), A.Index(0), A.Key("b c")], "bad") == "Error in $.a[0]['b c']: bad"
+    assert (Left("bad") <?> Index(0) <?> Key("k")) == Left(".k[0]: bad")
+    assert formatError([Key("a"), Index(0), Key("b c")], "bad") == "Error in $.a[0]['b c']: bad"
     assert A.withEmbeddedJSON("E", A.parseJSON$(list[int]), A.String("[1]")) == Right([1])
     assert A.object([A.pair("a", 1), *A.pairOmit("b", nothing), *A.pairOmit("c", 2)]) == A.object(a=1, c=2)
 

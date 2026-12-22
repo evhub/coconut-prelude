@@ -1,0 +1,384 @@
+r"""
+Data.Yaml (the yaml package): reading and writing YAML, through the same
+conversions as Data.Aeson's, so whatever has one for JSON has one for YAML:
+
+    import prelude.Data.Yaml as Y
+
+    data Server(host: str, port: int)
+    data Config(name: str, servers: T.List[Server])
+
+    Y.decodeThrow(Config, '''
+    name: example
+    servers:
+      - host: localhost
+        port: 8080
+      - {host: example.com, port: 80}
+    ''')
+
+    Y.encode(Config("example", [Server("localhost", 8080)]))
+    # b'name: example\nservers:\n- host: localhost\n  port: 8080\n'
+
+The functions that decode take the type first: Y.Value for anything, which has
+the Value constructors to match on. The ones that end in Throw work in any
+MonadThrow, and the ones that end in Either_ (decodeEither' in Haskell) and
+FileEither return an Either with a ParseException, whose str says what's wrong
+and where. A document's anchors and aliases are resolved, and <<: *other puts
+in the fields of another mapping.
+
+Data.Yaml.Config merges files with each other and with environment variables,
+Data.Yaml.Include lets files include others, Data.Yaml.Pretty sorts keys, and
+Data.Yaml.Builder and Text.Libyaml control everything else.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Exception import throwIO
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.Aeson import (
+    Array,
+    Bool,
+    Null,
+    Number,
+    Object,
+    String,
+    Value,
+    fromJSON,
+    \object,
+    pair,
+    parseEither,
+    parseJSON,
+    parseMaybe,
+    toJSON,
+    withArray,
+    withBool,
+    withObject,
+    withScientific,
+    withText,
+    field,
+    fieldMaybe,
+    operator .!=,
+)  # NOQA (re-exported)
+from prelude.Data.Yaml.Internal import (
+    AesonException,
+    CyclicIncludes,
+    DuplicateKey,
+    InvalidYaml,
+    LoadSettingsException,
+    MultipleDocuments,
+    NonScalarKey,
+    NonStringKey,
+    NonStringKeyAlias,
+    OtherParseException,
+    ParseException,
+    StringStyle,
+    UnexpectedEvent,
+    UnknownAlias,
+    \Warning,
+    decodeAllHelper_,
+    decodeHelper,
+    decodeHelper_,
+    defaultStringStyle,
+    isSpecialString,
+    objToStream,
+    prettyPrintParseException,
+    _Result,
+    _decode_all,
+    _decode_one,
+    _flattened,
+)  # NOQA (re-exported)
+from prelude.Text.Libyaml import (
+    FormatOptions,
+    YamlException,
+    YamlMark,
+    YamlParseException,
+    defaultFormatOptions,
+    setWidth,
+    _events,
+    _write_file,
+)  # NOQA (re-exported)
+from prelude.Text.Libyaml import decodeFile as _file_events
+from prelude.Text.Libyaml.Emitter import emit
+
+
+def array(values: Value[]) -> Value =
+    """
+    array :: [Value] -> Value
+    """
+    Array(tuple(values))
+
+
+# Encoding:
+
+
+data EncodeOptions(encodeOptionsStringStyle: StringStyle, encodeOptionsFormat: FormatOptions):
+    """
+    data EncodeOptions
+    -- how to write a value: make them from defaultEncodeOptions with setStringStyle and setFormat
+    """
+
+
+#: defaultEncodeOptions :: EncodeOptions
+defaultEncodeOptions: EncodeOptions = EncodeOptions(defaultStringStyle, defaultFormatOptions)
+
+
+def setStringStyle(style: StringStyle, options: EncodeOptions) -> EncodeOptions =
+    """
+    setStringStyle :: (Text -> (Tag, Style)) -> EncodeOptions -> EncodeOptions
+    -- how to write each string. One that isSpecialString is true for needs
+    --  quotes, or it won't be a string when it's decoded.
+    """
+    options._replace(encodeOptionsStringStyle=style)
+
+
+def setFormat(layout: FormatOptions, options: EncodeOptions) -> EncodeOptions =
+    """
+    setFormat :: FormatOptions -> EncodeOptions -> EncodeOptions
+    """
+    options._replace(encodeOptionsFormat=layout)
+
+
+def encodeWith(options: EncodeOptions, x: T.Any) -> bytes =
+    """
+    encodeWith :: ToJSON a => EncodeOptions -> a -> ByteString
+    """
+    emit(options.encodeOptionsFormat, objToStream(options.encodeOptionsStringStyle, x)).encode()
+
+
+def encode(x: T.Any) -> bytes =
+    """
+    encode :: ToJSON a => a -> ByteString
+    -- encode({"xs": [1, 2]}) == b"xs:\\n- 1\\n- 2\\n"
+    """
+    encodeWith(defaultEncodeOptions, x)
+
+
+def encodeFileWith(options: EncodeOptions, path: str, x: T.Any) -> IO[Unit] =
+    """
+    encodeFileWith :: ToJSON a => EncodeOptions -> FilePath -> a -> IO ()
+    """
+    _write_file(path, encodeWith(options, x))
+
+
+def encodeFile(path: str, x: T.Any) -> IO[Unit] =
+    """
+    encodeFile :: ToJSON a => FilePath -> a -> IO ()
+    """
+    encodeFileWith(defaultEncodeOptions, path, x)
+
+
+# Decoding:
+
+
+def _without_warnings(result: _Result[T.Any]) -> Either[ParseException, T.Any] = result |> fmap$(.[1])
+
+
+def decodeEither_(tp: T.Any, document: bytes | str) -> Either[ParseException, T.Any] =
+    """
+    decodeEither' :: FromJSON a => ByteString -> Either ParseException a
+    """
+    (
+        _decode_one(tp, _events_of(document))
+        |> _flattened
+        |> _without_warnings
+    )
+
+
+def decodeAllEither_(tp: T.Any, document: bytes | str) -> Either[ParseException, T.List[T.Any]] =
+    """
+    decodeAllEither' :: FromJSON a => ByteString -> Either ParseException [a]
+    -- every document in a stream of them, with --- between them
+    """
+    (
+        _decode_all(tp, _events_of(document))
+        |> _flattened
+        |> _without_warnings
+    )
+
+
+def _events_of(document: bytes | str) -> T.Any$[]:
+    """A document's events, where even a problem with its first character waits until they're asked for."""
+    yield from _events(document)
+
+
+def _throwing(result: Either[ParseException, T.Any]) -> T.Any = (
+    throwM(result.x) if result `isinstance` Left else pure(result.x)
+)
+
+
+def decodeThrow(tp: T.Any, document: bytes | str) -> T.Any =
+    """
+    decodeThrow :: (MonadThrow m, FromJSON a) => ByteString -> m a
+    """
+    _throwing(decodeEither_(tp, document))
+
+
+def decodeAllThrow(tp: T.Any, document: bytes | str) -> T.Any =
+    """
+    decodeAllThrow :: (MonadThrow m, FromJSON a) => ByteString -> m [a]
+    """
+    _throwing(decodeAllEither_(tp, document))
+
+
+def decodeFileWithWarnings(tp: T.Any, path: str) -> IO[_Result[T.Any]] =
+    """
+    decodeFileWithWarnings :: FromJSON a => FilePath -> IO (Either ParseException ([Warning], a))
+    -- the warnings are the keys that a mapping has more than once
+    """
+    decodeHelper_(tp, _file_events(path))
+
+
+def decodeAllFileWithWarnings(tp: T.Any, path: str) -> IO[_Result[T.Any]] =
+    """
+    decodeAllFileWithWarnings :: FromJSON a => FilePath -> IO (Either ParseException ([Warning], [a]))
+    """
+    decodeAllHelper_(tp, _file_events(path))
+
+
+def decodeFileEither(tp: T.Any, path: str) -> IO[Either[ParseException, T.Any]] =
+    """
+    decodeFileEither :: FromJSON a => FilePath -> IO (Either ParseException a)
+    """
+    decodeFileWithWarnings(tp, path) |> fmap$(_without_warnings)
+
+
+def decodeAllFileEither(tp: T.Any, path: str) -> IO[Either[ParseException, T.List[T.Any]]] =
+    """
+    decodeAllFileEither :: FromJSON a => FilePath -> IO (Either ParseException [a])
+    """
+    decodeAllFileWithWarnings(tp, path) |> fmap$(_without_warnings)
+
+
+def decodeFileThrow(tp: T.Any, path: str) -> IO[T.Any] =
+    """
+    decodeFileThrow :: (MonadIO m, FromJSON a) => FilePath -> m a
+    """
+    decodeFileEither(tp, path).__bind__(_thrown)
+
+
+def decodeAllFileThrow(tp: T.Any, path: str) -> IO[T.List[T.Any]] =
+    """
+    decodeAllFileThrow :: (MonadIO m, FromJSON a) => FilePath -> m [a]
+    """
+    decodeAllFileEither(tp, path).__bind__(_thrown)
+
+
+def _thrown(result: Either[ParseException, T.Any]) -> IO[T.Any] =
+    throwIO(result.x) if result `isinstance` Left else IO.__pure__(result.x)
+
+
+# Deprecated in Haskell:
+
+
+def decode(tp: T.Any, document: bytes | str) -> Maybe[T.Any] =
+    """
+    decode :: FromJSON a => ByteString -> Maybe a
+    -- decodeEither_ also says what's wrong
+    """
+    decodeEither_(tp, document) |> _found
+
+
+def _found(result: Either[ParseException, T.Any]) -> Maybe[T.Any] = (
+    Just(result.x) if result `isinstance` Right else nothing
+)
+
+
+def decodeEither(tp: T.Any, document: bytes | str) -> Either[str, T.Any] =
+    """
+    decodeEither :: FromJSON a => ByteString -> Either String a
+    -- decodeEither_ with the exception as a string
+    """
+    decodeEither_(tp, document) |> _described
+
+
+def _described(result: Either[ParseException, T.Any]) -> Either[str, T.Any] =
+    Left(str(result.x)) if result `isinstance` Left else Right(result.x)
+
+
+def decodeFile(tp: T.Any, path: str) -> IO[Maybe[T.Any]] =
+    """
+    decodeFile :: FromJSON a => FilePath -> IO (Maybe a)
+    -- Nothing for YAML of the wrong type, and an exception for something that isn't YAML
+    """
+    decodeHelper(tp, _file_events(path)).__bind__(_file_found)
+
+
+case def _file_found:
+    type(result: _Result[Either]) -> IO[Maybe[T.Any]]
+    case(Left(err)) = throwIO(err)
+    case(Right((_, parsed))) = IO.__pure__(Just(parsed.x) if parsed `isinstance` Right else nothing)
+
+
+__all__ = [
+    "encode",
+    "encodeWith",
+    "encodeFile",
+    "encodeFileWith",
+    "decodeEither_",
+    "decodeFileEither",
+    "decodeFileWithWarnings",
+    "decodeThrow",
+    "decodeFileThrow",
+    "decodeAllEither_",
+    "decodeAllFileEither",
+    "decodeAllFileWithWarnings",
+    "decodeAllThrow",
+    "decodeAllFileThrow",
+    "decodeHelper",
+    "Value",
+    "Object",
+    "Array",
+    "String",
+    "Number",
+    "Bool",
+    "Null",
+    "ParseException",
+    "NonScalarKey",
+    "UnknownAlias",
+    "UnexpectedEvent",
+    "InvalidYaml",
+    "MultipleDocuments",
+    "AesonException",
+    "OtherParseException",
+    "NonStringKey",
+    "NonStringKeyAlias",
+    "CyclicIncludes",
+    "LoadSettingsException",
+    "prettyPrintParseException",
+    "Warning",
+    "DuplicateKey",
+    "YamlException",
+    "YamlParseException",
+    "YamlMark",
+    "object",
+    "array",
+    "pair",
+    "field",
+    "fieldMaybe",
+    (.!=).__name__,
+    "withObject",
+    "withText",
+    "withArray",
+    "withScientific",
+    "withBool",
+    "parseEither",
+    "parseMaybe",
+    "toJSON",
+    "fromJSON",
+    "parseJSON",
+    "isSpecialString",
+    "EncodeOptions",
+    "defaultEncodeOptions",
+    "StringStyle",
+    "defaultStringStyle",
+    "setStringStyle",
+    "setFormat",
+    "FormatOptions",
+    "defaultFormatOptions",
+    "setWidth",
+    "decode",
+    "decodeFile",
+    "decodeEither",
+]

@@ -183,6 +183,7 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | Sockets, TLS, and HTTP (http-client, warp) | no networking, and no `select` or timeouts to wait for a socket with | `socket`, `ssl`, and `selectors`, with HTTP/1.1 written out in `base/http1.coco`; a server's connections each have a thread |
 | A row or parameter of the type that's inferred (`pathParam "id" :: ActionM Int`) | no return-type dispatch | the type is passed (`pathParam("id", int)`), and overloads give the result its type |
 | Hash tables whose transactions don't conflict (stm-containers) | no persistent hash trie, and STM here has one log for each transaction | `StmContainers` is a tree with a `TVar` at each node, which branches on the next four bits of a key's hash |
+| YAML (Haskell binds the C library libyaml) | no YAML, and Python has none either | libyaml's scanner, parser, and emitter written out in Coconut: each state is a function that a `data` record holds, and `unfold` and `reduce` drive them |
 | Which hash algorithm is meant (`hash bs :: Digest SHA256`) | no return-type dispatch, and no hashing | the algorithm is a value of a `union`, passed first, and `hashlib` does the hashing |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 

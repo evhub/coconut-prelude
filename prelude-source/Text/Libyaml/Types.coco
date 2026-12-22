@@ -1,0 +1,216 @@
+"""
+Text.Libyaml.Types: the events that a YAML document is made of, and what can
+go wrong when reading them.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.util import deriving
+
+
+type AnchorName = str
+type Anchor = Maybe[AnchorName]
+
+
+union Style:
+    """
+    data Style = Any | Plain | SingleQuoted | DoubleQuoted | Literal | Folded | PlainNoTag
+    -- how a scalar is written: foo, 'foo', "foo", or as a block after | (whose
+    --  line breaks are kept) or > (whose lines are folded together). Any lets
+    --  the emitter choose, and PlainNoTag leaves out the tag as well.
+    """
+    data Any()
+    data Plain()
+    data SingleQuoted()
+    data DoubleQuoted()
+    data Literal()
+    data Folded()
+    data PlainNoTag()
+
+
+union SequenceStyle:
+    """
+    data SequenceStyle = AnySequence | BlockSequence | FlowSequence
+    -- BlockSequence has an item on each line, after a dash, and FlowSequence is [x, y]
+    """
+    data AnySequence()
+    data BlockSequence()
+    data FlowSequence()
+
+
+union MappingStyle:
+    """
+    data MappingStyle = AnyMapping | BlockMapping | FlowMapping
+    -- BlockMapping has a key on each line, and FlowMapping is {x: 1, y: 2}
+    """
+    data AnyMapping()
+    data BlockMapping()
+    data FlowMapping()
+
+
+union Tag:
+    """
+    data Tag = StrTag | FloatTag | NullTag | BoolTag | SetTag | IntTag | SeqTag | MapTag | UriTag String | NoTag
+    -- the type that a document says a node has: !!str is StrTag, and !point
+    --  is UriTag("!point")
+    """
+    data StrTag()
+    data FloatTag()
+    data NullTag()
+    data BoolTag()
+    data SetTag()
+    data IntTag()
+    data SeqTag()
+    data MapTag()
+    data UriTag(uri: str)
+    data NoTag()
+
+
+deriving("Ord", "Read", "Enum", "Bounded")(Style)
+deriving("Ord", "Enum", "Bounded")(SequenceStyle)
+deriving("Ord", "Enum", "Bounded")(MappingStyle)
+deriving("Read")(Tag)
+
+_PREFIX = "tag:yaml.org,2002:"
+
+_STANDARD: frozendict[str, Tag] = frozendict({
+    "": NoTag(),
+    _PREFIX + "str": StrTag(),
+    _PREFIX + "float": FloatTag(),
+    _PREFIX + "null": NullTag(),
+    _PREFIX + "bool": BoolTag(),
+    _PREFIX + "set": SetTag(),
+    _PREFIX + "int": IntTag(),
+    _PREFIX + "seq": SeqTag(),
+    _PREFIX + "map": MapTag(),
+})
+
+_URIS = frozendict({tag: uri for uri, tag in _STANDARD.items()})
+
+
+def _tag(uri: str) -> Tag = _STANDARD[uri] if uri in _STANDARD else UriTag(uri)
+
+
+case def _uri:
+    type(tag: Tag) -> str
+    case(UriTag(uri)) = uri
+    case(tag) = _URIS[tag]
+
+
+union Event:
+    """
+    data Event = EventStreamStart
+               | EventStreamEnd
+               | EventDocumentStart
+               | EventDocumentEnd
+               | EventAlias AnchorName
+               | EventScalar Text Tag Style Anchor
+               | EventSequenceStart Tag SequenceStyle Anchor
+               | EventSequenceEnd
+               | EventMappingStart Tag MappingStyle Anchor
+               | EventMappingEnd
+    -- (in Haskell, a scalar's text is a ByteString that's still in UTF-8)
+    """
+    data EventStreamStart()
+    data EventStreamEnd()
+    data EventDocumentStart()
+    data EventDocumentEnd()
+    data EventAlias(name: AnchorName)
+    data EventScalar(text: str, tag: Tag, style: Style, anchor: Anchor)
+    data EventSequenceStart(tag: Tag, style: SequenceStyle, anchor: Anchor)
+    data EventSequenceEnd()
+    data EventMappingStart(tag: Tag, style: MappingStyle, anchor: Anchor)
+    data EventMappingEnd()
+
+
+data YamlMark(yamlIndex: int, yamlLine: int, yamlColumn: int):
+    """
+    data YamlMark = YamlMark { yamlIndex :: Int, yamlLine :: Int, yamlColumn :: Int }
+    -- a place in a document, where all three count from 0
+    """
+
+
+data MarkedEvent(yamlEvent: Event, yamlStartMark: YamlMark, yamlEndMark: YamlMark):
+    """
+    data MarkedEvent = MarkedEvent { yamlEvent :: Event, yamlStartMark :: YamlMark, yamlEndMark :: YamlMark }
+    """
+
+
+class YamlException(Exception):
+    """
+    data YamlException = YamlException String
+                       | YamlParseException { yamlProblem :: String, yamlContext :: String, yamlProblemMark :: YamlMark }
+    """
+    __match_args__ = ("yamlProblem",)
+
+    def __init__(self, yamlProblem: str, *rest: T.Any) -> None:
+        super().__init__(yamlProblem, *rest)
+        self.yamlProblem = yamlProblem  # NOQA (initialization)
+
+    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.args == other.args
+
+    def __hash__(self) -> int = hash(self.args)
+
+
+class YamlParseException(YamlException):
+    """What's wrong with a document, what was being read, and where."""
+    __match_args__ = ("yamlProblem", "yamlContext", "yamlProblemMark")
+
+    def __init__(self, yamlProblem: str, yamlContext: str, yamlProblemMark: YamlMark) -> None:
+        super().__init__(yamlProblem, yamlContext, yamlProblemMark)
+        self.yamlContext = yamlContext  # NOQA (initialization)
+        self.yamlProblemMark = yamlProblemMark  # NOQA (initialization)
+
+    def __str__(self) -> str =
+        f"line {self.yamlProblemMark.yamlLine + 1}, column {self.yamlProblemMark.yamlColumn + 1}: " + (
+            f"{self.yamlContext}: " if self.yamlContext else ""
+        ) + self.yamlProblem
+
+
+__all__ = [
+    "Style",
+    "SequenceStyle",
+    "MappingStyle",
+    "Tag",
+    "Event",
+    "YamlMark",
+    "MarkedEvent",
+    "YamlException",
+    "YamlParseException",
+    "AnchorName",
+    "Anchor",
+    "Any",
+    "Plain",
+    "SingleQuoted",
+    "DoubleQuoted",
+    "Literal",
+    "Folded",
+    "PlainNoTag",
+    "AnySequence",
+    "BlockSequence",
+    "FlowSequence",
+    "AnyMapping",
+    "BlockMapping",
+    "FlowMapping",
+    "StrTag",
+    "FloatTag",
+    "NullTag",
+    "BoolTag",
+    "SetTag",
+    "IntTag",
+    "SeqTag",
+    "MapTag",
+    "UriTag",
+    "NoTag",
+    "EventStreamStart",
+    "EventStreamEnd",
+    "EventDocumentStart",
+    "EventDocumentEnd",
+    "EventAlias",
+    "EventScalar",
+    "EventSequenceStart",
+    "EventSequenceEnd",
+    "EventMappingStart",
+    "EventMappingEnd",
+]

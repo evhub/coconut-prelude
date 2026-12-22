@@ -4,6 +4,7 @@ import os
 import subprocess
 import sys
 from importlib import import_module
+from inspect import ismodule
 from pathlib import Path
 from pkgutil import walk_packages
 
@@ -23,6 +24,10 @@ def test_all_names_exist() -> None:
     modules = [import_module(name) for name in names if name != "prelude.__coconut__"]
     missing = [(m.__name__, x) for m in modules for x in getattr(m, "__all__", ()) if not hasattr(m, x)]
     assert missing == [] and len(modules) > 500
+    # importing X.Y sets the attribute Y of X, so X can't have something else with that name (apart
+    #  from Control.Lens's types, which only annotations use, and Hedgehog's modules)
+    hidden = [f"{m.__name__}.{x}" for m in modules for x in getattr(m, "__all__", ()) if ismodule(getattr(m, x))]
+    assert [name for name in hidden if not name.startswith(("prelude.Control.Lens.", "prelude.Hedgehog."))] == []
 
 
 # imports each module in a process of its own, with only the Prelude already loaded
