@@ -2,7 +2,15 @@
 
 from prelude.base.classes import bind
 from prelude.base.io import IO
-from prelude.Network.Wai import Application, Middleware, Request, Response, ResponseReceived, consumeRequestBodyStrict, setRequestBodyChunks
+from prelude.Network.Wai import (
+    Application,
+    Middleware,
+    Request,
+    Response,
+    ResponseReceived,
+    consumeRequestBodyStrict,
+    setRequestBodyChunks,
+)
 from prelude.base.io import unIO
 from prelude.base.types import Just
 from prelude.Data.IORef import atomicModifyIORef, newIORef
@@ -18,7 +26,9 @@ def _overridden(req: Request, body: bytes) -> Request:
     return again._replace(requestMethod=fields[0][1]) if fields and fields[0][0] == b"_method" else again
 
 
-def _methodOverridePost(app: Application, req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived] =
+def _methodOverridePost(
+    app: Application, req: Request, respond: Response -> IO[ResponseReceived]
+) -> IO[ResponseReceived] =
     app(req, respond) if not is_form else (
         consumeRequestBodyStrict(req) `bind` (body => app(_overridden(req, body), respond))
     ) where:

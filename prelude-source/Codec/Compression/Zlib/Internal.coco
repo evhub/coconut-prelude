@@ -1,0 +1,321 @@
+"""
+Codec.Compression.Zlib.Internal (from the zlib package): what
+Codec.Compression.GZip, .Zlib, and .Zlib.Raw share.
+"""
+
+import zlib as _zlib
+
+from prelude.base.types import Maybe, error, maybe, nothing
+from prelude.util import deriving
+
+
+union Format:
+    """
+    data Format = GZip | Zlib | Raw | GZipOrZlib
+    """
+    data GZip()
+    data Zlib()
+    data Raw()
+    data GZipOrZlib()
+
+
+#: gzipFormat, zlibFormat, rawFormat, gzipOrZlibFormat :: Format
+gzipFormat: Format = GZip()
+zlibFormat: Format = Zlib()
+rawFormat: Format = Raw()
+gzipOrZlibFormat: Format = GZipOrZlib()
+
+
+# Parameters:
+
+
+data CompressionLevel(level: int):
+    """
+    newtype CompressionLevel = CompressionLevel Int
+    -- see compressionLevel
+    """
+
+
+#: defaultCompression, noCompression, bestSpeed, bestCompression :: CompressionLevel
+defaultCompression: CompressionLevel = CompressionLevel(6)
+noCompression: CompressionLevel = CompressionLevel(0)
+bestSpeed: CompressionLevel = CompressionLevel(1)
+bestCompression: CompressionLevel = CompressionLevel(9)
+
+
+def compressionLevel(n: int) -> CompressionLevel =
+    """
+    compressionLevel :: Int -> CompressionLevel
+    -- from 0 (none) to 9 (the most)
+    """
+    CompressionLevel(n) if 0 <= n <= 9 else error("CompressionLevel must be in the range 0..9")
+
+
+data Method():
+    """
+    data Method = Deflated
+    """
+
+
+#: deflateMethod :: Method
+#: -- the only one
+deflateMethod: Method = Method()
+
+
+data WindowBits(bits: int):
+    """
+    newtype WindowBits = WindowBits Int
+    -- see windowBits
+    """
+
+
+#: defaultWindowBits :: WindowBits
+defaultWindowBits: WindowBits = WindowBits(15)
+
+
+def windowBits(n: int) -> WindowBits =
+    """
+    windowBits :: Int -> WindowBits
+    -- how far back to look for repetition, 2**n bytes, with n from 9 to 15.
+    --  Decompressing takes at least as many as compressing did.
+    """
+    WindowBits(n) if 9 <= n <= 15 else error("WindowBits must be in the range 9..15")
+
+
+data MemoryLevel(level: int):
+    """
+    newtype MemoryLevel = MemoryLevel Int
+    -- see memoryLevel
+    """
+
+
+#: defaultMemoryLevel, minMemoryLevel, maxMemoryLevel :: MemoryLevel
+defaultMemoryLevel: MemoryLevel = MemoryLevel(8)
+minMemoryLevel: MemoryLevel = MemoryLevel(1)
+maxMemoryLevel: MemoryLevel = MemoryLevel(9)
+
+
+def memoryLevel(n: int) -> MemoryLevel =
+    """
+    memoryLevel :: Int -> MemoryLevel
+    -- from 1 (slow, and compresses less) to 9 (fast)
+    """
+    MemoryLevel(n) if 1 <= n <= 9 else error("MemoryLevel must be in the range 1..9")
+
+
+union CompressionStrategy:
+    """
+    data CompressionStrategy = DefaultStrategy | Filtered | HuffmanOnly | RLE | Fixed
+    """
+    data DefaultStrategy()
+    data Filtered()
+    data HuffmanOnly()
+    data RLE()
+    data Fixed()
+
+
+deriving("Ord", "Enum", "Bounded")(CompressionStrategy)
+
+#: defaultStrategy, filteredStrategy, huffmanOnlyStrategy, rleStrategy, fixedStrategy :: CompressionStrategy
+#: -- filteredStrategy is for small, somewhat random values, rleStrategy for
+#: --  images, and fixedStrategy for very short data
+defaultStrategy: CompressionStrategy = DefaultStrategy()
+filteredStrategy: CompressionStrategy = Filtered()
+huffmanOnlyStrategy: CompressionStrategy = HuffmanOnly()
+rleStrategy: CompressionStrategy = RLE()
+fixedStrategy: CompressionStrategy = Fixed()
+
+
+data CompressParams(
+    compressLevel: CompressionLevel = defaultCompression,
+    compressMethod: Method = deflateMethod,
+    compressWindowBits: WindowBits = defaultWindowBits,
+    compressMemoryLevel: MemoryLevel = defaultMemoryLevel,
+    compressStrategy: CompressionStrategy = defaultStrategy,
+    compressBufferSize: int = 16 * 1024,
+    compressDictionary: Maybe[bytes] = nothing,
+):
+    """
+    data CompressParams = CompressParams {
+        compressLevel :: CompressionLevel, compressMethod :: Method, compressWindowBits :: WindowBits,
+        compressMemoryLevel :: MemoryLevel, compressStrategy :: CompressionStrategy, compressBufferSize :: Int,
+        compressDictionary :: Maybe ByteString
+    }
+    -- compressBufferSize does nothing here
+    """
+
+
+#: defaultCompressParams :: CompressParams
+defaultCompressParams: CompressParams = CompressParams()
+
+
+data DecompressParams(
+    decompressWindowBits: WindowBits = defaultWindowBits,
+    decompressBufferSize: int = 32 * 1024,
+    decompressDictionary: Maybe[bytes] = nothing,
+    decompressAllMembers: bool = True,
+):
+    """
+    data DecompressParams = DecompressParams {
+        decompressWindowBits :: WindowBits, decompressBufferSize :: Int,
+        decompressDictionary :: Maybe ByteString, decompressAllMembers :: Bool
+    }
+    -- decompressAllMembers is for gzip files made by joining several together
+    """
+
+
+#: defaultDecompressParams :: DecompressParams
+defaultDecompressParams: DecompressParams = DecompressParams()
+
+
+# Errors:
+
+
+class DecompressError(Exception):
+    """
+    data DecompressError = TruncatedInput | DictionaryRequired | DictionaryMismatch | DataFormatError String
+    """
+    _problem = ""
+
+    def __str__(self) -> str = f"Codec.Compression.Zlib: {self._problem}"
+
+
+class TruncatedInput(DecompressError):
+    """TruncatedInput :: DecompressError"""
+    _problem = "premature end of compressed data stream"
+
+
+class DictionaryRequired(DecompressError):
+    """DictionaryRequired :: DecompressError"""
+    _problem = "compressed data stream requires custom dictionary"
+
+
+class DictionaryMismatch(DecompressError):
+    """DictionaryMismatch :: DecompressError"""
+    _problem = "given dictionary does not match the expected one"
+
+
+class DataFormatError(DecompressError):
+    """DataFormatError :: String -> DecompressError"""
+
+    def __str__(self) -> str = (
+        f"Codec.Compression.Zlib: compressed data stream format error ({self.args[0]})"
+    )
+
+
+# Compressing and decompressing:
+
+
+case def _wbits:
+    """How zlib is told what the format is."""
+    type(chosen: Format, bits: WindowBits) -> int
+    case(GZip(), WindowBits(n)) = n + 16
+    case(Zlib(), WindowBits(n)) = n
+    case(Raw(), WindowBits(n)) = -n
+    case(GZipOrZlib(), WindowBits(n)) = n + 32
+
+
+case def _strategy:
+    type(strategy: CompressionStrategy) -> int
+    case(DefaultStrategy()) = _zlib.Z_DEFAULT_STRATEGY
+    case(Filtered()) = _zlib.Z_FILTERED
+    case(HuffmanOnly()) = _zlib.Z_HUFFMAN_ONLY
+    case(RLE()) = 3
+    case(Fixed()) = 4
+
+
+def compress(chosen: Format, params: CompressParams, contents: bytes) -> bytes:
+    """
+    compress :: Format -> CompressParams -> ByteString -> ByteString
+    """
+    # (gzip has no dictionaries)
+    dictionary = (
+        maybe({}, given => {"zdict": given}, params.compressDictionary) if chosen not in (GZip(), GZipOrZlib()) else {}
+    )
+    compressor = _zlib.compressobj(
+        params.compressLevel.level, _zlib.DEFLATED, _wbits(chosen, params.compressWindowBits),
+        params.compressMemoryLevel.level, _strategy(params.compressStrategy), **dictionary,
+    )
+    return compressor.compress(contents) + compressor.flush()
+
+
+def decompress(chosen: Format, params: DecompressParams, contents: bytes) -> bytes =
+    """
+    decompress :: Format -> DecompressParams -> ByteString -> ByteString
+    -- throws a DecompressError if it can't
+    """
+    b"".join(_members(chosen, params, contents))
+
+
+def _members(chosen: Format, params: DecompressParams, contents: bytes) -> bytes$[]:
+    """What each of the files that were joined together has in it."""
+    decompressor = _zlib.decompressobj(_wbits(chosen, params.decompressWindowBits), **maybe(
+        {}, given => {"zdict": given}, params.decompressDictionary if chosen in (Zlib(), Raw()) else nothing
+    ))
+    attempt = safe_call(decompressor.decompress, contents)
+    result, left = attempt.result, decompressor.unused_data
+    if result is None:
+        raise _explained(str(attempt.error)) from attempt.error
+    elif not decompressor.eof:
+        raise TruncatedInput()
+    # (after a gzip file, whatever isn't another one is ignored)
+    has_more = params.decompressAllMembers and chosen in (GZip(), GZipOrZlib()) and left.startswith(b"\x1f\x8b")
+    return (|result|) :: (_members(chosen, params, left) if has_more else ())
+
+
+def _explained(problem: str) -> DecompressError =
+    """zlib's error as one of ours, such as "Error -3 while decompressing data: incorrect header check"."""
+    DictionaryRequired() if problem.startswith("Error 2 ") else (
+        DictionaryMismatch() if "zdict" in problem else DataFormatError(problem.split(": ")[-1])
+    )
+
+
+__all__ = [
+    "Format",
+    "gzipFormat",
+    "zlibFormat",
+    "rawFormat",
+    "gzipOrZlibFormat",
+    "CompressionLevel",
+    "defaultCompression",
+    "noCompression",
+    "bestSpeed",
+    "bestCompression",
+    "compressionLevel",
+    "Method",
+    "deflateMethod",
+    "WindowBits",
+    "defaultWindowBits",
+    "windowBits",
+    "MemoryLevel",
+    "defaultMemoryLevel",
+    "minMemoryLevel",
+    "maxMemoryLevel",
+    "memoryLevel",
+    "CompressionStrategy",
+    "defaultStrategy",
+    "filteredStrategy",
+    "huffmanOnlyStrategy",
+    "rleStrategy",
+    "fixedStrategy",
+    "CompressParams",
+    "defaultCompressParams",
+    "DecompressParams",
+    "defaultDecompressParams",
+    "DecompressError",
+    "TruncatedInput",
+    "DictionaryRequired",
+    "DictionaryMismatch",
+    "DataFormatError",
+    "compress",
+    "decompress",
+    "GZip",
+    "Zlib",
+    "Raw",
+    "GZipOrZlib",
+    "DefaultStrategy",
+    "Filtered",
+    "HuffmanOnly",
+    "RLE",
+    "Fixed",
+]

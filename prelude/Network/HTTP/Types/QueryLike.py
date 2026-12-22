@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42cd08d5
+# __coconut_hash__ = 0x340dadcc
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/QueryLike.coco by the Coconut compiler; edit that file rather than this one.
@@ -532,7 +532,9 @@ else:  #52 (line in Coconut source)
                 if _coconut_match_check_3:  #59 (line in Coconut source)
                     query = _coconut_match_set_name_query  #59 (line in Coconut source)
 
-                    return (list)((flatten)((map)(_items, query)))  #59 (line in Coconut source)
+                    return ((list)(  #63 (line in Coconut source)
+                        (flatten)(  #62 (line in Coconut source)
+                        (map)(_items, query))))  #61 (line in Coconut source)
 
 
 
@@ -544,7 +546,7 @@ else:  #52 (line in Coconut source)
 
 
 
-__all__ = [  #62 (line in Coconut source)
-    "toQueryKey",  #63 (line in Coconut source)
-    "toQueryValue",  #64 (line in Coconut source)
-    "toQuery"]  #65 (line in Coconut source)
+__all__ = [  #67 (line in Coconut source)
+    "toQueryKey",  #68 (line in Coconut source)
+    "toQueryValue",  #69 (line in Coconut source)
+    "toQuery"]  #70 (line in Coconut source)

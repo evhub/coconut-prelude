@@ -1,0 +1,226 @@
+"""Tests for Data.Pool, from the resource-pool package's own."""
+
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, Left, Unit, mapM_, nothing, pure, unIO
+from prelude import operator >>>=, operator >>>
+from prelude.base.do_notation import do
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.Async import mapConcurrently_
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Exception import throwIO, try_
+from prelude.Control.Monad import replicateM_, when
+from prelude.Data.IORef import IORef, atomicModifyIORef_, newIORef, readIORef
+from prelude.Data.Pool import (
+    Pool,
+    createPool,
+    defaultPoolConfig,
+    destroyAllResources,
+    destroyResource,
+    newPool,
+    putResource,
+    setNumStripes,
+    setPoolLabel,
+    takeResource,
+    tryTakeResource,
+    tryWithResource,
+    withResource,
+)
+from prelude.Data.Pool.Internal import PoolConfig, Stripe
+from prelude.Control.Monad.STM import readTVarIO
+from prelude.System.Timeout import timeout
+import prelude.Data.Pool.Introspection as I
+
+
+class Boom(Exception):
+    """What goes wrong in these tests."""
+
+
+data Counted(pool: Pool[int], createdCount: IORef[int], freedCount: IORef[int])
+
+
+def next_from(counter: IORef[int]) -> IO[int] = atomicModifyIORef_(counter, n => (n + 1, n + 1))
+
+
+@do
+async def mk_pool(most: int, ttl: float = 100, adjust: PoolConfig[int] -> PoolConfig[int] = ident) -> IO[Counted]:
+    created = await newIORef(0)
+    freed = await newIORef(0)
+    pool = await newPool(adjust(defaultPoolConfig(next_from(created), _ => next_from(freed), ttl, most)))
+    return pure(Counted(pool, created, freed))
+
+
+def stripes(pool: Pool[T.Any]) -> Stripe[T.Any][] = [unIO(readTVarIO(local.stripeVar)) for local in pool.localPools]
+
+
+def wait_until(ready: () -> bool, tries: int = 1000) -> None:
+    assert tries, "timed out"
+    if not ready():
+        unIO(threadDelay(5000))
+        wait_until(ready, tries - 1)
+
+
+def give_back(taken: (int; T.Any)) -> IO[Unit] = putResource(taken[1], taken[0])
+
+
+def is_queued(pool: Pool[T.Any]) -> bool = any(len(stripe.queue) > 0 for stripe in stripes(pool))
+
+
+@pytest.mark.parametrize("ttl, most, num", [(0.4, 1, 1), (float("nan"), 1, 1), (100, 0, 1), (100, 1, 0), (100, 2, 4)])
+def test_config(ttl: float, most: int, num: int) -> None:
+    config = defaultPoolConfig(pure(()), _ => pure(()), ttl, most) |> setNumStripes$(Just(num))
+    with pytest.raises(ValueError):
+        unIO(newPool(config))
+
+
+def test_reuse() -> None:
+    tp = unIO(mk_pool(5))
+    assert unIO(withResource(tp.pool, pure)) == unIO(withResource(tp.pool, pure)) == 1
+    assert unIO(readIORef(tp.createdCount)) == 1
+    first, local = unIO(takeResource(tp.pool))
+    second, _ = unIO(takeResource(tp.pool))
+    assert first != second
+    unIO(putResource(local, first))
+
+
+def test_exhausted() -> None:
+    tp = unIO(mk_pool(1))
+    x, local = unIO(takeResource(tp.pool))
+    assert unIO(tryTakeResource(tp.pool)) == nothing
+    assert unIO(tryWithResource(tp.pool, pure)) == nothing
+    unIO(putResource(local, x))
+    assert unIO(tryWithResource(tp.pool, pure)) == Just(x)
+    assert unIO(tryTakeResource(tp.pool)) == Just((x, local))
+
+
+def test_destroying() -> None:
+    tp = unIO(mk_pool(5))
+    with pytest.raises(Boom):
+        unIO(withResource(tp.pool, _ => throwIO(Boom())))
+    assert unIO(readIORef(tp.freedCount)) == 1
+    x, local = unIO(takeResource(tp.pool))
+    assert x == 2
+    unIO(destroyResource(tp.pool, local, x))
+    assert unIO(readIORef(tp.freedCount)) == 2
+
+    taken = [unIO(takeResource(tp.pool)) for _ in range(3)]
+    unIO(mapM_(give_back, taken))
+    unIO(destroyAllResources(tp.pool))
+    assert unIO(readIORef(tp.freedCount)) == 5
+    assert unIO(withResource(tp.pool, pure)) == 6
+
+
+def test_freeing_fails() -> None:
+    freed = unIO(newIORef(0))
+    pool = unIO(newPool(defaultPoolConfig(pure(0), _ => next_from(freed) >>> throwIO(Boom()), 100, 3)))
+    taken = [unIO(takeResource(pool)) for _ in range(3)]
+    unIO(mapM_(give_back, taken))
+    unIO(destroyAllResources(pool))
+    assert unIO(readIORef(freed)) == 3
+
+
+def test_stripes() -> None:
+    tp = unIO(mk_pool(5, adjust=setNumStripes$(Just(2))))
+    assert sorted(stripe.available for stripe in stripes(tp.pool)) == [2, 3]
+    assert sum(stripe.available for stripe in stripes(unIO(createPool(pure(0), _ => pure(()), 2, 1, 3)))) == 6
+
+
+def test_collecting() -> None:
+    tp = unIO(mk_pool(5, 0.5))
+    freed = () => unIO(readIORef(tp.freedCount))
+    unIO(withResource(tp.pool, pure))
+    assert freed() == 0
+    wait_until(() => freed() == 1)
+    # it goes on after the cache is empty, and for what isn't old enough the first time
+    first, local = unIO(takeResource(tp.pool))
+    second, other = unIO(takeResource(tp.pool))
+    unIO(putResource(local, first))
+    unIO(threadDelay(300000))
+    unIO(putResource(other, second))
+    wait_until(() => freed() == 2)
+    wait_until(() => freed() == 3)
+    assert stripes(tp.pool) == [Stripe(5, (), ())]
+
+
+def test_most() -> None:
+    tp = unIO(mk_pool(3))
+    unIO(mapConcurrently_(_ => replicateM_(10, withResource(tp.pool, _ => threadDelay(1000))), range(20)))
+    assert unIO(readIORef(tp.createdCount)) <= 3
+    assert [stripe.available for stripe in stripes(tp.pool)] == [3]
+
+
+def test_waking() -> None:
+    tp = unIO(mk_pool(1))
+    x, local = unIO(takeResource(tp.pool))
+    done = unIO(newEmptyMVar)
+    unIO(forkIO(withResource(tp.pool, pure) >>>= putMVar$(done)))
+    wait_until(() => is_queued(tp.pool))
+    unIO(putResource(local, x))
+    assert unIO(timeout(5000000, takeMVar(done))) == Just(x)
+
+
+def test_giving_up() -> None:
+    # a thread that stops waiting is passed over
+    tp = unIO(mk_pool(1))
+    x, local = unIO(takeResource(tp.pool))
+    assert unIO(timeout(20000, takeResource(tp.pool))) == nothing
+    done = unIO(newEmptyMVar)
+    unIO(forkIO(withResource(tp.pool, pure) >>>= putMVar$(done)))
+    wait_until(() => len(stripes(tp.pool)[0].queue) == 2)
+    unIO(putResource(local, x))
+    assert unIO(timeout(5000000, takeMVar(done))) == Just(x)
+
+
+def test_creating_fails() -> None:
+    entered = unIO(newEmptyMVar)
+    gate = unIO(newEmptyMVar)
+    pool: Pool[int] = unIO(newPool(defaultPoolConfig(
+        putMVar(entered, ()) >>> takeMVar(gate) >>> throwIO(Boom()), _ => pure(()), 100, 1
+    )))
+    first = unIO(newEmptyMVar)
+    second = unIO(newEmptyMVar)
+    unIO(forkIO(try_(withResource(pool, pure)) >>>= putMVar$(first)))
+    unIO(takeMVar(entered))
+    unIO(forkIO(try_(withResource(pool, pure)) >>>= putMVar$(second)))
+    wait_until(() => is_queued(pool))
+    # the second is woken up, to try creating one itself
+    unIO(putMVar(gate, ()))
+    assert unIO(takeMVar(first)) `isinstance` Left
+    unIO(takeMVar(entered) >>> putMVar(gate, ()))
+    assert unIO(takeMVar(second)) `isinstance` Left
+
+
+def test_introspection() -> None:
+    tp = unIO(mk_pool(1, adjust=setPoolLabel$("label")))
+    new, local = unIO(I.takeResource(tp.pool))
+    assert (new.resource, new.poolLabel, new.stripeNumber, new.availableResources, new.acquisition) == (
+        1, "label", 1, 0, I.Immediate()
+    )
+    assert new.creationTime `isinstance` Just
+    done = unIO(newEmptyMVar)
+    unIO(forkIO(I.takeResource(tp.pool) >>>= putMVar$(done)))
+    wait_until(() => is_queued(tp.pool))
+    unIO(putResource(local, new.resource))
+    delayed, _ = unIO(takeMVar(done))
+    assert delayed.acquisition == I.Delayed()
+    assert delayed.creationTime == nothing
+    unIO(putResource(local, new.resource))
+    assert unIO(I.withResource(tp.pool, .acquisition ..> pure)) == I.Immediate()
+
+
+@pytest.mark.parametrize("num", [1, 4])
+def test_stress(num: int) -> None:
+    tp = unIO(mk_pool(8, adjust=setNumStripes$(Just(num))))
+
+    def worker(i: int) -> IO[Unit] = replicateM_(20, try_(
+        withResource(tp.pool, _ => threadDelay(100) >>> when(i % 5 == 0, throwIO(Boom()))), Boom
+    ))
+    unIO(mapConcurrently_(worker, range(30)))
+    left = stripes(tp.pool)
+    assert sum(stripe.available for stripe in left) == 8
+    assert sum(len(stripe.cache) for stripe in left) == unIO(readIORef(tp.createdCount)) - unIO(
+        readIORef(tp.freedCount)
+    )
+    assert not is_queued(tp.pool)

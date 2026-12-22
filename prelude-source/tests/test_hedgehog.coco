@@ -2,11 +2,11 @@
 
 import typing as T
 import re
+import threading
 
 import pytest
 
 from prelude import EQ, GT, IO, Just, LT, Left, Ordering, Right, Unit, liftA2, nothing, pure, seqM, show, unIO
-from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Monad import replicateM
 from prelude.Control.Monad.Trans.State import StateT, evalStateT, modify, get
 from prelude.Data.Foldable import traverse_
@@ -645,9 +645,17 @@ def test_sequential():
     ) |> .split("\n") == ['Var = New "a"', "Var = Put (Var 0) 101", "Var = Fetch (Var 0)"]
 
 
+def meet(barrier: threading.Barrier) -> None:
+    """Wait for another thread to get here too, if there is one."""
+    try:
+        barrier.wait(0.25)
+    except threading.BrokenBarrierError:
+        barrier.reset()
+
+
 def test_parallel():
     ref: IORef[int] = IORef(0)
-    lock: IORef[int] = IORef(0)
+    barrier = threading.Barrier(2)
 
     def count_command(tick: IO[int]) -> Command = Command(
         const(Just(Gen.constant("count"))),
@@ -668,8 +676,9 @@ def test_parallel():
 
         return prop
 
+    # two threads that are both ticking always read the same number
     racy = readIORef(ref).__bind__(
-        n => threadDelay(2000).__bind__(_ => writeIORef(ref, n + 1)).__fmap__(const(n + 1))
+        n => IO(() => meet(barrier)).__bind__(_ => writeIORef(ref, n + 1)).__fmap__(const(n + 1))
     )
     safe = atomicModifyIORef(ref, n => (n + 1, n + 1))
     assert report_of(counts(safe)).reportStatus == OK()

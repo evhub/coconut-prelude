@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe12161c3
+# __coconut_hash__ = 0x774eb892
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../prelude-source/tests/test_cookie.coco by the Coconut compiler; edit that file rather than this one.
@@ -106,38 +106,51 @@ NOON = UTCTime(fromGregorian(2026, 2, 3), secondsToDiffTime(12 * 3600))  #14 (li
 def test_cookies() -> None:  #17 (line in Coconut source)
     cookies = [(b"a", b"1"), (b"b", b"2"), (b"c", b"=x")]  #18 (line in Coconut source)
     assert parseCookies(b'a=1; b="2";  c==x') == cookies  #19 (line in Coconut source)
-    assert parseCookies(b"") == [] and parseCookies(b"a=1;") == [(b"a", b"1"),] and parseCookies(b"flag") == [(b"flag", b""),]  #20 (line in Coconut source)
-    assert renderCookiesBS(cookies) == b"a=1;b=2;c==x" == toLazyByteString(renderCookies(cookies))  #21 (line in Coconut source)
-    assert parseCookies(renderCookiesBS(cookies)) == cookies  #22 (line in Coconut source)
-    assert parseCookiesText("k=é".encode()) == [("k", "é"),]  #23 (line in Coconut source)
-    assert (toLazyByteString)(renderCookiesText([("k", "é"),])) == "k=é".encode()  #24 (line in Coconut source)
+    assert (  #20 (line in Coconut source)
+        parseCookies(b"") == []  #21 (line in Coconut source)
+        and parseCookies(b"a=1;") == [(b"a", b"1"),]  #22 (line in Coconut source)
+        and parseCookies(b"flag") == [(b"flag", b""),])  #23 (line in Coconut source)
+    assert renderCookiesBS(cookies) == b"a=1;b=2;c==x" == toLazyByteString(renderCookies(cookies))  #25 (line in Coconut source)
+    assert parseCookies(renderCookiesBS(cookies)) == cookies  #26 (line in Coconut source)
+    assert parseCookiesText("k=é".encode()) == [("k", "é"),]  #27 (line in Coconut source)
+    assert (toLazyByteString)(renderCookiesText([("k", "é"),])) == "k=é".encode()  #28 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_cookies)  #17 (line in Coconut source)
 
 
-def test_expires() -> None:  #27 (line in Coconut source)
-    assert formatCookieExpires(NOON) == b"Tue, 03-Feb-2026 12:00:00 GMT"  #28 (line in Coconut source)
-    assert [parseCookieExpires(s) for s in (  #29 (line in Coconut source)
-        b"Tue, 03-Feb-2026 12:00:00 GMT", b"Tue, 03 Feb 2026 12:00:00 GMT", b"Tue, 03-Feb-26 12:00:00 GMT", b"soon"  #30 (line in Coconut source)
-        )] == [Just(NOON), Just(NOON), Just(NOON), nothing]  #31 (line in Coconut source)
+def test_expires() -> None:  #31 (line in Coconut source)
+    assert formatCookieExpires(NOON) == b"Tue, 03-Feb-2026 12:00:00 GMT"  #32 (line in Coconut source)
+    assert [parseCookieExpires(s) for s in (  #33 (line in Coconut source)
+        b"Tue, 03-Feb-2026 12:00:00 GMT", b"Tue, 03 Feb 2026 12:00:00 GMT", b"Tue, 03-Feb-26 12:00:00 GMT", b"soon"  #34 (line in Coconut source)
+        )] == [Just(NOON), Just(NOON), Just(NOON), nothing]  #35 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_expires)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_expires)  #31 (line in Coconut source)
 
 
-def test_set_cookie() -> None:  #34 (line in Coconut source)
-    assert renderSetCookieBS(defaultSetCookie) == b"name=value"  #35 (line in Coconut source)
-    full = SetCookie(  #36 (line in Coconut source)
-        b"id", b"42", Just(b"/app"), Just(NOON), Just(secondsToDiffTime(60)), Just(b"example.com"), True, True, Just(sameSiteLax))  #37 (line in Coconut source)
-    header = (  #39 (line in Coconut source)
-        b"id=42; Path=/app; Expires=Tue, 03-Feb-2026 12:00:00 GMT; Max-Age=60; Domain=example.com; " +  #40 (line in Coconut source)
-        b"HttpOnly; Secure; SameSite=Lax")  #41 (line in Coconut source)
-    assert renderSetCookieBS(full) == header  #43 (line in Coconut source)
-    assert parseSetCookie(header) == full  #44 (line in Coconut source)
-    assert parseSetCookie(b"a=b;PATH=/;max-age=x;SameSite=Odd;Other") == SetCookie(b"a", b"b", setCookiePath=Just(b"/"))  #45 (line in Coconut source)
-    assert [  #46 (line in Coconut source)
-        renderSetCookieBS(SetCookie(b"a", b"b", setCookieSameSite=Just(option))) for option in (sameSiteStrict, sameSiteNone)  #47 (line in Coconut source)
-        ] == [b"a=b; SameSite=Strict", b"a=b; SameSite=None"]  #48 (line in Coconut source)
+def test_set_cookie() -> None:  #38 (line in Coconut source)
+    assert renderSetCookieBS(defaultSetCookie) == b"name=value"  #39 (line in Coconut source)
+    full = SetCookie(  #40 (line in Coconut source)
+        b"id",  #41 (line in Coconut source)
+        b"42",  #42 (line in Coconut source)
+        Just(b"/app"),  #43 (line in Coconut source)
+        Just(NOON),  #44 (line in Coconut source)
+        Just(secondsToDiffTime(60)),  #45 (line in Coconut source)
+        Just(b"example.com"),  #46 (line in Coconut source)
+        True,  #47 (line in Coconut source)
+        True,  #48 (line in Coconut source)
+        Just(sameSiteLax))  #49 (line in Coconut source)
+    header = (  #51 (line in Coconut source)
+        b"id=42; Path=/app; Expires=Tue, 03-Feb-2026 12:00:00 GMT; Max-Age=60; Domain=example.com; " +  #52 (line in Coconut source)
+        b"HttpOnly; Secure; SameSite=Lax")  #53 (line in Coconut source)
+    assert renderSetCookieBS(full) == header  #55 (line in Coconut source)
+    assert parseSetCookie(header) == full  #56 (line in Coconut source)
+    assert parseSetCookie(b"a=b;PATH=/;max-age=x;SameSite=Odd;Other") == SetCookie(  #57 (line in Coconut source)
+        b"a", b"b", setCookiePath=Just(b"/"))  #58 (line in Coconut source)
+    assert [  #60 (line in Coconut source)
+        renderSetCookieBS(SetCookie(b"a", b"b", setCookieSameSite=Just(option)))  #61 (line in Coconut source)
+        for option in (sameSiteStrict, sameSiteNone)  #62 (line in Coconut source)
+        ] == [b"a=b; SameSite=Strict", b"a=b; SameSite=None"]  #63 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_set_cookie)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_set_cookie)  #38 (line in Coconut source)

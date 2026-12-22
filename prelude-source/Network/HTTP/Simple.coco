@@ -86,6 +86,7 @@ type _Name = HeaderName | bytes | str
 
 # Performing requests:
 
+
 def httpBS(req: Request) -> IO[Response[bytes]] =
     """
     httpBS :: MonadIO m => Request -> m (Response ByteString)
@@ -136,7 +137,9 @@ def _from_json(tp: T.Any, req: Request, res: Response[bytes]) -> Either[JSONExce
 )
 
 
-def _converted(tp: T.Any, value: _Aeson.Value, req: Request, res: Response[_Aeson.Value]) -> Either[JSONException, T.Any] =
+def _converted(
+    tp: T.Any, value: _Aeson.Value, req: Request, res: Response[_Aeson.Value]
+) -> Either[JSONException, T.Any] =
     match fromJSON(tp, value):
         case Error(reason) = Left(JSONConversionException(req, res, reason))
         case Success(x) = Right(x)
@@ -183,7 +186,9 @@ def httpSink(req: Request, sink: Response[Unit] -> ConduitT[bytes, T.Any, T.Any]
     withResponse(req, res => runConduit(res.responseBody `fuse` sink(\fmap(const(()), res))))
 
 
-def httpSource(req: Request, use: Response[Source[bytes]] -> ConduitT[T.Any, T.Any, T.Any]) -> ConduitT[T.Any, T.Any, T.Any] =
+def httpSource(
+    req: Request, use: Response[Source[bytes]] -> ConduitT[T.Any, T.Any, T.Any]
+) -> ConduitT[T.Any, T.Any, T.Any] =
     """
     httpSource :: (MonadResource m, MonadIO n) =>
         Request -> (Response (ConduitM i ByteString n ()) -> ConduitM i o m r) -> ConduitM i o m r
@@ -204,7 +209,11 @@ def parseRequestThrow_(url: str) -> Request =
     """
     parseRequestThrow_ :: String -> Request
     """
-    url |> parseRequest_ |> setRequestCheckStatus
+    (
+        url
+        |> parseRequest_
+        |> setRequestCheckStatus
+    )
 
 
 def setRequestMethod(method: bytes | str, req: Request) -> Request =
@@ -311,7 +320,11 @@ def setRequestBodyJSON(x: T.Any, req: Request) -> Request =
     setRequestBodyJSON :: ToJSON a => a -> Request -> Request
     -- (this doesn't change the method, which is probably GET, to POST)
     """
-    req |> setRequestHeader$(hContentType, [b"application/json; charset=utf-8"]) |> setRequestBody$(RequestBodyLBS(encode(x)))
+    (
+        req
+        |> setRequestHeader$(hContentType, [b"application/json; charset=utf-8"])
+        |> setRequestBody$(RequestBodyLBS(encode(x)))
+    )
 
 
 def setRequestBodyLBS(contents: bytes, req: Request) -> Request =
@@ -371,6 +384,7 @@ def setRequestResponseTimeout(timeout: ResponseTimeout, req: Request) -> Request
 
 
 # Responses:
+
 
 def getResponseStatus(res: Response[T.Any]) -> Status =
     """

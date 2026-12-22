@@ -1,0 +1,51 @@
+"""
+Effectful.Fail (from the effectful-core package): an effect for fail.
+"""
+
+import typing as T
+
+from prelude.base.classes import fail, liftIO
+from prelude.base.types import Either
+from prelude.Effectful.Dispatch.Dynamic import interpret_, reinterpret_
+from prelude.Effectful.Error.Static import runErrorNoCallStack, throwError
+from prelude.Effectful.Internal import Action, Eff, Effect, send
+
+
+class Fail[A](Effect[A]):
+    """
+    data Fail :: Effect where
+        Fail :: String -> Fail m a
+    """
+
+
+data Failed(message: str) from Fail[T.Any]:
+    """
+    Fail :: String -> Fail m a
+    -- the operation, which fail(msg) uses
+    """
+
+
+def _fail(msg: str) -> Eff[T.Any] = send(Failed(msg))
+
+
+def runFail[A](m: Action[A]) -> Eff[Either[str, A]] =
+    """
+    runFail :: HasCallStack => Eff (Fail : es) a -> Eff es (Either String a)
+    """
+    reinterpret_(runErrorNoCallStack, Fail, op => throwError(op.message), m)
+
+
+def runFailIO[A](m: Action[A]) -> Eff[A] =
+    """
+    runFailIO :: (HasCallStack, IOE :> es) => Eff (Fail : es) a -> Eff es a
+    -- fails as IO does, with an IOError
+    """
+    interpret_(Fail, op => liftIO(fail(op.message)), m)
+
+
+__all__ = [
+    "Fail",
+    "Failed",
+    "runFail",
+    "runFailIO",
+]

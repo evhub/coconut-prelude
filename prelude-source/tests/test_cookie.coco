@@ -17,7 +17,11 @@ NOON = UTCTime(fromGregorian(2026, 2, 3), secondsToDiffTime(12 * 3600))
 def test_cookies() -> None:
     cookies = [(b"a", b"1"), (b"b", b"2"), (b"c", b"=x")]
     assert parseCookies(b'a=1; b="2";  c==x') == cookies
-    assert parseCookies(b"") == [] and parseCookies(b"a=1;") == [(b"a", b"1")] and parseCookies(b"flag") == [(b"flag", b"")]
+    assert (
+        parseCookies(b"") == []
+        and parseCookies(b"a=1;") == [(b"a", b"1")]
+        and parseCookies(b"flag") == [(b"flag", b"")]
+    )
     assert renderCookiesBS(cookies) == b"a=1;b=2;c==x" == toLazyByteString(renderCookies(cookies))
     assert parseCookies(renderCookiesBS(cookies)) == cookies
     assert parseCookiesText("k=é".encode()) == [("k", "é")]
@@ -34,7 +38,15 @@ def test_expires() -> None:
 def test_set_cookie() -> None:
     assert renderSetCookieBS(defaultSetCookie) == b"name=value"
     full = SetCookie(
-        b"id", b"42", Just(b"/app"), Just(NOON), Just(secondsToDiffTime(60)), Just(b"example.com"), True, True, Just(sameSiteLax)
+        b"id",
+        b"42",
+        Just(b"/app"),
+        Just(NOON),
+        Just(secondsToDiffTime(60)),
+        Just(b"example.com"),
+        True,
+        True,
+        Just(sameSiteLax)
     )
     header = (
         b"id=42; Path=/app; Expires=Tue, 03-Feb-2026 12:00:00 GMT; Max-Age=60; Domain=example.com; " +
@@ -42,7 +54,10 @@ def test_set_cookie() -> None:
     )
     assert renderSetCookieBS(full) == header
     assert parseSetCookie(header) == full
-    assert parseSetCookie(b"a=b;PATH=/;max-age=x;SameSite=Odd;Other") == SetCookie(b"a", b"b", setCookiePath=Just(b"/"))
+    assert parseSetCookie(b"a=b;PATH=/;max-age=x;SameSite=Odd;Other") == SetCookie(
+        b"a", b"b", setCookiePath=Just(b"/")
+    )
     assert [
-        renderSetCookieBS(SetCookie(b"a", b"b", setCookieSameSite=Just(option))) for option in (sameSiteStrict, sameSiteNone)
+        renderSetCookieBS(SetCookie(b"a", b"b", setCookieSameSite=Just(option)))
+        for option in (sameSiteStrict, sameSiteNone)
     ] == [b"a=b; SameSite=Strict", b"a=b; SameSite=None"]

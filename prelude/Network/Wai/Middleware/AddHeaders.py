@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xda71b660
+# __coconut_hash__ = 0xb50b38c4
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/AddHeaders.coco by the Coconut compiler; edit that file rather than this one.
@@ -98,7 +98,9 @@ def addHeaders(headers: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T
     addHeaders :: [(ByteString, ByteString)] -> Middleware
     -- to every response, such as addHeaders([("X-Frame-Options", "DENY")])
     """  #13 (line in Coconut source)
-    _coconut_where_added_0 = (list)((map)(_to_header, headers))  #15 (line in Coconut source)
+    _coconut_where_added_0 = (  #15 (line in Coconut source)
+        (list)(  #18 (line in Coconut source)
+        (map)(_to_header, headers)))  #17 (line in Coconut source)
 
 
     return _coconut_tail_call_of(modifyResponse)(_coconut_lambda_partial(mapResponseHeaders, lambda others: [*_coconut_where_added_0, *others]))  #14 (line in Coconut source)
@@ -106,5 +108,5 @@ def addHeaders(headers: _coconut.typing.Iterable[(_coconut.typing.Tuple[T.Any, T
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(addHeaders)  #9 (line in Coconut source)
 
 
-__all__ = [  #18 (line in Coconut source)
-    "addHeaders",]  #19 (line in Coconut source)
+__all__ = [  #22 (line in Coconut source)
+    "addHeaders",]  #23 (line in Coconut source)

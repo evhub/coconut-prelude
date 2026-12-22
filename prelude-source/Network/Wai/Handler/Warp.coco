@@ -120,6 +120,7 @@ class InvalidRequest(Exception):
 
 # Settings:
 
+
 def defaultShouldDisplayException(exc: BaseException) -> bool =
     """
     defaultShouldDisplayException :: SomeException -> Bool
@@ -328,9 +329,16 @@ _BAD_LINE = _H.HttpError("the first line isn't that of a request")
 
 def _parse_request_line(line: bytes) -> (bytes; bytes; HttpVersion):
     parts = line.split(b" ")
-    if len(parts) != 3 or not _H._NAME.fullmatch(parts[0]) or any(c <= 0x20 or c == 0x7f for c in parts[1]) or not parts[1]:
+    if (
+        len(parts) != 3
+        or not _H._NAME.fullmatch(parts[0])
+        or any(c <= 0x20 or c == 0x7f for c in parts[1])
+        or not parts[1]
+    ):
         raise _BAD_LINE
-    major, dot, minor = parts[2].removeprefix(b"HTTP/").partition(b".") if parts[2].startswith(b"HTTP/") else (b"", b"", b"")
+    major, dot, minor = (
+        parts[2].removeprefix(b"HTTP/").partition(b".") if parts[2].startswith(b"HTTP/") else (b"", b"", b"")
+    )
     if not (dot and major == b"1" and minor.isdigit()):
         raise _BAD_LINE
     return (parts[0], parts[1], http10 if int(minor) == 0 else http11)
@@ -407,6 +415,7 @@ class _Turn:
 
 # Sending responses:
 
+
 def _add_header(name: T.Any, value: bytes, headers: ResponseHeaders) -> ResponseHeaders =
     """With the header, unless the application gave its own."""
     headers if any(other == name for other, _value in headers) else [*headers, (name, value)]
@@ -436,7 +445,9 @@ def _has_body(turn: _Turn, status: Status) -> bool =
     turn.request.requestMethod != b"HEAD" and status.statusCode >= 200 and status.statusCode not in (204, 304)
 
 
-def _without(names: T.Any$[], headers: ResponseHeaders) -> ResponseHeaders = [header for header in headers if header[0] not in names]
+def _without(names: T.Any$[], headers: ResponseHeaders) -> ResponseHeaders = [
+    header for header in headers if header[0] not in names
+]
 
 
 def _allows_length(status: Status) -> bool = status.statusCode >= 200 and status.statusCode != 204
@@ -453,7 +464,11 @@ case def _send_response:
             _send_head(turn, status, [*_without((hContentLength,), framed), (hContentLength, b"%d" % len(body))])
             turn.send(body)
         else:
-            _send_head(turn, status, _add_header(hContentLength, b"%d" % len(body), framed) if _allows_length(status) else framed)
+            _send_head(
+                turn,
+                status,
+                _add_header(hContentLength, b"%d" % len(body), framed) if _allows_length(status) else framed,
+            )
     case(turn, ResponseStream(status, headers, body)):
         _send_stream(turn, status, _without((hTransferEncoding,), headers), body)
     case(turn, ResponseFile(status, headers, path, part)):
@@ -476,8 +491,10 @@ def _send_stream(turn: _Turn, status: Status, headers: ResponseHeaders, body: St
         return _send_head(turn, status, headers)
     _send_head(turn, status, [*headers, (hTransferEncoding, b"chunked")] if chunked else headers)
     framed = _H.as_chunk if chunked else ident
+
     def write(data: Builder | bytes) -> IO[Unit] =
         IO(() => turn.send(framed(data if data `isinstance` bytes else toLazyByteString(data))) ?? ())
+
     # (everything's sent as soon as it's written)
     unIO(body(write, IO.__pure__(())))
     if chunked:
@@ -529,7 +546,12 @@ def _answer_file(req: Request, size: int, modified: int) -> _FileAnswer:
     whole = (ok200, FilePart(0, size, size))
     if unmodified_since is not None and not has(hIfMatch) and unmodified_since < modified:
         return (preconditionFailed412, None)
-    if modified_since is not None and not has(hIfNoneMatch) and (is_get or req.requestMethod == b"HEAD") and modified_since >= modified:
+    if (
+        modified_since is not None
+        and not has(hIfNoneMatch)
+        and (is_get or req.requestMethod == b"HEAD")
+        and modified_since >= modified
+    ):
         return (notModified304, None)
     if not has(hRange) or not is_get or (has(hIfRange) and _seconds_in(hIfRange, headers) != modified):
         return whole
@@ -538,8 +560,16 @@ def _answer_file(req: Request, size: int, modified: int) -> _FileAnswer:
 
 def _part_headers(part: FilePart, headers: ResponseHeaders) -> ResponseHeaders:
     offset, length, size = part
-    others = [*_without((hContentLength, hTransferEncoding, hAcceptRanges), headers), (hAcceptRanges, b"bytes"), (hContentLength, b"%d" % length)]
-    return others if length == size else [*others, (hContentRange, b"bytes %d-%d/%d" % (offset, offset + length - 1, size))]
+    others = [
+        *_without((hContentLength, hTransferEncoding, hAcceptRanges), headers),
+        (hAcceptRanges, b"bytes"),
+        (hContentLength, b"%d" % length),
+    ]
+    return (
+        others
+        if length == size
+        else [*others, (hContentRange, b"bytes %d-%d/%d" % (offset, offset + length - 1, size))]
+    )
 
 
 def _send_file(turn: _Turn, status: Status, headers: ResponseHeaders, path: str, part: Maybe[FilePart]) -> None:
@@ -561,7 +591,9 @@ def _send_file(turn: _Turn, status: Status, headers: ResponseHeaders, path: str,
             dated = _add_header(hLastModified, _http_date(modified), headers)
             if chosen is not None:
                 return _send_part(turn, answer, dated, path, chosen)
-            ranged = [(hContentRange, b"bytes */%d" % stat.st_size)] if answer == requestedRangeNotSatisfiable416 else []
+            ranged = (
+                [(hContentRange, b"bytes */%d" % stat.st_size)] if answer == requestedRangeNotSatisfiable416 else []
+            )
             empty = [] if answer == notModified304 else [(hContentLength, b"0")]
             _send_head(turn, answer, [*_without((hContentLength, hTransferEncoding), dated), *ranged, *empty])
 
@@ -569,10 +601,15 @@ def _send_file(turn: _Turn, status: Status, headers: ResponseHeaders, path: str,
 def _send_part(turn: _Turn, status: Status, headers: ResponseHeaders, path: str, part: FilePart) -> None:
     _send_head(turn, status, _part_headers(part, headers))
     if _has_body(turn, status):
-        _pieces_of(path, Just(part)) |> map$(turn.send) |> consume
+        (
+            _pieces_of(path, Just(part))
+            |> map$(turn.send)
+            |> consume
+        )
 
 
 # Connections:
+
 
 def _tell(settings: Settings, req: Maybe[Request], exc: BaseException) -> Unit =
     unIO(settings.settingsOnException(req, exc))
@@ -582,7 +619,9 @@ def _respond(turn: _Turn, res: Response) -> ResponseReceived:
     if turn.started:
         raise RuntimeError("the application responded more than once")
     _send_response(turn, res)
-    size = res.part |> maybe$(nothing, part => Just(part.filePartByteCount)) if res `isinstance` ResponseFile else nothing
+    size = (
+        res.part |> maybe$(nothing, part => Just(part.filePartByteCount)) if res `isinstance` ResponseFile else nothing
+    )
     unIO(turn.settings.settingsLogger(turn.request, responseStatus(res), size))
     return ResponseReceived()
 
@@ -592,10 +631,18 @@ def _refuse(connection: _H.Connection, settings: Settings, err: _H.HttpError) ->
     too_large = err `isinstance` (_H.LineTooLong, _H.TooManyHeaders)
     exc = InvalidRequest(str(err) or type(err).__name__)
     _tell(settings, nothing, exc)
-    status, reason = (requestHeaderFieldsTooLarge431, b"Request Header Fields Too Large") if too_large else (badRequest400, b"Bad Request")
+    status, reason = (
+        (requestHeaderFieldsTooLarge431, b"Request Header Fields Too Large")
+        if too_large
+        else (badRequest400, b"Bad Request")
+    )
     head = b"HTTP/1.1 %d %b\r\n" % (status.statusCode, status.statusMessage)
     connection.set_timeout(settings.settingsTimeout)
-    connection.send(head + _H.render_headers([*_PLAIN_TEXT, (hContentLength, b"%d" % len(reason)), (hConnection, b"close")]) + reason)
+    connection.send(
+        head
+        + _H.render_headers([*_PLAIN_TEXT, (hContentLength, b"%d" % len(reason)), (hConnection, b"close")])
+        + reason
+    )
 
 
 def _answer(turn: _Turn, app: Application) -> None:
@@ -616,7 +663,9 @@ def _answer(turn: _Turn, app: Application) -> None:
             _send_response(turn, settings.settingsOnExceptionResponse(exc))
 
 
-def _serve_one(connection: _H.Connection, settings: Settings, app: Application, addr: SockAddr, is_secure: bool) -> bool:
+def _serve_one(
+    connection: _H.Connection, settings: Settings, app: Application, addr: SockAddr, is_secure: bool
+) -> bool:
     """Deal with a request, returning whether there can be another."""
     try:
         turn = _Turn(connection, settings, addr, is_secure)
@@ -649,6 +698,7 @@ def _serve(connection: _H.Connection, settings: Settings, app: Application, addr
 
 # Listening:
 
+
 class _Live:
     """How many connections there are."""
     __slots__ = ("_count", "_lock")
@@ -671,15 +721,21 @@ class _Live:
     def wait(self, seconds: float) -> None:
         deadline = _time.monotonic() + seconds
         _masked(() => _wait_until(
-            () => _time.sleep(0.01), () => not self._count or _time.monotonic() > deadline, () => RuntimeError("no connections")
+            () => _time.sleep(0.01),
+            () => not self._count or _time.monotonic() > deadline,
+            () => RuntimeError("no connections")
         ))
 
 
-def _address(addr: T.Any) -> SockAddr = SockAddr(addr[0], addr[1]) if addr `isinstance` tuple else SockAddr(str(addr), 0)
+def _address(addr: T.Any) -> SockAddr = (
+    SockAddr(addr[0], addr[1]) if addr `isinstance` tuple else SockAddr(str(addr), 0)
+)
 
 
 def _bind(settings: Settings) -> T.Any:
-    host = {"*": "0.0.0.0", "*4": "0.0.0.0", "!4": "0.0.0.0", "*6": "::", "!6": "::"}.get(settings.settingsHost, settings.settingsHost)
+    host = {"*": "0.0.0.0", "*4": "0.0.0.0", "!4": "0.0.0.0", "*6": "::", "!6": "::"}.get(
+        settings.settingsHost, settings.settingsHost
+    )
     found = _socket.getaddrinfo(host, settings.settingsPort, type=_socket.SOCK_STREAM, flags=_socket.AI_PASSIVE)
     family, kind, protocol, _name, addr = found[0]
     sock = _socket.socket(family, kind, protocol)
@@ -719,12 +775,17 @@ def _listen(settings: Settings, sock: T.Any, wrap: _Wrap, app: Application) -> N
     sock.setblocking(False)
     unIO(settings.settingsInstallShutdownHandler(IO(() => stopping.set() ?? ())))
     unIO(settings.settingsBeforeMainLoop)
+
     def start(client: T.Any, addr: SockAddr) -> None:
         def serve() -> None:
             wrapped, is_secure = wrap(client)
             _serve(_H.Connection(wrapped), settings, app, addr, is_secure)
-        client.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1) if client.family != getattr(_socket, "AF_UNIX", None) else None
+
+        client.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1) if client.family != getattr(
+            _socket, "AF_UNIX", None
+        ) else None
         unIO(forkIO(IO(() => live.running(serve))))
+
     while not stopping.is_set():
         _accept(sock) |?*> (client, addr) => start(client, _address(addr))
     sock.close()
@@ -775,6 +836,7 @@ def runEnv(port: Port, app: Application) -> IO[Unit] =
 
 # For tests:
 
+
 def openFreePort() -> IO[(Port; T.Any)] =
     """
     openFreePort :: IO (Port, Socket)
@@ -814,7 +876,9 @@ def testWithApplicationSettings[A](settings: Settings, make_app: IO[Application]
     """
     testWithApplicationSettings :: Settings -> IO Application -> (Port -> IO a) -> IO a
     """
-    T.cast(IO[A], myThreadId `bind` (caller => withApplicationSettings(_throwing_to(caller, settings), make_app, action)))
+    T.cast(
+        IO[A], myThreadId `bind` (caller => withApplicationSettings(_throwing_to(caller, settings), make_app, action))
+    )
 
 
 def _throwing_to(caller: ThreadId, settings: Settings) -> Settings =

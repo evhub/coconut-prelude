@@ -1,0 +1,409 @@
+"""Tests for Effectful, mostly from the effectful-core package's documentation."""
+
+import typing as T
+
+import pytest
+
+from prelude import IO, Left, Right, Unit, alt, empty, fail, mapM_, mappend, pure, unIO
+from prelude.Control.Monad import forM_, replicateM_
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Data.Either import isLeft
+from prelude.Data.Map import insert, insertWith
+from prelude import operator >>>=, operator >>>
+from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Monad.Catch import bracket_, catch, finally_, throwM
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.base.do_notation import do
+from prelude.Effectful import Action, Eff, Effect, runEff, runPureEff
+from prelude.Effectful.Dispatch.Dynamic import (
+    impose_,
+    interpose,
+    interpose_,
+    interpret,
+    interpret_,
+    localSeqLend,
+    localSeqUnlift,
+    localSeqUnliftIO,
+    passthrough,
+    reinterpret_,
+    send,
+)
+from prelude.Effectful.Dispatch.Static import evalStaticRep, stateStaticRep
+from prelude.Effectful.Error.Static import (
+    catchError,
+    getCallStack,
+    rethrowError,
+    runError,
+    runErrorNoCallStack,
+    runErrorWith,
+    throwError,
+    tryError,
+)
+from prelude.Effectful.Fail import runFail, runFailIO
+from prelude.Effectful.Labeled import Labeled, labeled, runLabeled
+from prelude.Effectful.NonDet import OnEmptyKeep, OnEmptyRollback, emptyEff, runNonDet, sumEff
+from prelude.Effectful.Provider import ProvideWith, Provider, provide_, provideWith_, runProvider_
+from prelude.Effectful.Reader.Static import Reader, ask, asks, local, runReader
+from prelude.Effectful.State.Static.Local import (
+    evalState,
+    execState,
+    get,
+    gets,
+    modify,
+    modifyM,
+    put,
+    runState,
+    state,
+    stateM,
+)
+from prelude.Effectful.Writer.Static.Local import execWriter, listen, listens, runWriter, tell
+import prelude.Effectful.Labeled.Reader as LR
+import prelude.Effectful.Labeled.State as LS
+import prelude.Effectful.Labeled.Writer as LW
+
+
+# An effect of our own:
+
+
+class FileSystem[A](Effect[A]):
+    """Reading and writing files."""
+
+
+data ReadFile(path: str) from FileSystem[str]
+
+
+data WriteFile(path: str, contents: str) from FileSystem[Unit]
+
+
+case def in_memory:
+    type(op: ReadFile | WriteFile) -> Eff[T.Any]
+    case(ReadFile(path)) = gets(.get(path)) >>>= (found => (
+        throwError(f"File not found: {path}") if found is None else pure(found)
+    ))
+    case(WriteFile(path, contents)) = modify(insert$(path, contents))
+
+
+def runFileSystemPure(files: T.Mapping[str, str], m: Action[T.Any]) -> Eff[T.Any] =
+    reinterpret_(evalState$(files), FileSystem, in_memory, m)
+
+
+@do
+async def shout(path: str) -> Eff[int]:
+    contents = await ReadFile(path)
+    await WriteFile(path, contents.upper())
+    new = await ReadFile(path)
+    return pure(len(new) if new.isupper() else 0)
+
+
+def test_dynamic() -> None:
+    assert (shout("a") |> runFileSystemPure$({"a": "hello"}) |> runErrorNoCallStack |> runPureEff) == Right(5)
+    assert (shout("b") |> runFileSystemPure$({"a": "hello"}) |> runErrorNoCallStack |> runPureEff) == Left(
+        "File not found: b"
+    )
+    # the handler's own State isn't the program's
+    mixed = shout("a") >>> put("mine") >>> ReadFile("a")
+    assert (
+        (mixed |> runFileSystemPure$({"a": "hello"}) |> runState$("yours") |> runErrorNoCallStack |> runPureEff)
+        == Right(("HELLO", "mine"))
+    )
+
+
+def test_operations_are_actions() -> None:
+    lengths = (
+        fmap(len, ReadFile("a"))
+        |> runFileSystemPure$({"a": "hello"})
+        |> runErrorNoCallStack
+        |> runPureEff
+    )
+    assert lengths == Right(5)
+    either_file = (ReadFile("b") `alt` ReadFile("a")) |> interpret_$(
+        FileSystem, op => pure(op.path) if op.path == "a" else empty
+    )
+    assert (either_file |> runNonDet$(OnEmptyKeep()) |> runPureEff) == Right("a")
+    caught = catch(ReadFile("a"), def (exc: KeyError) => pure("caught")) |> interpret_$(
+        FileSystem, op => throwM(KeyError(op.path))
+    )
+    assert unIO(runEff(caught)) == "caught"
+    assert unIO(runEff((ReadFile("a") >>> liftIO(IO(() => 1))) |> interpret_$(FileSystem, _ => pure("")))) == 1
+
+
+def test_no_handler() -> None:
+    with pytest.raises(Exception, match="no handler for FileSystem"):
+        runPureEff(ReadFile("a"))
+    with pytest.raises(Exception, match="no handler for State"):
+        runPureEff(get)
+    with pytest.raises(Exception, match="runEff"):
+        runPureEff(liftIO(IO(() => 1)))
+
+
+def test_interpose() -> None:
+    log = unIO(newIORef([]))
+
+    @do
+    async def logged(op: FileSystem[T.Any]) -> Eff[T.Any]:
+        await liftIO(modifyIORef(log, (. + [op])))
+        return send(op)
+
+    assert (
+        shout("a")
+        |> interpose_$(FileSystem, logged)
+        |> runFileSystemPure$({"a": "hi"})
+        |> runErrorNoCallStack
+        |> runEff
+        |> unIO
+    ) == Right(2)
+    assert unIO(readIORef(log)) == [ReadFile("a"), WriteFile("a", "HI"), ReadFile("a")]
+
+    def counted(op: FileSystem[T.Any]) -> Eff[T.Any] = modify(.+1) >>> send(op)
+    assert (
+        shout("a")
+        |> impose_$(runState$(0), FileSystem, counted)
+        |> runFileSystemPure$({"a": "hi"})
+        |> runErrorNoCallStack
+        |> runPureEff
+    ) == Right((2, 3))
+
+
+# An effect whose operations have actions inside them:
+
+
+class Profiling[A](Effect[A]):
+    """Timing things."""
+
+
+data Profile[A](label: str, action: Action[A]) from Profiling[A]
+
+
+def runProfiling(m: Action[T.Any]) -> Eff[T.Any] = interpret(
+    Profiling,
+    (env, op) => localSeqUnlift(env, unlift => (
+        modify(. + [f"start {op.label}"]) >>> unlift(op.action) >>>= (x => modify(. + [f"end {op.label}"]) >>> pure(x))
+    )),
+    m,
+)
+
+
+def test_higher_order() -> None:
+    # the action inside uses the state from where it was sent, and the handler the one outside
+    program = Profile("outer", modify(.+1) >>> Profile("inner", modify(.*10)) >>> get)
+    assert (program |> evalState$(1) |> runProfiling |> runState$([]) |> runPureEff) == (
+        20, ["start outer", "start inner", "end inner", "end outer"]
+    )
+    ignored = Profile("a", ReadFile("x")) |> interpret$(
+        Profiling, (env, op) => localSeqUnlift(env, unlift => unlift(op.action))
+    )
+    assert (ignored |> runFileSystemPure$({"x": "y"}) |> runErrorNoCallStack |> runPureEff) == Right("y")
+
+    in_io = Profile("a", modify(.+1) >>> get) |> interpret$(
+        Profiling, (env, op) => localSeqUnliftIO(env, run => run(op.action))
+    )
+    assert unIO(runEff(evalState(1, in_io))) == 2
+
+    renamed = (
+        program
+        |> evalState$(1)
+        |> interpose$(Profiling, (env, op) => passthrough(env, Profile(op.label.upper(), op.action)))
+    )
+    assert (renamed |> runProfiling |> execState$([]) |> runPureEff) == [
+        "start OUTER", "start INNER", "end INNER", "end OUTER"
+    ]
+
+
+def test_lend() -> None:
+    lending = Profile("a", ask) |> interpret$(
+        Profiling,
+        (env, op) => runReader(
+            5, localSeqLend([Reader], env, lend => localSeqUnlift(env, unlift => unlift(lend(op.action))))
+        )
+    )
+    assert runPureEff(lending) == 5
+
+
+def test_state() -> None:
+    @do
+    async def program() -> Eff[(int; int)]:
+        x = await get
+        await put(x + 1)
+        y = await state(s => (s * 2, s + 1))
+        await modifyM(s => pure(s + y))
+        z = await stateM(s => pure((-s, s)))
+        return pure((y, z))
+
+    assert runPureEff(runState(1, program())) == ((4, -7), 7)
+    assert runPureEff(execState(0, replicateM_(20000, modify(.+1)))) == 20000
+    assert runPureEff(evalState(0, forM_(range(5000), i => modify(.+i)) >>> gets(str))) == str(sum(range(5000)))
+
+
+def test_reader_writer() -> None:
+    assert runPureEff(runReader(1, liftA2_(ask, local((.+1), asks((.*10)))))) == (1, 20)
+    assert runPureEff(runWriter(tell("a") >>> listen(tell("b") >>> pure(1)))) == ((1, "b"), "ab")
+    assert runPureEff(runWriter(listens(len, tell("abc")))) == (((), 3), "abc")
+    assert runPureEff(execWriter(mapM_(tell, ["x", "y"]))) == "xy"
+
+
+def liftA2_(a: Eff[T.Any], b: Eff[T.Any]) -> Eff[T.Any] = a >>>= (x => fmap(y => (x, y), b))
+
+
+def test_error() -> None:
+    # the state is kept when an error is caught
+    caught = (modify(.+" there!") >>> throwError("oops")) |> catchError$(?, (_stack, _e) => pure(()))
+    expected = ((), "Hi there!")
+    assert (caught |> runErrorNoCallStack |> runState$("Hi") |> runPureEff) == (Right(()), expected[1])
+    assert (caught |> runState$("Hi") |> runErrorNoCallStack |> runPureEff) == Right(expected)
+
+    match (throwError("oops") |> runError |> runPureEff):
+        case Left((stack, problem)):
+            (name, place) = getCallStack(stack)[0]
+            assert problem == "oops"
+            assert place.srcLocFile.endswith("test_effectful.coco")
+        case _:
+            assert False
+    assert runPureEff(runErrorWith((_, e) => pure(e), throwError("oops") |> catchError$(?, rethrowError))) == "oops"
+    assert runPureEff(runErrorNoCallStack(throwError(1) |> tryError |> fmap$(isLeft))) == Right(True)
+
+
+def test_error_types() -> None:
+    def nested(problem: T.Any) -> T.Any =
+        (
+            throwError(problem)
+            |> runErrorNoCallStack$(?, str)
+            |> runErrorNoCallStack$(?, int)
+            |> runPureEff
+        )
+
+    assert nested("a") == Right(Left("a"))
+    assert nested(1) == Left(1)
+    with pytest.raises(Exception, match="no handler for this Error"):
+        nested(1.5)
+    skipping = (
+        throwError(1)
+        |> catchError$(?, (_stack, _e) => pure("no"), str)
+        |> runErrorNoCallStack$(?, str)
+        |> runErrorNoCallStack$(?, int)
+    )
+    assert runPureEff(skipping) == Left(1)
+
+
+def test_exceptions() -> None:
+    boom: Action[T.Any] = throwM(ValueError("boom"))
+    assert unIO(runEff(catch(boom, def (exc: ValueError) => pure(str(exc))))) == "boom"
+    # an error unwinds through finalizers, as an exception does
+    finalized = (
+        finally_(throwError("oops"), modify(.+1))
+        |> runErrorNoCallStack
+        |> runState$(0)
+    )
+    assert unIO(runEff(finalized)) == (Left("oops"), 1)
+    order = bracket_(modify(. + ["in"]), modify(. + ["out"]), modify(. + ["use"])) |> execState$([])
+    assert unIO(runEff(order)) == ["in", "use", "out"]
+    kept = modify(.+1) >>> boom |> catch$(?, def (exc: ValueError) => get)
+    assert unIO(runEff(evalState(1, kept))) == 2
+
+
+def test_unlift() -> None:
+    @do
+    async def program() -> Eff[int]:
+        done = await liftIO(newEmptyMVar)
+        await withRunInIO(run => forkIO(run(modify(.+1) >>> liftIO(putMVar(done, ())))))
+        await liftIO(takeMVar(done))
+        return get
+
+    assert unIO(runEff(evalState(1, program()))) == 2
+
+
+def test_fail() -> None:
+    assert runPureEff(runFail(pure(1))) == Right(1)
+    assert runPureEff(runFail(put(2) >>> fail("no")) |> runState$(1)) == (Left("no"), 2)
+    assert runPureEff(runFail(fail("no"))) == Left("no")
+    with pytest.raises(OSError, match="no"):
+        unIO(runEff(runFailIO(fail("no"))))
+
+
+def test_nondet() -> None:
+    program = (modify(.+1) >>> emptyEff) `alt` get
+    keep = OnEmptyKeep()
+    rollback = OnEmptyRollback()
+    assert (program |> runNonDet$(rollback) |> runState$(0) |> runPureEff) == (Right(0), 0)
+    assert (program |> runNonDet$(keep) |> runState$(0) |> runPureEff) == (Right(1), 1)
+    nothing_there, left_over = (
+        (modify(.+1) >>> empty)
+        |> runNonDet$(rollback)
+        |> runState$(0)
+        |> runPureEff
+    )
+    assert nothing_there `isinstance` Left and left_over == 0
+    assert (sumEff([emptyEff, pure(2), pure(3)]) |> runNonDet$(keep) |> runPureEff) == Right(2)
+
+
+def test_labeled() -> None:
+    @do
+    async def program() -> Eff[Unit]:
+        await LS.modify("a", (.+1))
+        await LS.modify("b", (.+10))
+        a = await LS.get("a")
+        return labeled("b", modify(.+a))
+
+    assert (program() |> LS.execState$("a", 1) |> LS.runState$("b", 0) |> runPureEff) == (2, 12)
+    assert (
+        (
+            Labeled("x", ReadFile("f"))
+            |> runLabeled$("x", interpret_$(FileSystem, op => pure(op.path * 2)))
+            |> runPureEff
+        )
+        == "ff"
+    )
+    assert (LR.local("r", (.+1), LR.asks("r", (.*10))) |> LR.runReader$("r", 1) |> runPureEff) == 20
+    assert (LW.tell("w", "a") >>> LW.tell("w", "b") |> LW.runWriter$("w") |> runPureEff) == ((), "ab")
+    # without a label, it's another effect
+    with pytest.raises(Exception, match="no handler for State"):
+        runPureEff(LS.evalState("a", 1, get))
+    with pytest.raises(Exception, match="labeled 'c'"):
+        runPureEff(LS.evalState("a", 1, labeled("c", get)))
+
+
+class Write[A](Effect[A]):
+    """Writing lines."""
+
+
+data Line(text: str) from Write[Unit]
+
+
+def test_provider() -> None:
+    @do
+    async def program() -> Eff[Unit]:
+        await provideWith_(Write, "in.txt", Line("hi") >>> Line("there"))
+        return provideWith_(Write, "out.txt", Line("good") >>> Line("bye"))
+
+    def runWrite(path: str) -> Eff[T.Any] -> Eff[T.Any] =
+        interpret_$(Write, op => modify(insertWith$((new, old) => old + new, path, [op.text])))
+
+    adjusted = program() |> interpose$(
+        (Write, Provider), (env, op) => passthrough(env, ProvideWith(Write, "logs/" + op.input, op.action))
+    )
+    assert (program() |> runProvider_$(Write, runWrite) |> execState$({}) |> runPureEff) == {
+        "in.txt": ["hi", "there"], "out.txt": ["good", "bye"]
+    }
+    assert (adjusted |> runProvider_$(Write, runWrite) |> execState$({}) |> runPureEff |> list) == [
+        "logs/in.txt", "logs/out.txt"
+    ]
+    assert (
+        (provide_(Write, Line("x")) |> runProvider_$(Write, _ => runWrite("p")) |> execState$({}) |> runPureEff)
+        == {"p": ["x"]}
+    )
+
+
+class Counter(Effect[T.Any]):
+    """Making unique numbers."""
+
+
+next_number: Eff[int] = stateStaticRep(Counter, n => (n, n + 1))
+
+
+def test_static() -> None:
+    assert runPureEff(evalStaticRep(Counter, 5, next_number >>> next_number)) == 6
+
+
+def test_monoid() -> None:
+    assert (mappend(tell("a") >>> pure("x"), pure("y")) |> runWriter |> runPureEff) == ("xy", "a")

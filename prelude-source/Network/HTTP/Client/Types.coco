@@ -71,14 +71,22 @@ case def _simplify:
     type(body: RequestBody) -> Either[bytes, _Stream]
     case(RequestBodyLBS(contents)) = Left(contents)
     case(RequestBodyBS(contents)) = Left(contents)
-    case(RequestBodyBuilder(_, builder)) = builder |> toLazyByteString |> Left
+    case(RequestBodyBuilder(_, builder)) = (
+        builder
+        |> toLazyByteString
+        |> Left
+    )
     case(RequestBodyStream(size, gives_popper)) = Right((Just(size), gives_popper))
     case(RequestBodyStreamChunked(gives_popper)) = Right((nothing, gives_popper))
-    case(RequestBodyIO(get_body)) = Right((nothing, needs => get_body `bind` (body => _as_stream(_simplify(body))[1](needs))))
+    case(RequestBodyIO(get_body)) = Right(
+        (nothing, needs => get_body `bind` (body => _as_stream(_simplify(body))[1](needs)))
+    )
 
 
 def _one_piece(contents: bytes) -> GivesPopper =
-    needs => newIORef(contents) `bind` (ref => needs(readIORef(ref) `bind` (piece => writeIORef(ref, b"") `bind` ((_) => pure(piece)))))
+    needs => newIORef(contents) `bind` (
+        ref => needs(readIORef(ref) `bind` (piece => writeIORef(ref, b"") `bind` ((_) => pure(piece))))
+    )
 
 
 case def _as_stream:
@@ -105,6 +113,7 @@ def _first_then(done: T.Any, first: Popper, second: Popper) -> Popper =
 
 
 # Cookies:
+
 
 data Cookie(
     cookie_name: bytes,
@@ -164,6 +173,7 @@ data CookieJar(expose: Cookie[] = []):
 
 
 # Requests:
+
 
 data Proxy(proxyHost: bytes, proxyPort: int):
     """
@@ -266,6 +276,7 @@ data Request(
 
 # Responses:
 
+
 data ResponseClose(runResponseClose: IO[Unit]):
     """
     newtype ResponseClose = ResponseClose {runResponseClose :: IO ()}
@@ -296,6 +307,7 @@ data Response[B](
 
 
 # What can go wrong:
+
 
 union HttpExceptionContent:
     """

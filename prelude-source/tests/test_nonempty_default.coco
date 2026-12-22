@@ -1,0 +1,147 @@
+"""Tests for the nonempty-containers and data-default packages."""
+
+import typing as T
+
+from prelude import \fmap, EQ, Just, Left, Maybe, Ordering, Right, fst, nothing, show, snd
+from prelude.base.instances import instance
+import prelude.Data.IntMap.NonEmpty as NEI
+import prelude.Data.IntSet.NonEmpty as NEIS
+import prelude.Data.Map as M
+import prelude.Data.Map.NonEmpty as NEM
+import prelude.Data.Set.NonEmpty as NES
+from prelude.Data.Default import def_
+from prelude.Data.Fixed import Centi
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Map.NonEmpty import NEMap
+from prelude.Data.Monoid import Product
+from prelude.Data.Set.NonEmpty import NESet
+from prelude.Data.These import That, These, This
+from prelude.tests.helpers import raised
+
+counts: NEMap[str, int] = NEM.fromListWith((+), [("a", 1), ("b", 2), ("a", 3)])
+
+
+_plus_one: T.Any -> T.Any = (.+1)
+
+
+def test_nemap_is_a_map() -> None:
+    assert (counts, counts `isinstance` frozendict, M.lookup("a", counts)) == ({"a": 4, "b": 2}, True, Just(4))
+    assert (sum(counts.values()), fmap(_plus_one, counts)) == (6, {"a": 5, "b": 3})
+    assert type(fmap(_plus_one, counts)) is NEMap
+    assert NEM.delete("a", NEM.delete("b", counts)) == {}
+    assert show(raised(() => NEMap({}))) != show(raised(() => NEMap({"a": 1})))
+
+
+def test_nemap_from_maps() -> None:
+    assert (NEM.nonEmptyMap({}), NEM.nonEmptyMap({"a": 1})) == (nothing, Just(NEMap({"a": 1})))
+    assert (NEM.withNonEmpty(0, NEM.findMax ..> snd, counts), NEM.withNonEmpty(0, NEM.findMax ..> snd, {})) == (2, 0)
+    assert NEM.insertMap("x", 1, {}) == NEM.singleton("x", 1) == NEM.fromList(NonEmpty(("x", 1)))
+    assert type(NEM.toMap(counts)) is frozendict
+    results: T.Any[] = [
+        NEM.insert("c", 1, counts),
+        NEM.insertWith((+), "a", 1, counts),
+        NEM.union({}, counts),
+        NEM.unions([counts, counts]),
+        NEM.map((.+1), counts),
+        NEM.mapWithKey((k, v) => k * v, counts),
+        NEM.mapKeys(.upper(), counts),
+        NEM.adjustMax((.*2), counts),
+        NEM.alter_(const(9), "z", counts),
+        NEM.adjustAt((_, v) => v + 1, 0, counts),
+        NEM.fromSet(ord, NES.fromList("ab")),
+    ]
+    assert [type(m) for m in results] == [NEMap] * len(results)
+    assert results[:2] + results[7:] == [
+        {"a": 4, "b": 2, "c": 1},
+        {"a": 5, "b": 2},
+        {"a": 4, "b": 4},
+        {"a": 4, "b": 2, "z": 9},
+        {"a": 5, "b": 2},
+        {"a": 97, "b": 98}
+    ]
+
+
+def test_nemap_to_lists() -> None:
+    assert (NEM.elems(counts), NEM.keys(counts)) == (NonEmpty(4, [2]), NonEmpty("a", ["b"]))
+    assert (NEM.toList(counts), NEM.toDescList(counts)) == (
+        NonEmpty(("a", 4), [("b", 2)]), NonEmpty(("b", 2), [("a", 4)])
+    )
+    assert (NEM.keysSet(counts), NEM.minView(counts), NEM.maxView(counts)) == (
+        NESet("ab"), (4, {"b": 2}), (2, {"a": 4})
+    )
+    assert NEM.mapAccum((acc, x) => (acc + x, acc), 0, counts) == (6, {"a": 0, "b": 4})
+    assert NEM.traverseWithKey((_, v) => Just(v) if v > 1 else nothing, counts) == Just(counts)
+
+
+def test_nemap_split() -> None:
+    a, b = NEMap({"a": 4}), NEMap({"b": 2})
+    assert [NEM.partition(pred, counts) for pred in [(.>3), (.>9), (.>0)]] == [These(a, b), That(counts), This(counts)]
+    assert [NEM.splitAt(n, counts) for n in range(3)] == [That(counts), These(a, b), This(counts)]
+    assert [NEM.split(k, counts) for k in "ab"] == [Just(That(b)), Just(This(a))]
+    assert NEM.split("a", a) == nothing
+    assert [NEM.splitLookup(k, a) for k in ("a", "b")] == [This(4), That(This(a))]
+    assert NEM.splitLookup("a", counts) == These(4, That(b))
+    assert NEM.mapEither((x) => Left(x) if x > 3 else Right(str(x)), counts) == These({"a": 4}, {"b": "2"})
+    assert M.unions(NEM.splitRoot(counts)) == counts
+    assert type(NEI.fromList([(1, 2)])) is NEI.NEIntMap
+
+
+def test_neset() -> None:
+    letters = NES.fromList("hello")
+    assert (letters, NES.findMin(letters), NES.toList(letters)) == (
+        frozenset("helo"), "e", NonEmpty("e", ["h", "l", "o"])
+    )
+    assert (NES.insertSet("x", frozenset()), NES.nonEmptySet(frozenset())) == (NES.singleton("x"), nothing)
+    assert NES.partition((.>"k"), letters) == These(NESet("lo"), NESet("eh"))
+    assert NES.splitMember("h", letters) == (True, Just(These(NESet("e"), NESet("lo"))))
+    assert NES.powerSet(NESet([1, 2])) == frozenset([frozenset([1]), frozenset([2]), frozenset([1, 2])])
+    results: T.Any[] = [
+        NES.insert("z", letters),
+        NES.union(letters, frozenset()),
+        NES.map(ord, letters),
+        NES.cartesianProduct(letters, letters),
+        NES.unions([letters]), NES.disjointUnion(letters, letters),
+    ]
+    assert [type(s) for s in results] == [NESet] * len(results)
+    assert (NES.delete("a", NESet("a")), type(NEIS.fromList([1])) is NEIS.NEIntSet) == (frozenset(), True)
+    assert raised(() => NESet([])) is not None
+
+
+# Data.Default:
+
+data Options(width: int, title: Maybe[str], tags: str[], verbose: bool = True)
+data Box[A](x: A, more: A[])
+
+
+data Port(number: int):
+    @staticmethod
+    def __def__() -> Port = Port(80)
+
+
+class Celsius:
+    def __init__(self, degrees: float) -> None:
+        self.degrees = degrees  # NOQA (a type that isn't ours)
+
+
+@instance(Celsius)
+class _DefaultCelsius:
+    @staticmethod
+    def __def__() -> Celsius = Celsius(20)
+
+
+type Pair = (int; str[])
+type Function = int -> Maybe[int]
+type Optional = int?
+type IntMap = T.Mapping[str, int]
+
+
+def test_default() -> None:
+    assert [def_(tp) for tp in (int, float, str, bool, bytes, Ordering, Maybe[int], T.List[int], Centi, Product[int])] == [
+        0, 0.0, "", False, b"", EQ(), nothing, [], Centi(0), Product(1)
+    ]
+    assert (def_(Pair), def_(Function)(3), def_(Optional), def_(IntMap)) == ((0, []), nothing, None, {})
+    assert def_(Options) == Options(0, nothing, [], True)
+    assert def_(Options)._replace(width=80).width == 80
+    assert (def_(Box[str]), def_(Port), def_(Celsius).degrees) == (Box("", []), Port(80), 20)
+    assert str(raised(() => def_(object))) == "no Default instance for object"
+    assert fst(def_(Pair)) == 0

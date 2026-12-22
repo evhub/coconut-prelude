@@ -81,7 +81,11 @@ def _save(directory: str, pattern: str, state: InternalState, popper: IO[bytes])
     # (first, in case something goes wrong before the end)
     unIO(runInternalState(register(IO(() => _remove(path))), state))
     with _os.fdopen(fd, "wb") as f:
-        _pieces(popper) |> map$(f.write) |> consume
+        (
+            _pieces(popper)
+            |> map$(f.write)
+            |> consume
+        )
     return path
 
 
@@ -94,6 +98,7 @@ def _remove(path: str) -> Unit:
 
 
 # How much to accept:
+
 
 class RequestParseException(Exception):
     """
@@ -276,6 +281,7 @@ def _limit(n: Maybe[int]) -> float = maybe(float("inf"), float, n)
 
 # Headers:
 
+
 def parseContentType(s: bytes) -> (bytes; (bytes; bytes)[]):
     """
     parseContentType :: ByteString -> (ByteString, [(ByteString, ByteString)])
@@ -285,7 +291,9 @@ def parseContentType(s: bytes) -> (bytes; (bytes; bytes)[]):
     # (which deals with what's in quotation marks)
     message["Content-Type"] = s.decode("latin-1").replace("\r", " ").replace("\n", " ")  # NOQA (how it's parsed)
     found = message.get_params([], unquote=True) or [("", "")]
-    return (found[0][0].encode("latin-1"), [(name.encode("latin-1"), _param_value(value)) for name, value in found[1:]])
+    return (
+        found[0][0].encode("latin-1"), [(name.encode("latin-1"), _param_value(value)) for name, value in found[1:]]
+    )
 
 
 case def _param_value:
@@ -301,7 +309,12 @@ def parseHttpAccept(s: bytes) -> bytes[] =
     -- the types in an Accept header, most wanted first (and most specific
     --  first, among those wanted as much)
     """
-    _qualities(s) |> sorted$(?, key=_preference) |> map$(.[0]) |> list
+    (
+        _qualities(s)
+        |> sorted$(?, key=_preference)
+        |> map$(.[0])
+        |> list
+    )
 
 
 def _qualities(s: bytes) -> (bytes; int)[] =
@@ -312,6 +325,7 @@ def _preference(item: (bytes; int)) -> (int; int) = (-item[1], item[0].count(b"*
 
 
 # Bodies:
+
 
 union RequestBodyType:
     """
@@ -382,7 +396,11 @@ def _url_encoded(options: ParseRequestBodyOptions, popper: IO[bytes]) -> Param[]
 def _up_to(limit: float, error: T.Any -> Exception, pieces: bytes$[]) -> bytes$[]:
     """The pieces, unless there's more than limit."""
     seen, checked = itertools.tee(pieces)
-    totals = seen |> map$(len) |> itertools.accumulate
+    totals = (
+        seen
+        |> map$(len)
+        |> itertools.accumulate
+    )
     return map((piece, total) => piece if total <= limit else _raise(error(int(limit))), checked, totals)
 
 
@@ -424,6 +442,7 @@ class _Parts:
 
     def _until_delimiter(self) -> bytes$[]:
         """What comes before the next boundary, in pieces."""
+
         def more() -> (bytes; T.Any)?:
             at = self.buffer.find(self.delimiter)
             if at == 0:
@@ -436,6 +455,7 @@ class _Parts:
                 # (it ended without one)
                 return (self._take(len(self.buffer)), ()) if self.buffer else None
             return (b"", ())
+
         return unfold((_) => more(), ()) |> filter$(bool)
 
     def _line(self) -> bytes?:
@@ -459,9 +479,11 @@ class _Parts:
         """The pieces, unless they're more than own, or make more than total of their kind."""
         left = total - self.sizes[kind]
         limit = min(own, left)
+
         def counted(piece: bytes) -> bytes:
             self.sizes[kind] += len(piece)  # NOQA (a parser's state)
             return piece
+
         return map(counted, _up_to(limit, (_) => error(int(own if own <= left else total)), pieces))
 
     def parse(self) -> (Param[]; File[T.Any][]):
@@ -497,7 +519,10 @@ class _Parts:
         name = _check_name(options, found.x)
         match lookup(b"filename", attrs):
             case Just(file_name):
-                return (True, self._file(name, file_name, headers.get(b"content-type", b"application/octet-stream"), pieces))
+                return (
+                    True,
+                    self._file(name, file_name, headers.get(b"content-type", b"application/octet-stream"), pieces),
+                )
             case _:
                 limit = _limit(options.prboMaxParmsSize)
                 return (False, (name, b"".join(self._counting("params", limit, limit, MaxParamSizeExceeded, pieces))))

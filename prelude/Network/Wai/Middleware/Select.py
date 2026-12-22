@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc62598
+# __coconut_hash__ = 0x8833092c
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Select.coco by the Coconut compiler; edit that file rather than this one.
@@ -141,48 +141,49 @@ def selectMiddleware(selection: MiddlewareSelection) -> Middleware:  #31 (line i
     """
     selectMiddleware :: MiddlewareSelection -> Middleware
     """  #34 (line in Coconut source)
-    return lambda app: lambda req, respond: maybe(app, lambda middleware: middleware(app), selection.applySelectedMiddleware(req))(req, respond)  #35 (line in Coconut source)
+    return lambda app: lambda req, respond: maybe(app, lambda middleware: middleware(app), selection.applySelectedMiddleware(req))(  #35 (line in Coconut source)
+        req, respond)  #36 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectMiddleware)  #31 (line in Coconut source)
 
 
-def selectMiddlewareOn(pred: _coconut.typing.Callable[[Request], bool], middleware: Middleware) -> MiddlewareSelection:  #38 (line in Coconut source)
+def selectMiddlewareOn(pred: _coconut.typing.Callable[[Request], bool], middleware: Middleware) -> MiddlewareSelection:  #40 (line in Coconut source)
     """
     selectMiddlewareOn :: (Request -> Bool) -> Middleware -> MiddlewareSelection
-    """  #41 (line in Coconut source)
-    return MiddlewareSelection(lambda req: Just(middleware) if pred(req) else nothing)  #42 (line in Coconut source)
+    """  #43 (line in Coconut source)
+    return MiddlewareSelection(lambda req: Just(middleware) if pred(req) else nothing)  #44 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectMiddlewareOn)  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectMiddlewareOn)  #40 (line in Coconut source)
 
 
-@_coconut_tco  #45 (line in Coconut source)
-def selectMiddlewareOnRawPathInfo(path: bytes, middleware: Middleware) -> MiddlewareSelection:  #45 (line in Coconut source)
+@_coconut_tco  #47 (line in Coconut source)
+def selectMiddlewareOnRawPathInfo(path: bytes, middleware: Middleware) -> MiddlewareSelection:  #47 (line in Coconut source)
     """
     selectMiddlewareOnRawPathInfo :: ByteString -> Middleware -> MiddlewareSelection
-    """  #48 (line in Coconut source)
-    return _coconut_tail_call_of(selectMiddlewareOn)(lambda req: req.rawPathInfo == path, middleware)  #49 (line in Coconut source)
+    """  #50 (line in Coconut source)
+    return _coconut_tail_call_of(selectMiddlewareOn)(lambda req: req.rawPathInfo == path, middleware)  #51 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectMiddlewareOnRawPathInfo)  #45 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectMiddlewareOnRawPathInfo)  #47 (line in Coconut source)
 
 
-@_coconut_tco  #52 (line in Coconut source)
-def selectMiddlewareExceptRawPathInfo(path: bytes, middleware: Middleware) -> MiddlewareSelection:  #52 (line in Coconut source)
+@_coconut_tco  #54 (line in Coconut source)
+def selectMiddlewareExceptRawPathInfo(path: bytes, middleware: Middleware) -> MiddlewareSelection:  #54 (line in Coconut source)
     """
     selectMiddlewareExceptRawPathInfo :: ByteString -> Middleware -> MiddlewareSelection
-    """  #55 (line in Coconut source)
-    return _coconut_tail_call_of(selectMiddlewareOn)(lambda req: req.rawPathInfo != path, middleware)  #56 (line in Coconut source)
+    """  #57 (line in Coconut source)
+    return _coconut_tail_call_of(selectMiddlewareOn)(lambda req: req.rawPathInfo != path, middleware)  #58 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectMiddlewareExceptRawPathInfo)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(selectMiddlewareExceptRawPathInfo)  #54 (line in Coconut source)
 
 
-__all__ = [  #59 (line in Coconut source)
-    "MiddlewareSelection",  #60 (line in Coconut source)
-    "passthroughMiddleware",  #61 (line in Coconut source)
-    "selectMiddleware",  #62 (line in Coconut source)
-    "selectMiddlewareOn",  #63 (line in Coconut source)
-    "selectMiddlewareOnRawPathInfo",  #64 (line in Coconut source)
-    "selectMiddlewareExceptRawPathInfo"]  #65 (line in Coconut source)
+__all__ = [  #61 (line in Coconut source)
+    "MiddlewareSelection",  #62 (line in Coconut source)
+    "passthroughMiddleware",  #63 (line in Coconut source)
+    "selectMiddleware",  #64 (line in Coconut source)
+    "selectMiddlewareOn",  #65 (line in Coconut source)
+    "selectMiddlewareOnRawPathInfo",  #66 (line in Coconut source)
+    "selectMiddlewareExceptRawPathInfo"]  #67 (line in Coconut source)

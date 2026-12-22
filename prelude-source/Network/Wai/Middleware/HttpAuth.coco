@@ -55,11 +55,17 @@ def basicAuth_(check: Request -> CheckCreds, settings: AuthSettings | str | byte
     """
     basicAuth' :: (Request -> CheckCreds) -> AuthSettings -> Middleware
     """
-    app => _authorized$(check, settings if settings `isinstance` AuthSettings else AuthSettings(_to_bytes(settings)), app)
+    app => _authorized$(
+        check, settings if settings `isinstance` AuthSettings else AuthSettings(_to_bytes(settings)), app
+    )
 
 
 def _authorized(
-    check: Request -> CheckCreds, settings: AuthSettings, app: Application, req: Request, respond: Response -> IO[ResponseReceived]
+    check: Request -> CheckCreds,
+    settings: AuthSettings,
+    app: Application,
+    req: Request,
+    respond: Response -> IO[ResponseReceived]
 ) -> IO[ResponseReceived] =
     settings.authIsProtected(req) `bind` (is_protected => (_checked(check(req), req) if is_protected else IO.__pure__(True))) `bind` (
         allowed => (app if allowed else settings.authOnNoAuth(settings.authRealm))(req, respond)

@@ -1,0 +1,68 @@
+"""
+Effectful (the effectful package): a monad whose effects are chosen, and
+handled, one at a time.
+
+Define an effect by its operations, each saying what it results in:
+
+    class FileSystem[A](Effect[A]):
+        '''Reading and writing files.'''
+
+    data ReadFile(path: str) from FileSystem[str]
+    data WriteFile(path: str, contents: str) from FileSystem[Unit]
+
+use them in actions, alongside other effects, such as Effectful.State's:
+
+    @do
+    async def shout(path: str) -> Eff[int]:
+        contents = await ReadFile(path)
+        await WriteFile(path, contents.upper())
+        return pure(len(contents))
+
+and decide what they do when running them, with as many handlers as you like:
+
+    case def in_io:
+        type(op: ReadFile | WriteFile) -> Eff[T.Any]
+        case(ReadFile(path)) = liftIO(readFile(path))
+        case(WriteFile(path, contents)) = liftIO(writeFile(path, contents))
+
+    case def in_memory:
+        type(op: ReadFile | WriteFile) -> Eff[T.Any]
+        case(ReadFile(path)) = gets(.[path])
+        case(WriteFile(path, contents)) = modify(insert$(path, contents))
+
+    shout("a") |> interpret_$(FileSystem, in_io) |> runEff                    # an IO[int]
+    shout("a") |> reinterpret_$(evalState$({"a": "hi"}), FileSystem, in_memory) |> runPureEff  # 2
+
+Haskell's types say which effects an action has, but Coconut's can't, so an
+effect without a handler is an error when it's run. An effect is handled by
+the innermost handler for it; see Effectful.Labeled for having two of one, such
+as two States.
+"""
+
+from prelude.base.classes import liftIO
+from prelude.Control.Monad.IO.Class import MonadIO
+from prelude.Control.Monad.IO.Unlift import MonadUnliftIO, withRunInIO
+from prelude.Effectful.Internal import (
+    IOE,
+    Action,
+    Eff,
+    Effect,
+    runEff,
+    runPureEff,
+    withSeqEffToIO,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "Action",
+    "Eff",
+    "Effect",
+    "IOE",
+    "runEff",
+    "runPureEff",
+    "withSeqEffToIO",
+    "MonadIO",
+    "MonadUnliftIO",
+    "liftIO",
+    "withRunInIO",
+]

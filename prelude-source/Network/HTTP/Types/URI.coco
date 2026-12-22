@@ -85,6 +85,7 @@ def urlDecode(replace_plus: bool, s: bytes) -> bytes =
 
 # Queries:
 
+
 def _render(qmark: bool, items: bytes$[]) -> bytes =
     b"?" + rendered if qmark and rendered else rendered where:
         rendered = b"&".join(items)
@@ -169,7 +170,11 @@ def parseQueryText(s: bytes) -> QueryText =
     """
     parseQueryText :: ByteString -> QueryText
     """
-    s |> parseQuery |> queryToQueryText
+    (
+        s
+        |> parseQuery
+        |> queryToQueryText
+    )
 
 
 def parseSimpleQuery(s: bytes) -> SimpleQuery =
@@ -214,7 +219,13 @@ def encodePathSegments(segments: str$[]) -> Builder =
     encodePathSegments :: [Text] -> Builder
     -- with a / before each
     """
-    segments |> _encode_segments |> map$((b"/"+.)) |> b"".join |> byteString
+    (
+        segments
+        |> _encode_segments
+        |> map$((b"/"+.))
+        |> b"".join
+        |> byteString
+    )
 
 
 def encodePathSegmentsRelative(segments: str$[]) -> Builder =
@@ -222,7 +233,12 @@ def encodePathSegmentsRelative(segments: str$[]) -> Builder =
     encodePathSegmentsRelative :: [Text] -> Builder
     -- with a / between each two
     """
-    segments |> _encode_segments |> b"/".join |> byteString
+    (
+        segments
+        |> _encode_segments
+        |> b"/".join
+        |> byteString
+    )
 
 
 case def decodePathSegments:

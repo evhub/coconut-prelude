@@ -123,6 +123,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Scientific` | Exact decimal numbers as a coefficient and an exponent (the scientific package), safe with huge exponents such as `1e1000000000`: `toBoundedInteger`, `floatingOrInteger`, `formatScientific`, … |
 | `prelude.Data.IORef`, `.Void`, `.Unique`, `.Proxy` | Mutable references in IO; the uninhabited type; unique identifiers; proxies |
 | `prelude.Data.Ix` | `range_`, `index`, `inRange`, `rangeSize` (including tuple indices) |
+| `prelude.Data.Map.NonEmpty`, and for `.Set`, `.IntMap`, `.IntSet` | Maps and sets that can't be empty (the nonempty-containers package): `NEMap`, `NESet`, `insertMap`, `nonEmptyMap` |
+| `prelude.Data.Default` | `def_(tp)`, a type's default value (the data-default package): `def_(Options)._replace(width=80)` |
 | `prelude.Data.Map`, `.Set`, `.IntMap`, `.IntSet` | Immutable, hashable maps and sets: Coconut `frozendict`s and `frozenset`s; `Data.Map.Merge.Strict` (and `.Lazy`, and `Data.IntMap.Merge`) (and `Data.Map.Merge.Set`, `Data.Set.Merge`) for merging with tactics (`merge`, `mergeA`, `preserveMissing`, `zipWithMatched`, `traverseMissing`, …) |
 | `prelude.Data.HashMap.Strict` (`.Lazy`), `prelude.Data.HashSet` | The unordered-containers API (`lookupDefault`, `alterF`, `compose`, `toMap`, …) on the same `frozendict`s and `frozenset`s |
 | `prelude.Data.MultiSet`, `.IntMultiSet`, `prelude.Data.Bimap` | Immutable sets that count how often each element is in them (the multiset package): `occur`, `insertMany`, `foldOccur`, …; maps that can be looked up in both directions (the bimap package): `lookupR`, `twist`, `tryInsert`, … |
@@ -186,6 +188,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Monad.Par` | Parallel computations that always give the same result (the monad-par package): `spawn`, `get`, `parMap`, `runPar` |
 | `prelude.Control.Monad.Except` | mtl's `MonadError`: `throwError`, `catchError`, `tryError`, `liftEither`, … for `Either`, `Maybe`, `IO`, `Expected`, `ExceptT`, and the transformers over them |
 | `prelude.Control.Exception.Safe` | `catchAny`, `tryAny`, `bracket`, … that never swallow a `killThread` or a `timeout`, and whose cleanup can't be interrupted (the safe-exceptions package) |
+| `prelude.Effectful` (`.Dispatch.Dynamic`, `.Dispatch.Static`, `.State.Static.Local`, `.Reader.Static`, `.Writer.Static.Local`, `.Error.Static`, `.Fail`, `.NonDet`, `.Labeled`, `.Provider`) | Extensible effects (the effectful-core package): `Eff`, operations that are data (`contents = await ReadFile(path)`), handlers that can be swapped (`interpret_`, `reinterpret_`, `interpose_`), and effects that keep their state when there's an exception; `runEff` and `runPureEff` |
+| `prelude.Data.Pool` (`.Introspection`) | Sharing connections between threads (the resource-pool package): `newPool(defaultPoolConfig(create, free, 60, 10))`, `withResource(pool, action)`, `tryWithResource`, `destroyAllResources` |
 | `prelude.Control.Retry` | Trying again (the retry package): `recovering` from exceptions or `retrying` until a result is good, with policies that add up: `exponentialBackoff(50_000) <> limitRetries(5)`, `capDelay`, `fullJitterBackoff`, `simulatePolicy` |
 | `prelude.Control.Monad.Logger` | Logging as an effect (the monad-logger package): `logInfo`, `logWarnS`, … say where they were called from, and `runStderrLoggingT`, `runFileLoggingT`, `runWriterLoggingT`, `filterLogger`, or `withChannelLogger` (which only logs what led up to an exception) say where the messages go |
 | `prelude.Control.Monad.Catch` (`.Pure`) | Exceptions in any monad (the exceptions package): `throwM`, `catch`, `try_`, `mask`, `bracket`, `finally_`, `generalBracket`, … for `IO`, `STM`, `Either`, and the transformers over them, where a `bracket` also releases its resource after a `Left` or a `Nothing`; and `CatchT` |
@@ -215,6 +219,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Hedgehog` (`.Gen`, `.Range`, `.Main`) | Property-based testing where shrinking comes for free (the hedgehog package), since a generator makes each value along with what it shrinks to. A property is a `do` block: `xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))`, then checks such as `===`, `diff`, `tripping`, and `evalIO`. A failure is shown in the source of the test, with the smallest inputs that cause it, and the call that goes straight back to it. Also state machines (`Command`, `executeSequential`, and `executeParallel`, which looks for races), and coverage (`cover`, `withConfidence`) |
 | `prelude.Test.HUnit` | Unit tests as values (the HUnit package): `TestList`, `label`, `@?=`, `~?=`, `assertBool`, `runTestTT` |
 | `prelude.Test.Hspec` (`.QuickCheck`, `.Runner`, `.Formatters`, `.Megaparsec`) | Tests that read as a description (the hspec package): `describe`, `it`, `prop`, expectations (`shouldBe`, `shouldSatisfy`, `shouldThrow`, …) that say what went wrong with a colored diff, hooks (`before`, `around`, `beforeAll`, …) that can give examples an argument, `focus`, `pending`, `parallel`, and hspec's command line (`--match`, `--fail-fast`, `--rerun`, …) |
+| `prelude.Test.Tasty.Bench` | Benchmarks (the tasty-bench package): `bench("tenth", nf(fibo, 10))`, `bgroup`, `bcompare`, `env`, and `--csv`, `--svg`, and `--baseline` |
 | `prelude.Test.Tasty` (`.HUnit`, `.QuickCheck`, `.Hedgehog`, `.Options`, `.Patterns`, `.Providers`, `.Ingredients`, `.Runners`) | Test suites made of a tree of tests of any kind (the tasty, tasty-hunit, tasty-quickcheck, and tasty-hedgehog packages): `testGroup`, `testCase`, `testProperty`, resources that tests share (`withResource`), tests that depend on others (`sequentialTestGroup`, `after`), timeouts, options for part of a tree (`localOption`), awk patterns to choose tests (`-p '$2 == "Unit"'`), and tasty's command line and output. New kinds of tests, options, and reporters can be added |
 | `prelude.Control.Applicative` | `ZipList`, `liftA3`, `optional`, Alternative |
 | `prelude.Control.Applicative.Backwards`, `.Lift`, `prelude.Data.Functor.Reverse`, `.Constant` | The transformers package's Applicative wrappers: `Backwards` (effects in reverse order), `Lift` and `Errors` (`failure`/`runErrors`: validation that collects every error), and `Reverse` (fold and traverse from the right) |
@@ -253,6 +258,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Colour` (`.SRGB`, `.Names`, `.RGBSpace.HSL`, `.RGBSpace.HSV`) | Colors that blend as light does (the colour package): `blend(0.5, lime, red)`, `withOpacity`, `over`, `sRGB24show` |
 | `prelude.Data.DList`, `prelude.Data.List.Ordered` | Lists with a cheap append (the dlist package), and sorted lists as sets and bags, lazily enough for infinite ones (the data-ordlist package): `union`, `minus`, `mergeAll`, `nubSort` |
 | `prelude.System.Random` (`.Stateful`) | The random package: the SplitMix `StdGen` (`mkStdGen 42` and its outputs match Haskell's), `randomR`, `random`, `randomRs`/`randoms` (infinite iterators), `split`, `uniformR`, `uniformShuffleList`, seeds that can be saved, `randomRIO`/`getStdRandom` in IO, and generators that live in IO, ST, STM, or State (`uniformRM`, `runStateGen`) |
+| `prelude.System.Clock`, `.Clock.Seconds` | The system's clocks (the clock package): `getTime(Monotonic())` is a `TimeSpec`, or a number of seconds |
+| `prelude.Codec.Compression.GZip`, `.Zlib`, `.Zlib.Raw` | Compressing `bytes` (the zlib package): `GZip.decompress(GZip.compress(b"text"))`, with levels, strategies, and dictionaries |
 | `prelude.System.CPUTime`, `.Info`, `.Mem` | `getCPUTime`; `os`, `arch`, `compilerVersion`; `performGC` |
 | `prelude.Numeric.Natural` | `Natural`, an int subclass whose arithmetic raises `Underflow` instead of going negative, and `minusNaturalMaybe` |
 | `prelude.Numeric` | `showHex`, `showFFloat`, `showEFloat`, `readHex`, `floatToDigits`, … (formatting exactly as GHC does) |
@@ -368,6 +375,14 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.23.0
+
+- New: `Effectful` (the **effectful** package's core): a monad whose effects are handled one at a time. An effect is a class, its operations are `data` types, which can be awaited in a `do` block, and `interpret_` gives them a meaning, with state, reader, writer, error, fail, nondeterminism, labeled, and provider effects ready to use.
+- New: `Data.Pool` (the **resource-pool** package), for sharing connections and the like between threads.
+- New: benchmarks, with `Test.Tasty.Bench` (the **tasty-bench** package): `defaultMain([bench("sort", nf(sorted, xs)), ...])`, run until their times are known well enough, with comparisons, baselines, and results as CSV or SVG.
+- New: `Data.Map.NonEmpty`, `Data.Set.NonEmpty`, `Data.IntMap.NonEmpty`, and `Data.IntSet.NonEmpty` (the **nonempty-containers** package), whose `NEMap`s and `NESet`s are `frozendict`s and `frozenset`s that can't be empty.
+- New: `Codec.Compression.GZip`, `.Zlib`, and `.Zlib.Raw` (the **zlib** package), `System.Clock` (the **clock** package), and `Data.Default` (the **data-default** package).
 
 ## Changes in 0.22.0
 

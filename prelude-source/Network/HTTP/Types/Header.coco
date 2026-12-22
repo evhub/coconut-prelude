@@ -126,7 +126,11 @@ def renderByteRangeBuilder(byte_range: ByteRange) -> Builder =
     """
     renderByteRangeBuilder :: ByteRange -> Builder
     """
-    byte_range |> renderByteRange |> byteString
+    (
+        byte_range
+        |> renderByteRange
+        |> byteString
+    )
 
 
 def renderByteRanges(ranges: ByteRanges) -> bytes =
@@ -140,7 +144,11 @@ def renderByteRangesBuilder(ranges: ByteRanges) -> Builder =
     """
     renderByteRangesBuilder :: ByteRanges -> Builder
     """
-    ranges |> renderByteRanges |> byteString
+    (
+        ranges
+        |> renderByteRanges
+        |> byteString
+    )
 
 
 case def _range:

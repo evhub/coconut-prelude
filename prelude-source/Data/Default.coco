@@ -1,0 +1,65 @@
+"""
+Data.Default (the data-default package): a type's default value, such as for
+options that only some of are given.
+
+    data Options(width: int, title: Maybe[str], tags: str[], verbose: bool = True)
+
+    def_(Options) == Options(0, nothing, [], True)
+    def_(Options)._replace(width=80)
+
+A data type's default has the defaults of its fields: the ones they're given,
+or else their types'. For another, define __def__, a static or class method
+(or an @instance), which is given the type's arguments. A Monoid's default is
+its mempty.
+"""
+
+import typing as T
+from collections import abc as _abc
+from fractions import Fraction as _Fraction
+
+from prelude.base.instances import defines, method
+from prelude.base.types import EQ, Just, Maybe, Ordering, nothing
+from prelude.util import field_types, type_parts
+
+
+# (def is a keyword)
+def def_(tp: T.Any) -> T.Any =
+    """
+    def :: Default a => a
+    -- of the type tp
+    """
+    _default(origin, args, tp) where:
+        origin, args = type_parts(tp)
+
+
+case def _default:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> T.Any
+    case(origin, args, _ if origin `defines` "__def__") = method(origin, "__def__")(*args)
+    # (as Haskell's monoids do)
+    case(origin, _, _ if origin `defines` "__mempty__") = method(origin, "__mempty__")()
+    case(None, _, _) = None
+    case(==T.Union, args, _ if type(None) in args) = None
+    case(==T.Union, args, _) = def_(args[0])
+    case(origin, _, _ if origin is Maybe or origin is Just) = nothing
+    case(==Ordering, _, _) = EQ()
+    case(==tuple, (tp, ==Ellipsis), _) = ()
+    case(==tuple, args, _) = tuple(map(def_, args))
+    case(==_abc.Callable, args, _) = const(def_(args[-1]))
+    case(origin, _, _ if origin in (_abc.Sequence, _abc.Iterable)) = []
+    case(==_abc.Mapping, _, _) = fd{}
+    case(==_abc.Set, _, _) = frozenset()
+    # (int, str, list, dict, Word8, Fixed, ... are all zero or empty when made from nothing)
+    case(origin, _, _ if origin `isinstance` type and origin `issubclass` (
+        int, float, complex, str, bytes, list, dict, set, frozenset, _Fraction, type(None)
+    )) = origin()
+    case(origin, args, _ if origin `hasattr` "_fields") = origin(*(
+        origin._field_defaults[name] if name in origin._field_defaults else def_(field_type)
+        for name, field_type in field_types(origin, args).items()
+    ))
+    case(origin, _, _):
+        raise TypeError(f"no Default instance for {getattr(origin, '__name__', origin)}")
+
+
+__all__ = [
+    "def_",
+]

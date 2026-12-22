@@ -1,0 +1,344 @@
+"""
+Data.Set.NonEmpty (from the nonempty-containers package): sets that have
+something in them.
+
+An NESet is a frozenset that can't be empty; see Data.Map.NonEmpty for how
+these functions differ from Data.Set's, which work on NESets too.
+
+    letters = fromList("hello")
+    findMin(letters) == "e"
+    insertSet("x", frozenset()) == singleton("x")
+    partition((.>"k"), letters) == These(NESet("lo"), NESet("eh"))
+"""
+
+import typing as T
+
+import prelude.Data.Set as _Set
+
+from prelude.base.foldable import toList as _toList
+from prelude.base.types import Either, Just, Maybe, error, nothing
+from prelude.Data.List.NonEmpty import NonEmpty, fromList as _nonempty
+from prelude.Data.Set import (
+    delete,  # NOQA (re-exported)
+    member,  # NOQA (re-exported)
+    notMember,  # NOQA (re-exported)
+    lookupLT,  # NOQA (re-exported)
+    lookupGT,  # NOQA (re-exported)
+    lookupLE,  # NOQA (re-exported)
+    lookupGE,  # NOQA (re-exported)
+    size,  # NOQA (re-exported)
+    isSubsetOf,  # NOQA (re-exported)
+    isProperSubsetOf,  # NOQA (re-exported)
+    disjoint,  # NOQA (re-exported)
+    difference,  # NOQA (re-exported)
+    intersection,  # NOQA (re-exported)
+    \filter,  # NOQA (re-exported)
+    takeWhileAntitone,  # NOQA (re-exported)
+    dropWhileAntitone,  # NOQA (re-exported)
+    lookupIndex,  # NOQA (re-exported)
+    findIndex,  # NOQA (re-exported)
+    elemAt,  # NOQA (re-exported)
+    deleteAt,  # NOQA (re-exported)
+    take,  # NOQA (re-exported)
+    drop,  # NOQA (re-exported)
+    foldr,  # NOQA (re-exported)
+    foldl,  # NOQA (re-exported)
+    findMin,  # NOQA (re-exported)
+    findMax,  # NOQA (re-exported)
+    deleteMin,  # NOQA (re-exported)
+    deleteMax,  # NOQA (re-exported)
+    deleteFindMin,  # NOQA (re-exported)
+    deleteFindMax,  # NOQA (re-exported)
+    valid,  # NOQA (re-exported)
+    Set,
+)
+from prelude.Data.These import That, These, These_, This
+
+A = T.TypeVar("A")
+B = T.TypeVar("B")
+
+# (of a NonEmpty or a list, which are too alike for pyright to tell apart)
+_elements: T.Any -> T.Any = _toList
+
+
+class NESet[A](T.FrozenSet[A]):
+    """
+    data NESet a
+    -- NESet(xs) throws an error if xs is empty; see nonEmptySet
+    """
+
+    def __new__(cls, xs: A$[]) -> T.Self:
+        s = super().__new__(cls, xs)
+        return s if s else error("NESet: empty set")
+
+
+# From and to sets:
+
+
+def nonEmptySet(s: T.AbstractSet[A]) -> Maybe[NESet[A]] =
+    """
+    nonEmptySet :: Set a -> Maybe (NESet a)
+    """
+    Just(NESet(s)) if s else nothing
+
+
+def toSet(s: NESet[A]) -> T.FrozenSet[A] =
+    """
+    toSet :: NESet a -> Set a
+    """
+    frozenset(s)
+
+
+def withNonEmpty(default: B, func: NESet[A] -> B, s: T.AbstractSet[A]) -> B =
+    """
+    withNonEmpty :: r -> (NESet a -> r) -> Set a -> r
+    """
+    func(NESet(s)) if s else default
+
+
+def unsafeFromSet(s: T.AbstractSet[A]) -> NESet[A] =
+    """
+    unsafeFromSet :: Set a -> NESet a
+    -- an error if it's empty
+    """
+    NESet(s)
+
+
+def insertSet(x: A, s: T.AbstractSet[A]) -> NESet[A] =
+    """
+    insertSet :: Ord a => a -> Set a -> NESet a
+    """
+    NESet(_Set.insert(x, s))
+
+
+#: insertSetMin, insertSetMax :: a -> Set a -> NESet a
+insertSetMin = insertSet
+insertSetMax = insertSet
+
+
+# Construction:
+
+
+def singleton(x: A) -> NESet[A] =
+    """
+    singleton :: a -> NESet a
+    """
+    NESet([x])
+
+
+def fromList(xs: NonEmpty[A] | A$[]) -> NESet[A] =
+    """
+    fromList :: Ord a => NonEmpty a -> NESet a
+    -- xs can also be a list, if it isn't empty
+    """
+    NESet(_elements(xs))
+
+
+#: fromAscList, fromDescList, fromDistinctAscList, fromDistinctDescList :: NonEmpty a -> NESet a
+fromAscList = fromList
+fromDescList = fromList
+fromDistinctAscList = fromList
+fromDistinctDescList = fromList
+
+
+def powerSet(s: NESet[A]) -> NESet[NESet[A]] =
+    """
+    powerSet :: NESet a -> NESet (NESet a)
+    -- every subset but the empty one
+    """
+    NESet([NESet(part) for part in _Set.powerSet(s) if part])
+
+
+# Combining:
+
+
+def insert(x: A, s: NESet[A]) -> NESet[A] =
+    """
+    insert :: Ord a => a -> NESet a -> NESet a
+    """
+    insertSet(x, s)
+
+
+def union(s1: T.AbstractSet[A], s2: T.AbstractSet[A]) -> NESet[A] =
+    """
+    union :: Ord a => NESet a -> NESet a -> NESet a
+    -- only one of them has to be an NESet
+    """
+    NESet(_Set.union(s1, s2))
+
+
+def unions(ss: NonEmpty[NESet[A]] | NESet[A]$[]) -> NESet[A] =
+    """
+    unions :: (Foldable1 f, Ord a) => f (NESet a) -> NESet a
+    """
+    NESet(_Set.unions(_elements(ss)))
+
+
+def cartesianProduct(s1: NESet[A], s2: NESet[B]) -> NESet[(A; B)] =
+    """
+    cartesianProduct :: NESet a -> NESet b -> NESet (a, b)
+    """
+    NESet(_Set.cartesianProduct(s1, s2))
+
+
+def disjointUnion(s1: NESet[A], s2: NESet[B]) -> NESet[Either[A, B]] =
+    """
+    disjointUnion :: NESet a -> NESet b -> NESet (Either a b)
+    """
+    NESet(_Set.disjointUnion(s1, s2))
+
+
+def \map(func: A -> B, s: NESet[A]) -> NESet[B] =
+    """
+    map :: Ord b => (a -> b) -> NESet a -> NESet b
+    """
+    NESet(_Set.map(func, s))
+
+
+#: mapMonotonic :: (a -> b) -> NESet a -> NESet b
+mapMonotonic = \map
+
+
+# As lists:
+
+
+def toList(s: NESet[A]) -> NonEmpty[A] =
+    """
+    toList :: NESet a -> NonEmpty a
+    -- in ascending order
+    """
+    _nonempty(_Set.toList(s))
+
+
+#: elems, toAscList :: NESet a -> NonEmpty a
+elems = toList
+toAscList = toList
+
+
+def toDescList(s: NESet[A]) -> NonEmpty[A] =
+    """
+    toDescList :: NESet a -> NonEmpty a
+    """
+    _nonempty(_Set.toDescList(s))
+
+
+# Splitting:
+
+
+case def _these:
+    """The parts that aren't empty, of which there has to be one."""
+    type(parts: (T.AbstractSet[A]; T.AbstractSet[A])) -> These_[NESet[A], NESet[A]]
+    case((left, right) if not right) = This(NESet(left))
+    case((left, right) if not left) = That(NESet(right))
+    case((left, right)) = These(NESet(left), NESet(right))
+
+
+def partition(pred: A -> bool, s: NESet[A]) -> These_[NESet[A], NESet[A]] =
+    """
+    partition :: (a -> Bool) -> NESet a -> These (NESet a) (NESet a)
+    """
+    _these(_Set.partition(pred, s))
+
+
+def spanAntitone(pred: A -> bool, s: NESet[A]) -> These_[NESet[A], NESet[A]] =
+    """
+    spanAntitone :: (a -> Bool) -> NESet a -> These (NESet a) (NESet a)
+    """
+    _these(_Set.spanAntitone(pred, s))
+
+
+def splitAt(n: int, s: NESet[A]) -> These_[NESet[A], NESet[A]] =
+    """
+    splitAt :: Int -> NESet a -> These (NESet a) (NESet a)
+    """
+    _these(_Set.splitAt(n, s))
+
+
+def split(x: A, s: NESet[A]) -> Maybe[These_[NESet[A], NESet[A]]] =
+    """
+    split :: Ord a => a -> NESet a -> Maybe (These (NESet a) (NESet a))
+    -- what's less than x, and what's greater
+    """
+    Just(_these(parts)) if any(parts) else nothing where:
+        parts = _Set.split(x, s)
+
+
+def splitMember(x: A, s: NESet[A]) -> (bool; Maybe[These_[NESet[A], NESet[A]]]) =
+    """
+    splitMember :: Ord a => a -> NESet a -> (Bool, Maybe (These (NESet a) (NESet a)))
+    """
+    (x in s, split(x, s))
+
+
+def splitRoot(s: NESet[A]) -> T.List[NESet[A]] =
+    """
+    splitRoot :: NESet a -> NonEmpty (NESet a)
+    """
+    [NESet(part) for part in _Set.splitRoot(s) if part]
+
+
+__all__ = [
+    "NESet",
+    "nonEmptySet",
+    "toSet",
+    "withNonEmpty",
+    "unsafeFromSet",
+    "insertSet",
+    "insertSetMin",
+    "insertSetMax",
+    "singleton",
+    "fromList",
+    "fromAscList",
+    "fromDescList",
+    "fromDistinctAscList",
+    "fromDistinctDescList",
+    "powerSet",
+    "insert",
+    "union",
+    "unions",
+    "cartesianProduct",
+    "disjointUnion",
+    "map",
+    "mapMonotonic",
+    "toList",
+    "elems",
+    "toAscList",
+    "toDescList",
+    "partition",
+    "spanAntitone",
+    "splitAt",
+    "split",
+    "splitMember",
+    "splitRoot",
+    "delete",
+    "member",
+    "notMember",
+    "lookupLT",
+    "lookupGT",
+    "lookupLE",
+    "lookupGE",
+    "size",
+    "isSubsetOf",
+    "isProperSubsetOf",
+    "disjoint",
+    "difference",
+    "intersection",
+    "filter",
+    "takeWhileAntitone",
+    "dropWhileAntitone",
+    "lookupIndex",
+    "findIndex",
+    "elemAt",
+    "deleteAt",
+    "take",
+    "drop",
+    "foldr",
+    "foldl",
+    "findMin",
+    "findMax",
+    "deleteMin",
+    "deleteMax",
+    "deleteFindMin",
+    "deleteFindMax",
+    "valid",
+]

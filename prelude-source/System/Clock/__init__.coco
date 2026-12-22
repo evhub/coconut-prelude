@@ -1,0 +1,191 @@
+"""
+System.Clock (from the clock package): the system's clocks, to the nanosecond.
+
+    start = await getTime(Monotonic())
+    ...
+    end = await getTime(Monotonic())
+    toNanoSecs(diffTimeSpec(end, start))
+
+A TimeSpec is also a number, of nanoseconds, so TimeSpec(1, 5) + 10 is
+TimeSpec(1, 15). System.Clock.Seconds has times that are numbers of seconds.
+"""
+
+import time as _time
+
+from prelude.base.io import IO
+from prelude.util import deriving
+
+
+union Clock:
+    """
+    data Clock = Monotonic | Realtime | ProcessCPUTime | ThreadCPUTime | MonotonicRaw | Boottime
+    -- Monotonic never goes backwards, and Realtime is the time since 1970.
+    --  MonotonicRaw (without NTP's adjustments) and Boottime (which also
+    --  counts while the system is suspended) are only on some systems
+    """
+    data Monotonic()
+    data Realtime()
+    data ProcessCPUTime()
+    data ThreadCPUTime()
+    data MonotonicRaw()
+    data Boottime()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(Clock)
+
+#: s2ns :: Num a => a
+#: -- the nanoseconds in a second
+s2ns: int = 10**9
+
+
+data TimeSpec(sec: int, nsec: int):
+    """
+    data TimeSpec = TimeSpec {sec :: Int64, nsec :: Int64}
+    """
+
+    def __add__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(int(self) + int(other))  # type: ignore[override]
+
+    def __radd__(self, other: int) -> TimeSpec = self + other
+
+    def __sub__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(int(self) - int(other))
+
+    def __rsub__(self, other: int) -> TimeSpec = fromNanoSecs(other - int(self))
+
+    def __mul__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(int(self) * int(other))  # type: ignore[override]
+
+    def __rmul__(self, other: int) -> TimeSpec = self * other  # type: ignore[override]
+
+    def __floordiv__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(int(self) // int(other))
+
+    def __mod__(self, other: TimeSpec | int) -> TimeSpec = fromNanoSecs(int(self) % int(other))
+
+    def __neg__(self) -> TimeSpec = fromNanoSecs(-int(self))
+
+    def __abs__(self) -> TimeSpec = fromNanoSecs(abs(int(self)))
+
+    def __int__(self) -> int = toNanoSecs(self)
+
+    def __fromEnum__(self) -> int = toNanoSecs(self)
+
+    @staticmethod
+    def __toEnum__(n: int) -> TimeSpec = fromNanoSecs(n)
+
+    def __eq__(self, other: object) -> bool = other `isinstance` TimeSpec and int(self) == int(other)
+
+    def __hash__(self) -> int = hash(toNanoSecs(self))
+
+    def __lt__(self, other: TimeSpec) -> bool = int(self) < int(other)  # type: ignore[override]
+
+    def __le__(self, other: TimeSpec) -> bool = int(self) <= int(other)  # type: ignore[override]
+
+    def __gt__(self, other: TimeSpec) -> bool = int(self) > int(other)  # type: ignore[override]
+
+    def __ge__(self, other: TimeSpec) -> bool = int(self) >= int(other)  # type: ignore[override]
+
+
+def fromNanoSecs(n: int) -> TimeSpec =
+    """
+    fromNanoSecs :: Integer -> TimeSpec
+    """
+    TimeSpec(*divmod(n, s2ns))
+
+
+def toNanoSecs(t: TimeSpec) -> int =
+    """
+    toNanoSecs :: TimeSpec -> Integer
+    """
+    t.sec * s2ns + t.nsec
+
+
+#: timeSpecAsNanoSecs :: TimeSpec -> Integer
+timeSpecAsNanoSecs: TimeSpec -> int = toNanoSecs
+
+
+def normalize(t: TimeSpec) -> TimeSpec =
+    """
+    normalize :: TimeSpec -> TimeSpec
+    -- with nsec from 0 up to a second
+    """
+    fromNanoSecs(toNanoSecs(t))
+
+
+def diffTimeSpec(x: TimeSpec, y: TimeSpec) -> TimeSpec =
+    """
+    diffTimeSpec :: TimeSpec -> TimeSpec -> TimeSpec
+    -- the absolute difference
+    """
+    abs(x - y)
+
+
+case def _clock_name:
+    """What Python's time module calls it."""
+    type(clock: Clock) -> str
+    case(Monotonic()) = "CLOCK_MONOTONIC"
+    case(Realtime()) = "CLOCK_REALTIME"
+    case(ProcessCPUTime()) = "CLOCK_PROCESS_CPUTIME_ID"
+    case(ThreadCPUTime()) = "CLOCK_THREAD_CPUTIME_ID"
+    case(MonotonicRaw()) = "CLOCK_MONOTONIC_RAW"
+    case(Boottime()) = "CLOCK_BOOTTIME"
+
+
+def _clock_id(clock: Clock) -> int:
+    clock_id = getattr(_time, _clock_name(clock), None)
+    if clock_id is None:
+        raise OSError(f"this system has no {clock} clock")
+    return clock_id
+
+
+case def _now:
+    """The time in nanoseconds."""
+    type(clock: Clock) -> int
+    # (these are on every system)
+    case(Monotonic()) = _time.monotonic_ns()
+    case(Realtime()) = _time.time_ns()
+    case(ProcessCPUTime()) = _time.process_time_ns()
+    case(ThreadCPUTime()) = _time.thread_time_ns()
+    case(clock) = _time.clock_gettime_ns(_clock_id(clock))
+
+
+case def _resolution:
+    """In seconds."""
+    type(clock: Clock) -> float
+    case(Monotonic()) = _time.get_clock_info("monotonic").resolution
+    case(Realtime()) = _time.get_clock_info("time").resolution
+    case(ProcessCPUTime()) = _time.get_clock_info("process_time").resolution
+    case(ThreadCPUTime()) = _time.get_clock_info("thread_time").resolution
+    case(clock) = _time.clock_getres(_clock_id(clock))
+
+
+def getTime(clock: Clock) -> IO[TimeSpec] =
+    """
+    getTime :: Clock -> IO TimeSpec
+    """
+    IO(() => fromNanoSecs(_now(clock)))
+
+
+def getRes(clock: Clock) -> IO[TimeSpec] =
+    """
+    getRes :: Clock -> IO TimeSpec
+    -- the clock's resolution
+    """
+    IO(() => fromNanoSecs(round(_resolution(clock) * s2ns)))
+
+
+__all__ = [
+    "TimeSpec",
+    "Clock",
+    "s2ns",
+    "fromNanoSecs",
+    "toNanoSecs",
+    "timeSpecAsNanoSecs",
+    "normalize",
+    "diffTimeSpec",
+    "getTime",
+    "getRes",
+    "Monotonic",
+    "Realtime",
+    "ProcessCPUTime",
+    "ThreadCPUTime",
+    "MonotonicRaw",
+    "Boottime",
+]

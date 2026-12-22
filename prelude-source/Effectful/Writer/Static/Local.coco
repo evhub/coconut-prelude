@@ -1,0 +1,75 @@
+"""
+Effectful.Writer.Static.Local (from the effectful-core package): an effect
+for collecting values of a monoid.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.io import unIO
+from prelude.base.types import Unit
+from prelude.Data.IORef import IORef, newIORef, readIORef
+from prelude.Effectful.Internal import Action, Eff, Effect, Env, execStaticRep, runIn, runStaticRep, stateStaticRep
+
+
+class Writer(Effect[T.Any]):
+    """
+    data Writer (w :: Type) :: Effect
+    """
+
+
+def runWriter[A](m: Action[A]) -> Eff[(A; T.Any)] =
+    """
+    runWriter :: (HasCallStack, Monoid w) => Eff (Writer w : es) a -> Eff es (a, w)
+    """
+    runStaticRep(Writer, mempty, m)
+
+
+def execWriter(m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    execWriter :: (HasCallStack, Monoid w) => Eff (Writer w : es) a -> Eff es w
+    """
+    execStaticRep(Writer, mempty, m)
+
+
+def tell(w: T.Any) -> Eff[Unit] =
+    """
+    tell :: (HasCallStack, Writer w :> es, Monoid w) => w -> Eff es ()
+    """
+    stateStaticRep(Writer, told => ((), mappend(told, w)))
+
+
+def listen[A](m: Action[A]) -> Eff[(A; T.Any)]:
+    """
+    listen :: (HasCallStack, Writer w :> es, Monoid w) => Eff es a -> Eff es (a, w)
+    -- also results in what m tells
+    """
+
+    def listening(env: Env) -> T.Any:
+        told: IORef[T.Any] = unIO(newIORef(mempty))
+        try:
+            result = runIn(fd{**env, Writer: told}, m)
+        finally:
+            # (it's still told if there's an exception)
+            all_told = unIO(readIORef(told))
+            runIn(env, tell(all_told))
+        return (result, all_told)
+
+    return Eff(listening)
+
+
+def listens[A, B](func: T.Any -> B, m: Action[A]) -> Eff[(A; B)] =
+    """
+    listens :: (HasCallStack, Writer w :> es, Monoid w) => (w -> b) -> Eff es a -> Eff es (a, b)
+    """
+    listen(m) |> fmap$(def ((result, told)) => (result, func(told)))
+
+
+__all__ = [
+    "Writer",
+    "runWriter",
+    "execWriter",
+    "tell",
+    "listen",
+    "listens",
+]

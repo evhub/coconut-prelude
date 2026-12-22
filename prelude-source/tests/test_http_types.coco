@@ -71,7 +71,9 @@ def test_queries() -> None:
 
 
 def test_query_like() -> None:
-    assert toQuery([("a", "1"), ("b", Just("2")), ("c", nothing)]) == [(b"a", Just(b"1")), (b"b", Just(b"2")), (b"c", nothing)]
+    assert toQuery([("a", "1"), ("b", Just("2")), ("c", nothing)]) == [
+        (b"a", Just(b"1")), (b"b", Just(b"2")), (b"c", nothing)
+    ]
     assert toQuery([Just((b"a", b"1")), nothing]) == [(b"a", Just(b"1"))]
     assert toQuery({"a": "é"}) == [(b"a", Just("é".encode()))]
 
@@ -87,9 +89,12 @@ def test_paths() -> None:
     assert encodePathSegments(["foo bar", "baz/bin"]) |> toLazyByteString == b"/foo%20bar/baz%2Fbin"
     assert encodePathSegments(["שלום"]) |> toLazyByteString == b"/%D7%A9%D7%9C%D7%95%D7%9D"
     assert encodePathSegmentsRelative(["a", "b c"]) |> toLazyByteString == b"a/b%20c"
-    assert [decodePathSegments(p) for p in (b"", b"/", b"/a", b"a/", b"/a%2Fb//c")] == [[], [], ["a"], ["a", ""], ["a/b", "", "c"]]
+    assert [decodePathSegments(p) for p in (b"", b"/", b"/a", b"a/", b"/a%2Fb//c")] == [
+        [], [], ["a"], ["a", ""], ["a/b", "", "c"]
+    ]
     assert decodePath(b"/a%20b/c?d=e") == (["a b", "c"], [(b"d", Just(b"e"))])
     assert encodePath(["a b"], [(b"d", Just(b"e"))]) |> toLazyByteString == b"/a%20b?d=e"
     assert [
-        extractPath(url) for url in (b"/path", b"http://example.com:8080/path", b"http://example.com", b"", b"www.google.com/some/path")
+        extractPath(url)
+        for url in (b"/path", b"http://example.com:8080/path", b"http://example.com", b"", b"www.google.com/some/path")
     ] == [b"/path", b"/path", b"/", b"/", b"www.google.com/some/path"]

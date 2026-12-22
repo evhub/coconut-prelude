@@ -1,0 +1,109 @@
+"""
+Effectful.State.Static.Local (from the effectful-core package): an effect for
+a value that changes. The changes are kept if there's an exception or an
+error. Here, threads started inside it share it.
+"""
+
+import typing as T
+
+from prelude.Effectful.Internal import (
+    Action,
+    Eff,
+    Effect,
+    evalStaticRep,
+    execStaticRep,
+    getStaticRep,
+    putStaticRep,
+    runStaticRep,
+    stateStaticRep,
+    stateStaticRepM,
+)
+from prelude.base.types import Unit
+
+
+class State(Effect[T.Any]):
+    """
+    data State (s :: Type) :: Effect
+    """
+
+
+def runState[S, A](s: S, m: Action[A]) -> Eff[(A; S)] =
+    """
+    runState :: HasCallStack => s -> Eff (State s : es) a -> Eff es (a, s)
+    """
+    runStaticRep(State, s, m)
+
+
+def evalState[A](s: T.Any, m: Action[A]) -> Eff[A] =
+    """
+    evalState :: HasCallStack => s -> Eff (State s : es) a -> Eff es a
+    """
+    evalStaticRep(State, s, m)
+
+
+def execState[S](s: S, m: Action[T.Any]) -> Eff[S] =
+    """
+    execState :: HasCallStack => s -> Eff (State s : es) a -> Eff es s
+    """
+    execStaticRep(State, s, m)
+
+
+#: get :: (HasCallStack, State s :> es) => Eff es s
+get: Eff[T.Any] = getStaticRep(State)
+
+
+def gets[A](func: T.Any -> A) -> Eff[A] =
+    """
+    gets :: (HasCallStack, State s :> es) => (s -> a) -> Eff es a
+    """
+    get |> fmap$(func)
+
+
+def put(s: T.Any) -> Eff[Unit] =
+    """
+    put :: (HasCallStack, State s :> es) => s -> Eff es ()
+    """
+    putStaticRep(State, s)
+
+
+def state(func: T.Any -> (T.Any; T.Any)) -> Eff[T.Any] =
+    """
+    state :: (HasCallStack, State s :> es) => (s -> (a, s)) -> Eff es a
+    """
+    stateStaticRep(State, func)
+
+
+def modify(func: T.Any -> T.Any) -> Eff[Unit] =
+    """
+    modify :: (HasCallStack, State s :> es) => (s -> s) -> Eff es ()
+    """
+    state(s => ((), func(s)))
+
+
+def stateM(func: T.Any -> Eff[(T.Any; T.Any)]) -> Eff[T.Any] =
+    """
+    stateM :: (HasCallStack, State s :> es) => (s -> Eff es (a, s)) -> Eff es a
+    """
+    stateStaticRepM(State, func)
+
+
+def modifyM(func: T.Any -> Eff[T.Any]) -> Eff[Unit] =
+    """
+    modifyM :: (HasCallStack, State s :> es) => (s -> Eff es s) -> Eff es ()
+    """
+    stateM(s => func(s) |> fmap$(new => ((), new)))
+
+
+__all__ = [
+    "State",
+    "runState",
+    "evalState",
+    "execState",
+    "get",
+    "gets",
+    "put",
+    "state",
+    "modify",
+    "stateM",
+    "modifyM",
+]

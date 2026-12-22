@@ -30,7 +30,9 @@ union ServerEvent:
     data CloseEvent()
 
 
-def _field(name: bytes, value: bytes) -> bytes = b"".join(name + b":" + line + b"\n" for line in value.splitlines() or [b""])
+def _field(name: bytes, value: bytes) -> bytes = b"".join(
+    name + b":" + line + b"\n" for line in value.splitlines() or [b""]
+)
 
 
 case def eventToBuilder:
@@ -43,7 +45,9 @@ case def eventToBuilder:
     case(RetryEvent(ms)) = _field(b"retry", b"%d" % ms) + b"\n"
     case(CloseEvent()) = None
     case(ServerEvent_(name, event_id, lines)) =
-        maybe(b"", _field$(b"event"), name) + maybe(b"", _field$(b"id"), event_id) + b"".join(map(_field$(b"data"), lines)) + b"\n"
+        maybe(b"", _field$(b"event"), name) + maybe(b"", _field$(b"id"), event_id) + b"".join(
+            map(_field$(b"data"), lines)
+        ) + b"\n"
 
 
 def eventSourceAppIO(source: IO[ServerEvent]) -> Application =

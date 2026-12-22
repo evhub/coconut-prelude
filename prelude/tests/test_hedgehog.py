@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8fdf52ff
+# __coconut_hash__ = 0x2ac2c0a9
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../prelude-source/tests/test_hedgehog.coco by the Coconut compiler; edit that file rather than this one.
@@ -86,25 +86,25 @@ else:  #3 (line in Coconut source)
     except _coconut.AttributeError as _coconut_imp_err:  #3 (line in Coconut source)
         raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #3 (line in Coconut source)
 import re  #4 (line in Coconut source)
+import threading  #5 (line in Coconut source)
 
-import pytest  #6 (line in Coconut source)
+import pytest  #7 (line in Coconut source)
 
-from prelude import EQ  #8 (line in Coconut source)
-from prelude import GT  #8 (line in Coconut source)
-from prelude import IO  #8 (line in Coconut source)
-from prelude import Just  #8 (line in Coconut source)
-from prelude import LT  #8 (line in Coconut source)
-from prelude import Left  #8 (line in Coconut source)
-from prelude import Ordering  #8 (line in Coconut source)
-from prelude import Right  #8 (line in Coconut source)
-from prelude import Unit  #8 (line in Coconut source)
-from prelude import liftA2  #8 (line in Coconut source)
-from prelude import nothing  #8 (line in Coconut source)
-from prelude import pure  #8 (line in Coconut source)
-from prelude import seqM  #8 (line in Coconut source)
-from prelude import show  #8 (line in Coconut source)
-from prelude import unIO  #8 (line in Coconut source)
-from prelude.Control.Concurrent import threadDelay  #9 (line in Coconut source)
+from prelude import EQ  #9 (line in Coconut source)
+from prelude import GT  #9 (line in Coconut source)
+from prelude import IO  #9 (line in Coconut source)
+from prelude import Just  #9 (line in Coconut source)
+from prelude import LT  #9 (line in Coconut source)
+from prelude import Left  #9 (line in Coconut source)
+from prelude import Ordering  #9 (line in Coconut source)
+from prelude import Right  #9 (line in Coconut source)
+from prelude import Unit  #9 (line in Coconut source)
+from prelude import liftA2  #9 (line in Coconut source)
+from prelude import nothing  #9 (line in Coconut source)
+from prelude import pure  #9 (line in Coconut source)
+from prelude import seqM  #9 (line in Coconut source)
+from prelude import show  #9 (line in Coconut source)
+from prelude import unIO  #9 (line in Coconut source)
 from prelude.Control.Monad import replicateM  #10 (line in Coconut source)
 from prelude.Control.Monad.Trans.State import StateT  #11 (line in Coconut source)
 from prelude.Control.Monad.Trans.State import evalStateT  #11 (line in Coconut source)
@@ -1320,67 +1320,79 @@ def test_sequential():  #642 (line in Coconut source)
 
 
 
-def test_parallel():  #648 (line in Coconut source)
-    ref: IORef[int] = IORef(0)  #649 (line in Coconut source)
-    lock: IORef[int] = IORef(0)  #650 (line in Coconut source)
-
-    @_coconut_tco  #652 (line in Coconut source)
-    def count_command(tick: IO[int]) -> Command:  #652 (line in Coconut source)
-        return _coconut_tail_call_of(Command)(  #652 (line in Coconut source)
-            const(Just(Gen.constant("count"))),  #653 (line in Coconut source)
-            const(tick),  #654 (line in Coconut source)
-            [Update(lambda state, _, output: state + 1), Ensure(lambda before, after, input_, output: (_coconut_op_U3d_U3d_U3d)(output, after))])  #655 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(count_command, None, {"IO": lambda: IO, "int": lambda: int, "Command": lambda: Command})  #652 (line in Coconut source)
+def meet(barrier: threading.Barrier) -> None:  #648 (line in Coconut source)
+    """Wait for another thread to get here too, if there is one."""  #649 (line in Coconut source)
+    try:  #650 (line in Coconut source)
+        barrier.wait(0.25)  #651 (line in Coconut source)
+    except threading.BrokenBarrierError:  #652 (line in Coconut source)
+        barrier.reset()  #653 (line in Coconut source)
 
 
-    def counts(tick: IO[int]) -> Property:  #658 (line in Coconut source)
-        @_coconut_partial(withTests, 20)  #659 (line in Coconut source)
-        @_coconut_partial(withRetries, 5)  #660 (line in Coconut source)
-        @property  #661 (line in Coconut source)
-        async def prop() -> PropertyT[IO, Unit]:  #662 (line in Coconut source)
-            actions = await forAll(Gen.parallel(  #663 (line in Coconut source)
-                Range.linear(0, 3), Range.linear(1, 3), 0, [count_command(tick),]))  #664 (line in Coconut source)
-            await evalIO(writeIORef(ref, 0))  #666 (line in Coconut source)
-            return executeParallel(0, actions)  #667 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(meet)  #648 (line in Coconut source)
 
 
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #659 (line in Coconut source)
+def test_parallel():  #656 (line in Coconut source)
+    ref: IORef[int] = IORef(0)  #657 (line in Coconut source)
+    barrier = threading.Barrier(2)  #658 (line in Coconut source)
+
+    @_coconut_tco  #660 (line in Coconut source)
+    def count_command(tick: IO[int]) -> Command:  #660 (line in Coconut source)
+        return _coconut_tail_call_of(Command)(  #660 (line in Coconut source)
+            const(Just(Gen.constant("count"))),  #661 (line in Coconut source)
+            const(tick),  #662 (line in Coconut source)
+            [Update(lambda state, _, output: state + 1), Ensure(lambda before, after, input_, output: (_coconut_op_U3d_U3d_U3d)(output, after))])  #663 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(count_command, None, {"IO": lambda: IO, "int": lambda: int, "Command": lambda: Command})  #660 (line in Coconut source)
 
 
-        return prop  #669 (line in Coconut source)
+    def counts(tick: IO[int]) -> Property:  #666 (line in Coconut source)
+        @_coconut_partial(withTests, 20)  #667 (line in Coconut source)
+        @_coconut_partial(withRetries, 5)  #668 (line in Coconut source)
+        @property  #669 (line in Coconut source)
+        async def prop() -> PropertyT[IO, Unit]:  #670 (line in Coconut source)
+            actions = await forAll(Gen.parallel(  #671 (line in Coconut source)
+                Range.linear(0, 3), Range.linear(1, 3), 0, [count_command(tick),]))  #672 (line in Coconut source)
+            await evalIO(writeIORef(ref, 0))  #674 (line in Coconut source)
+            return executeParallel(0, actions)  #675 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counts, None, {"IO": lambda: IO, "int": lambda: int, "Property": lambda: Property})  #658 (line in Coconut source)
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(prop, None, {"PropertyT": lambda: PropertyT, "IO": lambda: IO, "Unit": lambda: Unit})  #667 (line in Coconut source)
 
 
-    racy = readIORef(ref).__bind__(  #671 (line in Coconut source)
-        lambda n: threadDelay(2000).__bind__(lambda _: writeIORef(ref, n + 1)).__fmap__(const(n + 1)))  #672 (line in Coconut source)
-    safe = atomicModifyIORef(ref, lambda n: (n + 1, n + 1))  #674 (line in Coconut source)
-    assert report_of(counts(safe)).reportStatus == OK()  #675 (line in Coconut source)
-    found = failure_of(counts(racy))  #676 (line in Coconut source)
-    assert found.failureMessage == "no valid interleaving", _coconut_assert_msg('found.failureMessage == "no valid interleaving"', 'found.failureMessage', found.failureMessage)  #677 (line in Coconut source)
-    assert found.failureAnnotations[0].text().count("count") == 2  #678 (line in Coconut source)
+        return prop  #677 (line in Coconut source)
+
+# two threads that are both ticking always read the same number
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(counts, None, {"IO": lambda: IO, "int": lambda: int, "Property": lambda: Property})  #666 (line in Coconut source)
+
+
+    racy = readIORef(ref).__bind__(  #680 (line in Coconut source)
+        lambda n: IO(lambda: meet(barrier)).__bind__(lambda _: writeIORef(ref, n + 1)).__fmap__(const(n + 1)))  #681 (line in Coconut source)
+    safe = atomicModifyIORef(ref, lambda n: (n + 1, n + 1))  #683 (line in Coconut source)
+    assert report_of(counts(safe)).reportStatus == OK()  #684 (line in Coconut source)
+    found = failure_of(counts(racy))  #685 (line in Coconut source)
+    assert found.failureMessage == "no valid interleaving", _coconut_assert_msg('found.failureMessage == "no valid interleaving"', 'found.failureMessage', found.failureMessage)  #686 (line in Coconut source)
+    assert found.failureAnnotations[0].text().count("count") == 2  #687 (line in Coconut source)
 
 
 # Tasty:
 
 
 
-def tasty(capsys, tree: T.Any, *args: str) -> str:  #684 (line in Coconut source)
-    raised(_coconut_implicit_lambda(lambda _=None: unIO(withArgs(list(args), Tasty.defaultMain(tree)))))  #685 (line in Coconut source)
-    return capsys.readouterr().out  #686 (line in Coconut source)
+def tasty(capsys, tree: T.Any, *args: str) -> str:  #693 (line in Coconut source)
+    raised(_coconut_implicit_lambda(lambda _=None: unIO(withArgs(list(args), Tasty.defaultMain(tree)))))  #694 (line in Coconut source)
+    return capsys.readouterr().out  #695 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(tasty)  #684 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tasty)  #693 (line in Coconut source)
 
 
-def test_tasty(capsys):  #689 (line in Coconut source)
-    group = Group("some", [("good", property(success)), ("bad", report_example)])  #690 (line in Coconut source)
-    out = tasty(capsys, HH.fromGroup(group), "--hedgehog-tests=30")  #691 (line in Coconut source)
-    assert re.match(r"some\n  good: OK.*\n    passed 30 tests\.\n  bad:  FAIL.*\n      ✗ bad failed at ", out)  #692 (line in Coconut source)
-    replay = re.search(r'--hedgehog-replay "(.*)"', out)  #693 (line in Coconut source)
-    assert replay is not None, _coconut_assert_msg('replay is not None', 'replay', replay)  #694 (line in Coconut source)
-    again = tasty(capsys, HH.testProperty("bad", report_example), "--hedgehog-replay=" + replay[1])  #695 (line in Coconut source)
-    assert replay[0] in again, _coconut_assert_msg('replay[0] in again', 'replay[0]', replay[0], 'again', again)  #696 (line in Coconut source)
-    assert "--hedgehog-replay" not in tasty(  #697 (line in Coconut source)
-        capsys, HH.testProperty("bad", report_example), "--hedgehog-show-replay=False")  #698 (line in Coconut source)
+def test_tasty(capsys):  #698 (line in Coconut source)
+    group = Group("some", [("good", property(success)), ("bad", report_example)])  #699 (line in Coconut source)
+    out = tasty(capsys, HH.fromGroup(group), "--hedgehog-tests=30")  #700 (line in Coconut source)
+    assert re.match(r"some\n  good: OK.*\n    passed 30 tests\.\n  bad:  FAIL.*\n      ✗ bad failed at ", out)  #701 (line in Coconut source)
+    replay = re.search(r'--hedgehog-replay "(.*)"', out)  #702 (line in Coconut source)
+    assert replay is not None, _coconut_assert_msg('replay is not None', 'replay', replay)  #703 (line in Coconut source)
+    again = tasty(capsys, HH.testProperty("bad", report_example), "--hedgehog-replay=" + replay[1])  #704 (line in Coconut source)
+    assert replay[0] in again, _coconut_assert_msg('replay[0] in again', 'replay[0]', replay[0], 'again', again)  #705 (line in Coconut source)
+    assert "--hedgehog-replay" not in tasty(  #706 (line in Coconut source)
+        capsys, HH.testProperty("bad", report_example), "--hedgehog-show-replay=False")  #707 (line in Coconut source)

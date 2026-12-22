@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb8131e92
+# __coconut_hash__ = 0xc9e361a3
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../prelude-source/Web/Cookie.coco by the Coconut compiler; edit that file rather than this one.
@@ -126,430 +126,437 @@ else:  #27 (line in Coconut source)
 
 # Cookie:
 
-def _split_pair(s: bytes) -> (_coconut.typing.Tuple[bytes, bytes]):  #32 (line in Coconut source)
-    """The name (after any spaces) and value of name=value, or of a name alone."""  #33 (line in Coconut source)
-    _coconut_where_name_0, _coconut_where__equals_0, _coconut_where_value_0 = s.partition(b"=")  #35 (line in Coconut source)
+
+def _split_pair(s: bytes) -> (_coconut.typing.Tuple[bytes, bytes]):  #33 (line in Coconut source)
+    """The name (after any spaces) and value of name=value, or of a name alone."""  #34 (line in Coconut source)
+    _coconut_where_name_0, _coconut_where__equals_0, _coconut_where_value_0 = s.partition(b"=")  #36 (line in Coconut source)
 
 
-    return (_coconut_where_name_0.lstrip(b" "), _coconut_where_value_0)  #34 (line in Coconut source)
+    return (_coconut_where_name_0.lstrip(b" "), _coconut_where_value_0)  #35 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_pair)  #32 (line in Coconut source)
-
-
-def _unquoted(s: bytes) -> bytes:  #38 (line in Coconut source)
-    return s[1:-1] if len(s) >= 2 and s[:1] == b'"' == s[-1:] else s  #38 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_split_pair)  #33 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unquoted)  #38 (line in Coconut source)
+def _unquoted(s: bytes) -> bytes:  #39 (line in Coconut source)
+    return s[1:-1] if len(s) >= 2 and s[:1] == b'"' == s[-1:] else s  #39 (line in Coconut source)
 
 
-def _without_last(s: bytes) -> bytes:  #41 (line in Coconut source)
-    return s[:-1] if s.endswith(b";") else s  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unquoted)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_last)  #41 (line in Coconut source)
+def _without_last(s: bytes) -> bytes:  #42 (line in Coconut source)
+    return s[:-1] if s.endswith(b";") else s  #42 (line in Coconut source)
 
 
-def parseCookies(header: bytes) -> Cookies:  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without_last)  #42 (line in Coconut source)
+
+
+def parseCookies(header: bytes) -> Cookies:  #45 (line in Coconut source)
     """
     parseCookies :: ByteString -> Cookies
     -- from the value of a Cookie header
-    """  #48 (line in Coconut source)
-    return [(name, _unquoted(value)) for name, value in map(_split_pair, _without_last(header).split(b";"))] if header else []  #49 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return [(name, _unquoted(value)) for name, value in map(_split_pair, _without_last(header).split(b";"))] if header else []  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCookies)  #44 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCookies)  #45 (line in Coconut source)
 
 
-def parseCookiesText(header: bytes) -> CookiesText:  #52 (line in Coconut source)
+def parseCookiesText(header: bytes) -> CookiesText:  #53 (line in Coconut source)
     """
     parseCookiesText :: ByteString -> CookiesText
-    """  #55 (line in Coconut source)
-    return [(name.decode("utf-8", "replace"), value.decode("utf-8", "replace")) for name, value in parseCookies(header)]  #56 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    return [(name.decode("utf-8", "replace"), value.decode("utf-8", "replace")) for name, value in parseCookies(header)]  #57 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCookiesText)  #52 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCookiesText)  #53 (line in Coconut source)
 
 
-def renderCookiesBS(cookies: Cookies) -> bytes:  #59 (line in Coconut source)
+def renderCookiesBS(cookies: Cookies) -> bytes:  #60 (line in Coconut source)
     """
     renderCookiesBS :: Cookies -> ByteString
-    """  #62 (line in Coconut source)
-    return b";".join((name + b"=" + value for name, value in cookies))  #63 (line in Coconut source)
+    """  #63 (line in Coconut source)
+    return b";".join((name + b"=" + value for name, value in cookies))  #64 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderCookiesBS)  #59 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderCookiesBS)  #60 (line in Coconut source)
 
 
-@_coconut_tco  #66 (line in Coconut source)
-def renderCookies(cookies: Cookies) -> Builder:  #66 (line in Coconut source)
+@_coconut_tco  #67 (line in Coconut source)
+def renderCookies(cookies: Cookies) -> Builder:  #67 (line in Coconut source)
     """
     renderCookies :: Cookies -> Builder
-    """  #69 (line in Coconut source)
-    return _coconut_tail_call_of((byteString))((renderCookiesBS)(cookies))  #70 (line in Coconut source)
+    """  #70 (line in Coconut source)
+    return _coconut_tail_call_of((byteString))(  #71 (line in Coconut source)
+        (renderCookiesBS)(cookies))  #73 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderCookies)  #66 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderCookies)  #67 (line in Coconut source)
 
 
-@_coconut_tco  #73 (line in Coconut source)
-def renderCookiesText(cookies: CookiesText) -> Builder:  #73 (line in Coconut source)
+@_coconut_tco  #78 (line in Coconut source)
+def renderCookiesText(cookies: CookiesText) -> Builder:  #78 (line in Coconut source)
     """
     renderCookiesText :: CookiesText -> Builder
-    """  #76 (line in Coconut source)
-    return _coconut_tail_call_of(renderCookies)([(name.encode(), value.encode()) for name, value in cookies])  #77 (line in Coconut source)
+    """  #81 (line in Coconut source)
+    return _coconut_tail_call_of(renderCookies)([(name.encode(), value.encode()) for name, value in cookies])  #82 (line in Coconut source)
 
 
 # Set-Cookie:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderCookiesText)  #73 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderCookiesText)  #78 (line in Coconut source)
 
 
-class _coconut_union_SameSiteOption(_coconut.union_base):  #82 (line in Coconut source)
+class _coconut_union_SameSiteOption(_coconut.union_base):  #88 (line in Coconut source)
     """
     data SameSiteOption = Lax | Strict | None
     -- exported, as in Haskell, only as sameSiteLax, sameSiteStrict, and
     --  sameSiteNone
-    """  #87 (line in Coconut source)
-    __slots__ = ()  #82 (line in Coconut source)
-    if TYPE_CHECKING:  #82 (line in Coconut source)
-        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Lax], _coconut.typing.Type[Strict], _coconut.typing.Type[NoRestriction]], ...]]'  #82 (line in Coconut source)
-        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SameSiteOption]]'  #82 (line in Coconut source)
-    else:  #82 (line in Coconut source)
-        _coconut_union_variants = ('Lax', 'Strict', 'NoRestriction')  #82 (line in Coconut source)
-_coconut.class_named(_coconut_py_str('SameSiteOption'))(_coconut_union_SameSiteOption)  #82 (line in Coconut source)
-class Lax(_coconut_union_SameSiteOption, _coconut.collections.namedtuple("Lax", ()), _coconut.union_variant):  #88 (line in Coconut source)
+    """  #93 (line in Coconut source)
     __slots__ = ()  #88 (line in Coconut source)
-    _coconut_is_data = True  #88 (line in Coconut source)
-    __match_args__ = ()  #88 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #88 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #88 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #88 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #88 (line in Coconut source)
-    def __eq__(self, other):  #88 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #88 (line in Coconut source)
-    def __hash__(self):  #88 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #88 (line in Coconut source)
-    if not TYPE_CHECKING:  #88 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #88 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #88 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #88 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #88 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #88 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #88 (line in Coconut source)
+    if TYPE_CHECKING:  #88 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[Lax], _coconut.typing.Type[Strict], _coconut.typing.Type[NoRestriction]], ...]]'  #88 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_SameSiteOption]]'  #88 (line in Coconut source)
+    else:  #88 (line in Coconut source)
+        _coconut_union_variants = ('Lax', 'Strict', 'NoRestriction')  #88 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('SameSiteOption'))(_coconut_union_SameSiteOption)  #88 (line in Coconut source)
+class Lax(_coconut_union_SameSiteOption, _coconut.collections.namedtuple("Lax", ()), _coconut.union_variant):  #94 (line in Coconut source)
+    __slots__ = ()  #94 (line in Coconut source)
+    _coconut_is_data = True  #94 (line in Coconut source)
+    __match_args__ = ()  #94 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #94 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #94 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #94 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #94 (line in Coconut source)
+    def __eq__(self, other):  #94 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #94 (line in Coconut source)
+    def __hash__(self):  #94 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #94 (line in Coconut source)
+    if not TYPE_CHECKING:  #94 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #94 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #94 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #94 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #94 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #94 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #94 (line in Coconut source)
 
-class Strict(_coconut_union_SameSiteOption, _coconut.collections.namedtuple("Strict", ()), _coconut.union_variant):  #89 (line in Coconut source)
-    __slots__ = ()  #89 (line in Coconut source)
-    _coconut_is_data = True  #89 (line in Coconut source)
-    __match_args__ = ()  #89 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #89 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #89 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #89 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #89 (line in Coconut source)
-    def __eq__(self, other):  #89 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #89 (line in Coconut source)
-    def __hash__(self):  #89 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #89 (line in Coconut source)
-    if not TYPE_CHECKING:  #89 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #89 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #89 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #89 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #89 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #89 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #89 (line in Coconut source)
+class Strict(_coconut_union_SameSiteOption, _coconut.collections.namedtuple("Strict", ()), _coconut.union_variant):  #95 (line in Coconut source)
+    __slots__ = ()  #95 (line in Coconut source)
+    _coconut_is_data = True  #95 (line in Coconut source)
+    __match_args__ = ()  #95 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #95 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #95 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #95 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #95 (line in Coconut source)
+    def __eq__(self, other):  #95 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #95 (line in Coconut source)
+    def __hash__(self):  #95 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #95 (line in Coconut source)
+    if not TYPE_CHECKING:  #95 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #95 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #95 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #95 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #95 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #95 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #95 (line in Coconut source)
 
-class NoRestriction(_coconut_union_SameSiteOption, _coconut.collections.namedtuple("NoRestriction", ()), _coconut.union_variant):  #90 (line in Coconut source)
-    __slots__ = ()  #90 (line in Coconut source)
-    _coconut_is_data = True  #90 (line in Coconut source)
-    __match_args__ = ()  #90 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #90 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #90 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #90 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #90 (line in Coconut source)
-    def __eq__(self, other):  #90 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #90 (line in Coconut source)
-    def __hash__(self):  #90 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #90 (line in Coconut source)
-    if not TYPE_CHECKING:  #90 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #90 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #90 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #90 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #90 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #90 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #90 (line in Coconut source)
-
-
-
-if TYPE_CHECKING:  #82 (line in Coconut source)
-    SameSiteOption = Lax | Strict | NoRestriction  #82 (line in Coconut source)
-else:  #82 (line in Coconut source)
-    _coconut_union_SameSiteOption.__union_variants__ = (Lax, Strict, NoRestriction)  #82 (line in Coconut source)
-    _coconut_union_SameSiteOption.__union__ = _coconut_union_SameSiteOption  #82 (line in Coconut source)
-    SameSiteOption = _coconut_union_SameSiteOption  #82 (line in Coconut source)
-
-sameSiteLax: SameSiteOption = Lax()  #93 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #93 (line in Coconut source)
-sameSiteStrict: SameSiteOption = Strict()  #94 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
-sameSiteNone: SameSiteOption = NoRestriction()  #95 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #95 (line in Coconut source)
-
-_SAME_SITE: frozendict[bytes, SameSiteOption] = frozendict({  #97 (line in Coconut source)
-    b"Lax": sameSiteLax,  #98 (line in Coconut source)
-    b"Strict": sameSiteStrict,  #99 (line in Coconut source)
-    b"None": sameSiteNone})  #100 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
+class NoRestriction(_coconut_union_SameSiteOption, _coconut.collections.namedtuple("NoRestriction", ()), _coconut.union_variant):  #96 (line in Coconut source)
+    __slots__ = ()  #96 (line in Coconut source)
+    _coconut_is_data = True  #96 (line in Coconut source)
+    __match_args__ = ()  #96 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #96 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #96 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #96 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #96 (line in Coconut source)
+    def __eq__(self, other):  #96 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #96 (line in Coconut source)
+    def __hash__(self):  #96 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #96 (line in Coconut source)
+    if not TYPE_CHECKING:  #96 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #96 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #96 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #96 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #96 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #96 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #96 (line in Coconut source)
 
 
-class SetCookie(_coconut.typing.NamedTuple("SetCookie", [("setCookieName", 'bytes'), ("setCookieValue", 'bytes'), ("setCookiePath", 'Maybe[bytes]'), ("setCookieExpires", 'Maybe[UTCTime]'), ("setCookieMaxAge", 'Maybe[DiffTime]'), ("setCookieDomain", 'Maybe[bytes]'), ("setCookieHttpOnly", 'bool'), ("setCookieSecure", 'bool'), ("setCookieSameSite", 'Maybe[SameSiteOption]')])):  #104 (line in Coconut source)
+
+if TYPE_CHECKING:  #88 (line in Coconut source)
+    SameSiteOption = Lax | Strict | NoRestriction  #88 (line in Coconut source)
+else:  #88 (line in Coconut source)
+    _coconut_union_SameSiteOption.__union_variants__ = (Lax, Strict, NoRestriction)  #88 (line in Coconut source)
+    _coconut_union_SameSiteOption.__union__ = _coconut_union_SameSiteOption  #88 (line in Coconut source)
+    SameSiteOption = _coconut_union_SameSiteOption  #88 (line in Coconut source)
+
+sameSiteLax: SameSiteOption = Lax()  #99 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #99 (line in Coconut source)
+sameSiteStrict: SameSiteOption = Strict()  #100 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #100 (line in Coconut source)
+sameSiteNone: SameSiteOption = NoRestriction()  #101 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #101 (line in Coconut source)
+
+_SAME_SITE: frozendict[bytes, SameSiteOption] = frozendict({  #103 (line in Coconut source)
+    b"Lax": sameSiteLax,  #104 (line in Coconut source)
+    b"Strict": sameSiteStrict,  #105 (line in Coconut source)
+    b"None": sameSiteNone})  #106 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #103 (line in Coconut source)
+
+
+class SetCookie(_coconut.typing.NamedTuple("SetCookie", [("setCookieName", 'bytes'), ("setCookieValue", 'bytes'), ("setCookiePath", 'Maybe[bytes]'), ("setCookieExpires", 'Maybe[UTCTime]'), ("setCookieMaxAge", 'Maybe[DiffTime]'), ("setCookieDomain", 'Maybe[bytes]'), ("setCookieHttpOnly", 'bool'), ("setCookieSecure", 'bool'), ("setCookieSameSite", 'Maybe[SameSiteOption]')])):  #110 (line in Coconut source)
     """
     data SetCookie = SetCookie {setCookieName :: ByteString, setCookieValue :: ByteString, ...}
     -- a cookie for a client to keep: until setCookieExpires, or for
     --  setCookieMaxAge, or else until the browser's closed
-    """  #119 (line in Coconut source)
-    __slots__ = ()  #104 (line in Coconut source)
-    _coconut_is_data = True  #104 (line in Coconut source)
-    __match_args__ = ('setCookieName', 'setCookieValue', 'setCookiePath', 'setCookieExpires', 'setCookieMaxAge', 'setCookieDomain', 'setCookieHttpOnly', 'setCookieSecure', 'setCookieSameSite')  #104 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #104 (line in Coconut source)
-    def __eq__(self, other):  #104 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #104 (line in Coconut source)
-    def __hash__(self):  #104 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #104 (line in Coconut source)
-    if not TYPE_CHECKING:  #104 (line in Coconut source)
-        setCookieName: bytes  #104 (line in Coconut source)
-        setCookieValue: bytes  #104 (line in Coconut source)
-        setCookiePath: Maybe[bytes]  #104 (line in Coconut source)
-        setCookieExpires: Maybe[UTCTime]  #104 (line in Coconut source)
-        setCookieMaxAge: Maybe[DiffTime]  #104 (line in Coconut source)
-        setCookieDomain: Maybe[bytes]  #104 (line in Coconut source)
-        setCookieHttpOnly: bool  #104 (line in Coconut source)
-        setCookieSecure: bool  #104 (line in Coconut source)
-        setCookieSameSite: Maybe[SameSiteOption]  #104 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #104 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #104 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #104 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #104 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #104 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (setCookieName, setCookieValue, setCookiePath, setCookieExpires, setCookieMaxAge, setCookieDomain, setCookieHttpOnly, setCookieSecure, setCookieSameSite,) = _coconut.data_field_getters(9)  #104 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #104 (line in Coconut source)
-    def __new__(cls,  #104 (line in Coconut source)
-        setCookieName: bytes=b"name",  #105 (line in Coconut source)
-        setCookieValue: bytes=b"value",  #106 (line in Coconut source)
-        setCookiePath: Maybe[bytes]=nothing,  #107 (line in Coconut source)
-        setCookieExpires: Maybe[UTCTime]=nothing,  #108 (line in Coconut source)
-        setCookieMaxAge: Maybe[DiffTime]=nothing,  #109 (line in Coconut source)
-        setCookieDomain: Maybe[bytes]=nothing,  #110 (line in Coconut source)
-        setCookieHttpOnly: bool=False,  #111 (line in Coconut source)
-        setCookieSecure: bool=False,  #112 (line in Coconut source)
-        setCookieSameSite: Maybe[SameSiteOption]=nothing):  #113 (line in Coconut source)
-        return _coconut.tuple.__new__(cls, (setCookieName, setCookieValue, setCookiePath, setCookieExpires, setCookieMaxAge, setCookieDomain, setCookieHttpOnly, setCookieSecure, setCookieSameSite))  #104 (line in Coconut source)
-    if not TYPE_CHECKING:  #104 (line in Coconut source)
-        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5], 6: __new__.__defaults__[6], 7: __new__.__defaults__[7], 8: __new__.__defaults__[8]}  #104 (line in Coconut source)
-        _field_defaults = {"setCookieName": __new__.__defaults__[0], "setCookieValue": __new__.__defaults__[1], "setCookiePath": __new__.__defaults__[2], "setCookieExpires": __new__.__defaults__[3], "setCookieMaxAge": __new__.__defaults__[4], "setCookieDomain": __new__.__defaults__[5], "setCookieHttpOnly": __new__.__defaults__[6], "setCookieSecure": __new__.__defaults__[7], "setCookieSameSite": __new__.__defaults__[8]}  #104 (line in Coconut source)
-    __record_syntax__ = True  #120 (line in Coconut source)
+    """  #125 (line in Coconut source)
+    __slots__ = ()  #110 (line in Coconut source)
+    _coconut_is_data = True  #110 (line in Coconut source)
+    __match_args__ = ('setCookieName', 'setCookieValue', 'setCookiePath', 'setCookieExpires', 'setCookieMaxAge', 'setCookieDomain', 'setCookieHttpOnly', 'setCookieSecure', 'setCookieSameSite')  #110 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #110 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #110 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #110 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #110 (line in Coconut source)
+    def __eq__(self, other):  #110 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #110 (line in Coconut source)
+    def __hash__(self):  #110 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #110 (line in Coconut source)
+    if not TYPE_CHECKING:  #110 (line in Coconut source)
+        setCookieName: bytes  #110 (line in Coconut source)
+        setCookieValue: bytes  #110 (line in Coconut source)
+        setCookiePath: Maybe[bytes]  #110 (line in Coconut source)
+        setCookieExpires: Maybe[UTCTime]  #110 (line in Coconut source)
+        setCookieMaxAge: Maybe[DiffTime]  #110 (line in Coconut source)
+        setCookieDomain: Maybe[bytes]  #110 (line in Coconut source)
+        setCookieHttpOnly: bool  #110 (line in Coconut source)
+        setCookieSecure: bool  #110 (line in Coconut source)
+        setCookieSameSite: Maybe[SameSiteOption]  #110 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #110 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #110 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #110 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #110 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #110 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (setCookieName, setCookieValue, setCookiePath, setCookieExpires, setCookieMaxAge, setCookieDomain, setCookieHttpOnly, setCookieSecure, setCookieSameSite,) = _coconut.data_field_getters(9)  #110 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #110 (line in Coconut source)
+    def __new__(cls,  #110 (line in Coconut source)
+        setCookieName: bytes=b"name",  #111 (line in Coconut source)
+        setCookieValue: bytes=b"value",  #112 (line in Coconut source)
+        setCookiePath: Maybe[bytes]=nothing,  #113 (line in Coconut source)
+        setCookieExpires: Maybe[UTCTime]=nothing,  #114 (line in Coconut source)
+        setCookieMaxAge: Maybe[DiffTime]=nothing,  #115 (line in Coconut source)
+        setCookieDomain: Maybe[bytes]=nothing,  #116 (line in Coconut source)
+        setCookieHttpOnly: bool=False,  #117 (line in Coconut source)
+        setCookieSecure: bool=False,  #118 (line in Coconut source)
+        setCookieSameSite: Maybe[SameSiteOption]=nothing):  #119 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (setCookieName, setCookieValue, setCookiePath, setCookieExpires, setCookieMaxAge, setCookieDomain, setCookieHttpOnly, setCookieSecure, setCookieSameSite))  #110 (line in Coconut source)
+    if not TYPE_CHECKING:  #110 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2], 3: __new__.__defaults__[3], 4: __new__.__defaults__[4], 5: __new__.__defaults__[5], 6: __new__.__defaults__[6], 7: __new__.__defaults__[7], 8: __new__.__defaults__[8]}  #110 (line in Coconut source)
+        _field_defaults = {"setCookieName": __new__.__defaults__[0], "setCookieValue": __new__.__defaults__[1], "setCookiePath": __new__.__defaults__[2], "setCookieExpires": __new__.__defaults__[3], "setCookieMaxAge": __new__.__defaults__[4], "setCookieDomain": __new__.__defaults__[5], "setCookieHttpOnly": __new__.__defaults__[6], "setCookieSecure": __new__.__defaults__[7], "setCookieSameSite": __new__.__defaults__[8]}  #110 (line in Coconut source)
+    __record_syntax__ = True  #126 (line in Coconut source)
 
 
 #: defaultSetCookie :: SetCookie
 #: -- (also what SetCookie() makes)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('setCookieName', 'setCookieValue', 'setCookiePath', 'setCookieExpires', 'setCookieMaxAge', 'setCookieDomain', 'setCookieHttpOnly', 'setCookieSecure', 'setCookieSameSite'))  #120 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('setCookieName', 'setCookieValue', 'setCookiePath', 'setCookieExpires', 'setCookieMaxAge', 'setCookieDomain', 'setCookieHttpOnly', 'setCookieSecure', 'setCookieSameSite'))  #126 (line in Coconut source)
 
-defaultSetCookie: SetCookie = SetCookie()  #125 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #125 (line in Coconut source)
+defaultSetCookie: SetCookie = SetCookie()  #131 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #131 (line in Coconut source)
 
 #: expiresFormat :: String
-expiresFormat: str = "%a, %d-%b-%Y %X GMT"  #128 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #128 (line in Coconut source)
+expiresFormat: str = "%a, %d-%b-%Y %X GMT"  #134 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #134 (line in Coconut source)
 
 
-@_coconut_tco  #131 (line in Coconut source)
-def formatCookieExpires(t: UTCTime) -> bytes:  #131 (line in Coconut source)
+@_coconut_tco  #137 (line in Coconut source)
+def formatCookieExpires(t: UTCTime) -> bytes:  #137 (line in Coconut source)
     """
     formatCookieExpires :: UTCTime -> ByteString
-    """  #134 (line in Coconut source)
-    return _coconut_tail_call_of(formatTime(defaultTimeLocale, expiresFormat, t).encode)()  #135 (line in Coconut source)
+    """  #140 (line in Coconut source)
+    return _coconut_tail_call_of(formatTime(defaultTimeLocale, expiresFormat, t).encode)()  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatCookieExpires)  #131 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatCookieExpires)  #137 (line in Coconut source)
 
 
-@_coconut_tco  #138 (line in Coconut source)
-def _full_year(t: UTCTime) -> UTCTime:  #138 (line in Coconut source)
-    """The time, whose year might only have had two digits."""  #139 (line in Coconut source)
-    _coconut_where_year_0, _coconut_where_month_0, _coconut_where_day_0 = toGregorian(t.utctDay)  #141 (line in Coconut source)
-    _coconut_where_century_0 = 1900 if 70 <= _coconut_where_year_0 <= 99 else 2000 if 0 <= _coconut_where_year_0 <= 69 else 0  #142 (line in Coconut source)
+@_coconut_tco  #144 (line in Coconut source)
+def _full_year(t: UTCTime) -> UTCTime:  #144 (line in Coconut source)
+    """The time, whose year might only have had two digits."""  #145 (line in Coconut source)
+    _coconut_where_year_0, _coconut_where_month_0, _coconut_where_day_0 = toGregorian(t.utctDay)  #147 (line in Coconut source)
+    _coconut_where_century_0 = 1900 if 70 <= _coconut_where_year_0 <= 99 else 2000 if 0 <= _coconut_where_year_0 <= 69 else 0  #148 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(UTCTime)(fromGregorian(_coconut_where_year_0 + _coconut_where_century_0, _coconut_where_month_0, _coconut_where_day_0), t.utctDayTime)  #140 (line in Coconut source)
+    return _coconut_tail_call_of(UTCTime)(fromGregorian(_coconut_where_year_0 + _coconut_where_century_0, _coconut_where_month_0, _coconut_where_day_0), t.utctDayTime)  #146 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_full_year)  #138 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_full_year)  #144 (line in Coconut source)
 
 
-@_coconut_tco  #145 (line in Coconut source)
-def parseCookieExpires(s: bytes) -> Maybe[UTCTime]:  #145 (line in Coconut source)
+@_coconut_tco  #151 (line in Coconut source)
+def parseCookieExpires(s: bytes) -> Maybe[UTCTime]:  #151 (line in Coconut source)
     """
     parseCookieExpires :: ByteString -> Maybe UTCTime
     -- with spaces or dashes in the date, as servers send both
-    """  #149 (line in Coconut source)
-    _coconut_where_dashed_0 = re.sub(r"(\d+) (\w+) (\d+)", r"\1-\2-\3", s.decode("latin-1"), count=1)  #151 (line in Coconut source)
-    _coconut_where_parsed_0: Maybe[UTCTime] = asTypeOf(parseTimeM(UTCTime, True, defaultTimeLocale, expiresFormat, _coconut_where_dashed_0), nothing)  #152 (line in Coconut source)
+    """  #155 (line in Coconut source)
+    _coconut_where_dashed_0 = re.sub(r"(\d+) (\w+) (\d+)", r"\1-\2-\3", s.decode("latin-1"), count=1)  #157 (line in Coconut source)
+    _coconut_where_parsed_0: Maybe[UTCTime] = asTypeOf(parseTimeM(UTCTime, True, defaultTimeLocale, expiresFormat, _coconut_where_dashed_0), nothing)  #158 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(fmap)(_full_year, _coconut_where_parsed_0)  #150 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(_full_year, _coconut_where_parsed_0)  #156 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCookieExpires)  #145 (line in Coconut source)
-
-
-@_coconut_tco  #155 (line in Coconut source)
-def _parse_max_age(s: bytes) -> Maybe[DiffTime]:  #155 (line in Coconut source)
-    if s.isdigit():  #155 (line in Coconut source)
-        return _coconut_tail_call_of(Just)(secondsToDiffTime(int(s)))  #155 (line in Coconut source)
-    return nothing  #155 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseCookieExpires)  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_max_age)  #155 (line in Coconut source)
+@_coconut_tco  #161 (line in Coconut source)
+def _parse_max_age(s: bytes) -> Maybe[DiffTime]:  #161 (line in Coconut source)
+    if s.isdigit():  #161 (line in Coconut source)
+        return _coconut_tail_call_of(Just)(secondsToDiffTime(int(s)))  #161 (line in Coconut source)
+    return nothing  #161 (line in Coconut source)
 
 
-def renderSetCookieBS(cookie: SetCookie) -> bytes:  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_max_age)  #161 (line in Coconut source)
+
+
+def renderSetCookieBS(cookie: SetCookie) -> bytes:  #164 (line in Coconut source)
     """
     renderSetCookieBS :: SetCookie -> ByteString
     -- the value of a Set-Cookie header
-    """  #162 (line in Coconut source)
-    return b"".join((  #163 (line in Coconut source)
-        cookie.setCookieName, b"=", cookie.setCookieValue,  #164 (line in Coconut source)
-        maybe(b"", (_coconut_left_section(_coconut.operator.add, b"; Path=")), cookie.setCookiePath),  #165 (line in Coconut source)
-        maybe(b"", _coconut_base_compose(formatCookieExpires, ((_coconut_left_section(_coconut.operator.add, b"; Expires=")), 0, False)), cookie.setCookieExpires),  #166 (line in Coconut source)
-        maybe(b"", lambda t: b"; Max-Age=%d" % int(t.seconds() // 1), cookie.setCookieMaxAge),  #167 (line in Coconut source)
-        maybe(b"", (_coconut_left_section(_coconut.operator.add, b"; Domain=")), cookie.setCookieDomain),  #168 (line in Coconut source)
-        b"; HttpOnly" if cookie.setCookieHttpOnly else b"",  #169 (line in Coconut source)
-        b"; Secure" if cookie.setCookieSecure else b"",  #170 (line in Coconut source)
-        maybe(b"", lambda option: b"; SameSite=" + _same_site_name(option), cookie.setCookieSameSite)))  #171 (line in Coconut source)
+    """  #168 (line in Coconut source)
+    return b"".join((  #169 (line in Coconut source)
+        cookie.setCookieName, b"=", cookie.setCookieValue,  #170 (line in Coconut source)
+        maybe(b"", (_coconut_left_section(_coconut.operator.add, b"; Path=")), cookie.setCookiePath),  #171 (line in Coconut source)
+        maybe(b"", _coconut_base_compose(formatCookieExpires, ((_coconut_left_section(_coconut.operator.add, b"; Expires=")), 0, False)), cookie.setCookieExpires),  #172 (line in Coconut source)
+        maybe(b"", lambda t: b"; Max-Age=%d" % int(t.seconds() // 1), cookie.setCookieMaxAge),  #173 (line in Coconut source)
+        maybe(b"", (_coconut_left_section(_coconut.operator.add, b"; Domain=")), cookie.setCookieDomain),  #174 (line in Coconut source)
+        b"; HttpOnly" if cookie.setCookieHttpOnly else b"",  #175 (line in Coconut source)
+        b"; Secure" if cookie.setCookieSecure else b"",  #176 (line in Coconut source)
+        maybe(b"", lambda option: b"; SameSite=" + _same_site_name(option), cookie.setCookieSameSite)))  #177 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSetCookieBS)  #158 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSetCookieBS)  #164 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #175 (line in Coconut source)
-    def _same_site_name(option: SameSiteOption) -> bytes:  #175 (line in Coconut source)
+if TYPE_CHECKING:  #181 (line in Coconut source)
+    def _same_site_name(option: SameSiteOption) -> bytes:  #181 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #175 (line in Coconut source)
-    def _coconut_case_def_exhaustiveness_check_0_0(option: SameSiteOption) -> None:  #175 (line in Coconut source)
-        if _coconut.isinstance(option, Lax) or _coconut.isinstance(option, Strict) or _coconut.isinstance(option, NoRestriction):  #175 (line in Coconut source)
-            pass  #175 (line in Coconut source)
-        else:  #175 (line in Coconut source)
-            _coconut.match_must_be_total(option)  #175 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #181 (line in Coconut source)
+    def _coconut_case_def_exhaustiveness_check_0_0(option: SameSiteOption) -> None:  #181 (line in Coconut source)
+        if _coconut.isinstance(option, Lax) or _coconut.isinstance(option, Strict) or _coconut.isinstance(option, NoRestriction):  #181 (line in Coconut source)
+            pass  #181 (line in Coconut source)
+        else:  #181 (line in Coconut source)
+            _coconut.match_must_be_total(option)  #181 (line in Coconut source)
 
-else:  #175 (line in Coconut source)
-    @_coconut_match_params('1 option', {"option": 'SameSiteOption', "return": 'bytes'})  #175 (line in Coconut source)
-    def _same_site_name(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #175 (line in Coconut source)
+else:  #181 (line in Coconut source)
+    @_coconut_match_params('1 option', {"option": 'SameSiteOption', "return": 'bytes'})  #181 (line in Coconut source)
+    def _same_site_name(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #181 (line in Coconut source)
 
-        _coconut_match_check_0 = False  # type: _coconut.bool  #175 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #175 (line in Coconut source)
+        _coconut_match_check_0 = False  # type: _coconut.bool  #181 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #181 (line in Coconut source)
 
-        if TYPE_CHECKING:  #175 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #175 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #175 (line in Coconut source)
-        if not _coconut_match_check_0:  #177 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #177 (line in Coconut source)
-                _coconut_match_temp_0 = _coconut_match_args[0]  #177 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_0, Lax):  #177 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Lax and _coconut.len(_coconut_match_temp_0) == 0 else _coconut_match_data_fields(_coconut_match_temp_0, Lax, 'Lax', 0)  #177 (line in Coconut source)
-                    if _coconut_match_temp_1 is not None:  #177 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #177 (line in Coconut source)
-                            _coconut_match_check_0 = True  #177 (line in Coconut source)
-            if _coconut_match_check_0:  #177 (line in Coconut source)
+        if TYPE_CHECKING:  #181 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #181 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #181 (line in Coconut source)
+        if not _coconut_match_check_0:  #183 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #183 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #183 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Lax):  #183 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Lax and _coconut.len(_coconut_match_temp_0) == 0 else _coconut_match_data_fields(_coconut_match_temp_0, Lax, 'Lax', 0)  #183 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #183 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #183 (line in Coconut source)
+                            _coconut_match_check_0 = True  #183 (line in Coconut source)
+            if _coconut_match_check_0:  #183 (line in Coconut source)
 
-                return b"Lax"  #177 (line in Coconut source)
+                return b"Lax"  #183 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #178 (line in Coconut source)
-            if TYPE_CHECKING:  #178 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #178 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #178 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_args[0]  #178 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_2, Strict):  #178 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is Strict and _coconut.len(_coconut_match_temp_2) == 0 else _coconut_match_data_fields(_coconut_match_temp_2, Strict, 'Strict', 0)  #178 (line in Coconut source)
-                    if _coconut_match_temp_3 is not None:  #178 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #178 (line in Coconut source)
-                            _coconut_match_check_0 = True  #178 (line in Coconut source)
-            if _coconut_match_check_0:  #178 (line in Coconut source)
+        if not _coconut_match_check_0:  #184 (line in Coconut source)
+            if TYPE_CHECKING:  #184 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #184 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #184 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #184 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, Strict):  #184 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is Strict and _coconut.len(_coconut_match_temp_2) == 0 else _coconut_match_data_fields(_coconut_match_temp_2, Strict, 'Strict', 0)  #184 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #184 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #184 (line in Coconut source)
+                            _coconut_match_check_0 = True  #184 (line in Coconut source)
+            if _coconut_match_check_0:  #184 (line in Coconut source)
 
-                return b"Strict"  #178 (line in Coconut source)
+                return b"Strict"  #184 (line in Coconut source)
 
-        if not _coconut_match_check_0:  #179 (line in Coconut source)
-            if TYPE_CHECKING:  #179 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #179 (line in Coconut source)
-            if _coconut_match_args_len == 1:  #179 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[0]  #179 (line in Coconut source)
-                if _coconut.isinstance(_coconut_match_temp_4, NoRestriction):  #179 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is NoRestriction and _coconut.len(_coconut_match_temp_4) == 0 else _coconut_match_data_fields(_coconut_match_temp_4, NoRestriction, 'NoRestriction', 0)  #179 (line in Coconut source)
-                    if _coconut_match_temp_5 is not None:  #179 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #179 (line in Coconut source)
-                            _coconut_match_check_0 = True  #179 (line in Coconut source)
-            if _coconut_match_check_0:  #179 (line in Coconut source)
+        if not _coconut_match_check_0:  #185 (line in Coconut source)
+            if TYPE_CHECKING:  #185 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #185 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #185 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #185 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, NoRestriction):  #185 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is NoRestriction and _coconut.len(_coconut_match_temp_4) == 0 else _coconut_match_data_fields(_coconut_match_temp_4, NoRestriction, 'NoRestriction', 0)  #185 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #185 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #185 (line in Coconut source)
+                            _coconut_match_check_0 = True  #185 (line in Coconut source)
+            if _coconut_match_check_0:  #185 (line in Coconut source)
 
-                return b"None"  #179 (line in Coconut source)
-
-
-
-        if _coconut_match_check_0 is False:  #175 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _same_site_name:', _coconut_match_args)  #175 (line in Coconut source)
+                return b"None"  #185 (line in Coconut source)
 
 
 
+        if _coconut_match_check_0 is False:  #181 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _same_site_name:', _coconut_match_args)  #181 (line in Coconut source)
 
-@_coconut_tco  #182 (line in Coconut source)
-def renderSetCookie(cookie: SetCookie) -> Builder:  #182 (line in Coconut source)
+
+
+
+@_coconut_tco  #188 (line in Coconut source)
+def renderSetCookie(cookie: SetCookie) -> Builder:  #188 (line in Coconut source)
     """
     renderSetCookie :: SetCookie -> Builder
-    """  #185 (line in Coconut source)
-    return _coconut_tail_call_of((byteString))((renderSetCookieBS)(cookie))  #186 (line in Coconut source)
+    """  #191 (line in Coconut source)
+    return _coconut_tail_call_of((byteString))(  #192 (line in Coconut source)
+        (renderSetCookieBS)(cookie))  #194 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSetCookie)  #182 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(renderSetCookie)  #188 (line in Coconut source)
 
 
-def parseSetCookie(header: bytes) -> SetCookie:  #189 (line in Coconut source)
+def parseSetCookie(header: bytes) -> SetCookie:  #199 (line in Coconut source)
     """
     parseSetCookie :: ByteString -> SetCookie
     -- leaving out whatever isn't understood
-    """  #193 (line in Coconut source)
-    (_coconut_where_name_1, _coconut_where_value_1), *_coconut_where_pairs_0 = (list)((map)(_split_pair, header.split(b";")))  #205 (line in Coconut source)
-    _coconut_where_flags_0 = [(flag.lower(), setting) for flag, setting in _coconut_where_pairs_0]  #206 (line in Coconut source)
+    """  #203 (line in Coconut source)
+    (_coconut_where_name_1, _coconut_where_value_1), *_coconut_where_pairs_0 = (  #215 (line in Coconut source)
+        (list)(  #218 (line in Coconut source)
+        (map)(_split_pair,  #217 (line in Coconut source)
+        header.split(b";"))))  #216 (line in Coconut source)
+    _coconut_where_flags_0 = [(flag.lower(), setting) for flag, setting in _coconut_where_pairs_0]  #220 (line in Coconut source)
 
 
-    return SetCookie(  #194 (line in Coconut source)
-        setCookieName=_coconut_where_name_1,  #195 (line in Coconut source)
-        setCookieValue=_unquoted(_coconut_where_value_1),  #196 (line in Coconut source)
-        setCookiePath=lookup(b"path", _coconut_where_flags_0),  #197 (line in Coconut source)
-        setCookieExpires=(bind)(lookup(b"expires", _coconut_where_flags_0), parseCookieExpires),  #198 (line in Coconut source)
-        setCookieMaxAge=(bind)(lookup(b"max-age", _coconut_where_flags_0), _parse_max_age),  #199 (line in Coconut source)
-        setCookieDomain=lookup(b"domain", _coconut_where_flags_0),  #200 (line in Coconut source)
-        setCookieHttpOnly=(isJust)(lookup(b"httponly", _coconut_where_flags_0)),  #201 (line in Coconut source)
-        setCookieSecure=(isJust)(lookup(b"secure", _coconut_where_flags_0)),  #202 (line in Coconut source)
-        setCookieSameSite=(bind)(lookup(b"samesite", _coconut_where_flags_0), (lambda option: lookup(option, list(_SAME_SITE.items())))))  #203 (line in Coconut source)
+    return SetCookie(  #204 (line in Coconut source)
+        setCookieName=_coconut_where_name_1,  #205 (line in Coconut source)
+        setCookieValue=_unquoted(_coconut_where_value_1),  #206 (line in Coconut source)
+        setCookiePath=lookup(b"path", _coconut_where_flags_0),  #207 (line in Coconut source)
+        setCookieExpires=(bind)(lookup(b"expires", _coconut_where_flags_0), parseCookieExpires),  #208 (line in Coconut source)
+        setCookieMaxAge=(bind)(lookup(b"max-age", _coconut_where_flags_0), _parse_max_age),  #209 (line in Coconut source)
+        setCookieDomain=lookup(b"domain", _coconut_where_flags_0),  #210 (line in Coconut source)
+        setCookieHttpOnly=(isJust)(lookup(b"httponly", _coconut_where_flags_0)),  #211 (line in Coconut source)
+        setCookieSecure=(isJust)(lookup(b"secure", _coconut_where_flags_0)),  #212 (line in Coconut source)
+        setCookieSameSite=(bind)(lookup(b"samesite", _coconut_where_flags_0), (lambda option: lookup(option, list(_SAME_SITE.items())))))  #213 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseSetCookie)  #189 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseSetCookie)  #199 (line in Coconut source)
 
 
-__all__ = [  #209 (line in Coconut source)
-    "Cookies",  #210 (line in Coconut source)
-    "CookiesText",  #211 (line in Coconut source)
-    "parseCookies",  #212 (line in Coconut source)
-    "parseCookiesText",  #213 (line in Coconut source)
-    "renderCookiesBS",  #214 (line in Coconut source)
-    "renderCookies",  #215 (line in Coconut source)
-    "renderCookiesText",  #216 (line in Coconut source)
-    "SameSiteOption",  #217 (line in Coconut source)
-    "sameSiteLax",  #218 (line in Coconut source)
-    "sameSiteStrict",  #219 (line in Coconut source)
-    "sameSiteNone",  #220 (line in Coconut source)
-    "SetCookie",  #221 (line in Coconut source)
-    "defaultSetCookie",  #222 (line in Coconut source)
-    "expiresFormat",  #223 (line in Coconut source)
-    "formatCookieExpires",  #224 (line in Coconut source)
-    "parseCookieExpires",  #225 (line in Coconut source)
-    "renderSetCookieBS",  #226 (line in Coconut source)
-    "renderSetCookie",  #227 (line in Coconut source)
-    "parseSetCookie"]  #228 (line in Coconut source)
+__all__ = [  #223 (line in Coconut source)
+    "Cookies",  #224 (line in Coconut source)
+    "CookiesText",  #225 (line in Coconut source)
+    "parseCookies",  #226 (line in Coconut source)
+    "parseCookiesText",  #227 (line in Coconut source)
+    "renderCookiesBS",  #228 (line in Coconut source)
+    "renderCookies",  #229 (line in Coconut source)
+    "renderCookiesText",  #230 (line in Coconut source)
+    "SameSiteOption",  #231 (line in Coconut source)
+    "sameSiteLax",  #232 (line in Coconut source)
+    "sameSiteStrict",  #233 (line in Coconut source)
+    "sameSiteNone",  #234 (line in Coconut source)
+    "SetCookie",  #235 (line in Coconut source)
+    "defaultSetCookie",  #236 (line in Coconut source)
+    "expiresFormat",  #237 (line in Coconut source)
+    "formatCookieExpires",  #238 (line in Coconut source)
+    "parseCookieExpires",  #239 (line in Coconut source)
+    "renderSetCookieBS",  #240 (line in Coconut source)
+    "renderSetCookie",  #241 (line in Coconut source)
+    "parseSetCookie"]  #242 (line in Coconut source)

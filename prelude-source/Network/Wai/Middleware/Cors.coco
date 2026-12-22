@@ -37,11 +37,17 @@ type Origin = bytes
 #: simpleHeaders :: [HeaderName]
 #: -- what can be sent without being allowed to (though Content-Type can only
 #: --  be one of simpleContentTypes)
-simpleHeaders: HeaderName[] = [b"Accept", b"Accept-Language", b"Content-Language", b"Content-Type"] |> map$(mk) |> list
+simpleHeaders: HeaderName[] = (
+    [b"Accept", b"Accept-Language", b"Content-Language", b"Content-Type"]
+    |> map$(mk)
+    |> list
+)
 
 #: simpleResponseHeaders :: [HeaderName]
 simpleResponseHeaders: HeaderName[] = (
-    [b"Cache-Control", b"Content-Language", b"Content-Type", b"Expires", b"Last-Modified", b"Pragma"] |> map$(mk) |> list
+    [b"Cache-Control", b"Content-Language", b"Content-Type", b"Expires", b"Last-Modified", b"Pragma"]
+    |> map$(mk)
+    |> list
 )
 
 #: simpleContentTypes :: [CI ByteString]
@@ -92,7 +98,9 @@ data CorsResourcePolicy(
 simpleCorsResourcePolicy: CorsResourcePolicy = CorsResourcePolicy()
 
 
-def _failure(message: bytes) -> Response = responseLBS(status400, [("Content-Type", "text/html; charset=utf-8")], message)
+def _failure(message: bytes) -> Response = responseLBS(
+    status400, [("Content-Type", "text/html; charset=utf-8")], message
+)
 
 
 def cors(policy_for: Request -> Maybe[CorsResourcePolicy]) -> Middleware =
@@ -106,20 +114,26 @@ def cors(policy_for: Request -> Maybe[CorsResourcePolicy]) -> Middleware =
 simpleCors: Middleware = cors(const(Just(simpleCorsResourcePolicy)))
 
 
-def _is_websocket(req: Request) -> bool = maybe(False, .lower() ..> (.==b"websocket"), lookup(mk(b"Upgrade"), req.requestHeaders))
+def _is_websocket(req: Request) -> bool = maybe(
+    False, .lower() ..> (.==b"websocket"), lookup(mk(b"Upgrade"), req.requestHeaders)
+)
 
 
 type _Respond = Response -> IO[ResponseReceived]
 
 
-def _with_policy(chosen: Maybe[CorsResourcePolicy], app: Application, req: Request, respond: _Respond) -> IO[ResponseReceived] =
+def _with_policy(
+    chosen: Maybe[CorsResourcePolicy], app: Application, req: Request, respond: _Respond
+) -> IO[ResponseReceived] =
     match (chosen, lookup(mk(b"Origin"), req.requestHeaders)):
         case (Just(policy), Just(origin)) = _apply(policy, origin, app, req, respond)
         case (Just(policy), _) if policy.corsRequireOrigin = respond(_failure(b"Origin header is missing"))
         case _ = app(req, respond)
 
 
-def _apply(policy: CorsResourcePolicy, origin: Origin, app: Application, req: Request, respond: _Respond) -> IO[ResponseReceived]:
+def _apply(
+    policy: CorsResourcePolicy, origin: Origin, app: Application, req: Request, respond: _Respond
+) -> IO[ResponseReceived]:
     allowed = _origin_headers(policy, origin)
     extras = _preflight_headers(policy, req) if req.requestMethod == b"OPTIONS" else Right(_exposed(policy))
     match (allowed, extras):
@@ -151,7 +165,11 @@ def _names(names: HeaderName[]) -> bytes = b", ".join(name.original for name in 
 
 
 def _exposed(policy: CorsResourcePolicy) -> Header[] =
-    maybe([], names => [(mk(b"Access-Control-Expose-Headers"), _names(list(map(_header_name, names))))], policy.corsExposedHeaders)
+    maybe(
+        [],
+        names => [(mk(b"Access-Control-Expose-Headers"), _names(list(map(_header_name, names))))],
+        policy.corsExposedHeaders,
+    )
 
 
 def _preflight_headers(policy: CorsResourcePolicy, req: Request) -> Either[bytes, Header[]]:

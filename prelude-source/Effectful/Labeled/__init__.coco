@@ -1,0 +1,64 @@
+"""
+Effectful.Labeled (from the effectful-core package): giving effects labels,
+to have two of the same one.
+
+    @do
+    async def count() -> Eff[Unit]:
+        await labeled("ups", modify(.+1))
+        return labeled("downs", modify(.-1))
+
+    count() |> runLabeled$("ups", execState$(0)) |> runLabeled$("downs", execState$(0))
+
+Effectful.Labeled.State and the like have functions that take the label first.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Effectful.Internal import Action, Eff, Effect, Env, changingEnv, runIn
+
+type _Runner = Eff[T.Any] -> Eff[T.Any]
+
+
+data Labeled[A](label: T.Any, op: Effect[A]) from Effect[A]:
+    """
+    newtype Labeled (label :: k) (e :: Effect) :: Effect where
+        Labeled :: e m a -> Labeled label e m a
+    -- an operation, for the handler with a label
+    """
+
+    def __operation__(self) -> (T.Any; T.Any) = ((self.label, key), op) where:
+        key, op = self.op.__operation__()
+
+
+def runLabeled(label: T.Any, run: _Runner, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    runLabeled :: HasCallStack => (Eff (e : es) a -> Eff es b) -> Eff (Labeled label e : es) a -> Eff es b
+    -- gives the effects that run handles a label
+    """
+    Eff(env => runIn(env, run(Eff(inside => runIn(_relabeled(label, env, inside), m)))))
+
+
+def _relabeled(label: T.Any, outside: Env, inside: Env) -> Env =
+    fd{**outside, **{(label, key): x for key, x in inside.items() if outside.get(key) is not x}}
+
+
+def labeled(label: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    labeled :: (HasCallStack, Labeled label e :> es) => Eff (e : es) a -> Eff es a
+    -- runs an action with the effects that have a label, as if they didn't
+    """
+    changingEnv(env => fd{**env, **_labeled(label, env)}, m)
+
+
+def _labeled(label: T.Any, env: Env) -> T.Mapping[T.Any, T.Any] =
+    {key[1]: x for key, x in env.items() if key `isinstance` tuple and key[0] == label} or error(
+        f"There is no handler labeled {label!r} in the context"
+    )
+
+
+__all__ = [
+    "Labeled",
+    "runLabeled",
+    "labeled",
+]

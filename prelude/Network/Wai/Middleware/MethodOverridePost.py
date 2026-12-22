@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6dbe4003
+# __coconut_hash__ = 0x4b6a1b35
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/MethodOverridePost.coco by the Coconut compiler; edit that file rather than this one.
@@ -87,47 +87,49 @@ from prelude.Network.Wai import Response  #5 (line in Coconut source)
 from prelude.Network.Wai import ResponseReceived  #5 (line in Coconut source)
 from prelude.Network.Wai import consumeRequestBodyStrict  #5 (line in Coconut source)
 from prelude.Network.Wai import setRequestBodyChunks  #5 (line in Coconut source)
-from prelude.base.io import unIO  #6 (line in Coconut source)
-from prelude.base.types import Just  #7 (line in Coconut source)
-from prelude.Data.IORef import atomicModifyIORef  #8 (line in Coconut source)
-from prelude.Data.IORef import newIORef  #8 (line in Coconut source)
-from prelude.Data.List import lookup  #9 (line in Coconut source)
-from prelude.Network.HTTP.Types.Header import hContentType  #10 (line in Coconut source)
-from prelude.Network.HTTP.Types.URI import parseSimpleQuery  #11 (line in Coconut source)
+from prelude.base.io import unIO  #14 (line in Coconut source)
+from prelude.base.types import Just  #15 (line in Coconut source)
+from prelude.Data.IORef import atomicModifyIORef  #16 (line in Coconut source)
+from prelude.Data.IORef import newIORef  #16 (line in Coconut source)
+from prelude.Data.List import lookup  #17 (line in Coconut source)
+from prelude.Network.HTTP.Types.Header import hContentType  #18 (line in Coconut source)
+from prelude.Network.HTTP.Types.URI import parseSimpleQuery  #19 (line in Coconut source)
 
 
-@_coconut_tco  #14 (line in Coconut source)
-def _overridden(req: Request, body: bytes) -> Request:  #14 (line in Coconut source)
-    ref = unIO(newIORef(body))  #15 (line in Coconut source)
-    again = setRequestBodyChunks(atomicModifyIORef(ref, lambda left: (b"", left)), req)  #16 (line in Coconut source)
-    fields = parseSimpleQuery(body)  #17 (line in Coconut source)
-    if fields and fields[0][0] == b"_method":  #18 (line in Coconut source)
-        return _coconut_tail_call_of(again._replace)(requestMethod=fields[0][1])  #18 (line in Coconut source)
-    return again  #18 (line in Coconut source)
+@_coconut_tco  #22 (line in Coconut source)
+def _overridden(req: Request, body: bytes) -> Request:  #22 (line in Coconut source)
+    ref = unIO(newIORef(body))  #23 (line in Coconut source)
+    again = setRequestBodyChunks(atomicModifyIORef(ref, lambda left: (b"", left)), req)  #24 (line in Coconut source)
+    fields = parseSimpleQuery(body)  #25 (line in Coconut source)
+    if fields and fields[0][0] == b"_method":  #26 (line in Coconut source)
+        return _coconut_tail_call_of(again._replace)(requestMethod=fields[0][1])  #26 (line in Coconut source)
+    return again  #26 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_overridden)  #14 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_overridden)  #22 (line in Coconut source)
 
 
-@_coconut_tco  #21 (line in Coconut source)
-def _methodOverridePost(app: Application, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]) -> IO[ResponseReceived]:  #21 (line in Coconut source)
-    _coconut_where_content_type_0 = lookup(hContentType, req.requestHeaders)  #25 (line in Coconut source)
-    _coconut_where_is_form_0 = req.requestMethod == b"POST" and _coconut_where_content_type_0 == Just(b"application/x-www-form-urlencoded")  #26 (line in Coconut source)
+@_coconut_tco  #29 (line in Coconut source)
+def _methodOverridePost(  #29 (line in Coconut source)
+    app: Application, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]  #30 (line in Coconut source)
+    ) -> IO[ResponseReceived]:  #31 (line in Coconut source)
+    _coconut_where_content_type_0 = lookup(hContentType, req.requestHeaders)  #35 (line in Coconut source)
+    _coconut_where_is_form_0 = req.requestMethod == b"POST" and _coconut_where_content_type_0 == Just(b"application/x-www-form-urlencoded")  #36 (line in Coconut source)
 
 
 #: methodOverridePost :: Middleware
 #: -- lets a form whose first field is _method be sent with that method, as
 #: --  forms can only GET and POST
-    if not _coconut_where_is_form_0:  #22 (line in Coconut source)
-        return _coconut_tail_call_of(app)(req, respond)  #22 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(consumeRequestBodyStrict(req), (lambda body: app(_overridden(req, body), respond)))  #23 (line in Coconut source)
+    if not _coconut_where_is_form_0:  #32 (line in Coconut source)
+        return _coconut_tail_call_of(app)(req, respond)  #32 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(consumeRequestBodyStrict(req), (lambda body: app(_overridden(req, body), respond)))  #33 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_methodOverridePost)  #21 (line in Coconut source)
-
-
-methodOverridePost: Middleware = lambda app: _coconut_partial(_methodOverridePost, app)  #32 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #32 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_methodOverridePost)  #29 (line in Coconut source)
 
 
-__all__ = [  #35 (line in Coconut source)
-    "methodOverridePost",]  #36 (line in Coconut source)
+methodOverridePost: Middleware = lambda app: _coconut_partial(_methodOverridePost, app)  #42 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #42 (line in Coconut source)
+
+
+__all__ = [  #45 (line in Coconut source)
+    "methodOverridePost",]  #46 (line in Coconut source)

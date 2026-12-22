@@ -1,0 +1,713 @@
+"""
+Data.Map.NonEmpty (from the nonempty-containers package): maps that have
+something in them.
+
+An NEMap is a frozendict that can't be empty, so everything that takes a map
+takes one, Data.Map's functions included. What's here is what's different: a
+function that keeps a map from being empty returns an NEMap, one that always
+finds something returns it rather than a Maybe, and those that split a map in
+two return a These of the parts that aren't empty. The rest, such as delete,
+are Data.Map's.
+
+    counts = fromListWith((+), [("a", 1), ("b", 2), ("a", 3)])
+    findMin(counts) == ("a", 4)
+    partition((.>3), counts) == These(NEMap({"a": 4}), NEMap({"b": 2}))
+    delete("a", counts) == {"b": 2}
+"""
+
+import typing as T
+
+import prelude.Data.Map as _Map
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import foldl1, foldr1, toList as _toList  # NOQA (re-exported)
+from prelude.base.types import Either, Just, Maybe, error, nothing
+from prelude.Data.List.NonEmpty import NonEmpty, fromList as _nonempty
+from prelude.Data.Map import (
+    alterF,  # NOQA (re-exported)
+    lookup,  # NOQA (re-exported)
+    findWithDefault,  # NOQA (re-exported)
+    member,  # NOQA (re-exported)
+    notMember,  # NOQA (re-exported)
+    lookupLT,  # NOQA (re-exported)
+    lookupGT,  # NOQA (re-exported)
+    lookupLE,  # NOQA (re-exported)
+    lookupGE,  # NOQA (re-exported)
+    size,  # NOQA (re-exported)
+    difference,  # NOQA (re-exported)
+    differenceWith,  # NOQA (re-exported)
+    differenceWithKey,  # NOQA (re-exported)
+    intersection,  # NOQA (re-exported)
+    intersectionWith,  # NOQA (re-exported)
+    intersectionWithKey,  # NOQA (re-exported)
+    traverseMaybeWithKey,  # NOQA (re-exported)
+    foldr,  # NOQA (re-exported)
+    foldl,  # NOQA (re-exported)
+    foldr_,  # NOQA (re-exported)
+    foldl_,  # NOQA (re-exported)
+    foldrWithKey,  # NOQA (re-exported)
+    foldlWithKey,  # NOQA (re-exported)
+    foldrWithKey_,  # NOQA (re-exported)
+    foldlWithKey_,  # NOQA (re-exported)
+    foldMapWithKey,  # NOQA (re-exported)
+    delete,  # NOQA (re-exported)
+    update,  # NOQA (re-exported)
+    updateWithKey,  # NOQA (re-exported)
+    updateLookupWithKey,  # NOQA (re-exported)
+    alter,  # NOQA (re-exported)
+    \filter,  # NOQA (re-exported)
+    filterWithKey,  # NOQA (re-exported)
+    restrictKeys,  # NOQA (re-exported)
+    withoutKeys,  # NOQA (re-exported)
+    takeWhileAntitone,  # NOQA (re-exported)
+    dropWhileAntitone,  # NOQA (re-exported)
+    mapMaybe,  # NOQA (re-exported)
+    mapMaybeWithKey,  # NOQA (re-exported)
+    isSubmapOf,  # NOQA (re-exported)
+    isSubmapOfBy,  # NOQA (re-exported)
+    isProperSubmapOf,  # NOQA (re-exported)
+    isProperSubmapOfBy,  # NOQA (re-exported)
+    lookupIndex,  # NOQA (re-exported)
+    findIndex,  # NOQA (re-exported)
+    elemAt,  # NOQA (re-exported)
+    updateAt,  # NOQA (re-exported)
+    deleteAt,  # NOQA (re-exported)
+    take,  # NOQA (re-exported)
+    drop,  # NOQA (re-exported)
+    findMin,  # NOQA (re-exported)
+    findMax,  # NOQA (re-exported)
+    deleteMin,  # NOQA (re-exported)
+    deleteMax,  # NOQA (re-exported)
+    deleteFindMin,  # NOQA (re-exported)
+    deleteFindMax,  # NOQA (re-exported)
+    updateMin,  # NOQA (re-exported)
+    updateMax,  # NOQA (re-exported)
+    updateMinWithKey,  # NOQA (re-exported)
+    updateMaxWithKey,  # NOQA (re-exported)
+    valid,  # NOQA (re-exported)
+    Map,
+)
+from prelude.Data.Map import operator !, operator !?  # NOQA (re-exported)
+from prelude.Data.Set.NonEmpty import NESet
+from prelude.Data.These import That, These, These_, This
+
+V = T.TypeVar("V")
+W = T.TypeVar("W")
+
+# (of a NonEmpty or a list, which are too alike for pyright to tell apart)
+_elements: T.Any -> T.Any = _toList
+
+
+class NEMap[K, V](frozendict[K, V]):
+    """
+    data NEMap k a
+    -- NEMap(m) throws an error if m is empty; see nonEmptyMap
+    """
+
+    def __new__(cls, *args: T.Any) -> T.Self:
+        m = super().__new__(cls, *args)
+        return m if m else error("NEMap: empty map")
+
+
+# From and to maps:
+
+
+def nonEmptyMap(m: T.Mapping[T.Any, V]) -> Maybe[NEMap[T.Any, V]] =
+    """
+    nonEmptyMap :: Map k a -> Maybe (NEMap k a)
+    """
+    Just(NEMap(m)) if m else nothing
+
+
+def toMap(m: NEMap[T.Any, V]) -> T.Mapping[T.Any, V] =
+    """
+    toMap :: NEMap k a -> Map k a
+    """
+    frozendict(m)
+
+
+def withNonEmpty(default: W, func: NEMap[T.Any, V] -> W, m: T.Mapping[T.Any, V]) -> W =
+    """
+    withNonEmpty :: r -> (NEMap k a -> r) -> Map k a -> r
+    """
+    func(NEMap(m)) if m else default
+
+
+def unsafeFromMap(m: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    unsafeFromMap :: Map k a -> NEMap k a
+    -- an error if it's empty
+    """
+    NEMap(m)
+
+
+def insertMap(k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    insertMap :: Ord k => k -> a -> Map k a -> NEMap k a
+    """
+    NEMap(_Map.insert(k, v, m))
+
+
+def insert(k: T.Any, v: V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    insert :: Ord k => k -> a -> NEMap k a -> NEMap k a
+    """
+    insertMap(k, v, m)
+
+
+def insertMapWith(func: (V, V) -> V, k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    insertMapWith :: Ord k => (a -> a -> a) -> k -> a -> Map k a -> NEMap k a
+    """
+    NEMap(_Map.insertWith(func, k, v, m))
+
+
+def insertWith(func: (V, V) -> V, k: T.Any, v: V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    insertWith :: Ord k => (a -> a -> a) -> k -> a -> NEMap k a -> NEMap k a
+    """
+    insertMapWith(func, k, v, m)
+
+
+def insertMapWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    insertMapWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> Map k a -> NEMap k a
+    """
+    NEMap(_Map.insertWithKey(func, k, v, m))
+
+
+def insertWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    insertWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> NEMap k a -> NEMap k a
+    """
+    insertMapWithKey(func, k, v, m)
+
+
+#: insertMapMin, insertMapMax :: k -> a -> Map k a -> NEMap k a
+insertMapMin = insertMap
+insertMapMax = insertMap
+
+
+def insertLookupWithKey(func: (T.Any, V, V) -> V, k: T.Any, v: V, m: NEMap[T.Any, V]) -> (Maybe[V]; NEMap[T.Any, V]) =
+    """
+    insertLookupWithKey :: Ord k => (k -> a -> a -> a) -> k -> a -> NEMap k a -> (Maybe a, NEMap k a)
+    """
+    (_Map.lookup(k, m), insertWithKey(func, k, v, m))
+
+
+# Construction:
+
+
+def singleton(k: T.Any, v: V) -> NEMap[T.Any, V] =
+    """
+    singleton :: k -> a -> NEMap k a
+    """
+    NEMap({k: v})
+
+
+def fromSet(func: T.Any -> V, keys: NESet[T.Any]) -> NEMap[T.Any, V] =
+    """
+    fromSet :: (k -> a) -> NESet k -> NEMap k a
+    """
+    NEMap(_Map.fromSet(func, keys))
+
+
+def fromList(items: NonEmpty[(T.Any; V)] | (T.Any; V)$[]) -> NEMap[T.Any, V] =
+    """
+    fromList :: Ord k => NonEmpty (k, a) -> NEMap k a
+    -- items can also be a list, if it isn't empty
+    """
+    NEMap(_Map.fromList(_elements(items)))
+
+
+def fromListWith(func: (V, V) -> V, items: NonEmpty[(T.Any; V)] | (T.Any; V)$[]) -> NEMap[T.Any, V] =
+    """
+    fromListWith :: Ord k => (a -> a -> a) -> NonEmpty (k, a) -> NEMap k a
+    """
+    NEMap(_Map.fromListWith(func, _elements(items)))
+
+
+def fromListWithKey(func: (T.Any, V, V) -> V, items: NonEmpty[(T.Any; V)] | (T.Any; V)$[]) -> NEMap[T.Any, V] =
+    """
+    fromListWithKey :: Ord k => (k -> a -> a -> a) -> NonEmpty (k, a) -> NEMap k a
+    """
+    NEMap(_Map.fromListWithKey(func, _elements(items)))
+
+
+#: fromAscList, fromDistinctAscList, fromDescList, fromDistinctDescList :: NonEmpty (k, a) -> NEMap k a
+fromAscList = fromList
+fromDistinctAscList = fromList
+fromDescList = fromList
+fromDistinctDescList = fromList
+
+#: fromAscListWith, fromDescListWith :: Eq k => (a -> a -> a) -> NonEmpty (k, a) -> NEMap k a
+fromAscListWith = fromListWith
+fromDescListWith = fromListWith
+
+#: fromAscListWithKey, fromDescListWithKey :: Eq k => (k -> a -> a -> a) -> NonEmpty (k, a) -> NEMap k a
+fromAscListWithKey = fromListWithKey
+fromDescListWithKey = fromListWithKey
+
+
+# Changing and combining:
+
+
+def adjust(func: V -> V, k: T.Any, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    adjust :: Ord k => (a -> a) -> k -> NEMap k a -> NEMap k a
+    """
+    NEMap(_Map.adjust(func, k, m))
+
+
+def adjustWithKey(func: (T.Any, V) -> V, k: T.Any, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    adjustWithKey :: Ord k => (k -> a -> a) -> k -> NEMap k a -> NEMap k a
+    """
+    NEMap(_Map.adjustWithKey(func, k, m))
+
+
+def adjustAt(func: (T.Any, V) -> V, i: int, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    adjustAt :: (k -> a -> a) -> Int -> NEMap k a -> NEMap k a
+    """
+    adjustWithKey(func, _Map.elemAt(i, m)[0], m)
+
+
+def adjustMin(func: V -> V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    adjustMin :: (a -> a) -> NEMap k a -> NEMap k a
+    """
+    adjust(func, _Map.findMin(m)[0], m)
+
+
+def adjustMinWithKey(func: (T.Any, V) -> V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    adjustMinWithKey :: (k -> a -> a) -> NEMap k a -> NEMap k a
+    """
+    adjustWithKey(func, _Map.findMin(m)[0], m)
+
+
+def adjustMax(func: V -> V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    adjustMax :: (a -> a) -> NEMap k a -> NEMap k a
+    """
+    adjust(func, _Map.findMax(m)[0], m)
+
+
+def adjustMaxWithKey(func: (T.Any, V) -> V, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    adjustMaxWithKey :: (k -> a -> a) -> NEMap k a -> NEMap k a
+    """
+    adjustWithKey(func, _Map.findMax(m)[0], m)
+
+
+def upsert(func: Maybe[V] -> V, k: T.Any, m: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    alter' :: Ord k => (Maybe a -> a) -> k -> NEMap k a -> NEMap k a
+    -- alter, for a function that always keeps something
+    """
+    NEMap(_Map.upsert(func, k, m))
+
+
+#: alter' :: Ord k => (Maybe a -> a) -> k -> NEMap k a -> NEMap k a
+alter_ = upsert
+
+
+def alterF_(func: Maybe[V] -> T.Any, k: T.Any, m: NEMap[T.Any, V]) -> T.Any =
+    """
+    alterF' :: (Ord k, Functor f) => (Maybe a -> f a) -> k -> NEMap k a -> f (NEMap k a)
+    """
+    \fmap(v => insert(k, v, m), func(_Map.lookup(k, m)))
+
+
+def union(m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    union :: Ord k => NEMap k a -> NEMap k a -> NEMap k a
+    -- only one of them has to be an NEMap
+    """
+    NEMap(_Map.union(m1, m2))
+
+
+def unionWith(func: (V, V) -> V, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    unionWith :: Ord k => (a -> a -> a) -> NEMap k a -> NEMap k a -> NEMap k a
+    """
+    NEMap(_Map.unionWith(func, m1, m2))
+
+
+def unionWithKey(func: (T.Any, V, V) -> V, m1: T.Mapping[T.Any, V], m2: T.Mapping[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    unionWithKey :: Ord k => (k -> a -> a -> a) -> NEMap k a -> NEMap k a -> NEMap k a
+    """
+    NEMap(_Map.unionWithKey(func, m1, m2))
+
+
+def unions(ms: NonEmpty[NEMap[T.Any, V]] | NEMap[T.Any, V]$[]) -> NEMap[T.Any, V] =
+    """
+    unions :: (Foldable1 f, Ord k) => f (NEMap k a) -> NEMap k a
+    """
+    NEMap(_Map.unions(_elements(ms)))
+
+
+def unionsWith(func: (V, V) -> V, ms: NonEmpty[NEMap[T.Any, V]] | NEMap[T.Any, V]$[]) -> NEMap[T.Any, V] =
+    """
+    unionsWith :: (Foldable1 f, Ord k) => (a -> a -> a) -> f (NEMap k a) -> NEMap k a
+    """
+    NEMap(_Map.unionsWith(func, _elements(ms)))
+
+
+# Traversal:
+
+
+def \map(func: V -> W, m: NEMap[T.Any, V]) -> NEMap[T.Any, W] =
+    """
+    map :: (a -> b) -> NEMap k a -> NEMap k b
+    """
+    NEMap(_Map.map(func, m))
+
+
+def mapWithKey(func: (T.Any, V) -> W, m: NEMap[T.Any, V]) -> NEMap[T.Any, W] =
+    """
+    mapWithKey :: (k -> a -> b) -> NEMap k a -> NEMap k b
+    """
+    NEMap(_Map.mapWithKey(func, m))
+
+
+def traverseWithKey(func: (T.Any, V) -> T.Any, m: NEMap[T.Any, V]) -> T.Any =
+    """
+    traverseWithKey :: Applicative t => (k -> a -> t b) -> NEMap k a -> t (NEMap k b)
+    """
+    \fmap(NEMap, _Map.traverseWithKey(func, m))
+
+
+#: traverseWithKey1 :: Apply t => (k -> a -> t b) -> NEMap k a -> t (NEMap k b)
+traverseWithKey1 = traverseWithKey
+
+
+def mapAccum(func: (T.Any, V) -> (T.Any; W), acc: T.Any, m: NEMap[T.Any, V]) -> (T.Any; NEMap[T.Any, W]) =
+    """
+    mapAccum :: (a -> b -> (a, c)) -> a -> NEMap k b -> (a, NEMap k c)
+    """
+    (end, NEMap(mapped)) where:
+        end, mapped = _Map.mapAccum(func, acc, m)
+
+
+def mapAccumWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: NEMap[T.Any, V]) -> (T.Any; NEMap[T.Any, W]) =
+    """
+    mapAccumWithKey :: (a -> k -> b -> (a, c)) -> a -> NEMap k b -> (a, NEMap k c)
+    """
+    (end, NEMap(mapped)) where:
+        end, mapped = _Map.mapAccumWithKey(func, acc, m)
+
+
+def mapAccumRWithKey(func: (T.Any, T.Any, V) -> (T.Any; W), acc: T.Any, m: NEMap[T.Any, V]) -> (T.Any; NEMap[T.Any, W]) =
+    """
+    mapAccumRWithKey :: (a -> k -> b -> (a, c)) -> a -> NEMap k b -> (a, NEMap k c)
+    """
+    (end, NEMap(mapped)) where:
+        end, mapped = _Map.mapAccumRWithKey(func, acc, m)
+
+
+def mapKeys(func: T.Any -> T.Any, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    mapKeys :: Ord k2 => (k1 -> k2) -> NEMap k1 a -> NEMap k2 a
+    """
+    NEMap(_Map.mapKeys(func, m))
+
+
+def mapKeysWith(combine: (V, V) -> V, func: T.Any -> T.Any, m: NEMap[T.Any, V]) -> NEMap[T.Any, V] =
+    """
+    mapKeysWith :: Ord k2 => (a -> a -> a) -> (k1 -> k2) -> NEMap k1 a -> NEMap k2 a
+    """
+    NEMap(_Map.mapKeysWith(combine, func, m))
+
+
+#: mapKeysMonotonic :: (k1 -> k2) -> NEMap k1 a -> NEMap k2 a
+mapKeysMonotonic = mapKeys
+
+
+# As lists:
+
+
+def elems(m: NEMap[T.Any, V]) -> NonEmpty[V] =
+    """
+    elems :: NEMap k a -> NonEmpty a
+    """
+    _nonempty(_Map.elems(m))
+
+
+def keys(m: NEMap[T.Any, V]) -> NonEmpty[T.Any] =
+    """
+    keys :: NEMap k a -> NonEmpty k
+    """
+    _nonempty(_Map.keys(m))
+
+
+def keysSet(m: NEMap[T.Any, V]) -> NESet[T.Any] =
+    """
+    keysSet :: NEMap k a -> NESet k
+    """
+    NESet(m)
+
+
+def toList(m: NEMap[T.Any, V]) -> NonEmpty[(T.Any; V)] =
+    """
+    toList :: NEMap k a -> NonEmpty (k, a)
+    """
+    _nonempty(_Map.toList(m))
+
+
+#: assocs, toAscList :: NEMap k a -> NonEmpty (k, a)
+assocs = toList
+toAscList = toList
+
+
+def toDescList(m: NEMap[T.Any, V]) -> NonEmpty[(T.Any; V)] =
+    """
+    toDescList :: NEMap k a -> NonEmpty (k, a)
+    """
+    _nonempty(_Map.toDescList(m))
+
+
+def minView(m: NEMap[T.Any, V]) -> (V; T.Mapping[T.Any, V]) =
+    """
+    minView :: NEMap k a -> (a, Map k a)
+    """
+    (v, rest) where:
+        ((_, v), rest) = _Map.deleteFindMin(m)
+
+
+def maxView(m: NEMap[T.Any, V]) -> (V; T.Mapping[T.Any, V]) =
+    """
+    maxView :: NEMap k a -> (a, Map k a)
+    """
+    (v, rest) where:
+        ((_, v), rest) = _Map.deleteFindMax(m)
+
+
+# Splitting:
+
+
+case def _these:
+    """The parts that aren't empty, of which there has to be one."""
+    type(parts: (T.Mapping[T.Any, V]; T.Mapping[T.Any, W])) -> These_[NEMap[T.Any, V], NEMap[T.Any, W]]
+    case((left, right) if not right) = This(NEMap(left))
+    case((left, right) if not left) = That(NEMap(right))
+    case((left, right)) = These(NEMap(left), NEMap(right))
+
+
+def partition(pred: V -> bool, m: NEMap[T.Any, V]) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
+    """
+    partition :: (a -> Bool) -> NEMap k a -> These (NEMap k a) (NEMap k a)
+    """
+    _these(_Map.partition(pred, m))
+
+
+def partitionWithKey(pred: (T.Any, V) -> bool, m: NEMap[T.Any, V]) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
+    """
+    partitionWithKey :: (k -> a -> Bool) -> NEMap k a -> These (NEMap k a) (NEMap k a)
+    """
+    _these(_Map.partitionWithKey(pred, m))
+
+
+def spanAntitone(pred: T.Any -> bool, m: NEMap[T.Any, V]) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
+    """
+    spanAntitone :: (k -> Bool) -> NEMap k a -> These (NEMap k a) (NEMap k a)
+    """
+    _these(_Map.spanAntitone(pred, m))
+
+
+def splitAt(n: int, m: NEMap[T.Any, V]) -> These_[NEMap[T.Any, V], NEMap[T.Any, V]] =
+    """
+    splitAt :: Int -> NEMap k a -> These (NEMap k a) (NEMap k a)
+    """
+    _these(_Map.splitAt(n, m))
+
+
+def mapEither(
+    func: V -> Either[T.Any, T.Any], m: NEMap[T.Any, V]
+) -> These_[NEMap[T.Any, T.Any], NEMap[T.Any, T.Any]] =
+    """
+    mapEither :: (a -> Either b c) -> NEMap k a -> These (NEMap k b) (NEMap k c)
+    """
+    _these(_Map.mapEither(func, m))
+
+
+def mapEitherWithKey(
+    func: (T.Any, V) -> Either[T.Any, T.Any], m: NEMap[T.Any, V]
+) -> These_[NEMap[T.Any, T.Any], NEMap[T.Any, T.Any]] =
+    """
+    mapEitherWithKey :: (k -> a -> Either b c) -> NEMap k a -> These (NEMap k b) (NEMap k c)
+    """
+    _these(_Map.mapEitherWithKey(func, m))
+
+
+def split(k: T.Any, m: NEMap[T.Any, V]) -> Maybe[These_[NEMap[T.Any, V], NEMap[T.Any, V]]] =
+    """
+    split :: Ord k => k -> NEMap k a -> Maybe (These (NEMap k a) (NEMap k a))
+    -- what's before k, and what's after it
+    """
+    Just(_these(parts)) if any(parts) else nothing where:
+        parts = _Map.split(k, m)
+
+
+def splitLookup(k: T.Any, m: NEMap[T.Any, V]) -> These_[V, These_[NEMap[T.Any, V], NEMap[T.Any, V]]]:
+    """
+    splitLookup :: Ord k => k -> NEMap k a -> These a (These (NEMap k a) (NEMap k a))
+    -- what k has, and what split gives
+    """
+    match (_Map.lookup(k, m), split(k, m)):
+        case (Just(v), Just(parts)):
+            return These(v, parts)
+        case (Just(v), _):
+            return This(v)
+        case (_, Just(parts)):
+            return That(parts)
+        case _:
+            return error("NEMap: empty map")
+
+
+def splitRoot(m: NEMap[T.Any, V]) -> T.List[NEMap[T.Any, V]] =
+    """
+    splitRoot :: NEMap k a -> NonEmpty (NEMap k a)
+    """
+    [NEMap(part) for part in _Map.splitRoot(m) if part]
+
+
+__all__ = [
+    "NEMap",
+    "nonEmptyMap",
+    "toMap",
+    "withNonEmpty",
+    "unsafeFromMap",
+    "insertMap",
+    "insert",
+    "insertMapWith",
+    "insertWith",
+    "insertMapWithKey",
+    "insertWithKey",
+    "insertMapMin",
+    "insertMapMax",
+    "insertLookupWithKey",
+    "singleton",
+    "fromSet",
+    "fromList",
+    "fromListWith",
+    "fromListWithKey",
+    "fromAscList",
+    "foldr1",
+    "foldl1",
+    "fromDistinctAscList",
+    "fromDescList",
+    "fromDistinctDescList",
+    "fromAscListWith",
+    "fromDescListWith",
+    "fromAscListWithKey",
+    "fromDescListWithKey",
+    "adjust",
+    "adjustWithKey",
+    "adjustAt",
+    "adjustMin",
+    "adjustMinWithKey",
+    "adjustMax",
+    "adjustMaxWithKey",
+    "upsert",
+    "alter_",
+    "alterF_",
+    "union",
+    "unionWith",
+    "unionWithKey",
+    "unions",
+    "unionsWith",
+    "map",
+    "mapWithKey",
+    "traverseWithKey",
+    "traverseWithKey1",
+    "mapAccum",
+    "mapAccumWithKey",
+    "mapAccumRWithKey",
+    "mapKeys",
+    "mapKeysWith",
+    "mapKeysMonotonic",
+    "elems",
+    "keys",
+    "keysSet",
+    "toList",
+    "assocs",
+    "toAscList",
+    "toDescList",
+    "minView",
+    "maxView",
+    "partition",
+    "partitionWithKey",
+    "spanAntitone",
+    "splitAt",
+    "mapEither",
+    "mapEitherWithKey",
+    "split",
+    "splitLookup",
+    "splitRoot",
+    "alterF",
+    "lookup",
+    "findWithDefault",
+    "member",
+    "notMember",
+    "lookupLT",
+    "lookupGT",
+    "lookupLE",
+    "lookupGE",
+    "size",
+    "difference",
+    "differenceWith",
+    "differenceWithKey",
+    "intersection",
+    "intersectionWith",
+    "intersectionWithKey",
+    "traverseMaybeWithKey",
+    "foldr",
+    "foldl",
+    "foldr_",
+    "foldl_",
+    "foldrWithKey",
+    "foldlWithKey",
+    "foldrWithKey_",
+    "foldlWithKey_",
+    "foldMapWithKey",
+    "delete",
+    "update",
+    "updateWithKey",
+    "updateLookupWithKey",
+    "alter",
+    "filter",
+    "filterWithKey",
+    "restrictKeys",
+    "withoutKeys",
+    "takeWhileAntitone",
+    "dropWhileAntitone",
+    "mapMaybe",
+    "mapMaybeWithKey",
+    "isSubmapOf",
+    "isSubmapOfBy",
+    "isProperSubmapOf",
+    "isProperSubmapOfBy",
+    "lookupIndex",
+    "findIndex",
+    "elemAt",
+    "updateAt",
+    "deleteAt",
+    "take",
+    "drop",
+    "findMin",
+    "findMax",
+    "deleteMin",
+    "deleteMax",
+    "deleteFindMin",
+    "deleteFindMax",
+    "updateMin",
+    "updateMax",
+    "updateMinWithKey",
+    "updateMaxWithKey",
+    "valid",
+    (!).__name__,
+    (!?).__name__,
+]

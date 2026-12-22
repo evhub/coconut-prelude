@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xafa6d732
+# __coconut_hash__ = 0xe1ae0aab
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../prelude-source/Web/Scotty/Cookie.coco by the Coconut compiler; edit that file rather than this one.
@@ -173,22 +173,23 @@ def deleteCookie(name: str) -> ActionM[Unit]:  #69 (line in Coconut source)
     """
     deleteCookie :: MonadIO m => Text -> ActionT m ()
     """  #72 (line in Coconut source)
-    return _coconut_tail_call_of(setCookie)(makeSimpleCookie(name, "")._replace(setCookieExpires=Just(posixSecondsToUTCTime(secondsToNominalDiffTime(0)))))  #73 (line in Coconut source)
+    return _coconut_tail_call_of(setCookie)(  #73 (line in Coconut source)
+        makeSimpleCookie(name, "")._replace(setCookieExpires=Just(posixSecondsToUTCTime(secondsToNominalDiffTime(0)))))  #74 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(deleteCookie)  #69 (line in Coconut source)
 
 
-__all__ = [  #76 (line in Coconut source)
-    "setCookie",  #77 (line in Coconut source)
-    "makeSimpleCookie",  #78 (line in Coconut source)
-    "setSimpleCookie",  #79 (line in Coconut source)
-    "getCookies",  #80 (line in Coconut source)
-    "getCookie",  #81 (line in Coconut source)
-    "deleteCookie",  #82 (line in Coconut source)
-    "SetCookie",  #83 (line in Coconut source)
-    "defaultSetCookie",  #84 (line in Coconut source)
-    "SameSiteOption",  #85 (line in Coconut source)
-    "sameSiteLax",  #86 (line in Coconut source)
-    "sameSiteNone",  #87 (line in Coconut source)
-    "sameSiteStrict"]  #88 (line in Coconut source)
+__all__ = [  #78 (line in Coconut source)
+    "setCookie",  #79 (line in Coconut source)
+    "makeSimpleCookie",  #80 (line in Coconut source)
+    "setSimpleCookie",  #81 (line in Coconut source)
+    "getCookies",  #82 (line in Coconut source)
+    "getCookie",  #83 (line in Coconut source)
+    "deleteCookie",  #84 (line in Coconut source)
+    "SetCookie",  #85 (line in Coconut source)
+    "defaultSetCookie",  #86 (line in Coconut source)
+    "SameSiteOption",  #87 (line in Coconut source)
+    "sameSiteLax",  #88 (line in Coconut source)
+    "sameSiteNone",  #89 (line in Coconut source)
+    "sameSiteStrict"]  #90 (line in Coconut source)

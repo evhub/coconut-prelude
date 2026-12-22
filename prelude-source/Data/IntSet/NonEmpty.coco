@@ -1,0 +1,18 @@
+"""
+Data.IntSet.NonEmpty (from the nonempty-containers package): an IntSet is a
+Set here, so this is Data.Set.NonEmpty.
+"""
+
+import prelude.Data.Set.NonEmpty as _NESet
+from prelude.Data.Set.NonEmpty import *  # NOQA (re-exported)
+
+
+NEIntSet = _NESet.NESet
+Key = int
+
+
+__all__ = [
+    "NEIntSet",
+    "Key",
+]
+__all__.extend(_NESet.__all__)  # NOQA (re-exported; pyright reads this form)

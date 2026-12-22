@@ -1,0 +1,47 @@
+"""
+Effectful.Labeled.Reader (from the effectful-core package): Effectful.Reader.Static,
+for the Reader with a label, which each function takes first.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+import prelude.Effectful.Reader.Static as _Reader
+from prelude.Effectful.Internal import Action, Eff
+from prelude.Effectful.Labeled import labeled, runLabeled
+
+
+def runReader(label: T.Any, r: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    runReader :: HasCallStack => r -> Eff (Labeled label (Reader r) : es) a -> Eff es a
+    """
+    runLabeled(label, _Reader.runReader$(r), m)
+
+
+def ask(label: T.Any) -> Eff[T.Any] =
+    """
+    ask :: (HasCallStack, Labeled label (Reader r) :> es) => Eff es r
+    """
+    labeled(label, _Reader.ask)
+
+
+def asks(label: T.Any, func: T.Any -> T.Any) -> Eff[T.Any] =
+    """
+    asks :: (HasCallStack, Labeled label (Reader r) :> es) => (r -> a) -> Eff es a
+    """
+    labeled(label, _Reader.asks(func))
+
+
+def local(label: T.Any, func: T.Any -> T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    local :: (HasCallStack, Labeled label (Reader r) :> es) => (r -> r) -> Eff es a -> Eff es a
+    """
+    asks(label, func) `bind` (r => runReader(label, r, m))
+
+
+__all__ = [
+    "runReader",
+    "ask",
+    "asks",
+    "local",
+]

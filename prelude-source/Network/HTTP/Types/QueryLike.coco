@@ -56,7 +56,12 @@ case def toQuery:
     type(query: T.Any) -> Query
     case(query if query `defines` "__toQuery__") = method(query, "__toQuery__")()
     case(query `isinstance` _abc.Mapping) = toQuery(list(query.items()))
-    case(query) = query |> map$(_items) |> flatten |> list
+    case(query) = (
+        query
+        |> map$(_items)
+        |> flatten
+        |> list
+    )
 
 
 __all__ = [

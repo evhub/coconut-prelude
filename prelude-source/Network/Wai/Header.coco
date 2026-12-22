@@ -37,8 +37,16 @@ def _parse_q_value(parts: (bytes; bytes; bytes)) -> (bytes; Maybe[int]):
     value, semicolon, quality = parts
     digits = quality.strip().removeprefix(b"q=")
     whole, _dot, decimals = digits.partition(b".")
-    is_quality = quality.strip().startswith(b"q=") and whole in (b"0", b"1") and len(decimals) <= 3 and (decimals or b"0").isdigit()
-    return (value.strip(), Just(1000) if not semicolon else Just(int(whole + decimals.ljust(3, b"0"))) if is_quality else nothing)
+    is_quality = (
+        quality.strip().startswith(b"q=")
+        and whole in (b"0", b"1")
+        and len(decimals) <= 3
+        and (decimals or b"0").isdigit()
+    )
+    return (
+        value.strip(),
+        Just(1000) if not semicolon else Just(int(whole + decimals.ljust(3, b"0"))) if is_quality else nothing,
+    )
 
 
 __all__ = [

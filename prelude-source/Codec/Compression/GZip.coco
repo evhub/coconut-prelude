@@ -1,0 +1,110 @@
+"""
+Codec.Compression.GZip (the zlib package): gzip files, as bytes.
+
+    decompress(compress(b"text")) == b"text"
+    compressWith(defaultCompressParams._replace(compressLevel=bestCompression), b"text")
+"""
+
+from prelude.Codec.Compression.Zlib.Internal import (
+    CompressionLevel,  # NOQA (re-exported)
+    CompressionStrategy,  # NOQA (re-exported)
+    CompressParams,
+    DataFormatError,  # NOQA (re-exported)
+    DecompressError,  # NOQA (re-exported)
+    DecompressParams,
+    DictionaryMismatch,  # NOQA (re-exported)
+    DictionaryRequired,  # NOQA (re-exported)
+    MemoryLevel,  # NOQA (re-exported)
+    Method,  # NOQA (re-exported)
+    TruncatedInput,  # NOQA (re-exported)
+    WindowBits,  # NOQA (re-exported)
+    bestCompression,  # NOQA (re-exported)
+    bestSpeed,  # NOQA (re-exported)
+    compressionLevel,  # NOQA (re-exported)
+    defaultCompression,  # NOQA (re-exported)
+    defaultCompressParams,
+    defaultDecompressParams,
+    defaultMemoryLevel,  # NOQA (re-exported)
+    defaultStrategy,  # NOQA (re-exported)
+    defaultWindowBits,  # NOQA (re-exported)
+    deflateMethod,  # NOQA (re-exported)
+    filteredStrategy,  # NOQA (re-exported)
+    fixedStrategy,  # NOQA (re-exported)
+    huffmanOnlyStrategy,  # NOQA (re-exported)
+    maxMemoryLevel,  # NOQA (re-exported)
+    memoryLevel,  # NOQA (re-exported)
+    minMemoryLevel,  # NOQA (re-exported)
+    noCompression,  # NOQA (re-exported)
+    rleStrategy,  # NOQA (re-exported)
+    windowBits,  # NOQA (re-exported)
+    gzipFormat,
+)
+import prelude.Codec.Compression.Zlib.Internal as _Internal
+
+
+def compress(contents: bytes) -> bytes =
+    """
+    compress :: ByteString -> ByteString
+    """
+    compressWith(defaultCompressParams, contents)
+
+
+def decompress(contents: bytes) -> bytes =
+    """
+    decompress :: ByteString -> ByteString
+    -- throws a DecompressError if it can't
+    """
+    decompressWith(defaultDecompressParams, contents)
+
+
+def compressWith(params: CompressParams, contents: bytes) -> bytes =
+    """
+    compressWith :: CompressParams -> ByteString -> ByteString
+    """
+    _Internal.compress(gzipFormat, params, contents)
+
+
+def decompressWith(params: DecompressParams, contents: bytes) -> bytes =
+    """
+    decompressWith :: DecompressParams -> ByteString -> ByteString
+    """
+    _Internal.decompress(gzipFormat, params, contents)
+
+
+__all__ = [
+    "compress",
+    "decompress",
+    "compressWith",
+    "decompressWith",
+    "CompressionLevel",
+    "CompressionStrategy",
+    "CompressParams",
+    "DataFormatError",
+    "DecompressError",
+    "DecompressParams",
+    "DictionaryMismatch",
+    "DictionaryRequired",
+    "MemoryLevel",
+    "Method",
+    "TruncatedInput",
+    "WindowBits",
+    "bestCompression",
+    "bestSpeed",
+    "compressionLevel",
+    "defaultCompression",
+    "defaultCompressParams",
+    "defaultDecompressParams",
+    "defaultMemoryLevel",
+    "defaultStrategy",
+    "defaultWindowBits",
+    "deflateMethod",
+    "filteredStrategy",
+    "fixedStrategy",
+    "huffmanOnlyStrategy",
+    "maxMemoryLevel",
+    "memoryLevel",
+    "minMemoryLevel",
+    "noCompression",
+    "rleStrategy",
+    "windowBits",
+]

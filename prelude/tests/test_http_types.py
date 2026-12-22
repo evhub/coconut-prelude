@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef4f63cf
+# __coconut_hash__ = 0x15139808
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../prelude-source/tests/test_http_types.coco by the Coconut compiler; edit that file rather than this one.
@@ -200,39 +200,42 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_queries)  #56 (line in Coc
 
 
 def test_query_like() -> None:  #73 (line in Coconut source)
-    assert toQuery([("a", "1"), ("b", Just("2")), ("c", nothing)]) == [(b"a", Just(b"1")), (b"b", Just(b"2")), (b"c", nothing)]  #74 (line in Coconut source)
-    assert toQuery([Just((b"a", b"1")), nothing]) == [(b"a", Just(b"1")),]  #75 (line in Coconut source)
-    assert toQuery({"a": "é"}) == [(b"a", Just("é".encode())),]  #76 (line in Coconut source)
+    assert toQuery([("a", "1"), ("b", Just("2")), ("c", nothing)]) == [  #74 (line in Coconut source)
+        (b"a", Just(b"1")), (b"b", Just(b"2")), (b"c", nothing)]  #75 (line in Coconut source)
+    assert toQuery([Just((b"a", b"1")), nothing]) == [(b"a", Just(b"1")),]  #77 (line in Coconut source)
+    assert toQuery({"a": "é"}) == [(b"a", Just("é".encode())),]  #78 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_query_like)  #73 (line in Coconut source)
 
 
-def test_urls() -> None:  #79 (line in Coconut source)
-    assert urlEncode(True, b"a b/~:%") == b"a%20b%2F~%3A%25" and urlEncode(False, b"a b/~:%") == b"a%20b%2F~:%25"  #80 (line in Coconut source)
-    assert urlDecode(True, b"a+b%20c%Q%4") == b"a b c%Q%4" and urlDecode(False, b"a+b%2b") == b"a+b+"  #81 (line in Coconut source)
-    def _coconut_lambda_0(s: bytes, query: bool):  #82 (line in Coconut source)
-        return urlDecode(query, urlEncode(query, s)) == s  #82 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"bytes": lambda: bytes, "bool": lambda: bool})  #82 (line in Coconut source)
+def test_urls() -> None:  #81 (line in Coconut source)
+    assert urlEncode(True, b"a b/~:%") == b"a%20b%2F~%3A%25" and urlEncode(False, b"a b/~:%") == b"a%20b%2F~:%25"  #82 (line in Coconut source)
+    assert urlDecode(True, b"a+b%20c%Q%4") == b"a b c%Q%4" and urlDecode(False, b"a+b%2b") == b"a+b+"  #83 (line in Coconut source)
+    def _coconut_lambda_0(s: bytes, query: bool):  #84 (line in Coconut source)
+        return urlDecode(query, urlEncode(query, s)) == s  #84 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"bytes": lambda: bytes, "bool": lambda: bool})  #84 (line in Coconut source)
 
 
 
-    assertProperty(_coconut_lambda_0)  #82 (line in Coconut source)
+    assertProperty(_coconut_lambda_0)  #84 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_urls)  #79 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_urls)  #81 (line in Coconut source)
 
 
-def test_paths() -> None:  #85 (line in Coconut source)
-    assert (toLazyByteString)(encodePathSegments(["foo", "bar1", "~baz"])) == b"/foo/bar1/~baz"  #86 (line in Coconut source)
-    assert (toLazyByteString)(encodePathSegments(["foo bar", "baz/bin"])) == b"/foo%20bar/baz%2Fbin"  #87 (line in Coconut source)
-    assert (toLazyByteString)(encodePathSegments(["שלום",])) == b"/%D7%A9%D7%9C%D7%95%D7%9D"  #88 (line in Coconut source)
-    assert (toLazyByteString)(encodePathSegmentsRelative(["a", "b c"])) == b"a/b%20c"  #89 (line in Coconut source)
-    assert [decodePathSegments(p) for p in (b"", b"/", b"/a", b"a/", b"/a%2Fb//c")] == [[], [], ["a",], ["a", ""], ["a/b", "", "c"]]  #90 (line in Coconut source)
-    assert decodePath(b"/a%20b/c?d=e") == (["a b", "c"], [(b"d", Just(b"e")),])  #91 (line in Coconut source)
-    assert (toLazyByteString)(encodePath(["a b",], [(b"d", Just(b"e")),])) == b"/a%20b?d=e"  #92 (line in Coconut source)
-    assert [  #93 (line in Coconut source)
-        extractPath(url) for url in (b"/path", b"http://example.com:8080/path", b"http://example.com", b"", b"www.google.com/some/path")  #94 (line in Coconut source)
-        ] == [b"/path", b"/path", b"/", b"/", b"www.google.com/some/path"]  #95 (line in Coconut source)
+def test_paths() -> None:  #87 (line in Coconut source)
+    assert (toLazyByteString)(encodePathSegments(["foo", "bar1", "~baz"])) == b"/foo/bar1/~baz"  #88 (line in Coconut source)
+    assert (toLazyByteString)(encodePathSegments(["foo bar", "baz/bin"])) == b"/foo%20bar/baz%2Fbin"  #89 (line in Coconut source)
+    assert (toLazyByteString)(encodePathSegments(["שלום",])) == b"/%D7%A9%D7%9C%D7%95%D7%9D"  #90 (line in Coconut source)
+    assert (toLazyByteString)(encodePathSegmentsRelative(["a", "b c"])) == b"a/b%20c"  #91 (line in Coconut source)
+    assert [decodePathSegments(p) for p in (b"", b"/", b"/a", b"a/", b"/a%2Fb//c")] == [  #92 (line in Coconut source)
+        [], [], ["a",], ["a", ""], ["a/b", "", "c"]]  #93 (line in Coconut source)
+    assert decodePath(b"/a%20b/c?d=e") == (["a b", "c"], [(b"d", Just(b"e")),])  #95 (line in Coconut source)
+    assert (toLazyByteString)(encodePath(["a b",], [(b"d", Just(b"e")),])) == b"/a%20b?d=e"  #96 (line in Coconut source)
+    assert [  #97 (line in Coconut source)
+        extractPath(url)  #98 (line in Coconut source)
+        for url in (b"/path", b"http://example.com:8080/path", b"http://example.com", b"", b"www.google.com/some/path")  #99 (line in Coconut source)
+        ] == [b"/path", b"/path", b"/", b"/", b"www.google.com/some/path"]  #100 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paths)  #85 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paths)  #87 (line in Coconut source)

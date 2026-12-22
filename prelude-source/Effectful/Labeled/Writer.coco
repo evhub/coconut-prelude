@@ -1,0 +1,38 @@
+"""
+Effectful.Labeled.Writer (from the effectful-core package): Effectful.Writer.Static.Local,
+for the Writer with a label, which each function takes first.
+"""
+
+import typing as T
+
+import prelude.Effectful.Writer.Static.Local as _Writer
+from prelude.Effectful.Internal import Action, Eff
+from prelude.Effectful.Labeled import labeled, runLabeled
+
+
+def runWriter(label: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    runWriter :: (HasCallStack, Monoid w) => Eff (Labeled label (Writer w) : es) a -> Eff es (a, w)
+    """
+    runLabeled(label, _Writer.runWriter, m)
+
+
+def execWriter(label: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    execWriter :: (HasCallStack, Monoid w) => Eff (Labeled label (Writer w) : es) a -> Eff es w
+    """
+    runLabeled(label, _Writer.execWriter, m)
+
+
+def tell(label: T.Any, w: T.Any) -> Eff[T.Any] =
+    """
+    tell :: (HasCallStack, Labeled label (Writer w) :> es) => w -> Eff es ()
+    """
+    labeled(label, _Writer.tell(w))
+
+
+__all__ = [
+    "runWriter",
+    "execWriter",
+    "tell",
+]

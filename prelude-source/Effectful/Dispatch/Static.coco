@@ -1,0 +1,38 @@
+"""
+Effectful.Dispatch.Static (from the effectful-core package): effects whose
+operations can only do one thing, and so are faster. Each is a class, whose
+value (its StaticRep, in Haskell) is what its handler starts it with:
+
+    class Counter(Effect[T.Any]):
+        '''Making unique numbers.'''
+
+    #: next_number :: Counter :> es => Eff es Int
+    next_number: Eff[int] = stateStaticRep(Counter, n => (n, n + 1))
+
+    def run_counter(m) = evalStaticRep(Counter, 0, m)
+"""
+
+from prelude.Effectful.Internal import (
+    evalStaticRep,
+    execStaticRep,
+    getStaticRep,
+    localStaticRep,
+    putStaticRep,
+    runStaticRep,
+    stateStaticRep,
+    stateStaticRepM,
+    unsafeEff_,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "runStaticRep",
+    "evalStaticRep",
+    "execStaticRep",
+    "getStaticRep",
+    "putStaticRep",
+    "stateStaticRep",
+    "stateStaticRepM",
+    "localStaticRep",
+    "unsafeEff_",
+]

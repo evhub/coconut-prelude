@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x57b602c3
+# __coconut_hash__ = 0x23639ce9
 
 # Compiled with Coconut version 3.4.0-post_dev20
-# This file was compiled from ../../prelude-source/Data/IntSet.coco by the Coconut compiler; edit that file rather than this one.
+# This file was compiled from ../../../prelude-source/Effectful/Dispatch/Static.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-Data.IntSet: sets of Ints. Since a Data.Set is a frozenset accepting any
-ordered elements, an IntSet is just a Set, and this module re-exports
-Data.Set.
+Effectful.Dispatch.Static (from the effectful-core package): effects whose
+operations can only do one thing, and so are faster. Each is a class, whose
+value (its StaticRep, in Haskell) is what its handler starts it with:
+
+    class Counter(Effect[T.Any]):
+        '''Making unique numbers.'''
+
+    #: next_number :: Counter :> es => Eff es Int
+    next_number: Eff[int] = stateStaticRep(Counter, n => (n, n + 1))
+
+    def run_counter(m) = evalStaticRep(Counter, 0, m)
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -19,7 +27,7 @@ import sys as _coconut_sys
 import os as _coconut_os
 _coconut_header_info = ('3.4.0-post_dev20', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -82,50 +90,24 @@ else:
 
 
 
-if TYPE_CHECKING:  #7 (line in Coconut source)
-    import typing as T  #7 (line in Coconut source)
-else:  #7 (line in Coconut source)
-    try:  #7 (line in Coconut source)
-        T = _coconut.typing  #7 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
-
-import prelude.Data.Set as _Set  #9 (line in Coconut source)
-from prelude.Data.Set import *  # NOQA (re-exported)  #10 (line in Coconut source)
-from prelude.base.types import Ordering  #11 (line in Coconut source)
-from prelude.base.types import compare  #11 (line in Coconut source)
+from prelude.Effectful.Internal import evalStaticRep  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Effectful.Internal import execStaticRep  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Effectful.Internal import getStaticRep  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Effectful.Internal import localStaticRep  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Effectful.Internal import putStaticRep  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Effectful.Internal import runStaticRep  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Effectful.Internal import stateStaticRep  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Effectful.Internal import stateStaticRepM  # NOQA (re-exported)  #15 (line in Coconut source)
+from prelude.Effectful.Internal import unsafeEff_  # NOQA (re-exported)  #15 (line in Coconut source)
 
 
-IntSet = _Set.Set  #14 (line in Coconut source)
-Key = int  #15 (line in Coconut source)
-
-
-@_coconut_tco  #18 (line in Coconut source)
-def fromRange(bounds: (_coconut.typing.Tuple[int, int])) -> T.FrozenSet[int]:  #18 (line in Coconut source)
-    """
-    fromRange :: (Key, Key) -> IntSet
-    -- fromRange((low, high)) is {low..high}
-    """  #22 (line in Coconut source)
-    return _coconut_tail_call_of(frozenset)(range(bounds[0], bounds[1] + 1))  #23 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromRange)  #18 (line in Coconut source)
-
-
-@_coconut_tco  #26 (line in Coconut source)
-def compareSize(s: T.AbstractSet[int], n: int) -> Ordering:  #26 (line in Coconut source)
-    """
-    compareSize :: IntSet -> Int -> Ordering
-    """  #29 (line in Coconut source)
-    return _coconut_tail_call_of(compare)(len(s), n)  #30 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(compareSize)  #26 (line in Coconut source)
-
-
-__all__ = [  #33 (line in Coconut source)
-    "IntSet",  #34 (line in Coconut source)
-    "Key",  #35 (line in Coconut source)
-    "fromRange",  #36 (line in Coconut source)
-    "compareSize"]  #37 (line in Coconut source)
-__all__.extend(_Set.__all__)  # NOQA (re-exported; pyright reads this form)  #39 (line in Coconut source)
+__all__ = [  #28 (line in Coconut source)
+    "runStaticRep",  #29 (line in Coconut source)
+    "evalStaticRep",  #30 (line in Coconut source)
+    "execStaticRep",  #31 (line in Coconut source)
+    "getStaticRep",  #32 (line in Coconut source)
+    "putStaticRep",  #33 (line in Coconut source)
+    "stateStaticRep",  #34 (line in Coconut source)
+    "stateStaticRepM",  #35 (line in Coconut source)
+    "localStaticRep",  #36 (line in Coconut source)
+    "unsafeEff_"]  #37 (line in Coconut source)

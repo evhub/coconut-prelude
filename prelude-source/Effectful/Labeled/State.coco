@@ -1,0 +1,94 @@
+"""
+Effectful.Labeled.State (from the effectful-core package): Effectful.State.Static.Local,
+for the State with a label, which each function takes first.
+"""
+
+import typing as T
+
+import prelude.Effectful.State.Static.Local as _State
+from prelude.Effectful.Internal import Action, Eff
+from prelude.Effectful.Labeled import labeled, runLabeled
+
+
+def runState(label: T.Any, s: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    runState :: HasCallStack => s -> Eff (Labeled label (State s) : es) a -> Eff es (a, s)
+    """
+    runLabeled(label, _State.runState$(s), m)
+
+
+def evalState(label: T.Any, s: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    evalState :: HasCallStack => s -> Eff (Labeled label (State s) : es) a -> Eff es a
+    """
+    runLabeled(label, _State.evalState$(s), m)
+
+
+def execState(label: T.Any, s: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    execState :: HasCallStack => s -> Eff (Labeled label (State s) : es) a -> Eff es s
+    """
+    runLabeled(label, _State.execState$(s), m)
+
+
+def get(label: T.Any) -> Eff[T.Any] =
+    """
+    get :: (HasCallStack, Labeled label (State s) :> es) => Eff es s
+    """
+    labeled(label, _State.get)
+
+
+def gets(label: T.Any, func: T.Any -> T.Any) -> Eff[T.Any] =
+    """
+    gets :: (HasCallStack, Labeled label (State s) :> es) => (s -> a) -> Eff es a
+    """
+    labeled(label, _State.gets(func))
+
+
+def put(label: T.Any, s: T.Any) -> Eff[T.Any] =
+    """
+    put :: (HasCallStack, Labeled label (State s) :> es) => s -> Eff es ()
+    """
+    labeled(label, _State.put(s))
+
+
+def state(label: T.Any, func: T.Any -> (T.Any; T.Any)) -> Eff[T.Any] =
+    """
+    state :: (HasCallStack, Labeled label (State s) :> es) => (s -> (a, s)) -> Eff es a
+    """
+    labeled(label, _State.state(func))
+
+
+def modify(label: T.Any, func: T.Any -> T.Any) -> Eff[T.Any] =
+    """
+    modify :: (HasCallStack, Labeled label (State s) :> es) => (s -> s) -> Eff es ()
+    """
+    labeled(label, _State.modify(func))
+
+
+def stateM(label: T.Any, func: T.Any -> Eff[(T.Any; T.Any)]) -> Eff[T.Any] =
+    """
+    stateM :: (HasCallStack, Labeled label (State s) :> es) => (s -> Eff es (a, s)) -> Eff es a
+    """
+    labeled(label, _State.stateM(func))
+
+
+def modifyM(label: T.Any, func: T.Any -> Eff[T.Any]) -> Eff[T.Any] =
+    """
+    modifyM :: (HasCallStack, Labeled label (State s) :> es) => (s -> Eff es s) -> Eff es ()
+    """
+    labeled(label, _State.modifyM(func))
+
+
+__all__ = [
+    "runState",
+    "evalState",
+    "execState",
+    "get",
+    "gets",
+    "put",
+    "state",
+    "modify",
+    "stateM",
+    "modifyM",
+]

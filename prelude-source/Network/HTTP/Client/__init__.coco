@@ -97,7 +97,21 @@ from prelude.Network.HTTP.Client.Types import (  # NOQA (re-exported)
     equalCookie,
     equivCookie,
 )
-from prelude.Network.HTTP.Types.Header import Header, _header_name, _to_bytes, _to_header, hAcceptEncoding, hAuthorization, hContentEncoding, hContentLength, hContentType, hHost, hLocation, hProxyAuthorization, hTransferEncoding
+from prelude.Network.HTTP.Types.Header import (
+    Header,
+    _header_name,
+    _to_bytes,
+    _to_header,
+    hAcceptEncoding,
+    hAuthorization,
+    hContentEncoding,
+    hContentLength,
+    hContentType,
+    hHost,
+    hLocation,
+    hProxyAuthorization,
+    hTransferEncoding,
+)
 from prelude.Network.HTTP.Types.Status import Status, statusIsSuccessful
 from prelude.Network.HTTP.Types.URI import (
     PartialEscapeQuery,
@@ -286,6 +300,7 @@ def requestFromURI_(uri: URI) -> Request =
 
 # Checking responses:
 
+
 def throwErrorStatusCodes(req: Request, res: Response[BodyReader]) -> IO[Unit] =
     """
     throwErrorStatusCodes :: MonadIO m => Request -> Response BodyReader -> m ()
@@ -317,6 +332,7 @@ def setRequestIgnoreStatus(req: Request) -> Request =
 
 
 # Timeouts:
+
 
 def responseTimeoutMicro(microseconds: int) -> ResponseTimeout =
     """
@@ -397,6 +413,7 @@ defaultProxy: ProxyOverride = proxyEnvironment(nothing)
 
 # Managers:
 
+
 data ManagerSettings(
     managerConnCount: int = 10,
     managerIdleConnectionCount: int = 512,
@@ -465,18 +482,22 @@ class Manager:
 
     def _swap(self, func: T.Any -> (T.Any; T.Any)) -> T.Any:
         """Update the idle connections with a function that also gives a result."""
+
         def swapped() -> T.Any:
             with self._lock:
                 idle, result = func(self._idle)
                 self._idle = idle  # NOQA (the connections that aren't being used)
                 return result
+
         return _masked(swapped)
 
     def take(self, key: _Key) -> _H.Connection?:
         """An idle connection, if there's one that still works."""
+
         def pick(idle: T.Any) -> (T.Any; T.Any) =
             ([item for item in idle if item is not found], found) where:
                 found = next((item for item in reversed(idle) if item[0] == key), None)
+
         found = self._swap(pick)
         if found is None:
             return None
@@ -490,13 +511,15 @@ class Manager:
         """Keep a connection that's been used, closing any that there are too many of or that are too old."""
         connection.set_timeout(None)
         now = _time.monotonic()
+
         def add(idle: T.Any) -> (T.Any; T.Any) =
             (kept, [item for item in items if item not in kept]) where:
                 items = (*idle, (key, now, connection))
                 fresh = [item for item in items if now - item[1] < _IDLE]
-                same = [item for item in fresh if item[0] == key][-self.settings.managerConnCount:]
+                same = [item for item in fresh if item[0] == key][-self.settings.managerConnCount :]
                 others = [item for item in fresh if item[0] != key]
-                kept = (*others, *same)[-self.settings.managerIdleConnectionCount:]
+                kept = (*others, *same)[-self.settings.managerIdleConnectionCount :]
+
         consume(old.close() for _, _, old in self._swap(add))
 
     def close(self) -> None:
@@ -559,7 +582,9 @@ def _connect(manager: Manager, req: Request, seconds: float?) -> _H.Connection:
             tunnel.set_timeout(seconds)
             _tunnel(tunnel, req, proxy)
         sock.settimeout(seconds)
-        return _H.Connection(manager.tls.wrap_socket(sock, server_hostname=strippedHostName(req.host).decode("latin-1")))
+        return _H.Connection(
+            manager.tls.wrap_socket(sock, server_hostname=strippedHostName(req.host).decode("latin-1"))
+        )
     except HttpException:
         sock.close()
         raise
@@ -576,7 +601,9 @@ type _Head = (HttpVersion; Status; Header[])
 def _parse_status_line(line: bytes) -> (HttpVersion; Status):
     version, _space, rest = line.partition(b" ")
     code, _space2, message = rest.partition(b" ")
-    major, dot, minor = version.removeprefix(b"HTTP/").partition(b".") if version.startswith(b"HTTP/") else (b"", b"", b"")
+    major, dot, minor = (
+        version.removeprefix(b"HTTP/").partition(b".") if version.startswith(b"HTTP/") else (b"", b"", b"")
+    )
     if not (dot and major.isdigit() and minor.isdigit() and len(code) == 3 and code.isdigit()):
         raise _BadStatusLine(line)
     return (HttpVersion(int(major), int(minor)), Status(int(code), message))
@@ -797,10 +824,12 @@ def _body_reader(req: Request, pieces: T.Iterator[bytes], done: bool -> None) ->
         if not piece:
             done(True)
         return piece
+
     return IO(read)
 
 
 # Redirects:
+
 
 def _redirected(original: Request, req: Request, res: Response[T.Any]) -> Maybe[Request] =
     """The request that a response says to make next, if it's a redirect."""
@@ -911,6 +940,7 @@ def withResponseHistory[A](req: Request, manager: Manager, use: HistoriedRespons
 
 # Performing requests:
 
+
 def responseOpen(req: Request, manager: Manager) -> IO[Response[BodyReader]] =
     """
     responseOpen :: Request -> Manager -> IO (Response BodyReader)
@@ -951,6 +981,7 @@ def httpNoBody(req: Request, manager: Manager) -> IO[Response[Unit]] =
 
 
 # Reading bodies:
+
 
 def brRead(reader: BodyReader) -> IO[bytes] =
     """
@@ -994,6 +1025,7 @@ def getOriginalRequest(res: Response[T.Any]) -> Request =
 
 
 # Files as bodies:
+
 
 def streamFile(path: str) -> IO[RequestBody] =
     """

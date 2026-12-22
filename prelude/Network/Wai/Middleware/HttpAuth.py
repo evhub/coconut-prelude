@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfba42560
+# __coconut_hash__ = 0xb76fb7a5
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/HttpAuth.coco by the Coconut compiler; edit that file rather than this one.
@@ -179,100 +179,105 @@ def basicAuth_(check: _coconut.typing.Callable[[Request], CheckCreds], settings:
     """
     basicAuth' :: (Request -> CheckCreds) -> AuthSettings -> Middleware
     """  #57 (line in Coconut source)
-    return lambda app: _coconut_partial(_authorized, check, settings if (isinstance)(settings, AuthSettings) else AuthSettings(_to_bytes(settings)), app)  #58 (line in Coconut source)
+    return lambda app: _coconut_partial(_authorized,  #58 (line in Coconut source)
+        check, settings if (isinstance)(settings, AuthSettings) else AuthSettings(_to_bytes(settings)), app)  #59 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(basicAuth_)  #54 (line in Coconut source)
 
 
-@_coconut_tco  #61 (line in Coconut source)
-def _authorized(  #61 (line in Coconut source)
-    check: _coconut.typing.Callable[[Request], CheckCreds], settings: AuthSettings, app: Application, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]  #62 (line in Coconut source)
-    ) -> IO[ResponseReceived]:  #63 (line in Coconut source)
-    return _coconut_tail_call_of((bind))((bind)(settings.authIsProtected(req), (lambda is_protected: (_checked(check(req), req) if is_protected else IO.__pure__(True)))),  #64 (line in Coconut source)
-        (lambda allowed: (app if allowed else settings.authOnNoAuth(settings.authRealm))(req, respond)))  #65 (line in Coconut source)
+@_coconut_tco  #63 (line in Coconut source)
+def _authorized(  #63 (line in Coconut source)
+    check: _coconut.typing.Callable[[Request], CheckCreds],  #64 (line in Coconut source)
+    settings: AuthSettings,  #65 (line in Coconut source)
+    app: Application,  #66 (line in Coconut source)
+    req: Request,  #67 (line in Coconut source)
+    respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]  #68 (line in Coconut source)
+    ) -> IO[ResponseReceived]:  #69 (line in Coconut source)
+    return _coconut_tail_call_of((bind))((bind)(settings.authIsProtected(req), (lambda is_protected: (_checked(check(req), req) if is_protected else IO.__pure__(True)))),  #70 (line in Coconut source)
+        (lambda allowed: (app if allowed else settings.authOnNoAuth(settings.authRealm))(req, respond)))  #71 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_authorized)  #61 (line in Coconut source)
-
-
-@_coconut_tco  #69 (line in Coconut source)
-def _checked(check: CheckCreds, req: Request) -> IO[bool]:  #69 (line in Coconut source)
-    _coconut_case_match_to_0 = (bind)(lookup(hAuthorization, req.requestHeaders), extractBasicAuth)  #70 (line in Coconut source)
-    _coconut_case_match_check_0 = False  # type: _coconut.bool  #71 (line in Coconut source)
-    if TYPE_CHECKING:  #71 (line in Coconut source)
-        _coconut_match_set_name_user = _coconut_sentinel  #71 (line in Coconut source)
-        _coconut_match_set_name_password = _coconut_sentinel  #71 (line in Coconut source)
-        user = _coconut_sentinel  #71 (line in Coconut source)
-        password = _coconut_sentinel  #71 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #71 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #71 (line in Coconut source)
-        if _coconut_match_temp_0 is not None:  #71 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_temp_0[0]  #71 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #71 (line in Coconut source)
-                _coconut_match_set_name_user = _coconut_match_temp_1[0]  #71 (line in Coconut source)
-                _coconut_match_set_name_password = _coconut_match_temp_1[1]  #71 (line in Coconut source)
-                _coconut_case_match_check_0 = True  #71 (line in Coconut source)
-    if _coconut_case_match_check_0:  #71 (line in Coconut source)
-        user = _coconut_match_set_name_user  #71 (line in Coconut source)
-        password = _coconut_match_set_name_password  #71 (line in Coconut source)
-    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #71 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((user, password)) = check(user, password)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #71 (line in Coconut source)
-    if _coconut_case_match_check_0 is True:  #71 (line in Coconut source)
-        return _coconut_tail_call_of(check)(user, password)  #71 (line in Coconut source)
-    return _coconut_tail_call_of(IO.__pure__)(False)  #72 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #69 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_authorized)  #63 (line in Coconut source)
 
 
 @_coconut_tco  #75 (line in Coconut source)
-def _after(scheme: bytes, header: bytes) -> _coconut.typing.Optional[bytes]:  #75 (line in Coconut source)
-    found, _space, rest = header.partition(b" ")  #76 (line in Coconut source)
-    if found.lower() == scheme:  #77 (line in Coconut source)
-        return _coconut_tail_call_of(rest.strip)()  #77 (line in Coconut source)
-    return None  #77 (line in Coconut source)
+def _checked(check: CheckCreds, req: Request) -> IO[bool]:  #75 (line in Coconut source)
+    _coconut_case_match_to_0 = (bind)(lookup(hAuthorization, req.requestHeaders), extractBasicAuth)  #76 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #77 (line in Coconut source)
+    if TYPE_CHECKING:  #77 (line in Coconut source)
+        _coconut_match_set_name_user = _coconut_sentinel  #77 (line in Coconut source)
+        _coconut_match_set_name_password = _coconut_sentinel  #77 (line in Coconut source)
+        user = _coconut_sentinel  #77 (line in Coconut source)
+        password = _coconut_sentinel  #77 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, Just):  #77 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #77 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #77 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_temp_0[0]  #77 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #77 (line in Coconut source)
+                _coconut_match_set_name_user = _coconut_match_temp_1[0]  #77 (line in Coconut source)
+                _coconut_match_set_name_password = _coconut_match_temp_1[1]  #77 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #77 (line in Coconut source)
+    if _coconut_case_match_check_0:  #77 (line in Coconut source)
+        user = _coconut_match_set_name_user  #77 (line in Coconut source)
+        password = _coconut_match_set_name_password  #77 (line in Coconut source)
+    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_1, _coconut.str_like_types)):  #77 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Just((user, password)) = check(user, password)\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #77 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #77 (line in Coconut source)
+        return _coconut_tail_call_of(check)(user, password)  #77 (line in Coconut source)
+    return _coconut_tail_call_of(IO.__pure__)(False)  #78 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_after)  #75 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #75 (line in Coconut source)
 
 
-@_coconut_tco  #80 (line in Coconut source)
-def extractBasicAuth(header: bytes) -> Maybe[(_coconut.typing.Tuple[bytes, bytes])]:  #80 (line in Coconut source)
+@_coconut_tco  #81 (line in Coconut source)
+def _after(scheme: bytes, header: bytes) -> _coconut.typing.Optional[bytes]:  #81 (line in Coconut source)
+    found, _space, rest = header.partition(b" ")  #82 (line in Coconut source)
+    if found.lower() == scheme:  #83 (line in Coconut source)
+        return _coconut_tail_call_of(rest.strip)()  #83 (line in Coconut source)
+    return None  #83 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_after)  #81 (line in Coconut source)
+
+
+@_coconut_tco  #86 (line in Coconut source)
+def extractBasicAuth(header: bytes) -> Maybe[(_coconut.typing.Tuple[bytes, bytes])]:  #86 (line in Coconut source)
     """
     extractBasicAuth :: ByteString -> Maybe (ByteString, ByteString)
     -- the name and password in an Authorization header
-    """  #84 (line in Coconut source)
-    encoded = _after(b"basic", header)  #85 (line in Coconut source)
-    user, colon, password = decodeLenient((b"" if encoded is None else encoded)).partition(b":")  #86 (line in Coconut source)
-    if colon:  #87 (line in Coconut source)
-        return _coconut_tail_call_of(Just)((user, password))  #87 (line in Coconut source)
-    return nothing  #87 (line in Coconut source)
+    """  #90 (line in Coconut source)
+    encoded = _after(b"basic", header)  #91 (line in Coconut source)
+    user, colon, password = decodeLenient((b"" if encoded is None else encoded)).partition(b":")  #92 (line in Coconut source)
+    if colon:  #93 (line in Coconut source)
+        return _coconut_tail_call_of(Just)((user, password))  #93 (line in Coconut source)
+    return nothing  #93 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractBasicAuth)  #80 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractBasicAuth)  #86 (line in Coconut source)
 
 
-@_coconut_tco  #90 (line in Coconut source)
-def extractBearerAuth(header: bytes) -> Maybe[bytes]:  #90 (line in Coconut source)
+@_coconut_tco  #96 (line in Coconut source)
+def extractBearerAuth(header: bytes) -> Maybe[bytes]:  #96 (line in Coconut source)
     """
     extractBearerAuth :: ByteString -> Maybe ByteString
     -- the token in an Authorization header
-    """  #94 (line in Coconut source)
-    _coconut_where_token_0 = _after(b"bearer", header)  #96 (line in Coconut source)
+    """  #100 (line in Coconut source)
+    _coconut_where_token_0 = _after(b"bearer", header)  #102 (line in Coconut source)
 
 
-    if _coconut_where_token_0 is None:  #95 (line in Coconut source)
-        return nothing  #95 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(_coconut_where_token_0)  #95 (line in Coconut source)
+    if _coconut_where_token_0 is None:  #101 (line in Coconut source)
+        return nothing  #101 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(_coconut_where_token_0)  #101 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractBearerAuth)  #90 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(extractBearerAuth)  #96 (line in Coconut source)
 
 
-__all__ = [  #99 (line in Coconut source)
-    "AuthSettings",  #100 (line in Coconut source)
-    "basicAuth",  #101 (line in Coconut source)
-    "basicAuth_",  #102 (line in Coconut source)
-    "extractBasicAuth",  #103 (line in Coconut source)
-    "extractBearerAuth",  #104 (line in Coconut source)
-    "CheckCreds"]  #105 (line in Coconut source)
+__all__ = [  #105 (line in Coconut source)
+    "AuthSettings",  #106 (line in Coconut source)
+    "basicAuth",  #107 (line in Coconut source)
+    "basicAuth_",  #108 (line in Coconut source)
+    "extractBasicAuth",  #109 (line in Coconut source)
+    "extractBearerAuth",  #110 (line in Coconut source)
+    "CheckCreds"]  #111 (line in Coconut source)

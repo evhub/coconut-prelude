@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b76664a
+# __coconut_hash__ = 0x97155db2
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../prelude-source/Network/Wai/Header.coco by the Coconut compiler; edit that file rather than this one.
@@ -152,14 +152,20 @@ def _parse_q_value(parts: (_coconut.typing.Tuple[bytes, bytes, bytes])) -> (_coc
     value, semicolon, quality = parts  #37 (line in Coconut source)
     digits = quality.strip().removeprefix(b"q=")  #38 (line in Coconut source)
     whole, _dot, decimals = digits.partition(b".")  #39 (line in Coconut source)
-    is_quality = quality.strip().startswith(b"q=") and whole in (b"0", b"1") and len(decimals) <= 3 and (decimals or b"0").isdigit()  #40 (line in Coconut source)
-    return (value.strip(), Just(1000) if not semicolon else Just(int(whole + decimals.ljust(3, b"0"))) if is_quality else nothing)  #41 (line in Coconut source)
+    is_quality = (  #40 (line in Coconut source)
+        quality.strip().startswith(b"q=")  #41 (line in Coconut source)
+        and whole in (b"0", b"1")  #42 (line in Coconut source)
+        and len(decimals) <= 3  #43 (line in Coconut source)
+        and (decimals or b"0").isdigit())  #44 (line in Coconut source)
+    return (  #46 (line in Coconut source)
+        value.strip(),  #47 (line in Coconut source)
+        Just(1000) if not semicolon else Just(int(whole + decimals.ljust(3, b"0"))) if is_quality else nothing)  #48 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_q_value)  #36 (line in Coconut source)
 
 
-__all__ = [  #44 (line in Coconut source)
-    "contentLength",  #45 (line in Coconut source)
-    "replaceHeader",  #46 (line in Coconut source)
-    "parseQValueList"]  #47 (line in Coconut source)
+__all__ = [  #52 (line in Coconut source)
+    "contentLength",  #53 (line in Coconut source)
+    "replaceHeader",  #54 (line in Coconut source)
+    "parseQValueList"]  #55 (line in Coconut source)

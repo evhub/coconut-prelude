@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd069731a
+# __coconut_hash__ = 0x22404ca7
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Timeout.coco by the Coconut compiler; edit that file rather than this one.
@@ -93,36 +93,37 @@ def timeoutAs(res: Response, seconds: int) -> Middleware:  #11 (line in Coconut 
     """
     timeoutAs :: Response -> Int -> Middleware
     """  #14 (line in Coconut source)
-    return lambda app: lambda req, respond: (bind)(_Timeout.timeout(seconds * 10**6, app(req, respond)), _coconut_partial(maybe, respond(res), IO.__pure__))  #15 (line in Coconut source)
+    return lambda app: lambda req, respond: (bind)(_Timeout.timeout(seconds * 10**6, app(req, respond)), _coconut_partial(maybe,  #15 (line in Coconut source)
+        respond(res), IO.__pure__))  #16 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeoutAs)  #11 (line in Coconut source)
 
 
-@_coconut_tco  #18 (line in Coconut source)
-def timeoutStatus(status: Status, seconds: int) -> Middleware:  #18 (line in Coconut source)
+@_coconut_tco  #20 (line in Coconut source)
+def timeoutStatus(status: Status, seconds: int) -> Middleware:  #20 (line in Coconut source)
     """
     timeoutStatus :: Status -> Int -> Middleware
-    """  #21 (line in Coconut source)
-    return _coconut_tail_call_of(timeoutAs)(responseLBS(status, [], b""), seconds)  #22 (line in Coconut source)
+    """  #23 (line in Coconut source)
+    return _coconut_tail_call_of(timeoutAs)(responseLBS(status, [], b""), seconds)  #24 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeoutStatus)  #18 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeoutStatus)  #20 (line in Coconut source)
 
 
-@_coconut_tco  #25 (line in Coconut source)
-def timeout(seconds: int) -> Middleware:  #25 (line in Coconut source)
+@_coconut_tco  #27 (line in Coconut source)
+def timeout(seconds: int) -> Middleware:  #27 (line in Coconut source)
     """
     timeout :: Int -> Middleware
     -- answers 503 for an application that takes too long
-    """  #29 (line in Coconut source)
-    return _coconut_tail_call_of(timeoutStatus)(status503, seconds)  #30 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return _coconut_tail_call_of(timeoutStatus)(status503, seconds)  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeout)  #25 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeout)  #27 (line in Coconut source)
 
 
-__all__ = [  #33 (line in Coconut source)
-    "timeoutAs",  #34 (line in Coconut source)
-    "timeoutStatus",  #35 (line in Coconut source)
-    "timeout"]  #36 (line in Coconut source)
+__all__ = [  #35 (line in Coconut source)
+    "timeoutAs",  #36 (line in Coconut source)
+    "timeoutStatus",  #37 (line in Coconut source)
+    "timeout"]  #38 (line in Coconut source)

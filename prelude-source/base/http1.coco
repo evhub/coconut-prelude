@@ -58,6 +58,7 @@ class BodyTooShort(HttpError):
 
 # Sockets:
 
+
 def _is_ready(sock: T.Any, writing: bool, seconds: float) -> bool:
     if _select `hasattr` "poll":
         # (which, unlike select, works for any number of files)
@@ -128,7 +129,7 @@ class Connection:
 
     def handshake(self) -> None = self._once_ready(False, self.sock.do_handshake)
 
-    def _send_from(self, data: memoryview) -> None = self._send_from(data[self._send_some(data):]) if data else None
+    def _send_from(self, data: memoryview) -> None = self._send_from(data[self._send_some(data) :]) if data else None
 
     def send(self, data: bytes) -> None = self._send_from(memoryview(data))
 
@@ -153,7 +154,11 @@ class Connection:
         try:
             self.sock.shutdown(_socket.SHUT_WR)
             self.set_timeout(1)
-            until_closed(self) |> .$[:64] |> consume
+            (
+                until_closed(self)
+                |> .$[:64]
+                |> consume
+            )
         except (OSError, ValueError):
             pass
         self.close()
@@ -195,7 +200,11 @@ def _parse_header(line: bytes) -> (CI[bytes]; bytes):
 def read_headers(connection: Connection) -> Headers:
     """The headers, up to the empty line after them."""
     try:
-        lines = iter(() => read_line(connection), b"") |> .$[:_MAX_HEADERS + 1] |> list
+        lines = (
+            iter(() => read_line(connection), b"")
+            |> .$[: _MAX_HEADERS + 1]
+            |> list
+        )
     except ClosedEarly:
         raise IncompleteHead() from None
     if len(lines) > _MAX_HEADERS:
@@ -240,6 +249,7 @@ def is_chunked(headers: Headers) -> bool = header_tokens(b"transfer-encoding", h
 
 
 # Bodies, each an iterator over its pieces:
+
 
 def with_length(connection: Connection, size: int) -> bytes$[] =
     """A body that's size long."""

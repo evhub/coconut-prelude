@@ -70,7 +70,9 @@ def deleteCookie(name: str) -> ActionM[Unit] =
     """
     deleteCookie :: MonadIO m => Text -> ActionT m ()
     """
-    setCookie(makeSimpleCookie(name, "")._replace(setCookieExpires=Just(posixSecondsToUTCTime(secondsToNominalDiffTime(0)))))
+    setCookie(
+        makeSimpleCookie(name, "")._replace(setCookieExpires=Just(posixSecondsToUTCTime(secondsToNominalDiffTime(0))))
+    )
 
 
 __all__ = [

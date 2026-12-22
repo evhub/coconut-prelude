@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6fd5ae96
+# __coconut_hash__ = 0xc9d400cb
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/HealthCheckEndpoint.coco by the Coconut compiler; edit that file rather than this one.
@@ -88,7 +88,8 @@ def voidEndpoint(path: bytes) -> Middleware:  #7 (line in Coconut source)
     voidEndpoint :: ByteString -> Middleware
     -- answers b"-" at this path
     """  #11 (line in Coconut source)
-    return lambda app: lambda req, respond: respond(responseLBS(status200, [], b"-")) if req.rawPathInfo == path else app(req, respond)  #12 (line in Coconut source)
+    return lambda app: lambda req, respond: respond(responseLBS(status200, [], b"-")) if req.rawPathInfo == path else app(  #12 (line in Coconut source)
+        req, respond)  #13 (line in Coconut source)
 
 
 #: healthCheck :: Middleware
@@ -96,10 +97,10 @@ def voidEndpoint(path: bytes) -> Middleware:  #7 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(voidEndpoint)  #7 (line in Coconut source)
 
 
-healthCheck: Middleware = voidEndpoint(b"/_healthz")  #17 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #17 (line in Coconut source)
+healthCheck: Middleware = voidEndpoint(b"/_healthz")  #19 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #19 (line in Coconut source)
 
 
-__all__ = [  #20 (line in Coconut source)
-    "voidEndpoint",  #21 (line in Coconut source)
-    "healthCheck"]  #22 (line in Coconut source)
+__all__ = [  #22 (line in Coconut source)
+    "voidEndpoint",  #23 (line in Coconut source)
+    "healthCheck"]  #24 (line in Coconut source)

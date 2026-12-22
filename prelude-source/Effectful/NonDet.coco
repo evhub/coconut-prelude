@@ -1,0 +1,128 @@
+"""
+Effectful.NonDet (from the effectful-core package): an effect for empty and
+alt (and so for guard, asum, and optional), which tries one action, and then
+another if the first is empty.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.classes import bind, pure
+from prelude.base.io import unIO
+from prelude.base.foldable import foldr
+from prelude.base.types import Either, Left, Right, either
+from prelude.Data.IORef import IORef, readIORef, writeIORef
+from prelude.Effectful.Dispatch.Dynamic import LocalEnv, localSeqUnlift, reinterpret
+from prelude.Effectful.Error.Static import CallStack, runError, throwError, tryError
+from prelude.Effectful.Internal import Action, Eff, Effect, send
+from prelude.util import deriving
+
+
+class NonDet[A](Effect[A]):
+    """
+    data NonDet :: Effect where
+        Empty   :: NonDet m a
+        (:<|>:) :: m a -> m a -> NonDet m a
+    """
+
+
+data Empty() from NonDet[T.Any]:
+    """Empty :: NonDet m a"""
+
+
+data Plus(first: Action[T.Any], second: Action[T.Any]) from NonDet[T.Any]:
+    """(:<|>:) :: m a -> m a -> NonDet m a"""
+
+
+union OnEmptyPolicy:
+    """
+    data OnEmptyPolicy = OnEmptyKeep | OnEmptyRollback
+    -- whether what an action did to the state of the effects is undone if it
+    --  turns out to be empty
+    """
+    data OnEmptyKeep()
+    data OnEmptyRollback()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(OnEmptyPolicy)
+
+
+data _ErrorEmpty():
+    def __show__(self) -> str = "Effectful.NonDet.ErrorEmpty"
+
+
+#: gets the effects' states, for an action that puts them back
+_backup: Eff[Eff[T.Any]] = Eff(env => _restoring([
+    (ref, unIO(readIORef(ref))) for ref in env.values() if ref `isinstance` IORef
+]))
+
+
+def _restoring(saved: (IORef[T.Any]; T.Any)[]) -> Eff[T.Any] =
+    Eff(_ => consume(unIO(writeIORef(ref, value)) for ref, value in saved))
+
+
+def _undoing(policy: OnEmptyPolicy) -> Eff[Eff[T.Any]] =
+    _backup if policy `isinstance` OnEmptyRollback else Eff.__pure__(Eff.__pure__(()))
+
+
+def runNonDet[A](policy: OnEmptyPolicy, m: Action[A]) -> Eff[Either[CallStack, A]] =
+    """
+    runNonDet :: HasCallStack => OnEmptyPolicy -> Eff (NonDet : es) a -> Eff es (Either CallStack a)
+    -- a Left if m is empty in the end, with where that came from
+    """
+    reinterpret(_run_empty$(policy), NonDet, _handle$(policy), m)
+
+
+@do
+async def _run_empty(policy: OnEmptyPolicy, m: Action[T.Any]) -> Eff[Either[CallStack, T.Any]]:
+    undo = await _undoing(policy)
+    match await runError(m, _ErrorEmpty):
+        case Right(x):
+            return pure(Right(x))
+        case Left((stack, _)):
+            await undo
+            return pure(Left(stack))
+
+
+case def _handle:
+    type(policy: OnEmptyPolicy, env: LocalEnv, op: NonDet[T.Any]) -> Eff[T.Any]
+    case(policy, env, Plus(first, second)) = _undoing(policy) `bind` (undo => (
+        localSeqUnlift(env, unlift => tryError(unlift(first), _ErrorEmpty) `bind` either$(
+            _ => undo `bind` (_ => unlift(second)), Eff.__pure__
+        ))
+    ))
+    case(_, _, _) = throwError(_ErrorEmpty())
+
+
+#: emptyEff :: (HasCallStack, NonDet :> es) => Eff es a
+emptyEff: Eff[T.Any] = send(Empty())
+
+
+def plusEff[A, B](first: Action[A], second: Action[B]) -> Eff[A | B] =
+    """
+    plusEff :: (HasCallStack, NonDet :> es) => Eff es a -> Eff es a -> Eff es a
+    -- alt, which also works
+    """
+    send(Plus(first, second))
+
+
+def sumEff(ms: Action[T.Any]$[]) -> Eff[T.Any] =
+    """
+    sumEff :: (HasCallStack, Foldable t, NonDet :> es) => t (Eff es a) -> Eff es a
+    -- the first that isn't empty
+    """
+    foldr(plusEff, emptyEff, ms)
+
+
+__all__ = [
+    "NonDet",
+    "Empty",
+    "Plus",
+    "OnEmptyPolicy",
+    "runNonDet",
+    "emptyEff",
+    "plusEff",
+    "sumEff",
+    "OnEmptyKeep",
+    "OnEmptyRollback",
+]

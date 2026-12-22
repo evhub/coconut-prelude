@@ -48,7 +48,7 @@ mountRoot: (Application | UrlMap) -> UrlMap = mount_$([])
 
 
 def _under(prefix: Path, path: Path) -> Path? =
-    path[len(prefix):] if list(path[:len(prefix)]) == list(prefix) else None
+    path[len(prefix) :] if list(path[: len(prefix)]) == list(prefix) else None
 
 
 def mapUrls(urls: UrlMap) -> Application =

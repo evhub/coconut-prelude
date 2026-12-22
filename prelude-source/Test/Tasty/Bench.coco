@@ -1,0 +1,800 @@
+"""
+Test.Tasty.Bench (the tasty-bench package): benchmarks, as tests for tasty.
+
+    def fibo(n: int) -> int = n if n < 2 else fibo(n - 1) + fibo(n - 2)
+
+    main = defaultMain([
+        bgroup("fibonacci", [
+            bench("tenth", nf(fibo, 10)),
+            bcompare("tenth", bench("twentieth", nf(fibo, 20))),
+        ]),
+    ])
+
+prints something like
+
+    All
+      fibonacci
+        tenth:     OK
+          9.52 μs ± 410 ns
+        twentieth: OK
+          1.21 ms ±  63 μs, 127.10x
+
+Each is run for more and more iterations until the time is known to within 5%
+(--stdev changes that), or until its --timeout. --csv saves the results, --svg
+draws them, and --baseline compares them with some that were saved, failing if
+any are slower by more than --fail-if-slower percent.
+"""
+
+import typing as T
+import collections
+import gc as _gc
+import itertools as _it
+import math as _math
+import time as _time
+from html import escape as _escape
+
+from prelude.base.classes import \fmap, bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, readFile, writeFile
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, Unit, either, error, maybe, nothing
+from prelude.Control.Concurrent import forkIO
+from prelude.Control.Concurrent.STM import STM, TVar, atomically, newTVarIO, readTVar, retry, writeTVar
+from prelude.Control.DeepSeq import force, rnf
+from prelude.Control.Monad import mapM, replicateM_
+from prelude.Data.Csv import HasHeader, decode as _decode_csv, encode as _encode_csv
+from prelude.System.Exit import exitFailure, exitSuccess
+from prelude.System.IO import hPutStrLn, stderr
+from prelude.Test.Tasty import withResource
+from prelude.Test.Tasty.CmdLine import parseOptions
+from prelude.Test.Tasty.Core import (
+    After, AllSucceed, AskOptions, PlusTestOptions, SingleTest, TestGroup, TestTree, Time, WithResource, after_,
+    foldTestTree0, resultSuccessful, testGroup, trivialFold,
+)
+from prelude.Test.Tasty.Ingredients import (
+    Ingredient, Reporter, TestReporter, composeReporters, ingredientOptions, tryIngredients,
+)
+from prelude.Test.Tasty.Ingredients.ConsoleReporter import MinDurationToReport, consoleTestReporter
+from prelude.Test.Tasty.Ingredients.ListTests import listingTests, testsNames
+from prelude.Test.Tasty.Options import IsOption, Option, OptionSet, lookupOption, setOption
+from prelude.Test.Tasty.Options.Core import NoTimeout, NumThreads, Timeout, TimeoutAfter
+from prelude.Test.Tasty.Patterns import exprMatches, parseExpr
+from prelude.Test.Tasty.Patterns.Types import EQ, NF, And, Expr, Field, IntLit, Path, StringLit, Sub
+from prelude.Test.Tasty.Providers import IsTest, Progress, Result, TestName, singleTest, testFailed, testPassed
+from prelude.Test.Tasty.Run import Done, NotStarted, StatusMap
+from prelude.Text.Read import readMaybe
+from prelude.util import deriving
+
+
+#: a TestTree, with a Benchmarkable at each of its leaves
+type Benchmark = TestTree
+
+
+# Options:
+
+
+def _percents(text: str) -> Maybe[float] =
+    """A positive number of percents, as a fraction."""
+    readMaybe(text, float) `bind` (x => Just(x / 100) if x > 0 else nothing)
+
+
+data RelStDev(relStDev: float) from IsOption:
+    """
+    newtype RelStDev = RelStDev Double
+    -- how exact a time has to be: the standard deviation, relative to it. If
+    --  it's infinite, benchmarks are only run once
+    """
+    __optionName__ = "stdev"
+    __optionHelp__ = (
+        "Target relative standard deviation of measurements in percents (5 by default). Large values correspond to"
+        + " fast and loose benchmarks, and small ones to long and precise. If it takes far too long, consider setting"
+        + " --timeout, which will interrupt benchmarks, potentially before reaching the target deviation."
+    )
+
+    @staticmethod
+    def __defaultValue__() -> RelStDev = RelStDev(0.05)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[RelStDev] = _percents(text) |> fmap$(RelStDev)
+
+
+data FailIfSlower(bound: float) from IsOption:
+    """
+    newtype FailIfSlower = FailIfSlower Double
+    -- how much slower than the baseline a benchmark can be
+    """
+    __optionName__ = "fail-if-slower"
+    __optionHelp__ = (
+        "Upper bound of acceptable slow down in percents. If a benchmark is unacceptably slower than baseline"
+        + " (see --baseline), it will be reported as failed."
+    )
+
+    @staticmethod
+    def __defaultValue__() -> FailIfSlower = FailIfSlower(_math.inf)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[FailIfSlower] = _percents(text) |> fmap$(FailIfSlower)
+
+
+data FailIfFaster(bound: float) from IsOption:
+    """
+    newtype FailIfFaster = FailIfFaster Double
+    -- how much faster than the baseline a benchmark can be
+    """
+    __optionName__ = "fail-if-faster"
+    __optionHelp__ = (
+        "Upper bound of acceptable speed up in percents. If a benchmark is unacceptably faster than baseline"
+        + " (see --baseline), it will be reported as failed."
+    )
+
+    @staticmethod
+    def __defaultValue__() -> FailIfFaster = FailIfFaster(_math.inf)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[FailIfFaster] = _percents(text) |> fmap$(FailIfFaster)
+
+
+union TimeMode from IsOption:
+    """
+    data TimeMode = CpuTime | WallTime
+    -- which clock to use
+    """
+    data CpuTime()
+    data WallTime()
+
+    with:
+        __optionName__ = "time-mode"
+        __optionHelp__ = 'Whether to measure CPU time ("cpu") or wall-clock time ("wall") (default: cpu)'
+
+        @staticmethod
+        def __defaultValue__() -> TimeMode = CpuTime()
+
+        @staticmethod
+        def __parseValue__(text: str) -> Maybe[TimeMode] =
+            Just(CpuTime()) if text == "cpu" else Just(WallTime()) if text == "wall" else nothing
+
+
+data CsvPath(path: Maybe[str]) from IsOption:
+    """
+    newtype CsvPath = CsvPath FilePath
+    -- the option is a Maybe CsvPath in Haskell
+    """
+    __optionName__ = "csv"
+    __optionHelp__ = "File to write results in CSV format"
+
+    @staticmethod
+    def __defaultValue__() -> CsvPath = CsvPath(nothing)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[CsvPath] = Just(CsvPath(Just(text)))
+
+
+data SvgPath(path: Maybe[str]) from IsOption:
+    """
+    newtype SvgPath = SvgPath FilePath
+    """
+    __optionName__ = "svg"
+    __optionHelp__ = "File to plot results in SVG format"
+
+    @staticmethod
+    def __defaultValue__() -> SvgPath = SvgPath(nothing)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[SvgPath] = Just(SvgPath(Just(text)))
+
+
+data BaselinePath(path: Maybe[str]) from IsOption:
+    """
+    newtype BaselinePath = BaselinePath FilePath
+    """
+    __optionName__ = "baseline"
+    __optionHelp__ = "File with baseline results in CSV format to compare against"
+
+    @staticmethod
+    def __defaultValue__() -> BaselinePath = BaselinePath(nothing)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[BaselinePath] = Just(BaselinePath(Just(text)))
+
+
+# Measuring. (Times are in picoseconds.)
+
+
+data Estimate(estMean: int, estStdev: int):
+    """
+    data Estimate = Estimate {estMean :: Measurement, estStdev :: Word64}
+    -- how long something takes, on average, and the standard deviation
+    """
+
+
+data WithLoHi(estimate: Estimate, low: float, high: float):
+    """
+    data WithLoHi a = WithLoHi a Double Double
+    -- how much faster or slower than another it can be. A benchmark's result
+    --  is one, shown as the description, which the reporters read
+    """
+
+
+deriving("Read")(Estimate)
+deriving("Read")(WithLoHi)
+
+
+case def _clock:
+    type(mode: TimeMode) -> int
+    case(CpuTime()) = _time.process_time_ns()
+    case(WallTime()) = _time.perf_counter_ns()
+
+
+data Benchmarkable(unBenchmarkable: int -> IO[T.Any]) from IsTest:
+    """
+    newtype Benchmarkable = Benchmarkable {unBenchmarkable :: Word64 -> IO ()}
+    -- runs something a number of times. Make one with nf, whnf, nfIO, ...
+    """
+    __testOptions__ = [Option(RelStDev), Option(FailIfSlower), Option(FailIfFaster), Option(TimeMode)]
+
+    def __run__(self, options: OptionSet, report: Progress -> IO[T.Any]) -> IO[Result]:
+        if lookupOption(NumThreads, options).getNumThreads != 1:
+            return pure(testFailed("Benchmarks must not be run concurrently. Please pass -j1."))
+        low, high = 1 - lookupOption(FailIfFaster, options).bound, 1 + lookupOption(FailIfSlower, options).bound
+        return _measure_until(
+            est => report(Progress(prettyEstimate(est), 0.0)),
+            lookupOption(TimeMode, options), lookupOption(Timeout, options), lookupOption(RelStDev, options), self,
+        ) |> fmap$(est => testPassed(show(WithLoHi(est, low, high))))
+
+
+@do
+async def _measure(mode: TimeMode, n: int, b: Benchmarkable) -> IO[int]:
+    """How long n iterations take."""
+    _gc.collect()
+    start = _clock(mode)
+    await b.unBenchmarkable(n)
+    return pure((_clock(mode) - start) * 1000)
+
+
+def _predict(t1: float, t2: float) -> Estimate =
+    """The time of an iteration, given the times of one and of two of them."""
+    Estimate(int(t), int(_math.hypot(t1 - t, t2 - 2 * t))) where:
+        # (the linear regression, through the origin)
+        t = t1 / 5 + 2 * (t2 / 5)
+
+
+#: how far off the clock can be
+_precision = 10**9
+
+
+def _predict_perturbed(t1: int, t2: int) -> Estimate =
+    """_predict, but with the worst standard deviation that the clock's precision allows."""
+    Estimate(_predict(t1, t2).estMean, max(
+        _predict(t1 - _precision, t2 + _precision).estStdev, _predict(t1 + _precision, t2 - _precision).estStdev
+    ))
+
+
+case def _is_out_of_time:
+    """Whether running the next batch would take too long."""
+    type(timeout: Timeout, so_far: int) -> bool
+    case(NoTimeout(), _) = False
+    case(TimeoutAfter(micros, _), so_far) = so_far * 12 // (10 * 10**6) >= micros
+
+
+@do
+async def _measure_until(
+    report: Estimate -> IO[T.Any], mode: TimeMode, timeout: Timeout, target: RelStDev, b: Benchmarkable
+) -> IO[Estimate]:
+    """Runs batches of twice as many iterations each time, until two of them are consistent."""
+    first = await _measure(mode, 1, b)
+
+    @do
+    async def go(n: int, t1: int, so_far: int) -> IO[Estimate]:
+        t2 = await _measure(mode, 2 * n, b)
+        batch = _predict_perturbed(t1, t2)
+        est = Estimate(batch.estMean // n, batch.estStdev // n)
+        await report(est)
+        is_exact = batch.estStdev < target.relStDev * batch.estMean
+        return pure(est) if is_exact or _is_out_of_time(timeout, so_far + t1 + 3 * t2) else go(2 * n, t2, so_far + t1)
+
+    return pure(Estimate(first, 0)) if target.relStDev == _math.inf else go(1, first, 0)
+
+
+def measureCpuTimeAndStDev(timeout: Timeout, target: RelStDev, b: Benchmarkable) -> IO[(float; float)] =
+    """
+    measureCpuTimeAndStDev :: Timeout -> RelStDev -> Benchmarkable -> IO (Double, Double)
+    -- in seconds
+    """
+    _measure_until(_ => IO.__pure__(()), CpuTime(), timeout, target, b) |> fmap$(
+        est => (est.estMean / 1e12, est.estStdev / 1e12)
+    )
+
+
+def measureCpuTime(timeout: Timeout, target: RelStDev, b: Benchmarkable) -> IO[float] =
+    """
+    measureCpuTime :: Timeout -> RelStDev -> Benchmarkable -> IO Double
+    -- how long something takes, in seconds, without running it as a test:
+    --  measureCpuTime(mkTimeout(10**6), RelStDev(0.05), nf(fibo, 10))
+    """
+    measureCpuTimeAndStDev(timeout, target, b) |> fmap$(.[0])
+
+
+# What to run:
+
+
+data Env[A](getEnv: IO[A]):
+    """
+    What env gives its function: an environment that doesn't exist until its
+    benchmarks are run, for nf and the others to be given as the argument. fmap
+    gets something out of it.
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Env[B] =
+        # (pyright takes the B of IO's fmap for another type than this one)
+        Env(T.cast(T.Any, \fmap(func, self.getEnv)))
+
+
+case def _with_argument:
+    """Benchmarks something that needs an argument, which might be in an Env."""
+    type(func: T.Any -> Benchmarkable, x: T.Any) -> Benchmarkable
+    case(func, Env(io)) = Benchmarkable(n => io `bind` (x => func(x).unBenchmarkable(n)))
+    case(func, x) = func(x)
+
+
+def _of_function(func: T.Any -> T.Any) -> (T.Any -> Benchmarkable) =
+    x => Benchmarkable(n => IO(() => consume(map(func, _it.repeat(x, n)))))
+
+
+def nf[A](func: A -> T.Any, x: A | Env[A]) -> Benchmarkable =
+    """
+    nf :: NFData b => (a -> b) -> a -> Benchmarkable
+    -- func(x), and evaluating all of what it returns (see Control.DeepSeq)
+    """
+    _with_argument(_of_function(func ..> rnf), x)
+
+
+def whnf[A](func: A -> T.Any, x: A | Env[A]) -> Benchmarkable =
+    """
+    whnf :: (a -> b) -> a -> Benchmarkable
+    -- only func(x), which might return something lazy
+    """
+    _with_argument(_of_function(func), x)
+
+
+def nfIO(io: IO[T.Any]) -> Benchmarkable =
+    """
+    nfIO :: NFData a => IO a -> Benchmarkable
+    """
+    whnfIO(io |> fmap$(rnf))
+
+
+def whnfIO(io: IO[T.Any]) -> Benchmarkable =
+    """
+    whnfIO :: IO a -> Benchmarkable
+    """
+    Benchmarkable(n => replicateM_(n, io))
+
+
+def nfAppIO[A](func: A -> IO[T.Any], x: A | Env[A]) -> Benchmarkable =
+    """
+    nfAppIO :: NFData b => (a -> IO b) -> a -> Benchmarkable
+    -- nfIO(func(x)), calling func each time
+    """
+    _with_argument(x => nfIO(IO.__pure__(x) `bind` func), x)
+
+
+def whnfAppIO[A](func: A -> IO[T.Any], x: A | Env[A]) -> Benchmarkable =
+    """
+    whnfAppIO :: (a -> IO b) -> a -> Benchmarkable
+    """
+    _with_argument(x => whnfIO(IO.__pure__(x) `bind` func), x)
+
+
+# Trees:
+
+
+def bench(name: str, b: Benchmarkable) -> Benchmark =
+    """
+    bench :: String -> Benchmarkable -> Benchmark
+    """
+    singleTest(name, b)
+
+
+def bgroup(name: str, benchmarks: Benchmark$[]) -> Benchmark =
+    """
+    bgroup :: String -> [Benchmark] -> Benchmark
+    """
+    testGroup(name, benchmarks)
+
+
+def env[A](setup: IO[A], func: Env[A] -> Benchmark) -> Benchmark =
+    """
+    env :: NFData env => IO env -> (env -> Benchmark) -> Benchmark
+    -- benchmarks that need something that shouldn't be timed. func is given
+    --  an Env (a lazy pattern, in Haskell), to pass to nf and the like:
+
+        env(readFile("words"), words => bgroup("words", [
+            bench("sort", nf(sorted, words)),
+            bench("length", nf(len, words)),
+        ]))
+    """
+    envWithCleanup(setup, _ => IO.__pure__(()), func)
+
+
+def envWithCleanup[A](setup: IO[A], cleanup: A -> IO[T.Any], func: Env[A] -> Benchmark) -> Benchmark =
+    """
+    envWithCleanup :: NFData env => IO env -> (env -> IO a) -> (env -> Benchmark) -> Benchmark
+    """
+    withResource(setup |> fmap$(force), cleanup, Env ..> func)
+
+
+_bcompare_prefix = "tasty-bench"
+
+
+def bcompare(pattern: str, benchmark: Benchmark) -> Benchmark =
+    """
+    bcompare :: String -> Benchmark -> Benchmark
+    -- also shows how many times slower it is than the benchmark that a pattern
+    --  selects (such as its name; see Test.Tasty.Patterns)
+    """
+    bcompareWithin(-_math.inf, _math.inf, pattern, benchmark)
+
+
+def bcompareWithin(low: float, high: float, pattern: str, benchmark: Benchmark) -> Benchmark =
+    """
+    bcompareWithin :: Double -> Double -> String -> Benchmark -> Benchmark
+    -- bcompare, failing unless it takes from low to high times as long:
+    --  bcompareWithin(2, 3, "first", ...) has to be two or three times slower
+    """
+    match parseExpr(pattern):
+        case Just(e) = after_(AllSucceed(), And(StringLit(f"{_bcompare_prefix} {low} {high}"), e), benchmark)
+        case Nothing() = error(f"Could not parse bcompare pattern {pattern}")
+
+
+# Finding benchmarks:
+
+
+def locateBenchmark(path: str[]) -> Expr =
+    """
+    locateBenchmark :: [String] -> Expr
+    -- what selects the benchmark with a name and those of the groups it's in,
+    --  from the inside out: bcompare(printAwkExpr(locateBenchmark(path)), ...)
+    """
+    reduce(And, [EQ(Field(Sub(NF(), IntLit(i))), StringLit(name)) for i, name in enumerate(path)] or [IntLit(1)])
+
+
+case def mapLeafBenchmarks:
+    """
+    mapLeafBenchmarks :: ([String] -> Benchmark -> Benchmark) -> Benchmark -> Benchmark
+    -- changes each bench, given its name and those of its groups, from the
+    --  inside out, such as to bcompare them all with those of another group
+    """
+    type(func: (str[], Benchmark) -> Benchmark, tree: Benchmark, path: str[] = ...) -> Benchmark
+    case(func, SingleTest(name, _) as leaf, path=()) = func([name, *path], leaf)
+    case(func, TestGroup(name, trees), path=()) =
+        TestGroup(name, [mapLeafBenchmarks(func, tree, [name, *path]) for tree in trees])
+    case(func, PlusTestOptions(change, tree), path=()) = PlusTestOptions(change, mapLeafBenchmarks(func, tree, path))
+    case(func, WithResource(spec, tree), path=()) = WithResource(spec, tree ..> mapLeafBenchmarks$(func, ?, path))
+    case(func, AskOptions(tree), path=()) = AskOptions(tree ..> mapLeafBenchmarks$(func, ?, path))
+    case(func, After(dependency, pattern, tree), path=()) =
+        After(dependency, pattern, mapLeafBenchmarks(func, tree, path))
+
+
+data _Leaf(path: Path, baseline: Maybe[(float; float; Expr)]):
+    """A benchmark, and what bcompare compares it with."""
+
+
+def _leaves(options: OptionSet, tree: Benchmark) -> T.List[_Leaf] =
+    foldTestTree0([], trivialFold._replace(
+        foldSingle=(_options, name, _test) => [_Leaf((name,), nothing)],
+        foldGroup=(_options, group, leaves) => [
+            leaf._replace(path=(group, *leaf.path)) for leaf in flatten(leaves)
+        ],
+        foldAfter=(_options, _dependency, pattern, leaves) => _compared(pattern, leaves),
+    ), options, tree)
+
+
+case def _compared:
+    type(pattern: Expr, leaves: T.List[_Leaf]) -> T.List[_Leaf]
+    case(And(StringLit(bounds), pattern), leaves if bounds.startswith(_bcompare_prefix)) =
+        [leaf._replace(baseline=Just((*map(float, bounds.split()[1:]), pattern))) for leaf in leaves]
+    case(_, leaves) = leaves
+
+
+# Results:
+
+
+def _estimated(result: Result) -> Maybe[WithLoHi] =
+    """What a benchmark found, unless it's another kind of test, or it failed."""
+    readMaybe(result.resultDescription, WithLoHi)
+
+
+_wait_for: TVar[T.Any] -> STM[Result] = status => (
+    readTVar(status) `bind` (s => STM.__pure__(s.result) if s `isinstance` Done else retry)
+)
+
+
+def _units(t: float) -> (float; str) =
+    """A number of picoseconds in a unit that makes it less than 1000 (995, since it will be rounded)."""
+    next(
+        ((t / size, unit) for size, unit in [(1, "ps"), (1e3, "ns"), (1e6, "μs"), (1e9, "ms")] if t < 995 * size),
+        (t / 1e12, "s"),
+    )
+
+
+def _show_time(t: float) -> str =
+    """In four characters, and a unit: 9.52 μs."""
+    f"{n:4.3f} s" if unit == "s" else f"{n:4.2f} {unit}" if n < 9.95 and unit != "ps" else (
+        f"{n:4.1f} {unit}" if n < 99.5 and unit != "ps" else f"{n:3.0f}  {unit}"
+    ) where:
+        n, unit = _units(t)
+
+
+def _show_deviation(t: float) -> str =
+    """In three characters, and a unit: 410 ns."""
+    f"{n:4.2f} s" if unit == "s" else f"{n:3.1f} {unit}" if n < 9.95 and unit != "ps" else f"{n:3.0f} {unit}" where:
+        n, unit = _units(t)
+
+
+def prettyEstimate(est: Estimate) -> str =
+    """
+    prettyEstimate :: Estimate -> String
+    -- such as "9.52 μs ± 410 ns", which is two standard deviations either way
+    """
+    _show_time(est.estMean) + (" ± " + _show_deviation(2 * est.estStdev) if est.estStdev else "")
+
+
+def _described(baseline: _Baseline, name: str, compared: Maybe[(float; float; Result)], result: Result) -> Result:
+    """A benchmark's result as it should be shown, and failed if it's too fast or slow."""
+    match _estimated(result):
+        case Nothing():
+            return result
+        case Just(WithLoHi(est, low, high)):
+            slowdown = baseline.get(name) |> old => None if old is None else _slowdown(est, *old)
+            ratio, is_ratio_right = maybe((None, True), (def ((lo, hi, other)) => _ratio(est, lo, hi, other)), compared)
+            shown = "".join([
+                prettyEstimate(est),
+                "" if ratio is None else f", {ratio:.2f}x",
+                "" if slowdown is None else _show_slowdown(slowdown),
+            ])
+            is_fine = is_ratio_right and (slowdown is None or low <= slowdown <= high)
+            return (result if is_fine else testFailed(""))._replace(
+                resultDescription=shown, resultTime=result.resultTime
+            )
+
+
+def _ratio(est: Estimate, low: float, high: float, other: Result) -> (float?; bool) =
+    """How many times as long as another benchmark it takes, and whether that's acceptable."""
+    maybe((None, True), (found) => (
+        (est.estMean / max(1, found.estimate.estMean)) |> ratio => (ratio, low <= ratio <= high)
+    ), _estimated(other))
+
+
+def _slowdown(est: Estimate, old: int, deviation: int) -> float =
+    """How many times as long as it used to take, or 1 if that could be chance."""
+    1.0 if abs(est.estMean - old) < max(2 * est.estStdev, deviation) else est.estMean / max(1, old)
+
+
+def _show_slowdown(ratio: float) -> str =
+    ",       same as baseline" if not percents else f", {abs(percents):2} % {word} than baseline".replace(" %", "%") where:
+        percents = int((ratio - 1) * 100)
+        word = "more" if percents > 0 else "less"
+
+
+# Reporters:
+
+#: the mean time that each benchmark had, and two standard deviations
+type _Baseline = T.Mapping[str, (int; int)]
+type _Row = (str; int; int)
+
+
+def _read_baseline(contents: str) -> _Baseline =
+    """The results that --csv saved, but for any whose names aren't unique."""
+    either(
+        problem => error(f"The baseline isn't one that --csv saved: {problem}"),
+        rows => fd{
+            name: found[0] for name, found in collectby(.[0], rows, value_func=.[1:]).items() if len(found) == 1
+        },
+        _decode_csv(_Row, HasHeader(), contents),
+    )
+
+
+def _path_reporter(tp: T.Any, write: (str, (str; Estimate)[]) -> IO[T.Any]) -> Ingredient =
+    """Writes the benchmarks' results to the file that an option gives, if it does."""
+    TestReporter([Option(tp)], (options, tree) => lookupOption(tp, options).path |> fmap$(
+        path => _write_results$(write$(path), testsNames(options, tree))
+    ))
+
+
+@do
+async def _write_results(
+    write: (str; Estimate)[] -> IO[T.Any], names: TestName[], statuses: StatusMap
+) -> IO[Time -> IO[bool]]:
+    results = await mapM(_wait_for ..> atomically, statuses.values())
+    await write([
+        (name, found.estimate) for name, result in zip(names, results) for found in _estimated(result)
+    ])
+    return pure(_ => IO.__pure__(all(resultSuccessful(result) for result in results)))
+
+
+def _write_csv(path: str, results: (str; Estimate)[]) -> IO[Unit]:
+    repeated = [name for name, times in collections.Counter(name for name, _ in results).items() if times > 1]
+    if repeated:
+        return hPutStrLn(stderr, (
+            f"CSV report cannot proceed, because name '{repeated[0]}' corresponds to two or more benchmarks."
+            + " Please disambiguate them."
+        )) `seqM` exitFailure
+    rows = [("Name", "Mean (ps)", "2*Stdev (ps)")] :: ((name, est.estMean, 2 * est.estStdev) for name, est in results)
+    return writeFile(path, _encode_csv(rows).decode().replace("\r\n", "\n"))
+
+
+#: csvReporter :: Ingredient
+#: -- for --csv, which saves the results for a spreadsheet, or for --baseline
+csvReporter: Ingredient = _path_reporter(CsvPath, _write_csv)
+
+#: svgReporter :: Ingredient
+#: -- for --svg, which draws a bar for each result
+svgReporter: Ingredient = _path_reporter(SvgPath, (path, results) => writeFile(path, _svg(results)))
+
+
+def _svg(results: (str; Estimate)[]) -> str =
+    "".join([
+        f'<svg xmlns="http://www.w3.org/2000/svg" height="{55 * len(results) + 7}" width="960" font-size="16"'
+        + ' font-family="sans-serif" stroke-width="2">\n<g transform="translate(10 0)">\n',
+        *(_svg_bar(i, 360 * i // len(results), 940 / longest, name, est) for i, (name, est) in enumerate(results)),
+        "</g>\n</svg>\n",
+    ]) where:
+        longest = max([1, *(est.estMean + 2 * est.estStdev for _, est in results)])
+
+
+def _svg_bar(i: int, hue: int, scale: float, name: str, est: Estimate) -> str =
+    f'''<g>
+<title>{prettyEstimate(est)}</title>
+<text fill="{dark}" y="{y}">{_escape(name.removeprefix("All."))} {_show_time(est.estMean)}</text>
+<rect y="{y + 6}" rx="5" height="22" width="{end:.2f}" fill="hsl({hue}, 100%, 80%)" stroke="hsl({hue}, 100%, 55%)" />
+<path stroke="{dark}" d="M{end - spread:.2f} {y + 11}v12m0 -6H{end + spread:.2f}m0 -6v12" />
+</g>
+''' where:
+        y = 22 + 55 * i
+        end, spread = scale * est.estMean, scale * 2 * est.estStdev
+        dark = f"hsl({hue}, 100%, 40%)"
+
+
+#: consoleBenchReporter :: Ingredient
+#: -- tasty's reporter, for benchmarks
+consoleBenchReporter: Ingredient = TestReporter(
+    [*ingredientOptions(consoleTestReporter), Option(BaselinePath)],
+    (options, tree) => _console(options, tree) |> fmap$(
+        report => _report_benchmarks$(options, tree, report)
+    ),
+)
+
+
+case def _console_report:
+    """What tasty's reporter does."""
+    type(reporter: Ingredient) -> (OptionSet, TestTree) -> Maybe[Reporter]
+    case(TestReporter(_, report)) = report
+    case(_) = error("consoleTestReporter must be a TestReporter")
+
+
+_console = _console_report(consoleTestReporter)
+
+
+@do
+async def _report_benchmarks(
+    options: OptionSet, tree: Benchmark, report: Reporter, statuses: StatusMap
+) -> IO[Time -> IO[bool]]:
+    leaves = _leaves(options, tree)
+    baseline: _Baseline = await maybe(
+        IO.__pure__(fd{}), readFile ..> fmap$(_read_baseline), lookupOption(BaselinePath, options).path
+    )
+    shown: TVar[T.Any][] = await mapM(_ => newTVarIO(NotStarted()), leaves)
+    # the statuses that tasty will report, which follow the real ones until the tests are done
+    await forkIO(_follow(list(zip(statuses.values(), shown)), [
+        _described$(baseline, ".".join(leaf.path), ?, ?) for leaf in leaves
+    ], [_compared_status(leaves, list(statuses.values()), leaf.baseline) for leaf in leaves]))
+    return report(dict(zip(statuses, shown)))
+
+
+type _Compared = Maybe[(float; float; TVar[T.Any])]
+
+
+def _compared_status(leaves: _Leaf[], statuses: TVar[T.Any][], baseline: Maybe[(float; float; Expr)]) -> _Compared =
+    """The status of the benchmark that one is compared with, if there's exactly one."""
+    baseline `bind` (def ((low, high, pattern)) => (
+        [status for leaf, status in zip(leaves, statuses) if exprMatches(pattern, leaf.path)]
+        |> found => Just((low, high, found[0])) if len(found) == 1 else nothing
+    ))
+
+
+@do
+async def _follow(
+    pairs: (TVar[T.Any]; TVar[T.Any])[], describe: ((T.Any, Result) -> Result)[], compared: _Compared[]
+) -> IO[Unit]:
+    is_done = await atomically(mapM(_update, list(zip(pairs, describe, compared))) `bind` _all_done)
+    return pure(()) if is_done else _follow(pairs, describe, compared)
+
+
+def _all_done(updates: (bool; bool)[]) -> STM[bool] =
+    """Whether every test is, or waits if none of them have changed."""
+    STM.__pure__(True) if all(done for _, done in updates) else (
+        STM.__pure__(False) if any(changed for changed, _ in updates) else retry
+    )
+
+
+@do
+async def _update(
+    item: ((TVar[T.Any]; TVar[T.Any]); (T.Any, Result) -> Result; _Compared)
+) -> STM[(bool; bool)]:
+    """Brings a test's shown status up to date, for whether that changed anything, and whether the test is done."""
+    (status, shown), describe, compared = item
+    new, old = await readTVar(status), await readTVar(shown)
+    if old `isinstance` Done:
+        return pure((False, True))
+    elif new `isinstance` Done:
+        # (it wasn't run until the one it's compared with was done)
+        other = await maybe(STM.__pure__(nothing), (def ((low, high, tv)) => (
+            _wait_for(tv) |> fmap$(result => Just((low, high, result)))
+        )), compared)
+        await writeTVar(shown, Done(describe(other, new.result)))
+        return pure((True, True))
+    elif new == old:
+        return pure((False, False))
+    else:
+        await writeTVar(shown, new)
+        return pure((True, False))
+
+
+#: benchIngredients :: [Ingredient]
+#: -- listing the benchmarks, or running them
+benchIngredients: Ingredient[] = [
+    listingTests, composeReporters(consoleBenchReporter, composeReporters(csvReporter, svgReporter)),
+]
+
+
+@do
+async def defaultMain(benchmarks: Benchmark$[]) -> IO[Unit]:
+    """
+    defaultMain :: [Benchmark] -> IO ()
+    -- runs benchmarks, one at a time, and exits
+    """
+    tree = testGroup("All", benchmarks)
+    options = await parseOptions(benchIngredients, tree)
+    # (tasty would show how long it took to do each benchmark)
+    alone = setOption(NumThreads(1), setOption(MinDurationToReport(10**12), options))
+    went_well = await maybe(IO.__pure__(False), ident, tryIngredients(benchIngredients, alone, tree))
+    return exitSuccess if went_well else exitFailure
+
+
+__all__ = [
+    "RelStDev",
+    "FailIfSlower",
+    "FailIfFaster",
+    "TimeMode",
+    "CsvPath",
+    "SvgPath",
+    "BaselinePath",
+    "Estimate",
+    "WithLoHi",
+    "Benchmarkable",
+    "measureCpuTimeAndStDev",
+    "measureCpuTime",
+    "Env",
+    "nf",
+    "whnf",
+    "nfIO",
+    "whnfIO",
+    "nfAppIO",
+    "whnfAppIO",
+    "bench",
+    "bgroup",
+    "env",
+    "envWithCleanup",
+    "bcompare",
+    "bcompareWithin",
+    "locateBenchmark",
+    "mapLeafBenchmarks",
+    "prettyEstimate",
+    "csvReporter",
+    "svgReporter",
+    "consoleBenchReporter",
+    "benchIngredients",
+    "Benchmark",
+    "CpuTime",
+    "WallTime",
+]

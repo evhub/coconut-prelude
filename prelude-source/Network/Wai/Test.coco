@@ -71,6 +71,7 @@ def withSession(app: Application, session: Session[T.Any]) -> IO[T.Any] =
 
 # Cookies:
 
+
 def _with_cookies[A](func: IORef[ClientCookies] -> IO[A]) -> Session[A] =
     asks(def (env: _Env) => env.cookies) `bind` (cookies => liftIO(func(cookies)))
 
@@ -101,6 +102,7 @@ def deleteClientCookie(name: bytes) -> Session[Unit] =
 
 
 # Requests:
+
 
 data SRequest(simpleRequest: Request, simpleRequestBody: bytes):
     """
@@ -200,6 +202,7 @@ def setRawPathInfo(req: Request, path: bytes | str) -> Request =
 
 
 # Assertions:
+
 
 def _assert(ok: bool, message: () -> str) -> Session[Unit] =
     liftIO(IO.__pure__(()) if ok else _HUnit.assertFailure(message()))

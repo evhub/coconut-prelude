@@ -1,0 +1,99 @@
+"""
+System.Clock.Seconds (from the clock package): System.Clock, but with times
+that are numbers of seconds.
+
+    start = await getTime(Monotonic())
+    ...
+    print(await getTime(Monotonic()) - start)  # 1.500000000
+"""
+
+from prelude.base.io import IO
+from prelude.Data.Fixed import Fixed
+from prelude.System.Clock import (
+    Boottime,  # NOQA (re-exported)
+    Clock,
+    Monotonic,  # NOQA (re-exported)
+    MonotonicRaw,  # NOQA (re-exported)
+    ProcessCPUTime,  # NOQA (re-exported)
+    Realtime,  # NOQA (re-exported)
+    ThreadCPUTime,  # NOQA (re-exported)
+    TimeSpec,
+    toNanoSecs as _toNanoSecs,
+    fromNanoSecs as _fromNanoSecs,
+    getRes as _getRes,
+    getTime as _getTime,
+    s2ns as _s2ns,
+)
+
+
+class Seconds(Fixed):
+    """
+    newtype Seconds = Seconds {toTimeSpec :: TimeSpec}
+    -- here, one of Data.Fixed's numbers, with nine decimal places
+    """
+    __slots__ = ()
+    __resolution__ = 10**9
+
+    @property
+    def toTimeSpec(self) -> TimeSpec = _fromNanoSecs(toNanoSecs(self))
+
+
+def fromTimeSpec(t: TimeSpec) -> Seconds =
+    """
+    Seconds :: TimeSpec -> Seconds
+    """
+    fromNanoSecs(_toNanoSecs(t))
+
+
+def fromNanoSecs(n: int) -> Seconds =
+    """
+    fromNanoSecs :: Integer -> Seconds
+    """
+    Seconds.MkFixed(n)
+
+
+def toNanoSecs(s: Seconds) -> int =
+    """
+    toNanoSecs :: Seconds -> Integer
+    """
+    s.numerator * (_s2ns // s.denominator)
+
+
+def getTime(clock: Clock) -> IO[Seconds] =
+    """
+    getTime :: Clock -> IO Seconds
+    """
+    _getTime(clock) |> fmap$(fromTimeSpec)
+
+
+def getRes(clock: Clock) -> IO[Seconds] =
+    """
+    getRes :: Clock -> IO Seconds
+    -- the clock's resolution
+    """
+    _getRes(clock) |> fmap$(fromTimeSpec)
+
+
+def diffTimeSpec(x: Seconds, y: Seconds) -> Seconds =
+    """
+    diffTimeSpec :: Seconds -> Seconds -> Seconds
+    -- the absolute difference
+    """
+    abs(x - y)
+
+
+__all__ = [
+    "Seconds",
+    "fromTimeSpec",
+    "fromNanoSecs",
+    "toNanoSecs",
+    "getTime",
+    "getRes",
+    "diffTimeSpec",
+    "Boottime",
+    "Monotonic",
+    "MonotonicRaw",
+    "ProcessCPUTime",
+    "Realtime",
+    "ThreadCPUTime",
+]

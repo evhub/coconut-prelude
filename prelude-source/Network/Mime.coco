@@ -10,7 +10,6 @@ import mimetypes as _mimetypes
 import typing as T
 
 
-
 #: type MimeType = ByteString
 type MimeType = bytes
 #: type Extension = Text

@@ -1,0 +1,364 @@
+"""
+Effectful.Internal: the Eff monad, its environment of effects, and how the
+operations of dynamically dispatched effects find their handlers.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asActionOf, liftA2, mappend, mempty
+from prelude.base.io import IO, asIO, unIO
+from prelude.base.trampoline import Bind, drive
+from prelude.base.types import Just, Maybe, error
+from prelude.base.types import swap
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef, writeIORef
+from prelude.util import type_parts
+
+
+# The environment:
+
+#: which effect something in the environment is for: a class, or a (label, class)
+type _Key = T.Any
+
+#: what every effect in scope has: an IORef with its state if it's static, or its Handler if it's dynamic
+type Env = T.Mapping[_Key, T.Any]
+
+
+def nameOf(key: _Key) -> str =
+    """An effect's name, for errors."""
+    f"{nameOf(key[1])} (labeled {nameOf(key[0])})" if key `isinstance` tuple else getattr(key, "__name__", repr(key))
+
+
+def lookupEffect(key: _Key, env: Env) -> T.Any =
+    """What an effect has in the environment, which it has to be in."""
+    env[key] if key in env else error(
+        f"There is no handler for {nameOf(key)} in the context"
+        + (" (is there a runEff?)" if key is IOE else "")
+    )
+
+
+# The monad:
+
+
+def _throw(exc: BaseException) -> T.NoReturn:
+    raise exc
+
+
+data Eff[A](unEff: (Env -> A) | Bind) from Monadic[A]:
+    """
+    newtype Eff (es :: [Effect]) a
+    -- actions with effects. Which ones isn't part of the type here, so using
+    --  one that nothing handles is an error when it's run
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Eff[B] = Eff(const(x))
+
+    def __fmap__[B](self, func: A -> B) -> Eff[B] = self.__bind__(x => Eff(_ => func(x)))
+
+    def __bind__[B](self, func: A -> Action[B]) -> Eff[B] = Eff(Bind(self, func))
+
+    @staticmethod
+    def __liftIO__(io: IO[T.Any]) -> Eff[T.Any] = Eff(env => lookupEffect(IOE, env) |> _ => unIO(io))
+
+    @staticmethod
+    def __fail__(msg: str) -> Eff[T.Any] =
+        from prelude.Effectful.Fail import _fail
+        _fail(msg)
+
+    @staticmethod
+    def __empty__() -> Eff[T.Any] =
+        from prelude.Effectful.NonDet import emptyEff
+        emptyEff
+
+    def __alt__[B](self, other: Action[B]) -> Eff[A | B] =
+        from prelude.Effectful.NonDet import plusEff
+        plusEff(self, other)
+
+    @staticmethod
+    def __mempty__() -> Eff[T.Any] = Eff(const(mempty))
+
+    def __mappend__[B](self, other: Action[B]) -> Eff[A | B] = liftA2(mappend, self, other)
+
+    @staticmethod
+    def __withRunInIO__(inner: (T.Any -> IO[T.Any]) -> IO[T.Any]) -> Eff[T.Any] = withSeqEffToIO(inner)
+
+    @staticmethod
+    def __throwM__(exc: BaseException) -> Eff[T.Any] = Eff(_ => _throw(exc))
+
+    # (which is how exceptions are caught, and masked)
+    @staticmethod
+    def __controlT__(func: (T.Any -> IO[T.Any]) -> T.Any) -> Eff[T.Any] =
+        Eff(env => unIO(func(m => IO(() => runIn(env, m)))))
+
+    @staticmethod
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
+
+    def __repr__(self) -> str = "<Eff>"
+
+
+_nullEff: Eff[T.Any] = Eff(const(None))
+
+
+class Effect[A](Monadic[A]):
+    """
+    type Effect = (Type -> Type) -> Type -> Type
+    -- the base class of effects. A dynamically dispatched one has operations,
+    --  each a data type that says what it results in:
+
+        class FileSystem[A](Effect[A]):
+            '''Reading and writing files.'''
+
+        data ReadFile(path: str) from FileSystem[str]
+        data WriteFile(path: str, contents: str) from FileSystem[Unit]
+
+    --  which are actions, so there's no need to write functions that send them:
+
+        @do
+        async def copy(old: str, new: str) -> Eff[Unit]:
+            contents = await ReadFile(old)
+            return send(WriteFile(new, contents))
+    """
+
+    def __operation__(self) -> (T.Any; T.Any) =
+        """Which effect this is an operation of, and what to give its handler."""
+        (effectOf(type(self)), self)
+
+    def __bind__[B](self, func: A -> Action[B]) -> Eff[B] = send(self).__bind__(func)
+
+    def __fmap__[B](self, func: A -> B) -> Eff[B] = send(self).__fmap__(func)
+
+    def __alt__[B](self, other: Action[B]) -> Eff[A | B] = send(self).__alt__(other)
+
+    def __mappend__[B](self, other: Action[B]) -> Eff[A | B] = send(self).__mappend__(other)
+
+    # (what an action that starts with an operation goes on with is an Eff)
+    __pure__ = staticmethod(Eff.__pure__)
+    __liftIO__ = staticmethod(Eff.__liftIO__)
+    __fail__ = staticmethod(Eff.__fail__)
+    __empty__ = staticmethod(Eff.__empty__)
+    __mempty__ = staticmethod(Eff.__mempty__)
+    __throwM__ = staticmethod(Eff.__throwM__)
+    __withRunInIO__ = staticmethod(Eff.__withRunInIO__)
+    __controlT__ = staticmethod(Eff.__controlT__)
+    __resultT__ = staticmethod(Eff.__resultT__)
+
+
+class IOE(Effect[T.Any]):
+    """
+    data IOE :: Effect
+    -- running arbitrary IO actions, with liftIO
+    """
+
+
+#: what the functions that run actions take: an action, or one operation
+type Action[A] = Eff[A] | Effect[A]
+
+
+def asEff(m: T.Any) -> Eff[T.Any] =
+    """An action as an Eff, resolving placeholders such as pure(x), and sending operations."""
+    send(m) if m `isinstance` Effect else m `asActionOf` _nullEff
+
+
+def _step(action: Env -> T.Any, env: Env) -> (T.Any; Env) = (action(env), env)
+
+
+def runIn(env: Env, m: T.Any) -> T.Any =
+    """The result of an action, given its environment."""
+    drive(asEff(m), _step, env, asEff)[0]
+
+
+def changingEnv(change: Env -> Env, m: T.Any) -> Eff[T.Any] =
+    """An action, run in a different environment."""
+    Eff(env => runIn(change(env), m))
+
+
+# Running:
+
+
+def runEff[A](m: Action[A]) -> IO[A] =
+    """
+    runEff :: HasCallStack => Eff '[IOE] a -> IO a
+    """
+    IO(() => runIn(fd{IOE: ()}, m))
+
+
+def runPureEff[A](m: Action[A]) -> A =
+    """
+    runPureEff :: HasCallStack => Eff '[] a -> a
+    -- for actions that don't need IOE
+    """
+    runIn(fd{}, m)
+
+
+def withSeqEffToIO(inner: (T.Any -> IO[T.Any]) -> IO[T.Any]) -> Eff[T.Any] =
+    """
+    withSeqEffToIO :: (HasCallStack, IOE :> es) => ((forall r. Eff es r -> IO r) -> IO a) -> Eff es a
+    -- inner is given a function that turns Eff actions into IO, such as for
+    --  forkIO. The state of the effects is shared with them, even between
+    --  threads
+    """
+    Eff(env => lookupEffect(IOE, env) |> _ => unIO(asIO(inner(m => IO(() => runIn(env, m))))))
+
+
+# Static dispatch:
+
+
+def unsafeEff(func: Env -> IO[T.Any]) -> Eff[T.Any] =
+    """
+    unsafeEff :: (Env es -> IO a) -> Eff es a
+    """
+    Eff(env => unIO(asIO(func(env))))
+
+
+def unsafeEff_[A](io: IO[A]) -> Eff[A] =
+    """
+    unsafeEff_ :: IO a -> Eff es a
+    -- runs an IO action, even without IOE
+    """
+    Eff(_ => unIO(io))
+
+
+def getStaticRep(effect: _Key) -> Eff[T.Any] =
+    """
+    getStaticRep :: (HasCallStack, DispatchOf e ~ Static sideEffects, e :> es) => Eff es (StaticRep e)
+    -- the value that a static effect has
+    """
+    unsafeEff(env => readIORef(lookupEffect(effect, env)))
+
+
+def putStaticRep(effect: _Key, rep: T.Any) -> Eff[T.Any] =
+    """
+    putStaticRep :: (HasCallStack, DispatchOf e ~ Static sideEffects, e :> es) => StaticRep e -> Eff es ()
+    """
+    unsafeEff(env => writeIORef(lookupEffect(effect, env), rep))
+
+
+def stateStaticRep(effect: _Key, func: T.Any -> (T.Any; T.Any)) -> Eff[T.Any] =
+    """
+    stateStaticRep :: (HasCallStack, DispatchOf e ~ Static sideEffects, e :> es) => (StaticRep e -> (a, StaticRep e)) -> Eff es a
+    """
+    unsafeEff(env => atomicModifyIORef(lookupEffect(effect, env), func ..> swap))
+
+
+def stateStaticRepM(effect: _Key, func: T.Any -> Eff[(T.Any; T.Any)]) -> Eff[T.Any] =
+    """
+    stateStaticRepM :: (HasCallStack, DispatchOf e ~ Static sideEffects, e :> es) => (StaticRep e -> Eff es (a, StaticRep e)) -> Eff es a
+    """
+    getStaticRep(effect).__bind__(func).__bind__(def ((result, new)) => (
+        putStaticRep(effect, new).__fmap__(const(result))
+    ))
+
+
+def localStaticRep(effect: _Key, func: T.Any -> T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    localStaticRep :: (HasCallStack, DispatchOf e ~ Static sideEffects, e :> es) => (StaticRep e -> StaticRep e) -> Eff es a -> Eff es a
+    -- with a different value, only during m
+    """
+    getStaticRep(effect).__bind__(rep => evalStaticRep(effect, func(rep), m))
+
+
+def runStaticRep(effect: _Key, rep: T.Any, m: Action[T.Any]) -> Eff[(T.Any; T.Any)] =
+    """
+    runStaticRep :: (HasCallStack, DispatchOf e ~ Static sideEffects, MaybeIOE sideEffects es) => StaticRep e -> Eff (e : es) a -> Eff es (a, StaticRep e)
+    -- handles a static effect, given the value that it starts with
+    """
+    Eff(env => _run_with(unIO(newIORef(rep)), effect, m, env))
+
+
+def _run_with(ref: IORef[T.Any], effect: _Key, m: T.Any, env: Env) -> (T.Any; T.Any) =
+    result = runIn(fd{**env, effect: ref}, m)
+    (result, unIO(readIORef(ref)))
+
+
+def evalStaticRep(effect: _Key, rep: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    evalStaticRep :: (HasCallStack, DispatchOf e ~ Static sideEffects, MaybeIOE sideEffects es) => StaticRep e -> Eff (e : es) a -> Eff es a
+    """
+    runStaticRep(effect, rep, m).__fmap__(.[0])
+
+
+def execStaticRep(effect: _Key, rep: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    execStaticRep :: (HasCallStack, DispatchOf e ~ Static sideEffects, MaybeIOE sideEffects es) => StaticRep e -> Eff (e : es) a -> Eff es (StaticRep e)
+    """
+    runStaticRep(effect, rep, m).__fmap__(.[1])
+
+
+# Dynamic dispatch:
+
+
+data LocalEnv(localEnv: Env):
+    """
+    newtype LocalEnv (localEs :: [Effect]) (handlerEs :: [Effect])
+    -- the environment that an operation was sent from, which the actions
+    --  inside it (as in one like Local(change, action)) have to be run in
+    """
+
+    def __repr__(self) -> str = "<LocalEnv>"
+
+
+type EffectHandler = (LocalEnv, T.Any) -> T.Any
+
+
+data Handler(handlerEnv: Env, handle: EffectHandler):
+    """A handler, and the environment it was made in, which it runs in."""
+
+
+@memoize()
+def effectOf(op: type) -> type =
+    """The effect that a type of operation is one of."""
+    next((cls for cls in op.__mro__ if Effect in cls.__bases__), op)
+
+
+def sendFrom(env: Env, local: LocalEnv, op: Effect[T.Any]) -> T.Any:
+    """The result of an operation, handled as it is in env, though it was sent from local."""
+    key, operation = op.__operation__()
+    handler: Handler = lookupEffect(key, env)
+    return runIn(handler.handlerEnv, handler.handle(local, operation))
+
+
+def send[A](op: Effect[A]) -> Eff[A] =
+    """
+    send :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => e (Eff es) a -> Eff es a
+    -- performs an operation. (Operations are also actions themselves.)
+    """
+    Eff(env => sendFrom(env, LocalEnv(env), op))
+
+
+def keyOf(effect: T.Any) -> _Key =
+    """An effect's key, given it with or without its type arguments."""
+    effect if effect `isinstance` tuple else type_parts(effect)[0]
+
+
+__all__ = [
+    "Action",
+    "Env",
+    "nameOf",
+    "lookupEffect",
+    "Eff",
+    "Effect",
+    "IOE",
+    "asEff",
+    "runIn",
+    "changingEnv",
+    "runEff",
+    "runPureEff",
+    "withSeqEffToIO",
+    "unsafeEff",
+    "unsafeEff_",
+    "getStaticRep",
+    "putStaticRep",
+    "stateStaticRep",
+    "stateStaticRepM",
+    "localStaticRep",
+    "runStaticRep",
+    "evalStaticRep",
+    "execStaticRep",
+    "LocalEnv",
+    "EffectHandler",
+    "Handler",
+    "effectOf",
+    "sendFrom",
+    "send",
+    "keyOf",
+]

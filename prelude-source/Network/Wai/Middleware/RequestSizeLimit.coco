@@ -54,7 +54,9 @@ defaultRequestSizeLimitSettings: RequestSizeLimitSettings = RequestSizeLimitSett
 )
 
 
-def setMaxLengthForRequest(func: Request -> IO[Maybe[int]], settings: RequestSizeLimitSettings) -> RequestSizeLimitSettings =
+def setMaxLengthForRequest(
+    func: Request -> IO[Maybe[int]], settings: RequestSizeLimitSettings
+) -> RequestSizeLimitSettings =
     """
     setMaxLengthForRequest :: (Request -> IO (Maybe Word64)) -> RequestSizeLimitSettings -> RequestSizeLimitSettings
     """

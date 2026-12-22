@@ -32,7 +32,9 @@ def selectMiddleware(selection: MiddlewareSelection) -> Middleware =
     """
     selectMiddleware :: MiddlewareSelection -> Middleware
     """
-    app => (req, respond) => maybe(app, middleware => middleware(app), selection.applySelectedMiddleware(req))(req, respond)
+    app => (req, respond) => maybe(app, middleware => middleware(app), selection.applySelectedMiddleware(req))(
+        req, respond
+    )
 
 
 def selectMiddlewareOn(pred: Request -> bool, middleware: Middleware) -> MiddlewareSelection =

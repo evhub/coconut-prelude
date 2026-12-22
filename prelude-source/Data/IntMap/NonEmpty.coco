@@ -1,0 +1,18 @@
+"""
+Data.IntMap.NonEmpty (from the nonempty-containers package): an IntMap is a
+Map here, so this is Data.Map.NonEmpty.
+"""
+
+import prelude.Data.Map.NonEmpty as _NEMap
+from prelude.Data.Map.NonEmpty import *  # type: ignore  # NOQA (re-exported)
+
+
+NEIntMap = _NEMap.NEMap
+Key = int
+
+
+__all__ = [
+    "NEIntMap",
+    "Key",
+]
+__all__.extend(_NEMap.__all__)  # NOQA (re-exported; pyright reads this form)

@@ -1,7 +1,16 @@
 """Network.Wai.Middleware.Autohead (from the wai-extra package)."""
 
 from prelude.base.io import IO
-from prelude.Network.Wai import Application, Middleware, Request, Response, ResponseReceived, responseBuilder, responseHeaders, responseStatus
+from prelude.Network.Wai import (
+    Application,
+    Middleware,
+    Request,
+    Response,
+    ResponseReceived,
+    responseBuilder,
+    responseHeaders,
+    responseStatus,
+)
 from prelude.Data.ByteString.Builder import byteString
 
 

@@ -1,0 +1,255 @@
+"""
+Effectful.Dispatch.Dynamic (from the effectful-core package): handling
+effects whose operations can be given different meanings. See Effectful for an
+example.
+
+interpret_ gives an effect a handler; reinterpret_ gives it one that has
+effects of its own, such as a State that nothing else can see; and interpose_
+wraps the handler there already is, which is what sending the effect's
+operations from the new one uses:
+
+    @do
+    async def logged(op: FileSystem[T.Any]) -> Eff[T.Any]:
+        await liftIO(print_(op))
+        return send(op)
+
+    interpose_(FileSystem, logged, m)
+
+An operation that has actions inside it, as in
+
+    data Timed[A](action: Action[A]) from Profiling[A]
+
+needs a handler that runs them where the operation was sent from, which the
+functions without an underscore give it:
+
+    interpret(Profiling, (env, op) => localSeqUnlift(env, unlift => ... unlift(op.action) ...), m)
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.Effectful.Internal import (
+    Action,
+    IOE,
+    Eff,
+    Effect,
+    Env,
+    Handler,
+    changingEnv,
+    keyOf,
+    lookupEffect,
+    runIn,
+    sendFrom,
+    unsafeEff,
+)
+from prelude.Effectful.Internal import EffectHandler, LocalEnv, send  # NOQA (re-exported)
+
+type EffectHandler_ = T.Any -> T.Any
+type _Runner = Eff[T.Any] -> Eff[T.Any]
+
+
+def _ignoring_env(handler: EffectHandler_) -> EffectHandler = (_env, op) => handler(op)
+
+
+def passthrough[A](env: LocalEnv, op: Effect[A]) -> Eff[A] =
+    """
+    passthrough :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es, e :> localEs) => LocalEnv localEs handlerEs -> e (Eff localEs) a -> Eff es a
+    -- send, from a handler, for an operation that has actions inside it
+    """
+    Eff(here => sendFrom(here, env, op))
+
+
+# Handling effects:
+
+
+def interpret(effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    interpret :: (HasCallStack, DispatchOf e ~ Dynamic) => EffectHandler e es -> Eff (e : es) a -> Eff es a
+    -- handles an effect, given a function of the environment that the
+    --  operation was sent from (for localSeqUnlift), and the operation
+    """
+    changingEnv(env => fd{**env, keyOf(effect): Handler(env, handler)}, m)
+
+
+def interpret_(effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    interpret_ :: (HasCallStack, DispatchOf e ~ Dynamic) => EffectHandler_ e es -> Eff (e : es) a -> Eff es a
+    -- handles an effect, given a function of the operation
+    """
+    interpret(effect, _ignoring_env(handler), m)
+
+
+def interpretWith(effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any] =
+    """
+    interpretWith :: (HasCallStack, DispatchOf e ~ Dynamic) => Eff (e : es) a -> EffectHandler e es -> Eff es a
+    """
+    interpret(effect, handler, m)
+
+
+def interpretWith_(effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any] =
+    """
+    interpretWith_ :: (HasCallStack, DispatchOf e ~ Dynamic) => Eff (e : es) a -> EffectHandler_ e es -> Eff es a
+    """
+    interpret_(effect, handler, m)
+
+
+def reinterpret(run: _Runner, effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    reinterpret :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> EffectHandler e handlerEs -> Eff (e : es) a -> Eff es b
+    -- handles an effect with others that only the handler can use, given
+    --  what handles those, such as evalState$({})
+    """
+    Eff(env => runIn(env, run(Eff(
+        private => runIn(fd{**env, keyOf(effect): Handler(private, handler)}, m)
+    ))))
+
+
+def reinterpret_(run: _Runner, effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    reinterpret_ :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> EffectHandler_ e handlerEs -> Eff (e : es) a -> Eff es b
+    """
+    reinterpret(run, effect, _ignoring_env(handler), m)
+
+
+def reinterpretWith(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any] =
+    """
+    reinterpretWith :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> Eff (e : es) a -> EffectHandler e handlerEs -> Eff es b
+    """
+    reinterpret(run, effect, handler, m)
+
+
+def reinterpretWith_(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any] =
+    """
+    reinterpretWith_ :: (HasCallStack, DispatchOf e ~ Dynamic) => (Eff handlerEs a -> Eff es b) -> Eff (e : es) a -> EffectHandler_ e handlerEs -> Eff es b
+    """
+    reinterpret_(run, effect, handler, m)
+
+
+def _checked(effect: T.Any, env: Env) -> Env = lookupEffect(keyOf(effect), env) |> _ => env
+
+
+def interpose(effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    interpose :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => EffectHandler e es -> Eff es a -> Eff es a
+    -- replaces an effect's handler, with one that can use it
+    """
+    Eff(env => runIn(_checked(effect, env), interpret(effect, handler, m)))
+
+
+def interpose_(effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    interpose_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => EffectHandler_ e es -> Eff es a -> Eff es a
+    """
+    interpose(effect, _ignoring_env(handler), m)
+
+
+def interposeWith(effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any] =
+    """
+    interposeWith :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => Eff es a -> EffectHandler e es -> Eff es a
+    """
+    interpose(effect, handler, m)
+
+
+def interposeWith_(effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any] =
+    """
+    interposeWith_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => Eff es a -> EffectHandler_ e es -> Eff es a
+    """
+    interpose_(effect, handler, m)
+
+
+def impose(run: _Runner, effect: T.Any, handler: EffectHandler, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    impose :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> EffectHandler e handlerEs -> Eff es a -> Eff es b
+    -- interpose, with effects that only the handler can use
+    """
+    Eff(env => runIn(_checked(effect, env), reinterpret(run, effect, handler, m)))
+
+
+def impose_(run: _Runner, effect: T.Any, handler: EffectHandler_, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    impose_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> EffectHandler_ e handlerEs -> Eff es a -> Eff es b
+    """
+    impose(run, effect, _ignoring_env(handler), m)
+
+
+def imposeWith(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler) -> Eff[T.Any] =
+    """
+    imposeWith :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> Eff es a -> EffectHandler e handlerEs -> Eff es b
+    """
+    impose(run, effect, handler, m)
+
+
+def imposeWith_(run: _Runner, effect: T.Any, m: Action[T.Any], handler: EffectHandler_) -> Eff[T.Any] =
+    """
+    imposeWith_ :: (HasCallStack, DispatchOf e ~ Dynamic, e :> es) => (Eff handlerEs a -> Eff es b) -> Eff es a -> EffectHandler_ e handlerEs -> Eff es b
+    """
+    impose_(run, effect, handler, m)
+
+
+# Running the actions inside operations:
+
+
+def localSeqUnlift(env: LocalEnv, inner: (T.Any -> Eff[T.Any]) -> T.Any) -> Eff[T.Any] =
+    """
+    localSeqUnlift :: (HasCallStack, SharedSuffix es handlerEs) => LocalEnv localEs handlerEs -> ((forall r. Eff localEs r -> Eff es r) -> Eff es a) -> Eff es a
+    -- inner is given a function that makes actions from inside the operation
+    --  into the handler's
+    """
+    Eff(here => runIn(here, inner(m => Eff(_ => runIn(env.localEnv, m)))))
+
+
+def localSeqUnliftIO(env: LocalEnv, inner: (T.Any -> IO[T.Any]) -> IO[T.Any]) -> Eff[T.Any] =
+    """
+    localSeqUnliftIO :: (HasCallStack, SharedSuffix es handlerEs, IOE :> es) => LocalEnv localEs handlerEs -> ((forall r. Eff localEs r -> IO r) -> IO a) -> Eff es a
+    -- inner is given a function that makes them into IO
+    """
+    unsafeEff(here => lookupEffect(IOE, here) |> _ => inner(m => IO(() => runIn(env.localEnv, m))))
+
+
+def localSeqLift(env: LocalEnv, inner: (T.Any -> Eff[T.Any]) -> T.Any) -> Eff[T.Any] =
+    """
+    localSeqLift :: (HasCallStack, SharedSuffix es handlerEs) => LocalEnv localEs handlerEs -> ((forall r. Eff es r -> Eff localEs r) -> Eff es a) -> Eff es a
+    -- inner is given a function that makes the handler's actions into ones
+    --  that can be used inside the operation's
+    """
+    Eff(here => runIn(here, inner(m => Eff(_ => runIn(here, m)))))
+
+
+def localSeqLend(effects: T.Any[], env: LocalEnv, inner: (T.Any -> Eff[T.Any]) -> T.Any) -> Eff[T.Any] =
+    """
+    localSeqLend :: (HasCallStack, KnownSubset lentEs es, SharedSuffix es handlerEs) => LocalEnv localEs handlerEs -> ((forall r. Eff (lentEs ++ localEs) r -> Eff localEs r) -> Eff es a) -> Eff es a
+    -- inner is given a function that lets actions from inside the operation
+    --  use some of the handler's effects
+    """
+    Eff(here => runIn(here, inner(changingEnv$(
+        local => fd{**local, **{keyOf(e): lookupEffect(keyOf(e), here) for e in effects}}
+    ))))
+
+
+__all__ = [
+    "send",
+    "LocalEnv",
+    "EffectHandler",
+    "interpret_",
+    "passthrough",
+    "interpret",
+    "interpretWith",
+    "interpretWith_",
+    "reinterpret",
+    "reinterpret_",
+    "reinterpretWith",
+    "reinterpretWith_",
+    "interpose",
+    "interpose_",
+    "interposeWith",
+    "interposeWith_",
+    "impose",
+    "impose_",
+    "imposeWith",
+    "imposeWith_",
+    "localSeqUnlift",
+    "localSeqUnliftIO",
+    "localSeqLift",
+    "localSeqLend",
+    "EffectHandler_",
+]

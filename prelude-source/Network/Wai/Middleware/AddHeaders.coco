@@ -12,7 +12,11 @@ def addHeaders(headers: (T.Any; T.Any)$[]) -> Middleware =
     -- to every response, such as addHeaders([("X-Frame-Options", "DENY")])
     """
     modifyResponse(mapResponseHeaders$(others => [*added, *others])) where:
-        added = headers |> map$(_to_header) |> list
+        added = (
+            headers
+            |> map$(_to_header)
+            |> list
+        )
 
 
 __all__ = [

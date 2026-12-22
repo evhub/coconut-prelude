@@ -24,7 +24,20 @@ from prelude.Data.Conduit import Source, sealConduitT, unconsM
 from prelude.Data.Conduit.Combinators import repeatWhileM
 from prelude.Data.IORef import newIORef, readIORef, writeIORef
 from prelude.Network.HTTP.Client import *  # type: ignore  # NOQA (re-exported)
-from prelude.Network.HTTP.Client import BodyReader, GivesPopper, Manager, Request, RequestBodyStream, RequestBodyStreamChunked, brRead, httpLbs, parseUrlThrow, responseClose, responseOpen, withManager
+from prelude.Network.HTTP.Client import (
+    BodyReader,
+    GivesPopper,
+    Manager,
+    Request,
+    RequestBodyStream,
+    RequestBodyStreamChunked,
+    brRead,
+    httpLbs,
+    parseUrlThrow,
+    responseClose,
+    responseOpen,
+    withManager,
+)
 from prelude.Network.HTTP.Client.Cookies import createCookieJar, destroyCookieJar  # NOQA (re-exported)
 from prelude.Network.HTTP.Client.TLS import mkManagerSettings, tlsManagerSettings  # NOQA (re-exported)
 import prelude.Network.HTTP.Client as _Client
@@ -60,6 +73,7 @@ _an_io: IO[T.Any] = IO.__pure__(())
 
 
 # Conduits as the bodies of requests:
+
 
 def _gives_source(source: Source[bytes]) -> GivesPopper =
     """Runs the source a piece at a time, as the request asks for more."""

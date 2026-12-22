@@ -1,0 +1,99 @@
+"""Tests for Test.Tasty.Bench."""
+
+import re
+import typing as T
+
+from prelude import IO, pure, unIO
+from prelude.Data.IORef import IORef, atomicModifyIORef_, newIORef, readIORef
+from prelude.System.Environment import withArgs
+import prelude.Test.Tasty.Bench as B
+from prelude.Test.Tasty.Bench import Benchmark, Estimate, RelStDev
+from prelude.Test.Tasty.Options.Core import mkTimeout
+from prelude.Test.Tasty.Patterns.Printer import printAwkExpr
+from prelude.tests.helpers import raised
+
+
+def fibo(n: int) -> int = n if n < 2 else fibo(n - 1) + fibo(n - 2)
+
+
+def run_main(capsys: T.Any, benchmarks: Benchmark[], *args: str) -> (int; str):
+    exited = raised(() => unIO(withArgs([*args], B.defaultMain(benchmarks))))
+    return (T.cast(T.Any, exited).code or 0, capsys.readouterr().out)
+
+
+fast, slow = B.bench("fast", B.nf(fibo, 3)), B.bench("slow", B.nf(fibo, 14))
+time = r"[\d.]+ +[nμm]?s ± +[\d.]+ [nμmp]?s"
+
+
+def test_output(capsys: T.Any) -> None:
+    code, out = run_main(capsys, [B.bgroup("fibo", [fast, B.bcompare("fast", slow)])], "--stdev", "30")
+    assert re.fullmatch(f"""All
+  fibo
+    fast: OK
+      {time}
+    slow: OK
+      {time}, [\\d.]+x
+
+All 2 tests passed \\(.*\\)
+""", out), out
+    assert (code, float(re.findall(r"([\d.]+)x", out)[0]) > 5) == (0, True)
+
+
+def test_bcompare_within(capsys: T.Any) -> None:
+    codes = [
+        run_main(capsys, [fast, B.bcompareWithin(low, high, "fast", slow)], "--stdev", "30")[0]
+        for low, high in [(2, 10**6), (0, 2)]
+    ]
+    assert codes == [0, 1]
+
+
+def test_reports(capsys: T.Any, tmp_path: T.Any) -> None:
+    csv, svg = tmp_path / "a.csv", tmp_path / "a.svg"
+    code, _ = run_main(
+        capsys, [fast, B.bench("a, <b>", B.whnf(fibo, 5))], "--stdev", "30", "--csv", str(csv), "--svg", str(svg)
+    )
+    lines = csv.read_text().splitlines()
+    assert (code, lines[0], len(lines)) == (0, "Name,Mean (ps),2*Stdev (ps)", 3)
+    assert re.fullmatch(r'"All.a, <b>",\d+,\d+', lines[2])
+    assert "a, &lt;b&gt; " in svg.read_text()
+    # against a baseline that's far too slow, and one that's far too fast
+    for_baseline = def (mean: int) => ident(
+        csv, side_effect=.write_text(f"Name,Mean (ps),2*Stdev (ps)\nAll.fast,{mean},1\n")
+    )
+    slower = run_main(capsys, [fast], "--stdev", "30", "--baseline", str(for_baseline(1)), "--fail-if-slower", "50")
+    faster = run_main(capsys, [fast], "--stdev", "30", "--baseline", str(for_baseline(10**15)))
+    assert (slower[0], "FAIL" in slower[1], "% more than baseline" in slower[1]) == (1, True, True)
+    assert (faster[0], "99% less than baseline" in faster[1]) == (0, True)
+
+
+def test_running_once(capsys: T.Any) -> None:
+    counts: IORef[int] = unIO(newIORef(0))
+    counting = atomicModifyIORef_(counts, n => (n + 1, ()))
+    code, out = run_main(capsys, [B.bench("once", B.whnfIO(counting))], "--stdev", "Infinity")
+    assert (code, unIO(readIORef(counts)), "±" in out) == (0, 1, False)
+
+
+def test_env(capsys: T.Any) -> None:
+    acquired: T.List[str] = []
+    setup = IO(() => ident(list(range(100)), side_effect=_ => acquired.append("acquired")))
+    benchmarks = [B.envWithCleanup(setup, _ => IO(() => acquired.append("released")), xs => B.bgroup("lists", [
+        B.bench("sum", B.nf(sum, xs)), B.bench("first", B.nfAppIO(pure ..> T.cast(T.Any, ident), xs |> fmap$(.[0]))),
+    ]))]
+    code, _ = run_main(capsys, benchmarks, "--stdev", "50", "--time-mode", "wall")
+    assert (code, acquired) == (0, ["acquired", "released"])
+
+
+def test_locating() -> None:
+    tree = B.bgroup("a", [B.bgroup("b", [fast]), slow])
+    paths: T.List[T.Any] = []
+    _ = B.mapLeafBenchmarks((path, b) => ident(b, side_effect=_ => paths.append(path)), tree)
+    assert paths == [["fast", "b", "a"], ["slow", "a"]]
+    assert printAwkExpr(B.locateBenchmark(["fast", "b"])) == '$(NF-0)=="fast"&&$(NF-1)=="b"'
+
+
+def test_measuring() -> None:
+    mean, deviation = unIO(B.measureCpuTimeAndStDev(mkTimeout(10**6), RelStDev(0.3), B.nf(fibo, 12)))
+    assert 1e-6 < mean < 0.1 and 0 <= deviation
+    assert [B.prettyEstimate(Estimate(n, d)) for n, d in [(5, 0), (9520, 205), (123_456_789, 10**7), (12 * 10**11, 10**9)]] == [
+        "  5  ps", "9.52 ns ± 410 ps", "123  μs ±  20 μs", "1.200 s ± 2.0 ms"
+    ]

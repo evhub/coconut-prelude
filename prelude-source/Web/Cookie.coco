@@ -29,6 +29,7 @@ type CookiesText = (str; str)[]
 
 # Cookie:
 
+
 def _split_pair(s: bytes) -> (bytes; bytes) =
     """The name (after any spaces) and value of name=value, or of a name alone."""
     (name.lstrip(b" "), value) where:
@@ -67,7 +68,11 @@ def renderCookies(cookies: Cookies) -> Builder =
     """
     renderCookies :: Cookies -> Builder
     """
-    cookies |> renderCookiesBS |> byteString
+    (
+        cookies
+        |> renderCookiesBS
+        |> byteString
+    )
 
 
 def renderCookiesText(cookies: CookiesText) -> Builder =
@@ -78,6 +83,7 @@ def renderCookiesText(cookies: CookiesText) -> Builder =
 
 
 # Set-Cookie:
+
 
 union SameSiteOption:
     """
@@ -183,7 +189,11 @@ def renderSetCookie(cookie: SetCookie) -> Builder =
     """
     renderSetCookie :: SetCookie -> Builder
     """
-    cookie |> renderSetCookieBS |> byteString
+    (
+        cookie
+        |> renderSetCookieBS
+        |> byteString
+    )
 
 
 def parseSetCookie(header: bytes) -> SetCookie =
@@ -202,7 +212,11 @@ def parseSetCookie(header: bytes) -> SetCookie =
         setCookieSecure=lookup(b"secure", flags) |> isJust,
         setCookieSameSite=lookup(b"samesite", flags) `bind` (option => lookup(option, list(_SAME_SITE.items()))),
     ) where:
-        (name, value), *pairs = header.split(b";") |> map$(_split_pair) |> list
+        (name, value), *pairs = (
+            header.split(b";")
+            |> map$(_split_pair)
+            |> list
+        )
         flags = [(flag.lower(), setting) for flag, setting in pairs]
 
 

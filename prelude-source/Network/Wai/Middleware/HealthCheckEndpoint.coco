@@ -9,7 +9,9 @@ def voidEndpoint(path: bytes) -> Middleware =
     voidEndpoint :: ByteString -> Middleware
     -- answers b"-" at this path
     """
-    app => (req, respond) => respond(responseLBS(status200, [], b"-")) if req.rawPathInfo == path else app(req, respond)
+    app => (req, respond) => respond(responseLBS(status200, [], b"-")) if req.rawPathInfo == path else app(
+        req, respond
+    )
 
 
 #: healthCheck :: Middleware

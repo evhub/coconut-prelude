@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1dd674a
+# __coconut_hash__ = 0x51fbc223
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../prelude-source/Network/Wai/UrlMap.coco by the Coconut compiler; edit that file rather than this one.

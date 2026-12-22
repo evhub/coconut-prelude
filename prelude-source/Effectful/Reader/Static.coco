@@ -1,0 +1,48 @@
+"""
+Effectful.Reader.Static (from the effectful-core package): an effect for
+values that don't change.
+"""
+
+import typing as T
+
+from prelude.Effectful.Internal import Action, Eff, Effect, evalStaticRep, getStaticRep, localStaticRep
+
+
+class Reader(Effect[T.Any]):
+    """
+    data Reader (r :: Type) :: Effect
+    """
+
+
+def runReader[A](r: T.Any, m: Action[A]) -> Eff[A] =
+    """
+    runReader :: HasCallStack => r -> Eff (Reader r : es) a -> Eff es a
+    """
+    evalStaticRep(Reader, r, m)
+
+
+#: ask :: (HasCallStack, Reader r :> es) => Eff es r
+ask: Eff[T.Any] = getStaticRep(Reader)
+
+
+def asks[A](func: T.Any -> A) -> Eff[A] =
+    """
+    asks :: (HasCallStack, Reader r :> es) => (r -> a) -> Eff es a
+    """
+    ask |> fmap$(func)
+
+
+def local[A](func: T.Any -> T.Any, m: Action[A]) -> Eff[A] =
+    """
+    local :: (HasCallStack, Reader r :> es) => (r -> r) -> Eff es a -> Eff es a
+    """
+    localStaticRep(Reader, func, m)
+
+
+__all__ = [
+    "Reader",
+    "runReader",
+    "ask",
+    "asks",
+    "local",
+]

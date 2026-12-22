@@ -12,7 +12,9 @@ def timeoutAs(res: Response, seconds: int) -> Middleware =
     """
     timeoutAs :: Response -> Int -> Middleware
     """
-    app => (req, respond) => _Timeout.timeout(seconds * 10**6, app(req, respond)) `bind` maybe$(respond(res), IO.__pure__)
+    app => (req, respond) => _Timeout.timeout(seconds * 10**6, app(req, respond)) `bind` maybe$(
+        respond(res), IO.__pure__
+    )
 
 
 def timeoutStatus(status: Status, seconds: int) -> Middleware =

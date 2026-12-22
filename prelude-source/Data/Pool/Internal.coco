@@ -1,0 +1,364 @@
+"""
+Data.Pool.Internal (from the resource-pool package): how pools hand out
+resources.
+"""
+
+import typing as T
+import threading as _threading
+import time as _time
+
+from prelude.base.classes import bind, join, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.foldable import mapM, mapM_
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Control.Concurrent import getNumCapabilities
+from prelude.Control.Concurrent.STM.TMVar import TMVar, newEmptyTMVar, putTMVar, takeTMVar, tryPutTMVar, tryTakeTMVar
+from prelude.Control.Exception import SomeAsyncException, mask_, onException, throwIO, try_
+from prelude.Data.Either import lefts
+from prelude.Control.Monad.STM import STM, TVar, atomically, newTVarIO, readTVar, writeTVar
+
+
+# Configuration:
+
+
+data PoolConfig[A](
+    createResource: IO[A],
+    freeResource: A -> IO[T.Any],
+    poolCacheTTL: float,
+    poolMaxResources: int,
+    poolNumStripes: Maybe[int] = Just(1),
+    pcLabel: str = "",
+):
+    """
+    data PoolConfig a
+    -- how to make a pool's resources, and how many to keep for how long
+    """
+
+
+def defaultPoolConfig[A](create: IO[A], free: A -> IO[T.Any], ttl: float, max_resources: int) -> PoolConfig[A] =
+    """
+    defaultPoolConfig :: IO a -> (a -> IO ()) -> Double -> Int -> PoolConfig a
+    -- with what creates a resource, what destroys one, how many seconds to
+    --  keep an unused one for (at least 0.5), and how many there can be
+    """
+    PoolConfig(create, free, ttl, max_resources)
+
+
+def setNumStripes[A](stripes: Maybe[int], config: PoolConfig[A]) -> PoolConfig[A] =
+    """
+    setNumStripes :: Maybe Int -> PoolConfig a -> PoolConfig a
+    -- the number of separate pools that threads are divided between (1 by
+    --  default), or, for Nothing, one for each processor
+    """
+    config._replace(poolNumStripes=stripes)
+
+
+def setPoolLabel[A](label: str, config: PoolConfig[A]) -> PoolConfig[A] =
+    """
+    setPoolLabel :: Text -> PoolConfig a -> PoolConfig a
+    """
+    config._replace(pcLabel=label)
+
+
+# Pools:
+
+
+data Entry[A](entry: A, lastUsed: float):
+    """A resource that's in a pool, and when it was put there."""
+
+
+data Stripe[A](available: int, cache: T.Tuple[Entry[A], ...], queue: T.Tuple[TMVar[Maybe[A]], ...]):
+    """
+    How many more resources can be taken, the ones there are (newest first),
+    and, if none can be, the threads that are waiting for one, each of which
+    will get a resource, or Nothing to say that it can make one.
+    """
+
+
+data LocalPool[A](stripeId: int, stripeVar: TVar[Stripe[A]], localConfig: PoolConfig[A]):
+    """
+    data LocalPool a
+    -- which part of a pool a resource came from
+    """
+
+    def __repr__(self) -> str = f"<LocalPool {self.stripeId}>"
+
+
+data Pool[A](poolConfig: PoolConfig[A], localPools: LocalPool[A][]):
+    """
+    data Pool a
+    -- a set of resources, such as connections, that threads take turns with
+    """
+
+    def __repr__(self) -> str = f"<Pool {self.poolConfig.pcLabel}>"
+
+
+@do
+async def newPool[A](config: PoolConfig[A]) -> IO[Pool[A]]:
+    """
+    newPool :: PoolConfig a -> IO (Pool a)
+    -- a pool that's empty until something is taken from it. Resources that
+    --  aren't used for a while are destroyed; destroyAllResources does it
+    --  right away
+    """
+    stripes = await maybe(getNumCapabilities, pure, config.poolNumStripes)
+    problem = _config_problem(config, stripes)
+    if problem:
+        return throwIO(ValueError(problem))
+    base, extra = divmod(config.poolMaxResources, stripes)
+    pools = await IO(() => [
+        LocalPool(n + 1, unIO(newTVarIO(Stripe(base + int(n < extra), (), ()))), config) for n in range(stripes)
+    ])
+    return pure(Pool(config, pools))
+
+
+def _config_problem(config: PoolConfig[T.Any], stripes: int) -> str? = next((
+    problem for problem, wrong in (
+        # (which NaN isn't either)
+        ("poolCacheTTL must be at least 0.5", not config.poolCacheTTL >= 0.5),
+        ("poolMaxResources must be at least 1", config.poolMaxResources < 1),
+        ("numStripes must be at least 1", stripes < 1),
+        ("poolMaxResources must not be smaller than numStripes", config.poolMaxResources < stripes),
+    ) if wrong
+), None)
+
+
+def createPool[A](create: IO[A], free: A -> IO[T.Any], stripes: int, ttl: float, max_resources: int) -> IO[Pool[A]] =
+    """
+    createPool :: IO a -> (a -> IO ()) -> Int -> NominalDiffTime -> Int -> IO (Pool a)
+    -- the older way to make one, where max_resources is for each stripe
+    """
+    newPool(PoolConfig(create, free, float(ttl), stripes * max_resources, Just(stripes)))
+
+
+# Taking resources:
+
+
+union Acquisition:
+    """
+    data Acquisition = Immediate | Delayed
+    -- whether a thread had to wait for a resource
+    """
+    data Immediate()
+    data Delayed()
+
+
+data Resource[A](
+    resource: A,
+    poolLabel: str,
+    stripeNumber: int,
+    availableResources: int,
+    acquisition: Acquisition,
+    acquisitionTime: float,
+    creationTime: Maybe[float],
+):
+    """
+    data Resource a
+    -- a resource that was taken from a pool, and how many more its stripe has
+    --  left, how many seconds were spent waiting for it, and how many creating
+    --  it, if it's new
+    """
+
+
+type _Taken[A] = (Resource[A]; LocalPool[A])
+
+_now: IO[float] = IO(_time.monotonic)
+
+
+def _local_pool[A](pool: Pool[A]) -> LocalPool[A] =
+    """The part of a pool that this thread takes from."""
+    pool.localPools[_threading.get_native_id() % len(pool.localPools)]
+
+
+@do
+async def takeFrom[A](pool: Pool[A], wait: bool) -> IO[Maybe[_Taken[A]]]:
+    """A resource, waiting for one if there isn't any and wait is true. This has to be masked."""
+    start = await _now
+    local = await IO(() => _local_pool(pool))
+    return join(atomically(_reserve(local, wait, start)))
+
+
+@do
+async def _reserve[A](local: LocalPool[A], wait: bool, start: float) -> STM[IO[Maybe[_Taken[A]]]]:
+    """Set aside a resource, resulting in how to get it."""
+    match await readTVar(local.stripeVar):
+        case Stripe(0, cache, queue):
+            if not wait:
+                return pure(IO(() => nothing))
+            waiting: TMVar[Maybe[A]] = await newEmptyTMVar
+            await writeTVar(local.stripeVar, Stripe(0, cache, (*queue, waiting)))
+            return pure(_wait_for(local, waiting) `bind` _taken$(local, start, 0, Delayed()))
+        case Stripe(available, cache, queue):
+            await writeTVar(local.stripeVar, Stripe(available - 1, cache[1:], queue))
+            cached = Just(cache[0].entry) if cache else nothing
+            return pure(_taken(local, start, available - 1, Immediate(), cached))
+
+
+@do
+async def _taken[A](
+    local: LocalPool[A], start: float, available: int, acquisition: Acquisition, cached: Maybe[A]
+) -> IO[Maybe[_Taken[A]]]:
+    """What was taken, creating it if there wasn't one to reuse."""
+    config = local.localConfig
+    acquired = await _now
+    resource = await maybe(config.createResource `onException` _release(local, nothing), pure, cached)
+    created = await _now
+    return pure(Just((
+        Resource(
+            resource, config.pcLabel, local.stripeId, available, acquisition, acquired - start,
+            Just(created - acquired) if cached == nothing else nothing,
+        ),
+        local,
+    )))
+
+
+def _wait_for[A](local: LocalPool[A], waiting: TMVar[Maybe[A]]) -> IO[Maybe[A]] =
+    atomically(takeTMVar(waiting)) `onException` _stop_waiting(local, waiting)
+
+
+@do
+async def _stop_waiting(local: LocalPool[T.Any], waiting: TMVar[Maybe[T.Any]]) -> IO[Unit]:
+    match await atomically(_abandon(waiting)):
+        case Just(received):
+            # it was just given one, which someone else can have
+            return _release(local, received)
+        case Nothing():
+            return pure(())
+
+
+@do
+async def _abandon(waiting: TMVar[Maybe[T.Any]]) -> STM[Maybe[Maybe[T.Any]]]:
+    received = await tryTakeTMVar(waiting)
+    # (a full one is skipped)
+    await putTMVar(waiting, nothing)
+    return pure(received)
+
+
+# Giving them back:
+
+
+case def _signal:
+    """A stripe, after giving a resource (or, for Nothing, the right to create one) to the next in line."""
+    type(stripe: Stripe[T.Any], returned: Maybe[T.Any], now: float) -> STM[Stripe[T.Any]]
+    case(Stripe(available, cache, (waiting,) + rest), returned, now) =
+        after = Stripe(available, cache, rest)
+        tryPutTMVar(waiting, returned) `bind` (
+            still_waiting => pure(after) if still_waiting else _signal(after, returned, now)
+        )
+    case(Stripe(available, cache, _), Just(x), now) = pure(Stripe(available + 1, (Entry(x, now), *cache), ()))
+    case(Stripe(available, cache, _), _, _) = pure(Stripe(available + 1, cache, ()))
+
+
+@do
+async def _release(local: LocalPool[T.Any], returned: Maybe[T.Any]) -> IO[Unit]:
+    now = await _now
+    return mask_(atomically(_give_back(local, returned, now)) `bind` (
+        collect => IO(() => _collect_later(local, local.localConfig.poolCacheTTL)) if collect else pure(())
+    ))
+
+
+@do
+async def _give_back(local: LocalPool[T.Any], returned: Maybe[T.Any], now: float) -> STM[bool]:
+    """Whether what's returned is the only thing there, so that nothing is waiting to collect it yet."""
+    before = await readTVar(local.stripeVar)
+    after = await _signal(before, returned, now)
+    await writeTVar(local.stripeVar, after)
+    return pure(not before.cache and len(after.cache) > 0)
+
+
+def putResource[A](local: LocalPool[A], x: A) -> IO[Unit] =
+    """
+    putResource :: LocalPool a -> a -> IO ()
+    -- returns a resource to where it was taken from
+    """
+    _release(local, Just(x))
+
+
+def destroyResource[A](pool: Pool[A], local: LocalPool[A], x: A) -> IO[Unit] =
+    """
+    destroyResource :: Pool a -> LocalPool a -> a -> IO ()
+    -- destroys a resource that was taken, making room for another
+    """
+    mask_(_release(local, nothing) `bind` (_ => pool.poolConfig.freeResource(x)))
+
+
+# Destroying the ones that aren't used:
+
+
+def _collect_later(local: LocalPool[T.Any], seconds: float) -> Unit:
+    """
+    Destroy a stripe's old resources after a while. (Haskell has a thread for
+    each stripe, but one that's always waiting would keep deadlocks from being
+    noticed, so here there's only one while there's something to destroy.)
+    """
+    timer = _threading.Timer(max(seconds, 0), _collect$(local))
+    timer.name = f"resource-pool: collector #{local.stripeId} ({local.localConfig.pcLabel})"  # NOQA (configuring the timer thread)
+    timer.daemon = True  # NOQA (configuring the timer thread)
+    timer.start()
+    return ()
+
+
+def _collect(local: LocalPool[T.Any]) -> None:
+    ttl = local.localConfig.poolCacheTTL
+    try:
+        unIO(cleanStripe(old => _time.monotonic() - old.lastUsed >= ttl, local))
+    finally:
+        # (the last is the oldest)
+        left = unIO(atomically(readTVar(local.stripeVar))).cache
+        if left:
+            _collect_later(local, left[-1].lastUsed + ttl - _time.monotonic())
+
+
+@do
+async def cleanStripe(is_stale: Entry[T.Any] -> bool, local: LocalPool[T.Any]) -> IO[Unit]:
+    """Destroy the resources in a stripe that is_stale is true of."""
+    return mask_(atomically(_take_stale(is_stale, local.stripeVar)) `bind` _free_all$(local.localConfig.freeResource))
+
+
+@do
+async def _take_stale[A](is_stale: Entry[A] -> bool, var: TVar[Stripe[A]]) -> STM[A[]]:
+    stripe = await readTVar(var)
+    await writeTVar(var, Stripe(stripe.available, tuple(filter(is_stale ..> (not), stripe.cache)), stripe.queue))
+    return pure([old.entry for old in stripe.cache if is_stale(old)])
+
+
+@do
+async def _free_all[A](free: A -> IO[T.Any], stale: A[]) -> IO[Unit]:
+    # every one is freed, even if freeing another fails; only an
+    # asynchronous exception is thrown
+    results = await mapM(x => try_(free(x), BaseException), stale)
+    interrupted = [exc for exc in lefts(results) if exc `isinstance` SomeAsyncException]
+    return throwIO(interrupted[0]) if interrupted else pure(())
+
+
+def destroyAllResources(pool: Pool[T.Any]) -> IO[Unit] =
+    """
+    destroyAllResources :: Pool a -> IO ()
+    -- destroys the resources that aren't being used, such as when you're done
+    --  with the pool, or they're all broken
+    """
+    mapM_(cleanStripe$(const(True)), pool.localPools)
+
+
+__all__ = [
+    "newPool",
+    "takeFrom",
+    "cleanStripe",
+    "PoolConfig",
+    "defaultPoolConfig",
+    "setNumStripes",
+    "setPoolLabel",
+    "Entry",
+    "Stripe",
+    "LocalPool",
+    "Pool",
+    "createPool",
+    "Acquisition",
+    "Resource",
+    "putResource",
+    "destroyResource",
+    "destroyAllResources",
+    "Immediate",
+    "Delayed",
+]

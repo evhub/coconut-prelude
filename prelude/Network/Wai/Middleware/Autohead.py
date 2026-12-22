@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5e4830d0
+# __coconut_hash__ = 0x61aabb5e
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Autohead.coco by the Coconut compiler; edit that file rather than this one.
@@ -87,27 +87,27 @@ from prelude.Network.Wai import ResponseReceived  #4 (line in Coconut source)
 from prelude.Network.Wai import responseBuilder  #4 (line in Coconut source)
 from prelude.Network.Wai import responseHeaders  #4 (line in Coconut source)
 from prelude.Network.Wai import responseStatus  #4 (line in Coconut source)
-from prelude.Data.ByteString.Builder import byteString  #5 (line in Coconut source)
+from prelude.Data.ByteString.Builder import byteString  #14 (line in Coconut source)
 
 
-@_coconut_tco  #8 (line in Coconut source)
-def _autohead(app: Application, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]) -> IO[ResponseReceived]:  #8 (line in Coconut source)
-    if req.requestMethod != b"HEAD":  #9 (line in Coconut source)
-        return _coconut_tail_call_of(app)(req, respond)  #9 (line in Coconut source)
-    return _coconut_tail_call_of(app)(  #9 (line in Coconut source)
-        req._replace(requestMethod=b"GET"),  #10 (line in Coconut source)
-        lambda res: respond(responseBuilder(responseStatus(res), responseHeaders(res), byteString(b""))))  #11 (line in Coconut source)
+@_coconut_tco  #17 (line in Coconut source)
+def _autohead(app: Application, req: Request, respond: _coconut.typing.Callable[[Response], IO[ResponseReceived]]) -> IO[ResponseReceived]:  #17 (line in Coconut source)
+    if req.requestMethod != b"HEAD":  #18 (line in Coconut source)
+        return _coconut_tail_call_of(app)(req, respond)  #18 (line in Coconut source)
+    return _coconut_tail_call_of(app)(  #18 (line in Coconut source)
+        req._replace(requestMethod=b"GET"),  #19 (line in Coconut source)
+        lambda res: respond(responseBuilder(responseStatus(res), responseHeaders(res), byteString(b""))))  #20 (line in Coconut source)
 
 
 #: autohead :: Middleware
 #: -- answers a HEAD request in the way that the application answers a GET,
 #: --  without the body
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_autohead)  #8 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_autohead)  #17 (line in Coconut source)
 
 
-autohead: Middleware = lambda app: _coconut_partial(_autohead, app)  #18 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #18 (line in Coconut source)
+autohead: Middleware = lambda app: _coconut_partial(_autohead, app)  #27 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #27 (line in Coconut source)
 
 
-__all__ = [  #21 (line in Coconut source)
-    "autohead",]  #22 (line in Coconut source)
+__all__ = [  #30 (line in Coconut source)
+    "autohead",]  #31 (line in Coconut source)

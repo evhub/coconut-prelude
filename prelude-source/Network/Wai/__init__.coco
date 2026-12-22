@@ -42,6 +42,7 @@ from prelude.Network.HTTP.Types.Version import HttpVersion, http10
 
 # Requests:
 
+
 union RequestBodyLength:
     """
     data RequestBodyLength = ChunkedBody | KnownLength Word64
@@ -148,6 +149,7 @@ def mapRequestHeaders(func: RequestHeaders -> RequestHeaders, req: Request) -> R
 
 # Responses:
 
+
 data FilePart(filePartOffset: int, filePartByteCount: int, filePartFileSize: int):
     """
     data FilePart = FilePart {filePartOffset :: Integer, filePartByteCount :: Integer, filePartFileSize :: Integer}
@@ -190,7 +192,11 @@ type Application = (Request, Response -> IO[ResponseReceived]) -> IO[ResponseRec
 type Middleware = Application -> Application
 
 
-def _headers(headers: T.Any$[]) -> ResponseHeaders = headers |> map$(_to_header) |> list
+def _headers(headers: T.Any$[]) -> ResponseHeaders = (
+    headers
+    |> map$(_to_header)
+    |> list
+)
 
 
 def responseFile(status: Status, headers: T.Any$[], path: str, part: Maybe[FilePart] = nothing) -> Response =
@@ -279,11 +285,15 @@ def _pieces_of(path: str, part: Maybe[FilePart]) -> bytes$[]:
                 yield from iter(() => f.read(65536), b"")
             case Just(FilePart(offset, size, _)):
                 f.seek(offset)
-                yield from unfold(left => (piece, left - len(piece)) if left and (piece := f.read(min(left, 65536))) else None, size)
+                yield from unfold(
+                    left => (piece, left - len(piece)) if left and (piece := f.read(min(left, 65536))) else None, size
+                )
 
 
 def _stream_file(path: str, part: Maybe[FilePart]) -> StreamingBody =
-    (write, _flush) => IO(() => ident((), side_effect=(_) => _pieces_of(path, part) |> map$(write ..> unIO) |> consume))
+    (write, _flush) => IO(
+        () => ident((), side_effect=(_) => _pieces_of(path, part) |> map$(write ..> unIO) |> consume)
+    )
 
 
 #: type _WithBody = (StreamingBody -> IO a) -> IO a
@@ -303,6 +313,7 @@ case def responseToStream:
 
 
 # Middleware:
+
 
 def ifRequest(pred: Request -> bool, middleware: Middleware) -> Middleware =
     """

@@ -25,6 +25,7 @@ from prelude.Web.Cookie import SetCookie, parseSetCookie, renderCookiesBS
 
 # Jars:
 
+
 def createCookieJar(cookies: Cookie[]) -> CookieJar =
     """
     createCookieJar :: [Cookie] -> CookieJar
@@ -75,6 +76,7 @@ def evictExpiredCookies(jar: CookieJar, now: UTCTime) -> CookieJar =
 
 
 # What cookies are for:
+
 
 def isIpAddress(host: bytes) -> bool =
     """
@@ -180,6 +182,7 @@ def insertCookiesIntoRequest(req: Request, jar: CookieJar, now: UTCTime) -> (Req
 
 # Receiving:
 
+
 def updateCookieJar[B](res: Response[B], req: Request, now: UTCTime, jar: CookieJar) -> (CookieJar; Response[B]) =
     """
     updateCookieJar :: Response a -> Request -> UTCTime -> CookieJar -> (CookieJar, Response a)
@@ -188,11 +191,14 @@ def updateCookieJar[B](res: Response[B], req: Request, now: UTCTime, jar: Cookie
     (reduce(receive, set_cookies, jar), res._replace(responseHeaders=others)) where:
         set_cookies = [parseSetCookie(value) for name, value in res.responseHeaders if name == hSetCookie]
         others = [(name, value) for name, value in res.responseHeaders if name != hSetCookie]
+
         def receive(so_far: CookieJar, set_cookie: SetCookie) -> CookieJar =
             receiveSetCookie(set_cookie, req, now, True, so_far)
 
 
-def receiveSetCookie(set_cookie: SetCookie, req: Request, now: UTCTime, is_http_api: bool, jar: CookieJar) -> CookieJar =
+def receiveSetCookie(
+    set_cookie: SetCookie, req: Request, now: UTCTime, is_http_api: bool, jar: CookieJar
+) -> CookieJar =
     """
     receiveSetCookie :: SetCookie -> Request -> UTCTime -> Bool -> CookieJar -> CookieJar
     -- the same jar if the cookie isn't one that the server can set

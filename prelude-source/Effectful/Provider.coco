@@ -1,0 +1,86 @@
+"""
+Effectful.Provider (from the effectful-core package): an effect that runs
+another effect's handler, given an input for it, so that which handler it is
+can be decided elsewhere.
+
+    @do
+    async def action() -> Eff[Unit]:
+        await provideWith_(Write, "in.txt", Write_("hi"))
+        return provideWith_(Write, "out.txt", Write_("bye"))
+
+    runProvider_(Write, path => interpret_$(Write, op => ...), action())
+"""
+
+import typing as T
+
+
+from prelude.Effectful.Dispatch.Dynamic import interpret
+from prelude.Effectful.Internal import Action, Eff, Effect, LocalEnv, keyOf, runIn, send
+
+type _Runner = Eff[T.Any] -> Eff[T.Any]
+
+
+class Provider[A](Effect[A]):
+    """
+    data Provider (e :: Effect) (input :: Type) (f :: Type -> Type) :: Effect where
+        ProvideWith :: input -> Eff (e : es) a -> Provider e input f (Eff es) (f a)
+    """
+
+
+data ProvideWith(effect: T.Any, input: T.Any, action: Action[T.Any]) from Provider[T.Any]:
+    """
+    ProvideWith :: input -> Eff (e : es) a -> Provider e input f (Eff es) (f a)
+    """
+
+    def __operation__(self) -> (T.Any; T.Any) = ((keyOf(self.effect), Provider), self)
+
+
+def runProvider(effect: T.Any, provider: T.Any -> _Runner, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    runProvider :: HasCallStack => (forall r. input -> Eff (e : es) r -> Eff es (f r)) -> Eff (Provider e input f : es) a -> Eff es a
+    -- provider makes the effect's handler (something that runs actions, like
+    --  interpret_$(effect, ...)) out of an input
+    """
+    interpret((keyOf(effect), Provider), (env, op) => _provide(keyOf(effect), provider(op.input), env, op.action), m)
+
+
+def _provide(key: T.Any, run: _Runner, env: LocalEnv, action: T.Any) -> Eff[T.Any] =
+    # (the action has the effects from where it was sent, and the one that it's provided with)
+    run(Eff(here => runIn(fd{**env.localEnv, key: here[key]}, action)))
+
+
+runProvider_ = runProvider
+
+
+def provideWith(effect: T.Any, input_: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    provideWith :: (HasCallStack, Provider e input f :> es) => input -> Eff (e : es) a -> Eff es (f a)
+    -- runs an action, with the handler for an input
+    """
+    send(ProvideWith(effect, input_, m))
+
+
+provideWith_ = provideWith
+
+
+def provide(effect: T.Any, m: Action[T.Any]) -> Eff[T.Any] =
+    """
+    provide :: (HasCallStack, Provider e () f :> es) => Eff (e : es) a -> Eff es (f a)
+    -- provideWith, for a handler that doesn't need an input
+    """
+    provideWith(effect, (), m)
+
+
+provide_ = provide
+
+
+__all__ = [
+    "Provider",
+    "ProvideWith",
+    "runProvider",
+    "runProvider_",
+    "provideWith",
+    "provideWith_",
+    "provide",
+    "provide_",
+]

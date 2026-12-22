@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2e8320ae
+# __coconut_hash__ = 0x8bf807bb
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../prelude-source/base/http1.coco by the Coconut compiler; edit that file rather than this one.
@@ -145,357 +145,364 @@ class BodyTooShort(HttpError):  #55 (line in Coconut source)
 
 # Sockets:
 
-def _is_ready(sock: T.Any, writing: bool, seconds: float) -> bool:  #61 (line in Coconut source)
-    if (hasattr)(_select, "poll"):  #62 (line in Coconut source)
+
+def _is_ready(sock: T.Any, writing: bool, seconds: float) -> bool:  #62 (line in Coconut source)
+    if (hasattr)(_select, "poll"):  #63 (line in Coconut source)
 # (which, unlike select, works for any number of files)
-        poll = _select.poll()  #64 (line in Coconut source)
-        poll.register(sock, _select.POLLOUT if writing else _select.POLLIN)  #65 (line in Coconut source)
-        return bool(poll.poll(seconds * 1000))  #66 (line in Coconut source)
-    return any(_select.select([] if writing else [sock,], [sock,] if writing else [], [], seconds))  #67 (line in Coconut source)
+        poll = _select.poll()  #65 (line in Coconut source)
+        poll.register(sock, _select.POLLOUT if writing else _select.POLLIN)  #66 (line in Coconut source)
+        return bool(poll.poll(seconds * 1000))  #67 (line in Coconut source)
+    return any(_select.select([] if writing else [sock,], [sock,] if writing else [], [], seconds))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_ready)  #61 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_ready)  #62 (line in Coconut source)
 
 
-def wait_for(sock: T.Any, writing: bool, deadline: _coconut.typing.Optional[float]) -> None:  #70 (line in Coconut source)
-    """Wait until sock can be read from or written to; interruptible, as every blocking operation should be."""  #71 (line in Coconut source)
-    while not _is_ready(sock, writing, 0.05):  #72 (line in Coconut source)
-        _interruptible_point()  #73 (line in Coconut source)
-        if deadline is not None and _time.monotonic() > deadline:  #74 (line in Coconut source)
-            raise TimeoutError("timed out")  #75 (line in Coconut source)
+def wait_for(sock: T.Any, writing: bool, deadline: _coconut.typing.Optional[float]) -> None:  #71 (line in Coconut source)
+    """Wait until sock can be read from or written to; interruptible, as every blocking operation should be."""  #72 (line in Coconut source)
+    while not _is_ready(sock, writing, 0.05):  #73 (line in Coconut source)
+        _interruptible_point()  #74 (line in Coconut source)
+        if deadline is not None and _time.monotonic() > deadline:  #75 (line in Coconut source)
+            raise TimeoutError("timed out")  #76 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(wait_for)  #70 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(wait_for)  #71 (line in Coconut source)
 
 
-class _Incoming(_io.RawIOBase):  #78 (line in Coconut source)
-    """What a connection's peer sends, for a BufferedReader to read."""  #79 (line in Coconut source)
+class _Incoming(_io.RawIOBase):  #79 (line in Coconut source)
+    """What a connection's peer sends, for a BufferedReader to read."""  #80 (line in Coconut source)
 
-    def __init__(self, connection: Connection) -> None:  #81 (line in Coconut source)
-        self._connection = connection  # NOQA (what it reads from)  #82 (line in Coconut source)
-        self._received = 0  # NOQA (how much it's read)  #83 (line in Coconut source)
-
-
-    def readable(self) -> bool:  #85 (line in Coconut source)
-        return True  #85 (line in Coconut source)
+    def __init__(self, connection: Connection) -> None:  #82 (line in Coconut source)
+        self._connection = connection  # NOQA (what it reads from)  #83 (line in Coconut source)
+        self._received = 0  # NOQA (how much it's read)  #84 (line in Coconut source)
 
 
-    def tell(self) -> int:  #87 (line in Coconut source)
-        return self._received  #87 (line in Coconut source)
+    def readable(self) -> bool:  #86 (line in Coconut source)
+        return True  #86 (line in Coconut source)
 
 
-    def readinto(self, buffer: T.Any) -> int:  #89 (line in Coconut source)
-        size = self._connection.receive_into(buffer)  #90 (line in Coconut source)
-        self._received += size  # NOQA (how much it's read)  #91 (line in Coconut source)
-        return size  #92 (line in Coconut source)
+    def tell(self) -> int:  #88 (line in Coconut source)
+        return self._received  #88 (line in Coconut source)
+
+
+    def readinto(self, buffer: T.Any) -> int:  #90 (line in Coconut source)
+        size = self._connection.receive_into(buffer)  #91 (line in Coconut source)
+        self._received += size  # NOQA (how much it's read)  #92 (line in Coconut source)
+        return size  #93 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #92 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #93 (line in Coconut source)
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #112 (line in Coconut source)
-class Connection():  #95 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #113 (line in Coconut source)
+class Connection():  #96 (line in Coconut source)
     """
     A socket, used without blocking, so that the thread that uses it can
     always be interrupted. The deadline (in terms of time.monotonic), if
     there's one, is for whatever's being waited for.
-    """  #100 (line in Coconut source)
-    __slots__ = ("sock", "reader", "deadline")  #101 (line in Coconut source)
+    """  #101 (line in Coconut source)
+    __slots__ = ("sock", "reader", "deadline")  #102 (line in Coconut source)
 
-    def __init__(self, sock: T.Any) -> None:  #103 (line in Coconut source)
-        sock.setblocking(False)  #104 (line in Coconut source)
-        self.sock = sock  # NOQA (a connection's state)  #105 (line in Coconut source)
-        self.reader = _io.BufferedReader(_Incoming(self), _CHUNK)  # NOQA (a connection's state)  #106 (line in Coconut source)
-        self.deadline: _coconut.typing.Optional[float] = None  # NOQA (a connection's state)  #107 (line in Coconut source)
-
-
-    def set_timeout(self, seconds: _coconut.typing.Optional[float]) -> None:  #109 (line in Coconut source)
-        self.deadline = None if seconds is None else _time.monotonic() + seconds  # NOQA (a connection's state)  #110 (line in Coconut source)
+    def __init__(self, sock: T.Any) -> None:  #104 (line in Coconut source)
+        sock.setblocking(False)  #105 (line in Coconut source)
+        self.sock = sock  # NOQA (a connection's state)  #106 (line in Coconut source)
+        self.reader = _io.BufferedReader(_Incoming(self), _CHUNK)  # NOQA (a connection's state)  #107 (line in Coconut source)
+        self.deadline: _coconut.typing.Optional[float] = None  # NOQA (a connection's state)  #108 (line in Coconut source)
 
 
-    def _once_ready(self, writing: bool, operation: _coconut.typing.Callable[[], _coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #112 (line in Coconut source)
-        """What the operation gives, waiting for the socket and trying again until it doesn't have to."""  #113 (line in Coconut source)
-        while True:  #114 (line in Coconut source)
-            try:  #115 (line in Coconut source)
-                return operation()  #116 (line in Coconut source)
-            except BlockingIOError:  #117 (line in Coconut source)
-                wait_for(self.sock, writing, self.deadline)  #118 (line in Coconut source)
+    def set_timeout(self, seconds: _coconut.typing.Optional[float]) -> None:  #110 (line in Coconut source)
+        self.deadline = None if seconds is None else _time.monotonic() + seconds  # NOQA (a connection's state)  #111 (line in Coconut source)
+
+
+    def _once_ready(self, writing: bool, operation: _coconut.typing.Callable[[], _coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #113 (line in Coconut source)
+        """What the operation gives, waiting for the socket and trying again until it doesn't have to."""  #114 (line in Coconut source)
+        while True:  #115 (line in Coconut source)
+            try:  #116 (line in Coconut source)
+                return operation()  #117 (line in Coconut source)
+            except BlockingIOError:  #118 (line in Coconut source)
+                wait_for(self.sock, writing, self.deadline)  #119 (line in Coconut source)
 # (with TLS, which way it has to wait can be the opposite of what it's doing)
-            except _ssl.SSLWantReadError:  #120 (line in Coconut source)
-                wait_for(self.sock, False, self.deadline)  #121 (line in Coconut source)
-            except _ssl.SSLWantWriteError:  #122 (line in Coconut source)
-                wait_for(self.sock, True, self.deadline)  #123 (line in Coconut source)
+            except _ssl.SSLWantReadError:  #121 (line in Coconut source)
+                wait_for(self.sock, False, self.deadline)  #122 (line in Coconut source)
+            except _ssl.SSLWantWriteError:  #123 (line in Coconut source)
+                wait_for(self.sock, True, self.deadline)  #124 (line in Coconut source)
 
 
-    @_coconut_tco  #125 (line in Coconut source)
-    def receive_into(self, buffer: T.Any) -> int:  #125 (line in Coconut source)
-        return _coconut_tail_call_of(self._once_ready)(False, lambda: self.sock.recv_into(buffer))  #125 (line in Coconut source)
+    @_coconut_tco  #126 (line in Coconut source)
+    def receive_into(self, buffer: T.Any) -> int:  #126 (line in Coconut source)
+        return _coconut_tail_call_of(self._once_ready)(False, lambda: self.sock.recv_into(buffer))  #126 (line in Coconut source)
 
 
-    @_coconut_tco  #127 (line in Coconut source)
-    def _send_some(self, data: memoryview) -> int:  #127 (line in Coconut source)
-        return _coconut_tail_call_of(self._once_ready)(True, lambda: self.sock.send(data[:_CHUNK]))  #127 (line in Coconut source)
+    @_coconut_tco  #128 (line in Coconut source)
+    def _send_some(self, data: memoryview) -> int:  #128 (line in Coconut source)
+        return _coconut_tail_call_of(self._once_ready)(True, lambda: self.sock.send(data[:_CHUNK]))  #128 (line in Coconut source)
 
 
-    @_coconut_tco  #129 (line in Coconut source)
-    def handshake(self) -> None:  #129 (line in Coconut source)
-        return _coconut_tail_call_of(self._once_ready)(False, self.sock.do_handshake)  #129 (line in Coconut source)
+    @_coconut_tco  #130 (line in Coconut source)
+    def handshake(self) -> None:  #130 (line in Coconut source)
+        return _coconut_tail_call_of(self._once_ready)(False, self.sock.do_handshake)  #130 (line in Coconut source)
 
 
-    @_coconut_tco  #131 (line in Coconut source)
-    def _send_from(self, data: memoryview) -> None:  #131 (line in Coconut source)
-        while True:  #131 (line in Coconut source)
-            if data:  #131 (line in Coconut source)
-                _coconut_tre_method_0 = self._send_from  #131 (line in Coconut source)
-                try:  #131 (line in Coconut source)
-                    _coconut_tre_check_0 = _coconut_tre_method_0.__func__ is _coconut_recursive_func_0 and _coconut_tre_method_0.__self__ is self  # type: ignore[attr-defined, union-attr, unused-ignore]  #131 (line in Coconut source)
-                except (_coconut.NameError, _coconut.AttributeError):  #131 (line in Coconut source)
-                    _coconut_tre_check_0 = False  #131 (line in Coconut source)
-                if _coconut_tre_check_0:  #131 (line in Coconut source)
-                    (data,) = (data[self._send_some(data):],)  #131 (line in Coconut source)
-                    continue  #131 (line in Coconut source)
-                else:  #131 (line in Coconut source)
-                    return _coconut_tail_call_of(_coconut_tre_method_0)(data[self._send_some(data):])  #131 (line in Coconut source)
-            return None  #131 (line in Coconut source)
-            return None  #131 (line in Coconut source)
+    @_coconut_tco  #132 (line in Coconut source)
+    def _send_from(self, data: memoryview) -> None:  #132 (line in Coconut source)
+        while True:  #132 (line in Coconut source)
+            if data:  #132 (line in Coconut source)
+                _coconut_tre_method_0 = self._send_from  #132 (line in Coconut source)
+                try:  #132 (line in Coconut source)
+                    _coconut_tre_check_0 = _coconut_tre_method_0.__func__ is _coconut_recursive_func_0 and _coconut_tre_method_0.__self__ is self  # type: ignore[attr-defined, union-attr, unused-ignore]  #132 (line in Coconut source)
+                except (_coconut.NameError, _coconut.AttributeError):  #132 (line in Coconut source)
+                    _coconut_tre_check_0 = False  #132 (line in Coconut source)
+                if _coconut_tre_check_0:  #132 (line in Coconut source)
+                    (data,) = (data[self._send_some(data):],)  #132 (line in Coconut source)
+                    continue  #132 (line in Coconut source)
+                else:  #132 (line in Coconut source)
+                    return _coconut_tail_call_of(_coconut_tre_method_0)(data[self._send_some(data):])  #132 (line in Coconut source)
+            return None  #132 (line in Coconut source)
+            return None  #132 (line in Coconut source)
 
-    global _coconut_recursive_func_0  #131 (line in Coconut source)
-    _coconut_recursive_func_0 = _send_from  #131 (line in Coconut source)
-
-
-    @_coconut_tco  #133 (line in Coconut source)
-    def send(self, data: bytes) -> None:  #133 (line in Coconut source)
-        return _coconut_tail_call_of(self._send_from)(memoryview(data))  #133 (line in Coconut source)
+    global _coconut_recursive_func_0  #132 (line in Coconut source)
+    _coconut_recursive_func_0 = _send_from  #132 (line in Coconut source)
 
 
-    @_coconut_tco  #135 (line in Coconut source)
-    def is_stale(self) -> bool:  #135 (line in Coconut source)
-        """Whether an idle connection was closed by the other side, which is something to read, as is anything unexpected."""  #136 (line in Coconut source)
-        if TYPE_CHECKING:  #137 (line in Coconut source)
-            return self.reader.raw.tell() > self.reader.tell() or _is_ready(self.sock, False, 0)  #137 (line in Coconut source)
-        else:  #137 (line in Coconut source)
-            _coconut_tail_operand_0 = self.reader.raw.tell() > self.reader.tell()  #137 (line in Coconut source)
-            if _coconut_tail_operand_0:  #137 (line in Coconut source)
-                return _coconut_tail_operand_0  #137 (line in Coconut source)
-            return _coconut_tail_call_of(_is_ready)(self.sock, False, 0)  #137 (line in Coconut source)
+    @_coconut_tco  #134 (line in Coconut source)
+    def send(self, data: bytes) -> None:  #134 (line in Coconut source)
+        return _coconut_tail_call_of(self._send_from)(memoryview(data))  #134 (line in Coconut source)
+
+
+    @_coconut_tco  #136 (line in Coconut source)
+    def is_stale(self) -> bool:  #136 (line in Coconut source)
+        """Whether an idle connection was closed by the other side, which is something to read, as is anything unexpected."""  #137 (line in Coconut source)
+        if TYPE_CHECKING:  #138 (line in Coconut source)
+            return self.reader.raw.tell() > self.reader.tell() or _is_ready(self.sock, False, 0)  #138 (line in Coconut source)
+        else:  #138 (line in Coconut source)
+            _coconut_tail_operand_0 = self.reader.raw.tell() > self.reader.tell()  #138 (line in Coconut source)
+            if _coconut_tail_operand_0:  #138 (line in Coconut source)
+                return _coconut_tail_operand_0  #138 (line in Coconut source)
+            return _coconut_tail_call_of(_is_ready)(self.sock, False, 0)  #138 (line in Coconut source)
 
 
 
-    def close(self) -> None:  #139 (line in Coconut source)
-        try:  #140 (line in Coconut source)
+    def close(self) -> None:  #140 (line in Coconut source)
+        try:  #141 (line in Coconut source)
 # (which tells the other side at once, even if something else still has the socket)
-            self.sock.shutdown(_socket.SHUT_RDWR)  #142 (line in Coconut source)
-        except (OSError, ValueError):  #143 (line in Coconut source)
-            pass  #144 (line in Coconut source)
-        self.sock.close()  #145 (line in Coconut source)
+            self.sock.shutdown(_socket.SHUT_RDWR)  #143 (line in Coconut source)
+        except (OSError, ValueError):  #144 (line in Coconut source)
+            pass  #145 (line in Coconut source)
+        self.sock.close()  #146 (line in Coconut source)
 
 
-    def finish(self) -> None:  #147 (line in Coconut source)
+    def finish(self) -> None:  #148 (line in Coconut source)
         """
         Close it once the other side has read everything that's been sent,
         or in a second. (Closing a socket that has something left to read
         makes the other side lose what it hasn't read yet.)
-        """  #152 (line in Coconut source)
-        try:  #153 (line in Coconut source)
-            self.sock.shutdown(_socket.SHUT_WR)  #154 (line in Coconut source)
-            self.set_timeout(1)  #155 (line in Coconut source)
-            (consume)(_coconut_iter_getitem((until_closed(self)), (_coconut.slice(None, 64))))  #156 (line in Coconut source)
-        except (OSError, ValueError):  #157 (line in Coconut source)
-            pass  #158 (line in Coconut source)
-        self.close()  #159 (line in Coconut source)
+        """  #153 (line in Coconut source)
+        try:  #154 (line in Coconut source)
+            self.sock.shutdown(_socket.SHUT_WR)  #155 (line in Coconut source)
+            self.set_timeout(1)  #156 (line in Coconut source)
+            (  #157 (line in Coconut source)
+                (consume)(  #160 (line in Coconut source)
+                _coconut_iter_getitem((until_closed(self)), (_coconut.slice(None, 64)))))  #158 (line in Coconut source)
+        except (OSError, ValueError):  #162 (line in Coconut source)
+            pass  #163 (line in Coconut source)
+        self.close()  #164 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #159 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #164 (line in Coconut source)
 
-def connect_tcp(host: str, port: int, seconds: _coconut.typing.Optional[float]) -> T.Any:  #162 (line in Coconut source)
-    """A socket that's connected, without waiting for more to send before sending small pieces."""  #163 (line in Coconut source)
-    sock = _socket.create_connection((host, port), seconds)  #164 (line in Coconut source)
-    sock.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)  #165 (line in Coconut source)
-    return sock  #166 (line in Coconut source)
+def connect_tcp(host: str, port: int, seconds: _coconut.typing.Optional[float]) -> T.Any:  #167 (line in Coconut source)
+    """A socket that's connected, without waiting for more to send before sending small pieces."""  #168 (line in Coconut source)
+    sock = _socket.create_connection((host, port), seconds)  #169 (line in Coconut source)
+    sock.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)  #170 (line in Coconut source)
+    return sock  #171 (line in Coconut source)
 
 
 # Headers:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect_tcp)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(connect_tcp)  #167 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #171 (line in Coconut source)
-    Headers: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[(_coconut.typing.Tuple[CI[bytes], bytes])]'  #171 (line in Coconut source)
-else:  #171 (line in Coconut source)
-    Headers = _coconut_type_alias('Headers', '_coconut.typing.Sequence[(_coconut.typing.Tuple[CI[bytes], bytes])]', _coconut.globals())  #171 (line in Coconut source)
+if TYPE_CHECKING:  #176 (line in Coconut source)
+    Headers: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[(_coconut.typing.Tuple[CI[bytes], bytes])]'  #176 (line in Coconut source)
+else:  #176 (line in Coconut source)
+    Headers = _coconut_type_alias('Headers', '_coconut.typing.Sequence[(_coconut.typing.Tuple[CI[bytes], bytes])]', _coconut.globals())  #176 (line in Coconut source)
 
 
-_NAME = re.compile(br"[!#$%&'*+\-.^_`|~0-9A-Za-z]+")  #173 (line in Coconut source)
-_BAD_IN_VALUE = re.compile(br"[\r\n\0]")  #174 (line in Coconut source)
+_NAME = re.compile(br"[!#$%&'*+\-.^_`|~0-9A-Za-z]+")  #178 (line in Coconut source)
+_BAD_IN_VALUE = re.compile(br"[\r\n\0]")  #179 (line in Coconut source)
 
 
-def read_line(connection: Connection) -> bytes:  #177 (line in Coconut source)
-    """The next line, without its end; b"" is an empty line, and it's an error if there are no more."""  #178 (line in Coconut source)
-    line = connection.reader.readline(_MAX_LINE + 1)  #179 (line in Coconut source)
-    if not line:  #180 (line in Coconut source)
-        raise ClosedEarly()  #181 (line in Coconut source)
-    if not line.endswith(b"\n"):  #182 (line in Coconut source)
-        raise LineTooLong() if len(line) > _MAX_LINE else IncompleteHead()  #183 (line in Coconut source)
-    return line[:-2] if line.endswith(b"\r\n") else line[:-1]  #184 (line in Coconut source)
+def read_line(connection: Connection) -> bytes:  #182 (line in Coconut source)
+    """The next line, without its end; b"" is an empty line, and it's an error if there are no more."""  #183 (line in Coconut source)
+    line = connection.reader.readline(_MAX_LINE + 1)  #184 (line in Coconut source)
+    if not line:  #185 (line in Coconut source)
+        raise ClosedEarly()  #186 (line in Coconut source)
+    if not line.endswith(b"\n"):  #187 (line in Coconut source)
+        raise LineTooLong() if len(line) > _MAX_LINE else IncompleteHead()  #188 (line in Coconut source)
+    return line[:-2] if line.endswith(b"\r\n") else line[:-1]  #189 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_line)  #177 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_line)  #182 (line in Coconut source)
 
 
-def _parse_header(line: bytes) -> (_coconut.typing.Tuple[CI[bytes], bytes]):  #187 (line in Coconut source)
-    name, colon, value = line.partition(b":")  #188 (line in Coconut source)
+def _parse_header(line: bytes) -> (_coconut.typing.Tuple[CI[bytes], bytes]):  #192 (line in Coconut source)
+    name, colon, value = line.partition(b":")  #193 (line in Coconut source)
 # (a space before the colon, or before the name, isn't allowed, and some servers would read it differently)
-    if not colon or not _NAME.fullmatch(name) or _BAD_IN_VALUE.search(value):  #190 (line in Coconut source)
-        raise BadHeader(line)  #191 (line in Coconut source)
-    return (mk(name), value.strip(b" \t"))  #192 (line in Coconut source)
+    if not colon or not _NAME.fullmatch(name) or _BAD_IN_VALUE.search(value):  #195 (line in Coconut source)
+        raise BadHeader(line)  #196 (line in Coconut source)
+    return (mk(name), value.strip(b" \t"))  #197 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_header)  #187 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_header)  #192 (line in Coconut source)
 
 
-def read_headers(connection: Connection) -> Headers:  #195 (line in Coconut source)
-    """The headers, up to the empty line after them."""  #196 (line in Coconut source)
-    try:  #197 (line in Coconut source)
-        lines = (list)(_coconut_iter_getitem((iter(lambda: read_line(connection), b"")), (_coconut.slice(None, _MAX_HEADERS + 1))))  #198 (line in Coconut source)
-    except ClosedEarly:  #199 (line in Coconut source)
-        raise IncompleteHead() from None  #200 (line in Coconut source)
-    if len(lines) > _MAX_HEADERS:  #201 (line in Coconut source)
-        raise TooManyHeaders()  #202 (line in Coconut source)
-    return [_parse_header(line) for line in lines]  #203 (line in Coconut source)
+def read_headers(connection: Connection) -> Headers:  #200 (line in Coconut source)
+    """The headers, up to the empty line after them."""  #201 (line in Coconut source)
+    try:  #202 (line in Coconut source)
+        lines = (  #203 (line in Coconut source)
+            (list)(  #206 (line in Coconut source)
+            _coconut_iter_getitem((iter(lambda: read_line(connection), b"")), (_coconut.slice(None,  #204 (line in Coconut source)
+            _MAX_HEADERS + 1)))))  #205 (line in Coconut source)
+    except ClosedEarly:  #208 (line in Coconut source)
+        raise IncompleteHead() from None  #209 (line in Coconut source)
+    if len(lines) > _MAX_HEADERS:  #210 (line in Coconut source)
+        raise TooManyHeaders()  #211 (line in Coconut source)
+    return [_parse_header(line) for line in lines]  #212 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_headers)  #195 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_headers)  #200 (line in Coconut source)
 
 
-def render_headers(headers: Headers) -> bytes:  #206 (line in Coconut source)
-    """The headers as they're sent, with the empty line after them."""  #207 (line in Coconut source)
-    return b"".join((_render_header(name.original, value) for name, value in headers)) + b"\r\n"  #208 (line in Coconut source)
+def render_headers(headers: Headers) -> bytes:  #215 (line in Coconut source)
+    """The headers as they're sent, with the empty line after them."""  #216 (line in Coconut source)
+    return b"".join((_render_header(name.original, value) for name, value in headers)) + b"\r\n"  #217 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(render_headers)  #206 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(render_headers)  #215 (line in Coconut source)
 
 
-def _render_header(name: bytes, value: bytes) -> bytes:  #211 (line in Coconut source)
-    if not _NAME.fullmatch(name) or _BAD_IN_VALUE.search(value):  #212 (line in Coconut source)
+def _render_header(name: bytes, value: bytes) -> bytes:  #220 (line in Coconut source)
+    if not _NAME.fullmatch(name) or _BAD_IN_VALUE.search(value):  #221 (line in Coconut source)
 # (such as a line break, which would let whoever wrote the value add headers of their own)
-        raise BadHeader(name + b": " + value)  #214 (line in Coconut source)
-    return name + b": " + value + b"\r\n"  #215 (line in Coconut source)
+        raise BadHeader(name + b": " + value)  #223 (line in Coconut source)
+    return name + b": " + value + b"\r\n"  #224 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_header)  #211 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_render_header)  #220 (line in Coconut source)
 
 
-def header_values(name: bytes, headers: Headers) -> _coconut.typing.Sequence[bytes]:  #218 (line in Coconut source)
-    """Each value of a header."""  #219 (line in Coconut source)
-    _coconut_where_wanted_0 = mk(name)  #221 (line in Coconut source)
+def header_values(name: bytes, headers: Headers) -> _coconut.typing.Sequence[bytes]:  #227 (line in Coconut source)
+    """Each value of a header."""  #228 (line in Coconut source)
+    _coconut_where_wanted_0 = mk(name)  #230 (line in Coconut source)
 
 
-    return [value for other, value in headers if other == _coconut_where_wanted_0]  #220 (line in Coconut source)
+    return [value for other, value in headers if other == _coconut_where_wanted_0]  #229 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(header_values)  #218 (line in Coconut source)
-
-
-def header_tokens(name: bytes, headers: Headers) -> _coconut.typing.Sequence[bytes]:  #224 (line in Coconut source)
-    """The parts, in lower case, of a header that's a list, such as Connection."""  #225 (line in Coconut source)
-    return [token.strip().lower() for value in header_values(name, headers) for token in value.split(b",") if token.strip()]  #226 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(header_values)  #227 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(header_tokens)  #224 (line in Coconut source)
+def header_tokens(name: bytes, headers: Headers) -> _coconut.typing.Sequence[bytes]:  #233 (line in Coconut source)
+    """The parts, in lower case, of a header that's a list, such as Connection."""  #234 (line in Coconut source)
+    return [token.strip().lower() for value in header_values(name, headers) for token in value.split(b",") if token.strip()]  #235 (line in Coconut source)
 
 
-def content_length(headers: Headers) -> _coconut.typing.Optional[int]:  #229 (line in Coconut source)
-    """The Content-Length, if there's one."""  #230 (line in Coconut source)
-    lengths = frozenset(header_tokens(b"content-length", headers))  #231 (line in Coconut source)
-    if not lengths:  #232 (line in Coconut source)
-        return None  #233 (line in Coconut source)
-    if len(lengths) > 1 or not all((length.isdigit() for length in lengths)):  #234 (line in Coconut source)
-        raise BadHeader(b"Content-Length: " + b", ".join(sorted(lengths)))  #235 (line in Coconut source)
-    return int(max(lengths))  #236 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(header_tokens)  #233 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(content_length)  #229 (line in Coconut source)
+def content_length(headers: Headers) -> _coconut.typing.Optional[int]:  #238 (line in Coconut source)
+    """The Content-Length, if there's one."""  #239 (line in Coconut source)
+    lengths = frozenset(header_tokens(b"content-length", headers))  #240 (line in Coconut source)
+    if not lengths:  #241 (line in Coconut source)
+        return None  #242 (line in Coconut source)
+    if len(lengths) > 1 or not all((length.isdigit() for length in lengths)):  #243 (line in Coconut source)
+        raise BadHeader(b"Content-Length: " + b", ".join(sorted(lengths)))  #244 (line in Coconut source)
+    return int(max(lengths))  #245 (line in Coconut source)
 
 
-def is_chunked(headers: Headers) -> bool:  #239 (line in Coconut source)
-    return header_tokens(b"transfer-encoding", headers)[-1:] == [b"chunked",]  #239 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(content_length)  #238 (line in Coconut source)
+
+
+def is_chunked(headers: Headers) -> bool:  #248 (line in Coconut source)
+    return header_tokens(b"transfer-encoding", headers)[-1:] == [b"chunked",]  #248 (line in Coconut source)
 
 
 # Bodies, each an iterator over its pieces:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_chunked)  #239 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_chunked)  #248 (line in Coconut source)
 
 
-@_coconut_tco  #244 (line in Coconut source)
-def with_length(connection: Connection, size: int) -> _coconut.typing.Iterable[bytes]:  #244 (line in Coconut source)
-    """A body that's size long."""  #245 (line in Coconut source)
-    def _coconut_where_step_0(left: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, int])]:  #247 (line in Coconut source)
-        if not left:  #248 (line in Coconut source)
-            return None  #249 (line in Coconut source)
-        piece = connection.reader.read1(min(left, _CHUNK))  #250 (line in Coconut source)
-        if not piece:  #251 (line in Coconut source)
-            raise BodyTooShort(size, size - left)  #252 (line in Coconut source)
-        return (piece, left - len(piece))  #253 (line in Coconut source)
+@_coconut_tco  #254 (line in Coconut source)
+def with_length(connection: Connection, size: int) -> _coconut.typing.Iterable[bytes]:  #254 (line in Coconut source)
+    """A body that's size long."""  #255 (line in Coconut source)
+    def _coconut_where_step_0(left: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, int])]:  #257 (line in Coconut source)
+        if not left:  #258 (line in Coconut source)
+            return None  #259 (line in Coconut source)
+        piece = connection.reader.read1(min(left, _CHUNK))  #260 (line in Coconut source)
+        if not piece:  #261 (line in Coconut source)
+            raise BodyTooShort(size, size - left)  #262 (line in Coconut source)
+        return (piece, left - len(piece))  #263 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_step_0, None, {"int": lambda: int, "_coconut": lambda: _coconut, "bytes": lambda: bytes})  #247 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_step_0, None, {"int": lambda: int, "_coconut": lambda: _coconut, "bytes": lambda: bytes})  #257 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(unfold)(_coconut_where_step_0, size)  #246 (line in Coconut source)
+    return _coconut_tail_call_of(unfold)(_coconut_where_step_0, size)  #256 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_length)  #244 (line in Coconut source)
-
-
-def _chunk_size(connection: Connection) -> int:  #256 (line in Coconut source)
-    try:  #257 (line in Coconut source)
-        size = read_line(connection).partition(b";")[0].strip()  #258 (line in Coconut source)
-    except HttpError:  #259 (line in Coconut source)
-        raise BadChunk() from None  #260 (line in Coconut source)
-    if not re.fullmatch(br"[0-9A-Fa-f]{1,16}", size):  #261 (line in Coconut source)
-        raise BadChunk()  #262 (line in Coconut source)
-    return int(size, 16)  #263 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(with_length)  #254 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunk_size)  #256 (line in Coconut source)
+def _chunk_size(connection: Connection) -> int:  #266 (line in Coconut source)
+    try:  #267 (line in Coconut source)
+        size = read_line(connection).partition(b";")[0].strip()  #268 (line in Coconut source)
+    except HttpError:  #269 (line in Coconut source)
+        raise BadChunk() from None  #270 (line in Coconut source)
+    if not re.fullmatch(br"[0-9A-Fa-f]{1,16}", size):  #271 (line in Coconut source)
+        raise BadChunk()  #272 (line in Coconut source)
+    return int(size, 16)  #273 (line in Coconut source)
 
 
-def _next_chunk(connection: Connection, left: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, int])]:  #266 (line in Coconut source)
-    """Some of the chunk that has this much left (or of the next one, if that's nothing), and how much is left then."""  #267 (line in Coconut source)
-    size = left or _chunk_size(connection)  #268 (line in Coconut source)
-    if not size:  #269 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_chunk_size)  #266 (line in Coconut source)
+
+
+def _next_chunk(connection: Connection, left: int) -> _coconut.typing.Optional[(_coconut.typing.Tuple[bytes, int])]:  #276 (line in Coconut source)
+    """Some of the chunk that has this much left (or of the next one, if that's nothing), and how much is left then."""  #277 (line in Coconut source)
+    size = left or _chunk_size(connection)  #278 (line in Coconut source)
+    if not size:  #279 (line in Coconut source)
 # (the last chunk, with any more headers after it)
-        read_headers(connection)  #271 (line in Coconut source)
-        return None  #272 (line in Coconut source)
-    piece = connection.reader.read1(min(size, _CHUNK))  #273 (line in Coconut source)
-    if not piece or len(piece) == size and connection.reader.read(2) != b"\r\n":  #274 (line in Coconut source)
-        raise BadChunk()  #275 (line in Coconut source)
-    return (piece, size - len(piece))  #276 (line in Coconut source)
+        read_headers(connection)  #281 (line in Coconut source)
+        return None  #282 (line in Coconut source)
+    piece = connection.reader.read1(min(size, _CHUNK))  #283 (line in Coconut source)
+    if not piece or len(piece) == size and connection.reader.read(2) != b"\r\n":  #284 (line in Coconut source)
+        raise BadChunk()  #285 (line in Coconut source)
+    return (piece, size - len(piece))  #286 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_chunk)  #266 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_next_chunk)  #276 (line in Coconut source)
 
 
-@_coconut_tco  #279 (line in Coconut source)
-def in_chunks(connection: Connection) -> _coconut.typing.Iterable[bytes]:  #279 (line in Coconut source)
-    return _coconut_tail_call_of(unfold)(_coconut_partial(_next_chunk, connection), 0)  #279 (line in Coconut source)
+@_coconut_tco  #289 (line in Coconut source)
+def in_chunks(connection: Connection) -> _coconut.typing.Iterable[bytes]:  #289 (line in Coconut source)
+    return _coconut_tail_call_of(unfold)(_coconut_partial(_next_chunk, connection), 0)  #289 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(in_chunks)  #279 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(in_chunks)  #289 (line in Coconut source)
 
 
-def until_closed(connection: Connection) -> _coconut.typing.Iterable[bytes]:  #282 (line in Coconut source)
-    return iter(lambda: connection.reader.read1(_CHUNK), b"")  #282 (line in Coconut source)
+def until_closed(connection: Connection) -> _coconut.typing.Iterable[bytes]:  #292 (line in Coconut source)
+    return iter(lambda: connection.reader.read1(_CHUNK), b"")  #292 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(until_closed)  #282 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(until_closed)  #292 (line in Coconut source)
 
 
-def as_chunk(piece: bytes) -> bytes:  #285 (line in Coconut source)
-    return b"%x\r\n%b\r\n" % (len(piece), piece) if piece else b""  #285 (line in Coconut source)
+def as_chunk(piece: bytes) -> bytes:  #295 (line in Coconut source)
+    return b"%x\r\n%b\r\n" % (len(piece), piece) if piece else b""  #295 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(as_chunk)  #285 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(as_chunk)  #295 (line in Coconut source)
 
 
-LAST_CHUNK: bytes = b"0\r\n\r\n"  #288 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #288 (line in Coconut source)
+LAST_CHUNK: bytes = b"0\r\n\r\n"  #298 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #298 (line in Coconut source)

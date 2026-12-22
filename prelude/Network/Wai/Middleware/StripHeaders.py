@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6984bca
+# __coconut_hash__ = 0x6ef329a1
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/StripHeaders.coco by the Coconut compiler; edit that file rather than this one.
@@ -99,7 +99,9 @@ def stripHeaders(names: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Call
     """
     stripHeaders :: [ByteString] -> (Response -> Response)
     """  #12 (line in Coconut source)
-    _coconut_where_unwanted_0 = (list)((map)(_header_name, names))  #14 (line in Coconut source)
+    _coconut_where_unwanted_0 = (  #14 (line in Coconut source)
+        (list)(  #17 (line in Coconut source)
+        (map)(_header_name, names)))  #16 (line in Coconut source)
 
 
     return _coconut_lambda_partial(mapResponseHeaders, lambda headers: [header for header in headers if header[0] not in _coconut_where_unwanted_0])  #13 (line in Coconut source)
@@ -107,41 +109,41 @@ def stripHeaders(names: _coconut.typing.Iterable[T.Any]) -> _coconut.typing.Call
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeaders)  #9 (line in Coconut source)
 
 
-@_coconut_tco  #17 (line in Coconut source)
-def stripHeader(name: T.Any) -> _coconut.typing.Callable[[Response], Response]:  #17 (line in Coconut source)
+@_coconut_tco  #21 (line in Coconut source)
+def stripHeader(name: T.Any) -> _coconut.typing.Callable[[Response], Response]:  #21 (line in Coconut source)
     """
     stripHeader :: ByteString -> (Response -> Response)
-    """  #20 (line in Coconut source)
-    return _coconut_tail_call_of(stripHeaders)([name,])  #21 (line in Coconut source)
+    """  #24 (line in Coconut source)
+    return _coconut_tail_call_of(stripHeaders)([name,])  #25 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeader)  #17 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeader)  #21 (line in Coconut source)
 
 
-@_coconut_tco  #24 (line in Coconut source)
-def stripHeadersIf(names: _coconut.typing.Iterable[T.Any], pred: _coconut.typing.Callable[[Request], bool]) -> Middleware:  #24 (line in Coconut source)
+@_coconut_tco  #28 (line in Coconut source)
+def stripHeadersIf(names: _coconut.typing.Iterable[T.Any], pred: _coconut.typing.Callable[[Request], bool]) -> Middleware:  #28 (line in Coconut source)
     """
     stripHeadersIf :: [ByteString] -> (Request -> Bool) -> Middleware
-    """  #27 (line in Coconut source)
-    return _coconut_tail_call_of(ifRequest)(pred, modifyResponse(stripHeaders(names)))  #28 (line in Coconut source)
+    """  #31 (line in Coconut source)
+    return _coconut_tail_call_of(ifRequest)(pred, modifyResponse(stripHeaders(names)))  #32 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeadersIf)  #24 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeadersIf)  #28 (line in Coconut source)
 
 
-@_coconut_tco  #31 (line in Coconut source)
-def stripHeaderIf(name: T.Any, pred: _coconut.typing.Callable[[Request], bool]) -> Middleware:  #31 (line in Coconut source)
+@_coconut_tco  #35 (line in Coconut source)
+def stripHeaderIf(name: T.Any, pred: _coconut.typing.Callable[[Request], bool]) -> Middleware:  #35 (line in Coconut source)
     """
     stripHeaderIf :: ByteString -> (Request -> Bool) -> Middleware
-    """  #34 (line in Coconut source)
-    return _coconut_tail_call_of(stripHeadersIf)([name,], pred)  #35 (line in Coconut source)
+    """  #38 (line in Coconut source)
+    return _coconut_tail_call_of(stripHeadersIf)([name,], pred)  #39 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeaderIf)  #31 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(stripHeaderIf)  #35 (line in Coconut source)
 
 
-__all__ = [  #38 (line in Coconut source)
-    "stripHeaders",  #39 (line in Coconut source)
-    "stripHeader",  #40 (line in Coconut source)
-    "stripHeadersIf",  #41 (line in Coconut source)
-    "stripHeaderIf"]  #42 (line in Coconut source)
+__all__ = [  #42 (line in Coconut source)
+    "stripHeaders",  #43 (line in Coconut source)
+    "stripHeader",  #44 (line in Coconut source)
+    "stripHeadersIf",  #45 (line in Coconut source)
+    "stripHeaderIf"]  #46 (line in Coconut source)

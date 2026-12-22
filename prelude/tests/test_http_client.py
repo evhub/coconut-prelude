@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x41330a10
+# __coconut_hash__ = 0x96ab046d
 
 # Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../prelude-source/tests/test_http_client.coco by the Coconut compiler; edit that file rather than this one.
@@ -297,268 +297,306 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_app)  #63 (line in Coconut sou
 
 @_coconut_tco  #85 (line in Coconut source)
 def _cookie(req: T.Any) -> T.Any:  #85 (line in Coconut source)
-    return _coconut_tail_call_of(((lambda value: nothing if value is None else Just(value))))((dict(req.requestHeaders)).get(hCookie))  #85 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda value: nothing if value is None else Just(value))))((  #88 (line in Coconut source)
+        dict(req.requestHeaders))  #86 (line in Coconut source)
+        .get(hCookie))  #87 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_cookie)  #85 (line in Coconut source)
 
 
-_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #88 (line in Coconut source)
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #92 (line in Coconut source)
 
-@_coconut_tco  #88 (line in Coconut source)
-def _serving(func: _coconut.typing.Callable[[str], _coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #88 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(withApplication(IO.__pure__(_app), lambda port: IO(lambda: func("http://localhost:{_coconut_format_0}".format(_coconut_format_0=(port))))))  #88 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_serving)  #88 (line in Coconut source)
+@_coconut_tco  #92 (line in Coconut source)
+def _serving(func: _coconut.typing.Callable[[str], _coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #92 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(  #92 (line in Coconut source)
+        withApplication(IO.__pure__(_app), lambda port: IO(lambda: func("http://localhost:{_coconut_format_0}".format(_coconut_format_0=(port))))))  #93 (line in Coconut source)
 
 
-_manager: Manager = unIO(newManager(defaultManagerSettings))  #91 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #91 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_serving)  #92 (line in Coconut source)
 
 
-@_coconut_tco  #94 (line in Coconut source)
-def _get(url: str, change: _coconut.typing.Callable[[Request], Request]=ident) -> T.Any:  #94 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(httpLbs(change(parseRequest_(url)), _manager))  #94 (line in Coconut source)
+_manager: Manager = unIO(newManager(defaultManagerSettings))  #97 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #97 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get)  #94 (line in Coconut source)
+@_coconut_tco  #100 (line in Coconut source)
+def _get(url: str, change: _coconut.typing.Callable[[Request], Request]=ident) -> T.Any:  #100 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(httpLbs(change(parseRequest_(url)), _manager))  #100 (line in Coconut source)
 
 
-def test_requests() -> None:  #97 (line in Coconut source)
-    def check(url: str) -> None:  #98 (line in Coconut source)
-        assert _get(url + "/echo", _coconut_partial(urlEncodedBody, [(b"a", b"x y"), (b"b", b"&")])).responseBody == b"a=x%20y&b=%26"  #99 (line in Coconut source)
-        assert ((dict)(_get("POST " + url + "/echo").responseHeaders)).get(mk(b"X-Method")) == b"POST"  #100 (line in Coconut source)
-        assert _get(url + "/gzip").responseBody == b"unzipped"  #101 (line in Coconut source)
-        assert _get(url + "/query?a=b%20c").responseBody == b"?a=b%20c"  #102 (line in Coconut source)
-        assert _get(url + "/query", _coconut_partial(setQueryString, [(b"a", Just(b"b c")), (b"d", nothing)])).responseBody == b"?a=b%20c&d"  #103 (line in Coconut source)
-        assert _get(url + "/nope").responseStatus == status404  #104 (line in Coconut source)
-        assert _get(url + "/stream").responseBody.count(b",") == 1000  #105 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #98 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get)  #100 (line in Coconut source)
 
 
-    _serving(check)  #106 (line in Coconut source)
+def test_requests() -> None:  #103 (line in Coconut source)
+    def check(url: str) -> None:  #104 (line in Coconut source)
+        assert _get(url + "/echo", _coconut_partial(urlEncodedBody, [(b"a", b"x y"), (b"b", b"&")])).responseBody == b"a=x%20y&b=%26"  #105 (line in Coconut source)
+        assert ((dict)(_get("POST " + url + "/echo").responseHeaders)).get(mk(b"X-Method")) == b"POST"  #106 (line in Coconut source)
+        assert _get(url + "/gzip").responseBody == b"unzipped"  #107 (line in Coconut source)
+        assert _get(url + "/query?a=b%20c").responseBody == b"?a=b%20c"  #108 (line in Coconut source)
+        assert (  #109 (line in Coconut source)
+            _get(url + "/query", _coconut_partial(setQueryString, [(b"a", Just(b"b c")), (b"d", nothing)])).responseBody  #110 (line in Coconut source)
+            == b"?a=b%20c&d")  #111 (line in Coconut source)
+        assert _get(url + "/nope").responseStatus == status404  #113 (line in Coconut source)
+        assert _get(url + "/stream").responseBody.count(b",") == 1000  #114 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #104 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_requests)  #97 (line in Coconut source)
+    _serving(check)  #116 (line in Coconut source)
 
 
-def test_redirects() -> None:  #109 (line in Coconut source)
-    def check(url: str) -> None:  #110 (line in Coconut source)
-        cookies = _get(url + "/redirect/3").responseBody.split(b";")  #111 (line in Coconut source)
-        assert sorted(cookies) == [b"seen1=1", b"seen2=1", b"seen3=1"]  #112 (line in Coconut source)
-        assert _get(url + "/redirect/3", ((lambda _coconut_obj: _coconut_obj._replace(redirectCount=0)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", redirectCount=0))).responseStatus == status302  #113 (line in Coconut source)
-        failure: T.Any = raised(lambda: _get(url + "/redirect/3", ((lambda _coconut_obj: _coconut_obj._replace(redirectCount=2)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", redirectCount=2))))  #114 (line in Coconut source)
-        assert (isinstance)(failure, HttpExceptionRequest) and (isinstance)(failure.content, TooManyRedirects)  #115 (line in Coconut source)
-        history = unIO(responseOpenHistory(parseRequest_(url + "/redirect/2"), _manager))  #116 (line in Coconut source)
-        assert [getUri(req).uriPath for req, _res in history.hrRedirects] == ["/redirect/2", "/redirect/1"]  #117 (line in Coconut source)
-        assert getUri(history.hrFinalRequest).uriPath == "/redirect/0"  #118 (line in Coconut source)
-        assert b"".join(unIO(brConsume(history.hrFinalResponse.responseBody))).count(b"seen") == 2  #119 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_requests)  #103 (line in Coconut source)
 
 
-    _serving(check)  #120 (line in Coconut source)
+def test_redirects() -> None:  #119 (line in Coconut source)
+    def check(url: str) -> None:  #120 (line in Coconut source)
+        cookies = _get(url + "/redirect/3").responseBody.split(b";")  #121 (line in Coconut source)
+        assert sorted(cookies) == [b"seen1=1", b"seen2=1", b"seen3=1"]  #122 (line in Coconut source)
+        assert _get(url + "/redirect/3", ((lambda _coconut_obj: _coconut_obj._replace(redirectCount=0)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", redirectCount=0))).responseStatus == status302  #123 (line in Coconut source)
+        failure: T.Any = raised(lambda: _get(url + "/redirect/3", ((lambda _coconut_obj: _coconut_obj._replace(redirectCount=2)) if TYPE_CHECKING else _coconut.operator.methodcaller("_replace", redirectCount=2))))  #124 (line in Coconut source)
+        assert (isinstance)(failure, HttpExceptionRequest) and (isinstance)(failure.content, TooManyRedirects)  #125 (line in Coconut source)
+        history = unIO(responseOpenHistory(parseRequest_(url + "/redirect/2"), _manager))  #126 (line in Coconut source)
+        assert [getUri(req).uriPath for req, _res in history.hrRedirects] == ["/redirect/2", "/redirect/1"]  #127 (line in Coconut source)
+        assert getUri(history.hrFinalRequest).uriPath == "/redirect/0"  #128 (line in Coconut source)
+        assert b"".join(unIO(brConsume(history.hrFinalResponse.responseBody))).count(b"seen") == 2  #129 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #120 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_redirects)  #109 (line in Coconut source)
+    _serving(check)  #131 (line in Coconut source)
 
 
-def _content(func: _coconut.typing.Callable[[], T.Any]) -> T.Any:  #123 (line in Coconut source)
-    failure: T.Any = raised(func)  #124 (line in Coconut source)
-    assert (isinstance)(failure, HttpExceptionRequest)  #125 (line in Coconut source)
-    return failure.content  #126 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_redirects)  #119 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_content)  #123 (line in Coconut source)
+def _content(func: _coconut.typing.Callable[[], T.Any]) -> T.Any:  #134 (line in Coconut source)
+    failure: T.Any = raised(func)  #135 (line in Coconut source)
+    assert (isinstance)(failure, HttpExceptionRequest)  #136 (line in Coconut source)
+    return failure.content  #137 (line in Coconut source)
 
 
-def test_failures() -> None:  #129 (line in Coconut source)
-    def check(url: str) -> None:  #130 (line in Coconut source)
-        assert (isinstance)(_content(lambda: _get(url + "/slow", _coconut.operator.methodcaller("_replace", responseTimeout=responseTimeoutMicro(50000)))), ResponseTimeoutException)  #131 (line in Coconut source)
-        failure = _content(lambda: unIO((bind)(parseUrlThrow(url + "/nope"), _coconut_complex_partial(httpLbs, {1: _manager}, 2, ()))))  #132 (line in Coconut source)
-        assert (isinstance)(failure, StatusCodeException) and b"missing" in failure  #133 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #130 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_content)  #134 (line in Coconut source)
 
 
-    _serving(check)  #134 (line in Coconut source)
-    assert (isinstance)(_content(lambda: _get("http://localhost:1/")), ConnectionFailure)  #135 (line in Coconut source)
-    assert (isinstance)(raised(lambda: parseRequest_("ftp://a")), InvalidUrlException)  #136 (line in Coconut source)
+def test_failures() -> None:  #140 (line in Coconut source)
+    def check(url: str) -> None:  #141 (line in Coconut source)
+        assert (  #142 (line in Coconut source)
+            (isinstance)(  #144 (line in Coconut source)
+            _content(lambda: _get(url + "/slow", _coconut.operator.methodcaller("_replace", responseTimeout=responseTimeoutMicro(50000)))),  #143 (line in Coconut source)
+            ResponseTimeoutException))  #144 (line in Coconut source)
+        failure = _content(lambda: unIO((bind)(parseUrlThrow(url + "/nope"), _coconut_complex_partial(httpLbs, {1: _manager}, 2, ()))))  #146 (line in Coconut source)
+        assert (isinstance)(failure, StatusCodeException) and b"missing" in failure  #147 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #141 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failures)  #129 (line in Coconut source)
+    _serving(check)  #149 (line in Coconut source)
+    assert (isinstance)(_content(lambda: _get("http://localhost:1/")), ConnectionFailure)  #150 (line in Coconut source)
+    assert (isinstance)(raised(lambda: parseRequest_("ftp://a")), InvalidUrlException)  #151 (line in Coconut source)
 
 
-def test_streaming(tmp_path: T.Any) -> None:  #139 (line in Coconut source)
-    path = tmp_path / "sent"  #140 (line in Coconut source)
-    path.write_bytes(b"0123456789" * 10000)  #141 (line in Coconut source)
-    def check(url: str) -> None:  #142 (line in Coconut source)
-        pieces = unIO(withResponse(parseRequest_(url + "/stream"), _manager, lambda res: brConsume(res.responseBody)))  #143 (line in Coconut source)
-        assert b"".join(pieces).endswith(b"998,999,")  #144 (line in Coconut source)
-        first = unIO(withResponse(parseRequest_(url + "/stream"), _manager, lambda res: brRead(res.responseBody)))  #145 (line in Coconut source)
-        assert first.startswith(b"0,")  #146 (line in Coconut source)
-        sent = _get(url + "/echo", _coconut.operator.methodcaller("_replace", requestBody=unIO(streamFile(str(path)))))  #147 (line in Coconut source)
-        assert sent.responseBody == path.read_bytes()  #148 (line in Coconut source)
-        both = (_coconut_op_U3c_U3e)(RequestBodyBS(b"a"), RequestBodyBS(b"b"))  #149 (line in Coconut source)
-        assert _get(url + "/echo", _coconut.operator.methodcaller("_replace", requestBody=both)).responseBody == b"ab"  #150 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #142 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_failures)  #140 (line in Coconut source)
 
 
-    _serving(check)  #151 (line in Coconut source)
+def test_streaming(tmp_path: T.Any) -> None:  #154 (line in Coconut source)
+    path = tmp_path / "sent"  #155 (line in Coconut source)
+    path.write_bytes(b"0123456789" * 10000)  #156 (line in Coconut source)
+
+    def check(url: str) -> None:  #158 (line in Coconut source)
+        pieces = unIO(withResponse(parseRequest_(url + "/stream"), _manager, lambda res: brConsume(res.responseBody)))  #159 (line in Coconut source)
+        assert b"".join(pieces).endswith(b"998,999,")  #160 (line in Coconut source)
+        first = unIO(withResponse(parseRequest_(url + "/stream"), _manager, lambda res: brRead(res.responseBody)))  #161 (line in Coconut source)
+        assert first.startswith(b"0,")  #162 (line in Coconut source)
+        sent = _get(url + "/echo", _coconut.operator.methodcaller("_replace", requestBody=unIO(streamFile(str(path)))))  #163 (line in Coconut source)
+        assert sent.responseBody == path.read_bytes()  #164 (line in Coconut source)
+        both = (_coconut_op_U3c_U3e)(RequestBodyBS(b"a"), RequestBodyBS(b"b"))  #165 (line in Coconut source)
+        assert _get(url + "/echo", _coconut.operator.methodcaller("_replace", requestBody=both)).responseBody == b"ab"  #166 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #158 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_streaming)  #139 (line in Coconut source)
+    _serving(check)  #168 (line in Coconut source)
 
 
-def test_multipart(tmp_path: T.Any) -> None:  #154 (line in Coconut source)
-    path = tmp_path / 'a"b.txt'  #155 (line in Coconut source)
-    path.write_bytes(b"file")  #156 (line in Coconut source)
-    parts = [  #157 (line in Coconut source)
-        partBS("a", b"1"),  #158 (line in Coconut source)
-        addPartHeaders(partFile("f", str(path)), [("X-A", "b"),]),  #159 (line in Coconut source)
-        partFileSource("g", str(path)),  #160 (line in Coconut source)
-        partFileRequestBody("h", "h.png", RequestBodyBS(b"png"))]  #161 (line in Coconut source)
-    expected = b"\r\n".join([  #163 (line in Coconut source)
-        b"--XX", b'Content-Disposition: form-data; name="a"', b"", b"1", b"--XX",  #164 (line in Coconut source)
-        b'Content-Disposition: form-data; name="f"; filename="a%22b.txt"', b"Content-Type: text/plain", b"X-A: b", b"", b"file", b"--XX",  #165 (line in Coconut source)
-        b'Content-Disposition: form-data; name="g"; filename="a%22b.txt"', b"Content-Type: text/plain", b"", b"file", b"--XX",  #166 (line in Coconut source)
-        b'Content-Disposition: form-data; name="h"; filename="h.png"', b"Content-Type: image/png", b"", b"png", b"--XX--", b""])  #167 (line in Coconut source)
-    def check(url: str) -> None:  #169 (line in Coconut source)
-        @_coconut_tco  #170 (line in Coconut source)
-        def send(sent: T.Any) -> T.Any:  #170 (line in Coconut source)
-            return _coconut_tail_call_of(unIO)((bind)(formDataBodyWithBoundary(b"XX", sent, parseRequest_(url + "/echo")), _coconut_complex_partial(httpLbs, {1: _manager}, 2, ())))  #170 (line in Coconut source)
-
-        if not TYPE_CHECKING: _coconut_lazy_annotate_def(send, None, {"T": lambda: T})  #170 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_streaming)  #154 (line in Coconut source)
 
 
-        res = send(parts)  #171 (line in Coconut source)
-        assert res.responseBody == expected, _coconut_assert_msg('res.responseBody == expected', 'res.responseBody', res.responseBody, 'expected', expected)  #172 (line in Coconut source)
-        assert dict(res.responseHeaders)[mk(b"X-Length")] == b"KnownLength %d" % len(expected)  #173 (line in Coconut source)
+def test_multipart(tmp_path: T.Any) -> None:  #171 (line in Coconut source)
+    path = tmp_path / 'a"b.txt'  #172 (line in Coconut source)
+    path.write_bytes(b"file")  #173 (line in Coconut source)
+    parts = [  #174 (line in Coconut source)
+        partBS("a", b"1"),  #175 (line in Coconut source)
+        addPartHeaders(partFile("f", str(path)), [("X-A", "b"),]),  #176 (line in Coconut source)
+        partFileSource("g", str(path)),  #177 (line in Coconut source)
+        partFileRequestBody("h", "h.png", RequestBodyBS(b"png"))]  #178 (line in Coconut source)
+    expected = b"\r\n".join([  #180 (line in Coconut source)
+        b"--XX", b'Content-Disposition: form-data; name="a"', b"", b"1", b"--XX",  #181 (line in Coconut source)
+        b'Content-Disposition: form-data; name="f"; filename="a%22b.txt"',  #182 (line in Coconut source)
+        b"Content-Type: text/plain",  #183 (line in Coconut source)
+        b"X-A: b",  #184 (line in Coconut source)
+        b"",  #185 (line in Coconut source)
+        b"file",  #186 (line in Coconut source)
+        b"--XX",  #187 (line in Coconut source)
+        b'Content-Disposition: form-data; name="g"; filename="a%22b.txt"',  #188 (line in Coconut source)
+        b"Content-Type: text/plain",  #189 (line in Coconut source)
+        b"",  #190 (line in Coconut source)
+        b"file",  #191 (line in Coconut source)
+        b"--XX",  #192 (line in Coconut source)
+        b'Content-Disposition: form-data; name="h"; filename="h.png"',  #193 (line in Coconut source)
+        b"Content-Type: image/png",  #194 (line in Coconut source)
+        b"",  #195 (line in Coconut source)
+        b"png",  #196 (line in Coconut source)
+        b"--XX--",  #197 (line in Coconut source)
+        b""])  #198 (line in Coconut source)
+
+    def check(url: str) -> None:  #201 (line in Coconut source)
+        @_coconut_tco  #202 (line in Coconut source)
+        def send(sent: T.Any) -> T.Any:  #202 (line in Coconut source)
+            return _coconut_tail_call_of(unIO)(  #202 (line in Coconut source)
+                (bind)  #203 (line in Coconut source)
+                (  #202 (line in Coconut source)
+                formDataBodyWithBoundary(b"XX", sent, parseRequest_(url + "/echo")), _coconut_complex_partial(httpLbs, {1: _manager}, 2, ())))  #203 (line in Coconut source)
+
+        if not TYPE_CHECKING: _coconut_lazy_annotate_def(send, None, {"T": lambda: T})  #202 (line in Coconut source)
+
+
+        res = send(parts)  #205 (line in Coconut source)
+        assert res.responseBody == expected, _coconut_assert_msg('res.responseBody == expected', 'res.responseBody', res.responseBody, 'expected', expected)  #206 (line in Coconut source)
+        assert dict(res.responseHeaders)[mk(b"X-Length")] == b"KnownLength %d" % len(expected)  #207 (line in Coconut source)
 # (if any part's length isn't known, neither is that of all of it)
-        chunked = send([partFileSourceChunked("g", str(path)),])  #175 (line in Coconut source)
-        assert dict(chunked.responseHeaders)[mk(b"X-Length")] == b"ChunkedBody" and b"\r\n\r\nfile\r\n" in chunked.responseBody  #176 (line in Coconut source)
+        chunked = send([partFileSourceChunked("g", str(path)),])  #209 (line in Coconut source)
+        assert (  #210 (line in Coconut source)
+            dict(chunked.responseHeaders)[mk(b"X-Length")] == b"ChunkedBody"  #211 (line in Coconut source)
+            and b"\r\n\r\nfile\r\n" in chunked.responseBody)  #212 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #169 (line in Coconut source)
-
-
-    _serving(check)  #177 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_multipart)  #154 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #201 (line in Coconut source)
 
 
-def test_mime() -> None:  #180 (line in Coconut source)
-    assert [defaultMimeLookup(name) for name in ["a.html", "a.tar.gz", "a.PNG", "a", "a.b.js"]] == [  #181 (line in Coconut source)
-        b"text/html", b"application/x-tgz", b"image/png", b"application/octet-stream", defaultMimeLookup("a.js")]  #182 (line in Coconut source)
-    assert fileNameExtensions("foo.tar.gz") == ["tar.gz", "gz"]  #184 (line in Coconut source)
+    _serving(check)  #215 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_multipart)  #171 (line in Coconut source)
+
+
+def test_mime() -> None:  #218 (line in Coconut source)
+    assert [defaultMimeLookup(name) for name in ["a.html", "a.tar.gz", "a.PNG", "a", "a.b.js"]] == [  #219 (line in Coconut source)
+        b"text/html", b"application/x-tgz", b"image/png", b"application/octet-stream", defaultMimeLookup("a.js")]  #220 (line in Coconut source)
+    assert fileNameExtensions("foo.tar.gz") == ["tar.gz", "gz"]  #222 (line in Coconut source)
 
 
 # http-conduit:
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mime)  #180 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_mime)  #218 (line in Coconut source)
 
 
-class User(_coconut.typing.NamedTuple("User", [("name", 'str'), ("age", 'int')])):  #189 (line in Coconut source)
-    __slots__ = ()  #189 (line in Coconut source)
-    _coconut_is_data = True  #189 (line in Coconut source)
-    __match_args__ = ('name', 'age')  #189 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #189 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #189 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #189 (line in Coconut source)
-    __ne__ = _coconut.object.__ne__  #189 (line in Coconut source)
-    def __eq__(self, other):  #189 (line in Coconut source)
-        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #189 (line in Coconut source)
-    def __hash__(self):  #189 (line in Coconut source)
-        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #189 (line in Coconut source)
-    if not TYPE_CHECKING:  #189 (line in Coconut source)
-        name: str  #189 (line in Coconut source)
-        age: int  #189 (line in Coconut source)
-        _make = _coconut.classmethod(_coconut.data_fields_make)  #189 (line in Coconut source)
-        _replace = _coconut.data_fields_replace  #189 (line in Coconut source)
-        _asdict = _coconut.data_fields_asdict  #189 (line in Coconut source)
-        __repr__ = _coconut.data_fields_repr  #189 (line in Coconut source)
-        __replace__ = _coconut.data_copy_replace  #189 (line in Coconut source)
-        if _coconut.namedtuple_fields_use_overrides: (name, age,) = _coconut.data_field_getters(2)  #189 (line in Coconut source)
-        __reduce__ = _coconut_data_reduce  #189 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age'))  #189 (line in Coconut source)
+class User(_coconut.typing.NamedTuple("User", [("name", 'str'), ("age", 'int')])):  #227 (line in Coconut source)
+    __slots__ = ()  #227 (line in Coconut source)
+    _coconut_is_data = True  #227 (line in Coconut source)
+    __match_args__ = ('name', 'age')  #227 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #227 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #227 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #227 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #227 (line in Coconut source)
+    def __eq__(self, other):  #227 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #227 (line in Coconut source)
+    def __hash__(self):  #227 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #227 (line in Coconut source)
+    if not TYPE_CHECKING:  #227 (line in Coconut source)
+        name: str  #227 (line in Coconut source)
+        age: int  #227 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #227 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #227 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #227 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #227 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #227 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (name, age,) = _coconut.data_field_getters(2)  #227 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #227 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age'))  #227 (line in Coconut source)
 
 
-def test_simple() -> None:  #192 (line in Coconut source)
-    def check(url: str) -> None:  #193 (line in Coconut source)
-        get = lambda path, change=ident: unIO(Simple.httpLBS(change(parseRequest_(url + path))))  #194 (line in Coconut source)
-        assert Simple.getResponseStatusCode(get("/nope")) == 404  #195 (line in Coconut source)
-        assert Simple.getResponseBody(unIO(Simple.httpJSON(User, parseRequest_(url + "/json")))) == User("Ann", 3)  #196 (line in Coconut source)
-        assert (isinstance)(raised(lambda: unIO(Simple.httpJSON(int, parseRequest_(url + "/json")))), Simple.JSONConversionException)  #197 (line in Coconut source)
-        assert (isinstance)(raised(lambda: unIO(Simple.httpJSON(int, parseRequest_(url + "/notjson")))), Simple.JSONParseException)  #198 (line in Coconut source)
-        assert get("/echo", _coconut_partial(Simple.setRequestBodyJSON, User("Ann", 3))).responseBody == b'{"name":"Ann","age":3}'  #199 (line in Coconut source)
-        shown = get("/headers", _coconut_base_compose(_coconut_partial(Simple.setRequestHeader, "X-A", ["1", "2"]), (_coconut_partial(Simple.addRequestHeader, "X-B", "é"), 0, False)))  #200 (line in Coconut source)
-        assert [line for line in shown.responseBody.split(b"\n") if line.startswith(b"X-")] == [b"X-B: \xc3\xa9", b"X-A: 1", b"X-A: 2"]  #201 (line in Coconut source)
-        query = _coconut_base_compose(_coconut_partial(Simple.setRequestQueryString, [(b"a", Just(b"1")),]), (_coconut_partial(Simple.addToRequestQueryString, [(b"b", nothing),]), 0, False))  #202 (line in Coconut source)
-        assert get("/query", query).responseBody == b"?b&a=1"  #203 (line in Coconut source)
-        assert unIO(Simple.httpNoBody(parseRequest_(url + "/json"))).responseBody == ()  #204 (line in Coconut source)
-        sized = _coconut_partial(Simple.setRequestBodySource, 6, yieldMany([b"abc", b"", b"def"]))  #205 (line in Coconut source)
-        assert get("/echo", sized).responseBody == b"abcdef"  #206 (line in Coconut source)
-        assert unIO(Simple.httpSink(parseRequest_(url + "/stream"), const(sinkLazy))).count(b",") == 1000  #207 (line in Coconut source)
-        source = Simple.httpSource(parseRequest_(url + "/json"), Simple.getResponseBody)  #208 (line in Coconut source)
-        assert b"".join(unIO(runResourceT(runConduit((fuse)(source, sinkList))))) == b'{"name": "Ann", "age": 3}'  #209 (line in Coconut source)
+def test_simple() -> None:  #230 (line in Coconut source)
+    def check(url: str) -> None:  #231 (line in Coconut source)
+        get = lambda path, change=ident: unIO(Simple.httpLBS(change(parseRequest_(url + path))))  #232 (line in Coconut source)
+        assert Simple.getResponseStatusCode(get("/nope")) == 404  #233 (line in Coconut source)
+        assert Simple.getResponseBody(unIO(Simple.httpJSON(User, parseRequest_(url + "/json")))) == User("Ann", 3)  #234 (line in Coconut source)
+        assert (  #235 (line in Coconut source)
+            (isinstance)(  #237 (line in Coconut source)
+            raised(lambda: unIO(Simple.httpJSON(int, parseRequest_(url + "/json")))),  #236 (line in Coconut source)
+            Simple.JSONConversionException))  #237 (line in Coconut source)
+        assert (  #239 (line in Coconut source)
+            (isinstance)(  #241 (line in Coconut source)
+            raised(lambda: unIO(Simple.httpJSON(int, parseRequest_(url + "/notjson")))),  #240 (line in Coconut source)
+            Simple.JSONParseException))  #241 (line in Coconut source)
+        assert get("/echo", _coconut_partial(Simple.setRequestBodyJSON, User("Ann", 3))).responseBody == b'{"name":"Ann","age":3}'  #243 (line in Coconut source)
+        shown = get("/headers", _coconut_base_compose(_coconut_partial(Simple.setRequestHeader, "X-A", ["1", "2"]), (_coconut_partial(Simple.addRequestHeader, "X-B", "é"), 0, False)))  #244 (line in Coconut source)
+        assert [line for line in shown.responseBody.split(b"\n") if line.startswith(b"X-")] == [  #245 (line in Coconut source)
+            b"X-B: \xc3\xa9", b"X-A: 1", b"X-A: 2"]  #246 (line in Coconut source)
+        query = _coconut_base_compose(_coconut_partial(Simple.setRequestQueryString, [(b"a", Just(b"1")),]), (_coconut_partial(Simple.addToRequestQueryString,  #248 (line in Coconut source)
+            [(b"b", nothing),]), 0, False))  #249 (line in Coconut source)
+        assert get("/query", query).responseBody == b"?b&a=1"  #251 (line in Coconut source)
+        assert unIO(Simple.httpNoBody(parseRequest_(url + "/json"))).responseBody == ()  #252 (line in Coconut source)
+        sized = _coconut_partial(Simple.setRequestBodySource, 6, yieldMany([b"abc", b"", b"def"]))  #253 (line in Coconut source)
+        assert get("/echo", sized).responseBody == b"abcdef"  #254 (line in Coconut source)
+        assert unIO(Simple.httpSink(parseRequest_(url + "/stream"), const(sinkLazy))).count(b",") == 1000  #255 (line in Coconut source)
+        source = Simple.httpSource(parseRequest_(url + "/json"), Simple.getResponseBody)  #256 (line in Coconut source)
+        assert b"".join(unIO(runResourceT(runConduit((fuse)(source, sinkList))))) == b'{"name": "Ann", "age": 3}'  #257 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #193 (line in Coconut source)
-
-
-    _serving(check)  #210 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_simple)  #192 (line in Coconut source)
-
-
-def test_simple_requests() -> None:  #213 (line in Coconut source)
-    req = (  #214 (line in Coconut source)
-        (Simple.setRequestProxy)(Just(Proxy(b"localhost", 3128)),  #223 (line in Coconut source)
-        (Simple.setRequestBearerAuth)(b"token",  #222 (line in Coconut source)
-        (Simple.setRequestHeaders)([("A", "1"), ("B", "2")],  #221 (line in Coconut source)
-        (Simple.setRequestSecure)(True,  #220 (line in Coconut source)
-        (Simple.setRequestPath)("/d",  #219 (line in Coconut source)
-        (Simple.setRequestPort)(81,  #218 (line in Coconut source)
-        (Simple.setRequestHost)("example.org",  #217 (line in Coconut source)
-        (Simple.setRequestMethod)("PUT",  #216 (line in Coconut source)
-        parseRequest_("http://example.com/a?b=c"))))))))))  #215 (line in Coconut source)
-    assert show(getUri(req)) == "https://example.org:81/d?b=c"  #225 (line in Coconut source)
-    assert Simple.getRequestHeader("b", req) == [b"2",]  #226 (line in Coconut source)
-    assert Simple.getRequestHeader("Authorization", req) == [b"Bearer token",]  #227 (line in Coconut source)
-    assert Simple.getRequestQueryString(req) == [(b"b", Just(b"c")),]  #228 (line in Coconut source)
-    assert (req.method, req.proxy) == (b"PUT", Just(Proxy(b"localhost", 3128)))  #229 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #231 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_simple_requests)  #213 (line in Coconut source)
+    _serving(check)  #259 (line in Coconut source)
 
 
-def test_conduit() -> None:  #232 (line in Coconut source)
-    @do  #233 (line in Coconut source)
-    async def download(url: str) -> ResourceT[IO, T.Any]:  #234 (line in Coconut source)
-        res = await C.http(parseRequest_(url + "/stream"), _manager)  #235 (line in Coconut source)
-        return runConduit((fuse)(res.responseBody, Conduits.foldMap(_coconut_base_compose(len, (Sum, 0, False)))))  #236 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(download, None, {"str": lambda: str, "ResourceT": lambda: ResourceT, "IO": lambda: IO, "T": lambda: T})  #233 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_simple)  #230 (line in Coconut source)
 
 
-    def check(url: str) -> None:  #237 (line in Coconut source)
-        assert unIO(runResourceT(download(url))) == Sum(len("".join(("{_coconut_format_0},".format(_coconut_format_0=(n)) for n in range(1000)))))  #238 (line in Coconut source)
-        assert unIO(C.simpleHttp(url + "/json")).startswith(b"{")  #239 (line in Coconut source)
-        assert (isinstance)(_content(lambda: unIO(C.simpleHttp(url + "/error"))), StatusCodeException)  #240 (line in Coconut source)
-        chunked = C.requestBodySourceChunked(yieldMany([b"a", b"bc"]))  #241 (line in Coconut source)
-        assert _get(url + "/echo", _coconut.operator.methodcaller("_replace", requestBody=chunked)).responseBody == b"abc"  #242 (line in Coconut source)
+def test_simple_requests() -> None:  #262 (line in Coconut source)
+    req = (  #263 (line in Coconut source)
+        (Simple.setRequestProxy)(Just(Proxy(b"localhost", 3128)),  #272 (line in Coconut source)
+        (Simple.setRequestBearerAuth)(b"token",  #271 (line in Coconut source)
+        (Simple.setRequestHeaders)([("A", "1"), ("B", "2")],  #270 (line in Coconut source)
+        (Simple.setRequestSecure)(True,  #269 (line in Coconut source)
+        (Simple.setRequestPath)("/d",  #268 (line in Coconut source)
+        (Simple.setRequestPort)(81,  #267 (line in Coconut source)
+        (Simple.setRequestHost)("example.org",  #266 (line in Coconut source)
+        (Simple.setRequestMethod)("PUT",  #265 (line in Coconut source)
+        parseRequest_("http://example.com/a?b=c"))))))))))  #264 (line in Coconut source)
+    assert show(getUri(req)) == "https://example.org:81/d?b=c"  #274 (line in Coconut source)
+    assert Simple.getRequestHeader("b", req) == [b"2",]  #275 (line in Coconut source)
+    assert Simple.getRequestHeader("Authorization", req) == [b"Bearer token",]  #276 (line in Coconut source)
+    assert Simple.getRequestQueryString(req) == [(b"b", Just(b"c")),]  #277 (line in Coconut source)
+    assert (req.method, req.proxy) == (b"PUT", Just(Proxy(b"localhost", 3128)))  #278 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_simple_requests)  #262 (line in Coconut source)
+
+
+def test_conduit() -> None:  #281 (line in Coconut source)
+    @do  #282 (line in Coconut source)
+    async def download(url: str) -> ResourceT[IO, T.Any]:  #283 (line in Coconut source)
+        res = await C.http(parseRequest_(url + "/stream"), _manager)  #284 (line in Coconut source)
+        return runConduit((fuse)(res.responseBody, Conduits.foldMap(_coconut_base_compose(len, (Sum, 0, False)))))  #285 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(download, None, {"str": lambda: str, "ResourceT": lambda: ResourceT, "IO": lambda: IO, "T": lambda: T})  #282 (line in Coconut source)
+
+
+    def check(url: str) -> None:  #287 (line in Coconut source)
+        assert unIO(runResourceT(download(url))) == Sum(len("".join(("{_coconut_format_0},".format(_coconut_format_0=(n)) for n in range(1000)))))  #288 (line in Coconut source)
+        assert unIO(C.simpleHttp(url + "/json")).startswith(b"{")  #289 (line in Coconut source)
+        assert (isinstance)(_content(lambda: unIO(C.simpleHttp(url + "/error"))), StatusCodeException)  #290 (line in Coconut source)
+        chunked = C.requestBodySourceChunked(yieldMany([b"a", b"bc"]))  #291 (line in Coconut source)
+        assert _get(url + "/echo", _coconut.operator.methodcaller("_replace", requestBody=chunked)).responseBody == b"abc"  #292 (line in Coconut source)
 # what a source has allocated is freed once it's been sent
-        freed = unIO(newIORef(0))  #244 (line in Coconut source)
-        source = bracketP(IO.__pure__([b"x", b"y"]), lambda _: modifyIORef(freed, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), yieldMany)  #245 (line in Coconut source)
-        assert _get(url + "/echo", _coconut.operator.methodcaller("_replace", requestBody=C.requestBodySource(2, source))).responseBody == b"xy"  #246 (line in Coconut source)
-        assert unIO(readIORef(freed)) == 1  #247 (line in Coconut source)
+        freed = unIO(newIORef(0))  #294 (line in Coconut source)
+        source = bracketP(IO.__pure__([b"x", b"y"]), lambda _: modifyIORef(freed, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), yieldMany)  #295 (line in Coconut source)
+        assert _get(url + "/echo", _coconut.operator.methodcaller("_replace", requestBody=C.requestBodySource(2, source))).responseBody == b"xy"  #296 (line in Coconut source)
+        assert unIO(readIORef(freed)) == 1  #297 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #237 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(check, None, {"str": lambda: str})  #287 (line in Coconut source)
 
 
-    _serving(check)  #248 (line in Coconut source)
+    _serving(check)  #299 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_conduit)  #232 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_conduit)  #281 (line in Coconut source)

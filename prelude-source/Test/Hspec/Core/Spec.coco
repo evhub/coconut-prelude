@@ -164,7 +164,9 @@ case def _outcome:
         _QC.quickCheckWithResult(params.paramsQuickCheckArgs._replace(chatty=False), prop) |> fmap$(_quickcheck_status)
     case(params, arg, io `isinstance` IO) = io `bind` _outcome$(params, arg)
     # (another monad says how to run its actions)
-    case(params, arg, m `defines` "__evaluateExample__") = method(m, "__evaluateExample__")(arg) `bind` _outcome$(params, arg)
+    case(params, arg, m `defines` "__evaluateExample__") = method(m, "__evaluateExample__")(arg) `bind` _outcome$(
+        params, arg
+    )
     case(params, arg, xs `isinstance` list) = _all_of(params, arg, xs)
     case(params, arg, func if callable(func)) = IO(() => _apply(func, arg)) `bind` _outcome$(params, arg)
     case(_, _, _) = IO.__pure__(_success)
