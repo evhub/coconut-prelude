@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d2477a1
+# __coconut_hash__ = 0x3e8b513a
 
 # Compiled with Coconut version 3.4.0-post_dev11
 # This file was compiled from ../../../../prelude-source/Control/Monad/Cont/Class.coco by the Coconut compiler; edit that file rather than this one.
@@ -97,6 +97,8 @@ from prelude.base.instances import defines  #12 (line in Coconut source)
 from prelude.base.instances import method  #12 (line in Coconut source)
 from prelude.base.classes import fmap  #13 (line in Coconut source)
 from prelude.base.classes import pure  #13 (line in Coconut source)
+from prelude.base.classes import bind  #13 (line in Coconut source)
+from prelude.base.classes import lift  #13 (line in Coconut source)
 from prelude.base.classes import ByType  #13 (line in Coconut source)
 from prelude.base.classes import noInstance  #13 (line in Coconut source)
 from prelude.Control.Monad.Trans.Control import _lift_callCC  #14 (line in Coconut source)
@@ -295,4 +297,16 @@ label_: T.Any = fmap((((lambda _coconut_lambda_arg_0: ([(again(())) for [again, 
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #58 (line in Coconut source)
 
 
-__all__ = ["MonadCont", "callCC", "label", "label_"]  #61 (line in Coconut source)
+@_coconut_tco  #61 (line in Coconut source)
+def liftCallCC(call_cc: T.Any, func: _coconut.typing.Callable[[T.Any], T.Any]) -> T.Any:  #61 (line in Coconut source)
+    """
+    liftCallCC :: (MonadTrans t, Monad m) => CallCC m (t m a) b -> CallCC (t m) a b
+    -- callCC for a transformer that only has lift, given the inner monad's
+    """  #65 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(lift(call_cc(lambda escape: pure(func(lambda a: lift(escape(pure(a))))))), (lambda m: m))  #66 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(liftCallCC)  #61 (line in Coconut source)
+
+
+__all__ = ["MonadCont", "callCC", "label", "label_", "liftCallCC"]  #69 (line in Coconut source)

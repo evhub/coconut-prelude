@@ -58,12 +58,12 @@ def _labelled(x: T.Any, escape: T.Any -> T.Any) -> T.Any:
 label_: T.Any = fmap((def ((again, _)) => again(())), label(()))
 
 
-def liftCallCC(call: T.Any, func: T.Any -> T.Any) -> T.Any =
+def liftCallCC(call_cc: T.Any, func: T.Any -> T.Any) -> T.Any =
     """
     liftCallCC :: (MonadTrans t, Monad m) => CallCC m (t m a) b -> CallCC (t m) a b
     -- callCC for a transformer that only has lift, given the inner monad's
     """
-    lift(call(escape => pure(func(a => lift(escape(pure(a))))))) `bind` (m => m)
+    lift(call_cc(escape => pure(func(a => lift(escape(pure(a))))))) `bind` (m => m)
 
 
 __all__ = [
