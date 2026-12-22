@@ -1,0 +1,23 @@
+"""Network.Wai.Middleware.HealthCheckEndpoint (from the wai-extra package)."""
+
+from prelude.Network.HTTP.Types.Status import status200
+from prelude.Network.Wai import Middleware, responseLBS
+
+
+def voidEndpoint(path: bytes) -> Middleware =
+    """
+    voidEndpoint :: ByteString -> Middleware
+    -- answers b"-" at this path
+    """
+    app => (req, respond) => respond(responseLBS(status200, [], b"-")) if req.rawPathInfo == path else app(req, respond)
+
+
+#: healthCheck :: Middleware
+#: -- voidEndpoint(b"/_healthz")
+healthCheck: Middleware = voidEndpoint(b"/_healthz")
+
+
+__all__ = [
+    "voidEndpoint",
+    "healthCheck",
+]

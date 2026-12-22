@@ -1,0 +1,469 @@
+"""
+Network.HTTP.Simple (from the http-conduit package): the easiest way to make
+an HTTP request.
+
+    res = httpLBS(parseRequest_("https://example.com")) |> unIO
+    getResponseStatusCode(res) == 200
+    getResponseBody(res)                    # bytes
+
+    # JSON (see Data.Aeson), as a type
+    data User(login: str, id: int)
+    user = parseRequest_("https://api.github.com/users/octocat")
+        |> setRequestHeader$("User-Agent", ["me"])
+        |> httpJSON$(User)
+        |> unIO
+        |> getResponseBody
+
+    # building a request
+    parseRequest_("POST http://httpbin.org/post")
+        |> setRequestQueryString$([(b"q", Just(b"1"))])
+        |> setRequestBodyJSON$({"name": "Ann"})
+        |> setRequestBasicAuth$("user", "password")
+
+They share one Manager, which keeps connections open for later requests.
+Where Haskell has a ByteString or a HeaderName, this also takes a str, as
+Haskell does with OverloadedStrings. The functions that make a request are in
+IO: in another monad, use liftIO(httpLBS(req)).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either
+from prelude.Control.Exception import bracket, throwIO
+from prelude.Control.Monad.IO.Unlift import withRunInIO
+from prelude.Data.Aeson import Error, Success, encode, fromJSON
+from prelude.Data.Conduit import ConduitT, Source, bracketP, fuse, runConduit
+from prelude.Network.HTTP.Client import (  # NOQA (re-exported)
+    HttpException,
+    HttpExceptionRequest,
+    InvalidUrlException,
+    Manager,
+    Proxy,
+    Request,
+    RequestBody,
+    RequestBodyBS,
+    RequestBodyIO,
+    RequestBodyLBS,
+    Response,
+    ResponseTimeout,
+    applyBasicAuth,
+    applyBearerAuth,
+    defaultRequest,
+    parseRequest,
+    parseRequest_,
+    parseUrlThrow,
+    responseClose,
+    responseOpen,
+    setQueryString,
+    setRequestCheckStatus,
+    setRequestIgnoreStatus,
+    streamFile,
+    urlEncodedBody,
+)
+import prelude.Network.HTTP.Client as _Client
+from prelude.Network.HTTP.Client.TLS import getGlobalManager
+from prelude.Network.HTTP.Conduit import bodyReaderSource, requestBodySource
+from prelude.Network.HTTP.Types.Header import (  # NOQA (re-exported)
+    Header,
+    HeaderName,
+    RequestHeaders,
+    ResponseHeaders,
+    _header_name,
+    _to_bytes,
+    _to_header,
+    hAccept,
+    hContentType,
+)
+from prelude.Network.HTTP.Types.Status import Status
+from prelude.Network.HTTP.Types.URI import Query, QueryItem, parseQuery, renderSimpleQuery  # NOQA (re-exported)
+import prelude.Data.Aeson as _Aeson
+
+
+type _Name = HeaderName | bytes | str
+
+
+# Performing requests:
+
+def httpBS(req: Request) -> IO[Response[bytes]] =
+    """
+    httpBS :: MonadIO m => Request -> m (Response ByteString)
+    """
+    getGlobalManager `bind` (manager => _Client.httpLbs(req, manager))
+
+
+httpLBS = httpBS
+httpLbs = httpBS
+
+
+def httpNoBody(req: Request) -> IO[Response[Unit]] =
+    """
+    httpNoBody :: MonadIO m => Request -> m (Response ())
+    """
+    getGlobalManager `bind` (manager => _Client.httpNoBody(req, manager))
+
+
+class JSONException(Exception):
+    """
+    data JSONException
+        = JSONParseException Request (Response ()) ParseError
+        | JSONConversionException Request (Response Value) String
+    -- a response that isn't JSON, or not JSON for the type that was wanted
+    """
+
+    def __init__(self, request: Request, response: Response[T.Any], reason: str) -> None:
+        super().__init__(request, response, reason)
+        self.request = request  # NOQA (an exception's fields)
+        self.response = response  # NOQA (an exception's fields)
+        self.reason = reason  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = self.reason
+
+
+class JSONParseException(JSONException):
+    """JSONParseException :: Request -> Response () -> ParseError -> JSONException"""
+
+
+class JSONConversionException(JSONException):
+    """JSONConversionException :: Request -> Response Value -> String -> JSONException"""
+
+
+def _from_json(tp: T.Any, req: Request, res: Response[bytes]) -> Either[JSONException, T.Any] = either(
+    reason => Left(JSONParseException(req, \fmap(const(()), res), reason)),
+    value => _converted(tp, value, req, \fmap(const(value), res)),
+    _Aeson.eitherDecode(_Aeson.Value, res.responseBody),
+)
+
+
+def _converted(tp: T.Any, value: _Aeson.Value, req: Request, res: Response[_Aeson.Value]) -> Either[JSONException, T.Any] =
+    match fromJSON(tp, value):
+        case Error(reason) = Left(JSONConversionException(req, res, reason))
+        case Success(x) = Right(x)
+
+
+def httpJSONEither(tp: T.Any, req: Request) -> IO[Response[Either[JSONException, T.Any]]] =
+    """
+    httpJSONEither :: (MonadIO m, FromJSON a) => Request -> m (Response (Either JSONException a))
+    -- takes the type to read, as decode does
+    """
+    \fmap(res => \fmap(const(_from_json(tp, accepting, res)), res), httpBS(accepting)) where:
+        accepting = addRequestHeader(hAccept, b"application/json", req)
+
+
+def httpJSON(tp: T.Any, req: Request) -> IO[Response[T.Any]] =
+    """
+    httpJSON :: (MonadIO m, FromJSON a) => Request -> m (Response a)
+    -- takes the type to read, and throws a JSONException if it isn't one
+    """
+    httpJSONEither(tp, req) `bind` (res => (
+        either(throwIO, x => IO.__pure__(\fmap(const(x), res)), res.responseBody)
+    ))
+
+
+def _with_source(res: Response[T.Any]) -> Response[Source[bytes]] = \fmap(bodyReaderSource, res)
+
+
+_open: Request -> IO[Response[T.Any]] = req => getGlobalManager `bind` (manager => responseOpen(req, manager))
+
+
+def withResponse(req: Request, use: Response[Source[bytes]] -> T.Any) -> T.Any =
+    """
+    withResponse :: (MonadUnliftIO m, MonadIO n) => Request -> (Response (ConduitM i ByteString n ()) -> m a) -> m a
+    -- with the body as a conduit
+    """
+    withRunInIO(run => bracket(_open(req), responseClose, _with_source ..> use ..> run))
+
+
+def httpSink(req: Request, sink: Response[Unit] -> ConduitT[bytes, T.Any, T.Any]) -> T.Any =
+    """
+    httpSink :: MonadUnliftIO m => Request -> (Response () -> ConduitM ByteString Void m a) -> m a
+    -- runs a conduit on the body, chosen by the rest of the response
+    """
+    withResponse(req, res => runConduit(res.responseBody `fuse` sink(\fmap(const(()), res))))
+
+
+def httpSource(req: Request, use: Response[Source[bytes]] -> ConduitT[T.Any, T.Any, T.Any]) -> ConduitT[T.Any, T.Any, T.Any] =
+    """
+    httpSource :: (MonadResource m, MonadIO n) =>
+        Request -> (Response (ConduitM i ByteString n ()) -> ConduitM i o m r) -> ConduitM i o m r
+    -- the response in a conduit, such as
+    --  httpSource(req, getResponseBody) .| ...
+    """
+    bracketP(_open(req), responseClose, _with_source ..> use)
+
+
+# Requests:
+
+#: parseRequestThrow :: MonadThrow m => String -> m Request
+#: -- for a request that throws unless the status is one of success
+parseRequestThrow = parseUrlThrow
+
+
+def parseRequestThrow_(url: str) -> Request =
+    """
+    parseRequestThrow_ :: String -> Request
+    """
+    url |> parseRequest_ |> setRequestCheckStatus
+
+
+def setRequestMethod(method: bytes | str, req: Request) -> Request =
+    """
+    setRequestMethod :: ByteString -> Request -> Request
+    """
+    req._replace(method=_to_bytes(method))
+
+
+def setRequestSecure(secure: bool, req: Request) -> Request =
+    """
+    setRequestSecure :: Bool -> Request -> Request
+    -- whether to use https (which doesn't change the port)
+    """
+    req._replace(secure=secure)
+
+
+def setRequestHost(host: bytes | str, req: Request) -> Request =
+    """
+    setRequestHost :: ByteString -> Request -> Request
+    """
+    req._replace(host=_to_bytes(host))
+
+
+def setRequestPort(port: int, req: Request) -> Request =
+    """
+    setRequestPort :: Int -> Request -> Request
+    """
+    req._replace(port=port)
+
+
+def setRequestPath(path: bytes | str, req: Request) -> Request =
+    """
+    setRequestPath :: ByteString -> Request -> Request
+    """
+    req._replace(path=_to_bytes(path))
+
+
+def _values(name: _Name, headers: Header[]) -> bytes[] =
+    [value for other, value in map(_to_header, headers) if other == wanted] where:
+        wanted = _header_name(name)
+
+
+def addRequestHeader(name: _Name, value: bytes | str, req: Request) -> Request =
+    """
+    addRequestHeader :: HeaderName -> ByteString -> Request -> Request
+    -- as well as any that it has already
+    """
+    req._replace(requestHeaders=[_to_header((name, value)), *req.requestHeaders])
+
+
+def getRequestHeader(name: _Name, req: Request) -> bytes[] =
+    """
+    getRequestHeader :: HeaderName -> Request -> [ByteString]
+    """
+    _values(name, req.requestHeaders)
+
+
+def setRequestHeader(name: _Name, values: (bytes | str)[], req: Request) -> Request =
+    """
+    setRequestHeader :: HeaderName -> [ByteString] -> Request -> Request
+    -- in place of any that it has already
+    """
+    req._replace(requestHeaders=[*others, *(_to_header((name, value)) for value in values)]) where:
+        others = [header for header in map(_to_header, req.requestHeaders) if header[0] != _header_name(name)]
+
+
+def setRequestHeaders(headers: (_Name; bytes | str)[], req: Request) -> Request =
+    """
+    setRequestHeaders :: RequestHeaders -> Request -> Request
+    -- in place of all of them
+    """
+    req._replace(requestHeaders=headers |> map$(_to_header) |> list)
+
+
+def getRequestQueryString(req: Request) -> Query =
+    """
+    getRequestQueryString :: Request -> Query
+    """
+    parseQuery(req.queryString)
+
+
+#: setRequestQueryString :: Query -> Request -> Request
+setRequestQueryString = setQueryString
+
+
+def addToRequestQueryString(query: Query, req: Request) -> Request =
+    """
+    addToRequestQueryString :: Query -> Request -> Request
+    -- before what's there already
+    """
+    setQueryString([*query, *getRequestQueryString(req)], req)
+
+
+def setRequestBody(body: RequestBody, req: Request) -> Request =
+    """
+    setRequestBody :: RequestBody -> Request -> Request
+    """
+    req._replace(requestBody=body)
+
+
+def setRequestBodyJSON(x: T.Any, req: Request) -> Request =
+    """
+    setRequestBodyJSON :: ToJSON a => a -> Request -> Request
+    -- (this doesn't change the method, which is probably GET, to POST)
+    """
+    req |> setRequestHeader$(hContentType, [b"application/json; charset=utf-8"]) |> setRequestBody$(RequestBodyLBS(encode(x)))
+
+
+def setRequestBodyLBS(contents: bytes, req: Request) -> Request =
+    """
+    setRequestBodyLBS :: ByteString -> Request -> Request
+    """
+    setRequestBody(RequestBodyLBS(contents), req)
+
+
+def setRequestBodySource(size: int, source: Source[bytes], req: Request) -> Request =
+    """
+    setRequestBodySource :: Int64 -> ConduitM () ByteString IO () -> Request -> Request
+    -- given how long it is
+    """
+    setRequestBody(requestBodySource(size, source), req)
+
+
+def setRequestBodyFile(path: str, req: Request) -> Request =
+    """
+    setRequestBodyFile :: FilePath -> Request -> Request
+    """
+    setRequestBody(RequestBodyIO(streamFile(path)), req)
+
+
+#: setRequestBodyURLEncoded :: [(ByteString, ByteString)] -> Request -> Request
+#: -- what's in a form, with the method set to POST
+setRequestBodyURLEncoded = urlEncodedBody
+
+#: setRequestBasicAuth :: ByteString -> ByteString -> Request -> Request
+setRequestBasicAuth = applyBasicAuth
+
+#: setRequestBearerAuth :: ByteString -> Request -> Request
+setRequestBearerAuth = applyBearerAuth
+
+
+def setRequestManager(manager: Manager, req: Request) -> Request =
+    """
+    setRequestManager :: Manager -> Request -> Request
+    -- instead of the one that they all share
+    """
+    req._replace(requestManagerOverride=Just(manager))
+
+
+def setRequestProxy(proxy: Maybe[Proxy], req: Request) -> Request =
+    """
+    setRequestProxy :: Maybe Proxy -> Request -> Request
+    """
+    req._replace(proxy=proxy)
+
+
+def setRequestResponseTimeout(timeout: ResponseTimeout, req: Request) -> Request =
+    """
+    setRequestResponseTimeout :: ResponseTimeout -> Request -> Request
+    -- such as responseTimeoutMicro(5 * 10**6), from Network.HTTP.Client
+    """
+    req._replace(responseTimeout=timeout)
+
+
+# Responses:
+
+def getResponseStatus(res: Response[T.Any]) -> Status =
+    """
+    getResponseStatus :: Response a -> Status
+    """
+    res.responseStatus
+
+
+def getResponseStatusCode(res: Response[T.Any]) -> int =
+    """
+    getResponseStatusCode :: Response a -> Int
+    """
+    res.responseStatus.statusCode
+
+
+def getResponseHeader(name: _Name, res: Response[T.Any]) -> bytes[] =
+    """
+    getResponseHeader :: HeaderName -> Response a -> [ByteString]
+    """
+    _values(name, res.responseHeaders)
+
+
+def getResponseHeaders(res: Response[T.Any]) -> ResponseHeaders =
+    """
+    getResponseHeaders :: Response a -> [(HeaderName, ByteString)]
+    """
+    res.responseHeaders
+
+
+def getResponseBody[A](res: Response[A]) -> A =
+    """
+    getResponseBody :: Response a -> a
+    """
+    res.responseBody
+
+
+__all__ = [
+    "HttpException",
+    "HttpExceptionRequest",
+    "InvalidUrlException",
+    "Proxy",
+    "Request",
+    "Response",
+    "defaultRequest",
+    "parseRequest",
+    "parseRequest_",
+    "setRequestCheckStatus",
+    "setRequestIgnoreStatus",
+    "Header",
+    "Query",
+    "QueryItem",
+    "RequestHeaders",
+    "ResponseHeaders",
+    "httpBS",
+    "httpLBS",
+    "httpLbs",
+    "httpNoBody",
+    "JSONException",
+    "JSONParseException",
+    "JSONConversionException",
+    "httpJSONEither",
+    "httpJSON",
+    "withResponse",
+    "httpSink",
+    "httpSource",
+    "parseRequestThrow",
+    "parseRequestThrow_",
+    "setRequestMethod",
+    "setRequestSecure",
+    "setRequestHost",
+    "setRequestPort",
+    "setRequestPath",
+    "addRequestHeader",
+    "getRequestHeader",
+    "setRequestHeader",
+    "setRequestHeaders",
+    "getRequestQueryString",
+    "setRequestQueryString",
+    "addToRequestQueryString",
+    "setRequestBody",
+    "setRequestBodyJSON",
+    "setRequestBodyLBS",
+    "setRequestBodySource",
+    "setRequestBodyFile",
+    "setRequestBodyURLEncoded",
+    "setRequestBasicAuth",
+    "setRequestBearerAuth",
+    "setRequestManager",
+    "setRequestProxy",
+    "setRequestResponseTimeout",
+    "getResponseStatus",
+    "getResponseStatusCode",
+    "getResponseHeader",
+    "getResponseHeaders",
+    "getResponseBody",
+]

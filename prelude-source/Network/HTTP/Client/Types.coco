@@ -1,0 +1,433 @@
+"""
+The types of the http-client package: requests, responses, cookies, and what
+can go wrong. Network.HTTP.Client exports them.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.io import IO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, nothing
+from prelude.Data.ByteString.Builder import Builder, toLazyByteString
+from prelude.Data.CaseInsensitive import foldCase
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Data.Time.Clock import UTCTime
+from prelude.Network.HTTP.Types.Header import HeaderName, RequestHeaders, ResponseHeaders, hAuthorization
+from prelude.Network.HTTP.Types.Status import Status
+from prelude.Network.HTTP.Types.Version import HttpVersion, http11
+
+
+# Bodies:
+
+#: type BodyReader = IO ByteString
+#: -- gives the next piece of a body, or b"" once there are no more
+type BodyReader = IO[bytes]
+#: type Popper = IO ByteString
+type Popper = IO[bytes]
+#: type NeedsPopper a = Popper -> IO a
+type NeedsPopper = Popper -> IO[T.Any]
+#: type GivesPopper a = NeedsPopper a -> IO a
+#: -- so that it can open something, and close it afterward
+type GivesPopper = NeedsPopper -> IO[T.Any]
+
+
+union RequestBody:
+    """
+    data RequestBody
+        = RequestBodyLBS ByteString
+        | RequestBodyBS ByteString
+        | RequestBodyBuilder Int Builder
+        | RequestBodyStream Int (GivesPopper ())
+        | RequestBodyStreamChunked (GivesPopper ())
+        | RequestBodyIO (IO RequestBody)
+    -- a Monoid; where there's an Int, it's how long the body is
+    """
+    data RequestBodyLBS(contents: bytes)
+    data RequestBodyBS(contents: bytes)
+    data RequestBodyBuilder(size: int, builder: Builder)
+    data RequestBodyStream(size: int, givesPopper: GivesPopper)
+    data RequestBodyStreamChunked(givesPopper: GivesPopper)
+    data RequestBodyIO(getBody: IO[RequestBody])
+
+    with:
+        def __mappend__(self, other: RequestBody) -> RequestBody =
+            match (_simplify(self), _simplify(other)):
+                case (Left(xs), Left(ys)) = RequestBodyBS(xs + ys)
+                case (xs, ys) = _in_order(_as_stream(xs), _as_stream(ys))
+
+        @staticmethod
+        def __mempty__() -> RequestBody = RequestBodyBS(b"")
+
+        @staticmethod
+        def __fromString__(s: str) -> RequestBody = RequestBodyBS(s.encode())
+
+
+type _Stream = (Maybe[int]; GivesPopper)
+
+
+case def _simplify:
+    """A body as its bytes, or as how long it is, if that's known, and its stream."""
+    type(body: RequestBody) -> Either[bytes, _Stream]
+    case(RequestBodyLBS(contents)) = Left(contents)
+    case(RequestBodyBS(contents)) = Left(contents)
+    case(RequestBodyBuilder(_, builder)) = builder |> toLazyByteString |> Left
+    case(RequestBodyStream(size, gives_popper)) = Right((Just(size), gives_popper))
+    case(RequestBodyStreamChunked(gives_popper)) = Right((nothing, gives_popper))
+    case(RequestBodyIO(get_body)) = Right((nothing, needs => get_body `bind` (body => _as_stream(_simplify(body))[1](needs))))
+
+
+def _one_piece(contents: bytes) -> GivesPopper =
+    needs => newIORef(contents) `bind` (ref => needs(readIORef(ref) `bind` (piece => writeIORef(ref, b"") `bind` ((_) => pure(piece)))))
+
+
+case def _as_stream:
+    type(body: Either[bytes, _Stream]) -> _Stream
+    case(Left(contents)) = (Just(len(contents)), _one_piece(contents))
+    case(Right(stream)) = stream
+
+
+case def _in_order:
+    """The body made of one stream, and then another."""
+    type(first: _Stream, second: _Stream) -> RequestBody
+    case((Just(m), xs), (Just(n), ys)) = RequestBodyStream(m + n, _both(xs, ys))
+    case((_, xs), (_, ys)) = RequestBodyStreamChunked(_both(xs, ys))
+
+
+def _both(xs: GivesPopper, ys: GivesPopper) -> GivesPopper =
+    needs => xs(first => ys(second => newIORef(False) `bind` (done => needs(_first_then(done, first, second)))))
+
+
+def _first_then(done: T.Any, first: Popper, second: Popper) -> Popper =
+    readIORef(done) `bind` (is_done => second if is_done else first `bind` (piece => (
+        IO.__pure__(piece) if piece else writeIORef(done, True) `bind` ((_) => second)
+    )))
+
+
+# Cookies:
+
+data Cookie(
+    cookie_name: bytes,
+    cookie_value: bytes,
+    cookie_expiry_time: UTCTime,
+    cookie_domain: bytes,
+    cookie_path: bytes,
+    cookie_creation_time: UTCTime,
+    cookie_last_access_time: UTCTime,
+    cookie_persistent: bool,
+    cookie_host_only: bool,
+    cookie_secure_only: bool,
+    cookie_http_only: bool,
+):
+    """
+    data Cookie = Cookie {cookie_name :: ByteString, cookie_value :: ByteString, cookie_expiry_time :: UTCTime, ...}
+    -- a cookie that's been received, which is sent to its domain (and, unless
+    --  it's cookie_host_only, the domains in that)
+    """
+    __record_syntax__ = True
+
+
+def equalCookie(x: Cookie, y: Cookie) -> bool =
+    """
+    equalCookie :: Cookie -> Cookie -> Bool
+    -- all of it
+    """
+    x == y
+
+
+def equivCookie(x: Cookie, y: Cookie) -> bool =
+    """
+    equivCookie :: Cookie -> Cookie -> Bool
+    -- whether one would replace the other: with the same name, domain, and path
+    """
+    _identity(x) == _identity(y)
+
+
+def _identity(cookie: Cookie) -> (bytes; bytes; bytes) = (
+    cookie.cookie_name, foldCase(cookie.cookie_domain), cookie.cookie_path
+)
+
+
+data CookieJar(expose: Cookie[] = []):
+    """
+    newtype CookieJar = CJ {expose :: [Cookie]}
+    -- a Monoid that keeps the newest of any that are equivCookie
+    """
+    __record_syntax__ = True
+
+    def __mappend__(self, other: CookieJar) -> CookieJar = CookieJar(list(newest)) where:
+        by_time = sorted((*self.expose, *other.expose), key=.cookie_creation_time)
+        newest = {_identity(cookie): cookie for cookie in by_time}.values()
+
+    @staticmethod
+    def __mempty__() -> CookieJar = CookieJar()
+
+
+# Requests:
+
+data Proxy(proxyHost: bytes, proxyPort: int):
+    """
+    data Proxy = Proxy {proxyHost :: ByteString, proxyPort :: Int}
+    """
+    __record_syntax__ = True
+
+
+union ResponseTimeout:
+    """
+    data ResponseTimeout = ResponseTimeoutMicro Int | ResponseTimeoutNone | ResponseTimeoutDefault
+    -- how long to wait for the start of a response
+    """
+    data ResponseTimeoutMicro(microseconds: int)
+    data ResponseTimeoutNone()
+    data ResponseTimeoutDefault()
+
+
+def browserDecompress(mime_type: bytes) -> bool =
+    """
+    browserDecompress :: ByteString -> Bool
+    -- what browsers do: a .tar.gz that's being downloaded stays compressed
+    """
+    mime_type != b"application/x-tar"
+
+
+def alwaysDecompress(_: bytes) -> bool =
+    """
+    alwaysDecompress :: ByteString -> Bool
+    """
+    True
+
+
+def _no_check(req: T.Any, res: T.Any) -> IO[Unit] = IO.__pure__(())
+
+
+data Request(
+    method: bytes = b"GET",
+    secure: bool = False,
+    host: bytes = b"localhost",
+    port: int = 80,
+    path: bytes = b"/",
+    queryString: bytes = b"",
+    requestHeaders: RequestHeaders = [],
+    requestBody: RequestBody = RequestBodyBS(b""),
+    proxy: Maybe[Proxy] = nothing,
+    rawBody: bool = False,
+    decompress: bytes -> bool = browserDecompress,
+    redirectCount: int = 10,
+    checkResponse: (T.Any, T.Any) -> IO[Unit] = _no_check,
+    responseTimeout: ResponseTimeout = ResponseTimeoutDefault(),
+    cookieJar: Maybe[CookieJar] = Just(CookieJar()),
+    requestVersion: HttpVersion = http11,
+    requestManagerOverride: Maybe[T.Any] = nothing,
+    shouldStripHeaderOnRedirect: HeaderName -> bool = const(False),
+    shouldStripHeaderOnRedirectIfOnDifferentHostOnly: bool = False,
+    redactHeaders: frozenset[HeaderName] = frozenset({hAuthorization}),
+):
+    """
+    data Request = Request {method :: Method, secure :: Bool, host :: ByteString, port :: Int, path :: ByteString, ...}
+    -- change one with req._replace(method=b"POST", ...), or the functions of
+    --  Network.HTTP.Simple. The Host, Content-Length, and Transfer-Encoding
+    --  headers are added when it's sent, as is Accept-Encoding: gzip
+    --  (whose responses are decompressed) unless there's one already.
+    """
+
+    def __show__(self) -> str =
+        # (as in Haskell, without the headers that are secrets)
+        "\n".join((
+            "Request {",
+            *(f"  {name:<20} = {show(value)}" for name, value in shown),
+            "}",
+            "",
+        )) where:
+            headers = [
+                (name, b"<REDACTED>" if name in self.redactHeaders else value) for name, value in self.requestHeaders
+            ]
+            shown = (
+                ("host", self.host),
+                ("port", self.port),
+                ("secure", self.secure),
+                ("requestHeaders", headers),
+                ("path", self.path),
+                ("queryString", self.queryString),
+                ("method", self.method),
+                ("proxy", self.proxy),
+                ("rawBody", self.rawBody),
+                ("redirectCount", self.redirectCount),
+                ("responseTimeout", self.responseTimeout),
+                ("requestVersion", self.requestVersion),
+            )
+
+    def __repr__(self) -> str = self.__show__()
+
+    @staticmethod
+    def __fromString__(url: str) -> Request =
+        from prelude.Network.HTTP.Client import parseRequest_
+        parseRequest_(url)
+
+
+# Responses:
+
+data ResponseClose(runResponseClose: IO[Unit]):
+    """
+    newtype ResponseClose = ResponseClose {runResponseClose :: IO ()}
+    """
+
+    def __show__(self) -> str = "ResponseClose"
+
+
+data Response[B](
+    responseStatus: Status,
+    responseVersion: HttpVersion,
+    responseHeaders: ResponseHeaders,
+    responseBody: B,
+    responseCookieJar: CookieJar,
+    responseOriginalRequest: Request,
+    responseEarlyHints: ResponseHeaders = [],
+    responseClose_: ResponseClose = ResponseClose(IO.__pure__(())),
+):
+    """
+    data Response body = Response {responseStatus :: Status, responseHeaders :: ResponseHeaders, responseBody :: body, ...}
+    -- a Functor, over the body
+    """
+    __record_syntax__ = True
+
+    def __fmap__[C](self, func: B -> C) -> Response[C] = self._replace(responseBody=func(self.responseBody))  # type: ignore
+
+    def __toList__(self) -> B[] = [self.responseBody]
+
+
+# What can go wrong:
+
+union HttpExceptionContent:
+    """
+    data HttpExceptionContent
+        = StatusCodeException (Response ()) ByteString
+        | TooManyRedirects [Response ByteString]
+        | OverlongHeaders
+        | TooManyHeaderFields
+        | ResponseTimeout
+        | ConnectionTimeout
+        | ConnectionFailure SomeException
+        | InvalidStatusLine ByteString
+        | InvalidHeader ByteString
+        | InvalidRequestHeader ByteString
+        | InternalException SomeException
+        | ProxyConnectException ByteString Int Status
+        | NoResponseDataReceived
+        | TlsNotSupported
+        | WrongRequestBodyStreamSize Int Int
+        | ResponseBodyTooShort Int Int
+        | InvalidChunkHeaders
+        | IncompleteHeaders
+        | HttpZlibException SomeException
+        | ConnectionClosed
+    -- ResponseTimeout is ResponseTimeoutException here, as the type of a
+    --  request's responseTimeout has the same name
+    """
+    data StatusCodeException(response: Response[Unit], body: bytes)
+    data TooManyRedirects(responses: Response[bytes][])
+    data OverlongHeaders()
+    data TooManyHeaderFields()
+    data ResponseTimeoutException()
+    data ConnectionTimeout()
+    data ConnectionFailure(exception: BaseException)
+    data InvalidStatusLine(line: bytes)
+    data InvalidHeader(line: bytes)
+    data InvalidRequestHeader(line: bytes)
+    data InternalException(exception: BaseException)
+    data ProxyConnectException(host: bytes, port: int, status: Status)
+    data NoResponseDataReceived()
+    data TlsNotSupported()
+    data WrongRequestBodyStreamSize(expected: int, actual: int)
+    data ResponseBodyTooShort(expected: int, actual: int)
+    data InvalidChunkHeaders()
+    data IncompleteHeaders()
+    data HttpZlibException(exception: BaseException)
+    data ConnectionClosed()
+
+
+class HttpException(Exception):
+    """
+    data HttpException = HttpExceptionRequest Request HttpExceptionContent | InvalidUrlException String String
+    -- catch this for either
+    """
+
+
+class HttpExceptionRequest(HttpException):
+    """
+    HttpExceptionRequest :: Request -> HttpExceptionContent -> HttpException
+    -- what went wrong with a request
+    """
+
+    def __init__(self, request: Request, content: HttpExceptionContent) -> None:
+        super().__init__(request, content)
+        self.request = request  # NOQA (an exception's fields)
+        self.content = content  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"HttpExceptionRequest {show(self.request)} {show(self.content)}"
+
+
+class InvalidUrlException(HttpException):
+    """
+    InvalidUrlException :: String -> String -> HttpException
+    -- the URL, and what's wrong with it
+    """
+
+    def __init__(self, url: str, reason: str) -> None:
+        super().__init__(url, reason)
+        self.url = url  # NOQA (an exception's fields)
+        self.reason = reason  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"InvalidUrlException {show(self.url)} {show(self.reason)}"
+
+
+__all__ = [
+    "BodyReader",
+    "Popper",
+    "NeedsPopper",
+    "GivesPopper",
+    "RequestBody",
+    "RequestBodyLBS",
+    "RequestBodyBS",
+    "RequestBodyBuilder",
+    "RequestBodyStream",
+    "RequestBodyStreamChunked",
+    "RequestBodyIO",
+    "Cookie",
+    "equalCookie",
+    "equivCookie",
+    "CookieJar",
+    "Proxy",
+    "ResponseTimeout",
+    "ResponseTimeoutMicro",
+    "ResponseTimeoutNone",
+    "ResponseTimeoutDefault",
+    "browserDecompress",
+    "alwaysDecompress",
+    "Request",
+    "ResponseClose",
+    "Response",
+    "HttpExceptionContent",
+    "StatusCodeException",
+    "TooManyRedirects",
+    "OverlongHeaders",
+    "TooManyHeaderFields",
+    "ResponseTimeoutException",
+    "ConnectionTimeout",
+    "ConnectionFailure",
+    "InvalidStatusLine",
+    "InvalidHeader",
+    "InvalidRequestHeader",
+    "InternalException",
+    "ProxyConnectException",
+    "NoResponseDataReceived",
+    "TlsNotSupported",
+    "WrongRequestBodyStreamSize",
+    "ResponseBodyTooShort",
+    "InvalidChunkHeaders",
+    "IncompleteHeaders",
+    "HttpZlibException",
+    "ConnectionClosed",
+    "HttpException",
+    "HttpExceptionRequest",
+    "InvalidUrlException",
+]

@@ -1,0 +1,300 @@
+"""
+Network.HTTP.Types.URI (from the http-types package): query strings, paths,
+and percent-encoding.
+
+    parseQuery(b"?a=1&b&c=x+y") == [(b"a", Just(b"1")), (b"b", nothing), (b"c", Just(b"x y"))]
+    renderSimpleQuery(True, [(b"q", b"a&b")]) == b"?q=a%26b"
+
+    encodePathSegments(["foo bar", "baz/bin"]) |> toLazyByteString == b"/foo%20bar/baz%2Fbin"
+    decodePath(b"/a%20b/c?d=e") == (["a b", "c"], [(b"d", Just(b"e"))])
+
+A key without a value is different from one with an empty value, which is
+what the Maybe is for. In a SimpleQuery, they're the same.
+"""
+
+import re
+
+from prelude.base.classes import mappend, \fmap
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.util import deriving
+
+
+#: type QueryItem = (ByteString, Maybe ByteString)
+type QueryItem = (bytes; Maybe[bytes])
+#: type Query = [QueryItem]
+type Query = QueryItem[]
+#: type QueryText = [(Text, Maybe Text)]
+type QueryText = (str; Maybe[str])[]
+#: type SimpleQueryItem = (ByteString, ByteString)
+type SimpleQueryItem = (bytes; bytes)
+#: type SimpleQuery = [SimpleQueryItem]
+type SimpleQuery = SimpleQueryItem[]
+
+
+union EscapeItem:
+    """
+    data EscapeItem = QE ByteString | QN ByteString
+    -- part of a value to percent-encode, or to leave as it is
+    """
+    data QE(contents: bytes)
+    data QN(contents: bytes)
+
+
+deriving("Ord")(EscapeItem)
+
+#: type PartialEscapeQueryItem = (ByteString, [EscapeItem])
+type PartialEscapeQueryItem = (bytes; EscapeItem[])
+#: type PartialEscapeQuery = [PartialEscapeQueryItem]
+type PartialEscapeQuery = PartialEscapeQueryItem[]
+
+
+# Percent-encoding:
+
+_ESCAPED_IN_QUERY = re.compile(rb"[^A-Za-z0-9\-_.~]")
+_ESCAPED_IN_PATH = re.compile(rb"[^A-Za-z0-9\-_.~:@&=+$,]")
+_ESCAPE = re.compile(rb"%([0-9A-Fa-f]{2})")
+
+
+def urlEncode(in_query: bool, s: bytes) -> bytes =
+    """
+    urlEncode :: Bool -> ByteString -> ByteString
+    -- in part of a query string (True), or of a path (False), where some more
+    --  characters don't have to be encoded
+    """
+    regex.sub(found => b"%%%02X" % ord(found.group()), s) where:
+        regex = _ESCAPED_IN_QUERY if in_query else _ESCAPED_IN_PATH
+
+
+def urlEncodeBuilder(in_query: bool, s: bytes) -> Builder =
+    """
+    urlEncodeBuilder :: Bool -> ByteString -> Builder
+    """
+    urlEncode(in_query, s) |> byteString
+
+
+def urlDecode(replace_plus: bool, s: bytes) -> bytes =
+    """
+    urlDecode :: Bool -> ByteString -> ByteString
+    -- given whether a + is a space (as in a query string); a % that isn't
+    --  before two hex digits is left as it is
+    """
+    _ESCAPE.sub(found => bytes([int(found.group(1), 16)]), spaced) where:
+        spaced = s.replace(b"+", b" ") if replace_plus else s
+
+
+# Queries:
+
+def _render(qmark: bool, items: bytes$[]) -> bytes =
+    b"?" + rendered if qmark and rendered else rendered where:
+        rendered = b"&".join(items)
+
+
+def _render_item(key: bytes, value: Maybe[bytes]) -> bytes =
+    urlEncode(True, key) + maybe(b"", (value) => b"=" + urlEncode(True, value), value)
+
+
+def renderQuery(qmark: bool, query: Query) -> bytes =
+    """
+    renderQuery :: Bool -> Query -> ByteString
+    -- given whether to put a ? before it, if it isn't empty
+    """
+    _render(qmark, starmap(_render_item, query))
+
+
+def renderQueryBuilder(qmark: bool, query: Query) -> Builder =
+    """
+    renderQueryBuilder :: Bool -> Query -> Builder
+    """
+    renderQuery(qmark, query) |> byteString
+
+
+def simpleQueryToQuery(query: SimpleQuery) -> Query =
+    """
+    simpleQueryToQuery :: SimpleQuery -> Query
+    """
+    [(key, Just(value)) for key, value in query]
+
+
+def renderSimpleQuery(qmark: bool, query: SimpleQuery) -> bytes =
+    """
+    renderSimpleQuery :: Bool -> SimpleQuery -> ByteString
+    """
+    renderQuery(qmark, simpleQueryToQuery(query))
+
+
+def queryTextToQuery(query: QueryText) -> Query =
+    """
+    queryTextToQuery :: QueryText -> Query
+    """
+    [(key.encode(), fmap(.encode(), value)) for key, value in query]
+
+
+def _lenient(s: bytes) -> str = s.decode("utf-8", "replace")
+
+
+def queryToQueryText(query: Query) -> QueryText =
+    """
+    queryToQueryText :: Query -> QueryText
+    """
+    [(_lenient(key), fmap(_lenient, value)) for key, value in query]
+
+
+def renderQueryText(qmark: bool, query: QueryText) -> Builder =
+    """
+    renderQueryText :: Bool -> QueryText -> Builder
+    """
+    renderQueryBuilder(qmark, queryTextToQuery(query))
+
+
+def _parse_item(replace_plus: bool, item: bytes) -> QueryItem =
+    (urlDecode(replace_plus, key), Just(urlDecode(replace_plus, value)) if equals else nothing) where:
+        key, equals, value = item.partition(b"=")
+
+
+def parseQueryReplacePlus(replace_plus: bool, s: bytes) -> Query =
+    """
+    parseQueryReplacePlus :: Bool -> ByteString -> Query
+    -- given whether each + is a space
+    """
+    [_parse_item(replace_plus, item) for item in (items[:-1] if items[-1] == b"" else items)] where:
+        items = (s[1:] if s.startswith(b"?") else s).replace(b";", b"&").split(b"&")
+
+
+#: parseQuery :: ByteString -> Query
+parseQuery: bytes -> Query = parseQueryReplacePlus$(True)
+
+
+def parseQueryText(s: bytes) -> QueryText =
+    """
+    parseQueryText :: ByteString -> QueryText
+    """
+    s |> parseQuery |> queryToQueryText
+
+
+def parseSimpleQuery(s: bytes) -> SimpleQuery =
+    """
+    parseSimpleQuery :: ByteString -> SimpleQuery
+    -- a key with no value gets an empty one
+    """
+    [(key, maybe(b"", ident, value)) for key, value in parseQuery(s)]
+
+
+def _render_partial_item(key: bytes, values: EscapeItem[]) -> bytes =
+    urlEncode(True, key) + (b"=" + b"".join(map(_render_escape_item, values)) if values else b"")
+
+
+case def _render_escape_item:
+    type(item: EscapeItem) -> bytes
+    case(QE(contents)) = urlEncode(True, contents)
+    case(QN(contents)) = contents
+
+
+def renderQueryPartialEscape(qmark: bool, query: PartialEscapeQuery) -> bytes =
+    """
+    renderQueryPartialEscape :: Bool -> PartialEscapeQuery -> ByteString
+    """
+    _render(qmark, starmap(_render_partial_item, query))
+
+
+def renderQueryBuilderPartialEscape(qmark: bool, query: PartialEscapeQuery) -> Builder =
+    """
+    renderQueryBuilderPartialEscape :: Bool -> PartialEscapeQuery -> Builder
+    """
+    renderQueryPartialEscape(qmark, query) |> byteString
+
+
+# Paths:
+
+def _encode_segments(segments: str$[]) -> bytes$[] = map(.encode() ..> urlEncode$(False), segments)
+
+
+def encodePathSegments(segments: str$[]) -> Builder =
+    """
+    encodePathSegments :: [Text] -> Builder
+    -- with a / before each
+    """
+    segments |> _encode_segments |> map$((b"/"+.)) |> b"".join |> byteString
+
+
+def encodePathSegmentsRelative(segments: str$[]) -> Builder =
+    """
+    encodePathSegmentsRelative :: [Text] -> Builder
+    -- with a / between each two
+    """
+    segments |> _encode_segments |> b"/".join |> byteString
+
+
+case def decodePathSegments:
+    """
+    decodePathSegments :: ByteString -> [Text]
+    -- each decoded, so a segment can have a / in it
+    """
+    type(path: bytes) -> str[]
+    case(b"" or b"/") = []
+    case(path) = [
+        segment |> urlDecode$(False) |> _lenient
+        for segment in (path[1:] if path.startswith(b"/") else path).split(b"/")
+    ]
+
+
+def encodePath(segments: str$[], query: Query) -> Builder =
+    """
+    encodePath :: [Text] -> Query -> Builder
+    """
+    encodePathSegments(segments) `mappend` renderQueryBuilder(True, query)
+
+
+def decodePath(path: bytes) -> (str[]; Query) =
+    """
+    decodePath :: ByteString -> ([Text], Query)
+    """
+    (decodePathSegments(segments), parseQuery(query)) where:
+        segments, _question, query = path.partition(b"?")
+
+
+_ORIGIN = re.compile(rb"https?://[^/]*")
+
+
+def extractPath(url: bytes) -> bytes =
+    """
+    extractPath :: ByteString -> ByteString
+    -- without the http://host at the start, if there is one
+    """
+    _ORIGIN.sub(b"", url, count=1) or b"/" if _ORIGIN.match(url) else url or b"/"
+
+
+__all__ = [
+    "QueryItem",
+    "Query",
+    "QueryText",
+    "SimpleQueryItem",
+    "SimpleQuery",
+    "QE",
+    "QN",
+    "PartialEscapeQueryItem",
+    "PartialEscapeQuery",
+    "EscapeItem",
+    "urlEncode",
+    "urlEncodeBuilder",
+    "urlDecode",
+    "renderQuery",
+    "renderQueryBuilder",
+    "simpleQueryToQuery",
+    "renderSimpleQuery",
+    "queryTextToQuery",
+    "queryToQueryText",
+    "renderQueryText",
+    "parseQueryReplacePlus",
+    "parseQuery",
+    "parseQueryText",
+    "parseSimpleQuery",
+    "renderQueryPartialEscape",
+    "renderQueryBuilderPartialEscape",
+    "encodePathSegments",
+    "encodePathSegmentsRelative",
+    "decodePathSegments",
+    "encodePath",
+    "decodePath",
+    "extractPath",
+]

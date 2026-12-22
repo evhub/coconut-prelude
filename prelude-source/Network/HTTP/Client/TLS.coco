@@ -1,0 +1,59 @@
+"""
+Network.HTTP.Client.TLS (the http-client-tls package): Managers that can use
+https, checking that servers are who they say with the certificates that
+Python trusts, and one Manager for a whole program, which Network.HTTP.Simple
+uses.
+"""
+
+import ssl as _ssl
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, writeIORef
+from prelude.Network.HTTP.Client import Manager, ManagerSettings, newManager
+from prelude.System.IO.Unsafe import unsafePerformIO
+
+
+def mkManagerSettings(context: () -> _ssl.SSLContext) -> ManagerSettings =
+    """
+    mkManagerSettings :: TLSSettings -> Maybe SockSettings -> ManagerSettings
+    -- here, given a function that makes the SSLContext to use
+    """
+    ManagerSettings(managerTlsContext=context)
+
+
+#: tlsManagerSettings :: ManagerSettings
+tlsManagerSettings: ManagerSettings = mkManagerSettings(_ssl.create_default_context)
+
+#: newTlsManager :: MonadIO m => m Manager
+newTlsManager: IO[Manager] = newManager(tlsManagerSettings)
+
+_global: IORef[Maybe[Manager]] = newIORef(nothing) |> unsafePerformIO
+
+
+def _keep_first(new: Manager) -> IO[Manager] =
+    atomicModifyIORef(_global, old => (Just(maybe(new, ident, old)), maybe(new, ident, old)))
+
+
+#: getGlobalManager :: IO Manager
+#: -- made the first time it's needed
+getGlobalManager: IO[Manager] = atomicModifyIORef(_global, old => (old, old)) `bind` (
+    old => maybe(newTlsManager `bind` _keep_first, IO.__pure__, old)
+)
+
+
+def setGlobalManager(manager: Manager) -> IO[Unit] =
+    """
+    setGlobalManager :: Manager -> IO ()
+    """
+    writeIORef(_global, Just(manager))
+
+
+__all__ = [
+    "mkManagerSettings",
+    "tlsManagerSettings",
+    "newTlsManager",
+    "getGlobalManager",
+    "setGlobalManager",
+]

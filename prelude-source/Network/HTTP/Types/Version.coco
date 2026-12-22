@@ -1,0 +1,30 @@
+"""Network.HTTP.Types.Version (from the http-types package): versions of HTTP."""
+
+from prelude.util import deriving
+
+
+data HttpVersion(httpMajor: int, httpMinor: int):
+    """
+    data HttpVersion = HttpVersion {httpMajor :: Int, httpMinor :: Int}
+    """
+
+    def __show__(self) -> str = f"HTTP/{self.httpMajor}.{self.httpMinor}"
+
+    def __str__(self) -> str = self.__show__()
+
+
+deriving("Ord")(HttpVersion)
+
+http09: HttpVersion = HttpVersion(0, 9)
+http10: HttpVersion = HttpVersion(1, 0)
+http11: HttpVersion = HttpVersion(1, 1)
+http20: HttpVersion = HttpVersion(2, 0)
+
+
+__all__ = [
+    "HttpVersion",
+    "http09",
+    "http10",
+    "http11",
+    "http20",
+]

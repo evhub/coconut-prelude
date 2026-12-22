@@ -1,0 +1,37 @@
+"""Network.Wai.Middleware.Timeout (from the wai-extra package)."""
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import maybe
+from prelude.Network.HTTP.Types.Status import Status, status503
+from prelude.Network.Wai import Middleware, Response, responseLBS
+import prelude.System.Timeout as _Timeout
+
+
+def timeoutAs(res: Response, seconds: int) -> Middleware =
+    """
+    timeoutAs :: Response -> Int -> Middleware
+    """
+    app => (req, respond) => _Timeout.timeout(seconds * 10**6, app(req, respond)) `bind` maybe$(respond(res), IO.__pure__)
+
+
+def timeoutStatus(status: Status, seconds: int) -> Middleware =
+    """
+    timeoutStatus :: Status -> Int -> Middleware
+    """
+    timeoutAs(responseLBS(status, [], b""), seconds)
+
+
+def \timeout(seconds: int) -> Middleware =
+    """
+    timeout :: Int -> Middleware
+    -- answers 503 for an application that takes too long
+    """
+    timeoutStatus(status503, seconds)
+
+
+__all__ = [
+    "timeoutAs",
+    "timeoutStatus",
+    "timeout",
+]

@@ -1,0 +1,871 @@
+"""
+Network.Wai.Handler.Warp (the warp package): a server for the applications of
+Network.Wai, with a thread for each connection.
+
+    run(8080, app) |> unIO          # until it's interrupted
+
+    defaultSettings
+        |> setPort$(8080)
+        |> setHost$("127.0.0.1")
+        |> setBeforeMainLoop$(putStrLn("Ready!"))
+        |> runSettings$(?, app)
+        |> unIO
+
+    # for tests: a server that only lasts as long as the action
+    testWithApplication(pure(app), port => httpLBS(parseRequest_(f"http://localhost:{port}/")))
+
+It speaks HTTP/1.0 and 1.1. It isn't nearly as fast as Haskell's Warp, so
+anything with many visitors should have a server like nginx in front of it,
+which is also the usual way to have https (though there's
+Network.Wai.Handler.WarpTLS).
+
+This doesn't have the settings of Haskell's that are about how its threads,
+caches, and HTTP/2 work.
+"""
+
+import email.utils as _email
+import os as _os
+import socket as _socket
+import sys as _sys
+import threading as _threading
+import time as _time
+import traceback as _traceback
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO, unIO
+from prelude.base.masking import _interruptible_point, _masked, _wait_until
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+import prelude.base.http1 as _H
+from prelude.Control.Concurrent import ThreadId, forkIO, killThread, myThreadId
+from prelude.Control.Exception import SomeAsyncException, bracket, throwTo
+from prelude.Data.ByteString.Builder import Builder, toLazyByteString
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import (
+    ByteRange,
+    ByteRangeFrom,
+    ByteRangeFromTo,
+    ByteRangeSuffix,
+    Header,
+    ResponseHeaders,
+    hAcceptRanges,
+    hConnection,
+    hContentLength,
+    hContentRange,
+    hContentType,
+    hDate,
+    hIfMatch,
+    hIfModifiedSince,
+    hIfNoneMatch,
+    hIfRange,
+    hIfUnmodifiedSince,
+    hLastModified,
+    hRange,
+    hServer,
+    hTransferEncoding,
+    parseByteRanges,
+)
+from prelude.Network.HTTP.Types.Status import (
+    Status,
+    badRequest400,
+    internalServerError500,
+    notFound404,
+    notModified304,
+    ok200,
+    partialContent206,
+    preconditionFailed412,
+    requestHeaderFieldsTooLarge431,
+    requestedRangeNotSatisfiable416,
+)
+from prelude.Network.HTTP.Types.URI import decodePathSegments, extractPath, parseQuery
+from prelude.Network.HTTP.Types.Version import HttpVersion, http10, http11
+from prelude.Network.Wai import (
+    Application,
+    ChunkedBody,
+    FilePart,
+    KnownLength,
+    Request,
+    Response,
+    ResponseBuilder,
+    ResponseFile,
+    ResponseRaw,
+    ResponseReceived,
+    ResponseStream,
+    SockAddr,
+    StreamingBody,
+    _pieces_of,
+    responseLBS,
+    responseStatus,
+)
+from prelude.System.IO import hPutStr, stderr
+
+
+#: type Port = Int
+type Port = int
+#: type HostPreference
+#: -- a host or an address, or "*" or "*4" for any IPv4 one, or "*6" for any
+#: --  IPv6 one
+type HostPreference = str
+
+#: warpVersion :: String
+warpVersion: str = "3.4.7"
+
+
+class InvalidRequest(Exception):
+    """
+    data InvalidRequest = NotEnoughLines [String] | BadFirstLine String | NonHttp | IncompleteHeaders | OverLargeHeader | ...
+    -- what was received isn't a request, for the reason that it's given
+    """
+
+
+# Settings:
+
+def defaultShouldDisplayException(exc: BaseException) -> bool =
+    """
+    defaultShouldDisplayException :: SomeException -> Bool
+    -- not if it only says that the client went away, or sent something
+    --  that isn't a request
+    """
+    not exc `isinstance` (SomeAsyncException, InvalidRequest, ConnectionError, TimeoutError)
+
+
+def defaultOnException(req: Maybe[Request], exc: BaseException) -> IO[Unit] =
+    """
+    defaultOnException :: Maybe Request -> SomeException -> IO ()
+    -- prints it, with where it's from, to stderr
+    """
+    hPutStr(stderr, "".join(_traceback.format_exception(type(exc), exc, exc.__traceback__))) if (
+        defaultShouldDisplayException(exc)
+    ) else IO.__pure__(())
+
+
+def defaultOnExceptionResponse(exc: BaseException) -> Response =
+    """
+    defaultOnExceptionResponse :: SomeException -> Response
+    -- which doesn't say what went wrong, as that could be a secret
+    """
+    responseLBS(badRequest400, _PLAIN_TEXT, b"Bad Request") if exc `isinstance` InvalidRequest else (
+        responseLBS(internalServerError500, _PLAIN_TEXT, b"Something went wrong")
+    )
+
+
+def exceptionResponseForDebug(exc: BaseException) -> Response =
+    """
+    exceptionResponseForDebug :: SomeException -> Response
+    -- which does say
+    """
+    responseLBS(internalServerError500, _PLAIN_TEXT, f"Exception: {type(exc).__name__}: {exc}".encode())
+
+
+_PLAIN_TEXT: Header[] = [(hContentType, b"text/plain; charset=utf-8")]
+
+
+data Settings(
+    settingsPort: Port = 3000,
+    settingsHost: HostPreference = "*4",
+    settingsOnException: (Maybe[Request], BaseException) -> IO[Unit] = defaultOnException,
+    settingsOnExceptionResponse: BaseException -> Response = defaultOnExceptionResponse,
+    settingsOnOpen: SockAddr -> IO[bool] = const(IO.__pure__(True)),
+    settingsOnClose: SockAddr -> IO[Unit] = const(IO.__pure__(())),
+    settingsTimeout: int = 30,
+    settingsBeforeMainLoop: IO[T.Any] = IO.__pure__(()),
+    settingsNoParsePath: bool = False,
+    settingsInstallShutdownHandler: IO[Unit] -> IO[T.Any] = const(IO.__pure__(())),
+    settingsServerName: bytes = b"Warp/" + warpVersion.encode(),
+    settingsMaximumBodyFlush: Maybe[int] = Just(8192),
+    settingsLogger: (Request, Status, Maybe[int]) -> IO[T.Any] = (_, _status, _size) => IO.__pure__(()),
+    settingsGracefulShutdownTimeout: Maybe[int] = nothing,
+    settingsAltSvc: Maybe[bytes] = nothing,
+):
+    """
+    data Settings
+    -- see defaultSettings, and the functions that change one: setPort, ...
+    """
+
+    def __repr__(self) -> str = f"<Settings {self.settingsHost}:{self.settingsPort}>"
+
+
+#: defaultSettings :: Settings
+defaultSettings: Settings = Settings()
+
+
+def setPort(port: Port, settings: Settings) -> Settings =
+    """
+    setPort :: Port -> Settings -> Settings
+    -- 3000 by default
+    """
+    settings._replace(settingsPort=port)
+
+
+def setHost(host: HostPreference, settings: Settings) -> Settings =
+    """
+    setHost :: HostPreference -> Settings -> Settings
+    -- which addresses to listen on: "*4", the default, is all of them, and
+    --  "127.0.0.1" is only for this computer
+    """
+    settings._replace(settingsHost=host)
+
+
+def setOnException(handler: (Maybe[Request], BaseException) -> IO[Unit], settings: Settings) -> Settings =
+    """
+    setOnException :: (Maybe Request -> SomeException -> IO ()) -> Settings -> Settings
+    """
+    settings._replace(settingsOnException=handler)
+
+
+def setOnExceptionResponse(handler: BaseException -> Response, settings: Settings) -> Settings =
+    """
+    setOnExceptionResponse :: (SomeException -> Response) -> Settings -> Settings
+    """
+    settings._replace(settingsOnExceptionResponse=handler)
+
+
+def setOnOpen(handler: SockAddr -> IO[bool], settings: Settings) -> Settings =
+    """
+    setOnOpen :: (SockAddr -> IO Bool) -> Settings -> Settings
+    -- called for each connection, which is closed if it gives False
+    """
+    settings._replace(settingsOnOpen=handler)
+
+
+def setOnClose(handler: SockAddr -> IO[Unit], settings: Settings) -> Settings =
+    """
+    setOnClose :: (SockAddr -> IO ()) -> Settings -> Settings
+    """
+    settings._replace(settingsOnClose=handler)
+
+
+def setTimeout(seconds: int, settings: Settings) -> Settings =
+    """
+    setTimeout :: Int -> Settings -> Settings
+    -- how many seconds to wait for the client, 30 by default
+    """
+    settings._replace(settingsTimeout=seconds)
+
+
+def setBeforeMainLoop(action: IO[T.Any], settings: Settings) -> Settings =
+    """
+    setBeforeMainLoop :: IO () -> Settings -> Settings
+    -- what to do once it's listening
+    """
+    settings._replace(settingsBeforeMainLoop=action)
+
+
+def setNoParsePath(no_parse: bool, settings: Settings) -> Settings =
+    """
+    setNoParsePath :: Bool -> Settings -> Settings
+    -- leave requests' pathInfo empty
+    """
+    settings._replace(settingsNoParsePath=no_parse)
+
+
+def setInstallShutdownHandler(install: IO[Unit] -> IO[T.Any], settings: Settings) -> Settings =
+    """
+    setInstallShutdownHandler :: (IO () -> IO ()) -> Settings -> Settings
+    -- given an action that has the server stop listening, and end once the
+    --  connections that there are do, or once setGracefulShutdownTimeout is up
+    """
+    settings._replace(settingsInstallShutdownHandler=install)
+
+
+def setGracefulShutdownTimeout(seconds: Maybe[int], settings: Settings) -> Settings =
+    """
+    setGracefulShutdownTimeout :: Maybe Int -> Settings -> Settings
+    """
+    settings._replace(settingsGracefulShutdownTimeout=seconds)
+
+
+def setServerName(name: bytes, settings: Settings) -> Settings =
+    """
+    setServerName :: ByteString -> Settings -> Settings
+    -- for the Server header, which there isn't one of if this is empty
+    """
+    settings._replace(settingsServerName=name)
+
+
+def setMaximumBodyFlush(size: Maybe[int], settings: Settings) -> Settings =
+    """
+    setMaximumBodyFlush :: Maybe Int -> Settings -> Settings
+    -- how much of a body that the application didn't read to skip over, so
+    --  that the connection can be used again
+    """
+    settings._replace(settingsMaximumBodyFlush=size)
+
+
+def setLogger(logger: (Request, Status, Maybe[int]) -> IO[T.Any], settings: Settings) -> Settings =
+    """
+    setLogger :: (Request -> Status -> Maybe Integer -> IO ()) -> Settings -> Settings
+    -- called for each response, with the size of its file if it has one
+    """
+    settings._replace(settingsLogger=logger)
+
+
+def setAltSvc(value: bytes, settings: Settings) -> Settings =
+    """
+    setAltSvc :: ByteString -> Settings -> Settings
+    """
+    settings._replace(settingsAltSvc=Just(value))
+
+
+def getPort(settings: Settings) -> Port =
+    """
+    getPort :: Settings -> Port
+    """
+    settings.settingsPort
+
+
+def getHost(settings: Settings) -> HostPreference =
+    """
+    getHost :: Settings -> HostPreference
+    """
+    settings.settingsHost
+
+
+# Receiving requests:
+
+_BAD_LINE = _H.HttpError("the first line isn't that of a request")
+
+
+def _parse_request_line(line: bytes) -> (bytes; bytes; HttpVersion):
+    parts = line.split(b" ")
+    if len(parts) != 3 or not _H._NAME.fullmatch(parts[0]) or any(c <= 0x20 or c == 0x7f for c in parts[1]) or not parts[1]:
+        raise _BAD_LINE
+    major, dot, minor = parts[2].removeprefix(b"HTTP/").partition(b".") if parts[2].startswith(b"HTTP/") else (b"", b"", b"")
+    if not (dot and major == b"1" and minor.isdigit()):
+        raise _BAD_LINE
+    return (parts[0], parts[1], http10 if int(minor) == 0 else http11)
+
+
+def _body_pieces(connection: _H.Connection, headers: Header[]) -> (bytes$[]; T.Any):
+    """The pieces of a request's body, and how long it is."""
+    size = _H.content_length(headers)
+    if _H.header_values(b"transfer-encoding", headers):
+        # (with both, two servers could disagree about where the next request starts)
+        if size is not None or not _H.is_chunked(headers):
+            raise _H.HttpError("the body's length isn't clear")
+        return (_H.in_chunks(connection), ChunkedBody())
+    return (_H.with_length(connection, size or 0), KnownLength(size or 0))
+
+
+class _Turn:
+    """One request on a connection, and what's happened to it."""
+    __slots__ = ("connection", "settings", "request", "pieces", "started", "keep", "awaits_continue")
+
+    def __init__(self, connection: _H.Connection, settings: Settings, addr: SockAddr, is_secure: bool) -> None:
+        connection.set_timeout(settings.settingsTimeout)
+        # (an empty line before a request is ignored)
+        line = _H.read_line(connection) or _H.read_line(connection)
+        method, target, version = _parse_request_line(line)
+        headers = _H.read_headers(connection)
+        pieces, size = _body_pieces(connection, headers)
+        path, question, query = extractPath(target).partition(b"?")
+        options = _H.header_tokens(b"connection", headers)
+        self.connection = connection  # NOQA (a request's state)
+        self.settings = settings  # NOQA (a request's state)
+        self.pieces = iter(pieces)  # NOQA (a request's state)
+        self.started = False  # NOQA (whether there's been a response)
+        self.keep = b"close" not in options and (version == http11 or b"keep-alive" in options)  # NOQA (whether to go on)
+        self.awaits_continue = version == http11 and b"100-continue" in _H.header_tokens(b"expect", headers)  # NOQA (as above)
+        self.request = Request(  # NOQA (a request's state)
+            requestMethod=method,
+            httpVersion=version,
+            rawPathInfo=path,
+            rawQueryString=question + query,
+            requestHeaders=headers,
+            isSecure=is_secure,
+            remoteHost=addr,
+            pathInfo=[] if settings.settingsNoParsePath else decodePathSegments(path),
+            queryString=parseQuery(query),
+            requestBody=IO(self.read_body),
+            requestBodyLength=size,
+        )
+
+    def read_body(self) -> bytes:
+        """The next piece of the body, or b"" at the end."""
+        if self.awaits_continue and not self.started:
+            # (the client's waiting to be told whether to send it)
+            self.connection.send(b"HTTP/1.1 100 Continue\r\n\r\n")
+        self.awaits_continue = False  # NOQA (it only needs that once)
+        self.connection.set_timeout(self.settings.settingsTimeout)
+        return next(self.pieces, b"")
+
+    def send(self, data: bytes) -> None:
+        self.connection.set_timeout(self.settings.settingsTimeout)
+        self.connection.send(data)
+
+    def skip_body(self) -> bool:
+        """Skip what's left of the body, unless there's too much, returning whether it did."""
+        if self.awaits_continue:
+            return False
+        limit = maybe(float("inf"), ident, self.settings.settingsMaximumBodyFlush)
+        return self._skip(limit)
+
+    def _skip(self, left: float) -> bool:
+        piece = self.read_body()
+        return True if not piece else self._skip(left - len(piece)) if left >= len(piece) else False
+
+
+# Sending responses:
+
+def _add_header(name: T.Any, value: bytes, headers: ResponseHeaders) -> ResponseHeaders =
+    """With the header, unless the application gave its own."""
+    headers if any(other == name for other, _value in headers) else [*headers, (name, value)]
+
+
+def _send_head(turn: _Turn, status: Status, headers: ResponseHeaders) -> None:
+    settings = turn.settings
+    version = turn.request.httpVersion
+    if b"close" in _H.header_tokens(b"connection", headers):
+        turn.keep = False  # NOQA (a request's state)
+    named = _add_header(hServer, settings.settingsServerName, headers) if settings.settingsServerName else headers
+    dated = _add_header(hDate, _http_date(_time.time()), named)
+    extras = [
+        *([(hConnection, b"close" if not turn.keep else b"keep-alive")] if turn.keep == (version == http10) else []),
+        *maybe([], value => [(_ALT_SVC, value)], settings.settingsAltSvc),
+    ]
+    rendered = _H.render_headers([*dated, *(header for header in extras if lookup(header[0], headers) == nothing)])
+    message = bytes(c for c in status.statusMessage if c >= 0x20 and c != 0x7f)
+    turn.started = True  # NOQA (a request's state)
+    turn.send(b"HTTP/%d.%d %03d %b\r\n" % (*version, status.statusCode, message) + rendered)
+
+
+_ALT_SVC = _H.mk(b"Alt-Svc")
+
+
+def _has_body(turn: _Turn, status: Status) -> bool =
+    turn.request.requestMethod != b"HEAD" and status.statusCode >= 200 and status.statusCode not in (204, 304)
+
+
+def _without(names: T.Any$[], headers: ResponseHeaders) -> ResponseHeaders = [header for header in headers if header[0] not in names]
+
+
+def _allows_length(status: Status) -> bool = status.statusCode >= 200 and status.statusCode != 204
+
+
+case def _send_response:
+    """Send a response."""
+    type(turn: _Turn, res: Response) -> None
+    case(turn, ResponseBuilder(status, headers, builder)):
+        body = toLazyByteString(builder)
+        framed = _without((hTransferEncoding,), headers)
+        # (without a body, as for a HEAD, the application can say how long it would have been)
+        if _has_body(turn, status):
+            _send_head(turn, status, [*_without((hContentLength,), framed), (hContentLength, b"%d" % len(body))])
+            turn.send(body)
+        else:
+            _send_head(turn, status, _add_header(hContentLength, b"%d" % len(body), framed) if _allows_length(status) else framed)
+    case(turn, ResponseStream(status, headers, body)):
+        _send_stream(turn, status, _without((hTransferEncoding,), headers), body)
+    case(turn, ResponseFile(status, headers, path, part)):
+        _send_file(turn, status, headers, path, part)
+    case(turn, ResponseRaw(raw, _)):
+        turn.started = True  # NOQA (a request's state)
+        turn.keep = False  # NOQA (a request's state)
+        turn.connection.set_timeout(None)
+        received = _H.until_closed(turn.connection) |> iter
+        unIO(raw(IO(() => next(received, b"")), data => IO(() => turn.connection.send(data) ?? ())))
+
+
+def _send_stream(turn: _Turn, status: Status, headers: ResponseHeaders, body: StreamingBody) -> None:
+    has_length = lookup(hContentLength, headers) != nothing
+    chunked = not has_length and turn.request.httpVersion == http11
+    if not has_length and not chunked:
+        # (the only way for HTTP/1.0 to say where it ends)
+        turn.keep = False  # NOQA (a request's state)
+    if not _has_body(turn, status):
+        return _send_head(turn, status, headers)
+    _send_head(turn, status, [*headers, (hTransferEncoding, b"chunked")] if chunked else headers)
+    framed = _H.as_chunk if chunked else ident
+    def write(data: Builder | bytes) -> IO[Unit] =
+        IO(() => turn.send(framed(data if data `isinstance` bytes else toLazyByteString(data))) ?? ())
+    # (everything's sent as soon as it's written)
+    unIO(body(write, IO.__pure__(())))
+    if chunked:
+        turn.send(_H.LAST_CHUNK)
+
+
+# Files:
+
+def _http_date(seconds: float) -> bytes = _email.formatdate(seconds, usegmt=True).encode()
+
+
+def _seconds_in(name: T.Any, headers: Header[]) -> int?:
+    """The time in a header, if it's there and it's a time."""
+    parsed = _email.parsedate_tz(maybe(b"", ident, lookup(name, headers)).decode("latin-1"))
+    return int(_email.mktime_tz(parsed)) if parsed is not None else None
+
+
+#: a status, and, if there's a body, the part of the file that it is
+type _FileAnswer = (Status; FilePart?)
+
+
+case def _range_of:
+    """The first position, and the one after the last, of a range."""
+    type(byte_range: ByteRange, size: int) -> (int; int)
+    case(ByteRangeFrom(start), size) = (start, size)
+    case(ByteRangeFromTo(start, end), size) = (start, min(size, end + 1))
+    case(ByteRangeSuffix(length), size) = (max(0, size - length), size)
+
+
+def _answer_range(header: Maybe[bytes], size: int) -> _FileAnswer:
+    """Only the first of the ranges, if there are several, as Warp does."""
+    match header `bind` parseByteRanges:
+        case Just([first, *_]):
+            start, end = _range_of(first, size)
+            if start >= end:
+                return (requestedRangeNotSatisfiable416, None)
+            return (ok200 if (start, end) == (0, size) else partialContent206, FilePart(start, end - start, size))
+        case _:
+            return (requestedRangeNotSatisfiable416, None)
+
+
+def _answer_file(req: Request, size: int, modified: int) -> _FileAnswer:
+    """What to send of a file, going by what the client says it has already."""
+    headers = req.requestHeaders
+    has = name => lookup(name, headers) != nothing
+    is_get = req.requestMethod == b"GET"
+    unmodified_since = _seconds_in(hIfUnmodifiedSince, headers)
+    modified_since = _seconds_in(hIfModifiedSince, headers)
+    whole = (ok200, FilePart(0, size, size))
+    if unmodified_since is not None and not has(hIfMatch) and unmodified_since < modified:
+        return (preconditionFailed412, None)
+    if modified_since is not None and not has(hIfNoneMatch) and (is_get or req.requestMethod == b"HEAD") and modified_since >= modified:
+        return (notModified304, None)
+    if not has(hRange) or not is_get or (has(hIfRange) and _seconds_in(hIfRange, headers) != modified):
+        return whole
+    return _answer_range(lookup(hRange, headers), size)
+
+
+def _part_headers(part: FilePart, headers: ResponseHeaders) -> ResponseHeaders:
+    offset, length, size = part
+    others = [*_without((hContentLength, hTransferEncoding, hAcceptRanges), headers), (hAcceptRanges, b"bytes"), (hContentLength, b"%d" % length)]
+    return others if length == size else [*others, (hContentRange, b"bytes %d-%d/%d" % (offset, offset + length - 1, size))]
+
+
+def _send_file(turn: _Turn, status: Status, headers: ResponseHeaders, path: str, part: Maybe[FilePart]) -> None:
+    try:
+        stat = _os.stat(path)
+        with open(path, "rb"): pass
+    except OSError:
+        return _send_response(turn, responseLBS(notFound404, _PLAIN_TEXT, b"File not found"))
+    modified = int(stat.st_mtime)
+    match part:
+        case Just(given):
+            _send_part(turn, status, headers, path, given)
+        case Nothing():
+            # (what the client has only matters if this would have been a success)
+            answer, chosen = (
+                _answer_file(turn.request, stat.st_size, modified) if status == ok200
+                else (status, FilePart(0, stat.st_size, stat.st_size))
+            )
+            dated = _add_header(hLastModified, _http_date(modified), headers)
+            if chosen is not None:
+                return _send_part(turn, answer, dated, path, chosen)
+            ranged = [(hContentRange, b"bytes */%d" % stat.st_size)] if answer == requestedRangeNotSatisfiable416 else []
+            empty = [] if answer == notModified304 else [(hContentLength, b"0")]
+            _send_head(turn, answer, [*_without((hContentLength, hTransferEncoding), dated), *ranged, *empty])
+
+
+def _send_part(turn: _Turn, status: Status, headers: ResponseHeaders, path: str, part: FilePart) -> None:
+    _send_head(turn, status, _part_headers(part, headers))
+    if _has_body(turn, status):
+        _pieces_of(path, Just(part)) |> map$(turn.send) |> consume
+
+
+# Connections:
+
+def _tell(settings: Settings, req: Maybe[Request], exc: BaseException) -> Unit =
+    unIO(settings.settingsOnException(req, exc))
+
+
+def _respond(turn: _Turn, res: Response) -> ResponseReceived:
+    if turn.started:
+        raise RuntimeError("the application responded more than once")
+    _send_response(turn, res)
+    size = res.part |> maybe$(nothing, part => Just(part.filePartByteCount)) if res `isinstance` ResponseFile else nothing
+    unIO(turn.settings.settingsLogger(turn.request, responseStatus(res), size))
+    return ResponseReceived()
+
+
+def _refuse(connection: _H.Connection, settings: Settings, err: _H.HttpError) -> None:
+    """Say that what was received isn't a request."""
+    too_large = err `isinstance` (_H.LineTooLong, _H.TooManyHeaders)
+    exc = InvalidRequest(str(err) or type(err).__name__)
+    _tell(settings, nothing, exc)
+    status, reason = (requestHeaderFieldsTooLarge431, b"Request Header Fields Too Large") if too_large else (badRequest400, b"Bad Request")
+    head = b"HTTP/1.1 %d %b\r\n" % (status.statusCode, status.statusMessage)
+    connection.set_timeout(settings.settingsTimeout)
+    connection.send(head + _H.render_headers([*_PLAIN_TEXT, (hContentLength, b"%d" % len(reason)), (hConnection, b"close")]) + reason)
+
+
+def _answer(turn: _Turn, app: Application) -> None:
+    """Run the application on a request, dealing with whatever goes wrong."""
+    settings = turn.settings
+    try:
+        unIO(app(turn.request, res => IO(() => _respond(turn, res))))
+        if not turn.started:
+            raise RuntimeError("the application didn't respond")
+    except SomeAsyncException:
+        raise
+    except Exception as exc:
+        _tell(settings, Just(turn.request), exc)
+        if turn.started:
+            # (it's too late to say so, except by ending early)
+            turn.keep = False  # NOQA (a request's state)
+        else:
+            _send_response(turn, settings.settingsOnExceptionResponse(exc))
+
+
+def _serve_one(connection: _H.Connection, settings: Settings, app: Application, addr: SockAddr, is_secure: bool) -> bool:
+    """Deal with a request, returning whether there can be another."""
+    try:
+        turn = _Turn(connection, settings, addr, is_secure)
+    except _H.ClosedEarly:
+        return False
+    except _H.HttpError as err:
+        _refuse(connection, settings, err)
+        return False
+    _answer(turn, app)
+    return turn.keep and turn.skip_body()
+
+
+def _serve(connection: _H.Connection, settings: Settings, app: Application, addr: SockAddr, is_secure: bool) -> None:
+    try:
+        if is_secure:
+            connection.set_timeout(settings.settingsTimeout)
+            connection.handshake()
+        if unIO(settings.settingsOnOpen(addr)):
+            try:
+                while _serve_one(connection, settings, app, addr, is_secure): pass
+                connection.finish()
+            finally:
+                unIO(settings.settingsOnClose(addr))
+    except (OSError, _H.HttpError):
+        # (the client went away, or stopped sending or receiving)
+        pass
+    finally:
+        connection.close()
+
+
+# Listening:
+
+class _Live:
+    """How many connections there are."""
+    __slots__ = ("_count", "_lock")
+
+    def __init__(self) -> None:
+        self._count = 0  # NOQA (how many there are)
+        self._lock = _threading.Lock()  # NOQA (which the count needs)
+
+    def _add(self, n: int) -> None:
+        with self._lock:
+            self._count += n  # NOQA (how many there are)
+
+    def running(self, func: () -> None) -> None:
+        _masked(() => self._add(1))
+        try:
+            func()
+        finally:
+            _masked(() => self._add(-1))
+
+    def wait(self, seconds: float) -> None:
+        deadline = _time.monotonic() + seconds
+        _masked(() => _wait_until(
+            () => _time.sleep(0.01), () => not self._count or _time.monotonic() > deadline, () => RuntimeError("no connections")
+        ))
+
+
+def _address(addr: T.Any) -> SockAddr = SockAddr(addr[0], addr[1]) if addr `isinstance` tuple else SockAddr(str(addr), 0)
+
+
+def _bind(settings: Settings) -> T.Any:
+    host = {"*": "0.0.0.0", "*4": "0.0.0.0", "!4": "0.0.0.0", "*6": "::", "!6": "::"}.get(settings.settingsHost, settings.settingsHost)
+    found = _socket.getaddrinfo(host, settings.settingsPort, type=_socket.SOCK_STREAM, flags=_socket.AI_PASSIVE)
+    family, kind, protocol, _name, addr = found[0]
+    sock = _socket.socket(family, kind, protocol)
+    try:
+        sock.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)
+        sock.bind(addr)
+        sock.listen(2048)
+    except BaseException:
+        sock.close()
+        raise
+    return sock
+
+
+def _accept(sock: T.Any) -> (T.Any; T.Any)?:
+    """A connection, if one comes soon."""
+    _interruptible_point()
+    if not _H._is_ready(sock, False, 0.05):
+        return None
+    try:
+        return sock.accept()
+    except (BlockingIOError, ConnectionError):
+        return None
+    except OSError as err:
+        # (such as having too many files open, which might not last)
+        print(f"Network.Wai.Handler.Warp: {err}", file=_sys.stderr)
+        _time.sleep(0.1)
+        return None
+
+
+type _Wrap = T.Any -> (T.Any; bool)
+
+
+def _listen(settings: Settings, sock: T.Any, wrap: _Wrap, app: Application) -> None:
+    """Accept connections until it's told to stop."""
+    stopping = _threading.Event()
+    live = _Live()
+    sock.setblocking(False)
+    unIO(settings.settingsInstallShutdownHandler(IO(() => stopping.set() ?? ())))
+    unIO(settings.settingsBeforeMainLoop)
+    def start(client: T.Any, addr: SockAddr) -> None:
+        def serve() -> None:
+            wrapped, is_secure = wrap(client)
+            _serve(_H.Connection(wrapped), settings, app, addr, is_secure)
+        client.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1) if client.family != getattr(_socket, "AF_UNIX", None) else None
+        unIO(forkIO(IO(() => live.running(serve))))
+    while not stopping.is_set():
+        _accept(sock) |?*> (client, addr) => start(client, _address(addr))
+    sock.close()
+    live.wait(maybe(float("inf"), float, settings.settingsGracefulShutdownTimeout))
+
+
+def _run_with(settings: Settings, sock: T.Any, wrap: _Wrap, app: Application) -> IO[Unit] =
+    IO(() => _listen(settings, sock, wrap, app) ?? ())
+
+
+_no_tls: _Wrap = sock => (sock, False)
+
+
+def runSettingsSocket(settings: Settings, sock: T.Any, app: Application) -> IO[Unit] =
+    """
+    runSettingsSocket :: Settings -> Socket -> Application -> IO ()
+    -- on a socket (Python's) that's listening already
+    """
+    _run_with(settings, sock, _no_tls, app)
+
+
+def _listening(settings: Settings) -> (T.Any -> IO[Unit]) -> IO[Unit] =
+    bracket$(IO(() => _bind(settings)), sock => IO(() => sock.close() ?? ()))
+
+
+def runSettings(settings: Settings, app: Application) -> IO[Unit] =
+    """
+    runSettings :: Settings -> Application -> IO ()
+    """
+    _listening(settings)(sock => runSettingsSocket(settings, sock, app))
+
+
+def run(port: Port, app: Application) -> IO[Unit] =
+    """
+    run :: Port -> Application -> IO ()
+    -- until the program's interrupted, or this thread's killed
+    """
+    runSettings(setPort(port, defaultSettings), app)
+
+
+def runEnv(port: Port, app: Application) -> IO[Unit] =
+    """
+    runEnv :: Port -> Application -> IO ()
+    -- on the port that the PORT environment variable says, if there is one
+    """
+    IO(() => int(_os.environ.get("PORT", port))) `bind` run$(?, app)
+
+
+# For tests:
+
+def openFreePort() -> IO[(Port; T.Any)] =
+    """
+    openFreePort :: IO (Port, Socket)
+    -- a socket, for this computer only, and the port that it's listening on
+    """
+    IO(() => _bind(defaultSettings._replace(settingsHost="127.0.0.1", settingsPort=0))) `bind` (
+        sock => IO.__pure__((sock.getsockname()[1], sock))
+    )
+
+
+def withApplicationSettings[A](settings: Settings, make_app: IO[Application], action: Port -> IO[A]) -> IO[A] =
+    """
+    withApplicationSettings :: Settings -> IO Application -> (Port -> IO a) -> IO a
+    """
+    T.cast(IO[A], make_app `bind` _serving$(settings, ?, action))
+
+
+def _serving(settings: Settings, app: Application, action: Port -> IO[T.Any]) -> IO[T.Any] =
+    bracket(
+        openFreePort() `bind` (def ((port, sock)) => (
+            \fmap(thread => (port, thread), forkIO(runSettingsSocket(settings, sock, app)))
+        )),
+        (def ((_, thread)) => killThread(thread)),
+        (def ((port, _)) => action(port)),
+    )
+
+
+def withApplication[A](make_app: IO[Application], action: Port -> IO[A]) -> IO[A] =
+    """
+    withApplication :: IO Application -> (Port -> IO a) -> IO a
+    -- runs the action with a server for the application on a free port
+    """
+    withApplicationSettings(defaultSettings, make_app, action)
+
+
+def testWithApplicationSettings[A](settings: Settings, make_app: IO[Application], action: Port -> IO[A]) -> IO[A] =
+    """
+    testWithApplicationSettings :: Settings -> IO Application -> (Port -> IO a) -> IO a
+    """
+    T.cast(IO[A], myThreadId `bind` (caller => withApplicationSettings(_throwing_to(caller, settings), make_app, action)))
+
+
+def _throwing_to(caller: ThreadId, settings: Settings) -> Settings =
+    settings |> setOnException$(
+        (_req, exc) => throwTo(caller, exc) if defaultShouldDisplayException(exc) else IO.__pure__(())
+    )
+
+
+def testWithApplication[A](make_app: IO[Application], action: Port -> IO[A]) -> IO[A] =
+    """
+    testWithApplication :: IO Application -> (Port -> IO a) -> IO a
+    -- withApplication, for tests: what the application throws, this does too
+    """
+    testWithApplicationSettings(defaultSettings, make_app, action)
+
+
+__all__ = [
+    "Port",
+    "HostPreference",
+    "warpVersion",
+    "InvalidRequest",
+    "defaultShouldDisplayException",
+    "defaultOnException",
+    "defaultOnExceptionResponse",
+    "exceptionResponseForDebug",
+    "Settings",
+    "defaultSettings",
+    "setPort",
+    "setHost",
+    "setOnException",
+    "setOnExceptionResponse",
+    "setOnOpen",
+    "setOnClose",
+    "setTimeout",
+    "setBeforeMainLoop",
+    "setNoParsePath",
+    "setInstallShutdownHandler",
+    "setGracefulShutdownTimeout",
+    "setServerName",
+    "setMaximumBodyFlush",
+    "setLogger",
+    "setAltSvc",
+    "getPort",
+    "getHost",
+    "runSettingsSocket",
+    "runSettings",
+    "run",
+    "runEnv",
+    "openFreePort",
+    "withApplicationSettings",
+    "withApplication",
+    "testWithApplicationSettings",
+    "testWithApplication",
+]

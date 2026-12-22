@@ -29,7 +29,7 @@ from prelude.base.instances import defines, method
 from prelude.util import unalias
 from prelude.base.types import Either, Maybe, Unit, ErrorCall, NonTermination, FixIOException, Left, Right, Just, nothing  # NOQA (re-exported)
 from prelude.base.io import IO, asIO, unIO, \IOError, ioError, userError  # NOQA (re-exported)
-from prelude.base.classes import \fmap, bind, seqM, pure
+from prelude.base.classes import Monadic, \fmap, bind, seqM, pure
 from prelude.base.masking import (
     MaskingState,
     Unmasked,
@@ -224,7 +224,7 @@ def catch[A, B](action: IO[A], handler: T.Any -> IO[B]) -> IO[A | B] =
     IO(() => _attempt(io).handle(_handled_type(handler), handler ..> unIO).unwrap())
 
 
-data Handler[A](handler: T.Any -> IO[A]):
+data Handler[A](handler: T.Any -> Monadic[A]):
     """
     data Handler a = forall e. Exception e => Handler (e -> IO a)
     -- the exception type comes from the annotation on handler's parameter,
@@ -246,7 +246,7 @@ def _first_handler(handlers: T.Tuple[Handler, ...], exc: BaseException) -> T.Any
     handler = next((h.handler for h in handlers if exc `isinstance` _handled_type(h.handler)), None)
     if handler is None:
         raise exc
-    return unIO(handler(exc))
+    return unIO(T.cast(IO[T.Any], handler(exc)))
 
 
 def mapException[E <: BaseException, A](func: E -> BaseException, thunk: () -> A) -> A:

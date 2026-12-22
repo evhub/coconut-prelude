@@ -1,0 +1,178 @@
+"""
+Network.Wai.Middleware.Static (the wai-middleware-static package): serving the
+files in a folder.
+
+    staticPolicy(noDots() >-> addBase("static"))    # /a.css is static/a.css
+
+    # / and /docs/ too, with only some types of file
+    staticPolicy(noDots() >-> (hasSuffix(".html") <|> hasSuffix(".css") <|> only([("", "index.html")])) >-> addBase("public"))
+
+A Policy says what file there is for a path, if any. If there isn't one, it's
+the application that answers.
+"""
+
+import os as _os
+
+from prelude.base.classes import alt, bind
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Status import status200
+from prelude.Network.Mime import defaultMimeLookup
+from prelude.Network.Wai import Middleware, Request, Response, responseFile
+
+operator >->
+
+
+data Policy(tryPolicy: str -> Maybe[str]):
+    """
+    newtype Policy = Policy {tryPolicy :: String -> Maybe String}
+    -- (>->) gives the result of the first to the second, and (<|>) tries the
+    --  second if the first gives Nothing
+    """
+
+    def __mappend__(self, other: Policy) -> Policy = self >-> other
+
+    @staticmethod
+    def __mempty__() -> Policy = Policy(Just)
+
+    def __alt__(self, other: Policy) -> Policy = Policy(path => self.tryPolicy(path) `alt` other.tryPolicy(path))
+
+    @staticmethod
+    def __empty__() -> Policy = Policy(const(nothing))
+
+
+def (first: Policy) >-> (second: Policy) -> Policy =
+    """
+    (>->) :: Policy -> Policy -> Policy
+    """
+    Policy(path => first.tryPolicy(path) `bind` second.tryPolicy)
+
+
+def policy(func: str -> Maybe[str]) -> Policy =
+    """
+    policy :: (String -> Maybe String) -> Policy
+    """
+    Policy(func)
+
+
+def predicate(pred: str -> bool) -> Policy =
+    """
+    predicate :: (String -> Bool) -> Policy
+    """
+    Policy(path => Just(path) if pred(path) else nothing)
+
+
+def addBase(base: str) -> Policy =
+    """
+    addBase :: String -> Policy
+    -- the folder that the files are in
+    """
+    Policy(path => Just(_os.path.join(base, path)))
+
+
+def addSlash() -> Policy =
+    """
+    addSlash :: Policy
+    -- puts a slash before the path, if there isn't one
+    """
+    Policy(path => Just(path if path.startswith("/") else "/" + path))
+
+
+def hasPrefix(prefix: str) -> Policy =
+    """
+    hasPrefix :: String -> Policy
+    """
+    predicate(.startswith(prefix))
+
+
+def hasSuffix(suffix: str) -> Policy =
+    """
+    hasSuffix :: String -> Policy
+    """
+    predicate(.endswith(suffix))
+
+
+def contains(piece: str) -> Policy =
+    """
+    contains :: String -> Policy
+    """
+    predicate((piece in .))
+
+
+def noDots() -> Policy =
+    """
+    noDots :: Policy
+    -- nothing with ".." in it, which could be a way out of the folder
+    """
+    predicate((".." not in .))
+
+
+def isNotAbsolute() -> Policy =
+    """
+    isNotAbsolute :: Policy
+    """
+    predicate(path => not path.startswith("/"))
+
+
+def only(paths: (str; str)[]) -> Policy =
+    """
+    only :: [(String, String)] -> Policy
+    -- these paths, as these files
+    """
+    Policy(lookup$(?, paths))
+
+
+def staticPolicy(chosen: Policy) -> Middleware =
+    """
+    staticPolicy :: Policy -> Middleware
+    """
+    unsafeStaticPolicy(noDots() >-> isNotAbsolute() >-> chosen)
+
+
+def unsafeStaticPolicy(chosen: Policy) -> Middleware =
+    """
+    unsafeStaticPolicy :: Policy -> Middleware
+    -- without making sure that the path stays in the folder
+    """
+    app => (req, respond) => app(req, respond) if (found := _file_for(chosen, req)) is None else respond(found)
+
+
+#: static :: Middleware
+#: -- the files in the folder that it's run from
+static: Middleware = staticPolicy(Policy(Just))
+
+
+def _file_for(chosen: Policy, req: Request) -> Response?:
+    path = "/".join(req.pathInfo)
+    if req.requestMethod not in (b"GET", b"HEAD") or "\0" in path:
+        return None
+    match chosen.tryPolicy(path):
+        case Just(found) if _os.path.isfile(found):
+            return responseFile(status200, [("Content-Type", _content_type(found))], found)
+        case _:
+            return None
+
+
+def _content_type(path: str) -> bytes =
+    found + b"; charset=utf-8" if found.startswith(b"text/") else found where:
+        found = defaultMimeLookup(path)
+
+
+__all__ = [
+    "Policy",
+    (>->).__name__,
+    "policy",
+    "predicate",
+    "addBase",
+    "addSlash",
+    "hasPrefix",
+    "hasSuffix",
+    "contains",
+    "noDots",
+    "isNotAbsolute",
+    "only",
+    "staticPolicy",
+    "unsafeStaticPolicy",
+    "static",
+    (>->).__name__,
+]

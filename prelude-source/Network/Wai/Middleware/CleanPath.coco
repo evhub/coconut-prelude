@@ -1,0 +1,24 @@
+"""Network.Wai.Middleware.CleanPath (from the wai-extra package)."""
+
+from prelude.base.types import Either, Left, Right
+from prelude.Network.HTTP.Types.Status import status301
+from prelude.Network.Wai import Application, responseLBS
+
+
+def cleanPath(split: str[] -> Either[bytes, str[]], prefix: bytes, app: str[] -> Application) -> Application =
+    """
+    cleanPath :: ([Text] -> Either ByteString [Text]) -> ByteString -> ([Text] -> Application) -> Application
+    -- redirects to prefix + path if split gives Left(path)
+    """
+    (req, respond) => _cleaned(split(req.pathInfo), prefix, app, req, respond)
+
+
+case def _cleaned:
+    case(Right(pieces), _, app, req, respond) = app(pieces)(req, respond)
+    case(Left(path), prefix, _, req, respond) =
+        respond(responseLBS(status301, [("Location", prefix + path + req.rawQueryString)], b""))
+
+
+__all__ = [
+    "cleanPath",
+]

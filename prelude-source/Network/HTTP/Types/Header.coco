@@ -1,0 +1,241 @@
+"""
+Network.HTTP.Types.Header (from the http-types package): the names of headers,
+which compare without regard to case, and byte ranges.
+
+    headers: ResponseHeaders = [(hContentType, b"text/html"), (mk(b"x-mine"), b"1")]
+    lookup(mk(b"content-type"), headers) == Just(b"text/html")
+
+    parseByteRanges(b"bytes=0-499,-500") == Just([ByteRangeFromTo(0, 499), ByteRangeSuffix(500)])
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.Data.ByteString.Char8 import readInteger, stripPrefix
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.util import deriving
+
+
+#: type HeaderName = CI ByteString
+type HeaderName = CI[bytes]
+#: type Header = (HeaderName, ByteString)
+type Header = (HeaderName; bytes)
+#: type RequestHeaders = [Header]
+type RequestHeaders = Header[]
+#: type ResponseHeaders = [Header]
+type ResponseHeaders = Header[]
+
+
+hAccept: HeaderName = mk(b"Accept")
+hAcceptCharset: HeaderName = mk(b"Accept-Charset")
+hAcceptEncoding: HeaderName = mk(b"Accept-Encoding")
+hAcceptLanguage: HeaderName = mk(b"Accept-Language")
+hAcceptRanges: HeaderName = mk(b"Accept-Ranges")
+hAge: HeaderName = mk(b"Age")
+hAllow: HeaderName = mk(b"Allow")
+hAuthorization: HeaderName = mk(b"Authorization")
+hCacheControl: HeaderName = mk(b"Cache-Control")
+hConnection: HeaderName = mk(b"Connection")
+hContentDisposition: HeaderName = mk(b"Content-Disposition")
+hContentEncoding: HeaderName = mk(b"Content-Encoding")
+hContentLanguage: HeaderName = mk(b"Content-Language")
+hContentLength: HeaderName = mk(b"Content-Length")
+hContentLocation: HeaderName = mk(b"Content-Location")
+hContentMD5: HeaderName = mk(b"Content-MD5")
+hContentRange: HeaderName = mk(b"Content-Range")
+hContentType: HeaderName = mk(b"Content-Type")
+hCookie: HeaderName = mk(b"Cookie")
+hDate: HeaderName = mk(b"Date")
+hETag: HeaderName = mk(b"ETag")
+hExpect: HeaderName = mk(b"Expect")
+hExpires: HeaderName = mk(b"Expires")
+hFrom: HeaderName = mk(b"From")
+hHost: HeaderName = mk(b"Host")
+hIfMatch: HeaderName = mk(b"If-Match")
+hIfModifiedSince: HeaderName = mk(b"If-Modified-Since")
+hIfNoneMatch: HeaderName = mk(b"If-None-Match")
+hIfRange: HeaderName = mk(b"If-Range")
+hIfUnmodifiedSince: HeaderName = mk(b"If-Unmodified-Since")
+hLastModified: HeaderName = mk(b"Last-Modified")
+hLocation: HeaderName = mk(b"Location")
+hMaxForwards: HeaderName = mk(b"Max-Forwards")
+hMIMEVersion: HeaderName = mk(b"MIME-Version")
+hOrigin: HeaderName = mk(b"Origin")
+hPragma: HeaderName = mk(b"Pragma")
+hPrefer: HeaderName = mk(b"Prefer")
+hPreferenceApplied: HeaderName = mk(b"Preference-Applied")
+hProxyAuthenticate: HeaderName = mk(b"Proxy-Authenticate")
+hProxyAuthorization: HeaderName = mk(b"Proxy-Authorization")
+hRange: HeaderName = mk(b"Range")
+hReferer: HeaderName = mk(b"Referer")
+hRetryAfter: HeaderName = mk(b"Retry-After")
+hServer: HeaderName = mk(b"Server")
+hSetCookie: HeaderName = mk(b"Set-Cookie")
+hTE: HeaderName = mk(b"TE")
+hTrailer: HeaderName = mk(b"Trailer")
+hTransferEncoding: HeaderName = mk(b"Transfer-Encoding")
+hUpgrade: HeaderName = mk(b"Upgrade")
+hUserAgent: HeaderName = mk(b"User-Agent")
+hVary: HeaderName = mk(b"Vary")
+hVia: HeaderName = mk(b"Via")
+hWWWAuthenticate: HeaderName = mk(b"WWW-Authenticate")
+hWarning: HeaderName = mk(b"Warning")
+
+
+def _to_bytes(s: bytes | str) -> bytes = s.encode() if s `isinstance` str else s
+
+
+def _header_name(name: CI[bytes] | bytes | str) -> HeaderName =
+    """The name, which can be given as a str or bytes, as it can in Haskell with OverloadedStrings."""
+    name if name `isinstance` CI else mk(_to_bytes(name))
+
+
+def _to_header(header: T.Any) -> Header = (_header_name(header[0]), _to_bytes(header[1]))
+
+
+union ByteRange:
+    """
+    data ByteRange = ByteRangeFrom Integer | ByteRangeFromTo Integer Integer | ByteRangeSuffix Integer
+    -- from a position to the end, from one position to another (including
+    --  both), or the last so many bytes
+    """
+    data ByteRangeFrom(start: int)
+    data ByteRangeFromTo(start: int, end: int)
+    data ByteRangeSuffix(size: int)
+
+
+deriving("Ord", "Read")(ByteRange)
+
+#: type ByteRanges = [ByteRange]
+type ByteRanges = ByteRange[]
+
+
+case def renderByteRange:
+    """
+    renderByteRange :: ByteRange -> ByteString
+    """
+    type(byte_range: ByteRange) -> bytes
+    case(ByteRangeFrom(start)) = b"%d-" % start
+    case(ByteRangeFromTo(start, end)) = b"%d-%d" % (start, end)
+    case(ByteRangeSuffix(size)) = b"-%d" % size
+
+
+def renderByteRangeBuilder(byte_range: ByteRange) -> Builder =
+    """
+    renderByteRangeBuilder :: ByteRange -> Builder
+    """
+    byte_range |> renderByteRange |> byteString
+
+
+def renderByteRanges(ranges: ByteRanges) -> bytes =
+    """
+    renderByteRanges :: ByteRanges -> ByteString
+    """
+    b"bytes=" + b",".join(map(renderByteRange, ranges))
+
+
+def renderByteRangesBuilder(ranges: ByteRanges) -> Builder =
+    """
+    renderByteRangesBuilder :: ByteRanges -> Builder
+    """
+    ranges |> renderByteRanges |> byteString
+
+
+case def _range:
+    """The range that starts with the given number, and what's left."""
+    type(start: int, rest: bytes) -> Maybe[(ByteRange; bytes)]
+    case(start, rest if start < 0) = Just((ByteRangeSuffix(-start), rest))
+    case(start, rest if not rest.startswith(b"-")) = nothing
+    case(start, rest) =
+        match readInteger(rest[1:]):
+            case Just((end, after)) if end >= start = Just((ByteRangeFromTo(start, end), after))
+            case _ = Just((ByteRangeFrom(start), rest[1:]))
+
+
+def _ranges(s: bytes, done: ByteRange[]) -> Maybe[ByteRanges] =
+    match readInteger(s) `bind` (found => _range(*found)):
+        case Just((byte_range, b"")) = Just([*done, byte_range])
+        case Just((byte_range, rest)) if rest.startswith(b",") = _ranges(rest[1:], [*done, byte_range])
+        case _ = nothing
+
+
+def parseByteRanges(header: bytes) -> Maybe[ByteRanges] =
+    """
+    parseByteRanges :: ByteString -> Maybe ByteRanges
+    -- from the value of a Range header
+    """
+    stripPrefix(b"bytes=", header) `bind` (ranges => _ranges(ranges, []))
+
+
+__all__ = [
+    "Header",
+    "HeaderName",
+    "RequestHeaders",
+    "ResponseHeaders",
+    "hAccept",
+    "hAcceptCharset",
+    "hAcceptEncoding",
+    "hAcceptLanguage",
+    "hAcceptRanges",
+    "hAge",
+    "hAllow",
+    "hAuthorization",
+    "hCacheControl",
+    "hConnection",
+    "hContentDisposition",
+    "hContentEncoding",
+    "hContentLanguage",
+    "hContentLength",
+    "hContentLocation",
+    "hContentMD5",
+    "hContentRange",
+    "hContentType",
+    "hCookie",
+    "hDate",
+    "hETag",
+    "hExpect",
+    "hExpires",
+    "hFrom",
+    "hHost",
+    "hIfMatch",
+    "hIfModifiedSince",
+    "hIfNoneMatch",
+    "hIfRange",
+    "hIfUnmodifiedSince",
+    "hLastModified",
+    "hLocation",
+    "hMaxForwards",
+    "hMIMEVersion",
+    "hOrigin",
+    "hPragma",
+    "hPrefer",
+    "hPreferenceApplied",
+    "hProxyAuthenticate",
+    "hProxyAuthorization",
+    "hRange",
+    "hReferer",
+    "hRetryAfter",
+    "hServer",
+    "hSetCookie",
+    "hTE",
+    "hTrailer",
+    "hTransferEncoding",
+    "hUpgrade",
+    "hUserAgent",
+    "hVary",
+    "hVia",
+    "hWWWAuthenticate",
+    "hWarning",
+    "ByteRange",
+    "ByteRangeFrom",
+    "ByteRangeFromTo",
+    "ByteRangeSuffix",
+    "renderByteRangeBuilder",
+    "renderByteRange",
+    "ByteRanges",
+    "renderByteRangesBuilder",
+    "renderByteRanges",
+    "parseByteRanges",
+]

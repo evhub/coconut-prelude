@@ -1,0 +1,23 @@
+"""Network.Wai.Middleware.Autohead (from the wai-extra package)."""
+
+from prelude.base.io import IO
+from prelude.Network.Wai import Application, Middleware, Request, Response, ResponseReceived, responseBuilder, responseHeaders, responseStatus
+from prelude.Data.ByteString.Builder import byteString
+
+
+def _autohead(app: Application, req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived] =
+    app(req, respond) if req.requestMethod != b"HEAD" else app(
+        req._replace(requestMethod=b"GET"),
+        res => respond(responseBuilder(responseStatus(res), responseHeaders(res), byteString(b""))),
+    )
+
+
+#: autohead :: Middleware
+#: -- answers a HEAD request in the way that the application answers a GET,
+#: --  without the body
+autohead: Middleware = app => _autohead$(app)
+
+
+__all__ = [
+    "autohead",
+]

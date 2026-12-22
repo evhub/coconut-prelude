@@ -1,0 +1,639 @@
+"""Tests for wai, wai-extra, warp, and the middleware."""
+
+import gzip
+import socket
+import threading
+import time
+import typing as T
+
+import pytest
+
+from prelude import \fmap, Just, Left, Right, IO, Unit, bind, mapM_, nothing, show, unIO
+from prelude.Control.Concurrent import forkIO, killThread, threadDelay
+from prelude.Control.Concurrent.Chan import newChan, writeChan
+from prelude.Control.Monad.Trans.Resource import runResourceT, withInternalState
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.HTTP.Types import status200, status201, status404
+from prelude.Network.Wai import (
+    ChunkedBody,
+    FilePart,
+    Request,
+    Response,
+    ResponseReceived,
+    consumeRequestBodyStrict,
+    defaultRequest,
+    getRequestBodyChunk,
+    ifRequest,
+    mapResponseHeaders,
+    mapResponseStatus,
+    modifyRequest,
+    modifyResponse,
+    responseBuilder,
+    responseFile,
+    responseHeaders,
+    responseLBS,
+    responseRaw,
+    responseStatus,
+    responseStream,
+    setRequestBodyChunks,
+)
+from prelude.Network.Wai.EventSource import CloseEvent, CommentEvent, RetryEvent, ServerEvent_, eventSourceAppChan
+from prelude.Network.Wai.Handler.Warp import (
+    defaultSettings,
+    openFreePort,
+    runSettingsSocket,
+    setBeforeMainLoop,
+    setInstallShutdownHandler,
+    setLogger,
+    setOnException,
+    setOnExceptionResponse,
+    setServerName,
+    setTimeout,
+    withApplication,
+    withApplicationSettings,
+)
+import prelude.Network.Wai.Handler.Warp as Warp
+from prelude.Network.Wai.Header import contentLength, parseQValueList, replaceHeader
+from prelude.Network.Wai.Middleware.AcceptOverride import acceptOverride
+from prelude.Network.Wai.Middleware.AddHeaders import addHeaders
+from prelude.Network.Wai.Middleware.Autohead import autohead
+from prelude.Network.Wai.Middleware.CleanPath import cleanPath
+from prelude.Network.Wai.Middleware.Cors import cors, simpleCors, simpleCorsResourcePolicy
+from prelude.Network.Wai.Middleware.ForceSSL import forceSSL
+from prelude.Network.Wai.Middleware.Gzip import (
+    GzipCacheFolder,
+    GzipCompress,
+    GzipIgnore,
+    GzipPreCompressed,
+    GzipSettings,
+    defaultGzipSettings,
+)
+import prelude.Network.Wai.Middleware.Gzip as Gzip
+from prelude.Network.Wai.Middleware.HealthCheckEndpoint import healthCheck
+from prelude.Network.Wai.Middleware.HttpAuth import basicAuth, extractBasicAuth, extractBearerAuth
+import prelude.Network.Wai.Middleware.Local as Local
+from prelude.Network.Wai.Middleware.MethodOverride import methodOverride
+from prelude.Network.Wai.Middleware.MethodOverridePost import methodOverridePost
+from prelude.Network.Wai.Middleware.RealIp import realIp
+from prelude.Network.Wai.Middleware.RequestLogger import (
+    Apache,
+    Callback_,
+    CustomOutputFormat,
+    DetailedSettings,
+    DetailedWithSettings,
+    FromHeader,
+    RequestLoggerSettings,
+    mkRequestLogger,
+)
+from prelude.Network.Wai.Middleware.RequestSizeLimit import (
+    defaultRequestSizeLimitSettings,
+    requestSizeLimitMiddleware,
+    setMaxLengthForRequest,
+)
+from prelude.Network.Wai.Middleware.Rewrite import rewritePureWithQueries, rewriteRoot
+from prelude.Network.Wai.Middleware.Select import selectMiddleware, selectMiddlewareOn, selectMiddlewareOnRawPathInfo
+from prelude.Network.Wai.Middleware.Static import addBase, hasSuffix, noDots, only, staticPolicy
+from prelude.Network.Wai.Middleware.Static import operator >->
+from prelude.Network.Wai.Middleware.StreamFile import streamFile
+from prelude.Network.Wai.Middleware.StripHeaders import stripHeader
+import prelude.Network.Wai.Middleware.Timeout as Timeout
+from prelude.Network.Wai.Middleware.Vhost import redirectWWW, vhost
+from prelude.Network.Wai.Parse import (
+    FileInfo,
+    MaxFileNumberExceeded,
+    MaxFileSizeExceeded,
+    MaxParamSizeExceeded,
+    ParamNameTooLong,
+    defaultParseRequestBodyOptions,
+    lbsBackEnd,
+    parseContentType,
+    parseHttpAccept,
+    parseRequestBody,
+    parseRequestBodyEx,
+    setMaxRequestFileSize,
+    setMaxRequestNumFiles,
+    setMaxRequestParmsSize,
+    tempFileBackEnd,
+)
+from prelude.Network.Wai.Test import (
+    SRequest,
+    SResponse,
+    Session,
+    assertBody,
+    assertBodyContains,
+    assertClientCookieExists,
+    assertClientCookieValue,
+    assertContentType,
+    assertHeader,
+    assertNoHeader,
+    assertStatus,
+    deleteClientCookie,
+    assertNoClientCookieExists,
+    request,
+    runSession,
+    setPath,
+    srequest,
+)
+from prelude.Network.Wai.UrlMap import mapUrls, mount, mountRoot
+from prelude.base.do_notation import do
+from prelude.base.operators import operator <|>, operator <>
+from prelude.tests.helpers import raised
+
+
+type _Respond = Response -> IO[ResponseReceived]
+
+
+def app(req: Request, respond: _Respond) -> IO[ResponseReceived] =
+    match req.pathInfo:
+        case [] = respond(responseLBS(status200, [("Content-Type", "text/plain")], b"Hello!"))
+        case ["echo"] = consumeRequestBodyStrict(req) `bind` (body => respond(responseLBS(status200, [], body)))
+        case ["show"] = respond(responseLBS(status200, [], b" ".join([
+            req.requestMethod, req.rawPathInfo, req.rawQueryString, *(b"%b=%b" % (k.original, v) for k, v in req.requestHeaders)
+        ])))
+        case ["long"] = respond(responseLBS(status200, [("Content-Type", "text/html")], b"long " * 1000))
+        case ["stream"] = respond(responseStream(status200, [("Content-Type", "text/plain")], (write, flush) => (
+            mapM_(n => write(b"%d," % n) `bind` ((_) => flush), range(5))
+        )))
+        case ["cookie"] = respond(responseLBS(status200, [("Set-Cookie", "a=1; Path=/")], b""))
+        case ["ignore"] = respond(responseLBS(status200, [], b"ignored"))
+        case ["twice"] = respond(responseLBS(status200, [], b"1")) `bind` ((_) => respond(responseLBS(status200, [], b"2")))
+        case ["raw"] = respond(responseRaw((receive, send) => (
+            receive `bind` (data => send(b"got " + data))
+        ), responseLBS(status404, [], b"")))
+        case ["boom"] = IO(() => 1 / 0)  # type: ignore
+        case _ = respond(responseLBS(status404, [], b"What?"))
+
+
+def ask(tried: T.Any, path: str, method: str = "GET", headers: T.Any = (), body: bytes = b"") -> SResponse =
+    sent |> srequest |> runSession$(?, tried) |> unIO where:
+        bare = defaultRequest._replace(requestMethod=method.encode(), requestHeaders=[
+            (_CI(name), value.encode()) for name, value in headers
+        ])
+        sent = SRequest(setPath(bare, path), body)
+
+
+def _CI(name: str) -> T.Any = mk(name.encode())
+
+
+def header(name: str, res: SResponse) -> bytes? = dict(res.simpleHeaders).get(_CI(name))
+
+
+# Wai itself:
+
+def test_responses() -> None:
+    res = responseLBS(status200, [("X-A", "b")], b"body")
+    assert responseStatus(res) == status200
+    assert responseHeaders(mapResponseHeaders(hs => [*hs, (_CI("X-C"), b"d")], res)) == [(_CI("X-A"), b"b"), (_CI("X-C"), b"d")]
+    assert responseStatus(mapResponseStatus(const(status404), responseRaw((_, _send) => IO.__pure__(()), res))) == status404
+    assert ask((_req, respond) => respond(responseBuilder(status201, [], byteString(b"a") <> byteString(b"b"))), "/").simpleBody == b"ab"
+
+
+def test_show_request() -> None:
+    shown = show(setPath(defaultRequest, "/a%20b/c?d=e&f"))
+    assert 'rawPathInfo = "/a%20b/c", rawQueryString = "?d=e&f"' in shown
+    assert 'pathInfo = ["a b","c"], queryString = [("d",Just "e"),("f",Nothing)]' in shown
+    assert "requestBody = <IO ByteString>, vault = <Vault>, requestBodyLength = KnownLength 0}" in shown
+
+
+def test_basic_middleware() -> None:
+    shout = modifyResponse(mapResponseStatus$(const(status201)))
+    assert ask(shout(app), "/").simpleStatus == status201
+    assert ask(ifRequest(req => req.pathInfo == ["x"], shout)(app), "/").simpleStatus == status200
+    assert ask(modifyRequest(setPath$(?, "/echo"))(app), "/", body=b"abc").simpleBody == b"abc"
+
+
+@do
+async def _session() -> Session[Unit]:
+    res = await request(setPath(defaultRequest, "/"))
+    await assertStatus(200, res)
+    await assertContentType("text/plain", res)
+    await assertBody(b"Hello!", res)
+    await assertBodyContains(b"ell", res)
+    await assertNoHeader("X-A", res)
+    await assertNoClientCookieExists("no cookie", b"a")
+    cookie = await request(setPath(defaultRequest, "/cookie"))
+    await assertHeader("Set-Cookie", b"a=1; Path=/", cookie)
+    await assertClientCookieExists("cookie", b"a")
+    await assertClientCookieValue("value", b"a", b"1")
+    shown = await request(setPath(defaultRequest, "/show"))
+    await assertBody(b"GET /show  Cookie=a=1", shown)
+    await deleteClientCookie(b"a")
+    again = await request(setPath(defaultRequest, "/show"))
+    return assertBody(b"GET /show ", again)
+
+
+def test_session() -> None:
+    assert unIO(runSession(_session(), app)) == ()
+    failing = request(setPath(defaultRequest, "/")) `bind` assertStatus$(404)
+    failure = raised(() => unIO(runSession(failing, app)))
+    assert "Expected status code 404, but received 200" in str(failure)
+
+
+# Headers and forms:
+
+def test_header() -> None:
+    assert contentLength([(_CI("content-length"), b"12")]) == Just(12)
+    assert contentLength([(_CI("Content-Length"), b"-1")]) == nothing
+    assert replaceHeader("A", b"2", [(_CI("a"), b"1"), (_CI("b"), b"1")]) == [(_CI("A"), b"2"), (_CI("b"), b"1")]
+    assert parseQValueList(b"gzip, br;q=0.5, x;q=0, y;q=1.000, z;q=2") == [
+        (b"gzip", Just(1000)), (b"br", Just(500)), (b"x", Just(0)), (b"y", Just(1000)), (b"z", nothing)
+    ]
+    assert parseContentType(b'text/html; charset="utf-8"; x=y') == (b"text/html", [(b"charset", b"utf-8"), (b"x", b"y")])
+    assert parseHttpAccept(b"text/*;q=0.5, */*;q=0.5, text/html, text/plain;q=0.5") == [
+        b"text/html", b"text/plain", b"text/*", b"*/*"
+    ]
+
+
+_FORM = b"\r\n".join([
+    b"ignored", b"--XX", b'Content-Disposition: form-data; name="a"', b"", b"1\r\n2--X", b"--XX",
+    b'Content-Disposition: form-data; name="f"; filename="f.txt"', b"Content-Type: text/plain", b"", b"contents\r\n", b"--XX",
+    b'content-disposition: form-data; name="g"; filename=""', b"", b"", b"--XX--", b"ignored",
+])
+
+
+def _form_request(body: bytes, size: int, content_type: str = "multipart/form-data; boundary=XX") -> Request =
+    setRequestBodyChunks(IO(() => next(pieces, b"")), defaultRequest._replace(
+        requestMethod=b"POST", requestHeaders=[(_CI("Content-Type"), content_type.encode())], requestBodyLength=ChunkedBody()
+    )) where:
+        pieces = iter([body[i:i + size] for i in range(0, len(body), size)])
+
+
+@pytest.mark.parametrize("size", [1, 2, 3, 7, 50, 1000])
+def test_multipart(size: int) -> None:
+    fields, files = unIO(parseRequestBody(lbsBackEnd, _form_request(_FORM, size)))
+    assert fields == [(b"a", b"1\r\n2--X")]
+    assert files == [
+        (b"f", FileInfo(b"f.txt", b"text/plain", b"contents\r\n")),
+        (b"g", FileInfo(b"", b"application/octet-stream", b"")),
+    ]
+
+
+def test_form_limits() -> None:
+    parse = (options, body=_FORM) => raised(() => unIO(parseRequestBodyEx(options, lbsBackEnd, _form_request(body, 10))))
+    assert parse(setMaxRequestParmsSize(3, defaultParseRequestBodyOptions)) `isinstance` MaxParamSizeExceeded
+    assert parse(setMaxRequestNumFiles(1, defaultParseRequestBodyOptions)) `isinstance` MaxFileNumberExceeded
+    assert parse(setMaxRequestFileSize(5, defaultParseRequestBodyOptions)) `isinstance` MaxFileSizeExceeded
+    long_name = _FORM.replace(b'name="a"', b'name="' + b"a" * 33 + b'"')
+    assert parse(defaultParseRequestBodyOptions, long_name) `isinstance` ParamNameTooLong
+
+
+def test_urlencoded_and_others() -> None:
+    form = _form_request(b"a=1&b=x+y%26", 4, "application/x-www-form-urlencoded; charset=utf-8")
+    assert unIO(parseRequestBody(lbsBackEnd, form)) == ([(b"a", b"1"), (b"b", b"x y&")], [])
+    assert unIO(parseRequestBody(lbsBackEnd, _form_request(b"{}", 4, "application/json"))) == ([], [])
+
+
+def test_temp_files() -> None:
+    def use(state: T.Any) -> IO[(str; bytes)]:
+        parsed = parseRequestBody(tempFileBackEnd$(state), _form_request(_FORM, 10))
+        return parsed `bind` (def ((_, files)) => IO(() => (files[0][1].fileContent, _read(files[0][1].fileContent))))
+    path, contents = unIO(runResourceT(withInternalState(use)))
+    assert contents == b"contents\r\n"
+    assert raised(() => _read(path)) `isinstance` FileNotFoundError
+
+
+def _read(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
+
+
+# Middleware:
+
+def test_headers_middleware() -> None:
+    added = addHeaders([("X-Frame-Options", "DENY")])(app)
+    assert header("x-frame-options", ask(added, "/")) == b"DENY"
+    assert header("x-frame-options", ask(modifyResponse(stripHeader("X-Frame-Options"))(added), "/")) is None
+    head = ask(autohead(app), "/", "HEAD")
+    assert (head.simpleBody, header("Content-Type", head)) == (b"", b"text/plain")
+
+
+def test_overrides() -> None:
+    assert ask(methodOverride(app), "/show?_method=PUT", "POST").simpleBody.startswith(b"PUT /show")
+    assert ask(methodOverride(app), "/show?_method=PUT", "GET").simpleBody.startswith(b"GET /show")
+    form = [("Content-Type", "application/x-www-form-urlencoded")]
+    assert ask(methodOverridePost(app), "/show", "POST", form, b"_method=DELETE&a=b").simpleBody.startswith(b"DELETE")
+    assert ask(methodOverridePost(app), "/echo", "POST", form, b"_method=DELETE&a=b").simpleBody == b"_method=DELETE&a=b"
+    assert b"Accept=text/x" in ask(acceptOverride(app), "/show?_accept=text/x", headers=[("Accept", "a/b")]).simpleBody
+
+
+def test_redirects() -> None:
+    res = ask(forceSSL(app), "/a?b=c", headers=[("Host", "example.com")])
+    assert (res.simpleStatus.statusCode, header("Location", res)) == (301, b"https://example.com/a?b=c")
+    assert ask(forceSSL(app), "/", headers=[("Host", "example.com"), ("X-Forwarded-Proto", "https")]).simpleBody == b"Hello!"
+    www = redirectWWW("https://example.com/", app)
+    assert header("Location", ask(www, "/", headers=[("Host", "www.example.com")])) == b"https://example.com/"
+    assert ask(www, "/", headers=[("Host", "example.com")]).simpleBody == b"Hello!"
+    clean = cleanPath(path => Left(b"/clean") if path == ["dirty"] else Right(path), b"http://a", const(app))
+    assert header("Location", ask(clean, "/dirty?x=y")) == b"http://a/clean?x=y"
+    assert ask(clean, "/").simpleBody == b"Hello!"
+
+
+def test_routing_middleware() -> None:
+    assert ask(healthCheck(app), "/_healthz").simpleBody == b"-"
+    urls = mapUrls(mount("api", app) <|> mount("a", mountRoot(app)))
+    assert ask(urls, "/api/show").simpleBody == b"GET /show "
+    assert [ask(urls, path).simpleStatus.statusCode for path in ["/a", "/api/", "/nope", "/"]] == [200, 404, 404, 404]
+    hosts = vhost([(req => req.requestHeaderHost == Just(b"a.com"), app)], (_req, respond) => respond(responseLBS(status200, [], b"other")))
+    assert [ask(hosts, "/", headers=[("Host", host)]).simpleBody for host in ["a.com", "b.com"]] == [b"Hello!", b"other"]
+    rewritten = rewritePureWithQueries((paths, _headers) => (["show", *paths[0][1:]][:1], paths[1]))(app)
+    assert ask(rewritten, "/old?a=b").simpleBody == b"GET /show ?a=b"
+    assert ask(rewriteRoot("show")(app), "/").simpleBody == b"GET /show "
+    selection = selectMiddlewareOnRawPathInfo(b"/", addHeaders([("X", "1")])) <> selectMiddlewareOn(const(True), addHeaders([("X", "2")]))
+    assert [header("X", ask(selectMiddleware(selection)(app), path)) for path in ["/", "/show"]] == [b"1", b"2"]
+
+
+def test_real_ip() -> None:
+    remote = (req, respond) => respond(responseLBS(status200, [], req.remoteHost.host.encode()))
+    from_proxy = modifyRequest(req => req._replace(remoteHost=req.remoteHost._replace(host="127.0.0.1")))
+    forwarded = [("X-Forwarded-For", "6.6.6.6, 1.2.3.4, 10.0.0.1")]
+    assert ask(from_proxy(realIp(remote)), "/", headers=forwarded).simpleBody == b"1.2.3.4"
+    from_elsewhere = modifyRequest(req => req._replace(remoteHost=req.remoteHost._replace(host="9.9.9.9")))
+    assert ask(from_elsewhere(realIp(remote)), "/", headers=forwarded).simpleBody == b"9.9.9.9"
+    local = Local.local(responseLBS(status404, [], b""))
+    assert ask(from_proxy(local(app)), "/").simpleBody == b"Hello!"
+    assert ask(from_elsewhere(local(app)), "/").simpleStatus == status404
+
+
+def test_basic_auth() -> None:
+    protected = basicAuth((user, password) => IO.__pure__((user, password) == (b"ann", b"s:cret")), "Realm")(app)
+    refused = ask(protected, "/")
+    assert (refused.simpleStatus.statusCode, header("WWW-Authenticate", refused)) == (401, b'Basic realm="Realm"')
+    assert ask(protected, "/", headers=[("Authorization", "Basic YW5uOnM6Y3JldA==")]).simpleBody == b"Hello!"
+    assert ask(protected, "/", headers=[("Authorization", "Basic YW5uOng=")]).simpleStatus.statusCode == 401
+    assert extractBasicAuth(b"basic YW5uOnM6Y3JldA==") == Just((b"ann", b"s:cret"))
+    assert extractBasicAuth(b"Bearer abc") == nothing
+    assert extractBearerAuth(b"Bearer abc") == Just(b"abc")
+
+
+def test_gzip(tmp_path: T.Any) -> None:
+    accepts = [("Accept-Encoding", "deflate, gzip")]
+    zipped = Gzip.gzip(defaultGzipSettings)(app)
+    res = ask(zipped, "/long", headers=accepts)
+    assert (header("Content-Encoding", res), header("Vary", res)) == (b"gzip", b"Accept-Encoding")
+    assert gzip.decompress(res.simpleBody) == b"long " * 1000
+    assert gzip.decompress(ask(zipped, "/stream", headers=accepts).simpleBody) == b"0,1,2,3,4,"
+    untouched = [
+        ask(zipped, "/long"), ask(zipped, "/", headers=accepts), ask(zipped, "/long", headers=[("Accept-Encoding", "gzip;q=0")])
+    ]
+    assert [header("Content-Encoding", res) for res in untouched] == [None] * 3
+    assert header("Vary", untouched[0]) == b"Accept-Encoding"
+    page = tmp_path / "page.html"
+    page.write_bytes(b"page " * 1000)
+    files = (_req, respond) => respond(responseFile(status200, [("Content-Type", "text/html")], str(page)))
+    serve = how => ask(Gzip.gzip(GzipSettings(gzipFiles=how))(files), "/", headers=accepts)
+    assert header("Content-Encoding", serve(GzipIgnore())) is None
+    cache = tmp_path / "cache"
+    results = [serve(GzipCompress()), serve(GzipCacheFolder(str(cache))), serve(GzipCacheFolder(str(cache)))]
+    assert [gzip.decompress(res.simpleBody) for res in results] == [b"page " * 1000] * 3
+    assert len(list(cache.iterdir())) == 1
+    assert header("Content-Encoding", serve(GzipPreCompressed(GzipIgnore()))) is None
+    (tmp_path / "page.html.gz").write_bytes(gzip.compress(b"made before"))
+    assert gzip.decompress(serve(GzipPreCompressed(GzipIgnore())).simpleBody) == b"made before"
+
+
+def test_static(tmp_path: T.Any) -> None:
+    root = tmp_path / "root"
+    root.mkdir()
+    (root / "a.css").write_text("css")
+    (root / "b.exe").write_text("exe")
+    (root / "index.html").write_text("index")
+    (tmp_path / "secret.css").write_text("secret")
+    served = staticPolicy(noDots() >-> (hasSuffix(".css") <|> only([("", "index.html")])) >-> addBase(str(root)))(app)
+    css = ask(served, "/a.css")
+    assert (css.simpleBody, header("Content-Type", css)) == (b"css", b"text/css; charset=utf-8")
+    assert ask(served, "/").simpleBody == b"index"
+    missing = ["/b.exe", "/../secret.css", "/%2e%2e/secret.css", "/..%2fsecret.css", "//etc/a.css", "/a.css%00.css", "/nope.css"]
+    assert [ask(served, path).simpleBody for path in missing] == [b"What?"] * len(missing)
+    assert ask(served, "/a.css", "POST").simpleBody == b"What?"
+    streamed = ask(streamFile(served), "/a.css")
+    assert (streamed.simpleBody, header("Content-Length", streamed)) == (b"css", b"3")
+
+
+def test_cors() -> None:
+    assert header("Access-Control-Allow-Origin", ask(simpleCors(app), "/", headers=[("Origin", "http://a")])) == b"*"
+    assert header("Access-Control-Allow-Origin", ask(simpleCors(app), "/")) is None
+    chosen = cors(const(Just(simpleCorsResourcePolicy._replace(
+        corsOrigins=Just(([b"http://a"], True)),
+        corsMethods=[b"PUT"],
+        corsRequestHeaders=["X-Token"],
+        corsExposedHeaders=Just(["X-Total"]),
+        corsMaxAge=Just(60),
+        corsVaryOrigin=True,
+    ))))(app)
+    res = ask(chosen, "/", headers=[("Origin", "http://a")])
+    assert [header(name, res) for name in [
+        "Access-Control-Allow-Origin", "Access-Control-Allow-Credentials", "Vary", "Access-Control-Expose-Headers"
+    ]] == [b"http://a", b"true", b"Origin", b"X-Total"]
+    assert ask(chosen, "/", headers=[("Origin", "http://b")]).simpleBody == b"Unsupported origin: http://b"
+    preflight = (method, asked) => ask(chosen, "/", "OPTIONS", [
+        ("Origin", "http://a"), ("Access-Control-Request-Method", method), ("Access-Control-Request-Headers", asked)
+    ])
+    ok = preflight("PUT", "x-token, accept")
+    assert (ok.simpleStatus, header("Access-Control-Allow-Methods", ok), header("Access-Control-Max-Age", ok)) == (
+        status200, b"PUT, GET, HEAD, POST", b"60"
+    )
+    assert [preflight(*args).simpleStatus.statusCode for args in [("DELETE", "accept"), ("PUT", "x-other")]] == [400, 400]
+
+
+def test_size_limit() -> None:
+    limited = requestSizeLimitMiddleware(setMaxLengthForRequest(const(IO.__pure__(Just(10))), defaultRequestSizeLimitSettings))(app)
+    assert ask(limited, "/echo", body=b"a" * 10).simpleBody == b"a" * 10
+    over = ask(limited, "/echo", body=b"a" * 11)
+    assert (over.simpleStatus.statusCode, over.simpleBody[:15]) == (413, b"Request body to")
+
+
+def test_timeout() -> None:
+    slow = (_req, respond) => threadDelay(5 * 10**6) `bind` ((_) => respond(responseLBS(status200, [], b"")))
+    assert ask(Timeout.timeoutAs(responseLBS(status404, [], b"late"), 0)(slow), "/").simpleBody == b"late"
+    assert ask(Timeout.timeout(5)(app), "/").simpleBody == b"Hello!"
+
+
+def _logged(output_format: T.Any, path: str, **kwargs: T.Any) -> str:
+    lines: T.List[str] = []
+    settings = RequestLoggerSettings(output_format, destination=Callback_(line => IO(() => ident((), side_effect=(_) => lines.append(line)))))
+    ask(unIO(mkRequestLogger(settings))(app), path, **kwargs)
+    return "".join(lines)
+
+
+def test_request_logger() -> None:
+    apache = _logged(Apache(FromHeader()), "/?a=b", headers=[("X-Real-IP", "1.2.3.4"), ("Referer", "r"), ("User-Agent", "u")])
+    assert apache.startswith("1.2.3.4 - - [")
+    assert apache.endswith('] "GET / HTTP/1.0" 200 - "r" "u"\n')
+    custom = CustomOutputFormat((_date, req, status, size) => f"{req.rawPathInfo.decode()} {status.statusCode} {show(size)}")
+    assert _logged(custom, "/nope") == "/nope 404 Nothing"
+    form = [("Content-Type", "application/x-www-form-urlencoded")]
+    hiding = DetailedSettings(useColors=False, mModifyParams=Just(param => nothing if param[0] == b"password" else Just(param)))
+    detailed = _logged(DetailedWithSettings(hiding), "/echo", method="POST", headers=form, body=b"a=1&password=hunter2")
+    assert detailed.startswith('POST /echo\n  Params: [("a","1")]\n  Accept: \n  Status: 200 OK 0.')
+    assert "hunter2" not in detailed
+
+
+# Events:
+
+def test_event_source() -> None:
+    chan = unIO(newChan)
+    events = [
+        ServerEvent_(Just(b"tick"), Just(b"1"), [b"one\ntwo"]), CommentEvent(b"hi"), RetryEvent(500), CloseEvent()
+    ]
+    # (it gets what's written once it's started)
+    unIO(forkIO(threadDelay(50000) `bind` ((_) => mapM_(writeChan$(chan), events))))
+    res = ask(eventSourceAppChan(chan), "/")
+    assert res.simpleBody == b"event:tick\nid:1\ndata:one\ndata:two\n\n:hi\n\nretry:500\n\n"
+    assert header("Content-Type", res) == b"text/event-stream"
+
+
+# Warp:
+
+def _talk(port: int, *sent: bytes) -> bytes:
+    """Everything that the server says until it closes the connection."""
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
+        sent |> map$(sock.sendall) |> consume
+        return b"".join(iter(() => sock.recv(65536), b""))
+
+
+def _to_warp(*sent: bytes, settings: T.Any = defaultSettings, served: T.Any = app) -> bytes =
+    withApplicationSettings(settings, IO.__pure__(served), port => IO(() => _talk(port, *sent))) |> unIO
+
+
+_quiet = setOnException((_req, _exc) => IO.__pure__(()), defaultSettings)
+
+
+def test_warp_keep_alive() -> None:
+    answers = _to_warp(
+        b"GET / HTTP/1.1\r\nHost: a\r\n\r\n",
+        b"POST /echo HTTP/1.1\r\nHost: a\r\nContent-Length: 3\r\n\r\nabc",
+        b"POST /echo HTTP/1.1\r\nHost: a\r\nTransfer-Encoding: chunked\r\n\r\n3;x=y\r\ndef\r\n1\r\ng\r\n0\r\nTrailer: 1\r\n\r\n",
+        # (what isn't read is skipped over)
+        b"POST /ignore HTTP/1.1\r\nHost: a\r\nContent-Length: 5\r\n\r\nabcde",
+        b"HEAD /long HTTP/1.1\r\nHost: a\r\n\r\n",
+        b"GET /stream HTTP/1.1\r\nHost: a\r\nConnection: close\r\n\r\n",
+        b"GET / HTTP/1.1\r\nHost: a\r\n\r\n",
+    )
+    heads = [piece.split(b"\r\n\r\n")[:2] for piece in answers.split(b"HTTP/1.1 ")[1:]]
+    assert [head.split(b"\r\n")[0] for head, _body in heads] == [b"200 OK"] * 6
+    assert [body for _head, body in heads] == [b"Hello!", b"abc", b"defg", b"ignored", b"", b"2\r\n0,\r\n2\r\n1,\r\n2\r\n2,\r\n2\r\n3,\r\n2\r\n4,\r\n0"]
+    assert b"Content-Length: 5000" in heads[4][0]
+    assert b"Server: Warp/" in heads[0][0] and b"Date: " in heads[0][0]
+
+
+def test_warp_http10() -> None:
+    old = _to_warp(b"GET /stream HTTP/1.0\r\n\r\n")
+    assert old.startswith(b"HTTP/1.0 200 OK\r\n") and old.endswith(b"\r\n\r\n0,1,2,3,4,")
+    kept = _to_warp(b"GET / HTTP/1.0\r\nConnection: keep-alive\r\n\r\n", b"GET / HTTP/1.0\r\n\r\n")
+    assert kept.count(b"Hello!") == 2 and b"Connection: keep-alive" in kept
+
+
+@pytest.mark.parametrize("sent, code", [
+    (b"nonsense\r\n\r\n", 400),
+    (b"GET / HTTP/2.0\r\n\r\n", 400),
+    (b"GET / HTTP/1.1\r\nbad header\r\n\r\n", 400),
+    (b"GET / HTTP/1.1\r\nHost : a\r\n\r\n", 400),
+    (b"POST /echo HTTP/1.1\r\nContent-Length: 3\r\nTransfer-Encoding: chunked\r\n\r\n0\r\n\r\n", 400),
+    (b"POST /echo HTTP/1.1\r\nContent-Length: 3\r\nContent-Length: 4\r\n\r\nabcd", 400),
+    (b"POST /echo HTTP/1.1\r\nContent-Length: +3\r\n\r\nabc", 400),
+    (b"GET / HTTP/1.1\r\nA: " + b"a" * 100000 + b"\r\n\r\n", 431),
+])
+def test_warp_bad_requests(sent: bytes, code: int) -> None:
+    answer = _to_warp(sent, b"GET / HTTP/1.1\r\n\r\n", settings=_quiet)
+    assert answer.startswith(b"HTTP/1.1 %d " % code)
+    assert answer.count(b"HTTP/1.1 ") == 1
+
+
+def test_warp_exceptions() -> None:
+    answer = _to_warp(b"GET /boom HTTP/1.1\r\n\r\n", b"GET / HTTP/1.1\r\nConnection: close\r\n\r\n", settings=_quiet)
+    assert answer.startswith(b"HTTP/1.1 500 ") and b"Something went wrong" in answer and answer.endswith(b"Hello!")
+    seen: T.List[T.Any] = []
+    settings = defaultSettings |> setOnException$((req, exc) => IO(() => ident((), side_effect=(_) => seen.append((req, type(exc)))))) |> (
+        setOnExceptionResponse$(exc => responseLBS(status404, [], type(exc).__name__.encode()))
+    ) |> setServerName$(b"")
+    custom = _to_warp(b"GET /boom HTTP/1.1\r\nConnection: close\r\n\r\n", settings=settings)
+    assert custom.endswith(b"ZeroDivisionError") and b"Server:" not in custom
+    assert [(\fmap(.pathInfo, req), exc) for req, exc in seen] == [(Just(["boom"]), ZeroDivisionError)]
+    # (a second response can't be sent)
+    assert _to_warp(b"GET /twice HTTP/1.1\r\n\r\n", settings=_quiet).endswith(b"\r\n\r\n1")
+    # testWithApplication throws them here
+    assert raised(() => unIO(Warp.testWithApplication(
+        IO.__pure__(app), port => IO(() => _talk(port, b"GET /boom HTTP/1.1\r\n\r\n")) `bind` ((_) => threadDelay(10**6))
+    ))) `isinstance` ZeroDivisionError
+
+
+def test_warp_files(tmp_path: T.Any) -> None:
+    path = tmp_path / "file.txt"
+    path.write_bytes(b"0123456789")
+    files = (req, respond) => respond(
+        responseFile(status200, [], str(path) if req.pathInfo != ["nope"] else "/nope", nothing if req.pathInfo != ["part"] else Just(FilePart(2, 3, 10)))
+    )
+    get = (extra=b"", target=b"/", method=b"GET") => _to_warp(
+        method + b" " + target + b" HTTP/1.1\r\n" + extra + b"Connection: close\r\n\r\n", served=files
+    ).split(b"\r\n\r\n", 1)
+    head, body = get()
+    modified = next(line for line in head.split(b"\r\n") if line.startswith(b"Last-Modified: ")).split(b": ")[1]
+    assert body == b"0123456789" and b"Content-Length: 10" in head and b"Accept-Ranges: bytes" in head
+    def answer(extra: bytes) -> (bytes; bytes):
+        found, contents = get(extra)
+        return (found[9:12], contents)
+    assert [answer(extra) for extra in [
+        b"Range: bytes=2-4\r\n",
+        b"Range: bytes=7-\r\n",
+        b"Range: bytes=-2\r\n",
+        b"Range: bytes=20-\r\n",
+        b"If-Modified-Since: " + modified + b"\r\n",
+        b"If-Unmodified-Since: Sat, 01 Jan 2000 00:00:00 GMT\r\n",
+        b"If-Range: Sat, 01 Jan 2000 00:00:00 GMT\r\nRange: bytes=2-4\r\n",
+        b"If-Range: " + modified + b"\r\nRange: bytes=2-4\r\n",
+    ]] == [
+        (b"206", b"234"), (b"206", b"789"), (b"206", b"89"), (b"416", b""), (b"304", b""), (b"412", b""), (b"200", b"0123456789"), (b"206", b"234")
+    ]
+    assert b"Content-Range: bytes 2-4/10" in get(b"Range: bytes=2-4\r\n")[0]
+    part_head, part = get(target=b"/part")
+    assert part == b"234" and b"Content-Range: bytes 2-4/10" in part_head
+    assert get(target=b"/nope")[0].startswith(b"HTTP/1.1 404 ")
+    assert get(method=b"HEAD")[1] == b""
+
+
+def test_warp_expect_continue() -> None:
+    def talk(port: int) -> T.List[bytes]:
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
+            sock.sendall(b"POST /echo HTTP/1.1\r\nContent-Length: 3\r\nExpect: 100-continue\r\nConnection: close\r\n\r\n")
+            first = sock.recv(100)
+            sock.sendall(b"abc")
+            return [first, b"".join(iter(() => sock.recv(65536), b""))]
+    first, rest = unIO(withApplication(IO.__pure__(app), port => IO(() => talk(port))))
+    assert first == b"HTTP/1.1 100 Continue\r\n\r\n"
+    assert rest.startswith(b"HTTP/1.1 200 OK") and rest.endswith(b"abc")
+
+
+def test_warp_raw_and_timeout() -> None:
+    assert _to_warp(b"GET /raw HTTP/1.1\r\n\r\nhello") == b"got hello"
+    # (someone who doesn't finish a request is hung up on)
+    started = time.monotonic()
+    assert _to_warp(b"GET / HTTP/1.1\r\n", settings=setTimeout(1, _quiet)) == b""
+    assert 0.5 < time.monotonic() - started < 4
+
+
+def test_warp_logger_and_shutdown() -> None:
+    seen: T.List[T.Any] = []
+    stop: T.List[T.Any] = []
+    note = (xs, x) => IO(() => ident((), side_effect=(_) => xs.append(x)))
+    port, sock = unIO(openFreePort())
+    settings = defaultSettings |> setLogger$(
+        (req, status, size) => note(seen, (req.rawPathInfo, status.statusCode, size))
+    ) |> setBeforeMainLoop$(note(seen, "ready")) |> setInstallShutdownHandler$(note$(stop))
+    server = threading.Thread(target=() => unIO(runSettingsSocket(settings, sock, app)))
+    server.start()
+    assert _talk(port, b"GET / HTTP/1.1\r\nConnection: close\r\n\r\n").endswith(b"Hello!")
+    unIO(stop[0])
+    server.join(5)
+    assert not server.is_alive()
+    assert seen == ["ready", (b"/", 200, nothing)]
+    assert raised(() => _talk(port, b"")) `isinstance` OSError
+
+
+def test_warp_can_be_killed() -> None:
+    port, sock = unIO(openFreePort())
+    thread = unIO(forkIO(runSettingsSocket(defaultSettings, sock, app)))
+    assert _talk(port, b"GET / HTTP/1.0\r\n\r\n").endswith(b"Hello!")
+    unIO(killThread(thread))
+    unIO(threadDelay(200000))
+    assert getRequestBodyChunk(defaultRequest) |> unIO == b""

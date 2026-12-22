@@ -1,0 +1,31 @@
+"""Network.Wai.Middleware.ForceDomain (from the wai-extra package)."""
+
+from prelude.base.classes import bind
+from prelude.base.types import Maybe, Nothing
+from prelude.Data.ByteString.Builder import byteString
+from prelude.Network.HTTP.Types.Status import status301, status307
+from prelude.Network.Wai import Middleware, Request, Response, responseBuilder
+from prelude.Network.Wai.Request import appearsSecure
+
+
+def _redirect(base: bytes, req: Request) -> Response =
+    responseBuilder(
+        status301 if req.requestMethod == b"GET" else status307,
+        [("Location", base + req.rawPathInfo + req.rawQueryString)],
+        byteString(b""),
+    )
+
+
+def forceDomain(check: bytes -> Maybe[bytes]) -> Middleware =
+    """
+    forceDomain :: (ByteString -> Maybe ByteString) -> Middleware
+    -- redirects to the domain that check gives for the request's, if any
+    """
+    app => (req, respond) => app(req, respond) if (domain := req.requestHeaderHost `bind` check) `isinstance` Nothing else (
+        respond(_redirect((b"https://" if appearsSecure(req) else b"http://") + domain.x, req))
+    )
+
+
+__all__ = [
+    "forceDomain",
+]

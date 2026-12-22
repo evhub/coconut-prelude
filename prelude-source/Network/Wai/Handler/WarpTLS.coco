@@ -1,0 +1,62 @@
+"""
+Network.Wai.Handler.WarpTLS (the warp-tls package): Warp, by https.
+
+    runTLS(tlsSettings("certificate.pem", "key.pem"), setPort(443, defaultSettings), app)
+"""
+
+import ssl as _ssl
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Network.Wai import Application
+from prelude.Network.Wai.Handler.Warp import Settings, _listening, _run_with
+
+
+data TLSSettings(certFile: str, keyFile: str):
+    """
+    data TLSSettings
+    -- see tlsSettings
+    """
+
+
+def tlsSettings(cert_file: str, key_file: str) -> TLSSettings =
+    """
+    tlsSettings :: FilePath -> FilePath -> TLSSettings
+    -- the certificate (with any others between it and one that's trusted),
+    --  and its key
+    """
+    TLSSettings(cert_file, key_file)
+
+
+def _context(tls: TLSSettings) -> _ssl.SSLContext:
+    context = _ssl.create_default_context(_ssl.Purpose.CLIENT_AUTH)
+    context.load_cert_chain(tls.certFile, tls.keyFile)
+    return context
+
+
+def runTLSSocket(tls: TLSSettings, settings: Settings, sock: T.Any, app: Application) -> IO[Unit] =
+    """
+    runTLSSocket :: TLSSettings -> Settings -> Socket -> Application -> IO ()
+    """
+    IO(() => _context(tls)).__bind__(context => _run_with(
+        settings,
+        sock,
+        client => (context.wrap_socket(client, server_side=True, do_handshake_on_connect=False), True),
+        app,
+    ))
+
+
+def runTLS(tls: TLSSettings, settings: Settings, app: Application) -> IO[Unit] =
+    """
+    runTLS :: TLSSettings -> Settings -> Application -> IO ()
+    """
+    _listening(settings)(sock => runTLSSocket(tls, settings, sock, app))
+
+
+__all__ = [
+    "TLSSettings",
+    "tlsSettings",
+    "runTLSSocket",
+    "runTLS",
+]

@@ -1,0 +1,87 @@
+"""
+Data.Vault.Lazy (the vault package): a container for values of any types, each
+of which only someone with its Key can get at.
+
+    count = unIO(newKey())
+    vault = insert(count, 1, empty)
+    lookup(count, vault) == Just(1)
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing
+
+
+class Key[A]:
+    """
+    data Key a
+    -- each newKey is different from every other
+    """
+    __slots__ = ()
+
+    def __repr__(self) -> str = "<Key>"
+
+
+#: type Vault
+#: -- a Monoid, whose first operand's values win
+type Vault = T.Mapping[Key[T.Any], T.Any]
+
+
+def newKey() -> IO[Key[T.Any]] =
+    """
+    newKey :: IO (Key a)
+    """
+    IO(Key)
+
+
+empty: Vault = frozendict()
+
+
+def \lookup[A](key: Key[A], vault: Vault) -> Maybe[A] =
+    """
+    lookup :: Key a -> Vault -> Maybe a
+    """
+    Just(vault[key]) if key in vault else nothing
+
+
+def insert[A](key: Key[A], x: A, vault: Vault) -> Vault =
+    """
+    insert :: Key a -> a -> Vault -> Vault
+    """
+    frozendict({**vault, key: x})
+
+
+def adjust[A](func: A -> A, key: Key[A], vault: Vault) -> Vault =
+    """
+    adjust :: (a -> a) -> Key a -> Vault -> Vault
+    """
+    insert(key, func(vault[key]), vault) if key in vault else vault
+
+
+def delete(key: Key[T.Any], vault: Vault) -> Vault =
+    """
+    delete :: Key a -> Vault -> Vault
+    """
+    frozendict({other: x for other, x in vault.items() if other is not key})
+
+
+def union_(first: Vault, second: Vault) -> Vault =
+    """
+    union :: Vault -> Vault -> Vault
+    -- first's value for a key that's in both
+    """
+    frozendict({**second, **first})
+
+
+__all__ = [
+    "Vault",
+    "Key",
+    "newKey",
+    "empty",
+    "lookup",
+    "insert",
+    "adjust",
+    "delete",
+    "union_",
+]

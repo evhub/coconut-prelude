@@ -1,0 +1,77 @@
+"""Network.Wai.Request (from the wai-extra package): more about a Request."""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import Just, maybe
+from prelude.Control.Exception import throwIO
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import hHost
+from prelude.Network.Wai import KnownLength, Request
+
+
+def appearsSecure(req: Request) -> bool =
+    """
+    appearsSecure :: Request -> Bool
+    -- by https, to this server or to the proxy that it says it's behind
+    --  (which a client could be making up, if there isn't one)
+    """
+    req.isSecure or any(lookup(mk(name), req.requestHeaders) == Just(value) for name, value in _SAID_BY_PROXIES)
+
+
+_SAID_BY_PROXIES = (
+    (b"HTTPS", b"on"),
+    (b"HTTP_X_FORWARDED_SSL", b"on"),
+    (b"X-Forwarded-SSL", b"on"),
+    (b"HTTP_X_FORWARDED_SCHEME", b"https"),
+    (b"HTTP_X_FORWARDED_PROTO", b"https"),
+    (b"X-Forwarded-Proto", b"https"),
+)
+
+
+def guessApproot(req: Request) -> bytes =
+    """
+    guessApproot :: Request -> ByteString
+    -- such as b"https://example.com"
+    """
+    (b"https://" if appearsSecure(req) else b"http://") + maybe(b"localhost", ident, lookup(hHost, req.requestHeaders))
+
+
+class RequestSizeException(Exception):
+    """
+    data RequestSizeException = RequestSizeException Word64
+    -- the body is bigger than this
+    """
+
+    def __str__(self) -> str = f"Request body is larger than {self.args[0]} bytes."
+
+
+def requestSizeCheck(limit: int, req: Request) -> IO[Request] =
+    """
+    requestSizeCheck :: Word64 -> Request -> IO Request
+    -- a request that throws a RequestSizeException when it's read if its body
+    --  is bigger than limit
+    """
+    match req.requestBodyLength:
+        case KnownLength(size) = IO.__pure__(
+            req if size <= limit else req._replace(requestBody=throwIO(RequestSizeException(limit)))
+        )
+        case _ = newIORef(0) `bind` (ref => IO.__pure__(req._replace(requestBody=_counted(ref, limit, req.requestBody))))
+
+
+def _counted(ref: T.Any, limit: int, read: IO[bytes]) -> IO[bytes] =
+    read `bind` (piece => readIORef(ref) `bind` (so_far => (
+        throwIO(RequestSizeException(limit)) if so_far + len(piece) > limit
+        else writeIORef(ref, so_far + len(piece)) `bind` ((_) => IO.__pure__(piece))
+    )))
+
+
+__all__ = [
+    "appearsSecure",
+    "guessApproot",
+    "RequestSizeException",
+    "requestSizeCheck",
+]

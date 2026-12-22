@@ -1,0 +1,95 @@
+"""Tests for Network.HTTP.Types."""
+
+from prelude.Prelude import Just, Left, Right, fromEnum, maxBound, minBound, nothing, show, toEnum
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types import (
+    ByteRangeFrom, ByteRangeFromTo, ByteRangeSuffix, GET, HttpVersion, PATCH, QE, QN, Status, StdMethod,
+    decodePath, decodePathSegments, encodePath, encodePathSegments, encodePathSegmentsRelative, extractPath,
+    hContentType, http11, mkStatus, notFound404, parseByteRanges, parseMethod, parseQuery, parseQueryReplacePlus,
+    parseQueryText, parseSimpleQuery, renderByteRange, renderByteRanges, renderMethod, renderQuery,
+    renderQueryPartialEscape, renderQueryText, renderSimpleQuery, status200, status404, statusIsClientError,
+    statusIsServerError, statusIsSuccessful, toQuery, urlDecode, urlEncode,
+)
+from prelude.Test.QuickCheck import assertProperty
+
+
+def test_status() -> None:
+    assert status404 is notFound404
+    assert Status(404, b"Nope") == notFound404 and hash(Status(404)) == hash(notFound404)
+    assert show(status200) == 'Status {statusCode = 200, statusMessage = "OK"}'
+    assert statusIsClientError(status404) and not statusIsServerError(status404) and statusIsSuccessful(status200)
+    assert status200 < status404
+    assert toEnum(404, Status).statusMessage == b"Not Found" and fromEnum(status404) == 404
+    assert (minBound(Status).statusCode, maxBound(Status).statusCode) == (100, 511)
+    assert toEnum(299, Status) == mkStatus(299, b"")
+
+
+def test_method_version_header() -> None:
+    assert parseMethod(b"GET") == Right(GET()) and parseMethod(b"BREW") == Left(b"BREW")
+    assert renderMethod(Right(PATCH())) == b"PATCH" and renderMethod(Left(b"BREW")) == b"BREW"
+    assert minBound(StdMethod) == GET() and maxBound(StdMethod) == PATCH()
+    assert show(http11) == "HTTP/1.1" and http11 > HttpVersion(1, 0)
+    assert lookup(mk(b"content-TYPE"), [(hContentType, b"text/html")]) == Just(b"text/html")
+
+
+def test_byte_ranges() -> None:
+    cases = [
+        (b"error", nothing),
+        (b"bytes=0-499", Just([ByteRangeFromTo(0, 499)])),
+        (b"bytes=500-999", Just([ByteRangeFromTo(500, 999)])),
+        (b"bytes=-500", Just([ByteRangeSuffix(500)])),
+        (b"bytes=9500-", Just([ByteRangeFrom(9500)])),
+        (b"bytes=0-0,-1", Just([ByteRangeFromTo(0, 0), ByteRangeSuffix(1)])),
+        (b"bytes=500-600,601-999", Just([ByteRangeFromTo(500, 600), ByteRangeFromTo(601, 999)])),
+        (b"bytes=500-700,601-999", Just([ByteRangeFromTo(500, 700), ByteRangeFromTo(601, 999)])),
+        (b"bytes=5-3", nothing),
+        (b"bytes=", nothing),
+        (b"bytes=1", nothing),
+    ]
+    assert [parseByteRanges(s) for s, _ in cases] == [expected for _, expected in cases]
+    assert renderByteRange(ByteRangeFrom(2048)) == b"2048-"
+    assert renderByteRanges([ByteRangeFrom(2048), ByteRangeSuffix(20)]) == b"bytes=2048-,-20"
+
+
+def test_queries() -> None:
+    query = [(b"a", Just(b"1")), (b"b", nothing), (b"c", Just(b"x y"))]
+    assert parseQuery(b"?a=1&b&c=x+y") == query == parseQuery(b"a=1;b;c=x%20y")
+    assert parseQuery(b"") == [] and parseQuery(b"&") == [(b"", nothing)] and parseQuery(b"a&") == [(b"a", nothing)]
+    assert parseQueryReplacePlus(False, b"a+b=1+2") == [(b"a+b", Just(b"1+2"))]
+    assert renderQuery(True, query) == b"?a=1&b&c=x%20y" and renderQuery(True, []) == b""
+    assert renderQuery(False, query) == b"a=1&b&c=x%20y"
+    assert renderSimpleQuery(True, [(b"q", b"a&b")]) == b"?q=a%26b"
+    assert parseSimpleQuery(b"a&b=") == [(b"a", b""), (b"b", b"")]
+    assert parseQueryText(b"k=%D7%A9&bad=%FF") == [("k", Just("ש")), ("bad", Just("\ufffd"))]
+    assert renderQueryText(True, [("k", Just("ש"))]) |> toLazyByteString == b"?k=%D7%A9"
+    said = 'They said: "שלום"'.encode()
+    assert renderQueryPartialEscape(True, [(b"a", [QN(b"x:z + "), QE(said)])]) == (
+        b"?a=x:z + They%20said%3A%20%22%D7%A9%D7%9C%D7%95%D7%9D%22"
+    )
+
+
+def test_query_like() -> None:
+    assert toQuery([("a", "1"), ("b", Just("2")), ("c", nothing)]) == [(b"a", Just(b"1")), (b"b", Just(b"2")), (b"c", nothing)]
+    assert toQuery([Just((b"a", b"1")), nothing]) == [(b"a", Just(b"1"))]
+    assert toQuery({"a": "é"}) == [(b"a", Just("é".encode()))]
+
+
+def test_urls() -> None:
+    assert urlEncode(True, b"a b/~:%") == b"a%20b%2F~%3A%25" and urlEncode(False, b"a b/~:%") == b"a%20b%2F~:%25"
+    assert urlDecode(True, b"a+b%20c%Q%4") == b"a b c%Q%4" and urlDecode(False, b"a+b%2b") == b"a+b+"
+    assertProperty(def (s: bytes, query: bool) => urlDecode(query, urlEncode(query, s)) == s)
+
+
+def test_paths() -> None:
+    assert encodePathSegments(["foo", "bar1", "~baz"]) |> toLazyByteString == b"/foo/bar1/~baz"
+    assert encodePathSegments(["foo bar", "baz/bin"]) |> toLazyByteString == b"/foo%20bar/baz%2Fbin"
+    assert encodePathSegments(["שלום"]) |> toLazyByteString == b"/%D7%A9%D7%9C%D7%95%D7%9D"
+    assert encodePathSegmentsRelative(["a", "b c"]) |> toLazyByteString == b"a/b%20c"
+    assert [decodePathSegments(p) for p in (b"", b"/", b"/a", b"a/", b"/a%2Fb//c")] == [[], [], ["a"], ["a", ""], ["a/b", "", "c"]]
+    assert decodePath(b"/a%20b/c?d=e") == (["a b", "c"], [(b"d", Just(b"e"))])
+    assert encodePath(["a b"], [(b"d", Just(b"e"))]) |> toLazyByteString == b"/a%20b?d=e"
+    assert [
+        extractPath(url) for url in (b"/path", b"http://example.com:8080/path", b"http://example.com", b"", b"www.google.com/some/path")
+    ] == [b"/path", b"/path", b"/", b"/", b"www.google.com/some/path"]

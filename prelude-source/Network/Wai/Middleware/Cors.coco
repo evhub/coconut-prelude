@@ -1,0 +1,193 @@
+"""
+Network.Wai.Middleware.Cors (the wai-cors package): letting other sites' pages
+use this one.
+
+    simpleCors      # a Middleware: any site can read anything (but not as whoever's logged in)
+
+    cors(const(Just(simpleCorsResourcePolicy._replace(
+        corsOrigins=Just(([b"https://example.com"], True)),
+        corsMethods=[b"GET", b"POST", b"PUT"],
+        corsRequestHeaders=["Content-Type"],
+    ))))
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, maybe, nothing
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import Header, HeaderName, _header_name
+from prelude.Network.HTTP.Types.Status import status200, status400
+from prelude.Network.Wai import (
+    Application,
+    Middleware,
+    Request,
+    Response,
+    ResponseReceived,
+    mapResponseHeaders,
+    responseLBS,
+)
+
+
+#: type Origin = ByteString
+#: -- such as b"https://example.com"
+type Origin = bytes
+
+#: simpleHeaders :: [HeaderName]
+#: -- what can be sent without being allowed to (though Content-Type can only
+#: --  be one of simpleContentTypes)
+simpleHeaders: HeaderName[] = [b"Accept", b"Accept-Language", b"Content-Language", b"Content-Type"] |> map$(mk) |> list
+
+#: simpleResponseHeaders :: [HeaderName]
+simpleResponseHeaders: HeaderName[] = (
+    [b"Cache-Control", b"Content-Language", b"Content-Type", b"Expires", b"Last-Modified", b"Pragma"] |> map$(mk) |> list
+)
+
+#: simpleContentTypes :: [CI ByteString]
+simpleContentTypes: HeaderName[] = (
+    [b"application/x-www-form-urlencoded", b"multipart/form-data", b"text/plain"] |> map$(mk) |> list
+)
+
+#: simpleMethods :: [Method]
+simpleMethods: bytes[] = [b"GET", b"HEAD", b"POST"]
+
+
+def isSimple(method: bytes, headers: Header[]) -> bool =
+    """
+    isSimple :: Method -> RequestHeaders -> Bool
+    """
+    method in simpleMethods and all(name in simpleHeaders for name, _value in headers) and (
+        method != b"POST" or maybe(True, mk ..> (in)$(?, simpleContentTypes), lookup(_CONTENT_TYPE, headers))
+    )
+
+
+_CONTENT_TYPE = mk(b"Content-Type")
+
+
+data CorsResourcePolicy(
+    corsOrigins: Maybe[(Origin[]; bool)] = nothing,
+    corsMethods: bytes[] = simpleMethods,
+    corsRequestHeaders: T.Any[] = [],
+    corsExposedHeaders: Maybe[T.Any[]] = nothing,
+    corsMaxAge: Maybe[int] = nothing,
+    corsVaryOrigin: bool = False,
+    corsRequireOrigin: bool = False,
+    corsIgnoreFailures: bool = False,
+):
+    """
+    data CorsResourcePolicy = CorsResourcePolicy {
+        corsOrigins :: Maybe ([Origin], Bool), corsMethods :: [Method], corsRequestHeaders :: [HeaderName],
+        corsExposedHeaders :: Maybe [HeaderName], corsMaxAge :: Maybe Int, corsVaryOrigin :: Bool,
+        corsRequireOrigin :: Bool, corsIgnoreFailures :: Bool
+    }
+    -- which origins can use it (Nothing for all of them), and whether that's
+    --  along with their visitors' cookies; what they can do and send; what
+    --  they can see; and how many seconds they can remember this for
+    """
+    __record_syntax__ = True
+
+
+#: simpleCorsResourcePolicy :: CorsResourcePolicy
+simpleCorsResourcePolicy: CorsResourcePolicy = CorsResourcePolicy()
+
+
+def _failure(message: bytes) -> Response = responseLBS(status400, [("Content-Type", "text/html; charset=utf-8")], message)
+
+
+def cors(policy_for: Request -> Maybe[CorsResourcePolicy]) -> Middleware =
+    """
+    cors :: (Request -> Maybe CorsResourcePolicy) -> Middleware
+    """
+    app => (req, respond) => _with_policy(policy_for(req) if not _is_websocket(req) else nothing, app, req, respond)
+
+
+#: simpleCors :: Middleware
+simpleCors: Middleware = cors(const(Just(simpleCorsResourcePolicy)))
+
+
+def _is_websocket(req: Request) -> bool = maybe(False, .lower() ..> (.==b"websocket"), lookup(mk(b"Upgrade"), req.requestHeaders))
+
+
+type _Respond = Response -> IO[ResponseReceived]
+
+
+def _with_policy(chosen: Maybe[CorsResourcePolicy], app: Application, req: Request, respond: _Respond) -> IO[ResponseReceived] =
+    match (chosen, lookup(mk(b"Origin"), req.requestHeaders)):
+        case (Just(policy), Just(origin)) = _apply(policy, origin, app, req, respond)
+        case (Just(policy), _) if policy.corsRequireOrigin = respond(_failure(b"Origin header is missing"))
+        case _ = app(req, respond)
+
+
+def _apply(policy: CorsResourcePolicy, origin: Origin, app: Application, req: Request, respond: _Respond) -> IO[ResponseReceived]:
+    allowed = _origin_headers(policy, origin)
+    extras = _preflight_headers(policy, req) if req.requestMethod == b"OPTIONS" else Right(_exposed(policy))
+    match (allowed, extras):
+        case (Right(common), Right(others)):
+            headers = [*common, *others]
+            if req.requestMethod == b"OPTIONS":
+                return respond(responseLBS(status200, headers, b""))
+            return app(req, mapResponseHeaders$(own => [*own, *headers]) ..> respond)
+        case _ if policy.corsIgnoreFailures:
+            return app(req, respond)
+        case (Left(message), _):
+            return respond(_failure(message))
+        case (_, problem):
+            return respond(_failure(either(ident, const(b""), problem)))
+
+
+def _origin_headers(policy: CorsResourcePolicy, origin: Origin) -> Either[bytes, Header[]] =
+    match policy.corsOrigins:
+        case Nothing() = Right([(mk(b"Access-Control-Allow-Origin"), b"*")])
+        case Just((origins, with_credentials)) if origin in origins = Right([
+            (mk(b"Access-Control-Allow-Origin"), origin),
+            *([(mk(b"Access-Control-Allow-Credentials"), b"true")] if with_credentials else []),
+            *([(mk(b"Vary"), b"Origin")] if policy.corsVaryOrigin else []),
+        ])
+        case _ = Left(b"Unsupported origin: " + origin)
+
+
+def _names(names: HeaderName[]) -> bytes = b", ".join(name.original for name in names)
+
+
+def _exposed(policy: CorsResourcePolicy) -> Header[] =
+    maybe([], names => [(mk(b"Access-Control-Expose-Headers"), _names(list(map(_header_name, names))))], policy.corsExposedHeaders)
+
+
+def _preflight_headers(policy: CorsResourcePolicy, req: Request) -> Either[bytes, Header[]]:
+    methods = list(dict.fromkeys([*policy.corsMethods, *simpleMethods]))
+    headers = list(dict.fromkeys([
+        *map(_header_name, policy.corsRequestHeaders), *(name for name in simpleHeaders if name != _CONTENT_TYPE)
+    ]))
+    wanted_method = maybe(None, ident, lookup(mk(b"Access-Control-Request-Method"), req.requestHeaders))
+    asked = maybe(None, ident, lookup(mk(b"Access-Control-Request-Headers"), req.requestHeaders))
+    wanted_headers = [mk(name.strip()) for name in (asked ?? b"").split(b",") if name.strip()]
+    if wanted_method is None:
+        return Left(b"Access-Control-Request-Method header is missing in CORS preflight request")
+    if wanted_method not in methods:
+        return Left(
+            b"Method requested in Access-Control-Request-Method of CORS request is not supported; requested: "
+            + wanted_method + b"; supported are " + b", ".join(methods) + b"."
+        )
+    if not all(name in headers for name in wanted_headers):
+        return Left(
+            b"HTTP header requested in Access-Control-Request-Headers of CORS request is not supported; requested: "
+            + _names(wanted_headers) + b"; supported are " + _names(headers) + b"."
+        )
+    return Right([
+        (mk(b"Access-Control-Allow-Methods"), b", ".join(methods)),
+        *([(mk(b"Access-Control-Allow-Headers"), _names(headers))] if asked is not None else []),
+        *maybe([], seconds => [(mk(b"Access-Control-Max-Age"), b"%d" % seconds)], policy.corsMaxAge),
+    ])
+
+
+__all__ = [
+    "simpleHeaders",
+    "simpleMethods",
+    "isSimple",
+    "CorsResourcePolicy",
+    "simpleCorsResourcePolicy",
+    "cors",
+    "simpleCors",
+    "Origin",
+]

@@ -1,0 +1,22 @@
+"""Network.Wai.Middleware.MethodOverride (from the wai-extra package)."""
+
+from prelude.base.types import Just
+from prelude.Data.List import lookup
+from prelude.Network.Wai import Middleware, Request, modifyRequest
+
+
+def _override(req: Request) -> Request =
+    match lookup(b"_method", req.queryString):
+        case Just(Just(\method)) if req.requestMethod == b"POST" = req._replace(requestMethod=\method)
+        case _ = req
+
+
+#: methodOverride :: Middleware
+#: -- lets a POST to ?_method=PUT stand for a PUT, as forms can only GET and
+#: --  POST
+methodOverride: Middleware = modifyRequest(_override)
+
+
+__all__ = [
+    "methodOverride",
+]

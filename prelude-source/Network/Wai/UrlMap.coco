@@ -1,0 +1,78 @@
+"""
+Network.Wai.UrlMap (from the wai-extra package): one application made of
+several, by how their paths start.
+
+    mapUrls(mount("api", api) <|> mount("docs", docs) <|> mountRoot(site))
+"""
+
+
+from prelude.base.io import IO
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Network.HTTP.Types.Status import status404
+from prelude.Network.HTTP.Types.URI import encodePathSegments
+from prelude.Network.Wai import Application, Request, Response, ResponseReceived, responseLBS
+
+
+#: type Path = [Text]
+type Path = str[]
+
+
+data UrlMap(mounts: (Path; Application)[]):
+    """
+    newtype UrlMap' a = UrlMap' {unUrlMap :: [(Path, a)]}
+    -- (<|>) tries the first, then the second
+    """
+
+    def __alt__(self, other: UrlMap) -> UrlMap = UrlMap([*self.mounts, *other.mounts])
+
+    @staticmethod
+    def __empty__() -> UrlMap = UrlMap([])
+
+
+def mount_(prefix: Path, app: Application | UrlMap) -> UrlMap =
+    """
+    mount' :: ToApplication a => Path -> a -> UrlMap
+    """
+    UrlMap([(prefix, app if callable(app) else mapUrls(app))])
+
+
+def mount(prefix: str, app: Application | UrlMap) -> UrlMap =
+    """
+    mount :: ToApplication a => Text -> a -> UrlMap
+    """
+    mount_([prefix], app)
+
+
+#: mountRoot :: ToApplication a => a -> UrlMap
+mountRoot: (Application | UrlMap) -> UrlMap = mount_$([])
+
+
+def _under(prefix: Path, path: Path) -> Path? =
+    path[len(prefix):] if list(path[:len(prefix)]) == list(prefix) else None
+
+
+def mapUrls(urls: UrlMap) -> Application =
+    """
+    mapUrls :: UrlMap -> Application
+    """
+    _route$(urls)
+
+
+def _route(urls: UrlMap, req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived]:
+    tried = ((_under(prefix, req.pathInfo), app) for prefix, app in urls.mounts)
+    found = next(((rest, app) for rest, app in tried if rest is not None), None)
+    if found is None:
+        return respond(responseLBS(status404, [("content-type", "text/plain")], b"Not found\n"))
+    path, app = found
+    # (what the application was mounted at isn't its to know about)
+    return app(req._replace(pathInfo=path, rawPathInfo=toLazyByteString(encodePathSegments(path)) or b"/"), respond)
+
+
+__all__ = [
+    "UrlMap",
+    "mount_",
+    "mount",
+    "mountRoot",
+    "mapUrls",
+    "Path",
+]

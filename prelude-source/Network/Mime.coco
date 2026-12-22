@@ -1,0 +1,82 @@
+"""
+Network.Mime (the mime-types package): what type of thing a file is, going by
+its name. The types are the ones that Python's mimetypes module knows.
+
+    defaultMimeLookup("a.html") == b"text/html"
+    fileNameExtensions("foo.tar.gz") == ["tar.gz", "gz"]
+"""
+
+import mimetypes as _mimetypes
+import typing as T
+
+
+
+#: type MimeType = ByteString
+type MimeType = bytes
+#: type Extension = Text
+type Extension = str
+#: type FileName = Text
+type FileName = str
+#: type MimeMap = Map Extension MimeType
+type MimeMap = T.Mapping[Extension, MimeType]
+
+# (the types that every version of Python agrees on, rather than whatever the system says)
+_TYPES = _mimetypes.MimeTypes(filenames=()).types_map[True]
+
+#: defaultMimeMap :: MimeMap
+defaultMimeMap: MimeMap = frozendict({
+    **{extension.lstrip("."): mime_type.encode() for extension, mime_type in _TYPES.items()},
+    # (what's compressed is what the last extension says, as a whole)
+    "gz": b"application/x-gzip",
+    "tgz": b"application/x-tgz",
+    "tar.gz": b"application/x-tgz",
+    "bz2": b"application/x-bzip",
+    "tbz": b"application/x-bzip-compressed-tar",
+    "tar.bz2": b"application/x-bzip-compressed-tar",
+    "xz": b"application/x-xz",
+    "zst": b"application/zstd",
+    "md": b"text/markdown",
+    "woff": b"application/font-woff",
+    "woff2": b"font/woff2",
+    "webp": b"image/webp",
+    "yaml": b"text/yaml",
+    "yml": b"text/yaml",
+})
+
+#: defaultMimeType :: MimeType
+#: -- for anything unknown
+defaultMimeType: MimeType = b"application/octet-stream"
+
+
+def fileNameExtensions(name: FileName) -> Extension[] =
+    """
+    fileNameExtensions :: FileName -> [Extension]
+    -- longest first
+    """
+    [".".join(parts[i:]) for i in range(1, len(parts))] where:
+        parts = name.split(".")
+
+
+def mimeByExt(types: MimeMap, default: MimeType, name: FileName) -> MimeType =
+    """
+    mimeByExt :: MimeMap -> MimeType -> FileName -> MimeType
+    -- by the longest of its extensions that has a type
+    """
+    next((types[extension] for extension in map(.lower(), fileNameExtensions(name)) if extension in types), default)
+
+
+#: defaultMimeLookup :: FileName -> MimeType
+defaultMimeLookup: FileName -> MimeType = mimeByExt$(defaultMimeMap, defaultMimeType)
+
+
+__all__ = [
+    "MimeType",
+    "Extension",
+    "FileName",
+    "MimeMap",
+    "defaultMimeMap",
+    "defaultMimeType",
+    "fileNameExtensions",
+    "mimeByExt",
+    "defaultMimeLookup",
+]

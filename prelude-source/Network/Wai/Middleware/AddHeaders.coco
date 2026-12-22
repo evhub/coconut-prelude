@@ -1,0 +1,20 @@
+"""Network.Wai.Middleware.AddHeaders (from the wai-extra package)."""
+
+import typing as T
+
+from prelude.Network.HTTP.Types.Header import _to_header
+from prelude.Network.Wai import Middleware, mapResponseHeaders, modifyResponse
+
+
+def addHeaders(headers: (T.Any; T.Any)$[]) -> Middleware =
+    """
+    addHeaders :: [(ByteString, ByteString)] -> Middleware
+    -- to every response, such as addHeaders([("X-Frame-Options", "DENY")])
+    """
+    modifyResponse(mapResponseHeaders$(others => [*added, *others])) where:
+        added = headers |> map$(_to_header) |> list
+
+
+__all__ = [
+    "addHeaders",
+]

@@ -1,0 +1,364 @@
+"""
+Network.Wai.Middleware.RequestLogger (from the wai-extra package): writing down
+each request, and what the answer was.
+
+    logStdoutDev                # a Middleware, for while you're writing something: several lines, in color
+    logStdout                   # one line, as Apache does
+
+    logger = await mkRequestLogger(defaultRequestLoggerSettings._replace(
+        outputFormat=Apache(FromHeader()), destination=Handle(handle)
+    ))
+"""
+
+import fractions as _fractions
+import threading as _threading
+import time as _time
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.io import IO, unIO
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import atomicModifyIORef, newIORef
+from prelude.Data.List import lookup
+from prelude.Data.Time.Clock import NominalDiffTime, secondsToNominalDiffTime
+from prelude.Network.HTTP.Types.Header import hAccept
+from prelude.Network.HTTP.Types.Status import Status
+from prelude.Network.Wai import (
+    Application,
+    KnownLength,
+    Middleware,
+    Request,
+    Response,
+    ResponseRaw,
+    ResponseReceived,
+    consumeRequestBodyStrict,
+    responseHeaders,
+    responseStatus,
+    setRequestBodyChunks,
+)
+from prelude.Network.Wai.Header import contentLength
+from prelude.Network.Wai.Parse import Param, getRequestBodyType, lbsBackEnd, noLimitParseRequestBodyOptions, sinkRequestBodyEx
+from prelude.System.Console.ANSI import Color, Cyan, Dull, Foreground, Green, Magenta, Red, Reset, SetColor, White, Yellow, Blue, setSGRCode
+import prelude.System.IO as _IO
+
+
+union IPAddrSource:
+    """
+    data IPAddrSource = FromSocket | FromHeader | FromFallback
+    -- where to get the client's address from: the connection, the X-Real-IP
+    --  or X-Forwarded-For header, or whichever there is
+    """
+    data FromSocket()
+    data FromHeader()
+    data FromFallback()
+
+
+data ApacheSettings(
+    apacheIPAddrSource: IPAddrSource = FromSocket(),
+    apacheUserGetter: Request -> Maybe[bytes] = const(nothing),
+    apacheRequestFilter: (Request, Response) -> bool = const(True),
+):
+    """
+    data ApacheSettings
+    """
+
+
+#: defaultApacheSettings :: ApacheSettings
+defaultApacheSettings: ApacheSettings = ApacheSettings()
+
+
+def setApacheIPAddrSource(source: IPAddrSource, settings: ApacheSettings) -> ApacheSettings =
+    """
+    setApacheIPAddrSource :: IPAddrSource -> ApacheSettings -> ApacheSettings
+    """
+    settings._replace(apacheIPAddrSource=source)
+
+
+def setApacheRequestFilter(pred: (Request, Response) -> bool, settings: ApacheSettings) -> ApacheSettings =
+    """
+    setApacheRequestFilter :: (Request -> Response -> Bool) -> ApacheSettings -> ApacheSettings
+    """
+    settings._replace(apacheRequestFilter=pred)
+
+
+def setApacheUserGetter(getter: Request -> Maybe[bytes], settings: ApacheSettings) -> ApacheSettings =
+    """
+    setApacheUserGetter :: (Request -> Maybe ByteString) -> ApacheSettings -> ApacheSettings
+    """
+    settings._replace(apacheUserGetter=getter)
+
+
+data DetailedSettings(
+    useColors: bool = True,
+    mModifyParams: Maybe[Param -> Maybe[Param]] = nothing,
+    mFilterRequests: Maybe[(Request, Response) -> bool] = nothing,
+    mPrelogRequests: bool = False,
+):
+    """
+    data DetailedSettings = DetailedSettings {
+        useColors :: Bool, mModifyParams :: Maybe (Param -> Maybe Param),
+        mFilterRequests :: Maybe (Request -> Response -> Bool), mPrelogRequests :: Bool
+    }
+    -- mModifyParams is for leaving out passwords, and so on
+    """
+
+
+#: defaultDetailedSettings :: DetailedSettings
+defaultDetailedSettings: DetailedSettings = DetailedSettings()
+
+#: type OutputFormatter = ZonedDate -> Request -> Status -> Maybe Integer -> LogStr
+#: -- given the time, the request, the response's status, and its length
+type OutputFormatter = (str, Request, Status, Maybe[int]) -> str
+#: type OutputFormatterWithDetails =
+#: --  ZonedDate -> Request -> Status -> Maybe Integer -> NominalDiffTime -> [ByteString] -> Builder -> LogStr
+#: -- given how long it took and the request's body too
+type OutputFormatterWithDetails = (str, Request, Status, Maybe[int], NominalDiffTime, bytes) -> str
+
+
+union OutputFormat:
+    """
+    data OutputFormat
+        = Apache IPAddrSource | ApacheWithSettings ApacheSettings
+        | Detailed Bool | DetailedWithSettings DetailedSettings
+        | CustomOutputFormat OutputFormatter | CustomOutputFormatWithDetails OutputFormatterWithDetails
+    """
+    data Apache(source: IPAddrSource)
+    data ApacheWithSettings(settings: ApacheSettings)
+    data Detailed(colors: bool)
+    data DetailedWithSettings(settings: DetailedSettings)
+    data CustomOutputFormat(formatter: OutputFormatter)
+    data CustomOutputFormatWithDetails(formatter: OutputFormatterWithDetails)
+
+
+#: type Callback = LogStr -> IO ()
+type Callback = str -> IO[T.Any]
+
+
+union Destination:
+    """
+    data Destination = Handle Handle | Callback Callback
+    """
+    data Handle(handle: _IO.Handle)
+    data Callback_(func: Callback)
+
+
+data RequestLoggerSettings(
+    outputFormat: OutputFormat = Detailed(True),
+    autoFlush: bool = True,
+    destination: Destination = Handle(_IO.stdout),
+):
+    """
+    data RequestLoggerSettings = RequestLoggerSettings {outputFormat :: OutputFormat, autoFlush :: Bool, destination :: Destination}
+    """
+
+
+#: defaultRequestLoggerSettings :: RequestLoggerSettings
+defaultRequestLoggerSettings: RequestLoggerSettings = RequestLoggerSettings()
+
+
+case def _writer:
+    """How to write something to the destination, all at once."""
+    type(destination: Destination, flushes: bool) -> str -> IO[T.Any]
+    case(Callback_(func), _) = func
+    case(Handle(handle), flushes) =
+        text => IO(() => _write_to(lock, handle, text, flushes)) where:
+            lock = _threading.Lock()
+
+
+def _write_to(lock: T.Any, handle: _IO.Handle, text: str, flushes: bool) -> Unit:
+    with lock:
+        unIO(_IO.hPutStr(handle, text))
+        return unIO(_IO.hFlush(handle)) if flushes else ()
+
+
+def mkRequestLogger(settings: RequestLoggerSettings) -> IO[Middleware] =
+    """
+    mkRequestLogger :: RequestLoggerSettings -> IO Middleware
+    """
+    IO.__pure__(_logger(settings.outputFormat, _writer(settings.destination, settings.autoFlush)))
+
+
+type _Write = str -> IO[T.Any]
+
+
+case def _logger:
+    type(\format: OutputFormat, write: _Write) -> Middleware
+    case(Apache(source), write) = _simple(_apache_line$(ApacheSettings(source)), const(True), write)
+    case(ApacheWithSettings(settings), write) = _simple(_apache_line$(settings), settings.apacheRequestFilter, write)
+    case(Detailed(colors), write) = app => _detailed$(DetailedSettings(colors), write, app)
+    case(DetailedWithSettings(settings), write) = app => _detailed$(settings, write, app)
+    case(CustomOutputFormat(formatter), write) = _simple(formatter, const(True), write)
+    case(CustomOutputFormatWithDetails(formatter), write) = app => _with_details$(formatter, write, app)
+
+
+def _simple(formatter: OutputFormatter, pred: (Request, Response) -> bool, write: _Write) -> Middleware =
+    app => (req, respond) => app(req, res => (
+        (write(formatter(_now(), req, responseStatus(res), contentLength(responseHeaders(res)))) if pred(req, res) else IO.__pure__(()))
+        `bind` ((_) => respond(res))
+    ))
+
+
+def _now() -> str = _time.strftime("%d/%b/%Y:%H:%M:%S %z")
+
+
+case def _address:
+    type(source: IPAddrSource, req: Request) -> str
+    case(FromSocket(), req) = req.remoteHost.host
+    case(FromHeader(), req) = _from_header(req) ?? req.remoteHost.host
+    case(FromFallback(), req) = _from_header(req) ?? req.remoteHost.host
+
+
+def _from_header(req: Request) -> str? =
+    next((value.split(b",")[0].strip().decode("latin-1") for name, value in req.requestHeaders if name in _ADDRESS_HEADERS), None)
+
+
+_ADDRESS_HEADERS = (mk(b"X-Real-IP"), mk(b"X-Forwarded-For"))
+
+
+def _text(s: bytes) -> str = s.decode("utf-8", "replace")
+
+
+def _apache_line(settings: ApacheSettings, now: str, req: Request, status: Status, size: Maybe[int]) -> str:
+    ip = _address(settings.apacheIPAddrSource, req)
+    user = maybe("-", _text, settings.apacheUserGetter(req))
+    first = f"{_text(req.requestMethod)} {_text(req.rawPathInfo)} {req.httpVersion}"
+    referer = maybe("", _text, req.requestHeaderReferer)
+    agent = maybe("", _text, req.requestHeaderUserAgent)
+    return f'{ip} - {user} [{now}] "{first}" {status.statusCode} {maybe("-", str, size)} "{referer}" "{agent}"\n'
+
+
+def _body_again(req: Request, body: bytes) -> Request:
+    """A request whose body, which has been read, can be read again."""
+    ref = unIO(newIORef(body))
+    return setRequestBodyChunks(atomicModifyIORef(ref, left => (b"", left)), req)
+
+
+type _Respond = Response -> IO[ResponseReceived]
+
+
+def _since(started: int) -> NominalDiffTime =
+    secondsToNominalDiffTime(_fractions.Fraction((_time.perf_counter_ns() - started) // 1000, 10**6))
+
+
+def _with_details(
+    formatter: OutputFormatterWithDetails, write: _Write, app: Application, req: Request, respond: _Respond
+) -> IO[ResponseReceived] =
+    consumeRequestBodyStrict(req) `bind` (body => IO(_time.perf_counter_ns) `bind` (started => (
+        app(_body_again(req, body), res => respond(res) `bind` (received => (
+            write(formatter(
+                _now(), req, responseStatus(res), contentLength(responseHeaders(res)), _since(started), body
+            )) `bind` ((_) => IO.__pure__(received))
+        )))
+    )))
+
+
+# For while something's being written:
+
+def _in_color(settings: DetailedSettings, color: Color, text: str) -> str =
+    setSGRCode([SetColor(Foreground(), Dull(), color)]) + text + setSGRCode([Reset()]) if settings.useColors else text
+
+
+_METHOD_COLORS = {b"GET": Cyan(), b"HEAD": Cyan(), b"PUT": Green(), b"POST": Yellow(), b"DELETE": Red()}
+
+_STATUS_COLORS = {2: Green(), 3: Yellow(), 4: Red(), 5: Magenta()}
+
+
+def _is_short(req: Request) -> bool =
+    match req.requestBodyLength:
+        case KnownLength(size) = size <= 2048
+        case _ = False
+
+
+def _form_fields(req: Request, body: bytes) -> IO[Param[]] =
+    match getRequestBodyType(req):
+        case Nothing() = IO.__pure__([])
+        case Just(body_type) = (
+            sinkRequestBodyEx(noLimitParseRequestBodyOptions, lbsBackEnd, body_type, _body_again(req, body).requestBody)
+            `bind` (def ((fields, files)) => IO.__pure__([*fields, *((name, b"FILE: " + info.fileName) for name, info in files)]))
+        )
+
+
+def _detailed(settings: DetailedSettings, write: _Write, app: Application, req: Request, respond: _Respond) -> IO[ResponseReceived] =
+    (consumeRequestBodyStrict(req) if _is_short(req) else IO.__pure__(b"")) `bind` (body => (
+        _form_fields(req, body) `bind` (fields => _log_request(
+            settings, write, app, _body_again(req, body) if _is_short(req) else req, respond, _described(settings, req, body, fields)
+        ))
+    ))
+
+
+def _described(settings: DetailedSettings, req: Request, body: bytes, fields: Param[]) -> str:
+    """The lines about a request."""
+    title = text => _in_color(settings, White(), text)
+    modify = maybe(Just, ident, settings.mModifyParams)
+    shown = [kept.x for kept in map(modify, fields) if kept `isinstance` Just] or [
+        (name, maybe(b"", ident, value)) for name, value in req.queryString
+    ]
+    # (if some fields are to be left out, the body would have them)
+    has_body = body and settings.mModifyParams `isinstance` Nothing and body.isascii()
+    return "".join([
+        _in_color(settings, _METHOD_COLORS.get(req.requestMethod, Magenta()), _text(req.requestMethod)),
+        f" {_text(req.rawPathInfo)}\n",
+        title("  Params: ") + show(shown) + "\n" if shown else "",
+        title("  Request Body: ") + _text(body) + "\n" if has_body else "",
+        title("  Accept: ") + maybe("", _text, lookup(hAccept, req.requestHeaders)) + "\n",
+    ])
+
+
+def _log_request(
+    settings: DetailedSettings, write: _Write, app: Application, req: Request, respond: _Respond, described: str
+) -> IO[ResponseReceived]:
+    started = _time.perf_counter_ns()
+    is_wanted = maybe(const(True), ident, settings.mFilterRequests)
+    def answered(res: Response) -> IO[ResponseReceived]:
+        status = responseStatus(res)
+        color = _STATUS_COLORS.get(status.statusCode // 100, Blue())
+        text = _in_color(settings, color, f"{status.statusCode} {_text(status.statusMessage)}")
+        about = "" if res `isinstance` ResponseRaw else (
+            _in_color(settings, White(), "  Status: ") + f"{text} {show(_since(started))}\n"
+        )
+        logged = write(described + about) if is_wanted(req, res) else IO.__pure__(())
+        return logged `bind` ((_) => respond(res))
+    before = write("PRELOGGING REQUEST: " + described) if settings.mPrelogRequests else IO.__pure__(())
+    return before `bind` ((_) => app(req, answered))
+
+
+#: logStdout :: Middleware
+logStdout: Middleware = unIO(mkRequestLogger(RequestLoggerSettings(outputFormat=Apache(FromSocket()))))
+
+#: logStdoutDev :: Middleware
+logStdoutDev: Middleware = unIO(mkRequestLogger(defaultRequestLoggerSettings))
+
+
+__all__ = [
+    "IPAddrSource",
+    "ApacheSettings",
+    "defaultApacheSettings",
+    "setApacheIPAddrSource",
+    "setApacheRequestFilter",
+    "setApacheUserGetter",
+    "DetailedSettings",
+    "defaultDetailedSettings",
+    "OutputFormat",
+    "Destination",
+    "RequestLoggerSettings",
+    "defaultRequestLoggerSettings",
+    "mkRequestLogger",
+    "logStdout",
+    "logStdoutDev",
+    "OutputFormatter",
+    "OutputFormatterWithDetails",
+    "Callback",
+    "FromSocket",
+    "FromHeader",
+    "FromFallback",
+    "Apache",
+    "ApacheWithSettings",
+    "Detailed",
+    "DetailedWithSettings",
+    "CustomOutputFormat",
+    "CustomOutputFormatWithDetails",
+    "Handle",
+    "Callback_",
+]

@@ -1,0 +1,566 @@
+"""
+Network.Wai.Parse (from the wai-extra package): what's in a form that was
+sent, and other things about requests.
+
+    params, files = await parseRequestBody(lbsBackEnd, req)
+    # params: [(b"name", b"Ann"), ...]
+    # files: [(b"photo", FileInfo {fileName = "a.jpg", ..., fileContent = ...}), ...]
+
+There are limits on how big and how many the fields are, but by default not on
+how big a file is: see defaultParseRequestBodyOptions.
+"""
+
+import email.message as _email
+import itertools
+import os as _os
+import tempfile as _tempfile
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Control.Monad.Trans.Resource import InternalState, register, runInternalState
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import hContentType
+from prelude.Network.HTTP.Types.URI import parseSimpleQuery
+from prelude.Network.Wai import Request, getRequestBodyChunk
+from prelude.Network.Wai.Header import parseQValueList
+
+
+#: type Param = (ByteString, ByteString)
+type Param = (bytes; bytes)
+
+
+data FileInfo[C](fileName: bytes, fileContentType: bytes, fileContent: C):
+    """
+    data FileInfo c = FileInfo {fileName :: ByteString, fileContentType :: ByteString, fileContent :: c}
+    -- (whoever sent it chose its name: don't use it as a path)
+    """
+    __record_syntax__ = True
+
+
+#: type File y = (ByteString, FileInfo y)
+type File[C] = (bytes; FileInfo[C])
+#: type BackEnd a = ByteString -> FileInfo () -> IO ByteString -> IO a
+#: -- what to do with a file: given the field's name, about the file, and how
+#: --  to get its next piece (b"" at the end)
+type BackEnd[C] = (bytes, FileInfo[Unit], IO[bytes]) -> IO[C]
+
+
+def _pieces(popper: IO[bytes]) -> bytes$[] = iter(() => unIO(popper), b"")
+
+
+def lbsBackEnd(_name: bytes, _info: FileInfo[Unit], popper: IO[bytes]) -> IO[bytes] =
+    """
+    lbsBackEnd :: Monad m => ignored1 -> ignored2 -> m ByteString -> m ByteString
+    -- keeps files in memory
+    """
+    IO(() => b"".join(_pieces(popper)))
+
+
+def tempFileBackEnd(state: InternalState, _name: bytes, _info: FileInfo[Unit], popper: IO[bytes]) -> IO[str] =
+    """
+    tempFileBackEnd :: InternalState -> ignored1 -> ignored2 -> IO ByteString -> IO FilePath
+    -- saves files as temporary ones, which are deleted at the end of the
+    --  ResourceT that the state is from
+    """
+    tempFileBackEndOpts(IO(_tempfile.gettempdir), "webenc.buf", state, _name, _info, popper)
+
+
+def tempFileBackEndOpts(
+    get_dir: IO[str], pattern: str, state: InternalState, _name: bytes, _info: FileInfo[Unit], popper: IO[bytes]
+) -> IO[str] =
+    """
+    tempFileBackEndOpts ::
+        IO FilePath -> String -> InternalState -> ignored1 -> ignored2 -> IO ByteString -> IO FilePath
+    """
+    IO(() => _save(unIO(get_dir), pattern, state, popper))
+
+
+def _save(directory: str, pattern: str, state: InternalState, popper: IO[bytes]) -> str:
+    fd, path = _tempfile.mkstemp(pattern, dir=directory)
+    # (first, in case something goes wrong before the end)
+    unIO(runInternalState(register(IO(() => _remove(path))), state))
+    with _os.fdopen(fd, "wb") as f:
+        _pieces(popper) |> map$(f.write) |> consume
+    return path
+
+
+def _remove(path: str) -> Unit:
+    try:
+        _os.remove(path)
+    except FileNotFoundError:
+        pass
+    return ()
+
+
+# How much to accept:
+
+class RequestParseException(Exception):
+    """
+    data RequestParseException
+        = MaxParamSizeExceeded Int
+        | ParamNameTooLong ByteString Int
+        | MaxFileNumberExceeded Int
+        | FilenameTooLong ByteString Int
+        | TooManyHeaderLines Int
+        | ...
+    -- each of which is a subclass
+    """
+
+
+class MaxParamSizeExceeded(RequestParseException):
+    """MaxParamSizeExceeded :: Int -> RequestParseException"""
+
+    def __str__(self) -> str = f"maximum parameter size exceeded: {self.args[0]}"
+
+
+class ParamNameTooLong(RequestParseException):
+    """ParamNameTooLong :: ByteString -> Int -> RequestParseException"""
+
+    def __str__(self) -> str = f"parameter name {self.args[0][:64]!r} is too long: the maximum is {self.args[1]}"
+
+
+class MaxFileNumberExceeded(RequestParseException):
+    """MaxFileNumberExceeded :: Int -> RequestParseException"""
+
+    def __str__(self) -> str = f"maximum number of files exceeded: {self.args[0]}"
+
+
+class MaxFileSizeExceeded(RequestParseException):
+    """MaxFileSizeExceeded :: Int -> RequestParseException"""
+
+    def __str__(self) -> str = f"maximum size of files exceeded: {self.args[0]}"
+
+
+class TooManyHeaderLines(RequestParseException):
+    """TooManyHeaderLines :: Int -> RequestParseException"""
+
+    def __str__(self) -> str = f"too many lines in the header of a part: the maximum is {self.args[0]}"
+
+
+class HeaderLineTooLong(RequestParseException):
+    """HeaderLineTooLong :: Int -> RequestParseException"""
+
+    def __str__(self) -> str = f"a line in the header of a part is too long: the maximum is {self.args[0]}"
+
+
+data ParseRequestBodyOptions(
+    prboKeyLength: Maybe[int] = Just(32),
+    prboMaxNumFiles: Maybe[int] = Just(10),
+    prboMaxFileSize: Maybe[int] = nothing,
+    prboMaxFilesSize: Maybe[int] = nothing,
+    prboMaxParmsSize: Maybe[int] = Just(65336),
+    prboMaxHeaderLines: Maybe[int] = Just(32),
+    prboMaxHeaderLineLength: Maybe[int] = Just(8190),
+):
+    """
+    data ParseRequestBodyOptions
+    -- see defaultParseRequestBodyOptions, and the functions that change it
+    """
+
+
+#: defaultParseRequestBodyOptions :: ParseRequestBodyOptions
+#: -- names of up to 32 bytes, 10 files of any size, 64 KB or so of
+#: --  everything else, and headers of up to 32 lines of 8190 bytes
+defaultParseRequestBodyOptions: ParseRequestBodyOptions = ParseRequestBodyOptions()
+
+#: noLimitParseRequestBodyOptions :: ParseRequestBodyOptions
+noLimitParseRequestBodyOptions: ParseRequestBodyOptions = ParseRequestBodyOptions(
+    nothing, nothing, nothing, nothing, nothing, nothing, nothing
+)
+
+
+def setMaxRequestKeyLength(n: int, options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    setMaxRequestKeyLength :: Int -> ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboKeyLength=Just(n))
+
+
+def clearMaxRequestKeyLength(options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    clearMaxRequestKeyLength :: ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboKeyLength=nothing)
+
+
+def setMaxRequestNumFiles(n: int, options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    setMaxRequestNumFiles :: Int -> ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboMaxNumFiles=Just(n))
+
+
+def clearMaxRequestNumFiles(options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    clearMaxRequestNumFiles :: ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboMaxNumFiles=nothing)
+
+
+def setMaxRequestFileSize(n: int, options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    setMaxRequestFileSize :: Int64 -> ParseRequestBodyOptions -> ParseRequestBodyOptions
+    -- of each file
+    """
+    options._replace(prboMaxFileSize=Just(n))
+
+
+def clearMaxRequestFileSize(options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    clearMaxRequestFileSize :: ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboMaxFileSize=nothing)
+
+
+def setMaxRequestFilesSize(n: int, options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    setMaxRequestFilesSize :: Int64 -> ParseRequestBodyOptions -> ParseRequestBodyOptions
+    -- of all of the files together
+    """
+    options._replace(prboMaxFilesSize=Just(n))
+
+
+def clearMaxRequestFilesSize(options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    clearMaxRequestFilesSize :: ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboMaxFilesSize=nothing)
+
+
+def setMaxRequestParmsSize(n: int, options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    setMaxRequestParmsSize :: Int -> ParseRequestBodyOptions -> ParseRequestBodyOptions
+    -- of everything that isn't a file
+    """
+    options._replace(prboMaxParmsSize=Just(n))
+
+
+def clearMaxRequestParmsSize(options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    clearMaxRequestParmsSize :: ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboMaxParmsSize=nothing)
+
+
+def setMaxHeaderLines(n: int, options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    setMaxHeaderLines :: Int -> ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboMaxHeaderLines=Just(n))
+
+
+def clearMaxHeaderLines(options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    clearMaxHeaderLines :: ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboMaxHeaderLines=nothing)
+
+
+def setMaxHeaderLineLength(n: int, options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    setMaxHeaderLineLength :: Int -> ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboMaxHeaderLineLength=Just(n))
+
+
+def clearMaxHeaderLineLength(options: ParseRequestBodyOptions) -> ParseRequestBodyOptions =
+    """
+    clearMaxHeaderLineLength :: ParseRequestBodyOptions -> ParseRequestBodyOptions
+    """
+    options._replace(prboMaxHeaderLineLength=nothing)
+
+
+def _limit(n: Maybe[int]) -> float = maybe(float("inf"), float, n)
+
+
+# Headers:
+
+def parseContentType(s: bytes) -> (bytes; (bytes; bytes)[]):
+    """
+    parseContentType :: ByteString -> (ByteString, [(ByteString, ByteString)])
+    -- parseContentType(b"text/html; charset=utf-8") == (b"text/html", [(b"charset", b"utf-8")])
+    """
+    message = _email.Message()
+    # (which deals with what's in quotation marks)
+    message["Content-Type"] = s.decode("latin-1").replace("\r", " ").replace("\n", " ")  # NOQA (how it's parsed)
+    found = message.get_params([], unquote=True) or [("", "")]
+    return (found[0][0].encode("latin-1"), [(name.encode("latin-1"), _param_value(value)) for name, value in found[1:]])
+
+
+case def _param_value:
+    type(value: str | (str; str; str)) -> bytes
+    case(value `isinstance` str) = value.encode("latin-1")
+    # (filename*=UTF-8''...)
+    case((_, _, value)) = value.encode("latin-1")
+
+
+def parseHttpAccept(s: bytes) -> bytes[] =
+    """
+    parseHttpAccept :: ByteString -> [ByteString]
+    -- the types in an Accept header, most wanted first (and most specific
+    --  first, among those wanted as much)
+    """
+    _qualities(s) |> sorted$(?, key=_preference) |> map$(.[0]) |> list
+
+
+def _qualities(s: bytes) -> (bytes; int)[] =
+    [(value, maybe(1000, ident, quality)) for value, quality in parseQValueList(s)]
+
+
+def _preference(item: (bytes; int)) -> (int; int) = (-item[1], item[0].count(b"*") - item[0].count(b";"))
+
+
+# Bodies:
+
+union RequestBodyType:
+    """
+    data RequestBodyType = UrlEncoded | Multipart ByteString
+    -- the two ways that a form can be sent (the second has what separates its
+    --  parts)
+    """
+    data UrlEncoded()
+    data Multipart(boundary: bytes)
+
+
+def getRequestBodyType(req: Request) -> Maybe[RequestBodyType]:
+    """
+    getRequestBodyType :: Request -> Maybe RequestBodyType
+    """
+    content_type, attrs = parseContentType(maybe(b"", ident, lookup(hContentType, req.requestHeaders)))
+    match content_type.lower():
+        case b"application/x-www-form-urlencoded":
+            return Just(UrlEncoded())
+        case b"multipart/form-data":
+            return maybe(nothing, Multipart ..> Just, lookup(b"boundary", attrs))
+        case _:
+            return nothing
+
+
+def parseRequestBody[C](back_end: BackEnd[C], req: Request) -> IO[(Param[]; File[C][])] =
+    """
+    parseRequestBody :: BackEnd y -> Request -> IO ([Param], [File y])
+    -- a form's fields and files. ([], []) if it isn't a form.
+    """
+    parseRequestBodyEx(defaultParseRequestBodyOptions, back_end, req)
+
+
+def parseRequestBodyEx[C](options: ParseRequestBodyOptions, back_end: BackEnd[C], req: Request) -> IO[(Param[]; File[C][])] =
+    """
+    parseRequestBodyEx :: ParseRequestBodyOptions -> BackEnd y -> Request -> IO ([Param], [File y])
+    """
+    match getRequestBodyType(req):
+        case Nothing() = IO.__pure__(([], []))
+        case Just(body_type) = sinkRequestBodyEx(options, back_end, body_type, getRequestBodyChunk(req))
+
+
+def sinkRequestBody[C](back_end: BackEnd[C], body_type: RequestBodyType, popper: IO[bytes]) -> IO[(Param[]; File[C][])] =
+    """
+    sinkRequestBody :: BackEnd y -> RequestBodyType -> IO ByteString -> IO ([Param], [File y])
+    """
+    sinkRequestBodyEx(defaultParseRequestBodyOptions, back_end, body_type, popper)
+
+
+def sinkRequestBodyEx[C](
+    options: ParseRequestBodyOptions, back_end: BackEnd[C], body_type: RequestBodyType, popper: IO[bytes]
+) -> IO[(Param[]; File[C][])] =
+    """
+    sinkRequestBodyEx ::
+        ParseRequestBodyOptions -> BackEnd y -> RequestBodyType -> IO ByteString -> IO ([Param], [File y])
+    """
+    match body_type:
+        case UrlEncoded() = IO(() => (_url_encoded(options, popper), []))
+        case Multipart(boundary) = IO(() => _Parts(options, back_end, boundary, popper).parse())
+
+
+def _url_encoded(options: ParseRequestBodyOptions, popper: IO[bytes]) -> Param[]:
+    limit = _limit(options.prboMaxParmsSize)
+    body = b"".join(_up_to(limit, MaxParamSizeExceeded, _pieces(popper)))
+    return [_check_name(options, name) `(,)` value for name, value in parseSimpleQuery(body)]
+
+
+def _up_to(limit: float, error: T.Any -> Exception, pieces: bytes$[]) -> bytes$[]:
+    """The pieces, unless there's more than limit."""
+    seen, checked = itertools.tee(pieces)
+    totals = seen |> map$(len) |> itertools.accumulate
+    return map((piece, total) => piece if total <= limit else _raise(error(int(limit))), checked, totals)
+
+
+def _raise(exc: Exception) -> T.Any:
+    raise exc
+
+
+def _check_name(options: ParseRequestBodyOptions, name: bytes) -> bytes =
+    name if len(name) <= limit else _raise(ParamNameTooLong(name, int(limit))) where:
+        limit = _limit(options.prboKeyLength)
+
+
+class _Parts:
+    """
+    A parser of a multipart body, which only has as much of it in memory as it
+    needs to look for the next boundary in.
+    """
+    __slots__ = ("options", "back_end", "delimiter", "pieces", "buffer", "sizes")
+
+    def __init__(self, options: ParseRequestBodyOptions, back_end: T.Any, boundary: bytes, popper: IO[bytes]) -> None:
+        self.options = options  # NOQA (a parser's state)
+        self.back_end = back_end  # NOQA (a parser's state)
+        self.delimiter = b"\r\n--" + boundary  # NOQA (a parser's state)
+        self.pieces = iter(_pieces(popper))  # NOQA (a parser's state)
+        # (the first one doesn't need to have a line before it)
+        self.buffer = bytearray(b"\r\n")  # NOQA (what's been read, but not used)
+        self.sizes = {"params": 0, "files": 0}  # NOQA (how much there's been)
+
+    def _more(self) -> bool:
+        """Read another piece, if there is one."""
+        piece = next(self.pieces, b"")
+        self.buffer.extend(piece)
+        return bool(piece)
+
+    def _take(self, n: int) -> bytes:
+        taken = bytes(self.buffer[:n])
+        del self.buffer[:n]  # NOQA (a parser's state)
+        return taken
+
+    def _until_delimiter(self) -> bytes$[]:
+        """What comes before the next boundary, in pieces."""
+        def more() -> (bytes; T.Any)?:
+            at = self.buffer.find(self.delimiter)
+            if at == 0:
+                return None
+            # (the end of what there is could be the start of a boundary)
+            ready = at if at > 0 else len(self.buffer) - len(self.delimiter)
+            if ready > 0:
+                return (self._take(ready), ())
+            if not self._more():
+                # (it ended without one)
+                return (self._take(len(self.buffer)), ()) if self.buffer else None
+            return (b"", ())
+        return unfold((_) => more(), ()) |> filter$(bool)
+
+    def _line(self) -> bytes?:
+        """The next line, or None at the end."""
+        limit = _limit(self.options.prboMaxHeaderLineLength)
+        while b"\n" not in self.buffer:
+            if len(self.buffer) > limit:
+                raise HeaderLineTooLong(int(limit))
+            if not self._more():
+                return None
+        line = self._take(self.buffer.index(b"\n") + 1).rstrip(b"\r\n")
+        return line if len(line) <= limit else _raise(HeaderLineTooLong(int(limit)))
+
+    def _headers(self) -> T.Mapping[bytes, bytes]?:
+        """The header of a part, by its names in lowercase."""
+        limit = _limit(self.options.prboMaxHeaderLines)
+        lines = list(itertools.takewhile(bool, iter(self._line, None)) |> _up_to_lines$(limit))
+        return {name.strip().lower(): value.strip() for name, _colon, value in map(.partition(b":"), lines)} or None
+
+    def _counting(self, kind: str, own: float, total: float, error: T.Any -> Exception, pieces: bytes$[]) -> bytes$[]:
+        """The pieces, unless they're more than own, or make more than total of their kind."""
+        left = total - self.sizes[kind]
+        limit = min(own, left)
+        def counted(piece: bytes) -> bytes:
+            self.sizes[kind] += len(piece)  # NOQA (a parser's state)
+            return piece
+        return map(counted, _up_to(limit, (_) => error(int(own if own <= left else total)), pieces))
+
+    def parse(self) -> (Param[]; File[T.Any][]):
+        # (whatever's before the first boundary is ignored)
+        consume(self._until_delimiter())
+        parts = list(unfold((_) => self._part(), ()))
+        return (
+            [value for is_file, value in parts if is_file is False],
+            [value for is_file, value in parts if is_file is True],
+        )
+
+    def _part(self) -> ((bool?; T.Any); T.Any)?:
+        """The next part, as whether it's a file and what it is, or None after the last one."""
+        self._take(len(self.delimiter))
+        after = self._line()
+        if after is None or after.startswith(b"--"):
+            # (whatever's after the last one is ignored too, but it has to be read)
+            self.buffer.clear()
+            consume(self.pieces)
+            return None
+        headers = self._headers()
+        found = self._found(headers ?? {}, self._until_delimiter())
+        return (found, ())
+
+    def _found(self, headers: T.Mapping[bytes, bytes], pieces: bytes$[]) -> (bool?; T.Any):
+        options = self.options
+        attrs = parseContentType(headers.get(b"content-disposition", b""))[1]
+        found = lookup(b"name", attrs)
+        # (one without a name is ignored)
+        if found `isinstance` Nothing:
+            consume(pieces)
+            return (None, None)
+        name = _check_name(options, found.x)
+        match lookup(b"filename", attrs):
+            case Just(file_name):
+                return (True, self._file(name, file_name, headers.get(b"content-type", b"application/octet-stream"), pieces))
+            case _:
+                limit = _limit(options.prboMaxParmsSize)
+                return (False, (name, b"".join(self._counting("params", limit, limit, MaxParamSizeExceeded, pieces))))
+
+    def _file(self, name: bytes, file_name: bytes, content_type: bytes, pieces: bytes$[]) -> File[T.Any]:
+        options = self.options
+        limit = _limit(options.prboMaxNumFiles)
+        self.sizes["number"] = self.sizes.get("number", 0) + 1  # NOQA (a parser's state)
+        if self.sizes["number"] > limit:
+            raise MaxFileNumberExceeded(int(limit))
+        counted = iter(self._counting(
+            "files", _limit(options.prboMaxFileSize), _limit(options.prboMaxFilesSize), MaxFileSizeExceeded, pieces
+        ))
+        contents = unIO(self.back_end(name, FileInfo(file_name, content_type, ()), IO(() => next(counted, b""))))
+        # (it might not have wanted all of it)
+        consume(counted)
+        return (name, FileInfo(file_name, content_type, contents))
+
+
+def _up_to_lines(limit: float, lines: bytes$[]) -> bytes$[] =
+    map((i, line) => line if i < limit else _raise(TooManyHeaderLines(int(limit))), count(), lines)
+
+
+__all__ = [
+    "FileInfo",
+    "lbsBackEnd",
+    "tempFileBackEnd",
+    "tempFileBackEndOpts",
+    "RequestParseException",
+    "MaxParamSizeExceeded",
+    "ParamNameTooLong",
+    "MaxFileNumberExceeded",
+    "MaxFileSizeExceeded",
+    "TooManyHeaderLines",
+    "HeaderLineTooLong",
+    "ParseRequestBodyOptions",
+    "defaultParseRequestBodyOptions",
+    "noLimitParseRequestBodyOptions",
+    "setMaxRequestKeyLength",
+    "clearMaxRequestKeyLength",
+    "setMaxRequestNumFiles",
+    "clearMaxRequestNumFiles",
+    "setMaxRequestFileSize",
+    "clearMaxRequestFileSize",
+    "setMaxRequestFilesSize",
+    "clearMaxRequestFilesSize",
+    "setMaxRequestParmsSize",
+    "clearMaxRequestParmsSize",
+    "setMaxHeaderLines",
+    "clearMaxHeaderLines",
+    "setMaxHeaderLineLength",
+    "clearMaxHeaderLineLength",
+    "parseContentType",
+    "parseHttpAccept",
+    "RequestBodyType",
+    "getRequestBodyType",
+    "parseRequestBody",
+    "parseRequestBodyEx",
+    "sinkRequestBody",
+    "sinkRequestBodyEx",
+    "Param",
+    "File",
+    "BackEnd",
+    "UrlEncoded",
+    "Multipart",
+]

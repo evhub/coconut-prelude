@@ -1,0 +1,78 @@
+"""
+Network.Wai.Middleware.RealIp (from the wai-extra package): who sent a request
+to the server that this one is behind.
+"""
+
+import ipaddress as _ipaddress
+import typing as T
+
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.HTTP.Types.Header import _header_name
+from prelude.Network.Wai import Middleware, Request, SockAddr, modifyRequest
+
+
+#: defaultTrusted :: [IPRange]
+#: -- the addresses that networks have to themselves
+defaultTrusted: str[] = [
+    "127.0.0.0/8",
+    "10.0.0.0/8",
+    "172.16.0.0/12",
+    "192.168.0.0/16",
+    "::1/128",
+    "fc00::/7",
+]
+
+
+def ipInRange(ip: str, ranges: str) -> bool =
+    """
+    ipInRange :: IP -> IPRange -> Bool
+    -- ipInRange("10.1.2.3", "10.0.0.0/8")
+    """
+    _ipaddress.ip_address(ip) in _ipaddress.ip_network(ranges)
+
+
+def _is_ip(s: str) -> bool = safe_call(_ipaddress.ip_address, s).error is None
+
+
+def _find_real_ip(headers: T.Any, name: T.Any, is_trusted: str -> bool) -> str?:
+    """The last address, going back from this server, that isn't one of its own proxies."""
+    said = [piece.decode("latin-1").strip() for header, value in headers if header == name for piece in value.split(b",")]
+    ips = said |> filter$(_is_ip) |> list
+    others = ips |> filter$(is_trusted ..> (not)) |> list
+    return others[-1] if others else ips[0] if ips else None
+
+
+def realIpTrusted(name: T.Any, is_trusted: str -> bool) -> Middleware =
+    """
+    realIpTrusted :: HeaderName -> (IP -> Bool) -> Middleware
+    -- only believes the header if it's from an address that's trusted
+    """
+    modifyRequest(_with_real_ip$(_header_name(name), is_trusted))
+
+
+def _with_real_ip(name: T.Any, is_trusted: str -> bool, req: Request) -> Request:
+    if not is_trusted(req.remoteHost.host):
+        return req
+    ip = _find_real_ip(req.requestHeaders, name, is_trusted)
+    return req if ip is None else req._replace(remoteHost=SockAddr(ip, req.remoteHost.port))
+
+
+def realIpHeader(name: T.Any) -> Middleware =
+    """
+    realIpHeader :: HeaderName -> Middleware
+    """
+    realIpTrusted(name, ip => _is_ip(ip) and any(map(ipInRange$(ip), defaultTrusted)))
+
+
+#: realIp :: Middleware
+#: -- sets remoteHost to the address in X-Forwarded-For
+realIp: Middleware = realIpHeader(mk(b"X-Forwarded-For"))
+
+
+__all__ = [
+    "defaultTrusted",
+    "ipInRange",
+    "realIpTrusted",
+    "realIpHeader",
+    "realIp",
+]

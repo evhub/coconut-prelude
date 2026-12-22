@@ -1,0 +1,89 @@
+"""
+Web.Scotty.Cookie: cookies in Web.Scotty.
+
+    @do
+    async def visits() -> ActionM[Unit]:
+        seen = await getCookie("visits")
+        n = maybe(0, int, seen) + 1
+        await setSimpleCookie("visits", str(n))
+        return text(f"You've been here {n} times.")
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Just, Maybe, Unit, maybe
+from prelude.Data.List import lookup
+from prelude.Data.Time.Clock import secondsToNominalDiffTime
+from prelude.Data.Time.Clock.POSIX import posixSecondsToUTCTime
+from prelude.Web.Cookie import (
+
+    SameSiteOption,  # NOQA (re-exported)
+    SetCookie,
+    defaultSetCookie,
+    parseCookiesText,
+    renderSetCookieBS,
+    sameSiteLax,  # NOQA (re-exported)
+    sameSiteNone,  # NOQA (re-exported)
+    sameSiteStrict,  # NOQA (re-exported)
+)
+from prelude.Web.Scotty import ActionM, addHeader, header
+
+
+def setCookie(cookie: SetCookie) -> ActionM[Unit] =
+    """
+    setCookie :: MonadIO m => SetCookie -> ActionT m ()
+    """
+    addHeader("Set-Cookie", renderSetCookieBS(cookie).decode("latin-1"))
+
+
+def makeSimpleCookie(name: str, value: str) -> SetCookie =
+    """
+    makeSimpleCookie :: Text -> Text -> SetCookie
+    """
+    defaultSetCookie._replace(setCookieName=name.encode(), setCookieValue=value.encode())
+
+
+def setSimpleCookie(name: str, value: str) -> ActionM[Unit] =
+    """
+    setSimpleCookie :: MonadIO m => Text -> Text -> ActionT m ()
+    -- until the browser's closed
+    """
+    setCookie(makeSimpleCookie(name, value))
+
+
+#: getCookies :: Monad m => ActionT m CookiesText
+#: -- all of them, as a dict
+getCookies: ActionM[T.Mapping[str, str]] = \fmap(
+    found => maybe(frozendict(), s => frozendict(dict(parseCookiesText(s.encode()))), found), header("Cookie")
+)
+
+
+def getCookie(name: str) -> ActionM[Maybe[str]] =
+    """
+    getCookie :: Monad m => Text -> ActionT m (Maybe Text)
+    """
+    \fmap(cookies => lookup(name, list(cookies.items())), getCookies)
+
+
+def deleteCookie(name: str) -> ActionM[Unit] =
+    """
+    deleteCookie :: MonadIO m => Text -> ActionT m ()
+    """
+    setCookie(makeSimpleCookie(name, "")._replace(setCookieExpires=Just(posixSecondsToUTCTime(secondsToNominalDiffTime(0)))))
+
+
+__all__ = [
+    "setCookie",
+    "makeSimpleCookie",
+    "setSimpleCookie",
+    "getCookies",
+    "getCookie",
+    "deleteCookie",
+    "SetCookie",
+    "defaultSetCookie",
+    "SameSiteOption",
+    "sameSiteLax",
+    "sameSiteNone",
+    "sameSiteStrict",
+]

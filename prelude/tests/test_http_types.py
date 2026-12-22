@@ -1,0 +1,238 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xef4f63cf
+
+# Compiled with Coconut version 3.4.0-post_dev20
+# This file was compiled from ../../prelude-source/tests/test_http_types.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""Tests for Network.HTTP.Types."""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+from prelude.Prelude import Just  #3 (line in Coconut source)
+from prelude.Prelude import Left  #3 (line in Coconut source)
+from prelude.Prelude import Right  #3 (line in Coconut source)
+from prelude.Prelude import fromEnum  #3 (line in Coconut source)
+from prelude.Prelude import maxBound  #3 (line in Coconut source)
+from prelude.Prelude import minBound  #3 (line in Coconut source)
+from prelude.Prelude import nothing  #3 (line in Coconut source)
+from prelude.Prelude import show  #3 (line in Coconut source)
+from prelude.Prelude import toEnum  #3 (line in Coconut source)
+from prelude.Data.ByteString.Builder import toLazyByteString  #4 (line in Coconut source)
+from prelude.Data.CaseInsensitive import mk  #5 (line in Coconut source)
+from prelude.Data.List import lookup  #6 (line in Coconut source)
+from prelude.Network.HTTP.Types import ByteRangeFrom  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import ByteRangeFromTo  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import ByteRangeSuffix  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import GET  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import HttpVersion  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import PATCH  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import QE  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import QN  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import Status  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import StdMethod  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import decodePath  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import decodePathSegments  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import encodePath  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import encodePathSegments  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import encodePathSegmentsRelative  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import extractPath  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import hContentType  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import http11  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import mkStatus  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import notFound404  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import parseByteRanges  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import parseMethod  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import parseQuery  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import parseQueryReplacePlus  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import parseQueryText  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import parseSimpleQuery  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import renderByteRange  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import renderByteRanges  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import renderMethod  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import renderQuery  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import renderQueryPartialEscape  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import renderQueryText  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import renderSimpleQuery  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import status200  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import status404  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import statusIsClientError  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import statusIsServerError  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import statusIsSuccessful  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import toQuery  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import urlDecode  #7 (line in Coconut source)
+from prelude.Network.HTTP.Types import urlEncode  #7 (line in Coconut source)
+from prelude.Test.QuickCheck import assertProperty  #15 (line in Coconut source)
+
+
+def test_status() -> None:  #18 (line in Coconut source)
+    assert status404 is notFound404, _coconut_assert_msg('status404 is notFound404', 'status404', status404, 'notFound404', notFound404)  #19 (line in Coconut source)
+    assert Status(404, b"Nope") == notFound404 and hash(Status(404)) == hash(notFound404)  #20 (line in Coconut source)
+    assert show(status200) == 'Status {statusCode = 200, statusMessage = "OK"}'  #21 (line in Coconut source)
+    assert statusIsClientError(status404) and not statusIsServerError(status404) and statusIsSuccessful(status200)  #22 (line in Coconut source)
+    assert status200 < status404, _coconut_assert_msg('status200 < status404', 'status200', status200, 'status404', status404)  #23 (line in Coconut source)
+    assert toEnum(404, Status).statusMessage == b"Not Found" and fromEnum(status404) == 404  #24 (line in Coconut source)
+    assert (minBound(Status).statusCode, maxBound(Status).statusCode) == (100, 511)  #25 (line in Coconut source)
+    assert toEnum(299, Status) == mkStatus(299, b"")  #26 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_status)  #18 (line in Coconut source)
+
+
+def test_method_version_header() -> None:  #29 (line in Coconut source)
+    assert parseMethod(b"GET") == Right(GET()) and parseMethod(b"BREW") == Left(b"BREW")  #30 (line in Coconut source)
+    assert renderMethod(Right(PATCH())) == b"PATCH" and renderMethod(Left(b"BREW")) == b"BREW"  #31 (line in Coconut source)
+    assert minBound(StdMethod) == GET() and maxBound(StdMethod) == PATCH()  #32 (line in Coconut source)
+    assert show(http11) == "HTTP/1.1" and http11 > HttpVersion(1, 0)  #33 (line in Coconut source)
+    assert lookup(mk(b"content-TYPE"), [(hContentType, b"text/html"),]) == Just(b"text/html")  #34 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_method_version_header)  #29 (line in Coconut source)
+
+
+def test_byte_ranges() -> None:  #37 (line in Coconut source)
+    cases = [  #38 (line in Coconut source)
+        (b"error", nothing),  #39 (line in Coconut source)
+        (b"bytes=0-499", Just([ByteRangeFromTo(0, 499),])),  #40 (line in Coconut source)
+        (b"bytes=500-999", Just([ByteRangeFromTo(500, 999),])),  #41 (line in Coconut source)
+        (b"bytes=-500", Just([ByteRangeSuffix(500),])),  #42 (line in Coconut source)
+        (b"bytes=9500-", Just([ByteRangeFrom(9500),])),  #43 (line in Coconut source)
+        (b"bytes=0-0,-1", Just([ByteRangeFromTo(0, 0), ByteRangeSuffix(1)])),  #44 (line in Coconut source)
+        (b"bytes=500-600,601-999", Just([ByteRangeFromTo(500, 600), ByteRangeFromTo(601, 999)])),  #45 (line in Coconut source)
+        (b"bytes=500-700,601-999", Just([ByteRangeFromTo(500, 700), ByteRangeFromTo(601, 999)])),  #46 (line in Coconut source)
+        (b"bytes=5-3", nothing),  #47 (line in Coconut source)
+        (b"bytes=", nothing),  #48 (line in Coconut source)
+        (b"bytes=1", nothing)]  #49 (line in Coconut source)
+    assert [parseByteRanges(s) for s, _ in cases] == [expected for _, expected in cases]  #51 (line in Coconut source)
+    assert renderByteRange(ByteRangeFrom(2048)) == b"2048-"  #52 (line in Coconut source)
+    assert renderByteRanges([ByteRangeFrom(2048), ByteRangeSuffix(20)]) == b"bytes=2048-,-20"  #53 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_byte_ranges)  #37 (line in Coconut source)
+
+
+def test_queries() -> None:  #56 (line in Coconut source)
+    query = [(b"a", Just(b"1")), (b"b", nothing), (b"c", Just(b"x y"))]  #57 (line in Coconut source)
+    assert parseQuery(b"?a=1&b&c=x+y") == query == parseQuery(b"a=1;b;c=x%20y")  #58 (line in Coconut source)
+    assert parseQuery(b"") == [] and parseQuery(b"&") == [(b"", nothing),] and parseQuery(b"a&") == [(b"a", nothing),]  #59 (line in Coconut source)
+    assert parseQueryReplacePlus(False, b"a+b=1+2") == [(b"a+b", Just(b"1+2")),]  #60 (line in Coconut source)
+    assert renderQuery(True, query) == b"?a=1&b&c=x%20y" and renderQuery(True, []) == b""  #61 (line in Coconut source)
+    assert renderQuery(False, query) == b"a=1&b&c=x%20y"  #62 (line in Coconut source)
+    assert renderSimpleQuery(True, [(b"q", b"a&b"),]) == b"?q=a%26b"  #63 (line in Coconut source)
+    assert parseSimpleQuery(b"a&b=") == [(b"a", b""), (b"b", b"")]  #64 (line in Coconut source)
+    assert parseQueryText(b"k=%D7%A9&bad=%FF") == [("k", Just("ש")), ("bad", Just("\ufffd"))]  #65 (line in Coconut source)
+    assert (toLazyByteString)(renderQueryText(True, [("k", Just("ש")),])) == b"?k=%D7%A9"  #66 (line in Coconut source)
+    said = 'They said: "שלום"'.encode()  #67 (line in Coconut source)
+    assert renderQueryPartialEscape(True, [(b"a", [QN(b"x:z + "), QE(said)]),]) == (  #68 (line in Coconut source)
+        b"?a=x:z + They%20said%3A%20%22%D7%A9%D7%9C%D7%95%D7%9D%22")  #69 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_queries)  #56 (line in Coconut source)
+
+
+def test_query_like() -> None:  #73 (line in Coconut source)
+    assert toQuery([("a", "1"), ("b", Just("2")), ("c", nothing)]) == [(b"a", Just(b"1")), (b"b", Just(b"2")), (b"c", nothing)]  #74 (line in Coconut source)
+    assert toQuery([Just((b"a", b"1")), nothing]) == [(b"a", Just(b"1")),]  #75 (line in Coconut source)
+    assert toQuery({"a": "é"}) == [(b"a", Just("é".encode())),]  #76 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_query_like)  #73 (line in Coconut source)
+
+
+def test_urls() -> None:  #79 (line in Coconut source)
+    assert urlEncode(True, b"a b/~:%") == b"a%20b%2F~%3A%25" and urlEncode(False, b"a b/~:%") == b"a%20b%2F~:%25"  #80 (line in Coconut source)
+    assert urlDecode(True, b"a+b%20c%Q%4") == b"a b c%Q%4" and urlDecode(False, b"a+b%2b") == b"a+b+"  #81 (line in Coconut source)
+    def _coconut_lambda_0(s: bytes, query: bool):  #82 (line in Coconut source)
+        return urlDecode(query, urlEncode(query, s)) == s  #82 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"bytes": lambda: bytes, "bool": lambda: bool})  #82 (line in Coconut source)
+
+
+
+    assertProperty(_coconut_lambda_0)  #82 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_urls)  #79 (line in Coconut source)
+
+
+def test_paths() -> None:  #85 (line in Coconut source)
+    assert (toLazyByteString)(encodePathSegments(["foo", "bar1", "~baz"])) == b"/foo/bar1/~baz"  #86 (line in Coconut source)
+    assert (toLazyByteString)(encodePathSegments(["foo bar", "baz/bin"])) == b"/foo%20bar/baz%2Fbin"  #87 (line in Coconut source)
+    assert (toLazyByteString)(encodePathSegments(["שלום",])) == b"/%D7%A9%D7%9C%D7%95%D7%9D"  #88 (line in Coconut source)
+    assert (toLazyByteString)(encodePathSegmentsRelative(["a", "b c"])) == b"a/b%20c"  #89 (line in Coconut source)
+    assert [decodePathSegments(p) for p in (b"", b"/", b"/a", b"a/", b"/a%2Fb//c")] == [[], [], ["a",], ["a", ""], ["a/b", "", "c"]]  #90 (line in Coconut source)
+    assert decodePath(b"/a%20b/c?d=e") == (["a b", "c"], [(b"d", Just(b"e")),])  #91 (line in Coconut source)
+    assert (toLazyByteString)(encodePath(["a b",], [(b"d", Just(b"e")),])) == b"/a%20b?d=e"  #92 (line in Coconut source)
+    assert [  #93 (line in Coconut source)
+        extractPath(url) for url in (b"/path", b"http://example.com:8080/path", b"http://example.com", b"", b"www.google.com/some/path")  #94 (line in Coconut source)
+        ] == [b"/path", b"/path", b"/", b"/", b"www.google.com/some/path"]  #95 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_paths)  #85 (line in Coconut source)

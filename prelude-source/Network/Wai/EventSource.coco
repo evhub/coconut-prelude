@@ -1,0 +1,91 @@
+"""
+Network.Wai.EventSource (from the wai-extra package): sending events to a web
+page as they happen, which it gets with JavaScript's EventSource.
+
+    eventSourceAppChan(chan)        # an application that sends what's written to a Chan
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit, maybe, nothing
+from prelude.Control.Concurrent.Chan import Chan, dupChan, readChan
+from prelude.Network.HTTP.Types.Status import status200
+from prelude.Network.Wai import Application, responseStream
+
+
+union ServerEvent:
+    """
+    data ServerEvent
+        = ServerEvent {eventName :: Maybe Builder, eventId :: Maybe Builder, eventData :: [Builder]}
+        | CommentEvent {eventComment :: Builder}
+        | RetryEvent {eventRetry :: Int}
+        | CloseEvent
+    -- here, with bytes in place of the Builders
+    """
+    data ServerEvent_(eventName: Maybe[bytes] = nothing, eventId: Maybe[bytes] = nothing, eventData: bytes[] = [])
+    data CommentEvent(eventComment: bytes)
+    data RetryEvent(eventRetry: int)
+    data CloseEvent()
+
+
+def _field(name: bytes, value: bytes) -> bytes = b"".join(name + b":" + line + b"\n" for line in value.splitlines() or [b""])
+
+
+case def eventToBuilder:
+    """
+    eventToBuilder :: ServerEvent -> Maybe Builder
+    -- (from Network.Wai.EventSource.EventStream)
+    """
+    type(event: ServerEvent) -> bytes?
+    case(CommentEvent(text)) = _field(b"", text) + b"\n"
+    case(RetryEvent(ms)) = _field(b"retry", b"%d" % ms) + b"\n"
+    case(CloseEvent()) = None
+    case(ServerEvent_(name, event_id, lines)) =
+        maybe(b"", _field$(b"event"), name) + maybe(b"", _field$(b"id"), event_id) + b"".join(map(_field$(b"data"), lines)) + b"\n"
+
+
+def eventSourceAppIO(source: IO[ServerEvent]) -> Application =
+    """
+    eventSourceAppIO :: IO ServerEvent -> Application
+    -- sends whatever the action gives, until it's CloseEvent
+    """
+    (_req, respond) => respond(responseStream(status200, _HEADERS, (write, flush) => (
+        flush `bind` ((_) => _send_events(source, write, flush))
+    )))
+
+
+_HEADERS = [("Content-Type", "text/event-stream"), ("Cache-Control", "no-cache"), ("X-Accel-Buffering", "no")]
+
+
+def _send_events(source: IO[ServerEvent], write: T.Any -> IO[Unit], flush: IO[Unit]) -> IO[Unit] =
+    source `bind` (event => _send_event(eventToBuilder(event), source, write, flush))
+
+
+case def _send_event:
+    """Send an event, and those after it unless it's the end."""
+    type(data: bytes?, source: IO[ServerEvent], write: T.Any -> IO[Unit], flush: IO[Unit]) -> IO[Unit]
+    case(None, _, _, _) = IO.__pure__(())
+    case(data, source, write, flush) =
+        write(data) `bind` ((_) => flush) `bind` ((_) => _send_events(source, write, flush))
+
+
+def eventSourceAppChan(chan: Chan[ServerEvent]) -> Application =
+    """
+    eventSourceAppChan :: Chan ServerEvent -> Application
+    -- sends everyone what's written to the Chan from now on
+    """
+    (req, respond) => dupChan(chan) `bind` (own => eventSourceAppIO(readChan(own))(req, respond))
+
+
+__all__ = [
+    "ServerEvent",
+    "eventToBuilder",
+    "eventSourceAppIO",
+    "eventSourceAppChan",
+    "ServerEvent_",
+    "CommentEvent",
+    "RetryEvent",
+    "CloseEvent",
+]

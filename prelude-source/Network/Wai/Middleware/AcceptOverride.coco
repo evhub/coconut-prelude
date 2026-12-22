@@ -1,0 +1,22 @@
+"""Network.Wai.Middleware.AcceptOverride (from the wai-extra package)."""
+
+from prelude.base.types import Just
+from prelude.Data.List import lookup
+from prelude.Network.Wai import Middleware, Request, modifyRequest
+from prelude.Network.Wai.Header import replaceHeader
+
+
+def _override(req: Request) -> Request =
+    match lookup(b"_accept", req.queryString):
+        case Just(Just(accept)) = req._replace(requestHeaders=replaceHeader("Accept", accept, req.requestHeaders))
+        case _ = req
+
+
+#: acceptOverride :: Middleware
+#: -- lets ?_accept=text/plain stand for the Accept header
+acceptOverride: Middleware = modifyRequest(_override)
+
+
+__all__ = [
+    "acceptOverride",
+]

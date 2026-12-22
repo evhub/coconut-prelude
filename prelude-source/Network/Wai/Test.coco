@@ -1,0 +1,308 @@
+"""
+Network.Wai.Test (from the wai-extra package): trying an application out,
+without a server.
+
+    @do
+    async def session() -> Session[Unit]:
+        res = await request(setPath(defaultRequest, "/hello?name=Ann"))
+        await assertStatus(200, res)
+        return assertBodyContains(b"Ann", res)
+
+    runSession(session(), app) |> unIO
+
+Cookies that the application sets are kept for the rest of the session. See
+Test.Hspec.Wai for doing this with Hspec.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, liftIO
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Nothing, Unit, maybe
+from prelude.Control.Monad.Trans.Reader import ReaderT, asks, runReaderT
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
+from prelude.Data.List import lookup
+from prelude.Data.Time.Clock import getCurrentTime
+import prelude.Test.HUnit as _HUnit
+from prelude.Network.HTTP.Types.Header import ResponseHeaders, _header_name, _to_bytes, hContentType, hCookie
+from prelude.Network.HTTP.Types.Status import Status
+from prelude.Network.HTTP.Types.URI import decodePath, decodePathSegments, encodePathSegments, renderQuery
+from prelude.Network.Wai import (
+    Application,
+    KnownLength,
+    Request,
+    Response,
+    ResponseReceived,
+    defaultRequest,  # NOQA (re-exported)
+    responseToStream,
+    setRequestBodyChunks,
+)
+from prelude.Web.Cookie import SetCookie, parseSetCookie, renderCookiesBS
+
+
+#: type ClientCookies = Map ByteString SetCookie
+type ClientCookies = T.Mapping[bytes, SetCookie]
+
+
+data _Env(app: Application, cookies: IORef[ClientCookies])
+
+
+#: type Session = ReaderT Application (StateT ClientState IO)
+#: -- a ReaderT in Python too, but not over a StateT
+type Session[A] = ReaderT[_Env, IO, A]
+
+
+def runSession(session: Session[T.Any], app: Application) -> IO[T.Any] =
+    """
+    runSession :: Session a -> Application -> IO a
+    """
+    newIORef(frozendict()) `bind` (cookies => runReaderT(session, _Env(app, cookies)))
+
+
+def withSession(app: Application, session: Session[T.Any]) -> IO[T.Any] =
+    """
+    withSession :: Application -> Session a -> IO a
+    """
+    runSession(session, app)
+
+
+# Cookies:
+
+def _with_cookies[A](func: IORef[ClientCookies] -> IO[A]) -> Session[A] =
+    asks(def (env: _Env) => env.cookies) `bind` (cookies => liftIO(func(cookies)))
+
+
+#: getClientCookies :: Session ClientCookies
+getClientCookies: Session[ClientCookies] = _with_cookies(readIORef)
+
+
+def modifyClientCookies(func: ClientCookies -> ClientCookies) -> Session[Unit] =
+    """
+    modifyClientCookies :: (ClientCookies -> ClientCookies) -> Session ()
+    """
+    _with_cookies(modifyIORef$(?, func))
+
+
+def setClientCookie(cookie: SetCookie) -> Session[Unit] =
+    """
+    setClientCookie :: SetCookie -> Session ()
+    """
+    modifyClientCookies(cookies => frozendict({**cookies, cookie.setCookieName: cookie}))
+
+
+def deleteClientCookie(name: bytes) -> Session[Unit] =
+    """
+    deleteClientCookie :: ByteString -> Session ()
+    """
+    modifyClientCookies(cookies => frozendict({other: cookie for other, cookie in cookies.items() if other != name}))
+
+
+# Requests:
+
+data SRequest(simpleRequest: Request, simpleRequestBody: bytes):
+    """
+    data SRequest = SRequest {simpleRequest :: Request, simpleRequestBody :: ByteString}
+    """
+
+
+data SResponse(simpleStatus: Status, simpleHeaders: ResponseHeaders, simpleBody: bytes):
+    """
+    data SResponse = SResponse {simpleStatus :: Status, simpleHeaders :: ResponseHeaders, simpleBody :: ByteString}
+    """
+    __record_syntax__ = True
+
+
+def _record_response(ref: IORef[T.Any], res: Response) -> IO[ResponseReceived]:
+    status, headers, with_body = responseToStream(res)
+    pieces: T.List[bytes] = []
+    write = piece => IO(() => ident((), side_effect=(_) => pieces.append(_built(piece))))
+    return with_body(body => body(write, IO.__pure__(()))) `bind` ((_) => (
+        writeIORef(ref, SResponse(status, headers, b"".join(pieces))) `bind` ((_) => IO.__pure__(ResponseReceived()))
+    ))
+
+
+def _built(piece: T.Any) -> bytes = piece if piece `isinstance` bytes else toLazyByteString(piece)
+
+
+def _answer_of(app: Application, req: Request) -> IO[SResponse] =
+    newIORef(None) `bind` (ref => app(req, _record_response$(ref)) `bind` ((_) => readIORef(ref)))
+
+
+def _cookies_for(req: Request, now: T.Any, cookies: ClientCookies) -> Request:
+    path = b"/" + "/".join(req.pathInfo).encode()
+    is_sent = cookie => (
+        maybe(True, (now<.), cookie.setCookieExpires) and maybe(True, path.startswith, cookie.setCookiePath)
+    )
+    pairs = [(cookie.setCookieName, cookie.setCookieValue) for cookie in cookies.values() if is_sent(cookie)]
+    return req._replace(requestHeaders=[(hCookie, renderCookiesBS(pairs)), *req.requestHeaders]) if pairs else req
+
+
+@do
+async def request(req: Request) -> Session[SResponse]:
+    """
+    request :: Request -> Session SResponse
+    """
+    app = await asks(def (env: _Env) => env.app)
+    cookies = await getClientCookies
+    now = await liftIO(getCurrentTime)
+    response = await liftIO(_answer_of(app, _cookies_for(req, now, cookies)))
+    new = [parseSetCookie(value) for name, value in response.simpleHeaders if name == _SET_COOKIE]
+    await modifyClientCookies(old => frozendict({**old, **{cookie.setCookieName: cookie for cookie in new}}))
+    return ReaderT.__pure__(response)
+
+
+_SET_COOKIE = mk(b"Set-Cookie")
+
+
+def srequest(req: SRequest) -> Session[SResponse] =
+    """
+    srequest :: SRequest -> Session SResponse
+    -- request, with a body
+    """
+    liftIO(newIORef(req.simpleRequestBody)) `bind` (ref => (
+        request(_with_length(req, setRequestBodyChunks(IO(() => _take_all(ref)), req.simpleRequest)))
+    ))
+
+
+def _with_length(req: SRequest, sent: Request) -> Request =
+    """Saying how long the body is, as a server would, unless the request says already."""
+    sent._replace(requestBodyLength=KnownLength(len(req.simpleRequestBody))) if (
+        sent.requestBodyLength == KnownLength(0)
+    ) else sent
+
+
+def _take_all(ref: IORef[bytes]) -> bytes =
+    ident(unIO(readIORef(ref)), side_effect=(_) => unIO(writeIORef(ref, b"")))
+
+
+def setPath(req: Request, path: bytes | str) -> Request:
+    """
+    setPath :: Request -> ByteString -> Request
+    -- the path, and the query that's after a question mark in it
+    """
+    segments, query = decodePath(_to_bytes(path))
+    return req._replace(
+        pathInfo=segments,
+        rawPathInfo=toLazyByteString(encodePathSegments(segments)) or b"/",
+        queryString=query,
+        rawQueryString=renderQuery(True, query),
+    )
+
+
+def setRawPathInfo(req: Request, path: bytes | str) -> Request =
+    """
+    setRawPathInfo :: Request -> ByteString -> Request
+    """
+    req._replace(rawPathInfo=_to_bytes(path), pathInfo=decodePathSegments(_to_bytes(path)))
+
+
+# Assertions:
+
+def _assert(ok: bool, message: () -> str) -> Session[Unit] =
+    liftIO(IO.__pure__(()) if ok else _HUnit.assertFailure(message()))
+
+
+def assertStatus(code: int, res: SResponse) -> Session[Unit] =
+    """
+    assertStatus :: HasCallStack => Int -> SResponse -> Session ()
+    """
+    _assert(code == actual, () => f"Expected status code {code}, but received {actual}") where:
+        actual = res.simpleStatus.statusCode
+
+
+def assertContentType(content_type: bytes | str, res: SResponse) -> Session[Unit] =
+    """
+    assertContentType :: HasCallStack => ByteString -> SResponse -> Session ()
+    -- (whatever's after a semicolon in either of them doesn't count)
+    """
+    match lookup(hContentType, res.simpleHeaders):
+        case Nothing() = _assert(False, () => f"Expected content type {_to_bytes(content_type)}, but no content type provided")
+        case Just(actual) = _assert(
+            _to_bytes(content_type).split(b";")[0] == actual.split(b";")[0],
+            () => f"Expected content type {_to_bytes(content_type)}, but received {actual}",
+        )
+
+
+def assertBody(body: bytes, res: SResponse) -> Session[Unit] =
+    """
+    assertBody :: HasCallStack => ByteString -> SResponse -> Session ()
+    """
+    _assert(body == res.simpleBody, () => f"Expected response body {body}, but received {res.simpleBody}")
+
+
+def assertBodyContains(piece: bytes, res: SResponse) -> Session[Unit] =
+    """
+    assertBodyContains :: HasCallStack => ByteString -> SResponse -> Session ()
+    """
+    _assert(piece in res.simpleBody, () => f"Expected response body to contain {piece}, but received {res.simpleBody}")
+
+
+def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit] =
+    """
+    assertHeader :: HasCallStack => CI ByteString -> ByteString -> SResponse -> Session ()
+    """
+    match lookup(_header_name(name), res.simpleHeaders):
+        case Nothing() = _assert(False, () => f"Expected header {name} to be {value}, but it was not present")
+        case Just(actual) = _assert(actual == value, () => f"Expected header {name} to be {value}, but received {actual}")
+
+
+def assertNoHeader(name: T.Any, res: SResponse) -> Session[Unit] =
+    """
+    assertNoHeader :: HasCallStack => CI ByteString -> SResponse -> Session ()
+    """
+    match lookup(_header_name(name), res.simpleHeaders):
+        case Nothing() = _assert(True, () => "")
+        case Just(actual) = _assert(False, () => f"Unexpected header {name} containing {actual}")
+
+
+def assertClientCookieExists(message: str, name: bytes) -> Session[Unit] =
+    """
+    assertClientCookieExists :: HasCallStack => String -> ByteString -> Session ()
+    """
+    getClientCookies `bind` (cookies => _assert(name in cookies, () => message))
+
+
+def assertNoClientCookieExists(message: str, name: bytes) -> Session[Unit] =
+    """
+    assertNoClientCookieExists :: HasCallStack => String -> ByteString -> Session ()
+    """
+    getClientCookies `bind` (cookies => _assert(name not in cookies, () => message))
+
+
+def assertClientCookieValue(message: str, name: bytes, value: bytes) -> Session[Unit] =
+    """
+    assertClientCookieValue :: HasCallStack => String -> ByteString -> ByteString -> Session ()
+    """
+    getClientCookies `bind` (cookies => _assert(
+        name in cookies and cookies[name].setCookieValue == value, () => message
+    ))
+
+
+__all__ = [
+    "runSession",
+    "withSession",
+    "getClientCookies",
+    "modifyClientCookies",
+    "setClientCookie",
+    "deleteClientCookie",
+    "SRequest",
+    "SResponse",
+    "srequest",
+    "setPath",
+    "setRawPathInfo",
+    "assertStatus",
+    "assertContentType",
+    "assertBody",
+    "assertBodyContains",
+    "assertHeader",
+    "assertNoHeader",
+    "assertClientCookieExists",
+    "assertNoClientCookieExists",
+    "assertClientCookieValue",
+    "ClientCookies",
+    "Session",
+    "defaultRequest",
+]

@@ -1,0 +1,1032 @@
+"""
+Web.Scotty (the scotty package): web applications as a list of routes, each
+with something to do.
+
+    @do
+    async def routes() -> ScottyM[Unit]:
+        await middleware(logStdoutDev)
+        await get("/", html("<h1>Hello!</h1>"))
+        await get("/hello/:name", pathParam("name") `bind` (name => text(f"Hello, {name}!")))
+        await get("/add/:x/:y", add())
+        return post("/users", create_user())
+
+    @do
+    async def add() -> ActionM[Unit]:
+        x = await pathParam("x", int)       # anything that isn't one goes on to the next route
+        y = await pathParam("y", int)
+        return json({"sum": x + y})
+
+    scotty(3000, routes()) |> unIO
+
+A parameter's type is given as an argument, and is str if it isn't. For your
+own types, define __parseParam__, a static method from a str to an Either[str,
+...]. The names that Python has other uses for end with an underscore: next_,
+raise_, and so on.
+
+ActionM is a ReaderT over IO, so liftIO brings IO actions into it, and catch,
+bracket, and so on work in it. There's no Web.Scotty.Trans: to have something
+else in it as well, give it to the functions that make the actions.
+"""
+
+import re as _re
+import sys as _sys
+import traceback as _traceback
+import typing as T
+
+from prelude.base.classes import bind, liftIO, \fmap
+from prelude.base.instances import defines, method
+from prelude.base.io import IO, putStrLn, unIO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, either, maybe, nothing
+from prelude.Control.Exception import Handler, SomeAsyncException, _handled_type, throwIO  # NOQA (re-exported)
+from prelude.Control.Monad.Catch import catch  # NOQA (re-exported)
+from prelude.Control.Monad.State import State, execState, modify
+from prelude.Control.Monad.Trans.Reader import ReaderT, asks, runReaderT
+from prelude.Control.Monad.Trans.Resource import runResourceT, withInternalState
+from prelude.Data.Aeson import Error, Success, eitherDecode, encode, fromJSON
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import ResponseHeaders, _header_name, _to_bytes, hContentType
+from prelude.Network.HTTP.Types.Method import DELETE, GET, OPTIONS, PATCH, POST, PUT, StdMethod, renderStdMethod
+from prelude.Network.HTTP.Types.Status import (
+    Status,
+    status200,
+    status302,
+    status400,
+    status404,
+    status413,
+    status422,
+    status500,
+)
+from prelude.Network.Wai import Application, Middleware, Request, Response, ResponseReceived, StreamingBody, responseBuilder, responseFile, responseLBS, responseStream, setRequestBodyChunks
+from prelude.Network.Wai.Handler.Warp import Port, Settings, defaultSettings, getPort, runSettings, runSettingsSocket, setPort
+from prelude.Network.Wai.Parse import (
+    FileInfo,
+    ParseRequestBodyOptions,
+    RequestParseException,
+    defaultParseRequestBodyOptions,
+    lbsBackEnd,
+    parseRequestBodyEx,
+    tempFileBackEnd,
+)
+from prelude.Text.Read import readEither
+from prelude.Text.Regex import matchRegexAll, mkRegex
+from prelude.util import unalias
+import prelude.Data.Aeson as _Aeson
+
+
+#: type Param = (Text, Text)
+type Param = (str; str)
+
+
+# What a route's action has to work with:
+
+union Content:
+    """
+    data Content
+        = ContentBuilder Builder | ContentFile FilePath | ContentStream StreamingBody | ContentResponse Response
+    -- the body of a response, so far
+    """
+    data ContentBuilder(builder: Builder)
+    data ContentFile(path: str)
+    data ContentStream(body: StreamingBody)
+    data ContentResponse(res: Response)
+
+
+data _ScottyResponse(
+    srStatus: Status = status200,
+    srHeaders: ResponseHeaders = [],
+    srContent: Content = ContentBuilder(byteString(b"")),
+)
+
+
+class _Body:
+    """A request's body, which any number of routes can read, as long as they read all of it."""
+    __slots__ = ("request", "limit", "whole", "size")
+
+    def __init__(self, req: Request) -> None:
+        self.request = req  # NOQA (a body's state)
+        self.whole: bytes? = None  # NOQA (all of it, once it's been read)
+        self.size = 0  # NOQA (how much of it has been read)
+        self.limit = float("inf")  # NOQA (how big it can be)
+
+    def chunk(self) -> bytes:
+        """The next piece of it."""
+        if self.whole is not None:
+            raise RuntimeError("bodyReader: the body was read already")
+        piece = unIO(self.request.requestBody)
+        self.size += len(piece)  # NOQA (a body's state)
+        if self.size > self.limit:
+            raise RequestTooLarge()
+        return piece
+
+    def read(self) -> bytes:
+        if self.whole is None:
+            self.whole = b"".join(iter(self.chunk, b""))  # NOQA (as above)
+        return T.cast(bytes, self.whole)
+
+    def again(self) -> Request:
+        """The request, with the body to be read from the start."""
+        pieces = iter([self.read()])
+        return setRequestBodyChunks(IO(() => next(pieces, b"")), self.request)
+
+
+data ActionEnv(
+    envReq: Request,
+    envPathParams: Param[],
+    envQueryParams: Param[],
+    envBody: _Body,
+    envResponse: IORef[_ScottyResponse],
+):
+    """What an action works with."""
+
+
+#: type ActionM = ActionT IO
+#: -- what a route does: reads the request, and puts together a response
+type ActionM[A] = ReaderT[ActionEnv, IO, A]
+
+
+# Exceptions:
+
+class _ActionError(Exception):
+    """What next_, finish, and redirect throw."""
+
+
+class _Next(_ActionError):
+    """Go on to the next route."""
+
+
+class _Finish(_ActionError):
+    """Leave the response as it is."""
+
+
+class _Redirect(_ActionError):
+    """Go somewhere else."""
+
+
+class StatusError(Exception):
+    """
+    data StatusError = StatusError Status Text
+    -- what raiseStatus throws
+    """
+
+    def __init__(self, status: Status, message: str) -> None:
+        super().__init__(status, message)
+        self.status = status  # NOQA (an exception's fields)
+        self.message = message  # NOQA (an exception's fields)
+
+
+class ScottyException(Exception):
+    """
+    data ScottyException
+        = RequestTooLarge
+        | MalformedJSON ByteString Text
+        | FailedToParseJSON ByteString Text
+        | PathParameterNotFound Text
+        | QueryParameterNotFound Text
+        | FormFieldNotFound Text
+        | FailedToParseParameter Text Text Text
+        | WaiRequestParseException RequestParseException
+    -- each of which is a subclass, and has a response to go with it
+    """
+
+    def _response(self) -> (Status; bytes) = (status400, str(self).encode())
+
+
+class RequestTooLarge(ScottyException):
+    """RequestTooLarge :: ScottyException"""
+
+    def __str__(self) -> str = "Request body is too large"
+
+    def _response(self) -> (Status; bytes) = (status413, str(self).encode())
+
+
+class MalformedJSON(ScottyException):
+    """MalformedJSON :: ByteString -> Text -> ScottyException"""
+
+    def __str__(self) -> str = f"jsonData: malformed\nBody: {self.args[0].decode('utf-8', 'replace')}\nError: {self.args[1]}\n"
+
+
+class FailedToParseJSON(ScottyException):
+    """FailedToParseJSON :: ByteString -> Text -> ScottyException"""
+
+    def __str__(self) -> str = f"jsonData: failed to parse\nBody: {self.args[0].decode('utf-8', 'replace')}\nError: {self.args[1]}\n"
+
+    def _response(self) -> (Status; bytes) = (status422, str(self).encode())
+
+
+class PathParameterNotFound(ScottyException):
+    """PathParameterNotFound :: Text -> ScottyException"""
+
+    def __str__(self) -> str = f"Path parameter {self.args[0]} not found"
+
+    def _response(self) -> (Status; bytes) = (status500, str(self).encode())
+
+
+class QueryParameterNotFound(ScottyException):
+    """QueryParameterNotFound :: Text -> ScottyException"""
+
+    def __str__(self) -> str = f"Query parameter {self.args[0]} not found"
+
+
+class FormFieldNotFound(ScottyException):
+    """FormFieldNotFound :: Text -> ScottyException"""
+
+    def __str__(self) -> str = f"Form field {self.args[0]} not found"
+
+
+class FailedToParseParameter(ScottyException):
+    """FailedToParseParameter :: Text -> Text -> Text -> ScottyException"""
+
+    def __str__(self) -> str = f"Failed to parse parameter {self.args[0]} {self.args[1]} : {self.args[2]}"
+
+
+class WaiRequestParseException(ScottyException):
+    """WaiRequestParseException :: RequestParseException -> ScottyException"""
+
+    def __str__(self) -> str = f"wai-extra Exception: {self.args[0]}"
+
+    def _response(self) -> (Status; bytes) = (status413, str(self).encode())
+
+
+def throw(exc: BaseException) -> ActionM[T.Any] =
+    """
+    throw :: Exception e => e -> ActionM a
+    """
+    liftIO(throwIO(exc))
+
+
+def raiseStatus(code: Status, message: str) -> ActionM[T.Any] =
+    """
+    raiseStatus :: Status -> Text -> ActionM a
+    """
+    throw(StatusError(code, message))
+
+
+#: raise :: Text -> ActionM a
+#: -- raiseStatus(status500)
+raise_: str -> ActionM[T.Any] = raiseStatus$(status500)
+
+#: next :: ActionM ()
+#: -- gives up on this route, and goes on to the next one that matches
+next_: ActionM[T.Any] = liftIO(IO(() => _raise(_Next())))
+
+#: finish :: ActionM a
+#: -- stops here, with the response as it is
+finish: ActionM[T.Any] = liftIO(IO(() => _raise(_Finish())))
+
+
+def _raise(exc: Exception) -> T.Any:
+    raise exc
+
+
+def redirect(url: str) -> ActionM[T.Any] =
+    """
+    redirect :: Text -> ActionM a
+    """
+    throw(_Redirect(url))
+
+
+#: rescue :: Exception e => ActionM a -> (e -> ActionM a) -> ActionM a
+rescue = catch
+
+
+def liftAndCatchIO[A](action: IO[A]) -> ActionM[A] =
+    """
+    liftAndCatchIO :: IO a -> ActionM a
+    """
+    liftIO(action)
+
+
+# The request:
+
+#: request :: ActionM Request
+request: ActionM[Request] = asks(.envReq)
+
+
+def header(name: str) -> ActionM[Maybe[str]] =
+    """
+    header :: Text -> ActionM (Maybe Text)
+    """
+    asks(env => \fmap(_decode, lookup(_header_name(name), env.envReq.requestHeaders)))
+
+
+def _decode(s: bytes) -> str = s.decode("utf-8", "replace")
+
+
+#: headers :: ActionM [(Text, Text)]
+headers: ActionM[(str; str)[]] = asks(env => [
+    (_decode(name.original), _decode(value)) for name, value in env.envReq.requestHeaders
+])
+
+
+def _with_body[A](func: _Body -> A) -> ActionM[A] =
+    asks(def (env: ActionEnv) => env.envBody) `bind` (found => liftIO(IO(() => func(found))))
+
+
+#: body :: ActionM ByteString
+body: ActionM[bytes] = _with_body(.read())
+
+#: bodyReader :: ActionM (IO ByteString)
+#: -- the body a piece at a time, with b"" at the end
+bodyReader: ActionM[IO[bytes]] = asks(env => IO(env.envBody.chunk))
+
+
+def jsonData(tp: T.Any = _Aeson.Value) -> ActionM[T.Any] =
+    """
+    jsonData :: FromJSON a => ActionM a
+    -- the body, as JSON for a type
+    """
+    body `bind` (contents => liftIO(IO(() => _parse_json(tp, contents))))
+
+
+def _parse_json(tp: T.Any, contents: bytes) -> T.Any:
+    if not contents:
+        raise MalformedJSON(contents, "no data")
+    value = either(reason => _raise(MalformedJSON(contents, reason)), ident, eitherDecode(_Aeson.Value, contents))
+    match fromJSON(tp, value):
+        case Success(x):
+            return x
+        case Error(reason):
+            raise FailedToParseJSON(contents, reason)
+
+
+# Parameters:
+
+case def parseParam:
+    """
+    parseParam :: Parsable a => Text -> Either Text a
+    -- given the type. It's defined for your own types by a static method,
+    --  __parseParam__, or else is what read does.
+    """
+    type(tp: T.Any, s: str) -> Either[str, T.Any]
+    case(tp, s if unalias(tp) is not tp) = parseParam(unalias(tp), s)
+    case(tp `defines` "__parseParam__", s) = method(tp, "__parseParam__")(s)
+    case(==str, s) = Right(s)
+    case(==bytes, s) = Right(s.encode())
+    case(==bool, s) = _parse_bool(s.lower())
+    case(==int, s) = Right(int(s)) if _INTEGER.fullmatch(s) else _no_parse
+    case(==float, s) = Right(float(s)) if _NUMBER.fullmatch(s) else _no_parse
+    case(tp, s if T.get_origin(tp) in _LISTS) = _parse_list(T.get_args(tp)[0], s)
+    case(tp, s) = readEither(s, tp)
+
+
+_no_parse: Either[str, T.Any] = Left("readEither: no parse")
+_INTEGER = _re.compile("-?[0-9]+", _re.ASCII)
+_NUMBER = _re.compile(r"-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?", _re.ASCII)
+_LISTS = (T.get_origin(T.Sequence[int]), list)
+
+
+case def _parse_bool:
+    type(s: str) -> Either[str, bool]
+    case("true") = Right(True)
+    case("false") = Right(False)
+    case(_) = Left("parseParam Bool: no parse")
+
+
+def _parse_list(tp: T.Any, s: str) -> Either[str, T.Any]:
+    """Several of them, between commas."""
+    found = [parseParam(tp, piece) for piece in s.split(",")]
+    problems = [x for x in found if x `isinstance` Left]
+    return problems[0] if problems else Right([either(ident, ident, x) for x in found])
+
+
+case def _given:
+    """A parameter's value, or what to do if it isn't there or can't be parsed."""
+    type(tp: T.Any, found: Maybe[str], missing: () -> T.Any, invalid: (str, str) -> T.Any) -> T.Any
+    case(_, Nothing(), missing, _) = missing()
+    case(tp, Just(s), _, invalid) = either(invalid$(s), ident, parseParam(tp, s))
+
+
+def _param(
+    params_of: ActionEnv -> Param[],
+    missing: str -> Exception,
+    invalid: ((str, str, str) -> Exception),
+    name: str,
+    tp: T.Any,
+) -> ActionM[T.Any] =
+    asks(def (env: ActionEnv) => lookup(name, params_of(env))) `bind` (found => liftIO(IO(() => (
+        _given(tp, found, () => _raise(missing(name)), (s, reason) => _raise(invalid(name, s, reason)))
+    ))))
+
+
+def _param_maybe(params_of: ActionEnv -> Param[], name: str, tp: T.Any) -> ActionM[Maybe[T.Any]] =
+    asks(env => _parse_maybe(tp, name, params_of(env)))
+
+
+def _parse_maybe(tp: T.Any, name: str, found: Param[]) -> Maybe[T.Any] =
+    lookup(name, found) `bind` (s => either(const(nothing), Just, parseParam(tp, s)))
+
+
+case def pathParam[A]:
+    """
+    pathParam :: Parsable a => Text -> ActionM a
+    -- what a :name in the route matched. If it isn't one of its type, this is
+    --  next_.
+    """
+    type(name: str) -> ActionM[str]
+    type(name: str, tp: T.Type[A]) -> ActionM[A]
+    type(name: str, tp: T.Any) -> ActionM[T.Any]
+    case(name, tp=str) = _param(.envPathParams, PathParameterNotFound, (_name, _s, _reason) => _Next(), name, tp)
+
+
+case def queryParam[A]:
+    """
+    queryParam :: Parsable a => Text -> ActionM a
+    -- what's after the question mark in the URL
+    """
+    type(name: str) -> ActionM[str]
+    type(name: str, tp: T.Type[A]) -> ActionM[A]
+    type(name: str, tp: T.Any) -> ActionM[T.Any]
+    case(name, tp=str) = _param(.envQueryParams, QueryParameterNotFound, FailedToParseParameter, name, tp)
+
+
+case def formParam[A]:
+    """
+    formParam :: Parsable a => Text -> ActionM a
+    -- a field of the form in the request's body
+    """
+    type(name: str) -> ActionM[str]
+    type(name: str, tp: T.Type[A]) -> ActionM[A]
+    type(name: str, tp: T.Any) -> ActionM[T.Any]
+    case(name, tp=str) = formParams `bind` (
+        found => _param(const(found), FormFieldNotFound, FailedToParseParameter, name, tp)
+    )
+
+
+case def pathParamMaybe[A]:
+    """
+    pathParamMaybe :: Parsable a => Text -> ActionM (Maybe a)
+    -- Nothing if it isn't there, or isn't one of its type
+    """
+    type(name: str) -> ActionM[Maybe[str]]
+    type(name: str, tp: T.Type[A]) -> ActionM[Maybe[A]]
+    type(name: str, tp: T.Any) -> ActionM[Maybe[T.Any]]
+    case(name, tp=str) = _param_maybe(.envPathParams, name, tp)
+
+
+case def queryParamMaybe[A]:
+    """
+    queryParamMaybe :: Parsable a => Text -> ActionM (Maybe a)
+    """
+    type(name: str) -> ActionM[Maybe[str]]
+    type(name: str, tp: T.Type[A]) -> ActionM[Maybe[A]]
+    type(name: str, tp: T.Any) -> ActionM[Maybe[T.Any]]
+    case(name, tp=str) = _param_maybe(.envQueryParams, name, tp)
+
+
+case def formParamMaybe[A]:
+    """
+    formParamMaybe :: Parsable a => Text -> ActionM (Maybe a)
+    """
+    type(name: str) -> ActionM[Maybe[str]]
+    type(name: str, tp: T.Type[A]) -> ActionM[Maybe[A]]
+    type(name: str, tp: T.Any) -> ActionM[Maybe[T.Any]]
+    case(name, tp=str) = formParams |> fmap$(_parse_maybe$(tp, name))
+
+
+captureParam = pathParam
+captureParamMaybe = pathParamMaybe
+
+#: pathParams :: ActionM [Param]
+pathParams: ActionM[Param[]] = asks(.envPathParams)
+captureParams = pathParams
+
+#: queryParams :: ActionM [Param]
+queryParams: ActionM[Param[]] = asks(.envQueryParams)
+
+
+def _decode_param(param: (bytes; bytes)) -> Param = (_decode(param[0]), _decode(param[1]))
+
+
+def _decode_file[C](found: (bytes; FileInfo[C])) -> (str; FileInfo[C]) = (_decode(found[0]), found[1])
+
+
+#: ActionM's files, by the names of their fields
+type _Files[C] = (str; FileInfo[C])[]
+
+
+def _parse_form(options: ParseRequestBodyOptions, back_end: T.Any, found: _Body) -> (Param[]; _Files[T.Any]):
+    try:
+        fields, sent = unIO(parseRequestBodyEx(options, back_end, found.again()))
+        return ([_decode_param(field) for field in fields], [_decode_file(one) for one in sent])
+    except RequestParseException as err:
+        raise WaiRequestParseException(err) from err
+
+
+_form: ActionM[(Param[]; _Files[bytes])] = _with_body(_parse_form$(defaultParseRequestBodyOptions, lbsBackEnd))
+
+#: formParams :: ActionM [Param]
+formParams: ActionM[Param[]] = _form |> fmap$(.[0])
+
+#: files :: ActionM [File ByteString]
+#: -- what was sent in the form's file fields: [(name, FileInfo), ...]
+files: ActionM[_Files[bytes]] = _form |> fmap$(.[1])
+
+
+def filesOpts(options: ParseRequestBodyOptions, use: (Param[], _Files[str]) -> ActionM[T.Any]) -> ActionM[T.Any] =
+    """
+    filesOpts :: ParseRequestBodyOptions -> ([Param] -> [File FilePath] -> ActionM a) -> ActionM a
+    -- with the files saved as temporary ones, which are deleted afterward
+    """
+    runResourceT(withInternalState(state => (
+        _with_body(_parse_form$(options, tempFileBackEnd$(state))) `bind` (def ((fields, sent)) => use(fields, sent))
+    )))
+
+
+# The response:
+
+def _modify_response(func: _ScottyResponse -> _ScottyResponse) -> ActionM[Unit] =
+    asks(def (env: ActionEnv) => env.envResponse) `bind` (ref => liftIO(modifyIORef(ref, func)))
+
+
+def _set_content(content: Content) -> ActionM[Unit] = _modify_response(res => res._replace(srContent=content))
+
+
+def status(code: Status) -> ActionM[Unit] =
+    """
+    status :: Status -> ActionM ()
+    -- it's status200 until then
+    """
+    _modify_response(res => res._replace(srStatus=code))
+
+
+def _change_headers(func: ResponseHeaders -> ResponseHeaders) -> ActionM[Unit] =
+    _modify_response(res => res._replace(srHeaders=func(res.srHeaders)))
+
+
+def addHeader(name: str, value: str) -> ActionM[Unit] =
+    """
+    addHeader :: Text -> Text -> ActionM ()
+    -- as well as any others with the name
+    """
+    _change_headers(headers => [(_header_name(name), _to_bytes(value)), *headers])
+
+
+def setHeader(name: str, value: str) -> ActionM[Unit] =
+    """
+    setHeader :: Text -> Text -> ActionM ()
+    -- in place of any others with the name
+    """
+    _change_headers(headers => [
+        (_header_name(name), _to_bytes(value)), *(header for header in headers if header[0] != _header_name(name))
+    ])
+
+
+def _with_type(content_type: bytes, contents: bytes) -> ActionM[Unit] =
+    """Set the body, and its type unless there's one already."""
+    _modify_response(res => res._replace(
+        srContent=ContentBuilder(byteString(contents)),
+        srHeaders=(
+            res.srHeaders if any(name == hContentType for name, _value in res.srHeaders)
+            else [(hContentType, content_type), *res.srHeaders]
+        ),
+    ))
+
+
+def text(contents: str) -> ActionM[Unit] =
+    """
+    text :: Text -> ActionM ()
+    """
+    _with_type(b"text/plain; charset=utf-8", contents.encode())
+
+
+def html(contents: str) -> ActionM[Unit] =
+    """
+    html :: Text -> ActionM ()
+    -- for making it, see Lucid: html(renderText(page))
+    """
+    _with_type(b"text/html; charset=utf-8", contents.encode())
+
+
+def json(x: T.Any) -> ActionM[Unit] =
+    """
+    json :: ToJSON a => a -> ActionM ()
+    """
+    _with_type(b"application/json; charset=utf-8", encode(x))
+
+
+def file(path: str) -> ActionM[Unit] =
+    """
+    file :: FilePath -> ActionM ()
+    -- (this doesn't set its type)
+    """
+    _set_content(ContentFile(path))
+
+
+def stream(contents: StreamingBody) -> ActionM[Unit] =
+    """
+    stream :: StreamingBody -> ActionM ()
+    """
+    _set_content(ContentStream(contents))
+
+
+def raw(contents: bytes) -> ActionM[Unit] =
+    """
+    raw :: ByteString -> ActionM ()
+    """
+    _set_content(ContentBuilder(byteString(contents)))
+
+
+def nested(app: Application) -> ActionM[Unit] =
+    """
+    nested :: Application -> ActionM ()
+    -- whatever another application would answer
+    """
+    request `bind` (req => liftIO(newIORef(nothing) `bind` (ref => (
+        app(req, res => \fmap(const(ResponseReceived()), modifyIORef(ref, const(res)))) `bind` ((_) => readIORef(ref))
+    )))) `bind` (ContentResponse ..> _set_content)
+
+
+_get_response: ActionM[_ScottyResponse] = asks(def (env: ActionEnv) => env.envResponse) `bind` (ref => liftIO(readIORef(ref)))
+
+#: getResponseStatus :: ActionM Status
+getResponseStatus: ActionM[Status] = _get_response |> fmap$(.srStatus)
+#: getResponseHeaders :: ActionM ResponseHeaders
+getResponseHeaders: ActionM[ResponseHeaders] = _get_response |> fmap$(.srHeaders)
+#: getResponseContent :: ActionM Content
+getResponseContent: ActionM[Content] = _get_response |> fmap$(.srContent)
+
+
+def _make_response(res: _ScottyResponse) -> Response =
+    match res.srContent:
+        case ContentBuilder(builder) = responseBuilder(res.srStatus, res.srHeaders, builder)
+        case ContentFile(path) = responseFile(res.srStatus, res.srHeaders, path)
+        case ContentStream(contents) = responseStream(res.srStatus, res.srHeaders, contents)
+        case ContentResponse(other) = other
+
+
+# Routes:
+
+union RoutePattern:
+    """
+    data RoutePattern = Capture Text | Literal Text | Function (Request -> Maybe [Param])
+    -- a str is a Capture
+    """
+    data Capture(pattern: str)
+    data Literal(path: str)
+    data Function(func: Request -> Maybe[Param[]])
+
+
+#: capture :: String -> RoutePattern
+#: -- a path in which anything after a colon can be anything (see pathParam)
+capture: str -> RoutePattern = Capture
+
+#: literal :: String -> RoutePattern
+#: -- a path in which a colon's only a colon
+literal: str -> RoutePattern = Literal
+
+#: function :: (Request -> Maybe [Param]) -> RoutePattern
+#: -- Nothing for a request that isn't for this route, or what pathParam gets
+function: (Request -> Maybe[Param[]]) -> RoutePattern = Function
+
+
+def regex(pattern: str) -> RoutePattern =
+    """
+    regex :: String -> RoutePattern
+    -- pathParam("0") is what it matched, and pathParam("1") and so on are its
+    --  groups
+    """
+    Function(req => \fmap(_groups, matchRegexAll(compiled, _path(req)))) where:
+        compiled = mkRegex(pattern)
+
+
+def _groups(match_: (str; str; str; str[])) -> Param[] =
+    [(str(i), group) for i, group in enumerate([match_[1], *match_[3]])]
+
+
+def _path(req: Request) -> str = "/" + "/".join(req.pathInfo)
+
+
+case def _match_route:
+    type(pattern: RoutePattern, req: Request) -> Maybe[Param[]]
+    case(Literal(path), req) = Just([]) if path == _path(req) else nothing
+    case(Function(func), req) = func(req)
+    case(Capture(pattern), req) = _match_segments(pattern.split("/"), _without_repeats(["", *req.pathInfo]))
+
+
+def _without_repeats(segments: str[]) -> str[] =
+    """Without the empty segments that are from having several slashes in a row."""
+    [segment for segment, after in zip(segments, [*segments[1:], None]) if segment or after != ""]
+
+
+def _match_segments(pattern: str[], segments: str[]) -> Maybe[Param[]]:
+    pairs = list(zip(pattern, segments))
+    # (either can have a slash at its end)
+    left = [*pattern[len(pairs):], *segments[len(pairs):]]
+    if any(left) or not all(wanted.startswith(":") or wanted == segment for wanted, segment in pairs):
+        return nothing
+    return Just([(wanted[1:], segment) for wanted, segment in reversed(pairs) if wanted.startswith(":")])
+
+
+data _Route(
+    method: StdMethod?,
+    pattern: RoutePattern,
+    action: ActionM[T.Any],
+    limit: float,
+    handler: Maybe[Handler[T.Any]],
+)
+
+
+data ScottyState(
+    middlewares: Middleware[] = [],
+    routes: _Route[] = [],
+    handler: Maybe[Handler[T.Any]] = nothing,
+    limit: float = float("inf"),
+):
+    """
+    data ScottyState
+    -- what a ScottyM puts together
+    """
+
+
+#: defaultScottyState :: ScottyState
+defaultScottyState: ScottyState = ScottyState()
+
+#: type ScottyM = ScottyT IO
+type ScottyM[A] = State[ScottyState, A]
+
+
+def middleware(added: Middleware) -> ScottyM[Unit] =
+    """
+    middleware :: Middleware -> ScottyM ()
+    -- for all of the routes, wherever this is. The first is the outermost.
+    """
+    modify(state => state._replace(middlewares=[*state.middlewares, added]))
+
+
+def defaultHandler(handler: Handler[T.Any]) -> ScottyM[Unit] =
+    """
+    defaultHandler :: ErrorHandler IO -> ScottyM ()
+    -- what the routes after this do with exceptions of a type:
+    --  defaultHandler(Handler(def (e: ValueError) => status(status400)))
+    """
+    modify(state => state._replace(handler=Just(handler)))
+
+
+def setMaxRequestBodySize(kilobytes: int) -> ScottyM[Unit]:
+    """
+    setMaxRequestBodySize :: Kilobytes -> ScottyM ()
+    -- for the routes after this
+    """
+    if kilobytes <= 0:
+        raise ValueError("Requires request body size to be greater than 0")
+    return modify(state => state._replace(limit=kilobytes * 1024))
+
+
+def _add_route(method_: StdMethod?, pattern: RoutePattern | str, action: ActionM[T.Any]) -> ScottyM[Unit] =
+    modify(state => state._replace(routes=[*state.routes, _Route(
+        method_, Capture(pattern) if pattern `isinstance` str else pattern, action, state.limit, state.handler
+    )]))
+
+
+def addroute(method_: StdMethod, pattern: RoutePattern | str, action: ActionM[T.Any]) -> ScottyM[Unit] =
+    """
+    addroute :: StdMethod -> RoutePattern -> ActionM () -> ScottyM ()
+    """
+    _add_route(method_, pattern, action)
+
+
+def matchAny(pattern: RoutePattern | str, action: ActionM[T.Any]) -> ScottyM[Unit] =
+    """
+    matchAny :: RoutePattern -> ActionM () -> ScottyM ()
+    -- a route for every method
+    """
+    _add_route(None, pattern, action)
+
+
+def notFound(action: ActionM[T.Any]) -> ScottyM[Unit] =
+    """
+    notFound :: ActionM () -> ScottyM ()
+    -- for whatever no route before this answered, with a status of 404 unless
+    --  the action sets another
+    """
+    matchAny(Function(req => Just([("path", _path(req))])), status(status404) `bind` ((_) => action))
+
+
+type _AddRoute = (RoutePattern | str, ActionM[T.Any]) -> ScottyM[Unit]
+
+#: get :: RoutePattern -> ActionM () -> ScottyM ()
+get: _AddRoute = addroute$(GET())
+#: post :: RoutePattern -> ActionM () -> ScottyM ()
+post: _AddRoute = addroute$(POST())
+#: put :: RoutePattern -> ActionM () -> ScottyM ()
+put: _AddRoute = addroute$(PUT())
+#: delete :: RoutePattern -> ActionM () -> ScottyM ()
+delete: _AddRoute = addroute$(DELETE())
+#: patch :: RoutePattern -> ActionM () -> ScottyM ()
+patch: _AddRoute = addroute$(PATCH())
+#: options :: RoutePattern -> ActionM () -> ScottyM ()
+options: _AddRoute = addroute$(OPTIONS())
+
+
+# Running it:
+
+data Options(verbose: int = 1, settings: Settings = defaultSettings):
+    """
+    data Options = Options {verbose :: Int, settings :: Settings}
+    -- whether to say when it starts, and when a route throws something, and
+    --  Warp's settings
+    """
+
+
+#: defaultOptions :: Options
+defaultOptions: Options = Options()
+
+type _RunAction = ActionM[T.Any] -> T.Any
+
+
+def _is_answered(handler: Maybe[Handler[T.Any]], verbose: int, run: _RunAction, action: ActionM[T.Any]) -> bool:
+    """Run an action, returning whether there's a response, rather than the next route having to be tried."""
+    try:
+        run(action)
+        return True
+    except SomeAsyncException:
+        raise
+    except Exception as exc:
+        return _recover(handler, verbose, run, exc)
+
+
+case def _recover:
+    """The response for an exception."""
+    type(handler: Maybe[Handler[T.Any]], verbose: int, run: _RunAction, exc: Exception) -> bool
+    case(_, _, _, exc `isinstance` _Next) = False
+    case(_, _, _, exc `isinstance` _Finish) = True
+    case(_, _, run, exc `isinstance` _Redirect):
+        run(status(status302) `bind` ((_) => setHeader("Location", exc.args[0])))
+        return True
+    case(Just(handler), verbose, run, exc if exc `isinstance` _handled_type(handler.handler)) =
+        _is_answered(nothing, verbose, run, handler.handler(exc))
+    case(_, _, run, exc `isinstance` StatusError):
+        title = f"{exc.status.statusCode} {_decode(exc.status.statusMessage)}"
+        run(status(exc.status) `bind` ((_) => html(f"<h1>{title}</h1>{exc.message}")))
+        return True
+    case(_, _, run, exc `isinstance` ScottyException):
+        code, message = exc._response()
+        run(status(code) `bind` ((_) => text(_decode(message))))
+        return True
+    case(_, verbose, run, exc):
+        if verbose > 0:
+            print("".join(_traceback.format_exception(type(exc), exc, exc.__traceback__)), file=_sys.stderr, end="")
+        run(status(status500))
+        return True
+
+
+def _try_route(verbose: int, req: Request, body_: _Body, route: _Route) -> Response?:
+    """What a route answers, if it's for this request, and doesn't leave it to the next."""
+    if route.method is not None and renderStdMethod(route.method) != req.requestMethod:
+        return None
+    match _match_route(route.pattern, req):
+        case Nothing():
+            return None
+        case Just(params):
+            body_.limit = route.limit  # NOQA (as each route can have its own)
+            query = [(_decode(name), maybe("", _decode, value)) for name, value in req.queryString]
+            ref = unIO(newIORef(_ScottyResponse()))
+            env = ActionEnv(req, params, query, body_, ref)
+            answered = _is_answered(route.handler, verbose, action => unIO(runReaderT(action, env)), route.action)
+            return _make_response(unIO(readIORef(ref))) if answered else None
+
+
+def _find_response(verbose: int, routes: _Route[], req: Request) -> Response =
+    next((found for found in map(_try_route$(verbose, req, _Body(req)), routes) if found is not None), _not_found)
+
+
+_not_found: Response = responseLBS(status404, [("Content-Type", "text/html")], b"<h1>404: File Not Found!</h1>")
+
+
+def _application(verbose: int, state: ScottyState) -> Application =
+    reduce((app, added) => added(app), reversed(state.middlewares), (req, respond) => (
+        IO(() => _find_response(verbose, state.routes, req)) `bind` respond
+    ))
+
+
+def scottyApp(defs: ScottyM[T.Any]) -> IO[Application] =
+    """
+    scottyApp :: ScottyM () -> IO Application
+    -- to run some other way, or to test (see Test.Hspec.Wai)
+    """
+    IO(() => _application(1, execState(defs, defaultScottyState)))
+
+
+def _start(opts: Options, defs: ScottyM[T.Any], run: Application -> IO[Unit]) -> IO[Unit]:
+    app = _application(opts.verbose, execState(defs, defaultScottyState))
+    banner = f"Setting phasers to stun... (port {getPort(opts.settings)}) (ctrl-c to quit)"
+    return (putStrLn(banner) if opts.verbose > 0 else IO.__pure__(())) `bind` ((_) => run(app))
+
+
+def scottyOpts(opts: Options, defs: ScottyM[T.Any]) -> IO[Unit] =
+    """
+    scottyOpts :: Options -> ScottyM () -> IO ()
+    """
+    _start(opts, defs, runSettings$(opts.settings))
+
+
+def scottySocket(opts: Options, sock: T.Any, defs: ScottyM[T.Any]) -> IO[Unit] =
+    """
+    scottySocket :: Options -> Socket -> ScottyM () -> IO ()
+    """
+    _start(opts, defs, runSettingsSocket$(opts.settings, sock))
+
+
+def scotty(port: Port, defs: ScottyM[T.Any]) -> IO[Unit] =
+    """
+    scotty :: Port -> ScottyM () -> IO ()
+    """
+    scottyOpts(defaultOptions._replace(settings=setPort(port, defaultSettings)), defs)
+
+
+__all__ = [
+    "catch",
+    "raise_",
+    "Content",
+    "ActionEnv",
+    "StatusError",
+    "ScottyException",
+    "RequestTooLarge",
+    "MalformedJSON",
+    "FailedToParseJSON",
+    "PathParameterNotFound",
+    "QueryParameterNotFound",
+    "FormFieldNotFound",
+    "FailedToParseParameter",
+    "WaiRequestParseException",
+    "throw",
+    "raiseStatus",
+    "next_",
+    "finish",
+    "redirect",
+    "rescue",
+    "liftAndCatchIO",
+    "request",
+    "header",
+    "headers",
+    "body",
+    "bodyReader",
+    "jsonData",
+    "parseParam",
+    "pathParam",
+    "queryParam",
+    "formParam",
+    "pathParamMaybe",
+    "queryParamMaybe",
+    "formParamMaybe",
+    "captureParam",
+    "captureParamMaybe",
+    "pathParams",
+    "captureParams",
+    "queryParams",
+    "formParams",
+    "files",
+    "filesOpts",
+    "status",
+    "addHeader",
+    "setHeader",
+    "text",
+    "html",
+    "json",
+    "file",
+    "stream",
+    "raw",
+    "nested",
+    "getResponseStatus",
+    "getResponseHeaders",
+    "getResponseContent",
+    "RoutePattern",
+    "capture",
+    "literal",
+    "function",
+    "regex",
+    "ScottyState",
+    "defaultScottyState",
+    "middleware",
+    "defaultHandler",
+    "setMaxRequestBodySize",
+    "addroute",
+    "matchAny",
+    "notFound",
+    "get",
+    "post",
+    "put",
+    "delete",
+    "patch",
+    "options",
+    "Options",
+    "defaultOptions",
+    "scottyApp",
+    "scottyOpts",
+    "scottySocket",
+    "scotty",
+    "Param",
+    "ActionM",
+    "ScottyM",
+    "ContentBuilder",
+    "ContentFile",
+    "ContentStream",
+    "ContentResponse",
+    "Capture",
+    "Literal",
+    "Function",
+    "liftIO",
+    "Handler",
+]

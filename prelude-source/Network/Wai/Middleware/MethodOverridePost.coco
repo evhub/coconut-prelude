@@ -1,0 +1,37 @@
+"""Network.Wai.Middleware.MethodOverridePost (from the wai-extra package)."""
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.Network.Wai import Application, Middleware, Request, Response, ResponseReceived, consumeRequestBodyStrict, setRequestBodyChunks
+from prelude.base.io import unIO
+from prelude.base.types import Just
+from prelude.Data.IORef import atomicModifyIORef, newIORef
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import hContentType
+from prelude.Network.HTTP.Types.URI import parseSimpleQuery
+
+
+def _overridden(req: Request, body: bytes) -> Request:
+    ref = unIO(newIORef(body))
+    again = setRequestBodyChunks(atomicModifyIORef(ref, left => (b"", left)), req)
+    fields = parseSimpleQuery(body)
+    return again._replace(requestMethod=fields[0][1]) if fields and fields[0][0] == b"_method" else again
+
+
+def _methodOverridePost(app: Application, req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived] =
+    app(req, respond) if not is_form else (
+        consumeRequestBodyStrict(req) `bind` (body => app(_overridden(req, body), respond))
+    ) where:
+        content_type = lookup(hContentType, req.requestHeaders)
+        is_form = req.requestMethod == b"POST" and content_type == Just(b"application/x-www-form-urlencoded")
+
+
+#: methodOverridePost :: Middleware
+#: -- lets a form whose first field is _method be sent with that method, as
+#: --  forms can only GET and POST
+methodOverridePost: Middleware = app => _methodOverridePost$(app)
+
+
+__all__ = [
+    "methodOverridePost",
+]

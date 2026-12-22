@@ -1,0 +1,329 @@
+"""
+Test.Hspec.Wai (the hspec-wai package): testing web applications (those of
+Network.Wai, so Web.Scotty's as well) with Hspec, without a server.
+
+    spec = with_(scottyApp(routes()),
+        describe("GET /hello/:name",
+            it("says hello", get("/hello/Ann") `shouldRespondWith` "Hello, Ann!"),
+        ),
+        describe("POST /users",
+            it("needs a name", postHtmlForm("/users", []) `shouldRespondWith` 400),
+            it("makes one", post("/users", b'{"name": "Ann"}') `shouldRespondWith` ResponseMatcher(
+                201, [("Content-Type", "application/json; charset=utf-8")], jsonBody({"id": 1})
+            )),
+        ),
+    )
+
+A matcher can be a status, a body (with a status of 200), or a ResponseMatcher
+of all three. An example that has several of these is an @do async def block
+whose type is WaiSession[Unit].
+"""
+
+import typing as T
+import urllib.parse as _parse
+
+from prelude.base.classes import Monadic, asActionOf, bind, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Data.Aeson import eitherDecode
+from prelude.Network.HTTP.Types.Header import Header, _to_bytes, _to_header, hContentType
+from prelude.Network.Wai import Application, defaultRequest
+import prelude.Network.Wai.Test as _WT
+from prelude.Network.Wai.Test import SRequest, SResponse
+from prelude.Test.Hspec.Core.Hooks import before
+from prelude.Test.Hspec.Core.Spec import Spec
+import prelude.Test.Hspec.Core.Spec as _Spec
+from prelude.Test.Hspec.Expectations import expectationFailure
+import prelude.Data.Aeson as _Aeson
+
+
+data WaiSession[St, A](unWaiSession: (St, _WT._Env) -> IO[A]) from Monadic[A]:
+    """
+    newtype WaiSession st a = WaiSession {unWaiSession :: ReaderT st Session a}
+    -- an example's requests and expectations, along with a state of the
+    --  test's own (see withState)
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> WaiSession[T.Any, B] = WaiSession((_state, _env) => IO.__pure__(x))
+
+    def __fmap__[B](self, func: A -> B) -> WaiSession[St, B] =
+        WaiSession((state, env) => \fmap(func, self.unWaiSession(state, env)))
+
+    def __bind__[B](self, func: A -> WaiSession[St, B]) -> WaiSession[St, B] = WaiSession((state, env) => (
+        self.unWaiSession(state, env) `bind` (x => asWaiSession(func(x)).unWaiSession(state, env))
+    ))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> WaiSession = WaiSession((_state, _env) => io)
+
+    def __evaluateExample__(self, arg: T.Any) -> IO[A]:
+        """What Hspec does with one, given what with_ or withState did."""
+        state, app = arg
+        return runWithState(self, (state, app))
+
+
+def asWaiSession(m: T.Any) -> WaiSession = asActionOf(m, _null)
+
+
+_null: WaiSession = WaiSession.__pure__(None)
+
+#: type WaiExpectation st = WaiSession st ()
+type WaiExpectation[St] = WaiSession[St, Unit]
+
+
+def runWithState[St, A](session: WaiSession[St, A], arg: (St; Application)) -> IO[A] =
+    """
+    runWithState :: WaiSession st a -> (st, Application) -> IO a
+    """
+    _WT.runSession(_WT.ReaderT(env => session.unWaiSession(arg[0], env)), arg[1])
+
+
+def runWaiSession[A](session: WaiSession[Unit, A], app: Application) -> IO[A] =
+    """
+    runWaiSession :: WaiSession () a -> Application -> IO a
+    """
+    runWithState(session, ((), app))
+
+
+def with_(make_app: IO[Application], *specs: Spec) -> Spec =
+    """
+    with :: IO Application -> SpecWith ((), Application) -> Spec
+    -- each example has an application of its own
+    """
+    before(\fmap(app => ((), app), make_app), *specs)
+
+
+def withState(make: IO[(T.Any; Application)], *specs: Spec) -> Spec =
+    """
+    withState :: IO (st, Application) -> SpecWith (st, Application) -> Spec
+    """
+    before(make, *specs)
+
+
+#: getState :: WaiSession st st
+getState: WaiSession[T.Any, T.Any] = WaiSession((state, _env) => IO.__pure__(state))
+
+#: getApp :: WaiSession st Application
+getApp: WaiSession[T.Any, Application] = WaiSession((_state, env) => IO.__pure__(env.app))
+
+#: pending :: WaiSession st ()
+pending: WaiSession[T.Any, T.Any] = WaiSession((_state, _env) => _Spec.pending)
+
+
+def pendingWith(reason: str) -> WaiSession[T.Any, T.Any] =
+    """
+    pendingWith :: String -> WaiSession st ()
+    """
+    WaiSession((_state, _env) => _Spec.pendingWith(reason))
+
+
+# Requests:
+
+def request(method: bytes | str, path: bytes | str, headers: T.Any[], body: bytes | str) -> WaiSession[T.Any, SResponse]:
+    """
+    request :: Method -> ByteString -> [Header] -> ByteString -> WaiSession st SResponse
+    """
+    bare = defaultRequest._replace(requestMethod=_to_bytes(method), requestHeaders=headers |> map$(_to_header) |> list)
+    sent = _WT.srequest(SRequest(_WT.setPath(bare, path), _to_bytes(body)))
+    return WaiSession((_state, env) => _WT.runReaderT(sent, env))
+
+
+def get(path: bytes | str) -> WaiSession[T.Any, SResponse] =
+    """
+    get :: ByteString -> WaiSession st SResponse
+    """
+    request("GET", path, [], b"")
+
+
+def post(path: bytes | str, body: bytes | str) -> WaiSession[T.Any, SResponse] =
+    """
+    post :: ByteString -> ByteString -> WaiSession st SResponse
+    """
+    request("POST", path, [], body)
+
+
+def put(path: bytes | str, body: bytes | str) -> WaiSession[T.Any, SResponse] =
+    """
+    put :: ByteString -> ByteString -> WaiSession st SResponse
+    """
+    request("PUT", path, [], body)
+
+
+def patch(path: bytes | str, body: bytes | str) -> WaiSession[T.Any, SResponse] =
+    """
+    patch :: ByteString -> ByteString -> WaiSession st SResponse
+    """
+    request("PATCH", path, [], body)
+
+
+def options(path: bytes | str) -> WaiSession[T.Any, SResponse] =
+    """
+    options :: ByteString -> WaiSession st SResponse
+    """
+    request("OPTIONS", path, [], b"")
+
+
+def delete(path: bytes | str) -> WaiSession[T.Any, SResponse] =
+    """
+    delete :: ByteString -> WaiSession st SResponse
+    """
+    request("DELETE", path, [], b"")
+
+
+def postHtmlForm(path: bytes | str, fields: (str; str)[]) -> WaiSession[T.Any, SResponse] =
+    """
+    postHtmlForm :: ByteString -> [(String, String)] -> WaiSession st SResponse
+    -- as a browser sends a form
+    """
+    request("POST", path, [(hContentType, b"application/x-www-form-urlencoded")], _parse.urlencode([
+        (name.replace("\n", "\r\n"), value.replace("\n", "\r\n")) for name, value in fields
+    ]))
+
+
+# Matchers:
+
+data MatchHeader(check: (Header[], bytes) -> str?):
+    """
+    data MatchHeader = MatchHeader ([Header] -> Body -> Maybe String)
+    -- given the headers and body, what's wrong with them (None if nothing)
+    """
+
+
+data MatchBody(check: (Header[], bytes) -> str?):
+    """
+    data MatchBody = MatchBody ([Header] -> Body -> Maybe String)
+    """
+
+
+def bodyEquals(body: bytes) -> MatchBody =
+    """
+    bodyEquals :: Body -> MatchBody
+    """
+    MatchBody((_headers, actual) => _mismatch("body", *_both(actual, body)) if actual != body else None)
+
+
+def jsonBody(x: T.Any) -> MatchBody =
+    """
+    json :: Value -> MatchBody
+    -- (what hspec-wai-json's quasiquoter makes) JSON that's equal to x's,
+    --  however it's written
+    """
+    MatchBody((_headers, actual) => _check_json(_Aeson.toJSON(x), actual))
+
+
+def _check_json(expected: _Aeson.Value, actual: bytes) -> str? =
+    _mismatch("body", *_both(actual, _Aeson.encode(expected))) if eitherDecode(_Aeson.Value, actual) != _Aeson.Right(expected) else None
+
+
+_match_any: MatchBody = MatchBody((_headers, _body) => None)
+
+
+data ResponseMatcher(matchStatus: int = 200, matchHeaders: (MatchHeader | (T.Any; bytes | str))[] = [], matchBody: MatchBody | bytes | str = _match_any):
+    """
+    data ResponseMatcher = ResponseMatcher {matchStatus :: Int, matchHeaders :: [MatchHeader], matchBody :: MatchBody}
+    -- a header's name and value can stand for a MatchHeader, and if there's no
+    --  matchBody, any will do
+    """
+
+
+case def _as_matcher:
+    type(matcher: ResponseMatcher | int | str | bytes) -> ResponseMatcher
+    case(matcher `isinstance` ResponseMatcher) = matcher
+    case(code `isinstance` int) = ResponseMatcher(code)
+    case(body) = ResponseMatcher(200, [], body)
+
+
+def _mismatch(what: str, actual: T.Any, expected: T.Any) -> str = f"{what} mismatch:\n  expected: {expected}\n  but got:  {actual}\n"
+
+
+def _both(actual: bytes, expected: bytes) -> (str; str) =
+    (_readable(actual) ?? repr(actual), _readable(expected) ?? repr(expected)) if (
+        _readable(actual) is not None and _readable(expected) is not None
+    ) else (repr(actual), repr(expected))
+
+
+def _readable(s: bytes) -> str?:
+    """As it would be printed, if that would show what's in it."""
+    decoded = safe_call(s.decode).result
+    return decoded if decoded and decoded.isprintable() and not decoded[-1].isspace() else None
+
+
+def formatHeader(header: Header) -> str =
+    """
+    formatHeader :: Header -> String
+    """
+    f"  {_readable(whole) ?? repr(header)}" where:
+        whole = header[0].original + b": " + header[1]
+
+
+case def _as_match_header:
+    """
+    (<:>) :: HeaderName -> ByteString -> MatchHeader
+    -- a header that there has to be is a pair here
+    """
+    type(wanted: MatchHeader | (T.Any; bytes | str)) -> MatchHeader
+    case(wanted `isinstance` MatchHeader) = wanted
+    case(wanted) = MatchHeader((headers, _body) => None if header in headers else f"missing header:\n{formatHeader(header)}\n") where:
+        header = _to_header(wanted)
+
+
+def match_(res: SResponse, wanted: ResponseMatcher | int | str | bytes) -> str?:
+    """
+    match :: SResponse -> ResponseMatcher -> Maybe String
+    -- what's wrong with a response
+    """
+    code, headers, body = _as_matcher(wanted)
+    actual = res.simpleStatus.statusCode
+    missing = [problem for problem in (header.check(res.simpleHeaders, res.simpleBody) for header in map(_as_match_header, headers)) if problem is not None]
+    body_matcher = body if body `isinstance` MatchBody else bodyEquals(_to_bytes(body))
+    return "".join([
+        _mismatch("status", actual, code) if actual != code else "",
+        "".join([*missing, "the actual headers were:\n", *(formatHeader(header) + "\n" for header in res.simpleHeaders)]) if missing else "",
+        body_matcher.check(res.simpleHeaders, res.simpleBody) ?? "",
+    ]) or None
+
+
+def shouldRespondWith(action: WaiSession[T.Any, SResponse], matcher: ResponseMatcher | int | str | bytes) -> WaiSession[T.Any, Unit] =
+    """
+    shouldRespondWith :: HasCallStack => WaiSession st SResponse -> ResponseMatcher -> WaiExpectation st
+    """
+    action `bind` (res => _expect(match_(res, matcher)))
+
+
+case def _expect:
+    type(problem: str?) -> WaiSession[T.Any, Unit]
+    case(None) = WaiSession.__pure__(())
+    case(problem) = WaiSession((_state, _env) => expectationFailure(problem))
+
+
+__all__ = [
+    "WaiSession",
+    "asWaiSession",
+    "runWithState",
+    "runWaiSession",
+    "with_",
+    "withState",
+    "getState",
+    "getApp",
+    "pending",
+    "pendingWith",
+    "request",
+    "get",
+    "post",
+    "put",
+    "patch",
+    "options",
+    "delete",
+    "postHtmlForm",
+    "MatchHeader",
+    "MatchBody",
+    "bodyEquals",
+    "jsonBody",
+    "ResponseMatcher",
+    "formatHeader",
+    "match_",
+    "shouldRespondWith",
+    "WaiExpectation",
+    "SResponse",
+]

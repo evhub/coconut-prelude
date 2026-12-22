@@ -1,0 +1,66 @@
+"""
+Network.HTTP.Types.QueryLike (from the http-types package): what can be made
+into a Query.
+
+    toQuery([("name", "Ann"), ("page", Just("2")), ("draft", nothing)])
+        == [(b"name", Just(b"Ann")), (b"page", Just(b"2")), (b"draft", nothing)]
+
+It takes a list of pairs, or of Maybe pairs for those that aren't always
+there, or a mapping. A type can say how to make one with a __toQuery__,
+__toQueryKey__, or __toQueryValue__ method.
+"""
+
+import collections.abc as _abc
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Network.HTTP.Types.URI import Query, QueryItem
+
+
+case def toQueryKey:
+    """
+    toQueryKey :: QueryKeyLike a => a -> ByteString
+    """
+    type(key: T.Any) -> bytes
+    case(key if key `defines` "__toQueryKey__") = method(key, "__toQueryKey__")()
+    case(key `isinstance` bytes) = key
+    case(key `isinstance` str) = key.encode()
+    case(key) = noInstance("QueryKeyLike", key)
+
+
+case def toQueryValue:
+    """
+    toQueryValue :: QueryValueLike a => a -> Maybe ByteString
+    """
+    type(value: T.Any) -> Maybe[bytes]
+    case(value if value `defines` "__toQueryValue__") = method(value, "__toQueryValue__")()
+    case(Just(value)) = toQueryValue(value)
+    case(Nothing() as value) = value
+    case(value `isinstance` bytes) = Just(value)
+    case(value `isinstance` str) = Just(value.encode())
+    case(value) = noInstance("QueryValueLike", value)
+
+
+case def _items:
+    type(item: T.Any) -> QueryItem[]
+    case(Just(item)) = _items(item)
+    case(Nothing()) = []
+    case((key, value)) = [(toQueryKey(key), toQueryValue(value))]
+
+
+case def toQuery:
+    """
+    toQuery :: QueryLike a => a -> Query
+    """
+    type(query: T.Any) -> Query
+    case(query if query `defines` "__toQuery__") = method(query, "__toQuery__")()
+    case(query `isinstance` _abc.Mapping) = toQuery(list(query.items()))
+    case(query) = query |> map$(_items) |> flatten |> list
+
+
+__all__ = [
+    "toQueryKey",
+    "toQueryValue",
+    "toQuery",
+]

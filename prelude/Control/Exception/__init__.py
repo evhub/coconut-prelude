@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12ffc296
+# __coconut_hash__ = 0x4918ee59
 
-# Compiled with Coconut version 3.4.0-post_dev17
+# Compiled with Coconut version 3.4.0-post_dev20
 # This file was compiled from ../../../prelude-source/Control/Exception/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ waits raise BlockedIndefinitelyOnMVar or BlockedIndefinitelyOnSTM.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev17', '39', True)
+_coconut_header_info = ('3.4.0-post_dev20', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -128,6 +128,7 @@ from prelude.base.io import unIO  # NOQA (re-exported)  #31 (line in Coconut sou
 from prelude.base.io import IOError  # NOQA (re-exported)  #31 (line in Coconut source)
 from prelude.base.io import ioError  # NOQA (re-exported)  #31 (line in Coconut source)
 from prelude.base.io import userError  # NOQA (re-exported)  #31 (line in Coconut source)
+from prelude.base.classes import Monadic  #32 (line in Coconut source)
 from prelude.base.classes import fmap  #32 (line in Coconut source)
 from prelude.base.classes import bind  #32 (line in Coconut source)
 from prelude.base.classes import seqM  #32 (line in Coconut source)
@@ -478,15 +479,15 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(catch)  #216 (line in Coconut s
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #227 (line in Coconut source)
 if TYPE_CHECKING:  #227 (line in Coconut source)
-    class _coconut_data_fields_Handler(_coconut.typing.Tuple['_coconut.typing.Callable[[T.Any], IO[_coconut_typevar_A_2]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #227 (line in Coconut source)
+    class _coconut_data_fields_Handler(_coconut.typing.Tuple['_coconut.typing.Callable[[T.Any], Monadic[_coconut_typevar_A_2]]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_2]):  #227 (line in Coconut source)
         __match_args__ = ('handler',)  #227 (line in Coconut source)
-        def __new__(cls, handler: '_coconut.typing.Callable[[T.Any], IO[_coconut_typevar_A_2]]'):  #227 (line in Coconut source)
+        def __new__(cls, handler: '_coconut.typing.Callable[[T.Any], Monadic[_coconut_typevar_A_2]]'):  #227 (line in Coconut source)
             return _coconut.tuple.__new__(cls)  #227 (line in Coconut source)
         @_coconut.property  #227 (line in Coconut source)
-        def handler(self) -> '_coconut.typing.Callable[[T.Any], IO[_coconut_typevar_A_2]]':  #227 (line in Coconut source)
+        def handler(self) -> '_coconut.typing.Callable[[T.Any], Monadic[_coconut_typevar_A_2]]':  #227 (line in Coconut source)
             raise _coconut.NotImplementedError()  #227 (line in Coconut source)
 else:  #227 (line in Coconut source)
-    class _coconut_data_fields_Handler(_coconut.typing.NamedTuple("Handler", [("handler", '_coconut.typing.Callable[[T.Any], IO[_coconut_typevar_A_2]]')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #227 (line in Coconut source)
+    class _coconut_data_fields_Handler(_coconut.typing.NamedTuple("Handler", [("handler", '_coconut.typing.Callable[[T.Any], Monadic[_coconut_typevar_A_2]]')]), _coconut.typing.Generic[_coconut_typevar_A_2]):  #227 (line in Coconut source)
         __slots__ = ()  #227 (line in Coconut source)
 class Handler(_coconut_data_fields_Handler[_coconut_typevar_A_2], _coconut.typing.Generic[_coconut_typevar_A_2]):  #227 (line in Coconut source)
     """
@@ -508,7 +509,7 @@ class Handler(_coconut_data_fields_Handler[_coconut_typevar_A_2], _coconut.typin
     def __hash__(self):  #227 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #227 (line in Coconut source)
     if not TYPE_CHECKING:  #227 (line in Coconut source)
-        handler: _coconut.typing.Callable[[T.Any], IO[_coconut_typevar_A_2]]  #227 (line in Coconut source)
+        handler: _coconut.typing.Callable[[T.Any], Monadic[_coconut_typevar_A_2]]  #227 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #227 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #227 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #227 (line in Coconut source)
@@ -540,7 +541,7 @@ def _first_handler(handlers: T.Tuple[Handler, ...], exc: BaseException) -> T.Any
     handler = next((h.handler for h in handlers if (isinstance)(exc, _handled_type(h.handler))), None)  #246 (line in Coconut source)
     if handler is None:  #247 (line in Coconut source)
         raise exc  #248 (line in Coconut source)
-    return _coconut_tail_call_of(unIO)(handler(exc))  #249 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(T.cast(IO[T.Any], handler(exc)))  #249 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_first_handler)  #245 (line in Coconut source)

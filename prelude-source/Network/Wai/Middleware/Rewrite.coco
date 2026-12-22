@@ -1,0 +1,77 @@
+"""
+Network.Wai.Middleware.Rewrite (from the wai-extra package): having the
+application see another path.
+
+    rewritePureWithQueries((paths, headers) => match paths:
+        case (["old", *rest], query) = (["new", *rest], query)
+        case _ = paths
+    )
+"""
+
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Network.HTTP.Types.Header import RequestHeaders
+from prelude.Network.HTTP.Types.URI import Query, encodePathSegments, renderQuery
+from prelude.Network.Wai import Middleware, Request
+
+
+#: type PathsAndQueries = ([Text], Query)
+type PathsAndQueries = (str[]; Query)
+
+
+def _with_paths(req: Request, paths: PathsAndQueries) -> Request:
+    segments, query = paths
+    return req._replace(
+        pathInfo=segments,
+        rawPathInfo=toLazyByteString(encodePathSegments(segments)) or b"/",
+        queryString=query,
+        rawQueryString=renderQuery(True, query),
+    )
+
+
+def rewriteRequestPure(convert: (PathsAndQueries, RequestHeaders) -> PathsAndQueries, req: Request) -> Request =
+    """
+    rewriteRequestPure :: (PathsAndQueries -> RequestHeaders -> PathsAndQueries) -> Request -> Request
+    """
+    _with_paths(req, convert((req.pathInfo, req.queryString), req.requestHeaders))
+
+
+def rewriteRequest(convert: (PathsAndQueries, RequestHeaders) -> IO[PathsAndQueries], req: Request) -> IO[Request] =
+    """
+    rewriteRequest :: (PathsAndQueries -> RequestHeaders -> IO PathsAndQueries) -> Request -> IO Request
+    """
+    convert((req.pathInfo, req.queryString), req.requestHeaders) `bind` (paths => IO.__pure__(_with_paths(req, paths)))
+
+
+def rewriteWithQueries(convert: (PathsAndQueries, RequestHeaders) -> IO[PathsAndQueries]) -> Middleware =
+    """
+    rewriteWithQueries :: (PathsAndQueries -> RequestHeaders -> IO PathsAndQueries) -> Middleware
+    """
+    app => (req, respond) => rewriteRequest(convert, req) `bind` app$(?, respond)
+
+
+def rewritePureWithQueries(convert: (PathsAndQueries, RequestHeaders) -> PathsAndQueries) -> Middleware =
+    """
+    rewritePureWithQueries :: (PathsAndQueries -> RequestHeaders -> PathsAndQueries) -> Middleware
+    """
+    app => (req, respond) => app(rewriteRequestPure(convert, req), respond)
+
+
+def rewriteRoot(path: str) -> Middleware =
+    """
+    rewriteRoot :: Text -> Middleware
+    -- has / be path, such as "index.html"
+    """
+    rewritePureWithQueries((paths, _headers) => ([path], paths[1]) if not any(paths[0]) else paths)
+
+
+__all__ = [
+    "rewriteRequestPure",
+    "rewriteRequest",
+    "rewriteWithQueries",
+    "rewritePureWithQueries",
+    "rewriteRoot",
+    "PathsAndQueries",
+]

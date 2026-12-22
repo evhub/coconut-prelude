@@ -1,0 +1,37 @@
+"""Network.Wai.Middleware.Vhost (from the wai-extra package): several sites on one server."""
+
+from prelude.base.types import maybe
+from prelude.Network.HTTP.Types.Header import _to_bytes
+from prelude.Network.HTTP.Types.Status import status301
+from prelude.Network.Wai import Application, Request, Response, responseLBS
+
+
+def vhost(hosts: (Request -> bool; Application)[], default: Application) -> Application =
+    """
+    vhost :: [(Request -> Bool, Application)] -> Application -> Application
+    """
+    (req, respond) => next((app for matches, app in hosts if matches(req)), default)(req, respond)
+
+
+def redirectTo(location: bytes | str) -> Response =
+    """
+    redirectTo :: ByteString -> Response
+    """
+    responseLBS(status301, [("Content-Type", "text/plain"), ("Location", location)], b"Redirect")
+
+
+def redirectWWW(home: bytes | str, app: Application) -> Application =
+    """
+    redirectWWW :: Text -> Application -> Application
+    -- redirects www.example.com to home, such as "https://example.com/"
+    """
+    (req, respond) => respond(redirectTo(_to_bytes(home))) if (
+        maybe(True, .startswith(b"www"), req.requestHeaderHost)
+    ) else app(req, respond)
+
+
+__all__ = [
+    "vhost",
+    "redirectTo",
+    "redirectWWW",
+]

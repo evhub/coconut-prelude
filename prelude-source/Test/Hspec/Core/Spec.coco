@@ -9,6 +9,7 @@ given to describe as its arguments.
 import typing as T
 import inspect as _inspect
 
+from prelude.base.instances import defines, method
 from prelude.base.classes import Monadic, alt, asTypeOf, bind, \fmap, pure
 from prelude.base.foldable import mapM_
 from prelude.base.io import IO, unIO
@@ -162,6 +163,8 @@ case def _outcome:
     case(params, _, prop `isinstance` _QC.Property) =
         _QC.quickCheckWithResult(params.paramsQuickCheckArgs._replace(chatty=False), prop) |> fmap$(_quickcheck_status)
     case(params, arg, io `isinstance` IO) = io `bind` _outcome$(params, arg)
+    # (another monad says how to run its actions)
+    case(params, arg, m `defines` "__evaluateExample__") = method(m, "__evaluateExample__")(arg) `bind` _outcome$(params, arg)
     case(params, arg, xs `isinstance` list) = _all_of(params, arg, xs)
     case(params, arg, func if callable(func)) = IO(() => _apply(func, arg)) `bind` _outcome$(params, arg)
     case(_, _, _) = IO.__pure__(_success)

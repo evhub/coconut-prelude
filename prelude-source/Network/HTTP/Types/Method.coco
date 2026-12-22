@@ -1,0 +1,99 @@
+"""
+Network.HTTP.Types.Method (from the http-types package): HTTP's methods, as
+the bytes in a request, and as the values of a type.
+
+    parseMethod(b"GET") == Right(GET())
+    parseMethod(b"BREW") == Left(b"BREW")
+"""
+
+from prelude.base.types import Either, Left, Right, either
+from prelude.util import deriving
+
+
+#: type Method = ByteString
+type Method = bytes
+
+methodGet: Method = b"GET"
+methodPost: Method = b"POST"
+methodHead: Method = b"HEAD"
+methodPut: Method = b"PUT"
+methodDelete: Method = b"DELETE"
+methodTrace: Method = b"TRACE"
+methodConnect: Method = b"CONNECT"
+methodOptions: Method = b"OPTIONS"
+methodPatch: Method = b"PATCH"
+
+
+union StdMethod:
+    """
+    data StdMethod = GET | POST | HEAD | PUT | DELETE | TRACE | CONNECT | OPTIONS | PATCH
+        deriving (Eq, Ord, Show, Read, Enum, Bounded)
+    """
+    data GET()
+    data POST()
+    data HEAD()
+    data PUT()
+    data DELETE()
+    data TRACE()
+    data CONNECT()
+    data OPTIONS()
+    data PATCH()
+
+
+deriving("Ord", "Read", "Enum", "Bounded")(StdMethod)
+
+
+def renderStdMethod(method: StdMethod) -> Method =
+    """
+    renderStdMethod :: StdMethod -> Method
+    """
+    type(method).__name__.encode()
+
+
+_BY_NAME: frozendict[Method, StdMethod] = frozendict({
+    renderStdMethod(method): method
+    for method in (GET(), POST(), HEAD(), PUT(), DELETE(), TRACE(), CONNECT(), OPTIONS(), PATCH())
+})
+
+
+def parseMethod(name: Method) -> Either[bytes, StdMethod] =
+    """
+    parseMethod :: Method -> Either ByteString StdMethod
+    -- Left if it's not one of the standard ones
+    """
+    Right(_BY_NAME[name]) if name in _BY_NAME else Left(name)
+
+
+def renderMethod(method: Either[bytes, StdMethod]) -> Method =
+    """
+    renderMethod :: Either ByteString StdMethod -> Method
+    -- the opposite of parseMethod
+    """
+    either(ident, renderStdMethod, method)
+
+
+__all__ = [
+    "Method",
+    "GET",
+    "POST",
+    "HEAD",
+    "PUT",
+    "DELETE",
+    "TRACE",
+    "CONNECT",
+    "OPTIONS",
+    "PATCH",
+    "methodGet",
+    "methodPost",
+    "methodHead",
+    "methodPut",
+    "methodDelete",
+    "methodTrace",
+    "methodConnect",
+    "methodOptions",
+    "methodPatch",
+    "StdMethod",
+    "renderStdMethod",
+    "parseMethod",
+    "renderMethod",
+]

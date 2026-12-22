@@ -1,0 +1,1111 @@
+"""
+Network.HTTP.Client (the http-client package): making HTTP requests, with a
+Manager that keeps connections open to use again.
+
+    @do
+    async def main() -> IO[Unit]:
+        manager = await newTlsManager      # from Network.HTTP.Client.TLS, for https
+        req = parseRequest_("http://httpbin.org/post")._replace(method=b"POST", requestBody=RequestBodyBS(b"hi"))
+        res = await httpLbs(req, manager)
+        return print((res.responseStatus.statusCode, res.responseBody))
+
+Network.HTTP.Simple is easier to use for most things. withResponse gives the
+body in pieces, as they arrive:
+
+    withResponse(req, manager, res => brRead(res.responseBody) >>= print)
+
+Any response is a result, even a 404 (use parseUrlThrow, or
+setRequestCheckStatus, for a request that throws an HttpExceptionRequest for
+those). Cookies are kept between the requests of a chain of redirects, and
+to go on using them, make the next request's cookieJar
+Just(res.responseCookieJar).
+"""
+
+import os as _os
+import socket as _socket
+import ssl as _ssl
+import threading as _threading
+import time as _time
+import typing as T
+import urllib.request as _urllib
+import zlib as _zlib
+
+from prelude.base.classes import bind, pure, \fmap
+from prelude.base.io import IO, unIO
+from prelude.base.masking import _masked
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, either, maybe, nothing
+import prelude.base.http1 as _H
+from prelude.Control.Exception import bracket, throw
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.ByteString.Builder import toLazyByteString
+from prelude.Data.List import lookup, nubBy
+from prelude.Data.Time.Clock import getCurrentTime
+from prelude.Network.HTTP.Client.Cookies import (
+    evictExpiredCookies,
+    insertCookiesIntoRequest,
+    updateCookieJar,
+)
+from prelude.Network.HTTP.Client.Types import (  # NOQA (re-exported)
+    BodyReader,
+    ConnectionClosed,
+    ConnectionFailure,
+    ConnectionTimeout,
+    Cookie,
+    CookieJar,
+    GivesPopper,
+    HttpException,
+    HttpExceptionContent,
+    HttpExceptionRequest,
+    HttpZlibException,
+    IncompleteHeaders,
+    InternalException,
+    InvalidChunkHeaders,
+    InvalidHeader,
+    InvalidRequestHeader,
+    InvalidStatusLine,
+    InvalidUrlException,
+    NeedsPopper,
+    NoResponseDataReceived,
+    OverlongHeaders,
+    Popper,
+    Proxy,
+    ProxyConnectException,
+    Request,
+    RequestBody,
+    RequestBodyBS,
+    RequestBodyBuilder,
+    RequestBodyIO,
+    RequestBodyLBS,
+    RequestBodyStream,
+    RequestBodyStreamChunked,
+    Response,
+    ResponseBodyTooShort,
+    ResponseClose,
+    ResponseTimeout,
+    ResponseTimeoutDefault,
+    ResponseTimeoutException,
+    ResponseTimeoutMicro,
+    ResponseTimeoutNone,
+    StatusCodeException,
+    TlsNotSupported,
+    TooManyHeaderFields,
+    TooManyRedirects,
+    WrongRequestBodyStreamSize,
+    alwaysDecompress,
+    browserDecompress,
+    equalCookie,
+    equivCookie,
+)
+from prelude.Network.HTTP.Types.Header import Header, _header_name, _to_bytes, _to_header, hAcceptEncoding, hAuthorization, hContentEncoding, hContentLength, hContentType, hHost, hLocation, hProxyAuthorization, hTransferEncoding
+from prelude.Network.HTTP.Types.Status import Status, statusIsSuccessful
+from prelude.Network.HTTP.Types.URI import (
+    PartialEscapeQuery,
+    Query,
+    SimpleQuery,
+    renderQuery,
+    renderQueryPartialEscape,
+    renderSimpleQuery,
+)
+from prelude.Network.HTTP.Types.Version import HttpVersion, http10
+from prelude.Network.URI import (
+    URI,
+    URIAuth,
+    escapeURIString,
+    isAllowedInURI,
+    parseURI,
+    parseURIReference,
+    relativeTo,
+    unEscapeString,
+)
+import prelude.Data.ByteString.Base64 as _Base64
+
+
+# Making requests:
+
+#: defaultRequest :: Request
+#: -- a GET of http://localhost/
+defaultRequest: Request = Request()
+
+
+def _basic(user: bytes | str, password: bytes | str) -> bytes =
+    b"Basic " + _Base64.encode(_to_bytes(user) + b":" + _to_bytes(password))
+
+
+def _add_header(name: T.Any, value: bytes, req: Request) -> Request = req._replace(
+    requestHeaders=[(_header_name(name), value), *req.requestHeaders]
+)
+
+
+def _replace_header(name: T.Any, value: bytes, req: Request) -> Request = req._replace(
+    requestHeaders=[(name, value), *((other, old) for other, old in req.requestHeaders if other != name)]
+)
+
+
+def applyBasicAuth(user: bytes | str, password: bytes | str, req: Request) -> Request =
+    """
+    applyBasicAuth :: ByteString -> ByteString -> Request -> Request
+    """
+    _add_header(hAuthorization, _basic(user, password), req)
+
+
+def applyBasicProxyAuth(user: bytes | str, password: bytes | str, req: Request) -> Request =
+    """
+    applyBasicProxyAuth :: ByteString -> ByteString -> Request -> Request
+    """
+    _add_header(hProxyAuthorization, _basic(user, password), req)
+
+
+def applyBearerAuth(token: bytes | str, req: Request) -> Request =
+    """
+    applyBearerAuth :: ByteString -> Request -> Request
+    """
+    _add_header(hAuthorization, b"Bearer " + _to_bytes(token), req)
+
+
+def urlEncodedBody(form: SimpleQuery, req: Request) -> Request =
+    """
+    urlEncodedBody :: [(ByteString, ByteString)] -> Request -> Request
+    -- a POST of what's in a form
+    """
+    _replace_header(hContentType, b"application/x-www-form-urlencoded", req)._replace(
+        method=b"POST",
+        requestBody=RequestBodyLBS(renderSimpleQuery(False, [_to_pair(pair) for pair in form])),
+    )
+
+
+def _to_pair(pair: T.Any) -> (bytes; bytes) = (_to_bytes(pair[0]), _to_bytes(pair[1]))
+
+
+def setQueryString(query: Query, req: Request) -> Request =
+    """
+    setQueryString :: [(ByteString, Maybe ByteString)] -> Request -> Request
+    """
+    req._replace(queryString=renderQuery(True, query))
+
+
+def setQueryStringPartialEscape(query: PartialEscapeQuery, req: Request) -> Request =
+    """
+    setQueryStringPartialEscape :: [(ByteString, [EscapeItem])] -> Request -> Request
+    """
+    req._replace(queryString=renderQueryPartialEscape(True, query))
+
+
+_PORTS: frozendict[bool, int] = frozendict({False: 80, True: 443})
+
+
+def getUri(req: Request) -> URI =
+    """
+    getUri :: Request -> URI
+    """
+    URI(
+        "https:" if req.secure else "http:",
+        Just(URIAuth("", req.host.decode("latin-1"), "" if req.port == _PORTS[req.secure] else f":{req.port}")),
+        req.path.decode("latin-1"),
+        "?" + query if query and not query.startswith("?") else query,
+        "",
+    ) where:
+        query = req.queryString.decode("latin-1")
+
+
+def _set_uri(req: Request, uri: URI) -> Either[str, Request] =
+    """The request, going to the URI, or what's wrong with that."""
+    secure = uri.uriScheme.lower() == "https:"
+    match uri.uriAuthority:
+        case _ if uri.uriScheme.lower() not in ("http:", "https:") = Left("Invalid scheme")
+        case Nothing() = Left("URL must be absolute")
+        case Just(auth) if not (auth.uriPort[1:] or "0").isdigit() = Left("Invalid port")
+        case Just(auth) = Right(_with_user_info(auth.uriUserInfo, req._replace(
+            host=auth.uriRegName.encode("latin-1"),
+            port=int(auth.uriPort[1:]) if auth.uriPort[1:] else _PORTS[secure],
+            secure=secure,
+            path=uri.uriPath.encode("latin-1") or b"/",
+            queryString=uri.uriQuery.encode("latin-1"),
+        )))
+
+
+case def _with_user_info:
+    type(info: str, req: Request) -> Request
+    case(info, req if ":" in info) =
+        user, _colon, password = info.rstrip("@").partition(":")
+        applyBasicAuth(unEscapeString(user), unEscapeString(password), req)
+    case(_, req) = req
+
+
+def _parse_request(url: str) -> Either[InvalidUrlException, Request] =
+    first, space, rest = url.partition(" ")
+    has_method = space and first.isalpha() and first.isupper() and first.isascii()
+    location = rest if has_method else url
+    start = defaultRequest._replace(method=first.encode()) if has_method else defaultRequest
+    match parseURI(escapeURIString(isAllowedInURI, location)):
+        case Just(uri) = either(reason => Left(InvalidUrlException(show(uri), reason)), Right, _set_uri(start, uri))
+        case Nothing() = Left(InvalidUrlException(location, "Invalid URL"))
+
+
+def parseRequest(url: str) -> T.Any =
+    """
+    parseRequest :: MonadThrow m => String -> m Request
+    -- such as parseRequest("http://a.com"), or parseRequest("POST http://a.com")
+    """
+    either(throwM, pure, _parse_request(url))
+
+
+def parseRequest_(url: str) -> Request =
+    """
+    parseRequest_ :: String -> Request
+    -- raises an InvalidUrlException if it isn't valid
+    """
+    either(throw, ident, _parse_request(url))
+
+
+def parseUrlThrow(url: str) -> T.Any =
+    """
+    parseUrlThrow :: MonadThrow m => String -> m Request
+    -- like parseRequest, for a request that throws unless the response's
+    --  status is a 200
+    """
+    either(throwM, setRequestCheckStatus ..> pure, _parse_request(url))
+
+
+parseUrl = parseUrlThrow
+
+
+def requestFromURI(uri: URI) -> T.Any =
+    """
+    requestFromURI :: MonadThrow m => URI -> m Request
+    """
+    either(reason => throwM(InvalidUrlException(show(uri), reason)), pure, _set_uri(defaultRequest, uri))
+
+
+def requestFromURI_(uri: URI) -> Request =
+    """
+    requestFromURI_ :: URI -> Request
+    """
+    either(reason => throw(InvalidUrlException(show(uri), reason)), ident, _set_uri(defaultRequest, uri))
+
+
+# Checking responses:
+
+def throwErrorStatusCodes(req: Request, res: Response[BodyReader]) -> IO[Unit] =
+    """
+    throwErrorStatusCodes :: MonadIO m => Request -> Response BodyReader -> m ()
+    -- throws a StatusCodeException, with the start of the body, unless the
+    --  status is one of success
+    """
+    IO.__pure__(()) if statusIsSuccessful(res.responseStatus) else brReadSome(res.responseBody, 1024) `bind` (start => (
+        _throw_later(HttpExceptionRequest(req, StatusCodeException(\fmap(const(()), res), start)))
+    ))
+
+
+def _throw_later(exc: BaseException) -> IO[T.Any] = IO(() => throw(exc))
+
+
+def setRequestCheckStatus(req: Request) -> Request =
+    """
+    setRequestCheckStatus :: Request -> Request
+    -- throws for a response that isn't a success
+    """
+    req._replace(checkResponse=throwErrorStatusCodes)
+
+
+def setRequestIgnoreStatus(req: Request) -> Request =
+    """
+    setRequestIgnoreStatus :: Request -> Request
+    -- doesn't throw, whatever the status (the default)
+    """
+    req._replace(checkResponse=defaultRequest.checkResponse)
+
+
+# Timeouts:
+
+def responseTimeoutMicro(microseconds: int) -> ResponseTimeout =
+    """
+    responseTimeoutMicro :: Int -> ResponseTimeout
+    """
+    ResponseTimeoutMicro(microseconds)
+
+
+responseTimeoutNone: ResponseTimeout = ResponseTimeoutNone()
+responseTimeoutDefault: ResponseTimeout = ResponseTimeoutDefault()
+
+
+case def _seconds:
+    """How many seconds to wait, given the manager's timeout, or None for forever."""
+    type(timeout: ResponseTimeout, default: ResponseTimeout) -> float?
+    case(ResponseTimeoutMicro(microseconds), _) = microseconds / 10**6
+    case(ResponseTimeoutNone(), _) = None
+    case(ResponseTimeoutDefault(), ResponseTimeoutDefault()) = 30
+    case(ResponseTimeoutDefault(), default) = _seconds(default, ResponseTimeoutDefault())
+
+
+# Proxies:
+
+type ProxyOverride = Request -> Request
+
+#: proxyFromRequest :: ProxyOverride
+#: -- whatever the request says
+proxyFromRequest: ProxyOverride = ident
+
+
+def noProxy(req: Request) -> Request =
+    """
+    noProxy :: ProxyOverride
+    """
+    req._replace(proxy=nothing)
+
+
+def useProxy(proxy: Proxy) -> ProxyOverride =
+    """
+    useProxy :: Proxy -> ProxyOverride
+    -- for every request
+    """
+    ._replace(proxy=Just(proxy))
+
+
+def proxyEnvironment(fallback: Maybe[Proxy]) -> ProxyOverride =
+    """
+    proxyEnvironment :: Maybe Proxy -> ProxyOverride
+    -- what the http_proxy, https_proxy, and no_proxy environment variables
+    --  say (or the system's settings), and the fallback if they don't
+    """
+    _from_environment$(fallback)
+
+
+def _from_environment(fallback: Maybe[Proxy], req: Request) -> Request:
+    address = _urllib.getproxies().get("https" if req.secure else "http")
+    host = strippedHostName(req.host).decode("latin-1")
+    if address is None:
+        return req._replace(proxy=fallback)
+    if _urllib.proxy_bypass(host):
+        return noProxy(req)
+    server = parseRequest_(address if "://" in address else "http://" + address)
+    auth = [(hProxyAuthorization, value) for name, value in server.requestHeaders if name == hAuthorization]
+    return req._replace(proxy=Just(Proxy(server.host, server.port)), requestHeaders=[*auth, *req.requestHeaders])
+
+
+def strippedHostName(host: bytes) -> bytes =
+    """
+    strippedHostName :: String -> String
+    -- without the brackets of an IPv6 address
+    """
+    host[1:-1] if host.startswith(b"[") and host.endswith(b"]") else host
+
+
+#: defaultProxy :: ProxyOverride
+defaultProxy: ProxyOverride = proxyEnvironment(nothing)
+
+
+# Managers:
+
+data ManagerSettings(
+    managerConnCount: int = 10,
+    managerIdleConnectionCount: int = 512,
+    managerResponseTimeout: ResponseTimeout = ResponseTimeoutDefault(),
+    managerModifyRequest: Request -> IO[Request] = IO.__pure__,
+    managerModifyResponse: Response[BodyReader] -> IO[Response[BodyReader]] = IO.__pure__,
+    managerProxyInsecure: ProxyOverride = defaultProxy,
+    managerProxySecure: ProxyOverride = defaultProxy,
+    managerTlsContext: (() -> _ssl.SSLContext)? = None,
+):
+    """
+    data ManagerSettings
+    -- managerConnCount is how many idle connections to keep for each host.
+    --  Without a managerTlsContext (which tlsManagerSettings has), there's
+    --  no https.
+    """
+
+
+#: defaultManagerSettings :: ManagerSettings
+#: -- only for http: use tlsManagerSettings for https too
+defaultManagerSettings: ManagerSettings = ManagerSettings()
+
+
+def managerSetProxy(override: ProxyOverride, settings: ManagerSettings) -> ManagerSettings =
+    """
+    managerSetProxy :: ProxyOverride -> ManagerSettings -> ManagerSettings
+    """
+    settings._replace(managerProxyInsecure=override, managerProxySecure=override)
+
+
+def managerSetInsecureProxy(override: ProxyOverride, settings: ManagerSettings) -> ManagerSettings =
+    """
+    managerSetInsecureProxy :: ProxyOverride -> ManagerSettings -> ManagerSettings
+    -- for http
+    """
+    settings._replace(managerProxyInsecure=override)
+
+
+def managerSetSecureProxy(override: ProxyOverride, settings: ManagerSettings) -> ManagerSettings =
+    """
+    managerSetSecureProxy :: ProxyOverride -> ManagerSettings -> ManagerSettings
+    -- for https
+    """
+    settings._replace(managerProxySecure=override)
+
+
+type _Key = (bool; bytes; int; Maybe[Proxy])
+
+#: how long to keep a connection that isn't being used, in seconds
+_IDLE = 30
+
+
+class Manager:
+    """
+    data Manager
+    -- what makes connections, and keeps them once they've been used, so
+    --  that later requests are faster; make one, and share it
+    """
+    __slots__ = ("settings", "tls", "_idle", "_lock")
+
+    def __init__(self, settings: ManagerSettings) -> None:
+        self.settings = settings  # NOQA (a manager's state)
+        self.tls = settings.managerTlsContext() if settings.managerTlsContext is not None else None  # NOQA (a manager's state)
+        self._idle: (_Key; float; _H.Connection)[] = ()  # NOQA (the connections that aren't being used)
+        self._lock = _threading.Lock()  # NOQA (a manager's state)
+
+    def _swap(self, func: T.Any -> (T.Any; T.Any)) -> T.Any:
+        """Update the idle connections with a function that also gives a result."""
+        def swapped() -> T.Any:
+            with self._lock:
+                idle, result = func(self._idle)
+                self._idle = idle  # NOQA (the connections that aren't being used)
+                return result
+        return _masked(swapped)
+
+    def take(self, key: _Key) -> _H.Connection?:
+        """An idle connection, if there's one that still works."""
+        def pick(idle: T.Any) -> (T.Any; T.Any) =
+            ([item for item in idle if item is not found], found) where:
+                found = next((item for item in reversed(idle) if item[0] == key), None)
+        found = self._swap(pick)
+        if found is None:
+            return None
+        _found_key, since, connection = found
+        if _time.monotonic() - since < _IDLE and not connection.is_stale():
+            return connection
+        connection.close()
+        return self.take(key)
+
+    def put(self, key: _Key, connection: _H.Connection) -> None:
+        """Keep a connection that's been used, closing any that there are too many of or that are too old."""
+        connection.set_timeout(None)
+        now = _time.monotonic()
+        def add(idle: T.Any) -> (T.Any; T.Any) =
+            (kept, [item for item in items if item not in kept]) where:
+                items = (*idle, (key, now, connection))
+                fresh = [item for item in items if now - item[1] < _IDLE]
+                same = [item for item in fresh if item[0] == key][-self.settings.managerConnCount:]
+                others = [item for item in fresh if item[0] != key]
+                kept = (*others, *same)[-self.settings.managerIdleConnectionCount:]
+        consume(old.close() for _, _, old in self._swap(add))
+
+    def close(self) -> None:
+        consume(connection.close() for _, _, connection in self._swap(idle => ((), idle)))
+
+
+def newManager(settings: ManagerSettings) -> IO[Manager] =
+    """
+    newManager :: ManagerSettings -> IO Manager
+    """
+    IO(() => Manager(settings))
+
+
+def closeManager(manager: Manager) -> IO[Unit] =
+    """
+    closeManager :: Manager -> IO ()
+    -- (which Haskell does by itself, and there's no need to here either)
+    """
+    IO(() => manager.close() ?? ())
+
+
+def withManager[A](settings: ManagerSettings, use: Manager -> IO[A]) -> IO[A] =
+    """
+    withManager :: ManagerSettings -> (Manager -> IO a) -> IO a
+    """
+    bracket(newManager(settings), closeManager, use)
+
+
+# Connecting:
+
+def _host_and_port(req: Request) -> bytes = b"%b:%d" % (req.host, req.port)
+
+
+def _tunnel(connection: _H.Connection, req: Request, proxy: Proxy) -> None:
+    """Have the proxy connect to where the request's going, for https."""
+    auth = [header for header in req.requestHeaders if header[0] == hProxyAuthorization]
+    address = _host_and_port(req)
+    connection.send(b"CONNECT %b HTTP/1.1\r\n" % address + _H.render_headers([(hHost, address), *auth]))
+    _version, status, _headers = _read_head(connection)
+    if not statusIsSuccessful(status):
+        raise HttpExceptionRequest(req, ProxyConnectException(proxy.proxyHost, proxy.proxyPort, status))
+
+
+def _connect(manager: Manager, req: Request, seconds: float?) -> _H.Connection:
+    if req.secure and manager.tls is None:
+        raise HttpExceptionRequest(req, TlsNotSupported())
+    proxy = maybe(None, ident, req.proxy)
+    host, port = (req.host, req.port) if proxy is None else (proxy.proxyHost, proxy.proxyPort)
+    try:
+        sock = _H.connect_tcp(strippedHostName(host).decode("latin-1"), port, seconds)
+    except (TimeoutError, _socket.timeout):
+        raise HttpExceptionRequest(req, ConnectionTimeout()) from None
+    except (OSError, UnicodeError) as exc:
+        raise HttpExceptionRequest(req, ConnectionFailure(exc)) from exc
+    try:
+        if manager.tls is None or not req.secure:
+            return _H.Connection(sock)
+        if proxy is not None:
+            tunnel = _H.Connection(sock)
+            tunnel.set_timeout(seconds)
+            _tunnel(tunnel, req, proxy)
+        sock.settimeout(seconds)
+        return _H.Connection(manager.tls.wrap_socket(sock, server_hostname=strippedHostName(req.host).decode("latin-1")))
+    except HttpException:
+        sock.close()
+        raise
+    except BaseException as err:
+        sock.close()
+        raise _reraised(req, err)
+
+
+# Sending requests, and reading responses:
+
+type _Head = (HttpVersion; Status; Header[])
+
+
+def _parse_status_line(line: bytes) -> (HttpVersion; Status):
+    version, _space, rest = line.partition(b" ")
+    code, _space2, message = rest.partition(b" ")
+    major, dot, minor = version.removeprefix(b"HTTP/").partition(b".") if version.startswith(b"HTTP/") else (b"", b"", b"")
+    if not (dot and major.isdigit() and minor.isdigit() and len(code) == 3 and code.isdigit()):
+        raise _BadStatusLine(line)
+    return (HttpVersion(int(major), int(minor)), Status(int(code), message))
+
+
+class _BadStatusLine(_H.HttpError):
+    """The first line of a response (this exception's argument) isn't one."""
+
+
+def _read_head(connection: _H.Connection) -> _Head:
+    version, status = _parse_status_line(_H.read_line(connection))
+    return (version, status, _H.read_headers(connection))
+
+
+def _final_head(connection: _H.Connection, hints: Header[]) -> (_Head; Header[]):
+    """The start of a response, after any that only say that there's one coming, and the headers of any early hints."""
+    head = _read_head(connection)
+    code = head[1].statusCode
+    if 100 <= code < 200 and code != 101:
+        return _final_head(connection, [*hints, *head[2]] if code == 103 else hints)
+    return (head, hints)
+
+
+def _as_http_exception(req: Request, err: BaseException) -> BaseException =
+    match err:
+        case TimeoutError() = HttpExceptionRequest(req, ResponseTimeoutException())
+        case _H.ClosedEarly() = HttpExceptionRequest(req, NoResponseDataReceived())
+        case _H.IncompleteHead() = HttpExceptionRequest(req, IncompleteHeaders())
+        case _H.LineTooLong() = HttpExceptionRequest(req, OverlongHeaders())
+        case _H.TooManyHeaders() = HttpExceptionRequest(req, TooManyHeaderFields())
+        case _H.BadHeader() = HttpExceptionRequest(req, InvalidHeader(err.args[0]))
+        case _BadStatusLine() = HttpExceptionRequest(req, InvalidStatusLine(err.args[0]))
+        case _H.BadChunk() = HttpExceptionRequest(req, InvalidChunkHeaders())
+        case _H.BodyTooShort() = HttpExceptionRequest(req, ResponseBodyTooShort(*err.args))
+        case _zlib.error() = HttpExceptionRequest(req, HttpZlibException(err))
+        case ConnectionResetError() = HttpExceptionRequest(req, ConnectionClosed())
+        case OSError() = HttpExceptionRequest(req, InternalException(err))
+        case _ = err
+
+
+def _reraised(req: Request, err: BaseException) -> BaseException:
+    """What to raise for what went wrong, with that as its cause."""
+    exc = _as_http_exception(req, err)
+    if exc is not err:
+        exc.__cause__ = err  # NOQA (as raise ... from err would, but not for err itself)
+    return exc
+
+
+def _send_stream(connection: _H.Connection, framed: bytes -> bytes, popper: Popper) -> int:
+    """Send each piece of a body, returning how long it was."""
+    pieces = iter(() => unIO(popper), b"")
+    return sum(_send_piece(connection, framed, piece) for piece in pieces)
+
+
+def _send_piece(connection: _H.Connection, framed: bytes -> bytes, piece: bytes) -> int =
+    connection.send(framed(piece)) ?? len(piece)
+
+
+type _Sending = (Header[]; _H.Connection -> None)
+
+
+def _send_exactly(req: Request, size: int, connection: _H.Connection, popper: Popper) -> Unit:
+    actual = _send_stream(connection, ident, popper)
+    if actual != size:
+        raise HttpExceptionRequest(req, WrongRequestBodyStreamSize(size, actual))
+    return ()
+
+
+def _send_chunked(connection: _H.Connection, popper: Popper) -> Unit:
+    _send_stream(connection, _H.as_chunk, popper)
+    connection.send(_H.LAST_CHUNK)
+    return ()
+
+
+case def _sending:
+    """The headers that say how long the body is, and how to send it after them."""
+    type(req: Request, body: RequestBody) -> _Sending
+    case(req, RequestBodyLBS(contents) or RequestBodyBS(contents)) = (
+        [(hContentLength, b"%d" % len(contents))] if contents or req.method not in (b"GET", b"HEAD") else [],
+        connection => connection.send(contents),
+    )
+    case(req, RequestBodyBuilder(_, builder)) = _sending(req, RequestBodyBS(toLazyByteString(builder)))
+    case(req, RequestBodyStream(size, gives_popper)) = (
+        [(hContentLength, b"%d" % size)],
+        connection => unIO(gives_popper(popper => IO(() => _send_exactly(req, size, connection, popper)))) ?? None,
+    )
+    case(_, RequestBodyStreamChunked(gives_popper)) = (
+        [(hTransferEncoding, b"chunked")],
+        connection => unIO(gives_popper(popper => IO(() => _send_chunked(connection, popper)))) ?? None,
+    )
+    case(req, RequestBodyIO(get_body)) = _sending(req, unIO(get_body))
+
+
+_FRAMING = frozenset({hContentLength, hTransferEncoding})
+
+
+def _render_head(req: Request, framing: Header[]) -> bytes:
+    headers = [header for header in map(_to_header, req.requestHeaders) if header[0] not in _FRAMING]
+    names = frozenset(name for name, _value in headers)
+    host = req.host if req.port == _PORTS[req.secure] else _host_and_port(req)
+    # (an empty Accept-Encoding means not to send one)
+    kept = [(name, value) for name, value in headers if not (name == hAcceptEncoding and not value)]
+    # (a proxy that's only a tunnel was told already, and nobody else should know the password for it)
+    ours = kept if not req.secure else [header for header in kept if header[0] != hProxyAuthorization]
+    query = b"?" + req.queryString if req.queryString and not req.queryString.startswith(b"?") else req.queryString
+    location = (req.path if req.path.startswith(b"/") else b"/" + req.path) + query
+    target = location if req.secure or req.proxy == nothing else b"http://" + host + location
+    line = b"%b %b HTTP/%d.%d" % (_to_bytes(req.method), target, *req.requestVersion)
+    if _is_bad_line(line):
+        raise HttpExceptionRequest(req, InvalidRequestHeader(line))
+    try:
+        return line + b"\r\n" + _H.render_headers([
+            *([] if hHost in names else [(hHost, host)]),
+            *([] if hAcceptEncoding in names else [(hAcceptEncoding, b"gzip")]),
+            *ours,
+            *framing,
+        ])
+    except _H.BadHeader as err:
+        raise HttpExceptionRequest(req, InvalidRequestHeader(err.args[0])) from None
+
+
+def _is_bad_line(line: bytes) -> bool =
+    """Whether a request's first line has something in it, such as a space or a line break, that would end part of it early."""
+    line.count(b" ") != 2 or any(c < 0x20 or c == 0x7f for c in line)
+
+
+def _exchange(connection: _H.Connection, req: Request, seconds: float?) -> (_Head; Header[]):
+    """Send the request, and read the start of the response."""
+    framing, send_body = _sending(req, req.requestBody)
+    connection.send(_render_head(req, framing))
+    try:
+        send_body(connection)
+    except (BrokenPipeError, ConnectionResetError):
+        # (it might have answered without waiting for all of the body)
+        pass
+    connection.set_timeout(seconds)
+    result = _final_head(connection, [])
+    connection.set_timeout(None)
+    return result
+
+
+def _is_retryable(err: BaseException) -> bool =
+    """Whether an old connection might just have been closed before the request got there."""
+    err `isinstance` (_H.ClosedEarly, _H.IncompleteHead, ConnectionResetError, BrokenPipeError)
+
+
+def _send(manager: Manager, req: Request) -> Response[BodyReader]:
+    """Send one request, without following redirects."""
+    key = (req.secure, req.host.lower(), req.port, req.proxy)
+    seconds = _seconds(req.responseTimeout, manager.settings.managerResponseTimeout)
+    idle = manager.take(key)
+    try:
+        connection = idle if idle is not None else _connect(manager, req, seconds)
+        try:
+            head, hints = _exchange(connection, req, seconds)
+        except BaseException:
+            connection.close()
+            raise
+    except BaseException as err:
+        if idle is not None and _is_retryable(err):
+            return _send(manager, req)
+        raise _reraised(req, err)
+    return _receive(manager, key, connection, req, head, hints)
+
+
+def _has_no_body(req: Request, status: Status, headers: Header[]) -> bool = (
+    req.method == b"HEAD" or status.statusCode in (204, 304)
+    or (not _H.is_chunked(headers) and _H.content_length(headers) == 0)
+)
+
+
+def _receive(
+    manager: Manager, key: _Key, connection: _H.Connection, req: Request, head: _Head, hints: Header[]
+) -> Response[BodyReader]:
+    version, status, headers = head
+    try:
+        size = _H.content_length(headers)
+    except _H.HttpError as err:
+        connection.close()
+        raise _reraised(req, err)
+    chunked = _H.is_chunked(headers)
+    has_end = chunked or size is not None or _has_no_body(req, status, headers)
+    can_reuse = has_end and version > http10 and b"close" not in _H.header_tokens(b"connection", headers)
+    pieces: bytes$[] = (
+        () if _has_no_body(req, status, headers)
+        else _H.in_chunks(connection) if chunked
+        else _H.until_closed(connection) if size is None
+        else _H.with_length(connection, size)
+    )
+    content_type = maybe(b"", ident, lookup(hContentType, headers))
+    gunzip = not req.rawBody and req.decompress(content_type) and lookup(hContentEncoding, headers) == Just(b"gzip")
+    # (once, either when everything's been read, and it can be used again, or when it's closed before that)
+    release = iter(((reuse) => manager.put(key, connection) if reuse and can_reuse else connection.close(),))
+    done: bool -> None = reuse => next(release, const(None))(reuse)
+    reader = _body_reader(req, iter(_gunzip(pieces) if gunzip else pieces), done)
+    return Response(
+        status, version, headers, reader, _NO_COOKIES, req._replace(requestBody=RequestBodyBS(b"")), hints,
+        ResponseClose(IO(() => done(False) ?? ())),
+    )
+
+
+_NO_COOKIES: CookieJar = CookieJar()
+
+
+def _gunzip(pieces: bytes$[]) -> bytes$[] =
+    """The pieces, decompressed, as they arrive."""
+    ((decompressor.decompress(piece) for piece in pieces) :: (decompressor.flush() for _ in range(1))) |> filter$(bool) where:
+        decompressor = _zlib.decompressobj(31)
+
+
+def _body_reader(req: Request, pieces: T.Iterator[bytes], done: bool -> None) -> BodyReader:
+    def read() -> bytes:
+        try:
+            piece = next(pieces, b"")
+        except BaseException as err:
+            done(False)
+            raise _reraised(req, err)
+        if not piece:
+            done(True)
+        return piece
+    return IO(read)
+
+
+# Redirects:
+
+def _redirected(original: Request, req: Request, res: Response[T.Any]) -> Maybe[Request] =
+    """The request that a response says to make next, if it's a redirect."""
+    code = res.responseStatus.statusCode
+    match lookup(hLocation, res.responseHeaders):
+        case Just(location) if 300 <= code < 400 = parseURIReference(
+            escapeURIString(isAllowedInURI, location.decode("latin-1"))
+        ) `bind` (ref => either(const(nothing), Just, _set_uri(req, relativeTo(ref, getUri(req))))) `bind` (next_req => (
+            Just(_for_redirect(original, req, next_req, code, res.responseCookieJar))
+        ))
+        case _ = nothing
+
+
+def _for_redirect(original: Request, req: Request, next_req: Request, code: int, jar: CookieJar) -> Request =
+    # (302 is only supposed to keep the method, but every client does this, since every server expects it)
+    with_jar._replace(
+        method=b"GET",
+        requestBody=RequestBodyBS(b""),
+        requestHeaders=[header for header in with_jar.requestHeaders if header[0] != hContentType],
+    ) if code in (302, 303) else with_jar where:
+        strips = req.shouldStripHeaderOnRedirect
+        stripped = [header for header in next_req.requestHeaders if not strips(header[0])]
+        # (going back to the first host, it gets back what the others weren't sent)
+        restored = nubBy(
+            (x, y) => x[0] == y[0],
+            [*next_req.requestHeaders, *(header for header in original.requestHeaders if strips(header[0]))],
+        )
+        keeps = req.shouldStripHeaderOnRedirectIfOnDifferentHostOnly and next_req.host == original.host
+        with_jar = next_req._replace(
+            requestHeaders=restored if keeps else stripped,
+            cookieJar=\fmap(const(jar), req.cookieJar),
+        )
+
+
+def _with_cookies(manager: Manager, req: Request) -> (Request; Response[BodyReader]):
+    """Send one request with the cookies that are for it, returning it and the response, with the ones that it set."""
+    settings = manager.settings
+    proxied = (settings.managerProxySecure if req.secure else settings.managerProxyInsecure)(req)
+    now = unIO(getCurrentTime)
+    match proxied.cookieJar:
+        case Just(jar):
+            with_cookies, used = insertCookiesIntoRequest(proxied, evictExpiredCookies(jar, now), now)
+            new_jar, res = updateCookieJar(_send(manager, with_cookies), with_cookies, unIO(getCurrentTime), used)
+            return (with_cookies, res._replace(responseCookieJar=new_jar))
+        case Nothing():
+            return (proxied, _send(manager, proxied))
+
+
+def _follow(
+    manager: Manager, original: Request, req: Request, left: int, history: (Request; Response[bytes])[]
+) -> (Request; Response[BodyReader]; (Request; Response[bytes])[]):
+    """Send a request, and follow where the response says to go next, up to so many times."""
+    modified = unIO(manager.settings.managerModifyRequest(req))
+    _sent, raw = _with_cookies(manager, modified)
+    res = unIO(manager.settings.managerModifyResponse(raw))
+    match _redirected(original, modified, res) if original.redirectCount > 0 else nothing:
+        case Nothing():
+            return (modified, res, history)
+        case Just(next_req):
+            start = unIO(brReadSome(res.responseBody, 1024))
+            unIO(responseClose(res))
+            passed = [*history, (modified, \fmap(const(start), res))]
+            if not left:
+                raise HttpExceptionRequest(original, TooManyRedirects([old for _req, old in reversed(passed)]))
+            return _follow(manager, original, next_req, left - 1, passed)
+
+
+data HistoriedResponse[B](
+    hrRedirects: (Request; Response[bytes])[],
+    hrFinalRequest: Request,
+    hrFinalResponse: Response[B],
+):
+    """
+    data HistoriedResponse body = HistoriedResponse {hrRedirects :: [(Request, Response ByteString)], ...}
+    -- a response, and each redirect on the way to it
+    """
+    __record_syntax__ = True
+
+    def __fmap__[C](self, func: B -> C) -> HistoriedResponse[C] = HistoriedResponse(
+        self.hrRedirects, self.hrFinalRequest, self.hrFinalResponse.__fmap__(func)
+    )
+
+
+def _open(req: Request, manager: Manager) -> HistoriedResponse[BodyReader]:
+    chosen = maybe(manager, ident, req.requestManagerOverride)
+    final, res, history = _follow(chosen, req, req, req.redirectCount, [])
+    try:
+        unIO(req.checkResponse(req, res))
+    except BaseException:
+        unIO(responseClose(res))
+        raise
+    return HistoriedResponse(history, final, res)
+
+
+def responseOpenHistory(req: Request, manager: Manager) -> IO[HistoriedResponse[BodyReader]] =
+    """
+    responseOpenHistory :: Request -> Manager -> IO (HistoriedResponse BodyReader)
+    """
+    IO(() => _open(req, manager))
+
+
+def withResponseHistory[A](req: Request, manager: Manager, use: HistoriedResponse[BodyReader] -> IO[A]) -> IO[A] =
+    """
+    withResponseHistory :: Request -> Manager -> (HistoriedResponse BodyReader -> IO a) -> IO a
+    """
+    bracket(responseOpenHistory(req, manager), .hrFinalResponse ..> responseClose, use)
+
+
+# Performing requests:
+
+def responseOpen(req: Request, manager: Manager) -> IO[Response[BodyReader]] =
+    """
+    responseOpen :: Request -> Manager -> IO (Response BodyReader)
+    -- which has to be given to responseClose: withResponse does that
+    """
+    IO(() => _open(req, manager).hrFinalResponse)
+
+
+def responseClose(res: Response[T.Any]) -> IO[Unit] =
+    """
+    responseClose :: Response a -> IO ()
+    """
+    res.responseClose_.runResponseClose
+
+
+def withResponse[A](req: Request, manager: Manager, use: Response[BodyReader] -> IO[A]) -> IO[A] =
+    """
+    withResponse :: Request -> Manager -> (Response BodyReader -> IO a) -> IO a
+    -- with the body to be read in pieces, and closed at the end
+    """
+    bracket(responseOpen(req, manager), responseClose, use)
+
+
+def httpLbs(req: Request, manager: Manager) -> IO[Response[bytes]] =
+    """
+    httpLbs :: Request -> Manager -> IO (Response ByteString)
+    -- with the whole body
+    """
+    withResponse(req, manager, res => \fmap(body => \fmap(const(body), res), _read_all(res.responseBody)))
+
+
+def httpNoBody(req: Request, manager: Manager) -> IO[Response[Unit]] =
+    """
+    httpNoBody :: Request -> Manager -> IO (Response ())
+    -- without reading the body
+    """
+    withResponse(req, manager, res => IO.__pure__(\fmap(const(()), res)))
+
+
+# Reading bodies:
+
+def brRead(reader: BodyReader) -> IO[bytes] =
+    """
+    brRead :: BodyReader -> IO ByteString
+    -- the next piece, or b"" at the end
+    """
+    reader
+
+
+def brConsume(reader: BodyReader) -> IO[bytes[]] =
+    """
+    brConsume :: BodyReader -> IO [ByteString]
+    -- all the pieces there are left
+    """
+    IO(() => iter(() => unIO(reader), b"") |> list)
+
+
+def _read_all(reader: BodyReader) -> IO[bytes] = \fmap(b"".join, brConsume(reader))
+
+
+def brReadSome(reader: BodyReader, size: int) -> IO[bytes] =
+    """
+    brReadSome :: BodyReader -> Int -> IO ByteString
+    -- pieces until there's this much, or there are no more. (A piece is never
+    --  cut up, so there can be more than this.)
+    """
+    IO(() => _read_some(reader, size, ()))
+
+
+def _read_some(reader: BodyReader, left: int, pieces: bytes[]) -> bytes:
+    piece = unIO(reader) if left > 0 else b""
+    return _read_some(reader, left - len(piece), (*pieces, piece)) if piece else b"".join(pieces)
+
+
+def getOriginalRequest(res: Response[T.Any]) -> Request =
+    """
+    getOriginalRequest :: Response a -> Request
+    -- the request that this is the response to, without its body
+    """
+    res.responseOriginalRequest
+
+
+# Files as bodies:
+
+def streamFile(path: str) -> IO[RequestBody] =
+    """
+    streamFile :: FilePath -> IO RequestBody
+    -- a file, that's read as it's sent
+    """
+    IO(() => RequestBodyStream(_os.path.getsize(path), _gives_file(path)))
+
+
+def _gives_file(path: str) -> GivesPopper = needs => bracket(
+    IO(() => open(path, "rb")),
+    f => IO(() => f.close() ?? ()),
+    f => needs(IO(() => f.read(65536))),
+)
+
+
+__all__ = [
+    "defaultRequest",
+    "applyBasicAuth",
+    "applyBasicProxyAuth",
+    "applyBearerAuth",
+    "urlEncodedBody",
+    "setQueryString",
+    "setQueryStringPartialEscape",
+    "getUri",
+    "parseRequest",
+    "parseRequest_",
+    "parseUrlThrow",
+    "parseUrl",
+    "requestFromURI",
+    "requestFromURI_",
+    "throwErrorStatusCodes",
+    "setRequestCheckStatus",
+    "setRequestIgnoreStatus",
+    "responseTimeoutMicro",
+    "responseTimeoutNone",
+    "responseTimeoutDefault",
+    "ProxyOverride",
+    "proxyFromRequest",
+    "noProxy",
+    "useProxy",
+    "proxyEnvironment",
+    "defaultProxy",
+    "strippedHostName",
+    "ManagerSettings",
+    "defaultManagerSettings",
+    "managerSetProxy",
+    "managerSetInsecureProxy",
+    "managerSetSecureProxy",
+    "Manager",
+    "newManager",
+    "closeManager",
+    "withManager",
+    "HistoriedResponse",
+    "responseOpenHistory",
+    "withResponseHistory",
+    "responseOpen",
+    "responseClose",
+    "withResponse",
+    "httpLbs",
+    "httpNoBody",
+    "brRead",
+    "brConsume",
+    "brReadSome",
+    "getOriginalRequest",
+    "streamFile",
+    "BodyReader",
+    "ConnectionClosed",
+    "ConnectionFailure",
+    "ConnectionTimeout",
+    "Cookie",
+    "CookieJar",
+    "GivesPopper",
+    "HttpException",
+    "HttpExceptionContent",
+    "HttpExceptionRequest",
+    "HttpZlibException",
+    "IncompleteHeaders",
+    "InternalException",
+    "InvalidChunkHeaders",
+    "InvalidHeader",
+    "InvalidRequestHeader",
+    "InvalidStatusLine",
+    "InvalidUrlException",
+    "NeedsPopper",
+    "NoResponseDataReceived",
+    "OverlongHeaders",
+    "Popper",
+    "Proxy",
+    "ProxyConnectException",
+    "Request",
+    "RequestBody",
+    "RequestBodyBS",
+    "RequestBodyBuilder",
+    "RequestBodyIO",
+    "RequestBodyLBS",
+    "RequestBodyStream",
+    "RequestBodyStreamChunked",
+    "Response",
+    "ResponseBodyTooShort",
+    "ResponseTimeout",
+    "ResponseTimeoutDefault",
+    "ResponseTimeoutException",
+    "ResponseTimeoutMicro",
+    "ResponseTimeoutNone",
+    "StatusCodeException",
+    "TlsNotSupported",
+    "TooManyHeaderFields",
+    "TooManyRedirects",
+    "WrongRequestBodyStreamSize",
+    "alwaysDecompress",
+    "browserDecompress",
+    "equalCookie",
+    "equivCookie",
+]

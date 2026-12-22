@@ -1,0 +1,117 @@
+"""
+Network.HTTP.Conduit (from the http-conduit package): Network.HTTP.Client,
+with bodies that are conduits.
+
+    # saving something without having all of it in memory
+    runResourceT(http(parseRequest_("https://example.com/big"), manager) `bind` (res => (
+        runConduit(res.responseBody .| sinkFile("big"))
+    )))
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind, liftIO, \fmap
+from prelude.base.io import IO
+from prelude.base.types import maybe
+from prelude.Control.Monad.Trans.Resource import (
+    InternalState,
+    allocate,
+    runInternalState,
+    runResourceT,
+    withInternalState,
+)
+from prelude.Data.Conduit import Source, sealConduitT, unconsM
+from prelude.Data.Conduit.Combinators import repeatWhileM
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+from prelude.Network.HTTP.Client import *  # type: ignore  # NOQA (re-exported)
+from prelude.Network.HTTP.Client import BodyReader, GivesPopper, Manager, Request, RequestBodyStream, RequestBodyStreamChunked, brRead, httpLbs, parseUrlThrow, responseClose, responseOpen, withManager
+from prelude.Network.HTTP.Client.Cookies import createCookieJar, destroyCookieJar  # NOQA (re-exported)
+from prelude.Network.HTTP.Client.TLS import mkManagerSettings, tlsManagerSettings  # NOQA (re-exported)
+import prelude.Network.HTTP.Client as _Client
+from prelude.Network.HTTP.Client.Types import RequestBody as _RequestBody
+
+
+def bodyReaderSource(reader: BodyReader) -> Source[bytes] =
+    """
+    bodyReaderSource :: MonadIO m => BodyReader -> ConduitT i ByteString m ()
+    """
+    repeatWhileM(liftIO(brRead(reader)), bool)
+
+
+def http(req: Request, manager: Manager) -> T.Any =
+    """
+    http :: MonadResource m => Request -> Manager -> m (Response (ConduitT i ByteString m ()))
+    -- the response is closed at the end of the ResourceT
+    """
+    \fmap((def ((_, res)) => \fmap(bodyReaderSource, res)), allocate(responseOpen(req, manager), responseClose))
+
+
+def simpleHttp(url: str) -> IO[bytes] =
+    """
+    simpleHttp :: MonadIO m => String -> m ByteString
+    -- throws an HttpExceptionRequest unless the status is one of success
+    """
+    withManager(tlsManagerSettings, manager => (
+        asTypeOf(parseUrlThrow(url), _an_io) `bind` (req => \fmap(.responseBody, httpLbs(req, manager)))
+    ))
+
+
+_an_io: IO[T.Any] = IO.__pure__(())
+
+
+# Conduits as the bodies of requests:
+
+def _gives_source(source: Source[bytes]) -> GivesPopper =
+    """Runs the source a piece at a time, as the request asks for more."""
+    needs => runResourceT(withInternalState(state => (
+        newIORef(sealConduitT(source)) `bind` (ref => needs(_pop_source(state, ref)))
+    )))
+
+
+def _pop_source(state: InternalState, ref: T.Any) -> Popper =
+    readIORef(ref) `bind` (sealed => (
+        runInternalState(unconsM(sealed), state) `bind` maybe$(IO.__pure__(b""), _popped$(state, ref))
+    ))
+
+
+case def _popped:
+    """The piece that came next, once what's after it is put back."""
+    type(state: InternalState, ref: T.Any, found: (bytes; T.Any)) -> Popper
+    # (an empty piece would be the end)
+    case(state, ref, (piece, rest)) =
+        writeIORef(ref, rest) `bind` ((_) => IO.__pure__(piece) if piece else _pop_source(state, ref))
+
+
+def requestBodySource(size: int, source: Source[bytes]) -> _RequestBody =
+    """
+    requestBodySource :: Int64 -> ConduitT () ByteString (ResourceT IO) () -> RequestBody
+    -- given how long it is
+    """
+    RequestBodyStream(size, _gives_source(source))
+
+
+def requestBodySourceChunked(source: Source[bytes]) -> _RequestBody =
+    """
+    requestBodySourceChunked :: ConduitT () ByteString (ResourceT IO) () -> RequestBody
+    """
+    RequestBodyStreamChunked(_gives_source(source))
+
+
+requestBodySourceIO = requestBodySource
+requestBodySourceChunkedIO = requestBodySourceChunked
+
+
+__all__ = [
+    "bodyReaderSource",
+    "http",
+    "simpleHttp",
+    "requestBodySource",
+    "requestBodySourceChunked",
+    "requestBodySourceIO",
+    "requestBodySourceChunkedIO",
+    "createCookieJar",
+    "destroyCookieJar",
+    "mkManagerSettings",
+    "tlsManagerSettings",
+    *_Client.__all__,
+]

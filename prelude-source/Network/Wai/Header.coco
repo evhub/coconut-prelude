@@ -1,0 +1,48 @@
+"""Network.Wai.Header (from the wai-extra package): reading and changing headers."""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import Header, _header_name, hContentLength
+
+
+def contentLength(headers: Header[]) -> Maybe[int] =
+    """
+    contentLength :: [(HeaderName, ByteString)] -> Maybe Integer
+    """
+    match lookup(hContentLength, headers):
+        case Just(size) if size.strip().isdigit() = Just(int(size))
+        case _ = nothing
+
+
+def replaceHeader(name: T.Any, value: bytes, headers: Header[]) -> Header[] =
+    """
+    replaceHeader :: HeaderName -> ByteString -> [Header] -> [Header]
+    """
+    [(wanted, value), *(header for header in headers if header[0] != wanted)] where:
+        wanted = _header_name(name)
+
+
+def parseQValueList(s: bytes) -> (bytes; Maybe[int])[] =
+    """
+    parseQValueList :: ByteString -> [(ByteString, Maybe Int)]
+    -- a header like Accept-Encoding: its values with how much each is wanted,
+    --  out of 1000, or Nothing if it doesn't say so properly
+    """
+    [_parse_q_value(piece.partition(b";")) for piece in s.split(b",") if piece.strip()]
+
+
+def _parse_q_value(parts: (bytes; bytes; bytes)) -> (bytes; Maybe[int]):
+    value, semicolon, quality = parts
+    digits = quality.strip().removeprefix(b"q=")
+    whole, _dot, decimals = digits.partition(b".")
+    is_quality = quality.strip().startswith(b"q=") and whole in (b"0", b"1") and len(decimals) <= 3 and (decimals or b"0").isdigit()
+    return (value.strip(), Just(1000) if not semicolon else Just(int(whole + decimals.ljust(3, b"0"))) if is_quality else nothing)
+
+
+__all__ = [
+    "contentLength",
+    "replaceHeader",
+    "parseQValueList",
+]

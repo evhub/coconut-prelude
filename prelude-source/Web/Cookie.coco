@@ -1,0 +1,229 @@
+"""
+Web.Cookie (the cookie package): reading and writing the Cookie and Set-Cookie
+headers of HTTP.
+
+    parseCookies(b"a=1; b=2") == [(b"a", b"1"), (b"b", b"2")]
+
+    session = defaultSetCookie._replace(setCookieName=b"id", setCookieValue=b"42", setCookieHttpOnly=True)
+    renderSetCookieBS(session) == b"id=42; HttpOnly"
+    parseSetCookie(b"id=42; HttpOnly") == session
+"""
+
+import re
+
+from prelude.base.classes import asTypeOf, bind, \fmap
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.Data.List import lookup
+from prelude.Data.Maybe import isJust
+from prelude.Data.Time.Calendar import fromGregorian, toGregorian
+from prelude.Data.Time.Clock import DiffTime, UTCTime, secondsToDiffTime
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime, parseTimeM
+
+
+#: type Cookies = [(ByteString, ByteString)]
+type Cookies = (bytes; bytes)[]
+#: type CookiesText = [(Text, Text)]
+type CookiesText = (str; str)[]
+
+
+# Cookie:
+
+def _split_pair(s: bytes) -> (bytes; bytes) =
+    """The name (after any spaces) and value of name=value, or of a name alone."""
+    (name.lstrip(b" "), value) where:
+        name, _equals, value = s.partition(b"=")
+
+
+def _unquoted(s: bytes) -> bytes = s[1:-1] if len(s) >= 2 and s[:1] == b'"' == s[-1:] else s
+
+
+def _without_last(s: bytes) -> bytes = s[:-1] if s.endswith(b";") else s
+
+
+def parseCookies(header: bytes) -> Cookies =
+    """
+    parseCookies :: ByteString -> Cookies
+    -- from the value of a Cookie header
+    """
+    [(name, _unquoted(value)) for name, value in map(_split_pair, _without_last(header).split(b";"))] if header else []
+
+
+def parseCookiesText(header: bytes) -> CookiesText =
+    """
+    parseCookiesText :: ByteString -> CookiesText
+    """
+    [(name.decode("utf-8", "replace"), value.decode("utf-8", "replace")) for name, value in parseCookies(header)]
+
+
+def renderCookiesBS(cookies: Cookies) -> bytes =
+    """
+    renderCookiesBS :: Cookies -> ByteString
+    """
+    b";".join(name + b"=" + value for name, value in cookies)
+
+
+def renderCookies(cookies: Cookies) -> Builder =
+    """
+    renderCookies :: Cookies -> Builder
+    """
+    cookies |> renderCookiesBS |> byteString
+
+
+def renderCookiesText(cookies: CookiesText) -> Builder =
+    """
+    renderCookiesText :: CookiesText -> Builder
+    """
+    renderCookies([(name.encode(), value.encode()) for name, value in cookies])
+
+
+# Set-Cookie:
+
+union SameSiteOption:
+    """
+    data SameSiteOption = Lax | Strict | None
+    -- exported, as in Haskell, only as sameSiteLax, sameSiteStrict, and
+    --  sameSiteNone
+    """
+    data Lax()
+    data Strict()
+    data NoRestriction()
+
+
+sameSiteLax: SameSiteOption = Lax()
+sameSiteStrict: SameSiteOption = Strict()
+sameSiteNone: SameSiteOption = NoRestriction()
+
+_SAME_SITE: frozendict[bytes, SameSiteOption] = frozendict({
+    b"Lax": sameSiteLax,
+    b"Strict": sameSiteStrict,
+    b"None": sameSiteNone,
+})
+
+
+data SetCookie(
+    setCookieName: bytes = b"name",
+    setCookieValue: bytes = b"value",
+    setCookiePath: Maybe[bytes] = nothing,
+    setCookieExpires: Maybe[UTCTime] = nothing,
+    setCookieMaxAge: Maybe[DiffTime] = nothing,
+    setCookieDomain: Maybe[bytes] = nothing,
+    setCookieHttpOnly: bool = False,
+    setCookieSecure: bool = False,
+    setCookieSameSite: Maybe[SameSiteOption] = nothing,
+):
+    """
+    data SetCookie = SetCookie {setCookieName :: ByteString, setCookieValue :: ByteString, ...}
+    -- a cookie for a client to keep: until setCookieExpires, or for
+    --  setCookieMaxAge, or else until the browser's closed
+    """
+    __record_syntax__ = True
+
+
+#: defaultSetCookie :: SetCookie
+#: -- (also what SetCookie() makes)
+defaultSetCookie: SetCookie = SetCookie()
+
+#: expiresFormat :: String
+expiresFormat: str = "%a, %d-%b-%Y %X GMT"
+
+
+def formatCookieExpires(t: UTCTime) -> bytes =
+    """
+    formatCookieExpires :: UTCTime -> ByteString
+    """
+    formatTime(defaultTimeLocale, expiresFormat, t).encode()
+
+
+def _full_year(t: UTCTime) -> UTCTime =
+    """The time, whose year might only have had two digits."""
+    UTCTime(fromGregorian(year + century, month, day), t.utctDayTime) where:
+        year, month, day = toGregorian(t.utctDay)
+        century = 1900 if 70 <= year <= 99 else 2000 if 0 <= year <= 69 else 0
+
+
+def parseCookieExpires(s: bytes) -> Maybe[UTCTime] =
+    """
+    parseCookieExpires :: ByteString -> Maybe UTCTime
+    -- with spaces or dashes in the date, as servers send both
+    """
+    \fmap(_full_year, parsed) where:
+        dashed = re.sub(r"(\d+) (\w+) (\d+)", r"\1-\2-\3", s.decode("latin-1"), count=1)
+        parsed: Maybe[UTCTime] = asTypeOf(parseTimeM(UTCTime, True, defaultTimeLocale, expiresFormat, dashed), nothing)
+
+
+def _parse_max_age(s: bytes) -> Maybe[DiffTime] = Just(secondsToDiffTime(int(s))) if s.isdigit() else nothing
+
+
+def renderSetCookieBS(cookie: SetCookie) -> bytes =
+    """
+    renderSetCookieBS :: SetCookie -> ByteString
+    -- the value of a Set-Cookie header
+    """
+    b"".join((
+        cookie.setCookieName, b"=", cookie.setCookieValue,
+        maybe(b"", (b"; Path="+.), cookie.setCookiePath),
+        maybe(b"", formatCookieExpires ..> (b"; Expires="+.), cookie.setCookieExpires),
+        maybe(b"", t => b"; Max-Age=%d" % int(t.seconds() // 1), cookie.setCookieMaxAge),
+        maybe(b"", (b"; Domain="+.), cookie.setCookieDomain),
+        b"; HttpOnly" if cookie.setCookieHttpOnly else b"",
+        b"; Secure" if cookie.setCookieSecure else b"",
+        maybe(b"", option => b"; SameSite=" + _same_site_name(option), cookie.setCookieSameSite),
+    ))
+
+
+case def _same_site_name:
+    type(option: SameSiteOption) -> bytes
+    case(Lax()) = b"Lax"
+    case(Strict()) = b"Strict"
+    case(NoRestriction()) = b"None"
+
+
+def renderSetCookie(cookie: SetCookie) -> Builder =
+    """
+    renderSetCookie :: SetCookie -> Builder
+    """
+    cookie |> renderSetCookieBS |> byteString
+
+
+def parseSetCookie(header: bytes) -> SetCookie =
+    """
+    parseSetCookie :: ByteString -> SetCookie
+    -- leaving out whatever isn't understood
+    """
+    SetCookie(
+        setCookieName=name,
+        setCookieValue=_unquoted(value),
+        setCookiePath=lookup(b"path", flags),
+        setCookieExpires=lookup(b"expires", flags) `bind` parseCookieExpires,
+        setCookieMaxAge=lookup(b"max-age", flags) `bind` _parse_max_age,
+        setCookieDomain=lookup(b"domain", flags),
+        setCookieHttpOnly=lookup(b"httponly", flags) |> isJust,
+        setCookieSecure=lookup(b"secure", flags) |> isJust,
+        setCookieSameSite=lookup(b"samesite", flags) `bind` (option => lookup(option, list(_SAME_SITE.items()))),
+    ) where:
+        (name, value), *pairs = header.split(b";") |> map$(_split_pair) |> list
+        flags = [(flag.lower(), setting) for flag, setting in pairs]
+
+
+__all__ = [
+    "Cookies",
+    "CookiesText",
+    "parseCookies",
+    "parseCookiesText",
+    "renderCookiesBS",
+    "renderCookies",
+    "renderCookiesText",
+    "SameSiteOption",
+    "sameSiteLax",
+    "sameSiteStrict",
+    "sameSiteNone",
+    "SetCookie",
+    "defaultSetCookie",
+    "expiresFormat",
+    "formatCookieExpires",
+    "parseCookieExpires",
+    "renderSetCookieBS",
+    "renderSetCookie",
+    "parseSetCookie",
+]

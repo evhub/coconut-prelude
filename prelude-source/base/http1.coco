@@ -1,0 +1,288 @@
+"""
+The parts of HTTP/1.1 that Network.HTTP.Client and Network.Wai.Handler.Warp
+have in common: sockets whose waits can be interrupted by throwTo, reading
+headers, and the ways of saying where a body ends. All of this is plain
+Python functions, for the IO actions of those modules to call.
+"""
+
+import io as _io
+import re
+import select as _select
+import socket as _socket
+import ssl as _ssl
+import time as _time
+import typing as T
+
+from prelude.base.masking import _interruptible_point
+from prelude.Data.CaseInsensitive import CI, mk
+
+
+_CHUNK = 65536
+
+#: the longest line, and the most headers, to read
+_MAX_LINE = 65536
+_MAX_HEADERS = 256
+
+
+class HttpError(Exception):
+    """What the other side sent isn't HTTP; the client and the server turn these into their own exceptions."""
+
+
+class ClosedEarly(HttpError):
+    """The connection was closed before anything was sent."""
+
+
+class IncompleteHead(HttpError):
+    """The connection was closed in the middle of the headers."""
+
+
+class LineTooLong(HttpError):
+    """A line of the headers is longer than _MAX_LINE."""
+
+
+class TooManyHeaders(HttpError):
+    """There are more than _MAX_HEADERS of them."""
+
+
+class BadHeader(HttpError):
+    """A line of the headers (the exception's argument) isn't one."""
+
+
+class BadChunk(HttpError):
+    """A chunked body isn't in chunks."""
+
+
+class BodyTooShort(HttpError):
+    """The body ended early: the arguments are how long it should be, and how long it was."""
+
+
+# Sockets:
+
+def _is_ready(sock: T.Any, writing: bool, seconds: float) -> bool:
+    if _select `hasattr` "poll":
+        # (which, unlike select, works for any number of files)
+        poll = _select.poll()
+        poll.register(sock, _select.POLLOUT if writing else _select.POLLIN)
+        return bool(poll.poll(seconds * 1000))
+    return any(_select.select([] if writing else [sock], [sock] if writing else [], [], seconds))
+
+
+def wait_for(sock: T.Any, writing: bool, deadline: float?) -> None:
+    """Wait until sock can be read from or written to; interruptible, as every blocking operation should be."""
+    while not _is_ready(sock, writing, 0.05):
+        _interruptible_point()
+        if deadline is not None and _time.monotonic() > deadline:
+            raise TimeoutError("timed out")
+
+
+class _Incoming(_io.RawIOBase):
+    """What a connection's peer sends, for a BufferedReader to read."""
+
+    def __init__(self, connection: Connection) -> None:
+        self._connection = connection  # NOQA (what it reads from)
+        self._received = 0  # NOQA (how much it's read)
+
+    def readable(self) -> bool = True
+
+    def tell(self) -> int = self._received
+
+    def readinto(self, buffer: T.Any) -> int:
+        size = self._connection.receive_into(buffer)
+        self._received += size  # NOQA (how much it's read)
+        return size
+
+
+class Connection:
+    """
+    A socket, used without blocking, so that the thread that uses it can
+    always be interrupted. The deadline (in terms of time.monotonic), if
+    there's one, is for whatever's being waited for.
+    """
+    __slots__ = ("sock", "reader", "deadline")
+
+    def __init__(self, sock: T.Any) -> None:
+        sock.setblocking(False)
+        self.sock = sock  # NOQA (a connection's state)
+        self.reader = _io.BufferedReader(_Incoming(self), _CHUNK)  # NOQA (a connection's state)
+        self.deadline: float? = None  # NOQA (a connection's state)
+
+    def set_timeout(self, seconds: float?) -> None:
+        self.deadline = None if seconds is None else _time.monotonic() + seconds  # NOQA (a connection's state)
+
+    def _once_ready[A](self, writing: bool, operation: () -> A) -> A:
+        """What the operation gives, waiting for the socket and trying again until it doesn't have to."""
+        while True:
+            try:
+                return operation()
+            except BlockingIOError:
+                wait_for(self.sock, writing, self.deadline)
+            # (with TLS, which way it has to wait can be the opposite of what it's doing)
+            except _ssl.SSLWantReadError:
+                wait_for(self.sock, False, self.deadline)
+            except _ssl.SSLWantWriteError:
+                wait_for(self.sock, True, self.deadline)
+
+    def receive_into(self, buffer: T.Any) -> int = self._once_ready(False, () => self.sock.recv_into(buffer))
+
+    def _send_some(self, data: memoryview) -> int = self._once_ready(True, () => self.sock.send(data[:_CHUNK]))
+
+    def handshake(self) -> None = self._once_ready(False, self.sock.do_handshake)
+
+    def _send_from(self, data: memoryview) -> None = self._send_from(data[self._send_some(data):]) if data else None
+
+    def send(self, data: bytes) -> None = self._send_from(memoryview(data))
+
+    def is_stale(self) -> bool =
+        """Whether an idle connection was closed by the other side, which is something to read, as is anything unexpected."""
+        self.reader.raw.tell() > self.reader.tell() or _is_ready(self.sock, False, 0)
+
+    def close(self) -> None:
+        try:
+            # (which tells the other side at once, even if something else still has the socket)
+            self.sock.shutdown(_socket.SHUT_RDWR)
+        except (OSError, ValueError):
+            pass
+        self.sock.close()
+
+    def finish(self) -> None:
+        """
+        Close it once the other side has read everything that's been sent,
+        or in a second. (Closing a socket that has something left to read
+        makes the other side lose what it hasn't read yet.)
+        """
+        try:
+            self.sock.shutdown(_socket.SHUT_WR)
+            self.set_timeout(1)
+            until_closed(self) |> .$[:64] |> consume
+        except (OSError, ValueError):
+            pass
+        self.close()
+
+
+def connect_tcp(host: str, port: int, seconds: float?) -> T.Any:
+    """A socket that's connected, without waiting for more to send before sending small pieces."""
+    sock = _socket.create_connection((host, port), seconds)
+    sock.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)
+    return sock
+
+
+# Headers:
+
+type Headers = (CI[bytes]; bytes)[]
+
+_NAME = re.compile(rb"[!#$%&'*+\-.^_`|~0-9A-Za-z]+")
+_BAD_IN_VALUE = re.compile(rb"[\r\n\0]")
+
+
+def read_line(connection: Connection) -> bytes:
+    """The next line, without its end; b"" is an empty line, and it's an error if there are no more."""
+    line = connection.reader.readline(_MAX_LINE + 1)
+    if not line:
+        raise ClosedEarly()
+    if not line.endswith(b"\n"):
+        raise LineTooLong() if len(line) > _MAX_LINE else IncompleteHead()
+    return line[:-2] if line.endswith(b"\r\n") else line[:-1]
+
+
+def _parse_header(line: bytes) -> (CI[bytes]; bytes):
+    name, colon, value = line.partition(b":")
+    # (a space before the colon, or before the name, isn't allowed, and some servers would read it differently)
+    if not colon or not _NAME.fullmatch(name) or _BAD_IN_VALUE.search(value):
+        raise BadHeader(line)
+    return (mk(name), value.strip(b" \t"))
+
+
+def read_headers(connection: Connection) -> Headers:
+    """The headers, up to the empty line after them."""
+    try:
+        lines = iter(() => read_line(connection), b"") |> .$[:_MAX_HEADERS + 1] |> list
+    except ClosedEarly:
+        raise IncompleteHead() from None
+    if len(lines) > _MAX_HEADERS:
+        raise TooManyHeaders()
+    return [_parse_header(line) for line in lines]
+
+
+def render_headers(headers: Headers) -> bytes:
+    """The headers as they're sent, with the empty line after them."""
+    return b"".join(_render_header(name.original, value) for name, value in headers) + b"\r\n"
+
+
+def _render_header(name: bytes, value: bytes) -> bytes:
+    if not _NAME.fullmatch(name) or _BAD_IN_VALUE.search(value):
+        # (such as a line break, which would let whoever wrote the value add headers of their own)
+        raise BadHeader(name + b": " + value)
+    return name + b": " + value + b"\r\n"
+
+
+def header_values(name: bytes, headers: Headers) -> bytes[] =
+    """Each value of a header."""
+    [value for other, value in headers if other == wanted] where:
+        wanted = mk(name)
+
+
+def header_tokens(name: bytes, headers: Headers) -> bytes[] =
+    """The parts, in lower case, of a header that's a list, such as Connection."""
+    [token.strip().lower() for value in header_values(name, headers) for token in value.split(b",") if token.strip()]
+
+
+def content_length(headers: Headers) -> int?:
+    """The Content-Length, if there's one."""
+    lengths = frozenset(header_tokens(b"content-length", headers))
+    if not lengths:
+        return None
+    if len(lengths) > 1 or not all(length.isdigit() for length in lengths):
+        raise BadHeader(b"Content-Length: " + b", ".join(sorted(lengths)))
+    return int(max(lengths))
+
+
+def is_chunked(headers: Headers) -> bool = header_tokens(b"transfer-encoding", headers)[-1:] == [b"chunked"]
+
+
+# Bodies, each an iterator over its pieces:
+
+def with_length(connection: Connection, size: int) -> bytes$[] =
+    """A body that's size long."""
+    unfold(step, size) where:
+        def step(left: int) -> (bytes; int)?:
+            if not left:
+                return None
+            piece = connection.reader.read1(min(left, _CHUNK))
+            if not piece:
+                raise BodyTooShort(size, size - left)
+            return (piece, left - len(piece))
+
+
+def _chunk_size(connection: Connection) -> int:
+    try:
+        size = read_line(connection).partition(b";")[0].strip()
+    except HttpError:
+        raise BadChunk() from None
+    if not re.fullmatch(rb"[0-9A-Fa-f]{1,16}", size):
+        raise BadChunk()
+    return int(size, 16)
+
+
+def _next_chunk(connection: Connection, left: int) -> (bytes; int)?:
+    """Some of the chunk that has this much left (or of the next one, if that's nothing), and how much is left then."""
+    size = left or _chunk_size(connection)
+    if not size:
+        # (the last chunk, with any more headers after it)
+        read_headers(connection)
+        return None
+    piece = connection.reader.read1(min(size, _CHUNK))
+    if not piece or len(piece) == size and connection.reader.read(2) != b"\r\n":
+        raise BadChunk()
+    return (piece, size - len(piece))
+
+
+def in_chunks(connection: Connection) -> bytes$[] = unfold(_next_chunk$(connection), 0)
+
+
+def until_closed(connection: Connection) -> bytes$[] = iter(() => connection.reader.read1(_CHUNK), b"")
+
+
+def as_chunk(piece: bytes) -> bytes = b"%x\r\n%b\r\n" % (len(piece), piece) if piece else b""
+
+
+LAST_CHUNK: bytes = b"0\r\n\r\n"

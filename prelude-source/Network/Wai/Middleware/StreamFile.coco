@@ -1,0 +1,28 @@
+"""Network.Wai.Middleware.StreamFile (from the wai-extra package)."""
+
+import os as _os
+
+from prelude.base.types import Nothing
+from prelude.Network.HTTP.Types.Header import hContentLength
+from prelude.Network.Wai import Middleware, Response, ResponseFile, modifyResponse, responseToStream, responseStream
+
+
+case def _streamed:
+    """A file as a stream, with its length."""
+    type(res: Response) -> Response
+    case(ResponseFile(status, headers, path, Nothing()) as res) =
+        responseStream(status, [(hContentLength, b"%d" % size), *headers], (write, flush) => (
+            responseToStream(res)[2](body => body(write, flush))
+        )) where:
+            size = _os.path.getsize(path)
+    case(res) = res
+
+
+#: streamFile :: Middleware
+#: -- turns responses that are files into streams, for other middleware
+streamFile: Middleware = modifyResponse(_streamed)
+
+
+__all__ = [
+    "streamFile",
+]

@@ -1,0 +1,109 @@
+"""
+Network.Wai.Middleware.RequestSizeLimit (from the wai-extra package): turning
+away requests that are too big.
+
+    requestSizeLimitMiddleware(defaultRequestSizeLimitSettings)     # 2 MB
+"""
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Control.Exception import catch
+from prelude.Network.HTTP.Types.Status import requestEntityTooLarge413
+from prelude.Network.Wai import (
+    Application,
+    ChunkedBody,
+    KnownLength,
+    Middleware,
+    Request,
+    RequestBodyLength,
+    Response,
+    ResponseReceived,
+    responseLBS,
+)
+from prelude.Network.Wai.Request import RequestSizeException, requestSizeCheck
+
+
+data RequestSizeLimitSettings(
+    maxLengthForRequest: Request -> IO[Maybe[int]],
+    onLengthExceeded: int -> Middleware,
+):
+    """
+    data RequestSizeLimitSettings
+    """
+
+
+case def _described:
+    type(size: RequestBodyLength) -> bytes
+    case(KnownLength(n)) = b"%d bytes." % n
+    case(ChunkedBody()) = b"split into chunks, whose total size is unknown, but exceeded the limit."
+
+
+def _too_large(limit: int, size: RequestBodyLength) -> Response =
+    responseLBS(requestEntityTooLarge413, [("Content-Type", "text/plain")], (
+        b"Request body too large to be processed. The maximum size is %d bytes; your request body was " % limit
+        + _described(size)
+    ))
+
+
+#: defaultRequestSizeLimitSettings :: RequestSizeLimitSettings
+#: -- 2 MB
+defaultRequestSizeLimitSettings: RequestSizeLimitSettings = RequestSizeLimitSettings(
+    const(IO.__pure__(Just(2 * 1024 * 1024))),
+    limit => (_app) => (req, respond) => respond(_too_large(limit, req.requestBodyLength)),
+)
+
+
+def setMaxLengthForRequest(func: Request -> IO[Maybe[int]], settings: RequestSizeLimitSettings) -> RequestSizeLimitSettings =
+    """
+    setMaxLengthForRequest :: (Request -> IO (Maybe Word64)) -> RequestSizeLimitSettings -> RequestSizeLimitSettings
+    """
+    settings._replace(maxLengthForRequest=func)
+
+
+def setOnLengthExceeded(func: int -> Middleware, settings: RequestSizeLimitSettings) -> RequestSizeLimitSettings =
+    """
+    setOnLengthExceeded :: (Word64 -> Middleware) -> RequestSizeLimitSettings -> RequestSizeLimitSettings
+    """
+    settings._replace(onLengthExceeded=func)
+
+
+def requestSizeLimitMiddleware(settings: RequestSizeLimitSettings) -> Middleware =
+    """
+    requestSizeLimitMiddleware :: RequestSizeLimitSettings -> Middleware
+    -- if a body turns out to be too big as it's read, reading it throws
+    """
+    app => (req, respond) => settings.maxLengthForRequest(req) `bind` _limited$(settings, app, req, respond)
+
+
+case def _limited:
+    type(
+        settings: RequestSizeLimitSettings,
+        app: Application,
+        req: Request,
+        respond: Response -> IO[ResponseReceived],
+        limit: Maybe[int],
+    ) -> IO[ResponseReceived]
+    case(_, app, req, respond, Nothing()) = app(req, respond)
+    # (one that says that it's too big is turned away before anything's read)
+    case(settings, app, req, respond, Just(limit) if _is_over(req, limit)) =
+        settings.onLengthExceeded(limit)(app)(req, respond)
+    case(settings, app, req, respond, Just(limit)) = catch(
+        requestSizeCheck(limit, req) `bind` (checked => app(checked, respond)),
+        (def (_exc: RequestSizeException) => settings.onLengthExceeded(limit)(app)(req, respond)),
+    )
+
+
+def _is_over(req: Request, limit: int) -> bool =
+    match req.requestBodyLength:
+        case KnownLength(size) = size > limit
+        case _ = False
+
+
+__all__ = [
+    "RequestSizeLimitSettings",
+    "defaultRequestSizeLimitSettings",
+    "setMaxLengthForRequest",
+    "setOnLengthExceeded",
+    "requestSizeLimitMiddleware",
+]

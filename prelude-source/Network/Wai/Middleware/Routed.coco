@@ -1,0 +1,26 @@
+"""Network.Wai.Middleware.Routed (from the wai-extra package)."""
+
+from prelude.base.types import Just
+from prelude.Network.Wai import Middleware, ifRequest
+
+
+def routedMiddleware(check: str[] -> bool, middleware: Middleware) -> Middleware =
+    """
+    routedMiddleware :: ([Text] -> Bool) -> Middleware -> Middleware
+    -- only for some paths
+    """
+    ifRequest(req => check(req.pathInfo), middleware)
+
+
+def hostedMiddleware(domain: bytes, middleware: Middleware) -> Middleware =
+    """
+    hostedMiddleware :: ByteString -> Middleware -> Middleware
+    -- only for one domain
+    """
+    ifRequest(req => req.requestHeaderHost == Just(domain), middleware)
+
+
+__all__ = [
+    "routedMiddleware",
+    "hostedMiddleware",
+]

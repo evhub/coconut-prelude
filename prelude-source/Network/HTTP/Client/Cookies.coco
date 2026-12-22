@@ -1,0 +1,272 @@
+"""
+Network.HTTP.Client.Cookies: keeping the cookies that servers set, and sending
+them back, as RFC 6265 says to. Network.HTTP.Client does this by itself for a
+request whose cookieJar isn't nothing.
+
+Here, a "public suffix" (a domain that a cookie can't be for, since it's
+shared, such as com or co.uk) is recognized by its form, without the list of
+them that browsers and Haskell's http-client have. So this knows about co.uk,
+but not github.io.
+"""
+
+import ipaddress as _ipaddress
+import re
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Just, Maybe, Nothing, Ordering, gt, lt, maybe, nothing
+from prelude.Data.CaseInsensitive import foldCase
+from prelude.Data.Maybe import isJust
+from prelude.Data.Time.Calendar import addDays
+from prelude.Data.Time.Clock import DiffTime, UTCTime, addUTCTime, secondsToDiffTime
+from prelude.Network.HTTP.Client.Types import Cookie, CookieJar, Request, Response, equivCookie
+from prelude.Network.HTTP.Types.Header import hCookie, hSetCookie
+from prelude.Web.Cookie import SetCookie, parseSetCookie, renderCookiesBS
+
+
+# Jars:
+
+def createCookieJar(cookies: Cookie[]) -> CookieJar =
+    """
+    createCookieJar :: [Cookie] -> CookieJar
+    """
+    CookieJar(cookies)
+
+
+def destroyCookieJar(jar: CookieJar) -> Cookie[] =
+    """
+    destroyCookieJar :: CookieJar -> [Cookie]
+    """
+    jar.expose
+
+
+def compareCookies(x: Cookie, y: Cookie) -> Ordering =
+    """
+    compareCookies :: Cookie -> Cookie -> Ordering
+    -- the order to send them in: longer paths first, and then older cookies
+    """
+    lt if _sending_order(x) <= _sending_order(y) else gt
+
+
+def _sending_order(cookie: Cookie) -> (int; UTCTime) = (-len(cookie.cookie_path), cookie.cookie_creation_time)
+
+
+def insertIntoCookieJar(cookie: Cookie, jar: CookieJar) -> CookieJar =
+    """
+    insertIntoCookieJar :: Cookie -> CookieJar -> CookieJar
+    -- without looking for one that it replaces
+    """
+    CookieJar([cookie, *jar.expose])
+
+
+def removeExistingCookieFromCookieJar(cookie: Cookie, jar: CookieJar) -> (Maybe[Cookie]; CookieJar) =
+    """
+    removeExistingCookieFromCookieJar :: Cookie -> CookieJar -> (Maybe Cookie, CookieJar)
+    -- the one that's equivCookie, if there is one, and the rest
+    """
+    (Just(found[0]) if found else nothing, CookieJar([other for other in jar.expose if not other `equivCookie` cookie])) where:
+        found = [other for other in jar.expose if other `equivCookie` cookie]
+
+
+def evictExpiredCookies(jar: CookieJar, now: UTCTime) -> CookieJar =
+    """
+    evictExpiredCookies :: CookieJar -> UTCTime -> CookieJar
+    """
+    CookieJar([cookie for cookie in jar.expose if cookie.cookie_expiry_time >= now])
+
+
+# What cookies are for:
+
+def isIpAddress(host: bytes) -> bool =
+    """
+    isIpAddress :: ByteString -> Bool
+    -- an IPv4 one
+    """
+    len(parts) == 4 and all(part.isdigit() and int(part) < 256 for part in parts) where:
+        parts = host.split(b".")
+
+
+def domainMatches(host: bytes, domain: bytes) -> bool =
+    """
+    domainMatches :: ByteString -> ByteString -> Bool
+    -- whether host is the cookie's domain, or in it
+    """
+    folded_host == folded_domain or (
+        folded_host.endswith(b"." + folded_domain) and not isIpAddress(host)
+    ) where:
+        folded_host, folded_domain = foldCase(host), foldCase(domain)
+
+
+def pathMatches(path: bytes, cookie_path: bytes) -> bool =
+    """
+    pathMatches :: ByteString -> ByteString -> Bool
+    -- whether path is the cookie's, or below it
+    """
+    whole == cookie_path or whole.startswith(cookie_path if cookie_path.endswith(b"/") else cookie_path + b"/") where:
+        whole = path if path.startswith(b"/") else b"/" + path
+
+
+def defaultPath(req: Request) -> bytes =
+    """
+    defaultPath :: Request -> ByteString
+    -- of a cookie that doesn't say: the request's path, up to its last /
+    """
+    (req.path.rpartition(b"/")[0] if req.path.startswith(b"/") else b"") or b"/"
+
+
+_SHARED = re.compile(rb"(?:ac|co|com|edu|gob|gov|gouv|mil|net|nom|or|org)\.[a-z]{2}")
+
+
+def isPublicSuffix(domain: bytes) -> bool =
+    """
+    isPublicSuffix :: ByteString -> Bool
+    -- a guess: see above
+    """
+    b"." not in domain or bool(_SHARED.fullmatch(foldCase(domain)))
+
+
+case def isPotentiallyTrustworthyOrigin:
+    """
+    isPotentiallyTrustworthyOrigin :: Bool -> ByteString -> Bool
+    -- whether secure cookies can be sent there: given whether it's by HTTPS,
+    --  and otherwise only to this computer
+    """
+    type(secure: bool, host: bytes) -> bool
+    case(True, _) = True
+    case(_, host) = _is_loopback(host.strip(b"[]").decode("latin-1")) or bool(
+        re.fullmatch(rb"(?:.*\.)?localhost\.?", host)
+    )
+
+
+def _is_loopback(host: str) -> bool:
+    try:
+        return _ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+# Sending:
+
+def _is_for(req: Request, is_http_api: bool, cookie: Cookie) -> bool = (
+    (
+        foldCase(req.host) == foldCase(cookie.cookie_domain) if cookie.cookie_host_only
+        else domainMatches(req.host, cookie.cookie_domain)
+    ) and pathMatches(req.path, cookie.cookie_path)
+    and (not cookie.cookie_secure_only or isPotentiallyTrustworthyOrigin(req.secure, req.host))
+    and (not cookie.cookie_http_only or is_http_api)
+)
+
+
+def computeCookieString(req: Request, jar: CookieJar, now: UTCTime, is_http_api: bool) -> (bytes; CookieJar) =
+    """
+    computeCookieString :: Request -> CookieJar -> UTCTime -> Bool -> (ByteString, CookieJar)
+    -- the Cookie header to send, and the jar, with when they were last used
+    """
+    (renderCookiesBS([(cookie.cookie_name, cookie.cookie_value) for cookie in sent]), CookieJar(used)) where:
+        sent = sorted((cookie for cookie in jar.expose if _is_for(req, is_http_api, cookie)), key=_sending_order)
+        used = [
+            cookie._replace(cookie_last_access_time=now) if _is_for(req, is_http_api, cookie) else cookie
+            for cookie in jar.expose
+        ]
+
+
+def insertCookiesIntoRequest(req: Request, jar: CookieJar, now: UTCTime) -> (Request; CookieJar) =
+    """
+    insertCookiesIntoRequest :: Request -> CookieJar -> UTCTime -> (Request, CookieJar)
+    """
+    (req._replace(requestHeaders=[(hCookie, header), *others]) if header else req, used) where:
+        header, used = computeCookieString(req, jar, now, True)
+        others = [(name, value) for name, value in req.requestHeaders if name != hCookie]
+
+
+# Receiving:
+
+def updateCookieJar[B](res: Response[B], req: Request, now: UTCTime, jar: CookieJar) -> (CookieJar; Response[B]) =
+    """
+    updateCookieJar :: Response a -> Request -> UTCTime -> CookieJar -> (CookieJar, Response a)
+    -- with the cookies that the response sets, whose headers are taken out
+    """
+    (reduce(receive, set_cookies, jar), res._replace(responseHeaders=others)) where:
+        set_cookies = [parseSetCookie(value) for name, value in res.responseHeaders if name == hSetCookie]
+        others = [(name, value) for name, value in res.responseHeaders if name != hSetCookie]
+        def receive(so_far: CookieJar, set_cookie: SetCookie) -> CookieJar =
+            receiveSetCookie(set_cookie, req, now, True, so_far)
+
+
+def receiveSetCookie(set_cookie: SetCookie, req: Request, now: UTCTime, is_http_api: bool, jar: CookieJar) -> CookieJar =
+    """
+    receiveSetCookie :: SetCookie -> Request -> UTCTime -> Bool -> CookieJar -> CookieJar
+    -- the same jar if the cookie isn't one that the server can set
+    """
+    maybe(jar, insertCheckedCookie$(?, jar, is_http_api), generateCookie(set_cookie, req, now, is_http_api))
+
+
+def insertCheckedCookie(cookie: Cookie, jar: CookieJar, is_http_api: bool) -> CookieJar =
+    """
+    insertCheckedCookie :: Cookie -> CookieJar -> Bool -> CookieJar
+    -- in place of any that it's equivCookie to
+    """
+    match removeExistingCookieFromCookieJar(cookie, jar):
+        case (Just(old), _) if old.cookie_http_only and not is_http_api = jar
+        case (Just(old), rest) = insertIntoCookieJar(cookie._replace(cookie_creation_time=old.cookie_creation_time), rest)
+        case (Nothing(), rest) = insertIntoCookieJar(cookie, rest)
+
+
+case def _cookie_domain:
+    """The domain of a cookie, and whether it's only for that host, given the Domain it was set with."""
+    type(host: bytes, domain: bytes) -> Maybe[(bytes; bool)]
+    case(host, b"") = Just((host, True))
+    case(_, domain if domain.endswith(b".")) = nothing
+    case(host, domain if domain.startswith(b".")) = _cookie_domain(host, domain[1:])
+    case(host, domain if isPublicSuffix(domain)) = Just((host, True)) if domain == host else nothing
+    case(host, domain) = Just((domain, False)) if domainMatches(host, domain) else nothing
+
+
+case def _expiry:
+    type(expires: Maybe[UTCTime], max_age: Maybe[DiffTime], now: UTCTime) -> UTCTime
+    case(_, Just(age), now) = addUTCTime(age.seconds(), now)
+    case(Just(t), Nothing(), _) = t
+    # (a thousand years from now)
+    case(Nothing(), Nothing(), now) = UTCTime(addDays(365000, now.utctDay), secondsToDiffTime(0))
+
+
+def generateCookie(set_cookie: SetCookie, req: Request, now: UTCTime, is_http_api: bool) -> Maybe[Cookie] =
+    """
+    generateCookie :: SetCookie -> Request -> UTCTime -> Bool -> Maybe Cookie
+    """
+    nothing if set_cookie.setCookieHttpOnly and not is_http_api else \fmap(make, domain) where:
+        domain = _cookie_domain(req.host, maybe(b"", ident, set_cookie.setCookieDomain))
+        def make((cookie_domain, host_only)) -> Cookie = Cookie(
+            cookie_name=set_cookie.setCookieName,
+            cookie_value=set_cookie.setCookieValue,
+            cookie_expiry_time=_expiry(set_cookie.setCookieExpires, set_cookie.setCookieMaxAge, now),
+            cookie_domain=cookie_domain,
+            cookie_path=maybe(defaultPath(req), ident, set_cookie.setCookiePath),
+            cookie_creation_time=now,
+            cookie_last_access_time=now,
+            cookie_persistent=isJust(set_cookie.setCookieExpires) or isJust(set_cookie.setCookieMaxAge),
+            cookie_host_only=host_only,
+            cookie_secure_only=set_cookie.setCookieSecure,
+            cookie_http_only=set_cookie.setCookieHttpOnly,
+        )
+
+
+__all__ = [
+    "createCookieJar",
+    "destroyCookieJar",
+    "compareCookies",
+    "insertIntoCookieJar",
+    "removeExistingCookieFromCookieJar",
+    "evictExpiredCookies",
+    "isIpAddress",
+    "domainMatches",
+    "pathMatches",
+    "defaultPath",
+    "isPublicSuffix",
+    "isPotentiallyTrustworthyOrigin",
+    "computeCookieString",
+    "insertCookiesIntoRequest",
+    "updateCookieJar",
+    "receiveSetCookie",
+    "insertCheckedCookie",
+    "generateCookie",
+]

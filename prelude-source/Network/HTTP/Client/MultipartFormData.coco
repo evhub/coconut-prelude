@@ -1,0 +1,176 @@
+"""
+Network.HTTP.Client.MultipartFormData: sending a form that has files in it.
+
+    req = await formDataBody([
+        partBS("title", b"Bleaurgh"),
+        partFileSource("file", "/home/me/a.jpg"),
+    ], parseRequest_("http://example.com/upload"))
+"""
+
+import os as _os
+import secrets as _secrets
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind, mappend, pure, \fmap
+from prelude.base.foldable import sequenceA
+from prelude.base.io import IO
+from prelude.base.show import showsPrec
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Network.HTTP.Client import (
+    Request,
+    RequestBody,
+    RequestBodyBS,
+    RequestBodyStreamChunked,
+    streamFile,
+)
+from prelude.Network.HTTP.Client import _gives_file
+from prelude.Network.HTTP.Types.Header import Header, _to_header, hContentType
+from prelude.Network.Mime import MimeType, defaultMimeLookup
+
+
+data Part(
+    partName: str,
+    partFilename: Maybe[str],
+    partContentType: Maybe[MimeType],
+    partHeaders: Header[],
+    partGetBody: T.Any,
+):
+    """
+    data PartM m = Part {
+        partName :: Text, partFilename :: Maybe String, partContentType :: Maybe MimeType,
+        partHeaders :: [Header], partGetBody :: m RequestBody
+    }
+    -- one <input> of a form
+    """
+
+    def __show__(self) -> str = "Part " + " ".join(
+        [*(showsPrec(11, x)("") for x in self[:4]), "<m (RequestBody m)>"]
+    )
+
+
+def partBS(name: str, contents: bytes) -> Part =
+    """
+    partBS :: Applicative m => Text -> ByteString -> PartM m
+    """
+    Part(name, nothing, nothing, [], pure(RequestBodyBS(contents)))
+
+
+partLBS = partBS
+
+
+def partFile(name: str, path: str) -> Part =
+    """
+    partFile :: Text -> FilePath -> Part
+    -- a file, all of it read first
+    """
+    partFileRequestBodyM(name, path, \fmap(RequestBodyBS, IO(() => _read(path))))
+
+
+def _read(path: str) -> bytes:
+    with open(path, "rb") as f:
+        return f.read()
+
+
+def partFileSource(name: str, path: str) -> Part =
+    """
+    partFileSource :: Text -> FilePath -> Part
+    -- a file, read as it's sent
+    """
+    partFileRequestBodyM(name, path, streamFile(path))
+
+
+def partFileSourceChunked(name: str, path: str) -> Part =
+    """
+    partFileSourceChunked :: Text -> FilePath -> Part
+    -- a file, without finding out how long it is
+    """
+    partFileRequestBody(name, path, RequestBodyStreamChunked(_gives_file(path)))
+
+
+def partFileRequestBody(name: str, path: str, body: RequestBody) -> Part =
+    """
+    partFileRequestBody :: Applicative m => Text -> FilePath -> RequestBody -> PartM m
+    -- body, as if it were the file at path
+    """
+    partFileRequestBodyM(name, path, pure(body))
+
+
+def partFileRequestBodyM(name: str, path: str, get_body: T.Any) -> Part =
+    """
+    partFileRequestBodyM :: Text -> FilePath -> m RequestBody -> PartM m
+    """
+    Part(name, Just(path), Just(defaultMimeLookup(path)), [], get_body)
+
+
+def addPartHeaders(part: Part, headers: T.Any[]) -> Part =
+    """
+    addPartHeaders :: PartM m -> [Header] -> PartM m
+    """
+    part._replace(partHeaders=[*part.partHeaders, *map(_to_header, headers)])
+
+
+def _quoted(name: str) -> bytes =
+    """What browsers do with the characters that would end a name early (which Haskell leaves as they are)."""
+    name.encode().replace(b'"', b"%22").replace(b"\r", b"%0D").replace(b"\n", b"%0A")
+
+
+def renderPart(boundary: bytes, part: Part) -> T.Any =
+    """
+    renderPart :: Functor m => ByteString -> PartM m -> m RequestBody
+    """
+    \fmap(body => RequestBodyBS(head) `mappend` body `mappend` RequestBodyBS(b"\r\n"), part.partGetBody) where:
+        file_name = maybe(b"", path => b'; filename="' + _quoted(_os.path.basename(path)) + b'"', part.partFilename)
+        content_type = maybe(b"", (b"\r\nContent-Type: "+.), part.partContentType)
+        others = b"".join(b"\r\n" + key.original + b": " + value for key, value in part.partHeaders)
+        disposition = b'Content-Disposition: form-data; name="' + _quoted(part.partName) + b'"' + file_name
+        head = b"--" + boundary + b"\r\n" + disposition + content_type + others + b"\r\n\r\n"
+
+
+def renderParts(boundary: bytes, parts: Part[]) -> T.Any =
+    """
+    renderParts :: Applicative m => ByteString -> [PartM m] -> m RequestBody
+    """
+    \fmap(bodies => reduce(mappend, [*bodies, end]), sequenceA([renderPart(boundary, part) for part in parts])) where:
+        end = RequestBodyBS(b"--" + boundary + b"--\r\n")
+
+
+#: webkitBoundary :: IO ByteString
+#: -- something that won't be in any of the parts
+webkitBoundary: IO[bytes] = IO(() => b"----WebKitFormBoundary" + _secrets.token_hex(8).encode())
+
+
+def formDataBody(parts: Part[], req: Request) -> IO[Request] =
+    """
+    formDataBody :: MonadIO m => [Part] -> Request -> m Request
+    -- a POST of the form
+    """
+    webkitBoundary `bind` (boundary => formDataBodyWithBoundary(boundary, parts, req) `asTypeOf` IO.__pure__(req))
+
+
+def formDataBodyWithBoundary(boundary: bytes, parts: Part[], req: Request) -> T.Any =
+    """
+    formDataBodyWithBoundary :: Applicative m => ByteString -> [PartM m] -> Request -> m Request
+    """
+    \fmap(body => req._replace(method=b"POST", requestHeaders=headers, requestBody=body), renderParts(boundary, parts)) where:
+        headers = [
+            (hContentType, b"multipart/form-data; boundary=" + boundary),
+            *(header for header in req.requestHeaders if header[0] != hContentType),
+        ]
+
+
+__all__ = [
+    "Part",
+    "partBS",
+    "partLBS",
+    "partFile",
+    "partFileSource",
+    "partFileSourceChunked",
+    "partFileRequestBody",
+    "partFileRequestBodyM",
+    "addPartHeaders",
+    "renderPart",
+    "renderParts",
+    "webkitBoundary",
+    "formDataBody",
+    "formDataBodyWithBoundary",
+]

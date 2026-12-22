@@ -1,0 +1,201 @@
+"""
+Network.Wai.Middleware.Gzip (from the wai-extra package): compressing what's
+sent to those who say that they can read it.
+
+    gzip(defaultGzipSettings)       # a Middleware
+
+What it compresses is text (including JavaScript, JSON, and so on), unless it's
+too short for it to be worth it. Files are left as they are, by default.
+"""
+
+import gzip as _gzip
+import hashlib as _hashlib
+import os as _os
+import typing as T
+import zlib as _zlib
+
+from prelude.base.classes import bind
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Nothing, Unit, maybe
+from prelude.Data.ByteString.Builder import byteString, toLazyByteString
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import (
+    ResponseHeaders,
+    hAcceptEncoding,
+    hContentEncoding,
+    hContentLength,
+    hContentType,
+    hUserAgent,
+    hVary,
+)
+from prelude.Network.Wai import Application, Middleware, Request, Response, ResponseBuilder, ResponseFile, ResponseRaw, ResponseReceived, StreamingBody, responseFile, mapResponseHeaders, responseBuilder, responseHeaders, responseStatus, responseStream, responseToStream
+from prelude.Network.Wai.Header import contentLength, parseQValueList
+
+
+union GzipFiles:
+    """
+    data GzipFiles
+        = GzipIgnore | GzipCompress | GzipCacheFolder FilePath | GzipPreCompressed GzipFiles
+    -- what to do with files: nothing, compress them each time, compress them
+    --  once and save that, or, if there's a file with ".gz" after its name,
+    --  send that
+    """
+    data GzipIgnore()
+    data GzipCompress()
+    data GzipCacheFolder(folder: str)
+    data GzipPreCompressed(otherwise_: GzipFiles)
+
+
+def defaultCheckMime(mime_type: bytes) -> bool =
+    """
+    defaultCheckMime :: ByteString -> Bool
+    -- whether it's text, more or less
+    """
+    mime_type.startswith((b"text/", b"image/svg+xml")) or mime_type.split(b";")[0].strip() in _TEXTUAL
+
+
+_TEXTUAL = {
+    b"application/json",
+    b"application/javascript",
+    b"application/x-javascript",
+    b"application/ecmascript",
+    b"application/xml",
+    b"application/xhtml+xml",
+    b"application/rss+xml",
+    b"application/atom+xml",
+    b"image/x-icon",
+}
+
+
+data GzipSettings(
+    gzipFiles: GzipFiles = GzipIgnore(),
+    gzipCheckMime: bytes -> bool = defaultCheckMime,
+    gzipSizeThreshold: int = 860,
+):
+    """
+    data GzipSettings = GzipSettings {gzipFiles :: GzipFiles, gzipCheckMime :: ByteString -> Bool, gzipSizeThreshold :: Integer}
+    """
+
+
+#: defaultGzipSettings :: GzipSettings
+defaultGzipSettings: GzipSettings = GzipSettings()
+
+
+def gzip(settings: GzipSettings) -> Middleware =
+    """
+    gzip :: GzipSettings -> Middleware
+    """
+    app => _gzipped$(settings, app)
+
+
+def _gzipped(settings: GzipSettings, app: Application, req: Request, respond: Response -> IO[ResponseReceived]) -> IO[ResponseReceived] =
+    app(req, res => (
+        respond(res) if not _should_compress(settings, res)
+        # (a cache in between has to know that it isn't the same for everyone)
+        else respond(_vary(res)) if not _accepts_gzip(req)
+        else respond(_compressed(settings, res))
+    ))
+
+
+def _vary(res: Response) -> Response = mapResponseHeaders(headers => (
+    headers if any(name == hVary and b"accept-encoding" in value.lower() for name, value in headers)
+    else [(hVary, b"Accept-Encoding"), *headers]
+), res)
+
+
+def _accepts_gzip(req: Request) -> bool =
+    any(name in (b"gzip", b"x-gzip") and quality != Just(0) for name, quality in parseQValueList(accepted)) and not is_old where:
+        accepted = maybe(b"", ident, lookup(hAcceptEncoding, req.requestHeaders))
+        is_old = b"MSIE 6" in maybe(b"", ident, lookup(hUserAgent, req.requestHeaders))
+
+
+def _should_compress(settings: GzipSettings, res: Response) -> bool =
+    (
+        responseStatus(res).statusCode not in (204, 206, 304)
+        and lookup(hContentEncoding, headers) `isinstance` Nothing
+        and maybe(False, settings.gzipCheckMime, lookup(hContentType, headers))
+        and maybe(True, (settings.gzipSizeThreshold<=.), contentLength(headers))
+        and _is_worth_it(settings, res)
+    ) where:
+        headers = responseHeaders(res)
+
+
+case def _is_worth_it:
+    type(settings: GzipSettings, res: Response) -> bool
+    case(_, res `isinstance` ResponseRaw) = False
+    case(settings, res `isinstance` ResponseFile) = (
+        settings.gzipFiles != GzipIgnore() and res.part `isinstance` Nothing
+        and _os.path.isfile(res.path) and _os.path.getsize(res.path) >= settings.gzipSizeThreshold
+    )
+    case(settings, res `isinstance` ResponseBuilder) = len(toLazyByteString(res.builder)) >= settings.gzipSizeThreshold
+    case(_, _) = True
+
+
+def _headers(res: Response) -> ResponseHeaders =
+    [(hContentEncoding, b"gzip"), *(header for header in responseHeaders(_vary(res)) if header[0] not in unwanted)] where:
+        # (an ETag is for these exact bytes)
+        unwanted = (hContentLength, mk(b"ETag"))
+
+
+case def _compressed:
+    """The response, compressed."""
+    type(settings: GzipSettings, res: Response) -> Response
+    case(_, ResponseBuilder(status, _, builder) as res) =
+        responseBuilder(status, _headers(res), byteString(_gzip.compress(toLazyByteString(builder), 6)))
+    case(settings, ResponseFile(_, _, path, _) as res) = _compressed_file(settings.gzipFiles, path, res)
+    case(_, res) = _compressed_stream(res)
+
+
+case def _compressed_file:
+    type(how: GzipFiles, path: str, res: Response) -> Response
+    case(GzipIgnore(), _, res) = res
+    case(GzipCompress(), _, res) = _compressed_stream(res)
+    case(GzipCacheFolder(folder), path, res) = _another_file(res, _cached(folder, path))
+    case(GzipPreCompressed(others), path, res) =
+        _another_file(res, path + ".gz") if _os.path.isfile(path + ".gz") else _compressed_file(others, path, res)
+
+
+def _another_file(res: Response, path: str) -> Response = responseFile(responseStatus(res), _headers(res), path)
+
+
+def _cached(folder: str, path: str) -> str:
+    """Where the compressed version of a file is, making it if it isn't there."""
+    stat = _os.stat(path)
+    key = _hashlib.sha256(f"{_os.path.abspath(path)}\0{stat.st_mtime_ns}\0{stat.st_size}".encode()).hexdigest()
+    cached = _os.path.join(folder, key + ".gz")
+    if not _os.path.exists(cached):
+        _os.makedirs(folder, exist_ok=True)
+        unfinished = f"{cached}.{_os.getpid()}.{id(stat)}"
+        with open(path, "rb") as source, _gzip.open(unfinished, "wb") as target:
+            iter(() => source.read(65536), b"") |> map$(target.write) |> consume
+        # (so that nobody sees half of it)
+        _os.replace(unfinished, cached)
+    return cached
+
+
+def _compressed_stream(res: Response) -> Response:
+    status, _headers_of_res, with_body = responseToStream(res)
+    return responseStream(status, _headers(res), (write, flush) => with_body(body => _compress_body(body, write, flush)))
+
+
+def _compress_body(body: StreamingBody, write: T.Any -> IO[Unit], flush: IO[Unit]) -> IO[T.Any]:
+    compressor = _zlib.compressobj(6, _zlib.DEFLATED, 31)
+    def send(data: bytes) -> Unit = unIO(write(data)) if data else ()
+    def write_compressed(data: T.Any) -> IO[Unit] =
+        IO(() => send(compressor.compress(data if data `isinstance` bytes else toLazyByteString(data))))
+    flush_compressed = IO(() => send(compressor.flush(_zlib.Z_SYNC_FLUSH))) `bind` ((_) => flush)
+    return body(write_compressed, flush_compressed) `bind` ((_) => IO(() => send(compressor.flush())))
+
+
+__all__ = [
+    "GzipFiles",
+    "defaultCheckMime",
+    "GzipSettings",
+    "defaultGzipSettings",
+    "gzip",
+    "GzipIgnore",
+    "GzipCompress",
+    "GzipCacheFolder",
+    "GzipPreCompressed",
+]

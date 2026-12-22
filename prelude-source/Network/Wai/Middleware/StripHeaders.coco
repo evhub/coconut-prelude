@@ -1,0 +1,43 @@
+"""Network.Wai.Middleware.StripHeaders (from the wai-extra package)."""
+
+import typing as T
+
+from prelude.Network.HTTP.Types.Header import _header_name
+from prelude.Network.Wai import Middleware, Request, Response, ifRequest, mapResponseHeaders, modifyResponse
+
+
+def stripHeaders(names: T.Any$[]) -> Response -> Response =
+    """
+    stripHeaders :: [ByteString] -> (Response -> Response)
+    """
+    mapResponseHeaders$(headers => [header for header in headers if header[0] not in unwanted]) where:
+        unwanted = names |> map$(_header_name) |> list
+
+
+def stripHeader(name: T.Any) -> Response -> Response =
+    """
+    stripHeader :: ByteString -> (Response -> Response)
+    """
+    stripHeaders([name])
+
+
+def stripHeadersIf(names: T.Any$[], pred: Request -> bool) -> Middleware =
+    """
+    stripHeadersIf :: [ByteString] -> (Request -> Bool) -> Middleware
+    """
+    ifRequest(pred, modifyResponse(stripHeaders(names)))
+
+
+def stripHeaderIf(name: T.Any, pred: Request -> bool) -> Middleware =
+    """
+    stripHeaderIf :: ByteString -> (Request -> Bool) -> Middleware
+    """
+    stripHeadersIf([name], pred)
+
+
+__all__ = [
+    "stripHeaders",
+    "stripHeader",
+    "stripHeadersIf",
+    "stripHeaderIf",
+]
