@@ -21,6 +21,7 @@ from prelude.Control.Monad import forever
 from prelude.System.IO import Handle, hGetLine, hIsEOF, hPutStrLn, stdin
 from prelude.Text.Read import readMaybe
 from prelude.Pipes import (
+    Proxy,
     Producer,
     Consumer,
     Pipe,
@@ -28,6 +29,10 @@ from prelude.Pipes import (
     Finished,
     Awaited,
     Yielded,
+    Stepped,
+    every,
+    request,
+    respond,
     step,
     yield_,
     await_,
@@ -125,6 +130,10 @@ stdoutLn: Consumer[str, T.Never] = _forEach(line => _Action(liftIO(putStrLn(line
 \print: Consumer[T.Any, T.Never] = _forEach(x => _Action(liftIO(putStrLn(_show(x)))))
 
 
+#: stdoutLn' :: MonadIO m => Consumer' String m r
+stdoutLn_ = stdoutLn
+
+
 #: drain :: Functor m => Consumer' a m r
 drain: Consumer[T.Any, T.Never] = _forEach(_ => _Return(()))
 
@@ -173,6 +182,35 @@ def mapFoldable[A, B](func: A -> B$[]) -> Pipe[A, B, T.Never] =
 
 #: concat :: (Functor m, Foldable f) => Pipe (f a) a m r
 concat: Pipe[T.Any$[], T.Any, T.Never] = _forEach(each)
+
+
+def loop(func: T.Any -> T.Any) -> Pipe[T.Any, T.Any, T.Never] =
+    """
+    loop :: Monad m => (a -> ListT m b) -> Pipe a b m r
+    -- yields every result of func for each value
+    """
+    _forEach(func ..> every)
+
+
+#: seq :: Monad m => Pipe a a m r
+#: -- forces each value before passing it on (which Python already has)
+seq: Pipe[T.Any, T.Any, T.Never] = cat
+
+
+def generalize(p: Pipe[T.Any, T.Any, T.Any], x: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    generalize :: Monad m => Pipe a b m r -> x -> Proxy x a x b m r
+    -- a bidirectional proxy that sends each value it's given (starting with
+    --  x) upstream when p awaits
+    """
+    step(p) `bind` _generalize$(x)
+
+
+case def _generalize:
+    type(x: T.Any, stepped: Stepped[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any]
+    case(_, Finished(result)) = _Return(result)
+    case(x, Awaited(_, resume)) = request(x) `bind` (y => generalize(resume(y), x))
+    case(_, Yielded(y, resume)) = respond(y) `bind` (x => generalize(resume(()), x))
 
 
 def \filter[A](pred: A -> T.Any) -> Pipe[A, A, T.Never] =
@@ -618,4 +656,8 @@ __all__ = [
     "product",
     "maximum",
     "minimum",
+    "loop",
+    "seq",
+    "generalize",
+    "stdoutLn_",
 ]

@@ -36,10 +36,12 @@ import typing as T
 from copy import copy as _copy
 from itertools import tee as _tee
 
-from prelude.base.types import Unit, Either, Left, Right
+from prelude.base.types import Unit, Just, Either, Left, Right
 from prelude.base.classes import Monadic, pure, bind, asTypeOf, Pure, \lift, liftIO  # NOQA (re-exported)
 from prelude.base.foldable import toList
 from prelude.Control.Monad import forever
+from prelude.Control.Monad.Morph import hoist  # NOQA (re-exported)
+from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
 
 
 union Proxy[A, B, R] from Monadic[R]:
@@ -77,6 +79,9 @@ union Proxy[A, B, R] from Monadic[R]:
         def after[X, S](self, source: Proxy[X, A, S]) -> Proxy[X, B, R | S] =
             """p.after(source) = source >-> p"""
             _Under(self, _Upstream(const(source)))
+
+        def __hoist__(self, nat: T.Any -> T.Any) -> Proxy[A, B, R] =
+            through(nat, proceed$(ident, p => p.__hoist__(nat)), self)
 
         def __repr__(self) -> str = "<Proxy>"
 
@@ -242,6 +247,30 @@ def step[A, B, R](p: Proxy[A, B, R]) -> Proxy[T.Any, T.Any, Stepped[A, B, R]] =
     _Under(p, _Step())
 
 
+def through(run: T.Any -> T.Any, go_on: T.Any -> T.Any, p: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    through(run, go_on, p) changes the monad that p runs in: p goes up to its
+    next await or yield as one action of its own monad, which run turns into
+    an action of another, and go_on makes the rest of the proxy from that
+    action's result. It's what hoist and Pipes.Lift are made of.
+    """
+    _Action(run(runEffect(step(p)))) `bind` go_on
+
+
+case def proceed:
+    """
+    proceed(done, again, stepped) is the proxy that goes on from stepped, by
+    returning done(result), or by awaiting or yielding what it did and then
+    going on with again(the rest of the proxy).
+    """
+    type(
+        done: T.Any -> T.Any, again: T.Any -> Proxy[T.Any, T.Any, T.Any], stepped: Stepped[T.Any, T.Any, T.Any]
+    ) -> Proxy[T.Any, T.Any, T.Any]
+    case(done, _, Finished(result)) = _Return(done(result))
+    case(_, again, Awaited(x, resume)) = _Request(x) `bind` (y => again(resume(y)))
+    case(_, again, Yielded(x, resume)) = _Respond(x) `bind` (y => again(resume(y)))
+
+
 def \next[B, R](p: Producer[B, R]) -> T.Any =
     """
     next :: Monad m => Producer a m r -> m (Either r (a, Producer a m r))
@@ -380,8 +409,28 @@ def push(server: T.Any, receive: T.Any -> Proxy[T.Any, T.Any, T.Any]) -> Proxy[T
     _Under(server, _Downstream(receive))
 
 
+def yieldingFrom[A, B, C, D](
+    body: B -> Proxy[D, C, T.Any], func: A -> Proxy[D, B, T.Any]
+) -> A -> Proxy[D, C, T.Any] =
+    """
+    (<~) :: Monad m => (b -> Producer c m ()) -> (a -> Producer b m r) -> a -> Producer c m r
+    yieldingFrom = (<~)
+    """
+    yielding(func, body)
+
+
+def feedFrom[A, B, C, R](p: Proxy[B, C, R], source: Proxy[A, C, B]) -> Proxy[A, C, R] =
+    """
+    (~<) :: Monad m => Proxy () b y' y m c -> Proxy a' a y' y m b -> Proxy a' a y' y m c
+    feedFrom = (~<)
+    """
+    feed(source, p)
+
+
 operator >->
 operator <-<
+operator <~
+operator ~<
 operator ~>
 operator >~
 operator +>>
@@ -391,6 +440,8 @@ operator >>~
 (<-<) = connectFrom
 (~>) = yielding
 (>~) = feed
+(<~) = yieldingFrom
+(~<) = feedFrom
 (+>>) = pull
 (>>~) = push
 
@@ -434,17 +485,39 @@ data ListT[A](enumerate: Producer[A, T.Any]) from Monadic[A]:
 
     def __mappend__[B](self, other: ListT[B]) -> ListT[A | B] = self.__alt__(other)
 
+    def __hoist__(self, nat: T.Any -> T.Any) -> ListT[A] = ListT(hoist(nat, self.enumerate))
+
     def __repr__(self) -> str = "<ListT>"
 
 
 _emptyListT: ListT[T.Any] = ListT.__empty__()
 
 
+def discard(_: T.Any) -> T.Any =
+    """
+    discard :: Monad m => a -> m ()
+    """
+    pure(())
+
+
+def toListT(xs: T.Any) -> ListT[T.Any] =
+    """
+    toListT :: (Monad m, Enumerable t) => t m a -> ListT m a
+    -- a ListT, or a MaybeT as a ListT of at most one element
+    """
+    match xs:
+        case ListT(_) = xs
+        case MaybeT(_) = ListT(
+            _Action(runMaybeT(xs)) `bind` (m => yield_(m.x) if m `isinstance` Just else _Return(()))
+        )
+        case _ = xs `asTypeOf` _emptyListT
+
+
 def every[A](xs: ListT[A]) -> Producer[A, Unit] =
     """
     every :: (Monad m, Enumerable t) => t m a -> Producer' a m ()
     """
-    for_((xs `asTypeOf` _emptyListT).enumerate, yield_) `bind` (_ => _Return(()))
+    for_(toListT(xs).enumerate, yield_) `bind` (_ => _Return(()))
 
 
 def runListT(xs: ListT[T.Any]) -> T.Any =
@@ -493,4 +566,13 @@ __all__ = [
     "runListT",
     "lift",
     "liftIO",
+    "discard",
+    "toListT",
+    "yieldingFrom",
+    "feedFrom",
+    "through",
+    "proceed",
+    "hoist",
+    (<~).__name__,
+    (~<).__name__,
 ]

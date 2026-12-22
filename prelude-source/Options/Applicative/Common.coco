@@ -1,0 +1,427 @@
+"""
+Options.Applicative.Common: running a Parser over a list of arguments.
+
+Each argument fills in the first option of the tree that accepts it, and at
+the end evalParser reads the tree back, with defaults for what wasn't given.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, ap, alt
+from prelude.base.types import Maybe, Just, Nothing, nothing, maybe, Either, Left, Right, either
+from prelude.Options.Applicative.Types import (
+    ParseError,
+    ErrorMsg,
+    MissingError,
+    UnexpectedError,
+    CmdStart,
+    CmdCont,
+    ReadM,
+    Completer,
+    OptReader,
+    OptionReader,
+    FlagReader,
+    ArgReader,
+    CmdReader,
+    Internal,
+    Option,
+    optionNames,
+    Parser,
+    Nil,
+    NoParser,
+    Opt,
+    Mapped,
+    Mult,
+    Alt,
+    Many,
+    ArgPolicy,
+    NoIntersperse,
+    AllPositionals,
+    ForwardOptions,
+    ParserInfo,
+    ParserPrefs,
+    NoBacktrack,
+    SubparserInline,
+    Backtrack,
+    Context,
+    OptTree,
+    Leaf,
+    MultNode,
+    AltNode,
+    BindNode,
+)
+
+
+case def evalParser:
+    """
+    evalParser :: Parser a -> Maybe a
+    -- the value with the arguments given so far, and defaults for the rest
+    """
+    type(p: Parser) -> Maybe
+    case(Nil(x)) = Just(x)
+    case(NoParser() | Opt(_)) = nothing
+    case(Mapped(func, q)) = fmap(func, evalParser(q))
+    case(Mult(funcs, q)) = evalParser(funcs) `ap` evalParser(q)
+    case(Alt(a, b)) = evalParser(a) `alt` evalParser(b)
+    case(Many(_, values, at_least_one, None)) = nothing if at_least_one and not values else Just(_in_order(values))
+    case(Many(_, values, _, current)) = fmap(x => _in_order((x, values)), evalParser(current))
+
+
+def _in_order(values: T.Any) -> T.List[T.Any] =
+    """The values of a Many, which are a cons list with the last one first."""
+    [x for x, _ in takewhile(bool, iterate(.[1], values))][::-1]
+
+
+# Looking through a parser:
+
+
+case def _has_arg:
+    """Whether a parser has a positional argument, which commands and arguments after it have to wait for."""
+    type(p: Parser) -> bool
+    case(Opt(o)) = o.optMain `isinstance` ArgReader
+    case(Mapped(_, q)) = _has_arg(q)
+    case(Mult(a, b) | Alt(a, b)) = _has_arg(a) or _has_arg(b)
+    case(Many(q, _, _, current)) = _has_arg(current ?? q)
+    case(_) = False
+
+
+case def _tree:
+    type(func: (bool, Option) -> T.Any, unreachable: bool, p: Parser) -> OptTree
+    case(func, unreachable, Opt(o) if not o.optProps.propVisibility `isinstance` Internal) = Leaf(func(unreachable, o))
+    case(func, unreachable, Mapped(_, q)) = _tree(func, unreachable, q)
+    case(func, unreachable, Mult(a, b)) =
+        MultNode((_tree(func, unreachable, a), _tree(func, unreachable or _has_arg(a), b)))
+    case(func, unreachable, Alt(a, b)) =
+        AltNode(
+            evalParser(a) `isinstance` Just or evalParser(b) `isinstance` Just,
+            (_tree(func, unreachable, a), _tree(func, unreachable, b)),
+        )
+    case(func, unreachable, Many(q, values, at_least_one, None)) =
+        BindNode(tree if at_least_one and not values else AltNode(True, (tree,))) where:
+            tree = _tree(func, unreachable, q)
+    case(func, unreachable, Many(q, _, _, current)) =
+        BindNode(MultNode((tree, more)) if evalParser(current) `isinstance` Just else tree) where:
+            tree = _tree(func, unreachable, current)
+            more = AltNode(True, (_tree(func, unreachable, q),))
+    case(_, _, _) = MultNode(())
+
+
+case def _simplify:
+    """Joins MultNodes and AltNodes with the ones inside of them, and leaves out empty ones."""
+    type(tree: OptTree) -> OptTree
+    case(MultNode(trees)) =
+        parts[0] if len(parts) == 1 else MultNode(parts) where:
+            parts = (
+                trees
+                |> map$(_simplify)
+                |> map$(t => t.trees if t `isinstance` MultNode else (t,))
+                |> flatten
+                |> tuple
+            )
+    case(AltNode(optional, trees)) =
+        AltNode(optional, parts) where:
+            parts = (
+                trees
+                |> map$(_simplify)
+                |> map$(t => t.trees if t `isinstance` AltNode or t == MultNode(()) else (t,))
+                |> flatten
+                |> tuple
+            )
+    case(BindNode(tree)) = BindNode(_simplify(tree))
+    case(tree) = tree
+
+
+def treeMapParser(func: (bool, Option) -> T.Any, p: Parser) -> OptTree =
+    """
+    treeMapParser :: (forall x. ArgumentReachability -> Option x -> b) -> Parser a -> OptTree b
+    -- func gets whether an earlier positional argument is still to come,
+    --  and each option (other than internal ones)
+    """
+    _simplify(_tree(func, False, p))
+
+
+case def _leaves:
+    type(tree: OptTree) -> T.Any$[]
+    case(Leaf(x)) = (x,)
+    case(MultNode(trees) | AltNode(_, trees)) = (
+        trees
+        |> map$(_leaves)
+        |> flatten
+    )
+    case(BindNode(tree)) = _leaves(tree)
+
+
+def mapParser(func: (bool, Option) -> T.Any, p: Parser) -> T.List[T.Any] =
+    """
+    mapParser :: (forall x. ArgumentReachability -> Option x -> b) -> Parser a -> [b]
+    """
+    (
+        treeMapParser(func, p)
+        |> _leaves
+        |> list
+    )
+
+
+case def mapParserOptions:
+    """
+    mapParserOptions :: (forall x. Option x -> Option x) -> Parser a -> Parser a
+    """
+    type(func: Option -> Option, p: Parser) -> Parser
+    case(func, Opt(o)) = Opt(func(o))
+    case(func, Mapped(f, q)) = Mapped(f, mapParserOptions(func, q))
+    case(func, Mult(a, b)) = Mult(mapParserOptions(func, a), mapParserOptions(func, b))
+    case(func, Alt(a, b)) = Alt(mapParserOptions(func, a), mapParserOptions(func, b))
+    case(func, Many(q, values, at_least_one, current)) =
+        Many(mapParserOptions(func, q), values, at_least_one, current)
+    case(_, p) = p
+
+
+# Filling in a parser:
+
+
+type _Rebuild = Parser -> Parser
+
+
+case def _find:
+    """
+    The first option in p (in order) that accepts, with a function that
+    puts a parser in its place: <|> commits to the side the option is in,
+    and many starts a new copy of its inner parser once the current one is
+    complete and doesn't accept any more.
+    """
+    type(p: Parser, accepts: Option -> bool) -> Maybe[(Option; _Rebuild)]
+    case(Opt(o), accepts if accepts(o)) = Just((o, ident))
+    case(Mapped(func, q), accepts) = _find(q, accepts) |> fmap$(def ((o, put)) => (o, n => Mapped(func, put(n))))
+    case(Mult(funcs, q), accepts) = (
+        _find(funcs, accepts) |> fmap$(def ((o, put)) => (o, n => Mult(put(n), q)))
+    ) `alt` (
+        _find(q, accepts) |> fmap$(def ((o, put)) => (o, n => Mult(funcs, put(n))))
+    )
+    case(Alt(a, b), accepts) = _find(a, accepts) `alt` _find(b, accepts)
+    case(Many(inner, values, at_least_one, None), accepts) =
+        _find(inner, accepts) |> fmap$(def ((o, put)) => (o, n => Many(inner, values, at_least_one, put(n))))
+    case(Many(inner, values, at_least_one, current), accepts) = (
+        _find(current, accepts) |> fmap$(def ((o, put)) => (o, n => Many(inner, values, at_least_one, put(n))))
+    ) `alt` (
+        evalParser(current) `bind` (x => _find(Many(inner, (x, values), at_least_one, None), accepts))
+    )
+    case(_, _) = nothing
+
+
+case def parseWord:
+    """
+    parseWord :: String -> Maybe OptWord
+    -- --name=value is ("--name", Just("value")), and -nvalue is ("-n", Just("value"))
+    """
+    type(arg: str) -> Maybe[(str; Maybe[str])]
+    case("--" + rest) =
+        name, sep, val = rest.partition("=")
+        Just(("--" + name, Just(val) if sep else nothing))
+    case("-") = nothing
+    case("-" + rest) = Just(("-" + rest[:1], Just(rest[1:]) if rest[1:] else nothing))
+    case(_) = nothing
+
+
+def _closest(word: str, names: str$[]) -> str? =
+    """The name that word is, or the only one that it's the start of."""
+    word if word in options else options[0] if len(options) == 1 else None where:
+        options = [name for name in dict.fromkeys(names) if name.startswith(word)]
+
+
+# Running a parser:
+
+
+data Env(
+    prefs: ParserPrefs,
+    policy: ArgPolicy,
+    contexts: T.Tuple[Context, ...] = (),
+    completing: bool = False,
+    tried: T.Tuple[Parser, ...] = (),
+):
+    """
+    How to run a parser: the commands it's inside of (innermost first),
+    whether it's run to complete an argument instead of for its result, and
+    the parsers of commands that have ended (whose options are suggested for
+    an argument that nothing accepts).
+    """
+
+
+union Stopped:
+    """Why a parser has no result: an error, or when completing, what to complete at the end of the arguments."""
+    data Failed(error: ParseError, contexts: T.Tuple[Context, ...])
+    data CompletesArg(completer: Completer)
+    data CompletesOptions(parser: Parser, policy: ArgPolicy)
+
+
+def _fail(env: Env, err: ParseError) -> Either = Left(Failed(err, env.contexts))
+
+
+# (arguments are cons lists, so that taking one off takes constant time)
+def _cons_list(args: str[]) -> T.Any = reduce((rest, arg) => (arg, rest), reversed(args), ())
+
+
+case def _run:
+    """Parses args with p: Right((the value, the arguments that are left, and the parsers that did not accept them))."""
+    type(env: Env, p: Parser, args: T.Any, started: bool) -> Either
+    case(env, p, ("--", rest), _ if not env.policy `isinstance` AllPositionals) = _run(
+        env._replace(policy=AllPositionals()), p, rest, True
+    )
+    case(env, p, (), _ if env.completing) = Left(CompletesOptions(p, env.policy))
+    case(env, p, (), started) = evalParser(p) |> maybe$(
+        _fail(env, MissingError(CmdCont() if started else CmdStart(), p)), x => Right((x, (), p))
+    )
+    case(env, p, (arg, rest) as args, _):
+        match _search(env, p, arg):
+            case Just((o, put, word)):
+                return _take(_after(env, arg), o.optMain, put, word, arg, rest)
+            case Nothing():
+                return evalParser(p) |> maybe$(_unexpected(env, arg, p), x => Right((x, args, _all_tried(env, p))))
+
+
+def _all_tried(env: Env, p: Parser) -> Parser =
+    """p, along with the parsers of the commands before it (for suggestions)."""
+    reduce(Mult, env.tried, p)
+
+
+def _unexpected(env: Env, arg: str, p: Parser) -> Either = _fail(env, UnexpectedError(arg, _all_tried(env, p)))
+
+
+def _after(env: Env, arg: str) -> Env =
+    """The Env after an argument: with NoIntersperse, there are no more options after a positional one."""
+    (
+        env._replace(policy=AllPositionals())
+        if env.policy `isinstance` NoIntersperse and parseWord(arg) == nothing
+        else env
+    )
+
+
+type _Found = Maybe[(Option; _Rebuild; (str; Maybe[str]))]
+
+
+def _search(env: Env, p: Parser, arg: str) -> _Found =
+    """The option that takes arg, how to fill it in, and the name and value in arg (as parseWord gives them)."""
+    match (env.policy, parseWord(arg)):
+        case (AllPositionals(), _) = _search_arg(env, p, arg)
+        case (_, Nothing()) = _search_arg(env, p, arg)
+        case (ForwardOptions(), Just(word)) = _search_opt(env, p, word) `alt` _search_arg(env, p, arg)
+        case (_, Just(word)) = _search_opt(env, p, word)
+
+
+def _search_opt(env: Env, p: Parser, word: (str; Maybe[str])) -> _Found =
+    _find(p, accepts) |> fmap$((def ((o, put)) => (o, put, (full, val)))) where:
+        name, val = word
+        # (an abbreviation has to be of a long name)
+        full = name if not env.prefs.prefDisambiguate or not name.startswith("--") else (
+            _closest(name, flatten(mapParser((_, o) => optionNames(o), p))) ?? name
+        )
+
+        def accepts(o: Option) -> bool = (
+            full in optionNames(o)
+            # a flag can only be followed by other short ones, not by =value
+            and (o.optMain `isinstance` OptionReader or val == nothing or not full.startswith("--"))
+        )
+
+
+def _search_arg(env: Env, p: Parser, arg: str) -> _Found =
+    _find(p, accepts) |> fmap$((def ((o, put)) => (o, put, (name, nothing)))) where:
+        # (an abbreviation has to be of only one of all the commands that can be used here)
+        name = arg if not env.prefs.prefDisambiguate else (
+            _closest(arg, flatten(mapParser((_, o) => _command_names(o), p))) ?? arg
+        )
+
+        def accepts(o: Option) -> bool = o.optMain `isinstance` ArgReader or name in _command_names(o)
+
+
+def _command_names(o: Option) -> T.Tuple[str, ...] =
+    tuple(name for name, _ in o.optMain.commands) if o.optMain `isinstance` CmdReader else ()
+
+
+case def _take:
+    """Uses the option that arg matched, given the name and value in it, and goes on with the rest of the arguments."""
+    type(env: Env, reader: OptReader, put: _Rebuild, word: (str; Maybe[str]), arg: str, rest: T.Any) -> Either
+    case(
+        env, OptionReader(_, reader, _, _), put, (name, Just(val)), _, rest
+    ) = _read(env, reader, name, val, put, rest)
+    case(env, OptionReader(_, reader, _, _), put, (name, _), _, (val, rest)) = _read(env, reader, name, val, put, rest)
+    case(env, OptionReader(_, _, completer, no_arg_error), _, (name, _), _, ()) =
+        Left(CompletesArg(completer)) if env.completing else _fail(env, no_arg_error(name))
+    # the rest of a bundle of short flags (-abc) is the next argument
+    case(
+        env, FlagReader(_, active), put, (_, Just(more)), _, rest
+    ) = _run(env, put(Nil(active)), (f"-{more}", rest), True)
+    case(env, FlagReader(_, active), put, _, _, rest) = _run(env, put(Nil(active)), rest, True)
+    case(env, ArgReader(reader, _), put, _, arg, rest) = _read(env, reader, None, arg, put, rest)
+    case(env, CmdReader(_, commands), put, (name, _), _, rest) =
+        _take_command(env.prefs.prefBacktrack, env, Context(name, dict(commands)[name]), put, rest)
+
+
+def _read(env: Env, reader: ReadM, name: str?, val: str, put: _Rebuild, rest: T.Any) -> Either:
+    """Reads val, and puts it in the parser (going on to the next argument as a tail call)."""
+    match reader.run(val):
+        case Right(x):
+            return _run(env, put(Nil(x)), rest, True)
+        case Left(ErrorMsg(msg)) if name is not None:
+            return _fail(env, ErrorMsg(f"option {name}: {msg}"))
+        case Left(err):
+            return _fail(env, err)
+
+
+case def _take_command:
+    """Parses the arguments of a command, by itself or as a part of the parser that it's in."""
+    type(backtrack: T.Any, env: Env, ctx: Context, put: _Rebuild, rest: T.Any) -> Either
+    case(SubparserInline(), env, ctx, put, rest) =
+        _run(env._replace(contexts=(ctx,) + env.contexts), put(ctx.info.infoParser), rest, False)
+    case(NoBacktrack(), env, ctx, put, rest) =
+        _run_all(_inside(env, ctx), ctx.info.infoParser, rest) |> either$(Left, x => _run(env, put(Nil(x)), (), True))
+    case(Backtrack(), env, ctx, put, rest) =
+        _run(_inside(env, ctx), ctx.info.infoParser, rest, False) |> either$(
+            Left,
+            (def ((x, unused, p)) => _run(env._replace(tried=env.tried + (p,)), put(Nil(x)), unused, True)),
+        )
+
+
+def _inside(env: Env, ctx: Context) -> Env =
+    env._replace(contexts=(ctx,) + env.contexts, policy=ctx.info.infoPolicy)
+
+
+def _run_all(env: Env, p: Parser, args: T.Any) -> Either[Stopped, T.Any] =
+    """The value of p, if it uses all of args."""
+    _run(env, p, args, False) |> either$(
+        Left, (def ((x, unused, q)) => _unexpected(env, unused[0], q) if unused else Right(x))
+    )
+
+
+def runParserInfo(
+    prefs: ParserPrefs, parser_info: ParserInfo, args: str$[], completing: bool = False
+) -> Either[Stopped, T.Any] =
+    """
+    runParserInfo :: MonadP m => ParserInfo a -> Args -> m a
+    """
+    _run_all(
+        Env(prefs, parser_info.infoPolicy, completing=completing), parser_info.infoParser, _cons_list(tuple(args))
+    )
+
+
+def commandContext(parser_info: ParserInfo, name: str) -> T.Tuple[Context, ...] =
+    """The Context of a command of a parser, if it has one with that name (for --help COMMAND)."""
+    _search_arg(env, parser_info.infoParser, name) |> maybe$((), found) where:
+        env = Env(ParserPrefs(), parser_info.infoPolicy)
+
+        def found(match_: T.Any) -> T.Tuple[Context, ...] =
+            (Context(name, dict(reader.commands)[name]),) if reader `isinstance` CmdReader else () where:
+                reader = match_[0].optMain
+
+
+__all__ = [
+    "evalParser",
+    "treeMapParser",
+    "mapParser",
+    "mapParserOptions",
+    "parseWord",
+    "Stopped",
+    "Failed",
+    "CompletesArg",
+    "CompletesOptions",
+    "runParserInfo",
+    "commandContext",
+]

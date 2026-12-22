@@ -1,0 +1,19 @@
+"""
+Prettyprinter.Render.String (the prettyprinter package): rendering to a str.
+"""
+
+from prelude.base.show import ShowS
+from prelude.Prettyprinter import SimpleDocStream, renderString
+
+
+def renderShowS(stream: SimpleDocStream) -> ShowS =
+    """
+    renderShowS :: SimpleDocStream ann -> ShowS
+    """
+    (renderString(stream) + .)
+
+
+__all__ = [
+    "renderString",
+    "renderShowS",
+]

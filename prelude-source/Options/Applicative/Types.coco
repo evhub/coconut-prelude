@@ -1,0 +1,433 @@
+"""
+Options.Applicative.Types: what option parsers are made of.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, bind, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Either, Left, Right, either
+from prelude.Options.Applicative.Help.Chunk import Chunk, noChunk
+from prelude.Options.Applicative.Help.Pretty import Doc
+from prelude.Options.Applicative.Help.Types import ParserHelp, helpText, renderHelp  # NOQA (re-exported)
+from prelude.System.Exit import ExitCode
+
+
+# Errors:
+
+
+union IsCmdStart:
+    """
+    data IsCmdStart = CmdStart | CmdCont
+    -- whether a command had no arguments at all
+    """
+    data CmdStart()
+    data CmdCont()
+
+
+union ParseError:
+    """
+    data ParseError
+        = ErrorMsg String
+        | InfoMsg String
+        | ShowHelpText (Maybe String)
+        | UnknownError
+        | MissingError IsCmdStart (Parser a)
+        | ExpectsArgError String
+        | UnexpectedError String (Parser a)
+    -- why there's no result (ShowHelpText and InfoMsg are successes)
+    """
+    data ErrorMsg(message: str)
+    data InfoMsg(message: str)
+    data ShowHelpText(command: Maybe[str])
+    data UnknownError()
+    data MissingError(start: IsCmdStart, parser: T.Any)
+    data ExpectsArgError(option: str)
+    data UnexpectedError(arg: str, parser: T.Any)
+
+    with:
+        @staticmethod
+        def __mempty__() -> ParseError = UnknownError()
+
+        def __mappend__(self, other: ParseError) -> ParseError = self if other `isinstance` UnknownError else other
+
+
+# Readers:
+
+
+data ReadM[A](run: str -> Either[ParseError, A]) from Monadic[A]:
+    """
+    newtype ReadM a
+    -- turns an argument into a value: run(s) is Right(value) or Left(error)
+    """
+
+    def __fmap__[B](self, func: A -> B) -> ReadM[B] = ReadM(s => fmap(func, self.run(s)))
+
+    def __bind__[B](self, func: A -> ReadM[B]) -> ReadM[B] = ReadM(
+        s => self.run(s) |> either$(Left, x => func(x).run(s))
+    )
+
+    @staticmethod
+    def __pure__(x: T.Any) -> ReadM = ReadM(_ => Right(x))
+
+    @staticmethod
+    def __fail__(msg: str) -> ReadM = readerError(msg)
+
+    @staticmethod
+    def __empty__() -> ReadM = readerAbort(UnknownError())
+
+    def __alt__[B](self, other: ReadM[B]) -> ReadM[A | B]:
+        second = T.cast(T.Any, other `asTypeOf` self)
+        return ReadM(
+            s => self.run(s) |> either$(err => second.run(s) |> either$(err.__mappend__ ..> Left, Right), Right)
+        )
+
+
+#: readerAsk :: ReadM String
+#: -- the argument
+readerAsk: ReadM[str] = ReadM(Right)
+
+
+def readerAbort(err: ParseError) -> ReadM[T.Any] =
+    """
+    readerAbort :: ParseError -> ReadM a
+    """
+    ReadM(_ => Left(err))
+
+
+def readerError(msg: str) -> ReadM[T.Any] =
+    """
+    readerError :: String -> ReadM a
+    """
+    readerAbort(ErrorMsg(msg))
+
+
+data Completer(runCompleter: str -> IO[T.List[str]]):
+    """
+    newtype Completer = Completer { runCompleter :: String -> IO [String] }
+    -- what the start of an argument could be completed to; <> tries both
+    """
+
+    @staticmethod
+    def __mempty__() -> Completer = noCompleter
+
+    def __mappend__(self, other: Completer) -> Completer = Completer(
+        word => self.runCompleter(word) `bind` (xs => other.runCompleter(word) |> fmap$((xs+.)))
+    )
+
+
+noCompleter: Completer = Completer(_ => IO(() => []))
+
+
+def mkCompleter(func: str -> IO[T.List[str]]) -> Completer =
+    """
+    mkCompleter :: (String -> IO [String]) -> Completer
+    """
+    Completer(func)
+
+
+# Options:
+
+
+union OptReader:
+    """
+    data OptReader a
+    -- what an option does: reads an argument, is a flag, or is a positional
+    --  argument or a set of commands (with the title of its group, if any)
+    """
+    data OptionReader(names: T.Tuple[str, ...], reader: ReadM, completer: Completer, no_arg_error: str -> ParseError)
+    data FlagReader(names: T.Tuple[str, ...], active: T.Any)
+    data ArgReader(reader: ReadM, completer: Completer)
+    data CmdReader(group: str?, commands: T.Tuple[(str; ParserInfo), ...])
+
+
+union OptVisibility:
+    """
+    data OptVisibility = Internal | Hidden | Visible
+    -- shown nowhere, only in the list of options, or in the usage line too
+    """
+    data Internal()
+    data Hidden()
+    data Visible()
+
+
+data OptProperties(
+    propVisibility: OptVisibility = Visible(),
+    propHelp: Chunk[Doc] = noChunk,
+    propMetaVar: str = "",
+    propShowDefault: str? = None,
+    propShowGlobal: bool = True,
+    propDescMod: (Doc -> Doc)? = None,
+    propGroup: T.Tuple[str, ...] = (),
+):
+    """
+    data OptProperties
+    -- how an option looks in the help
+    """
+
+
+data Option(optMain: OptReader, optProps: OptProperties):
+    """
+    data Option a
+    -- one option, flag, positional argument, or set of commands
+    """
+
+
+def optionNames(o: Option) -> T.Tuple[str, ...] =
+    """
+    optionNames :: OptReader a -> [OptName]
+    -- "--name" or "-n", none for arguments and commands
+    """
+    o.optMain.names if o.optMain `isinstance` (OptionReader, FlagReader) else ()
+
+
+union Parser[A]:
+    """
+    data Parser a
+    -- a tree of options: Nil is a parsed (or pure) value, Mapped and Mult
+    --  come from fmap and <*>, Alt from <|>, and Many from many and some
+    --  (holding the values so far, as a cons list with the last one first,
+    --  and the copy of the inner parser being filled in, if any)
+    """
+    data Nil(value: T.Any)
+    data NoParser()
+    data Opt(opt: Option)
+    data Mapped(func: T.Any -> T.Any, parser: T.Any)
+    data Mult(funcs: T.Any, parser: T.Any)
+    data Alt(left: T.Any, right: T.Any)
+    data Many(parser: T.Any, values: T.Any, at_least_one: bool, current: T.Any)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Parser = Nil(x)
+
+        @staticmethod
+        def __empty__() -> Parser = NoParser()
+
+        def __fmap__[B](self, func: A -> B) -> Parser[B] = Mapped(func, self)
+
+        def __ap__(self, other: T.Any) -> Parser = Mult(self, other `asTypeOf` self)
+
+        def __alt__[B](self, other: Parser[B]) -> Parser[A | B] = Alt(self, other `asTypeOf` self)
+
+        def __many__(self) -> Parser[T.List[A]] = Many(self, (), False, None)
+
+        def __some__(self) -> Parser[T.List[A]] = Many(self, (), True, None)
+
+
+# Programs and preferences:
+
+
+union ArgPolicy:
+    """
+    data ArgPolicy = Intersperse | NoIntersperse | AllPositionals | ForwardOptions
+    -- whether options can come after positional arguments (Intersperse),
+    --  can't (NoIntersperse), are never options (AllPositionals), or are
+    --  positional arguments when there's no such option (ForwardOptions)
+    """
+    data Intersperse()
+    data NoIntersperse()
+    data AllPositionals()
+    data ForwardOptions()
+
+
+data ParserInfo[A](
+    infoParser: Parser[A],
+    infoFullDesc: bool = True,
+    infoProgDesc: Chunk[Doc] = noChunk,
+    infoHeader: Chunk[Doc] = noChunk,
+    infoFooter: Chunk[Doc] = noChunk,
+    infoFailureCode: int = 1,
+    infoPolicy: ArgPolicy = Intersperse(),
+):
+    """
+    data ParserInfo a
+    -- a parser and the text around it in the help
+    """
+
+    def __fmap__[B](self, func: A -> B) -> ParserInfo[B] =
+        T.cast(T.Any, self._replace(infoParser=T.cast(T.Any, Mapped(func, self.infoParser))))
+
+
+union Backtracking:
+    """
+    data Backtracking = Backtrack | NoBacktrack | SubparserInline
+    -- whether options of a command's parent can come after the command
+    --  (Backtrack), can't (NoBacktrack), or can also be mixed with the
+    --  command's own (SubparserInline)
+    """
+    data Backtrack()
+    data NoBacktrack()
+    data SubparserInline()
+
+
+data ParserPrefs(
+    prefMultiSuffix: str = "",
+    prefDisambiguate: bool = False,
+    prefShowHelpOnError: bool = False,
+    prefShowHelpOnEmpty: bool = False,
+    prefBacktrack: Backtracking = Backtrack(),
+    prefColumns: int = 80,
+    prefHelpLongEquals: bool = False,
+    prefHelpShowGlobal: bool = False,
+    prefTabulateFill: int = 24,
+    prefBriefHangPoint: int = 35,
+):
+    """
+    data ParserPrefs
+    """
+
+
+data Context(name: str, info: ParserInfo):
+    """
+    data Context = forall a. Context String (ParserInfo a)
+    -- a command that's being parsed
+    """
+
+
+# Results:
+
+
+data ParserFailure[H](execFailure: str -> (H; ExitCode; int)):
+    """
+    newtype ParserFailure h = ParserFailure { execFailure :: String -> (h, ExitCode, Int) }
+    -- for a program's name, what to show, the exit code, and the width
+    """
+
+    def __fmap__[B](self, func: H -> B) -> ParserFailure[B] =
+        ParserFailure(self.execFailure ..> (def ((h, code, columns)) => (func(h), code, columns)))
+
+
+data CompletionResult(execCompletion: str -> IO[str]):
+    """
+    newtype CompletionResult = CompletionResult { execCompletion :: String -> IO String }
+    -- for a program's name, the completions or the shell script to print
+    """
+
+
+union ParserResult[A]:
+    """
+    data ParserResult a
+        = Success a
+        | Failure (ParserFailure ParserHelp)
+        | CompletionInvoked CompletionResult
+    """
+    data Success(value: A)
+    data Failure(failure: ParserFailure[ParserHelp])
+    data CompletionInvoked(completion: CompletionResult)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> ParserResult = Success(x)
+
+        def __fmap__(self, func: T.Any -> T.Any) -> ParserResult[T.Any] =
+            Success(func(self.value)) if self `isinstance` Success else self
+
+        def __bind__(self, func: T.Any -> T.Any) -> ParserResult[T.Any] =
+            func(self.value) if self `isinstance` Success else self
+
+
+def overFailure(func: ParserHelp -> ParserHelp, result: ParserResult[T.Any]) -> ParserResult[T.Any] =
+    """
+    overFailure :: (ParserHelp -> ParserHelp) -> ParserResult a -> ParserResult a
+    """
+    Failure(fmap(func, result.failure)) if result `isinstance` Failure else result
+
+
+# Trees of options:
+
+
+union OptTree:
+    """
+    data OptTree a
+        = Leaf a | MultNode [OptTree a] | AltNode AltNodeType [OptTree a] | BindNode (OptTree a)
+    -- a Parser with something for each option; an AltNode is optional if
+    --  one of its sides has a default, and a BindNode is repeated
+    """
+    data Leaf(value: T.Any)
+    data MultNode(trees: T.Tuple[OptTree, ...])
+    data AltNode(optional: bool, trees: T.Tuple[OptTree, ...])
+    data BindNode(tree: OptTree)
+
+
+case def filterOptional:
+    """
+    filterOptional :: OptTree a -> OptTree a
+    -- without what's optional
+    """
+    type(tree: OptTree) -> OptTree
+    case(MultNode(trees)) = MultNode(tuple(map(filterOptional, trees)))
+    case(AltNode(True, _)) = AltNode(True, ())
+    case(AltNode(_, trees)) = AltNode(False, tuple(map(filterOptional, trees)))
+    case(BindNode(tree)) = BindNode(filterOptional(tree))
+    case(tree) = tree
+
+
+__all__ = [
+    "IsCmdStart",
+    "CmdStart",
+    "CmdCont",
+    "ParseError",
+    "ErrorMsg",
+    "InfoMsg",
+    "ShowHelpText",
+    "UnknownError",
+    "MissingError",
+    "ExpectsArgError",
+    "UnexpectedError",
+    "ReadM",
+    "readerAsk",
+    "readerAbort",
+    "readerError",
+    "Completer",
+    "noCompleter",
+    "mkCompleter",
+    "OptReader",
+    "OptionReader",
+    "FlagReader",
+    "ArgReader",
+    "CmdReader",
+    "OptVisibility",
+    "Internal",
+    "Hidden",
+    "Visible",
+    "OptProperties",
+    "Option",
+    "optionNames",
+    "Parser",
+    "Nil",
+    "NoParser",
+    "Opt",
+    "Mapped",
+    "Mult",
+    "Alt",
+    "Many",
+    "ArgPolicy",
+    "Intersperse",
+    "NoIntersperse",
+    "AllPositionals",
+    "ForwardOptions",
+    "ParserInfo",
+    "Backtracking",
+    "Backtrack",
+    "NoBacktrack",
+    "SubparserInline",
+    "ParserPrefs",
+    "Context",
+    "ParserHelp",
+    "helpText",
+    "renderHelp",
+    "ParserFailure",
+    "CompletionResult",
+    "ParserResult",
+    "Success",
+    "Failure",
+    "CompletionInvoked",
+    "overFailure",
+    "OptTree",
+    "Leaf",
+    "MultNode",
+    "AltNode",
+    "BindNode",
+    "filterOptional",
+]

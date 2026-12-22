@@ -1,0 +1,15 @@
+"""
+Options.Applicative.Help: everything for making and changing help texts,
+including Prettyprinter and its terminal styles.
+"""
+
+import prelude.Options.Applicative.Help.Chunk as _Chunk
+import prelude.Options.Applicative.Help.Pretty as _Pretty
+from prelude.Options.Applicative.Help.Chunk import *  # type: ignore  # NOQA (re-exported)
+from prelude.Options.Applicative.Help.Pretty import *  # type: ignore  # NOQA (re-exported)
+from prelude.Options.Applicative.Help.Types import ParserHelp, helpText, renderHelp  # NOQA (re-exported)
+
+
+__all__ = ["ParserHelp", "helpText", "renderHelp"]
+__all__.extend(_Chunk.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Pretty.__all__)  # NOQA (re-exported; pyright reads this form)

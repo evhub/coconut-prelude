@@ -1,0 +1,118 @@
+"""
+Prettyprinter.Render.Util.SimpleDocTree (the prettyprinter package):
+renderers that work on a tree, for formats where what's annotated goes
+inside of something, like HTML.
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat, \fmap
+from prelude.base.foldable import sequenceA
+from prelude.Prettyprinter import SimpleDocStream, SimpleDoc, SText, SLine, SAnnPush, SAnnPop
+
+
+union SimpleDocTree:
+    """
+    data SimpleDocTree ann
+        = STEmpty | STText Text | STLine Int | STAnn ann (SimpleDocTree ann) | STConcat [SimpleDocTree ann]
+    """
+    data STEmpty()
+    data STText(text: str)
+    data STLine(indent: int)
+    data STAnn(ann: T.Any, tree: SimpleDocTree)
+    data STConcat(trees: T.Tuple[SimpleDocTree, ...])
+
+    with:
+        def __fmap__(self, func: T.Any -> T.Any) -> SimpleDocTree = reAnnotateST(func, self)
+
+
+def _concat(trees: T.Any) -> SimpleDocTree =
+    """The trees in a reversed cons list, in order."""
+    STEmpty() if not in_order else in_order[0] if len(in_order) == 1 else STConcat(in_order) where:
+        in_order = (trees |> iterate$(.[1]) |> takewhile$(bool) |> map$(.[0]) |> tuple)[::-1]
+
+
+case def _grow:
+    """Adds elem to the tree: opened is a cons list of the (annotation, trees) being filled in, innermost first."""
+    type(opened: T.Any, elem: SimpleDoc) -> T.Any
+    case(((ann, trees), outer), SText(text)) = ((ann, (STText(text), trees)), outer)
+    case(((ann, trees), outer), SLine(indent)) = ((ann, (STLine(indent), trees)), outer)
+    case(opened, SAnnPush(ann)) = ((ann, ()), opened)
+    case(((ann, inside), ((outer_ann, trees), outer)), SAnnPop()) =
+        ((outer_ann, (STAnn(ann, _concat(inside)), trees)), outer)
+    case(_, _):
+        raise ValueError("treeForm: an annotation ended that hadn't started")
+
+
+def treeForm(stream: SimpleDocStream) -> SimpleDocTree =
+    """
+    treeForm :: SimpleDocStream ann -> SimpleDocTree ann
+    """
+    reduce(_grow, stream, ((None, ()), ())) |> (def (((_, trees), _)) => _concat(trees))
+
+
+case def alterAnnotationsST:
+    """
+    alterAnnotationsST :: (ann -> [ann']) -> SimpleDocTree ann -> SimpleDocTree ann'
+    """
+    type(func: T.Any -> T.Any[], tree: SimpleDocTree) -> SimpleDocTree
+    case(func, STConcat(trees)) = STConcat(tuple(alterAnnotationsST(func, tree) for tree in trees))
+    case(func, STAnn(ann, tree)) =
+        reduce((inside, new) => STAnn(new, inside), reversed(func(ann)), alterAnnotationsST(func, tree))
+    case(_, tree) = tree
+
+
+def reAnnotateST(func: T.Any -> T.Any, tree: SimpleDocTree) -> SimpleDocTree =
+    """
+    reAnnotateST :: (ann -> ann') -> SimpleDocTree ann -> SimpleDocTree ann'
+    """
+    alterAnnotationsST(ann => (func(ann),), tree)
+
+
+def unAnnotateST(tree: SimpleDocTree) -> SimpleDocTree =
+    """
+    unAnnotateST :: SimpleDocTree ann -> SimpleDocTree xxx
+    """
+    alterAnnotationsST(const(()), tree)
+
+
+case def renderSimplyDecorated:
+    """
+    renderSimplyDecorated :: Monoid out => (Text -> out) -> (ann -> out -> out) -> SimpleDocTree ann -> out
+    -- with inside(ann, out) for what's annotated:
+    --  renderSimplyDecorated(ident, (tag, x) => f"<{tag}>{x}</{tag}>", tree)
+    """
+    type(text: str -> T.Any, inside: (T.Any, T.Any) -> T.Any, tree: SimpleDocTree) -> T.Any
+    case(text, _, STEmpty()) = text("")
+    case(text, _, STText(string)) = text(string)
+    case(text, _, STLine(indent)) = text("\n" + " " * indent)
+    case(text, inside, STAnn(ann, tree)) = inside(ann, renderSimplyDecorated(text, inside, tree))
+    case(text, inside, STConcat(trees)) = mconcat([renderSimplyDecorated(text, inside, tree) for tree in trees])
+
+
+case def renderSimplyDecoratedA:
+    """
+    renderSimplyDecoratedA :: (Applicative f, Monoid out) => (Text -> f out) -> (ann -> f out -> f out) -> SimpleDocTree ann -> f out
+    -- renderSimplyDecorated with effects
+    """
+    type(text: str -> T.Any, inside: (T.Any, T.Any) -> T.Any, tree: SimpleDocTree) -> T.Any
+    case(text, inside, STAnn(ann, tree)) = inside(ann, renderSimplyDecoratedA(text, inside, tree))
+    case(text, inside, STConcat(trees)) =
+        sequenceA([renderSimplyDecoratedA(text, inside, tree) for tree in trees]) |> fmap$(mconcat)
+    case(text, inside, tree) = renderSimplyDecorated(text, inside, tree)
+
+
+__all__ = [
+    "SimpleDocTree",
+    "STEmpty",
+    "STText",
+    "STLine",
+    "STAnn",
+    "STConcat",
+    "treeForm",
+    "alterAnnotationsST",
+    "reAnnotateST",
+    "unAnnotateST",
+    "renderSimplyDecorated",
+    "renderSimplyDecoratedA",
+]

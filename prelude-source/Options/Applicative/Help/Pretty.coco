@@ -1,0 +1,325 @@
+"""
+Options.Applicative.Help.Pretty: Prettyprinter and its terminal styles, with
+the layouts that help texts are made of.
+"""
+
+import typing as T
+
+from prelude.Prettyprinter import (
+    Doc,
+    pretty,
+    viaShow,
+    unsafeViaShow,
+    emptyDoc,
+    hardline,
+    line,
+    line_,
+    softline,
+    softline_,
+    group,
+    flatAlt,
+    nest,
+    column,
+    nesting,
+    pageWidth,
+    align,
+    hang,
+    indent,
+    spaces,
+    width,
+    fill,
+    fillBreak,
+    concatWith,
+    hsep,
+    vsep,
+    fillSep,
+    sep,
+    hcat,
+    vcat,
+    fillCat,
+    cat,
+    punctuate,
+    enclose,
+    surround,
+    encloseSep,
+    \list,
+    tupled,
+    plural,
+    squotes,
+    dquotes,
+    parens,
+    angles,
+    brackets,
+    braces,
+    lparen,
+    rparen,
+    langle,
+    rangle,
+    lbracket,
+    rbracket,
+    lbrace,
+    rbrace,
+    squote,
+    dquote,
+    semi,
+    colon,
+    comma,
+    space,
+    dot,
+    slash,
+    backslash,
+    equals,
+    pipe,
+    annotate,
+    alterAnnotations,
+    unAnnotate,
+    reAnnotate,
+    PageWidth,
+    AvailablePerLine,
+    Unbounded,
+    LayoutOptions,
+    defaultLayoutOptions,
+    SimpleDoc,
+    SimpleDocStream,
+    SText,
+    SLine,
+    SAnnPush,
+    SAnnPop,
+    layoutPretty,
+    layoutSmart,
+    layoutCompact,
+    renderString,
+    alterAnnotationsS,
+    reAnnotateS,
+    unAnnotateS,
+    removeTrailingWhitespace,
+    FusionDepth,
+    Shallow,
+    Deep,
+    fuse,
+)  # NOQA (re-exported)
+from prelude.Prettyprinter import operator <+>
+from prelude.Prettyprinter.Render.Terminal import (
+    AnsiStyle,
+    Black,
+    Red,
+    Green,
+    Yellow,
+    Blue,
+    Magenta,
+    Cyan,
+    White,
+    color,
+    colorDull,
+    bgColor,
+    bgColorDull,
+    bold,
+    italicized,
+    underlined,
+    renderStrict,
+    putDoc,
+)  # NOQA (re-exported)
+
+
+#: linebreak :: Doc
+linebreak: Doc = line_
+
+
+def above(x: T.Any, y: T.Any) -> Doc =
+    """
+    (.$.) :: Doc -> Doc -> Doc
+    """
+    pretty(x) + line + y
+
+
+def softly(x: T.Any, y: T.Any) -> Doc =
+    """
+    (</>) :: Doc -> Doc -> Doc
+    """
+    pretty(x) + softline + y
+
+
+def ifElseAtRoot(at_root: Doc -> Doc, elsewhere: Doc -> Doc, doc: Doc) -> Doc =
+    """
+    ifElseAtRoot :: (Doc -> Doc) -> (Doc -> Doc) -> Doc -> Doc
+    -- at_root(doc) at the start of the nesting level, and elsewhere(doc) if not
+    """
+    nesting(i => column(j => at_root(doc) if i == j else elsewhere(doc)))
+
+
+def ifNotAtRoot(func: Doc -> Doc, doc: Doc) -> Doc =
+    """
+    ifNotAtRoot :: (Doc -> Doc) -> Doc -> Doc
+    """
+    ifElseAtRoot(ident, func, doc)
+
+
+def ifAtRoot(func: Doc -> Doc, doc: Doc) -> Doc =
+    """
+    ifAtRoot :: (Doc -> Doc) -> Doc -> Doc
+    """
+    ifElseAtRoot(func, ident, doc)
+
+
+def groupOrNestLine(doc: Doc) -> Doc =
+    """
+    groupOrNestLine :: Doc -> Doc
+    -- doc on the rest of this line if it fits, or else nested on the next
+    """
+    group(ifNotAtRoot((linebreak+.), nest(2, doc)))
+
+
+def altSep(x: Doc, y: Doc) -> Doc =
+    """
+    altSep :: Doc -> Doc -> Doc
+    -- x | y, with a line break after the | if it's needed
+    """
+    group((x <+> "|") + line) + group(linebreak) + y
+
+
+def hangAtIfOver(i: int, j: int, doc: Doc) -> Doc =
+    """
+    hangAtIfOver :: Int -> Int -> Doc -> Doc
+    -- doc, aligned if this is column j or earlier, or else indented by i on
+    --  the next line
+    """
+    column(k => align(doc) if k <= j else linebreak + ifAtRoot(indent$(i), doc))
+
+
+def renderPretty(ribbon: float, columns: int, doc: Doc) -> SimpleDocStream =
+    """
+    renderPretty :: Double -> Int -> Doc -> SimpleDocStream AnsiStyle
+    """
+    layoutPretty(LayoutOptions(AvailablePerLine(columns, ribbon)), doc)
+
+
+def prettyString(ribbon: float, columns: int, doc: Doc) -> str =
+    """
+    prettyString :: Double -> Int -> Doc -> String
+    """
+    renderStrict(renderPretty(ribbon, columns, doc))
+
+
+__all__ = [
+    "linebreak",
+    "above",
+    "softly",
+    "ifElseAtRoot",
+    "ifNotAtRoot",
+    "ifAtRoot",
+    "groupOrNestLine",
+    "altSep",
+    "hangAtIfOver",
+    "renderPretty",
+    "prettyString",
+    "AnsiStyle",
+    "Black",
+    "Red",
+    "Green",
+    "Yellow",
+    "Blue",
+    "Magenta",
+    "Cyan",
+    "White",
+    "color",
+    "colorDull",
+    "bgColor",
+    "bgColorDull",
+    "bold",
+    "italicized",
+    "underlined",
+    "Doc",
+    "pretty",
+    "viaShow",
+    "unsafeViaShow",
+    "emptyDoc",
+    "hardline",
+    "line",
+    "line_",
+    "softline",
+    "softline_",
+    "group",
+    "flatAlt",
+    "nest",
+    "column",
+    "nesting",
+    "pageWidth",
+    "align",
+    "hang",
+    "indent",
+    "spaces",
+    "width",
+    "fill",
+    "fillBreak",
+    "concatWith",
+    "hsep",
+    "vsep",
+    "fillSep",
+    "sep",
+    "hcat",
+    "vcat",
+    "fillCat",
+    "cat",
+    "punctuate",
+    "enclose",
+    "surround",
+    "encloseSep",
+    "list",
+    "tupled",
+    "plural",
+    "squotes",
+    "dquotes",
+    "parens",
+    "angles",
+    "brackets",
+    "braces",
+    "lparen",
+    "rparen",
+    "langle",
+    "rangle",
+    "lbracket",
+    "rbracket",
+    "lbrace",
+    "rbrace",
+    "squote",
+    "dquote",
+    "semi",
+    "colon",
+    "comma",
+    "space",
+    "dot",
+    "slash",
+    "backslash",
+    "equals",
+    "pipe",
+    "annotate",
+    "alterAnnotations",
+    "unAnnotate",
+    "reAnnotate",
+    "PageWidth",
+    "AvailablePerLine",
+    "Unbounded",
+    "LayoutOptions",
+    "defaultLayoutOptions",
+    "SimpleDoc",
+    "SimpleDocStream",
+    "SText",
+    "SLine",
+    "SAnnPush",
+    "SAnnPop",
+    "layoutPretty",
+    "layoutSmart",
+    "layoutCompact",
+    "renderString",
+    "renderStrict",
+    "putDoc",
+    "alterAnnotationsS",
+    "reAnnotateS",
+    "unAnnotateS",
+    "removeTrailingWhitespace",
+    "FusionDepth",
+    "Shallow",
+    "Deep",
+    "fuse",
+    (<+>).__name__,
+]

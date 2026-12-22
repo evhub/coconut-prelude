@@ -1,0 +1,122 @@
+"""
+Control.Monad.Morph (the mmorph package): changing the monad inside a monad
+transformer. hoist(nat, t) applies nat, a function from one monad to another
+(such as lift, generalize, or atomically), to the actions that t runs:
+
+    hoist(generalize, counter)  # a StateT over Identity, over IO instead
+
+A transformer of your own supports hoist with a __hoist__(self, nat) method,
+and embed with __embed__(self, func).
+"""
+
+import typing as T
+
+from prelude.base.classes import pure, bind, asTypeOf, Polymorphic, ByType, \lift  # NOQA (re-exported)
+from prelude.base.instances import defines, method, instance, noInstance
+from prelude.base.types import Just, nothing, Left
+from prelude.Control.Monad.Logic import Logic, hoistLogicT
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT, mapExceptT
+from prelude.Control.Monad.Trans.Free import FreeT, hoistFreeT
+from prelude.Control.Monad.Trans.Identity import IdentityT, runIdentityT
+from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT, mapMaybeT
+from prelude.Control.Monad.Trans.RWS import RWST, mapRWST
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT, mapReaderT
+from prelude.Control.Monad.Trans.State import StateT, mapStateT
+from prelude.Control.Monad.Trans.Writer import WriterT, mapWriterT
+
+
+case def hoist:
+    """
+    hoist :: (MFunctor t, Monad m) => (forall a. m a -> n a) -> t m b -> t n b
+    """
+    type(nat: T.Any -> T.Any, t: T.Any) -> T.Any
+    case(nat, t if t `defines` "__hoist__") = method(t, "__hoist__")(nat)
+    case(nat, t `isinstance` Polymorphic) = ByType("hoist", example => hoist(nat, t `asTypeOf` example))
+    case(_, t) = noInstance("MFunctor", t)
+
+
+def embed(func: T.Any -> T.Any, t: T.Any) -> T.Any =
+    """
+    embed :: (MMonad t, Monad n) => (forall a. m a -> t n a) -> t m b -> t n b
+    -- replaces each action of the inner monad with one of the same
+    --  transformer, combining the two layers of it
+    """
+    method(t, "__embed__")(func) if t `defines` "__embed__" else noInstance("MMonad", t)
+
+
+def squash(t: T.Any) -> T.Any =
+    """
+    squash :: (Monad m, MMonad t) => t (t m) a -> t m a
+    """
+    embed(ident, t)
+
+
+def generalize(m: T.Any) -> T.Any =
+    """
+    generalize :: Monad m => Identity a -> m a
+    """
+    pure(m.runIdentity)
+
+
+@instance(StateT)
+class _StateTMorph:
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = mapStateT(nat, self)
+
+
+@instance(RWST)
+class _RWSTMorph:
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = mapRWST(nat, self)
+
+
+@instance(FreeT)
+class _FreeTMorph:
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = hoistFreeT(nat, self)
+
+
+@instance(Logic)
+class _LogicTMorph:
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = hoistLogicT(nat, T.cast(T.Any, self))
+
+
+@instance(WriterT)
+class _WriterTMorph:
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = mapWriterT(nat, self)
+
+
+@instance(IdentityT)
+class _IdentityTMorph:
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = IdentityT(nat(runIdentityT(self)))
+
+    def __embed__(self, func: T.Any -> T.Any) -> T.Any = func(runIdentityT(self))
+
+
+@instance(ReaderT)
+class _ReaderTMorph:
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = mapReaderT(nat, self)
+
+    def __embed__(self, func: T.Any -> T.Any) -> T.Any = ReaderT(env => runReaderT(func(runReaderT(self, env)), env))
+
+
+@instance(MaybeT)
+class _MaybeTMorph:
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = mapMaybeT(nat, self)
+
+    def __embed__(self, func: T.Any -> T.Any) -> T.Any =
+        MaybeT(runMaybeT(func(runMaybeT(self))) `bind` (m => pure(m.x if m `isinstance` Just else nothing)))
+
+
+@instance(ExceptT)
+class _ExceptTMorph:
+    def __hoist__(self, nat: T.Any -> T.Any) -> T.Any = mapExceptT(nat, self)
+
+    def __embed__(self, func: T.Any -> T.Any) -> T.Any =
+        ExceptT(runExceptT(func(runExceptT(self))) `bind` (r => pure(r if r `isinstance` Left else r.x)))
+
+
+__all__ = [
+    "hoist",
+    "embed",
+    "squash",
+    "generalize",
+    "lift",
+]

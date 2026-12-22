@@ -1,0 +1,43 @@
+"""
+Prettyprinter.Render.Text (the prettyprinter package): rendering to Text,
+which is a str, or to a Handle.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Prettyprinter import (
+    SimpleDocStream,
+    defaultLayoutOptions,
+    layoutPretty,
+    putDoc,
+    renderStrict,
+)  # NOQA (re-exported)
+from prelude.System.IO import Handle, hPutStr
+
+
+renderLazy = renderStrict
+
+
+def renderIO(handle: Handle, stream: SimpleDocStream) -> IO[Unit] =
+    """
+    renderIO :: Handle -> SimpleDocStream ann -> IO ()
+    """
+    hPutStr(handle, renderStrict(stream))
+
+
+def hPutDoc(handle: Handle, doc: T.Any) -> IO[Unit] =
+    """
+    hPutDoc :: Handle -> Doc ann -> IO ()
+    """
+    renderIO(handle, layoutPretty(defaultLayoutOptions, doc))
+
+
+__all__ = [
+    "renderStrict",
+    "renderLazy",
+    "renderIO",
+    "putDoc",
+    "hPutDoc",
+]

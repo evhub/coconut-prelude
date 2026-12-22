@@ -1,0 +1,32 @@
+"""
+Options.Applicative.Help.Levenshtein: how far apart two words are.
+"""
+
+import typing as T
+
+
+def editDistance(a: T.Any[], b: T.Any[]) -> int =
+    """
+    editDistance :: Eq a => [a] -> [a] -> Int
+    -- the Damerau-Levenshtein distance: how many insertions, deletions,
+    --  substitutions, and swaps of neighbours it takes to turn a into b
+    """
+    reduce(_next_row$(a, b), range(len(a)), ((), tuple(range(len(b) + 1))))[1][-1]
+
+
+def _next_row(a: T.Any[], b: T.Any[], rows: (T.Tuple[int, ...]; T.Tuple[int, ...]), i: int) -> (T.Tuple[int, ...]; T.Tuple[int, ...]) =
+    """The last row and the one after it, which has the distance from a[:i + 1] to each prefix of b."""
+    (last, tuple(scan(distance, range(len(b)), i + 1))) where:
+        before, last = rows
+
+        def distance(left: int, j: int) -> int = min(
+            left + 1,
+            last[j + 1] + 1,
+            last[j] + (a[i] != b[j]),
+            before[j - 1] + 1 if i and j and a[i] == b[j - 1] and a[i - 1] == b[j] else left + 1,
+        )
+
+
+__all__ = [
+    "editDistance",
+]

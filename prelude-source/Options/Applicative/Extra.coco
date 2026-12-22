@@ -1,0 +1,290 @@
+"""
+Options.Applicative.Extra: running parsers, and what they show if they fail.
+"""
+
+import sys as _sys
+import typing as T
+
+from prelude.base.classes import \fmap, mconcat, apFlipped
+from prelude.base.io import IO, unIO
+from prelude.base.types import Maybe, Just, nothing, Left, Right
+from prelude.Options.Applicative.BashCompletion import bashCompletionParser, isCompletionRequest
+from prelude.Options.Applicative.Builder import (
+    Mod,
+    long,
+    short,
+    \help,
+    hidden,
+    noGlobal,
+    value,
+    metavar,
+    noArgError,
+    option,
+    infoOption,
+    subparser,
+    defaultPrefs,
+)
+from prelude.Options.Applicative.Common import mapParser, runParserInfo, commandContext, Failed
+from prelude.Options.Applicative.Help.Chunk import (
+    Chunk,
+    noChunk,
+    stringChunk,
+    vcatChunks,
+    operator <<+>>,
+)
+from prelude.Options.Applicative.Help.Core import (
+    descriptionHelp,
+    errorHelp,
+    footerHelp,
+    headerHelp,
+    missingDesc,
+    parserGlobals,
+    parserHelp,
+    parserUsage,
+    suggestionsHelp,
+    usageHelp,
+)
+from prelude.Options.Applicative.Help.Levenshtein import editDistance
+from prelude.Options.Applicative.Help.Pretty import Doc, above, indent, pretty
+from prelude.Options.Applicative.Types import (
+    ParseError,
+    ErrorMsg,
+    InfoMsg,
+    ShowHelpText,
+    UnknownError,
+    MissingError,
+    ExpectsArgError,
+    UnexpectedError,
+    CmdStart,
+    readerAsk,
+    readerAbort,
+    Option,
+    optionNames,
+    CmdReader,
+    Parser,
+    Mult,
+    ParserInfo,
+    ParserPrefs,
+    Context,
+    ParserHelp,
+    renderHelp,
+    ParserFailure,
+    ParserResult,
+    Success,
+    Failure,
+    CompletionInvoked,
+)
+from prelude.System.Environment import getArgs, getProgName
+from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess, exitWith
+
+
+# Common options:
+
+
+def helperWith(mod: Mod) -> Parser[T.Any -> T.Any] =
+    """
+    helperWith :: Mod OptionFields (a -> a) -> Parser (a -> a)
+    -- helper, with your own names and help
+    """
+    option(
+        readerAsk.__bind__(name => readerAbort(ShowHelpText(Just(name)))),
+        mconcat([value(ident), metavar(""), noGlobal, noArgError(ShowHelpText(nothing)), hidden, mod]),
+    )
+
+
+#: helper :: Parser (a -> a)
+#: -- --help and -h, which print the help text (or with --help COMMAND, that
+#: --  command's) and exit (use p <**> helper)
+helper: Parser[T.Any -> T.Any] = helperWith(mconcat([long("help"), short("h"), help("Show this help text")]))
+
+
+def hsubparser(mod: Mod) -> Parser[T.Any] =
+    """
+    hsubparser :: Mod CommandFields a -> Parser a
+    -- subparser, with --help added to each command
+    """
+    subparser(mod._replace(commands=helped)) where:
+        helped = tuple(
+            (name, sub._replace(infoParser=sub.infoParser `apFlipped` helper)) for name, sub in mod.commands
+        )
+
+
+def simpleVersioner(version: str) -> Parser[T.Any -> T.Any] =
+    """
+    simpleVersioner :: String -> Parser (a -> a)
+    """
+    infoOption(version, mconcat([long("version"), help("Show version information"), hidden]))
+
+
+# Failures:
+
+
+def _did_you_mean(arg: str, p: Parser) -> Chunk[Doc] =
+    """The options and commands of p that are almost arg."""
+    vcatChunks(map(stringChunk, close)) |> fmap$(doc => pretty(prose) `above` indent(4, doc)) where:
+        def names(unreachable: bool, o: Option) -> str$[] = (
+            optionNames(o) if not o.optMain `isinstance` CmdReader
+            else [] if unreachable
+            else map(.[0], o.optMain.commands)
+        )
+
+        typed = arg.partition("=")[0] if arg.startswith("--") else arg
+        close = [name for name in dict.fromkeys(flatten(mapParser(names, p))) if editDistance(name, typed) < 3]
+        prose = "Did you mean this?" if len(close) < 2 else "Did you mean one of these?"
+
+
+case def _suggestions:
+    type(err: ParseError) -> Chunk[Doc]
+    case(UnexpectedError(arg, p)) = _did_you_mean(arg, p)
+    case(_) = noChunk
+
+
+case def _shows_help:
+    """Whether an error comes with the whole help text."""
+    type(prefs: ParserPrefs, err: ParseError) -> bool
+    case(_, ShowHelpText(_)) = True
+    case(_, InfoMsg(_)) = False
+    case(prefs, MissingError(CmdStart(), _) if prefs.prefShowHelpOnEmpty) = True
+    case(prefs, _) = prefs.prefShowHelpOnError
+
+
+case def _message:
+    type(prefs: ParserPrefs, err: ParseError) -> Chunk[Doc]
+    case(_, ErrorMsg(msg) | InfoMsg(msg)) = stringChunk(msg)
+    case(prefs, MissingError(CmdStart(), _) if prefs.prefShowHelpOnEmpty) = noChunk
+    case(prefs, MissingError(_, p)) = stringChunk("Missing:") <<+>> missingDesc(prefs, p)
+    case(_, ExpectsArgError(name)) = stringChunk(f"The option `{name}` expects an argument.")
+    case(_, UnexpectedError(arg, _)) =
+        stringChunk(f"Invalid {'option' if arg.startswith('-') else 'argument'} `{arg}'")
+    case(_, ShowHelpText(_) | UnknownError()) = noChunk
+
+
+def parserFailure(
+    prefs: ParserPrefs, parser_info: ParserInfo, err: ParseError, contexts: Context[]
+) -> ParserFailure[ParserHelp] =
+    """
+    parserFailure :: ParserPrefs -> ParserInfo a -> ParseError -> [Context] -> ParserFailure ParserHelp
+    -- what to show for an error in a command (contexts has the commands that
+    --  it's in, innermost first). For example, this shows the help text:
+    --  handleParseResult(Failure(parserFailure(prefs, info, ShowHelpText(nothing), [])))
+    """
+    ParserFailure(progn => (shown(progn), code, prefs.prefColumns)) where:
+        outer = contexts[0].info if contexts else parser_info
+        asked = (
+            commandContext(outer, err.command.x)
+            if err `isinstance` ShowHelpText and err.command `isinstance` Just else ()
+        )
+        inside = asked + tuple(contexts)
+        current = inside[0].info if inside else parser_info
+        code = ExitSuccess() if err `isinstance` (ShowHelpText, InfoMsg) else ExitFailure(parser_info.infoFailureCode)
+        parents = [ctx.info.infoParser for ctx in inside[1:]] + [parser_info.infoParser] if inside else []
+
+        def shown(progn: str) -> ParserHelp = mconcat([
+            ParserHelp(),
+            around if _shows_help(prefs, err) and current.infoFullDesc else ParserHelp(),
+            ParserHelp() if err `isinstance` InfoMsg else usage(progn),
+            suggestionsHelp(_suggestions(err)),
+            parserGlobals(prefs, reduce(Mult, parents)) if prefs.prefHelpShowGlobal and parents else ParserHelp(),
+            errorHelp(_message(prefs, err)),
+        ])
+
+        around = mconcat([
+            headerHelp(current.infoHeader),
+            footerHelp(current.infoFooter),
+            parserHelp(prefs, current.infoParser),
+        ])
+
+        def usage(progn: str) -> ParserHelp =
+            usageHelp(
+                Chunk(Just(parserUsage(prefs, current.infoParser, " ".join([progn, *names]))))
+            ).__mappend__(descriptionHelp(current.infoProgDesc if current.infoFullDesc else noChunk)) where:
+                names = [ctx.name for ctx in inside][::-1]
+
+
+def renderFailure(failure: ParserFailure[ParserHelp], progn: str) -> (str; ExitCode) =
+    """
+    renderFailure :: ParserFailure ParserHelp -> String -> (String, ExitCode)
+    -- the text to print (the help, an error with the usage line, or an
+    --  info option's text) and the exit code
+    """
+    (renderHelp(width, h), code) where:
+        h, code, width = failure.execFailure(progn)
+
+
+# Running parsers:
+
+
+def execParserPure[A](prefs: ParserPrefs, parser_info: ParserInfo[A], args: str$[]) -> ParserResult[A]:
+    """
+    execParserPure :: ParserPrefs -> ParserInfo a -> [String] -> ParserResult a
+    """
+    arg_list = tuple(args)
+    completing = isCompletionRequest(arg_list)
+    parser = ParserInfo(bashCompletionParser(parser_info, prefs)) if completing else parser_info
+    match runParserInfo(prefs, T.cast(T.Any, parser), arg_list):
+        case Right(x):
+            return CompletionInvoked(x) if completing else Success(x)
+        case Left(Failed(err, contexts)):
+            return Failure(parserFailure(prefs, parser_info, err, contexts))
+        case Left(_):
+            return Failure(parserFailure(prefs, parser_info, UnknownError(), ()))
+
+
+case def getParseResult[A]:
+    """
+    getParseResult :: ParserResult a -> Maybe a
+    """
+    type(result: ParserResult[A]) -> Maybe[A]
+    case(Success(x)) = Just(x)
+    case(_) = nothing
+
+
+def handleParseResult[A](result: ParserResult[A]) -> IO[A] =
+    """
+    handleParseResult :: ParserResult a -> IO a
+    -- the value, or prints the help or error (to stdout for --help, stderr
+    --  for errors) and exits
+    """
+    IO(() => _handle(result))
+
+
+case def _handle:
+    type(result: ParserResult) -> T.Any
+    case(Success(x)) = x
+    case(Failure(failure)):
+        text, code = renderFailure(failure, unIO(getProgName))
+        print(text, file=_sys.stdout if code `isinstance` ExitSuccess else _sys.stderr)
+        return unIO(exitWith(code))
+    case(CompletionInvoked(completion)):
+        print(unIO(completion.execCompletion(unIO(getProgName))), end="")
+        return unIO(exitWith(ExitSuccess()))
+
+
+def customExecParser[A](prefs: ParserPrefs, parser_info: ParserInfo[A]) -> IO[A] =
+    """
+    customExecParser :: ParserPrefs -> ParserInfo a -> IO a
+    """
+    IO(() => unIO(getArgs) |> execParserPure$(prefs, parser_info) |> _handle)
+
+
+def execParser[A](parser_info: ParserInfo[A]) -> IO[A] =
+    """
+    execParser :: ParserInfo a -> IO a
+    -- parses the program's arguments, or prints the help or an error and exits
+    """
+    customExecParser(defaultPrefs, parser_info)
+
+
+__all__ = [
+    "helper",
+    "helperWith",
+    "hsubparser",
+    "simpleVersioner",
+    "parserFailure",
+    "renderFailure",
+    "execParserPure",
+    "getParseResult",
+    "handleParseResult",
+    "customExecParser",
+    "execParser",
+]

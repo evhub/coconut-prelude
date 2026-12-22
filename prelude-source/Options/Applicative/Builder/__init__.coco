@@ -1,0 +1,583 @@
+"""
+Options.Applicative.Builder: making parsers, and the modifiers for them.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mconcat, alt, asTypeOf
+from prelude.base.show import show
+from prelude.base.types import Maybe, Just, nothing, maybe, Either, either
+from prelude.Options.Applicative.Builder.Completer import (
+    listIOCompleter,
+    listCompleter,
+    bashCompleter,
+)  # NOQA (re-exported)
+from prelude.Options.Applicative.Common import mapParserOptions
+from prelude.Options.Applicative.Help.Chunk import Chunk, paragraph
+from prelude.Options.Applicative.Help.Pretty import Doc
+from prelude.Options.Applicative.Types import (
+    ParseError,
+    InfoMsg,
+    ExpectsArgError,
+    ReadM,
+    readerAsk,
+    readerAbort,
+    readerError,
+    Completer,
+    noCompleter,
+    OptReader,
+    OptionReader,
+    FlagReader,
+    ArgReader,
+    CmdReader,
+    Internal,
+    Hidden,
+    Visible,
+    OptProperties,
+    Option,
+    Parser,
+    Nil,
+    Opt,
+    Alt,
+    ParserInfo,
+    NoIntersperse,
+    AllPositionals,
+    ForwardOptions,
+    ParserPrefs,
+    NoBacktrack,
+    SubparserInline,
+)
+from prelude.Text.Read import readEither
+
+
+# Readers:
+
+
+def _cannot_parse(s: str) -> ReadM[T.Any] = readerError(f"cannot parse value `{s}'")
+
+
+#: str :: IsString s => ReadM s
+#: -- the argument itself
+str_: ReadM[str] = readerAsk
+
+
+def eitherReader[A](func: str -> Either[str, A]) -> ReadM[A] =
+    """
+    eitherReader :: (String -> Either String a) -> ReadM a
+    """
+    readerAsk.__bind__(s => func(s) |> either$(readerError, ReadM.__pure__))
+
+
+def maybeReader[A](func: str -> Maybe[A]) -> ReadM[A] =
+    """
+    maybeReader :: (String -> Maybe a) -> ReadM a
+    """
+    readerAsk.__bind__(s => func(s) |> maybe$(_cannot_parse(s), ReadM.__pure__))
+
+
+#: auto :: Read a => ReadM a
+#: -- the argument read as a Haskell literal (3, 2.5, "text", Just 1, ...)
+auto: ReadM[T.Any] = maybeReader(s => readEither(s) |> either$(const(nothing), Just))
+
+#: disabled :: ReadM a
+disabled: ReadM[T.Any] = readerError("disabled option")
+
+
+# Modifiers:
+
+
+data Mod(
+    names: T.Tuple[str, ...] = (),
+    commands: T.Tuple[(str; ParserInfo), ...] = (),
+    completer: Completer = noCompleter,
+    props: T.Mapping[str, T.Any] = fd{},
+):
+    """
+    Mod f a (and InfoMod a, PrefsMod)
+    -- an option's names and properties, combined with <>: later ones win,
+    --  except that names, commands, and completers accumulate
+    """
+
+    def __mappend__(self, other: Mod) -> Mod = Mod(
+        self.names + other.names,
+        self.commands + other.commands,
+        self.completer `mappend` other.completer,
+        fd{**self.props, **other.props},
+    )
+
+    @staticmethod
+    def __mempty__() -> Mod = idm
+
+
+#: idm :: Monoid m => m
+#: -- no modifiers
+idm: Mod = Mod()
+
+
+def _prop(key: str, val: T.Any) -> Mod = Mod(props=fd{key: val})
+
+
+def long(name: str) -> Mod =
+    """
+    long :: HasName f => String -> Mod f a
+    """
+    Mod((f"--{name}",))
+
+
+def short(name: str) -> Mod =
+    """
+    short :: HasName f => Char -> Mod f a
+    """
+    Mod((f"-{name}",))
+
+
+def metavar(name: str) -> Mod =
+    """
+    metavar :: HasMetavar f => String -> Mod f a
+    """
+    _prop("propMetaVar", name)
+
+
+def \help(text: str) -> Mod =
+    """
+    help :: String -> Mod f a
+    """
+    _prop("propHelp", paragraph(text))
+
+
+def helpDoc(doc: Maybe[Doc]) -> Mod =
+    """
+    helpDoc :: Maybe Doc -> Mod f a
+    """
+    _prop("propHelp", Chunk(doc))
+
+
+def value(default: T.Any) -> Mod =
+    """
+    value :: HasValue f => a -> Mod f a
+    -- the value when the option isn't given (which makes it optional)
+    """
+    _prop("default", default)
+
+
+def showDefaultWith(shower: T.Any -> str) -> Mod =
+    """
+    showDefaultWith :: (a -> String) -> Mod f a
+    """
+    _prop("show_default", shower)
+
+
+#: showDefault :: Show a => Mod f a
+#: -- shows the default in the help text, with show
+showDefault: Mod = showDefaultWith(show)
+
+#: hidden :: Mod f a
+#: -- leaves the option out of the usage line (but not the help text)
+hidden: Mod = _prop("hidden", True)
+
+#: internal :: Mod f a
+#: -- leaves the option out of the usage line and the help text
+internal: Mod = _prop("internal", True)
+
+#: noGlobal :: Mod f a
+#: -- leaves the option out of the global options of helpShowGlobals
+noGlobal: Mod = _prop("propShowGlobal", False)
+
+
+def style(func: Doc -> Doc) -> Mod =
+    """
+    style :: (Doc -> Doc) -> Mod f a
+    -- changes how the option looks in the help:
+    --  style(annotate$(bold)), or style(const(pretty("..."))) to replace it
+    """
+    _prop("propDescMod", func)
+
+
+def noArgError(err: ParseError) -> Mod =
+    """
+    noArgError :: ParseError -> Mod OptionFields a
+    -- the error when the option's argument is missing
+    """
+    _prop("no_arg_error", const(err))
+
+
+def command(name: str, parser_info: ParserInfo) -> Mod =
+    """
+    command :: String -> ParserInfo a -> Mod CommandFields a
+    """
+    Mod(commands=((name, parser_info),))
+
+
+def commandGroup(title: str) -> Mod =
+    """
+    commandGroup :: String -> Mod CommandFields a
+    -- the title over the commands in the help
+    """
+    _prop("group", title)
+
+
+def completer(c: Completer) -> Mod =
+    """
+    completer :: HasCompleter f => Completer -> Mod f a
+    """
+    Mod(completer=c)
+
+
+def completeWith(words: str$[]) -> Mod =
+    """
+    completeWith :: HasCompleter f => [String] -> Mod f a
+    """
+    completer(listCompleter(words))
+
+
+def action(name: str) -> Mod =
+    """
+    action :: HasCompleter f => String -> Mod f a
+    -- completes with one of bash's actions, such as "file" or "directory"
+    """
+    completer(bashCompleter(name))
+
+
+# Parsers:
+
+
+def _parser(reader: OptReader, mod: Mod) -> Parser =
+    """An option with a modifier's properties, or else its default if it has one."""
+    Alt(opt, Nil(mod.props["default"])) if "default" in mod.props else opt where:
+        props = mod.props
+        opt = Opt(
+            Option(
+                reader,
+                OptProperties(
+                    propVisibility=Internal() if "internal" in props else Hidden() if "hidden" in props else Visible(),
+                    propShowDefault=(
+                        props["show_default"](props["default"])
+                        if "show_default" in props and "default" in props
+                        else None
+                    ),
+                    **{key: val for key, val in props.items() if key.startswith("prop")},
+                ),
+            )
+        )
+
+
+def option[A](reader: ReadM[A], mod: Mod = idm) -> Parser[A] =
+    """
+    option :: ReadM a -> Mod OptionFields a -> Parser a
+    -- an option with an argument (--name ARG, --name=ARG, -n ARG, or -nARG)
+    """
+    _parser(
+        OptionReader(mod.names, reader, mod.completer, mod.props.get("no_arg_error", ExpectsArgError)),
+        metavar("ARG") `mappend` mod,
+    )
+
+
+def strOption(mod: Mod = idm) -> Parser[str] =
+    """
+    strOption :: IsString s => Mod OptionFields s -> Parser s
+    """
+    option(str_, mod)
+
+
+def flag[A, B](default: A, active: B, mod: Mod = idm) -> Parser[A | B] =
+    """
+    flag :: a -> a -> Mod FlagFields a -> Parser a
+    -- active if the flag is given, and default if not
+    """
+    flag_(active, mod) `alt` Nil(default)
+
+
+def flag_[A](active: A, mod: Mod = idm) -> Parser[A] =
+    """
+    flag' :: a -> Mod FlagFields a -> Parser a
+    -- a flag that has to be given (useful with <|>)
+    """
+    _parser(FlagReader(mod.names, active), mod)
+
+
+def switch(mod: Mod = idm) -> Parser[bool] =
+    """
+    switch :: Mod FlagFields Bool -> Parser Bool
+    """
+    flag(False, True, mod)
+
+
+def argument[A](reader: ReadM[A], mod: Mod = idm) -> Parser[A] =
+    """
+    argument :: ReadM a -> Mod ArgumentFields a -> Parser a
+    -- a positional argument
+    """
+    _parser(ArgReader(reader, mod.completer), noGlobal `mappend` mod)
+
+
+def strArgument(mod: Mod = idm) -> Parser[str] =
+    """
+    strArgument :: IsString s => Mod ArgumentFields s -> Parser s
+    """
+    argument(str_, mod)
+
+
+def subparser(mod: Mod) -> Parser[T.Any] =
+    """
+    subparser :: Mod CommandFields a -> Parser a
+    -- a command, which parses the rest of the arguments with its own
+    --  ParserInfo (give the commands with command(name, info(...)))
+    """
+    _parser(CmdReader(mod.props.get("group"), mod.commands), metavar("COMMAND") `mappend` mod)
+
+
+def abortOption(err: ParseError, mod: Mod = idm) -> Parser[T.Any -> T.Any] =
+    """
+    abortOption :: ParseError -> Mod OptionFields (a -> a) -> Parser (a -> a)
+    -- an option that always fails with err
+    """
+    option(readerAbort(err), mconcat([noArgError(err), value(ident), metavar(""), mod]))
+
+
+def infoOption(text: str, mod: Mod = idm) -> Parser[T.Any -> T.Any] =
+    """
+    infoOption :: String -> Mod OptionFields (a -> a) -> Parser (a -> a)
+    -- an option that prints text and exits (as --version does)
+    """
+    abortOption(InfoMsg(text), mod)
+
+
+def parserOptionGroup[A](title: str, p: Parser[A]) -> Parser[A] =
+    """
+    parserOptionGroup :: String -> Parser a -> Parser a
+    -- lists the options of p under a title of their own in the help (or for
+    --  a group inside of another, under that one's)
+    """
+    mapParserOptions(grouped, p) where:
+        def grouped(o: Option) -> Option =
+            o._replace(optProps=o.optProps._replace(propGroup=(title,) + o.optProps.propGroup))
+
+
+# Programs:
+
+
+#: fullDesc :: InfoMod a
+#: -- shows the description and the option list in the help text (the default)
+fullDesc: Mod = _prop("infoFullDesc", True)
+
+#: briefDesc :: InfoMod a
+#: -- shows only the usage line in the help text
+briefDesc: Mod = _prop("infoFullDesc", False)
+
+
+def progDesc(text: str) -> Mod =
+    """
+    progDesc :: String -> InfoMod a
+    """
+    _prop("infoProgDesc", paragraph(text))
+
+
+def progDescDoc(doc: Maybe[Doc]) -> Mod =
+    """
+    progDescDoc :: Maybe Doc -> InfoMod a
+    """
+    _prop("infoProgDesc", Chunk(doc))
+
+
+def header(text: str) -> Mod =
+    """
+    header :: String -> InfoMod a
+    """
+    _prop("infoHeader", paragraph(text))
+
+
+def headerDoc(doc: Maybe[Doc]) -> Mod =
+    """
+    headerDoc :: Maybe Doc -> InfoMod a
+    """
+    _prop("infoHeader", Chunk(doc))
+
+
+def footer(text: str) -> Mod =
+    """
+    footer :: String -> InfoMod a
+    """
+    _prop("infoFooter", paragraph(text))
+
+
+def footerDoc(doc: Maybe[Doc]) -> Mod =
+    """
+    footerDoc :: Maybe Doc -> InfoMod a
+    """
+    _prop("infoFooter", Chunk(doc))
+
+
+def failureCode(code: int) -> Mod =
+    """
+    failureCode :: Int -> InfoMod a
+    """
+    _prop("infoFailureCode", code)
+
+
+#: noIntersperse :: InfoMod a
+#: -- takes everything after the first positional argument as positional
+noIntersperse: Mod = _prop("infoPolicy", NoIntersperse())
+
+#: forwardOptions :: InfoMod a
+#: -- takes options that there aren't as positional arguments (to pass them
+#: --  on to another program)
+forwardOptions: Mod = _prop("infoPolicy", ForwardOptions())
+
+#: allPositional :: InfoMod a
+#: -- takes all arguments as positional
+allPositional: Mod = _prop("infoPolicy", AllPositionals())
+
+
+def info[A](parser: Parser[A], mod: Mod = idm) -> ParserInfo[A] =
+    """
+    info :: Parser a -> InfoMod a -> ParserInfo a
+    """
+    # (the parser could be just pure(x))
+    ParserInfo(parser `asTypeOf` Nil(None), **mod.props)
+
+
+# Preferences:
+
+
+def multiSuffix(suffix: str) -> Mod =
+    """
+    multiSuffix :: String -> PrefsMod
+    -- what to put after options that can be repeated, such as "..."
+    """
+    _prop("prefMultiSuffix", suffix)
+
+
+#: disambiguate :: PrefsMod
+#: -- accepts the start of an option's or a command's name if it's the only
+#: --  one that starts like that
+disambiguate: Mod = _prop("prefDisambiguate", True)
+
+#: showHelpOnError :: PrefsMod
+showHelpOnError: Mod = _prop("prefShowHelpOnError", True)
+
+#: showHelpOnEmpty :: PrefsMod
+#: -- shows the help instead of what's missing if there are no arguments
+showHelpOnEmpty: Mod = _prop("prefShowHelpOnEmpty", True)
+
+#: noBacktrack :: PrefsMod
+#: -- doesn't go back to the options of a command's parent after it
+noBacktrack: Mod = _prop("prefBacktrack", NoBacktrack())
+
+#: subparserInline :: PrefsMod
+#: -- lets the options of a command and its parent be mixed
+subparserInline: Mod = _prop("prefBacktrack", SubparserInline())
+
+
+def columns(n: int) -> Mod =
+    """
+    columns :: Int -> PrefsMod
+    -- the width of the help text (80, if not given)
+    """
+    _prop("prefColumns", n)
+
+
+#: helpLongEquals :: PrefsMod
+#: -- shows --name=ARG instead of --name ARG
+helpLongEquals: Mod = _prop("prefHelpLongEquals", True)
+
+#: helpShowGlobals :: PrefsMod
+#: -- also lists the options of a command's parents in its help
+helpShowGlobals: Mod = _prop("prefHelpShowGlobal", True)
+
+
+def helpIndent(n: int) -> Mod =
+    """
+    helpIndent :: Int -> PrefsMod
+    -- the width of the column of options (24, if not given)
+    """
+    _prop("prefTabulateFill", n)
+
+
+def briefHangPoint(n: int) -> Mod =
+    """
+    briefHangPoint :: Int -> PrefsMod
+    -- how long a program's name can be before the usage goes on the line after it
+    """
+    _prop("prefBriefHangPoint", n)
+
+
+def prefs(mod: Mod) -> ParserPrefs =
+    """
+    prefs :: PrefsMod -> ParserPrefs
+    """
+    ParserPrefs(**mod.props)
+
+
+#: defaultPrefs :: ParserPrefs
+defaultPrefs: ParserPrefs = prefs(idm)
+
+
+__all__ = [
+    "str_",
+    "auto",
+    "eitherReader",
+    "maybeReader",
+    "disabled",
+    "readerAbort",
+    "readerError",
+    "Mod",
+    "idm",
+    "long",
+    "short",
+    "metavar",
+    "help",
+    "helpDoc",
+    "value",
+    "showDefault",
+    "showDefaultWith",
+    "hidden",
+    "internal",
+    "noGlobal",
+    "style",
+    "noArgError",
+    "command",
+    "commandGroup",
+    "completer",
+    "completeWith",
+    "action",
+    "listIOCompleter",
+    "listCompleter",
+    "bashCompleter",
+    "option",
+    "strOption",
+    "flag",
+    "flag_",
+    "switch",
+    "argument",
+    "strArgument",
+    "subparser",
+    "abortOption",
+    "infoOption",
+    "parserOptionGroup",
+    "fullDesc",
+    "briefDesc",
+    "progDesc",
+    "progDescDoc",
+    "header",
+    "headerDoc",
+    "footer",
+    "footerDoc",
+    "failureCode",
+    "noIntersperse",
+    "forwardOptions",
+    "allPositional",
+    "info",
+    "multiSuffix",
+    "disambiguate",
+    "showHelpOnError",
+    "showHelpOnEmpty",
+    "noBacktrack",
+    "subparserInline",
+    "columns",
+    "helpLongEquals",
+    "helpShowGlobals",
+    "helpIndent",
+    "briefHangPoint",
+    "prefs",
+    "defaultPrefs",
+]

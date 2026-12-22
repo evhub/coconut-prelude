@@ -1,0 +1,160 @@
+"""Tests for Pipes.Lift, Pipes.Core, Control.Monad.Morph, and the rest of Pipes."""
+
+import typing as T
+
+import prelude.Pipes.Prelude as P
+from prelude import Just, nothing, Left, Right, IO, unIO, pure, bind, seqM
+from prelude.base.do_notation import do
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.Morph import hoist, generalize, squash
+from prelude.Control.Monad.Reader.Class import ask
+from prelude.Control.Monad.State.Class import get, put, modify
+from prelude.Control.Monad.Trans.Except import runExceptT
+from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
+from prelude.Control.Monad.Trans.State import StateT, runStateT
+from prelude.Control.Monad.Writer.Class import tell
+from prelude.Data.Functor.Identity import Identity, runIdentity
+from prelude.Data.IORef import newIORef, readIORef, modifyIORef
+from prelude.Pipes import (
+    Pipe,
+    Producer,
+    ListT,
+    await_,
+    each,
+    yield_,
+    \lift,
+    runEffect,
+    request,
+    respond,
+    toListT,
+    every,
+    discard,
+    operator >->,
+    operator <~,
+    operator ~<,
+    operator >>~,
+)
+from prelude.Pipes.Core import push, pull, reflect, feedRequests, operator >+>, operator >~>, operator />/
+from prelude.Pipes.Lift import (
+    runStateP,
+    evalStateP,
+    execStateP,
+    stateP,
+    runReaderP,
+    readerP,
+    runWriterP,
+    execWriterP,
+    writerP,
+    runRWSP,
+    runMaybeP,
+    maybeP,
+    runExceptP,
+    exceptP,
+    catchError,
+)
+
+
+def collect(p: T.Any) -> T.List[T.Any] = list(P.toList(p))
+
+
+@do
+async def numbered() -> Pipe[T.Any, T.Any, T.Never]:
+    x = await await_
+    n = await lift(get)
+    await lift(put(n + 1))
+    await yield_((n, x))
+    return numbered()
+
+
+def test_state() -> None:
+    assert collect(each("abc") >-> evalStateP(0, numbered())) == [(0, "a"), (1, "b"), (2, "c")]
+    counted = runStateP(5, each("ab") >-> numbered())
+    assert unIO(P.toListM_(counted)) == ([(5, "a"), (6, "b")], ((), 7))
+    assert unIO(runEffect(execStateP(1, lift(modify((.*10)))))) == 10
+
+
+def test_state_is_stack_safe() -> None:
+    assert collect(each(range(5000)) >-> evalStateP(0, numbered()) >-> P.map(.[0])) == list(range(5000))
+
+
+def test_opposites() -> None:
+    twice = stateP(s => yield_(s) `bind` (_ => pure(("done", s * 2))))
+    assert unIO(P.toListM_(runStateP(4, twice))) == ([4], ("done", 8))
+    assert unIO(P.toListM_(runReaderP(3, readerP(yield_)))) == ([3], ())
+    assert unIO(P.toListM_(runWriterP(writerP(yield_(1) `seqM` pure(("r", [2])))))) == ([1], ("r", [2]))
+    assert unIO(P.toListM_(runMaybeP(maybeP(yield_(1) `seqM` pure(nothing))))) == ([1], nothing)
+    assert unIO(P.toListM_(runExceptP(exceptP(yield_(1) `seqM` pure(Left("e")))))) == ([1], Left("e"))
+
+
+def test_reader_writer() -> None:
+    asked = await_ `bind` (x => lift(ask) `bind` (n => yield_(x + n)))
+    assert collect(each([1]) >-> runReaderP(10, asked)) == [11]
+    logged = lift(tell(["a"])) `seqM` yield_(1) `seqM` lift(tell(["b"]))
+    assert unIO(P.toListM_(execWriterP(logged))) == ([1], ["a", "b"])
+    both = lift(ask) `bind` (env => lift(put(env + 1)) `seqM` yield_(env) `seqM` lift(tell([env])))
+    assert unIO(P.toListM_(runRWSP(1, 0, both))) == ([1], ((), 2, [1]))
+
+
+def test_errors() -> None:
+    failing = yield_(1) `seqM` lift(throwError("bad")) `seqM` yield_(2)
+    assert unIO(P.toListM_(runExceptP(failing))) == ([1], Left("bad"))
+    assert unIO(P.toListM_(runExceptP(catchError(failing, err => yield_(err))))) == ([1, "bad"], Right(()))
+    stopping = yield_(1) `seqM` lift(MaybeT(pure(nothing))) `seqM` yield_(2)
+    assert unIO(P.toListM_(runMaybeP(stopping))) == ([1], nothing)
+
+
+def test_hoist() -> None:
+    ref = unIO(newIORef(0))
+    produced = lift(modifyIORef(ref, (.+1))) `seqM` yield_("x")
+    with_state = runEffect(hoist(lift, produced) >-> P.drain)
+    assert unIO(runStateT(with_state, "s")) == ((), "s")
+    assert unIO(readIORef(ref)) == 1
+    counter = StateT(s => Identity((s, s + 1)))
+    assert unIO(runStateT(hoist(generalize, counter), 1)) == (1, 2)
+    nested = MaybeT(MaybeT(pure(Just(Just(3)))))
+    assert unIO(runMaybeT(squash(nested))) == Just(3)
+    assert runIdentity(runExceptT(hoist(m => Identity(unIO(m)), exceptAction()))) == Left(1)
+
+
+def exceptAction() -> T.Any =
+    from prelude.Control.Monad.Trans.Except import ExceptT
+    ExceptT(IO(() => Left(1)))
+
+
+def test_list_t() -> None:
+    assert collect(every(toListT(MaybeT(pure(Just(1)))))) == [1]
+    assert collect(every(toListT(MaybeT(pure(nothing))))) == []
+    assert collect(each([1, 2]) >-> P.loop(x => ListT(each([x, x * 10])))) == [1, 10, 2, 20]
+    assert collect(each([1, 2]) >-> P.seq) == [1, 2]
+
+
+def test_flipped_operators() -> None:
+    assert collect((yield_ <~ (def (x: int) => each([x, x + 1])))(1)) == [1, 2]
+    doubled = (await_ `bind` (x => yield_(x * 2)))
+    assert collect(each([5, 6]) >-> (doubled ~< (await_ `bind` (x => pure(x + 1))))) == [12]
+    assert collect((each />/ (x => each([x, x])))([1, 2])) == [1, 1, 2, 2]
+    assert unIO(runEffect(lift(discard(1)))) == ()
+
+
+@do
+async def server(req: int) -> Producer[int, T.Never]:
+    again = await respond(req * 2)
+    return server(again)
+
+
+@do
+async def client(n: int) -> Producer[int, T.Any]:
+    a = await request(n)
+    b = await request(a + 1)
+    return pure((a, b))
+
+
+def test_core() -> None:
+    assert unIO(runEffect((server >+> client)(5))) == (10, 22)
+    assert unIO(runEffect((server >+> pull >+> client)(5))) == (10, 22)
+    assert unIO(runEffect(feedRequests(x => pure(x * 3), client(1)))) == (3, 12)
+    assert unIO(runEffect(reflect(client(5)) >>~ (x => reflect(server(x))))) == (10, 22)
+    assert unIO(runEffect((reflected_client >~> push >~> (x => reflect(server(x))))(5))) == (10, 22)
+
+
+def reflected_client(n: int) -> T.Any = reflect(client(n))

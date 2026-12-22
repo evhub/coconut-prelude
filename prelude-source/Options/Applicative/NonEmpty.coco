@@ -1,0 +1,20 @@
+"""
+Options.Applicative.NonEmpty: some1 with a nicer help text than Data.List.NonEmpty's.
+"""
+
+from prelude.base.classes import \fmap
+from prelude.Control.Applicative import some
+from prelude.Data.List.NonEmpty import NonEmpty, fromList
+from prelude.Options.Applicative.Types import Parser
+
+
+def some1[A](p: Parser[A]) -> Parser[NonEmpty[A]] =
+    """
+    some1 :: Parser a -> Parser (NonEmpty a)
+    """
+    fmap(fromList, some(p))
+
+
+__all__ = [
+    "some1",
+]

@@ -1,0 +1,66 @@
+"""
+Options.Applicative.Builder.Completer: completing arguments in a shell.
+"""
+
+import re as _re
+import shlex as _shlex
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import either
+from prelude.Control.Exception import try_
+from prelude.Options.Applicative.Types import Completer
+from prelude.System.Process import readProcess
+
+
+def listIOCompleter(action: IO[T.List[str]]) -> Completer =
+    """
+    listIOCompleter :: IO [String] -> Completer
+    """
+    Completer(word => fmap(xs => [x for x in xs if x.startswith(word)], action))
+
+
+def listCompleter(words: str$[]) -> Completer =
+    """
+    listCompleter :: [String] -> Completer
+    """
+    listIOCompleter(IO.__pure__(list(words)))
+
+
+def bashCompleter(action: str) -> Completer =
+    """
+    bashCompleter :: String -> Completer
+    -- what bash completes for an action of compgen, such as "file",
+    --  "directory", "user", or "hostname"
+    """
+    Completer(word =>
+        readProcess("bash", ["-c", f"compgen -A {action} -- {requote(word)}"], "")
+        |> try_
+        |> fmap$(either$(const([]), .splitlines()))
+    )
+
+
+case def _unquoted:
+    """What's typed so far without the quotes and backslashes in it."""
+    type(word: str) -> str
+    case("'" + rest) = _re.sub(r"\\'|'", m => m.group()[1:], rest)
+    case('"' + rest) = _re.sub(r'\\([$`"\\\n])|"', m => m.group(1) or "", rest)
+    case(word) = _re.sub(r"\\(.)", r"\1", word)
+
+
+def requote(word: str) -> str =
+    """
+    requote :: String -> String
+    -- an argument that may be partly quoted, quoted completely
+    """
+    _shlex.quote(_unquoted(word))
+
+
+__all__ = [
+    "Completer",
+    "listIOCompleter",
+    "listCompleter",
+    "bashCompleter",
+    "requote",
+]

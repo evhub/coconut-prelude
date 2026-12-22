@@ -1,0 +1,219 @@
+"""
+Options.Applicative.BashCompletion: completion for bash, zsh, and fish.
+
+Every program that uses execParser has these hidden options: running it with
+--bash-completion-script PATH (or --zsh-completion-script, or
+--fish-completion-script) and its own path prints a script for the shell to
+load, which asks the program for completions with the others.
+"""
+
+import shlex as _shlex
+import typing as T
+
+from prelude.base.classes import \fmap, pure, ap, alt
+from prelude.base.foldable import concat, sequenceA
+from prelude.base.io import IO
+from prelude.base.types import Left
+from prelude.Control.Applicative import many
+from prelude.Data.List import unlines
+from prelude.util import curried
+from prelude.Options.Applicative.Builder import option, strOption, flag, auto, long, internal, value
+from prelude.Options.Applicative.Common import mapParser, runParserInfo, CompletesArg, CompletesOptions
+from prelude.Options.Applicative.Help.Chunk import Chunk, isEmpty, extractChunk
+from prelude.Options.Applicative.Help.Pretty import Doc, prettyString
+from prelude.Options.Applicative.Types import (
+    Option,
+    optionNames,
+    ArgReader,
+    CmdReader,
+    AllPositionals,
+    CompletionResult,
+    Parser,
+    ParserInfo,
+    ParserPrefs,
+)
+
+
+def _hidden(name: str) -> T.Any = long(name).__mappend__(internal)
+
+
+def bashCompletionParser(parser_info: ParserInfo, prefs: ParserPrefs) -> Parser[CompletionResult] =
+    """
+    bashCompletionParser :: ParserInfo a -> ParserPrefs -> Parser CompletionResult
+    -- the options that a shell gets completions with
+    """
+    query `alt` script("bash", bashCompletionScript) `alt` script("fish", fishCompletionScript) `alt` script(
+        "zsh", zshCompletionScript
+    ) where:
+        def answer(enriched: bool, opt_len: int, cmd_len: int, words: T.List[str], index: int) -> CompletionResult =
+            CompletionResult(
+                _ => bashCompletionQuery(
+                    parser_info, prefs, (opt_len, cmd_len) if enriched else None, words, index
+                ) |> fmap$(unlines)
+            )
+
+        def script(shell: str, make: (str, str) -> str) -> Parser[CompletionResult] = fmap(
+            prog => CompletionResult(progn => IO.__pure__(make(prog, progn))),
+            strOption(_hidden(f"{shell}-completion-script")),
+        )
+
+        query = (
+            pure(curried(answer))
+            `ap` flag(False, True, _hidden("bash-completion-enriched"))
+            `ap` option(auto, _hidden("bash-completion-option-desc-length").__mappend__(value(40)))
+            `ap` option(auto, _hidden("bash-completion-command-desc-length").__mappend__(value(40)))
+            `ap` many(strOption(_hidden("bash-completion-word")))
+            `ap` option(auto, _hidden("bash-completion-index"))
+        )
+
+
+def isCompletionRequest(args: str[]) -> bool =
+    """Whether args are from a shell that wants completions."""
+    bool(args) and args[0].startswith(("--bash-completion-", "--fish-completion-", "--zsh-completion-"))
+
+
+def bashCompletionQuery(
+    parser_info: ParserInfo, prefs: ParserPrefs, richness: (int; int)?, words: str[], index: int
+) -> IO[T.List[str]] =
+    """
+    bashCompletionQuery :: ParserInfo a -> ParserPrefs -> Richness -> [String] -> Int -> String -> IO [String]
+    -- the completions of words[index] (where words[0] is the program).
+    --  richness is how long the descriptions of options and commands (after a
+    --  tab) can be, or None to leave them out.
+    """
+    word = words[index] if index < len(words) else ""
+    match runParserInfo(prefs, parser_info, words[1:index], completing=True):
+        case Left(CompletesArg(completer)) = completer.runCompleter(word)
+        case Left(CompletesOptions(p, policy)) = _run_all(
+            mapParser(
+                (unreachable, o) => _completions(richness, word, unreachable, policy `isinstance` AllPositionals, o), p
+            )
+        )
+        case _ = IO.__pure__([])
+
+
+def _run_all(actions: T.List[IO[T.List[str]]]) -> IO[T.List[str]] = fmap(concat ..> list, sequenceA(actions))
+
+
+def _completions(richness: (int; int)?, word: str, unreachable: bool, no_options: bool, o: Option) -> IO[T.List[str]] =
+    """What word could be completed to with an option."""
+    match o.optMain:
+        case ArgReader(_, completer) = IO.__pure__([]) if unreachable else completer.runCompleter(word)
+        case CmdReader(_, commands) = IO.__pure__([
+            _described(name, sub.infoProgDesc, richness and richness[1])
+            for name, sub in commands
+            if not unreachable and name.startswith(word)
+        ])
+        case _ = IO.__pure__([
+            _described(name, o.optProps.propHelp, richness and richness[0])
+            for name in optionNames(o)
+            if not no_options and name.startswith(word)
+        ])
+
+
+def _described(name: str, desc: Chunk[Doc], length: int?) -> str =
+    """A completion, with the first line of its description after a tab."""
+    name if length is None or isEmpty(desc) else f"{name}\t{first}{'...' if more else ''}" where:
+        first, *more = prettyString(1.0, length ?? 0, extractChunk(desc)).splitlines() or [""]
+
+
+_bash_script = """\
+_@NAME@()
+{
+    local arg
+    local IFS=$'\\n'
+    local -a request=(--bash-completion-index "$COMP_CWORD")
+
+    for arg in "${COMP_WORDS[@]}"; do
+        request+=(--bash-completion-word "$arg")
+    done
+
+    COMPREPLY=( $(@PROG@ "${request[@]}") )
+}
+
+complete -o filenames -F _@NAME@ @NAME@
+"""
+
+_fish_script = """\
+function _@NAME@
+    set -l words (commandline --tokenize --current-process)
+    set -l before (commandline --tokenize --cut-at-cursor --current-process)
+    set -l request --bash-completion-enriched --bash-completion-index (count $before)
+    for arg in $words
+        set request $request --bash-completion-word $arg
+    end
+    for completion in (@PROG@ $request)
+        if test -d $completion
+            echo -E "$completion/"
+        else
+            echo -E "$completion"
+        end
+    end
+end
+
+complete --no-files --command @NAME@ --arguments '(_@NAME@)'
+"""
+
+_zsh_script = """\
+#compdef @NAME@
+
+local arg completion
+local -a request completions parts desc
+
+request=(--bash-completion-enriched --bash-completion-index $((CURRENT - 1)))
+for arg in "${words[@]}"; do
+    request+=(--bash-completion-word "$arg")
+done
+
+completions=("${(@f)$(@PROG@ "${request[@]}")}")
+
+for completion in $completions; do
+    # what's after a tab is the description
+    parts=("${(@s:\t:)completion}")
+    if [[ -z $parts[2] ]]; then
+        compadd -f -- "$completion"
+    elif [[ $completion == -* ]]; then
+        desc=("$parts[1] ($parts[2])")
+        compadd -d desc -- "$parts[1]"
+    else
+        desc=("${(r:19:)parts[1]} -- $parts[2]")
+        compadd -l -d desc -- "$parts[1]"
+    fi
+done
+"""
+
+
+def _script(template: str, prog: str, progn: str) -> str =
+    template.replace("@PROG@", _shlex.quote(prog)).replace("@NAME@", progn)
+
+
+def bashCompletionScript(prog: str, progn: str) -> str =
+    """
+    bashCompletionScript :: String -> String -> String
+    -- for prog, the path of a program, and progn, its name
+    """
+    _script(_bash_script, prog, progn)
+
+
+def fishCompletionScript(prog: str, progn: str) -> str =
+    """
+    fishCompletionScript :: String -> String -> String
+    """
+    _script(_fish_script, prog, progn)
+
+
+def zshCompletionScript(prog: str, progn: str) -> str =
+    """
+    zshCompletionScript :: String -> String -> String
+    """
+    _script(_zsh_script, prog, progn)
+
+
+__all__ = [
+    "bashCompletionParser",
+    "isCompletionRequest",
+    "bashCompletionQuery",
+    "bashCompletionScript",
+    "fishCompletionScript",
+    "zshCompletionScript",
+]

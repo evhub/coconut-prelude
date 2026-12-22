@@ -1,0 +1,55 @@
+"""
+Prettyprinter.Util (the prettyprinter package): laying out text.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStr
+from prelude.base.types import Unit
+from prelude.Prettyprinter import (
+    Doc,
+    pretty,
+    fillSep,
+    spaces,
+    renderString,
+    layoutPretty,
+    LayoutOptions,
+    AvailablePerLine,
+    putDoc,
+)  # NOQA (re-exported)
+
+
+def words(text: str) -> T.List[Doc] =
+    """
+    words :: Text -> [Doc ann]
+    """
+    (
+        text.split()
+        |> map$(pretty)
+        |> list
+    )
+
+
+def reflow(text: str) -> Doc =
+    """
+    reflow :: Text -> Doc ann
+    -- text with its lines broken wherever they need to be to fit
+    """
+    fillSep(words(text))
+
+
+def putDocW(width: int, doc: T.Any) -> IO[Unit] =
+    """
+    putDocW :: Int -> Doc ann -> IO ()
+    -- prints doc in lines of at most width characters
+    """
+    putStr(renderString(layoutPretty(LayoutOptions(AvailablePerLine(width, 1.0)), doc)))
+
+
+__all__ = [
+    "words",
+    "reflow",
+    "spaces",
+    "putDoc",
+    "putDocW",
+]

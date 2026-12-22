@@ -1,0 +1,119 @@
+"""
+Prettyprinter.Symbols.Unicode (the prettyprinter package): quotation marks
+and other symbols. The names of the quotes say what they look like: b99dquote
+is a double quote at the bottom of the line that looks like a 99.
+"""
+
+import typing as T
+
+from prelude.Prettyprinter import Doc, enclose, pretty
+
+
+def d9966quotes(doc: T.Any) -> Doc =
+    """
+    d9966quotes :: Doc ann -> Doc ann
+    -- „…“, as in German
+    """
+    enclose(b99dquote, t66dquote, doc)
+
+
+def d6699quotes(doc: T.Any) -> Doc =
+    """
+    d6699quotes :: Doc ann -> Doc ann
+    -- “…”, as in English
+    """
+    enclose(t66dquote, t99dquote, doc)
+
+
+def s96quotes(doc: T.Any) -> Doc =
+    """
+    s96quotes :: Doc ann -> Doc ann
+    -- ‚…‘
+    """
+    enclose(b9quote, t6quote, doc)
+
+
+def s69quotes(doc: T.Any) -> Doc =
+    """
+    s69quotes :: Doc ann -> Doc ann
+    -- ‘…’
+    """
+    enclose(t6quote, t9quote, doc)
+
+
+def dGuillemetsOut(doc: T.Any) -> Doc =
+    """
+    dGuillemetsOut :: Doc ann -> Doc ann
+    -- «…»
+    """
+    enclose(ldGuillemet, rdGuillemet, doc)
+
+
+def dGuillemetsIn(doc: T.Any) -> Doc =
+    """
+    dGuillemetsIn :: Doc ann -> Doc ann
+    -- »…«
+    """
+    enclose(rdGuillemet, ldGuillemet, doc)
+
+
+def sGuillemetsOut(doc: T.Any) -> Doc =
+    """
+    sGuillemetsOut :: Doc ann -> Doc ann
+    -- ‹…›
+    """
+    enclose(lsGuillemet, rsGuillemet, doc)
+
+
+def sGuillemetsIn(doc: T.Any) -> Doc =
+    """
+    sGuillemetsIn :: Doc ann -> Doc ann
+    -- ›…‹
+    """
+    enclose(rsGuillemet, lsGuillemet, doc)
+
+
+b99dquote = pretty("„")
+t66dquote = pretty("“")
+t99dquote = pretty("”")
+b9quote = pretty("‚")
+t6quote = pretty("‘")
+t9quote = pretty("’")
+rdGuillemet = pretty("»")
+ldGuillemet = pretty("«")
+rsGuillemet = pretty("›")
+lsGuillemet = pretty("‹")
+bullet = pretty("•")
+endash = pretty("–")
+euro = pretty("€")
+cent = pretty("¢")
+yen = pretty("¥")
+pound = pretty("£")
+
+
+__all__ = [
+    "d9966quotes",
+    "d6699quotes",
+    "s96quotes",
+    "s69quotes",
+    "dGuillemetsOut",
+    "dGuillemetsIn",
+    "sGuillemetsOut",
+    "sGuillemetsIn",
+    "b99dquote",
+    "t66dquote",
+    "t99dquote",
+    "b9quote",
+    "t6quote",
+    "t9quote",
+    "rdGuillemet",
+    "ldGuillemet",
+    "rsGuillemet",
+    "lsGuillemet",
+    "bullet",
+    "endash",
+    "euro",
+    "cent",
+    "yen",
+    "pound",
+]

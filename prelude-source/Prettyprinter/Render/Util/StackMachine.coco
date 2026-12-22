@@ -1,0 +1,60 @@
+"""
+Prettyprinter.Render.Util.StackMachine (the prettyprinter package):
+renderers that write something where each annotation starts and ends.
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat, \fmap
+from prelude.base.foldable import sequenceA
+from prelude.Prettyprinter import SimpleDocStream, SimpleDoc, SText, SLine, SAnnPush, SAnnPop
+
+
+def _closing(opened: T.Any, elem: SimpleDoc) -> T.Any =
+    """The annotations that are open after elem (innermost first, as a cons list)."""
+    match elem:
+        case SAnnPush(ann) = (ann, opened)
+        case SAnnPop() = opened[1]
+        case _ = opened
+
+
+def _pieces(
+    text: str -> T.Any, start: T.Any -> T.Any, end: T.Any -> T.Any, stream: SimpleDocStream
+) -> T.List[T.Any] =
+    [_piece(text, start, end, elem, opened) for elem, opened in zip(stream, scan(_closing, stream, ()))]
+
+
+case def _piece:
+    """What to write for elem, given the annotations that are open before it."""
+    type(text: str -> T.Any, start: T.Any -> T.Any, end: T.Any -> T.Any, elem: SimpleDoc, opened: T.Any) -> T.Any
+    case(text, _, _, SText(string), _) = text(string)
+    case(text, _, _, SLine(indent), _) = text("\n" + " " * indent)
+    case(_, start, _, SAnnPush(ann), _) = start(ann)
+    case(_, _, end, SAnnPop(), (ann, _)) = end(ann)
+
+
+def renderSimplyDecorated(
+    text: str -> T.Any, start: T.Any -> T.Any, end: T.Any -> T.Any, stream: SimpleDocStream
+) -> T.Any =
+    """
+    renderSimplyDecorated :: Monoid out => (Text -> out) -> (ann -> out) -> (ann -> out) -> SimpleDocStream ann -> out
+    -- with start(ann) and end(ann) around what's annotated:
+    --  renderSimplyDecorated(ident, const(">>>"), const("<<<"), stream)
+    """
+    mconcat(_pieces(text, start, end, stream))
+
+
+def renderSimplyDecoratedA(
+    text: str -> T.Any, start: T.Any -> T.Any, end: T.Any -> T.Any, stream: SimpleDocStream
+) -> T.Any =
+    """
+    renderSimplyDecoratedA :: (Applicative f, Monoid out) => (Text -> f out) -> (ann -> f out) -> (ann -> f out) -> SimpleDocStream ann -> f out
+    -- renderSimplyDecorated with effects
+    """
+    sequenceA(_pieces(text, start, end, stream)) |> fmap$(mconcat)
+
+
+__all__ = [
+    "renderSimplyDecorated",
+    "renderSimplyDecoratedA",
+]

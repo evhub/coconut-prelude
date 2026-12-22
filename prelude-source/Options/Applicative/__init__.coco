@@ -1,0 +1,103 @@
+"""
+Options.Applicative: command-line parsers built with Applicative and
+Alternative (the optparse-applicative package):
+
+    data Opts(name: str, count: int, verbose: bool)
+
+    opts = liftA3(
+        Opts,
+        strOption(long("name") <> short("n") <> metavar("NAME") <> help("Who to greet")),
+        option(auto, long("count") <> value(1) <> showDefault <> help("How many times")),
+        switch(long("verbose") <> short("v")),
+    )
+    main = execParser(info(opts <**> helper, fullDesc <> progDesc("Greet someone")))
+
+A Parser is a tree of options combined with <*>, <|>, many, some, and
+optional. Running it takes the arguments one at a time: each option or
+positional argument fills in the first leaf of the tree that accepts it,
+and at the end the tree is evaluated, with defaults (value(...)) for the
+leaves that weren't given. The same tree gives the usage line, the
+--help text, and the "Missing:" error.
+
+Readers (ReadM) turn an argument into a value: str_ (Haskell's str) keeps
+it as a string, auto reads it as a Haskell literal (with the prelude's
+read, so a number is just 3 but a string needs quotes), and eitherReader
+or maybeReader wrap a function. Modifiers (Mod) combine with <>: long,
+short, metavar, help, value, showDefault, hidden, internal, and command
+(for subparser); info takes progDesc, header, footer, and failureCode, and
+prefs takes showHelpOnError, showHelpOnEmpty, disambiguate, columns, and
+others.
+
+The help text is a Prettyprinter Doc that's wrapped to fit the terminal's
+columns: helpDoc, headerDoc, footerDoc, and progDescDoc take one, with any
+of the styles in Options.Applicative.Help. Programs can also complete
+their arguments in a shell, with completeWith, action, and completer
+(see Options.Applicative.BashCompletion).
+
+Haskell's flag' is flag_, and str is str_.
+"""
+
+import prelude.Options.Applicative.Builder as _Builder
+import prelude.Options.Applicative.Extra as _Extra
+from prelude.Control.Applicative import many, some, optional  # NOQA (re-exported, as Options.Applicative does)
+from prelude.Options.Applicative.Builder import *  # type: ignore  # NOQA (re-exported)
+from prelude.Options.Applicative.Extra import *  # type: ignore  # NOQA (re-exported)
+from prelude.Options.Applicative.Types import (
+    ParseError,
+    ErrorMsg,
+    InfoMsg,
+    ShowHelpText,
+    UnknownError,
+    MissingError,
+    ExpectsArgError,
+    UnexpectedError,
+    ReadM,
+    readerAsk,
+    Completer,
+    mkCompleter,
+    Option,
+    Parser,
+    ParserInfo,
+    ParserPrefs,
+    ParserHelp,
+    ParserFailure,
+    CompletionResult,
+    ParserResult,
+    Success,
+    Failure,
+    CompletionInvoked,
+    overFailure,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "ParseError",
+    "ErrorMsg",
+    "InfoMsg",
+    "ShowHelpText",
+    "UnknownError",
+    "MissingError",
+    "ExpectsArgError",
+    "UnexpectedError",
+    "ReadM",
+    "readerAsk",
+    "Completer",
+    "mkCompleter",
+    "Option",
+    "Parser",
+    "ParserInfo",
+    "ParserPrefs",
+    "ParserHelp",
+    "ParserFailure",
+    "CompletionResult",
+    "ParserResult",
+    "Success",
+    "Failure",
+    "CompletionInvoked",
+    "overFailure",
+    "many",
+    "some",
+    "optional",
+]
+__all__.extend(_Builder.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Extra.__all__)  # NOQA (re-exported; pyright reads this form)

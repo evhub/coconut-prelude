@@ -1,0 +1,146 @@
+"""
+Options.Applicative.Help.Chunk: parts of a help text that may be left out,
+along with the space around them.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, mappend
+from prelude.base.types import Maybe, Just, Nothing, nothing
+from prelude.Data.Maybe import fromMaybe
+from prelude.Prettyprinter import Doc, pretty, emptyDoc, vcat, indent, fillBreak, operator <+>
+from prelude.Options.Applicative.Help.Pretty import above, softly
+
+
+data Chunk[A](unChunk: Maybe[A]) from Monadic[A]:
+    """
+    newtype Chunk a = Chunk { unChunk :: Maybe a }
+    -- the free monoid on a semigroup: <> is that of what's inside
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Chunk[B] =
+        match self.unChunk:
+            case Just(x) = Chunk(Just(func(x)))
+            case Nothing() = Chunk(nothing)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Chunk = Chunk(Just(x))
+
+    def __bind__[B](self, func: A -> Chunk[B]) -> Chunk[B] =
+        match self.unChunk:
+            case Just(x) = func(x)
+            case Nothing() = Chunk(nothing)
+
+    @staticmethod
+    def __empty__() -> Chunk = Chunk(nothing)
+
+    def __alt__[B](self, other: Chunk[B]) -> Chunk[A | B] = other if isEmpty(self) else self
+
+    def __mappend__(self, other: Chunk[T.Any]) -> Chunk[T.Any] = chunked(mappend, self, other)
+
+    @staticmethod
+    def __mempty__() -> Chunk = Chunk(nothing)
+
+
+#: the Chunk with nothing in it
+noChunk: Chunk[T.Any] = Chunk(nothing)
+
+
+case def chunked:
+    """
+    chunked :: (a -> a -> a) -> Chunk a -> Chunk a -> Chunk a
+    -- both of two Chunks joined by a function, or whichever isn't empty
+    """
+    type(func: (T.Any, T.Any) -> T.Any, x: Chunk[T.Any], y: Chunk[T.Any]) -> Chunk[T.Any]
+    case(_, Chunk(Nothing()), y) = y
+    case(_, x, Chunk(Nothing())) = x
+    case(func, Chunk(Just(x)), Chunk(Just(y))) = Chunk(Just(func(x, y)))
+
+
+def listToChunk(xs: T.Any$[]) -> Chunk[T.Any] =
+    """
+    listToChunk :: Semigroup a => [a] -> Chunk a
+    """
+    reduce(chunked$(mappend), map(x => Chunk(Just(x)), xs), noChunk)
+
+
+def extractChunk(chunk: Chunk[Doc]) -> Doc =
+    """
+    extractChunk :: Chunk Doc -> Doc
+    """
+    fromMaybe(emptyDoc, chunk.unChunk)
+
+
+def isEmpty(chunk: Chunk[T.Any]) -> bool =
+    """
+    isEmpty :: Chunk a -> Bool
+    """
+    not chunk.unChunk `isinstance` Just
+
+
+def stringChunk(text: str) -> Chunk[Doc] =
+    """
+    stringChunk :: String -> Chunk Doc
+    """
+    Chunk(Just(pretty(text)) if text else nothing)
+
+
+operator <<+>>
+operator <</>>
+
+#: (<<+>>) :: Chunk Doc -> Chunk Doc -> Chunk Doc
+#: -- with a space in between, if neither is empty
+(<<+>>) = chunked$((<+>))
+
+#: (<</>>) :: Chunk Doc -> Chunk Doc -> Chunk Doc
+#: -- with a space or a line break in between, if neither is empty
+(<</>>) = chunked$(softly)
+
+
+def vcatChunks(chunks: Chunk[Doc]$[]) -> Chunk[Doc] =
+    """
+    vcatChunks :: [Chunk Doc] -> Chunk Doc
+    """
+    reduce(chunked$(above), chunks, noChunk)
+
+
+def vsepChunks(chunks: Chunk[Doc]$[]) -> Chunk[Doc] =
+    """
+    vsepChunks :: [Chunk Doc] -> Chunk Doc
+    -- with empty lines in between
+    """
+    reduce(chunked$((x, y) => x `above` emptyDoc `above` y), chunks, noChunk)
+
+
+def paragraph(text: str) -> Chunk[Doc] =
+    """
+    paragraph :: String -> Chunk Doc
+    -- text that's wrapped to the width of the page
+    """
+    reduce((<</>>), map(stringChunk, text.split()), noChunk)
+
+
+def tabulate(size: int, table: (Doc; Doc)$[]) -> Chunk[Doc] =
+    """
+    tabulate :: Int -> [(Doc, Doc)] -> Chunk Doc
+    -- two columns, the first of which is size wide
+    """
+    Chunk(Just(vcat(rows)) if rows else nothing) where:
+        rows = [indent(2, fillBreak(size, key) <+> val) for key, val in table]
+
+
+__all__ = [
+    "Chunk",
+    "noChunk",
+    "chunked",
+    "listToChunk",
+    "extractChunk",
+    "isEmpty",
+    "stringChunk",
+    (<<+>>).__name__,
+    (<</>>).__name__,
+    "vcatChunks",
+    "vsepChunks",
+    "paragraph",
+    "tabulate",
+]

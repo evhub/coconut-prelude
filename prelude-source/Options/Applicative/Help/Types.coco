@@ -1,0 +1,65 @@
+"""
+Options.Applicative.Help.Types: the parts of a help text.
+"""
+
+from prelude.base.classes import \fmap
+from prelude.Options.Applicative.Help.Chunk import Chunk, noChunk, extractChunk, vsepChunks
+from prelude.Options.Applicative.Help.Pretty import Doc, indent, renderPretty, removeTrailingWhitespace, renderStrict
+
+
+data ParserHelp(
+    helpError: Chunk[Doc] = noChunk,
+    helpSuggestions: Chunk[Doc] = noChunk,
+    helpHeader: Chunk[Doc] = noChunk,
+    helpUsage: Chunk[Doc] = noChunk,
+    helpDescription: Chunk[Doc] = noChunk,
+    helpBody: Chunk[Doc] = noChunk,
+    helpGlobals: Chunk[Doc] = noChunk,
+    helpFooter: Chunk[Doc] = noChunk,
+):
+    """
+    data ParserHelp
+    -- the parts of a help text; <> joins each of them
+    """
+
+    @staticmethod
+    def __mempty__() -> ParserHelp = ParserHelp()
+
+    def __mappend__(self, other: ParserHelp) -> ParserHelp =
+        ParserHelp(*(x.__mappend__(y) for x, y in zip(self, other)))
+
+    def __str__(self) -> str = renderHelp(80, self)
+
+
+def helpText(h: ParserHelp) -> Doc =
+    """
+    helpText :: ParserHelp -> Doc
+    """
+    [
+        h.helpError,
+        h.helpSuggestions,
+        h.helpHeader,
+        h.helpUsage,
+        fmap(indent$(2), h.helpDescription),
+        h.helpBody,
+        h.helpGlobals,
+        h.helpFooter,
+    ] |> vsepChunks |> extractChunk
+
+
+def renderHelp(columns: int, h: ParserHelp) -> str =
+    """
+    renderHelp :: Int -> ParserHelp -> String
+    """
+    (
+        renderPretty(1.0, columns, helpText(h))
+        |> removeTrailingWhitespace
+        |> renderStrict
+    )
+
+
+__all__ = [
+    "ParserHelp",
+    "helpText",
+    "renderHelp",
+]

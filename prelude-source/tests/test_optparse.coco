@@ -92,15 +92,17 @@ def test_options(args, expected):
 
 
 def test_errors():
-    usage = "Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]"
+    usage = "Usage: greet (-n|--name NAME) [-c|--count INT] [-l|--loud]\n\n  Greet someone"
     assert rendered(greet_info, []) == ("Missing: (-n|--name NAME)\n\n" + usage, ExitFailure(1))
     assert rendered(greet_info, ["-n"]) == ("The option `-n` expects an argument.\n\n" + usage, ExitFailure(1))
     assert rendered(greet_info, ["-n", "a", "-c", "x"]) == (
         "option -c: cannot parse value `x'\n\n" + usage, ExitFailure(1)
     )
-    assert rendered(greet_info, ["--nope"]) == ("Invalid option `--nope'\n\n" + usage, ExitFailure(1))
+    assert rendered(greet_info, ["--missing"]) == ("Invalid option `--missing'\n\n" + usage, ExitFailure(1))
     assert rendered(greet_info, ["-n", "a", "extra"]) == ("Invalid argument `extra'\n\n" + usage, ExitFailure(1))
-    assert rendered(greet_info, ["--loud=yes"])[0].startswith("Invalid option `--loud'")
+    assert rendered(greet_info, ["--loud=yes"])[0].startswith(
+        "Invalid option `--loud=yes'\n\nDid you mean this?\n    --loud\n\nUsage:"
+    )
     assert rendered(info(greet, failureCode(3)), [])[1] == ExitFailure(3)
 
 
@@ -130,17 +132,17 @@ def test_help():
     assert rendered(greet_info, [], prefs(showHelpOnError))[0].startswith(
         "Missing: (-n|--name NAME)\n\ngreet - a greeter\n\nUsage:"
     )
-    assert rendered(greet_info, [], prefs(showHelpOnEmpty)) == rendered(greet_info, ["--help"])
+    assert rendered(greet_info, [], prefs(showHelpOnEmpty)) == (rendered(greet_info, ["--help"])[0], ExitFailure(1))
 
 
 def test_arguments_and_many():
     files = liftA2((n, fs) => (n, fs), argument(auto, metavar("N")), many(strArgument(metavar("FILE"))))
     assert run(info(files), ["3", "a", "-", "b"]) == Success((3, ["a", "-", "b"]))
     assert run(info(files), ["3", "--", "-x", "--y"]) == Success((3, ["-x", "--y"]))
-    assert rendered(info(files), [])[0] == "Missing: N\n\nUsage: greet N [FILE...]"
+    assert rendered(info(files), [])[0] == "Missing: N\n\nUsage: greet N [FILE]"
     some_files = some(strArgument(metavar("FILE")))
     assert run(info(some_files), ["a", "b"]) == Success(["a", "b"])
-    assert rendered(info(some_files), [])[0] == "Missing: FILE...\n\nUsage: greet FILE..."
+    assert rendered(info(some_files), [])[0] == "Missing: FILE\n\nUsage: greet FILE"
     includes = many(strOption(short("I") <> metavar("DIR")))
     assert run(info(includes), ["-Ia", "-I", "b", "-I=c"]) == Success(["a", "b", "=c"])
     assert run(info(includes), []) == Success([])
@@ -221,8 +223,10 @@ def test_subcommands():
     cli_info = info(cli <**> helper)
     assert run(cli_info, ["add", "x"]) == Success((False, ("add", "x")))
     assert run(cli_info, ["--verbose", "remove", "--force"]) == Success((True, ("remove", True)))
-    assert rendered(cli_info, ["add"])[0] == "Missing: NAME\n\nUsage: greet add NAME"
-    assert rendered(cli_info, ["rename"])[0] == "Invalid argument `rename'\n\nUsage: greet [--verbose] COMMAND"
+    assert rendered(cli_info, ["add"])[0] == "Missing: NAME\n\nUsage: greet add NAME\n\n  Add a thing"
+    assert rendered(cli_info, ["rename"])[0] == (
+        "Invalid argument `rename'\n\nUsage: greet [--verbose] COMMAND"
+    )
     assert rendered(cli_info, [])[0] == "Missing: COMMAND\n\nUsage: greet [--verbose] COMMAND"
     help_text = rendered(cli_info, ["--help"])[0]
     assert (

@@ -1,0 +1,101 @@
+"""Tests for the rest of Prettyprinter: layoutSmart, stream and tree renderers, terminal styles, and text."""
+
+import typing as T
+
+import prelude.Prettyprinter as P
+import prelude.Prettyprinter.Render.Terminal as Term
+import prelude.Prettyprinter.Render.Util.SimpleDocTree as Tree
+import prelude.Prettyprinter.Render.Util.StackMachine as Stack
+from prelude import Just, nothing, unIO, mappend
+from prelude.Control.Monad.State import modify, execState
+from prelude.Prettyprinter import operator <+>
+from prelude.Prettyprinter.Symbols.Unicode import d6699quotes, bullet
+from prelude.Prettyprinter.Util import reflow, words, putDocW
+
+
+def at_width(n: int, doc: T.Any, layout: T.Any = P.layoutPretty) -> str =
+    P.renderString(layout(P.LayoutOptions(P.AvailablePerLine(n, 1.0)), doc))
+
+
+def fun(x: T.Any) -> P.Doc = P.hang(2, P.hcat(["fun(", P.softline_, x])) + ")"
+
+
+def test_layout_smart() -> None:
+    doc = fun(fun(fun(fun(fun(P.align(P.list(["abcdef", "ghijklm"])))))))
+    assert at_width(26, doc) == """fun(fun(fun(fun(fun(
+                  [ abcdef
+                  , ghijklm ])))))"""
+    assert at_width(26, doc, P.layoutSmart) == """fun(
+  fun(
+    fun(
+      fun(
+        fun(
+          [ abcdef
+          , ghijklm ])))))"""
+
+
+def test_layout_smart_agrees_when_all_fits() -> None:
+    items = P.align(P.list([P.pretty("x" * (i % 9)) for i in range(300)]))
+    assert at_width(80, items, P.layoutSmart) == at_width(80, items)
+    nested = reduce((doc, _) => P.group(P.hang(1, P.vsep(["a", doc]))), range(200), P.pretty("end"))
+    assert at_width(40, nested, P.layoutSmart).splitlines()[-1].strip().endswith("end")
+
+
+def test_fuse() -> None:
+    doc = P.hcat(["a", "b", P.nest(2, P.hcat(["c", "d", P.line, "e"]))])
+    deep = P.fuse(P.Deep(), doc)
+    assert str(deep) == str(doc) == "abcd\n  e"
+    assert P.layoutPretty(P.defaultLayoutOptions, deep) == (P.SText("ab"), P.SText("cd"), P.SLine(2), P.SText("e"))
+    assert P.fuse(P.Shallow(), P.hcat(["a"] * 20000)) == P.pretty("a" * 20000)
+
+
+annotated = P.pretty("hello") <+> P.annotate("b", P.hcat(["wor", P.annotate("i", "ld")])) + "!"
+stream = P.layoutPretty(P.defaultLayoutOptions, annotated)
+
+
+def test_stream_annotations() -> None:
+    assert P.unAnnotateS(stream) == P.layoutPretty(P.defaultLayoutOptions, P.unAnnotate(annotated))
+    assert P.reAnnotateS(str.upper, stream) == P.layoutPretty(
+        P.defaultLayoutOptions, P.reAnnotate(str.upper, annotated)
+    )
+    only_i = P.alterAnnotationsS(a => Just(a) if a == "i" else nothing, stream)
+    assert Stack.renderSimplyDecorated(ident, const("<"), const(">"), only_i) == "hello wor<ld>!"
+
+
+def test_remove_trailing_whitespace() -> None:
+    doc = P.vsep(["a  ", P.hcat(["b", " ", " "]), P.annotate("x", "c  "), "d"])
+    trimmed = P.removeTrailingWhitespace(P.layoutPretty(P.defaultLayoutOptions, doc))
+    assert P.renderString(trimmed) == "a\nb\nc  \nd"
+
+
+def test_decorated() -> None:
+    assert Stack.renderSimplyDecorated(ident, a => f"<{a}>", a => f"</{a}>", stream) == "hello <b>wor<i>ld</i></b>!"
+    tree = Tree.treeForm(stream)
+    html = (tag, inside) => f"<{tag}>{inside}</{tag}>"
+    assert Tree.renderSimplyDecorated(ident, html, tree) == "hello <b>wor<i>ld</i></b>!"
+    assert Tree.renderSimplyDecorated(ident, html, Tree.unAnnotateST(tree)) == "hello world!"
+    twice = Tree.alterAnnotationsST(a => [a, "u"], tree)
+    assert Tree.renderSimplyDecorated(ident, html, twice) == "hello <b><u>wor<i><u>ld</u></i></u></b>!"
+    assert Tree.treeForm(()) == Tree.STEmpty()
+
+
+def test_decorated_with_effects() -> None:
+    tick = (_ => modify((.+1)))
+    assert execState(Stack.renderSimplyDecoratedA(tick, tick, tick, stream), 0) == len(stream)
+
+
+def test_terminal() -> None:
+    style = Term.color(Term.Red()) `mappend` Term.bold
+    doc = P.annotate(style, P.hcat(["a", P.annotate(Term.underlined, "b"), "c"])) + "d"
+    rendered = Term.renderStrict(P.layoutPretty(P.defaultLayoutOptions, doc))
+    assert rendered == "\x1b[0;1;91ma\x1b[0;4;1;91mb\x1b[0;1;91mc\x1b[0md"
+    assert Term.color(Term.Red()) `mappend` Term.colorDull(Term.Blue()) == Term.color(Term.Red())
+
+
+def test_text(capsys: T.Any) -> None:
+    lorem = "Lorem ipsum dolor sit amet, consectetur adipisicing elit"
+    assert at_width(20, reflow(lorem)) == "Lorem ipsum dolor\nsit amet,\nconsectetur\nadipisicing elit"
+    assert str(P.tupled(words("a b"))) == "(a, b)"
+    unIO(putDocW(5, reflow("ab cd ef")))
+    assert capsys.readouterr().out == "ab cd\nef"
+    assert str(bullet <+> d6699quotes("x")) == "• “x”"

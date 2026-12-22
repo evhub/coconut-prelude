@@ -1,0 +1,174 @@
+"""
+Prettyprinter.Render.Terminal (the prettyprinter-ansi-terminal package):
+colours and styles for terminals. The annotations are AnsiStyles, which
+combine with <> (the one on the left wins):
+
+    putDoc(annotate(color(Red()) <> bold, "error:") <+> "it broke")
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStr
+from prelude.base.types import Unit
+from prelude.Prettyprinter import (
+    SimpleDocStream,
+    SimpleDoc,
+    SText,
+    SLine,
+    SAnnPush,
+    SAnnPop,
+    defaultLayoutOptions,
+    layoutPretty,
+)
+from prelude.System.IO import Handle, hPutStr
+
+
+union Color:
+    """
+    data Color = Black | Red | Green | Yellow | Blue | Magenta | Cyan | White
+    """
+    data Black()
+    data Red()
+    data Green()
+    data Yellow()
+    data Blue()
+    data Magenta()
+    data Cyan()
+    data White()
+
+
+_codes = {Black: 0, Red: 1, Green: 2, Yellow: 3, Blue: 4, Magenta: 5, Cyan: 6, White: 7}
+
+
+data AnsiStyle(foreground: int?, background: int?, styles: T.Tuple[int, ...]):
+    """
+    data AnsiStyle
+    -- the codes to set for the foreground and the background, and the others
+    """
+
+    @staticmethod
+    def __mempty__() -> AnsiStyle = AnsiStyle(None, None, ())
+
+    def __mappend__(self, other: AnsiStyle) -> AnsiStyle =
+        AnsiStyle(
+            self.foreground ?? other.foreground,
+            self.background ?? other.background,
+            self.styles + tuple(code for code in other.styles if code not in self.styles),
+        )
+
+
+def color(c: Color) -> AnsiStyle =
+    """
+    color :: Color -> AnsiStyle
+    -- the bright version of a colour
+    """
+    AnsiStyle(90 + _codes[type(c)], None, ())
+
+
+def colorDull(c: Color) -> AnsiStyle =
+    """
+    colorDull :: Color -> AnsiStyle
+    """
+    AnsiStyle(30 + _codes[type(c)], None, ())
+
+
+def bgColor(c: Color) -> AnsiStyle =
+    """
+    bgColor :: Color -> AnsiStyle
+    """
+    AnsiStyle(None, 100 + _codes[type(c)], ())
+
+
+def bgColorDull(c: Color) -> AnsiStyle =
+    """
+    bgColorDull :: Color -> AnsiStyle
+    """
+    AnsiStyle(None, 40 + _codes[type(c)], ())
+
+
+#: bold :: AnsiStyle
+bold = AnsiStyle(None, None, (1,))
+#: italicized :: AnsiStyle
+italicized = AnsiStyle(None, None, (3,))
+#: underlined :: AnsiStyle
+underlined = AnsiStyle(None, None, (4,))
+
+
+def _escape(style: AnsiStyle) -> str =
+    """The escape sequence that sets a style (and nothing else)."""
+    "\x1b[" + ";".join(map(str, codes)) + "m" where:
+        codes = [code for code in (0, *style.styles, style.foreground, style.background) if code is not None]
+
+
+def _style_after(styles: T.Any, elem: SimpleDoc) -> T.Any =
+    """The styles that are on after elem (innermost first, as a cons list, each including those outside it)."""
+    match elem:
+        case SAnnPush(style) = (style.__mappend__(styles[0]), styles)
+        case SAnnPop() = styles[1]
+        case _ = styles
+
+
+def _render(elem: SimpleDoc, style: AnsiStyle) -> str =
+    match elem:
+        case SText(text) = text
+        case SLine(indent) = "\n" + " " * indent
+        case _ = _escape(style)
+
+
+def renderStrict(stream: SimpleDocStream) -> str =
+    """
+    renderStrict :: SimpleDocStream AnsiStyle -> Text
+    -- the text with ANSI escape sequences for its styles
+    """
+    "".join(_render(elem, styles[0]) for elem, styles in zip(stream, after)) where:
+        after = scan(_style_after, stream, (AnsiStyle.__mempty__(), ()))$[1:]
+
+
+renderLazy = renderStrict
+
+
+def renderIO(handle: Handle, stream: SimpleDocStream) -> IO[Unit] =
+    """
+    renderIO :: Handle -> SimpleDocStream AnsiStyle -> IO ()
+    """
+    hPutStr(handle, renderStrict(stream))
+
+
+def putDoc(doc: T.Any) -> IO[Unit] =
+    """
+    putDoc :: Doc AnsiStyle -> IO ()
+    """
+    putStr(renderStrict(layoutPretty(defaultLayoutOptions, doc)))
+
+
+def hPutDoc(handle: Handle, doc: T.Any) -> IO[Unit] =
+    """
+    hPutDoc :: Handle -> Doc AnsiStyle -> IO ()
+    """
+    renderIO(handle, layoutPretty(defaultLayoutOptions, doc))
+
+
+__all__ = [
+    "Color",
+    "Black",
+    "Red",
+    "Green",
+    "Yellow",
+    "Blue",
+    "Magenta",
+    "Cyan",
+    "White",
+    "AnsiStyle",
+    "color",
+    "colorDull",
+    "bgColor",
+    "bgColorDull",
+    "bold",
+    "italicized",
+    "underlined",
+    "renderStrict",
+    "renderLazy",
+    "renderIO",
+    "putDoc",
+    "hPutDoc",
+]

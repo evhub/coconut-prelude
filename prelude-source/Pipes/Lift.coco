@@ -1,0 +1,241 @@
+"""
+Pipes.Lift: running a monad transformer that's inside of a proxy, leaving a
+proxy over the monad inside of that, so that a stage of a pipeline can have
+its own state (or environment, or errors) while the pipeline goes on:
+
+    @do
+    async def numbered() -> Pipe[T.Any, T.Any, T.Never]:
+        x = await await_
+        n = await lift(get)
+        await lift(put(n + 1))
+        await yield_((n, x))
+        return numbered()
+
+    runEffect(each("ab") >-> evalStateP(0, numbered()) >-> P.print)
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure, \lift, mempty, mappend
+from prelude.base.types import Maybe, Just, Nothing, nothing, Either, Left, Right
+from prelude.Control.Monad.Except import catchError as _catchError, throwError
+from prelude.Control.Monad.Morph import hoist
+from prelude.Control.Monad.Reader.Class import ask
+from prelude.Control.Monad.State.Class import get, put
+from prelude.Control.Monad.Trans.Except import runExceptT
+from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
+from prelude.Control.Monad.Trans.RWS import runRWST
+from prelude.Control.Monad.Trans.Reader import runReaderT
+from prelude.Control.Monad.Trans.State import runStateT
+from prelude.Control.Monad.Trans.Writer import runWriterT
+from prelude.Control.Monad.Writer.Class import tell
+from prelude.Pipes import Proxy, asProxy, through, proceed, _Return, _Action
+
+
+type _P = Proxy[T.Any, T.Any, T.Any]
+
+
+def _lifted(p: _P) -> _P =
+    """p, over a transformer of its monad."""
+    hoist(lift, asProxy(p))
+
+
+# StateT:
+
+
+def runStateP(s: T.Any, p: _P) -> _P =
+    """
+    runStateP :: Monad m => s -> Proxy a' a b' b (StateT s m) r -> Proxy a' a b' b m (r, s)
+    """
+    through(
+        runStateT$(?, s),
+        (def ((stepped, s2)) => proceed(r => (r, s2), runStateP$(s2), stepped)),
+        p,
+    )
+
+
+def evalStateP(s: T.Any, p: _P) -> _P =
+    """
+    evalStateP :: Monad m => s -> Proxy a' a b' b (StateT s m) r -> Proxy a' a b' b m r
+    """
+    runStateP(s, p) |> fmap$(.[0])
+
+
+def execStateP(s: T.Any, p: _P) -> _P =
+    """
+    execStateP :: Monad m => s -> Proxy a' a b' b (StateT s m) r -> Proxy a' a b' b m s
+    """
+    runStateP(s, p) |> fmap$(.[1])
+
+
+def stateP(func: T.Any -> _P) -> _P =
+    """
+    stateP :: Monad m => (s -> Proxy a' a b' b m (r, s)) -> Proxy a' a b' b (StateT s m) r
+    -- the opposite of runStateP
+    """
+    _Action(get) `bind` (s =>
+        _lifted(func(s)) `bind` (def ((r, s2)) => _Action(put(s2)) `bind` const(_Return(r)))
+    )
+
+
+# ReaderT:
+
+
+def runReaderP(env: T.Any, p: _P) -> _P =
+    """
+    runReaderP :: Monad m => i -> Proxy a' a b' b (ReaderT i m) r -> Proxy a' a b' b m r
+    """
+    hoist(runReaderT$(?, env), asProxy(p))
+
+
+def readerP(func: T.Any -> _P) -> _P =
+    """
+    readerP :: Monad m => (i -> Proxy a' a b' b m r) -> Proxy a' a b' b (ReaderT i m) r
+    """
+    _Action(ask) `bind` (env => _lifted(func(env)))
+
+
+# WriterT:
+
+
+def _run_writer(told: T.Any, p: _P) -> _P =
+    through(
+        runWriterT,
+        (def ((stepped, w)) => proceed(r => (r, told `mappend` w), _run_writer$(told `mappend` w), stepped)),
+        p,
+    )
+
+
+def runWriterP(p: _P) -> _P =
+    """
+    runWriterP :: (Monad m, Monoid w) => Proxy a' a b' b (WriterT w m) r -> Proxy a' a b' b m (r, w)
+    """
+    _run_writer(mempty, p)
+
+
+def execWriterP(p: _P) -> _P =
+    """
+    execWriterP :: (Monad m, Monoid w) => Proxy a' a b' b (WriterT w m) r -> Proxy a' a b' b m w
+    """
+    runWriterP(p) |> fmap$(.[1])
+
+
+def writerP(p: _P) -> _P =
+    """
+    writerP :: (Monad m, Monoid w) => Proxy a' a b' b m (r, w) -> Proxy a' a b' b (WriterT w m) r
+    """
+    _lifted(p) `bind` (def ((r, w)) => _Action(tell(w)) `bind` const(_Return(r)))
+
+
+# RWST:
+
+
+def _run_rws(env: T.Any, s: T.Any, told: T.Any, p: _P) -> _P =
+    through(
+        runRWST$(?, env, s),
+        (
+            def ((stepped, s2, w)) =>
+            proceed(r => (r, s2, told `mappend` w), _run_rws$(env, s2, told `mappend` w), stepped)
+        ),
+        p,
+    )
+
+
+def runRWSP(env: T.Any, s: T.Any, p: _P) -> _P =
+    """
+    runRWSP :: (Monad m, Monoid w) => r -> s -> Proxy a' a b' b (RWST r w s m) d -> Proxy a' a b' b m (d, s, w)
+    """
+    _run_rws(env, s, mempty, p)
+
+
+def evalRWSP(env: T.Any, s: T.Any, p: _P) -> _P =
+    """
+    evalRWSP :: (Monad m, Monoid w) => r -> s -> Proxy a' a b' b (RWST r w s m) d -> Proxy a' a b' b m (d, w)
+    """
+    runRWSP(env, s, p) |> fmap$(def ((r, _, w)) => (r, w))
+
+
+def execRWSP(env: T.Any, s: T.Any, p: _P) -> _P =
+    """
+    execRWSP :: (Monad m, Monoid w) => r -> s -> Proxy a' a b' b (RWST r w s m) d -> Proxy a' a b' b m (s, w)
+    """
+    runRWSP(env, s, p) |> fmap$(def ((_, s2, w)) => (s2, w))
+
+
+# MaybeT and ExceptT:
+
+
+case def _after_maybe:
+    type(stepped: Maybe[T.Any]) -> _P
+    case(Nothing()) = _Return(nothing)
+    case(Just(stepped)) = proceed(Just, runMaybeP, stepped)
+
+
+def runMaybeP(p: _P) -> _P =
+    """
+    runMaybeP :: Monad m => Proxy a' a b' b (MaybeT m) r -> Proxy a' a b' b m (Maybe r)
+    """
+    through(runMaybeT, _after_maybe, p)
+
+
+def maybeP(p: _P) -> _P =
+    """
+    maybeP :: Monad m => Proxy a' a b' b m (Maybe r) -> Proxy a' a b' b (MaybeT m) r
+    """
+    _lifted(p) `bind` (m => _Action(MaybeT(pure(m))))
+
+
+case def _after_except:
+    type(stepped: Either[T.Any, T.Any]) -> _P
+    case(Left(err)) = _Return(Left(err))
+    case(Right(stepped)) = proceed(Right, runExceptP, stepped)
+
+
+def runExceptP(p: _P) -> _P =
+    """
+    runExceptP :: Monad m => Proxy a' a b' b (ExceptT e m) r -> Proxy a' a b' b m (Either e r)
+    """
+    through(runExceptT, _after_except, p)
+
+
+def exceptP(p: _P) -> _P =
+    """
+    exceptP :: Monad m => Proxy a' a b' b m (Either e r) -> Proxy a' a b' b (ExceptT e m) r
+    """
+    _lifted(p) `bind` (r => _Return(r.x) if r `isinstance` Right else _Action(throwError(r.x)))
+
+
+def catchError(p: _P, handler: T.Any -> _P) -> _P =
+    """
+    catchError :: Monad m => Proxy a' a b' b (ExceptT e m) r -> (e -> Proxy a' a b' b (ExceptT e m) r) -> Proxy a' a b' b (ExceptT e m) r
+    -- handles an error anywhere in p, including after it has yielded
+    """
+    through(
+        m => _catchError(m `bind` (stepped => pure(Right(stepped))), err => pure(Left(err))),
+        (
+            def (r) => handler(r.x) if r `isinstance` Left
+            else proceed(ident, catchError$(?, handler), r.x)
+        ),
+        p,
+    )
+
+
+__all__ = [
+    "runStateP",
+    "evalStateP",
+    "execStateP",
+    "stateP",
+    "runReaderP",
+    "readerP",
+    "runWriterP",
+    "execWriterP",
+    "writerP",
+    "runRWSP",
+    "evalRWSP",
+    "execRWSP",
+    "runMaybeP",
+    "maybeP",
+    "runExceptP",
+    "exceptP",
+    "catchError",
+]

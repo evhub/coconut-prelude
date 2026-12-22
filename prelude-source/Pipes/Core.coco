@@ -1,0 +1,176 @@
+"""
+Pipes.Core: the bidirectional operations that the rest of Pipes is made of.
+Each request or respond both sends a value and gets one back, and there are
+five ways to compose the functions that do so, each of which is a category:
+
+    respond with (/>/), request with composeRequest (Haskell's (\\>\\)),
+    push with (>~>), pull with (>+>), and pure with (>=>)
+
+Coconut's operators can't contain backslashes, so those are functions here.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.Pipes import (
+    Proxy,
+    Effect,
+    asProxy,
+    runEffect,
+    Stepped,
+    Finished,
+    Awaited,
+    Yielded,
+    step,
+    request,
+    respond,
+    for_,
+    _Feed,
+    _Under,
+    _Return,
+    operator +>>,
+    operator >>~,
+)  # NOQA (re-exported)
+
+
+type _Kleisli = T.Any -> Proxy[T.Any, T.Any, T.Any]
+
+
+# The respond category:
+
+
+def composeRespond(func: _Kleisli, body: _Kleisli) -> _Kleisli =
+    """
+    (/>/) :: Functor m => (a -> Proxy x' x b' b m a') -> (b -> Proxy x' x c' c m b') -> a -> Proxy x' x c' c m a'
+    """
+    x => for_(func(x), body)
+
+
+operator />/
+operator //>
+operator <//
+
+(/>/) = composeRespond
+
+#: (//>) :: Functor m => Proxy x' x b' b m a' -> (b -> Proxy x' x c' c m b') -> Proxy x' x c' c m a'
+#: -- replaces each respond (that's for_)
+(//>) = for_
+
+
+def forFrom(body: _Kleisli, p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    (<//) :: Functor m => (b -> Proxy x' x c' c m b') -> Proxy x' x b' b m a' -> Proxy x' x c' c m a'
+    """
+    for_(p, body)
+
+
+(<//) = forFrom
+
+
+# The request category:
+
+
+def feedRequests(source: _Kleisli, p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    (>\\\\) :: Functor m => (b' -> Proxy a' a y' y m b) -> Proxy b' b y' y m c -> Proxy a' a y' y m c
+    -- replaces each request(x) in p with source(x)
+    """
+    _Under(p, _Feed(source))
+
+
+def composeRequest(source: _Kleisli, func: _Kleisli) -> _Kleisli =
+    """
+    (\\>\\) :: Functor m => (b' -> Proxy a' a y' y m b) -> (c' -> Proxy b' b y' y m c) -> c' -> Proxy a' a y' y m c
+    """
+    x => feedRequests(source, func(x))
+
+
+# The push category:
+
+
+def push(x: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    push :: Functor m => a -> Proxy a' a a' a m r
+    -- the identity of (>~>): sends values down and requests up, starting
+    --  with x
+    """
+    respond(x) `bind` request `bind` push
+
+
+def composePush(func: _Kleisli, receive: _Kleisli) -> _Kleisli =
+    """
+    (>~>) :: Functor m => (_a -> Proxy a' a b' b m r) -> (b -> Proxy b' b c' c m r) -> _a -> Proxy a' a c' c m r
+    """
+    x => func(x) >>~ receive
+
+
+operator >~>
+(>~>) = composePush
+
+
+# The pull category:
+
+
+def pull(x: T.Any) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    pull :: Functor m => a' -> Proxy a' a a' a m r
+    -- the identity of (>+>): sends requests up and values down, starting
+    --  with x
+    """
+    request(x) `bind` respond `bind` pull
+
+
+def composePull(serve: _Kleisli, func: _Kleisli) -> _Kleisli =
+    """
+    (>+>) :: Functor m => (b' -> Proxy a' a b' b m r) -> (_c' -> Proxy b' b c' c m r) -> _c' -> Proxy a' a c' c m r
+    """
+    x => serve +>> func(x)
+
+
+operator >+>
+(>+>) = composePull
+
+
+# Turning proxies around:
+
+
+def reflect(p: Proxy[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any] =
+    """
+    reflect :: Functor m => Proxy a' a b' b m r -> Proxy b b' a a' m r
+    -- upside down: each request becomes a respond, and the other way around
+    """
+    step(p) `bind` _reflect
+
+
+case def _reflect:
+    type(stepped: Stepped[T.Any, T.Any, T.Any]) -> Proxy[T.Any, T.Any, T.Any]
+    case(Finished(result)) = _Return(result)
+    case(Awaited(x, resume)) = respond(x) `bind` (y => reflect(resume(y)))
+    case(Yielded(x, resume)) = request(x) `bind` (y => reflect(resume(y)))
+
+
+__all__ = [
+    "Proxy",
+    "Effect",
+    "asProxy",
+    "runEffect",
+    "request",
+    "respond",
+    "composeRespond",
+    "forFrom",
+    "for_",
+    "feedRequests",
+    "composeRequest",
+    "push",
+    "composePush",
+    "pull",
+    "composePull",
+    "reflect",
+    (/>/).__name__,
+    (//>).__name__,
+    (<//).__name__,
+    (>~>).__name__,
+    (>+>).__name__,
+    (+>>).__name__,
+    (>>~).__name__,
+]

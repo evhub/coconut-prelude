@@ -1,0 +1,11 @@
+"""Tests for the layout of the package itself."""
+
+from pathlib import Path
+
+import prelude
+
+
+def test_no_stale_modules() -> None:
+    # turning X.coco into X/__init__.coco leaves the X.py that was generated from it behind
+    root = Path(prelude.__file__).parent
+    assert [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == []
