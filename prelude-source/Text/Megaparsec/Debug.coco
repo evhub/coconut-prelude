@@ -9,15 +9,15 @@ import typing as T
 
 from prelude.base.show import show
 from prelude.Debug.Trace import trace
-from prelude.Text.Megaparsec import Parsec, asParsec, parseErrorPretty, showErrorItem, showTokens
-from prelude.Text.Megaparsec import _Watch, _Ok, _Failed, _St, _Reply, _chunk
+from prelude.Text.Megaparsec import Parsec, parseErrorPretty, showErrorItem, showTokens
+from prelude.Text.Megaparsec import _watch, _Ok, _Failed, _St, _Reply, _chunk
 
 
 def dbg[A](name: str, p: Parsec[A]) -> Parsec[A] =
     """
     dbg :: (MonadParsecDbg e s m, Show a) => String -> m a -> m a
     """
-    _Watch(asParsec(p), _report$(name, show))
+    _watch(_report$(name, show), p)
 
 
 def dbg_[A](name: str, p: Parsec[A]) -> Parsec[A] =
@@ -25,7 +25,7 @@ def dbg_[A](name: str, p: Parsec[A]) -> Parsec[A] =
     dbg' :: MonadParsecDbg e s m => String -> m a -> m a
     -- doesn't show the result
     """
-    _Watch(asParsec(p), _report$(name, const("NOT SHOWN")))
+    _watch(_report$(name, const("NOT SHOWN")), p)
 
 
 def _report(name: str, show_value: T.Any -> str, st: _St, start: int, reply: _Reply) -> None =

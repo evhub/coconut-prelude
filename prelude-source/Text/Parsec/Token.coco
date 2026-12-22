@@ -50,7 +50,33 @@ from prelude.Text.Parsec import (
     option,
     choice,
 )
-from prelude.Text.Parsec.Language import LanguageDef
+
+
+data LanguageDef(
+    commentStart: str = "",
+    commentEnd: str = "",
+    commentLine: str = "",
+    nestedComments: bool = True,
+    identStart: T.Any = None,
+    identLetter: T.Any = None,
+    opStart: T.Any = None,
+    opLetter: T.Any = None,
+    reservedNames: str[] = (),
+    reservedOpNames: str[] = (),
+    caseSensitive: bool = True,
+):
+    """
+    data GenLanguageDef s u m = LanguageDef {
+        commentStart, commentEnd, commentLine :: String,
+        nestedComments :: Bool,
+        identStart, identLetter, opStart, opLetter :: ParsecT s u m Char,
+        reservedNames, reservedOpNames :: [String],
+        caseSensitive :: Bool}
+    -- (an empty comment string means the language has no such comments)
+    """
+
+
+GenLanguageDef = LanguageDef
 
 
 data GenTokenParser(
@@ -350,6 +376,8 @@ def _caseless(name: str) -> Parsec =
 
 
 __all__ = [
+    "LanguageDef",
+    "GenLanguageDef",
     "GenTokenParser",
     "TokenParser",
     "makeTokenParser",

@@ -1,0 +1,343 @@
+"""
+Data.Serialize.Get: a monad for decoding binary data (the cereal package).
+
+It's Data.Binary.Get's Get, so their decoders can be used together, but
+running one here gives an Either rather than raising an error:
+
+    @do
+    async def packet() -> Get[(int; bytes)]:
+        kind = await getWord8
+        payload = await getNested(getWord16be, remaining `bind` getBytes)
+        return pure((kind, payload))
+
+    runGet(packet(), b"\x01\x00\x03abc") == Right((1, b"abc"))
+    runGet(packet(), b"\x01\x00")  # Left("too few bytes\nFrom:\tdemandInput\n\n")
+
+runGetPartial decodes input that arrives in pieces. (Then remaining and isEmpty
+wait for the end of the input, where cereal's look only at the current piece.)
+"""
+
+import typing as T
+
+from prelude.base.types import Unit, Maybe, Just, nothing, Either, Left, Right
+from prelude.Data.Array import Array, listArray
+from prelude.Data.Binary import _get_many
+from prelude.Data.Binary.Get import (
+    Decoder,
+    Get,
+    asGet,
+    bytesRead,
+    getInt16be,
+    getInt16le,
+    getInt32be,
+    getInt32le,
+    getInt64be,
+    getInt64le,
+    getInt8,
+    getWord16be,
+    getWord16host,
+    getWord16le,
+    getWord32be,
+    getWord32host,
+    getWord32le,
+    getWord64be,
+    getWord64host,
+    getWord64le,
+    getWord8,
+    getWordhost,
+    isEmpty,
+    isolate,
+    label,
+    lookAhead,
+    lookAheadE,
+    lookAheadM,
+    remaining,
+    skip,
+)  # NOQA (re-exported)
+from prelude.Data.Binary.Get import (
+    Done as _Decoded,
+    Fail as _Failed,
+    Partial as _Waiting,
+    pushChunk,
+    runGetIncremental,
+    runGetOrFail,
+    _Read,
+    _take,
+)
+from prelude.Data.Sequence import Seq
+from prelude.Data.Tree import Node, Tree
+
+
+# Running decoders:
+
+
+union Result[A]:
+    """
+    data Result r = Fail String ByteString | Partial (ByteString -> Result r) | Done r ByteString
+    -- the state of a decoder: finished, with the input it didn't use, or
+    --  waiting for the next piece of input (b"" if there isn't any)
+    """
+    data Fail(msg: str, rest: bytes)
+    data Partial(resume: bytes -> Result[A])
+    data Done(value: A, rest: bytes)
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Result[B]
+            case(Fail(msg, rest), _) = Fail(msg, rest)
+            case(Partial(resume), func) = Partial(resume ..> .__fmap__(func))
+            case(Done(x, rest), func) = Done(func(x), rest)
+
+
+def _message(msg: str) -> str =
+    """cereal's form of an error message, given binary's, which has the labels on lines after it."""
+    f"{problem}\n{trace}\n" where:
+        lines = msg.split("\n")
+        short = lines[0] == "not enough bytes"
+        problem = "too few bytes" if short else f"Failed reading: {lines[0]}"
+        labels = (["demandInput"] if short else []) + lines[1:]
+        trace = "From:\t" + "\n\t".join(labels) + "\n" if labels else "Empty call stack"
+
+
+case def _result:
+    type(decoder: Decoder) -> Result[T.Any]
+    case(_Decoded(rest, _, x)) = Done(x, rest)
+    case(_Failed(rest, _, msg)) = Fail(_message(msg), rest)
+    case(_Waiting(resume)) = Partial(bs => _result(resume(Just(bs) if bs else nothing)))
+
+
+def runGet[A](m: Get[A], bs: bytes) -> Either[str, A] =
+    """
+    runGet :: Get a -> ByteString -> Either String a
+    """
+    runGetState(m, bs, 0) |> fmap$(.[0])
+
+
+def runGetState[A](m: Get[A], bs: bytes, offset: int) -> Either[str, (A; bytes)] =
+    """
+    runGetState :: Get a -> ByteString -> Int -> Either String (a, ByteString)
+    -- starts at an offset, and returns the rest of the input too
+    """
+    match runGetOrFail(m, bs[offset:]):
+        case Right((rest, _, x)) = Right((x, rest))
+        case Left((_, _, msg)) = Left(_message(msg))
+
+
+def runGetLazy[A](m: Get[A], chunks: bytes | bytes$[]) -> Either[str, A] =
+    """
+    runGetLazy :: Get a -> LazyByteString -> Either String a
+    -- takes a ByteString or an iterable of chunks
+    """
+    runGet(m, _joined(chunks))
+
+
+def runGetLazyState[A](m: Get[A], chunks: bytes | bytes$[]) -> Either[str, (A; bytes)] =
+    """
+    runGetLazyState :: Get a -> LazyByteString -> Either String (a, LazyByteString)
+    """
+    runGetState(m, _joined(chunks), 0)
+
+
+def _joined(chunks: bytes | bytes$[]) -> bytes = chunks if chunks `isinstance` bytes else b"".join(chunks)
+
+
+def runGetPartial[A](m: Get[A], bs: bytes) -> Result[A] =
+    """
+    runGetPartial :: Get a -> ByteString -> Result a
+    -- decodes as much as it can of the first piece of the input
+    """
+    _result(pushChunk(runGetIncremental(m), bs))
+
+
+def runGetChunk[A](m: Get[A], _size: Maybe[int], bs: bytes) -> Result[A] =
+    """
+    runGetChunk :: Get a -> Maybe Int -> ByteString -> Result a
+    -- runGetPartial; the size of the rest of the input, which tells cereal's
+    --  remaining what to return, isn't needed here
+    """
+    runGetPartial(m, bs)
+
+
+# Reading bytes:
+
+
+def ensure(n: int) -> Get[bytes] =
+    """
+    ensure :: Int -> Get ByteString
+    -- the input that there is so far, without consuming it, which is at
+    --  least n bytes; fails if there aren't that many
+    """
+    Get(_Read((buf, start, end, _) => Right((buf[start:end], start)) if end - start >= n else None))
+
+
+def uncheckedLookAhead(n: int) -> Get[bytes] =
+    """
+    uncheckedLookAhead :: Int -> Get ByteString
+    -- up to n of the next bytes that there are so far, without consuming them
+    """
+    Get(_Read((buf, start, end, _) => Right((buf[start : min(start + n, end)], start))))
+
+
+def uncheckedSkip(n: int) -> Get[Unit] =
+    """
+    uncheckedSkip :: Int -> Get ()
+    -- skips up to n bytes of what there is so far
+    """
+    Get(_Read((_, start, end, _done) => Right(((), min(start + n, end)))))
+
+
+def getBytes(n: int) -> Get[bytes] =
+    """
+    getBytes :: Int -> Get ByteString
+    -- the next n bytes; fails if there aren't that many
+    """
+    Get(_Read(_take$(n))) if n >= 0 else Get.__fail__("getBytes: negative length requested")
+
+
+getByteString = getBytes
+getLazyByteString = getBytes
+getShortByteString = getBytes
+
+
+# Containers:
+
+
+def getTwoOf[A, B](first: Get[A], second: Get[B]) -> Get[(A; B)] =
+    """
+    getTwoOf :: Get a -> Get b -> Get (a, b)
+    """
+    first.__bind__(x => second.__fmap__(y => (x, y)))
+
+
+def getListOf[A](m: Get[A]) -> Get[T.List[A]] =
+    """
+    getListOf :: Get a -> Get [a]
+    -- how many there are, as a Word64, and then each one
+    """
+    getWord64be.__bind__(n => _get_many(n, asGet(m), None))
+
+
+def getIArrayOf[E](index: Get[T.Any], elem: Get[E]) -> Get[Array[E]] =
+    """
+    getIArrayOf :: (Ix i, IArray a e) => Get i -> Get e -> Get (a i e)
+    -- the bounds, and then a list
+    """
+    getTwoOf(index, index).__bind__(bnds => getListOf(elem).__fmap__(listArray$(bnds)))
+
+
+def getTreeOf[A](m: Get[A]) -> Get[Tree[A]] =
+    """
+    getTreeOf :: Get a -> Get (Tree a)
+    """
+    m.__bind__(x => getListOf(getTreeOf(m)).__fmap__(children => Node(x, children)))
+
+
+def getSeqOf[A](m: Get[A]) -> Get[Seq[A]] =
+    """
+    getSeqOf :: Get a -> Get (Seq a)
+    """
+    getListOf(m).__fmap__(xs => Seq(*xs))
+
+
+def getMapOf[K, A](key: Get[K], value: Get[A]) -> Get[T.Mapping[K, A]] =
+    """
+    getMapOf :: Ord k => Get k -> Get a -> Get (Map k a)
+    """
+    getListOf(getTwoOf(key, value)).__fmap__(frozendict)
+
+
+getIntMapOf = getMapOf
+
+
+def getSetOf[A](m: Get[A]) -> Get[T.FrozenSet[A]] =
+    """
+    getSetOf :: Ord a => Get a -> Get (Set a)
+    """
+    getListOf(m).__fmap__(frozenset)
+
+
+getIntSetOf = getSetOf
+
+
+def getMaybeOf[A](m: Get[A]) -> Get[Maybe[A]] =
+    """
+    getMaybeOf :: Get a -> Get (Maybe a)
+    -- a byte that's 0 for Nothing, and otherwise the value after it
+    """
+    getWord8.__bind__(tag => Get.__pure__(nothing) if tag == 0 else asGet(m).__fmap__(Just))
+
+
+def getEitherOf[A, B](left: Get[A], right: Get[B]) -> Get[Either[A, B]] =
+    """
+    getEitherOf :: Get a -> Get b -> Get (Either a b)
+    -- a byte that's 0 for a Left, and then the value
+    """
+    getWord8.__bind__(tag => asGet(left).__fmap__(Left) if tag == 0 else asGet(right).__fmap__(Right))
+
+
+def getNested[A](size: Get[int], m: Get[A]) -> Get[A] =
+    """
+    getNested :: Get Int -> Get a -> Get a
+    -- reads a size, and then runs m on exactly that many bytes
+    """
+    size.__bind__(n => isolate(n, m))
+
+
+__all__ = [
+    "Get",
+    "runGet",
+    "runGetLazy",
+    "runGetState",
+    "runGetLazyState",
+    "Result",
+    "Fail",
+    "Partial",
+    "Done",
+    "runGetPartial",
+    "runGetChunk",
+    "ensure",
+    "isolate",
+    "label",
+    "skip",
+    "uncheckedSkip",
+    "lookAhead",
+    "lookAheadM",
+    "lookAheadE",
+    "uncheckedLookAhead",
+    "bytesRead",
+    "getBytes",
+    "remaining",
+    "isEmpty",
+    "getWord8",
+    "getInt8",
+    "getByteString",
+    "getLazyByteString",
+    "getShortByteString",
+    "getWord16be",
+    "getWord32be",
+    "getWord64be",
+    "getInt16be",
+    "getInt32be",
+    "getInt64be",
+    "getWord16le",
+    "getWord32le",
+    "getWord64le",
+    "getInt16le",
+    "getInt32le",
+    "getInt64le",
+    "getWordhost",
+    "getWord16host",
+    "getWord32host",
+    "getWord64host",
+    "getTwoOf",
+    "getListOf",
+    "getIArrayOf",
+    "getTreeOf",
+    "getSeqOf",
+    "getMapOf",
+    "getIntMapOf",
+    "getSetOf",
+    "getIntSetOf",
+    "getMaybeOf",
+    "getEitherOf",
+    "getNested",
+]

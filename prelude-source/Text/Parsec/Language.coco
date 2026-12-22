@@ -14,37 +14,11 @@ javaStyle, haskell98Def, and haskellDef are ready-made ones, and
 import typing as T
 
 from prelude.Text.Parsec import Parsec, letter, alphaNum, oneOf, char
+from prelude.Text.Parsec.Token import GenLanguageDef, GenTokenParser, LanguageDef, makeTokenParser  # NOQA (re-exported)
 
 
 #: the characters Haskell's operators are made of
 _op_chars = ":!#$%&*+./<=>?@\\^|-~"
-
-
-data LanguageDef(
-    commentStart: str = "",
-    commentEnd: str = "",
-    commentLine: str = "",
-    nestedComments: bool = True,
-    identStart: T.Any = None,
-    identLetter: T.Any = None,
-    opStart: T.Any = None,
-    opLetter: T.Any = None,
-    reservedNames: str[] = (),
-    reservedOpNames: str[] = (),
-    caseSensitive: bool = True,
-):
-    """
-    data GenLanguageDef s u m = LanguageDef {
-        commentStart, commentEnd, commentLine :: String,
-        nestedComments :: Bool,
-        identStart, identLetter, opStart, opLetter :: ParsecT s u m Char,
-        reservedNames, reservedOpNames :: [String],
-        caseSensitive :: Bool}
-    -- (an empty comment string means the language has no such comments)
-    """
-
-
-GenLanguageDef = LanguageDef
 
 
 def _alt(p: T.Any, q: T.Any) -> Parsec = p.__alt__(q)
@@ -107,8 +81,6 @@ mondrianDef: LanguageDef = javaStyle._replace(
     ),
     caseSensitive=True,
 )
-
-from prelude.Text.Parsec.Token import GenTokenParser, makeTokenParser  # NOQA (it needs LanguageDef)
 
 #: haskell :: TokenParser st
 #: -- a lexer for Haskell

@@ -83,7 +83,8 @@ class Polymorphic(Monadic[T.Any]):
 class Generalizable:
     """
     Base class of State, Reader, and Writer, whose actions can be used in a
-    monad transformer too, as in Haskell, where modify(f) has type m ().
+    monad transformer too, as in Haskell, where modify(f) has type m (), and
+    of parsers (see base/parsers.coco).
     """
     __slots__ = ()
 
@@ -195,6 +196,8 @@ case def empty_as:
     """Implementation of empty (the Alternative identity) at the type of example."""
     type(example: T.Any) -> T.Any
     case(example if example `defines` "__empty__") = method(example, "__empty__")()
+    # (a monad transformer's: the inner monad's)
+    case(example if example `defines` "__controlT__") = method(example, "__controlT__")(_ => empty)
     case(example `_iterable_like`) = rebuild(example, ())
     case(example) = noInstance("Alternative", example)
 
@@ -526,6 +529,8 @@ def ap(fs: T.Any, xs: T.Any) -> T.Any:
     -- ap is overridden by the __ap__ method;
     --  the default implementation uses bind and fmap
     """
+    if fs `isinstance` Generalizable and fs `defines` "__ap__":
+        return method(fs, "__ap__")(xs)
     if fs `isinstance` Generalizable or xs `isinstance` Generalizable:
         # (a placeholder shouldn't resolve to these, since the result might be in a transformer)
         return fs `bind` (f => fmap(f, xs))
@@ -756,6 +761,8 @@ case def _alt:
     type(x: T.Any, y: T.Any) -> T.Any
     case(x, y if x `defines` "__alt__") = method(x, "__alt__")(y)
     case(_ `isinstance` (Fail, Empty), y) = y
+    # a monad transformer that has no instance of its own uses the inner monad's
+    case(x, y if x `defines` "__controlT__") = method(x, "__controlT__")(run => run(x) `alt` run(y))
     case(x `isinstance` Polymorphic, y) = ByType("<|>", example => alt(x `asTypeOf` example, y `asTypeOf` example))
     case(x `isinstance` (str, bytes, list, tuple), y) = x + y
     case(x `isinstance` _Iterator, y) = x :: y
@@ -773,8 +780,12 @@ case def alt:
     type(x: T.Any, y: T.Any) -> T.Any
     case(Empty(), y) = y
     case(x, Empty()) = x
+    case(x `isinstance` Generalizable, y if x `defines` "__alt__") = method(x, "__alt__")(y)
     case(x `isinstance` Generalizable, y) = x.generalize() `alt` y
-    case(x `isinstance` Polymorphic, y `isinstance` Generalizable) = x `alt` y.generalize()
+    case(
+        x `isinstance` Polymorphic,
+        y `isinstance` Generalizable if not (y `defines` "__alt__" and x `isinstance` (Pure, Fail))
+    ) = x `alt` y.generalize()
     case(x, y) = (x `asTypeOf` y) |> rx => _alt(rx, y `asTypeOf` rx)
 
 

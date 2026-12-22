@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc60df5db
+# __coconut_hash__ = 0x333986d2
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/tests/test_layout.coco by the Coconut compiler; edit that file rather than this one.
@@ -78,26 +78,71 @@ else:
 
 
 
-from importlib import import_module  #3 (line in Coconut source)
-from pathlib import Path  #4 (line in Coconut source)
-from pkgutil import walk_packages  #5 (line in Coconut source)
+import os  #3 (line in Coconut source)
+import subprocess  #4 (line in Coconut source)
+import sys  #5 (line in Coconut source)
+from importlib import import_module  #6 (line in Coconut source)
+from pathlib import Path  #7 (line in Coconut source)
+from pkgutil import walk_packages  #8 (line in Coconut source)
 
-import prelude  #7 (line in Coconut source)
+import pytest  #10 (line in Coconut source)
+
+import prelude  #12 (line in Coconut source)
 
 
-def test_no_stale_modules() -> None:  #10 (line in Coconut source)
+def test_no_stale_modules() -> None:  #15 (line in Coconut source)
 # turning X.coco into X/__init__.coco leaves the X.py that was generated from it behind
-    root = Path(prelude.__file__).parent  #12 (line in Coconut source)
-    assert [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == []  #13 (line in Coconut source)
+    root = Path(prelude.__file__).parent  #17 (line in Coconut source)
+    assert [str(path) for path in root.rglob("*.py") if path.with_suffix("").is_dir()] == []  #18 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_stale_modules)  #10 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_no_stale_modules)  #15 (line in Coconut source)
 
 
-def test_all_names_exist() -> None:  #16 (line in Coconut source)
-    names = [info.name for info in walk_packages(prelude.__path__, "prelude.") if ".tests" not in info.name]  #17 (line in Coconut source)
-    modules = [import_module(name) for name in names if name != "prelude.__coconut__"]  #18 (line in Coconut source)
-    missing = [(m.__name__, x) for m in modules for x in getattr(m, "__all__", ()) if not hasattr(m, x)]  #19 (line in Coconut source)
-    assert missing == [] and len(modules) > 500  #20 (line in Coconut source)
+def test_all_names_exist() -> None:  #21 (line in Coconut source)
+    names = [info.name for info in walk_packages(prelude.__path__, "prelude.") if ".tests" not in info.name]  #22 (line in Coconut source)
+    modules = [import_module(name) for name in names if name != "prelude.__coconut__"]  #23 (line in Coconut source)
+    missing = [(m.__name__, x) for m in modules for x in getattr(m, "__all__", ()) if not hasattr(m, x)]  #24 (line in Coconut source)
+    assert missing == [] and len(modules) > 500  #25 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_all_names_exist)  #16 (line in Coconut source)
+
+# imports each module in a process of its own, with only the Prelude already loaded
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_all_names_exist)  #21 (line in Coconut source)
+
+
+IMPORT_EACH = """
+import os, sys
+from importlib import import_module
+import prelude
+for name in sys.argv[1:]:
+    pid = os.fork()
+    if pid == 0:
+        try:
+            import_module(name)
+        except BaseException as err:
+            print(name, repr(err), flush=True)
+        os._exit(0)
+    os.waitpid(pid, 0)
+"""  #42 (line in Coconut source)
+
+
+@_coconut_tco  #45 (line in Coconut source)
+def import_each(cwd: Path, names: _coconut.typing.Sequence[str]) -> str:  #45 (line in Coconut source)
+    return _coconut_tail_call_of(((lambda result: result.stdout + result.stderr)))(subprocess.run([sys.executable, "-c", IMPORT_EACH, *names], capture_output=True, text=True, cwd=cwd))  #46 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(import_each)  #45 (line in Coconut source)
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")  #51 (line in Coconut source)
+def test_any_module_can_be_imported_first() -> None:  #52 (line in Coconut source)
+# (modules that import each other might only work if one of them comes first)
+    root = Path(prelude.__file__).parent  #54 (line in Coconut source)
+    paths = [path.relative_to(root.parent).with_suffix("").parts for path in root.rglob("*.py")]  #55 (line in Coconut source)
+    names = [  #56 (line in Coconut source)
+        ".".join(parts[:-1] if parts[-1] == "__init__" else parts)  #57 (line in Coconut source)
+        for parts in paths if "tests" not in parts and parts[-1] not in ("__main__", "__coconut__")]  #58 (line in Coconut source)
+    results = (list)(thread_map(_coconut_partial(import_each, root.parent), [names[i::4] for i in range(4)]))  #60 (line in Coconut source)
+    assert results == ["",] * 4 and len(names) > 500  #61 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_any_module_can_be_imported_first)  #51 (line in Coconut source)

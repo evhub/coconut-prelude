@@ -33,6 +33,12 @@ data CatchT[M, A](exceptT: ExceptT) from Monadic[A]:
     def __fail__(msg: str) -> CatchT = CatchT(throwE(ValueError(msg)))
 
     @staticmethod
+    def __empty__() -> CatchT = CatchT(throwE(OSError("")))
+
+    def __alt__[B](self, other: CatchT[M, B]) -> CatchT[M, A | B] =
+        self.__catch__(const(other))
+
+    @staticmethod
     def __lift__(m: T.Any) -> CatchT = CatchT(ExceptT.__lift__(m))
 
     @staticmethod

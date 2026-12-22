@@ -1,0 +1,340 @@
+"""
+Data.Csv.Incremental (from the cassava package): reading CSV data that arrives
+in pieces, wherever they're split, and writing it a record at a time.
+
+    def total(parser, sofar=0):
+        match parser:
+            case Many(records, feed):
+                return total(feed(socket.recv(4096)), sofar + salaries(records))
+            case Done(records):
+                return sofar + salaries(records)
+            case Fail(_, message):
+                raise ValueError(message)
+
+    total(decode(Person, HasHeader()))
+
+Give the next piece of the input, as a str or bytes, to feed, and an empty one
+at the end. Every piece gives the records that it completed, as Eithers, since
+one that can't be converted (a Left) doesn't stop the ones after it.
+
+For writing, encodeRecord(x) and encodeNamedRecord(x) are Monoids to put
+together with (<>), and then encode and encodeByName give the bytes.
+"""
+
+import io as _io
+import re as _re
+import typing as T
+
+from prelude.base.builder import Rope
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Csv import (
+    DecodeOptions,
+    EncodeOptions,
+    HasHeader,
+    Header,
+    HeaderOption,
+    NamedRecord,
+    NoHeader,
+    defaultDecodeOptions,
+    defaultEncodeOptions,
+    parseNamedRecord,
+    parseRecord,
+    _records,
+    _text,
+)
+import prelude.Data.Csv as _Csv
+
+
+# Decoding:
+
+
+union HeaderParser[A]:
+    """
+    data HeaderParser a = FailH ByteString String | PartialH (ByteString -> HeaderParser a) | DoneH Header a
+    -- reads a header: malformed data (with what wasn't read), a function to
+    --  give the next piece of the input to, or the header and what's next
+    """
+    data FailH(rest: bytes, msg: str)
+    data PartialH(feed: (str | bytes) -> HeaderParser[A])
+    data DoneH(header: Header, value: A)
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> HeaderParser[B]
+            case(FailH(rest, msg), _) = FailH(rest, msg)
+            case(PartialH(feed), func) = PartialH(feed ..> .__fmap__(func))
+            case(DoneH(names, x), func) = DoneH(names, func(x))
+
+
+union Parser[A]:
+    """
+    data Parser a = Fail ByteString String
+                  | Many [Either String a] (ByteString -> Parser a)
+                  | Done [Either String a]
+    -- reads records: malformed data (with what wasn't read), some records and
+    --  a function to give the next piece of the input to, or the last records
+    """
+    data Fail(rest: bytes, msg: str)
+    data Many(records: T.List[Either[str, A]], feed: (str | bytes) -> Parser[A])
+    data Done(records: T.List[Either[str, A]])
+    with:
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Parser[B]
+            case(Fail(rest, msg), _) = Fail(rest, msg)
+            case(Many(recs, feed), func) = Many([rec |> fmap$(func) for rec in recs], feed ..> .__fmap__(func))
+            case(Done(recs), func) = Done([rec |> fmap$(func) for rec in recs])
+
+
+def _record_pattern(opts: DecodeOptions) -> str =
+    """
+    A regular expression for a record with its line ending. (A carriage return
+    at the end of what there is so far might be the first half of one.)
+    """
+    f"{field}(?:{delim}{field})*(?:\r\n|\n|\r(?!\n|\\Z))" where:
+        delim = _re.escape(opts.decDelimiter)
+        unquoted = f"(?:(?!{delim})[^\r\n])*"
+        field = f'(?:"[^"]*(?:""[^"]*)*"(?!"){unquoted}|(?!"){unquoted})'
+
+
+def _matcher(pattern: str) -> bytes -> int =
+    """How much of the start of some data matches a pattern (zero if it doesn't)."""
+    _re.compile(pattern.encode()).match ..> (found => found.end() if found else 0)
+
+
+def _bytes(piece: str | bytes) -> bytes =
+    piece.encode(errors="surrogateescape") if piece `isinstance` str else bytes(piece)
+
+
+def _read(opts: DecodeOptions, bs: bytes) -> T.List[Either[str, T.List[str]]] =
+    list(_records(opts, _io.StringIO(_text(bs), newline="")))
+
+
+def decodeHeader() -> HeaderParser[bytes] =
+    """
+    decodeHeader :: HeaderParser ByteString
+    -- reads just a header, and gives the part of the input after it
+    """
+    decodeHeaderWith(defaultDecodeOptions)
+
+
+def decodeHeaderWith(opts: DecodeOptions) -> HeaderParser[bytes] =
+    """
+    decodeHeaderWith :: DecodeOptions -> HeaderParser ByteString
+    """
+    PartialH(_feed_header$(opts, _matcher(f"[\r\n]*(?![\r\n]|\\Z){_record_pattern(opts)}"), b""))
+
+
+def _feed_header(opts: DecodeOptions, size: bytes -> int, before: bytes, piece: str | bytes) -> HeaderParser[bytes]:
+    bs = before + _bytes(piece)
+    end = size(bs) if piece else len(bs)
+    if piece and not end:
+        return PartialH(_feed_header$(opts, size, bs))
+    match _read(opts, bs[:end]):
+        case [Right(names)]:
+            return DoneH(names, bs[end:])
+        case [Left(msg)]:
+            return FailH(bs, msg)
+        case _:
+            return FailH(bs, "parse error: there is no header")
+
+
+def decode(tp: T.Any, hasHeader: HeaderOption) -> Parser[T.Any] =
+    """
+    decode :: FromRecord a => HasHeader -> Parser a
+    """
+    decodeWith(defaultDecodeOptions, tp, hasHeader)
+
+
+def decodeWith(opts: DecodeOptions, tp: T.Any, hasHeader: HeaderOption) -> Parser[T.Any] =
+    """
+    decodeWith :: FromRecord a => DecodeOptions -> HasHeader -> Parser a
+    """
+    decodeWithP(parseRecord$(tp), opts, hasHeader)
+
+
+case def decodeWithP[A]:
+    """
+    decodeWithP :: (Record -> Parser a) -> DecodeOptions -> HasHeader -> Parser a
+    """
+    type(convert: T.List[str] -> Either[str, A], opts: DecodeOptions, hasHeader: HeaderOption) -> Parser[A]
+    case(convert, opts, HasHeader()) = _after_header(_start$(convert, opts), decodeHeaderWith(opts))
+    case(convert, opts, NoHeader()) = Many([], _start(convert, opts))
+
+
+case def _after_header:
+    """A Parser that reads a header first."""
+    type(start: () -> ((str | bytes) -> Parser[T.Any]), parser: HeaderParser[bytes]) -> Parser[T.Any]
+    case(_, FailH(rest, msg)) = Fail(rest, msg)
+    case(start, PartialH(feed)) = Many([], feed ..> _after_header$(start))
+    case(start, DoneH(_, rest)) = start()(rest) if rest else Many([], start())
+
+
+def _start(convert: T.Any -> Either, opts: DecodeOptions) -> ((str | bytes) -> Parser[T.Any]) =
+    _feed$(convert, opts, _matcher(f"(?:{_record_pattern(opts)})*"), b"")
+
+
+def _feed(
+    convert: T.Any -> Either, opts: DecodeOptions, size: bytes -> int, before: bytes, piece: str | bytes
+) -> Parser[T.Any]:
+    bs = before + _bytes(piece)
+    end = size(bs) if piece else len(bs)
+    recs = _read(opts, bs[:end])
+    good = [convert(rec.x) for rec in recs if rec `isinstance` Right]
+    malformed = [rec.x for rec in recs if rec `isinstance` Left]
+    if malformed:
+        return Many(good, more => Fail(bs + _bytes(more), malformed[0])) if good else Fail(bs, malformed[0])
+    return Many(good, _feed$(convert, opts, size, bs[end:])) if piece else Done(good)
+
+
+def decodeByName(tp: T.Any) -> HeaderParser[Parser[T.Any]] =
+    """
+    decodeByName :: FromNamedRecord a => HeaderParser (Parser a)
+    """
+    decodeByNameWith(defaultDecodeOptions, tp)
+
+
+def decodeByNameWith(opts: DecodeOptions, tp: T.Any) -> HeaderParser[Parser[T.Any]] =
+    """
+    decodeByNameWith :: FromNamedRecord a => DecodeOptions -> HeaderParser (Parser a)
+    """
+    decodeByNameWithP(parseNamedRecord$(tp), opts)
+
+
+def decodeByNameWithP[A](convert: NamedRecord -> Either[str, A], opts: DecodeOptions) -> HeaderParser[Parser[A]] =
+    """
+    decodeByNameWithP :: (NamedRecord -> Parser a) -> DecodeOptions -> HeaderParser (Parser a)
+    """
+    _then_records(convert, opts, decodeHeaderWith(opts))
+
+
+case def _then_records:
+    type(convert: T.Any, opts: DecodeOptions, parser: HeaderParser[bytes]) -> HeaderParser[Parser[T.Any]]
+    case(_, _, FailH(rest, msg)) = FailH(rest, msg)
+    case(convert, opts, PartialH(feed)) = PartialH(feed ..> _then_records$(convert, opts))
+    case(convert, opts, DoneH(names, rest)) = DoneH(names, start(rest) if rest else Many([], start)) where:
+        start = _start(rec => convert(dict(zip(names, rec))), opts)
+
+
+# Encoding:
+
+
+class _Records(Rope):
+    """Some records to write, as a Monoid that's quick to put together."""
+    __slots__ = ()
+    _empty = ()
+
+    def rows(self) -> T.List[T.Any] = (
+        self.chunks()
+        |> flatten
+        |> list
+    )
+
+    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.rows() == other.rows()
+
+    def __hash__(self) -> int = hash(tuple(self.rows()))
+
+    def __repr__(self) -> str = f"<{type(self).__name__} {self.rows()!r}>"
+
+
+class Builder(_Records):
+    """
+    newtype Builder a
+    -- records to encode, which is a Monoid
+    """
+    __slots__ = ()
+
+
+class NamedBuilder(_Records):
+    """
+    newtype NamedBuilder a
+    -- named records to encode, which is a Monoid
+    """
+    __slots__ = ()
+
+
+def encodeRecord(x: T.Any) -> Builder =
+    """
+    encodeRecord :: ToRecord a => a -> Builder a
+    """
+    Builder((x,))
+
+
+def encodeNamedRecord(x: T.Any) -> NamedBuilder =
+    """
+    encodeNamedRecord :: ToNamedRecord a => a -> NamedBuilder a
+    """
+    NamedBuilder((x,))
+
+
+def encode(builder: Builder) -> bytes =
+    """
+    encode :: ToRecord a => Builder a -> ByteString
+    """
+    encodeWith(defaultEncodeOptions, builder)
+
+
+def encodeWith(opts: EncodeOptions, builder: Builder) -> bytes =
+    """
+    encodeWith :: ToRecord a => EncodeOptions -> Builder a -> ByteString
+    """
+    _Csv.encodeWith(opts, builder.rows())
+
+
+def encodeByName(names: Header, builder: NamedBuilder) -> bytes =
+    """
+    encodeByName :: ToNamedRecord a => Header -> NamedBuilder a -> ByteString
+    """
+    encodeByNameWith(defaultEncodeOptions, names, builder)
+
+
+def encodeByNameWith(opts: EncodeOptions, names: Header, builder: NamedBuilder) -> bytes =
+    """
+    encodeByNameWith :: ToNamedRecord a => EncodeOptions -> Header -> NamedBuilder a -> ByteString
+    """
+    _Csv.encodeByNameWith(opts, names, builder.rows())
+
+
+def encodeDefaultOrderedByName(builder: NamedBuilder, tp: T.Any = None) -> bytes =
+    """
+    encodeDefaultOrderedByName :: (DefaultOrdered a, ToNamedRecord a) => NamedBuilder a -> ByteString
+    -- (without any records, there's only a header if tp says what their type is)
+    """
+    encodeDefaultOrderedByNameWith(defaultEncodeOptions, builder, tp)
+
+
+def encodeDefaultOrderedByNameWith(opts: EncodeOptions, builder: NamedBuilder, tp: T.Any = None) -> bytes =
+    """
+    encodeDefaultOrderedByNameWith :: (DefaultOrdered a, ToNamedRecord a) => EncodeOptions -> NamedBuilder a -> ByteString
+    """
+    _Csv.encodeDefaultOrderedByNameWith(opts, builder.rows(), tp)
+
+
+__all__ = [
+    "HeaderParser",
+    "FailH",
+    "PartialH",
+    "DoneH",
+    "decodeHeader",
+    "decodeHeaderWith",
+    "Parser",
+    "Fail",
+    "Many",
+    "Done",
+    "HasHeader",
+    "NoHeader",
+    "decode",
+    "decodeWith",
+    "decodeWithP",
+    "decodeByName",
+    "decodeByNameWith",
+    "decodeByNameWithP",
+    "Builder",
+    "NamedBuilder",
+    "encode",
+    "encodeWith",
+    "encodeRecord",
+    "encodeByName",
+    "encodeByNameWith",
+    "encodeDefaultOrderedByName",
+    "encodeDefaultOrderedByNameWith",
+    "encodeNamedRecord",
+]

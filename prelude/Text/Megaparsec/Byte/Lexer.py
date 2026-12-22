@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf255e557
+# __coconut_hash__ = 0x5728d82d
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Byte/Lexer.coco by the Coconut compiler; edit that file rather than this one.
@@ -99,126 +99,181 @@ from prelude.Data.Char import isDigit  #13 (line in Coconut source)
 from prelude.Data.Char import isHexDigit  #13 (line in Coconut source)
 from prelude.Data.Char import isOctDigit  #13 (line in Coconut source)
 from prelude.Data.Scientific import Scientific  #14 (line in Coconut source)
-from prelude.Text.Megaparsec import Parsec  #15 (line in Coconut source)
-from prelude.Text.Megaparsec import anySingle  #15 (line in Coconut source)
-from prelude.Text.Megaparsec import asParsec  #15 (line in Coconut source)
-from prelude.Text.Megaparsec import chunk  #15 (line in Coconut source)
-from prelude.Text.Megaparsec import label  #15 (line in Coconut source)
-from prelude.Text.Megaparsec import lazy  #15 (line in Coconut source)
-from prelude.Text.Megaparsec import manyTill  #15 (line in Coconut source)
-from prelude.Text.Megaparsec import option  #15 (line in Coconut source)
-from prelude.Text.Megaparsec import takeWhileP  #15 (line in Coconut source)
-from prelude.Text.Megaparsec.Byte import char  #16 (line in Coconut source)
-from prelude.Text.Megaparsec.Byte import char_  #16 (line in Coconut source)
-from prelude.Text.Megaparsec.Byte import string_  #16 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import space  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import lexeme  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import symbol  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import _digits  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import _integer  # NOQA (re-exported)  #17 (line in Coconut source)
-from prelude.Text.Megaparsec.Char.Lexer import _numbers  # NOQA (re-exported)  #17 (line in Coconut source)
+from prelude.base.classes import fmap  #15 (line in Coconut source)
+from prelude.base.classes import bind  #15 (line in Coconut source)
+from prelude.Text.Megaparsec import Parsec  #16 (line in Coconut source)
+from prelude.Text.Megaparsec import anySingle  #16 (line in Coconut source)
+from prelude.Text.Megaparsec import chunk  #16 (line in Coconut source)
+from prelude.Text.Megaparsec import label  #16 (line in Coconut source)
+from prelude.Text.Megaparsec import lazy  #16 (line in Coconut source)
+from prelude.Text.Megaparsec import manyTill  #16 (line in Coconut source)
+from prelude.Text.Megaparsec import option  #16 (line in Coconut source)
+from prelude.Text.Megaparsec import takeWhileP  #16 (line in Coconut source)
+from prelude.Text.Megaparsec import _made_of  #16 (line in Coconut source)
+from prelude.Text.Megaparsec import _parser  #16 (line in Coconut source)
+from prelude.Text.Megaparsec.Byte import char  #28 (line in Coconut source)
+from prelude.Text.Megaparsec.Byte import char_  #28 (line in Coconut source)
+from prelude.Text.Megaparsec.Byte import string_  #28 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import space  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import lexeme  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import symbol  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import _digits  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import _integer  # NOQA (re-exported)  #29 (line in Coconut source)
+from prelude.Text.Megaparsec.Char.Lexer import _numbers  # NOQA (re-exported)  #29 (line in Coconut source)
 
 
-@_coconut_tco  #20 (line in Coconut source)
-def symbol_(spaces: Parsec[T.Any], s: bytes) -> Parsec[bytes]:  #20 (line in Coconut source)
+@_coconut_tco  #32 (line in Coconut source)
+def symbol_(spaces: Parsec[T.Any], s: bytes) -> Parsec[bytes]:  #32 (line in Coconut source)
     """
     symbol' :: MonadParsec e s m => m () -> ByteString -> m ByteString
-    """  #23 (line in Coconut source)
-    return _coconut_tail_call_of(lexeme)(spaces, string_(s))  #24 (line in Coconut source)
+    """  #35 (line in Coconut source)
+    return _coconut_tail_call_of(lexeme)(spaces, string_(s))  #36 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol_)  #20 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(symbol_)  #32 (line in Coconut source)
 
 
-@_coconut_tco  #27 (line in Coconut source)
-def skipLineComment(prefix: bytes) -> Parsec[Unit]:  #27 (line in Coconut source)
+@_coconut_tco  #39 (line in Coconut source)
+def skipLineComment(prefix: bytes) -> Parsec[Unit]:  #39 (line in Coconut source)
     """
     skipLineComment :: MonadParsec e s m => ByteString -> m ()
-    """  #30 (line in Coconut source)
-    return _coconut_tail_call_of(chunk(prefix).__bind__(lambda _: takeWhileP(Just("character"), (_coconut_complex_partial(_coconut.operator.ne, {1: 10}, 2, ())))).__fmap__)(const(()))  #31 (line in Coconut source)
+    """  #42 (line in Coconut source)
+    return _coconut_tail_call_of(_made_of)((), chunk(prefix).__bind__(lambda _: takeWhileP(Just("character"), (_coconut_complex_partial(_coconut.operator.ne, {1: 10}, 2, ()))).__fmap__(const(()))))  #43 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipLineComment)  #27 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipLineComment)  #39 (line in Coconut source)
 
 
-@_coconut_tco  #34 (line in Coconut source)
-def skipBlockComment(start: bytes, end: bytes) -> Parsec[Unit]:  #34 (line in Coconut source)
+@_coconut_tco  #46 (line in Coconut source)
+def skipBlockComment(start: bytes, end: bytes) -> Parsec[Unit]:  #46 (line in Coconut source)
     """
     skipBlockComment :: MonadParsec e s m => ByteString -> ByteString -> m ()
-    """  #37 (line in Coconut source)
-    return _coconut_tail_call_of(chunk(start).__bind__(lambda _: manyTill(anySingle, chunk(end))).__fmap__)(const(()))  #38 (line in Coconut source)
+    """  #49 (line in Coconut source)
+    return _coconut_tail_call_of(_made_of)((), chunk(start).__bind__(lambda _: manyTill(anySingle, chunk(end)).__fmap__(const(()))))  #50 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipBlockComment)  #34 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipBlockComment)  #46 (line in Coconut source)
 
 
-@_coconut_tco  #41 (line in Coconut source)
-def skipBlockCommentNested(start: bytes, end: bytes) -> Parsec[Unit]:  #41 (line in Coconut source)
+@_coconut_tco  #53 (line in Coconut source)
+def skipBlockCommentNested(start: bytes, end: bytes) -> Parsec[Unit]:  #53 (line in Coconut source)
     """
     skipBlockCommentNested :: MonadParsec e s m => ByteString -> ByteString -> m ()
-    """  #44 (line in Coconut source)
-    _coconut_where_inside_0 = lazy(lambda: skipBlockCommentNested(start, end)).__alt__(anySingle)  #46 (line in Coconut source)
+    """  #56 (line in Coconut source)
+    _coconut_where_inside_0 = lazy(lambda: skipBlockCommentNested(start, end)).__alt__(anySingle)  #58 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(chunk(start).__bind__(lambda _: manyTill(_coconut_where_inside_0, chunk(end))).__fmap__)(const(()))  #45 (line in Coconut source)
+    return _coconut_tail_call_of(_made_of)((), chunk(start).__bind__(lambda _: manyTill(_coconut_where_inside_0, chunk(end)).__fmap__(const(()))))  #57 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipBlockCommentNested)  #41 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(skipBlockCommentNested)  #53 (line in Coconut source)
 
 
-_decimal: Parsec[str] = _digits(Just("digit"), _coconut_base_compose(chr, (isDigit, 0, False)))  #49 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #49 (line in Coconut source)
+_decimal: Parsec[str] = _digits(Just("digit"), _coconut_base_compose(chr, (isDigit, 0, False)))  #61 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #61 (line in Coconut source)
 
 #: decimal :: (MonadParsec e s m, Num a) => m a
 #: -- an integer, without a sign or prefix (as in all of these)
-decimal: Parsec[int] = label("integer", _decimal.__fmap__(int))  #53 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #53 (line in Coconut source)
-binary: Parsec[int] = _integer(2, "binary integer", ((lambda _: _ in b"01") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in b"01")))  #54 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
-octal: Parsec[int] = _integer(8, "octal integer", _coconut_base_compose(chr, (isOctDigit, 0, False)))  #55 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #55 (line in Coconut source)
-hexadecimal: Parsec[int] = _integer(16, "hexadecimal integer", _coconut_base_compose(chr, (isHexDigit, 0, False)))  #56 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #56 (line in Coconut source)
+decimal: Parsec[int] = label("integer", _decimal.__fmap__(int))  #65 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #65 (line in Coconut source)
+binary: Parsec[int] = _integer(2, "binary integer", ((lambda _: _ in b"01") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _ in b"01")))  #66 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
+octal: Parsec[int] = _integer(8, "octal integer", _coconut_base_compose(chr, (isOctDigit, 0, False)))  #67 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #67 (line in Coconut source)
+hexadecimal: Parsec[int] = _integer(16, "hexadecimal integer", _coconut_base_compose(chr, (isHexDigit, 0, False)))  #68 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #68 (line in Coconut source)
 
-_scientific, _float = _numbers(char(46), char_(101), char(43).__alt__(char(45)).__fmap__(chr), _decimal)  #58 (line in Coconut source)
+_scientific, _float = _numbers(char(46), char_(101), char(43).__alt__(char(45)).__fmap__(chr), _decimal)  #70 (line in Coconut source)
 
 #: scientific :: MonadParsec e s m => m Scientific
 #: -- a number, with or without a decimal point and an exponent
-scientific: Parsec[Scientific] = _scientific  #62 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #62 (line in Coconut source)
+scientific: Parsec[Scientific] = _scientific  #74 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #74 (line in Coconut source)
 
 #: float :: (MonadParsec e s m, RealFloat a) => m a
 #: -- a number that has a decimal point, an exponent, or both
-float: Parsec[_Float] = _float  #66 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
+float: Parsec[_Float] = _float  #78 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #78 (line in Coconut source)
 
 
-_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", '_Float', 'Scientific', infer_variance=True)  #69 (line in Coconut source)
-
-@_coconut_tco  #69 (line in Coconut source)
-def signed(spaces: Parsec[T.Any], p: Parsec[_coconut_typevar_N_0]) -> Parsec[_coconut_typevar_N_0]:  #69 (line in Coconut source)
-    """
+if TYPE_CHECKING:  #81 (line in Coconut source)
+    _coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #81 (line in Coconut source)
+    _coconut_typevar_M_0 = _coconut.typing.TypeVar("_coconut_typevar_M_0", infer_variance=True)  #81 (line in Coconut source)
+    @_coconut.typing.overload  #81 (line in Coconut source)
+    @_coconut_tco  #81 (line in Coconut source)
+    def signed(spaces: Parsec[T.Any], p: Parsec[_coconut_typevar_N_0]) -> Parsec[_coconut_typevar_N_0]:  #81 (line in Coconut source)
+        """
     signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
-    """  #72 (line in Coconut source)
-    _coconut_where_sign_0 = char(43).__fmap__(const(ident)).__alt__(char(45).__fmap__(const((_coconut_minus))))  #74 (line in Coconut source)
+    """  #81 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #81 (line in Coconut source)
+    @_coconut.typing.overload  #81 (line in Coconut source)
+    @_coconut_tco  #81 (line in Coconut source)
+    def signed(spaces: T.Any, p: _coconut_typevar_M_0) -> _coconut_typevar_M_0:  #81 (line in Coconut source)
+        """
+    signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
+    """  #81 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #81 (line in Coconut source)
+    @_coconut_tco  #81 (line in Coconut source)
+    def signed(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #81 (line in Coconut source)
+        """
+    signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
+    """  #81 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #81 (line in Coconut source)
+else:  #81 (line in Coconut source)
+    @_coconut_tco  #81 (line in Coconut source)
+    @_coconut_match_params('0 spaces, p')  #84 (line in Coconut source)
+    def signed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #81 (line in Coconut source)
+        """
+    signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
+    """  #81 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #81 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #81 (line in Coconut source)
+
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #81 (line in Coconut source)
+        if not _coconut_match_check_0:  #87 (line in Coconut source)
+            if TYPE_CHECKING:  #87 (line in Coconut source)
+                _coconut_match_set_name_spaces = _coconut_sentinel  #87 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_sentinel  #87 (line in Coconut source)
+                spaces = _coconut_sentinel  #87 (line in Coconut source)
+                p = _coconut_sentinel  #87 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("spaces" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("p" in _coconut_match_kwargs)):  #87 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("spaces")  #87 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #87 (line in Coconut source)
+                _coconut_match_set_name_spaces = _coconut_match_temp_0  #87 (line in Coconut source)
+                _coconut_match_set_name_p = _coconut_match_temp_1  #87 (line in Coconut source)
+                if not _coconut_match_kwargs:  #87 (line in Coconut source)
+                    _coconut_match_check_0 = True  #87 (line in Coconut source)
+            if _coconut_match_check_0:  #87 (line in Coconut source)
+                spaces = _coconut_match_set_name_spaces  #87 (line in Coconut source)
+                p = _coconut_match_set_name_p  #87 (line in Coconut source)
+
+                _coconut_where_sign_0 = char(43).__fmap__(const(ident)).__alt__(char(45).__fmap__(const((_coconut_minus))))  #88 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(option(ident, lexeme(spaces, _coconut_where_sign_0)).__bind__)(lambda f: asParsec(p).__fmap__(f))  #73 (line in Coconut source)
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(signed)  #69 (line in Coconut source)
+                return _coconut_tail_call_of(_made_of)((spaces, p), (bind)(option(ident, lexeme(spaces, _coconut_where_sign_0)), (lambda f: (fmap)(f, _parser(p)))))  #87 (line in Coconut source)
 
 
-__all__ = [  #77 (line in Coconut source)
-    "space",  #78 (line in Coconut source)
-    "lexeme",  #79 (line in Coconut source)
-    "symbol",  #80 (line in Coconut source)
-    "symbol_",  #81 (line in Coconut source)
-    "skipLineComment",  #82 (line in Coconut source)
-    "skipBlockComment",  #83 (line in Coconut source)
-    "skipBlockCommentNested",  #84 (line in Coconut source)
-    "decimal",  #85 (line in Coconut source)
-    "binary",  #86 (line in Coconut source)
-    "octal",  #87 (line in Coconut source)
-    "hexadecimal",  #88 (line in Coconut source)
-    "scientific",  #89 (line in Coconut source)
-    "float",  #90 (line in Coconut source)
-    "signed"]  #91 (line in Coconut source)
+        if _coconut_match_check_0 is False:  #81 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def signed[N, M]:', _coconut_match_args)  #81 (line in Coconut source)
+
+
+
+
+__all__ = [  #91 (line in Coconut source)
+    "space",  #92 (line in Coconut source)
+    "lexeme",  #93 (line in Coconut source)
+    "symbol",  #94 (line in Coconut source)
+    "symbol_",  #95 (line in Coconut source)
+    "skipLineComment",  #96 (line in Coconut source)
+    "skipBlockComment",  #97 (line in Coconut source)
+    "skipBlockCommentNested",  #98 (line in Coconut source)
+    "decimal",  #99 (line in Coconut source)
+    "binary",  #100 (line in Coconut source)
+    "octal",  #101 (line in Coconut source)
+    "hexadecimal",  #102 (line in Coconut source)
+    "scientific",  #103 (line in Coconut source)
+    "float",  #104 (line in Coconut source)
+    "signed"]  #105 (line in Coconut source)

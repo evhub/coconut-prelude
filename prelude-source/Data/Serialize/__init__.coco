@@ -1,0 +1,106 @@
+"""
+Data.Serialize: encoding values as binary data and decoding them (the cereal
+package), in the same format as Haskell's.
+
+    encode([Just(1.5), nothing])
+    decode(T.List[Maybe[float]], encode([Just(1.5), nothing])) == Right([Just(1.5), nothing])
+    decode(int, b"") == Left("too few bytes\nFrom:\tdemandInput\n\n")
+
+It's like Data.Binary, which says how each type is encoded, except that decode
+gives an Either, floats are IEEE 754 doubles, and to encode a type in another
+way, the methods to define are __putSerialize__(self), returning a Put, and a
+static __getSerialize__(*type_args), returning a Get.
+"""
+
+import typing as T
+
+from prelude.base.types import Either
+# (these come first, since the types Get and Put then hide the modules from the package)
+import prelude.Data.Serialize.Get as _Get
+import prelude.Data.Serialize.IEEE754 as _IEEE754
+import prelude.Data.Serialize.Put as _Put
+from prelude.Data.Binary import _Format, _get, _put
+from prelude.Data.Serialize.Get import *  # type: ignore  # NOQA (re-exported)
+from prelude.Data.Serialize.Get import Get, runGet
+from prelude.Data.Serialize.IEEE754 import *  # type: ignore  # NOQA (re-exported)
+from prelude.Data.Serialize.IEEE754 import getFloat64be, putFloat64be
+from prelude.Data.Serialize.Put import *  # type: ignore  # NOQA (re-exported)
+from prelude.Data.Serialize.Put import Put, runPut
+
+
+class Serialize(T.Protocol):
+    """
+    class Serialize t where
+        put :: Putter t
+        get :: Get t
+    """
+    def __putSerialize__(self) -> Put: ...
+
+    @staticmethod
+    def __getSerialize__(*args: T.Any) -> Get[T.Any]: ...
+
+
+_cereal = _Format(
+    put_method="__putSerialize__",
+    get_method="__getSerialize__",
+    name="Serialize",
+    put_float=putFloat64be,
+    get_float=getFloat64be,
+)
+
+
+def put(x: T.Any, tp: T.Any = T.Any) -> Put =
+    """
+    put :: Serialize t => Putter t
+    -- encodes x as a tp (by default, as whatever type it is)
+    """
+    _put(_cereal, x, tp)
+
+
+def get(tp: T.Any) -> Get[T.Any] =
+    """
+    get :: Serialize t => Get t
+    -- decodes a tp
+    """
+    _get(_cereal, tp)
+
+
+def encode(x: T.Any, tp: T.Any = T.Any) -> bytes =
+    """
+    encode :: Serialize a => a -> ByteString
+    """
+    runPut(put(x, tp))
+
+
+def decode(tp: T.Any, bs: bytes) -> Either[str, T.Any] =
+    """
+    decode :: Serialize a => ByteString -> Either String a
+    """
+    runGet(get(tp), bs)
+
+
+encodeLazy = encode
+decodeLazy = decode
+
+
+def expect(x: T.Any, tp: T.Any = None) -> Get[T.Any] =
+    """
+    expect :: (Eq a, Serialize a) => a -> Get a
+    -- decodes a tp (by default, x's type), and fails if it isn't x
+    """
+    get(type(x) if tp is None else tp).__bind__(y => Get.__pure__(x) if x == y else Get.__fail__("mzero"))
+
+
+__all__ = [
+    "Serialize",
+    "put",
+    "get",
+    "encode",
+    "encodeLazy",
+    "decode",
+    "decodeLazy",
+    "expect",
+]
+__all__.extend(_Get.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Put.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_IEEE754.__all__)  # NOQA (re-exported; pyright reads this form)

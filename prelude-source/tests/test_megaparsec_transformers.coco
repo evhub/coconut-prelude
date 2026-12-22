@@ -1,0 +1,223 @@
+"""Megaparsec's parsers and combinators in monad transformers over Parsec, as with Haskell's MonadParsec."""
+
+import typing as T
+
+from prelude import Just, Left, Right, nothing, pure
+from prelude.Data.Either import isLeft
+from prelude import operator <|>, operator *>, operator <*, operator <$>
+from prelude.base.do_notation import do
+from prelude.Control.Monad.Reader import ReaderT, ask, asks, local, runReaderT
+from prelude.Control.Monad.State import StateT, evalStateT, get, modify, put, runStateT
+from prelude.Control.Monad.Writer import WriterT, runWriterT, tell
+from prelude.Text.Megaparsec import (
+    Parsec,
+    asParsec,
+    between,
+    choice,
+    count_,
+    eof,
+    errorBundlePretty,
+    hidden,
+    label,
+    lazy,
+    lookAhead,
+    many,
+    manyTill,
+    match_,
+    notFollowedBy,
+    observing,
+    option,
+    \optional,
+    parse,
+    region,
+    sepBy,
+    sepBy1,
+    skipMany,
+    some,
+    try_,
+    withRecovery,
+)
+from prelude.Text.Megaparsec.Char import char, space1, string
+import prelude.Text.Megaparsec.Char.Lexer as L
+
+from prelude.tests.helpers import raised
+
+
+@do
+async def number() -> StateT[int, Parsec, int]:
+    """A number, which it adds to the state."""
+    n = await L.decimal
+    await modify((.+n))
+    return pure(n)
+
+
+def run_state(p: T.Any, inp: str, start: T.Any = 0) -> T.Any = parse(runStateT(p, start), "", inp)
+
+
+def error(result: T.Any) -> str = errorBundlePretty(result.x)
+
+
+def test_parsers_lift_themselves():
+    assert run_state(number(), "12") == Right((12, 12))
+    assert run_state(char("+") *> number(), "+12") == Right((12, 12))
+    assert run_state(number() <* eof, "12") == Right((12, 12))
+    assert run_state((.*2) <$> number(), "12") == Right((24, 12))
+    assert isLeft(run_state(number(), "x"))
+
+
+def test_combinators():
+    ps: T.Any = [
+        (sepBy(number(), char(",")), "1,2,3", ([1, 2, 3], 6)),
+        (sepBy(number(), char(",")), "", ([], 0)),
+        (sepBy1(number(), char(",")), "4", ([4], 4)),
+        (many(number() <* char(";")), "1;2;", ([1, 2], 3)),
+        (some(number() <* char(";")), "1;2;", ([1, 2], 3)),
+        (between(char("("), char(")"), number()), "(5)", (5, 5)),
+        (\optional(number()), "5", (Just(5), 5)),
+        (\optional(number()), "", (nothing, 0)),
+        (option(9, number()), "", (9, 0)),
+        (choice([char("x") *> pure(0), number()]), "7", (7, 7)),
+        (manyTill(number() <* char(" "), char(".")), "1 2 .", ([1, 2], 3)),
+        (count_(1, 2, number() <* char(" ")), "1 2 3 ", ([1, 2], 3)),
+        (skipMany(number() <* char(" ")), "1 2 ", ((), 3)),
+        (match_(number()), "42", (("42", 42), 42)),
+    ]
+    assert [run_state(p, inp) for p, inp, _ in ps] == [Right(out) for _, _, out in ps]
+
+
+def test_alternatives_restore_the_state():
+    pair: T.Any = number() <* char("!")
+    assert run_state(try_(pair) <|> number(), "5") == Right((5, 5))
+    assert run_state(try_(pair) <|> number(), "5!") == Right((5, 5))
+    # without try_, it has consumed input
+    assert isLeft(run_state(pair <|> number(), "5"))
+    # a parser on the left, and an action on the right
+    assert run_state(char("a") <|> number(), "5") == Right((5, 5))
+    assert run_state(char("a") <|> number(), "a") == Right(("a", 0))
+
+
+def test_labels():
+    assert "expecting thing" in error(run_state(label("thing", number()), "x"))
+    assert "expecting" not in error(run_state(hidden(number()), "x"))
+    assert "expecting integer" in error(run_state(try_(number()), "x"))
+
+
+def test_lookAhead():
+    # the result is kept, but neither the state nor the position
+    assert run_state(_pair(lookAhead(number()), number()), "5") == Right(((5, 5), 5))
+    assert run_state(notFollowedBy(number()) *> char("x"), "x") == Right(("x", 0))
+    assert isLeft(run_state(notFollowedBy(number()), "5"))
+
+
+@do
+async def _pair(p: T.Any, q: T.Any) -> StateT[int, Parsec, T.Any]:
+    x = await p
+    y = await q
+    return pure((x, y))
+
+
+def test_observing_and_withRecovery():
+    good = run_state(observing(number()), "5")
+    assert good == Right((Right(5), 5))
+    failed: T.Any = run_state(observing(put(100) *> number()), "x", 1)
+    assert failed.x[0] `isinstance` Left
+    assert failed.x[1] == 1
+    recovered = withRecovery(_ => modify((.+1000)) *> pure(-1), number())
+    assert run_state(recovered, "5") == Right((5, 5))
+    assert run_state(recovered, "x") == Right((-1, 1000))
+    assert isLeft(run_state(region(ident, number()), "x"))
+    assert run_state(region(ident, number()), "5") == Right((5, 5))
+
+
+def test_reader():
+    @do
+    async def digits() -> ReaderT[int, Parsec, int]:
+        n = await L.decimal
+        factor = await ask
+        return pure(n * factor)
+
+    items = sepBy(digits(), char(","))
+    assert parse(runReaderT(items, 10), "", "1,2") == Right([10, 20])
+    assert parse(runReaderT(local((.+1), items), 10), "", "1,2") == Right([11, 22])
+    assert parse(runReaderT(asks((.+1)) <* lookAhead(digits()), 1), "", "1") == Right(2)
+
+
+def test_writer():
+    @do
+    async def logged() -> WriterT[T.List[str], Parsec, int]:
+        n = await L.decimal
+        await tell([f"saw {n}"])
+        return pure(n)
+
+    run: T.Any = p => parse(runWriterT(p), "", "1,2")
+    assert run(sepBy(logged(), char(","))) == Right(([1, 2], ["saw 1", "saw 2"]))
+    # lookAhead forgets what was written
+    assert run(lookAhead(logged()) *> logged()) == Right((1, ["saw 1"]))
+
+
+def test_nested_transformers():
+    @do
+    async def item() -> ReaderT[int, StateT[int, Parsec, T.Any], int]:
+        n = await L.decimal
+        by = await ask
+        await modify((. + n * by))
+        return pure(n)
+
+    run: T.Any = (p, inp) => parse(runStateT(runReaderT(p, 10), 0), "", inp)
+    assert run(sepBy(item(), char(",")), "1,2") == Right(([1, 2], 30))
+    assert run(lookAhead(item()) *> item(), "3") == Right((3, 30))
+    assert run(try_(item() <* char("!")) <|> item(), "3") == Right((3, 30))
+    observed: T.Any = run(observing(item() <* char("!")), "3")
+    assert observed.x[0] `isinstance` Left
+    assert observed.x[1] == 0
+
+
+def test_recursive_grammar():
+    # [1,[2,3]], counting the brackets
+    def nested() -> T.Any = number() <|> between(
+        char("[") *> modify((.+100)), char("]"), sepBy(lazy(nested), char(","))
+    )
+    assert run_state(nested(), "[1,[2,3]]") == Right(([1, [2, 3]], 206))
+    assert isLeft(run_state(nested(), "[1,[2,3]"))
+
+
+def test_deep_stacks():
+    many_items = ",".join(["1"] * 5000)
+    result: T.Any = run_state(sepBy(number(), char(",")), many_items)
+    assert result.x[1] == 5000
+
+
+def test_a_plain_block_goes_on_in_a_transformer():
+    @do
+    async def block() -> StateT[int, Parsec, str]:
+        # the first two are only parsers, until the block gets to modify
+        await char("a")
+        rest = await many(char("b"))
+        await modify((. + len(rest)))
+        return pure(rest)
+
+    assert run_state(block(), "abb") == Right((["b", "b"], 2))
+    assert run_state(many(block()), "abbab") == Right(([["b", "b"], ["b"]], 3))
+
+
+def test_lexer():
+    spaces = L.space(space1, L.skipLineComment("//"), L.skipBlockComment("/*", "*/"))
+    lexeme: T.Any = L.lexeme$(spaces)
+    assert run_state(many(lexeme(number())), "1 2 /* x */ 3 // y") == Right(([1, 2, 3], 6))
+    assert run_state(L.signed(spaces, number()), "- 5") == Right((-5, 5))
+    assert run_state(L.nonIndented(spaces, number()), "5") == Right((5, 5))
+    assert isLeft(run_state(L.nonIndented(spaces, number()), " 5"))
+    line = L.space(string(" ") *> pure(()), pure(()) <* L.skipLineComment("#"), L.skipBlockComment("/*", "*/"))
+    header: T.Any = L.lexeme(line, number()).__bind__(
+        n => pure(L.IndentMany(nothing, xs => pure((n, xs)), L.lexeme(line, number())))
+    )
+    assert run_state(L.indentBlock(spaces, header), "1\n  2\n  3\n") == Right(((1, [2, 3]), 6))
+
+
+def test_errors():
+    err = raised(() => parse(T.cast(T.Any, number()), "", "1"))
+    assert err `isinstance` TypeError
+    assert "monad transformer" in str(err)
+    assert raised(() => label("x", T.cast(T.Any, 5))) `isinstance` TypeError
+    assert parse(asParsec(pure(1)), "", "") == Right(1)
+    assert parse(evalStateT(get, 3), "", "") == Right(3)

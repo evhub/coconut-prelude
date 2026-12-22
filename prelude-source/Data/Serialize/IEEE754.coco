@@ -1,0 +1,29 @@
+"""
+Data.Serialize.IEEE754: reading and writing floats (the cereal package).
+"""
+
+from prelude.Data.Binary.Get import getDoublebe, getDoublele, getFloatbe, getFloatle
+from prelude.Data.Binary.Put import putDoublebe, putDoublele, putFloatbe, putFloatle
+
+
+getFloat32le = getFloatle
+getFloat32be = getFloatbe
+getFloat64le = getDoublele
+getFloat64be = getDoublebe
+
+putFloat32le = putFloatle
+putFloat32be = putFloatbe
+putFloat64le = putDoublele
+putFloat64be = putDoublebe
+
+
+__all__ = [
+    "getFloat32le",
+    "getFloat32be",
+    "getFloat64le",
+    "getFloat64be",
+    "putFloat32le",
+    "putFloat32be",
+    "putFloat64le",
+    "putFloat64be",
+]

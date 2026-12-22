@@ -67,12 +67,23 @@ import prelude.Data.ByteString as _B
 # Encoding:
 
 
+data _Format(put_method: str, get_method: str, name: str, put_float: float -> Put, get_float: Get[float]):
+    """
+    What sets apart the encodings that share these instances (binary's and
+    cereal's): the methods that a type can define, and how floats look.
+    """
+
+
 def put(x: T.Any, tp: T.Any = T.Any) -> Put =
     """
     put :: Binary t => t -> Put
     -- encodes x as a tp (by default, as whatever type it is)
     """
-    _put_as(origin, args, x) where:
+    _put(_binary, x, tp)
+
+
+def _put(fmt: _Format, x: T.Any, tp: T.Any = T.Any) -> Put =
+    _put_as(fmt, origin, args, x) where:
         origin, args = type_parts(tp)
 
 
@@ -82,42 +93,41 @@ def _is_class(origin: T.Any, *classes: type) -> bool =
 
 case def _put_as:
     """put, given the origin and arguments of the type to encode x as."""
-    type(origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put
-    case(_, _, x if x `defines` "__putBinary__") = asPutM(method(x, "__putBinary__")())
+    type(fmt: _Format, origin: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put
+    case(fmt, _, _, x if x `defines` fmt.put_method) = asPutM(method(x, fmt.put_method)())
     case(
-        origin, _, x if origin is not type(x) and (not _is_class(origin, object) or origin in (T.Any, object))
-    ) = _put_as(type(x), (), x)
-    case(origin, _, x if origin `_is_class` FixedInt) =
+        fmt, origin, _, x if origin is not type(x) and (not _is_class(origin, object) or origin in (T.Any, object))
+    ) = _put_as(fmt, type(x), (), x)
+    case(_, origin, _, x if origin `_is_class` FixedInt) =
         putBuilder(_fixed(origin._bits // 8, "big", origin._signed, x))
-    case(==bool, _, x) = putWord8(1 if x else 0)
-    case(==int, _, x if -(2**31) <= x < 2**31) = putWord8(0) `_then` putInt32be(x)
-    case(==int, _, x) =
+    case(_, ==bool, _, x) = putWord8(1 if x else 0)
+    case(_, ==int, _, x if -(2**31) <= x < 2**31) = putWord8(0) `_then` putInt32be(x)
+    case(_, ==int, _, x) =
         putWord8(1) `_then` putWord8(1 if x > 0 else 0xff) `_then` _put_bytes(
             abs(x).to_bytes((x.bit_length() + 7) // 8, "little")
         )
-    case(==float, _, x) = _put_as(int, (), m) `_then` putInt64be(e) where:
-        m, e = decodeFloat(x)
-    case(==str, _, x) = _put_bytes(x.encode("utf-8"))
-    case(origin, _, x if origin `_is_class` (bytes, bytearray)) = _put_bytes(bytes(x))
-    case(_, _, None) = _putNothing
-    case(_, _, Nothing()) = putWord8(0)
-    case(_, args, Just(y)) = putWord8(1) `_then` put(y, _arg(args, 0))
-    case(_, args, Left(l)) = putWord8(0) `_then` put(l, _arg(args, 0))
-    case(_, args, Right(r)) = putWord8(1) `_then` put(r, _arg(args, 1))
-    case(==_Fraction, _, x) = put(x.numerator) `_then` put(x.denominator)
-    case(==tuple, (tp, ==Ellipsis), x) = _put_elems(tp, x)
-    case(==tuple, args, x) = _put_all(put(y, _arg(args, i)) for i, y in enumerate(x))
-    case(==NonEmpty, args, x) = _put_elems(_arg(args, 0), [x.head, *x.tail])
+    case(fmt, ==float, _, x) = fmt.put_float(x)
+    case(_, ==str, _, x) = _put_bytes(x.encode("utf-8"))
+    case(_, origin, _, x if origin `_is_class` (bytes, bytearray)) = _put_bytes(bytes(x))
+    case(_, _, _, None) = _putNothing
+    case(_, _, _, Nothing()) = putWord8(0)
+    case(fmt, _, args, Just(y)) = putWord8(1) `_then` _put(fmt, y, _arg(args, 0))
+    case(fmt, _, args, Left(l)) = putWord8(0) `_then` _put(fmt, l, _arg(args, 0))
+    case(fmt, _, args, Right(r)) = putWord8(1) `_then` _put(fmt, r, _arg(args, 1))
+    case(fmt, ==_Fraction, _, x) = _put(fmt, x.numerator) `_then` _put(fmt, x.denominator)
+    case(fmt, ==tuple, (tp, ==Ellipsis), x) = _put_elems(fmt, tp, x)
+    case(fmt, ==tuple, args, x) = _put_all(_put(fmt, y, _arg(args, i)) for i, y in enumerate(x))
+    case(fmt, ==NonEmpty, args, x) = _put_elems(fmt, _arg(args, 0), [x.head, *x.tail])
     case(
-        origin, args, x if origin `hasattr` "_fields" and origin is not Seq or _union_variants(origin)
-    ) = _put_data(origin, args, x)
-    case(_, args, x `isinstance` _abc.Mapping) =
+        fmt, origin, args, x if origin `hasattr` "_fields" and origin is not Seq or _union_variants(origin)
+    ) = _put_data(fmt, origin, args, x)
+    case(fmt, _, args, x `isinstance` _abc.Mapping) =
         putInt64be(len(x)) `_then` _put_all(
-            put(k, _arg(args, 0)) `_then` put(v, _arg(args, 1)) for k, v in sorted(x.items(), key=.[0])
+            _put(fmt, k, _arg(args, 0)) `_then` _put(fmt, v, _arg(args, 1)) for k, v in sorted(x.items(), key=.[0])
         )
-    case(_, args, x `isinstance` _abc.Set) = _put_elems(_arg(args, 0), sorted(x))
-    case(_, args, x `isinstance` _abc.Iterable) = _put_elems(_arg(args, 0), x)
-    case(_, _, x) = noInstance("Binary", x)
+    case(fmt, _, args, x `isinstance` _abc.Set) = _put_elems(fmt, _arg(args, 0), sorted(x))
+    case(fmt, _, args, x `isinstance` _abc.Iterable) = _put_elems(fmt, _arg(args, 0), x)
+    case(fmt, _, _, x) = noInstance(fmt.name, x)
 
 
 _putNothing: Put = PutM.__mempty__()
@@ -137,8 +147,8 @@ def _arg(args: T.Tuple[T.Any, ...], i: int) -> T.Any =
 def _put_bytes(bs: bytes) -> Put = putInt64be(len(bs)) `_then` putByteString(bs)
 
 
-def _put_elems(tp: T.Any, xs: T.Any$[]) -> Put =
-    putInt64be(len(elems)) `_then` _put_all(put(x, tp) for x in elems) where:
+def _put_elems(fmt: _Format, tp: T.Any, xs: T.Any$[]) -> Put =
+    putInt64be(len(elems)) `_then` _put_all(_put(fmt, x, tp) for x in elems) where:
         elems = list(xs)
 
 
@@ -146,7 +156,7 @@ def putList(xs: T.Any$[]) -> Put =
     """
     putList :: Binary t => [t] -> Put
     """
-    _put_elems(T.Any, xs)
+    _put_elems(_binary, T.Any, xs)
 
 
 def _variants(cls: T.Any) -> T.Tuple[T.Any, ...] =
@@ -159,9 +169,9 @@ def _tag_size(variants: T.Tuple[T.Any, ...]) -> int =
     0 if len(variants) == 1 else (len(variants) - 1).bit_length() |> (bits => (bits + 7) // 8)
 
 
-def _put_data(owner: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put =
+def _put_data(fmt: _Format, owner: T.Any, args: T.Tuple[T.Any, ...], x: T.Any) -> Put =
     putBuilder(_fixed(size, "big", False, variants.index(cls))) `_then` _put_all(
-        put(getattr(x, name), tp) for name, tp in field_types(cls, args, owner).items()
+        _put(fmt, getattr(x, name), tp) for name, tp in field_types(cls, args, owner).items()
     ) where:
         cls: T.Any = type(x)
         variants = _variants(cls)
@@ -176,7 +186,11 @@ def get(tp: T.Any) -> Get[T.Any] =
     get :: Binary t => Get t
     -- decodes a tp
     """
-    _get_as(origin, args) where:
+    _get(_binary, tp)
+
+
+def _get(fmt: _Format, tp: T.Any) -> Get[T.Any] =
+    _get_as(fmt, origin, args) where:
         origin, args = type_parts(tp)
 
 
@@ -192,38 +206,38 @@ _get_bytes: Get[bytes] = getInt64be.__bind__(getByteString)
 
 case def _get_as:
     """get, given the type's origin and arguments."""
-    type(origin: T.Any, args: T.Tuple[T.Any, ...]) -> Get[T.Any]
-    case(origin, args if origin `defines` "__getBinary__") = method(origin, "__getBinary__")(*args)
-    case(origin, _ if origin is None or origin is type(None)) = Get.__pure__(None)
-    case(origin, _ if not _is_class(origin, object) or origin in (T.Any, object)):
-        raise TypeError(f"no Binary instance for {origin!r} (decoding needs a specific type)")
-    case(origin, _ if origin `_is_class` FixedInt) =
+    type(fmt: _Format, origin: T.Any, args: T.Tuple[T.Any, ...]) -> Get[T.Any]
+    case(fmt, origin, args if origin `defines` fmt.get_method) = method(origin, fmt.get_method)(*args)
+    case(_, origin, _ if origin is None or origin is type(None)) = Get.__pure__(None)
+    case(fmt, origin, _ if not _is_class(origin, object) or origin in (T.Any, object)):
+        raise TypeError(f"no {fmt.name} instance for {origin!r} (decoding needs a specific type)")
+    case(_, origin, _ if origin `_is_class` FixedInt) =
         _get_int(origin._bits // 8, "big", origin._signed).__fmap__(origin)
-    case(==bool, _) = getWord8.__bind__(_get_bool)
-    case(==int, _) = getWord8.__bind__(_get_integer)
-    case(==float, _) = get(int).__bind__(m => getInt64be.__fmap__(e => encodeFloat(m, e)))
-    case(==str, _) = _get_bytes.__fmap__(.decode("utf-8"))
-    case(origin, _ if origin `_is_class` (bytes, bytearray)) = _get_bytes.__fmap__(origin)
-    case(origin, args if origin `_is_class` Maybe) = getWord8.__bind__(tag =>
-        Get.__pure__(nothing) if tag == 0 else get(_arg(args, 0)).__fmap__(Just)
+    case(_, ==bool, _) = getWord8.__bind__(_get_bool)
+    case(_, ==int, _) = getWord8.__bind__(_get_integer)
+    case(fmt, ==float, _) = fmt.get_float
+    case(_, ==str, _) = _get_bytes.__fmap__(.decode("utf-8"))
+    case(_, origin, _ if origin `_is_class` (bytes, bytearray)) = _get_bytes.__fmap__(origin)
+    case(fmt, origin, args if origin `_is_class` Maybe) = getWord8.__bind__(tag =>
+        Get.__pure__(nothing) if tag == 0 else _get(fmt, _arg(args, 0)).__fmap__(Just)
     )
-    case(origin, args if origin `_is_class` Either) = getWord8.__bind__(tag =>
-        get(_arg(args, 0)).__fmap__(Left) if tag == 0 else get(_arg(args, 1)).__fmap__(Right)
+    case(fmt, origin, args if origin `_is_class` Either) = getWord8.__bind__(tag =>
+        _get(fmt, _arg(args, 0)).__fmap__(Left) if tag == 0 else _get(fmt, _arg(args, 1)).__fmap__(Right)
     )
-    case(==_Fraction, _) = _get_all([int, int]).__fmap__(def ((n, d)) => _Fraction(n, d))
-    case(==tuple, (tp, ==Ellipsis)) = _get_elems(tp).__fmap__(tuple)
-    case(==tuple, args) = _get_all(args).__fmap__(tuple)
-    case(==NonEmpty, args) = _get_elems(_arg(args, 0)).__bind__(_get_nonempty)
-    case(==Seq, args) = _get_elems(_arg(args, 0)).__fmap__(xs => Seq(*xs))
-    case(origin, args if origin `hasattr` "_fields") = _get_data(origin, args, origin)
-    case(origin, args if _union_variants(origin)) = _get_variant(_variants(origin), args, origin)
-    case(origin, args if origin `_is_class` _abc.Mapping) =
-        getInt64be.__bind__(n => _get_many(n, _get_all([_arg(args, 0), _arg(args, 1)]), None)).__fmap__(pairs =>
+    case(fmt, ==_Fraction, _) = _get_all(fmt, [int, int]).__fmap__(def ((n, d)) => _Fraction(n, d))
+    case(fmt, ==tuple, (tp, ==Ellipsis)) = _get_elems(fmt, tp).__fmap__(tuple)
+    case(fmt, ==tuple, args) = _get_all(fmt, args).__fmap__(tuple)
+    case(fmt, ==NonEmpty, args) = _get_elems(fmt, _arg(args, 0)).__bind__(_get_nonempty)
+    case(fmt, ==Seq, args) = _get_elems(fmt, _arg(args, 0)).__fmap__(xs => Seq(*xs))
+    case(fmt, origin, args if origin `hasattr` "_fields") = _get_data(fmt, origin, args, origin)
+    case(fmt, origin, args if _union_variants(origin)) = _get_variant(fmt, _variants(origin), args, origin)
+    case(fmt, origin, args if origin `_is_class` _abc.Mapping) =
+        getInt64be.__bind__(n => _get_many(n, _get_all(fmt, [_arg(args, 0), _arg(args, 1)]), None)).__fmap__(pairs =>
             fd{k: v for k, v in pairs}
         )
-    case(origin, args if origin `_is_class` _abc.Set) = _get_elems(_arg(args, 0)).__fmap__(frozenset)
-    case(origin, args if origin `_is_class` _abc.Iterable) = _get_elems(_arg(args, 0))
-    case(origin, _) = noInstance("Binary", origin)
+    case(fmt, origin, args if origin `_is_class` _abc.Set) = _get_elems(fmt, _arg(args, 0)).__fmap__(frozenset)
+    case(fmt, origin, args if origin `_is_class` _abc.Iterable) = _get_elems(fmt, _arg(args, 0))
+    case(fmt, origin, _) = noInstance(fmt.name, origin)
 
 
 def _get_bool(n: int) -> Get[bool] =
@@ -241,29 +255,43 @@ def _get_many(n: int, m: Get[T.Any], got: T.Any) -> Get[T.List[T.Any]] =
     m.__bind__(x => _get_many(n - 1, m, (x, got))) if n > 0 else Get.__pure__(list(unfold(ident, got))[::-1])
 
 
-def _get_elems(tp: T.Any) -> Get[T.List[T.Any]] =
-    getInt64be.__bind__(n => _get_many(n, get(tp), None))
+def _get_elems(fmt: _Format, tp: T.Any) -> Get[T.List[T.Any]] =
+    getInt64be.__bind__(n => _get_many(n, _get(fmt, tp), None))
 
 
-def _get_all(tps: T.Any[]) -> Get[T.List[T.Any]] =
+def _get_all(fmt: _Format, tps: T.Any[]) -> Get[T.List[T.Any]] =
     """One of each type."""
     reduce(
-        (m, tp) => m.__bind__(xs => get(tp).__fmap__(x => xs + [x])),
+        (m, tp) => m.__bind__(xs => _get(fmt, tp).__fmap__(x => xs + [x])),
         tps,
         T.cast(Get[T.List[T.Any]], Get.__pure__([])),
     )
 
 
-def _get_data(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Get[T.Any] =
+def _get_data(fmt: _Format, cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Get[T.Any] =
     """A cls, which is owner or a variant of it."""
-    _get_all(field_types(cls, args, owner).values() |> tuple).__fmap__(xs => cls(*xs))
+    _get_all(fmt, field_types(cls, args, owner).values() |> tuple).__fmap__(xs => cls(*xs))
 
 
-def _get_variant(variants: T.Tuple[T.Any, ...], args: T.Tuple[T.Any, ...], owner: T.Any) -> Get[T.Any] =
+def _get_variant(fmt: _Format, variants: T.Tuple[T.Any, ...], args: T.Tuple[T.Any, ...], owner: T.Any) -> Get[T.Any] =
     _get_int(_tag_size(variants), "big", False).__bind__(tag =>
-        _get_data(variants[tag], args, owner) if tag < len(variants)
+        _get_data(fmt, variants[tag], args, owner) if tag < len(variants)
         else Get.__fail__("Unknown encoding for constructor")
     )
+
+
+def _put_scaled(x: float) -> Put =
+    _put(_binary, m) `_then` putInt64be(e) where:
+        m, e = decodeFloat(x)
+
+
+_binary = _Format(
+    put_method="__putBinary__",
+    get_method="__getBinary__",
+    name="Binary",
+    put_float=_put_scaled,
+    get_float=getWord8.__bind__(_get_integer).__bind__(m => getInt64be.__fmap__(e => encodeFloat(m, e))),
+)
 
 
 # Whole values:

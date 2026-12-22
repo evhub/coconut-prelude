@@ -6,7 +6,7 @@ exceptions (Left) to an inner monad.
 import typing as T
 
 from prelude.base.types import Maybe, Just, nothing, Either, Left, Right
-from prelude.base.classes import \fmap, Monadic, pure, bind, liftIO, asActionOf, Pure
+from prelude.base.classes import \fmap, Monadic, mempty, pure, bind, liftIO, asActionOf, Pure
 from prelude.base.trampoline import Bind
 from prelude.Data.Functor.Identity import Identity, runIdentity
 from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_listen, _lift_pass
@@ -28,6 +28,9 @@ data ExceptT[E, M, A](action: T.Any) from Monadic[A]:
 
     @staticmethod
     def __fail__(msg: str) -> ExceptT = ExceptT(pure(Left(msg)))
+
+    @staticmethod
+    def __empty__() -> ExceptT = ExceptT(pure(Left(mempty)))
 
     def __alt__[B](self, other: ExceptT[E, M, B]) -> ExceptT[E, M, A | B] =
         ExceptT(runExceptT(self) `bind` (ea => pure(ea) if ea `isinstance` Right else runExceptT(other)))

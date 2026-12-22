@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d6e7c08
+# __coconut_hash__ = 0x8e42d65a
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Debug.coco by the Coconut compiler; edit that file rather than this one.
@@ -94,11 +94,10 @@ else:  #8 (line in Coconut source)
 from prelude.base.show import show  #10 (line in Coconut source)
 from prelude.Debug.Trace import trace  #11 (line in Coconut source)
 from prelude.Text.Megaparsec import Parsec  #12 (line in Coconut source)
-from prelude.Text.Megaparsec import asParsec  #12 (line in Coconut source)
 from prelude.Text.Megaparsec import parseErrorPretty  #12 (line in Coconut source)
 from prelude.Text.Megaparsec import showErrorItem  #12 (line in Coconut source)
 from prelude.Text.Megaparsec import showTokens  #12 (line in Coconut source)
-from prelude.Text.Megaparsec import _Watch  #13 (line in Coconut source)
+from prelude.Text.Megaparsec import _watch  #13 (line in Coconut source)
 from prelude.Text.Megaparsec import _Ok  #13 (line in Coconut source)
 from prelude.Text.Megaparsec import _Failed  #13 (line in Coconut source)
 from prelude.Text.Megaparsec import _St  #13 (line in Coconut source)
@@ -113,7 +112,7 @@ def dbg(name: str, p: Parsec[_coconut_typevar_A_0]) -> Parsec[_coconut_typevar_A
     """
     dbg :: (MonadParsecDbg e s m, Show a) => String -> m a -> m a
     """  #19 (line in Coconut source)
-    return _coconut_tail_call_of(_Watch)(asParsec(p), _coconut_partial(_report, name, show))  #20 (line in Coconut source)
+    return _coconut_tail_call_of(_watch)(_coconut_partial(_report, name, show), p)  #20 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dbg)  #16 (line in Coconut source)
@@ -127,7 +126,7 @@ def dbg_(name: str, p: Parsec[_coconut_typevar_A_1]) -> Parsec[_coconut_typevar_
     dbg' :: MonadParsecDbg e s m => String -> m a -> m a
     -- doesn't show the result
     """  #27 (line in Coconut source)
-    return _coconut_tail_call_of(_Watch)(asParsec(p), _coconut_partial(_report, name, const("NOT SHOWN")))  #28 (line in Coconut source)
+    return _coconut_tail_call_of(_watch)(_coconut_partial(_report, name, const("NOT SHOWN")), p)  #28 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(dbg_)  #23 (line in Coconut source)

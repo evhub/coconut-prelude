@@ -79,6 +79,11 @@ def _to_list_if_sized(example: T.Any$[], items: T.Any$[]) -> T.Any$[] =
 getZipList = .getZipList
 
 
+def _is_monad_plus(v: T.Any) -> bool =
+    # (<|> goes through a transformer that doesn't define its own)
+    v `defines` "__bind__" and (v `defines` "__alt__" or v `defines` "__controlT__")
+
+
 case def some:
     """
     some :: Alternative f => f a -> f [a]
@@ -96,7 +101,7 @@ case def some:
     case(Nothing()) = nothing
     case(v `isinstance` Just):
         raise NonTermination()
-    case(v if v `defines` "__bind__" and v `defines` "__alt__") = v `bind` (x => many(v) |> fmap$(xs => [x] + xs))
+    case(v if _is_monad_plus(v)) = v `bind` (x => many(v) |> fmap$(xs => [x] + xs))
     case(v if v `isinstance` (list, tuple) and not v) = v
     case(_):
         raise NonTermination()
@@ -119,7 +124,7 @@ case def many:
     case(Nothing()) = Just([])
     case(v `isinstance` Just):
         raise NonTermination()
-    case(v if v `defines` "__bind__" and v `defines` "__alt__") = _run_until_failure(v)
+    case(v if _is_monad_plus(v)) = _run_until_failure(v)
     case(v if v `isinstance` (list, tuple) and not v) = type(v)(([],))
     case(_):
         raise NonTermination()

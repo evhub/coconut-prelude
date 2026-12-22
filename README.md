@@ -161,7 +161,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Algorithm.Diff` (`.DiffOutput`, `.DiffContext`) | The shortest list of changes between two sequences (the Diff package): `getDiff`, `getGroupedDiff`, and `ppDiff` and `prettyContextDiff`, in the formats of `diff` and `diff -u` |
 | `prelude.Extra` (`Data.List.Extra`, `Control.Monad.Extra`, `Control.Concurrent.Extra`, `Control.Exception.Extra`, `System.Directory.Extra`, `System.IO.Extra`, `System.Time.Extra`, …) | The extra package: `breakOn`, `groupSort`, `nubOrdOn`, `replace`, `whenJustM`, `loopM`, `anyM`, `once`, `Lock`, `Barrier`, `retry`, `listFilesRecursive`, `withTempDir`, `captureOutput`, `showDuration`, … (each module includes the one it extends) |
 | `prelude.Safe` (`.Exact`, `.Foldable`) | Partial functions made safe (the safe package): `headMay`, `headDef`, `headNote`, `tailSafe`, `atMay`, `lookupJustNote`, `minimumMay`, `succSafe`, `takeExactMay`, `zipExact`, … |
-| `prelude.Data.Csv` (`.Streaming`, `.Builder`) | CSV files (the cassava package), decoded by type: `decode(Row, NoHeader(), s)`, `decodeByName(Person, s)`, `encodeDefaultOrderedByName`, custom columns with `deriveCSV`, and errors that say which record and field they're about |
+| `prelude.Data.Serialize` (`.Get`, `.Put`, `.IEEE754`) | The cereal package, which is like `Data.Binary` but for `decode` giving an `Either` and its format for floats, with combinators for containers: `putListOf(putWord16be)`, `getMapOf`, `getNested`, … |
+| `prelude.Data.Csv` (`.Streaming`, `.Incremental`, `.Builder`) | CSV files (the cassava package), decoded by type: `decode(Row, NoHeader(), s)`, `decodeByName(Person, s)`, `encodeDefaultOrderedByName`, custom columns with `deriveCSV`, and errors that say which record and field they're about; from the lines of a file with `.Streaming`, or data that arrives in pieces with `.Incremental` |
 | `prelude.Data.Heap`, `prelude.Data.OrdPSQ` (`.IntPSQ`, `.HashPSQ`) | Immutable priority queues (the heaps package), and ones that are also maps, so that priorities can change (psqueues) |
 | `prelude.Data.FingerTree`, `.IntervalMap.FingerTree`, `.PriorityQueue.FingerTree` | Sequences that split and join in logarithmic time by any measure of their elements, and on top of those, maps from intervals and fair priority queues (the fingertree package) |
 | `prelude.Control.Monad.Fix`, `.Fail`, `prelude.Control.Category` | `mfix` for Maybe, Either, lists, functions, IO (`fixIO`), State, Reader, and newtypes, passing a thunk that raises `NonTermination` if forced too early; `fail`; `andThen` (`>>>`) |
@@ -357,6 +358,15 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.19.0
+
+- New: **cereal** (`Data.Serialize`), and the rest of **cassava** (`Data.Csv.Incremental`).
+- Megaparsec's parsers and combinators work in a monad transformer over `Parsec`, as with Haskell's `MonadParsec`: in a `StateT[int, Parsec, A]` block, `await char("a")` needs no `lift`, and `sepBy`, `try_`, `lookAhead`, `withRecovery`, `lexeme`, and the rest take the transformer's actions, restoring its state when they backtrack.
+- `WriterT`, `RWST`, and any other transformer without its own `<|>` and `empty` use the inner monad's, `ExceptT` has `empty`, and `CatchT` has both.
+- A transaction that's waiting to `retry` only wakes up for a change to something that it read, as in GHC, so many of them waiting no longer slows down unrelated ones.
+- `Text.Parsec.Token` can be imported before `Text.Parsec.Language` (which raised an `ImportError`), and every module is now tested to be importable on its own.
+- Compiled with coconut-develop 3.4.0.post0.dev17.
 
 ## Changes in 0.18.0
 

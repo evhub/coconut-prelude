@@ -12,7 +12,19 @@ from builtins import float as _Float
 from prelude.base.types import Just, Unit
 from prelude.Data.Char import isDigit, isHexDigit, isOctDigit
 from prelude.Data.Scientific import Scientific
-from prelude.Text.Megaparsec import Parsec, anySingle, asParsec, chunk, label, lazy, manyTill, option, takeWhileP
+from prelude.base.classes import \fmap, bind
+from prelude.Text.Megaparsec import (
+    Parsec,
+    anySingle,
+    chunk,
+    label,
+    lazy,
+    manyTill,
+    option,
+    takeWhileP,
+    _made_of,
+    _parser,
+)
 from prelude.Text.Megaparsec.Byte import char, char_, string_
 from prelude.Text.Megaparsec.Char.Lexer import space, lexeme, symbol, _digits, _integer, _numbers  # NOQA (re-exported)
 
@@ -28,21 +40,21 @@ def skipLineComment(prefix: bytes) -> Parsec[Unit] =
     """
     skipLineComment :: MonadParsec e s m => ByteString -> m ()
     """
-    chunk(prefix).__bind__(_ => takeWhileP(Just("character"), (.!=10))).__fmap__(const(()))
+    _made_of((), chunk(prefix).__bind__(_ => takeWhileP(Just("character"), (.!=10)).__fmap__(const(()))))
 
 
 def skipBlockComment(start: bytes, end: bytes) -> Parsec[Unit] =
     """
     skipBlockComment :: MonadParsec e s m => ByteString -> ByteString -> m ()
     """
-    chunk(start).__bind__(_ => manyTill(anySingle, chunk(end))).__fmap__(const(()))
+    _made_of((), chunk(start).__bind__(_ => manyTill(anySingle, chunk(end)).__fmap__(const(()))))
 
 
 def skipBlockCommentNested(start: bytes, end: bytes) -> Parsec[Unit] =
     """
     skipBlockCommentNested :: MonadParsec e s m => ByteString -> ByteString -> m ()
     """
-    chunk(start).__bind__(_ => manyTill(inside, chunk(end))).__fmap__(const(())) where:
+    _made_of((), chunk(start).__bind__(_ => manyTill(inside, chunk(end)).__fmap__(const(())))) where:
         inside = lazy(() => skipBlockCommentNested(start, end)).__alt__(anySingle)
 
 
@@ -66,11 +78,13 @@ scientific: Parsec[Scientific] = _scientific
 \float: Parsec[_Float] = _float
 
 
-def signed[N: (_Float, Scientific)](spaces: Parsec[T.Any], p: Parsec[N]) -> Parsec[N] =
+case def signed[N, M]:
     """
     signed :: (MonadParsec e s m, Num a) => m () -> m a -> m a
     """
-    option(ident, lexeme(spaces, sign)).__bind__(f => asParsec(p).__fmap__(f)) where:
+    type(spaces: Parsec[T.Any], p: Parsec[N]) -> Parsec[N]
+    type(spaces: T.Any, p: M) -> M
+    case(spaces, p) = _made_of((spaces, p), option(ident, lexeme(spaces, sign)) `bind` (f => _parser(p) |> fmap$(f))) where:
         sign = char(43).__fmap__(const(ident)).__alt__(char(45).__fmap__(const((-))))
 
 

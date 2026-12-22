@@ -3,7 +3,7 @@
 import typing as T
 
 from prelude.base.types import Just, nothing, Right, Left
-from prelude.base.classes import \fmap, fmapConstFlipped, pure, asTypeOf
+from prelude.base.classes import \fmap, fmapConstFlipped, pure, asTypeOf, empty, mempty
 from prelude.base.foldable import mapM_
 from prelude.base.io import IO, unIO
 from prelude.base.do_notation import do
@@ -17,6 +17,9 @@ from prelude.Control.Monad.Trans.Except import runExceptT, throwE, catchE, tryE,
 from prelude.Control.Monad.Trans.Reader import runReaderT, ask, asks, local
 from prelude.Control.Monad.Trans.Writer import runWriterT, execWriterT, tell, listen, censor
 from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.RWS import evalRWST, rws
+import prelude.Control.Monad.Catch.Pure as CatchPure
+from prelude.Control.Monad.Catch.Pure import runCatchT
 from prelude import operator >>>=, operator >>>, operator <|>
 
 
@@ -367,3 +370,21 @@ def test_do_blocks_that_start_with_plain_actions() -> None:
         return State.get
 
     assert unIO(runStateT(long(), 0))[0] == sum(range(5000))
+
+
+def test_alternative_through_transformers():
+    # a transformer without an instance of its own uses the inner monad's
+    failed: T.Any = tell(["lost"]) >>> tlift(nothing)
+    assert runWriterT(failed <|> tell(["kept"])) == Just(((), ["kept"]))
+    assert runWriterT(tlift(Just(1)) <|> tlift(Just(2))) == Just((1, mempty))
+    assert runWriterT(tlift(Just(1)) <|> failed) == Just((1, mempty))
+    assert runWriterT(failed <|> empty) == nothing
+    assert evalRWST(tlift(nothing) <|> rws((_r, _s) => (5, 0, "x")), 0, 0) == Just((5, "x"))
+    assert evalRWST(empty <|> rws((r, s) => (r + s, 0, "x")), 1, 2) `asTypeOf` Just(1) == Just((3, "x"))
+
+
+def test_empty_errors():
+    assert runExceptT(asTypeOf(empty, throwE("x"))) `asTypeOf` Just(1) == Just(Left(mempty))
+    assert runExceptT(empty <|> throwE("x")) `asTypeOf` Just(1) == Just(Left("x"))
+    caught = runCatchT(CatchPure.throwM(ValueError("x")) <|> pure(5) <|> pure(6))
+    assert caught `asTypeOf` Just(1) == Just(Right(5))

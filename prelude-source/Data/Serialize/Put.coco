@@ -1,0 +1,219 @@
+"""
+Data.Serialize.Put: a monad for encoding binary data (the cereal package).
+
+It's Data.Binary.Put's PutM, with functions that turn ways to write elements
+(Putters) into ways to write containers of them:
+
+    runPut(putListOf(putWord16be)([1, 2])) == b"\0\0\0\0\0\0\0\x02\0\x01\0\x02"
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, Nothing, Either, Left, Right
+from prelude.Data.Array import Array, bounds, elems
+from prelude.Data.Binary.Put import (
+    Put,
+    PutM,
+    asPutM,
+    execPut,
+    flush,
+    putBuilder,
+    putByteString,
+    putInt16be,
+    putInt16host,
+    putInt16le,
+    putInt32be,
+    putInt32host,
+    putInt32le,
+    putInt64be,
+    putInt64host,
+    putInt64le,
+    putInt8,
+    putInthost,
+    putLazyByteString,
+    putShortByteString,
+    putWord16be,
+    putWord16host,
+    putWord16le,
+    putWord32be,
+    putWord32host,
+    putWord32le,
+    putWord64be,
+    putWord64host,
+    putWord64le,
+    putWord8,
+    putWordhost,
+    runPut,
+    runPutM,
+)  # NOQA (re-exported)
+from prelude.Data.ByteString.Builder import Builder
+from prelude.Data.Sequence import Seq
+from prelude.Data.Tree import Tree
+
+
+#: type Putter a = a -> Put
+type Putter[A] = A -> Put
+
+runPutLazy = runPut
+runPutMLazy = runPutM
+
+
+def runPutMBuilder[A](m: PutM[A]) -> (A; Builder) =
+    """
+    runPutMBuilder :: PutM a -> (a, Builder)
+    """
+    (asPutM(m).result, execPut(m))
+
+
+def _all(puts: Put$[]) -> Put = reduce((a, b) => a.__mappend__(asPutM(b)), puts, PutM.__mempty__())
+
+
+# Containers:
+
+
+def putTwoOf[A, B](first: Putter[A], second: Putter[B]) -> Putter[(A; B)] =
+    """
+    putTwoOf :: Putter a -> Putter b -> Putter (a, b)
+    """
+    def ((x, y)) => _all([first(x), second(y)])
+
+
+def putListOf[A](putter: Putter[A]) -> Putter[A$[]] =
+    """
+    putListOf :: Putter a -> Putter [a]
+    -- how many there are, as a Word64, and then each one
+    """
+    xs => _put_list(putter, list(xs))
+
+
+def _put_list[A](putter: Putter[A], xs: T.List[A]) -> Put = _all([putWord64be(len(xs))] :: map(putter, xs))
+
+
+def putIArrayOf[E](index: Putter[T.Any], elem: Putter[E]) -> Putter[Array[E]] =
+    """
+    putIArrayOf :: (Ix i, IArray a e) => Putter i -> Putter e -> Putter (a i e)
+    -- the bounds, and then a list
+    """
+    arr => _all([putTwoOf(index, index)(bounds(arr)), putListOf(elem)(elems(arr))])
+
+
+def putTreeOf[A](putter: Putter[A]) -> Putter[Tree[A]] =
+    """
+    putTreeOf :: Putter a -> Putter (Tree a)
+    """
+    tree => _all([putter(tree.rootLabel), putListOf(putTreeOf(putter))(tree.subForest)])
+
+
+def putSeqOf[A](putter: Putter[A]) -> Putter[Seq[A]] =
+    """
+    putSeqOf :: Putter a -> Putter (Seq a)
+    """
+    putListOf(putter)
+
+
+def putMapOf[K, A](key: Putter[K], value: Putter[A]) -> Putter[T.Mapping[K, A]] =
+    """
+    putMapOf :: Putter k -> Putter a -> Putter (Map k a)
+    -- a list of the pairs, in the order of their keys
+    """
+    pairs => putListOf(putTwoOf(key, value))(sorted(pairs.items(), key=.[0]))  # type: ignore
+
+
+putIntMapOf = putMapOf
+
+
+def putSetOf[A](putter: Putter[A]) -> Putter[T.AbstractSet[A]] =
+    """
+    putSetOf :: Putter a -> Putter (Set a)
+    """
+    xs => putListOf(putter)(sorted(xs))  # type: ignore
+
+
+putIntSetOf = putSetOf
+
+
+case def _put_maybe:
+    type(putter: T.Any, m: Maybe[T.Any]) -> Put
+    case(_, Nothing()) = putWord8(0)
+    case(putter, Just(x)) = _all([putWord8(1), putter(x)])
+
+
+def putMaybeOf[A](putter: Putter[A]) -> Putter[Maybe[A]] =
+    """
+    putMaybeOf :: Putter a -> Putter (Maybe a)
+    """
+    _put_maybe$(putter)
+
+
+case def _put_either:
+    type(left: T.Any, right: T.Any, e: Either[T.Any, T.Any]) -> Put
+    case(left, _, Left(x)) = _all([putWord8(0), left(x)])
+    case(_, right, Right(x)) = _all([putWord8(1), right(x)])
+
+
+def putEitherOf[A, B](left: Putter[A], right: Putter[B]) -> Putter[Either[A, B]] =
+    """
+    putEitherOf :: Putter a -> Putter b -> Putter (Either a b)
+    """
+    _put_either$(left, right)
+
+
+def putNested(putSize: Putter[int], m: Put) -> Put =
+    """
+    putNested :: Putter Int -> Put -> Put
+    -- the size of what m writes, and then that
+    """
+    _all([putSize(len(bs)), putByteString(bs)]) where:
+        bs = runPut(m)
+
+
+__all__ = [
+    "Put",
+    "PutM",
+    "Putter",
+    "runPut",
+    "runPutM",
+    "runPutLazy",
+    "runPutMLazy",
+    "runPutMBuilder",
+    "putBuilder",
+    "execPut",
+    "flush",
+    "putWord8",
+    "putInt8",
+    "putByteString",
+    "putLazyByteString",
+    "putShortByteString",
+    "putWord16be",
+    "putWord32be",
+    "putWord64be",
+    "putInt16be",
+    "putInt32be",
+    "putInt64be",
+    "putWord16le",
+    "putWord32le",
+    "putWord64le",
+    "putInt16le",
+    "putInt32le",
+    "putInt64le",
+    "putWordhost",
+    "putWord16host",
+    "putWord32host",
+    "putWord64host",
+    "putInthost",
+    "putInt16host",
+    "putInt32host",
+    "putInt64host",
+    "putTwoOf",
+    "putListOf",
+    "putIArrayOf",
+    "putSeqOf",
+    "putTreeOf",
+    "putMapOf",
+    "putIntMapOf",
+    "putSetOf",
+    "putIntSetOf",
+    "putMaybeOf",
+    "putEitherOf",
+    "putNested",
+]

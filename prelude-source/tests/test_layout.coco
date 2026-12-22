@@ -1,8 +1,13 @@
 """Tests for the layout of the package itself."""
 
+import os
+import subprocess
+import sys
 from importlib import import_module
 from pathlib import Path
 from pkgutil import walk_packages
+
+import pytest
 
 import prelude
 
@@ -18,3 +23,39 @@ def test_all_names_exist() -> None:
     modules = [import_module(name) for name in names if name != "prelude.__coconut__"]
     missing = [(m.__name__, x) for m in modules for x in getattr(m, "__all__", ()) if not hasattr(m, x)]
     assert missing == [] and len(modules) > 500
+
+
+# imports each module in a process of its own, with only the Prelude already loaded
+IMPORT_EACH = """
+import os, sys
+from importlib import import_module
+import prelude
+for name in sys.argv[1:]:
+    pid = os.fork()
+    if pid == 0:
+        try:
+            import_module(name)
+        except BaseException as err:
+            print(name, repr(err), flush=True)
+        os._exit(0)
+    os.waitpid(pid, 0)
+"""
+
+
+def import_each(cwd: Path, names: str[]) -> str =
+    subprocess.run([sys.executable, "-c", IMPORT_EACH, *names], capture_output=True, text=True, cwd=cwd) |> (
+        result => result.stdout + result.stderr
+    )
+
+
+@pytest.mark.skipif(not hasattr(os, "fork"), reason="needs fork")
+def test_any_module_can_be_imported_first() -> None:
+    # (modules that import each other might only work if one of them comes first)
+    root = Path(prelude.__file__).parent
+    paths = [path.relative_to(root.parent).with_suffix("").parts for path in root.rglob("*.py")]
+    names = [
+        ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
+        for parts in paths if "tests" not in parts and parts[-1] not in ("__main__", "__coconut__")
+    ]
+    results = thread_map(import_each$(root.parent), [names[i::4] for i in range(4)]) |> list
+    assert results == [""] * 4 and len(names) > 500
