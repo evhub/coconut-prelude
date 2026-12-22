@@ -1,0 +1,147 @@
+"""
+Data.Graph.Inductive.Basic: basic operations on inductive graphs.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Unit
+from prelude.base.foldable import foldr
+from prelude.Data.Graph.Inductive.Graph import (
+    Context, Gr, LEdge, _decompose, edges, labEdges, labNodes, mkGraph, nemap,
+)
+from prelude.Data.Graph.Inductive.Internal.Thread import depthFirst
+from prelude.Data.Tree import Node, \flatten, postorder as _postorder
+
+
+def grev[A, B](g: Gr[A, B]) -> Gr[A, B] =
+    """
+    grev :: DynGraph gr => gr a b -> gr a b
+    -- turns every edge around
+    """
+    mkGraph(labNodes(g), [(w, v, l) for v, w, l in labEdges(g)])
+
+
+def undir[A, B](g: Gr[A, B]) -> Gr[A, B] =
+    """
+    undir :: (Eq b, DynGraph gr) => gr a b -> gr a b
+    -- makes every edge go both ways (once for each different label)
+    """
+    mkGraph(labNodes(g), _distinct([d for v, w, l in labEdges(g) for d in ((v, w, l), (w, v, l))]))
+
+
+def _distinct[B](es: T.List[LEdge[B]]) -> T.List[LEdge[B]] =
+    # (labels might not be hashable)
+    [(v, w, l) for (v, w), ls in by_nodes.items() for i, l in enumerate(ls) if l not in ls[:i]] where:
+        by_nodes: T.Any = collectby(.[:2], es, value_func=.[2])
+
+
+def unlab(g: Gr[T.Any, T.Any]) -> Gr[Unit, Unit] =
+    """
+    unlab :: DynGraph gr => gr a b -> gr () ()
+    """
+    nemap(const(()), const(()), g)
+
+
+def gsel[A, B](pred: Context[A, B] -> bool, g: Gr[A, B]) -> T.List[Context[A, B]] =
+    """
+    gsel :: Graph gr => (Context a b -> Bool) -> gr a b -> [Context a b]
+    -- the contexts that satisfy pred, as the graph is taken apart
+    """
+    [c for c in _decompose(g) if pred(c)]
+
+
+def efilter[A, B](pred: LEdge[B] -> bool, g: Gr[A, B]) -> Gr[A, B] =
+    """
+    efilter :: DynGraph gr => (LEdge b -> Bool) -> gr a b -> gr a b
+    """
+    # (reversed, so that the edges stay in the same order)
+    mkGraph(labNodes(g), [e for e in labEdges(g)[::-1] if pred(e)])
+
+
+def elfilter[A, B](pred: B -> bool, g: Gr[A, B]) -> Gr[A, B] =
+    """
+    elfilter :: DynGraph gr => (b -> Bool) -> gr a b -> gr a b
+    -- filters the edges by their labels
+    """
+    efilter(e => pred(e[2]), g)
+
+
+def hasLoop(g: Gr[T.Any, T.Any]) -> bool =
+    """
+    hasLoop :: Graph gr => gr a b -> Bool
+    -- whether there's an edge from a node to itself
+    """
+    any(v == w for v, w in edges(g))
+
+
+def isSimple(g: Gr[T.Any, T.Any]) -> bool =
+    """
+    isSimple :: Graph gr => gr a b -> Bool
+    isSimple = not . hasLoop
+    """
+    not hasLoop(g)
+
+
+def gfold[A, B, C, D](
+    direction: Context[A, B] -> int$[],
+    depth: (Context[A, B], C) -> D,
+    breadth: ((Maybe[D], C) -> C; C),
+    vs: int$[],
+    g: Gr[A, B],
+) -> C =
+    """
+    gfold :: Graph gr => (Context a b -> [Node]) -> (Context a b -> c -> d)
+        -> (Maybe d -> c -> c, c) -> [Node] -> gr a b -> c
+    -- a depth-first fold from the nodes vs: direction gives the nodes to go
+    --  to from each one, depth combines it with the result for those, and
+    --  breadth folds the results for a list of nodes
+    """
+    depthFirst(direction, depth, foldr$(breadth[0], breadth[1]), vs, g)
+
+
+# Trees:
+
+
+def postorder[A](tree: Node[A]) -> T.List[A] =
+    """
+    postorder :: Tree a -> [a]
+    """
+    [t.rootLabel for t in _postorder(tree)]
+
+
+def postorderF[A](trees: Node[A]$[]) -> T.List[A] =
+    """
+    postorderF :: [Tree a] -> [a]
+    """
+    [x for tree in trees for x in postorder(tree)]
+
+
+def preorder[A](tree: Node[A]) -> T.List[A] =
+    """
+    preorder :: Tree a -> [a]
+    """
+    flatten(tree)
+
+
+def preorderF[A](trees: Node[A]$[]) -> T.List[A] =
+    """
+    preorderF :: [Tree a] -> [a]
+    """
+    [x for tree in trees for x in preorder(tree)]
+
+
+__all__ = [
+    "grev",
+    "undir",
+    "unlab",
+    "gsel",
+    "efilter",
+    "elfilter",
+    "hasLoop",
+    "isSimple",
+    "gfold",
+    "postorder",
+    "postorderF",
+    "preorder",
+    "preorderF",
+]

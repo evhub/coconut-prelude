@@ -437,7 +437,10 @@ def asActionOf[A](x: A, example: A) -> A:
         return resolved
     hint = (
         "an action of the monad inside a transformer needs lift or liftIO" if resolved `defines` "__bind__"
-        else "to make a plain value into an action, use pure(value)"
+        else (
+            "to make a plain value into an action, use pure(value); if it's the result of an await, await binds "
+            + "tighter than any operator, so put parentheses around all of the action, as in await (m `catch` f)"
+        )
     )
     raise TypeError(f"expected an action of {type(example).__name__}, but got {resolved!r} ({hint})")
 
@@ -470,6 +473,7 @@ case def \fmap[A, B, R, F]:
     # (a String is a list of Chars, so this gives back a str only for Char results,
     #  where Coconut's fmap would join longer strs or raise on anything else)
     case(func, obj `isinstance` (str, bytes, bytearray)) = rebuild(obj, map(func, obj))
+    case(_, None | (_ `isinstance` (int, float, complex)) as obj) = noInstance("Functor", obj)
     # (Coconut's fmap maps a Mapping's items and rebuilds it; Haskell's maps its values)
     case(func, obj `isinstance` _Mapping if not obj `defines` "__fmap__") = _builtin_fmap((def ((k, v)) => (k, func(v))), obj)
     case(func, obj) = _builtin_fmap(func, obj)

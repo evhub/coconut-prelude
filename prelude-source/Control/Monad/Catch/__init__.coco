@@ -408,7 +408,7 @@ def finally_(m: T.Any, finalizer: T.Any) -> T.Any =
     """
     finally :: MonadMask m => m a -> m b -> m a
     """
-    bracket_(pure(()), finalizer, m)
+    bracket_(pure(()), finalizer, m if m `defines` "__bind__" else noInstance("MonadMask", m))
 
 
 def bracketOnError(acquire: T.Any, release: T.Any -> T.Any, use: T.Any -> T.Any) -> T.Any =

@@ -1,0 +1,82 @@
+"""
+Data.Graph.Inductive.Query.GVD: graph Voronoi diagrams, which divide a graph's
+nodes by which of some given nodes is the nearest.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Graph.Inductive.Basic import grev
+from prelude.Data.Graph.Inductive.Graph import Gr, LPath, Path
+from prelude.Data.Graph.Inductive.Internal.Heap import mergeAll, unit
+from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree
+from prelude.Data.Graph.Inductive.Query.SP import _best_first, _labeled_path
+
+
+#: type Voronoi a = LRTree a
+#: -- the shortest path from each node back to the nearest of the given ones
+type Voronoi[B] = LRTree[B]
+
+
+def gvdOut[B](vs: int$[], g: Gr[T.Any, B]) -> Voronoi[B] =
+    """
+    gvdOut :: (Graph gr, Real b) => [Node] -> gr a b -> Voronoi b
+    -- by the distance from the nodes vs
+    """
+    [_labeled_path(p) for p in _best_first((+), heap, g)] where:
+        heap = mergeAll([unit(0, ((v, 0), None)) for v in vs])
+
+
+def gvdIn[B](vs: int$[], g: Gr[T.Any, B]) -> Voronoi[B] =
+    """
+    gvdIn :: (DynGraph gr, Real b) => [Node] -> gr a b -> Voronoi b
+    -- by the distance to the nodes vs
+    """
+    gvdOut(vs, grev(g))
+
+
+def voronoiSet(v: int, voronoi: Voronoi[T.Any]) -> T.List[int] =
+    """
+    voronoiSet :: Node -> Voronoi b -> [Node]
+    -- the nodes that v is the nearest to
+    """
+    [p.unLPath[0][0] for p in voronoi if p.unLPath[-1][0] == v]
+
+
+def _path_from[B](v: int, voronoi: Voronoi[B]) -> Maybe[LPath[B]] =
+    next((Just(p) for p in voronoi if p.unLPath[0][0] == v), nothing)
+
+
+def nearestNode(v: int, voronoi: Voronoi[T.Any]) -> Maybe[int] =
+    """
+    nearestNode :: Node -> Voronoi b -> Maybe Node
+    """
+    fmap(p => p.unLPath[-1][0], _path_from(v, voronoi))
+
+
+def nearestDist[B](v: int, voronoi: Voronoi[B]) -> Maybe[B] =
+    """
+    nearestDist :: Node -> Voronoi b -> Maybe b
+    """
+    fmap(p => p.unLPath[0][1], _path_from(v, voronoi))
+
+
+def nearestPath(v: int, voronoi: Voronoi[T.Any]) -> Maybe[Path] =
+    """
+    nearestPath :: Node -> Voronoi b -> Maybe Path
+    -- from v to the node nearest to it
+    """
+    fmap(p => [w for w, _ in p.unLPath], _path_from(v, voronoi))
+
+
+__all__ = [
+    "Voronoi",
+    "LRTree",
+    "gvdOut",
+    "gvdIn",
+    "voronoiSet",
+    "nearestNode",
+    "nearestDist",
+    "nearestPath",
+]

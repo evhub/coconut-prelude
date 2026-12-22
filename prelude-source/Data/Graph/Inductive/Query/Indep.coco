@@ -1,0 +1,41 @@
+"""
+Data.Graph.Inductive.Query.Indep: independent sets, whose nodes have no edges
+between them.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Nothing, error
+from prelude.Data.Graph.Inductive.Graph import Gr, \match, deg, delNodes, neighbors_, nodes
+
+
+def indep(g: Gr[T.Any, T.Any]) -> T.List[int] =
+    """
+    indep :: DynGraph gr => gr a b -> [Node]
+    -- a largest independent set (in exponential time)
+    """
+    indepSize(g)[0]
+
+
+def indepSize(g: Gr[T.Any, T.Any]) -> (T.List[int]; int):
+    """
+    indepSize :: DynGraph gr => gr a b -> ([Node], Int)
+    -- with its size
+    """
+    if not g:
+        return ([], 0)
+    # (the last of those with the most edges)
+    v = max(reversed(nodes(g)), key=deg$(g))
+    match match(v, g):
+        case (Just(c), rest):
+            without = indepSize(rest)
+            vs, n = indepSize(delNodes(neighbors_(c), rest))
+            return without if without[1] > n + 1 else ([v, *vs], n + 1)
+        case (Nothing(), _):
+            return error("indepSize: unexpected invalid node")
+
+
+__all__ = [
+    "indep",
+    "indepSize",
+]

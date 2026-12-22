@@ -1,0 +1,154 @@
+"""
+Data.Graph.Inductive.Query.BFS: breadth-first search, which visits nodes in
+order of how many edges they are away.
+"""
+
+import typing as T
+
+from prelude.Data.Graph.Inductive.Graph import (
+    Context, Edge, Gr, LEdge, LPath, Path, lsuc_, node_, out, out_, suc_, toEdge,
+)
+from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree, RTree  # NOQA (re-exported)
+from prelude.Data.Graph.Inductive.Internal.Thread import breadthFirst
+
+
+type _Graph = Gr[T.Any, T.Any]
+
+
+# The nodes:
+
+
+def bfsnWith[A, B, C](func: Context[A, B] -> C, vs: int$[], g: Gr[A, B]) -> T.List[C] =
+    """
+    bfsnWith :: Graph gr => (Context a b -> c) -> [Node] -> gr a b -> [c]
+    -- the results of func for vs and the nodes they lead to
+    """
+    [func(c) for _, c in breadthFirst(ident, (_, c) => suc_(c), vs, g)]
+
+
+def bfsWith[A, B, C](func: Context[A, B] -> C, v: int, g: Gr[A, B]) -> T.List[C] =
+    """
+    bfsWith :: Graph gr => (Context a b -> c) -> Node -> gr a b -> [c]
+    """
+    bfsnWith(func, [v], g)
+
+
+def bfsn(vs: int$[], g: _Graph) -> T.List[int] =
+    """
+    bfsn :: Graph gr => [Node] -> gr a b -> [Node]
+    """
+    bfsnWith(node_, vs, g)
+
+
+def bfs(v: int, g: _Graph) -> T.List[int] =
+    """
+    bfs :: Graph gr => Node -> gr a b -> [Node]
+    """
+    bfsn([v], g)
+
+
+def leveln(vs: (int; int)$[], g: _Graph) -> T.List[(int; int)] =
+    """
+    leveln :: Graph gr => [(Node, Int)] -> gr a b -> [(Node, Int)]
+    -- like level, from several nodes whose depths are given
+    """
+    [s for s, _ in breadthFirst(.[0], (s, c) => [(w, s[1] + 1) for w in suc_(c)], vs, g)]
+
+
+def level(v: int, g: _Graph) -> T.List[(int; int)] =
+    """
+    level :: Graph gr => Node -> gr a b -> [(Node, Int)]
+    -- the nodes with their distances from v
+    """
+    leveln([(v, 0)], g)
+
+
+# The edges:
+
+
+def bfen(es: Edge$[], g: _Graph) -> T.List[Edge] =
+    """
+    bfen :: Graph gr => [Edge] -> gr a b -> [Edge]
+    -- like bfe, from the nodes that some edges lead to
+    """
+    [s for s, _ in breadthFirst(.[1], (_, c) => map(toEdge, out_(c)), es, g)]
+
+
+def bfe(v: int, g: _Graph) -> T.List[Edge] =
+    """
+    bfe :: Graph gr => Node -> gr a b -> [Edge]
+    -- the edges that nodes are first reached by, starting with (v, v)
+    """
+    bfen([(v, v)], g)
+
+
+# The paths, as nested pairs (last, (..., (first, None))) whose ends are shared:
+
+
+def _path[A](p: T.Any) -> T.List[A] = unfold(ident, p) |> list
+
+
+def _bft(v: int, g: _Graph) -> T.Any$[] =
+    (p for p, _ in breadthFirst(.[0], (p, c) => ((w, p) for w in suc_(c)), [(v, None)], g))
+
+
+def bft(v: int, g: _Graph) -> RTree =
+    """
+    bft :: Graph gr => Node -> gr a b -> RTree
+    -- the paths of fewest edges from each node back to v
+    """
+    [_path(p) for p in _bft(v, g)]
+
+
+def esp(s: int, t: int, g: _Graph) -> Path =
+    """
+    esp :: Graph gr => Node -> Node -> gr a b -> Path
+    -- the path of fewest edges from s to t, or [] if there's none
+    """
+    next((_path(p) for p in _bft(s, g) if p[0] == t), [])[::-1]
+
+
+def _lbft[B](v: int, g: Gr[T.Any, B], keep: LEdge[B] -> bool) -> T.Any$[]:
+    """The paths of labeled nodes to v along the edges that satisfy keep."""
+    first = next((l for _, _, l in out(g, v)), None)
+    following = (p, c) => (((w, l), p) for w, l in lsuc_(c) if keep((c[1], w, l)))
+    return (p for p, _ in breadthFirst(p => p[0][0], following, [((v, first), None)], g))
+
+
+def lbft[B](v: int, g: Gr[T.Any, B]) -> LRTree[B] =
+    """
+    lbft :: Graph gr => Node -> gr a b -> LRTree b
+    -- like bft, with each node labeled with that of the edge to it (which for
+    --  v doesn't mean anything)
+    """
+    [LPath(_path(p)) for p in _lbft(v, g, const(True))] if out(g, v) else [LPath([])]
+
+
+def lesp[B](s: int, t: int, g: Gr[T.Any, B]) -> LPath[B] =
+    """
+    lesp :: Graph gr => Node -> Node -> gr a b -> LPath b
+    -- like esp, with labels
+    """
+    _lesp(s, t, g, const(True)) if out(g, s) else LPath([])
+
+
+def _lesp[B](s: int, t: int, g: Gr[T.Any, B], keep: LEdge[B] -> bool) -> LPath[B] =
+    LPath(next((_path(p) for p in _lbft(s, g, keep) if p[0][0] == t), [])[::-1])
+
+
+__all__ = [
+    "RTree",
+    "LRTree",
+    "bfsnWith",
+    "bfsWith",
+    "bfsn",
+    "bfs",
+    "leveln",
+    "level",
+    "bfen",
+    "bfe",
+    "bft",
+    "esp",
+    "lbft",
+    "lesp",
+]

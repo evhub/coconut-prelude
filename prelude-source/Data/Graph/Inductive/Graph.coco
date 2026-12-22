@@ -1,0 +1,797 @@
+"""
+Data.Graph.Inductive.Graph: the operations on inductive graphs, from Haskell's
+fgl package.
+
+A graph is either empty or a node, with its label and the edges between it and
+the rest, put into a graph. match takes a graph apart in that way, at any of
+its nodes, and context & g puts it together. So a function on graphs can be a
+recursion like one on lists, which needs no set of visited nodes, as the node
+it's at is no longer in the graph that it goes on with:
+
+    def dfs(vs, g):
+        if not vs:
+            return []
+        match match(vs[0], g):
+            case (Just(c), rest):
+                return [vs[0]] + dfs(suc_(c) + vs[1:], rest)
+            case (Nothing(), _):
+                return dfs(vs[1:], g)
+
+Haskell's primes are underscores: suc_ is suc', the successors in a Context.
+In Haskell these work on any instance of the classes Graph and DynGraph, but
+all of fgl's own are the same as Gr, which is the only one here.
+"""
+
+import typing as T
+
+from prelude.base.inttree import firstKey
+from prelude.base.io import IO, putStr
+from prelude.base.foldable import foldr
+from prelude.base.show import show, showsPrec, ShowS
+from prelude.base.types import Maybe, Just, Nothing, Unit, error, maybe, nothing
+from prelude.Data.Graph.Inductive.PatriciaTree import (
+    Gr, Node, LNode, LEdge, Adj, Context, _del_edges_to, _ins_edge, _ins_node, _lab_edges, _lab_nodes, _match, mkGraph,
+)
+
+
+type UNode = LNode[Unit]
+type Edge = (int; int)
+type UEdge = LEdge[Unit]
+type MContext[A, B] = Maybe[Context[A, B]]
+type Decomp[A, B] = (MContext[A, B]; Gr[A, B])
+type GDecomp[A, B] = (Context[A, B]; Gr[A, B])
+type UContext = (T.List[int]; int; T.List[int])
+type UDecomp = (Maybe[UContext]; Gr)
+type Path = T.List[int]
+type UPath = T.List[UNode]
+
+
+data LPath[B](unLPath: T.List[LNode[B]]):
+    """
+    newtype LPath a = LP {unLPath :: [LNode a]}
+    -- a path whose nodes are labeled with those of the edges to them. As in
+    --  fgl, paths are compared by their first labels alone, since that's
+    --  what the shortest path algorithms need
+    """
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` LPath and [l for _, l in self.unLPath[:1]] == [l for _, l in other.unLPath[:1]]
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(tuple(l for _, l in self.unLPath[:1]))
+
+    def __lt__(self, other: T.Any) -> bool = self.unLPath[0][1] < other.unLPath[0][1]
+
+    def __le__(self, other: T.Any) -> bool = self.unLPath[0][1] <= other.unLPath[0][1]
+
+    def __gt__(self, other: T.Any) -> bool = self.unLPath[0][1] > other.unLPath[0][1]
+
+    def __ge__(self, other: T.Any) -> bool = self.unLPath[0][1] >= other.unLPath[0][1]
+
+    def __showsPrec__(self, d: int) -> ShowS = showsPrec(d, self.unLPath)
+
+
+LP = LPath
+
+
+# The classes Graph and DynGraph:
+
+#: empty :: Graph gr => gr a b
+empty: Gr[T.Any, T.Any] = Gr(None)
+
+
+def isEmpty(g: Gr[T.Any, T.Any]) -> bool =
+    """
+    isEmpty :: Graph gr => gr a b -> Bool
+    """
+    not g
+
+
+def \match[A, B](v: int, g: Gr[A, B]) -> Decomp[A, B] =
+    """
+    match :: Graph gr => Node -> gr a b -> Decomp gr a b
+    -- takes v out of g: Just its context (its predecessors, itself, its label,
+    --  and its successors, which any edges to itself are only in) and the rest
+    --  of the graph, or Nothing and the same graph if it isn't there
+    """
+    _match(v, g)
+
+
+def labNodes[A](g: Gr[A, T.Any]) -> T.List[LNode[A]] =
+    """
+    labNodes :: Graph gr => gr a b -> [LNode a]
+    -- in order
+    """
+    _lab_nodes(g)
+
+
+def matchAny[A, B](g: Gr[A, B]) -> GDecomp[A, B]:
+    """
+    matchAny :: Graph gr => gr a b -> GDecomp gr a b
+    -- takes out some node of a graph that isn't empty (the first)
+    """
+    match _match(firstKey(g.tree) if g else 0, g):
+        case (Just(c), rest):
+            return (c, rest)
+        case (Nothing(), _):
+            return error("Match Exception, Empty Graph")
+
+
+def noNodes(g: Gr[T.Any, T.Any]) -> int =
+    """
+    noNodes :: Graph gr => gr a b -> Int
+    """
+    len(g)
+
+
+def nodeRange(g: Gr[T.Any, T.Any]) -> (int; int):
+    """
+    nodeRange :: Graph gr => gr a b -> (Node, Node)
+    -- the first and the last
+    """
+    ns = nodes(g)
+    return (ns[0], ns[-1]) if ns else error("nodeRange of empty graph")
+
+
+def labEdges[B](g: Gr[T.Any, B]) -> T.List[LEdge[B]] =
+    """
+    labEdges :: Graph gr => gr a b -> [LEdge b]
+    """
+    _lab_edges(g)
+
+
+def insert[A, B, C, D](c: Context[A, B], g: Gr[C, D]) -> Gr[A | C, B | D] =
+    """
+    insert :: DynGraph gr => Context a b -> gr a b -> gr a b
+    insert = (&)
+    -- puts in a node that isn't there yet, with edges between it and ones
+    --  that are (or itself); it's the inverse of match
+    """
+    g.__rand__(c)
+
+
+# Folds and maps:
+
+
+def order(g: Gr[T.Any, T.Any]) -> int =
+    """
+    order :: Graph gr => gr a b -> Int
+    -- the number of nodes
+    """
+    len(g)
+
+
+def size(g: Gr[T.Any, T.Any]) -> int =
+    """
+    size :: Graph gr => gr a b -> Int
+    -- the number of edges
+    """
+    len(labEdges(g))
+
+
+def _decompose[A, B](g: Gr[A, B]) -> T.List[Context[A, B]] =
+    """The contexts that matchAny gives until the graph is empty."""
+    unfold((h => matchAny(h) if h else None), g) |> list
+
+
+def ufold[A, B, C](func: (Context[A, B], C) -> C, unit_: C, g: Gr[A, B]) -> C =
+    """
+    ufold :: Graph gr => (Context a b -> c -> c) -> c -> gr a b -> c
+    -- folds over the contexts of a graph that's taken apart node by node, so
+    --  each has only the edges between it and the nodes after it
+    """
+    foldr(func, unit_, _decompose(g))
+
+
+def gmap[A, B, C, D](func: Context[A, B] -> Context[C, D], g: Gr[A, B]) -> Gr[C, D] =
+    """
+    gmap :: DynGraph gr => (Context a b -> Context c d) -> gr a b -> gr c d
+    """
+    ufold((c, h) => insert(func(c), h), empty, g)
+
+
+def nmap[A, B, C](func: A -> C, g: Gr[A, B]) -> Gr[C, B] =
+    """
+    nmap :: DynGraph gr => (a -> c) -> gr a b -> gr c b
+    -- maps over the labels of the nodes
+    """
+    g.__bimap__(func, ident)
+
+
+def emap[A, B, C](func: B -> C, g: Gr[A, B]) -> Gr[A, C] =
+    """
+    emap :: DynGraph gr => (b -> c) -> gr a b -> gr a c
+    -- maps over the labels of the edges (as fmap does)
+    """
+    g.__bimap__(ident, func)
+
+
+def nemap[A, B, C, D](on_nodes: A -> C, on_edges: B -> D, g: Gr[A, B]) -> Gr[C, D] =
+    """
+    nemap :: DynGraph gr => (a -> c) -> (b -> d) -> gr a b -> gr c d
+    """
+    g.__bimap__(on_nodes, on_edges)
+
+
+# Projections:
+
+
+def nodes(g: Gr[T.Any, T.Any]) -> T.List[int] =
+    """
+    nodes :: Graph gr => gr a b -> [Node]
+    """
+    [v for v, _ in labNodes(g)]
+
+
+def edges(g: Gr[T.Any, T.Any]) -> T.List[Edge] =
+    """
+    edges :: Graph gr => gr a b -> [Edge]
+    """
+    [(v, w) for v, w, _ in labEdges(g)]
+
+
+def toEdge(e: LEdge[T.Any]) -> Edge =
+    """
+    toEdge :: LEdge b -> Edge
+    """
+    e[:2]
+
+
+def edgeLabel[B](e: LEdge[B]) -> B =
+    """
+    edgeLabel :: LEdge b -> b
+    """
+    e[2]
+
+
+def toLEdge[B](e: Edge, l: B) -> LEdge[B] =
+    """
+    toLEdge :: Edge -> b -> LEdge b
+    """
+    (e[0], e[1], l)
+
+
+def newNodes(n: int, g: Gr[T.Any, T.Any]) -> T.List[int] =
+    """
+    newNodes :: Graph gr => Int -> gr a b -> [Node]
+    -- n nodes that aren't in g
+    """
+    list(range(start, start + n)) where:
+        start = nodeRange(g)[1] + 1 if g else 0
+
+
+def gelem(v: int, g: Gr[T.Any, T.Any]) -> bool =
+    """
+    gelem :: Graph gr => Node -> gr a b -> Bool
+    """
+    v in g
+
+
+# Construction and destruction:
+
+
+def insNode[A, B, C](node: LNode[A], g: Gr[C, B]) -> Gr[A | C, B] =
+    """
+    insNode :: DynGraph gr => LNode a -> gr a b -> gr a b
+    -- if the node is already there, this only changes its label (in fgl it
+    --  isn't defined)
+    """
+    _ins_node(node, g)
+
+
+def insEdge[A, B, D](edge: LEdge[B], g: Gr[A, D]) -> Gr[A, B | D] =
+    """
+    insEdge :: DynGraph gr => LEdge b -> gr a b -> gr a b
+    -- between nodes that are there; it doesn't replace any other edge
+    """
+    _ins_edge(edge, g)
+
+
+def delNode[A, B](v: int, g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delNode :: Graph gr => Node -> gr a b -> gr a b
+    """
+    _match(v, g)[1]
+
+
+def delEdge[A, B](edge: Edge, g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delEdge :: DynGraph gr => Edge -> gr a b -> gr a b
+    -- deletes every edge from one node to another
+    """
+    _del_edges_to(*edge, const(()), g)
+
+
+def delLEdge[A, B](edge: LEdge[B], g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delLEdge :: (DynGraph gr, Eq b) => LEdge b -> gr a b -> gr a b
+    -- deletes one edge with this label, even if there are others
+    """
+    _del_edges_to(v, w, (ls => ls if l not in ls else ls[: ls.index(l)] + ls[ls.index(l) + 1 :]), g) where:
+        v, w, l = edge
+
+
+def delAllLEdge[A, B](edge: LEdge[B], g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delAllLEdge :: (DynGraph gr, Eq b) => LEdge b -> gr a b -> gr a b
+    """
+    _del_edges_to(v, w, (ls => tuple(m for m in ls if m != l)), g) where:
+        v, w, l = edge
+
+
+def insNodes[A, B, C](ns: LNode[A]$[], g: Gr[C, B]) -> Gr[A | C, B] =
+    """
+    insNodes :: DynGraph gr => [LNode a] -> gr a b -> gr a b
+    """
+    reduce((h, n) => _ins_node(n, h), ns, g)
+
+
+def insEdges[A, B, D](es: LEdge[B]$[], g: Gr[A, D]) -> Gr[A, B | D] =
+    """
+    insEdges :: DynGraph gr => [LEdge b] -> gr a b -> gr a b
+    """
+    reduce((h, e) => _ins_edge(e, h), es, g)
+
+
+def delNodes[A, B](vs: int$[], g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delNodes :: Graph gr => [Node] -> gr a b -> gr a b
+    """
+    reduce((h, v) => delNode(v, h), vs, g)
+
+
+def delEdges[A, B](es: Edge$[], g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delEdges :: DynGraph gr => [Edge] -> gr a b -> gr a b
+    """
+    reduce((h, e) => delEdge(e, h), es, g)
+
+
+def buildGr[A, B](cs: Context[A, B][]) -> Gr[A, B] =
+    """
+    buildGr :: DynGraph gr => [Context a b] -> gr a b
+    -- the last context goes in first
+    """
+    foldr(insert, empty, cs)
+
+
+def mkUGraph(vs: int$[], es: Edge$[]) -> Gr[Unit, Unit] =
+    """
+    mkUGraph :: Graph gr => [Node] -> [Edge] -> gr () ()
+    -- a graph without labels
+    """
+    mkGraph([(v, ()) for v in vs], [(v, w, ()) for v, w in es])
+
+
+# Subgraphs:
+
+
+def gfiltermap[A, B, C, D](func: Context[A, B] -> MContext[C, D], g: Gr[A, B]) -> Gr[C, D] =
+    """
+    gfiltermap :: DynGraph gr => (Context a b -> MContext c d) -> gr a b -> gr c d
+    """
+    # (without the edges to nodes that were left out)
+    ufold((c, h) => maybe(h, d => insert(_context_in(d, h), h), func(c)), empty, g)
+
+
+def _context_in[A, B](c: Context[A, B], g: Gr[T.Any, T.Any]) -> Context[A, B] =
+    """A context with only the edges to and from a graph, and any loops."""
+    ([(l, w) for l, w in ps if w in g or w == v], v, a, [(l, w) for l, w in ss if w in g or w == v]) where:
+        ps, v, a, ss = c
+
+
+def labnfilter[A, B](pred: LNode[A] -> bool, g: Gr[A, B]) -> Gr[A, B] =
+    """
+    labnfilter :: Graph gr => (LNode a -> Bool) -> gr a b -> gr a b
+    -- the subgraph of the labeled nodes that satisfy pred
+    """
+    delNodes([v for v, l in labNodes(g) if not pred((v, l))], g)
+
+
+def nfilter[A, B](pred: int -> bool, g: Gr[A, B]) -> Gr[A, B] =
+    """
+    nfilter :: DynGraph gr => (Node -> Bool) -> gr a b -> gr a b
+    """
+    delNodes([v for v in nodes(g) if not pred(v)], g)
+
+
+def labfilter[A, B](pred: A -> bool, g: Gr[A, B]) -> Gr[A, B] =
+    """
+    labfilter :: DynGraph gr => (a -> Bool) -> gr a b -> gr a b
+    """
+    delNodes([v for v, l in labNodes(g) if not pred(l)], g)
+
+
+def subgraph[A, B](vs: int$[], g: Gr[A, B]) -> Gr[A, B] =
+    """
+    subgraph :: DynGraph gr => [Node] -> gr a b -> gr a b
+    """
+    nfilter((. in kept), g) where:
+        kept = frozenset(vs)
+
+
+# Inspection:
+
+
+def context[A, B](g: Gr[A, B], v: int) -> Context[A, B]:
+    """
+    context :: Graph gr => gr a b -> Node -> Context a b
+    """
+    match _match(v, g)[0]:
+        case Just(c):
+            return c
+        case Nothing():
+            return error(f"Match Exception, Node: {v}")
+
+
+def _context_or[R](func: Context[T.Any, T.Any] -> R, default: R, g: Gr[T.Any, T.Any], v: int) -> R:
+    match _match(v, g)[0]:
+        case Just(c):
+            return func(c)
+        case Nothing():
+            return default
+
+
+def lab[A](g: Gr[A, T.Any], v: int) -> Maybe[A] =
+    """
+    lab :: Graph gr => gr a b -> Node -> Maybe a
+    """
+    Just(g[v]) if v in g else nothing
+
+
+def neighbors(g: Gr[T.Any, T.Any], v: int) -> T.List[int] =
+    """
+    neighbors :: Graph gr => gr a b -> Node -> [Node]
+    -- the nodes with an edge to or from v (once for each)
+    """
+    _context_or(neighbors_, [], g, v)
+
+
+def lneighbors[B](g: Gr[T.Any, B], v: int) -> Adj[B] =
+    """
+    lneighbors :: Graph gr => gr a b -> Node -> Adj b
+    """
+    _context_or(lneighbors_, [], g, v)
+
+
+def suc(g: Gr[T.Any, T.Any], v: int) -> T.List[int] =
+    """
+    suc :: Graph gr => gr a b -> Node -> [Node]
+    -- the nodes that v has edges to
+    """
+    _context_or(suc_, [], g, v)
+
+
+def pre(g: Gr[T.Any, T.Any], v: int) -> T.List[int] =
+    """
+    pre :: Graph gr => gr a b -> Node -> [Node]
+    -- the nodes that have edges to v
+    """
+    _context_or(pre_, [], g, v)
+
+
+def lsuc[B](g: Gr[T.Any, B], v: int) -> T.List[(int; B)] =
+    """
+    lsuc :: Graph gr => gr a b -> Node -> [(Node, b)]
+    """
+    _context_or(lsuc_, [], g, v)
+
+
+def lpre[B](g: Gr[T.Any, B], v: int) -> T.List[(int; B)] =
+    """
+    lpre :: Graph gr => gr a b -> Node -> [(Node, b)]
+    """
+    _context_or(lpre_, [], g, v)
+
+
+def out[B](g: Gr[T.Any, B], v: int) -> T.List[LEdge[B]] =
+    """
+    out :: Graph gr => gr a b -> Node -> [LEdge b]
+    -- the edges from v
+    """
+    _context_or(out_, [], g, v)
+
+
+def inn[B](g: Gr[T.Any, B], v: int) -> T.List[LEdge[B]] =
+    """
+    inn :: Graph gr => gr a b -> Node -> [LEdge b]
+    -- the edges to v
+    """
+    _context_or(inn_, [], g, v)
+
+
+def outdeg(g: Gr[T.Any, T.Any], v: int) -> int =
+    """
+    outdeg :: Graph gr => gr a b -> Node -> Int
+    """
+    len(suc(g, v))
+
+
+def indeg(g: Gr[T.Any, T.Any], v: int) -> int =
+    """
+    indeg :: Graph gr => gr a b -> Node -> Int
+    """
+    len(pre(g, v))
+
+
+def deg(g: Gr[T.Any, T.Any], v: int) -> int =
+    """
+    deg :: Graph gr => gr a b -> Node -> Int
+    """
+    deg_(context(g, v))
+
+
+def hasEdge(g: Gr[T.Any, T.Any], edge: Edge) -> bool =
+    """
+    hasEdge :: Graph gr => gr a b -> Edge -> Bool
+    """
+    edge[1] in suc(g, edge[0])
+
+
+def hasNeighbor(g: Gr[T.Any, T.Any], v: int, w: int) -> bool =
+    """
+    hasNeighbor :: Graph gr => gr a b -> Node -> Node -> Bool
+    """
+    w in neighbors(g, v)
+
+
+def hasLEdge[B](g: Gr[T.Any, B], edge: LEdge[B]) -> bool =
+    """
+    hasLEdge :: (Graph gr, Eq b) => gr a b -> LEdge b -> Bool
+    """
+    (w, l) in lsuc(g, v) where:
+        v, w, l = edge
+
+
+def hasNeighborAdj[B](g: Gr[T.Any, B], v: int, adj: (B; int)) -> bool =
+    """
+    hasNeighborAdj :: (Graph gr, Eq b) => gr a b -> Node -> (b, Node) -> Bool
+    """
+    adj in lneighbors(g, v)
+
+
+def equal(g: Gr[T.Any, T.Any], h: Gr[T.Any, T.Any]) -> bool =
+    """
+    equal :: (Eq a, Eq b, Graph gr) => gr a b -> gr a b -> Bool
+    -- the same as ==
+    """
+    g == h
+
+
+# Inspecting contexts:
+
+
+def node_(c: Context[T.Any, T.Any]) -> int =
+    """
+    node' :: Context a b -> Node
+    """
+    c[1]
+
+
+def lab_[A](c: Context[A, T.Any]) -> A =
+    """
+    lab' :: Context a b -> a
+    """
+    c[2]
+
+
+def labNode_[A](c: Context[A, T.Any]) -> LNode[A] =
+    """
+    labNode' :: Context a b -> LNode a
+    """
+    (c[1], c[2])
+
+
+def neighbors_(c: Context[T.Any, T.Any]) -> T.List[int] =
+    """
+    neighbors' :: Context a b -> [Node]
+    """
+    [w for _, w in lneighbors_(c)]
+
+
+def lneighbors_[B](c: Context[T.Any, B]) -> Adj[B] =
+    """
+    lneighbors' :: Context a b -> Adj b
+    """
+    [*c[0], *c[3]]
+
+
+def lsuc_[B](c: Context[T.Any, B]) -> T.List[(int; B)] =
+    """
+    lsuc' :: Context a b -> [(Node, b)]
+    """
+    # (loops can be in either part of a context that wasn't made by match)
+    [(w, l) for l, w in ss] + [(w, l) for l, w in ps if w == v] where:
+        ps, v, _, ss = c
+
+
+def lpre_[B](c: Context[T.Any, B]) -> T.List[(int; B)] =
+    """
+    lpre' :: Context a b -> [(Node, b)]
+    """
+    [(w, l) for l, w in ps] + [(w, l) for l, w in ss if w == v] where:
+        ps, v, _, ss = c
+
+
+def suc_(c: Context[T.Any, T.Any]) -> T.List[int] =
+    """
+    suc' :: Context a b -> [Node]
+    """
+    [w for w, _ in lsuc_(c)]
+
+
+def pre_(c: Context[T.Any, T.Any]) -> T.List[int] =
+    """
+    pre' :: Context a b -> [Node]
+    """
+    [w for w, _ in lpre_(c)]
+
+
+def out_[B](c: Context[T.Any, B]) -> T.List[LEdge[B]] =
+    """
+    out' :: Context a b -> [LEdge b]
+    """
+    [(c[1], w, l) for w, l in lsuc_(c)]
+
+
+def inn_[B](c: Context[T.Any, B]) -> T.List[LEdge[B]] =
+    """
+    inn' :: Context a b -> [LEdge b]
+    """
+    [(w, c[1], l) for w, l in lpre_(c)]
+
+
+def outdeg_(c: Context[T.Any, T.Any]) -> int =
+    """
+    outdeg' :: Context a b -> Int
+    """
+    len(lsuc_(c))
+
+
+def indeg_(c: Context[T.Any, T.Any]) -> int =
+    """
+    indeg' :: Context a b -> Int
+    """
+    len(lpre_(c))
+
+
+def deg_(c: Context[T.Any, T.Any]) -> int =
+    """
+    deg' :: Context a b -> Int
+    """
+    len(c[0]) + len(c[3])
+
+
+# Printing and ordering:
+
+
+def prettify(g: Gr[T.Any, T.Any]) -> str =
+    """
+    prettify :: (Graph gr, Show a, Show b) => gr a b -> String
+    -- a line for each node, such as 1:'a'->[("edge",2)]
+    """
+    "".join(f"{v}:{show(l)}->{show(ss)}\n" for _, v, l, ss in map(context$(g), nodes(g)))
+
+
+def prettyPrint(g: Gr[T.Any, T.Any]) -> IO[Unit] =
+    """
+    prettyPrint :: (DynGraph gr, Show a, Show b) => gr a b -> IO ()
+    """
+    putStr(prettify(g))
+
+
+data OrdGr[A, B](unOrdGr: Gr[A, B]):
+    """
+    newtype OrdGr gr a b = OrdGr {unOrdGr :: gr a b}
+    -- graphs ordered by their nodes and then their edges
+    """
+
+    def __lt__(self, other: T.Any) -> bool = _ordering_key(self) < _ordering_key(other)
+
+    def __le__(self, other: T.Any) -> bool = _ordering_key(self) <= _ordering_key(other)
+
+    def __gt__(self, other: T.Any) -> bool = _ordering_key(self) > _ordering_key(other)
+
+    def __ge__(self, other: T.Any) -> bool = _ordering_key(self) >= _ordering_key(other)
+
+
+def _ordering_key(g: OrdGr[T.Any, T.Any]) -> T.Any = (labNodes(g.unOrdGr), sorted(labEdges(g.unOrdGr)))
+
+
+__all__ = [
+    "UNode",
+    "Edge",
+    "UEdge",
+    "MContext",
+    "Decomp",
+    "GDecomp",
+    "UContext",
+    "UDecomp",
+    "Path",
+    "UPath",
+    "Gr",
+    "Node",
+    "LNode",
+    "LEdge",
+    "Adj",
+    "Context",
+    "LPath",
+    "LP",
+    "empty",
+    "isEmpty",
+    "match",
+    "mkGraph",
+    "labNodes",
+    "matchAny",
+    "noNodes",
+    "nodeRange",
+    "labEdges",
+    "insert",
+    "order",
+    "size",
+    "ufold",
+    "gmap",
+    "nmap",
+    "emap",
+    "nemap",
+    "nodes",
+    "edges",
+    "toEdge",
+    "edgeLabel",
+    "toLEdge",
+    "newNodes",
+    "gelem",
+    "insNode",
+    "insEdge",
+    "delNode",
+    "delEdge",
+    "delLEdge",
+    "delAllLEdge",
+    "insNodes",
+    "insEdges",
+    "delNodes",
+    "delEdges",
+    "buildGr",
+    "mkUGraph",
+    "gfiltermap",
+    "labnfilter",
+    "nfilter",
+    "labfilter",
+    "subgraph",
+    "context",
+    "lab",
+    "neighbors",
+    "lneighbors",
+    "suc",
+    "pre",
+    "lsuc",
+    "lpre",
+    "out",
+    "inn",
+    "outdeg",
+    "indeg",
+    "deg",
+    "hasEdge",
+    "hasNeighbor",
+    "hasLEdge",
+    "hasNeighborAdj",
+    "equal",
+    "node_",
+    "lab_",
+    "labNode_",
+    "neighbors_",
+    "lneighbors_",
+    "lsuc_",
+    "lpre_",
+    "suc_",
+    "pre_",
+    "out_",
+    "inn_",
+    "outdeg_",
+    "indeg_",
+    "deg_",
+    "prettify",
+    "prettyPrint",
+    "OrdGr",
+]

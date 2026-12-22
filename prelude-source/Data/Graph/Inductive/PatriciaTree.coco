@@ -1,0 +1,239 @@
+"""
+Data.Graph.Inductive.PatriciaTree: the representation of inductive graphs, a
+map from each node to its label and its edges in both directions.
+
+The maps are persistent trees (see prelude.base.inttree), so taking a node out
+of a graph or putting one in takes time that's proportional to its number of
+edges, times the logarithm of the size of the graph, and leaves the old graph
+as it was.
+"""
+
+import typing as T
+
+from prelude.base import inttree as _tree
+from prelude.base.show import showParen, showString, showsPrec, ShowS
+from prelude.base.types import Maybe, Just, Unit, error, nothing
+from prelude.util import readable_function
+
+
+Node = int
+type LNode[A] = (int; A)
+type LEdge[B] = (int; int; B)
+type Adj[B] = T.List[(B; int)]
+type Context[A, B] = (Adj[B]; int; A; Adj[B])
+
+#: a node's predecessors, label, and successors, where the first and last are
+#:  trees from nodes to the labels of the edges between them, latest first
+type _Entry = (T.Any; T.Any; T.Any)
+
+
+# (type checkers take what a data type iterates over from its fields' types)
+@derive_data_methods
+data Gr[A, B](tree: T.Any):
+    """
+    data Gr a b
+    -- a directed graph with labels of type a on its nodes, which are ints,
+    --  and of type b on its edges. It's a Functor in the latter, and a
+    --  Bifunctor.
+    """
+
+    # (in Python, it's like a dict from its nodes to their labels)
+    def __iter__(self) -> T.Iterator[int] = iter([v for v, _ in _tree.items(self.tree)])
+
+    def __len__(self) -> int = len(_tree.items(self.tree))
+
+    def __bool__(self) -> bool = self.tree is not None
+
+    def __getitem__(self, v: T.Any) -> T.Any:
+        entry = _tree.lookup(v, self.tree)
+        if entry is None:
+            raise KeyError(v)
+        return entry[1]
+
+    def __contains__(self, v: T.Any) -> bool = _tree.lookup(v, self.tree) is not None
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Gr and (self.tree is other.tree or _same_entries(self, other))
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash((*_lab_nodes(self), *((v, w) for v, w, _ in _lab_edges(self))))
+
+    def __repr__(self) -> str = f"mkGraph({_lab_nodes(self)!r}, {_lab_edges(self)!r})"
+
+    def __showsPrec__(self, d: int) -> ShowS =
+        showParen(
+            d > 10,
+            showString("mkGraph ") <.. showsPrec(11, _lab_nodes(self)) <.. showString(" ") <.. showsPrec(
+                11, _lab_edges(self)
+            ),
+        )
+
+    def __fmap__[C](self, func: B -> C) -> Gr[A, C] = self.__bimap__(ident, func)
+
+    def __bimap__[C, D](self, f: A -> C, g: B -> D) -> Gr[C, D] =
+        Gr(_tree.mapWithKey((_, entry) => (relabel(entry[0]), f(entry[1]), relabel(entry[2])), self.tree)) where:
+            relabel = _tree.mapWithKey$((_, ls) => tuple(map(g, ls)))
+
+    def __rand__[C, D](self, context: Context[C, D]) -> Gr[A | C, B | D] = _merge(context, self)
+
+
+#: type UGr = Gr () ()
+type UGr = Gr[Unit, Unit]
+
+
+def _lab_nodes[A](g: Gr[A, T.Any]) -> T.List[LNode[A]] = [(v, l) for v, (_, l, _) in _tree.items(g.tree)]
+
+
+def _lab_edges[B](g: Gr[T.Any, B]) -> T.List[LEdge[B]] = [
+    (v, w, l) for v, (_, _, ss) in _tree.items(g.tree) for w, ls in _tree.items(ss) for l in ls
+]
+
+
+def _is_permutation(xs: T.Any[], ys: T.Any[]) -> bool =
+    len(xs) == len(ys) and (xs == ys or all(xs.count(x) == ys.count(x) for x in xs))
+
+
+def _same_entries(g: Gr, h: Gr) -> bool =
+    _lab_nodes(g) == _lab_nodes(h) and len(es) == len(fs) and all(
+        (v, w) == (x, y) and _is_permutation(ls, ms) for (v, w, ls), (x, y, ms) in zip(es, fs)
+    ) where:
+        es = _grouped_edges(g)
+        fs = _grouped_edges(h)
+
+
+def _grouped_edges(g: Gr) -> T.List[(int; int; T.Tuple[T.Any, ...])] = [
+    (v, w, ls) for v, (_, _, ss) in _tree.items(g.tree) for w, ls in _tree.items(ss)
+]
+
+
+# Taking graphs apart and putting them together:
+
+
+def _adj(edges: _tree.Tree) -> Adj[T.Any] = [(l, v) for v, ls in _tree.items(edges) for l in ls]
+
+
+def _with_label(v: int, l: T.Any, edges: _tree.Tree) -> _tree.Tree = _tree.insert(
+    v, (l, *_tree.lookup(v, edges, ())), edges
+)
+
+
+def _edges_from(adj: (T.Any; int)$[]) -> _tree.Tree = reduce((edges, lv) => _with_label(lv[1], lv[0], edges), adj, None)
+
+
+def _drop_pred(v: int, tree: _tree.Tree, w: int) -> _tree.Tree =
+    _tree.adjust(w, (def ((ps, l, ss)) => (_tree.delete(v, ps), l, ss)), tree)
+
+
+def _drop_succ(v: int, tree: _tree.Tree, w: int) -> _tree.Tree =
+    _tree.adjust(w, (def ((ps, l, ss)) => (ps, l, _tree.delete(v, ss))), tree)
+
+
+def _match[A, B](v: int, g: Gr[A, B]) -> (Maybe[Context[A, B]]; Gr[A, B]):
+    entry = _tree.lookup(v, g.tree)
+    if entry is None:
+        return (nothing, g)
+    ps, l, ss = entry
+    # (a loop is only in the successors)
+    preds = _tree.items(_tree.delete(v, ps))
+    succs = _tree.items(_tree.delete(v, ss))
+    without = reduce(_drop_pred$(v), map(.[0], succs), _tree.delete(v, g.tree))
+    return (
+        Just(([(b, w) for w, bs in preds for b in bs], v, l, _adj(ss))),
+        Gr(reduce(_drop_succ$(v), map(.[0], preds), without)),
+    )
+
+
+def _add_pred(v: int, tree: _tree.Tree, w: int, ls: T.Tuple[T.Any, ...]) -> _tree.Tree =
+    _tree.adjust(w, (def ((ps, l, ss)) => (_tree.insert(v, ls + _tree.lookup(v, ps, ()), ps), l, ss)), tree)
+
+
+def _add_succ(v: int, tree: _tree.Tree, w: int, ls: T.Tuple[T.Any, ...]) -> _tree.Tree =
+    _tree.adjust(w, (def ((ps, l, ss)) => (ps, l, _tree.insert(v, ls + _tree.lookup(v, ss, ()), ss))), tree)
+
+
+def _check_node(name: str, tree: _tree.Tree, v: int) -> None:
+    if _tree.lookup(v, tree) is None:
+        error(f"{name}: there's no node {v}")
+
+
+def _merge(context: Context[T.Any, T.Any], g: Gr) -> Gr:
+    ps, v, l, ss = context
+    if v in g:
+        error(f"insert: node {v} is already in the graph")
+    tree = _tree.insert(v, (None, l, None), g.tree)
+    consume(_check_node("insert", tree, w) for _, w in (*ps, *ss))
+    # (reversed, since labels are latest first)
+    preds, succs = _edges_from(ps[::-1]), _edges_from(ss[::-1])
+    with_own = _tree.adjust(v, const((preds, l, succs)), tree)
+    with_preds = reduce((t, wls) => _add_succ(v, t, *wls), _tree.items(preds), with_own)
+    return Gr(reduce((t, wls) => _add_pred(v, t, *wls), _tree.items(succs), with_preds))
+
+
+def _ins_node(node: LNode[T.Any], g: Gr) -> Gr:
+    v, l = node
+    entry = _tree.lookup(v, g.tree, (None, None, None))
+    return Gr(_tree.insert(v, (entry[0], l, entry[2]), g.tree))
+
+
+def _ins_edge(edge: LEdge[T.Any], g: Gr) -> Gr:
+    v, w, l = edge
+    consume(_check_node("insEdge", g.tree, u) for u in (v, w))
+    from_v = _tree.adjust(v, (def ((ps, a, ss)) => (ps, a, _with_label(w, l, ss))), g.tree)
+    return Gr(_tree.adjust(w, (def ((ps, a, ss)) => (_with_label(v, l, ps), a, ss)), from_v))
+
+
+def _del_edges_to(v: int, w: int, keep: T.Tuple[T.Any, ...] -> T.Tuple[T.Any, ...], g: Gr) -> Gr:
+    """Keep only some of the labels of the edges from v to w."""
+    entry = _tree.lookup(v, g.tree)
+    ls = () if entry is None else _tree.lookup(w, entry[2], ())
+    if not ls:
+        return g
+    kept = keep(ls)
+    change = _tree.insert$(?, kept, ?) if kept else _tree.delete
+    from_v = _tree.adjust(v, (def ((ps, a, ss)) => (ps, a, change(w, ss))), g.tree)
+    return Gr(_tree.adjust(w, (def ((ps, a, ss)) => (change(v, ps), a, ss)), from_v))
+
+
+def _change_edge[A, B](v: int, w: int, pick: B -> bool, func: B -> B, g: Gr[A, B]) -> Gr[A, B]:
+    """Change the label of the first edge from v to w whose label satisfies pick."""
+
+    def change(ls: T.Tuple[B, ...]) -> T.Tuple[B, ...] =
+        i = next(i for i, l in enumerate(ls) if pick(l))
+        (*ls[:i], func(ls[i]), *ls[i + 1 :])
+
+    from_v = _tree.adjust(v, (def ((ps, a, ss)) => (ps, a, _tree.adjust(w, change, ss))), g.tree)
+    return Gr(_tree.adjust(w, (def ((ps, a, ss)) => (_tree.adjust(v, change, ps), a, ss)), from_v))
+
+
+def mkGraph[A, B](ns: LNode[A]$[], es: LEdge[B]$[]) -> Gr[A, B]:
+    """
+    mkGraph :: Graph gr => [LNode a] -> [LEdge b] -> gr a b
+    -- e.g. mkGraph([(1, "a"), (2, "b")], [(1, 2, "edge")]). It makes the whole
+    --  graph at once, which is much faster than adding to one
+    """
+    labels = dict(ns)
+    edges = list(es)
+    missing = next((u for v, w, _ in edges for u in (v, w) if u not in labels), None)
+    if missing is not None:
+        error(f"mkGraph: there's no node {missing}")
+    succs = _index_edges((v, w, l) for v, w, l in reversed(edges))
+    preds = _index_edges((w, v, l) for v, w, l in reversed(edges))
+    return Gr(_tree.fromDict({v: (preds.get(v), l, succs.get(v)) for v, l in labels.items()}))
+
+
+readable_function(mkGraph, 2)
+
+
+def _index_edges(es: LEdge[T.Any]$[]) -> T.Dict[int, _tree.Tree] = {
+    v: _tree.fromDict({w: tuple(ls) for w, ls in collectby(.[0], wls, value_func=.[1]).items()})
+    for v, wls in collectby(.[0], es, value_func=.[1:]).items()
+}
+
+
+__all__ = [
+    "UGr",
+    "Node",
+    "Gr",
+    "mkGraph",
+]

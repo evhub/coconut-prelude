@@ -1,0 +1,153 @@
+"""
+Data.Graph.Inductive.Example: example graphs, and functions that make regular
+ones. The names of the larger ones are from the pages of the books that
+they're in: clr for Cormen, Leiserson, and Rivest's Introduction to
+Algorithms, and kin for Kingston's Algorithms and Data Structures.
+"""
+
+import typing as T
+
+from prelude.base.enum import enumFrom
+from prelude.base.types import Unit
+from prelude.Data.Graph.Inductive.Graph import Edge, Gr, LNode, UEdge, UNode, buildGr, mkGraph, mkUGraph
+
+
+def genUNodes(n: int) -> T.List[UNode] =
+    """
+    genUNodes :: Int -> [UNode]
+    """
+    [(v, ()) for v in range(1, n + 1)]
+
+
+def genLNodes[A](x: A, n: int) -> T.List[LNode[A]] =
+    """
+    genLNodes :: Enum a => a -> Int -> [LNode a]
+    -- n nodes labeled with x and what follows it
+    """
+    enumerate(enumFrom(x), 1)$[:n] |> list
+
+
+def labUEdges(es: Edge$[]) -> T.List[UEdge] =
+    """
+    labUEdges :: [Edge] -> [UEdge]
+    """
+    [(v, w, ()) for v, w in es]
+
+
+#: noEdges :: [UEdge]
+noEdges: T.List[UEdge] = []
+
+a: Gr[str, Unit] = mkGraph([(1, "a")], noEdges)
+b: Gr[str, Unit] = mkGraph(enumerate("ab", 1), noEdges)
+c: Gr[str, Unit] = mkGraph(enumerate("abc", 1), noEdges)
+e: Gr[str, Unit] = mkGraph(enumerate("ab", 1), labUEdges([(1, 2)]))
+e3: Gr[Unit, str] = mkGraph(genUNodes(2), [(1, 2, "a"), (1, 2, "b"), (1, 2, "a")])
+loop: Gr[str, Unit] = mkGraph([(1, "a")], labUEdges([(1, 1)]))
+ab: Gr[str, Unit] = mkGraph(enumerate("ab", 1), labUEdges([(1, 2), (2, 1)]))
+abb: Gr[str, Unit] = mkGraph(enumerate("ab", 1), labUEdges([(2, 2)]))
+cyc3: Gr[str, str] = buildGr([
+    ([("ca", 3)], 1, "a", [("ab", 2)]),
+    ([], 2, "b", [("bc", 3)]),
+    ([], 3, "c", []),
+])
+dag3: Gr[str, Unit] = mkGraph(enumerate("abc", 1), labUEdges([(1, 3)]))
+dag4: Gr[int, Unit] = mkGraph(genLNodes(1, 4), labUEdges([(1, 2), (1, 4), (2, 3), (2, 4), (4, 3)]))
+d1: Gr[int, int] = mkGraph(genLNodes(1, 2), [(1, 2, 1)])
+d3: Gr[int, int] = mkGraph(genLNodes(1, 3), [(1, 2, 1), (1, 3, 4), (2, 3, 2)])
+g3: Gr[str, str] = buildGr([
+    ([("left", 2), ("up", 3)], 1, "a", [("right", 2)]),
+    ([], 2, "b", [("down", 3)]),
+    ([], 3, "c", []),
+])
+g3b: Gr[str, str] = buildGr([
+    ([("down", 2)], 3, "c", [("up", 1)]),
+    ([("right", 1)], 2, "b", [("left", 1)]),
+    ([], 1, "a", []),
+])
+
+
+def ucycle(n: int) -> Gr[Unit, Unit] =
+    """
+    ucycle :: Graph gr => Int -> gr () ()
+    -- a cycle of n nodes
+    """
+    mkUGraph(range(1, n + 1), [(v, v % n + 1) for v in range(1, n + 1)])
+
+
+def star(n: int) -> Gr[Unit, Unit] =
+    """
+    star :: Graph gr => Int -> gr () ()
+    -- an edge from the first node to each of the others
+    """
+    mkUGraph(range(1, n + 1), [(1, v) for v in range(2, n + 1)])
+
+
+clr479: Gr[str, Unit] = mkGraph(
+    genLNodes("u", 6), labUEdges([(1, 2), (1, 4), (2, 5), (3, 5), (3, 6), (4, 2), (5, 4), (6, 6)])
+)
+clr486: Gr[str, Unit] = mkGraph(
+    enumerate(("shorts", "socks", "watch", "pants", "shoes", "shirt", "belt", "tie", "jacket"), 1),
+    labUEdges([(1, 4), (1, 5), (2, 5), (4, 5), (4, 7), (6, 7), (6, 8), (7, 9), (8, 9)]),
+)
+clr489: Gr[str, Unit] = mkGraph(genLNodes("a", 8), labUEdges([
+    (1, 2), (2, 3), (2, 5), (2, 6), (3, 4), (3, 7), (4, 3), (4, 8), (5, 1), (5, 6), (6, 7), (7, 6), (7, 8), (8, 8),
+]))
+clr508: Gr[str, int] = mkGraph(genLNodes("a", 9), [
+    (1, 2, 4), (1, 8, 8), (2, 3, 8), (2, 8, 11), (3, 4, 7), (3, 6, 4), (3, 9, 2),
+    (4, 5, 9), (4, 6, 14), (5, 6, 10), (6, 7, 2), (7, 8, 1), (7, 9, 6), (8, 9, 7),
+])
+clr528: Gr[str, int] = mkGraph([(1, "s"), (2, "u"), (3, "v"), (4, "x"), (5, "y")], [
+    (1, 2, 10), (1, 4, 5), (2, 3, 1), (2, 4, 2), (3, 5, 4),
+    (4, 2, 3), (4, 3, 9), (4, 5, 2), (5, 1, 7), (5, 3, 6),
+])
+clr595: Gr[int, int] = mkGraph(genLNodes(1, 6), [
+    (1, 2, 16), (1, 3, 13), (2, 3, 10), (2, 4, 12), (3, 2, 4),
+    (3, 5, 14), (4, 3, 9), (4, 6, 20), (5, 4, 7), (5, 6, 4),
+])
+gr1: Gr[int, int] = mkGraph(genLNodes(1, 10), [
+    (1, 2, 12), (1, 3, 1), (1, 4, 2), (2, 3, 1), (2, 5, 7), (2, 6, 5), (3, 6, 1),
+    (3, 7, 7), (4, 3, 3), (4, 6, 2), (4, 7, 5), (5, 3, 2), (5, 6, 3), (5, 8, 3),
+    (6, 7, 2), (6, 8, 3), (6, 9, 1), (7, 9, 9), (8, 9, 1), (8, 10, 4), (9, 10, 11),
+])
+kin248: Gr[int, Unit] = mkGraph(genLNodes(1, 10), labUEdges([
+    (1, 2), (1, 4), (1, 7), (2, 4), (2, 5), (3, 4), (3, 10), (4, 5), (4, 8), (5, 2),
+    (5, 3), (6, 7), (7, 6), (7, 8), (8, 10), (9, 9), (9, 10), (10, 8), (10, 9),
+]))
+vor: Gr[str, int] = mkGraph(enumerate(("A", "B", "C", "H1", "H2", "D", "E", "F"), 1), [
+    (1, 4, 3), (2, 3, 3), (2, 4, 3), (4, 2, 4), (4, 6, 2), (5, 2, 5), (5, 3, 6),
+    (5, 7, 5), (5, 8, 6), (6, 5, 3), (6, 7, 2), (7, 8, 3), (8, 7, 3),
+])
+
+
+__all__ = [
+    "genUNodes",
+    "genLNodes",
+    "labUEdges",
+    "noEdges",
+    "a",
+    "b",
+    "c",
+    "e",
+    "e3",
+    "loop",
+    "ab",
+    "abb",
+    "cyc3",
+    "dag3",
+    "dag4",
+    "d1",
+    "d3",
+    "g3",
+    "g3b",
+    "ucycle",
+    "star",
+    "clr479",
+    "clr486",
+    "clr489",
+    "clr508",
+    "clr528",
+    "clr595",
+    "gr1",
+    "kin248",
+    "vor",
+]

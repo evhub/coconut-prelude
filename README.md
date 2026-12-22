@@ -131,6 +131,7 @@ unIO(main)
 | `prelude.Data.Array.MArray`, `.ST`, `.IO`, `.Unboxed` | Mutable arrays in `ST` or `IO` (`newArray`, `readArray`, `writeArray`, `freeze`, `thaw`, `runSTArray`); `UArray` |
 | `prelude.Data.Vector` (`.Mutable`) | The vector package on tuples (import it qualified): `generate`, `index`/`!?`, `update` (`//`), `slice`, `imap`, `ifoldl`, `izipWith`, `backpermute`, `accum`, `uniq`, `prescanl`/`postscanl`, …; mutable vectors in ST/IO (`read`, `write`, `swap`, `nextPermutation`, slices that share storage) with `create`, `modify`, `thaw`, and `freeze`; the monadic, indexed, and right-to-left variants (`generateM`, `ifoldM`, `iscanr`, …), and `.Unboxed`, `.Strict`, `.Storable`, and `.Generic` under their own names |
 | `prelude.Data.Graph` | `buildG`, `graphFromEdges`, `dfs`, `topSort`, `scc`, `stronglyConnComp`, `reachable`, … |
+| `prelude.Data.Graph.Inductive` (`.Graph`, `.Basic`, `.Query`, `.NodeMap`, `.Example`, …) | The fgl package: graphs with labeled nodes and edges that are taken apart node by node, with `match(v, g)` and `context & g`, so graph algorithms can be written as recursions (changing a graph takes time in proportion to a node's edges, not to the graph); depth-first and breadth-first searches, `topsort`, `scc`, `components`, `sp` (shortest paths), `msTree`, `maxFlow`, `dom`, `bcc`, `ap`, `gvdOut`, `indep`, `trc`, …, and `NodeMap` to make graphs from labels |
 | `prelude.Data.Typeable`, `.Dynamic` | `typeOf`/`typeRep` built from values and annotations (`typeOf(Just([1]))` shows as `Maybe [Integer]`, functions as `Integer -> Integer`), `cast`, `eqT`, `funResultTy`; `toDyn`, `fromDynamic`, `fromDyn`, `dynApply`, `dynApp` |
 | `prelude.Data.Functor.Classes` | `liftEq`, `liftCompare`, `liftShowsPrec`, `eq1`, `compare1`, `showsPrec1`, their `2` versions for Bifunctors, `showsUnaryWith`: work for any Functor, the way derived instances do |
 | `prelude.Data.Data`, `.Generics` | Generic programming (syb): `gmapT`, `gmapQ`, `toConstr`, `dataTypeOf`, and `everywhere`, `everything`, `mkT`, `mkQ`, … over any `data` type |
@@ -336,6 +337,14 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.13.0
+
+- New: `Data.Graph.Inductive`, the fgl package's inductive graphs and the algorithms on them.
+- `read` and `readMaybe` take any type, including those with arguments and unions, and convert everything in the result to it: `read("[1,2]", T.List[float])`, `read("Just (1,\"a\")", Maybe[Pair])`, `read("fromList [1,2]", T.FrozenSet[int])`; a value that doesn't fit is an error (as it already was for simple types).
+- Types written `A | B` work in Aeson, Csv, and QuickCheck where they're values, as `T.Union[A, B]` did.
+- ``await m `catch` f`` in a `do` block, which Python reads as ``(await m) `catch` f``, is an error rather than silently never handling anything; the same goes for `handle`, `catches`, `finally_`, and `onException`. (Write ``await (m `catch` f)``.)
+- `fmap` over `None` or a number says that it's not a Functor.
 
 ## Changes in 0.12.1
 

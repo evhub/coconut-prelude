@@ -3,10 +3,11 @@ The Read type class: parsing values from Haskell syntax.
 """
 
 import typing as T
+from collections.abc import Mapping as _Mapping, Set as _Set
 from fractions import Fraction as _Fraction
 
 from prelude.base.instances import defines, method
-from prelude.util import readable_constructors, readable_infix_constructors, unalias
+from prelude.util import field_types, readable_constructors, readable_infix_constructors, type_parts, unalias
 
 
 class Read(T.Protocol):
@@ -338,20 +339,66 @@ def readList(s: str) -> (T.List[T.Any]; str)[] =
     [r for r in reads(s) if r[0] `isinstance` list]
 
 
-case def _convert:
-    type(x: T.Any, typ: T.Any) -> T.Any
-    case(x, None) = x
-    case(x, typ if unalias(typ) is not typ) = _convert(x, unalias(typ))
+def _mismatch(x: T.Any, typ: T.Any) -> T.Never:
+    raise ValueError(f"Prelude.read: no parse (expected {getattr(typ, '__name__', typ)} but got {x!r})")
+
+
+def _convert(x: T.Any, typ: T.Any) -> T.Any:
+    """What was read as x, as a typ."""
+    if typ is None:
+        return x
+    origin, args = type_parts(typ)
+    return _convert_to(x, origin, args, typ)
+
+
+def _is_kind(origin: T.Any, kinds: T.Any) -> bool =
+    origin `isinstance` type and origin `issubclass` kinds
+
+
+case def _convert_to:
+    """_convert, for a type with this origin and these arguments."""
+    type(x: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], typ: T.Any) -> T.Any
+    case(x, ==T.Any, _, _) = x
     # (going through repr takes a float as the number that was written)
-    case(x `isinstance` (int, float), typ if typ `defines` "__fromRational__") =
-        method(typ, "__fromRational__")(_Fraction(repr(x)))
-    case(x `isinstance` int, typ if not x `isinstance` bool and typ `issubclass` float) = float(x)
-    case(x `isinstance` (int, float), typ if not x `isinstance` bool and typ `issubclass` complex) = complex(x)
-    case(x `isinstance` int, typ if not x `isinstance` bool and typ `issubclass` _Fraction) = _Fraction(x)
-    case(x `isinstance` str, typ if typ `issubclass` str) = x
-    case(x, typ if x `isinstance` typ) = x
-    case(x, typ):
-        raise ValueError("Prelude.read: no parse (expected " + typ.__name__ + " but got " + repr(x) + ")")
+    case(x `isinstance` (int, float), origin, _, _ if origin `defines` "__fromRational__") =
+        method(origin, "__fromRational__")(_Fraction(repr(x)))
+    case(x, ==T.Union, args, typ) = _convert_to_any(x, args, typ)
+    case(x `isinstance` bool, origin, _, typ if origin in (int, float, complex)) = _mismatch(x, typ)
+    case(x `isinstance` int, origin, _, _ if _is_kind(origin, (float, _Fraction))) = origin(x)
+    case(x `isinstance` (int, float), origin, _, _ if _is_kind(origin, complex)) = complex(x)
+    # Python has several types for what Haskell would write as a list
+    case(x `isinstance` list, ==tuple, (elem, ==...), _) = tuple(_convert(y, elem) for y in x)
+    case(x, ==tuple, args, typ if type(x) is tuple and args and args[-1] is not ...) =
+        tuple(map(_convert, x, args)) if len(x) == len(args) else _mismatch(x, typ)
+    case(x `isinstance` list, origin, (elem,), _ if _is_kind(list, origin)) = [_convert(y, elem) for y in x]
+    # (the items of a set of pairs look like those of a dict)
+    case(x `isinstance` dict, origin, args, typ if _is_kind(origin, _Set)) =
+        _convert_to(set(x.items()), origin, args, typ)
+    case(x `isinstance` set, origin, args, _ if _is_kind(origin, _Set)) =
+        {_convert(y, elem) for y in x for elem in args or (None,)} |> (frozenset if origin is frozenset else ident)
+    case(x `isinstance` dict, origin, args, _ if _is_kind(origin, _Mapping)) =
+        {_convert(k, key): _convert(v, value) for k, v in x.items()} |> (frozendict if origin is frozendict else ident) where:
+            key, value = args or (None, None)
+    case(x, origin, args, _ if x `hasattr` "_fields" and _is_kind(type(x), origin)) =
+        type(x)(*map(_convert, tuple.__iter__(x), _types_of_fields(type(x), args, origin)))
+    case(x, origin `isinstance` type, _, typ if not getattr(origin, "_is_protocol", False)) =
+        x if x `isinstance` origin else _mismatch(x, typ)
+    # a type variable, or something else that a value can't be checked against
+    case(x, _, _, _) = x
+
+
+def _convert_to_any(x: T.Any, types: T.Tuple[T.Any, ...], typ: T.Any) -> T.Any:
+    """What was read as x, as the type of a union that needs no conversion, or else as the first that fits."""
+    converted = [r.result for r in (safe_call(_convert, x, tp) for tp in types) if r]
+    if not converted:
+        _mismatch(x, typ)
+    return next((y for y in converted if type(y) is type(x) and y == x), converted[0])
+
+
+def _types_of_fields(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> T.Tuple[T.Any, ...]:
+    """The types of cls's fields, or None for each if its annotations can't be resolved (as for a local type)."""
+    types = safe_call(field_types, cls, args, owner).result_or(None)
+    return (None,) * len(cls._fields) if types is None else tuple(types.values())
 
 
 case def _reads_as:
@@ -366,8 +413,9 @@ def read(s: str, typ: T.Any = None) -> T.Any:
     """
     read :: Read a => String -> a
     -- read(s) parses s as Haskell syntax (see Read); read(s, T) also
-    --  checks that the result is a T, converting numbers if necessary
-    --  (e.g. read("1", float) == 1.0). A type can read itself, with a static
+    --  checks that the result is a T, converting the numbers and containers
+    --  in it if necessary (e.g. read("1", float) == 1.0, and read("Just [1]",
+    --  Maybe[T.List[float]]) == Just([1.0])). A type can read itself, with a static
     --  method __readsPrec__(d, s) that's a ReadS.
     """
     match [x for x, t in _reads_as(typ, s) if lex(t) == [("", "")]]:

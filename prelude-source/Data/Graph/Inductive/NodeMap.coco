@@ -1,0 +1,397 @@
+"""
+Data.Graph.Inductive.NodeMap: making graphs from the labels of their nodes,
+with a NodeMap to keep track of which node has which label.
+
+    g, _ = mkMapGraph(["a", "b", "c"], [("a", "b", 1), ("b", "c", 2)])
+
+There's also a monad with a NodeMap and a graph as its state:
+
+    @do
+    async def build():
+        await insMapNodesM(["a", "b"])
+        return insMapEdgeM(("a", "b", 1))
+
+    g = run_(empty, build())
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.foldable import traverse
+from prelude.base.types import Maybe, Just, Nothing, Unit, error, nothing
+from prelude.Control.Monad.State import State, get, put, runState
+from prelude.Data.Graph.Inductive.Graph import (
+    Edge, Gr, LEdge, LNode, delEdges, delNodes, insEdges, insNodes, labNodes, mkGraph,
+)
+from prelude.Data.Map import insert as _insert, \lookup as _lookup
+
+
+data NodeMap[A](\map: T.Mapping[A, int], key: int):
+    """
+    data NodeMap a = NodeMap {map :: Map a Node, key :: Int}
+    -- key is the next new node
+    """
+
+
+#: type NodeMapM a b g r = State (NodeMap a, g a b) r
+type NodeMapM[R] = State[T.Any, R]
+
+
+#: new :: NodeMap a
+new: NodeMap[T.Any] = NodeMap(fd{}, 0)
+
+
+def fromGraph[A](g: Gr[A, T.Any]) -> NodeMap[A] =
+    """
+    fromGraph :: (Ord a, Graph g) => g a b -> NodeMap a
+    -- if several nodes have the same label, it stands for the first
+    """
+    NodeMap(frozendict([(l, v) for v, l in labNodes(g)[::-1]]), max((v for v, _ in labNodes(g)), default=-1) + 1)
+
+
+def memberNode[A](x: A, m: NodeMap[A]) -> bool =
+    """
+    memberNode :: Ord a => a -> NodeMap a -> Bool
+    """
+    x in m.map
+
+
+def lookupNode[A](x: A, m: NodeMap[A]) -> Maybe[int] =
+    """
+    lookupNode :: Ord a => a -> NodeMap a -> Maybe Node
+    """
+    _lookup(x, m.map)
+
+
+# Making nodes and edges:
+
+
+def mkLookupNode[A](m: NodeMap[A], x: A) -> (bool; LNode[A]; NodeMap[A]) =
+    """
+    mkLookupNode :: Ord a => NodeMap a -> a -> (Bool, LNode a, NodeMap a)
+    -- like mkNode, with whether the label already had a node
+    """
+    (True, (m.map[x], x), m) if x in m.map else (False, (m.key, x), NodeMap(_insert(x, m.key, m.map), m.key + 1))
+
+
+def mkNode[A](m: NodeMap[A], x: A) -> (LNode[A]; NodeMap[A]) =
+    """
+    mkNode :: Ord a => NodeMap a -> a -> (LNode a, NodeMap a)
+    -- the node with a label, which is a new one if there's none
+    """
+    mkLookupNode(m, x)[1:]
+
+
+def mkNode_[A](m: NodeMap[A], x: A) -> LNode[A] =
+    """
+    mkNode_ :: Ord a => NodeMap a -> a -> LNode a
+    """
+    mkNode(m, x)[0]
+
+
+def mkNodes[A](m: NodeMap[A], xs: A$[]) -> (T.List[LNode[A]]; NodeMap[A]) =
+    """
+    mkNodes :: Ord a => NodeMap a -> [a] -> ([LNode a], NodeMap a)
+    """
+    ([(known[x], x) for x in labels], NodeMap(known, m.key + len(fresh))) where:
+        labels = list(xs)
+        fresh = [x for x in dict.fromkeys(labels) if x not in m.map]
+        known = frozendict([*m.map.items(), *((x, m.key + i) for i, x in enumerate(fresh))])
+
+
+def mkNodes_[A](m: NodeMap[A], xs: A$[]) -> T.List[LNode[A]] =
+    """
+    mkNodes_ :: Ord a => NodeMap a -> [a] -> [LNode a]
+    """
+    mkNodes(m, xs)[0]
+
+
+def mkEdge[A, B](m: NodeMap[A], edge: (A; A; B)) -> Maybe[LEdge[B]] =
+    """
+    mkEdge :: Ord a => NodeMap a -> (a, a, b) -> Maybe (LEdge b)
+    -- the edge between the nodes with some labels, if there are any
+    """
+    Just((m.map[x], m.map[y], l)) if x in m.map and y in m.map else nothing where:
+        x, y, l = edge
+
+
+def mkEdges[A, B](m: NodeMap[A], es: (A; A; B)$[]) -> Maybe[T.List[LEdge[B]]] =
+    """
+    mkEdges :: Ord a => NodeMap a -> [(a, a, b)] -> Maybe [LEdge b]
+    """
+    traverse(mkEdge$(m), list(es))
+
+
+def _edges[B](name: str, m: NodeMap[T.Any], es: (T.Any; T.Any; B)$[]) -> T.List[LEdge[B]]:
+    match mkEdges(m, es):
+        case Just(edges):
+            return edges
+        case Nothing():
+            return error(f"{name}: invalid edge")
+
+
+# Changing graphs:
+
+
+def insMapLookupNode[A, B](m: NodeMap[A], x: A, g: Gr[A, B]) -> (bool; Gr[A, B]; NodeMap[A]; LNode[A]) =
+    """
+    insMapLookupNode :: (Ord a, DynGraph g) => NodeMap a -> a -> g a b -> (Bool, g a b, NodeMap a, LNode a)
+    -- like insMapNode, with whether the label already had a node
+    """
+    (known, insNodes([node], g), after, node) where:
+        known, node, after = mkLookupNode(m, x)
+
+
+def insMapNode[A, B](m: NodeMap[A], x: A, g: Gr[A, B]) -> (Gr[A, B]; NodeMap[A]; LNode[A]) =
+    """
+    insMapNode :: (Ord a, DynGraph g) => NodeMap a -> a -> g a b -> (g a b, NodeMap a, LNode a)
+    """
+    insMapLookupNode(m, x, g)[1:]
+
+
+def insMapNode_[A, B](m: NodeMap[A], x: A, g: Gr[A, B]) -> Gr[A, B] =
+    """
+    insMapNode_ :: (Ord a, DynGraph g) => NodeMap a -> a -> g a b -> g a b
+    """
+    insMapNode(m, x, g)[0]
+
+
+def insMapNodes[A, B](m: NodeMap[A], xs: A$[], g: Gr[A, B]) -> (Gr[A, B]; NodeMap[A]; T.List[LNode[A]]) =
+    """
+    insMapNodes :: (Ord a, DynGraph g) => NodeMap a -> [a] -> g a b -> (g a b, NodeMap a, [LNode a])
+    """
+    (insNodes(ns, g), after, ns) where:
+        ns, after = mkNodes(m, xs)
+
+
+def insMapNodes_[A, B](m: NodeMap[A], xs: A$[], g: Gr[A, B]) -> Gr[A, B] =
+    """
+    insMapNodes_ :: (Ord a, DynGraph g) => NodeMap a -> [a] -> g a b -> g a b
+    """
+    insMapNodes(m, xs, g)[0]
+
+
+def insMapEdge[A, B](m: NodeMap[A], edge: (A; A; B), g: Gr[A, B]) -> Gr[A, B] =
+    """
+    insMapEdge :: (Ord a, DynGraph g) => NodeMap a -> (a, a, b) -> g a b -> g a b
+    -- an error if there's no node with one of the labels
+    """
+    insEdges(_edges("insMapEdge", m, [edge]), g)
+
+
+def insMapEdges[A, B](m: NodeMap[A], es: (A; A; B)$[], g: Gr[A, B]) -> Gr[A, B] =
+    """
+    insMapEdges :: (Ord a, DynGraph g) => NodeMap a -> [(a, a, b)] -> g a b -> g a b
+    """
+    insEdges(_edges("insMapEdges", m, es), g)
+
+
+def delMapNode[A, B](m: NodeMap[A], x: A, g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delMapNode :: (Ord a, DynGraph g) => NodeMap a -> a -> g a b -> g a b
+    """
+    delMapNodes(m, [x], g)
+
+
+def delMapNodes[A, B](m: NodeMap[A], xs: A$[], g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delMapNodes :: (Ord a, DynGraph g) => NodeMap a -> [a] -> g a b -> g a b
+    """
+    delNodes([v for v, _ in mkNodes_(m, xs)], g)
+
+
+def delMapEdge[A, B](m: NodeMap[A], edge: (A; A), g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delMapEdge :: (Ord a, DynGraph g) => NodeMap a -> (a, a) -> g a b -> g a b
+    """
+    delEdges(_unlabeled("delMapEdge", m, [edge]), g)
+
+
+def delMapEdges[A, B](m: NodeMap[A], es: (A; A)$[], g: Gr[A, B]) -> Gr[A, B] =
+    """
+    delMapEdges :: (Ord a, DynGraph g) => NodeMap a -> [(a, a)] -> g a b -> g a b
+    """
+    delEdges(_unlabeled("delMapEdges", m, es), g)
+
+
+def _unlabeled(name: str, m: NodeMap[T.Any], es: (T.Any; T.Any)$[]) -> T.List[Edge] =
+    [(v, w) for v, w, _ in _edges(name, m, ((x, y, ()) for x, y in es))]
+
+
+def mkMapGraph[A, B](xs: A$[], es: (A; A; B)$[]) -> (Gr[A, B]; NodeMap[A]) =
+    """
+    mkMapGraph :: (Ord a, DynGraph g) => [a] -> [(a, a, b)] -> (g a b, NodeMap a)
+    -- a graph from the labels of its nodes and edges between those
+    """
+    (mkGraph(dict(ns).items(), _edges("mkMapGraph", m, es)), m) where:
+        ns, m = mkNodes(new, xs)
+
+
+# In a monad:
+
+
+def run[A, B, R](g: Gr[A, B], m: NodeMapM[R]) -> (R; (NodeMap[A]; Gr[A, B])) =
+    """
+    run :: (DynGraph g, Ord a) => g a b -> NodeMapM a b g r -> (r, (NodeMap a, g a b))
+    """
+    runState(m, (fromGraph(g), g))
+
+
+def run_[A, B](g: Gr[A, B], m: NodeMapM[T.Any]) -> Gr[A, B] =
+    """
+    run_ :: (DynGraph g, Ord a) => g a b -> NodeMapM a b g r -> g a b
+    """
+    run(g, m)[1][1]
+
+
+def _making[R](make: NodeMap[T.Any] -> (R; NodeMap[T.Any])) -> NodeMapM[R]:
+    """An action that makes something, and might add to the NodeMap."""
+
+    def then(state: T.Any) -> T.Any =
+        r, after = make(state[0])
+        fmap(const(r), put((after, state[1])))
+
+    return get `bind` then
+
+
+def _changing[R](change: (NodeMap[T.Any], Gr[T.Any, T.Any]) -> (Gr[T.Any, T.Any]; NodeMap[T.Any]; R)) -> NodeMapM[R]:
+    """An action that changes the graph."""
+
+    def then(state: T.Any) -> T.Any =
+        g, after, r = change(*state)
+        fmap(const(r), put((after, g)))
+
+    return get `bind` then
+
+
+def mkNodeM[A](x: A) -> NodeMapM[LNode[A]] =
+    """
+    mkNodeM :: Ord a => a -> NodeMapM a b g (LNode a)
+    """
+    _making(mkNode$(?, x))
+
+
+def mkNodesM[A](xs: A$[]) -> NodeMapM[T.List[LNode[A]]] =
+    """
+    mkNodesM :: Ord a => [a] -> NodeMapM a b g [LNode a]
+    """
+    _making(mkNodes$(?, list(xs)))
+
+
+def mkEdgeM[B](edge: (T.Any; T.Any; B)) -> NodeMapM[Maybe[LEdge[B]]] =
+    """
+    mkEdgeM :: Ord a => (a, a, b) -> NodeMapM a b g (Maybe (LEdge b))
+    """
+    _making(m => (mkEdge(m, edge), m))
+
+
+def mkEdgesM[B](es: (T.Any; T.Any; B)$[]) -> NodeMapM[Maybe[T.List[LEdge[B]]]] =
+    """
+    mkEdgesM :: Ord a => [(a, a, b)] -> NodeMapM a b g (Maybe [LEdge b])
+    """
+    _making(m => (mkEdges(m, labeled), m)) where:
+        labeled = list(es)
+
+
+def insMapNodeM[A](x: A) -> NodeMapM[LNode[A]] =
+    """
+    insMapNodeM :: (Ord a, DynGraph g) => a -> NodeMapM a b g (LNode a)
+    """
+    _changing((m, g) => insMapNode(m, x, g))
+
+
+def insMapNodesM[A](xs: A$[]) -> NodeMapM[T.List[LNode[A]]] =
+    """
+    insMapNodesM :: (Ord a, DynGraph g) => [a] -> NodeMapM a b g [LNode a]
+    """
+    _changing((m, g) => insMapNodes(m, labels, g)) where:
+        labels = list(xs)
+
+
+def _updating[C](update: (NodeMap[T.Any], C, Gr[T.Any, T.Any]) -> Gr[T.Any, T.Any], x: C) -> NodeMapM[Unit] =
+    _changing((m, g) => (update(m, x, g), m, ()))
+
+
+def insMapEdgeM(edge: (T.Any; T.Any; T.Any)) -> NodeMapM[Unit] =
+    """
+    insMapEdgeM :: (Ord a, DynGraph g) => (a, a, b) -> NodeMapM a b g ()
+    """
+    _updating(insMapEdge, edge)
+
+
+def insMapEdgesM(es: (T.Any; T.Any; T.Any)$[]) -> NodeMapM[Unit] =
+    """
+    insMapEdgesM :: (Ord a, DynGraph g) => [(a, a, b)] -> NodeMapM a b g ()
+    """
+    _updating(insMapEdges, list(es))
+
+
+def delMapNodeM(x: T.Any) -> NodeMapM[Unit] =
+    """
+    delMapNodeM :: (Ord a, DynGraph g) => a -> NodeMapM a b g ()
+    """
+    _updating(delMapNode, x)
+
+
+def delMapNodesM(xs: T.Any$[]) -> NodeMapM[Unit] =
+    """
+    delMapNodesM :: (Ord a, DynGraph g) => [a] -> NodeMapM a b g ()
+    """
+    _updating(delMapNodes, list(xs))
+
+
+def delMapEdgeM(edge: (T.Any; T.Any)) -> NodeMapM[Unit] =
+    """
+    delMapEdgeM :: (Ord a, DynGraph g) => (a, a) -> NodeMapM a b g ()
+    """
+    _updating(delMapEdge, edge)
+
+
+def delMapEdgesM(es: (T.Any; T.Any)$[]) -> NodeMapM[Unit] =
+    """
+    delMapEdgesM :: (Ord a, DynGraph g) => [(a, a)] -> NodeMapM a b g ()
+    """
+    _updating(delMapEdges, list(es))
+
+
+__all__ = [
+    "NodeMapM",
+    "NodeMap",
+    "new",
+    "fromGraph",
+    "memberNode",
+    "lookupNode",
+    "mkLookupNode",
+    "mkNode",
+    "mkNode_",
+    "mkNodes",
+    "mkNodes_",
+    "mkEdge",
+    "mkEdges",
+    "insMapLookupNode",
+    "insMapNode",
+    "insMapNode_",
+    "insMapNodes",
+    "insMapNodes_",
+    "insMapEdge",
+    "insMapEdges",
+    "delMapNode",
+    "delMapNodes",
+    "delMapEdge",
+    "delMapEdges",
+    "mkMapGraph",
+    "run",
+    "run_",
+    "mkNodeM",
+    "mkNodesM",
+    "mkEdgeM",
+    "mkEdgesM",
+    "insMapNodeM",
+    "insMapNodesM",
+    "insMapEdgeM",
+    "insMapEdgesM",
+    "delMapNodeM",
+    "delMapNodesM",
+    "delMapEdgeM",
+    "delMapEdgesM",
+]

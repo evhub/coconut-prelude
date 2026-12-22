@@ -1,0 +1,49 @@
+"""
+Tests of base.inttree: persistent maps from ints, compared with dicts.
+"""
+
+import random
+import typing as T
+
+from prelude.base import inttree
+
+
+def _check(tree: T.Any, expected: T.Dict[int, T.Any]) -> None:
+    assert inttree.items(tree) == sorted(expected.items())
+    assert not expected or inttree.firstKey(tree) == min(expected)
+    # a tree only depends on what's in it
+    assert tree == inttree.fromDict(expected)
+
+
+def _step(state: (T.Any; T.Dict[int, int]), op: (int; int)) -> (T.Any; T.Dict[int, int]) =
+    tree, expected = state
+    key, n = op
+    after = (
+        (inttree.insert(key, n, tree), {**expected, key: n}) if n % 3
+        else (inttree.delete(key, tree), {k: v for k, v in expected.items() if k != key})
+    )
+    _check(*after)
+    # the old tree is unchanged
+    _check(tree, expected)
+    after
+
+
+def test_against_dicts() -> None:
+    rng = random.Random(1)
+    keys = [-(2**63), -9, -8, -3, -1, 0, 1, 2, 3, 7, 8, 1000, 2**63 - 1, 2**70]
+    ops = [(rng.choice(keys), rng.randrange(1000)) for _ in range(400)]
+    tree, expected = reduce(_step, ops, (None, {}))
+    assert [inttree.lookup(k, tree, "none") for k in keys] == [expected.get(k, "none") for k in keys]
+    assert inttree.items(inttree.mapWithKey((k, v) => k + v, tree)) == [
+        (k, k + v) for k, v in sorted(expected.items())
+    ]
+    adjusted = [inttree.adjust(k, (.+1), tree) for k in keys]
+    assert [inttree.lookup(k, t) for k, t in zip(keys, adjusted)] == [
+        expected[k] + 1 if k in expected else None for k in keys
+    ]
+
+
+def test_empty() -> None:
+    assert inttree.items(None) == [] and inttree.fromDict({}) is None
+    assert inttree.lookup(1, None) is None and inttree.delete(1, None) is None
+    assert inttree.delete(1, inttree.insert(1, 2, None)) is None

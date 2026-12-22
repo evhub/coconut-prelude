@@ -1,0 +1,46 @@
+"""
+Data.Graph.Inductive.Query.MST: minimum spanning trees, by Prim's algorithm,
+of graphs whose edges all go both ways.
+"""
+
+import typing as T
+
+from prelude.Data.Graph.Inductive.Graph import Gr, Path, matchAny, node_
+from prelude.Data.Graph.Inductive.Internal.Heap import unit
+from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree, getLPathNodes  # NOQA (re-exported)
+from prelude.Data.Graph.Inductive.Query.SP import _best_first, _labeled_path
+
+
+def msTreeAt[B](v: int, g: Gr[T.Any, B]) -> LRTree[B] =
+    """
+    msTreeAt :: (Graph gr, Real b) => Node -> gr a b -> LRTree b
+    -- the paths from each node back to v in the tree with the least total
+    --  length, where each node is labeled with that of the edge to it
+    """
+    [_labeled_path(p) for p in _best_first((_, l) => l, unit(0, ((v, 0), None)), g)]
+
+
+def msTree[B](g: Gr[T.Any, B]) -> LRTree[B] =
+    """
+    msTree :: (Graph gr, Real b) => gr a b -> LRTree b
+    """
+    msTreeAt(node_(matchAny(g)[0]), g)
+
+
+def msPath(tree: LRTree[T.Any], v: int, w: int) -> Path =
+    """
+    msPath :: LRTree b -> Node -> Node -> Path
+    -- the path between two nodes in a tree, or [] if they aren't both in it
+    """
+    p[shared:][::-1] + q[shared - 1 :] if shared else [] where:
+        p = getLPathNodes(v, tree)
+        q = getLPathNodes(w, tree)
+        shared = sum(1 for _ in takewhile((def ((x, y)) => x == y), zip(p, q)))
+
+
+__all__ = [
+    "LRTree",
+    "msTreeAt",
+    "msTree",
+    "msPath",
+]

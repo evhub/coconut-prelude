@@ -65,10 +65,11 @@ prelude-source/
 │   ├── masking.coco         # asynchronous exceptions: masking, throwTo, interruptible waits, deadlock detection
 │   ├── ioerror.coco         # IOErrorType and GHC's IOError fields on OSErrors
 │   ├── do_notation.coco     # do notation from async functions (or generators), and among
+│   ├── inttree.coco         # persistent maps from ints, for structures that change one entry at a time
 │   ├── newtype.coco         # Wrapper/Newtype base classes for single-field wrappers
 │   └── operators.coco       # custom operator definitions
 ├── Data/                    # Data.List (package, with NonEmpty, Split, and Extra), Text and ByteString (packages, with builders on base/builder.coco), Binary (+ Get, Put), Time (package), Maybe, Either,
-│                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable; Unboxed, Strict, Storable, and Generic re-export it), Tree, Array (+ MArray, ST, IO, Unboxed), Graph,
+│                            #   Monoid, Map, Set, HashMap, HashSet, Sequence, Vector (+ Mutable; Unboxed, Strict, Storable, and Generic re-export it), Tree, Array (+ MArray, ST, IO, Unboxed), Graph (+ Inductive, a package: fgl's graphs, on base/inttree's persistent maps),
 │                            #   Algorithm.Diff, Semiring/Star/Euclidean/Field/Ring (semirings), Functor.Foldable (recursion schemes), Functor.Classes, Functor/Foldable/Traversable.WithIndex, Tagged, These, Semialign/Align/Crosswalk, Aeson (JSON; a package, with Types, Key, KeyMap, Text, TH), Csv (cassava; + Streaming, Builder), Heap, OrdPSQ (psqueues), MultiSet/IntMultiSet, Bimap, Scientific, CaseInsensitive, Attoparsec (a package; Internal holds the parsers and their interpreter, which Text and ByteString share), Either.Validation, Conduit (a package; + Combinators, List, Lift, Attoparsec, Binary, Text, Zlib, Process, Foldl), Acquire, Typeable, Dynamic, Coerce, Char, …
 ├── Control/                 # Control.Monad (+ State, Reader, Writer, Cont, Except, Accum, Combinators and Permutations (parser-combinators), Extra, Fix, Free, Logic, Loops, Morph, Par, STM, Trans.*, IO.Class, ST), Lens (a package; optics are functions from profunctor to profunctor, built on Lens/Internal's `plain`/`withIndices`, plus a Lens module beside each type: Data.Aeson.Lens, …), Comonad (+ Env, Store, Traced, Cofree, Trans.*),
 │                            #   Applicative, Exception, Arrow, Category, Concurrent (+ STM, Async, QSem), Parallel.Strategies, DeepSeq, Foldl, Selective (+ Free)

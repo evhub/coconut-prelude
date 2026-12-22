@@ -1,0 +1,108 @@
+"""
+Data.Graph.Inductive: inductive graphs, from Haskell's fgl package, with the
+algorithms on them.
+
+    from prelude.Data.Graph.Inductive import Gr, mkGraph, sp, topsort
+
+    roads = mkGraph([(1, "Oslo"), (2, "Rome"), (3, "Lima")], [(1, 2, 5), (2, 3, 4), (1, 3, 20)])
+    sp(1, 3, roads) == Just([1, 2, 3])
+    topsort(roads) == [1, 2, 3]
+
+See prelude.Data.Graph.Inductive.Graph for the operations on graphs,
+.Basic for more of them (which this module doesn't have, as in Haskell),
+.Query for the algorithms, .NodeMap for making graphs from the labels of their
+nodes, and .Example for some graphs to try. The graphs in a monad, which
+Haskell has for its mutable arrays, are left out.
+"""
+
+import prelude.Data.Graph.Inductive.Graph as _Graph
+import prelude.Data.Graph.Inductive.Query as _Query
+from prelude.Data.Graph.Inductive.Graph import *  # type: ignore  # NOQA (re-exported)
+# (all but the NodeMap type, whose name is that of its module)
+from prelude.Data.Graph.Inductive.NodeMap import (
+    NodeMapM,
+    new,
+    fromGraph,
+    memberNode,
+    lookupNode,
+    mkLookupNode,
+    mkNode,
+    mkNode_,
+    mkNodes,
+    mkNodes_,
+    mkEdge,
+    mkEdges,
+    insMapLookupNode,
+    insMapNode,
+    insMapNode_,
+    insMapNodes,
+    insMapNodes_,
+    insMapEdge,
+    insMapEdges,
+    delMapNode,
+    delMapNodes,
+    delMapEdge,
+    delMapEdges,
+    mkMapGraph,
+    run,
+    run_,
+    mkNodeM,
+    mkNodesM,
+    mkEdgeM,
+    mkEdgesM,
+    insMapNodeM,
+    insMapNodesM,
+    insMapEdgeM,
+    insMapEdgesM,
+    delMapNodeM,
+    delMapNodesM,
+    delMapEdgeM,
+    delMapEdgesM,
+)  # NOQA (re-exported)
+from prelude.Data.Graph.Inductive.PatriciaTree import UGr  # NOQA (re-exported)
+from prelude.Data.Graph.Inductive.Query import *  # type: ignore  # NOQA (re-exported)
+
+
+__all__ = [
+    "UGr",
+    "NodeMapM",
+    "new",
+    "fromGraph",
+    "memberNode",
+    "lookupNode",
+    "mkLookupNode",
+    "mkNode",
+    "mkNode_",
+    "mkNodes",
+    "mkNodes_",
+    "mkEdge",
+    "mkEdges",
+    "insMapLookupNode",
+    "insMapNode",
+    "insMapNode_",
+    "insMapNodes",
+    "insMapNodes_",
+    "insMapEdge",
+    "insMapEdges",
+    "delMapNode",
+    "delMapNodes",
+    "delMapEdge",
+    "delMapEdges",
+    "mkMapGraph",
+    "run",
+    "run_",
+    "mkNodeM",
+    "mkNodesM",
+    "mkEdgeM",
+    "mkEdgesM",
+    "insMapNodeM",
+    "insMapNodesM",
+    "insMapEdgeM",
+    "insMapEdgesM",
+    "delMapNodeM",
+    "delMapNodesM",
+    "delMapEdgeM",
+    "delMapEdgesM",
+]
+__all__.extend(_Graph.__all__)  # NOQA (re-exported; pyright reads this form)
+__all__.extend(_Query.__all__)  # NOQA (re-exported; pyright reads this form)

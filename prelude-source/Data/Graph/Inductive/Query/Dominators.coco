@@ -1,0 +1,69 @@
+"""
+Data.Graph.Inductive.Query.Dominators: the nodes that every path from a root
+to some node goes through.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Data.Graph.Inductive.Graph import Gr, pre
+from prelude.Data.Graph.Inductive.Query.DFS import dff
+from prelude.Data.Tree import \flatten, preorder
+
+
+def _immediate(g: Gr[T.Any, T.Any], root: int) -> (T.List[int]; T.List[int]):
+    """
+    The nodes that root leads to, in depth-first order, and the index of each
+    one's immediate dominator (its own for the root), by the algorithm of
+    Cooper, Harvey, and Kennedy.
+    """
+    if root not in g:
+        return error("Dominators.idomWork: root not in graph")
+    [tree] = dff([root], g)
+    vs = flatten(tree)
+    number = {v: n for n, v in enumerate(vs)}
+    parents = {number[t.rootLabel]: number[v.rootLabel] for v in preorder(tree) for t in v.subForest}
+    preds = [[number[w] for w in pre(g, v) if w in number] for v in vs]
+    # a dominator has a lower number than what it dominates
+    refine = doms => [0] + [reduce(_common$(doms), ps) for ps in preds[1:]]
+    return (vs, _fixed_point(refine, [0] + [parents[n] for n in range(1, len(vs))]))
+
+
+def _common(doms: T.List[int], a: int, b: int) -> int =
+    """The nearest dominator of both a and b."""
+    a if a == b else _common(doms, a, doms[b]) if a < b else _common(doms, doms[a], b)
+
+
+def _fixed_point[A](func: A -> A, x: A) -> A:
+    y = func(x)
+    return x if y == x else _fixed_point(func, y)
+
+
+def iDom(g: Gr[T.Any, T.Any], root: int) -> T.List[(int; int)] =
+    """
+    iDom :: Graph gr => gr a b -> Node -> [(Node, Node)]
+    -- the immediate dominator (the nearest one, other than itself) of each
+    --  node that root leads to, except for root, which has none
+    """
+    [(v, vs[d]) for v, d in zip(vs[1:], doms[1:])] where:
+        vs, doms = _immediate(g, root)
+
+
+def dom(g: Gr[T.Any, T.Any], root: int) -> T.List[(int; T.List[int])] =
+    """
+    dom :: Graph gr => gr a b -> Node -> [(Node, [Node])]
+    -- all the dominators of each node that root leads to, from itself to root
+    """
+    [(v, [vs[i] for i in _to_root(doms, n)]) for n, v in enumerate(vs)] where:
+        vs, doms = _immediate(g, root)
+
+
+def _to_root(doms: T.List[int], n: int) -> T.List[int] =
+    # (the root is the only one that's its own dominator)
+    [*takewhile((.>0), iterate(doms[], n)), 0]
+
+
+__all__ = [
+    "iDom",
+    "dom",
+]

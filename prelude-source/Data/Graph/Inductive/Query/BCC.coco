@@ -1,0 +1,40 @@
+"""
+Data.Graph.Inductive.Query.BCC: biconnected components, which stay connected
+without any one of their nodes.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Nothing, error
+from prelude.Data.Graph.Inductive.Graph import Gr, _context_in, \match, insert, subgraph
+from prelude.Data.Graph.Inductive.Query.ArtPoint import ap
+from prelude.Data.Graph.Inductive.Query.DFS import components
+
+
+def bcc[A, B](g: Gr[A, B]) -> T.List[Gr[A, B]] =
+    """
+    bcc :: DynGraph gr => gr a b -> [gr a b]
+    -- of a connected graph whose edges all go both ways, by splitting it at
+    --  each of its articulation points, which will be in several of them
+    """
+    reduce(_split_at, ap(g), [g])
+
+
+def _split_at[A, B](gs: T.List[Gr[A, B]], v: int) -> T.List[Gr[A, B]] =
+    """Split the graph that has the node v, putting v back into each of its parts."""
+    [*parts, *gs[:i], *gs[i + 1 :]] where:
+        i = next(i for i, g in enumerate(gs) if v in g)
+        parts = _parts(v, gs[i])
+
+
+def _parts[A, B](v: int, g: Gr[A, B]) -> T.List[Gr[A, B]]:
+    match match(v, g):
+        case (Just(c), rest):
+            return [insert(_context_in(c, part), part) for part in (subgraph(vs, rest) for vs in components(rest))]
+        case (Nothing(), _):
+            return error("bcc: invalid node")
+
+
+__all__ = [
+    "bcc",
+]

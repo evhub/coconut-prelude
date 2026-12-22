@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c84f6a3
+# __coconut_hash__ = 0x86b0852d
 
 # Compiled with Coconut version 3.4.0-post_dev14
 # This file was compiled from ../../../../prelude-source/Control/Monad/Catch/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -1884,7 +1884,7 @@ def finally_(m: T.Any, finalizer: T.Any) -> T.Any:  #407 (line in Coconut source
     """
     finally :: MonadMask m => m a -> m b -> m a
     """  #410 (line in Coconut source)
-    return _coconut_tail_call_of(bracket_)(pure(()), finalizer, m)  #411 (line in Coconut source)
+    return _coconut_tail_call_of(bracket_)(pure(()), finalizer, m if (defines)(m, "__bind__") else noInstance("MonadMask", m))  #411 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(finally_)  #407 (line in Coconut source)

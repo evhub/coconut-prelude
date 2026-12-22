@@ -1,0 +1,301 @@
+"""
+Data.Graph.Inductive.Query.DFS: depth-first search and what it's used for.
+
+The names of the searches are made of what they follow (nothing for edges, u
+for edges in either direction, r for edges backwards, x for what a function
+says), df, what they give (s for a list and f for a forest), With if they take
+a function that makes the results from the contexts, and _ (' in Haskell) if
+they go through the whole graph rather than starting from some nodes.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Data.Graph.Inductive.Basic import postorderF, preorderF
+from prelude.Data.Graph.Inductive.Graph import Context, Gr, edges, lab_, mkGraph, neighbors_, node_, nodes, pre_, suc_
+from prelude.Data.Graph.Inductive.Internal.Thread import depthFirst
+from prelude.Data.Tree import Node, \flatten
+
+
+#: type CFun a b c = Context a b -> c
+type CFun[A, B, C] = Context[A, B] -> C
+type _Graph = Gr[T.Any, T.Any]
+
+
+# The most general searches:
+
+
+def _trees[C](results: Maybe[Node[C]][]) -> T.List[Node[C]] = [r.x for r in results if r `isinstance` Just]
+
+
+def xdffWith[A, B, C](
+    direction: CFun[A, B, T.List[int]], func: CFun[A, B, C], vs: int$[], g: Gr[A, B]
+) -> T.List[Node[C]] =
+    """
+    xdffWith :: Graph gr => CFun a b [Node] -> CFun a b c -> [Node] -> gr a b -> [Tree c]
+    -- a forest of the results of func for vs and the nodes they lead to,
+    --  where direction gives the nodes to go to from each one. The contexts
+    --  only have edges to nodes that haven't been visited yet
+    """
+    depthFirst(direction, (c, ts) => Node(func(c), ts), _trees, vs, g)
+
+
+def xdfsWith[A, B, C](
+    direction: CFun[A, B, T.List[int]], func: CFun[A, B, C], vs: int$[], g: Gr[A, B]
+) -> T.List[C] =
+    """
+    xdfsWith :: Graph gr => CFun a b [Node] -> CFun a b c -> [Node] -> gr a b -> [c]
+    xdfsWith d f vs = preorderF . xdffWith d f vs
+    """
+    preorderF(xdffWith(direction, func, vs, g))
+
+
+# Following edges:
+
+
+def dfsWith[A, B, C](func: CFun[A, B, C], vs: int$[], g: Gr[A, B]) -> T.List[C] =
+    """
+    dfsWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [c]
+    """
+    xdfsWith(suc_, func, vs, g)
+
+
+def dfsWith_[A, B, C](func: CFun[A, B, C], g: Gr[A, B]) -> T.List[C] =
+    """
+    dfsWith' :: Graph gr => CFun a b c -> gr a b -> [c]
+    """
+    dfsWith(func, nodes(g), g)
+
+
+def dfs(vs: int$[], g: _Graph) -> T.List[int] =
+    """
+    dfs :: Graph gr => [Node] -> gr a b -> [Node]
+    -- the nodes that vs lead to, in the order that they're visited
+    """
+    dfsWith(node_, vs, g)
+
+
+def dfs_(g: _Graph) -> T.List[int] =
+    """
+    dfs' :: Graph gr => gr a b -> [Node]
+    """
+    dfsWith_(node_, g)
+
+
+def dffWith[A, B, C](func: CFun[A, B, C], vs: int$[], g: Gr[A, B]) -> T.List[Node[C]] =
+    """
+    dffWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [Tree c]
+    """
+    xdffWith(suc_, func, vs, g)
+
+
+def dffWith_[A, B, C](func: CFun[A, B, C], g: Gr[A, B]) -> T.List[Node[C]] =
+    """
+    dffWith' :: Graph gr => CFun a b c -> gr a b -> [Tree c]
+    """
+    dffWith(func, nodes(g), g)
+
+
+def dff(vs: int$[], g: _Graph) -> T.List[Node[int]] =
+    """
+    dff :: Graph gr => [Node] -> gr a b -> [Tree Node]
+    """
+    dffWith(node_, vs, g)
+
+
+def dff_(g: _Graph) -> T.List[Node[int]] =
+    """
+    dff' :: Graph gr => gr a b -> [Tree Node]
+    """
+    dffWith_(node_, g)
+
+
+# Following edges in either direction:
+
+
+def udfs(vs: int$[], g: _Graph) -> T.List[int] =
+    """
+    udfs :: Graph gr => [Node] -> gr a b -> [Node]
+    """
+    xdfsWith(neighbors_, node_, vs, g)
+
+
+def udfs_(g: _Graph) -> T.List[int] =
+    """
+    udfs' :: Graph gr => gr a b -> [Node]
+    """
+    udfs(nodes(g), g)
+
+
+def udffWith[A, B, C](func: CFun[A, B, C], vs: int$[], g: Gr[A, B]) -> T.List[Node[C]] =
+    """
+    udffWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [Tree c]
+    """
+    xdffWith(neighbors_, func, vs, g)
+
+
+def udffWith_[A, B, C](func: CFun[A, B, C], g: Gr[A, B]) -> T.List[Node[C]] =
+    """
+    udffWith' :: Graph gr => CFun a b c -> gr a b -> [Tree c]
+    """
+    udffWith(func, nodes(g), g)
+
+
+def udff(vs: int$[], g: _Graph) -> T.List[Node[int]] =
+    """
+    udff :: Graph gr => [Node] -> gr a b -> [Tree Node]
+    """
+    udffWith(node_, vs, g)
+
+
+def udff_(g: _Graph) -> T.List[Node[int]] =
+    """
+    udff' :: Graph gr => gr a b -> [Tree Node]
+    """
+    udffWith_(node_, g)
+
+
+# Following edges backwards:
+
+
+def rdfs(vs: int$[], g: _Graph) -> T.List[int] =
+    """
+    rdfs :: Graph gr => [Node] -> gr a b -> [Node]
+    """
+    xdfsWith(pre_, node_, vs, g)
+
+
+def rdfs_(g: _Graph) -> T.List[int] =
+    """
+    rdfs' :: Graph gr => gr a b -> [Node]
+    """
+    rdfs(nodes(g), g)
+
+
+def rdffWith[A, B, C](func: CFun[A, B, C], vs: int$[], g: Gr[A, B]) -> T.List[Node[C]] =
+    """
+    rdffWith :: Graph gr => CFun a b c -> [Node] -> gr a b -> [Tree c]
+    """
+    xdffWith(pre_, func, vs, g)
+
+
+def rdffWith_[A, B, C](func: CFun[A, B, C], g: Gr[A, B]) -> T.List[Node[C]] =
+    """
+    rdffWith' :: Graph gr => CFun a b c -> gr a b -> [Tree c]
+    """
+    rdffWith(func, nodes(g), g)
+
+
+def rdff(vs: int$[], g: _Graph) -> T.List[Node[int]] =
+    """
+    rdff :: Graph gr => [Node] -> gr a b -> [Tree Node]
+    """
+    rdffWith(node_, vs, g)
+
+
+def rdff_(g: _Graph) -> T.List[Node[int]] =
+    """
+    rdff' :: Graph gr => gr a b -> [Tree Node]
+    """
+    rdffWith_(node_, g)
+
+
+# Applications:
+
+
+def topsort(g: _Graph) -> T.List[int] =
+    """
+    topsort :: Graph gr => gr a b -> [Node]
+    -- every node comes before those it has edges to (if there are no cycles)
+    """
+    postorderF(dff_(g))[::-1]
+
+
+def topsort_[A](g: Gr[A, T.Any]) -> T.List[A] =
+    """
+    topsort' :: Graph gr => gr a b -> [a]
+    -- the labels of topsort's nodes
+    """
+    postorderF(dffWith_(lab_, g))[::-1]
+
+
+def scc(g: _Graph) -> T.List[T.List[int]] =
+    """
+    scc :: Graph gr => gr a b -> [[Node]]
+    -- the strongly connected components, whose nodes all lead to each other
+    """
+    [flatten(tree) for tree in rdff(topsort(g), g)]
+
+
+def reachable(v: int, g: _Graph) -> T.List[int] =
+    """
+    reachable :: Graph gr => Node -> gr a b -> [Node]
+    """
+    dfs([v], g)
+
+
+def components(g: _Graph) -> T.List[T.List[int]] =
+    """
+    components :: Graph gr => gr a b -> [[Node]]
+    -- the parts of the graph with no edges between them
+    """
+    [flatten(tree) for tree in udff_(g)]
+
+
+def noComponents(g: _Graph) -> int =
+    """
+    noComponents :: Graph gr => gr a b -> Int
+    """
+    len(udff_(g))
+
+
+def isConnected(g: _Graph) -> bool =
+    """
+    isConnected :: Graph gr => gr a b -> Bool
+    """
+    noComponents(g) == 1
+
+
+def condensation(g: _Graph) -> Gr[T.List[int], Unit] =
+    """
+    condensation :: Graph gr => gr a b -> gr [Node] ()
+    -- the graph of the strongly connected components, numbered from 1
+    """
+    mkGraph(vs, [(c, d, ()) for c, d in dict.fromkeys((number[v], number[w]) for v, w in edges(g)) if c != d]) where:
+        vs = enumerate(scc(g), 1) |> list
+        number = {v: n for n, component in vs for v in component}
+
+
+__all__ = [
+    "CFun",
+    "xdffWith",
+    "xdfsWith",
+    "dfsWith",
+    "dfsWith_",
+    "dfs",
+    "dfs_",
+    "dffWith",
+    "dffWith_",
+    "dff",
+    "dff_",
+    "udfs",
+    "udfs_",
+    "udffWith",
+    "udffWith_",
+    "udff",
+    "udff_",
+    "rdfs",
+    "rdfs_",
+    "rdffWith",
+    "rdffWith_",
+    "rdff",
+    "rdff_",
+    "topsort",
+    "topsort_",
+    "scc",
+    "reachable",
+    "components",
+    "noComponents",
+    "isConnected",
+    "condensation",
+]

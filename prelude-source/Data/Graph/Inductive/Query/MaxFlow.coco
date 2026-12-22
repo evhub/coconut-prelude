@@ -1,0 +1,100 @@
+"""
+Data.Graph.Inductive.Query.MaxFlow: the largest flow from one node to another
+through edges labeled with capacities, by the algorithm of Edmonds and Karp:
+as long as there's a path with capacity left, use up what the shortest has.
+"""
+
+import typing as T
+
+from prelude.Data.Graph.Inductive.Basic import elfilter
+from prelude.Data.Graph.Inductive.Graph import Gr, LEdge, Edge, Path, edges, emap, insEdges, out
+from prelude.Data.Graph.Inductive.PatriciaTree import _change_edge
+from prelude.Data.Graph.Inductive.Query.BFS import _lesp
+
+
+#: an edge's capacity, its flow, and how much more could go through it
+type Flow[B] = (B; B; B)
+
+
+def getRevEdges(es: Edge$[]) -> T.List[LEdge[int]] =
+    """
+    getRevEdges :: Num b => [Edge] -> [LEdge b]
+    -- edges with no capacity in the other direction of those that only go in
+    --  one, through which a flow can be taken back
+    """
+    [(w, v, 0) for v, w in there if (w, v) not in there] where:
+        there = dict.fromkeys(es)
+
+
+def augmentGraph[A](g: Gr[A, T.Any]) -> Gr[A, Flow[T.Any]] =
+    """
+    augmentGraph :: (DynGraph gr, Num b) => gr a b -> gr a (b, b, b)
+    """
+    emap(c => (c, 0, c), insEdges(getRevEdges(edges(g)), g))
+
+
+def updateFlow[A, B](path: Path, amount: B, g: Gr[A, Flow[B]]) -> Gr[A, Flow[B]] =
+    """
+    updateFlow :: (DynGraph gr, Num b) => Path -> b -> gr a (b, b, b) -> gr a (b, b, b)
+    -- sends more along a path
+    """
+    reduce((h, vw) => _send(amount, h, *vw), zip(path, path[1:]), g)
+
+
+def _send(amount: T.Any, g: Gr[T.Any, Flow[T.Any]], v: int, w: int) -> Gr[T.Any, Flow[T.Any]] =
+    # (there might be several edges from v to w, but one of them has enough left)
+    (
+        g
+        |> _change_edge$(v, w, l => l[2] >= amount, _add$(amount))
+        |> _change_edge$(w, v, const(True), _add$(-amount))
+    )
+
+
+def _add(amount: T.Any, label: Flow[T.Any]) -> Flow[T.Any] =
+    (capacity, flow + amount, left - amount) where:
+        capacity, flow, left = label
+
+
+def mfmg[A](g: Gr[A, Flow[T.Any]], s: int, t: int) -> Gr[A, Flow[T.Any]]:
+    """
+    mfmg :: (DynGraph gr, Num b, Ord b) => gr a (b, b, b) -> Node -> Node -> gr a (b, b, b)
+    -- increases the flow as much as it can be
+    """
+    path = _lesp(s, t, g, e => e[2][2] != 0).unLPath
+    # (the label of the first node isn't one of an edge)
+    return mfmg(updateFlow([v for v, _ in path], min(l[2] for _, l in path[1:]), g), s, t) if len(path) > 1 else g
+
+
+def mf[A, B](g: Gr[A, B], s: int, t: int) -> Gr[A, Flow[B]] =
+    """
+    mf :: (DynGraph gr, Num b, Ord b) => gr a b -> Node -> Node -> gr a (b, b, b)
+    """
+    mfmg(augmentGraph(g), s, t)
+
+
+def maxFlowgraph[A, B](g: Gr[A, B], s: int, t: int) -> Gr[A, (B; B)] =
+    """
+    maxFlowgraph :: (DynGraph gr, Num b, Ord b) => gr a b -> Node -> Node -> gr a (b, b)
+    -- the edges labeled with their flows and capacities
+    """
+    emap((def ((capacity, flow, _)) => (flow, capacity)), elfilter(l => l[0] != 0, mf(g, s, t)))
+
+
+def maxFlow(g: Gr[T.Any, T.Any], s: int, t: int) -> T.Any =
+    """
+    maxFlow :: (DynGraph gr, Num b, Ord b) => gr a b -> Node -> Node -> b
+    -- how much can flow from s to t
+    """
+    sum(flow for _, _, (flow, _) in out(maxFlowgraph(g, s, t), s))
+
+
+__all__ = [
+    "Flow",
+    "getRevEdges",
+    "augmentGraph",
+    "updateFlow",
+    "mfmg",
+    "mf",
+    "maxFlowgraph",
+    "maxFlow",
+]

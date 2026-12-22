@@ -219,7 +219,9 @@ def catch[A, B](action: IO[A], handler: T.Any -> IO[B]) -> IO[A | B] =
     -- catches the exception type that handler's parameter is annotated with
     --  (any Exception if it isn't)
     """
-    IO(() => _attempt(action).handle(_handled_type(handler), handler ..> unIO).unwrap())
+    # (checked now, since the action of await m `catch` f, which is (await m) `catch` f, isn't one)
+    io = asIO(action)
+    IO(() => _attempt(io).handle(_handled_type(handler), handler ..> unIO).unwrap())
 
 
 data Handler[A](handler: T.Any -> IO[A]):
@@ -236,7 +238,8 @@ def catches[A, B](action: IO[A], handlers: Handler[B]$[]) -> IO[A | B] =
     -- handles an exception with the first handler that catches its type
     """
     hs = tuple(handlers)
-    IO(() => _attempt(action).handle(BaseException, e => _first_handler(hs, e)).unwrap())
+    io = asIO(action)
+    IO(() => _attempt(io).handle(BaseException, e => _first_handler(hs, e)).unwrap())
 
 
 def _first_handler(handlers: T.Tuple[Handler, ...], exc: BaseException) -> T.Any:
@@ -341,7 +344,8 @@ def finally_[A](action: IO[A], finalizer: IO[T.Any]) -> IO[A] =
     """
     finally :: IO a -> IO b -> IO a
     """
-    mask(restore => onException(restore(action), finalizer) `bind` (result => finalizer `seqM` pure(result)))
+    io = asIO(action)
+    mask(restore => onException(restore(io), finalizer) `bind` (result => finalizer `seqM` pure(result)))
 
 
 def onException[A](action: IO[A], handler: IO[T.Any]) -> IO[A]:
@@ -349,10 +353,11 @@ def onException[A](action: IO[A], handler: IO[T.Any]) -> IO[A]:
     onException :: IO a -> IO b -> IO a
     -- runs handler and re-raises if action raises an exception
     """
+    io = asIO(action)
 
     def run() -> T.Any:
         try:
-            return unIO(action)
+            return unIO(io)
         except BaseException:
             unIO(handler)
             raise

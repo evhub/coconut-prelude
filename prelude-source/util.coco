@@ -176,6 +176,25 @@ def _derive_read(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
     )
 
 
+class _SmartConstructor:
+    """A function that read takes for the constructor of a type that's shown as a call of it."""
+
+    def __init__(self, func: (...) -> T.Any, arity: int) -> None:
+        self.func = func  # NOQA (setting the fields of a new object)
+        self._fields = (None,) * arity  # NOQA (setting the fields of a new object)
+        self.__name__ = func.__name__  # NOQA (setting the fields of a new object)
+
+    def __call__(self, *args: T.Any) -> T.Any = self.func(*args)
+
+
+def readable_function(func: (...) -> T.Any, arity: int) -> None:
+    """
+    Make read understand calls of a function, for types that are shown as one
+    rather than as their constructor (as an fgl graph is, as mkGraph ...).
+    """
+    _derive_read(None, (_SmartConstructor(func, arity),))
+
+
 def _derive_nothing(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
     pass
 
@@ -290,8 +309,11 @@ def type_parts(tp: T.Any) -> (T.Any; T.Tuple[T.Any, ...]) =
     """
     The origin and arguments of a type, resolving type aliases:
     type_parts(T.List[int]) == (list, (int,)) and type_parts(int) == (int, ()).
+    The origin of a union is T.Union, even if it's written as int | str.
     """
-    unalias(tp) |> u => (T.get_origin(u) or u, T.get_args(u))
+    (T.Union if getattr(origin, "__name__", None) == "UnionType" else origin or u, T.get_args(u)) where:
+        u = unalias(tp)
+        origin = T.get_origin(u)
 
 
 case def _substitute:
@@ -325,6 +347,7 @@ __all__ = [
     "curried",
     "uncurried",
     "readable_constructors",
+    "readable_function",
     "readable_infix_constructors",
     "deriving",
     "derivingOrd",

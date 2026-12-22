@@ -1,0 +1,46 @@
+"""
+Data.Graph.Inductive.Query.TransClos: transitive closures, where nodes have
+edges to all those that they lead to.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Data.Graph.Inductive.Graph import Edge, Gr, edges, labNodes, mkGraph, nodes, suc
+from prelude.Data.Graph.Inductive.Query.BFS import bfsn
+
+
+def _with_edges[A](g: Gr[A, T.Any], es: T.List[Edge]) -> Gr[A, Unit] = mkGraph(
+    labNodes(g), [(v, w, ()) for v, w in es]
+)
+
+
+def tc[A](g: Gr[A, T.Any]) -> Gr[A, Unit] =
+    """
+    tc :: DynGraph gr => gr a b -> gr a ()
+    -- the transitive closure
+    """
+    _with_edges(g, [(v, w) for v in nodes(g) for w in bfsn(suc(g, v), g)])
+
+
+def trc[A](g: Gr[A, T.Any]) -> Gr[A, Unit] =
+    """
+    trc :: DynGraph gr => gr a b -> gr a ()
+    -- the reflexive and transitive closure
+    """
+    _with_edges(g, [(v, w) for v in nodes(g) for w in bfsn([v], g)])
+
+
+def rc[A](g: Gr[A, T.Any]) -> Gr[A, Unit] =
+    """
+    rc :: DynGraph gr => gr a b -> gr a ()
+    -- the reflexive closure: the same edges, and one from each node to itself
+    """
+    _with_edges(g, [(v, v) for v in nodes(g)] + edges(g))
+
+
+__all__ = [
+    "tc",
+    "trc",
+    "rc",
+]

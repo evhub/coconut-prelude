@@ -1,0 +1,130 @@
+"""
+Data.Graph.Inductive.Internal.Heap: pairing heaps, from keys to values.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+
+
+union Heap[A, B]:
+    """
+    data Heap a b = Empty | Node a b [Heap a b]
+    -- the least key is at the top. The heaps under it are nested pairs
+    --  (heap, (heap, None)), so that merging two heaps takes constant time
+    """
+    data Empty()
+    data Node(key: A, val: B, heaps: T.Any)
+
+
+#: empty :: Heap a b
+empty: Heap[T.Any, T.Any] = Empty()
+
+
+def unit[A, B](key: A, val: B) -> Heap[A, B] =
+    """
+    unit :: a -> b -> Heap a b
+    """
+    Node(key, val, None)
+
+
+def insert[A, B](item: (A; B), heap: Heap[A, B]) -> Heap[A, B] =
+    """
+    insert :: Ord a => (a, b) -> Heap a b -> Heap a b
+    """
+    merge(unit(*item), heap)
+
+
+case def merge[A, B]:
+    """
+    merge :: Ord a => Heap a b -> Heap a b -> Heap a b
+    -- for equal keys, that of the second heap comes first
+    """
+    type(h: Heap[A, B], i: Heap[A, B]) -> Heap[A, B]
+    case(h, Empty()) = h
+    case(Empty(), i) = i
+    case(Node(k, x, hs), Node(j, _, _) as i if k < j) = Node(k, x, (i, hs))
+    case(h, Node(j, y, is_)) = Node(j, y, (h, is_))
+
+
+def mergeAll[A, B](heaps: Heap[A, B]$[]) -> Heap[A, B] =
+    """
+    mergeAll :: Ord a => [Heap a b] -> Heap a b
+    -- merges them in pairs, and then the results from the last to the first
+    """
+    reduce((rest, h) => merge(h, rest), pairs[::-1], empty) where:
+        hs = tuple(heaps)
+        pairs = [merge(h, i) for h, i in zip(hs[::2], hs[1::2])] + ([hs[-1]] if len(hs) % 2 else [])
+
+
+def isEmpty(heap: Heap[T.Any, T.Any]) -> bool =
+    """
+    isEmpty :: Heap a b -> Bool
+    """
+    heap `isinstance` Empty
+
+
+case def findMin[A, B]:
+    """
+    findMin :: Heap a b -> (a, b)
+    """
+    type(heap: Heap[A, B]) -> (A; B)
+    case(Empty()) = error("Heap.findMin: empty heap")
+    case(Node(k, x, _)) = (k, x)
+
+
+case def deleteMin[A, B]:
+    """
+    deleteMin :: Ord a => Heap a b -> Heap a b
+    """
+    type(heap: Heap[A, B]) -> Heap[A, B]
+    case(Empty()) = empty
+    case(Node(_, _, hs)) = mergeAll(unfold(ident, hs))
+
+
+def splitMin[A, B](heap: Heap[A, B]) -> (A; B; Heap[A, B]) =
+    """
+    splitMin :: Ord a => Heap a b -> (a, b, Heap a b)
+    """
+    (*findMin(heap), deleteMin(heap))
+
+
+def build[A, B](items: (A; B)[]) -> Heap[A, B] =
+    """
+    build :: Ord a => [(a, b)] -> Heap a b
+    """
+    reduce((heap, item) => insert(item, heap), items[::-1], empty)
+
+
+def toList[A, B](heap: Heap[A, B]) -> T.List[(A; B)] =
+    """
+    toList :: Ord a => Heap a b -> [(a, b)]
+    -- in order
+    """
+    unfold((h => None if isEmpty(h) else (findMin(h), deleteMin(h))), heap) |> list
+
+
+def heapsort[A](xs: A[]) -> T.List[A] =
+    """
+    heapsort :: Ord a => [a] -> [a]
+    """
+    [k for k, _ in toList(build([(x, x) for x in xs]))]
+
+
+__all__ = [
+    "Empty",
+    "Node",
+    "Heap",
+    "empty",
+    "unit",
+    "insert",
+    "merge",
+    "mergeAll",
+    "isEmpty",
+    "findMin",
+    "deleteMin",
+    "splitMin",
+    "build",
+    "toList",
+    "heapsort",
+]

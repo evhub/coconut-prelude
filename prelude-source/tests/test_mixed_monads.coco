@@ -15,6 +15,7 @@ from prelude import (
     mapM_,
     nothing,
     pure,
+    putStr,
     traverse,
     unIO,
     asTypeOf,
@@ -41,6 +42,8 @@ from prelude.Control.Monad.Writer import censor, listen, runWriter, tell
 from prelude.Data.Foldable import asum
 from prelude.Pipes import each, runEffect, operator >->
 from prelude.tests.helpers import raised
+import prelude.Control.Exception as E
+import prelude.Control.Monad.Catch as C
 import prelude.Pipes.Prelude as PP
 
 
@@ -356,3 +359,24 @@ def test_wrong_monads() -> None:
     assert raised(() => runWriter(tell(["a"]) *> liftIO(IO(() => None)))) `isinstance` TypeError
     assert raised(() => runState(modify((.+1)) *> tell(["a"]), 0)) `isinstance` TypeError
     assert raised(() => runReader(local((.+1), ask `bind` (_ => get)), 0)) `isinstance` TypeError
+
+
+def test_await_without_parentheses() -> None:
+    # await m `catch` f is (await m) `catch` f, whose result would otherwise be silently dropped
+    @do
+    async def forgot(then: T.Any) -> T.Any:
+        x: T.Any = await putStr("")
+        then(x)
+        return pure(1)
+
+    combinators: T.List[T.Any] = [
+        x => x `E.catch` (_ => pure(None)),
+        x => x `E.finally_` pure(None),
+        x => x `E.onException` pure(None),
+        x => x `C.finally_` pure(None),
+        x => x `C.onException` pure(None),
+    ]
+    errors = [raised(() => unIO(forgot(c))) for c in combinators]
+    assert [type(e) for e in errors] == [TypeError] * len(combinators), errors
+    assert "await (m `catch` f)" in str(errors[0])
+    assert raised(() => (.+1) <$> T.cast(T.Any, None)) `isinstance` TypeError

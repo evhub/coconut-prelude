@@ -1,0 +1,59 @@
+"""
+Data.Graph.Inductive.Internal.RootPath: trees as lists of the paths from each
+node to the root.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Graph.Inductive.Graph import LNode, LPath, Path
+
+
+#: a path from a node to the root for each node
+type RTree = T.List[Path]
+type LRTree[B] = T.List[LPath[B]]
+
+
+def _path_to[B](v: int, tree: LRTree[B]) -> T.List[LNode[B]] =
+    next((p.unLPath for p in tree if p.unLPath and p.unLPath[0][0] == v), [])
+
+
+def getPath(v: int, tree: RTree) -> Path =
+    """
+    getPath :: Node -> RTree -> Path
+    -- the path from the root to v, or [] if it isn't in the tree
+    """
+    next((p for p in tree if p[0] == v), [])[::-1]
+
+
+def getLPath[B](v: int, tree: LRTree[B]) -> LPath[B] =
+    """
+    getLPath :: Node -> LRTree a -> LPath a
+    """
+    LPath(_path_to(v, tree)[::-1])
+
+
+def getDistance[B](v: int, tree: LRTree[B]) -> Maybe[B] =
+    """
+    getDistance :: Node -> LRTree a -> Maybe a
+    -- the label of v, which is its distance in a tree of shortest paths
+    """
+    Just(path[0][1]) if path else nothing where:
+        path = _path_to(v, tree)
+
+
+def getLPathNodes(v: int, tree: LRTree[T.Any]) -> Path =
+    """
+    getLPathNodes :: Node -> LRTree a -> Path
+    """
+    [w for w, _ in getLPath(v, tree).unLPath]
+
+
+__all__ = [
+    "RTree",
+    "LRTree",
+    "getPath",
+    "getLPath",
+    "getDistance",
+    "getLPathNodes",
+]

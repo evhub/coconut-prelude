@@ -1,0 +1,93 @@
+"""
+Data.Graph.Inductive.Query.SP: shortest paths, for edges labeled with lengths
+that aren't negative.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Graph.Inductive.Graph import Gr, LPath, Path
+from prelude.Data.Graph.Inductive.Internal.Heap import Heap, isEmpty, mergeAll, splitMin, unit
+from prelude.Data.Graph.Inductive.Internal.RootPath import LRTree  # NOQA (re-exported)
+from prelude.Data.Graph.Inductive.Internal.Thread import unvisited
+
+
+def _nested(path: T.List[T.Any]) -> T.Any = reduce((rest, x) => (x, rest), reversed(path), None)
+
+
+def _labeled_path[B](p: T.Any) -> LPath[B] = LPath(unfold(ident, p) |> list)
+
+
+def _best_first(key: (T.Any, T.Any) -> T.Any, heap: Heap[T.Any, T.Any], g: Gr[T.Any, T.Any]) -> T.Any$[]:
+    """
+    Visit nodes in the order of a heap of paths to them, as nested pairs
+    (labeled node, rest), adding the paths that go on from each one, whose
+    keys are made from the label of the path so far and that of the edge.
+    """
+    visit = unvisited(g)
+
+    def step(h: Heap[T.Any, T.Any]) -> T.Any:
+        if isEmpty(h):
+            return None
+        _, p, rest = splitMin(h)
+        c = visit(p[0][0])
+        if c is None:
+            return step(rest)
+        extended = ((key(p[0][1], l), w) for l, w in c[3])
+        return (p, mergeAll([rest, *(unit(k, ((w, k), p)) for k, w in extended)]))
+
+    return unfold(step, heap)
+
+
+def dijkstra[B](heap: Heap[B, LPath[B]], g: Gr[T.Any, B]) -> LRTree[B] =
+    """
+    dijkstra :: (Graph gr, Real b) => Heap b (LPath b) -> gr a b -> LRTree b
+    -- the shortest paths from each node back to the start of one in the heap
+    """
+    [_labeled_path(p) for p in _best_first((+), _nest_paths(heap), g)]
+
+
+case def _nest_paths:
+    type(heap: Heap[T.Any, T.Any]) -> Heap[T.Any, T.Any]
+    case(h if isEmpty(h)) = h
+    case(h) =
+        k, p, rest = splitMin(h)
+        mergeAll([unit(k, _nested(p.unLPath)), _nest_paths(rest)])
+
+
+def _shortest[B](v: int, g: Gr[T.Any, B]) -> T.Any$[] = _best_first((+), unit(0, ((v, 0), None)), g)
+
+
+def spTree[B](v: int, g: Gr[T.Any, B]) -> LRTree[B] =
+    """
+    spTree :: (Graph gr, Real b) => Node -> gr a b -> LRTree b
+    -- the shortest paths from each node back to v, where each node is labeled
+    --  with its distance
+    """
+    [_labeled_path(p) for p in _shortest(v, g)]
+
+
+def spLength[B](s: int, t: int, g: Gr[T.Any, B]) -> Maybe[B] =
+    """
+    spLength :: (Graph gr, Real b) => Node -> Node -> gr a b -> Maybe b
+    -- the length of the shortest path from s to t, if there's one
+    """
+    next((Just(p[0][1]) for p in _shortest(s, g) if p[0][0] == t), nothing)
+
+
+def sp(s: int, t: int, g: Gr[T.Any, T.Any]) -> Maybe[Path] =
+    """
+    sp :: (Graph gr, Real b) => Node -> Node -> gr a b -> Maybe Path
+    -- the shortest path from s to t, if there's one
+    """
+    next((Just([v for v, _ in _labeled_path(p).unLPath][::-1]) for p in _shortest(s, g) if p[0][0] == t), nothing)
+
+
+__all__ = [
+    "LRTree",
+    "Heap",
+    "dijkstra",
+    "spTree",
+    "spLength",
+    "sp",
+]

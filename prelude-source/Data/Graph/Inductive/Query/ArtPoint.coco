@@ -1,0 +1,41 @@
+"""
+Data.Graph.Inductive.Query.ArtPoint: the nodes that a graph falls apart
+without.
+"""
+
+import typing as T
+
+from prelude.Data.Graph.Inductive.Graph import Gr, matchAny, node_, pre
+from prelude.Data.Graph.Inductive.Query.DFS import dff
+from prelude.Data.Tree import Node, \flatten, foldTree, preorder
+
+
+def ap(g: Gr[T.Any, T.Any]) -> T.List[int]:
+    """
+    ap :: Graph gr => gr a b -> [Node]
+    -- the articulation points of a connected graph whose edges all go both
+    --  ways. In a depth-first tree, they're the nodes with a child from which
+    --  nothing leads above them, and the root if it has several children
+    """
+    [tree] = dff([node_(matchAny(g)[0])], g)
+    number = {v: n for n, v in enumerate(flatten(tree))}
+    parent = {t.rootLabel: v.rootLabel for v in preorder(tree) for t in v.subForest}
+
+    def low(v: int, ts: T.List[Node[(int; int)]]) -> Node[(int; int)] =
+        """A node with the least number that it or those below it have an edge to."""
+        Node((v, min([number[v], *above, *(t.rootLabel[1] for t in ts)])), ts) where:
+            above = [number[w] for w in pre(g, v) if w in number and w != parent.get(v)]
+
+    def cuts(t: Node[(int; int)]) -> bool =
+        (
+            any(child.rootLabel[1] >= number[v] for child in t.subForest) if v in parent
+            else len(t.subForest) > 1
+        ) where:
+            v = t.rootLabel[0]
+
+    return [t.rootLabel[0] for t in preorder(foldTree(low, tree)) if cuts(t)]
+
+
+__all__ = [
+    "ap",
+]

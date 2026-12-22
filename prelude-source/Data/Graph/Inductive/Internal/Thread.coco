@@ -1,0 +1,105 @@
+"""
+Data.Graph.Inductive.Internal.Thread: traversals that match each node of a
+graph once.
+
+Written as in Haskell, a traversal threads the graph through its recursion,
+with each node it comes to taken out. These do the same with a set of the
+nodes that have been taken out, which is faster, and with their own stack of
+what's left to do, so they work on graphs of any depth.
+"""
+
+import typing as T
+
+from prelude.base import inttree
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Data.Graph.Inductive.PatriciaTree import Gr, Context
+
+
+type _Visit = int -> Context[T.Any, T.Any]?
+
+
+def unvisited(g: Gr[T.Any, T.Any]) -> _Visit:
+    """
+    A function that takes a node out of what's left of g, as match does,
+    returning its context, or None if it isn't there (or not any more).
+    """
+    gone: T.Set[int] = set()
+
+    def adj(edges: inttree.Tree, own: int?) -> T.List[(T.Any; int)] =
+        [(l, w) for w, ls in inttree.items(edges) if w not in gone or w == own for l in ls]
+
+    def visit(v: int) -> Context[T.Any, T.Any]?:
+        entry = None if v in gone else inttree.lookup(v, g.tree)
+        if entry is None:
+            return None
+        gone.add(v)  # NOQA (there's no persistent set to thread through the traversal instead)
+        return (adj(entry[0], None), v, entry[1], adj(entry[2], v))
+
+    return visit
+
+
+def _cons_to_list(xs: T.Any) -> T.List[T.Any] =
+    """The list of the items of nested pairs (last, (..., (first, None)))."""
+    list(unfold(ident, xs))[::-1]
+
+
+def depthFirst[A, B, C, D](
+    direction: Context[A, B] -> int$[],
+    finish: (Context[A, B], C) -> D,
+    level: Maybe[D][] -> C,
+    vs: int$[],
+    g: Gr[A, B],
+) -> C =
+    """
+    Visit vs and what they lead to, depth first: direction gives the nodes to
+    go to from a context, finish combines a context with the result for those,
+    and level combines the results for a list of nodes (Nothing for each that
+    was visited before).
+    """
+    _depth_first(unvisited(g), direction, finish, level, iter(vs), None, ())
+
+
+def _depth_first(
+    visit: _Visit, direction: T.Any, finish: T.Any, level: T.Any, todo: T.Iterator[int], done: T.Any, stack: T.Any
+) -> T.Any:
+    v = next(todo, None)
+    if v is None:
+        results = level(_cons_to_list(done))
+        if not stack:
+            return results
+        (c, siblings, before), outer = stack
+        return _depth_first(
+            visit, direction, finish, level, siblings, (Just(finish(c, results)), before), outer
+        )
+    context = visit(v)
+    return (
+        _depth_first(visit, direction, finish, level, todo, (nothing, done), stack) if context is None
+        else _depth_first(
+            visit, direction, finish, level, iter(direction(context)), None, ((context, todo, done), stack)
+        )
+    )
+
+
+def breadthFirst[A, B, S](
+    node: S -> int, following: (S, Context[A, B]) -> S$[], starts: S$[], g: Gr[A, B]
+) -> T.List[(S; Context[A, B])] =
+    """
+    Visit nodes in order of how far they are from the starting ones, where a
+    step (an S) is a way to get to a node: node gives the node it leads to,
+    and following the steps after it. The result has the first step to each
+    node, with its context.
+    """
+    iterate(
+        # (forced, since visiting has to happen in order)
+        layer => [(s, c) for step, before in layer for s in following(step, before) for c in to_list(visit(node(s)))],
+        [(s, c) for s in starts for c in to_list(visit(node(s)))],
+    ) |> takewhile$(bool) |> flatten |> list where:
+        visit = unvisited(g)
+        to_list = c => [] if c is None else [c]
+
+
+__all__ = [
+    "unvisited",
+    "depthFirst",
+    "breadthFirst",
+]

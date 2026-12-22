@@ -1,0 +1,143 @@
+"""
+Persistent maps from ints, for the data structures that need to change one
+entry of a map in much less time than it takes to copy it (which is what
+updating a frozendict does).
+
+A tree is a crit-bit tree, like the big-endian Patricia trees of Haskell's
+IntMap: None if it's empty, a leaf (key, value), or a branch (bit, zero, one)
+between the keys that have a 0 at that bit and those that have a 1, where bit
+is the highest one at which any of its keys differ. So it's at most as deep as
+the keys have bits, and the functions here can recurse.
+"""
+
+import typing as T
+
+
+Tree = T.Any
+
+#: the bit at which negative numbers differ from the rest, higher than any other
+_sign: int = 1 << 40
+
+
+def _highest_difference(a: int, b: int) -> int =
+    _sign if a ^ b < 0 else (a ^ b).bit_length() - 1
+
+
+def _closest(key: int, tree: Tree) -> (int; T.Any) =
+    """The leaf that key would be at, if it's in a nonempty tree."""
+    tree if len(tree) == 2 else _closest(key, tree[1 + (key >> tree[0] & 1)])
+
+
+def lookup(key: int, tree: Tree, default: T.Any = None) -> T.Any:
+    """The value of a key, or default."""
+    if tree is None:
+        return default
+    found, value = _closest(key, tree)
+    return value if found == key else default
+
+
+def _join(bit: int, key: int, new: Tree, old: Tree) -> Tree =
+    (bit, old, new) if key >> bit & 1 else (bit, new, old)
+
+
+def _put(key: int, leaf: Tree, bit: int, tree: Tree) -> Tree:
+    """Put a leaf where its key differs from the others in the tree from bit down (or is that of a leaf)."""
+    if len(tree) == 2:
+        return leaf if tree[0] == key else _join(bit, key, leaf, tree)
+    at, zero, one = tree
+    if at < bit:
+        return _join(bit, key, leaf, tree)
+    return (at, zero, _put(key, leaf, bit, one)) if key >> at & 1 else (at, _put(key, leaf, bit, zero), one)
+
+
+def insert(key: int, value: T.Any, tree: Tree) -> Tree =
+    """Give a key a value, in place of any that it has."""
+    (key, value) if tree is None else _put(
+        key, (key, value), _highest_difference(key, _closest(key, tree)[0]), tree
+    )
+
+
+def delete(key: int, tree: Tree) -> Tree:
+    """Remove a key, if it's there."""
+    if tree is None or len(tree) == 2:
+        return None if tree is not None and tree[0] == key else tree
+    bit, zero, one = tree
+    kept = delete(key, one if key >> bit & 1 else zero)
+    if kept is None:
+        return zero if key >> bit & 1 else one
+    return (bit, zero, kept) if key >> bit & 1 else (bit, kept, one)
+
+
+def adjust(key: int, func: T.Any -> T.Any, tree: Tree) -> Tree:
+    """Change the value of a key, if it's there."""
+    if tree is None:
+        return None
+    if len(tree) == 2:
+        return (key, func(tree[1])) if tree[0] == key else tree
+    bit, zero, one = tree
+    return (bit, zero, adjust(key, func, one)) if key >> bit & 1 else (bit, adjust(key, func, zero), one)
+
+
+def firstKey(tree: Tree) -> int =
+    """The least key of a nonempty tree."""
+    tree[0] if len(tree) == 2 else firstKey(tree[2 if tree[0] == _sign else 1])
+
+
+def items(tree: Tree) -> T.List[(int; T.Any)]:
+    """The keys and their values, in order."""
+    if tree is None:
+        return []
+    if len(tree) == 2:
+        return [tree]
+    bit, zero, one = tree
+    return items(one) + items(zero) if bit == _sign else items(zero) + items(one)
+
+
+def mapWithKey(func: (int, T.Any) -> T.Any, tree: Tree) -> Tree:
+    """Change every value."""
+    if tree is None:
+        return None
+    if len(tree) == 2:
+        return (tree[0], func(*tree))
+    bit, zero, one = tree
+    return (bit, mapWithKey(func, zero), mapWithKey(func, one))
+
+
+def _build(leaves: T.List[(int; T.Any)], start: int, end: int) -> Tree:
+    """The tree of leaves[start:end], sorted and with different keys."""
+    first, last = leaves[start][0], leaves[end - 1][0]
+    if first == last:
+        return leaves[start]
+    bit = _highest_difference(first, last)
+    middle = _split(leaves, bit, last >> bit & 1, start, end - 1)
+    halves = (_build(leaves, start, middle), _build(leaves, middle, end))
+    return (bit, *halves[::-1]) if bit == _sign else (bit, *halves)
+
+
+def _split(leaves: T.List[(int; T.Any)], bit: int, side: int, low: int, high: int) -> int:
+    """The index of the first leaf on the side of the last one, by binary search."""
+    if low == high:
+        return low
+    middle = (low + high) // 2
+    return (
+        _split(leaves, bit, side, low, middle) if leaves[middle][0] >> bit & 1 == side
+        else _split(leaves, bit, side, middle + 1, high)
+    )
+
+
+def fromDict(xs: T.Mapping[int, T.Any]) -> Tree =
+    """The tree with the same keys and values as a dict, in less time than inserting them."""
+    _build(sorted(xs.items(), key=.[0]), 0, len(xs)) if xs else None
+
+
+__all__ = [
+    "Tree",
+    "lookup",
+    "insert",
+    "delete",
+    "adjust",
+    "firstKey",
+    "items",
+    "mapWithKey",
+    "fromDict",
+]

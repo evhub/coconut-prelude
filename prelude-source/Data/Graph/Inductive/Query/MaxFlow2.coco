@@ -1,0 +1,73 @@
+"""
+Data.Graph.Inductive.Query.MaxFlow2: the largest flow through a network, whose
+edges are labeled with their capacities and flows.
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Data.Graph.Inductive.Graph import Context, Gr
+from prelude.Data.Graph.Inductive.Internal.Thread import breadthFirst
+from prelude.Data.Graph.Inductive.PatriciaTree import _change_edge
+
+
+#: type Network = Gr () (Double, Double)
+type Network = Gr[Unit, (float; float)]
+
+#: an edge on a path: the node it goes to, the one it's from, how much more
+#:  can go through it, and whether it's followed forwards, rather than by
+#:  taking back some of its flow
+type _Step = (int; int; float; bool)
+
+
+def _steps(c: Context[T.Any, T.Any]) -> T.List[T.Any] = [
+    *((w, c[1], capacity - flow, True) for (capacity, flow), w in c[3] if capacity > flow),
+    *((w, c[1], flow, False) for (_, flow), w in c[0] if flow > 0),
+]
+
+
+def _path_to(t: int, g: Network, s: int) -> T.List[_Step] =
+    """The steps of the shortest path with capacity left, from its end to its start, or [] if there's none."""
+    next((list(unfold(ident, p)) for p, _ in visited if p and p[0][0] == t), []) where:
+        visited = breadthFirst(
+            p => p[0][0] if p else s, (p, c) => ((step, p) for step in _steps(c)), [None], g
+        )
+
+
+def _send(amount: float, g: Network, step: _Step) -> Network:
+    w, v, _, forwards = step
+    return (
+        _change_edge(v, w, l => l[0] - l[1] >= amount, l => (l[0], l[1] + amount), g) if forwards
+        else _change_edge(w, v, l => l[1] >= amount, l => (l[0], l[1] - amount), g)
+    )
+
+
+def _flowing(g: Network, s: int, t: int, total: float) -> (Network; float):
+    path = _path_to(t, g, s)
+    if not path:
+        return (g, total)
+    amount = min(left for _, _, left, _ in path)
+    return _flowing(reduce(_send$(amount), path, g), s, t, total + amount)
+
+
+def ekSimple(g: Network, s: int, t: int) -> (Network; float) =
+    """
+    ekSimple :: Network -> Node -> Node -> (Network, Double)
+    -- the network with as much flowing from s to t as can be, and how much
+    --  was added to it, by the algorithm of Edmonds and Karp
+    """
+    _flowing(g, s, t, 0)
+
+
+#: ekFused, ekList :: Network -> Node -> Node -> (Network, Double)
+#: -- in fgl, these are different implementations of ekSimple
+ekFused = ekSimple
+ekList = ekSimple
+
+
+__all__ = [
+    "Network",
+    "ekSimple",
+    "ekFused",
+    "ekList",
+]
