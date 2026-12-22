@@ -1,0 +1,295 @@
+"""
+Hedgehog.Internal.Program: the interpreter that runs generators and
+properties, and finds how to shrink what they generated.
+
+Both are programs: a union of nodes that step evaluates with an explicit
+stack of frames, so that long do blocks don't overflow Python's stack. A
+program gives a Node (see Hedgehog.Internal.Tree), whose shrinks come from what
+was drawn along the way: each time something is drawn, the frames that were
+left to run are kept beside its shrinks, so that each of them can go on from
+there. That's all that Haskell's TreeT does in its (>>=).
+"""
+
+import typing as T
+
+from prelude.base.classes import Polymorphic, bind, pure
+from prelude.base.instances import defines
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right
+from prelude.Control.Monad.Catch import try_
+from prelude.Hedgehog.Internal.Seed import Seed, split
+from prelude.Hedgehog.Internal.Tree import Effect, Node, Step, Tree, deferred, flatmap, lower
+from prelude.Hedgehog.Range import Size
+
+type Journal = T.Tuple[T.Any, ...]
+
+
+union Program:
+    data Pure(x: T.Any)
+    # (func gives an action, which program_of turns into a Program)
+    data Bind(m: Program, func: T.Any -> T.Any, program_of: T.Any -> Program)
+    data Map(m: Program, func: T.Any -> T.Any)
+    # something generated, with its shrinks
+    data Draw(run: (Size, Seed) -> Step[T.Any])
+    data Discard()
+    # an action of the monad inside
+    data Lift(action: T.Any)
+    # changes the size
+    data Scale(func: Size -> Size, m: Program)
+    # programs that shrink independently, whose nodes are combined into one
+    data Collect(ms: Program[], combine: T.List[Node[T.Any]] -> Node[T.Any])
+    # changes the whole node that a program gives
+    data Over(func: Node[T.Any] -> Node[T.Any]?, m: Program)
+    # tries another if the first is discarded
+    data OrElse(m: Program, other: Program)
+    # func gets a function to run programs in the monad inside, and gives an action with what that returned
+    data Control(func: (Program -> T.Any) -> T.Any)
+    # for tests: adds to the journal, fails, and catches exceptions (but not failures)
+    data Log(entry: T.Any)
+    data Fail(failure: T.Any)
+    data Try(m: Program)
+
+
+data Halted(failure):
+    """The value of a test that failed."""
+
+
+union _Frame:
+    data _BindK(func: T.Any -> T.Any, program_of: T.Any -> Program, size: Size, seed: Seed)
+    data _MapK(func: T.Any -> T.Any)
+    data _TryK()
+
+
+# Where to go on from: frames is a stack, and drawn has the shrinks of what's
+#  been drawn so far, latest first, each with the frames and journal there.
+data _Level(journal: Journal, frames: T.Any, drawn: T.Any)
+
+
+# What to do with a node, once there are no frames left:
+union _After:
+    data _CollectA(done: T.Tuple[T.Any, ...], ms: Program[], combine: T.Any, size: Size, seed: Seed)
+    data _OverA(func: Node[T.Any] -> Node[T.Any]?)
+    data _OrElseA(other: Program, size: Size, seed: Seed)
+
+
+def evaluate(m: Program, size: Size, seed: Seed, journal: Journal = ()) -> Step[T.Any] =
+    """The node of a program, or an effect that gives it if there are actions to run on the way."""
+    _step(m, size, seed, _Level(journal, (), ()), ())
+
+
+# afters is a stack of (_After, _Level) pairs, for the programs that this one is part of
+
+
+def _step(m: Program, size: Size, seed: Seed, at: _Level, afters: T.Any) -> Step[T.Any]:
+    journal, frames, drawn = at
+    match m:
+        case Bind(inner, func, program_of):
+            s1, s2 = split(seed)
+            frame: _Frame = _BindK(func, program_of, size, s1)
+            return _step(inner, size, s2, _Level(journal, (frame, frames), drawn), afters)
+        case Pure(x):
+            return _give(x, at, afters)
+        case Draw(run):
+            return _attempt(() => run(size, seed), at, afters)
+        case Map(inner, func):
+            return _step(inner, size, seed, _Level(journal, (_MapK(func), frames), drawn), afters)
+        case Log(entry):
+            return _give((), _Level((entry, journal), frames, drawn), afters)
+        case Lift(action):
+            return _perform(action, at, afters)
+        case Scale(func, inner):
+            return _step(inner, func(size), seed, at, afters)
+        case Collect(ms, combine):
+            return _collect(_CollectA((), ms, combine, size, seed), at, afters)
+        case Over(func, inner):
+            return _nested(_OverA(func), inner, size, seed, at, afters)
+        case OrElse(inner, other):
+            s3, s4 = split(seed)
+            return _nested(_OrElseA(other, size, s4), inner, size, s3, at, afters)
+        case Discard():
+            return _discard(afters)
+        case Try(inner):
+            return _step(inner, size, seed, _Level(journal, (_TryK(), frames), drawn), afters)
+        case Fail(failure):
+            return _finish(Halted(failure), at, afters)
+        case Control(func):
+            return _attempt(() => Effect(func(T.cast(T.Any, _deferred$(size, seed, journal)))), at, afters)
+
+
+def _deferred(size: Size, seed: Seed, journal: Journal, m: Program) -> T.Any =
+    deferred(() => evaluate(m, size, seed, journal))
+
+
+def _nested(after: _After, m: Program, size: Size, seed: Seed, at: _Level, afters: T.Any) -> Step[T.Any] =
+    _step(m, size, seed, _Level(at.journal, (), ()), ((after, at), afters))
+
+
+def _give(x: T.Any, at: _Level, afters: T.Any) -> Step[T.Any]:
+    """Go on with the result x."""
+    journal, frames, drawn = at
+    if not frames:
+        return _finish(x, at, afters)
+    frame: _Frame = frames[0]
+    rest = _Level(journal, frames[1], drawn)
+    match frame:
+        case _BindK(func, program_of, size, seed):
+            result = safe_call(func ..> program_of, x)
+            return (
+                _raise(result.error, rest, afters) if result.error is not None
+                else _step(T.cast(Program, result.result), size, seed, rest, afters)
+            )
+        case _MapK(func):
+            mapped = safe_call(func, x)
+            return (
+                _raise(mapped.error, rest, afters) if mapped.error is not None
+                else _give(mapped.result, rest, afters)
+            )
+        case _TryK():
+            return _give(Right(x), rest, afters)
+
+
+def _attempt(tree: Tree[T.Any], at: _Level, afters: T.Any) -> Step[T.Any]:
+    """Go on with a tree."""
+    result = safe_call(tree)
+    if result.error is not None:
+        return _raise(result.error, at, afters)
+    step: Step[T.Any] = result.result
+    match step:
+        case None:
+            return _discard(afters)
+        case Effect(action):
+            return Effect(_guarded(action, at, afters) `bind` (outcome => lower(_after_effect(outcome, at, afters))))
+        case node:
+            return _deliver(T.cast(Node[T.Any], node), at, afters)
+
+
+case def _after_effect:
+    type(outcome: Either[T.Any, Step[T.Any]], at: _Level, afters: T.Any) -> Step[T.Any]
+    case(Left(err), at, afters) = _raise(err, at, afters)
+    case(Right(step), at, afters) = _attempt(() => step, at, afters)
+
+
+def _perform(action: T.Any, at: _Level, afters: T.Any) -> Step[T.Any] =
+    """Go on with the result of an action."""
+    Effect(_guarded(action, at, afters) `bind` (outcome => lower(
+        _raise(outcome.x, at, afters) if outcome `isinstance` Left else _give(outcome.x, at, afters)
+    )))
+
+
+def _guarded(action: T.Any, at: _Level, afters: T.Any) -> T.Any =
+    """The action with its exceptions caught, if there's a Try to give them to."""
+    try_(action) if _is_catching(at, afters) and _can_catch(action) else action `bind` (Right ..> pure)
+
+
+def _can_catch(action: T.Any) -> bool =
+    action `isinstance` (IO, Polymorphic) or action `defines` "__controlT__"
+
+
+def _is_catching(at: _Level, afters: T.Any) -> bool =
+    any(frame `isinstance` _TryK for level in _levels(at, afters) for frame in _items(level.frames))
+
+
+def _items(stack: T.Any) -> T.Any$[] = (
+    iterate(.[1], stack)
+    |> takewhile$(=> bool(_))
+    |> map$(.[0])
+)
+
+
+def _levels(at: _Level, afters: T.Any) -> _Level$[] = [at] :: map(.[1], _items(afters))
+
+
+def _raise(err: BaseException, at: _Level, afters: T.Any) -> Step[T.Any]:
+    """Go on from the innermost Try, with what was drawn and logged before the exception."""
+    journal, frames, drawn = at
+    if frames:
+        frame, rest = frames
+        level = _Level(journal, rest, drawn)
+        return _give(Left(err), level, afters) if frame `isinstance` _TryK else _raise(err, level, afters)
+    if afters:
+        (_, outer), others = afters
+        return _raise(err, outer, others)
+    raise err
+
+
+def _deliver(node: Node[T.Any], at: _Level, afters: T.Any) -> Step[T.Any]:
+    """Go on with a node, keeping its shrinks for later."""
+    journal = at.journal if node.journal is None else node.journal
+    level = _Level(journal, at.frames, ((node.children, at), at.drawn))
+    return (
+        _finish(node.value, level, afters) if node.value `isinstance` Halted
+        else _give(node.value, level, afters)
+    )
+
+
+def _discard(afters: T.Any) -> Step[T.Any]:
+    if not afters:
+        return None
+    (after, at), rest = afters
+    return (
+        _step(after.other, after.size, after.seed, at, rest) if after `isinstance` _OrElseA
+        else _discard(rest)
+    )
+
+
+def _finish(value: T.Any, at: _Level, afters: T.Any) -> Step[T.Any]:
+    """Make a node, now that there are no frames left (or that they're not to be run)."""
+    node = Node(value, _shrinks$(at.drawn), at.journal)
+    if not afters:
+        return node
+    top, rest = afters
+    after: _After = top[0]
+    outer: _Level = top[1]
+    match after:
+        case _CollectA(done, ms, combine, size, seed):
+            return _collect(_CollectA(done + (node,), ms, combine, size, seed), outer, rest)
+        case _OverA(func):
+            return _attempt(() => func(node), outer, rest)
+        case _OrElseA(_, _, _):
+            return _deliver(node, outer, rest)
+
+
+def _collect(after: _CollectA, at: _Level, afters: T.Any) -> Step[T.Any]:
+    """Run the next of the programs in a Collect, or combine their nodes."""
+    done, ms, combine, size, seed = after
+    if len(done) == len(ms):
+        return _deliver(combine(list(done)), at, afters)
+    s1, s2 = split(seed)
+    return _nested(_CollectA(done, ms, combine, size, s1), ms[len(done)], size, s2, at, afters)
+
+
+# What a node shrinks to: each shrink of each thing drawn, going on from there.
+
+
+def _shrinks(drawn: T.Any) -> Tree[T.Any]$[] =
+    _items(drawn) |> tuple |> reversed |> flatmap$(def ((children, at)) => map(tree => _resumed$(at, tree), children()))
+
+
+def _resumed(at: _Level, tree: Tree[T.Any]) -> Step[T.Any] =
+    _attempt(tree, _Level(at.journal, at.frames, ()), ())
+
+
+def of_step(step: Step[T.Any]) -> Program = Draw((_size, _seed) => step)
+
+
+__all__ = [
+    "Journal",
+    "Program",
+    "Pure",
+    "Bind",
+    "Map",
+    "Draw",
+    "Discard",
+    "Lift",
+    "Scale",
+    "Collect",
+    "Over",
+    "OrElse",
+    "Control",
+    "Log",
+    "Fail",
+    "Try",
+    "Halted",
+    "evaluate",
+    "of_step",
+]

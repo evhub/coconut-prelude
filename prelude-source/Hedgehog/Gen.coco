@@ -1,0 +1,207 @@
+"""
+Hedgehog.Gen: generators, which know how to shrink what they generate.
+
+    from prelude.Hedgehog import Gen, Range
+
+    data Person(name: str, age: int)
+
+    person = liftA2(Person, Gen.string(Range.linear(1, 20), Gen.alpha), Gen.int(Range.linear(0, 100)))
+
+    unIO(Gen.sample(person))
+    unIO(Gen.printTree(Gen.int(Range.constant(0, 4))))
+
+Haskell's generators that take no arguments, such as Gen.bool and Gen.alpha,
+are plain values, and the ones that go by the type they give take it as an
+argument, as in Gen.enumBounded(Ordering).
+
+This module is the Gen that Hedgehog exports, so the type is Gen.Gen.
+"""
+
+from prelude.Hedgehog.Internal.State import parallel, sequential  # NOQA (re-exported)
+from prelude.Hedgehog.Internal.Gen import (  # NOQA (re-exported)
+    Gen,
+    GenT,
+    _bool as \bool,
+    _bytes as \bytes,
+    _filter,
+    _filter as \filter,
+    _list as \list,
+    _map as \map,
+    _print as \print,
+    _set as \set,
+    alpha,
+    alphaNum,
+    ascii as \ascii,
+    binit,
+    bool_,
+    choice,
+    constant,
+    digit,
+    discard,
+    either,
+    either_,
+    element,
+    element_,
+    ensure,
+    enum,
+    enumBounded,
+    evalGen,
+    freeze,
+    frequency,
+    generate,
+    golden,
+    hexit,
+    integral,
+    integral_,
+    just,
+    latin1,
+    lower,
+    mapMaybe,
+    maybe,
+    nonEmpty,
+    octit,
+    printTree,
+    printTreeWith,
+    printWith,
+    prune,
+    realFloat,
+    realFrac_,
+    recursive,
+    renderTree,
+    resize,
+    sample,
+    scale,
+    seq,
+    shrink,
+    shuffle,
+    shuffleSeq,
+    sized,
+    small,
+    string,
+    subsequence,
+    subset,
+    subterm,
+    subterm2,
+    subterm3,
+    subtermList,
+    subtermM,
+    subtermM2,
+    subtermM3,
+    text,
+    unicode,
+    unicodeAll,
+    upper,
+    utf8,
+)
+
+
+#: int :: MonadGen m => Range Int -> m Int
+#: -- (Haskell's int8, word16, and so on are the same as integral here,
+#: --  since a range of Int8s gives Int8s)
+\int = integral
+
+int8 = int16 = int32 = int64 = integral
+word = word8 = word16 = word32 = word64 = integral
+
+#: float :: MonadGen m => Range Float -> m Float
+\float = realFloat
+
+double = realFloat
+
+# (for generators with effects, which are the same type here)
+filterT = _filter
+mapMaybeT = mapMaybe
+justT = just
+
+
+__all__ = [
+    "sequential",
+    "parallel",
+    "Gen",
+    "GenT",
+    "bool",
+    "bytes",
+    "filter",
+    "list",
+    "map",
+    "print",
+    "set",
+    "alpha",
+    "alphaNum",
+    "ascii",
+    "binit",
+    "bool_",
+    "choice",
+    "constant",
+    "digit",
+    "discard",
+    "either",
+    "either_",
+    "element",
+    "element_",
+    "ensure",
+    "enum",
+    "enumBounded",
+    "evalGen",
+    "freeze",
+    "frequency",
+    "generate",
+    "golden",
+    "hexit",
+    "integral",
+    "integral_",
+    "just",
+    "latin1",
+    "lower",
+    "mapMaybe",
+    "maybe",
+    "nonEmpty",
+    "octit",
+    "printTree",
+    "printTreeWith",
+    "printWith",
+    "prune",
+    "realFloat",
+    "realFrac_",
+    "recursive",
+    "renderTree",
+    "resize",
+    "sample",
+    "scale",
+    "seq",
+    "shrink",
+    "shuffle",
+    "shuffleSeq",
+    "sized",
+    "small",
+    "string",
+    "subsequence",
+    "subset",
+    "subterm",
+    "subterm2",
+    "subterm3",
+    "subtermList",
+    "subtermM",
+    "subtermM2",
+    "subtermM3",
+    "text",
+    "unicode",
+    "unicodeAll",
+    "upper",
+    "utf8",
+    "int",
+    "int8",
+    "int16",
+    "int32",
+    "int64",
+    "word",
+    "word8",
+    "word16",
+    "word32",
+    "word64",
+    "filterT",
+    "mapMaybeT",
+    "justT",
+    "float",
+    "double",
+]

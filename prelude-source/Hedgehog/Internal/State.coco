@@ -1,0 +1,461 @@
+"""
+Hedgehog.Internal.State: testing something with state, by comparing it with a
+model of what it should do.
+
+A Command generates its input from the model's state, executes an action, and has
+callbacks: Require says when it can be used, Update changes the model, and
+Ensure checks the result. sequential and parallel generate lists of these
+actions, which executeSequential and executeParallel run:
+
+    data Put(value: int)
+
+    put = Command(
+        state => Just(Gen.int(Range.linear(0, 100)).__fmap__(Put)),
+        input_ => evalIO(writeIORef(ref, input_.value)),
+        [Update((state, input_, output) => input_.value)],
+    )
+
+    @property
+    async def prop_ref():
+        actions = await forAll(sequential(Range.linear(1, 100), 0, [put, get]))
+        await evalIO(writeIORef(ref, 0))
+        return executeSequential(0, actions)
+
+What an action gives isn't known until it's run, so in the model it's a Var:
+of a Symbolic name while the actions are generated, and a Concrete value when
+they're run. An input can have the Vars of earlier outputs anywhere in it (in
+its fields, or in lists, tuples, sets, and dicts), and an execute function gets
+their values with concrete.
+"""
+
+import typing as T
+import collections.abc as _abc
+
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Right, Unit, nothing
+from prelude.Control.Concurrent.Async import concurrently
+from prelude.Hedgehog.Internal import Program as _P, Seed as _Seed, Tree as _Tree
+from prelude.Hedgehog.Internal.Gen import Gen, GenT, element_, ensure, freeze, integral_, just, sized
+from prelude.Hedgehog.Internal.Property import (
+    Annotation, PropertyT, ShownLater, asPropertyT, success, _exception_message, _fail_at, _log,
+)
+from prelude.Hedgehog.Internal.Show import showPretty
+from prelude.Hedgehog.Internal.Source import Span, getCaller
+from prelude.Hedgehog.Range import Range, lowerBound
+
+
+# Variables:
+
+
+data Symbolic(name: int):
+    """
+    data Symbolic a = Symbolic Name
+    -- the result of an action that hasn't been run
+    """
+    def __show__(self) -> str = str(self.name)
+
+
+data Concrete[A](value: A):
+    """
+    newtype Concrete a = Concrete a
+    -- the result of one that has
+    """
+
+
+data Var[A](var: Symbolic | Concrete[A]):
+    """
+    newtype Var a v = Var (v a)
+    -- the result of an action, which might not be known yet
+    """
+
+
+data Opaque[A](unOpaque: A):
+    """
+    newtype Opaque a = Opaque {unOpaque :: a}
+    -- a result that show doesn't work for
+    """
+    def __show__(self) -> str = "Opaque"
+
+
+case def concrete[A]:
+    """
+    concrete :: Var a Concrete -> a
+    """
+    type(var: Var[A]) -> A
+    case(Var(Concrete(x))) = x
+    case(Var(name)):
+        raise TypeError(f"concrete: {name!r} hasn't been run")
+
+
+def opaque(var: Var[Opaque[T.Any]]) -> T.Any =
+    """
+    opaque :: Var (Opaque a) Concrete -> a
+    """
+    concrete(var).unOpaque
+
+
+type Environment = T.Mapping[int, T.Any]
+
+
+case def mapVars:
+    """
+    btraverse, for replacing every Var in an input.
+    """
+    type(func: Var[T.Any] -> T.Any, x: T.Any) -> T.Any
+    case(func, x `isinstance` Var) = func(x)
+    case(func, x `isinstance` tuple if x `hasattr` "_fields") =
+        makedata(type(x), *[mapVars(func, field) for field in tuple.__iter__(x)])
+    case(func, x `isinstance` (list, tuple, set, frozenset)) = type(x)(mapVars(func, y) for y in x)
+    case(func, x `isinstance` _abc.Mapping) = {mapVars(func, k): mapVars(func, v) for k, v in x.items()}
+    case(_, x) = x
+
+
+case def variables:
+    """The names of the symbolic Vars in an input."""
+    type(x: T.Any) -> frozenset[int]
+    case(Var(Symbolic(name))) = frozenset((name,))
+    case(Var(_)) = frozenset()
+    case(x `isinstance` _abc.Mapping) = variables(list(x.items()))
+    case(x `isinstance` tuple) = frozenset(name for y in tuple.__iter__(x) for name in variables(y))
+    case(x `isinstance` (list, set, frozenset)) = frozenset(name for y in x for name in variables(y))
+    case(_) = frozenset()
+
+
+def reify(env: Environment, x: T.Any) -> T.Any =
+    """
+    reify :: TraversableB t => Environment -> t Symbolic -> Either EnvironmentError (t Concrete)
+    -- raises a KeyError if a Var isn't there
+    """
+    mapVars(var => Var(Concrete(env[var.var.name])) if var.var `isinstance` Symbolic else var, x)
+
+
+# Commands:
+
+
+union Callback:
+    """
+    data Callback input output state
+      = Require (state Symbolic -> input Symbolic -> Bool)
+      | Update (forall v. state v -> input v -> Var output v -> state v)
+      | Ensure (state Concrete -> state Concrete -> input Concrete -> output -> Test ())
+    -- Ensure's function gets the states from before and after
+    """
+    data Require(func: (T.Any, T.Any) -> bool)
+    data Update(func: (T.Any, T.Any, Var[T.Any]) -> T.Any)
+    data Ensure(func: (T.Any, T.Any, T.Any, T.Any) -> PropertyT[T.Any, T.Any])
+
+
+data Command(
+    commandGen: T.Any -> Maybe[Gen[T.Any]],
+    commandExecute: T.Any -> PropertyT[T.Any, T.Any] | IO[T.Any],
+    commandCallbacks: Callback[] = (),
+):
+    """
+    data Command gen m state = Command
+      { commandGen :: state Symbolic -> Maybe (gen (input Symbolic))
+      , commandExecute :: input Concrete -> m output
+      , commandCallbacks :: [Callback input output state] }
+    -- commandGen gives Nothing if the command can't be used in the state
+    """
+
+
+data Action(actionInput: T.Any, actionOutput: Symbolic, actionCommand: Command):
+    """
+    data Action m state
+    -- a command with its input, and a name for its output
+    """
+    def __show__(self) -> str = "\n".join(_action_lines(self))
+
+
+def _is_allowed(command: Command, state: T.Any, input_: T.Any) -> bool =
+    all(c.func(state, input_) for c in command.commandCallbacks if c `isinstance` Require)
+
+
+def _updated(command: Command, state: T.Any, input_: T.Any, output: Var[T.Any]) -> T.Any =
+    reduce(
+        (s, c) => c.func(s, input_, output), [c for c in command.commandCallbacks if c `isinstance` Update], state
+    )
+
+
+def _ensured(command: Command, before: T.Any, after: T.Any, input_: T.Any, output: T.Any) -> PropertyT[T.Any, T.Any] =
+    [c.func for c in command.commandCallbacks if c `isinstance` Ensure] |> reduce$(
+        (acc, func) => acc.__bind__(_ => func(before, after, input_, output)), ?, success
+    )
+
+
+# Generating actions:
+
+
+data _Context(state: T.Any, known: frozenset[int]):
+    """The model's state, and which outputs there are so far."""
+
+    def after(self, action: Action) -> _Context =
+        _Context(
+            _updated(action.actionCommand, self.state, action.actionInput, Var(action.actionOutput)),
+            self.known | {action.actionOutput.name},
+        )
+
+    def allows(self, action: Action) -> bool =
+        variables(action.actionInput) <= self.known and _is_allowed(
+            action.actionCommand, self.state, action.actionInput
+        )
+
+
+def _gen_action(commands: Command[], context: _Context) -> Gen[Action]:
+    """Any action that's allowed."""
+    usable = [
+        (command, g.x) for command in commands for g in [command.commandGen(context.state)] if g `isinstance` Just
+    ]
+    output = Symbolic(max(context.known, default=-1) + 1)
+    return just(element_(usable).__bind__(def ((command, g)) => g.__fmap__(
+        input_ => Just(Action(input_, output, command)) if _is_allowed(command, context.state, input_) else nothing
+    )))
+
+
+def _gen_frozen(n: int, commands: Command[], context: _Context, done: T.Any) -> Gen[T.Any] =
+    """n actions, each allowed after the ones before it, as generators that only shrink."""
+    GenT.__pure__(_reversed_stack(done)) if n <= 0 else freeze(_gen_action(commands, context)).__bind__(
+        def ((action, frozen)) => _gen_frozen(n - 1, commands, context.after(action), (frozen, done))
+    )
+
+
+def _reversed_stack(stack: T.Any) -> T.List[T.Any] =
+    (iterate(.[1], stack) |> takewhile$(=> _ != ()) |> map$(.[0]) |> list)[::-1]
+
+
+def _gen_actions(r: Range[int], commands: Command[], context: _Context) -> Gen[(T.List[Action]; _Context)] =
+    sized(size => ensure(
+        (actions => len(actions) >= lowerBound(size, r)),
+        integral_(r).__bind__(n => _gen_frozen(n, commands, context, ())).__bind__(
+            gens => GenT(_P.Collect([g.program for g in gens], _Tree.interleave))
+        ),
+    )).__fmap__(actions => _drop_invalid(actions, context))
+
+
+def _drop_invalid(actions: T.List[Action], context: _Context) -> (T.List[Action]; _Context):
+    """Leaves out the actions that aren't allowed any more, now that some before them are gone."""
+    contexts = scan((acc, action) => acc.after(action) if acc.allows(action) else acc, actions, context) |> list
+    return ([action for action, before in zip(actions, contexts) if before.allows(action)], contexts[-1])
+
+
+data Sequential(sequentialActions: T.List[Action]) from ShownLater:
+    """
+    newtype Sequential m state = Sequential {sequentialActions :: [Action m state]}
+    """
+    def __show__(self) -> str = "\n".join(_all_lines(_action_lines, self.sequentialActions))
+
+
+data Parallel(
+    parallelPrefix: T.List[Action], parallelBranch1: T.List[Action], parallelBranch2: T.List[Action]
+) from ShownLater:
+    """
+    data Parallel m state = Parallel {parallelPrefix, parallelBranch1, parallelBranch2 :: [Action m state]}
+    """
+    def __show__(self) -> str = _render_parallel(_action_lines, self)
+
+
+def sequential(r: Range[int], initial: T.Any, commands: Command[]) -> Gen[Sequential] =
+    """
+    sequential
+        :: (MonadGen gen, MonadTest m)
+        => Range Int -> (forall v. state v) -> [Command gen m state] -> gen (Sequential m state)
+    -- a list of actions, from the model's initial state
+    """
+    _gen_actions(r, commands, _Context(initial, frozenset())).__fmap__(def ((actions, _)) => Sequential(actions))
+
+
+def parallel(prefix: Range[int], branch: Range[int], initial: T.Any, commands: Command[]) -> Gen[Parallel] =
+    """
+    parallel
+        :: (MonadGen gen, MonadTest m)
+        => Range Int -> Range Int -> (forall v. state v) -> [Command gen m state] -> gen (Parallel m state)
+    -- a list of actions to start with, and two to run at the same time
+    """
+    _gen_actions(prefix, commands, _Context(initial, frozenset())).__bind__(
+        def ((start, context)) => _gen_actions(branch, commands, context).__bind__(
+            def ((branch1, after1)) => _gen_actions(branch, commands, context._replace(known=after1.known)).__fmap__(
+                def ((branch2, _)) => Parallel(start, branch1, branch2)
+            )
+        )
+    )
+
+
+# Showing them:
+
+
+def _titled(action: Action, shown: str) -> T.List[str] =
+    [(title if i == 0 else " " * len(title)) + line for i, line in enumerate(shown.split("\n"))] where:
+        title = f"Var {action.actionOutput.name} = "
+
+
+def _action_lines(action: Action) -> T.List[str] = _titled(action, showPretty(action.actionInput))
+
+
+def _result_lines(env: Environment, action: Action) -> T.List[str] =
+    _titled(action, showPretty(env[name]) if name in env else "<<not found in environment>>") where:
+        name = action.actionOutput.name
+
+
+def _all_lines(render: Action -> T.List[str], actions: Action[]) -> T.List[str] =
+    [line for action in actions for line in render(action)]
+
+
+def _render_parallel(render: Action -> T.List[str], p: Parallel) -> str =
+    "\n".join([
+        "━━━ Prefix ━━━", *_all_lines(render, p.parallelPrefix),
+        "", "━━━ Branch 1 ━━━", *_all_lines(render, p.parallelBranch1),
+        "", "━━━ Branch 2 ━━━", *_all_lines(render, p.parallelBranch2),
+    ])
+
+
+# Running them:
+
+
+data _Check(command: Command, input_: T.Any, output: T.Any):
+    """What an action did, to check against the model."""
+
+    def update(self, state: T.Any) -> T.Any = _updated(self.command, state, self.input_, Var(Concrete(self.output)))
+
+    def ensure(self, before: T.Any, after: T.Any) -> PropertyT[T.Any, T.Any] =
+        _ensured(self.command, before, after, self.input_, self.output)
+
+
+case def _as_test:
+    type(m: T.Any) -> PropertyT[T.Any, T.Any]
+    case(io `isinstance` IO) = PropertyT.__liftIO__(io)
+    case(m) = asPropertyT(m)
+
+
+def _execute(site: Span?, env: Environment, action: Action) -> PropertyT[T.Any, (_Check; Environment)]:
+    missing = variables(action.actionInput) - env.keys()
+    if missing:
+        return _fail_at(site, f"Var {min(missing)} is used, but the action that gives it wasn't run")
+    input_ = reify(env, action.actionInput)
+    return _as_test(action.actionCommand.commandExecute(input_)).__fmap__(output => (
+        _Check(action.actionCommand, input_, output), {**env, action.actionOutput.name: output},
+    ))
+
+
+def _execute_checking(
+    site: Span?, state: T.Any, env: Environment, actions: Action[]
+) -> PropertyT[T.Any, (T.Any; Environment)] =
+    """Runs actions one at a time, checking each."""
+    PropertyT.__pure__((state, env)) if not actions else _execute(site, env, actions[0]).__bind__(
+        def ((check, new_env)) => _checked(check, state).__bind__(
+            after => _execute_checking(site, after, new_env, actions[1:])
+        )
+    )
+
+
+def _checked(check: _Check, state: T.Any) -> PropertyT[T.Any, T.Any] =
+    """Checks what an action did, for the state after it."""
+    after = check.update(state)
+    check.ensure(state, after).__fmap__(const(after))
+
+
+def _execute_branch(
+    site: Span?, env: Environment, actions: Action[], done: T.Tuple[_Check, ...] = ()
+) -> PropertyT[T.Any, (T.Tuple[_Check, ...]; Environment)] =
+    """Runs actions without checking them, since other ones might have come in between."""
+    PropertyT.__pure__((done, env)) if not actions else _execute(site, env, actions[0]).__bind__(
+        def ((check, new_env)) => _execute_branch(site, new_env, actions[1:], done + (check,))
+    )
+
+
+def _failing_at(site: Span?, m: PropertyT[T.Any, T.Any]) -> PropertyT[T.Any, T.Any] =
+    """evalM, for a call at site."""
+    PropertyT(_P.Try(m.program)).__bind__(
+        x => PropertyT.__pure__(x.x) if x `isinstance` Right else _fail_at(site, _exception_message(x.x))
+    )
+
+
+def executeSequential(initial: T.Any, actions: Sequential) -> PropertyT[T.Any, Unit] =
+    """
+    executeSequential
+        :: (MonadTest m, MonadCatch m, HasCallStack)
+        => (forall v. state v) -> Sequential m state -> m ()
+    -- runs the actions, checking that each does what the model says
+    """
+    site = getCaller()
+    _failing_at(site, _execute_checking(site, initial, {}, actions.sequentialActions)).__fmap__(const(()))
+
+
+def executeParallel(initial: T.Any, p: Parallel) -> PropertyT[T.Any, Unit] =
+    """
+    executeParallel
+        :: (MonadTest m, MonadCatch m, MonadBaseControl IO m, HasCallStack)
+        => (forall v. state v) -> Parallel m state -> m ()
+    -- runs the two branches at the same time, in threads, and checks that
+    --  there's some order that they could have been run in, one action at a
+    --  time, for the model to say that they did the right things
+    """
+    site = getCaller()
+    _failing_at(site, _execute_checking(site, initial, {}, p.parallelPrefix).__bind__(
+        def ((state, env)) => _concurrently(
+            _execute_branch(site, env, p.parallelBranch1), _execute_branch(site, env, p.parallelBranch2)
+        ).__bind__(def (((xs, env1), (ys, env2))) => (
+            _log(Annotation(site, () => _render_parallel(_result_lines$({**env1, **env2}), p))).__bind__(
+                _ => success if _can_order(state, xs, ys) else _fail_at(site, "no valid interleaving")
+            )
+        ))
+    ))
+
+
+def _concurrently(m1: PropertyT[T.Any, T.Any], m2: PropertyT[T.Any, T.Any]) -> PropertyT[T.Any, T.Any] =
+    PropertyT(_P.Control(run => concurrently(run(m1.program), run(m2.program)).__fmap__(def ((n1, n2)) => _both(n1, n2))))
+
+
+case def _both:
+    """The results of two tests, if they both passed."""
+    type(n1: _Tree.Node[T.Any]?, n2: _Tree.Node[T.Any]?) -> _Tree.Node[T.Any]?
+    case(None, _) = None
+    case(_, None) = None
+    case(n1, _ if n1.value `isinstance` _P.Halted) = n1
+    case(_, n2 if n2.value `isinstance` _P.Halted) = n2
+    case(n1, n2) = _Tree.Node((n1.value, n2.value), journal=n1.journal)
+
+
+def _passes(m: PropertyT[T.Any, T.Any]) -> bool =
+    """Whether a test without any actions passes."""
+    node `isinstance` _Tree.Node and not node.value `isinstance` _P.Halted where:
+        node = _P.evaluate(asPropertyT(m).program, 0, _Seed.from_(0))
+
+
+def _can_order(state: T.Any, xs: T.Tuple[_Check, ...], ys: T.Tuple[_Check, ...]) -> bool =
+    """Whether some interleaving of xs and ys is right."""
+    (
+        not (xs or ys)
+        or bool(xs) and _can_start(state, xs[0], (after => _can_order(after, xs[1:], ys)))
+        or bool(ys) and _can_start(state, ys[0], (after => _can_order(after, xs, ys[1:])))
+    )
+
+
+def _can_start(state: T.Any, check: _Check, rest: T.Any -> bool) -> bool =
+    after = check.update(state)
+    _passes(check.ensure(state, after)) and rest(after)
+
+
+__all__ = [
+    "Symbolic",
+    "Concrete",
+    "Var",
+    "Opaque",
+    "concrete",
+    "opaque",
+    "Environment",
+    "mapVars",
+    "variables",
+    "reify",
+    "Callback",
+    "Require",
+    "Update",
+    "Ensure",
+    "Command",
+    "Action",
+    "Sequential",
+    "Parallel",
+    "sequential",
+    "parallel",
+    "executeSequential",
+    "executeParallel",
+]

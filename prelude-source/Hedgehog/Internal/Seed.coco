@@ -1,0 +1,75 @@
+"""
+Hedgehog.Internal.Seed: the splittable random seeds that generators run on
+(a port of SplitMix).
+"""
+
+import time as _time
+
+from prelude.base.io import IO
+from prelude.Data.IORef import IORef, atomicModifyIORef
+from prelude.System.Random import randomR, _mix64, _mix_gamma
+
+
+_mask64 = 0xFFFFFFFFFFFFFFFF
+
+
+data Seed(seedValue: int, seedGamma: int):
+    """
+    data Seed = Seed {seedValue :: Word64, seedGamma :: Word64}
+    -- a RandomGen; seedGamma is odd
+    """
+
+    def __genWord64__(self) -> (int; Seed) =
+        (_mix64(v), Seed(v, self.seedGamma)) where:
+            v = (self.seedValue + self.seedGamma) & _mask64
+
+    def __split__(self) -> (Seed; Seed) =
+        (Seed(g, self.seedGamma), Seed(_mix64(v), _mix_gamma(g))) where:
+            v = (self.seedValue + self.seedGamma) & _mask64
+            g = (v + self.seedGamma) & _mask64
+
+
+def from_(n: int) -> Seed =
+    """
+    from :: Word64 -> Seed
+    """
+    Seed(_mix64(n & _mask64), _mix_gamma((n + 0x9E3779B97F4A7C15) & _mask64))
+
+
+def split(seed: Seed) -> (Seed; Seed) =
+    """
+    split :: Seed -> (Seed, Seed)
+    """
+    seed.__split__()
+
+
+def nextInteger(lo: int, hi: int, seed: Seed) -> (int; Seed) =
+    """
+    nextInteger :: Integer -> Integer -> Seed -> (Integer, Seed)
+    -- one in the inclusive range
+    """
+    randomR((lo, hi), seed)
+
+
+def nextDouble(lo: float, hi: float, seed: Seed) -> (float; Seed) =
+    """
+    nextDouble :: Double -> Double -> Seed -> (Double, Seed)
+    """
+    randomR((lo, hi), seed)
+
+
+_global: IORef[Seed] = IORef(from_(_time.time_ns()))
+
+#: random :: MonadIO m => m Seed
+#: -- a new seed each time
+random: IO[Seed] = atomicModifyIORef(_global, split)
+
+
+__all__ = [
+    "Seed",
+    "random",
+    "from_",
+    "split",
+    "nextInteger",
+    "nextDouble",
+]

@@ -1,0 +1,699 @@
+"""Tests for Hedgehog, many of them the package's own."""
+
+import typing as T
+import re
+
+import pytest
+
+from prelude import EQ, GT, IO, Just, LT, Left, Ordering, Right, Unit, liftA2, nothing, pure, seqM, show, unIO
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.Trans.State import StateT, evalStateT, modify, get
+from prelude.Data.Foldable import traverse_
+from prelude.Data.IORef import IORef, atomicModifyIORef, modifyIORef, readIORef, writeIORef
+from prelude.Hedgehog import (
+    \eval,
+    \property,
+    Command,
+    Ensure,
+    Gen,
+    Group,
+    PropertyT,
+    Property,
+    Range,
+    Require,
+    Seed,
+    SkipNothing,
+    SkipToShrink,
+    SkipToTest, Update, Var, annotate, annotateShow, assert_, check, checkParallel, checkSequential, classify, collect,
+    concrete, cover, diff, discard, discover, discoverPrefix, evalEither, evalIO, evalMaybe, evalNF, executeParallel,
+    executeSequential, failure, footnote, forAll, forAllWith, label, recheckAt, success, tripping, verifiedTermination,
+    withConfidence, withDiscards, withRetries, withShrinks, withSkip, withTests,
+)
+from prelude.Hedgehog import operator ===, operator /==
+from prelude.Hedgehog.Internal import Seed as SeedM, Shrink, Tree
+from prelude.Hedgehog.Internal.Gen import fromTree, toTree
+from prelude.Hedgehog.Internal.Property import Skip, skipCompress, skipDecompress
+from prelude.Hedgehog.Internal.Report import Failed, FailureReport, GaveUp, OK, Report, Result
+from prelude.Hedgehog.Internal.Runner import checkReport
+from prelude.Hedgehog.Internal.Show import diffOf, renderLineDiff, renderValueDiff, toLineDiff
+from prelude.Hedgehog.Main import defaultMain
+import prelude.Test.Tasty as Tasty
+from prelude.System.Environment import withArgs
+import prelude.Test.Tasty.Hedgehog as HH
+from prelude.tests.helpers import raised
+
+
+SEED = Seed(1234567, 12297829382473034411)
+
+
+# (the status is Any, to look at a failure without matching on it)
+def report_of(prop: Property, seed: Seed = SEED) -> Report[T.Any] =
+    unIO(checkReport(prop.propertyConfig, 0, seed, prop.propertyTest, const(None)))
+
+
+def failure_of(prop: Property) -> FailureReport:
+    report = report_of(prop)
+    match Failed(found) in T.cast(Result, report.reportStatus):
+        return found
+    raise AssertionError(f"didn't fail: {report}")
+
+
+def shown(tree: T.Any) -> str = Tree.render(Tree.mapNode(show, tree))
+
+
+def values(node: Tree.Node[T.Any]) -> T.List[T.Any] =
+    """The values of a tree, from the root down."""
+    [node.value] + [x for child in Tree.forced(node) for x in values(child)]
+
+
+# Its own tests, as Hedgehog properties:
+
+
+#: https://stackoverflow.com/questions/54412108
+@property
+async def prop_filter_repetition() -> PropertyT[IO, Unit]:
+    tree = await forAllWith(shown, toTree(Gen.filter((. in "x"), Gen.element("yx"))))
+    return Tree.depth(tree) === 1
+
+
+@property
+async def prop_filter_even() -> PropertyT[IO, Unit]:
+    tree = await forAllWith(shown, toTree(Gen.filter((n => n % 2 == 0), Gen.int(Range.constant(0, 8)))))
+    return {n for n in range(0, tree.value + 1) if n % 2 == 0} === s{*values(tree)}
+
+
+def mk_tree(n: int) -> Tree.Node[int] = Tree.expand(Shrink.towards$(0), Tree.Node(n))
+
+
+@withTests$(1)
+@property
+async def prop_mapMaybe() -> PropertyT[IO, Unit]:
+    original = mk_tree(5)
+    mapped = Tree.mapMaybe((n => Just(str(n)) if n % 2 else nothing), original)
+    if mapped is None:
+        return failure()
+    await annotate(shown(original))
+    await annotate(shown(mapped))
+    return ["5", "3", "1", "1", "3", "1"] === values(mapped)
+
+
+@withTests$(30)
+@property
+async def prop_gen_applicative() -> PropertyT[IO, Unit]:
+    n = await forAll(Gen.int(Range.constant(1, 5)))
+    m = await forAll(Gen.int(Range.constant(1, 5)))
+    pairs = Gen.renderTree(0, Seed(0, 0), liftA2((a, b) => (a, b), fromTree(mk_tree(n)), fromTree(mk_tree(m))))
+    zipped = shown(Tree.zipNodes(tuple, [mk_tree(n), mk_tree(m)]))
+    bound = Gen.renderTree(0, Seed(0, 0), fromTree(mk_tree(n)).__bind__(
+        a => fromTree(mk_tree(m)).__fmap__(b => (a, b))
+    ))
+    await annotate(zipped)
+    await (pairs === zipped)
+    return pairs /== bound
+
+
+@verifiedTermination
+@withConfidence$(10**9)
+@property
+async def prop_with_confidence() -> PropertyT[IO, Unit]:
+    number = await forAll(Gen.int(Range.linear(1, 10)))
+    return cover(20, "number == 1", number == 1)
+
+
+@withConfidence$(10**9)
+@withTests$(1000)
+@property
+async def prop_with_confidence_and_min_tests() -> PropertyT[IO, Unit]:
+    number = await forAll(Gen.int(Range.linear(1, 10)))
+    return cover(10, "number == 2", number == 2)
+
+
+gen_path: T.Any = Gen.list(Range.linear(0, 100), Gen.int(Range.linear(0, 100))).__fmap__(tuple)
+gen_count = Gen.int(Range.linear(0, 100))
+
+
+@property
+async def prop_compressSkip() -> PropertyT[IO, Unit]:
+    skip: T.Any = await forAll(Gen.choice([
+        Gen.constant(SkipNothing()),
+        liftA2(SkipToTest, gen_count, gen_count),
+        gen_count.__bind__(n => liftA2(SkipToShrink$(n), gen_count, gen_path)),
+    ]))
+    return tripping(skip, skipCompress, skipDecompress)
+
+
+#: x :<- y, from the tests of Hedgehog.Applicative
+data Assigned(var: int, command: str)
+
+
+@property
+async def prop_state_outside() -> PropertyT[IO, Unit]:
+    commands: T.Any = Gen.int(Range.constant(0, 3)).__bind__(n => evalStateT(replicateM(n, liftA2(
+        Assigned,
+        modify((.+1)) `seqM` get,
+        StateT.__lift__(Gen.element(["Add", "Remove"])),
+    )), 0))
+    tree = await forAllWith(shown, toTree(commands))
+    return traverse_(
+        (xs => [x.var for x in xs] === sorted({x.var for x in xs})),
+        values(Tree.prune(3, tree)),
+    )
+
+
+@pytest.mark.parametrize("name, prop", discover().groupProperties)
+def test_property(name: str, prop: Property):
+    assert report_of(prop).reportStatus == OK()
+
+
+def test_groups(capsys):
+    group = Group("some", [
+        (name, prop) for name, prop in [("good", property(success)), ("bad", property(failure()))]
+    ])
+    assert not unIO(checkSequential(group))
+    out = capsys.readouterr().out
+    assert out.startswith("━━━ some ━━━\n  ✓ good passed 100 tests.\n  ✗ bad failed")
+    assert out.endswith("  ✗ 1 failed, 1 succeeded.\n")
+    assert unIO(checkParallel(group._replace(groupProperties=group.groupProperties[:1])))
+    assert capsys.readouterr().out.endswith("  ✓ 1 succeeded.\n")
+    assert unIO(checkSequential(Group("none", [])))
+    assert [name for name, _ in discoverPrefix("prop_filter").groupProperties] == [
+        "prop_filter_repetition", "prop_filter_even",
+    ]
+    defaultMain([IO.__pure__(True)])
+    assert raised(=> defaultMain([IO.__pure__(True), IO.__pure__(False)])) `isinstance` SystemExit
+
+
+# Seeds and skips:
+
+
+def test_seeds_avoid_pathological_gammas():
+    cases = [
+        (0x61c8864680b583eb, 15210016002011668638, 12297829382473034411),
+        (0xf8364607e9c949bd, 11409286845259996466, 12297829382473034411),
+        (0x88e48f4fcc823718, 1931727433621677744, 12297829382473034411),
+        (0x7f83ab8da2e71dd1, 307741759840609752, 12297829382473034411),
+        (0x7957d809e827ff4c, 8606169619657412120, 12297829382473034413),
+        (0xf8d059aee4c53639, 13651108307767328632, 12297829382473034413),
+        (0x9cd9f015db4e58b7, 125750466559701114, 12297829382473034413),
+        (0xf4077b0dbebc73c0, 6781260234005250507, 12297829382473034413),
+        (0x305cb877109d0686, 15306535823716590088, 12297829382473034405),
+        (0x359e58eeafebd527, 7344074043290227165, 12297829382473034405),
+        (0xbeb721c511b0da6d, 9920554987610416076, 12297829382473034405),
+        (0x86466fd0fcc363a6, 3341781972484278810, 12297829382473034405),
+        (0xefee3e7b93db3075, 12360157267739240775, 12297829382473034421),
+        (0x79629ee76aa83059, 600595566262245170, 12297829382473034421),
+        (0x05d507d05e785673, 1471112649570176389, 12297829382473034421),
+        (0x76442b62dddf926c, 8100917074368564322, 12297829382473034421),
+    ]
+    assert [SeedM.from_(n) for n, _, _ in cases] == [Seed(value, gamma) for _, value, gamma in cases]
+
+
+def test_compress_examples():
+    cases: T.List[(Skip; str; T.List[str])] = [
+        (SkipNothing(), "", []),
+        (SkipToTest(3, 0), "3", ["03", "003", "3/0", "03/00"]),
+        (SkipToTest(197, 1), "197/1", ["0197/1", "00197/01"]),
+        (SkipToShrink(5, 0, (2, 3, 0)), "5:cDa", ["5:CdA", "05:c1b0D1A1"]),
+        (SkipToShrink(21, 3, (5, 3, 27, 27, 26)), "21/3:fDbb2BA", ["21/3:fDbbBBba"]),
+        (SkipToShrink(3, 0, ()), "3:", []),
+    ]
+    assert [skipCompress(skip) for skip, _, _ in cases] == [text for _, text, _ in cases]
+    assert [
+        [skipDecompress(other) for other in [text, *others]] for _, text, others in cases
+    ] == [[Just(skip)] * (len(others) + 1) for skip, _, others in cases]
+    assert skipDecompress("x") == nothing == skipDecompress("3:!")
+
+
+type Tried = (int; int; bool; bool)
+
+
+def skip_test(log: IORef[T.List[Tried]]) -> Property:
+    """
+    Discards at size 1, and fails at size 2. Its shrinks alternate between
+    passing and failing.
+    """
+
+    @withTests$(5)
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        size = await forAll(Gen.sized(Gen.constant))
+        should_pass, shrinks = await forAll(liftA2(
+            (a, b) => (a, b),
+            Gen.shrink((b => [] if b else [True]), Gen.constant(size != 2)),
+            Gen.shrink((n => range(n - 1, -1, -1)), Gen.constant(3)),
+        ))
+        # (which isn't checked for a failure)
+        await cover(100, "Not 4", size != 4)
+        await evalIO(modifyIORef(log, (. + [(size, shrinks, size == 1, should_pass)])))
+        if size == 1:
+            return discard
+        return assert_(should_pass)
+
+    return prop
+
+
+def skip_run(skip: str) -> (T.Any; T.List[Tried]):
+    log: IORef[T.List[Tried]] = IORef([])
+    status: T.Any = report_of(withSkip(skip, skip_test(log))).reportStatus
+    return (status, unIO(readIORef(log)))
+
+
+_shrinking = [(2, n, False, passes) for n in [3, 2, 1, 0] for passes in [False, True]]
+
+
+def test_skip():
+    runs = [skip_run(skip) for skip in ["", "3", "3:", "3:b2", "4", "3:bA"]]
+    assert [status.failure.failureShrinkPath for status, _ in runs[:4]] == [(1, 1, 1), (1, 1, 1), (), (1, 1)]
+    assert [status for status, _ in runs[4:]] == [OK(), OK()]
+    assert [log for _, log in runs] == [
+        [(0, 3, False, True), (1, 3, True, True)] + _shrinking,
+        _shrinking,
+        [(2, 3, False, False)],
+        [(2, 3, False, False), (2, 2, False, False), (2, 1, False, False)],
+        [(3, 3, False, True), (4, 3, False, True)],
+        [(2, 3, False, False), (2, 2, False, False), (2, 2, False, True)],
+    ]
+
+
+def test_skip_to_reported():
+    log: IORef[T.List[Tried]] = IORef([])
+    report1 = report_of(skip_test(log))
+    failure1 = failure_of(skip_test(log))
+    skip = SkipToShrink(report1.reportTests, report1.reportDiscards, failure1.failureShrinkPath)
+    report2 = report_of(withSkip(skip, skip_test(log)))
+    assert (report1.reportTests, report1.reportDiscards) == (2, 1) == (report2.reportTests, report2.reportDiscards)
+    assert report2.reportStatus.failure.failureShrinkPath == failure1.failureShrinkPath
+    assert report2.reportStatus.failure.failureLocation == failure1.failureLocation
+
+
+# Generators:
+
+
+def test_shrink():
+    assert list(Shrink.towards(0, 100)) == [0, 50, 75, 88, 94, 97, 99]
+    assert list(Shrink.towards(500, 1000)) == [500, 750, 875, 938, 969, 985, 993, 997, 999]
+    assert list(Shrink.towards(-50, -26)) == [-50, -38, -32, -29, -27]
+    assert list(Shrink.halves(15)) == [15, 7, 3, 1]
+    assert list(Shrink.list_("abc")) == [[], ["b", "c"], ["a", "c"], ["a", "b"]]
+
+
+def test_render_tree():
+    assert Gen.renderTree(0, SEED, fromTree(mk_tree(3))) == """
+ 3
+ ├╼ 0
+ └╼ 2
+    ├╼ 0
+    └╼ 1
+       └╼ 0
+"""[1:]
+
+
+def sampled[A](g: Gen.Gen[A], n: int = 200) -> T.List[A] =
+    [
+        found.x.value for i in range(n)
+        for found in [Gen.evalGen(i % 100, SeedM.from_(i), g)]
+        if found `isinstance` Just
+    ]
+
+
+def test_generators():
+    assert s{*sampled(Gen.enumBounded(Ordering))} == s{LT(), EQ(), GT()}
+    assert all(c in "0123456789abcdefABCDEF" for c in sampled(Gen.hexit))
+    assert all(-5 <= x < 5 for x in sampled(Gen.double(Range.constant(-5.0, 5.0))))
+    assert all(3 <= len(xs) <= 6 for xs in sampled(Gen.list(Range.constant(3, 6), Gen.bool)))
+    assert all(len(xs) == 5 for xs in sampled(Gen.set(Range.singleton(5), Gen.int(Range.constant(0, 9)))))
+    assert all(sorted(xs) == list("abcd") for xs in sampled(Gen.shuffle("abcd")))
+    assert all(xs == sorted(xs) for xs in sampled(Gen.subsequence(range(10))))
+    assert len(sampled(Gen.filter((.==7), Gen.int(Range.constant(0, 9))))) == 200
+    assert sampled(Gen.discard) == []
+    assert s{*sampled(Gen.maybe(Gen.constant(1)))} == s{nothing, Just(1)}
+    assert s{*map(type, sampled(Gen.either(Gen.bool, Gen.alpha)))} == s{Left, Right}
+
+
+def test_ranges():
+    assert Range.bounds(99, Range.linear(0, 10)) == (0, 10)
+    assert Range.bounds(50, Range.linearFrom(0, -10, 10)) == (-5, 5)
+    assert Range.bounds(0, Range.exponential(1, 512)) == (1, 1)
+    assert Range.bounds(99, Range.exponential(1, 512)) == (1, 512)
+    assert Range.origin(Range.constantFrom(2000, 1970, 2100)) == 2000
+
+
+union Expr:
+    data Num(n: int)
+    data Add(a: Expr, b: Expr)
+    data Neg(e: Expr)
+
+
+case def size_of:
+    type(e: Expr) -> int
+    case(Num(_)) = 1
+    case(Add(a, b)) = 1 + size_of(a) + size_of(b)
+    case(Neg(e)) = 1 + size_of(e)
+
+
+gen_expr: Gen.Gen[Expr] = Gen.recursive(
+    Gen.choice,
+    [Gen.int(Range.linear(0, 100)).__fmap__(Num)],
+    => [Gen.subterm2(gen_expr, gen_expr, Add), Gen.subterm(gen_expr, Neg)],
+)
+
+
+def test_recursive_shrinks_to_subterms():
+    case def has_big_neg:
+        type(e: Expr) -> bool
+        case(Neg(Num(n))) = n >= 10
+        case(Neg(e)) = has_big_neg(e)
+        case(Num(_)) = False
+        case(Add(a, b)) = has_big_neg(a) or has_big_neg(b)
+
+    @withTests$(1000)
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        e = await forAll(gen_expr)
+        return assert_(not has_big_neg(e))
+
+    assert [note.text() for note in failure_of(prop).failureAnnotations] == ["Neg (Num 10)"]
+
+
+def test_transformed_generators():
+    # (a generator with IO in it)
+    log: IORef[int] = IORef(0)
+
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        n: int = await forAll(Gen.int(Range.linear(0, 10)).__bind__(
+            n => Gen.GenT.__liftIO__(modifyIORef(log, (.+1))).__fmap__(const(n))
+        ))
+        return assert_(n <= 10)
+
+    assert report_of(prop).reportStatus == OK()
+    assert unIO(readIORef(log)) == 100
+
+
+# Properties:
+
+
+def minimal(*gens, holds) -> T.List[str]:
+    """What the values that make a property fail shrink to."""
+
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        found = await traverse_list(forAll, gens)
+        return assert_(holds(*found))
+
+    return [note.text() for note in failure_of(prop).failureAnnotations]
+
+
+def traverse_list(func, gens) -> PropertyT[IO, T.Any] =
+    reduce(
+        (acc, g) => acc.__bind__(xs => func(g).__fmap__(x => xs + [x])), gens, PropertyT.__pure__([]),
+    )
+
+
+def test_shrinks_to_minimal():
+    ints = Gen.list(Range.linear(0, 100), Gen.int(Range.linear(0, 1000)))
+    assert minimal(ints, holds=(xs => sum(xs) < 50)) == ["[ 50 ]"]
+    assert minimal(ints, holds=(xs => len(xs) < 3)) == ["[ 0 , 0 , 0 ]"]
+    # (as in Haskell, the search for the smallest number goes on from where it was, so it might not be 1)
+    assert re.fullmatch(r"\[ \d+ , 0 \]", minimal(ints, holds=(xs => sorted(xs) == xs))[0])
+    assert minimal(
+        Gen.int(Range.linear(0, 100)), Gen.int(Range.linear(0, 100)), holds=((a, b) => a <= b)
+    ) == ["1", "0"]
+
+
+def test_failures():
+    def error_of(thunk: () -> T.Any) -> str = failure_of(property(thunk)).failureMessage
+    assert error_of(=> evalEither(Left("oh no"))) == '"oh no"'
+    assert error_of(=> evalMaybe(nothing)) == "the value was Nothing"
+    assert error_of(=> \eval(=> 1 // 0)).startswith("━━━ Exception (ZeroDivisionError) ━━━\n")
+    assert error_of(=> evalIO(IO(=> 1 // 0))).startswith("━━━ Exception (ZeroDivisionError) ━━━\n")
+    assert error_of(=> evalNF(=> [x // 0 for x in (1, 2)])).startswith(
+        "━━━ Value could not be evaluated to normal form ━━━\n━━━ Exception (ZeroDivisionError) ━━━\n"
+    )
+    assert error_of(=> 1 // 0).startswith("━━━ Exception (ZeroDivisionError) ━━━\n")
+    assert error_of(=> PropertyT.__fail__("just because")) == "just because"
+    assert error_of(=> Gen.bool).startswith("━━━ Exception (TypeError) ━━━\n")
+    assert [report_of(property(m)).reportStatus for m in [
+        evalEither(Right(1)), evalMaybe(Just(1)), evalNF(=> [1]), evalIO(pure(1)), diff(1, (<), 2), 1 /== 2,
+        tripping(3, show, (s => Just(int(s)))),
+    ]] == [OK()] * 7
+
+
+def test_tripping_failure():
+    found = failure_of(property(tripping(123, (n => str(n)[:2]), (s => Just(int(s))))))
+    assert found.failureMessage == '━━━ Intermediate ━━━\n"12"'
+    assert found.failureDiff is not None
+
+
+def test_giving_up():
+    report = report_of(withDiscards(20, property(discard)))
+    assert (report.reportStatus, report.reportTests, report.reportDiscards) == (GaveUp(), 0, 20)
+
+
+def test_limits():
+    big = Gen.int(Range.constant(500, 1000))
+
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        n = await forAll(big)
+        return assert_(n < 500)
+
+    assert failure_of(withShrinks(0, prop)).failureShrinks == 0
+    assert failure_of(prop).failureShrinks == 1
+    assert report_of(withTests(7, property(success))).reportTests == 7
+
+
+def test_coverage():
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        n = await forAll(Gen.int(Range.constant(0, 9)))
+        await classify("even", n % 2 == 0)
+        await label("any")
+        await collect(n < 5)
+        return cover(95, "small", n < 9)
+
+    report = report_of(withTests(500, prop))
+    counts = {name: l.labelAnnotation for name, l in report.reportCoverage.items()}
+    assert counts["any"] == 500 == counts["True"] + counts["False"]
+    assert 200 < counts["even"] < 300
+    assert report.reportStatus.failure.failureMessage == "Labels not sufficiently covered after 500 tests"
+    confident = report_of(verifiedTermination(withConfidence(1000, prop)))
+    assert confident.reportStatus.failure.failureMessage.startswith("Test coverage cannot be reached after ")
+
+
+def test_retries():
+    # a test that only fails the second time that it sees each value
+    seen: IORef[T.Dict[int, int]] = IORef({})
+
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        n = await forAll(Gen.int(Range.constant(0, 100)))
+        times = await evalIO(readIORef(seen))
+        await evalIO(writeIORef(seen, {**times, n: times.get(n, 0) + 1}))
+        return assert_(times.get(n, 0) != 1)
+
+    assert failure_of(withRetries(3, prop)).failureShrinks > 0
+
+
+# Reports:
+
+
+@property
+async def report_example() -> PropertyT[IO, Unit]:
+    n = await forAll(
+        Gen.int(Range.linear(0, 1000))
+    )
+    await annotateShow(n + 1)
+    await footnote("a footnote")
+    return [n, 2] === [min(n, 7), 2]
+
+
+def test_report(capsys):
+    unIO(recheckAt(SEED, "", report_example))
+    lines = capsys.readouterr().out.split("\n")
+    text = "\n".join(line.rstrip() for line in lines)
+    assert re.match(
+        r"  ✗ <interactive> failed at .*test_hedgehog\.\w+:\d+:5\n    after \d+ tests? and \d+ shrinks?", text
+    )
+    unnumbered = [re.sub(r"^ +\d* ┃ ?", "", line) for line in lines]
+    source = unnumbered[unnumbered.index("@property") :]
+    assert "async def report_example() -> PropertyT[IO, Unit]:" in source[1] or "report_example" in source[1]
+    assert "    │ 8" in source and "    │ 9" in source
+    i = source.index("    │ ━━━ Failed (- lhs) (+ rhs) ━━━")
+    assert set(source[i - 1].strip()) == {"^"}
+    assert source[i + 1 : i + 3] == ["    │ - [ 8 , 2 ]", "    │ + [ 7 , 2 ]"]
+    assert "\n    a footnote\n" in text
+    again = re.search(r'recheckAt\((Seed\(\d+, \d+\)), "(.*)", <property>\)', text)
+    assert again is not None
+    assert Seed(*map(int, re.findall(r"\d+", again[1]))) == SEED
+    unIO(recheckAt(SEED, again[2], report_example))
+    assert again[0] in capsys.readouterr().out
+
+
+data Settings(name: str, sizes: T.List[int], notes: T.Dict[str, str])
+
+
+def test_line_diffs():
+    old = Settings("some name", list(range(1000, 1030)), {"a": "b"})
+    new = old._replace(sizes=[n if n != 1001 else 7 for n in old.sizes], notes={})
+    found = diffOf(old, new)
+    assert found `isinstance` Just
+    lines = renderValueDiff(found.x).split("\n")
+    assert lines[:7] == [
+        "  Settings",
+        '    "some name" [',
+        "      1000",
+        "-   , 1001",
+        "+   , 7",
+        "    , 1002",
+        "    , 1003",
+    ]
+    assert lines[-4:] == ["    ]", '-   fromList [ ( "a" , "b" ) ]', "+   fromList []", ""]
+    assert [renderLineDiff(line) for line in toLineDiff(found.x)] == lines[:-1]
+
+
+def test_report_of_exception(capsys):
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        n = await forAll(Gen.int(Range.linear(0, 1000)))
+        [1, 2, 3][n]
+        return success
+
+    assert not unIO(check(prop))
+    out = capsys.readouterr().out
+    assert "│ 3\n" in out
+    assert re.search(r"\^+\n.*│ ━━━ Exception \(IndexError\) ━━━\n.*│ list index out of range\n", out)
+
+
+def test_report_coverage(capsys):
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        await cover(50, "always", True)
+        return cover(50, "never", False)
+
+    assert not unIO(check(prop))
+    out = capsys.readouterr().out
+    assert "    always 100% ████████████████████ ✓ 50%\n  ⚠ never    0% ···················· ✗ 50%\n" in out
+    assert "Failed (0% coverage)" in out
+
+
+# State machines:
+
+
+data Put(key: Var[str], value: int)
+data Fetch(key: Var[str])
+data New(name: str)
+
+
+def store_commands(ref: IORef[T.Dict[str, int]], has_bug: bool) -> T.List[Command]:
+    """
+    A store of ints: New gives a key, which Put and Fetch use. (The model's
+    state has the keys, as Vars, with their values.)
+    """
+    new = Command(
+        state => Just(Gen.string(Range.linear(1, 5), Gen.lower).__fmap__(New)),
+        input_ => modifyIORef(ref, d => {**d, input_.name: 0}).__fmap__(const(input_.name)),
+        [
+            Require((state, input_) => all(name != input_.name for name, _, _ in state)),
+            Update((state, input_, output) => state + [(input_.name, output, 0)]),
+        ],
+    )
+    put = Command(
+        state => Just(liftA2(
+            Put, Gen.element([var for _, var, _ in state]), Gen.int(Range.linear(0, 200))
+        )) if state else nothing,
+        input_ => modifyIORef(
+            ref, d => {**d, concrete(input_.key): min(input_.value, 100) if has_bug else input_.value}
+        ),
+        [
+            Require((state, input_) => any(var == input_.key for _, var, _ in state)),
+            Update((state, input_, output) => [
+                (name, var, input_.value if var == input_.key else value) for name, var, value in state
+            ]),
+        ],
+    )
+    fetch = Command(
+        state => Just(Gen.element([var for _, var, _ in state]).__fmap__(Fetch)) if state else nothing,
+        input_ => readIORef(ref).__fmap__(d => d[concrete(input_.key)]),
+        [
+            Require((state, input_) => any(var == input_.key for _, var, _ in state)),
+            Ensure((before, after, input_, output) => (
+                output === next(value for _, var, value in after if var == input_.key)
+            )),
+        ],
+    )
+    return [new, put, fetch]
+
+
+def store_test(has_bug: bool) -> Property:
+    ref: IORef[T.Dict[str, int]] = IORef({})
+    commands = store_commands(ref, has_bug)
+
+    @property
+    async def prop() -> PropertyT[IO, Unit]:
+        actions = await forAll(Gen.sequential(Range.linear(1, 50), [], commands))
+        await evalIO(writeIORef(ref, {}))
+        return executeSequential([], actions)
+
+    return prop
+
+
+def test_sequential():
+    assert report_of(store_test(False)).reportStatus == OK()
+    assert failure_of(store_test(True)).failureAnnotations[0].text() |> re.sub$(r"Var \d+ =", "Var ="
+    ) |> .split("\n") == ['Var = New "a"', "Var = Put (Var 0) 101", "Var = Fetch (Var 0)"]
+
+
+def test_parallel():
+    ref: IORef[int] = IORef(0)
+    lock: IORef[int] = IORef(0)
+
+    def count_command(tick: IO[int]) -> Command = Command(
+        const(Just(Gen.constant("count"))),
+        const(tick),
+        [Update((state, _, output) => state + 1), Ensure((before, after, input_, output) => output === after)],
+    )
+
+    def counts(tick: IO[int]) -> Property:
+        @withTests$(20)
+        @withRetries$(5)
+        @property
+        async def prop() -> PropertyT[IO, Unit]:
+            actions = await forAll(Gen.parallel(
+                Range.linear(0, 3), Range.linear(1, 3), 0, [count_command(tick)]
+            ))
+            await evalIO(writeIORef(ref, 0))
+            return executeParallel(0, actions)
+
+        return prop
+
+    racy = readIORef(ref).__bind__(
+        n => threadDelay(2000).__bind__(_ => writeIORef(ref, n + 1)).__fmap__(const(n + 1))
+    )
+    safe = atomicModifyIORef(ref, n => (n + 1, n + 1))
+    assert report_of(counts(safe)).reportStatus == OK()
+    found = failure_of(counts(racy))
+    assert found.failureMessage == "no valid interleaving"
+    assert found.failureAnnotations[0].text().count("count") == 2
+
+
+# Tasty:
+
+
+def tasty(capsys, tree: T.Any, *args: str) -> str:
+    raised(=> unIO(withArgs(list(args), Tasty.defaultMain(tree))))
+    return capsys.readouterr().out
+
+
+def test_tasty(capsys):
+    group = Group("some", [("good", property(success)), ("bad", report_example)])
+    out = tasty(capsys, HH.fromGroup(group), "--hedgehog-tests=30")
+    assert re.match(r"some\n  good: OK.*\n    passed 30 tests\.\n  bad:  FAIL.*\n      ✗ bad failed at ", out)
+    replay = re.search(r'--hedgehog-replay "(.*)"', out)
+    assert replay is not None
+    again = tasty(capsys, HH.testProperty("bad", report_example), "--hedgehog-replay=" + replay[1])
+    assert replay[0] in again
+    assert "--hedgehog-replay" not in tasty(
+        capsys, HH.testProperty("bad", report_example), "--hedgehog-show-replay=False"
+    )

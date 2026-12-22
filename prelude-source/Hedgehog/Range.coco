@@ -1,0 +1,247 @@
+"""
+Hedgehog.Range: how big generated numbers and collections get.
+
+A Range has an origin, which values shrink towards, and bounds that depend on
+the size, which goes from 0 to 99 as a property's tests go on:
+
+    from prelude.Hedgehog import Gen, Range
+
+    Gen.list(Range.linear(0, 100), Gen.int(Range.constant(-5, 5)))
+
+This module is the Range that Hedgehog exports, so the type is Range.Range.
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.enum import maxBound, minBound
+from prelude.base.num import quot, signum
+
+type Size = int
+
+
+data Range[A](origin: A, boundsAt: Size -> (A; A)):
+    """
+    data Range a = Range a (Size -> (a, a))
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Range[B] =
+        Range(func(self.origin), size => (func(self.boundsAt(size)[0]), func(self.boundsAt(size)[1])))
+
+    def __repr__(self) -> str = f"<Range {self.origin!r} {self.boundsAt(99)!r}>"
+
+
+def origin[A](r: Range[A]) -> A =
+    """
+    origin :: Range a -> a
+    """
+    r.origin
+
+
+def bounds[A](size: Size, r: Range[A]) -> (A; A) =
+    """
+    bounds :: Size -> Range a -> (a, a)
+    """
+    r.boundsAt(size)
+
+
+def lowerBound[A](size: Size, r: Range[A]) -> A =
+    """
+    lowerBound :: Ord a => Size -> Range a -> a
+    """
+    min(*T.cast(T.Any, r.boundsAt(size)))
+
+
+def upperBound[A](size: Size, r: Range[A]) -> A =
+    """
+    upperBound :: Ord a => Size -> Range a -> a
+    """
+    max(*T.cast(T.Any, r.boundsAt(size)))
+
+
+# Ranges that don't depend on the size:
+
+
+def singleton[A](x: A) -> Range[A] =
+    """
+    singleton :: a -> Range a
+    """
+    constant(x, x)
+
+
+def constant[A](x: A, y: A) -> Range[A] =
+    """
+    constant :: a -> a -> Range a
+    -- from x to y, shrinking towards x
+    """
+    constantFrom(x, x, y)
+
+
+def constantFrom[A](z: A, x: A, y: A) -> Range[A] =
+    """
+    constantFrom :: a -> a -> a -> Range a
+    -- from x to y, shrinking towards z
+    """
+    Range(z, const((x, y)))
+
+
+def constantBounded(tp: T.Any) -> Range[T.Any] =
+    """
+    constantBounded :: (Bounded a, Num a) => Range a
+    -- all of the type tp, e.g. constantBounded(Int8)
+    """
+    constantFrom(tp(0), minBound(tp), maxBound(tp))
+
+
+# Ranges that grow with the size:
+
+
+def _scaled(scale: (Size, T.Any, T.Any) -> T.Any, z: T.Any, x: T.Any, y: T.Any) -> Range[T.Any] =
+    Range(z, size => (clamp(x, y, scale(size, z, x)), clamp(x, y, scale(size, z, y))))
+
+
+def linear(x: int, y: int) -> Range[int] =
+    """
+    linear :: Integral a => a -> a -> Range a
+    -- from x to y, where the bound at y grows with the size
+    """
+    linearFrom(x, x, y)
+
+
+def linearFrom(z: int, x: int, y: int) -> Range[int] =
+    """
+    linearFrom :: Integral a => a -> a -> a -> Range a
+    -- from x to y, where both bounds start at z:
+    --  bounds(50, linearFrom(0, -10, 20)) == (-5, 10)
+    """
+    _scaled(scaleLinear, z, x, y)
+
+
+def linearFrac(x: float, y: float) -> Range[float] =
+    """
+    linearFrac :: (Fractional a, Ord a) => a -> a -> Range a
+    """
+    linearFracFrom(x, x, y)
+
+
+def linearFracFrom(z: float, x: float, y: float) -> Range[float] =
+    """
+    linearFracFrom :: (Fractional a, Ord a) => a -> a -> a -> Range a
+    """
+    _scaled(scaleLinearFrac, z, x, y)
+
+
+def linearBounded(tp: T.Any) -> Range[T.Any] =
+    """
+    linearBounded :: (Bounded a, Integral a) => Range a
+    -- e.g. linearBounded(Word8)
+    """
+    linearFrom(tp(0), minBound(tp), maxBound(tp))
+
+
+def exponential(x: int, y: int) -> Range[int] =
+    """
+    exponential :: Integral a => a -> a -> Range a
+    -- linear, with a bound that grows exponentially
+    """
+    exponentialFrom(x, x, y)
+
+
+def exponentialFrom(z: int, x: int, y: int) -> Range[int] =
+    """
+    exponentialFrom :: Integral a => a -> a -> a -> Range a
+    """
+    _scaled(scaleExponential, z, x, y)
+
+
+def exponentialBounded(tp: T.Any) -> Range[T.Any] =
+    """
+    exponentialBounded :: (Bounded a, Integral a) => Range a
+    """
+    exponentialFrom(tp(0), minBound(tp), maxBound(tp))
+
+
+def exponentialFloat(x: float, y: float) -> Range[float] =
+    """
+    exponentialFloat :: (Floating a, Ord a) => a -> a -> Range a
+    """
+    exponentialFloatFrom(x, x, y)
+
+
+def exponentialFloatFrom(z: float, x: float, y: float) -> Range[float] =
+    """
+    exponentialFloatFrom :: (Floating a, Ord a) => a -> a -> a -> Range a
+    """
+    _scaled(scaleExponentialFloat, z, x, y)
+
+
+# How they grow:
+
+
+def clamp(x: T.Any, y: T.Any, n: T.Any) -> T.Any =
+    """
+    clamp :: Ord a => a -> a -> a -> a
+    -- n, or whichever of x and y (in either order) it's past
+    """
+    type(x)(max(min(x, y), min(max(x, y), n)))
+
+
+def scaleLinear(size: Size, z: int, n: int) -> int =
+    """
+    scaleLinear :: Integral a => Size -> a -> a -> a
+    """
+    int(z) + quot((d + signum(d)) * clamp(0, 99, size), 100) where:
+        d = int(n) - int(z)
+
+
+def scaleLinearFrac(size: Size, z: T.Any, n: T.Any) -> T.Any =
+    """
+    scaleLinearFrac :: Fractional a => Size -> a -> a -> a
+    """
+    z + (n - z) * (type(n)(clamp(0, 99, size)) / 99)
+
+
+def scaleExponential(size: Size, z: int, n: int) -> int:
+    """
+    scaleExponential :: Integral a => Size -> a -> a -> a
+    """
+    if clamp(0, 99, size) == 99:
+        # (exactly, though a float might not hold it)
+        return n
+    return round(scaleExponentialFloat(size, int(z), int(n)))
+
+
+def scaleExponentialFloat(size: Size, z: float, n: float) -> float =
+    """
+    scaleExponentialFloat :: Floating a => Size -> a -> a -> a
+    """
+    z + _math.copysign((abs(n - z) + 1) ** (clamp(0, 99, size) / 99) - 1, n - z)
+
+
+__all__ = [
+    "Size",
+    "Range",
+    "origin",
+    "bounds",
+    "lowerBound",
+    "upperBound",
+    "singleton",
+    "constant",
+    "constantFrom",
+    "constantBounded",
+    "linear",
+    "linearFrom",
+    "linearFrac",
+    "linearFracFrom",
+    "linearBounded",
+    "exponential",
+    "exponentialFrom",
+    "exponentialBounded",
+    "exponentialFloat",
+    "exponentialFloatFrom",
+    "clamp",
+    "scaleLinear",
+    "scaleLinearFrac",
+    "scaleExponential",
+    "scaleExponentialFloat",
+]

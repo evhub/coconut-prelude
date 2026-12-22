@@ -58,6 +58,7 @@ def _is_runtime(frame: _types.FrameType) -> bool =
     (
         frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"
         or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func"))
+        and not frame.f_code.co_name.startswith("_coconut_where_")
     )
 
 
@@ -79,22 +80,31 @@ def _stack_from(innermost: _types.FrameType) -> CallStack =
         frames = _frames(innermost)
 
 
-def _called_from(inside: str) -> Maybe[SrcLoc]:
+def _is_program(frame: _types.FrameType) -> bool =
+    """Whether frame is in a program that uses the prelude."""
+    not _is_runtime(frame) and not _is_library(frame.f_globals.get("__name__", ""))
+
+
+def _calling_frame(inside: str, start: _types.FrameType) -> _types.FrameType?:
     """
-    Where the modules whose names start with inside were called from, if
-    that's not in the prelude (which it is if the function that called them
-    was optimized away as a tail call).
+    The frame that the modules whose names start with inside were called
+    from, if that's not in the prelude (which it is if the function that
+    called them was optimized away as a tail call).
     """
     frame = next(
         (
-            f for f in unfold(_unwind, _sys._getframe(1))
+            f for f in unfold(_unwind, start)
             if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith(inside)
         ),
         None,
     )
-    return nothing if frame is None or _is_library(frame.f_globals.get("__name__", "")) else (
-        Just(_location(frame, frame.f_lineno))
-    )
+    return frame if frame is not None and _is_program(frame) else None
+
+
+def _called_from(inside: str) -> Maybe[SrcLoc]:
+    """Where the modules whose names start with inside were called from (see _calling_frame)."""
+    frame = _calling_frame(inside, _sys._getframe(1))
+    return nothing if frame is None else Just(_location(frame, frame.f_lineno))
 
 
 def callStack() -> CallStack:

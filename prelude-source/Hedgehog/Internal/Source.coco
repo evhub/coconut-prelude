@@ -1,0 +1,129 @@
+"""
+Hedgehog.Internal.Source: where in a program things happened, and the source
+code there, which failures are shown in.
+"""
+
+import typing as T
+import linecache as _linecache
+import os as _os
+import re as _re
+import sys as _sys
+import types as _types
+
+from prelude.GHC.Stack import _calling_frame, _is_program, _location
+
+
+data Span(spanFile: str, spanStartLine: int, spanStartColumn: int, spanEndLine: int, spanEndColumn: int):
+    """
+    data Span
+    -- lines and columns count from 1, and the end column is after the end
+    """
+
+
+data Declaration(file: str, line: int, source: T.Tuple[str, ...]):
+    """A top-level declaration: which file and line it starts at, and its lines."""
+
+
+# In compiled Coconut, each line ends with a comment that says where it's from.
+_from_coconut = _re.compile(r"\s*#\s?\d+ \(line in Coconut source\)$")
+
+
+@memoize()
+def _lines_of(path: str) -> T.List[str] =
+    """A file's lines, or [] if it can't be read."""
+    [_from_coconut.sub("", line.rstrip("\n")) for line in _linecache.getlines(path)]
+
+
+def _span_at(frame: _types.FrameType, line: int) -> Span:
+    """The span of the statement at a line of frame's code, in its Coconut source if that's there."""
+    found = _location(frame, line)
+    file, start = (
+        (found.srcLocFile, found.srcLocStartLine) if _os.path.exists(found.srcLocFile)
+        else (frame.f_code.co_filename, line)
+    )
+    lines = _lines_of(file)
+    text = lines[start - 1] if start <= len(lines) else ""
+    end = _statement_end(lines, start, start, 0)
+    end_text = lines[end - 1] if end <= len(lines) else ""
+    return Span(file, start, len(text) - len(text.lstrip()) + 1, end, len(end_text.rstrip()) + 1)
+
+
+_strings = _re.compile(r"""'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|#.*""")
+
+
+def _statement_end(lines: T.List[str], start: int, line: int, depth: int) -> int:
+    """The line that the statement at start ends on, going by its brackets."""
+    if line > min(len(lines), start + 50):
+        return start
+    code = _strings.sub("", lines[line - 1])
+    now = depth + sum(map(code.count, "([{")) - sum(map(code.count, ")]}"))
+    return line if now <= 0 else _statement_end(lines, start, line + 1, now)
+
+
+def getCaller() -> Span?:
+    """
+    getCaller :: CallStack -> Maybe Span
+    -- where Hedgehog was called from
+    """
+    frame = _calling_frame("prelude.Hedgehog", _sys._getframe(1))
+    return None if frame is None else _span_at(frame, frame.f_lineno)
+
+
+def raisedAt(err: BaseException) -> Span? =
+    """The line of the program, rather than of the prelude, that an exception came through first."""
+    next(
+        (_span_at(tb.tb_frame, tb.tb_lineno) for tb in _traceback(err.__traceback__) if _is_program(tb.tb_frame)),
+        None,
+    )
+
+
+def _traceback(tb: _types.TracebackType?) -> _types.TracebackType$[] =
+    () if tb is None else (tb,) :: _traceback(tb.tb_next)
+
+
+_starts = _re.compile(r"[^\W\d]|@|\\")
+
+
+def _is_start(line: str) -> bool = _starts.match(line) is not None
+
+
+def readDeclaration(span: Span) -> Declaration?:
+    """
+    readDeclaration :: MonadIO m => FilePath -> LineNo -> m (Maybe (String, Pos String))
+    -- the top-level declaration that a span is in
+    """
+    lines = _lines_of(span.spanFile)
+    if not span.spanEndLine <= len(lines):
+        return None
+    before = [i for i in range(span.spanStartLine) if _is_start(lines[i])]
+    first = _decorated(lines, before[-1]) if before else 0
+    after = next(
+        (i for i in range(span.spanEndLine, len(lines)) if lines[i] and not lines[i][0].isspace()), len(lines)
+    )
+    # (a closing bracket at the start of a line is still part of the declaration)
+    end = after + 1 if after < len(lines) and lines[after][0] in ")]}" else after
+    return Declaration(_relative(span.spanFile), first + 1, tuple(_without_blanks(lines[first:end])))
+
+
+def _decorated(lines: T.List[str], i: int) -> int =
+    """The line where the decorators of what starts at line i do."""
+    _decorated(lines, i - 1) if i > 0 and lines[i - 1].startswith("@") else i
+
+
+def _without_blanks(lines: T.List[str]) -> T.List[str] =
+    _without_blanks(lines[:-1]) if lines and not lines[-1].strip() else lines
+
+
+def _relative(path: str) -> str =
+    """The path from the current directory, if it's in there."""
+    rel if not rel.startswith("..") else path where:
+        rel = _os.path.relpath(path)
+
+
+__all__ = [
+    "Span",
+    "Declaration",
+    "getCaller",
+    "raisedAt",
+    "readDeclaration",
+]

@@ -1,0 +1,204 @@
+"""
+Hedgehog: property-based testing where shrinking comes for free (the hedgehog
+package).
+
+    from prelude.Hedgehog import *
+    from prelude.Hedgehog import operator ===
+
+    @property
+    async def prop_reverse():
+        xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))
+        return reverse(reverse(xs)) === xs
+
+    if __name__ == "__main__":
+        defaultMain([checkSequential(discover())])
+
+In QuickCheck, a type has a way to shrink its values, which knows nothing of
+how they were generated. Here, a generator makes a value along with everything
+that it can shrink to, so a shrunk value always could have been generated, and
+nothing has to be written for new types. When a property fails, the report has
+the source of the test, with the smallest values that make it fail and the
+line where it did.
+
+A property is a do block of PropertyT, which draws from generators with forAll
+and checks with (===), diff, assert_, and so on. Its result is its last action,
+so it returns the last check (or success). evalIO runs an IO action. Any
+exception fails the test, and the report says where it came from.
+
+Gen and Range are Hedgehog.Gen and Hedgehog.Range, for Gen.int, Range.linear,
+and the rest; their types are Gen.Gen and Range.Range (or GenT). To keep
+Python's own property and eval, name what you need instead of using *.
+"""
+
+import typing as T
+import sys as _sys
+import types as _types
+
+from prelude.GHC.Stack import _calling_frame
+from prelude.Hedgehog import Gen, Range  # NOQA (re-exported)
+from prelude.Hedgehog.Internal.Gen import GenT  # NOQA (re-exported)
+from prelude.Hedgehog.Internal.Property import (  # NOQA (re-exported)
+    \eval,
+    \property,
+    Group,
+    Property,
+    PropertyT,
+    Skip,
+    SkipNothing,
+    SkipToShrink,
+    SkipToTest,
+    Test,
+    TestT,
+    annotate,
+    annotateShow,
+    assert_,
+    classify,
+    collect,
+    cover,
+    diff,
+    discard,
+    evalEither,
+    evalEitherM,
+    evalExceptT,
+    evalIO,
+    evalM,
+    evalMaybe,
+    evalMaybeM,
+    evalNF,
+    failure,
+    footnote,
+    footnoteShow,
+    forAll,
+    forAllT,
+    forAllWith,
+    forAllWithT,
+    label,
+    success,
+    test,
+    verifiedTermination,
+    withConfidence,
+    withDiscards,
+    withRetries,
+    withShrinks,
+    withSkip,
+    withTests,
+)
+from prelude.Hedgehog.Internal.Property import operator ===, operator /==  # NOQA (re-exported)
+from prelude.Hedgehog.Internal.Runner import (  # NOQA (re-exported)
+    check, checkParallel, checkSequential, recheck, recheckAt,
+)
+from prelude.Hedgehog.Internal.Seed import Seed  # NOQA (re-exported)
+from prelude.Hedgehog.Internal.State import (  # NOQA (re-exported)
+    Action, Callback, Command, Concrete, Ensure, Opaque, Parallel, Require, Sequential, Symbolic, Update, Var, concrete,
+    executeParallel, executeSequential, opaque,
+)
+from prelude.Hedgehog.Internal.Tripping import tripping  # NOQA (re-exported)
+from prelude.Hedgehog.Main import defaultMain  # NOQA (re-exported)
+
+
+def _group(prefix: str, names: T.Mapping[str, T.Any]) -> Group =
+    Group(names.get("__name__", "?"), [
+        (name, prop) for name, prop in names.items() if name.startswith(prefix) and prop `isinstance` Property
+    ])
+
+
+def _callers_names() -> T.Mapping[str, T.Any] =
+    {} if frame is None else frame.f_globals where:
+        frame = _calling_frame("prelude.Hedgehog", _sys._getframe(1))
+
+
+def discover(module: _types.ModuleType? = None) -> Group =
+    """
+    discover :: TExpQ Group
+    -- the properties in a module (by default, the one that this is called
+    --  in, up to there) whose names start with prop_, in order
+    """
+    found = _callers_names() if module is None else vars(module)
+    _group("prop_", found)
+
+
+def discoverPrefix(prefix: str, module: _types.ModuleType? = None) -> Group =
+    """
+    discoverPrefix :: String -> TExpQ Group
+    """
+    found = _callers_names() if module is None else vars(module)
+    _group(prefix, found)
+
+
+__all__ = [
+    "Gen",
+    "Range",
+    "GenT",
+    "eval",
+    "property",
+    "Group",
+    "Property",
+    "PropertyT",
+    "Skip",
+    "SkipNothing",
+    "SkipToShrink",
+    "SkipToTest",
+    "Test",
+    "TestT",
+    "annotate",
+    "annotateShow",
+    "assert_",
+    "classify",
+    "collect",
+    "cover",
+    "diff",
+    "discard",
+    "evalEither",
+    "evalEitherM",
+    "evalExceptT",
+    "evalIO",
+    "evalM",
+    "evalMaybe",
+    "evalMaybeM",
+    "evalNF",
+    "failure",
+    "footnote",
+    "footnoteShow",
+    "forAll",
+    "forAllT",
+    "forAllWith",
+    "forAllWithT",
+    "label",
+    "success",
+    "test",
+    "verifiedTermination",
+    "withConfidence",
+    "withDiscards",
+    "withRetries",
+    "withShrinks",
+    "withSkip",
+    "withTests",
+    "check",
+    "checkParallel",
+    "checkSequential",
+    "recheck",
+    "recheckAt",
+    "Seed",
+    "Action",
+    "Callback",
+    "Command",
+    "Concrete",
+    "Ensure",
+    "Opaque",
+    "Parallel",
+    "Require",
+    "Sequential",
+    "Symbolic",
+    "Update",
+    "Var",
+    "concrete",
+    "executeParallel",
+    "executeSequential",
+    "opaque",
+    "tripping",
+    "defaultMain",
+    "discover",
+    "discoverPrefix",
+    (===).__name__,
+    (/==).__name__,
+]

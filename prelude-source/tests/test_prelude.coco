@@ -608,6 +608,8 @@ def test_Show() -> None:
     assert show(float("inf")) == "Infinity"
     assert show({1: "a"}) == 'fromList [(1,"a")]'
     assert show("\xe9" + "1") == '"\\233\\&1"'
+    assert show("123") == '"123"'
+    assert show("\x0eH\x0f1") == r'"\SO\&H\SI1"'
     assert show(pure(1)) == "pure 1"
     assert shows(3)("abc") == "3abc"
     assert showList([1])("abc") == "[1]abc"

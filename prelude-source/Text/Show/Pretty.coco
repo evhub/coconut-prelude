@@ -1,0 +1,423 @@
+"""
+Text.Show.Pretty: laying out values over several lines, so that big ones can
+be read (the pretty-show package).
+
+    data Person(name: str, friends: str[])
+
+    unIO(pPrint([Person("Ada", ["Charles", "Mary"]), ...]))
+    # [ Person { name = "Ada" , friends = [ "Charles" , "Mary" ] }
+    # , ...
+    # ]
+
+This works on what show gives, which it reads as a Value: the text of a Haskell
+value, whatever type it came from. Something that it can't read is left as it
+is.
+"""
+
+import typing as T
+import re as _re
+
+from prelude.base.foldable import toList
+from prelude.base.io import IO, putStrLn
+from prelude.base.show import show, showsPrec
+from prelude.base.types import Maybe, Just, Nothing, nothing, Left, Right, Unit, maybe
+from prelude.Text.Parsec import (
+    Parsec,
+    between,
+    choice,
+    eof,
+    lazy,
+    many,
+    many1,
+    option,
+    parse,
+    parserZero,
+    sepBy,
+    token,
+    try_,
+    initialPos,
+)
+from prelude.Prettyprinter import (
+    AvailablePerLine, Doc, LayoutOptions, align, hcat, layoutPretty, nest, parens, pretty, sep, vsep, operator <+>
+)
+from prelude.Prettyprinter.Render.Text import renderStrict
+
+type Name = str
+
+
+union Value:
+    """
+    data Value
+      = Con Name [Value]              -- a constructor and its fields
+      | InfixCons Value [(Name, Value)]  -- a chain of infix constructors
+      | Rec Name [(Name, Value)]      -- a record
+      | Tuple [Value]
+      | List [Value]
+      | Neg Value                     -- a negative number
+      | Ratio Value Value
+      | Integer String                -- these hold the text that they're shown as
+      | Float String
+      | Char String
+      | String String
+      | Date String                   -- 2003-02-01
+      | Time String                   -- 08:30:21
+      | Quote String                  -- [time|2003-02-01T08:30:21Z|]
+    """
+    data Con(name: Name, fields: Value[])
+    data InfixCons(first: Value, others: (Name; Value)[])
+    data Rec(name: Name, named: (Name; Value)[])
+    data Tuple(items: Value[])
+    data List(items: Value[])
+    data Neg(positive: Value)
+    data Ratio(top: Value, bottom: Value)
+    data Integer(text: str)
+    data Float(text: str)
+    data Char(text: str)
+    data String(text: str)
+    data Date(text: str)
+    data Time(text: str)
+    data Quote(text: str)
+
+
+# Reading values:
+
+
+data _Token(kind: str, text: str)
+
+_tokens = _re.compile(r"""
+    (?P<space>\s+)
+    | (?P<quote>\[[a-z][\w']*\|.*?\|\])
+    | (?P<date>\d+-\d+-\d+)
+    | (?P<time>\d+:\d+:\d+(?:\.\d+)?)
+    | (?P<float>\d+(?:\.\d+(?:[eE][-+]?\d+)?|[eE][-+]?\d+))
+    | (?P<integer>0[xXoObB][\da-fA-F]+|\d[\da-fA-F]*)
+    | (?P<string>"(?:[^"\\]|\\.)*")
+    | (?P<char>'(?:[^'\\]|\\[^']+|\\')')
+    | (?P<name>(?:[^\W\d][\w']*\.)*[^\W\d][\w']*)
+    | (?P<special>[()\[\]{},`])
+    | (?P<symbol>(?:[A-Z][\w']*\.)*(?:[!#$%&*+./<=>?@\\^|~:-]|(?![_"'])[^\w\s\x00-\x7f])+)
+    | (?P<unknown>.)
+""", _re.VERBOSE | _re.DOTALL)
+
+
+def _lexed(s: str) -> T.List[_Token] =
+    [_Token(m.lastgroup or "unknown", m.group()) for m in _tokens.finditer(s) if m.lastgroup != "space"]
+
+
+def _satisfying(pred: _Token -> bool) -> Parsec[str] =
+    token(show, const(initialPos("")), t => Just(t.text) if pred(t) else nothing)
+
+
+def _exactly(s: str) -> Parsec[str] = _satisfying(=> _.text == s and _.kind in ("special", "symbol"))
+
+
+def _kind(kind: str) -> Parsec[str] = _satisfying(=> _.kind == kind)
+
+
+def _wrapped(\open: str, p: T.Any, close: str) -> Parsec[T.Any] = between(_exactly(\open), _exactly(close), p)
+
+
+def _literal(kind: str, make: str -> Value) -> Parsec[Value] = _kind(kind).__fmap__(make)
+
+
+_value: Parsec[Value] = lazy(() => _app.__bind__(
+    v => (
+        _exactly("%").__bind__(_ => _app).__fmap__(Ratio$(v))
+        .__alt__(many1(_infix_part).__fmap__(InfixCons$(v)))
+        .__alt__(T.cast(T.Any, _always(v)))
+    )
+))
+
+
+def _always(x: T.Any) -> Parsec[T.Any] = many(parserZero).__fmap__(const(x))
+
+
+# (an operator in parentheses, a name, or something like <function>)
+_con: Parsec[str] = choice([
+    _kind("name"),
+    try_(_wrapped("(", _kind("symbol"), ")")).__fmap__(op => f"({op})"),
+    try_(_wrapped("<", _kind("name"), ">")).__fmap__(name => f"<{name}>"),
+])
+
+_field: Parsec[(Name; Value)] = _kind("name").__bind__(
+    name => _exactly("=").__bind__(_ => _value).__fmap__(v => (name, v))
+)
+
+_atom: Parsec[Value] = choice([
+    _con.__bind__(name => option(
+        Con(name, []), _wrapped("{", sepBy(_field, _exactly(",")), "}").__fmap__(Rec$(name))
+    )),
+    _wrapped("(", sepBy(_value, _exactly(",")), ")").__fmap__(vs => vs[0] if len(vs) == 1 else Tuple(vs)),
+    _wrapped("[", sepBy(_value, _exactly(",")), "]").__fmap__(List),
+    _literal("integer", Integer),
+    _literal("float", Float),
+    _literal("string", String),
+    _literal("char", Char),
+    _literal("date", Date),
+    _literal("time", Time),
+    _literal("quote", Quote),
+])
+
+_app: Parsec[Value] = (
+    _exactly("-").__bind__(_ => _atom).__fmap__(Neg)
+    .__alt__(many1(_atom).__fmap__(vs => _applied(vs)))
+)
+
+_infix_part: Parsec[(Name; Value)] = (
+    _satisfying(=> _.kind == "symbol" and _.text != "=")
+    .__alt__(_wrapped("`", _kind("name"), "`").__fmap__(name => f"`{name}`"))
+    .__bind__(op => _app.__fmap__(v => (op, v)))
+)
+
+
+case def _applied:
+    """The application of the first value to the others."""
+    type(vs: T.List[Value]) -> Value
+    case([v]) = v
+    case([Con("", [])] + vs) = _applied(vs)
+    case([Con(x, args)] + vs) = Con(x, [*args, *vs])
+    # (not something that Haskell shows, so the constructor has no name)
+    case(vs) = Con("", [w for v in vs for w in (v.fields if v `isinstance` Con and not v.name else [v])])
+
+
+def parseValue(s: str) -> Maybe[Value] =
+    """
+    parseValue :: String -> Maybe Value
+    -- reads text in the form that show gives
+    """
+    parse(_value.__bind__(v => eof.__fmap__(const(v))), "", _lexed(s)) |> _found
+
+
+case def _found:
+    type(result: T.Any) -> Maybe[Value]
+    case(Right(v)) = Just(v)
+    case(Left(_)) = nothing
+
+
+def reify(x: T.Any) -> Maybe[Value] =
+    """
+    reify :: Show a => a -> Maybe Value
+    """
+    parseValue(show(x))
+
+
+# Laying them out:
+
+
+case def valToDoc:
+    """
+    valToDoc :: Value -> Doc ann
+    -- a document for the Prettyprinter package
+    """
+    type(val: Value) -> Doc
+    case(Con("", vs)) = align(sep(map(_atom_doc, vs)))
+    case(Con(c, vs)) = _hung(pretty(c), align(sep(map(_atom_doc, vs)))) if vs else pretty(c)
+    case(InfixCons(v, others)) = _hung(docs[0], align(sep(docs[1:]))) where:
+        items = [_infix_doc(x) for x in [v] + [x for _, x in others]]
+        docs = [x <+> pretty(op) for x, (op, _) in zip(items, others)] + items[-1:]
+    case(Rec(c, fields)) = _hung(pretty(c), _block(
+        sep, "{", "}", [_hung(hcat([pretty(name), pretty(" =")]), valToDoc(v)) for name, v in fields]
+    ))
+    case(List(vs)) = _block(sep, "[", "]", map(valToDoc, vs))
+    case(Tuple(vs)) = _block(sep, "(", ")", map(valToDoc, vs))
+    case(Neg(v)) = hcat([pretty("-"), _atom_doc(v)])
+    case(Ratio(x, y)) = _hung(_atom_doc(x) <+> pretty("%"), _atom_doc(y))
+    case(literal) = pretty(literal.text)
+
+
+def _hung(title: Doc, body: Doc) -> Doc =
+    """body after title, or else under it."""
+    align(nest(2, sep([title, body])))
+
+
+def _is_infix_atom(v: Value) -> bool = not v `isinstance` (InfixCons, Ratio, Neg)
+
+
+def _is_atom(v: Value) -> bool = _is_infix_atom(v) and not (v `isinstance` Con and v.fields)
+
+
+def _atom_doc(v: Value) -> Doc = valToDoc(v) if _is_atom(v) else parens(align(valToDoc(v)))
+
+
+def _infix_doc(v: Value) -> Doc = valToDoc(v) if _is_infix_atom(v) else parens(align(valToDoc(v)))
+
+
+def _block(join: T.Any, \open: str, close: str, docs: Doc$[]) -> Doc =
+    align(join([
+        pretty(\open if i == 0 else ",") <+> align(d) for i, d in enumerate(items)
+    ] + [pretty(close)])) if items else pretty(\open + close) where:
+        items = list(docs)
+
+
+def _rendered(doc: Doc) -> str =
+    # (the widths that the pretty package uses)
+    renderStrict(layoutPretty(LayoutOptions(AvailablePerLine(100, 0.67)), doc))
+
+
+def valToStr(val: Value) -> str =
+    """
+    valToStr :: Value -> String
+    """
+    _rendered(valToDoc(val))
+
+
+def ppDoc(x: T.Any) -> Doc =
+    """
+    ppDoc :: Show a => a -> Doc ann
+    """
+    _shown_doc(show(x))
+
+
+def _shown_doc(s: str) -> Doc = maybe(pretty(s), valToDoc, parseValue(s))
+
+
+def ppShow(x: T.Any) -> str =
+    """
+    ppShow :: Show a => a -> String
+    -- like show, but laid out over as many lines as it needs
+    """
+    prettyShown(show(x))
+
+
+def prettyShown(s: str) -> str =
+    """ppShow, for the text that show gave for a value."""
+    _rendered(_shown_doc(s))
+
+
+def ppDocList(xs: T.Any$[]) -> Doc =
+    """
+    ppDocList :: (Foldable f, Show a) => f a -> Doc ann
+    """
+    _block(vsep, "[", "]", map(ppDoc, toList(xs)))
+
+
+def ppShowList(xs: T.Any$[]) -> str =
+    """
+    ppShowList :: (Foldable f, Show a) => f a -> String
+    -- puts each element on a line of its own
+    """
+    _rendered(ppDocList(xs))
+
+
+def pPrint(x: T.Any) -> IO[Unit] =
+    """
+    pPrint :: Show a => a -> IO ()
+    """
+    putStrLn(ppShow(x))
+
+
+def pPrintList(xs: T.Any$[]) -> IO[Unit] =
+    """
+    pPrintList :: (Foldable f, Show a) => f a -> IO ()
+    """
+    putStrLn(ppShowList(xs))
+
+
+# Hiding parts of values:
+
+
+def hideCon(collapse: bool, hidden: Name -> bool, val: Value) -> Value =
+    """
+    hideCon :: Bool -> (Name -> Bool) -> Value -> Value
+    -- hides the constructors whose names satisfy hidden, along with any
+    --  record fields that hold them (and if collapse, constructors that only
+    --  have hidden fields)
+    """
+    maybe(_hidden, ident, _without(collapse, hidden, val))
+
+
+_hidden: Value = Con("_", [])
+
+
+case def _without:
+    """val without what's hidden, or Nothing if that's all of it."""
+    type(collapse: bool, hidden: Name -> bool, val: Value) -> Maybe[Value]
+    case(_, hidden, Con(x, _) if hidden(x)) = nothing
+    case(_, hidden, Rec(x, _) if hidden(x)) = nothing
+    case(_, hidden, InfixCons(_, others) if any(hidden(op) for op, _ in others)) = nothing
+    case(collapse, hidden, Con(x, vs)) = _without_all(collapse, hidden, vs).__fmap__(Con$(x))
+    case(collapse, hidden, Rec(x, fields)) =
+        nothing if collapse and fields and not kept else Just(Rec(x, kept)) where:
+            kept = [
+                (name, new.x) for name, v in fields for new in [_without(collapse, hidden, v)] if new `isinstance` Just
+            ]
+    case(collapse, hidden, InfixCons(v, others)) =
+        _without_all(collapse, hidden, [v] + [x for _, x in others]).__fmap__(
+            vs => InfixCons(vs[0], list(zip([op for op, _ in others], vs[1:])))
+        )
+    case(collapse, hidden, Tuple(vs)) = _without_all(collapse, hidden, vs).__fmap__(Tuple)
+    case(collapse, hidden, List(vs)) = _without_all(collapse, hidden, vs).__fmap__(List)
+    case(collapse, hidden, Neg(v)) = _without(collapse, hidden, v).__fmap__(Neg)
+    case(collapse, hidden, Ratio(x, y)) =
+        _without_all(collapse, hidden, [x, y]).__fmap__(vs => Ratio(vs[0], vs[1]))
+    case(_, _, literal) = Just(literal)
+
+
+def _without_all(collapse: bool, hidden: Name -> bool, vals: Value[]) -> Maybe[T.List[Value]] =
+    nothing if collapse and vals and all(new `isinstance` Nothing for new in news) else Just(
+        [maybe(_hidden, ident, new) for new in news]
+    ) where:
+        news = [_without(collapse, hidden, v) for v in vals]
+
+
+data PreProc[A](preprocess: Value -> Value, x: A):
+    """
+    data PreProc a = PreProc (Value -> Value) a
+    -- a value that's changed before it's shown, such as by hideCon
+    """
+
+    def __showsPrec__(self, d: int) -> (str -> str):
+        shown = showsPrec(d, self.x)("")
+        new = maybe(shown, self.preprocess ..> valToStr, parseValue(shown))
+        return ((f"({new})" if shown.startswith("(") and not new.startswith("(") else new) + .)
+
+
+def ppHide[A](hidden: Name -> bool, x: A) -> PreProc[A] =
+    """
+    ppHide :: (Name -> Bool) -> a -> PreProc a
+    -- hides the constructors whose names satisfy hidden when x is shown
+    """
+    PreProc(hideCon$(False, hidden), x)
+
+
+def ppHideNested[A](hidden: Name -> bool, x: A) -> PreProc[A] =
+    """
+    ppHideNested :: (Name -> Bool) -> a -> PreProc a
+    -- ppHide, which also hides what's left with only hidden fields
+    """
+    PreProc(hideCon$(True, hidden), x)
+
+
+__all__ = [
+    "Name",
+    "Value",
+    "Con",
+    "InfixCons",
+    "Rec",
+    "Tuple",
+    "List",
+    "Neg",
+    "Ratio",
+    "Integer",
+    "Float",
+    "Char",
+    "String",
+    "Date",
+    "Time",
+    "Quote",
+    "reify",
+    "parseValue",
+    "valToDoc",
+    "valToStr",
+    "ppDoc",
+    "ppShow",
+    "prettyShown",
+    "ppDocList",
+    "ppShowList",
+    "pPrint",
+    "pPrintList",
+    "hideCon",
+    "PreProc",
+    "ppHide",
+    "ppHideNested",
+]

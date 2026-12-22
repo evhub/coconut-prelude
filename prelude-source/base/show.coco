@@ -68,23 +68,19 @@ case def _escape_char:
     case(c) = c
 
 
-def showLitString(s: str) -> str:
+def showLitString(s: str) -> str =
     """
     The Haskell string literal for s, e.g. showLitString('a"b') == '"a\\"b"'.
     """
+    '"' + "".join(
+        (r"\&" if _runs_on(before, c) else "") + ('\\"' if c == '"' else _escape_char(c))
+        for before, c in zip(" " + s, s)
+    ) + '"'
 
-    def go(acc: T.Tuple[str, ...], ic: (int; str)) -> T.Tuple[str, ...]:
-        i, c = ic
-        escaped = '\\"' if c == '"' else _escape_char(c)
-        # a numeric escape followed by a digit needs a \& separator, as does \SO followed by H
-        needs_sep = (
-            i > 0
-            and ((_escape_char(s[i - 1]).lstrip("\\").isdigit() and c.isdigit())
-                or (s[i - 1] == "\x0e" and c == "H"))
-        )
-        return acc + (("\\&" if needs_sep else "") + escaped,)
 
-    return '"' + "".join(reduce(go, enumerate(s), ())) + '"'
+def _runs_on(before: str, c: str) -> bool =
+    """Whether c would be taken as part of the escape before it (as a digit of a number, or the H of \\SOH)."""
+    before > "\x7f" and c in "0123456789" or before == "\x0e" and c == "H"
 
 
 def showLitChar(c: str) -> str =

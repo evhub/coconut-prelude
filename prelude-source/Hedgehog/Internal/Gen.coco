@@ -1,0 +1,795 @@
+"""
+Hedgehog.Internal.Gen: the generator monad, and the generators that
+Hedgehog.Gen exports (with a _ before the names there that are Python's too:
+Gen.list is _list here).
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asActionOf, bind, \fmap, liftA2, liftIO, mappend
+from prelude.base.enum import fromEnum, maxBound, minBound, toEnum
+from prelude.base.foldable import sequence, toList
+from prelude.base.io import IO, putStr, unIO
+from prelude.base.parsers import Liftable, lift_whole
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Monad import filterM
+from prelude.Data.List.NonEmpty import NonEmpty, fromList as _to_non_empty
+from prelude.Data.Sequence import Seq
+from prelude.Hedgehog import Range as _Range
+from prelude.Hedgehog.Internal import Program as _P, Seed as _Seed, Shrink as _Shrink, Tree as _Tree
+from prelude.Hedgehog.Internal.Seed import Seed
+from prelude.Hedgehog.Internal.Tree import Effect, Node
+from prelude.Hedgehog.Range import Range, Size
+
+
+data GenT[M, A](program: _P.Program) from Monadic[A], Liftable:
+    """
+    newtype GenT m a = GenT {unGenT :: Size -> Seed -> TreeT (MaybeT m) a}
+    -- a generator of random values, which knows how to shrink them. In a do
+    --  block, a value can depend on the ones before it, but then it can only
+    --  shrink after they do; values that are combined with liftA2, traverse,
+    --  and the like shrink independently, which finds smaller examples.
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> GenT[T.Any, B] = GenT(_P.Pure(x))
+
+    def __fmap__[B](self, func: A -> B) -> GenT[M, B] = GenT(_mapped(func, self.program))
+
+    def __ap__(self, other: T.Any) -> GenT = GenT(_applied(self.program, asGenT(other).program))
+
+    def __bind__[B](self, func: A -> GenT[M, B]) -> GenT[M, B] = GenT(_P.Bind(self.program, func, _program_of))
+
+    @staticmethod
+    def __fail__(msg: str) -> GenT:
+        raise ValueError(msg)
+
+    @staticmethod
+    def __empty__() -> GenT = GenT(_P.Discard())
+
+    def __alt__[B](self, other: GenT[M, B]) -> GenT[M, A | B] =
+        GenT(_P.OrElse(self.program, asGenT(other).program))
+
+    def __mappend__(self, other: T.Any) -> GenT = liftA2(mappend, self, asGenT(other))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> GenT = GenT(_P.Lift(m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> GenT = GenT(_P.Lift(liftIO(io)))
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> GenT = GenT(_P.Control(run => func(_program_of ..> run)))
+
+    @staticmethod
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state.value) if state `isinstance` Node else nothing
+
+    def __hoist__(self, nat: T.Any -> T.Any) -> GenT = GenT(_hoisted(nat, self.program))
+
+    def __within__(self, example: T.Any) -> T.Any = _within(self, example)
+
+    def __repr__(self) -> str = "<Gen>"
+
+
+#: type Gen = GenT Identity
+type Gen[A] = GenT[T.Any, A]
+
+
+def _within(m: T.Any, example: T.Any) -> T.Any =
+    """
+    m as an action of a transformer over its monad. A do block of the
+    transformer's can start with one of m's actions, so what a bind's
+    function gives has to be the transformer's too.
+    """
+    (
+        lift_whole(m._replace(program=m.program.m), example).__bind__(m.program.func)
+        if m.program `isinstance` _P.Bind else lift_whole(m, example)
+    )
+
+
+def _hoisted(nat: T.Any -> T.Any, program: _P.Program) -> _P.Program =
+    _P.Control(run => nat(run(program)) `bind` (step => _Tree.lower(_Tree.hoistStep(nat, step))))
+
+
+data _Applied(steps: T.Tuple[T.Any, ...]):
+    """
+    How the applicative's results are combined, without nesting (so that
+    traverse can go over a long list): starting with the first value, each
+    step is a function to apply to the result so far, or None to apply the
+    result to the next value.
+    """
+    def __call__(self, nodes: T.List[Node[T.Any]]) -> Node[T.Any] = _Tree.zipNodes(self.of_values, nodes)
+
+    def of_values(self, vals: T.Any[]) -> T.Any =
+        rest = iter(vals)
+        reduce((acc, func) => acc(next(rest)) if func is None else func(acc), self.steps, next(rest))
+
+
+case def _mapped:
+    type(func: T.Any -> T.Any, program: _P.Program) -> _P.Program
+    case(func, _P.Collect(ms, _Applied(steps))) = _P.Collect(ms, _Applied(steps + (func,)))
+    case(func, program) = _P.Map(program, func)
+
+
+case def _applied:
+    type(func: _P.Program, arg: _P.Program) -> _P.Program
+    case(_P.Collect(ms, _Applied(steps)), arg) = _P.Collect((*ms, arg), _Applied(steps + (None,)))
+    case(func, arg) = _P.Collect((func, arg), _Applied((None,)))
+
+
+_nullGen: GenT = GenT(_P.Pure(None))
+
+
+def asGenT[M, A](g: GenT[M, A]) -> GenT[M, A] =
+    """
+    asGenT :: GenT m a -> GenT m a
+    -- resolves placeholders like pure(x) and empty to GenT
+    """
+    g `asActionOf` _nullGen
+
+
+def _program_of(g: T.Any) -> _P.Program = asGenT(g).program
+
+
+def runGenT(size: Size, seed: Seed, g: GenT[T.Any, T.Any]) -> T.Any =
+    """
+    runGenT :: Size -> Seed -> GenT m a -> TreeT (MaybeT m) a
+    -- an action that gives a Node, or None if the value was discarded
+    """
+    _Tree.deferred(() => _P.evaluate(_program_of(g), size, seed))
+
+
+case def _without_effects:
+    type(step: _Tree.Step[T.Any]) -> Node[T.Any]?
+    case(Effect(_)):
+        raise TypeError("this generator has effects, so it can only be used with forAllT")
+    case(node) = node
+
+
+def evalGen[A](size: Size, seed: Seed, g: Gen[A]) -> Maybe[Node[A]] =
+    """
+    evalGen :: Size -> Seed -> Gen a -> Maybe (Tree a)
+    """
+    (nothing if node is None else Just(node)) where:
+        node = _without_effects(_P.evaluate(_program_of(g), size, seed))
+
+
+def toTree[A](g: Gen[A]) -> Gen[Node[A]] =
+    """
+    toTree :: Gen a -> Gen (Tree a)
+    -- generates a value with everything it shrinks to, which it doesn't shrink
+    """
+    generate((size, seed) => evalGen(size, seed, g)).__bind__(
+        found => constant(found.x) if found `isinstance` Just else discard
+    )
+
+
+def fromTree[A](node: Node[A]) -> Gen[A] =
+    """
+    fromTree :: MonadGen m => Tree a -> m a
+    -- always generates the root, which shrinks to the rest
+    """
+    GenT(_P.Draw((size, seed) => node))
+
+
+def mapGenT(func: Node[T.Any] -> Node[T.Any]?, g: Gen[T.Any]) -> GenT =
+    """
+    mapGenT :: (TreeT (MaybeT m) a -> TreeT (MaybeT n) b) -> GenT m a -> GenT n b
+    -- changes the whole tree of values that g gives
+    """
+    GenT(_P.Over(func, _program_of(g)))
+
+
+# Combinators:
+
+
+def generate[A](func: (Size, Seed) -> A) -> Gen[A] =
+    """
+    generate :: MonadGen m => (Size -> Seed -> a) -> m a
+    -- a generator that doesn't shrink
+    """
+    GenT(_P.Draw((size, seed) => Node(func(size, seed))))
+
+
+def shrink[A](func: A -> A$[], g: Gen[A]) -> Gen[A] =
+    """
+    shrink :: MonadGen m => (a -> [a]) -> m a -> m a
+    -- adds more ways to shrink g's values
+    """
+    mapGenT(_Tree.expand$(func), g)
+
+
+def prune[A](g: Gen[A]) -> Gen[A] =
+    """
+    prune :: MonadGen m => m a -> m a
+    -- g without its shrinks
+    """
+    mapGenT(_Tree.prune$(0), g)
+
+
+def sized[A](func: Size -> Gen[A]) -> Gen[A] =
+    """
+    sized :: MonadGen m => (Size -> m a) -> m a
+    """
+    generate((size, _) => size).__bind__(func)
+
+
+def scale[A](func: Size -> Size, g: Gen[A]) -> Gen[A] =
+    """
+    scale :: MonadGen m => (Size -> Size) -> m a -> m a
+    """
+    GenT(_P.Scale(func ..> _check_size, _program_of(g)))
+
+
+def _check_size(size: Size) -> Size:
+    if size < 0:
+        raise ValueError("Hedgehog.Gen.scale: negative size")
+    return size
+
+
+def resize[A](size: Size, g: Gen[A]) -> Gen[A] =
+    """
+    resize :: MonadGen m => Size -> m a -> m a
+    """
+    scale(const(size), g)
+
+
+def small[A](g: Gen[A]) -> Gen[A] =
+    """
+    small :: MonadGen m => m a -> m a
+    -- makes the size smaller by the golden ratio, for a recursive generator
+    """
+    scale(golden, g)
+
+
+def golden(size: Size) -> Size =
+    """
+    golden :: Size -> Size
+    """
+    round(size * 0.61803398875)
+
+
+# Numbers:
+
+
+def _integer_at(r: Range[T.Any], size: Size, seed: Seed) -> T.Any =
+    lo, hi = r.boundsAt(size)
+    type(r.origin)(_Seed.nextInteger(int(lo), int(hi), seed)[0])
+
+
+def integral[A](r: Range[A]) -> Gen[A] =
+    """
+    integral :: (MonadGen m, Integral a) => Range a -> m a
+    -- an integer of the same type as the range's, which shrinks towards its
+    --  origin with a binary search
+    """
+    GenT(_P.Draw((size, seed) => _integral_node(r.origin, _integer_at(r, size, seed))))
+
+
+def _integral_node(origin: T.Any, x: T.Any) -> Node[T.Any] =
+    Node(x) if x == origin else _Tree.consChild(origin, _search_node(origin, x))
+
+
+def _search_node(bottom: T.Any, top: T.Any) -> Node[T.Any] =
+    """The node for top, where it's known that there's no need to try bottom."""
+    Node(top, _search_shrinks$(bottom, top))
+
+
+def _search_shrinks(bottom: T.Any, top: T.Any) -> _Tree.Tree[T.Any]$[] =
+    map((b, t) => _search_node$(b, t), shrinks, shrinks[1:]) where:
+        shrinks = list(_Shrink.towards(bottom, top))
+
+
+def integral_[A](r: Range[A]) -> Gen[A] =
+    """
+    integral_ :: (MonadGen m, Integral a) => Range a -> m a
+    -- one that doesn't shrink
+    """
+    generate(_integer_at$(r))
+
+
+def _double_at(r: Range[float], size: Size, seed: Seed) -> float =
+    _Seed.nextDouble(float(lo), float(hi), seed)[0] where:
+        lo, hi = r.boundsAt(size)
+
+
+def realFrac_(r: Range[float]) -> Gen[float] =
+    """
+    realFrac_ :: (MonadGen m, RealFrac a) => Range a -> m a
+    -- one that doesn't shrink
+    """
+    generate(_double_at$(r))
+
+
+def realFloat(r: Range[float]) -> Gen[float] =
+    """
+    realFloat :: (MonadGen m, RealFloat a) => Range a -> m a
+    """
+    shrink(_Shrink.towardsFloat$(r.origin), realFrac_(r))
+
+
+# Enumerations and characters:
+
+
+def enum[A](lo: A, hi: A) -> Gen[A] =
+    """
+    enum :: (MonadGen m, Enum a) => a -> a -> m a
+    -- anything from lo to hi, shrinking towards lo
+    """
+    integral(_Range.constant(fromEnum(lo), fromEnum(hi))) |> fmap$(n => toEnum(n, type(lo)))
+
+
+def enumBounded(tp: T.Any) -> Gen[T.Any] =
+    """
+    enumBounded :: (MonadGen m, Enum a, Bounded a) => m a
+    -- any value of the type tp
+    """
+    enum(minBound(tp), maxBound(tp))
+
+
+#: bool :: MonadGen m => m Bool
+#: -- shrinks to False
+_bool: Gen[bool] = enum(False, True)
+
+#: bool_ :: MonadGen m => m Bool
+#: -- doesn't shrink
+bool_: Gen[bool] = generate((_, seed) => _Seed.nextInteger(0, 1, seed)[0] != 0)
+
+#: binit :: MonadGen m => m Char
+binit: Gen[str] = enum("0", "1")
+
+#: octit :: MonadGen m => m Char
+octit: Gen[str] = enum("0", "7")
+
+#: digit :: MonadGen m => m Char
+digit: Gen[str] = enum("0", "9")
+
+
+def constant[A](x: A) -> Gen[A] =
+    """
+    constant :: MonadGen m => a -> m a
+    """
+    GenT(_P.Pure(x))
+
+
+def _nonempty(name: str, xs: T.Any) -> T.List[T.Any]:
+    items = list(toList(xs))
+    if not items:
+        raise ValueError(f"Hedgehog.Gen.{name}: used with an empty list")
+    return items
+
+
+def element[A](xs: A$[]) -> Gen[A] =
+    """
+    element :: (Foldable f, MonadGen m) => f a -> m a
+    -- one of xs, shrinking towards the first
+    """
+    integral(_Range.constant(0, len(items) - 1)) |> fmap$(items[]) where:
+        items = _nonempty("element", xs)
+
+
+def element_[A](xs: A$[]) -> Gen[A] =
+    """
+    element_ :: MonadGen m => [a] -> m a
+    -- one that doesn't shrink
+    """
+    integral_(_Range.constant(0, len(items) - 1)) |> fmap$(items[]) where:
+        items = _nonempty("element_", xs)
+
+
+#: hexit :: MonadGen m => m Char
+hexit: Gen[str] = element("0123456789aAbBcCdDeEfF")
+
+#: lower :: MonadGen m => m Char
+lower: Gen[str] = enum("a", "z")
+
+#: upper :: MonadGen m => m Char
+upper: Gen[str] = enum("A", "Z")
+
+_letters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+#: alpha :: MonadGen m => m Char
+alpha: Gen[str] = element(_letters)
+
+#: alphaNum :: MonadGen m => m Char
+alphaNum: Gen[str] = element(_letters + "0123456789")
+
+#: ascii :: MonadGen m => m Char
+\ascii: Gen[str] = enum("\0", "\x7f")
+
+#: latin1 :: MonadGen m => m Char
+latin1: Gen[str] = enum("\0", "\xff")
+
+
+# Choices:
+
+
+def choice[A](gens: Gen[A]$[]) -> Gen[A] =
+    """
+    choice :: MonadGen m => [m a] -> m a
+    -- one of the generators, shrinking towards the first
+    """
+    integral(_Range.constant(0, len(items) - 1)).__bind__(items[]) where:
+        items = _nonempty("choice", gens)
+
+
+def frequency[A](weighted: (int; Gen[A])$[]) -> Gen[A] =
+    """
+    frequency :: MonadGen m => [(Int, m a)] -> m a
+    -- one of the generators, in proportion to their weights, shrinking
+    --  towards the first
+    """
+    shrink(n => totals |> takewhile$(.<n), integral_(_Range.constant(1, totals[-1]))).__bind__(
+        n => next(g for total, (_w, g) in zip(totals, items) if n <= total)
+    ) where:
+        items = _nonempty("frequency", weighted)
+        totals = scan((+), [w for w, _ in items]) |> list
+
+
+def recursive[A](
+    combine: T.List[Gen[A]] -> Gen[A], nonrecursive: Gen[A]$[], recursive_gens: () -> Gen[A]$[]
+) -> Gen[A] =
+    """
+    recursive :: MonadGen m => ([m a] -> m a) -> [m a] -> [m a] -> m a
+    -- combines the generators (with choice, for example), using the
+    --  recursive ones only while the size is more than 1, and halving it
+    --  for them. Python is strict, so those come from a function, which can
+    --  mention the generator that's being defined.
+    """
+    sized(size => combine(
+        list(nonrecursive) + ([] if size <= 1 else [small(g) for g in recursive_gens()])
+    ))
+
+
+#: unicode :: MonadGen m => m Char
+#: -- any character but the surrogates and the last two of the first 65536
+unicode: Gen[str] = frequency([
+    (55296, enum("\0", "\ud7ff")),
+    (8190, enum("\ue000", "\ufffd")),
+    (1048576, enum("\U00010000", "\U0010ffff")),
+])
+
+#: unicodeAll :: MonadGen m => m Char
+#: -- any character, even those that aren't allowed in text
+unicodeAll: Gen[str] = enumBounded(str)
+
+
+# Conditions:
+
+
+#: discard :: MonadGen m => m a
+discard: Gen[T.Any] = GenT(_P.Discard())
+
+
+def ensure[A](pred: A -> bool, g: Gen[A]) -> Gen[A] =
+    """
+    ensure :: MonadGen m => (a -> Bool) -> m a -> m a
+    -- discards what pred is False for (_filter tries again instead)
+    """
+    asGenT(g).__bind__(x => constant(x) if pred(x) else discard)
+
+
+def _filter[A](pred: A -> bool, g: Gen[A]) -> Gen[A] =
+    """
+    filter :: (MonadGen m, GenBase m ~ Identity) => (a -> Bool) -> m a -> m a
+    -- generates bigger values, up to 100 times, until pred is True for one
+    """
+    mapMaybe(x => Just(x) if pred(x) else nothing, g)
+
+
+def mapMaybe[A, B](func: A -> Maybe[B], g: Gen[A]) -> Gen[B] =
+    """
+    mapMaybe :: (MonadGen m, GenBase m ~ Identity) => (a -> Maybe b) -> m a -> m b
+    -- filter and fmap in one
+    """
+    _retry(func, asGenT(g), 0)
+
+
+def _retry(func: T.Any -> Maybe[T.Any], g: Gen[T.Any], tries: int) -> Gen[T.Any] =
+    discard if tries > 100 else freeze(scale((. + 2 * tries), g)).__bind__(
+        def ((x, frozen)) => (
+            mapGenT(_Tree.mapMaybe$(func), frozen) if func(x) `isinstance` Just else _retry(func, g, tries + 1)
+        )
+    )
+
+
+def just[A](g: Gen[Maybe[A]]) -> Gen[A] =
+    """
+    just :: (MonadGen m, GenBase m ~ Identity) => m (Maybe a) -> m a
+    -- tries again until g gives a Just
+    """
+    mapMaybe(ident, g)
+
+
+# Collections:
+
+
+def maybe[A](g: Gen[A]) -> Gen[Maybe[A]] =
+    """
+    maybe :: MonadGen m => m a -> m (Maybe a)
+    -- mostly Justs, more so as the size grows
+    """
+    sized(size => frequency([(2, constant(nothing)), (1 + size, asGenT(g).__fmap__(Just))]))
+
+
+def either[A, B](g1: Gen[A], g2: Gen[B]) -> Gen[Either[A, B]] =
+    """
+    either :: MonadGen m => m a -> m b -> m (Either a b)
+    -- mostly Rights, more so as the size grows
+    """
+    sized(size => frequency([(2, asGenT(g1).__fmap__(Left)), (1 + size, asGenT(g2).__fmap__(Right))]))
+
+
+def either_[A, B](g1: Gen[A], g2: Gen[B]) -> Gen[Either[A, B]] =
+    """
+    either_ :: MonadGen m => m a -> m b -> m (Either a b)
+    -- as many of each
+    """
+    choice([asGenT(g1).__fmap__(Left), asGenT(g2).__fmap__(Right)])
+
+
+def _list[A](r: Range[int], g: Gen[A]) -> Gen[T.List[A]] =
+    """
+    list :: MonadGen m => Range Int -> m a -> m [a]
+    -- shrinks by leaving out elements as well as by shrinking them
+    """
+    program = _program_of(g)
+    sized(size => ensure(
+        (xs => len(xs) >= _Range.lowerBound(size, r)),
+        integral_(r).__bind__(n => GenT(_P.Collect((program,) * n, _Tree.interleave)))
+    ))
+
+
+def string(r: Range[int], g: Gen[str]) -> Gen[str] =
+    """
+    string :: MonadGen m => Range Int -> m Char -> m String
+    """
+    fmap("".join, _list(r, g))
+
+
+text = string
+
+
+def utf8(r: Range[int], g: Gen[str]) -> Gen[bytes] =
+    """
+    utf8 :: MonadGen m => Range Int -> m Char -> m ByteString
+    -- text, encoded as UTF-8
+    """
+    fmap(.encode("utf-8"), string(r, g))
+
+
+def _bytes(r: Range[int]) -> Gen[bytes] =
+    """
+    bytes :: MonadGen m => Range Int -> m ByteString
+    -- half of the time, only lowercase letters
+    """
+    fmap(bytes, choice([
+        _list(r, integral(_Range.constant(ord("a"), ord("z")))), _list(r, integral(_Range.constant(0, 255))),
+    ]))
+
+
+def seq[A](r: Range[int], g: Gen[A]) -> Gen[Seq[A]] =
+    """
+    seq :: MonadGen m => Range Int -> m a -> m (Seq a)
+    """
+    fmap(xs => Seq(*xs), _list(r, g))
+
+
+def nonEmpty[A](r: Range[int], g: Gen[A]) -> Gen[NonEmpty[A]] =
+    """
+    nonEmpty :: MonadGen m => Range Int -> m a -> m (NonEmpty a)
+    """
+    _list(r.__fmap__(max$(1)), g).__fmap__(_to_non_empty)
+
+
+def _map[K, V](r: Range[int], g: Gen[(K; V)]) -> Gen[T.Mapping[K, V]] =
+    """
+    map :: (MonadGen m, Ord k) => Range Int -> m (k, v) -> m (Map k v)
+    -- as many keys as the range says, all different
+    """
+    sized(size => ensure(
+        (m => len(m) >= _Range.lowerBound(size, r)),
+        shrink(_Shrink.list_, integral_(r).__bind__(n => _unique_by_key(n, asGenT(g), {}, 0)))
+        .__bind__(_sequence).__fmap__(frozendict)
+    ))
+
+
+def _unique_by_key(n: int, g: Gen[T.Any], found: T.Any, tries: int) -> Gen[T.List[Gen[T.Any]]] =
+    """Generators for n items with different keys, each already run (so all they do is shrink)."""
+    constant(list(found.values())[:n]) if len(found) >= n else discard if tries > 100 else (
+        _sequence([freeze(g)] * n).__bind__(items => _unique_by_key(
+            n, g, reduce((acc, item) => _with_item(acc, *item), items, found), tries + 1
+        ))
+    )
+
+
+def _with_item(found: T.Any, item: (T.Any; T.Any), frozen: Gen[T.Any]) -> T.Any =
+    found if item[0] in found else {**found, item[0]: frozen}
+
+
+def _sequence(gens: Gen[T.Any]$[]) -> Gen[T.Any] = sequence(list(gens)) `asActionOf` _nullGen
+
+
+def _set[A](r: Range[int], g: Gen[A]) -> Gen[frozenset[A]] =
+    """
+    set :: (MonadGen m, Ord a) => Range Int -> m a -> m (Set a)
+    """
+    fmap(frozenset, _map(r, fmap(x => (x, ()), asGenT(g))))
+
+
+# Subterms:
+
+
+def freeze[A](g: Gen[A]) -> Gen[(A; Gen[A])] =
+    """
+    freeze :: MonadGen m => m a -> m (a, m a)
+    -- generates a value once, without its shrinks, along with a generator
+    --  that always gives it, and does have them
+    """
+    mapGenT(node => Node((node.value, GenT(_P.of_step(node)))), g)
+
+
+def subtermList[A](gens: Gen[A][], func: T.List[A] -> Gen[A]) -> Gen[A] =
+    """
+    subtermMVec :: MonadGen m => Vec n (m a) -> (Vec n a -> m a) -> m a
+    -- what func gives for a value from each generator, which can shrink to
+    --  any one of those values
+    """
+    shrink(_one_subterm, _sequence(freeze(g).__fmap__(.[1]) for g in gens)).__bind__(
+        found => found if found `isinstance` GenT else _sequence(found).__bind__(func)
+    )
+
+
+case def _one_subterm:
+    type(found: T.Any) -> T.Any$[]
+    case(_ `isinstance` GenT) = []
+    case(gens) = gens
+
+
+def subtermM[A](g: Gen[A], func: A -> Gen[A]) -> Gen[A] =
+    """
+    subtermM :: MonadGen m => m a -> (a -> m a) -> m a
+    """
+    subtermList([g], xs => func(*xs))
+
+
+def subterm[A](g: Gen[A], func: A -> A) -> Gen[A] =
+    """
+    subterm :: MonadGen m => m a -> (a -> a) -> m a
+    -- func of what g gives, which can shrink to just that, for generating
+    --  recursive data: e.g. subterm(expr, Neg)
+    """
+    subtermM(g, func ..> constant)
+
+
+def subtermM2[A](g1: Gen[A], g2: Gen[A], func: (A, A) -> Gen[A]) -> Gen[A] =
+    """
+    subtermM2 :: MonadGen m => m a -> m a -> (a -> a -> m a) -> m a
+    """
+    subtermList([g1, g2], xs => func(*xs))
+
+
+def subterm2[A](g1: Gen[A], g2: Gen[A], func: (A, A) -> A) -> Gen[A] =
+    """
+    subterm2 :: MonadGen m => m a -> m a -> (a -> a -> a) -> m a
+    -- e.g. subterm2(expr, expr, Add)
+    """
+    subtermM2(g1, g2, func ..> constant)
+
+
+def subtermM3[A](g1: Gen[A], g2: Gen[A], g3: Gen[A], func: (A, A, A) -> Gen[A]) -> Gen[A] =
+    """
+    subtermM3 :: MonadGen m => m a -> m a -> m a -> (a -> a -> a -> m a) -> m a
+    """
+    subtermList([g1, g2, g3], xs => func(*xs))
+
+
+def subterm3[A](g1: Gen[A], g2: Gen[A], g3: Gen[A], func: (A, A, A) -> A) -> Gen[A] =
+    """
+    subterm3 :: MonadGen m => m a -> m a -> m a -> (a -> a -> a -> a) -> m a
+    """
+    subtermM3(g1, g2, g3, func ..> constant)
+
+
+# Combinations of a list's elements:
+
+
+def subsequence[A](xs: A$[]) -> Gen[T.List[A]] =
+    """
+    subsequence :: MonadGen m => [a] -> m [a]
+    -- some of xs, in the same order
+    """
+    shrink(_Shrink.list_, T.cast(T.Any, filterM(const(bool_), list(xs)) `asActionOf` _nullGen))
+
+
+def subset[A](xs: T.AbstractSet[A]) -> Gen[frozenset[A]] =
+    """
+    subset :: MonadGen m => Set a -> m (Set a)
+    """
+    subsequence(toList(xs)).__fmap__(frozenset)
+
+
+def shuffle[A](xs: A$[]) -> Gen[T.List[A]] =
+    """
+    shuffle :: MonadGen m => [a] -> m [a]
+    -- xs in a random order, shrinking towards the one that they're in
+    """
+    # (as in Haskell, each choice of the next one shrinks towards the first left)
+    _shuffled(tuple(xs), ())
+
+
+def _shuffled(xs: T.Tuple[T.Any, ...], done: T.Any) -> Gen[T.List[T.Any]] =
+    constant(done |> iterate$(.[1]) |> takewhile$(=> _ != ()) |> map$(.[0]) |> list |> reversed |> list) if not xs else (
+        integral(_Range.constant(0, len(xs) - 1)).__bind__(i => _shuffled(xs[:i] + xs[i + 1 :], (xs[i], done)))
+    )
+
+
+def shuffleSeq[A](xs: Seq[A]) -> Gen[Seq[A]] =
+    """
+    shuffleSeq :: MonadGen m => Seq a -> m (Seq a)
+    """
+    fmap(ys => Seq(*ys), shuffle(xs))
+
+
+# Looking at what a generator gives:
+
+
+def sample[A](g: Gen[A]) -> IO[A] =
+    """
+    sample :: MonadIO m => Gen a -> m a
+    -- one value, at size 30
+    """
+    IO(() => _sampled(g, 100))
+
+
+def _sampled(g: Gen[T.Any], tries: int) -> T.Any:
+    if tries <= 0:
+        raise ValueError("Hedgehog.Gen.sample: too many discards, could not generate a sample")
+    found = evalGen(30, unIO(_Seed.random), g)
+    return found.x.value if found `isinstance` Just else _sampled(g, tries - 1)
+
+
+def _print(g: Gen[T.Any]) -> IO[Unit] =
+    """
+    print :: (MonadIO m, Show a) => Gen a -> m ()
+    -- a value and what it shrinks to
+    """
+    _Seed.random.__bind__(seed => printWith(30, seed, g))
+
+
+def printWith(size: Size, seed: Seed, g: Gen[T.Any]) -> IO[Unit] =
+    """
+    printWith :: (MonadIO m, Show a) => Size -> Seed -> Gen a -> m ()
+    """
+    putStr(_outcome(evalGen(size, seed, g)))
+
+
+case def _outcome:
+    type(found: Maybe[Node[T.Any]]) -> str
+    case(Just(node)) = "\n".join([
+        "=== Outcome ===", show(node.value), "=== Shrinks ===", *[show(c.value) for c in _Tree.forced(node)], "",
+    ])
+    case(_) = "=== Outcome ===\n<discard>\n"
+
+
+def printTree(g: Gen[T.Any]) -> IO[Unit] =
+    """
+    printTree :: (MonadIO m, Show a) => Gen a -> m ()
+    -- a value and all the ways that it can shrink, as a tree
+    """
+    _Seed.random.__bind__(seed => printTreeWith(30, seed, g))
+
+
+def printTreeWith(size: Size, seed: Seed, g: Gen[T.Any]) -> IO[Unit] =
+    """
+    printTreeWith :: (MonadIO m, Show a) => Size -> Seed -> Gen a -> m ()
+    """
+    putStr(renderTree(size, seed, g))
+
+
+def renderTree(size: Size, seed: Seed, g: Gen[T.Any]) -> str =
+    """
+    renderTree :: Show a => Size -> Seed -> Gen a -> String
+    """
+    _Tree.render(_Tree.mapNode(show, node.x)) if node `isinstance` Just else "<discard>" where:
+        node = evalGen(size, seed, g)

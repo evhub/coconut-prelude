@@ -1,0 +1,37 @@
+"""
+Hedgehog.Internal.Tripping: checking that decoding undoes encoding.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, pure
+from prelude.base.types import Just, Unit
+from prelude.Hedgehog.Internal.Property import Diff, PropertyT, success, _fail_at
+from prelude.Hedgehog.Internal.Show import diffOf, showPretty
+from prelude.Hedgehog.Internal.Source import getCaller
+
+
+def tripping[A, B](x: A, encode: A -> B, decode: B -> T.Any) -> PropertyT[T.Any, Unit]:
+    """
+    tripping
+        :: (MonadTest m, Applicative f, Show b, Show (f a), Eq (f a), HasCallStack)
+        => a -> (a -> b) -> (b -> f a) -> m ()
+    -- checks that decode, which gives a Maybe or an Either, for example,
+    --  gets x back from what encode gives: tripping(x, show, readMaybe$(int))
+    """
+    site = getCaller()
+    encoded = encode(x)
+    decoded = decode(encoded)
+    expected = pure(x) `asTypeOf` decoded
+    if expected == decoded:
+        return success
+    intermediate = ["━━━ Intermediate ━━━", showPretty(encoded)]
+    match Just(found) in diffOf(expected, decoded):
+        title = ("━━━ ", "- Original", ") (", "+ Roundtrip", " ━━━")
+        return _fail_at(site, "\n".join(intermediate), Diff(*title, found))
+    return _fail_at(site, "\n".join([
+        "━━━ Original ━━━", showPretty(expected), *intermediate, "━━━ Roundtrip ━━━", showPretty(decoded),
+    ]))
+
+
+__all__ = ["tripping"]

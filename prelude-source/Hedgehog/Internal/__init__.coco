@@ -1,0 +1,4 @@
+"""
+Hedgehog.Internal: what Hedgehog is made of. Its modules can be used, but
+aren't as settled as Hedgehog's own.
+"""

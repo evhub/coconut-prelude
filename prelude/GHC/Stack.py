@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x92e594e6
+# __coconut_hash__ = 0x39088614
 
 # Compiled with Coconut version 3.4.0-post_dev17
 # This file was compiled from ../../prelude-source/GHC/Stack.coco by the Coconut compiler; edit that file rather than this one.
@@ -197,173 +197,184 @@ def _location(frame: _types.FrameType, line: int) -> SrcLoc:  #45 (line in Cocon
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_location)  #45 (line in Coconut source)
 
 
-@_coconut_tco  #56 (line in Coconut source)
 def _is_runtime(frame: _types.FrameType) -> bool:  #56 (line in Coconut source)
     """Whether frame is in Coconut's runtime (the header, or the __coconut__ module)."""  #57 (line in Coconut source)
-    if TYPE_CHECKING:  #58 (line in Coconut source)
-        return (frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"  #59 (line in Coconut source)
-            or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func")))  #60 (line in Coconut source)
-    else:  #59 (line in Coconut source)
-        _coconut_tail_operand_0 = frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"  #59 (line in Coconut source)
-        if _coconut_tail_operand_0:  #60 (line in Coconut source)
-            return _coconut_tail_operand_0  #60 (line in Coconut source)
-        return _coconut_tail_call_of(frame.f_code.co_name.startswith)(("_coconut", "tail_call_optimized_func"))  #60 (line in Coconut source)
-
+    return (  #58 (line in Coconut source)
+        frame.f_globals.get("__name__", "").rpartition(".")[2] == "__coconut__"  #59 (line in Coconut source)
+        or frame.f_code.co_name.startswith(("_coconut", "tail_call_optimized_func"))  #60 (line in Coconut source)
+        and not frame.f_code.co_name.startswith("_coconut_where_"))  #61 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_runtime)  #56 (line in Coconut source)
 
 
-def _frames(innermost: _types.FrameType) -> _coconut.typing.Sequence[_types.FrameType]:  #64 (line in Coconut source)
-    """The frames from innermost out, without Coconut's."""  #65 (line in Coconut source)
-    return (  #66 (line in Coconut source)
-        (list)(  #69 (line in Coconut source)
-        (filter)(lambda frame: not _is_runtime(frame),  #68 (line in Coconut source)
-        unfold(_unwind, innermost))))  #67 (line in Coconut source)
+def _frames(innermost: _types.FrameType) -> _coconut.typing.Sequence[_types.FrameType]:  #65 (line in Coconut source)
+    """The frames from innermost out, without Coconut's."""  #66 (line in Coconut source)
+    return (  #67 (line in Coconut source)
+        (list)(  #70 (line in Coconut source)
+        (filter)(lambda frame: not _is_runtime(frame),  #69 (line in Coconut source)
+        unfold(_unwind, innermost))))  #68 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_frames)  #64 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_frames)  #65 (line in Coconut source)
 
 
-def _stack_from(innermost: _types.FrameType) -> CallStack:  #73 (line in Coconut source)
-    """The calls that led to innermost, each with where it was called from."""  #74 (line in Coconut source)
-    _coconut_where_frames_0 = _frames(innermost)  #79 (line in Coconut source)
+def _stack_from(innermost: _types.FrameType) -> CallStack:  #74 (line in Coconut source)
+    """The calls that led to innermost, each with where it was called from."""  #75 (line in Coconut source)
+    _coconut_where_frames_0 = _frames(innermost)  #80 (line in Coconut source)
 
 
-    return CallStack(tuple(  #75 (line in Coconut source)
-        ((callee.f_code.co_name, _location(caller, caller.f_lineno))  #76 (line in Coconut source)
-        for callee, caller in zip(_coconut_where_frames_0, _coconut_where_frames_0[1:]))))  #77 (line in Coconut source)
+    return CallStack(tuple(  #76 (line in Coconut source)
+        ((callee.f_code.co_name, _location(caller, caller.f_lineno))  #77 (line in Coconut source)
+        for callee, caller in zip(_coconut_where_frames_0, _coconut_where_frames_0[1:]))))  #78 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stack_from)  #73 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stack_from)  #74 (line in Coconut source)
 
 
-@_coconut_tco  #82 (line in Coconut source)
-def _called_from(inside: str) -> Maybe[SrcLoc]:  #82 (line in Coconut source)
+def _is_program(frame: _types.FrameType) -> bool:  #83 (line in Coconut source)
+    """Whether frame is in a program that uses the prelude."""  #84 (line in Coconut source)
+    return not _is_runtime(frame) and not _is_library(frame.f_globals.get("__name__", ""))  #85 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_program)  #83 (line in Coconut source)
+
+
+def _calling_frame(inside: str, start: _types.FrameType) -> _coconut.typing.Optional[_types.FrameType]:  #88 (line in Coconut source)
     """
-    Where the modules whose names start with inside were called from, if
-    that's not in the prelude (which it is if the function that called them
-    was optimized away as a tail call).
-    """  #87 (line in Coconut source)
-    frame = next((  #88 (line in Coconut source)
-            f for f in unfold(_unwind, _sys._getframe(1))  #90 (line in Coconut source)
-            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith(inside)),  #91 (line in Coconut source)
-        None)  #93 (line in Coconut source)
-    if frame is None or _is_library(frame.f_globals.get("__name__", "")):  #95 (line in Coconut source)
-        return nothing  #95 (line in Coconut source)
-    return _coconut_tail_call_of(Just)(_location(frame, frame.f_lineno))  #96 (line in Coconut source)
+    The frame that the modules whose names start with inside were called
+    from, if that's not in the prelude (which it is if the function that
+    called them was optimized away as a tail call).
+    """  #93 (line in Coconut source)
+    frame = next((  #94 (line in Coconut source)
+            f for f in unfold(_unwind, start)  #96 (line in Coconut source)
+            if not _is_runtime(f) and not f.f_globals.get("__name__", "").startswith(inside)),  #97 (line in Coconut source)
+        None)  #99 (line in Coconut source)
+    return frame if frame is not None and _is_program(frame) else None  #101 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_called_from)  #82 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_calling_frame)  #88 (line in Coconut source)
 
 
-@_coconut_tco  #100 (line in Coconut source)
-def callStack() -> CallStack:  #100 (line in Coconut source)
+@_coconut_tco  #104 (line in Coconut source)
+def _called_from(inside: str) -> Maybe[SrcLoc]:  #104 (line in Coconut source)
+    """Where the modules whose names start with inside were called from (see _calling_frame)."""  #105 (line in Coconut source)
+    frame = _calling_frame(inside, _sys._getframe(1))  #106 (line in Coconut source)
+    if frame is None:  #107 (line in Coconut source)
+        return nothing  #107 (line in Coconut source)
+    return _coconut_tail_call_of(Just)(_location(frame, frame.f_lineno))  #107 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_called_from)  #104 (line in Coconut source)
+
+
+@_coconut_tco  #110 (line in Coconut source)
+def callStack() -> CallStack:  #110 (line in Coconut source)
     """
     callStack :: HasCallStack => CallStack
     -- the calls that led to the function that calls this
-    """  #104 (line in Coconut source)
-    return _coconut_tail_call_of(_stack_from)(_sys._getframe(1))  #105 (line in Coconut source)
+    """  #114 (line in Coconut source)
+    return _coconut_tail_call_of(_stack_from)(_sys._getframe(1))  #115 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(callStack)  #100 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(callStack)  #110 (line in Coconut source)
 
 
-def getCallStack(stack: CallStack) -> T.List[(_coconut.typing.Tuple[str, SrcLoc])]:  #108 (line in Coconut source)
+def getCallStack(stack: CallStack) -> T.List[(_coconut.typing.Tuple[str, SrcLoc])]:  #118 (line in Coconut source)
     """
     getCallStack :: CallStack -> [([Char], SrcLoc)]
-    """  #111 (line in Coconut source)
-    return list(stack.calls)  #112 (line in Coconut source)
+    """  #121 (line in Coconut source)
+    return list(stack.calls)  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCallStack)  #108 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(getCallStack)  #118 (line in Coconut source)
 
 
-def fromCallSiteList(calls: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, SrcLoc])]) -> CallStack:  #115 (line in Coconut source)
+def fromCallSiteList(calls: _coconut.typing.Iterable[(_coconut.typing.Tuple[str, SrcLoc])]) -> CallStack:  #125 (line in Coconut source)
     """
     fromCallSiteList :: [([Char], SrcLoc)] -> CallStack
-    """  #118 (line in Coconut source)
-    return CallStack(tuple(calls))  #119 (line in Coconut source)
+    """  #128 (line in Coconut source)
+    return CallStack(tuple(calls))  #129 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromCallSiteList)  #115 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(fromCallSiteList)  #125 (line in Coconut source)
 
 
-def pushCallStack(call_site: (_coconut.typing.Tuple[str, SrcLoc]), stack: CallStack) -> CallStack:  #122 (line in Coconut source)
+def pushCallStack(call_site: (_coconut.typing.Tuple[str, SrcLoc]), stack: CallStack) -> CallStack:  #132 (line in Coconut source)
     """
     pushCallStack :: ([Char], SrcLoc) -> CallStack -> CallStack
-    """  #125 (line in Coconut source)
-    return CallStack((call_site,) + stack.calls)  #126 (line in Coconut source)
+    """  #135 (line in Coconut source)
+    return CallStack((call_site,) + stack.calls)  #136 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(pushCallStack)  #122 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(pushCallStack)  #132 (line in Coconut source)
 
 
-def popCallStack(stack: CallStack) -> CallStack:  #129 (line in Coconut source)
+def popCallStack(stack: CallStack) -> CallStack:  #139 (line in Coconut source)
     """
     popCallStack :: CallStack -> CallStack
     -- without the innermost call
-    """  #133 (line in Coconut source)
-    return CallStack(stack.calls[1:])  #134 (line in Coconut source)
+    """  #143 (line in Coconut source)
+    return CallStack(stack.calls[1:])  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(popCallStack)  #129 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(popCallStack)  #139 (line in Coconut source)
 
 
-def prettySrcLoc(loc: SrcLoc) -> str:  #137 (line in Coconut source)
+def prettySrcLoc(loc: SrcLoc) -> str:  #147 (line in Coconut source)
     """
     prettySrcLoc :: SrcLoc -> String
-    """  #140 (line in Coconut source)
-    return "{_coconut_format_0}:{_coconut_format_1} in {_coconut_format_2}".format(_coconut_format_0=(loc.srcLocFile), _coconut_format_1=(loc.srcLocStartLine), _coconut_format_2=(loc.srcLocModule))  #141 (line in Coconut source)
+    """  #150 (line in Coconut source)
+    return "{_coconut_format_0}:{_coconut_format_1} in {_coconut_format_2}".format(_coconut_format_0=(loc.srcLocFile), _coconut_format_1=(loc.srcLocStartLine), _coconut_format_2=(loc.srcLocModule))  #151 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettySrcLoc)  #137 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettySrcLoc)  #147 (line in Coconut source)
 
 
-def prettyCallStack(stack: CallStack) -> str:  #144 (line in Coconut source)
+def prettyCallStack(stack: CallStack) -> str:  #154 (line in Coconut source)
     """
     prettyCallStack :: CallStack -> String
-    """  #147 (line in Coconut source)
-    return "\n".join(  #148 (line in Coconut source)
-        ["CallStack (from HasCallStack):",] + ["  {_coconut_format_0}, called at {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in stack.calls]  #149 (line in Coconut source)
-        ) if stack.calls else ""  #150 (line in Coconut source)
+    """  #157 (line in Coconut source)
+    return "\n".join(  #158 (line in Coconut source)
+        ["CallStack (from HasCallStack):",] + ["  {_coconut_format_0}, called at {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in stack.calls]  #159 (line in Coconut source)
+        ) if stack.calls else ""  #160 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyCallStack)  #144 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyCallStack)  #154 (line in Coconut source)
 
 
-def _current() -> T.List[str]:  #153 (line in Coconut source)
-    return ["{_coconut_format_0} ({_coconut_format_1})".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in reversed(_stack_from(_sys._getframe(1)).calls)]  #154 (line in Coconut source)
+def _current() -> T.List[str]:  #163 (line in Coconut source)
+    return ["{_coconut_format_0} ({_coconut_format_1})".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in reversed(_stack_from(_sys._getframe(1)).calls)]  #164 (line in Coconut source)
 
 
 #: currentCallStack :: IO [String]
 #: -- from the outermost call in
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(_current)  #153 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_current)  #163 (line in Coconut source)
 
 
-currentCallStack: IO[T.List[str]] = IO(_current)  #159 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #159 (line in Coconut source)
+currentCallStack: IO[T.List[str]] = IO(_current)  #169 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #169 (line in Coconut source)
 
 
-def errorWithStackTrace(msg: str) -> T.NoReturn:  #162 (line in Coconut source)
+def errorWithStackTrace(msg: str) -> T.NoReturn:  #172 (line in Coconut source)
     """
     errorWithStackTrace :: String -> a
-    """  #165 (line in Coconut source)
-    raise ErrorCall(msg + "\n" + prettyCallStack(_stack_from(_sys._getframe(1))))  #166 (line in Coconut source)
+    """  #175 (line in Coconut source)
+    raise ErrorCall(msg + "\n" + prettyCallStack(_stack_from(_sys._getframe(1))))  #176 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorWithStackTrace)  #162 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(errorWithStackTrace)  #172 (line in Coconut source)
 
 
-__all__ = [  #169 (line in Coconut source)
-    "SrcLoc",  #170 (line in Coconut source)
-    "CallStack",  #171 (line in Coconut source)
-    "emptyCallStack",  #172 (line in Coconut source)
-    "callStack",  #173 (line in Coconut source)
-    "getCallStack",  #174 (line in Coconut source)
-    "fromCallSiteList",  #175 (line in Coconut source)
-    "pushCallStack",  #176 (line in Coconut source)
-    "popCallStack",  #177 (line in Coconut source)
-    "prettySrcLoc",  #178 (line in Coconut source)
-    "prettyCallStack",  #179 (line in Coconut source)
-    "currentCallStack",  #180 (line in Coconut source)
-    "errorWithStackTrace"]  #181 (line in Coconut source)
+__all__ = [  #179 (line in Coconut source)
+    "SrcLoc",  #180 (line in Coconut source)
+    "CallStack",  #181 (line in Coconut source)
+    "emptyCallStack",  #182 (line in Coconut source)
+    "callStack",  #183 (line in Coconut source)
+    "getCallStack",  #184 (line in Coconut source)
+    "fromCallSiteList",  #185 (line in Coconut source)
+    "pushCallStack",  #186 (line in Coconut source)
+    "popCallStack",  #187 (line in Coconut source)
+    "prettySrcLoc",  #188 (line in Coconut source)
+    "prettyCallStack",  #189 (line in Coconut source)
+    "currentCallStack",  #190 (line in Coconut source)
+    "errorWithStackTrace"]  #191 (line in Coconut source)

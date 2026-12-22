@@ -1,0 +1,219 @@
+"""
+Hedgehog.Internal.Tree: rose trees of a value and the smaller ones that it
+shrinks to, which are only worked out when they're looked at.
+
+A Tree is a function that gives its Node, or None for a value that was
+discarded. If working it out takes effects (as it does for a property's, whose
+test has to be run again), it gives those instead, as an Effect.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.types import Just, Maybe
+from prelude.Hedgehog.Internal.Shrink import halves
+
+
+data Effect(action):
+    """An action that gives a Node or None."""
+
+
+def _no_children() -> (() -> T.Any)$[] = ()
+
+
+data Node[A](value: A, children: () -> (() -> T.Any)$[] = _no_children, journal: T.Any = None):
+    """
+    data NodeT m a = NodeT {nodeValue :: a, nodeChildren :: [TreeT m a]}
+    -- children() gives the shrinks, best first; journal is what a test
+    --  logged (newest first, as nested pairs)
+    """
+
+
+type Step[A] = Node[A]? | Effect
+type Tree[A] = () -> Step[A]
+
+
+def lower(step: Step[T.Any]) -> T.Any =
+    """The step as an action."""
+    step.action if step `isinstance` Effect else pure(step)
+
+
+def flatmap(func: T.Any -> T.Any$[], xs: T.Any$[]) -> T.Any$[] = flatten(map(func, xs))
+
+
+case def then:
+    """What func gives for the step's node, if it has one."""
+    type(step: Step[T.Any], func: Node[T.Any] -> Step[T.Any]) -> Step[T.Any]
+    case(None, _) = None
+    case(Effect(action), func) = Effect(action `bind` (step => lower(then(step, func))))
+    case(node, func) = func(node)
+
+
+def then_in(func: Node[T.Any] -> Step[T.Any], tree: Tree[T.Any]) -> Tree[T.Any] =
+    """The tree with its root changed by func."""
+    () => then(tree(), func)
+
+
+def unfoldTree[A](func: A -> A$[], x: A) -> Node[A] =
+    """
+    unfold :: Monad m => (a -> [a]) -> a -> TreeT m a
+    """
+    Node(x, () => unfoldForest(func, x))
+
+
+def unfoldForest[A](func: A -> A$[], x: A) -> Tree[A]$[] =
+    """
+    unfoldForest :: Monad m => (a -> [a]) -> a -> [TreeT m a]
+    """
+    map(y => unfoldTree$(func, y), func(x))
+
+
+def expand[A](func: A -> A$[], node: Node[A]) -> Node[A] =
+    """
+    expand :: Monad m => (a -> [a]) -> TreeT m a -> TreeT m a
+    -- adds more shrinks to every node, after its own
+    """
+    Node(node.value, () => map(then_in$(expand$(func)), node.children()) :: unfoldForest(func, node.value))
+
+
+def prune[A](n: int, node: Node[A]) -> Node[A] =
+    """
+    prune :: Monad m => Int -> TreeT m a -> TreeT m a
+    -- keeps only n levels of shrinks
+    """
+    Node(node.value) if n <= 0 else Node(node.value, () => map(then_in$(prune$(n - 1)), node.children()))
+
+
+def mapNode[A, B](func: A -> B, node: Node[A]) -> Node[B] =
+    """fmap, for a node."""
+    Node(func(node.value), () => map(then_in$(mapNode$(func)), node.children()))
+
+
+def deferred(tree: Tree[T.Any]) -> T.Any =
+    """The tree's root as an action, which doesn't start (or raise an exception) until it's run."""
+    pure(()) `bind` (_ => lower(tree()))
+
+
+def hoistStep(nat: T.Any -> T.Any, step: Step[T.Any]) -> Step[T.Any] =
+    """hoist, for the trees below a root whose own effects have been run."""
+    then(step, node => node._replace(children=() => map(hoistTree$(nat), node.children())))
+
+
+def hoistTree(nat: T.Any -> T.Any, tree: Tree[T.Any]) -> Tree[T.Any] =
+    """hoist: runs all of the tree's effects with nat."""
+    () => hoistStep(nat, Effect(nat(deferred(tree))))
+
+
+def consChild[A](x: A, node: Node[A]) -> Node[A] =
+    """
+    consChild :: Monad m => a -> TreeT m a -> TreeT m a
+    """
+    Node(node.value, () => [() => Node(x)] :: node.children())
+
+
+def mapMaybe[A, B](pred: A -> Maybe[B], node: Node[A]) -> Node[B]? =
+    """
+    mapMaybe :: (a -> Maybe b) -> Tree a -> Maybe (Tree b)
+    -- a shrink that pred gives Nothing for is replaced by its own shrinks
+    """
+    Node(y.x, () => flatmap(_kept$(pred), node.children())) if y `isinstance` Just else None where:
+        y = pred(node.value)
+
+
+def _kept(pred: T.Any -> Maybe[T.Any], tree: Tree[T.Any]) -> Tree[T.Any]$[] = _kept_step(pred, tree())
+
+
+case def _kept_step:
+    type(pred: T.Any -> Maybe[T.Any], step: Step[T.Any]) -> Tree[T.Any]$[]
+    case(_, None) = ()
+    # (whether there's something to replace isn't known until it's run)
+    case(pred, Effect(_) as step) = [() => then(step, mapMaybe$(pred))]
+    case(pred, node) = flatmap(_kept$(pred), node.children()) if kept is None else [() => kept] where:
+        kept = mapMaybe(pred, node)
+
+
+def interleave[A](nodes: Node[A][]) -> Node[T.List[A]] =
+    """
+    interleave :: Monad m => [NodeT m a] -> NodeT m [a]
+    -- shrinks a list by leaving out some of its elements, and then by
+    --  shrinking one of them
+    """
+    Node([node.value for node in nodes], () => (
+        flatmap(_dropped$(nodes), halves(len(nodes))) :: flatmap(_shrunk_at$(nodes), range(len(nodes)))
+    ))
+
+
+def _dropped(nodes: Node[T.Any][], k: int) -> Tree[T.Any]$[] =
+    """The lists without each k nodes in a row (or as many as are left at the end)."""
+    map(i => interleave$([*nodes[:i], *nodes[i + k :]]), range(0, len(nodes), k))
+
+
+def _shrunk_at(nodes: Node[T.Any][], i: int) -> Tree[T.Any]$[] =
+    map(then_in$(node => interleave([*nodes[:i], node, *nodes[i + 1 :]])), nodes[i].children())
+
+
+def zipNodes[A](func: A[] -> T.Any, nodes: Node[A][]) -> Node[T.Any] =
+    """func of the nodes' values, which shrinks each of them in turn."""
+    Node(func([node.value for node in nodes]), () => flatmap(i => map(
+        then_in$(node => zipNodes(func, [*nodes[:i], node, *nodes[i + 1 :]])), nodes[i].children()
+    ), range(len(nodes))))
+
+
+def forced[A](node: Node[A]) -> Node[A]$[] =
+    """The shrinks of a node that aren't discarded, for a tree without effects."""
+    (child for child in (tree() for tree in node.children()) if child `isinstance` Node)
+
+
+def depth(node: Node[T.Any]) -> int =
+    """
+    depth :: Tree a -> Int
+    """
+    1 + max(map(depth, forced(node)), default=0)
+
+
+def render(node: Node[str]) -> str =
+    """
+    render :: Tree String -> String
+    """
+    "\n".join(_lines(node)) + "\n"
+
+
+def _lines(node: Node[str]) -> T.List[str] =
+    _root_lines(node.value) + [line for i, child in enumerate(shrinks) for line in _hung(i == last, child)] where:
+        shrinks = list(forced(node))
+        last = len(shrinks) - 1
+
+
+def _root_lines(s: str) -> T.List[str] = [" " + s] if len(s) == 1 else s.split("\n")
+
+
+def _hung(is_last: bool, node: Node[str]) -> T.List[str] =
+    [(first if i == 0 else other) + line for i, line in enumerate(_lines(node))] where:
+        first, other = (" └╼", "   ") if is_last else (" ├╼", " │ ")
+
+
+__all__ = [
+    "Effect",
+    "Node",
+    "Step",
+    "Tree",
+    "flatmap",
+    "lower",
+    "then",
+    "then_in",
+    "unfoldTree",
+    "unfoldForest",
+    "expand",
+    "prune",
+    "mapNode",
+    "deferred",
+    "hoistStep",
+    "hoistTree",
+    "consChild",
+    "mapMaybe",
+    "interleave",
+    "zipNodes",
+    "forced",
+    "depth",
+    "render",
+]

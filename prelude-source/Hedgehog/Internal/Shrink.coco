@@ -1,0 +1,72 @@
+"""
+Hedgehog.Internal.Shrink: ways to make a value smaller, best first.
+"""
+
+import typing as T
+import math as _math
+
+from prelude.base.num import quot
+
+
+def halves(n: int) -> int$[] =
+    """
+    halves :: Integral a => a -> [a]
+    -- n, half of it, and so on, until 0
+    """
+    iterate(quot$(?, 2), n) |> takewhile$(.!=0)
+
+
+def consNub[A](x: A, ys: A$[]) -> A$[] =
+    """
+    consNub :: Eq a => a -> [a] -> [a]
+    -- puts x in front, unless it's there already
+    """
+    ([] if ys$[:1] |> list == [x] else [x]) :: ys
+
+
+case def towards:
+    """
+    towards :: Integral a => a -> a -> [a]
+    -- values that get closer to x from the destination:
+    --  towards(0, 100) == [0, 50, 75, 88, 94, 97, 99]
+    """
+    type(destination: int, x: int) -> int$[]
+    case(destination, x if destination == x) = []
+    # (so that a bool or a bit only has one thing to try)
+    case(0, 1) = [0]
+    case(destination, x) = consNub(destination, [x - h for h in halves(quot(x, 2) - quot(destination, 2))])
+
+
+def towardsFloat(destination: float, x: float) -> float$[] =
+    """
+    towardsFloat :: RealFloat a => a -> a -> [a]
+    """
+    [] if destination == x else (
+        iterate((./2), x - destination) |> map$(d => x - d) |> takewhile$(y => y != x and _math.isfinite(y))
+    )
+
+
+def removes[A](k: int, xs: A[]) -> T.List[A]$[] =
+    """
+    removes :: Int -> [a] -> [[a]]
+    -- every way to take out k elements in a row, counting in steps of k
+    """
+    (list(xs[:i]) + list(xs[i + k :]) for i in range(0, len(xs) - k + 1, k))
+
+
+def list_[A](xs: A[]) -> T.List[A]$[] =
+    """
+    list :: [a] -> [[a]]
+    -- shorter lists: the empty one, both halves, and so on
+    """
+    flatten(removes(k, xs) for k in halves(len(xs)))
+
+
+__all__ = [
+    "towards",
+    "towardsFloat",
+    "list_",
+    "halves",
+    "removes",
+    "consNub",
+]

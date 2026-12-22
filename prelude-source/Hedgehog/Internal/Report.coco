@@ -1,0 +1,435 @@
+"""
+Hedgehog.Internal.Report: what a run of a property found, and how it's shown.
+"""
+
+import typing as T
+
+from prelude.Hedgehog.Internal.Program import Journal
+from prelude.Hedgehog.Internal.Property import (
+    Annotation, Coverage, CoverPercentage, Diff, Failure, Footnote, Label, PropertyName, SkipToShrink, coverPercentage,
+    coverageFailures, labelCovered, skipCompress,
+)
+from prelude.Hedgehog.Internal.Seed import Seed
+from prelude.Hedgehog.Internal.Show import LineAdded, LineDiff, LineRemoved, LineSame, toLineDiff
+from prelude.Hedgehog.Internal.Source import Declaration, Span, readDeclaration
+
+
+# What was found:
+
+
+data FailureReport(
+    failureShrinks: int,
+    failureShrinkPath: T.Tuple[int, ...],
+    failureCoverage: Coverage[int]?,
+    failureAnnotations: T.List[Annotation],
+    failureLocation: Span?,
+    failureMessage: str,
+    failureDiff: Diff?,
+    failureFootnotes: T.List[str],
+):
+    """
+    data FailureReport
+    -- a failure, after how many shrinks, and what was logged on the way
+    """
+
+
+union Progress:
+    """
+    data Progress = Running | Shrinking FailureReport
+    """
+    data Running()
+    data Shrinking(failure: FailureReport)
+
+
+union Result:
+    """
+    data Result = Failed FailureReport | GaveUp | OK
+    """
+    data Failed(failure: FailureReport)
+    data GaveUp()
+    data OK()
+
+
+data Report[A](
+    reportTests: int, reportDiscards: int, reportCoverage: Coverage[int], reportSeed: Seed, reportStatus: A
+):
+    """
+    data Report a
+    -- a is Progress or Result
+    """
+
+
+data Summary(
+    summaryWaiting: int = 0,
+    summaryRunning: int = 0,
+    summaryFailed: int = 0,
+    summaryGaveUp: int = 0,
+    summaryOK: int = 0
+):
+    """
+    data Summary
+    -- how many of a group's properties are at each stage
+    """
+    def __mappend__(self, other: Summary) -> Summary = Summary(*map((+), tuple(self), tuple(other)))
+
+    @staticmethod
+    def __mempty__() -> Summary = Summary()
+
+
+case def fromResult:
+    """
+    fromResult :: Result -> Summary
+    """
+    type(result: Result) -> Summary
+    case(Failed(_)) = Summary(summaryFailed=1)
+    case(GaveUp()) = Summary(summaryGaveUp=1)
+    case(OK()) = Summary(summaryOK=1)
+
+
+def summaryCompleted(summary: Summary) -> int =
+    """
+    summaryCompleted :: Summary -> PropertyCount
+    """
+    summary.summaryFailed + summary.summaryGaveUp + summary.summaryOK
+
+
+def summaryTotal(summary: Summary) -> int =
+    """
+    summaryTotal :: Summary -> PropertyCount
+    """
+    sum(tuple(summary))
+
+
+def mkFailure(
+    shrinks: int, path: T.Tuple[int, ...], coverage: Coverage[int]?, failed: Failure, journal: Journal
+) -> FailureReport =
+    """The report of a failure, from the journal of its test."""
+    FailureReport(
+        shrinks,
+        path,
+        coverage,
+        [log for log in logs if log `isinstance` Annotation],
+        failed.failureLocation,
+        failed.failureMessage,
+        failed.failureDiff,
+        [log.text() for log in logs if log `isinstance` Footnote],
+    ) where:
+        logs = journalLogs(journal)
+
+
+def journalLogs(journal: Journal) -> T.List[T.Any] =
+    """
+    journalLogs :: Journal -> [Log]
+    """
+    (iterate(.[1], journal) |> takewhile$(=> _ != ()) |> map$(.[0]) |> list)[::-1]
+
+
+# Showing it. Text is made of lines, colored by a Paint: a function from the
+#  name of a style and some text.
+
+type Paint = (str, str) -> str
+
+_codes: T.Dict[str, str] = {
+    "failed": "91", "gave up": "33", "ok": "32", "coverage": "33", "fill": "90", "input": "35", "failed line": "91;1",
+    "removed": "31", "added": "32",
+}
+
+
+def paintColor(style: str, text: str) -> str =
+    """For a terminal."""
+    f"\x1b[{_codes[style]}m{text}\x1b[0m" if style in _codes and text else text
+
+
+def paintNothing(style: str, text: str) -> str =
+    """For a file."""
+    text
+
+
+def _count(n: int, noun: str) -> str = f"{n} {noun}" + ("" if n == 1 else "s")
+
+
+def _name(name: PropertyName?) -> str = "<interactive> " if name is None else name and name + " "
+
+
+def _at(span: Span?) -> str = "" if span is None else f"at {span.spanFile}:{span.spanStartLine}:{span.spanStartColumn}"
+
+
+case def _shrinks_and_discards:
+    type(shrinks: int, discards: int) -> str
+    case(0, 0) = ""
+    case(0, discards) = " and " + _count(discards, "discard")
+    case(shrinks, 0) = " and " + _count(shrinks, "shrink")
+    case(shrinks, discards) = f", {_count(shrinks, 'shrink')} and {_count(discards, 'discard')}"
+
+
+def _indented(lines: str$[]) -> T.List[str] = ["  " + line if line else line for line in lines]
+
+
+def _under_icon(paint: Paint, style: str, icon: str, lines: T.List[str]) -> T.List[str] =
+    """Lines after an icon, each painted on its own."""
+    [paint(style, icon) + " " + paint(style, lines[0])] + ["  " + paint(style, line) for line in lines[1:]]
+
+
+def renderProgress(paint: Paint, name: PropertyName?, report: Report[Progress]) -> str =
+    """
+    renderProgress :: MonadIO m => UseColor -> Maybe PropertyName -> Report Progress -> m String
+    """
+    "\n".join(_indented(_progress_lines(paint, name, report, report.reportStatus)))
+
+
+case def _progress_lines:
+    type(paint: Paint, name: PropertyName?, report: Report[Progress], status: Progress) -> T.List[str]
+    case(paint, name, report, Running()) = [
+        f"● {_name(name)}passed {_count(report.reportTests, 'test')}{_with_discards(report)} (running)",
+        *_coverage_lines(paint, report),
+    ]
+    case(paint, name, report, Shrinking(failed)) = _under_icon(paint, "failed", "↯", [
+        f"{_name(name)}failed {_at(failed.failureLocation)}".rstrip(),
+        f"after {_count(report.reportTests, 'test')}"
+        + _shrinks_and_discards(failed.failureShrinks, report.reportDiscards) + " (shrinking)",
+    ])
+
+
+def _with_discards(report: Report[T.Any]) -> str =
+    f" with {_count(report.reportDiscards, 'discard')}" if report.reportDiscards else ""
+
+
+def renderResult(paint: Paint, name: PropertyName?, report: Report[Result]) -> str =
+    """
+    renderResult :: MonadIO m => UseColor -> Maybe PropertyName -> Report Result -> m String
+    """
+    "\n".join(_indented(_result_lines(paint, name, report, report.reportStatus)))
+
+
+case def _result_lines:
+    type(paint: Paint, name: PropertyName?, report: Report[Result], result: Result) -> T.List[str]
+    case(paint, name, report, OK()) = _under_icon(paint, "ok", "✓", [
+        f"{_name(name)}passed {_count(report.reportTests, 'test')}.",
+    ]) + _coverage_lines(paint, report)
+    case(paint, name, report, GaveUp()) = _under_icon(paint, "gave up", "⚐", [
+        f"{_name(name)}gave up after {_count(report.reportDiscards, 'discard')}, "
+        + f"passed {_count(report.reportTests, 'test')}.",
+    ]) + _coverage_lines(paint, report)
+    case(paint, name, report, Failed(failed)) = _under_icon(paint, "failed", "✗", [
+        f"{_name(name)}failed {_at(failed.failureLocation)}".rstrip(),
+        f"after {_count(report.reportTests, 'test')}"
+        + _shrinks_and_discards(failed.failureShrinks, report.reportDiscards) + ".",
+        f"shrink path: {_skip_to(report, failed)}",
+    ]) + _coverage_lines(paint, report) + _failure_lines(paint, name, report, failed)
+
+
+def _skip_to(report: Report[T.Any], failed: FailureReport) -> str =
+    skipCompress(SkipToShrink(report.reportTests, report.reportDiscards, failed.failureShrinkPath))
+
+
+def _failure_lines(paint: Paint, name: PropertyName?, report: Report[Result], failed: FailureReport) -> T.List[str]:
+    """The inputs and the failure, in the source if possible, and how to do it again."""
+    noted = [(input_, _input_note(paint, input_)) for input_ in failed.failureAnnotations]
+    failure_note = _failure_note(paint, failed.failureLocation, _message_lines(paint, failed))
+    uncovered = [
+        _failure_note(paint, l.labelLocation, [f"Failed ({paint('coverage', _percent_of(report, l) + ' coverage')})"])
+        for l in coverageFailures(report.reportTests, failed.failureCoverage or {})
+    ]
+    unplaced = [
+        "\n".join([f"forAll{i} =", *("  " + paint("input", line) for line in input_.text().split("\n"))])
+        for i, (input_, note) in enumerate(noted) if note is None
+    ]
+    notes = [note for note in [*(note for _, note in noted), *uncovered, failure_note] if note is not None]
+    rest = failed.failureFootnotes + ([] if failure_note is not None else _message_lines(paint, failed))
+    again = [] if failed.failureCoverage is not None else [
+        "This failure can be reproduced by running:",
+        f"> recheckAt(Seed({report.reportSeed.seedValue}, {report.reportSeed.seedGamma}), "
+        + f"\"{_skip_to(report, failed)}\", {name or '<property>'})",
+    ]
+    blocks = [
+        *unplaced,
+        *("\n".join(_declaration_lines(paint, d, inside)) for d, inside in _by_declaration(notes)),
+        *(["\n".join(rest)] if rest else []),
+        *(["\n".join(again)] if again else []),
+    ]
+    return [] if not blocks else ["", *_indented("\n\n".join(blocks).split("\n")), ""]
+
+
+def _message_lines(paint: Paint, failed: FailureReport) -> T.List[str] =
+    [
+        *(failed.failureMessage.rstrip("\n").split("\n") if failed.failureMessage else []),
+        *([] if failed.failureDiff is None else _diff_lines(paint, failed.failureDiff)),
+    ]
+
+
+def _diff_lines(paint: Paint, d: Diff) -> T.List[str] =
+    [
+        d.diffPrefix + paint("removed", d.diffRemoved) + d.diffInfix + paint("added", d.diffAdded) + d.diffSuffix
+    ] + [_diff_line(paint, line) for line in toLineDiff(d.diffValue)]
+
+
+case def _diff_line:
+    type(paint: Paint, line: LineDiff) -> str
+    case(_, LineSame(s)) = "  " + s
+    case(paint, LineRemoved(s)) = paint("removed", "- " + s)
+    case(paint, LineAdded(s)) = paint("added", "+ " + s)
+
+
+# In the source:
+
+
+data _Note(span: Span, found: Declaration, failed: bool, lines: T.List[str]):
+    """What to show under a span of a declaration."""
+
+
+def _note(span: Span?, failed: bool, lines: () -> T.List[str]) -> _Note? =
+    None if span is None or found is None else _Note(span, found, failed, lines()) where:
+        found = None if span is None else readDeclaration(span)
+
+
+def _input_note(paint: Paint, input_: Annotation) -> _Note? =
+    _note(input_.location, False, () => [paint("input", "│ " + line) for line in input_.text().split("\n")])
+
+
+def _failure_note(paint: Paint, span: Span?, lines: T.List[str]) -> _Note? =
+    _note(span, True, () => ["│ " + line for line in lines])
+
+
+def _by_declaration(notes: T.List[_Note]) -> (Declaration; T.List[_Note])$[] =
+    (
+        collectby(note => (note.found.file, note.found.line), notes)
+        |> .values()
+        |> map$(same => (same[0].found, same))
+    )
+
+
+def _declaration_lines(paint: Paint, d: Declaration, notes: T.List[_Note]) -> T.List[str] =
+    [
+        " " * (digits + 1) + f"┏━━ {d.file} ━━━"
+    ] + [
+        line for n, source in enumerate(d.source, d.line)
+        for line in _source_lines(paint, digits, n, source, [
+            note for note in notes if note.span.spanStartLine <= n <= note.span.spanEndLine
+        ])
+    ] where:
+        digits = len(str(d.line + len(d.source) - 1))
+
+
+def _source_lines(paint: Paint, digits: int, n: int, source: str, notes: T.List[_Note]) -> T.List[str] =
+    """A line of the source, and the notes that go under it."""
+    [f"{paint(number, str(n).rjust(digits))} ┃ {paint(code, source)}".rstrip()] + [
+        f"{' ' * digits} ┃ {' ' * (note.span.spanStartColumn - 1)}{line}"
+        for note in notes if note.span.spanEndLine == n
+        for line in ([paint("failed", "^" * max(1, note.span.spanEndColumn - note.span.spanStartColumn))] if note.failed else []) + note.lines
+    ] where:
+        failed = any(note.failed for note in notes)
+        number = "failed" if failed else "input" if notes else ""
+        code = "failed line" if failed else ""
+
+
+# Coverage:
+
+
+def _percent(p: CoverPercentage) -> str = f"{p:.0f}%"
+
+
+def _percent_of(report: Report[T.Any], l: Label[int]) -> str =
+    _percent(coverPercentage(report.reportTests, l.labelAnnotation))
+
+
+def _coverage_lines(paint: Paint, report: Report[T.Any]) -> T.List[str] =
+    [
+        _label_line(paint, report, l, covering, least, name)
+        for l in sorted(labels, key=(l => tuple(l.labelLocation or ())))
+    ] where:
+        labels = list(report.reportCoverage.values())
+        covering = max((len(_percent_of(report, l)) for l in labels), default=0)
+        least = max((len(_percent(l.labelMinimum)) for l in labels if l.labelMinimum > 0), default=0)
+        name = max((len(l.labelName) for l in labels), default=0)
+
+
+def _label_line(
+    paint: Paint, report: Report[T.Any], l: Label[int], covering: int, least: int, name: int
+) -> str:
+    """A label, with a bar for how many of the tests it covers, and how many it should."""
+    covered = labelCovered(report.reportTests, l)
+    shade = (text => text) if covered else paint$("coverage")
+    minimum = (
+        "" if least == 0
+        else f" ✗ {_percent(l.labelMinimum).rjust(least)}" if not covered
+        else " " * (3 + least) if l.labelMinimum <= 0
+        else f" ✓ {_percent(l.labelMinimum).rjust(least)}"
+    )
+    percentage = coverPercentage(report.reportTests, l.labelAnnotation)
+    return (
+        ("  " if covered else paint("coverage", "⚠ "))
+        + " ".join([
+            shade(l.labelName.ljust(name)),
+            shade(_percent(percentage).rjust(covering)),
+            _cover_bar(paint, percentage, l.labelMinimum),
+        ]) + shade(minimum)
+    ).rstrip()
+
+
+_bar_parts = "·▏▎▍▌▋▊▉"
+
+
+def _cover_bar(paint: Paint, percentage: CoverPercentage, minimum: CoverPercentage) -> str =
+    """A bar 20 wide, whose empty part goes up to the minimum in another color."""
+    (
+        "█" * full
+        + ("" if empty < 0 else _bar_parts[part] if part else paint("failed" if missing else "fill", _bar_parts[0]))
+        + paint("failed", _bar_parts[0] * missing)
+        + paint("fill", _bar_parts[0] * (empty - missing))
+    ) where:
+        width = percentage / 100 * 20
+        full = int(width)
+        part = int((width - full) * len(_bar_parts))
+        empty = 20 - full - 1
+        missing = max(0, int(minimum / 100 * 20) - full - 1)
+
+
+# Groups:
+
+
+def renderSummary(paint: Paint, summary: Summary) -> str =
+    """
+    renderSummary :: MonadIO m => UseColor -> Summary -> m String
+    """
+    "\n".join(_indented(_under_icon(paint, style, icon, [
+        ": ".join([*progress, *([", ".join(counts)] if counts else [])]) + ("." if complete else " (running)")
+    ]))) where:
+        done = summaryCompleted(summary)
+        complete = done == summaryTotal(summary)
+        progress = [] if complete else [f"{done}/{summaryTotal(summary)} complete"]
+        counts = [f"{n} {what}" for n, what in [
+            (summary.summaryFailed, "failed"),
+            (summary.summaryGaveUp, "gave up"),
+            (summary.summaryOK if complete else 0, "succeeded"),
+        ] if n > 0] or (["no properties"] if complete else [])
+        style, icon = (
+            ("failed", "✗") if summary.summaryFailed
+            else ("gave up", "⚐") if summary.summaryGaveUp
+            else ("ok", "✓") if complete
+            else ("", "○")
+        )
+
+
+__all__ = [
+    "FailureReport",
+    "Progress",
+    "Running",
+    "Shrinking",
+    "Result",
+    "Failed",
+    "GaveUp",
+    "OK",
+    "Report",
+    "Summary",
+    "fromResult",
+    "summaryCompleted",
+    "summaryTotal",
+    "mkFailure",
+    "journalLogs",
+    "Paint",
+    "paintColor",
+    "paintNothing",
+    "renderProgress",
+    "renderResult",
+    "renderSummary",
+]

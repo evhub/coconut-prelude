@@ -1,0 +1,19 @@
+"""
+Hedgehog.Main: a main function for a test program.
+"""
+
+from prelude.base.io import IO, unIO
+from prelude.System.Exit import exitFailure
+
+
+def defaultMain(groups: IO[bool]$[]) -> None:
+    """
+    defaultMain :: [IO Bool] -> IO ()
+    -- runs each check (such as checkSequential(group)), and exits with a
+    --  failure if any of them did
+    """
+    if not all(list(unIO(group) for group in groups)):
+        unIO(exitFailure)
+
+
+__all__ = ["defaultMain"]
