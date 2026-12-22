@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa2c3e3f0
+# __coconut_hash__ = 0xd1def8d8
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Unique.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Unique: unique, ordered identifiers.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -104,16 +104,19 @@ class Unique(_coconut.typing.NamedTuple("Unique", [("n", 'int')])):  #14 (line i
     def __rmul__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #14 (line in Coconut source)
     def __eq__(self, other):  #14 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #14 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #14 (line in Coconut source)
     def __hash__(self):  #14 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #14 (line in Coconut source)
     if not TYPE_CHECKING:  #14 (line in Coconut source)
+        n: int  #14 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #14 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #14 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #14 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #14 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (n,) = _coconut.data_field_getters(1)  #14 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('n',))  #14 (line in Coconut source)
 
 def _new() -> Unique:  #21 (line in Coconut source)
     with _lock:  #22 (line in Coconut source)

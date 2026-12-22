@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x138465b0
+# __coconut_hash__ = 0x3c9ae9ee
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../../prelude-source/Data/Map/Merge/Strict.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ ascending key order.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -125,13 +125,16 @@ class WhenMissing(_coconut.typing.NamedTuple("WhenMissing", [("run", '_coconut.t
     def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
     def __eq__(self, other):  #23 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
     def __hash__(self):  #23 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
     if not TYPE_CHECKING:  #23 (line in Coconut source)
+        run: _coconut.typing.Callable[..., T.Any]  #23 (line in Coconut source)
+        applicative: bool  #23 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #23 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (run, applicative,) = _coconut.data_field_getters(2)  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
@@ -139,6 +142,8 @@ class WhenMissing(_coconut.typing.NamedTuple("WhenMissing", [("run", '_coconut.t
         return "<WhenMissing>"  #29 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run', 'applicative'))  #29 (line in Coconut source)
 
 class WhenMatched(_coconut.typing.NamedTuple("WhenMatched", [("run", '_coconut.typing.Callable[..., T.Any]'), ("applicative", 'bool')])):  #32 (line in Coconut source)
     """
@@ -154,13 +159,16 @@ class WhenMatched(_coconut.typing.NamedTuple("WhenMatched", [("run", '_coconut.t
     def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
     def __eq__(self, other):  #32 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
     def __hash__(self):  #32 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
     if not TYPE_CHECKING:  #32 (line in Coconut source)
+        run: _coconut.typing.Callable[..., T.Any]  #32 (line in Coconut source)
+        applicative: bool  #32 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #32 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #32 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (run, applicative,) = _coconut.data_field_getters(2)  #32 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
 
@@ -168,6 +176,8 @@ class WhenMatched(_coconut.typing.NamedTuple("WhenMatched", [("run", '_coconut.t
         return "<WhenMatched>"  #38 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('run', 'applicative'))  #38 (line in Coconut source)
 
 if TYPE_CHECKING:  #41 (line in Coconut source)
     SimpleWhenMissing: _coconut.typing.TypeAlias = 'WhenMissing'  #41 (line in Coconut source)

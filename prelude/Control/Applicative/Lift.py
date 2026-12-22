@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa80a0de1
+# __coconut_hash__ = 0xfb85057d
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Control/Applicative/Lift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ error instead of stopping at the first (unlike Either):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -132,9 +132,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #32 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: Lift, func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #32 (line in Coconut source)
-            if _coconut.isinstance(self, Pure):  #32 (line in Coconut source)
-                pass  #32 (line in Coconut source)
-            elif _coconut.isinstance(self, Other):  #32 (line in Coconut source)
+            if _coconut.isinstance(self, Pure) or _coconut.isinstance(self, Other):  #32 (line in Coconut source)
                 pass  #32 (line in Coconut source)
             else:  #32 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #32 (line in Coconut source)
@@ -222,17 +220,17 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #37 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_1(self: Lift, other: Lift) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #37 (line in Coconut source)
-            if _coconut.isinstance(self, Pure):  #37 (line in Coconut source)
-                if _coconut.isinstance(other, Pure):  #37 (line in Coconut source)
-                    pass  #37 (line in Coconut source)
-                elif _coconut.isinstance(other, Other):  #37 (line in Coconut source)
+            if _coconut.isinstance(self, Pure) and _coconut.isinstance(self, Other):  #37 (line in Coconut source)
+                pass  #37 (line in Coconut source)
+            elif _coconut.isinstance(self, Pure):  #37 (line in Coconut source)
+                _coconut.match_unhandled(self)  #37 (line in Coconut source)
+                if _coconut.isinstance(other, Pure) or _coconut.isinstance(other, Other):  #37 (line in Coconut source)
                     pass  #37 (line in Coconut source)
                 else:  #37 (line in Coconut source)
                     _coconut.match_must_be_total(other)  #37 (line in Coconut source)
             elif _coconut.isinstance(self, Other):  #37 (line in Coconut source)
-                if _coconut.isinstance(other, Pure):  #37 (line in Coconut source)
-                    pass  #37 (line in Coconut source)
-                elif _coconut.isinstance(other, Other):  #37 (line in Coconut source)
+                _coconut.match_unhandled(self)  #37 (line in Coconut source)
+                if _coconut.isinstance(other, Pure) or _coconut.isinstance(other, Other):  #37 (line in Coconut source)
                     pass  #37 (line in Coconut source)
                 else:  #37 (line in Coconut source)
                     _coconut.match_must_be_total(other)  #37 (line in Coconut source)
@@ -386,9 +384,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #44 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_2(self: Lift) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #44 (line in Coconut source)
-            if _coconut.isinstance(self, Pure):  #44 (line in Coconut source)
-                pass  #44 (line in Coconut source)
-            elif _coconut.isinstance(self, Other):  #44 (line in Coconut source)
+            if _coconut.isinstance(self, Pure) or _coconut.isinstance(self, Other):  #44 (line in Coconut source)
                 pass  #44 (line in Coconut source)
             else:  #44 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #44 (line in Coconut source)
@@ -464,9 +460,7 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #49 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_3(self: Lift, func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #49 (line in Coconut source)
-            if _coconut.isinstance(self, Pure):  #49 (line in Coconut source)
-                pass  #49 (line in Coconut source)
-            elif _coconut.isinstance(self, Other):  #49 (line in Coconut source)
+            if _coconut.isinstance(self, Pure) or _coconut.isinstance(self, Other):  #49 (line in Coconut source)
                 pass  #49 (line in Coconut source)
             else:  #49 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #49 (line in Coconut source)
@@ -549,7 +543,8 @@ class _coconut_union_Lift(_coconut.union_base):  #20 (line in Coconut source)
 
 
 
-_coconut_union_Lift.__name__ = _coconut_union_Lift.__qualname__ = _coconut_py_str('Lift')  #20 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #20 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Lift'))(_coconut_union_Lift)  #20 (line in Coconut source)
 class Pure(_coconut_union_Lift, _coconut.typing.NamedTuple("Pure", [("x", 'T.Any')]), _coconut.union_variant):  #25 (line in Coconut source)
     __slots__ = ()  #25 (line in Coconut source)
     _coconut_is_data = True  #25 (line in Coconut source)
@@ -559,17 +554,19 @@ class Pure(_coconut_union_Lift, _coconut.typing.NamedTuple("Pure", [("x", 'T.Any
     def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
     def __eq__(self, other):  #25 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
     def __hash__(self):  #25 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
     if not TYPE_CHECKING:  #25 (line in Coconut source)
+        x: T.Any  #25 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #25 (line in Coconut source)
 class Other(_coconut_union_Lift, _coconut.typing.NamedTuple("Other", [("fx", 'T.Any')]), _coconut.union_variant):  #26 (line in Coconut source)
     __slots__ = ()  #26 (line in Coconut source)
     _coconut_is_data = True  #26 (line in Coconut source)
@@ -579,17 +576,19 @@ class Other(_coconut_union_Lift, _coconut.typing.NamedTuple("Other", [("fx", 'T.
     def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
     def __eq__(self, other):  #26 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
     def __hash__(self):  #26 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
     if not TYPE_CHECKING:  #26 (line in Coconut source)
+        fx: T.Any  #26 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #26 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (fx,) = _coconut.data_field_getters(1)  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fx',))  #26 (line in Coconut source)
 
 if TYPE_CHECKING:  #20 (line in Coconut source)
     Lift = Pure | Other  #20 (line in Coconut source)
@@ -707,9 +706,7 @@ if TYPE_CHECKING:  #66 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #66 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_4(func: _coconut.typing.Callable[[T.Any], T.Any], m: Lift) -> None:  #66 (line in Coconut source)
-        if _coconut.isinstance(m, Pure):  #66 (line in Coconut source)
-            pass  #66 (line in Coconut source)
-        elif _coconut.isinstance(m, Other):  #66 (line in Coconut source)
+        if _coconut.isinstance(m, Pure) or _coconut.isinstance(m, Other):  #66 (line in Coconut source)
             pass  #66 (line in Coconut source)
         else:  #66 (line in Coconut source)
             _coconut.match_must_be_total(m)  #66 (line in Coconut source)
@@ -798,9 +795,7 @@ if TYPE_CHECKING:  #76 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #76 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_5(on_pure: _coconut.typing.Callable[[T.Any], T.Any], on_other: _coconut.typing.Callable[[T.Any], T.Any], m: Lift) -> None:  #76 (line in Coconut source)
-        if _coconut.isinstance(m, Pure):  #76 (line in Coconut source)
-            pass  #76 (line in Coconut source)
-        elif _coconut.isinstance(m, Other):  #76 (line in Coconut source)
+        if _coconut.isinstance(m, Pure) or _coconut.isinstance(m, Other):  #76 (line in Coconut source)
             pass  #76 (line in Coconut source)
         else:  #76 (line in Coconut source)
             _coconut.match_must_be_total(m)  #76 (line in Coconut source)

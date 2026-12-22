@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x70205633
+# __coconut_hash__ = 0x1262eaab
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Char.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Char: characters (one-character strs) and their properties.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -109,7 +109,7 @@ class _coconut_union_GeneralCategory(_coconut.union_base):  #14 (line in Coconut
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_GeneralCategory]]'  #14 (line in Coconut source)
     else:  #14 (line in Coconut source)
         _coconut_union_variants = ('UppercaseLetter', 'LowercaseLetter', 'TitlecaseLetter', 'ModifierLetter', 'OtherLetter', 'NonSpacingMark', 'SpacingCombiningMark', 'EnclosingMark', 'DecimalNumber', 'LetterNumber', 'OtherNumber', 'ConnectorPunctuation', 'DashPunctuation', 'OpenPunctuation', 'ClosePunctuation', 'InitialQuote', 'FinalQuote', 'OtherPunctuation', 'MathSymbol', 'CurrencySymbol', 'ModifierSymbol', 'OtherSymbol', 'Space', 'LineSeparator', 'ParagraphSeparator', 'Control', 'Format', 'Surrogate', 'PrivateUse', 'NotAssigned')  #14 (line in Coconut source)
-_coconut_union_GeneralCategory.__name__ = _coconut_union_GeneralCategory.__qualname__ = _coconut_py_str('GeneralCategory')  #14 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('GeneralCategory'))(_coconut_union_GeneralCategory)  #14 (line in Coconut source)
 class UppercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("UppercaseLetter", ()), _coconut.union_variant):  #20 (line in Coconut source)
     __slots__ = ()  #20 (line in Coconut source)
     _coconut_is_data = True  #20 (line in Coconut source)
@@ -119,7 +119,7 @@ class UppercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
     def __eq__(self, other):  #20 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
     def __hash__(self):  #20 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
     if not TYPE_CHECKING:  #20 (line in Coconut source)
@@ -127,6 +127,7 @@ class UppercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.named
         _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
 
 class LowercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LowercaseLetter", ()), _coconut.union_variant):  #21 (line in Coconut source)
@@ -138,7 +139,7 @@ class LowercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
     def __eq__(self, other):  #21 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
     def __hash__(self):  #21 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
     if not TYPE_CHECKING:  #21 (line in Coconut source)
@@ -146,6 +147,7 @@ class LowercaseLetter(_coconut_union_GeneralCategory, _coconut.collections.named
         _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
 class TitlecaseLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("TitlecaseLetter", ()), _coconut.union_variant):  #22 (line in Coconut source)
@@ -157,7 +159,7 @@ class TitlecaseLetter(_coconut_union_GeneralCategory, _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
     def __eq__(self, other):  #22 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
     def __hash__(self):  #22 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
     if not TYPE_CHECKING:  #22 (line in Coconut source)
@@ -165,6 +167,7 @@ class TitlecaseLetter(_coconut_union_GeneralCategory, _coconut.collections.named
         _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
 class ModifierLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ModifierLetter", ()), _coconut.union_variant):  #23 (line in Coconut source)
@@ -176,7 +179,7 @@ class ModifierLetter(_coconut_union_GeneralCategory, _coconut.collections.namedt
     def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
     def __eq__(self, other):  #23 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)
     def __hash__(self):  #23 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #23 (line in Coconut source)
     if not TYPE_CHECKING:  #23 (line in Coconut source)
@@ -184,6 +187,7 @@ class ModifierLetter(_coconut_union_GeneralCategory, _coconut.collections.namedt
         _replace = _coconut.data_fields_replace  #23 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #23 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #23 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #23 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #23 (line in Coconut source)
 
 class OtherLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherLetter", ()), _coconut.union_variant):  #24 (line in Coconut source)
@@ -195,7 +199,7 @@ class OtherLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
     def __rmul__(self, other): return _coconut.NotImplemented  #24 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #24 (line in Coconut source)
     def __eq__(self, other):  #24 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #24 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #24 (line in Coconut source)
     def __hash__(self):  #24 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #24 (line in Coconut source)
     if not TYPE_CHECKING:  #24 (line in Coconut source)
@@ -203,6 +207,7 @@ class OtherLetter(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
         _replace = _coconut.data_fields_replace  #24 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #24 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #24 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #24 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #24 (line in Coconut source)
 
 class NonSpacingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("NonSpacingMark", ()), _coconut.union_variant):  #25 (line in Coconut source)
@@ -214,7 +219,7 @@ class NonSpacingMark(_coconut_union_GeneralCategory, _coconut.collections.namedt
     def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
     def __eq__(self, other):  #25 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
     def __hash__(self):  #25 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
     if not TYPE_CHECKING:  #25 (line in Coconut source)
@@ -222,6 +227,7 @@ class NonSpacingMark(_coconut_union_GeneralCategory, _coconut.collections.namedt
         _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
 
 class SpacingCombiningMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("SpacingCombiningMark", ()), _coconut.union_variant):  #26 (line in Coconut source)
@@ -233,7 +239,7 @@ class SpacingCombiningMark(_coconut_union_GeneralCategory, _coconut.collections.
     def __rmul__(self, other): return _coconut.NotImplemented  #26 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #26 (line in Coconut source)
     def __eq__(self, other):  #26 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #26 (line in Coconut source)
     def __hash__(self):  #26 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #26 (line in Coconut source)
     if not TYPE_CHECKING:  #26 (line in Coconut source)
@@ -241,6 +247,7 @@ class SpacingCombiningMark(_coconut_union_GeneralCategory, _coconut.collections.
         _replace = _coconut.data_fields_replace  #26 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #26 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #26 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #26 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #26 (line in Coconut source)
 
 class EnclosingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("EnclosingMark", ()), _coconut.union_variant):  #27 (line in Coconut source)
@@ -252,7 +259,7 @@ class EnclosingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
     def __eq__(self, other):  #27 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #27 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #27 (line in Coconut source)
     def __hash__(self):  #27 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #27 (line in Coconut source)
     if not TYPE_CHECKING:  #27 (line in Coconut source)
@@ -260,6 +267,7 @@ class EnclosingMark(_coconut_union_GeneralCategory, _coconut.collections.namedtu
         _replace = _coconut.data_fields_replace  #27 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #27 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #27 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #27 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #27 (line in Coconut source)
 
 class DecimalNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("DecimalNumber", ()), _coconut.union_variant):  #28 (line in Coconut source)
@@ -271,7 +279,7 @@ class DecimalNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #28 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #28 (line in Coconut source)
     def __eq__(self, other):  #28 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #28 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #28 (line in Coconut source)
     def __hash__(self):  #28 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #28 (line in Coconut source)
     if not TYPE_CHECKING:  #28 (line in Coconut source)
@@ -279,6 +287,7 @@ class DecimalNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtu
         _replace = _coconut.data_fields_replace  #28 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #28 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #28 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #28 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #28 (line in Coconut source)
 
 class LetterNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LetterNumber", ()), _coconut.union_variant):  #29 (line in Coconut source)
@@ -290,7 +299,7 @@ class LetterNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtup
     def __rmul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #29 (line in Coconut source)
     def __eq__(self, other):  #29 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #29 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #29 (line in Coconut source)
     def __hash__(self):  #29 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #29 (line in Coconut source)
     if not TYPE_CHECKING:  #29 (line in Coconut source)
@@ -298,6 +307,7 @@ class LetterNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtup
         _replace = _coconut.data_fields_replace  #29 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #29 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
 
 class OtherNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherNumber", ()), _coconut.union_variant):  #30 (line in Coconut source)
@@ -309,7 +319,7 @@ class OtherNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
     def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
     def __eq__(self, other):  #30 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
     def __hash__(self):  #30 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
     if not TYPE_CHECKING:  #30 (line in Coconut source)
@@ -317,6 +327,7 @@ class OtherNumber(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
         _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
 class ConnectorPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ConnectorPunctuation", ()), _coconut.union_variant):  #31 (line in Coconut source)
@@ -328,7 +339,7 @@ class ConnectorPunctuation(_coconut_union_GeneralCategory, _coconut.collections.
     def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
     def __eq__(self, other):  #31 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
     def __hash__(self):  #31 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
     if not TYPE_CHECKING:  #31 (line in Coconut source)
@@ -336,6 +347,7 @@ class ConnectorPunctuation(_coconut_union_GeneralCategory, _coconut.collections.
         _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
 
 class DashPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("DashPunctuation", ()), _coconut.union_variant):  #32 (line in Coconut source)
@@ -347,7 +359,7 @@ class DashPunctuation(_coconut_union_GeneralCategory, _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
     def __eq__(self, other):  #32 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
     def __hash__(self):  #32 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #32 (line in Coconut source)
     if not TYPE_CHECKING:  #32 (line in Coconut source)
@@ -355,6 +367,7 @@ class DashPunctuation(_coconut_union_GeneralCategory, _coconut.collections.named
         _replace = _coconut.data_fields_replace  #32 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #32 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #32 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #32 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #32 (line in Coconut source)
 
 class OpenPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OpenPunctuation", ()), _coconut.union_variant):  #33 (line in Coconut source)
@@ -366,7 +379,7 @@ class OpenPunctuation(_coconut_union_GeneralCategory, _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #33 (line in Coconut source)
     def __eq__(self, other):  #33 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
     def __hash__(self):  #33 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #33 (line in Coconut source)
     if not TYPE_CHECKING:  #33 (line in Coconut source)
@@ -374,6 +387,7 @@ class OpenPunctuation(_coconut_union_GeneralCategory, _coconut.collections.named
         _replace = _coconut.data_fields_replace  #33 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
 class ClosePunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ClosePunctuation", ()), _coconut.union_variant):  #34 (line in Coconut source)
@@ -385,7 +399,7 @@ class ClosePunctuation(_coconut_union_GeneralCategory, _coconut.collections.name
     def __rmul__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #34 (line in Coconut source)
     def __eq__(self, other):  #34 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #34 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #34 (line in Coconut source)
     def __hash__(self):  #34 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #34 (line in Coconut source)
     if not TYPE_CHECKING:  #34 (line in Coconut source)
@@ -393,6 +407,7 @@ class ClosePunctuation(_coconut_union_GeneralCategory, _coconut.collections.name
         _replace = _coconut.data_fields_replace  #34 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #34 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #34 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
 
 class InitialQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("InitialQuote", ()), _coconut.union_variant):  #35 (line in Coconut source)
@@ -404,7 +419,7 @@ class InitialQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtup
     def __rmul__(self, other): return _coconut.NotImplemented  #35 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #35 (line in Coconut source)
     def __eq__(self, other):  #35 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #35 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #35 (line in Coconut source)
     def __hash__(self):  #35 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #35 (line in Coconut source)
     if not TYPE_CHECKING:  #35 (line in Coconut source)
@@ -412,6 +427,7 @@ class InitialQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtup
         _replace = _coconut.data_fields_replace  #35 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #35 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #35 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
 
 class FinalQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("FinalQuote", ()), _coconut.union_variant):  #36 (line in Coconut source)
@@ -423,7 +439,7 @@ class FinalQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
     def __eq__(self, other):  #36 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
     def __hash__(self):  #36 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #36 (line in Coconut source)
     if not TYPE_CHECKING:  #36 (line in Coconut source)
@@ -431,6 +447,7 @@ class FinalQuote(_coconut_union_GeneralCategory, _coconut.collections.namedtuple
         _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
 class OtherPunctuation(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherPunctuation", ()), _coconut.union_variant):  #37 (line in Coconut source)
@@ -442,7 +459,7 @@ class OtherPunctuation(_coconut_union_GeneralCategory, _coconut.collections.name
     def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
     def __eq__(self, other):  #37 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
     def __hash__(self):  #37 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
@@ -450,6 +467,7 @@ class OtherPunctuation(_coconut_union_GeneralCategory, _coconut.collections.name
         _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
 class MathSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("MathSymbol", ()), _coconut.union_variant):  #38 (line in Coconut source)
@@ -461,7 +479,7 @@ class MathSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
     def __eq__(self, other):  #38 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
     def __hash__(self):  #38 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
     if not TYPE_CHECKING:  #38 (line in Coconut source)
@@ -469,6 +487,7 @@ class MathSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple
         _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
 
 class CurrencySymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("CurrencySymbol", ()), _coconut.union_variant):  #39 (line in Coconut source)
@@ -480,7 +499,7 @@ class CurrencySymbol(_coconut_union_GeneralCategory, _coconut.collections.namedt
     def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
     def __eq__(self, other):  #39 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
     def __hash__(self):  #39 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
     if not TYPE_CHECKING:  #39 (line in Coconut source)
@@ -488,6 +507,7 @@ class CurrencySymbol(_coconut_union_GeneralCategory, _coconut.collections.namedt
         _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
 class ModifierSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ModifierSymbol", ()), _coconut.union_variant):  #40 (line in Coconut source)
@@ -499,7 +519,7 @@ class ModifierSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedt
     def __rmul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #40 (line in Coconut source)
     def __eq__(self, other):  #40 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
     def __hash__(self):  #40 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #40 (line in Coconut source)
     if not TYPE_CHECKING:  #40 (line in Coconut source)
@@ -507,6 +527,7 @@ class ModifierSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedt
         _replace = _coconut.data_fields_replace  #40 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #40 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
 class OtherSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("OtherSymbol", ()), _coconut.union_variant):  #41 (line in Coconut source)
@@ -518,7 +539,7 @@ class OtherSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
     def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
     def __eq__(self, other):  #41 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
     def __hash__(self):  #41 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
     if not TYPE_CHECKING:  #41 (line in Coconut source)
@@ -526,6 +547,7 @@ class OtherSymbol(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
         _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
 class Space(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Space", ()), _coconut.union_variant):  #42 (line in Coconut source)
@@ -537,7 +559,7 @@ class Space(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Spa
     def __rmul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #42 (line in Coconut source)
     def __eq__(self, other):  #42 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
     def __hash__(self):  #42 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
     if not TYPE_CHECKING:  #42 (line in Coconut source)
@@ -545,6 +567,7 @@ class Space(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Spa
         _replace = _coconut.data_fields_replace  #42 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #42 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #42 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #42 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
 
 class LineSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("LineSeparator", ()), _coconut.union_variant):  #43 (line in Coconut source)
@@ -556,7 +579,7 @@ class LineSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
     def __eq__(self, other):  #43 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
     def __hash__(self):  #43 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
     if not TYPE_CHECKING:  #43 (line in Coconut source)
@@ -564,6 +587,7 @@ class LineSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtu
         _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
 
 class ParagraphSeparator(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("ParagraphSeparator", ()), _coconut.union_variant):  #44 (line in Coconut source)
@@ -575,7 +599,7 @@ class ParagraphSeparator(_coconut_union_GeneralCategory, _coconut.collections.na
     def __rmul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #44 (line in Coconut source)
     def __eq__(self, other):  #44 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
     def __hash__(self):  #44 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #44 (line in Coconut source)
     if not TYPE_CHECKING:  #44 (line in Coconut source)
@@ -583,6 +607,7 @@ class ParagraphSeparator(_coconut_union_GeneralCategory, _coconut.collections.na
         _replace = _coconut.data_fields_replace  #44 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #44 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
 
 class Control(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Control", ()), _coconut.union_variant):  #45 (line in Coconut source)
@@ -594,7 +619,7 @@ class Control(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("C
     def __rmul__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #45 (line in Coconut source)
     def __eq__(self, other):  #45 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #45 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #45 (line in Coconut source)
     def __hash__(self):  #45 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #45 (line in Coconut source)
     if not TYPE_CHECKING:  #45 (line in Coconut source)
@@ -602,6 +627,7 @@ class Control(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("C
         _replace = _coconut.data_fields_replace  #45 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #45 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
 
 class Format(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Format", ()), _coconut.union_variant):  #46 (line in Coconut source)
@@ -613,7 +639,7 @@ class Format(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Fo
     def __rmul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #46 (line in Coconut source)
     def __eq__(self, other):  #46 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #46 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #46 (line in Coconut source)
     def __hash__(self):  #46 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #46 (line in Coconut source)
     if not TYPE_CHECKING:  #46 (line in Coconut source)
@@ -621,6 +647,7 @@ class Format(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Fo
         _replace = _coconut.data_fields_replace  #46 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #46 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
 
 class Surrogate(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("Surrogate", ()), _coconut.union_variant):  #47 (line in Coconut source)
@@ -632,7 +659,7 @@ class Surrogate(_coconut_union_GeneralCategory, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
     def __eq__(self, other):  #47 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
     def __hash__(self):  #47 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
     if not TYPE_CHECKING:  #47 (line in Coconut source)
@@ -640,6 +667,7 @@ class Surrogate(_coconut_union_GeneralCategory, _coconut.collections.namedtuple(
         _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
 
 class PrivateUse(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("PrivateUse", ()), _coconut.union_variant):  #48 (line in Coconut source)
@@ -651,7 +679,7 @@ class PrivateUse(_coconut_union_GeneralCategory, _coconut.collections.namedtuple
     def __rmul__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #48 (line in Coconut source)
     def __eq__(self, other):  #48 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
     def __hash__(self):  #48 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #48 (line in Coconut source)
     if not TYPE_CHECKING:  #48 (line in Coconut source)
@@ -659,6 +687,7 @@ class PrivateUse(_coconut_union_GeneralCategory, _coconut.collections.namedtuple
         _replace = _coconut.data_fields_replace  #48 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #48 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #48 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
 
 class NotAssigned(_coconut_union_GeneralCategory, _coconut.collections.namedtuple("NotAssigned", ()), _coconut.union_variant):  #49 (line in Coconut source)
@@ -670,7 +699,7 @@ class NotAssigned(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
     def __rmul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #49 (line in Coconut source)
     def __eq__(self, other):  #49 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
     def __hash__(self):  #49 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #49 (line in Coconut source)
     if not TYPE_CHECKING:  #49 (line in Coconut source)
@@ -678,6 +707,7 @@ class NotAssigned(_coconut_union_GeneralCategory, _coconut.collections.namedtupl
         _replace = _coconut.data_fields_replace  #49 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #49 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #49 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf9257f50
+# __coconut_hash__ = 0x6c5a5bb7
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Ord.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Ord: orderings, comparing, Down, and clamp.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -147,14 +147,16 @@ class Down(_coconut_data_fields_Down[_coconut_typevar_A_1], Wrapper, _coconut.ty
     def __rmul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #33 (line in Coconut source)
     def __eq__(self, other):  #33 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
     def __hash__(self):  #33 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #33 (line in Coconut source)
     if not TYPE_CHECKING:  #33 (line in Coconut source)
+        getDown: _coconut_typevar_A_1  #33 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #33 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #33 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #33 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #33 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #33 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getDown,) = _coconut.data_field_getters(1)  #33 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #33 (line in Coconut source)
 
@@ -184,6 +186,8 @@ class Down(_coconut_data_fields_Down[_coconut_typevar_A_1], Wrapper, _coconut.ty
         return _coconut_tail_call_of(Down)(mappend(self.getDown, other.getDown))  #50 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getDown',))  #50 (line in Coconut source)
 
 deriving("Read")(Down)  #53 (line in Coconut source)
 

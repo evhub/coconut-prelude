@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x757dbd54
+# __coconut_hash__ = 0x90692fa7
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Time/LocalTime.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ zones, and times in a zone (the time package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -133,14 +133,18 @@ class TimeOfDay(_coconut.typing.NamedTuple("TimeOfDay", [("todHour", 'int'), ("t
     def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
     def __eq__(self, other):  #36 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
     def __hash__(self):  #36 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #36 (line in Coconut source)
     if not TYPE_CHECKING:  #36 (line in Coconut source)
+        todHour: int  #36 (line in Coconut source)
+        todMin: int  #36 (line in Coconut source)
+        todSec: T.Any  #36 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #36 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (todHour, todMin, todSec,) = _coconut.data_field_getters(3)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
     __record_syntax__ = True  #42 (line in Coconut source)
@@ -151,6 +155,8 @@ class TimeOfDay(_coconut.typing.NamedTuple("TimeOfDay", [("todHour", 'int'), ("t
 
 
 #: midnight :: TimeOfDay
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('todHour', 'todMin', 'todSec'))  #44 (line in Coconut source)
 
 midnight: TimeOfDay = TimeOfDay(0, 0, 0)  #48 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)
@@ -238,20 +244,25 @@ class TimeZone(_coconut.typing.NamedTuple("TimeZone", [("timeZoneMinutes", 'int'
     def __rmul__(self, other): return _coconut.NotImplemented  #95 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #95 (line in Coconut source)
     def __eq__(self, other):  #95 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #95 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #95 (line in Coconut source)
     def __hash__(self):  #95 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #95 (line in Coconut source)
     if not TYPE_CHECKING:  #95 (line in Coconut source)
+        timeZoneMinutes: int  #95 (line in Coconut source)
+        timeZoneSummerOnly: bool  #95 (line in Coconut source)
+        timeZoneName: str  #95 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #95 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #95 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #95 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #95 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #95 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (timeZoneMinutes, timeZoneSummerOnly, timeZoneName,) = _coconut.data_field_getters(3)  #95 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #95 (line in Coconut source)
     def __new__(cls, timeZoneMinutes: int, timeZoneSummerOnly: bool=False, timeZoneName: str=""):  #95 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (timeZoneMinutes, timeZoneSummerOnly, timeZoneName))  #95 (line in Coconut source)
     if not TYPE_CHECKING:  #95 (line in Coconut source)
         _coconut_data_defaults = {1: __new__.__defaults__[0], 2: __new__.__defaults__[1]}  #95 (line in Coconut source)
+        _field_defaults = {"timeZoneSummerOnly": __new__.__defaults__[0], "timeZoneName": __new__.__defaults__[1]}  #95 (line in Coconut source)
     __record_syntax__ = True  #101 (line in Coconut source)
 
     def __show__(self) -> str:  #103 (line in Coconut source)
@@ -259,6 +270,8 @@ class TimeZone(_coconut.typing.NamedTuple("TimeZone", [("timeZoneMinutes", 'int'
 
 
 #: utc :: TimeZone
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('timeZoneMinutes', 'timeZoneSummerOnly', 'timeZoneName'))  #103 (line in Coconut source)
 
 utc: TimeZone = TimeZone(0, False, "UTC")  #107 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #107 (line in Coconut source)
@@ -356,14 +369,17 @@ class LocalTime(_coconut.typing.NamedTuple("LocalTime", [("localDay", 'Day'), ("
     def __rmul__(self, other): return _coconut.NotImplemented  #162 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #162 (line in Coconut source)
     def __eq__(self, other):  #162 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #162 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #162 (line in Coconut source)
     def __hash__(self):  #162 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #162 (line in Coconut source)
     if not TYPE_CHECKING:  #162 (line in Coconut source)
+        localDay: Day  #162 (line in Coconut source)
+        localTimeOfDay: TimeOfDay  #162 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #162 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #162 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #162 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #162 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #162 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (localDay, localTimeOfDay,) = _coconut.data_field_getters(2)  #162 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #162 (line in Coconut source)
     __record_syntax__ = True  #167 (line in Coconut source)
@@ -372,6 +388,8 @@ class LocalTime(_coconut.typing.NamedTuple("LocalTime", [("localDay", 'Day'), ("
         return showGregorian(self.localDay) + " " + self.localTimeOfDay.__show__()  #169 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('localDay', 'localTimeOfDay'))  #169 (line in Coconut source)
 
 def _shift(minutes: int, day: Day, t: DiffTime) -> (_coconut.typing.Tuple[Day, DiffTime]):  #172 (line in Coconut source)
     """Moves a day and time since midnight by minutes (a leap second stays in its day)."""  #173 (line in Coconut source)
@@ -446,14 +464,17 @@ class ZonedTime(_coconut.typing.NamedTuple("ZonedTime", [("zonedTimeToLocalTime"
     def __rmul__(self, other): return _coconut.NotImplemented  #215 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #215 (line in Coconut source)
     def __eq__(self, other):  #215 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #215 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #215 (line in Coconut source)
     def __hash__(self):  #215 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #215 (line in Coconut source)
     if not TYPE_CHECKING:  #215 (line in Coconut source)
+        zonedTimeToLocalTime: LocalTime  #215 (line in Coconut source)
+        zonedTimeZone: TimeZone  #215 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #215 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #215 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #215 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #215 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #215 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (zonedTimeToLocalTime, zonedTimeZone,) = _coconut.data_field_getters(2)  #215 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #215 (line in Coconut source)
     __record_syntax__ = True  #220 (line in Coconut source)
@@ -462,6 +483,8 @@ class ZonedTime(_coconut.typing.NamedTuple("ZonedTime", [("zonedTimeToLocalTime"
         return self.zonedTimeToLocalTime.__show__() + " " + self.zonedTimeZone.__show__()  #222 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('zonedTimeToLocalTime', 'zonedTimeZone'))  #222 (line in Coconut source)
 
 @_coconut_tco  #225 (line in Coconut source)
 def utcToZonedTime(tz: TimeZone, t: UTCTime) -> ZonedTime:  #225 (line in Coconut source)

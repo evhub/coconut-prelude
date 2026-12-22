@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3e9c0970
+# __coconut_hash__ = 0xe6682649
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_readprec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -135,7 +135,7 @@ class V(_coconut.collections.namedtuple("V", ('x',))):  #38 (line in Coconut sou
     def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
     def __eq__(self, other):  #38 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
     def __hash__(self):  #38 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
     if not TYPE_CHECKING:  #38 (line in Coconut source)
@@ -143,6 +143,7 @@ class V(_coconut.collections.namedtuple("V", ('x',))):  #38 (line in Coconut sou
         _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
 
@@ -162,7 +163,7 @@ class Plus(_coconut.collections.namedtuple("Plus", ('x', 'y'))):  #45 (line in C
     def __rmul__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #45 (line in Coconut source)
     def __eq__(self, other):  #45 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #45 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #45 (line in Coconut source)
     def __hash__(self):  #45 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #45 (line in Coconut source)
     if not TYPE_CHECKING:  #45 (line in Coconut source)
@@ -170,6 +171,7 @@ class Plus(_coconut.collections.namedtuple("Plus", ('x', 'y'))):  #45 (line in C
         _replace = _coconut.data_fields_replace  #45 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #45 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x, y,) = _coconut.data_field_getters(2)  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
 

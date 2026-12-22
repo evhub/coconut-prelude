@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x199dbf17
+# __coconut_hash__ = 0xe983b6c9
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Functor/Contravariant.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ available as custom operators.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -160,14 +160,16 @@ class Predicate(_coconut.typing.NamedTuple("Predicate", [("getPredicate", '_coco
     def __rmul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #51 (line in Coconut source)
     def __eq__(self, other):  #51 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
     def __hash__(self):  #51 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #51 (line in Coconut source)
     if not TYPE_CHECKING:  #51 (line in Coconut source)
+        getPredicate: _coconut.typing.Callable[[T.Any], bool]  #51 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #51 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #51 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #51 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #51 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #51 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getPredicate,) = _coconut.data_field_getters(1)  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
 
@@ -193,6 +195,8 @@ class Predicate(_coconut.typing.NamedTuple("Predicate", [("getPredicate", '_coco
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getPredicate',))  #64 (line in Coconut source)
+
 class Comparison(_coconut.typing.NamedTuple("Comparison", [("getComparison", '_coconut.typing.Callable[[T.Any, T.Any], T.Any]')]), Wrapper):  #67 (line in Coconut source)
     """
     newtype Comparison a = Comparison {getComparison :: a -> a -> Ordering}
@@ -208,14 +212,16 @@ class Comparison(_coconut.typing.NamedTuple("Comparison", [("getComparison", '_c
     def __rmul__(self, other): return _coconut.NotImplemented  #67 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #67 (line in Coconut source)
     def __eq__(self, other):  #67 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #67 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #67 (line in Coconut source)
     def __hash__(self):  #67 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #67 (line in Coconut source)
     if not TYPE_CHECKING:  #67 (line in Coconut source)
+        getComparison: _coconut.typing.Callable[[T.Any, T.Any], T.Any]  #67 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #67 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #67 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #67 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #67 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #67 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getComparison,) = _coconut.data_field_getters(1)  #67 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #67 (line in Coconut source)
 
@@ -241,6 +247,8 @@ class Comparison(_coconut.typing.NamedTuple("Comparison", [("getComparison", '_c
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getComparison',))  #83 (line in Coconut source)
+
 class Equivalence(_coconut.typing.NamedTuple("Equivalence", [("getEquivalence", '_coconut.typing.Callable[[T.Any, T.Any], bool]')]), Wrapper):  #86 (line in Coconut source)
     """
     newtype Equivalence a = Equivalence {getEquivalence :: a -> a -> Bool}
@@ -255,14 +263,16 @@ class Equivalence(_coconut.typing.NamedTuple("Equivalence", [("getEquivalence", 
     def __rmul__(self, other): return _coconut.NotImplemented  #86 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #86 (line in Coconut source)
     def __eq__(self, other):  #86 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #86 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #86 (line in Coconut source)
     def __hash__(self):  #86 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #86 (line in Coconut source)
     if not TYPE_CHECKING:  #86 (line in Coconut source)
+        getEquivalence: _coconut.typing.Callable[[T.Any, T.Any], bool]  #86 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #86 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #86 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #86 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #86 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #86 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getEquivalence,) = _coconut.data_field_getters(1)  #86 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #86 (line in Coconut source)
 
@@ -288,6 +298,8 @@ class Equivalence(_coconut.typing.NamedTuple("Equivalence", [("getEquivalence", 
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getEquivalence',))  #101 (line in Coconut source)
+
 class Op(_coconut.typing.NamedTuple("Op", [("getOp", '_coconut.typing.Callable[[T.Any], T.Any]')]), Wrapper):  #104 (line in Coconut source)
     """
     newtype Op a b = Op {getOp :: b -> a}
@@ -301,14 +313,16 @@ class Op(_coconut.typing.NamedTuple("Op", [("getOp", '_coconut.typing.Callable[[
     def __rmul__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #104 (line in Coconut source)
     def __eq__(self, other):  #104 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #104 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #104 (line in Coconut source)
     def __hash__(self):  #104 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #104 (line in Coconut source)
     if not TYPE_CHECKING:  #104 (line in Coconut source)
+        getOp: _coconut.typing.Callable[[T.Any], T.Any]  #104 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #104 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #104 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #104 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #104 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #104 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getOp,) = _coconut.data_field_getters(1)  #104 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #104 (line in Coconut source)
 
@@ -333,6 +347,8 @@ class Op(_coconut.typing.NamedTuple("Op", [("getOp", '_coconut.typing.Callable[[
         return _coconut_tail_call_of(self.getOp)(x)  #116 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getOp',))  #116 (line in Coconut source)
 
 from prelude.base.types import EQ as _EQ  #119 (line in Coconut source)
 mempty_ordering = _EQ()  #120 (line in Coconut source)

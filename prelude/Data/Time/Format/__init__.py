@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdc9f80df
+# __coconut_hash__ = 0xe5db6951
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ uppercases, # lowercases, and a number sets the width.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -155,20 +155,31 @@ class TimeLocale(_coconut.typing.NamedTuple("TimeLocale", [("wDays", 'T.List[(_c
     def __rmul__(self, other): return _coconut.NotImplemented  #61 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #61 (line in Coconut source)
     def __eq__(self, other):  #61 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #61 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #61 (line in Coconut source)
     def __hash__(self):  #61 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #61 (line in Coconut source)
     if not TYPE_CHECKING:  #61 (line in Coconut source)
+        wDays: T.List[(_coconut.typing.Tuple[str, str])]  #61 (line in Coconut source)
+        months: T.List[(_coconut.typing.Tuple[str, str])]  #61 (line in Coconut source)
+        amPm: (_coconut.typing.Tuple[str, str])  #61 (line in Coconut source)
+        dateTimeFmt: str  #61 (line in Coconut source)
+        dateFmt: str  #61 (line in Coconut source)
+        timeFmt: str  #61 (line in Coconut source)
+        time12Fmt: str  #61 (line in Coconut source)
+        knownTimeZones: T.List[TimeZone]  #61 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #61 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #61 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #61 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #61 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #61 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (wDays, months, amPm, dateTimeFmt, dateFmt, timeFmt, time12Fmt, knownTimeZones,) = _coconut.data_field_getters(8)  #61 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #61 (line in Coconut source)
     __record_syntax__ = True  #77 (line in Coconut source)
 
 
 #: defaultTimeLocale :: TimeLocale
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('wDays', 'months', 'amPm', 'dateTimeFmt', 'dateFmt', 'timeFmt', 'time12Fmt', 'knownTimeZones'))  #77 (line in Coconut source)
+
 defaultTimeLocale: TimeLocale = TimeLocale([(d, d[:3]) for d in ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday")], [(m, m[:3]) for m in ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")], ("AM", "PM"), "%a %b %e %H:%M:%S %Z %Y", "%m/%d/%y", "%H:%M:%S", "%I:%M:%S %p", [TimeZone(-5 * 60, False, "EST"), TimeZone(-4 * 60, True, "EDT"), TimeZone(-6 * 60, False, "CST"), TimeZone(-5 * 60, True, "CDT"), TimeZone(-7 * 60, False, "MST"), TimeZone(-6 * 60, True, "MDT"), TimeZone(-8 * 60, False, "PST"), TimeZone(-7 * 60, True, "PDT"), TimeZone(0, False, "UT"), TimeZone(0, False, "GMT")])  #81 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #81 (line in Coconut source)
 
@@ -186,14 +197,19 @@ class _Parts(_coconut.typing.NamedTuple("_Parts", [("day_", '_coconut.typing.Opt
     def __rmul__(self, other): return _coconut.NotImplemented  #117 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #117 (line in Coconut source)
     def __eq__(self, other):  #117 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #117 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #117 (line in Coconut source)
     def __hash__(self):  #117 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #117 (line in Coconut source)
     if not TYPE_CHECKING:  #117 (line in Coconut source)
+        day_: _coconut.typing.Optional[Day]  #117 (line in Coconut source)
+        tod_: _coconut.typing.Optional[TimeOfDay]  #117 (line in Coconut source)
+        zone_: _coconut.typing.Optional[TimeZone]  #117 (line in Coconut source)
+        posix_: _coconut.typing.Optional[NominalDiffTime]  #117 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #117 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #117 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #117 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #117 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #117 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (day_, tod_, zone_, posix_,) = _coconut.data_field_getters(4)  #117 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #117 (line in Coconut source)
 
@@ -229,6 +245,8 @@ class _Parts(_coconut.typing.NamedTuple("_Parts", [("day_", '_coconut.typing.Opt
         return _coconut_tail_call_of(_missing)("POSIX time")  #129 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('day_', 'tod_', 'zone_', 'posix_'))  #129 (line in Coconut source)
 
 def _missing(part: str) -> T.NoReturn:  #132 (line in Coconut source)
     raise TypeError("formatTime: the format needs a {_coconut_format_0}, which the value doesn't have".format(_coconut_format_0=(part)))  #133 (line in Coconut source)
@@ -427,16 +445,21 @@ class _Num(_coconut.typing.NamedTuple("_Num", [("value", 'int'), ("pad", 'str'),
     def __rmul__(self, other): return _coconut.NotImplemented  #153 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #153 (line in Coconut source)
     def __eq__(self, other):  #153 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #153 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #153 (line in Coconut source)
     def __hash__(self):  #153 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #153 (line in Coconut source)
     if not TYPE_CHECKING:  #153 (line in Coconut source)
+        value: int  #153 (line in Coconut source)
+        pad: str  #153 (line in Coconut source)
+        width: int  #153 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #153 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #153 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #153 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #153 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #153 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value, pad, width,) = _coconut.data_field_getters(3)  #153 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #153 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value', 'pad', 'width'))  #153 (line in Coconut source)
 
 class _Text(_coconut.typing.NamedTuple("_Text", [("text", 'str')])):  #157 (line in Coconut source)
     """Text, which the padding modifiers don't change."""  #158 (line in Coconut source)
@@ -450,16 +473,19 @@ class _Text(_coconut.typing.NamedTuple("_Text", [("text", 'str')])):  #157 (line
     def __rmul__(self, other): return _coconut.NotImplemented  #157 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #157 (line in Coconut source)
     def __eq__(self, other):  #157 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #157 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #157 (line in Coconut source)
     def __hash__(self):  #157 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #157 (line in Coconut source)
     if not TYPE_CHECKING:  #157 (line in Coconut source)
+        text: str  #157 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #157 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #157 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #157 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #157 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #157 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (text,) = _coconut.data_field_getters(1)  #157 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #157 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('text',))  #157 (line in Coconut source)
 
 class _Sub(_coconut.typing.NamedTuple("_Sub", [("fmt", 'str')])):  #161 (line in Coconut source)
     """A format that the specifier stands for."""  #162 (line in Coconut source)
@@ -473,16 +499,19 @@ class _Sub(_coconut.typing.NamedTuple("_Sub", [("fmt", 'str')])):  #161 (line in
     def __rmul__(self, other): return _coconut.NotImplemented  #161 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #161 (line in Coconut source)
     def __eq__(self, other):  #161 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #161 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #161 (line in Coconut source)
     def __hash__(self):  #161 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #161 (line in Coconut source)
     if not TYPE_CHECKING:  #161 (line in Coconut source)
+        fmt: str  #161 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #161 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #161 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #161 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #161 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #161 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (fmt,) = _coconut.data_field_getters(1)  #161 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #161 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fmt',))  #161 (line in Coconut source)
 
 def _hour12(tod: TimeOfDay) -> int:  #165 (line in Coconut source)
     return (tod.todHour - 1) % 12 + 1  #165 (line in Coconut source)
@@ -514,17 +543,7 @@ if TYPE_CHECKING:  #224 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #224 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(value: _coconut.typing.Union[_Num, _Text, _Sub], modifier: str, width: str, locale: TimeLocale, parts: _Parts) -> None:  #224 (line in Coconut source)
-        if _coconut.isinstance(value, _Sub):  #224 (line in Coconut source)
-            pass  #224 (line in Coconut source)
-        elif _coconut.isinstance(value, _Text):  #224 (line in Coconut source)
-            if modifier == "^":  #224 (line in Coconut source)
-                pass  #224 (line in Coconut source)
-            elif modifier == "#":  #224 (line in Coconut source)
-                pass  #224 (line in Coconut source)
-            else:  #224 (line in Coconut source)
-                _coconut.match_unhandled(modifier)  #224 (line in Coconut source)
-                pass  #224 (line in Coconut source)
-        elif _coconut.isinstance(value, _Num):  #224 (line in Coconut source)
+        if _coconut.isinstance(value, _Sub) or _coconut.isinstance(value, _Text) or _coconut.isinstance(value, _Num):  #224 (line in Coconut source)
             pass  #224 (line in Coconut source)
         else:  #224 (line in Coconut source)
             _coconut.match_must_be_total(value)  #224 (line in Coconut source)

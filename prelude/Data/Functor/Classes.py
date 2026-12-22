@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeff7bb42
+# __coconut_hash__ = 0x221d811
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Functor/Classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ structures are then compared (or shown) as usual.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -119,10 +119,14 @@ class _EqSide(_coconut.typing.NamedTuple("_EqSide", [("rel", '_coconut.typing.Ca
     def __mul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
     def __rmul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
     if not TYPE_CHECKING:  #19 (line in Coconut source)
+        rel: _coconut.typing.Callable[[T.Any, T.Any], bool]  #19 (line in Coconut source)
+        x: T.Any  #19 (line in Coconut source)
+        left: bool  #19 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #19 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (rel, x, left,) = _coconut.data_field_getters(3)  #19 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
 
@@ -139,6 +143,8 @@ class _EqSide(_coconut.typing.NamedTuple("_EqSide", [("rel", '_coconut.typing.Ca
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rel', 'x', 'left'))  #27 (line in Coconut source)
+
 class _OrdSide(_coconut.typing.NamedTuple("_OrdSide", [("cmp", '_coconut.typing.Callable[[T.Any, T.Any], Ordering]'), ("x", 'T.Any'), ("left", 'bool')])):  #30 (line in Coconut source)
     """An element of one side of liftCompare, ordered against the other side's by cmp."""  #31 (line in Coconut source)
 
@@ -149,10 +155,14 @@ class _OrdSide(_coconut.typing.NamedTuple("_OrdSide", [("cmp", '_coconut.typing.
     def __mul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
     def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
     if not TYPE_CHECKING:  #30 (line in Coconut source)
+        cmp: _coconut.typing.Callable[[T.Any, T.Any], Ordering]  #30 (line in Coconut source)
+        x: T.Any  #30 (line in Coconut source)
+        left: bool  #30 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #30 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (cmp, x, left,) = _coconut.data_field_getters(3)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
@@ -192,6 +202,8 @@ class _OrdSide(_coconut.typing.NamedTuple("_OrdSide", [("cmp", '_coconut.typing.
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('cmp', 'x', 'left'))  #48 (line in Coconut source)
+
 class _ShowSide(_coconut.typing.NamedTuple("_ShowSide", [("sp", '_coconut.typing.Callable[[int, T.Any], ShowS]'), ("x", 'T.Any')])):  #51 (line in Coconut source)
     """An element of liftShowsPrec, shown by sp."""  #52 (line in Coconut source)
     __slots__ = ()  #51 (line in Coconut source)
@@ -202,14 +214,17 @@ class _ShowSide(_coconut.typing.NamedTuple("_ShowSide", [("sp", '_coconut.typing
     def __rmul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #51 (line in Coconut source)
     def __eq__(self, other):  #51 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
     def __hash__(self):  #51 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #51 (line in Coconut source)
     if not TYPE_CHECKING:  #51 (line in Coconut source)
+        sp: _coconut.typing.Callable[[int, T.Any], ShowS]  #51 (line in Coconut source)
+        x: T.Any  #51 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #51 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #51 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #51 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #51 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #51 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (sp, x,) = _coconut.data_field_getters(2)  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
 
@@ -218,6 +233,8 @@ class _ShowSide(_coconut.typing.NamedTuple("_ShowSide", [("sp", '_coconut.typing
         return _coconut_tail_call_of(self.sp)(d, self.x)  #53 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('sp', 'x'))  #53 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #56 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #56 (line in Coconut source)

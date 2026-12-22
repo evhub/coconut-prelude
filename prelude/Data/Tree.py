@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb11de877
+# __coconut_hash__ = 0x828c37b
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Tree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ a Forest is a list of trees.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -132,14 +132,17 @@ class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], Monadic[_coconut_typ
     def __rmul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #18 (line in Coconut source)
     def __eq__(self, other):  #18 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #18 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #18 (line in Coconut source)
     def __hash__(self):  #18 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #18 (line in Coconut source)
     if not TYPE_CHECKING:  #18 (line in Coconut source)
+        rootLabel: _coconut_typevar_A_0  #18 (line in Coconut source)
+        subForest: T.List[Node[_coconut_typevar_A_0]]  #18 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #18 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #18 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #18 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #18 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (rootLabel, subForest,) = _coconut.data_field_getters(2)  #18 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
     __record_syntax__ = True  #23 (line in Coconut source)
@@ -191,6 +194,8 @@ class Node(_coconut_data_fields_Node[_coconut_typevar_A_0], Monadic[_coconut_typ
         return _coconut_tail_call_of(liftA2)(Node, func(self.rootLabel), traverse(lambda t: t.__traverse__(func), self.subForest))  #50 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rootLabel', 'subForest'))  #50 (line in Coconut source)
 
 deriving("Read")(Node)  #53 (line in Coconut source)
 

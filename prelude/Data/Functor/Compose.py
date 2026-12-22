@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f624d4d
+# __coconut_hash__ = 0x2e85fb43
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Functor/Compose.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Functor.Compose: composition of functors.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -109,7 +109,7 @@ class Compose(_coconut.collections.namedtuple("Compose", ('getCompose',)), Wrapp
     def __rmul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
     def __eq__(self, other):  #11 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
     def __hash__(self):  #11 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
     if not TYPE_CHECKING:  #11 (line in Coconut source)
@@ -117,6 +117,7 @@ class Compose(_coconut.collections.namedtuple("Compose", ('getCompose',)), Wrapp
         _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #11 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #11 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getCompose,) = _coconut.data_field_getters(1)  #11 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
 
@@ -149,6 +150,8 @@ class Compose(_coconut.collections.namedtuple("Compose", ('getCompose',)), Wrapp
         return _coconut_tail_call_of(fmap)(Compose, traverse(_coconut_partial(traverse, func), self.getCompose))  #30 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #30 (line in Coconut source)
 
 getCompose = ((lambda _coconut_obj: _coconut_obj.getCompose) if TYPE_CHECKING else _coconut.operator.attrgetter("getCompose"))  #33 (line in Coconut source)
 

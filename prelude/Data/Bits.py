@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x86839b0d
+# __coconut_hash__ = 0xb7e8bb93
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Bits.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ plain ints.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -468,14 +468,16 @@ class And(_coconut_data_fields_And[_coconut_typevar_A_0], Newtype, _coconut.typi
     def __rmul__(self, other): return _coconut.NotImplemented  #260 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #260 (line in Coconut source)
     def __eq__(self, other):  #260 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #260 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #260 (line in Coconut source)
     def __hash__(self):  #260 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #260 (line in Coconut source)
     if not TYPE_CHECKING:  #260 (line in Coconut source)
+        getAnd: _coconut_typevar_A_0  #260 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #260 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #260 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #260 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #260 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #260 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getAnd,) = _coconut.data_field_getters(1)  #260 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #260 (line in Coconut source)
 
@@ -490,6 +492,8 @@ class And(_coconut_data_fields_And[_coconut_typevar_A_0], Newtype, _coconut.typi
         return _coconut_tail_call_of(And)(-1)  #268 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getAnd',))  #268 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #271 (line in Coconut source)
 if TYPE_CHECKING:  #271 (line in Coconut source)
@@ -516,14 +520,16 @@ class Ior(_coconut_data_fields_Ior[_coconut_typevar_A_1], Newtype, _coconut.typi
     def __rmul__(self, other): return _coconut.NotImplemented  #271 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #271 (line in Coconut source)
     def __eq__(self, other):  #271 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #271 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #271 (line in Coconut source)
     def __hash__(self):  #271 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #271 (line in Coconut source)
     if not TYPE_CHECKING:  #271 (line in Coconut source)
+        getIor: _coconut_typevar_A_1  #271 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #271 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #271 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #271 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #271 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #271 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getIor,) = _coconut.data_field_getters(1)  #271 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #271 (line in Coconut source)
 
@@ -538,6 +544,8 @@ class Ior(_coconut_data_fields_Ior[_coconut_typevar_A_1], Newtype, _coconut.typi
         return _coconut_tail_call_of(Ior)(0)  #279 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getIor',))  #279 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #282 (line in Coconut source)
 if TYPE_CHECKING:  #282 (line in Coconut source)
@@ -564,14 +572,16 @@ class Xor(_coconut_data_fields_Xor[_coconut_typevar_A_2], Newtype, _coconut.typi
     def __rmul__(self, other): return _coconut.NotImplemented  #282 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #282 (line in Coconut source)
     def __eq__(self, other):  #282 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #282 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #282 (line in Coconut source)
     def __hash__(self):  #282 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #282 (line in Coconut source)
     if not TYPE_CHECKING:  #282 (line in Coconut source)
+        getXor: _coconut_typevar_A_2  #282 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #282 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #282 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #282 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #282 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #282 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getXor,) = _coconut.data_field_getters(1)  #282 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #282 (line in Coconut source)
 
@@ -586,6 +596,8 @@ class Xor(_coconut_data_fields_Xor[_coconut_typevar_A_2], Newtype, _coconut.typi
         return _coconut_tail_call_of(Xor)(0)  #290 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getXor',))  #290 (line in Coconut source)
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #293 (line in Coconut source)
 if TYPE_CHECKING:  #293 (line in Coconut source)
@@ -613,14 +625,16 @@ class Iff(_coconut_data_fields_Iff[_coconut_typevar_A_3], Newtype, _coconut.typi
     def __rmul__(self, other): return _coconut.NotImplemented  #293 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #293 (line in Coconut source)
     def __eq__(self, other):  #293 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #293 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #293 (line in Coconut source)
     def __hash__(self):  #293 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #293 (line in Coconut source)
     if not TYPE_CHECKING:  #293 (line in Coconut source)
+        getIff: _coconut_typevar_A_3  #293 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #293 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #293 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #293 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #293 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #293 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getIff,) = _coconut.data_field_getters(1)  #293 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #293 (line in Coconut source)
 
@@ -635,5 +649,7 @@ class Iff(_coconut_data_fields_Iff[_coconut_typevar_A_3], Newtype, _coconut.typi
         return _coconut_tail_call_of(Iff)(-1)  #302 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getIff',))  #302 (line in Coconut source)
 
 __all__ = ["_coconut_op_U2e_U26_U2e", "_coconut_op_U2e_U7c_U2e", "xor", "complement", "shift", "shiftL", "shiftR", "unsafeShiftL", "unsafeShiftR", "rotate", "rotateL", "rotateR", "zeroBits", "bit", "setBit", "clearBit", "complementBit", "testBit", "popCount", "finiteBitSize", "countLeadingZeros", "countTrailingZeros", "oneBits", "bitDefault", "testBitDefault", "popCountDefault", "bitSizeMaybe", "bitSize", "isSigned", "toIntegralSized", "And", "Ior", "Xor", "Iff", "_coconut_op_U2e_U5e_U2e", "_coconut_op_U2e_U3e_U3e_U2e", "_coconut_op_U2e_U3c_U3c_U2e"]  #305 (line in Coconut source)

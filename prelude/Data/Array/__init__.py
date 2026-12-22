@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdd20c1dd
+# __coconut_hash__ = 0xcd18d3be
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Array/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ Elements that array or listArray leave unset raise ErrorCall when read.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -152,14 +152,17 @@ class Array(_coconut_data_fields_Array[_coconut_typevar_E_0], _coconut.typing.Ge
     def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
     def __eq__(self, other):  #37 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
     def __hash__(self):  #37 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
+        arrBounds: (_coconut.typing.Tuple[T.Any, T.Any])  #37 (line in Coconut source)
+        arrElems: T.Tuple[_coconut_typevar_E_0, ...]  #37 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #37 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (arrBounds, arrElems,) = _coconut.data_field_getters(2)  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
@@ -198,6 +201,8 @@ class Array(_coconut_data_fields_Array[_coconut_typevar_E_0], _coconut.typing.Ge
         return assocs(self) >= assocs(other)  # type: ignore  #60 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('arrBounds', 'arrElems'))  # type: ignore  #60 (line in Coconut source)
 
 @_coconut_tco  #63 (line in Coconut source)
 def _defined(x: T.Any) -> T.Any:  #63 (line in Coconut source)

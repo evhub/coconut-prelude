@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x689962ff
+# __coconut_hash__ = 0xa56f5e6c
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/List/NonEmpty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ available (Data.List's lazy versions are).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -140,14 +140,17 @@ class NonEmpty(_coconut_data_fields_NonEmpty[_coconut_typevar_A_0], Monadic[_coc
     def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
     def __eq__(self, other):  #22 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
     def __hash__(self):  #22 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
     if not TYPE_CHECKING:  #22 (line in Coconut source)
+        head: _coconut_typevar_A_0  #22 (line in Coconut source)
+        tail: T.List[_coconut_typevar_A_0]  #22 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
 
@@ -206,6 +209,8 @@ class NonEmpty(_coconut_data_fields_NonEmpty[_coconut_typevar_A_0], Monadic[_coc
         return toList(self) < toList(other)  # type: ignore  #58 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('head', 'tail'))  # type: ignore  #58 (line in Coconut source)
 
 readable_infix_constructors[":|"] = (5, NonEmpty)  # NOQA (registering the constructor with read)  #61 (line in Coconut source)
 

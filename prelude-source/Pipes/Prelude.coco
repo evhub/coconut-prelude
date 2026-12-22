@@ -75,8 +75,7 @@ async def unfoldr(func: T.Any -> T.Any, s: T.Any) -> Producer[T.Any, T.Any]:
     match res:
         case Left(r):
             return _Return(r)
-        case Right(more):
-            x, new_s = more
+        case Right((x, new_s)):
             await yield_(x)
             return unfoldr(func, new_s)
 
@@ -340,13 +339,11 @@ async def zipWith[A, B, C, R](func: (A, B) -> C, xs: Producer[A, R], ys: Produce
     match await _next(xs):
         case Left(r):
             return _Return(r)
-        case Right(more):
-            x, more_xs = more
+        case Right((x, more_xs)):
             match await _next(ys):
                 case Left(r2):
                     return _Return(r2)
-                case Right(more2):
-                    y, more_ys = more2
+                case Right((y, more_ys)):
                     await yield_(func(x, y))
                     return zipWith(func, more_xs, more_ys)
 

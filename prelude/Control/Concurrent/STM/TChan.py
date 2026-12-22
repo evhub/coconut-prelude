@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x929938ed
+# __coconut_hash__ = 0xe21ebb90
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TChan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ broadcast channels, which only their duplicates can read).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -119,7 +119,7 @@ class _coconut_union__TList(_coconut.union_base):  #15 (line in Coconut source)
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union__TList]]'  #15 (line in Coconut source)
     else:  #15 (line in Coconut source)
         _coconut_union_variants = ('_TNil', '_TCons')  #15 (line in Coconut source)
-_coconut_union__TList.__name__ = _coconut_union__TList.__qualname__ = _coconut_py_str('_TList')  #15 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('_TList'))(_coconut_union__TList)  #15 (line in Coconut source)
 class _TNil(_coconut_union__TList, _coconut.collections.namedtuple("_TNil", ()), _coconut.union_variant):  #21 (line in Coconut source)
     __slots__ = ()  #21 (line in Coconut source)
     _coconut_is_data = True  #21 (line in Coconut source)
@@ -129,7 +129,7 @@ class _TNil(_coconut_union__TList, _coconut.collections.namedtuple("_TNil", ()),
     def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
     def __eq__(self, other):  #21 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
     def __hash__(self):  #21 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
     if not TYPE_CHECKING:  #21 (line in Coconut source)
@@ -137,6 +137,7 @@ class _TNil(_coconut_union__TList, _coconut.collections.namedtuple("_TNil", ()),
         _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
 class _TCons(_coconut_union__TList, _coconut.typing.NamedTuple("_TCons", [("head", 'T.Any'), ("tail", 'TVar')]), _coconut.union_variant):  #22 (line in Coconut source)
@@ -148,17 +149,20 @@ class _TCons(_coconut_union__TList, _coconut.typing.NamedTuple("_TCons", [("head
     def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
     def __eq__(self, other):  #22 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
     def __hash__(self):  #22 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
     if not TYPE_CHECKING:  #22 (line in Coconut source)
+        head: T.Any  #22 (line in Coconut source)
+        tail: TVar  #22 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #22 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('head', 'tail'))  #22 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #15 (line in Coconut source)
@@ -198,13 +202,16 @@ class TChan(_coconut_data_fields_TChan[_coconut_typevar_A_0], _coconut.typing.Ge
     def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
     def __eq__(self, other):  #25 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
     def __hash__(self):  #25 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
     if not TYPE_CHECKING:  #25 (line in Coconut source)
+        read: TVar  #25 (line in Coconut source)
+        write: TVar  #25 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (read, write,) = _coconut.data_field_getters(2)  #25 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
 
@@ -213,6 +220,8 @@ class TChan(_coconut_data_fields_TChan[_coconut_typevar_A_0], _coconut.typing.Ge
 
 
 #: newTChan :: STM (TChan a)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('read', 'write'))  #32 (line in Coconut source)
 
 newTChan: STM[TChan[T.Any]] = (bind)(newTVar(_TNil()), (lambda hole: (bind)(newTVar(hole), (lambda read: (fmap)(_coconut_partial(TChan, read), newTVar(hole))))))  #36 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #36 (line in Coconut source)
@@ -271,9 +280,7 @@ if TYPE_CHECKING:  #77 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #77 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(chan: TChan, node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> None:  #77 (line in Coconut source)
-        if _coconut.isinstance(node, _TCons):  #77 (line in Coconut source)
-            pass  #77 (line in Coconut source)
-        elif _coconut.isinstance(node, _TNil):  #77 (line in Coconut source)
+        if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #77 (line in Coconut source)
             pass  #77 (line in Coconut source)
         else:  #77 (line in Coconut source)
             _coconut.match_must_be_total(node)  #77 (line in Coconut source)
@@ -395,9 +402,7 @@ if TYPE_CHECKING:  #99 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #99 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(node: _TList, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> None:  #99 (line in Coconut source)
-        if _coconut.isinstance(node, _TCons):  #99 (line in Coconut source)
-            pass  #99 (line in Coconut source)
-        elif _coconut.isinstance(node, _TNil):  #99 (line in Coconut source)
+        if _coconut.isinstance(node, _TCons) or _coconut.isinstance(node, _TNil):  #99 (line in Coconut source)
             pass  #99 (line in Coconut source)
         else:  #99 (line in Coconut source)
             _coconut.match_must_be_total(node)  #99 (line in Coconut source)

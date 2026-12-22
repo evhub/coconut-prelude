@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8162e8d0
+# __coconut_hash__ = 0x60ef92a4
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Numeric/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ exactly as Haskell does).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -654,25 +654,19 @@ if TYPE_CHECKING:  #154 (line in Coconut source)
         if _coconut.isinstance(digits, _coconut.tuple) and _coconut.len(digits) == 1:  #154 (line in Coconut source)
             _coconut_exhaustiveness_field_0 = digits[0]  #154 (line in Coconut source)
             if _coconut_exhaustiveness_field_0 == 0:  #154 (line in Coconut source)
-                if _coconut.isinstance(decs, Nothing):  #154 (line in Coconut source)
-                    pass  #154 (line in Coconut source)
-                elif _coconut.isinstance(decs, Just):  #154 (line in Coconut source)
+                if _coconut.isinstance(decs, Nothing) or _coconut.isinstance(decs, Just):  #154 (line in Coconut source)
                     pass  #154 (line in Coconut source)
                 else:  #154 (line in Coconut source)
                     _coconut.match_must_be_total(decs)  #154 (line in Coconut source)
             else:  #154 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_exhaustiveness_field_0)  #154 (line in Coconut source)
-                if _coconut.isinstance(decs, Nothing):  #154 (line in Coconut source)
-                    pass  #154 (line in Coconut source)
-                elif _coconut.isinstance(decs, Just):  #154 (line in Coconut source)
+                if _coconut.isinstance(decs, Nothing) or _coconut.isinstance(decs, Just):  #154 (line in Coconut source)
                     pass  #154 (line in Coconut source)
                 else:  #154 (line in Coconut source)
                     _coconut.match_must_be_total(decs)  #154 (line in Coconut source)
         else:  #154 (line in Coconut source)
             _coconut.match_unhandled(digits)  #154 (line in Coconut source)
-            if _coconut.isinstance(decs, Nothing):  #154 (line in Coconut source)
-                pass  #154 (line in Coconut source)
-            elif _coconut.isinstance(decs, Just):  #154 (line in Coconut source)
+            if _coconut.isinstance(decs, Nothing) or _coconut.isinstance(decs, Just):  #154 (line in Coconut source)
                 pass  #154 (line in Coconut source)
             else:  #154 (line in Coconut source)
                 _coconut.match_must_be_total(decs)  #154 (line in Coconut source)
@@ -888,9 +882,7 @@ if TYPE_CHECKING:  #172 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #172 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(digits: list[int], e: int, decs: Maybe[int]) -> None:  #172 (line in Coconut source)
-        if _coconut.isinstance(decs, Nothing):  #172 (line in Coconut source)
-            pass  #172 (line in Coconut source)
-        elif _coconut.isinstance(decs, Just):  #172 (line in Coconut source)
+        if _coconut.isinstance(decs, Nothing) or _coconut.isinstance(decs, Just):  #172 (line in Coconut source)
             pass  #172 (line in Coconut source)
         else:  #172 (line in Coconut source)
             _coconut.match_must_be_total(decs)  #172 (line in Coconut source)

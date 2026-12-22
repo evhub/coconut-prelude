@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd0c88a92
+# __coconut_hash__ = 0x2070910
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/System/Exit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Exit: exiting the program.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -102,7 +102,7 @@ class _coconut_union_ExitCode(_coconut.union_base):  #11 (line in Coconut source
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_ExitCode]]'  #11 (line in Coconut source)
     else:  #11 (line in Coconut source)
         _coconut_union_variants = ('ExitSuccess', 'ExitFailure')  #11 (line in Coconut source)
-_coconut_union_ExitCode.__name__ = _coconut_union_ExitCode.__qualname__ = _coconut_py_str('ExitCode')  #11 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('ExitCode'))(_coconut_union_ExitCode)  #11 (line in Coconut source)
 class ExitSuccess(_coconut_union_ExitCode, _coconut.collections.namedtuple("ExitSuccess", ()), _coconut.union_variant):  #15 (line in Coconut source)
     __slots__ = ()  #15 (line in Coconut source)
     _coconut_is_data = True  #15 (line in Coconut source)
@@ -112,7 +112,7 @@ class ExitSuccess(_coconut_union_ExitCode, _coconut.collections.namedtuple("Exit
     def __rmul__(self, other): return _coconut.NotImplemented  #15 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #15 (line in Coconut source)
     def __eq__(self, other):  #15 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #15 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #15 (line in Coconut source)
     def __hash__(self):  #15 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #15 (line in Coconut source)
     if not TYPE_CHECKING:  #15 (line in Coconut source)
@@ -120,6 +120,7 @@ class ExitSuccess(_coconut_union_ExitCode, _coconut.collections.namedtuple("Exit
         _replace = _coconut.data_fields_replace  #15 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #15 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #15 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #15 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #15 (line in Coconut source)
 
 class ExitFailure(_coconut_union_ExitCode, _coconut.typing.NamedTuple("ExitFailure", [("code", 'int')]), _coconut.union_variant):  #16 (line in Coconut source)
@@ -131,17 +132,19 @@ class ExitFailure(_coconut_union_ExitCode, _coconut.typing.NamedTuple("ExitFailu
     def __rmul__(self, other): return _coconut.NotImplemented  #16 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #16 (line in Coconut source)
     def __eq__(self, other):  #16 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #16 (line in Coconut source)
     def __hash__(self):  #16 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #16 (line in Coconut source)
     if not TYPE_CHECKING:  #16 (line in Coconut source)
+        code: int  #16 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #16 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #16 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #16 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #16 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #16 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (code,) = _coconut.data_field_getters(1)  #16 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #16 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('code',))  #16 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #11 (line in Coconut source)
@@ -156,9 +159,7 @@ if TYPE_CHECKING:  #19 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #19 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(code: ExitCode) -> None:  #19 (line in Coconut source)
-        if _coconut.isinstance(code, ExitFailure):  #19 (line in Coconut source)
-            pass  #19 (line in Coconut source)
-        elif _coconut.isinstance(code, ExitSuccess):  #19 (line in Coconut source)
+        if _coconut.isinstance(code, ExitFailure) or _coconut.isinstance(code, ExitSuccess):  #19 (line in Coconut source)
             pass  #19 (line in Coconut source)
         else:  #19 (line in Coconut source)
             _coconut.match_must_be_total(code)  #19 (line in Coconut source)

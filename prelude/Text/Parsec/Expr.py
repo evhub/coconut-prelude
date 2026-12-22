@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x18ed901b
+# __coconut_hash__ = 0xc0c9ae52
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Text/Parsec/Expr.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ parser returns the function to apply:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -129,7 +129,7 @@ class _coconut_union_Assoc(_coconut.union_base):  #33 (line in Coconut source)
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Assoc]]'  #33 (line in Coconut source)
     else:  #33 (line in Coconut source)
         _coconut_union_variants = ('AssocNone', 'AssocLeft', 'AssocRight')  #33 (line in Coconut source)
-_coconut_union_Assoc.__name__ = _coconut_union_Assoc.__qualname__ = _coconut_py_str('Assoc')  #33 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Assoc'))(_coconut_union_Assoc)  #33 (line in Coconut source)
 class AssocNone(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocNone", ()), _coconut.union_variant):  #37 (line in Coconut source)
     __slots__ = ()  #37 (line in Coconut source)
     _coconut_is_data = True  #37 (line in Coconut source)
@@ -139,7 +139,7 @@ class AssocNone(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocNone
     def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
     def __eq__(self, other):  #37 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
     def __hash__(self):  #37 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
@@ -147,6 +147,7 @@ class AssocNone(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocNone
         _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
 class AssocLeft(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocLeft", ()), _coconut.union_variant):  #38 (line in Coconut source)
@@ -158,7 +159,7 @@ class AssocLeft(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocLeft
     def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
     def __eq__(self, other):  #38 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
     def __hash__(self):  #38 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
     if not TYPE_CHECKING:  #38 (line in Coconut source)
@@ -166,6 +167,7 @@ class AssocLeft(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocLeft
         _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
 
 class AssocRight(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocRight", ()), _coconut.union_variant):  #39 (line in Coconut source)
@@ -177,7 +179,7 @@ class AssocRight(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocRig
     def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
     def __eq__(self, other):  #39 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
     def __hash__(self):  #39 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
     if not TYPE_CHECKING:  #39 (line in Coconut source)
@@ -185,6 +187,7 @@ class AssocRight(_coconut_union_Assoc, _coconut.collections.namedtuple("AssocRig
         _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
 
@@ -208,7 +211,7 @@ class _coconut_union_Operator(_coconut.union_base):  #42 (line in Coconut source
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Operator]]'  #42 (line in Coconut source)
     else:  #42 (line in Coconut source)
         _coconut_union_variants = ('Infix', 'Prefix', 'Postfix')  #42 (line in Coconut source)
-_coconut_union_Operator.__name__ = _coconut_union_Operator.__qualname__ = _coconut_py_str('Operator')  #42 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Operator'))(_coconut_union_Operator)  #42 (line in Coconut source)
 class Infix(_coconut_union_Operator, _coconut.typing.NamedTuple("Infix", [("op", 'T.Any'), ("assoc", 'Assoc')]), _coconut.union_variant):  #48 (line in Coconut source)
     __slots__ = ()  #48 (line in Coconut source)
     _coconut_is_data = True  #48 (line in Coconut source)
@@ -218,17 +221,20 @@ class Infix(_coconut_union_Operator, _coconut.typing.NamedTuple("Infix", [("op",
     def __rmul__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #48 (line in Coconut source)
     def __eq__(self, other):  #48 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
     def __hash__(self):  #48 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #48 (line in Coconut source)
     if not TYPE_CHECKING:  #48 (line in Coconut source)
+        op: T.Any  #48 (line in Coconut source)
+        assoc: Assoc  #48 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #48 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #48 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #48 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #48 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (op, assoc,) = _coconut.data_field_getters(2)  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op', 'assoc'))  #48 (line in Coconut source)
 class Prefix(_coconut_union_Operator, _coconut.typing.NamedTuple("Prefix", [("op", 'T.Any')]), _coconut.union_variant):  #49 (line in Coconut source)
     __slots__ = ()  #49 (line in Coconut source)
     _coconut_is_data = True  #49 (line in Coconut source)
@@ -238,17 +244,19 @@ class Prefix(_coconut_union_Operator, _coconut.typing.NamedTuple("Prefix", [("op
     def __rmul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #49 (line in Coconut source)
     def __eq__(self, other):  #49 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
     def __hash__(self):  #49 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #49 (line in Coconut source)
     if not TYPE_CHECKING:  #49 (line in Coconut source)
+        op: T.Any  #49 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #49 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #49 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #49 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #49 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op',))  #49 (line in Coconut source)
 class Postfix(_coconut_union_Operator, _coconut.typing.NamedTuple("Postfix", [("op", 'T.Any')]), _coconut.union_variant):  #50 (line in Coconut source)
     __slots__ = ()  #50 (line in Coconut source)
     _coconut_is_data = True  #50 (line in Coconut source)
@@ -258,17 +266,19 @@ class Postfix(_coconut_union_Operator, _coconut.typing.NamedTuple("Postfix", [("
     def __rmul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
     def __eq__(self, other):  #50 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
     def __hash__(self):  #50 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #50 (line in Coconut source)
     if not TYPE_CHECKING:  #50 (line in Coconut source)
+        op: T.Any  #50 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #50 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #50 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #50 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #50 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (op,) = _coconut.data_field_getters(1)  #50 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('op',))  #50 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #42 (line in Coconut source)

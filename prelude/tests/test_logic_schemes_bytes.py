@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3a6ccf11
+# __coconut_hash__ = 0xfff1cbc6
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_logic_schemes_bytes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -223,11 +223,7 @@ class _coconut_union_ExprF(_coconut.union_base):  #100 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #106 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: ExprF, f: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #106 (line in Coconut source)
-            if _coconut.isinstance(self, Add):  #106 (line in Coconut source)
-                pass  #106 (line in Coconut source)
-            elif _coconut.isinstance(self, Mul):  #106 (line in Coconut source)
-                pass  #106 (line in Coconut source)
-            elif _coconut.isinstance(self, Lit):  #106 (line in Coconut source)
+            if _coconut.isinstance(self, Add) or _coconut.isinstance(self, Mul) or _coconut.isinstance(self, Lit):  #106 (line in Coconut source)
                 pass  #106 (line in Coconut source)
             else:  #106 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #106 (line in Coconut source)
@@ -343,7 +339,8 @@ class _coconut_union_ExprF(_coconut.union_base):  #100 (line in Coconut source)
 
 
 
-_coconut_union_ExprF.__name__ = _coconut_union_ExprF.__qualname__ = _coconut_py_str('ExprF')  #100 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #100 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('ExprF'))(_coconut_union_ExprF)  #100 (line in Coconut source)
 class Lit(_coconut_union_ExprF, _coconut.typing.NamedTuple("Lit", [("n", 'int')]), _coconut.union_variant):  #101 (line in Coconut source)
     __slots__ = ()  #101 (line in Coconut source)
     _coconut_is_data = True  #101 (line in Coconut source)
@@ -353,17 +350,19 @@ class Lit(_coconut_union_ExprF, _coconut.typing.NamedTuple("Lit", [("n", 'int')]
     def __rmul__(self, other): return _coconut.NotImplemented  #101 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #101 (line in Coconut source)
     def __eq__(self, other):  #101 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #101 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #101 (line in Coconut source)
     def __hash__(self):  #101 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #101 (line in Coconut source)
     if not TYPE_CHECKING:  #101 (line in Coconut source)
+        n: int  #101 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #101 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #101 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #101 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #101 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #101 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (n,) = _coconut.data_field_getters(1)  #101 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #101 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('n',))  #101 (line in Coconut source)
 class Add(_coconut_union_ExprF, _coconut.typing.NamedTuple("Add", [("a", 'T.Any'), ("b", 'T.Any')]), _coconut.union_variant):  #102 (line in Coconut source)
     __slots__ = ()  #102 (line in Coconut source)
     _coconut_is_data = True  #102 (line in Coconut source)
@@ -373,17 +372,20 @@ class Add(_coconut_union_ExprF, _coconut.typing.NamedTuple("Add", [("a", 'T.Any'
     def __rmul__(self, other): return _coconut.NotImplemented  #102 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #102 (line in Coconut source)
     def __eq__(self, other):  #102 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #102 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #102 (line in Coconut source)
     def __hash__(self):  #102 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #102 (line in Coconut source)
     if not TYPE_CHECKING:  #102 (line in Coconut source)
+        a: T.Any  #102 (line in Coconut source)
+        b: T.Any  #102 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #102 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #102 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #102 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #102 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #102 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (a, b,) = _coconut.data_field_getters(2)  #102 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #102 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('a', 'b'))  #102 (line in Coconut source)
 class Mul(_coconut_union_ExprF, _coconut.typing.NamedTuple("Mul", [("c", 'T.Any'), ("d", 'T.Any')]), _coconut.union_variant):  #103 (line in Coconut source)
     __slots__ = ()  #103 (line in Coconut source)
     _coconut_is_data = True  #103 (line in Coconut source)
@@ -393,17 +395,20 @@ class Mul(_coconut_union_ExprF, _coconut.typing.NamedTuple("Mul", [("c", 'T.Any'
     def __rmul__(self, other): return _coconut.NotImplemented  #103 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #103 (line in Coconut source)
     def __eq__(self, other):  #103 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #103 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #103 (line in Coconut source)
     def __hash__(self):  #103 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #103 (line in Coconut source)
     if not TYPE_CHECKING:  #103 (line in Coconut source)
+        c: T.Any  #103 (line in Coconut source)
+        d: T.Any  #103 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #103 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #103 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #103 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #103 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #103 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (c, d,) = _coconut.data_field_getters(2)  #103 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #103 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('c', 'd'))  #103 (line in Coconut source)
 
 if TYPE_CHECKING:  #100 (line in Coconut source)
     ExprF = Lit | Add | Mul  #100 (line in Coconut source)
@@ -417,11 +422,7 @@ if TYPE_CHECKING:  #113 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #113 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(e: ExprF) -> None:  #113 (line in Coconut source)
-        if _coconut.isinstance(e, Add):  #113 (line in Coconut source)
-            pass  #113 (line in Coconut source)
-        elif _coconut.isinstance(e, Mul):  #113 (line in Coconut source)
-            pass  #113 (line in Coconut source)
-        elif _coconut.isinstance(e, Lit):  #113 (line in Coconut source)
+        if _coconut.isinstance(e, Add) or _coconut.isinstance(e, Mul) or _coconut.isinstance(e, Lit):  #113 (line in Coconut source)
             pass  #113 (line in Coconut source)
         else:  #113 (line in Coconut source)
             _coconut.match_must_be_total(e)  #113 (line in Coconut source)

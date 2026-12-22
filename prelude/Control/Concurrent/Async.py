@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x75dd02ec
+# __coconut_hash__ = 0x1d46ed9d
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Control/Concurrent/Async.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ completion rather than being cancelled).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -185,9 +185,12 @@ class Async(_coconut_data_fields_Async[_coconut_typevar_A_0], _coconut.typing.Ge
     def __rmul__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #57 (line in Coconut source)
     if not TYPE_CHECKING:  #57 (line in Coconut source)
+        asyncThreadId: ThreadId  #57 (line in Coconut source)
+        asyncWait: STM[Either[BaseException, _coconut_typevar_A_0]]  #57 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #57 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #57 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #57 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #57 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (asyncThreadId, asyncWait,) = _coconut.data_field_getters(2)  #57 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #57 (line in Coconut source)
 
@@ -208,6 +211,8 @@ class Async(_coconut_data_fields_Async[_coconut_typevar_A_0], _coconut.typing.Ge
         return "<Async " + repr(self.asyncThreadId) + ">"  #69 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('asyncThreadId', 'asyncWait'))  #69 (line in Coconut source)
 
 @_coconut_tco  #72 (line in Coconut source)
 def _async_using(fork: _coconut.typing.Callable[[IO], IO], action: T.Any) -> IO:  #72 (line in Coconut source)
@@ -838,7 +843,7 @@ class Concurrently(_coconut.collections.namedtuple("Concurrently", ('runConcurre
     def __rmul__(self, other): return _coconut.NotImplemented  #367 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #367 (line in Coconut source)
     def __eq__(self, other):  #367 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #367 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #367 (line in Coconut source)
     def __hash__(self):  #367 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #367 (line in Coconut source)
     if not TYPE_CHECKING:  #367 (line in Coconut source)
@@ -846,6 +851,7 @@ class Concurrently(_coconut.collections.namedtuple("Concurrently", ('runConcurre
         _replace = _coconut.data_fields_replace  #367 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #367 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #367 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #367 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runConcurrently,) = _coconut.data_field_getters(1)  #367 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #367 (line in Coconut source)
 
@@ -948,6 +954,8 @@ class Concurrently(_coconut.collections.namedtuple("Concurrently", ('runConcurre
         return _coconut_tail_call_of(Concurrently)((fmap)(((lambda _coconut_lambda_arg_0: ([(mappend(x, y)) for [x, y] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_2), concurrently(self.runConcurrently, other.runConcurrently)))  #387 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #387 (line in Coconut source)
 
 runConcurrently = ((lambda _coconut_obj: _coconut_obj.runConcurrently) if TYPE_CHECKING else _coconut.operator.attrgetter("runConcurrently"))  #390 (line in Coconut source)
 asyncThreadId = ((lambda _coconut_obj: _coconut_obj.asyncThreadId) if TYPE_CHECKING else _coconut.operator.attrgetter("asyncThreadId"))  #391 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c1eb586
+# __coconut_hash__ = 0xa92e0723
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Map/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ in Haskell.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -307,9 +307,7 @@ if TYPE_CHECKING:  #152 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #152 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(k: T.Any, m: T.Mapping[T.Any, V], mv: Maybe[V]) -> None:  #152 (line in Coconut source)
-        if _coconut.isinstance(mv, Just):  #152 (line in Coconut source)
-            pass  #152 (line in Coconut source)
-        elif _coconut.isinstance(mv, Nothing):  #152 (line in Coconut source)
+        if _coconut.isinstance(mv, Just) or _coconut.isinstance(mv, Nothing):  #152 (line in Coconut source)
             pass  #152 (line in Coconut source)
         else:  #152 (line in Coconut source)
             _coconut.match_must_be_total(mv)  #152 (line in Coconut source)
@@ -439,9 +437,7 @@ if TYPE_CHECKING:  #185 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #185 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(func: _coconut.typing.Callable[[T.Any, V], Maybe[V]], k: T.Any, m: T.Mapping[T.Any, V], old: Maybe[V]) -> None:  #185 (line in Coconut source)
-        if _coconut.isinstance(old, Just):  #185 (line in Coconut source)
-            pass  #185 (line in Coconut source)
-        elif _coconut.isinstance(old, Nothing):  #185 (line in Coconut source)
+        if _coconut.isinstance(old, Just) or _coconut.isinstance(old, Nothing):  #185 (line in Coconut source)
             pass  #185 (line in Coconut source)
         else:  #185 (line in Coconut source)
             _coconut.match_must_be_total(old)  #185 (line in Coconut source)
@@ -532,9 +528,7 @@ if TYPE_CHECKING:  #191 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #191 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_2(k: T.Any, m: T.Mapping[T.Any, V], old: V, new: Maybe[V]) -> None:  #191 (line in Coconut source)
-        if _coconut.isinstance(new, Just):  #191 (line in Coconut source)
-            pass  #191 (line in Coconut source)
-        elif _coconut.isinstance(new, Nothing):  #191 (line in Coconut source)
+        if _coconut.isinstance(new, Just) or _coconut.isinstance(new, Nothing):  #191 (line in Coconut source)
             pass  #191 (line in Coconut source)
         else:  #191 (line in Coconut source)
             _coconut.match_must_be_total(new)  #191 (line in Coconut source)

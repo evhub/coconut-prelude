@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3237ef97
+# __coconut_hash__ = 0x38dce9f
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/base/ioerror.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ OSErrors of the matching class, so Python code can catch them as usual.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -135,7 +135,8 @@ class _coconut_union_IOErrorType(_coconut.union_base):  #30 (line in Coconut sou
 
 
 
-_coconut_union_IOErrorType.__name__ = _coconut_union_IOErrorType.__qualname__ = _coconut_py_str('IOErrorType')  #30 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #30 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('IOErrorType'))(_coconut_union_IOErrorType)  #30 (line in Coconut source)
 class AlreadyExists(_coconut_union_IOErrorType, _coconut.collections.namedtuple("AlreadyExists", ()), _coconut.union_variant):  #35 (line in Coconut source)
     __slots__ = ()  #35 (line in Coconut source)
     _coconut_is_data = True  #35 (line in Coconut source)
@@ -145,7 +146,7 @@ class AlreadyExists(_coconut_union_IOErrorType, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #35 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #35 (line in Coconut source)
     def __eq__(self, other):  #35 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #35 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #35 (line in Coconut source)
     def __hash__(self):  #35 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #35 (line in Coconut source)
     if not TYPE_CHECKING:  #35 (line in Coconut source)
@@ -153,6 +154,7 @@ class AlreadyExists(_coconut_union_IOErrorType, _coconut.collections.namedtuple(
         _replace = _coconut.data_fields_replace  #35 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #35 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #35 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
 
 class NoSuchThing(_coconut_union_IOErrorType, _coconut.collections.namedtuple("NoSuchThing", ()), _coconut.union_variant):  #36 (line in Coconut source)
@@ -164,7 +166,7 @@ class NoSuchThing(_coconut_union_IOErrorType, _coconut.collections.namedtuple("N
     def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
     def __eq__(self, other):  #36 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
     def __hash__(self):  #36 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #36 (line in Coconut source)
     if not TYPE_CHECKING:  #36 (line in Coconut source)
@@ -172,6 +174,7 @@ class NoSuchThing(_coconut_union_IOErrorType, _coconut.collections.namedtuple("N
         _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
 
 class ResourceBusy(_coconut_union_IOErrorType, _coconut.collections.namedtuple("ResourceBusy", ()), _coconut.union_variant):  #37 (line in Coconut source)
@@ -183,7 +186,7 @@ class ResourceBusy(_coconut_union_IOErrorType, _coconut.collections.namedtuple("
     def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
     def __eq__(self, other):  #37 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
     def __hash__(self):  #37 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
@@ -191,6 +194,7 @@ class ResourceBusy(_coconut_union_IOErrorType, _coconut.collections.namedtuple("
         _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
 
 class ResourceExhausted(_coconut_union_IOErrorType, _coconut.collections.namedtuple("ResourceExhausted", ()), _coconut.union_variant):  #38 (line in Coconut source)
@@ -202,7 +206,7 @@ class ResourceExhausted(_coconut_union_IOErrorType, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
     def __eq__(self, other):  #38 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)
     def __hash__(self):  #38 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #38 (line in Coconut source)
     if not TYPE_CHECKING:  #38 (line in Coconut source)
@@ -210,6 +214,7 @@ class ResourceExhausted(_coconut_union_IOErrorType, _coconut.collections.namedtu
         _replace = _coconut.data_fields_replace  #38 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #38 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #38 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #38 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #38 (line in Coconut source)
 
 class EOF(_coconut_union_IOErrorType, _coconut.collections.namedtuple("EOF", ()), _coconut.union_variant):  #39 (line in Coconut source)
@@ -221,7 +226,7 @@ class EOF(_coconut_union_IOErrorType, _coconut.collections.namedtuple("EOF", ())
     def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
     def __eq__(self, other):  #39 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
     def __hash__(self):  #39 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
     if not TYPE_CHECKING:  #39 (line in Coconut source)
@@ -229,6 +234,7 @@ class EOF(_coconut_union_IOErrorType, _coconut.collections.namedtuple("EOF", ())
         _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
 class IllegalOperation(_coconut_union_IOErrorType, _coconut.collections.namedtuple("IllegalOperation", ()), _coconut.union_variant):  #40 (line in Coconut source)
@@ -240,7 +246,7 @@ class IllegalOperation(_coconut_union_IOErrorType, _coconut.collections.namedtup
     def __rmul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #40 (line in Coconut source)
     def __eq__(self, other):  #40 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
     def __hash__(self):  #40 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #40 (line in Coconut source)
     if not TYPE_CHECKING:  #40 (line in Coconut source)
@@ -248,6 +254,7 @@ class IllegalOperation(_coconut_union_IOErrorType, _coconut.collections.namedtup
         _replace = _coconut.data_fields_replace  #40 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #40 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
 class PermissionDenied(_coconut_union_IOErrorType, _coconut.collections.namedtuple("PermissionDenied", ()), _coconut.union_variant):  #41 (line in Coconut source)
@@ -259,7 +266,7 @@ class PermissionDenied(_coconut_union_IOErrorType, _coconut.collections.namedtup
     def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
     def __eq__(self, other):  #41 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
     def __hash__(self):  #41 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
     if not TYPE_CHECKING:  #41 (line in Coconut source)
@@ -267,6 +274,7 @@ class PermissionDenied(_coconut_union_IOErrorType, _coconut.collections.namedtup
         _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
 class UserError(_coconut_union_IOErrorType, _coconut.collections.namedtuple("UserError", ()), _coconut.union_variant):  #42 (line in Coconut source)
@@ -278,7 +286,7 @@ class UserError(_coconut_union_IOErrorType, _coconut.collections.namedtuple("Use
     def __rmul__(self, other): return _coconut.NotImplemented  #42 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #42 (line in Coconut source)
     def __eq__(self, other):  #42 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #42 (line in Coconut source)
     def __hash__(self):  #42 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #42 (line in Coconut source)
     if not TYPE_CHECKING:  #42 (line in Coconut source)
@@ -286,6 +294,7 @@ class UserError(_coconut_union_IOErrorType, _coconut.collections.namedtuple("Use
         _replace = _coconut.data_fields_replace  #42 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #42 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #42 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #42 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #42 (line in Coconut source)
 
 class UnsatisfiedConstraints(_coconut_union_IOErrorType, _coconut.collections.namedtuple("UnsatisfiedConstraints", ()), _coconut.union_variant):  #43 (line in Coconut source)
@@ -297,7 +306,7 @@ class UnsatisfiedConstraints(_coconut_union_IOErrorType, _coconut.collections.na
     def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
     def __eq__(self, other):  #43 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
     def __hash__(self):  #43 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #43 (line in Coconut source)
     if not TYPE_CHECKING:  #43 (line in Coconut source)
@@ -305,6 +314,7 @@ class UnsatisfiedConstraints(_coconut_union_IOErrorType, _coconut.collections.na
         _replace = _coconut.data_fields_replace  #43 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #43 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #43 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #43 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #43 (line in Coconut source)
 
 class SystemFailure(_coconut_union_IOErrorType, _coconut.collections.namedtuple("SystemFailure", ()), _coconut.union_variant):  #44 (line in Coconut source)
@@ -316,7 +326,7 @@ class SystemFailure(_coconut_union_IOErrorType, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #44 (line in Coconut source)
     def __eq__(self, other):  #44 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
     def __hash__(self):  #44 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #44 (line in Coconut source)
     if not TYPE_CHECKING:  #44 (line in Coconut source)
@@ -324,6 +334,7 @@ class SystemFailure(_coconut_union_IOErrorType, _coconut.collections.namedtuple(
         _replace = _coconut.data_fields_replace  #44 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #44 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
 
 class ProtocolError(_coconut_union_IOErrorType, _coconut.collections.namedtuple("ProtocolError", ()), _coconut.union_variant):  #45 (line in Coconut source)
@@ -335,7 +346,7 @@ class ProtocolError(_coconut_union_IOErrorType, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #45 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #45 (line in Coconut source)
     def __eq__(self, other):  #45 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #45 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #45 (line in Coconut source)
     def __hash__(self):  #45 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #45 (line in Coconut source)
     if not TYPE_CHECKING:  #45 (line in Coconut source)
@@ -343,6 +354,7 @@ class ProtocolError(_coconut_union_IOErrorType, _coconut.collections.namedtuple(
         _replace = _coconut.data_fields_replace  #45 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #45 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #45 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #45 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #45 (line in Coconut source)
 
 class OtherError(_coconut_union_IOErrorType, _coconut.collections.namedtuple("OtherError", ()), _coconut.union_variant):  #46 (line in Coconut source)
@@ -354,7 +366,7 @@ class OtherError(_coconut_union_IOErrorType, _coconut.collections.namedtuple("Ot
     def __rmul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #46 (line in Coconut source)
     def __eq__(self, other):  #46 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #46 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #46 (line in Coconut source)
     def __hash__(self):  #46 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #46 (line in Coconut source)
     if not TYPE_CHECKING:  #46 (line in Coconut source)
@@ -362,6 +374,7 @@ class OtherError(_coconut_union_IOErrorType, _coconut.collections.namedtuple("Ot
         _replace = _coconut.data_fields_replace  #46 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #46 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #46 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #46 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #46 (line in Coconut source)
 
 class InvalidArgument(_coconut_union_IOErrorType, _coconut.collections.namedtuple("InvalidArgument", ()), _coconut.union_variant):  #47 (line in Coconut source)
@@ -373,7 +386,7 @@ class InvalidArgument(_coconut_union_IOErrorType, _coconut.collections.namedtupl
     def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
     def __eq__(self, other):  #47 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
     def __hash__(self):  #47 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
     if not TYPE_CHECKING:  #47 (line in Coconut source)
@@ -381,6 +394,7 @@ class InvalidArgument(_coconut_union_IOErrorType, _coconut.collections.namedtupl
         _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
 
 class InappropriateType(_coconut_union_IOErrorType, _coconut.collections.namedtuple("InappropriateType", ()), _coconut.union_variant):  #48 (line in Coconut source)
@@ -392,7 +406,7 @@ class InappropriateType(_coconut_union_IOErrorType, _coconut.collections.namedtu
     def __rmul__(self, other): return _coconut.NotImplemented  #48 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #48 (line in Coconut source)
     def __eq__(self, other):  #48 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #48 (line in Coconut source)
     def __hash__(self):  #48 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #48 (line in Coconut source)
     if not TYPE_CHECKING:  #48 (line in Coconut source)
@@ -400,6 +414,7 @@ class InappropriateType(_coconut_union_IOErrorType, _coconut.collections.namedtu
         _replace = _coconut.data_fields_replace  #48 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #48 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #48 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #48 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #48 (line in Coconut source)
 
 class HardwareFault(_coconut_union_IOErrorType, _coconut.collections.namedtuple("HardwareFault", ()), _coconut.union_variant):  #49 (line in Coconut source)
@@ -411,7 +426,7 @@ class HardwareFault(_coconut_union_IOErrorType, _coconut.collections.namedtuple(
     def __rmul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #49 (line in Coconut source)
     def __eq__(self, other):  #49 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
     def __hash__(self):  #49 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #49 (line in Coconut source)
     if not TYPE_CHECKING:  #49 (line in Coconut source)
@@ -419,6 +434,7 @@ class HardwareFault(_coconut_union_IOErrorType, _coconut.collections.namedtuple(
         _replace = _coconut.data_fields_replace  #49 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #49 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #49 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #49 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
 
 class UnsupportedOperation(_coconut_union_IOErrorType, _coconut.collections.namedtuple("UnsupportedOperation", ()), _coconut.union_variant):  #50 (line in Coconut source)
@@ -430,7 +446,7 @@ class UnsupportedOperation(_coconut_union_IOErrorType, _coconut.collections.name
     def __rmul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
     def __eq__(self, other):  #50 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
     def __hash__(self):  #50 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #50 (line in Coconut source)
     if not TYPE_CHECKING:  #50 (line in Coconut source)
@@ -438,6 +454,7 @@ class UnsupportedOperation(_coconut_union_IOErrorType, _coconut.collections.name
         _replace = _coconut.data_fields_replace  #50 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #50 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #50 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #50 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #50 (line in Coconut source)
 
 class TimeExpired(_coconut_union_IOErrorType, _coconut.collections.namedtuple("TimeExpired", ()), _coconut.union_variant):  #51 (line in Coconut source)
@@ -449,7 +466,7 @@ class TimeExpired(_coconut_union_IOErrorType, _coconut.collections.namedtuple("T
     def __rmul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #51 (line in Coconut source)
     def __eq__(self, other):  #51 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
     def __hash__(self):  #51 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #51 (line in Coconut source)
     if not TYPE_CHECKING:  #51 (line in Coconut source)
@@ -457,6 +474,7 @@ class TimeExpired(_coconut_union_IOErrorType, _coconut.collections.namedtuple("T
         _replace = _coconut.data_fields_replace  #51 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #51 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #51 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #51 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
 
 class ResourceVanished(_coconut_union_IOErrorType, _coconut.collections.namedtuple("ResourceVanished", ()), _coconut.union_variant):  #52 (line in Coconut source)
@@ -468,7 +486,7 @@ class ResourceVanished(_coconut_union_IOErrorType, _coconut.collections.namedtup
     def __rmul__(self, other): return _coconut.NotImplemented  #52 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #52 (line in Coconut source)
     def __eq__(self, other):  #52 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #52 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #52 (line in Coconut source)
     def __hash__(self):  #52 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #52 (line in Coconut source)
     if not TYPE_CHECKING:  #52 (line in Coconut source)
@@ -476,6 +494,7 @@ class ResourceVanished(_coconut_union_IOErrorType, _coconut.collections.namedtup
         _replace = _coconut.data_fields_replace  #52 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #52 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #52 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #52 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #52 (line in Coconut source)
 
 class Interrupted(_coconut_union_IOErrorType, _coconut.collections.namedtuple("Interrupted", ()), _coconut.union_variant):  #53 (line in Coconut source)
@@ -487,7 +506,7 @@ class Interrupted(_coconut_union_IOErrorType, _coconut.collections.namedtuple("I
     def __rmul__(self, other): return _coconut.NotImplemented  #53 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #53 (line in Coconut source)
     def __eq__(self, other):  #53 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #53 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #53 (line in Coconut source)
     def __hash__(self):  #53 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #53 (line in Coconut source)
     if not TYPE_CHECKING:  #53 (line in Coconut source)
@@ -495,6 +514,7 @@ class Interrupted(_coconut_union_IOErrorType, _coconut.collections.namedtuple("I
         _replace = _coconut.data_fields_replace  #53 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #53 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #53 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #53 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #53 (line in Coconut source)
 
 

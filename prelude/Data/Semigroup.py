@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa1bc27ff
+# __coconut_hash__ = 0xab3c1c5f
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Semigroup.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ Data.Monoid's: they wrap plain values rather than Maybes and have no mempty.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -144,14 +144,16 @@ class First(_coconut_data_fields_First[_coconut_typevar_A_0], Newtype, _coconut.
     def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
     def __eq__(self, other):  #39 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
     def __hash__(self):  #39 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #39 (line in Coconut source)
     if not TYPE_CHECKING:  #39 (line in Coconut source)
+        getFirst: _coconut_typevar_A_0  #39 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #39 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #39 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #39 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #39 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #39 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getFirst,) = _coconut.data_field_getters(1)  #39 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #39 (line in Coconut source)
 
@@ -159,6 +161,8 @@ class First(_coconut_data_fields_First[_coconut_typevar_A_0], Newtype, _coconut.
         return self  #44 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getFirst',))  #44 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #47 (line in Coconut source)
 if TYPE_CHECKING:  #47 (line in Coconut source)
@@ -185,14 +189,16 @@ class Last(_coconut_data_fields_Last[_coconut_typevar_A_1], Newtype, _coconut.ty
     def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
     def __eq__(self, other):  #47 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
     def __hash__(self):  #47 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #47 (line in Coconut source)
     if not TYPE_CHECKING:  #47 (line in Coconut source)
+        getLast: _coconut_typevar_A_1  #47 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #47 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #47 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #47 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #47 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #47 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (getLast,) = _coconut.data_field_getters(1)  #47 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #47 (line in Coconut source)
 
@@ -200,6 +206,8 @@ class Last(_coconut_data_fields_Last[_coconut_typevar_A_1], Newtype, _coconut.ty
         return other  #52 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('getLast',))  #52 (line in Coconut source)
 
 deriving("Read")(First, Last)  #55 (line in Coconut source)
 
@@ -269,10 +277,13 @@ class Arg(_coconut_data_fields_Arg[_coconut_typevar_A_3, _coconut_typevar_B_0], 
     def __rmul__(self, other): return _coconut.NotImplemented  #81 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #81 (line in Coconut source)
     if not TYPE_CHECKING:  #81 (line in Coconut source)
+        arg: _coconut_typevar_A_3  #81 (line in Coconut source)
+        value: _coconut_typevar_B_0  #81 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #81 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #81 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #81 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #81 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #81 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (arg, value,) = _coconut.data_field_getters(2)  #81 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #81 (line in Coconut source)
 
@@ -293,6 +304,8 @@ class Arg(_coconut_data_fields_Arg[_coconut_typevar_A_3, _coconut_typevar_B_0], 
         return _coconut_tail_call_of(Arg)(self.arg, func(self.value))  #94 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('arg', 'value'))  #94 (line in Coconut source)
 
 deriving("Read")(Arg)  #97 (line in Coconut source)
 
@@ -338,14 +351,16 @@ class WrappedMonoid(_coconut_data_fields_WrappedMonoid[_coconut_typevar_M_0], Ne
     def __rmul__(self, other): return _coconut.NotImplemented  #103 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #103 (line in Coconut source)
     def __eq__(self, other):  #103 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #103 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #103 (line in Coconut source)
     def __hash__(self):  #103 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #103 (line in Coconut source)
     if not TYPE_CHECKING:  #103 (line in Coconut source)
+        unwrapMonoid: _coconut_typevar_M_0  #103 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #103 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #103 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #103 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #103 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #103 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unwrapMonoid,) = _coconut.data_field_getters(1)  #103 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #103 (line in Coconut source)
 
@@ -360,6 +375,8 @@ class WrappedMonoid(_coconut_data_fields_WrappedMonoid[_coconut_typevar_M_0], Ne
         return _coconut_tail_call_of(WrappedMonoid)(mempty)  #113 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unwrapMonoid',))  #113 (line in Coconut source)
 
 WrapMonoid = WrappedMonoid  #116 (line in Coconut source)
 unwrapMonoid = ((lambda _coconut_obj: _coconut_obj.unwrapMonoid) if TYPE_CHECKING else _coconut.operator.attrgetter("unwrapMonoid"))  #117 (line in Coconut source)

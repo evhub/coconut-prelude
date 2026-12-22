@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ef9033c
+# __coconut_hash__ = 0x48b97f1e
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_aeson_random_pretty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -134,17 +134,21 @@ class Person(_coconut.typing.NamedTuple("Person", [("name", 'str'), ("age", 'int
     def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
     def __eq__(self, other):  #31 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
     def __hash__(self):  #31 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
     if not TYPE_CHECKING:  #31 (line in Coconut source)
+        name: str  #31 (line in Coconut source)
+        age: int  #31 (line in Coconut source)
+        email: Maybe[str]  #31 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (name, age, email,) = _coconut.data_field_getters(3)  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age', 'email'))  #31 (line in Coconut source)
 
 
 class _coconut_union_Shape(_coconut.union_base):  #34 (line in Coconut source)
@@ -154,7 +158,7 @@ class _coconut_union_Shape(_coconut.union_base):  #34 (line in Coconut source)
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Shape]]'  #34 (line in Coconut source)
     else:  #34 (line in Coconut source)
         _coconut_union_variants = ('Circle', 'Rect')  #34 (line in Coconut source)
-_coconut_union_Shape.__name__ = _coconut_union_Shape.__qualname__ = _coconut_py_str('Shape')  #34 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Shape'))(_coconut_union_Shape)  #34 (line in Coconut source)
 class Circle(_coconut_union_Shape, _coconut.typing.NamedTuple("Circle", [("r", 'float')]), _coconut.union_variant):  #35 (line in Coconut source)
     __slots__ = ()  #35 (line in Coconut source)
     _coconut_is_data = True  #35 (line in Coconut source)
@@ -164,17 +168,19 @@ class Circle(_coconut_union_Shape, _coconut.typing.NamedTuple("Circle", [("r", '
     def __rmul__(self, other): return _coconut.NotImplemented  #35 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #35 (line in Coconut source)
     def __eq__(self, other):  #35 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #35 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #35 (line in Coconut source)
     def __hash__(self):  #35 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #35 (line in Coconut source)
     if not TYPE_CHECKING:  #35 (line in Coconut source)
+        r: float  #35 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #35 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #35 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #35 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #35 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (r,) = _coconut.data_field_getters(1)  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('r',))  #35 (line in Coconut source)
 class Rect(_coconut_union_Shape, _coconut.typing.NamedTuple("Rect", [("w", 'float'), ("h", 'float')]), _coconut.union_variant):  #36 (line in Coconut source)
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
@@ -184,17 +190,20 @@ class Rect(_coconut_union_Shape, _coconut.typing.NamedTuple("Rect", [("w", 'floa
     def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
     def __eq__(self, other):  #36 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
     def __hash__(self):  #36 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #36 (line in Coconut source)
     if not TYPE_CHECKING:  #36 (line in Coconut source)
+        w: float  #36 (line in Coconut source)
+        h: float  #36 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #36 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (w, h,) = _coconut.data_field_getters(2)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('w', 'h'))  #36 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #34 (line in Coconut source)
@@ -211,7 +220,7 @@ class _coconut_union_Color(_coconut.union_base):  #39 (line in Coconut source)
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_Color]]'  #39 (line in Coconut source)
     else:  #39 (line in Coconut source)
         _coconut_union_variants = ('Red', 'Green')  #39 (line in Coconut source)
-_coconut_union_Color.__name__ = _coconut_union_Color.__qualname__ = _coconut_py_str('Color')  #39 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('Color'))(_coconut_union_Color)  #39 (line in Coconut source)
 class Red(_coconut_union_Color, _coconut.collections.namedtuple("Red", ()), _coconut.union_variant):  #40 (line in Coconut source)
     __slots__ = ()  #40 (line in Coconut source)
     _coconut_is_data = True  #40 (line in Coconut source)
@@ -221,7 +230,7 @@ class Red(_coconut_union_Color, _coconut.collections.namedtuple("Red", ()), _coc
     def __rmul__(self, other): return _coconut.NotImplemented  #40 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #40 (line in Coconut source)
     def __eq__(self, other):  #40 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #40 (line in Coconut source)
     def __hash__(self):  #40 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #40 (line in Coconut source)
     if not TYPE_CHECKING:  #40 (line in Coconut source)
@@ -229,6 +238,7 @@ class Red(_coconut_union_Color, _coconut.collections.namedtuple("Red", ()), _coc
         _replace = _coconut.data_fields_replace  #40 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #40 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #40 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #40 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
 class Green(_coconut_union_Color, _coconut.collections.namedtuple("Green", ()), _coconut.union_variant):  #41 (line in Coconut source)
@@ -240,7 +250,7 @@ class Green(_coconut_union_Color, _coconut.collections.namedtuple("Green", ()), 
     def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
     def __eq__(self, other):  #41 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
     def __hash__(self):  #41 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
     if not TYPE_CHECKING:  #41 (line in Coconut source)
@@ -248,6 +258,7 @@ class Green(_coconut_union_Color, _coconut.collections.namedtuple("Green", ()), 
         _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
 
@@ -268,14 +279,17 @@ class Point(_coconut.typing.NamedTuple("Point", [("x", 'int'), ("y", 'int')])): 
     def __rmul__(self, other): return _coconut.NotImplemented  #44 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #44 (line in Coconut source)
     def __eq__(self, other):  #44 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #44 (line in Coconut source)
     def __hash__(self):  #44 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #44 (line in Coconut source)
     if not TYPE_CHECKING:  #44 (line in Coconut source)
+        x: int  #44 (line in Coconut source)
+        y: int  #44 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #44 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #44 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #44 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #44 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #44 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x, y,) = _coconut.data_field_getters(2)  #44 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #44 (line in Coconut source)
 
@@ -290,6 +304,8 @@ class Point(_coconut.typing.NamedTuple("Point", [("x", 'int'), ("y", 'int')])): 
         return _coconut_tail_call_of(A.withArray)("Point", lambda xs: Right(Point(*(A.parseJSON(int, x).x for x in xs))) if len(xs) == 2 else Left("expected 2 numbers"), v)  #49 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x', 'y'))  #49 (line in Coconut source)
 
 def test_aeson_encode() -> None:  #56 (line in Coconut source)
     assert A.encode(Person("Ada", 36, nothing)) == b'{"name":"Ada","age":36,"email":null}'  #57 (line in Coconut source)
@@ -510,17 +526,20 @@ class Pair(_coconut.typing.NamedTuple("Pair", [("first", 'T.Any'), ("second", 'T
     def __rmul__(self, other): return _coconut.NotImplemented  #255 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #255 (line in Coconut source)
     def __eq__(self, other):  #255 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #255 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #255 (line in Coconut source)
     def __hash__(self):  #255 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #255 (line in Coconut source)
     if not TYPE_CHECKING:  #255 (line in Coconut source)
+        first: T.Any  #255 (line in Coconut source)
+        second: T.Any  #255 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #255 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #255 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #255 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #255 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #255 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (first, second,) = _coconut.data_field_getters(2)  #255 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #255 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('first', 'second'))  #255 (line in Coconut source)
 
 
 def test_deepseq() -> None:  #258 (line in Coconut source)

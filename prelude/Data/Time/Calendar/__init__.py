@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfdeb4b91
+# __coconut_hash__ = 0x34448e69
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -113,14 +113,16 @@ class Day(_coconut.typing.NamedTuple("Day", [("toModifiedJulianDay", 'int')])): 
     def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
     def __eq__(self, other):  #17 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
     def __hash__(self):  #17 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
     if not TYPE_CHECKING:  #17 (line in Coconut source)
+        toModifiedJulianDay: int  #17 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (toModifiedJulianDay,) = _coconut.data_field_getters(1)  #17 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
 
@@ -140,6 +142,8 @@ class Day(_coconut.typing.NamedTuple("Day", [("toModifiedJulianDay", 'int')])): 
 
 
 #: ModifiedJulianDay :: Integer -> Day
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('toModifiedJulianDay',))  #27 (line in Coconut source)
 
 ModifiedJulianDay = Day  #31 (line in Coconut source)
 
@@ -491,7 +495,8 @@ class _coconut_union_DayOfWeek(_coconut.union_base):  #256 (line in Coconut sour
 
 
 
-_coconut_union_DayOfWeek.__name__ = _coconut_union_DayOfWeek.__qualname__ = _coconut_py_str('DayOfWeek')  #256 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #256 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('DayOfWeek'))(_coconut_union_DayOfWeek)  #256 (line in Coconut source)
 class Monday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Monday", ()), _coconut.union_variant):  #262 (line in Coconut source)
     __slots__ = ()  #262 (line in Coconut source)
     _coconut_is_data = True  #262 (line in Coconut source)
@@ -501,7 +506,7 @@ class Monday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Monday",
     def __rmul__(self, other): return _coconut.NotImplemented  #262 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #262 (line in Coconut source)
     def __eq__(self, other):  #262 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #262 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #262 (line in Coconut source)
     def __hash__(self):  #262 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #262 (line in Coconut source)
     if not TYPE_CHECKING:  #262 (line in Coconut source)
@@ -509,6 +514,7 @@ class Monday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Monday",
         _replace = _coconut.data_fields_replace  #262 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #262 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #262 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #262 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #262 (line in Coconut source)
 
 class Tuesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Tuesday", ()), _coconut.union_variant):  #263 (line in Coconut source)
@@ -520,7 +526,7 @@ class Tuesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Tuesday
     def __rmul__(self, other): return _coconut.NotImplemented  #263 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #263 (line in Coconut source)
     def __eq__(self, other):  #263 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #263 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #263 (line in Coconut source)
     def __hash__(self):  #263 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #263 (line in Coconut source)
     if not TYPE_CHECKING:  #263 (line in Coconut source)
@@ -528,6 +534,7 @@ class Tuesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Tuesday
         _replace = _coconut.data_fields_replace  #263 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #263 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #263 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #263 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #263 (line in Coconut source)
 
 class Wednesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Wednesday", ()), _coconut.union_variant):  #264 (line in Coconut source)
@@ -539,7 +546,7 @@ class Wednesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Wedne
     def __rmul__(self, other): return _coconut.NotImplemented  #264 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #264 (line in Coconut source)
     def __eq__(self, other):  #264 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #264 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #264 (line in Coconut source)
     def __hash__(self):  #264 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #264 (line in Coconut source)
     if not TYPE_CHECKING:  #264 (line in Coconut source)
@@ -547,6 +554,7 @@ class Wednesday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Wedne
         _replace = _coconut.data_fields_replace  #264 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #264 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #264 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #264 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #264 (line in Coconut source)
 
 class Thursday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Thursday", ()), _coconut.union_variant):  #265 (line in Coconut source)
@@ -558,7 +566,7 @@ class Thursday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Thursd
     def __rmul__(self, other): return _coconut.NotImplemented  #265 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #265 (line in Coconut source)
     def __eq__(self, other):  #265 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #265 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #265 (line in Coconut source)
     def __hash__(self):  #265 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #265 (line in Coconut source)
     if not TYPE_CHECKING:  #265 (line in Coconut source)
@@ -566,6 +574,7 @@ class Thursday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Thursd
         _replace = _coconut.data_fields_replace  #265 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #265 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #265 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #265 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #265 (line in Coconut source)
 
 class Friday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Friday", ()), _coconut.union_variant):  #266 (line in Coconut source)
@@ -577,7 +586,7 @@ class Friday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Friday",
     def __rmul__(self, other): return _coconut.NotImplemented  #266 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #266 (line in Coconut source)
     def __eq__(self, other):  #266 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #266 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #266 (line in Coconut source)
     def __hash__(self):  #266 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #266 (line in Coconut source)
     if not TYPE_CHECKING:  #266 (line in Coconut source)
@@ -585,6 +594,7 @@ class Friday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Friday",
         _replace = _coconut.data_fields_replace  #266 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #266 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #266 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #266 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #266 (line in Coconut source)
 
 class Saturday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Saturday", ()), _coconut.union_variant):  #267 (line in Coconut source)
@@ -596,7 +606,7 @@ class Saturday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Saturd
     def __rmul__(self, other): return _coconut.NotImplemented  #267 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #267 (line in Coconut source)
     def __eq__(self, other):  #267 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #267 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #267 (line in Coconut source)
     def __hash__(self):  #267 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #267 (line in Coconut source)
     if not TYPE_CHECKING:  #267 (line in Coconut source)
@@ -604,6 +614,7 @@ class Saturday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Saturd
         _replace = _coconut.data_fields_replace  #267 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #267 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #267 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #267 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #267 (line in Coconut source)
 
 class Sunday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Sunday", ()), _coconut.union_variant):  #268 (line in Coconut source)
@@ -615,7 +626,7 @@ class Sunday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Sunday",
     def __rmul__(self, other): return _coconut.NotImplemented  #268 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #268 (line in Coconut source)
     def __eq__(self, other):  #268 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #268 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #268 (line in Coconut source)
     def __hash__(self):  #268 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #268 (line in Coconut source)
     if not TYPE_CHECKING:  #268 (line in Coconut source)
@@ -623,6 +634,7 @@ class Sunday(_coconut_union_DayOfWeek, _coconut.collections.namedtuple("Sunday",
         _replace = _coconut.data_fields_replace  #268 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #268 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #268 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #268 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #268 (line in Coconut source)
 
 

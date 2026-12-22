@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x547f0d7
+# __coconut_hash__ = 0x77870de5
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../../prelude-source/Control/Concurrent/STM/TQueue.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Control.Concurrent.STM.TQueue: unbounded transactional FIFO queues.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -156,13 +156,16 @@ class TQueue(_coconut_data_fields_TQueue[_coconut_typevar_A_0], _coconut.typing.
     def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
     def __eq__(self, other):  #30 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
     def __hash__(self):  #30 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
     if not TYPE_CHECKING:  #30 (line in Coconut source)
+        front: TVar  #30 (line in Coconut source)
+        back: TVar  #30 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #30 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (front, back,) = _coconut.data_field_getters(2)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
 
@@ -171,6 +174,8 @@ class TQueue(_coconut_data_fields_TQueue[_coconut_typevar_A_0], _coconut.typing.
 
 
 #: newTQueue :: STM (TQueue a)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('front', 'back'))  #36 (line in Coconut source)
 
 newTQueue: STM[TQueue[T.Any]] = (bind)(newTVar(()), (lambda front: (fmap)(_coconut_partial(TQueue, front), newTVar(()))))  #40 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #40 (line in Coconut source)
@@ -219,12 +224,10 @@ if TYPE_CHECKING:  #63 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #63 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(q: TQueue, front: _Cons, wrap: _coconut.typing.Callable[[T.Any], T.Any], otherwise: STM) -> None:  #63 (line in Coconut source)
-        if _coconut.isinstance(front, _coconut.tuple) and _coconut.len(front) == 2:  #63 (line in Coconut source)
-            pass  #63 (line in Coconut source)
-        elif _coconut.isinstance(front, _coconut.tuple) and _coconut.len(front) == 0:  #63 (line in Coconut source)
+        if _coconut.isinstance(front, _coconut.tuple) and _coconut.len(front) == 2 or _coconut.isinstance(front, _coconut.tuple) and _coconut.len(front) == 0:  #63 (line in Coconut source)
             pass  #63 (line in Coconut source)
         else:  #63 (line in Coconut source)
-            _coconut.match_must_be_total(front)  #63 (line in Coconut source)
+            _coconut.match_must_be_total(_coconut.tuple_leftover(front, front if not _coconut.isinstance(front, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #63 (line in Coconut source)
 
 else:  #63 (line in Coconut source)
     @_coconut_tco  #63 (line in Coconut source)

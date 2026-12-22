@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2ff72895
+# __coconut_hash__ = 0xdcf90e98
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../../prelude-source/Control/Monad/Reader/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Reader(f) is mostly useful for readability and for ask/local.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -132,13 +132,15 @@ class Reader(_coconut_data_fields_Reader[_coconut_typevar_R_0, _coconut_typevar_
     def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
     def __eq__(self, other):  #17 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
     def __hash__(self):  #17 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
     if not TYPE_CHECKING:  #17 (line in Coconut source)
+        action: _coconut.typing.Union[(_coconut.typing.Callable[[_coconut_typevar_R_0], _coconut_typevar_A_0]), Bind]  #17 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (action,) = _coconut.data_field_getters(1)  #17 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
 
@@ -187,6 +189,8 @@ class Reader(_coconut_data_fields_Reader[_coconut_typevar_R_0, _coconut_typevar_
         return "<Reader>"  #45 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('action',))  #45 (line in Coconut source)
 
 _nullReader: Reader = Reader(lambda _: None)  #48 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #48 (line in Coconut source)

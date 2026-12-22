@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c5127a1
+# __coconut_hash__ = 0xff467a54
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Text/Printf.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ printf: %d %i %u %c %s %v %x %X %o %b %e %E %f %F %g %G %%, with the flags
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -532,17 +532,9 @@ if TYPE_CHECKING:  #93 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #93 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(spec: _Spec, next_arg: _coconut.typing.Callable[[], T.Any]) -> None:  #93 (line in Coconut source)
         if _coconut.isinstance(spec, _coconut.tuple) and _coconut.len(spec) == 4:  #93 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = spec[0]  #93 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = spec[1]  #93 (line in Coconut source)
-            _coconut_exhaustiveness_field_2 = spec[2]  #93 (line in Coconut source)
-            _coconut_exhaustiveness_field_3 = spec[3]  #93 (line in Coconut source)
-            if _coconut_exhaustiveness_field_3 == "%":  #93 (line in Coconut source)
-                pass  #93 (line in Coconut source)
-            else:  #93 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_exhaustiveness_field_3)  #93 (line in Coconut source)
-                pass  #93 (line in Coconut source)
+            pass  #93 (line in Coconut source)
         else:  #93 (line in Coconut source)
-            _coconut.match_must_be_total(spec)  #93 (line in Coconut source)
+            _coconut.match_must_be_total(_coconut.tuple_leftover(spec, spec if not _coconut.isinstance(spec, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #93 (line in Coconut source)
 
 else:  #93 (line in Coconut source)
     @_coconut_tco  #93 (line in Coconut source)

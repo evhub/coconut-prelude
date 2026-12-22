@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd9c26814
+# __coconut_hash__ = 0xee32598a
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Functor/Product.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ values.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -114,7 +114,7 @@ class Pair(_coconut.collections.namedtuple("Pair", ('left', 'right')), Monadic[T
     def __rmul__(self, other): return _coconut.NotImplemented  #11 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #11 (line in Coconut source)
     def __eq__(self, other):  #11 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #11 (line in Coconut source)
     def __hash__(self):  #11 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #11 (line in Coconut source)
     if not TYPE_CHECKING:  #11 (line in Coconut source)
@@ -122,6 +122,7 @@ class Pair(_coconut.collections.namedtuple("Pair", ('left', 'right')), Monadic[T
         _replace = _coconut.data_fields_replace  #11 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #11 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #11 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #11 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (left, right,) = _coconut.data_field_getters(2)  #11 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #11 (line in Coconut source)
 
@@ -173,6 +174,8 @@ class Pair(_coconut.collections.namedtuple("Pair", ('left', 'right')), Monadic[T
         return _coconut_tail_call_of(liftA2)(Pair, traverse(func, self.left), traverse(func, self.right))  #41 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #41 (line in Coconut source)
 
 Product = Pair  #44 (line in Coconut source)
 

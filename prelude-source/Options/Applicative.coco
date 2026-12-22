@@ -535,7 +535,8 @@ def _named(ctx: _Ctx, p: Parser, arg: str, rest: T.Tuple[str, ...]) -> Either:
     match _find(p, o => name in o.names and not o.reader `isinstance` (_ArgR, _CmdR)):
         case Just((o, put)):
             return _take_named(ctx, o.reader, put, name, attached, rest)
-    return _fail(ctx, "error", f"Invalid option `{arg}'")
+        case Nothing():
+            return _fail(ctx, "error", f"Invalid option `{arg}'")
 
 
 case def _take_named:
@@ -579,7 +580,8 @@ def _positional(ctx: _Ctx, p: Parser, arg: str, rest: T.Tuple[str, ...], positio
     match _find(p, _accepts_positional(arg)):
         case Just((o, put)):
             return _take_positional(ctx, o.reader, put, arg, rest, positional_only)
-    return _fail(ctx, "error", f"Invalid argument `{arg}'")
+        case Nothing():
+            return _fail(ctx, "error", f"Invalid argument `{arg}'")
 
 
 case def _take_positional:

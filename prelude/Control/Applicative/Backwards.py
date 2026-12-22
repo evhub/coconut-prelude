@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa946ca49
+# __coconut_hash__ = 0x5f660f3e
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Control/Applicative/Backwards.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ reverse order (the transformers package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -113,7 +113,7 @@ class Backwards(_coconut.collections.namedtuple("Backwards", ('forwards',)), Wra
     def __rmul__(self, other): return _coconut.NotImplemented  #14 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #14 (line in Coconut source)
     def __eq__(self, other):  #14 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #14 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #14 (line in Coconut source)
     def __hash__(self):  #14 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #14 (line in Coconut source)
     if not TYPE_CHECKING:  #14 (line in Coconut source)
@@ -121,6 +121,7 @@ class Backwards(_coconut.collections.namedtuple("Backwards", ('forwards',)), Wra
         _replace = _coconut.data_fields_replace  #14 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #14 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #14 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #14 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (forwards,) = _coconut.data_field_getters(1)  #14 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #14 (line in Coconut source)
 
@@ -163,6 +164,8 @@ class Backwards(_coconut.collections.namedtuple("Backwards", ('forwards',)), Wra
         return _coconut_tail_call_of(fmap)(Backwards, traverse(func, self.forwards))  #38 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #38 (line in Coconut source)
 
 forwards = ((lambda _coconut_obj: _coconut_obj.forwards) if TYPE_CHECKING else _coconut.operator.attrgetter("forwards"))  #41 (line in Coconut source)
 

@@ -1,6 +1,6 @@
 # Haskell in Coconut: what maps cleanly, what's awkward, and what's missing
 
-coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find out which Haskell features Coconut's built-in constructs can express directly, so the library uses a Coconut construct wherever one fits. Plain Python appears only where none does. This page records the results, as of coconut-develop 3.4.0.post0.dev8 ("the release" is 3.3.1, the version coconut-prelude first targeted, wherever it behaves differently).
+coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find out which Haskell features Coconut's built-in constructs can express directly, so the library uses a Coconut construct wherever one fits. Plain Python appears only where none does. This page records the results, as of coconut-develop 3.4.0.post0.dev10 ("the release" is 3.3.1, the version coconut-prelude first targeted, wherever it behaves differently).
 
 ## Features that map directly onto Coconut
 

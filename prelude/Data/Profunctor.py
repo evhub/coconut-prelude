@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x60e81cd7
+# __coconut_hash__ = 0xcf64266d
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Profunctor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ traverseP (traverse_ is Data.Foldable's).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1180,14 +1180,16 @@ class Star(_coconut.typing.NamedTuple("Star", [("runStar", '_coconut.typing.Call
     def __rmul__(self, other): return _coconut.NotImplemented  #187 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #187 (line in Coconut source)
     def __eq__(self, other):  #187 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #187 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #187 (line in Coconut source)
     def __hash__(self):  #187 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #187 (line in Coconut source)
     if not TYPE_CHECKING:  #187 (line in Coconut source)
+        runStar: _coconut.typing.Callable[[T.Any], T.Any]  #187 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #187 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #187 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #187 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #187 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #187 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runStar,) = _coconut.data_field_getters(1)  #187 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #187 (line in Coconut source)
 
@@ -1304,6 +1306,8 @@ class Star(_coconut.typing.NamedTuple("Star", [("runStar", '_coconut.typing.Call
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runStar',))  #207 (line in Coconut source)
+
 class Costar(_coconut.typing.NamedTuple("Costar", [("runCostar", '_coconut.typing.Callable[[T.Any], T.Any]')]), Wrapper):  #210 (line in Coconut source)
     """
     newtype Costar f d c = Costar {runCostar :: f d -> c}
@@ -1318,14 +1322,16 @@ class Costar(_coconut.typing.NamedTuple("Costar", [("runCostar", '_coconut.typin
     def __rmul__(self, other): return _coconut.NotImplemented  #210 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #210 (line in Coconut source)
     def __eq__(self, other):  #210 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #210 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #210 (line in Coconut source)
     def __hash__(self):  #210 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #210 (line in Coconut source)
     if not TYPE_CHECKING:  #210 (line in Coconut source)
+        runCostar: _coconut.typing.Callable[[T.Any], T.Any]  #210 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #210 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #210 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #210 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #210 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #210 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runCostar,) = _coconut.data_field_getters(1)  #210 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #210 (line in Coconut source)
 
@@ -1350,6 +1356,8 @@ class Costar(_coconut.typing.NamedTuple("Costar", [("runCostar", '_coconut.typin
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runCostar',))  #222 (line in Coconut source)
+
 class Forget(_coconut.typing.NamedTuple("Forget", [("runForget", '_coconut.typing.Callable[[T.Any], T.Any]')]), Wrapper):  #225 (line in Coconut source)
     """
     newtype Forget r a b = Forget {runForget :: a -> r}
@@ -1365,14 +1373,16 @@ class Forget(_coconut.typing.NamedTuple("Forget", [("runForget", '_coconut.typin
     def __rmul__(self, other): return _coconut.NotImplemented  #225 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #225 (line in Coconut source)
     def __eq__(self, other):  #225 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #225 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #225 (line in Coconut source)
     def __hash__(self):  #225 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #225 (line in Coconut source)
     if not TYPE_CHECKING:  #225 (line in Coconut source)
+        runForget: _coconut.typing.Callable[[T.Any], T.Any]  #225 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #225 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #225 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #225 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #225 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #225 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (runForget,) = _coconut.data_field_getters(1)  #225 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #225 (line in Coconut source)
 
@@ -1410,5 +1420,7 @@ class Forget(_coconut.typing.NamedTuple("Forget", [("runForget", '_coconut.typin
         return _coconut_tail_call_of(Forget)(lambda s: ((asTypeOf)(trav(_coconut_base_compose(self.runForget, (Const, 0, False)))(s), Const(mempty))).getConst)  #245 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runForget',))  #245 (line in Coconut source)
 
 __all__ = ["Profunctor", "dimap", "lmap", "rmap", "first_", "second_", "uncurry_", "strong", "left_", "right_", "closed", "curry_", "map_", "wander", "traverseP", "Star", "Costar", "Forget"]  #248 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb9c8efdd
+# __coconut_hash__ = 0x8f9e988f
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Proxy.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Proxy: a value that carries only a type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -103,15 +103,18 @@ class Proxy(_coconut.typing.NamedTuple("Proxy", [("typ", 'T.Any')])):  #8 (line 
     def __rmul__(self, other): return _coconut.NotImplemented  #8 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #8 (line in Coconut source)
     if not TYPE_CHECKING:  #8 (line in Coconut source)
+        typ: T.Any  #8 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #8 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #8 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #8 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #8 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (typ,) = _coconut.data_field_getters(1)  #8 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #8 (line in Coconut source)
     def __new__(cls, typ: T.Any=None):  #8 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (typ,))  #8 (line in Coconut source)
     if not TYPE_CHECKING:  #8 (line in Coconut source)
         _coconut_data_defaults = {0: __new__.__defaults__[0]}  #8 (line in Coconut source)
+        _field_defaults = {"typ": __new__.__defaults__[0]}  #8 (line in Coconut source)
 
     def __fmap__(self, func: T.Any) -> Proxy:  #14 (line in Coconut source)
         return self  #14 (line in Coconut source)
@@ -153,6 +156,8 @@ class Proxy(_coconut.typing.NamedTuple("Proxy", [("typ", 'T.Any')])):  #8 (line 
         return "Proxy"  #32 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('typ',))  #32 (line in Coconut source)
 
 def asProxyTypeOf(x: T.Any, proxy: Proxy) -> T.Any:  #35 (line in Coconut source)
     """

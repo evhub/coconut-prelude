@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc071337c
+# __coconut_hash__ = 0x4a327eba
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Text/Parsec/Token.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ or Right(a float).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -154,16 +154,47 @@ class GenTokenParser(_coconut.typing.NamedTuple("GenTokenParser", [("identifier"
     def __rmul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #56 (line in Coconut source)
     def __eq__(self, other):  #56 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
     def __hash__(self):  #56 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #56 (line in Coconut source)
     if not TYPE_CHECKING:  #56 (line in Coconut source)
+        identifier: Parsec  #56 (line in Coconut source)
+        reserved: _coconut.typing.Callable[[str], Parsec]  #56 (line in Coconut source)
+        operator: Parsec  #56 (line in Coconut source)
+        reservedOp: _coconut.typing.Callable[[str], Parsec]  #56 (line in Coconut source)
+        charLiteral: Parsec  #56 (line in Coconut source)
+        stringLiteral: Parsec  #56 (line in Coconut source)
+        natural: Parsec  #56 (line in Coconut source)
+        integer: Parsec  #56 (line in Coconut source)
+        float: Parsec  #56 (line in Coconut source)
+        naturalOrFloat: Parsec  #56 (line in Coconut source)
+        decimal: Parsec  #56 (line in Coconut source)
+        hexadecimal: Parsec  #56 (line in Coconut source)
+        octal: Parsec  #56 (line in Coconut source)
+        symbol: _coconut.typing.Callable[[str], Parsec]  #56 (line in Coconut source)
+        lexeme: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
+        whiteSpace: Parsec  #56 (line in Coconut source)
+        parens: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
+        braces: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
+        angles: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
+        brackets: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
+        squares: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
+        semi: Parsec  #56 (line in Coconut source)
+        comma: Parsec  #56 (line in Coconut source)
+        colon: Parsec  #56 (line in Coconut source)
+        dot: Parsec  #56 (line in Coconut source)
+        semiSep: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
+        semiSep1: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
+        commaSep: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
+        commaSep1: _coconut.typing.Callable[[T.Any], Parsec]  #56 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #56 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #56 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #56 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #56 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #56 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (identifier, reserved, operator, reservedOp, charLiteral, stringLiteral, natural, integer, float, naturalOrFloat, decimal, hexadecimal, octal, symbol, lexeme, whiteSpace, parens, braces, angles, brackets, squares, semi, comma, colon, dot, semiSep, semiSep1, commaSep, commaSep1,) = _coconut.data_field_getters(29)  #56 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('identifier', 'reserved', 'operator', 'reservedOp', 'charLiteral', 'stringLiteral', 'natural', 'integer', 'float', 'naturalOrFloat', 'decimal', 'hexadecimal', 'octal', 'symbol', 'lexeme', 'whiteSpace', 'parens', 'braces', 'angles', 'brackets', 'squares', 'semi', 'comma', 'colon', 'dot', 'semiSep', 'semiSep1', 'commaSep', 'commaSep1'))  #56 (line in Coconut source)
 
 TokenParser = GenTokenParser  #94 (line in Coconut source)
 

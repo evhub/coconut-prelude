@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x51b73e35
+# __coconut_hash__ = 0x2e2a8244
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_do.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -462,14 +462,16 @@ class Box(_coconut_data_fields_Box[_coconut_typevar_A_0], Monadic[_coconut_typev
     def __rmul__(self, other): return _coconut.NotImplemented  #206 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #206 (line in Coconut source)
     def __eq__(self, other):  #206 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #206 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #206 (line in Coconut source)
     def __hash__(self):  #206 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #206 (line in Coconut source)
     if not TYPE_CHECKING:  #206 (line in Coconut source)
+        value: _coconut_typevar_A_0  #206 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #206 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #206 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #206 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #206 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #206 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #206 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #206 (line in Coconut source)
 
@@ -483,6 +485,8 @@ class Box(_coconut_data_fields_Box[_coconut_typevar_A_0], Monadic[_coconut_typev
         return _coconut_tail_call_of(func)(self.value)  #209 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('value',))  #209 (line in Coconut source)
 
 @do  #212 (line in Coconut source)
 async def add_boxes(x: Box[int], y: Box[int]) -> Box[int]:  #213 (line in Coconut source)

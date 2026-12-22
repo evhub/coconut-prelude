@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7ec36999
+# __coconut_hash__ = 0xbb5e6d4e
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Data/Functor/Foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ A base functor's __fmap__ must call its function once on each child.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -140,7 +140,7 @@ class Fix(_coconut.collections.namedtuple("Fix", ('unFix',))):  #41 (line in Coc
     def __rmul__(self, other): return _coconut.NotImplemented  #41 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #41 (line in Coconut source)
     def __eq__(self, other):  #41 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #41 (line in Coconut source)
     def __hash__(self):  #41 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #41 (line in Coconut source)
     if not TYPE_CHECKING:  #41 (line in Coconut source)
@@ -148,6 +148,7 @@ class Fix(_coconut.collections.namedtuple("Fix", ('unFix',))):  #41 (line in Coc
         _replace = _coconut.data_fields_replace  #41 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #41 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #41 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #41 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (unFix,) = _coconut.data_field_getters(1)  #41 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #41 (line in Coconut source)
 
@@ -173,9 +174,7 @@ class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #59 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #59 (line in Coconut source)
-            if _coconut.isinstance(self, Cons):  #59 (line in Coconut source)
-                pass  #59 (line in Coconut source)
-            elif _coconut.isinstance(self, Nil):  #59 (line in Coconut source)
+            if _coconut.isinstance(self, Cons) or _coconut.isinstance(self, Nil):  #59 (line in Coconut source)
                 pass  #59 (line in Coconut source)
             else:  #59 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #59 (line in Coconut source)
@@ -251,7 +250,8 @@ class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut
 
 
 
-_coconut_union_ListF.__name__ = _coconut_union_ListF.__qualname__ = _coconut_py_str('ListF')  #50 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #50 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('ListF'))(_coconut_union_ListF)  #50 (line in Coconut source)
 class Nil(_coconut_union_ListF[_coconut_typevar_A_0], _coconut.collections.namedtuple("Nil", ()), _coconut.union_variant):  #55 (line in Coconut source)
     __slots__ = ()  #55 (line in Coconut source)
     _coconut_is_data = True  #55 (line in Coconut source)
@@ -261,7 +261,7 @@ class Nil(_coconut_union_ListF[_coconut_typevar_A_0], _coconut.collections.named
     def __rmul__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #55 (line in Coconut source)
     def __eq__(self, other):  #55 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #55 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #55 (line in Coconut source)
     def __hash__(self):  #55 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #55 (line in Coconut source)
     if not TYPE_CHECKING:  #55 (line in Coconut source)
@@ -269,6 +269,7 @@ class Nil(_coconut_union_ListF[_coconut_typevar_A_0], _coconut.collections.named
         _replace = _coconut.data_fields_replace  #55 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #55 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #55 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #55 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #55 (line in Coconut source)
 
 if TYPE_CHECKING:  #56 (line in Coconut source)
@@ -294,17 +295,20 @@ class Cons(_coconut_union_ListF[_coconut_typevar_A_0], _coconut_data_fields_Cons
     def __rmul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #56 (line in Coconut source)
     def __eq__(self, other):  #56 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
     def __hash__(self):  #56 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #56 (line in Coconut source)
     if not TYPE_CHECKING:  #56 (line in Coconut source)
+        head: _coconut_typevar_A_0  #56 (line in Coconut source)
+        tail: T.Any  #56 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #56 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #56 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #56 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #56 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #56 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #56 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #56 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('head', 'tail'))  #56 (line in Coconut source)
 
 if TYPE_CHECKING:  #50 (line in Coconut source)
     ListF = _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]]  #50 (line in Coconut source)
@@ -327,14 +331,17 @@ class NodeF(_coconut.typing.NamedTuple("NodeF", [("rootLabel", '_coconut.typing.
     def __rmul__(self, other): return _coconut.NotImplemented  #65 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #65 (line in Coconut source)
     def __eq__(self, other):  #65 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #65 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #65 (line in Coconut source)
     def __hash__(self):  #65 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #65 (line in Coconut source)
     if not TYPE_CHECKING:  #65 (line in Coconut source)
+        rootLabel: _coconut.typing.Any  #65 (line in Coconut source)
+        subForest: _coconut.typing.Sequence[T.Any]  #65 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #65 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #65 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #65 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #65 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #65 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (rootLabel, subForest,) = _coconut.data_field_getters(2)  #65 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #65 (line in Coconut source)
 
@@ -343,6 +350,8 @@ class NodeF(_coconut.typing.NamedTuple("NodeF", [("rootLabel", '_coconut.typing.
         return _coconut_tail_call_of(NodeF)(self.rootLabel, tuple((func(t) for t in self.subForest)))  #72 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('rootLabel', 'subForest'))  #72 (line in Coconut source)
 
 TreeF = NodeF  #75 (line in Coconut source)
 
@@ -537,13 +546,7 @@ def embed(layer: T.Any) -> T.Any:  #105 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #112 (line in Coconut source)
         if TYPE_CHECKING:  #112 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #112 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Nil):  #112 (line in Coconut source)
-                _coconut.match_already_handled()  #112 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_1, Cons):  #112 (line in Coconut source)
-                _coconut.match_already_handled()  #112 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_1, Just):  #112 (line in Coconut source)
-                _coconut.match_already_handled()  #112 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_1, NodeF):  #112 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Nil) or _coconut.isinstance(_coconut_case_match_to_1, Cons) or _coconut.isinstance(_coconut_case_match_to_1, Just) or _coconut.isinstance(_coconut_case_match_to_1, NodeF):  #112 (line in Coconut source)
                 _coconut.match_already_handled()  #112 (line in Coconut source)
             else:  #112 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_1)  #112 (line in Coconut source)
@@ -567,17 +570,19 @@ class _Hole(_coconut.typing.NamedTuple("_Hole", [("index", 'int')])):  #131 (lin
     def __rmul__(self, other): return _coconut.NotImplemented  #131 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #131 (line in Coconut source)
     def __eq__(self, other):  #131 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #131 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #131 (line in Coconut source)
     def __hash__(self):  #131 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #131 (line in Coconut source)
     if not TYPE_CHECKING:  #131 (line in Coconut source)
+        index: int  #131 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #131 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #131 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #131 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #131 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #131 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (index,) = _coconut.data_field_getters(1)  #131 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #131 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('index',))  #131 (line in Coconut source)
 
 
 class _Done(_coconut.collections.namedtuple("_Done", ('value',))):  #134 (line in Coconut source)
@@ -589,7 +594,7 @@ class _Done(_coconut.collections.namedtuple("_Done", ('value',))):  #134 (line i
     def __rmul__(self, other): return _coconut.NotImplemented  #134 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #134 (line in Coconut source)
     def __eq__(self, other):  #134 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #134 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #134 (line in Coconut source)
     def __hash__(self):  #134 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #134 (line in Coconut source)
     if not TYPE_CHECKING:  #134 (line in Coconut source)
@@ -597,6 +602,7 @@ class _Done(_coconut.collections.namedtuple("_Done", ('value',))):  #134 (line i
         _replace = _coconut.data_fields_replace  #134 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #134 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #134 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #134 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (value,) = _coconut.data_field_getters(1)  #134 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #134 (line in Coconut source)
 
@@ -717,7 +723,7 @@ class Cofree(_coconut.collections.namedtuple("Cofree", ('head', 'tail'))):  #220
     def __rmul__(self, other): return _coconut.NotImplemented  #220 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #220 (line in Coconut source)
     def __eq__(self, other):  #220 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #220 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #220 (line in Coconut source)
     def __hash__(self):  #220 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #220 (line in Coconut source)
     if not TYPE_CHECKING:  #220 (line in Coconut source)
@@ -725,6 +731,7 @@ class Cofree(_coconut.collections.namedtuple("Cofree", ('head', 'tail'))):  #220
         _replace = _coconut.data_fields_replace  #220 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #220 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #220 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #220 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (head, tail,) = _coconut.data_field_getters(2)  #220 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #220 (line in Coconut source)
 

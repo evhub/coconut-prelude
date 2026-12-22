@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb028ccf
+# __coconut_hash__ = 0xe0ba57df
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Graph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ A Graph is an Array from vertices (ints) to lists of their successors.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -144,9 +144,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #34 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #34 (line in Coconut source)
-            if _coconut.isinstance(self, AcyclicSCC):  #34 (line in Coconut source)
-                pass  #34 (line in Coconut source)
-            elif _coconut.isinstance(self, CyclicSCC):  #34 (line in Coconut source)
+            if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #34 (line in Coconut source)
                 pass  #34 (line in Coconut source)
             else:  #34 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #34 (line in Coconut source)
@@ -221,9 +219,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #39 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_1(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #39 (line in Coconut source)
-            if _coconut.isinstance(self, AcyclicSCC):  #39 (line in Coconut source)
-                pass  #39 (line in Coconut source)
-            elif _coconut.isinstance(self, CyclicSCC):  #39 (line in Coconut source)
+            if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #39 (line in Coconut source)
                 pass  #39 (line in Coconut source)
             else:  #39 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #39 (line in Coconut source)
@@ -311,9 +307,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #44 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_2(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #44 (line in Coconut source)
-            if _coconut.isinstance(self, AcyclicSCC):  #44 (line in Coconut source)
-                pass  #44 (line in Coconut source)
-            elif _coconut.isinstance(self, CyclicSCC):  #44 (line in Coconut source)
+            if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #44 (line in Coconut source)
                 pass  #44 (line in Coconut source)
             else:  #44 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #44 (line in Coconut source)
@@ -396,7 +390,8 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
 
 
-_coconut_union_SCC.__name__ = _coconut_union_SCC.__qualname__ = _coconut_py_str('SCC')  #24 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #24 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('SCC'))(_coconut_union_SCC)  #24 (line in Coconut source)
 if TYPE_CHECKING:  #30 (line in Coconut source)
     class _coconut_data_fields_AcyclicSCC(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #30 (line in Coconut source)
         __match_args__ = ('vertex',)  #30 (line in Coconut source)
@@ -417,17 +412,19 @@ class AcyclicSCC(_coconut_union_SCC[_coconut_typevar_A_0], _coconut_data_fields_
     def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
     def __eq__(self, other):  #30 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
     def __hash__(self):  #30 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #30 (line in Coconut source)
     if not TYPE_CHECKING:  #30 (line in Coconut source)
+        vertex: _coconut_typevar_A_0  #30 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #30 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #30 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #30 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #30 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #30 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (vertex,) = _coconut.data_field_getters(1)  #30 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #30 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('vertex',))  #30 (line in Coconut source)
 if TYPE_CHECKING:  #31 (line in Coconut source)
     class _coconut_data_fields_CyclicSCC(_coconut.typing.Tuple['T.List[_coconut_typevar_A_0]'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #31 (line in Coconut source)
         __match_args__ = ('vertices',)  #31 (line in Coconut source)
@@ -448,17 +445,19 @@ class CyclicSCC(_coconut_union_SCC[_coconut_typevar_A_0], _coconut_data_fields_C
     def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
     def __eq__(self, other):  #31 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
     def __hash__(self):  #31 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #31 (line in Coconut source)
     if not TYPE_CHECKING:  #31 (line in Coconut source)
+        vertices: T.List[_coconut_typevar_A_0]  #31 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #31 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #31 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #31 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #31 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #31 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (vertices,) = _coconut.data_field_getters(1)  #31 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #31 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('vertices',))  #31 (line in Coconut source)
 
 if TYPE_CHECKING:  #24 (line in Coconut source)
     SCC = _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]]  #24 (line in Coconut source)
@@ -509,9 +508,7 @@ def flattenSCC(scc: SCC[_coconut_typevar_A_1]) -> T.List[_coconut_typevar_A_1]: 
     if _coconut_case_match_check_0 is False:  #54 (line in Coconut source)
         if TYPE_CHECKING:  #54 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #54 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, AcyclicSCC):  #54 (line in Coconut source)
-                _coconut.match_already_handled()  #54 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_0, CyclicSCC):  #54 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, AcyclicSCC) or _coconut.isinstance(_coconut_case_match_to_0, CyclicSCC):  #54 (line in Coconut source)
                 _coconut.match_already_handled()  #54 (line in Coconut source)
             else:  #54 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #54 (line in Coconut source)
@@ -689,14 +686,14 @@ if TYPE_CHECKING:  #171 (line in Coconut source)
         if _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 0:  #171 (line in Coconut source)
             pass  #171 (line in Coconut source)
         elif _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 2:  #171 (line in Coconut source)
+            _coconut.match_unhandled(path)  #171 (line in Coconut source)
             _coconut_exhaustiveness_field_0 = path[0]  #171 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = path[1]  #171 (line in Coconut source)
             if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 3:  #171 (line in Coconut source)
                 pass  #171 (line in Coconut source)
             else:  #171 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #171 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_0, _coconut_exhaustiveness_field_0 if not _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #171 (line in Coconut source)
         else:  #171 (line in Coconut source)
-            _coconut.match_must_be_total(path)  #171 (line in Coconut source)
+            _coconut.match_must_be_total(_coconut.tuple_leftover(path, path if not _coconut.isinstance(path, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #171 (line in Coconut source)
 
 else:  #171 (line in Coconut source)
     @_coconut_tco  #171 (line in Coconut source)
@@ -868,17 +865,17 @@ if TYPE_CHECKING:  #191 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #191 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_4(g: Array[T.List[int]], visited: T.Set[int], roots: T.Iterator[int], tree: Node[int], path: _Path, forest: _Trees) -> None:  #191 (line in Coconut source)
-        if _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 2:  #191 (line in Coconut source)
-            _coconut_exhaustiveness_field_2 = path[0]  #191 (line in Coconut source)
-            _coconut_exhaustiveness_field_3 = path[1]  #191 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_2, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_2) == 3:  #191 (line in Coconut source)
+        if _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 0:  #191 (line in Coconut source)
+            pass  #191 (line in Coconut source)
+        elif _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 2:  #191 (line in Coconut source)
+            _coconut.match_unhandled(path)  #191 (line in Coconut source)
+            _coconut_exhaustiveness_field_1 = path[0]  #191 (line in Coconut source)
+            if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_1) == 3:  #191 (line in Coconut source)
                 pass  #191 (line in Coconut source)
             else:  #191 (line in Coconut source)
-                _coconut.match_must_be_total(_coconut_exhaustiveness_field_2)  #191 (line in Coconut source)
-        elif _coconut.isinstance(path, _coconut.tuple) and _coconut.len(path) == 0:  #191 (line in Coconut source)
-            pass  #191 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut.tuple_leftover(_coconut_exhaustiveness_field_1, _coconut_exhaustiveness_field_1 if not _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #191 (line in Coconut source)
         else:  #191 (line in Coconut source)
-            _coconut.match_must_be_total(path)  #191 (line in Coconut source)
+            _coconut.match_must_be_total(_coconut.tuple_leftover(path, path if not _coconut.isinstance(path, _coconut.tuple) else _coconut.typing.cast(_coconut.typing.NoReturn, None)))  #191 (line in Coconut source)
 
 else:  #191 (line in Coconut source)
     @_coconut_tco  #191 (line in Coconut source)

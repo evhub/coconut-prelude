@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb5f511bc
+# __coconut_hash__ = 0x16687bec
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ is a Day and the DiffTime since its midnight.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -322,17 +322,19 @@ class _DiffTime(_coconut.typing.NamedTuple("_DiffTime", [("picoseconds", 'int')]
     def __rmul__(self, other): return _coconut.NotImplemented  #97 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #97 (line in Coconut source)
     def __eq__(self, other):  #97 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #97 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #97 (line in Coconut source)
     def __hash__(self):  #97 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #97 (line in Coconut source)
     if not TYPE_CHECKING:  #97 (line in Coconut source)
+        picoseconds: int  #97 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #97 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #97 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #97 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #97 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #97 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (picoseconds,) = _coconut.data_field_getters(1)  #97 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #97 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('picoseconds',))  #97 (line in Coconut source)
 
 
 class DiffTime(_PicoSeconds, _DiffTime):  #100 (line in Coconut source)
@@ -353,17 +355,19 @@ class _NominalDiffTime(_coconut.typing.NamedTuple("_NominalDiffTime", [("picosec
     def __rmul__(self, other): return _coconut.NotImplemented  #109 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #109 (line in Coconut source)
     def __eq__(self, other):  #109 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #109 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #109 (line in Coconut source)
     def __hash__(self):  #109 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #109 (line in Coconut source)
     if not TYPE_CHECKING:  #109 (line in Coconut source)
+        picoseconds: int  #109 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #109 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #109 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #109 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #109 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #109 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (picoseconds,) = _coconut.data_field_getters(1)  #109 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #109 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('picoseconds',))  #109 (line in Coconut source)
 
 
 class NominalDiffTime(_PicoSeconds, _NominalDiffTime):  #112 (line in Coconut source)
@@ -448,14 +452,17 @@ class UTCTime(_coconut.typing.NamedTuple("UTCTime", [("utctDay", 'Day'), ("utctD
     def __rmul__(self, other): return _coconut.NotImplemented  #161 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #161 (line in Coconut source)
     def __eq__(self, other):  #161 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #161 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #161 (line in Coconut source)
     def __hash__(self):  #161 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #161 (line in Coconut source)
     if not TYPE_CHECKING:  #161 (line in Coconut source)
+        utctDay: Day  #161 (line in Coconut source)
+        utctDayTime: DiffTime  #161 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #161 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #161 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #161 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #161 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #161 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (utctDay, utctDayTime,) = _coconut.data_field_getters(2)  #161 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #161 (line in Coconut source)
     __record_syntax__ = True  #166 (line in Coconut source)
@@ -466,6 +473,8 @@ class UTCTime(_coconut.typing.NamedTuple("UTCTime", [("utctDay", 'Day'), ("utctD
 
         return showGregorian(self.utctDay) + " " + _show_hms(_coconut_where_h_0, _coconut_where_m_0, DiffTime(_coconut_where_s_0)) + " UTC"  #168 (line in Coconut source)
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('utctDay', 'utctDayTime'))  #166 (line in Coconut source)
 
 if TYPE_CHECKING:  #172 (line in Coconut source)
     def _hms(pico: int) -> (_coconut.typing.Tuple[int, int, int]):  #172 (line in Coconut source)

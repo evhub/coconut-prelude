@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7e31c962
+# __coconut_hash__ = 0xac719962
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../../prelude-source/Control/Monad/Free.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ program only, e.g.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -155,7 +155,8 @@ class _coconut_union_FreeMonad(_coconut.union_base, Monadic[_coconut_typevar_A_0
         return lambda s: ("(" + _coconut_where_inner_0 + ")" if d > 10 else _coconut_where_inner_0) + s  #48 (line in Coconut source)
 
 
-_coconut_union_FreeMonad.__name__ = _coconut_union_FreeMonad.__qualname__ = _coconut_py_str('FreeMonad')  #28 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #28 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('FreeMonad'))(_coconut_union_FreeMonad)  #28 (line in Coconut source)
 if TYPE_CHECKING:  #34 (line in Coconut source)
     class _coconut_data_fields_Pure(_coconut.typing.Tuple['_coconut_typevar_A_0'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #34 (line in Coconut source)
         __match_args__ = ('x',)  #34 (line in Coconut source)
@@ -176,17 +177,19 @@ class Pure(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_
     def __rmul__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #34 (line in Coconut source)
     def __eq__(self, other):  #34 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #34 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #34 (line in Coconut source)
     def __hash__(self):  #34 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #34 (line in Coconut source)
     if not TYPE_CHECKING:  #34 (line in Coconut source)
+        x: _coconut_typevar_A_0  #34 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #34 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #34 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #34 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #34 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #34 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (x,) = _coconut.data_field_getters(1)  #34 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #34 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('x',))  #34 (line in Coconut source)
 if TYPE_CHECKING:  #35 (line in Coconut source)
     class _coconut_data_fields_Free(_coconut.typing.Tuple['T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #35 (line in Coconut source)
         __match_args__ = ('fx',)  #35 (line in Coconut source)
@@ -207,17 +210,19 @@ class Free(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_
     def __rmul__(self, other): return _coconut.NotImplemented  #35 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #35 (line in Coconut source)
     def __eq__(self, other):  #35 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #35 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #35 (line in Coconut source)
     def __hash__(self):  #35 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #35 (line in Coconut source)
     if not TYPE_CHECKING:  #35 (line in Coconut source)
+        fx: T.Any  #35 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #35 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #35 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #35 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #35 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #35 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (fx,) = _coconut.data_field_getters(1)  #35 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #35 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('fx',))  #35 (line in Coconut source)
 if TYPE_CHECKING:  #36 (line in Coconut source)
     class _coconut_data_fields_FreeBind(_coconut.typing.Tuple['T.Any', 'T.Any'], _coconut.data_fields, _coconut.typing.Generic[_coconut_typevar_A_0]):  #36 (line in Coconut source)
         __match_args__ = ('m', 'cont')  #36 (line in Coconut source)
@@ -241,17 +246,20 @@ class FreeBind(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fie
     def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
     def __eq__(self, other):  #36 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
     def __hash__(self):  #36 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #36 (line in Coconut source)
     if not TYPE_CHECKING:  #36 (line in Coconut source)
+        m: T.Any  #36 (line in Coconut source)
+        cont: T.Any  #36 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #36 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #36 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #36 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #36 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #36 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (m, cont,) = _coconut.data_field_getters(2)  #36 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #36 (line in Coconut source)
-
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('m', 'cont'))  #36 (line in Coconut source)
 
 if TYPE_CHECKING:  #28 (line in Coconut source)
     FreeMonad = _coconut.typing.Union[Pure[_coconut_typevar_A_0], Free[_coconut_typevar_A_0], FreeBind[_coconut_typevar_A_0]]  #28 (line in Coconut source)
@@ -291,7 +299,7 @@ class _Conts(_coconut.collections.namedtuple("_Conts", ('conts',))):  #67 (line 
     def __rmul__(self, other): return _coconut.NotImplemented  #67 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #67 (line in Coconut source)
     def __eq__(self, other):  #67 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #67 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #67 (line in Coconut source)
     def __hash__(self):  #67 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #67 (line in Coconut source)
     if not TYPE_CHECKING:  #67 (line in Coconut source)
@@ -299,6 +307,7 @@ class _Conts(_coconut.collections.namedtuple("_Conts", ('conts',))):  #67 (line 
         _replace = _coconut.data_fields_replace  #67 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #67 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #67 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #67 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (conts,) = _coconut.data_field_getters(1)  #67 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #67 (line in Coconut source)
 
@@ -307,6 +316,8 @@ class _Conts(_coconut.collections.namedtuple("_Conts", ('conts',))):  #67 (line 
         return _coconut_tail_call_of(FreeBind)(Pure(x), self)  #74 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #74 (line in Coconut source)
 
 @_coconut_tco  #77 (line in Coconut source)
 def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (line in Coconut source)
@@ -410,11 +421,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #77 (li
         if _coconut_case_match_check_0 is False:  #78 (line in Coconut source)
             if TYPE_CHECKING:  #78 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #78 (line in Coconut source)
-                if _coconut.isinstance(_coconut_case_match_to_0, FreeBind):  #78 (line in Coconut source)
-                    _coconut.match_already_handled()  #78 (line in Coconut source)
-                elif _coconut.isinstance(_coconut_case_match_to_0, Pure):  #78 (line in Coconut source)
-                    _coconut.match_already_handled()  #78 (line in Coconut source)
-                elif _coconut.isinstance(_coconut_case_match_to_0, Free):  #78 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_0, FreeBind) or _coconut.isinstance(_coconut_case_match_to_0, Pure) or _coconut.isinstance(_coconut_case_match_to_0, Free):  #78 (line in Coconut source)
                     _coconut.match_already_handled()  #78 (line in Coconut source)
                 else:  #78 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_0)  #78 (line in Coconut source)

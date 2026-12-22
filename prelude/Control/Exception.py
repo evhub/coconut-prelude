@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96c4b37e
+# __coconut_hash__ = 0xf0d90da0
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Control/Exception.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ Exception doesn't catch them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -403,16 +403,19 @@ class Handler(_coconut_data_fields_Handler[_coconut_typevar_A_2], _coconut.typin
     def __rmul__(self, other): return _coconut.NotImplemented  #151 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #151 (line in Coconut source)
     def __eq__(self, other):  #151 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #151 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #151 (line in Coconut source)
     def __hash__(self):  #151 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #151 (line in Coconut source)
     if not TYPE_CHECKING:  #151 (line in Coconut source)
+        handler: _coconut.typing.Callable[[T.Any], IO[_coconut_typevar_A_2]]  #151 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #151 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #151 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #151 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #151 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #151 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (handler,) = _coconut.data_field_getters(1)  #151 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #151 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('handler',))  #151 (line in Coconut source)
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #159 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #159 (line in Coconut source)
@@ -637,7 +640,7 @@ class _coconut_union_MaskingState(_coconut.union_base):  #280 (line in Coconut s
         __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_MaskingState]]'  #280 (line in Coconut source)
     else:  #280 (line in Coconut source)
         _coconut_union_variants = ('Unmasked', 'MaskedInterruptible', 'MaskedUninterruptible')  #280 (line in Coconut source)
-_coconut_union_MaskingState.__name__ = _coconut_union_MaskingState.__qualname__ = _coconut_py_str('MaskingState')  #280 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('MaskingState'))(_coconut_union_MaskingState)  #280 (line in Coconut source)
 class Unmasked(_coconut_union_MaskingState, _coconut.collections.namedtuple("Unmasked", ()), _coconut.union_variant):  #284 (line in Coconut source)
     __slots__ = ()  #284 (line in Coconut source)
     _coconut_is_data = True  #284 (line in Coconut source)
@@ -647,7 +650,7 @@ class Unmasked(_coconut_union_MaskingState, _coconut.collections.namedtuple("Unm
     def __rmul__(self, other): return _coconut.NotImplemented  #284 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #284 (line in Coconut source)
     def __eq__(self, other):  #284 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #284 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #284 (line in Coconut source)
     def __hash__(self):  #284 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #284 (line in Coconut source)
     if not TYPE_CHECKING:  #284 (line in Coconut source)
@@ -655,6 +658,7 @@ class Unmasked(_coconut_union_MaskingState, _coconut.collections.namedtuple("Unm
         _replace = _coconut.data_fields_replace  #284 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #284 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #284 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #284 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #284 (line in Coconut source)
 
 class MaskedInterruptible(_coconut_union_MaskingState, _coconut.collections.namedtuple("MaskedInterruptible", ()), _coconut.union_variant):  #285 (line in Coconut source)
@@ -666,7 +670,7 @@ class MaskedInterruptible(_coconut_union_MaskingState, _coconut.collections.name
     def __rmul__(self, other): return _coconut.NotImplemented  #285 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #285 (line in Coconut source)
     def __eq__(self, other):  #285 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #285 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #285 (line in Coconut source)
     def __hash__(self):  #285 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #285 (line in Coconut source)
     if not TYPE_CHECKING:  #285 (line in Coconut source)
@@ -674,6 +678,7 @@ class MaskedInterruptible(_coconut_union_MaskingState, _coconut.collections.name
         _replace = _coconut.data_fields_replace  #285 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #285 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #285 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #285 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #285 (line in Coconut source)
 
 class MaskedUninterruptible(_coconut_union_MaskingState, _coconut.collections.namedtuple("MaskedUninterruptible", ()), _coconut.union_variant):  #286 (line in Coconut source)
@@ -685,7 +690,7 @@ class MaskedUninterruptible(_coconut_union_MaskingState, _coconut.collections.na
     def __rmul__(self, other): return _coconut.NotImplemented  #286 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #286 (line in Coconut source)
     def __eq__(self, other):  #286 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #286 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #286 (line in Coconut source)
     def __hash__(self):  #286 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #286 (line in Coconut source)
     if not TYPE_CHECKING:  #286 (line in Coconut source)
@@ -693,6 +698,7 @@ class MaskedUninterruptible(_coconut_union_MaskingState, _coconut.collections.na
         _replace = _coconut.data_fields_replace  #286 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #286 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #286 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #286 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #286 (line in Coconut source)
 
 

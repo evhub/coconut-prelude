@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b533ddc
+# __coconut_hash__ = 0x2c4f0a37
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/tests/test_parsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -182,9 +182,7 @@ def ok(p: T.Any, s: str) -> T.Any:  #55 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #56 (line in Coconut source)
         if TYPE_CHECKING:  #56 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #56 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Right):  #56 (line in Coconut source)
-                _coconut.match_already_handled()  #56 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_0, Left):  #56 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Right) or _coconut.isinstance(_coconut_case_match_to_0, Left):  #56 (line in Coconut source)
                 _coconut.match_already_handled()  #56 (line in Coconut source)
             else:  #56 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #56 (line in Coconut source)
@@ -231,9 +229,7 @@ def err(p: T.Any, s: str, name: str="") -> str:  #64 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #65 (line in Coconut source)
         if TYPE_CHECKING:  #65 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #65 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Left):  #65 (line in Coconut source)
-                _coconut.match_already_handled()  #65 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_1, Right):  #65 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, Left) or _coconut.isinstance(_coconut_case_match_to_1, Right):  #65 (line in Coconut source)
                 _coconut.match_already_handled()  #65 (line in Coconut source)
             else:  #65 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_1)  #65 (line in Coconut source)

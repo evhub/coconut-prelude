@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x40b3fd14
+# __coconut_hash__ = 0x82638735
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/Data/Typeable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ type is an argument: cast(int, x) rather than cast x :: Maybe Int.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -129,14 +129,17 @@ class TyCon(_coconut.typing.NamedTuple("TyCon", [("tyConName", 'str'), ("tyConMo
     def __rmul__(self, other): return _coconut.NotImplemented  #28 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #28 (line in Coconut source)
     def __eq__(self, other):  #28 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #28 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #28 (line in Coconut source)
     def __hash__(self):  #28 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #28 (line in Coconut source)
     if not TYPE_CHECKING:  #28 (line in Coconut source)
+        tyConName: str  #28 (line in Coconut source)
+        tyConModule: str  #28 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #28 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #28 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #28 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #28 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #28 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (tyConName, tyConModule,) = _coconut.data_field_getters(2)  #28 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #28 (line in Coconut source)
 
@@ -144,6 +147,8 @@ class TyCon(_coconut.typing.NamedTuple("TyCon", [("tyConName", 'str'), ("tyConMo
         return self.tyConName  #34 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tyConName', 'tyConModule'))  #34 (line in Coconut source)
 
 class TypeRep(_coconut.typing.NamedTuple("TypeRep", [("tycon", 'T.Any'), ("args", 'T.Tuple[TypeRep, ...]')])):  #37 (line in Coconut source)
     """
@@ -160,20 +165,24 @@ class TypeRep(_coconut.typing.NamedTuple("TypeRep", [("tycon", 'T.Any'), ("args"
     def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
     def __eq__(self, other):  #37 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
     def __hash__(self):  #37 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
+        tycon: T.Any  #37 (line in Coconut source)
+        args: T.Tuple[TypeRep, ...]  #37 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #37 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #37 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #37 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #37 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #37 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (tycon, args,) = _coconut.data_field_getters(2)  #37 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #37 (line in Coconut source)
     def __new__(cls, tycon: T.Any, args: T.Tuple[TypeRep, ...]=()):  #37 (line in Coconut source)
         return _coconut.tuple.__new__(cls, (tycon, args))  #37 (line in Coconut source)
     if not TYPE_CHECKING:  #37 (line in Coconut source)
         _coconut_data_defaults = {1: __new__.__defaults__[0]}  #37 (line in Coconut source)
+        _field_defaults = {"args": __new__.__defaults__[0]}  #37 (line in Coconut source)
 
     @_coconut_tco  #44 (line in Coconut source)
     def __show__(self) -> str:  #44 (line in Coconut source)
@@ -186,6 +195,8 @@ class TypeRep(_coconut.typing.NamedTuple("TypeRep", [("tycon", 'T.Any'), ("args"
 
 
 #: the Haskell names of Python's built-in types
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tycon', 'args'))  #46 (line in Coconut source)
 
 _names: T.Dict[T.Any, str] = {bool: "Bool", int: "Integer", float: "Double", complex: "Complex Double", str: "[Char]", bytes: "ByteString", type(None): "()", _Fraction: "Rational", T.Any: "Any"}  #50 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #50 (line in Coconut source)
@@ -215,13 +226,7 @@ if TYPE_CHECKING:  #75 (line in Coconut source)
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #75 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(d: int, rep: TypeRep) -> None:  #75 (line in Coconut source)
         if _coconut.isinstance(rep, TypeRep):  #75 (line in Coconut source)
-            _coconut_exhaustiveness_field_0 = rep[0]  #75 (line in Coconut source)
-            _coconut_exhaustiveness_field_1 = rep[1]  #75 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_1, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_1) == 0:  #75 (line in Coconut source)
-                pass  #75 (line in Coconut source)
-            else:  #75 (line in Coconut source)
-                _coconut.match_unhandled(_coconut_exhaustiveness_field_1)  #75 (line in Coconut source)
-                pass  #75 (line in Coconut source)
+            pass  #75 (line in Coconut source)
         else:  #75 (line in Coconut source)
             _coconut.match_must_be_total(rep)  #75 (line in Coconut source)
 
@@ -1063,7 +1068,7 @@ class Refl(_coconut.collections.namedtuple("Refl", ())):  #200 (line in Coconut 
     def __rmul__(self, other): return _coconut.NotImplemented  #200 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #200 (line in Coconut source)
     def __eq__(self, other):  #200 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #200 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #200 (line in Coconut source)
     def __hash__(self):  #200 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #200 (line in Coconut source)
     if not TYPE_CHECKING:  #200 (line in Coconut source)
@@ -1071,6 +1076,7 @@ class Refl(_coconut.collections.namedtuple("Refl", ())):  #200 (line in Coconut 
         _replace = _coconut.data_fields_replace  #200 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #200 (line in Coconut source)
         __repr__ = _coconut.data_fields_repr  #200 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #200 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #200 (line in Coconut source)
 
 @_coconut_tco  #207 (line in Coconut source)

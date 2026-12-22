@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1a89ac36
+# __coconut_hash__ = 0x1da2d3d4
 
-# Compiled with Coconut version 3.4.0-post_dev8
+# Compiled with Coconut version 3.4.0-post_dev10
 # This file was compiled from ../../prelude-source/base/classes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -44,7 +44,7 @@ Just(1) `bind` (x => pure(x + 1)) == Just(2).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev8', '39', True)
+_coconut_header_info = ('3.4.0-post_dev10', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1044,13 +1044,14 @@ class Pure(_coconut.collections.namedtuple("Pure", ('val',)), Polymorphic):  #18
     def __rmul__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #186 (line in Coconut source)
     def __eq__(self, other):  #186 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #186 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #186 (line in Coconut source)
     def __hash__(self):  #186 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #186 (line in Coconut source)
     if not TYPE_CHECKING:  #186 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #186 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #186 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #186 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #186 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (val,) = _coconut.data_field_getters(1)  #186 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #186 (line in Coconut source)
 
@@ -1079,6 +1080,8 @@ class Pure(_coconut.collections.namedtuple("Pure", ('val',)), Polymorphic):  #18
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #206 (line in Coconut source)
+
 class Fail(_coconut.collections.namedtuple("Fail", ('msg',)), Polymorphic):  #209 (line in Coconut source)
     """
     fail(msg) before it knows what MonadFail it's in;
@@ -1093,13 +1096,14 @@ class Fail(_coconut.collections.namedtuple("Fail", ('msg',)), Polymorphic):  #20
     def __rmul__(self, other): return _coconut.NotImplemented  #209 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #209 (line in Coconut source)
     def __eq__(self, other):  #209 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #209 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #209 (line in Coconut source)
     def __hash__(self):  #209 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #209 (line in Coconut source)
     if not TYPE_CHECKING:  #209 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #209 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #209 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #209 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #209 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (msg,) = _coconut.data_field_getters(1)  #209 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #209 (line in Coconut source)
 
@@ -1129,6 +1133,8 @@ class Fail(_coconut.collections.namedtuple("Fail", ('msg',)), Polymorphic):  #20
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #227 (line in Coconut source)
+
 class Deferred(_coconut.collections.namedtuple("Deferred", ('inner', 'op')), Polymorphic):  #230 (line in Coconut source)
     """
     The result of fmap or bind on a placeholder that can't be applied until
@@ -1144,13 +1150,14 @@ class Deferred(_coconut.collections.namedtuple("Deferred", ('inner', 'op')), Pol
     def __rmul__(self, other): return _coconut.NotImplemented  #230 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #230 (line in Coconut source)
     def __eq__(self, other):  #230 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #230 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #230 (line in Coconut source)
     def __hash__(self):  #230 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #230 (line in Coconut source)
     if not TYPE_CHECKING:  #230 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #230 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #230 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #230 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #230 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (inner, op,) = _coconut.data_field_getters(2)  #230 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #230 (line in Coconut source)
 
@@ -1174,6 +1181,8 @@ class Deferred(_coconut.collections.namedtuple("Deferred", ('inner', 'op')), Pol
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #246 (line in Coconut source)
+
 class Lift(_coconut.collections.namedtuple("Lift", ('m',)), Polymorphic):  #249 (line in Coconut source)
     """
     lift(m) before it knows what monad transformer it's lifting into;
@@ -1188,13 +1197,14 @@ class Lift(_coconut.collections.namedtuple("Lift", ('m',)), Polymorphic):  #249 
     def __rmul__(self, other): return _coconut.NotImplemented  #249 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #249 (line in Coconut source)
     def __eq__(self, other):  #249 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #249 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #249 (line in Coconut source)
     def __hash__(self):  #249 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #249 (line in Coconut source)
     if not TYPE_CHECKING:  #249 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #249 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #249 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #249 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #249 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (m,) = _coconut.data_field_getters(1)  #249 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #249 (line in Coconut source)
 
@@ -1220,6 +1230,8 @@ class Lift(_coconut.collections.namedtuple("Lift", ('m',)), Polymorphic):  #249 
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #264 (line in Coconut source)
+
 class LiftIO(_coconut.collections.namedtuple("LiftIO", ('io',)), Polymorphic):  #267 (line in Coconut source)
     """
     liftIO(io) before it knows what monad it's lifting into;
@@ -1234,13 +1246,14 @@ class LiftIO(_coconut.collections.namedtuple("LiftIO", ('io',)), Polymorphic):  
     def __rmul__(self, other): return _coconut.NotImplemented  #267 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #267 (line in Coconut source)
     def __eq__(self, other):  #267 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #267 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #267 (line in Coconut source)
     def __hash__(self):  #267 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #267 (line in Coconut source)
     if not TYPE_CHECKING:  #267 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #267 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #267 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #267 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #267 (line in Coconut source)
         if _coconut.namedtuple_fields_use_overrides: (io,) = _coconut.data_field_getters(1)  #267 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #267 (line in Coconut source)
 
@@ -1265,6 +1278,8 @@ class LiftIO(_coconut.collections.namedtuple("LiftIO", ('io',)), Polymorphic):  
         return "liftIO(" + repr(self.io) + ")"  #282 (line in Coconut source)
 
 
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #282 (line in Coconut source)
 
 @_coconut_tco  #285 (line in Coconut source)
 def lift(m: T.Any) -> T.Any:  #285 (line in Coconut source)
@@ -1305,13 +1320,14 @@ class Mempty(_coconut.collections.namedtuple("Mempty", ()), Polymorphic):  #302 
     def __rmul__(self, other): return _coconut.NotImplemented  #302 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #302 (line in Coconut source)
     def __eq__(self, other):  #302 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #302 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #302 (line in Coconut source)
     def __hash__(self):  #302 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #302 (line in Coconut source)
     if not TYPE_CHECKING:  #302 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #302 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #302 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #302 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #302 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #302 (line in Coconut source)
 
     @_coconut_tco  #308 (line in Coconut source)
@@ -1328,6 +1344,8 @@ class Mempty(_coconut.collections.namedtuple("Mempty", ()), Polymorphic):  #302 
 
 
 
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #313 (line in Coconut source)
+
 class Empty(_coconut.collections.namedtuple("Empty", ()), Polymorphic):  #316 (line in Coconut source)
     """
     empty before it knows what Alternative it's in;
@@ -1342,13 +1360,14 @@ class Empty(_coconut.collections.namedtuple("Empty", ()), Polymorphic):  #316 (l
     def __rmul__(self, other): return _coconut.NotImplemented  #316 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #316 (line in Coconut source)
     def __eq__(self, other):  #316 (line in Coconut source)
-        return self.__class__ is other.__class__ and _coconut.tuple.__eq__(self, other)  #316 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #316 (line in Coconut source)
     def __hash__(self):  #316 (line in Coconut source)
         return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #316 (line in Coconut source)
     if not TYPE_CHECKING:  #316 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #316 (line in Coconut source)
         _replace = _coconut.data_fields_replace  #316 (line in Coconut source)
         _asdict = _coconut.data_fields_asdict  #316 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #316 (line in Coconut source)
         __reduce__ = _coconut_data_reduce  #316 (line in Coconut source)
 
     @_coconut_tco  #322 (line in Coconut source)
@@ -1373,6 +1392,8 @@ class Empty(_coconut.collections.namedtuple("Empty", ()), Polymorphic):  #316 (l
 
 
 #: mempty :: Monoid a => a
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #331 (line in Coconut source)
 
 mempty: T.Any = Mempty()  #335 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #335 (line in Coconut source)
