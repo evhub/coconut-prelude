@@ -154,6 +154,23 @@ def wfix(w: T.Any) -> T.Any =
     extract(w)(extend(wfix, w))
 
 
+def kfix(w: T.Any) -> T.Any =
+    """
+    kfix :: ComonadApply w => w (w a -> a) -> w a
+    -- wfix at every position: the whole spreadsheet
+    """
+    extend(wfix, w)
+
+
+def cfix(func: T.Any -> T.Any, like: T.Any) -> T.Any =
+    """
+    cfix :: Comonad w => (w a -> a) -> w a
+    -- kfix, with the same function at every position of a w that's like
+    --  another one
+    """
+    kfix(fmap(const(func), like))
+
+
 # Cokleisli arrows:
 
 
@@ -223,6 +240,8 @@ __all__ = [
     "liftW2",
     "liftW3",
     "wfix",
+    "kfix",
+    "cfix",
     "Cokleisli",
     "runCokleisli",
     (<@>).__name__,

@@ -1,0 +1,117 @@
+"""
+Data.Machine.Source: machines that never ask for an input.
+"""
+
+import typing as T
+
+from prelude.base.enum import enumFromTo
+from prelude.base.foldable import toList
+from prelude.base.types import Maybe, maybe
+from prelude.Data.Machine.Is import Is
+from prelude.Data.Machine.Process import _giving, feedTo, taking
+from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, stopped
+
+#: type Source b = forall k. Machine k b
+type Source[B] = MachineT[T.Any, B]
+#: type SourceT m b = forall k. MachineT m k b
+type SourceT[B] = MachineT[T.Any, B]
+
+
+def source[A](xs: A$[]) -> MachineT[T.Any, A] =
+    """
+    source :: Foldable f => f b -> Source b
+    -- gives everything in a container, or in any iterable, which can be infinite
+    """
+    _giving(toList(xs), stopped)
+
+
+def repeated[A](x: A) -> MachineT[T.Any, A] =
+    """
+    repeated :: o -> Source o
+    -- gives x again and again
+    """
+    Yield(x, Later(() => repeated(x)))
+
+
+def cycled[A](xs: A$[]) -> MachineT[T.Any, A] =
+    """
+    cycled :: Foldable f => f b -> Source b
+    """
+    source(cycle(list(toList(xs))))
+
+
+def cap[A, B](p: MachineT[Is[A], B], s: MachineT[T.Any, A]) -> MachineT[T.Any, B] =
+    """
+    cap :: Process a b -> Source a -> Source b
+    -- a source from a process and what to give it
+    """
+    feedTo(s, p)
+
+
+def plug(m: MachineT[T.Any, T.Any]) -> MachineT[T.Any, T.Any]:
+    """
+    plug :: Monad m => MachineT m k o -> SourceT m o
+    -- a machine that doesn't get any input
+    """
+    match m:
+        case Yield(x, rest):
+            return Yield(x, Later(() => plug(rest)))
+        case Await(_, _, otherwise):
+            return plug(otherwise)
+        case Later(get):
+            return Later(() => plug(get()))
+        case Acting(action):
+            return acting(action, plug)
+        case _:
+            return stopped
+
+
+def iterated[A](func: A -> A, x: A) -> MachineT[T.Any, A] =
+    """
+    iterated :: (a -> a) -> a -> Source a
+    """
+    Yield(x, Later(() => iterated(func, func(x))))
+
+
+def replicated[A](n: int, x: A) -> MachineT[T.Any, A] =
+    """
+    replicated :: Int -> a -> Source a
+    """
+    feedTo(repeated(x), taking(n))
+
+
+def enumerateFromTo[A](start: A, end: A) -> MachineT[T.Any, A] =
+    """
+    enumerateFromTo :: Enum a => a -> a -> Source a
+    """
+    source(enumFromTo(start, end))
+
+
+def \unfold[A, R](func: R -> Maybe[(A; R)], seed: R) -> MachineT[T.Any, A] =
+    """
+    unfold :: (r -> Maybe (a, r)) -> r -> Source a
+    """
+    Later(() => maybe(stopped, (def ((x, after)) => Yield(x, \unfold(func, after))), func(seed)))
+
+
+def unfoldT(func: T.Any -> T.Any, seed: T.Any) -> MachineT[T.Any, T.Any] =
+    """
+    unfoldT :: Monad m => (r -> m (Maybe (a, r))) -> r -> SourceT m a
+    """
+    Later(() => acting(func(seed), maybe$(stopped, (def ((x, after)) => Yield(x, unfoldT(func, after))))))
+
+
+__all__ = [
+    "source",
+    "repeated",
+    "cycled",
+    "cap",
+    "plug",
+    "iterated",
+    "replicated",
+    "enumerateFromTo",
+    "unfold",
+    "unfoldT",
+    "Source",
+    "SourceT",
+]

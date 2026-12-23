@@ -1,0 +1,23 @@
+"""
+Data.Bifunctor.Apply (the semigroupoids package): Data.Biapplicative's functions
+that don't need a bipure.
+"""
+
+from prelude.Data.Biapplicative import biap, biapLeft, biapRight, biliftA2, biliftA3
+
+#: (<<.>>) :: Biapply p => p (a -> b) (c -> d) -> p a c -> p b d
+biap1 = biap
+#: (.>>) :: Biapply p => p a b -> p c d -> p c d
+biap1Right = biapRight
+#: (<<.) :: Biapply p => p a b -> p c d -> p a b
+biap1Left = biapLeft
+#: bilift2 :: Biapply w => (a -> b -> c) -> (d -> e -> f) -> w a d -> w b e -> w c f
+bilift2 = biliftA2
+#: bilift3 :: Biapply w => (a -> b -> c -> d) -> (e -> f -> g -> h) -> w a e -> w b f -> w c g -> w d h
+bilift3 = biliftA3
+
+operator <<.>>
+(<<.>>) = biap
+
+
+__all__ = ["biap1", "biap1Right", "biap1Left", "bilift2", "bilift3", (<<.>>).__name__]

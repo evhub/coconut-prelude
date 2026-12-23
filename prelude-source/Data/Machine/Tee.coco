@@ -1,0 +1,162 @@
+"""
+Data.Machine.Tee: machines with two inputs.
+
+    run(capT(source("ab"), source([1, 2, 3]), zipping)) == [("a", 1), ("b", 2)]
+
+A Tee chooses which input to wait for (in a plan, with awaits(L) or awaits(R)).
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.types import Unit
+from prelude.Data.Machine.Is import Is, Refl
+from prelude.Data.Machine.Plan import PlanT, awaits, repeatedly, yield_
+from prelude.Data.Machine.Process import echo
+from prelude.Data.Machine.Source import plug
+from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, fit, force, stopped
+
+
+union T_[A, B]:
+    """
+    data T a b c where
+        L :: T a b a
+        R :: T a b b
+    -- what a Tee asks for: the next of its left or its right inputs
+    """
+    data Left_()
+    data Right_()
+
+
+#: L :: T a b a
+L: T_[T.Any, T.Any] = Left_()
+#: R :: T a b b
+R: T_[T.Any, T.Any] = Right_()
+
+#: type Tee a b c = Machine (T a b) c
+type Tee[A, B, C] = MachineT[T_[A, B], C]
+#: type TeeT m a b c = MachineT m (T a b) c
+type TeeT[A, B, C] = MachineT[T_[A, B], C]
+type _M = MachineT[T.Any, T.Any]
+
+
+def \tee(ma: _M, mb: _M, m: _M) -> _M =
+    """
+    tee :: Monad m => ProcessT m a a' -> ProcessT m b b' -> TeeT m a' b' c -> TeeT m a b c
+    -- does something to each of a Tee's inputs
+    """
+    _joined(ma, mb, m, True)
+
+
+def teeT(m: _M, ma: _M, mb: _M) -> _M =
+    """
+    teeT :: Monad m => TeeT m a b c -> MachineT m k a -> MachineT m k b -> MachineT m k c
+    -- a machine from a Tee and two others that ask for the same sort of thing
+    """
+    _joined(ma, mb, m, False)
+
+
+def _joined(ma: _M, mb: _M, m: _M, sides: bool) -> _M:
+    """A Tee's machine, that asks for what its inputs do, or if sides, for its own inputs."""
+    match force(m):
+        case Yield(x, rest):
+            return Yield(x, Later(() => _joined(ma, mb, rest, sides)))
+        case Acting(action):
+            return acting(action, _joined$(ma, mb, ?, sides))
+        case Await(func, side, otherwise) as waiting:
+            on_left = side == L
+            again = (new => _joined(new, mb, waiting, sides)) if on_left else (new => _joined(ma, new, waiting, sides))
+            match force(ma if on_left else mb):
+                case Yield(y, more):
+                    return _joined(more if on_left else ma, mb if on_left else more, func(y), sides)
+                case Await(use, request, or_else):
+                    return Await(x => again(use(x)), side if sides else request, Later(() => again(or_else)))
+                case Acting(input_action):
+                    return acting(input_action, again)
+                case _:
+                    return _joined(stopped if on_left else ma, mb if on_left else stopped, otherwise, sides)
+        case _:
+            return stopped
+
+
+def addL(p: _M, m: _M) -> _M =
+    """
+    addL :: Monad m => ProcessT m a b -> TeeT m b c d -> TeeT m a c d
+    """
+    \tee(p, echo, m)
+
+
+def addR(p: _M, m: _M) -> _M =
+    """
+    addR :: Monad m => ProcessT m b c -> TeeT m a c d -> TeeT m a b d
+    """
+    \tee(echo, p, m)
+
+
+def capL[A, B, C](s: MachineT[T.Any, A], m: MachineT[T_[A, B], C]) -> MachineT[Is[B], C] =
+    """
+    capL :: Monad m => SourceT m a -> TeeT m a b c -> ProcessT m b c
+    -- a process, from a Tee whose left inputs come from a source
+    """
+    fit(const(Refl), addL(s, m))
+
+
+def capR[A, B, C](s: MachineT[T.Any, B], m: MachineT[T_[A, B], C]) -> MachineT[Is[A], C] =
+    """
+    capR :: Monad m => SourceT m b -> TeeT m a b c -> ProcessT m a c
+    """
+    fit(const(Refl), addR(s, m))
+
+
+def capT[A, B, C](
+    left: MachineT[T.Any, A], right: MachineT[T.Any, B], m: MachineT[T_[A, B], C]
+) -> MachineT[T.Any, C] =
+    """
+    capT :: Monad m => SourceT m a -> SourceT m b -> TeeT m a b c -> SourceT m c
+    """
+    plug(\tee(left, right, m))
+
+
+def zipWithT[A, B, C](func: (A, B) -> C) -> PlanT[T_[A, B], C, Unit] =
+    """
+    zipWithT :: (a -> b -> c) -> PlanT (T a b) c m ()
+    -- the plan to do func once
+    """
+    go() where:
+        @do
+        async def go() -> PlanT[T_[A, B], C, Unit]:
+            x = await awaits(L)
+            y = await awaits(R)
+            return yield_(func(x, y))
+
+
+def zipWith[A, B, C](func: (A, B) -> C) -> MachineT[T_[A, B], C] =
+    """
+    zipWith :: (a -> b -> c) -> Tee a b c
+    """
+    repeatedly(zipWithT(func))
+
+
+#: zipping :: Tee a b (a, b)
+zipping: MachineT[T_[T.Any, T.Any], (T.Any; T.Any)] = zipWith((x, y) => (x, y))
+
+
+__all__ = [
+    "T_",
+    "L",
+    "R",
+    "tee",
+    "teeT",
+    "addL",
+    "addR",
+    "capL",
+    "capR",
+    "capT",
+    "zipWithT",
+    "zipWith",
+    "zipping",
+    "Tee",
+    "TeeT",
+    "Left_",
+    "Right_",
+]

@@ -1,0 +1,150 @@
+"""
+What deriving Functor, Foldable, and Traversable (see util.deriving) work from:
+where in each field of a data type the elements are, which is wherever its
+annotation has the type's last parameter.
+
+    data Rose[A](value: A, below: Rose[A][])    # a value, and more inside below
+    data Reader[R, A](run: R -> A)              # what run gives
+    data Labelled[A](label: str, pair: (A; A))  # both parts of pair
+"""
+
+import collections.abc as _abc
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.foldable import sequenceA, toList, traverse
+from prelude.util import type_parts, unalias
+
+
+union Shape:
+    """Where the elements are in a value."""
+    data Constant()
+    data Element()
+    data Result(arity: int?, shape: Shape)  # what a function of so many arguments gives (None if it could be any)
+    data Inside(shape: Shape)  # in each of the elements of another structure
+    data Parts(shapes: T.Tuple[Shape, ...])  # in the parts of a tuple
+    data Perhaps(shape: Shape)  # in something that could be None
+
+
+case def _mentions:
+    """Whether a type (or any in a list of them) has a type parameter in it."""
+    type(tp: T.Any, param: T.Any) -> bool
+    case(tps `isinstance` (list, tuple), param) = any(_mentions(tp, param) for tp in tps)
+    case(tp, param) = tp is param or param in getattr(tp, "__parameters__", ())
+
+
+def shape_of(tp: T.Any, param: T.Any) -> Shape =
+    """Where the values of type param are in a value of type tp."""
+    _shape_of(unalias(tp), *type_parts(tp), param)
+
+
+case def _shape_of:
+    type(tp: T.Any, origin: T.Any, args: T.Tuple[T.Any, ...], param: T.Any) -> Shape
+    case(tp, _, _, param if tp is param) = Element()
+    case(tp, _, _, param if not _mentions(tp, param)) = Constant()
+    case(_, origin, (takes, gives), param if origin is _abc.Callable and not _mentions(takes, param)) =
+        Result(len(takes) if takes `isinstance` list else None, shape_of(gives, param))
+    case(_, origin, (each, end), param if origin is tuple and end is ...) = Inside(shape_of(each, param))
+    case(_, origin, parts, param if origin is tuple) = Parts(tuple(shape_of(part, param) for part in parts))
+    case(_, origin, (some, none), param if origin is T.Union and none is type(None)) = Perhaps(shape_of(some, param))
+    case(
+        _, origin, (*others, last), param if origin not in (_abc.Callable, T.Union) and not _mentions(others, param)
+    ) =
+        Inside(shape_of(last, param))
+    case(tp, _, _, param):
+        raise TypeError(f"can't derive anything for {tp}, where {param} isn't just in the last place")
+
+
+def shapes_of(con: T.Any) -> T.Tuple[Shape, ...]:
+    """Where the elements are in each field of a constructor."""
+    owner = getattr(con, "__union__", None) ?? con
+    params = getattr(owner, "__parameters__", ())
+    if not params:
+        raise TypeError(f"{owner.__name__} needs a type parameter, for its elements ({owner.__name__}[A])")
+    hints = T.get_type_hints(con) if con `hasattr` "__annotations__" else {}
+    return tuple(shape_of(hints.get(name, T.Any), params[-1]) for name in con._fields)
+
+
+case def map_in:
+    """A value with a function done to each of its elements."""
+    type(shape: Shape, func: T.Any -> T.Any, x: T.Any) -> T.Any
+    case(Constant(), _, x) = x
+    case(Element(), func, x) = func(x)
+    case(Result(_, shape), func, f) = f ..> map_in$(shape, func)
+    case(Inside(Element()), func, xs) = \fmap(func, xs)
+    case(Inside(shape), func, xs) = \fmap(map_in$(shape, func), xs)
+    case(Parts(shapes), func, xs) = tuple(map_in(shape, func, x) for shape, x in zip(shapes, xs))
+    case(Perhaps(_), _, None) = None
+    case(Perhaps(shape), func, x) = map_in(shape, func, x)
+
+
+case def elements_in:
+    """The elements of a value, in order."""
+    type(shape: Shape, x: T.Any) -> T.Any$[]
+    case(Constant() or Result(_, _), _) = ()
+    case(Element(), x) = (x,)
+    case(Inside(Element()), xs) = toList(xs)
+    case(Inside(shape), xs) = map(elements_in$(shape), toList(xs)) |> flatten
+    case(Parts(shapes), xs) = map(elements_in, shapes, xs) |> flatten
+    case(Perhaps(_), None) = ()
+    case(Perhaps(shape), x) = elements_in(shape, x)
+
+
+case def traverse_in:
+    """The action that does a function's for each of a value's elements, and results in the value with their results."""
+    type(shape: Shape, func: T.Any -> T.Any, x: T.Any) -> T.Any
+    case(Constant() or Result(_, _), _, x) = pure(x)
+    case(Element(), func, x) = func(x)
+    case(Inside(Element()), func, xs) = traverse(func, xs)
+    case(Inside(shape), func, xs) = traverse(traverse_in$(shape, func), xs)
+    case(Parts(shapes), func, xs) = traverse_fields(shapes, func, xs)
+    case(Perhaps(_), _, None) = pure(None)
+    case(Perhaps(shape), func, x) = traverse_in(shape, func, x)
+
+
+def traverse_fields(shapes: T.Tuple[Shape, ...], func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any:
+    """traverse_in for several values, whose action results in a tuple of them."""
+    fields = tuple(xs)
+    places = [i for i, shape in enumerate(shapes) if not shape `isinstance` Constant]
+    actions = [traverse_in(shapes[i], func, fields[i]) for i in places]
+
+    def filled(results: T.Any$[]) -> T.Tuple[T.Any, ...] =
+        tuple(new.get(i, x) for i, x in enumerate(fields)) where:
+            new = dict(zip(places, results))
+
+    return \fmap(filled, sequenceA(actions)) if places else pure(fields)
+
+
+def derived(name: str, shapes: () -> T.Tuple[Shape, ...]) -> (...) -> T.Any =
+    """The method of a constructor that deriving gives it for the type class called name."""
+    methods[name] where:
+        methods: T.Dict[str, (...) -> T.Any] = {
+            "Functor": (self, func) => type(self)(
+                *map((shape, x) => map_in(shape, func, x), shapes(), _fields_of(self))
+            ),
+            "Foldable": self => map(elements_in, shapes(), _fields_of(self)) |> flatten |> iter,
+            "Traversable": (self, func) => \fmap(
+                (xs => type(self)(*xs)), traverse_fields(shapes(), func, _fields_of(self))
+            ),
+        }
+
+
+def _fields_of(x: T.Any) -> T.Tuple[T.Any, ...] = tuple(tuple.__iter__(x))
+
+
+__all__ = [
+    "Shape",
+    "Constant",
+    "Element",
+    "Result",
+    "Inside",
+    "Parts",
+    "Perhaps",
+    "shape_of",
+    "shapes_of",
+    "map_in",
+    "elements_in",
+    "traverse_in",
+    "traverse_fields",
+    "derived",
+]

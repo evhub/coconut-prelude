@@ -1,0 +1,485 @@
+"""Data.Machine."""
+
+import typing as T
+
+import prelude.Data.Machine.Group.General as General
+import prelude.Data.Machine.MooreT as MooreT
+import prelude.Data.Machine.Pipe as Pipe
+from prelude import IO, Just, Left, Right, \fmap, alt, ap, bind, even, mappend, nothing, pure, unIO
+from prelude.base.do_notation import do
+from prelude.base.types import Unit
+from prelude.Control.Arrow import Kleisli, first, left
+from prelude.Control.Category import andThen
+from prelude.Control.Comonad import extend, extract
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Control.Monad.Reader import asks
+from prelude.Control.Monad.State import get, modify, put, runState
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Control.Monad.Trans.Except import runExceptT
+from prelude.Control.Monad.Trans.Reader import runReaderT
+from prelude.Control.Monad.Trans.State import runStateT
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Machine import (
+    PlanT,
+    Await,
+    X,
+    Y,
+    Yield,
+    Z,
+    \scan,
+    \tee,
+    \unfold,
+    addL,
+    addR,
+    addX,
+    addY,
+    asParts,
+    auto,
+    autoM,
+    autoT,
+    await_,
+    awaits,
+    before,
+    buffered,
+    cap,
+    capL,
+    capR,
+    capT,
+    capWye,
+    capX,
+    capY,
+    construct,
+    cycled,
+    deconstruct,
+    driveMealy,
+    dropping,
+    droppingWhile,
+    echo,
+    encased,
+    enumerateFromTo,
+    exhaust,
+    filtered,
+    final,
+    finalOr,
+    finishWith,
+    fit,
+    fold,
+    fold1,
+    intersperse,
+    iterated,
+    L,
+    largest,
+    logMealy,
+    logMoore,
+    mapping,
+    maybeYield,
+    plug,
+    prepended,
+    preplan,
+    process,
+    R,
+    reading,
+    repeated,
+    repeatedly,
+    replicated,
+    run,
+    runMachine,
+    runPlan,
+    runT,
+    runT_,
+    scan1,
+    scanMap,
+    sequencing,
+    showing,
+    sinkPart_,
+    smallest,
+    source,
+    starve,
+    stop,
+    stopped,
+    strippingPrefix,
+    supply,
+    tagDone,
+    taking,
+    takingJusts,
+    takingWhile,
+    teeT,
+    unfoldMealy,
+    unfoldMoore,
+    unfoldPlan,
+    unfoldT,
+    wye,
+    yield_,
+    zipping,
+    zipWith,
+)
+from prelude.Data.Machine import operator <~, operator ~>
+from prelude.Data.Machine.Fanout import fanout, fanoutSteps
+from prelude.Data.Machine.Group import awaitUntil, groupingOn, taggedBy
+from prelude.Data.Machine.Lift import catchExcept, execStateM, runReaderM
+from prelude.Data.Machine.Mealy import Mealy
+from prelude.Data.Machine.MealyT import MealyT, arrM, arrPure, scanMealyT, scanMealyTM, upgrade
+from prelude.Data.Machine.Moore import Moore
+from prelude.Data.Machine.MooreT import couple, firstM, secondM, unfoldMooreT
+from prelude.Data.Machine.Runner import foldMapT, foldrT, foldT, runT1
+from prelude.Data.Machine.Stack import peek, pop, push, stack
+from prelude.Data.Profunctor import dimap
+from prelude.tests.helpers import raised
+
+
+def test_docs() -> None:
+    assert run(source(range(10**9)) ~> filtered(even) ~> mapping((+)$(1)) ~> taking(3)) == [1, 3, 5]
+    assert run(source(count()) ~> filtered(even) ~> mapping(x => x**2) ~> taking(3)) == [0, 4, 16]
+    assert run(taking(2) <~ source("abc")) == ["a", "b"]
+
+
+@do
+async def pairs() -> PlanT[T.Any, T.Any, Unit]:
+    x = await await_
+    y = await await_
+    return yield_((x, y))
+
+
+def test_plans() -> None:
+    assert run(source("abcd") ~> repeatedly(pairs())) == [("a", "b"), ("c", "d")]
+    # (an input that never comes stops the plan)
+    assert run(source("abc") ~> repeatedly(pairs())) == [("a", "b")]
+    assert run(construct(yield_(1) `bind` (_ => stop) `bind` (_ => yield_(2)))) == [1]
+    # alt goes on with something else when there isn't another input
+    assert run(source([]) ~> construct(await_ `alt` pure(0) `bind` yield_)) == [0]
+    assert run(source([5]) ~> construct(await_ `alt` pure(0) `bind` yield_)) == [5]
+    assert run(before(source([2, 3]), yield_(1))) == [1, 2, 3]
+    assert run(preplan(\fmap(source, pure([1, 2])))) == [1, 2]
+    assert run(taking(4) <~ unfoldPlan(1, n => \fmap(_ => n * 2, yield_(n)))) == [1, 2, 4, 8]
+    assert run(construct(maybeYield(Just(1)) `bind` (_ => maybeYield(nothing)) `bind` (_ => yield_(2)))) == [1]
+
+    folded = runPlan$(
+        ?,
+        x => ("done", x),
+        (o, rest) => ("yield", o, rest),
+        (_k, _request, otherwise) => ("await", otherwise),
+        "failed"
+    )
+    assert folded(yield_(1) `bind` (_ => pure(2))) == ("yield", 1, ("done", 2))
+    assert folded(await_) == ("await", "failed")
+
+
+def test_plan_effects() -> None:
+    @do
+    async def counting() -> IO[int]:
+        ref = await newIORef(0)
+
+        @do
+        async def step() -> PlanT[T.Any, T.Any, Unit]:
+            await liftIO(modifyIORef(ref, (+)$(1)))
+            n = await liftIO(readIORef(ref))
+            return yield_(n)
+
+        out = await runT(repeatedly(step()) ~> taking(3))
+        assert out == [1, 2, 3]
+        # (taking doesn't ask for another one)
+        return readIORef(ref)
+
+    assert unIO(counting()) == 3
+
+    pops: T.Any = get `bind` (xs => \fmap(_ => Just(xs[0]), put(xs[1:])) if xs else pure(nothing))
+    assert runState(runT(construct(exhaust(pops))), [1, 2, 3]) == ([1, 2, 3], [])
+
+
+def test_deconstruct() -> None:
+    until_three = finishWith((x => Just(x) if x == 3 else nothing), source([1, 2, 3, 4]))
+    assert run(construct(deconstruct(until_three) `bind` (x => yield_(x * 100)))) == [1, 2, 300]
+    tagged = tagDone((x => x > 1), source([1, 2, 3]))
+    assert run(construct(deconstruct(tagged) `bind` (x => yield_(("done", x))))) == [1, ("done", 2)]
+
+
+def test_types() -> None:
+    m = source([1, 2, 3])
+    assert run(\fmap((*)$(2), m)) == [2, 4, 6]
+    assert run(source([1]) `mappend` source([2])) == [1, 2]
+    assert run(stopped) == []
+    match runMachine(m):
+        case Yield(x, rest):
+            assert x == 1
+            assert run(rest) == [2, 3]
+        case _:
+            assert False
+    assert isinstance(runMachine(echo), Await)
+    assert run(encased(Yield(1, stopped))) == [1]
+    assert run(starve(construct(await_ `alt` pure(9) `bind` yield_), source([1]))) == [9, 1]
+    assert run(plug(echo)) == []
+
+
+def test_processes() -> None:
+    xs = source([1, 2, 3, 4, 5])
+    cases = [
+        (echo, [1, 2, 3, 4, 5]),
+        (mapping((*)$(2)), [2, 4, 6, 8, 10]),
+        (filtered(even), [2, 4]),
+        (taking(2), [1, 2]),
+        (taking(0), []),
+        (dropping(3), [4, 5]),
+        (dropping(9), []),
+        (takingWhile((>)$(3)), [1, 2]),
+        (droppingWhile((>)$(3)), [3, 4, 5]),
+        (buffered(2), [[1, 2], [3, 4], [5]]),
+        (prepended([8, 9]), [8, 9, 1, 2, 3, 4, 5]),
+        (\scan((+), 0), [0, 1, 3, 6, 10, 15]),
+        (scan1((+)), [1, 3, 6, 10, 15]),
+        (fold((+), 0), [15]),
+        (fold1((*)), [120]),
+        (final, [5]),
+        (finalOr(0), [5]),
+        (largest, [5]),
+        (smallest, [1]),
+        (intersperse(0), [1, 0, 2, 0, 3, 0, 4, 0, 5]),
+        (showing, ["1", "2", "3", "4", "5"]),
+        (supply([0, 0], buffered(3)), [[0, 0, 1], [2, 3, 4], [5]]),
+        (auto((+)$(1)), [2, 3, 4, 5, 6]),
+        (process((f, x) => f(x), Await(source ..> (m => m), (x => [x, x]), stopped)), [1, 1]),
+    ]
+    assert [run(xs ~> p) for p, _ in cases] == [expected for _, expected in cases]
+    assert run(source([]) ~> finalOr(0)) == [0]
+    assert run(source([]) ~> final) == []
+    assert run(source(["ab", "", "c"]) ~> asParts) == ["a", "b", "c"]
+    assert run(source([Just(1), nothing, Just(2)]) ~> takingJusts) == [1]
+    assert run(source(["1", "2", "x", "3"]) ~> reading(int)) == [1, 2]
+    assert run(source("ab") ~> scanMap(x => [x]))[1:] == [["a"], ["a", "b"]]
+    assert run(strippingPrefix(source([1, 2]), xs)) == [3, 4, 5]
+    assert run(strippingPrefix(source([1, 3]), xs)) == []
+
+
+def test_effects() -> None:
+    @do
+    async def program() -> IO[T.Any]:
+        seen = await newIORef([])
+        def note(x: T.Any) -> IO[T.Any] = \fmap(_ => x * 10, modifyIORef(seen, (. + [x])))
+        out = await runT(source([1, 2, 3]) ~> autoM(note) ~> taking(2))
+        await runT_(source([4]) ~> autoT(Kleisli(note)))
+        more = await runT(source([note(5)]) ~> sequencing)
+        sunk = await runT(source([6, 7]) ~> sinkPart_(x => (-x, x), autoM(note) ~> filtered(const(False))))
+        return pure((out, more, sunk, await readIORef(seen)))
+
+    assert unIO(program()) == ([10, 20], [50], [-6, -7], [1, 2, 4, 5, 6, 7])
+
+
+def test_sources() -> None:
+    first_four: T.Any = m => run(taking(4) <~ m)
+    assert first_four(repeated("x")) == ["x"] * 4
+    assert first_four(cycled([1, 2, 3])) == [1, 2, 3, 1]
+    assert first_four(iterated((*)$(2), 1)) == [1, 2, 4, 8]
+    assert first_four(replicated(2, "x")) == ["x", "x"]
+    assert first_four(enumerateFromTo("a", "c")) == ["a", "b", "c"]
+    assert first_four(\unfold((n => Just((n, n + 1)) if n < 3 else nothing), 0)) == [0, 1, 2]
+    assert run(cap(taking(1), source("ab"))) == ["a"]
+    countdown: T.Any = unfoldT((n => IO(() => Just((n, n - 1)) if n else nothing)), 3)
+    assert unIO(runT(countdown)) == [3, 2, 1]
+
+
+def test_a_source_can_be_run_again() -> None:
+    once = source(iter([1, 2, 3]))
+    assert run(once) == [1, 2, 3]
+    assert run(once) == [1, 2, 3]
+
+
+def test_tees() -> None:
+    abc = source("abc")
+    ns = source([1, 2])
+    assert run(capT(abc, ns, zipping)) == [("a", 1), ("b", 2)]
+    assert run(capT(ns, ns, zipWith((+)))) == [2, 4]
+    assert run(abc ~> capL(ns, zipping)) == [(1, "a"), (2, "b")]
+    assert run(abc ~> capR(ns, zipping)) == [("a", 1), ("b", 2)]
+    assert run(teeT(zipping, abc, ns)) == [("a", 1), ("b", 2)]
+    doubled = mapping((*)$(2))
+    assert run(capT(ns, ns, addL(doubled, addR(dropping(1), zipping)))) == [(2, 2)]
+    assert run(capT(ns, abc, \tee(doubled, echo, zipping))) == [(2, "a"), (4, "b")]
+
+    alternating = repeatedly(awaits(L) `bind` yield_ `bind` (_ => awaits(R)) `bind` yield_)
+    assert run(capT(abc, ns, alternating)) == ["a", 1, "b", 2, "c"]
+
+
+def test_wyes() -> None:
+    abc = source("abc")
+    ns = source([1, 2])
+    either_one = repeatedly(awaits(Z) `bind` yield_)
+    lefts = [Left("a"), Left("b"), Left("c")]
+    assert run(capWye(abc, ns, either_one)) == [*lefts, Right(1), Right(2)]
+    assert run(ns ~> capX(abc, either_one)) == [*lefts, Right(1), Right(2)]
+    assert run(abc ~> capY(ns, either_one)) == [Right(1), Right(2), *lefts]
+    in_turn = repeatedly(awaits(X) `bind` yield_ `bind` (_ => awaits(Y)) `bind` yield_)
+    assert run(capWye(abc, ns, in_turn)) == ["a", 1, "b", 2, "c"]
+    assert run(capWye(ns, ns, addX(mapping((*)$(2)), addY(taking(1), either_one)))) == [Left(2), Left(4), Right(1)]
+    assert run(capWye(abc, stopped, wye(taking(1), echo, either_one))) == [Left("a")]
+
+
+def test_stack() -> None:
+    @do
+    async def twice() -> PlanT[T.Any, T.Any, Unit]:
+        x = await pop
+        await push(x)
+        y = await peek
+        z = await pop
+        return yield_((x, y, z))
+
+    assert run(stack(source([1, 2]), repeatedly(twice()))) == [(1, 1, 1), (2, 2, 2)]
+
+
+def test_mealy() -> None:
+    counted = unfoldMealy((n, x) => ((n, x), n + 1), 0)
+    total = unfoldMealy((n, x) => (n + x, n + x), 0)
+    through: T.Any = (m, xs) => run(source(xs) ~> auto(m))
+    assert through(counted, "ab") == [(0, "a"), (1, "b")]
+    assert through(\fmap((*)$(2), total), [1, 2, 3]) == [2, 6, 12]
+    assert through(dimap(len, str, total), ["a", "bc"]) == ["1", "3"]
+    assert through(total `andThen` total, [1, 2, 3]) == [1, 4, 10]
+    assert through(total `andThen` str, [1, 2]) == ["1", "3"]
+    assert through(first(total), [(1, "a"), (2, "b")]) == [(1, "a"), (3, "b")]
+    assert through(left(total), [Left(1), Right("x"), Left(2)]) == [Left(1), Right("x"), Left(3)]
+    assert through(\fmap(x => y => (x, y), total) `ap` counted, [5]) == [(5, (0, 5))]
+    assert through(logMealy, ["a", "b", "c"]) == ["a", "ab", "abc"]
+    assert driveMealy(total, [1, 2], 3)[0] == 6
+    # bind's machine has had all of the inputs so far
+    assert through(total `bind` (n => \fmap(x => (n, x), total)), [1, 2, 3]) == [(1, 1), (3, 3), (6, 6)]
+    assert through(Mealy.__pure__(1), "ab") == [1, 1]
+
+
+def test_moore() -> None:
+    total = unfoldMoore(n => (n, (+)$(n)), 0)
+    through: T.Any = (m, xs) => run(source(xs) ~> auto(m))
+    assert through(total, [1, 2, 3]) == [0, 1, 3, 6]
+    assert extract(total) == 0
+    assert through(extend((m => m.step(10).value), total), [1, 2]) == [10, 11, 13]
+    assert through(\fmap(str, total), [1]) == ["0", "1"]
+    assert through(dimap(len, (*)$(2), total), ["abc"]) == [0, 6]
+    assert through(\fmap(x => y => (x, y), total) `ap` total, [1]) == [(0, 0), (1, 1)]
+    assert through(total `bind` (n => \fmap(x => (n, x), total)), [1, 2]) == [(0, 0), (1, 1), (3, 3)]
+    assert through(logMoore, ["a", "b"])[1:] == ["a", "ab"]
+    assert through(Moore.__pure__(1), "ab") == [1, 1, 1]
+
+
+def test_transformed_machines() -> None:
+    @do
+    async def program() -> IO[T.Any]:
+        seen = await newIORef([])
+        def note(x: T.Any) -> IO[T.Any] = \fmap(_ => x * 10, modifyIORef(seen, (. + [x])))
+        through: T.Any = (m, xs) => runT(source(xs) ~> autoT(m))
+        noted = await through(arrM(note), [1, 2])
+        then = await through(arrM(note) `andThen` arrPure(str), [3])
+        total = await through(upgrade(unfoldMealy((n, x) => (n + x, n + x), 0)), [1, 2])
+        scanned = await through(scanMealyT((+), 0), [1, 2, 3])
+        scanned_m = await through(scanMealyTM((x, y) => note(x + y), 0), [1, 2])
+        applied = await through(\fmap(x => y => (x, y), arrM(note)) `ap` MealyT.__pure__(0), [4])
+        moore = unfoldMooreT((n => \fmap(x => (x, (+)$(n)), note(n))), 0)
+        states = await through(moore, [1, 2])
+        firsts = await through(firstM(note, MooreT.upgrade(unfoldMoore(n => (n, (+)$(n)), 0))), [5])
+        seconds = await through(secondM(note, MooreT.upgrade(unfoldMoore(n => (n, (+)$(n)), 0))), [6])
+        return pure((noted, then, total, scanned, scanned_m, applied, states, firsts, seconds, await readIORef(seen)))
+
+    assert unIO(program()) == (
+        [10, 20], ["30"], [1, 3], [0, 1, 3], [0, 10], [(40, 0)], [0, 10, 30], [0, 50], [0, 60],
+        [1, 2, 3, 1, 12, 4, 0, 1, 3, 5, 0, 6]
+    )
+
+
+def test_couple() -> None:
+    ticking = unfoldMooreT((n => Right((n, _ => n + 1))), 0)
+    until_three = arrM(n => Left("done") if n == 3 else Right(()))
+    assert couple(ticking, until_three) == Left("done")
+
+
+def test_pipe() -> None:
+    @do
+    async def server(x: int) -> PlanT[T.Any, T.Any, T.Any]:
+        await liftIO(IO(() => None))
+        y = await Pipe.respond(x * 2)
+        return server(y)
+
+    @do
+    async def client(n: int) -> PlanT[T.Any, T.Any, T.Any]:
+        x = await Pipe.request(n)
+        await yield_(x)
+        return stop if x > 10 else client(x + 1)
+
+    effect = Pipe.pullFrom(n => construct(server(n)), construct(client(1)))
+    assert unIO(Pipe.runEffect(effect)) == [2, 6, 14]
+    passed = Pipe.composePull(Pipe.composePull(n => construct(server(n)), Pipe.pull), n => construct(client(n)))
+    assert unIO(Pipe.runEffect(passed(1))) == [2, 6, 14]
+    assert isinstance(raised(() => run(construct(Pipe.request(1)) |> Pipe._closed)), TypeError)
+
+
+def test_fanout() -> None:
+    ns = source([1, 2, 3])
+    listed: T.Any = p => p ~> mapping(x => [x])
+    assert run(ns ~> fanout([listed(echo), listed(filtered(even))])) == [[1], [2, 2], [3]]
+    assert run(ns ~> fanout([listed(filtered(even))])) == [[2]]
+    assert run(ns ~> fanoutSteps([listed(filtered(even))]))[-1:] != [[3]]
+    assert run(ns ~> fanout([listed(taking(1)), listed(final)])) == [[1], [3]]
+    assert run(ns ~> fanout([])) == []
+
+
+def test_group() -> None:
+    xs = source([1, 1, 2, 2, 2, 3])
+    counted = fold((n, _) => n + 1, 0)
+    assert run(xs ~> groupingOn((==), counted)) == [2, 3, 1]
+    assert run(xs ~> groupingOn((==), taking(1))) == [1, 2, 3]
+    assert run(source([]) ~> groupingOn((==), final)) == []
+    assert run(source([1, 2]) ~> taggedBy((==))) == [Right(1), Left(()), Right(2)]
+    assert run(xs ~> awaitUntil((==)$(2), x => prepended([x]))) == [2, 2, 2, 3]
+    assert run(source(range(5)) ~> General.groupingN(2, n => mapping(x => (n, x)))) == [
+        (0, 0), (0, 1), (1, 2), (1, 3), (2, 4)
+    ]
+    assert run(source(range(4)) ~> General.taggedCount(2)) == [Right(0), Right(1), Left(1), Right(2), Right(3)]
+    changed: T.Any = (x, y) => nothing if x == y else Just(y)
+    assert run(xs ~> General.groupingOn(1, changed, i => fold((n, _) => (i, n[1] + 1), (i, 0)))) == [
+        (1, 2), (2, 3), (3, 1)
+    ]
+    assert unIO(runT(xs ~> General.taggedOnM((x, y) => IO(() => changed(x, y))) ~> filtered(isinstance$(?, Left)))) == [
+        Left(2), Left(3)
+    ]
+    assert unIO(runT(source([1, 2]) ~> General.taggedM(x => IO(() => Just(0) if x > 1 else nothing)))) == [
+        Right(1), Left(0), Right(2)
+    ]
+
+
+def test_lift() -> None:
+    @do
+    async def adding() -> PlanT[T.Any, T.Any, Unit]:
+        x = await await_
+        await \lift(modify((+)$(x)))
+        n = await \lift(get)
+        return yield_(n)
+
+    m = source([1, 2, 3]) ~> repeatedly(adding())
+    assert unIO(runT(execStateM(10, m))) == [11, 13, 16]
+    assert unIO(runStateT(runT(m), 0)) == ([1, 3, 6], 6)
+
+    asked = construct(\lift(asks((+)$(1))) `bind` yield_)
+    assert unIO(runT(runReaderM(1, asked))) == [2]
+    assert unIO(runReaderT(runT(asked), 5)) == [6]
+
+    failing = construct(yield_(1) `bind` (_ => \lift(throwError("bad"))))
+    assert unIO(runExceptT(runT(failing))) == Left("bad")
+    assert unIO(runExceptT(runT(catchExcept(failing, e => source([e]))))) == Right([1, "bad"])
+
+
+def test_runner() -> None:
+    ns = source([1, 2, 3])
+    assert unIO(foldrT((x, acc) => [x, *acc], [], ns)) == [1, 2, 3]
+    assert unIO(foldMapT(x => [x], ns)) == [1, 2, 3]
+    assert unIO(foldT(source(["a", "b"]))) == "ab"
+    assert unIO(runT1(source(count()))) == Just(0)
+    assert unIO(runT1(stopped)) == nothing
+
+
+def test_long_machines() -> None:
+    n = 20_000
+    assert run(source(range(n)) ~> filtered(x => x == n - 1)) == [n - 1]
+    assert run(source(range(n)) ~> fold((+), 0)) == [sum(range(n))]
+    assert unIO(runT(source(range(n)) ~> autoM(x => IO(() => x)) ~> fold((+), 0))) == [sum(range(n))]
+    assert len(run(capT(source(range(n)), source(range(n)), zipping))) == n
+    assert run(source(range(n)) ~> groupingOn((==), final) ~> final) == [n - 1]
+    assert run(source(range(n)) ~> auto(unfoldMealy(((s, x) => (s + x, s + x)), 0)) ~> final) == [
+        sum(range(n))
+    ]
+    assert run(fit(ident, source([1]))) == [1]

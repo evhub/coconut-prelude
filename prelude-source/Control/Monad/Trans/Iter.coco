@@ -17,7 +17,7 @@ says that there's another step to take.
 import typing as T
 
 from prelude.base.types import Unit, Either, Left, Right, Just, nothing, either
-from prelude.base.classes import \fmap, pure, bind
+from prelude.base.classes import \fmap, asTypeOf, pure, bind
 from prelude.base.foldable import mapM
 from prelude.Control.Monad.Trans.Free import FreeT, FreeF, Pure, Free, runFreeT, hoistFreeT, wrap, _later
 from prelude.Data.Functor.Identity import Identity, runIdentity
@@ -49,6 +49,20 @@ def iterT(action: T.Any) -> FreeT =
     -- the inverse of runIterT (the constructor, in Haskell)
     """
     FreeT(action |> fmap$(either$(Pure, Identity ..> Free)))
+
+
+def \iter(step: Either[T.Any, T.Any]) -> FreeT =
+    """
+    iter :: Either a (Iter a) -> Iter a
+    """
+    iterT(Identity(step))
+
+
+def runIter(m: T.Any) -> Either[T.Any, T.Any] =
+    """
+    runIter :: Iter a -> Either a (Iter a)
+    """
+    runIdentity(runIterT(m) `asTypeOf` Identity(None))
 
 
 #: step :: IterT m ()
@@ -178,6 +192,8 @@ __all__ = [
     "Iter",
     "iterT",
     "runIterT",
+    "iter",
+    "runIter",
     "step",
     "delay",
     "never",

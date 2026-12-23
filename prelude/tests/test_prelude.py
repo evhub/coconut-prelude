@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6bbbd2b0
+# __coconut_hash__ = 0x578eed1b
 
 # Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_prelude.coco by the Coconut compiler; edit that file rather than this one.
@@ -1213,7 +1213,7 @@ def test_deriving() -> None:  #720 (line in Coconut source)
     deriving("Read")(Pt)  #737 (line in Coconut source)
     assert read("Pt 1 (-2)") == Pt(1, -2)  #738 (line in Coconut source)
     try:  #739 (line in Coconut source)
-        deriving("Functor")  #740 (line in Coconut source)
+        deriving("Monad")  #740 (line in Coconut source)
     except TypeError:  #741 (line in Coconut source)
         pass  #742 (line in Coconut source)
     else:  #743 (line in Coconut source)

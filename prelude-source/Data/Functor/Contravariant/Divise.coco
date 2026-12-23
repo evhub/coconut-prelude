@@ -1,0 +1,13 @@
+"""
+Data.Functor.Contravariant.Divise (the semigroupoids package): Divisible without
+needing the consumer that's like conquer. Every type here with a divide has a divise.
+"""
+
+from prelude.Data.Functor.Contravariant.Divisible import divide, divided
+
+#: divise :: Divise f => (a -> (b, c)) -> f b -> f c -> f a
+divise = divide
+#: divised :: Divise f => f b -> f c -> f (b, c)
+divised = divided
+
+__all__ = ["divise", "divised"]

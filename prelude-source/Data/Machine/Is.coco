@@ -1,0 +1,21 @@
+"""
+Data.Machine.Is: what a machine with one input asks for.
+"""
+
+
+data Is[A]():
+    """
+    data Is a b where
+        Refl :: Is a a
+    -- what a Process awaits: the next of its As. Is() is Haskell's Refl.
+    """
+
+
+#: Refl :: Is a a
+Refl: Is = Is()
+
+
+__all__ = [
+    "Is",
+    "Refl",
+]

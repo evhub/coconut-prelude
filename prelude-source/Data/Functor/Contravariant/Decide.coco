@@ -1,0 +1,13 @@
+"""
+Data.Functor.Contravariant.Decide (the semigroupoids package): Decidable without
+needing the consumer that's like lose. Every type here with a choose has a decide.
+"""
+
+from prelude.Data.Functor.Contravariant.Divisible import choose, chosen
+
+#: decide :: Decide f => (a -> Either b c) -> f b -> f c -> f a
+decide = choose
+#: decided :: Decide f => f b -> f c -> f (Either b c)
+decided = chosen
+
+__all__ = ["decide", "decided"]

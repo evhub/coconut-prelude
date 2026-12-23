@@ -1,0 +1,136 @@
+"""
+Control.Comonad.Traced: the traced comonad, a function from a monoid of
+"moves" to values, focused at mempty (the dual of Writer). duplicate
+focuses it after each move: trace(m, duplicate(w)) is w moved by m.
+
+The function first gets mempty, Python's placeholder for whichever monoid
+it's combined with, so combine moves with mappend (or <>), or resolve the
+placeholder with asTypeOf, rather than taking them apart directly.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, mappend, mempty
+from prelude.Control.Comonad import extract, extend, liftW2
+from prelude.Control.Comonad.Trans.Class import _inside
+
+M = T.TypeVar("M")
+A = T.TypeVar("A")
+B = T.TypeVar("B")
+
+
+data Traced[M, A](runTraced: M -> A):
+    """
+    newtype Traced m a = Traced {runTraced :: m -> a}
+    """
+    def __fmap__[B](self, func: A -> B) -> Traced[M, B] = Traced(func .. self.runTraced)
+
+    def __extract__(self) -> A = self.runTraced(mempty)
+
+    def __duplicate__(self) -> Traced[M, Traced[M, A]] = Traced(self._after)
+
+    def _after(self, m: M) -> Traced[M, A] =
+        """self, moved by m."""
+        Traced((def (m2: M) => self.runTraced(mappend(m, m2))))
+
+    def __capply__(self, other: Traced[M, T.Any]) -> Traced[M, T.Any] =
+        Traced((def (m: M) => T.cast(T.Any, self.runTraced(m))(other.runTraced(m))))
+
+    def __repr__(self) -> str = "Traced(<function>)"
+
+
+data TracedT(runTracedT):
+    """
+    newtype TracedT m w a = TracedT {runTracedT :: w (m -> a)}
+    -- the traced comonad transformer (trace and traces work on it too)
+    """
+    @property
+    def runTraced(self) -> T.Any -> T.Any = extract(self.runTracedT)
+
+    def __fmap__(self, func: T.Any) -> TracedT = TracedT(fmap(get => get ..> func, self.runTracedT))
+
+    def __extract__(self) -> T.Any = self.runTraced(mempty)
+
+    def __extend__(self, func: T.Any -> T.Any) -> TracedT =
+        TracedT(extend(w => (m => func(TracedT(fmap(get => mappend$(m) ..> get, w)))), self.runTracedT))
+
+    def __capply__(self, other: TracedT) -> TracedT =
+        TracedT(liftW2((f, x) => (m => f(m)(x(m))), self.runTracedT, other.runTracedT))
+
+    def __lower__(self) -> T.Any = fmap(get => get(mempty), self.runTracedT)
+
+    def __cohoist__(self, nat: T.Any -> T.Any) -> TracedT = TracedT(nat(self.runTracedT))
+
+    def __repr__(self) -> str = "TracedT(<...>)"
+
+
+runTracedT = .runTracedT
+
+
+def traced[M, A](func: M -> A) -> Traced[M, A] =
+    """
+    traced :: (m -> a) -> Traced m a
+    """
+    Traced(func)
+
+
+def runTraced[M, A](w: Traced[M, A]) -> (M -> A) =
+    """
+    runTraced :: Traced m a -> m -> a
+    """
+    w.runTraced
+
+
+case def trace[M, A]:
+    """
+    trace :: ComonadTraced m w => m -> w a -> a
+    -- the value after the move m, in a Traced, or in one inside other comonad
+    --  transformers
+    """
+    type(m: M, w: Traced[M, A]) -> A
+    type(m: T.Any, w: T.Any) -> T.Any
+    case(m, w) = _inside("runTraced", w).runTraced(m)
+
+
+def traces(func: T.Any -> T.Any, w: T.Any) -> T.Any =
+    """
+    traces :: ComonadTraced m w => (a -> m) -> w a -> a
+    -- the value after the move that func computes from the value in focus
+    """
+    trace(func(extract(w)), w)
+
+
+def listen[M, A](w: Traced[M, A]) -> Traced[M, (A; M)] =
+    """
+    listen :: Traced m a -> Traced m (a, m)
+    """
+    Traced((def (m: M) => (w.runTraced(m), m)))
+
+
+def listens[M, A, B](func: M -> B, w: Traced[M, A]) -> Traced[M, (A; B)] =
+    """
+    listens :: (m -> b) -> Traced m a -> Traced m (a, b)
+    """
+    Traced((def (m: M) => (w.runTraced(m), func(m))))
+
+
+def censor[M, A](func: M -> M, w: Traced[M, A]) -> Traced[M, A] =
+    """
+    censor :: (m -> m) -> Traced m a -> Traced m a
+    -- transforms each move before it's made
+    """
+    Traced(w.runTraced .. func)
+
+
+__all__ = [
+    "Traced",
+    "traced",
+    "runTraced",
+    "trace",
+    "traces",
+    "listen",
+    "listens",
+    "censor",
+    "TracedT",
+    "runTracedT",
+]

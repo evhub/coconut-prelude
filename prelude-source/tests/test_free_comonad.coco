@@ -1,0 +1,354 @@
+"""The free and comonad packages' other modules, and deriving Functor, Foldable, and Traversable."""
+
+import typing as T
+
+import prelude.Control.Alternative.Free as Alt
+import prelude.Control.Applicative.Trans.Free as ApT
+import prelude.Control.Monad.Free.Ap as FreeAp
+import prelude.Control.Monad.Free.Church as Church
+import prelude.Control.Monad.Trans.Free as FreeT
+from prelude import (
+    Just,
+    Left,
+    Right,
+    \fmap,
+    alt,
+    ap,
+    asTypeOf,
+    bind,
+    deriving,
+    empty,
+    liftA2,
+    nothing,
+    pure,
+    sequenceA,
+    show,
+    toList,
+    traverse,
+)
+from prelude.Control.Applicative.Free import runAp_
+from prelude.Control.Comonad import cfix, extend, extract, kfix
+from prelude.Control.Comonad.Cofree import Cofree, \coiter, telescoped, telescoped_, unwrap
+from prelude.Control.Comonad.Env import Env, EnvT, ask, asks, lowerEnvT
+from prelude.Control.Comonad.Store import Store, StoreT, experiment, lowerPeek, lowerPos, peek, peeks, pos
+from prelude.Control.Comonad.Traced import Traced, trace, traces
+from prelude.Control.Comonad.Trans.Class import cohoist, lower
+from prelude.Control.Comonad.Trans.Cofree import (
+    CofreeF,
+    CofreeT,
+    cofree,
+    coiterT,
+    headF,
+    runCofree,
+    tailF,
+    transCofreeT,
+)
+from prelude.Control.Comonad.Trans.Coiter import runCoiter
+from prelude.Control.Comonad.Trans.Coiter import \unfold as unfoldT
+from prelude.Control.Comonad.Trans.Identity import IdentityT
+from prelude.Control.Lens import ix, over, view
+from prelude.Control.Monad.Free import FreeMonad, foldFree
+from prelude.Control.Monad.Free.Class import wrapT
+from prelude.Control.Monad.Free.TH import makeFree, makeFreeCon
+from prelude.Control.Monad.State import StateT, evalStateT, get, put
+from prelude.Control.Monad.State import evalState
+from prelude.Control.Monad.Trans.Iter import \iter as iterOnce
+from prelude.Control.Monad.Trans.Iter import runIter
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Composition import compose, decompose
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Tree import Node
+from prelude.base.do_notation import do
+from prelude.tests.helpers import raised
+
+
+# deriving:
+
+
+union Search[A]:
+    data Leaf()
+    data Branch(left: Search[A], value: A, right: Search[A])
+
+
+deriving("Functor", "Foldable", "Traversable")(Search)
+
+
+type Pairs[A] = (A; str)[]
+
+
+data Many[E, A](
+    label: str,
+    one: A,
+    several: A$[],
+    nested: T.Dict[str, T.List[A]],
+    pairs: Pairs[A],
+    maybe: A?,
+    env: E,
+    run: E -> A[],
+)
+
+
+deriving("Functor", "Foldable")(Many)
+
+
+data Loose(x)
+
+
+data Backwards[A](takes: A -> int)
+
+
+def test_deriving_functor() -> None:
+    tree: T.Any = Branch(Branch(Leaf(), 1, Leaf()), 2, Leaf())
+    assert \fmap(str, tree) == Branch(Branch(Leaf(), "1", Leaf()), "2", Leaf())
+    assert toList(tree) |> list == [1, 2]
+    assert sum(toList(tree)) == 3
+    assert traverse((x => Just(x + 1) if x < 5 else nothing), tree) == Just(\fmap((+)$(1), tree))
+    assert traverse((x => Just(x) if x < 2 else nothing), tree) == nothing
+    assert traverse(Just, Leaf()) `asTypeOf` nothing == Just(Leaf())
+
+    many: T.Any = Many("a", 1, [2, 3], {"k": [4]}, [(5, "five")], None, 10, e => [e, 6])
+    more = \fmap((*)$(2), many)
+    assert more[:7] == ("a", 2, [4, 6], {"k": [8]}, [(10, "five")], None, 10)
+    assert more.run(1) == [2, 12]
+    assert toList(many) |> list == [1, 2, 3, 4, 5]
+    assert \fmap(str, many._replace(maybe=7)).maybe == "7"
+
+
+def test_deriving_errors() -> None:
+    deriving("Functor")(Loose)
+    deriving("Functor")(Backwards)
+    assert "needs a type parameter" in str(raised(() => \fmap(str, Loose(1))))
+    assert "can't derive" in str(raised(() => \fmap(str, Backwards(x => x))))
+
+
+# makeFree:
+
+
+union Teletype[Next]:
+    data GetLine(cont: str -> Next)
+    data PutLine(line: str, next: Next)
+    data Exit()
+
+
+getLine, putLine, exit_ = makeFree(Teletype)
+
+
+data Ask[Next](question: str, both: (str, int) -> Next)
+
+
+data Twice[Next](x: Next, y: Next)
+
+
+case def on_state:
+    type(fx: Teletype[T.Any]) -> T.Any
+    case(GetLine(cont)) =
+        get `bind` ((def ((given, said)) => put((given[1:], said)) `bind` (_ => pure(cont(given[0])))))
+    case(PutLine(line, rest)) = get `bind` ((def ((given, said)) => put((given, said + [line])) `bind` (_ => pure(rest))))
+    case(Exit()) = pure(())
+
+
+def test_makeFree() -> None:
+    @do
+    async def greet() -> FreeMonad[T.Any]:
+        name = await getLine
+        await putLine(f"Hi, {name}!")
+        again = await getLine
+        return putLine(line=again)
+
+    program: T.Any = foldFree(on_state, greet()) `bind` (_ => get)
+    assert evalState(program, (["Ann", "bye"], []))[1] == ["Hi, Ann!", "bye"]
+    assert "takes line" in str(raised(() => putLine()))
+    assert "takes line" in str(raised(() => putLine("a", "b")))
+
+    question = makeFree(Ask)
+    assert foldFree((fx => Identity(fx.both(fx.question, 1))), question("?")) == Identity(("?", 1))
+
+    assert "more than one field" in str(raised(() => makeFreeCon(Twice)))
+
+
+def test_makeFree_in_FreeT() -> None:
+    _, say, _ = makeFree(Teletype, FreeT.liftF)
+    twice: T.Any = say("a") `bind` (_ => say("b"))
+    assert FreeT.iter((fx => [fx.line, *fx.next]), \fmap(const([]), twice)) == ["a", "b"]
+
+
+# The other free monads and applicatives:
+
+
+data Fetch(keys, cont):
+    def __fmap__(self, func: T.Any) -> Fetch = Fetch(self.keys, self.cont ..> func)
+
+    def __ap__(self, other: Fetch) -> Fetch =
+        Fetch(self.keys + other.keys, found => self.cont(found)(other.cont(found)))
+
+
+def _logged(keys: T.Any, others: T.Any, x: T.Any) -> T.Any = ([keys, *others], x)
+
+
+def test_free_ap() -> None:
+    fetch: T.Any = key => FreeAp.liftF(Fetch([key], found => found[key]))
+    db = {"a": "b", "b": "c", "c": "d"}
+    rounds: T.Any = m => FreeAp.iter((fx => _logged(fx.keys, *fx.cont(db))), \fmap((x => ([], x)), m))
+    assert rounds(liftA2((+), fetch("a"), fetch("b"))) == ([["a", "b"]], "bc")
+    assert rounds(sequenceA([fetch("a"), fetch("b"), pure("x"), fetch("c")])) == (
+        [["a", "b", "c"]], ["b", "c", "x", "d"]
+    )
+
+    @do
+    async def later() -> FreeAp.FreeAp[T.Any]:
+        key, other = await liftA2(((x, y) => (x, y)), fetch("a"), fetch("a"))
+        return liftA2((+), fetch(key), fetch(other))
+
+    assert rounds(later()) == ([["a", "a"], ["b", "b"]], "cc")
+    assert FreeAp.foldFree((fx => Identity(fx.cont(db))), later()) == Identity("cc")
+    assert FreeAp.retract(FreeAp.wrap([FreeAp.liftF([1, 2]), FreeAp.liftF([3])])) == [1, 2, 3]
+
+
+def test_church() -> None:
+    program: T.Any = Church.F((done, step) => step(PutLine("hi", done(5))))
+    shown: T.Any = fx => [fx.line, *fx.next]
+    assert Church.runF(program, (x => [x]), shown) == ["hi", 5]
+    both = program `bind` (x => Church.liftF(PutLine("bye", x + 1)))
+    assert Church.iter(shown, \fmap((x => [x]), both)) == ["hi", "bye", 6]
+    assert Church.runF(Church.toF(Church.fromF(both)), (x => [x]), shown) == ["hi", "bye", 6]
+    assert Church.foldF((fx => Just(fx.next)), both) == Just(6)
+    assert Church.retract(Church.liftF([1, 2]) `bind` (x => Church.liftF([x, x]))) == [1, 1, 2, 2]
+    assert Church.runF(Church.cutoff(1, both), (x => [x]), shown) == ["hi", nothing]
+    louder: T.Any = fx => PutLine(fx.line + "!", fx.next)
+    assert Church.runF(Church.hoistF(louder, both), (x => [x]), shown) == ["hi!", "bye!", 6]
+
+
+def test_alternative() -> None:
+    given = {"v": 1, "name": "x"}
+    find: T.Any = key => Just(given[key]) if key in given else nothing
+    verbose = Alt.liftAlt("verbose") `alt` Alt.liftAlt("v") `alt` pure(0)
+    assert Alt.runAlt(find, verbose) == Just(1)
+    assert Alt.runAlt(find, Alt.liftAlt("z") `alt` pure(0)) == Just(0)
+    pair = \fmap((x => y => (x, y)), Alt.liftAlt("name")) `ap` verbose
+    assert Alt.runAlt(find, pair) == Just(("x", 1))
+    assert Alt.runAlt(Alt.liftAlt ..> const([1, 2]), pair) == [
+        (1, 1), (1, 2), (1, 1), (1, 2), (1, 0), (2, 1), (2, 2), (2, 1), (2, 2), (2, 0)
+    ]
+    assert Alt.runAlt(find, Alt.hoistAlt((s => "name" if s == "a" else s), Alt.liftAlt("a"))) == Just("x")
+    assert Alt.runAlt(find, empty `asTypeOf` verbose) `asTypeOf` nothing == nothing
+
+
+def test_applicative_transformer() -> None:
+    step: T.Any = \fmap((x => y => x + y), ApT.liftApT([1, 2])) `ap` ApT.liftApT([10])
+    assert ApT.runApT(ident, (.runIdentity), step) == [11, 12]
+    around: T.Any = \fmap((x => y => x + y), ApT.liftApO(Just(1))) `ap` ApT.liftApT([10, 20])
+    assert ApT.runApT(ident, (m => m.x), around) == [11, 21]
+    assert ApT.runApT_((xs => [len(xs)]), (m => m.x), around) == [2]
+    assert ApT.runApT(ident, (m => m.x), ApT.hoistApT((xs => xs[:1]), around)) == [11]
+    joined = ApT.joinApT(around)
+    assert \fmap((m => runAp_((xs => [xs]), m)), joined) == Just([[10, 20]])
+
+
+def test_trans_free() -> None:
+    program: T.Any = FreeT.liftF(PutLine("a", 1)) `bind` (x => FreeT.liftF(PutLine("b", x + 1)))
+    assert FreeT.iter((fx => [fx.line, *fx.next]), \fmap((x => [x]), program)) == ["a", "b", 2]
+    assert FreeT.retract(FreeT.liftF([1, 2]) `bind` (x => FreeT.liftF([x, x]))) == [1, 1, 2, 2]
+    assert FreeT.iterM((fx => fx.next), program) `asTypeOf` Just(0) == Just(2)
+    again = FreeT.free(FreeT.runFree(program))
+    assert FreeT.iter((fx => [fx.line, *fx.next]), \fmap((x => [x]), again)) == ["a", "b", 2]
+    assert runIter(iterOnce(Left(5))) == Left(5)
+    assert runIter(iterOnce(Right(iterOnce(Left(5))))) |> either_later == Left(5)
+
+
+case def either_later:
+    type(step: T.Any) -> T.Any
+    case(Right(m)) = runIter(m)
+    case(step) = step
+
+
+def test_wrapT() -> None:
+    @do
+    async def program() -> StateT[int, FreeMonad, int]:
+        n = await get
+        await put(n + 1)
+        return wrapT(PutLine("next", get))
+
+    assert evalStateT(program(), 1) |> foldFree$(fx => Just(fx.next)) == Just(2)
+
+
+# Comonads:
+
+
+nats: T.Any = \coiter((n => Just(n + 1) if n < 3 else nothing), 0)
+
+
+def test_cofree() -> None:
+    assert unwrap(nats).x.head == 1
+    assert unwrap(NonEmpty(1, [2, 3])) == Just(NonEmpty(2, [3]))
+    assert unwrap(NonEmpty(1, [])) == nothing
+    assert unwrap(Node(1, [Node(2, [])])) == [Node(2, [])]
+    assert unwrap(EnvT("e", NonEmpty(1, [2]))) == Just(EnvT("e", NonEmpty(2, [])))
+    assert lower(nats) == Just(1)
+
+    tree: T.Any = Cofree("a", [Cofree("b", []), Cofree("c", [Cofree("d", [])])])
+    assert view(telescoped([ix(1), ix(0)]), tree) == "d"
+    assert view(telescoped([]), tree) == "a"
+    assert toList(over(telescoped([ix(1)]), str.upper, tree)) |> list == ["a", "b", "C", "d"]
+    assert toList(over(telescoped_([ix(1)]), \fmap$(str.upper), tree)) |> list == ["a", "b", "C", "D"]
+
+
+def test_cofreeT() -> None:
+    w: T.Any = cofree(CofreeF(1, [cofree(CofreeF(2, []))]))
+    assert extract(w) == 1
+    assert headF(runCofree(w)) == 1
+    assert [extract(v) for v in tailF(runCofree(w))] == [2]
+    assert [extract(v) for v in unwrap(w)] == [2]
+    assert toList(\fmap((*)$(10), w)) |> list == [10, 20]
+    assert extend((v => sum(toList(v))), w) |> toList |> list == [3, 2]
+    assert traverse((x => Just(x + 1)), w) |> fmap$(toList ..> list) == Just([2, 3])
+    assert lower(w) == Identity(1)
+    assert toList(transCofreeT((ws => ws * 2), w)) |> list == [1, 2, 2]
+    assert toList(cohoist(ident, w)) |> list == [1, 2]
+    branching: T.Any = w `bind` (x => cofree(CofreeF(x, [cofree(CofreeF(-x, []))])))
+    assert toList(branching) |> list == [1, -1, 2, -2]
+    counting: T.Any = coiterT((v => [\fmap((-)$(?, 1), v)] if extract(v) > 0 else []), Env("e", 2))
+    assert isinstance(counting, CofreeT)
+    assert ask(counting) == "e"
+    assert extract(unwrap(unwrap(counting)[0])[0]) == 0
+
+
+def test_coiterT() -> None:
+    doubling: T.Any = unfoldT((v => extract(v) * 2), Identity(1))
+    assert extract(doubling) == 1
+    x, rest = runCoiter(doubling)
+    assert (x, extract(rest), extract(unwrap(rest).runIdentity)) == (1, 2, 4)
+    assert extract(unwrap(\fmap(str, doubling)).runIdentity) == "2"
+    assert lower(doubling) == Identity(1)
+    assert extract(unwrap(extend((v => extract(v) + 1), doubling)).runIdentity) == 3
+
+
+def test_comonad_classes() -> None:
+    inner = EnvT("env", Store((*)$(2), 5))
+    assert ask(inner) == "env"
+    assert asks(len, inner) == 3
+    assert pos(inner) == 5
+    assert peek(3, inner) == 6
+    assert peeks((+)$(1), inner) == 12
+    assert experiment((s => [s, s + 1]), inner) == [10, 12]
+    assert lowerPos(inner) == 5
+    assert lowerPeek(1, inner) == 2
+    assert pos(lowerEnvT(inner)) == 5
+    assert ask(StoreT(Env("e", (*)$(2)), 1)) == "e"
+    traced: T.Any = EnvT("env", Traced(m => len(m `asTypeOf` "")))
+    assert trace("abc", traced) == 3
+    assert traces((n => "x" * (n + 1)), traced) == 1
+    assert "Comonad" in str(raised(() => ask(5)))
+    assert extract(IdentityT(Env("e", 1))) == 1
+    assert ask(IdentityT(Env("e", 1))) == "e"
+    assert extend(ask, IdentityT(Env("e", 1))) == IdentityT(Env("e", "e"))
+    assert decompose(compose([Just(1)])) == [Just(1)]
+
+
+def test_fixes() -> None:
+    # a spreadsheet, where each cell is computed from others:
+    factorial: T.Any = Store((n => w => n * peeks((-)$(?, 1), w) if n > 0 else 1), 5)
+    assert extract(kfix(factorial)) == 120
+    assert peek(3, kfix(factorial)) == 6
+    evens: T.Any = w => 0 if pos(w) == 0 else peeks((-)$(?, 1), w) + 2
+    assert peek(4, cfix(evens, Store(ident, 0))) == 8
+    assert show(CofreeF(1, [2])) == "1 :< [2]"

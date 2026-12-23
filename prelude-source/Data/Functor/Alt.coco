@@ -1,0 +1,42 @@
+"""
+Data.Functor.Alt (the semigroupoids package): a choice between two structures,
+without needing an empty one.
+
+    Left("no") <!> Right(1) == Right(1)
+    {"a": 1} <!> {"a": 2, "b": 3} == {"a": 1, "b": 3}
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.classes import \fmap, alt, mappend, pure
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Control.Applicative import many, some  # NOQA (re-exported)
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.List.NonEmpty import NonEmpty
+
+
+case def alt1:
+    """
+    (<!>) :: Alt f => f a -> f a -> f a
+    -- the first one that's a success (or both, for a list)
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(_ `isinstance` Left, y) = y
+    case(x `isinstance` (Right, Identity), _) = x
+    case(x `isinstance` (NonEmpty, _Mapping), y) = mappend(x, y)
+    case(x, y) = alt(x, y)
+
+
+def optional(x: T.Any) -> T.Any =
+    """
+    optional :: (Alt f, Applicative f) => f a -> f (Maybe a)
+    """
+    alt1(\fmap(Just, x), pure(nothing))
+
+
+operator <!>
+(<!>) = alt1
+
+
+__all__ = ["alt1", "optional", "some", "many", (<!>).__name__]

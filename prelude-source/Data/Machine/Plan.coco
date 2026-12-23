@@ -1,0 +1,271 @@
+"""
+Data.Machine.Plan: writing a machine as a program.
+
+    @do
+    async def pairs() -> Plan[Is[int], (int; int), Unit]:
+        x = await await_
+        y = await await_
+        return yield_((x, y))
+
+    run(source(range(4)) ~> repeatedly(pairs())) == [(0, 1), (2, 3)]
+
+A plan stops the machine if there isn't any input for an await_, unless it's in
+an alt, whose other side goes on then. Data.Machine.Type's construct,
+repeatedly, and unfoldPlan make machines from plans.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, Pure as _PurePlaceholder, asTypeOf, bind, \fmap, liftIO
+from prelude.base.types import Just, Left, Maybe, Right, Unit, maybe, nothing
+from prelude.Data.Machine.Is import Refl
+from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Stop, Yield, force
+
+
+union PlanT[K, O, A] from Monadic[A]:
+    """
+    newtype PlanT k o m a
+    -- a program that awaits what it asks for with requests of type K, yields
+    --  Os, and results in an A: a MonadPlus, MonadTrans, MonadIO, and MonadFail
+    --  (which stops)
+    """
+    data _Done(x: T.Any)
+    data _Fail()
+    data _Yield(x: T.Any)
+    data _Await(request: T.Any)
+    data _Lift(action: T.Any)
+    data _Bind(plan: T.Any, func: T.Any -> T.Any)
+    data _Alt(plan: T.Any, other: T.Any)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> PlanT[T.Any, T.Any, T.Any] = _Done(x)
+
+        @staticmethod
+        def __lift__(m: T.Any) -> PlanT[T.Any, T.Any, T.Any] = _Lift(m)
+
+        @staticmethod
+        def __liftIO__(io: T.Any) -> PlanT[T.Any, T.Any, T.Any] = _Lift(liftIO(io))
+
+        @staticmethod
+        def __fail__(_: str) -> PlanT[T.Any, T.Any, T.Any] = _Fail()
+
+        @staticmethod
+        def __empty__() -> PlanT[T.Any, T.Any, T.Any] = _Fail()
+
+        def __fmap__[B](self, func: A -> B) -> PlanT[K, O, B] = _Bind(self, func ..> _Done)
+
+        def __bind__[B](self, func: A -> PlanT[K, O, B]) -> PlanT[K, O, B] = _Bind(self, func)
+
+        def __alt__[B](self, other: PlanT[K, O, B]) -> PlanT[K, O, A | B] = _Alt(self, other)
+
+        def __repr__(self) -> str = "<PlanT>"
+
+
+#: type Plan k o a = forall m. PlanT k o m a
+type Plan[K, O, A] = PlanT[K, O, A]
+type _P = PlanT[T.Any, T.Any, T.Any]
+type _M = MachineT[T.Any, T.Any]
+
+
+# What's left of a plan is a linked list of frames, innermost first, and what
+#  machine to go on with at the end of it.
+
+
+union _Frame:
+    data _Then(func: T.Any -> T.Any)
+    data _Else(plan: T.Any)
+
+
+def machineOf(plan: T.Any, frames: T.Any, end: T.Any -> _M) -> _M:
+    """The machine that does what a plan says, and then goes on with end(its result)."""
+    match plan `asTypeOf` _done:
+        case _Bind(inner, func):
+            return machineOf(inner, (_Then(func), frames), end)
+        case _Alt(inner, other):
+            return machineOf(inner, (_Else(other), frames), end)
+        case _Yield(x):
+            return Yield(x, Later(() => _return((), frames, end)))
+        case _Await(request):
+            return Await(x => _return(x, frames, end), request, Later(() => _give_up(frames, end)))
+        case _Lift(_PurePlaceholder(x)):
+            return _return(x, frames, end)
+        case _Lift(action):
+            return Acting(\fmap(x => _return(x, frames, end), action))
+        case _Done(x):
+            return _return(x, frames, end)
+        case _:
+            return _give_up(frames, end)
+
+
+_done: _P = _Done(())
+
+
+case def _return:
+    """Goes on with a result."""
+    type(x: T.Any, frames: T.Any, end: T.Any -> _M) -> _M
+    case(x, (), end) = end(x)
+    case(x, (_Then(func), rest), end) = machineOf(func(x), rest, end)
+    case(x, (_, rest), end) = _return(x, rest, end)
+
+
+case def _give_up:
+    """Goes on with the nearest other choice, if there is one."""
+    type(frames: T.Any, end: T.Any -> _M) -> _M
+    case((), _) = Stop()
+    case((_Else(plan), rest), end) = machineOf(plan, rest, end)
+    case((_, rest), end) = _give_up(rest, end)
+
+
+def yield_[O](x: O) -> PlanT[T.Any, O, Unit] =
+    """
+    yield :: o -> Plan k o ()
+    -- gives an output
+    """
+    _Yield(x)
+
+
+def maybeYield[O](x: Maybe[O]) -> PlanT[T.Any, O, Unit] =
+    """
+    maybeYield :: Maybe o -> Plan k o ()
+    -- gives an output, or stops if there isn't one
+    """
+    maybe(stop, yield_, x)
+
+
+#: await :: Category k => Plan (k i) o i
+#: -- the next input
+await_: PlanT[T.Any, T.Any, T.Any] = _Await(Refl)
+
+
+def awaits(request: T.Any) -> PlanT[T.Any, T.Any, T.Any] =
+    """
+    awaits :: k i -> Plan k o i
+    -- what a request, such as a Tee's L or R, gives
+    """
+    _Await(request)
+
+
+#: stop :: Plan k o a
+stop: PlanT[T.Any, T.Any, T.Any] = _Fail()
+
+
+def exhaust(action: T.Any) -> PlanT[T.Any, T.Any, T.Any] =
+    """
+    exhaust :: Monad m => m (Maybe a) -> PlanT k a m ()
+    -- the results of an action, until one is Nothing
+    """
+    _Lift(action) `bind` maybeYield `bind` (_ => exhaust(action))
+
+
+data _Result(x: T.Any):
+    """What runPlan has at the end of a machine."""
+
+
+def runPlan(
+    plan: T.Any, done: T.Any -> T.Any, yielded: (T.Any, T.Any) -> T.Any,
+    awaited: (T.Any -> T.Any, T.Any, T.Any) -> T.Any, failed: T.Any
+) -> T.Any =
+    """
+    runPlan :: PlanT k o Identity a -> (a -> r) -> (o -> r -> r) -> (forall z. (z -> r) -> k z -> r -> r) -> r -> r
+    -- a fold of a plan that hasn't got any effects
+    """
+    go(machineOf(plan, (), T.cast(T.Any, _Result))) where:
+        def go(m: T.Any) -> T.Any:
+            match m if m `isinstance` _Result else force(m):
+                case _Result(x):
+                    return done(x)
+                case Yield(x, rest):
+                    return yielded(x, go(rest))
+                case Await(func, request, otherwise):
+                    return awaited(func ..> go, request, go(otherwise))
+                case _:
+                    return failed
+
+
+# Machines from plans:
+
+
+def construct(plan: T.Any) -> MachineT[T.Any, T.Any] =
+    """
+    construct :: Monad m => PlanT k o m a -> MachineT m k o
+    -- the machine that a plan is for, which stops at the end of it
+    """
+    before(Stop(), plan)
+
+
+def repeatedly(plan: T.Any) -> MachineT[T.Any, T.Any] =
+    """
+    repeatedly :: Monad m => PlanT k o m a -> MachineT m k o
+    -- the machine that does what a plan says again and again
+    """
+    Later(() => machineOf(plan, (), _ => repeatedly(plan)))
+
+
+def unfoldPlan(state: T.Any, plan: T.Any -> T.Any) -> MachineT[T.Any, T.Any] =
+    """
+    unfoldPlan :: Monad m => s -> (s -> PlanT k o m s) -> MachineT m k o
+    -- repeatedly, with a state that each time gives to the next one
+    """
+    Later(() => machineOf(plan(state), (), unfoldPlan$(?, plan)))
+
+
+def before(m: MachineT[T.Any, T.Any], plan: T.Any) -> MachineT[T.Any, T.Any] =
+    """
+    before :: Monad m => MachineT m k o -> PlanT k o m a -> MachineT m k o
+    -- does what the plan says before the machine
+    """
+    Later(() => machineOf(plan, (), const(m)))
+
+
+def preplan(plan: T.Any) -> MachineT[T.Any, T.Any] =
+    """
+    preplan :: Monad m => PlanT k o m (MachineT m k o) -> MachineT m k o
+    -- does what the plan says, and then goes on with the machine it results in
+    """
+    Later(() => machineOf(plan, (), ident))
+
+
+def deconstruct(m: MachineT[T.Any, T.Any]) -> PlanT[T.Any, T.Any, T.Any]:
+    """
+    deconstruct :: Monad m => MachineT m k (Either a o) -> PlanT k o m a
+    -- the plan for a machine, whose result is the first Left that it gives (see
+    --  tagDone and finishWith)
+    """
+    match m:
+        case Yield(Left(x), _):
+            return _Done(x)
+        case Yield(Right(x), rest):
+            return _Bind(_Yield(x), _ => deconstruct(rest))
+        case Yield(other, _):
+            raise TypeError(f"deconstruct needs a machine of Lefts and Rights, but this gave {other!r}")
+        case Await(func, request, otherwise):
+            return _Bind(_Alt(_Bind(_Await(request), Just ..> _Done), _Done(nothing)), maybe$(
+                _Bind(_done, _ => deconstruct(otherwise)), func ..> deconstruct
+            ))
+        case Later(get):
+            return _Bind(_done, _ => deconstruct(get()))
+        case Acting(action):
+            return _Bind(_Lift(action), deconstruct)
+        case _:
+            return _Fail()
+
+
+__all__ = [
+    "repeatedly",
+    "PlanT",
+    "machineOf",
+    "yield_",
+    "maybeYield",
+    "await_",
+    "awaits",
+    "stop",
+    "exhaust",
+    "runPlan",
+    "construct",
+    "unfoldPlan",
+    "before",
+    "preplan",
+    "deconstruct",
+    "Plan",
+]

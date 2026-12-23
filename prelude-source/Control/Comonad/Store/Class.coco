@@ -1,0 +1,9 @@
+"""
+Control.Comonad.Store.Class: see Control.Comonad.Store, whose functions also work on
+a comonad transformer that has a Store inside it.
+"""
+
+from prelude.Control.Comonad.Store import pos, peek, peeks, seek, seeks, experiment, lowerPos, lowerPeek  # NOQA (re-exported)
+
+
+__all__ = ["pos", "peek", "peeks", "seek", "seeks", "experiment", "lowerPos", "lowerPeek"]

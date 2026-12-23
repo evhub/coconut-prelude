@@ -1,0 +1,8 @@
+"""
+Control.Comonad.Trans.Identity: see Control.Monad.Trans.Identity, whose IdentityT
+is a comonad transformer too.
+"""
+
+from prelude.Control.Monad.Trans.Identity import IdentityT, mapIdentityT  # NOQA (re-exported)
+
+__all__ = ["IdentityT", "mapIdentityT"]

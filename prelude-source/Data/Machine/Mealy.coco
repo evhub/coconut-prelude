@@ -1,0 +1,135 @@
+"""
+Data.Machine.Mealy: Mealy machines, which are functions that change each time.
+
+    counted = unfoldMealy((n, x) => ((n, x), n + 1), 0)
+
+    run(source("ab") ~> auto(counted)) == [(0, "a"), (1, "b")]
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, \fmap, mappend, mempty
+from prelude.base.types import Either, Left
+from prelude.Data.List.NonEmpty import NonEmpty, fromList, toList
+from prelude.Data.Machine.Is import Is, Refl
+from prelude.Data.Machine.Type import Await, Later, MachineT, Yield, stopped
+
+
+data Mealy[A, B](runMealy: A -> T.Any) from Monadic[B]:
+    """
+    newtype Mealy a b = Mealy {runMealy :: a -> (b, Mealy a b)}
+    -- a Monad (whose results change along with it), a Profunctor, and an
+    --  Arrow: andThen puts two together
+    """
+
+    @staticmethod
+    def __pure__[C](x: C) -> Mealy[T.Any, C] = Mealy(_ => (x, Mealy.__pure__(x)))
+
+    def __fmap__[C](self, func: B -> C) -> Mealy[A, C] = self.__dimap__(ident, func)
+
+    def __ap__(self, other: Mealy[A, T.Any]) -> Mealy[A, T.Any] = Mealy(def (x) =>
+        func, rest=self.runMealy(x);
+        y, other_rest=other.runMealy(x);
+        (func(y), rest.__ap__(other_rest))
+    )
+
+    def __bind__[C](self, func: B -> Mealy[A, C]) -> Mealy[A, C] = _diagonal(self.__fmap__(func), ())
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Mealy[T.Any, T.Any] = Mealy(def (x) =>
+        y, rest=self.runMealy(f(x));
+        (g(y), rest.__dimap__(f, g))
+    )
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Mealy[T.Any, T.Any] = Mealy(x => (func(x), Mealy.__arr__(func)))
+
+    def __andThen__[C](self, other: Mealy[B, C]) -> Mealy[A, C] = Mealy(def (x) =>
+        y, rest=self.runMealy(x);
+        z, other_rest=other.runMealy(y);
+        (z, rest.__andThen__(other_rest))
+    )
+
+    def __first__(self) -> Mealy[(A; T.Any), (B; T.Any)] = Mealy(def ((x, z)) =>
+        y, rest=self.runMealy(x);
+        ((y, z), rest.__first__())
+    )
+
+    def __left__(self) -> Mealy[Either[A, T.Any], Either[B, T.Any]] = Mealy(def (x) =>
+        (y, rest) = self.runMealy(x.x) if x `isinstance` Left else (None, self);
+        (Left(y) if x `isinstance` Left else x, rest.__left__())
+    )
+
+    @staticmethod
+    def __app__() -> Mealy[T.Any, T.Any] = _apply(())
+
+    def __cosieve__(self, xs: NonEmpty[A]) -> B = driveMealy(self, toList(xs)[:-1], toList(xs)[-1])[0]
+
+    @staticmethod
+    def __cotabulate__(func: T.Any -> T.Any) -> Mealy[T.Any, T.Any] = _tabulated(func, ())
+
+    def __closed__(self) -> Mealy[T.Any, T.Any] =
+        Mealy.__cotabulate__(funcs => x => self.__cosieve__(\fmap(func => func(x), funcs)))
+
+    def __mappend__(self, other: Mealy[A, B]) -> Mealy[A, B] = Mealy(def (x) =>
+        y, rest=self.runMealy(x);
+        z, other_rest=other.runMealy(x);
+        (y `mappend` z, rest.__mappend__(other_rest))
+    )
+
+    @staticmethod
+    def __mempty__() -> Mealy[T.Any, T.Any] = Mealy.__pure__(mempty)
+
+    def __auto__(self) -> MachineT[Is[A], B] =
+        Await(on_input, Refl, stopped) where:
+            def on_input(x: T.Any) -> T.Any =
+                Yield(y, Later(() => rest.__auto__())) where:
+                    y, rest = self.runMealy(x)
+
+    def __repr__(self) -> str = "<Mealy>"
+
+
+def driveMealy[A, B](m: Mealy[A, B], xs: A[], x: A) -> (B; Mealy[A, B]) =
+    """
+    driveMealy :: Mealy a b -> Seq a -> a -> (b, Mealy a b)
+    -- what a machine gives for x, after all of xs, and what it is then
+    """
+    reduce((m, x) => m.runMealy(x)[1], xs, m).runMealy(x)
+
+
+def _diagonal(m: Mealy[T.Any, T.Any], before: T.Tuple[T.Any, ...]) -> Mealy[T.Any, T.Any] =
+    """The result of each machine that m gives, for all of the inputs so far."""
+    Mealy(def (x) =>
+        inner, rest=m.runMealy(x);
+        (driveMealy(inner, before, x)[0], _diagonal(rest, (*before, x)))
+    )
+
+
+def _apply(before: T.Tuple[T.Any, ...]) -> Mealy[T.Any, T.Any] =
+    Mealy(def ((m, x)) => (driveMealy(m, before, x)[0], _apply((*before, x))))
+
+
+def _tabulated(func: T.Any -> T.Any, before: T.Tuple[T.Any, ...]) -> Mealy[T.Any, T.Any] =
+    Mealy(x => (func(fromList((*before, x))), _tabulated(func, (*before, x))))
+
+
+def unfoldMealy[S, B](func: (S, T.Any) -> (B; S), state: S) -> Mealy[T.Any, B] =
+    """
+    unfoldMealy :: (s -> a -> (b, s)) -> s -> Mealy a b
+    """
+    Mealy(def (x) =>
+        y, after=func(state, x);
+        (y, unfoldMealy(func, after))
+    )
+
+
+#: logMealy :: Semigroup a => Mealy a a
+#: -- everything it has been given, put together
+logMealy: Mealy[T.Any, T.Any] = Mealy(x => (x, unfoldMealy(((so_far, y) => (both := so_far `mappend` y, both)), x)))
+
+
+__all__ = [
+    "Mealy",
+    "driveMealy",
+    "unfoldMealy",
+    "logMealy",
+]

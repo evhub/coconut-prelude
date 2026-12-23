@@ -258,6 +258,25 @@ def _derive_representable(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> No
     )
 
 
+def _derive_for_elements(name: str, method: str, base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
+    """Derives a class whose method works on a type's elements, which are found once they're needed."""
+
+    def derive_one(con: T.Any) -> None:
+        def shapes() -> T.Any:
+            from prelude.base.fields import shapes_of
+            return shapes_of(con)
+
+        shapes_once = memoize(1)(shapes)
+
+        def derived_method(self: T.Any, *args: T.Any) -> T.Any:
+            from prelude.base.fields import derived
+            return derived(name, shapes_once)(self, *args)
+
+        _set_attr(con, method, derived_method)
+
+    consume(map(derive_one, constructors))
+
+
 _derivers: T.Dict[str, (T.Any?, T.Tuple[T.Any, ...]) -> None] = {
     "Eq": _derive_nothing,  # data types already have structural equality
     "Show": _derive_nothing,  # show already works on all data types
@@ -266,6 +285,9 @@ _derivers: T.Dict[str, (T.Any?, T.Tuple[T.Any, ...]) -> None] = {
     "Bounded": _derive_bounded,
     "Read": _derive_read,
     "Representable": _derive_representable,
+    "Functor": _derive_for_elements$("Functor", "__fmap__"),
+    "Foldable": _derive_for_elements$("Foldable", "__toList__"),
+    "Traversable": _derive_for_elements$("Traversable", "__traverse__"),
 }
 
 
@@ -284,6 +306,15 @@ def deriving(*classes: T.Any) -> (...) -> None:
     and Bounded, or as strings of their names. "Representable" is for
     Data.Functor.Rep: a data type whose fields all hold elements is a table
     of them, whose positions are the fields' names.
+
+    "Functor", "Foldable", and "Traversable" go by the fields' annotations: a
+    type's elements are what has the type of its last parameter, whether it's
+    a field, in a list (or any other Functor), in a tuple, or (for Functor)
+    what a function gives.
+        union Tree[A]:
+            data Leaf()
+            data Branch(left: Tree[A], value: A, right: Tree[A])
+        deriving("Functor", "Foldable", "Traversable")(Tree)
     """
     names = (
         classes

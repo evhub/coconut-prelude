@@ -1,0 +1,13 @@
+"""
+Data.Functor.Contravariant.Conclude (the semigroupoids package): the consumer
+that never gets anything, which makes no difference to a decide.
+"""
+
+from prelude.Data.Functor.Contravariant.Divisible import lose, lost
+
+#: conclude :: Conclude f => (a -> Void) -> f a
+conclude = lose
+#: concluded :: Conclude f => f Void
+concluded = lost
+
+__all__ = ["conclude", "concluded"]

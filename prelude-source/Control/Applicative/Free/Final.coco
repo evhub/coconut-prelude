@@ -1,0 +1,9 @@
+"""
+Control.Applicative.Free.Final: a free applicative that's a function of how to run it,
+in Haskell. Here, it's Control.Applicative.Free's, which does everything that can.
+"""
+
+from prelude.Control.Applicative.Free import Ap, liftAp, runAp, runAp_, hoistAp, retractAp  # NOQA (re-exported)
+
+
+__all__ = ["Ap", "liftAp", "runAp", "runAp_", "hoistAp", "retractAp"]

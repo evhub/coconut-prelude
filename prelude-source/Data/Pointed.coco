@@ -1,0 +1,30 @@
+"""
+Data.Pointed (the pointed package): putting one value in a structure.
+
+Haskell finds which structure from the type that's needed. Here, point takes
+something to be like first (a type, or any value of it); pure(x) is point for
+one that's found out later.
+
+    point(list, 1) == [1]
+    point(frozenset, 1) == frozenset({1})
+    point(Sum, 1) == Sum(1)
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, pure
+from prelude.base.instances import defines, method
+
+
+case def point:
+    """
+    point :: Pointed p => a -> p a
+    -- for a type of your own that isn't an Applicative, define a static
+    --  __point__(x) method
+    """
+    type(like: T.Any, x: T.Any) -> T.Any
+    case(like, x if like `defines` "__point__") = method(like, "__point__")(x)
+    case(like, x) = pure(x) `asTypeOf` like
+
+
+__all__ = ["point"]

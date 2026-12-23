@@ -1,0 +1,97 @@
+"""
+Control.Alternative.Free (the free package): free Alternatives, for programs whose
+instructions don't depend on each other's results, and that can choose between
+several.
+
+    data Flag(name)
+
+    verbose = liftAlt(Flag("verbose")) `alt` liftAlt(Flag("v")) `alt` pure(None)
+
+    runAlt(flag => lookup(flag.name, given), verbose)    # in Maybe
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, alt, ap, asTypeOf, empty, pure
+
+
+union AltF[A]:
+    """
+    data AltF f a = Ap (f x) (Alt f (x -> a)) | Pure a
+    -- one alternative: an instruction and what to do after it, or a result
+    """
+    data Pure(x: A)
+    data Ap(fx: T.Any, rest: Alt[T.Any])
+
+    with:
+        case def __fmap__:
+            type(self, func: T.Any -> T.Any) -> AltF[T.Any]
+            case(Pure(x), func) = Pure(func(x))
+            case(Ap(fx, rest), func) = Ap(fx, \fmap((f => f ..> func), rest))
+
+
+data Alt[A](alternatives: T.Tuple[AltF[A], ...]):
+    """
+    newtype Alt f a = Alt {alternatives :: [AltF f a]}
+    -- build one from liftAlt, pure, empty, fmap, ap, and alt
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Alt[B] = Alt((Pure(x),))
+
+    @staticmethod
+    def __empty__() -> Alt[T.Any] = Alt(())
+
+    def __fmap__[B](self, func: A -> B) -> Alt[B] = Alt(tuple(x.__fmap__(func) for x in self.alternatives))
+
+    def __ap__(self, other: T.Any) -> Alt[T.Any] =
+        Alt(tuple(x for func in self.alternatives for x in _apply(func, xs).alternatives)) where:
+            xs = other `asTypeOf` self
+
+    def __alt__[B](self, other: Alt[B]) -> Alt[A | B] = Alt((*self.alternatives, *other.alternatives))
+
+    def __mappend__[B](self, other: Alt[B]) -> Alt[A | B] = self.__alt__(other)
+
+    @staticmethod
+    def __mempty__() -> Alt[T.Any] = Alt(())
+
+
+case def _apply:
+    """One alternative's function, applied to all of the alternatives for its argument."""
+    type(func: AltF[T.Any], xs: Alt[T.Any]) -> Alt[T.Any]
+    case(Pure(func), xs) = xs.__fmap__(func)
+    case(Ap(fx, rest), xs) = Alt((Ap(fx, rest.__fmap__(f => x => y => f(y)(x)).__ap__(xs)),))
+
+
+def liftAlt(fx: T.Any) -> Alt[T.Any] =
+    """
+    liftAlt :: f a -> Alt f a
+    -- the program of the one instruction fx
+    """
+    Alt((Ap(fx, Alt.__pure__(ident)),))
+
+
+def runAlt(nat: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    runAlt :: Alternative g => (forall x. f x -> g x) -> Alt f a -> g a
+    -- interprets each instruction with nat, as an action of an Alternative g
+    """
+    reduce(((acc, x) => _run(nat, x) `alt` acc), reversed((m `asTypeOf` Alt(())).alternatives), empty)
+
+
+case def _run:
+    type(nat: T.Any -> T.Any, x: AltF[T.Any]) -> T.Any
+    case(_, Pure(x)) = pure(x)
+    case(nat, Ap(fx, rest)) = \fmap((x => f => f(x)), nat(fx)) `ap` runAlt(nat, rest)
+
+
+def hoistAlt(nat: T.Any -> T.Any, m: T.Any) -> Alt[T.Any] =
+    """
+    hoistAlt :: (forall a. f a -> g a) -> Alt f b -> Alt g b
+    -- translates every instruction with nat
+    """
+    Alt(tuple(
+        Ap(nat(x.fx), hoistAlt(nat, x.rest)) if x `isinstance` Ap else x for x in (m `asTypeOf` Alt(())).alternatives
+    ))
+
+
+__all__ = ["Alt", "AltF", "Ap", "Pure", "liftAlt", "runAlt", "hoistAlt"]

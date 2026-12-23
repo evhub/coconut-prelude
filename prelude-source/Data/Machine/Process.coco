@@ -1,0 +1,424 @@
+"""
+Data.Machine.Process: machines with one input, which go together with ~>.
+
+    from prelude.Data.Machine import operator ~>
+
+    source(range(10**9)) ~> filtered(even) ~> mapping((+)$(1)) ~> taking(3) |> run == [1, 3, 5]
+
+Each one does what it needs to for the next output of the last one, and no more.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.foldable import toList
+from prelude.base.show import show
+from prelude.base.types import Maybe, maybe
+from prelude.Control.Arrow import Kleisli
+from prelude.Data.Machine.Is import Is, Refl
+from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, stopped
+from prelude.Text.Read import readMaybe
+
+#: type Process a b = Machine (Is a) b
+type Process[A, B] = MachineT[Is[A], B]
+#: type ProcessT m a b = MachineT m (Is a) b
+type ProcessT[A, B] = MachineT[Is[A], B]
+type _P = MachineT[T.Any, T.Any]
+
+
+def _asking(func: T.Any -> _P, otherwise: _P = stopped) -> _P = Await(func, Refl, otherwise)
+
+
+# Putting them together:
+
+
+def feedTo[K, A, B](ma: MachineT[K, A], mp: MachineT[Is[A], B]) -> MachineT[K, B] =
+    """
+    (~>) :: Monad m => MachineT m k b -> ProcessT m b c -> MachineT m k c
+    -- gives everything that a machine gives to a process
+    """
+    Later(() => _feed(mp, ma))
+
+
+def feedFrom[K, A, B](mp: MachineT[Is[A], B], ma: MachineT[K, A]) -> MachineT[K, B] =
+    """
+    (<~) :: Monad m => ProcessT m b c -> MachineT m k b -> MachineT m k c
+    """
+    feedTo(ma, mp)
+
+
+operator ~>
+operator <~
+
+(~>) = feedTo
+(<~) = feedFrom
+
+
+def _feed(mp: _P, ma: _P) -> _P:
+    match force(mp):
+        case Yield(x, rest):
+            return Yield(x, Later(() => _feed(rest, ma)))
+        case Acting(action):
+            return acting(action, _feed$(?, ma))
+        case Await(func, _, otherwise) as waiting:
+            match force(ma):
+                case Yield(y, more):
+                    return _feed(func(y), more)
+                case Await(use, request, or_else):
+                    return Await(x => _feed(waiting, use(x)), request, Later(() => _feed(waiting, or_else)))
+                case Acting(source_action):
+                    return acting(source_action, _feed$(waiting))
+                case _:
+                    return _feed(otherwise, stopped)
+        case _:
+            return stopped
+
+
+def supply[A, B](xs: A$[], m: MachineT[Is[A], B]) -> MachineT[Is[A], B] =
+    """
+    supply :: (Foldable f, Monad m) => f a -> ProcessT m a b -> ProcessT m a b
+    -- a process that has been given some of its inputs
+    """
+    Later(() => _supply(tuple(toList(xs)), 0, m))
+
+
+def _supply(xs: T.Tuple[T.Any, ...], i: int, m: _P) -> _P:
+    if i == len(xs):
+        return m
+    match force(m):
+        case Yield(x, rest):
+            return Yield(x, Later(() => _supply(xs, i, rest)))
+        case Await(func, _, _):
+            return _supply(xs, i + 1, func(xs[i]))
+        case Acting(action):
+            return acting(action, _supply$(xs, i))
+        case _:
+            return stopped
+
+
+def process(func: (T.Any, T.Any) -> T.Any, m: _P) -> _P:
+    """
+    process :: Monad m => (forall a. k a -> i -> a) -> MachineT m k o -> ProcessT m i o
+    -- a process from any machine, given what to make of an input for a request
+    """
+    match m:
+        case Yield(x, rest):
+            return Yield(x, Later(() => process(func, rest)))
+        case Await(use, request, otherwise):
+            return _asking((x => process(func, use(func(request, x)))), Later(() => process(func, otherwise)))
+        case Later(get):
+            return Later(() => process(func, get()))
+        case Acting(action):
+            return acting(action, process$(func))
+        case _:
+            return m
+
+
+# Processes:
+
+
+#: echo :: Process a a
+#: -- gives its inputs
+echo: MachineT[Is[T.Any], T.Any] = _asking(x => Yield(x, Later(() => echo)))
+
+
+def mapping[A, B](func: A -> B) -> MachineT[Is[A], B] =
+    """
+    mapping :: Category k => (a -> b) -> Machine (k a) b
+    """
+    _asking(x => Yield(func(x), Later(() => mapping(func))))
+
+
+def autoM(func: T.Any -> T.Any) -> MachineT[Is[T.Any], T.Any] =
+    """
+    autoM :: (Category k, Monad m) => (a -> m b) -> MachineT m (k a) b
+    -- does an action for each input, and gives its result
+    """
+    _asking(x => acting(func(x), y => Yield(y, Later(() => autoM(func)))))
+
+
+#: traversing :: (Category k, Monad m) => (a -> m b) -> MachineT m (k a) b
+traversing = autoM
+#: sequencing :: (Category k, Monad m) => MachineT m (k (m a)) a
+#: -- does each action that it's given
+sequencing: MachineT[Is[T.Any], T.Any] = autoM(ident)
+
+
+def filtered[A](pred: A -> T.Any) -> MachineT[Is[A], A] =
+    """
+    filtered :: (a -> Bool) -> Process a a
+    """
+    _asking(x => Yield(x, Later(() => filtered(pred))) if pred(x) else filtered(pred))
+
+
+def taking(n: int) -> MachineT[Is[T.Any], T.Any] =
+    """
+    taking :: Int -> Process a a
+    -- gives the first n, and stops without asking for another
+    """
+    stopped if n <= 0 else _asking(x => Yield(x, Later(() => taking(n - 1))))
+
+
+def dropping(n: int) -> MachineT[Is[T.Any], T.Any] =
+    """
+    dropping :: Int -> Process a a
+    """
+    echo if n <= 0 else _asking(_ => dropping(n - 1))
+
+
+def takingWhile[A](pred: A -> T.Any) -> MachineT[Is[A], A] =
+    """
+    takingWhile :: (a -> Bool) -> Process a a
+    """
+    _asking(x => Yield(x, Later(() => takingWhile(pred))) if pred(x) else stopped)
+
+
+def droppingWhile[A](pred: A -> T.Any) -> MachineT[Is[A], A] =
+    """
+    droppingWhile :: (a -> Bool) -> Process a a
+    """
+    _asking(x => droppingWhile(pred) if pred(x) else Yield(x, echo))
+
+
+#: takingJusts :: Process (Maybe a) a
+#: -- until there's a Nothing
+takingJusts: MachineT[Is[Maybe[T.Any]], T.Any] = _asking(maybe$(stopped, x => Yield(x, Later(() => takingJusts))))
+
+
+def buffered(n: int) -> MachineT[Is[T.Any], T.List[T.Any]] =
+    """
+    buffered :: Int -> Process a [a]
+    -- lists of n inputs, the last of which can be shorter
+    """
+    _asking(x => _buffering(n, (x,)))
+
+
+def _buffering(n: int, got: T.Tuple[T.Any, ...]) -> _P =
+    (
+        Yield([*got], Later(() => buffered(n))) if len(got) >= n
+        else _asking((x => _buffering(n, (*got, x))), Later(() => Yield([*got], stopped)))
+    )
+
+
+def prepended(xs: T.Any) -> MachineT[Is[T.Any], T.Any] =
+    """
+    prepended :: Foldable f => f a -> Process a a
+    -- gives these before its inputs
+    """
+    _giving(toList(xs), echo)
+
+
+def _giving(xs: T.Any, after: _P) -> _P =
+    """Gives everything in xs (which is only looked at as far as it's needed), and then goes on with another machine."""
+    _next_of(iter(xs)) where:
+        end = object()
+        def _next_of(it: T.Iterator[T.Any]) -> _P = Later(memoize(1)(() => _given(next(it, end), it)))
+        def _given(x: T.Any, it: T.Iterator[T.Any]) -> _P = after if x is end else Yield(x, _next_of(it))
+
+
+#: asParts :: Foldable f => Process (f a) a
+#: -- everything that's in each input
+asParts: MachineT[Is[T.Any], T.Any] = _asking(xs => _giving(toList(xs), asParts))
+#: flattened :: Foldable f => Process (f a) a
+flattened = asParts
+
+
+def sinkPart_(split: T.Any -> (T.Any; T.Any), m: _P) -> _P:
+    """
+    sinkPart_ :: Monad m => (a -> (b, c)) -> ProcessT m c Void -> ProcessT m a b
+    -- gives a part of each input, and the other part to a process that doesn't
+    --  give anything itself
+    """
+    match force(m):
+        case Await(func, _, otherwise):
+            return _asking(
+                (x => (def ((keep, sink)) => Yield(keep, Later(() => sinkPart_(split, func(sink)))))(split(x))),
+                Later(() => sinkPart_(split, otherwise))
+            )
+        case Acting(action):
+            return acting(action, sinkPart_$(split))
+        case Yield(x, _):
+            raise TypeError(f"sinkPart_'s process gave {x!r}, but it can't give anything")
+        case _:
+            return stopped
+
+
+def \scan[A, B](func: (A, B) -> A, x: A) -> MachineT[Is[B], A] =
+    """
+    scan :: Category k => (a -> b -> a) -> a -> Machine (k b) a
+    -- x, and what it has become after each input
+    """
+    Yield(x, _asking(y => \scan(func, func(x, y))))
+
+
+def scan1[A](func: (A, A) -> A) -> MachineT[Is[A], A] =
+    """
+    scan1 :: Category k => (a -> a -> a) -> Machine (k a) a
+    """
+    _asking(\scan$(func))
+
+
+def scanMap(func: T.Any -> T.Any) -> MachineT[Is[T.Any], T.Any] =
+    """
+    scanMap :: (Category k, Monoid b) => (a -> b) -> Machine (k a) b
+    """
+    \scan((x, y) => x `mappend` func(y), mempty)
+
+
+def fold[A, B](func: (A, B) -> A, x: A) -> MachineT[Is[B], A] =
+    """
+    fold :: Category k => (a -> b -> a) -> a -> Machine (k b) a
+    -- gives one thing, once there aren't any more inputs
+    """
+    _asking((y => fold(func, func(x, y))), Later(() => Yield(x, stopped)))
+
+
+def fold1[A](func: (A, A) -> A) -> MachineT[Is[A], A] =
+    """
+    fold1 :: Category k => (a -> a -> a) -> Machine (k a) a
+    """
+    _asking(fold$(func))
+
+
+#: final :: Category k => Machine (k a) a
+#: -- the last input
+final: MachineT[Is[T.Any], T.Any] = fold1((_, x) => x)
+
+
+def finalOr[A](x: A) -> MachineT[Is[A], A] =
+    """
+    finalOr :: Category k => a -> Machine (k a) a
+    -- the last input, or x if there wasn't one
+    """
+    fold(((_, y) => y), x)
+
+
+#: largest :: (Category k, Ord a) => Machine (k a) a
+largest: MachineT[Is[T.Any], T.Any] = fold1(max)
+#: smallest :: (Category k, Ord a) => Machine (k a) a
+smallest: MachineT[Is[T.Any], T.Any] = fold1(min)
+
+
+def intersperse[A](sep: A) -> MachineT[Is[A], A] =
+    """
+    intersperse :: Category k => a -> Machine (k a) a
+    """
+    _asking(x => Yield(x, _separated(sep)))
+
+
+def _separated(sep: T.Any) -> _P = _asking(x => Yield(sep, Yield(x, Later(() => _separated(sep)))))
+
+
+def reading[A](tp: T.Type[A]) -> MachineT[Is[str], A] =
+    """
+    reading :: (Category k, Read a) => Machine (k String) a
+    -- reads each input as a tp, and stops at one that isn't
+    """
+    _asking(s => maybe(stopped, x => Yield(x, Later(() => reading(tp))), readMaybe(s, tp)))
+
+
+#: showing :: (Category k, Show a) => Machine (k a) String
+showing: MachineT[Is[T.Any], str] = mapping(show)
+
+
+def strippingPrefix(prefix: _P, m: _P) -> _P:
+    """
+    strippingPrefix :: (Eq b, Monad m) => MachineT m (k a) b -> MachineT m (k a) b -> MachineT m (k a) b
+    -- what a machine gives after the outputs of the first one, or nothing if it
+    --  doesn't start with them
+    """
+    match force(prefix):
+        case Yield(x, rest):
+            return _verify(x, rest, m)
+        case Await(func, request, otherwise):
+            return Await(x => strippingPrefix(func(x), m), request, Later(() => strippingPrefix(otherwise, m)))
+        case Acting(action):
+            return acting(action, strippingPrefix$(?, m))
+        case _:
+            return m
+
+
+def _verify(x: T.Any, rest: _P, m: _P) -> _P:
+    match force(m):
+        case Yield(y, m_rest):
+            return strippingPrefix(rest, m_rest) if x == y else stopped
+        case Await(func, request, otherwise):
+            return Await(y => _verify(x, rest, func(y)), request, Later(() => _verify(x, rest, otherwise)))
+        case Acting(action):
+            return acting(action, _verify$(x, rest))
+        case _:
+            return stopped
+
+
+# Other things that are processes:
+
+
+case def auto:
+    """
+    class Automaton k where
+        auto :: k a b -> Process a b
+    -- the process that's like a function, a Mealy, or a Moore. For a type of your
+    --  own, define an __auto__ method.
+    """
+    type(x: T.Any) -> MachineT[Is[T.Any], T.Any]
+    case(x if x `defines` "__auto__") = method(x, "__auto__")()
+    case(_ `isinstance` Is) = echo
+    case(func if callable(func)) = mapping(func)
+    case(x) = noInstance("Automaton", x)
+
+
+case def autoT:
+    """
+    class AutomatonM x where
+        autoT :: Monad m => x m a b -> ProcessT m a b
+    -- the process that's like a Kleisli, a MealyT, or a MooreT. For a type of
+    --  your own, define an __autoT__ method.
+    """
+    type(x: T.Any) -> MachineT[Is[T.Any], T.Any]
+    case(x if x `defines` "__autoT__") = method(x, "__autoT__")()
+    case(Kleisli(func)) = autoM(func)
+    case(x) = noInstance("AutomatonM", x)
+
+
+__all__ = [
+    (~>).__name__,
+    (<~).__name__,
+    "feedTo",
+    "feedFrom",
+    "supply",
+    "process",
+    "echo",
+    "mapping",
+    "autoM",
+    "traversing",
+    "sequencing",
+    "filtered",
+    "taking",
+    "dropping",
+    "takingWhile",
+    "droppingWhile",
+    "takingJusts",
+    "buffered",
+    "prepended",
+    "asParts",
+    "flattened",
+    "sinkPart_",
+    "scan",
+    "scan1",
+    "scanMap",
+    "fold",
+    "fold1",
+    "final",
+    "finalOr",
+    "largest",
+    "smallest",
+    "intersperse",
+    "reading",
+    "showing",
+    "strippingPrefix",
+    "auto",
+    "autoT",
+    "Process",
+    "ProcessT",
+]

@@ -1,0 +1,39 @@
+"""
+Data.Semigroupoid.Static (the semigroupoids package): arrows that are functions in
+some structure, such as a list of functions, or an action that gives one.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, \fmap, pure
+from prelude.base.newtype import Wrapper
+from prelude.Data.Functor.Alt import alt1
+from prelude.Data.Functor.Apply import ap1, liftF2
+
+
+data Static(runStatic: T.Any) from Monadic[T.Any], Wrapper:
+    """
+    newtype Static f a b = Static {runStatic :: f (a -> b)}
+    -- an Arrow (for Control.Arrow's functions) and an Applicative
+    """
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Static = Static(pure(func))
+
+    def __andThen__(self, other: Static) -> Static = Static(
+        liftF2(((f, g) => f ..> g), self.runStatic, other.runStatic)
+    )
+
+    def __first__(self) -> Static = Static(\fmap((f => (def ((x, z)) => (f(x), z))), self.runStatic))
+
+    def __fmap__(self, func: T.Any) -> Static = Static(\fmap((f => f ..> func), self.runStatic))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Static = Static(pure(const(x)))
+
+    def __ap__(self, other: Static) -> Static =
+        Static(ap1(\fmap((f => g => x => f(x)(g(x))), self.runStatic), other.runStatic))
+
+    def __alt__(self, other: Static) -> Static = Static(alt1(self.runStatic, other.runStatic))
+
+
+__all__ = ["Static"]

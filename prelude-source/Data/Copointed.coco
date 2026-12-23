@@ -1,0 +1,37 @@
+"""
+Data.Copointed (the pointed package): getting a value out of a structure that
+always has one.
+
+    copoint(NonEmpty(1, [2])) == 1
+    copoint(("key", 5)) == 5
+    copoint(Compose(Identity(Sum(1)))) == 1
+"""
+
+import typing as T
+
+from prelude.base.classes import _is_plain_tuple
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Newtype
+from prelude.Control.Applicative.Backwards import Backwards
+from prelude.Control.Comonad import extract
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Reverse import Reverse
+from prelude.Data.Functor.Sum import InL, InR
+
+
+case def copoint:
+    """
+    copoint :: Copointed p => p a -> a
+    -- for a type of your own that isn't a Comonad, define a __copoint__ method
+    """
+    type(xs: T.Any) -> T.Any
+    case(xs if xs `defines` "__copoint__") = method(xs, "__copoint__")()
+    case(xs if xs `defines` "__extract__") = extract(xs)
+    case(Compose(xs)) = copoint(copoint(xs))
+    case((InL(xs)) or (InR(xs)) or (Backwards(xs)) or (Reverse(xs))) = copoint(xs)
+    case(x `isinstance` Newtype) = x.unwrap()
+    case(xs if _is_plain_tuple(xs) and xs) = xs[-1]
+    case(xs) = extract(xs)
+
+
+__all__ = ["copoint"]

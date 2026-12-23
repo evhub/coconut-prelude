@@ -29,12 +29,14 @@ from prelude.base.classes import (
     \lift,
     liftIO,
     asActionOf,
+    asTypeOf,
     DeferredBind,
     Pure as _PurePlaceholder,
 )
 from prelude.base.foldable import traverse
 from prelude.base.trampoline import Bind
 import prelude.Control.Monad.Free as _F
+from prelude.Data.Functor.Identity import Identity, runIdentity
 
 
 union FreeF:
@@ -265,6 +267,60 @@ def intercalateT(sep: T.Any, m: T.Any) -> T.Any =
     _over(runFreeT(m), pure, fx => fx `bind` iterTM$(rest => sep `bind` (_ => join(rest))))
 
 
+# For FreeT over Identity (Haskell's Free f, from this module):
+
+
+def runFree(m: T.Any) -> FreeF =
+    """
+    runFree :: Free f a -> FreeF f a (Free f a)
+    -- the next step of a program that hasn't got any actions of another monad
+    """
+    runIdentity(runFreeT(m) `asTypeOf` Identity(None))
+
+
+def free(step: FreeF) -> FreeT =
+    """
+    free :: FreeF f a (Free f a) -> Free f a
+    """
+    FreeT(Identity(step))
+
+
+def retract(m: T.Any) -> T.Any =
+    """
+    retract :: Monad f => Free f a -> f a
+    -- runs a program whose instructions are themselves actions of a monad
+    """
+    _retract_step(runFree(m))
+
+
+case def _retract_step:
+    type(step: FreeF) -> T.Any
+    case(Pure(x)) = pure(x)
+    case(Free(fx)) = fx `bind` retract
+
+
+def \iter(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iter :: Functor f => (f a -> a) -> Free f a -> a
+    -- folds the program with an algebra whose instruction fields hold the
+    --  results of the rest of the program
+    """
+    _iter_step(alg, runFree(m))
+
+
+case def _iter_step:
+    type(alg: T.Any -> T.Any, step: FreeF) -> T.Any
+    case(_, Pure(x)) = x
+    case(alg, Free(fx)) = alg(fmap(\iter$(alg), fx))
+
+
+def iterM(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iterM :: (Functor f, Monad m) => (f (m a) -> m a) -> Free f a -> m a
+    """
+    iterT(alg, hoistFreeT(runIdentity ..> pure, m))
+
+
 __all__ = [
     "FreeF",
     "Pure",
@@ -286,4 +342,9 @@ __all__ = [
     "partialIterT",
     "intersperseT",
     "intercalateT",
+    "runFree",
+    "free",
+    "retract",
+    "iter",
+    "iterM",
 ]

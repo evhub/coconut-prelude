@@ -28,6 +28,13 @@ case def cohoist:
     case(_, w) = noInstance("ComonadHoist", w)
 
 
+case def _inside:
+    """The first comonad in a stack of transformers that has an attribute, which is what it's found by."""
+    type(attribute: str, w: T.Any) -> T.Any
+    case(attribute, w if w `hasattr` attribute) = w
+    case(attribute, w) = _inside(attribute, lower(w))
+
+
 __all__ = [
     "lower",
     "cohoist",

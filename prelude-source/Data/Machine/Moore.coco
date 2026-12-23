@@ -1,0 +1,89 @@
+"""
+Data.Machine.Moore: Moore machines, which have a value, and change with each
+input.
+
+    total = unfoldMoore(n => (n, (+)$(n)), 0)
+
+    run(source([1, 2, 3]) ~> auto(total)) == [0, 1, 3, 6]
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, \fmap, mappend, mempty
+from prelude.Data.Machine.Is import Is, Refl
+from prelude.Data.Machine.Type import Await, MachineT, Yield, stopped
+
+
+data Moore[A, B](value: B, step: A -> T.Any) from Monadic[B]:
+    """
+    data Moore a b = Moore b (a -> Moore a b)
+    -- a Monad, a Comonad, and a Profunctor
+    """
+
+    @staticmethod
+    def __pure__[C](x: C) -> Moore[T.Any, C] = Moore(x, _ => Moore.__pure__(x))
+
+    def __fmap__[C](self, func: B -> C) -> Moore[A, C] = self.__dimap__(ident, func)
+
+    def __ap__(self, other: Moore[A, T.Any]) -> Moore[A, T.Any] = self._with(((f, x) => f(x)), other)
+
+    def _with(self, func: (T.Any, T.Any) -> T.Any, other: Moore[A, T.Any]) -> Moore[A, T.Any] =
+        Moore(func(self.value, other.value), x => self.step(x)._with(func, other.step(x)))
+
+    def __bind__[C](self, func: B -> Moore[A, C]) -> Moore[A, C] = _joined(self.__fmap__(func))
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Moore[T.Any, T.Any] =
+        Moore(g(self.value), x => self.step(f(x)).__dimap__(f, g))
+
+    def __extract__(self) -> B = self.value
+
+    def __extend__[C](self, func: Moore[A, B] -> C) -> Moore[A, C] = Moore(
+        func(self), x => self.step(x).__extend__(func)
+    )
+
+    def __cosieve__(self, xs: A[]) -> B = reduce((m, x) => m.step(x), xs, self).value
+
+    @staticmethod
+    def __cotabulate__(func: T.Any -> T.Any) -> Moore[T.Any, T.Any] = _tabulated(func, [])
+
+    def __closed__(self) -> Moore[T.Any, T.Any] =
+        Moore.__cotabulate__(funcs => x => self.__cosieve__([func(x) for func in funcs]))
+
+    def __mappend__(self, other: Moore[A, B]) -> Moore[A, B] = self._with(mappend, other)
+
+    @staticmethod
+    def __mempty__() -> Moore[T.Any, T.Any] = Moore.__pure__(mempty)
+
+    def __auto__(self) -> MachineT[Is[A], B] =
+        Yield(self.value, Await(x => self.step(x).__auto__(), Refl, stopped))
+
+    def __repr__(self) -> str = f"Moore({self.value!r}, ...)"
+
+
+def _joined(m: Moore[T.Any, T.Any]) -> Moore[T.Any, T.Any] =
+    """The value of each machine that m has, after all of the inputs so far."""
+    Moore(m.value.value, x => _joined(\fmap(inner => inner.step(x), m.step(x))))
+
+
+def _tabulated(func: T.Any -> T.Any, before: T.List[T.Any]) -> Moore[T.Any, T.Any] =
+    Moore(func(before), x => _tabulated(func, [*before, x]))
+
+
+def unfoldMoore[S, B](func: S -> (B; T.Any -> S), state: S) -> Moore[T.Any, B] =
+    """
+    unfoldMoore :: (s -> (b, a -> s)) -> s -> Moore a b
+    """
+    Moore(x, step ..> unfoldMoore$(func)) where:
+        x, step = func(state)
+
+
+#: logMoore :: Monoid m => Moore m m
+#: -- everything it has been given, put together
+logMoore: Moore[T.Any, T.Any] = unfoldMoore((x => (x, y => x `mappend` y)), mempty)
+
+
+__all__ = [
+    "Moore",
+    "unfoldMoore",
+    "logMoore",
+]

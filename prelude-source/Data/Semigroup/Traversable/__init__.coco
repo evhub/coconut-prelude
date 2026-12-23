@@ -1,0 +1,49 @@
+"""
+Data.Semigroup.Traversable (the semigroupoids package): traversals of what isn't
+empty, which don't need a pure, so they can be in a mapping.
+
+    traverse1((x => {"plain": x, "loud": x.upper()}), ["a", "b"]) == {"plain": ["a", "b"], "loud": ["A", "B"]}
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.foldable import traverse
+from prelude.base.types import Left, Right, error
+from prelude.Data.Functor.Apply import MaybeApply
+from prelude.Data.Semigroup.Foldable import foldMap1
+
+
+def traverse1Maybe(func: T.Any -> T.Any, xs: T.Any) -> MaybeApply[T.Any] =
+    """
+    traverse1Maybe :: (Traversable t, Apply f) => (a -> f b) -> t a -> MaybeApply f (t b)
+    -- a traversal of what can be empty
+    """
+    traverse((x => MaybeApply(Left(func(x)))), xs) `asTypeOf` MaybeApply(Right(None))
+
+
+def traverse1(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    traverse1 :: (Traversable1 t, Apply f) => (a -> f b) -> t a -> f (t b)
+    """
+    _effect("traverse1", traverse1Maybe(func, xs))
+
+
+case def _effect:
+    type(name: str, result: MaybeApply[T.Any]) -> T.Any
+    case(_, MaybeApply(Left(action))) = action
+    case(name, _) = error(f"Data.Semigroup.Traversable.{name}: empty structure")
+
+
+def sequence1(xs: T.Any) -> T.Any =
+    """
+    sequence1 :: (Traversable1 t, Apply f) => t (f b) -> f (t b)
+    """
+    traverse1(ident, xs)
+
+
+#: foldMap1Default :: (Traversable1 f, Semigroup m) => (a -> m) -> f a -> m
+foldMap1Default = foldMap1
+
+
+__all__ = ["traverse1", "sequence1", "traverse1Maybe", "foldMap1Default"]

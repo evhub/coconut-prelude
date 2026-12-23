@@ -1,0 +1,91 @@
+"""
+Data.Functor.Bind (the semigroupoids package): >>= without needing a pure.
+
+What's at a key of a mapping goes on with what's at the same key of the mapping
+that a function gives for it:
+
+    {"a": 1, "b": 2} >>- (x => {"a": x + 1}) == {"a": 2}
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.classes import \fmap, bind, rebuild
+
+
+case def bind1:
+    """
+    (>>-) :: Bind m => m a -> (a -> m b) -> m b
+    """
+    type(m: T.Any, func: T.Any -> T.Any) -> T.Any
+    case(m `isinstance` _Mapping, func) =
+        rebuild(m, ((k, ys[k]) for k, ys in ((k, func(x)) for k, x in m.items()) if k in ys))
+    case(m, func) = bind(m, func)
+
+
+def join1(m: T.Any) -> T.Any =
+    """
+    join :: Bind m => m (m a) -> m a
+    """
+    bind1(m, ident)
+
+
+def bind1Flipped(func: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    (-<<) :: Bind m => (a -> m b) -> m a -> m b
+    """
+    bind1(m, func)
+
+
+def kleisli1(f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any -> T.Any =
+    """
+    (->-) :: Bind m => (a -> m b) -> (b -> m c) -> a -> m c
+    """
+    x => bind1(f(x), g)
+
+
+def kleisli1Flipped(g: T.Any -> T.Any, f: T.Any -> T.Any) -> T.Any -> T.Any =
+    """
+    (-<-) :: Bind m => (b -> m c) -> (a -> m b) -> a -> m c
+    """
+    kleisli1(f, g)
+
+
+def apDefault(fs: T.Any, xs: T.Any) -> T.Any =
+    """
+    apDefault :: Bind f => f (a -> b) -> f a -> f b
+    -- ap1, from bind1
+    """
+    bind1(fs, func => \fmap(func, xs))
+
+
+def returning(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    returning :: Functor f => f a -> (a -> b) -> f b
+    """
+    \fmap(func, xs)
+
+
+operator >>-
+operator -<<
+operator ->-
+operator -<-
+(>>-) = bind1
+(-<<) = bind1Flipped
+(->-) = kleisli1
+(-<-) = kleisli1Flipped
+
+
+__all__ = [
+    "bind1",
+    "join1",
+    "bind1Flipped",
+    "kleisli1",
+    "kleisli1Flipped",
+    "apDefault",
+    "returning",
+    (>>-).__name__,
+    (-<<).__name__,
+    (->-).__name__,
+    (-<-).__name__,
+]

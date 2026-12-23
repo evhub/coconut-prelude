@@ -1,0 +1,115 @@
+"""
+Control.Comonad.Env: the environment comonad, a value together with an
+environment it can read (the dual of Reader); Haskell's pairs (e, a).
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, mappend
+from prelude.Control.Comonad import extract, extend, capply
+from prelude.Control.Comonad.Trans.Class import _inside
+
+E = T.TypeVar("E")
+A = T.TypeVar("A")
+B = T.TypeVar("B")
+
+
+data Env[E, A](environment: E, value: A):
+    """
+    data Env e a = Env e a
+    """
+    def __fmap__[B](self, func: A -> B) -> Env[E, B] = Env(self.environment, func(self.value))
+
+    def __extract__(self) -> A = self.value
+
+    def __duplicate__(self) -> Env[E, Env[E, A]] = Env(self.environment, self)
+
+    def __capply__(self, other: Env[E, T.Any]) -> Env[E, T.Any] =
+        Env(mappend(self.environment, other.environment), T.cast(T.Any, self.value)(other.value))
+
+
+data EnvT(environment, lower):
+    """
+    data EnvT e w a = EnvT e (w a)
+    -- the environment comonad transformer: another comonad (lower)
+    --  together with an environment (ask, asks, and local work on it too)
+    """
+    def __fmap__(self, func: T.Any) -> EnvT = EnvT(self.environment, fmap(func, self.lower))
+
+    def __extract__(self) -> T.Any = extract(self.lower)
+
+    def __extend__(self, func: T.Any -> T.Any) -> EnvT =
+        EnvT(self.environment, extend(w => func(EnvT(self.environment, w)), self.lower))
+
+    def __capply__(self, other: EnvT) -> EnvT =
+        EnvT(mappend(self.environment, other.environment), capply(self.lower, other.lower))
+
+    def __lower__(self) -> T.Any = self.lower
+
+    def __cohoist__(self, nat: T.Any -> T.Any) -> EnvT = EnvT(self.environment, nat(self.lower))
+
+
+def \env[E, A](e: E, value: A) -> Env[E, A] =
+    """
+    env :: e -> a -> Env e a
+    """
+    Env(e, value)
+
+
+def runEnv[E, A](w: Env[E, A]) -> (E; A) =
+    """
+    runEnv :: Env e a -> (e, a)
+    """
+    (w.environment, w.value)
+
+
+def runEnvT(w: EnvT) -> (T.Any; T.Any) =
+    """
+    runEnvT :: EnvT e w a -> (e, w a)
+    """
+    (w.environment, w.lower)
+
+
+def lowerEnvT(w: EnvT) -> T.Any =
+    """
+    lowerEnvT :: EnvT e w a -> w a
+    """
+    w.lower
+
+
+case def ask[E]:
+    """
+    ask :: ComonadEnv e w => w a -> e
+    -- the environment of an Env, or of one inside other comonad transformers
+    """
+    type(w: Env[E, T.Any]) -> E
+    type(w: T.Any) -> T.Any
+    case(w) = _inside("environment", w).environment
+
+
+def asks(func: T.Any -> T.Any, w: T.Any) -> T.Any =
+    """
+    asks :: ComonadEnv e w => (e -> f) -> w a -> f
+    """
+    func(ask(w))
+
+
+def local[W <: Env[T.Any, T.Any] | EnvT](func: T.Any -> T.Any, w: W) -> W =
+    """
+    local :: (e -> e') -> Env e a -> Env e' a
+    -- changes the environment
+    """
+    w._replace(environment=func(w.environment))
+
+
+__all__ = [
+    "Env",
+    "env",
+    "runEnv",
+    "ask",
+    "asks",
+    "local",
+    "EnvT",
+    "runEnvT",
+    "lowerEnvT",
+]

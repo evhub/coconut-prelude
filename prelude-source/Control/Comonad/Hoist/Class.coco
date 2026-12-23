@@ -1,0 +1,8 @@
+"""
+Control.Comonad.Hoist.Class: see Control.Comonad.Trans.Class.
+"""
+
+from prelude.Control.Comonad.Trans.Class import cohoist  # NOQA (re-exported)
+
+
+__all__ = ["cohoist"]

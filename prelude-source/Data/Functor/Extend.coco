@@ -1,0 +1,39 @@
+"""
+Data.Functor.Extend (the semigroupoids package): extend for the structures that
+don't have to have a value in focus, such as a list that might be empty.
+
+    extended(sum, [1, 2, 3]) == [6, 5, 3]
+"""
+
+import typing as T
+from collections.abc import Sequence as _Sequence
+
+from prelude.base.classes import mappend, rebuild
+from prelude.base.instances import defines
+from prelude.base.types import Just, Left, Nothing, Right
+from prelude.Control.Comonad import extend
+from prelude.Data.Proxy import Proxy
+
+
+case def extended:
+    """
+    extended :: Extend w => (w a -> b) -> w a -> w b
+    -- func, of what each element is the first of
+    """
+    type(func: T.Any -> T.Any, w: T.Any) -> T.Any
+    case(func, w if w `defines` "__extend__" or w `defines` "__duplicate__") = extend(func, w)
+    case(func, w `isinstance` (Just, Right)) = type(w)(func(w))
+    case(_, w `isinstance` (Nothing, Left, Proxy)) = w
+    case(func, w `isinstance` _Sequence) = rebuild(w, [func(w[i:]) for i in range(len(w))])
+    case(func, w if callable(w)) = m => func(n => w(m `mappend` n))
+    case(func, w) = extend(func, w)
+
+
+def duplicated(w: T.Any) -> T.Any =
+    """
+    duplicated :: Extend w => w a -> w (w a)
+    """
+    extended(ident, w)
+
+
+__all__ = ["extended", "duplicated"]

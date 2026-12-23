@@ -1,0 +1,145 @@
+"""
+Control.Applicative.Trans.Free (the free package): the free applicative
+transformer, programs of instructions that don't depend on each other's results,
+with the structure of another functor g around each step.
+"""
+
+import typing as T
+
+from prelude.base.classes import Pure as _PurePlaceholder
+from prelude.base.classes import \fmap, alt, ap, asTypeOf, bind, empty, liftA2, mempty, pure
+from prelude.Control.Applicative.Free import Ap as _FreeAp
+from prelude.Control.Applicative.Free import liftAp
+from prelude.Data.Functor.Const import Const
+
+
+union ApF[A]:
+    """
+    data ApF f g a = Pure a | Ap (f x) (ApT f g (x -> a))
+    """
+    data Pure(x: A)
+    data Ap(fx: T.Any, rest: ApT[T.Any])
+
+    with:
+        case def __fmap__:
+            type(self, func: T.Any -> T.Any) -> ApF[T.Any]
+            case(Pure(x), func) = Pure(func(x))
+            case(Ap(fx, rest), func) = Ap(fx, rest.__fmap__(f => f ..> func))
+
+
+data ApT[A](getApT: T.Any):
+    """
+    newtype ApT f g a = ApT {getApT :: g (ApF f g a)}
+    -- build one from liftApT, liftApO, pure, fmap, and ap (and alt, if g has it)
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> ApT[B] = ApT(pure(Pure(x)))
+
+    @staticmethod
+    def __empty__() -> ApT[T.Any] = ApT(empty)
+
+    def __fmap__[B](self, func: A -> B) -> ApT[B] = ApT(\fmap(x => x.__fmap__(func), self.getApT))
+
+    def __ap__(self, other: T.Any) -> ApT[T.Any] = ApT(liftA2(_apply, self.getApT, (other `asTypeOf` self).getApT))
+
+    def __alt__[B](self, other: ApT[B]) -> ApT[A | B] = ApT(self.getApT `alt` other.getApT)
+
+
+case def _apply:
+    type(func: ApF[T.Any], x: ApF[T.Any]) -> ApF[T.Any]
+    case(Pure(func), x) = x.__fmap__(func)
+    case(func, Pure(x)) = func.__fmap__(f => f(x))
+    case(Ap(fx, rest), x) = Ap(fx, rest.__fmap__(f => y => z => f(z)(y)).__ap__(ApT(pure(x))))
+
+
+def liftApT(fx: T.Any) -> ApT[T.Any] =
+    """
+    liftApT :: Applicative g => f a -> ApT f g a
+    -- the program of the one instruction fx
+    """
+    ApT(pure(Ap(fx, ApT.__pure__(ident))))
+
+
+def liftApO(gx: T.Any) -> ApT[T.Any] =
+    """
+    liftApO :: Functor g => g a -> ApT f g a
+    -- a program with no instructions, from g
+    """
+    ApT(\fmap(Pure, gx))
+
+
+def runApT(nat: T.Any -> T.Any, outer: T.Any -> T.Any, m: ApT[T.Any]) -> T.Any =
+    """
+    runApT :: (Applicative h, Functor g) => (forall a. f a -> h a) -> (forall a. g (h a) -> h a) -> ApT f g b -> h b
+    -- interprets each instruction with nat, and what's around each step with
+    --  outer
+    """
+    _run_outer(outer, \fmap(runApF$(nat, outer), m.getApT))
+
+
+case def _run_outer:
+    """outer(gx), which is x if it's a g with nothing to it."""
+    type(outer: T.Any -> T.Any, gx: T.Any) -> T.Any
+    case(_, _PurePlaceholder(x)) = x
+    case(outer, gx) = outer(gx)
+
+
+case def runApF:
+    """
+    runApF :: (Applicative h, Functor g) => (forall a. f a -> h a) -> (forall a. g (h a) -> h a) -> ApF f g b -> h b
+    """
+    type(nat: T.Any -> T.Any, outer: T.Any -> T.Any, x: ApF[T.Any]) -> T.Any
+    case(_, _, Pure(x)) = pure(x)
+    case(nat, outer, Ap(fx, rest)) = \fmap((x => f => f(x)), nat(fx)) `ap` runApT(nat, outer, rest)
+
+
+def runApT_(func: T.Any -> T.Any, outer: T.Any -> T.Any, m: ApT[T.Any]) -> T.Any =
+    """
+    runApT_ :: (Functor g, Monoid m) => (forall a. f a -> m) -> (g m -> m) -> ApT f g b -> m
+    -- combines what func says about each instruction, without running it
+    """
+    said(runApT(func ..> Const, (gx => Const(outer(\fmap(said, gx)))), m)) where:
+        said = x => (x `asTypeOf` Const(mempty)).getConst
+
+
+def hoistApT(nat: T.Any -> T.Any, m: ApT[T.Any]) -> ApT[T.Any] =
+    """
+    hoistApT :: Functor g => (forall a. f a -> f' a) -> ApT f g b -> ApT f' g b
+    -- translates every instruction with nat
+    """
+    _over_steps(nat, ident, m)
+
+
+def transApT(nat: T.Any -> T.Any, m: ApT[T.Any]) -> ApT[T.Any] =
+    """
+    transApT :: Functor g => (forall a. g a -> g' a) -> ApT f g b -> ApT f g' b
+    -- translates what's around every step with nat
+    """
+    _over_steps(ident, nat, m)
+
+
+def _over_steps(on_step: T.Any -> T.Any, on_outer: T.Any -> T.Any, m: ApT[T.Any]) -> ApT[T.Any] =
+    ApT(steps if steps `isinstance` _PurePlaceholder else on_outer(steps)) where:
+        def on_steps(x: ApF[T.Any]) -> ApF[T.Any] =
+            Ap(on_step(x.fx), _over_steps(on_step, on_outer, x.rest)) if x `isinstance` Ap else x
+
+        steps = \fmap(on_steps, m.getApT)
+
+
+def joinApT(m: ApT[T.Any]) -> T.Any =
+    """
+    joinApT :: Monad m => ApT f m a -> m (Ap f a)
+    -- runs what's around the steps, leaving a plain free applicative
+    """
+    m.getApT `bind` _join_step
+
+
+case def _join_step:
+    type(x: ApF[T.Any]) -> T.Any
+    case(Pure(x)) = pure(_FreeAp.__pure__(x))
+    case(Ap(fx, rest)) = \fmap((f => \fmap((x => g => g(x)), liftAp(fx)) `ap` f), joinApT(rest))
+
+
+__all__ = [
+    "ApT", "ApF", "Pure", "Ap", "liftApT", "liftApO", "runApT", "runApF", "runApT_", "hoistApT", "transApT", "joinApT"
+]

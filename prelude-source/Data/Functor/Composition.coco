@@ -1,0 +1,12 @@
+"""
+Data.Functor.Composition (the comonad package): a class of types that hold one
+functor inside another. Data.Functor.Compose's is the only one.
+"""
+
+from prelude.Data.Functor.Compose import Compose, getCompose
+
+compose = Compose
+decompose = getCompose
+
+
+__all__ = ["compose", "decompose"]

@@ -1,0 +1,151 @@
+"""
+Data.Machine.Pipe: machines that send things both ways, like the proxies of
+Pipes. (Pipes itself is prelude.Pipes.)
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.Data.Machine.Plan import PlanT, awaits, construct
+from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, runT, runT_, stopped
+
+
+union Exchange:
+    """
+    data Exchange a' a b' b c where
+        Request :: a' -> Exchange a' a b' b a
+        Respond :: b -> Exchange a' a b' b b'
+    -- what a Proxy asks for: something from upstream, or from downstream
+    """
+    data Request(x: T.Any)
+    data Respond(x: T.Any)
+
+
+#: type Proxy a' a b' b m c = MachineT m (Exchange a' a b' b) c
+type Proxy[C] = MachineT[Exchange, C]
+type _M = MachineT[T.Any, T.Any]
+
+
+def request(x: T.Any) -> PlanT[Exchange, T.Any, T.Any] =
+    """
+    request :: a' -> PlanT (Exchange a' a y' y) o m a
+    """
+    awaits(Request(x))
+
+
+def respond(x: T.Any) -> PlanT[Exchange, T.Any, T.Any] =
+    """
+    respond :: a -> PlanT (Exchange x' x a' a) o m a'
+    """
+    awaits(Respond(x))
+
+
+def push(x: T.Any) -> MachineT[Exchange, T.Any] =
+    """
+    push :: Monad m => a -> Proxy a' a a' a m r
+    """
+    construct(go(x)) where:
+        def go(x: T.Any) -> T.Any = respond(x) `bind` request `bind` (y => go(y))
+
+
+def pull(x: T.Any) -> MachineT[Exchange, T.Any] =
+    """
+    pull :: Monad m => a' -> Proxy a' a a' a m r
+    """
+    construct(go(x)) where:
+        def go(x: T.Any) -> T.Any = request(x) `bind` respond `bind` (y => go(y))
+
+
+def pushTo(m: _M, func: T.Any -> _M) -> _M:
+    """
+    (>>~) :: Monad m => Proxy a' a b' b m r -> (b -> Proxy b' b c' c m r) -> Proxy a' a c' c m r
+    """
+    match force(m):
+        case Yield(x, rest):
+            return Yield(x, Later(() => pushTo(rest, func)))
+        case Await(use, Respond(x), _):
+            return pullFrom(use, func(x))
+        case Await(use, asked, otherwise):
+            return Await(x => pushTo(use(x), func), asked, Later(() => pushTo(otherwise, func)))
+        case Acting(action):
+            return acting(action, pushTo$(?, func))
+        case _:
+            return stopped
+
+
+def pullFrom(func: T.Any -> _M, m: _M) -> _M:
+    """
+    (+>>) :: Monad m => (b' -> Proxy a' a b' b m r) -> Proxy b' b c' c m r -> Proxy a' a c' c m r
+    """
+    match force(m):
+        case Yield(x, rest):
+            return Yield(x, Later(() => pullFrom(func, rest)))
+        case Await(use, Request(x), _):
+            return pushTo(func(x), use)
+        case Await(use, asked, otherwise):
+            return Await(x => pullFrom(func, use(x)), asked, Later(() => pullFrom(func, otherwise)))
+        case Acting(action):
+            return acting(action, pullFrom$(func))
+        case _:
+            return stopped
+
+
+def composePush(f: T.Any -> _M, g: T.Any -> _M) -> T.Any -> _M =
+    """
+    (>~>) :: Monad m => (_a -> Proxy a' a b' b m r) -> (b -> Proxy b' b c' c m r) -> _a -> Proxy a' a c' c m r
+    """
+    x => pushTo(f(x), g)
+
+
+def composePull(f: T.Any -> _M, g: T.Any -> _M) -> T.Any -> _M =
+    """
+    (>+>) :: Monad m => (b' -> Proxy a' a b' b m r) -> (_c' -> Proxy b' b c' c m r) -> _c' -> Proxy a' a c' c m r
+    """
+    x => pullFrom(f, g(x))
+
+
+def _closed(m: _M) -> _M:
+    """A machine that has to have everything that it asks for already."""
+    match m:
+        case Yield(x, rest):
+            return Yield(x, Later(() => _closed(rest)))
+        case Later(get):
+            return Later(() => _closed(get()))
+        case Acting(action):
+            return acting(action, _closed)
+        case Await(_, asked, _):
+            raise TypeError(f"runEffect: nothing is there to answer {asked!r}")
+        case _:
+            return stopped
+
+
+def runEffect(m: MachineT[Exchange, T.Any]) -> T.Any =
+    """
+    runEffect :: Monad m => Effect m o -> m [o]
+    """
+    runT(_closed(m))
+
+
+def runEffect_(m: MachineT[Exchange, T.Any]) -> T.Any =
+    """
+    runEffect_ :: Monad m => Effect m o -> m ()
+    """
+    runT_(_closed(m))
+
+
+__all__ = [
+    "Exchange",
+    "request",
+    "respond",
+    "push",
+    "pull",
+    "pushTo",
+    "pullFrom",
+    "composePush",
+    "composePull",
+    "runEffect",
+    "runEffect_",
+    "Proxy",
+    "Request",
+    "Respond",
+]

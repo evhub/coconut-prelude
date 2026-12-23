@@ -1,0 +1,4 @@
+"""
+Control.Alternative.*: Control.Alternative.Free. (The Alternative class is in
+Control.Applicative.)
+"""

@@ -1,0 +1,224 @@
+"""The semigroupoids, keys, and pointed packages."""
+
+import typing as T
+
+import prelude.Data.Key as Key
+from prelude import IO, Just, Left, Right, \fmap, nothing, unIO
+from prelude.Control.Arrow import first
+from prelude.Control.Category import andThen
+from prelude.Data.Bifunctor.Apply import biap1, bilift2
+from prelude.Data.Copointed import copoint
+from prelude.Data.Functor.Alt import alt1, optional
+from prelude.Data.Functor.Apply import MaybeApply, ap1, ap1Flipped, ap1Left, ap1Right, apMaybe, liftF2, liftF3, maybeAp
+from prelude.Data.Functor.Alt import operator <!>
+from prelude.Data.Functor.Bind import apDefault, bind1, join1, kleisli1, kleisli1Flipped, returning
+from prelude.Data.Functor.Bind import operator >>-
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Contravariant import Predicate
+from prelude.Data.Functor.Contravariant.Conclude import concluded
+from prelude.Data.Functor.Contravariant.Decide import decide, decided
+from prelude.Data.Functor.Contravariant.Divise import divise, divised
+from prelude.Data.Functor.Extend import duplicated, extended
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Plus import psum, zero
+from prelude.Data.Groupoid import inv
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Isomorphism import Iso
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import Sum
+from prelude.Data.Pointed import point
+from prelude.Data.Semigroup.Bifoldable import bitraverse1_
+from prelude.Data.Semigroup.Bitraversable import bisequence1, bitraverse1
+from prelude.Data.Semigroup.Foldable import asum1, for1_, intercalateMap1, traverse1_
+from prelude.Data.Semigroup.Traversable import sequence1, traverse1, traverse1Maybe
+from prelude.Data.Semigroupoid import Semi, WrapCategory, o
+from prelude.Data.Semigroupoid.Dual import Dual
+from prelude.Data.Semigroupoid.Static import Static
+from prelude.Data.Tagged import Tagged
+from prelude.Data.Tree import Node
+from prelude.base.do_notation import do
+from prelude.tests.helpers import raised
+
+
+def test_apply() -> None:
+    xs = {"a": 1, "b": 2}
+    ys = {"b": 3, "c": 4}
+    assert liftF2((+), xs, ys) == {"b": 5}
+    assert ap1({"a": (+)$(1), "z": (+)$(2)}, xs) == {"a": 2}
+    assert ap1Right(xs, ys) == {"b": 3}
+    assert ap1Left(xs, ys) == {"b": 2}
+    assert ap1Flipped(xs, {"a": str}) == {"a": "1"}
+    assert liftF3((x, y, z) => x + y + z, xs, ys, {"b": 10}) == {"b": 15}
+    assert liftF2((+), [1, 2], [10, 20]) == [11, 21, 12, 22]
+    assert liftF2((+), Just(1), nothing) == nothing
+    assert apMaybe({"a": (+)$(1)}, MaybeApply(Right(5))) == {"a": 6}
+    assert apMaybe({"a": (+)$(1)}, MaybeApply(Left(xs))) == {"a": 2}
+    assert maybeAp(MaybeApply(Right((+)$(1))), xs) == {"a": 2, "b": 3}
+
+
+def test_alt() -> None:
+    assert Left("no") <!> Right(1) == Right(1)
+    assert Right(1) <!> Right(2) == Right(1)
+    assert {"a": 1} <!> {"a": 2, "b": 3} == {"a": 1, "b": 3}
+    assert nothing <!> Just(1) == Just(1)
+    assert alt1([1], [2]) == [1, 2]
+    assert alt1(NonEmpty(1, []), NonEmpty(2, [])) == NonEmpty(1, [2])
+    assert optional(Just(1)) == Just(Just(1))
+    assert psum([nothing, Just(1), Just(2)]) == Just(1)
+    assert psum([]) == zero
+
+
+def test_bind() -> None:
+    xs = {"a": 1, "b": 2}
+    assert xs >>- (x => {"a": x + 1}) == {"a": 2}
+    assert join1({"a": {"a": 1}, "b": {"a": 2}}) == {"a": 1}
+    assert bind1([1, 2], x => [x, x]) == [1, 1, 2, 2]
+    assert kleisli1((x => [x, x + 1]), (y => [y * 2]))(1) == [2, 4]
+    assert kleisli1Flipped((y => [y * 2]), (x => [x, x + 1]))(1) == [2, 4]
+    assert apDefault({"a": str}, xs) == {"a": "1"}
+    assert returning(xs, str) == {"a": "1", "b": "2"}
+
+
+def test_extend() -> None:
+    assert extended(sum, [1, 2, 3]) == [6, 5, 3]
+    assert extended(sum, []) == []
+    assert duplicated("ab") == ["ab", "b"] or duplicated("ab") == ("ab", "b")
+    assert extended((m => m), Just(1)) == Just(Just(1))
+    assert duplicated(nothing) == nothing
+    assert duplicated(Left(1)) == Left(1)
+    assert extended((ne => ne.head), NonEmpty(1, [2])) == NonEmpty(1, [2])
+    assert extended((f => f("b")), (s => s + "!"))("a") == "ab!"
+
+
+def test_contravariant() -> None:
+    positive = Predicate(x => x > 0)
+    short = Predicate(s => len(s) < 3)
+    assert divised(positive, short).getPredicate((1, "ab"))
+    assert not divise((x => (x, str(x))), positive, short).getPredicate(1234)
+    assert decided(positive, short).getPredicate(Right("ab"))
+    assert not decide((x => Left(x) if x < 0 else Right(str(x))), positive, short).getPredicate(-1)
+    assert decide((x => Right(x)), concluded, positive).getPredicate(1)
+
+
+def test_semigroup_folds() -> None:
+    assert intercalateMap1(", ", str, [1, 2, 3]) == "1, 2, 3"
+    assert asum1([nothing, Just(1), Just(2)]) == Just(1)
+    assert asum1([Left(1), Left(2)]) == Left(2)
+    assert traverse1_((x => {"a": x, x: x}), ["b", "c"]) == {"a": ()}
+    assert isinstance(raised(() => traverse1_(Just, [])), Exception)
+
+    @do
+    async def program() -> IO[T.Any]:
+        seen = await newIORef([])
+        note: T.Any = x => modifyIORef(seen, (. + [x]))
+        await for1_([1, 2], note)
+        await bitraverse1_(note, (y => note(y * 10)), (3, 4))
+        return readIORef(seen)
+
+    assert unIO(program()) == [1, 2, 3, 40]
+
+
+def test_semigroup_traversals() -> None:
+    shown = traverse1((x => {"plain": x, "loud": x.upper()}), ["a", "b"])
+    assert shown == {"plain": ["a", "b"], "loud": ["A", "B"]}
+    assert sequence1(NonEmpty({"a": 1, "b": 2}, [{"a": 3}])) == {"a": NonEmpty(1, [3])}
+    assert traverse1(Just, (1, 2)) == Just((1, 2))
+    assert traverse1Maybe(Just, []) == MaybeApply(Right([]))
+    assert traverse1Maybe(Just, [1]) == MaybeApply(Left(Just([1])))
+    assert isinstance(raised(() => traverse1(Just, [])), Exception)
+    assert bitraverse1((x => {"k": x}), (y => {"k": -y, "j": y}), (1, 2)) == {"k": (1, -2)}
+    assert bisequence1(Left(Just(1))) == Just(Left(1))
+    assert biap1(((+)$(1), str), (1, 2)) == (2, "2")
+    assert bilift2((+), (*), (1, 2), (3, 4)) == (4, 8)
+
+
+def test_semigroupoids() -> None:
+    assert o((2, 3), (1, 2)) == (1, 3)
+    assert o(str, (+)$(1))(1) == "2"
+    assert o(Const(1), Const(2)) == Const(2)
+    assert o(Tagged(1), Tagged(2)) == Tagged(1)
+    assert o(Semi("a"), Semi("b")) == Semi("ab")
+    assert o(WrapCategory(str), WrapCategory((+)$(1))).unwrapCategory(1) == "2"
+    assert o(Dual((+)$(1)), Dual((*)$(2))).getDual(5) == 12
+
+    celsius = Iso((f => (f - 32) / 2), (c => c * 2 + 32))
+    assert inv(celsius).embed(100) == 232
+    both = celsius `andThen` Iso(str, float)
+    assert both.embed(232) == "100.0"
+    assert both.project("100.0") == 232
+    assert inv(Dual(celsius)).getDual.embed(100) == 232
+
+
+def test_static() -> None:
+    either_way = Static([(+)$(1), (*)$(2)])
+    assert [f(5) for f in (either_way `andThen` Static([str])).runStatic] == ["6", "10"]
+    assert [f((5, "x")) for f in first(either_way).runStatic] == [(6, "x"), (10, "x")]
+    assert [f(5) for f in \fmap(str, either_way).runStatic] == ["6", "10"]
+
+
+def test_pointed() -> None:
+    assert point(list, 1) == [1]
+    assert point("abc", "d") == "d"
+    assert point(frozenset, 1) == frozenset({1})
+    assert point(Sum, 1) == Sum(1)
+    assert point(nothing, 1) == Just(1)
+    assert copoint(NonEmpty(1, [2])) == 1
+    assert copoint(("key", 5)) == 5
+    assert copoint(Node(1, [])) == 1
+    assert copoint(Sum(3)) == 3
+    assert copoint(Compose(Identity(Sum(1)))) == 1
+
+
+tree: T.Any = Node("a", [Node("b", []), Node("c", [Node("d", [])])])
+
+
+def test_keys() -> None:
+    assert Key.mapWithKey((k, x) => k + x, {"a": "b"}) == {"a": "ab"}
+    assert Key.keyed("ab") == [(0, "a"), (1, "b")] or Key.keyed("ab") == ((0, "a"), (1, "b"))
+    assert Key.mapWithKey((k, x) => (k, x), str)(1) == (1, "1")
+    assert Key.lookup("a", {"a": 1}) == Just(1)
+    assert Key.lookup("b", {"a": 1}) == nothing
+    assert Key.lookup(1, [5, 6]) == Just(6)
+    assert Key.lookup(-1, [5, 6]) == nothing
+    assert Key.lookup((1, 0), tree) == Just("d")
+    assert Key.lookup((), tree) == Just("a")
+    assert Key.lookup((5, 0), tree) == nothing
+    assert Key.lookup((), Just(1)) == Just(1)
+    assert Key.index(tree, (0,)) == "b"
+    assert isinstance(raised(() => Key.index([], 0)), Exception)
+    assert Key.lookupDefault(3, (+)$(1)) == Just(4)
+    assert Key.adjust(str.upper, (1,), tree) == Node("a", [Node("b", []), Node("C", [Node("d", [])])])
+    assert Key.adjust((+)$(1), "z", {"a": 1}) == {"a": 1}
+    assert Key.replace(0, 9, [1, 2]) == [9, 2]
+    assert [Key.replace(0, 9, (+)$(1))(x) for x in (0, 1)] == [9, 2]
+
+
+def test_zips() -> None:
+    assert Key.zipWithKey((k, x, y) => k * (x + y), [1, 2, 3], [10, 20]) == [0, 22]
+    assert Key.zipWith((+), {"a": 1, "b": 2}, {"b": 3}) == {"b": 5}
+    assert Key.zip((1, 2), "ab") == ((1, "a"), (2, "b"))
+    assert Key.zip(NonEmpty(1, [2, 3]), NonEmpty(4, [5])) == NonEmpty((1, 4), [(2, 5)])
+    assert Key.zipWith((+), tree, Node("x", [Node("y", [])])) == Node("ax", [Node("by", [])])
+    assert Key.zipWith((+), Just(1), Just(2)) == Just(3)
+    assert Key.zipWith((+), (+)$(1), (*)$(2))(5) == 16
+    assert Key.zap([str, (+)$(1)], [1, 2]) == ["1", 3]
+    assert Key.zapWithKey([(k, x) => (k, x)], "a") == [(0, "a")]
+
+
+def test_keyed_folds() -> None:
+    xs = {"a": 1, "b": 2}
+    assert Key.toKeyedList(xs) == [("a", 1), ("b", 2)]
+    assert Key.foldMapWithKey((k, x) => k * x, xs) == "abb"
+    assert Key.foldrWithKey((k, x, acc) => [(k, x), *acc], [], xs) == [("a", 1), ("b", 2)]
+    assert Key.foldlWithKey((acc, k, x) => [*acc, (k, x)], [], xs) == [("a", 1), ("b", 2)]
+    assert Key.foldlWithKeyM((acc, k, x) => Just(acc + k * x), "", xs) == Just("abb")
+    assert Key.findWithKey((_, x) => x > 1, xs) == Just(2)
+    assert Key.anyWithKey((k, _) => k == "b", xs)
+    assert not Key.allWithKey((k, _) => k == "b", xs)
+    assert Key.concatMapWithKey((k, x) => [k] * x, xs) == ["a", "b", "b"]
+    assert Key.traverseWithKey((k, x) => Just(k * x), xs) == Just({"a": "a", "b": "bb"})
+    assert Key.mapAccumWithKeyL((k, acc, x) => (acc + x, k), 0, xs) == (3, {"a": "a", "b": "b"})
+    assert Key.foldMapWithKey1((k, x) => k * x, xs) == "abb"
+    assert Key.traverseWithKey1((i, x) => {"k": (i, x)}, ["a"]) == {"k": [(0, "a")]}
+    assert Key.traverseWithKey1_((i, x) => {"k": (i, x)}, ["a"]) == {"k": ()}

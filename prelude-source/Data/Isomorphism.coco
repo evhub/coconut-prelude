@@ -1,0 +1,26 @@
+"""
+Data.Isomorphism (the semigroupoids package): an arrow with one that undoes it.
+
+    celsius = Iso((f => (f - 32) / 1.8), (c => c * 1.8 + 32))
+    inv(celsius).embed(100) == 212
+"""
+
+import typing as T
+
+from prelude.Control.Category import \id
+from prelude.Data.Semigroupoid import o
+
+
+data Iso(embed: T.Any, project: T.Any):
+    """
+    data Iso k a b = Iso {embed :: k a b, project :: k b a}
+    """
+    def __andThen__(self, other: Iso) -> Iso = Iso(o(other.embed, self.embed), o(self.project, other.project))
+
+    @staticmethod
+    def __id__() -> Iso = Iso(\id, \id)
+
+    def __inv__(self) -> Iso = Iso(self.project, self.embed)
+
+
+__all__ = ["Iso"]

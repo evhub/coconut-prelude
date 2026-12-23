@@ -1,0 +1,318 @@
+"""
+Data.Key (the keys package): structures whose values each have a key.
+
+    lookup("a", {"a": 1}) == Just(1)
+    zipWithKey((k, x, y) => k * (x + y), [1, 2, 3], [10, 20]) == [0, 22]
+
+The keys are Data.Traversable.WithIndex's indices: the key in a mapping, the
+position in a list, the index in an Array, the path from the root in a Tree,
+and () in a Maybe. A function's keys are what it takes.
+
+Zipping two structures gives what they both have, so two mappings are zipped at
+the keys in both of them, and a list is as short as the shorter one.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+from collections.abc import Sequence as _Sequence
+
+from prelude.base.classes import \fmap, _is_function, _is_plain_tuple, asTypeOf, liftA2, mappend, rebuild
+from prelude.base.instances import defines, method
+from prelude.base.types import Just, Left, Maybe, Right, error, nothing
+from prelude.Data.Foldable.WithIndex import (
+    iall,
+    iany,
+    iconcatMap,
+    ifoldlM,
+    ifoldMap,
+    ifoldr,
+    ifoldrM,
+    ifor_,
+    itoList,
+    itraverse_,
+)
+from prelude.Data.Functor.Apply import MaybeApply, ap1Right
+from prelude.Data.Functor.WithIndex import imap
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Semigroup.Traversable import _effect
+from prelude.Data.Traversable.WithIndex import ifor, imapAccumL, imapAccumR, itraverse
+from prelude.Data.Tree import Node
+
+
+# Keyed:
+
+
+case def mapWithKey:
+    """
+    mapWithKey :: Keyed f => (Key f -> a -> b) -> f a -> f b
+    """
+    type(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any
+    case(func, f `_is_function`) = key => func(key, f(key))
+    case(func, xs) = imap(func, xs)
+
+
+def keyed(xs: T.Any) -> T.Any =
+    """
+    keyed :: Keyed f => f a -> f (Key f, a)
+    """
+    mapWithKey(((k, x) => (k, x)), xs)
+
+
+# Zip:
+
+
+case def \zipWith:
+    """
+    zipWith :: Zip f => (a -> b -> c) -> f a -> f b -> f c
+    -- for a type of your own, define a __zipWith__(self, func, other) method
+    """
+    type(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any
+    case(func, xs, ys if xs `defines` "__zipWith__") = method(xs, "__zipWith__")(func, ys)
+    case(func, xs `isinstance` _Mapping, ys) = rebuild(xs, ((k, func(x, ys[k])) for k, x in xs.items() if k in ys))
+    case(func, Node(x, xs), Node(y, ys)) = Node(func(x, y), \zipWith(\zipWith$(func), xs, ys))
+    case(func, NonEmpty(x, xs), NonEmpty(y, ys)) = NonEmpty(func(x, y), \zipWith(func, xs, ys))
+    case(func, xs `_is_listlike`, ys) = rebuild(xs, map(func, xs, ys))
+    case(func, xs, ys) = liftA2(func, xs, ys)
+
+
+def _is_listlike(xs: T.Any) -> bool =
+    """Whether xs is a sequence of its elements, and not a data type."""
+    xs `isinstance` _Sequence and (not xs `isinstance` tuple or _is_plain_tuple(xs))
+
+
+def \zip(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    zip :: Zip f => f a -> f b -> f (a, b)
+    """
+    \zipWith(((x, y) => (x, y)), xs, ys)
+
+
+def zap(fs: T.Any, xs: T.Any) -> T.Any =
+    """
+    zap :: Zip f => f (a -> b) -> f a -> f b
+    """
+    \zipWith(((f, x) => f(x)), fs, xs)
+
+
+def zipWithKey(func: (T.Any, T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    zipWithKey :: ZipWithKey f => (Key f -> a -> b -> c) -> f a -> f b -> f c
+    """
+    zap(mapWithKey(((k, x) => y => func(k, x, y)), xs), ys)
+
+
+def zapWithKey(fs: T.Any, xs: T.Any) -> T.Any =
+    """
+    zapWithKey :: ZipWithKey f => f (Key f -> a -> b) -> f a -> f b
+    """
+    zipWithKey(((k, f, x) => f(k, x)), fs, xs)
+
+
+# Lookup, Indexable, and Adjustable:
+
+
+case def lookup:
+    """
+    lookup :: Lookup f => Key f -> f a -> Maybe a
+    """
+    type(key: T.Any, xs: T.Any) -> Maybe[T.Any]
+    case(key, xs `isinstance` _Mapping) = Just(xs[key]) if key in xs else nothing
+    case((), Node(x, _)) = Just(x)
+    case((i, *path), Node(_, xs)) = _lookup_below(tuple(path), lookup(i, xs))
+    case(key, xs `_is_listlike`) = Just(xs[key]) if 0 <= key < len(xs) else nothing
+    case(key, f `_is_function`) = Just(f(key))
+    case(key, xs) = next((Just(x) for k, x in itoList(xs) if k == key), nothing)
+
+
+case def _lookup_below:
+    type(path: T.Tuple[int, ...], subtree: Maybe[T.Any]) -> Maybe[T.Any]
+    case(path, Just(xs)) = lookup(path, xs)
+    case(_, _) = nothing
+
+
+def index(xs: T.Any, key: T.Any) -> T.Any =
+    """
+    index :: Indexable f => f a -> Key f -> a
+    """
+    _found(key, lookup(key, xs))
+
+
+case def _found:
+    type(key: T.Any, found: Maybe[T.Any]) -> T.Any
+    case(_, Just(x)) = x
+    case(key, _) = error(f"Data.Key.index: there's nothing at {key!r}")
+
+
+def lookupDefault(key: T.Any, xs: T.Any) -> Maybe[T.Any] =
+    """
+    lookupDefault :: Indexable f => Key f -> f a -> Maybe a
+    -- index, for a structure that has something at every key
+    """
+    Just(index(xs, key))
+
+
+case def adjust:
+    """
+    adjust :: Adjustable f => (a -> a) -> Key f -> f a -> f a
+    -- changes what's at a key, if there's anything there
+    """
+    type(func: T.Any -> T.Any, key: T.Any, xs: T.Any) -> T.Any
+    case(func, key, f `_is_function`) = k => func(f(k)) if k == key else f(k)
+    case(func, key, xs) = mapWithKey(((k, x) => func(x) if k == key else x), xs)
+
+
+def \replace(key: T.Any, x: T.Any, xs: T.Any) -> T.Any =
+    """
+    replace :: Adjustable f => Key f -> a -> f a -> f a
+    """
+    adjust(const(x), key, xs)
+
+
+# FoldableWithKey:
+
+
+def toKeyedList(xs: T.Any) -> T.List[(T.Any; T.Any)] =
+    """
+    toKeyedList :: FoldableWithKey t => t a -> [(Key t, a)]
+    """
+    itoList(xs)
+
+
+foldMapWithKey = ifoldMap
+foldrWithKey = ifoldr
+
+
+def foldlWithKey(func: (T.Any, T.Any, T.Any) -> T.Any, x: T.Any, xs: T.Any) -> T.Any =
+    """
+    foldlWithKey :: FoldableWithKey t => (b -> Key t -> a -> b) -> b -> t a -> b
+    """
+    reduce((def (acc, (k, y)) => func(acc, k, y)), itoList(xs), x)
+
+
+foldrWithKey_ = foldrWithKey
+foldlWithKey_ = foldlWithKey
+foldrWithKeyM = ifoldrM
+
+
+def foldlWithKeyM(func: (T.Any, T.Any, T.Any) -> T.Any, x: T.Any, xs: T.Any) -> T.Any =
+    """
+    foldlWithKeyM :: (FoldableWithKey t, Monad m) => (b -> Key t -> a -> m b) -> b -> t a -> m b
+    """
+    ifoldlM(((k, acc, y) => func(acc, k, y)), x, xs)
+
+
+traverseWithKey_ = itraverse_
+forWithKey_ = ifor_
+mapWithKeyM_ = itraverse_
+forWithKeyM_ = ifor_
+concatMapWithKey = iconcatMap
+anyWithKey = iany
+allWithKey = iall
+
+
+def findWithKey(pred: (T.Any, T.Any) -> T.Any, xs: T.Any) -> Maybe[T.Any] =
+    """
+    findWithKey :: FoldableWithKey t => (Key t -> a -> Bool) -> t a -> Maybe a
+    """
+    next((Just(x) for k, x in itoList(xs) if pred(k, x)), nothing)
+
+
+# TraversableWithKey:
+
+
+traverseWithKey = itraverse
+mapWithKeyM = itraverse
+forWithKey = ifor
+forWithKeyM = ifor
+mapAccumWithKeyL = imapAccumL
+mapAccumWithKeyR = imapAccumR
+mapWithKeyDefault = imap
+foldMapWithKeyDefault = ifoldMap
+
+
+# For what isn't empty:
+
+
+def foldMapWithKey1(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    foldMapWithKey1 :: (FoldableWithKey1 t, Semigroup m) => (Key t -> a -> m) -> t a -> m
+    """
+    reduce(mappend, [func(k, x) for k, x in itoList(xs)])
+
+
+foldMapWithKeyDefault1 = foldMapWithKey1
+foldMapWithKey1Default = foldMapWithKey1
+
+
+def traverseWithKey1(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    traverseWithKey1 :: (TraversableWithKey1 t, Apply f) => (Key t -> a -> f b) -> t a -> f (t b)
+    """
+    _effect(
+        "traverseWithKey1", itraverse(((k, x) => MaybeApply(Left(func(k, x)))), xs) `asTypeOf` MaybeApply(Right(None))
+    )
+
+
+def traverseWithKey1_(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    traverseWithKey1_ :: (FoldableWithKey1 t, Apply f) => (Key t -> a -> f b) -> t a -> f ()
+    """
+    \fmap(const(()), reduce(ap1Right, [func(k, x) for k, x in itoList(xs)]))
+
+
+def forWithKey1_(xs: T.Any, func: (T.Any, T.Any) -> T.Any) -> T.Any =
+    """
+    forWithKey1_ :: (FoldableWithKey1 t, Apply f) => t a -> (Key t -> a -> f b) -> f ()
+    """
+    traverseWithKey1_(func, xs)
+
+
+operator !
+(!) = index
+
+
+__all__ = [
+    (!).__name__,
+    "mapWithKey",
+    "keyed",
+    "zipWith",
+    "zip",
+    "zap",
+    "zipWithKey",
+    "zapWithKey",
+    "lookup",
+    "index",
+    "lookupDefault",
+    "adjust",
+    "replace",
+    "toKeyedList",
+    "foldMapWithKey",
+    "foldrWithKey",
+    "foldlWithKey",
+    "foldrWithKey_",
+    "foldlWithKey_",
+    "foldrWithKeyM",
+    "foldlWithKeyM",
+    "traverseWithKey_",
+    "forWithKey_",
+    "mapWithKeyM_",
+    "forWithKeyM_",
+    "concatMapWithKey",
+    "anyWithKey",
+    "allWithKey",
+    "findWithKey",
+    "traverseWithKey",
+    "mapWithKeyM",
+    "forWithKey",
+    "forWithKeyM",
+    "mapAccumWithKeyL",
+    "mapAccumWithKeyR",
+    "mapWithKeyDefault",
+    "foldMapWithKeyDefault",
+    "foldMapWithKey1",
+    "foldMapWithKeyDefault1",
+    "foldMapWithKey1Default",
+    "traverseWithKey1",
+    "traverseWithKey1_",
+    "forWithKey1_",
+]

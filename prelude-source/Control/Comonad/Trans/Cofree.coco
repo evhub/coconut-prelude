@@ -1,0 +1,128 @@
+"""
+Control.Comonad.Trans.Cofree (the free package): the cofree comonad transformer,
+a Cofree where each node is inside another comonad.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, \fmap, alt, bind, empty, liftA2, pure
+from prelude.base.foldable import toList, traverse
+from prelude.Control.Comonad import extend, extract
+from prelude.Control.Comonad.Cofree import LazyTail, unwrap  # NOQA (re-exported)
+from prelude.Control.Comonad.Trans.Class import cohoist
+from prelude.Data.Functor.Identity import Identity
+
+
+class CofreeF[A](LazyTail[A]):
+    """
+    data CofreeF f a b = a :< f b
+    -- the base functor of Cofree: CofreeF(head, tail), or
+    --  CofreeF.lazy(head, () => tail)
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> CofreeF[A] = CofreeF.lazy(self.head, () => \fmap(func, self.tail))
+
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> CofreeF[T.Any] =
+        CofreeF.lazy(f(self.head), () => \fmap(g, self.tail))
+
+    def __toList__(self) -> T.Iterator[T.Any] = iter(toList(self.tail))
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = \fmap(CofreeF$(self.head), traverse(func, self.tail))
+
+
+def headF[A](w: CofreeF[A]) -> A =
+    """
+    headF :: CofreeF f a b -> a
+    """
+    w.head
+
+
+def tailF(w: CofreeF[T.Any]) -> T.Any =
+    """
+    tailF :: CofreeF f a b -> f b
+    """
+    w.tail
+
+
+data CofreeT[A](runCofreeT: T.Any) from Monadic[A]:
+    """
+    newtype CofreeT f w a = CofreeT {runCofreeT :: w (CofreeF f a (CofreeT f w a))}
+    -- a Comonad, a ComonadTrans, and a Monad if f is an Alternative
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> CofreeT[B] = CofreeT(pure(CofreeF(x, empty)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> CofreeT[T.Any] = CofreeT(\fmap(x => CofreeF(x, empty), m))
+
+    def __fmap__[B](self, func: A -> B) -> CofreeT[B] =
+        CofreeT(\fmap(w => w.__bimap__(func, \fmap$(func)), self.runCofreeT))
+
+    def __bind__[B](self, func: A -> CofreeT[B]) -> CofreeT[B] = CofreeT(self.runCofreeT `bind` (
+        w => func(w.head).runCofreeT `bind` (
+            v => pure(CofreeF.lazy(v.head, () => alt(v.tail, \fmap(rest => rest.__bind__(func), w.tail))))
+        )
+    ))
+
+    def __extract__(self) -> A = extract(self.runCofreeT).head
+
+    def __extend__[B](self, func: CofreeT[A] -> B) -> CofreeT[B] = CofreeT(extend(
+        (w => CofreeF.lazy(func(CofreeT(w)), () => \fmap(extend$(func), extract(w).tail))), self.runCofreeT
+    ))
+
+    def __unwrap__(self) -> T.Any = extract(self.runCofreeT).tail
+
+    def __lower__(self) -> T.Any = \fmap(headF, self.runCofreeT)
+
+    def __cohoist__(self, nat: T.Any -> T.Any) -> CofreeT[A] =
+        CofreeT(\fmap(w => w.__fmap__(cohoist$(nat)), nat(self.runCofreeT)))
+
+    def __toList__(self) -> T.Iterator[A] =
+        iter(flatten((w.head,) :: flatten(map(toList, w.__toList__())) for w in toList(self.runCofreeT)))
+
+    def __traverse__(self, func: A -> T.Any) -> T.Any = \fmap(CofreeT, traverse(
+        (w => liftA2(CofreeF, func(w.head), traverse(traverse$(func), w.tail))), self.runCofreeT
+    ))
+
+
+def cofree[A](step: CofreeF[A]) -> CofreeT[A] =
+    """
+    cofree :: CofreeF f a (Cofree f a) -> Cofree f a
+    -- a CofreeT over Identity (which is Haskell's Cofree, from this module)
+    """
+    CofreeT(Identity(step))
+
+
+def runCofree[A](w: CofreeT[A]) -> CofreeF[A] =
+    """
+    runCofree :: Cofree f a -> CofreeF f a (Cofree f a)
+    """
+    w.runCofreeT.runIdentity
+
+
+def transCofreeT[A](nat: T.Any -> T.Any, w: CofreeT[A]) -> CofreeT[A] =
+    """
+    transCofreeT :: (Functor g, Comonad w) => (forall x. f x -> g x) -> CofreeT f w a -> CofreeT g w a
+    -- applies nat to every tail
+    """
+    CofreeT(\fmap(v => CofreeF.lazy(v.head, () => \fmap(transCofreeT$(nat), nat(v.tail))), w.runCofreeT))
+
+
+def coiterT(func: T.Any -> T.Any, w: T.Any) -> CofreeT[T.Any] =
+    """
+    coiterT :: (Functor f, Comonad w) => (w a -> f (w a)) -> w a -> CofreeT f w a
+    """
+    CofreeT(extend((v => CofreeF.lazy(extract(v), () => \fmap(coiterT$(func), func(v)))), w))
+
+
+__all__ = [
+    "unwrap",
+    "CofreeF",
+    "headF",
+    "tailF",
+    "CofreeT",
+    "cofree",
+    "runCofree",
+    "transCofreeT",
+    "coiterT",
+]

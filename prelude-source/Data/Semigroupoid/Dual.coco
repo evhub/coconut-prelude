@@ -1,0 +1,26 @@
+"""
+Data.Semigroupoid.Dual (the semigroupoids package): an arrow that's composed the
+other way around.
+"""
+
+import typing as T
+
+from prelude.base.newtype import Wrapper
+from prelude.Control.Category import \id
+from prelude.Data.Groupoid import inv
+from prelude.Data.Semigroupoid import o
+
+
+data Dual(getDual: T.Any) from Wrapper:
+    """
+    newtype Dual k a b = Dual {getDual :: k b a}
+    """
+    def __andThen__(self, other: Dual) -> Dual = Dual(o(self.getDual, other.getDual))
+
+    @staticmethod
+    def __id__() -> Dual = Dual(\id)
+
+    def __inv__(self) -> Dual = Dual(inv(self.getDual))
+
+
+__all__ = ["Dual"]

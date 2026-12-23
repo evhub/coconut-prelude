@@ -1,0 +1,9 @@
+"""
+Control.Comonad.Traced.Class: see Control.Comonad.Traced, whose trace and traces also
+work on a comonad transformer that has a Traced inside it.
+"""
+
+from prelude.Control.Comonad.Traced import trace, traces  # NOQA (re-exported)
+
+
+__all__ = ["trace", "traces"]

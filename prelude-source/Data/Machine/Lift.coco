@@ -1,0 +1,64 @@
+"""
+Data.Machine.Lift: taking a monad transformer out from under a machine.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.Control.Monad.Trans.Except import catchE
+from prelude.Control.Monad.Trans.Reader import runReaderT
+from prelude.Control.Monad.Trans.State import runStateT
+from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, fitM
+
+type _M = MachineT[T.Any, T.Any]
+
+
+def execStateM(state: T.Any, m: _M) -> _M:
+    """
+    execStateM :: Monad m => s -> MachineT (StateT s m) k o -> MachineT m k o
+    -- runs a machine that has a state, from this one
+    """
+    match m:
+        case Yield(x, rest):
+            return Yield(x, Later(() => execStateM(state, rest)))
+        case Await(func, request, otherwise):
+            return Await(x => execStateM(state, func(x)), request, Later(() => execStateM(state, otherwise)))
+        case Later(get):
+            return Later(() => execStateM(state, get()))
+        case Acting(action):
+            return acting(runStateT(action, state), (def ((inner, after)) => execStateM(after, inner)))
+        case _:
+            return m
+
+
+def catchExcept(m: _M, handler: T.Any -> _M) -> _M:
+    """
+    catchExcept :: Monad m => MachineT (ExceptT e m) k o -> (e -> MachineT (ExceptT e m) k o) -> MachineT (ExceptT e m) k o
+    -- goes on with another machine if one throws an error, which can also be
+    --  caught if that one does
+    """
+    match m:
+        case Yield(x, rest):
+            return Yield(x, Later(() => catchExcept(rest, handler)))
+        case Await(func, request, otherwise):
+            return Await(x => catchExcept(func(x), handler), request, Later(() => catchExcept(otherwise, handler)))
+        case Later(get):
+            return Later(() => catchExcept(get(), handler))
+        case Acting(action):
+            return acting(catchE(action, handler ..> pure), catchExcept$(?, handler))
+        case _:
+            return m
+
+
+def runReaderM(env: T.Any, m: _M) -> _M =
+    """
+    runReaderM :: Monad m => e -> MachineT (ReaderT e m) k o -> MachineT m k o
+    """
+    fitM(runReaderT$(?, env), m)
+
+
+__all__ = [
+    "execStateM",
+    "catchExcept",
+    "runReaderM",
+]

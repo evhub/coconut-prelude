@@ -1,0 +1,21 @@
+"""
+Control.Monad.Free.Class: what Control.Monad.Free and Control.Monad.Trans.Free
+have in common, for programs whose instructions are inside another transformer.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \lift
+from prelude.Control.Monad.Free import liftF, wrap  # NOQA (re-exported)
+
+
+def wrapT(fx: T.Any) -> T.Any =
+    """
+    wrapT :: (Functor f, MonadFree f m, MonadTrans t, Monad (t m)) => f (t m a) -> t m a
+    -- the program that runs the instruction fx, whose fields hold actions of a
+    --  transformer of a free monad, such as StateT(s, Free(f))
+    """
+    \lift(liftF(fx)) `bind` ident
+
+
+__all__ = ["liftF", "wrap", "wrapT"]

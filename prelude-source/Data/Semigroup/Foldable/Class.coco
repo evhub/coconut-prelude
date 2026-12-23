@@ -1,0 +1,8 @@
+"""
+Data.Semigroup.Foldable.Class: see Data.Semigroup.Foldable and Data.Bifoldable1.
+"""
+
+from prelude.Data.Bifoldable1 import bifoldMap1  # NOQA (re-exported)
+from prelude.Data.Semigroup.Foldable import fold1, foldMap1, toNonEmpty  # NOQA (re-exported)
+
+__all__ = ["fold1", "foldMap1", "toNonEmpty", "bifoldMap1"]

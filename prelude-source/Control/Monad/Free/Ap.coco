@@ -1,0 +1,134 @@
+"""
+Control.Monad.Free.Ap (the free package): free monads whose ap puts the
+instructions of its two programs together, with the instructions' own ap,
+instead of doing one program after the other.
+
+So an interpreter gets to see everything that doesn't depend on anything else at
+once, and can do it all together: fetch from a database in one query, say.
+
+    data Fetch(keys, cont):
+        def __fmap__(self, func) = Fetch(self.keys, self.cont ..> func)
+        def __ap__(self, other) = Fetch(
+            self.keys + other.keys, found => self.cont(found)(other.cont(found))
+        )
+
+    fetch = key => liftF(Fetch([key], found => found[key]))
+
+    # one Fetch, of both keys:
+    liftA2((a, b) => a + b, fetch("a"), fetch("b"))
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, \fmap, ap, asTypeOf
+from prelude.base.types import Either, Left, Right
+from prelude.Control.Monad.Free import Free, FreeMonad, Pure
+import prelude.Control.Monad.Free as _Free
+
+
+data FreeAp[A](program: FreeMonad[A]) from Monadic[A]:
+    """
+    data Free f a = Pure a | Free (f (Free f a))
+    -- a Control.Monad.Free program, with the other ap
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> FreeAp[B] = FreeAp(Pure(x))
+
+    def __fmap__[B](self, func: A -> B) -> FreeAp[B] = FreeAp(\fmap(func, self.program))
+
+    def __bind__[B](self, func: A -> FreeAp[B]) -> FreeAp[B] =
+        FreeAp(self.program.__bind__(x => (func(x) `asTypeOf` self).program))
+
+    def __ap__(self, other: T.Any) -> FreeAp[T.Any] =
+        FreeAp(_together(_Free.resume(self.program), _Free.resume((other `asTypeOf` self).program)))
+
+    def __repr__(self) -> str = "<FreeAp>"
+
+
+case def _together:
+    type(func: Either[T.Any, T.Any], x: Either[T.Any, T.Any]) -> FreeMonad[T.Any]
+    case(Right(func), Right(x)) = Pure(func(x))
+    case(Right(func), Left(fx)) = Free(\fmap(\fmap$(func), fx))
+    case(Left(fx), Right(x)) = Free(\fmap(\fmap$(func => func(x)), fx))
+    case(Left(fx), Left(fy)) = Free(\fmap((f => x => (FreeAp(f).__ap__(FreeAp(x))).program), fx) `ap` fy)
+
+
+def liftF(fx: T.Any) -> FreeAp[T.Any] =
+    """
+    liftF :: Functor f => f a -> Free f a
+    -- the program that runs the single instruction fx
+    """
+    FreeAp(_Free.liftF(fx))
+
+
+def wrap(fx: T.Any) -> FreeAp[T.Any] =
+    """
+    wrap :: f (Free f a) -> Free f a
+    """
+    FreeAp(Free(\fmap(.program, fx)))
+
+
+def _program(m: T.Any) -> FreeMonad[T.Any] = (m `asTypeOf` FreeAp(Pure(None))).program
+
+
+def foldFree(nat: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    foldFree :: Monad m => (forall x. f x -> m x) -> Free f a -> m a
+    """
+    _Free.foldFree(nat, _program(m))
+
+
+def iterM(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iterM :: (Applicative m, Monad m, Functor f) => (f (m a) -> m a) -> Free f a -> m a
+    """
+    _Free.iterM(alg, _program(m))
+
+
+def \iter(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iter :: Functor f => (f a -> a) -> Free f a -> a
+    """
+    _Free.iter(alg, _program(m))
+
+
+def retract(m: T.Any) -> T.Any =
+    """
+    retract :: (Applicative f, Monad f) => Free f a -> f a
+    """
+    _Free.retract(_program(m))
+
+
+def hoistFree(nat: T.Any -> T.Any, m: T.Any) -> FreeAp[T.Any] =
+    """
+    hoistFree :: Functor g => (forall a. f a -> g a) -> Free f b -> Free g b
+    """
+    FreeAp(_Free.hoistFree(nat, _program(m)))
+
+
+def cutoff(n: int, m: T.Any) -> FreeAp[T.Any] =
+    """
+    cutoff :: (Functor f, Alternative f) => Integer -> Free f a -> Free f (Maybe a)
+    """
+    FreeAp(_Free.cutoff(n, _program(m)))
+
+
+def toFreeT(m: T.Any) -> T.Any =
+    """
+    toFreeT :: (Functor f, Monad m) => Free f a -> FreeT f m a
+    """
+    _Free.toFreeT(_program(m))
+
+
+__all__ = [
+    "FreeAp",
+    "liftF",
+    "wrap",
+    "foldFree",
+    "iterM",
+    "iter",
+    "retract",
+    "hoistFree",
+    "cutoff",
+    "toFreeT",
+]

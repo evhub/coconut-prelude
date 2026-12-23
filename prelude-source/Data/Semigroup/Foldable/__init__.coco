@@ -1,0 +1,79 @@
+"""
+Data.Semigroup.Foldable (the semigroupoids package): Data.Foldable1's folds of
+what isn't empty, and more.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Data.Foldable1 import fold1, foldlM1, foldMap1, foldrM1, intercalate1, toNonEmpty  # NOQA (re-exported)
+from prelude.Data.Functor.Alt import alt1
+from prelude.Data.Functor.Apply import ap1Right
+
+
+def intercalateMap1[A, S](sep: S, func: A -> S, xs: A$[]) -> S =
+    """
+    intercalateMap1 :: (Foldable1 t, Semigroup m) => m -> (a -> m) -> t a -> m
+    -- intercalateMap1(", ", str, [1, 2]) == "1, 2"
+    """
+    intercalate1(sep, [func(x) for x in toNonEmptyList(xs)])
+
+
+def toNonEmptyList[A](xs: A$[]) -> T.List[A] =
+    """The elements of something that isn't empty, as a list."""
+    [ys.head, *ys.tail] where:
+        ys = toNonEmpty(xs)
+
+
+def traverse1_(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    traverse1_ :: (Foldable1 t, Apply f) => (a -> f b) -> t a -> f ()
+    """
+    \fmap(const(()), reduce(ap1Right, [func(x) for x in toNonEmptyList(xs)]))
+
+
+def for1_(xs: T.Any$[], func: T.Any -> T.Any) -> T.Any =
+    """
+    for1_ :: (Foldable1 t, Apply f) => t a -> (a -> f b) -> f ()
+    """
+    traverse1_(func, xs)
+
+
+def sequenceA1_(xs: T.Any$[]) -> T.Any =
+    """
+    sequenceA1_ :: (Foldable1 t, Apply f) => t (f a) -> f ()
+    """
+    traverse1_(ident, xs)
+
+
+def foldMapDefault1[A, M](func: A -> M, xs: A$[]) -> M =
+    """
+    foldMapDefault1 :: (Foldable1 t, Monoid m) => (a -> m) -> t a -> m
+    -- foldMap, from foldMap1
+    """
+    foldMap1(func, xs)
+
+
+def asum1(xs: T.Any$[]) -> T.Any =
+    """
+    asum1 :: (Foldable1 t, Alt m) => t (m a) -> m a
+    -- the first success, or else the last failure
+    """
+    reduce(((acc, x) => alt1(x, acc)), toNonEmptyList(xs)[::-1])
+
+
+__all__ = [
+    "fold1",
+    "foldMap1",
+    "toNonEmpty",
+    "toNonEmptyList",
+    "intercalate1",
+    "intercalateMap1",
+    "foldrM1",
+    "foldlM1",
+    "traverse1_",
+    "for1_",
+    "sequenceA1_",
+    "foldMapDefault1",
+    "asum1",
+]

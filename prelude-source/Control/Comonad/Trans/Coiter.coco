@@ -1,0 +1,77 @@
+"""
+Control.Comonad.Trans.Coiter (the free package): the coiterative comonad
+transformer, an infinite series of values, where each is inside another comonad.
+It's the dual of Control.Monad.Trans.Iter.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Control.Comonad import extend, extract
+from prelude.Control.Comonad.Cofree import LazyTail, unwrap  # NOQA (re-exported)
+from prelude.Control.Comonad.Trans.Class import cohoist
+from prelude.Data.Functor.Identity import Identity
+
+
+class Later[A](LazyTail[A]):
+    """
+    A value, and the rest of the series, which is only computed once it's looked
+    at: Later(x, rest), or Later.lazy(x, () => rest). (It's a pair, in Haskell.)
+    """
+
+
+data CoiterT[A](runCoiterT: T.Any):
+    """
+    newtype CoiterT w a = CoiterT {runCoiterT :: w (a, CoiterT w a)}
+    """
+
+    def __fmap__[B](self, func: A -> B) -> CoiterT[B] =
+        CoiterT(\fmap(w => Later.lazy(func(w.head), () => \fmap(func, w.tail)), self.runCoiterT))
+
+    def __extract__(self) -> A = extract(self.runCoiterT).head
+
+    def __extend__[B](self, func: CoiterT[A] -> B) -> CoiterT[B] = CoiterT(extend(
+        (w => Later.lazy(func(CoiterT(w)), () => extend(func, extract(w).tail))), self.runCoiterT
+    ))
+
+    def __unwrap__(self) -> Identity[CoiterT[A]] = Identity(extract(self.runCoiterT).tail)
+
+    def __lower__(self) -> T.Any = \fmap(.head, self.runCoiterT)
+
+    def __cohoist__(self, nat: T.Any -> T.Any) -> CoiterT[A] =
+        CoiterT(\fmap(w => Later.lazy(w.head, () => cohoist(nat, w.tail)), nat(self.runCoiterT)))
+
+    def __repr__(self) -> str = "<CoiterT>"
+
+
+def coiter[A](x: A, rest: CoiterT[A]) -> CoiterT[A] =
+    """
+    coiter :: a -> Coiter a -> Coiter a
+    """
+    CoiterT(Identity(Later(x, rest)))
+
+
+def runCoiter[A](w: CoiterT[A]) -> (A; CoiterT[A]) =
+    """
+    runCoiter :: Coiter a -> (a, Coiter a)
+    """
+    (step.head, step.tail) where:
+        step = w.runCoiterT.runIdentity
+
+
+def \unfold(func: T.Any -> T.Any, w: T.Any) -> CoiterT[T.Any] =
+    """
+    unfold :: Comonad w => (w a -> a) -> w a -> CoiterT w a
+    -- w, then what extending it with func gives, and so on
+    """
+    CoiterT(extend((v => Later.lazy(extract(v), () => \unfold(func, extend(func, v)))), w))
+
+
+__all__ = [
+    "unwrap",
+    "Later",
+    "CoiterT",
+    "coiter",
+    "runCoiter",
+    "unfold",
+]

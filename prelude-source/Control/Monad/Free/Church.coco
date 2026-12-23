@@ -1,0 +1,149 @@
+"""
+Control.Monad.Free.Church (the free package): free monads as functions of how to
+run them.
+
+    data Tell(line, next)
+
+    program = F((done, step) => step(Tell("hi", done(()))))
+
+    runF(program, _ => [], tell => [tell.line, *tell.next]) == ["hi"]
+
+In Haskell, this is for speed, since Free's binds take quadratic time when they're
+nested to the left. Control.Monad.Free's don't, and its programs can be any
+length, where a function that calls itself for each instruction can't be, so
+only use F for a program that's written this way to begin with.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, \fmap, asTypeOf, bind, pure
+from prelude.Control.Monad.Free import Free, FreeMonad, Pure
+import prelude.Control.Monad.Free as _Free
+
+
+data F[A](run: (T.Any -> T.Any, T.Any -> T.Any) -> T.Any) from Monadic[A]:
+    """
+    newtype F f a = F {runF :: forall r. (a -> r) -> (f r -> r) -> r}
+    -- a function of what to do with the result, and with an instruction whose
+    --  fields for the rest of the program hold what was made of it
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> F[B] = F((done, _) => done(x))
+
+    def __fmap__[B](self, func: A -> B) -> F[B] = F((done, step) => self.run(func ..> done, step))
+
+    def __bind__[B](self, func: A -> F[B]) -> F[B] =
+        F((done, step) => self.run((x => (func(x) `asTypeOf` self).run(done, step)), step))
+
+    def __repr__(self) -> str = "<F>"
+
+
+def runF(m: T.Any, done: T.Any -> T.Any, step: T.Any -> T.Any) -> T.Any =
+    """
+    runF :: F f a -> (a -> r) -> (f r -> r) -> r
+    """
+    (m `asTypeOf` _null).run(done, step)
+
+
+_null: F[T.Any] = F.__pure__(())
+
+
+def liftF(fx: T.Any) -> F[T.Any] =
+    """
+    liftF :: Functor f => f a -> F f a
+    -- the program that runs the single instruction fx
+    """
+    F((done, step) => step(\fmap(done, fx)))
+
+
+def wrap(fx: T.Any) -> F[T.Any] =
+    """
+    wrap :: Functor f => f (F f a) -> F f a
+    """
+    F((done, step) => step(\fmap(runF$(?, done, step), fx)))
+
+
+def fromF(m: T.Any) -> FreeMonad[T.Any] =
+    """
+    fromF :: MonadFree f m => F f a -> m a
+    -- as a Control.Monad.Free program
+    """
+    runF(m, Pure, Free)
+
+
+def toF(m: T.Any) -> F[T.Any] =
+    """
+    toF :: Functor f => Free f a -> F f a
+    """
+    F((done, step) => _Free.iter(step, \fmap(done, m)))
+
+
+def improve(m: T.Any) -> FreeMonad[T.Any] =
+    """
+    improve :: Functor f => (forall m. MonadFree f m => m a) -> Free f a
+    -- makes a program that was put together as an F into a FreeMonad
+    """
+    fromF(m)
+
+
+def \iter(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iter :: (f a -> a) -> F f a -> a
+    """
+    runF(m, ident, alg)
+
+
+def iterM(alg: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    iterM :: Monad m => (f (m a) -> m a) -> F f a -> m a
+    """
+    runF(m, pure, alg)
+
+
+def foldF(nat: T.Any -> T.Any, m: T.Any) -> T.Any =
+    """
+    foldF :: Monad m => (forall x. f x -> m x) -> F f a -> m a
+    -- interprets each instruction with nat, as an action of the monad m
+    """
+    runF(m, pure, (fx => nat(fx) `bind` ident))
+
+
+def retract(m: T.Any) -> T.Any =
+    """
+    retract :: Monad m => F m a -> m a
+    -- runs a program whose instructions are themselves actions of a monad
+    """
+    foldF(ident, m)
+
+
+def hoistF(nat: T.Any -> T.Any, m: T.Any) -> F[T.Any] =
+    """
+    hoistF :: (forall x. f x -> g x) -> F f a -> F g a
+    -- translates every instruction with nat
+    """
+    F((done, step) => runF(m, done, (nat ..> step)))
+
+
+def cutoff(n: int, m: T.Any) -> F[T.Any] =
+    """
+    cutoff :: Functor f => Integer -> F f a -> F f (Maybe a)
+    -- only runs n of its instructions; the result is Nothing if there are more
+    """
+    toF(_Free.cutoff(n, fromF(m)))
+
+
+__all__ = [
+    "F",
+    "runF",
+    "liftF",
+    "wrap",
+    "fromF",
+    "toF",
+    "improve",
+    "iter",
+    "iterM",
+    "foldF",
+    "retract",
+    "hoistF",
+    "cutoff",
+]

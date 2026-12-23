@@ -10,6 +10,7 @@ from prelude.base.classes import \fmap, Monadic, pure, ap, bind, empty, alt, lif
 from prelude.base.foldable import toList, traverse
 from prelude.base.newtype import Wrapper
 from prelude.base.types import Maybe, Just
+from prelude.Control.Comonad import capply, extend, extract
 from prelude.Control.Monad.Trans.Control import _lift_callCC, _lift_catch
 
 
@@ -47,6 +48,18 @@ data IdentityT[M, A](runIdentityT: T.Any) from Wrapper, Monadic[A]:
 
     @staticmethod
     def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
+
+    # (and a comonad transformer)
+
+    def __extract__(self) -> A = extract(self.runIdentityT)
+
+    def __extend__(self, func: T.Any -> T.Any) -> IdentityT = IdentityT(extend(IdentityT ..> func, self.runIdentityT))
+
+    def __capply__(self, other: IdentityT) -> IdentityT = IdentityT(capply(self.runIdentityT, other.runIdentityT))
+
+    def __lower__(self) -> T.Any = self.runIdentityT
+
+    def __cohoist__(self, nat: T.Any -> T.Any) -> IdentityT = IdentityT(nat(self.runIdentityT))
 
     def __toList__(self) -> T.Any$[] = toList(self.runIdentityT)
 

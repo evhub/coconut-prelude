@@ -1,0 +1,59 @@
+"""
+Data.Machine.Runner: folds of everything that a machine gives.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, mappend, mempty, pure
+from prelude.base.types import Just, nothing
+from prelude.Data.Machine.Type import Acting, Await, MachineT, Yield, foldlT, force, runT, runT_  # NOQA (re-exported)
+
+type _M = MachineT[T.Any, T.Any]
+
+
+def foldrT(func: (T.Any, T.Any) -> T.Any, x: T.Any, m: _M) -> T.Any =
+    """
+    foldrT :: Monad m => (o -> b -> b) -> b -> MachineT m k o -> m b
+    """
+    \fmap(xs => reduce(((acc, y) => func(y, acc)), reversed(xs), x), runT(m))
+
+
+def foldMapT(func: T.Any -> T.Any, m: _M) -> T.Any =
+    """
+    foldMapT :: (Monad m, Monoid r) => (o -> r) -> MachineT m k o -> m r
+    """
+    foldlT(((acc, x) => acc `mappend` func(x)), mempty, m)
+
+
+def foldT(m: _M) -> T.Any =
+    """
+    foldT :: (Monad m, Monoid o) => MachineT m k o -> m o
+    """
+    foldMapT(ident, m)
+
+
+def runT1(m: _M) -> T.Any:
+    """
+    runT1 :: Monad m => MachineT m k o -> m (Maybe o)
+    -- the first thing that a machine gives, which is as far as it's run
+    """
+    match force(m):
+        case Yield(x, _):
+            return pure(Just(x))
+        case Await(_, _, otherwise):
+            return runT1(otherwise)
+        case Acting(action):
+            return action `bind` runT1
+        case _:
+            return pure(nothing)
+
+
+__all__ = [
+    "foldlT",
+    "runT",
+    "runT_",
+    "foldrT",
+    "foldMapT",
+    "foldT",
+    "runT1",
+]

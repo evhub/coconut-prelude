@@ -1,0 +1,78 @@
+"""
+Data.Machine.Stack: machines that can put things back.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.Data.Machine.Plan import PlanT, awaits
+from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, stopped
+
+
+union Stack[A]:
+    """
+    data Stack a r where
+        Push :: a -> Stack a ()
+        Pop :: Stack a a
+    -- what a machine asks for that can put back what it gets
+    """
+    data Push(x: A)
+    data Pop()
+
+
+#: pop :: Plan (Stack a) b a
+pop: PlanT[Stack[T.Any], T.Any, T.Any] = awaits(Pop())
+
+
+def push[A](x: A) -> PlanT[Stack[A], T.Any, T.Any] =
+    """
+    push :: a -> Plan (Stack a) b ()
+    -- puts x back, to be what's next popped
+    """
+    awaits(Push(x))
+
+
+#: peek :: Plan (Stack a) b a
+#: -- what pop would give, which is still there
+peek: PlanT[Stack[T.Any], T.Any, T.Any] = pop `bind` (x => push(x) `bind` (_ => pure(x)))
+
+
+def stack[K, A, O](up: MachineT[K, A], down: MachineT[Stack[A], O]) -> MachineT[K, O] =
+    """
+    stack :: Monad m => MachineT m k a -> MachineT m (Stack a) o -> MachineT m k o
+    -- gives a machine's outputs to one that can put them back
+    """
+    Later(() => _stack(up, down))
+
+
+def _stack(up: T.Any, down: T.Any) -> T.Any:
+    match force(down):
+        case Yield(x, rest):
+            return Yield(x, Later(() => _stack(up, rest)))
+        case Acting(action):
+            return acting(action, _stack$(up))
+        case Await(func, Push(x), _):
+            return _stack(Yield(x, up), func(()))
+        case Await(func, _, otherwise) as waiting:
+            match force(up):
+                case Yield(y, more):
+                    return _stack(more, func(y))
+                case Await(use, request, or_else):
+                    return Await(x => _stack(use(x), waiting), request, Later(() => _stack(or_else, waiting)))
+                case Acting(up_action):
+                    return acting(up_action, _stack$(?, waiting))
+                case _:
+                    return _stack(stopped, otherwise)
+        case _:
+            return stopped
+
+
+__all__ = [
+    "Stack",
+    "pop",
+    "push",
+    "peek",
+    "stack",
+    "Push",
+    "Pop",
+]

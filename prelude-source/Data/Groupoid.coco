@@ -1,0 +1,25 @@
+"""
+Data.Groupoid (the semigroupoids package): arrows that have an inverse.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.Data.Type.Coercion import Coercion
+from prelude.Data.Type.Coercion import sym as _coercion_sym
+from prelude.Data.Typeable import Refl
+
+
+case def inv:
+    """
+    inv :: Groupoid k => k a b -> k b a
+    -- (for a type of your own, define an __inv__ method)
+    """
+    type(f: T.Any) -> T.Any
+    case(f if f `defines` "__inv__") = method(f, "__inv__")()
+    case(f `isinstance` Refl) = f
+    case(f `isinstance` Coercion) = _coercion_sym(f)
+    case(f) = noInstance("Groupoid", f)
+
+
+__all__ = ["inv"]

@@ -1,0 +1,151 @@
+"""
+Data.Functor.Apply (the semigroupoids package): applying the functions in one
+structure to the values in another, without needing a pure.
+
+That's what mappings can do, since there's no mapping that has x at every key.
+Two of them are put together at the keys that they both have:
+
+    liftF2((+), {"a": 1, "b": 2}, {"b": 3, "c": 4}) == {"b": 5}
+
+Everything else with an Applicative works in the same way as it does there.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.classes import Monadic, \fmap, ap, rebuild
+from prelude.base.types import Either, Left, Right
+
+
+case def ap1:
+    """
+    (<.>) :: Apply f => f (a -> b) -> f a -> f b
+    """
+    type(fs: T.Any, xs: T.Any) -> T.Any
+    case(fs `isinstance` _Mapping, xs) = rebuild(fs, ((k, func(xs[k])) for k, func in fs.items() if k in xs))
+    case(fs, xs) = ap(fs, xs)
+
+
+def ap1Flipped(xs: T.Any, fs: T.Any) -> T.Any =
+    """
+    (<..>) :: Apply w => w a -> w (a -> b) -> w b
+    """
+    liftF2(((x, func) => func(x)), xs, fs)
+
+
+def liftF2(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    liftF2 :: Apply f => (a -> b -> c) -> f a -> f b -> f c
+    """
+    ap1(\fmap((x => y => func(x, y)), xs), ys)
+
+
+def liftF3(func: (T.Any, T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any, zs: T.Any) -> T.Any =
+    """
+    liftF3 :: Apply w => (a -> b -> c -> d) -> w a -> w b -> w c -> w d
+    """
+    ap1(liftF2(((x, y) => z => func(x, y, z)), xs, ys), zs)
+
+
+def ap1Right(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    (.>) :: Apply f => f a -> f b -> f b
+    """
+    liftF2(((_, y) => y), xs, ys)
+
+
+def ap1Left(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    (<.) :: Apply f => f a -> f b -> f a
+    """
+    liftF2(((x, _) => x), xs, ys)
+
+
+data WrappedApplicative[A](unwrapApplicative: T.Any) from Monadic[A]:
+    """
+    newtype WrappedApplicative f a = WrapApplicative {unwrapApplicative :: f a}
+    -- (every Applicative here is an Apply already)
+    """
+
+    def __fmap__[B](self, func: A -> B) -> WrappedApplicative[B] =
+        WrappedApplicative(\fmap(func, self.unwrapApplicative))
+
+    def __ap__(self, other: WrappedApplicative[T.Any]) -> WrappedApplicative[T.Any] =
+        WrappedApplicative(ap(self.unwrapApplicative, other.unwrapApplicative))
+
+
+WrapApplicative = WrappedApplicative
+
+
+data MaybeApply[A](runMaybeApply: Either[T.Any, A]) from Monadic[A]:
+    """
+    newtype MaybeApply f a = MaybeApply {runMaybeApply :: Either (f a) a}
+    -- an Applicative from an Apply, which holds what's pure separately
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> MaybeApply[B] = MaybeApply(Right(x))
+
+    def __fmap__[B](self, func: A -> B) -> MaybeApply[B] =
+        MaybeApply(Right(func(self.runMaybeApply.x)) if self.runMaybeApply `isinstance` Right else Left(
+            \fmap(func, self.runMaybeApply.x)
+        ))
+
+    def __ap__(self, other: MaybeApply[T.Any]) -> MaybeApply[T.Any] =
+        _maybe_ap(self.runMaybeApply, other.runMaybeApply)
+
+
+case def _maybe_ap:
+    type(fs: Either[T.Any, T.Any], xs: Either[T.Any, T.Any]) -> MaybeApply[T.Any]
+    case(Right(func), xs) = MaybeApply(xs).__fmap__(func)
+    case(Left(fs), Right(x)) = MaybeApply(Left(\fmap((func => func(x)), fs)))
+    case(Left(fs), Left(xs)) = MaybeApply(Left(ap1(fs, xs)))
+
+
+case def apMaybe:
+    """
+    (<.*>) :: Apply f => f (a -> b) -> MaybeApply f a -> f b
+    """
+    type(fs: T.Any, xs: MaybeApply[T.Any]) -> T.Any
+    case(fs, MaybeApply(Left(xs))) = ap1(fs, xs)
+    case(fs, MaybeApply(Right(x))) = \fmap((func => func(x)), fs)
+
+
+case def maybeAp:
+    """
+    (<*.>) :: Apply f => MaybeApply f (a -> b) -> f a -> f b
+    """
+    type(fs: MaybeApply[T.Any], xs: T.Any) -> T.Any
+    case(MaybeApply(Left(fs)), xs) = ap1(fs, xs)
+    case(MaybeApply(Right(func)), xs) = \fmap(func, xs)
+
+
+operator <.>
+operator .>
+operator <.
+operator <.*>
+operator <*.>
+(<.>) = ap1
+(.>) = ap1Right
+(<.) = ap1Left
+(<.*>) = apMaybe
+(<*.>) = maybeAp
+
+
+__all__ = [
+    "ap1",
+    "ap1Flipped",
+    "ap1Right",
+    "ap1Left",
+    "liftF2",
+    "liftF3",
+    "WrappedApplicative",
+    "WrapApplicative",
+    "MaybeApply",
+    "apMaybe",
+    "maybeAp",
+    (<.>).__name__,
+    (.>).__name__,
+    (<.).__name__,
+    (<.*>).__name__,
+    (<*.>).__name__,
+]

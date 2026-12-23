@@ -1,0 +1,324 @@
+"""
+Data.Machine.Type (the machines package): machines, which ask for inputs, and
+give outputs.
+
+A MachineT[K, O] gives Os, and asks for inputs with requests of type K, such as
+Is[A] for a machine with one input (a Process), or T[A, B] for one with two (a
+Tee). A machine that never asks for anything is a Source. It's one of
+
+    Stop()                          -- it has finished
+    Yield(output, rest)             -- it gives an output
+    Await(func, request, otherwise) -- it goes on with func(input), or if there
+                                    --  isn't any more input, with otherwise
+    Later(get)                      -- it's get(), once that's needed
+    Acting(action)                  -- it's what the action results in
+
+so that machines can be infinite, and only do what they need to when they need
+to. In Haskell, a MachineT m k o holds an action of m whose result is one of the
+first three (which is what runMachineT gives).
+
+Machines can be written as they are here, but it's easier with a plan
+(Data.Machine.Plan), or out of others (Data.Machine.Process).
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, Pure as _PurePlaceholder, bind, \fmap, pure
+from prelude.base.types import Either, Left, Maybe, Right, maybe
+from prelude.Data.Functor.Identity import Identity, runIdentity
+
+
+union MachineT[K, O]:
+    """
+    newtype MachineT m k o = MachineT {runMachineT :: m (Step k o (MachineT m k o))}
+    data Step k o r = Stop | Yield o r | forall t. Await (t -> r) (k t) r
+    """
+    data Stop()
+    data Yield(output: O, rest: MachineT[K, O])
+    data Await(func: T.Any -> MachineT[K, O], request: T.Any, otherwise: MachineT[K, O])
+    data Later(get: () -> MachineT[K, O])
+    data Acting(action: T.Any)
+
+    with:
+        def __fmap__[P](self, func: O -> P) -> MachineT[K, P] = _map(func, self)
+
+        def __mappend__[P](self, other: MachineT[K, P]) -> MachineT[K, O | P] = _after(self, other)
+
+        @staticmethod
+        def __mempty__() -> MachineT[T.Any, T.Any] = Stop()
+
+        def __toList__(self) -> T.Iterator[O] = iter(\unfold(_next_output, self))
+
+        def __bool__(self) -> bool = True
+
+        def __hoist__(self, nat: T.Any -> T.Any) -> MachineT[K, O] = fitM(nat, self)
+
+        def __repr__(self) -> str = "<MachineT>"
+
+
+#: type Machine k o = forall m. Monad m => MachineT m k o
+type Machine[K, O] = MachineT[K, O]
+type _M = MachineT[T.Any, T.Any]
+
+
+def force(m: _M) -> _M:
+    """What a machine is, once it's needed: anything but a Later."""
+    match m:
+        case Later(get):
+            return force(get())
+        case Acting(_PurePlaceholder(inner)):
+            return force(inner)
+        case _:
+            return m
+
+
+def acting(action: T.Any, func: T.Any -> _M) -> _M =
+    """A machine that's func(m) for the machine m that an action results in."""
+    Acting(\fmap(func, action))
+
+
+def _map(func: T.Any -> T.Any, m: _M) -> _M:
+    match m:
+        case Yield(x, rest):
+            return Yield(func(x), Later(() => _map(func, rest)))
+        case Await(use, request, otherwise):
+            return Await(x => _map(func, use(x)), request, Later(() => _map(func, otherwise)))
+        case Later(get):
+            return Later(() => _map(func, get()))
+        case Acting(action):
+            return acting(action, _map$(func))
+        case _:
+            return m
+
+
+def _after(m: _M, other: _M) -> _M:
+    """m, and then other."""
+    match m:
+        case Yield(x, rest):
+            return Yield(x, Later(() => _after(rest, other)))
+        case Await(use, request, otherwise):
+            return Await(x => _after(use(x), other), request, Later(() => _after(otherwise, other)))
+        case Later(get):
+            return Later(() => _after(get(), other))
+        case Acting(action):
+            return acting(action, _after$(?, other))
+        case _:
+            return other
+
+
+def _next_output(m: _M) -> (T.Any; _M)?:
+    """The next output of a machine without any effects or inputs, and the rest of it."""
+    match force(m):
+        case Yield(x, rest):
+            return (x, rest)
+        case Await(_, _, otherwise):
+            return _next_output(otherwise)
+        case Acting(action):
+            return _next_output(runIdentity(action `asTypeOf` Identity(None)))
+        case _:
+            return None
+
+
+# Running machines:
+
+
+def runMachineT(m: _M) -> T.Any:
+    """
+    runMachineT :: MachineT m k o -> m (Step k o (MachineT m k o))
+    -- an action that gives a Stop, a Yield, or an Await
+    """
+    match force(m):
+        case Acting(action):
+            return action `bind` runMachineT
+        case step:
+            return pure(step)
+
+
+def runMachine[K, O](m: MachineT[K, O]) -> MachineT[K, O] =
+    """
+    runMachine :: MachineT Identity k o -> Step k o (MachineT Identity k o)
+    -- a Stop, a Yield, or an Await, for a machine that hasn't got any effects
+    """
+    runIdentity(runMachineT(m) `asTypeOf` Identity(None))
+
+
+def foldlT(func: (T.Any, T.Any) -> T.Any, x: T.Any, m: _M) -> T.Any:
+    """
+    foldlT :: Monad m => (b -> o -> b) -> b -> MachineT m k o -> m b
+    -- a machine's outputs, put together from the left. (It's run without any
+    --  input, as all of these do.)
+    """
+    match m:
+        case Yield(y, rest):
+            return foldlT(func, func(x, y), rest)
+        case Await(_, _, otherwise):
+            return foldlT(func, x, otherwise)
+        case Later(get):
+            return foldlT(func, x, get())
+        case Acting(_PurePlaceholder(inner)):
+            return foldlT(func, x, inner)
+        case Acting(action):
+            return action `bind` foldlT$(func, x)
+        case _:
+            return pure(x)
+
+
+def runT_(m: _M) -> T.Any =
+    """
+    runT_ :: Monad m => MachineT m k b -> m ()
+    -- runs a machine without any input, for its effects
+    """
+    foldlT(((_, _y) => ()), (), m)
+
+
+def runT(m: _M) -> T.Any =
+    """
+    runT :: Monad m => MachineT m k b -> m [b]
+    -- runs a machine without any input, and gives all of its outputs
+    """
+    \fmap(_in_order, foldlT(((xs, x) => (x, xs)), (), m))
+
+
+def _in_order(xs: T.Any) -> T.List[T.Any] =
+    """The elements of a linked list, from the last to the first."""
+    [x for x, _ in takewhile(bool, iterate(.[1], xs))][::-1]
+
+
+def run[O](m: MachineT[T.Any, O]) -> T.List[O] =
+    """
+    run :: MachineT Identity k b -> [b]
+    -- the outputs of a machine without any effects. For only some of them (of an
+    --  infinite one, for example), use it as a Foldable: take(5, m)
+    """
+    list(m.__toList__())
+
+
+# Making machines:
+
+
+def encased[K, O](step: MachineT[K, O]) -> MachineT[K, O] =
+    """
+    encased :: Monad m => Step k o (MachineT m k o) -> MachineT m k o
+    -- (a step is a machine already here)
+    """
+    step
+
+
+#: stopped :: Machine k b
+stopped: MachineT[T.Any, T.Any] = Stop()
+
+
+def stepMachine(m: _M, func: _M -> _M) -> _M:
+    """
+    stepMachine :: Monad m => MachineT m k o -> (Step k o (MachineT m k o) -> MachineT m k' o') -> MachineT m k' o'
+    -- func of the machine's Stop, Yield, or Await, for making one machine out of
+    --  another
+    """
+    match force(m):
+        case Acting(action):
+            return acting(action, stepMachine$(?, func))
+        case step:
+            return func(step)
+
+
+def pass_(request: T.Any) -> MachineT[T.Any, T.Any] =
+    """
+    pass :: k o -> Machine k o
+    -- gives everything that it gets by asking for this
+    """
+    Await(x => Yield(x, Later(() => pass_(request))), request, stopped)
+
+
+def starve(m: _M, after: _M) -> _M:
+    """
+    starve :: Monad m => MachineT m k0 b -> MachineT m k b -> MachineT m k b
+    -- m, without any input, and then the other one
+    """
+    match force(m):
+        case Yield(x, rest):
+            return Yield(x, Later(() => starve(rest, after)))
+        case Await(_, _, otherwise):
+            return starve(otherwise, after)
+        case Acting(action):
+            return acting(action, starve$(?, after))
+        case _:
+            return after
+
+
+def fit(func: T.Any -> T.Any, m: _M) -> _M:
+    """
+    fit :: Monad m => (forall a. k a -> k' a) -> MachineT m k o -> MachineT m k' o
+    -- changes what a machine asks for
+    """
+    match m:
+        case Yield(x, rest):
+            return Yield(x, Later(() => fit(func, rest)))
+        case Await(use, request, otherwise):
+            return Await(x => fit(func, use(x)), func(request), Later(() => fit(func, otherwise)))
+        case Later(get):
+            return Later(() => fit(func, get()))
+        case Acting(action):
+            return acting(action, fit$(func))
+        case _:
+            return m
+
+
+def fitM(nat: T.Any -> T.Any, m: _M) -> _M:
+    """
+    fitM :: (Monad m, Monad m') => (forall a. m a -> m' a) -> MachineT m k o -> MachineT m' k o
+    -- changes the monad that a machine is in
+    """
+    match m:
+        case Yield(x, rest):
+            return Yield(x, Later(() => fitM(nat, rest)))
+        case Await(use, request, otherwise):
+            return Await(x => fitM(nat, use(x)), request, Later(() => fitM(nat, otherwise)))
+        case Later(get):
+            return Later(() => fitM(nat, get()))
+        case Acting(action):
+            return acting(nat(action), fitM$(nat))
+        case _:
+            return m
+
+
+def tagDone[K, O](done: O -> bool, m: MachineT[K, O]) -> MachineT[K, Either[O, O]] =
+    """
+    tagDone :: Monad m => (o -> Bool) -> MachineT m k o -> MachineT m k (Either o o)
+    -- a Left for each output that done holds for, for deconstruct
+    """
+    _map((x => Left(x) if done(x) else Right(x)), m)
+
+
+def finishWith[K, O, R](func: O -> Maybe[R], m: MachineT[K, O]) -> MachineT[K, Either[R, O]] =
+    """
+    finishWith :: Monad m => (o -> Maybe r) -> MachineT m k o -> MachineT m k (Either r o)
+    """
+    _map((x => maybe(Right(x), Left, func(x))), m)
+
+
+__all__ = [
+    "MachineT",
+    "force",
+    "acting",
+    "runMachineT",
+    "runMachine",
+    "foldlT",
+    "runT_",
+    "runT",
+    "run",
+    "encased",
+    "stopped",
+    "stepMachine",
+    "pass_",
+    "starve",
+    "fit",
+    "fitM",
+    "tagDone",
+    "finishWith",
+    "Machine",
+    "Stop",
+    "Yield",
+    "Await",
+    "Later",
+    "Acting",
+]

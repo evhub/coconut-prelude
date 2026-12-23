@@ -1,0 +1,77 @@
+"""
+Control.Monad.Free.TH (the free package): the functions of a free monad's
+instructions, from their types. (Haskell's need Template Haskell.)
+
+    union Teletype[Next]:
+        data GetLine(cont: str -> Next)
+        data PutLine(line: str, next: Next)
+
+    getLine, putLine = makeFree(Teletype)
+
+    @do
+    async def greet():
+        name = await getLine
+        return putLine(f"Hi, {name}!")
+
+The rest of the program is what has the type of the last type parameter. A field
+that's a function to it is given the instruction's result, and a function of the
+others is what makes an instruction.
+"""
+
+import typing as T
+
+from prelude.base.fields import Constant, Element, Result, Shape, shapes_of
+from prelude.base.instances import defines
+from prelude.Control.Monad.Free import liftF
+from prelude.util import _constructors_of, deriving
+
+
+def makeFree(tp: T.Any, \lift: T.Any -> T.Any = liftF) -> T.Any =
+    """
+    makeFree :: Name -> Q [Dec]
+    -- the functions that make the instructions of a type (a tuple of them, in
+    --  order, for a union), as programs of a FreeMonad, or whatever lift makes
+    --  of them (Control.Monad.Trans.Free's liftF, say). One that doesn't have
+    --  any arguments is the program itself. If the type isn't a Functor yet,
+    --  this also derives it.
+    """
+    makers[0] if tp `hasattr` "_fields" else makers where:
+        makers = tuple(makeFreeCon(con, lift) for con in _constructors_of((tp,)))
+
+
+def makeFreeCon(con: T.Any, \lift: T.Any -> T.Any = liftF) -> T.Any:
+    """
+    makeFreeCon :: Name -> Q [Dec]
+    -- makeFree, for one constructor
+    """
+    if not con `defines` "__fmap__":
+        deriving("Functor")(con)
+    shapes = shapes_of(con)
+    rest = [_continuation(con, shape) for shape in shapes if not shape `isinstance` Constant]
+    if len(rest) > 1:
+        raise TypeError(f"makeFree: {con.__name__} has more than one field for the rest of the program")
+    named = [name for name, shape in zip(con._fields, shapes) if shape `isinstance` Constant]
+
+    def instruction(*args: T.Any, **kwargs: T.Any) -> T.Any:
+        given = {**dict(zip(named, args)), **kwargs}
+        if len(args) > len(named) or set(given) != set(named):
+            raise TypeError(f"{con.__name__} takes {', '.join(named) or 'no arguments'}, but it was given {given}")
+        return lift(
+            con(*(given[name] if shape `isinstance` Constant else rest[0] for name, shape in zip(con._fields, shapes)))
+        )
+
+    return instruction if named else instruction()
+
+
+case def _continuation:
+    """What a field for the rest of the program is, when the rest is only the instruction's result."""
+    type(con: T.Any, shape: Shape) -> T.Any
+    case(_, Element()) = ()
+    case(_, Result(0, Element())) = () => ()
+    case(_, Result(1 or None, Element())) = ident
+    case(_, Result(_, Element())) = (*args) => args
+    case(con, _):
+        raise TypeError(f"makeFree: {con.__name__} has the rest of the program inside of something else")
+
+
+__all__ = ["makeFree", "makeFreeCon"]

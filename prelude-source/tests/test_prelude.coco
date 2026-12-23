@@ -737,7 +737,7 @@ def test_deriving() -> None:
     deriving("Read")(Pt)
     assert read("Pt 1 (-2)") == Pt(1, -2)
     try:
-        deriving("Functor")
+        deriving("Monad")
     except TypeError:
         pass
     else:

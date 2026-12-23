@@ -1,0 +1,9 @@
+"""
+Control.Applicative.Free.Fast: a free applicative that's quick to build and to run.
+Control.Applicative.Free's already takes linear time for both, so this is the same one.
+"""
+
+from prelude.Control.Applicative.Free import Ap, liftAp, runAp, runAp_, hoistAp, retractAp  # NOQA (re-exported)
+
+
+__all__ = ["Ap", "liftAp", "runAp", "runAp_", "hoistAp", "retractAp"]

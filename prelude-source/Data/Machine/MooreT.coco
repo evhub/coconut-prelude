@@ -1,0 +1,101 @@
+"""
+Data.Machine.MooreT: Moore machines with effects.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap, liftA2, mappend, mempty, pure
+from prelude.Data.Machine.Is import Is, Refl
+from prelude.Data.Machine.MealyT import MealyT
+from prelude.Data.Machine.Moore import Moore
+from prelude.Data.Machine.Type import Await, MachineT, Yield, acting, stopped
+
+
+data MooreT[A, B](runMooreT: T.Any):
+    """
+    newtype MooreT m a b = MooreT {runMooreT :: m (b, a -> MooreT m a b)}
+    -- an Applicative and a Profunctor
+    """
+
+    @staticmethod
+    def __pure__[C](x: C) -> MooreT[T.Any, C] = MooreT(pure((x, _ => MooreT.__pure__(x))))
+
+    def __fmap__[C](self, func: B -> C) -> MooreT[A, C] = self.__dimap__(ident, func)
+
+    def __ap__(self, other: MooreT[A, T.Any]) -> MooreT[A, T.Any] = self._with(((f, x) => f(x)), other)
+
+    def _with(self, func: (T.Any, T.Any) -> T.Any, other: MooreT[A, T.Any]) -> MooreT[A, T.Any] = MooreT(liftA2(
+        (def ((x, step), (y, other_step)) => (func(x, y), z => step(z)._with(func, other_step(z)))),
+        self.runMooreT, other.runMooreT
+    ))
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> MooreT[T.Any, T.Any] =
+        MooreT(\fmap((def ((x, step)) => (g(x), y => step(f(y)).__dimap__(f, g))), self.runMooreT))
+
+    def __mappend__(self, other: MooreT[A, B]) -> MooreT[A, B] = self._with(mappend, other)
+
+    @staticmethod
+    def __mempty__() -> MooreT[T.Any, T.Any] = MooreT.__pure__(mempty)
+
+    def __autoT__(self) -> MachineT[Is[A], B] =
+        acting(self.runMooreT, (def ((x, step)) => Yield(x, Await(y => step(y).__autoT__(), Refl, stopped))))
+
+    def __repr__(self) -> str = "<MooreT>"
+
+
+def unfoldMooreT(func: T.Any -> T.Any, state: T.Any) -> MooreT[T.Any, T.Any] =
+    """
+    unfoldMooreT :: Functor m => (s -> m (b, a -> s)) -> s -> MooreT m a b
+    """
+    MooreT(\fmap((def ((x, step)) => (x, step ..> unfoldMooreT$(func))), func(state)))
+
+
+def upgrade[A, B](m: Moore[A, B]) -> MooreT[A, B] =
+    """
+    upgrade :: Applicative m => Moore a b -> MooreT m a b
+    """
+    MooreT(pure((m.value, m.step ..> upgrade)))
+
+
+def firstM(func: T.Any -> T.Any, m: MooreT[T.Any, T.Any]) -> MooreT[T.Any, T.Any] =
+    """
+    firstM :: (Functor m, Monad m) => (a' -> m a) -> MooreT m a b -> MooreT m a' b
+    -- does an action to each input
+    """
+    MooreT(\fmap((def ((x, step)) => (x, after(step))), m.runMooreT)) where:
+        def after(step: T.Any) -> T.Any = y => MooreT(func(y) `bind` (z => firstM(func, step(z)).runMooreT))
+
+
+def secondM(func: T.Any -> T.Any, m: MooreT[T.Any, T.Any]) -> MooreT[T.Any, T.Any] =
+    """
+    secondM :: Monad m => (b -> m b') -> MooreT m a b -> MooreT m a b'
+    -- does an action to each value
+    """
+    MooreT(m.runMooreT `bind` (def ((x, step)) => \fmap(y => (y, step ..> secondM$(func)), func(x))))
+
+
+def hoist[A, B](nat: T.Any -> T.Any, m: MooreT[A, B]) -> MooreT[A, B] =
+    """
+    hoist :: Functor n => (forall x. m x -> n x) -> MooreT m a b -> MooreT n a b
+    """
+    MooreT(\fmap((def ((x, step)) => (x, step ..> hoist$(nat))), nat(m.runMooreT)))
+
+
+def couple[A, B](x: MooreT[A, B], y: MealyT[B, A]) -> T.Any =
+    """
+    couple :: Monad m => MooreT m a b -> MealyT m b a -> m c
+    -- two machines that give their outputs to each other, for as long as their
+    --  effects let them
+    """
+    x.runMooreT `bind` (def ((b, step)) => y.runMealyT(b) `bind` (def ((a, rest)) => couple(step(a), rest)))
+
+
+__all__ = [
+    "MooreT",
+    "unfoldMooreT",
+    "upgrade",
+    "firstM",
+    "secondM",
+    "hoist",
+    "couple",
+]

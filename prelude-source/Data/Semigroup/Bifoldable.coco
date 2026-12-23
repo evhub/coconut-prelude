@@ -1,0 +1,38 @@
+"""
+Data.Semigroup.Bifoldable (the semigroupoids package): Data.Bifoldable1's folds,
+and doing something for each of the values in what isn't empty.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Data.Bifoldable1 import bifoldMap1
+from prelude.Data.Functor.Apply import ap1Right
+
+
+def bitraverse1_(f: T.Any -> T.Any, g: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    bitraverse1_ :: (Bifoldable1 t, Apply f) => (a -> f b) -> (c -> f d) -> t a c -> f ()
+    """
+    \fmap(const(()), reduce(ap1Right, bifoldMap1((y => [f(y)]), (z => [g(z)]), x)))
+
+
+def bifor1_(x: T.Any, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
+    """
+    bifor1_ :: (Bifoldable1 t, Apply f) => t a c -> (a -> f b) -> (c -> f d) -> f ()
+    """
+    bitraverse1_(f, g, x)
+
+
+def bisequenceA1_(x: T.Any) -> T.Any =
+    """
+    bisequenceA1_ :: (Bifoldable1 t, Apply f) => t (f a) (f b) -> f ()
+    """
+    bitraverse1_(ident, ident, x)
+
+
+#: bifoldMapDefault1 :: (Bifoldable1 t, Monoid m) => (a -> m) -> (b -> m) -> t a b -> m
+bifoldMapDefault1 = bifoldMap1
+
+
+__all__ = ["bifoldMap1", "bitraverse1_", "bifor1_", "bisequenceA1_", "bifoldMapDefault1"]

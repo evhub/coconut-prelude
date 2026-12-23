@@ -1,0 +1,25 @@
+"""
+Data.Functor.Plus (the semigroupoids package): an Alt with a zero, which makes
+no difference to a choice.
+"""
+
+import typing as T
+
+from prelude.base.classes import empty
+from prelude.base.foldable import toList
+from prelude.Data.Functor.Alt import alt1
+
+#: zero :: Plus f => f a
+#: -- empty, for the types that have one
+zero = empty
+
+
+def psum(xs: T.Any) -> T.Any =
+    """
+    psum :: (Foldable t, Plus f) => t (f a) -> f a
+    -- the first success, or zero
+    """
+    reduce(((acc, x) => alt1(x, acc)), reversed(tuple(toList(xs))), zero)
+
+
+__all__ = ["zero", "psum"]

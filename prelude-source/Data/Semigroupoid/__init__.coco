@@ -1,0 +1,60 @@
+"""
+Data.Semigroupoid (the semigroupoids package): composition, for the things that
+don't have to have an identity.
+
+A pair (x, y) is one, which goes from x to y, as well as everything that
+Control.Category composes.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mempty
+from prelude.base.newtype import Wrapper
+from prelude.Control.Category import dot, \id
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Contravariant import Op
+from prelude.Data.Tagged import Tagged
+from prelude.Data.Typeable import Refl
+
+
+case def o:
+    """
+    o :: Semigroupoid c => c j k -> c i j -> c i k
+    -- f after g
+    """
+    type(f: T.Any, g: T.Any) -> T.Any
+    case((_, z), (x, _)) = (x, z)
+    case(_, Const(x)) = Const(x)
+    case(Tagged(x), _) = Tagged(x)
+    case(Op(f), Op(g)) = Op(f ..> g)
+    case(_ `isinstance` Refl, g `isinstance` Refl) = g
+    case(f, g) = dot(f, g)
+
+
+data WrappedCategory(unwrapCategory: T.Any) from Wrapper:
+    """
+    newtype WrappedCategory k a b = WrapCategory {unwrapCategory :: k a b}
+    """
+
+    def __andThen__(self, other: WrappedCategory) -> WrappedCategory =
+        WrappedCategory(dot(other.unwrapCategory, self.unwrapCategory))
+
+    @staticmethod
+    def __id__() -> WrappedCategory = WrappedCategory(\id)
+
+
+WrapCategory = WrappedCategory
+
+
+data Semi(getSemi: T.Any) from Wrapper:
+    """
+    newtype Semi m a b = Semi {getSemi :: m}
+    -- a Semigroup's values, composed with its <>
+    """
+    def __andThen__(self, other: Semi) -> Semi = Semi(other.getSemi `mappend` self.getSemi)
+
+    @staticmethod
+    def __id__() -> Semi = Semi(mempty)
+
+
+__all__ = ["o", "WrappedCategory", "WrapCategory", "Semi"]

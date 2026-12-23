@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c4ebf1f
+# __coconut_hash__ = 0x6a334f1
 
 # Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Control/Comonad/Trans/Class.coco by the Coconut compiler; edit that file rather than this one.
@@ -233,6 +233,91 @@ else:  #21 (line in Coconut source)
 
 
 
-__all__ = [  #31 (line in Coconut source)
-    "lower",  #32 (line in Coconut source)
-    "cohoist"]  #33 (line in Coconut source)
+if TYPE_CHECKING:  #31 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def _inside(attribute: str, w: T.Any) -> T.Any:  #31 (line in Coconut source)
+        """The first comonad in a stack of transformers that has an attribute, which is what it's found by."""  #31 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #31 (line in Coconut source)
+else:  #31 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    @_coconut_match_params('0 attribute, w', {"attribute": 'str', "w": 'T.Any', "return": 'T.Any'})  #32 (line in Coconut source)
+    def _inside(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #31 (line in Coconut source)
+        """The first comonad in a stack of transformers that has an attribute, which is what it's found by."""  #31 (line in Coconut source)
+        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #31 (line in Coconut source)
+            return (_coconut_match_args, _coconut_match_kwargs,)  #31 (line in Coconut source)
+        while True:  #31 (line in Coconut source)
+
+            _coconut_match_check_2 = False  # type: _coconut.bool  #31 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #31 (line in Coconut source)
+
+            if TYPE_CHECKING:  #31 (line in Coconut source)
+                _coconut_match_args_orig = _coconut_match_args  #31 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #31 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #31 (line in Coconut source)
+            if not _coconut_match_check_2:  #34 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #34 (line in Coconut source)
+                if TYPE_CHECKING:  #34 (line in Coconut source)
+                    _coconut_match_set_name_attribute = _coconut_sentinel  #34 (line in Coconut source)
+                    _coconut_match_set_name_w = _coconut_sentinel  #34 (line in Coconut source)
+                    attribute = _coconut_sentinel  #34 (line in Coconut source)
+                    w = _coconut_sentinel  #34 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("attribute" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("w" in _coconut_match_kwargs)):  #34 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("attribute")  #34 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("w")  #34 (line in Coconut source)
+                    _coconut_match_set_name_attribute = _coconut_match_temp_5  #34 (line in Coconut source)
+                    _coconut_match_set_name_w = _coconut_match_temp_6  #34 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #34 (line in Coconut source)
+                        _coconut_match_check_2 = True  #34 (line in Coconut source)
+                if _coconut_match_check_2:  #34 (line in Coconut source)
+                    attribute = _coconut_match_set_name_attribute  #34 (line in Coconut source)
+                    w = _coconut_match_set_name_w  #34 (line in Coconut source)
+                    if (hasattr)(w, attribute):  #34 (line in Coconut source)
+
+                        return w  #34 (line in Coconut source)
+                    else:  #34 (line in Coconut source)
+                        _coconut_match_check_2 = False  #34 (line in Coconut source)
+
+            if not _coconut_match_check_2:  #35 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #35 (line in Coconut source)
+                if TYPE_CHECKING:  #35 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #35 (line in Coconut source)
+                    _coconut_match_set_name_attribute = _coconut_sentinel  #35 (line in Coconut source)
+                    _coconut_match_set_name_w = _coconut_sentinel  #35 (line in Coconut source)
+                    attribute = _coconut_sentinel  #35 (line in Coconut source)
+                    w = _coconut_sentinel  #35 (line in Coconut source)
+                if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("attribute" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("w" in _coconut_match_kwargs)):  #35 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("attribute")  #35 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("w")  #35 (line in Coconut source)
+                    _coconut_match_set_name_attribute = _coconut_match_temp_7  #35 (line in Coconut source)
+                    _coconut_match_set_name_w = _coconut_match_temp_8  #35 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #35 (line in Coconut source)
+                        _coconut_match_check_2 = True  #35 (line in Coconut source)
+                if _coconut_match_check_2:  #35 (line in Coconut source)
+                    attribute = _coconut_match_set_name_attribute  #35 (line in Coconut source)
+                    w = _coconut_match_set_name_w  #35 (line in Coconut source)
+
+                    try:  #35 (line in Coconut source)
+                        _coconut_tre_check_0 = _inside is _coconut_recursive_func_0  #35 (line in Coconut source)
+                    except _coconut.NameError:  #35 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #35 (line in Coconut source)
+                    if _coconut_tre_check_0:  #35 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(attribute, lower(w))  #35 (line in Coconut source)
+                        continue  #35 (line in Coconut source)
+                    else:  #35 (line in Coconut source)
+                        return _coconut_tail_call_of(_inside)(attribute, lower(w))  #35 (line in Coconut source)
+
+
+
+
+            if _coconut_match_check_2 is False:  #31 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _inside:', _coconut_match_args)  #31 (line in Coconut source)
+            return None  #31 (line in Coconut source)
+
+    _coconut_recursive_func_0 = _inside  #31 (line in Coconut source)
+
+
+
+__all__ = [  #38 (line in Coconut source)
+    "lower",  #39 (line in Coconut source)
+    "cohoist"]  #40 (line in Coconut source)

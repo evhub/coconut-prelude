@@ -1,0 +1,169 @@
+"""
+Data.Machine.Group.General: running a process on each group of its inputs.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Left, Maybe, Right, maybe, nothing
+from prelude.Data.Machine.Is import Refl
+from prelude.Data.Machine.Process import feedTo
+from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, starve, stopped
+
+type _P = MachineT[T.Any, T.Any]
+
+
+def groupingOn_(same: (T.Any, T.Any) -> T.Any, p: _P) -> _P =
+    """
+    groupingOn_ :: Monad m => (a -> a -> Bool) -> ProcessT m a b -> ProcessT m a b
+    -- runs a process again for each group of inputs that are the same as the
+    --  ones before them
+    """
+    feedTo(taggedOn_(same), partitioning_(p))
+
+
+def groupingOn(i: T.Any, func: (T.Any, T.Any) -> Maybe[T.Any], p: T.Any -> _P) -> _P =
+    """
+    groupingOn :: Monad m => i -> (a -> a -> Maybe i) -> (i -> ProcessT m a b) -> ProcessT m a b
+    -- runs p(i), and then another whenever func gives Just an i for two inputs
+    """
+    feedTo(taggedOn(func), partitioning(i, p))
+
+
+def groupingN(n: int, p: int -> _P) -> _P =
+    """
+    groupingN :: Monad m => Int -> (Int -> ProcessT m a b) -> ProcessT m a b
+    -- runs p(0) on the first n inputs, p(1) on the next n, and so on
+    """
+    feedTo(taggedAt(n, 1, (+)$(1)), partitioning(0, p))
+
+
+def _tagging(tag: Maybe[T.Any], x: T.Any, after: _P) -> _P =
+    maybe(Yield(Right(x), after), i => Yield(Left(i), Yield(Right(x), after)), tag)
+
+
+def taggedState(state: T.Any, func: (T.Any, T.Any) -> (Maybe[T.Any]; T.Any)) -> _P =
+    """
+    taggedState :: Monad m => s -> (a -> s -> (Maybe i, s)) -> ProcessT m a (Either i a)
+    -- gives a Left before each input that a function, which has a state, gives
+    --  Just something for
+    """
+    Await(on_input, Refl, stopped) where:
+        def on_input(x: T.Any) -> _P =
+            _tagging(tag, x, Later(() => taggedState(after, func))) where:
+                tag, after = func(x, state)
+
+
+def taggedM(func: T.Any -> T.Any) -> _P =
+    """
+    taggedM :: Monad m => (a -> m (Maybe i)) -> ProcessT m a (Either i a)
+    """
+    Await(x => acting(func(x), tag => _tagging(tag, x, Later(() => taggedM(func)))), Refl, stopped)
+
+
+def taggedOn(func: (T.Any, T.Any) -> Maybe[T.Any]) -> _P =
+    """
+    taggedOn :: Monad m => (a -> a -> Maybe i) -> ProcessT m a (Either i a)
+    -- gives a Left between two inputs that func gives Just something for
+    """
+    Await(x => Yield(Right(x), taggedState(x, (y, before) => (func(before, y), y))), Refl, stopped)
+
+
+def taggedOnM(func: (T.Any, T.Any) -> T.Any) -> _P =
+    """
+    taggedOnM :: Monad m => (a -> a -> m (Maybe i)) -> ProcessT m a (Either i a)
+    """
+    Await(on_input, Refl, stopped) where:
+        def on_input(x: T.Any) -> _P = Yield(Right(x), Await(
+            y => acting(func(x, y), maybe$(Later(() => on_input(y)), i => Yield(Left(i), Later(() => on_input(y))))),
+            Refl, stopped
+        ))
+
+
+def taggedOn_(same: (T.Any, T.Any) -> T.Any) -> _P =
+    """
+    taggedOn_ :: Monad m => (a -> a -> Bool) -> ProcessT m a (Either () a)
+    -- gives a Left between two inputs that aren't the same
+    """
+    taggedOn((x, y) => nothing if same(x, y) else Just(()))
+
+
+def taggedAt(n: int, state: T.Any, func: T.Any -> T.Any) -> _P =
+    """
+    taggedAt :: Monad m => Int -> s -> (s -> s) -> ProcessT m a (Either s a)
+    -- gives a Left of a state, which func changes each time, after every n
+    --  inputs that there are more after
+    """
+    taggedState((n, state), step) where:
+        case def step:
+            type(x: T.Any, state: (int; T.Any)) -> (Maybe[T.Any]; (int; T.Any))
+            case(_, (left, s) if left <= 0) = (Just(s), (n - 1, func(s)))
+            case(_, (left, s)) = (nothing, (left - 1, s))
+
+
+def taggedAt_(n: int) -> _P =
+    """
+    taggedAt_ :: Monad m => Int -> ProcessT m a (Either () a)
+    """
+    taggedAt(n, (), ident)
+
+
+def taggedCount(n: int) -> _P =
+    """
+    taggedCount :: Monad m => Int -> ProcessT m a (Either Int a)
+    """
+    taggedAt(n, 1, (+)$(1))
+
+
+def partitioning_(p: _P) -> _P =
+    """
+    partitioning_ :: Monad m => ProcessT m a b -> ProcessT m (Either () a) b
+    """
+    partitioning((), const(p))
+
+
+def partitioning(i: T.Any, p: T.Any -> _P) -> _P =
+    """
+    partitioning :: Monad m => i -> (i -> ProcessT m a b) -> ProcessT m (Either i a) b
+    -- runs p(i) on what's in the Rights, and starts again at each Left
+    """
+    go(p(i)) where:
+        def go(m: _P) -> _P:
+            match force(m):
+                case Yield(x, rest):
+                    return Yield(x, Later(() => go(rest)))
+                case Await(func, _, otherwise):
+                    return Await(
+                        (x => go(func(x.x)) if x `isinstance` Right else starve(otherwise, Later(() => go(p(x.x))))),
+                        Refl, Later(() => starve(otherwise, stopped))
+                    )
+                case Acting(action):
+                    return acting(action, go)
+                case _:
+                    # (it has had enough of this group, so the next one starts it again)
+                    return awaitUntil(isinstance$(?, Left), x => go(p(x.x)))
+
+
+def awaitUntil(pred: T.Any -> T.Any, func: T.Any -> _P) -> _P =
+    """
+    awaitUntil :: Monad m => (a -> Bool) -> (a -> ProcessT m a b) -> ProcessT m a b
+    -- goes on with func(x), for the first input that pred holds for
+    """
+    Await(x => func(x) if pred(x) else awaitUntil(pred, func), Refl, stopped)
+
+
+__all__ = [
+    "groupingOn_",
+    "groupingOn",
+    "groupingN",
+    "taggedState",
+    "taggedM",
+    "taggedOn",
+    "taggedOnM",
+    "taggedOn_",
+    "taggedAt",
+    "taggedAt_",
+    "taggedCount",
+    "partitioning_",
+    "partitioning",
+    "awaitUntil",
+]

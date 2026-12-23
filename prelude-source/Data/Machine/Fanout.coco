@@ -1,0 +1,60 @@
+"""
+Data.Machine.Fanout: giving each input to several processes.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mconcat
+from prelude.Data.Machine.Is import Is, Refl
+from prelude.Data.Machine.Type import Acting, Await, Later, MachineT, Yield, acting, force, stopped
+
+type _P = MachineT[T.Any, T.Any]
+
+
+def fanout(ps: MachineT[Is[T.Any], T.Any][]) -> MachineT[Is[T.Any], T.Any] =
+    """
+    fanout :: (Monad m, Semigroup r) => [ProcessT m a r] -> ProcessT m a r
+    -- gives each input to all of the processes, and what they give for it, put
+    --  together, if any of them gives anything
+    """
+    _gather(tuple(ps), (), (), False)
+
+
+def fanoutSteps(ps: MachineT[Is[T.Any], T.Any][]) -> MachineT[Is[T.Any], T.Any] =
+    """
+    fanoutSteps :: (Monad m, Monoid r) => [ProcessT m a r] -> ProcessT m a r
+    -- fanout, which gives something for every input, even if it's empty
+    """
+    _gather(tuple(ps), (), (), True)
+
+
+def _gather(ps: T.Tuple[_P, ...], waiting: T.Tuple[T.Any, ...], given: T.Tuple[T.Any, ...], always: bool) -> _P:
+    """Gets every process to where it waits for an input, collecting what they give."""
+    if not ps:
+        after = _wait(waiting, always)
+        if always:
+            return Yield(mconcat(given), after)
+        return Yield(reduce(mappend, given), after) if given else after
+    p, *rest = ps
+    match force(p):
+        case Yield(x, more):
+            return _gather((more, *rest), waiting, (*given, x), always)
+        case Await(_, _, _) as asking:
+            return _gather((*rest,), (*waiting, asking), given, always)
+        case Acting(action):
+            return acting(action, m => _gather((m, *rest), waiting, given, always))
+        case _:
+            return _gather((*rest,), waiting, given, always)
+
+
+def _wait(waiting: T.Tuple[T.Any, ...], always: bool) -> _P =
+    Await(
+        (x => _gather(tuple(p.func(x) for p in waiting), (), (), always)), Refl,
+        Later(() => _gather(tuple(p.otherwise for p in waiting), (), (), always))
+    ) if waiting else stopped
+
+
+__all__ = [
+    "fanout",
+    "fanoutSteps",
+]
