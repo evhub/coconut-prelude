@@ -1,0 +1,154 @@
+"""Tests for Network.HTTP.Media: its own test suite's properties, and the examples of RFC 9110."""
+
+import typing as T
+
+from prelude import \fmap, Just, maybe, nothing, pure, unIO
+from prelude.Data.String import fromString
+from prelude.Network.HTTP.Media import (
+    Charset,
+    MediaType,
+    Quality,
+    addParameter,
+    charset,
+    encoding,
+    getParameter,
+    hasParameter,
+    language,
+    mapAccept,
+    mapAcceptLanguage,
+    mapContentMedia,
+    matchAccept,
+    matchContent,
+    matches,
+    mediaType,
+    minQuality,
+    maxQuality,
+    matchQuality,
+    mkMediaType,
+    moreSpecificThan,
+    parseAccept,
+    parseQuality,
+    quality,
+    _quality_of,
+    renderHeader,
+    toParts,
+)
+from prelude.Test.QuickCheck import Gen, choose, elements, forAll, isSuccess, quickCheckWithResult, stdArgs, vectorOf
+from prelude.base.do_notation import do
+from prelude.tests.helpers import raised
+
+
+def m(s: str) -> MediaType = mediaType(s)
+
+
+def test_media_types():
+    html = mkMediaType("text", "html")
+    utf8 = addParameter(html, "charset", "utf-8")
+    assert utf8 == m("text/html; charset=utf-8") == m("Text/HTML;Charset=UTF-8")
+    assert utf8 == fromString("text/html;charset=utf-8", MediaType) != html
+    assert (renderHeader(utf8), str(utf8)) == (b"text/html;charset=utf-8", "text/html;charset=utf-8")
+    assert (utf8 `hasParameter` "charset", utf8 `hasParameter` "x") == (True, False)
+    assert \fmap(.original, utf8 `getParameter` "Charset") == Just(b"utf-8")
+    assert utf8 `getParameter` "x" == nothing
+    bad = ["", "text", "text/", "/html", "*/html", "text/html;x"]
+    assert [parseAccept(MediaType, s.encode()) for s in bad] == [nothing] * len(bad)
+    assert [type(raised(() => m(s))) for s in bad] == [ValueError] * len(bad)
+    assert type(raised(() => mkMediaType("te xt", "html"))) is ValueError
+
+
+def test_matching():
+    html, utf8, anyText, anything = m("text/html"), m("text/html;charset=utf-8"), m("text/*"), m("*/*")
+    order = [utf8, html, anyText, anything]
+    assert [[x `matches` y for y in order] for x in order[:2]] == [[True] * 4, [False, True, True, True]]
+    assert [[x `moreSpecificThan` y for y in order] for x in order] == [
+        [False, True, True, True], [False, False, True, True], [False, False, True, True], [False, False, False, True]
+    ]
+
+
+def test_accept():
+    kinds = [m(s) for s in ["text/html", "application/json", "image/png"]]
+    accept = matchAccept$(kinds)
+    assert accept("text/*;q=0.5, application/json") == Just(kinds[1])
+    assert accept("*/*") == accept("image/png, text/html") == Just(kinds[0])
+    assert accept("text/*, text/html;q=0.1, image/png;q=0.2") == Just(kinds[2])
+    assert accept("*/*, text/html;q=0, application/json;q=0") == Just(kinds[2])
+    assert accept("text/plain") == accept("nonsense") == accept("text/html;q=2") == matchAccept([], "*/*") == nothing
+    # (parameters after the quality are the header's own)
+    assert accept("text/html;level=1;q=0.4;ext=2, image/*;q=0.3") == Just(kinds[2])
+    assert accept("text/html;q=0.4;ext=2, image/*;q=0.3") == Just(kinds[0])
+    assert mapAccept([(kinds[0], 1), (kinds[1], 2)], "application/*") == Just(2)
+    # what a browser sends, and an empty item
+    browser = "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8,"
+    assert accept(browser) == Just(kinds[0])
+    assert matchAccept(kinds[1:], browser) == Just(kinds[1])
+
+
+def test_rfc_9110_example():
+    accepted = "text/*;q=0.3, text/plain;q=0.7, text/plain;format=flowed, text/plain;format=fixed;q=0.4, */*;q=0.5"
+    cases = [
+        ("text/plain;format=flowed", 1000), ("text/plain", 700), ("text/html", 300), ("image/jpeg", 500),
+        ("text/plain;format=fixed", 400), ("text/html;level=3", 300)
+    ]
+    qualities = maybe([], list, parseQuality(MediaType, accepted))
+    said = [_quality_of(m(s), qualities) for s, _ in cases]
+    assert [q.qualityValue for q in said if q is not None] == [q for _, q in cases]
+
+
+def test_the_others():
+    assert matchAccept([encoding("gzip"), encoding("identity")], "br, gzip;q=0.8, *;q=0.1") == Just(encoding("gzip"))
+    assert matchAccept([encoding("identity")], "") == Just(encoding("identity"))
+    assert matchAccept([charset("utf-8"), charset("latin1")], "Latin1, *;q=0.5") == Just(charset("latin1"))
+    assert parseAccept(Charset, b"a b") == nothing
+    assert mapAcceptLanguage([(language("en-GB"), "colour"), (language("en-US"), "color")], "en-US, en;q=0.5") == Just(
+        "color"
+    )
+    assert mapAcceptLanguage([(language("en-GB"), "colour"), (language("fr"), "couleur")], "en") == Just("colour")
+    assert ([str(part) for part in toParts(language("*"))], str(language("*")), str(language("en-gb"))) == (
+        [], "*", "en-gb"
+    )
+    assert type(raised(() => language("en_GB"))) is ValueError
+    assert matchAccept([b"a", b"b"], b"B, a;q=0.5") == Just(b"b")
+
+
+def test_content():
+    parsers = [(m("application/json"), "json"), (m("text/*"), "text")]
+    assert mapContentMedia(parsers, "application/json; charset=utf-8") == Just("json")
+    assert mapContentMedia(parsers, "text/csv") == Just("text")
+    assert mapContentMedia(parsers, "image/png") == mapContentMedia(parsers, "?") == nothing
+    assert matchContent([], "text/csv") == nothing
+
+
+def test_qualities():
+    texts = ["1", "0", "0.5", "0.05", "0.123", "1.000"]
+    assert [str(quality(m("a/b"), q)) for q in texts] == [
+        f"a/b;q={q}" for q in ["1", "0", "0.5", "0.05", "0.123", "1"]
+    ]
+    assert [type(raised(() => quality(1, q))) for q in ["1.1", "2", "0.1234", "x", ""]] == [ValueError] * 5
+
+
+# The package's own properties:
+
+
+@do
+async def types() -> Gen[MediaType]:
+    parts = elements(["a", "b", "c"])
+    main = await parts
+    sub = await parts
+    params = await elements(["", ";x=1", ";x=2;y=1"])
+    return pure(mediaType(f"{main}/{sub}{params}"))
+
+
+def test_properties():
+    def holds(prop: T.Any) -> bool = isSuccess(unIO(quickCheckWithResult(stdArgs._replace(chatty=False), prop)))
+
+    def best_first(qs: int[], server: MediaType[]) -> bool =
+        matchQuality(server, [Quality(x, q) for x, q in wanted.items()]) == Just(best) where:
+            # (parameters that aren't mentioned match too, so only types without any are used)
+            wanted = {mkMediaType(x.mainType.original, x.subType.original): q for x, q in zip(server, qs)}
+            best = next(x for x in server if wanted.get(x) == max(wanted.values()))
+
+    bare = \fmap(x => mkMediaType(x.mainType.original, x.subType.original), types())
+    assert holds(forAll(types(), x => parseAccept(MediaType, renderHeader(x)) == Just(x)))
+    assert holds(forAll(types(), x => matchQuality([x], [minQuality(x), maxQuality(x)]) == nothing))
+    assert holds(forAll(types(), x => matchAccept([x], "*/*, */*") == Just(x)))
+    assert holds(forAll(vectorOf(5, choose((1, 1000))), qs => forAll(vectorOf(5, bare), best_first$(qs))))

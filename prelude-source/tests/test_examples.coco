@@ -4,12 +4,13 @@ import typing as T
 
 import pytest
 
-from prelude import Just, bind, nothing, seqM
+from prelude import Just, bind, mapM, nothing, seqM
 from prelude.base.io import unIO
-from prelude.examples import bank, checks, jobs, language, links
+from prelude.examples import bank, checks, jobs, language, links, todo
 from prelude.examples.report import main as report_main
 from prelude.Database.SQLite.Simple import withConnection
 from prelude.System.Environment import withArgs
+from prelude.Network.Wai.Handler.Warp import testWithApplication as withApplication
 import prelude.Test.Hspec.Wai as W
 from prelude.tests.helpers import raised
 
@@ -88,3 +89,24 @@ def test_links(request_: T.Any, response: T.Any) -> None:
     prepared = W.postHtmlForm("/", [("url", "https://example.com/?a&b")]) `seqM` W.get("/1")
     checked = prepared `seqM` (request_ `W.shouldRespondWith` response)
     assert unIO(withConnection(":memory:", conn => links.application(conn) `bind` W.runWaiSession$(checked))) == ()
+
+
+def test_todo() -> None:
+    commands = [
+        ["add", "Write a server"],
+        ["add", "Write a client"],
+        ["done", "1"],
+        ["list"],
+        ["list", "all"],
+        ["done", "7"],
+        ["what"]
+    ]
+    answers = unIO(withApplication(
+        todo.newStore.__fmap__(todo.app), port => mapM(args => todo.ask(args, port), commands)
+    ))
+    assert answers[:5] == [
+        "1. [ ] Write a server", "2. [ ] Write a client", "Done", "2. [ ] Write a client",
+        "1. [x] Write a server\n2. [ ] Write a client"
+    ]
+    assert "404" in answers[5]
+    assert answers[6].startswith("Usage")

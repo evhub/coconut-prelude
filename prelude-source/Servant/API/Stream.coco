@@ -1,0 +1,129 @@
+"""
+Servant.API.Stream: results and bodies that are sent a piece at a time.
+
+    numbers = "numbers" / StreamGet(NewlineFraming, JSON, int)
+
+    def handler() -> Handler[Source[int]] = return_(yieldMany(range(10**6)))
+
+A stream is a conduit (Haskell's servant has a SourceIO of its own; this is what
+servant-conduit makes it), and the framing says how to tell one piece from the
+next. In a client, the conduit reads the response as it's run, so run it with
+runConduitRes, which closes the connection.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+
+from prelude.base.classes import Monadic, bind
+from prelude.base.types import Either, either
+from prelude.Control.Applicative import alt
+from prelude.Control.Monad import void
+from prelude.Data.Attoparsec.ByteString import Parser, endOfInput, takeWhile, word8
+import prelude.Data.Attoparsec.ByteString as _A
+from prelude.Data.Attoparsec.ByteString.Char8 import decimal
+import prelude.Data.Attoparsec.ByteString.Char8 as _Char8
+from prelude.Data.Conduit import Conduit, fuse
+from prelude.Data.Conduit.Attoparsec import conduitParser
+from prelude.Data.Conduit.Combinators import \map, yieldMany
+from prelude.Servant.API.Internal import Stream, StreamBody, StreamGet, StreamPost  # NOQA (re-exported)
+
+
+class Framing:
+    """
+    class FramingRender strategy where
+        framingRender :: Monad m => Proxy strategy -> (a -> ByteString) -> SourceT m a -> SourceT m ByteString
+    class FramingUnrender strategy where
+        framingUnrender :: Monad m => Proxy strategy -> (ByteString -> Either String a) -> SourceT m ByteString -> SourceT m a
+    -- a way to tell one piece from the next, which is a class (as a content
+    --  type is), whose static methods make conduits
+    """
+
+    @staticmethod
+    def framingRender(render: T.Any -> bytes) -> Conduit[T.Any, bytes]: ...
+
+    @staticmethod
+    def framingUnrender(parse: bytes -> Either[str, T.Any]) -> Conduit[bytes, T.Any]: ...
+
+
+class NoFraming(Framing):
+    """
+    data NoFraming
+    -- each piece that arrives is one, so it's only good for bytes and text
+    --  (whose pieces needn't be the ones that were sent)
+    """
+
+    @staticmethod
+    def framingRender(render: T.Any -> bytes) -> Conduit[T.Any, bytes] = \map(render)
+
+    @staticmethod
+    def framingUnrender(parse: bytes -> Either[str, T.Any]) -> Conduit[bytes, T.Any] = \map(_or_fail$(parse))
+
+
+def _or_fail(parse: bytes -> Either[str, T.Any], piece: bytes) -> T.Any = either(_fail, ident, parse(piece))
+
+
+def _fail(message: str) -> T.Any:
+    raise ValueError(message)
+
+
+def _pieces(piece: Parser[bytes], parse: bytes -> Either[str, T.Any]) -> Conduit[bytes, T.Any] =
+    fuse(conduitParser(piece), \map(def ((_, x)) => _or_fail(parse, x)))
+
+
+class NewlineFraming(Framing):
+    """
+    data NewlineFraming
+    -- each piece is a line, as JSON always can be
+    """
+
+    @staticmethod
+    def framingRender(render: T.Any -> bytes) -> Conduit[T.Any, bytes] = \map(x => render(x) + b"\n")
+
+    @staticmethod
+    def framingUnrender(parse: bytes -> Either[str, T.Any]) -> Conduit[bytes, T.Any] = _pieces(_line, parse)
+
+
+_line: Parser[bytes] = takeWhile(c => c != 10) `bind` (
+    line => void(word8(10)) `alt` endOfInput `bind` (_ => Parser.__pure__(line))
+)
+
+
+class NetstringFraming(Framing):
+    """
+    data NetstringFraming
+    -- each piece is a netstring, such as 5:hello,
+    """
+
+    @staticmethod
+    def framingRender(render: T.Any -> bytes) -> Conduit[T.Any, bytes] =
+        \map(x => (piece => b"%d:%s," % (len(piece), piece))(render(x)))
+
+    @staticmethod
+    def framingUnrender(parse: bytes -> Either[str, T.Any]) -> Conduit[bytes, T.Any] = _pieces(_netstring(), parse)
+
+
+@do
+async def _netstring() -> Parser[bytes]:
+    n = await decimal
+    await _Char8.char(":")
+    piece = await _A.take(n)
+    await _Char8.char(",")
+    return Parser.__pure__(piece)
+
+
+def toSourceIO(xs: T.Any) -> T.Any =
+    """
+    toSourceIO :: ToSourceIO chunk a => a -> SourceIO chunk
+    -- a conduit is one already, and any iterable can be made into one
+    """
+    xs if xs `isinstance` Monadic else yieldMany(xs)
+
+
+__all__ = [
+    "Framing",
+    "NoFraming",
+    "NewlineFraming",
+    "NetstringFraming",
+    "toSourceIO",
+]

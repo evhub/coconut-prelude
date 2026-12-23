@@ -1,0 +1,140 @@
+"""
+Servant.API.ResponseHeaders: results that have headers with them.
+
+    page = QueryParam("from", int) / Get([JSON], WithHeaders([Header("X-Total", int)], Users))
+
+    def getPage(start: Maybe[int]) -> Handler[Headers[Users]] = return_(addHeader(1000, users))
+
+The names are in the API, and the values are given in the same order, from the
+outside: addHeader(first, addHeader(second, result)).
+"""
+
+import typing as T
+
+from prelude.base.types import either
+from prelude.Network.HTTP.Types.Header import _header_name
+import prelude.Network.HTTP.Types.Header as _Header
+from prelude.Servant.API.Internal import HeaderOf
+from prelude.Web.HttpApiData import parseHeader, toHeader
+
+
+union ResponseHeader:
+    """
+    data ResponseHeader sym a = Header a | MissingHeader | UndecodableHeader ByteString
+    -- (Haskell's Header is HeaderValue here, since Header is part of an API)
+    """
+    data HeaderValue(value: T.Any)
+    data MissingHeader()
+    data UndecodableHeader(bytes: bytes)
+
+
+data Headers[A](getResponse: A, getHeadersHList: T.Tuple[ResponseHeader, ...] = ()):
+    """
+    data Headers ls a = Headers {getResponse :: a, getHeadersHList :: HList ls}
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Headers[B] = Headers(func(self.getResponse), self.getHeadersHList)
+
+
+data HeadersOf(headers: HeaderOf[T.Any, T.Any][], result: T.Any):
+    """What an API has for the type of some Headers."""
+
+
+def WithHeaders[A](headers: HeaderOf[T.Any, T.Any][], tp: T.Type[A]) -> T.Type[Headers[A]] =
+    """
+    type Headers (ls :: [Type]) a
+    -- the type of a result, in an API, that has these headers
+    """
+    T.cast(T.Any, HeadersOf(headers, tp))
+
+
+def _with_header(header: ResponseHeader, x: T.Any) -> Headers[T.Any] =
+    Headers(x.getResponse, (header, *x.getHeadersHList)) if x `isinstance` Headers else Headers(x, (header,))
+
+
+@T.overload
+def addHeader[A](value: T.Any, x: Headers[A]) -> Headers[A]: ...  # pyright: ignore[reportOverlappingOverload]
+@T.overload
+def addHeader[A](value: T.Any, x: A) -> Headers[A]: ...
+
+
+def addHeader(value: T.Any, x: T.Any) -> T.Any =
+    """
+    addHeader :: AddHeader '[Optional, Strict] h v orig new => v -> orig -> new
+    """
+    _with_header(HeaderValue(value), x)
+
+
+@T.overload
+def noHeader[A](x: Headers[A]) -> Headers[A]: ...  # pyright: ignore[reportOverlappingOverload]
+@T.overload
+def noHeader[A](x: A) -> Headers[A]: ...
+
+
+def noHeader(x: T.Any) -> T.Any =
+    """
+    noHeader :: AddHeader '[Optional, Strict] h v orig new => orig -> new
+    -- leaves one of the API's headers out
+    """
+    _with_header(MissingHeader(), x)
+
+
+case def _render_header:
+    type(name: str, header: ResponseHeader) -> T.List[_Header.Header]
+    case(name, HeaderValue(x)) = [(_header_name(name), toHeader(x))]
+    case(name, UndecodableHeader(x)) = [(_header_name(name), x)]
+    case(_, MissingHeader()) = []
+
+
+case def splitHeaders:
+    """
+    The headers to send with a result of a type in an API, and what's to go in
+    the body, and its type.
+    """
+    type(tp: T.Any, x: T.Any) -> (T.List[_Header.Header]; T.Any; T.Any)
+    case(HeadersOf(headers, tp), Headers(x, values) if len(headers) == len(values)) =
+        ([sent for header, value in zip(headers, values) for sent in _render_header(header.headerName, value)], x, tp)
+    case(HeadersOf(headers, _), x):
+        raise TypeError(
+            f"the API has {[header.headerName for header in headers]} for the headers of this result, unlike {x}"
+        )
+    case(tp, x) = ([], x, tp)
+
+
+case def _find_header:
+    type(header: HeaderOf[T.Any, T.Any], values: bytes[]) -> ResponseHeader
+    case(_, []) = MissingHeader()
+    case(header, [x] + _) = either(const(UndecodableHeader(x)), HeaderValue, parseHeader(header.headerType, x))
+
+
+def buildHeadersTo(headers: HeaderOf[T.Any, T.Any][], received: _Header.Header[]) -> T.Tuple[ResponseHeader, ...] =
+    """
+    buildHeadersTo :: BuildHeadersTo hs => [Network.HTTP.Types.Header] -> HList hs
+    -- what a client has got for the API's headers
+    """
+    tuple(_find_header(h, [x for name, x in received if name == _header_name(h.headerName)]) for h in headers)
+
+
+def lookupResponseHeader(i: int, x: Headers[T.Any]) -> ResponseHeader =
+    """
+    lookupResponseHeader :: HasResponseHeader h a headers => Headers headers r -> ResponseHeader h a
+    -- the i'th of the API's headers. (Haskell looks for one by name, which is
+    --  in the type there.)
+    """
+    x.getHeadersHList[i]
+
+
+__all__ = [
+    "ResponseHeader",
+    "Headers",
+    "HeadersOf",
+    "WithHeaders",
+    "addHeader",
+    "noHeader",
+    "splitHeaders",
+    "buildHeadersTo",
+    "lookupResponseHeader",
+    "HeaderValue",
+    "MissingHeader",
+    "UndecodableHeader",
+]

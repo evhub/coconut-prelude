@@ -1,0 +1,91 @@
+"""
+Servant.API.Modifiers: whether an argument has to be there, and whether it has
+to be right. The last of each that's given is the one that counts:
+
+    QueryParam_([Required], "page", int)            # an int
+    QueryParam_([Required, Lenient], "page", int)   # an Either[str, int]
+    QueryParam_([Lenient], "page", int)             # a Maybe[Either[str, int]]
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+
+
+class Modifier:
+    """What can be said of an argument."""
+
+
+class Required(Modifier):
+    """
+    data Required
+    -- if it isn't there, it's an error
+    """
+
+
+class Optional(Modifier):
+    """
+    data Optional
+    -- a Maybe
+    """
+
+
+class Lenient(Modifier):
+    """
+    data Lenient
+    -- an Either, so that the handler can say what's wrong with it
+    """
+
+
+class Strict(Modifier):
+    """
+    data Strict
+    -- if it can't be parsed, it's an error
+    """
+
+
+type Modifiers = T.Type[Modifier][]
+
+
+def _last(mods: Modifiers, *options: T.Type[Modifier]) -> T.Type[Modifier] =
+    """Which of the options is given last, or the first of them."""
+    [options[0], *[mod for mod in mods if mod in options]][-1]
+
+
+def isRequired(mods: Modifiers) -> bool =
+    """
+    type family FoldRequired mods :: Bool
+    """
+    _last(mods, Optional, Required) is Required
+
+
+def isLenient(mods: Modifiers) -> bool =
+    """
+    type family FoldLenient mods :: Bool
+    """
+    _last(mods, Strict, Lenient) is Lenient
+
+
+case def unfoldRequestArgument:
+    """
+    unfoldRequestArgument :: Monad m => Proxy mods -> m (RequestArgument mods a) -> (Text -> m (RequestArgument mods a)) -> Maybe (Either Text a) -> m (RequestArgument mods a)
+    -- here it's Right(argument), or Left(error), which is None for a missing one
+    """
+    type(mods: Modifiers, found: Maybe[Either[str, T.Any]]) -> Either[str?, T.Any]
+    case(mods, Nothing()) = Left(None) if isRequired(mods) else Right(nothing)
+    case(mods, Just(parsed) if isLenient(mods)) = Right(parsed if isRequired(mods) else Just(parsed))
+    case(mods, Just(Right(x))) = Right(x if isRequired(mods) else Just(x))
+    case(_, Just(Left(message))) = Left(message)
+
+
+__all__ = [
+    "Modifier",
+    "Required",
+    "Optional",
+    "Lenient",
+    "Strict",
+    "isRequired",
+    "isLenient",
+    "unfoldRequestArgument",
+    "Modifiers",
+]

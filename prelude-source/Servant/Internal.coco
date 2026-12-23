@@ -1,0 +1,149 @@
+"""
+Servant.Internal: the monads that servers and clients are in, which an API's
+type is made of. They're all exported by Servant.Server and Servant.Client.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic  # NOQA (re-exported)
+from prelude.base.io import IO
+from prelude.base.types import Maybe, nothing
+from prelude.Control.Monad.Trans.Except import ExceptT
+from prelude.Control.Monad.Trans.Reader import ReaderT
+from prelude.Network.HTTP.Media import MediaType
+from prelude.Network.HTTP.Types.Header import Header, hAuthorization
+from prelude.Network.HTTP.Types.Status import Status
+from prelude.Network.HTTP.Types.Version import HttpVersion, http11
+
+# Servers:
+
+
+data ServerError(errHTTPCode: int, errReasonPhrase: str = "", errBody: bytes = b"", errHeaders: (T.Any; bytes | str)[] = []):
+    """
+    data ServerError = ServerError {errHTTPCode :: Int, errReasonPhrase :: String, errBody :: ByteString, errHeaders :: [Header]}
+    -- what a handler fails with: throwError(err404._replace(errBody=b"There's no such user."))
+    """
+
+
+#: type Handler = ExceptT ServerError IO
+#: -- what answers a request
+type Handler[A] = ExceptT[ServerError, IO, A]
+
+
+# Clients:
+
+
+union Scheme:
+    """
+    data Scheme = Http | Https
+    """
+    data Http()
+    data Https()
+
+
+data BaseUrl(baseUrlScheme: Scheme, baseUrlHost: str, baseUrlPort: int, baseUrlPath: str = ""):
+    """
+    data BaseUrl = BaseUrl {baseUrlScheme :: Scheme, baseUrlHost :: String, baseUrlPort :: Int, baseUrlPath :: String}
+    -- where an API is: BaseUrl(Http(), "localhost", 8080), or see parseBaseUrl
+    """
+
+
+data Request(
+    requestPath: bytes = b"",
+    requestQueryString: (bytes; Maybe[bytes])[] = (),
+    requestBody: Maybe[(T.Any; MediaType)] = nothing,
+    requestAccept: MediaType[] = (),
+    requestHeaders: Header[] = (),
+    requestHttpVersion: HttpVersion = http11,
+    requestMethod: bytes = b"GET",
+):
+    """
+    data RequestF body path = Request {requestPath :: path, requestQueryString :: Seq QueryItem, requestBody :: Maybe (body, MediaType), ...}
+    -- what a client is putting together. The path and the values in the query
+    --  string are already encoded, and the body is bytes, or a conduit of them.
+    """
+
+    def __repr__(self) -> str =
+        "Request(" + ", ".join(f"{name}={x!r}" for name, x in shown) + ")" where:
+            hide = def ((name, value)) => (name, b"<REDACTED>" if name == hAuthorization else value)
+            shown = [
+                (name, x |> map$(hide) |> tuple if name == "requestHeaders" else x)
+                for name, x in zip(self._fields, self)
+            ]
+
+
+data Response[A](
+    responseStatusCode: Status, responseHeaders: Header[], responseHttpVersion: HttpVersion, responseBody: A
+):
+    """
+    data ResponseF a = Response {responseStatusCode :: Status, responseHeaders :: Seq Header, responseHttpVersion :: HttpVersion, responseBody :: a}
+    """
+
+    def __fmap__[B](self, func: A -> B) -> Response[B] =
+        Response(self.responseStatusCode, self.responseHeaders, self.responseHttpVersion, func(self.responseBody))
+
+
+union ClientError:
+    """
+    data ClientError
+        = FailureResponse (RequestF () (BaseUrl, ByteString)) Response
+        | DecodeFailure Text Response
+        | UnsupportedContentType MediaType Response
+        | InvalidContentTypeHeader Response
+        | ConnectionError SomeException
+    -- a response with another status than the API has, one that isn't of the
+    --  API's type (or content type), or none at all
+    """
+    data FailureResponse(request: Request, response: Response[bytes])
+    data DecodeFailure(message: str, response: Response[bytes])
+    data UnsupportedContentType(contentType: MediaType, response: Response[bytes])
+    data InvalidContentTypeHeader(response: Response[bytes])
+    data \ConnectionError(exception: Exception)
+
+
+#: type ClientApplication = Request -> ClientM Response
+type ClientApplication = Request -> ClientM[Response[T.Any]]
+#: type ClientMiddleware = ClientApplication -> ClientApplication
+type ClientMiddleware = ClientApplication -> ClientApplication
+
+
+data ClientEnv(
+    manager: T.Any,
+    baseUrl: BaseUrl,
+    cookieJar: Maybe[T.Any] = nothing,
+    makeClientRequest: ((BaseUrl, Request) -> IO[T.Any])? = None,
+    middleware: ClientMiddleware = ident,
+):
+    """
+    data ClientEnv = ClientEnv
+        {manager :: Manager, baseUrl :: BaseUrl, cookieJar :: Maybe (TVar CookieJar),
+         makeClientRequest :: BaseUrl -> Request -> IO Network.HTTP.Client.Request, middleware :: ClientMiddleware}
+    -- see mkClientEnv
+    """
+
+
+#: newtype ClientM a = ClientM {unClientM :: ReaderT ClientEnv (ExceptT ClientError IO) a}
+#: -- what asks for something, and waits for it
+type ClientM[A] = ReaderT[ClientEnv, ExceptT, A]
+
+
+__all__ = [
+    "ServerError",
+    "Scheme",
+    "BaseUrl",
+    "Request",
+    "Response",
+    "ClientError",
+    "ClientEnv",
+    "Handler",
+    "ClientApplication",
+    "ClientMiddleware",
+    "ClientM",
+    "Http",
+    "Https",
+    "FailureResponse",
+    "DecodeFailure",
+    "UnsupportedContentType",
+    "InvalidContentTypeHeader",
+    "ConnectionError",
+]

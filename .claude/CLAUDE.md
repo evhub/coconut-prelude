@@ -90,8 +90,9 @@ prelude-source/
 ├── Crypto/                  # from crypton, on hashlib: Hash (+ Algorithms, a union whose values are passed first), MAC.HMAC, KDF.PBKDF2/Scrypt/HKDF, OTP, Random; Data/ByteArray (+ Encoding) is what their results are
 ├── Conduit.coco            # the conduit package: Data/Conduit (a frame-stack interpreter like Pipes', with leftovers), and its Combinators with a C after their names
 ├── Lucid/                   # HTML (the lucid package): Base (HtmlT, a WriterT over a Rope of elements), Html5, Bootstrap
-├── Network/                 # URI (the network-uri package, + Lens), Mime, HTTP/Types (http-types), HTTP/Client (http-client: pooled connections, redirects, cookies; + TLS, MultipartFormData), HTTP/Simple and Conduit (http-conduit), Wai (Request, Response, Middleware; + Parse, Test, EventSource, UrlMap, Middleware/*, and Handler/Warp and WarpTLS, a thread for each connection)
+├── Network/                 # URI (the network-uri package, + Lens), Mime, HTTP/Types (http-types), HTTP/Media (http-media), HTTP/Client (http-client: pooled connections, redirects, cookies; + TLS, MultipartFormData), HTTP/Simple and Conduit (http-conduit), Wai (Request, Response, Middleware; + Parse, Test, EventSource, UrlMap, Middleware/*, and Handler/Warp and WarpTLS, a thread for each connection)
 ├── Web/                     # Scotty (+ Cookie, Session): ActionM is a ReaderT over IO, and ScottyM a State; Cookie; HttpApiData and FormUrlEncoded, which take the type to parse first
+├── Servant/                 # the servant packages: API (Internal holds the Api, Combinator, and Endpoint classes, whose type parameters are what a server and a client are; `routesOf` flattens an API into routes, and `eachRoute` makes a client or links from one), Server (Internal turns each part of a route into Checks, done in the order of their stages, and routes requests with Haskell's Router), Client, Links; `/` is `:>` and `|` is `:<|>`
 ├── Safe/                    # total versions of partial functions (the safe package), + Exact and Foldable
 ├── UnliftIO/                # the unliftio package: other modules' functions through `lifted` and `unlifted` (Control/Monad/IO/Unlift), for any MonadUnliftIO
 ├── Hedgehog/                # the hedgehog package: Gen and Range (modules, whose types are Gen.Gen and Range.Range), Main, and Internal (Program is the interpreter that generators and properties share; Tree, Property, Runner, Report, State for state machines, Source for where things are)
@@ -101,7 +102,7 @@ prelude-source/
 ├── Witherable.coco          # filtering containers with effects
 ├── Extra.coco               # everything the extra package adds, from the Extra modules
 ├── Options/                 # Options.Applicative (the optparse-applicative package): Types, Common (the parser), Builder, Extra (running and failing), Help, BashCompletion
-├── examples/                # complete programs (a language, a CSV report, a bank, a job runner, a runner of checks, a web application), tested by test_examples
+├── examples/                # complete programs (a language, a CSV report, a bank, a job runner, a runner of checks, a web application, a Servant service and its client), tested by test_examples
 └── tests/                   # pytest tests (test_*.coco)
 ```
 

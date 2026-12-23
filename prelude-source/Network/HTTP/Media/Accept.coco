@@ -1,0 +1,78 @@
+"""
+Network.HTTP.Media.Accept: what can be asked for in an Accept header, or one
+like it, and compared with what there is.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Just, Maybe
+from prelude.Data.CaseInsensitive import mk
+
+
+class Accept(T.Protocol):
+    """
+    class Show a => Accept a where
+        parseAccept :: ByteString -> Maybe a
+        matches, moreSpecificThan :: a -> a -> Bool
+        hasExtensionParameters :: Proxy a -> Bool
+    -- defined with __parseAccept__ (a static method), __matches__, and
+    --  __moreSpecificThan__, and __hasExtensionParameters__ (also static) if
+    --  there can be parameters after a quality
+    """
+
+    @staticmethod
+    def __parseAccept__(s: bytes) -> Maybe[T.Any]: ...
+
+    def __matches__(self, other: T.Any, /) -> bool: ...
+
+    def __moreSpecificThan__(self, other: T.Any, /) -> bool: ...
+
+
+case def parseAccept[A]:
+    """
+    parseAccept :: Accept a => ByteString -> Maybe a
+    -- parseAccept(MediaType, b"text/html"); any bytes are one themselves
+    """
+    type(tp: T.Type[A], s: bytes) -> Maybe[A]
+    case(tp, s if tp `defines` "__parseAccept__") = method(tp, "__parseAccept__")(s)
+    case(tp, s if tp is bytes) = Just(s)
+    case(tp, _) = noInstance("Accept", tp)
+
+
+case def matches:
+    """
+    matches :: Accept a => a -> a -> Bool
+    -- whether the first is one of those that the second stands for:
+    --  text/html matches text/*
+    """
+    type(x: T.Any, pattern: T.Any) -> bool
+    case(x, pattern if x `defines` "__matches__") = method(x, "__matches__")(pattern)
+    case(x, pattern) = mk(x) == mk(pattern)
+
+
+case def moreSpecificThan:
+    """
+    moreSpecificThan :: Accept a => a -> a -> Bool
+    """
+    type(x: T.Any, other: T.Any) -> bool
+    case(x, other if x `defines` "__moreSpecificThan__") = method(x, "__moreSpecificThan__")(other)
+    case(_, _) = False
+
+
+case def hasExtensionParameters:
+    """
+    hasExtensionParameters :: Accept a => Proxy a -> Bool
+    """
+    type(tp: T.Any) -> bool
+    case(tp if tp `defines` "__hasExtensionParameters__") = method(tp, "__hasExtensionParameters__")()
+    case(_) = False
+
+
+__all__ = [
+    "Accept",
+    "parseAccept",
+    "matches",
+    "moreSpecificThan",
+    "hasExtensionParameters",
+]

@@ -1,0 +1,51 @@
+"""
+Network.HTTP.Media.Encoding: what goes in an Accept-Encoding header.
+"""
+
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.CaseInsensitive import CI, mk
+
+_separators = frozenset(b"()<>@,;:\\\"/[]?={} ")
+_star = mk(b"*")
+
+
+data Encoding(name: CI[bytes]):
+    """
+    newtype Encoding = Encoding (CI ByteString)
+    -- make one with encoding("gzip")
+    """
+
+    def __show__(self) -> str = self.name.original.decode("latin-1")
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __renderHeader__(self) -> bytes = self.name.original
+
+    @staticmethod
+    def __fromString__(s: str) -> Encoding = encoding(s)
+
+    @staticmethod
+    def __parseAccept__(s: bytes) -> Maybe[Encoding] =
+        Just(Encoding(mk(s or b"identity"))) if all(32 < c < 127 and c not in _separators for c in s) else nothing
+
+    def __matches__(self, other: Encoding, /) -> bool = other.name == _star or other.name == self.name
+
+    def __moreSpecificThan__(self, other: Encoding, /) -> bool = other.name == _star
+
+
+def encoding(s: str) -> Encoding:
+    """
+    fromString :: String -> Encoding
+    -- for a literal, or a ValueError if it isn't one
+    """
+    match Encoding.__parseAccept__(s.encode()):
+        case Just(found):
+            return found
+        case Nothing():
+            raise ValueError(f"Invalid encoding literal {s}")
+
+
+__all__ = [
+    "Encoding",
+    "encoding",
+]

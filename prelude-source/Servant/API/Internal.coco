@@ -1,0 +1,792 @@
+"""
+Servant.API.Internal: what an API is made of. It's all exported by Servant.API.
+"""
+
+import types as _types
+import typing as T
+
+from prelude.base.types import Either, Maybe
+from prelude.Data.Conduit import ConduitT
+from prelude.Network.HTTP.Types.Method import DELETE, GET, PATCH, POST, PUT, StdMethod
+from prelude.Network.HTTP.Types.URI import Query
+from prelude.Network.HTTP.Types.Version import HttpVersion as _HttpVersion
+from prelude.Network.Wai import Application, SockAddr
+from prelude.Servant.API.ContentTypes import Accept, ContentTypes, NoContent
+from prelude.Servant.API.Modifiers import Lenient, Modifiers, Optional, Required, Strict
+from prelude.Servant.Internal import ClientM, Handler, Response
+import prelude.Data.Vault.Lazy as _Vault
+
+type _None = T.Tuple[()]
+
+# APIs:
+
+
+class Api[S, C]:
+    """
+    An API, whose server is an S, and whose client is a C: Haskell's ServerT api
+    Handler and Client ClientM api.
+
+    A route's are functions of its arguments, in the order they're written, to
+    a Handler and to a ClientM. For several APIs, they're tuples.
+    """
+
+    def _served_by(self, _: S, /) -> None:
+        """(For type checkers: whatever is a server for this has to be an S.)"""
+
+    def __rtruediv__(self, path: str) -> Api[S, C] = T.cast(T.Any, Under(_parts(path), self))
+
+    @T.overload
+    def __or__[*Ss, *Cs, S2, C2](
+        self: Several[T.Tuple[*Ss], T.Tuple[*Cs]], other: Api[S2, C2]
+    ) -> Several[T.Tuple[*Ss, S2], T.Tuple[*Cs, C2]]: ...
+
+    @T.overload
+    def __or__[S2, C2](self, other: Api[S2, C2]) -> Several[(S; S2), (C; C2)]: ...
+
+    def __or__(self, other: T.Any) -> T.Any =
+        Several((*self.apis, other) if self `isinstance` Several else (self, other))
+
+
+class Endpoint[A](Api[T.Callable[[], Handler[A]], T.Callable[[], ClientM[A]]]):
+    """What comes at the end of a route, and says what it results in."""
+
+
+data Several[S, C](apis: T.Tuple[T.Any, ...]) from Api[S, C]:
+    """
+    data a :<|> b = a :<|> b
+    -- one API or another, written as a | b (or a | b | c, whose server is a
+    --  tuple of three)
+    """
+
+
+data Under[S, C](path: T.Tuple[T.Any, ...], api: T.Any) from Api[S, C]:
+    """
+    data path :> api
+    -- an API with something before it, written as path / api
+    """
+
+
+# What can come before an endpoint:
+
+
+class Combinator[S, C]:
+    """
+    A part of a route that isn't its end. S and C are tuples of the types of the
+    arguments that a server and a client have for it (none, or one). A new one
+    is a subclass that has these numbers, and the methods that Servant.Server,
+    Servant.Client, and Servant.Links ask for.
+    """
+
+    serverArgs: int = 1
+    clientArgs: int = 1
+    linkArgs: int = 0
+
+    def __rtruediv__(self, path: str) -> Combinator[S, C] = Steps((*_parts(path), *_parts(self)))
+
+    @T.overload
+    def __truediv__[*Ss, *Cs, A](  # pyright: ignore[reportOverlappingOverload]
+        self: Combinator[T.Tuple[*Ss], T.Tuple[*Cs]], other: Endpoint[A]
+    ) -> Api[T.Callable[[*Ss], Handler[A]], T.Callable[[*Cs], ClientM[A]]]: ...
+
+    @T.overload
+    def __truediv__[S2, C2](  # pyright: ignore[reportOverlappingOverload]
+        self: Combinator[_None, _None], other: Api[S2, C2]
+    ) -> Api[S2, C2]: ...
+
+    @T.overload
+    def __truediv__[*Ss, S2, C2](  # pyright: ignore[reportOverlappingOverload]
+        self: Combinator[T.Tuple[*Ss], _None], other: Api[S2, C2]
+    ) -> Api[T.Callable[[*Ss], S2], C2]: ...
+
+    @T.overload
+    def __truediv__[*Cs, S2, C2](  # pyright: ignore[reportOverlappingOverload]
+        self: Combinator[_None, T.Tuple[*Cs]], other: Api[S2, C2]
+    ) -> Api[S2, T.Callable[[*Cs], C2]]: ...
+
+    @T.overload
+    def __truediv__[*Ss, *Cs, S2, C2](
+        self: Combinator[T.Tuple[*Ss], T.Tuple[*Cs]], other: Api[S2, C2]
+    ) -> Api[T.Callable[[*Ss], S2], T.Callable[[*Cs], C2]]: ...
+
+    @T.overload
+    def __truediv__(self, other: str | Combinator[_None, _None]) -> Combinator[S, C]: ...
+
+    @T.overload
+    def __truediv__[*Ss, A](self: Combinator[T.Tuple[*Ss], C], other: Combinator[(A;), _None]) -> Combinator[T.Tuple[*Ss, A], C]: ...
+
+    @T.overload
+    def __truediv__[*Ss, *Cs, A, B](
+        self: Combinator[T.Tuple[*Ss], T.Tuple[*Cs]], other: Combinator[(A;), (B;)]
+    ) -> Combinator[T.Tuple[*Ss, A], T.Tuple[*Cs, B]]: ...
+
+    def __truediv__(self, other: T.Any) -> T.Any =
+        Under(_parts(self), other) if other `isinstance` Api else Steps((*_parts(self), *_parts(other)))
+
+
+data Steps[S, C](parts: T.Tuple[T.Any, ...]) from Combinator[S, C]:
+    """Several parts of a route."""
+
+
+case def _parts:
+    """What a path is made of: names, and combinators."""
+    type(path: T.Any) -> T.Tuple[T.Any, ...]
+    case(path `isinstance` str) = tuple(name for name in path.split("/") if name)
+    case(Steps(parts)) = parts
+    case(path) = (path,)
+
+
+data CaptureOf[S, C](mods: Modifiers, captureName: str, captureType: T.Any) from Combinator[S, C]:
+    """
+    data Capture' mods sym a
+    -- what a Capture is
+    """
+    linkArgs = 1
+
+
+def Capture[A](name: str, tp: T.Type[A]) -> CaptureOf[(A;), (A;)] =
+    """
+    type Capture = Capture' '[] :: Symbol -> Type -> Type
+    -- part of the path, by way of Web.HttpApiData: "users" / Capture("id", int)
+    """
+    CaptureOf([], name, tp)
+
+
+def Capture_[A](mods: (T.Type[Lenient] | T.Type[Required])[], name: str, tp: T.Type[A]) -> CaptureOf[(Either[str, A];), (A;)] =
+    """
+    data Capture' (mods :: [Type]) (sym :: Symbol) (a :: Type)
+    -- Capture_([Lenient], "id", int) is an Either, for a handler that wants to
+    --  know about the ones that can't be parsed (which no other route gets)
+    """
+    CaptureOf(mods, name, tp)
+
+
+data CaptureAll[A](
+    captureName: str, captureType: T.Type[A]
+) from Combinator[T.Tuple[T.Sequence[A]], T.Tuple[T.Sequence[A]]]:
+    """
+    data CaptureAll (sym :: Symbol) (a :: Type)
+    -- all of the rest of the path
+    """
+    linkArgs = 1
+
+
+data QueryParamOf[S, C](mods: Modifiers, paramName: str, paramType: T.Any) from Combinator[S, C]:
+    """
+    data QueryParam' mods sym a
+    -- what a QueryParam is
+    """
+    linkArgs = 1
+
+
+def QueryParam[A](name: str, tp: T.Type[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)] =
+    """
+    type QueryParam = QueryParam' '[Optional, Strict]
+    -- ?name=value, or nothing if it isn't there
+    """
+    QueryParamOf([Optional, Strict], name, tp)
+
+
+@T.overload
+def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict])[], name: str, tp: T.Type[A]) -> QueryParamOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
+@T.overload
+def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict])[], name: str, tp: T.Type[A]) -> QueryParamOf[(A;), (A;)]: ...
+@T.overload
+def QueryParam_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: T.Type[A]) -> QueryParamOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+@T.overload
+def QueryParam_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: T.Type[A]) -> QueryParamOf[(Either[str, A];), (A;)]: ...
+
+
+def QueryParam_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
+    """
+    data QueryParam' (mods :: [Type]) (sym :: Symbol) (a :: Type)
+    -- QueryParam_([Required], "page", int) is an int (see Servant.API.Modifiers)
+    """
+    QueryParamOf(mods, name, tp)
+
+
+data QueryParams[A](
+    paramName: str, paramType: T.Type[A]
+) from Combinator[T.Tuple[T.Sequence[A]], T.Tuple[T.Sequence[A]]]:
+    """
+    data QueryParams (sym :: Symbol) (a :: Type)
+    -- all of ?name=value&name=value (or name[]=value)
+    """
+    linkArgs = 1
+
+
+data QueryFlag(paramName: str) from Combinator[T.Tuple[bool], T.Tuple[bool]]:
+    """
+    data QueryFlag (sym :: Symbol)
+    -- whether there's a ?name (without a value, or with "true" or "1")
+    """
+    linkArgs = 1
+
+
+data QueryString() from Combinator[T.Tuple[Query], T.Tuple[Query]]:
+    """
+    data QueryString
+    -- all of the query string, whatever is in it
+    """
+
+
+data HeaderOf[S, C](mods: Modifiers, headerName: str, headerType: T.Any) from Combinator[S, C]:
+    """
+    data Header' mods sym a
+    -- what a Header is
+    """
+
+
+def Header[A](name: str, tp: T.Type[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)] =
+    """
+    type Header = Header' '[Optional, Strict]
+    -- a header of the request, or nothing if it isn't there
+    """
+    HeaderOf([Optional, Strict], name, tp)
+
+
+@T.overload
+def Header_[A](mods: (T.Type[Optional] | T.Type[Strict])[], name: str, tp: T.Type[A]) -> HeaderOf[(Maybe[A];), (Maybe[A];)]: ...  # pyright: ignore[reportOverlappingOverload]
+@T.overload
+def Header_[A](mods: (T.Type[Required] | T.Type[Strict])[], name: str, tp: T.Type[A]) -> HeaderOf[(A;), (A;)]: ...
+@T.overload
+def Header_[A](mods: (T.Type[Optional] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: T.Type[A]) -> HeaderOf[(Maybe[Either[str, A]];), (Maybe[A];)]: ...
+@T.overload
+def Header_[A](mods: (T.Type[Required] | T.Type[Strict] | T.Type[Lenient])[], name: str, tp: T.Type[A]) -> HeaderOf[(Either[str, A];), (A;)]: ...
+
+
+def Header_(mods: T.Any, name: str, tp: T.Any) -> T.Any =
+    """
+    data Header' (mods :: [Type]) (sym :: Symbol) (a :: Type)
+    """
+    HeaderOf(mods, name, tp)
+
+
+data Host(hostName: str) from Combinator[T.Tuple[()], T.Tuple[()]]:
+    """
+    data Host (sym :: Symbol)
+    -- only for requests to this host
+    """
+    serverArgs = 0
+    clientArgs = 0
+
+
+data ReqBodyOf[S, C](mods: Modifiers, contentTypes: ContentTypes, bodyType: T.Any) from Combinator[S, C]:
+    """
+    data ReqBody' mods contentTypes a
+    -- what a ReqBody is
+    """
+
+
+def ReqBody[A](ctypes: ContentTypes, tp: T.Type[A]) -> ReqBodyOf[(A;), (A;)] =
+    """
+    type ReqBody = ReqBody' '[Required, Strict]
+    -- the body, in one of these content types: ReqBody([JSON], User)
+    """
+    ReqBodyOf([Required, Strict], ctypes, tp)
+
+
+def ReqBody_[A](mods: (T.Type[Lenient] | T.Type[Required])[], ctypes: ContentTypes, tp: T.Type[A]) -> ReqBodyOf[(Either[str, A];), (A;)] =
+    """
+    data ReqBody' (mods :: [Type]) (contentTypes :: [Type]) (a :: Type)
+    -- ReqBody_([Lenient], [JSON], User) is an Either, for a handler that wants
+    --  to know about the ones that can't be parsed
+    """
+    ReqBodyOf(mods, ctypes, tp)
+
+
+data RemoteHost() from Combinator[T.Tuple[SockAddr], T.Tuple[()]]:
+    """
+    data RemoteHost
+    -- gives the handler the address that the request is from
+    """
+    clientArgs = 0
+
+
+data IsSecure() from Combinator[T.Tuple[bool], T.Tuple[()]]:
+    """
+    data IsSecure = Secure | NotSecure
+    -- gives the handler whether the request came over HTTPS
+    """
+    clientArgs = 0
+
+
+data HttpVersion() from Combinator[T.Tuple[_HttpVersion], T.Tuple[()]]:
+    """
+    data HttpVersion = HttpVersion {httpMajor :: Int, httpMinor :: Int}
+    -- gives the handler the request's version of HTTP
+    """
+    clientArgs = 0
+
+
+data Vault() from Combinator[T.Tuple[_Vault.Vault], T.Tuple[()]]:
+    """
+    type Vault = Vault RealWorld
+    -- gives the handler what middleware has put in the request's vault
+    """
+    clientArgs = 0
+
+
+data WithResource[A](resourceType: T.Type[A]) from Combinator[T.Tuple[A], T.Tuple[()]]:
+    """
+    data WithResource res
+    -- gives the handler something from the Acquire in the context (see
+    --  Resource, in Servant.Server), which is freed once it's done
+    """
+    clientArgs = 0
+
+
+data Summary(description: str) from Combinator[T.Tuple[()], T.Tuple[()]]:
+    """
+    data Summary (sym :: Symbol)
+    -- a few words on what a route is for
+    """
+    serverArgs = 0
+    clientArgs = 0
+
+
+data Description(description: str) from Combinator[T.Tuple[()], T.Tuple[()]]:
+    """
+    data Description (sym :: Symbol)
+    -- more words on what a route is for
+    """
+    serverArgs = 0
+    clientArgs = 0
+
+
+data Fragment[A](fragmentType: T.Type[A]) from Combinator[T.Tuple[()], T.Tuple[()]]:
+    """
+    data Fragment (a :: Type)
+    -- what comes after the # in a link. (Browsers don't send it, so it's only
+    --  an argument in Servant.Links.)
+    """
+    serverArgs = 0
+    clientArgs = 0
+    linkArgs = 1
+
+
+data WithNamedContext(contextName: str) from Combinator[T.Tuple[()], T.Tuple[()]]:
+    """
+    data WithNamedContext (name :: Symbol) (subContext :: [Type]) subApi
+    -- WithNamedContext("admin") / api uses what's in the context's
+    --  NamedContext("admin", ...) for the API
+    """
+    serverArgs = 0
+    clientArgs = 0
+
+
+# Authentication:
+
+
+data BasicAuthData(basicAuthUsername: bytes, basicAuthPassword: bytes):
+    """
+    data BasicAuthData = BasicAuthData {basicAuthUsername :: ByteString, basicAuthPassword :: ByteString}
+    """
+
+    def __repr__(self) -> str = f"BasicAuthData({self.basicAuthUsername!r}, <REDACTED>)"
+
+
+data BasicAuth[A](realm: str, userType: T.Type[A]) from Combinator[T.Tuple[A], T.Tuple[BasicAuthData]]:
+    """
+    data BasicAuth (realm :: Symbol) (userData :: Type)
+    -- a name and password, that a BasicAuthCheck in the context turns into a
+    --  user. A client has a BasicAuthData as its argument.
+    """
+
+
+data AuthenticatedRequest[A](authClientData: A, authenticate: (A, T.Any) -> T.Any):
+    """
+    newtype AuthenticatedRequest a = AuthenticatedRequest {unAuthReq :: (AuthClientData a, AuthClientData a -> Request -> Request)}
+    -- see mkAuthenticatedRequest
+    """
+
+
+data AuthProtect[A](tag: str, userType: T.Type[A]) from Combinator[T.Tuple[A], T.Tuple[AuthenticatedRequest[T.Any]]]:
+    """
+    data AuthProtect (tag :: k)
+    -- any other way to turn a request into a user, by an AuthHandler in the
+    --  context. A client has an AuthenticatedRequest as its argument.
+    """
+
+
+# Endpoints:
+
+
+data Verb[A](method: StdMethod, status: int, contentTypes: ContentTypes, result: T.Type[A]) from Endpoint[A]:
+    """
+    data Verb (method :: k1) (statusCode :: Nat) (contentTypes :: [Type]) (a :: Type)
+    -- Get([JSON], User) is Verb(GET(), 200, [JSON], User)
+    """
+
+
+data VerbOf(method: StdMethod, status: int):
+    """
+    What makes a Verb with this method and status: Get([JSON], User). The type
+    can be WithHeaders([...], User), and NoContent if there isn't anything.
+    """
+
+    def __call__[A](self, contentTypes: ContentTypes, result: T.Type[A]) -> Verb[A] =
+        Verb(self.method, self.status, contentTypes, result)
+
+
+#: type Get = Verb 'GET 200
+Get = VerbOf(GET(), 200)
+#: type Post = Verb 'POST 200
+Post = VerbOf(POST(), 200)
+#: type Put = Verb 'PUT 200
+Put = VerbOf(PUT(), 200)
+#: type Delete = Verb 'DELETE 200
+Delete = VerbOf(DELETE(), 200)
+#: type Patch = Verb 'PATCH 200
+Patch = VerbOf(PATCH(), 200)
+#: type PostCreated = Verb 'POST 201
+PostCreated = VerbOf(POST(), 201)
+#: type PutCreated = Verb 'PUT 201
+PutCreated = VerbOf(PUT(), 201)
+#: type GetAccepted = Verb 'GET 202
+GetAccepted = VerbOf(GET(), 202)
+#: type PostAccepted = Verb 'POST 202
+PostAccepted = VerbOf(POST(), 202)
+#: type DeleteAccepted = Verb 'DELETE 202
+DeleteAccepted = VerbOf(DELETE(), 202)
+#: type PatchAccepted = Verb 'PATCH 202
+PatchAccepted = VerbOf(PATCH(), 202)
+#: type PutAccepted = Verb 'PUT 202
+PutAccepted = VerbOf(PUT(), 202)
+#: type GetNonAuthoritative = Verb 'GET 203
+GetNonAuthoritative = VerbOf(GET(), 203)
+#: type PostNonAuthoritative = Verb 'POST 203
+PostNonAuthoritative = VerbOf(POST(), 203)
+#: type DeleteNonAuthoritative = Verb 'DELETE 203
+DeleteNonAuthoritative = VerbOf(DELETE(), 203)
+#: type PatchNonAuthoritative = Verb 'PATCH 203
+PatchNonAuthoritative = VerbOf(PATCH(), 203)
+#: type PutNonAuthoritative = Verb 'PUT 203
+PutNonAuthoritative = VerbOf(PUT(), 203)
+#: type GetResetContent = Verb 'GET 205
+GetResetContent = VerbOf(GET(), 205)
+#: type PostResetContent = Verb 'POST 205
+PostResetContent = VerbOf(POST(), 205)
+#: type GetPartialContent = Verb 'GET 206
+GetPartialContent = VerbOf(GET(), 206)
+
+
+data NoContentVerb(method: StdMethod) from Endpoint[NoContent]:
+    """
+    data NoContentVerb (method :: k1)
+    -- a status of 204, and no body, whatever the request accepts
+    """
+
+
+#: type GetNoContent = NoContentVerb 'GET
+GetNoContent = NoContentVerb(GET())
+#: type PostNoContent = NoContentVerb 'POST
+PostNoContent = NoContentVerb(POST())
+#: type DeleteNoContent = NoContentVerb 'DELETE
+DeleteNoContent = NoContentVerb(DELETE())
+#: type PatchNoContent = NoContentVerb 'PATCH
+PatchNoContent = NoContentVerb(PATCH())
+#: type PutNoContent = NoContentVerb 'PUT
+PutNoContent = NoContentVerb(PUT())
+
+
+data WithStatus[A](status: int, result: A):
+    """
+    newtype WithStatus (k :: Nat) a = WithStatus a
+    -- a UVerb's result: one of its statuses, and a value of that one's type
+    """
+
+
+data UVerb(
+    method: StdMethod, contentTypes: ContentTypes, results: T.Mapping[int, T.Any]
+) from Endpoint[WithStatus[T.Any]]:
+    """
+    data UVerb (method :: StdMethod) (contentTypes :: [Type]) (as :: [Type])
+    -- results of several types, one for each status:
+    --  UVerb(GET(), [JSON], {200: User, 303: WithHeaders([...], NoContent), 404: str}),
+    --  whose handler ends with WithStatus(200, user)
+    """
+
+
+data Raw() from Api[Application, T.Callable[[T.Any], ClientM[Response[bytes]]]]:
+    """
+    data Raw
+    -- any application of Network.Wai. The path that it's given is what's left
+    --  of it. A client has the method as an argument.
+    """
+
+
+data EmptyAPI() from Api[T.Any, T.Any]:
+    """
+    data EmptyAPI = EmptyAPI
+    -- an API that there isn't anything in
+    """
+
+
+data NamedRoutes(routes: T.Any) from Api[T.Any, T.Any]:
+    """
+    data NamedRoutes (api :: Type -> Type)
+    -- the routes that are attributes of a class. Its server is anything that
+    --  has the handlers as attributes, such as another class, and its client is
+    --  an object that has the client functions:
+
+        class Users:
+            list = Get([JSON], Users)
+            get = Capture("id", int) / Get([JSON], User)
+
+        class handlers:
+            def list() -> Handler[User[]] = ...
+            def get(id: int) -> Handler[User] = ...
+
+        serve("users" / NamedRoutes(Users), handlers)
+        client("users" / NamedRoutes(Users)).get(3)
+    """
+
+    def named(self) -> T.Dict[str, Api[T.Any, T.Any]] =
+        """The routes, by name, in the order that they were written in."""
+        {name: x for name, x in vars(self.routes).items() if x `isinstance` Api}
+
+
+# Streams:
+
+
+data StreamOf[A](
+    method: StdMethod, status: int, framing: T.Any, contentType: T.Type[Accept], result: T.Type[A]
+) from Endpoint[ConduitT[T.Any, A, T.Any]]:
+    """
+    data Stream (method :: k1) (status :: Nat) (framing :: Type) (contentType :: Type) (a :: Type)
+    """
+
+
+def Stream[A](
+    method: StdMethod, status: int, framing: T.Any, contentType: T.Type[Accept], tp: T.Type[A]
+) -> StreamOf[A] =
+    """
+    data Stream (method :: k1) (status :: Nat) (framing :: Type) (contentType :: Type) (a :: Type)
+    -- values that are sent as they're made, by a conduit (or from any iterable):
+    --  see Servant.API.Stream
+    """
+    StreamOf(method, status, framing, contentType, tp)
+
+
+def StreamGet[A](framing: T.Any, contentType: T.Type[Accept], tp: T.Type[A]) -> StreamOf[A] =
+    """
+    type StreamGet = Stream 'GET 200
+    -- StreamGet(NewlineFraming, JSON, User)
+    """
+    StreamOf(GET(), 200, framing, contentType, tp)
+
+
+def StreamPost[A](framing: T.Any, contentType: T.Type[Accept], tp: T.Type[A]) -> StreamOf[A] =
+    """
+    type StreamPost = Stream 'POST 200
+    """
+    StreamOf(POST(), 200, framing, contentType, tp)
+
+
+data StreamBody[A](framing: T.Any, contentType: T.Type[Accept], bodyType: T.Type[A]) from Combinator[
+    T.Tuple[ConduitT[T.Any, A, T.Any]], T.Tuple[ConduitT[T.Any, A, T.Any]]
+]:
+    """
+    data StreamBody' (mods :: [Type]) (framing :: Type) (contentType :: Type) (a :: Type)
+    -- a body that's read as it arrives, which is a conduit
+    """
+
+
+# What there is in an API:
+
+
+data Route(parts: T.Tuple[T.Any, ...], endpoint: Api[T.Any, T.Any], handle: (T.Any, T.Tuple[T.Any, ...]) -> T.Any):
+    """
+    One way through an API: what there is along it, what's at the end, and how
+    to find what handles it in the API's server, given all of its arguments.
+    """
+
+
+def countArgs(parts: T.Tuple[T.Any, ...], kind: str) -> int =
+    """
+    How many arguments some parts have, of a kind that's "serverArgs",
+    "clientArgs", or "linkArgs".
+    """
+    sum(0 if part `isinstance` str else getattr(part, kind) for part in parts)
+
+
+def _through(route: Route, choose: T.Any -> T.Any) -> Route =
+    """A route of one of an API's parts, whose server is chosen from the whole one."""
+    route._replace(handle=(server, args) => route.handle(choose(server), args))
+
+
+def _after_parts(parts: T.Tuple[T.Any, ...], n: int, route: Route) -> Route =
+    """A route that has n arguments before it, for some parts, which its server is a function of."""
+    route._replace(
+        parts=(*parts, *route.parts),
+        handle=(server, args) => route.handle(server(*args[:n]) if n else server, args[n:])
+    )
+
+
+case def routesOf:
+    """
+    routesOf :: API -> [Route]
+    -- all of an API's routes, in order. Anything that works from an API can be
+    --  made from these.
+    """
+    type(api: Api[T.Any, T.Any]) -> T.List[Route]
+    case(Several(apis)) = [_through(route, .[i]) for i, api in enumerate(apis) for route in routesOf(api)]
+    case(api `isinstance` NamedRoutes) =
+        [_through(route, getattr$(?, name)) for name, inner in api.named().items() for route in routesOf(inner)]
+    case(Under(parts, end `isinstance` Endpoint)) = [Route(parts, end, (server, args) => server(*args))]
+    case(Under(parts, api)) = [_after_parts(parts, countArgs(parts, "serverArgs"), route) for route in routesOf(api)]
+    case(end `isinstance` Endpoint) = [Route((), end, (server, _) => server())]
+    case(EmptyAPI()) = []
+    case(end) = [Route((), end, (server, _) => server)]
+
+
+case def eachRoute:
+    """
+    What an API's client is, or all its links: whatever finish makes at the end
+    of each route, from a state that supply(part, args, state) has been through
+    for each part. A path with arguments (or any that has an endpoint after it,
+    if always) is a function of them.
+    """
+    type(
+        api: Api[T.Any, T.Any],
+        state: T.Any,
+        kind: str,
+        always: bool,
+        supply: (T.Any, T.Tuple[T.Any, ...], T.Any) -> T.Any,
+        finish: (T.Any, T.Any) -> T.Any
+    ) -> T.Any
+    case(Several(apis), state, kind, always, supply, finish) =
+        tuple(eachRoute(api, state, kind, always, supply, finish) for api in apis)
+    case(api `isinstance` NamedRoutes, state, kind, always, supply, finish) = _types.SimpleNamespace(**{
+        name: eachRoute(inner, state, kind, always, supply, finish) for name, inner in api.named().items()
+    })
+    case(Under(parts, api), state, kind, always, supply, finish) =
+        ends = api `isinstance` Endpoint
+        after = args => _after(parts, _checked(parts, kind, args), state, kind, supply)
+        rest = args => finish(api, after(args)) if ends else eachRoute(api, after(args), kind, always, supply, finish)
+        ((*args) => rest(args)) if countArgs(parts, kind) or (ends and always) else rest(())
+    case(end `isinstance` Endpoint, state, _, always, _, finish) = (
+        (() => finish(end, state)) if always else finish(end, state)
+    )
+    case(end, state, _, _, _, finish) = finish(end, state)
+
+
+case def hoistRoutes:
+    """
+    An API's server or client (whose arguments are of a kind that's "serverArgs"
+    or "clientArgs"), with nat done to whatever each of its functions gives.
+    """
+    type(api: Api[T.Any, T.Any], kind: str, nat: T.Any -> T.Any, handlers: T.Any) -> T.Any
+    case(Several(apis), kind, nat, handlers) =
+        tuple(hoistRoutes(api, kind, nat, one) for api, one in zip(apis, handlers))
+    case(api `isinstance` NamedRoutes, kind, nat, handlers) = _types.SimpleNamespace(**{
+        name: hoistRoutes(inner, kind, nat, getattr(handlers, name)) for name, inner in api.named().items()
+    })
+    case(Under(_, _ `isinstance` Endpoint), _, nat, handler) = (*args) => nat(handler(*args))
+    case(Under(parts, api), kind, nat, handlers) =
+        go = hoistRoutes$(api, kind, nat)
+        ((*args) => go(handlers(*args))) if countArgs(parts, kind) else go(handlers)
+    case(_ `isinstance` Endpoint, _, nat, handler) = () => nat(handler())
+    case(Raw(), "clientArgs", nat, handler) = method => nat(handler(method))
+    case(_, _, _, handler) = handler
+
+
+def _checked(parts: T.Tuple[T.Any, ...], kind: str, args: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...]:
+    wants = [part for part in parts if countArgs((part,), kind)]
+    if len(args) != len(wants):
+        raise TypeError(
+            f"this route takes {len(wants)} arguments ({', '.join(map(repr, wants))}), but {len(args)} were given"
+        )
+    return args
+
+
+case def _after:
+    """The state that supply makes from these parts and their arguments."""
+    type(parts: T.Any, args: T.Any, state: T.Any, kind: str, supply: T.Any) -> T.Any
+    case((), _, state, _, _) = state
+    case((part,) + rest, args, state, kind, supply) =
+        n = countArgs((part,), kind)
+        _after(rest, args[n:], supply(part, args[:n], state), kind, supply)
+
+
+__all__ = [
+    "Api",
+    "Endpoint",
+    "Several",
+    "Under",
+    "Combinator",
+    "Steps",
+    "CaptureOf",
+    "Capture",
+    "Capture_",
+    "CaptureAll",
+    "QueryParamOf",
+    "QueryParam",
+    "QueryParam_",
+    "QueryParams",
+    "QueryFlag",
+    "QueryString",
+    "HeaderOf",
+    "Header",
+    "Header_",
+    "Host",
+    "ReqBodyOf",
+    "ReqBody",
+    "ReqBody_",
+    "RemoteHost",
+    "IsSecure",
+    "HttpVersion",
+    "Vault",
+    "WithResource",
+    "Summary",
+    "Description",
+    "Fragment",
+    "WithNamedContext",
+    "BasicAuthData",
+    "BasicAuth",
+    "AuthenticatedRequest",
+    "AuthProtect",
+    "Verb",
+    "VerbOf",
+    "Get",
+    "Post",
+    "Put",
+    "Delete",
+    "Patch",
+    "PostCreated",
+    "PutCreated",
+    "GetAccepted",
+    "PostAccepted",
+    "DeleteAccepted",
+    "PatchAccepted",
+    "PutAccepted",
+    "GetNonAuthoritative",
+    "PostNonAuthoritative",
+    "DeleteNonAuthoritative",
+    "PatchNonAuthoritative",
+    "PutNonAuthoritative",
+    "GetResetContent",
+    "PostResetContent",
+    "GetPartialContent",
+    "NoContentVerb",
+    "GetNoContent",
+    "PostNoContent",
+    "DeleteNoContent",
+    "PatchNoContent",
+    "PutNoContent",
+    "WithStatus",
+    "UVerb",
+    "Raw",
+    "EmptyAPI",
+    "NamedRoutes",
+    "StreamOf",
+    "Stream",
+    "StreamGet",
+    "StreamPost",
+    "StreamBody",
+    "Route",
+    "countArgs",
+    "routesOf",
+    "eachRoute",
+    "hoistRoutes",
+]

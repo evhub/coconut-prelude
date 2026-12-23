@@ -1,0 +1,64 @@
+"""
+Network.HTTP.Media.Language: what goes in an Accept-Language header.
+"""
+
+import re as _re
+
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.CaseInsensitive import CI, mk
+
+_language = _re.compile(rb"[A-Za-z][A-Za-z0-9]{0,7}(-[A-Za-z][A-Za-z0-9]{0,7})*")
+
+
+data Language(parts: CI[bytes][]):
+    """
+    newtype Language = Language [CI ByteString]
+    -- make one with language("en-GB"); it has no parts if it's *
+    """
+
+    def __show__(self) -> str = self.__renderHeader__().decode("latin-1")
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __renderHeader__(self) -> bytes = b"-".join(part.original for part in self.parts) or b"*"
+
+    @staticmethod
+    def __fromString__(s: str) -> Language = language(s)
+
+    @staticmethod
+    def __parseAccept__(s: bytes) -> Maybe[Language] = (
+        Just(Language(())) if s == b"*"
+        else Just(Language(s.split(b"-") |> map$(mk) |> tuple)) if _language.fullmatch(s)
+        else nothing
+    )
+
+    def __matches__(self, other: Language, /) -> bool = tuple(self.parts[: len(other.parts)]) == tuple(other.parts)
+
+    def __moreSpecificThan__(self, other: Language, /) -> bool =
+        self.__matches__(other) and len(self.parts) > len(other.parts)
+
+
+def toParts(lang: Language) -> CI[bytes][] =
+    """
+    toParts :: Language -> [CI ByteString]
+    """
+    lang.parts
+
+
+def language(s: str) -> Language:
+    """
+    fromString :: String -> Language
+    -- for a literal, or a ValueError if it isn't one
+    """
+    match Language.__parseAccept__(s.encode()):
+        case Just(found):
+            return found
+        case Nothing():
+            raise ValueError(f"Invalid language literal {s}")
+
+
+__all__ = [
+    "Language",
+    "toParts",
+    "language",
+]

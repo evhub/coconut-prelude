@@ -1,0 +1,299 @@
+"""
+Servant.Server (the servant-server package): serving an API.
+
+    type Users = User[]
+    api = (
+        "users" / QueryParam("sortby", SortBy) / Get([JSON], Users)
+        | "users" / Capture("id", int) / Get([JSON], User)
+        | "users" / ReqBody([JSON], User) / PostCreated([JSON], User)
+    )
+
+    def getUsers(by: Maybe[SortBy]) -> Handler[Users] = ...
+    def getUser(uid: int) -> Handler[User] = ...
+    def addUser(user: User) -> Handler[User] = ...
+
+    run(8080, serve(api, (getUsers, getUser, addUser)))
+
+There's a handler for each route, in the same order, which is a function of the
+route's arguments, and a type checker sees that it's one: the type of
+serve(api, ...) comes from the API. A handler for a route that hasn't got any is
+a function of nothing, as an @do async def block's is:
+
+    @do
+    async def getUser(uid: int) -> Handler[User]:
+        users = await liftIO(readTVarIO(store))
+        return return_(users[uid]) if uid in users else throwError(err404)
+
+What a handler needs besides its arguments can come from a monad of your own,
+with hoistServer, and what the API needs, such as how to check a password, is
+in the context (serveWithContext), which is a list of things such as
+BasicAuthCheck and ErrorFormatters.
+"""
+
+import typing as T
+
+from prelude.base.types import Either  # NOQA (re-exported)
+from prelude.Network.Wai import Application
+from prelude.Servant.API.Internal import Api, Several, hoistRoutes
+from prelude.Servant.Internal import Handler, ServerError  # NOQA (re-exported)
+from prelude.Servant.Server.Internal import (
+    CaptureStage,
+    MethodStage,
+    AuthStage,
+    AcceptStage,
+    ContentTypeStage,
+    ParamStage,
+    HeaderStage,
+    BodyStage,
+    Asked,
+    AuthHandler,
+    Authorized,
+    BadPassword,
+    BasicAuthCheck,
+    BasicAuthResult,
+    Check,
+    Context,
+    ErrorFormatters,
+    Fail,
+    FailFatal,
+    Matched,
+    NamedContext,
+    NoSuchUser,
+    Resource,
+    RouteResult,
+    Unauthorized,
+    checksOf,
+    defaultErrorFormatters,
+    getContextEntry,
+    makeRouter,
+    responseServerError,
+    routerApplication,
+    routerLayout,
+    runHandler,
+    toApplication,
+)  # NOQA (re-exported)
+
+
+def serve[S, C](api: Api[S, C], server: S) -> Application =
+    """
+    serve :: HasServer api '[] => Proxy api -> Server api -> Application
+    """
+    serveWithContext(api, [], server)
+
+
+def serveWithContext[S, C](api: Api[S, C], context: Context, server: S) -> Application =
+    """
+    serveWithContext :: HasServer api context => Proxy api -> Context context -> Server api -> Application
+    -- with what the API needs: serveWithContext(api, [BasicAuthCheck(check)], server)
+    """
+    toApplication(routerApplication(makeRouter(api, context, checkServer(api, server)), context))
+
+
+case def checkServer:
+    """
+    Whether a server has something for each part of an API, which is what Haskell
+    would find out when it's compiled (and a type checker does here).
+    """
+    type(api: Api[T.Any, T.Any], server: T.Any) -> T.Any
+    case(Several(apis), server) =
+        if not server `isinstance` tuple or len(server) != len(apis):
+            raise TypeError(f"this API needs a tuple of {len(apis)} servers, not {server!r}")
+        tuple(checkServer(api, one) for api, one in zip(apis, server))
+    case(api, server) = server
+
+
+def hoistServer(api: Api[T.Any, T.Any], nat: T.Any -> Handler[T.Any], server: T.Any) -> T.Any =
+    """
+    hoistServer :: HasServer api '[] => Proxy api -> (forall x. m x -> n x) -> ServerT api m -> ServerT api n
+    -- a server whose handlers are in another monad, given how to run that in
+    --  Handler: hoistServer(api, app => runReaderT(app, config), server)
+    """
+    hoistRoutes(api, "serverArgs", nat, server)
+
+
+def serveWithContextT(
+    api: Api[T.Any, T.Any], context: Context, nat: T.Any -> Handler[T.Any], server: T.Any
+) -> Application =
+    """
+    serveWithContextT :: HasServer api context => Proxy api -> Context context -> (forall x. m x -> Handler x) -> ServerT api m -> Application
+    """
+    serveWithContext(api, context, hoistServer(api, nat, server))
+
+
+data EmptyServer():
+    """
+    data EmptyServer = EmptyServer
+    """
+
+
+#: emptyServer :: ServerT EmptyAPI m
+#: -- a server for an EmptyAPI
+emptyServer: EmptyServer = EmptyServer()
+
+
+def layout(api: Api[T.Any, T.Any]) -> str =
+    """
+    layout :: HasServer api '[] => Proxy api -> Text
+    -- a picture of the routes, as they're tried: • is an endpoint, and a
+    --  dotted line goes on to what's tried if there isn't one
+    """
+    layoutWithContext(api, [])
+
+
+def layoutWithContext(api: Api[T.Any, T.Any], context: Context) -> str =
+    """
+    layoutWithContext :: HasServer api context => Proxy api -> Context context -> Text
+    """
+    routerLayout(makeRouter(api, context, None))
+
+
+# The errors that there are statuses for:
+
+#: err300 :: ServerError
+err300 = ServerError(300, "Multiple Choices")
+#: err301 :: ServerError
+err301 = ServerError(301, "Moved Permanently")
+#: err302 :: ServerError
+err302 = ServerError(302, "Found")
+#: err303 :: ServerError
+err303 = ServerError(303, "See Other")
+#: err304 :: ServerError
+err304 = ServerError(304, "Not Modified")
+#: err305 :: ServerError
+err305 = ServerError(305, "Use Proxy")
+#: err307 :: ServerError
+err307 = ServerError(307, "Temporary Redirect")
+#: err400 :: ServerError
+err400 = ServerError(400, "Bad Request")
+#: err401 :: ServerError
+err401 = ServerError(401, "Unauthorized")
+#: err402 :: ServerError
+err402 = ServerError(402, "Payment Required")
+#: err403 :: ServerError
+err403 = ServerError(403, "Forbidden")
+#: err404 :: ServerError
+err404 = ServerError(404, "Not Found")
+#: err405 :: ServerError
+err405 = ServerError(405, "Method Not Allowed")
+#: err406 :: ServerError
+err406 = ServerError(406, "Not Acceptable")
+#: err407 :: ServerError
+err407 = ServerError(407, "Proxy Authentication Required")
+#: err409 :: ServerError
+err409 = ServerError(409, "Conflict")
+#: err410 :: ServerError
+err410 = ServerError(410, "Gone")
+#: err411 :: ServerError
+err411 = ServerError(411, "Length Required")
+#: err412 :: ServerError
+err412 = ServerError(412, "Precondition Failed")
+#: err413 :: ServerError
+err413 = ServerError(413, "Request Entity Too Large")
+#: err414 :: ServerError
+err414 = ServerError(414, "Request-URI Too Large")
+#: err415 :: ServerError
+err415 = ServerError(415, "Unsupported Media Type")
+#: err416 :: ServerError
+err416 = ServerError(416, "Request range not satisfiable")
+#: err417 :: ServerError
+err417 = ServerError(417, "Expectation Failed")
+#: err418 :: ServerError
+err418 = ServerError(418, "I'm a teapot")
+#: err422 :: ServerError
+err422 = ServerError(422, "Unprocessable Entity")
+#: err429 :: ServerError
+err429 = ServerError(429, "Too Many Requests")
+#: err500 :: ServerError
+err500 = ServerError(500, "Internal Server Error")
+#: err501 :: ServerError
+err501 = ServerError(501, "Not Implemented")
+#: err502 :: ServerError
+err502 = ServerError(502, "Bad Gateway")
+#: err503 :: ServerError
+err503 = ServerError(503, "Service Unavailable")
+#: err504 :: ServerError
+err504 = ServerError(504, "Gateway Time-out")
+#: err505 :: ServerError
+err505 = ServerError(505, "HTTP Version not supported")
+
+
+__all__ = [
+    "CaptureStage",
+    "MethodStage",
+    "AuthStage",
+    "AcceptStage",
+    "ContentTypeStage",
+    "ParamStage",
+    "HeaderStage",
+    "BodyStage",
+    "Asked",
+    "AuthHandler",
+    "Authorized",
+    "BadPassword",
+    "BasicAuthCheck",
+    "BasicAuthResult",
+    "Check",
+    "Context",
+    "ErrorFormatters",
+    "Fail",
+    "FailFatal",
+    "Matched",
+    "NamedContext",
+    "NoSuchUser",
+    "Resource",
+    "RouteResult",
+    "Unauthorized",
+    "checksOf",
+    "defaultErrorFormatters",
+    "getContextEntry",
+    "makeRouter",
+    "responseServerError",
+    "routerApplication",
+    "routerLayout",
+    "runHandler",
+    "toApplication",
+    "Handler",
+    "ServerError",
+    "serve",
+    "serveWithContext",
+    "checkServer",
+    "hoistServer",
+    "serveWithContextT",
+    "EmptyServer",
+    "emptyServer",
+    "layout",
+    "layoutWithContext",
+    "err300",
+    "err301",
+    "err302",
+    "err303",
+    "err304",
+    "err305",
+    "err307",
+    "err400",
+    "err401",
+    "err402",
+    "err403",
+    "err404",
+    "err405",
+    "err406",
+    "err407",
+    "err409",
+    "err410",
+    "err411",
+    "err412",
+    "err413",
+    "err414",
+    "err415",
+    "err416",
+    "err417",
+    "err418",
+    "err422",
+    "err429",
+    "err500",
+    "err501",
+    "err502",
+    "err503",
+    "err504",
+    "err505",
+]

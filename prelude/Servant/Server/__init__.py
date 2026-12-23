@@ -1,0 +1,497 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x3c5aed88
+
+# Compiled with Coconut version 3.4.0-post_dev22
+# This file was compiled from ../../../prelude-source/Servant/Server/__init__.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Servant.Server (the servant-server package): serving an API.
+
+    type Users = User[]
+    api = (
+        "users" / QueryParam("sortby", SortBy) / Get([JSON], Users)
+        | "users" / Capture("id", int) / Get([JSON], User)
+        | "users" / ReqBody([JSON], User) / PostCreated([JSON], User)
+    )
+
+    def getUsers(by: Maybe[SortBy]) -> Handler[Users] = ...
+    def getUser(uid: int) -> Handler[User] = ...
+    def addUser(user: User) -> Handler[User] = ...
+
+    run(8080, serve(api, (getUsers, getUser, addUser)))
+
+There's a handler for each route, in the same order, which is a function of the
+route's arguments, and a type checker sees that it's one: the type of
+serve(api, ...) comes from the API. A handler for a route that hasn't got any is
+a function of nothing, as an @do async def block's is:
+
+    @do
+    async def getUser(uid: int) -> Handler[User]:
+        users = await liftIO(readTVarIO(store))
+        return return_(users[uid]) if uid in users else throwError(err404)
+
+What a handler needs besides its arguments can come from a monad of your own,
+with hoistServer, and what the API needs, such as how to check a password, is
+in the context (serveWithContext), which is a list of things such as
+BasicAuthCheck and ErrorFormatters.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #33 (line in Coconut source)
+    import typing as T  #33 (line in Coconut source)
+else:  #33 (line in Coconut source)
+    try:  #33 (line in Coconut source)
+        T = _coconut.typing  #33 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #33 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #33 (line in Coconut source)
+
+from prelude.base.types import Either  # NOQA (re-exported)  #35 (line in Coconut source)
+from prelude.Network.Wai import Application  #36 (line in Coconut source)
+from prelude.Servant.API.Internal import Api  #37 (line in Coconut source)
+from prelude.Servant.API.Internal import Several  #37 (line in Coconut source)
+from prelude.Servant.API.Internal import hoistRoutes  #37 (line in Coconut source)
+from prelude.Servant.Internal import Handler  # NOQA (re-exported)  #38 (line in Coconut source)
+from prelude.Servant.Internal import ServerError  # NOQA (re-exported)  #38 (line in Coconut source)
+from prelude.Servant.Server.Internal import CaptureStage  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import MethodStage  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import AuthStage  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import AcceptStage  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import ContentTypeStage  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import ParamStage  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import HeaderStage  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import BodyStage  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import Asked  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import AuthHandler  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import Authorized  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import BadPassword  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import BasicAuthCheck  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import BasicAuthResult  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import Check  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import Context  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import ErrorFormatters  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import Fail  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import FailFatal  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import Matched  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import NamedContext  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import NoSuchUser  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import Resource  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import RouteResult  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import Unauthorized  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import checksOf  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import defaultErrorFormatters  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import getContextEntry  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import makeRouter  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import responseServerError  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import routerApplication  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import routerLayout  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import runHandler  # NOQA (re-exported)  #39 (line in Coconut source)
+from prelude.Servant.Server.Internal import toApplication  # NOQA (re-exported)  #39 (line in Coconut source)
+
+
+_coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #77 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", infer_variance=True)  #77 (line in Coconut source)
+
+@_coconut_tco  #77 (line in Coconut source)
+def serve(api: Api[_coconut_typevar_S_0, _coconut_typevar_C_0], server: _coconut_typevar_S_0) -> Application:  #77 (line in Coconut source)
+    """
+    serve :: HasServer api '[] => Proxy api -> Server api -> Application
+    """  #80 (line in Coconut source)
+    return _coconut_tail_call_of(serveWithContext)(api, [], server)  #81 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(serve)  #77 (line in Coconut source)
+
+
+_coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #84 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #84 (line in Coconut source)
+
+@_coconut_tco  #84 (line in Coconut source)
+def serveWithContext(api: Api[_coconut_typevar_S_1, _coconut_typevar_C_1], context: Context, server: _coconut_typevar_S_1) -> Application:  #84 (line in Coconut source)
+    """
+    serveWithContext :: HasServer api context => Proxy api -> Context context -> Server api -> Application
+    -- with what the API needs: serveWithContext(api, [BasicAuthCheck(check)], server)
+    """  #88 (line in Coconut source)
+    return _coconut_tail_call_of(toApplication)(routerApplication(makeRouter(api, context, checkServer(api, server)), context))  #89 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(serveWithContext)  #84 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #92 (line in Coconut source)
+    def checkServer(api: Api[T.Any, T.Any], server: T.Any) -> T.Any:  #92 (line in Coconut source)
+        """
+    Whether a server has something for each part of an API, which is what Haskell
+    would find out when it's compiled (and a type checker does here).
+    """  #92 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #92 (line in Coconut source)
+else:  #92 (line in Coconut source)
+    @_coconut_match_params('0 api, server', {"api": 'Api[T.Any, T.Any]', "server": 'T.Any', "return": 'T.Any'})  #92 (line in Coconut source)
+    def checkServer(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #92 (line in Coconut source)
+        """
+    Whether a server has something for each part of an API, which is what Haskell
+    would find out when it's compiled (and a type checker does here).
+    """  #92 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #92 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #92 (line in Coconut source)
+
+        if TYPE_CHECKING:  #92 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #92 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #92 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #92 (line in Coconut source)
+        if not _coconut_match_check_0:  #98 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #98 (line in Coconut source)
+            if TYPE_CHECKING:  #98 (line in Coconut source)
+                _coconut_match_set_name_apis = _coconut_sentinel  #98 (line in Coconut source)
+                _coconut_match_set_name_server = _coconut_sentinel  #98 (line in Coconut source)
+                apis = _coconut_sentinel  #98 (line in Coconut source)
+                server = _coconut_sentinel  #98 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("server" in _coconut_match_kwargs)):  #98 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #98 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("server")  #98 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, Several):  #98 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Several, 'Several', 1)  #98 (line in Coconut source)
+                    _coconut_match_set_name_server = _coconut_match_temp_1  #98 (line in Coconut source)
+                    if _coconut_match_temp_2 is not None:  #98 (line in Coconut source)
+                        _coconut_match_set_name_apis = _coconut_match_temp_2[0]  #98 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #98 (line in Coconut source)
+                            _coconut_match_check_0 = True  #98 (line in Coconut source)
+            if _coconut_match_check_0:  #98 (line in Coconut source)
+                apis = _coconut_match_set_name_apis  #98 (line in Coconut source)
+                server = _coconut_match_set_name_server  #98 (line in Coconut source)
+
+                if not (isinstance)(server, tuple) or len(server) != len(apis):  #99 (line in Coconut source)
+                    raise TypeError(f"this API needs a tuple of {len(apis)} servers, not {server!r}")  #100 (line in Coconut source)
+                return tuple((checkServer(api, one) for api, one in zip(apis, server)))  #101 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #102 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #102 (line in Coconut source)
+            if TYPE_CHECKING:  #102 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #102 (line in Coconut source)
+                _coconut_match_set_name_api = _coconut_sentinel  #102 (line in Coconut source)
+                _coconut_match_set_name_server = _coconut_sentinel  #102 (line in Coconut source)
+                api = _coconut_sentinel  #102 (line in Coconut source)
+                server = _coconut_sentinel  #102 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("api" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("server" in _coconut_match_kwargs)):  #102 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("api")  #102 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("server")  #102 (line in Coconut source)
+                _coconut_match_set_name_api = _coconut_match_temp_3  #102 (line in Coconut source)
+                _coconut_match_set_name_server = _coconut_match_temp_4  #102 (line in Coconut source)
+                if not _coconut_match_kwargs:  #102 (line in Coconut source)
+                    _coconut_match_check_0 = True  #102 (line in Coconut source)
+            if _coconut_match_check_0:  #102 (line in Coconut source)
+                api = _coconut_match_set_name_api  #102 (line in Coconut source)
+                server = _coconut_match_set_name_server  #102 (line in Coconut source)
+
+                return server  #102 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #92 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def checkServer:', _coconut_match_args)  #92 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #105 (line in Coconut source)
+def hoistServer(api: Api[T.Any, T.Any], nat: _coconut.typing.Callable[[T.Any], Handler[T.Any]], server: T.Any) -> T.Any:  #105 (line in Coconut source)
+    """
+    hoistServer :: HasServer api '[] => Proxy api -> (forall x. m x -> n x) -> ServerT api m -> ServerT api n
+    -- a server whose handlers are in another monad, given how to run that in
+    --  Handler: hoistServer(api, app => runReaderT(app, config), server)
+    """  #110 (line in Coconut source)
+    return _coconut_tail_call_of(hoistRoutes)(api, "serverArgs", nat, server)  #111 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hoistServer)  #105 (line in Coconut source)
+
+
+@_coconut_tco  #114 (line in Coconut source)
+def serveWithContextT(  #114 (line in Coconut source)
+    api: Api[T.Any, T.Any], context: Context, nat: _coconut.typing.Callable[[T.Any], Handler[T.Any]], server: T.Any  #115 (line in Coconut source)
+    ) -> Application:  #116 (line in Coconut source)
+    """
+    serveWithContextT :: HasServer api context => Proxy api -> Context context -> (forall x. m x -> Handler x) -> ServerT api m -> Application
+    """  #119 (line in Coconut source)
+    return _coconut_tail_call_of(serveWithContext)(api, context, hoistServer(api, nat, server))  #120 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(serveWithContextT)  #114 (line in Coconut source)
+
+
+class EmptyServer(_coconut.collections.namedtuple("EmptyServer", ())):  #123 (line in Coconut source)
+    """
+    data EmptyServer = EmptyServer
+    """  #126 (line in Coconut source)
+
+
+#: emptyServer :: ServerT EmptyAPI m
+#: -- a server for an EmptyAPI
+    __slots__ = ()  #123 (line in Coconut source)
+    _coconut_is_data = True  #123 (line in Coconut source)
+    __match_args__ = ()  #123 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #123 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #123 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #123 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #123 (line in Coconut source)
+    def __eq__(self, other):  #123 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #123 (line in Coconut source)
+    def __hash__(self):  #123 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #123 (line in Coconut source)
+    if not TYPE_CHECKING:  #123 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #123 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #123 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #123 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #123 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #123 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #123 (line in Coconut source)
+
+emptyServer: EmptyServer = EmptyServer()  #131 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #131 (line in Coconut source)
+
+
+@_coconut_tco  #134 (line in Coconut source)
+def layout(api: Api[T.Any, T.Any]) -> str:  #134 (line in Coconut source)
+    """
+    layout :: HasServer api '[] => Proxy api -> Text
+    -- a picture of the routes, as they're tried: • is an endpoint, and a
+    --  dotted line goes on to what's tried if there isn't one
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of(layoutWithContext)(api, [])  #140 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(layout)  #134 (line in Coconut source)
+
+
+@_coconut_tco  #143 (line in Coconut source)
+def layoutWithContext(api: Api[T.Any, T.Any], context: Context) -> str:  #143 (line in Coconut source)
+    """
+    layoutWithContext :: HasServer api context => Proxy api -> Context context -> Text
+    """  #146 (line in Coconut source)
+    return _coconut_tail_call_of(routerLayout)(makeRouter(api, context, None))  #147 (line in Coconut source)
+
+
+# The errors that there are statuses for:
+
+#: err300 :: ServerError
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(layoutWithContext)  #143 (line in Coconut source)
+
+
+err300 = ServerError(300, "Multiple Choices")  #153 (line in Coconut source)
+#: err301 :: ServerError
+err301 = ServerError(301, "Moved Permanently")  #155 (line in Coconut source)
+#: err302 :: ServerError
+err302 = ServerError(302, "Found")  #157 (line in Coconut source)
+#: err303 :: ServerError
+err303 = ServerError(303, "See Other")  #159 (line in Coconut source)
+#: err304 :: ServerError
+err304 = ServerError(304, "Not Modified")  #161 (line in Coconut source)
+#: err305 :: ServerError
+err305 = ServerError(305, "Use Proxy")  #163 (line in Coconut source)
+#: err307 :: ServerError
+err307 = ServerError(307, "Temporary Redirect")  #165 (line in Coconut source)
+#: err400 :: ServerError
+err400 = ServerError(400, "Bad Request")  #167 (line in Coconut source)
+#: err401 :: ServerError
+err401 = ServerError(401, "Unauthorized")  #169 (line in Coconut source)
+#: err402 :: ServerError
+err402 = ServerError(402, "Payment Required")  #171 (line in Coconut source)
+#: err403 :: ServerError
+err403 = ServerError(403, "Forbidden")  #173 (line in Coconut source)
+#: err404 :: ServerError
+err404 = ServerError(404, "Not Found")  #175 (line in Coconut source)
+#: err405 :: ServerError
+err405 = ServerError(405, "Method Not Allowed")  #177 (line in Coconut source)
+#: err406 :: ServerError
+err406 = ServerError(406, "Not Acceptable")  #179 (line in Coconut source)
+#: err407 :: ServerError
+err407 = ServerError(407, "Proxy Authentication Required")  #181 (line in Coconut source)
+#: err409 :: ServerError
+err409 = ServerError(409, "Conflict")  #183 (line in Coconut source)
+#: err410 :: ServerError
+err410 = ServerError(410, "Gone")  #185 (line in Coconut source)
+#: err411 :: ServerError
+err411 = ServerError(411, "Length Required")  #187 (line in Coconut source)
+#: err412 :: ServerError
+err412 = ServerError(412, "Precondition Failed")  #189 (line in Coconut source)
+#: err413 :: ServerError
+err413 = ServerError(413, "Request Entity Too Large")  #191 (line in Coconut source)
+#: err414 :: ServerError
+err414 = ServerError(414, "Request-URI Too Large")  #193 (line in Coconut source)
+#: err415 :: ServerError
+err415 = ServerError(415, "Unsupported Media Type")  #195 (line in Coconut source)
+#: err416 :: ServerError
+err416 = ServerError(416, "Request range not satisfiable")  #197 (line in Coconut source)
+#: err417 :: ServerError
+err417 = ServerError(417, "Expectation Failed")  #199 (line in Coconut source)
+#: err418 :: ServerError
+err418 = ServerError(418, "I'm a teapot")  #201 (line in Coconut source)
+#: err422 :: ServerError
+err422 = ServerError(422, "Unprocessable Entity")  #203 (line in Coconut source)
+#: err429 :: ServerError
+err429 = ServerError(429, "Too Many Requests")  #205 (line in Coconut source)
+#: err500 :: ServerError
+err500 = ServerError(500, "Internal Server Error")  #207 (line in Coconut source)
+#: err501 :: ServerError
+err501 = ServerError(501, "Not Implemented")  #209 (line in Coconut source)
+#: err502 :: ServerError
+err502 = ServerError(502, "Bad Gateway")  #211 (line in Coconut source)
+#: err503 :: ServerError
+err503 = ServerError(503, "Service Unavailable")  #213 (line in Coconut source)
+#: err504 :: ServerError
+err504 = ServerError(504, "Gateway Time-out")  #215 (line in Coconut source)
+#: err505 :: ServerError
+err505 = ServerError(505, "HTTP Version not supported")  #217 (line in Coconut source)
+
+
+__all__ = [  #220 (line in Coconut source)
+    "CaptureStage",  #221 (line in Coconut source)
+    "MethodStage",  #222 (line in Coconut source)
+    "AuthStage",  #223 (line in Coconut source)
+    "AcceptStage",  #224 (line in Coconut source)
+    "ContentTypeStage",  #225 (line in Coconut source)
+    "ParamStage",  #226 (line in Coconut source)
+    "HeaderStage",  #227 (line in Coconut source)
+    "BodyStage",  #228 (line in Coconut source)
+    "Asked",  #229 (line in Coconut source)
+    "AuthHandler",  #230 (line in Coconut source)
+    "Authorized",  #231 (line in Coconut source)
+    "BadPassword",  #232 (line in Coconut source)
+    "BasicAuthCheck",  #233 (line in Coconut source)
+    "BasicAuthResult",  #234 (line in Coconut source)
+    "Check",  #235 (line in Coconut source)
+    "Context",  #236 (line in Coconut source)
+    "ErrorFormatters",  #237 (line in Coconut source)
+    "Fail",  #238 (line in Coconut source)
+    "FailFatal",  #239 (line in Coconut source)
+    "Matched",  #240 (line in Coconut source)
+    "NamedContext",  #241 (line in Coconut source)
+    "NoSuchUser",  #242 (line in Coconut source)
+    "Resource",  #243 (line in Coconut source)
+    "RouteResult",  #244 (line in Coconut source)
+    "Unauthorized",  #245 (line in Coconut source)
+    "checksOf",  #246 (line in Coconut source)
+    "defaultErrorFormatters",  #247 (line in Coconut source)
+    "getContextEntry",  #248 (line in Coconut source)
+    "makeRouter",  #249 (line in Coconut source)
+    "responseServerError",  #250 (line in Coconut source)
+    "routerApplication",  #251 (line in Coconut source)
+    "routerLayout",  #252 (line in Coconut source)
+    "runHandler",  #253 (line in Coconut source)
+    "toApplication",  #254 (line in Coconut source)
+    "Handler",  #255 (line in Coconut source)
+    "ServerError",  #256 (line in Coconut source)
+    "serve",  #257 (line in Coconut source)
+    "serveWithContext",  #258 (line in Coconut source)
+    "checkServer",  #259 (line in Coconut source)
+    "hoistServer",  #260 (line in Coconut source)
+    "serveWithContextT",  #261 (line in Coconut source)
+    "EmptyServer",  #262 (line in Coconut source)
+    "emptyServer",  #263 (line in Coconut source)
+    "layout",  #264 (line in Coconut source)
+    "layoutWithContext",  #265 (line in Coconut source)
+    "err300",  #266 (line in Coconut source)
+    "err301",  #267 (line in Coconut source)
+    "err302",  #268 (line in Coconut source)
+    "err303",  #269 (line in Coconut source)
+    "err304",  #270 (line in Coconut source)
+    "err305",  #271 (line in Coconut source)
+    "err307",  #272 (line in Coconut source)
+    "err400",  #273 (line in Coconut source)
+    "err401",  #274 (line in Coconut source)
+    "err402",  #275 (line in Coconut source)
+    "err403",  #276 (line in Coconut source)
+    "err404",  #277 (line in Coconut source)
+    "err405",  #278 (line in Coconut source)
+    "err406",  #279 (line in Coconut source)
+    "err407",  #280 (line in Coconut source)
+    "err409",  #281 (line in Coconut source)
+    "err410",  #282 (line in Coconut source)
+    "err411",  #283 (line in Coconut source)
+    "err412",  #284 (line in Coconut source)
+    "err413",  #285 (line in Coconut source)
+    "err414",  #286 (line in Coconut source)
+    "err415",  #287 (line in Coconut source)
+    "err416",  #288 (line in Coconut source)
+    "err417",  #289 (line in Coconut source)
+    "err418",  #290 (line in Coconut source)
+    "err422",  #291 (line in Coconut source)
+    "err429",  #292 (line in Coconut source)
+    "err500",  #293 (line in Coconut source)
+    "err501",  #294 (line in Coconut source)
+    "err502",  #295 (line in Coconut source)
+    "err503",  #296 (line in Coconut source)
+    "err504",  #297 (line in Coconut source)
+    "err505"]  #298 (line in Coconut source)

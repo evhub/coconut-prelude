@@ -1,0 +1,192 @@
+"""
+Servant.Client (the servant-client package): asking an API for things.
+
+    getUsers, getUser, addUser = client(api)
+
+    @do
+    async def query() -> ClientM[(User[]; User)]:
+        user = await getUser(1)
+        added = await addUser(user._replace(name="Ada"))
+        users = await getUsers(nothing)
+        return return_((users, added))
+
+    manager = await newManager(defaultManagerSettings)
+    env = mkClientEnv(manager, BaseUrl(Http(), "localhost", 8080))
+    result = await runClientM(query(), env)
+
+client(api) has a function for each route, in the same order, of the route's
+arguments (even if there aren't any), and a type checker knows their types. What
+they do is in ClientM, and running it gives a Left(ClientError) if anything goes
+wrong.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Maybe, maybe, nothing
+from prelude.Control.Monad.Catch import throwM
+from prelude.Control.Monad import \pure
+from prelude.Control.Monad.Trans.Except import runExceptT
+from prelude.Control.Monad.Trans.Reader import runReaderT
+from prelude.Network.HTTP.Client import Manager
+from prelude.Network.URI import parseURI
+from prelude.Servant.API.Internal import Api, AuthenticatedRequest, eachRoute, hoistRoutes
+from prelude.Servant.Client.Internal import (
+    EmptyClient,
+    addHeader,
+    addToRequest,
+    appendToPath,
+    appendToQueryString,
+    basicAuthReq,
+    decodedAs,
+    defaultMakeClientRequest,
+    runEndpoint,
+    runRequestAcceptStatus,
+    setRequestBody,
+)  # NOQA (re-exported)
+from prelude.Servant.Internal import (
+    BaseUrl,
+    ClientApplication,
+    ClientEnv,
+    ClientError,
+    ClientM,
+    ClientMiddleware,
+    \ConnectionError,
+    DecodeFailure,
+    FailureResponse,
+    Http,
+    Https,
+    InvalidContentTypeHeader,
+    Request,
+    Response,
+    Scheme,
+    UnsupportedContentType,
+)  # NOQA (re-exported)
+
+
+def client[S, C](api: Api[S, C]) -> C =
+    """
+    client :: HasClient ClientM api => Proxy api -> Client ClientM api
+    """
+    T.cast(T.Any, eachRoute(api, Request(), "clientArgs", True, addToRequest, runEndpoint))
+
+
+def hoistClient(api: Api[T.Any, T.Any], nat: ClientM[T.Any] -> T.Any, functions: T.Any) -> T.Any =
+    """
+    hoistClient :: HasClient ClientM api => Proxy api -> (forall a. m a -> n a) -> Client m api -> Client n api
+    -- a client whose functions are in another monad: with
+    --  m => runClientM(m, env) `bind` either$(throwIO, IO.__pure__), they're in IO
+    """
+    hoistRoutes(api, "clientArgs", nat, functions)
+
+
+def mkClientEnv(manager: Manager, baseUrl: BaseUrl) -> ClientEnv =
+    """
+    mkClientEnv :: Manager -> BaseUrl -> ClientEnv
+    -- to keep cookies, give it a TVar: ._replace(cookieJar=Just(jar))
+    """
+    ClientEnv(manager, baseUrl)
+
+
+def runClientM[A](m: ClientM[A], env: ClientEnv) -> IO[Either[ClientError, A]] =
+    """
+    runClientM :: ClientM a -> ClientEnv -> IO (Either ClientError a)
+    """
+    runExceptT(runReaderT(m, env))
+
+
+def runRequest(req: Request) -> ClientM[Response[bytes]] =
+    """
+    runRequest :: RunClient m => Request -> m Response
+    -- throws a FailureResponse if the status isn't a 2xx
+    """
+    runRequestAcceptStatus(None, req)
+
+
+def mkAuthenticatedRequest[A](x: A, authenticate: (A, Request) -> Request) -> AuthenticatedRequest[A] =
+    """
+    mkAuthenticatedRequest :: AuthClientData a -> (AuthClientData a -> Request -> Request) -> AuthenticatedRequest a
+    -- the argument for an AuthProtect: such as
+    --  mkAuthenticatedRequest(token, (token, req) => addHeader("Authorization", token, req))
+    """
+    AuthenticatedRequest(x, authenticate)
+
+
+# Where servers are:
+
+
+class InvalidBaseUrlException(Exception):
+    """
+    data InvalidBaseUrlException = InvalidBaseUrlException String
+    """
+
+
+def _base_url(url: str) -> Maybe[BaseUrl] =
+    parseURI(url if url.lower().startswith(("http://", "https://")) else "http://" + url) `bind` (uri => (
+        uri.uriAuthority `bind` (auth => _with_port(uri, auth, auth.uriPort[1:]))
+    ))
+
+
+def _with_port(uri: T.Any, auth: T.Any, port: str) -> Maybe[BaseUrl] =
+    Just(BaseUrl(scheme, auth.uriRegName, int(port or default), uri.uriPath.rstrip("/"))) if fits else nothing where:
+        scheme, default = (Https(), 443) if uri.uriScheme == "https:" else (Http(), 80)
+        fits = auth.uriRegName and not (uri.uriQuery or uri.uriFragment or auth.uriUserInfo)
+
+
+def parseBaseUrl(url: str) -> T.Any =
+    """
+    parseBaseUrl :: MonadThrow m => String -> m BaseUrl
+    -- "https://a.com/v1", or "a.com:8080", which is http
+    """
+    maybe(throwM(InvalidBaseUrlException(f"Invalid base URL: {url}")), \pure, _base_url(url))
+
+
+def showBaseUrl(url: BaseUrl) -> str:
+    """
+    showBaseUrl :: BaseUrl -> String
+    """
+    name, default = ("https", 443) if url.baseUrlScheme == Https() else ("http", 80)
+    port = "" if url.baseUrlPort == default else f":{url.baseUrlPort}"
+    path = f"/{url.baseUrlPath.lstrip('/')}" if url.baseUrlPath else ""
+    return f"{name}://{url.baseUrlHost}{port}{path}"
+
+
+__all__ = [
+    "EmptyClient",
+    "addHeader",
+    "addToRequest",
+    "appendToPath",
+    "appendToQueryString",
+    "basicAuthReq",
+    "decodedAs",
+    "defaultMakeClientRequest",
+    "runEndpoint",
+    "runRequestAcceptStatus",
+    "setRequestBody",
+    "BaseUrl",
+    "ClientApplication",
+    "ClientEnv",
+    "ClientError",
+    "ClientM",
+    "ClientMiddleware",
+    "ConnectionError",
+    "DecodeFailure",
+    "FailureResponse",
+    "Http",
+    "Https",
+    "InvalidContentTypeHeader",
+    "Request",
+    "Response",
+    "Scheme",
+    "UnsupportedContentType",
+    "client",
+    "hoistClient",
+    "mkClientEnv",
+    "runClientM",
+    "runRequest",
+    "mkAuthenticatedRequest",
+    "InvalidBaseUrlException",
+    "parseBaseUrl",
+    "showBaseUrl",
+]

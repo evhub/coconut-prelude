@@ -1,0 +1,51 @@
+"""
+Network.HTTP.Media.Charset: what goes in an Accept-Charset header.
+"""
+
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.CaseInsensitive import CI, mk
+
+_separators = frozenset(b"()<>@,;:\\\"/[]?={} ")
+_star = mk(b"*")
+
+
+data Charset(name: CI[bytes]):
+    """
+    newtype Charset = Charset (CI ByteString)
+    -- make one with charset("utf-8")
+    """
+
+    def __show__(self) -> str = self.name.original.decode("latin-1")
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __renderHeader__(self) -> bytes = self.name.original
+
+    @staticmethod
+    def __fromString__(s: str) -> Charset = charset(s)
+
+    @staticmethod
+    def __parseAccept__(s: bytes) -> Maybe[Charset] =
+        Just(Charset(mk(s))) if s and all(32 < c < 127 and c not in _separators for c in s) else nothing
+
+    def __matches__(self, other: Charset, /) -> bool = other.name == _star or other.name == self.name
+
+    def __moreSpecificThan__(self, other: Charset, /) -> bool = other.name == _star
+
+
+def charset(s: str) -> Charset:
+    """
+    fromString :: String -> Charset
+    -- for a literal, or a ValueError if it isn't one
+    """
+    match Charset.__parseAccept__(s.encode()):
+        case Just(found):
+            return found
+        case Nothing():
+            raise ValueError(f"Invalid charset literal {s}")
+
+
+__all__ = [
+    "Charset",
+    "charset",
+]

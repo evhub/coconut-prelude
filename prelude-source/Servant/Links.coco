@@ -1,0 +1,171 @@
+"""
+Servant.Links: links to an API's routes, that can't be to anything else.
+
+    user = "users" / Capture("id", int) / Get([JSON], User)
+    api = user | ...
+
+    toUrlPiece(safeLink(api, user)(3)) == "users/3"
+
+A link is a function of the route's arguments, if it has any that are part of
+its URL.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Network.URI import URI, escapeURIString, isUnreserved, uriToString
+import prelude.Servant.API.Internal as _A
+from prelude.Servant.API.Internal import Api, eachRoute, routesOf
+from prelude.Servant.API.Modifiers import isRequired
+from prelude.Web.HttpApiData import toQueryParam
+import prelude.Web.HttpApiData as _Data
+
+
+union Param:
+    """
+    data Param = SingleParam String Text | ArrayElemParam String Text | FlagParam String
+    """
+    data SingleParam(name: str, value: str)
+    data ArrayElemParam(name: str, value: str)
+    data FlagParam(name: str)
+
+
+union LinkArrayElementStyle:
+    """
+    data LinkArrayElementStyle = LinkArrayElementBracket | LinkArrayElementPlain
+    -- foo[]=1&foo[]=2, or foo=1&foo=2
+    """
+    data LinkArrayElementBracket()
+    data LinkArrayElementPlain()
+
+
+data Link(
+    linkSegments: T.Tuple[str, ...] = (), linkQueryParams: T.Tuple[Param, ...] = (), linkFragment: Maybe[str] = nothing
+):
+    """
+    data Link = Link {linkSegments :: [String], linkQueryParams :: [Param], linkFragment :: Maybe String}
+    -- a link that starts from where the API is. toUrlPiece and toHeader turn it
+    --  into text, and linkURI into a URI. (Its segments are already escaped.)
+    """
+
+    def __toUrlPiece__(self) -> str = uriToString(ident, linkURI(self))("")
+
+
+def _escape(s: str) -> str = escapeURIString(isUnreserved, s)
+
+
+def linkURI(link: Link) -> URI =
+    """
+    linkURI :: Link -> URI
+    """
+    linkURI_(LinkArrayElementBracket(), link)
+
+
+def linkURI_(style: LinkArrayElementStyle, link: Link) -> URI =
+    """
+    linkURI' :: LinkArrayElementStyle -> Link -> URI
+    """
+    URI("", nothing, "/".join(link.linkSegments), "?" + "&".join(params) if params else "", fragment) where:
+        params = [_shown_param(style, param) for param in link.linkQueryParams]
+        fragment = maybe("", x => "#" + _escape(x), link.linkFragment)
+
+
+case def _shown_param:
+    type(style: LinkArrayElementStyle, param: Param) -> str
+    case(_, SingleParam(name, value)) = f"{_escape(name)}={_escape(value)}"
+    case(LinkArrayElementBracket(), ArrayElemParam(name, value)) = f"{_escape(name)}[]={_escape(value)}"
+    case(_, ArrayElemParam(name, value)) = f"{_escape(name)}={_escape(value)}"
+    case(_, FlagParam(name)) = _escape(name)
+
+
+def _with_params(link: Link, params: Param$[]) -> Link = link._replace(
+    linkQueryParams=(*link.linkQueryParams, *params)
+)
+
+
+def _with_segments(link: Link, segments: str$[]) -> Link =
+    link._replace(linkSegments=(*link.linkSegments, *map(_escape, segments)))
+
+
+case def addToLink:
+    """
+    What a part of a route does to a link, given its argument if it has one. For
+    one of your own that has linkArgs = 1, define an __addToLink__(link, x)
+    method.
+    """
+    type(part: T.Any, args: T.Tuple[T.Any, ...], link: Link) -> Link
+    case(part, args, link if part `defines` "__addToLink__") = method(part, "__addToLink__")(link, *args)
+    case(name `isinstance` str, _, link) = _with_segments(link, [name])
+    case(_ `isinstance` _A.CaptureOf, (x,), link) = _with_segments(link, [_Data.toUrlPiece(x)])
+    case(_ `isinstance` _A.CaptureAll, (xs,), link) = _with_segments(link, map(_Data.toUrlPiece, xs))
+    case(_A.QueryParamOf(mods, name, _), (x,), link if isRequired(mods)) =
+        _with_params(link, [SingleParam(name, toQueryParam(x))])
+    case(_A.QueryParamOf(_, name, _), (x,), link) =
+        maybe(link, x => _with_params(link, [SingleParam(name, toQueryParam(x))]), x)
+    case(_A.QueryParams(name, _), (xs,), link) = _with_params(
+        link, [ArrayElemParam(name, toQueryParam(x)) for x in xs]
+    )
+    case(_A.QueryFlag(name), (x,), link) = _with_params(link, [FlagParam(name)] if x else [])
+    case(_ `isinstance` _A.Fragment, (x,), link) = link._replace(linkFragment=Just(toQueryParam(x)))
+    case(_, (), link) = link
+    case(part, _, _) = noInstance("HasLink", part)
+
+
+def _in_url(route: _A.Route) -> T.Any =
+    """What two routes have to have in common for a link to one to be a link to the other."""
+    ([part for part in route.parts if part `isinstance` str or part.linkArgs], getattr(route.endpoint, "method", None))
+
+
+def safeLink(api: Api[T.Any, T.Any], endpoint: Api[T.Any, T.Any]) -> T.Any =
+    """
+    safeLink :: (IsElem endpoint api, HasLink endpoint) => Proxy api -> Proxy endpoint -> MkLink endpoint Link
+    -- a link to one of an API's routes (or the function that makes it, if that
+    --  has arguments), or a ValueError if it isn't one of them
+    """
+    safeLink_(ident, api, endpoint)
+
+
+def safeLink_(toA: Link -> T.Any, api: Api[T.Any, T.Any], endpoint: Api[T.Any, T.Any]) -> T.Any:
+    """
+    safeLink' :: (IsElem endpoint api, HasLink endpoint) => (Link -> a) -> Proxy api -> Proxy endpoint -> MkLink endpoint a
+    """
+    known = [_in_url(route) for route in routesOf(api)]
+    if not all(_in_url(route) in known for route in routesOf(endpoint)):
+        raise ValueError(f"{endpoint} isn't in the API")
+    return allLinks_(toA, endpoint)
+
+
+def allLinks(api: Api[T.Any, T.Any]) -> T.Any =
+    """
+    allLinks :: HasLink api => Proxy api -> MkLink api Link
+    -- links to all of an API's routes, in the same shape as its client:
+    --  users, user = allLinks(api)
+    """
+    allLinks_(ident, api)
+
+
+def allLinks_(toA: Link -> T.Any, api: Api[T.Any, T.Any]) -> T.Any =
+    """
+    allLinks' :: HasLink api => (Link -> a) -> Proxy api -> MkLink api a
+    """
+    eachRoute(api, Link(), "linkArgs", False, addToLink, (_, link) => toA(link))
+
+
+__all__ = [
+    "Param",
+    "LinkArrayElementStyle",
+    "Link",
+    "linkURI",
+    "linkURI_",
+    "addToLink",
+    "safeLink",
+    "safeLink_",
+    "allLinks",
+    "allLinks_",
+    "SingleParam",
+    "ArrayElemParam",
+    "FlagParam",
+    "LinkArrayElementBracket",
+    "LinkArrayElementPlain",
+]

@@ -1,0 +1,591 @@
+"""Servant: APIs, servers, clients, and links."""
+
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, Left, Maybe, Right, bind, nothing, return_, unIO
+from prelude.base.classes import asTypeOf
+from prelude.base.do_notation import do
+from prelude.Control.Concurrent.STM import newTVarIO, readTVarIO
+from prelude.Control.Monad.Trans.Reader import ReaderT, asks, runReaderT
+from prelude.Control.Monad.IO.Class import liftIO
+from prelude.Data.Acquire import mkAcquire
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.Conduit import Source, fuse, runConduitRes
+from prelude.Data.Conduit.Combinators import sinkList, yieldMany
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Maybe import fromJust, fromMaybe
+from prelude.Network.HTTP.Client import defaultManagerSettings, newManager
+from prelude.Network.HTTP.Client.Cookies import createCookieJar, destroyCookieJar
+from prelude.Network.HTTP.Types.Method import GET
+from prelude.Network.HTTP.Types.Status import status200
+from prelude.Network.Wai import Application, Request, defaultRequest, responseLBS
+from prelude.Network.Wai.Handler.Warp import testWithApplication as withApplication
+from prelude.Network.Wai.Test import SRequest, SResponse, runSession, setPath, srequest
+from prelude.Servant import (
+    JSON,
+    NoContent,
+    PlainText,
+    FormUrlEncoded,
+    OctetStream,
+    addHeader,
+    noHeader,
+    allLinks,
+    safeLink,
+    serve,
+    serveWithContext,
+    BasicAuth,
+    BasicAuthCheck,
+    BasicAuthData,
+    BasicAuthResult,
+    Authorized,
+    NoSuchUser,
+    Unauthorized,
+    AuthProtect,
+    AuthHandler,
+    Capture,
+    Capture_,
+    CaptureAll,
+    DeleteNoContent,
+    Description,
+    EmptyAPI,
+    ErrorFormatters,
+    Fragment,
+    Get,
+    Handler,
+    Header,
+    Header_,
+    Host,
+    HttpVersion,
+    IsSecure,
+    Lenient,
+    NamedContext,
+    NamedRoutes,
+    NetstringFraming,
+    NewlineFraming,
+    Optional,
+    Post,
+    PostCreated,
+    QueryFlag,
+    QueryParam,
+    QueryParam_,
+    QueryParams,
+    QueryString,
+    Raw,
+    RemoteHost,
+    ReqBody,
+    ReqBody_,
+    Required,
+    Resource,
+    StreamBody,
+    StreamGet,
+    Summary,
+    UVerb,
+    WithHeaders,
+    WithNamedContext,
+    WithResource,
+    WithStatus,
+    emptyServer,
+    err400,
+    err403,
+    err404,
+    hoistServer,
+    layout,
+    throwError,
+    HeaderValue,
+    MissingHeader,
+)
+from prelude.Servant.Client import (
+    BaseUrl, ClientEnv, ClientM, DecodeFailure, FailureResponse, Http, Https, UnsupportedContentType, client,
+    hoistClient, mkAuthenticatedRequest, mkClientEnv, parseBaseUrl, runClientM, showBaseUrl
+)
+import prelude.Servant.Client as Client
+from prelude.Servant.Links import Link, SingleParam
+from prelude.Servant.Server import Check, Fail, Matched, ParamStage, RouteResult
+from prelude.Servant.API import Combinator
+from prelude.tests.helpers import raised
+from prelude.Web.HttpApiData import toUrlPiece
+
+
+data User(id: int, name: str)
+
+
+type Users = User[]
+
+# The types that a checker finds for all of these are part of the test.
+
+getUsers = "users" / QueryParam("min", int) / Get([JSON], Users)
+getUser = "users" / Capture("id", int) / Get([JSON], User)
+addUser = "users" / ReqBody([JSON], User) / PostCreated([JSON], User)
+removeUser = "users" / Capture("id", int) / Header("X-Reason", str) / DeleteNoContent
+api = getUsers | getUser | addUser | removeUser
+
+ada = User(1, "Ada")
+grace = User(2, "Grace")
+users: T.Dict[int, User] = {1: ada, 2: grace}
+
+
+@do
+async def listed(least: Maybe[int]) -> Handler[Users]:
+    return return_([user for user in users.values() if user.id >= fromMaybe(0, least)])
+
+
+def found(uid: int) -> Handler[User] = (
+    return_(users[uid]) if uid in users else throwError(err404._replace(errBody=b"nobody"))
+)
+
+
+def added(user: User) -> Handler[User] = return_(user._replace(name=user.name.title()))
+
+
+def removed(uid: int, why: Maybe[str]) -> Handler[NoContent] =
+    return_(NoContent()) if why == Just("left") else throwError(err403)
+
+
+app: Application = serve(api, (listed, found, added, removed))
+
+
+def fetch(
+    app: Application, path: str, method: str = "GET", body: bytes = b"", headers: (str; str)[] = ()
+) -> SResponse:
+    """What an application answers, without a server for it."""
+    req = setPath(defaultRequest._replace(
+        requestMethod=method.encode(), requestHeaders=[(mk(name.encode()), value.encode()) for name, value in headers]
+    ), path)
+    return unIO(runSession(srequest(SRequest(req, body)), app))
+
+
+def said(app: Application, path: str, method: str = "GET", body: bytes = b"", headers: (str; str)[] = ()) -> (int; bytes) =
+    (res.simpleStatus.statusCode, res.simpleBody) where:
+        res = fetch(app, path, method, body, headers)
+
+
+json = ("Content-Type", "application/json")
+
+
+def test_routes() -> None:
+    assert said(app, "/users") == (200, b'[{"id":1,"name":"Ada"},{"id":2,"name":"Grace"}]')
+    assert said(app, "/users/?min=2") == (200, b'[{"id":2,"name":"Grace"}]')
+    assert said(app, "/users/1") == (200, b'{"id":1,"name":"Ada"}')
+    assert said(app, "/users/7") == (404, b"nobody")
+    assert said(app, "/users", "POST", b'{"id":3,"name":"alan"}', [json]) == (201, b'{"id":3,"name":"Alan"}')
+    assert said(app, "/users/1", "DELETE", headers=[("X-Reason", "left")]) == (204, b"")
+    assert said(app, "/users/1", "DELETE")[0] == 403
+
+
+def test_errors() -> None:
+    assert said(app, "/")[0] == 404
+    assert said(app, "/users/1/2")[0] == 404
+    assert said(app, "/users/ada")[0] == 400
+    assert said(app, "/users", "PATCH")[0] == 405
+    assert said(app, "/users/1", "PUT")[0] == 405
+    assert said(app, "/users?min=x") == (
+        400, b"Error parsing query parameter min failed: could not parse: `x' (input does not start with a digit)"
+    )
+    assert said(app, "/users", headers=[("Accept", "text/html")])[0] == 406
+    assert said(app, "/users", "POST", b"{}", [("Content-Type", "text/plain")])[0] == 415
+    assert said(app, "/users", "POST", b"{", [json])[0] == 400
+    # the method is looked at before the body
+    assert said(app, "/users/1", "POST", b"{", [json])[0] == 405
+    assert said(app, "/users", "HEAD") == (200, b"")
+    assert fetch(app, "/users").simpleHeaders == [(mk(b"Content-Type"), b"application/json;charset=utf-8")]
+
+
+def handling[A](x: A) -> Handler[A] = return_(x)
+
+
+def test_request_parts() -> None:
+    parts = (
+        "all" / CaptureAll("xs", int) / Get([JSON], T.List[int])
+        | "params" / QueryParams("x", int) / Get([JSON], T.List[int])
+        | "flag" / QueryFlag("on") / Get([JSON], bool)
+        | "query" / QueryString() / Get([PlainText], str)
+        | "required" / QueryParam_([Required], "x", int) / Get([JSON], int)
+        | "lenient" / QueryParam_([Optional, Lenient], "x", int) / Get([JSON], bool)
+        | "lenient" / Capture_([Lenient], "x", int) / Get([JSON], bool)
+        | "header" / Header_([Required], "X-Num", int) / Get([JSON], int)
+        | "body" / ReqBody_([Lenient], [JSON, FormUrlEncoded], User) / Post([PlainText], str)
+        | "about" / Summary("What it is") / Description("...") / HttpVersion() / IsSecure() / RemoteHost() / Get(
+            [PlainText], str
+        )
+        | "host" / Host("a.com") / Get([PlainText], str)
+    )
+    app = serve(parts, (
+        xs => handling(list(xs)),
+        xs => handling(list(xs)),
+        handling,
+        query => handling(repr(query)),
+        handling,
+        x => handling(x == Just(Left("could not parse: `a' (input does not start with a digit)"))),
+        x => handling(x `isinstance` Left),
+        handling,
+        user => handling(user.x.name if user `isinstance` Right else "bad"),
+        (version, secure, host) => handling(f"{version.httpMajor} {secure}"),
+        () => handling("a")
+    ))
+    assert said(app, "/all/1/2/3") == (200, b"[1,2,3]")
+    assert said(app, "/all") == (200, b"[]")
+    assert said(app, "/all/1/b")[0] == 400
+    assert said(app, "/params?x=1&x[]=2") == (200, b"[1,2]")
+    assert said(app, "/params?x=1&x=b")[0] == 400
+    assert [said(app, "/flag" + q)[1] for q in ("", "?on", "?on=true", "?on=0")] == [
+        b"false", b"true", b"true", b"false"
+    ]
+    assert said(app, "/query?a=1&b")[1] == b"[(b'a', Just(x=b'1')), (b'b', Nothing())]"
+    assert said(app, "/required?x=3") == (200, b"3")
+    assert said(app, "/required") == (400, b"Query parameter x is required")
+    assert said(app, "/lenient?x=a") == (200, b"true")
+    assert said(app, "/lenient/a") == (200, b"true")
+    assert said(app, "/header", headers=[("X-Num", "4")]) == (200, b"4")
+    assert (
+        said(app, "/header", headers=[("X-Num", "b")])[1]
+        == b"Error parsing header X-Num failed: could not parse: `b' (input does not start with a digit)"
+    )
+    assert said(app, "/header") == (400, b"Header X-Num is required")
+    assert said(app, "/body", "POST", b"id=1&name=Ada", [("Content-Type", "application/x-www-form-urlencoded")]) == (
+        200, b"Ada"
+    )
+    assert said(app, "/body", "POST", b"nope", [json]) == (200, b"bad")
+    assert said(app, "/about") == (200, b"1 False")
+    assert said(app, "/host")[0] == 400
+
+
+def test_response_headers() -> None:
+    counted = "n" / Capture("n", int) / Get([JSON], WithHeaders([Header("X-Total", int), Header("X-Next", str)], int))
+    app = serve(counted, n => handling(addHeader(n * 2, noHeader(n))))
+    res = fetch(app, "/n/4")
+    assert (res.simpleBody, dict(res.simpleHeaders)[mk(b"x-total")]) == (b"4", b"8")
+    assert mk(b"x-next") not in dict(res.simpleHeaders)
+
+
+def test_auth() -> None:
+    def check(login: BasicAuthData) -> IO[BasicAuthResult[User]] = IO(() => (
+        NoSuchUser() if login.basicAuthUsername != b"ada"
+        else Authorized(ada) if login.basicAuthPassword == b"pw" else Unauthorized()
+    ))
+
+    secret = (
+        "secret" / BasicAuth("here", User) / Get([PlainText], str)
+        | "token" / AuthProtect("token", User) / Get([PlainText], str)
+        | "inner" / WithNamedContext("strict") / BasicAuth("there", User) / Get([PlainText], str)
+    )
+    byToken = AuthHandler(
+        req => handling(grace) if dict(req.requestHeaders).get(mk(b"token")) == b"t" else throwError(err403)
+    )
+    app = serveWithContext(
+        secret,
+        [BasicAuthCheck(check), byToken, NamedContext("strict", [BasicAuthCheck(const(IO.__pure__(Unauthorized())))])],
+        (user => handling(user.name), user => handling(user.name), user => handling(user.name))
+    )
+    right = ("Authorization", "Basic YWRhOnB3")
+    wrong = ("Authorization", "Basic YWRhOng=")
+    assert said(app, "/secret", headers=[right]) == (200, b"Ada")
+    assert said(app, "/secret", headers=[wrong])[0] == 403
+    asked = fetch(app, "/secret")
+    assert (asked.simpleStatus.statusCode, dict(asked.simpleHeaders)[mk(b"WWW-Authenticate")]) == (
+        401, b'Basic realm="here"'
+    )
+    assert said(app, "/token", headers=[("token", "t")]) == (200, b"Grace")
+    assert said(app, "/token")[0] == 403
+    assert said(app, "/inner", headers=[right])[0] == 403
+    missing = raised(() => serveWithContext(secret, [], (error, error, error)))
+    assert type(missing) is LookupError and "BasicAuthCheck" in str(missing)
+
+
+def error(_: T.Any) -> T.Any:
+    raise AssertionError
+
+
+def test_context() -> None:
+    log = unIO(newIORef([]))
+    opened = mkAcquire(IO.__pure__("db"), x => modifyIORef(log, xs => [*xs, x]))
+    api = "db" / WithResource(str) / QueryParam("fail", bool) / Get([PlainText], str)
+    app = serveWithContext(api, [
+        Resource(str, opened),
+        ErrorFormatters(urlParseErrorFormatter=(_, _req, message) => err400._replace(errBody=b"custom"))
+    ], (db, fail) => throwError(err404) if fail == Just(True) else handling(db + "!"))
+    assert said(app, "/db") == (200, b"db!")
+    assert said(app, "/db?fail=true")[0] == 404
+    assert said(app, "/db?fail=x") == (400, b"custom")
+    assert unIO(readIORef(log)) == ["db"] * 3
+
+
+def test_raw_and_nested() -> None:
+    raw: Application = (req, respond) => respond(responseLBS(status200, [], "/".join(req.pathInfo).encode()))
+    inner = Get([JSON], int) | "next" / Get([JSON], int)
+    api = "n" / Capture("n", int) / inner | "files" / Raw() | "none" / EmptyAPI()
+    app = serve(api, (n => (() => handling(n), () => handling(n + 1)), raw, emptyServer))
+    assert [said(app, path) for path in ("/n/3", "/n/3/next", "/files/a/b", "/none")] == [
+        (200, b"3"), (200, b"4"), (200, b"a/b"), (404, b"")
+    ]
+
+
+type App[A] = ReaderT[int, T.Any, A]
+
+
+def test_hoist() -> None:
+    def scaled(n: int) -> App[int] = asks((*)$(n))
+
+    api = "x" / Capture("n", int) / Get([JSON], int) | Get([JSON], int)
+    app = serve(api, hoistServer(api, m => runReaderT(m, 10), (scaled, () => scaled(1))))
+    assert (said(app, "/x/4"), said(app, "/")) == ((200, b"40"), (200, b"10"))
+
+
+class People:
+    """The routes of a service, by name."""
+    every = Get([JSON], Users)
+    one = Capture("id", int) / Get([JSON], User)
+
+
+class handlers:
+    """What does them."""
+
+    @staticmethod
+    def every() -> Handler[Users] = handling([ada, grace])
+
+    @staticmethod
+    def one(uid: int) -> Handler[User] = found(uid)
+
+
+named = "people" / NamedRoutes(People)
+
+
+def test_named_routes() -> None:
+    app = serve(named, handlers)
+    assert said(app, "/people/2") == (200, b'{"id":2,"name":"Grace"}')
+    assert said(app, "/people")[1].count(b"id") == 2
+
+
+def test_layout() -> None:
+    assert layout(getUser | addUser | "a/b" / Raw() | "a" / CaptureAll("xs", str) / Get([JSON], int)) == """/
+├─ a/
+│  ├─ b/
+│  │  └─ <raw>
+│  ┆
+│  └─ <xs::[str]>/
+│     └─•
+└─ users/
+   ├─ <id::int>/
+   │  └─•
+   ┆
+   └─•
+"""
+
+
+def test_links() -> None:
+    assert toUrlPiece(safeLink(api, getUser)(3)) == "users/3"
+    assert toUrlPiece(safeLink(api, getUsers)(Just(2))) == "users?min=2"
+    assert toUrlPiece(safeLink(api, getUsers)(nothing)) == "users"
+    assert type(raised(() => safeLink(api, "users" / Get([JSON], int)))) is ValueError
+    mixed = (
+        "a b" / CaptureAll("xs", str) / QueryFlag("f") / QueryParams("q", str) / Fragment(int) / Get([JSON], int)
+        | "z" / Get([JSON], int)
+    )
+    first, second = allLinks(mixed)
+    assert toUrlPiece((first(["x/y", "z"], True, ["1", "&"], 7))) == "a%20b/x%2Fy/z?f&q[]=1&q[]=%26#7"
+    assert toUrlPiece(second) == "z"
+    assert toUrlPiece(allLinks(named).one(4)) == "people/4"
+
+
+# Clients:
+
+
+def running[A](app: Application, use: ClientEnv -> IO[A]) -> A:
+    """Does something with a server that's running, on a real connection."""
+    manager = unIO(newManager(defaultManagerSettings))
+    return unIO(withApplication(
+        IO.__pure__(app), port => use(mkClientEnv(manager, BaseUrl(Http(), "127.0.0.1", port)))
+    ))
+
+
+def test_client() -> None:
+    askUsers, askUser, askAdd, askRemove = client(api)
+
+    @do
+    async def session() -> ClientM[(Users; User; User)]:
+        some = await askUsers(Just(2))
+        one = await askUser(some[0].id)
+        new = await askAdd(one._replace(name="alan"))
+        await askRemove(1, Just("left"))
+        return return_((some, one, new))
+
+    assert running(app, env => runClientM(session(), env)) == Right(([grace], grace, User(2, "Alan")))
+    failed = running(app, env => runClientM(askUser(9), env))
+    match failed:
+        case Left(FailureResponse(req, res)):
+            assert (req.requestPath, res.responseStatusCode.statusCode, res.responseBody) == (
+                b"/users/9", 404, b"nobody"
+            )
+        case other:
+            raise AssertionError(other)
+
+
+def test_client_errors() -> None:
+    wrong = "users" / Get([JSON], int) | "users" / Get([PlainText], str)
+    asNumber, asText = client(wrong)
+    assert running(app, env => runClientM(asNumber(), env)).x `isinstance` DecodeFailure
+    assert running(app, env => runClientM(asText(), env)).x `isinstance` FailureResponse
+    plain = "users" / Get([JSON], str)
+    html = serve("users" / Get([PlainText], str), () => handling("hi"))
+    lying: Application = (req, respond) => respond(
+        responseLBS(status200, [(mk(b"Content-Type"), b"text/html")], b"hi")
+    )
+    assert running(lying, env => runClientM(client(plain)(), env)).x `isinstance` UnsupportedContentType
+    assert running(html, env => runClientM(client(plain)(), env)).x `isinstance` FailureResponse
+    manager = unIO(newManager(defaultManagerSettings))
+    nowhere = mkClientEnv(manager, BaseUrl(Http(), "127.0.0.1", 1))
+    assert unIO(runClientM(asText(), nowhere)).x `isinstance` Client.ConnectionError
+    unknown: T.Any = client(api)[1]
+    assert type(raised(() => unknown())) is TypeError
+
+
+type Flags = (bool; T.List[int])
+
+
+def test_client_parts() -> None:
+    parts = (
+        "echo" / CaptureAll("xs", str) / QueryString() / Get([PlainText], str)
+        | "flags" / QueryFlag("on") / QueryParams("x", int) / Get([JSON], Flags)
+        | "auth" / BasicAuth("r", bytes) / Get([OctetStream], bytes)
+        | "token" / AuthProtect("t", str) / Get([PlainText], str)
+        | "counted" / Get([JSON], WithHeaders([Header("X-Total", int), Header("X-Next", str)], int))
+        | "raw" / Raw()
+        | "either" / Capture("n", int) / UVerb(GET(), [JSON], {200: int, 404: str})
+    )
+    app = serveWithContext(parts, [
+        BasicAuthCheck(login => IO.__pure__(Authorized(login.basicAuthPassword))),
+        AuthHandler(req => handling(dict(req.requestHeaders)[mk(b"token")].decode()))
+    ], (
+        (xs, query) => handling(f"{list(xs)} {query}"),
+        (on, xs) => handling((on, list(xs))),
+        handling,
+        handling,
+        () => handling(addHeader(5, noHeader(1))),
+        (req, respond) => respond(responseLBS(status200, [], req.requestMethod)),
+        n => handling(WithStatus(200, n) if n else WithStatus(404, "none"))
+    ))
+    echo, flags, auth, token, counted, raw, either_ = client(parts)
+
+    @do
+    async def session() -> ClientM[T.Any]:
+        echoed = await echo(["a b", "c/d", "é"], [(b"k", Just(b"&=")), (b"z", nothing)])
+        flagged = await flags(True, [1, 2])
+        password = await auth(BasicAuthData(b"me", b"p:w"))
+        named = await token(mkAuthenticatedRequest("tok", (t, req) => Client.addHeader("token", t, req)))
+        total = await counted()
+        method = await raw(b"PATCH")
+        good = await either_(3)
+        bad = await either_(0)
+        return return_((
+            echoed, flagged, password, named, total.getResponse, total.getHeadersHList, method.responseBody, good, bad
+        ))
+
+    assert running(app, env => runClientM(session(), env)) == Right((
+        "['a b', 'c/d', 'é'] [(b'k', Just(x=b'&=')), (b'z', Nothing())]", (True, [1, 2]), b"p:w", "tok",
+        1, (HeaderValue(5), MissingHeader()), b"PATCH", WithStatus(200, 3), WithStatus(404, "none")
+    ))
+
+
+@pytest.mark.parametrize("framing", [NewlineFraming, NetstringFraming])
+def test_streams(framing: T.Any) -> None:
+    streams = (
+        "numbers" / Capture("n", int) / StreamGet(framing, JSON, int)
+        | "sum" / StreamBody(framing, JSON, int) / Post([JSON], int)
+    )
+
+    @do
+    async def total(xs: Source[int]) -> Handler[int]:
+        got = await liftIO(runConduitRes(fuse(xs, sinkList)))
+        return return_(sum(got))
+
+    app = serve(streams, (n => handling(yieldMany(range(n))), total))
+    numbers, add = client(streams)
+
+    @do
+    async def session() -> ClientM[(int[]; int)]:
+        source = await numbers(1000)
+        got = await liftIO(runConduitRes(fuse(source, sinkList)))
+        summed = await add(yieldMany(range(100)))
+        return return_((got, summed))
+
+    assert running(app, env => runClientM(session(), env)) == Right((list(range(1000)), 4950))
+    failed = running(serve(EmptyAPI(), emptyServer), env => runClientM(numbers(1), env))
+    assert failed.x `isinstance` FailureResponse
+
+
+def test_client_cookies_and_middleware() -> None:
+    setting = "set" / Get([JSON], WithHeaders([Header("Set-Cookie", str)], int)) | "get" / Header("Cookie", str) / Get(
+        [PlainText], str
+    )
+    app = serve(setting, (() => handling(addHeader("a=1; Path=/", 1)), cookie => handling(fromMaybe("none", cookie))))
+    set_, get_ = client(setting)
+
+    @do
+    async def session() -> ClientM[(str; str)]:
+        before = await get_(nothing)
+        await set_()
+        after = await get_(nothing)
+        return return_((before, after))
+
+    jar = unIO(newTVarIO(createCookieJar([])))
+    seen = unIO(newIORef([]))
+
+    def logged(app: Client.ClientApplication) -> Client.ClientApplication =
+        req => liftIO(modifyIORef(seen, paths => [*paths, req.requestPath])) `bind` (_ => app(req))
+
+    assert running(app, env => runClientM(
+        session(), env._replace(cookieJar=Just(jar), middleware=logged)
+    )) == Right(("none", "a=1"))
+    assert unIO(readIORef(seen)) == [b"/get", b"/set", b"/get"]
+    assert len(destroyCookieJar(unIO(readTVarIO(jar)))) == 1
+
+
+def test_named_client() -> None:
+    found_ = running(serve(named, handlers), env => runClientM(client(named).one(2), env))
+    assert found_ == Right(grace)
+    inIO = running(app, env => hoistClient(api, m => runClientM(m, env), client(api))[1](1))
+    assert inIO == Right(ada)
+
+
+def test_base_urls() -> None:
+    urls = ["a.com", "http://a.com:8080/v1/", "https://a.com", "https://a.com:80"]
+    parsed = [fromJust(asTypeOf(parseBaseUrl(url), nothing)) for url in urls]
+    assert parsed == [
+        BaseUrl(Http(), "a.com", 80), BaseUrl(Http(), "a.com", 8080, "/v1"), BaseUrl(Https(), "a.com", 443),
+        BaseUrl(Https(), "a.com", 80)
+    ]
+    assert [showBaseUrl(url) for url in parsed] == [
+        "http://a.com", "http://a.com:8080/v1", "https://a.com", "https://a.com:80"
+    ]
+    assert asTypeOf(parseBaseUrl("http://a.com/?x=1"), nothing) == nothing
+
+
+data Page(size: int) from Combinator[T.Tuple[int], T.Tuple[int]]:
+    """A combinator of our own: ?page=3, as how many things to skip."""
+    linkArgs = 1
+
+    def __checks__(self, _: T.Any) -> T.List[Check] = [
+        Check(ParamStage, asked => IO.__pure__(self.skipped(asked.request)))
+    ]
+
+    def skipped(self, req: Request) -> RouteResult[int]:
+        given = dict(req.queryString).get(b"page", Just(b"1"))
+        return (
+            Matched((int(given.x) - 1) * self.size) if given `isinstance` Just and given.x.isdigit() else Fail(err400)
+        )
+
+    def __addToRequest__(self, req: Client.Request, page: int) -> Client.Request =
+        Client.appendToQueryString("page", Just(str(page)), req)
+
+    def __addToLink__(self, link: Link, page: int) -> Link =
+        link._replace(linkQueryParams=(*link.linkQueryParams, SingleParam("page", str(page))))
+
+
+def test_own_combinator() -> None:
+    paged = "items" / Page(10) / Get([JSON], int)
+    app = serve(paged, handling)
+    assert [said(app, path) for path in ("/items", "/items?page=3")] == [(200, b"0"), (200, b"20")]
+    assert said(app, "/items?page=x")[0] == 400
+    assert running(app, env => runClientM(client(paged)(5), env)) == Right(40)
+    assert toUrlPiece(safeLink(paged, paged)(5)) == "items?page=5"

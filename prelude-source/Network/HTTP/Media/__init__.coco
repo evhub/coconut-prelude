@@ -1,0 +1,284 @@
+"""
+Network.HTTP.Media (the http-media package): what to send, from an Accept
+header and what there is, and how to read what was sent, from its Content-Type.
+
+    kinds = [mediaType("text/html"), mediaType("application/json")]
+    matchAccept(kinds, b"text/*;q=0.5, application/json") == Just(kinds[1])
+    mapAcceptMedia([(kinds[0], html), (kinds[1], json)], accept)
+
+It does the same for Charsets, Encodings, and Languages. The ones that there
+are come first in order of preference, for when the header likes several as
+much, and what there is in each list says which type to read the header as (a
+list with nothing in it matches nothing).
+"""
+
+import re as _re
+
+from functools import reduce as _reduce
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind, \fmap
+from prelude.base.foldable import traverse
+from prelude.base.types import Just, Maybe, Nothing, maybe, nothing
+from prelude.Data.Maybe import listToMaybe
+from prelude.Network.HTTP.Media.Accept import (
+    Accept,
+    hasExtensionParameters,
+    matches,
+    moreSpecificThan,
+    parseAccept,
+)  # NOQA (re-exported)
+from prelude.Network.HTTP.Media.Charset import Charset, charset  # NOQA (re-exported)
+from prelude.Network.HTTP.Media.Encoding import Encoding, encoding  # NOQA (re-exported)
+from prelude.Network.HTTP.Media.Language import Language, language, toParts  # NOQA (re-exported)
+from prelude.Network.HTTP.Media.MediaType import (
+    MediaType,
+    Parameters,
+    addParameter,
+    getParameter,
+    hasParameter,
+    mediaType,
+    mkMediaType,
+)  # NOQA (re-exported)
+from prelude.Network.HTTP.Media.RenderHeader import RenderHeader, renderHeader  # NOQA (re-exported)
+from prelude.Network.HTTP.Types.Header import _to_bytes
+
+# Qualities:
+
+
+data Quality[A](qualityData: A, qualityValue: int):
+    """
+    data Quality a = Quality {qualityData :: a, qualityValue :: Word16}
+    -- how much something is wanted, in thousandths
+    """
+
+    def __show__(self) -> str = self.__renderHeader__().decode("latin-1")
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __renderHeader__(self) -> bytes = renderHeader(self.qualityData) + b";q=" + _show_quality(self.qualityValue)
+
+
+case def _show_quality:
+    type(q: int) -> bytes
+    case(1000) = b"1"
+    case(0) = b"0"
+    case(q) = (b"0.%03d" % q).rstrip(b"0")
+
+
+_quality_value = _re.compile(rb"1(\.0{0,3})?|0(\.[0-9]{0,3})?")
+
+
+def _read_quality(s: bytes) -> Maybe[int] =
+    Just(round(1000 * float(s))) if _quality_value.fullmatch(s) else nothing
+
+
+def quality[A](x: A, q: bytes | str) -> Quality[A]:
+    """
+    quality :: a -> ByteString -> Quality a
+    -- quality(mediaType("text/html"), "0.5"), or a ValueError if it isn't one
+    """
+    match _read_quality(_to_bytes(q)):
+        case Just(value):
+            return Quality(x, value)
+        case Nothing():
+            raise ValueError(f"Invalid quality value {q}")
+
+
+def qualityOrder(q: Quality[T.Any]) -> int =
+    """
+    qualityOrder :: Quality a -> QualityOrder
+    -- to compare how much two things are wanted, whatever they are
+    """
+    q.qualityValue
+
+
+def isAcceptable(q: Quality[T.Any]) -> bool =
+    """
+    isAcceptable :: Quality a -> Bool
+    -- whether it isn't ;q=0, for never
+    """
+    q.qualityValue != 0
+
+
+def maxQuality[A](x: A) -> Quality[A] =
+    """
+    maxQuality :: a -> Quality a
+    """
+    Quality(x, 1000)
+
+
+def minQuality[A](x: A) -> Quality[A] =
+    """
+    minQuality :: a -> Quality a
+    """
+    Quality(x, 0)
+
+
+case def _most_specific:
+    """What's said of the more specific one, and if neither is, both."""
+    type(x: Quality[T.Any], y: Quality[T.Any]) -> Quality[T.Any]
+    case(x, y if x.qualityData `moreSpecificThan` y.qualityData) = x
+    case(x, y if y.qualityData `moreSpecificThan` x.qualityData) = y
+    case(x, y) = Quality(x.qualityData, x.qualityValue * y.qualityValue // 1000)
+
+
+# Parsing:
+
+
+case def _split_quality:
+    """An item of a header, without its quality, and that (which can have more parameters after it, for some)."""
+    type(s: bytes, extensions: bool) -> (bytes; Maybe[bytes])
+    case(s, _ if b";" not in s) = (s, nothing)
+    case(s, extensions) =
+        before, _, last = s.rpartition(b";")
+        item, param = before.strip(b" \t"), last.strip(b" \t")
+        further = _split_quality(item, True) if extensions else (item, nothing)
+        (
+            (item, Just(param[2:])) if param.startswith(b"q=")
+            else further if further[1] != nothing or not extensions
+            else (s, nothing)
+        )
+
+
+def _parse_item[A](tp: T.Type[A], s: bytes) -> Maybe[Quality[A]] =
+    maybe(Just(1000), _read_quality, q) `bind` (value => \fmap(x => Quality(x, value), parseAccept(tp, item))) where:
+        item, q = _split_quality(s, hasExtensionParameters(tp))
+
+
+def parseQuality[A](tp: T.Type[A], s: bytes | str) -> Maybe[Quality[A][]] =
+    """
+    parseQuality :: Accept a => ByteString -> Maybe [Quality a]
+    -- parseQuality(MediaType, b"text/html, text/*;q=0.5")
+    """
+    asTypeOf(traverse(_parse_item$(tp), items or [b""]), nothing) where:
+        items = [item.strip(b" \t") for item in _to_bytes(s).split(b",") if item.strip(b" \t")]
+
+
+# Matching:
+
+
+def _quality_of(option: T.Any, accepted: Quality[T.Any][]) -> Quality[T.Any]? =
+    """What a header says of something there is, if it says anything."""
+    _reduce(_most_specific, fits) if fits else None where:
+        fits = [q for q in reversed(accepted) if option `matches` q.qualityData]
+
+
+def mapQuality[A, B](options: (A; B)[], accepted: Quality[A][]) -> Maybe[B] =
+    """
+    mapQuality :: Accept a => [(a, b)] -> [Quality a] -> Maybe b
+    """
+    Just(best[1]) if found and isAcceptable(best[0]) else nothing where:
+        found = [
+            (q, result) for q, result in [(_quality_of(x, accepted), result) for x, result in options] if q is not None
+        ]
+        best = max(found, key=(.[0].qualityValue), default=(Quality(None, 0), T.cast(T.Any, None)))
+
+
+def matchQuality[A](options: A[], accepted: Quality[A][]) -> Maybe[A] =
+    """
+    matchQuality :: Accept a => [a] -> [Quality a] -> Maybe a
+    -- the one that's wanted the most, and the first if there are several
+    """
+    mapQuality([(x, x) for x in options], accepted)
+
+
+def mapAccept[A, B](options: (A; B)[], accept: bytes | str) -> Maybe[B] =
+    """
+    mapAccept :: Accept a => [(a, b)] -> ByteString -> Maybe b
+    """
+    parseQuality(type(options[0][0]), accept) `bind` mapQuality$(options) if options else nothing
+
+
+def matchAccept[A](options: A[], accept: bytes | str) -> Maybe[A] =
+    """
+    matchAccept :: Accept a => [a] -> ByteString -> Maybe a
+    -- which of these to send, for an Accept header
+    """
+    mapAccept([(x, x) for x in options], accept)
+
+
+def mapContent[A, B](options: (A; B)[], content: bytes | str) -> Maybe[B] =
+    """
+    mapContent :: Accept a => [(a, b)] -> ByteString -> Maybe b
+    """
+    maybe(
+        nothing,
+        sent => listToMaybe([result for x, result in options if sent `matches` x]),
+        parseAccept(type(options[0][0]), _to_bytes(content))
+    ) if options else nothing
+
+
+def matchContent[A](options: A[], content: bytes | str) -> Maybe[A] =
+    """
+    matchContent :: Accept a => [a] -> ByteString -> Maybe a
+    -- which of these something is, from its Content-Type
+    """
+    mapContent([(x, x) for x in options], content)
+
+
+#: mapAcceptMedia :: [(MediaType, b)] -> ByteString -> Maybe b
+mapAcceptMedia = mapAccept
+#: mapAcceptCharset :: [(Charset, b)] -> ByteString -> Maybe b
+mapAcceptCharset = mapAccept
+#: mapAcceptEncoding :: [(Encoding, b)] -> ByteString -> Maybe b
+mapAcceptEncoding = mapAccept
+#: mapAcceptLanguage :: [(Language, b)] -> ByteString -> Maybe b
+mapAcceptLanguage = mapAccept
+#: mapAcceptBytes :: [(ByteString, b)] -> ByteString -> Maybe b
+mapAcceptBytes = mapAccept
+#: mapContentMedia :: [(MediaType, b)] -> ByteString -> Maybe b
+mapContentMedia = mapContent
+#: mapContentCharset :: [(Charset, b)] -> ByteString -> Maybe b
+mapContentCharset = mapContent
+#: mapContentEncoding :: [(Encoding, b)] -> ByteString -> Maybe b
+mapContentEncoding = mapContent
+#: mapContentLanguage :: [(Language, b)] -> ByteString -> Maybe b
+mapContentLanguage = mapContent
+
+
+__all__ = [
+    "Accept",
+    "hasExtensionParameters",
+    "matches",
+    "moreSpecificThan",
+    "parseAccept",
+    "Charset",
+    "charset",
+    "Encoding",
+    "encoding",
+    "Language",
+    "language",
+    "toParts",
+    "MediaType",
+    "Parameters",
+    "addParameter",
+    "getParameter",
+    "hasParameter",
+    "mediaType",
+    "mkMediaType",
+    "RenderHeader",
+    "renderHeader",
+    "Quality",
+    "quality",
+    "qualityOrder",
+    "isAcceptable",
+    "maxQuality",
+    "minQuality",
+    "parseQuality",
+    "mapQuality",
+    "matchQuality",
+    "mapAccept",
+    "matchAccept",
+    "mapContent",
+    "matchContent",
+    "mapAcceptMedia",
+    "mapAcceptCharset",
+    "mapAcceptEncoding",
+    "mapAcceptLanguage",
+    "mapAcceptBytes",
+    "mapContentMedia",
+    "mapContentCharset",
+    "mapContentEncoding",
+    "mapContentLanguage",
+]

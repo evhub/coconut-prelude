@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, and a link shortener, which is a web application with a database.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, and a link shortener, which is a web application with a database.
 
 ## Modules
 
@@ -252,6 +252,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.Mustache` (`.Types`, `.Compile`, `.Render`, `.Parser`) | Templates in the mustache language (the mustache package): `substitute(mustache("Hello {{name}}!"), user)`, sections, partials, and functions in the data |
 | `prelude.Web.Scotty` (`.Cookie`, `.Session`) | Web applications (the scotty package): `get("/hello/:name", ...)`, parameters parsed as the type they're given (`pathParam("id", int)`, `jsonData(User)`), forms, uploads, cookies, sessions, `middleware`, and `scotty(3000, routes)` to serve them |
 | `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
+| `prelude.Servant` (`.API`, `.Server`, `.Links`), `prelude.Servant.Client` | Web APIs whose server, client, and links all come from one description (the servant packages): `"users" / Capture("id", int) / Get([JSON], User) \| "users" / ReqBody([JSON], User) / PostCreated([JSON], User)`. A type checker knows from it what the handlers in `serve(api, handlers)` have to be, and what the functions in `client(api)` are |
+| `prelude.Network.HTTP.Media` | Media types, languages, and encodings, and choosing what an `Accept` header wants the most (the http-media package) |
 | `prelude.Network.HTTP.Client` (`.TLS`, `.MultipartFormData`), `prelude.Network.HTTP.Simple`, `prelude.Network.HTTP.Conduit` | Making requests (the http-client and http-conduit packages): `httpJSON(User, "https://...")`, connections that are used again, redirects, cookies, proxies, timeouts, and bodies that are streamed either way |
 | `prelude.Network.HTTP.Types`, `prelude.Web.Cookie`, `prelude.Network.Mime`, `prelude.Data.Vault.Lazy` | What those share (the http-types, cookie, mime-types, and vault packages): statuses, methods, headers, query strings, `Set-Cookie`, files' types, and typed keys |
 | `prelude.Web.HttpApiData`, `prelude.Web.FormUrlEncoded` | Values as pieces of URLs, headers, and forms (the http-api-data package): `parseQueryParam(int, "12")`, and data types as forms, `urlDecodeAsForm(User, b"name=Ann&age=3")` |
@@ -399,6 +401,12 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.29.0
+
+- New: `Servant` (the **servant**, **servant-server**, **servant-client**, and **servant-client-core** packages): an API is a value, `/` is Haskell's `:>`, and `|` is its `:<|>`. It has the type of its server and its client, so pyright reports a handler with the wrong arguments, one that's missing, or one that results in something else, and knows the type of each function of a client. There are captures, query parameters, headers, bodies, content types, streams (as conduits), several results by status (`UVerb`), basic and other authentication, contexts, routes as attributes of a class (`NamedRoutes`), `hoistServer`, `layout`, links, and combinators of your own. The router and the order that errors are looked for in are the same as in Haskell.
+- New: `Network.HTTP.Media` (the **http-media** package).
+- New example: `prelude.examples.todo`, a web service and its command line.
 
 ## Changes in 0.28.0
 

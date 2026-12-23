@@ -1,0 +1,197 @@
+"""
+Servant.API.ContentTypes: how to turn values into bytes, and back.
+
+A content type is a class, whose static methods say what it's called and what
+can be written and read in it. To make another, define the ones it needs:
+
+    class HTML(Accept):
+        @staticmethod
+        def contentTypes() -> MediaType[] = [mediaType("text/html; charset=utf-8")]
+
+        @staticmethod
+        def mimeRender(x) = renderBS(toHtml(x))
+
+    home = Get([HTML], Html)
+
+An API's list of them is in order of preference, for when whoever is asking
+doesn't mind. NoContent is for when there's nothing to say.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Either, Just, Left, Maybe, Right
+from prelude.Data.Aeson import eitherDecode, encode
+from prelude.Network.HTTP.Media import MediaType, mapAcceptMedia, mapContentMedia, matchAccept, mediaType, renderHeader
+from prelude.Web.FormUrlEncoded import urlDecodeAsForm, urlEncodeAsForm
+
+
+class Accept:
+    """
+    class Accept ctype where
+        contentTypes :: Proxy ctype -> NonEmpty MediaType
+    class Accept ctype => MimeRender ctype a where
+        mimeRender :: Proxy ctype -> a -> ByteString
+    class Accept ctype => MimeUnrender ctype a where
+        mimeUnrender :: Proxy ctype -> ByteString -> Either String a
+    -- the first of the contentTypes is what it's sent as, and any of them will
+    --  do to ask for it. mimeUnrender's first argument is the type to read.
+    """
+
+    @staticmethod
+    def contentTypes() -> MediaType[]: ...
+
+    @staticmethod
+    def mimeRender(x: T.Any) -> bytes:
+        raise TypeError(f"no way to write a {type(x).__name__} in this content type")
+
+    @staticmethod
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any]:
+        raise TypeError(f"no way to read a {tp} in this content type")
+
+
+class JSON(Accept):
+    """
+    data JSON
+    -- application/json, by way of Data.Aeson
+    """
+
+    @staticmethod
+    def contentTypes() -> MediaType[] = [mediaType("application/json;charset=utf-8"), mediaType("application/json")]
+
+    @staticmethod
+    def mimeRender(x: T.Any) -> bytes = encode(x)
+
+    @staticmethod
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any] = eitherDecode(tp, body)
+
+
+class PlainText(Accept):
+    """
+    data PlainText
+    -- text/plain, for strs
+    """
+
+    @staticmethod
+    def contentTypes() -> MediaType[] = [mediaType("text/plain;charset=utf-8")]
+
+    @staticmethod
+    def mimeRender(x: str) -> bytes = x.encode()
+
+    @staticmethod
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any] = _decode(body)
+
+
+def _decode(body: bytes) -> Either[str, str]:
+    match safe_call(body.decode):
+        case Expected(result=text):
+            return Right(text)
+        case failed:
+            return Left(str(failed.error))
+
+
+class FormUrlEncoded(Accept):
+    """
+    data FormUrlEncoded
+    -- application/x-www-form-urlencoded, by way of Web.FormUrlEncoded
+    """
+
+    @staticmethod
+    def contentTypes() -> MediaType[] = [mediaType("application/x-www-form-urlencoded")]
+
+    @staticmethod
+    def mimeRender(x: T.Any) -> bytes = urlEncodeAsForm(x)
+
+    @staticmethod
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any] = urlDecodeAsForm(tp, body)
+
+
+class OctetStream(Accept):
+    """
+    data OctetStream
+    -- application/octet-stream, for bytes
+    """
+
+    @staticmethod
+    def contentTypes() -> MediaType[] = [mediaType("application/octet-stream")]
+
+    @staticmethod
+    def mimeRender(x: bytes) -> bytes = x
+
+    @staticmethod
+    def mimeUnrender(tp: T.Any, body: bytes) -> Either[str, T.Any] = Right(body)
+
+
+type ContentTypes = T.Type[Accept][]
+
+
+data NoContent():
+    """
+    data NoContent = NoContent
+    """
+
+
+def contentType(ctype: T.Type[Accept]) -> MediaType =
+    """
+    contentType :: Accept ctype => Proxy ctype -> MediaType
+    """
+    ctype.contentTypes()[0]
+
+
+def allMime(ctypes: ContentTypes) -> MediaType[] =
+    """
+    allMime :: AllMime list => Proxy list -> [MediaType]
+    """
+    [media for ctype in ctypes for media in ctype.contentTypes()]
+
+
+def canHandleAcceptH(ctypes: ContentTypes, accept: bytes) -> bool =
+    """
+    canHandleAcceptH :: AllMime list => Proxy list -> AcceptHeader -> Bool
+    """
+    matchAccept(allMime(ctypes), accept) `isinstance` Just
+
+
+def handleAcceptH(ctypes: ContentTypes, accept: bytes, x: T.Any) -> Maybe[(bytes; bytes)] =
+    """
+    handleAcceptH :: AllCTRender list a => Proxy list -> AcceptHeader -> a -> Maybe (ByteString, ByteString)
+    -- the content type that's wanted the most, and the value in it
+    """
+    \fmap(
+        (def ((media, ctype)) => (renderHeader(media), b"" if x `isinstance` NoContent else ctype.mimeRender(x))),
+        mapAcceptMedia([(media, (media, ctype)) for ctype in ctypes for media in ctype.contentTypes()], accept)
+    )
+
+
+def canHandleCTypeH(ctypes: ContentTypes, tp: T.Any, content_type: bytes) -> Maybe[bytes -> Either[str, T.Any]] =
+    """
+    canHandleCTypeH :: AllCTUnrender list a => Proxy list -> ByteString -> Maybe (ByteString -> Either String a)
+    -- what reads a body that has this Content-Type
+    """
+    mapContentMedia(
+        [(media, ctype.mimeUnrender$(tp)) for ctype in ctypes for media in ctype.contentTypes()], content_type
+    )
+
+
+def handleCTypeH(ctypes: ContentTypes, tp: T.Any, content_type: bytes, body: bytes) -> Maybe[Either[str, T.Any]] =
+    """
+    handleCTypeH :: AllCTUnrender list a => Proxy list -> ByteString -> ByteString -> Maybe (Either String a)
+    """
+    \fmap(parse => parse(body), canHandleCTypeH(ctypes, tp, content_type))
+
+
+__all__ = [
+    "Accept",
+    "JSON",
+    "PlainText",
+    "FormUrlEncoded",
+    "OctetStream",
+    "NoContent",
+    "contentType",
+    "allMime",
+    "canHandleAcceptH",
+    "handleAcceptH",
+    "canHandleCTypeH",
+    "handleCTypeH",
+    "ContentTypes",
+]

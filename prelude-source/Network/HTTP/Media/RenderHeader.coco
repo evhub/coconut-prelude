@@ -1,0 +1,39 @@
+"""
+Network.HTTP.Media.RenderHeader: what can be put in a header.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+
+
+class RenderHeader(T.Protocol):
+    """
+    class RenderHeader h where
+        renderHeader :: h -> ByteString
+    -- defined with a __renderHeader__ method
+    """
+
+    def __renderHeader__(self) -> bytes: ...
+
+
+case def renderHeader:
+    """
+    renderHeader :: RenderHeader h => h -> ByteString
+    -- several values are separated by commas
+    """
+    type(x: T.Any) -> bytes
+    case(x if x `defines` "__renderHeader__") = method(x, "__renderHeader__")()
+    case(x `isinstance` bytes) = x
+    case(xs `isinstance` (list, tuple)) = (
+        xs
+        |> map$(renderHeader)
+        |> b",".join
+    )
+    case(x) = noInstance("RenderHeader", x)
+
+
+__all__ = [
+    "RenderHeader",
+    "renderHeader",
+]

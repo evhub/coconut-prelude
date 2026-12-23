@@ -1,0 +1,141 @@
+"""
+A to-do list: a web service whose server, client, and links all come from one
+description of its API (Servant), with a command line for both ends of it.
+
+    python -m prelude.examples.todo serve 3000
+    python -m prelude.examples.todo add "Write a server" 3000
+    python -m prelude.examples.todo done 1 3000
+    python -m prelude.examples.todo list 3000
+"""
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude.base.classes import liftIO
+from prelude.Control.Concurrent.STM import STM, TVar, atomically, newTVarIO, readTVar, readTVarIO, writeTVar
+from prelude.Network.HTTP.Client import defaultManagerSettings, newManager
+from prelude.Network.Wai import Application
+from prelude.Network.Wai.Handler.Warp import run
+from prelude.Servant import (
+    JSON,
+    Capture,
+    DeleteNoContent,
+    Get,
+    Handler,
+    Headers,
+    NoContent,
+    PostCreated,
+    QueryFlag,
+    ReqBody,
+    Header,
+    WithHeaders,
+    addHeader,
+    err404,
+    safeLink,
+    serve,
+    throwError,
+)
+from prelude.Servant.Client import BaseUrl, ClientM, Http, client, mkClientEnv, runClientM
+from prelude.System.Environment import getArgs
+from prelude.Web.HttpApiData import toUrlPiece
+
+
+data Item(id: int, what: str, done: bool = False)
+
+
+type Items = Item[]
+
+#: GET /items lists what's left to do, and with ?all, what's done as well
+listItems = "items" / QueryFlag("all") / Get([JSON], Items)
+#: POST /items adds something, and says where it is
+addItem = "items" / ReqBody([JSON], str) / PostCreated([JSON], WithHeaders([Header("Location", str)], Item))
+getItem = "items" / Capture("id", int) / Get([JSON], Item)
+#: DELETE /items/3 marks it as done
+finishItem = "items" / Capture("id", int) / DeleteNoContent
+
+api = listItems | addItem | getItem | finishItem
+
+
+# The server, whose handlers have to have the types that the API gives them:
+
+
+type Store = TVar[frozendict[int, Item]]
+
+
+def change[A](store: Store, func: frozendict[int, Item] -> (A; frozendict[int, Item])) -> STM[A] =
+    readTVar(store) `bind` (items => (
+        (def ((result, after)) => writeTVar(store, after) `seqM` STM.__pure__(result))(func(items))
+    ))
+
+
+def app(store: Store) -> Application =
+    serve(api, (every, add, one, finish)) where:
+        def every(finished: bool) -> Handler[Items] =
+            liftIO(readTVarIO(store)).__fmap__(items => [item for item in items.values() if finished or not item.done])
+
+        def _with(items: frozendict[int, Item], what: str) -> (Item; frozendict[int, Item]) =
+            (new, items | {new.id: new}) where:
+                new = Item(len(items) + 1, what)
+
+        @do
+        async def add(what: str) -> Handler[Headers[Item]]:
+            new = await liftIO(atomically(change(store, _with$(?, what))))
+            return return_(addHeader("/" + toUrlPiece(safeLink(api, getItem)(new.id)), new))
+
+        @do
+        async def one(uid: int) -> Handler[Item]:
+            items = await liftIO(readTVarIO(store))
+            return return_(items[uid]) if uid in items else throwError(err404)
+
+        @do
+        async def finish(uid: int) -> Handler[NoContent]:
+            item = await one(uid)
+            await liftIO(atomically(change(store, items => ((), items | {uid: item._replace(done=True)}))))
+            return return_(NoContent())
+
+
+newStore: IO[Store] = newTVarIO(frozendict())
+
+
+# The client, whose functions come from the API too:
+
+
+askItems, askAdd, _, askFinish = client(api)
+
+
+def shown(item: Item) -> str = f"{item.id}. [{'x' if item.done else ' '}] {item.what}"
+
+
+usage = "Usage: todo (serve | list [all] | add WHAT | done NUMBER) PORT"
+
+
+case def command:
+    """What a command does to a service that's running, and what there is to say about it."""
+    type(args: str[]) -> ClientM[str]
+    case(["list"]) = askItems(False).__fmap__(map$(shown) ..> "\n".join)
+    case(["list", "all"]) = askItems(True).__fmap__(map$(shown) ..> "\n".join)
+    case(["add", what]) = askAdd(what).__fmap__(added => shown(added.getResponse))
+    case(["done", number]) = askFinish(int(number)).__fmap__(const("Done"))
+    case(_) = return_(usage)
+
+
+@do
+async def ask(args: str[], port: int) -> IO[str]:
+    manager = await newManager(defaultManagerSettings)
+    result = await runClientM(command(args), mkClientEnv(manager, BaseUrl(Http(), "localhost", port)))
+    return return_(either(err => f"That didn't work: {err}", ident, result))
+
+
+@do
+async def main() -> IO[Unit]:
+    match await getArgs:
+        case ["serve", port]:
+            store = await newStore
+            return run(int(port), app(store))
+        case [*args, port]:
+            answer = await ask(args, int(port))
+            return putStrLn(answer)
+        case _:
+            return putStrLn(usage)
+
+
+if __name__ == "__main__":
+    unIO(main())

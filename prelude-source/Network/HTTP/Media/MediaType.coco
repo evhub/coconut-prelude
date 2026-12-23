@@ -1,0 +1,134 @@
+"""
+Network.HTTP.Media.MediaType: media types, such as text/html; charset=utf-8.
+
+    html = mediaType("text/html; charset=utf-8")
+    html.mainType == mk(b"text")
+    html `getParameter` b"charset" == Just(mk(b"utf-8"))
+
+Haskell's operators are functions here: (//) is mkMediaType, (/:) is
+addParameter, (/?) is hasParameter, and (/.) is getParameter.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Network.HTTP.Types.Header import _to_bytes
+
+#: type Parameters = Map (CI ByteString) (CI ByteString)
+type Parameters = T.Mapping[CI[bytes], CI[bytes]]
+
+_allowed = frozenset(b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!#$&.+-^_")
+_star = mk(b"*")
+
+
+data MediaType(mainType: CI[bytes], subType: CI[bytes], parameters: Parameters = frozendict()):
+    """
+    data MediaType = MediaType {mainType :: CI ByteString, subType :: CI ByteString, parameters :: Parameters}
+    """
+
+    def __show__(self) -> str = self.__renderHeader__().decode("latin-1")
+
+    def __repr__(self) -> str = self.__show__()
+
+    def __renderHeader__(self) -> bytes =
+        self.mainType.original + b"/" + self.subType.original + b"".join(
+            b";" + key.original + b"=" + value.original for key, value in self.parameters.items()
+        )
+
+    @staticmethod
+    def __fromString__(s: str) -> MediaType = mediaType(s)
+
+    @staticmethod
+    def __hasExtensionParameters__() -> bool = True
+
+    @staticmethod
+    def __parseAccept__(s: bytes) -> Maybe[MediaType]:
+        whole, *params = [part.strip(b" \t") for part in s.split(b";")]
+        main, _, sub = whole.partition(b"/")
+        pairs = [param.partition(b"=") for param in params]
+        if not main or not sub or (main == b"*" and sub != b"*") or not all(eq for _, eq, _ in pairs):
+            return nothing
+        return Just(MediaType(mk(main), mk(sub), frozendict((mk(key), mk(value)) for key, _, value in pairs)))
+
+    def __matches__(self, other: MediaType, /) -> bool =
+        params and (
+            other.mainType == _star
+            or (other.mainType == self.mainType and (other.subType == _star or other.subType == self.subType))
+        ) where:
+            params = not other.parameters or self.parameters == other.parameters
+
+    def __moreSpecificThan__(self, other: MediaType, /) -> bool =
+        self.__matches__(other) and (
+            (self.mainType == _star and any_other and params)
+            or (self.subType == _star and (any_other or (sub_other and params)))
+            or any_other
+            or sub_other
+            or params
+        ) where:
+            any_other = other.mainType == _star
+            sub_other = other.subType == _star
+            params = bool(self.parameters) and not other.parameters
+
+
+def _valid(s: bytes | str) -> CI[bytes]:
+    part = _to_bytes(s)
+    if not part or not set(part) <= _allowed:
+        raise ValueError(f"Invalid token for a media type: {part!r}")
+    return mk(part)
+
+
+def mkMediaType(main: bytes | str, sub: bytes | str) -> MediaType =
+    """
+    (//) :: ByteString -> ByteString -> MediaType
+    -- mkMediaType("text", "html"), or a ValueError if they couldn't be a type
+    """
+    MediaType(_star, _star) if main in ("*", b"*") and sub in ("*", b"*") else MediaType(
+        _valid(main), _star if sub in ("*", b"*") else _valid(sub)
+    )
+
+
+def mediaType(s: str) -> MediaType:
+    """
+    fromString :: String -> MediaType
+    -- for a literal: mediaType("text/html; charset=utf-8"), or a ValueError
+    --  if it isn't one
+    """
+    match MediaType.__parseAccept__(s.encode()):
+        case Just(found):
+            return found
+        case Nothing():
+            raise ValueError(f"Invalid media type literal {s}")
+
+
+def addParameter(media: MediaType, key: bytes | str, value: bytes | str) -> MediaType =
+    """
+    (/:) :: MediaType -> (ByteString, ByteString) -> MediaType
+    """
+    media._replace(parameters=frozendict({**media.parameters, _valid(key): mk(_to_bytes(value))}))
+
+
+def hasParameter(media: MediaType, key: bytes | str) -> bool =
+    """
+    (/?) :: MediaType -> ByteString -> Bool
+    """
+    mk(_to_bytes(key)) in media.parameters
+
+
+def getParameter(media: MediaType, key: bytes | str) -> Maybe[CI[bytes]] =
+    """
+    (/.) :: MediaType -> ByteString -> Maybe (CI ByteString)
+    """
+    Just(media.parameters[name]) if name in media.parameters else nothing where:
+        name = mk(_to_bytes(key))
+
+
+__all__ = [
+    "addParameter",
+    "MediaType",
+    "mkMediaType",
+    "mediaType",
+    "hasParameter",
+    "getParameter",
+    "Parameters",
+]
