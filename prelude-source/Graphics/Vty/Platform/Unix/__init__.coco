@@ -1,0 +1,32 @@
+"""
+Graphics.Vty.Platform.Unix: terminals on Linux, macOS, and so on (the
+vty-unix package).
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.Graphics.Vty import Vty, mkVtyFromPair
+from prelude.Graphics.Vty.Config import VtyUserConfig
+from prelude.Graphics.Vty.Platform.Unix.Input import buildInput
+from prelude.Graphics.Vty.Platform.Unix.Output import buildOutput
+from prelude.Graphics.Vty.Platform.Unix.Settings import UnixSettings, defaultSettings
+
+
+@do
+async def mkVty(config: VtyUserConfig) -> IO[Vty]:
+    """mkVty :: VtyUserConfig -> IO Vty -- takes over the terminal, until shutdown"""
+    return mkVtyWithSettings(config, await defaultSettings)
+
+
+@do
+async def mkVtyWithSettings(config: VtyUserConfig, settings: UnixSettings) -> IO[Vty]:
+    """mkVtyWithSettings :: VtyUserConfig -> UnixSettings -> IO Vty"""
+    output = await buildOutput(config, settings)
+    # (what could go wrong with the output has by now)
+    return mkVtyFromPair(await buildInput(config, settings), output)
+
+
+__all__ = [
+    "mkVty",
+    "mkVtyWithSettings",
+]

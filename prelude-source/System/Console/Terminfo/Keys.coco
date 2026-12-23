@@ -1,0 +1,48 @@
+"""
+System.Console.Terminfo.Keys: what a terminal sends for each key.
+"""
+
+from prelude.System.Console.Terminfo.Base import Capability, tiGetOutput1
+
+#: keypadOn, keypadOff :: TermStr s => Capability s -- write keypadOn first, for the keys to be as they are here
+keypadOn: Capability[str] = tiGetOutput1("smkx")
+keypadOff: Capability[str] = tiGetOutput1("rmkx")
+
+#: keyUp, keyDown, keyLeft, keyRight :: Capability String
+keyUp: Capability[str] = tiGetOutput1("kcuu1")
+keyDown: Capability[str] = tiGetOutput1("kcud1")
+keyLeft: Capability[str] = tiGetOutput1("kcub1")
+keyRight: Capability[str] = tiGetOutput1("kcuf1")
+
+
+def functionKey(n: int) -> Capability[str] =
+    """functionKey :: Int -> Capability String"""
+    tiGetOutput1(f"kf{n}")
+
+
+#: keyBackspace, keyDeleteChar, keyHome, keyEnd, keyPageUp, keyPageDown, keyEnter :: Capability String
+keyBackspace: Capability[str] = tiGetOutput1("kbs")
+keyDeleteChar: Capability[str] = tiGetOutput1("kdch1")
+keyHome: Capability[str] = tiGetOutput1("khome")
+keyEnd: Capability[str] = tiGetOutput1("kend")
+keyPageUp: Capability[str] = tiGetOutput1("kpp")
+keyPageDown: Capability[str] = tiGetOutput1("knp")
+keyEnter: Capability[str] = tiGetOutput1("kent")
+
+
+__all__ = [
+    "keypadOn",
+    "keypadOff",
+    "keyUp",
+    "keyDown",
+    "keyLeft",
+    "keyRight",
+    "functionKey",
+    "keyBackspace",
+    "keyDeleteChar",
+    "keyHome",
+    "keyEnd",
+    "keyPageUp",
+    "keyPageDown",
+    "keyEnter",
+]

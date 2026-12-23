@@ -1,0 +1,156 @@
+"""
+Graphics.Vty.Image.Internal: what images are made of.
+"""
+
+from prelude.Graphics.Text.Width import safeWcwidth
+from prelude.Graphics.Vty.Attributes import Attr
+
+
+case def _skip_columns:
+    """How many characters are in the first columns, and does the last one cross into the next?"""
+    type(width: int, text: str, at: int) -> (int; bool)
+    case(_, text, at if at >= len(text)) = (at, False)
+    case(width, text, at):
+        w = safeWcwidth(text[at])
+        return (at, width != 0) if width < w else _skip_columns(width - w, text, at + 1)
+
+
+def clipText(text: str, left: int, width: int) -> str:
+    """
+    clipText :: Text -> Int -> Int -> Text
+    -- without the columns to the left, and only as wide as this; half of a
+    --  wide character is a "…"
+    """
+    if text.isascii() and text.isprintable():
+        return text[left : left + width]
+    start, half = _skip_columns(left, text, 0)
+    rest = "…" + text[start + 1 :] if half else text[start:]
+    end, cut = _skip_columns(width, rest, 0)
+    return rest[:end] + ("…" if cut else "")
+
+
+union Image:
+    """
+    data Image -- a rectangle of text, which can have holes
+    instance Monoid Image -- (<>) puts one above another, and (<|>) beside
+    """
+    data HorizText(attr: Attr, displayText: str, outputWidth: int, charWidth: int)
+    data HorizJoin(partLeft: Image, partRight: Image, outputWidth: int, outputHeight: int)
+    data VertJoin(partTop: Image, partBottom: Image, outputWidth: int, outputHeight: int)
+    data BGFill(outputWidth: int, outputHeight: int)
+    data Crop(croppedImage: Image, leftSkip: int, topSkip: int, outputWidth: int, outputHeight: int)
+    data EmptyImage()
+    with:
+        def __alt__(self, other: Image) -> Image = horizJoin(self, other)
+
+        def __mappend__(self, other: Image) -> Image = vertJoin(self, other)
+
+        def __add__(self, other: Image) -> Image = vertJoin(self, other)
+
+        @staticmethod
+        def __mempty__() -> Image = EmptyImage()
+
+
+case def imageWidth:
+    """imageWidth :: Image -> Int"""
+    type(image: Image) -> int
+    case(EmptyImage()) = 0
+    case(image) = image.outputWidth
+
+
+case def imageHeight:
+    """imageHeight :: Image -> Int"""
+    type(image: Image) -> int
+    case(EmptyImage()) = 0
+    case(HorizText(_, _, _, _)) = 1
+    case(image) = image.outputHeight
+
+
+case def horizJoin:
+    """
+    horizJoin :: Image -> Image -> Image
+    -- side by side; under the shorter of them is a hole
+    """
+    type(left: Image, right: Image) -> Image
+    case(EmptyImage(), right) = right
+    case(left, EmptyImage()) = left
+    case(HorizText(attr, t1, w1, c1), HorizText(==attr, t2, w2, c2)) = HorizText(attr, t1 + t2, w1 + w2, c1 + c2)
+    case(left, right):
+        height = max(imageHeight(left), imageHeight(right))
+        return HorizJoin(
+            _to_height(height, left), _to_height(height, right), imageWidth(left) + imageWidth(right), height
+        )
+
+
+case def vertJoin:
+    """
+    vertJoin :: Image -> Image -> Image
+    -- one above the other; to the right of the narrower of them is a hole
+    """
+    type(top: Image, bottom: Image) -> Image
+    case(EmptyImage(), bottom) = bottom
+    case(top, EmptyImage()) = top
+    case(top, bottom):
+        width = max(imageWidth(top), imageWidth(bottom))
+        return VertJoin(
+            _to_width(width, top), _to_width(width, bottom), width, imageHeight(top) + imageHeight(bottom)
+        )
+
+
+def _to_height(height: int, image: Image) -> Image =
+    image if missing <= 0 else VertJoin(image, BGFill(width, missing), width, height) where:
+        missing = height - imageHeight(image)
+        width = imageWidth(image)
+
+
+def _to_width(width: int, image: Image) -> Image =
+    image if missing <= 0 else HorizJoin(image, BGFill(missing, height), width, height) where:
+        missing = width - imageWidth(image)
+        height = imageHeight(image)
+
+
+case def rewriteAttrs:
+    """rewriteAttrs :: (Attr -> Attr) -> Image -> Image"""
+    type(func: Attr -> Attr, image: Image) -> Image
+    case(func, HorizText(attr, text, w, c)) = HorizText(func(attr), text, w, c)
+    case(func, HorizJoin(l, r, w, h)) = HorizJoin(rewriteAttrs(func, l), rewriteAttrs(func, r), w, h)
+    case(func, VertJoin(t, b, w, h)) = VertJoin(rewriteAttrs(func, t), rewriteAttrs(func, b), w, h)
+    case(func, Crop(inside, l, t, w, h)) = Crop(rewriteAttrs(func, inside), l, t, w, h)
+    case(_, image) = image
+
+
+def ppImageStructure(image: Image) -> str =
+    """ppImageStructure :: Image -> String -- how it was put together, for debugging"""
+    _structure(0, image)
+
+
+def _structure(depth: int, image: Image) -> str = "  " * depth + "\n".join([shown, *map(_structure$(depth + 1), parts)]) where:
+    shown, parts = _parts(image)
+
+
+case def _parts:
+    type(image: Image) -> (str; Image[])
+    case(HorizText(_, _, w, _)) = (f"HorizText({w})", ())
+    case(BGFill(w, h)) = (f"BGFill({w},{h})", ())
+    case(HorizJoin(l, r, w, _)) = (f"HorizJoin({w})", (l, r))
+    case(VertJoin(t, b, w, h)) = (f"VertJoin({w}, {h})", (t, b))
+    case(Crop(inside, l, t, w, h)) = (f"Crop({l},{t},{w},{h})", (inside,))
+    case(EmptyImage()) = ("EmptyImage", ())
+
+
+__all__ = [
+    "clipText",
+    "Image",
+    "imageWidth",
+    "imageHeight",
+    "horizJoin",
+    "vertJoin",
+    "rewriteAttrs",
+    "ppImageStructure",
+    "HorizText",
+    "HorizJoin",
+    "VertJoin",
+    "BGFill",
+    "Crop",
+    "EmptyImage",
+]

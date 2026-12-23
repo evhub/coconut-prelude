@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, and a build program that makes a website out of notes in Markdown.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, a build program that makes a website out of notes in Markdown, and a board of tasks for the terminal.
 
 ## Modules
 
@@ -294,8 +294,13 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.Process.Typed` | Running programs, with what's connected to them in the type (the typed-process package): `proc("sort", []) \|> setStdin$(b"b\na\n") \|> readProcess_`, `withProcessWait`, `createPipe`, and `ExitCodeException`s that say what the program wrote |
 | `prelude.System.Console.ANSI` (`.Codes`, `.Types`) | A terminal's colors, cursor, and screen (the ansi-terminal package): `setSGR`, `setCursorPosition`, `clearLine`, `hyperlink`, `getTerminalSize`, `getCursorPosition` |
 | `prelude.System.Console.Haskeline` (`.Completion`, `.History`, `.IO`) | Reading lines that can be edited (the haskeline package): `getInputLine("> ")`, with a history, completion, and keys as in Emacs or vi, set in `~/.haskeline`; `getPassword`, `withInterrupt` for control-C, and `getExternalPrint` for output from other threads |
+| `prelude.Brick` (`.Main`, `.Widgets.*`, `.Forms`, `.Keybindings`, `.Themes`, `.Focus`, `.Animation`, …) | Whole-screen applications for the terminal (the brick package): an `App` says how to draw a state, as `Widget`s that go beside (`<+>`) and under (`<=>`) each other, and what each event does to it. Lists, editors, dialogs, menus, tables, forms, file browsers, scrolling, borders that join, the mouse, and keys and colors that can be changed in a file |
+| `prelude.Graphics.Vty` (`.Image`, `.Attributes`, `.Input`, `.Inline`, `.CrossPlatform`, …) | What Brick is made from (the vty packages): images made of text, which are drawn by writing only the lines that have changed, and events for keys, the mouse, pasting, and resizing |
+| `prelude.System.Console.Terminfo` | What a terminal can do, from its terminfo entry (the terminfo package): `setupTermFromEnv`, `getCapability`, `tiGetStr`, `tParm`, `termColors` |
 | `prelude.Database.SQLite.Simple` (`.FromRow`, `.FromField`, `.Function`, …) | SQLite databases (the sqlite-simple package), with data types as rows: `query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))`, `executeMany`, `fold`, `withTransaction`, `withSavepoint`, and SQL functions written in Coconut |
 | `prelude.Data.Colour` (`.SRGB`, `.Names`, `.RGBSpace.HSL`, `.RGBSpace.HSV`) | Colors that blend as light does (the colour package): `blend(0.5, lime, red)`, `withOpacity`, `over`, `sRGB24show` |
+| `prelude.Data.Ini.Config` (`.Bidir`, `.Raw`) | INI files (the config-ini package): `section("server", ...)` and `fieldOf("port", number)`, or a specification that reads and writes, and keeps the comments and order of a file that it updates |
+| `prelude.Data.Text.Zipper`, `prelude.Text.Wrap`, `prelude.Data.CircularList`, `prelude.Data.IMap` | Text with a cursor (the text-zipper package), breaking lines (word-wrap), lists that go around (data-clist), and maps with the same value for a run of keys (brick) |
 | `prelude.Data.DList`, `prelude.Data.List.Ordered` | Lists with a cheap append (the dlist package), and sorted lists as sets and bags, lazily enough for infinite ones (the data-ordlist package): `union`, `minus`, `mergeAll`, `nubSort` |
 | `prelude.System.Random` (`.Stateful`) | The random package: the SplitMix `StdGen` (`mkStdGen 42` and its outputs match Haskell's), `randomR`, `random`, `randomRs`/`randoms` (infinite iterators), `split`, `uniformR`, `uniformShuffleList`, seeds that can be saved, `randomRIO`/`getStdRandom` in IO, and generators that live in IO, ST, STM, or State (`uniformRM`, `runStateGen`) |
 | `prelude.System.Clock`, `.Clock.Seconds` | The system's clocks (the clock package): `getTime(Monotonic())` is a `TimeSpec`, or a number of seconds |
@@ -423,6 +428,13 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.36.0
+
+- New: `Brick` (the **brick** package): applications for the terminal, from a function that draws a state and one that handles events, with everything that the package has: lists, editors, dialogs, menus, tables, forms, file browsers, animations, and so on. `App`'s parts have defaults, so a small one is just `App(draw, handle)`.
+- New: `Graphics.Vty` (**vty**, **vty-unix**, and **vty-crossplatform**) and `System.Console.Terminfo` (**terminfo**), which it's built on. They read terminfo's files themselves, so they don't need `curses`.
+- New: `Data.Ini.Config` (**config-ini**), `Data.Text.Zipper` (**text-zipper**), `Text.Wrap` (**word-wrap**), and `Data.CircularList` (**data-clist**).
+- New example: `prelude.examples.board`, a board of tasks whose keys can be changed.
 
 ## Changes in 0.35.0
 

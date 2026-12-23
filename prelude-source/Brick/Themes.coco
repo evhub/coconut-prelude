@@ -1,0 +1,276 @@
+"""
+Brick.Themes: attributes that whoever uses an application can change, with an
+INI file:
+
+    [default]
+    default.fg = white
+    default.bg = blue
+
+    [other]
+    error.fg = #ff0000
+    error.style = [bold, underline]
+
+which loadCustomizations reads, for the names that the application's Theme has.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.classes import pure
+from prelude.base.foldable import mapM, traverse
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, error, maybe, nothing
+from prelude.Brick.AttrMap import AttrMap, AttrName, attrMap, attrNameComponents
+from prelude.Control.Lens.Lens import field
+from prelude.Data.Ini.Config import IniParser, SectionParser, fieldMbOf, parseIniFile, sectionMb
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Text.IO import readFile, writeFile
+from prelude.Graphics.Vty.Attributes import (
+    Attr, Default, KeepCurrent, MaybeDefault, SetTo, Style, blink, bold, dim, italic, reverseVideo, standout,
+    strikethrough, underline,
+)
+from prelude.Graphics.Vty.Attributes.Color import (
+    Color, Color240, ISOColor, RGBColor, black, blue, brightBlack, brightBlue, brightCyan, brightGreen, brightMagenta,
+    brightRed, brightWhite, brightYellow, cyan, green, magenta, red, rgbColor, white, yellow,
+)
+from prelude.Graphics.Vty.Attributes.Color240 import color240CodeToRGB
+
+
+def _first[A](x: Maybe[A], y: Maybe[A]) -> Maybe[A] = x if x `isinstance` Just else y
+
+
+data CustomAttr(
+    customFg: Maybe[MaybeDefault[Color]] = nothing,
+    customBg: Maybe[MaybeDefault[Color]] = nothing,
+    customStyle: Maybe[Style] = nothing,
+):
+    """
+    data CustomAttr = CustomAttr {customFg, customBg :: Maybe (MaybeDefault Color), customStyle :: Maybe Style}
+    -- instance Monoid CustomAttr
+    """
+
+    @staticmethod
+    def __mempty__() -> CustomAttr = CustomAttr()
+
+    def __mappend__(self, other: CustomAttr) -> CustomAttr =
+        CustomAttr(
+            _first(self.customFg, other.customFg),
+            _first(self.customBg, other.customBg),
+            _first(self.customStyle, other.customStyle),
+        )
+
+    def __add__(self, other: CustomAttr) -> CustomAttr = self.__mappend__(other)
+
+
+data Theme(
+    themeDefaultAttr: Attr,
+    themeDefaultMapping: T.Any,
+    themeCustomDefaultAttr: Maybe[CustomAttr] = nothing,
+    themeCustomMapping: T.Any = frozendict(),
+):
+    """
+    data Theme = Theme {themeDefaultAttr :: Attr, themeDefaultMapping :: Map AttrName Attr,
+        themeCustomDefaultAttr :: Maybe CustomAttr, themeCustomMapping :: Map AttrName CustomAttr}
+    """
+
+
+data ThemeDocumentation(themeDescriptions: T.Any):
+    """newtype ThemeDocumentation = ThemeDocumentation {themeDescriptions :: Map AttrName Text}"""
+
+
+#: customFgL, customBgL, customStyleL :: Lens' CustomAttr
+customFgL = field("customFg")
+customBgL = field("customBg")
+customStyleL = field("customStyle")
+
+#: themeDefaultAttrL, themeDefaultMappingL, themeCustomDefaultAttrL, themeCustomMappingL :: Lens' Theme
+themeDefaultAttrL = field("themeDefaultAttr")
+themeDefaultMappingL = field("themeDefaultMapping")
+themeCustomDefaultAttrL = field("themeCustomDefaultAttr")
+themeCustomMappingL = field("themeCustomMapping")
+
+#: themeDescriptionsL :: Lens' ThemeDocumentation (Map AttrName Text)
+themeDescriptionsL = field("themeDescriptions")
+
+
+def newTheme(default: Attr, mapping: (AttrName; Attr)$[]) -> Theme =
+    """newTheme :: Attr -> [(AttrName, Attr)] -> Theme"""
+    Theme(default, frozendict(mapping))
+
+
+def themeToAttrMap(theme: Theme) -> AttrMap =
+    """themeToAttrMap :: Theme -> AttrMap"""
+    attrMap(maybe(theme.themeDefaultAttr, _customized$(theme.themeDefaultAttr), theme.themeCustomDefaultAttr), [
+        (name, _customized(attr, theme.themeCustomMapping.get(name, CustomAttr())))
+        for name, attr in theme.themeDefaultMapping.items()
+    ])
+
+
+def _customized(attr: Attr, custom: CustomAttr) -> Attr = attr._replace(
+    attrForeColor=fromMaybe(attr.attrForeColor, custom.customFg),
+    attrBackColor=fromMaybe(attr.attrBackColor, custom.customBg),
+    attrStyle=maybe(attr.attrStyle, SetTo, custom.customStyle),
+)
+
+
+def applyCustomizations(default: Maybe[CustomAttr], custom: AttrName -> Maybe[CustomAttr], theme: Theme) -> Theme =
+    """applyCustomizations :: Maybe CustomAttr -> (AttrName -> Maybe CustomAttr) -> Theme -> Theme"""
+    theme._replace(themeCustomDefaultAttr=default, themeCustomMapping=frozendict(
+        (name, found.x)
+        for name in theme.themeDefaultMapping
+        for found in [custom(name)]
+        if found `isinstance` Just
+    ))
+
+
+# Files:
+
+_COLORS: T.Tuple[(Color; str), ...] = (
+    (black, "black"), (red, "red"), (green, "green"), (yellow, "yellow"), (blue, "blue"), (magenta, "magenta"),
+    (cyan, "cyan"), (white, "white"), (brightBlack, "brightBlack"), (brightRed, "brightRed"),
+    (brightGreen, "brightGreen"), (brightYellow, "brightYellow"), (brightBlue, "brightBlue"),
+    (brightMagenta, "brightMagenta"), (brightCyan, "brightCyan"), (brightWhite, "brightWhite"),
+)
+
+_STYLES: T.Tuple[(str; Style), ...] = (
+    ("standout", standout), ("underline", underline), ("strikethrough", strikethrough),
+    ("reverseVideo", reverseVideo), ("blink", blink), ("dim", dim), ("bold", bold), ("italic", italic),
+)
+
+
+def _parse_color(text: str) -> Either[str, MaybeDefault[Color]]:
+    name = text.strip().lower()
+    match name:
+        case "default":
+            return Right(Default())
+        case "#" + digits if len(digits) == 6 and all(c in "0123456789abcdef" for c in digits):
+            return Right(SetTo(rgbColor(*bytes.fromhex(digits))))
+        case _:
+            found = [color for color, other in _COLORS if other.lower() == name]
+            return Right(SetTo(found[0])) if found else Left(f'Invalid color: "{name}"')
+
+
+def _parse_style(text: str) -> Either[str, Style]:
+    """One, or several between brackets."""
+    name = text.strip().lower()
+    if name.startswith("[") and name.endswith("]"):
+        parsed: Either[str, T.List[Style]] = traverse(_one_style, [
+            part.strip() for part in name[1:-1].split(",") if part.strip()
+        ])
+        return parsed.__fmap__(styles => reduce((|), styles, 0))
+    return _one_style(name)
+
+
+def _one_style(name: str) -> Either[str, Style] = next(
+    (Right(style) for other, style in _STYLES if other.lower() == name), Left(f'Invalid style: "{name}"')
+)
+
+
+@do
+async def _custom_attr(name: str) -> SectionParser[Maybe[CustomAttr]]:
+    foreground = await fieldMbOf(name + ".fg", _parse_color)
+    background = await fieldMbOf(name + ".bg", _parse_color)
+    style = await fieldMbOf(name + ".style", _parse_style)
+    custom = CustomAttr(foreground, background, style)
+    return pure(nothing if custom == CustomAttr() else Just(custom))
+
+
+def _field_name(name: AttrName) -> str = ".".join(attrNameComponents(name))
+
+
+@do
+async def _theme(theme: Theme) -> IniParser[Theme]:
+    names = list(theme.themeDefaultMapping)
+    default = await sectionMb("default", _custom_attr("default"))
+    others = await sectionMb("other", mapM(name => _custom_attr(_field_name(name)), names))
+    found = dict(zip(names, fromMaybe([], others)))
+    return pure(applyCustomizations(fromMaybe(nothing, default), name => found.get(name, nothing), theme))
+
+
+def loadCustomizations(path: str, theme: Theme) -> IO[Either[str, Theme]] =
+    """loadCustomizations :: FilePath -> Theme -> IO (Either String Theme)"""
+    readFile(path).__fmap__(text => parseIniFile(text, _theme(theme)))
+
+
+def _show_color(color: MaybeDefault[Color]) -> str =
+    match color:
+        case Default() = "default"
+        case KeepCurrent() = error("a theme's file can't have KeepCurrent")
+        case SetTo(Color240(code)) = _hex(fromMaybe((0, 0, 0), color240CodeToRGB(code)))
+        case SetTo(RGBColor(r, g, b)) = _hex((r, g, b))
+        case SetTo(ISOColor(_)) = next(name for other, name in _COLORS if color == SetTo(other))
+
+
+def _hex(rgb: (int; int; int)) -> str = "#" + bytes(rgb).hex()
+
+
+def _show_style(style: Style) -> str =
+    names[0] if len(names) == 1 else f"[{', '.join(names)}]" where:
+        names = [name for name, value in _STYLES if value & style]
+
+
+def _show_attr(name: str, custom: CustomAttr) -> T.List[str] = [
+    f"{name}.{part} = {shown.x}"
+    for part, shown in [
+        ("fg", custom.customFg.__fmap__(_show_color)),
+        ("bg", custom.customBg.__fmap__(_show_color)),
+        ("style", custom.customStyle.__fmap__(_show_style)),
+    ]
+    if shown `isinstance` Just
+]
+
+
+def _show_section(name: str, lines: T.List[str]) -> str = (
+    f"[{name}]\n" + "".join(f"{x}\n" for x in lines) if lines else ""
+)
+
+
+def saveCustomizations(path: str, theme: Theme) -> IO[Unit] =
+    """saveCustomizations :: FilePath -> Theme -> IO () -- only what isn't the default"""
+    writeFile(path, _show_section(
+        "default", maybe([], _show_attr$("default"), theme.themeCustomDefaultAttr)
+    ) + _show_section("other", [
+        line
+        for name in theme.themeDefaultMapping
+        if name in theme.themeCustomMapping
+        for line in _show_attr(_field_name(name), theme.themeCustomMapping[name])
+    ]))
+
+
+def saveTheme(path: str, theme: Theme) -> IO[Unit] =
+    """saveTheme :: FilePath -> Theme -> IO () -- all of it"""
+    writeFile(path, _show_section(
+        "default", _show_attr("default", fromMaybe(_as_custom(theme.themeDefaultAttr), theme.themeCustomDefaultAttr))
+    ) + _show_section("other", [
+        line
+        for name, attr in theme.themeDefaultMapping.items()
+        for line in _show_attr(_field_name(name), theme.themeCustomMapping.get(name, _as_custom(attr)))
+    ]))
+
+
+def _as_custom(attr: Attr) -> CustomAttr = CustomAttr(
+    Just(attr.attrForeColor),
+    Just(attr.attrBackColor),
+    Just(attr.attrStyle.value) if attr.attrStyle `isinstance` SetTo else nothing,
+)
+
+
+__all__ = [
+    "CustomAttr",
+    "Theme",
+    "ThemeDocumentation",
+    "customFgL",
+    "customBgL",
+    "customStyleL",
+    "themeDefaultAttrL",
+    "themeDefaultMappingL",
+    "themeCustomDefaultAttrL",
+    "themeCustomMappingL",
+    "themeDescriptionsL",
+    "newTheme",
+    "themeToAttrMap",
+    "applyCustomizations",
+    "loadCustomizations",
+    "saveCustomizations",
+    "saveTheme",
+]

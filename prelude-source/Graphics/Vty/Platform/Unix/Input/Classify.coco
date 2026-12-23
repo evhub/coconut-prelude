@@ -1,0 +1,193 @@
+"""
+Graphics.Vty.Platform.Unix.Input.Classify: events from the bytes that a
+terminal sends.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Graphics.Vty.Input.Events import (
+    BLeft, BMiddle, BRight, BScrollDown, BScrollLeft, BScrollRight, BScrollUp, Button, ClassifyMap, EvGainedFocus,
+    EvKey, EvLostFocus, EvMouseDown, EvMouseUp, EvPaste, Event, KChar, MCtrl, MMeta, MShift, Modifier,
+)
+
+
+union KClass:
+    """
+    data KClass = Valid Event ByteString -- and what's after it
+        | Invalid
+        | Prefix -- more has to be read, to know what it is
+        | Chunk -- it's the start of a paste, which can be long
+    """
+    data Valid(event: Event, rest: bytes)
+    data Invalid()
+    data Prefix()
+    data Chunk()
+
+
+union ClassifierState:
+    """data ClassifierState = ClassifierStart | ClassifierInChunk ByteString [ByteString] -- the last read is first"""
+    data ClassifierStart()
+    data ClassifierInChunk(first: bytes, more: T.Tuple[bytes, ...])
+
+
+_paste_start = b"\x1b[200~"
+_paste_end = b"\x1b[201~"
+
+_buttons: T.Dict[int, Button] = {
+    0: BLeft(),
+    1: BMiddle(),
+    2: BRight(),
+    64: BScrollUp(),
+    65: BScrollDown(),
+    66: BScrollLeft(),
+    67: BScrollRight(),
+}
+
+_button_mask = 67
+
+
+def _button(status: int) -> Maybe[Button] = Just(_buttons[code]) if code in _buttons else nothing where:
+    code = status & _button_mask
+
+
+def _modifiers(status: int) -> T.Tuple[Modifier, ...] = tuple(
+    modifier for bit, modifier in ((4, MShift()), (8, MMeta()), (16, MCtrl())) if status & bit
+)
+
+
+_sgr_mouse = _re.compile(rb"\x1b\[<(\d+);(\d+);(\d+)([Mm])")
+
+
+def _classify_mouse(s: bytes) -> KClass:
+    """A press or release of a button of the mouse, or its wheel, in either of two forms."""
+    if s.startswith(b"\x1b[<"):
+        match_ = _sgr_mouse.match(s)
+        if match_ is None:
+            return Prefix() if _re.fullmatch(rb"\x1b\[<[\d;]*", s) else Invalid()
+        status, x, y = (int(match_.group(n)) for n in (1, 2, 3))
+        event = _pressed(status, x - 1, y - 1) if match_.group(4) == b"M" else _button(status).__fmap__(
+            button => EvMouseUp(x - 1, y - 1, Just(button))
+        )
+        return _valid(event, s[match_.end() :])
+    if len(s) < 6:
+        return Prefix()
+    old_status, old_x, old_y = s[3], s[4] - 33, s[5] - 33
+    old_event = Just(EvMouseUp(old_x, old_y, nothing)) if old_status & _button_mask == 3 else _pressed(
+        old_status, old_x, old_y
+    )
+    return _valid(old_event, s[6:])
+
+
+def _pressed(status: int, x: int, y: int) -> Maybe[Event] = _button(status).__fmap__(
+    button => EvMouseDown(x, y, button, _modifiers(status))
+)
+
+
+def _valid(event: Maybe[T.Any], rest: bytes) -> KClass =
+    match event:
+        case Just(e) = Valid(e, rest)
+        case _ = Invalid()
+
+
+def _classify_paste(s: bytes) -> KClass =
+    Valid(EvPaste(pasted), rest) where:
+        pasted, _, rest = s[len(_paste_start) :].partition(_paste_end)
+
+
+def _classify_utf8(s: bytes) -> KClass:
+    length = 2 if s[0] < 0xE0 else 3 if s[0] < 0xF0 else 4
+    if len(s) < length:
+        return Prefix()
+    try:
+        return Valid(EvKey(KChar(s[:length].decode()), ()), s[length:])
+    except UnicodeDecodeError:
+        return Invalid()
+
+
+data _Table(events: T.Any, prefixes: frozenset[bytes], longest: int):
+    """Everything that a terminal sends, and the starts of all of it."""
+
+
+def _classify_known(table: _Table, s: bytes) -> KClass:
+    if s in table.events:
+        return Valid(table.events[s], b"")
+    if s in table.prefixes:
+        return Prefix()
+    longest = next((n for n in range(min(table.longest, len(s)), 0, -1) if s[:n] in table.events), 0)
+    return Valid(table.events[s[:longest]], s[longest:]) if longest else Invalid()
+
+
+case def _classify:
+    type(table: _Table, state: ClassifierState, s: bytes) -> KClass
+    case(_, ClassifierInChunk(first, more), s) = _classify_paste(b"".join(
+        [first, *reversed(more), s]
+    )) if _paste_end in (more[0] if more else first)[-len(_paste_end) :] + s else Chunk()
+    case(_, _, s if s.startswith(_paste_start)) = _classify_paste(s) if _paste_end in s else Chunk()
+    case(_, _, s if s.startswith((b"\x1b[M", b"\x1b[<"))) = _classify_mouse(s)
+    case(_, _, s if s.startswith(b"\x1b[I")) = Valid(EvGainedFocus(), s[3:])
+    case(_, _, s if s.startswith(b"\x1b[O")) = Valid(EvLostFocus(), s[3:])
+    case(_, _, b"") = Prefix()
+    case(_, _, s if s[0] >= 0xC2) = _classify_utf8(s)
+    case(table, _, s) = _classify_known(table, s)
+
+
+def classify(table: ClassifyMap) -> (ClassifierState, bytes) -> KClass =
+    """classify :: ClassifyMap -> ClassifierState -> ByteString -> KClass"""
+    _classify$(_Table(
+        frozendict(table),
+        frozenset(sent[:n] for sent, _ in table for n in range(len(sent))),
+        max(map(sent_event => len(sent_event[0]), table), default=0),
+    ))
+
+
+data Classifying(state: ClassifierState, unprocessed: bytes):
+    """What's been read, but isn't all of an event yet."""
+
+
+#: Before anything has been read.
+nothingRead = Classifying(ClassifierStart(), b"")
+
+
+def classifyBlock(
+    classifier: (ClassifierState, bytes) -> KClass, before: Classifying, block: bytes
+) -> (T.List[Event]; Classifying) =
+    """The events that another block finishes, and what's left over."""
+    _all_events(classifier, before.state, before.unprocessed + block, [])
+
+
+def _all_events(
+    classifier: (ClassifierState, bytes) -> KClass, state: ClassifierState, s: bytes, found: T.List[Event]
+) -> (T.List[Event]; Classifying):
+    match classifier(state, s) if s else Prefix():
+        case Valid(event, rest):
+            return _all_events(classifier, ClassifierStart(), rest, found + [event])
+        case Prefix():
+            return found, Classifying(state, s)
+        case Chunk():
+            return found, Classifying(_longer(state, s), b"")
+        case Invalid():
+            return found, nothingRead
+
+
+case def _longer:
+    type(state: ClassifierState, s: bytes) -> ClassifierState
+    case(ClassifierStart(), s) = ClassifierInChunk(s, ())
+    case(ClassifierInChunk(first, more), s) = ClassifierInChunk(first, (s, *more))
+
+
+__all__ = [
+    "KClass",
+    "ClassifierState",
+    "classify",
+    "Classifying",
+    "nothingRead",
+    "classifyBlock",
+    "Valid",
+    "Invalid",
+    "Prefix",
+    "Chunk",
+    "ClassifierStart",
+    "ClassifierInChunk",
+]

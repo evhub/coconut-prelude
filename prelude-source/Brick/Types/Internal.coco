@@ -1,0 +1,552 @@
+"""
+Brick.Types.Internal: what widgets are, and what drawing them needs and gives.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Brick.AttrMap import AttrMap, AttrName, attrMapLookup
+from prelude.Brick.BorderMap import BorderMap, empty as _no_borders, translate as _translate_borders
+from prelude.Brick.Types.Common import BorderStyle, Edges, Location, origin
+from prelude.Control.Concurrent import ThreadId
+from prelude.Control.Lens.Getter import to
+from prelude.Control.Lens.Lens import field
+from prelude.Data.IORef import IORef
+from prelude.Graphics.Vty import Vty
+from prelude.Graphics.Vty.Attributes import Attr
+from prelude.Graphics.Vty.Image import DisplayRegion, Image, emptyImage
+from prelude.Graphics.Vty.Input.Events import Button, Event, Modifier
+from prelude.util import deriving
+
+
+union Direction:
+    """data Direction = Up | Down"""
+    data Up()
+    data Down()
+
+
+deriving("Read")(Direction)
+
+
+union ScrollRequest:
+    """data ScrollRequest = HScrollBy Int | HScrollPage Direction | … -- what an event asked a viewport to do"""
+    data HScrollBy(amount: int)
+    data HScrollPage(direction: Direction)
+    data HScrollToBeginning()
+    data HScrollToEnd()
+    data VScrollBy(amount: int)
+    data VScrollPage(direction: Direction)
+    data VScrollToBeginning()
+    data VScrollToEnd()
+    data SetTop(row: int)
+    data SetLeft(column: int)
+
+
+union Size:
+    """
+    data Size = Fixed | Greedy
+    -- does a widget take as much room as it needs, or as much as there is?
+    """
+    data Fixed()
+    data Greedy()
+
+
+deriving("Ord")(Size)
+
+
+union ViewportType:
+    """data ViewportType = Vertical | Horizontal | Both -- which way it scrolls"""
+    data Vertical()
+    data Horizontal()
+    data Both()
+
+
+data Viewport(vpLeft: int, vpTop: int, vpSize: DisplayRegion, vpContentSize: DisplayRegion):
+    """
+    data Viewport = VP {_vpLeft, _vpTop :: Int, _vpSize, _vpContentSize :: DisplayRegion}
+    -- how far it has been scrolled, and how large it and its contents are
+    """
+
+
+data VisibilityRequest(vrPosition: Location, vrSize: DisplayRegion):
+    """data VisibilityRequest = VR {vrPosition :: Location, vrSize :: DisplayRegion} -- what a viewport should show"""
+
+
+data Extent[N](extentName: N, extentUpperLeft: Location, extentSize: (int; int)):
+    """data Extent n = Extent {extentName :: n, extentUpperLeft :: Location, extentSize :: (Int, Int)} -- where it is"""
+
+
+data LayerExtents[N](
+    layerExtentUpperLeft: Location, layerExtentSize: (int; int), layerAppExtents: T.Tuple[Extent[N], ...]
+):
+    """
+    data LayerExtents n = LayerExtents {layerExtentUpperLeft :: Location, layerExtentSize :: (Int, Int),
+        layerAppExtents :: [Extent n]}
+    """
+
+
+data CursorLocation[N](cursorLocation: Location, cursorLocationName: Maybe[N], cursorLocationVisible: bool = True):
+    """
+    data CursorLocation n = CursorLocation {cursorLocation :: Location, cursorLocationName :: Maybe n,
+        cursorLocationVisible :: Bool}
+    """
+
+
+data BorderSegment(bsAccept: bool, bsOffer: bool, bsDraw: bool):
+    """
+    data BorderSegment = BorderSegment {bsAccept, bsOffer, bsDraw :: Bool}
+    -- would it join something on that side, can something there join it, and is it drawn?
+    """
+
+
+data DynBorder(dbStyle: BorderStyle, dbAttr: Attr, dbSegments: Edges[BorderSegment]):
+    """
+    data DynBorder = DynBorder {dbStyle :: BorderStyle, dbAttr :: Attr, dbSegments :: Edges BorderSegment}
+    -- part of a border that can still be joined to others
+    """
+
+
+union ClampPolicy:
+    """data ClampPolicy = Truncate | Reposition -- what happens to a layer that's partly off the screen"""
+    data Truncate()
+    data Reposition()
+
+
+data Result[N](
+    image: Image = emptyImage,
+    cursors: T.Tuple[CursorLocation[N], ...] = (),
+    visibilityRequests: T.Tuple[VisibilityRequest, ...] = (),
+    extents: T.Tuple[Extent[N], ...] = (),
+    borders: BorderMap[DynBorder] = _no_borders,
+    translationOffset: Location = origin,
+    horizontalClampPolicy: ClampPolicy = Truncate(),
+    verticalClampPolicy: ClampPolicy = Truncate(),
+    extraLayers: T.Tuple[T.Any, ...] = (),
+):
+    """
+    data Result n = Result {image :: Image, cursors :: [CursorLocation n],
+        visibilityRequests :: [VisibilityRequest], extents :: [Extent n], borders :: BorderMap DynBorder, …}
+    -- what a widget is once it's drawn
+    """
+
+
+#: emptyResult :: Result n
+emptyResult: Result[T.Any] = Result()
+
+
+union CacheInvalidateRequest[N]:
+    """data CacheInvalidateRequest n = InvalidateSingle n | InvalidateEntire"""
+    data InvalidateSingle(name: N)
+    data InvalidateEntire()
+
+
+data RenderState[N](
+    viewportMap: T.Any = frozendict(),
+    rsScrollRequests: T.Tuple[(N; ScrollRequest), ...] = (),
+    observedNames: frozenset[N] = frozenset(),
+    renderCache: T.Any = frozendict(),
+    clickableNames: frozenset[N] = frozenset(),
+    requestedVisibleNames: frozenset[N] = frozenset(),
+    reportedExtents: T.Any = frozendict(),
+):
+    """data RenderState n -- what's kept from drawing one frame to the next"""
+
+
+union VScrollBarOrientation:
+    """data VScrollBarOrientation = OnLeft | OnRight"""
+    data OnLeft()
+    data OnRight()
+
+
+union HScrollBarOrientation:
+    """data HScrollBarOrientation = OnBottom | OnTop"""
+    data OnBottom()
+    data OnTop()
+
+
+union ClickableScrollbarElement:
+    """
+    data ClickableScrollbarElement = SBHandleBefore | SBHandleAfter | SBBar | SBTroughBefore | SBTroughAfter
+    """
+    data SBHandleBefore()
+    data SBHandleAfter()
+    data SBBar()
+    data SBTroughBefore()
+    data SBTroughAfter()
+
+
+data RenderM[N, A](run: (T.Any, RenderState[N]) -> (A; RenderState[N])) from Monadic[A]:
+    """
+    type RenderM n a = ReaderT (Context n) (State (RenderState n)) a
+    -- drawing, which depends on a Context (see getContext); it's one
+    --  function, since every widget of every frame is one of these
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> RenderM[T.Any, B] = RenderM((_, state) => (x, state))
+
+    def __fmap__[B](self, func: A -> B) -> RenderM[N, B]:
+        def run(context: T.Any, state: RenderState[N]) -> (B; RenderState[N]):
+            result, after = self.run(context, state)
+            return (func(result), after)
+
+        return RenderM(run)
+
+    def __bind__[B](self, func: A -> RenderM[N, B]) -> RenderM[N, B]:
+        def run(context: T.Any, state: RenderState[N]) -> (B; RenderState[N]):
+            result, after = self.run(context, state)
+            following: RenderM[N, B] = T.cast(T.Any, func(result) `asTypeOf` self)
+            return following.run(context, after)
+
+        return RenderM(run)
+
+    @staticmethod
+    def __reader__(func: T.Any -> T.Any) -> RenderM[T.Any, T.Any] =
+        RenderM((context, state) => (func(context), state))
+
+    def __local__(self, func: T.Any -> T.Any) -> RenderM[N, A] =
+        RenderM((context, state) => self.run(func(context), state))
+
+    @staticmethod
+    def __state__(func: T.Any -> T.Any) -> RenderM[T.Any, T.Any] = RenderM((_, state) => func(state))
+
+    def __repr__(self) -> str = "<RenderM>"
+
+
+data Widget[N](hSize: Size, vSize: Size, render: RenderM[N, Result[N]]):
+    """
+    data Widget n = Widget {hSize, vSize :: Size, render :: RenderM n (Result n)}
+    -- something that can be drawn; its parts have names of type n
+    """
+
+    def __repr__(self) -> str = f"<Widget {type(self.hSize).__name__} {type(self.vSize).__name__}>"
+
+
+data VScrollbarRenderer[N](
+    renderVScrollbar: Widget[N],
+    renderVScrollbarTrough: Widget[N],
+    renderVScrollbarHandleBefore: Widget[N],
+    renderVScrollbarHandleAfter: Widget[N],
+    scrollbarWidthAllocation: int = 1,
+):
+    """
+    data VScrollbarRenderer n = VScrollbarRenderer {renderVScrollbar, renderVScrollbarTrough,
+        renderVScrollbarHandleBefore, renderVScrollbarHandleAfter :: Widget n, scrollbarWidthAllocation :: Int}
+    """
+
+
+data HScrollbarRenderer[N](
+    renderHScrollbar: Widget[N],
+    renderHScrollbarTrough: Widget[N],
+    renderHScrollbarHandleBefore: Widget[N],
+    renderHScrollbarHandleAfter: Widget[N],
+    scrollbarHeightAllocation: int = 1,
+):
+    """
+    data HScrollbarRenderer n = HScrollbarRenderer {renderHScrollbar, renderHScrollbarTrough,
+        renderHScrollbarHandleBefore, renderHScrollbarHandleAfter :: Widget n, scrollbarHeightAllocation :: Int}
+    """
+
+
+data Context[N](
+    ctxAttrName: AttrName,
+    availWidth: int,
+    availHeight: int,
+    windowWidth: int,
+    windowHeight: int,
+    ctxBorderStyle: BorderStyle,
+    ctxAttrMap: AttrMap,
+    ctxOrigAttrMap: AttrMap,
+    ctxDynBorders: bool = False,
+    ctxVScrollBarOrientation: Maybe[VScrollBarOrientation] = nothing,
+    ctxVScrollBarRenderer: Maybe[VScrollbarRenderer[N]] = nothing,
+    ctxHScrollBarOrientation: Maybe[HScrollBarOrientation] = nothing,
+    ctxHScrollBarRenderer: Maybe[HScrollbarRenderer[N]] = nothing,
+    ctxVScrollBarShowHandles: bool = False,
+    ctxHScrollBarShowHandles: bool = False,
+    ctxVScrollBarClickableConstr: Maybe[(ClickableScrollbarElement, N) -> N] = nothing,
+    ctxHScrollBarClickableConstr: Maybe[(ClickableScrollbarElement, N) -> N] = nothing,
+):
+    """
+    data Context n = Context {ctxAttrName :: AttrName, availWidth, availHeight, windowWidth, windowHeight :: Int,
+        ctxBorderStyle :: BorderStyle, ctxAttrMap :: AttrMap, ctxDynBorders :: Bool, …}
+    -- how much room there is to draw in, and what things look like
+    """
+
+    @property
+    def attr(self) -> Attr = attrMapLookup(self.ctxAttrName, self.ctxAttrMap)
+
+
+#: getContext :: RenderM n (Context n)
+getContext: RenderM[T.Any, Context[T.Any]] = RenderM((context, state) => (context, state))
+
+
+def getsRenderState[A](func: RenderState[T.Any] -> A) -> RenderM[T.Any, A] =
+    """lift (gets func) -- something in the RenderState"""
+    RenderM((_, state) => (func(state), state))
+
+
+def modifyRenderState(func: RenderState[T.Any] -> RenderState[T.Any]) -> RenderM[T.Any, Unit] =
+    """lift (modify func)"""
+    RenderM((_, state) => ((), func(state)))
+
+
+def lookupReportedExtent[N](name: N) -> RenderM[N, Maybe[Extent[N]]] =
+    """lookupReportedExtent :: Ord n => n -> RenderM n (Maybe (Extent n)) -- of what's been drawn already"""
+    getsRenderState(state => state.reportedExtents.get(name, None)).__fmap__(
+        found => nothing if found is None else Just(found)
+    )
+
+
+# What happens in events:
+
+
+union BrickEvent[N, E]:
+    """
+    data BrickEvent n e = VtyEvent Event | AppEvent e | MouseDown n Button [Modifier] Location
+        | MouseUp n (Maybe Button) Location
+    -- from the terminal, or from the application's own channel; or a click
+    --  on something clickable, and where in it
+    """
+    data VtyEvent(event: Event)
+    data AppEvent(event: E)
+    data MouseDown(name: N, button: Button, modifiers: T.Tuple[Modifier, ...], location: Location)
+    data MouseUp(name: N, buttonReleased: Maybe[Button], location: Location)
+
+
+union NextAction:
+    """data NextAction = Continue | ContinueWithoutRedraw | Halt"""
+    data Continue()
+    data ContinueWithoutRedraw()
+    data Halt()
+
+
+data VtyContext(
+    vtyContextBuilder: IO[Vty],
+    vtyContextHandle: Vty,
+    vtyContextThread: ThreadId,
+    vtyContextPutEvent: Event -> IO[Unit],
+):
+    """
+    data VtyContext = VtyContext {vtyContextBuilder :: IO Vty, vtyContextHandle :: Vty, vtyContextThread :: ThreadId,
+        vtyContextPutEvent :: Event -> IO ()}
+    """
+
+
+data EventState[N](
+    vtyContext: VtyContext,
+    esScrollRequests: T.Tuple[(N; ScrollRequest), ...] = (),
+    cacheInvalidateRequests: frozenset[CacheInvalidateRequest[N]] = frozenset(),
+    requestedVisibleNames: frozenset[N] = frozenset(),
+    nextAction: NextAction = Continue(),
+):
+    """data EventState n -- what an event handler has asked for"""
+
+
+data EventRO[N](
+    eventViewportMap: T.Any,
+    latestExtents: T.Tuple[LayerExtents[N], ...],
+    oldState: RenderState[N],
+    eventState: IORef[EventState[N]]
+):
+    """data EventRO n -- what an event handler can find out about what's on the screen"""
+
+
+# Moving what was drawn:
+
+
+def _moved(by: Location, result: Result[T.Any]) -> Result[T.Any] = Result(
+    result.image,
+    tuple(
+        cursor._replace(cursorLocation=by + cursor.cursorLocation)
+        for cursor in result.cursors
+        if cursor.cursorLocation.column >= 0 and cursor.cursorLocation.row >= 0
+    ),
+    tuple(VisibilityRequest(by + request.vrPosition, request.vrSize) for request in result.visibilityRequests),
+    tuple(Extent(e.extentName, by + e.extentUpperLeft, e.extentSize) for e in result.extents),
+    _translate_borders(by, result.borders),
+    result.translationOffset,
+    result.horizontalClampPolicy,
+    result.verticalClampPolicy,
+    tuple(map(addTranslationOffset$(by), result.extraLayers)),
+)
+
+
+def addResultOffset[N](by: Location, result: Result[N]) -> Result[N] =
+    """addResultOffset :: Location -> Result n -> Result n -- everything in it, when its image is moved by this much"""
+    result if by == origin else _moved(by, result)
+
+
+def addTranslationOffset[N](by: Location, result: Result[N]) -> Result[N] =
+    """addTranslationOffset :: Location -> Result n -> Result n -- moves a layer"""
+    result if by == origin else result._replace(translationOffset=by + result.translationOffset)
+
+
+def clOffset[N](cursor: CursorLocation[N], by: Location) -> CursorLocation[N] =
+    """clOffset :: CursorLocation n -> Location -> CursorLocation n"""
+    cursor._replace(cursorLocation=cursor.cursorLocation + by)
+
+
+# Lenses:
+
+#: attrL :: Getter (Context n) Attr -- how text looks, from the name in effect
+attrL = to(.attr)
+
+ctxAttrNameL = field("ctxAttrName")
+availWidthL = field("availWidth")
+availHeightL = field("availHeight")
+windowWidthL = field("windowWidth")
+windowHeightL = field("windowHeight")
+ctxBorderStyleL = field("ctxBorderStyle")
+ctxAttrMapL = field("ctxAttrMap")
+ctxDynBordersL = field("ctxDynBorders")
+ctxVScrollBarOrientationL = field("ctxVScrollBarOrientation")
+ctxVScrollBarRendererL = field("ctxVScrollBarRenderer")
+ctxHScrollBarOrientationL = field("ctxHScrollBarOrientation")
+ctxHScrollBarRendererL = field("ctxHScrollBarRenderer")
+
+imageL = field("image")
+cursorsL = field("cursors")
+visibilityRequestsL = field("visibilityRequests")
+extentsL = field("extents")
+bordersL = field("borders")
+
+vrPositionL = field("vrPosition")
+vrSizeL = field("vrSize")
+vpLeft = field("vpLeft")
+vpTop = field("vpTop")
+vpSize = field("vpSize")
+vpContentSize = field("vpContentSize")
+cursorLocationL = field("cursorLocation")
+cursorLocationNameL = field("cursorLocationName")
+cursorLocationVisibleL = field("cursorLocationVisible")
+dbStyleL = field("dbStyle")
+dbAttrL = field("dbAttr")
+dbSegmentsL = field("dbSegments")
+bsAcceptL = field("bsAccept")
+bsOfferL = field("bsOffer")
+bsDrawL = field("bsDraw")
+
+
+def locationColumn(x: T.Any) -> int =
+    """locationColumn :: TerminalLocation a => a -> Int -- of a Location or a CursorLocation"""
+    x.column if x `isinstance` Location else x.cursorLocation.column
+
+
+def locationRow(x: T.Any) -> int =
+    """locationRow :: TerminalLocation a => a -> Int"""
+    x.row if x `isinstance` Location else x.cursorLocation.row
+
+
+__all__ = [
+    "Direction",
+    "ScrollRequest",
+    "Size",
+    "ViewportType",
+    "Viewport",
+    "VisibilityRequest",
+    "Extent",
+    "LayerExtents",
+    "CursorLocation",
+    "BorderSegment",
+    "DynBorder",
+    "ClampPolicy",
+    "Result",
+    "emptyResult",
+    "CacheInvalidateRequest",
+    "RenderState",
+    "VScrollBarOrientation",
+    "HScrollBarOrientation",
+    "ClickableScrollbarElement",
+    "RenderM",
+    "Widget",
+    "VScrollbarRenderer",
+    "HScrollbarRenderer",
+    "Context",
+    "getContext",
+    "getsRenderState",
+    "modifyRenderState",
+    "lookupReportedExtent",
+    "BrickEvent",
+    "NextAction",
+    "VtyContext",
+    "EventState",
+    "EventRO",
+    "addResultOffset",
+    "addTranslationOffset",
+    "clOffset",
+    "attrL",
+    "ctxAttrNameL",
+    "availWidthL",
+    "availHeightL",
+    "windowWidthL",
+    "windowHeightL",
+    "ctxBorderStyleL",
+    "ctxAttrMapL",
+    "ctxDynBordersL",
+    "ctxVScrollBarOrientationL",
+    "ctxVScrollBarRendererL",
+    "ctxHScrollBarOrientationL",
+    "ctxHScrollBarRendererL",
+    "imageL",
+    "cursorsL",
+    "visibilityRequestsL",
+    "extentsL",
+    "bordersL",
+    "vrPositionL",
+    "vrSizeL",
+    "vpLeft",
+    "vpTop",
+    "vpSize",
+    "vpContentSize",
+    "cursorLocationL",
+    "cursorLocationNameL",
+    "cursorLocationVisibleL",
+    "dbStyleL",
+    "dbAttrL",
+    "dbSegmentsL",
+    "bsAcceptL",
+    "bsOfferL",
+    "bsDrawL",
+    "locationColumn",
+    "locationRow",
+    "Up",
+    "Down",
+    "HScrollBy",
+    "HScrollPage",
+    "HScrollToBeginning",
+    "HScrollToEnd",
+    "VScrollBy",
+    "VScrollPage",
+    "VScrollToBeginning",
+    "VScrollToEnd",
+    "SetTop",
+    "SetLeft",
+    "Fixed",
+    "Greedy",
+    "Vertical",
+    "Horizontal",
+    "Both",
+    "Truncate",
+    "Reposition",
+    "InvalidateSingle",
+    "InvalidateEntire",
+    "OnLeft",
+    "OnRight",
+    "OnBottom",
+    "OnTop",
+    "SBHandleBefore",
+    "SBHandleAfter",
+    "SBBar",
+    "SBTroughBefore",
+    "SBTroughAfter",
+    "VtyEvent",
+    "AppEvent",
+    "MouseDown",
+    "MouseUp",
+    "Continue",
+    "ContinueWithoutRedraw",
+    "Halt",
+]

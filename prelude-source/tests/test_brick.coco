@@ -1,0 +1,765 @@
+"""Tests for Brick."""
+
+import typing as T
+
+import pytest
+
+from prelude import IO, Either, Just, Left, Maybe, Right, Unit, either, error, nothing, pure
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.Brick import (
+    App,
+    AppEvent,
+    BrickEvent,
+    EventM,
+    Horizontal,
+    Location,
+    Max,
+    MouseDown,
+    OnRight,
+    Pad,
+    Vertical,
+    VtyEvent,
+    Widget,
+    attrMap,
+    attrMapLookup,
+    attrName,
+    attrNameComponents,
+    cached,
+    clickable,
+    continueWithoutRedraw,
+    cropBottomBy,
+    cropLeftBy,
+    customMainWithVty,
+    emptyWidget,
+    fg,
+    fill,
+    forceAttrMap,
+    hBox,
+    hLimit,
+    hLimitPercent,
+    halt,
+    invalidateCache,
+    joinBorders,
+    lookupExtent,
+    lookupViewport,
+    mapAttrName,
+    modify,
+    on,
+    padAll,
+    padLeft,
+    renderWidget,
+    reportExtent,
+    showFirstCursor,
+    suspendAndResume,
+    str_,
+    strWrap,
+    translateLayer,
+    txt,
+    txtWrap,
+    vBox,
+    vLimit,
+    viewport,
+    viewportScroll,
+    visible,
+    withAttr,
+    withBorderStyle,
+    withVScrollBars,
+    get,
+)
+from prelude.Brick import operator <+>, operator <=>
+from prelude.Brick.Animation import (
+    Animation,
+    Once,
+    newClip_,
+    pingPongClip,
+    renderAnimation,
+    reverseClip,
+    startAnimation,
+    startAnimationManager,
+    stopAnimationManager,
+    clipLength,
+)
+from prelude.Brick.BChan import BChan, newBChan, writeBChan
+from prelude.Brick.Focus import focusGetCurrent, focusNext, focusPrev, focusRing, focusSetCurrent
+from prelude.Brick.Forms import (
+    Form,
+    allFieldsValid,
+    checkboxField,
+    editShowableField,
+    editTextField,
+    handleFormEvent,
+    invalidFields,
+    listField,
+    newForm,
+    radioField,
+    renderForm,
+    setFieldValid,
+    updateFormState,
+)
+from prelude.Brick.Forms import operator @@=
+from prelude.Brick.Keybindings import (
+    KeyDispatcher,
+    BindingList,
+    Unbound,
+    ctrl,
+    firstActiveBinding,
+    fn,
+    handleKey,
+    keyDispatcher,
+    keyEvents,
+    keyEventMappings,
+    keybindingMarkdownTable,
+    keybindingTextTable,
+    keybindingsFromIni,
+    meta,
+    newKeyConfig,
+    onEvent,
+    onKey,
+    parseBinding,
+    parseBindingList,
+    ppBinding,
+    shift,
+    toBinding,
+)
+from prelude.Brick.Themes import loadCustomizations, newTheme, saveCustomizations, saveTheme, themeToAttrMap
+from prelude.Brick.Widgets.Border import border, borderWithLabel, hBorder, vBorder
+from prelude.Brick.Widgets.Border.Style import \ascii
+from prelude.Brick.Widgets.Center import center
+from prelude.Brick.Widgets.Dialog import dialog, dialogSelection, handleDialogEvent, renderDialog
+from prelude.Brick.Widgets.Edit import editor, getEditContents, handleEditorEvent, renderEditor
+from prelude.Brick.Widgets.FileBrowser import (
+    fileBrowserCursor,
+    fileBrowserIsSearching,
+    fileBrowserSelection,
+    fileExtensionMatch,
+    handleFileBrowserEvent,
+    newFileBrowser,
+    prettyFileSize,
+    renderFileBrowser,
+    selectNonDirectories,
+    setFileBrowserEntryFilter,
+)
+from prelude.Brick.Widgets.List import (
+    List, handleListEvent, handleListEventVi, list_, listFindBy, listInsert, listMoveBy, listMoveTo, listRemove,
+    listReplace, listReverse, listSelectedElement, listSelectedElementL, renderList, setScrollWrap,
+)
+from prelude.Brick.Widgets.Menu import (
+    handleMenuEvent,
+    menuEntry,
+    menuEntryForAction,
+    menuEntryForEvent,
+    menuEntryForKey,
+    menuSeparator,
+    menuWithDispatcher,
+    openMenu,
+    renderMenu,
+    setEnabledWith,
+    simpleMenu,
+    submenu,
+)
+from prelude.Brick.Widgets.MenuBar import handleMenuBarEvent, newMenuBar, openMenuAtIndex, renderMenuBar
+from prelude.Brick.Widgets.ProgressBar import progressBar
+from prelude.Brick.Widgets.Table import (
+    TableException, alignRight, columnBorders, renderTable, rowBorders, surroundingBorder, table
+)
+from prelude.Control.Lens import over, preview
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Setter import modifying
+from prelude.tests.brick_helpers import drawn, key, run_app, typed, with_events
+from prelude.Graphics.Vty import (
+    BLeft,
+    EvKey,
+    EvMouseDown,
+    Event,
+    KBS,
+    KBackTab,
+    KChar,
+    KDown,
+    KEnter,
+    KEsc,
+    KFun,
+    KLeft,
+    KRight,
+    KUp,
+    MCtrl,
+    MMeta,
+    black,
+    blue,
+    bold,
+    defAttr,
+    green,
+    red,
+    white,
+    withStyle,
+)
+from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic
+from prelude.Graphics.Vty.Span import TextSpan
+
+
+# Drawing:
+
+
+def test_boxes():
+    assert drawn(5, 3, str_("ab") <+> str_("cd") <=> str_("e")) == ["abcd", "e", ""]
+    assert drawn(6, 2, padLeft(Max(), str_("ab")) <=> padLeft(Pad(3), str_("x"))) == ["    ab", "   x"]
+    assert drawn(6, 3, padAll(1, str_("ab")) <+> str_("c")) == ["    c", " ab", ""]
+    # what's greedy shares what the rest leaves
+    assert drawn(7, 1, hBox([fill("x"), str_("ab"), fill("y")])) == ["xxxabyy"]
+    assert drawn(6, 1, hLimitPercent(50, fill("x"))) == ["xxx"]
+    assert drawn(3, 2, emptyWidget) == ["", ""]
+
+
+def test_text():
+    assert drawn(8, 4, strWrap("the quick brown fox")) == ["the", "quick", "brown", "fox"]
+    assert drawn(9, 2, txtWrap("the quick fox")) == ["the quick", "fox"]
+    assert drawn(4, 1, txt("a界b")) == ["a界b"]
+
+
+def test_cropping():
+    word = str_("hello") <=> str_("world")
+    assert drawn(5, 2, cropLeftBy(2, word)) == ["llo", "rld"]
+    assert drawn(5, 2, cropBottomBy(1, word)) == ["hello", ""]
+    assert drawn(5, 1, vLimit(1, hLimit(3, word))) == ["hel"]
+
+
+def test_borders():
+    assert drawn(7, 3, border(str_("hello"))) == ["┌─────┐", "│hello│", "└─────┘"]
+    assert drawn(7, 3, withBorderStyle(ascii, border(str_("hello")))) == ["+-----+", "|hello|", "+-----+"]
+    assert drawn(20, 1, hBorder) == ["─" * 20]
+    assert drawn(9, 3, center(str_("a"))) == ["", "    a", ""]
+    assert drawn(12, 3, borderWithLabel(str_("Hi"), hLimit(8, fill("x")))) == [
+        "┌───Hi───┐", "│xxxxxxxx│", "└────────┘"
+    ]
+
+
+def test_borders_join():
+    sides = hBox([str_("a"), vBorder, str_("b")])
+    assert drawn(5, 3, joinBorders(border(vLimit(1, sides)))) == ["┌─┬─┐", "│a│b│", "└─┴─┘"]
+    assert drawn(5, 3, border(vLimit(1, sides))) == ["┌───┐", "│a│b│", "└───┘"]
+    assert drawn(4, 4, joinBorders(border(hBorder <=> str_("x"))))[1] == "├──┤"
+
+
+def test_layers():
+    front = translateLayer(Location(1, 0), str_("X"))
+    assert drawn(3, 2, front, str_("abc") <=> str_("def")) == ["aXc", "def"]
+
+
+def test_viewports():
+    numbers = [str_(str(n)) for n in range(6)]
+    assert drawn(3, 3, viewport("v", Vertical(), vBox(numbers))) == ["0", "1", "2"]
+    shown = numbers[:4] + [visible(numbers[4])] + numbers[5:]
+    assert drawn(3, 3, viewport("v", Vertical(), vBox(shown))) == ["2", "3", "4"]
+    assert drawn(3, 3, viewport("h", Horizontal(), hBox(shown)))[0] == "234"
+    assert drawn(3, 2, withVScrollBars(OnRight(), viewport("v", Vertical(), vBox(numbers[:4])))) == ["0 █", "1"]
+    with pytest.raises(Exception, match="more than once"):
+        drawn(3, 3, viewport("v", Vertical(), str_("a")) <=> viewport("v", Vertical(), str_("b")))
+
+
+def test_attributes():
+    attrs = attrMap(
+        white `on` blue, [(attrName("a"), fg(red)), (attrName("a") + attrName("b"), defAttr `withStyle` bold)]
+    )
+    both = attrMapLookup(attrName("a") + attrName("b"), attrs)
+    # what the more specific one doesn't say comes from the others
+    assert both == (red `on` blue) `withStyle` bold
+    assert attrMapLookup(attrName("other"), attrs) == white `on` blue
+    assert attrMapLookup(attrName("a"), forceAttrMap(fg(green))) == fg(green)
+    assert attrNameComponents(attrName("a") + attrName("b")) == ["a", "b"]
+    renamed = mapAttrName(attrName("a"), attrName("c"), attrs)
+    assert attrMapLookup(attrName("c"), renamed) == red `on` blue
+
+
+def test_attributes_in_images():
+    attrs = attrMap(defAttr, [(attrName("a"), fg(red))])
+    picture = renderWidget(Just(attrs), [withAttr(attrName("a"), str_("x")) <+> str_("y")], (2, 1))
+    [row] = displayOpsForPic(picture, (2, 1))
+    assert [op.textSpanAttr for op in row if op `isinstance` TextSpan] == [fg(red), defAttr]
+
+
+def test_progress_bar():
+    assert drawn(10, 1, progressBar("50%", 0.5)) == ["   50%"]
+
+
+def test_tables():
+    cells = [[str_("a"), str_("10")], [str_("bbb"), str_("9")]]
+    assert drawn(8, 5, renderTable(alignRight(1, table(cells)))) == [
+        "┌───┬──┐", "│a  │10│", "├───┼──┤", "│bbb│ 9│", "└───┴──┘"
+    ]
+    plain = surroundingBorder(False, rowBorders(False, columnBorders(False, table(cells))))
+    assert drawn(8, 2, renderTable(plain)) == ["a  10", "bbb9"]
+    with pytest.raises(TableException):
+        table([[str_("a")], [str_("b"), str_("c")]])
+    with pytest.raises(TableException):
+        table([[fill("x")]])
+
+
+def test_focus():
+    ring = focusRing(["a", "b", "c"])
+    assert (focusGetCurrent(ring), focusGetCurrent(focusNext(ring)), focusGetCurrent(focusPrev(ring))) == (
+        Just("a"), Just("b"), Just("c")
+    )
+    assert focusGetCurrent(focusSetCurrent("b", ring)) == Just("b")
+    assert focusGetCurrent(focusSetCurrent("z", ring)) == Just("a")
+
+
+# Whole applications:
+
+
+def app_of(draw: T.Any -> Widget[T.Any], handle: BrickEvent[T.Any, T.Any] -> T.Any) -> App[T.Any, T.Any, T.Any] =
+    """Escape ends it, and handle does everything else."""
+    App(
+        state => [draw(state)],
+        event => halt if event == VtyEvent(key(KEsc())) else handle(event).__fmap__(const(())),
+        appChooseCursor=showFirstCursor,
+    )
+
+
+def of_keys(handle: Event -> T.Any) -> BrickEvent[T.Any, T.Any] -> T.Any =
+    event => handle(event.event) if event `isinstance` VtyEvent else pure(())
+
+
+def counting(event: Event) -> EventM[T.Any, int, Unit] =
+    match event:
+        case EvKey(KChar("+"), ()) = modify((.+1))
+        case EvKey(KChar("-"), ()) = modify((.-1))
+        case _ = continueWithoutRedraw
+
+
+def test_a_counter():
+    assert run_app(app_of(n => str_(str(n)), of_keys(counting)), 0, typed("+++-x+")) == 3
+
+
+def test_simple_app_ends_at_an_event():
+    assert run_app(App(const([str_("bye")])), 7, [key("x")]) == 7
+
+
+def test_lookups():
+    @do
+    async def handle(event: Event) -> EventM[T.Any, T.Any, Unit]:
+        found = await lookupViewport("v")
+        extent = await lookupExtent("e")
+        await viewportScroll("v").vScrollBy(2)
+        return modify((. + [(
+            found.__fmap__(vp => (vp.vpTop, vp.vpSize, vp.vpContentSize)),
+            extent.__fmap__(e => (e.extentUpperLeft, e.extentSize)),
+        )]))
+
+    rows = vBox([str_(str(n)) for n in range(9)])
+    draw = _ => str_("top") <=> (
+        str_(" ") <+> reportExtent("e", hLimit(4, vLimit(3, viewport("v", Vertical(), rows))))
+    )
+    seen = run_app(app_of(draw, of_keys(handle)), [], typed("abc"))
+    extent = Just((Location(1, 1), (4, 3)))
+    assert seen == [(Just((top, (4, 3), (1, 9))), extent) for top in (0, 2, 4)]
+
+
+def test_clicks():
+    draw = _ => str_("--") <+> clickable("button", str_("[ok]"))
+    clicks = run_app(app_of(draw, event => modify((. + [event]))), [], [
+        EvMouseDown(3, 0, BLeft(), ()), EvMouseDown(0, 0, BLeft(), ())
+    ])
+    assert clicks == [
+        MouseDown("button", BLeft(), (), Location(1, 0)), VtyEvent(EvMouseDown(0, 0, BLeft(), ()))
+    ]
+
+
+def test_cache():
+    calls: T.List[int] = []
+
+    def draw(n: int) -> Widget[T.Any]:
+        calls.append(n)
+        return cached("c", str_(str(n)))
+
+    def handle(event: Event) -> EventM[T.Any, int, Unit] =
+        invalidateCache if event == key("i") else modify((.+1))
+
+    assert run_app(app_of(draw, of_keys(handle)), 0, typed("aib")) == 2
+    assert calls == [0, 1, 1, 2]
+
+
+def test_events_from_elsewhere():
+    vty = unIO(with_events((10, 3), []))
+    events: BChan[int] = unIO(newBChan(10))
+    consume([unIO(writeBChan(events, n)) for n in range(4)])
+
+    def handle(event: BrickEvent[T.Any, int]) -> EventM[T.Any, T.List[int], Unit] =
+        match event:
+            case AppEvent(3) = halt
+            case AppEvent(n) = modify((. + [n]))
+            case _ = pure(())
+
+    seen, _ = unIO(customMainWithVty(vty, pure(vty), Just(events), App(const([]), handle), []))
+    assert seen == [0, 1, 2]
+
+
+def test_exceptions_get_out():
+    with pytest.raises(ZeroDivisionError):
+        run_app(app_of(const(emptyWidget), _ => modify(n => n // 0)), 1, [key("x")])
+
+
+# Lists:
+
+
+def _keys_on(draw: T.Any -> Widget[T.Any], handle: T.Any, state: T.Any, *keys: T.Any) -> T.Any =
+    run_app(app_of(draw, of_keys(handle)), state, [k if k `isinstance` EvKey else key(k) for k in keys])
+
+
+def _row(selected: bool, x: str) -> Widget[T.Any] = str_(("*" if selected else " ") + x)
+
+
+_letters: List[str, str] = list_("letters", "abcdefgh", 1)
+
+
+def test_lists():
+    chosen = entries => listSelectedElement(entries)
+    assert chosen(_letters) == Just((0, "a"))
+    assert chosen(list_("none", [], 1)) == nothing
+    assert chosen(listMoveBy(3, _letters)) == Just((3, "d"))
+    assert chosen(listMoveBy(-3, _letters)) == Just((0, "a"))
+    assert chosen(listMoveBy(-3, setScrollWrap(True, _letters))) == Just((5, "f"))
+    assert chosen(listMoveTo(-2, _letters)) == Just((6, "g"))
+    moved = listMoveTo(3, _letters)
+    assert chosen(listInsert(1, "z", moved)) == Just((4, "d"))
+    assert chosen(listInsert(5, "z", moved)) == Just((3, "d"))
+    assert chosen(listRemove(1, moved)) == Just((2, "d"))
+    assert chosen(listRemove(3, moved)) == Just((2, "c"))
+    assert chosen(listReverse(moved)) == Just((4, "d"))
+    assert chosen(listReplace("xy", Just(1), moved)) == Just((1, "y"))
+    assert chosen(listFindBy((.=="b"), moved)) == Just((1, "b"))
+    assert chosen(listFindBy((.=="?"), moved)) == Just((3, "d"))
+    assert chosen(over(listSelectedElementL, .upper(), moved)) == Just((3, "D"))
+    assert (preview(listSelectedElementL, moved), preview(listSelectedElementL, list_("", [], 1))) == (
+        Just("d"), nothing
+    )
+
+
+def test_lists_are_drawn():
+    assert drawn(4, 3, renderList(_row, True, listMoveTo(5, _letters))) == [" d", " e", "*f"]
+    assert drawn(4, 3, renderList(_row, True, _letters)) == ["*a", " b", " c"]
+
+
+def test_list_events():
+    draw = renderList$(_row, True)
+    press = _keys_on$(draw, handleListEvent, _letters)
+    assert press(KDown(), KDown(), KUp()) |> listSelectedElement == Just((1, "b"))
+    vi = _keys_on$(draw, handleListEventVi$(const(pure(()))), _letters)
+    assert vi("G") |> listSelectedElement == Just((7, "h"))
+    assert vi("j", "j", "k") |> listSelectedElement == Just((1, "b"))
+    assert vi("G", "g") |> listSelectedElement == Just((0, "a"))
+
+
+# Editors:
+
+
+def _write(text: str, *keys: T.Any) -> T.Any =
+    run_app(
+        app_of(renderEditor$(lines => str_("\n".join(lines)), True), handleEditorEvent),
+        editor("e", nothing, text),
+        [k if k `isinstance` EvKey else key(k) for k in keys],
+    )
+
+
+def test_editors():
+    assert _write("", *"hi", KEnter(), *"you") |> getEditContents == ["hi", "you"]
+    assert _write("hello", KBS(), key("a", MCtrl()), "X") |> getEditContents == ["Xhell"]
+    assert _write("one two", key("b", MMeta()), key("k", MCtrl())) |> getEditContents == ["one "]
+    assert drawn(5, 2, renderEditor(lines => str_("\n".join(lines)), False, editor("e", nothing, "a\nb"))) == [
+        "a", "b"
+    ]
+
+
+# Dialogs:
+
+
+def test_dialogs():
+    asked = dialog(Just(str_("Sure?")), Just(("yes", [("Yes", "yes", 1), ("No", "no", 2)])), 24)
+    show = d => renderDialog(d, str_("Really?"))
+    assert dialogSelection(asked) == Just(("yes", 1))
+    press = _keys_on$(show, handleDialogEvent, asked)
+    assert press(KRight()) |> dialogSelection == Just(("no", 2))
+    assert press("\t", "\t") |> dialogSelection == Just(("yes", 1))
+    assert drawn(24, 4, show(asked))[0] == "┌─────────Sure?────────┐"
+
+
+# Forms:
+
+
+data User(name: str, age: int, member: bool, color: str, pet: Maybe[str])
+
+_user = User("Ann", 30, True, "b", nothing)
+
+
+def _labelled(label: str) -> Widget[T.Any] -> Widget[T.Any] = (str_(label) <+> .)
+
+
+def _form(user: User) -> Form[User, T.Any, str] = newForm([
+    _labelled("Name: ") @@= editTextField(field("name"), "name", Just(1)),
+    _labelled("Age: ") @@= editShowableField(field("age"), "age", int),
+    checkboxField(field("member"), "member", "Is a member"),
+    radioField(field("color"), [("r", "red", "Red"), ("b", "blue", "Blue")]),
+    listField(const(["cat", "dog"]), field("pet"), _row, 1, "pet"),
+], user)
+
+
+def _fill(*events: T.Any) -> Form[User, T.Any, str] = run_app(
+    app_of(renderForm, handleFormEvent),
+    _form(_user),
+    [e if e `isinstance` (EvKey, EvMouseDown) else key(e) for e in events]
+)
+
+
+def test_forms_are_drawn():
+    assert drawn(20, 7, renderForm(_form(_user))) == [
+        "Name: Ann", "Age: 30", "[X] Is a member", "[ ] Red", "[*] Blue", "*cat", " dog"
+    ]
+
+
+def test_forms():
+    assert _fill(*"a").formState == _user._replace(name="Anna")
+    assert _fill("\t", KBS(), "1").formState.age == 31
+    assert _fill("\t", "\t", " ").formState.member is False
+    # the arrow keys go through a field's options
+    assert _fill("\t", "\t", "\t", " ").formState.color == "r"
+    assert _fill("\t", "\t", "\t", KDown(), " ").formState.color == "b"
+    assert _fill(KBackTab(), KDown()).formState.pet == Just("dog")
+    assert _fill(EvMouseDown(1, 3, BLeft(), ())).formState.color == "r"
+
+
+def test_invalid_fields():
+    form = _fill("\t", "x")
+    assert (invalidFields(form), form.formState.age, allFieldsValid(form)) == (["age"], 30, False)
+    assert invalidFields(_form(_user)) == []
+    assert invalidFields(setFieldValid(False, "name", _form(_user))) == ["name"]
+    assert updateFormState(_user._replace(age=5), form) |> allFieldsValid
+
+
+# Keys:
+
+_events = keyEvents([("quit", 0), ("save", 1), ("help", 2)])
+_defaults = [(0, [ctrl("q"), toBinding(KEsc())]), (1, [ctrl("s")]), (2, [])]
+
+
+def test_bindings():
+    assert parseBinding("C-x") == Right(ctrl("x"))
+    assert parseBinding("M-S-F5") == Right(meta(shift(KFun(5))))
+    assert parseBinding("f1") == Right(fn(1))
+    assert parseBinding("nonsense") `isinstance` Left
+    assert parseBindingList("C-a, Up") == Right(BindingList([ctrl("a"), toBinding(KUp())]))
+    assert parseBindingList("unbound") == Right(Unbound())
+    keys = [ctrl("x"), meta("a"), shift(KFun(5)), toBinding(KEsc()), toBinding(" "), toBinding("-"), ctrl(KLeft())]
+    assert [parseBinding(ppBinding(b)) for b in keys] == [Right(b) for b in keys]
+
+
+def test_key_configs():
+    custom = keybindingsFromIni(_events, "keys", "[keys]\nquit = C-x\nhelp = f1, ?\nsave = unbound\n")
+    assert custom == Right(Just([
+        (0, BindingList([ctrl("x")])), (1, Unbound()), (2, BindingList([fn(1), toBinding("?")]))
+    ]))
+    config = newKeyConfig(_events, _defaults, [(0, BindingList([ctrl("x")]))])
+    assert [firstActiveBinding(config, event) for event in range(3)] == [Just(ctrl("x")), Just(ctrl("s")), nothing]
+    clash = newKeyConfig(_events, _defaults, [(2, BindingList([ctrl("s")]))])
+    assert (ctrl("s"), frozenset({1, 2})) in keyEventMappings(clash)
+
+
+def test_key_dispatchers():
+    config = newKeyConfig(_events, _defaults, [])
+    handlers = [
+        onEvent(0, "Quit", modify((.+"q"))),
+        onEvent(1, "Save", modify((.+"s"))),
+        onKey(meta("x"), "Something else", modify((.+"x"))),
+    ]
+    dispatcher: KeyDispatcher[int] = keyDispatcher(config, handlers).__fmap__(ident) |> either$(
+        _ => error("there are clashes"), ident
+    )
+    handle = event => handleKey(dispatcher, event.key, event.modifiers)
+    assert _keys_on(str_, handle, "", key("s", MCtrl()), key("x", MMeta()), key("q", MCtrl()), "z") == "sxq"
+    text = keybindingTextTable(config, [("Main", handlers)])
+    assert "C-q, Esc" in text and "Something else" in text
+    assert "| `C-s` | `save` | Save |" in keybindingMarkdownTable(config, [("Main", handlers)])
+    both = keyDispatcher(config, [*handlers, onKey(ctrl("s"), "Also save", pure(()))])
+    assert both `isinstance` Left
+
+
+# Menus:
+
+
+data App_(file: T.Any, log: T.Tuple[str, ...])
+
+_log = text => modifying(field("log"), (. + (text,)))
+
+_file_menu = simpleMenu("File", part => ("file", part), [
+    menuEntry("New", _log("new")),
+    setEnabledWith(state => "new" in state.log, menuEntry("Save", _log("save"))),
+    menuSeparator,
+    submenu(
+        simpleMenu(
+            "Export", part => ("export", part), [menuEntry("PDF", _log("pdf")), menuEntry("Text", _log("text"))]
+        )
+    ),
+])
+
+
+def test_menus_are_drawn():
+    assert drawn(20, 2, renderMenu(App_((), ()), _file_menu)) == ["File", ""]
+    assert drawn(20, 7, padLeft(Pad(1), renderMenu(App_((), ()), openMenu(_file_menu)))) == [
+        " File", "┌─────────────┐", "│ New         │", "│ Save        │", "├─────────────┤", "│ Export    > │",
+        "└─────────────┘",
+    ]
+
+
+def _with_menu(*events: T.Any) -> App_ = run_app(
+    app_of(state => renderMenu(state, state.file), handleMenuEvent$(field("file"))),
+    App_(openMenu(_file_menu), ()),
+    [e if e `isinstance` (EvKey, EvMouseDown) else key(e) for e in events],
+    size=(60, 20),
+)
+
+
+def test_menus():
+    chosen = _with_menu(KDown(), KEnter())
+    assert (chosen.log, chosen.file.menuIsOpen) == (("new",), False)
+    # it can't be saved yet
+    assert _with_menu(KDown(), KDown(), KEnter()).log == ()
+    assert _with_menu(KDown(), KDown(), KDown(), KRight(), KDown(), KEnter()).log == ("text",)
+    assert _with_menu(EvMouseDown(2, 2, BLeft(), ())).log == ("new",)
+
+
+def test_menu_bars():
+    edit = simpleMenu("Edit", part => ("edit", part), [menuEntry("Cut", _log("cut"))])
+    bar: T.Any = newMenuBar(T.cast(T.Any, [_file_menu, edit]))
+    draw = state => renderMenuBar(state, state.file)
+    assert drawn(20, 1, draw(App_(bar, ())))[0].split() == ["File", "Edit"]
+    press = (*events) => run_app(
+        app_of(draw, handleMenuBarEvent$(field("file"))),
+        App_(openMenuAtIndex(0, bar), ()),
+        [e if e `isinstance` EvMouseDown else key(e) for e in events],
+        size=(60, 20),
+    )
+    assert press(KRight(), KDown(), KEnter()).log == ("cut",)
+    assert press(KDown(), KEnter()).log == ("new",)
+
+
+def test_menus_with_keys():
+    config = newKeyConfig(_events, _defaults, [])
+    dispatcher: Either[T.Any, KeyDispatcher[int]] = keyDispatcher(
+        config, [onEvent(0, "Quit", _log("quit")), onEvent(1, "Save", _log("save"))]
+    )
+    made = menuWithDispatcher(dispatcher |> either$(_ => error("there are clashes"), ident), "File", part => ("file", part), [
+        menuEntryForEvent("Save", 1), menuEntryForKey("Quit", ctrl("q")), menuEntryForAction("Other", _log("other"))
+    ])
+    state = App_(openMenu(made), ())
+    assert drawn(20, 6, padLeft(Pad(1), renderMenu(state, openMenu(made))))[2] == "│ Save       C-s │"
+    draw = s => renderMenu(s, s.file)
+    handle = handleMenuEvent$(field("file"))
+    press = (*keys_) => run_app(
+        app_of(draw, handle), state, [k if k `isinstance` EvKey else key(k) for k in keys_]
+    ).log
+    assert press(KDown(), KEnter()) == ("save",)
+    assert press(KDown(), KDown(), KEnter()) == ("quit",)
+    assert press(KDown(), KDown(), KDown(), KEnter()) == ("other",)
+    # a key works without choosing its entry
+    assert press(key("s", MCtrl())) == ("save",)
+
+
+def test_suspending():
+    first = unIO(with_events((10, 3), [key("s")]))
+    second = unIO(with_events((10, 3), [key("+"), key(KEsc())]))
+
+    def handle(event: Event) -> EventM[T.Any, int, Unit] =
+        suspendAndResume(IO(() => 10)) if event == key("s") else counting(event)
+
+    final, last = unIO(customMainWithVty(first, pure(second), nothing, app_of(n => str_(str(n)), of_keys(handle)), 0))
+    assert (final, last is second) == (11, True)
+
+
+# Files:
+
+
+def test_file_browser(tmp_path: T.Any):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "inside.txt").write_text("x")
+    (tmp_path / "a.txt").write_text("a" * 1536)
+    (tmp_path / "b.py").write_text("b")
+    browser = unIO(newFileBrowser(selectNonDirectories, "files", Just(str(tmp_path))))
+    names = b => [info.fileInfoFilename for info in b.fileBrowserEntries.listElements]
+    assert names(browser) == ["..", "docs", "a.txt", "b.py"]
+    assert names(setFileBrowserEntryFilter(Just(fileExtensionMatch$("txt")), browser)) == ["..", "docs", "a.txt"]
+    press = _keys_on$(renderFileBrowser$(True), handleFileBrowserEvent, browser)
+    selected = b => [info.fileInfoFilename for info in fileBrowserSelection(b)]
+    assert selected(press(KDown(), KDown(), KEnter())) == ["a.txt"]
+    assert selected(press(KDown(), KDown(), " ", KDown(), " ")) == ["a.txt", "b.py"]
+    assert names(press(KDown(), KEnter())) == ["..", "inside.txt"]
+    assert names(press("/", "t", "x")) == ["a.txt"]
+    assert fileBrowserIsSearching(press("/", "t")) and not fileBrowserIsSearching(press("/", "t", key("c", MCtrl())))
+    at_file = press(KDown(), KDown())
+    assert "a.txt: file, 1.5K" in drawn(60, 8, renderFileBrowser(True, at_file))
+    assert fileBrowserCursor(at_file).__fmap__(.fileInfoFilename) == Just("a.txt")
+    assert [prettyFileSize(n) for n in (0, 1536, 3 * 2**30)] == ["0 bytes", "1.5K", "3.0G"]
+
+
+def test_file_browser_errors(tmp_path: T.Any):
+    browser = unIO(newFileBrowser(const(True), "files", Just(str(tmp_path / "missing"))))
+    assert browser.fileBrowserException `isinstance` Just
+
+
+# Themes:
+
+
+def test_themes(tmp_path: T.Any):
+    theme = newTheme(white `on` blue, [(attrName("error"), fg(red)), (attrName("a") + attrName("b"), defAttr)])
+    path = str(tmp_path / "theme.ini")
+    (tmp_path / "theme.ini").write_text(
+        "[default]\ndefault.bg = black\n\n[other]\nerror.fg = brightGreen\na.b.style = [bold, underline]\n"
+    )
+    changed = unIO(loadCustomizations(path, theme)) |> either$(error, ident)
+    attrs = themeToAttrMap(changed)
+    assert attrMapLookup(attrName("zzz"), attrs) == white `on` black
+    assert "brightGreen" not in str(attrMapLookup(attrName("error"), attrs))
+    # what was read is what's written
+    unIO(saveCustomizations(path, changed))
+    assert unIO(loadCustomizations(path, theme)) == Right(changed)
+    unIO(saveTheme(path, theme))
+    assert unIO(loadCustomizations(path, theme)).__fmap__(themeToAttrMap) == Right(themeToAttrMap(theme))
+    (tmp_path / "theme.ini").write_text("[other]\nerror.fg = nonsense\n")
+    assert unIO(loadCustomizations(path, theme)) `isinstance` Left
+
+
+# Animations:
+
+
+def test_clips():
+    clip = newClip_([str_("a"), str_("b"), str_("c")])
+    frame = (n, c) => drawn(1, 1, renderAnimation(const(str_("-")), (), Just(Animation(n, 1, c))))[0]
+    frames = c => "".join(frame(n, c) for n in range(clipLength(c)))
+    assert (frames(clip), frames(reverseClip(clip)), frames(pingPongClip(clip))) == ("abc", "cba", "abcb")
+    assert drawn(1, 1, renderAnimation(const(str_("-")), (), nothing)) == ["-"]
+
+
+def test_animations():
+    events: BChan[T.Any] = unIO(newBChan(100))
+    manager = unIO(startAnimationManager(25, events, ident))
+    clip = newClip_([str_("a"), str_("b"), str_("c")])
+
+    data State(clip: T.Any, seen: T.Tuple[T.Any, ...])
+
+    @do
+    async def handle(event: T.Any) -> EventM[T.Any, State, T.Any]:
+        match event:
+            case AppEvent(change):
+                await change
+                state: State = await get
+                index = state.clip.__fmap__(.animationFrameIndex)
+                await modify(._replace(seen=state.seen + (index,)))
+                return halt if index == nothing else pure(())
+            case _:
+                return pure(())
+
+    app: App[T.Any, T.Any, T.Any] = App(
+        const([]), handle, appStartEvent=startAnimation(manager, clip, 30, Once(), field("clip"))
+    )
+    vty = unIO(with_events((5, 2), []))
+    final, _ = unIO(customMainWithVty(vty, pure(vty), Just(events), app, State(nothing, ())))
+    unIO(stopAnimationManager(manager))
+    seen = [x.x for x in final.seen if x `isinstance` Just]
+    assert seen[0] == 0 and seen == sorted(seen) and final.seen[-1] == nothing

@@ -6,12 +6,13 @@ import typing as T
 
 import pytest
 
-from prelude import IO, Just, bind, mapM, nothing, pure, seqM
+from prelude import IO, Just, bind, either, error, mapM, nothing, pure, seqM
+from prelude.Graphics.Vty import KDown, KEnter, KEsc
 from prelude.base.do_notation import do
 from prelude.base.io import unIO
 from prelude.Control.Concurrent import threadDelay
 from prelude.Control.Concurrent.Async import withAsync
-from prelude.examples import bank, chat, checks, jobs, language, links, site, todo
+from prelude.examples import bank, board, chat, checks, jobs, language, links, site, todo
 from prelude.examples.report import main as report_main
 from prelude.Database.SQLite.Simple import withConnection
 from prelude.System.Environment import withArgs
@@ -19,6 +20,7 @@ from prelude.Network.Wai.Handler.Warp import openFreePort, testWithApplication a
 from prelude.Network.WebSockets import Connection, receiveData, runClient, runServer, sendTextData
 import prelude.Test.Hspec.Wai as W
 from prelude.Control.Monad.State import evalState
+from prelude.tests.brick_helpers import press
 from prelude.tests.helpers import raised
 from prelude.tests.shake_helpers import build, read, write
 
@@ -211,3 +213,19 @@ def test_site(tmp_path: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:
     ]
     build(site.rules(), "clean")
     assert not os.path.exists("public/one.html")
+
+
+def test_board() -> None:
+    app = board.boardApp([]) |> either$(error, ident)
+    start = board.newBoard({"To do": ["write", "test"], "Done": ["plan"]})
+    end = press(app, start, KDown(), ">", ">", "a", *"rest", KEnter(), "\t", "a", *"no", KEsc(), "?", "d", "q")
+    assert board.tasksOf(end) == {"To do": ["write", "rest"], "Doing": [], "Done": ["plan", "test"]}
+    deleted = press(app, start, "d", "d", "q", size=(60, 8))
+    assert board.tasksOf(deleted)["To do"] == []
+
+
+def test_board_keys(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:
+    (tmp_path / "keys.ini").write_text("[keys]\nquit = C-x, a\n")
+    main = withArgs([str(tmp_path / "tasks.json"), str(tmp_path / "keys.ini")], board.main())
+    assert raised(() => unIO(main)) `isinstance` SystemExit
+    assert "These keys do several things: a" in capsys.readouterr().err

@@ -1,0 +1,23 @@
+"""
+System.Console.Terminfo.Edit: clearing parts of the screen.
+"""
+
+from prelude.System.Console.Terminfo.Base import Capability, tiGetOutput1
+
+#: clearScreen :: Capability (LinesAffected -> TermOutput) -- and moves the cursor to the upper left
+clearScreen: Capability[str] = tiGetOutput1("clear")
+
+#: clearBOL, clearEOL :: TermStr s => Capability s -- the line up to the cursor, or from it
+clearBOL: Capability[str] = tiGetOutput1("el1")
+clearEOL: Capability[str] = tiGetOutput1("el")
+
+#: clearEOS :: Capability (LinesAffected -> TermOutput) -- from the cursor to the end of the screen
+clearEOS: Capability[str] = tiGetOutput1("ed")
+
+
+__all__ = [
+    "clearScreen",
+    "clearBOL",
+    "clearEOL",
+    "clearEOS",
+]

@@ -1,0 +1,115 @@
+"""
+Brick.Widgets.Dialog: a box in front of everything else, with buttons.
+
+    question = dialog(Just(str_("Quit?")), Just(("yes", [("Yes", "yes", True), ("No", "no", False)])), 50)
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Brick.AttrMap import attrName
+from prelude.Brick.Focus import FocusRing, focusGetCurrent, focusNext, focusPrev, focusRing, focusSetCurrent
+from prelude.Brick.Types.Common import Location
+from prelude.Brick.Types.EventM import EventM, modify
+from prelude.Brick.Types.Internal import Widget
+from prelude.Brick.Widgets.Border import border, borderWithLabel
+from prelude.Brick.Widgets.Center import centerLayer, hCenter
+from prelude.Brick.Widgets.Core import clickable, hBox, hLimit, putCursor, str_, vBox, withAttr, withDefAttr
+from prelude.Control.Lens.Lens import field
+from prelude.Data.List import intersperse
+from prelude.Graphics.Vty.Input.Events import EvKey, Event, KBackTab, KChar, KLeft, KRight
+
+
+data Dialog[A, N](
+    dialogTitle: Maybe[Widget[N]], dialogButtons: T.Tuple[(str; N; A), ...], dialogWidth: int, dialogFocus: FocusRing[N]
+):
+    """
+    data Dialog a n = Dialog {dialogTitle :: Maybe (Widget n), dialogButtons :: [(String, n, a)],
+        dialogWidth :: Int, …} -- each button has a label, a name, and what choosing it means
+    """
+
+
+#: dialogTitleL, dialogButtonsL, dialogWidthL :: Lens'
+dialogTitleL = field("dialogTitle")
+dialogButtonsL = field("dialogButtons")
+dialogWidthL = field("dialogWidth")
+
+#: dialogAttr, buttonAttr, buttonSelectedAttr :: AttrName
+dialogAttr = attrName("dialog")
+buttonAttr = attrName("button")
+buttonSelectedAttr = buttonAttr + attrName("selected")
+
+
+def dialog[A, N](
+    title: Maybe[Widget[N]], buttons: Maybe[(N; (str; N; A)[])], width: int
+) -> Dialog[A, N] =
+    """
+    dialog :: Eq n => Maybe (Widget n) -> Maybe (n, [(String, n, a)]) -> Int -> Dialog a n
+    -- with the name of the button that's selected at first
+    """
+    match buttons:
+        case Just((first, entries)) = Dialog(
+            title, tuple(entries), width, focusSetCurrent(first, focusRing([name for _, name, _ in entries]))
+        )
+        case Nothing() = Dialog(title, (), width, focusRing([]))
+
+
+def handleDialogEvent(event: Event) -> EventM[T.Any, Dialog[T.Any, T.Any], Unit] =
+    """handleDialogEvent :: Event -> EventM n (Dialog a n) () -- tab and the arrow keys"""
+    match event:
+        case EvKey(KChar("\t") or KRight(), ()) = modify(_focused$(focusNext))
+        case EvKey(KBackTab() or KLeft(), ()) = modify(_focused$(focusPrev))
+        case _ = pure(())
+
+
+def _focused[A, N](func: FocusRing[N] -> FocusRing[N], d: Dialog[A, N]) -> Dialog[A, N] =
+    d._replace(dialogFocus=func(d.dialogFocus))
+
+
+def setDialogFocus[A, N](name: N, d: Dialog[A, N]) -> Dialog[A, N] =
+    """setDialogFocus :: Eq n => n -> Dialog a n -> Dialog a n"""
+    _focused(focusSetCurrent$(name), d)
+
+
+def getDialogFocus[A, N](d: Dialog[A, N]) -> Maybe[N] =
+    """getDialogFocus :: Dialog a n -> Maybe n"""
+    focusGetCurrent(d.dialogFocus)
+
+
+def dialogSelection[A, N](d: Dialog[A, N]) -> Maybe[(N; A)] =
+    """dialogSelection :: Eq n => Dialog a n -> Maybe (n, a) -- the button that has the focus"""
+    next((Just((name, x)) for _, name, x in d.dialogButtons if Just(name) == getDialogFocus(d)), nothing)
+
+
+def renderDialog[A, N](d: Dialog[A, N], body: Widget[N]) -> Widget[N]:
+    """renderDialog :: Ord n => Dialog a n -> Widget n -> Widget n -- around what it says; it's a layer of its own"""
+
+    def button(label: str, name: N) -> Widget[N]:
+        chosen = Just(name) == getDialogFocus(d)
+        shown = clickable(name, withAttr(buttonSelectedAttr if chosen else buttonAttr, str_(f"  {label}  ")))
+        return putCursor(name, Location(1, 0), shown) if chosen else shown
+
+    buttons = hBox(intersperse(str_("   "), [button(label, name) for label, name, _ in d.dialogButtons]))
+    inside = vBox([body, hCenter(buttons)])
+    boxed = match d.dialogTitle:
+        case Just(title) = borderWithLabel(title, inside)
+        case Nothing() = border(inside)
+    return centerLayer(withDefAttr(dialogAttr, hLimit(d.dialogWidth, boxed)))
+
+
+__all__ = [
+    "Dialog",
+    "dialogTitleL",
+    "dialogButtonsL",
+    "dialogWidthL",
+    "dialogAttr",
+    "buttonAttr",
+    "buttonSelectedAttr",
+    "dialog",
+    "handleDialogEvent",
+    "setDialogFocus",
+    "getDialogFocus",
+    "dialogSelection",
+    "renderDialog",
+]

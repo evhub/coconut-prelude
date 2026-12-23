@@ -1,0 +1,274 @@
+"""
+Brick.Widgets.Table: rows and columns of widgets, with borders between them.
+
+    table([[str_("a"), str_("long")], [str_("b"), str_("c")]]) |> alignRight$(1) |> renderTable
+"""
+
+import typing as T
+
+from prelude.Brick.Types.Common import Edges
+from prelude.Brick.Types.Internal import Context, Fixed, RenderM, RenderState, Result, Widget
+from prelude.Brick.Widgets.Border import hBorder, joinableBorder, vBorder
+from prelude.Brick.Widgets.Center import hCenter, vCenter
+from prelude.Brick.Widgets.Core import (
+    Max, drawnAs, hBox, hLimit, joinBorders, padBottom, padLeft, padRight, padTop, vBox, vLimit
+)
+from prelude.Data.List import intersperse
+from prelude.Graphics.Vty.Image import charFill, imageHeight, imageWidth
+from prelude.util import deriving
+
+
+union ColumnAlignment:
+    """data ColumnAlignment = AlignLeft | AlignCenter | AlignRight"""
+    data AlignLeft()
+    data AlignCenter()
+    data AlignRight()
+
+
+deriving("Read")(ColumnAlignment)
+
+
+union RowAlignment:
+    """data RowAlignment = AlignTop | AlignMiddle | AlignBottom"""
+    data AlignTop()
+    data AlignMiddle()
+    data AlignBottom()
+
+
+deriving("Read")(RowAlignment)
+
+
+class TableException(Exception):
+    """data TableException = TEUnequalRowSizes | TEInvalidCellSizePolicy; instance Exception TableException"""
+
+
+def TEUnequalRowSizes() -> TableException =
+    """TEUnequalRowSizes :: TableException"""
+    TableException("the rows of a table should all have as many cells")
+
+
+def TEInvalidCellSizePolicy() -> TableException =
+    """TEInvalidCellSizePolicy :: TableException"""
+    TableException("the cells of a table should all be Fixed in both directions")
+
+
+data BorderConfiguration(
+    drawSurroundingBorder: bool = True, drawRowBorders: bool = True, drawColumnBorders: bool = True
+):
+    """
+    data BorderConfiguration = BorderConfiguration {drawSurroundingBorder, drawRowBorders, drawColumnBorders :: Bool}
+    """
+
+
+data Table[N](
+    tableRows: Widget[N][][],
+    columnAlignments: T.Any = frozendict(),
+    rowAlignments: T.Any = frozendict(),
+    defaultColumnAlignment: ColumnAlignment = AlignLeft(),
+    defaultRowAlignment: RowAlignment = AlignTop(),
+    tableBorderConfiguration: BorderConfiguration = BorderConfiguration(),
+):
+    """data Table n"""
+
+
+def table[N](rows: Widget[N][][]) -> Table[N]:
+    """
+    table :: [[Widget n]] -> Table n
+    -- each column is as wide as its widest cell, and each row as tall as its
+    --  tallest, so the cells have to be Fixed
+    """
+    if not all(size `isinstance` Fixed for row in rows for cell in row for size in (cell.hSize, cell.vSize)):
+        raise TEInvalidCellSizePolicy()
+    if len({len(row) for row in rows}) > 1:
+        raise TEUnequalRowSizes()
+    return Table(rows)
+
+
+def _with_borders(t: Table[T.Any], **changes: bool) -> Table[T.Any] =
+    t._replace(tableBorderConfiguration=t.tableBorderConfiguration._replace(**changes))
+
+
+def surroundingBorder[N](drawn: bool, t: Table[N]) -> Table[N] =
+    """surroundingBorder :: Bool -> Table n -> Table n"""
+    _with_borders(t, drawSurroundingBorder=drawn)
+
+
+def rowBorders[N](drawn: bool, t: Table[N]) -> Table[N] =
+    """rowBorders :: Bool -> Table n -> Table n"""
+    _with_borders(t, drawRowBorders=drawn)
+
+
+def columnBorders[N](drawn: bool, t: Table[N]) -> Table[N] =
+    """columnBorders :: Bool -> Table n -> Table n"""
+    _with_borders(t, drawColumnBorders=drawn)
+
+
+def setColAlignment[N](alignment: ColumnAlignment, column: int, t: Table[N]) -> Table[N] =
+    """setColAlignment :: ColumnAlignment -> Int -> Table n -> Table n -- of one column, from 0"""
+    t._replace(columnAlignments=t.columnAlignments | {column: alignment})
+
+
+def setRowAlignment[N](alignment: RowAlignment, row: int, t: Table[N]) -> Table[N] =
+    """setRowAlignment :: RowAlignment -> Int -> Table n -> Table n"""
+    t._replace(rowAlignments=t.rowAlignments | {row: alignment})
+
+
+#: alignLeft, alignCenter, alignRight, alignTop, alignMiddle, alignBottom :: Int -> Table n -> Table n
+alignLeft = setColAlignment$(AlignLeft())
+alignCenter = setColAlignment$(AlignCenter())
+alignRight = setColAlignment$(AlignRight())
+alignTop = setRowAlignment$(AlignTop())
+alignMiddle = setRowAlignment$(AlignMiddle())
+alignBottom = setRowAlignment$(AlignBottom())
+
+
+def setDefaultColAlignment[N](alignment: ColumnAlignment, t: Table[N]) -> Table[N] =
+    """setDefaultColAlignment :: ColumnAlignment -> Table n -> Table n"""
+    t._replace(defaultColumnAlignment=alignment)
+
+
+def setDefaultRowAlignment[N](alignment: RowAlignment, t: Table[N]) -> Table[N] =
+    """setDefaultRowAlignment :: RowAlignment -> Table n -> Table n"""
+    t._replace(defaultRowAlignment=alignment)
+
+
+data RenderedTableCells[N](
+    renderedTableRows: Widget[N][][],
+    renderedTableColumnWidths: int[],
+    renderedTableRowHeights: int[],
+    borderConfiguration: BorderConfiguration,
+):
+    """
+    data RenderedTableCells n = RenderedTableCells {renderedTableRows :: [[Widget n]],
+        renderedTableColumnWidths, renderedTableRowHeights :: [Int], borderConfiguration :: BorderConfiguration}
+    -- cells of the right sizes, to be put in another layout, or in several
+    """
+
+
+def renderTable[N](t: Table[N]) -> Widget[N] =
+    """renderTable :: Table n -> Widget n"""
+    joinBorders(Widget(Fixed(), Fixed(), tableCellLayout(t).__fmap__(_bordered).__bind__(.render)))
+
+
+def addBorders[N](cells: RenderedTableCells[N]) -> RenderM[N, Widget[N]] =
+    """addBorders :: RenderedTableCells n -> RenderM n (Widget n)"""
+    RenderM.__pure__(_bordered(cells))
+
+
+def _bordered(cells: RenderedTableCells[T.Any]) -> Widget[T.Any]:
+    around, between_rows, between_columns = cells.borderConfiguration
+    widths, heights = cells.renderedTableColumnWidths, cells.renderedTableRowHeights
+    across = hLimit(sum(widths) + (max(0, len(widths) - 1) if between_columns else 0), hBorder)
+    down = vLimit(sum(heights) + (max(0, len(heights) - 1) if between_rows else 0), vBorder)
+    rows = [
+        hBox(intersperse(vLimit(height, vBorder), row) if between_columns else row)
+        for height, row in zip(heights, cells.renderedTableRows)
+    ]
+    body = vBox(intersperse(across, rows) if between_rows else rows)
+    return hBox([
+        vBox([_corner(False, True, False, True), down, _corner(True, False, False, True)]),
+        vBox([across, body, across]),
+        vBox([_corner(False, True, True, False), down, _corner(True, False, True, False)]),
+    ]) if around else body
+
+
+def _corner(top: bool, bottom: bool, left: bool, right: bool) -> Widget[T.Any] =
+    joinableBorder(Edges(top, bottom, left, right))
+
+
+def tableCellLayout[N](t: Table[N]) -> RenderM[N, RenderedTableCells[N]] =
+    """tableCellLayout :: Table n -> RenderM n (RenderedTableCells n) -- without borders"""
+    RenderM(_lay_out$(t))
+
+
+type _DrawnRows = T.List[T.List[Result[T.Any]]]
+
+
+def _lay_out(t: Table[T.Any], context: Context[T.Any], state: RenderState[T.Any]) -> (RenderedTableCells[T.Any]; RenderState[T.Any]):
+    def draw(before: (T.List[Result[T.Any]]; RenderState[T.Any]), cell: Widget[T.Any]) -> (T.List[Result[T.Any]]; RenderState[T.Any]):
+        result, after = cell.render.run(context, before[1])
+        return before[0] + [result], after
+
+    def draw_row(before: (_DrawnRows; RenderState[T.Any]), row: Widget[T.Any][]) -> (_DrawnRows; RenderState[T.Any]):
+        results, after = reduce(draw, row, ([], before[1]))
+        return before[0] + [results], after
+
+    rows, final = reduce(draw_row, t.tableRows, ([], state))
+    heights = [max((imageHeight(cell.image) for cell in row), default=0) for row in rows]
+    widths = [max(imageWidth(cell.image) for cell in column) for column in zip(*rows)]
+    alignments = [t.columnAlignments.get(n, t.defaultColumnAlignment) for n in range(len(widths))]
+
+    def filled(width: int, height: int, cell: Result[T.Any]) -> Result[T.Any] =
+        cell if imageWidth(cell.image) or imageHeight(cell.image) else cell._replace(
+            image=charFill(context.attr, " ", width, height)
+        )
+
+    return RenderedTableCells(
+        [
+            alignColumns(alignments, widths, [
+                _align_row(height, t.rowAlignments.get(n, t.defaultRowAlignment), drawnAs(filled(width, height, cell)))
+                for width, cell in zip(widths, row)
+            ])
+            for n, (height, row) in enumerate(zip(heights, rows))
+        ],
+        widths,
+        heights,
+        t.tableBorderConfiguration,
+    ), final
+
+
+def alignColumns[N](alignments: ColumnAlignment[], widths: int[], cells: Widget[N][]) -> T.List[Widget[N]] =
+    """alignColumns :: [ColumnAlignment] -> [Int] -> [Widget n] -> [Widget n] -- the cells of one row"""
+    [_align_column(width, alignment, cell) for alignment, width, cell in zip(alignments, widths, cells)]
+
+
+def _align_column(width: int, alignment: ColumnAlignment, cell: Widget[T.Any]) -> Widget[T.Any] =
+    hLimit(width, aligned) where:
+        aligned = match alignment:
+            case AlignLeft() = padRight(Max(), cell)
+            case AlignCenter() = hCenter(cell)
+            case AlignRight() = padLeft(Max(), cell)
+
+
+def _align_row(height: int, alignment: RowAlignment, cell: Widget[T.Any]) -> Widget[T.Any] =
+    vLimit(height, aligned) where:
+        aligned = match alignment:
+            case AlignTop() = padBottom(Max(), cell)
+            case AlignMiddle() = vCenter(cell)
+            case AlignBottom() = padTop(Max(), cell)
+
+
+__all__ = [
+    "ColumnAlignment",
+    "RowAlignment",
+    "TableException",
+    "TEUnequalRowSizes",
+    "TEInvalidCellSizePolicy",
+    "BorderConfiguration",
+    "Table",
+    "table",
+    "surroundingBorder",
+    "rowBorders",
+    "columnBorders",
+    "setColAlignment",
+    "setRowAlignment",
+    "alignLeft",
+    "alignCenter",
+    "alignRight",
+    "alignTop",
+    "alignMiddle",
+    "alignBottom",
+    "setDefaultColAlignment",
+    "setDefaultRowAlignment",
+    "RenderedTableCells",
+    "renderTable",
+    "addBorders",
+    "tableCellLayout",
+    "alignColumns",
+    "AlignLeft",
+    "AlignCenter",
+    "AlignRight",
+    "AlignTop",
+    "AlignMiddle",
+    "AlignBottom",
+]

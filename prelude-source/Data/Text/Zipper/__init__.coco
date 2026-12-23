@@ -1,0 +1,268 @@
+"""
+Data.Text.Zipper (the text-zipper package): text that's being edited, with a
+cursor in it. Every operation gives a new one, so undoing is only keeping the
+old ones.
+
+    textZipper(["hello"], nothing) |> insertChar$("!") |> breakLine |> insertMany$("bye") |> getText == ["hello!", "bye"]
+
+Text is always a str here, so there's only one kind of zipper.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+data TextZipper(
+    toLeft: str,
+    toRight: str,
+    above: T.Tuple[str, ...],
+    below: T.Tuple[str, ...],
+    lineLimit: Maybe[int] = nothing,
+):
+    """
+    data TextZipper a -- instance Eq, Show
+    -- what's on either side of the cursor in its line, and the other lines
+    """
+
+
+def textZipper(lines: str$[], limit: Maybe[int]) -> TextZipper:
+    """
+    textZipper :: [Text] -> Maybe Int -> TextZipper Text
+    -- from lines, and how many there can be; the cursor is at the end
+    """
+    everything = list(lines)
+    first, rest = (everything[0], everything[1:]) if everything else ("", [])
+    return reduce(
+        (tz, line) => _insert(line, breakLine(tz)), rest, _insert(first, TextZipper("", "", (), (), limit))
+    )
+
+
+#: stringZipper :: [String] -> Maybe Int -> TextZipper String
+stringZipper = textZipper
+
+
+def clearZipper(tz: TextZipper) -> TextZipper =
+    """clearZipper :: Monoid a => TextZipper a -> TextZipper a"""
+    TextZipper("", "", (), (), tz.lineLimit)
+
+
+def getText(tz: TextZipper) -> T.List[str] =
+    """getText :: Monoid a => TextZipper a -> [a] -- its lines"""
+    [*tz.above, currentLine(tz), *tz.below]
+
+
+def currentLine(tz: TextZipper) -> str =
+    """currentLine :: Monoid a => TextZipper a -> a"""
+    tz.toLeft + tz.toRight
+
+
+def cursorPosition(tz: TextZipper) -> (int; int) =
+    """cursorPosition :: TextZipper a -> (Int, Int) -- (row, column), from 0"""
+    (len(tz.above), len(tz.toLeft))
+
+
+def lineLengths(tz: TextZipper) -> T.List[int] =
+    """lineLengths :: Monoid a => TextZipper a -> [Int]"""
+    (
+        getText(tz)
+        |> map$(len)
+        |> list
+    )
+
+
+def getLineLimit(tz: TextZipper) -> Maybe[int] =
+    """getLineLimit :: TextZipper a -> Maybe Int"""
+    tz.lineLimit
+
+
+# Moving:
+
+
+def _at(row: int, column: int, lines: T.List[str], tz: TextZipper) -> TextZipper =
+    TextZipper(
+        lines[row][:column], lines[row][column:], tuple(lines[:row]), tuple(lines[row + 1 :]), tz.lineLimit
+    )
+
+
+def moveCursor(position: (int; int), tz: TextZipper) -> TextZipper =
+    """moveCursor :: Monoid a => (Int, Int) -> TextZipper a -> TextZipper a -- if there is such a place"""
+    _at(row, column, lines, tz) if 0 <= row < len(lines) and 0 <= column <= len(lines[row]) else tz where:
+        row, column = position
+        lines = getText(tz)
+
+
+def moveCursorClosest(position: (int; int), tz: TextZipper) -> TextZipper =
+    """moveCursorClosest :: Monoid a => (Int, Int) -> TextZipper a -> TextZipper a"""
+    _at(row, min(len(lines[row]), max(0, position[1])), lines, tz) where:
+        lines = getText(tz)
+        row = min(len(lines) - 1, max(0, position[0]))
+
+
+def moveRight(tz: TextZipper) -> TextZipper:
+    """moveRight :: Monoid a => TextZipper a -> TextZipper a -- to the next line, from the end of one"""
+    row, column = cursorPosition(tz)
+    return moveCursor((row, column + 1) if tz.toRight else (row + 1, 0), tz)
+
+
+def moveLeft(tz: TextZipper) -> TextZipper:
+    """moveLeft :: Monoid a => TextZipper a -> TextZipper a"""
+    row, column = cursorPosition(tz)
+    return moveCursor((row, column - 1) if tz.toLeft else (row - 1, len(tz.above[-1]) if tz.above else 0), tz)
+
+
+def moveUp(tz: TextZipper) -> TextZipper =
+    """moveUp :: Monoid a => TextZipper a -> TextZipper a -- to the start, from the first line"""
+    moveCursorClosest((row - 1, column), tz) if tz.above else gotoBOL(tz) where:
+        row, column = cursorPosition(tz)
+
+
+def moveDown(tz: TextZipper) -> TextZipper =
+    """moveDown :: Monoid a => TextZipper a -> TextZipper a -- to the end, from the last line"""
+    moveCursorClosest((row + 1, column), tz) if tz.below else gotoEOL(tz) where:
+        row, column = cursorPosition(tz)
+
+
+def gotoEOL(tz: TextZipper) -> TextZipper =
+    """gotoEOL :: Monoid a => TextZipper a -> TextZipper a -- the end of the line"""
+    tz._replace(toLeft=currentLine(tz), toRight="")
+
+
+def gotoBOL(tz: TextZipper) -> TextZipper =
+    """gotoBOL :: Monoid a => TextZipper a -> TextZipper a -- the beginning of the line"""
+    tz._replace(toLeft="", toRight=currentLine(tz))
+
+
+def gotoEOF(tz: TextZipper) -> TextZipper =
+    """gotoEOF :: Monoid a => TextZipper a -> TextZipper a -- the end of everything"""
+    _at(len(lines) - 1, len(lines[-1]), lines, tz) where:
+        lines = getText(tz)
+
+
+def gotoBOF(tz: TextZipper) -> TextZipper =
+    """gotoBOF :: Monoid a => TextZipper a -> TextZipper a -- the beginning of everything"""
+    _at(0, 0, getText(tz), tz)
+
+
+# Looking:
+
+
+def currentChar(tz: TextZipper) -> Maybe[str] =
+    """currentChar :: TextZipper a -> Maybe Char -- the one after the cursor, in its line"""
+    Just(tz.toRight[0]) if tz.toRight else nothing
+
+
+def nextChar(tz: TextZipper) -> Maybe[str] =
+    """nextChar :: Monoid a => TextZipper a -> Maybe Char -- the one after that"""
+    currentChar(moveRight(tz))
+
+
+def previousChar(tz: TextZipper) -> Maybe[str] =
+    """previousChar :: Monoid a => TextZipper a -> Maybe Char -- the one before the cursor"""
+    nothing if not tz.toLeft and not any(tz.above) else currentChar(moveLeft(tz))
+
+
+# Changing:
+
+
+def _insert(line: str, tz: TextZipper) -> TextZipper =
+    tz._replace(toLeft=tz.toLeft + "".join(filter(str.isprintable, line)))
+
+
+def insertChar(c: str, tz: TextZipper) -> TextZipper =
+    """insertChar :: Monoid a => Char -> TextZipper a -> TextZipper a -- unless it can't be shown"""
+    insertMany(c, tz)
+
+
+def insertMany(text: str, tz: TextZipper) -> TextZipper:
+    """insertMany :: Monoid a => a -> TextZipper a -> TextZipper a"""
+    first, *rest = text.split("\n")
+    return reduce((so_far, line) => _insert(line, breakLine(so_far)), rest, _insert(first, tz))
+
+
+def breakLine(tz: TextZipper) -> TextZipper =
+    """breakLine :: Monoid a => TextZipper a -> TextZipper a -- unless there are as many lines as there can be"""
+    match tz.lineLimit:
+        case Just(limit) if len(tz.above) + len(tz.below) + 2 > limit = tz
+        case _ = tz._replace(above=(*tz.above, tz.toLeft), toLeft="")
+
+
+def killToEOL(tz: TextZipper) -> TextZipper =
+    """killToEOL :: Monoid a => TextZipper a -> TextZipper a -- or the line, if it's empty"""
+    tz._replace(toRight="") if currentLine(tz) or not tz.below else deleteChar(tz)
+
+
+def killToBOL(tz: TextZipper) -> TextZipper =
+    """killToBOL :: Monoid a => TextZipper a -> TextZipper a"""
+    tz._replace(toLeft="")
+
+
+def killToEOF(tz: TextZipper) -> TextZipper =
+    """killToEOF :: Monoid a => TextZipper a -> TextZipper a"""
+    tz._replace(toRight="", below=())
+
+
+def killToBOF(tz: TextZipper) -> TextZipper =
+    """killToBOF :: Monoid a => TextZipper a -> TextZipper a"""
+    tz._replace(toLeft="", above=())
+
+
+def deleteChar(tz: TextZipper) -> TextZipper =
+    """deleteChar :: Monoid a => TextZipper a -> TextZipper a -- the one after the cursor"""
+    tz._replace(toRight=tz.toRight[1:]) if tz.toRight else (
+        tz._replace(toRight=tz.below[0], below=tz.below[1:]) if tz.below else tz
+    )
+
+
+def deletePrevChar(tz: TextZipper) -> TextZipper =
+    """deletePrevChar :: (Eq a, Monoid a) => TextZipper a -> TextZipper a -- the one before the cursor"""
+    deleteChar(moveLeft(tz)) if tz.toLeft or tz.above else tz
+
+
+def transposeChars(tz: TextZipper) -> TextZipper:
+    """
+    transposeChars :: Monoid a => TextZipper a -> TextZipper a
+    -- the ones around the cursor, or at the end of the line, before it
+    """
+    left, right = tz.toLeft, tz.toRight
+    if not left or not right and len(left) < 2:
+        return tz
+    return tz._replace(
+        toLeft=left[:-1] + right[0] + left[-1], toRight=right[1:]
+    ) if right else tz._replace(toLeft=left[:-2] + left[-1] + left[-2])
+
+
+__all__ = [
+    "TextZipper",
+    "textZipper",
+    "stringZipper",
+    "clearZipper",
+    "getText",
+    "currentLine",
+    "cursorPosition",
+    "lineLengths",
+    "getLineLimit",
+    "moveCursor",
+    "moveCursorClosest",
+    "moveRight",
+    "moveLeft",
+    "moveUp",
+    "moveDown",
+    "gotoEOL",
+    "gotoBOL",
+    "gotoEOF",
+    "gotoBOF",
+    "currentChar",
+    "nextChar",
+    "previousChar",
+    "insertChar",
+    "insertMany",
+    "breakLine",
+    "killToEOL",
+    "killToBOL",
+    "killToEOF",
+    "killToBOF",
+    "deleteChar",
+    "deletePrevChar",
+    "transposeChars",
+]

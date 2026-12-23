@@ -1,0 +1,254 @@
+"""
+Data.Ini.Config: reading INI files (the config-ini package).
+
+    @do
+    async def network() -> SectionParser[(str; int)]:
+        host = await field("host")
+        port = await fieldDefOf("port", number(int), 80)
+        return pure((host, port))
+
+    parseIniFile("[NETWORK]\\nhost = example.com\\n", section("network", network())) == Right(("example.com", 80))
+
+A line that starts with # or ; is a comment, and = or : is after a name, whose
+case doesn't matter. To also write them, see Data.Ini.Config.Bidir.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+from prelude.Data.Ini.Config.Raw import IniSection, IniValue, RawIni, lookupSection, lookupValue, parseRawIni
+from prelude.Text.Read import readMaybe
+from prelude.util import unalias
+
+
+data IniParser[A](run: RawIni -> Either[str, A]) from Monadic[A]:
+    """newtype IniParser a; instance Alternative, Monad IniParser -- reads a file's sections"""
+
+    @staticmethod
+    def __pure__[B](x: B) -> IniParser[B] = IniParser(const(Right(x)))
+
+    def __fmap__[B](self, func: A -> B) -> IniParser[B] = IniParser(raw => self.run(raw).__fmap__(func))
+
+    def __bind__[B](self, func: A -> IniParser[B]) -> IniParser[B] =
+        IniParser(raw => self.run(raw).__bind__(x => func(x).run(raw)))
+
+    @staticmethod
+    def __empty__() -> IniParser[T.Any] = IniParser(const(Left("")))
+
+    def __alt__[B](self, other: IniParser[B]) -> IniParser[A | B] = IniParser(
+        raw => _first(self.run(raw), other.run, raw)
+    )
+
+    @staticmethod
+    def __fail__(message: str) -> IniParser[T.Any] = IniParser(const(Left(message)))
+
+    def __repr__(self) -> str = "<IniParser>"
+
+
+data SectionParser[A](run: IniSection -> Either[str, A]) from Monadic[A]:
+    """newtype SectionParser a; instance Alternative, Monad SectionParser -- reads a section's fields"""
+
+    @staticmethod
+    def __pure__[B](x: B) -> SectionParser[B] = SectionParser(const(Right(x)))
+
+    def __fmap__[B](self, func: A -> B) -> SectionParser[B] = SectionParser(part => self.run(part).__fmap__(func))
+
+    def __bind__[B](self, func: A -> SectionParser[B]) -> SectionParser[B] =
+        SectionParser(part => self.run(part).__bind__(x => func(x).run(part)))
+
+    @staticmethod
+    def __empty__() -> SectionParser[T.Any] = SectionParser(const(Left("")))
+
+    def __alt__[B](self, other: SectionParser[B]) -> SectionParser[A | B] =
+        SectionParser(part => _first(self.run(part), other.run, part))
+
+    @staticmethod
+    def __fail__(message: str) -> SectionParser[T.Any] = SectionParser(const(Left(message)))
+
+    def __repr__(self) -> str = "<SectionParser>"
+
+
+def _first(found: Either[str, T.Any], other: T.Any -> Either[str, T.Any], source: T.Any) -> Either[str, T.Any] =
+    """The other, if the first failed; and both messages, if they both did."""
+    match found:
+        case Left(message) = match other(source):
+            case Left(second) = Left(message + second)
+            case success = success
+        case _ = found
+
+
+def parseIniFile[A](text: str, parser: IniParser[A]) -> Either[str, A] =
+    """parseIniFile :: Text -> IniParser a -> Either String a"""
+    parseRawIni(text).__bind__(parser.run)
+
+
+def _quoted(text: str) -> str = '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+# Sections:
+
+
+def section[A](name: str, parser: SectionParser[A]) -> IniParser[A] =
+    """section :: Text -> SectionParser a -> IniParser a -- the first with this name; there has to be one"""
+    sectionMb(name, parser).__bind__(maybe$(
+        IniParser.__fail__(f"No top-level section named {_quoted(name)}"), IniParser.__pure__
+    ))
+
+
+def sections[A](name: str, parser: SectionParser[A]) -> IniParser[T.List[A]] =
+    """sections :: Text -> SectionParser a -> IniParser (Seq a) -- all of those with this name"""
+    IniParser(raw => _all([parser.run(part) for part in lookupSection(name, raw)]))
+
+
+def sectionOf[A, B](choose: str -> Maybe[B], parser: B -> SectionParser[A]) -> IniParser[A] =
+    """
+    sectionOf :: (Text -> Maybe b) -> (b -> SectionParser a) -> IniParser a
+    -- the first whose name this gives something for
+    """
+    IniParser(raw => next(_matching(choose, parser, raw), Left("No matching top-level section")))
+
+
+def sectionsOf[A, B](choose: str -> Maybe[B], parser: B -> SectionParser[A]) -> IniParser[T.List[A]] =
+    """sectionsOf :: (Text -> Maybe b) -> (b -> SectionParser a) -> IniParser (Seq a) -- all of them"""
+    IniParser(raw => _all(list(_matching(choose, parser, raw))))
+
+
+def _matching(
+    choose: str -> Maybe[T.Any], parser: T.Any -> SectionParser[T.Any], raw: RawIni
+) -> T.Iterator[Either[str, T.Any]] = (
+    parser(found.x).run(part)
+    for name, part in raw.fromRawIni
+    for found in [choose(name.actualText)]
+    if found `isinstance` Just
+)
+
+
+def _all(results: T.List[Either[str, T.Any]]) -> Either[str, T.List[T.Any]] =
+    next((result for result in results if result `isinstance` Left), Right([result.x for result in results]))
+
+
+def sectionMb[A](name: str, parser: SectionParser[A]) -> IniParser[Maybe[A]] =
+    """sectionMb :: Text -> SectionParser a -> IniParser (Maybe a)"""
+    IniParser(run) where:
+        def run(raw: RawIni) -> Either[str, Maybe[A]]:
+            parts = list(lookupSection(name, raw))
+            return parser.run(parts[0]).__fmap__(Just) if parts else Right(nothing)
+
+
+def sectionDef[A](name: str, default: A, parser: SectionParser[A]) -> IniParser[A] =
+    """sectionDef :: Text -> a -> SectionParser a -> IniParser a"""
+    sectionMb(name, parser).__fmap__(maybe$(default, ident))
+
+
+# Fields:
+
+
+def field(name: str) -> SectionParser[str] =
+    """field :: Text -> SectionParser Text -- without the spaces around it"""
+    fieldOf(name, Right)
+
+
+def fieldOf[A](name: str, parse: str -> Either[str, A]) -> SectionParser[A] =
+    """fieldOf :: Text -> (Text -> Either String a) -> SectionParser a"""
+    SectionParser(part => fieldMbOf(name, parse).run(part).__bind__(maybe$(
+        Left(f"Missing field {_quoted(name)} in section {_quoted(part.isName)}"), Right
+    )))
+
+
+def fieldMb(name: str) -> SectionParser[Maybe[str]] =
+    """fieldMb :: Text -> SectionParser (Maybe Text)"""
+    fieldMbOf(name, Right)
+
+
+def fieldMbOf[A](name: str, parse: str -> Either[str, A]) -> SectionParser[Maybe[A]] =
+    """fieldMbOf :: Text -> (Text -> Either String a) -> SectionParser (Maybe a)"""
+    SectionParser(part => next((
+        _located(part, value, parse(value.vValue.strip())) for value in lookupValue(name, part)
+    ), Right(nothing)))
+
+
+def _located(part: IniSection, value: IniValue, result: Either[str, T.Any]) -> Either[str, Maybe[T.Any]] =
+    match result:
+        case Left(message) = Left(f"Line {value.vLineNo}, in section {_quoted(part.isName)}: {message}")
+        case Right(x) = Right(Just(x))
+
+
+def fieldDef(name: str, default: str) -> SectionParser[str] =
+    """fieldDef :: Text -> Text -> SectionParser Text"""
+    fieldDefOf(name, Right, default)
+
+
+def fieldDefOf[A](name: str, parse: str -> Either[str, A], default: A) -> SectionParser[A] =
+    """fieldDefOf :: Text -> (Text -> Either String a) -> a -> SectionParser a"""
+    fieldMbOf(name, parse).__fmap__(maybe$(default, ident))
+
+
+def fieldFlag(name: str) -> SectionParser[bool] =
+    """fieldFlag :: Text -> SectionParser Bool"""
+    fieldOf(name, flag)
+
+
+def fieldFlagDef(name: str, default: bool) -> SectionParser[bool] =
+    """fieldFlagDef :: Text -> Bool -> SectionParser Bool"""
+    fieldDefOf(name, flag, default)
+
+
+# What fields can be:
+
+
+def readable(typ: T.Any) -> str -> Either[str, T.Any] =
+    """readable :: (Read a, Typeable a) => Text -> Either String a -- readable(typ)(text), as read reads it"""
+    text => maybe(
+        Left(f"Unable to parse {_quoted(text)} as a value of type {getattr(unalias(typ), '__name__', typ)}"),
+        Right,
+        readMaybe(text, typ),
+    )
+
+
+#: number :: (Num a, Read a, Typeable a) => Text -> Either String a -- number(int), or number(float)
+number = readable
+
+
+def string(text: str) -> Either[str, str] =
+    """string :: IsString a => Text -> Either String a"""
+    Right(text)
+
+
+def flag(text: str) -> Either[str, bool] =
+    """flag :: Text -> Either String Bool -- true, yes, t, or y; or false, no, f, or n"""
+    match text.lower():
+        case "true" or "yes" or "t" or "y" = Right(True)
+        case "false" or "no" or "f" or "n" = Right(False)
+        case _ = Left(f"Unable to parse {_quoted(text)} as a boolean")
+
+
+def listWithSeparator[A](separator: str, parse: str -> Either[str, A], text: str) -> Either[str, T.List[A]] =
+    """listWithSeparator :: IsList l => Text -> (Text -> Either String (Item l)) -> Text -> Either String l"""
+    _all([parse(item.strip()) for item in text.split(separator)])
+
+
+__all__ = [
+    "IniParser",
+    "SectionParser",
+    "parseIniFile",
+    "section",
+    "sections",
+    "sectionOf",
+    "sectionsOf",
+    "sectionMb",
+    "sectionDef",
+    "field",
+    "fieldOf",
+    "fieldMb",
+    "fieldMbOf",
+    "fieldDef",
+    "fieldDefOf",
+    "fieldFlag",
+    "fieldFlagDef",
+    "readable",
+    "number",
+    "string",
+    "flag",
+    "listWithSeparator",
+]

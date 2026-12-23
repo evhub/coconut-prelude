@@ -1,0 +1,98 @@
+"""
+Brick.Types.EventM: what handles events: an action with a state, which can
+also do IO, and find out about what's on the screen.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Brick.Types.Internal import EventRO, EventState, VtyContext
+from prelude.Control.Monad.Trans.Reader import ReaderT, ask, runReaderT
+from prelude.Control.Monad.Trans.State import StateT, runStateT
+from prelude.Data.IORef import modifyIORef, readIORef
+
+#: newtype EventM n s a = EventM {runEventM :: ReaderT (EventRO n) (StateT s (StateT (EventState n) IO)) a}
+type EventM[N, S, A] = ReaderT[EventRO[N], StateT[S, IO, T.Any], A]
+
+
+def _from_state[S, A](func: S -> (A; S)) -> EventM[T.Any, S, A] =
+    ReaderT(_ => StateT(state => pure(func(state))))
+
+
+def gets[S, A](func: S -> A) -> EventM[T.Any, S, A] =
+    """gets :: (s -> a) -> EventM n s a"""
+    _from_state(state => (func(state), state))
+
+
+def put[S](state: S) -> EventM[T.Any, S, Unit] =
+    """put :: s -> EventM n s ()"""
+    _from_state(_ => ((), state))
+
+
+def modify[S](func: S -> S) -> EventM[T.Any, S, Unit] =
+    """modify :: (s -> s) -> EventM n s ()"""
+    _from_state(state => ((), func(state)))
+
+
+#: get :: EventM n s s
+get: EventM[T.Any, T.Any, T.Any] = gets(ident)
+
+
+def runEventM[S, A](m: EventM[T.Any, S, A], environment: EventRO[T.Any], state: S) -> IO[(A; S)] =
+    """Gives the result, and the new state."""
+    runStateT(runReaderT(m, environment), state)
+
+
+def asksEvent[N, A](func: EventRO[N] -> A) -> EventM[N, T.Any, A] =
+    """EventM (asks func)"""
+    ask.__fmap__(func)
+
+
+@do
+async def modifyEventState(func: EventState[T.Any] -> EventState[T.Any]) -> EventM[T.Any, T.Any, Unit]:
+    """EventM (lift (lift (modify func)))"""
+    environment: EventRO[T.Any] = await ask
+    return liftIO(modifyIORef(environment.eventState, func))
+
+
+@do
+async def _get_vty_context() -> EventM[T.Any, T.Any, VtyContext]:
+    environment: EventRO[T.Any] = await ask
+    return liftIO(readIORef(environment.eventState).__fmap__(.vtyContext))
+
+
+#: getVtyContext :: EventM n s VtyContext
+getVtyContext: EventM[T.Any, T.Any, VtyContext] = _get_vty_context()
+
+
+def nestEventM[N, A, B](state: A, m: EventM[N, A, B]) -> EventM[N, T.Any, (A; B)] =
+    """
+    nestEventM :: a -> EventM n a b -> EventM n s (a, b)
+    -- runs it with a state of its own; for part of this one, use zoom
+    """
+    ReaderT(environment => StateT(outer => runEventM(m, environment, state).__fmap__(
+        (def ((result, after)) => ((after, result), outer))
+    )))
+
+
+def nestEventM_[N, A](state: A, m: EventM[N, A, T.Any]) -> EventM[N, T.Any, A] =
+    """nestEventM' :: a -> EventM n a b -> EventM n s a"""
+    nestEventM(state, m).__fmap__(.[0])
+
+
+__all__ = [
+    "gets",
+    "put",
+    "modify",
+    "get",
+    "runEventM",
+    "asksEvent",
+    "modifyEventState",
+    "getVtyContext",
+    "nestEventM",
+    "nestEventM_",
+    "EventM",
+]

@@ -1,0 +1,53 @@
+"""
+Data.Text.Zipper.Generic.Words: moving over words, and deleting them.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.Text.Zipper import TextZipper, deleteChar, deletePrevChar, moveLeft, moveRight
+
+
+def _char_to_the_left(tz: TextZipper) -> Maybe[str] =
+    Just(tz.toLeft[-1]) if tz.toLeft else Just("\n") if tz.above else nothing
+
+
+def _char_to_the_right(tz: TextZipper) -> Maybe[str] =
+    Just(tz.toRight[0]) if tz.toRight else Just("\n") if tz.below else nothing
+
+
+def _over_word(
+    look: TextZipper -> Maybe[str], step: TextZipper -> TextZipper, in_word: bool, tz: TextZipper
+) -> TextZipper:
+    """Over spaces, and then everything up to the next space."""
+    match look(tz):
+        case Just(c) if not (in_word and c.isspace()):
+            return _over_word(look, step, in_word or not c.isspace(), step(tz))
+        case _:
+            return tz
+
+
+def moveWordLeft(tz: TextZipper) -> TextZipper =
+    """moveWordLeft :: GenericTextZipper a => TextZipper a -> TextZipper a -- to the start of a word"""
+    _over_word(_char_to_the_left, moveLeft, False, tz)
+
+
+def moveWordRight(tz: TextZipper) -> TextZipper =
+    """moveWordRight :: GenericTextZipper a => TextZipper a -> TextZipper a -- to the end of a word"""
+    _over_word(_char_to_the_right, moveRight, False, tz)
+
+
+def deletePrevWord(tz: TextZipper) -> TextZipper =
+    """deletePrevWord :: (Eq a, GenericTextZipper a) => TextZipper a -> TextZipper a"""
+    _over_word(_char_to_the_left, deletePrevChar, False, tz)
+
+
+def deleteWord(tz: TextZipper) -> TextZipper =
+    """deleteWord :: GenericTextZipper a => TextZipper a -> TextZipper a"""
+    _over_word(_char_to_the_right, deleteChar, False, tz)
+
+
+__all__ = [
+    "moveWordLeft",
+    "moveWordRight",
+    "deletePrevWord",
+    "deleteWord",
+]

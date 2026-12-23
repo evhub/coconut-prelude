@@ -1,0 +1,113 @@
+"""
+Graphics.Vty.Inline: colors and styles for text that's printed as usual,
+rather than on a whole screen.
+
+    putAttrChange_(output, foreColor(red) >>> applyStyle(bold))
+    putStr("Stop!")
+    putAttrChange_(output, defaultAll)
+"""
+
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, error
+from prelude.Control.Monad.State import State, execState, modify
+from prelude.Data.IORef import modifyIORef, readIORef
+from prelude.Graphics.Vty.Attributes import (
+    Attr, FixedAttr, SetTo, Style, currentAttr, defAttr, defaultStyleMask, withBackColor, withForeColor, withStyle
+)
+from prelude.Graphics.Vty.Attributes.Color import Color
+from prelude.Graphics.Vty.DisplayAttributes import displayAttrDiffs, fixDisplayAttr
+from prelude.Graphics.Vty.Output import Output, displayContext, limitAttrForDisplay
+from prelude.System.IO import hFlush, stdout
+
+
+data InlineState(inlineAttr: Attr, inlineUrlsEnabled: bool):
+    """data InlineState = InlineState {inlineAttr :: Attr, inlineUrlsEnabled :: Bool}"""
+
+
+#: type InlineM v = State InlineState v
+type InlineM[A] = State[InlineState, A]
+
+
+def _change(func: Attr -> Attr) -> InlineM[Unit] = modify(s => s._replace(inlineAttr=func(s.inlineAttr)))
+
+
+def backColor(color: Color) -> InlineM[Unit] =
+    """backColor :: Color -> InlineM ()"""
+    _change(withBackColor$(?, color))
+
+
+def foreColor(color: Color) -> InlineM[Unit] =
+    """foreColor :: Color -> InlineM ()"""
+    _change(withForeColor$(?, color))
+
+
+def applyStyle(style: Style) -> InlineM[Unit] =
+    """applyStyle :: Style -> InlineM ()"""
+    _change(withStyle$(?, style))
+
+
+def removeStyle(style: Style) -> InlineM[Unit] =
+    """removeStyle :: Style -> InlineM () -- after an applyStyle"""
+    _change(attr => _without(style, attr))
+
+
+def _without(style: Style, attr: Attr) -> Attr =
+    match attr.attrStyle:
+        case SetTo(before) = attr._replace(attrStyle=SetTo(before & ~style))
+        case _ = error("Graphics.Vty.Inline: Cannot removeStyle if applyStyle never used.")
+
+
+#: defaultAll :: InlineM ()
+defaultAll: InlineM[Unit] = _change(const(defAttr))
+
+
+def _known(attr: Maybe[FixedAttr], default: bytes) -> (bytes; FixedAttr) =
+    match attr:
+        case Just(known) = (b"", known)
+        case Nothing() = (default, FixedAttr(defaultStyleMask, Nothing(), Nothing(), Nothing()))
+
+
+@do
+async def _put_attr_change(output: Output, change: InlineM[Unit]) -> IO[Unit]:
+    context = await displayContext(output, await output.displayBounds)
+    state = await readIORef(output.assumedStateRef)
+    start, before = _known(state.prevFattr, context.writeDefaultAttr(False))
+    wanted = execState(change, InlineState(currentAttr, False))
+    limited = limitAttrForDisplay(output, wanted.inlineAttr)
+    after = fixDisplayAttr(before, limited)
+    changes = displayAttrDiffs(before, after)
+    await output.outputByteBuffer(start + context.writeSetAttr(wanted.inlineUrlsEnabled, before, limited, changes))
+    await modifyIORef(output.assumedStateRef, ._replace(prevFattr=Just(after)))
+    return context.inlineHack
+
+
+def putAttrChange(output: Output, change: InlineM[Unit]) -> IO[Unit] =
+    """putAttrChange :: MonadIO m => Output -> InlineM () -> m ()"""
+    liftIO(_put_attr_change(output, change))
+
+
+@do
+async def _flushed(output: Output, change: InlineM[Unit]) -> IO[Unit]:
+    await hFlush(stdout)
+    await _put_attr_change(output, change)
+    return hFlush(stdout)
+
+
+def putAttrChange_(output: Output, change: InlineM[Unit]) -> IO[Unit] =
+    """putAttrChange_ :: MonadIO m => Output -> InlineM () -> m () -- after what stdout is still holding"""
+    liftIO(_flushed(output, change))
+
+
+__all__ = [
+    "InlineState",
+    "backColor",
+    "foreColor",
+    "applyStyle",
+    "removeStyle",
+    "defaultAll",
+    "putAttrChange",
+    "putAttrChange_",
+    "InlineM",
+]

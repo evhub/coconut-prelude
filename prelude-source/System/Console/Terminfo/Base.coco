@@ -1,0 +1,481 @@
+"""
+System.Console.Terminfo.Base: what a terminal can do, and what to write to
+it to make it do so, from the system's terminfo database.
+
+This reads the database's files itself, so any number of terminals can be
+asked about at once. Output is a str here: Haskell's TermOutput also holds
+delays for slow terminals ("$<5>"), which are left out.
+"""
+
+import os as _os
+import re as _re
+import struct as _struct
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+
+
+class SetupTermError(Exception):
+    """
+    data SetupTermError; instance Exception SetupTermError
+    -- there's nothing about this terminal in the database
+    """
+
+    def __str__(self) -> str = f"setupTerm: {self.args[0]}"
+
+
+data Terminal(name: str, flags: frozenset[str], numbers: T.Any, strings: T.Any):
+    """data Terminal -- everything that's known about a terminal"""
+
+    def __repr__(self) -> str = f"<Terminal {self.name}>"
+
+
+# The order that a compiled entry has its capabilities in (which is that of
+#  <term.h>).
+
+_flag_names = """
+    bw am xsb xhp xenl eo gn hc km hs in da db mir msgr os eslok xt hz ul xon nxon mc5i chts nrrmc npc ndscr ccc bce
+    hls xhpa crxm daisy xvpa sam cpix lpix
+""".split()
+
+_number_names = """
+    cols it lines lm xmc pb vt wsl nlab lh lw ma wnum colors pairs ncv bufsz spinv spinh maddr mjump mcs mls npins orc
+    orl orhi orvi cps widcs btns bitwin bitype
+""".split()
+
+_string_names = """
+    cbt bel cr csr tbc clear el ed hpa cmdch cup cud1 home civis cub1 mrcup cnorm cuf1 ll cuu1 cvvis dch1 dl1 dsl hd
+    smacs blink bold smcup smdc dim smir invis prot rev smso smul ech rmacs sgr0 rmcup rmdc rmir rmso rmul flash ff fsl
+    is1 is2 is3 if ich1 il1 ip kbs ktbc kclr kctab kdch1 kdl1 kcud1 krmir kel ked kf0 kf1 kf10 kf2 kf3 kf4 kf5 kf6 kf7
+    kf8 kf9 khome kich1 kil1 kcub1 kll knp kpp kcuf1 kind kri khts kcuu1 rmkx smkx lf0 lf1 lf10 lf2 lf3 lf4 lf5 lf6 lf7
+    lf8 lf9 rmm smm nel pad dch dl cud ich indn il cub cuf rin cuu pfkey pfloc pfx mc0 mc4 mc5 rep rs1 rs2 rs3 rf rc
+    vpa sc ind ri sgr hts wind ht tsl uc hu iprog ka1 ka3 kb2 kc1 kc3 mc5p rmp acsc pln kcbt smxon rmxon smam rmam xonc
+    xoffc enacs smln rmln kbeg kcan kclo kcmd kcpy kcrt kend kent kext kfnd khlp kmrk kmsg kmov knxt kopn kopt kprv
+    kprt krdo kref krfr krpl krst kres ksav kspd kund kBEG kCAN kCMD kCPY kCRT kDC kDL kslt kEND kEOL kEXT kFND kHLP
+    kHOM kIC kLFT kMSG kMOV kNXT kOPT kPRV kPRT kRDO kRPL kRIT kRES kSAV kSPD kUND rfi kf11 kf12 kf13 kf14 kf15 kf16
+    kf17 kf18 kf19 kf20 kf21 kf22 kf23 kf24 kf25 kf26 kf27 kf28 kf29 kf30 kf31 kf32 kf33 kf34 kf35 kf36 kf37 kf38 kf39
+    kf40 kf41 kf42 kf43 kf44 kf45 kf46 kf47 kf48 kf49 kf50 kf51 kf52 kf53 kf54 kf55 kf56 kf57 kf58 kf59 kf60 kf61 kf62
+    kf63 el1 mgc smgl smgr fln sclk dclk rmclk cwin wingo hup dial qdial tone pulse hook pause wait u0 u1 u2 u3 u4 u5
+    u6 u7 u8 u9 op oc initc initp scp setf setb cpi lpi chr cvr defc swidm sdrfq sitm slm smicm snlq snrmq sshm ssubm
+    ssupm sum rwidm ritm rlm rmicm rshm rsubm rsupm rum mhpa mcud1 mcub1 mcuf1 mvpa mcuu1 porder mcud mcub mcuf mcuu
+    scs smgb smgbp smglp smgrp smgt smgtp sbim scsd rbim rcsd subcs supcs docr zerom csnm kmous minfo reqmp getm setaf
+    setab pfxl devt csin s0ds s1ds s2ds s3ds smglr smgtb birep binel bicr colornm defbi endbi setcolor slines dispc
+    smpch rmpch smsc rmsc pctrm scesc scesa ehhlm elhlm elohlm erhlm ethlm evhlm sgr1 slength
+""".split()
+
+
+def _numbers_at(form: str, content: bytes, start: int, amount: int) -> T.Tuple[int, ...] =
+    _struct.unpack_from(f"<{amount}{form}", content, start)
+
+
+def _string_at(table: bytes, offset: int) -> str = table[offset:].partition(b"\0")[0].decode("latin-1")
+
+
+def _even(n: int) -> int = n + n % 2
+
+
+def _entry(name: str, content: bytes) -> Terminal:
+    """What's in a compiled entry, whose layout is that of ncurses."""
+    form, size = ("i", 4) if content[:2] == b"\x1e\x02" else ("h", 2)
+    names, flags, numbers, strings, length = _numbers_at("h", content, 2, 5)
+    flags_at = 12 + names
+    numbers_at = _even(flags_at + flags)
+    strings_at = numbers_at + size * numbers
+    table_at = strings_at + 2 * strings
+    table = content[table_at : table_at + length]
+    first = Terminal(
+        name,
+        frozenset(n for n, on in zip(_flag_names, content[flags_at : flags_at + flags]) if on == 1),
+        frozendict((n, x) for n, x in zip(_number_names, _numbers_at(form, content, numbers_at, numbers)) if x >= 0),
+        frozendict(
+            (n, _string_at(table, at))
+            for n, at in zip(_string_names, _numbers_at("h", content, strings_at, strings))
+            if at >= 0
+        ),
+    )
+    return _with_extensions(first, form, size, content[_even(table_at + length) :])
+
+
+def _with_extensions(terminal: Terminal, form: str, size: int, content: bytes) -> Terminal:
+    """The capabilities that have their names in the entry, such as smxx."""
+    if len(content) < 10:
+        return terminal
+    flags, numbers, strings, _, _ = _numbers_at("h", content, 0, 5)
+    numbers_at = _even(10 + flags)
+    strings_at = numbers_at + size * numbers
+    names_at = strings_at + 2 * strings
+    table = content[names_at + 2 * (flags + numbers + strings) :]
+    offsets = _numbers_at("h", content, strings_at, strings)
+    # the names come after the last of the strings
+    after = max((at + len(_string_at(table, at)) + 1 for at in offsets if at >= 0), default=0)
+    names = [_string_at(table, after + at) for at in _numbers_at("h", content, names_at, flags + numbers + strings)]
+    return terminal._replace(
+        flags=terminal.flags | frozenset(n for n, on in zip(names, content[10 : 10 + flags]) if on == 1),
+        numbers=terminal.numbers
+        | {n: x for n, x in zip(names[flags:], _numbers_at(form, content, numbers_at, numbers)) if x >= 0},
+        strings=terminal.strings
+        | {n: _string_at(table, at) for n, at in zip(names[flags + numbers :], offsets) if at >= 0},
+    )
+
+
+#: What nearly every terminal is like now, for a system without a database.
+_xterm = Terminal(
+    "xterm-256color",
+    frozenset(["am", "xenl", "bce", "km", "mir", "msgr", "npc"]),
+    frozendict(cols=80, lines=24, colors=256, pairs=65536, it=8),
+    frozendict(
+        bel="\a",
+        blink="\x1b[5m",
+        bold="\x1b[1m",
+        cbt="\x1b[Z",
+        civis="\x1b[?25l",
+        clear="\x1b[H\x1b[2J",
+        cnorm="\x1b[?12l\x1b[?25h",
+        cr="\r",
+        cub="\x1b[%p1%dD",
+        cub1="\b",
+        cud="\x1b[%p1%dB",
+        cud1="\n",
+        cuf="\x1b[%p1%dC",
+        cuf1="\x1b[C",
+        cup="\x1b[%i%p1%d;%p2%dH",
+        cuu="\x1b[%p1%dA",
+        cuu1="\x1b[A",
+        dim="\x1b[2m",
+        ed="\x1b[J",
+        el="\x1b[K",
+        el1="\x1b[1K",
+        home="\x1b[H",
+        hpa="\x1b[%i%p1%dG",
+        ind="\n",
+        invis="\x1b[8m",
+        kDC="\x1b[3;2~",
+        kEND="\x1b[1;2F",
+        kHOM="\x1b[1;2H",
+        kIC="\x1b[2;2~",
+        kLFT="\x1b[1;2D",
+        kRIT="\x1b[1;2C",
+        kbs="\x7f",
+        kcbt="\x1b[Z",
+        kcub1="\x1bOD",
+        kcud1="\x1bOB",
+        kcuf1="\x1bOC",
+        kcuu1="\x1bOA",
+        kdch1="\x1b[3~",
+        kend="\x1bOF",
+        kent="\x1bOM",
+        kf1="\x1bOP",
+        kf10="\x1b[21~",
+        kf11="\x1b[23~",
+        kf12="\x1b[24~",
+        kf2="\x1bOQ",
+        kf3="\x1bOR",
+        kf4="\x1bOS",
+        kf5="\x1b[15~",
+        kf6="\x1b[17~",
+        kf7="\x1b[18~",
+        kf8="\x1b[19~",
+        kf9="\x1b[20~",
+        khome="\x1bOH",
+        kich1="\x1b[2~",
+        knp="\x1b[6~",
+        kpp="\x1b[5~",
+        op="\x1b[39;49m",
+        rev="\x1b[7m",
+        ri="\x1bM",
+        ritm="\x1b[23m",
+        rmcup="\x1b[?1049l",
+        rmkx="\x1b[?1l\x1b>",
+        rmso="\x1b[27m",
+        rmul="\x1b[24m",
+        rmxx="\x1b[29m",
+        setab="\x1b[%?%p1%{8}%<%t4%p1%d%e%p1%{16}%<%t10%p1%{8}%-%d%e48;5;%p1%d%;m",
+        setaf="\x1b[%?%p1%{8}%<%t3%p1%d%e%p1%{16}%<%t9%p1%{8}%-%d%e38;5;%p1%d%;m",
+        sgr="%?%p9%t\x1b(0%e\x1b(B%;\x1b[0%?%p6%t;1%;%?%p5%t;2%;%?%p2%t;4%;%?%p1%p3%|%t;7%;%?%p4%t;5%;%?%p7%t;8%;m",
+        sgr0="\x1b(B\x1b[m",
+        sitm="\x1b[3m",
+        smcup="\x1b[?1049h",
+        smkx="\x1b[?1h\x1b=",
+        smso="\x1b[7m",
+        smul="\x1b[4m",
+        smxx="\x1b[9m",
+        vpa="\x1b[%i%p1%dd",
+    ),
+)
+
+
+def _directories() -> T.List[str]:
+    """Where the database can be, in the order to look."""
+    listed = _os.environ.get("TERMINFO_DIRS", "").split(":")
+    usual = ["/etc/terminfo", "/lib/terminfo", "/usr/share/terminfo", "/usr/lib/terminfo", "/usr/local/share/terminfo"]
+    return [
+        path
+        for path in (
+            _os.environ.get("TERMINFO", ""),
+            _os.path.join(_os.path.expanduser("~"), ".terminfo"),
+            *listed,
+            *usual,
+        )
+        if path
+    ]
+
+
+def _find(term: str) -> Terminal:
+    # (an entry is in a directory for its name's first letter, or for that
+    #  letter's code on macOS)
+    paths = [
+        _os.path.join(directory, first, term)
+        for directory in _directories()
+        for first in (term[:1], f"{ord(term[:1]):x}")
+    ] if term and "/" not in term and not term.startswith(".") else []
+    found = next((path for path in paths if _os.path.isfile(path)), None)
+    if found is not None:
+        with open(found, "rb") as file:
+            return _entry(term, file.read())
+    if term.startswith(("xterm", "screen", "tmux", "rxvt", "vte", "alacritty", "foot", "linux")):
+        return _xterm._replace(name=term)
+    raise SetupTermError(f"Couldn't look up terminfo entry {term!r}")
+
+
+def setupTerm(term: str) -> IO[Terminal] =
+    """
+    setupTerm :: String -> IO Terminal
+    -- finds the terminal with a name, or throws a SetupTermError
+    """
+    IO(() => _find(term))
+
+
+#: setupTermFromEnv :: IO Terminal -- the terminal that the environment variable TERM names
+setupTermFromEnv: IO[Terminal] = IO(() => _find(_os.environ.get("TERM", "") or "dumb"))
+
+
+# Strings with parameters are programs for a small stack machine.
+
+data _Param(index: int)
+data _Constant(value: int)
+data _Print(spec: str)
+data _Binary(op: str)
+data _Unary(op: str)
+data _SetVariable(name: str)
+data _GetVariable(name: str)
+data _Increment()
+data _Test(condition: T.Any, then: T.Any, otherwise: T.Any)
+
+type _Item = (
+    str | _Param | _Constant | _Print | _Binary | _Unary | _SetVariable | _GetVariable | _Increment | _Test
+)
+
+_padding = _re.compile(r"\$<[0-9.]+[*/]*>")
+
+_token = _re.compile(
+    r"%p(?P<param>[1-9])|%'(?P<char>.)'|%\{(?P<number>\d+)\}|%P(?P<set>[a-zA-Z])|%g(?P<get>[a-zA-Z])"
+    + r"|%(?P<increment>i)|%(?P<unary>[l!~])|%(?P<binary>[-+*/m&|^=><AO])|%(?P<control>[?te;])|%(?P<percent>%)"
+    + r"|%(?P<print>:?[-+# ]*\d*(?:\.\d+)?[doxXsc])|(?P<text>[^%]+|%)",
+    _re.DOTALL,
+)
+
+_constructors: T.Dict[str, str -> _Item] = {
+    "param": n => _Param(int(n) - 1),
+    "char": c => _Constant(ord(c)),
+    "number": n => _Constant(int(n)),
+    "set": _SetVariable,
+    "get": _GetVariable,
+    "increment": _ => _Increment(),
+    "unary": _Unary,
+    "binary": _Binary,
+    "percent": ident,
+    "print": _Print,
+    "text": ident,
+}
+
+
+def _program(source: str) -> T.List[_Item]:
+    tokens = [(m.lastgroup or "text", m.group(m.lastgroup or 0)) for m in _token.finditer(_padding.sub("", source))]
+    return _items(tokens, 0, [])[0]
+
+
+def _items(tokens: T.List[(str; str)], at: int, done: T.List[_Item]) -> (T.List[_Item]; int):
+    """The items up to the one that ends this part, and where that is."""
+    if at >= len(tokens):
+        return done, at
+    kind, text = tokens[at]
+    if kind != "control":
+        return _items(tokens, at + 1, done + [_constructors[kind](text)])
+    if text != "?":
+        return done, at
+    test, after = _test(tokens, at + 1)
+    return _items(tokens, after, done + [test])
+
+
+def _test(tokens: T.List[(str; str)], start: int) -> (_Item; int):
+    """What's after a %?, or the %e of another test: condition %t then %e otherwise %;"""
+    condition, then_at = _items(tokens, start, [])
+    if _control(tokens, then_at) != "t":
+        # (it was the last otherwise, which has no condition)
+        return _Test([_Constant(1)], condition, []), then_at + 1
+    then, end = _items(tokens, then_at + 1, [])
+    if _control(tokens, end) != "e":
+        return _Test(condition, then, []), end + 1
+    otherwise, after = _test(tokens, end + 1)
+    return _Test(condition, then, [otherwise]), after
+
+
+def _control(tokens: T.List[(str; str)], at: int) -> str = tokens[at][1] if at < len(tokens) else ";"
+
+
+data _Machine(output: str, stack: T.Tuple[int, ...], params: T.Tuple[int, ...], variables: T.Any):
+    def push(self, x: int) -> _Machine = self._replace(stack=self.stack + (int(x),))
+
+    def pop(self) -> (int; _Machine) = (
+        # (an empty stack gives 0, as in ncurses)
+        (self.stack[-1], self._replace(stack=self.stack[:-1])) if self.stack else (0, self)
+    )
+
+
+_binary: T.Dict[str, (int, int) -> int] = {
+    "+": (+),
+    "-": (-),
+    "*": (*),
+    "/": (a, b) => a // b if b else 0,
+    "m": (a, b) => a % b if b else 0,
+    "&": (&),
+    "|": (|),
+    "^": (^),
+    "=": (==),
+    ">": (>),
+    "<": (<),
+    "A": (a, b) => bool(a and b),
+    "O": (a, b) => bool(a or b),
+}
+
+
+case def _step:
+    type(machine: _Machine, item: _Item) -> _Machine
+    case(machine, text `isinstance` str) = machine._replace(output=machine.output + text)
+    case(machine, _Param(index)) = machine.push(machine.params[index])
+    case(machine, _Constant(value)) = machine.push(value)
+    case(machine, _Print(spec)):
+        x, rest = machine.pop()
+        shown = chr(x) if spec == "c" else ("%" + spec.lstrip(":").replace("s", "d")) % x
+        return rest._replace(output=rest.output + shown)
+    case(machine, _Binary(op)):
+        b, first = machine.pop()
+        a, second = first.pop()
+        return second.push(_binary[op](a, b))
+    case(machine, _Unary(op)):
+        x, rest = machine.pop()
+        return rest.push(int(not x) if op == "!" else ~x if op == "~" else len(str(x)))
+    case(machine, _SetVariable(name)):
+        x, rest = machine.pop()
+        return rest._replace(variables=rest.variables | {name: x})
+    case(machine, _GetVariable(name)) = machine.push(machine.variables.get(name, 0))
+    case(machine, _Increment()) = machine._replace(
+        params=(machine.params[0] + 1, machine.params[1] + 1) + machine.params[2:]
+    )
+    case(machine, _Test(condition, then, otherwise)):
+        x, rest = reduce(_step, condition, machine).pop()
+        return reduce(_step, then if x else otherwise, rest)
+
+
+@memoize(4096)
+def _run_program(source: str, params: T.Tuple[int, ...]) -> str =
+    reduce(_step, _program(source), _Machine("", (), params + (0,) * (9 - len(params)), frozendict())).output
+
+
+def tParm(source: str, *params: int) -> str =
+    """
+    tParm :: String -> [Int] -> String
+    -- what a capability's string is with its parameters:
+    --  tParm("\\x1b[%i%p1%d;%p2%dH", 4, 9) is "\\x1b[5;10H"
+    """
+    _run_program(source, params)
+
+
+# Capabilities
+
+
+data Capability[A](look: Terminal -> Maybe[A]) from Monadic[A]:
+    """newtype Capability a; instance MonadPlus Capability -- something that a terminal may be able to do"""
+    @staticmethod
+    def __pure__[B](x: B) -> Capability[B] = Capability(_ => Just(x))
+
+    def __fmap__[B](self, func: A -> B) -> Capability[B] = Capability(t => self.look(t).__fmap__(func))
+
+    def __bind__[B](self, func: A -> Capability[B]) -> Capability[B] = Capability(
+        t => self.look(t).__bind__(x => func(x).look(t))
+    )
+
+    @staticmethod
+    def __empty__() -> Capability[T.Any] = Capability(_ => nothing)
+
+    @staticmethod
+    def __fail__(msg: str) -> Capability[T.Any] = Capability(_ => nothing)
+
+    def __alt__[B](self, other: Capability[B]) -> Capability[A | B] = Capability(
+        t => self.look(t).__alt__(other.look(t))
+    )
+
+    def __repr__(self) -> str = "<Capability>"
+
+
+def getCapability[A](terminal: Terminal, capability: Capability[A]) -> Maybe[A] =
+    """getCapability :: Terminal -> Capability a -> Maybe a"""
+    capability.look(terminal)
+
+
+def _maybe[A](x: A?) -> Maybe[A] = nothing if x is None else Just(x)
+
+
+def tiGetFlag(name: str) -> Capability[bool] =
+    """tiGetFlag :: String -> Capability Bool"""
+    Capability(t => Just(name in t.flags))
+
+
+def tiGuardFlag(name: str) -> Capability[Unit] =
+    """tiGuardFlag :: String -> Capability ()"""
+    Capability(t => Just(()) if name in t.flags else nothing)
+
+
+def tiGetNum(name: str) -> Capability[int] =
+    """tiGetNum :: String -> Capability Int"""
+    Capability(t => _maybe(t.numbers.get(name)))
+
+
+def tiGetStr(name: str) -> Capability[str] =
+    """
+    tiGetStr :: String -> Capability String
+    -- as it is in the database, with any parameters (%p1) and delays
+    """
+    Capability(t => _maybe(t.strings.get(name)))
+
+
+def tiGetOutput1(name: str) -> Capability[str] =
+    """tiGetOutput1 :: TermStr s => String -> Capability s -- what to write, for one that has no parameters"""
+    tiGetStr(name).__fmap__(tParm)
+
+
+def tiGetOutput(name: str) -> Capability[(...) -> str] =
+    """
+    tiGetOutput :: String -> Capability ([Int] -> LinesAffected -> TermOutput)
+    -- a function that makes what to write from the parameters
+    """
+    tiGetStr(name).__fmap__(source => (*params) => tParm(source, *params))
+
+
+__all__ = [
+    "SetupTermError",
+    "Terminal",
+    "setupTerm",
+    "setupTermFromEnv",
+    "tParm",
+    "Capability",
+    "getCapability",
+    "tiGetFlag",
+    "tiGuardFlag",
+    "tiGetNum",
+    "tiGetStr",
+    "tiGetOutput1",
+    "tiGetOutput",
+]

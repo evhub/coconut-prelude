@@ -199,6 +199,8 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | Tuples as a `Functor`, `Traversable`, and `Comonad` in their last element | a tuple is also a Coconut sequence, and `fmap` maps all of it | `second` and `first` for pairs, and `Env` for a comonad |
 | Benchmarks that need an environment (criterion's `env setup $ \ ~(small, big) -> ...`, whose lazy pattern lets the benchmarks be listed without it) | patterns are never lazy | the function is given a stand-in whose attributes and items are more of the same, so it uses `e[0]` and `e.name` rather than a pattern |
 | Reading keys and drawing lines (haskeline, on terminfo) | nothing for terminals, and raising from another thread doesn't wake one that's waiting for a key | `termios` and `select`, with escape sequences written out; commands are a `union` that one tail-recursive function interprets, and what's drawn is a pure function of the line before and after |
+| Terminal applications (brick and vty, whose C code asks for the terminal's size and its keys) | nothing for terminals | `termios`, `fcntl`, and `select`; terminfo's compiled entries and its little stack language are read in Coconut. A widget is a function to a `State`, and an `App` loop is tail recursive |
+| Settings that are read and written by one specification (config-ini's `portL .= field "port" number`) | `.=` is already Coconut's, so it can't be a custom operator | `<.=>` and `<.=?>` |
 | Which hash algorithm is meant (`hash bs :: Digest SHA256`) | no return-type dispatch, and no hashing | the algorithm is a value of a `union`, passed first, and `hashlib` does the hashing |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 

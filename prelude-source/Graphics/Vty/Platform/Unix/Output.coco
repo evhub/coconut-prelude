@@ -1,0 +1,360 @@
+"""
+Graphics.Vty.Platform.Unix.Output: what to write to a terminal, from what
+terminfo says it can do.
+"""
+
+import os as _os
+import struct as _struct
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Nothing, Unit, error
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Data.Maybe import fromMaybe
+from prelude.Graphics.Vty.Attributes import (
+    Attr, FixedAttr, Style, blink, bold, dim, hasStyle, italic, reverseVideo, standout, strikethrough, underline
+)
+from prelude.Graphics.Vty.Attributes.Color import (
+    Color, Color240, ColorMode, ColorMode16, ColorMode240, ColorMode8, FullColor, ISOColor, NoColor, RGBColor
+)
+from prelude.Graphics.Vty.Config import VtyUserConfig
+from prelude.Graphics.Vty.DisplayAttributes import (
+    ApplyBold, ApplyDim, ApplyItalic, ApplyReverseVideo, ApplyStandout, ApplyStrikethrough, ApplyUnderline,
+    ColorToDefault, DisplayAttrDiff, DisplayColorDiff, EndLink, LinkTo, RemoveItalic, RemoveStandout,
+    RemoveStrikethrough, RemoveUnderline, SetColor, StyleStateChange, URLDiff, fixDisplayAttr,
+)
+from prelude.Graphics.Vty.Image import DisplayRegion
+from prelude.Graphics.Vty.Output import (
+    BracketedPaste, DisplayContext, Focus, Hyperlink, Mode, Mouse, Output, initialAssumedState
+)
+from prelude.Graphics.Vty.Platform.Unix.Settings import UnixSettings
+from prelude.System.Console.Terminfo.Base import (
+    Terminal, getCapability, setupTerm, tiGetNum, tiGetOutput, tiGetOutput1
+)
+
+
+def detectColorMode(name: str) -> IO[ColorMode] =
+    """
+    detectColorMode :: String -> IO ColorMode
+    -- which colors a terminal has; those with every color say so in the
+    --  environment variable COLORTERM
+    """
+    setupTerm(name).__fmap__(terminal => _color_mode(
+        fromMaybe(0, getCapability(terminal, tiGetNum("colors"))), _os.environ.get("COLORTERM", "")
+    ))
+
+
+case def _color_mode:
+    type(colors: int, colorterm: str) -> ColorMode
+    case(colors, _ if colors < 8) = NoColor()
+    case(colors, _ if colors < 16) = ColorMode8()
+    case(16, _) = ColorMode16()
+    case(colors, _ if colors < 256) = ColorMode240(colors - 16)
+    case(_, "truecolor" or "24bit") = FullColor()
+    case(_, _) = ColorMode240(240)
+
+
+# Looking up what a terminal can do:
+
+
+def _probe(terminal: Terminal, name: str) -> bytes? =
+    match getCapability(terminal, tiGetOutput1(name)):
+        case Just(output) = output.encode("latin-1")
+        case Nothing() = None
+
+
+def _require(terminal: Terminal, name: str) -> bytes =
+    output if output is not None else error(f'Terminal does not define required capability "{name}"') where:
+        output = _probe(terminal, name)
+
+
+def _with_parameters(terminal: Terminal, name: str) -> ((...) -> bytes)? =
+    match getCapability(terminal, tiGetOutput(name)):
+        case Just(output) = (*params) => output(*params).encode("latin-1")
+        case Nothing() = None
+
+
+data _Styles(
+    set_all: ((...) -> bytes)?,
+    changes: T.Any,
+    start_italic: bytes,
+    start_strikethrough: bytes,
+):
+    """
+    How to change how text looks: all at once (except for italic and
+    strikethrough), or one change at a time, for those that it has.
+    """
+
+
+def _styles(terminal: Terminal) -> _Styles:
+    known = [
+        (ApplyStandout(), "smso"),
+        (RemoveStandout(), "rmso"),
+        (ApplyItalic(), "sitm"),
+        (RemoveItalic(), "ritm"),
+        (ApplyStrikethrough(), "smxx"),
+        (RemoveStrikethrough(), "rmxx"),
+        (ApplyUnderline(), "smul"),
+        (RemoveUnderline(), "rmul"),
+        (ApplyReverseVideo(), "rev"),
+        (ApplyDim(), "dim"),
+        (ApplyBold(), "bold"),
+    ]
+    changes = frozendict(
+        (change, output) for change, name in known for output in [_probe(terminal, name)] if output is not None
+    )
+    return _Styles(
+        _with_parameters(terminal, "sgr"),
+        changes,
+        changes.get(ApplyItalic(), b""),
+        changes.get(ApplyStrikethrough(), b""),
+    )
+
+
+# (blink can only be started with all of them)
+_starts: (Style; StyleStateChange)[] = (
+    (standout, ApplyStandout()),
+    (underline, ApplyUnderline()),
+    (italic, ApplyItalic()),
+    (strikethrough, ApplyStrikethrough()),
+    (reverseVideo, ApplyReverseVideo()),
+    (dim, ApplyDim()),
+    (bold, ApplyBold()),
+)
+
+_sgr_order: Style[] = (standout, underline, reverseVideo, blink, dim, bold)
+
+
+def _set_all(styles: _Styles, style: Style) -> bytes =
+    """Everything at once, which also makes the colors the default."""
+    b"" if styles.set_all is None else b"".join([
+        styles.set_all(*(int(hasStyle(style, s)) for s in _sgr_order), 0, 0, 0),
+        styles.start_italic if hasStyle(style, italic) else b"",
+        styles.start_strikethrough if hasStyle(style, strikethrough) else b"",
+    ])
+
+
+data _Colors(foreground: int -> bytes, background: int -> bytes, order: T.Tuple[int, ...]):
+    """How to change colors, some terminals having an order of their own for the first 8."""
+
+
+def _colors(terminal: Terminal) -> _Colors:
+    setters = [_with_parameters(terminal, name) for name in ("setaf", "setab", "setf", "setb")]
+    match setters:
+        case [fore, back, _, _] if fore is not None and back is not None:
+            return _Colors(fore, back, tuple(range(8)))
+        case [_, _, fore, back] if fore is not None and back is not None:
+            return _Colors(fore, back, (0, 4, 2, 6, 1, 5, 3, 7))
+        case _:
+            # (it has none, so none will be asked for)
+            return _Colors(const(b""), const(b""), tuple(range(8)))
+
+
+def _window_size(fd: int) -> (int; int) =
+    w, h where:
+        w, h = _os.get_terminal_size(fd)
+
+
+def _write_color(colors: _Colors, in_back: bool, color: Color) -> bytes:
+    setter = colors.background if in_back else colors.foreground
+    match color:
+        case RGBColor(r, g, b):
+            return f"\x1b[{48 if in_back else 38};2;{r};{g};{b}m".encode()
+        case Color240(code):
+            return setter(16 + code)
+        case ISOColor(code):
+            return setter(colors.order[code] if code < 8 else code)
+
+
+def _write_colors(colors: _Colors, attr: FixedAttr) -> bytes = b"".join(
+    _write_color(colors, in_back, color.x)
+    for in_back, color in ((False, attr.fixedForeColor), (True, attr.fixedBackColor)) if color `isinstance` Just
+)
+
+
+def _write_changes(colors: _Colors, changes: DisplayAttrDiff) -> bytes = b"".join(
+    _write_color(colors, in_back, change.color)
+    for in_back, change in ((False, changes.foreColorDiff), (True, changes.backColorDiff))
+    if change `isinstance` SetColor
+)
+
+
+case def _write_url:
+    type(change: URLDiff) -> bytes
+    case(LinkTo(url)) = b"\x1b]8;;" + url + b"\a"
+    case(EndLink()) = b"\x1b]8;;\a"
+    case(_) = b""
+
+
+def _to_default(change: DisplayColorDiff) -> bool = change == ColorToDefault()
+
+
+def _set_attr(
+    styles: _Styles,
+    colors: _Colors,
+    default: bool -> bytes,
+    links: bool,
+    before: FixedAttr,
+    wanted: Attr,
+    changes: DisplayAttrDiff,
+) -> bytes:
+    attr = fixDisplayAttr(before, wanted)
+    style = attr.fixedStyle
+    # (the default for one color can only be had by going back to it for
+    #  everything)
+    restart = _to_default(changes.foreColorDiff) or _to_default(changes.backColorDiff)
+    needed = [start for s, start in _starts if hasStyle(style, s)] if restart else list(changes.styleDiffs)
+    link = _write_url(changes.urlDiff) if links else b""
+    if styles.set_all is not None and (
+        any(change not in styles.changes for change in needed) or restart and hasStyle(style, blink)
+    ):
+        return link + _set_all(styles, style) + _write_colors(colors, attr)
+    each = b"".join(styles.changes.get(change, b"") for change in needed)
+    return (
+        link + default(False) + each + _write_colors(colors, attr) if restart
+        else link + each + _write_changes(colors, changes)
+    )
+
+
+# The output itself:
+
+
+def _write_all(fd: int, content: bytes) -> Unit =
+    () if not content else _write_all(fd, content[_os.write(fd, content) :])
+
+
+def _set_window_size(fd: int, region: DisplayRegion) -> Unit:
+    from fcntl import ioctl
+    from termios import TIOCSWINSZ
+    width, height = region
+    ioctl(fd, TIOCSWINSZ, _struct.pack("HHHH", height, width, 0, 0))
+    return ()
+
+
+@do
+async def _reserve_terminfo(name: str, fd: int, mode: ColorMode) -> IO[Output]:
+    """A terminal that does what terminfo says."""
+    terminal = await setupTerm(name)
+    styles = _styles(terminal)
+    colors = _colors(terminal)
+    state = await newIORef(initialAssumedState)
+    links = await newIORef(False)
+    write: bytes -> IO[Unit] = content => IO(() => _write_all(fd, content))
+    probe: str -> bytes = capability => _probe(terminal, capability) or b""
+    move = _with_parameters(terminal, "cup")
+    reset = _require(terminal, "sgr0") + styles.changes.get(RemoveStrikethrough(), b"")
+    default: bool -> bytes = with_links => reset + (_write_url(EndLink()) if with_links else b"")
+
+    @do
+    async def set_mode(which: Mode, on: bool) -> IO[Unit]:
+        if which == Hyperlink() and on != await readIORef(links):
+            await writeIORef(links, on)
+            await writeIORef(state, initialAssumedState)
+        return pure(())
+
+    def context(output: Output, region: DisplayRegion) -> IO[DisplayContext] = IO(() => DisplayContext(
+        contextDevice=output,
+        contextRegion=region,
+        writeMoveCursor=(x, y) => move(y, x) if move is not None else b"",
+        writeShowCursor=probe("cnorm"),
+        writeHideCursor=probe("civis"),
+        writeSetAttr=_set_attr$(styles, colors, default),
+        writeDefaultAttr=default,
+        writeRowEnd=_require(terminal, "el"),
+        inlineHack=IO(() => ()),
+    ))
+
+    if move is None:
+        return error('Terminal does not define required capability "cup"')
+    return pure(Output(
+        terminalID=name,
+        releaseTerminal=write(reset + probe("cnorm")),
+        reserveDisplay=write(probe("smcup") + _require(terminal, "clear")),
+        releaseDisplay=write(probe("rmcup") + probe("cnorm")),
+        setDisplayBounds=region => IO(() => _set_window_size(fd, region)),
+        displayBounds=IO(() => _window_size(fd)),
+        outputByteBuffer=write,
+        supportsCursorVisibility=bool(probe("civis")),
+        supportsMode=(. == Hyperlink()),
+        setMode=set_mode,
+        getModeStatus=which => readIORef(links) if which == Hyperlink() else IO(() => False),
+        assumedStateRef=state,
+        mkDisplayContext=context,
+        ringTerminalBell=write(probe("bel")),
+        supportsBell=IO(() => bool(probe("bel"))),
+        supportsItalics=IO(() => bool(probe("sitm") and probe("ritm"))),
+        supportsStrikethrough=IO(() => bool(probe("smxx") and probe("rmxx"))),
+        outputColorMode=mode,
+        setOutputWindowTitle=const(IO(() => ())),
+    ))
+
+
+#: What turns each mode on and off, in terminals like xterm.
+_switches: T.Dict[Mode, (bytes; bytes)] = {
+    Mouse(): (b"\x1b[?1000h\x1b[?1002h\x1b[?1006h", b"\x1b[?1000l\x1b[?1002l\x1b[?1006l"),
+    Focus(): (b"\x1b[?1004h", b"\x1b[?1004l"),
+    BracketedPaste(): (b"\x1b[?2004h", b"\x1b[?2004l"),
+}
+
+
+def _title(title: str) -> bytes =
+    f"\x1b]2;{shown}\a".encode() where:
+        shown = "".join(c if c.isprintable() else repr(c)[1:-1] for c in title)
+
+
+@do
+async def _reserve_xterm(name: str, fd: int, mode: ColorMode) -> IO[Output]:
+    """A terminal that can also tell about the mouse, and so on."""
+    basic = await _reserve_terminfo("xterm" if name == "xterm-color" else name, fd, mode)
+    on: T.Dict[Mode, IORef[bool]] = {which: unIO(newIORef(False)) for which in _switches}
+
+    @do
+    async def set_mode(which: Mode, wanted: bool) -> IO[Unit]:
+        if which not in on:
+            return basic.setMode(which, wanted)
+        if wanted != await readIORef(on[which]):
+            await basic.outputByteBuffer(_switches[which][0 if wanted else 1])
+            await writeIORef(on[which], wanted)
+        return pure(())
+
+    @do
+    async def release() -> IO[Unit]:
+        await set_mode(BracketedPaste(), False)
+        await set_mode(Mouse(), False)
+        await set_mode(Focus(), False)
+        return basic.releaseTerminal
+
+    @do
+    async def context(output: Output, region: DisplayRegion) -> IO[DisplayContext]:
+        made: DisplayContext = await basic.mkDisplayContext(output, region)
+        # (for the background's color not to be in the rest of the line)
+        return pure(made._replace(inlineHack=output.outputByteBuffer(b"\x1b[K")))
+
+    return pure(basic._replace(
+        terminalID=basic.terminalID + " (xterm-color)",
+        releaseTerminal=release(),
+        mkDisplayContext=context,
+        supportsMode=const(True),
+        getModeStatus=which => readIORef(on[which]) if which in on else basic.getModeStatus(which),
+        setMode=set_mode,
+        setOutputWindowTitle=title => basic.outputByteBuffer(_title(title)),
+    ))
+
+
+@do
+async def buildOutput(config: VtyUserConfig, settings: UnixSettings) -> IO[Output]:
+    """buildOutput :: VtyUserConfig -> UnixSettings -> IO Output"""
+    name = settings.settingTermName
+    mode = match config.configPreferredColorMode:
+        case Just(preferred) = preferred
+        case Nothing() = await detectColorMode(name)
+    reserve = _reserve_xterm if name.startswith(("xterm", "screen", "tmux", "rxvt")) else _reserve_terminfo
+    return reserve(name, settings.settingOutputFd, mode)
+
+
+__all__ = [
+    "detectColorMode",
+    "buildOutput",
+]

@@ -1,0 +1,359 @@
+"""Tests for System.Console.Terminfo and Graphics.Vty."""
+
+import json as _json
+import os as _os
+import subprocess as _subprocess
+import sys as _sys
+import typing as T
+
+import pytest
+
+from prelude import Just, nothing, seqM
+from prelude.base.io import unIO
+from prelude.Data.IORef import readIORef
+from prelude.Data.Maybe import fromMaybe, isJust
+from prelude.Graphics.Vty import (
+    BLeft,
+    BRight,
+    BScrollDown,
+    ColorMode16,
+    EvGainedFocus,
+    EvKey,
+    EvLostFocus,
+    EvMouseDown,
+    EvMouseUp,
+    EvPaste,
+    Event,
+    FilledBackground,
+    FullColor,
+    Image,
+    KBS,
+    KBackTab,
+    KChar,
+    KDel,
+    KEnter,
+    KEsc,
+    KFun,
+    KHome,
+    KLeft,
+    KPageDown,
+    KUp,
+    MCtrl,
+    MMeta,
+    MShift,
+    Picture,
+    addToTop,
+    backgroundFill,
+    bold,
+    charFill,
+    crop,
+    cropLeft,
+    cropRight,
+    defAttr,
+    displayContext,
+    emptyImage,
+    green,
+    hasStyle,
+    horizCat,
+    imageHeight,
+    imageWidth,
+    italic,
+    pad,
+    picForImage,
+    picForLayers,
+    red,
+    resize,
+    safeWcswidth,
+    string,
+    styleMask,
+    translate,
+    underline,
+    vertCat,
+    wcwidth,
+    withForeColor,
+    withStyle,
+    outputPicture,
+    defaultConfig,
+)
+from prelude.Graphics.Vty import operator <|>, operator <->
+from prelude.Graphics.Vty.Attributes.Color240 import color240CodeToRGB, rgbColorToColor240
+from prelude.Graphics.Vty.Config import runParseConfig
+from prelude.Graphics.Vty.Inline import applyStyle, defaultAll, foreColor, putAttrChange, removeStyle
+from prelude.Graphics.Vty.Output.Mock import mockTerminal
+from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic
+from prelude.Graphics.Vty.Platform.Unix import mkVtyWithSettings
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import classify, classifyBlock, nothingRead
+from prelude.Graphics.Vty.Platform.Unix.Input.Terminfo import classifyMapForTerm
+from prelude.Graphics.Vty.Platform.Unix.Settings import UnixSettings
+from prelude.Graphics.Vty.Span import RowEnd, Skip, TextSpan
+from prelude.System.Console.Terminfo import (
+    getCapability, keyUp, setupTerm, termColors, tiGetFlag, tiGetNum, tiGetStr, tParm, withBold
+)
+
+
+# terminfo:
+
+_folders = ("/usr/share/terminfo", "/lib/terminfo", "/etc/terminfo")
+
+_known = [
+    term
+    for term in ("xterm", "xterm-256color", "linux", "screen", "tmux-256color", "vt100", "vt220", "rxvt", "ansi")
+    if any(_os.path.exists(_os.path.join(folder, term[0], term)) for folder in _folders)
+]
+
+_strings = ("smcup", "rmcup", "cup", "setaf", "setab", "sgr", "sgr0", "kcuu1", "clear", "el", "bold", "acsc")
+_parameters = (("cup", (5, 7)), ("setaf", (3,)), ("setaf", (11,)), ("setaf", (200,)), ("sgr", (1, 0, 1, 0, 0, 1)))
+
+# curses can only set up one terminal in each process
+_curses = """
+import curses, json, re, sys
+term, names, params = sys.argv[1], *map(json.loads, sys.argv[2:])
+curses.setupterm(term, 1)
+text = lambda s: None if s is None else s.decode("latin-1")
+# (it leaves in how long to wait after some of it)
+made = lambda name, ps: re.sub(r"\\$<[^>]*>", "", text(curses.tparm(curses.tigetstr(name) or b"", *ps)))
+print(json.dumps([
+    [text(curses.tigetstr(name)) for name in names],
+    [curses.tigetnum("colors"), curses.tigetnum("it")],
+    [curses.tigetflag("am") == 1, curses.tigetflag("bce") == 1],
+    [made(name, ps) for name, ps in params],
+]))
+"""
+
+
+@pytest.mark.parametrize("term", _known)
+def test_terminfo_is_like_curses(term: str):
+    pytest.importorskip("curses")
+    expected = _json.loads(_subprocess.run(
+        [_sys.executable, "-c", _curses, term, _json.dumps(_strings), _json.dumps(_parameters)],
+        stdout=_subprocess.PIPE,
+        check=True,
+    ).stdout)
+    terminal = unIO(setupTerm(term))
+    text = name => fromMaybe(None, getCapability(terminal, tiGetStr(name)))
+    assert [
+        [text(name) for name in _strings],
+        [fromMaybe(-1, getCapability(terminal, tiGetNum(name))) for name in ("colors", "it")],
+        [fromMaybe(False, getCapability(terminal, tiGetFlag(name))) for name in ("am", "bce")],
+        [tParm(text(name) or "", *ps) for name, ps in _parameters],
+    ] == expected
+
+
+def test_terminfo():
+    terminal = unIO(setupTerm("xterm-256color"))
+    assert getCapability(terminal, termColors) == Just(256)
+    assert getCapability(terminal, withBold) |> isJust
+    assert getCapability(terminal, keyUp) |> isJust
+    assert getCapability(terminal, tiGetStr("nonsense")) == nothing
+    assert getCapability(terminal, tiGetStr("nonsense").__alt__(tiGetStr("bold"))) == Just("\x1b[1m")
+
+
+# Colors:
+
+
+def test_colors():
+    assert [rgbColorToColor240(*rgb) for rgb in [(255, 0, 0), (0, 0, 0), (255, 255, 255), (8, 8, 8)]] == [
+        180, 0, 215, 216
+    ]
+    assert [color240CodeToRGB(n).__fmap__((def (rgb) => rgbColorToColor240(*rgb))) for n in range(240)] == list(
+        map(Just, range(240))
+    )
+
+
+def test_styles():
+    attr = ((defAttr `withStyle` bold) `withStyle` underline) `withForeColor` green
+    assert (hasStyle(styleMask(attr), bold), hasStyle(styleMask(attr), italic)) == (True, False)
+
+
+# Images:
+
+
+def test_widths():
+    assert [wcwidth(c) for c in "a\u0301界🎉"] == [1, 0, 2, 2]
+    assert safeWcswidth("a界") == 3
+
+
+def _lines(picture: Picture, width: int, height: int) -> T.List[str]:
+    def shown(op: T.Any) -> str =
+        match op:
+            case TextSpan(_, _, _, text) = text
+            case Skip(n) = "." * n
+            case RowEnd(_) = ""
+
+    return ["".join(map(shown, row)) for row in displayOpsForPic(picture, (width, height))]
+
+
+def _shown(image: Image, width: int, height: int) -> T.List[str] = _lines(picForImage(image), width, height)
+
+
+def test_images():
+    text = string$(defAttr)
+    both = text("ab") <|> text("c")
+    assert (imageWidth(both), imageHeight(both)) == (3, 1)
+    assert _shown(both <-> text("defg"), 5, 3) == ["abc ", "defg", ""]
+    assert _shown(vertCat([text("a"), text("b")]) <|> text("c"), 3, 2) == ["ac", "b "]
+    assert _shown(horizCat([text("a"), backgroundFill(2, 1), text("b")]), 5, 1) == ["a  b"]
+    assert _shown(charFill(defAttr, "x", 2, 2), 3, 3) == ["xx", "xx", ""]
+    assert imageWidth(emptyImage) == 0
+    assert _shown(pad(1, 1, 0, 0, text("a")), 3, 2) == ["  ", " a"]
+    assert _shown(translate(2, 0, text("a")), 3, 1) == ["  a"]
+
+
+def test_cropping():
+    image = string(defAttr, "hello") <-> string(defAttr, "world")
+    assert _shown(cropRight(3, image), 9, 2) == ["hel", "wor"]
+    assert _shown(cropLeft(3, image), 9, 2) == ["llo", "rld"]
+    assert _shown(crop(2, 1, image), 9, 2) == ["he", ""]
+    assert _shown(cropRight(2, string(defAttr, "a界b")), 9, 1) == ["a…"]
+    assert _shown(cropLeft(2, string(defAttr, "a界b")), 9, 1) == ["…b"]
+    big = resize(7, 3, image)
+    assert (imageWidth(big), imageHeight(big)) == (7, 3)
+    # what doesn't fit on the screen isn't shown
+    assert _shown(image, 3, 1) == ["hel"]
+
+
+def test_layers():
+    front = translate(2, 0, string(defAttr, "XX"))
+    back = string(defAttr, "-----") <-> string(defAttr, "=====")
+    assert _lines(picForLayers([front, back]), 6, 2) == ["--XX-", "====="]
+    assert _lines(addToTop(picForImage(back), front), 6, 2) == ["--XX-", "====="]
+    filled = picForImage(string(defAttr, "a"))._replace(picBackground=FilledBackground(".", defAttr))
+    assert _lines(filled, 3, 2) == ["a..", "..."]
+
+
+# Output:
+
+
+def _mock(picture: Picture) -> bytes:
+    written, output = unIO(mockTerminal((5, 2)))
+    context = unIO(displayContext(output, (5, 2)))
+    unIO(outputPicture(context, picture))
+    return unIO(readIORef(written))
+
+
+def test_output():
+    # (as vty's own tests have it: hide the cursor, then each of the lines)
+    assert _mock(picForImage(string(defAttr, "abcde"))) == b"HMDAabcdeMDDE"
+
+
+# Input:
+
+
+def _events(*blocks: bytes) -> T.List[Event]:
+    table = classifyMapForTerm("xterm", unIO(setupTerm("xterm")))
+
+    def go(before: T.Any, rest: T.Tuple[bytes, ...], done: T.List[Event]) -> T.List[Event]:
+        if not rest:
+            return done
+        events, after = classifyBlock(classify(table), before, rest[0])
+        return go(after, rest[1:], done + list(events))
+
+    return go(nothingRead, blocks, [])
+
+
+def test_keys():
+    assert _events(b"a", b"\xc3\xa9", b"\n", b"\t", b"\x7f") == [
+        EvKey(KChar("a"), ()), EvKey(KChar("é"), ()), EvKey(KEnter(), ()), EvKey(KChar("\t"), ()), EvKey(KBS(), ())
+    ]
+    assert _events(b"\x01", b"\x1bx") == [EvKey(KChar("a"), (MCtrl(),)), EvKey(KChar("x"), (MMeta(),))]
+    assert _events(b"\x1b[A", b"\x1bOA", b"\x1b[1;5D", b"\x1b[Z", b"\x1b[3~", b"\x1b[6~", b"\x1b[H") == [
+        EvKey(KUp(), ()), EvKey(KUp(), ()), EvKey(KLeft(), (MCtrl(),)), EvKey(KBackTab(), ()), EvKey(KDel(), ()),
+        EvKey(KPageDown(), ()), EvKey(KHome(), ()),
+    ]
+    assert _events(b"\x1bOP", b"\x1b[15~") == [EvKey(KFun(1), ()), EvKey(KFun(5), ())]
+    # several can come at once, and one in several parts
+    assert _events(b"ab\x1b[Ac") == [
+        EvKey(KChar("a"), ()), EvKey(KChar("b"), ()), EvKey(KUp(), ()), EvKey(KChar("c"), ())
+    ]
+    assert _events(b"\xe7\x95", b"\x8c") == [EvKey(KChar("界"), ())]
+
+
+def test_escape_by_itself():
+    assert _events(b"\x1b") == [EvKey(KEsc(), ())]
+
+
+def test_mouse():
+    assert _events(b"\x1b[<0;3;4M", b"\x1b[<0;3;4m", b"\x1b[<65;1;1M", b"\x1b[<18;1;2M") == [
+        EvMouseDown(2, 3, BLeft(), ()),
+        EvMouseUp(2, 3, Just(BLeft())),
+        EvMouseDown(0, 0, BScrollDown(), ()),
+        EvMouseDown(0, 1, BRight(), (MCtrl(),)),
+    ]
+    assert _events(b"\x1b[M #$", b"\x1b[M##$") == [EvMouseDown(2, 3, BLeft(), ()), EvMouseUp(2, 3, nothing)]
+
+
+def test_pastes_and_focus():
+    assert _events(b"\x1b[200~some\ntext\x1b[201~z") == [EvPaste(b"some\ntext"), EvKey(KChar("z"), ())]
+    assert _events(b"\x1b[200~in ", b"three ", b"parts\x1b[20", b"1~") == [EvPaste(b"in three parts")]
+    assert _events(b"\x1b[I\x1b[O") == [EvGainedFocus(), EvLostFocus()]
+
+
+# Settings:
+
+
+def test_config():
+    config = runParseConfig("vtyrc", b"""\
+map _       "\\ESC[B"    KUp   []
+map "xterm" "\\ESC[D"    KLeft [MShift]
+this is not anything
+colorMode "FullColor"
+debugLog "/tmp/log"
+""")
+    assert config.configInputMap == (
+        (nothing, b"\x1b[B", EvKey(KUp(), ())), (Just("xterm"), b"\x1b[D", EvKey(KLeft(), (MShift(),)))
+    )
+    assert (config.configPreferredColorMode, config.configDebugLog) == (Just(FullColor()), Just("/tmp/log"))
+
+
+# A whole terminal:
+
+
+def _read(fd: int, until: bytes, before: bytes = b"") -> bytes:
+    if until in before:
+        return before
+    return _read(fd, until, before + _os.read(fd, 65536))
+
+
+@pytest.mark.skipif(not hasattr(_os, "openpty"), reason="there are no pseudoterminals here")
+def test_vty():
+    import fcntl
+    import struct
+    import termios
+    outside, inside = _os.openpty()
+    fcntl.ioctl(inside, termios.TIOCSWINSZ, struct.pack("HHHH", 4, 20, 0, 0))
+    before = termios.tcgetattr(inside)
+    config = defaultConfig._replace(configPreferredColorMode=Just(ColorMode16()))
+    vty = unIO(mkVtyWithSettings(config, UnixSettings(inside, inside, "xterm")))
+    try:
+        assert unIO(vty.outputIface.displayBounds) == (20, 4)
+        image = string(defAttr `withForeColor` red, "stop") <-> string(defAttr `withStyle` bold, "go")
+        unIO(vty.update(picForImage(image)))
+        first = _read(outside, b"go")
+        assert b"\x1b[31mstop" in first and b"\x1b[?1049h" in first
+        # only what has changed is written
+        unIO(vty.update(picForImage(string(defAttr `withForeColor` red, "stop") <-> string(defAttr, "went"))))
+        second = _read(outside, b"went")
+        assert b"stop" not in second
+        _os.write(outside, b"q\x1b[A")
+        assert [unIO(vty.nextEvent), unIO(vty.nextEvent)] == [EvKey(KChar("q"), ()), EvKey(KUp(), ())]
+        assert unIO(vty.nextEventNonblocking) == nothing
+        assert not unIO(vty.isShutdown)
+    finally:
+        unIO(vty.shutdown)
+    assert unIO(vty.isShutdown)
+    assert termios.tcgetattr(inside) == before
+    assert b"\x1b[?1049l" in _read(outside, b"\x1b[?1049l")
+    _os.close(inside)
+    _os.close(outside)
+
+
+def test_inline():
+    written, output = unIO(mockTerminal((5, 2)))
+    unIO(putAttrChange(output, foreColor(red) `seqM` applyStyle(bold)))
+    # (the first change starts from what's known: the default)
+    assert unIO(readIORef(written)) == b"DA"
+    unIO(putAttrChange(output, defaultAll))
+    assert unIO(readIORef(written)) == b"A"
+    with pytest.raises(Exception, match="Cannot removeStyle"):
+        unIO(putAttrChange(output, removeStyle(bold)))
+    unIO(putAttrChange(output, applyStyle(bold) `seqM` removeStyle(bold)))

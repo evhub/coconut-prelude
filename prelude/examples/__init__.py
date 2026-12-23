@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd697dd3b
+# __coconut_hash__ = 0xe0991b3c
 
 # Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../prelude-source/examples/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -22,6 +22,7 @@ Complete programs that use the prelude:
 - checks: a runner of checks (Tasty and others)
 - chat: a chat room (WebSockets, STM)
 - site: a build program that makes a website out of notes (Shake, Mustache)
+- board: a board of tasks in the terminal, whose keys can be changed (Brick)
 """
 
 # Coconut Header: -------------------------------------------------------------

@@ -1,0 +1,280 @@
+"""
+Graphics.Vty.Output: where pictures go. An Output is what a terminal can do;
+only the lines that have changed since the last picture are written.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.classes import pure
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Data.IORef import IORef, modifyIORef, readIORef
+from prelude.Graphics.Vty.Attributes import Attr, Default, FixedAttr, MaybeDefault, SetTo, defaultStyleMask
+from prelude.Graphics.Vty.Attributes.Color import (
+    Color, Color240, ColorMode, ColorMode16, ColorMode240, ColorMode8, FullColor, ISOColor, NoColor, RGBColor, color240
+)
+from prelude.Graphics.Vty.DisplayAttributes import DisplayAttrDiff, displayAttrDiffs, fixDisplayAttr
+from prelude.Graphics.Vty.Image import DisplayRegion
+from prelude.Graphics.Vty.Picture import AbsoluteCursor, Cursor, CursorAt, NoCursor, Picture, PositionOnly
+from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic
+from prelude.Graphics.Vty.Span import (
+    DisplayOps,
+    RowEnd,
+    Skip,
+    SpanOp,
+    SpanOps,
+    TextSpan,
+    columnsToCharOffset,
+    spanOpHasWidth,
+)
+
+
+union Mode:
+    """
+    data Mode = Mouse | BracketedPaste | Focus | Hyperlink
+    -- what can be turned on: events for the mouse, for text that's pasted,
+    --  and for the terminal's window becoming the active one, and links
+    """
+    data Mouse()
+    data BracketedPaste()
+    data Focus()
+    data Hyperlink()
+
+
+data AssumedState(prevFattr: Maybe[FixedAttr], prevOutputOps: Maybe[DisplayOps]):
+    """
+    data AssumedState = AssumedState {prevFattr :: Maybe FixedAttr, prevOutputOps :: Maybe DisplayOps}
+    -- what's on the screen now
+    """
+
+
+#: initialAssumedState :: AssumedState
+initialAssumedState = AssumedState(nothing, nothing)
+
+
+data Output(
+    terminalID: str,
+    releaseTerminal: IO[Unit],
+    reserveDisplay: IO[Unit],
+    releaseDisplay: IO[Unit],
+    setDisplayBounds: DisplayRegion -> IO[Unit],
+    displayBounds: IO[DisplayRegion],
+    outputByteBuffer: bytes -> IO[Unit],
+    supportsCursorVisibility: bool,
+    supportsMode: Mode -> bool,
+    setMode: (Mode, bool) -> IO[Unit],
+    getModeStatus: Mode -> IO[bool],
+    assumedStateRef: IORef[AssumedState],
+    mkDisplayContext: (T.Any, DisplayRegion) -> IO[T.Any],
+    ringTerminalBell: IO[Unit],
+    supportsBell: IO[bool],
+    supportsItalics: IO[bool],
+    supportsStrikethrough: IO[bool],
+    outputColorMode: ColorMode,
+    setOutputWindowTitle: str -> IO[Unit],
+):
+    """
+    data Output = Output {terminalID :: String, releaseTerminal, reserveDisplay, releaseDisplay :: IO (),
+        setDisplayBounds :: (Int, Int) -> IO (), displayBounds :: IO DisplayRegion,
+        outputByteBuffer :: ByteString -> IO (), supportsCursorVisibility :: Bool, supportsMode :: Mode -> Bool,
+        setMode :: Mode -> Bool -> IO (), getModeStatus :: Mode -> IO Bool, …}
+    """
+
+    def __repr__(self) -> str = f"<Output {self.terminalID}>"
+
+
+data DisplayContext(
+    contextDevice: Output,
+    contextRegion: DisplayRegion,
+    writeMoveCursor: (int, int) -> bytes,
+    writeShowCursor: bytes,
+    writeHideCursor: bytes,
+    writeSetAttr: (bool, FixedAttr, Attr, DisplayAttrDiff) -> bytes,
+    writeDefaultAttr: bool -> bytes,
+    writeRowEnd: bytes,
+    inlineHack: IO[Unit],
+):
+    """
+    data DisplayContext = DisplayContext {contextDevice :: Output, contextRegion :: DisplayRegion,
+        writeMoveCursor :: Int -> Int -> Write, writeShowCursor, writeHideCursor :: Write,
+        writeSetAttr :: Bool -> FixedAttr -> Attr -> DisplayAttrDiff -> Write, writeDefaultAttr :: Bool -> Write,
+        writeRowEnd :: Write, inlineHack :: IO ()}
+    -- what to write to a terminal of a size; a Write is bytes
+    """
+
+    def __repr__(self) -> str = f"<DisplayContext {self.contextRegion}>"
+
+
+def displayContext(output: Output, region: DisplayRegion) -> IO[DisplayContext] =
+    """displayContext :: Output -> DisplayRegion -> IO DisplayContext"""
+    output.mkDisplayContext(output, region)
+
+
+@do
+async def _write(output: Output, what: DisplayContext -> bytes) -> IO[Unit]:
+    context = await displayContext(output, await output.displayBounds)
+    return output.outputByteBuffer(what(context))
+
+
+@do
+async def setCursorPos(output: Output, x: int, y: int) -> IO[Unit]:
+    """setCursorPos :: Output -> Int -> Int -> IO () -- if it's on the screen"""
+    w, h = await output.displayBounds
+    return _write(output, c => c.writeMoveCursor(x, y)) if 0 <= x < w and 0 <= y < h else pure(())
+
+
+def hideCursor(output: Output) -> IO[Unit] =
+    """hideCursor :: Output -> IO ()"""
+    _write(output, .writeHideCursor)
+
+
+def \showCursor(output: Output) -> IO[Unit] =
+    """showCursor :: Output -> IO ()"""
+    _write(output, .writeShowCursor)
+
+
+@do
+async def outputPicture(context: DisplayContext, pic: Picture) -> IO[Unit]:
+    """outputPicture :: DisplayContext -> Picture -> IO () -- writes what isn't on the screen yet"""
+    output = context.contextDevice
+    links = await output.getModeStatus(Hyperlink())
+    state = await readIORef(output.assumedStateRef)
+    ops = displayOpsForPic(pic, context.contextRegion)
+    before: DisplayOps = match state.prevOutputOps:
+        case Just(shown) if len(shown) == len(ops) and _across(shown) == _across(ops) = shown
+        case _ = ()
+    rows = [
+        _row(links, context, y, row) for y, row in enumerate(ops)
+        if not before or before[y] != row
+    ]
+    await output.outputByteBuffer(b"".join([
+        context.writeHideCursor if output.supportsCursorVisibility else b"",
+        *rows,
+        _cursor(context, ops, pic.picCursor) if output.supportsCursorVisibility else b"",
+    ]))
+    return modifyIORef(output.assumedStateRef, ._replace(prevOutputOps=Just(ops)))
+
+
+def _across(ops: DisplayOps) -> int =
+    """The width of the screen that these are for."""
+    sum(n for _, n in _widths(ops[0])) if ops else 0
+
+
+def _widths(row: SpanOps) -> T.List[(int; int)] = [
+    width for op in row for width in _width(op)
+]
+
+
+def _width(op: SpanOp) -> T.List[(int; int)]:
+    match spanOpHasWidth(op):
+        case Just(width):
+            return [width]
+        case Nothing():
+            return []
+
+
+#: How text looks at the start of a line.
+_plain = FixedAttr(defaultStyleMask, nothing, nothing, nothing)
+
+
+def _row(links: bool, context: DisplayContext, y: int, row: SpanOps) -> bytes:
+    """Everything to write for one line."""
+    looks = reduce((before, op) => [*before, _after(context, before[-1], op)], row, [_plain])
+    return b"".join([
+        context.writeMoveCursor(0, y),
+        context.writeDefaultAttr(links),
+        *(_span(links, context, before, op) for before, op in zip(looks, row)),
+    ])
+
+
+case def _after:
+    type(context: DisplayContext, before: FixedAttr, op: SpanOp) -> FixedAttr
+    case(context, before, TextSpan(attr, _, _, _)) = fixDisplayAttr(
+        before, limitAttrForDisplay(context.contextDevice, attr)
+    )
+    case(_, before, _) = before
+
+
+case def _span:
+    type(links: bool, context: DisplayContext, before: FixedAttr, op: SpanOp) -> bytes
+    case(links, context, before, TextSpan(attr, _, _, text)):
+        limited = limitAttrForDisplay(context.contextDevice, attr)
+        changes = displayAttrDiffs(before, fixDisplayAttr(before, limited))
+        return context.writeSetAttr(links, before, limited, changes) + text.encode("utf-8", "replace")
+    case(links, context, _, RowEnd(_)) = context.writeDefaultAttr(links) + context.writeRowEnd
+    case(_, _, _, Skip(_)) = b""
+
+
+case def _cursor:
+    type(context: DisplayContext, ops: DisplayOps, cursor: Cursor) -> bytes
+    case(_, _, NoCursor()) = b""
+    case(context, _, AbsoluteCursor(x, y)) = context.writeShowCursor + _move(context, x, y)
+    case(context, _, PositionOnly(True, x, y)) = _move(context, x, y)
+    case(context, ops, PositionOnly(_, x, y)) = _move(context, _column(context, ops, x, y), y)
+    case(context, ops, CursorAt(x, y)) = context.writeShowCursor + _move(context, _column(context, ops, x, y), y)
+
+
+def _clamp(last: int, n: int) -> int = max(0, min(last, n))
+
+
+def _move(context: DisplayContext, x: int, y: int) -> bytes = context.writeMoveCursor(_clamp(w - 1, x), _clamp(h - 1, y)) where:
+    w, h = context.contextRegion
+
+
+def _column(context: DisplayContext, ops: DisplayOps, x: int, y: int) -> int =
+    """The column of a character of a line."""
+    _column_of(_clamp(w - 1, x), list(ops[_clamp(h - 1, y)]) if ops else [], 0) where:
+        w, h = context.contextRegion
+
+
+case def _column_of:
+    type(char: int, row: SpanOp[], column: int) -> int
+    case(_, [], column) = column
+    case(char, [op] + rest, column):
+        chars, width = _width(op)[0]
+        return (
+            _column_of(char - chars, rest, column + width) if char > chars
+            else column + (width if char == chars else columnsToCharOffset(char, op))
+        )
+
+
+def limitAttrForDisplay(output: Output, attr: Attr) -> Attr =
+    """limitAttrForDisplay :: Output -> Attr -> Attr -- without colors that it can't show"""
+    attr if mode == FullColor() else attr._replace(
+        attrForeColor=_limited(mode, attr.attrForeColor),
+        attrBackColor=_limited(mode, attr.attrBackColor),
+    ) where:
+        mode = output.outputColorMode
+
+
+case def _limited:
+    type(mode: ColorMode, color: MaybeDefault[Color]) -> MaybeDefault[Color]
+    case(_, color if not color `isinstance` SetTo) = color
+    case(FullColor(), color) = color
+    case(NoColor(), _) = Default()
+    case(ColorMode8(), SetTo(ISOColor(n))) = SetTo(ISOColor(n % 8))
+    case(ColorMode16(), SetTo(ISOColor(n))) = SetTo(ISOColor(n))
+    case(ColorMode240(_), SetTo(ISOColor(n))) = SetTo(ISOColor(n))
+    case(ColorMode240(colors), SetTo(Color240(n)) if n <= colors) = SetTo(Color240(n))
+    case(ColorMode240(colors), SetTo(RGBColor(r, g, b))) = _limited(ColorMode240(colors), SetTo(color240(r, g, b)))
+    case(_, _) = Default()
+
+
+__all__ = [
+    "Mode",
+    "AssumedState",
+    "initialAssumedState",
+    "Output",
+    "DisplayContext",
+    "displayContext",
+    "setCursorPos",
+    "hideCursor",
+    "showCursor",
+    "outputPicture",
+    "limitAttrForDisplay",
+    "Mouse",
+    "BracketedPaste",
+    "Focus",
+    "Hyperlink",
+]

@@ -1,0 +1,475 @@
+"""
+Brick.Forms: forms, which edit the parts of a value with several widgets.
+
+    form = newForm([
+        labelled("Name: ") @@= editTextField(_name, "name", Just(1)),
+        labelled("Age: ") @@= editShowableField(_age, "age", int),
+        checkboxField(_member, "member", "Is a member"),
+    ], User("", 0, False))
+
+Draw it with renderForm, and pass events to handleFormEvent; tab goes from
+field to field. The value is form.formState, which only has what's valid.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Brick.AttrMap import attrName
+from prelude.Brick.Focus import FocusRing, focusGetCurrent, focusNext, focusPrev, focusRing, focusSetCurrent
+from prelude.Brick.Types.Common import Location
+from prelude.Brick.Types.EventM import EventM, get, modify, nestEventM_, put
+from prelude.Brick.Types.Internal import BrickEvent, MouseDown, MouseUp, VtyEvent, Widget
+from prelude.Brick.Widgets.Core import clickable, forceAttr, putCursor, txt, vBox, visible, withDefAttr
+from prelude.Brick.Widgets.Edit import applyEdit, editor, getEditContents, handleEditorEvent, renderEditor
+from prelude.Brick.Widgets.List import (
+    List, handleListEvent, list_, listMoveToElement, listSelectedElement, renderList
+)
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Setter import \set
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Text.Zipper import clearZipper, gotoEOF, insertMany
+from prelude.Graphics.Vty.Input.Events import EvKey, KBackTab, KChar, KDown, KLeft, KRight, KUp
+from prelude.Text.Read import readMaybe
+from prelude.Text.Show import show
+
+operator @@=
+
+
+data FormField[A, B, E, N](
+    formFieldName: N,
+    formFieldValidate: B -> Maybe[A],
+    formFieldExternallyValid: bool,
+    formFieldRender: (bool, B) -> Widget[N],
+    formFieldHandleEvent: BrickEvent[N, E] -> EventM[N, B, Unit],
+):
+    """
+    data FormField a b e n = FormField {formFieldName :: n, formFieldValidate :: b -> Maybe a,
+        formFieldExternallyValid :: Bool, formFieldRender :: Bool -> b -> Widget n,
+        formFieldHandleEvent :: BrickEvent n e -> EventM n b ()}
+    -- a widget with the state b, that edits an a
+    """
+
+
+union FormFieldVisibilityMode:
+    """
+    data FormFieldVisibilityMode = ShowFocusedFieldOnly | ShowCompositeField | ShowAugmentedField
+    -- how much of what has the focus a viewport that it's in shows: just that,
+    --  all of what edits the same part, or that with what @@= added
+    """
+    data ShowFocusedFieldOnly()
+    data ShowCompositeField()
+    data ShowAugmentedField()
+
+
+data FormFieldState[S, E, N](
+    formFieldState: T.Any,
+    formFieldLens: Lens,
+    formFieldUpdate: (T.Any, T.Any) -> T.Any,
+    formFields: T.Tuple[FormField[T.Any, T.Any, E, N], ...],
+    formFieldRenderHelper: Widget[N] -> Widget[N] = ident,
+    formFieldConcat: Widget[N]$[] -> Widget[N] = vBox,
+    formFieldVisibilityMode: FormFieldVisibilityMode = ShowFocusedFieldOnly(),
+):
+    """data FormFieldState s e n -- the fields that edit one part of an s together"""
+
+
+#: a field, from the whole form's first value
+type _MakeField[S, E, N] = S -> FormFieldState[S, E, N]
+
+
+data Form[S, E, N](
+    formState: S,
+    formFocus: FocusRing[N],
+    formFieldStates: T.Tuple[FormFieldState[S, E, N], ...],
+    formConcatAll: Widget[N]$[] -> Widget[N] = vBox,
+):
+    """data Form s e n = Form {formFocus :: FocusRing n, formState :: s, …}"""
+
+
+def newForm[S, E, N](fields: _MakeField[S, E, N]$[], state: S) -> Form[S, E, N] =
+    """newForm :: [s -> FormFieldState s e n] -> s -> Form s e n"""
+    Form(state, focusRing([name for made in states for name in _names(made)]), states) where:
+        states = tuple(make(state) for make in fields)
+
+
+def _names[N](made: FormFieldState[T.Any, T.Any, N]) -> T.List[N] = [f.formFieldName for f in made.formFields]
+
+
+def (
+    helper: Widget[T.Any] -> Widget[T.Any]
+) @@= (make: _MakeField[T.Any, T.Any, T.Any]) -> _MakeField[T.Any, T.Any, T.Any] =
+    """
+    (@@=) :: (Widget n -> Widget n) -> (s -> FormFieldState s e n) -> s -> FormFieldState s e n
+    -- adds something to a field, such as a label
+    """
+    make ..> (made => made._replace(formFieldRenderHelper=made.formFieldRenderHelper ..> helper))
+
+
+# Changing a form:
+
+
+def updateFormState[S, E, N](state: S, form: Form[S, E, N]) -> Form[S, E, N] =
+    """updateFormState :: s -> Form s e n -> Form s e n -- the value, and what's shown of it"""
+    form._replace(formState=state, formFieldStates=tuple(
+        made._replace(formFieldState=made.formFieldUpdate(view(made.formFieldLens, state), made.formFieldState))
+        for made in form.formFieldStates
+    ))
+
+
+def setFormFocus[S, E, N](name: N, form: Form[S, E, N]) -> Form[S, E, N] =
+    """setFormFocus :: Eq n => n -> Form s e n -> Form s e n"""
+    _refocused(focusSetCurrent$(name), form)
+
+
+def _refocused[S, E, N](func: FocusRing[N] -> FocusRing[N], form: Form[S, E, N]) -> Form[S, E, N] =
+    form._replace(formFocus=func(form.formFocus))
+
+
+def setFormConcat[S, E, N](join: Widget[N]$[] -> Widget[N], form: Form[S, E, N]) -> Form[S, E, N] =
+    """setFormConcat :: ([Widget n] -> Widget n) -> Form s e n -> Form s e n -- how its fields are put together"""
+    form._replace(formConcatAll=join)
+
+
+def setFieldConcat[S, E, N](
+    join: Widget[N]$[] -> Widget[N], made: FormFieldState[S, E, N]
+) -> FormFieldState[S, E, N] =
+    """setFieldConcat :: ([Widget n] -> Widget n) -> FormFieldState s e n -> FormFieldState s e n"""
+    made._replace(formFieldConcat=join)
+
+
+def _change_field[S, E, N](
+    name: N, func: FormFieldState[S, E, N] -> FormFieldState[S, E, N], form: Form[S, E, N]
+) -> Form[S, E, N] =
+    form._replace(formFieldStates=tuple(
+        func(made) if name in _names(made) else made for made in form.formFieldStates
+    ))
+
+
+def setFieldVisibilityMode[S, E, N](name: N, mode: FormFieldVisibilityMode, form: Form[S, E, N]) -> Form[S, E, N] =
+    """setFieldVisibilityMode :: Eq n => n -> FormFieldVisibilityMode -> Form s e n -> Form s e n"""
+    _change_field(name, ._replace(formFieldVisibilityMode=mode), form)
+
+
+def setFieldValid[S, E, N](valid: bool, name: N, form: Form[S, E, N]) -> Form[S, E, N] =
+    """
+    setFieldValid :: Eq n => Bool -> n -> Form s e n -> Form s e n
+    -- for what a field can't check itself, such as if it agrees with another
+    """
+    _change_field(name, made => made._replace(formFields=tuple(
+        f._replace(formFieldExternallyValid=valid) if f.formFieldName == name else f for f in made.formFields
+    )), form)
+
+
+def _is_valid(f: FormField[T.Any, T.Any, T.Any, T.Any], state: T.Any) -> bool =
+    f.formFieldExternallyValid and f.formFieldValidate(state) `isinstance` Just
+
+
+def invalidFields[N](form: Form[T.Any, T.Any, N]) -> T.List[N] =
+    """invalidFields :: Form s e n -> [n]"""
+    [
+        f.formFieldName
+        for made in form.formFieldStates
+        for f in made.formFields
+        if not _is_valid(f, made.formFieldState)
+    ]
+
+
+def allFieldsValid(form: Form[T.Any, T.Any, T.Any]) -> bool =
+    """allFieldsValid :: Form s e n -> Bool"""
+    not invalidFields(form)
+
+
+# Kinds of fields:
+
+#: formAttr, invalidFormInputAttr, focusedFormInputAttr :: AttrName
+formAttr = attrName("brickForm")
+invalidFormInputAttr = formAttr + attrName("invalidInput")
+focusedFormInputAttr = formAttr + attrName("focusedInput")
+
+
+def _option(marks: str, chosen: bool, label: str, name: T.Any, focused: bool) -> Widget[T.Any]:
+    """Such as [X] for True; the marks are its three characters."""
+    shown = txt(f"{marks[0]}{marks[1] if chosen else ' '}{marks[2]} {label}")
+    return clickable(name, withDefAttr(
+        focusedFormInputAttr, putCursor(name, Location(1, 0), shown)
+    ) if focused else shown)
+
+
+def _on_choice[A](
+    name: T.Any, action: EventM[T.Any, A, Unit], event: BrickEvent[T.Any, T.Any]
+) -> EventM[T.Any, A, Unit] =
+    """If it's clicked, or space is pressed."""
+    match event:
+        case MouseDown(clicked, _, _, _) if clicked == name = action
+        case VtyEvent(EvKey(KChar(" "), ())) = action
+        case _ = pure(())
+
+
+def checkboxField[N](part: Lens, name: N, label: str) -> _MakeField[T.Any, T.Any, N] =
+    """checkboxField :: (Ord n, Show n) => Lens' s Bool -> n -> Text -> s -> FormFieldState s e n"""
+    checkboxCustomField("[", "X", "]", part, name, label)
+
+
+def checkboxCustomField[N](
+    left: str, check: str, right: str, part: Lens, name: N, label: str
+) -> _MakeField[T.Any, T.Any, N] =
+    """
+    checkboxCustomField :: (Ord n, Show n) =>
+        Char -> Char -> Char -> Lens' s Bool -> n -> Text -> s -> FormFieldState s e n
+    """
+    state => FormFieldState(view(part, state), part, (new, _) => new, (FormField(
+        name,
+        Just,
+        True,
+        (focused, on) => _option(left + check + right, on, label, name, focused),
+        _on_choice$(name, modify((not))),
+    ),))
+
+
+def radioField[N](part: Lens, options: (T.Any; N; str)$[]) -> _MakeField[T.Any, T.Any, N] =
+    """
+    radioField :: (Ord n, Show n, Eq a) => Lens' s a -> [(a, n, Text)] -> s -> FormFieldState s e n
+    -- each value, with a name and a label
+    """
+    radioCustomField("[", "*", "]", part, options)
+
+
+def radioCustomField[N](
+    left: str, check: str, right: str, part: Lens, options: (T.Any; N; str)$[]
+) -> _MakeField[T.Any, T.Any, N]:
+    """
+    radioCustomField :: (Ord n, Show n, Eq a) =>
+        Char -> Char -> Char -> Lens' s a -> [(a, n, Text)] -> s -> FormFieldState s e n
+    """
+    def option(value: T.Any, name: N, label: str) -> FormField[T.Any, T.Any, T.Any, N] = FormField(
+        name,
+        Just,
+        True,
+        (focused, now) => _option(left + check + right, now == value, label, name, focused),
+        _on_choice$(name, put(value)),
+    )
+
+    fields = tuple(option(*entry) for entry in options)
+    return state => FormFieldState(view(part, state), part, (new, _) => new, fields)
+
+
+def listField[S, A, N](
+    options: S -> A$[], part: Lens, draw: (bool, A) -> Widget[N], item_height: int, name: N
+) -> _MakeField[S, T.Any, N]:
+    """
+    listField :: (Ord n, Show n, Eq a) =>
+        (s -> Vector a) -> Lens' s (Maybe a) -> (Bool -> a -> Widget n) -> Int -> n -> s -> FormFieldState s e n
+    """
+
+    def selecting(chosen: Maybe[A], entries: List[N, A]) -> List[N, A] =
+        listMoveToElement(chosen.x, entries) if chosen `isinstance` Just else entries
+
+    def selected(entries: List[N, A]) -> Maybe[A] = listSelectedElement(entries).__fmap__((def ((_, x)) => x))
+
+    def make(state: S) -> FormFieldState[S, T.Any, N]:
+        everything = list_(name, options(state), item_height)
+        of_state = lens(
+            now => selecting(view(part, now), everything), (now, entries) => set(part, selected(entries), now)
+        )
+        return FormFieldState(
+            view(of_state, state), of_state, (new, old) => selecting(selected(new), old), (FormField(
+                name,
+                Just,
+                True,
+                (focused, entries) => renderList(draw, focused, entries),
+                event => handleListEvent(event.event) if event `isinstance` VtyEvent else pure(()),
+            ),)
+        )
+
+    return make
+
+
+def editField[A, N](
+    part: Lens,
+    name: N,
+    limit: Maybe[int],
+    shown: A -> str,
+    parse: T.List[str] -> Maybe[A],
+    draw: T.List[str] -> Widget[N],
+    around: Widget[N] -> Widget[N],
+) -> _MakeField[T.Any, T.Any, N]:
+    """
+    editField :: (Ord n, Show n) => Lens' s a -> n -> Maybe Int -> (a -> Text) -> ([Text] -> Maybe a) ->
+        ([Text] -> Widget n) -> (Widget n -> Widget n) -> s -> FormFieldState s e n
+    -- edits text: with how many lines there can be, the text of a value, the
+    --  value of the text's lines, how to draw them, and what to put around that
+    """
+
+    def updated(new: A, e: T.Any) -> T.Any =
+        e if text == "\n".join(getEditContents(e)) else applyEdit(clearZipper ..> insertMany$(text), e) where:
+            text = shown(new)
+
+    return state => FormFieldState(
+        applyEdit(gotoEOF, editor(name, limit, shown(view(part, state)))), part, updated, (FormField(
+            name,
+            getEditContents ..> parse,
+            True,
+            (focused, e) => around(renderEditor(draw, focused, e)),
+            handleEditorEvent,
+        ),)
+    )
+
+
+_joined = "\n".join
+
+
+def editTextField[N](part: Lens, name: N, limit: Maybe[int]) -> _MakeField[T.Any, T.Any, N] =
+    """editTextField :: (Ord n, Show n) => Lens' s Text -> n -> Maybe Int -> s -> FormFieldState s e n"""
+    editField(part, name, limit, ident, _joined ..> Just, _joined ..> txt, ident)
+
+
+def editPasswordField[N](part: Lens, name: N) -> _MakeField[T.Any, T.Any, N] =
+    """editPasswordField :: (Ord n, Show n) => Lens' s Text -> n -> s -> FormFieldState s e n -- shown as asterisks"""
+    editField(part, name, Just(1), ident, "".join ..> Just, lines => txt("*" * len("".join(lines))), ident)
+
+
+def editShowableField[N](part: Lens, name: N, typ: T.Any) -> _MakeField[T.Any, T.Any, N] =
+    """
+    editShowableField :: (Ord n, Show n, Read a, Show a) => Lens' s a -> n -> s -> FormFieldState s e n
+    -- of this type, as show and read have it
+    """
+    editShowableFieldWithValidate(part, name, typ, const(True))
+
+
+def editShowableFieldWithValidate[N](
+    part: Lens, name: N, typ: T.Any, valid: T.Any -> bool
+) -> _MakeField[T.Any, T.Any, N]:
+    """
+    editShowableFieldWithValidate :: (Ord n, Show n, Read a, Show a) =>
+        Lens' s a -> n -> (a -> Bool) -> s -> FormFieldState s e n
+    """
+
+    def parse(lines: T.List[str]) -> Maybe[T.Any] =
+        readMaybe(_joined(lines), typ).__bind__(x => Just(x) if valid(x) else nothing)
+
+    return editField(part, name, Just(1), show, parse, _joined ..> txt, ident)
+
+
+# Drawing:
+
+
+def renderForm[N](form: Form[T.Any, T.Any, N]) -> Widget[N] =
+    """renderForm :: Eq n => Form s e n -> Widget n"""
+    form.formConcatAll([renderFormFieldState(form.formFocus, made) for made in form.formFieldStates])
+
+
+def renderFormFieldState[N](ring: FocusRing[N], made: FormFieldState[T.Any, T.Any, N]) -> Widget[N]:
+    """renderFormFieldState :: Eq n => FocusRing n -> FormFieldState s e n -> Widget n"""
+    current = focusGetCurrent(ring)
+    mode = made.formFieldVisibilityMode
+    has_focus = any(current == Just(name) for name in _names(made))
+
+    def draw(f: FormField[T.Any, T.Any, T.Any, N]) -> Widget[N]:
+        focused = current == Just(f.formFieldName)
+        shown = f.formFieldRender(focused, made.formFieldState)
+        marked = shown if _is_valid(f, made.formFieldState) else forceAttr(invalidFormInputAttr, shown)
+        return visible(marked) if focused and mode == ShowFocusedFieldOnly() else marked
+
+    together = made.formFieldConcat([draw(f) for f in made.formFields])
+    helped = made.formFieldRenderHelper(
+        visible(together) if has_focus and mode == ShowCompositeField() else together
+    )
+    return visible(helped) if has_focus and mode == ShowAugmentedField() else helped
+
+
+# Events:
+
+
+@do
+async def handleFormEvent[S, E, N](event: BrickEvent[N, E]) -> EventM[N, Form[S, E, N], Unit]:
+    """
+    handleFormEvent :: Eq n => BrickEvent n e -> EventM n (Form s e n) ()
+    -- tab and backtab go to another field, and so do the arrow keys for the
+    --  options of one that has several; anything else is for the field with
+    --  the focus, or the one that was clicked
+    """
+    form: Form[S, E, N] = await get
+    current = focusGetCurrent(form.formFocus)
+    match (event, current):
+        case (VtyEvent(EvKey(KChar("\t"), ())), _):
+            return modify(_refocused$(focusNext))
+        case (VtyEvent(EvKey(KBackTab(), ())), _):
+            return modify(_refocused$(focusPrev))
+        case (MouseDown(name, _, _, _), _):
+            await modify(setFormFocus$(name))
+            return _handle_field(event, name)
+        case (MouseUp(name, _, _), _):
+            await modify(setFormFocus$(name))
+            return _handle_field(event, name)
+        case (VtyEvent(EvKey((KUp() or KDown() or KLeft() or KRight()) as key, ())), Just(name)):
+            group = next((
+                _names(made) for made in form.formFieldStates if len(made.formFields) > 1 and name in _names(made)
+            ), None)
+            if group is None:
+                return _handle_field(event, name)
+            step = 1 if key `isinstance` (KDown, KRight) else -1
+            return modify(setFormFocus$(group[(group.index(name) + step) % len(group)]))
+        case (_, Just(name)):
+            return _handle_field(event, name)
+        case (_, Nothing()):
+            return pure(())
+
+
+@do
+async def _handle_field[S, E, N](event: BrickEvent[N, E], name: N) -> EventM[N, Form[S, E, N], Unit]:
+    form: Form[S, E, N] = await get
+    found = [
+        (n, made, f) for n, made in enumerate(form.formFieldStates) for f in made.formFields if f.formFieldName == name
+    ]
+    if not found:
+        return pure(())
+    n, made, f = found[0]
+    after = await nestEventM_(made.formFieldState, f.formFieldHandleEvent(event))
+    value = f.formFieldValidate(after)
+    # (what isn't valid is only in the field)
+    return put(form._replace(
+        formState=set(made.formFieldLens, value.x, form.formState) if value `isinstance` Just else form.formState,
+        formFieldStates=(
+            *form.formFieldStates[:n], made._replace(formFieldState=after), *form.formFieldStates[n + 1 :]
+        ),
+    ))
+
+
+__all__ = [
+    "FormField",
+    "FormFieldVisibilityMode",
+    "FormFieldState",
+    "Form",
+    "newForm",
+    "updateFormState",
+    "setFormFocus",
+    "setFormConcat",
+    "setFieldConcat",
+    "setFieldVisibilityMode",
+    "setFieldValid",
+    "invalidFields",
+    "allFieldsValid",
+    "formAttr",
+    "invalidFormInputAttr",
+    "focusedFormInputAttr",
+    "checkboxField",
+    "checkboxCustomField",
+    "radioField",
+    "radioCustomField",
+    "listField",
+    "editField",
+    "editTextField",
+    "editPasswordField",
+    "editShowableField",
+    "editShowableFieldWithValidate",
+    "renderForm",
+    "renderFormFieldState",
+    "handleFormEvent",
+    (@@=).__name__,
+    "ShowFocusedFieldOnly",
+    "ShowCompositeField",
+    "ShowAugmentedField",
+]

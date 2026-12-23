@@ -1,0 +1,228 @@
+"""
+Data.CircularList (the data-clist package): lists whose end is joined to
+their start, with one element in focus.
+
+    fromList([1, 2, 3]) |> rotR |> toList == [2, 3, 1]
+
+It's kept as the elements in order from the one in focus, going right.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import traverse
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, nothing
+
+
+data CList[A](items: T.Tuple[A, ...]):
+    """
+    data CList a; instance Functor, Foldable, Traversable, Eq CList -- which are equal if one can be turned into the other
+    """
+
+    def __repr__(self) -> str = f"fromList({list(self.items)!r})"
+
+    def __showsPrec__(self, prec: int) -> str -> str =
+        (f"({text})" if prec > 10 else text) |> (shown => rest => shown + rest) where:
+            text = "fromList " + show(list(self.items))
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` CList and (
+        self.items == other.items or any(self.items == turned for turned in _turned(other.items))
+    )
+
+    def __hash__(self) -> int = hash(frozenset(self.items))
+
+    def __fmap__[B](self, func: A -> B) -> CList[B] = CList(tuple(map(func, self.items)))
+
+    def __toList__(self) -> A[] = self.items
+
+    def __traverse__(self, func: A -> T.Any) -> T.Any = traverse(func, self.items) |> fmap$(CList)
+
+
+def _turned[A](items: T.Tuple[A, ...]) -> T.List[T.Tuple[A, ...]] =
+    [items[n:] + items[:n] for n in range(len(items))]
+
+
+#: empty :: CList a
+\empty: CList[T.Any] = CList(())
+
+
+def fromList[A](xs: A$[]) -> CList[A] =
+    """fromList :: [a] -> CList a -- the first is in focus"""
+    CList(tuple(xs))
+
+
+def singleton[A](x: A) -> CList[A] =
+    """singleton :: a -> CList a"""
+    CList((x,))
+
+
+def update[A](x: A, xs: CList[A]) -> CList[A] =
+    """update :: a -> CList a -> CList a -- what's in focus"""
+    CList((x, *xs.items[1:]))
+
+
+def reverseDirection[A](xs: CList[A]) -> CList[A] =
+    """reverseDirection :: CList a -> CList a"""
+    CList(tuple(leftElements(xs)))
+
+
+def leftElements[A](xs: CList[A]) -> T.List[A] =
+    """leftElements :: CList a -> [a] -- from the one in focus, going left"""
+    [*xs.items[:1], *xs.items[:0:-1]]
+
+
+def rightElements[A](xs: CList[A]) -> T.List[A] =
+    """rightElements :: CList a -> [a] -- from the one in focus, going right"""
+    list(xs.items)
+
+
+#: toList :: CList a -> [a]
+toList = rightElements
+
+
+def toInfList[A](xs: CList[A]) -> A$[] =
+    """toInfList :: CList a -> [a] -- going round and round"""
+    cycle(xs.items)
+
+
+def focus[A](xs: CList[A]) -> Maybe[A] =
+    """focus :: CList a -> Maybe a"""
+    Just(xs.items[0]) if xs.items else nothing
+
+
+def isEmpty(xs: CList[T.Any]) -> bool =
+    """isEmpty :: CList a -> Bool"""
+    not xs.items
+
+
+def size(xs: CList[T.Any]) -> int =
+    """size :: CList a -> Int"""
+    len(xs.items)
+
+
+def insertR[A](x: A, xs: CList[A]) -> CList[A] =
+    """insertR :: a -> CList a -> CList a -- it's in focus, with what was to its right"""
+    CList((x, *xs.items))
+
+
+def insertL[A](x: A, xs: CList[A]) -> CList[A] =
+    """insertL :: a -> CList a -> CList a -- it's in focus, with what was to its left"""
+    CList((x, *xs.items[1:], *xs.items[:1]))
+
+
+def removeR[A](xs: CList[A]) -> CList[A] =
+    """removeR :: CList a -> CList a -- what's in focus, and then the one to its right is"""
+    CList(xs.items[1:])
+
+
+def removeL[A](xs: CList[A]) -> CList[A] =
+    """removeL :: CList a -> CList a -- what's in focus, and then the one to its left is"""
+    rotL(CList(xs.items[1:]))
+
+
+def rotR[A](xs: CList[A]) -> CList[A] =
+    """rotR :: CList a -> CList a -- the one to the right is in focus"""
+    rotN(1, xs)
+
+
+def rotL[A](xs: CList[A]) -> CList[A] =
+    """rotL :: CList a -> CList a -- the one to the left is in focus"""
+    rotN(-1, xs)
+
+
+def rotN[A](n: int, xs: CList[A]) -> CList[A] =
+    """rotN :: Int -> CList a -> CList a -- to the right, or if it's negative, to the left"""
+    CList(xs.items[by:] + xs.items[:by]) where:
+        by = n % max(1, len(xs.items))
+
+
+def rotNR[A](n: int, xs: CList[A]) -> CList[A] =
+    """rotNR :: Int -> CList a -> CList a"""
+    rotN(max(0, n), xs)
+
+
+def rotNL[A](n: int, xs: CList[A]) -> CList[A] =
+    """rotNL :: Int -> CList a -> CList a"""
+    rotN(-max(0, n), xs)
+
+
+def allRotations[A](xs: CList[A]) -> CList[CList[A]] =
+    """allRotations :: CList a -> CList (CList a)"""
+    CList(tuple(map(CList, _turned(xs.items) or [()])))
+
+
+def rotateTo[A](x: A, xs: CList[A]) -> Maybe[CList[A]] =
+    """rotateTo :: Eq a => a -> CList a -> Maybe (CList a) -- so that it's in focus, if it's there"""
+    findRotateTo((.==x), xs)
+
+
+def findRotateTo[A](p: A -> bool, xs: CList[A]) -> Maybe[CList[A]] =
+    """findRotateTo :: (a -> Bool) -> CList a -> Maybe (CList a)"""
+    next((Just(rotN(n, xs)) for n, x in enumerate(xs.items) if p(x)), nothing)
+
+
+def filterR[A](p: A -> bool, xs: CList[A]) -> CList[A] =
+    """filterR :: (a -> Bool) -> CList a -> CList a -- the focus moves right if it isn't kept"""
+    CList(tuple(filter(p, xs.items)))
+
+
+def filterL[A](p: A -> bool, xs: CList[A]) -> CList[A] =
+    """filterL :: (a -> Bool) -> CList a -> CList a -- the focus moves left if it isn't kept"""
+    kept if not xs.items or p(xs.items[0]) else rotL(kept) where:
+        kept = filterR(p, xs)
+
+
+def foldrR[A, B](func: (A, B) -> B, z: B, xs: CList[A]) -> B =
+    """foldrR :: (a -> b -> b) -> b -> CList a -> b"""
+    reduce((acc, x) => func(x, acc), reversed(rightElements(xs)), z)
+
+
+def foldrL[A, B](func: (A, B) -> B, z: B, xs: CList[A]) -> B =
+    """foldrL :: (a -> b -> b) -> b -> CList a -> b"""
+    reduce((acc, x) => func(x, acc), reversed(leftElements(xs)), z)
+
+
+def foldlR[A, B](func: (B, A) -> B, z: B, xs: CList[A]) -> B =
+    """foldlR :: (b -> a -> b) -> b -> CList a -> b"""
+    reduce(func, rightElements(xs), z)
+
+
+def foldlL[A, B](func: (B, A) -> B, z: B, xs: CList[A]) -> B =
+    """foldlL :: (b -> a -> b) -> b -> CList a -> b"""
+    reduce(func, leftElements(xs), z)
+
+
+__all__ = [
+    "CList",
+    "empty",
+    "fromList",
+    "singleton",
+    "update",
+    "reverseDirection",
+    "leftElements",
+    "rightElements",
+    "toList",
+    "toInfList",
+    "focus",
+    "isEmpty",
+    "size",
+    "insertR",
+    "insertL",
+    "removeR",
+    "removeL",
+    "rotR",
+    "rotL",
+    "rotN",
+    "rotNR",
+    "rotNL",
+    "allRotations",
+    "rotateTo",
+    "findRotateTo",
+    "filterR",
+    "filterL",
+    "foldrR",
+    "foldrL",
+    "foldlR",
+    "foldlL",
+]

@@ -1,0 +1,480 @@
+"""
+Brick.Main: running an application.
+
+    app = App(
+        appDraw=state => [str_(f"{state} (+, -, or q)")],
+        appHandleEvent=handle,
+    )
+    final = await defaultMain(app, 0)
+
+An application is what to draw for each state, and what to do for each event,
+which can change the state.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.Brick.AttrMap import AttrMap, attrMap
+from prelude.Brick.BChan import BChan, newBChan, readBChan, readBChan2, writeBChan
+from prelude.Brick.Types.Common import Location
+from prelude.Brick.Types.EventM import EventM, asksEvent, getVtyContext, modifyEventState, put, runEventM
+from prelude.Brick.Types.Internal import (
+    AppEvent,
+    BrickEvent,
+    Continue,
+    ContinueWithoutRedraw,
+    CursorLocation,
+    Direction,
+    EventRO,
+    EventState,
+    Extent,
+    Halt,
+    HScrollBy, HScrollPage, HScrollToBeginning, HScrollToEnd, InvalidateEntire, InvalidateSingle, LayerExtents,
+    MouseDown, MouseUp, RenderState, ScrollRequest, SetLeft, SetTop, Viewport, VScrollBy, VScrollPage,
+    VScrollToBeginning, VScrollToEnd, VtyContext, VtyEvent, Widget,
+)
+from prelude.Brick.Widgets.Internal import renderFinal, renderWidget  # NOQA (re-exported)
+from prelude.Control.Concurrent import forkIO, killThread
+from prelude.Control.Exception import onException
+from prelude.Control.Monad import forever
+from prelude.Data.IORef import newIORef, readIORef
+from prelude.Data.Maybe import fromMaybe
+from prelude.Graphics.Vty import Vty
+from prelude.Graphics.Vty.Attributes import defAttr
+from prelude.Graphics.Vty.Config import defaultConfig
+from prelude.Graphics.Vty.CrossPlatform import mkVty
+from prelude.Graphics.Vty.Input.Events import EvMouseDown, EvMouseUp, EvResize, Event
+from prelude.Graphics.Vty.Output import Mode, Mouse
+from prelude.Graphics.Vty.Picture import AbsoluteCursor, NoCursor, PositionOnly
+
+type _Layers = T.Tuple[LayerExtents[T.Any], ...]
+
+
+# What an application can choose:
+
+
+def neverShowCursor(state: T.Any, cursors: CursorLocation[T.Any][]) -> Maybe[CursorLocation[T.Any]] =
+    """neverShowCursor :: s -> [CursorLocation n] -> Maybe (CursorLocation n)"""
+    nothing
+
+
+def showFirstCursor[N](state: T.Any, cursors: CursorLocation[N][]) -> Maybe[CursorLocation[N]] =
+    """showFirstCursor :: s -> [CursorLocation n] -> Maybe (CursorLocation n)"""
+    Just(cursors[0]) if cursors else nothing
+
+
+def showCursorNamed[N](name: N, cursors: CursorLocation[N][]) -> Maybe[CursorLocation[N]] =
+    """showCursorNamed :: Eq n => n -> [CursorLocation n] -> Maybe (CursorLocation n)"""
+    next((Just(cursor) for cursor in cursors if cursor.cursorLocationName == Just(name)), nothing)
+
+
+#: halt :: EventM n s () -- the application is finished, once this event has been handled
+halt: EventM[T.Any, T.Any, Unit] = modifyEventState(before => before._replace(nextAction=Halt()))
+
+
+#: continueWithoutRedraw :: EventM n s () -- when what's on the screen is still right
+continueWithoutRedraw: EventM[T.Any, T.Any, Unit] = modifyEventState(
+    before => before._replace(nextAction=ContinueWithoutRedraw())
+)
+
+
+def resizeOrQuit(event: BrickEvent[T.Any, T.Any]) -> EventM[T.Any, T.Any, Unit] =
+    """resizeOrQuit :: BrickEvent n e -> EventM n s () -- any event but a resize ends the application"""
+    pure(()) if event `isinstance` VtyEvent and event.event `isinstance` EvResize else halt
+
+
+data App[S, E, N](
+    appDraw: S -> Widget[N][],
+    appHandleEvent: BrickEvent[N, E] -> EventM[N, S, Unit] = resizeOrQuit,
+    appChooseCursor: (S, T.List[CursorLocation[N]]) -> Maybe[CursorLocation[N]] = neverShowCursor,
+    appStartEvent: EventM[N, S, Unit] = pure(()),
+    appAttrMap: S -> AttrMap = const(attrMap(defAttr, [])),
+):
+    """
+    data App s e n = App {appDraw :: s -> [Widget n],
+        appChooseCursor :: s -> [CursorLocation n] -> Maybe (CursorLocation n),
+        appHandleEvent :: BrickEvent n e -> EventM n s (), appStartEvent :: EventM n s (), appAttrMap :: s -> AttrMap}
+    -- s is its state, e its own events (which come from a BChan), and n the
+    --  names of its widgets; the first layer that's drawn is in front
+    """
+
+    def __repr__(self) -> str = "<App>"
+
+
+# Running one:
+
+
+def simpleApp(widget: Widget[T.Any]) -> App[T.Any, T.Any, T.Any] =
+    """simpleApp :: Widget n -> App s e n -- shows it until there's an event"""
+    App(appDraw=const([widget]))
+
+
+def simpleMain(widget: Widget[T.Any]) -> IO[Unit] =
+    """simpleMain :: Ord n => Widget n -> IO ()"""
+    defaultMain(simpleApp(widget), ())
+
+
+@do
+async def defaultMain[S](app: App[S, T.Any, T.Any], state: S) -> IO[S]:
+    """defaultMain :: Ord n => App s e n -> s -> IO s -- gives the state that it ended with"""
+    return customMain(nothing, nothing, app, state)
+
+
+@do
+async def customMain[S, E](
+    build: Maybe[IO[Vty]], events: Maybe[BChan[E]], app: App[S, E, T.Any], state: S
+) -> IO[S]:
+    """
+    customMain :: Ord n => Maybe (IO Vty) -> Maybe (BChan e) -> App s e n -> s -> IO s
+    -- with its own events, or something other than mkVty(defaultConfig)
+    """
+    builder = fromMaybe(mkVty(defaultConfig), build)
+    vty = await builder
+    final, last_vty = await (
+        customMainWithVty(vty, builder, events, app, state) `onException` vty.inputIface.restoreInputState
+    )
+    await last_vty.shutdown
+    return pure(final)
+
+
+def customMainWithDefaultVty[S, E](
+    events: Maybe[BChan[E]], app: App[S, E, T.Any], state: S
+) -> IO[(S; Vty)] =
+    """customMainWithDefaultVty :: Ord n => Maybe (BChan e) -> App s e n -> s -> IO (s, Vty)"""
+    builder.__bind__(vty => customMainWithVty(vty, builder, events, app, state)) where:
+        builder = mkVty(defaultConfig)
+
+
+@do
+async def customMainWithVty[S, E](
+    vty: Vty, builder: IO[Vty], events: Maybe[BChan[E]], app: App[S, E, T.Any], state: S
+) -> IO[(S; Vty)]:
+    """
+    customMainWithVty :: Ord n => Vty -> IO Vty -> Maybe (BChan e) -> App s e n -> s -> IO (s, Vty)
+    -- the Vty that it ends with (which is another one after
+    --  suspendAndResume) isn't shut down
+    """
+    own_events: BChan[BrickEvent[T.Any, E]] = await newBChan(20)
+    context = await _new_context(builder, vty, event => writeBChan(own_events, VtyEvent(event)))
+    read_event = match events:
+        case Just(channel) = readBChan2(own_events, channel).__fmap__(_either_event)
+        case Nothing() = readBChan(own_events)
+    return _run_from_start(app, read_event, context, state) `onException` _shut_down(context)
+
+
+def _either_event(event: Either[T.Any, T.Any]) -> BrickEvent[T.Any, T.Any] =
+    match event:
+        case Left(own) = own
+        case Right(from_app) = AppEvent(from_app)
+
+
+@do
+async def _run_from_start[S](
+    app: App[S, T.Any, T.Any], read_event: IO[BrickEvent[T.Any, T.Any]], context: VtyContext, state: S
+) -> IO[(S; Vty)]:
+    nothing_drawn: RenderState[T.Any] = RenderState()
+    started, asked = await _handle(app.appStartEvent, context, nothing_drawn, (), state)
+    final, last_context = await _loop(
+        app, read_event, _carried_on(asked, nothing_drawn), (), True, asked.vtyContext, started
+    )
+    await killThread(last_context.vtyContextThread)
+    return pure((final, last_context.vtyContextHandle))
+
+
+@do
+async def _loop[S](
+    app: App[S, T.Any, T.Any],
+    read_event: IO[BrickEvent[T.Any, T.Any]],
+    drawn: RenderState[T.Any],
+    layers: _Layers,
+    redraw: bool,
+    context: VtyContext,
+    state: S,
+) -> IO[(S; VtyContext)]:
+    """Draws, and handles an event, until one ends it."""
+    first, first_layers = (await _draw(context, app, state, drawn)) if redraw else (drawn, layers)
+    event: BrickEvent[T.Any, T.Any] = await read_event
+    # (what's on the screen has to be right for the event to be handled)
+    now, now_layers = (await _draw(context, app, state, first)) if (
+        event `isinstance` VtyEvent and event.event `isinstance` EvResize
+    ) else (first, first_layers)
+    after, asked = await _handle(
+        app.appHandleEvent(_clicked(now, now_layers, event)), context, now, now_layers, state
+    )
+    if asked.nextAction == Halt():
+        return pure((after, asked.vtyContext))
+    return _loop(
+        app,
+        read_event,
+        _carried_on(asked, now),
+        now_layers,
+        asked.nextAction == Continue(),
+        asked.vtyContext,
+        after,
+    )
+
+
+@do
+async def _handle[S](
+    action: EventM[T.Any, S, Unit], context: VtyContext, drawn: RenderState[T.Any], layers: _Layers, state: S
+) -> IO[(S; EventState[T.Any])]:
+    """The state after an event, and what else it asked for."""
+    asked = await newIORef(EventState(context))
+    _, after = await runEventM(action, EventRO(drawn.viewportMap, layers, drawn, asked), state)
+    return readIORef(asked).__fmap__(final => (after, final))
+
+
+def _carried_on(asked: EventState[T.Any], drawn: RenderState[T.Any]) -> RenderState[T.Any] =
+    """What the next frame needs, from an event and the frame before it."""
+    drawn._replace(
+        rsScrollRequests=asked.esScrollRequests,
+        requestedVisibleNames=asked.requestedVisibleNames,
+        renderCache=frozendict() if InvalidateEntire() in asked.cacheInvalidateRequests else frozendict(
+            (name, entry)
+            for name, entry in drawn.renderCache.items()
+            if InvalidateSingle(name) not in asked.cacheInvalidateRequests
+        ) if asked.cacheInvalidateRequests else drawn.renderCache,
+    )
+
+
+@do
+async def _draw[S](
+    context: VtyContext, app: App[S, T.Any, T.Any], state: S, drawn: RenderState[T.Any]
+) -> IO[(RenderState[T.Any]; _Layers)]:
+    vty = context.vtyContextHandle
+    region = await vty.outputIface.displayBounds
+    after, picture, cursor, layers = renderFinal(
+        app.appAttrMap(state), app.appDraw(state), region, app.appChooseCursor$(state), drawn
+    )
+    shown = match cursor:
+        case Just(CursorLocation(Location(column, row), _, True)) = AbsoluteCursor(column, row)
+        case Just(CursorLocation(Location(column, row), _, _)) = PositionOnly(True, column, row)
+        case Nothing() = NoCursor()
+    await vty.update(picture._replace(picCursor=shown))
+    # (they've been done now)
+    return pure((after._replace(rsScrollRequests=(), requestedVisibleNames=frozenset()), layers))
+
+
+def _clicked(drawn: RenderState[T.Any], layers: _Layers, event: BrickEvent[T.Any, T.Any]) -> BrickEvent[T.Any, T.Any] =
+    """If it's a click on something that's clickable, says so."""
+    match event:
+        case VtyEvent(EvMouseDown(column, row, button, modifiers)) = _on_name(
+            drawn, layers, (column, row), (name, at) => MouseDown(name, button, modifiers, at), event
+        )
+        case VtyEvent(EvMouseUp(column, row, button)) = _on_name(
+            drawn, layers, (column, row), (name, at) => MouseUp(name, button, at), event
+        )
+        case _ = event
+
+
+def _on_name(
+    drawn: RenderState[T.Any], layers: _Layers, at: (int; int), make: T.Any, event: BrickEvent[T.Any, T.Any]
+) -> BrickEvent[T.Any, T.Any]:
+    match _clicked_extents(at, layers):
+        case [Extent(name, corner, _)] + _ if name in drawn.clickableNames:
+            vp = drawn.viewportMap.get(name, None)
+            scrolled = Location(vp.vpLeft, vp.vpTop) if vp is not None else Location(0, 0)
+            return make(name, Location(
+                at[0] - corner.column + scrolled.column, at[1] - corner.row + scrolled.row
+            ))
+        case _:
+            return event
+
+
+# The terminal:
+
+
+@do
+async def _new_context(builder: IO[Vty], vty: Vty, put_event: Event -> IO[Unit]) -> IO[VtyContext]:
+    """With a thread that reads its events."""
+    thread = await forkIO(forever(vty.nextEvent.__bind__(put_event)))
+    return pure(VtyContext(builder, vty, thread, put_event))
+
+
+@do
+async def _shut_down(context: VtyContext) -> IO[Unit]:
+    await killThread(context.vtyContextThread)
+    return context.vtyContextHandle.shutdown
+
+
+@do
+async def suspendAndResume[S](action: IO[S]) -> EventM[T.Any, S, Unit]:
+    """
+    suspendAndResume :: Ord n => IO s -> EventM n s ()
+    -- gives the terminal back while something else runs, such as an editor,
+    --  which gives the new state
+    """
+    return put(await suspendAndResume_(action))
+
+
+@do
+async def suspendAndResume_[A](action: IO[A]) -> EventM[T.Any, T.Any, A]:
+    """suspendAndResume' :: Ord n => IO a -> EventM n s a"""
+    context = await getVtyContext
+    await liftIO(_shut_down(context))
+    result: A = await liftIO(action)
+    vty: Vty = await liftIO(context.vtyContextBuilder)
+    fresh: VtyContext = await liftIO(_new_context(context.vtyContextBuilder, vty, context.vtyContextPutEvent))
+    await modifyEventState(before => before._replace(vtyContext=fresh))
+    await invalidateCache
+    return pure(result)
+
+
+#: getVtyHandle :: EventM n s Vty
+getVtyHandle: EventM[T.Any, T.Any, Vty] = getVtyContext.__fmap__(.vtyContextHandle)
+
+
+@do
+async def setVtyMode(mode: Mode, on: bool) -> EventM[T.Any, T.Any, Unit]:
+    """setVtyMode :: Mode -> Bool -> EventM n s ()"""
+    vty = await getVtyHandle
+    return liftIO(vty.outputIface.setMode(mode, on))
+
+
+#: enableMouseEvents :: EventM n s ()
+enableMouseEvents: EventM[T.Any, T.Any, Unit] = setVtyMode(Mouse(), True)
+
+
+#: disableMouseEvents :: EventM n s ()
+disableMouseEvents: EventM[T.Any, T.Any, Unit] = setVtyMode(Mouse(), False)
+
+
+# What's on the screen:
+
+
+def lookupViewport[N](name: N) -> EventM[N, T.Any, Maybe[Viewport]] =
+    """lookupViewport :: Ord n => n -> EventM n s (Maybe Viewport)"""
+    asksEvent(environment => (
+        Just(environment.eventViewportMap[name]) if name in environment.eventViewportMap else nothing
+    ))
+
+
+def lookupExtent[N](name: N) -> EventM[N, T.Any, Maybe[Extent[N]]] =
+    """lookupExtent :: Eq n => n -> EventM n s (Maybe (Extent n))"""
+    asksEvent(environment => next((
+        Just(extent)
+        for layer in environment.latestExtents
+        for extent in layer.layerAppExtents
+        if extent.extentName == name
+    ), nothing))
+
+
+def findClickedExtents(at: (int; int)) -> EventM[T.Any, T.Any, T.List[Extent[T.Any]]] =
+    """findClickedExtents :: (Int, Int) -> EventM n s [Extent n] -- the innermost first"""
+    asksEvent(environment => _clicked_extents(at, environment.latestExtents))
+
+
+def _clicked_extents(at: (int; int), layers: _Layers) -> T.List[Extent[T.Any]] =
+    """In the first layer that has something there."""
+    next((
+        found
+        for layer in layers
+        for found in [[extent for extent in reversed(layer.layerAppExtents) if clickedExtent(at, extent)]]
+        if found or _in_region(at, layer.layerExtentUpperLeft, layer.layerExtentSize)
+    ), [])
+
+
+def clickedExtent(at: (int; int), extent: Extent[T.Any]) -> bool =
+    """clickedExtent :: (Int, Int) -> Extent n -> Bool"""
+    _in_region(at, extent.extentUpperLeft, extent.extentSize)
+
+
+def _in_region(at: (int; int), corner: Location, size: (int; int)) -> bool =
+    0 <= at[0] - corner.column < size[0] and 0 <= at[1] - corner.row < size[1]
+
+
+#: getRenderState :: EventM n s (RenderState n)
+getRenderState: EventM[T.Any, T.Any, RenderState[T.Any]] = asksEvent(.oldState)
+
+
+def invalidateCacheEntry[N](name: N) -> EventM[N, T.Any, Unit] =
+    """invalidateCacheEntry :: Ord n => n -> EventM n s () -- it's drawn again (see cached)"""
+    modifyEventState(before => before._replace(
+        cacheInvalidateRequests=before.cacheInvalidateRequests | {InvalidateSingle(name)}
+    ))
+
+
+#: invalidateCache :: Ord n => EventM n s ()
+invalidateCache: EventM[T.Any, T.Any, Unit] = modifyEventState(before => before._replace(
+    cacheInvalidateRequests=before.cacheInvalidateRequests | {InvalidateEntire()}
+))
+
+
+def makeVisible[N](name: N) -> EventM[N, T.Any, Unit] =
+    """makeVisible :: Ord n => n -> EventM n s () -- scrolls to something that's clickable, or has an extent"""
+    modifyEventState(before => before._replace(requestedVisibleNames=before.requestedVisibleNames | {name}))
+
+
+data ViewportScroll[N](viewportName: N):
+    """
+    data ViewportScroll n = ViewportScroll {viewportName :: n, hScrollPage, vScrollPage :: Direction -> EventM n s (),
+        hScrollBy, vScrollBy, setTop, setLeft :: Int -> EventM n s (),
+        hScrollToBeginning, hScrollToEnd, vScrollToBeginning, vScrollToEnd :: EventM n s ()}
+    """
+
+    def _ask(self, request: ScrollRequest) -> EventM[N, T.Any, Unit] = modifyEventState(before => before._replace(
+        esScrollRequests=((self.viewportName, request), *before.esScrollRequests)
+    ))
+
+    def hScrollPage(self, way: Direction) -> EventM[N, T.Any, Unit] = self._ask(HScrollPage(way))
+
+    def hScrollBy(self, columns: int) -> EventM[N, T.Any, Unit] = self._ask(HScrollBy(columns))
+
+    def hScrollToBeginning(self) -> EventM[N, T.Any, Unit] = self._ask(HScrollToBeginning())
+
+    def hScrollToEnd(self) -> EventM[N, T.Any, Unit] = self._ask(HScrollToEnd())
+
+    def vScrollPage(self, way: Direction) -> EventM[N, T.Any, Unit] = self._ask(VScrollPage(way))
+
+    def vScrollBy(self, rows: int) -> EventM[N, T.Any, Unit] = self._ask(VScrollBy(rows))
+
+    def vScrollToBeginning(self) -> EventM[N, T.Any, Unit] = self._ask(VScrollToBeginning())
+
+    def vScrollToEnd(self) -> EventM[N, T.Any, Unit] = self._ask(VScrollToEnd())
+
+    def setTop(self, row: int) -> EventM[N, T.Any, Unit] = self._ask(SetTop(row))
+
+    def setLeft(self, column: int) -> EventM[N, T.Any, Unit] = self._ask(SetLeft(column))
+
+
+def viewportScroll[N](name: N) -> ViewportScroll[N] =
+    """viewportScroll :: n -> ViewportScroll n -- viewportScroll(name).vScrollBy(1)"""
+    ViewportScroll(name)
+
+
+__all__ = [
+    "renderFinal",
+    "renderWidget",
+    "neverShowCursor",
+    "showFirstCursor",
+    "showCursorNamed",
+    "halt",
+    "continueWithoutRedraw",
+    "resizeOrQuit",
+    "App",
+    "simpleApp",
+    "simpleMain",
+    "defaultMain",
+    "customMain",
+    "customMainWithDefaultVty",
+    "customMainWithVty",
+    "suspendAndResume",
+    "suspendAndResume_",
+    "getVtyHandle",
+    "setVtyMode",
+    "enableMouseEvents",
+    "disableMouseEvents",
+    "lookupViewport",
+    "lookupExtent",
+    "findClickedExtents",
+    "clickedExtent",
+    "getRenderState",
+    "invalidateCacheEntry",
+    "invalidateCache",
+    "makeVisible",
+    "ViewportScroll",
+    "viewportScroll",
+]

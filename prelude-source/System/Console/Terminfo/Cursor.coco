@@ -1,0 +1,112 @@
+"""
+System.Console.Terminfo.Cursor: moving the cursor.
+"""
+
+from prelude.base.classes import alt
+from prelude.base.do_notation import do
+from prelude.base.classes import pure
+from prelude.System.Console.Terminfo.Base import Capability, tiGetFlag, tiGetNum, tiGetOutput, tiGetOutput1
+
+#: termLines, termColumns :: Capability Int -- the size of the screen, unless it can be changed
+termLines: Capability[int] = tiGetNum("lines")
+termColumns: Capability[int] = tiGetNum("cols")
+
+#: autoRightMargin :: Capability Bool -- does the cursor go on to the next line at the end of one?
+autoRightMargin: Capability[bool] = tiGetFlag("am")
+
+#: autoLeftMargin :: Capability Bool -- does it go back to the one before?
+autoLeftMargin: Capability[bool] = tiGetFlag("bw")
+
+#: wraparoundGlitch :: Capability Bool -- does it wait for another character to do so?
+wraparoundGlitch: Capability[bool] = tiGetFlag("xenl")
+
+#: carriageReturn :: TermStr s => Capability s -- to the start of the line
+carriageReturn: Capability[str] = tiGetOutput1("cr")
+
+#: scrollForward, scrollReverse :: TermStr s => Capability s
+scrollForward: Capability[str] = tiGetOutput1("ind")
+scrollReverse: Capability[str] = tiGetOutput1("ri")
+
+#: newline :: TermStr s => Capability s -- to the start of the next line
+newline: Capability[str] = tiGetOutput1("nel") `alt` carriageReturn.__bind__(
+    start => (scrollForward `alt` tiGetOutput1("cud1")).__fmap__((start+.))
+)
+
+#: cursorDown1, cursorLeft1, cursorRight1, cursorUp1 :: TermStr s => Capability s
+cursorDown1: Capability[str] = tiGetOutput1("cud1")
+cursorLeft1: Capability[str] = tiGetOutput1("cub1")
+cursorRight1: Capability[str] = tiGetOutput1("cuf1")
+cursorUp1: Capability[str] = tiGetOutput1("cuu1")
+
+#: cursorDown, cursorLeft, cursorRight, cursorUp :: TermStr s => Capability (Int -> s)
+cursorDown: Capability[int -> str] = tiGetOutput("cud")
+cursorLeft: Capability[int -> str] = tiGetOutput("cub")
+cursorRight: Capability[int -> str] = tiGetOutput("cuf")
+cursorUp: Capability[int -> str] = tiGetOutput("cuu")
+
+#: cursorHome, cursorToLL :: TermStr s => Capability s -- to the upper left, or the lower left
+cursorHome: Capability[str] = tiGetOutput1("home")
+cursorToLL: Capability[str] = tiGetOutput1("ll")
+
+
+def _move(single: Capability[str], several: Capability[int -> str]) -> Capability[int -> str]:
+    @do
+    async def both() -> Capability[int -> str]:
+        one = await single
+        many = await several
+        return pure(n => "" if n == 0 else one if n == 1 else many(n))
+
+    return both() `alt` several `alt` single.__fmap__(one => n => one * n)
+
+
+# (a newline may also go to the start of the next line)
+_down1: Capability[str] = cursorDown1.__bind__(s => cursorDown1 if s != "\n" else Capability.__empty__())
+
+#: moveDown, moveLeft, moveRight, moveUp :: TermStr s => Capability (Int -> s) -- in as little as it takes
+moveDown: Capability[int -> str] = _move(_down1, cursorDown)
+moveLeft: Capability[int -> str] = _move(cursorLeft1, cursorLeft)
+moveRight: Capability[int -> str] = _move(cursorRight1, cursorRight)
+moveUp: Capability[int -> str] = _move(cursorUp1, cursorUp)
+
+
+data Point(row: int, col: int):
+    """data Point = Point {row, col :: Int}"""
+
+
+#: cursorAddress :: TermStr s => Capability (Point -> s) -- to anywhere, from (0, 0) at the upper left
+cursorAddress: Capability[Point -> str] = tiGetOutput("cup").__fmap__(go => p => go(p.row, p.col))
+
+#: columnAddress, rowAddress :: TermStr s => Capability (Int -> s)
+columnAddress: Capability[int -> str] = tiGetOutput("hpa")
+rowAddress: Capability[int -> str] = tiGetOutput("vpa")
+
+
+__all__ = [
+    "termLines",
+    "termColumns",
+    "autoRightMargin",
+    "autoLeftMargin",
+    "wraparoundGlitch",
+    "carriageReturn",
+    "scrollForward",
+    "scrollReverse",
+    "newline",
+    "cursorDown1",
+    "cursorLeft1",
+    "cursorRight1",
+    "cursorUp1",
+    "cursorDown",
+    "cursorLeft",
+    "cursorRight",
+    "cursorUp",
+    "cursorHome",
+    "cursorToLL",
+    "moveDown",
+    "moveLeft",
+    "moveRight",
+    "moveUp",
+    "Point",
+    "cursorAddress",
+    "columnAddress",
+    "rowAddress",
+]

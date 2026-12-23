@@ -1,0 +1,163 @@
+"""
+Data.IMap (part of the brick package): maps from ints, for when many keys in
+a row have the same value.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Just, Maybe, nothing
+
+
+data Run[A](\len: int, val: A):
+    """data Run a = Run {len :: Int, val :: a} -- instance Functor, Foldable, Traversable -- how many keys, and their value"""
+
+    def __fmap__[B](self, func: A -> B) -> Run[B] = Run(self.len, func(self.val))
+
+    def __toList__(self) -> A[] = [self.val]
+
+    def __traverse__(self, func: A -> T.Any) -> T.Any = func(self.val) |> fmap$(Run$(self.len))
+
+
+type _Runs[A] = T.Tuple[(int; Run[A]), ...]
+
+
+data IMap[A](runs: _Runs[A]):
+    """newtype IMap a; instance Eq, Functor IMap -- its runs, in order, which don't overlap"""
+
+    def __fmap__[B](self, func: A -> B) -> IMap[B] = IMap(tuple(
+        (k, Run(run.len, func(run.val))) for k, run in self.runs
+    ))
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` IMap and _joined(self.runs) == _joined(other.runs)
+
+    def __hash__(self) -> int = hash(_joined(self.runs))
+
+
+def _joined(runs: _Runs[T.Any]) -> _Runs[T.Any]:
+    """With runs of the same value that touch as one."""
+
+    def add(done: _Runs[T.Any], item: (int; Run[T.Any])) -> _Runs[T.Any]:
+        k, run = item
+        match done:
+            case (*before, (j, Run(n, ==run.val))) if j + n == k:
+                return (*before, (j, Run(n + run.len, run.val)))
+            case _:
+                return (*done, item)
+
+    return reduce(add, runs, ())
+
+
+#: empty :: IMap a
+\empty: IMap[T.Any] = IMap(())
+
+
+def null(m: IMap[T.Any]) -> bool =
+    """null :: IMap a -> Bool"""
+    not m.runs
+
+
+def singleton[A](k: int, run: Run[A]) -> IMap[A] =
+    """singleton :: Int -> Run a -> IMap a"""
+    IMap(((k, run),)) if run.len >= 1 else empty
+
+
+def _between[A](low: int?, high: int?, runs: _Runs[A]) -> _Runs[A] =
+    """The keys from one up to another."""
+    tuple(
+        (first, Run(last - first, run.val))
+        for k, run in runs
+        for first, last in [(
+            k if low is None else max(k, low), k + run.len if high is None else min(k + run.len, high)
+        )]
+        if last > first
+    )
+
+
+def insert[A](k: int, run: Run[A], m: IMap[A]) -> IMap[A] =
+    """insert :: Int -> Run a -> IMap a -> IMap a -- in place of the keys that it has"""
+    m if run.len < 1 else IMap((
+        *_between(None, k, m.runs), (k, run), *_between(k + run.len, None, m.runs)
+    ))
+
+
+def delete[A](k: int, run: Run[T.Any], m: IMap[A]) -> IMap[A] =
+    """delete :: Int -> Run ignored -> IMap a -> IMap a"""
+    m if run.len < 1 else IMap(_between(None, k, m.runs) + _between(k + run.len, None, m.runs))
+
+
+def restrict[A](k: int, run: Run[T.Any], m: IMap[A]) -> IMap[A] =
+    """restrict :: Int -> Run ignored -> IMap a -> IMap a -- only those keys"""
+    IMap(_between(k, k + run.len, m.runs)) if m.runs else m
+
+
+def lookup[A](k: int, m: IMap[A]) -> Maybe[A] =
+    """lookup :: Int -> IMap a -> Maybe a"""
+    next((Just(run.val) for j, run in m.runs if j <= k < j + run.len), nothing)
+
+
+def splitLE[A](k: int, m: IMap[A]) -> (IMap[A]; IMap[A]) =
+    """splitLE :: Int -> IMap a -> (IMap a, IMap a) -- the keys up to this one, and those after it"""
+    (IMap(_between(None, k + 1, m.runs)), IMap(_between(k + 1, None, m.runs)))
+
+
+def intersectionWith[A, B, C](func: (A, B) -> C, xs: IMap[A], ys: IMap[B]) -> IMap[C] =
+    """intersectionWith :: (a -> b -> c) -> IMap a -> IMap b -> IMap c"""
+    IMap(_merge(func, xs.runs, ys.runs, ()))
+
+
+def _merge(func: T.Any, xs: _Runs[T.Any], ys: _Runs[T.Any], done: _Runs[T.Any]) -> _Runs[T.Any]:
+    if not xs or not ys:
+        return done
+    (i, x), (j, y) = xs[0], ys[0]
+    x_end, y_end = i + x.len, j + y.len
+    first, last = max(i, j), min(x_end, y_end)
+    found = ((first, Run(last - first, func(x.val, y.val))),) if last > first else ()
+    return _merge(func, xs[1:] if x_end <= y_end else xs, ys[1:] if y_end <= x_end else ys, done + found)
+
+
+def mapMaybe[A, B](func: A -> Maybe[B], m: IMap[A]) -> IMap[B] =
+    """mapMaybe :: (a -> Maybe b) -> IMap a -> IMap b"""
+    IMap(tuple(
+        (k, Run(run.len, found.x)) for k, run in m.runs for found in [func(run.val)] if found `isinstance` Just
+    ))
+
+
+def addToKeys[A](n: int, m: IMap[A]) -> IMap[A] =
+    """addToKeys :: Int -> IMap a -> IMap a"""
+    IMap(tuple((k + n, run) for k, run in m.runs)) if m.runs else m
+
+
+def unsafeUnion[A](xs: IMap[A], ys: IMap[A]) -> IMap[A] =
+    """unsafeUnion :: IMap a -> IMap a -> IMap a -- of maps with none of the same keys"""
+    IMap(tuple(sorted(xs.runs + ys.runs, key=.[0]))) if xs.runs and ys.runs else xs if xs.runs else ys
+
+
+def fromList[A](items: (int; Run[A])$[]) -> IMap[A] =
+    """fromList :: [(Int, Run a)] -> IMap a"""
+    reduce((m, item) => insert(item[0], item[1], m), items, empty)
+
+
+def unsafeToAscList[A](m: IMap[A]) -> T.List[(int; Run[A])] =
+    """unsafeToAscList :: IMap a -> [(Int, Run a)]"""
+    list(m.runs)
+
+
+__all__ = [
+    "Run",
+    "IMap",
+    "empty",
+    "null",
+    "singleton",
+    "insert",
+    "delete",
+    "restrict",
+    "lookup",
+    "splitLE",
+    "intersectionWith",
+    "mapMaybe",
+    "addToKeys",
+    "unsafeUnion",
+    "fromList",
+    "unsafeToAscList",
+]

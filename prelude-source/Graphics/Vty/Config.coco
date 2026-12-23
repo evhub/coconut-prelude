@@ -1,0 +1,152 @@
+"""
+Graphics.Vty.Config: a user's own settings, from ~/.vty/config, or the file
+that the environment variable VTY_CONFIG_FILE names. Each line is one of
+
+    map _ "\\ESC[B" KDown [MShift]     -- what a terminal sends for a key
+    map "xterm" "\\ESC[B" KDown []     -- (or only one kind of terminal)
+    debugLog "vty.log"                -- where to write the events that are read
+    colorMode "FullColor"             -- which colors it can show
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.read import lex, reads
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Data.Maybe import isJust
+from prelude.Graphics.Vty.Attributes.Color import ColorMode
+from prelude.Graphics.Vty.Input.Events import EvKey, Event, Key
+from prelude.System.Directory import getAppUserDataDirectory
+from prelude.System.Environment import lookupEnv
+from prelude.Text.Read import readMaybe
+
+#: type InputMap = [(Maybe String, String, Event)] -- for which terminal (Nothing is any), what it sends, and what it is
+type InputMap = T.Tuple[(Maybe[str]; bytes; Event), ...]
+
+
+data VtyUserConfig(
+    configDebugLog: Maybe[str] = nothing,
+    configInputMap: InputMap = (),
+    configPreferredColorMode: Maybe[ColorMode] = nothing,
+):
+    """
+    data VtyUserConfig = VtyUserConfig {configDebugLog :: Maybe FilePath, configInputMap :: InputMap,
+        configPreferredColorMode :: Maybe ColorMode}
+    instance Monoid VtyUserConfig -- the later of two takes precedence
+    """
+
+    @staticmethod
+    def __mempty__() -> VtyUserConfig = VtyUserConfig()
+
+    def __mappend__(self, other: VtyUserConfig) -> VtyUserConfig = VtyUserConfig(
+        other.configDebugLog.__alt__(self.configDebugLog),
+        (*self.configInputMap, *other.configInputMap),
+        other.configPreferredColorMode.__alt__(self.configPreferredColorMode),
+    )
+
+
+#: defaultConfig :: VtyUserConfig
+defaultConfig = VtyUserConfig()
+
+#: vtyDataDirectory :: IO FilePath
+vtyDataDirectory: IO[str] = getAppUserDataDirectory("vty")
+
+#: vtyConfigPath :: IO FilePath
+vtyConfigPath: IO[str] = vtyDataDirectory.__fmap__(_os.path.join$(?, "config"))
+
+#: vtyConfigFileEnvName :: String
+vtyConfigFileEnvName = "VTY_CONFIG_FILE"
+
+#: currentTerminalName :: IO (Maybe String)
+currentTerminalName: IO[Maybe[str]] = lookupEnv("TERM")
+
+#: overrideEnvConfig :: IO VtyUserConfig -- what the environment says: VTY_DEBUG_LOG is a file
+overrideEnvConfig: IO[VtyUserConfig] = lookupEnv("VTY_DEBUG_LOG").__fmap__(path => VtyUserConfig(configDebugLog=path))
+
+
+def _words(s: str) -> T.List[T.Any]:
+    """Every value in a line, up to anything that isn't one."""
+    match reads(s):
+        case [(value, rest)] + _:
+            return [value] + _words(rest)
+        case _:
+            return []
+
+
+case def _directive:
+    type(name: str, rest: str) -> VtyUserConfig
+    case("map", rest):
+        first, after = lex(rest)[0] if lex(rest) else ("", "")
+        match [nothing, *_words(after)] if first == "_" else _words(rest):
+            case [term, sent `isinstance` str, key `isinstance` Key, modifiers `isinstance` (list, tuple)]:
+                return VtyUserConfig(configInputMap=((
+                    Just(term) if term `isinstance` str else nothing,
+                    sent.encode("latin-1", "ignore"),
+                    EvKey(key, tuple(modifiers)),
+                ),))
+            case _:
+                return defaultConfig
+    case("debugLog", rest) = VtyUserConfig(
+        configDebugLog=next((Just(path) for path in _words(rest)[:1] if path `isinstance` str), nothing)
+    )
+    case("colorMode", rest) = VtyUserConfig(configPreferredColorMode=next(
+        (
+            mode
+            for name in _words(rest)[:1]
+            if name `isinstance` str
+            for mode in [readMaybe(name, ColorMode)]
+            if isJust(mode)
+        ),
+        nothing,
+    ))
+    case(_, _) = defaultConfig
+
+
+def runParseConfig(name: str, content: bytes) -> VtyUserConfig =
+    """runParseConfig :: String -> ByteString -> VtyUserConfig -- lines that aren't understood are ignored"""
+    content.decode("utf-8", "replace").splitlines() |> map$(lex) |> filter$(bool) |> map$(
+        found => _directive(*found[0])
+    ) |> reduce$(VtyUserConfig.__mappend__, ?, defaultConfig)
+
+
+def parseConfigFile(path: str) -> IO[VtyUserConfig] =
+    """parseConfigFile :: FilePath -> IO VtyUserConfig -- the defaults, if there's no such file"""
+    IO(() => runParseConfig(path, _content(path)))
+
+
+def _content(path: str) -> bytes:
+    try:
+        with open(path, "rb") as file:
+            return file.read()
+    except OSError:
+        return b""
+
+
+@do
+async def _user_config() -> IO[VtyUserConfig]:
+    own = await parseConfigFile(await vtyConfigPath)
+    named: VtyUserConfig = match await lookupEnv(vtyConfigFileEnvName):
+        case Just(path) = await parseConfigFile(path)
+        case Nothing() = defaultConfig
+    return overrideEnvConfig.__fmap__(own.__mappend__(named).__mappend__)
+
+
+#: userConfig :: IO VtyUserConfig -- all of a user's settings
+userConfig: IO[VtyUserConfig] = _user_config()
+
+
+__all__ = [
+    "VtyUserConfig",
+    "defaultConfig",
+    "vtyDataDirectory",
+    "vtyConfigPath",
+    "vtyConfigFileEnvName",
+    "currentTerminalName",
+    "overrideEnvConfig",
+    "runParseConfig",
+    "parseConfigFile",
+    "userConfig",
+    "InputMap",
+]

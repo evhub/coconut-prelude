@@ -1,0 +1,579 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x646b809f
+
+# Compiled with Coconut version 3.4.0-post_dev28
+# This file was compiled from ../../prelude-source/tests/test_vty.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""Tests for System.Console.Terminfo and Graphics.Vty."""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import json as _json  #3 (line in Coconut source)
+import os as _os  #4 (line in Coconut source)
+import subprocess as _subprocess  #5 (line in Coconut source)
+import sys as _sys  #6 (line in Coconut source)
+if TYPE_CHECKING:  #7 (line in Coconut source)
+    import typing as T  #7 (line in Coconut source)
+else:  #7 (line in Coconut source)
+    try:  #7 (line in Coconut source)
+        T = _coconut.typing  #7 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+
+import pytest  #9 (line in Coconut source)
+
+from prelude import Just  #11 (line in Coconut source)
+from prelude import nothing  #11 (line in Coconut source)
+from prelude import seqM  #11 (line in Coconut source)
+from prelude.base.io import unIO  #12 (line in Coconut source)
+from prelude.Data.IORef import readIORef  #13 (line in Coconut source)
+from prelude.Data.Maybe import fromMaybe  #14 (line in Coconut source)
+from prelude.Data.Maybe import isJust  #14 (line in Coconut source)
+from prelude.Graphics.Vty import BLeft  #15 (line in Coconut source)
+from prelude.Graphics.Vty import BRight  #15 (line in Coconut source)
+from prelude.Graphics.Vty import BScrollDown  #15 (line in Coconut source)
+from prelude.Graphics.Vty import ColorMode16  #15 (line in Coconut source)
+from prelude.Graphics.Vty import EvGainedFocus  #15 (line in Coconut source)
+from prelude.Graphics.Vty import EvKey  #15 (line in Coconut source)
+from prelude.Graphics.Vty import EvLostFocus  #15 (line in Coconut source)
+from prelude.Graphics.Vty import EvMouseDown  #15 (line in Coconut source)
+from prelude.Graphics.Vty import EvMouseUp  #15 (line in Coconut source)
+from prelude.Graphics.Vty import EvPaste  #15 (line in Coconut source)
+from prelude.Graphics.Vty import Event  #15 (line in Coconut source)
+from prelude.Graphics.Vty import FilledBackground  #15 (line in Coconut source)
+from prelude.Graphics.Vty import FullColor  #15 (line in Coconut source)
+from prelude.Graphics.Vty import Image  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KBS  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KBackTab  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KChar  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KDel  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KEnter  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KEsc  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KFun  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KHome  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KLeft  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KPageDown  #15 (line in Coconut source)
+from prelude.Graphics.Vty import KUp  #15 (line in Coconut source)
+from prelude.Graphics.Vty import MCtrl  #15 (line in Coconut source)
+from prelude.Graphics.Vty import MMeta  #15 (line in Coconut source)
+from prelude.Graphics.Vty import MShift  #15 (line in Coconut source)
+from prelude.Graphics.Vty import Picture  #15 (line in Coconut source)
+from prelude.Graphics.Vty import addToTop  #15 (line in Coconut source)
+from prelude.Graphics.Vty import backgroundFill  #15 (line in Coconut source)
+from prelude.Graphics.Vty import bold  #15 (line in Coconut source)
+from prelude.Graphics.Vty import charFill  #15 (line in Coconut source)
+from prelude.Graphics.Vty import crop  #15 (line in Coconut source)
+from prelude.Graphics.Vty import cropLeft  #15 (line in Coconut source)
+from prelude.Graphics.Vty import cropRight  #15 (line in Coconut source)
+from prelude.Graphics.Vty import defAttr  #15 (line in Coconut source)
+from prelude.Graphics.Vty import displayContext  #15 (line in Coconut source)
+from prelude.Graphics.Vty import emptyImage  #15 (line in Coconut source)
+from prelude.Graphics.Vty import green  #15 (line in Coconut source)
+from prelude.Graphics.Vty import hasStyle  #15 (line in Coconut source)
+from prelude.Graphics.Vty import horizCat  #15 (line in Coconut source)
+from prelude.Graphics.Vty import imageHeight  #15 (line in Coconut source)
+from prelude.Graphics.Vty import imageWidth  #15 (line in Coconut source)
+from prelude.Graphics.Vty import italic  #15 (line in Coconut source)
+from prelude.Graphics.Vty import pad  #15 (line in Coconut source)
+from prelude.Graphics.Vty import picForImage  #15 (line in Coconut source)
+from prelude.Graphics.Vty import picForLayers  #15 (line in Coconut source)
+from prelude.Graphics.Vty import red  #15 (line in Coconut source)
+from prelude.Graphics.Vty import resize  #15 (line in Coconut source)
+from prelude.Graphics.Vty import safeWcswidth  #15 (line in Coconut source)
+from prelude.Graphics.Vty import string  #15 (line in Coconut source)
+from prelude.Graphics.Vty import styleMask  #15 (line in Coconut source)
+from prelude.Graphics.Vty import translate  #15 (line in Coconut source)
+from prelude.Graphics.Vty import underline  #15 (line in Coconut source)
+from prelude.Graphics.Vty import vertCat  #15 (line in Coconut source)
+from prelude.Graphics.Vty import wcwidth  #15 (line in Coconut source)
+from prelude.Graphics.Vty import withForeColor  #15 (line in Coconut source)
+from prelude.Graphics.Vty import withStyle  #15 (line in Coconut source)
+from prelude.Graphics.Vty import outputPicture  #15 (line in Coconut source)
+from prelude.Graphics.Vty import defaultConfig  #15 (line in Coconut source)
+from prelude.Graphics.Vty import _coconut_op_U3c_U7c_U3e  #78 (line in Coconut source)
+from prelude.Graphics.Vty import _coconut_op_U3c_U2d_U3e  #78 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color240 import color240CodeToRGB  #79 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color240 import rgbColorToColor240  #79 (line in Coconut source)
+from prelude.Graphics.Vty.Config import runParseConfig  #80 (line in Coconut source)
+from prelude.Graphics.Vty.Inline import applyStyle  #81 (line in Coconut source)
+from prelude.Graphics.Vty.Inline import defaultAll  #81 (line in Coconut source)
+from prelude.Graphics.Vty.Inline import foreColor  #81 (line in Coconut source)
+from prelude.Graphics.Vty.Inline import putAttrChange  #81 (line in Coconut source)
+from prelude.Graphics.Vty.Inline import removeStyle  #81 (line in Coconut source)
+from prelude.Graphics.Vty.Output.Mock import mockTerminal  #82 (line in Coconut source)
+from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic  #83 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix import mkVtyWithSettings  #84 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import classify  #85 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import classifyBlock  #85 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Input.Classify import nothingRead  #85 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Input.Terminfo import classifyMapForTerm  #86 (line in Coconut source)
+from prelude.Graphics.Vty.Platform.Unix.Settings import UnixSettings  #87 (line in Coconut source)
+from prelude.Graphics.Vty.Span import RowEnd  #88 (line in Coconut source)
+from prelude.Graphics.Vty.Span import Skip  #88 (line in Coconut source)
+from prelude.Graphics.Vty.Span import TextSpan  #88 (line in Coconut source)
+from prelude.System.Console.Terminfo import getCapability  #89 (line in Coconut source)
+from prelude.System.Console.Terminfo import keyUp  #89 (line in Coconut source)
+from prelude.System.Console.Terminfo import setupTerm  #89 (line in Coconut source)
+from prelude.System.Console.Terminfo import termColors  #89 (line in Coconut source)
+from prelude.System.Console.Terminfo import tiGetFlag  #89 (line in Coconut source)
+from prelude.System.Console.Terminfo import tiGetNum  #89 (line in Coconut source)
+from prelude.System.Console.Terminfo import tiGetStr  #89 (line in Coconut source)
+from prelude.System.Console.Terminfo import tParm  #89 (line in Coconut source)
+from prelude.System.Console.Terminfo import withBold  #89 (line in Coconut source)
+
+
+# terminfo:
+
+_folders = ("/usr/share/terminfo", "/lib/terminfo", "/etc/terminfo")  #96 (line in Coconut source)
+
+_known = [  #98 (line in Coconut source)
+    term  #99 (line in Coconut source)
+    for term in ("xterm", "xterm-256color", "linux", "screen", "tmux-256color", "vt100", "vt220", "rxvt", "ansi")  #100 (line in Coconut source)
+    if any((_os.path.exists(_os.path.join(folder, term[0], term)) for folder in _folders))]  #101 (line in Coconut source)
+
+_strings = ("smcup", "rmcup", "cup", "setaf", "setab", "sgr", "sgr0", "kcuu1", "clear", "el", "bold", "acsc")  #104 (line in Coconut source)
+_parameters = (("cup", (5, 7)), ("setaf", (3,)), ("setaf", (11,)), ("setaf", (200,)), ("sgr", (1, 0, 1, 0, 0, 1)))  #105 (line in Coconut source)
+
+# curses can only set up one terminal in each process
+_curses = """
+import curses, json, re, sys
+term, names, params = sys.argv[1], *map(json.loads, sys.argv[2:])
+curses.setupterm(term, 1)
+text = lambda s: None if s is None else s.decode("latin-1")
+# (it leaves in how long to wait after some of it)
+made = lambda name, ps: re.sub(r"\\$<[^>]*>", "", text(curses.tparm(curses.tigetstr(name) or b"", *ps)))
+print(json.dumps([
+    [text(curses.tigetstr(name)) for name in names],
+    [curses.tigetnum("colors"), curses.tigetnum("it")],
+    [curses.tigetflag("am") == 1, curses.tigetflag("bce") == 1],
+    [made(name, ps) for name, ps in params],
+]))
+"""  #121 (line in Coconut source)
+
+
+@pytest.mark.parametrize("term", _known)  #124 (line in Coconut source)
+def test_terminfo_is_like_curses(term: str):  #125 (line in Coconut source)
+    pytest.importorskip("curses")  #126 (line in Coconut source)
+    expected = _json.loads(_subprocess.run(  #127 (line in Coconut source)
+        [_sys.executable, "-c", _curses, term, _json.dumps(_strings), _json.dumps(_parameters)],  #128 (line in Coconut source)
+        stdout=_subprocess.PIPE,  #129 (line in Coconut source)
+        check=True  #130 (line in Coconut source)
+        ).stdout)  #131 (line in Coconut source)
+    terminal = unIO(setupTerm(term))  #132 (line in Coconut source)
+    text = lambda name: fromMaybe(None, getCapability(terminal, tiGetStr(name)))  #133 (line in Coconut source)
+    assert [  #134 (line in Coconut source)
+        [text(name) for name in _strings],  #135 (line in Coconut source)
+        [fromMaybe(-1, getCapability(terminal, tiGetNum(name))) for name in ("colors", "it")],  #136 (line in Coconut source)
+        [fromMaybe(False, getCapability(terminal, tiGetFlag(name))) for name in ("am", "bce")],  #137 (line in Coconut source)
+        [tParm(text(name) or "", *ps) for name, ps in _parameters]  #138 (line in Coconut source)
+        ] == expected  #139 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_terminfo_is_like_curses)  #124 (line in Coconut source)
+
+
+def test_terminfo():  #142 (line in Coconut source)
+    terminal = unIO(setupTerm("xterm-256color"))  #143 (line in Coconut source)
+    assert getCapability(terminal, termColors) == Just(256)  #144 (line in Coconut source)
+    assert (isJust)(getCapability(terminal, withBold))  #145 (line in Coconut source)
+    assert (isJust)(getCapability(terminal, keyUp))  #146 (line in Coconut source)
+    assert getCapability(terminal, tiGetStr("nonsense")) == nothing  #147 (line in Coconut source)
+    assert getCapability(terminal, tiGetStr("nonsense").__alt__(tiGetStr("bold"))) == Just("\x1b[1m")  #148 (line in Coconut source)
+
+
+# Colors:
+
+
+
+def test_colors():  #154 (line in Coconut source)
+    assert [rgbColorToColor240(*rgb) for rgb in [(255, 0, 0), (0, 0, 0), (255, 255, 255), (8, 8, 8)]] == [  #155 (line in Coconut source)
+        180, 0, 215, 216]  #156 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #158 (line in Coconut source)
+        if TYPE_CHECKING:  #158 (line in Coconut source)
+            n = _coconut.typing.cast(_coconut.typing.Any, None)  #158 (line in Coconut source)
+        else:  #158 (line in Coconut source)
+            try: n = _coconut_lambda_locals_0['n'] if 'n' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #158 (line in Coconut source)
+            except _coconut.NameError: pass  #158 (line in Coconut source)
+        if TYPE_CHECKING:  #158 (line in Coconut source)
+            _coconut_lambda_0 = (lambda rgb: (rgbColorToColor240(*rgb)))  #158 (line in Coconut source)
+        else:  #158 (line in Coconut source)
+            @_coconut_tco  #158 (line in Coconut source)
+            def _coconut_lambda_0(rgb):  #158 (line in Coconut source)
+                return _coconut_tail_call_of(rgbColorToColor240)(*rgb)  #158 (line in Coconut source)
+
+        return _coconut_lambda_0  #158 (line in Coconut source)
+    assert [color240CodeToRGB(n).__fmap__((((lambda rgb: (rgbColorToColor240(*rgb))) if TYPE_CHECKING else _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: n, )))))) for n in range(240)] == list(  #158 (line in Coconut source)
+        map(Just, range(240)))  #159 (line in Coconut source)
+
+
+
+def test_styles():  #163 (line in Coconut source)
+    attr = (withForeColor)(((withStyle)(((withStyle)(defAttr, bold)), underline)), green)  #164 (line in Coconut source)
+    assert (hasStyle(styleMask(attr), bold), hasStyle(styleMask(attr), italic)) == (True, False)  #165 (line in Coconut source)
+
+
+# Images:
+
+
+
+def test_widths():  #171 (line in Coconut source)
+    assert [wcwidth(c) for c in "a\u0301界🎉"] == [1, 0, 2, 2]  #172 (line in Coconut source)
+    assert safeWcswidth("a界") == 3  #173 (line in Coconut source)
+
+
+
+def _lines(picture: Picture, width: int, height: int) -> T.List[str]:  #176 (line in Coconut source)
+    def shown(op: T.Any) -> str:  #177 (line in Coconut source)
+        _coconut_case_match_to_0 = op  #178 (line in Coconut source)
+        _coconut_case_match_check_0 = False  # type: _coconut.bool  #179 (line in Coconut source)
+        if TYPE_CHECKING:  #179 (line in Coconut source)
+            _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #179 (line in Coconut source)
+            _coconut_match_set_name_text = _coconut_sentinel  #179 (line in Coconut source)
+            text = _coconut_sentinel  #179 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_0, TextSpan):  #179 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, TextSpan, 'TextSpan', 4)  # type: _coconut.matched_fields  #179 (line in Coconut source)
+            if _coconut_match_temp_0 is not None:  #179 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_match_temp_0[3]  #179 (line in Coconut source)
+                _coconut_case_match_check_0 = True  #179 (line in Coconut source)
+        if _coconut_case_match_check_0:  #179 (line in Coconut source)
+            text = _coconut_match_set_name_text  #179 (line in Coconut source)
+        if _coconut_case_match_check_0 is True:  #179 (line in Coconut source)
+            return text  #179 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #180 (line in Coconut source)
+            if TYPE_CHECKING:  #180 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #180 (line in Coconut source)
+                _coconut_match_set_name_n = _coconut_sentinel  #180 (line in Coconut source)
+                n = _coconut_sentinel  #180 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, Skip):  #180 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Skip, 'Skip', 1)  # type: _coconut.matched_fields  #180 (line in Coconut source)
+                if _coconut_match_temp_1 is not None:  #180 (line in Coconut source)
+                    _coconut_match_set_name_n = _coconut_match_temp_1[0]  #180 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #180 (line in Coconut source)
+            if _coconut_case_match_check_0:  #180 (line in Coconut source)
+                n = _coconut_match_set_name_n  #180 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #180 (line in Coconut source)
+                return "." * n  #180 (line in Coconut source)
+        if _coconut_case_match_check_0 is False:  #181 (line in Coconut source)
+            if TYPE_CHECKING:  #181 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #181 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, RowEnd):  #181 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, RowEnd, 'RowEnd', 1)  # type: _coconut.matched_fields  #181 (line in Coconut source)
+                if _coconut_match_temp_2 is not None:  #181 (line in Coconut source)
+                    _coconut_case_match_check_0 = True  #181 (line in Coconut source)
+            if _coconut_case_match_check_0 is True:  #181 (line in Coconut source)
+                return ""  #181 (line in Coconut source)
+
+        if _coconut_case_match_check_0 is False:  #178 (line in Coconut source)
+            if TYPE_CHECKING:  #178 (line in Coconut source)
+                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #178 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(TextSpan, 4)[0] or TextSpan) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Skip, 1)[0] or Skip) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(RowEnd, 1)[0] or RowEnd):  #178 (line in Coconut source)
+                    _coconut.match_already_handled()  #178 (line in Coconut source)
+                else:  #178 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_case_match_to_0)  #178 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_case_match_to_0)  #178 (line in Coconut source)
+
+        raise _coconut_MatchError('match op:', _coconut_case_match_to_0)  #178 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(shown, None, lambda: {"T": lambda: T, "str": lambda: str})  #177 (line in Coconut source)
+
+
+    return ["".join(map(shown, row)) for row in displayOpsForPic(picture, (width, height))]  #183 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lines)  #176 (line in Coconut source)
+
+
+@_coconut_tco  #186 (line in Coconut source)
+def _shown(image: Image, width: int, height: int) -> T.List[str]:  #186 (line in Coconut source)
+    return _coconut_tail_call_of(_lines)(picForImage(image), width, height)  #186 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown)  #186 (line in Coconut source)
+
+
+def test_images():  #189 (line in Coconut source)
+    text = _coconut_partial(string, defAttr)  #190 (line in Coconut source)
+    both = (_coconut_op_U3c_U7c_U3e)(text("ab"), text("c"))  #191 (line in Coconut source)
+    assert (imageWidth(both), imageHeight(both)) == (3, 1)  #192 (line in Coconut source)
+    assert _shown((_coconut_op_U3c_U2d_U3e)(both, text("defg")), 5, 3) == ["abc ", "defg", ""]  #193 (line in Coconut source)
+    assert _shown((_coconut_op_U3c_U7c_U3e)(vertCat([text("a"), text("b")]), text("c")), 3, 2) == ["ac", "b "]  #194 (line in Coconut source)
+    assert _shown(horizCat([text("a"), backgroundFill(2, 1), text("b")]), 5, 1) == ["a  b",]  #195 (line in Coconut source)
+    assert _shown(charFill(defAttr, "x", 2, 2), 3, 3) == ["xx", "xx", ""]  #196 (line in Coconut source)
+    assert imageWidth(emptyImage) == 0  #197 (line in Coconut source)
+    assert _shown(pad(1, 1, 0, 0, text("a")), 3, 2) == ["  ", " a"]  #198 (line in Coconut source)
+    assert _shown(translate(2, 0, text("a")), 3, 1) == ["  a",]  #199 (line in Coconut source)
+
+
+
+def test_cropping():  #202 (line in Coconut source)
+    image = (_coconut_op_U3c_U2d_U3e)(string(defAttr, "hello"), string(defAttr, "world"))  #203 (line in Coconut source)
+    assert _shown(cropRight(3, image), 9, 2) == ["hel", "wor"]  #204 (line in Coconut source)
+    assert _shown(cropLeft(3, image), 9, 2) == ["llo", "rld"]  #205 (line in Coconut source)
+    assert _shown(crop(2, 1, image), 9, 2) == ["he", ""]  #206 (line in Coconut source)
+    assert _shown(cropRight(2, string(defAttr, "a界b")), 9, 1) == ["a…",]  #207 (line in Coconut source)
+    assert _shown(cropLeft(2, string(defAttr, "a界b")), 9, 1) == ["…b",]  #208 (line in Coconut source)
+    big = resize(7, 3, image)  #209 (line in Coconut source)
+    assert (imageWidth(big), imageHeight(big)) == (7, 3)  #210 (line in Coconut source)
+# what doesn't fit on the screen isn't shown
+    assert _shown(image, 3, 1) == ["hel",]  #212 (line in Coconut source)
+
+
+
+def test_layers():  #215 (line in Coconut source)
+    front = translate(2, 0, string(defAttr, "XX"))  #216 (line in Coconut source)
+    back = (_coconut_op_U3c_U2d_U3e)(string(defAttr, "-----"), string(defAttr, "====="))  #217 (line in Coconut source)
+    assert _lines(picForLayers([front, back]), 6, 2) == ["--XX-", "====="]  #218 (line in Coconut source)
+    assert _lines(addToTop(picForImage(back), front), 6, 2) == ["--XX-", "====="]  #219 (line in Coconut source)
+    filled = picForImage(string(defAttr, "a"))._replace(picBackground=FilledBackground(".", defAttr))  #220 (line in Coconut source)
+    assert _lines(filled, 3, 2) == ["a..", "..."]  #221 (line in Coconut source)
+
+
+# Output:
+
+
+
+@_coconut_tco  #227 (line in Coconut source)
+def _mock(picture: Picture) -> bytes:  #227 (line in Coconut source)
+    written, output = unIO(mockTerminal((5, 2)))  #228 (line in Coconut source)
+    context = unIO(displayContext(output, (5, 2)))  #229 (line in Coconut source)
+    unIO(outputPicture(context, picture))  #230 (line in Coconut source)
+    return _coconut_tail_call_of(unIO)(readIORef(written))  #231 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mock)  #227 (line in Coconut source)
+
+
+def test_output():  #234 (line in Coconut source)
+# (as vty's own tests have it: hide the cursor, then each of the lines)
+    assert _mock(picForImage(string(defAttr, "abcde"))) == b"HMDAabcdeMDDE"  #236 (line in Coconut source)
+
+
+# Input:
+
+
+
+@_coconut_tco  #242 (line in Coconut source)
+def _events(*blocks: bytes) -> T.List[Event]:  #242 (line in Coconut source)
+    table = classifyMapForTerm("xterm", unIO(setupTerm("xterm")))  #243 (line in Coconut source)
+
+    @_coconut_tco  #245 (line in Coconut source)
+    def go(before: T.Any, rest: T.Tuple[bytes, ...], done: T.List[Event]) -> T.List[Event]:  #245 (line in Coconut source)
+        while True:  #245 (line in Coconut source)
+            if not rest:  #246 (line in Coconut source)
+                return done  #247 (line in Coconut source)
+            events, after = classifyBlock(classify(table), before, rest[0])  #248 (line in Coconut source)
+            try:  #249 (line in Coconut source)
+                _coconut_tre_check_0 = go is _coconut_recursive_func_0  #249 (line in Coconut source)
+            except _coconut.NameError:  #249 (line in Coconut source)
+                _coconut_tre_check_0 = False  #249 (line in Coconut source)
+            if _coconut_tre_check_0:  #249 (line in Coconut source)
+                (before, rest, done,) = (after, rest[1:], done + list(events),)  #249 (line in Coconut source)
+                continue  #249 (line in Coconut source)
+            else:  #249 (line in Coconut source)
+                return _coconut_tail_call_of(go)(after, rest[1:], done + list(events))  #249 (line in Coconut source)
+            return None  #245 (line in Coconut source)
+
+    _coconut_recursive_func_0 = go  #245 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(go, None, lambda: {"T": lambda: T, "bytes": lambda: bytes, "Event": lambda: Event})  #245 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(go)(nothingRead, blocks, [])  #251 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_events)  #242 (line in Coconut source)
+
+
+def test_keys():  #254 (line in Coconut source)
+    assert _events(b"a", b"\xc3\xa9", b"\n", b"\t", b"\x7f") == [  #255 (line in Coconut source)
+        EvKey(KChar("a"), ()), EvKey(KChar("é"), ()), EvKey(KEnter(), ()), EvKey(KChar("\t"), ()), EvKey(KBS(), ())]  #256 (line in Coconut source)
+    assert _events(b"\x01", b"\x1bx") == [EvKey(KChar("a"), (MCtrl(),)), EvKey(KChar("x"), (MMeta(),))]  #258 (line in Coconut source)
+    assert _events(b"\x1b[A", b"\x1bOA", b"\x1b[1;5D", b"\x1b[Z", b"\x1b[3~", b"\x1b[6~", b"\x1b[H") == [  #259 (line in Coconut source)
+        EvKey(KUp(), ()), EvKey(KUp(), ()), EvKey(KLeft(), (MCtrl(),)), EvKey(KBackTab(), ()), EvKey(KDel(), ()),  #260 (line in Coconut source)
+        EvKey(KPageDown(), ()), EvKey(KHome(), ())]  #261 (line in Coconut source)
+    assert _events(b"\x1bOP", b"\x1b[15~") == [EvKey(KFun(1), ()), EvKey(KFun(5), ())]  #263 (line in Coconut source)
+# several can come at once, and one in several parts
+    assert _events(b"ab\x1b[Ac") == [  #265 (line in Coconut source)
+        EvKey(KChar("a"), ()), EvKey(KChar("b"), ()), EvKey(KUp(), ()), EvKey(KChar("c"), ())]  #266 (line in Coconut source)
+    assert _events(b"\xe7\x95", b"\x8c") == [EvKey(KChar("界"), ()),]  #268 (line in Coconut source)
+
+
+
+def test_escape_by_itself():  #271 (line in Coconut source)
+    assert _events(b"\x1b") == [EvKey(KEsc(), ()),]  #272 (line in Coconut source)
+
+
+
+def test_mouse():  #275 (line in Coconut source)
+    assert _events(b"\x1b[<0;3;4M", b"\x1b[<0;3;4m", b"\x1b[<65;1;1M", b"\x1b[<18;1;2M") == [  #276 (line in Coconut source)
+        EvMouseDown(2, 3, BLeft(), ()),  #277 (line in Coconut source)
+        EvMouseUp(2, 3, Just(BLeft())),  #278 (line in Coconut source)
+        EvMouseDown(0, 0, BScrollDown(), ()),  #279 (line in Coconut source)
+        EvMouseDown(0, 1, BRight(), (MCtrl(),))]  #280 (line in Coconut source)
+    assert _events(b"\x1b[M #$", b"\x1b[M##$") == [EvMouseDown(2, 3, BLeft(), ()), EvMouseUp(2, 3, nothing)]  #282 (line in Coconut source)
+
+
+
+def test_pastes_and_focus():  #285 (line in Coconut source)
+    assert _events(b"\x1b[200~some\ntext\x1b[201~z") == [EvPaste(b"some\ntext"), EvKey(KChar("z"), ())]  #286 (line in Coconut source)
+    assert _events(b"\x1b[200~in ", b"three ", b"parts\x1b[20", b"1~") == [EvPaste(b"in three parts"),]  #287 (line in Coconut source)
+    assert _events(b"\x1b[I\x1b[O") == [EvGainedFocus(), EvLostFocus()]  #288 (line in Coconut source)
+
+
+# Settings:
+
+
+
+def test_config():  #294 (line in Coconut source)
+    config = runParseConfig("vtyrc", b"""\
+map _       "\\ESC[B"    KUp   []
+map "xterm" "\\ESC[D"    KLeft [MShift]
+this is not anything
+colorMode "FullColor"
+debugLog "/tmp/log"
+""")  #301 (line in Coconut source)
+    assert config.configInputMap == (  #302 (line in Coconut source)
+        (nothing, b"\x1b[B", EvKey(KUp(), ())), (Just("xterm"), b"\x1b[D", EvKey(KLeft(), (MShift(),))))  #303 (line in Coconut source)
+    assert (config.configPreferredColorMode, config.configDebugLog) == (Just(FullColor()), Just("/tmp/log"))  #305 (line in Coconut source)
+
+
+# A whole terminal:
+
+
+
+@_coconut_tco  #311 (line in Coconut source)
+def _read(fd: int, until: bytes, before: bytes=b"") -> bytes:  #311 (line in Coconut source)
+    while True:  #311 (line in Coconut source)
+        if until in before:  #312 (line in Coconut source)
+            return before  #313 (line in Coconut source)
+        try:  #314 (line in Coconut source)
+            _coconut_tre_check_0 = _read is _coconut_recursive_func_1  #314 (line in Coconut source)
+        except _coconut.NameError:  #314 (line in Coconut source)
+            _coconut_tre_check_0 = False  #314 (line in Coconut source)
+        if _coconut_tre_check_0:  #314 (line in Coconut source)
+            (fd, until, before,) = (fd, until, before + _os.read(fd, 65536),)  #314 (line in Coconut source)
+            continue  #314 (line in Coconut source)
+        else:  #314 (line in Coconut source)
+            return _coconut_tail_call_of(_read)(fd, until, before + _os.read(fd, 65536))  #314 (line in Coconut source)
+        return None  #311 (line in Coconut source)
+
+
+_coconut_recursive_func_1 = _read  #311 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_read)  #311 (line in Coconut source)
+
+
+@pytest.mark.skipif(not hasattr(_os, "openpty"), reason="there are no pseudoterminals here")  #317 (line in Coconut source)
+def test_vty():  #318 (line in Coconut source)
+    import fcntl  #319 (line in Coconut source)
+    import struct  #320 (line in Coconut source)
+    import termios  #321 (line in Coconut source)
+    outside, inside = _os.openpty()  #322 (line in Coconut source)
+    fcntl.ioctl(inside, termios.TIOCSWINSZ, struct.pack("HHHH", 4, 20, 0, 0))  #323 (line in Coconut source)
+    before = termios.tcgetattr(inside)  #324 (line in Coconut source)
+    config = defaultConfig._replace(configPreferredColorMode=Just(ColorMode16()))  #325 (line in Coconut source)
+    vty = unIO(mkVtyWithSettings(config, UnixSettings(inside, inside, "xterm")))  #326 (line in Coconut source)
+    try:  #327 (line in Coconut source)
+        assert unIO(vty.outputIface.displayBounds) == (20, 4)  #328 (line in Coconut source)
+        image = (_coconut_op_U3c_U2d_U3e)(string((withForeColor)(defAttr, red), "stop"), string((withStyle)(defAttr, bold), "go"))  #329 (line in Coconut source)
+        unIO(vty.update(picForImage(image)))  #330 (line in Coconut source)
+        first = _read(outside, b"go")  #331 (line in Coconut source)
+        assert b"\x1b[31mstop" in first and b"\x1b[?1049h" in first  #332 (line in Coconut source)
+# only what has changed is written
+        unIO(vty.update(picForImage((_coconut_op_U3c_U2d_U3e)(string((withForeColor)(defAttr, red), "stop"), string(defAttr, "went")))))  #334 (line in Coconut source)
+        second = _read(outside, b"went")  #335 (line in Coconut source)
+        assert b"stop" not in second, _coconut_assert_msg('b"stop" not in second', 'second', second)  #336 (line in Coconut source)
+        _os.write(outside, b"q\x1b[A")  #337 (line in Coconut source)
+        assert [unIO(vty.nextEvent), unIO(vty.nextEvent)] == [EvKey(KChar("q"), ()), EvKey(KUp(), ())]  #338 (line in Coconut source)
+        assert unIO(vty.nextEventNonblocking) == nothing  #339 (line in Coconut source)
+        assert not unIO(vty.isShutdown)  #340 (line in Coconut source)
+    finally:  #341 (line in Coconut source)
+        unIO(vty.shutdown)  #342 (line in Coconut source)
+    assert unIO(vty.isShutdown)  #343 (line in Coconut source)
+    assert termios.tcgetattr(inside) == before  #344 (line in Coconut source)
+    assert b"\x1b[?1049l" in _read(outside, b"\x1b[?1049l")  #345 (line in Coconut source)
+    _os.close(inside)  #346 (line in Coconut source)
+    _os.close(outside)  #347 (line in Coconut source)
+
+
+
+def test_inline():  #350 (line in Coconut source)
+    written, output = unIO(mockTerminal((5, 2)))  #351 (line in Coconut source)
+    unIO(putAttrChange(output, (seqM)(foreColor(red), applyStyle(bold))))  #352 (line in Coconut source)
+# (the first change starts from what's known: the default)
+    assert unIO(readIORef(written)) == b"DA"  #354 (line in Coconut source)
+    unIO(putAttrChange(output, defaultAll))  #355 (line in Coconut source)
+    assert unIO(readIORef(written)) == b"A"  #356 (line in Coconut source)
+    with pytest.raises(Exception, match="Cannot removeStyle"):  #357 (line in Coconut source)
+        unIO(putAttrChange(output, removeStyle(bold)))  #358 (line in Coconut source)
+    unIO(putAttrChange(output, (seqM)(applyStyle(bold), removeStyle(bold))))  #359 (line in Coconut source)

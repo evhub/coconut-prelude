@@ -1,0 +1,50 @@
+"""
+Brick.Widgets.ProgressBar: how much of something is done.
+"""
+
+import typing as T
+
+from prelude.Brick.AttrMap import attrName
+from prelude.Brick.Types.Internal import Context, Fixed, Greedy, RenderM, RenderState, Result, Widget
+from prelude.Brick.Widgets.Core import hBox, str_, textWidth, withAttr
+
+#: progressCompleteAttr, progressIncompleteAttr :: AttrName
+progressCompleteAttr = attrName("progressComplete")
+progressIncompleteAttr = attrName("progressIncomplete")
+
+
+def progressBar(label: str?, progress: float) -> Widget[T.Any] =
+    """progressBar :: Maybe String -> Float -> Widget n -- from 0 to 1, with a label in the middle"""
+    customProgressBar(" ", " ", label, progress)
+
+
+def customProgressBar(complete: str, incomplete: str, label: str?, progress: float) -> Widget[T.Any]:
+    """customProgressBar :: Char -> Char -> Maybe String -> Float -> Widget n"""
+    text = label or ""
+
+    def draw(context: Context[T.Any], state: RenderState[T.Any]) -> (Result[T.Any]; RenderState[T.Any]):
+        width = context.availWidth
+        done = round(progress * width)
+        label_width = textWidth(text)
+        left = max(0, (width - label_width) // 2)
+        right = max(0, width - label_width - left)
+        after = min(right, max(0, done - label_width - left))
+        bar = (
+            complete * min(left, done) + incomplete * (left - min(left, done))
+            + text + complete * after + incomplete * (right - after)
+        )
+        # (it only looks finished, or not started, if it is)
+        shown = done - 1 if done == len(bar) and progress < 1 else 1 if done == 0 and progress > 0 else done
+        return hBox([
+            withAttr(progressCompleteAttr, str_(bar[:shown])), withAttr(progressIncompleteAttr, str_(bar[shown:]))
+        ]).render.run(context, state)
+
+    return Widget(Greedy(), Fixed(), RenderM(draw))
+
+
+__all__ = [
+    "progressCompleteAttr",
+    "progressIncompleteAttr",
+    "progressBar",
+    "customProgressBar",
+]

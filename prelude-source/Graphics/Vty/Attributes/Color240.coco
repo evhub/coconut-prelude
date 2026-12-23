@@ -1,0 +1,39 @@
+"""
+Graphics.Vty.Attributes.Color240: the 240 colors after a terminal's first 16,
+of which 216 are a cube, and 24 are grays.
+"""
+
+from prelude.base.types import Just, Maybe, error, nothing
+
+_levels = (0, 95, 135, 175, 215, 255)
+
+
+case def rgbColorToColor240:
+    """
+    rgbColorToColor240 :: Integral i => i -> i -> i -> Word8
+    -- the closest color (or nearly)
+    """
+    type(r: int, g: int, b: int) -> int
+    case(r, g, b if max(r, g, b) < 0) = error("rgbColor with negative color component intensity")
+    case(r, g, b if max(r, g, b) > 255) = error(f"RGB color {r} {g} {b} does not map to 240 palette.")
+    case(r, ==r, ==r if 8 <= r <= 238 and r % 10 == 8) = 216 + (r - 8) // 10
+    case(r, g, b) = 36 * _level(r) + 6 * _level(g) + _level(b)
+
+
+def _level(c: int) -> int = 0 if c <= 0 else 1 if c <= 95 else (c - 16) // 40
+
+
+case def color240CodeToRGB:
+    """
+    color240CodeToRGB :: Word8 -> Maybe (Int, Int, Int)
+    """
+    type(code: int) -> Maybe[(int; int; int)]
+    case(code if 0 <= code < 216) = Just((_levels[code // 36], _levels[code // 6 % 6], _levels[code % 6]))
+    case(code if 216 <= code < 240) = Just((8 + 10 * (code - 216),) * 3)
+    case(_) = nothing
+
+
+__all__ = [
+    "rgbColorToColor240",
+    "color240CodeToRGB",
+]

@@ -1,0 +1,193 @@
+"""
+Graphics.Vty.Attributes: how text looks: its colors, its style, and a link
+that it goes to.
+
+    defAttr `withForeColor` red `withStyle` bold
+"""
+
+from prelude.base.types import Maybe
+from prelude.util import deriving
+from prelude.Graphics.Vty.Attributes.Color import (
+    Color,
+    ColorMode,
+    black,
+    red,
+    green,
+    yellow,
+    blue,
+    magenta,
+    cyan,
+    white,
+    brightBlack,
+    brightRed,
+    brightGreen,
+    brightYellow,
+    brightBlue,
+    brightMagenta,
+    brightCyan,
+    brightWhite,
+    linearColor,
+    srgbColor,
+    color240,
+    rgbColor,
+    ISOColor,
+    Color240,
+    RGBColor,
+    NoColor,
+    ColorMode8,
+    ColorMode16,
+    ColorMode240,
+    FullColor,
+)  # NOQA (re-exported)
+
+
+union MaybeDefault[A]:
+    """
+    data MaybeDefault v = Default | KeepCurrent | SetTo v
+    -- the terminal's own, what the text before has, or a given one
+    """
+    data Default()
+    data KeepCurrent()
+    data SetTo(value: A)
+
+
+deriving("Read")(MaybeDefault)
+
+
+#: type Style = Word8 -- several, joined with |
+type Style = int
+
+#: standout, underline, reverseVideo, blink, dim, bold, italic, strikethrough :: Style
+standout: Style = 0x01
+underline: Style = 0x02
+reverseVideo: Style = 0x04
+blink: Style = 0x08
+dim: Style = 0x10
+bold: Style = 0x20
+italic: Style = 0x40
+strikethrough: Style = 0x80
+
+#: defaultStyleMask :: Style
+defaultStyleMask: Style = 0x00
+
+
+data Attr(
+    attrStyle: MaybeDefault[Style],
+    attrForeColor: MaybeDefault[Color],
+    attrBackColor: MaybeDefault[Color],
+    attrURL: MaybeDefault[str],
+):
+    """
+    data Attr = Attr {attrStyle :: MaybeDefault Style, attrForeColor, attrBackColor :: MaybeDefault Color,
+        attrURL :: MaybeDefault Text} deriving (Eq, Show, Read)
+    """
+
+
+deriving("Read")(Attr)
+
+
+data FixedAttr(
+    fixedStyle: Style, fixedForeColor: Maybe[Color], fixedBackColor: Maybe[Color], fixedURL: Maybe[str]
+):
+    """
+    data FixedAttr = FixedAttr {fixedStyle :: Style, fixedForeColor, fixedBackColor :: Maybe Color,
+        fixedURL :: Maybe Text} deriving (Eq, Show)
+    -- how text looks once it's known what the text before looks like
+    """
+
+
+#: defAttr :: Attr -- the terminal's own colors, and no style
+defAttr = Attr(Default(), Default(), Default(), Default())
+
+#: currentAttr :: Attr -- the same as the text before
+currentAttr = Attr(KeepCurrent(), KeepCurrent(), KeepCurrent(), KeepCurrent())
+
+
+def styleMask(attr: Attr) -> Style =
+    """styleMask :: Attr -> Word8"""
+    match attr.attrStyle:
+        case SetTo(v) = v
+        case _ = 0
+
+
+def hasStyle(style: Style, mask: Style) -> bool =
+    """hasStyle :: Style -> Style -> Bool -- does the first have any of the second?"""
+    style & mask != 0
+
+
+def withStyle(attr: Attr, style: Style) -> Attr =
+    """withStyle :: Attr -> Style -> Attr -- adds to its style"""
+    attr._replace(attrStyle=SetTo(styleMask(attr) | style)) if style else attr
+
+
+def withForeColor(attr: Attr, color: Color) -> Attr =
+    """withForeColor :: Attr -> Color -> Attr"""
+    attr._replace(attrForeColor=SetTo(color))
+
+
+def withBackColor(attr: Attr, color: Color) -> Attr =
+    """withBackColor :: Attr -> Color -> Attr"""
+    attr._replace(attrBackColor=SetTo(color))
+
+
+def withURL(attr: Attr, url: str) -> Attr =
+    """withURL :: Attr -> Text -> Attr -- makes it a link, if the terminal can and its Hyperlink mode is on"""
+    attr._replace(attrURL=SetTo(url))
+
+
+__all__ = [
+    "MaybeDefault",
+    "standout",
+    "underline",
+    "reverseVideo",
+    "blink",
+    "dim",
+    "bold",
+    "italic",
+    "strikethrough",
+    "defaultStyleMask",
+    "Attr",
+    "FixedAttr",
+    "defAttr",
+    "currentAttr",
+    "styleMask",
+    "hasStyle",
+    "withStyle",
+    "withForeColor",
+    "withBackColor",
+    "withURL",
+    "Style",
+    "Default",
+    "KeepCurrent",
+    "SetTo",
+    "Color",
+    "ColorMode",
+    "black",
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "magenta",
+    "cyan",
+    "white",
+    "brightBlack",
+    "brightRed",
+    "brightGreen",
+    "brightYellow",
+    "brightBlue",
+    "brightMagenta",
+    "brightCyan",
+    "brightWhite",
+    "linearColor",
+    "srgbColor",
+    "color240",
+    "rgbColor",
+    "ISOColor",
+    "Color240",
+    "RGBColor",
+    "NoColor",
+    "ColorMode8",
+    "ColorMode16",
+    "ColorMode240",
+    "FullColor",
+]

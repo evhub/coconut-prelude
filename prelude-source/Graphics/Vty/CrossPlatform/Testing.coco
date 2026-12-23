@@ -1,0 +1,24 @@
+"""
+Graphics.Vty.CrossPlatform.Testing: an Output for tests.
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.Graphics.Vty.Config import defaultConfig
+from prelude.Graphics.Vty.Output import Output
+from prelude.Graphics.Vty.Platform.Unix.Output import buildOutput
+from prelude.Graphics.Vty.Platform.Unix.Settings import defaultSettings
+
+
+@do
+async def _output() -> IO[Output]:
+    return buildOutput(defaultConfig, await defaultSettings)
+
+
+#: mkDefaultOutput :: IO Output
+mkDefaultOutput: IO[Output] = _output()
+
+
+__all__ = [
+    "mkDefaultOutput",
+]

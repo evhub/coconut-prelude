@@ -1,0 +1,449 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x20ef741d
+
+# Compiled with Coconut version 3.4.0-post_dev28
+# This file was compiled from ../../../prelude-source/Graphics/Vty/Config.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Graphics.Vty.Config: a user's own settings, from ~/.vty/config, or the file
+that the environment variable VTY_CONFIG_FILE names. Each line is one of
+
+    map _ "\\ESC[B" KDown [MShift]     -- what a terminal sends for a key
+    map "xterm" "\\ESC[B" KDown []     -- (or only one kind of terminal)
+    debugLog "vty.log"                -- where to write the events that are read
+    colorMode "FullColor"             -- which colors it can show
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import os as _os  #11 (line in Coconut source)
+if TYPE_CHECKING:  #12 (line in Coconut source)
+    import typing as T  #12 (line in Coconut source)
+else:  #12 (line in Coconut source)
+    try:  #12 (line in Coconut source)
+        T = _coconut.typing  #12 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #12 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #12 (line in Coconut source)
+
+from prelude.base.do_notation import do  #14 (line in Coconut source)
+from prelude.base.io import IO  #15 (line in Coconut source)
+from prelude.base.read import lex  #16 (line in Coconut source)
+from prelude.base.read import reads  #16 (line in Coconut source)
+from prelude.base.types import Just  #17 (line in Coconut source)
+from prelude.base.types import Maybe  #17 (line in Coconut source)
+from prelude.base.types import Nothing  #17 (line in Coconut source)
+from prelude.base.types import nothing  #17 (line in Coconut source)
+from prelude.Data.Maybe import isJust  #18 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import ColorMode  #19 (line in Coconut source)
+from prelude.Graphics.Vty.Input.Events import EvKey  #20 (line in Coconut source)
+from prelude.Graphics.Vty.Input.Events import Event  #20 (line in Coconut source)
+from prelude.Graphics.Vty.Input.Events import Key  #20 (line in Coconut source)
+from prelude.System.Directory import getAppUserDataDirectory  #21 (line in Coconut source)
+from prelude.System.Environment import lookupEnv  #22 (line in Coconut source)
+from prelude.Text.Read import readMaybe  #23 (line in Coconut source)
+
+#: type InputMap = [(Maybe String, String, Event)] -- for which terminal (Nothing is any), what it sends, and what it is
+if TYPE_CHECKING:  #26 (line in Coconut source)
+    InputMap: _coconut.typing.TypeAlias = 'T.Tuple[(_coconut.typing.Tuple[Maybe[str], bytes, Event]), ...]'  #26 (line in Coconut source)
+else:  #26 (line in Coconut source)
+    InputMap = _coconut_type_alias('InputMap', 'T.Tuple[(_coconut.typing.Tuple[Maybe[str], bytes, Event]), ...]', _coconut.globals())  #26 (line in Coconut source)
+
+
+
+class VtyUserConfig(_coconut.typing.NamedTuple("VtyUserConfig", [("configDebugLog", 'Maybe[str]'), ("configInputMap", 'InputMap'), ("configPreferredColorMode", 'Maybe[ColorMode]')])):  #29 (line in Coconut source)
+    """
+    data VtyUserConfig = VtyUserConfig {configDebugLog :: Maybe FilePath, configInputMap :: InputMap,
+        configPreferredColorMode :: Maybe ColorMode}
+    instance Monoid VtyUserConfig -- the later of two takes precedence
+    """  #38 (line in Coconut source)
+
+    __slots__ = ()  #29 (line in Coconut source)
+    _coconut_is_data = True  #29 (line in Coconut source)
+    __match_args__ = ('configDebugLog', 'configInputMap', 'configPreferredColorMode')  #29 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #29 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #29 (line in Coconut source)
+    def __eq__(self, other):  #29 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #29 (line in Coconut source)
+    def __hash__(self):  #29 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #29 (line in Coconut source)
+    if not TYPE_CHECKING:  #29 (line in Coconut source)
+        configDebugLog: Maybe[str]  #29 (line in Coconut source)
+        configInputMap: InputMap  #29 (line in Coconut source)
+        configPreferredColorMode: Maybe[ColorMode]  #29 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #29 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #29 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #29 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #29 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #29 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (configDebugLog, configInputMap, configPreferredColorMode,) = _coconut.data_field_getters(3)  #29 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #29 (line in Coconut source)
+    def __new__(cls,  #29 (line in Coconut source)
+        configDebugLog: Maybe[str]=nothing,  #30 (line in Coconut source)
+        configInputMap: InputMap=(),  #31 (line in Coconut source)
+        configPreferredColorMode: Maybe[ColorMode]=nothing):  #32 (line in Coconut source)
+        return _coconut.tuple.__new__(cls, (configDebugLog, configInputMap, configPreferredColorMode))  #29 (line in Coconut source)
+    if not TYPE_CHECKING:  #29 (line in Coconut source)
+        _coconut_data_defaults = {0: __new__.__defaults__[0], 1: __new__.__defaults__[1], 2: __new__.__defaults__[2]}  #29 (line in Coconut source)
+        _field_defaults = {"configDebugLog": __new__.__defaults__[0], "configInputMap": __new__.__defaults__[1], "configPreferredColorMode": __new__.__defaults__[2]}  #29 (line in Coconut source)
+
+    @staticmethod  #40 (line in Coconut source)
+    def __mempty__() -> VtyUserConfig:  #41 (line in Coconut source)
+        return VtyUserConfig()  #41 (line in Coconut source)
+
+
+    def __mappend__(self, other: VtyUserConfig) -> VtyUserConfig:  #43 (line in Coconut source)
+        return VtyUserConfig(  #43 (line in Coconut source)
+            other.configDebugLog.__alt__(self.configDebugLog),  #44 (line in Coconut source)
+            (*self.configInputMap, *other.configInputMap),  #45 (line in Coconut source)
+            other.configPreferredColorMode.__alt__(self.configPreferredColorMode))  #46 (line in Coconut source)
+
+
+#: defaultConfig :: VtyUserConfig
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('configDebugLog', 'configInputMap', 'configPreferredColorMode'))  #43 (line in Coconut source)
+
+defaultConfig = VtyUserConfig()  #51 (line in Coconut source)
+
+#: vtyDataDirectory :: IO FilePath
+vtyDataDirectory: IO[str] = getAppUserDataDirectory("vty")  #54 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #54 (line in Coconut source)
+
+#: vtyConfigPath :: IO FilePath
+vtyConfigPath: IO[str] = vtyDataDirectory.__fmap__(_coconut_complex_partial(_os.path.join, {1: "config"}, 2, ()))  #57 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #57 (line in Coconut source)
+
+#: vtyConfigFileEnvName :: String
+vtyConfigFileEnvName = "VTY_CONFIG_FILE"  #60 (line in Coconut source)
+
+#: currentTerminalName :: IO (Maybe String)
+currentTerminalName: IO[Maybe[str]] = lookupEnv("TERM")  #63 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #63 (line in Coconut source)
+
+#: overrideEnvConfig :: IO VtyUserConfig -- what the environment says: VTY_DEBUG_LOG is a file
+overrideEnvConfig: IO[VtyUserConfig] = lookupEnv("VTY_DEBUG_LOG").__fmap__(lambda path: VtyUserConfig(configDebugLog=path))  #66 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #66 (line in Coconut source)
+
+
+def _words(s: str) -> T.List[T.Any]:  #69 (line in Coconut source)
+    """Every value in a line, up to anything that isn't one."""  #70 (line in Coconut source)
+    _coconut_case_match_to_0 = reads(s)  #71 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #72 (line in Coconut source)
+    if TYPE_CHECKING:  #72 (line in Coconut source)
+        _coconut_match_set_name_value = _coconut_sentinel  #72 (line in Coconut source)
+        _coconut_match_set_name_rest = _coconut_sentinel  #72 (line in Coconut source)
+        value = _coconut_sentinel  #72 (line in Coconut source)
+        rest = _coconut_sentinel  #72 (line in Coconut source)
+    if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) >= 1):  #72 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #72 (line in Coconut source)
+        if ((_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list) or _coconut.isinstance(_coconut_match_temp_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_0) == 2):  #72 (line in Coconut source)
+            _coconut_match_set_name_value = _coconut_match_temp_0[0]  #72 (line in Coconut source)
+            _coconut_match_set_name_rest = _coconut_match_temp_0[1]  #72 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #72 (line in Coconut source)
+    if _coconut_case_match_check_0:  #72 (line in Coconut source)
+        value = _coconut_match_set_name_value  #72 (line in Coconut source)
+        rest = _coconut_match_set_name_rest  #72 (line in Coconut source)
+    if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_0, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_0, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_0, _coconut.str_like_types)):  #72 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [(value, rest)] + _:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #72 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #72 (line in Coconut source)
+        return [value,] + _words(rest)  #73 (line in Coconut source)
+    if _coconut_case_match_check_0 is False:  #74 (line in Coconut source)
+        return []  #75 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_words)  #69 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #78 (line in Coconut source)
+    def _directive(name: str, rest: str) -> VtyUserConfig:  #78 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #78 (line in Coconut source)
+else:  #78 (line in Coconut source)
+    @_coconut_match_params('1 name, rest', {"name": 'str', "rest": 'str', "return": 'VtyUserConfig'})  #78 (line in Coconut source)
+    def _directive(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #78 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #78 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #78 (line in Coconut source)
+
+        if TYPE_CHECKING:  #78 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #78 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #78 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #78 (line in Coconut source)
+        if not _coconut_match_check_0:  #80 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #80 (line in Coconut source)
+            if TYPE_CHECKING:  #80 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_sentinel  #80 (line in Coconut source)
+                rest = _coconut_sentinel  #80 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("rest" in _coconut_match_kwargs)):  #80 (line in Coconut source)
+                if _coconut_match_args[0] == "map":  #80 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("rest")  #80 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_1  #80 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #80 (line in Coconut source)
+                        _coconut_match_check_0 = True  #80 (line in Coconut source)
+            if _coconut_match_check_0:  #80 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #80 (line in Coconut source)
+
+                first, after = lex(rest)[0] if lex(rest) else ("", "")  #81 (line in Coconut source)
+                _coconut_case_match_to_1 = [nothing, *_words(after)] if first == "_" else _words(rest)  #82 (line in Coconut source)
+                _coconut_case_match_check_1 = False  # type: _coconut.bool  #83 (line in Coconut source)
+                if TYPE_CHECKING:  #83 (line in Coconut source)
+                    _coconut_match_set_name_term = _coconut_sentinel  #83 (line in Coconut source)
+                    _coconut_match_set_name_sent = _coconut_sentinel  #83 (line in Coconut source)
+                    _coconut_match_set_name_key = _coconut_sentinel  #83 (line in Coconut source)
+                    _coconut_match_set_name_modifiers = _coconut_sentinel  #83 (line in Coconut source)
+                    term = _coconut_sentinel  #83 (line in Coconut source)
+                    sent = _coconut_sentinel  #83 (line in Coconut source)
+                    key = _coconut_sentinel  #83 (line in Coconut source)
+                    modifiers = _coconut_sentinel  #83 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 4):  #83 (line in Coconut source)
+                    _coconut_match_set_name_term = _coconut_case_match_to_1[0]  #83 (line in Coconut source)
+                    if (isinstance)(_coconut_case_match_to_1[1], str):  #83 (line in Coconut source)
+                        _coconut_match_set_name_sent = _coconut_case_match_to_1[1]  #83 (line in Coconut source)
+                        if (isinstance)(_coconut_case_match_to_1[2], Key):  #83 (line in Coconut source)
+                            _coconut_match_set_name_key = _coconut_case_match_to_1[2]  #83 (line in Coconut source)
+                            if (isinstance)(_coconut_case_match_to_1[3], (list, tuple)):  #83 (line in Coconut source)
+                                _coconut_match_set_name_modifiers = _coconut_case_match_to_1[3]  #83 (line in Coconut source)
+                                _coconut_case_match_check_1 = True  #83 (line in Coconut source)
+                if _coconut_case_match_check_1:  #83 (line in Coconut source)
+                    term = _coconut_match_set_name_term  #83 (line in Coconut source)
+                    sent = _coconut_match_set_name_sent  #83 (line in Coconut source)
+                    key = _coconut_match_set_name_key  #83 (line in Coconut source)
+                    modifiers = _coconut_match_set_name_modifiers  #83 (line in Coconut source)
+                if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #83 (line in Coconut source)
+                    _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [term, sent `isinstance` str, key `isinstance` Key, modifiers `isinstance` (list, tuple)]:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #83 (line in Coconut source)
+                if _coconut_case_match_check_1 is True:  #83 (line in Coconut source)
+                    return VtyUserConfig(configInputMap=((  #84 (line in Coconut source)
+                        Just(term) if (isinstance)(term, str) else nothing,  #85 (line in Coconut source)
+                        sent.encode("latin-1", "ignore"),  #86 (line in Coconut source)
+                        EvKey(key, tuple(modifiers))),))  #87 (line in Coconut source)
+                if _coconut_case_match_check_1 is False:  #89 (line in Coconut source)
+                    return defaultConfig  #90 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #91 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #91 (line in Coconut source)
+            if TYPE_CHECKING:  #91 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #91 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_sentinel  #91 (line in Coconut source)
+                rest = _coconut_sentinel  #91 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("rest" in _coconut_match_kwargs)):  #91 (line in Coconut source)
+                if _coconut_match_args[0] == "debugLog":  #91 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("rest")  #91 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_2  #91 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #91 (line in Coconut source)
+                        _coconut_match_check_0 = True  #91 (line in Coconut source)
+            if _coconut_match_check_0:  #91 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #91 (line in Coconut source)
+
+                return VtyUserConfig(  #91 (line in Coconut source)
+                    configDebugLog=next((Just(path) for path in _words(rest)[:1] if (isinstance)(path, str)), nothing))  #92 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #94 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #94 (line in Coconut source)
+            if TYPE_CHECKING:  #94 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #94 (line in Coconut source)
+                _coconut_match_set_name_rest = _coconut_sentinel  #94 (line in Coconut source)
+                rest = _coconut_sentinel  #94 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("rest" in _coconut_match_kwargs)):  #94 (line in Coconut source)
+                if _coconut_match_args[0] == "colorMode":  #94 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("rest")  #94 (line in Coconut source)
+                    _coconut_match_set_name_rest = _coconut_match_temp_3  #94 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #94 (line in Coconut source)
+                        _coconut_match_check_0 = True  #94 (line in Coconut source)
+            if _coconut_match_check_0:  #94 (line in Coconut source)
+                rest = _coconut_match_set_name_rest  #94 (line in Coconut source)
+
+                return VtyUserConfig(configPreferredColorMode=next((  #94 (line in Coconut source)
+                        mode  #96 (line in Coconut source)
+                        for name in _words(rest)[:1]  #97 (line in Coconut source)
+                        if (isinstance)(name, str)  #98 (line in Coconut source)
+                        for mode in [readMaybe(name, ColorMode),]  #99 (line in Coconut source)
+                        if isJust(mode)),  #100 (line in Coconut source)
+                    nothing))  #102 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #104 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #104 (line in Coconut source)
+            if TYPE_CHECKING:  #104 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #104 (line in Coconut source)
+            if _coconut_match_args_len == 2:  #104 (line in Coconut source)
+                if not _coconut_match_kwargs:  #104 (line in Coconut source)
+                    _coconut_match_check_0 = True  #104 (line in Coconut source)
+            if _coconut_match_check_0:  #104 (line in Coconut source)
+
+                return defaultConfig  #104 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #78 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _directive:', _coconut_match_args)  #78 (line in Coconut source)
+
+
+
+
+def runParseConfig(name: str, content: bytes) -> VtyUserConfig:  #107 (line in Coconut source)
+    """runParseConfig :: String -> ByteString -> VtyUserConfig -- lines that aren't understood are ignored"""  #108 (line in Coconut source)
+    return (reduce)(VtyUserConfig.__mappend__, (map)(  #109 (line in Coconut source)
+        lambda found: _directive(*found[0]),  #110 (line in Coconut source)
+        (filter)(bool, (map)(lex, content.decode("utf-8", "replace").splitlines())))  #109 (line in Coconut source)
+        , defaultConfig)  #111 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(runParseConfig)  #107 (line in Coconut source)
+
+
+@_coconut_tco  #114 (line in Coconut source)
+def parseConfigFile(path: str) -> IO[VtyUserConfig]:  #114 (line in Coconut source)
+    """parseConfigFile :: FilePath -> IO VtyUserConfig -- the defaults, if there's no such file"""  #115 (line in Coconut source)
+    return _coconut_tail_call_of(IO)(lambda: runParseConfig(path, _content(path)))  #116 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseConfigFile)  #114 (line in Coconut source)
+
+
+def _content(path: str) -> bytes:  #119 (line in Coconut source)
+    try:  #120 (line in Coconut source)
+        with open(path, "rb") as file:  #121 (line in Coconut source)
+            return file.read()  #122 (line in Coconut source)
+    except OSError:  #123 (line in Coconut source)
+        return b""  #124 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_content)  #119 (line in Coconut source)
+
+
+@do  #127 (line in Coconut source)
+async def _user_config() -> IO[VtyUserConfig]:  #128 (line in Coconut source)
+    own = await parseConfigFile(await vtyConfigPath)  #129 (line in Coconut source)
+    _coconut_match_result_0: VtyUserConfig  #130 (line in Coconut source)
+    _coconut_case_match_to_2 = await lookupEnv(vtyConfigFileEnvName)  #130 (line in Coconut source)
+    _coconut_case_match_check_2 = False  # type: _coconut.bool  #131 (line in Coconut source)
+    if TYPE_CHECKING:  #131 (line in Coconut source)
+        _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #131 (line in Coconut source)
+        _coconut_match_set_name_path = _coconut_sentinel  #131 (line in Coconut source)
+        path = _coconut_sentinel  #131 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_2, Just):  #131 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut.matched_fields  #131 (line in Coconut source)
+        if _coconut_match_temp_4 is not None:  #131 (line in Coconut source)
+            _coconut_match_set_name_path = _coconut_match_temp_4[0]  #131 (line in Coconut source)
+            _coconut_case_match_check_2 = True  #131 (line in Coconut source)
+    if _coconut_case_match_check_2:  #131 (line in Coconut source)
+        path = _coconut_match_set_name_path  #131 (line in Coconut source)
+    if _coconut_case_match_check_2 is True:  #131 (line in Coconut source)
+        _coconut_match_result_0 = await parseConfigFile(path)  #131 (line in Coconut source)
+    else:  #132 (line in Coconut source)
+        if TYPE_CHECKING:  #132 (line in Coconut source)
+            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #132 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #132 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #132 (line in Coconut source)
+            if _coconut_match_temp_5 is not None:  #132 (line in Coconut source)
+                _coconut_case_match_check_2 = True  #132 (line in Coconut source)
+        if _coconut_case_match_check_2 is True:  #132 (line in Coconut source)
+            _coconut_match_result_0 = defaultConfig  #132 (line in Coconut source)
+        else:  #130 (line in Coconut source)
+            if TYPE_CHECKING:  #130 (line in Coconut source)
+                _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #130 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #130 (line in Coconut source)
+                    _coconut.match_already_handled()  #130 (line in Coconut source)
+                else:  #130 (line in Coconut source)
+                    _coconut.match_must_be_total(_coconut_case_match_to_2)  #130 (line in Coconut source)
+                    _coconut.match_unhandled(_coconut_case_match_to_2)  #130 (line in Coconut source)
+
+            if _coconut_case_match_check_2 is False:  #130 (line in Coconut source)
+                raise _coconut_MatchError('named: VtyUserConfig = match await lookupEnv(vtyConfigFileEnvName):', _coconut_case_match_to_2)  #130 (line in Coconut source)
+
+    named: VtyUserConfig = _coconut_match_result_0  #130 (line in Coconut source)
+
+    return overrideEnvConfig.__fmap__(own.__mappend__(named).__mappend__)  #133 (line in Coconut source)
+
+
+#: userConfig :: IO VtyUserConfig -- all of a user's settings
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_user_config)  #127 (line in Coconut source)
+
+
+userConfig: IO[VtyUserConfig] = _user_config()  #137 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #137 (line in Coconut source)
+
+
+__all__ = [  #140 (line in Coconut source)
+    "VtyUserConfig",  #141 (line in Coconut source)
+    "defaultConfig",  #142 (line in Coconut source)
+    "vtyDataDirectory",  #143 (line in Coconut source)
+    "vtyConfigPath",  #144 (line in Coconut source)
+    "vtyConfigFileEnvName",  #145 (line in Coconut source)
+    "currentTerminalName",  #146 (line in Coconut source)
+    "overrideEnvConfig",  #147 (line in Coconut source)
+    "runParseConfig",  #148 (line in Coconut source)
+    "parseConfigFile",  #149 (line in Coconut source)
+    "userConfig",  #150 (line in Coconut source)
+    "InputMap"]  #151 (line in Coconut source)

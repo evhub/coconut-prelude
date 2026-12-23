@@ -1,0 +1,111 @@
+"""
+Brick.Types.Common: places, and the four edges of things.
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Lens import field
+from prelude.util import deriving
+
+
+data Location(column: int, row: int):
+    """
+    newtype Location = Location {loc :: (Int, Int)}; instance Monoid Location
+    -- how far to the right, and how far down
+    """
+
+    @property
+    def loc(self) -> (int; int) = (self.column, self.row)
+
+    @staticmethod
+    def __mempty__() -> Location = Location(0, 0)
+
+    def __mappend__(self, other: Location) -> Location = Location(self.column + other.column, self.row + other.row)
+
+    def __add__(self, other: Location) -> Location = self.__mappend__(other)
+
+
+deriving("Read")(Location)
+
+
+#: origin :: Location
+origin = Location(0, 0)
+
+
+data Edges[A](eTop: A, eBottom: A, eLeft: A, eRight: A):
+    """data Edges a = Edges {eTop, eBottom, eLeft, eRight :: a} -- instance Monad Edges"""
+
+    def __fmap__[B](self, func: A -> B) -> Edges[B] = Edges(
+        func(self.eTop), func(self.eBottom), func(self.eLeft), func(self.eRight)
+    )
+
+    @staticmethod
+    def __pure__[B](x: B) -> Edges[B] = Edges(x, x, x, x)
+
+    def __ap__(self, other: Edges[T.Any]) -> Edges[T.Any] = zipEdges(call, self, other)
+
+    def __bind__[B](self, func: A -> Edges[B]) -> Edges[B] = Edges(
+        func(self.eTop).eTop, func(self.eBottom).eBottom, func(self.eLeft).eLeft, func(self.eRight).eRight
+    )
+
+
+deriving("Read")(Edges)
+
+
+def zipEdges[A](func: (...) -> A, *edges: Edges[T.Any]) -> Edges[A] =
+    """The results of calling a function with each edge of several (which is liftA2, liftA3, …)."""
+    Edges(
+        func(*(e.eTop for e in edges)),
+        func(*(e.eBottom for e in edges)),
+        func(*(e.eLeft for e in edges)),
+        func(*(e.eRight for e in edges)),
+    )
+
+
+#: eTopL, eBottomL, eLeftL, eRightL :: Lens' (Edges a) a
+eTopL = field("eTop")
+eBottomL = field("eBottom")
+eLeftL = field("eLeft")
+eRightL = field("eRight")
+
+
+data BorderStyle(
+    bsCornerTL: str,
+    bsCornerTR: str,
+    bsCornerBR: str,
+    bsCornerBL: str,
+    bsIntersectFull: str,
+    bsIntersectL: str,
+    bsIntersectR: str,
+    bsIntersectT: str,
+    bsIntersectB: str,
+    bsHorizontal: str,
+    bsVertical: str,
+):
+    """
+    data BorderStyle = BorderStyle {bsCornerTL, bsCornerTR, bsCornerBR, bsCornerBL, bsIntersectFull,
+        bsIntersectL, bsIntersectR, bsIntersectT, bsIntersectB, bsHorizontal, bsVertical :: Char}
+    """
+
+
+deriving("Read")(BorderStyle)
+
+
+#: unicode, defaultBorderStyle :: BorderStyle
+unicode = BorderStyle(*"┌┐┘└┼├┤┬┴─│")
+defaultBorderStyle = unicode
+
+
+__all__ = [
+    "BorderStyle",
+    "unicode",
+    "defaultBorderStyle",
+    "Location",
+    "origin",
+    "Edges",
+    "zipEdges",
+    "eTopL",
+    "eBottomL",
+    "eLeftL",
+    "eRightL",
+]

@@ -1,0 +1,217 @@
+"""
+Brick.BorderMap: what's on the edges of a rectangle, which is how borders that
+touch find each other to join.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe
+from prelude.Brick.Types.Common import (
+    Edges, Location, eBottomL, eLeftL, eRightL, eTopL, origin, zipEdges
+)  # NOQA (re-exported)
+from prelude.Data.IMap import IMap, Run, addToKeys, fromList, \insert as _insert_run, \lookup as _lookup_key, restrict
+from prelude.Data.IMap import empty as _no_runs, unsafeUnion as _union_runs
+
+
+data BorderMap[A](coordinates: Edges[int], values: Edges[IMap[A]]):
+    """
+    data BorderMap a -- instance Eq, Functor BorderMap
+    -- where the edges are, and what's on each of them; the corners are in two
+    """
+
+    def __fmap__[B](self, func: A -> B) -> BorderMap[B] = BorderMap(
+        self.coordinates, self.values.__fmap__(runs => runs.__fmap__(func))
+    )
+
+
+def emptyCoordinates(edges: Edges[int]) -> BorderMap[T.Any] =
+    """emptyCoordinates :: Edges Int -> BorderMap a -- with nothing on them"""
+    BorderMap(edges, Edges.__pure__(_no_runs))
+
+
+def clear(m: BorderMap[T.Any]) -> BorderMap[T.Any] =
+    """clear :: BorderMap a -> BorderMap b"""
+    emptyCoordinates(m.coordinates)
+
+
+#: empty :: BorderMap a -- of a rectangle with no inside
+\empty: BorderMap[T.Any] = emptyCoordinates(Edges(0, -1, 0, -1))
+
+
+def singleton[A](at: Location, x: A) -> BorderMap[A] =
+    """singleton :: Location -> a -> BorderMap a"""
+    translate(at, insert(origin, x, emptyCoordinates(Edges(0, 0, 0, 0))))
+
+
+def coordinates(m: BorderMap[T.Any]) -> Edges[int] =
+    """coordinates :: BorderMap a -> Edges Int"""
+    m.coordinates
+
+
+def bounds(m: BorderMap[T.Any]) -> Edges[(int; int)] =
+    """bounds :: BorderMap a -> Edges (Int, Int) -- the keys that each edge can have"""
+    _neighbors(m.coordinates)
+
+
+def values[A](m: BorderMap[A]) -> Edges[IMap[A]] =
+    """values :: BorderMap a -> Edges (IMap a)"""
+    m.values
+
+
+def _neighbors(edges: Edges[int]) -> Edges[(int; int)] =
+    Edges(across, across, down, down) where:
+        across = (edges.eLeft, edges.eRight)
+        down = (edges.eTop, edges.eBottom)
+
+
+def _along(here: int, bound: (int; int), row: int, start: int, run: Run[T.Any], runs: IMap[T.Any]) -> IMap[T.Any] =
+    """Onto an edge that goes the same way."""
+    runs if row != here or last < first else _insert_run(first, Run(last - first + 1, run.val), runs) where:
+        first = max(start, bound[0])
+        last = min(start + run.len - 1, bound[1])
+
+
+def _across(here: int, bound: (int; int), row: int, start: int, run: Run[T.Any], runs: IMap[T.Any]) -> IMap[T.Any] =
+    """Onto an edge that it crosses."""
+    _insert_run(row, Run(1, run.val), runs) if (
+        bound[0] <= row <= bound[1] and start <= here <= start + run.len - 1
+    ) else runs
+
+
+def insertH[A](at: Location, run: Run[A], m: BorderMap[A]) -> BorderMap[A] =
+    """insertH :: Location -> Run a -> BorderMap a -> BorderMap a -- going right; only where it meets an edge"""
+    BorderMap(m.coordinates, zipEdges(
+        (add, here, bound, runs) => add(here, bound, at.row, at.column, run, runs),
+        Edges(_along, _along, _across, _across),
+        m.coordinates,
+        bounds(m),
+        m.values,
+    ))
+
+
+def insertV[A](at: Location, run: Run[A], m: BorderMap[A]) -> BorderMap[A] =
+    """insertV :: Location -> Run a -> BorderMap a -> BorderMap a -- going down"""
+    BorderMap(m.coordinates, zipEdges(
+        (add, here, bound, runs) => add(here, bound, at.column, at.row, run, runs),
+        Edges(_across, _across, _along, _along),
+        m.coordinates,
+        bounds(m),
+        m.values,
+    ))
+
+
+def \insert[A](at: Location, x: A, m: BorderMap[A]) -> BorderMap[A] =
+    """insert :: Location -> a -> BorderMap a -> BorderMap a"""
+    insertV(at, Run(1, x), m)
+
+
+def lookupRow[A](row: int, m: BorderMap[A]) -> IMap[A] =
+    """lookupRow :: Int -> BorderMap a -> IMap a"""
+    _look_up(row, m.coordinates.eTop, m.coordinates.eBottom, m.values.eTop, m.values.eBottom, [
+        (m.coordinates.eLeft, m.values.eLeft), (m.coordinates.eRight, m.values.eRight)
+    ])
+
+
+def lookupCol[A](column: int, m: BorderMap[A]) -> IMap[A] =
+    """lookupCol :: Int -> BorderMap a -> IMap a"""
+    _look_up(column, m.coordinates.eLeft, m.coordinates.eRight, m.values.eLeft, m.values.eRight, [
+        (m.coordinates.eTop, m.values.eTop), (m.coordinates.eBottom, m.values.eBottom)
+    ])
+
+
+def _look_up(
+    here: int, first: int, second: int, on_first: IMap[T.Any], on_second: IMap[T.Any], crossing: (int; IMap[T.Any])[]
+) -> IMap[T.Any] =
+    on_first if here == first else on_second if here == second else fromList(
+        (key, Run(1, found.x))
+        for key, runs in crossing
+        for found in [_lookup_key(here, runs)]
+        if found `isinstance` Just
+    )
+
+
+def lookupH[A](at: Location, run: Run[T.Any], m: BorderMap[A]) -> IMap[A] =
+    """lookupH :: Location -> Run ignored -> BorderMap a -> IMap a"""
+    restrict(at.column, run, lookupRow(at.row, m))
+
+
+def lookupV[A](at: Location, run: Run[T.Any], m: BorderMap[A]) -> IMap[A] =
+    """lookupV :: Location -> Run ignored -> BorderMap a -> IMap a"""
+    restrict(at.row, run, lookupCol(at.column, m))
+
+
+def \lookup[A](at: Location, m: BorderMap[A]) -> Maybe[A] =
+    """lookup :: Location -> BorderMap a -> Maybe a"""
+    _lookup_key(at.row, lookupCol(at.column, m))
+
+
+def isEmpty(m: BorderMap[T.Any]) -> bool =
+    """Is there nothing on any of the edges?"""
+    not any(runs.runs for runs in m.values)
+
+
+def setCoordinates[A](edges: Edges[int], m: BorderMap[A]) -> BorderMap[A]:
+    """setCoordinates :: Edges Int -> BorderMap a -> BorderMap a -- what's known of the edges of another rectangle"""
+    if edges == m.coordinates:
+        return m
+    if isEmpty(m):
+        return emptyCoordinates(edges)
+    return BorderMap(edges, zipEdges(
+        (old, new, bound, runs, look) => restrict(
+            bound[0], Run(bound[1] - bound[0] + 1, ()), runs
+        ) if old == new else look(new, m),
+        m.coordinates,
+        edges,
+        _neighbors(edges),
+        m.values,
+        Edges(lookupRow, lookupRow, lookupCol, lookupCol),
+    ))
+
+
+def crop[A](edges: Edges[int], m: BorderMap[A]) -> BorderMap[A] =
+    """crop :: Edges Int -> BorderMap a -> BorderMap a -- to no more than this"""
+    setCoordinates(zipEdges(call, Edges(max, min, max, min), edges, m.coordinates), m)
+
+
+def expand[A](edges: Edges[int], m: BorderMap[A]) -> BorderMap[A] =
+    """expand :: Edges Int -> BorderMap a -> BorderMap a -- to no less than this"""
+    setCoordinates(zipEdges(call, Edges(min, max, min, max), edges, m.coordinates), m)
+
+
+def translate[A](by: Location, m: BorderMap[A]) -> BorderMap[A] =
+    """translate :: Location -> BorderMap a -> BorderMap a"""
+    m if by == origin else BorderMap(
+        zipEdges((+), Edges(by.row, by.row, by.column, by.column), m.coordinates),
+        zipEdges(addToKeys, Edges(by.column, by.column, by.row, by.row), m.values),
+    )
+
+
+def unsafeUnion[A](xs: BorderMap[A], ys: BorderMap[A]) -> BorderMap[A] =
+    """unsafeUnion :: BorderMap a -> BorderMap a -> BorderMap a -- of the same rectangle"""
+    BorderMap(xs.coordinates, zipEdges(_union_runs, xs.values, ys.values))
+
+
+__all__ = [
+    "BorderMap",
+    "emptyCoordinates",
+    "clear",
+    "empty",
+    "singleton",
+    "coordinates",
+    "bounds",
+    "values",
+    "insertH",
+    "insertV",
+    "insert",
+    "lookupRow",
+    "lookupCol",
+    "lookupH",
+    "lookupV",
+    "lookup",
+    "isEmpty",
+    "setCoordinates",
+    "crop",
+    "expand",
+    "translate",
+    "unsafeUnion",
+]

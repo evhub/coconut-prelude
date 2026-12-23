@@ -1,0 +1,152 @@
+"""
+Brick.Keybindings.KeyConfig: which keys do what, by default and as someone has
+changed them.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Brick.Keybindings.KeyEvents import KeyEvents
+from prelude.Brick.Keybindings.Normalize import normalizeKey
+from prelude.Data.List import nub
+from prelude.Data.Maybe import listToMaybe
+from prelude.Graphics.Vty.Input.Events import KChar, KFun, Key, MCtrl, MMeta, Modifier, MShift
+
+
+data Binding(kbKey: Key, kbMods: frozenset[Modifier] = frozenset()):
+    """data Binding = Binding {kbKey :: Key, kbMods :: Set Modifier}"""
+
+
+#: class ToBinding a -- a Binding, a Key, or a character
+type ToBinding = Binding | Key | str
+
+
+def binding(key: Key, modifiers: Modifier$[]) -> Binding =
+    """binding :: Key -> [Modifier] -> Binding"""
+    Binding(normalizeKey(mods, key), mods) where:
+        mods = frozenset(modifiers)
+
+
+case def toBinding:
+    """bind :: ToBinding a => a -> Binding"""
+    type(x: ToBinding) -> Binding
+    case(x `isinstance` Binding) = x
+    case(c `isinstance` str) = Binding(KChar(c))
+    case(key) = Binding(key)
+
+
+def _with_modifier(modifier: Modifier, x: ToBinding) -> Binding =
+    binding(plain.kbKey, plain.kbMods | {modifier}) where:
+        plain = toBinding(x)
+
+
+def meta(x: ToBinding) -> Binding =
+    """meta :: ToBinding a => a -> Binding -- meta("x")"""
+    _with_modifier(MMeta(), x)
+
+
+def ctrl(x: ToBinding) -> Binding =
+    """ctrl :: ToBinding a => a -> Binding"""
+    _with_modifier(MCtrl(), x)
+
+
+def shift(x: ToBinding) -> Binding =
+    """shift :: ToBinding a => a -> Binding"""
+    _with_modifier(MShift(), x)
+
+
+def fn(number: int) -> Binding =
+    """fn :: Int -> Binding -- a function key"""
+    Binding(KFun(number))
+
+
+union BindingState:
+    """data BindingState = BindingList [Binding] | Unbound -- what a file says about an event"""
+    data BindingList(bindings: Binding[])
+    data Unbound()
+
+
+data KeyConfig[K](
+    keyConfigEvents: KeyEvents[K],
+    keyConfigDefaultBindings: T.Tuple[(K; Binding[]), ...],
+    keyConfigCustomBindings: T.Tuple[(K; BindingState), ...],
+):
+    """data KeyConfig k"""
+
+
+def newKeyConfig[K](
+    events: KeyEvents[K], defaults: (K; Binding[])$[], custom: (K; BindingState)$[]
+) -> KeyConfig[K] =
+    """newKeyConfig :: Ord k => KeyEvents k -> [(k, [Binding])] -> [(k, BindingState)] -> KeyConfig k"""
+    KeyConfig(events, tuple(defaults), tuple(custom))
+
+
+def keyEventMappings[K](config: KeyConfig[K]) -> T.List[(Binding; frozenset[K])]:
+    """
+    keyEventMappings :: Ord k => KeyConfig k -> [(Binding, Set k)]
+    -- everything that each key does, to find those that do more than one thing
+    """
+    unbound = [event for event, state in config.keyConfigCustomBindings if state == Unbound()]
+    pairs = [
+        (key, event)
+        for event, keys in config.keyConfigDefaultBindings
+        if event not in unbound
+        for key in keys
+    ] + [
+        (key, event)
+        for event, state in config.keyConfigCustomBindings
+        if state `isinstance` BindingList
+        for key in state.bindings
+    ]
+    return [(key, frozenset(event for other, event in pairs if other == key)) for key in nub(key for key, _ in pairs)]
+
+
+def lookupKeyConfigBindings[K](config: KeyConfig[K], event: K) -> Maybe[BindingState] =
+    """lookupKeyConfigBindings :: Ord k => KeyConfig k -> k -> Maybe BindingState -- only if it's been changed"""
+    next((Just(state) for other, state in config.keyConfigCustomBindings if other == event), nothing)
+
+
+def allDefaultBindings[K](config: KeyConfig[K], event: K) -> Binding[] =
+    """allDefaultBindings :: Ord k => KeyConfig k -> k -> [Binding]"""
+    next((keys for other, keys in config.keyConfigDefaultBindings if other == event), ())
+
+
+def firstDefaultBinding[K](config: KeyConfig[K], event: K) -> Maybe[Binding] =
+    """firstDefaultBinding :: (Show k, Ord k) => KeyConfig k -> k -> Maybe Binding"""
+    listToMaybe(allDefaultBindings(config, event))
+
+
+def allActiveBindings[K](config: KeyConfig[K], event: K) -> T.List[Binding] =
+    """allActiveBindings :: (Show k, Ord k) => KeyConfig k -> k -> [Binding]"""
+    match lookupKeyConfigBindings(config, event):
+        case Just(BindingList(keys)) = list(nub(keys))
+        case Just(Unbound()) = []
+        case _ = list(nub(allDefaultBindings(config, event)))
+
+
+def firstActiveBinding[K](config: KeyConfig[K], event: K) -> Maybe[Binding] =
+    """firstActiveBinding :: (Show k, Ord k) => KeyConfig k -> k -> Maybe Binding"""
+    listToMaybe(allActiveBindings(config, event))
+
+
+__all__ = [
+    "Binding",
+    "binding",
+    "toBinding",
+    "meta",
+    "ctrl",
+    "shift",
+    "fn",
+    "BindingState",
+    "KeyConfig",
+    "newKeyConfig",
+    "keyEventMappings",
+    "lookupKeyConfigBindings",
+    "allDefaultBindings",
+    "firstDefaultBinding",
+    "allActiveBindings",
+    "firstActiveBinding",
+    "ToBinding",
+    "BindingList",
+    "Unbound",
+]

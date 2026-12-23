@@ -1,0 +1,160 @@
+"""
+Brick.AttrMap: which colors and styles go with which names.
+
+    attrMap(white `on` blue, [
+        (attrName("error"), fg(red)),
+        (attrName("error") <> attrName("fatal"), style(bold)),
+    ])
+
+Names have parts, and one gets what it doesn't say from the names that it
+starts with, and then from the default: a fatal error is bold red on blue.
+"""
+
+import typing as T
+
+from prelude.Graphics.Vty.Attributes import Attr, MaybeDefault, SetTo, Style
+from prelude.util import deriving
+
+
+data AttrName(components: T.Tuple[str, ...]):
+    """data AttrName -- instance Monoid, Ord, Read, Show AttrName"""
+
+    @staticmethod
+    def __mempty__() -> AttrName = AttrName(())
+
+    def __mappend__(self, other: AttrName) -> AttrName = AttrName(self.components + other.components)
+
+    def __add__(self, other: AttrName) -> AttrName = self.__mappend__(other)
+
+
+deriving("Ord", "Read")(AttrName)
+
+
+union AttrMap:
+    """
+    data AttrMap -- a default, and an Attr for some names; or the same one for every name
+    """
+    data _AttrMap(default: Attr, attrs: T.Any)
+    data _ForceAttr(forced: Attr)
+    data _ForceAttrAllowStyle(forced: Attr, inner: AttrMap)
+
+
+def attrName(name: str) -> AttrName =
+    """attrName :: String -> AttrName -- with one part; join them with <>"""
+    AttrName((name,))
+
+
+def attrNameComponents(name: AttrName) -> T.List[str] =
+    """attrNameComponents :: AttrName -> [String]"""
+    list(name.components)
+
+
+def attrMap(default: Attr, pairs: (AttrName; Attr)$[]) -> AttrMap =
+    """attrMap :: Attr -> [(AttrName, Attr)] -> AttrMap"""
+    _AttrMap(default, frozendict(pairs))
+
+
+def forceAttrMap(attr: Attr) -> AttrMap =
+    """forceAttrMap :: Attr -> AttrMap -- every name is this"""
+    _ForceAttr(attr)
+
+
+def forceAttrMapAllowStyle(attr: Attr, attrs: AttrMap) -> AttrMap =
+    """forceAttrMapAllowStyle :: Attr -> AttrMap -> AttrMap -- except for their styles"""
+    _ForceAttrAllowStyle(attr, attrs)
+
+
+def _combine_styles(x: MaybeDefault[Style], y: MaybeDefault[Style]) -> MaybeDefault[Style] =
+    match (x, y):
+        case (SetTo(a), SetTo(b)) = SetTo(a | b)
+        case (_, SetTo(_)) = y
+        case (SetTo(_), _) = x
+        case _ = y
+
+
+def _second_set[A](x: MaybeDefault[A], y: MaybeDefault[A]) -> MaybeDefault[A] =
+    y if y `isinstance` SetTo or not x `isinstance` SetTo else x
+
+
+def _combine(x: Attr, y: Attr) -> Attr =
+    """The second, with what it doesn't say from the first."""
+    Attr(
+        _combine_styles(x.attrStyle, y.attrStyle),
+        _second_set(x.attrForeColor, y.attrForeColor),
+        _second_set(x.attrBackColor, y.attrBackColor),
+        _second_set(x.attrURL, y.attrURL),
+    )
+
+
+case def mergeWithDefault:
+    """mergeWithDefault :: Attr -> AttrMap -> Attr -- what it doesn't say is from the map's default"""
+    type(attr: Attr, attrs: AttrMap) -> Attr
+    case(_, _ForceAttr(forced)) = forced
+    case(_, _ForceAttrAllowStyle(forced, _)) = forced
+    case(attr, _AttrMap(default, _)) = _combine(default, attr)
+
+
+case def attrMapLookup:
+    """attrMapLookup :: AttrName -> AttrMap -> Attr"""
+    type(name: AttrName, attrs: AttrMap) -> Attr
+    case(_, _ForceAttr(forced)) = forced
+    case(name, _ForceAttrAllowStyle(forced, inner)) = forced._replace(
+        attrStyle=_combine_styles(forced.attrStyle, attrMapLookup(name, inner).attrStyle)
+    )
+    case(AttrName(parts), _AttrMap(default, attrs)) = reduce(
+        _combine,
+        [attrs[n] for size in range(1, len(parts) + 1) for n in [AttrName(parts[:size])] if n in attrs],
+        default,
+    )
+
+
+case def getDefaultAttr:
+    """getDefaultAttr :: AttrMap -> Attr"""
+    type(attrs: AttrMap) -> Attr
+    case(_ForceAttr(forced)) = forced
+    case(_ForceAttrAllowStyle(_, inner)) = getDefaultAttr(inner)
+    case(_AttrMap(default, _)) = default
+
+
+case def setDefaultAttr:
+    """setDefaultAttr :: Attr -> AttrMap -> AttrMap"""
+    type(attr: Attr, attrs: AttrMap) -> AttrMap
+    case(_, _ForceAttr(forced)) = _ForceAttr(forced)
+    case(attr, _ForceAttrAllowStyle(forced, inner)) = _ForceAttrAllowStyle(forced, setDefaultAttr(attr, inner))
+    case(attr, _AttrMap(_, attrs)) = _AttrMap(attr, attrs)
+
+
+case def applyAttrMappings:
+    """applyAttrMappings :: [(AttrName, Attr)] -> AttrMap -> AttrMap -- over those that it has"""
+    type(pairs: (AttrName; Attr)$[], attrs: AttrMap) -> AttrMap
+    case(_, _ForceAttr(forced)) = _ForceAttr(forced)
+    case(pairs, _ForceAttrAllowStyle(forced, inner)) = _ForceAttrAllowStyle(forced, applyAttrMappings(pairs, inner))
+    case(pairs, _AttrMap(default, attrs)) = _AttrMap(default, attrs | dict(pairs))
+
+
+def mapAttrName(from_: AttrName, onto: AttrName, attrs: AttrMap) -> AttrMap =
+    """mapAttrName :: AttrName -> AttrName -> AttrMap -> AttrMap -- the second is what the first is"""
+    applyAttrMappings([(onto, attrMapLookup(from_, attrs))], attrs)
+
+
+def mapAttrNames(names: (AttrName; AttrName)$[], attrs: AttrMap) -> AttrMap =
+    """mapAttrNames :: [(AttrName, AttrName)] -> AttrMap -> AttrMap"""
+    reduce((so_far, pair) => mapAttrName(*pair, so_far), reversed(list(names)), attrs)
+
+
+__all__ = [
+    "AttrName",
+    "AttrMap",
+    "attrName",
+    "attrNameComponents",
+    "attrMap",
+    "forceAttrMap",
+    "forceAttrMapAllowStyle",
+    "mergeWithDefault",
+    "attrMapLookup",
+    "getDefaultAttr",
+    "setDefaultAttr",
+    "applyAttrMappings",
+    "mapAttrName",
+    "mapAttrNames",
+]

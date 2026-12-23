@@ -1,0 +1,162 @@
+"""
+Graphics.Vty.DisplayAttributes: what has to change for text to look like it
+should after other text.
+"""
+
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Graphics.Vty.Attributes import (
+    Attr, Default, FixedAttr, KeepCurrent, MaybeDefault, SetTo, Style, blink, bold, defaultStyleMask, dim, italic,
+    reverseVideo, standout, strikethrough, underline,
+)
+from prelude.Graphics.Vty.Attributes.Color import Color
+
+
+def fixDisplayAttr(before: FixedAttr, attr: Attr) -> FixedAttr =
+    """fixDisplayAttr :: FixedAttr -> Attr -> FixedAttr -- what it is, after something else"""
+    FixedAttr(
+        _fixed(defaultStyleMask, before.fixedStyle, attr.attrStyle),
+        _fixed_maybe(before.fixedForeColor, attr.attrForeColor),
+        _fixed_maybe(before.fixedBackColor, attr.attrBackColor),
+        _fixed_maybe(before.fixedURL, attr.attrURL),
+    )
+
+
+case def _fixed[A]:
+    type(default: A, before: A, now: MaybeDefault[A]) -> A
+    case(default, _, Default()) = default
+    case(_, before, KeepCurrent()) = before
+    case(_, _, SetTo(now)) = now
+
+
+case def _fixed_maybe[A]:
+    type(before: Maybe[A], now: MaybeDefault[A]) -> Maybe[A]
+    case(_, Default()) = Nothing()
+    case(before, KeepCurrent()) = before
+    case(_, SetTo(now)) = Just(now)
+
+
+union DisplayColorDiff:
+    """data DisplayColorDiff = ColorToDefault | NoColorChange | SetColor Color"""
+    data ColorToDefault()
+    data NoColorChange()
+    data SetColor(color: Color)
+
+
+union URLDiff:
+    """data URLDiff = LinkTo ByteString | NoLinkChange | EndLink"""
+    data LinkTo(url: bytes)
+    data NoLinkChange()
+    data EndLink()
+
+
+union StyleStateChange:
+    """data StyleStateChange = ApplyStandout | RemoveStandout | ApplyItalic | RemoveItalic | …"""
+    data ApplyStandout()
+    data RemoveStandout()
+    data ApplyItalic()
+    data RemoveItalic()
+    data ApplyStrikethrough()
+    data RemoveStrikethrough()
+    data ApplyUnderline()
+    data RemoveUnderline()
+    data ApplyReverseVideo()
+    data RemoveReverseVideo()
+    data ApplyBlink()
+    data RemoveBlink()
+    data ApplyDim()
+    data RemoveDim()
+    data ApplyBold()
+    data RemoveBold()
+
+
+data DisplayAttrDiff(
+    styleDiffs: StyleStateChange[], foreColorDiff: DisplayColorDiff, backColorDiff: DisplayColorDiff, urlDiff: URLDiff
+):
+    """
+    data DisplayAttrDiff = DisplayAttrDiff {styleDiffs :: [StyleStateChange],
+        foreColorDiff, backColorDiff :: DisplayColorDiff, urlDiff :: URLDiff}
+    instance Monoid DisplayAttrDiff
+    """
+
+    @staticmethod
+    def __mempty__() -> DisplayAttrDiff = DisplayAttrDiff((), NoColorChange(), NoColorChange(), NoLinkChange())
+
+    def __mappend__(self, other: DisplayAttrDiff) -> DisplayAttrDiff = DisplayAttrDiff(
+        (*self.styleDiffs, *other.styleDiffs),
+        self.foreColorDiff if other.foreColorDiff == NoColorChange() else other.foreColorDiff,
+        self.backColorDiff if other.backColorDiff == NoColorChange() else other.backColorDiff,
+        self.urlDiff if other.urlDiff == NoLinkChange() else other.urlDiff,
+    )
+
+
+_changes: (Style; StyleStateChange; StyleStateChange)[] = (
+    (standout, ApplyStandout(), RemoveStandout()),
+    (underline, ApplyUnderline(), RemoveUnderline()),
+    (italic, ApplyItalic(), RemoveItalic()),
+    (strikethrough, ApplyStrikethrough(), RemoveStrikethrough()),
+    (reverseVideo, ApplyReverseVideo(), RemoveReverseVideo()),
+    (blink, ApplyBlink(), RemoveBlink()),
+    (dim, ApplyDim(), RemoveDim()),
+    (bold, ApplyBold(), RemoveBold()),
+)
+
+
+def _style_changes(before: Style, after: Style) -> StyleStateChange[] = tuple(
+    start if after & flag else end for flag, start, end in _changes if (before ^ after) & flag
+)
+
+
+case def _color_change:
+    type(before: Maybe[Color], after: Maybe[Color]) -> DisplayColorDiff
+    case(before, ==before) = NoColorChange()
+    case(_, Just(color)) = SetColor(color)
+    case(_, Nothing()) = ColorToDefault()
+
+
+case def _url_change:
+    type(before: Maybe[str], after: Maybe[str]) -> URLDiff
+    case(Nothing(), Nothing()) = NoLinkChange()
+    case(_, Just(url)) = LinkTo(url.encode())
+    case(_, Nothing()) = EndLink()
+
+
+def displayAttrDiffs(before: FixedAttr, after: FixedAttr) -> DisplayAttrDiff =
+    """displayAttrDiffs :: FixedAttr -> FixedAttr -> DisplayAttrDiff"""
+    DisplayAttrDiff(
+        _style_changes(before.fixedStyle, after.fixedStyle),
+        _color_change(before.fixedForeColor, after.fixedForeColor),
+        _color_change(before.fixedBackColor, after.fixedBackColor),
+        _url_change(before.fixedURL, after.fixedURL),
+    )
+
+
+__all__ = [
+    "fixDisplayAttr",
+    "DisplayColorDiff",
+    "URLDiff",
+    "StyleStateChange",
+    "DisplayAttrDiff",
+    "displayAttrDiffs",
+    "ColorToDefault",
+    "NoColorChange",
+    "SetColor",
+    "LinkTo",
+    "NoLinkChange",
+    "EndLink",
+    "ApplyStandout",
+    "RemoveStandout",
+    "ApplyItalic",
+    "RemoveItalic",
+    "ApplyStrikethrough",
+    "RemoveStrikethrough",
+    "ApplyUnderline",
+    "RemoveUnderline",
+    "ApplyReverseVideo",
+    "RemoveReverseVideo",
+    "ApplyBlink",
+    "RemoveBlink",
+    "ApplyDim",
+    "RemoveDim",
+    "ApplyBold",
+    "RemoveBold",
+]

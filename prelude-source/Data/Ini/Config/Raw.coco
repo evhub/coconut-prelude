@@ -1,0 +1,201 @@
+"""
+Data.Ini.Config.Raw: an INI file as it was written, with its comments and
+where everything is.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.classes import pure
+from prelude.base.types import Either, Left, Nothing, Right
+from prelude.Text.Megaparsec import (
+    Parsec, eof, errorBundlePretty, getSourcePos, many, noneOf, oneOf, optional, runParser, some, takeWhileP
+)
+from prelude.Text.Megaparsec.Char import char, eol
+
+
+data NormalizedText(actualText: str, normalizedText: str):
+    """
+    data NormalizedText = NormalizedText {actualText, normalizedText :: Text}
+    -- equal to another if they only differ in case and in the spaces around them
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` NormalizedText and self.normalizedText == other.normalizedText
+
+    def __hash__(self) -> int = hash(self.normalizedText)
+
+
+def normalize(text: str) -> NormalizedText =
+    """normalize :: Text -> NormalizedText"""
+    NormalizedText(text, text.strip().lower())
+
+
+union BlankLine:
+    """data BlankLine = CommentLine Char Text | BlankLine"""
+    data CommentLine(marker: str, text: str)
+    data EmptyLine()
+
+
+data IniValue(
+    vLineNo: int,
+    vName: str,
+    vValue: str,
+    vComments: BlankLine[] = (),
+    vCommentedOut: bool = False,
+    vDelimiter: str = "="
+):
+    """
+    data IniValue = IniValue {vLineNo :: Int, vName, vValue :: Text, vComments :: Seq BlankLine,
+        vCommentedOut :: Bool, vDelimiter :: Char}
+    -- with the comments before it
+    """
+
+
+type _Named[A] = (NormalizedText; A)
+
+
+data IniSection(
+    isName: str,
+    isVals: _Named[IniValue][],
+    isStartLine: int = 0,
+    isEndLine: int = 0,
+    isComments: BlankLine[] = (),
+):
+    """
+    data IniSection = IniSection {isName :: Text, isVals :: Seq (NormalizedText, IniValue),
+        isStartLine, isEndLine :: Int, isComments :: Seq BlankLine}
+    """
+
+
+data RawIni(fromRawIni: _Named[IniSection][]):
+    """newtype RawIni = RawIni {fromRawIni :: Seq (NormalizedText, IniSection)}"""
+
+
+# Reading:
+
+#: The rest of a line. (config-ini wants a new line after the last one too)
+_rest_of_line: Parsec[str] = takeWhileP(Nothing(), (.!="\n")).__bind__(
+    text => eol.__fmap__(const(())).__alt__(eof).__fmap__(const(text.removesuffix("\r")))
+)
+
+_line_number: Parsec[int] = getSourcePos.__fmap__(pos => int(pos.sourceLine))
+
+
+@do
+async def _comment() -> Parsec[BlankLine]:
+    marker = await oneOf(";#")
+    return _rest_of_line.__fmap__(CommentLine$(marker))
+
+
+_blanks: Parsec[T.List[BlankLine]] = many(eol.__fmap__(const(EmptyLine())).__alt__(_comment()))
+
+
+@do
+async def _pair() -> Parsec[_Named[IniValue]]:
+    line = await _line_number
+    name = "".join(await some(noneOf("[]=:\n")))
+    delimiter = await oneOf("=:")
+    value = await _rest_of_line
+    return pure((normalize(name), IniValue(line, name, value, (), False, delimiter)))
+
+
+type _Pairs = T.List[_Named[IniValue]]
+
+
+@do
+async def _pairs(comments: T.List[BlankLine], before: _Pairs) -> Parsec[(_Pairs; T.List[BlankLine])]:
+    """And the comments after them, which are the next section's."""
+    match await optional(_pair()):
+        case Nothing():
+            return pure((before, comments))
+        case found:
+            name, value = found.x
+            return _pairs(await _blanks, before + [(name, value._replace(vComments=comments))])
+
+
+@do
+async def _sections(comments: T.List[BlankLine], before: T.List[_Named[IniSection]]) -> Parsec[RawIni]:
+    start = await _line_number
+    match await optional(char("[")):
+        case Nothing():
+            await eof
+            return pure(RawIni(before))
+        case _:
+            name = "".join(await some(noneOf("[]\n"))).strip()
+            await char("]")
+            await _rest_of_line
+            pairs, after = await _pairs(await _blanks, [])
+            end = await _line_number
+            return _sections(after, before + [(normalize(name), IniSection(name, pairs, start, end, comments))])
+
+
+def parseRawIni(text: str) -> Either[str, RawIni] =
+    """parseRawIni :: Text -> Either String RawIni"""
+    match runParser(_blanks.__bind__(_sections$(?, [])), "ini file", text):
+        case Left(errors) = Left(errorBundlePretty(errors))
+        case Right(raw) = Right(raw)
+
+
+# Writing:
+
+
+def _show_blank(line: BlankLine) -> str =
+    match line:
+        case CommentLine(marker, text) = f"{marker}{text}\n"
+        case EmptyLine() = "\n"
+
+
+def _show_value(value: IniValue) -> str =
+    "".join(map(_show_blank, value.vComments)) + (
+        f"{'# ' if value.vCommentedOut else ''}{value.vName}{value.vDelimiter}{value.vValue}\n"
+    )
+
+
+def printRawIni(raw: RawIni) -> str =
+    """printRawIni :: RawIni -> Text -- just as it was, except for the last comments"""
+    "".join(
+        "".join(map(_show_blank, section.isComments)) + f"[{section.isName}]\n"
+        + "".join(_show_value(value) for _, value in section.isVals)
+        for _, section in raw.fromRawIni
+    )
+
+
+# Looking things up:
+
+
+def lookupSection(name: str, raw: RawIni) -> T.List[IniSection] =
+    """lookupSection :: Text -> RawIni -> Seq IniSection -- there can be several"""
+    [section for other, section in raw.fromRawIni if other == normalize(name)]
+
+
+def lookupValue(name: str, section: IniSection) -> T.List[IniValue] =
+    """lookupValue :: Text -> IniSection -> Seq IniValue"""
+    [value for other, value in section.isVals if other == normalize(name)]
+
+
+def lookupInSection(section: str, option: str, raw: RawIni) -> T.List[str] =
+    """lookupInSection :: Text -> Text -> RawIni -> Seq Text -- in the first section with the name that has it"""
+    next((
+        [value.vValue for value in found]
+        for one in lookupSection(section, raw)
+        for found in [lookupValue(option, one)]
+        if found
+    ), [])
+
+
+__all__ = [
+    "NormalizedText",
+    "normalize",
+    "BlankLine",
+    "IniValue",
+    "IniSection",
+    "RawIni",
+    "parseRawIni",
+    "printRawIni",
+    "lookupSection",
+    "lookupValue",
+    "lookupInSection",
+    "CommentLine",
+    "EmptyLine",
+]

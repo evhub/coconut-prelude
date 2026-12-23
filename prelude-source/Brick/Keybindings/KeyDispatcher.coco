@@ -1,0 +1,129 @@
+"""
+Brick.Keybindings.KeyDispatcher: what to do for each key.
+
+    dispatcher = keyDispatcher(config, [
+        onEvent(Save(), "Saves the file", save),
+        onKey(KEsc(), "Closes the window", close),
+    ])
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Brick.Keybindings.KeyConfig import (
+    Binding, BindingList, KeyConfig, ToBinding, allDefaultBindings, lookupKeyConfigBindings, toBinding
+)
+from prelude.Graphics.Vty.Input.Events import Key, Modifier
+
+
+union EventTrigger[K]:
+    """data EventTrigger k = ByKey Binding | ByEvent k"""
+    data ByKey(key: Binding)
+    data ByEvent(event: K)
+
+
+data Handler(handlerDescription: str, handlerAction: T.Any):
+    """data Handler m = Handler {handlerDescription :: Text, handlerAction :: m ()}"""
+
+
+data KeyEventHandler[K](kehHandler: Handler, kehEventTrigger: EventTrigger[K]):
+    """data KeyEventHandler k m = KeyEventHandler {kehHandler :: Handler m, kehEventTrigger :: EventTrigger k}"""
+
+
+data KeyHandler[K](khHandler: KeyEventHandler[K], khBinding: Binding):
+    """data KeyHandler k m = KeyHandler {khHandler :: KeyEventHandler k m, khBinding :: Binding}"""
+
+
+data KeyDispatcher[K](handlers: T.Any):
+    """newtype KeyDispatcher k m"""
+
+    def __repr__(self) -> str = "<KeyDispatcher>"
+
+
+def onEvent[K](event: K, description: str, action: T.Any) -> KeyEventHandler[K] =
+    """onEvent :: k -> Text -> m () -> KeyEventHandler k m -- for whichever keys the configuration says"""
+    KeyEventHandler(Handler(description, action), ByEvent(event))
+
+
+def onKey(key: ToBinding, description: str, action: T.Any) -> KeyEventHandler[T.Any] =
+    """onKey :: ToBinding a => a -> Text -> m () -> KeyEventHandler k m -- always for this one"""
+    KeyEventHandler(Handler(description, action), ByKey(toBinding(key)))
+
+
+def _keys_of(config: KeyConfig[T.Any], handler: KeyEventHandler[T.Any]) -> Binding[] =
+    match handler.kehEventTrigger:
+        case ByKey(key) = [key]
+        case ByEvent(event) = match lookupKeyConfigBindings(config, event):
+            case Just(BindingList(keys)) = keys
+            case Just(_) = []
+            case Nothing() = allDefaultBindings(config, event)
+
+
+def keyDispatcher[K](
+    config: KeyConfig[K], handlers: KeyEventHandler[K]$[]
+) -> Either[T.List[(Binding; T.List[KeyHandler[K]])], KeyDispatcher[K]]:
+    """
+    keyDispatcher :: Ord k => KeyConfig k -> [KeyEventHandler k m] ->
+        Either [(Binding, [KeyHandler k m])] (KeyDispatcher k m)
+    -- Left has the keys that would do more than one thing
+    """
+    found = [KeyHandler(handler, key) for handler in handlers for key in _keys_of(config, handler)]
+    by_key = collectby(.khBinding, found)
+    clashes = [(key, list(several)) for key, several in by_key.items() if len(several) > 1]
+    return Left(clashes) if clashes else Right(KeyDispatcher(frozendict((h.khBinding, h) for h in found)))
+
+
+def handleKey(dispatcher: KeyDispatcher[T.Any], key: Key, modifiers: Modifier$[]) -> T.Any =
+    """handleKey :: Monad m => KeyDispatcher k m -> Key -> [Modifier] -> m Bool -- was there anything to do for it?"""
+    match lookupVtyEvent(key, modifiers, dispatcher):
+        case Just(found) = found.khHandler.kehHandler.handlerAction |> fmap$(const(True))
+        case Nothing() = pure(False)
+
+
+def lookupVtyEvent[K](key: Key, modifiers: Modifier$[], dispatcher: KeyDispatcher[K]) -> Maybe[KeyHandler[K]] =
+    """lookupVtyEvent :: Key -> [Modifier] -> KeyDispatcher k m -> Maybe (KeyHandler k m)"""
+    Just(dispatcher.handlers[wanted]) if wanted in dispatcher.handlers else nothing where:
+        wanted = Binding(key, frozenset(modifiers))
+
+
+def lookupEvent[K](event: K, dispatcher: KeyDispatcher[K]) -> Maybe[KeyHandler[K]] =
+    """lookupEvent :: Eq k => k -> KeyDispatcher k m -> Maybe (KeyHandler k m)"""
+    next((
+        Just(handler)
+        for handler in dispatcher.handlers.values()
+        if handler.khHandler.kehEventTrigger == ByEvent(event)
+    ), nothing)
+
+
+def bindingsForEvent[K](dispatcher: KeyDispatcher[K], event: K) -> T.List[Binding] =
+    """bindingsForEvent :: Eq k => KeyDispatcher k m -> k -> [Binding]"""
+    [
+        key
+        for key, handler in dispatcher.handlers.items()
+        if handler.khHandler.kehEventTrigger == ByEvent(event)
+    ]
+
+
+def keyDispatcherToList[K](dispatcher: KeyDispatcher[K]) -> T.List[(Binding; KeyHandler[K])] =
+    """keyDispatcherToList :: KeyDispatcher k m -> [(Binding, KeyHandler k m)]"""
+    list(dispatcher.handlers.items())
+
+
+__all__ = [
+    "EventTrigger",
+    "Handler",
+    "KeyEventHandler",
+    "KeyHandler",
+    "KeyDispatcher",
+    "onEvent",
+    "onKey",
+    "keyDispatcher",
+    "handleKey",
+    "lookupVtyEvent",
+    "lookupEvent",
+    "bindingsForEvent",
+    "keyDispatcherToList",
+    "ByKey",
+    "ByEvent",
+]

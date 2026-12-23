@@ -1,0 +1,517 @@
+"""
+Graphics.Vty: programs that take up the whole terminal (the vty package).
+
+A picture is made of images, which are text of any color joined side by side
+(<|>) and one above another (<->):
+
+    from prelude.Graphics.Vty import *
+    from prelude.Graphics.Vty import operator <->
+    from prelude.Graphics.Vty.CrossPlatform import mkVty
+
+    @do
+    async def main() -> IO[Unit]:
+        vty = await mkVty(defaultConfig)
+        await vty.update(picForImage(
+            string(defAttr `withForeColor` green, "hello") <-> string(defAttr `withStyle` bold, "world")
+        ))
+        event = await vty.nextEvent
+        await vty.shutdown
+        return print_(event)
+
+prelude.Brick makes whole user interfaces out of these.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit
+from prelude.Control.Concurrent.STM.TChan import readTChan, tryReadTChan
+from prelude.Control.Monad.STM import atomically
+from prelude.Data.IORef import atomicModifyIORef, newIORef, readIORef, writeIORef
+from prelude.Graphics.Vty.Config import (
+    VtyUserConfig,
+    defaultConfig,
+    vtyDataDirectory,
+    vtyConfigPath,
+    vtyConfigFileEnvName,
+    currentTerminalName,
+    overrideEnvConfig,
+    runParseConfig,
+    parseConfigFile,
+    userConfig,
+    InputMap,
+)  # NOQA (re-exported)
+from prelude.Graphics.Vty.Input import (
+    Input,
+    Key,
+    Modifier,
+    Button,
+    Event,
+    InternalEvent,
+    ClassifyMap,
+    KEsc,
+    KChar,
+    KBS,
+    KEnter,
+    KLeft,
+    KRight,
+    KUp,
+    KDown,
+    KUpLeft,
+    KUpRight,
+    KDownLeft,
+    KDownRight,
+    KCenter,
+    KFun,
+    KBackTab,
+    KPrtScr,
+    KPause,
+    KIns,
+    KHome,
+    KPageUp,
+    KDel,
+    KEnd,
+    KPageDown,
+    KBegin,
+    KMenu,
+    MShift,
+    MCtrl,
+    MMeta,
+    MAlt,
+    BLeft,
+    BMiddle,
+    BRight,
+    BScrollUp,
+    BScrollDown,
+    BScrollLeft,
+    BScrollRight,
+    EvKey,
+    EvMouseDown,
+    EvMouseUp,
+    EvResize,
+    EvPaste,
+    EvLostFocus,
+    EvGainedFocus,
+    ResumeAfterInterrupt,
+    InputEvent,
+)  # NOQA (re-exported)
+from prelude.Graphics.Vty.Output import (
+    Mode,
+    AssumedState,
+    initialAssumedState,
+    Output,
+    DisplayContext,
+    displayContext,
+    setCursorPos,
+    hideCursor,
+    showCursor,
+    outputPicture,
+    limitAttrForDisplay,
+    Mouse,
+    BracketedPaste,
+    Focus,
+    Hyperlink,
+)  # NOQA (re-exported)
+from prelude.Graphics.Vty.Picture import (
+    Cursor,
+    Background,
+    Picture,
+    emptyPicture,
+    picForLayers,
+    picForImage,
+    addToTop,
+    addToBottom,
+    picImage,
+    NoCursor,
+    PositionOnly,
+    CursorAt,
+    AbsoluteCursor,
+    FilledBackground,
+    ClearBackground,
+)  # NOQA (re-exported)
+from prelude.Graphics.Vty.Image import (
+    Image,
+    imageWidth,
+    imageHeight,
+    horizJoin,
+    vertJoin,
+    regionWidth,
+    regionHeight,
+    emptyImage,
+    backgroundFill,
+    horizCat,
+    vertCat,
+    string,
+    text,
+    text_,
+    iso10646String,
+    char,
+    utf8Bytestring,
+    utf8Bytestring_,
+    utf8String,
+    charFill,
+    pad,
+    translate,
+    translateX,
+    translateY,
+    crop,
+    cropBottom,
+    cropRight,
+    cropLeft,
+    cropTop,
+    resize,
+    resizeWidth,
+    resizeHeight,
+    DisplayRegion,
+    wcwidth,
+    wcswidth,
+    wctwidth,
+    wctlwidth,
+    safeWcwidth,
+    safeWcswidth,
+    safeWctwidth,
+    safeWctlwidth,
+)  # NOQA (re-exported)
+from prelude.Graphics.Vty.Image import operator <|>, operator <->  # NOQA (re-exported)
+from prelude.Graphics.Vty.Attributes import (
+    MaybeDefault,
+    standout,
+    underline,
+    reverseVideo,
+    blink,
+    dim,
+    bold,
+    italic,
+    strikethrough,
+    defaultStyleMask,
+    Attr,
+    FixedAttr,
+    defAttr,
+    currentAttr,
+    styleMask,
+    hasStyle,
+    withStyle,
+    withForeColor,
+    withBackColor,
+    withURL,
+    Style,
+    Default,
+    KeepCurrent,
+    SetTo,
+    Color,
+    ColorMode,
+    black,
+    red,
+    green,
+    yellow,
+    blue,
+    magenta,
+    cyan,
+    white,
+    brightBlack,
+    brightRed,
+    brightGreen,
+    brightYellow,
+    brightBlue,
+    brightMagenta,
+    brightCyan,
+    brightWhite,
+    linearColor,
+    srgbColor,
+    color240,
+    rgbColor,
+    ISOColor,
+    Color240,
+    RGBColor,
+    NoColor,
+    ColorMode8,
+    ColorMode16,
+    ColorMode240,
+    FullColor,
+)  # NOQA (re-exported)
+
+
+data Vty(
+    update: Picture -> IO[Unit],
+    nextEvent: IO[Event],
+    nextEventNonblocking: IO[Maybe[Event]],
+    inputIface: Input,
+    outputIface: Output,
+    refresh: IO[Unit],
+    shutdown: IO[Unit],
+    isShutdown: IO[bool],
+):
+    """
+    data Vty = Vty {update :: Picture -> IO (), nextEvent :: IO Event, nextEventNonblocking :: IO (Maybe Event),
+        inputIface :: Input, outputIface :: Output, refresh, shutdown :: IO (), isShutdown :: IO Bool}
+    -- update shows a picture, refresh writes all of it again, and shutdown
+    --  gives the terminal back as it was
+    """
+
+    def __repr__(self) -> str = "<Vty>"
+
+
+@do
+async def mkVtyFromPair(input_: Input, output: Output) -> IO[Vty]:
+    """mkVtyFromPair :: Input -> Output -> IO Vty"""
+    await output.reserveDisplay
+    is_shut_down = await newIORef(False)
+    last_picture = await newIORef(T.cast(Maybe[Picture], Nothing()))
+
+    @do
+    async def update(pic: Picture) -> IO[Unit]:
+        context = await displayContext(output, await output.displayBounds)
+        await outputPicture(context, pic)
+        return writeIORef(last_picture, Just(pic))
+
+    @do
+    async def refresh() -> IO[Unit]:
+        await writeIORef(output.assumedStateRef, initialAssumedState)
+        match await readIORef(last_picture):
+            case Just(pic):
+                return update(pic)
+            case Nothing():
+                return pure(())
+
+    @do
+    async def shut_down() -> IO[Unit]:
+        if await atomicModifyIORef(is_shut_down, before => (True, before)):
+            return pure(())
+        await input_.shutdownInput
+        await output.releaseDisplay
+        return output.releaseTerminal
+
+    @do
+    async def translated(event: InternalEvent) -> IO[Event]:
+        match event:
+            case InputEvent(e):
+                return pure(e)
+            case ResumeAfterInterrupt():
+                return pure(EvResize(*await output.displayBounds))
+
+    @do
+    async def next_event() -> IO[Event]:
+        return translated(await atomically(readTChan(input_.eventChannel)))
+
+    @do
+    async def next_nonblocking() -> IO[Maybe[Event]]:
+        match await atomically(tryReadTChan(input_.eventChannel)):
+            case Just(event):
+                return pure(Just(await translated(event)))
+            case Nothing():
+                return pure(Nothing())
+
+    return pure(Vty(
+        update=update,
+        nextEvent=next_event(),
+        nextEventNonblocking=next_nonblocking(),
+        inputIface=input_,
+        outputIface=output,
+        refresh=refresh(),
+        shutdown=shut_down(),
+        isShutdown=readIORef(is_shut_down),
+    ))
+
+
+def setWindowTitle(vty: Vty, title: str) -> IO[Unit] =
+    """setWindowTitle :: Vty -> String -> IO ()"""
+    vty.outputIface.setOutputWindowTitle(title)
+
+
+__all__ = [
+    "Vty",
+    "mkVtyFromPair",
+    "setWindowTitle",
+    "VtyUserConfig",
+    "defaultConfig",
+    "vtyDataDirectory",
+    "vtyConfigPath",
+    "vtyConfigFileEnvName",
+    "currentTerminalName",
+    "overrideEnvConfig",
+    "runParseConfig",
+    "parseConfigFile",
+    "userConfig",
+    "InputMap",
+    "Input",
+    "Key",
+    "Modifier",
+    "Button",
+    "Event",
+    "InternalEvent",
+    "ClassifyMap",
+    "KEsc",
+    "KChar",
+    "KBS",
+    "KEnter",
+    "KLeft",
+    "KRight",
+    "KUp",
+    "KDown",
+    "KUpLeft",
+    "KUpRight",
+    "KDownLeft",
+    "KDownRight",
+    "KCenter",
+    "KFun",
+    "KBackTab",
+    "KPrtScr",
+    "KPause",
+    "KIns",
+    "KHome",
+    "KPageUp",
+    "KDel",
+    "KEnd",
+    "KPageDown",
+    "KBegin",
+    "KMenu",
+    "MShift",
+    "MCtrl",
+    "MMeta",
+    "MAlt",
+    "BLeft",
+    "BMiddle",
+    "BRight",
+    "BScrollUp",
+    "BScrollDown",
+    "BScrollLeft",
+    "BScrollRight",
+    "EvKey",
+    "EvMouseDown",
+    "EvMouseUp",
+    "EvResize",
+    "EvPaste",
+    "EvLostFocus",
+    "EvGainedFocus",
+    "ResumeAfterInterrupt",
+    "InputEvent",
+    "Mode",
+    "AssumedState",
+    "initialAssumedState",
+    "Output",
+    "DisplayContext",
+    "displayContext",
+    "setCursorPos",
+    "hideCursor",
+    "showCursor",
+    "outputPicture",
+    "limitAttrForDisplay",
+    "Mouse",
+    "BracketedPaste",
+    "Focus",
+    "Hyperlink",
+    "Cursor",
+    "Background",
+    "Picture",
+    "emptyPicture",
+    "picForLayers",
+    "picForImage",
+    "addToTop",
+    "addToBottom",
+    "picImage",
+    "NoCursor",
+    "PositionOnly",
+    "CursorAt",
+    "AbsoluteCursor",
+    "FilledBackground",
+    "ClearBackground",
+    "Image",
+    "imageWidth",
+    "imageHeight",
+    "horizJoin",
+    "vertJoin",
+    "regionWidth",
+    "regionHeight",
+    "emptyImage",
+    "backgroundFill",
+    "horizCat",
+    "vertCat",
+    "string",
+    "text",
+    "text_",
+    "iso10646String",
+    "char",
+    "utf8Bytestring",
+    "utf8Bytestring_",
+    "utf8String",
+    "charFill",
+    "pad",
+    "translate",
+    "translateX",
+    "translateY",
+    "crop",
+    "cropBottom",
+    "cropRight",
+    "cropLeft",
+    "cropTop",
+    "resize",
+    "resizeWidth",
+    "resizeHeight",
+    "DisplayRegion",
+    "wcwidth",
+    "wcswidth",
+    "wctwidth",
+    "wctlwidth",
+    "safeWcwidth",
+    "safeWcswidth",
+    "safeWctwidth",
+    "safeWctlwidth",
+    "MaybeDefault",
+    "standout",
+    "underline",
+    "reverseVideo",
+    "blink",
+    "dim",
+    "bold",
+    "italic",
+    "strikethrough",
+    "defaultStyleMask",
+    "Attr",
+    "FixedAttr",
+    "defAttr",
+    "currentAttr",
+    "styleMask",
+    "hasStyle",
+    "withStyle",
+    "withForeColor",
+    "withBackColor",
+    "withURL",
+    "Style",
+    "Default",
+    "KeepCurrent",
+    "SetTo",
+    "Color",
+    "ColorMode",
+    "black",
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "magenta",
+    "cyan",
+    "white",
+    "brightBlack",
+    "brightRed",
+    "brightGreen",
+    "brightYellow",
+    "brightBlue",
+    "brightMagenta",
+    "brightCyan",
+    "brightWhite",
+    "linearColor",
+    "srgbColor",
+    "color240",
+    "rgbColor",
+    "ISOColor",
+    "Color240",
+    "RGBColor",
+    "NoColor",
+    "ColorMode8",
+    "ColorMode16",
+    "ColorMode240",
+    "FullColor",
+    (<|>).__name__,
+    (<->).__name__,
+]

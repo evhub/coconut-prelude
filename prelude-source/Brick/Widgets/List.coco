@@ -1,0 +1,356 @@
+"""
+Brick.Widgets.List: lists with one element selected, that scroll to show it.
+
+    entries = list_("entries", ["one", "two", "three"], 1)
+    renderList((selected, entry) => str_(entry), True, entries)
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Brick.AttrMap import attrName
+from prelude.Brick.Main import lookupViewport
+from prelude.Brick.Types.EventM import EventM, get, modify
+from prelude.Brick.Types.Internal import Context, Greedy, RenderM, RenderState, Result, Vertical, Widget
+from prelude.Brick.Util import clamp
+from prelude.Brick.Widgets.Core import Pad, padTop, vBox, viewport, visible, withDefAttr
+from prelude.Control.Lens.At import ix
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Traversal import traversal
+from prelude.Control.Lens.Type import Traversal
+from prelude.Data.Maybe import fromMaybe
+from prelude.Graphics.Vty.Input.Events import (
+    EvKey, Event, KChar, KDown, KEnd, KHome, KPageDown, KPageUp, KUp, MCtrl
+)
+
+
+data List[N, E](
+    listElements: T.Tuple[E, ...],
+    listSelected: Maybe[int],
+    listName: N,
+    listItemHeight: int,
+    listScrollWrap: bool = False,
+):
+    """
+    data GenericList n t e = List {listElements :: t e, listSelected :: Maybe Int, listName :: n,
+        listItemHeight :: Int, listScrollWrap :: Bool} -- instance Functor, Foldable, Traversable
+    -- its elements are always a tuple here
+    """
+
+    def __getName__(self) -> N = self.listName
+
+    def __fmap__[B](self, func: E -> B) -> List[N, B] = List(tuple(map(func, self.listElements)), *self[1:])
+
+    def __toList__(self) -> E[] = self.listElements
+
+    def __traverse__(self, func: E -> T.Any) -> T.Any =
+        traverse(func, self.listElements) |> fmap$(elements => List(elements, *self[1:]))
+
+
+#: listElementsL, listSelectedL, listNameL, listItemHeightL, listScrollWrapL :: Lens'
+listElementsL = field("listElements")
+listSelectedL = field("listSelected")
+listNameL = field("listName")
+listItemHeightL = field("listItemHeight")
+listScrollWrapL = field("listScrollWrap")
+
+#: listAttr, listSelectedAttr, listSelectedFocusedAttr :: AttrName
+listAttr = attrName("list")
+listSelectedAttr = listAttr + attrName("selected")
+listSelectedFocusedAttr = listSelectedAttr + attrName("focused")
+
+
+def list_[N, E](name: N, elements: E$[], item_height: int) -> List[N, E] =
+    """list :: Foldable t => n -> t e -> Int -> GenericList n t e -- the first is selected"""
+    List(everything, Just(0) if everything else nothing, name, max(1, item_height)) where:
+        everything = tuple(elements)
+
+
+# Events:
+
+
+def _modified(func: List[T.Any, T.Any] -> List[T.Any, T.Any]) -> EventM[T.Any, List[T.Any, T.Any], Unit] = modify(func)
+
+
+def handleListEvent(event: Event) -> EventM[T.Any, List[T.Any, T.Any], Unit] =
+    """
+    handleListEvent :: (Foldable t, Splittable t, Ord n) => Event -> EventM n (GenericList n t e) ()
+    -- the arrow keys, page up and down, home, and end
+    """
+    match event:
+        case EvKey(KUp(), ()) = _modified(listMoveUp)
+        case EvKey(KDown(), ()) = _modified(listMoveDown)
+        case EvKey(KHome(), ()) = _modified(listMoveToBeginning)
+        case EvKey(KEnd(), ()) = _modified(listMoveToEnd)
+        case EvKey(KPageDown(), ()) = listMovePageDown
+        case EvKey(KPageUp(), ()) = listMovePageUp
+        case _ = pure(())
+
+
+def handleListEventVi(
+    fallback: Event -> EventM[T.Any, List[T.Any, T.Any], Unit], event: Event
+) -> EventM[T.Any, List[T.Any, T.Any], Unit] =
+    """
+    handleListEventVi :: (Foldable t, Splittable t, Ord n) =>
+        (Event -> EventM n (GenericList n t e) ()) -> Event -> EventM n (GenericList n t e) ()
+    -- vi's keys: j, k, g, G, and control with f, b, d, and u
+    """
+    match event:
+        case EvKey(KChar("k"), ()) = _modified(listMoveUp)
+        case EvKey(KChar("j"), ()) = _modified(listMoveDown)
+        case EvKey(KChar("g"), ()) = _modified(listMoveToBeginning)
+        case EvKey(KChar("G"), ()) = _modified(listMoveToEnd)
+        case EvKey(KChar("f"), (MCtrl(),)) = listMovePageDown
+        case EvKey(KChar("b"), (MCtrl(),)) = listMovePageUp
+        case EvKey(KChar("d"), (MCtrl(),)) = listMoveByPages(0.5)
+        case EvKey(KChar("u"), (MCtrl(),)) = listMoveByPages(-0.5)
+        case _ = fallback(event)
+
+
+@do
+async def listMoveByPages(pages: float) -> EventM[T.Any, List[T.Any, T.Any], Unit]:
+    """listMoveByPages :: (Foldable t, Splittable t, Ord n, RealFrac m) => m -> EventM n (GenericList n t e) ()"""
+    entries: List[T.Any, T.Any] = await get
+    match await lookupViewport(entries.listName):
+        case Just(vp):
+            return _modified(listMoveBy$(round(pages * vp.vpSize[1] / entries.listItemHeight)))
+        case Nothing():
+            return pure(())
+
+
+#: listMovePageUp, listMovePageDown :: (Foldable t, Splittable t, Ord n) => EventM n (GenericList n t e) ()
+listMovePageUp: EventM[T.Any, List[T.Any, T.Any], Unit] = listMoveByPages(-1)
+listMovePageDown: EventM[T.Any, List[T.Any, T.Any], Unit] = listMoveByPages(1)
+
+
+# Moving:
+
+
+def listMoveTo[N, E](position: int, entries: List[N, E]) -> List[N, E] =
+    """listMoveTo :: (Foldable t, Splittable t) => Int -> GenericList n t e -> GenericList n t e -- or from the end, if it's negative"""
+    entries._replace(listSelected=Just(
+        clamp(0, size - 1, size + position if position < 0 else position)
+    ) if size else nothing) where:
+        size = len(entries.listElements)
+
+
+def listMoveBy[N, E](amount: int, entries: List[N, E]) -> List[N, E] =
+    """listMoveBy :: (Foldable t, Splittable t) => Int -> GenericList n t e -> GenericList n t e"""
+    match entries.listSelected:
+        case Just(i) = listMoveTo(
+            (i + amount) % max(1, size) if entries.listScrollWrap else max(0, i + amount), entries
+        )
+        case Nothing() = listMoveTo(0 if amount > 0 else max(0, size - 1), entries)
+    where:
+        size = len(entries.listElements)
+
+
+def listMoveUp[N, E](entries: List[N, E]) -> List[N, E] =
+    """listMoveUp :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""
+    listMoveBy(-1, entries)
+
+
+def listMoveDown[N, E](entries: List[N, E]) -> List[N, E] =
+    """listMoveDown :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""
+    listMoveBy(1, entries)
+
+
+def listMoveToBeginning[N, E](entries: List[N, E]) -> List[N, E] =
+    """listMoveToBeginning :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""
+    listMoveTo(0, entries)
+
+
+def listMoveToEnd[N, E](entries: List[N, E]) -> List[N, E] =
+    """listMoveToEnd :: (Foldable t, Splittable t) => GenericList n t e -> GenericList n t e"""
+    listMoveTo(max(0, len(entries.listElements) - 1), entries)
+
+
+def listMoveToElement[N, E](element: E, entries: List[N, E]) -> List[N, E] =
+    """listMoveToElement :: (Eq e, …) => e -> GenericList n t e -> GenericList n t e"""
+    listFindBy((.==element), entries._replace(listSelected=nothing))
+
+
+def listFindBy[N, E](p: E -> bool, entries: List[N, E]) -> List[N, E] =
+    """
+    listFindBy :: (Foldable t, Splittable t) => (e -> Bool) -> GenericList n t e -> GenericList n t e
+    -- the next one after what's selected, or from the start if there isn't one
+    """
+    next((
+        entries._replace(listSelected=Just(n))
+        for n in range(start, size) :: range(0, min(start, size))
+        if p(entries.listElements[n])
+    ), entries) where:
+        start = fromMaybe(-1, entries.listSelected) + 1
+        size = len(entries.listElements)
+
+
+def listFindFirst[N, E](p: E -> bool, entries: List[N, E]) -> Maybe[(int; E)] =
+    """listFindFirst :: (e -> Bool) -> GenericList n t e -> Maybe (Int, e)"""
+    next((Just((n, x)) for n, x in enumerate(entries.listElements) if p(x)), nothing)
+
+
+# Looking at it, and changing it:
+
+
+def listSelectedElement[N, E](entries: List[N, E]) -> Maybe[(int; E)] =
+    """listSelectedElement :: GenericList n t e -> Maybe (Int, e)"""
+    match entries.listSelected:
+        case Just(i) if i < len(entries.listElements) = Just((i, entries.listElements[i]))
+        case _ = nothing
+
+
+def _on_selected(func: T.Any -> T.Any, entries: List[T.Any, T.Any]) -> T.Any =
+    match entries.listSelected:
+        case Just(i) = ix(i)(func)(entries.listElements) |> fmap$(xs => entries._replace(listElements=xs))
+        case Nothing() = pure(entries)
+
+
+#: listSelectedElementL :: Traversal' (GenericList n t e) e
+listSelectedElementL: Traversal = traversal(_on_selected)
+
+
+def listModify[N, E](func: E -> E, entries: List[N, E]) -> List[N, E] =
+    """listModify :: (e -> e) -> GenericList n t e -> GenericList n t e -- the one that's selected"""
+    match listSelectedElement(entries):
+        case Just((i, x)) = entries._replace(
+            listElements=(*entries.listElements[:i], func(x), *entries.listElements[i + 1 :])
+        )
+        case Nothing() = entries
+
+
+def listInsert[N, E](position: int, element: E, entries: List[N, E]) -> List[N, E] =
+    """listInsert :: Int -> e -> GenericList n t e -> GenericList n t e -- what was selected still is"""
+    entries._replace(
+        listElements=(*xs[:at], element, *xs[at:]),
+        listSelected=Just(fromMaybe(0, entries.listSelected.__fmap__(i => i + 1 if position <= i else i))),
+    ) where:
+        xs = entries.listElements
+        at = max(0, position)
+
+
+def listRemove[N, E](position: int, entries: List[N, E]) -> List[N, E]:
+    """listRemove :: Int -> GenericList n t e -> GenericList n t e -- if there's one there"""
+    xs = entries.listElements
+    if not 0 <= position < len(xs):
+        return entries
+    rest = xs[:position] + xs[position + 1 :]
+    selected = fromMaybe(0, entries.listSelected.__fmap__(
+        i => 0 if position == 0 else i - 1 if position <= i else i
+    ))
+    return entries._replace(listElements=rest, listSelected=Just(selected) if rest else nothing)
+
+
+def listReplace[N, E, F](elements: F$[], selected: Maybe[int], entries: List[N, E]) -> List[N, F] =
+    """
+    listReplace :: t e -> Maybe Int -> GenericList n t e -> GenericList n t e
+    -- all of them, and which is selected; the first, if there isn't one there
+    """
+    List(
+        xs,
+        selected.__fmap__(i => i if 0 <= i < len(xs) else 0) if xs else nothing,
+        entries.listName,
+        entries.listItemHeight,
+        entries.listScrollWrap,
+    ) where:
+        xs = tuple(elements)
+
+
+def listClear[N, E](entries: List[N, E]) -> List[N, E] =
+    """listClear :: Monoid (t e) => GenericList n t e -> GenericList n t e"""
+    entries._replace(listElements=(), listSelected=nothing)
+
+
+def listReverse[N, E](entries: List[N, E]) -> List[N, E] =
+    """listReverse :: Reversible t => GenericList n t e -> GenericList n t e -- what was selected still is"""
+    entries._replace(
+        listElements=entries.listElements[::-1],
+        listSelected=entries.listSelected.__fmap__(i => len(entries.listElements) - 1 - i),
+    )
+
+
+def setScrollWrap[N, E](wrap: bool, entries: List[N, E]) -> List[N, E] =
+    """setScrollWrap :: Bool -> GenericList n t e -> GenericList n t e -- does moving past the end go to the start?"""
+    entries._replace(listScrollWrap=wrap)
+
+
+def getScrollWrap(entries: List[T.Any, T.Any]) -> bool =
+    """getScrollWrap :: GenericList n t e -> Bool"""
+    entries.listScrollWrap
+
+
+# Drawing:
+
+
+def renderList[N, E](draw: (bool, E) -> Widget[N], focused: bool, entries: List[N, E]) -> Widget[N] =
+    """
+    renderList :: (Traversable t, Splittable t, Ord n, Show n) =>
+        (Bool -> e -> Widget n) -> Bool -> GenericList n t e -> Widget n
+    -- from how to draw an element, and if it's selected; each is as tall as
+    --  the list was made with, and only those that can be seen are drawn
+    """
+    renderListWithIndex((_, selected, x) => draw(selected, x), focused, entries)
+
+
+def renderListWithIndex[N, E](
+    draw: (int, bool, E) -> Widget[N], focused: bool, entries: List[N, E]
+) -> Widget[N]:
+    """renderListWithIndex :: (Int -> Bool -> e -> Widget n) -> Bool -> GenericList n t e -> Widget n"""
+    height = entries.listItemHeight
+    selected = fromMaybe(-1, entries.listSelected)
+    chosen_attr = listSelectedFocusedAttr if focused else listSelectedAttr
+
+    def draw_one(n: int, x: E) -> Widget[N] =
+        visible(withDefAttr(chosen_attr, draw(n, True, x))) if n == selected else draw(n, False, x)
+
+    def draw_all(context: Context[N], state: RenderState[N]) -> (Result[N]; RenderState[N]):
+        fits = -(-context.availHeight // height)
+        start = max(0, max(0, selected) - fits + 1)
+        shown = [draw_one(start + k, x) for k, x in enumerate(entries.listElements[start : start + fits * 2])]
+        return viewport(entries.listName, Vertical(), padTop(Pad(start * height), vBox(shown))).render.run(
+            context, state
+        )
+
+    return withDefAttr(listAttr, Widget(Greedy(), Greedy(), RenderM(draw_all)))
+
+
+__all__ = [
+    "List",
+    "listElementsL",
+    "listSelectedL",
+    "listNameL",
+    "listItemHeightL",
+    "listScrollWrapL",
+    "listAttr",
+    "listSelectedAttr",
+    "listSelectedFocusedAttr",
+    "list_",
+    "handleListEvent",
+    "handleListEventVi",
+    "listMoveByPages",
+    "listMovePageUp",
+    "listMovePageDown",
+    "listMoveTo",
+    "listMoveBy",
+    "listMoveUp",
+    "listMoveDown",
+    "listMoveToBeginning",
+    "listMoveToEnd",
+    "listMoveToElement",
+    "listFindBy",
+    "listFindFirst",
+    "listSelectedElement",
+    "listSelectedElementL",
+    "listModify",
+    "listInsert",
+    "listRemove",
+    "listReplace",
+    "listClear",
+    "listReverse",
+    "setScrollWrap",
+    "getScrollWrap",
+    "renderList",
+    "renderListWithIndex",
+]

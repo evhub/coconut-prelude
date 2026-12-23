@@ -1,0 +1,114 @@
+"""
+Graphics.Vty.PictureToSpans: what's on each line of the screen, from images.
+"""
+
+import typing as T
+
+from prelude.base.types import error
+from prelude.Graphics.Text.Width import safeWcwidth, wcswidth
+from prelude.Graphics.Vty.Attributes import currentAttr
+from prelude.Graphics.Vty.Image import DisplayRegion, emptyImage
+from prelude.Graphics.Vty.Image.Internal import (
+    BGFill, Crop, EmptyImage, HorizJoin, HorizText, Image, VertJoin, clipText, imageHeight, imageWidth
+)
+from prelude.Graphics.Vty.Picture import Background, ClearBackground, FilledBackground, Picture
+from prelude.Graphics.Vty.Span import (
+    DisplayOps,
+    RowEnd,
+    Skip,
+    SpanOp,
+    SpanOps,
+    TextSpan,
+    spanOpsAffectedColumns,
+    splitOpsAt,
+)
+
+
+def displayOpsForPic(pic: Picture, region: DisplayRegion) -> DisplayOps:
+    """displayOpsForPic :: Picture -> DisplayRegion -> DisplayOps"""
+    if 0 in region:
+        return ()
+    layers = [_layer(image, *region) for image in pic.picLayers or (emptyImage,)]
+    return tuple(_without_holes(pic.picBackground, reduce(_merge_row, rows)) for rows in zip(*layers))
+
+
+def _layer(image: Image, width: int, height: int) -> DisplayOps:
+    """All of the lines of the screen, with holes where an image isn't."""
+    rows = [_completed(row, width) for row in _rows(image, 0, 0, width, height)]
+    return (*rows, *[(Skip(width),)] * (height - len(rows)))
+
+
+def _completed(row: SpanOps, width: int) -> SpanOps =
+    row if missing <= 0 else (*row, Skip(missing)) where:
+        missing = width - spanOpsAffectedColumns(row)
+
+
+def _rows(image: Image, left: int, top: int, width: int, height: int) -> T.List[SpanOps]:
+    """
+    The lines of the part of an image that starts at a column and a row of
+    it, and that's no larger than a width and a height.
+    """
+    if width <= 0 or height <= 0 or left >= imageWidth(image) or top >= imageHeight(image):
+        return []
+    match image:
+        case HorizText(attr, text, out, chars):
+            if left <= 0 and out <= width:
+                return [(TextSpan(attr, out, chars, text),)]
+            clipped = clipText(text, left, width)
+            return [(TextSpan(attr, wcswidth(clipped), len(clipped), clipped),)]
+        case HorizJoin(first, second, _, _):
+            across = imageWidth(first)
+            befores = _rows(first, left, top, width, height)
+            afters = _rows(second, max(0, left - across), top, width - max(0, across - left), height)
+            return [before + after for before, after in zip(befores, afters)] if befores and afters else (
+                befores or afters
+            )
+        case VertJoin(first, second, _, _):
+            down = imageHeight(first)
+            return (
+                _rows(first, left, top, width, height)
+                + _rows(second, left, max(0, top - down), width, height - max(0, down - top))
+            )
+        case BGFill(w, h):
+            return [(Skip(min(w - left, width)),)] * min(h - top, height)
+        case Crop(inside, skip, over, w, h):
+            return _rows(inside, left + skip, top + over, min(w - left, width), min(h - top, height))
+        case EmptyImage():
+            return []
+
+
+def _merge_row(upper: SpanOps, lower: SpanOps) -> SpanOps =
+    """A line in front of another, which is seen through its holes."""
+    upper if not any(op `isinstance` Skip for op in upper) else _merged((), upper, lower)
+
+
+case def _merged:
+    type(done: SpanOps, upper: SpanOps, lower: SpanOps) -> SpanOps
+    case(done, (), _) = done
+    case(done, (Skip(width),) + rest, lower) = _merged(done + seen, rest, hidden) where:
+        seen, hidden = splitOpsAt(width, lower)
+    case(done, (op,) + rest, lower) = _merged((*done, op), rest, splitOpsAt(spanOpsAffectedColumns((op,)), lower)[1])
+
+
+case def _without_holes:
+    type(background: Background, row: SpanOps) -> SpanOps
+    case(ClearBackground(), before + (Skip(width),)) = (*map(_filled$(" ", currentAttr, 1), before), RowEnd(width))
+    case(ClearBackground(), row) = tuple(map(_filled$(" ", currentAttr, 1), row))
+    case(FilledBackground(c, attr), row):
+        across = safeWcwidth(c)
+        return tuple(map(_filled$(c, attr, across), row)) if across else error(f"invalid background character {c!r}")
+
+
+def _filled(c: str, attr: T.Any, across: int, op: SpanOp) -> SpanOp:
+    match op:
+        case Skip(width):
+            # (half of a wide character can't be shown)
+            text = c * (width // across) + "…" * (width % across)
+            return TextSpan(attr, width, len(text), text)
+        case _:
+            return op
+
+
+__all__ = [
+    "displayOpsForPic",
+]

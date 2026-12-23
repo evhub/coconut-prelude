@@ -1,0 +1,46 @@
+"""
+Graphics.Vty.Platform.Unix.Settings: which terminal to use.
+"""
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Nothing
+from prelude.Control.Exception import throwIO
+from prelude.Graphics.Vty.Config import currentTerminalName
+
+
+class VtyUnixConfigurationError(Exception):
+    """data VtyUnixConfigurationError = MissingTermEnvVar; instance Exception VtyUnixConfigurationError"""
+
+
+def MissingTermEnvVar() -> VtyUnixConfigurationError =
+    """MissingTermEnvVar :: VtyUnixConfigurationError"""
+    VtyUnixConfigurationError("TERM environment variable not set")
+
+
+data UnixSettings(settingInputFd: int = 0, settingOutputFd: int = 1, settingTermName: str = "xterm-256color"):
+    """
+    data UnixSettings = UnixSettings {settingInputFd, settingOutputFd :: Fd, settingTermName :: String}
+    """
+
+
+@do
+async def _default_settings() -> IO[UnixSettings]:
+    match await currentTerminalName:
+        case Just(name):
+            return pure(UnixSettings(settingTermName=name))
+        case Nothing():
+            return throwIO(MissingTermEnvVar())
+
+
+#: defaultSettings :: IO UnixSettings
+defaultSettings: IO[UnixSettings] = _default_settings()
+
+
+__all__ = [
+    "VtyUnixConfigurationError",
+    "MissingTermEnvVar",
+    "UnixSettings",
+    "defaultSettings",
+]

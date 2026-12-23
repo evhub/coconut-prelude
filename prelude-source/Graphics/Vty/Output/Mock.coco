@@ -1,0 +1,65 @@
+"""
+Graphics.Vty.Output.Mock: a terminal that only remembers what was written to
+it, for tests: M for each move of the cursor, S and H for showing and hiding
+it, A for each change of how text looks, D for the default, and E for the
+rest of a line that's empty.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.Data.IORef import IORef, newIORef, writeIORef
+from prelude.Graphics.Vty.Attributes.Color import ColorMode16
+from prelude.Graphics.Vty.Image import DisplayRegion
+from prelude.Graphics.Vty.Output import DisplayContext, Output, initialAssumedState
+
+#: type MockData = IORef (UTF8 ByteString)
+type MockData = IORef[bytes]
+
+_nothing: IO[T.Any] = pure(()) `asTypeOf` IO(() => ())
+
+
+@do
+async def mockTerminal(region: DisplayRegion) -> IO[(MockData; Output)]:
+    """mockTerminal :: MonadIO m => DisplayRegion -> m (MockData, Output) -- and what was written last"""
+    written = await newIORef(b"")
+    state = await newIORef(initialAssumedState)
+    return pure((written, Output(
+        terminalID="mock terminal",
+        releaseTerminal=_nothing,
+        reserveDisplay=_nothing,
+        releaseDisplay=_nothing,
+        setDisplayBounds=const(_nothing),
+        displayBounds=IO(() => region),
+        outputByteBuffer=writeIORef$(written),
+        supportsCursorVisibility=True,
+        supportsMode=const(False),
+        setMode=const(_nothing),
+        getModeStatus=_ => IO(() => False),
+        assumedStateRef=state,
+        mkDisplayContext=(output, size) => IO(() => DisplayContext(
+            contextDevice=output,
+            contextRegion=size,
+            writeMoveCursor=const(b"M"),
+            writeShowCursor=b"S",
+            writeHideCursor=b"H",
+            writeSetAttr=const(b"A"),
+            writeDefaultAttr=const(b"D"),
+            writeRowEnd=b"E",
+            inlineHack=_nothing,
+        )),
+        ringTerminalBell=_nothing,
+        supportsBell=IO(() => False),
+        supportsItalics=IO(() => False),
+        supportsStrikethrough=IO(() => False),
+        outputColorMode=ColorMode16(),
+        setOutputWindowTitle=const(_nothing),
+    )))
+
+
+__all__ = [
+    "mockTerminal",
+    "MockData",
+]

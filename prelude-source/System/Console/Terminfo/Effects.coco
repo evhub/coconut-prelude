@@ -1,0 +1,108 @@
+"""
+System.Console.Terminfo.Effects: bold, underlined, and other text, and the
+bell.
+"""
+
+from prelude.base.classes import alt, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.System.Console.Terminfo.Base import Capability, tiGetOutput, tiGetOutput1
+
+#: bell :: TermStr s => Capability s
+bell: Capability[str] = tiGetOutput1("bel")
+
+#: visualBell :: Capability TermOutput
+visualBell: Capability[str] = tiGetOutput1("flash")
+
+#: enterStandoutMode, exitStandoutMode, enterUnderlineMode, exitUnderlineMode :: TermStr s => Capability s
+enterStandoutMode: Capability[str] = tiGetOutput1("smso")
+exitStandoutMode: Capability[str] = tiGetOutput1("rmso")
+enterUnderlineMode: Capability[str] = tiGetOutput1("smul")
+exitUnderlineMode: Capability[str] = tiGetOutput1("rmul")
+
+#: reverseOn, blinkOn, boldOn, dimOn, invisibleOn, protectedOn :: TermStr s => Capability s
+reverseOn: Capability[str] = tiGetOutput1("rev")
+blinkOn: Capability[str] = tiGetOutput1("blink")
+boldOn: Capability[str] = tiGetOutput1("bold")
+dimOn: Capability[str] = tiGetOutput1("dim")
+invisibleOn: Capability[str] = tiGetOutput1("invis")
+protectedOn: Capability[str] = tiGetOutput1("prot")
+
+#: allAttributesOff :: TermStr s => Capability s
+allAttributesOff: Capability[str] = tiGetOutput1("sgr0") `alt` Capability.__pure__("")
+
+
+@do
+async def _wrap(start: Capability[str], end: Capability[str]) -> Capability[str -> str]:
+    before = await start
+    after = await end
+    return pure(text => before + text + after)
+
+
+#: withStandout, withUnderline, withBold :: TermStr s => Capability (s -> s)
+withStandout: Capability[str -> str] = _wrap(enterStandoutMode, exitStandoutMode)
+withUnderline: Capability[str -> str] = _wrap(enterUnderlineMode, exitUnderlineMode)
+withBold: Capability[str -> str] = _wrap(boldOn, allAttributesOff)
+
+
+data Attributes(
+    standoutAttr: bool = False,
+    underlineAttr: bool = False,
+    reverseAttr: bool = False,
+    blinkAttr: bool = False,
+    dimAttr: bool = False,
+    boldAttr: bool = False,
+    invisibleAttr: bool = False,
+    protectedAttr: bool = False,
+):
+    """data Attributes = Attributes {standoutAttr, underlineAttr, reverseAttr, … :: Bool}"""
+
+
+#: defaultAttributes :: Attributes -- none of them
+defaultAttributes: Attributes = Attributes()
+
+_each: Capability[str][] = (
+    enterStandoutMode, enterUnderlineMode, reverseOn, blinkOn, dimOn, boldOn, invisibleOn, protectedOn
+)
+
+#: setAttributes :: TermStr s => Capability (Attributes -> s)
+setAttributes: Capability[Attributes -> str] = tiGetOutput("sgr").__fmap__(
+    set_ => attrs => set_(*map(int, attrs), 0)
+) `alt` mapM((. `alt` Capability.__pure__("")), _each).__fmap__(
+    starts => attrs => "".join(start for start, on in zip(starts, attrs) if on)
+)
+
+
+@do
+async def _with_attributes() -> Capability[(Attributes, str) -> str]:
+    set_ = await setAttributes
+    off = await allAttributesOff
+    return pure((attrs, text) => set_(attrs) + text + off)
+
+
+#: withAttributes :: TermStr s => Capability (Attributes -> s -> s)
+withAttributes: Capability[(Attributes, str) -> str] = _with_attributes()
+
+
+__all__ = [
+    "bell",
+    "visualBell",
+    "enterStandoutMode",
+    "exitStandoutMode",
+    "enterUnderlineMode",
+    "exitUnderlineMode",
+    "reverseOn",
+    "blinkOn",
+    "boldOn",
+    "dimOn",
+    "invisibleOn",
+    "protectedOn",
+    "allAttributesOff",
+    "withStandout",
+    "withUnderline",
+    "withBold",
+    "Attributes",
+    "defaultAttributes",
+    "setAttributes",
+    "withAttributes",
+]

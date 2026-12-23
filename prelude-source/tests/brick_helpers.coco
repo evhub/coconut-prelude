@@ -1,0 +1,65 @@
+"""Helpers for the tests of Brick's applications."""
+
+import typing as T
+
+from prelude import nothing, pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Unit
+from prelude.Brick import App, Widget, customMainWithVty, renderWidget
+from prelude.Control.Concurrent.STM.TChan import newTChanIO, writeTChan
+from prelude.Control.Monad.STM import atomically
+from prelude.Graphics.Vty import EvKey, Event, Input, InputEvent, KChar, KEsc, Picture, Vty, mkVtyFromPair
+from prelude.Graphics.Vty.Output.Mock import mockTerminal
+from prelude.Graphics.Vty.PictureToSpans import displayOpsForPic
+from prelude.Graphics.Vty.Span import Skip, TextSpan
+
+
+def _lines(picture: Picture, width: int, height: int) -> T.List[str]:
+    """What's on each line, without the spaces at its end."""
+
+    def shown(op: T.Any) -> str =
+        match op:
+            case TextSpan(_, _, _, text) = text
+            case Skip(n) = "." * n
+            case _ = ""
+
+    return ["".join(map(shown, row)).rstrip() for row in displayOpsForPic(picture, (width, height))]
+
+
+def drawn(width: int, height: int, *layers: Widget[T.Any]) -> T.List[str] =
+    _lines(renderWidget(nothing, layers, (width, height)), width, height)
+
+
+# Whole applications, on a terminal that only remembers what was written:
+
+
+def _put(channel: T.Any, event: Event) -> T.Any =
+    consume([unIO(atomically(writeTChan(channel, InputEvent(event))))])
+
+
+@do
+async def with_events(size: (int; int), events: Event$[]) -> IO[Vty]:
+    channel = await newTChanIO
+    await IO(() => consume(map(_put$(channel), events)))
+    _written, output = await mockTerminal(size)
+    nothing_to_do: IO[Unit] = IO(() => ())
+    return mkVtyFromPair(Input(channel, nothing_to_do, nothing_to_do, const(nothing_to_do)), output)
+
+
+def run_app(app: App[T.Any, T.Any, T.Any], state: T.Any, events: Event$[], size: (int; int) = (40, 12)) -> T.Any:
+    """The state after these events; escape ends an application, so it's added to them."""
+    vty = unIO(with_events(size, [*events, key(KEsc())]))
+    final, _last = unIO(customMainWithVty(vty, pure(vty), nothing, app, state))
+    return final
+
+
+def key(k: T.Any, *modifiers: T.Any) -> Event = EvKey(KChar(k) if k `isinstance` str else k, modifiers)
+
+
+def typed(text: str) -> T.List[Event] = [key(c) for c in text]
+
+
+def press(app: App[T.Any, T.Any, T.Any], state: T.Any, *keys: T.Any, size: (int; int) = (60, 20)) -> T.Any =
+    """The state after these keys, or characters."""
+    run_app(app, state, [k if k `isinstance` EvKey else key(k) for k in keys], size)

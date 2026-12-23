@@ -1,0 +1,521 @@
+"""
+Brick.Widgets.FileBrowser: choosing files, and going from directory to
+directory.
+
+    browser = await newFileBrowser(selectNonDirectories, "browser", nothing)
+
+Enter goes into a directory or selects a file, space selects several, and /
+searches. What's selected is fileBrowserSelection(browser).
+"""
+
+import os as _os
+import stat as _stat
+import typing as T
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, either, maybe, nothing
+from prelude.Brick.AttrMap import AttrName, attrName
+from prelude.Brick.Types.Common import Location
+from prelude.Brick.Types.EventM import EventM, get, modify, put
+from prelude.Brick.Types.Internal import Widget
+from prelude.Brick.Widgets.Core import (
+    Max, fill, forceAttr, hBox, hLimit, padRight, putCursor, showCursor, str_, txt, vBox, vLimit, withDefAttr
+)
+from prelude.Brick.Widgets.List import (
+    List, handleListEvent, listMoveBy, listMoveByPages, listMovePageDown, listMovePageUp, listMoveTo, listMoveToEnd,
+    listSelectedAttr, listSelectedElement, listSelectedFocusedAttr, list_, renderList,
+)
+from prelude.Control.Exception import try_
+from prelude.Control.Lens.Getter import to
+from prelude.Control.Lens.Lens import field
+from prelude.Control.Lens.Zoom import zoom
+from prelude.Graphics.Vty.Input.Events import EvKey, Event, KBS, KChar, KEnter, KEsc, MCtrl
+from prelude.System.Directory import getCurrentDirectory, listDirectory, makeAbsolute
+from prelude.util import deriving
+
+
+union FileType:
+    """
+    data FileType = RegularFile | BlockDevice | CharacterDevice | NamedPipe | Directory | SymbolicLink | UnixSocket
+    """
+    data RegularFile()
+    data BlockDevice()
+    data CharacterDevice()
+    data NamedPipe()
+    data Directory()
+    data SymbolicLink()
+    data UnixSocket()
+
+
+deriving("Read")(FileType)
+
+
+data FileStatus(fileStatusSize: int, fileStatusFileType: Maybe[FileType]):
+    """data FileStatus = FileStatus {fileStatusSize :: Int64, fileStatusFileType :: Maybe FileType}"""
+
+
+data FileInfo(
+    fileInfoFilename: str,
+    fileInfoSanitizedFilename: str,
+    fileInfoFilePath: str,
+    fileInfoFileStatus: Either[OSError, FileStatus],
+    fileInfoLinkTargetType: Maybe[FileType],
+):
+    """
+    data FileInfo = FileInfo {fileInfoFilename, fileInfoSanitizedFilename :: String, fileInfoFilePath :: FilePath,
+        fileInfoFileStatus :: Either IOException FileStatus, fileInfoLinkTargetType :: Maybe FileType}
+    """
+
+
+data FileBrowser[N](
+    fileBrowserWorkingDirectory: str,
+    fileBrowserEntries: List[N, FileInfo],
+    fileBrowserName: N,
+    fileBrowserSelectable: FileInfo -> bool,
+    fileBrowserLatestResults: T.List[FileInfo] = [],
+    fileBrowserSelectedFiles: frozenset[str] = frozenset(),
+    fileBrowserEntryFilter: Maybe[FileInfo -> bool] = nothing,
+    fileBrowserSearchString: Maybe[str] = nothing,
+    fileBrowserException: Maybe[OSError] = nothing,
+):
+    """data FileBrowser n"""
+
+    def __getName__(self) -> N = self.fileBrowserName
+
+
+#: fileBrowserSelectableL, fileInfoFilenameL, … :: Lens'
+fileBrowserSelectableL = field("fileBrowserSelectable")
+fileInfoFilenameL = field("fileInfoFilename")
+fileInfoSanitizedFilenameL = field("fileInfoSanitizedFilename")
+fileInfoFilePathL = field("fileInfoFilePath")
+fileInfoFileStatusL = field("fileInfoFileStatus")
+fileInfoLinkTargetTypeL = field("fileInfoLinkTargetType")
+fileStatusSizeL = field("fileStatusSize")
+fileStatusFileTypeL = field("fileStatusFileType")
+
+#: fileBrowserEntryFilterG, … :: Getter (FileBrowser n)
+fileBrowserEntryFilterG = to(.fileBrowserEntryFilter)
+fileBrowserWorkingDirectoryG = to(.fileBrowserWorkingDirectory)
+fileBrowserEntriesG = to(.fileBrowserEntries)
+fileBrowserLatestResultsG = to(.fileBrowserLatestResults)
+fileBrowserSelectedFilesG = to(.fileBrowserSelectedFiles)
+fileBrowserNameG = to(.fileBrowserName)
+fileBrowserSearchStringG = to(.fileBrowserSearchString)
+fileBrowserExceptionG = to(.fileBrowserException)
+fileBrowserSelectableG = to(.fileBrowserSelectable)
+
+_entries = field("fileBrowserEntries")
+
+
+# Which files:
+
+
+@do
+async def newFileBrowser[N](
+    selectable: FileInfo -> bool, name: N, directory: Maybe[str]
+) -> IO[FileBrowser[N]]:
+    """
+    newFileBrowser :: (FileInfo -> Bool) -> n -> Maybe FilePath -> IO (FileBrowser n)
+    -- with which files can be selected; in the current directory, if it's Nothing
+    """
+    path = await (pure(directory.x) if directory `isinstance` Just else getCurrentDirectory)
+    return setWorkingDirectory(_os.path.normpath(path), FileBrowser(path, list_(name, [], 1), name, selectable))
+
+
+def fileInfoFileType(info: FileInfo) -> Maybe[FileType] =
+    """fileInfoFileType :: FileInfo -> Maybe FileType"""
+    either(const(nothing), .fileStatusFileType, info.fileInfoFileStatus)
+
+
+def selectDirectories(info: FileInfo) -> bool =
+    """selectDirectories :: FileInfo -> Bool -- and links to them"""
+    _is_directory(info) or (
+        fileInfoFileType(info) == Just(SymbolicLink()) and info.fileInfoLinkTargetType == Just(Directory())
+    )
+
+
+def selectNonDirectories(info: FileInfo) -> bool =
+    """selectNonDirectories :: FileInfo -> Bool"""
+    not selectDirectories(info)
+
+
+def _is_directory(info: FileInfo) -> bool = fileInfoFileType(info) == Just(Directory())
+
+
+def fileTypeMatch(types: FileType[], info: FileInfo) -> bool =
+    """fileTypeMatch :: [FileType] -> FileInfo -> Bool"""
+    any(fileInfoFileType(info) == Just(typ) for typ in types)
+
+
+def fileExtensionMatch(extension: str, info: FileInfo) -> bool =
+    """fileExtensionMatch :: String -> FileInfo -> Bool -- for setFileBrowserEntryFilter: directories match too"""
+    selectDirectories(info) or (
+        fileInfoFileType(info) == Just(RegularFile())
+        and info.fileInfoFilename.lower().endswith("." + extension.lower())
+    )
+
+
+def getWorkingDirectory(browser: FileBrowser[T.Any]) -> str =
+    """getWorkingDirectory :: FileBrowser n -> FilePath"""
+    browser.fileBrowserWorkingDirectory
+
+
+@do
+async def setWorkingDirectory[N](path: str, browser: FileBrowser[N]) -> IO[FileBrowser[N]]:
+    """
+    setWorkingDirectory :: FilePath -> FileBrowser n -> IO (FileBrowser n)
+    -- if it can't be read, it's empty, and fileBrowserException says why
+    """
+    result: Either[OSError, T.List[FileInfo]] = await try_(entriesForDirectory(path), OSError)
+    parents = [] if path == "/" else [await getFileInfo("..", _os.path.dirname(_os.path.abspath(path)))]
+    return pure(_filtered(browser._replace(
+        fileBrowserWorkingDirectory=path,
+        fileBrowserLatestResults=parents + either(const([]), ident, result),
+        fileBrowserException=either(Just, const(nothing), result),
+        fileBrowserSelectedFiles=frozenset(),
+    )))
+
+
+@do
+async def entriesForDirectory(path: str) -> IO[T.List[FileInfo]]:
+    """entriesForDirectory :: FilePath -> IO [FileInfo] -- directories first"""
+    whole = await makeAbsolute(path)
+    names = await listDirectory(whole)
+    infos = await mapM(name => getFileInfo(name, _os.path.join(whole, name)), names)
+    return pure(sorted(infos, key=info => (not _is_directory(info), info.fileInfoFilename.lower())))
+
+
+def getFileInfo(name: str, path: str) -> IO[FileInfo] =
+    """getFileInfo :: String -> FilePath -> IO FileInfo -- with the name that's shown"""
+    IO(() => _file_info(name, path))
+
+
+def _file_info(name: str, path: str) -> FileInfo:
+    whole = _os.path.abspath(path)
+    status = _status(_os.lstat, whole)
+    is_link = status `isinstance` Right and status.x.fileStatusFileType == Just(SymbolicLink())
+    target = either(const(nothing), .fileStatusFileType, _status(_os.stat, whole)) if is_link else nothing
+    return FileInfo(name, "".join(c if c.isprintable() else "?" for c in name), whole, status, target)
+
+
+def _status(read: str -> _os.stat_result, path: str) -> Either[OSError, FileStatus]:
+    attempt = safe_call(read, path)
+    if attempt.error `isinstance` OSError:
+        return Left(attempt.error)
+    found = attempt.unwrap()
+    return Right(FileStatus(found.st_size, _file_type(found.st_mode)))
+
+
+def _file_type(mode: int) -> Maybe[FileType] = next((
+    Just(typ)
+    for test, typ in [
+        (_stat.S_ISBLK, BlockDevice()),
+        (_stat.S_ISCHR, CharacterDevice()),
+        (_stat.S_ISFIFO, NamedPipe()),
+        (_stat.S_ISREG, RegularFile()),
+        (_stat.S_ISDIR, Directory()),
+        (_stat.S_ISSOCK, UnixSocket()),
+        (_stat.S_ISLNK, SymbolicLink()),
+    ]
+    if test(mode)
+), nothing)
+
+
+def _filtered[N](browser: FileBrowser[N]) -> FileBrowser[N]:
+    """Shows only what the filter and the search match."""
+    wanted = maybe(const(True), ident, browser.fileBrowserEntryFilter)
+    searched = maybe("", .lower(), browser.fileBrowserSearchString)
+    return browser._replace(fileBrowserEntries=list_(browser.fileBrowserName, [
+        info
+        for info in browser.fileBrowserLatestResults
+        if wanted(info) and searched in info.fileInfoSanitizedFilename.lower()
+    ], 1))
+
+
+def setFileBrowserEntryFilter[N](wanted: Maybe[FileInfo -> bool], browser: FileBrowser[N]) -> FileBrowser[N] =
+    """setFileBrowserEntryFilter :: Maybe (FileInfo -> Bool) -> FileBrowser n -> FileBrowser n"""
+    _filtered(browser._replace(fileBrowserEntryFilter=wanted))
+
+
+def updateFileBrowserSearch[N](func: Maybe[str] -> Maybe[str], browser: FileBrowser[N]) -> FileBrowser[N] =
+    """
+    updateFileBrowserSearch :: (Maybe Text -> Maybe Text) -> FileBrowser n -> FileBrowser n
+    -- what's searched for; Nothing is not to search
+    """
+    browser._replace(fileBrowserSearchString=new) if maybe(0, len, old) == maybe(0, len, new) else _filtered(
+        browser._replace(fileBrowserSearchString=new)
+    ) where:
+        old = browser.fileBrowserSearchString
+        new = func(browser.fileBrowserSearchString)
+
+
+def fileBrowserIsSearching(browser: FileBrowser[T.Any]) -> bool =
+    """fileBrowserIsSearching :: FileBrowser n -> Bool"""
+    browser.fileBrowserSearchString `isinstance` Just
+
+
+def fileBrowserSelection(browser: FileBrowser[T.Any]) -> T.List[FileInfo] =
+    """fileBrowserSelection :: FileBrowser n -> [FileInfo] -- those that have been selected"""
+    [info for info in browser.fileBrowserLatestResults if info.fileInfoFilename in browser.fileBrowserSelectedFiles]
+
+
+def fileBrowserCursor(browser: FileBrowser[T.Any]) -> Maybe[FileInfo] =
+    """fileBrowserCursor :: FileBrowser n -> Maybe FileInfo -- the one that the cursor is on"""
+    listSelectedElement(browser.fileBrowserEntries).__fmap__(.[1])
+
+
+# Events:
+
+type _Action = EventM[T.Any, FileBrowser[T.Any], Unit]
+
+
+def _at_cursor(func: (FileInfo, FileBrowser[T.Any]) -> FileBrowser[T.Any]) -> _Action =
+    modify(browser => maybe(browser, func$(?, browser), fileBrowserCursor(browser)))
+
+
+def _selecting(
+    change: (frozenset[str], str) -> frozenset[str], info: FileInfo, browser: FileBrowser[T.Any]
+) -> FileBrowser[T.Any] =
+    browser._replace(
+        fileBrowserSelectedFiles=change(browser.fileBrowserSelectedFiles, info.fileInfoFilename)
+    ) if browser.fileBrowserSelectable(info) else browser
+
+
+def _added(names: frozenset[str], name: str) -> frozenset[str] = names | {name}
+
+
+def _toggled(names: frozenset[str], name: str) -> frozenset[str] = names ^ {name}
+
+
+@do
+async def _select_or_enter() -> _Action:
+    browser: FileBrowser[T.Any] = await get
+    match fileBrowserCursor(browser):
+        case Just(info) if not browser.fileBrowserSelectable(info) and selectDirectories(info):
+            return put(await liftIO(setWorkingDirectory(info.fileInfoFilePath, browser)))
+        case Just(info):
+            return put(_selecting(_added, info, browser))
+        case Nothing():
+            return pure(())
+
+
+#: maybeSelectCurrentEntry :: EventM n (FileBrowser n) () -- or goes into it, if it's a directory that can't be selected
+maybeSelectCurrentEntry: _Action = _select_or_enter()
+
+#: actionFileBrowserBeginSearch, actionFileBrowserSelectEnter, … :: EventM n (FileBrowser n) ()
+actionFileBrowserBeginSearch: _Action = modify(updateFileBrowserSearch$(const(Just(""))))
+actionFileBrowserSelectEnter = maybeSelectCurrentEntry
+actionFileBrowserSelectCurrent = _at_cursor(_selecting$(_added))
+actionFileBrowserToggleCurrent = _at_cursor(_selecting$(_toggled))
+actionFileBrowserListPageUp: _Action = zoom(_entries, listMovePageUp)
+actionFileBrowserListPageDown: _Action = zoom(_entries, listMovePageDown)
+actionFileBrowserListHalfPageUp: _Action = zoom(_entries, listMoveByPages(-0.5))
+actionFileBrowserListHalfPageDown: _Action = zoom(_entries, listMoveByPages(0.5))
+actionFileBrowserListTop: _Action = zoom(_entries, modify(listMoveTo$(0)))
+actionFileBrowserListBottom: _Action = zoom(_entries, modify(listMoveToEnd))
+actionFileBrowserListNext: _Action = zoom(_entries, modify(listMoveBy$(1)))
+actionFileBrowserListPrev: _Action = zoom(_entries, modify(listMoveBy$(-1)))
+
+
+@do
+async def handleFileBrowserEvent(event: Event) -> _Action:
+    """
+    handleFileBrowserEvent :: Ord n => Event -> EventM n (FileBrowser n) ()
+    -- enter, space, and /; g, G, j, k, and control with b, f, d, u, n, and p,
+    --  and a list's keys, to move; while it's searching, letters are what's
+    --  searched for, until enter or escape
+    """
+    browser: FileBrowser[T.Any] = await get
+    return (_searching if fileBrowserIsSearching(browser) else _not_searching)(event)
+
+
+def _search_with(func: Maybe[str] -> Maybe[str]) -> _Action = modify(updateFileBrowserSearch$(func))
+
+
+def _searching(event: Event) -> _Action =
+    match event:
+        case EvKey(KChar("c"), (MCtrl(),)) = _search_with(const(nothing))
+        case EvKey(KEsc(), ()) = _search_with(const(nothing))
+        case EvKey(KBS(), ()) = _search_with(.__fmap__(.[:-1]))
+        case EvKey(KEnter(), ()) = maybeSelectCurrentEntry.__bind__(const(_search_with(const(nothing))))
+        case EvKey(KChar(c), ()) = _search_with(.__fmap__((.+c)))
+        case _ = _moving(event)
+
+
+def _not_searching(event: Event) -> _Action =
+    match event:
+        case EvKey(KChar("/"), ()) = actionFileBrowserBeginSearch
+        case EvKey(KEnter(), ()) = actionFileBrowserSelectEnter
+        case EvKey(KChar(" "), ()) = actionFileBrowserToggleCurrent
+        case _ = _moving(event)
+
+
+def _moving(event: Event) -> _Action =
+    match event:
+        case EvKey(KChar("b"), (MCtrl(),)) = actionFileBrowserListPageUp
+        case EvKey(KChar("f"), (MCtrl(),)) = actionFileBrowserListPageDown
+        case EvKey(KChar("d"), (MCtrl(),)) = actionFileBrowserListHalfPageDown
+        case EvKey(KChar("u"), (MCtrl(),)) = actionFileBrowserListHalfPageUp
+        case EvKey(KChar("g"), ()) = actionFileBrowserListTop
+        case EvKey(KChar("G"), ()) = actionFileBrowserListBottom
+        case EvKey(KChar("j"), ()) = actionFileBrowserListNext
+        case EvKey(KChar("k"), ()) = actionFileBrowserListPrev
+        case EvKey(KChar("n"), (MCtrl(),)) = actionFileBrowserListNext
+        case EvKey(KChar("p"), (MCtrl(),)) = actionFileBrowserListPrev
+        case _ = zoom(_entries, handleListEvent(event))
+
+
+# Drawing:
+
+#: fileBrowserAttr, fileBrowserCurrentDirectoryAttr, fileBrowserSelectionInfoAttr, fileBrowserSelectedAttr :: AttrName
+fileBrowserAttr = attrName("fileBrowser")
+fileBrowserCurrentDirectoryAttr = fileBrowserAttr + attrName("currentDirectory")
+fileBrowserSelectionInfoAttr = fileBrowserAttr + attrName("selectionInfo")
+fileBrowserSelectedAttr = fileBrowserAttr + attrName("selected")
+
+#: fileBrowserDirectoryAttr, fileBrowserBlockDeviceAttr, … :: AttrName -- for each FileType
+fileBrowserDirectoryAttr = fileBrowserAttr + attrName("directory")
+fileBrowserBlockDeviceAttr = fileBrowserAttr + attrName("block")
+fileBrowserRegularFileAttr = fileBrowserAttr + attrName("regular")
+fileBrowserCharacterDeviceAttr = fileBrowserAttr + attrName("char")
+fileBrowserNamedPipeAttr = fileBrowserAttr + attrName("pipe")
+fileBrowserSymbolicLinkAttr = fileBrowserAttr + attrName("symlink")
+fileBrowserUnixSocketAttr = fileBrowserAttr + attrName("unixSocket")
+
+
+def _type_info(typ: FileType) -> (AttrName; str) =
+    match typ:
+        case RegularFile() = (fileBrowserRegularFileAttr, "file")
+        case BlockDevice() = (fileBrowserBlockDeviceAttr, "block device")
+        case CharacterDevice() = (fileBrowserCharacterDeviceAttr, "character device")
+        case NamedPipe() = (fileBrowserNamedPipeAttr, "pipe")
+        case Directory() = (fileBrowserDirectoryAttr, "directory")
+        case SymbolicLink() = (fileBrowserSymbolicLinkAttr, "symbolic link")
+        case UnixSocket() = (fileBrowserUnixSocketAttr, "socket")
+
+
+def prettyFileSize(size: int) -> str =
+    """prettyFileSize :: Int64 -> Text -- prettyFileSize(1536) == "1.5K" """
+    next((
+        f"{size / 2 ** power:.1f}{unit}"
+        for power, unit in [(40, "T"), (30, "G"), (20, "M"), (10, "K")]
+        if size >= 2**power
+    ), f"{size} bytes")
+
+
+def _summary(info: FileInfo) -> str =
+    match info.fileInfoFileStatus:
+        case Right(FileStatus(size, Just(typ))) = f"{info.fileInfoSanitizedFilename}: {_type_info(typ)[1]}" + (
+            f", {prettyFileSize(size)}" if typ == RegularFile() else ""
+        )
+        case _ = f"{info.fileInfoSanitizedFilename}: unknown"
+
+
+def renderFileBrowser[N](focused: bool, browser: FileBrowser[N]) -> Widget[N]:
+    """renderFileBrowser :: (Show n, Ord n) => Bool -> FileBrowser n -> Widget n"""
+    entries = browser.fileBrowserEntries
+    width = max((len(info.fileInfoFilename) for info in entries.listElements), default=0) + 1
+    directory = "".join(c if c.isprintable() else "?" for c in browser.fileBrowserWorkingDirectory)
+    searching = maybe([], text => [padRight(Max(), hBox([
+        txt("Search: "), showCursor(browser.fileBrowserName, Location(len(text), 0), txt(text))
+    ]))], browser.fileBrowserSearchString)
+    chosen = maybe(vLimit(1, fill(" ")), info => padRight(Max(), txt(_summary(info))), fileBrowserCursor(browser))
+    return withDefAttr(fileBrowserAttr, vBox([
+        withDefAttr(fileBrowserCurrentDirectoryAttr, padRight(Max(), str_(directory))),
+        renderList(_render_info$(focused, width, browser), focused, entries),
+        *searching,
+        withDefAttr(fileBrowserSelectionInfoAttr, chosen),
+    ]))
+
+
+def _render_info(
+    focused: bool, width: int, browser: FileBrowser[T.Any], at_cursor: bool, info: FileInfo
+) -> Widget[T.Any]:
+    selected = info.fileInfoFilename in browser.fileBrowserSelectedFiles
+    name = str_(info.fileInfoSanitizedFilename + ("/" if _is_directory(info) else "") + ("*" if selected else ""))
+    body = hLimit(width, padRight(Max(), putCursor(
+        browser.fileBrowserName, Location(0, 0), name
+    ) if focused and at_cursor else name))
+    row = padRight(Max(), maybe(body, typ => withDefAttr(_type_info(typ)[0], body), fileInfoFileType(info)))
+    return (
+        forceAttr(listSelectedFocusedAttr if focused else listSelectedAttr, row) if at_cursor
+        else forceAttr(fileBrowserSelectedAttr, row) if selected
+        else row
+    )
+
+
+__all__ = [
+    "FileType",
+    "FileStatus",
+    "FileInfo",
+    "FileBrowser",
+    "fileBrowserSelectableL",
+    "fileInfoFilenameL",
+    "fileInfoSanitizedFilenameL",
+    "fileInfoFilePathL",
+    "fileInfoFileStatusL",
+    "fileInfoLinkTargetTypeL",
+    "fileStatusSizeL",
+    "fileStatusFileTypeL",
+    "fileBrowserEntryFilterG",
+    "fileBrowserWorkingDirectoryG",
+    "fileBrowserEntriesG",
+    "fileBrowserLatestResultsG",
+    "fileBrowserSelectedFilesG",
+    "fileBrowserNameG",
+    "fileBrowserSearchStringG",
+    "fileBrowserExceptionG",
+    "fileBrowserSelectableG",
+    "newFileBrowser",
+    "fileInfoFileType",
+    "selectDirectories",
+    "selectNonDirectories",
+    "fileTypeMatch",
+    "fileExtensionMatch",
+    "getWorkingDirectory",
+    "setWorkingDirectory",
+    "entriesForDirectory",
+    "getFileInfo",
+    "setFileBrowserEntryFilter",
+    "updateFileBrowserSearch",
+    "fileBrowserIsSearching",
+    "fileBrowserSelection",
+    "fileBrowserCursor",
+    "maybeSelectCurrentEntry",
+    "actionFileBrowserBeginSearch",
+    "actionFileBrowserSelectEnter",
+    "actionFileBrowserSelectCurrent",
+    "actionFileBrowserToggleCurrent",
+    "actionFileBrowserListPageUp",
+    "actionFileBrowserListPageDown",
+    "actionFileBrowserListHalfPageUp",
+    "actionFileBrowserListHalfPageDown",
+    "actionFileBrowserListTop",
+    "actionFileBrowserListBottom",
+    "actionFileBrowserListNext",
+    "actionFileBrowserListPrev",
+    "handleFileBrowserEvent",
+    "fileBrowserAttr",
+    "fileBrowserCurrentDirectoryAttr",
+    "fileBrowserSelectionInfoAttr",
+    "fileBrowserSelectedAttr",
+    "fileBrowserDirectoryAttr",
+    "fileBrowserBlockDeviceAttr",
+    "fileBrowserRegularFileAttr",
+    "fileBrowserCharacterDeviceAttr",
+    "fileBrowserNamedPipeAttr",
+    "fileBrowserSymbolicLinkAttr",
+    "fileBrowserUnixSocketAttr",
+    "prettyFileSize",
+    "renderFileBrowser",
+    "RegularFile",
+    "BlockDevice",
+    "CharacterDevice",
+    "NamedPipe",
+    "Directory",
+    "SymbolicLink",
+    "UnixSocket",
+]

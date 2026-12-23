@@ -1,0 +1,62 @@
+"""
+Brick.BChan: channels for an application's own events, which can hold only so
+many: whoever writes to one that's full waits.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Control.Concurrent.STM.TBQueue import TBQueue, isFullTBQueue, newTBQueue, readTBQueue, writeTBQueue
+from prelude.Control.Monad.STM import STM, atomically, orElse
+
+
+data BChan[A](queue: TBQueue[A]):
+    """data BChan a"""
+
+    def __repr__(self) -> str = "<BChan>"
+
+
+def newBChan(size: int) -> IO[BChan[T.Any]] =
+    """newBChan :: Int -> IO (BChan a) -- that can hold this many"""
+    atomically(newTBQueue(size)).__fmap__(BChan)
+
+
+def writeBChan[A](chan: BChan[A], x: A) -> IO[Unit] =
+    """writeBChan :: BChan a -> a -> IO ()"""
+    atomically(writeTBQueue(chan.queue, x))
+
+
+@do
+async def _write_if_room(queue: TBQueue[T.Any], x: T.Any) -> STM[bool]:
+    if await isFullTBQueue(queue):
+        return pure(False)
+    await writeTBQueue(queue, x)
+    return pure(True)
+
+
+def writeBChanNonBlocking[A](chan: BChan[A], x: A) -> IO[bool] =
+    """writeBChanNonBlocking :: BChan a -> a -> IO Bool -- False if it's full"""
+    atomically(_write_if_room(chan.queue, x))
+
+
+def readBChan[A](chan: BChan[A]) -> IO[A] =
+    """readBChan :: BChan a -> IO a"""
+    atomically(readTBQueue(chan.queue))
+
+
+def readBChan2[A, B](first: BChan[A], second: BChan[B]) -> IO[Either[A, B]] =
+    """readBChan2 :: BChan a -> BChan b -> IO (Either a b) -- from whichever has something, the first if both do"""
+    atomically(orElse(readTBQueue(first.queue).__fmap__(Left), readTBQueue(second.queue).__fmap__(Right)))
+
+
+__all__ = [
+    "BChan",
+    "newBChan",
+    "writeBChan",
+    "writeBChanNonBlocking",
+    "readBChan",
+    "readBChan2",
+]

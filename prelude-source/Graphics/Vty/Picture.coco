@@ -1,0 +1,83 @@
+"""
+Graphics.Vty.Picture: what's on the whole screen: images, one behind another,
+in front of a background, and where the cursor is.
+"""
+
+import typing as T
+
+from prelude.Graphics.Vty.Attributes import Attr
+from prelude.Graphics.Vty.Image.Internal import Image
+
+
+union Cursor:
+    """
+    data Cursor = NoCursor
+        | PositionOnly Bool Int Int -- it's there, but can't be seen
+        | Cursor Int Int -- on a character of a line
+        | AbsoluteCursor Int Int -- in a column, even if characters before it are wide
+    """
+    data NoCursor()
+    data PositionOnly(absolute: bool, column: int, row: int)
+    data CursorAt(column: int, row: int)
+    data AbsoluteCursor(column: int, row: int)
+
+
+union Background:
+    """
+    data Background = Background {backgroundChar :: Char, backgroundAttr :: Attr} | ClearBackground
+    -- what's in the holes
+    """
+    data FilledBackground(backgroundChar: str, backgroundAttr: Attr)
+    data ClearBackground()
+
+
+data Picture(picCursor: Cursor, picLayers: T.Tuple[Image, ...], picBackground: Background):
+    """data Picture = Picture {picCursor :: Cursor, picLayers :: [Image], picBackground :: Background}"""
+
+
+#: emptyPicture :: Picture
+emptyPicture = Picture(NoCursor(), (), ClearBackground())
+
+
+def picForLayers(images: Image$[]) -> Picture =
+    """picForLayers :: [Image] -> Picture -- the first is in front"""
+    Picture(NoCursor(), tuple(images), ClearBackground())
+
+
+def picForImage(image: Image) -> Picture =
+    """picForImage :: Image -> Picture"""
+    picForLayers([image])
+
+
+def addToTop(pic: Picture, image: Image) -> Picture =
+    """addToTop :: Picture -> Image -> Picture"""
+    pic._replace(picLayers=(image, *pic.picLayers))
+
+
+def addToBottom(pic: Picture, image: Image) -> Picture =
+    """addToBottom :: Picture -> Image -> Picture"""
+    pic._replace(picLayers=(*pic.picLayers, image))
+
+
+def picImage(pic: Picture) -> Image =
+    """picImage :: Picture -> Image -- the one in front"""
+    pic.picLayers[0]
+
+
+__all__ = [
+    "Cursor",
+    "Background",
+    "Picture",
+    "emptyPicture",
+    "picForLayers",
+    "picForImage",
+    "addToTop",
+    "addToBottom",
+    "picImage",
+    "NoCursor",
+    "PositionOnly",
+    "CursorAt",
+    "AbsoluteCursor",
+    "FilledBackground",
+    "ClearBackground",
+]

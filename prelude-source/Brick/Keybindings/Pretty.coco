@@ -1,0 +1,147 @@
+"""
+Brick.Keybindings.Pretty: help about which keys do what, as a widget, as text,
+or as Markdown.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, maybe
+from prelude.Brick.AttrMap import attrName
+from prelude.Brick.Keybindings.KeyConfig import Binding, KeyConfig, allActiveBindings
+from prelude.Brick.Keybindings.KeyDispatcher import ByEvent, ByKey, KeyEventHandler
+from prelude.Brick.Keybindings.KeyEvents import keyEventName
+from prelude.Brick.Types.Internal import Widget
+from prelude.Brick.Widgets.Core import hBox, str_, txt, vBox, withDefAttr
+from prelude.Data.List import intersperse
+from prelude.Graphics.Vty.Input.Events import (
+    KBS, KChar, KFun, KIns, KPageDown, KPageUp, KPrtScr, Key, Modifier
+)
+
+#: keybindingHelpBaseAttr, eventNameAttr, eventDescriptionAttr, keybindingAttr :: AttrName
+keybindingHelpBaseAttr = attrName("keybindingHelp")
+eventNameAttr = keybindingHelpBaseAttr + attrName("eventName")
+eventDescriptionAttr = keybindingHelpBaseAttr + attrName("eventDescription")
+keybindingAttr = keybindingHelpBaseAttr + attrName("keybinding")
+
+
+union _Hunk:
+    """What's in a table: something as it is, or a comment about it."""
+    data _Verbatim(text: str)
+    data _Comment(text: str)
+
+
+type _Help = (_Hunk; str; T.List[_Hunk])
+
+
+def _help_for(config: KeyConfig[T.Any], handler: KeyEventHandler[T.Any]) -> _Help:
+    """The event's name, what it does, and its keys."""
+    description = handler.kehHandler.handlerDescription
+    match handler.kehEventTrigger:
+        case ByKey(key):
+            return _Comment("(non-customizable key)"), description, [_Verbatim(ppBinding(key))]
+        case ByEvent(event):
+            name = keyEventName(config.keyConfigEvents, event) |> maybe$(_Comment("(unnamed)"), _Verbatim)
+            keys: T.List[_Hunk] = [_Verbatim(ppBinding(key)) for key in allActiveBindings(config, event)]
+            return name, description, keys or [_Comment("(unbound)")]
+
+
+type _Sections[K] = (str; KeyEventHandler[K][])$[]
+
+
+def keybindingTextTable[K](config: KeyConfig[K], sections: _Sections[K]) -> str =
+    """keybindingTextTable :: Ord k => KeyConfig k -> [(Text, [KeyEventHandler k m])] -> Text"""
+    "Keybindings\n===========\n" + "".join(
+        f"\n{heading}\n{'=' * len(heading)}\n" + "".join(_text_row(_help_for(config, h)) for h in handlers)
+        for heading, handlers in sections
+    )
+
+
+def _text_row(help_: _Help) -> str =
+    f"{', '.join(key.text for key in keys):<15} {name.text:<30} {description}\n" where:
+        name, description, keys = help_
+
+
+def keybindingMarkdownTable[K](config: KeyConfig[K], sections: _Sections[K]) -> str =
+    """keybindingMarkdownTable :: Ord k => KeyConfig k -> [(Text, [KeyEventHandler k m])] -> Text"""
+    "# Keybindings\n" + "".join(
+        f"\n# {heading}\n| Keybinding | Event Name | Description |\n| ---------- | ---------- | ----------- |\n"
+        + "".join(_markdown_row(_help_for(config, h)) for h in handlers)
+        for heading, handlers in sections
+    )
+
+
+def _markdown_row(help_: _Help) -> str =
+    f"| {', '.join(map(_markdown, keys))} | {_markdown(name)} | {description} |\n" where:
+        name, description, keys = help_
+
+
+def _markdown(hunk: _Hunk) -> str =
+    match hunk:
+        case _Comment(text) = text
+        case _Verbatim(text) = f"`{text}`"
+
+
+def keybindingHelpWidget[K](config: KeyConfig[K], handlers: KeyEventHandler[K]$[]) -> Widget[T.Any] =
+    """keybindingHelpWidget :: Ord k => KeyConfig k -> [KeyEventHandler k m] -> Widget n"""
+    withDefAttr(keybindingHelpBaseAttr, vBox(intersperse(str_(" "), [
+        _help_widget(_help_for(config, handler)) for handler in handlers
+    ])))
+
+
+def _help_widget(help_: _Help) -> Widget[T.Any] =
+    vBox([
+        withDefAttr(eventDescriptionAttr, txt(description)),
+        hBox([
+            withDefAttr(eventNameAttr, txt(name.text)),
+            txt(" = "),
+            withDefAttr(keybindingAttr, txt(", ".join(key.text for key in keys))),
+        ]),
+    ]) where:
+        name, description, keys = help_
+
+
+def ppBinding(key: Binding) -> str =
+    """ppBinding :: Binding -> Text -- as parseBinding reads it"""
+    "-".join([ppModifier(modifier) for modifier in sorted(key.kbMods)] + [ppKey(key.kbKey)])
+
+
+def ppMaybeBinding(key: Maybe[Binding]) -> str =
+    """ppMaybeBinding :: Maybe Binding -> Text"""
+    match key:
+        case Just(bound) = ppBinding(bound)
+        case Nothing() = "(no binding)"
+
+
+def ppKey(key: Key) -> str =
+    """ppKey :: Key -> Text"""
+    match key:
+        case KChar("\t") = "Tab"
+        case KChar(" ") = "Space"
+        case KChar(c) = c
+        case KFun(n) = f"F{n}"
+        case KBS() = "Backspace"
+        case KPageUp() = "PgUp"
+        case KPageDown() = "PgDown"
+        case KPrtScr() = "PrintScreen"
+        case KIns() = "Insert"
+        case _ = type(key).__name__[1:]
+
+
+def ppModifier(modifier: Modifier) -> str =
+    """ppModifier :: Modifier -> Text"""
+    type(modifier).__name__[1]
+
+
+__all__ = [
+    "keybindingHelpBaseAttr",
+    "eventNameAttr",
+    "eventDescriptionAttr",
+    "keybindingAttr",
+    "keybindingTextTable",
+    "keybindingMarkdownTable",
+    "keybindingHelpWidget",
+    "ppBinding",
+    "ppMaybeBinding",
+    "ppKey",
+    "ppModifier",
+]

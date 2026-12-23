@@ -1,0 +1,374 @@
+"""
+Data.Ini.Config.Bidir: INI files that are read and written from the same
+description, which says where each field goes in a value of your own.
+
+    config = ini(Config("localhost", 8080, nothing), [
+        section("NETWORK", [
+            _host <.=> field("host", string),
+            _port <.=> optional(field("port", number(int))),
+        ]),
+        section("LOCAL", [_user <.=?> field("user", text)]),
+    ])
+    parseIni(contents, config).__fmap__(getIniValue)
+
+Updating one that was read changes only the lines that have to change, and
+keeps its comments.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import field as lens_field
+from prelude.Control.Lens.Setter import \set
+from prelude.Control.Lens.Type import Lens
+from prelude.Data.Ini.Config import flag as _parse_flag, listWithSeparator as _parse_list, readable as _parse_readable
+from prelude.Data.Ini.Config.Raw import (
+    BlankLine, CommentLine, IniSection, IniValue, NormalizedText, RawIni, normalize, parseRawIni, printRawIni
+)
+from prelude.Text.Show import show
+
+operator <.=>
+operator <.=?>
+
+
+# What a file has in it:
+
+
+data FieldValue[A](fvParse: str -> Either[str, A], fvEmit: A -> str):
+    """data FieldValue a = FieldValue {fvParse :: Text -> Either String a, fvEmit :: a -> Text}"""
+
+
+data FieldDescription[A](
+    fdName: NormalizedText,
+    fdValue: FieldValue[A],
+    fdComment: str[] = (),
+    fdDummy: Maybe[str] = nothing,
+    fdSkipIfMissing: bool = False,
+):
+    """data FieldDescription t -- see field"""
+
+
+data Field(fieldLens: Lens, description: FieldDescription[T.Any], isMaybe: bool):
+    """data Field s -- what's in a section: see <.=> and <.=?>"""
+
+
+data Section(name: NormalizedText, fields: T.List[Field], isOptional: bool):
+    """data Section s -- see section"""
+
+
+def field[A](name: str, value: FieldValue[A]) -> FieldDescription[A] =
+    """field :: Text -> FieldValue a -> FieldDescription a"""
+    FieldDescription(normalize(name + " "), value)
+
+
+def (part: Lens) <.=> (description: FieldDescription[T.Any]) -> Field =
+    """
+    (.=) :: Eq t => Lens' s t -> FieldDescription t -> SectionSpec s ()
+    -- the field is this part of the value; use |> before optional or comment, or
+    --  call them, since every operator like this has the same precedence
+    """
+    Field(part, description, False)
+
+
+def (part: Lens) <.=?> (description: FieldDescription[T.Any]) -> Field =
+    """
+    (.=?) :: Eq t => Lens' s (Maybe t) -> FieldDescription t -> SectionSpec s ()
+    -- the same, for a Maybe, which is Nothing if there's no such field
+    """
+    Field(part, description, True)
+
+
+def section(name: str, fields: Field$[]) -> Section =
+    """section :: Text -> SectionSpec s () -> IniSpec s () -- which can be left out if all of its fields can"""
+    Section(normalize(name), entries, all(f.isMaybe or f.description.fdSkipIfMissing for f in entries)) where:
+        entries = list(fields)
+
+
+def allOptional(part: Section) -> Section =
+    """allOptional :: (SectionSpec s () -> IniSpec s ()) -> SectionSpec s () -> IniSpec s ()"""
+    Section(part.name, [f._replace(description=optional(f.description)) for f in part.fields], True)
+
+
+def comment[A](lines: str$[], description: FieldDescription[A]) -> FieldDescription[A] =
+    """comment :: [Text] -> FieldDescription t -> FieldDescription t -- to be written before it"""
+    description._replace(fdComment=tuple(lines))
+
+
+def placeholderValue[A](value: str, description: FieldDescription[A]) -> FieldDescription[A] =
+    """placeholderValue :: Text -> FieldDescription t -> FieldDescription t -- to be written if it hasn't been read"""
+    description._replace(fdDummy=Just(value))
+
+
+def optional[A](description: FieldDescription[A]) -> FieldDescription[A] =
+    """optional :: FieldDescription t -> FieldDescription t -- keeps what the value had if there's no such field"""
+    description._replace(fdSkipIfMissing=True)
+
+
+#: text, string :: FieldValue Text
+text: FieldValue[str] = FieldValue(Right, ident)
+string: FieldValue[str] = text
+
+#: bool :: FieldValue Bool
+bool_: FieldValue[bool] = FieldValue(_parse_flag, x => "true" if x else "false")
+
+
+def flag(name: str) -> FieldDescription[bool] =
+    """flag :: Text -> FieldDescription Bool"""
+    field(name, bool_)
+
+
+def readable(typ: T.Any) -> FieldValue[T.Any] =
+    """readable :: (Show a, Read a, Typeable a) => FieldValue a -- of this type"""
+    FieldValue(_parse_readable(typ), show)
+
+
+#: number :: (Show a, Read a, Num a, Typeable a) => FieldValue a -- number(int)
+number = readable
+
+
+def listWithSeparator[A](separator: str, item: FieldValue[A]) -> FieldValue[T.List[A]] =
+    """listWithSeparator :: IsList l => Text -> FieldValue (Item l) -> FieldValue l"""
+    FieldValue(_parse_list$(separator, item.fvParse), xs => separator.join(map(item.fvEmit, xs)))
+
+
+def pairWithSeparator[A, B](left: FieldValue[A], separator: str, right: FieldValue[B]) -> FieldValue[(A; B)] =
+    """pairWithSeparator :: FieldValue l -> Text -> FieldValue r -> FieldValue (l, r)"""
+    FieldValue(
+        whole => left.fvParse(whole.partition(separator)[0].strip()).__bind__(
+            x => right.fvParse(whole.partition(separator)[2].strip()).__fmap__(y => (x, y))
+        ),
+        pair => left.fvEmit(pair[0]) + separator + right.fvEmit(pair[1]),
+    )
+
+
+# Files:
+
+
+union UpdateCommentPolicy:
+    """
+    data UpdateCommentPolicy = CommentPolicyNone | CommentPolicyAddFieldComment
+        | CommentPolicyAddDefaultComment (Seq Text)
+    -- which comment new fields get
+    """
+    data CommentPolicyNone()
+    data CommentPolicyAddFieldComment()
+    data CommentPolicyAddDefaultComment(lines: str[])
+
+
+data UpdatePolicy(
+    updateAddOptionalFields: bool = False,
+    updateIgnoreExtraneousFields: bool = True,
+    updateGeneratedCommentPolicy: UpdateCommentPolicy = CommentPolicyNone(),
+):
+    """
+    data UpdatePolicy = UpdatePolicy {updateAddOptionalFields, updateIgnoreExtraneousFields :: Bool,
+        updateGeneratedCommentPolicy :: UpdateCommentPolicy}
+    -- are optional fields that the file doesn't have added, and are fields that aren't known kept?
+    """
+
+
+#: defaultUpdatePolicy :: UpdatePolicy
+defaultUpdatePolicy = UpdatePolicy()
+
+
+data Ini[S](
+    spec: T.List[Section], current: S, default: S, last: Maybe[RawIni], policy: UpdatePolicy
+):
+    """data Ini s -- a value, its description, and the file that it was read from"""
+
+
+def ini[S](default: S, spec: Section$[]) -> Ini[S] =
+    """ini :: s -> IniSpec s () -> Ini s"""
+    Ini(list(spec), default, default, nothing, defaultUpdatePolicy)
+
+
+def getIniValue[S](file: Ini[S]) -> S =
+    """getIniValue :: Ini s -> s"""
+    file.current
+
+
+#: iniValueL :: Lens' (Ini s) s
+iniValueL = lens_field("current")
+
+
+def setIniUpdatePolicy[S](policy: UpdatePolicy, file: Ini[S]) -> Ini[S] =
+    """setIniUpdatePolicy :: UpdatePolicy -> Ini s -> Ini s"""
+    file._replace(policy=policy)
+
+
+def getRawIni(file: Ini[T.Any]) -> RawIni =
+    """getRawIni :: Ini s -> RawIni"""
+    match file.last:
+        case Just(raw) = raw
+        case Nothing() = RawIni([
+            (part.name, IniSection(part.name.actualText, [_written(f, file.current) for f in part.fields]))
+            for part in file.spec
+        ])
+
+
+def _written(f: Field, value: T.Any) -> (NormalizedText; IniValue):
+    description = f.description
+    emitted = _emitted(f, value)
+    shown = match (description.fdDummy, emitted):
+        case (Just(dummy), _) = " " + dummy
+        case (_, Just(x)) = " " + x
+        case _ = " "
+    return description.fdName, IniValue(
+        0, description.fdName.actualText, shown, _comments(description.fdComment), f.isMaybe
+    )
+
+
+def _emitted(f: Field, value: T.Any) -> Maybe[str]:
+    found = view(f.fieldLens, value)
+    return found.__fmap__(f.description.fdValue.fvEmit) if f.isMaybe else Just(f.description.fdValue.fvEmit(found))
+
+
+def _comments(lines: str[]) -> T.List[BlankLine] = [CommentLine("#", " " + line) for line in lines]
+
+
+def serializeIni(file: Ini[T.Any]) -> str =
+    """serializeIni :: Ini s -> Text -- if it was read, just as it was, apart from what was updated"""
+    printRawIni(getRawIni(file))
+
+
+def parseIni[S](contents: str, file: Ini[S]) -> Either[str, Ini[S]] =
+    """parseIni :: Text -> Ini s -> Either String (Ini s)"""
+    parseRawIni(contents).__bind__(raw => reduce(
+        (so_far, part) => so_far.__bind__(_parse_section$(part, raw)), file.spec, Right(file.current)
+    ).__fmap__(value => file._replace(current=value, last=Just(raw))))
+
+
+def _parse_section(part: Section, raw: RawIni, value: T.Any) -> Either[str, T.Any] =
+    match dict(reversed(raw.fromRawIni)).get(part.name, None):
+        case None = Right(value) if part.isOptional else Left(
+            f"Unable to find section {show(part.name.normalizedText)}"
+        )
+        case found = reduce(
+            (so_far, f) => so_far.__bind__(_parse_field$(f, dict(reversed(found.isVals)))), part.fields, Right(value)
+        )
+
+
+def _parse_field(f: Field, values: T.Dict[NormalizedText, IniValue], value: T.Any) -> Either[str, T.Any]:
+    name, reader = f.description.fdName, f.description.fdValue
+    if name in values:
+        return reader.fvParse(values[name].vValue.strip()).__fmap__(
+            x => set(f.fieldLens, Just(x) if f.isMaybe else x, value)
+        )
+    return Right(set(f.fieldLens, nothing, value)) if f.isMaybe else Right(value) if (
+        f.description.fdSkipIfMissing
+    ) else Left(f"Unable to find field {show(name.normalizedText)}")
+
+
+# Updating:
+
+
+def updateIni[S](value: S, file: Ini[S]) -> Ini[S]:
+    """
+    updateIni :: s -> Ini s -> Ini s
+    -- a field that's still the same is left as it was written, and one that
+    --  the file doesn't have is added if it isn't the default (what config-ini
+    --  loses, the comments before a field that has changed, is kept)
+    """
+    parts = {part.name: part for part in file.spec}
+    raw = getRawIni(file).fromRawIni
+    names = {name for name, _ in raw}
+    unknown = [name.actualText for name in names if name not in parts]
+    if unknown:
+        raise ValueError(f"Unexpected top-level section: {unknown[0]!r}")
+    added = [
+        (part.name, IniSection(part.name.actualText, new))
+        for part in file.spec
+        if part.name not in names
+        for new in [_new_fields(part, value, file)]
+        if new
+    ]
+    return file._replace(current=value, last=Just(RawIni([
+        (name, found._replace(isVals=_updated(parts[name], found, value, file.policy))) for name, found in raw
+    ] + added)))
+
+
+def _new_fields(part: Section, value: T.Any, file: Ini[T.Any]) -> T.List[(NormalizedText; IniValue)] = [
+    _new_value(f, x, file.policy)
+    for f in part.fields
+    for x in _emitted(f, value) |> maybe$([], x => [x])
+    if f.isMaybe or file.policy.updateAddOptionalFields or (
+        view(f.fieldLens, value) != view(f.fieldLens, file.default)
+    )
+]
+
+
+def _new_value(f: Field, emitted: str, policy: UpdatePolicy) -> (NormalizedText; IniValue):
+    lines = match policy.updateGeneratedCommentPolicy:
+        case CommentPolicyNone() = ()
+        case CommentPolicyAddFieldComment() = f.description.fdComment
+        case CommentPolicyAddDefaultComment(default) = default
+    name = f.description.fdName
+    return name, IniValue(0, name.actualText, " " + emitted, _comments(lines), False, "=")
+
+
+def _updated(
+    part: Section, found: IniSection, value: T.Any, policy: UpdatePolicy
+) -> T.List[(NormalizedText; IniValue)]:
+    fields = {f.description.fdName: f for f in part.fields}
+
+    def kept(name: NormalizedText, old: IniValue) -> T.List[(NormalizedText; IniValue)]:
+        if name not in fields:
+            if policy.updateIgnoreExtraneousFields:
+                return [(name, old)]
+            raise ValueError(f"Unexpected field: {name.actualText!r}")
+        f = fields[name]
+        now = view(f.fieldLens, value)
+        parsed = f.description.fdValue.fvParse(old.vValue.strip())
+        if (parsed.__fmap__(Just) if f.isMaybe else parsed) == Right(now):
+            return [(name, old)]
+        return _emitted(f, value) |> maybe$([], x => [(name, old._replace(vValue=" " + x))])
+
+    present = {name for name, _ in found.isVals}
+    return [entry for name, old in found.isVals for entry in kept(name, old)] + [
+        _new_value(f, x, policy)
+        for name, f in fields.items()
+        if name not in present and (
+            policy.updateAddOptionalFields or (f.isMaybe and not f.description.fdSkipIfMissing)
+        )
+        for x in _emitted(f, value) |> maybe$([], x => [x])
+    ]
+
+
+__all__ = [
+    "FieldValue",
+    "FieldDescription",
+    "Field",
+    "Section",
+    "field",
+    "section",
+    "allOptional",
+    "comment",
+    "placeholderValue",
+    "optional",
+    "text",
+    "string",
+    "bool_",
+    "flag",
+    "readable",
+    "number",
+    "listWithSeparator",
+    "pairWithSeparator",
+    "UpdateCommentPolicy",
+    "UpdatePolicy",
+    "defaultUpdatePolicy",
+    "Ini",
+    "ini",
+    "getIniValue",
+    "iniValueL",
+    "setIniUpdatePolicy",
+    "getRawIni",
+    "serializeIni",
+    "parseIni",
+    "updateIni",
+    (<.=>).__name__,
+    (<.=?>).__name__,
+    "CommentPolicyNone",
+    "CommentPolicyAddFieldComment",
+    "CommentPolicyAddDefaultComment",
+]

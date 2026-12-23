@@ -1,0 +1,81 @@
+"""
+Graphics.Text.Width: how many columns of a terminal text takes.
+"""
+
+import unicodedata as _unicodedata
+
+# (what terminals draw as wide, which is a little more than Unicode says is)
+_wide = (
+    (0x1100, 0x115F),
+    (0x2329, 0x232A),
+    (0x2E80, 0x303E),
+    (0x3040, 0xA4CF),
+    (0xAC00, 0xD7A3),
+    (0xF900, 0xFAFF),
+    (0xFE10, 0xFE19),
+    (0xFE30, 0xFE6F),
+    (0xFF00, 0xFF60),
+    (0xFFE0, 0xFFE6),
+    (0x20000, 0x2FFFD),
+    (0x30000, 0x3FFFD),
+)
+
+
+@memoize(None)
+case def _width:
+    type(c: str) -> int
+    case("\0") = 0
+    case(c if ord(c) < 32 or 0x7F <= ord(c) < 0xA0) = -1
+    case("\xad") = 1
+    case(c if (
+        _unicodedata.category(c) in ("Mn", "Me", "Cf") or 0x1160 <= ord(c) <= 0x11FF or c == "\u200b"
+    )) = 0
+    case(c) = 2 if any(
+        first <= ord(c) <= last for first, last in _wide
+    ) or _unicodedata.east_asian_width(c) in ("W", "F") else 1
+
+
+def wcwidth(c: str) -> int =
+    """
+    wcwidth :: Char -> Int
+    -- 0 for a character that combines with the one before, 2 for a wide one
+    --  (such as an emoji), and -1 for a control character
+    """
+    _width(c)
+
+
+def wcswidth(s: str) -> int =
+    """wcswidth :: String -> Int"""
+    len(s) if s.isascii() and s.isprintable() else sum(map(_width, s))
+
+
+#: wctwidth, wctlwidth :: Text -> Int
+wctwidth = wcswidth
+wctlwidth = wcswidth
+
+
+def safeWcwidth(c: str) -> int =
+    """safeWcwidth :: Char -> Int -- control characters are 0"""
+    max(0, _width(c))
+
+
+def safeWcswidth(s: str) -> int =
+    """safeWcswidth :: String -> Int"""
+    len(s) if s.isascii() and s.isprintable() else sum(map(safeWcwidth, s))
+
+
+#: safeWctwidth, safeWctlwidth :: Text -> Int
+safeWctwidth = safeWcswidth
+safeWctlwidth = safeWcswidth
+
+
+__all__ = [
+    "wcwidth",
+    "wcswidth",
+    "wctwidth",
+    "wctlwidth",
+    "safeWcwidth",
+    "safeWcswidth",
+    "safeWctwidth",
+    "safeWctlwidth",
+]

@@ -1,0 +1,41 @@
+"""
+Brick.Util: short names for making Attrs.
+"""
+
+from prelude.Brick.Types.Internal import clOffset  # NOQA (re-exported)
+from prelude.Graphics.Vty.Attributes import Attr, Style, defAttr, withBackColor, withForeColor, withStyle
+from prelude.Graphics.Vty.Attributes.Color import Color
+
+
+def clamp[A](low: A, high: A, x: A) -> A =
+    """clamp :: Ord a => a -> a -> a -> a"""
+    max(low, min(x, high))  # type: ignore
+
+
+def on(foreground: Color, background: Color) -> Attr =
+    """on :: Color -> Color -> Attr -- white `on` blue"""
+    defAttr `withForeColor` foreground `withBackColor` background
+
+
+def fg(color: Color) -> Attr =
+    """fg :: Color -> Attr"""
+    defAttr `withForeColor` color
+
+
+def bg(color: Color) -> Attr =
+    """bg :: Color -> Attr"""
+    defAttr `withBackColor` color
+
+
+def \style(s: Style) -> Attr =
+    """style :: Style -> Attr"""
+    defAttr `withStyle` s
+
+
+__all__ = [
+    "clamp",
+    "on",
+    "fg",
+    "bg",
+    "style",
+]

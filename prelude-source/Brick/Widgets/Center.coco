@@ -1,0 +1,113 @@
+"""
+Brick.Widgets.Center: widgets in the middle of all the room there is.
+"""
+
+from prelude.Brick.Types.Common import Location
+from prelude.Brick.Types.Internal import Context, Greedy, RenderM, RenderState, Result, Widget, addResultOffset
+from prelude.Brick.Widgets.Core import Pad, drawnAs, padLeft, padTop, translateLayer
+from prelude.Graphics.Vty.Image import charFill, horizCat, imageHeight, imageWidth, vertCat
+
+
+def hCenter[N](p: Widget[N]) -> Widget[N] =
+    """hCenter :: Widget n -> Widget n"""
+    hCenterWith(" ", p)
+
+
+def hCenterWith[N](c: str, p: Widget[N]) -> Widget[N]:
+    """hCenterWith :: Maybe Char -> Widget n -> Widget n -- with this on both sides"""
+
+    def draw(context: Context[N], state: RenderState[N]) -> (Result[N]; RenderState[N]):
+        result, after = p.render.run(context, state)
+        width, height = imageWidth(result.image), imageHeight(result.image)
+        left = max(0, (context.availWidth - width) // 2)
+        right = max(0, context.availWidth - width - left)
+        return addResultOffset(Location(left, 0), result._replace(image=horizCat([
+            charFill(context.attr, c, left, height), result.image, charFill(context.attr, c, right, height)
+        ]))), after
+
+    return Widget(Greedy(), p.vSize, RenderM(draw))
+
+
+def vCenter[N](p: Widget[N]) -> Widget[N] =
+    """vCenter :: Widget n -> Widget n"""
+    vCenterWith(" ", p)
+
+
+def vCenterWith[N](c: str, p: Widget[N]) -> Widget[N]:
+    """vCenterWith :: Maybe Char -> Widget n -> Widget n"""
+
+    def draw(context: Context[N], state: RenderState[N]) -> (Result[N]; RenderState[N]):
+        result, after = p.render.run(context, state)
+        width, height = imageWidth(result.image), imageHeight(result.image)
+        top = max(0, (context.availHeight - height) // 2)
+        bottom = max(0, context.availHeight - height - top)
+        return addResultOffset(Location(0, top), result._replace(image=vertCat([
+            charFill(context.attr, c, width, top), result.image, charFill(context.attr, c, width, bottom)
+        ]))), after
+
+    return Widget(p.hSize, Greedy(), RenderM(draw))
+
+
+def center[N](p: Widget[N]) -> Widget[N] =
+    """center :: Widget n -> Widget n"""
+    centerWith(" ", p)
+
+
+def centerWith[N](c: str, p: Widget[N]) -> Widget[N] =
+    """centerWith :: Maybe Char -> Widget n -> Widget n"""
+    vCenterWith(c, hCenterWith(c, p))
+
+
+def hCenterLayer[N](p: Widget[N]) -> Widget[N]:
+    """hCenterLayer :: Widget n -> Widget n -- what's in the layers below can be seen on both sides"""
+
+    def draw(context: Context[N], state: RenderState[N]) -> (Result[N]; RenderState[N]):
+        result, after = p.render.run(context, state)
+        left = max(0, (context.availWidth - imageWidth(result.image)) // 2)
+        return translateLayer(Location(left, 0), drawnAs(result)).render.run(context, after)
+
+    return Widget(Greedy(), p.vSize, RenderM(draw))
+
+
+def vCenterLayer[N](p: Widget[N]) -> Widget[N]:
+    """vCenterLayer :: Widget n -> Widget n"""
+
+    def draw(context: Context[N], state: RenderState[N]) -> (Result[N]; RenderState[N]):
+        result, after = p.render.run(context, state)
+        top = max(0, (context.availHeight - imageHeight(result.image)) // 2)
+        return translateLayer(Location(0, top), drawnAs(result)).render.run(context, after)
+
+    return Widget(p.hSize, Greedy(), RenderM(draw))
+
+
+def centerLayer[N](p: Widget[N]) -> Widget[N] =
+    """centerLayer :: Widget n -> Widget n"""
+    vCenterLayer(hCenterLayer(p))
+
+
+def centerAbout[N](at: Location, p: Widget[N]) -> Widget[N]:
+    """centerAbout :: Location -> Widget n -> Widget n -- so that this place in it is in the middle"""
+
+    def draw(context: Context[N], state: RenderState[N]) -> (Result[N]; RenderState[N]):
+        left, top = context.availWidth // 2 - at.column, context.availHeight // 2 - at.row
+        result, after = padLeft(Pad(left), padTop(Pad(top), p)).render.run(context, state)
+        width, height = imageWidth(result.image), imageHeight(result.image)
+        below = charFill(context.attr, " ", width, max(0, context.availHeight - height))
+        beside = charFill(context.attr, " ", max(0, context.availWidth - width), context.availHeight)
+        return result._replace(image=horizCat([vertCat([result.image, below]), beside])), after
+
+    return Widget(Greedy(), Greedy(), RenderM(draw))
+
+
+__all__ = [
+    "hCenter",
+    "hCenterWith",
+    "vCenter",
+    "vCenterWith",
+    "center",
+    "centerWith",
+    "hCenterLayer",
+    "vCenterLayer",
+    "centerLayer",
+    "centerAbout",
+]

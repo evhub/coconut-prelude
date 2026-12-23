@@ -1,0 +1,139 @@
+"""
+Graphics.Vty.Platform.Unix.Input.Terminfo: what a terminal sends for each
+key: what terminfo says, and what most send in any case.
+"""
+
+import typing as T
+
+from prelude.base.types import Just
+from prelude.Graphics.Vty.Input.Events import (
+    ClassifyMap, EvKey, Key, KBS, KBackTab, KBegin, KCenter, KChar, KDel, KDown, KDownLeft, KDownRight, KEnd, KEnter,
+    KEsc, KFun, KHome, KIns, KLeft, KPageDown, KPageUp, KPause, KRight, KUp, KUpLeft, KUpRight, MCtrl, MMeta, MShift,
+    Modifier,
+)
+from prelude.System.Console.Terminfo.Base import Terminal, getCapability, tiGetOutput1
+
+type _Modifiers = T.Tuple[Modifier, ...]
+
+
+def _key(sent: str, key: Key, *modifiers: Modifier) -> (bytes; EvKey) = (sent.encode("latin-1"), EvKey(key, modifiers))
+
+
+#: keysFromCapsTable :: ClassifyMap -- the names that terminfo has for keys
+keysFromCapsTable: (str; EvKey)[] = [
+    *((name, EvKey(key, ())) for name, key in (
+        ("ka1", KUpLeft()),
+        ("ka3", KUpRight()),
+        ("kb2", KCenter()),
+        ("kbs", KBS()),
+        ("kbeg", KBegin()),
+        ("kcbt", KBackTab()),
+        ("kc1", KDownLeft()),
+        ("kc3", KDownRight()),
+        ("kdch1", KDel()),
+        ("kcud1", KDown()),
+        ("kend", KEnd()),
+        ("kent", KEnter()),
+        ("khome", KHome()),
+        ("kich1", KIns()),
+        ("kcub1", KLeft()),
+        ("knp", KPageDown()),
+        ("kpp", KPageUp()),
+        ("kcuf1", KRight()),
+        ("kcuu1", KUp()),
+    )),
+    *((name, EvKey(key, (MShift(),))) for name, key in (
+        ("kDC", KDel()),
+        ("kEND", KEnd()),
+        ("kHOM", KHome()),
+        ("kIC", KIns()),
+        ("kLFT", KLeft()),
+        ("kRIT", KRight()),
+    )),
+    *((f"kf{n}", EvKey(KFun(n), ())) for n in range(64)),
+]
+
+
+def capsClassifyMap(terminal: Terminal, table: (str; EvKey)[]) -> ClassifyMap =
+    """capsClassifyMap :: Terminal -> [(String, Event)] -> ClassifyMap"""
+    [
+        (sent.x.encode("latin-1"), event)
+        for name, event in table
+        for sent in [getCapability(terminal, tiGetOutput1(name))]
+        if sent `isinstance` Just and sent.x
+    ]
+
+
+#: visibleChars :: ClassifyMap
+visibleChars: ClassifyMap = [_key(chr(n), KChar(chr(n))) for n in range(0x20, 0x7F)]
+
+# (without control-I and control-H, which are the tab and backspace keys)
+_control = [
+    (chr(n), KChar(c)) for n, c in enumerate("@abcdefghijklmnopqrstuvwxyz[\\]^_") if c not in "ih"
+]
+
+_ctrl_chars: ClassifyMap = [_key(sent, key, MCtrl()) for sent, key in _control]
+_ctrl_meta_chars: ClassifyMap = [_key("\x1b" + sent, key, MMeta(), MCtrl()) for sent, key in _control]
+
+#: specialSupportKeys :: ClassifyMap
+specialSupportKeys: ClassifyMap = [
+    _key("\x1b\x1b[5~", KPageUp(), MMeta()),
+    _key("\x1b\x1b[6~", KPageDown(), MMeta()),
+    _key("\x1b", KEsc()),
+    _key("\x1b\x1b", KEsc(), MMeta()),
+    _key("\x7f", KBS()),
+    _key("\x1b\x7f", KBS(), MMeta()),
+    _key("\b", KBS()),
+    _key("\x1b\n", KEnter(), MMeta()),
+    _key("\n", KEnter()),
+    _key("\t", KChar("\t")),
+]
+
+#: universalTable :: ClassifyMap
+universalTable: ClassifyMap = [*visibleChars, *_ctrl_chars, *_ctrl_meta_chars, *specialSupportKeys]
+
+_arrows: (str; Key)[] = (
+    ("A", KUp()), ("B", KDown()), ("C", KRight()), ("D", KLeft()), ("H", KHome()), ("F", KEnd())
+)
+
+_numbered: (int; Key)[] = (
+    (2, KIns()), (3, KDel()), (5, KPageUp()), (6, KPageDown()), (1, KHome()), (4, KEnd())
+)
+
+_with_modifiers: (_Modifiers; int)[] = (
+    ((MShift(),), 2), ((MCtrl(),), 5), ((MMeta(),), 3), ((MShift(), MCtrl()), 6), ((MShift(), MMeta()), 4)
+)
+
+#: classifyTable :: [ClassifyMap] -- what nearly every terminal sends
+_ansi: ClassifyMap = [
+    *(_key("\x1b[" + c, key) for c, key in (*_arrows, ("G", KCenter()), ("P", KPause()), ("E", KBegin()))),
+    *(
+        _key(f"\x1b[{prefix}{code}{c}", key, *modifiers)
+        for prefix in ("1;", "")
+        for modifiers, code in _with_modifiers
+        for c, key in _arrows
+    ),
+    *(_key(f"\x1b[{n}~", key) for n, key in _numbered),
+    *(_key(f"\x1b[{n};5~", key, MCtrl()) for n, key in _numbered),
+    *(
+        _key(f"\x1b[{n}~", KFun(first + n - codes[0]), MShift())
+        for first, codes in ((1, (25, 26)), (3, (28, 29)), (5, (31, 32, 33, 34)))
+        for n in codes
+    ),
+    *(_key("\x1b" + c, KChar(c), MMeta()) for c in ["\t", *map(chr, range(0x20, 0x7F))] if c != "["),
+]
+
+
+def classifyMapForTerm(name: str, terminal: Terminal) -> ClassifyMap =
+    """classifyMapForTerm :: String -> Terminal -> ClassifyMap"""
+    [*capsClassifyMap(terminal, keysFromCapsTable), *universalTable, *_ansi]
+
+
+__all__ = [
+    "keysFromCapsTable",
+    "capsClassifyMap",
+    "visibleChars",
+    "specialSupportKeys",
+    "universalTable",
+    "classifyMapForTerm",
+]

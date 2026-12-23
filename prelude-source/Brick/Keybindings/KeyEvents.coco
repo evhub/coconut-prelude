@@ -1,0 +1,47 @@
+"""
+Brick.Keybindings.KeyEvents: names for what keys can do.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+data KeyEvents[K](pairs: T.Tuple[(str; K), ...]):
+    """data KeyEvents k -- names, which files use, for an application's own events"""
+
+
+def keyEvents[K](pairs: (str; K)$[]) -> KeyEvents[K]:
+    """keyEvents :: Ord k => [(Text, k)] -> KeyEvents k -- each name and each event only once"""
+    entries = tuple(pairs)
+    names = {_plain(name) for name, _ in entries}
+    if len(names) < len(entries) or any(event in [e for _, e in entries[:n]] for n, (_, event) in enumerate(entries)):
+        raise ValueError("keyEvents: input list contains duplicates by name or by event value")
+    return KeyEvents(entries)
+
+
+def _plain(name: str) -> str = name.strip().lower()
+
+
+def keyEventsList[K](events: KeyEvents[K]) -> T.List[(str; K)] =
+    """keyEventsList :: KeyEvents k -> [(Text, k)]"""
+    list(events.pairs)
+
+
+def lookupKeyEvent[K](events: KeyEvents[K], name: str) -> Maybe[K] =
+    """lookupKeyEvent :: Ord k => KeyEvents k -> Text -> Maybe k -- whatever the name's case is"""
+    next((Just(event) for other, event in events.pairs if _plain(other) == _plain(name)), nothing)
+
+
+def keyEventName[K](events: KeyEvents[K], event: K) -> Maybe[str] =
+    """keyEventName :: Ord k => KeyEvents k -> k -> Maybe Text"""
+    next((Just(name) for name, other in events.pairs if other == event), nothing)
+
+
+__all__ = [
+    "KeyEvents",
+    "keyEvents",
+    "keyEventsList",
+    "lookupKeyEvent",
+    "keyEventName",
+]

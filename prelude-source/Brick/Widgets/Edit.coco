@@ -1,0 +1,139 @@
+"""
+Brick.Widgets.Edit: boxes to write text in, with Emacs' keys.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, Unit
+from prelude.Brick.AttrMap import attrName
+from prelude.Brick.Types.Common import Location
+from prelude.Brick.Types.EventM import EventM, modify
+from prelude.Brick.Types.Internal import Both, BrickEvent, MouseDown, VtyEvent, Widget
+from prelude.Brick.Widgets.Core import char, hBox, showCursor, textWidth, vLimit, viewport, visibleRegion, withAttr
+from prelude.Control.Lens.Lens import field
+from prelude.Data.Text.Zipper import (
+    TextZipper, breakLine, currentLine, cursorPosition, deleteChar, deletePrevChar, getLineLimit, getText, gotoBOF,
+    gotoBOL, gotoEOF, gotoEOL, insertChar, insertMany, killToBOL, killToEOL, moveCursorClosest, moveDown, moveLeft,
+    moveRight, moveUp, textZipper, transposeChars,
+)
+from prelude.Data.Text.Zipper.Generic.Words import deleteWord, moveWordLeft, moveWordRight
+from prelude.Graphics.Vty.Input.Events import (
+    EvKey, EvPaste, Event, KBS, KChar, KDel, KDown, KEnd, KEnter, KHome, KLeft, KRight, KUp, MCtrl, MMeta
+)
+
+
+data Editor[N](editContents: TextZipper, editorName: N):
+    """data Editor t n = Editor {editContents :: TextZipper t, editorName :: n} -- its text is a str here"""
+
+    def __getName__(self) -> N = self.editorName
+
+
+#: editContentsL :: Lens' (Editor t n) (TextZipper t)
+editContentsL = field("editContents")
+
+#: editAttr, editFocusedAttr :: AttrName
+editAttr = attrName("edit")
+editFocusedAttr = editAttr + attrName("focused")
+
+
+def editor[N](name: N, limit: Maybe[int], text: str) -> Editor[N] =
+    """editor :: GenericTextZipper a => n -> Maybe Int -> a -> Editor a n -- and how many lines there can be"""
+    Editor(textZipper(text.split("\n")[: None if text and not text.endswith("\n") else -1], limit), name)
+
+
+#: editorText :: n -> Maybe Int -> Text -> Editor Text n
+editorText = editor
+
+
+def getEditContents(e: Editor[T.Any]) -> T.List[str] =
+    """getEditContents :: Monoid t => Editor t n -> [t] -- its lines"""
+    getText(e.editContents)
+
+
+def getCursorPosition(e: Editor[T.Any]) -> (int; int) =
+    """getCursorPosition :: Editor t n -> (Int, Int) -- (row, column)"""
+    cursorPosition(e.editContents)
+
+
+def applyEdit[N](func: TextZipper -> TextZipper, e: Editor[N]) -> Editor[N] =
+    """applyEdit :: (TextZipper t -> TextZipper t) -> Editor t n -> Editor t n -- any function from Data.Text.Zipper"""
+    e._replace(editContents=func(e.editContents))
+
+
+def _edit_for(event: Event) -> TextZipper -> TextZipper =
+    """What a key does."""
+    match event:
+        case EvPaste(pasted) = insertMany$(pasted.decode("utf-8", "ignore"))
+        case EvKey(KChar("a"), (MCtrl(),)) = gotoBOL
+        case EvKey(KChar("e"), (MCtrl(),)) = gotoEOL
+        case EvKey(KChar("d"), (MCtrl(),)) = deleteChar
+        case EvKey(KChar("d"), (MMeta(),)) = deleteWord
+        case EvKey(KChar("k"), (MCtrl(),)) = killToEOL
+        case EvKey(KChar("u"), (MCtrl(),)) = killToBOL
+        case EvKey(KEnter(), ()) = breakLine
+        case EvKey(KDel(), ()) = deleteChar
+        case EvKey(KChar(c), ()) if c != "\t" = insertChar$(c)
+        case EvKey(KUp(), ()) = moveUp
+        case EvKey(KDown(), ()) = moveDown
+        case EvKey(KLeft(), ()) = moveLeft
+        case EvKey(KRight(), ()) = moveRight
+        case EvKey(KChar("b"), (MCtrl(),)) = moveLeft
+        case EvKey(KChar("f"), (MCtrl(),)) = moveRight
+        case EvKey(KChar("b"), (MMeta(),)) = moveWordLeft
+        case EvKey(KChar("f"), (MMeta(),)) = moveWordRight
+        case EvKey(KBS(), ()) = deletePrevChar
+        case EvKey(KChar("t"), (MCtrl(),)) = transposeChars
+        case EvKey(KHome(), ()) = gotoBOL
+        case EvKey(KEnd(), ()) = gotoEOL
+        case EvKey(KChar("<"), (MMeta(),)) = gotoBOF
+        case EvKey(KChar(">"), (MMeta(),)) = gotoEOF
+        case _ = ident
+
+
+def _edited(event: BrickEvent[T.Any, T.Any], e: Editor[T.Any]) -> Editor[T.Any] =
+    match event:
+        case VtyEvent(key) = applyEdit(_edit_for(key), e)
+        case MouseDown(name, _, _, at) if name == e.editorName = applyEdit(moveCursorClosest$((at.row, at.column)), e)
+        case _ = e
+
+
+def handleEditorEvent[N](event: BrickEvent[N, T.Any]) -> EventM[N, Editor[N], Unit] =
+    """
+    handleEditorEvent :: (Eq n, DecodeUtf8 t, Eq t, GenericTextZipper t) => BrickEvent n e -> EventM n (Editor t n) ()
+    """
+    modify(_edited$(event))
+
+
+def renderEditor[N](draw: T.List[str] -> Widget[N], focused: bool, e: Editor[N]) -> Widget[N]:
+    """
+    renderEditor :: (Ord n, Show n, Monoid t, TextWidth t, GenericTextZipper t) =>
+        ([t] -> Widget n) -> Bool -> Editor t n -> Widget n
+    -- from how to draw its lines, which shouldn't change how wide they are:
+    --  renderEditor("\\n".join ..> txt, True, e)
+    """
+    zipper = e.editContents
+    row, column = cursorPosition(zipper)
+    line = currentLine(zipper)
+    at = Location(textWidth(line[:column]), row)
+    under = line[column : column + 1]
+    text = visibleRegion(at, (textWidth(under) if under else 1, 1), hBox([draw(getText(zipper)), char(" ")]))
+    shown = viewport(e.editorName, Both(), showCursor(e.editorName, at, text) if focused else text)
+    limited = match getLineLimit(zipper):
+        case Just(limit) = vLimit(limit, shown)
+        case Nothing() = shown
+    return withAttr(editFocusedAttr if focused else editAttr, limited)
+
+
+__all__ = [
+    "Editor",
+    "editContentsL",
+    "editAttr",
+    "editFocusedAttr",
+    "editor",
+    "editorText",
+    "getEditContents",
+    "getCursorPosition",
+    "applyEdit",
+    "handleEditorEvent",
+    "renderEditor",
+]

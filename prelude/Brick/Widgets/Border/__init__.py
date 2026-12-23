@@ -1,0 +1,289 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x7df1cdc9
+
+# Compiled with Coconut version 3.4.0-post_dev28
+# This file was compiled from ../../../../prelude-source/Brick/Widgets/Border/__init__.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Brick.Widgets.Border: borders, which joinBorders makes into one where they
+touch.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #6 (line in Coconut source)
+    import typing as T  #6 (line in Coconut source)
+else:  #6 (line in Coconut source)
+    try:  #6 (line in Coconut source)
+        T = _coconut.typing  #6 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #6 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #6 (line in Coconut source)
+
+from prelude.Brick.AttrMap import attrName  #8 (line in Coconut source)
+from prelude.Brick.BorderMap import BorderMap  #9 (line in Coconut source)
+from prelude.Brick.BorderMap import emptyCoordinates  #9 (line in Coconut source)
+from prelude.Brick.BorderMap import insertH  #9 (line in Coconut source)
+from prelude.Brick.BorderMap import insertV  #9 (line in Coconut source)
+from prelude.Brick.BorderMap import singleton  #9 (line in Coconut source)
+from prelude.Brick.Types.Common import Edges  #10 (line in Coconut source)
+from prelude.Brick.Types.Common import origin  #10 (line in Coconut source)
+from prelude.Brick.Types.Internal import BorderSegment  #11 (line in Coconut source)
+from prelude.Brick.Types.Internal import Context  #11 (line in Coconut source)
+from prelude.Brick.Types.Internal import DynBorder  #11 (line in Coconut source)
+from prelude.Brick.Types.Internal import Fixed  #11 (line in Coconut source)
+from prelude.Brick.Types.Internal import Greedy  #11 (line in Coconut source)
+from prelude.Brick.Types.Internal import RenderM  #11 (line in Coconut source)
+from prelude.Brick.Types.Internal import RenderState  #11 (line in Coconut source)
+from prelude.Brick.Types.Internal import Result  #11 (line in Coconut source)
+from prelude.Brick.Types.Internal import Widget  #11 (line in Coconut source)
+from prelude.Brick.Widgets.Border.Style import BorderStyle  #14 (line in Coconut source)
+from prelude.Brick.Widgets.Core import char  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import drawnAs  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import fill  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import hBox  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import hLimit  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import raw  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import vBox  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import vLimit  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Core import withAttr  #15 (line in Coconut source)
+from prelude.Brick.Widgets.Internal import renderDynBorder  #16 (line in Coconut source)
+from prelude.Data.IMap import Run  #17 (line in Coconut source)
+from prelude.Graphics.Vty.Image import imageHeight  #18 (line in Coconut source)
+from prelude.Graphics.Vty.Image import imageWidth  #18 (line in Coconut source)
+
+if TYPE_CHECKING:  #20 (line in Coconut source)
+    _Drawn: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[Result[T.Any], RenderState[T.Any]])'  #20 (line in Coconut source)
+else:  #20 (line in Coconut source)
+    _Drawn = _coconut_type_alias('_Drawn', '(_coconut.typing.Tuple[Result[T.Any], RenderState[T.Any]])', _coconut.globals())  #20 (line in Coconut source)
+
+
+#: borderAttr, hBorderAttr, vBorderAttr :: AttrName
+borderAttr = attrName("border")  #23 (line in Coconut source)
+hBorderAttr = borderAttr + attrName("horizontal")  #24 (line in Coconut source)
+vBorderAttr = borderAttr + attrName("vertical")  #25 (line in Coconut source)
+
+
+@_coconut_tco  #28 (line in Coconut source)
+def borderElem(choose: _coconut.typing.Callable[[BorderStyle], str]) -> Widget[T.Any]:  #28 (line in Coconut source)
+    """borderElem :: (BorderStyle -> Char) -> Widget n -- borderElem(.bsCornerTL)"""  #29 (line in Coconut source)
+    return _coconut_tail_call_of(Widget)(Fixed(), Fixed(), RenderM(lambda context, state: withAttr(  #30 (line in Coconut source)
+        borderAttr, char(choose(context.ctxBorderStyle))  #31 (line in Coconut source)
+        ).render.run(context, state)))  #32 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(borderElem)  #28 (line in Coconut source)
+
+
+_coconut_typevar_N_0 = _coconut.typing.TypeVar("_coconut_typevar_N_0", infer_variance=True)  #35 (line in Coconut source)
+
+@_coconut_tco  #35 (line in Coconut source)
+def border(p: Widget[_coconut_typevar_N_0]) -> Widget[_coconut_typevar_N_0]:  #35 (line in Coconut source)
+    """border :: Widget n -> Widget n -- a border around it"""  #36 (line in Coconut source)
+    return _coconut_tail_call_of(_bordered)(hBorder, p)  #37 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(border)  #35 (line in Coconut source)
+
+
+_coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #40 (line in Coconut source)
+
+@_coconut_tco  #40 (line in Coconut source)
+def borderWithLabel(label: Widget[_coconut_typevar_N_1], p: Widget[_coconut_typevar_N_1]) -> Widget[_coconut_typevar_N_1]:  #40 (line in Coconut source)
+    """borderWithLabel :: Widget n -> Widget n -> Widget n -- with a title at the top"""  #41 (line in Coconut source)
+    return _coconut_tail_call_of(_bordered)(hBorderWithLabel(label), p)  #42 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(borderWithLabel)  #40 (line in Coconut source)
+
+
+@_coconut_tco  #45 (line in Coconut source)
+def _bordered(top: Widget[T.Any], p: Widget[T.Any]) -> Widget[T.Any]:  #45 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    def draw(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:  #46 (line in Coconut source)
+        result, after = hLimit(context.availWidth - 2, vLimit(context.availHeight - 2, p)).render.run(context, state)  #47 (line in Coconut source)
+        whole = vBox([  #48 (line in Coconut source)
+            hBox([_corner(False, True, False, True), top, _corner(False, True, True, False)]),  #49 (line in Coconut source)
+            hBox([vBorder, drawnAs(result), vBorder]),  #50 (line in Coconut source)
+            hBox([_corner(True, False, False, True), hBorder, _corner(True, False, True, False)])])  #51 (line in Coconut source)
+        return _coconut_tail_call_of(hLimit(imageWidth(result.image) + 2, vLimit(imageHeight(result.image) + 2, whole)).render.run)(  #53 (line in Coconut source)
+            context, after)  #54 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "T": lambda: T, "RenderState": lambda: RenderState, "_Drawn": lambda: _Drawn})  #46 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(Widget)(p.hSize, p.vSize, RenderM(draw))  #57 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bordered)  #45 (line in Coconut source)
+
+
+@_coconut_tco  #60 (line in Coconut source)
+def _corner(top: bool, bottom: bool, left: bool, right: bool) -> Widget[T.Any]:  #60 (line in Coconut source)
+    return _coconut_tail_call_of(joinableBorder)(Edges(top, bottom, left, right))  #61 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_corner)  #60 (line in Coconut source)
+
+
+@_coconut_tco  #64 (line in Coconut source)
+def _dynamic(context: Context[T.Any], sides: Edges[bool]) -> DynBorder:  #64 (line in Coconut source)
+    return _coconut_tail_call_of(DynBorder)(context.ctxBorderStyle, context.attr, sides.__fmap__(lambda drawn: BorderSegment(True, drawn, drawn)))  #65 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_dynamic)  #64 (line in Coconut source)
+
+
+def _with_borders(context: Context[T.Any], borders: BorderMap[DynBorder], drawn: _Drawn) -> _Drawn:  #68 (line in Coconut source)
+    return (drawn[0]._replace(borders=borders), drawn[1]) if context.ctxDynBorders else drawn  #69 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_borders)  #68 (line in Coconut source)
+
+
+@_coconut_tco  #72 (line in Coconut source)
+def joinableBorder(sides: Edges[bool]) -> Widget[T.Any]:  #72 (line in Coconut source)
+    """joinableBorder :: Edges Bool -> Widget n -- one character, drawn from those sides to the middle"""  #73 (line in Coconut source)
+
+    @_coconut_tco  #75 (line in Coconut source)
+    def draw(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:  #75 (line in Coconut source)
+        dynamic = _dynamic(context, sides)  #76 (line in Coconut source)
+        return _coconut_tail_call_of(_with_borders)(  #77 (line in Coconut source)
+            context, singleton(origin, dynamic), raw(renderDynBorder(dynamic)).render.run(context, state))  #78 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(draw, None, lambda: {"Context": lambda: Context, "T": lambda: T, "RenderState": lambda: RenderState, "_Drawn": lambda: _Drawn})  #75 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(withAttr)(borderAttr, Widget(Fixed(), Fixed(), RenderM(draw)))  #81 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(joinableBorder)  #72 (line in Coconut source)
+
+
+@_coconut_tco  #84 (line in Coconut source)
+def _draw_h_border(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:  #84 (line in Coconut source)
+    width = context.availWidth  #85 (line in Coconut source)
+    borders = (insertH)(  #86 (line in Coconut source)
+        origin, Run(width, _dynamic(context, Edges(False, False, True, True))),  #87 (line in Coconut source)
+        emptyCoordinates(Edges(0, 0, 0, width - 1)))  #86 (line in Coconut source)
+    line = withAttr(hBorderAttr, vLimit(1, fill(context.ctxBorderStyle.bsHorizontal)))  #89 (line in Coconut source)
+    return _coconut_tail_call_of(_with_borders)(context, borders, line.render.run(context, state))  #90 (line in Coconut source)
+
+
+#: hBorder :: Widget n -- all the way across
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_draw_h_border)  #84 (line in Coconut source)
+
+
+hBorder: Widget[T.Any] = withAttr(borderAttr, Widget(Greedy(), Fixed(), RenderM(_draw_h_border)))  #94 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #94 (line in Coconut source)
+
+
+_coconut_typevar_N_2 = _coconut.typing.TypeVar("_coconut_typevar_N_2", infer_variance=True)  #97 (line in Coconut source)
+
+@_coconut_tco  #97 (line in Coconut source)
+def hBorderWithLabel(label: Widget[_coconut_typevar_N_2]) -> Widget[_coconut_typevar_N_2]:  #97 (line in Coconut source)
+    """hBorderWithLabel :: Widget n -> Widget n"""  #98 (line in Coconut source)
+    return _coconut_tail_call_of(Widget)(Greedy(), Fixed(), hBox([hBorder, vLimit(1, label), hBorder]).render)  #99 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(hBorderWithLabel)  #97 (line in Coconut source)
+
+
+@_coconut_tco  #102 (line in Coconut source)
+def _draw_v_border(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:  #102 (line in Coconut source)
+    height = context.availHeight  #103 (line in Coconut source)
+    borders = (insertV)(  #104 (line in Coconut source)
+        origin, Run(height, _dynamic(context, Edges(True, True, False, False))),  #105 (line in Coconut source)
+        emptyCoordinates(Edges(0, height - 1, 0, 0)))  #104 (line in Coconut source)
+    line = withAttr(vBorderAttr, hLimit(1, fill(context.ctxBorderStyle.bsVertical)))  #107 (line in Coconut source)
+    return _coconut_tail_call_of(_with_borders)(context, borders, line.render.run(context, state))  #108 (line in Coconut source)
+
+
+#: vBorder :: Widget n -- all the way down
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_draw_v_border)  #102 (line in Coconut source)
+
+
+vBorder: Widget[T.Any] = withAttr(borderAttr, Widget(Fixed(), Greedy(), RenderM(_draw_v_border)))  #112 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #112 (line in Coconut source)
+
+
+__all__ = [  #115 (line in Coconut source)
+    "borderAttr",  #116 (line in Coconut source)
+    "hBorderAttr",  #117 (line in Coconut source)
+    "vBorderAttr",  #118 (line in Coconut source)
+    "borderElem",  #119 (line in Coconut source)
+    "border",  #120 (line in Coconut source)
+    "borderWithLabel",  #121 (line in Coconut source)
+    "joinableBorder",  #122 (line in Coconut source)
+    "hBorder",  #123 (line in Coconut source)
+    "hBorderWithLabel",  #124 (line in Coconut source)
+    "vBorder"]  #125 (line in Coconut source)

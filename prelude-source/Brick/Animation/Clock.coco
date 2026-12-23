@@ -1,0 +1,56 @@
+"""
+Brick.Animation.Clock: when frames of an animation are.
+"""
+
+import time as _time
+
+from prelude.base.io import IO
+from prelude.util import deriving
+
+
+data Time(nanoseconds: int):
+    """newtype Time -- instance Ord Time"""
+
+
+deriving("Ord")(Time)
+
+
+data Offset(milliseconds: int):
+    """newtype Offset -- instance Ord Offset"""
+
+
+deriving("Ord")(Offset)
+
+
+#: getTime :: MonadIO m => m Time
+getTime: IO[Time] = IO(() => Time(_time.monotonic_ns()))
+
+
+#: offsetFromMs :: Integer -> Offset
+offsetFromMs = Offset
+
+
+def offsetToMs(offset: Offset) -> int =
+    """offsetToMs :: Offset -> Integer"""
+    offset.milliseconds
+
+
+def addOffset(offset: Offset, time: Time) -> Time =
+    """addOffset :: Offset -> Time -> Time"""
+    Time(time.nanoseconds + offset.milliseconds * 1000000)
+
+
+def subtractTime(later: Time, earlier: Time) -> Offset =
+    """subtractTime :: Time -> Time -> Offset"""
+    Offset((later.nanoseconds - earlier.nanoseconds) // 1000000)
+
+
+__all__ = [
+    "Time",
+    "Offset",
+    "getTime",
+    "offsetFromMs",
+    "offsetToMs",
+    "addOffset",
+    "subtractTime",
+]

@@ -1,0 +1,113 @@
+"""
+Graphics.Vty.Attributes.Color: colors of text and backgrounds.
+"""
+
+from prelude.Graphics.Vty.Attributes.Color240 import rgbColorToColor240
+from prelude.util import deriving
+
+
+union Color:
+    """
+    data Color = ISOColor Word8 | Color240 Word8 | RGBColor Word8 Word8 Word8
+    -- one of the terminal's own 16 colors, one of 240 others, or any color,
+    --  which not every terminal can show
+    """
+    data ISOColor(code: int)
+    data Color240(code: int)
+    data RGBColor(red: int, green: int, blue: int)
+
+
+deriving("Ord", "Read")(Color)
+
+
+union ColorMode:
+    """
+    data ColorMode = NoColor | ColorMode8 | ColorMode16 | ColorMode240 Word8 | FullColor
+    -- which colors a terminal can show
+    """
+    data NoColor()
+    data ColorMode8()
+    data ColorMode16()
+    data ColorMode240(count: int)
+    data FullColor()
+
+
+deriving("Read")(ColorMode)
+
+
+#: black, red, green, yellow, blue, magenta, cyan, white :: Color
+black = ISOColor(0)
+red = ISOColor(1)
+green = ISOColor(2)
+yellow = ISOColor(3)
+blue = ISOColor(4)
+magenta = ISOColor(5)
+cyan = ISOColor(6)
+white = ISOColor(7)
+
+#: brightBlack, brightRed, brightGreen, brightYellow, brightBlue, brightMagenta, brightCyan, brightWhite :: Color
+brightBlack = ISOColor(8)
+brightRed = ISOColor(9)
+brightGreen = ISOColor(10)
+brightYellow = ISOColor(11)
+brightBlue = ISOColor(12)
+brightMagenta = ISOColor(13)
+brightCyan = ISOColor(14)
+brightWhite = ISOColor(15)
+
+
+def linearColor(r: int, g: int, b: int) -> Color =
+    """linearColor :: Integral i => i -> i -> i -> Color -- from 0 to 255 each"""
+    RGBColor(*(max(0, min(255, c)) for c in (r, g, b)))
+
+
+def _linear(c: int) -> int = round(255 * (u / 12.92 if u <= 0.04045 else ((u + 0.055) / 1.055) ** 2.4)) where:
+    u = c / 255
+
+
+def srgbColor(r: int, g: int, b: int) -> Color =
+    """srgbColor :: Integral i => i -> i -> i -> Color -- from sRGB, such as a web page's colors"""
+    RGBColor(_linear(r), _linear(g), _linear(b))
+
+
+def color240(r: int, g: int, b: int) -> Color =
+    """color240 :: Integral i => i -> i -> i -> Color -- the nearest of the 240 colors"""
+    Color240(rgbColorToColor240(r, g, b))
+
+
+#: rgbColor :: Integral i => i -> i -> i -> Color
+rgbColor = color240
+
+
+__all__ = [
+    "Color",
+    "ColorMode",
+    "black",
+    "red",
+    "green",
+    "yellow",
+    "blue",
+    "magenta",
+    "cyan",
+    "white",
+    "brightBlack",
+    "brightRed",
+    "brightGreen",
+    "brightYellow",
+    "brightBlue",
+    "brightMagenta",
+    "brightCyan",
+    "brightWhite",
+    "linearColor",
+    "srgbColor",
+    "color240",
+    "rgbColor",
+    "ISOColor",
+    "Color240",
+    "RGBColor",
+    "NoColor",
+    "ColorMode8",
+    "ColorMode16",
+    "ColorMode240",
+    "FullColor",
+]

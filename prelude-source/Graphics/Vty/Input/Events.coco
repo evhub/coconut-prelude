@@ -1,0 +1,160 @@
+"""
+Graphics.Vty.Input.Events: keys, the mouse, and what else can happen.
+"""
+
+import typing as T
+
+from prelude.base.types import Maybe
+from prelude.util import deriving
+
+
+union Key:
+    """
+    data Key = KEsc | KChar Char | KBS | KEnter | KLeft | KRight | KUp | KDown | KUpLeft | KUpRight | KDownLeft
+        | KDownRight | KCenter | KFun Int | KBackTab | KPrtScr | KPause | KIns | KHome | KPageUp | KDel | KEnd
+        | KPageDown | KBegin | KMenu deriving (Eq, Show, Read, Ord)
+    """
+    data KEsc()
+    data KChar(char: str)
+    data KBS()
+    data KEnter()
+    data KLeft()
+    data KRight()
+    data KUp()
+    data KDown()
+    data KUpLeft()
+    data KUpRight()
+    data KDownLeft()
+    data KDownRight()
+    data KCenter()
+    data KFun(number: int)
+    data KBackTab()
+    data KPrtScr()
+    data KPause()
+    data KIns()
+    data KHome()
+    data KPageUp()
+    data KDel()
+    data KEnd()
+    data KPageDown()
+    data KBegin()
+    data KMenu()
+
+
+deriving("Ord", "Read")(Key)
+
+
+union Modifier:
+    """data Modifier = MShift | MCtrl | MMeta | MAlt deriving (Eq, Show, Read, Ord)"""
+    data MShift()
+    data MCtrl()
+    data MMeta()
+    data MAlt()
+
+
+deriving("Ord", "Read", "Enum", "Bounded")(Modifier)
+
+
+union Button:
+    """
+    data Button = BLeft | BMiddle | BRight | BScrollUp | BScrollDown | BScrollLeft | BScrollRight
+        deriving (Eq, Show, Read, Ord)
+    """
+    data BLeft()
+    data BMiddle()
+    data BRight()
+    data BScrollUp()
+    data BScrollDown()
+    data BScrollLeft()
+    data BScrollRight()
+
+
+deriving("Ord", "Read", "Enum", "Bounded")(Button)
+
+
+union Event:
+    """
+    data Event = EvKey Key [Modifier]
+        | EvMouseDown Int Int Button [Modifier] -- a column, and a row
+        | EvMouseUp Int Int (Maybe Button)
+        | EvResize Int Int -- the terminal's new width and height
+        | EvPaste ByteString
+        | EvLostFocus
+        | EvGainedFocus
+    -- modifiers are a tuple
+    """
+    data EvKey(key: Key, modifiers: T.Tuple[Modifier, ...])
+    data EvMouseDown(column: int, row: int, button: Button, modifiers: T.Tuple[Modifier, ...])
+    data EvMouseUp(column: int, row: int, released: Maybe[Button])
+    data EvResize(width: int, height: int)
+    data EvPaste(content: bytes)
+    data EvLostFocus()
+    data EvGainedFocus()
+
+
+deriving("Ord", "Read")(Event)
+
+
+#: type ClassifyMap = [(String, Event)] -- what the terminal sends for each event
+type ClassifyMap = (bytes; Event)[]
+
+
+union InternalEvent:
+    """data InternalEvent = ResumeAfterInterrupt | InputEvent Event"""
+    data ResumeAfterInterrupt()
+    data InputEvent(event: Event)
+
+
+__all__ = [
+    "Key",
+    "Modifier",
+    "Button",
+    "Event",
+    "InternalEvent",
+    "ClassifyMap",
+    "KEsc",
+    "KChar",
+    "KBS",
+    "KEnter",
+    "KLeft",
+    "KRight",
+    "KUp",
+    "KDown",
+    "KUpLeft",
+    "KUpRight",
+    "KDownLeft",
+    "KDownRight",
+    "KCenter",
+    "KFun",
+    "KBackTab",
+    "KPrtScr",
+    "KPause",
+    "KIns",
+    "KHome",
+    "KPageUp",
+    "KDel",
+    "KEnd",
+    "KPageDown",
+    "KBegin",
+    "KMenu",
+    "MShift",
+    "MCtrl",
+    "MMeta",
+    "MAlt",
+    "BLeft",
+    "BMiddle",
+    "BRight",
+    "BScrollUp",
+    "BScrollDown",
+    "BScrollLeft",
+    "BScrollRight",
+    "EvKey",
+    "EvMouseDown",
+    "EvMouseUp",
+    "EvResize",
+    "EvPaste",
+    "EvLostFocus",
+    "EvGainedFocus",
+    "ResumeAfterInterrupt",
+    "InputEvent",
+]

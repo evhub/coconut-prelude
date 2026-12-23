@@ -1,0 +1,99 @@
+"""
+Brick.Focus: which of several widgets has the focus.
+
+    ring = focusRing([Name(), Email(), Submit()])
+    focusGetCurrent(focusNext(ring)) == Just(Email())
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Brick.Types.Internal import CursorLocation
+from prelude.Data.CircularList import CList, focus, fromList, rightElements, rotL, rotR, rotateTo, size
+from prelude.Data.Maybe import fromMaybe
+
+
+data FocusRing[N](names: CList[N]):
+    """newtype FocusRing n -- names in a circle, one of which has the focus"""
+
+    def __repr__(self) -> str = f"focusRing({rightElements(self.names)!r})"
+
+
+def focusRing[N](names: N$[]) -> FocusRing[N] =
+    """focusRing :: [n] -> FocusRing n -- the first has it"""
+    FocusRing(fromList(names))
+
+
+def focusNext[N](ring: FocusRing[N]) -> FocusRing[N] =
+    """focusNext :: FocusRing n -> FocusRing n"""
+    focusRingModify(rotR, ring)
+
+
+def focusPrev[N](ring: FocusRing[N]) -> FocusRing[N] =
+    """focusPrev :: FocusRing n -> FocusRing n"""
+    focusRingModify(rotL, ring)
+
+
+def focusRingModify[N](func: CList[N] -> CList[N], ring: FocusRing[N]) -> FocusRing[N] =
+    """focusRingModify :: (CList n -> CList n) -> FocusRing n -> FocusRing n"""
+    FocusRing(func(ring.names))
+
+
+def focusGetCurrent[N](ring: FocusRing[N]) -> Maybe[N] =
+    """focusGetCurrent :: FocusRing n -> Maybe n"""
+    focus(ring.names)
+
+
+def focusSetCurrent[N](name: N, ring: FocusRing[N]) -> FocusRing[N] =
+    """focusSetCurrent :: Eq n => n -> FocusRing n -> FocusRing n -- if it's one of them"""
+    focusRingModify(names => fromMaybe(names, rotateTo(name, names)), ring)
+
+
+def focusRingLength(ring: FocusRing[T.Any]) -> int =
+    """focusRingLength :: FocusRing n -> Int"""
+    size(ring.names)
+
+
+def focusRingToList[N](ring: FocusRing[N]) -> T.List[N] =
+    """focusRingToList :: FocusRing n -> [n] -- the one with the focus is first"""
+    rightElements(ring.names)
+
+
+def withFocusRing[A, B](ring: FocusRing[T.Any], func: (bool, A) -> B, x: A) -> B =
+    """
+    withFocusRing :: (Eq n, Named a n) => FocusRing n -> (Bool -> a -> b) -> a -> b
+    -- tells a function that draws something with a name if that has the focus:
+    --  withFocusRing(ring, renderEditor$(draw), editor)
+    """
+    func(focusGetCurrent(ring) == Just(getName(x)), x)
+
+
+def getName(x: T.Any) -> T.Any =
+    """getName :: Named a n => a -> n -- by its __getName__ method"""
+    x.__getName__()
+
+
+def focusRingCursor[S, N](
+    get_ring: S -> FocusRing[N], state: S, cursors: CursorLocation[N]$[]
+) -> Maybe[CursorLocation[N]] =
+    """
+    focusRingCursor :: Eq n => (a -> FocusRing n) -> a -> [CursorLocation n] -> Maybe (CursorLocation n)
+    -- for appChooseCursor: the cursor of what has the focus
+    """
+    next((Just(c) for c in cursors if c.cursorLocationName == focusGetCurrent(get_ring(state))), nothing)
+
+
+__all__ = [
+    "FocusRing",
+    "focusRing",
+    "focusNext",
+    "focusPrev",
+    "focusRingModify",
+    "focusGetCurrent",
+    "focusSetCurrent",
+    "focusRingLength",
+    "focusRingToList",
+    "withFocusRing",
+    "getName",
+    "focusRingCursor",
+]

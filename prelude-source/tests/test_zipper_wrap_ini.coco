@@ -1,0 +1,272 @@
+"""Tests for Data.CircularList, Data.IMap, Data.Text.Zipper, Text.Wrap, and Data.Ini.Config."""
+
+import typing as T
+
+from prelude import (
+    Just, Left, Maybe, Right, alt, either, error, nothing, pure
+)
+import prelude.Data.CircularList as C
+import prelude.Data.IMap as M
+import prelude.Data.Ini.Config as I
+import prelude.Data.Ini.Config.Bidir as B
+import prelude.Data.Text.Zipper as Z
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+from prelude.Control.Lens.Lens import field
+from prelude.Data.IMap import Run
+from prelude.Data.Ini.Config import IniParser, SectionParser
+from prelude.Data.Ini.Config.Bidir import operator <.=>, operator <.=?>
+from prelude.Data.Ini.Config.Raw import lookupInSection, parseRawIni, printRawIni
+from prelude.Data.Text.Zipper.Generic.Words import (
+    deleteWord, deletePrevWord, moveWordLeft, moveWordRight
+)
+from prelude.Test.QuickCheck import Gen, quickCheckResult, forAll, listOf, choose, isSuccess
+from prelude.Text.Wrap import (
+    FillIndent, FillPrefix, FillAll, defaultWrapSettings, wrapText, wrapTextToLines
+)
+
+
+# data-clist:
+
+
+def test_circular_lists():
+    xs = C.fromList([1, 2, 3, 4])
+    assert (C.focus(xs), C.focus(C.rotR(xs)), C.focus(C.rotL(xs)), C.focus(C.empty)) == (
+        Just(1), Just(2), Just(4), nothing
+    )
+    assert C.toList(C.rotN(-1, xs)) == [4, 1, 2, 3]
+    assert (C.leftElements(xs), C.rightElements(xs)) == ([1, 4, 3, 2], [1, 2, 3, 4])
+    assert list(C.toInfList(xs)$[:6]) == [1, 2, 3, 4, 1, 2]
+    assert C.toList(C.insertR(9, xs)) == [9, 1, 2, 3, 4]
+    assert C.toList(C.insertL(9, xs)) == [9, 2, 3, 4, 1]
+    assert C.toList(C.removeR(xs)) == [2, 3, 4]
+    assert C.toList(C.removeL(xs)) == [4, 2, 3]
+    assert C.rotateTo(3, xs).__fmap__(C.toList) == Just([3, 4, 1, 2])
+    assert C.rotateTo(5, xs) == nothing
+    assert C.toList(C.filterR((x => x % 2 == 0), xs)) == [2, 4]
+    assert C.toList(C.filterL((x => x % 2 == 0), xs)) == [4, 2]
+    assert C.size(xs) == 4 and not C.isEmpty(xs)
+
+
+def test_circular_lists_are_equal_after_rotating():
+    assert C.fromList([1, 2, 3]) == C.fromList([3, 1, 2])
+    assert C.fromList([1, 2, 3]) != C.fromList([3, 2, 1])
+
+
+def test_circular_lists_are_functors():
+    assert C.toList(fmap((.*2), C.fromList([1, 2]))) == [2, 4]
+    assert C.focus(C.fromList([1, 2]).__fmap__(str)) == Just("1")
+
+
+# IMap (from brick):
+
+
+def test_imap():
+    m = M.insert(10, Run(5, "b"), M.singleton(0, Run(20, "a")))
+    assert M.unsafeToAscList(m) == [(0, Run(10, "a")), (10, Run(5, "b")), (15, Run(5, "a"))]
+    assert [M.lookup(k, m) for k in (-1, 0, 9, 10, 14, 15, 19, 20)] == [
+        nothing, Just("a"), Just("a"), Just("b"), Just("b"), Just("a"), Just("a"), nothing
+    ]
+    assert M.unsafeToAscList(M.delete(5, Run(10, ()), m)) == [(0, Run(5, "a")), (15, Run(5, "a"))]
+    assert M.unsafeToAscList(M.restrict(8, Run(4, ()), m)) == [(8, Run(2, "a")), (10, Run(2, "b"))]
+    assert M.unsafeToAscList(M.addToKeys(3, M.singleton(1, Run(2, "x")))) == [(4, Run(2, "x"))]
+    low, high = M.splitLE(11, m)
+    assert M.unsafeToAscList(low) == [(0, Run(10, "a")), (10, Run(2, "b"))]
+    assert M.unsafeToAscList(high) == [(12, Run(3, "b")), (15, Run(5, "a"))]
+
+
+def _spread(m: M.IMap[int]) -> dict[int, int] = {
+    n: run.val for k, run in M.unsafeToAscList(m) for n in range(k, k + run.len)
+}
+
+
+@do
+async def _run() -> Gen[(int; int; int)]:
+    return pure((await choose((0, 20)), await choose((1, 8)), await choose((0, 3))))
+
+
+_runs = listOf(_run())
+
+
+def test_imap_is_like_a_map():
+    def same(xs: T.Any, ys: T.Any) -> bool:
+        as_map = items => {n: v for k, w, v in items for n in range(k, k + w)}
+        as_imap = items => M.fromList((k, Run(w, v)) for k, w, v in items)
+        a, b = as_map(xs), as_map(ys)
+        together = M.intersectionWith((x, y) => x * 10 + y, as_imap(xs), as_imap(ys))
+        return _spread(as_imap(xs)) == a and _spread(together) == {
+            k: a[k] * 10 + b[k] for k in a.keys() & b.keys()
+        }
+
+    assert isSuccess(unIO(quickCheckResult(forAll(_runs, xs => forAll(_runs, ys => same(xs, ys))))))
+
+
+# text-zipper:
+
+
+def test_zipper_moves():
+    end = Z.textZipper(["abc", "", "def"], nothing)
+    assert Z.cursorPosition(end) == (2, 3)
+    z = Z.gotoBOF(end)
+    right = Z.moveRight
+    assert Z.cursorPosition(z) == (0, 0)
+    assert (z |> right |> right |> right |> right |> Z.cursorPosition) == (1, 0)
+    assert (z |> Z.gotoEOL |> Z.moveDown |> Z.moveDown |> Z.cursorPosition) == (2, 0)
+    assert (z |> Z.gotoEOF |> Z.cursorPosition) == (2, 3)
+    assert (z |> Z.gotoEOF |> Z.moveLeft |> Z.currentChar) == Just("f")
+    assert (z |> Z.gotoEOF |> Z.gotoBOL |> Z.previousChar) == nothing
+    assert (z |> Z.moveCursor$((0, 9)) |> Z.cursorPosition) == (0, 0)
+    assert (z |> Z.moveCursorClosest$((9, 9)) |> Z.cursorPosition) == (2, 3)
+    assert Z.lineLengths(z) == [3, 0, 3]
+
+
+def test_zipper_edits():
+    z = Z.textZipper(["hello world"], nothing) |> Z.gotoEOL
+    assert (z |> Z.insertChar$("!") |> Z.getText) == ["hello world!"]
+    assert (z |> Z.insertChar$("\x07") |> Z.getText) == ["hello world"]
+    assert (z |> Z.insertMany$("\nmore\ntext") |> Z.getText) == ["hello world", "more", "text"]
+    assert (z |> Z.deletePrevChar |> Z.getText) == ["hello worl"]
+    assert (z |> Z.moveCursor$((0, 5)) |> Z.killToEOL |> Z.getText) == ["hello"]
+    assert (z |> Z.moveCursor$((0, 6)) |> Z.killToBOL |> Z.getText) == ["world"]
+    split = (
+        z
+        |> Z.moveCursor$((0, 5))
+        |> Z.breakLine
+    )
+    assert Z.getText(split) == ["hello", " world"]
+    assert (split |> Z.deletePrevChar |> Z.getText) == ["hello world"]
+    assert (split |> Z.moveUp |> Z.gotoEOL |> Z.deleteChar |> Z.getText) == ["hello world"]
+    assert (z |> Z.transposeChars |> Z.getText) == ["hello wordl"]
+    assert (z |> Z.clearZipper |> Z.getText) == [""]
+
+
+def test_zipper_has_a_limit():
+    z = Z.textZipper(["a", "b"], Just(2)) |> Z.gotoEOF
+    assert (z |> Z.breakLine |> Z.getText) == ["a", "b"]
+    assert Z.getLineLimit(z) == Just(2)
+
+
+def test_zipper_words():
+    z = Z.textZipper(["foo bar  baz"], nothing) |> Z.gotoBOF
+    assert (z |> moveWordRight |> Z.cursorPosition) == (0, 3)
+    assert (z |> moveWordRight |> moveWordRight |> Z.cursorPosition) == (0, 7)
+    assert (z |> Z.gotoEOL |> moveWordLeft |> Z.cursorPosition) == (0, 9)
+    assert (z |> Z.gotoEOL |> deletePrevWord |> Z.getText) == ["foo bar  "]
+    assert (z |> deleteWord |> Z.getText) == [" bar  baz"]
+
+
+# word-wrap (from its documentation and tests):
+
+
+def test_wrap():
+    d = defaultWrapSettings
+    assert wrapTextToLines(d, 7, "Hello, World!") == ["Hello,", "World!"]
+    assert wrapTextToLines(d, 5, "a b c d e") == ["a b c", "d e"]
+    assert wrapTextToLines(d, 5, "one\n\ntwo three") == ["one", "", "two", "three"]
+    assert wrapTextToLines(d, 3, "abcdef gh") == ["abcdef", "gh"]
+    assert wrapTextToLines(d._replace(breakLongWords=True), 3, "abcdefgh ij") == ["abc", "def", "gh", "ij"]
+    assert wrapText(d._replace(preserveIndentation=True), 10, "  foo bar baz") == "  foo bar\n  baz"
+    assert wrapTextToLines(d, 0, "a b") == ["a", "b"]
+
+
+def test_wrap_fills():
+    d = defaultWrapSettings
+    assert wrapTextToLines(d._replace(fillStrategy=FillIndent(2)), 7, "foo bar baz") == ["foo bar", "  baz"]
+    assert wrapTextToLines(
+        d._replace(fillStrategy=FillPrefix("> "), fillScope=FillAll()), 7, "foo bar baz"
+    ) == ["> foo", "> bar", "> baz"]
+
+
+# config-ini:
+
+_FILE = """\
+# where to connect
+[NETWORK]
+host = example.com
+port : 7878
+
+; about whoever uses it
+[LOCAL]
+user = terry
+[user]
+name=x
+[User]
+name = y
+"""
+
+
+@do
+async def _network() -> SectionParser[(str; int)]:
+    host = await I.field("host")
+    port = await I.fieldDefOf("port", I.number(int), 80)
+    return pure((host, port))
+
+
+@do
+async def _config() -> IniParser[T.Any]:
+    network = await I.section("network", _network())
+    local = await I.sectionMb("LOCAL", I.fieldMb("user"))
+    other = await I.sectionMb("other", I.field("x"))
+    names = await I.sections("USER", I.field("Name"))
+    return pure((network, local, other, names))
+
+
+def test_ini():
+    assert I.parseIniFile(_FILE, _config()) == Right((
+        ("example.com", 7878), Just(Just("terry")), nothing, ["x", "y"]
+    ))
+
+
+def test_ini_errors():
+    read = (text, wanted) => I.parseIniFile(text, I.section("S", wanted))
+    assert read("[S]\nx = 1\n", I.field("y")) == Left('Missing field "y" in section "S"')
+    assert read("[T]\n", I.field("y")) == Left('No top-level section named "S"')
+    assert read("[S]\n\nx = one\n", I.fieldOf("x", I.number(int))).__bind__(const(Right(0))) `isinstance` Left
+    assert read("[S\n", I.field("x")) `isinstance` Left
+
+
+def test_ini_values():
+    s = "[s]\nyes = T\nno = n\nlist = a, b ,c\nwhat = maybe\nf = 1.5\n"
+    read = wanted => I.parseIniFile(s, I.section("s", wanted))
+    assert read(I.fieldFlag("yes")) == Right(True)
+    assert read(I.fieldFlagDef("no", True)) == Right(False)
+    assert read(I.fieldFlagDef("absent", True)) == Right(True)
+    assert read(I.fieldFlag("what")) `isinstance` Left
+    assert read(I.fieldOf("f", I.number(float))) == Right(1.5)
+    assert read(I.fieldOf("list", I.listWithSeparator$(",", I.string))) == Right(["a", "b", "c"])
+    assert read(alt(I.field("absent"), I.field("yes"))) == Right("T")
+
+
+def test_raw_ini():
+    raw = parseRawIni(_FILE)
+    assert raw.__fmap__(printRawIni) == Right(_FILE)
+    assert raw.__fmap__(lookupInSection$("local", "USER")) == Right([" terry"])
+
+
+data _Config(host: str, port: int, user: Maybe[str])
+
+_spec = B.ini(_Config("localhost", 8080, nothing), [
+    B.section("NETWORK", [
+        field("host") <.=> B.field("host", B.string),
+        field("port") <.=> B.optional(B.field("port", B.number(int))),
+    ]),
+    B.allOptional(B.section("LOCAL", [field("user") <.=?> B.field("user", B.text)])),
+])
+
+
+def test_ini_both_ways():
+    assert B.serializeIni(_spec) == "[NETWORK]\nhost = localhost\nport = 8080\n[LOCAL]\n# user = \n"
+    read = B.parseIni("[network]\n# the host\nhost = example.com\n", _spec)
+    assert read.__fmap__(B.getIniValue) == Right(_Config("example.com", 8080, nothing))
+    assert B.parseIni("[network]\nport = 1\n", _spec) `isinstance` Left
+
+
+def test_ini_updates_keep_the_rest():
+    text = "[NETWORK]\n# the host\nhost: example.com\nport = 1\n\n[LOCAL]\nuser=me\n"
+    file = B.parseIni(text, _spec) |> either$(error, ident)
+    assert B.serializeIni(file) == text
+    updated = B.updateIni(_Config("example.org", 1, Just("you")), file)
+    assert B.serializeIni(updated) == "[NETWORK]\n# the host\nhost: example.org\nport = 1\n\n[LOCAL]\nuser= you\n"
+    assert B.getIniValue(updated) == _Config("example.org", 1, Just("you"))
+    gone = B.updateIni(_Config("example.org", 1, nothing), file)
+    assert "user" not in B.serializeIni(gone)

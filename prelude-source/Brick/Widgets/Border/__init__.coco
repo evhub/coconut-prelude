@@ -1,0 +1,126 @@
+"""
+Brick.Widgets.Border: borders, which joinBorders makes into one where they
+touch.
+"""
+
+import typing as T
+
+from prelude.Brick.AttrMap import attrName
+from prelude.Brick.BorderMap import BorderMap, emptyCoordinates, insertH, insertV, singleton
+from prelude.Brick.Types.Common import Edges, origin
+from prelude.Brick.Types.Internal import (
+    BorderSegment, Context, DynBorder, Fixed, Greedy, RenderM, RenderState, Result, Widget
+)
+from prelude.Brick.Widgets.Border.Style import BorderStyle
+from prelude.Brick.Widgets.Core import char, drawnAs, fill, hBox, hLimit, raw, vBox, vLimit, withAttr
+from prelude.Brick.Widgets.Internal import renderDynBorder
+from prelude.Data.IMap import Run
+from prelude.Graphics.Vty.Image import imageHeight, imageWidth
+
+type _Drawn = (Result[T.Any]; RenderState[T.Any])
+
+#: borderAttr, hBorderAttr, vBorderAttr :: AttrName
+borderAttr = attrName("border")
+hBorderAttr = borderAttr + attrName("horizontal")
+vBorderAttr = borderAttr + attrName("vertical")
+
+
+def borderElem(choose: BorderStyle -> str) -> Widget[T.Any] =
+    """borderElem :: (BorderStyle -> Char) -> Widget n -- borderElem(.bsCornerTL)"""
+    Widget(Fixed(), Fixed(), RenderM((context, state) => withAttr(
+        borderAttr, char(choose(context.ctxBorderStyle))
+    ).render.run(context, state)))
+
+
+def border[N](p: Widget[N]) -> Widget[N] =
+    """border :: Widget n -> Widget n -- a border around it"""
+    _bordered(hBorder, p)
+
+
+def borderWithLabel[N](label: Widget[N], p: Widget[N]) -> Widget[N] =
+    """borderWithLabel :: Widget n -> Widget n -> Widget n -- with a title at the top"""
+    _bordered(hBorderWithLabel(label), p)
+
+
+def _bordered(top: Widget[T.Any], p: Widget[T.Any]) -> Widget[T.Any]:
+    def draw(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:
+        result, after = hLimit(context.availWidth - 2, vLimit(context.availHeight - 2, p)).render.run(context, state)
+        whole = vBox([
+            hBox([_corner(False, True, False, True), top, _corner(False, True, True, False)]),
+            hBox([vBorder, drawnAs(result), vBorder]),
+            hBox([_corner(True, False, False, True), hBorder, _corner(True, False, True, False)]),
+        ])
+        return hLimit(imageWidth(result.image) + 2, vLimit(imageHeight(result.image) + 2, whole)).render.run(
+            context, after
+        )
+
+    return Widget(p.hSize, p.vSize, RenderM(draw))
+
+
+def _corner(top: bool, bottom: bool, left: bool, right: bool) -> Widget[T.Any] =
+    joinableBorder(Edges(top, bottom, left, right))
+
+
+def _dynamic(context: Context[T.Any], sides: Edges[bool]) -> DynBorder =
+    DynBorder(context.ctxBorderStyle, context.attr, sides.__fmap__(drawn => BorderSegment(True, drawn, drawn)))
+
+
+def _with_borders(context: Context[T.Any], borders: BorderMap[DynBorder], drawn: _Drawn) -> _Drawn =
+    (drawn[0]._replace(borders=borders), drawn[1]) if context.ctxDynBorders else drawn
+
+
+def joinableBorder(sides: Edges[bool]) -> Widget[T.Any]:
+    """joinableBorder :: Edges Bool -> Widget n -- one character, drawn from those sides to the middle"""
+
+    def draw(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:
+        dynamic = _dynamic(context, sides)
+        return _with_borders(
+            context, singleton(origin, dynamic), raw(renderDynBorder(dynamic)).render.run(context, state)
+        )
+
+    return withAttr(borderAttr, Widget(Fixed(), Fixed(), RenderM(draw)))
+
+
+def _draw_h_border(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:
+    width = context.availWidth
+    borders = emptyCoordinates(Edges(0, 0, 0, width - 1)) |> insertH$(
+        origin, Run(width, _dynamic(context, Edges(False, False, True, True)))
+    )
+    line = withAttr(hBorderAttr, vLimit(1, fill(context.ctxBorderStyle.bsHorizontal)))
+    return _with_borders(context, borders, line.render.run(context, state))
+
+
+#: hBorder :: Widget n -- all the way across
+hBorder: Widget[T.Any] = withAttr(borderAttr, Widget(Greedy(), Fixed(), RenderM(_draw_h_border)))
+
+
+def hBorderWithLabel[N](label: Widget[N]) -> Widget[N] =
+    """hBorderWithLabel :: Widget n -> Widget n"""
+    Widget(Greedy(), Fixed(), hBox([hBorder, vLimit(1, label), hBorder]).render)
+
+
+def _draw_v_border(context: Context[T.Any], state: RenderState[T.Any]) -> _Drawn:
+    height = context.availHeight
+    borders = emptyCoordinates(Edges(0, height - 1, 0, 0)) |> insertV$(
+        origin, Run(height, _dynamic(context, Edges(True, True, False, False)))
+    )
+    line = withAttr(vBorderAttr, hLimit(1, fill(context.ctxBorderStyle.bsVertical)))
+    return _with_borders(context, borders, line.render.run(context, state))
+
+
+#: vBorder :: Widget n -- all the way down
+vBorder: Widget[T.Any] = withAttr(borderAttr, Widget(Fixed(), Greedy(), RenderM(_draw_v_border)))
+
+
+__all__ = [
+    "borderAttr",
+    "hBorderAttr",
+    "vBorderAttr",
+    "borderElem",
+    "border",
+    "borderWithLabel",
+    "joinableBorder",
+    "hBorder",
+    "hBorderWithLabel",
+    "vBorder",
+]

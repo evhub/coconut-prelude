@@ -1,0 +1,27 @@
+"""
+Brick.Widgets.Border.Style: which characters borders are drawn with.
+"""
+
+from prelude.Brick.Types.Common import BorderStyle, defaultBorderStyle, unicode  # NOQA (re-exported)
+
+
+def borderStyleFromChar(c: str) -> BorderStyle =
+    """borderStyleFromChar :: Char -> BorderStyle -- all of it is this character"""
+    BorderStyle(*(c * 11))
+
+
+#: ascii, unicode, unicodeBold, unicodeRounded, defaultBorderStyle :: BorderStyle
+\ascii = BorderStyle(*"+++++++++-|")
+unicodeBold = BorderStyle(*"┏┓┛┗╋┣┫┳┻━┃")
+unicodeRounded = BorderStyle(*"╭╮╯╰┼├┤┬┴─│")
+
+
+__all__ = [
+    "BorderStyle",
+    "borderStyleFromChar",
+    "ascii",
+    "unicode",
+    "unicodeBold",
+    "unicodeRounded",
+    "defaultBorderStyle",
+]

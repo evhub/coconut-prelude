@@ -1,0 +1,275 @@
+"""
+Graphics.Vty.Image: rectangles of text to put on the screen, that are made
+by joining others:
+
+    string(defAttr `withForeColor` green, "ok") <-> string(defAttr, "done")
+"""
+
+from prelude.base.operators import operator <|>  # NOQA (re-exported)
+from prelude.base.types import error
+from prelude.Graphics.Vty.Attributes import Attr
+from prelude.Graphics.Vty.Image.Internal import (
+    BGFill,
+    Crop,
+    EmptyImage,
+    HorizJoin,
+    HorizText,
+    Image,
+    VertJoin,
+    horizJoin,
+    imageHeight,
+    imageWidth,
+    rewriteAttrs,
+    vertJoin,
+)
+from prelude.Graphics.Text.Width import (
+    wcwidth,
+    wcswidth,
+    wctwidth,
+    wctlwidth,
+    safeWcwidth,
+    safeWcswidth,
+    safeWctwidth,
+    safeWctlwidth,
+)  # NOQA (re-exported)
+
+#: type DisplayRegion = (Int, Int) -- a width and a height
+type DisplayRegion = (int; int)
+
+
+def regionWidth(region: DisplayRegion) -> int =
+    """regionWidth :: DisplayRegion -> Int"""
+    region[0]
+
+
+def regionHeight(region: DisplayRegion) -> int =
+    """regionHeight :: DisplayRegion -> Int"""
+    region[1]
+
+
+#: emptyImage :: Image
+emptyImage: Image = EmptyImage()
+
+
+def backgroundFill(w: int, h: int) -> Image =
+    """backgroundFill :: Int -> Int -> Image -- a hole, through which what's behind can be seen"""
+    BGFill(w, h) if w and h else EmptyImage()
+
+
+operator <->
+
+
+def (top: Image) <-> (bottom: Image) -> Image =
+    """
+    (<->) :: Image -> Image -> Image
+    -- one above the other; the prelude's (<|>) puts them side by side
+    """
+    vertJoin(top, bottom)
+
+
+def _joined(join: (Image, Image) -> Image, images: Image[]) -> Image =
+    """All of them, joined as a balanced tree, for it not to be deep."""
+    match images:
+        case [] = EmptyImage()
+        case [image] = image
+        case _ = join(_joined(join, images[: len(images) // 2]), _joined(join, images[len(images) // 2 :]))
+
+
+def horizCat(images: Image$[]) -> Image =
+    """horizCat :: [Image] -> Image"""
+    _joined(horizJoin, list(images))
+
+
+def vertCat(images: Image$[]) -> Image =
+    """vertCat :: [Image] -> Image"""
+    _joined(vertJoin, list(images))
+
+
+def string(attr: Attr, s: str) -> Image =
+    """string :: Attr -> String -> Image -- a line, without any newlines or tabs"""
+    HorizText(attr, s, safeWcswidth(s), len(s))
+
+
+#: text, text', iso10646String, char -- the same as string
+text = string
+text_ = string
+iso10646String = string
+char = string
+
+
+def utf8Bytestring(attr: Attr, s: bytes) -> Image =
+    """utf8Bytestring :: Attr -> ByteString -> Image"""
+    string(attr, s.decode())
+
+
+#: utf8Bytestring' :: Attr -> ByteString -> Image
+utf8Bytestring_ = utf8Bytestring
+
+
+def utf8String(attr: Attr, s: int$[]) -> Image =
+    """utf8String :: Attr -> [Word8] -> Image"""
+    utf8Bytestring(attr, bytes(s))
+
+
+def charFill(attr: Attr, c: str, w: int, h: int) -> Image =
+    """charFill :: Integral d => Attr -> Char -> d -> d -> Image -- copies of a character, w in each of h lines"""
+    vertCat([HorizText(attr, c * w, safeWcwidth(c) * w, w)] * h) if w > 0 and h > 0 else EmptyImage()
+
+
+def pad(left: int, top: int, right: int, bottom: int, image: Image) -> Image =
+    """pad :: Int -> Int -> Int -> Int -> Image -> Image -- adds holes around it"""
+    _pad(left, top, right, bottom, image) if min(left, top, right, bottom) >= 0 else error(
+        "cannot pad by negative amount"
+    )
+
+
+case def _pad:
+    type(left: int, top: int, right: int, bottom: int, image: Image) -> Image
+    case(0, 0, 0, 0, image) = image
+    case(0, 0, 0, b, image) = VertJoin(image, BGFill(w, b), w, imageHeight(image) + b) where:
+        w = imageWidth(image)
+    case(0, 0, r, b, image) = _pad(0, 0, 0, b, HorizJoin(image, BGFill(r, h), imageWidth(image) + r, h)) where:
+        h = imageHeight(image)
+    case(0, t, r, b, image) = _pad(0, 0, r, b, VertJoin(BGFill(w, t), image, w, imageHeight(image) + t)) where:
+        w = imageWidth(image)
+    case(l, t, r, b, image) = _pad(0, t, r, b, HorizJoin(BGFill(l, h), image, imageWidth(image) + l, h)) where:
+        h = imageHeight(image)
+
+
+def translate(x: int, y: int, image: Image) -> Image =
+    """translate :: Int -> Int -> Image -> Image -- moves it, losing what goes past the left or the top"""
+    translateX(x, translateY(y, image))
+
+
+case def translateX:
+    """translateX :: Int -> Image -> Image"""
+    type(x: int, image: Image) -> Image
+    case(0, image) = image
+    case(x, image if x < -imageWidth(image)) = EmptyImage()
+    case(x, image if x < 0) = cropLeft(imageWidth(image) + x, image)
+    case(x, image) = HorizJoin(BGFill(x, h), image, imageWidth(image) + x, h) where:
+        h = imageHeight(image)
+
+
+case def translateY:
+    """translateY :: Int -> Image -> Image"""
+    type(y: int, image: Image) -> Image
+    case(0, image) = image
+    case(y, image if y < -imageHeight(image)) = EmptyImage()
+    case(y, image if y < 0) = cropTop(imageHeight(image) + y, image)
+    case(y, image) = VertJoin(BGFill(w, y), image, w, imageHeight(image) + y) where:
+        w = imageWidth(image)
+
+
+def crop(w: int, h: int, image: Image) -> Image =
+    """crop :: Int -> Int -> Image -> Image -- no wider or taller than this, without what's to the right and below"""
+    cropBottom(h, cropRight(w, image)) if w and h else EmptyImage()
+
+
+case def cropBottom:
+    """cropBottom :: Int -> Image -> Image -- no taller than this, without what's below"""
+    type(h: int, image: Image) -> Image
+    case(h, _ if h < 0) = error("cannot crop height to less than zero")
+    case(0, _) = EmptyImage()
+    case(h, image if h >= imageHeight(image)) = image
+    case(h, Crop(inside, l, t, w, _)) = Crop(inside, l, t, w, h)
+    case(h, image) = Crop(image, 0, 0, imageWidth(image), h)
+
+
+case def cropRight:
+    """cropRight :: Int -> Image -> Image -- no wider than this, without what's to the right"""
+    type(w: int, image: Image) -> Image
+    case(w, _ if w < 0) = error("cannot crop width to less than zero")
+    case(0, _) = EmptyImage()
+    case(w, image if w >= imageWidth(image)) = image
+    case(w, Crop(inside, l, t, _, h)) = Crop(inside, l, t, w, h)
+    case(w, image) = Crop(image, 0, 0, w, imageHeight(image))
+
+
+case def cropLeft:
+    """cropLeft :: Int -> Image -> Image -- no wider than this, without what's to the left"""
+    type(w: int, image: Image) -> Image
+    case(w, _ if w < 0) = error("cannot crop the width to less than zero")
+    case(0, _) = EmptyImage()
+    case(w, image if w >= imageWidth(image)) = image
+    case(w, Crop(inside, l, t, old, h)) = Crop(inside, l + old - w, t, w, h)
+    case(w, image) = Crop(image, imageWidth(image) - w, 0, w, imageHeight(image))
+
+
+case def cropTop:
+    """cropTop :: Int -> Image -> Image -- no taller than this, without what's above"""
+    type(h: int, image: Image) -> Image
+    case(h, _ if h < 0) = error("cannot crop the height to less than zero")
+    case(0, _) = EmptyImage()
+    case(h, image if h >= imageHeight(image)) = image
+    case(h, Crop(inside, l, t, w, old)) = Crop(inside, l, t + old - h, w, h)
+    case(h, image) = Crop(image, 0, imageHeight(image) - h, imageWidth(image), h)
+
+
+def resize(w: int, h: int, image: Image) -> Image =
+    """resize :: Int -> Int -> Image -> Image -- exactly this large, by cropping it or adding holes"""
+    resizeHeight(h, resizeWidth(w, image))
+
+
+def resizeWidth(w: int, image: Image) -> Image =
+    """resizeWidth :: Int -> Image -> Image"""
+    backgroundFill(w, imageHeight(image)) if not imageWidth(image) else (
+        horizJoin(image, BGFill(w - imageWidth(image), imageHeight(image)))
+        if w > imageWidth(image)
+        else cropRight(w, image)
+    )
+
+
+def resizeHeight(h: int, image: Image) -> Image =
+    """resizeHeight :: Int -> Image -> Image"""
+    vertJoin(image, BGFill(imageWidth(image), h - imageHeight(image))) if h > imageHeight(image) else cropBottom(
+        h, image
+    )
+
+
+__all__ = [
+    "Image",
+    "imageWidth",
+    "imageHeight",
+    "horizJoin",
+    "vertJoin",
+    "rewriteAttrs",
+    (<|>).__name__,
+    "regionWidth",
+    "regionHeight",
+    "emptyImage",
+    "backgroundFill",
+    "horizCat",
+    "vertCat",
+    "string",
+    "text",
+    "text_",
+    "iso10646String",
+    "char",
+    "utf8Bytestring",
+    "utf8Bytestring_",
+    "utf8String",
+    "charFill",
+    "pad",
+    "translate",
+    "translateX",
+    "translateY",
+    "crop",
+    "cropBottom",
+    "cropRight",
+    "cropLeft",
+    "cropTop",
+    "resize",
+    "resizeWidth",
+    "resizeHeight",
+    (<->).__name__,
+    "DisplayRegion",
+    "wcwidth",
+    "wcswidth",
+    "wctwidth",
+    "wctlwidth",
+    "safeWcwidth",
+    "safeWcswidth",
+    "safeWctwidth",
+    "safeWctlwidth",
+]

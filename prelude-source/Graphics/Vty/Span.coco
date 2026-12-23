@@ -1,0 +1,111 @@
+"""
+Graphics.Vty.Span: lines of the screen, as runs of text that all look the
+same and holes between them.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, error
+from prelude.Graphics.Text.Width import wcswidth
+from prelude.Graphics.Vty.Attributes import Attr
+from prelude.Graphics.Vty.Image.Internal import clipText
+
+
+union SpanOp:
+    """
+    data SpanOp = TextSpan {textSpanAttr :: Attr, textSpanOutputWidth, textSpanCharWidth :: Int, textSpanText :: Text}
+        | Skip Int -- a hole
+        | RowEnd Int -- there's nothing in the rest of the line
+    """
+    data TextSpan(textSpanAttr: Attr, textSpanOutputWidth: int, textSpanCharWidth: int, textSpanText: str)
+    data Skip(width: int)
+    data RowEnd(width: int)
+
+
+#: type SpanOps = Vector SpanOp
+type SpanOps = T.Tuple[SpanOp, ...]
+
+#: type DisplayOps = Vector SpanOps
+type DisplayOps = T.Tuple[SpanOps, ...]
+
+
+case def _width:
+    type(op: SpanOp) -> int
+    case(TextSpan(_, width, _, _)) = width
+    case(Skip(width)) = width
+    case(RowEnd(width)) = width
+
+
+def spanOpsAffectedColumns(ops: SpanOps) -> int =
+    """spanOpsAffectedColumns :: SpanOps -> Int -- how wide a line is"""
+    sum(map(_width, ops))
+
+
+case def splitOpsAt:
+    """splitOpsAt :: Int -> SpanOps -> (SpanOps, SpanOps) -- the first columns, and the rest"""
+    type(columns: int, ops: SpanOps) -> (SpanOps; SpanOps)
+    case(0, ops) = ((), ops)
+    case(_, ()) = ((), ())
+    case(_, (RowEnd(_),) + _) = error("cannot split ops containing a row end")
+    case(columns, (op,) + rest if _width(op) <= columns) = ((op, *first), last) where:
+        first, last = splitOpsAt(columns - _width(op), rest)
+    case(columns, (Skip(width),) + rest) = ((Skip(columns),), (Skip(width - columns), *rest))
+    case(columns, (TextSpan(attr, width, _, text),) + rest):
+        before = clipText(text, 0, columns)
+        after = clipText(text, columns, width - columns)
+        return (
+            (TextSpan(attr, columns, len(before), before),),
+            (TextSpan(attr, width - columns, len(after), after), *rest),
+        )
+
+
+def dropOps(columns: int, ops: SpanOps) -> SpanOps =
+    """dropOps :: Int -> SpanOps -> SpanOps"""
+    splitOpsAt(columns, ops)[1]
+
+
+def displayOpsRows(ops: DisplayOps) -> int =
+    """displayOpsRows :: DisplayOps -> Int"""
+    len(ops)
+
+
+def displayOpsColumns(ops: DisplayOps) -> int =
+    """displayOpsColumns :: DisplayOps -> Int"""
+    spanOpsAffectedColumns(ops[0]) if ops else 0
+
+
+def affectedRegion(ops: DisplayOps) -> (int; int) =
+    """affectedRegion :: DisplayOps -> DisplayRegion"""
+    (displayOpsColumns(ops), displayOpsRows(ops))
+
+
+case def spanOpHasWidth:
+    """spanOpHasWidth :: SpanOp -> Maybe (Int, Int) -- how many characters it has, and columns"""
+    type(op: SpanOp) -> Maybe[(int; int)]
+    case(TextSpan(_, width, chars, _)) = Just((chars, width))
+    case(op) = Just((_width(op), _width(op)))
+
+
+case def columnsToCharOffset:
+    """columnsToCharOffset :: Int -> SpanOp -> Int -- the column that a character is in"""
+    type(at: int, op: SpanOp) -> int
+    case(at, TextSpan(_, _, _, text)) = wcswidth(text[:at])
+    case(at, _) = at
+
+
+__all__ = [
+    "SpanOp",
+    "spanOpsAffectedColumns",
+    "splitOpsAt",
+    "dropOps",
+    "displayOpsRows",
+    "displayOpsColumns",
+    "affectedRegion",
+    "spanOpHasWidth",
+    "columnsToCharOffset",
+    "SpanOps",
+    "DisplayOps",
+    "TextSpan",
+    "Skip",
+    "RowEnd",
+]

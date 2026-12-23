@@ -1,0 +1,325 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xe7f302c1
+
+# Compiled with Coconut version 3.4.0-post_dev28
+# This file was compiled from ../../../prelude-source/Graphics/Vty/Inline.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Graphics.Vty.Inline: colors and styles for text that's printed as usual,
+rather than on a whole screen.
+
+    putAttrChange_(output, foreColor(red) >>> applyStyle(bold))
+    putStr("Stop!")
+    putAttrChange_(output, defaultAll)
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+from prelude.base.classes import liftIO  #10 (line in Coconut source)
+from prelude.base.do_notation import do  #11 (line in Coconut source)
+from prelude.base.io import IO  #12 (line in Coconut source)
+from prelude.base.types import Just  #13 (line in Coconut source)
+from prelude.base.types import Maybe  #13 (line in Coconut source)
+from prelude.base.types import Nothing  #13 (line in Coconut source)
+from prelude.base.types import Unit  #13 (line in Coconut source)
+from prelude.base.types import error  #13 (line in Coconut source)
+from prelude.Control.Monad.State import State  #14 (line in Coconut source)
+from prelude.Control.Monad.State import execState  #14 (line in Coconut source)
+from prelude.Control.Monad.State import modify  #14 (line in Coconut source)
+from prelude.Data.IORef import modifyIORef  #15 (line in Coconut source)
+from prelude.Data.IORef import readIORef  #15 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import Attr  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import FixedAttr  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import SetTo  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import Style  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import currentAttr  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import defAttr  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import defaultStyleMask  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import withBackColor  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import withForeColor  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes import withStyle  #16 (line in Coconut source)
+from prelude.Graphics.Vty.Attributes.Color import Color  #19 (line in Coconut source)
+from prelude.Graphics.Vty.DisplayAttributes import displayAttrDiffs  #20 (line in Coconut source)
+from prelude.Graphics.Vty.DisplayAttributes import fixDisplayAttr  #20 (line in Coconut source)
+from prelude.Graphics.Vty.Output import Output  #21 (line in Coconut source)
+from prelude.Graphics.Vty.Output import displayContext  #21 (line in Coconut source)
+from prelude.Graphics.Vty.Output import limitAttrForDisplay  #21 (line in Coconut source)
+from prelude.System.IO import hFlush  #22 (line in Coconut source)
+from prelude.System.IO import stdout  #22 (line in Coconut source)
+
+
+class InlineState(_coconut.typing.NamedTuple("InlineState", [("inlineAttr", 'Attr'), ("inlineUrlsEnabled", 'bool')])):  #25 (line in Coconut source)
+    """data InlineState = InlineState {inlineAttr :: Attr, inlineUrlsEnabled :: Bool}"""  #26 (line in Coconut source)
+
+
+#: type InlineM v = State InlineState v
+    __slots__ = ()  #25 (line in Coconut source)
+    _coconut_is_data = True  #25 (line in Coconut source)
+    __match_args__ = ('inlineAttr', 'inlineUrlsEnabled')  #25 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #25 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #25 (line in Coconut source)
+    def __eq__(self, other):  #25 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #25 (line in Coconut source)
+    def __hash__(self):  #25 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #25 (line in Coconut source)
+    if not TYPE_CHECKING:  #25 (line in Coconut source)
+        inlineAttr: Attr  #25 (line in Coconut source)
+        inlineUrlsEnabled: bool  #25 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #25 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #25 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #25 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #25 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #25 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (inlineAttr, inlineUrlsEnabled,) = _coconut.data_field_getters(2)  #25 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #25 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('inlineAttr', 'inlineUrlsEnabled'))  #25 (line in Coconut source)
+
+_coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #30 (line in Coconut source)
+if TYPE_CHECKING:  #30 (line in Coconut source)
+    InlineM: _coconut.typing.TypeAlias = 'State[InlineState, _coconut_typevar_A_0]'  #30 (line in Coconut source)
+else:  #30 (line in Coconut source)
+    InlineM = _coconut_type_alias('InlineM', 'State[InlineState, _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #30 (line in Coconut source)
+
+
+
+@_coconut_tco  #33 (line in Coconut source)
+def _change(func: _coconut.typing.Callable[[Attr], Attr]) -> InlineM[Unit]:  #33 (line in Coconut source)
+    return _coconut_tail_call_of(modify)(lambda s: s._replace(inlineAttr=func(s.inlineAttr)))  #33 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_change)  #33 (line in Coconut source)
+
+
+@_coconut_tco  #36 (line in Coconut source)
+def backColor(color: Color) -> InlineM[Unit]:  #36 (line in Coconut source)
+    """backColor :: Color -> InlineM ()"""  #37 (line in Coconut source)
+    return _coconut_tail_call_of(_change)(_coconut_complex_partial(withBackColor, {1: color}, 2, ()))  #38 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(backColor)  #36 (line in Coconut source)
+
+
+@_coconut_tco  #41 (line in Coconut source)
+def foreColor(color: Color) -> InlineM[Unit]:  #41 (line in Coconut source)
+    """foreColor :: Color -> InlineM ()"""  #42 (line in Coconut source)
+    return _coconut_tail_call_of(_change)(_coconut_complex_partial(withForeColor, {1: color}, 2, ()))  #43 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(foreColor)  #41 (line in Coconut source)
+
+
+@_coconut_tco  #46 (line in Coconut source)
+def applyStyle(style: Style) -> InlineM[Unit]:  #46 (line in Coconut source)
+    """applyStyle :: Style -> InlineM ()"""  #47 (line in Coconut source)
+    return _coconut_tail_call_of(_change)(_coconut_complex_partial(withStyle, {1: style}, 2, ()))  #48 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(applyStyle)  #46 (line in Coconut source)
+
+
+@_coconut_tco  #51 (line in Coconut source)
+def removeStyle(style: Style) -> InlineM[Unit]:  #51 (line in Coconut source)
+    """removeStyle :: Style -> InlineM () -- after an applyStyle"""  #52 (line in Coconut source)
+    return _coconut_tail_call_of(_change)(lambda attr: _without(style, attr))  #53 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(removeStyle)  #51 (line in Coconut source)
+
+
+@_coconut_tco  #56 (line in Coconut source)
+def _without(style: Style, attr: Attr) -> Attr:  #56 (line in Coconut source)
+    _coconut_case_match_to_0 = attr.attrStyle  #57 (line in Coconut source)
+    _coconut_case_match_check_0 = False  # type: _coconut.bool  #58 (line in Coconut source)
+    if TYPE_CHECKING:  #58 (line in Coconut source)
+        _coconut_match_set_name_before = _coconut_sentinel  #58 (line in Coconut source)
+        before = _coconut_sentinel  #58 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_0, SetTo):  #58 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, SetTo, 'SetTo', 1)  # type: _coconut.matched_fields  #58 (line in Coconut source)
+        if _coconut_match_temp_0 is not None:  #58 (line in Coconut source)
+            _coconut_match_set_name_before = _coconut_match_temp_0[0]  #58 (line in Coconut source)
+            _coconut_case_match_check_0 = True  #58 (line in Coconut source)
+    if _coconut_case_match_check_0:  #58 (line in Coconut source)
+        before = _coconut_match_set_name_before  #58 (line in Coconut source)
+    if _coconut_case_match_check_0 is True:  #58 (line in Coconut source)
+        return _coconut_tail_call_of(attr._replace)(attrStyle=SetTo(before & ~style))  #58 (line in Coconut source)
+    return _coconut_tail_call_of(error)("Graphics.Vty.Inline: Cannot removeStyle if applyStyle never used.")  #59 (line in Coconut source)
+
+
+#: defaultAll :: InlineM ()
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_without)  #56 (line in Coconut source)
+
+
+defaultAll: InlineM[Unit] = _change(const(defAttr))  #63 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #63 (line in Coconut source)
+
+
+def _known(attr: Maybe[FixedAttr], default: bytes) -> (_coconut.typing.Tuple[bytes, FixedAttr]):  #66 (line in Coconut source)
+    _coconut_case_match_to_1 = attr  #67 (line in Coconut source)
+    _coconut_case_match_check_1 = False  # type: _coconut.bool  #68 (line in Coconut source)
+    if TYPE_CHECKING:  #68 (line in Coconut source)
+        _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #68 (line in Coconut source)
+        _coconut_match_set_name_known = _coconut_sentinel  #68 (line in Coconut source)
+        known = _coconut_sentinel  #68 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_1, Just):  #68 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut.matched_fields  #68 (line in Coconut source)
+        if _coconut_match_temp_1 is not None:  #68 (line in Coconut source)
+            _coconut_match_set_name_known = _coconut_match_temp_1[0]  #68 (line in Coconut source)
+            _coconut_case_match_check_1 = True  #68 (line in Coconut source)
+    if _coconut_case_match_check_1:  #68 (line in Coconut source)
+        known = _coconut_match_set_name_known  #68 (line in Coconut source)
+    if _coconut_case_match_check_1 is True:  #68 (line in Coconut source)
+        return (b"", known)  #68 (line in Coconut source)
+    if _coconut_case_match_check_1 is False:  #69 (line in Coconut source)
+        if TYPE_CHECKING:  #69 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #69 (line in Coconut source)
+        if _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #69 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #69 (line in Coconut source)
+            if _coconut_match_temp_2 is not None:  #69 (line in Coconut source)
+                _coconut_case_match_check_1 = True  #69 (line in Coconut source)
+        if _coconut_case_match_check_1 is True:  #69 (line in Coconut source)
+            return (default, FixedAttr(defaultStyleMask, Nothing(), Nothing(), Nothing()))  #69 (line in Coconut source)
+
+
+    if _coconut_case_match_check_1 is False:  #67 (line in Coconut source)
+        if TYPE_CHECKING:  #67 (line in Coconut source)
+            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #67 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #67 (line in Coconut source)
+                _coconut.match_already_handled()  #67 (line in Coconut source)
+            else:  #67 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_case_match_to_1)  #67 (line in Coconut source)
+                _coconut.match_unhandled(_coconut_case_match_to_1)  #67 (line in Coconut source)
+
+    raise _coconut_MatchError('match attr:', _coconut_case_match_to_1)  #67 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_known)  #66 (line in Coconut source)
+
+
+@do  #72 (line in Coconut source)
+async def _put_attr_change(output: Output, change: InlineM[Unit]) -> IO[Unit]:  #73 (line in Coconut source)
+    context = await displayContext(output, await output.displayBounds)  #74 (line in Coconut source)
+    state = await readIORef(output.assumedStateRef)  #75 (line in Coconut source)
+    start, before = _known(state.prevFattr, context.writeDefaultAttr(False))  #76 (line in Coconut source)
+    wanted = execState(change, InlineState(currentAttr, False))  #77 (line in Coconut source)
+    limited = limitAttrForDisplay(output, wanted.inlineAttr)  #78 (line in Coconut source)
+    after = fixDisplayAttr(before, limited)  #79 (line in Coconut source)
+    changes = displayAttrDiffs(before, after)  #80 (line in Coconut source)
+    await output.outputByteBuffer(start + context.writeSetAttr(wanted.inlineUrlsEnabled, before, limited, changes))  #81 (line in Coconut source)
+    await modifyIORef(output.assumedStateRef, _coconut.operator.methodcaller("_replace", prevFattr=Just(after)))  #82 (line in Coconut source)
+    return context.inlineHack  #83 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_put_attr_change)  #72 (line in Coconut source)
+
+
+@_coconut_tco  #86 (line in Coconut source)
+def putAttrChange(output: Output, change: InlineM[Unit]) -> IO[Unit]:  #86 (line in Coconut source)
+    """putAttrChange :: MonadIO m => Output -> InlineM () -> m ()"""  #87 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(_put_attr_change(output, change))  #88 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putAttrChange)  #86 (line in Coconut source)
+
+
+@do  #91 (line in Coconut source)
+async def _flushed(output: Output, change: InlineM[Unit]) -> IO[Unit]:  #92 (line in Coconut source)
+    await hFlush(stdout)  #93 (line in Coconut source)
+    await _put_attr_change(output, change)  #94 (line in Coconut source)
+    return hFlush(stdout)  #95 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_flushed)  #91 (line in Coconut source)
+
+
+@_coconut_tco  #98 (line in Coconut source)
+def putAttrChange_(output: Output, change: InlineM[Unit]) -> IO[Unit]:  #98 (line in Coconut source)
+    """putAttrChange_ :: MonadIO m => Output -> InlineM () -> m () -- after what stdout is still holding"""  #99 (line in Coconut source)
+    return _coconut_tail_call_of(liftIO)(_flushed(output, change))  #100 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(putAttrChange_)  #98 (line in Coconut source)
+
+
+__all__ = [  #103 (line in Coconut source)
+    "InlineState",  #104 (line in Coconut source)
+    "backColor",  #105 (line in Coconut source)
+    "foreColor",  #106 (line in Coconut source)
+    "applyStyle",  #107 (line in Coconut source)
+    "removeStyle",  #108 (line in Coconut source)
+    "defaultAll",  #109 (line in Coconut source)
+    "putAttrChange",  #110 (line in Coconut source)
+    "putAttrChange_",  #111 (line in Coconut source)
+    "InlineM"]  #112 (line in Coconut source)

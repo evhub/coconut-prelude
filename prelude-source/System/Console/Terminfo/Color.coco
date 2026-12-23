@@ -1,0 +1,82 @@
+"""
+System.Console.Terminfo.Color: the colors of text.
+"""
+
+from prelude.base.do_notation import do
+from prelude.base.classes import alt, pure
+from prelude.System.Console.Terminfo.Base import Capability, tiGetNum, tiGetOutput, tiGetOutput1
+
+#: termColors :: Capability Int -- the most colors that can be shown
+termColors: Capability[int] = tiGetNum("colors")
+
+
+union Color:
+    """
+    data Color = Black | Red | Green | Yellow | Blue | Magenta | Cyan | White | ColorNumber Int
+    """
+    data Black()
+    data Red()
+    data Green()
+    data Yellow()
+    data Blue()
+    data Magenta()
+    data Cyan()
+    data White()
+    data ColorNumber(number: int)
+
+
+_ansi: Color[] = (Black(), Red(), Green(), Yellow(), Blue(), Magenta(), Cyan(), White())
+_other: Color[] = (Black(), Blue(), Green(), Cyan(), Red(), Magenta(), Yellow(), White())
+
+
+case def _number:
+    type(order: Color[], color: Color) -> int
+    case(_, ColorNumber(n)) = n
+    case(order, color) = order.index(color)
+
+
+def _setter(ansi: str, other: str) -> Capability[Color -> str] =
+    # (setf's colors are in another order than setaf's)
+    tiGetOutput(ansi).__fmap__(set_ => _number$(_ansi) ..> set_) `alt` tiGetOutput(other).__fmap__(
+        set_ => _number$(_other) ..> set_
+    )
+
+
+#: setForegroundColor, setBackgroundColor :: TermStr s => Capability (Color -> s)
+setForegroundColor: Capability[Color -> str] = _setter("setaf", "setf")
+setBackgroundColor: Capability[Color -> str] = _setter("setab", "setb")
+
+#: restoreDefaultColors :: TermStr s => Capability s
+restoreDefaultColors: Capability[str] = tiGetOutput1("op")
+
+
+@do
+async def _with(setter: Capability[Color -> str]) -> Capability[(Color, str) -> str]:
+    set_ = await setter
+    restore = await restoreDefaultColors
+    return pure((color, text) => set_(color) + text + restore)
+
+
+#: withForegroundColor, withBackgroundColor :: TermStr s => Capability (Color -> s -> s)
+withForegroundColor: Capability[(Color, str) -> str] = _with(setForegroundColor)
+withBackgroundColor: Capability[(Color, str) -> str] = _with(setBackgroundColor)
+
+
+__all__ = [
+    "termColors",
+    "Color",
+    "setForegroundColor",
+    "setBackgroundColor",
+    "restoreDefaultColors",
+    "withForegroundColor",
+    "withBackgroundColor",
+    "Black",
+    "Red",
+    "Green",
+    "Yellow",
+    "Blue",
+    "Magenta",
+    "Cyan",
+    "White",
+    "ColorNumber",
+]

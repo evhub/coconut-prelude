@@ -1,0 +1,9 @@
+"""
+Data.Text.Zipper.Generic: zippers for any type of text, which here is str.
+"""
+
+from prelude.Data.Text.Zipper import textZipper  # NOQA (re-exported)
+
+
+__all__ = [
+]

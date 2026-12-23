@@ -1,0 +1,143 @@
+"""
+Brick.Keybindings: keys that whoever uses an application can change.
+
+    union Action:
+        data Save()
+        data Quit()
+
+    events = keyEvents([("save", Save()), ("quit", Quit())])
+    defaults = [(Save(), [ctrl("s")]), (Quit(), [ctrl("q"), toBinding(KEsc())])]
+
+Read the changes with keybindingsFromFile, make a KeyConfig from all of them
+with newKeyConfig, and a KeyDispatcher from that and what each does; then
+handleKey does what a key should.
+"""
+
+from prelude.Brick.Keybindings.KeyEvents import (
+    KeyEvents,
+    keyEvents,
+    keyEventsList,
+    lookupKeyEvent,
+    keyEventName,
+)  # NOQA (re-exported)
+from prelude.Brick.Keybindings.KeyConfig import (
+    Binding,
+    binding,
+    toBinding,
+    meta,
+    ctrl,
+    shift,
+    fn,
+    BindingState,
+    KeyConfig,
+    newKeyConfig,
+    keyEventMappings,
+    lookupKeyConfigBindings,
+    allDefaultBindings,
+    firstDefaultBinding,
+    allActiveBindings,
+    firstActiveBinding,
+    ToBinding,
+    BindingList,
+    Unbound,
+)  # NOQA (re-exported)
+from prelude.Brick.Keybindings.KeyDispatcher import (
+    EventTrigger,
+    Handler,
+    KeyEventHandler,
+    KeyHandler,
+    KeyDispatcher,
+    onEvent,
+    onKey,
+    keyDispatcher,
+    handleKey,
+    lookupVtyEvent,
+    lookupEvent,
+    bindingsForEvent,
+    keyDispatcherToList,
+    ByKey,
+    ByEvent,
+)  # NOQA (re-exported)
+from prelude.Brick.Keybindings.Pretty import (
+    keybindingHelpBaseAttr,
+    eventNameAttr,
+    eventDescriptionAttr,
+    keybindingAttr,
+    keybindingTextTable,
+    keybindingMarkdownTable,
+    keybindingHelpWidget,
+    ppBinding,
+    ppMaybeBinding,
+    ppKey,
+    ppModifier,
+)  # NOQA (re-exported)
+from prelude.Brick.Keybindings.Parse import (
+    parseBindingList,
+    parseBinding,
+    keybindingIniParser,
+    keybindingsFromIni,
+    keybindingsFromFile,
+)  # NOQA (re-exported)
+from prelude.Brick.Keybindings.Normalize import (
+    normalizeKey,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "KeyEvents",
+    "keyEvents",
+    "keyEventsList",
+    "lookupKeyEvent",
+    "keyEventName",
+    "Binding",
+    "binding",
+    "toBinding",
+    "meta",
+    "ctrl",
+    "shift",
+    "fn",
+    "BindingState",
+    "KeyConfig",
+    "newKeyConfig",
+    "keyEventMappings",
+    "lookupKeyConfigBindings",
+    "allDefaultBindings",
+    "firstDefaultBinding",
+    "allActiveBindings",
+    "firstActiveBinding",
+    "ToBinding",
+    "BindingList",
+    "Unbound",
+    "EventTrigger",
+    "Handler",
+    "KeyEventHandler",
+    "KeyHandler",
+    "KeyDispatcher",
+    "onEvent",
+    "onKey",
+    "keyDispatcher",
+    "handleKey",
+    "lookupVtyEvent",
+    "lookupEvent",
+    "bindingsForEvent",
+    "keyDispatcherToList",
+    "ByKey",
+    "ByEvent",
+    "keybindingHelpBaseAttr",
+    "eventNameAttr",
+    "eventDescriptionAttr",
+    "keybindingAttr",
+    "keybindingTextTable",
+    "keybindingMarkdownTable",
+    "keybindingHelpWidget",
+    "ppBinding",
+    "ppMaybeBinding",
+    "ppKey",
+    "ppModifier",
+    "parseBindingList",
+    "parseBinding",
+    "keybindingIniParser",
+    "keybindingsFromIni",
+    "keybindingsFromFile",
+    "normalizeKey",
+]
