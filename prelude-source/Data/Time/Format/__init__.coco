@@ -24,6 +24,7 @@ minutes and %M of the hour, %s seconds and %S of the minute, and %Es and
 %ES for those with decimals.
 """
 
+import datetime as _datetime
 import typing as T
 import re as _re
 from fractions import Fraction as _Fraction
@@ -146,6 +147,13 @@ def _missing(part: str) -> T.NoReturn:
     raise TypeError(f"formatTime: the format needs a {part}, which the value doesn't have")
 
 
+def _tod_of(t: _datetime.time | _datetime.datetime) -> TimeOfDay =
+    TimeOfDay(t.hour, t.minute, t.second + _Fraction(t.microsecond, 10**6))
+
+
+def _local(t: _datetime.datetime) -> LocalTime = LocalTime(fromGregorian(t.year, t.month, t.day), _tod_of(t))
+
+
 case def _parts:
     type(t: T.Any) -> T.Any
     case(t `isinstance` Month) = t
@@ -163,6 +171,12 @@ case def _parts:
         utcTimeToPOSIXSeconds(localTimeToUTC(t.zonedTimeZone, t.zonedTimeToLocalTime)),
     )
     case(t `isinstance` UTCTime) = _parts(utcToZonedTime(utc, t))
+    # (Python's own times, which System.Directory's functions give)
+    case(t `isinstance` _datetime.datetime if t.tzinfo is None) = _parts(_local(t))
+    case(t `isinstance` _datetime.datetime) = _parts(ZonedTime(_local(t), TimeZone(minutes, False, t.tzname() or ""))) where:
+        minutes = round((t.utcoffset() or _datetime.timedelta()).total_seconds() / 60)
+    case(t `isinstance` _datetime.date) = _parts(fromGregorian(t.year, t.month, t.day))
+    case(t `isinstance` _datetime.time) = _parts(_tod_of(t))
     case(t):
         raise TypeError(f"formatTime: can't format a {type(t).__name__}")
 
@@ -328,7 +342,7 @@ def formatTime(locale: TimeLocale, fmt: str, t: T.Any) -> str =
     -- formats a Day, TimeOfDay, LocalTime, TimeZone, ZonedTime, or UTCTime
     --  (a UTCTime is in the UTC zone), a Month, or a DiffTime,
     --  NominalDiffTime, CalendarDiffDays, or CalendarDiffTime (with its own
-    --  specifiers; see the top of this module)
+    --  specifiers; see the top of this module), or a datetime, date, or time
     """
     _format(locale, fmt, _parts(t))
 

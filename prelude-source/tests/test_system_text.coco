@@ -2,6 +2,7 @@
 
 import os
 import sys
+import time
 import typing as T
 
 import pytest
@@ -14,6 +15,7 @@ from prelude.base.io import unIO
 from prelude.base.do_notation import do
 from prelude.System.Exit import ExitSuccess, ExitFailure
 from prelude.System.IO import hGetContents, hPutStr, hClose
+from prelude.System.Timeout import timeout
 import prelude.System.FilePath as F
 from prelude.System.FilePath import operator </>, operator <.>
 import prelude.System.Directory as D
@@ -301,3 +303,15 @@ def test_text_read_encoding() -> None:
     assert TE.decodeUtf8_(b"ok") == Right("ok")
     assert TE.decodeUtf8Lenient(b"a\xff") == "a\ufffd"
     assert TE.decodeUtf16LE(TE.encodeUtf16LE("hi")) == "hi"
+
+
+def test_interrupted_waits():
+    # as in Haskell, a thread that's waiting for a process can be interrupted
+    start = time.monotonic()
+    assert unIO(timeout(100000, P.callProcess("sleep", ["30"]))) == nothing
+    ph = unIO(P.spawnProcess("sleep", ["30"]))
+    assert unIO(timeout(100000, P.waitForProcess(ph))) == nothing
+    # (it's still running, unlike callProcess's)
+    assert unIO(P.getProcessExitCode(ph)) == nothing
+    unIO(P.terminateProcess(ph))
+    assert unIO(P.waitForProcess(ph)) `isinstance` ExitFailure and time.monotonic() - start < 20

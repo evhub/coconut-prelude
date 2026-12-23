@@ -201,6 +201,10 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | Reading keys and drawing lines (haskeline, on terminfo) | nothing for terminals, and raising from another thread doesn't wake one that's waiting for a key | `termios` and `select`, with escape sequences written out; commands are a `union` that one tail-recursive function interprets, and what's drawn is a pure function of the line before and after |
 | Terminal applications (brick and vty, whose C code asks for the terminal's size and its keys) | nothing for terminals | `termios`, `fcntl`, and `select`; terminfo's compiled entries and its little stack language are read in Coconut. A widget is a function to a `State`, and an `App` loop is tail recursive |
 | Settings that are read and written by one specification (config-ini's `portL .= field "port" number`) | `.=` is already Coconut's, so it can't be a custom operator | `<.=>` and `<.=?>` |
+| Formats that begin with text (formatting's `"Hello, " % text`, with `OverloadedStrings`) | a `str` on the left of `%` is always Python's own formatting | `"Hello, " + text`, since `+` tries the format's `__radd__` |
+| Paths that say what they are (path's `Path Abs File`, and `[absdir\|/home\|]` checked while compiling) | no quasi-quotes; phantom types do work, in pyright | `Path[Abs, File]`, a `data` type whose parameters aren't used in its fields; a bad path is an error when `absdir` is called |
+| `(\\/)` and `(/\\)` (lattices) | an operator can't have a backslash | `\|` and `&`, which sets and bools already have |
+| `1 * (2 + 3)` as a graph (algebraic-graphs, by `Num`'s `fromInteger`) | literals aren't overloaded, so numbers alone are just numbers | one operand has to be a graph: `1 * (vertex(2) + 3)` |
 | Which hash algorithm is meant (`hash bs :: Digest SHA256`) | no return-type dispatch, and no hashing | the algorithm is a value of a `union`, passed first, and `hashlib` does the hashing |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 

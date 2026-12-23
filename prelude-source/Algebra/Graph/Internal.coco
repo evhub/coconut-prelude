@@ -1,0 +1,139 @@
+"""
+Algebra.Graph.Internal: what every type of graph has in common.
+"""
+
+import typing as T
+from numbers import Number as _Number
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.show import showParen, showsPrec, showString
+
+
+class Algebraic:
+    """
+    The base class of graphs. A type of graph has __overlay__ and
+    __connect__, and the static methods __vertex__ and __mempty__, whose
+    value is the empty graph; from these it gets the arithmetic of Haskell's
+    Num instance, where + is overlay, * is connect, and numbers and strs are
+    vertices, so that 1 * (2 + vertex(3)) has edges from 1 to 2 and 3.
+    """
+    __slots__ = ()
+
+    def __overlay__(self, other: T.Any) -> T.Any = noInstance("Graph", self)
+
+    def __connect__(self, other: T.Any) -> T.Any = noInstance("Graph", self)
+
+    @staticmethod
+    def __vertex__(x: T.Any) -> T.Any:
+        raise NotImplementedError
+
+    @classmethod
+    def __literal__(cls, x: T.Any) -> T.Any =
+        """What a number or a str is in arithmetic, which is a vertex unless a type says otherwise."""
+        cls.__vertex__(x)
+
+    def __mappend__(self, other: T.Any) -> T.Any = self.__overlay__(other)
+
+    def __add__(self, other: T.Any) -> T.Self = self.__overlay__(_operand(self, other))  # type: ignore[override]
+
+    def __radd__(self, other: T.Any) -> T.Self = _operand(self, other).__overlay__(self)
+
+    def __mul__(self, other: T.Any) -> T.Self = self.__connect__(_operand(self, other))  # type: ignore[override]
+
+    def __rmul__(self, other: T.Any) -> T.Self = _operand(self, other).__connect__(self)  # type: ignore[override]
+
+
+case def _operand:
+    """What a graph is put together with, where a number or a str is a vertex."""
+    type(graph: T.Any, x: T.Any) -> T.Any
+    case(_, x `defines` "__overlay__") = x
+    case(graph, x `isinstance` (_Number, str)) = type(graph).__literal__(x)
+    case(_, x) = noInstance("Graph", x)
+
+
+def ordered[C <: type](cls: C) -> C:
+    """Compares the values of a class by what their __orderKey__ gives."""
+    for_each = {"__lt__": (<), "__le__": (<=), "__gt__": (>), "__ge__": (>=)}
+    consume(starmap((name, op) => setattr(cls, name, _comparing(op)), for_each.items()))
+    return cls
+
+
+def _comparing(op: (T.Any, T.Any) -> bool) -> ((T.Any, T.Any) -> bool) =
+    (x, y) => op(x.__orderKey__(), y.__orderKey__()) if y `defines` "__orderKey__" else NotImplemented
+
+
+def postorder(children: T.Any -> T.Any[], root: T.Any) -> T.Any$[]:
+    """
+    The nodes of an expression, each after what's in it, from left to right.
+    However deep the expression is, this takes none of the stack.
+    """
+
+    def visit(stack: T.Any) -> (T.Any; T.Any)?:
+        if not stack:
+            return None
+        node, rest = stack
+        return (node, reduce((below, child) => (child, below), children(node), rest))
+
+    # (each node comes before what's in it, and from right to left, so backwards it's the other way)
+    return reversed(list(unfold(visit, (root, ()))))
+
+
+def foldNodes(children: T.Any -> T.Any[], combine: (T.Any, T.Any[]) -> T.Any, root: T.Any) -> T.Any:
+    """Folds an expression, whose nodes have either no children or two of them, from its leaves up."""
+
+    def build(values: T.Any, node: T.Any) -> T.Any:
+        if not children(node):
+            return (combine(node, ()), values)
+        right, (left, rest) = values
+        return (combine(node, (left, right)), rest)
+
+    return reduce(build, postorder(children, root), ())[0]
+
+
+def pairs[A](xs: A$[]) -> T.List[(A; A)]:
+    """Each value with the next one, where the first is next after the last."""
+    items = list(xs)
+    return list(zip(items, items[1:] + items[:1]))
+
+
+def showGraph(d: int, names: (str; str; str; str), graph: (T.List[T.Any]; T.List[T.Any]; T.Any)) -> (str -> str):
+    """
+    Shows a graph with functions of these names (of a vertex, vertices, an
+    edge, and edges) that would make it, from its vertices, its edges, and
+    those of its vertices that are in edges.
+    """
+    vertex, vertices, edge, edges = names
+    vs, es, used = graph
+
+    def shown(one: str, many: str, xs: T.List[T.Any]) -> (str -> str):
+        if len(xs) != 1:
+            return s => many + " " + showsPrec(11, xs)(s)
+        args = xs[0] if one == edge else (xs[0],)
+        return s => one + "".join(" " + showsPrec(11, x)("") for x in args) + s
+
+    if not vs:
+        return showString("empty")
+    if not es:
+        return showParen(d > 10, shown(vertex, vertices, vs))
+    alone = [v for v in vs if v not in used]
+    if not alone:
+        return showParen(d > 10, shown(edge, edges, es))
+    return showParen(d > 10, s => (
+        "overlay (" + shown(vertex, vertices, alone)("") + ") (" + shown(edge, edges, es)("") + ")" + s
+    ))
+
+
+def methodOf(example: T.Any, name: str) -> T.Any =
+    """A class method of whatever type of graph this is, for Algebra.Graph.Class."""
+    method(example, name) if example `defines` name else noInstance("Graph", example)
+
+
+__all__ = [
+    "Algebraic",
+    "ordered",
+    "postorder",
+    "foldNodes",
+    "pairs",
+    "showGraph",
+    "methodOf",
+]

@@ -1,0 +1,437 @@
+"""
+Algebra.Graph.Bipartite.AdjacencyMap (from the algebraic-graphs package):
+undirected graphs with two kinds of vertices, left and right, whose edges are
+all between a left one and a right one.
+
+    likes = edges([("Ann", "tea"), ("Bob", "tea"), ("Bob", "milk")])
+    leftAdjacencyList(likes) == [("Ann", ["tea"]), ("Bob", ["milk", "tea"])]
+    rightAdjacencyList(likes) == [("milk", ["Bob"]), ("tea", ["Ann", "Bob"])]
+
+The two kinds can have different types, or the same one, where 1 on the left
+and 1 on the right are different vertices. Bipartite.AdjacencyMap.Algorithm
+finds matchings of these.
+"""
+
+import typing as T
+
+from prelude.base.show import showParen, showsPrec
+from prelude.base.types import Either, Left, Right
+from prelude.Algebra.Graph.Internal import Algebraic, ordered
+import prelude.Algebra.Graph.AdjacencyMap as _AM
+
+
+type _Sets = T.Mapping[T.Any, T.FrozenSet[T.Any]]
+
+
+@ordered
+data AdjacencyMap[A, B](
+    leftAdjacencyMap: frozendict[A, T.FrozenSet[B]], rightAdjacencyMap: frozendict[B, T.FrozenSet[A]]
+) from Algebraic:
+    """
+    data AdjacencyMap a b = BAM {leftAdjacencyMap :: Map a (Set b), rightAdjacencyMap :: Map b (Set a)}
+    """
+    def __overlay__(self, other: T.Any) -> T.Any = overlay(self, other)
+
+    def __connect__(self, other: T.Any) -> T.Any = connect(self, other)
+
+    @staticmethod
+    def __vertex__(x: Either[T.Any, T.Any]) -> T.Any = vertex(x)
+
+    @staticmethod
+    def __mempty__() -> T.Any = empty
+
+    @classmethod
+    def __literal__(cls, x: T.Any) -> T.Any =
+        """A number is a vertex on the right, so swap(1) * 2 is an edge from 1 to 2."""
+        rightVertex(x)
+
+    def __toAdjacencyMap__(self) -> T.Any = fromBipartite(self)
+
+    def __orderKey__(self) -> T.Any = (vertexCount(self), vertexList(self), edgeCount(self), edgeList(self))
+
+    def __showsPrec__(self, d: int) -> (str -> str):
+        xs, ys, es = leftVertexList(self), rightVertexList(self), edgeList(self)
+        if not xs and not ys:
+            return s => "empty" + s
+        shown_edges = _shown("edge", es[0]) if len(es) == 1 else _shown("edges", (es,))
+        alone = ([x for x in xs if not self.leftAdjacencyMap[x]], [y for y in ys if not self.rightAdjacencyMap[y]])
+        if not es:
+            return showParen(d > 10, s => _shown_vertices(xs, ys) + s)
+        if not any(alone):
+            return showParen(d > 10, s => shown_edges + s)
+        return showParen(d > 10, s => f"overlay ({_shown_vertices(*alone)}) ({shown_edges})" + s)
+
+
+def _shown(name: str, args: T.Any[]) -> str = name + "".join(" " + showsPrec(11, x)("") for x in args)
+
+
+case def _shown_vertices:
+    type(xs: T.Any[], ys: T.Any[]) -> str
+    case([x], []) = _shown("leftVertex", [x])
+    case([], [y]) = _shown("rightVertex", [y])
+    case(xs, ys) = _shown("vertices", [xs, ys])
+
+
+#: empty :: AdjacencyMap a b
+empty: AdjacencyMap[T.Any, T.Any] = AdjacencyMap(fd{}, fd{})
+
+
+def leftVertex[A](x: A) -> AdjacencyMap[A, T.Any] =
+    """leftVertex :: a -> AdjacencyMap a b"""
+    vertices([x], [])
+
+
+def rightVertex[B](y: B) -> AdjacencyMap[T.Any, B] =
+    """rightVertex :: b -> AdjacencyMap a b"""
+    vertices([], [y])
+
+
+case def vertex:
+    """vertex :: Either a b -> AdjacencyMap a b"""
+    type(x: Either[T.Any, T.Any]) -> AdjacencyMap[T.Any, T.Any]
+    case(Left(x)) = leftVertex(x)
+    case(Right(y)) = rightVertex(y)
+
+
+def edge[A, B](x: A, y: B) -> AdjacencyMap[A, B] =
+    """edge :: a -> b -> AdjacencyMap a b"""
+    edges([(x, y)])
+
+
+def overlay[A, B](x: AdjacencyMap[A, B], y: AdjacencyMap[A, B]) -> AdjacencyMap[A, B] =
+    """overlay :: (Ord a, Ord b) => AdjacencyMap a b -> AdjacencyMap a b -> AdjacencyMap a b"""
+    overlays([x, y])
+
+
+def connect[A, B](x: AdjacencyMap[A, B], y: AdjacencyMap[A, B]) -> AdjacencyMap[A, B] =
+    """
+    connect :: (Ord a, Ord b) => AdjacencyMap a b -> AdjacencyMap a b -> AdjacencyMap a b
+    -- the overlay of both, with an edge between every two vertices of
+    --  different kinds, where one is in x and the other in y
+    """
+    overlays([
+        x, y, biclique(x.leftAdjacencyMap, y.rightAdjacencyMap), biclique(y.leftAdjacencyMap, x.rightAdjacencyMap),
+    ])
+
+
+def vertices[A, B](xs: A$[], ys: B$[]) -> AdjacencyMap[A, B] =
+    """vertices :: (Ord a, Ord b) => [a] -> [b] -> AdjacencyMap a b"""
+    AdjacencyMap(frozendict.fromkeys(xs, fs{}), frozendict.fromkeys(ys, fs{}))
+
+
+def edges[A, B](pairs: (A; B)$[]) -> AdjacencyMap[A, B]:
+    """edges :: (Ord a, Ord b) => [(a, b)] -> AdjacencyMap a b"""
+    items = list(pairs)
+    return AdjacencyMap(
+        frozendict(_AM._grouped((x, f{y}) for x, y in items)), frozendict(_AM._grouped((y, f{x}) for x, y in items))
+    )
+
+
+def overlays[A, B](graphs: AdjacencyMap[A, B]$[]) -> AdjacencyMap[A, B]:
+    """overlays :: (Ord a, Ord b) => [AdjacencyMap a b] -> AdjacencyMap a b"""
+    items = list(graphs)
+    return AdjacencyMap(
+        frozendict(_AM._grouped(flatten(g.leftAdjacencyMap.items() for g in items))),
+        frozendict(_AM._grouped(flatten(g.rightAdjacencyMap.items() for g in items))),
+    )
+
+
+def connects[A, B](graphs: AdjacencyMap[A, B]$[]) -> AdjacencyMap[A, B] =
+    """connects :: (Ord a, Ord b) => [AdjacencyMap a b] -> AdjacencyMap a b"""
+    reduce(connect, graphs, empty)
+
+
+def swap[A, B](g: AdjacencyMap[A, B]) -> AdjacencyMap[B, A] =
+    """swap :: AdjacencyMap a b -> AdjacencyMap b a"""
+    AdjacencyMap(g.rightAdjacencyMap, g.leftAdjacencyMap)
+
+
+def toBipartite[A, B](g: _AM.AdjacencyMap[Either[A, B]]) -> AdjacencyMap[A, B]:
+    """
+    toBipartite :: (Ord a, Ord b) => AM.AdjacencyMap (Either a b) -> AdjacencyMap a b
+    -- without the edges between two vertices of the same kind
+    """
+    sets = _AM.symmetricClosure(g).adjacencyMap
+
+    def side(this: T.Any, other: T.Any) -> frozendict[T.Any, T.FrozenSet[T.Any]] = frozendict({
+        x.x: f{*(y.x for y in ys if y `isinstance` other)} for x, ys in sets.items() if x `isinstance` this
+    })
+
+    return AdjacencyMap(side(Left, Right), side(Right, Left))
+
+
+def toBipartiteWith[A, B, C](func: A -> Either[B, C], g: _AM.AdjacencyMap[A]) -> AdjacencyMap[B, C] =
+    """toBipartiteWith :: (Ord a, Ord b, Ord c) => (a -> Either b c) -> AM.AdjacencyMap a -> AdjacencyMap b c"""
+    toBipartite(_AM.gmap(func, g))
+
+
+def fromBipartite[A, B](g: AdjacencyMap[A, B]) -> _AM.AdjacencyMap[Either[A, B]] =
+    """fromBipartite :: (Ord a, Ord b) => AdjacencyMap a b -> AM.AdjacencyMap (Either a b)"""
+    fromBipartiteWith(Left, Right, g)
+
+
+def fromBipartiteWith[A, B, C](f: A -> C, g: B -> C, graph: AdjacencyMap[A, B]) -> _AM.AdjacencyMap[C] =
+    """fromBipartiteWith :: Ord c => (a -> c) -> (b -> c) -> AdjacencyMap a b -> AM.AdjacencyMap c"""
+    _AM.fromAdjacencySets(
+        ((f(x), f{*map(g, ys)}) for x, ys in graph.leftAdjacencyMap.items())
+        :: ((g(y), f{*map(f, xs)}) for y, xs in graph.rightAdjacencyMap.items())
+    )
+
+
+def isEmpty(g: AdjacencyMap[T.Any, T.Any]) -> bool =
+    """isEmpty :: AdjacencyMap a b -> Bool"""
+    not g.leftAdjacencyMap and not g.rightAdjacencyMap
+
+
+def hasLeftVertex(x: T.Any, g: AdjacencyMap[T.Any, T.Any]) -> bool =
+    """hasLeftVertex :: Ord a => a -> AdjacencyMap a b -> Bool"""
+    x in g.leftAdjacencyMap
+
+
+def hasRightVertex(y: T.Any, g: AdjacencyMap[T.Any, T.Any]) -> bool =
+    """hasRightVertex :: Ord b => b -> AdjacencyMap a b -> Bool"""
+    y in g.rightAdjacencyMap
+
+
+case def hasVertex:
+    """hasVertex :: (Ord a, Ord b) => Either a b -> AdjacencyMap a b -> Bool"""
+    type(x: Either[T.Any, T.Any], g: AdjacencyMap[T.Any, T.Any]) -> bool
+    case(Left(x), g) = hasLeftVertex(x, g)
+    case(Right(y), g) = hasRightVertex(y, g)
+
+
+def hasEdge(x: T.Any, y: T.Any, g: AdjacencyMap[T.Any, T.Any]) -> bool =
+    """hasEdge :: (Ord a, Ord b) => a -> b -> AdjacencyMap a b -> Bool"""
+    y in g.leftAdjacencyMap.get(x, fs{})
+
+
+def leftVertexCount(g: AdjacencyMap[T.Any, T.Any]) -> int =
+    """leftVertexCount :: AdjacencyMap a b -> Int"""
+    len(g.leftAdjacencyMap)
+
+
+def rightVertexCount(g: AdjacencyMap[T.Any, T.Any]) -> int =
+    """rightVertexCount :: AdjacencyMap a b -> Int"""
+    len(g.rightAdjacencyMap)
+
+
+def vertexCount(g: AdjacencyMap[T.Any, T.Any]) -> int =
+    """vertexCount :: AdjacencyMap a b -> Int"""
+    leftVertexCount(g) + rightVertexCount(g)
+
+
+def edgeCount(g: AdjacencyMap[T.Any, T.Any]) -> int =
+    """edgeCount :: AdjacencyMap a b -> Int"""
+    sum(map(len, g.leftAdjacencyMap.values()))
+
+
+def leftVertexList[A](g: AdjacencyMap[A, T.Any]) -> T.List[A] =
+    """leftVertexList :: AdjacencyMap a b -> [a]"""
+    sorted(g.leftAdjacencyMap)  # type: ignore
+
+
+def rightVertexList[B](g: AdjacencyMap[T.Any, B]) -> T.List[B] =
+    """rightVertexList :: AdjacencyMap a b -> [b]"""
+    sorted(g.rightAdjacencyMap)  # type: ignore
+
+
+def vertexList[A, B](g: AdjacencyMap[A, B]) -> T.List[Either[A, B]] =
+    """vertexList :: AdjacencyMap a b -> [Either a b]"""
+    [*map(Left, leftVertexList(g)), *map(Right, rightVertexList(g))]
+
+
+def edgeList[A, B](g: AdjacencyMap[A, B]) -> T.List[(A; B)] =
+    """edgeList :: AdjacencyMap a b -> [(a, b)]"""
+    [(x, y) for x, ys in leftAdjacencyList(g) for y in ys]
+
+
+def leftVertexSet[A](g: AdjacencyMap[A, T.Any]) -> T.FrozenSet[A] =
+    """leftVertexSet :: AdjacencyMap a b -> Set a"""
+    frozenset(g.leftAdjacencyMap)
+
+
+def rightVertexSet[B](g: AdjacencyMap[T.Any, B]) -> T.FrozenSet[B] =
+    """rightVertexSet :: AdjacencyMap a b -> Set b"""
+    frozenset(g.rightAdjacencyMap)
+
+
+def vertexSet[A, B](g: AdjacencyMap[A, B]) -> T.FrozenSet[Either[A, B]] =
+    """vertexSet :: (Ord a, Ord b) => AdjacencyMap a b -> Set (Either a b)"""
+    frozenset(vertexList(g))
+
+
+def edgeSet[A, B](g: AdjacencyMap[A, B]) -> T.FrozenSet[(A; B)] =
+    """edgeSet :: (Ord a, Ord b) => AdjacencyMap a b -> Set (a, b)"""
+    frozenset(edgeList(g))
+
+
+def leftAdjacencyList[A, B](g: AdjacencyMap[A, B]) -> T.List[(A; T.List[B])] =
+    """leftAdjacencyList :: AdjacencyMap a b -> [(a, [b])]"""
+    [(x, sorted(g.leftAdjacencyMap[x])) for x in leftVertexList(g)]  # type: ignore
+
+
+def rightAdjacencyList[A, B](g: AdjacencyMap[A, B]) -> T.List[(B; T.List[A])] =
+    """rightAdjacencyList :: AdjacencyMap a b -> [(b, [a])]"""
+    leftAdjacencyList(swap(g))
+
+
+def evenList[A, B](pairs: (A; B)$[]) -> T.List[A | B] =
+    """
+    evenList :: [(a, b)] -> List a b
+    -- a list of lefts and rights by turns, from pairs of them
+    """
+    list(flatten(pairs))
+
+
+def oddList[A, B](x: A, pairs: (B; A)$[]) -> T.List[A | B] =
+    """oddList :: a -> [(b, a)] -> List a b -- one that starts and ends with a left"""
+    [x, *evenList(pairs)]
+
+
+def \path(xs: T.Any$[]) -> AdjacencyMap[T.Any, T.Any]:
+    """path :: (Ord a, Ord b) => List a b -> AdjacencyMap a b -- through lefts and rights by turns"""
+    items = list(xs)
+    if len(items) == 1:
+        return leftVertex(items[0])
+    return edges(zip(items[::2], items[1::2]) :: zip(items[2::2], items[1::2]))
+
+
+def circuit[A, B](pairs: (A; B)$[]) -> AdjacencyMap[A, B]:
+    """circuit :: (Ord a, Ord b) => [(a, b)] -> AdjacencyMap a b"""
+    items = list(pairs)
+    return path(evenList(items :: items[:1]))
+
+
+def biclique[A, B](xs: A$[], ys: B$[]) -> AdjacencyMap[A, B]:
+    """biclique :: (Ord a, Ord b) => [a] -> [b] -> AdjacencyMap a b -- with an edge between each two"""
+    left, right = frozenset(xs), frozenset(ys)
+    return AdjacencyMap(frozendict.fromkeys(left, right), frozendict.fromkeys(right, left))
+
+
+def star[A, B](x: A, ys: B$[]) -> AdjacencyMap[A, B] =
+    """star :: (Ord a, Ord b) => a -> [b] -> AdjacencyMap a b"""
+    biclique([x], ys)
+
+
+def stars[A, B](xs: (A; B$[])$[]) -> AdjacencyMap[A, B] =
+    """stars :: (Ord a, Ord b) => [(a, [b])] -> AdjacencyMap a b"""
+    overlays(starmap(star, xs))
+
+
+def mesh[A, B](xs: A$[], ys: B$[]) -> AdjacencyMap[(A; B), (A; B)] =
+    """mesh :: (Ord a, Ord b) => [a] -> [b] -> AdjacencyMap (a, b) (a, b) -- a grid"""
+    box(path(xs), path(ys))
+
+
+def removeLeftVertex[A, B](x: A, g: AdjacencyMap[A, B]) -> AdjacencyMap[A, B] =
+    """removeLeftVertex :: Ord a => a -> AdjacencyMap a b -> AdjacencyMap a b"""
+    AdjacencyMap(
+        frozendict({v: ys for v, ys in g.leftAdjacencyMap.items() if v != x}),
+        frozendict({y: xs - f{x} for y, xs in g.rightAdjacencyMap.items()}),
+    )
+
+
+def removeRightVertex[A, B](y: B, g: AdjacencyMap[A, B]) -> AdjacencyMap[A, B] =
+    """removeRightVertex :: Ord b => b -> AdjacencyMap a b -> AdjacencyMap a b"""
+    swap(removeLeftVertex(y, swap(g)))
+
+
+def removeEdge[A, B](x: A, y: B, g: AdjacencyMap[A, B]) -> AdjacencyMap[A, B] =
+    """removeEdge :: (Ord a, Ord b) => a -> b -> AdjacencyMap a b -> AdjacencyMap a b"""
+    AdjacencyMap(
+        g.leftAdjacencyMap | {x: g.leftAdjacencyMap[x] - f{y}},
+        g.rightAdjacencyMap | {y: g.rightAdjacencyMap[y] - f{x}}
+    ) if hasEdge(x, y, g) else g
+
+
+def bimap[A, B, C, D](f: A -> C, g: B -> D, graph: AdjacencyMap[A, B]) -> AdjacencyMap[C, D] =
+    """bimap :: (Ord a, Ord b, Ord c, Ord d) => (a -> c) -> (b -> d) -> AdjacencyMap a b -> AdjacencyMap c d"""
+    AdjacencyMap(
+        frozendict(_AM._grouped((f(x), f{*map(g, ys)}) for x, ys in graph.leftAdjacencyMap.items())),
+        frozendict(_AM._grouped((g(y), f{*map(f, xs)}) for y, xs in graph.rightAdjacencyMap.items())),
+    )
+
+
+def box[A, B](x: AdjacencyMap[A, A], y: AdjacencyMap[B, B]) -> AdjacencyMap[(A; B), (A; B)] =
+    """
+    box :: (Ord a, Ord b) => AdjacencyMap a a -> AdjacencyMap b b -> AdjacencyMap (a, b) (a, b)
+    -- their Cartesian product, where a pair of two of the same kind is on the left
+    """
+    boxWith((,), (,), (,), (,), x, y)
+
+
+def boxWith[A, B, C, D, E, F](
+    ac: (A, C) -> E, bd: (B, D) -> E, ad: (A, D) -> F, bc: (B, C) -> F, x: AdjacencyMap[A, B], y: AdjacencyMap[C, D]
+) -> AdjacencyMap[E, F]:
+    """
+    boxWith :: (a -> c -> e) -> (b -> d -> e) -> (a -> d -> f) -> (b -> c -> f)
+            -> AdjacencyMap a b -> AdjacencyMap c d -> AdjacencyMap e f
+    """
+
+    def combine(pair: (T.Any; T.Any)) -> Either[E, F] = match pair:
+        case (Left(a), Left(c)) = Left(ac(a, c))
+        case (Left(a), Right(d)) = Right(ad(a, d))
+        case (Right(b), Left(c)) = Right(bc(b, c))
+        case (Right(b), Right(d)) = Left(bd(b, d))
+
+    return toBipartiteWith(combine, _AM.box(fromBipartite(x), fromBipartite(y)))
+
+
+def consistent(g: AdjacencyMap[T.Any, T.Any]) -> bool =
+    """consistent :: (Ord a, Ord b) => AdjacencyMap a b -> Bool -- whether both maps have the same edges"""
+    edgeSet(g) == f{*((x, y) for y, x in edgeList(swap(g)))}
+
+
+__all__ = [
+    "AdjacencyMap",
+    "empty",
+    "leftVertex",
+    "rightVertex",
+    "vertex",
+    "edge",
+    "overlay",
+    "connect",
+    "vertices",
+    "edges",
+    "overlays",
+    "connects",
+    "swap",
+    "toBipartite",
+    "toBipartiteWith",
+    "fromBipartite",
+    "fromBipartiteWith",
+    "isEmpty",
+    "hasLeftVertex",
+    "hasRightVertex",
+    "hasVertex",
+    "hasEdge",
+    "leftVertexCount",
+    "rightVertexCount",
+    "vertexCount",
+    "edgeCount",
+    "leftVertexList",
+    "rightVertexList",
+    "vertexList",
+    "edgeList",
+    "leftVertexSet",
+    "rightVertexSet",
+    "vertexSet",
+    "edgeSet",
+    "leftAdjacencyList",
+    "rightAdjacencyList",
+    "evenList",
+    "oddList",
+    "path",
+    "circuit",
+    "biclique",
+    "star",
+    "stars",
+    "mesh",
+    "removeLeftVertex",
+    "removeRightVertex",
+    "removeEdge",
+    "bimap",
+    "box",
+    "boxWith",
+    "consistent",
+]

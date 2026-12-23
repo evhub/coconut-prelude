@@ -1,0 +1,229 @@
+"""
+Algebra.Graph.Bipartite.AdjacencyMap.Algorithm (from the algebraic-graphs
+package): whether a graph is bipartite, and the largest matching of one that
+is, with the smallest set of vertices that all of its edges are at.
+
+    detectParts(AM.edges([(1, 2), (2, 3)]))    # Right: 1 and 3 on the left, 2 on the right
+    detectParts(AM.circuit([1, 2, 3])) == Left([1, 2, 3])
+
+    jobs = edges([("Ann", "cook"), ("Bob", "cook"), ("Bob", "clean")])
+    maxMatching(jobs) == matching([("Ann", "cook"), ("Bob", "clean")])
+"""
+
+import typing as T
+
+from prelude.base.show import showParen, showsPrec
+from prelude.base.types import Either, Left, Right
+from prelude.Algebra.Graph.AdjacencyMap.Algorithm import _is_new, _unlinked
+from prelude.Algebra.Graph.Bipartite.AdjacencyMap import (
+    AdjacencyMap, edgeList, hasEdge, leftVertexList, leftVertexSet, rightVertexSet, toBipartiteWith,
+)
+from prelude.Algebra.Graph.Internal import ordered
+import prelude.Algebra.Graph.AdjacencyMap as _AM
+
+
+#: type OddCycle a = [a]
+type OddCycle[A] = T.List[A]
+
+
+def detectParts[A](g: _AM.AdjacencyMap[A]) -> Either[T.List[A], AdjacencyMap[A, A]]:
+    """
+    detectParts :: Ord a => AM.AdjacencyMap a -> Either (OddCycle a) (AdjacencyMap a a)
+    -- the vertices of a graph (without the directions of its edges) in two
+    --  parts, with none of the edges inside one of them, or a cycle of odd
+    --  length if there aren't any
+    """
+    both = _AM.symmetricClosure(g)
+    on_left: T.Dict[A, bool] = {}
+
+    def step(stack: T.Any) -> (T.Any; T.Any)?:
+        """Puts a vertex in a part, and gives how it was reached if it's already in the other one."""
+        if not stack:
+            return None
+        (x, left, way), rest = stack
+        if x in on_left:
+            return ((x, way) if on_left[x] != left else (), rest)
+        on_left[x] = left  # NOQA (it's only used here)
+        return ((), reduce(
+            (below, y) => ((y, not left, (x, way)), below), reversed(sorted(_AM.postSet(x, both))), rest  # type: ignore
+        ))
+
+    # (a vertex that's a root has no way there, and starts a part unless it's been reached already)
+    def search(x: A) -> T.Any = () if x in on_left else next(filter(None, unfold(step, ((x, True, ()), ()))), ())
+
+    wrong = next(filter(None, map(search, _AM.vertexList(both))), ())
+    if not wrong:
+        return Right(toBipartiteWith(x => Left(x) if on_left[x] else Right(x), both))
+    end, way = wrong
+    return Left(list(dropwhile((.!=end), _unlinked(way))))
+
+
+@ordered
+data Matching[A, B](pairOfLeft: frozendict[A, B], pairOfRight: frozendict[B, A]):
+    """
+    data Matching a b = Matching {pairOfLeft :: Map a b, pairOfRight :: Map b a}
+    -- edges with no vertex in common
+    """
+    def __orderKey__(self) -> T.Any = sorted(self.pairOfLeft.items())  # type: ignore
+
+    def __showsPrec__(self, d: int) -> (str -> str) =
+        showParen(d > 10, s => "matching " + showsPrec(11, self.__orderKey__())(s))
+
+
+def matching[A, B](pairs: (A; B)$[]) -> Matching[A, B] =
+    """matching :: (Ord a, Ord b) => [(a, b)] -> Matching a b -- where a later pair replaces those that share a vertex"""
+    reduce(_with_pair, pairs, Matching(fd{}, fd{}))
+
+
+def _with_pair[A, B](m: Matching[A, B], pair: (A; B)) -> Matching[A, B]:
+    x, y = pair
+    lefts = {a: b for a, b in m.pairOfLeft.items() if a != x and b != y} | {x: y}
+    return Matching(frozendict(lefts), frozendict({b: a for a, b in lefts.items()}))
+
+
+def isMatchingOf[A, B](m: Matching[A, B], g: AdjacencyMap[A, B]) -> bool =
+    """isMatchingOf :: (Ord a, Ord b) => Matching a b -> AdjacencyMap a b -> Bool"""
+    consistentMatching(m) and all(hasEdge(x, y, g) for x, y in m.pairOfLeft.items())
+
+
+def matchingSize(m: Matching[T.Any, T.Any]) -> int =
+    """matchingSize :: Matching a b -> Int"""
+    len(m.pairOfLeft)
+
+
+def maxMatching[A, B](g: AdjacencyMap[A, B]) -> Matching[A, B] =
+    """maxMatching :: (Ord a, Ord b) => AdjacencyMap a b -> Matching a b -- one of the largest"""
+    _improved(g, Matching(fd{}, fd{}))
+
+
+def _improved[A, B](g: AdjacencyMap[A, B], m: Matching[A, B]) -> Matching[A, B]:
+    """Adds pairs to a matching until it's as large as it can be."""
+    # which left vertex each right one was reached from, and which unmatched one each left one was
+    reached_from: T.Dict[B, A] = {}
+    root = {x: x for x in leftVertexList(g) if x not in m.pairOfLeft}
+    # an unmatched right vertex that was reached from each unmatched left one
+    ends: T.Dict[A, B] = {}
+
+    def reach(x: A, y: B) -> T.List[A]:
+        reached_from[y] = x  # NOQA (these only last for one search)
+        if y in m.pairOfRight:
+            following = m.pairOfRight[y]
+            root[following] = root[x]  # NOQA
+            return [following]
+        ends.setdefault(root[x], y)  # NOQA
+        return []
+
+    def spread(xs: T.List[A]) -> T.List[A] =
+        [z for x in xs for y in sorted(g.leftAdjacencyMap[x]) if y not in reached_from for z in reach(x, y)]  # type: ignore
+
+    # (the searches from each of them don't share any vertices, so all of the ways that are found can be used at once)
+    consume(takewhile(bool, iterate(spread, list(root))))
+    if not ends:
+        return m
+
+    def way_to(end: B) -> (A; B)$[] =
+        unfold(y => None if y is None else ((reached_from[y], y), m.pairOfLeft.get(reached_from[y])), end)
+
+    pairs = m.pairOfLeft | dict(flatten(map(way_to, ends.values())))
+    return _improved(g, Matching(frozendict(pairs), frozendict({y: x for x, y in pairs.items()})))
+
+
+#: type VertexCover a b = (Set a, Set b)
+type VertexCover[A, B] = (T.FrozenSet[A]; T.FrozenSet[B])
+
+#: type IndependentSet a b = (Set a, Set b)
+type IndependentSet[A, B] = (T.FrozenSet[A]; T.FrozenSet[B])
+
+
+def isVertexCoverOf[A, B](cover: (T.AbstractSet[A]; T.AbstractSet[B]), g: AdjacencyMap[A, B]) -> bool:
+    """isVertexCoverOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether every edge is at one of these"""
+    xs, ys = cover
+    return xs <= leftVertexSet(g) and ys <= rightVertexSet(g) and all(x in xs or y in ys for x, y in edgeList(g))
+
+
+def vertexCoverSize(cover: (T.AbstractSet[T.Any]; T.AbstractSet[T.Any])) -> int =
+    """vertexCoverSize :: VertexCover a b -> Int"""
+    sum(map(len, cover))
+
+
+def minVertexCover[A, B](g: AdjacencyMap[A, B]) -> (T.FrozenSet[A]; T.FrozenSet[B]) =
+    """minVertexCover :: (Ord a, Ord b) => AdjacencyMap a b -> VertexCover a b -- as large as maxMatching"""
+    augmentingPath(maxMatching(g), g).x  # type: ignore
+
+
+def isIndependentSetOf[A, B](chosen: (T.AbstractSet[A]; T.AbstractSet[B]), g: AdjacencyMap[A, B]) -> bool:
+    """isIndependentSetOf :: (Ord a, Ord b) => (Set a, Set b) -> AdjacencyMap a b -> Bool -- whether there's no edge between these"""
+    xs, ys = chosen
+    return xs <= leftVertexSet(g) and ys <= rightVertexSet(g) and not any(x in xs and y in ys for x, y in edgeList(g))
+
+
+def independentSetSize(chosen: (T.AbstractSet[T.Any]; T.AbstractSet[T.Any])) -> int =
+    """independentSetSize :: IndependentSet a b -> Int"""
+    sum(map(len, chosen))
+
+
+def maxIndependentSet[A, B](g: AdjacencyMap[A, B]) -> (T.FrozenSet[A]; T.FrozenSet[B]):
+    """maxIndependentSet :: (Ord a, Ord b) => AdjacencyMap a b -> IndependentSet a b"""
+    xs, ys = minVertexCover(g)
+    return (leftVertexSet(g) - xs, rightVertexSet(g) - ys)
+
+
+def augmentingPath[A, B](
+    m: Matching[A, B], g: AdjacencyMap[A, B]
+) -> Either[(T.FrozenSet[A]; T.FrozenSet[B]), T.List[A | B]]:
+    """
+    augmentingPath :: (Ord a, Ord b) => Matching a b -> AdjacencyMap a b -> Either (VertexCover a b) (List a b)
+    -- a path from an unmatched vertex to another, of edges that are and
+    --  aren't in the matching by turns, so there's a larger one; or, if
+    --  there's none, a vertex cover of the same size, which proves it
+    """
+    seen_left: T.Set[A] = set()
+    seen_right: T.Set[B] = set()
+
+    def visit(x: A, way: T.Any, rest: T.Any) -> T.Any:
+        """Goes on to everything next to a left vertex."""
+        if not _is_new(seen_left, x):
+            return rest
+        return reduce(
+            (below, y) => ((y, (y, (x, way))), below), reversed(sorted(g.leftAdjacencyMap[x])), rest  # type: ignore
+        )
+
+    def step(stack: T.Any) -> (T.Any; T.Any)?:
+        if not stack:
+            return None
+        (y, way), rest = stack
+        _is_new(seen_right, y)
+        if y not in m.pairOfRight:
+            return (way, rest)
+        return ((), visit(m.pairOfRight[y], way, rest))
+
+    def search(x: A) -> T.Any = next(filter(None, unfold(step, visit(x, (), ()))), ())
+
+    found = next(filter(None, map(search, (x for x in leftVertexList(g) if x not in m.pairOfLeft))), ())
+    return Right(_unlinked(found)) if found else Left((leftVertexSet(g) - seen_left, frozenset(seen_right)))
+
+
+def consistentMatching(m: Matching[T.Any, T.Any]) -> bool =
+    """consistentMatching :: (Ord a, Ord b) => Matching a b -> Bool -- whether both maps have the same pairs"""
+    m.pairOfLeft == {x: y for y, x in m.pairOfRight.items()}
+
+
+__all__ = [
+    "detectParts",
+    "Matching",
+    "matching",
+    "isMatchingOf",
+    "matchingSize",
+    "maxMatching",
+    "isVertexCoverOf",
+    "vertexCoverSize",
+    "minVertexCover",
+    "isIndependentSetOf",
+    "independentSetSize",
+    "maxIndependentSet",
+    "augmentingPath",
+    "consistentMatching",
+    "OddCycle",
+    "VertexCover",
+    "IndependentSet",
+]

@@ -1,0 +1,61 @@
+"""
+Tests of Control.Monad.Managed.
+"""
+
+from prelude import IO, Unit, pure
+from prelude.Control.Exception import finally_
+from prelude.Control.Monad.Managed import Managed, defer, managed, managed_, runManaged, using, with_
+from prelude.Control.Monad.Trans.Reader import ReaderT, ask, runReaderT
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef
+from prelude.base.classes import liftIO
+from prelude.base.do_notation import do
+from prelude.base.io import unsafePerformIO
+from prelude.tests.helpers import raised
+
+
+def _saying(log: IORef[str[]], what: str) -> IO[Unit] = modifyIORef(log, xs => (*xs, what))
+
+
+def _resource(log: IORef[str[]], name: str) -> Managed[str] = managed(use => (
+    _saying(log, "open " + name).__bind__(_ => use(name.upper())) `finally_` _saying(log, "close " + name)
+))
+
+
+def _run(program: IORef[str[]] -> IO[object]) -> str[]:
+    log = unsafePerformIO(newIORef(()))
+    unsafePerformIO(program(log))
+    return unsafePerformIO(readIORef(log))
+
+
+def test_managed():
+    @do
+    async def block(log: IORef[str[]]) -> Managed[Unit]:
+        a = await _resource(log, "a")
+        await defer(_saying(log, "deferred"))
+        b = await _resource(log, "b")
+        await managed_(io => _saying(log, "around").__bind__(_ => io))
+        await liftIO(_saying(log, a + b))
+        return pure(())
+
+    assert _run(log => runManaged(block(log))) == (
+        "open a", "open b", "around", "AB", "close b", "deferred", "close a"
+    )
+
+
+def test_with():
+    log = unsafePerformIO(newIORef(()))
+    assert unsafePerformIO(with_(_resource(log, "a"), a => pure(a + "!"))) == "A!"
+    fails = with_(_resource(log, "b"), _ => IO(() => 1 / 0))
+    assert raised(=> unsafePerformIO(fails)) `isinstance` ZeroDivisionError
+    assert unsafePerformIO(readIORef(log)) == ("open a", "close a", "open b", "close b")
+
+
+def test_using():
+    @do
+    async def block(log: IORef[str[]]) -> ReaderT[str, Managed, Unit]:
+        name = await ask
+        a = await using(_resource(log, name))
+        await liftIO(_saying(log, a))
+        return pure(())
+
+    assert _run(log => runManaged(runReaderT(block(log), "x"))) == ("open x", "X", "close x")

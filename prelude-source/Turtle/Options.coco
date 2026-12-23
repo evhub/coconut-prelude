@@ -1,0 +1,203 @@
+"""
+Turtle.Options (from the turtle package): simple parsers of a script's
+arguments, which are Options.Applicative's Parsers:
+
+    options("Greets somebody", liftA2((,), optText("name", "n"), argInt("times")))
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO, mappend, mconcat
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Options.Applicative import (
+    Parser, ReadM, ShowHelpText, customExecParser, header, helper, hsubparser, prefs, progDesc, readerAbort, readerAsk,
+    showHelpOnEmpty, showHelpOnError,
+)
+from prelude.Options.Applicative.Builder import Mod
+from prelude.Text.Read import readMaybe
+from prelude.Turtle.Line import Line, textToLine
+import prelude.Options.Applicative as _O
+
+
+#: newtype ArgName, which is upper case where the help is about its value
+type ArgName = str
+#: newtype CommandName
+type CommandName = str
+#: type ShortName = Char
+type ShortName = str
+#: newtype Description
+type Description = str
+#: newtype Header
+type Header = str
+#: newtype Footer
+type Footer = str
+#: type Version = Text
+type Version = str
+#: newtype HelpMessage
+type HelpMessage = str
+
+
+_prefs = prefs(showHelpOnError `mappend` showHelpOnEmpty)
+
+
+def options[A](desc: Description, parser: Parser[A]) -> IO[A] =
+    """
+    options :: MonadIO io => Description -> Parser a -> io a
+    -- parses the program's arguments, or shows its help and exits
+    """
+    liftIO(customExecParser(_prefs, _O.info(helper.__ap__(parser), header(desc))))
+
+
+def optionsExt[A](head: Header, foot: Footer, desc: Description, version: Version, parser: Parser[A]) -> IO[A] =
+    """
+    optionsExt :: MonadIO io => Header -> Footer -> Description -> Version -> Parser a -> io a
+    -- with a --version too
+    """
+    liftIO(customExecParser(_prefs, _O.info(
+        helper.__ap__(version_option.__ap__(parser)), mconcat([header(head), _O.footer(foot), progDesc(desc)])
+    ))) where:
+        version_option = _O.infoOption(version, _O.long("version") `mappend` _O.help("Show version"))
+
+
+def _reader[A](parse: str -> Maybe[A]) -> ReadM[A] =
+    readerAsk.__bind__(text => _maybe_read(parse(text)))
+
+
+def _maybe_read[A](found: Maybe[A]) -> ReadM[A] =
+    ReadM.__pure__(found.x) if found `isinstance` Just else readerAbort(ShowHelpText(nothing))
+
+
+def _described(message: HelpMessage?, *mods: Mod) -> Mod =
+    mconcat([*mods, *(() if message is None else (_O.help(message),))])
+
+
+def switch(name: ArgName, short: ShortName, message: HelpMessage? = None) -> Parser[bool] =
+    """switch :: ArgName -> ShortName -> Optional HelpMessage -> Parser Bool"""
+    _O.switch(_described(message, _O.long(name), _O.short(short)))
+
+
+def opt[A](parse: str -> Maybe[A], name: ArgName, short: ShortName, message: HelpMessage? = None) -> Parser[A] =
+    """opt :: (Text -> Maybe a) -> ArgName -> ShortName -> Optional HelpMessage -> Parser a"""
+    _O.option(_reader(parse), _described(message, _O.metavar(name.upper()), _O.long(name), _O.short(short)))
+
+
+def _reading(typ: T.Any) -> (str -> Maybe[T.Any]) = text => readMaybe(text, typ)
+
+
+def optRead(typ: T.Any, name: ArgName, short: ShortName, message: HelpMessage? = None) -> Parser[T.Any] =
+    """optRead :: Read a => ArgName -> ShortName -> Optional HelpMessage -> Parser a -- after the type to read"""
+    opt(_reading(typ), name, short, message)
+
+
+def optInt(name: ArgName, short: ShortName, message: HelpMessage? = None) -> Parser[int] =
+    """optInt :: ArgName -> ShortName -> Optional HelpMessage -> Parser Int"""
+    optRead(int, name, short, message)
+
+
+#: optInteger :: ArgName -> ShortName -> Optional HelpMessage -> Parser Integer
+optInteger = optInt
+
+
+def optDouble(name: ArgName, short: ShortName, message: HelpMessage? = None) -> Parser[float] =
+    """optDouble :: ArgName -> ShortName -> Optional HelpMessage -> Parser Double"""
+    optRead(float, name, short, message)
+
+
+def optText(name: ArgName, short: ShortName, message: HelpMessage? = None) -> Parser[str] =
+    """optText :: ArgName -> ShortName -> Optional HelpMessage -> Parser Text"""
+    opt(Just, name, short, message)
+
+
+def optLine(name: ArgName, short: ShortName, message: HelpMessage? = None) -> Parser[Line] =
+    """optLine :: ArgName -> ShortName -> Optional HelpMessage -> Parser Line"""
+    opt(textToLine, name, short, message)
+
+
+#: optPath :: ArgName -> ShortName -> Optional HelpMessage -> Parser FilePath
+optPath = optText
+
+
+def arg[A](parse: str -> Maybe[A], name: ArgName, message: HelpMessage? = None) -> Parser[A] =
+    """arg :: (Text -> Maybe a) -> ArgName -> Optional HelpMessage -> Parser a"""
+    _O.argument(_reader(parse), _described(message, _O.metavar(name.upper())))
+
+
+def argRead(typ: T.Any, name: ArgName, message: HelpMessage? = None) -> Parser[T.Any] =
+    """argRead :: Read a => ArgName -> Optional HelpMessage -> Parser a -- after the type to read"""
+    arg(_reading(typ), name, message)
+
+
+def argInt(name: ArgName, message: HelpMessage? = None) -> Parser[int] =
+    """argInt :: ArgName -> Optional HelpMessage -> Parser Int"""
+    argRead(int, name, message)
+
+
+#: argInteger :: ArgName -> Optional HelpMessage -> Parser Integer
+argInteger = argInt
+
+
+def argDouble(name: ArgName, message: HelpMessage? = None) -> Parser[float] =
+    """argDouble :: ArgName -> Optional HelpMessage -> Parser Double"""
+    argRead(float, name, message)
+
+
+def argText(name: ArgName, message: HelpMessage? = None) -> Parser[str] =
+    """argText :: ArgName -> Optional HelpMessage -> Parser Text"""
+    arg(Just, name, message)
+
+
+def argLine(name: ArgName, message: HelpMessage? = None) -> Parser[Line] =
+    """argLine :: ArgName -> Optional HelpMessage -> Parser Line"""
+    arg(textToLine, name, message)
+
+
+#: argPath :: ArgName -> Optional HelpMessage -> Parser FilePath
+argPath = argText
+
+
+def subcommand[A](name: CommandName, desc: Description, parser: Parser[A]) -> Parser[A] =
+    """subcommand :: CommandName -> Description -> Parser a -> Parser a"""
+    hsubparser(_O.command(name, _O.info(parser, progDesc(desc))) `mappend` _O.metavar(name))
+
+
+def subcommandGroup(
+    title: Description, commands: (CommandName; Description; Parser[T.Any])$[]
+) -> Parser[T.Any] =
+    """subcommandGroup :: Description -> [(CommandName, Description, Parser a)] -> Parser a"""
+    hsubparser(mconcat([
+        _O.commandGroup(title),
+        *(_O.command(name, _O.info(parser, progDesc(desc))) for name, desc, parser in cmds),
+        _O.metavar(" | ".join(name for name, _, _ in cmds)),
+    ])) where:
+        cmds = list(commands)
+
+
+__all__ = [
+    "options",
+    "optionsExt",
+    "switch",
+    "opt",
+    "optRead",
+    "optInt",
+    "optInteger",
+    "optDouble",
+    "optText",
+    "optLine",
+    "optPath",
+    "arg",
+    "argRead",
+    "argInt",
+    "argInteger",
+    "argDouble",
+    "argText",
+    "argLine",
+    "argPath",
+    "subcommand",
+    "subcommandGroup",
+    "ArgName",
+    "CommandName",
+    "ShortName",
+    "Description",
+    "HelpMessage",
+]

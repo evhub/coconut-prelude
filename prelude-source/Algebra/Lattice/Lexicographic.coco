@@ -1,0 +1,67 @@
+"""
+Algebra.Lattice.Lexicographic: pairs ordered by their first values, and by
+the second ones only if those are the same.
+"""
+
+import typing as T
+
+from prelude.Algebra.Lattice import bottom, join, meet, top
+from prelude.Algebra.PartialOrd import leq
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.util import deriving
+
+
+data Lexicographic[K, V](key: K, value: V) from Monadic[V]:
+    """
+    data Lexicographic k v = Lexicographic k v
+    """
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Lexicographic[T.Any, T.Any] = Lexicographic(bottom, x)
+
+    def __fmap__[W](self, func: V -> W) -> Lexicographic[K, W] = Lexicographic(self.key, func(self.value))
+
+    def __bind__[J, W](self, func: V -> Lexicographic[J, W]) -> Lexicographic[K | J, W] =
+        Lexicographic(join(self.key, following.key), following.value) where:
+            following = func(self.value)
+
+    def __toList__(self) -> V[] = [self.value]
+
+    def __or__[J, W](self, other: Lexicographic[J, W]) -> Lexicographic[K | J, V | W] =
+        _along(join, bottom, other, self, self, other)
+
+    def __and__[J, W](self, other: Lexicographic[J, W]) -> Lexicographic[K | J, V | W] =
+        _along(meet, top, self, other, self, other)
+
+    def __bottom__(self) -> Lexicographic[K, V] =
+        Lexicographic(bottom `asTypeOf` self.key, bottom `asTypeOf` self.value)
+
+    def __top__(self) -> Lexicographic[K, V] = Lexicographic(top `asTypeOf` self.key, top `asTypeOf` self.value)
+
+    def __leq__(self, other: Lexicographic[K, V]) -> bool =
+        leq(self.value, other.value) if self.key == other.key else leq(self.key, other.key)
+
+
+def _along(
+    op: (T.Any, T.Any) -> T.Any,
+    beyond: T.Any,
+    if_less: Lexicographic,
+    if_greater: Lexicographic,
+    x: Lexicographic,
+    y: Lexicographic,
+) -> Lexicographic =
+    """The join or meet of x and y, one of which it is if their keys are different but comparable."""
+    (
+        Lexicographic(x.key, op(x.value, y.value)) if x.key == y.key else
+        if_less if leq(x.key, y.key) else
+        if_greater if leq(y.key, x.key) else
+        Lexicographic(op(x.key, y.key), beyond `asTypeOf` x.value)
+    )
+
+
+deriving("Ord", "Read")(Lexicographic)
+
+
+__all__ = [
+    "Lexicographic",
+]

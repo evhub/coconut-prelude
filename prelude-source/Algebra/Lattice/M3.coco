@@ -1,0 +1,54 @@
+"""
+Algebra.Lattice.M3: the least lattice that's modular but isn't distributive.
+
+         M3i
+       /  |  \\
+    M3a  M3b  M3c
+       \\  |  /
+         M3o
+"""
+
+from prelude.util import deriving
+
+
+union M3:
+    """
+    data M3 = M3o | M3a | M3b | M3c | M3i
+    """
+    data M3o()
+    data M3a()
+    data M3b()
+    data M3c()
+    data M3i()
+
+    with:
+        case def __or__:
+            type(self, other: M3) -> M3
+            case(M3o(), y) = y
+            case(x, M3o()) = x
+            case(x, y) = x if x == y else M3i()
+
+        case def __and__:
+            type(self, other: M3) -> M3
+            case(M3i(), y) = y
+            case(x, M3i()) = x
+            case(x, y) = x if x == y else M3o()
+
+        @staticmethod
+        def __bottom__() -> M3 = M3o()
+
+        @staticmethod
+        def __top__() -> M3 = M3i()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(M3)
+
+
+__all__ = [
+    "M3",
+    "M3o",
+    "M3a",
+    "M3b",
+    "M3c",
+    "M3i",
+]

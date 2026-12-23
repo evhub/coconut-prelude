@@ -1,0 +1,23 @@
+"""
+Control.Monad.Managed.Safe: Control.Monad.Managed without with_, whose result
+could hold a resource that has been released.
+"""
+
+from prelude.Control.Monad.Managed import (
+    using,
+    managed,
+    managed_,
+    defer,
+    runManaged,
+    Managed,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "using",
+    "managed",
+    "managed_",
+    "defer",
+    "runManaged",
+    "Managed",
+]

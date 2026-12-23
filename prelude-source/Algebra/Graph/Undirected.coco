@@ -1,0 +1,326 @@
+"""
+Algebra.Graph.Undirected (from the algebraic-graphs package): graphs as
+expressions, whose edges have no direction.
+
+    edge(1, 2) == edge(2, 1)
+    star(1, [2, 3]) * 4 == 4 * star(1, [2, 3])
+    complement(path([1, 2, 3])) == edge(1, 3) + vertex(2)
+
+The rest of the functions of graph expressions are Algebra.Graph's, which
+take what's in one: g.expression.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.show import showsPrec
+from prelude.base.types import Maybe
+from prelude.Algebra.Graph.Internal import Algebraic, ordered
+from prelude.Algebra.Graph.Relation.Symmetric import Relation, fromSymmetric, toSymmetric
+from prelude.Algebra.Graph.Relation import Relation as _Directed
+from prelude.Data.Tree import Node
+import prelude.Algebra.Graph as _G
+import prelude.Algebra.Graph.AdjacencyMap as _AM
+import prelude.Algebra.Graph.Relation.Symmetric as _R
+
+
+@ordered
+data Graph[A](expression: _G.Graph[A]) from Monadic[A], Algebraic:
+    """
+    newtype Graph a = UG (G.Graph a)
+    """
+    def __overlay__(self, other: T.Any) -> T.Any = Graph(_G.overlay(self.expression, other.expression))
+
+    def __connect__(self, other: T.Any) -> T.Any = Graph(_G.connect(self.expression, other.expression))
+
+    @staticmethod
+    def __vertex__(x: T.Any) -> Graph[T.Any] = vertex(x)
+
+    @staticmethod
+    def __mempty__() -> Graph[T.Any] = empty
+
+    def __toAdjacencyMap__(self) -> T.Any = toRelation(self).__toAdjacencyMap__()
+
+    def __eq__(self, other: object) -> bool = other `isinstance` Graph and toRelation(self) == toRelation(other)
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(toRelation(self))
+
+    def __orderKey__(self) -> T.Any = toRelation(self).__orderKey__()
+
+    def __showsPrec__(self, d: int) -> (str -> str) = showsPrec(d, toRelation(self))
+
+    def __fmap__[B](self, func: A -> B) -> Graph[B] = Graph(self.expression.__fmap__(func))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Graph[T.Any] = vertex(x)
+
+    def __bind__[B](self, func: A -> Graph[B]) -> Graph[B] = Graph(self.expression.__bind__(x => func(x).expression))
+
+    def __ap__(self, xs: T.Any) -> Graph[T.Any] = Graph(self.expression.__ap__(xs.expression))
+
+    @staticmethod
+    def __empty__() -> Graph[T.Any] = empty
+
+    def __alt__(self, other: T.Any) -> T.Any = self.__overlay__(other)
+
+
+def toUndirected[A](g: _G.Graph[A]) -> Graph[A] =
+    """toUndirected :: G.Graph a -> Graph a"""
+    Graph(g)
+
+
+def fromUndirected[A](g: Graph[A]) -> _G.Graph[A] =
+    """fromUndirected :: Ord a => Graph a -> G.Graph a -- with every edge in both directions"""
+    _G.fromAdjacencyMap(fromSymmetric(toRelation(g)))
+
+
+def toRelation[A](g: Graph[A]) -> Relation[A] =
+    """toRelation :: Ord a => Graph a -> Relation a"""
+    toSymmetric(_Directed(_G.toAdjacencyMap(g.expression).adjacencyMap))
+
+
+#: empty :: Graph a
+empty: Graph[T.Any] = Graph(_G.empty)
+
+
+def vertex[A](x: A) -> Graph[A] =
+    """vertex :: a -> Graph a"""
+    Graph(_G.vertex(x))
+
+
+def edge[A](x: A, y: A) -> Graph[A] =
+    """edge :: a -> a -> Graph a"""
+    Graph(_G.edge(x, y))
+
+
+def vertices[A](xs: A$[]) -> Graph[A] =
+    """vertices :: [a] -> Graph a"""
+    Graph(_G.vertices(xs))
+
+
+def edges[A](xs: (A; A)$[]) -> Graph[A] =
+    """edges :: [(a, a)] -> Graph a"""
+    Graph(_G.edges(xs))
+
+
+def overlays[A](graphs: Graph[A]$[]) -> Graph[A] =
+    """overlays :: [Graph a] -> Graph a"""
+    Graph(_G.overlays(g.expression for g in graphs))
+
+
+def connects[A](graphs: Graph[A]$[]) -> Graph[A] =
+    """connects :: [Graph a] -> Graph a"""
+    Graph(_G.connects(g.expression for g in graphs))
+
+
+def \path[A](xs: A$[]) -> Graph[A] =
+    """path :: [a] -> Graph a"""
+    Graph(_G.path(xs))
+
+
+def circuit[A](xs: A$[]) -> Graph[A] =
+    """circuit :: [a] -> Graph a"""
+    Graph(_G.circuit(xs))
+
+
+def clique[A](xs: A$[]) -> Graph[A] =
+    """clique :: [a] -> Graph a"""
+    Graph(_G.clique(xs))
+
+
+def biclique[A](xs: A$[], ys: A$[]) -> Graph[A] =
+    """biclique :: [a] -> [a] -> Graph a"""
+    Graph(_G.biclique(xs, ys))
+
+
+def star[A](x: A, ys: A$[]) -> Graph[A] =
+    """star :: a -> [a] -> Graph a"""
+    Graph(_G.star(x, ys))
+
+
+def stars[A](xs: (A; A$[])$[]) -> Graph[A] =
+    """stars :: [(a, [a])] -> Graph a"""
+    Graph(_G.stars(xs))
+
+
+def tree[A](t: Node[A]) -> Graph[A] =
+    """tree :: Tree a -> Graph a"""
+    Graph(_G.tree(t))
+
+
+def forest[A](trees: Node[A]$[]) -> Graph[A] =
+    """forest :: Forest a -> Graph a"""
+    Graph(_G.forest(trees))
+
+
+def overlay[A, B](x: Graph[A], y: Graph[B]) -> Graph[A | B] =
+    """overlay :: Graph a -> Graph a -> Graph a"""
+    x.__overlay__(y)
+
+
+def connect[A, B](x: Graph[A], y: Graph[B]) -> Graph[A | B] =
+    """connect :: Graph a -> Graph a -> Graph a"""
+    x.__connect__(y)
+
+
+def foldg[A, R](e: R, v: A -> R, o: (R, R) -> R, c: (R, R) -> R, g: Graph[A]) -> R =
+    """
+    foldg :: b -> (a -> b) -> (b -> b -> b) -> (b -> b -> b) -> Graph a -> b
+    -- (for equal graphs to give equal results, c has to be commutative)
+    """
+    _G.foldg(e, v, o, c, g.expression)
+
+
+def isSubgraphOf[A](x: Graph[A], y: Graph[A]) -> bool =
+    """isSubgraphOf :: Ord a => Graph a -> Graph a -> Bool"""
+    _AM.isSubgraphOf(toRelation(x), toRelation(y))
+
+
+def isEmpty(g: Graph[T.Any]) -> bool =
+    """isEmpty :: Graph a -> Bool"""
+    _G.isEmpty(g.expression)
+
+
+def size(g: Graph[T.Any]) -> int =
+    """size :: Graph a -> Int"""
+    _G.size(g.expression)
+
+
+def hasVertex(x: T.Any, g: Graph[T.Any]) -> bool =
+    """hasVertex :: Eq a => a -> Graph a -> Bool"""
+    _G.hasVertex(x, g.expression)
+
+
+def hasEdge(x: T.Any, y: T.Any, g: Graph[T.Any]) -> bool =
+    """hasEdge :: Eq a => a -> a -> Graph a -> Bool"""
+    _G.hasEdge(x, y, g.expression) or _G.hasEdge(y, x, g.expression)
+
+
+def vertexCount(g: Graph[T.Any]) -> int =
+    """vertexCount :: Ord a => Graph a -> Int"""
+    _G.vertexCount(g.expression)
+
+
+def edgeCount(g: Graph[T.Any]) -> int =
+    """edgeCount :: Ord a => Graph a -> Int"""
+    _R.edgeCount(toRelation(g))
+
+
+def vertexList[A](g: Graph[A]) -> T.List[A] =
+    """vertexList :: Ord a => Graph a -> [a]"""
+    _G.vertexList(g.expression)
+
+
+def edgeList[A](g: Graph[A]) -> T.List[(A; A)] =
+    """edgeList :: Ord a => Graph a -> [(a, a)] -- each with the lesser vertex first"""
+    _R.edgeList(toRelation(g))
+
+
+def vertexSet[A](g: Graph[A]) -> T.FrozenSet[A] =
+    """vertexSet :: Ord a => Graph a -> Set a"""
+    _G.vertexSet(g.expression)
+
+
+def edgeSet[A](g: Graph[A]) -> T.FrozenSet[(A; A)] =
+    """edgeSet :: Ord a => Graph a -> Set (a, a)"""
+    _R.edgeSet(toRelation(g))
+
+
+def adjacencyList[A](g: Graph[A]) -> T.List[(A; T.List[A])] =
+    """adjacencyList :: Ord a => Graph a -> [(a, [a])]"""
+    _AM.adjacencyList(toRelation(g))
+
+
+def neighbours[A](x: A, g: Graph[A]) -> T.FrozenSet[A] =
+    """neighbours :: Ord a => a -> Graph a -> Set a"""
+    _R.neighbours(x, toRelation(g))
+
+
+def removeVertex[A](x: A, g: Graph[A]) -> Graph[A] =
+    """removeVertex :: Eq a => a -> Graph a -> Graph a"""
+    Graph(_G.removeVertex(x, g.expression))
+
+
+def removeEdge[A](x: A, y: A, g: Graph[A]) -> Graph[A] =
+    """removeEdge :: Eq a => a -> a -> Graph a -> Graph a"""
+    Graph(_G.removeEdge(x, y, _G.removeEdge(y, x, g.expression)))
+
+
+def replaceVertex[A](x: A, y: A, g: Graph[A]) -> Graph[A] =
+    """replaceVertex :: Eq a => a -> a -> Graph a -> Graph a"""
+    Graph(_G.replaceVertex(x, y, g.expression))
+
+
+def mergeVertices[A](pred: A -> bool, y: A, g: Graph[A]) -> Graph[A] =
+    """mergeVertices :: (a -> Bool) -> a -> Graph a -> Graph a"""
+    Graph(_G.mergeVertices(pred, y, g.expression))
+
+
+def induce[A](pred: A -> bool, g: Graph[A]) -> Graph[A] =
+    """induce :: (a -> Bool) -> Graph a -> Graph a"""
+    Graph(_G.induce(pred, g.expression))
+
+
+def induceJust[A](g: Graph[Maybe[A]]) -> Graph[A] =
+    """induceJust :: Graph (Maybe a) -> Graph a"""
+    Graph(_G.induceJust(g.expression))
+
+
+def complement[A](g: Graph[A]) -> Graph[A]:
+    """
+    complement :: Ord a => Graph a -> Graph a
+    -- with an edge between two vertices if there isn't one here, and the same loops
+    """
+    # (what's in only one of these: loops, and the edges that aren't there)
+    before = edgeSet(g)
+    xs = vertexList(g)
+    every = f{*((x, y) for i, x in enumerate(xs) for y in xs$[i + 1 :])}
+    return Graph(_G.overlay(_G.vertices(xs), _G.edges(sorted(before ^ every))))
+
+
+__all__ = [
+    "Graph",
+    "toUndirected",
+    "fromUndirected",
+    "toRelation",
+    "empty",
+    "vertex",
+    "edge",
+    "vertices",
+    "edges",
+    "overlays",
+    "connects",
+    "path",
+    "circuit",
+    "clique",
+    "biclique",
+    "star",
+    "stars",
+    "tree",
+    "forest",
+    "overlay",
+    "connect",
+    "foldg",
+    "isSubgraphOf",
+    "isEmpty",
+    "size",
+    "hasVertex",
+    "hasEdge",
+    "vertexCount",
+    "edgeCount",
+    "vertexList",
+    "edgeList",
+    "vertexSet",
+    "edgeSet",
+    "adjacencyList",
+    "neighbours",
+    "removeVertex",
+    "removeEdge",
+    "replaceVertex",
+    "mergeVertices",
+    "induce",
+    "induceJust",
+    "complement",
+]

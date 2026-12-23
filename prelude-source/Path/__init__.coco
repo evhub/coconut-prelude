@@ -1,0 +1,478 @@
+"""
+Path (the path package): file paths that know if they're absolute, and if
+they're of files or directories, so that a type checker can tell when one is
+used in the wrong place.
+
+    home = absdir("/home/ann")           # Path[Abs, Dir]
+    notes = home </> relfile("notes.md") # Path[Abs, File]
+    relfile("a.md") </> notes            # isn't well typed
+
+A Path is a normalized one: there are no "..", and a directory's ends with a
+slash. It can be used anywhere in Python that takes a path, such as open.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, nothing
+from prelude.Control.Exception import throw
+from prelude.Control.Monad.Catch import throwM
+import prelude.System.FilePath as F
+
+
+class Abs:
+    """data Abs -- an absolute path"""
+
+
+class Rel:
+    """data Rel -- a relative path"""
+
+
+class File:
+    """data File -- a file's path"""
+
+
+class Dir:
+    """data Dir -- a directory's path"""
+
+
+class PathException(Exception):
+    """
+    data PathException = InvalidAbsDir FilePath | InvalidRelDir FilePath | InvalidAbsFile FilePath
+        | InvalidRelFile FilePath | InvalidFile FilePath | InvalidDir FilePath | NotAProperPrefix FilePath FilePath
+        | HasNoExtension FilePath | InvalidExtension String
+    """
+
+    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.args == other.args
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+    def __str__(self) -> str = " ".join([type(self).__name__, *map(show, self.args)])
+
+
+class InvalidAbsDir(PathException)
+class InvalidRelDir(PathException)
+class InvalidAbsFile(PathException)
+class InvalidRelFile(PathException)
+class InvalidFile(PathException)
+class InvalidDir(PathException)
+class NotAProperPrefix(PathException)
+class HasNoExtension(PathException)
+
+
+class InvalidExtension(PathException):
+    def __str__(self) -> str = (
+        f"Invalid extension [{self.args[0]}]. A valid extension starts with a '.' followed by one or more "
+        + "characters other than '.', and it must be a valid filename, notably it cannot include a path separator."
+    )
+
+
+_REL_ROOT = "." + F.pathSeparator
+
+type _Result[A] = Either[PathException, A]
+
+
+@derive_data_methods
+data Path[B, T_](path: str):
+    """
+    newtype Path b t = Path FilePath -- b is Abs or Rel, and t is File or Dir
+    instance ToJSON (Path b t); instance FromJSON (Path b t); …
+    """
+
+    def __fspath__(self) -> str = self.path or _REL_ROOT
+
+    def __str__(self) -> str = self.path or _REL_ROOT
+
+    def __repr__(self) -> str = f"<Path {str(self)!r}>"
+
+    def __show__(self) -> str = show(str(self))
+
+    def __lt__(self, other: T.Any) -> bool = self.path < other.path if other `isinstance` Path else NotImplemented
+
+    def __toJSONKey__(self) -> str = str(self)
+
+    def __toJSON__(self) -> T.Any:
+        from prelude.Data.Aeson import String
+
+        return String(str(self))
+
+    @staticmethod
+    def __parseJSON__(value: T.Any, base: T.Any = T.Any, kind: T.Any = T.Any) -> T.Any:
+        """A Path[Abs, File], and so on."""
+        from prelude.Data.Aeson import withText
+
+        return withText("Path", _fromJSON$(base, kind), value)
+
+    @staticmethod
+    def __fromJSONKey__(key: str, base: T.Any = T.Any, kind: T.Any = T.Any) -> T.Any = _fromJSON(base, kind, key)
+
+
+def _fromJSON(base: T.Any, kind: T.Any, text: str) -> T.Any:
+    parsers = {
+        (Abs, Dir): _abs_dir, (Rel, Dir): _rel_dir, (Abs, File): _abs_file, (Rel, File): _rel_file
+    }
+    if (base, kind) not in parsers:
+        return Left("Path: the type has to say what kind of path it is, such as Path[Abs, File]")
+    return either(err => Left(str(err)), Right, parsers[base, kind](text))
+
+
+# Making them:
+
+
+def _has_parent(path: str) -> bool = ".." in path.split(F.pathSeparator)
+
+
+def _single_lead(path: str) -> str =
+    F.pathSeparator + path.lstrip(F.pathSeparator) if path.startswith(F.pathSeparator) else path
+
+
+def _file(path: str) -> str = _single_lead(F.normalise(path))
+
+
+def _directory(path: str) -> str =
+    "" if ended == _REL_ROOT else ended where:
+        ended = F.addTrailingPathSeparator(_file(path))
+
+
+def _abs_dir(path: str) -> _Result[Path[Abs, Dir]] =
+    Right(Path(_directory(path))) if (
+        F.isAbsolute(path) and not _has_parent(path) and F.isValid(path)
+    ) else Left(InvalidAbsDir(path))
+
+
+def _rel_dir(path: str) -> _Result[Path[Rel, Dir]] =
+    Right(Path(_directory(path))) if (
+        path and not F.isAbsolute(path) and not _has_parent(path) and F.isValid(path)
+    ) else Left(InvalidRelDir(path))
+
+
+def _is_file(path: str) -> bool = (
+    path not in ("", ".")
+    and not F.hasTrailingPathSeparator(path)
+    and not _has_parent(path)
+    and F.isValid(path)
+)
+
+
+def _abs_file(path: str) -> _Result[Path[Abs, File]] =
+    Right(Path(_file(path))) if F.isAbsolute(path) and _is_file(path) and _is_file(_file(path)) else Left(
+        InvalidAbsFile(path)
+    )
+
+
+def _rel_file(path: str) -> _Result[Path[Rel, File]] =
+    Right(Path(_file(path))) if not F.isAbsolute(path) and _is_file(path) and _is_file(_file(path)) else Left(
+        InvalidRelFile(path)
+    )
+
+
+def _throwing(result: _Result[T.Any]) -> T.Any = either(throwM, pure, result)
+
+
+def parseAbsDir(path: str) -> T.Any =
+    """parseAbsDir :: MonadThrow m => FilePath -> m (Path Abs Dir)"""
+    _throwing(_abs_dir(path))
+
+
+def parseRelDir(path: str) -> T.Any =
+    """parseRelDir :: MonadThrow m => FilePath -> m (Path Rel Dir)"""
+    _throwing(_rel_dir(path))
+
+
+def parseAbsFile(path: str) -> T.Any =
+    """parseAbsFile :: MonadThrow m => FilePath -> m (Path Abs File)"""
+    _throwing(_abs_file(path))
+
+
+def parseRelFile(path: str) -> T.Any =
+    """parseRelFile :: MonadThrow m => FilePath -> m (Path Rel File)"""
+    _throwing(_rel_file(path))
+
+
+def absdir(path: str) -> Path[Abs, Dir] =
+    """[absdir|/home/ann|] :: Path Abs Dir -- a path that's known to be right, or else a PathException"""
+    either(throw, ident, _abs_dir(path))
+
+
+def reldir(path: str) -> Path[Rel, Dir] =
+    """[reldir|src/lib|] :: Path Rel Dir"""
+    either(throw, ident, _rel_dir(path))
+
+
+def absfile(path: str) -> Path[Abs, File] =
+    """[absfile|/etc/hosts|] :: Path Abs File"""
+    either(throw, ident, _abs_file(path))
+
+
+def relfile(path: str) -> Path[Rel, File] =
+    """[relfile|notes.md|] :: Path Rel File"""
+    either(throw, ident, _rel_file(path))
+
+
+#: mkAbsDir, mkRelDir, mkAbsFile, mkRelFile :: FilePath -> Q Exp
+mkAbsDir = absdir
+mkRelDir = reldir
+mkAbsFile = absfile
+mkRelFile = relfile
+
+
+# Using them:
+
+
+operator </>
+
+
+def (</>)[B, T_](directory: Path[B, Dir], path: Path[Rel, T_]) -> Path[B, T_] =
+    """(</>) :: Path b Dir -> Path Rel t -> Path b t"""
+    Path(directory.path + path.path)
+
+
+def toFilePath(path: Path[T.Any, T.Any]) -> str =
+    """toFilePath :: Path b t -> FilePath"""
+    str(path)
+
+
+def fromAbsDir(path: Path[Abs, Dir]) -> str =
+    """fromAbsDir :: Path Abs Dir -> FilePath"""
+    str(path)
+
+
+def fromRelDir(path: Path[Rel, Dir]) -> str =
+    """fromRelDir :: Path Rel Dir -> FilePath"""
+    str(path)
+
+
+def fromAbsFile(path: Path[Abs, File]) -> str =
+    """fromAbsFile :: Path Abs File -> FilePath"""
+    str(path)
+
+
+def fromRelFile(path: Path[Rel, File]) -> str =
+    """fromRelFile :: Path Rel File -> FilePath"""
+    str(path)
+
+
+def _strip_prefix[T_](directory: Path[T.Any, Dir], path: Path[T.Any, T_]) -> _Result[Path[Rel, T_]] =
+    Right(Path(path.path[len(directory.path) :])) if (
+        path.path.startswith(directory.path) and path.path != directory.path
+    ) else Left(NotAProperPrefix(directory.path, path.path))
+
+
+def stripProperPrefix(directory: Path[T.Any, Dir], path: Path[T.Any, T.Any]) -> T.Any =
+    """stripProperPrefix :: MonadThrow m => Path b Dir -> Path b t -> m (Path Rel t) -- the path from a directory"""
+    _throwing(_strip_prefix(directory, path))
+
+
+def isProperPrefixOf(directory: Path[T.Any, Dir], path: Path[T.Any, T.Any]) -> bool =
+    """isProperPrefixOf :: Path b Dir -> Path b t -> Bool"""
+    _strip_prefix(directory, path) `isinstance` Right
+
+
+def replaceProperPrefix(source: Path[T.Any, Dir], target: Path[T.Any, Dir], path: Path[T.Any, T.Any]) -> T.Any =
+    """replaceProperPrefix :: MonadThrow m => Path b Dir -> Path b' Dir -> Path b t -> m (Path b' t)"""
+    _throwing(_strip_prefix(source, path).__fmap__(rest => target </> rest))
+
+
+def parent[B](path: Path[B, T.Any]) -> Path[B, Dir] =
+    """parent :: Path b t -> Path b Dir -- of the root, itself"""
+    match path.path:
+        case p if not p or F.isDrive(p) = Path(p)
+        case p = Path(_directory(F.takeDirectory(F.dropTrailingPathSeparator(p))))
+
+
+def splitDrive[T_](path: Path[Abs, T_]) -> (Path[Abs, Dir]; Maybe[Path[Rel, T_]]) =
+    """splitDrive :: Path Abs t -> (Path Abs Dir, Maybe (Path Rel t))"""
+    (Path(drive), Just(Path(rest)) if rest else nothing) where:
+        drive, rest = F.splitDrive(path.path)
+
+
+def takeDrive(path: Path[Abs, T.Any]) -> Path[Abs, Dir] =
+    """takeDrive :: Path Abs t -> Path Abs Dir"""
+    splitDrive(path)[0]
+
+
+def dropDrive[T_](path: Path[Abs, T_]) -> Maybe[Path[Rel, T_]] =
+    """dropDrive :: Path Abs t -> Maybe (Path Rel t)"""
+    splitDrive(path)[1]
+
+
+def isDrive(path: Path[Abs, Dir]) -> bool =
+    """isDrive :: Path Abs Dir -> Bool"""
+    F.isDrive(path.path)
+
+
+def filename(path: Path[T.Any, File]) -> Path[Rel, File] =
+    """filename :: Path b File -> Path Rel File"""
+    Path(F.takeFileName(path.path))
+
+
+def dirname(path: Path[T.Any, Dir]) -> Path[Rel, Dir] =
+    """dirname :: Path b Dir -> Path Rel Dir -- its last part"""
+    Path("" if not path.path or F.isDrive(path.path) else F.splitPath(path.path)[-1])
+
+
+# Extensions:
+
+
+def _split_extension[B](path: Path[B, File]) -> _Result[(Path[B, File]; str)]:
+    # (dots at the end of a name belong to its extension, and ones at the start don't count)
+    directory, name = F.splitFileName(path.path)
+    core = name.rstrip(".")
+    stem, dot, extension = core.rpartition(".")
+    if not dot or not extension or stem in ("", ".", ".."):
+        return Left(HasNoExtension(path.path))
+    return Right((Path((directory if directory != _REL_ROOT else "") + stem), "." + extension + name[len(core) :]))
+
+
+def splitExtension(path: Path[T.Any, File]) -> T.Any =
+    """
+    splitExtension :: MonadThrow m => Path b File -> m (Path b File, String)
+    -- the last extension, with its dot; it's always addExtension's inverse
+    """
+    _throwing(_split_extension(path))
+
+
+def fileExtension(path: Path[T.Any, File]) -> T.Any =
+    """fileExtension :: MonadThrow m => Path b File -> m String"""
+    _throwing(_split_extension(path).__fmap__(.[1]))
+
+
+def _with_extension[B](extension: str, path: Path[B, File]) -> _Result[Path[B, File]]:
+    core = extension[1:].rstrip(".")
+    valid = (
+        extension.startswith(".")
+        and core
+        and "." not in core
+        and not any(map(F.isPathSeparator, extension))
+        and _rel_file(extension) `isinstance` Right
+    )
+    return Right(Path(path.path + extension)) if valid else Left(InvalidExtension(extension))
+
+
+def addExtension(extension: str, path: Path[T.Any, File]) -> T.Any =
+    """addExtension :: MonadThrow m => String -> Path b File -> m (Path b File) -- addExtension(".gz", path)"""
+    _throwing(_with_extension(extension, path))
+
+
+def replaceExtension(extension: str, path: Path[T.Any, File]) -> T.Any =
+    """replaceExtension :: MonadThrow m => String -> Path b File -> m (Path b File) -- or adds one if there isn't any"""
+    addExtension(extension, either(const(path), .[0], _split_extension(path)))
+
+
+# Either kind:
+
+
+union SomeBase[T_]:
+    """data SomeBase t = Abs (Path Abs t) | Rel (Path Rel t) -- SomeAbs and SomeRel here"""
+    data SomeAbs(path: Path[Abs, T_])
+    data SomeRel(path: Path[Rel, T_])
+    with:
+        def __fspath__(self) -> str = str(self.path)
+
+        def __str__(self) -> str = str(self.path)
+
+        def __show__(self) -> str = show(self.path)
+
+        def __toJSONKey__(self) -> str = str(self)
+
+        def __toJSON__(self) -> T.Any = self.path.__toJSON__()
+
+
+def prjSomeBase[A](func: Path[T.Any, T.Any] -> A, path: SomeBase[T.Any]) -> A =
+    """prjSomeBase :: (forall b. Path b t -> a) -> SomeBase t -> a"""
+    func(path.path)
+
+
+def mapSomeBase(func: Path[T.Any, T.Any] -> Path[T.Any, T.Any], path: SomeBase[T.Any]) -> SomeBase[T.Any] =
+    """mapSomeBase :: (forall b. Path b t -> Path b t') -> SomeBase t -> SomeBase t'"""
+    match path:
+        case SomeAbs(p) = SomeAbs(func(p))
+        case SomeRel(p) = SomeRel(func(p))
+
+
+def _either_base(absolute: _Result[T.Any], relative: _Result[T.Any], problem: PathException) -> T.Any =
+    match (absolute, relative):
+        case (Right(path), _) = pure(SomeAbs(path))
+        case (_, Right(path)) = pure(SomeRel(path))
+        case _ = throwM(problem)
+
+
+def parseSomeDir(path: str) -> T.Any =
+    """parseSomeDir :: MonadThrow m => FilePath -> m (SomeBase Dir)"""
+    _either_base(_abs_dir(path), _rel_dir(path), InvalidDir(path))
+
+
+def parseSomeFile(path: str) -> T.Any =
+    """parseSomeFile :: MonadThrow m => FilePath -> m (SomeBase File)"""
+    _either_base(_abs_file(path), _rel_file(path), InvalidFile(path))
+
+
+def fromSomeDir(path: SomeBase[Dir]) -> str =
+    """fromSomeDir :: SomeBase Dir -> FilePath"""
+    str(path)
+
+
+def fromSomeFile(path: SomeBase[File]) -> str =
+    """fromSomeFile :: SomeBase File -> FilePath"""
+    str(path)
+
+
+__all__ = [
+    "Path",
+    "Abs",
+    "Rel",
+    "File",
+    "Dir",
+    "PathException",
+    "InvalidAbsDir",
+    "InvalidRelDir",
+    "InvalidAbsFile",
+    "InvalidRelFile",
+    "InvalidFile",
+    "InvalidDir",
+    "NotAProperPrefix",
+    "HasNoExtension",
+    "InvalidExtension",
+    "parseAbsDir",
+    "parseRelDir",
+    "parseAbsFile",
+    "parseRelFile",
+    "absdir",
+    "reldir",
+    "absfile",
+    "relfile",
+    "mkAbsDir",
+    "mkRelDir",
+    "mkAbsFile",
+    "mkRelFile",
+    "toFilePath",
+    "fromAbsDir",
+    "fromRelDir",
+    "fromAbsFile",
+    "fromRelFile",
+    "stripProperPrefix",
+    "isProperPrefixOf",
+    "replaceProperPrefix",
+    "parent",
+    "splitDrive",
+    "takeDrive",
+    "dropDrive",
+    "isDrive",
+    "filename",
+    "dirname",
+    "splitExtension",
+    "fileExtension",
+    "addExtension",
+    "replaceExtension",
+    "SomeBase",
+    "prjSomeBase",
+    "mapSomeBase",
+    "parseSomeDir",
+    "parseSomeFile",
+    "fromSomeDir",
+    "fromSomeFile",
+    "SomeAbs",
+    "SomeRel",
+    (</>).__name__,
+]

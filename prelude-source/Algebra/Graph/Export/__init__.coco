@@ -1,0 +1,107 @@
+"""
+Algebra.Graph.Export (from the algebraic-graphs package): writing graphs as
+text, from what's written for each vertex and each edge. Export.Dot does so
+for Graphviz.
+
+    line = x => literal(f"{x}\\n")
+    render(export(line, (x, y) => literal(f"{x} -> {y}\\n"), path([1, 2]))) == "1\\n2\\n1 -> 2\\n"
+"""
+
+import typing as T
+
+from prelude.Algebra.Graph.ToGraph import edgeList, toAdjacencyMap, vertexList
+from prelude.base.show import show
+
+
+@derive_data_methods
+data Doc(parts: str[]):
+    """
+    newtype Doc s = Doc (List s)
+    -- text in pieces, where none at all is less than an empty one
+    """
+    def __show__(self) -> str = show(render(self))
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Doc and isEmpty(self) == isEmpty(other) and render(self) == render(other)
+
+    def __hash__(self) -> int = hash((isEmpty(self), render(self)))
+
+    def __lt__(self, other: tuple) -> bool = _key(self) < _key(other)
+
+    def __mappend__(self, other: Doc) -> Doc = Doc((*self.parts, *other.parts))
+
+    @staticmethod
+    def __mempty__() -> Doc = Doc(())
+
+
+def _key(x: T.Any) -> (bool; str) = (not isEmpty(x), render(x))
+
+
+def isEmpty(x: Doc) -> bool =
+    """isEmpty :: Doc s -> Bool -- (literal("") isn't)"""
+    not x.parts
+
+
+def literal(text: str) -> Doc =
+    """literal :: s -> Doc s"""
+    Doc((text,))
+
+
+def render(x: Doc) -> str =
+    """render :: Monoid s => Doc s -> s"""
+    "".join(x.parts)
+
+
+def _together(docs: (Doc | str)$[]) -> Doc =
+    Doc(tuple(flatten((x,) if x `isinstance` str else x.parts for x in docs)))
+
+
+operator <+>
+
+
+def (<+>)(x: Doc, y: Doc) -> Doc =
+    """(<+>) :: IsString s => Doc s -> Doc s -> Doc s -- with a space between them, unless one of them is empty"""
+    y if isEmpty(x) else x if isEmpty(y) else _together([x, " ", y])
+
+
+def brackets(x: Doc) -> Doc =
+    """brackets :: IsString s => Doc s -> Doc s"""
+    _together(["[", x, "]"])
+
+
+def doubleQuotes(x: Doc) -> Doc =
+    """doubleQuotes :: IsString s => Doc s -> Doc s"""
+    _together(['"', x, '"'])
+
+
+def indent(spaces: int, x: Doc) -> Doc =
+    """indent :: IsString s => Int -> Doc s -> Doc s"""
+    _together([" " * spaces, x])
+
+
+def unlines(docs: Doc$[]) -> Doc =
+    """unlines :: IsString s => [Doc s] -> Doc s"""
+    _together(flatten((x, "\n") for x in docs))
+
+
+def export(vertex: T.Any -> Doc, edge: (T.Any, T.Any) -> Doc, g: T.Any) -> Doc:
+    """
+    export :: (Ord a, ToGraph g, ToVertex g ~ a) => (a -> Doc s) -> (a -> a -> Doc s) -> g -> Doc s
+    -- all of the vertices, then all of the edges, in order
+    """
+    sets = toAdjacencyMap(g)
+    return _together(map(vertex, vertexList(sets)) :: starmap(edge, edgeList(sets)))
+
+
+__all__ = [
+    "Doc",
+    "isEmpty",
+    "literal",
+    "render",
+    "brackets",
+    "doubleQuotes",
+    "indent",
+    "unlines",
+    "export",
+    (<+>).__name__,
+]

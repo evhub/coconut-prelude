@@ -1,0 +1,181 @@
+"""
+Turtle.Internal (from the turtle package): functions of file paths, which are
+those of the system-filepath package.
+"""
+
+import os.path as _path
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.base.io import IO
+from prelude.base.classes import liftIO
+from prelude.Data.List import stripPrefix as _strip_prefix
+from prelude.System.FilePath import isAbsolute, isRelative, joinPath, normalise, splitDrive, splitPath, takeFileName
+from prelude.System.IO import readFile, writeFile
+import prelude.System.FilePath as _F
+
+
+def commonPrefix(paths: str$[]) -> str =
+    """
+    commonPrefix :: [FilePath] -> FilePath
+    """
+    reduce(_longest_path_prefix, all_paths) if all_paths else "" where:
+        all_paths = tuple(paths)
+
+
+def _longest_path_prefix(left: str, right: str) -> str:
+    left_parts, left_exts = _split_ext(splitDirectories(left))
+    right_parts, right_exts = _split_ext(splitDirectories(right))
+    if left_parts == right_parts:
+        return joinPath(left_parts) + "".join(_longest_prefix(left_exts, right_exts))
+    return joinPath(_longest_prefix(left_parts, right_parts))
+
+
+def _longest_prefix(xs: str[], ys: str[]) -> T.List[str] =
+    list(zip(xs, ys) |> takewhile$(def ((x, y)) => x == y) |> map$(.[0]))
+
+
+def \stripPrefix(before: str, path: str) -> Maybe[str]:
+    """
+    stripPrefix :: FilePath -> FilePath -> Maybe FilePath
+    -- of whole directories, or of extensions if there's nothing else left
+    """
+    before_parts, before_exts = _split_ext(splitDirectories(before))
+    parts, exts = _split_ext(splitDirectories(path))
+    match _strip_prefix(before_parts, parts):
+        case Just([]):
+            return _strip_prefix(before_exts, exts).__fmap__("".join)
+        case Just(rest):
+            return Just(joinPath(rest) + "".join(exts))
+        case _:
+            return nothing
+
+
+def _split_ext(parts: str[]) -> (T.List[str]; T.List[str]):
+    """Separates the extensions of the last part."""
+    if not parts:
+        return ([], [])
+    base, exts = splitExtensions(parts[-1])
+    return ([*parts[:-1], base], ["." + ext for ext in exts])
+
+
+def collapse(path: str) -> str =
+    """collapse :: FilePath -> FilePath"""
+    normalise(path)
+
+
+def readTextFile(path: str) -> IO[str] =
+    """readTextFile :: FilePath -> IO Text"""
+    liftIO(readFile(path))
+
+
+def writeTextFile(path: str, text: str) -> IO[(;)] =
+    """writeTextFile :: FilePath -> Text -> IO ()"""
+    liftIO(writeFile(path, text))
+
+
+def root(path: str) -> str =
+    """root :: FilePath -> FilePath"""
+    splitDrive(path)[0]
+
+
+def \splitDirectories(path: str) -> T.List[str]:
+    """splitDirectories :: FilePath -> [FilePath] -- which keep their slashes: ["/", "usr/", "bin"]"""
+    match splitPath(path):
+        case [*start, ("." | "..") as last]:
+            return [*start, last + "/"]
+        case parts:
+            return list(parts)
+
+
+def parent(path: str) -> str:
+    """
+    parent :: FilePath -> FilePath
+    -- parent("/usr/bin") == "/usr/", parent("/usr/") == "/", and parent("a") == "./"
+    """
+    drive, rest = splitDrive(path)
+    parts = \splitDirectories(rest)[:-1]
+    before = drive if drive or parts[:1] in (["./"], ["../"]) else "./"
+    return _F.combine(before, joinPath(parts))
+
+
+def directory(path: str) -> str:
+    """
+    directory :: FilePath -> FilePath
+    -- directory("/usr/bin") == "/usr/", and directory("/usr/") == "/usr/"
+    """
+    # (a last part of .. is a directory itself)
+    if path == "..":
+        return "../"
+    ends_up = _path.basename(path) == ".."
+    before = _F.takeDirectory(path[:-2] if ends_up else path)
+    return (before if before.endswith("/") else before + "/") + ("../" if ends_up else "")
+
+
+def filename(path: str) -> str =
+    """filename :: FilePath -> FilePath"""
+    "" if name in (".", "..") else name where:
+        name = takeFileName(path)
+
+
+def dirname(path: str) -> str =
+    """dirname :: FilePath -> FilePath -- the name of the directory that it's in, or is: dirname("a/b/c") == "b" """
+    parts[-1].removesuffix("/") if parts else "" where:
+        parts = [part for part in \splitDirectories(path)[-2:] if part.endswith("/")]
+
+
+def basename(path: str) -> str =
+    """basename :: FilePath -> String -- filename without its extensions"""
+    name if name.startswith(".") else splitExtensions(name)[0] where:
+        name = filename(path)
+
+
+def absolute(path: str) -> bool =
+    """absolute :: FilePath -> Bool"""
+    isAbsolute(path)
+
+
+def relative(path: str) -> bool =
+    """relative :: FilePath -> Bool"""
+    isRelative(path)
+
+
+def extension(path: str) -> Maybe[str] =
+    """extension :: FilePath -> Maybe String -- without its dot: extension("a.txt") == Just("txt")"""
+    \splitExtension(path)[1]
+
+
+def \splitExtension(path: str) -> (str; Maybe[str]) =
+    """splitExtension :: FilePath -> (String, Maybe String)"""
+    (before, Just(after[1:]) if after else nothing) where:
+        before, after = _F.splitExtension(path)
+
+
+def \splitExtensions(path: str) -> (str; T.List[str]):
+    """splitExtensions :: FilePath -> (String, [String])"""
+    before, after = \splitExtension(path)
+    if after `isinstance` Just:
+        base, exts = \splitExtensions(before)
+        return (base, [*exts, after.x])
+    return (before, [])
+
+
+__all__ = [
+    "commonPrefix",
+    "stripPrefix",
+    "collapse",
+    "readTextFile",
+    "writeTextFile",
+    "root",
+    "splitDirectories",
+    "parent",
+    "directory",
+    "filename",
+    "dirname",
+    "basename",
+    "absolute",
+    "relative",
+    "extension",
+    "splitExtension",
+    "splitExtensions",
+]

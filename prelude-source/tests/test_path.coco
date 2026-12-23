@@ -1,0 +1,187 @@
+"""
+Tests of Path, which are mostly the path package's own.
+"""
+
+import typing as T
+from itertools import product
+
+import pytest
+
+from prelude import Just, Left, Right, asTypeOf, nothing
+from prelude.Data.Aeson import eitherDecode, encode
+from prelude.Data.Maybe import fromJust
+from prelude.Path import (
+    Abs, Dir, File, InvalidExtension, InvalidRelFile, NotAProperPrefix, Path, Rel, SomeAbs, SomeRel, absdir, absfile,
+    addExtension, dirname, fileExtension, filename, isDrive, isProperPrefixOf, mapSomeBase, parent, parseAbsDir,
+    parseAbsFile, parseRelDir, parseRelFile, parseSomeDir, parseSomeFile, reldir, relfile, replaceExtension,
+    replaceProperPrefix, splitDrive, splitExtension, stripProperPrefix, toFilePath,
+)
+from prelude.Path import operator </>
+from prelude.tests.helpers import raised
+
+
+def _maybe(m) = m `asTypeOf` nothing
+
+
+@pytest.mark.parametrize("parse, path, expected", [
+    (parseRelDir, "~/", "~/"),
+    (parseRelDir, "~/foo", "~/foo/"),
+    (parseRelDir, "~/foo/bar", "~/foo/bar/"),
+    (parseRelDir, "a..", "a../"),
+    (parseRelDir, "..a", "..a/"),
+    (parseRelDir, "../", None),
+    (parseRelDir, "..", None),
+    (parseRelDir, "/..", None),
+    (parseRelDir, "/foo/../bar/", None),
+    (parseRelDir, "/foo/bar/..", None),
+    (parseAbsDir, "", None),
+    (parseAbsDir, "./", None),
+    (parseAbsDir, "foo.txt", None),
+    (parseAbsDir, "/", "/"),
+    (parseAbsDir, "//", "/"),
+    (parseAbsDir, "///foo//bar//mu/", "/foo/bar/mu/"),
+    (parseAbsDir, "///foo//bar////mu", "/foo/bar/mu/"),
+    (parseAbsDir, "///foo//bar/.//mu", "/foo/bar/mu/"),
+    (parseRelDir, "", None),
+    (parseRelDir, "/", None),
+    (parseRelDir, "//", None),
+    (parseRelDir, "./", ""),
+    (parseRelDir, "././", ""),
+    (parseRelDir, "///foo//bar//mu/", None),
+    (parseRelDir, "...", ".../"),
+    (parseRelDir, "foo.bak", "foo.bak/"),
+    (parseRelDir, "./foo", "foo/"),
+    (parseRelDir, "././foo", "foo/"),
+    (parseRelDir, "./foo/./bar", "foo/bar/"),
+    (parseRelDir, "foo//bar//mu//", "foo/bar/mu/"),
+    (parseRelDir, "foo//bar////mu", "foo/bar/mu/"),
+    (parseRelDir, "foo//bar/.//mu", "foo/bar/mu/"),
+    (parseAbsFile, "", None),
+    (parseAbsFile, "./", None),
+    (parseAbsFile, "/.", None),
+    (parseAbsFile, "/foo/bar/.", None),
+    (parseAbsFile, "~/", None),
+    (parseAbsFile, "./foo.txt", None),
+    (parseAbsFile, "/", None),
+    (parseAbsFile, "//", None),
+    (parseAbsFile, "///foo//bar//mu/", None),
+    (parseAbsFile, "/...", "/..."),
+    (parseAbsFile, "/foo.txt", "/foo.txt"),
+    (parseAbsFile, "///foo//bar////mu.txt", "/foo/bar/mu.txt"),
+    (parseAbsFile, "///foo//bar/.//mu.txt", "/foo/bar/mu.txt"),
+    (parseRelFile, "", None),
+    (parseRelFile, "/", None),
+    (parseRelFile, "//", None),
+    (parseRelFile, "~/", None),
+    (parseRelFile, "./", None),
+    (parseRelFile, "a/.", None),
+    (parseRelFile, "a/../b", None),
+    (parseRelFile, "a/..", None),
+    (parseRelFile, "../foo.txt", None),
+    (parseRelFile, "///foo//bar////mu", None),
+    (parseRelFile, "a..", "a.."),
+    (parseRelFile, "...", "..."),
+    (parseRelFile, "foo.txt", "foo.txt"),
+    (parseRelFile, "./foo.txt", "foo.txt"),
+    (parseRelFile, "././foo.txt", "foo.txt"),
+    (parseRelFile, "./foo/./bar.txt", "foo/bar.txt"),
+    (parseRelFile, "foo//bar//mu.txt", "foo/bar/mu.txt"),
+    (parseRelFile, "foo//bar////mu.txt", "foo/bar/mu.txt"),
+    (parseRelFile, "foo//bar/.//mu.txt", "foo/bar/mu.txt"),
+])
+def test_parse(parse, path, expected):
+    assert _maybe(parse(path)) == (nothing if expected is None else Just(Path(expected)))
+
+
+_here = reldir(".")
+_drive = absdir("/")
+_dir = reldir("directory")
+_file = relfile("file")
+_abs = _drive </> _dir
+
+
+def test_append():
+    assert _dir </> _dir == Path("directory/directory/")
+    assert _here </> _here == _here
+    assert _here </> _dir == _dir == _dir </> _here
+    assert _dir </> _file == Path("directory/file")
+    assert _abs </> _dir == Path("/directory/directory/")
+    assert _abs </> _file == Path("/directory/file")
+
+
+def test_parts():
+    assert dirname(_dir </> _dir) == dirname(_dir) == dirname(_abs </> _dir) == _dir
+    assert dirname(_here) == _here
+    assert _maybe(parseAbsDir(toFilePath(dirname(_drive)))) == nothing
+    assert filename(_dir </> _file) == filename(_abs </> _file) == _file
+    assert parent(_dir) == parent(_here) == _here
+    assert parent(_abs </> _dir) == _abs and parent(_abs) == parent(_drive) == _drive
+    assert splitDrive(_abs) == (_drive, Just(_dir))
+    assert splitDrive(_drive </> _file) == (_drive, Just(_file))
+    assert splitDrive(_drive) == (_drive, nothing)
+    assert isDrive(_drive) and not isDrive(_abs)
+
+
+def test_prefixes():
+    assert _dir `isProperPrefixOf` (_dir </> _dir) and not _dir `isProperPrefixOf` _dir
+    assert _abs `isProperPrefixOf` (_abs </> _dir) and not _drive `isProperPrefixOf` _drive
+    assert _maybe(stripProperPrefix(_dir, _dir </> _dir)) == Just(_dir)
+    assert _maybe(stripProperPrefix(_abs, _abs </> _dir)) == Just(_dir)
+    assert _maybe(stripProperPrefix(_abs, _abs)) == nothing
+    assert stripProperPrefix(_abs, _abs) `asTypeOf` Right(1) == Left(NotAProperPrefix("/directory/", "/directory/"))
+    assert _maybe(replaceProperPrefix(_dir, _abs, _dir </> _file)) == Just(_abs </> _file)
+
+
+def test_shown():
+    assert toFilePath(_here) == "./"
+    assert repr(_dir) == "<Path 'directory/'>"
+    assert open(_drive </> relfile("dev/null")).read() == ""
+
+
+_filenames = ["name", "name.", "name..", ".name", "..name", "name.name", "name..name", "..."]
+_directories = ["", *(d + "/" for d in [*_filenames, "."])]
+
+
+@pytest.mark.parametrize("parse, drive", [(parseRelFile, ""), (parseAbsFile, "/")])
+@pytest.mark.parametrize("extension", [".foo", ".foo.", ".foo.."])
+@pytest.mark.parametrize("directory, name", product(_directories, _filenames))
+def test_extensions(parse, drive, extension, directory, name):
+    path = fromJust(_maybe(parse(drive + directory + name)))
+    extended = fromJust(_maybe(parse(drive + directory + name + extension)))
+    assert _maybe(addExtension(extension, path)) == Just(extended)
+    assert _maybe(fileExtension(extended)) == Just(extension)
+    assert _maybe(replaceExtension(extension, extended)) == Just(extended)
+    assert _maybe(splitExtension(extended)) == Just((path, extension))
+
+
+@pytest.mark.parametrize("extension", [
+    "", ".", "x", "..", "...", "xy", "foo", "foo.", "foo..", "..foo", "...foo", ".foo.bar", ".foo/bar"
+])
+def test_invalid_extensions(extension):
+    assert addExtension(extension, relfile("name")) `asTypeOf` Right(1) == Left(InvalidExtension(extension))
+
+
+type _Dirs = T.List[Path[Abs, Dir]]
+type _RelDirs = T.List[Path[Rel, Dir]]
+type _Table = T.Dict[Path[Rel, File], int]
+
+
+def test_aeson():
+    assert eitherDecode(_Dirs, b'["/foo/bar"]') == Right([Path("/foo/bar/")])
+    assert "InvalidRelDir" in eitherDecode(_RelDirs, b'["/foo/bar"]').x
+    assert encode([absfile("/foo/bar/mu.txt")]) == b'["/foo/bar/mu.txt"]'
+    assert encode({relfile("a.txt"): 1}) == b'{"a.txt":1}'
+    assert eitherDecode(_Table, b'{"a.txt": 1}') == Right({relfile("a.txt"): 1})
+
+
+def test_literals():
+    assert absdir("/home") == Path("/home/") and relfile("chris/foo.txt") == Path("chris/foo.txt")
+    err = raised(=> relfile("/etc/hosts"))
+    assert err == InvalidRelFile("/etc/hosts") and str(err) == 'InvalidRelFile "/etc/hosts"'
+
+
+def test_some_base():
+    assert _maybe(parseSomeDir("/a")) == Just(SomeAbs(absdir("/a")))
+    assert _maybe(parseSomeFile("a/b")) == Just(SomeRel(relfile("a/b")))
+    assert _maybe(parseSomeFile("a/")) == nothing
+    assert mapSomeBase(parent, SomeRel(relfile("a/b"))) == SomeRel(reldir("a"))

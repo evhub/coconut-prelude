@@ -6,12 +6,14 @@ Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
 
 import typing as T
 import os as _os
+import select as _select
 import signal as _signal
 import subprocess as _subprocess
 import sys as _sys
 
 from prelude.base.types import Unit, Maybe, Just, nothing
 from prelude.base.io import IO
+from prelude.base.masking import _interruptible_point
 from prelude.Control.Exception import bracket
 from prelude.System.Exit import ExitCode, ExitSuccess, ExitFailure
 
@@ -246,11 +248,61 @@ def _exit_code(code: int) -> ExitCode =
     ExitSuccess() if code == 0 else ExitFailure(code)
 
 
+def _exit_signal(popen: _subprocess.Popen) -> int?:
+    """A file descriptor that's readable once the process has exited, where there's such a thing."""
+    # (Python only has it if the system that it was built on did)
+    try:
+        return getattr(_os, "pidfd_open", const(None))(popen.pid)
+    except OSError:
+        return None
+
+
+def _pause(popen: _subprocess.Popen, fd: int?) -> None:
+    """Waits for the process, for a little while."""
+    if fd is None:
+        try:
+            popen.wait(0.05)
+        except _subprocess.TimeoutExpired:
+            pass
+    else:
+        poller = _select.poll()
+        poller.register(fd, _select.POLLIN)
+        poller.poll(50)
+
+
+def _wait(popen: _subprocess.Popen) -> int:
+    """
+    Waits for a process, as popen.wait does, except that an asynchronous
+    exception (like cancel's, or timeout's) can interrupt it, as in Haskell;
+    it couldn't arrive during one long call.
+    """
+    fd = _exit_signal(popen)
+    try:
+        while popen.poll() is None:
+            _interruptible_point()
+            _pause(popen, fd)
+    finally:
+        if fd is not None:
+            _os.close(fd)
+    return popen.returncode
+
+
+def _run_to_end(cp: CreateProcess) -> ExitCode:
+    """Runs a command, which doesn't go on if waiting for it is interrupted."""
+    popen = _popen(cp)
+    try:
+        return _exit_code(_wait(popen))
+    except BaseException:
+        popen.terminate()
+        popen.wait()
+        raise
+
+
 def waitForProcess(ph: ProcessHandle) -> IO[ExitCode] =
     """
     waitForProcess :: ProcessHandle -> IO ExitCode
     """
-    IO(() => _exit_code(ph.popen.wait()))
+    IO(() => _exit_code(_wait(ph.popen)))
 
 
 def getProcessExitCode(ph: ProcessHandle) -> IO[Maybe[ExitCode]] =
@@ -365,7 +417,7 @@ def readProcess(executable: str, args: str$[], stdin: str) -> IO[str] =
 
 
 def _call(name: str, cp: CreateProcess) -> (;) =
-    _check(name, cp, _exit_code(_popen(cp).wait()))
+    _check(name, cp, _run_to_end(cp))
 
 
 def callCreateProcess(cp: CreateProcess) -> IO[Unit] =
@@ -394,14 +446,14 @@ def system(command: str) -> IO[ExitCode] =
     """
     system :: String -> IO ExitCode
     """
-    IO(() => _exit_code(_popen(shell(command)).wait()))
+    IO(() => _run_to_end(shell(command)))
 
 
 def rawSystem(executable: str, args: str$[]) -> IO[ExitCode] =
     """
     rawSystem :: String -> [String] -> IO ExitCode
     """
-    IO(() => _exit_code(_popen(proc(executable, args)).wait()))
+    IO(() => _run_to_end(proc(executable, args)))
 
 
 #: runCommand :: String -> IO ProcessHandle

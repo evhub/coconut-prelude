@@ -1,0 +1,62 @@
+"""
+Tests of Text.PrettyPrint.Boxes.
+"""
+
+import pytest
+
+from prelude import operator <>
+from prelude.Text.PrettyPrint.Boxes import (
+    align, bottom, center1, center2, char, columns, emptyBox, hcat, hsep, left, moveDown, moveLeft, moveRight, moveUp,
+    nullBox, para, printBox, punctuateH, punctuateV, render, right, text, top, vcat, vsep,
+)
+from prelude.Text.PrettyPrint.Boxes import operator <+>, operator /+/
+from prelude.base.io import unsafePerformIO
+
+
+_tall = vcat(left, map(text, ["a", "bb", "c"]))
+
+
+@pytest.mark.parametrize("box, lines", [
+    (text("hi"), ["hi"]),
+    (char("x"), ["x"]),
+    (nullBox, []),
+    (emptyBox(2, 3), ["   ", "   "]),
+    (text("ab") <> text("c"), ["abc"]),
+    (text("ab") <+> text("c"), ["ab c"]),
+    (text("ab") // text("c"), ["ab", "c "]),
+    (text("ab") /+/ text("c"), ["ab", "  ", "c "]),
+    (_tall, ["a ", "bb", "c "]),
+    (_tall <> text("|"), ["a |", "bb ", "c  "]),
+    (hcat(bottom, [_tall, text("|")]), ["a  ", "bb ", "c |"]),
+    (hcat(center1, [_tall, text("|")]), ["a  ", "bb|", "c  "]),
+    (hsep(2, top, [text("a"), text("b"), text("c")]), ["a  b  c"]),
+    (vsep(1, left, [text("a"), text("b")]), ["a", " ", "b"]),
+    (vcat(right, map(text, ["a", "bbb"])), ["  a", "bbb"]),
+    (vcat(center1, map(text, ["a", "bbbb"])), [" a  ", "bbbb"]),
+    (vcat(center2, map(text, ["a", "bbbb"])), ["  a ", "bbbb"]),
+    (punctuateH(top, text(", "), map(text, "abc")), ["a, b, c"]),
+    (punctuateV(left, text("--"), map(text, "ab")), ["a ", "--", "b "]),
+    (para(left, 10, "the quick brown fox"), ["the quick", "brown fox"]),
+    (para(right, 9, "a quick brown fox"), ["  a quick", "brown fox"]),
+    (para(left, 3, "abcdef g"), ["abc", "g  "]),
+    (align(right, bottom, 2, 4, text("ab")), ["    ", "  ab"]),
+    (align(left, top, 1, 1, text("ab")), ["a"]),
+    (align(right, top, 1, 1, text("ab")), ["b"]),
+    (moveDown(1, text("a")), [" ", "a"]),
+    (moveUp(1, text("a")), ["a", " "]),
+    (moveLeft(1, text("a")), ["a "]),
+    (moveRight(1, text("a")), [" a"]),
+])
+def test_render(box, lines):
+    assert render(box) == "".join(line + "\n" for line in lines)
+
+
+def test_columns():
+    assert [render(box) for box in columns(left, 5, 2, "one two three four five")] == [
+        "one\ntwo\n", "three\nfour \n", "five\n    \n"
+    ]
+
+
+def test_print(capsys):
+    unsafePerformIO(printBox(text("a") // text("b")))
+    assert capsys.readouterr().out == "a\nb\n"

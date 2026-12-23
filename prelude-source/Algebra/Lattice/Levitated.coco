@@ -1,0 +1,84 @@
+"""
+Algebra.Lattice.Levitated: a lattice with a new bottom under it and a new
+top over it.
+"""
+
+import typing as T
+
+from prelude.Algebra.Lattice import bottom, join, meet, top
+from prelude.Algebra.PartialOrd import leq
+from prelude.base.classes import Monadic
+from prelude.util import deriving
+
+
+union Levitated[A] from Monadic[A]:
+    """
+    data Levitated a = Bottom | Levitate a | Top
+    """
+    data Bottom()
+    data Levitate(x: A)
+    data Top()
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Levitated[T.Any] = Levitate(x)
+
+        case def __bind__[B]:
+            type(self, func: A -> Levitated[B]) -> Levitated[B]
+            case(Levitate(x), func) = func(x)
+            case(self, _) = self  # type: ignore
+
+        case def __or__[B]:
+            type(self, other: Levitated[B]) -> Levitated[A | B]
+            case(Levitate(x), Levitate(y)) = Levitate(join(x, y))
+            case(Bottom(), y) = y
+            case(x, Bottom()) = x
+            case(_, _) = Top()
+
+        case def __and__[B]:
+            type(self, other: Levitated[B]) -> Levitated[A | B]
+            case(Levitate(x), Levitate(y)) = Levitate(meet(x, y))
+            case(Top(), y) = y
+            case(x, Top()) = x
+            case(_, _) = Bottom()
+
+        @staticmethod
+        def __bottom__() -> Levitated[T.Any] = Bottom()
+
+        @staticmethod
+        def __top__() -> Levitated[T.Any] = Top()
+
+        case def __leq__:
+            type(self, other: Levitated[A]) -> bool
+            case(Levitate(x), Levitate(y)) = leq(x, y)
+            case(x, y) = x `isinstance` Bottom or y `isinstance` Top
+
+
+deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Levitated)
+
+
+case def foldLevitated[A, B]:
+    """
+    foldLevitated :: b -> (a -> b) -> b -> Levitated a -> b
+    """
+    type(least: B, func: A -> B, greatest: B, x: Levitated[A]) -> B
+    case(least, _, _, Bottom()) = least
+    case(_, func, _, Levitate(x)) = func(x)
+    case(_, _, greatest, Top()) = greatest
+
+
+def retractLevitated[A](x: Levitated[A]) -> A =
+    """
+    retractLevitated :: (BoundedMeetSemiLattice a, BoundedJoinSemiLattice a) => Levitated a -> a
+    """
+    foldLevitated(bottom, ident, top, x)
+
+
+__all__ = [
+    "Levitated",
+    "foldLevitated",
+    "retractLevitated",
+    "Bottom",
+    "Levitate",
+    "Top",
+]

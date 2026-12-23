@@ -1,0 +1,245 @@
+"""
+Algebra.Graph.Acyclic.AdjacencyMap (from the algebraic-graphs package):
+graphs that have no cycles, so topSort always has an answer.
+
+    toAcyclic(AM.path([1, 2, 3]))        # Just(…)
+    toAcyclic(AM.circuit([1, 2, 3]))     # nothing
+    topSort(toAcyclicOrd(AM.clique([3, 1, 2]))) == [1, 2, 3]
+    shrink(AM.edges([(1, 2), (2, 1), (2, 3)]))  # the graph of 1 (for 1 and 2) and 3
+
+fromAcyclic gives the graph, whose functions are Algebra.Graph.AdjacencyMap's;
+those here are the ones that keep it acyclic.
+"""
+
+import typing as T
+
+from prelude.base.show import showParen, showsPrec
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Algebra.Graph.Internal import ordered
+from prelude.Algebra.Graph.NonEmpty.AdjacencyMap import AdjacencyMap as _NonEmptyMap
+import prelude.Algebra.Graph.AdjacencyMap as _AM
+import prelude.Algebra.Graph.AdjacencyMap.Algorithm as _A
+
+
+@ordered
+data AdjacencyMap[A](fromAcyclic: _AM.AdjacencyMap[A]):
+    """
+    newtype AdjacencyMap a = AAM {fromAcyclic :: AM.AdjacencyMap a}
+    -- (make one with toAcyclic, so that it's sure to have no cycles)
+    """
+    def __toAdjacencyMap__(self) -> _AM.AdjacencyMap[A] = self.fromAcyclic
+
+    def __orderKey__(self) -> T.Any = self.fromAcyclic.__orderKey__()
+
+    def __showsPrec__(self, d: int) -> (str -> str) =
+        showsPrec(d, self.fromAcyclic) if edgeCount(self) == 0 else showParen(
+            d > 10, s => "(fromJust . toAcyclic) (" + showsPrec(0, self.fromAcyclic)(")" + s)
+        )
+
+
+#: empty :: AdjacencyMap a
+empty: AdjacencyMap[T.Any] = AdjacencyMap(_AM.empty)
+
+
+def fromAcyclic[A](g: AdjacencyMap[A]) -> _AM.AdjacencyMap[A] =
+    """fromAcyclic :: AdjacencyMap a -> AM.AdjacencyMap a"""
+    g.fromAcyclic
+
+
+def toAcyclic[A](g: _AM.AdjacencyMap[A]) -> Maybe[AdjacencyMap[A]] =
+    """toAcyclic :: Ord a => AM.AdjacencyMap a -> Maybe (AdjacencyMap a)"""
+    Just(AdjacencyMap(g)) if _A.isAcyclic(g) else nothing
+
+
+def toAcyclicOrd[A](g: _AM.AdjacencyMap[A]) -> AdjacencyMap[A] =
+    """toAcyclicOrd :: Ord a => AM.AdjacencyMap a -> AdjacencyMap a -- with only the edges to a greater vertex"""
+    AdjacencyMap(_AM.AdjacencyMap(frozendict({
+        x: f{*(y for y in ys if x < y)} for x, ys in g.adjacencyMap.items()  # type: ignore
+    })))
+
+
+def shrink[A](g: _AM.AdjacencyMap[A]) -> AdjacencyMap[A] =
+    """
+    shrink :: Ord a => AM.AdjacencyMap a -> AdjacencyMap a
+    -- where the least vertex of each strongly connected component is there for all of it
+    """
+    AdjacencyMap(_AM.gmap(_AM.vertexList ..> .[0], _A.scc(g)))
+
+
+def scc[A](g: _AM.AdjacencyMap[A]) -> AdjacencyMap[_NonEmptyMap[A]] =
+    """scc :: Ord a => AM.AdjacencyMap a -> AdjacencyMap (NonEmpty.AdjacencyMap a)"""
+    AdjacencyMap(_A.scc(g))
+
+
+def vertex[A](x: A) -> AdjacencyMap[A] =
+    """vertex :: a -> AdjacencyMap a"""
+    AdjacencyMap(_AM.vertex(x))
+
+
+def vertices[A](xs: A$[]) -> AdjacencyMap[A] =
+    """vertices :: Ord a => [a] -> AdjacencyMap a"""
+    AdjacencyMap(_AM.vertices(xs))
+
+
+def union[A, B](x: AdjacencyMap[A], y: AdjacencyMap[B]) -> AdjacencyMap[Either[A, B]] =
+    """union :: (Ord a, Ord b) => AdjacencyMap a -> AdjacencyMap b -> AdjacencyMap (Either a b)"""
+    AdjacencyMap(_AM.overlay(*_sides(x, y)))
+
+
+def join[A, B](x: AdjacencyMap[A], y: AdjacencyMap[B]) -> AdjacencyMap[Either[A, B]] =
+    """
+    join :: (Ord a, Ord b) => AdjacencyMap a -> AdjacencyMap b -> AdjacencyMap (Either a b)
+    -- both, with an edge from every vertex of x to every one of y
+    """
+    AdjacencyMap(_AM.connect(*_sides(x, y)))
+
+
+def _sides(x: AdjacencyMap[T.Any], y: AdjacencyMap[T.Any]) -> (_AM.AdjacencyMap[T.Any]; _AM.AdjacencyMap[T.Any]) =
+    (_AM.gmap(Left, x.fromAcyclic), _AM.gmap(Right, y.fromAcyclic))
+
+
+def isSubgraphOf[A](x: AdjacencyMap[A], y: AdjacencyMap[A]) -> bool =
+    """isSubgraphOf :: Ord a => AdjacencyMap a -> AdjacencyMap a -> Bool"""
+    _AM.isSubgraphOf(x.fromAcyclic, y.fromAcyclic)
+
+
+def isEmpty(g: AdjacencyMap[T.Any]) -> bool =
+    """isEmpty :: AdjacencyMap a -> Bool"""
+    _AM.isEmpty(g.fromAcyclic)
+
+
+def hasVertex(x: T.Any, g: AdjacencyMap[T.Any]) -> bool =
+    """hasVertex :: Ord a => a -> AdjacencyMap a -> Bool"""
+    _AM.hasVertex(x, g.fromAcyclic)
+
+
+def hasEdge(x: T.Any, y: T.Any, g: AdjacencyMap[T.Any]) -> bool =
+    """hasEdge :: Ord a => a -> a -> AdjacencyMap a -> Bool"""
+    _AM.hasEdge(x, y, g.fromAcyclic)
+
+
+def vertexCount(g: AdjacencyMap[T.Any]) -> int =
+    """vertexCount :: AdjacencyMap a -> Int"""
+    _AM.vertexCount(g.fromAcyclic)
+
+
+def edgeCount(g: AdjacencyMap[T.Any]) -> int =
+    """edgeCount :: AdjacencyMap a -> Int"""
+    _AM.edgeCount(g.fromAcyclic)
+
+
+def vertexList[A](g: AdjacencyMap[A]) -> T.List[A] =
+    """vertexList :: AdjacencyMap a -> [a]"""
+    _AM.vertexList(g.fromAcyclic)
+
+
+def edgeList[A](g: AdjacencyMap[A]) -> T.List[(A; A)] =
+    """edgeList :: AdjacencyMap a -> [(a, a)]"""
+    _AM.edgeList(g.fromAcyclic)
+
+
+def adjacencyList[A](g: AdjacencyMap[A]) -> T.List[(A; T.List[A])] =
+    """adjacencyList :: AdjacencyMap a -> [(a, [a])]"""
+    _AM.adjacencyList(g.fromAcyclic)
+
+
+def vertexSet[A](g: AdjacencyMap[A]) -> T.FrozenSet[A] =
+    """vertexSet :: AdjacencyMap a -> Set a"""
+    _AM.vertexSet(g.fromAcyclic)
+
+
+def edgeSet[A](g: AdjacencyMap[A]) -> T.FrozenSet[(A; A)] =
+    """edgeSet :: Eq a => AdjacencyMap a -> Set (a, a)"""
+    _AM.edgeSet(g.fromAcyclic)
+
+
+def preSet[A](x: A, g: AdjacencyMap[A]) -> T.FrozenSet[A] =
+    """preSet :: Ord a => a -> AdjacencyMap a -> Set a"""
+    _AM.preSet(x, g.fromAcyclic)
+
+
+def postSet[A](x: A, g: AdjacencyMap[A]) -> T.FrozenSet[A] =
+    """postSet :: Ord a => a -> AdjacencyMap a -> Set a"""
+    _AM.postSet(x, g.fromAcyclic)
+
+
+def topSort[A](g: AdjacencyMap[A]) -> T.List[A] =
+    """topSort :: Ord a => AdjacencyMap a -> [a] -- each vertex before those that it has edges to"""
+    _A.topSort(g.fromAcyclic).x  # type: ignore
+
+
+def box[A, B](x: AdjacencyMap[A], y: AdjacencyMap[B]) -> AdjacencyMap[(A; B)] =
+    """box :: (Ord a, Ord b) => AdjacencyMap a -> AdjacencyMap b -> AdjacencyMap (a, b)"""
+    AdjacencyMap(_AM.box(x.fromAcyclic, y.fromAcyclic))
+
+
+def removeVertex[A](x: A, g: AdjacencyMap[A]) -> AdjacencyMap[A] =
+    """removeVertex :: Ord a => a -> AdjacencyMap a -> AdjacencyMap a"""
+    AdjacencyMap(_AM.removeVertex(x, g.fromAcyclic))
+
+
+def removeEdge[A](x: A, y: A, g: AdjacencyMap[A]) -> AdjacencyMap[A] =
+    """removeEdge :: Ord a => a -> a -> AdjacencyMap a -> AdjacencyMap a"""
+    AdjacencyMap(_AM.removeEdge(x, y, g.fromAcyclic))
+
+
+def transpose[A](g: AdjacencyMap[A]) -> AdjacencyMap[A] =
+    """transpose :: Ord a => AdjacencyMap a -> AdjacencyMap a"""
+    AdjacencyMap(_AM.transpose(g.fromAcyclic))
+
+
+def induce[A](pred: A -> bool, g: AdjacencyMap[A]) -> AdjacencyMap[A] =
+    """induce :: (a -> Bool) -> AdjacencyMap a -> AdjacencyMap a"""
+    AdjacencyMap(_AM.induce(pred, g.fromAcyclic))
+
+
+def induceJust[A](g: AdjacencyMap[Maybe[A]]) -> AdjacencyMap[A] =
+    """induceJust :: Ord a => AdjacencyMap (Maybe a) -> AdjacencyMap a"""
+    AdjacencyMap(_AM.induceJust(g.fromAcyclic))
+
+
+def transitiveClosure[A](g: AdjacencyMap[A]) -> AdjacencyMap[A] =
+    """transitiveClosure :: Ord a => AdjacencyMap a -> AdjacencyMap a"""
+    AdjacencyMap(_AM.transitiveClosure(g.fromAcyclic))
+
+
+def consistent(g: AdjacencyMap[T.Any]) -> bool =
+    """consistent :: Ord a => AdjacencyMap a -> Bool"""
+    _AM.consistent(g.fromAcyclic) and _A.isAcyclic(g.fromAcyclic)
+
+
+__all__ = [
+    "fromAcyclic",
+    "AdjacencyMap",
+    "empty",
+    "toAcyclic",
+    "toAcyclicOrd",
+    "shrink",
+    "scc",
+    "vertex",
+    "vertices",
+    "union",
+    "join",
+    "isSubgraphOf",
+    "isEmpty",
+    "hasVertex",
+    "hasEdge",
+    "vertexCount",
+    "edgeCount",
+    "vertexList",
+    "edgeList",
+    "adjacencyList",
+    "vertexSet",
+    "edgeSet",
+    "preSet",
+    "postSet",
+    "topSort",
+    "box",
+    "removeVertex",
+    "removeEdge",
+    "transpose",
+    "induce",
+    "induceJust",
+    "transitiveClosure",
+    "consistent",
+]

@@ -1,0 +1,170 @@
+"""
+Algebra.Graph.Class (from the algebraic-graphs package): graphs of whatever
+type they're used as.
+
+    path([1, 2, 3]) `asTypeOf` AM.empty == AM.path([1, 2, 3])
+    overlay(Relation.vertex(1), edge(2, 3)) == Relation.edges([(2, 3)]) + Relation.vertex(1)
+
+These are placeholders, as pure(x) is, until they meet a graph of some type.
+A type of your own is one if it has __overlay__, __connect__, and the static
+methods __vertex__ and __mempty__ (which gives the empty graph); a tuple or a
+function of graphs is one too, and so are Maybes and ().
+
+The laws that Undirected, Reflexive, Transitive, and Preorder graphs satisfy
+are Haskell classes without methods, so there's nothing here for them.
+"""
+
+import typing as T
+
+from prelude.base.classes import ByType, Polymorphic, _is_function, _is_plain_tuple, asTypeOf, liftA2
+from prelude.base.types import Just, Maybe
+from prelude.Algebra.Graph.Internal import methodOf
+from prelude.Data.Tree import Node
+import prelude.Algebra.Graph as _G
+
+
+case def _vertex_at:
+    type(x: T.Any, example: T.Any) -> T.Any
+    case(x, examples `_is_plain_tuple`) = tuple(map(_vertex_at, x, examples)) if examples else ()
+    case(x, Just(example)) = Just(_vertex_at(x, example))
+    case(x, f `_is_function`) = const(vertex(x))
+    case(x, example) = methodOf(example, "__vertex__")(x)
+
+
+case def _empty_at:
+    type(example: T.Any) -> T.Any
+    case(examples `_is_plain_tuple`) = tuple(map(_empty_at, examples))
+    case(Just(example)) = Just(_empty_at(example))
+    case(f `_is_function`) = const(empty)
+    case(example) = methodOf(example, "__mempty__")()
+
+
+def _combined(name: str, op: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any:
+    """What overlay and connect do, with a function that does it for two graphs of the same type."""
+    if x `isinstance` Polymorphic and y `isinstance` Polymorphic:
+        return ByType(name, example => op(x `asTypeOf` example, y `asTypeOf` example))
+    first: T.Any = x `asTypeOf` y
+    second: T.Any = y `asTypeOf` first
+    if first `_is_plain_tuple`:
+        return tuple(map(op, first, second))
+    if first `isinstance` Maybe:  # type: ignore
+        return liftA2(op, first, second)
+    if first `_is_function`:
+        return v => op(first(v), second(v))
+    return methodOf(first, f"__{name}__")(second)
+
+
+#: empty :: Graph g => g
+empty: T.Any = ByType("empty", _empty_at)
+
+
+def vertex(x: T.Any) -> T.Any =
+    """vertex :: Graph g => Vertex g -> g"""
+    ByType("vertex", _vertex_at$(x))
+
+
+def overlay(x: T.Any, y: T.Any) -> T.Any =
+    """overlay :: Graph g => g -> g -> g"""
+    _combined("overlay", overlay, x, y)
+
+
+def connect(x: T.Any, y: T.Any) -> T.Any =
+    """connect :: Graph g => g -> g -> g"""
+    _combined("connect", connect, x, y)
+
+
+def fromGraph(g: _G.Graph[T.Any]) -> T.Any =
+    """An expression as a graph of any type, which is how all of the functions here are defined."""
+    ByType("graph", example => _G.foldg(_empty_at(example), _vertex_at$(?, example), overlay, connect, g))
+
+
+def edge(x: T.Any, y: T.Any) -> T.Any =
+    """edge :: Graph g => Vertex g -> Vertex g -> g"""
+    fromGraph(_G.edge(x, y))
+
+
+def vertices(xs: T.Any$[]) -> T.Any =
+    """vertices :: Graph g => [Vertex g] -> g"""
+    fromGraph(_G.vertices(xs))
+
+
+def edges(xs: (T.Any; T.Any)$[]) -> T.Any =
+    """edges :: Graph g => [(Vertex g, Vertex g)] -> g"""
+    fromGraph(_G.edges(xs))
+
+
+def overlays(graphs: T.Any$[]) -> T.Any =
+    """overlays :: Graph g => [g] -> g"""
+    _folded(overlay, graphs)
+
+
+def connects(graphs: T.Any$[]) -> T.Any =
+    """connects :: Graph g => [g] -> g"""
+    _folded(connect, graphs)
+
+
+def _folded(op: (T.Any, T.Any) -> T.Any, graphs: T.Any$[]) -> T.Any:
+    *others, last = list(graphs) or [empty]
+    return reduce((below, g) => op(g, below), reversed(others), last)
+
+
+def isSubgraphOf(x: T.Any, y: T.Any) -> bool =
+    """isSubgraphOf :: (Graph g, Eq g) => g -> g -> Bool"""
+    overlay(x, y) == y
+
+
+def \path(xs: T.Any$[]) -> T.Any =
+    """path :: Graph g => [Vertex g] -> g"""
+    fromGraph(_G.path(xs))
+
+
+def circuit(xs: T.Any$[]) -> T.Any =
+    """circuit :: Graph g => [Vertex g] -> g"""
+    fromGraph(_G.circuit(xs))
+
+
+def clique(xs: T.Any$[]) -> T.Any =
+    """clique :: Graph g => [Vertex g] -> g"""
+    fromGraph(_G.clique(xs))
+
+
+def biclique(xs: T.Any$[], ys: T.Any$[]) -> T.Any =
+    """biclique :: Graph g => [Vertex g] -> [Vertex g] -> g"""
+    fromGraph(_G.biclique(xs, ys))
+
+
+def star(x: T.Any, ys: T.Any$[]) -> T.Any =
+    """star :: Graph g => Vertex g -> [Vertex g] -> g"""
+    fromGraph(_G.star(x, ys))
+
+
+def tree(t: Node[T.Any]) -> T.Any =
+    """tree :: Graph g => Tree (Vertex g) -> g"""
+    fromGraph(_G.tree(t))
+
+
+def forest(trees: Node[T.Any]$[]) -> T.Any =
+    """forest :: Graph g => Forest (Vertex g) -> g"""
+    fromGraph(_G.forest(trees))
+
+
+__all__ = [
+    "empty",
+    "vertex",
+    "overlay",
+    "connect",
+    "fromGraph",
+    "edge",
+    "vertices",
+    "edges",
+    "overlays",
+    "connects",
+    "isSubgraphOf",
+    "path",
+    "circuit",
+    "clique",
+    "biclique",
+    "star",
+    "tree",
+    "forest",
+]

@@ -298,6 +298,13 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Graphics.Vty` (`.Image`, `.Attributes`, `.Input`, `.Inline`, `.CrossPlatform`, …) | What Brick is made from (the vty packages): images made of text, which are drawn by writing only the lines that have changed, and events for keys, the mouse, pasting, and resizing |
 | `prelude.System.Console.Terminfo` | What a terminal can do, from its terminfo entry (the terminfo package): `setupTermFromEnv`, `getCapability`, `tiGetStr`, `tParm`, `termColors` |
 | `prelude.Database.SQLite.Simple` (`.FromRow`, `.FromField`, `.Function`, …) | SQLite databases (the sqlite-simple package), with data types as rows: `query(User, conn, "SELECT * FROM users WHERE age >= ?", (18,))`, `executeMany`, `fold`, `withTransaction`, `withSavepoint`, and SQL functions written in Coconut |
+| `prelude.Turtle` (`.Prelude`, `.Shell`, `.Pattern`, `.Format`, `.Options`) | Shell scripts (the turtle package): `stdout(grep(has("err"), input("app.log")))`, `find`, `cp`, `inproc`, `inshell`, `fold`, and `do` blocks that go through a `Shell`'s values, stopping commands whose output isn't needed any more |
+| `prelude.Path` (`.IO`) | File paths whose types say if they're absolute, and if they're of files or directories (the path and path-io packages): `absdir("/home/ann") </> relfile("notes.md")` is a `Path[Abs, File]`; `listDirRecur`, `walkDir`, `withSystemTempDir`, … |
+| `prelude.Control.Monad.Managed` (`.Safe`) | Resources without a level of nesting for each (the managed package): `reader = await managed(withFile("a", ReadMode))` in a `do` block that `runManaged` runs |
+| `prelude.Formatting` (`.Combinators`, `.Time`, …) | Text from formats that are values (the formatting package): `F.format("Hello, " + F.text + ", it's " + F.fixed(1) % "°", "Ann", 21)`, `F.commas`, `F.bytes`, and `diff(True)` from `.Time` ("a few hours ago"), … |
+| `prelude.Text.PrettyPrint.Boxes` | Text in rows and columns (the boxes package): `hsep(2, top, [names, counts])`, `vcat`, `para`, `punctuateH` |
+| `prelude.Algebra.Graph` (`.AdjacencyMap`, `.NonEmpty`, `.Relation`, `.Undirected`, `.Labelled`, `.Acyclic`, `.Bipartite`, `.Export.Dot`, …) | Graphs as expressions (the algebraic-graphs package): `1 * (vertex(2) + 3)` has edges from 1 to 2 and 3. Depth-first searches, topological sorts, components, closures, shortest paths by labelling edges with a semiring (`Label`), matchings, and Graphviz files |
+| `prelude.Algebra.Lattice` (`.Ordered`, `.Lifted`, `.Free`, …), `prelude.Algebra.Heyting`, `prelude.Algebra.PartialOrd` | Joins and meets as `\|` and `&` (the lattices package): `join({"x": {1}}, {"x": {2}})`, `lfpFrom` (fixed points), and `isProvable` for intuitionistic logic |
 | `prelude.Data.Colour` (`.SRGB`, `.Names`, `.RGBSpace.HSL`, `.RGBSpace.HSV`) | Colors that blend as light does (the colour package): `blend(0.5, lime, red)`, `withOpacity`, `over`, `sRGB24show` |
 | `prelude.Data.Ini.Config` (`.Bidir`, `.Raw`) | INI files (the config-ini package): `section("server", ...)` and `fieldOf("port", number)`, or a specification that reads and writes, and keeps the comments and order of a file that it updates |
 | `prelude.Data.Text.Zipper`, `prelude.Text.Wrap`, `prelude.Data.CircularList`, `prelude.Data.IMap` | Text with a cursor (the text-zipper package), breaking lines (word-wrap), lists that go around (data-clist), and maps with the same value for a run of keys (brick) |
@@ -428,6 +435,18 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.37.0
+
+- New: `Turtle` (**turtle**): shell scripts, with commands whose output is read as it's made, and stopped when it's no longer needed. `Control.Monad.Managed` (**managed**) is what it uses for resources.
+- New: `Path` (**path**) and `Path.IO` (**path-io**): paths whose types say if they're absolute, and if they're of files or directories.
+- New: `Formatting` (**formatting**) and `Text.PrettyPrint.Boxes` (**boxes**).
+- New: `Algebra.Graph` (**algebraic-graphs**): every kind of graph that the package has, their algorithms, and labels for edges, with which a closure finds shortest paths, widest paths, or how many paths there are.
+- New: `Algebra.Lattice`, `Algebra.Heyting`, and `Algebra.PartialOrd` (**lattices**).
+- `formatTime` also takes Python's own `datetime`, `date`, and `time`.
+- An asynchronous exception, such as `timeout`'s, now interrupts `waitForProcess` and everything else that waits for a process.
+- `getTemporaryDirectory` looks at `TMPDIR` each time, as Haskell's does, rather than only the first.
+- `mappend` of two placeholders (`mempty <> one`) is a placeholder.
 
 ## Changes in 0.36.0
 

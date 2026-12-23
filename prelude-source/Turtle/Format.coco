@@ -1,0 +1,97 @@
+"""
+Turtle.Format (from the turtle package): type-safe printf, whose Format is
+Formatting's, with short names for what a script needs most:
+
+    format("Hello, " + s % "! You are " % d % " years old", "Ann", 33)
+    printf(w % "\\n", Just(3))
+
+(Python's own % is used if there's a str on its left, so start with str + Format.)
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+from prelude.Formatting.Internal import AsFormat, Format, \format, fprint, hprint, later  # NOQA (re-exported)
+from prelude.Numeric import showEFloat, showFFloat, showGFloat, showHex, showOct
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.System.IO import stderr as _stderr
+
+
+def printf(fmt: AsFormat, *args: T.Any) -> IO[Unit] =
+    """printf :: MonadIO io => Format (io ()) r -> r -- (there's no newline at the end, unless the format has one)"""
+    fprint(fmt, *args)
+
+
+def eprintf(fmt: AsFormat, *args: T.Any) -> IO[Unit] =
+    """eprintf :: MonadIO io => Format (io ()) r -> r -- to stderr"""
+    hprint(_stderr, fmt, *args)
+
+
+#: makeFormat :: (a -> Text) -> Format r (a -> r)
+makeFormat = later
+
+
+def \repr(x: T.Any) -> str =
+    """repr :: (Show a, IsString text) => a -> text"""
+    show(x)
+
+
+#: w :: Show a => Format r (a -> r)
+w: Format = later(show)
+
+#: d :: Integral n => Format r (n -> r)
+d: Format = later(str)
+
+#: u :: Format r (Word -> r)
+u: Format = later(str)
+
+#: o :: Format r (Word -> r)
+o: Format = later(n => showOct(n)(""))
+
+#: x :: Format r (Word -> r)
+x: Format = later(n => showHex(n)(""))
+
+#: f :: Format r (Double -> r) -- with six decimals
+f: Format = later(n => showFFloat(Just(6), n)(""))
+
+#: e :: Format r (Double -> r)
+e: Format = later(n => showEFloat(Just(6), n)(""))
+
+#: g :: Format r (Double -> r)
+g: Format = later(n => showGFloat(Just(6), n)(""))
+
+#: s :: Format r (Text -> r)
+s: Format = later(ident)
+
+#: l :: Format r (Line -> r)
+l: Format = later(ident)
+
+#: fp :: Format r (FilePath -> r)
+fp: Format = later(str)
+
+#: utc :: Format r (UTCTime -> r)
+utc: Format = later(formatTime$(defaultTimeLocale, "%F %T%Q %Z"))
+
+
+__all__ = [
+    "Format",
+    "format",
+    "printf",
+    "eprintf",
+    "makeFormat",
+    "repr",
+    "w",
+    "d",
+    "u",
+    "o",
+    "x",
+    "f",
+    "e",
+    "g",
+    "s",
+    "l",
+    "fp",
+    "utc",
+]

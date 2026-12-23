@@ -1,0 +1,41 @@
+"""
+Algebra.Lattice.Op: a lattice upside down.
+"""
+
+
+from prelude.Algebra.Lattice import bottom, join, meet, top
+from prelude.Algebra.PartialOrd import leq
+from prelude.base.classes import asTypeOf
+from prelude.base.newtype import Newtype
+from prelude.util import deriving
+
+
+@derive_data_methods
+data Op[A](getOp: A) from Newtype:
+    """
+    newtype Op a = Op {getOp :: a}
+    -- whose order is the other way around too
+    """
+
+    def __or__[B](self, other: Op[B]) -> Op[A | B] = Op(meet(self.getOp, other.getOp))
+
+    def __and__[B](self, other: Op[B]) -> Op[A | B] = Op(join(self.getOp, other.getOp))
+
+    def __bottom__(self) -> Op[A] = Op(top `asTypeOf` self.getOp)
+
+    def __top__(self) -> Op[A] = Op(bottom `asTypeOf` self.getOp)
+
+    def __leq__(self, other: Op[A]) -> bool = leq(other.getOp, self.getOp)
+
+    def __lt__(self, other: Op[A]) -> bool = other.getOp < self.getOp  # type: ignore
+
+
+deriving("Read")(Op)
+
+getOp = .getOp
+
+
+__all__ = [
+    "Op",
+    "getOp",
+]

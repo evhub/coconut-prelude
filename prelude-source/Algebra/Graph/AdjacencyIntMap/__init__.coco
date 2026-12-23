@@ -1,0 +1,21 @@
+"""
+Algebra.Graph.AdjacencyIntMap (from the algebraic-graphs package): graphs of
+Ints. An Algebra.Graph.AdjacencyMap is as fast with ints as with anything
+else, so this is that module.
+"""
+
+from prelude.Algebra.Graph.AdjacencyMap import *  # NOQA (re-exported)
+from prelude.Algebra.Graph.AdjacencyMap import AdjacencyMap, fromAdjacencySets, postSet, preSet
+
+
+#: type AdjacencyIntMap = AdjacencyMap Int
+type AdjacencyIntMap = AdjacencyMap[int]
+
+#: preIntSet :: Int -> AdjacencyIntMap -> IntSet
+preIntSet = preSet
+
+#: postIntSet :: Int -> AdjacencyIntMap -> IntSet
+postIntSet = postSet
+
+#: fromAdjacencyIntSets :: [(Int, IntSet)] -> AdjacencyIntMap
+fromAdjacencyIntSets = fromAdjacencySets

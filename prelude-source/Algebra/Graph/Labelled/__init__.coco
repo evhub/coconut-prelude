@@ -1,0 +1,353 @@
+"""
+Algebra.Graph.Labelled (from the algebraic-graphs package): graphs as
+expressions, whose edges have labels.
+
+    trip = overlays(["London" -< distance(1) >- "Paris", "Paris" -< distance(2) >- "Rome"])
+    edgeLabel("London", "Rome", closure(trip)) == distance(3)
+
+There's only one operation, connect, which puts two graphs together and adds
+edges with some label from everything in the first to everything in the
+second. Labels are values of a Monoid, whose mempty means that there's no
+edge, so connect with it is overlay. See Algebra.Graph.Label for some.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, mappend, mempty
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Algebra.Graph.Internal import Algebraic, foldNodes, ordered
+from prelude.Algebra.Graph.Label import Any, Distance, Label, one
+from prelude.Algebra.Graph.Labelled.AdjacencyMap import _From, _is_zero, operator -<  # NOQA (re-exported)
+import prelude.Algebra.Graph.Labelled.AdjacencyMap as _AM
+
+
+union Graph[E, A] from Algebraic:
+    """
+    data Graph e a = Empty | Vertex a | Connect e (Graph e a) (Graph e a)
+    """
+    data Empty()
+    data Vertex(x: A)
+    data Connect(label: E, first: Graph[E, A], second: Graph[E, A])
+
+    with:
+        def __overlay__(self, other: T.Any) -> T.Any = Connect(mempty, self, other)
+
+        def __connect__(self, other: T.Any) -> T.Any = Connect(one, self, other)
+
+        @staticmethod
+        def __vertex__(x: T.Any) -> T.Any = Vertex(x)
+
+        @staticmethod
+        def __mempty__() -> T.Any = Empty()
+
+        def __toAdjacencyMap__(self) -> T.Any = _AM.skeleton(toAdjacencyMap(self))
+
+        def __eq__(self, other: object) -> bool =
+            other `isinstance` Graph and toAdjacencyMap(self) == toAdjacencyMap(other)  # type: ignore
+
+        def __ne__(self, other: object) -> bool = not self == other
+
+        def __hash__(self) -> int = hash(toAdjacencyMap(self))
+
+        def __orderKey__(self) -> T.Any = toAdjacencyMap(self).__orderKey__()
+
+        def __fmap__(self, func: T.Any) -> T.Any = foldg(Empty(), func ..> Vertex, Connect, self)
+
+        def __bimap__(self, func: T.Any, g: T.Any) -> T.Any =
+            foldg(empty, g ..> Vertex, (e, x, y) => Connect(func(e), x, y), self)
+
+
+consume(map(ordered, (Empty, Vertex, Connect)))
+
+
+#: type UnlabelledGraph a = Graph Any a
+type UnlabelledGraph[A] = Graph[Any, A]
+
+#: type Automaton a s = Graph (RegularExpression a) s -- with states s, and letters a
+type Automaton[A, S] = Graph[Label[A], S]
+
+#: type Network e a = Graph (Distance e) a
+type Network[E, A] = Graph[Distance[E], A]
+
+
+def foldg[E, A, R](e: R, v: A -> R, c: (E, R, R) -> R, g: Graph[E, A]) -> R:
+    """
+    foldg :: b -> (a -> b) -> (e -> b -> b -> b) -> Graph e a -> b
+    -- replaces Empty, Vertex, and Connect by these, without using the stack
+    """
+
+    def combine(node: Graph[E, A], results: R[]) -> R = match node:
+        case Empty() = e
+        case Vertex(x) = v(x)
+        case Connect(label, _, _) = c(label, *results)
+
+    return foldNodes(node => (node.first, node.second) if node `isinstance` Connect else (), combine, g)
+
+
+def buildg(func: (T.Any, T.Any -> T.Any, (T.Any, T.Any, T.Any) -> T.Any) -> T.Any) -> Graph[T.Any, T.Any] =
+    """buildg :: (forall r. r -> (a -> r) -> (e -> r -> r -> r) -> r) -> Graph e a"""
+    func(Empty(), Vertex, Connect)
+
+
+def toAdjacencyMap[E, A](g: Graph[E, A]) -> _AM.AdjacencyMap[E, A] =
+    """toAdjacencyMap :: (Eq e, Monoid e, Ord a) => Graph e a -> AM.AdjacencyMap e a"""
+    foldg(_AM.empty, _AM.vertex, _AM.connect, g)
+
+
+def fromAdjacencyMap[E, A](g: _AM.AdjacencyMap[E, A]) -> Graph[E, A] =
+    """fromAdjacencyMap :: Monoid e => AM.AdjacencyMap e a -> Graph e a"""
+    overlays(
+        overlay(vertex(x), edges((e, x, y) for y, e in ys.items())) for x, ys in g.adjacencyMap.items()
+    )
+
+
+#: empty :: Graph e a
+empty: Graph[T.Any, T.Any] = Empty()
+
+
+def vertex[A](x: A) -> Graph[T.Any, A] =
+    """vertex :: a -> Graph e a"""
+    Vertex(x)
+
+
+def edge[E, A](e: E, x: A, y: A) -> Graph[E, A] =
+    """edge :: e -> a -> a -> Graph e a"""
+    Connect(e, Vertex(x), Vertex(y))
+
+
+operator >-
+
+
+def (>-)[E, A](start: _From[E, A], y: A) -> Graph[E, A] =
+    """(>-) :: (a, e) -> a -> Graph e a -- as in x -< e >- y, the edge of label e from x to y"""
+    edge(start.e, start.x, y)
+
+
+def overlay[E, A](x: Graph[E, A], y: Graph[E, A]) -> Graph[E, A] =
+    """overlay :: Monoid e => Graph e a -> Graph e a -> Graph e a"""
+    Connect(mempty, x, y)
+
+
+def connect[E, A](e: E, x: Graph[E, A], y: Graph[E, A]) -> Graph[E, A] =
+    """connect :: e -> Graph e a -> Graph e a -> Graph e a"""
+    Connect(e, x, y)
+
+
+def vertices[A](xs: A$[]) -> Graph[T.Any, A] =
+    """vertices :: Monoid e => [a] -> Graph e a"""
+    overlays(map(Vertex, xs))
+
+
+def edges[E, A](xs: (E; A; A)$[]) -> Graph[E, A] =
+    """edges :: Monoid e => [(e, a, a)] -> Graph e a"""
+    overlays(starmap(edge, xs))
+
+
+def overlays[E, A](graphs: Graph[E, A]$[]) -> Graph[E, A] =
+    """overlays :: Monoid e => [Graph e a] -> Graph e a"""
+    reduce((below, g) => overlay(g, below), reversed(list(graphs)), Empty())
+
+
+def isSubgraphOf[E, A](x: Graph[E, A], y: Graph[E, A]) -> bool =
+    """isSubgraphOf :: (Eq e, Monoid e, Ord a) => Graph e a -> Graph e a -> Bool"""
+    overlay(x, y) == y
+
+
+def isEmpty(g: Graph[T.Any, T.Any]) -> bool =
+    """isEmpty :: Graph e a -> Bool"""
+    foldg(True, const(False), (_, x, y) => x and y, g)
+
+
+def size(g: Graph[T.Any, T.Any]) -> int =
+    """size :: Graph e a -> Int"""
+    foldg(1, const(1), (_, x, y) => x + y, g)
+
+
+def hasVertex(x: T.Any, g: Graph[T.Any, T.Any]) -> bool =
+    """hasVertex :: Eq a => a -> Graph e a -> Bool"""
+    foldg(False, (.==x), (_, x, y) => x or y, g)
+
+
+def hasEdge(x: T.Any, y: T.Any, g: Graph[T.Any, T.Any]) -> bool =
+    """hasEdge :: (Eq e, Monoid e, Ord a) => a -> a -> Graph e a -> Bool"""
+    not _is_zero(edgeLabel(x, y, g))
+
+
+def edgeLabel[E, A](x: A, y: A, g: Graph[E, A]) -> E:
+    """edgeLabel :: (Eq a, Monoid e) => a -> a -> Graph e a -> e -- mempty if there's no edge"""
+    def connected(e: T.Any, first: T.Any, second: T.Any) -> T.Any = (
+        mappend(mappend(first[0], e if first[1] and second[2] else mempty `asTypeOf` e), second[0]),
+        first[1] or second[1],
+        first[2] or second[2],
+    )
+    # (the label, and whether there are x and y)
+    return foldg((mempty, False, False), v => (mempty, v == x, v == y), connected, g)[0]
+
+
+def vertexList[A](g: Graph[T.Any, A]) -> T.List[A] =
+    """vertexList :: Ord a => Graph e a -> [a]"""
+    sorted(vertexSet(g))  # type: ignore
+
+
+def edgeList[E, A](g: Graph[E, A]) -> T.List[(E; A; A)] =
+    """edgeList :: (Eq e, Monoid e, Ord a) => Graph e a -> [(e, a, a)]"""
+    _AM.edgeList(toAdjacencyMap(g))
+
+
+def vertexSet[A](g: Graph[T.Any, A]) -> T.FrozenSet[A] =
+    """vertexSet :: Ord a => Graph e a -> Set a"""
+    _AM.vertexSet(toAdjacencyMap(g))
+
+
+def edgeSet[E, A](g: Graph[E, A]) -> T.FrozenSet[(E; A; A)] =
+    """edgeSet :: (Eq e, Monoid e, Ord a) => Graph e a -> Set (e, a, a)"""
+    _AM.edgeSet(toAdjacencyMap(g))
+
+
+def removeVertex[E, A](x: A, g: Graph[E, A]) -> Graph[E, A] =
+    """removeVertex :: Eq a => a -> Graph e a -> Graph e a"""
+    induce((.!=x), g)
+
+
+def removeEdge[E, A](x: A, y: A, g: Graph[E, A]) -> Graph[E, A] =
+    """removeEdge :: (Eq a, Eq e, Monoid e) => a -> a -> Graph e a -> Graph e a"""
+    match context((.==x), g):
+        case Just(Context(before, after)) = overlays([
+            vertex(x),
+            induce((.!=x), g),
+            edges((e, v, x) for e, v in before if v != x),
+            edges((e, x, v) for e, v in after if v != y),
+        ])
+        case _ = g
+
+
+def replaceVertex[E, A](x: A, y: A, g: Graph[E, A]) -> Graph[E, A] =
+    """replaceVertex :: Eq a => a -> a -> Graph e a -> Graph e a"""
+    g.__fmap__(v => y if v == x else v)
+
+
+def replaceEdge[E, A](e: E, x: A, y: A, g: Graph[E, A]) -> Graph[E, A] =
+    """replaceEdge :: (Eq e, Monoid e, Ord a) => e -> a -> a -> Graph e a -> Graph e a"""
+    overlay(edge(e, x, y), removeEdge(x, y, g))
+
+
+def transpose[E, A](g: Graph[E, A]) -> Graph[E, A] =
+    """transpose :: Graph e a -> Graph e a"""
+    foldg(empty, Vertex, (e, x, y) => Connect(e, y, x), g)  # type: ignore
+
+
+def emap[E, F, A](func: E -> F, g: Graph[E, A]) -> Graph[F, A] =
+    """emap :: (e -> f) -> Graph e a -> Graph f a -- func(mempty) has to be mempty, and func a Monoid homomorphism"""
+    foldg(empty, Vertex, (e, x, y) => Connect(func(e), x, y), g)  # type: ignore
+
+
+def induce[E, A](pred: A -> bool, g: Graph[E, A]) -> Graph[E, A] =
+    """induce :: (a -> Bool) -> Graph e a -> Graph e a"""
+    foldg(Empty(), x => Vertex(x) if pred(x) else Empty(), _nonempty, g)
+
+
+def _nonempty(e: T.Any, x: T.Any, y: T.Any) -> T.Any =
+    """connect, without keeping any Empty in the graph."""
+    x if y `isinstance` Empty else y if x `isinstance` Empty else Connect(e, x, y)
+
+
+def induceJust[E, A](g: Graph[E, Maybe[A]]) -> Graph[E, A] =
+    """induceJust :: Graph e (Maybe a) -> Graph e a"""
+    foldg(Empty(), x => Vertex(x.x) if x `isinstance` Just else Empty(), _nonempty, g)
+
+
+def closure[E, A](g: Graph[E, A]) -> Graph[E, A] =
+    """
+    closure :: (Eq e, Ord a, StarSemiring e) => Graph e a -> Graph e a
+    -- both reflexive and transitive: the labels of the paths between any two vertices
+    """
+    fromAdjacencyMap(_AM.closure(toAdjacencyMap(g)))
+
+
+def reflexiveClosure[E, A](g: Graph[E, A]) -> Graph[E, A] =
+    """reflexiveClosure :: (Ord a, Semiring e) => Graph e a -> Graph e a -- with an edge from each vertex to itself"""
+    fromAdjacencyMap(_AM.reflexiveClosure(toAdjacencyMap(g)))
+
+
+def symmetricClosure[E, A](g: Graph[E, A]) -> Graph[E, A] =
+    """symmetricClosure :: Monoid e => Graph e a -> Graph e a"""
+    overlay(g, transpose(g))
+
+
+def transitiveClosure[E, A](g: Graph[E, A]) -> Graph[E, A] =
+    """transitiveClosure :: (Eq e, Ord a, StarSemiring e) => Graph e a -> Graph e a"""
+    fromAdjacencyMap(_AM.transitiveClosure(toAdjacencyMap(g)))
+
+
+data Context[E, A](inputs: T.List[(E; A)], outputs: T.List[(E; A)]):
+    """
+    data Context e a = Context {inputs :: [(e, a)], outputs :: [(e, a)]}
+    -- the edges to and from some part of a graph
+    """
+    __record_syntax__ = True
+
+
+def context[E, A](pred: A -> bool, g: Graph[E, A]) -> Maybe[Context[E, A]]:
+    """context :: (Eq e, Monoid e) => (a -> Bool) -> Graph e a -> Maybe (Context e a)"""
+
+    # (whether it has any of them, what's before them, what's after them, and all of its vertices)
+    def connected(e: T.Any, x: T.Any, y: T.Any) -> T.Any:
+        joined = not _is_zero(e)
+        return (
+            x[0] or y[0],
+            ([(e, v) for v in x[3]] if joined and y[0] else x[1]) + y[1],
+            x[2] + ([(e, v) for v in y[3]] if joined and x[0] else y[2]),
+            x[3] + y[3],
+        )
+
+    ok, before, after, _ = foldg((False, [], [], []), x => (pred(x), [], [], [x]), connected, g)
+    return Just(Context(before, after)) if ok else nothing
+
+
+__all__ = [
+    "edges",
+    "edge",
+    "Graph",
+    "foldg",
+    "buildg",
+    "toAdjacencyMap",
+    "fromAdjacencyMap",
+    "empty",
+    "vertex",
+    "overlay",
+    "connect",
+    "vertices",
+    "overlays",
+    "isSubgraphOf",
+    "isEmpty",
+    "size",
+    "hasVertex",
+    "hasEdge",
+    "edgeLabel",
+    "vertexList",
+    "edgeList",
+    "vertexSet",
+    "edgeSet",
+    "removeVertex",
+    "removeEdge",
+    "replaceVertex",
+    "replaceEdge",
+    "transpose",
+    "emap",
+    "induce",
+    "induceJust",
+    "closure",
+    "reflexiveClosure",
+    "symmetricClosure",
+    "transitiveClosure",
+    "Context",
+    "context",
+    "UnlabelledGraph",
+    "Automaton",
+    "Network",
+    "Empty",
+    "Vertex",
+    "Connect",
+    (-<).__name__,
+    (>-).__name__,
+]

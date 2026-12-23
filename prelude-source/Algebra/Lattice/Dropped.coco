@@ -1,0 +1,79 @@
+"""
+Algebra.Lattice.Dropped: a lattice with a new top over it.
+"""
+
+import typing as T
+
+from prelude.Algebra.Lattice import bottom, join, meet, top
+from prelude.Algebra.PartialOrd import leq
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.util import deriving
+
+
+union Dropped[A] from Monadic[A]:
+    """
+    data Dropped a = Drop a | Top
+    """
+    data Drop(x: A)
+    data Top()
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Dropped[T.Any] = Drop(x)
+
+        case def __bind__[B]:
+            type(self, func: A -> Dropped[B]) -> Dropped[B]
+            case(Drop(x), func) = func(x)
+            case(self, _) = self  # type: ignore
+
+        case def __or__[B]:
+            type(self, other: Dropped[B]) -> Dropped[A | B]
+            case(Drop(x), Drop(y)) = Drop(join(x, y))
+            case(_, _) = Top()
+
+        case def __and__[B]:
+            type(self, other: Dropped[B]) -> Dropped[A | B]
+            case(Drop(x), Drop(y)) = Drop(meet(x, y))
+            case(Top(), y) = y
+            case(x, _) = x
+
+        case def __bottom__:
+            type(self) -> Dropped[A]
+            case(Drop(x)) = Drop(bottom `asTypeOf` x)
+            case(_) = Drop(bottom)
+
+        @staticmethod
+        def __top__() -> Dropped[T.Any] = Top()
+
+        case def __leq__:
+            type(self, other: Dropped[A]) -> bool
+            case(Drop(x), Drop(y)) = leq(x, y)
+            case(_, y) = y `isinstance` Top
+
+
+deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Dropped)
+
+
+case def foldDropped[A, B]:
+    """
+    foldDropped :: b -> (a -> b) -> Dropped a -> b
+    """
+    type(z: B, func: A -> B, x: Dropped[A]) -> B
+    case(z, _, Top()) = z
+    case(_, func, Drop(x)) = func(x)
+
+
+def retractDropped[A](x: Dropped[A]) -> A =
+    """
+    retractDropped :: BoundedMeetSemiLattice a => Dropped a -> a
+    """
+    foldDropped(top, ident, x)
+
+
+__all__ = [
+    "Dropped",
+    "foldDropped",
+    "retractDropped",
+    "Drop",
+    "Top",
+]

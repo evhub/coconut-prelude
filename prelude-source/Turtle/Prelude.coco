@@ -1,0 +1,1548 @@
+"""
+Turtle.Prelude (from the turtle package): the commands of a Unix shell, and
+ways to run others.
+
+    stdout(grep(has("err"), input("app.log")))   # print the lines with err in them
+    output("out.txt", inproc("sort", ["-u"], input("in.txt")))
+    fold(lstree("src") |> findtree$(suffix(".py")), F.length)
+
+What Haskell has for any MonadIO is an IO here, that's also lifted into a
+Shell, or any other monad that can do I/O, when it's used in a block of one.
+So a script is an IO block, or a Shell block for what to do with each of the
+values of some Shell:
+
+    @do
+    async def backup() -> Shell[Unit]:
+        path = await find(suffix(".txt"), ".")
+        await cp(path, path + ".bak")
+        return liftIO(printf("copied " + fp % "\\n", path))
+
+    unsafePerformIO(sh(backup()))
+
+Resources, like mktempdir's directory, last until the end of the block (of
+a Shell or a Managed), and a command that a Shell of lines is given to gets
+them as they're made. When nothing needs any more of a Shell's values, as
+after limit or which, it stops there, which stops the commands in it too.
+"""
+
+import datetime as _datetime
+import errno as _errno
+import os as _os
+import shutil as _shutil
+import socket as _socket
+import stat as _stat
+import time as _time
+import typing as T
+from collections import deque as _deque
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import liftIO, pure
+from prelude.base.io import IO, asIO, unIO
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Ordering, Right, Unit, nothing
+from prelude.Control.Concurrent import threadDelay as _threadDelay
+from prelude.Control.Concurrent.Async import Async, async_, cancelMany, poll, waitSTM, withAsync
+from prelude.Control.Concurrent.Async import wait as _wait
+from prelude.Control.Concurrent.STM import (
+    TMVar, TVar, atomically, newEmptyTMVarIO, newTVarIO, orElse, putTMVar, readTVar, takeTMVar, writeTVar,
+)
+from prelude.Control.Concurrent.STM import retry as _retry
+from prelude.Control.Exception import bracket, finally_
+from prelude.Control.Foldl import Fold, genericLength, premap
+from prelude.Control.Monad.Managed import Managed, managed, managed_, using, with_
+from prelude.Data.Time.Clock import NominalDiffTime, secondsToNominalDiffTime
+from prelude.System.Exit import ExitCode, ExitFailure, ExitSuccess, exitWith
+from prelude.System.FilePath import combine, dropTrailingPathSeparator, takeDirectory
+from prelude.System.IO import AppendMode, IOMode, ReadMode, WriteMode, hClose, withFile
+from prelude.Data.List import sortBy as _sort_by
+from prelude.Text.Read import reads
+from prelude.Turtle.Format import Format, d, makeFormat
+from prelude.Turtle.Format import \format as _format
+from prelude.Turtle.Internal import readTextFile, stripPrefix as _strip_prefix, writeTextFile  # NOQA (re-exported)
+from prelude.Turtle.Line import Line, linesToText, textToLines
+from prelude.Turtle.Pattern import Pattern, _results, asPattern, chars
+from prelude.Turtle.Pattern import matches as _matches
+from prelude.Turtle.Shell import Shell, asShell, fold, scanning, select, sh
+from prelude.util import deriving
+import prelude.Control.Foldl as _F
+import prelude.System.Directory as _D
+import prelude.System.Environment as _E
+import prelude.System.IO as _IO
+import prelude.System.IO.Temp as _Temp
+import prelude.System.Process as _P
+
+
+operator .&&.
+operator .||.
+
+
+#: a Pattern, or a str that stands for itself
+type AsPattern[A] = Pattern[A] | str
+
+
+def _io[A](thunk: () -> A) -> IO[A] =
+    """What a thunk does, in any monad that can do I/O."""
+    liftIO(IO(thunk))
+
+
+def _unit(thunk: () -> object) -> IO[Unit] = _io(() => (thunk(), ())[1])
+
+
+def _any_monad[A](io: IO[A]) -> IO[A] = liftIO(io)
+
+
+# Lines:
+
+
+def echo(line: Line) -> IO[Unit] =
+    """echo :: MonadIO io => Line -> io ()"""
+    _unit(() => print(line))
+
+
+def err(line: Line) -> IO[Unit] =
+    """err :: MonadIO io => Line -> io () -- to stderr"""
+    _any_monad(_IO.hPutStrLn(_IO.stderr, line))
+
+
+#: readline :: MonadIO io => io (Maybe Line) -- from stdin, unless it's at its end
+readline: IO[Maybe[Line]] = _io(() => next(_lines_of(_IO.stdin) |> map$(Just), nothing))
+
+
+def _lines_of(handle: T.Any) -> T.Iterator[Line] =
+    iter(handle.readline, "") |> map$(.removesuffix("\n"))
+
+
+def inhandle(handle: _IO.Handle) -> Shell[Line] =
+    """inhandle :: Handle -> Shell Line -- until its end"""
+    Shell(step => all(map(step, _lines_of(handle))))
+
+
+#: stdin :: Shell Line
+stdin: Shell[Line] = inhandle(_IO.stdin)
+
+
+def \input(file: str) -> Shell[Line] =
+    """input :: FilePath -> Shell Line -- the lines of a file"""
+    asShell(readonly(file)).__bind__(inhandle)  # type: ignore
+
+
+def stdout(s: Shell[Line]) -> IO[Unit] =
+    """stdout :: MonadIO io => Shell Line -> io ()"""
+    sh(asShell(s).__bind__(echo))  # type: ignore
+
+
+def stderr(s: Shell[Line]) -> IO[Unit] =
+    """stderr :: MonadIO io => Shell Line -> io ()"""
+    sh(asShell(s).__bind__(err))  # type: ignore
+
+
+def outhandle(handle: _IO.Handle, s: Shell[Line]) -> IO[Unit] =
+    """outhandle :: MonadIO io => Handle -> Shell Line -> io ()"""
+    sh(asShell(s).__fmap__(line => handle.write(line + "\n")))
+
+
+def _writing(mode: IOMode, file: str, s: Shell[Line]) -> IO[Unit] =
+    _any_monad(withFile(file, mode, handle => asIO(outhandle(handle, s))))
+
+
+def output(file: str, s: Shell[Line]) -> IO[Unit] =
+    """output :: MonadIO io => FilePath -> Shell Line -> io ()"""
+    _writing(WriteMode(), file, s)
+
+
+def append(file: str, s: Shell[Line]) -> IO[Unit] =
+    """append :: MonadIO io => FilePath -> Shell Line -> io ()"""
+    _writing(AppendMode(), file, s)
+
+
+def strict(s: Shell[Line]) -> IO[str] =
+    """strict :: MonadIO io => Shell Line -> io Text -- all of the lines"""
+    fold(s, _F.list).__fmap__(linesToText)
+
+
+# The environment:
+
+
+#: arguments :: MonadIO io => io [Text]
+arguments: IO[str[]] = _any_monad(_E.getArgs)
+
+
+def export(name: str, value: str) -> IO[Unit] =
+    """export :: MonadIO io => Text -> Text -> io ()"""
+    _any_monad(_E.setEnv(name, value))
+
+
+def unset(name: str) -> IO[Unit] =
+    """unset :: MonadIO io => Text -> io ()"""
+    _any_monad(_E.unsetEnv(name))
+
+
+def need(name: str) -> IO[Maybe[str]] =
+    """need :: MonadIO io => Text -> io (Maybe Text)"""
+    _any_monad(_E.lookupEnv(name))
+
+
+#: env :: MonadIO io => io [(Text, Text)]
+env: IO[T.List[(str; str)]] = _any_monad(_E.getEnvironment)
+
+#: hostname :: MonadIO io => io Text
+hostname: IO[str] = _io(_socket.gethostname)
+
+
+# Directories:
+
+
+def cd(path: str) -> IO[Unit] =
+    """cd :: MonadIO io => FilePath -> io ()"""
+    _any_monad(_D.setCurrentDirectory(path))
+
+
+#: pwd :: MonadIO io => io FilePath
+pwd: IO[str] = _any_monad(_D.getCurrentDirectory)
+
+#: home :: MonadIO io => io FilePath
+home: IO[str] = _any_monad(_D.getHomeDirectory)
+
+
+def pushd(path: str) -> Managed[Unit] =
+    """pushd :: MonadManaged managed => FilePath -> managed () -- cd, for the rest of the block"""
+    using(managed_(rest => asIO(pwd).__bind__(here => bracket(asIO(cd(path)), _ => asIO(cd(here)), _ => rest))))
+
+
+def readlink(path: str) -> IO[str] =
+    """readlink :: MonadIO io => FilePath -> io FilePath"""
+    _any_monad(_D.getSymbolicLinkTarget(path))
+
+
+def realpath(path: str) -> IO[str] =
+    """realpath :: MonadIO io => FilePath -> io FilePath"""
+    _any_monad(_D.canonicalizePath(path))
+
+
+def _children(path: str) -> T.List[str]:
+    if _os.access(path, _os.R_OK):
+        return [combine(path, name) for name in _os.listdir(path)]
+    # (it's an error if there's nothing there)
+    _os.stat(path)
+    return []
+
+
+def ls(path: str) -> Shell[str] =
+    """ls :: FilePath -> Shell FilePath -- everything in a directory, except . and .."""
+    Shell(step => all(map(step, _children(path))))
+
+
+def _descending(path: str, enter: (int, str) -> bool, depth: int = 1) -> (int; str)$[]:
+    """What's in a directory, each before what's in it, with how deep it is."""
+    return (
+        found
+        for child in _children(path)
+        for found in ((depth, child),) :: (
+            _descending(child, enter, depth + 1) if _os.path.isdir(child) and enter(depth, child) else ()
+        )
+    )
+
+
+def lstree(path: str) -> Shell[str] =
+    """lstree :: FilePath -> Shell FilePath -- everything under a directory"""
+    lsif(_ => IO.__pure__(True), path)
+
+
+def lsif(pred: str -> IO[bool], path: str) -> Shell[str] =
+    """lsif :: (FilePath -> IO Bool) -> FilePath -> Shell FilePath -- entering only some directories"""
+    Shell(step => all(map(step, (child for _, child in _descending(path, (_, dir_) => unIO(pred(dir_)))))))
+
+
+def lsdepth(least: int, most: int, path: str) -> Shell[str] =
+    """lsdepth :: Int -> Int -> FilePath -> Shell FilePath -- what's this deep (1 is in the directory itself)"""
+    Shell(step => all(map(step, (
+        child for depth, child in _descending(path, (depth, _) => depth < most) if least <= depth <= most
+    ))))
+
+
+def \find(p: AsPattern[T.Any], path: str) -> Shell[str] =
+    """find :: Pattern a -> FilePath -> Shell FilePath -- everything under it that matches, without following links"""
+    findtree(p, lsif(isNotSymbolicLink, path))
+
+
+def findtree(p: AsPattern[T.Any], paths: Shell[str]) -> Shell[str] =
+    """findtree :: Pattern a -> Shell FilePath -> Shell FilePath"""
+    _filtered(_matches$(p), paths)
+
+
+# Files:
+
+
+def _move(source: str, target: str) -> (;):
+    try:
+        _os.replace(source, target)
+    except OSError as err_:
+        # (it can't be moved to another file system)
+        if err_.errno != _errno.EXDEV:
+            raise
+        _shutil.copy(source, target)
+        _os.remove(source)
+    return ()
+
+
+def mv(source: str, target: str) -> IO[Unit] =
+    """mv :: MonadIO io => FilePath -> FilePath -> io ()"""
+    _io(() => _move(source, target))
+
+
+def mkdir(path: str) -> IO[Unit] =
+    """mkdir :: MonadIO io => FilePath -> io ()"""
+    _any_monad(_D.createDirectory(path))
+
+
+def mktree(path: str) -> IO[Unit] =
+    """mktree :: MonadIO io => FilePath -> io () -- with the directories that it's in"""
+    _any_monad(_D.createDirectoryIfMissing(True, path))
+
+
+def cp(source: str, target: str) -> IO[Unit] =
+    """cp :: MonadIO io => FilePath -> FilePath -> io ()"""
+    _any_monad(_D.copyFile(source, target))
+
+
+def symlink(target: str, link: str) -> IO[Unit] =
+    """symlink :: MonadIO io => FilePath -> FilePath -> io ()"""
+    _unit(() => _os.symlink(target, link))
+
+
+def isNotSymbolicLink(path: str) -> IO[bool] =
+    """isNotSymbolicLink :: MonadIO io => FilePath -> io Bool"""
+    _io(() => not isSymbolicLink(_os.lstat(path)))
+
+
+def _copy_all(found: Shell[str], source: str, target: str, copy: (str, str) -> object) -> IO[Unit]:
+    """Copies what's found under one directory to the same places in another."""
+
+    def each(old: str) -> (;):
+        rest = _strip_prefix(dropTrailingPathSeparator(source) + "/", old)
+        if rest `isinstance` Just:
+            new = combine(target, rest.x)
+            is_dir = _os.path.isdir(old) and not (copy is _copy_or_link and _os.path.islink(old))
+            _os.makedirs(new if is_dir else takeDirectory(new), exist_ok=True)
+            if not is_dir:
+                copy(old, new)
+        return ()
+
+    return sh(found.__fmap__(each))
+
+
+def _copy_or_link(old: str, new: str) -> object =
+    _os.symlink(_os.readlink(old), new) if _os.path.islink(old) else _shutil.copy(old, new)
+
+
+def cptree(source: str, target: str) -> IO[Unit] =
+    """cptree :: MonadIO io => FilePath -> FilePath -> io () -- all of a directory, whose links stay links"""
+    _copy_all(lsif(isNotSymbolicLink, source), source, target, _copy_or_link)
+
+
+def cptreeL(source: str, target: str) -> IO[Unit] =
+    """cptreeL :: MonadIO io => FilePath -> FilePath -> io () -- all of a directory, copying what links are to"""
+    _copy_all(lstree(source), source, target, _shutil.copy)
+
+
+def rm(path: str) -> IO[Unit] =
+    """rm :: MonadIO io => FilePath -> io ()"""
+    _any_monad(_D.removeFile(path))
+
+
+def rmdir(path: str) -> IO[Unit] =
+    """rmdir :: MonadIO io => FilePath -> io () -- an empty directory"""
+    _any_monad(_D.removeDirectory(path))
+
+
+def rmtree(path: str) -> IO[Unit] =
+    """rmtree :: MonadIO io => FilePath -> io () -- and everything in it (but not what's linked to)"""
+    _unit(() => _shutil.rmtree(path) if isDirectory(_os.lstat(path)) else _os.remove(path))
+
+
+def testfile(path: str) -> IO[bool] =
+    """testfile :: MonadIO io => FilePath -> io Bool"""
+    _any_monad(_D.doesFileExist(path))
+
+
+def testdir(path: str) -> IO[bool] =
+    """testdir :: MonadIO io => FilePath -> io Bool"""
+    _any_monad(_D.doesDirectoryExist(path))
+
+
+def testpath(path: str) -> IO[bool] =
+    """testpath :: MonadIO io => FilePath -> io Bool -- whether there's either there"""
+    _io(() => _os.path.exists(path))
+
+
+def touch(path: str) -> IO[Unit] =
+    """touch :: MonadIO io => FilePath -> io ()"""
+    _unit(() => _os.utime(path) if _os.path.isfile(path) else open(path, "w").close())
+
+
+def _opened(mode: IOMode, path: str) -> Managed[_IO.Handle] = using(managed(use => withFile(path, mode, use)))
+
+
+def readonly(path: str) -> Managed[_IO.Handle] =
+    """readonly :: MonadManaged managed => FilePath -> managed Handle"""
+    _opened(ReadMode(), path)
+
+
+def writeonly(path: str) -> Managed[_IO.Handle] =
+    """writeonly :: MonadManaged managed => FilePath -> managed Handle"""
+    _opened(WriteMode(), path)
+
+
+def appendonly(path: str) -> Managed[_IO.Handle] =
+    """appendonly :: MonadManaged managed => FilePath -> managed Handle"""
+    _opened(AppendMode(), path)
+
+
+def mktempdir(directory: str, prefix: str) -> Managed[str] =
+    """mktempdir :: MonadManaged managed => FilePath -> Text -> managed FilePath -- removed after the block"""
+    using(managed(use => _Temp.withTempDirectory(directory, prefix, use)))
+
+
+def mktemp(directory: str, prefix: str) -> Managed[(str; _IO.Handle)] =
+    """mktemp :: MonadManaged managed => FilePath -> Text -> managed (FilePath, Handle)"""
+    using(managed(use => _Temp.withTempFile(directory, prefix, (path, handle) => use((path, handle)))))
+
+
+def mktempfile(directory: str, prefix: str) -> Managed[str] =
+    """mktempfile :: MonadManaged managed => FilePath -> Text -> managed FilePath"""
+    using(
+        managed(
+            use => _Temp.withTempFile(
+                directory, prefix, (path, handle) => hClose(handle) `IO.__bind__` (_ => use(path))
+            )
+        )
+    )
+
+
+# Permissions:
+
+
+data Permissions(can_read: bool = False, can_write: bool = False, can_execute: bool = False):
+    """
+    data Permissions = Permissions {_readable, _writable, _executable :: Bool}
+    -- the owner's permissions, where a directory that's executable can be entered
+    """
+
+
+deriving("Ord", "Read")(Permissions)
+
+
+def _from_system(p: _D.Permissions) -> Permissions = Permissions(
+    _D.readable(p), _D.writable(p), _D.executable(p) or _D.searchable(p)
+)
+
+
+def _to_system(p: Permissions) -> _D.Permissions = (
+    _D.emptyPermissions
+    |> _D.setOwnerReadable$(p.can_read)
+    |> _D.setOwnerWritable$(p.can_write)
+    |> _D.setOwnerExecutable$(p.can_execute)
+)
+
+
+def _change_mode(change: Permissions -> Permissions, path: str) -> Permissions:
+    before = unIO(getmod(path))
+    after = change(before)
+    if after != before:
+        unIO(setmod(after, path))
+    return after
+
+
+def chmod(change: Permissions -> Permissions, path: str) -> IO[Permissions] =
+    """chmod :: MonadIO io => (Permissions -> Permissions) -> FilePath -> io Permissions -- as in chmod(rwx, path)"""
+    _io(() => _change_mode(change, path))
+
+
+def getmod(path: str) -> IO[Permissions] =
+    """getmod :: MonadIO io => FilePath -> io Permissions"""
+    _any_monad(_D.getPermissions(path).__fmap__(_from_system))
+
+
+def setmod(permissions: Permissions, path: str) -> IO[Unit] =
+    """setmod :: MonadIO io => Permissions -> FilePath -> io ()"""
+    _any_monad(_D.setPermissions(path, _to_system(permissions)))
+
+
+def copymod(source: str, target: str) -> IO[Unit] =
+    """copymod :: MonadIO io => FilePath -> FilePath -> io ()"""
+    _any_monad(_D.copyPermissions(source, target))
+
+
+def readable(p: Permissions) -> Permissions = p._replace(can_read=True)
+
+
+def nonreadable(p: Permissions) -> Permissions = p._replace(can_read=False)
+
+
+def writable(p: Permissions) -> Permissions = p._replace(can_write=True)
+
+
+def nonwritable(p: Permissions) -> Permissions = p._replace(can_write=False)
+
+
+def executable(p: Permissions) -> Permissions = p._replace(can_execute=True)
+
+
+def nonexecutable(p: Permissions) -> Permissions = p._replace(can_execute=False)
+
+
+def _exactly(read: bool, write: bool, execute: bool) -> (Permissions -> Permissions) =
+    const(Permissions(read, write, execute))
+
+
+#: ooo :: Permissions -> Permissions -- nothing's allowed
+ooo = _exactly(False, False, False)
+#: roo :: Permissions -> Permissions
+roo = _exactly(True, False, False)
+#: owo :: Permissions -> Permissions
+owo = _exactly(False, True, False)
+#: oox :: Permissions -> Permissions
+oox = _exactly(False, False, True)
+#: rwo :: Permissions -> Permissions
+rwo = _exactly(True, True, False)
+#: rox :: Permissions -> Permissions
+rox = _exactly(True, False, True)
+#: owx :: Permissions -> Permissions
+owx = _exactly(False, True, True)
+#: rwx :: Permissions -> Permissions
+rwx = _exactly(True, True, True)
+
+
+# Times and sizes:
+
+
+def _utc_now() -> _datetime.datetime = _datetime.datetime.now(_datetime.timezone.utc)
+
+
+#: date :: MonadIO io => io UTCTime
+date: IO[_datetime.datetime] = _io(_utc_now)
+
+
+def datefile(path: str) -> IO[_datetime.datetime] =
+    """datefile :: MonadIO io => FilePath -> io UTCTime -- when it was last changed"""
+    _any_monad(_D.getModificationTime(path))
+
+
+def time[A](action: IO[A]) -> IO[(A; NominalDiffTime)]:
+    """time :: MonadIO io => io a -> io (a, NominalDiffTime) -- what it gives, and how long it took"""
+
+    def timed() -> (A; NominalDiffTime):
+        start = _time.monotonic_ns()
+        result = unIO(action)
+        return (result, secondsToNominalDiffTime(_Fraction(_time.monotonic_ns() - start, 10**9)))
+
+    return _io(timed)
+
+
+case def _microseconds:
+    type(length: NominalDiffTime | float) -> int
+    case(length `isinstance` NominalDiffTime) = int(length.seconds() * 10**6)
+    case(length) = int(length * 10**6)
+
+
+def sleep(length: NominalDiffTime | float) -> IO[Unit] =
+    """sleep :: MonadIO io => NominalDiffTime -> io () -- a number is of seconds"""
+    _any_monad(_threadDelay(_microseconds(length)))
+
+
+#: data FileStatus -- what stat gives, whose fields are Python's
+type FileStatus = _os.stat_result
+
+
+def stat(path: str) -> IO[FileStatus] =
+    """stat :: MonadIO io => FilePath -> io FileStatus"""
+    _io(() => _os.stat(path))
+
+
+def lstat(path: str) -> IO[FileStatus] =
+    """lstat :: MonadIO io => FilePath -> io FileStatus -- of a link itself"""
+    _io(() => _os.lstat(path))
+
+
+def fileSize(status: FileStatus) -> Size =
+    """fileSize :: FileStatus -> Size"""
+    Size(status.st_size)
+
+
+def _posix_time(ns: int) -> NominalDiffTime = secondsToNominalDiffTime(_Fraction(ns, 10**9))
+
+
+def accessTime(status: FileStatus) -> NominalDiffTime =
+    """accessTime :: FileStatus -> POSIXTime"""
+    _posix_time(status.st_atime_ns)
+
+
+def modificationTime(status: FileStatus) -> NominalDiffTime =
+    """modificationTime :: FileStatus -> POSIXTime"""
+    _posix_time(status.st_mtime_ns)
+
+
+def statusChangeTime(status: FileStatus) -> NominalDiffTime =
+    """statusChangeTime :: FileStatus -> POSIXTime"""
+    _posix_time(status.st_ctime_ns)
+
+
+def _is_kind(test: int -> bool) -> (FileStatus -> bool) = status => test(status.st_mode)
+
+
+#: isBlockDevice :: FileStatus -> Bool
+isBlockDevice = _is_kind(_stat.S_ISBLK)
+#: isCharacterDevice :: FileStatus -> Bool
+isCharacterDevice = _is_kind(_stat.S_ISCHR)
+#: isNamedPipe :: FileStatus -> Bool
+isNamedPipe = _is_kind(_stat.S_ISFIFO)
+#: isRegularFile :: FileStatus -> Bool
+isRegularFile = _is_kind(_stat.S_ISREG)
+#: isDirectory :: FileStatus -> Bool
+isDirectory = _is_kind(_stat.S_ISDIR)
+#: isSymbolicLink :: FileStatus -> Bool
+isSymbolicLink = _is_kind(_stat.S_ISLNK)
+#: isSocket :: FileStatus -> Bool
+isSocket = _is_kind(_stat.S_ISSOCK)
+
+
+def _changed_at(path: str) -> _datetime.datetime =
+    _datetime.datetime.fromtimestamp(_os.lstat(path).st_mtime, _datetime.timezone.utc)
+
+
+def cmin(t: _datetime.datetime, path: str) -> IO[bool] =
+    """cmin :: MonadIO io => UTCTime -> FilePath -> io Bool -- whether it's changed after then"""
+    _io(() => _changed_at(path) > t)
+
+
+def cmax(t: _datetime.datetime, path: str) -> IO[bool] =
+    """cmax :: MonadIO io => UTCTime -> FilePath -> io Bool -- whether it's changed before then"""
+    _io(() => _changed_at(path) < t)
+
+
+data Size(count: int):
+    """
+    newtype Size = Size {_bytes :: Integer}
+    -- of some data, made with B, KB, MiB, and so on, and shown by sz
+    """
+    def __show__(self) -> str = str(self.count)
+
+    def __add__(self, other: Size) -> Size = Size(self.count + other.count)  # type: ignore[override]
+
+    def __sub__(self, other: Size) -> Size = Size(self.count - other.count)
+
+    def __mul__(self, n: int) -> Size = Size(self.count * n)  # type: ignore[override]
+
+    __rmul__ = __mul__  # type: ignore
+
+
+deriving("Ord")(Size)
+
+
+def B(n: int) -> Size = Size(n)
+
+
+def KB(n: int) -> Size = Size(n * 1000)
+
+
+def MB(n: int) -> Size = Size(n * 1000**2)
+
+
+def GB(n: int) -> Size = Size(n * 1000**3)
+
+
+def TB(n: int) -> Size = Size(n * 1000**4)
+
+
+def KiB(n: int) -> Size = Size(n * 1024)
+
+
+def MiB(n: int) -> Size = Size(n * 1024**2)
+
+
+def GiB(n: int) -> Size = Size(n * 1024**3)
+
+
+def TiB(n: int) -> Size = Size(n * 1024**4)
+
+
+def \bytes(size: Size) -> int =
+    """bytes :: Integral n => Size -> n"""
+    size.count
+
+
+def kilobytes(size: Size) -> int =
+    """kilobytes :: Integral n => Size -> n -- rounded down, like the others"""
+    size.count // 1000
+
+
+def megabytes(size: Size) -> int = size.count // 1000**2
+
+
+def gigabytes(size: Size) -> int = size.count // 1000**3
+
+
+def terabytes(size: Size) -> int = size.count // 1000**4
+
+
+def kibibytes(size: Size) -> int = size.count // 1024
+
+
+def mebibytes(size: Size) -> int = size.count // 1024**2
+
+
+def gibibytes(size: Size) -> int = size.count // 1024**3
+
+
+def tebibytes(size: Size) -> int = size.count // 1024**4
+
+
+def _show_size(size: Size) -> str:
+    # (turtle doesn't pad what's after the dot, so 1030 bytes are 1.30 KB there)
+    power = next((k for k in (4, 3, 2, 1) if size.count >= 1000**k), 0)
+    whole, rest = divmod(size.count // 1000 ** max(power - 1, 0), 1000)
+    return f"{whole}.{rest:03} {'BKMGT'[power]}B" if power else f"{size.count} B"
+
+
+#: sz :: Format r (Size -> r) -- like 2.387 MB
+sz: Format = makeFormat(_show_size)
+
+
+def _disk_usage(path: str) -> int =
+    sum(
+        _os.path.getsize(child) for _, child in _descending(path, (_, _dir) => True) if _os.path.isfile(child)
+    ) if _os.path.isdir(path) else _os.path.getsize(path)
+
+
+def du(path: str) -> IO[Size] =
+    """du :: MonadIO io => FilePath -> io Size -- of a file, or of all of the files under a directory"""
+    _io(() => Size(_disk_usage(path)))
+
+
+# Programs:
+
+
+def _is_executable(path: str) -> bool = _os.path.isfile(path) and _os.access(path, _os.X_OK)
+
+
+def whichAll(command: str) -> Shell[str] =
+    """whichAll :: FilePath -> Shell FilePath -- every program with this name that's on the PATH"""
+    Shell(step => all(map(step, (
+        path for directory in _os.environ.get("PATH", "").split(_os.pathsep)
+        for path in [combine(directory, command)] if _is_executable(path)
+    ))))
+
+
+def which(command: str) -> IO[Maybe[str]] =
+    """which :: MonadIO io => FilePath -> io (Maybe FilePath)"""
+    fold(limit(1, whichAll(command)), _F.head)
+
+
+def \exit(code: ExitCode) -> IO[T.Any] =
+    """exit :: MonadIO io => ExitCode -> io a"""
+    _any_monad(exitWith(code))
+
+
+def _raise(exc: BaseException) -> T.Any:
+    raise exc
+
+
+def die(message: str) -> IO[T.Any] =
+    """die :: MonadIO io => Text -> io a -- raises an IOError"""
+    _io(() => _raise(OSError(message)))
+
+
+def (.&&.)[M](first: M, second: M) -> M =
+    """
+    (.&&.) :: Monad m => m ExitCode -> m ExitCode -> m ExitCode
+    -- the second command only if the first succeeds
+    """
+    first.__bind__(code => second if code == ExitSuccess() else pure(code))  # type: ignore
+
+
+def (.||.)[M](first: M, second: M) -> M =
+    """
+    (.||.) :: Monad m => m ExitCode -> m ExitCode -> m ExitCode
+    -- the second command only if the first fails
+    """
+    first.__bind__(code => second if code != ExitSuccess() else pure(code))  # type: ignore
+
+
+class ProcFailed(Exception):
+    """data ProcFailed = ProcFailed {procCommand :: Text, procArguments :: [Text], procExitCode :: ExitCode}"""
+
+    def __init__(self, procCommand: str, procArguments: T.List[str], procExitCode: ExitCode) -> None:
+        super().__init__(procCommand, procArguments, procExitCode)
+        self.procCommand = procCommand
+        self.procArguments = procArguments
+        self.procExitCode = procExitCode
+
+
+class ShellFailed(Exception):
+    """data ShellFailed = ShellFailed {shellCommandLine :: Text, shellExitCode :: ExitCode}"""
+
+    def __init__(self, shellCommandLine: str, shellExitCode: ExitCode) -> None:
+        super().__init__(shellCommandLine, shellExitCode)
+        self.shellCommandLine = shellCommandLine
+        self.shellExitCode = shellExitCode
+
+
+def _gives(handle: T.Any, line: Line) -> bool:
+    """Writes a line, and whether whatever reads them is still there."""
+    try:
+        handle.write(line + "\n")
+        handle.flush()
+    except (BrokenPipeError, ValueError):
+        return False
+    return True
+
+
+def _closed(handle: T.Any) -> (;):
+    try:
+        handle.close()
+    except (BrokenPipeError, ValueError):
+        return ()
+    return ()
+
+
+def _feeding(handle: T.Any, s: Shell[Line]) -> IO[Unit] =
+    """Gives the lines of a Shell to a command, as long as it wants them."""
+    IO(() => (asShell(s).feed(_gives$(handle)), ())[1]) `finally_` IO(() => _closed(handle))
+
+
+def _with_command[R](
+    cp: _P.CreateProcess, s: Shell[Line], use: (T.Any, T.Any, Async[Unit], _P.ProcessHandle) -> R
+) -> R:
+    """
+    Runs a command whose input is the lines of a Shell, and gives what it
+    writes to, what gives it its input, and the command itself to a function,
+    after which it's stopped, if it's still running.
+    """
+
+    def running(stdin_: Maybe[T.Any], out: Maybe[T.Any], errors: Maybe[T.Any], ph: _P.ProcessHandle) -> IO[R] =
+        withAsync(_feeding(stdin_.x, s) if stdin_ `isinstance` Just else IO.__pure__(()), feeder => (
+            # (it's terminated before the feeder is, which could be waiting for it to read something)
+            IO(() => use(out, errors, feeder, ph)) `finally_` _P.terminateProcess(ph)
+        ))
+
+    return unIO(_P.withCreateProcess(cp, running))
+
+
+def _finished(feeder: Async[Unit], ph: _P.ProcessHandle) -> ExitCode:
+    """Waits for a command, whose exit code this is, unless there was an exception in making its input."""
+    code = unIO(_P.waitForProcess(ph))
+    match unIO(poll(feeder)):
+        case Just(Left(exc)):
+            raise exc
+        case _:
+            return code
+
+
+def _piped(cp: _P.CreateProcess, errors: bool = False) -> _P.CreateProcess = cp._replace(
+    std_in=_P.CreatePipe(), std_out=_P.CreatePipe(), std_err=_P.CreatePipe() if errors else _P.Inherit()
+)
+
+
+def system(cp: _P.CreateProcess, s: Shell[Line]) -> IO[ExitCode] =
+    """
+    system :: MonadIO io => CreateProcess -> Shell Line -> io ExitCode
+    -- the most general way to run a command, whose std_in should be CreatePipe()
+    """
+    _io(() => _with_command(cp, s, (_, _errors, feeder, ph) => _finished(feeder, ph)))
+
+
+def systemStrict(cp: _P.CreateProcess, s: Shell[Line]) -> IO[(ExitCode; str)] =
+    """systemStrict :: MonadIO io => CreateProcess -> Shell Line -> io (ExitCode, Text)"""
+    _io(() => _with_command(_piped(cp), s, _read_all))
+
+
+def _read_all(out: T.Any, _: T.Any, feeder: Async[Unit], ph: _P.ProcessHandle) -> (ExitCode; str):
+    text = out.x.read()
+    return (_finished(feeder, ph), text)
+
+
+def systemStrictWithErr(cp: _P.CreateProcess, s: Shell[Line]) -> IO[(ExitCode; str; str)] =
+    """systemStrictWithErr :: MonadIO io => CreateProcess -> Shell Line -> io (ExitCode, Text, Text)"""
+    _io(() => _with_command(_piped(cp, errors=True), s, _read_both))
+
+
+def _read_both(out: T.Any, errors: T.Any, feeder: Async[Unit], ph: _P.ProcessHandle) -> (ExitCode; str; str):
+    reader = unIO(async_(IO(errors.x.read)))
+    code, text = _read_all(out, errors, feeder, ph)
+    return (code, text, unIO(_wait(reader)))
+
+
+def _succeeded(feeder: Async[Unit], ph: _P.ProcessHandle) -> bool:
+    """True, or it raises a command's exit code if it failed."""
+    code = _finished(feeder, ph)
+    if code `isinstance` ExitFailure:
+        unIO(exitWith(code))
+    return True
+
+
+def stream(cp: _P.CreateProcess, s: Shell[Line]) -> Shell[Line] =
+    """
+    stream :: CreateProcess -> Shell Line -> Shell Line
+    -- the lines that a command writes, as it writes them; if it fails, then
+    --  its exit code is raised after them
+    """
+    Shell(step => _with_command(_piped(cp), s, (out, _, feeder, ph) => (
+        inhandle(out.x).feed(step) and _succeeded(feeder, ph)
+    )))
+
+
+def streamWithErr(cp: _P.CreateProcess, s: Shell[Line]) -> Shell[Either[Line, Line]] =
+    """
+    streamWithErr :: CreateProcess -> Shell Line -> Shell (Either Line Line)
+    -- with what it writes to stderr, as Lefts
+    """
+    Shell(step => _with_command(_piped(cp, errors=True), s, (out, errors, feeder, ph) => (
+        _merged(
+            inhandle(out.x).__fmap__(Right), inhandle(errors.x).__fmap__(Left), _P.terminateProcess(ph)
+        ).feed(step)
+        and _succeeded(feeder, ph)
+    )))
+
+
+def _procs(command: str, args: str$[]) -> _P.CreateProcess = _P.proc(command, args)._replace(std_in=_P.CreatePipe())
+
+
+def _shells(line: str) -> _P.CreateProcess = _P.shell(line)._replace(std_in=_P.CreatePipe())
+
+
+def proc(command: str, args: str$[], s: Shell[Line]) -> IO[ExitCode] =
+    """
+    proc :: MonadIO io => Text -> [Text] -> Shell Line -> io ExitCode
+    -- runs a program with some arguments and its input (empty for none)
+    """
+    system(_procs(command, args), s)
+
+
+def shell(line: str, s: Shell[Line]) -> IO[ExitCode] =
+    """
+    shell :: MonadIO io => Text -> Shell Line -> io ExitCode
+    -- runs a command line of the system's shell; proc is safer, as nothing in its arguments is special
+    """
+    system(_shells(line), s)
+
+
+def procs(command: str, args: str$[], s: Shell[Line]) -> IO[Unit]:
+    """procs :: MonadIO io => Text -> [Text] -> Shell Line -> io () -- raises ProcFailed if it fails"""
+    arguments_ = list(args)
+    return _any_monad(asIO(proc(command, arguments_, s)).__fmap__(
+        code => () if code == ExitSuccess() else _raise(ProcFailed(command, arguments_, code))
+    ))
+
+
+def shells(line: str, s: Shell[Line]) -> IO[Unit] =
+    """shells :: MonadIO io => Text -> Shell Line -> io () -- raises ShellFailed if it fails"""
+    _any_monad(asIO(shell(line, s)).__fmap__(
+        code => () if code == ExitSuccess() else _raise(ShellFailed(line, code))
+    ))
+
+
+def inproc(command: str, args: str$[], s: Shell[Line]) -> Shell[Line] =
+    """inproc :: Text -> [Text] -> Shell Line -> Shell Line -- the lines that a program writes"""
+    stream(_procs(command, args), s)
+
+
+def inshell(line: str, s: Shell[Line]) -> Shell[Line] =
+    """inshell :: Text -> Shell Line -> Shell Line"""
+    stream(_shells(line), s)
+
+
+def inprocWithErr(command: str, args: str$[], s: Shell[Line]) -> Shell[Either[Line, Line]] =
+    """inprocWithErr :: Text -> [Text] -> Shell Line -> Shell (Either Line Line)"""
+    streamWithErr(_procs(command, args), s)
+
+
+def inshellWithErr(line: str, s: Shell[Line]) -> Shell[Either[Line, Line]] =
+    """inshellWithErr :: Text -> Shell Line -> Shell (Either Line Line)"""
+    streamWithErr(_shells(line), s)
+
+
+def procStrict(command: str, args: str$[], s: Shell[Line]) -> IO[(ExitCode; str)] =
+    """procStrict :: MonadIO io => Text -> [Text] -> Shell Line -> io (ExitCode, Text)"""
+    systemStrict(_procs(command, args), s)
+
+
+def shellStrict(line: str, s: Shell[Line]) -> IO[(ExitCode; str)] =
+    """shellStrict :: MonadIO io => Text -> Shell Line -> io (ExitCode, Text)"""
+    systemStrict(_shells(line), s)
+
+
+def procStrictWithErr(command: str, args: str$[], s: Shell[Line]) -> IO[(ExitCode; str; str)] =
+    """procStrictWithErr :: MonadIO io => Text -> [Text] -> Shell Line -> io (ExitCode, Text, Text)"""
+    systemStrictWithErr(_procs(command, args), s)
+
+
+def shellStrictWithErr(line: str, s: Shell[Line]) -> IO[(ExitCode; str; str)] =
+    """shellStrictWithErr :: MonadIO io => Text -> Shell Line -> io (ExitCode, Text, Text)"""
+    systemStrictWithErr(_shells(line), s)
+
+
+# Concurrency:
+
+
+def fork[A](action: IO[A]) -> Managed[Async[A]] =
+    """fork :: MonadManaged managed => IO a -> managed (Async a) -- cancelled after the block, if it's not done"""
+    using(managed(use => withAsync(asIO(action), use)))
+
+
+def wait[A](a: Async[A]) -> IO[A] =
+    """wait :: MonadIO io => Async a -> io a"""
+    _any_monad(_wait(a))
+
+
+def parallel[A](actions: IO[A]$[]) -> Shell[A] =
+    """parallel :: [IO a] -> Shell a -- does them all at once, and gives their results in order"""
+    Shell(step => unIO(bracket(
+        IO(() => [unIO(async_(asIO(action))) for action in actions]),
+        cancelMany,
+        running => IO(() => all(step(unIO(_wait(a))) for a in running)),
+    )))
+
+
+def _handing[A](slot: TMVar[Maybe[A]], done: TVar[bool], x: Maybe[A]) -> bool =
+    """Waits until x is taken, or until nothing more is, and gives which of them it was."""
+    unIO(atomically(orElse(
+        putTMVar(slot, x).__fmap__(const(True)),
+        readTVar(done).__bind__(stopped => pure(False) if stopped else _retry),
+    )))
+
+
+def _alongside[A, R](s: Shell[A], use: (() -> Maybe[A]) -> R) -> R:
+    """Runs a Shell in another thread, for a function that asks for its values one by one."""
+    slot: TMVar[Maybe[A]] = unIO(newEmptyTMVarIO)
+    done: TVar[bool] = unIO(newTVarIO(False))
+    giving = IO(() => (asShell(s).feed(x => _handing(slot, done, Just(x))), _handing(slot, done, nothing))[0])
+    ask = running => () => unIO(atomically(orElse(
+        takeTMVar(slot), waitSTM(running).__fmap__(const(nothing))
+    )))
+    return unIO(withAsync(giving, running => (
+        IO(() => use(ask(running))) `finally_` atomically(writeTVar(done, True))
+    )))
+
+
+def paste[A, B](first: Shell[A], second: Shell[B]) -> Shell[(A; B)] =
+    """paste :: Shell a -> Shell b -> Shell (a, b) -- as zip does, running both at once"""
+    Shell(step => _alongside(second, _pasted(first, step)))
+
+
+def _pasted[A, B](first: Shell[A], step: ((A; B)) -> bool) -> ((() -> Maybe[B]) -> bool):
+    def use(ask: () -> Maybe[B]) -> bool:
+        # (whether step wants more is the only thing that matters in the end)
+        answers = _deque([True], maxlen=1)
+
+        def each(x: A) -> bool:
+            y = ask()
+            if y `isinstance` Just:
+                answers.append(step((x, y.x)))
+                return answers[0]
+            return False
+
+        asShell(first).feed(each)
+        return answers[0]
+
+    return use
+
+
+def _merged[A, B](first: Shell[A], second: Shell[B], stop: IO[Unit]) -> Shell[A | B]:
+    """The values of both, as they're made, and stop, which ends them, for when no more are wanted."""
+
+    def feed(step: (A | B) -> bool) -> bool:
+        slot: TMVar[Maybe[A | B]] = unIO(newEmptyTMVarIO)
+        done: TVar[bool] = unIO(newTVarIO(False))
+
+        def giving(s: Shell[A | B]) -> IO[object] =
+            IO(() => s.feed(x => _handing(slot, done, Just(x)))) `finally_` IO(() => _handing(slot, done, nothing))
+
+        def taking(ended: int) -> bool:
+            if ended == 2:
+                return True
+            x = unIO(atomically(takeTMVar(slot)))
+            if x `isinstance` Just:
+                return taking(ended) if step(x.x) else False
+            return taking(ended + 1)
+
+        return unIO(withAsync(giving(first), a => withAsync(giving(second), b => (  # type: ignore
+            IO(() => taking(0) and (unIO(_wait(a)), unIO(_wait(b)), True)[2])
+            `finally_` atomically(writeTVar(done, True)) `finally_` stop
+        ))))
+
+    return Shell(feed)
+
+
+# Changing Shells:
+
+
+def cat[A](shells_: Shell[A]$[]) -> Shell[A] =
+    """cat :: [Shell a] -> Shell a -- one after another"""
+    Shell(step => all(asShell(s).feed(step) for s in shells_))
+
+
+def _filtered[A](pred: A -> bool, s: Shell[A]) -> Shell[A] =
+    Shell(step => asShell(s).feed(x => step(x) if pred(x) else True))
+
+
+def grep(p: AsPattern[T.Any], s: Shell[Line]) -> Shell[Line] =
+    """grep :: Pattern a -> Shell Line -> Shell Line -- the lines that match (all of the line: use has for a part)"""
+    grepText(p, s)
+
+
+def grepText(p: AsPattern[T.Any], s: Shell[str]) -> Shell[str] =
+    """grepText :: Pattern a -> Shell Text -> Shell Text"""
+    _filtered(_matches$(asPattern(p)), s)
+
+
+def _replaced(p: Pattern[str], line: str) -> T.Iterator[str]:
+    """The parts of a line, with what matches replaced."""
+
+    def next_part(at: int) -> (str; int)?:
+        if at >= len(line):
+            return None
+        found = next(iter(p.run(line, at, len(line))), None)
+        return (line[at], at + 1) if found is None else found
+
+    return iter(unfold(next_part, 0))
+
+
+def sed(p: AsPattern[str], s: Shell[Line]) -> Shell[Line]:
+    """
+    sed :: Pattern Text -> Shell Line -> Shell Line
+    -- replaces every part of the lines that matches by what the pattern
+    --  gives: sed("cat" |> text |> fmap$(const("dog")), lines)
+    """
+    pattern = asPattern(p)
+    if _matches(pattern, ""):
+        return asShell(die("sed: the given pattern matches the empty string"))  # type: ignore
+    return asShell(s).__bind__(line => select(textToLines("".join(_replaced(pattern, line)))))
+
+
+def _replacing(p: Pattern[str], s: Shell[Line]) -> Shell[Line] =
+    """Replaces the whole of each line that matches."""
+    asShell(s).__bind__(line => select(textToLines(next(iter(_results(p, line)), line))))
+
+
+def sedPrefix(p: AsPattern[str], s: Shell[Line]) -> Shell[Line] =
+    """sedPrefix :: Pattern Text -> Shell Line -> Shell Line -- only at the start of the lines"""
+    _replacing(asPattern(p) * chars, s)
+
+
+def sedSuffix(p: AsPattern[str], s: Shell[Line]) -> Shell[Line] =
+    """sedSuffix :: Pattern Text -> Shell Line -> Shell Line -- only at the end of the lines"""
+    _replacing(chars * p, s)
+
+
+def sedEntire(p: AsPattern[str], s: Shell[Line]) -> Shell[Line] =
+    """sedEntire :: Pattern Text -> Shell Line -> Shell Line -- only whole lines"""
+    _replacing(asPattern(p), s)
+
+
+def onFiles(change: Shell[str] -> Shell[str], paths: Shell[str]) -> Shell[str] =
+    """
+    onFiles :: (Shell Text -> Shell Text) -> Shell FilePath -> Shell FilePath
+    -- (which are all strs here)
+    """
+    change(paths)
+
+
+def _update(change: Shell[Line] -> Shell[Line], file: str) -> IO[Unit]:
+    def replacing(temporary: (str; _IO.Handle)) -> IO[Unit]:
+        path, handle = temporary
+        return IO(() => (
+            unIO(outhandle(handle, change(\input(file)))),
+            handle.close(),
+            unIO(copymod(file, path)),
+            _move(path, file),
+        )[-1])
+
+    # (it's in the same directory, so that it can be moved in one step)
+    return with_(mktemp(takeDirectory(file), "turtle"), replacing)
+
+
+def update(change: Shell[Line] -> Shell[Line], file: str) -> IO[Unit] =
+    """
+    update :: MonadIO io => (Shell Line -> Shell Line) -> FilePath -> io ()
+    -- changes the lines of a file; it's replaced when all of them are done
+    """
+    _any_monad(_update(change, file))
+
+
+def inplace(p: AsPattern[str], file: str) -> IO[Unit] =
+    """inplace :: MonadIO io => Pattern Text -> FilePath -> io () -- sed, for a file"""
+    update(sed$(p), file)
+
+
+def inplacePrefix(p: AsPattern[str], file: str) -> IO[Unit] =
+    """inplacePrefix :: MonadIO io => Pattern Text -> FilePath -> io ()"""
+    update(sedPrefix$(p), file)
+
+
+def inplaceSuffix(p: AsPattern[str], file: str) -> IO[Unit] =
+    """inplaceSuffix :: MonadIO io => Pattern Text -> FilePath -> io ()"""
+    update(sedSuffix$(p), file)
+
+
+def inplaceEntire(p: AsPattern[str], file: str) -> IO[Unit] =
+    """inplaceEntire :: MonadIO io => Pattern Text -> FilePath -> io ()"""
+    update(sedEntire$(p), file)
+
+
+def _forever(step: Unit -> bool) -> bool:
+    if not step(()):
+        return False
+    return _forever(step)
+
+
+#: endless :: Shell ()
+endless: Shell[Unit] = Shell(_forever)
+
+#: yes :: Shell Line -- "y", again and again
+yes: Shell[Line] = endless.__fmap__(const("y"))
+
+
+def nl[A](s: Shell[A]) -> Shell[(int; A)] =
+    """nl :: Num n => Shell a -> Shell (n, a) -- numbered from 0"""
+    scanning(0, (n, x) => (n + 1, [(n, x)], True), s)
+
+
+def limit[A](n: int, s: Shell[A]) -> Shell[A] =
+    """limit :: Int -> Shell a -> Shell a -- the first n values, without making any more of them"""
+    scanning(1, (i, x) => (i + 1, [x], i < n), s) if n > 0 else Shell(const(True))
+
+
+def limitWhile[A](pred: A -> bool, s: Shell[A]) -> Shell[A] =
+    """limitWhile :: (a -> Bool) -> Shell a -> Shell a"""
+    scanning((), (_, x) => ((), [x], True) if pred(x) else ((), [], False), s)
+
+
+case def _from_cache:
+    """The value in a line of a cache."""
+    type(file: str, found: (T.Any; str)[]) -> Maybe[T.Any]
+    case(_, [(x `isinstance` Maybe, "")]) = x
+    case(file, _):
+        raise OSError(f"cache: Invalid data stored in {show(file)}")
+
+
+def cache[A](file: str, s: Shell[A]) -> Shell[A]:
+    """
+    cache :: (Read a, Show a) => FilePath -> Shell a -> Shell a
+    -- writes the values in a file, and only gets them from there if it's
+    --  complete the next time
+    """
+
+    def feed(step: A -> bool) -> bool:
+        cached: T.List[Maybe[A]] = [
+            _from_cache(file, reads(line)) for line in open(file).read().splitlines()
+        ] if _os.path.isfile(file) else []
+        if cached[-1:] == [nothing]:
+            return select([m.x for m in cached if m `isinstance` Just]).feed(step)
+        with open(file, "w") as f:
+            finished = asShell(s).feed(x => (f.write(show(Just(x)) + "\n"), step(x))[1])
+            if finished:
+                f.write(show(nothing) + "\n")
+        return finished
+
+    return Shell(feed)
+
+
+def _single[A](found: T.List[A]) -> A:
+    if len(found) != 1:
+        raise OSError(_format(
+            "single: expected 1 line of input but there were " + d % " lines of input", len(found)
+        ))
+    return found[0]
+
+
+def single[A](s: Shell[A]) -> IO[A] =
+    """single :: MonadIO io => Shell a -> io a -- the only value, or it's an error"""
+    fold(s, _F.list).__fmap__(_single)
+
+
+def uniq[A](s: Shell[A]) -> Shell[A] =
+    """uniq :: Eq a => Shell a -> Shell a -- without repeating a value right after itself"""
+    uniqOn(ident, s)
+
+
+def uniqOn[A](key: A -> T.Any, s: Shell[A]) -> Shell[A] =
+    """uniqOn :: Eq b => (a -> b) -> Shell a -> Shell a"""
+    uniqBy((x, y) => key(x) == key(y), s)
+
+
+def uniqBy[A](same: (A, A) -> bool, s: Shell[A]) -> Shell[A] =
+    """uniqBy :: (a -> a -> Bool) -> Shell a -> Shell a -- same gets a value and the one before it"""
+    scanning(
+        nothing,
+        (last, x) => (Just(x), [] if last `isinstance` Just and same(x, last.x) else [x], True),
+        s,
+    )
+
+
+def nub[A](s: Shell[A]) -> Shell[A] =
+    """nub :: Ord a => Shell a -> Shell a -- without repeating any value"""
+    nubOn(ident, s)
+
+
+def nubOn[A](key: A -> T.Any, s: Shell[A]) -> Shell[A] =
+    """nubOn :: Ord b => (a -> b) -> Shell a -> Shell a"""
+    Shell(step => (seen => asShell(s).feed(x => step(x) if _is_new(seen, key(x)) else True))(set()))
+
+
+def _is_new(seen: T.Set[T.Any], x: T.Any) -> bool:
+    before = len(seen)
+    seen.add(x)  # NOQA (a set of everything so far, copied each time, would make long Shells slow)
+    return len(seen) > before
+
+
+def sort[A](s: Shell[A]) -> IO[T.List[A]] =
+    """sort :: (Functor io, MonadIO io, Ord a) => Shell a -> io [a]"""
+    fold(s, _F.list).__fmap__(sorted)  # type: ignore
+
+
+def sortOn[A](key: A -> T.Any, s: Shell[A]) -> IO[T.List[A]] =
+    """sortOn :: (Functor io, MonadIO io, Ord b) => (a -> b) -> Shell a -> io [a]"""
+    fold(s, _F.list).__fmap__(xs => sorted(xs, key=key))
+
+
+def sortBy[A](cmp: (A, A) -> Ordering, s: Shell[A]) -> IO[T.List[A]] =
+    """sortBy :: (Functor io, MonadIO io) => (a -> a -> Ordering) -> Shell a -> io [a]"""
+    fold(s, _F.list).__fmap__(_sort_by$(cmp))  # type: ignore
+
+
+def _split_after(before: str, text: str) -> (str; T.List[Line]; bool):
+    *lines, rest = textToLines(before + text)
+    return (rest, lines, True)
+
+
+def toLines(s: Shell[str]) -> Shell[Line] =
+    """toLines :: Shell Text -> Shell Line -- the lines of text that's in pieces"""
+    scanning("", _split_after, s, rest => [rest])
+
+
+union WithHeader[A]:
+    """
+    data WithHeader a = Header a | Row a a
+    -- the first value, or another one with the first before it
+    """
+    data Header(value: A)
+    data Row(first: A, value: A)
+
+
+def header[A](s: Shell[A]) -> Shell[WithHeader[A]] =
+    """header :: Shell a -> Shell (WithHeader a)"""
+    scanning(nothing, _with_header, s)
+
+
+case def _with_header[A]:
+    type(first: Maybe[A], x: A) -> (Maybe[A]; T.List[WithHeader[A]]; bool)
+    case(Just(first), x) = (Just(first), [Row(first, x)], True)
+    case(_, x) = (Just(x), [Header(x)], True)
+
+
+def cut(p: AsPattern[T.Any], text: str) -> T.List[str]:
+    """cut :: Pattern a -> Text -> [Text] -- what's between the parts that match"""
+    pattern = asPattern(p)
+
+    def next_field(start: int?) -> (str; int?)?:
+        if start is None:
+            return None
+        separators = (
+            (at, after) for at in range(start, len(text) + 1) for _, after in pattern.run(text, at, len(text))$[:1]
+        )
+        at, after = next(((i, j) for i, j in separators if j > i), (len(text), None))
+        return (text[start:at], after)
+
+    return list(unfold(next_field, 0))
+
+
+#: countChars :: Integral n => Fold Line n -- counting the newlines too
+countChars: Fold[Line, int] = premap(line => len(line) + 1, _F.sum)
+
+#: countWords :: Integral n => Fold Line n
+countWords: Fold[Line, int] = premap(line => len(line.split()), _F.sum)
+
+#: countLines :: Integral n => Fold Line n
+countLines: Fold[Line, int] = genericLength
+
+
+__all__ = [
+    (.&&.).__name__,
+    (.||.).__name__,
+    "echo",
+    "err",
+    "readline",
+    "inhandle",
+    "stdin",
+    "input",
+    "stdout",
+    "stderr",
+    "outhandle",
+    "output",
+    "append",
+    "strict",
+    "arguments",
+    "export",
+    "unset",
+    "need",
+    "env",
+    "hostname",
+    "cd",
+    "pwd",
+    "home",
+    "pushd",
+    "readlink",
+    "realpath",
+    "ls",
+    "lstree",
+    "lsif",
+    "lsdepth",
+    "find",
+    "findtree",
+    "mv",
+    "mkdir",
+    "mktree",
+    "cp",
+    "symlink",
+    "isNotSymbolicLink",
+    "cptree",
+    "cptreeL",
+    "rm",
+    "rmdir",
+    "rmtree",
+    "testfile",
+    "testdir",
+    "testpath",
+    "touch",
+    "readonly",
+    "writeonly",
+    "appendonly",
+    "mktempdir",
+    "mktemp",
+    "mktempfile",
+    "Permissions",
+    "chmod",
+    "getmod",
+    "setmod",
+    "copymod",
+    "readable",
+    "nonreadable",
+    "writable",
+    "nonwritable",
+    "executable",
+    "nonexecutable",
+    "ooo",
+    "roo",
+    "owo",
+    "oox",
+    "rwo",
+    "rox",
+    "owx",
+    "rwx",
+    "date",
+    "datefile",
+    "time",
+    "sleep",
+    "stat",
+    "lstat",
+    "fileSize",
+    "accessTime",
+    "modificationTime",
+    "statusChangeTime",
+    "isBlockDevice",
+    "isCharacterDevice",
+    "isNamedPipe",
+    "isRegularFile",
+    "isDirectory",
+    "isSymbolicLink",
+    "isSocket",
+    "cmin",
+    "cmax",
+    "Size",
+    "B",
+    "KB",
+    "MB",
+    "GB",
+    "TB",
+    "KiB",
+    "MiB",
+    "GiB",
+    "TiB",
+    "bytes",
+    "kilobytes",
+    "megabytes",
+    "gigabytes",
+    "terabytes",
+    "kibibytes",
+    "mebibytes",
+    "gibibytes",
+    "tebibytes",
+    "sz",
+    "du",
+    "whichAll",
+    "which",
+    "exit",
+    "die",
+    "ProcFailed",
+    "ShellFailed",
+    "system",
+    "systemStrict",
+    "systemStrictWithErr",
+    "stream",
+    "streamWithErr",
+    "proc",
+    "shell",
+    "procs",
+    "shells",
+    "inproc",
+    "inshell",
+    "inprocWithErr",
+    "inshellWithErr",
+    "procStrict",
+    "shellStrict",
+    "procStrictWithErr",
+    "shellStrictWithErr",
+    "fork",
+    "wait",
+    "parallel",
+    "paste",
+    "cat",
+    "grep",
+    "grepText",
+    "sed",
+    "sedPrefix",
+    "sedSuffix",
+    "sedEntire",
+    "onFiles",
+    "update",
+    "inplace",
+    "inplacePrefix",
+    "inplaceSuffix",
+    "inplaceEntire",
+    "endless",
+    "yes",
+    "nl",
+    "limit",
+    "limitWhile",
+    "cache",
+    "single",
+    "uniq",
+    "uniqOn",
+    "uniqBy",
+    "nub",
+    "nubOn",
+    "sort",
+    "sortOn",
+    "sortBy",
+    "toLines",
+    "WithHeader",
+    "header",
+    "cut",
+    "countChars",
+    "countWords",
+    "countLines",
+    "AsPattern",
+    "FileStatus",
+    "Header",
+    "Row",
+]

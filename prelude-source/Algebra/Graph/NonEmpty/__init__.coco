@@ -1,0 +1,168 @@
+"""
+Algebra.Graph.NonEmpty (from the algebraic-graphs package): graph expressions
+without empty, which always have a vertex.
+
+    toNonEmpty(vertex(1) + G.empty)  # Just(Vertex(1))
+    path1(NonEmpty(1, [2, 3])) == edge(1, 2) + edge(2, 3)
+
+They're Algebra.Graph's own expressions, so its functions take them. What's
+here is what's different: a function that ends in a 1 takes or gives a
+NonEmpty, so it can't make an empty graph, or gives a Maybe if it could.
+"""
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Algebra.Graph import Connect, Graph, Overlay, Vertex  # NOQA (re-exported)
+from prelude.Algebra.Graph import Empty as _Empty
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.List.NonEmpty import fromList as _nonempty, toList as _all
+from prelude.Algebra.Graph import (
+    vertex, edge, overlay, connect, isSubgraphOf, isSameAs, size, hasVertex, hasEdge, vertexCount, edgeCount,
+    edgeList, vertexSet, edgeSet, star, tree, removeEdge, replaceVertex, mergeVertices, transpose, box,
+    simplify, sparsify, sparsifyKL,
+)  # NOQA (re-exported)
+import prelude.Algebra.Graph as _G
+
+
+def toNonEmpty[A](g: Graph[A]) -> Maybe[Graph[A]]:
+    """toNonEmpty :: G.Graph a -> Maybe (Graph a)"""
+    without = _G.induce(const(True), g)
+    return nothing if without `isinstance` _Empty else Just(without)
+
+
+def overlay1[A](x: Graph[A], y: Graph[A]) -> Graph[A] =
+    """overlay1 :: G.Graph a -> Graph a -> Graph a -- where only the second is sure to be nonempty"""
+    match toNonEmpty(x):
+        case Just(first) = Overlay(first, y)
+        case _ = y
+
+
+def vertices1[A](xs: NonEmpty[A]) -> Graph[A] =
+    """vertices1 :: NonEmpty a -> Graph a"""
+    _G.vertices(_all(xs))
+
+
+def edges1[A](xs: NonEmpty[(A; A)]) -> Graph[A] =
+    """edges1 :: NonEmpty (a, a) -> Graph a"""
+    _G.edges(_all(xs))
+
+
+def overlays1[A](graphs: NonEmpty[Graph[A]]) -> Graph[A] =
+    """overlays1 :: NonEmpty (Graph a) -> Graph a"""
+    _G.overlays(_all(graphs))
+
+
+def connects1[A](graphs: NonEmpty[Graph[A]]) -> Graph[A] =
+    """connects1 :: NonEmpty (Graph a) -> Graph a"""
+    _G.connects(_all(graphs))
+
+
+def foldg1[A, R](v: A -> R, o: (R, R) -> R, c: (R, R) -> R, g: Graph[A]) -> R =
+    """foldg1 :: (a -> b) -> (b -> b -> b) -> (b -> b -> b) -> Graph a -> b"""
+    _G.foldg(None, v, o, c, g)  # type: ignore
+
+
+def vertexList1[A](g: Graph[A]) -> NonEmpty[A] =
+    """vertexList1 :: Ord a => Graph a -> NonEmpty a"""
+    _nonempty(_G.vertexList(g))
+
+
+def path1[A](xs: NonEmpty[A]) -> Graph[A] =
+    """path1 :: NonEmpty a -> Graph a"""
+    _G.path(_all(xs))
+
+
+def circuit1[A](xs: NonEmpty[A]) -> Graph[A] =
+    """circuit1 :: NonEmpty a -> Graph a"""
+    _G.circuit(_all(xs))
+
+
+def clique1[A](xs: NonEmpty[A]) -> Graph[A] =
+    """clique1 :: NonEmpty a -> Graph a"""
+    _G.clique(_all(xs))
+
+
+def biclique1[A](xs: NonEmpty[A], ys: NonEmpty[A]) -> Graph[A] =
+    """biclique1 :: NonEmpty a -> NonEmpty a -> Graph a"""
+    _G.biclique(_all(xs), _all(ys))
+
+
+def stars1[A](xs: NonEmpty[(A; A$[])]) -> Graph[A] =
+    """stars1 :: NonEmpty (a, [a]) -> Graph a"""
+    _G.stars(_all(xs))
+
+
+def mesh1[A, B](xs: NonEmpty[A], ys: NonEmpty[B]) -> Graph[(A; B)] =
+    """mesh1 :: NonEmpty a -> NonEmpty b -> Graph (a, b)"""
+    _G.mesh(_all(xs), _all(ys))
+
+
+def torus1[A, B](xs: NonEmpty[A], ys: NonEmpty[B]) -> Graph[(A; B)] =
+    """torus1 :: NonEmpty a -> NonEmpty b -> Graph (a, b)"""
+    _G.torus(_all(xs), _all(ys))
+
+
+def removeVertex1[A](x: A, g: Graph[A]) -> Maybe[Graph[A]] =
+    """removeVertex1 :: Eq a => a -> Graph a -> Maybe (Graph a)"""
+    induce1((.!=x), g)
+
+
+def induce1[A](pred: A -> bool, g: Graph[A]) -> Maybe[Graph[A]] =
+    """induce1 :: (a -> Bool) -> Graph a -> Maybe (Graph a)"""
+    toNonEmpty(_G.induce(pred, g))
+
+
+def induceJust1[A](g: Graph[Maybe[A]]) -> Maybe[Graph[A]] =
+    """induceJust1 :: Graph (Maybe a) -> Maybe (Graph a)"""
+    toNonEmpty(_G.induceJust(g))
+
+
+def splitVertex1[A](x: A, ys: NonEmpty[A], g: Graph[A]) -> Graph[A] =
+    """splitVertex1 :: Eq a => a -> NonEmpty a -> Graph a -> Graph a"""
+    _G.splitVertex(x, _all(ys), g)
+
+
+__all__ = [
+    "toNonEmpty",
+    "overlay1",
+    "vertices1",
+    "edges1",
+    "overlays1",
+    "connects1",
+    "foldg1",
+    "vertexList1",
+    "path1",
+    "circuit1",
+    "clique1",
+    "biclique1",
+    "stars1",
+    "mesh1",
+    "torus1",
+    "removeVertex1",
+    "induce1",
+    "induceJust1",
+    "splitVertex1",
+    "vertex",
+    "edge",
+    "overlay",
+    "connect",
+    "isSubgraphOf",
+    "isSameAs",
+    "size",
+    "hasVertex",
+    "hasEdge",
+    "vertexCount",
+    "edgeCount",
+    "edgeList",
+    "vertexSet",
+    "edgeSet",
+    "star",
+    "tree",
+    "removeEdge",
+    "replaceVertex",
+    "mergeVertices",
+    "transpose",
+    "box",
+    "simplify",
+    "sparsify",
+    "sparsifyKL",
+]

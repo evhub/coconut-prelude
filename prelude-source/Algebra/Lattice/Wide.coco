@@ -1,0 +1,61 @@
+"""
+Algebra.Lattice.Wide: any type, with a bottom under all of its values and a
+top over them, and nothing else about how they compare. It's what's known of
+a value: nothing (Bottom()), what it is (Middle(x)), or that it's been said
+to be two different things (Top()).
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.util import deriving
+
+
+union Wide[A] from Monadic[A]:
+    """
+    data Wide a = Top | Middle a | Bottom
+    """
+    data Top()
+    data Middle(x: A)
+    data Bottom()
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Wide[T.Any] = Middle(x)
+
+        case def __bind__[B]:
+            type(self, func: A -> Wide[B]) -> Wide[B]
+            case(Middle(x), func) = func(x)
+            case(self, _) = self  # type: ignore
+
+        case def __or__[B]:
+            type(self, other: Wide[B]) -> Wide[A | B]
+            case(Bottom(), y) = y
+            case(x, Bottom()) = x
+            case(x, y) = x if x == y else Top()
+
+        case def __and__[B]:
+            type(self, other: Wide[B]) -> Wide[A | B]
+            case(Top(), y) = y
+            case(x, Top()) = x
+            case(x, y) = x if x == y else Bottom()
+
+        @staticmethod
+        def __bottom__() -> Wide[T.Any] = Bottom()
+
+        @staticmethod
+        def __top__() -> Wide[T.Any] = Top()
+
+        def __leq__(self, other: Wide[A]) -> bool =
+            self == other or self `isinstance` Bottom or other `isinstance` Top
+
+
+deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Wide)
+
+
+__all__ = [
+    "Wide",
+    "Top",
+    "Middle",
+    "Bottom",
+]

@@ -1,0 +1,185 @@
+"""
+Algebra.Graph.ToGraph (from the algebraic-graphs package): functions of any
+type of graph.
+
+    vertexList(1 * AM.vertex(2)) == vertexList(G.edge(1, 2)) == [1, 2]
+    topSort(Relation.path([2, 1])) == Right([2, 1])
+
+A type of your own is a graph if it has __toAdjacencyMap__, which gives an
+Algebra.Graph.AdjacencyMap. Then toGraph and foldg work too, which give an
+expression of the same graph, unless it has __foldg__, as the types that are
+expressions do.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Either
+from prelude.Algebra.Graph.AdjacencyMap import AdjacencyMap
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Tree import Node
+import prelude.Algebra.Graph as _G
+import prelude.Algebra.Graph.AdjacencyMap as _AM
+import prelude.Algebra.Graph.AdjacencyMap.Algorithm as _A
+
+
+def toAdjacencyMap(g: T.Any) -> AdjacencyMap[T.Any] =
+    """toAdjacencyMap :: (ToGraph t, Ord (ToVertex t)) => t -> AdjacencyMap (ToVertex t)"""
+    method(g, "__toAdjacencyMap__")() if g `defines` "__toAdjacencyMap__" else noInstance("ToGraph", g)
+
+
+def toAdjacencyMapTranspose(g: T.Any) -> AdjacencyMap[T.Any] =
+    """toAdjacencyMapTranspose :: (ToGraph t, Ord (ToVertex t)) => t -> AdjacencyMap (ToVertex t)"""
+    _AM.transpose(toAdjacencyMap(g))
+
+
+def toGraph(g: T.Any) -> _G.Graph[T.Any] =
+    """toGraph :: ToGraph t => t -> Graph (ToVertex t)"""
+    foldg(_G.Empty(), _G.Vertex, _G.Overlay, _G.Connect, g)
+
+
+def foldg[R](e: R, v: T.Any -> R, o: (R, R) -> R, c: (R, R) -> R, g: T.Any) -> R =
+    """foldg :: ToGraph t => r -> (ToVertex t -> r) -> (r -> r -> r) -> (r -> r -> r) -> t -> r"""
+    method(g, "__foldg__")(e, v, o, c) if g `defines` "__foldg__" else _G.foldg(
+        e, v, o, c, _G.fromAdjacencyMap(toAdjacencyMap(g))
+    )
+
+
+def isEmpty(g: T.Any) -> bool =
+    """isEmpty :: (ToGraph t, Ord (ToVertex t)) => t -> Bool"""
+    _AM.isEmpty(toAdjacencyMap(g))
+
+
+def vertexCount(g: T.Any) -> int =
+    """vertexCount :: (ToGraph t, Ord (ToVertex t)) => t -> Int"""
+    _AM.vertexCount(toAdjacencyMap(g))
+
+
+def edgeCount(g: T.Any) -> int =
+    """edgeCount :: (ToGraph t, Ord (ToVertex t)) => t -> Int"""
+    _AM.edgeCount(toAdjacencyMap(g))
+
+
+def vertexList(g: T.Any) -> T.List[T.Any] =
+    """vertexList :: (ToGraph t, Ord (ToVertex t)) => t -> [ToVertex t]"""
+    _AM.vertexList(toAdjacencyMap(g))
+
+
+def edgeList(g: T.Any) -> T.List[(T.Any; T.Any)] =
+    """edgeList :: (ToGraph t, Ord (ToVertex t)) => t -> [(ToVertex t, ToVertex t)]"""
+    _AM.edgeList(toAdjacencyMap(g))
+
+
+def vertexSet(g: T.Any) -> T.FrozenSet[T.Any] =
+    """vertexSet :: (ToGraph t, Ord (ToVertex t)) => t -> Set (ToVertex t)"""
+    _AM.vertexSet(toAdjacencyMap(g))
+
+
+def edgeSet(g: T.Any) -> T.FrozenSet[(T.Any; T.Any)] =
+    """edgeSet :: (ToGraph t, Ord (ToVertex t)) => t -> Set (ToVertex t, ToVertex t)"""
+    _AM.edgeSet(toAdjacencyMap(g))
+
+
+def adjacencyList(g: T.Any) -> T.List[(T.Any; T.List[T.Any])] =
+    """adjacencyList :: (ToGraph t, Ord (ToVertex t)) => t -> [(ToVertex t, [ToVertex t])]"""
+    _AM.adjacencyList(toAdjacencyMap(g))
+
+
+def dfsForest(g: T.Any) -> T.List[Node[T.Any]] =
+    """dfsForest :: (ToGraph t, Ord (ToVertex t)) => t -> Forest (ToVertex t)"""
+    _A.dfsForest(toAdjacencyMap(g))
+
+
+def topSort(g: T.Any) -> Either[NonEmpty[T.Any], T.List[T.Any]] =
+    """topSort :: (ToGraph t, Ord (ToVertex t)) => t -> Either (Cycle (ToVertex t)) [ToVertex t]"""
+    _A.topSort(toAdjacencyMap(g))
+
+
+def isAcyclic(g: T.Any) -> bool =
+    """isAcyclic :: (ToGraph t, Ord (ToVertex t)) => t -> Bool"""
+    _A.isAcyclic(toAdjacencyMap(g))
+
+
+def hasVertex(x: T.Any, g: T.Any) -> bool =
+    """hasVertex :: (ToGraph t, Ord (ToVertex t)) => ToVertex t -> t -> Bool"""
+    _AM.hasVertex(x, toAdjacencyMap(g))
+
+
+def hasEdge(x: T.Any, y: T.Any, g: T.Any) -> bool =
+    """hasEdge :: (ToGraph t, Ord (ToVertex t)) => ToVertex t -> ToVertex t -> t -> Bool"""
+    _AM.hasEdge(x, y, toAdjacencyMap(g))
+
+
+def preSet(x: T.Any, g: T.Any) -> T.FrozenSet[T.Any] =
+    """preSet :: (ToGraph t, Ord (ToVertex t)) => ToVertex t -> t -> Set (ToVertex t)"""
+    _AM.preSet(x, toAdjacencyMap(g))
+
+
+def postSet(x: T.Any, g: T.Any) -> T.FrozenSet[T.Any] =
+    """postSet :: (ToGraph t, Ord (ToVertex t)) => ToVertex t -> t -> Set (ToVertex t)"""
+    _AM.postSet(x, toAdjacencyMap(g))
+
+
+def dfsForestFrom(g: T.Any, xs: T.Any$[]) -> T.List[Node[T.Any]] =
+    """dfsForestFrom :: (ToGraph t, Ord (ToVertex t)) => t -> [ToVertex t] -> Forest (ToVertex t)"""
+    _A.dfsForestFrom(toAdjacencyMap(g), xs)
+
+
+def dfs(g: T.Any, xs: T.Any$[]) -> T.List[T.Any] =
+    """dfs :: (ToGraph t, Ord (ToVertex t)) => t -> [ToVertex t] -> [ToVertex t]"""
+    _A.dfs(toAdjacencyMap(g), xs)
+
+
+def reachable(g: T.Any, x: T.Any) -> T.List[T.Any] =
+    """reachable :: (ToGraph t, Ord (ToVertex t)) => t -> ToVertex t -> [ToVertex t]"""
+    _A.reachable(toAdjacencyMap(g), x)
+
+
+def isDfsForestOf(trees: T.List[Node[T.Any]], g: T.Any) -> bool =
+    """isDfsForestOf :: (ToGraph t, Ord (ToVertex t)) => Forest (ToVertex t) -> t -> Bool"""
+    _A.isDfsForestOf(trees, toAdjacencyMap(g))
+
+
+def isTopSortOf(xs: T.Any[], g: T.Any) -> bool =
+    """isTopSortOf :: (ToGraph t, Ord (ToVertex t)) => [ToVertex t] -> t -> Bool"""
+    _A.isTopSortOf(xs, toAdjacencyMap(g))
+
+
+def adjacencyMap(g: T.Any) -> T.Mapping[T.Any, T.FrozenSet[T.Any]] =
+    """adjacencyMap :: (ToGraph t, Ord (ToVertex t)) => t -> Map (ToVertex t) (Set (ToVertex t))"""
+    toAdjacencyMap(g).adjacencyMap
+
+
+def adjacencyMapTranspose(g: T.Any) -> T.Mapping[T.Any, T.FrozenSet[T.Any]] =
+    """adjacencyMapTranspose :: (ToGraph t, Ord (ToVertex t)) => t -> Map (ToVertex t) (Set (ToVertex t))"""
+    toAdjacencyMapTranspose(g).adjacencyMap
+
+
+__all__ = [
+    "toAdjacencyMap",
+    "toAdjacencyMapTranspose",
+    "toGraph",
+    "foldg",
+    "isEmpty",
+    "vertexCount",
+    "edgeCount",
+    "vertexList",
+    "edgeList",
+    "vertexSet",
+    "edgeSet",
+    "adjacencyList",
+    "dfsForest",
+    "topSort",
+    "isAcyclic",
+    "hasVertex",
+    "hasEdge",
+    "preSet",
+    "postSet",
+    "dfsForestFrom",
+    "dfs",
+    "reachable",
+    "isDfsForestOf",
+    "isTopSortOf",
+    "adjacencyMap",
+    "adjacencyMapTranspose",
+]

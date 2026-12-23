@@ -1,0 +1,649 @@
+"""
+The documentation examples and laws of the algebraic-graphs package, checked
+for every type of graph that has the functions, on made-up graphs.
+"""
+
+import random
+import typing as T
+
+import pytest
+
+from prelude.base.classes import asTypeOf, bind
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Right, nothing
+from prelude.Data.List import nub
+from prelude.Data.Tree import Node, levels
+import prelude.Algebra.Graph as G
+import prelude.Algebra.Graph.AdjacencyIntMap as AIM
+import prelude.Algebra.Graph.AdjacencyMap as AM
+import prelude.Algebra.Graph.AdjacencyMap.Algorithm as Alg
+import prelude.Algebra.Graph.Class as C
+import prelude.Algebra.Graph.NonEmpty as NG
+import prelude.Algebra.Graph.NonEmpty.AdjacencyMap as NAM
+import prelude.Algebra.Graph.Relation as R
+import prelude.Algebra.Graph.Relation.Preorder as Preorder
+import prelude.Algebra.Graph.Relation.Reflexive as Reflexive
+import prelude.Algebra.Graph.Relation.Symmetric as S
+import prelude.Algebra.Graph.Relation.Transitive as Transitive
+import prelude.Algebra.Graph.ToGraph as TG
+import prelude.Algebra.Graph.Undirected as U
+from prelude.Algebra.Graph.Internal import Algebraic, ordered
+from prelude.Data.Map import unionWith
+import prelude.Data.Graph as KL
+from prelude.Data.List.NonEmpty import NonEmpty
+
+from prelude.tests.helpers import raised
+
+
+DIRECTED: T.List[T.Any] = [AM, G, R, AIM]
+SYMMETRIC: T.List[T.Any] = [S, U]
+EVERY = DIRECTED + SYMMETRIC
+
+
+def expression(g: T.Any, r: random.Random, size: int) -> T.Any:
+    """A made-up graph of up to this many vertices, made by the functions of a module."""
+    if size <= 1:
+        return g.vertex(r.randint(0, 7)) if size == 1 or r.random() < 0.8 else g.empty
+    before = r.randint(0, size)
+    return r.choice([g.overlay, g.overlay, g.connect])(
+        expression(g, r, before // 2), expression(g, r, (size - before) // 2 + 1)
+    )
+
+
+data Sample(
+    x: T.Any, y: T.Any, z: T.Any, a: int, b: int, c: int, xs: T.List[int], ys: T.List[int], pairs: T.List[(int; int)]
+):
+    """Three graphs, three vertices, two lists of vertices, and some edges."""
+
+
+def samples(g: T.Any, amount: int = 30) -> T.List[Sample]:
+    def made(seed: int) -> Sample:
+        r = random.Random(seed)
+        graph = () -> expression(g, r, r.randint(0, 9))
+        ints = () -> [r.randint(0, 7) for _ in range(r.randint(0, 6))]
+        return Sample(
+            graph(), graph(), graph(), r.randint(0, 7), r.randint(0, 7), r.randint(0, 7),
+            ints(), ints(), list(zip(ints(), ints())),
+        )
+
+    return [made(seed) for seed in range(amount)]
+
+
+type Law = (T.Any, Sample) -> T.Any
+
+
+def failures(g: T.Any, laws: T.List[Law]) -> T.List[(int; Sample)] =
+    """Which laws don't hold, by where they are in the list."""
+    [(i, s) for i, law in enumerate(laws) for s in samples(g) if not law(g, s)]
+
+
+def of_int(a: int) -> int = (a * 5 + 3) % 8
+
+
+AXIOMS: T.List[Law] = [
+    (g, s) => s.x + s.y == s.y + s.x,
+    (g, s) => s.x + (s.y + s.z) == (s.x + s.y) + s.z,
+    (g, s) => s.x * g.empty == s.x == g.empty * s.x,
+    (g, s) => s.x * (s.y * s.z) == (s.x * s.y) * s.z,
+    (g, s) => s.x * (s.y + s.z) == s.x * s.y + s.x * s.z,
+    (g, s) => (s.x + s.y) * s.z == s.x * s.z + s.y * s.z,
+    (g, s) => s.x * s.y * s.z == s.x * s.y + s.x * s.z + s.y * s.z,
+    (g, s) => s.x + s.x == s.x,
+    (g, s) => s.x + g.empty == s.x,
+    (g, s) => s.x + s.y + s.x * s.y == s.x * s.y,
+    (g, s) => s.x * s.x == s.x * s.x * s.x,
+    (g, s) => hash(s.x + s.y) == hash(s.y + s.x),
+]
+
+BASIC: T.List[Law] = [
+    (g, s) => s.x <= s.x + s.y <= s.x * s.y,
+    (g, s) => not g.isEmpty(g.vertex(s.a)),
+    (g, s) => g.hasVertex(s.a, g.vertex(s.b)) == (s.a == s.b),
+    (g, s) => g.edge(s.a, s.b) == g.connect(g.vertex(s.a), g.vertex(s.b)),
+    (g, s) => g.hasEdge(s.a, s.b, g.edge(s.a, s.b)),
+    (g, s) => g.edgeCount(g.edge(s.a, s.b)) == 1,
+    (g, s) => g.isEmpty(g.overlay(s.x, s.y)) == g.isEmpty(g.connect(s.x, s.y)) == (g.isEmpty(s.x) and g.isEmpty(s.y)),
+    (g, s) => g.hasVertex(s.a, s.x + s.y) == g.hasVertex(s.a, s.x * s.y) == (
+        g.hasVertex(s.a, s.x) or g.hasVertex(s.a, s.y)
+    ),
+    (g, s) => g.vertexCount(s.x) <= g.vertexCount(s.x + s.y) <= g.vertexCount(s.x) + g.vertexCount(s.y),
+    (g, s) => g.edgeCount(s.x) <= g.edgeCount(s.x + s.y) <= g.edgeCount(s.x) + g.edgeCount(s.y),
+    (g, s) => g.edgeCount(s.x * s.y)
+    <= g.vertexCount(s.x) * g.vertexCount(s.y) + g.edgeCount(s.x) + g.edgeCount(s.y),
+    (g, s) => g.edgeCount(s.x * s.y) >= g.vertexCount(s.x) * g.vertexCount(s.y) // 2,
+    (g, s) => g.vertices([s.a]) == g.vertex(s.a),
+    (g, s) => g.vertices(s.xs) == g.overlays(map(g.vertex, s.xs)),
+    (g, s) => g.hasVertex(s.a, g.vertices(s.xs)) == (s.a in s.xs),
+    (g, s) => g.vertexCount(g.vertices(s.xs)) == len(set(s.xs)),
+    (g, s) => g.vertexSet(g.vertices(s.xs)) == set(s.xs),
+    (g, s) => g.edges([(s.a, s.b)]) == g.edge(s.a, s.b),
+    (g, s) => g.edges(s.pairs) == g.overlays(starmap(g.edge, s.pairs)),
+    (g, s) => g.overlays([s.x]) == g.connects([s.x]) == s.x,
+    (g, s) => g.overlays([s.x, s.y]) == g.overlay(s.x, s.y),
+    (g, s) => g.connects([s.x, s.y]) == g.connect(s.x, s.y),
+    (g, s) => g.connects([s.x, s.y, s.z]) == g.connect(s.x, g.connect(s.y, s.z)),
+    (g, s) => g.stars([(s.a, [])]) == g.vertex(s.a),
+    (g, s) => g.stars([(s.a, [s.b])]) == g.edge(s.a, s.b),
+    (g, s) => g.stars([(s.a, s.xs), (s.b, s.ys)]) == g.star(s.a, s.xs) + g.star(s.b, s.ys),
+    (g, s) => g.stars(g.adjacencyList(s.x)) == s.x,
+    (g, s) => g.isSubgraphOf(g.empty, s.x),
+    (g, s) => not g.isSubgraphOf(g.vertex(s.a), g.empty),
+    (g, s) => g.isSubgraphOf(s.x, s.x + s.y) and g.isSubgraphOf(s.x + s.y, s.x * s.y),
+    (g, s) => g.isSubgraphOf(g.path(s.xs), g.circuit(s.xs)),
+    (g, s) => s.x <= s.y if g.isSubgraphOf(s.x, s.y) else True,
+    (g, s) => s.x != s.y if g.isSubgraphOf(s.x, s.y) != g.isSubgraphOf(s.y, s.x) else True,
+]
+
+TO_GRAPH: T.List[Law] = [
+    (g, s) => g.vertexList(s.x) == sorted(g.vertexSet(s.x)),
+    (g, s) => g.edgeList(s.x) == sorted(g.edgeSet(s.x)),
+    (g, s) => g.vertexCount(s.x) == len(g.vertexSet(s.x)),
+    (g, s) => g.edgeCount(s.x) == len(g.edgeSet(s.x)),
+    (g, s) => g.vertexCount(s.x) >= g.vertexCount(s.y) if s.x > s.y else True,
+    (g, s) => not g.hasEdge(s.a, s.b, g.vertex(s.c)),
+    (g, s) => not g.hasEdge(s.a, s.b, g.removeEdge(s.a, s.b, s.x)),
+    (g, s) => not g.hasVertex(s.a, g.removeVertex(s.a, s.x)),
+    (g, s) => all(g.hasEdge(a, b, s.x) for a, b in g.edgeList(s.x)),
+    (g, s) => g.vertexList(g.vertices(s.xs)) == sorted(set(s.xs)),
+    (g, s) => g.adjacencyList(g.vertex(s.a)) == [(s.a, [])],
+    (g, s) => g.vertexSet(g.clique(s.xs)) == set(s.xs),
+    # what ToGraph's functions give, for any of them
+    (g, s) => TG.toGraph(s.x) == TG.foldg(G.empty, G.vertex, G.overlay, G.connect, s.x),
+    (g, s) => TG.vertexCount(s.x) == g.vertexCount(s.x),
+    (g, s) => TG.vertexSet(s.x) == TG.foldg(fs{}, x => f{x}, (|), (|), s.x) == g.vertexSet(s.x),
+    (g, s) => TG.isEmpty(s.x) == TG.foldg(True, const(False), (and), (and), s.x) == g.isEmpty(s.x),
+    (g, s) => TG.hasEdge(s.a, s.b, s.x) == g.hasEdge(s.a, s.b, s.x),
+    (g, s) => TG.adjacencyList(s.x) == g.adjacencyList(s.x) == AM.adjacencyList(TG.toAdjacencyMap(s.x)),
+    (g, s) => TG.toAdjacencyMap(TG.toGraph(s.x)) == TG.toAdjacencyMap(s.x),
+    (g, s) => TG.toAdjacencyMapTranspose(s.x) == AM.transpose(TG.toAdjacencyMap(s.x)),
+    (g, s) => TG.preSet(s.a, s.x) == AM.preSet(s.a, TG.toAdjacencyMap(s.x)),
+    (g, s) => TG.postSet(s.a, s.x) == TG.adjacencyMap(s.x).get(s.a, fs{}),
+    (g, s) => TG.dfs(s.x, s.xs) == Alg.dfs(TG.toAdjacencyMap(s.x), s.xs),
+    (g, s) => TG.isAcyclic(s.x) == TG.topSort(s.x) `isinstance` Right,
+    (g, s) => TG.isDfsForestOf(TG.dfsForest(s.x), s.x),
+]
+
+FAMILIES: T.List[Law] = [
+    (g, s) => g.path([s.a]) == g.vertex(s.a),
+    (g, s) => g.path([s.a, s.b]) == g.edge(s.a, s.b),
+    (g, s) => g.circuit([s.a]) == g.edge(s.a, s.a),
+    (g, s) => g.circuit([s.a, s.b]) == g.edges([(s.a, s.b), (s.b, s.a)]),
+    (g, s) => g.clique([s.a]) == g.vertex(s.a),
+    (g, s) => g.clique([s.a, s.b, s.c]) == g.edges([(s.a, s.b), (s.a, s.c), (s.b, s.c)]),
+    (g, s) => g.clique(s.xs + s.ys) == g.connect(g.clique(s.xs), g.clique(s.ys)),
+    (g, s) => g.biclique([s.a], []) == g.biclique([], [s.a]) == g.vertex(s.a),
+    (g, s) => g.biclique(s.xs, s.ys) == g.connect(g.vertices(s.xs), g.vertices(s.ys)),
+    (g, s) => g.star(s.a, s.ys) == g.connect(g.vertex(s.a), g.vertices(s.ys)),
+    (g, s) => g.tree(Node(s.a, [])) == g.vertex(s.a),
+    (g, s) => g.tree(Node(s.a, [Node(s.b, [Node(s.c, [])])])) == g.path([s.a, s.b, s.c]),
+    (g, s) => g.tree(Node(s.a, [Node(s.b, []), Node(s.c, [])])) == g.star(s.a, [s.b, s.c]),
+    (g, s) => g.forest(TG.dfsForest(s.x)) == g.overlays(map(g.tree, TG.dfsForest(s.x))),
+]
+
+CHANGES: T.List[Law] = [
+    (g, s) => g.removeVertex(s.a, g.vertex(s.a)) == g.empty == g.removeVertex(s.a, g.edge(s.a, s.a)),
+    (g, s) => g.removeVertex(s.a, g.removeVertex(s.a, s.x)) == g.removeVertex(s.a, s.x) == g.induce((.!=s.a), s.x),
+    (g, s) => g.removeEdge(s.a, s.b, g.edge(s.a, s.b)) == g.vertices([s.a, s.b]),
+    (g, s) => g.removeEdge(s.a, s.b, g.removeEdge(s.a, s.b, s.x)) == g.removeEdge(s.a, s.b, s.x),
+    (g, s) => g.removeEdge(s.a, s.b, g.removeVertex(s.a, s.x)) == g.removeVertex(s.a, s.x),
+    (g, s) => g.edgeSet(g.removeEdge(s.a, s.b, s.x)) == g.edgeSet(s.x) - g.edgeSet(g.edge(s.a, s.b)),
+    (g, s) => g.replaceVertex(s.a, s.a, s.x) == s.x == g.mergeVertices(const(False), s.a, s.x),
+    (g, s) => g.replaceVertex(s.a, s.b, g.vertex(s.a)) == g.vertex(s.b),
+    (g, s) => g.replaceVertex(s.a, s.b, s.x) == g.mergeVertices((.==s.a), s.b, s.x),
+    (g, s) => g.induce(const(True), s.x) == s.x and g.induce(const(False), s.x) == g.empty,
+    (g, s) => g.induce((.>s.a), g.induce((.<s.b), s.x)) == g.induce(v => s.a < v < s.b, s.x),
+    (g, s) => g.isSubgraphOf(g.induce((.>s.a), s.x), s.x),
+    (g, s) => g.induceJust(g.edge(Just(s.a), nothing)) == g.vertex(s.a),
+]
+
+MAPS: T.List[Law] = [
+    (g, s) => g.gmap(of_int, g.edge(s.a, s.b)) == g.edge(of_int(s.a), of_int(s.b)),
+    (g, s) => g.gmap(ident, s.x) == s.x,
+    (g, s) => g.gmap(of_int, g.gmap((.//2), s.x)) == g.gmap(v => of_int(v // 2), s.x),
+    (g, s) => g.induceJust(g.gmap(v => Just(v) if v > s.a else nothing, s.x)) == g.induce((.>s.a), s.x),
+]
+
+TRANSPOSE: T.List[Law] = [
+    (g, s) => g.transpose(g.vertex(s.a)) == g.vertex(s.a),
+    (g, s) => g.transpose(g.edge(s.a, s.b)) == g.edge(s.b, s.a),
+    (g, s) => g.transpose(g.transpose(s.x)) == s.x,
+    (g, s) => g.edgeSet(g.transpose(s.x)) == {(b, a) for a, b in g.edgeList(s.x)},
+    (g, s) => g.edgeList(g.edges(s.pairs)) == sorted(set(s.pairs)),
+]
+
+RELATIONAL: T.List[Law] = [
+    (g, s) => g.compose(g.empty, s.x) == g.compose(s.x, g.empty) == g.empty,
+    (g, s) => g.compose(g.vertex(s.a), s.x) == g.compose(s.x, g.vertex(s.a)) == g.empty,
+    (g, s) => g.compose(s.x, g.compose(s.y, s.z)) == g.compose(g.compose(s.x, s.y), s.z),
+    (g, s) => g.compose(s.x, s.y + s.z) == g.compose(s.x, s.y) + g.compose(s.x, s.z),
+    (g, s) => g.compose(s.x + s.y, s.z) == g.compose(s.x, s.z) + g.compose(s.y, s.z),
+    (g, s) => g.compose(g.edge(s.a, s.b), g.edge(s.b, s.c)) == g.edge(s.a, s.c),
+]
+
+CLOSURES: T.List[Law] = [
+    (g, s) => g.closure(g.vertex(s.a)) == g.edge(s.a, s.a) == g.closure(g.edge(s.a, s.a)),
+    (g, s) => g.closure(g.edge(s.a, s.b)) == g.edges([(s.a, s.a), (s.a, s.b), (s.b, s.b)]),
+    (g, s) => g.closure(g.path(nub(s.xs))) == g.reflexiveClosure(g.clique(nub(s.xs))),
+    (g, s) => g.closure(s.x) == g.reflexiveClosure(g.transitiveClosure(s.x)) == g.transitiveClosure(
+        g.reflexiveClosure(s.x)
+    ),
+    (g, s) => g.closure(g.closure(s.x)) == g.closure(s.x),
+    (g, s) => g.postSet(s.a, g.closure(s.x)) == set(Alg.reachable(s.x, s.a)),
+    (g, s) => g.symmetricClosure(s.x) == g.overlay(s.x, g.transpose(s.x)),
+    (g, s) => g.transitiveClosure(g.path(nub(s.xs))) == g.clique(nub(s.xs)),
+    (g, s) => g.transitiveClosure(g.transitiveClosure(s.x)) == g.transitiveClosure(s.x),
+]
+
+
+@pytest.mark.parametrize("g", EVERY, ids=(.__name__))
+def test_laws(g: T.Any):
+    assert failures(g, AXIOMS + BASIC + TO_GRAPH + FAMILIES + CHANGES) == []
+
+
+@pytest.mark.parametrize("g", DIRECTED, ids=(.__name__))
+def test_directed_laws(g: T.Any):
+    assert failures(g, TRANSPOSE + RELATIONAL) == []
+    if g is not G:
+        assert failures(g, MAPS + CLOSURES) == []
+    assert g.edgeList(g.star(2, [3, 1])) == [(2, 1), (2, 3)]
+    assert g.adjacencyList(g.star(2, [3, 1])) == [(1, []), (2, [1, 3]), (3, [])]
+    assert g.compose(g.path(range(1, 6)), g.path(range(1, 6))) == g.edges([(1, 3), (2, 4), (3, 5)])
+    assert g.compose(g.circuit(range(1, 6)), g.circuit(range(1, 6))) == g.circuit([1, 3, 5, 2, 4])
+
+
+@pytest.mark.parametrize("g", SYMMETRIC, ids=(.__name__))
+def test_symmetric_laws(g: T.Any):
+    laws: T.List[Law] = [
+        (g, s) => s.x * s.y == s.y * s.x,
+        (g, s) => g.edge(s.a, s.b) == g.edge(s.b, s.a) == g.edges([(s.a, s.b), (s.b, s.a)]),
+        (g, s) => g.connects([s.x, s.y, s.z]) == g.connects([s.z, s.y, s.x]),
+        (g, s) => g.path(s.xs) == g.path(s.xs[::-1]) and g.circuit(s.xs) == g.circuit(s.xs[::-1]),
+        (g, s) => g.clique(s.xs) == g.clique(s.xs[::-1]),
+        (g, s) => g.edgeList(g.edge(s.a, s.b)) == [(min(s.a, s.b), max(s.a, s.b))],
+        (g, s) => g.neighbours(s.a, g.edge(s.a, s.b)) == {s.b} and g.neighbours(s.b, g.edge(s.a, s.b)) == {s.a},
+        (g, s) => g.removeEdge(s.a, s.b, s.x) == g.removeEdge(s.b, s.a, s.x),
+        (g, s) => g.isSubgraphOf(g.edge(s.a, s.b), g.edge(s.b, s.a)),
+    ]
+    assert failures(g, laws) == []
+    assert g.edgeList(g.star(2, [3, 1])) == [(1, 2), (2, 3)]
+    assert g.adjacencyList(g.star(2, [3, 1])) == [(1, [2]), (2, [1, 3]), (3, [2])]
+    assert show(g.edge(2, 1)) == "edge 1 2"
+    assert show(g.path([1, 2, 1])) == "edge 1 2"
+    assert show(g.vertex(1) * 2 * 1) == "edges [(1,1),(1,2)]"
+    assert show(g.vertex(3) * 2 * 1) == "edges [(1,2),(1,3),(2,3)]"
+
+
+@pytest.mark.parametrize("g", EVERY, ids=(.__name__))
+def test_show_and_order(g: T.Any):
+    v = g.vertex
+    assert [show(x) for x in (
+        g.empty, v(1), v(1) + 2, v(1) * 2, v(1) * 2 * 3, v(1) * 2 + 3, v(-1), v(-1) + v(-2), v(-2) * v(-1),
+        v(-3) * v(-2) + v(-1),
+    )] == [
+        "empty",
+        "vertex 1",
+        "vertices [1,2]",
+        "edge 1 2",
+        "edges [(1,2),(1,3),(2,3)]",
+        "overlay (vertex 3) (edge 1 2)",
+        "vertex (-1)", "vertices [-2,-1]", "edge (-2) (-1)", "overlay (vertex (-1)) (edge (-3) (-2))",
+    ] or g is G
+    assert show(Just(v(1))) == "Just (vertex 1)" or g is G
+    distinct = [v(1), v(2), g.edge(1, 1), v(1) + 2, v(1) + 3, g.edge(1, 2), g.edge(1, 1) + g.edge(2, 2), g.edge(1, 3)]
+    assert v(1) < v(2) < g.edge(1, 2)
+    assert v(3) < g.edge(1, 2)
+    assert v(1) < g.edge(1, 1) < g.edge(1, 2) < g.edge(1, 1) + g.edge(2, 2)
+    assert g.edge(1, 2) < g.edge(1, 3)
+    assert len(set(distinct)) == len(distinct)
+    # numbers are vertices, on either side
+    assert 1 * v(2) + 3 == g.edge(1, 2) + v(3)
+    assert "a" + v("b") == g.vertices("ab")
+
+
+@pytest.mark.parametrize("g", [AM, R, S], ids=(.__name__))
+def test_consistent(g: T.Any):
+    assert failures(g, [
+        (g, s) => g.consistent(s.x) and g.consistent(s.x + s.y) and g.consistent(s.x * s.y),
+        (g, s) => g.consistent(g.edges(s.pairs)) and g.consistent(g.removeVertex(s.a, s.x)),
+        (g, s) => type(s.x + s.y) is type(s.x * s.y) is type(g.removeEdge(s.a, s.b, s.x)) is type(g.empty),
+    ]) == []
+
+
+def test_from_adjacency_sets():
+    assert failures(AM, [
+        (g, s) => g.fromAdjacencySets([(s.a, fs{})]) == g.vertex(s.a),
+        (g, s) => g.fromAdjacencySets([(s.a, f{s.b})]) == g.edge(s.a, s.b),
+        (g, s) => g.fromAdjacencySets([(s.a, f{*s.xs}), (s.b, f{*s.ys})]) == g.stars([(s.a, s.xs), (s.b, s.ys)]),
+    ]) == []
+
+
+BOX: T.List[Law] = [
+    (g, s) => mapped(g, p => (p[1], p[0]), g.box(s.x, s.y)) == g.box(s.y, s.x),
+    (g, s) => g.box(s.x, s.y + s.z) == g.box(s.x, s.y) + g.box(s.x, s.z),
+    (g, s) => mapped(g, .[0], g.box(s.x, g.vertex(()))) == s.x,
+    (g, s) => g.box(s.x, g.empty) == g.empty,
+    (g, s) => g.transpose(g.box(s.x, s.y)) == g.box(g.transpose(s.x), g.transpose(s.y)),
+    (g, s) => g.vertexCount(g.box(s.x, s.y)) == g.vertexCount(s.x) * g.vertexCount(s.y),
+    (g, s) => g.edgeCount(g.box(s.x, s.y))
+    <= g.vertexCount(s.x) * g.edgeCount(s.y) + g.edgeCount(s.x) * g.vertexCount(s.y),
+]
+
+
+def mapped(g: T.Any, func: T.Any, x: T.Any) -> T.Any = x |> fmap$(func) if g is G else g.gmap(func, x)
+
+
+@pytest.mark.parametrize("g", [AM, G, R], ids=(.__name__))
+def test_box(g: T.Any):
+    assert failures(g, BOX) == []
+
+
+def test_searches():
+    x = AM.edge(1, 2)
+    assert [AM.forest(Alg.bfsForest(x, vs)) for vs in ([0], [1], [2], [0, 1, 2], [2, 1, 0])] == [
+        AM.empty, x, AM.vertex(2), AM.vertices([1, 2]), AM.vertices([1, 2]),
+    ]
+    big: T.Any = AM.vertex(3) * (AM.vertex(1) + 4) * (AM.vertex(1) + 5)
+    around = AM.circuit(range(1, 6)) + AM.circuit(range(5, 0, -1))
+    assert Alg.bfsForest(big, [1, 4]) == [Node(1, [Node(5, [])]), Node(4, [])]
+    assert AM.forest(Alg.bfsForest(around, [3])) == AM.path([3, 2, 1]) + AM.path([3, 4, 5])
+    assert [Alg.bfs(x, vs) for vs in ([0], [1], [2], [1, 2], [2, 1], [])] == [
+        [], [[1], [2]], [[2]], [[1, 2]], [[2, 1]], []
+    ]
+    apart = AM.edges([(1, 2), (3, 4), (5, 6)])
+    assert Alg.bfs(apart, [1, 2]) == [[1, 2]]
+    assert Alg.bfs(apart, [1, 3]) == [[1, 3], [2, 4]]
+    assert Alg.bfs(big, [3]) == [[3], [1, 4, 5]]
+    assert Alg.bfs(around, [2]) == [[2], [1, 3], [5, 4]]
+    assert Alg.dfsForest(AM.edge(1, 1)) == [Node(1, [])]
+    assert AM.forest(Alg.dfsForest(AM.edge(2, 1))) == AM.vertices([1, 2])
+    assert Alg.dfsForest(big) == [Node(1, [Node(5, [])]), Node(3, [Node(4, [])])]
+    assert Alg.dfsForestFrom(big, [1, 4]) == [Node(1, [Node(5, [])]), Node(4, [])]
+    assert Alg.dfs(big, [1, 4]) == [1, 5, 4]
+    assert Alg.dfs(around, [3]) == [3, 2, 1, 5, 4]
+    assert Alg.reachable(AM.path(range(1, 9)), 4) == [4, 5, 6, 7, 8]
+    assert Alg.reachable(AM.circuit(range(1, 9)), 4) == [4, 5, 6, 7, 8, 1, 2, 3]
+    assert Alg.reachable(AM.edge(1, 2), 3) == []
+
+
+def right_order(x: T.Any, found: T.Any) -> bool = match found:
+    case Right(order) = Alg.isTopSortOf(order, x) and Alg.isAcyclic(x)
+    case Left(around) = AM.isSubgraphOf(AM.circuit([around.head, *around.tail]), x) and not Alg.isAcyclic(x)
+
+
+SEARCHES: T.List[Law] = [
+    (g, s) => g.isSubgraphOf(g.forest(Alg.bfsForest(s.x, s.xs)), s.x),
+    (g, s) => g.isSubgraphOf(g.forest(Alg.dfsForest(s.x)), s.x),
+    (g, s) => [sorted(flatten(level)) for level in zip_longest(*map(levels, Alg.bfsForest(s.x, s.xs)), fillvalue=[])]
+    == [sorted(level) for level in Alg.bfs(s.x, s.xs)],
+    (g, s) => Alg.bfsForest(s.x, g.vertexList(s.x)) == [Node(v, []) for v in g.vertexList(s.x)],
+    (g, s) => Alg.isDfsForestOf(Alg.dfsForest(s.x), s.x),
+    (g, s) => Alg.dfsForest(g.forest(Alg.dfsForest(s.x))) == Alg.dfsForest(s.x),
+    (g, s) => Alg.dfsForestFrom(s.x, g.vertexList(s.x)) == Alg.dfsForest(s.x),
+    (g, s) => g.hasVertex(s.a, s.x) == (s.a in Alg.reachable(s.x, s.a)),
+    (g, s) => set(Alg.dfs(s.x, s.xs)) == set(flatten(Alg.reachable(s.x, v) for v in s.xs)),
+    (g, s) => right_order(s.x, Alg.topSort(s.x)),
+    (g, s) => Alg.isAcyclic(Alg.scc(s.x)),
+    (g, s) => Alg.isAcyclic(s.x) == (Alg.scc(s.x) == g.gmap(NAM.vertex, s.x)),
+    (g, s) => all(
+        set(AM.vertexList(part)) == {v for v in Alg.reachable(s.x, AM.vertexList(part)[0])
+                                      if AM.vertexList(part)[0] in Alg.reachable(s.x, v)}
+        for part in g.vertexList(Alg.scc(s.x))
+    ),
+]
+
+
+def test_search_laws():
+    assert failures(AM, SEARCHES) == []
+
+
+def test_orders_and_components():
+    assert Alg.topSort(AM.edge(1, 2) + AM.edge(3, 1)) == Right([3, 1, 2])
+    assert Alg.topSort(AM.path([5, 4, 3, 2, 1])) == Right([5, 4, 3, 2, 1])
+    assert Alg.topSort(AM.edge(1, 2) + AM.edge(2, 1)) == Left(NonEmpty(2, [1]))
+    assert Alg.topSort(AM.path([5, 4, 3, 2, 1]) + AM.edge(2, 4)) == Left(NonEmpty(4, [3, 2]))
+    assert Alg.topSort(AM.circuit([1, 2, 3])) == Left(NonEmpty(3, [1, 2]))
+    assert Alg.topSort(AM.circuit([1, 2, 3]) + AM.circuit([3, 2, 1])) == Left(NonEmpty(3, [2]))
+    assert Alg.isTopSortOf([3, 1, 2], AM.edge(1, 2) + AM.edge(3, 1))
+    assert not Alg.isTopSortOf([1, 2, 3], AM.edge(1, 2) + AM.edge(3, 1))
+    assert not Alg.isTopSortOf([], AM.edge(1, 2))
+    assert not Alg.isDfsForestOf([Node(1, []), Node(2, [])], AM.edge(1, 2))
+    assert Alg.isDfsForestOf([Node(1, []), Node(2, [])], AM.vertices([1, 2]))
+    assert Alg.scc(AM.vertex(3) * 1 * 4 * 1 * 5) == AM.edges([
+        (NAM.vertex(3), NAM.vertex(5)),
+        (NAM.vertex(3), NAM.clique1(NonEmpty(1, [4, 1]))),
+        (NAM.clique1(NonEmpty(1, [4, 1])), NAM.vertex(5)),
+    ])
+    assert Alg.scc(AM.circuit([1, 2, 3])) == AM.vertex(NAM.circuit1(NonEmpty(1, [2, 3])))
+    # neither takes any of the stack
+    long = AM.path(range(20000))
+    assert Alg.topSort(long) == Right(list(range(20000)))
+    assert len(Alg.reachable(long, 0)) == 20000
+    assert AM.vertexCount(Alg.scc(long)) == 20000
+
+
+def test_expressions():
+    x, y = G.vertex(1) + 2, G.path([1, 2, 3])
+    assert show(x) == "Overlay (Vertex 1) (Vertex 2)"
+    assert G.isSameAs(x + y, x + y)
+    assert not G.isSameAs(x, x + G.empty)
+    assert not G.isSameAs(G.vertex(1) + 2, G.vertex(2) + 1)
+    assert [G.size(g) for g in (G.empty, x, x * y)] == [1, 2, 2 + G.size(y)]
+    assert failures(G, [
+        (g, s) => g.size(s.x + s.y) == g.size(s.x * s.y) == g.size(s.x) + g.size(s.y) >= g.vertexCount(s.x + s.y),
+        (g, s) => g.size(g.compose(s.x, s.y)) <= g.edgeCount(s.x) + g.edgeCount(s.y) + 1,
+        (g, s) => g.simplify(s.x) == s.x and g.size(g.simplify(s.x)) <= g.size(s.x),
+        (g, s) => g.size(g.removeEdge(s.a, s.b, s.x)) <= 3 * g.size(s.x),
+        (g, s) => g.splitVertex(s.a, [], s.x) == g.removeVertex(s.a, s.x),
+        (g, s) => g.splitVertex(s.a, [s.a], s.x) == s.x,
+        (g, s) => g.splitVertex(s.a, [s.b], s.x) == g.replaceVertex(s.a, s.b, s.x),
+        (g, s) => g.foldg(g.empty, g.vertex, g.overlay, flip(g.connect), s.x) == g.transpose(s.x),
+        (g, s) => bind(s.x, g.vertex) == s.x,
+        (g, s) => bind(g.edge(s.a, s.b), v => g.star(v, s.xs)) == g.star(s.a, s.xs) * g.star(s.b, s.xs),
+        (g, s) => bind(bind(s.x, v => g.edge(v, s.a)), v => g.vertex(v) + s.b)
+        == bind(s.x, w => bind(g.edge(w, s.a), v => g.vertex(v) + s.b)),
+        (g, s) => g.mesh(s.xs, s.ys) == g.box(g.path(s.xs), g.path(s.ys)),
+        (g, s) => g.torus(s.xs, s.ys) == g.box(g.circuit(s.xs), g.circuit(s.ys)),
+        # sparsify keeps what can be reached, with few edges
+        (g, s) => sorted(Alg.reachable(g.toAdjacencyMap(s.x), s.a)) == sorted(
+            v.x for v in Alg.reachable(g.toAdjacencyMap(g.sparsify(s.x)), Right(s.a)) if v `isinstance` Right
+        ),
+        (g, s) => g.vertexCount(g.sparsify(s.x)) <= g.vertexCount(s.x) + g.size(s.x) + 1,
+        (g, s) => g.edgeCount(g.sparsify(s.x)) <= 3 * g.size(s.x) >= g.size(g.sparsify(s.x)),
+    ]) == []
+    assert G.splitVertex(1, [0, 1], 1 * (G.vertex(2) + 3)) == (G.vertex(0) + 1) * (G.vertex(2) + 3)
+    assert G.mesh([1, 2], "ab") == G.edges([
+        ((1, "a"), (1, "b")), ((1, "a"), (2, "a")), ((1, "b"), (2, "b")), ((2, "a"), (2, "b")),
+    ])
+    assert G.torus([1, 2], "ab") == G.edges([
+        ((1, "a"), (1, "b")), ((1, "a"), (2, "a")), ((1, "b"), (1, "a")), ((1, "b"), (2, "b")),
+        ((2, "a"), (1, "a")), ((2, "a"), (2, "b")), ((2, "b"), (1, "b")), ((2, "b"), (2, "a")),
+    ])
+    assert G.deBruijn(0, "ab") == G.edge((), ())
+    assert G.deBruijn(1, []) == G.empty
+    assert G.deBruijn(2, "01") |> fmap$("".join) == G.edges([
+        ("00", "00"), ("00", "01"), ("01", "10"), ("01", "11"), ("10", "00"), ("10", "01"), ("11", "10"), ("11", "11"),
+    ])
+    assert G.edgeCount(G.deBruijn(3, "012")) == 81
+
+
+def test_context():
+    x = G.edge(1, 2)
+    assert G.context(const(False), x) == nothing
+    assert G.context((.==1), x) == Just(G.Context([], [2]))
+    assert G.context((.==2), x) == Just(G.Context([1], []))
+    assert G.context(const(True), x) == Just(G.Context([1], [2]))
+    assert G.context((.==4), 3 * G.vertex(1) * 4 * 1 * 5) == Just(G.Context([3, 1], [1, 5]))
+    assert G.buildg((e, v, o, c) => o(c(v(1), v(2)), e)) == x
+
+
+def test_sparsify_kl():
+    r = random.Random(1)
+    for_each = [r.randint(1, 9) for _ in range(20)]
+
+    def same(n: int) -> bool:
+        r = random.Random(n)
+        es = [(r.randint(1, n), r.randint(1, n)) for _ in range(r.randint(0, 12))]
+        x = G.vertices(range(1, n + 1)) + G.edges(es)
+        sparse = G.sparsifyKL(n, x)
+        return (
+            all(
+                sorted(TG.reachable(x, v)) == sorted(w for w in KL.reachable(sparse, v) if w <= n)
+                for v in range(1, n + 1)
+            )
+            and len(list(KL.edges(sparse))) <= 3 * G.size(x)
+        )
+
+    assert all(map(same, for_each))
+
+
+def test_nonempty():
+    ns = NonEmpty(1, [2, 3])
+    for_both: T.List[T.Any] = [(NAM, AM, NAM.fromNonEmpty), (NG, G, ident)]
+    both = [([
+        same(n.path1(ns)), same(n.circuit1(ns)), same(n.clique1(ns)), same(n.vertices1(ns)),
+        same(n.biclique1(ns, NonEmpty(4, []))), same(n.edges1(NonEmpty((1, 2), [(2, 3)]))),
+        same(n.overlays1(NonEmpty(n.vertex(1), [n.edge(1, 2)]))),
+        same(n.connects1(NonEmpty(n.vertex(1), [n.vertex(2)]))),
+        same(n.stars1(NonEmpty((1, [2, 3]), []))),
+    ], [
+        g.path([1, 2, 3]), g.circuit([1, 2, 3]), g.clique([1, 2, 3]), g.vertices([1, 2, 3]),
+        g.biclique([1, 2, 3], [4]), g.edges([(1, 2), (2, 3)]), g.edge(1, 2), g.edge(1, 2), g.star(1, [2, 3]),
+    ]) for n, g, same in for_both]
+    assert [made for made, _ in both] == [here for _, here in both]
+    assert [
+        n.vertexList1(n.star(3, [2, 1])) == ns
+        and n.toNonEmpty(g.empty) == nothing
+        and n.toNonEmpty(g.vertex(1)) == Just(n.vertex(1))
+        and n.removeVertex1(1, n.vertex(1)) == nothing
+        and n.removeVertex1(1, n.edge(1, 2)) == Just(n.vertex(2))
+        and n.induce1((.<3), n.path1(ns)) == Just(n.edge(1, 2))
+        and n.induceJust1(n.vertex(nothing)) == nothing
+        and n.induceJust1(n.edge(Just(1), nothing)) == Just(n.vertex(1))
+        for n, g, _ in for_both
+    ] == [True, True]
+    assert show(NAM.path1(ns)) == "edges1 [(1,2),(2,3)]"
+    assert show(NAM.vertices1(ns)) == "vertices1 [1,2,3]"
+    assert NAM.fromNonEmpty(NAM.path1(ns)) == AM.path([1, 2, 3])
+    assert type(NAM.vertex(1) + NAM.vertex(2)) is NAM.AdjacencyMap
+    assert NG.foldg1(ident, (+), (*), NG.vertex(2) * 3 + 4) == 10
+    assert NG.overlay1(G.empty, NG.vertex(1)) == NG.vertex(1)
+    assert NG.splitVertex1(1, NonEmpty(5, [6]), NG.edge(1, 2)) == G.edges([(5, 2), (6, 2)])
+    assert NG.mesh1(NonEmpty(1, [2]), NonEmpty("a", [])) == G.edge((1, "a"), (2, "a"))
+
+
+def test_relations():
+    x = R.edges([(1, 2), (2, 3)])
+    assert R.domain(x) == {1, 2, 3}
+    assert R.relation(x) == {(1, 2), (2, 3)}
+    assert S.toSymmetric(R.edge(1, 2)) == S.edge(2, 1)
+    assert S.fromSymmetric(S.edge(1, 2)) == R.edges([(1, 2), (2, 1)])
+    assert failures(R, [
+        (g, s) => S.fromSymmetric(S.toSymmetric(s.x)) == g.symmetricClosure(s.x),
+        (g, s) => S.vertexCount(S.toSymmetric(s.x)) == g.vertexCount(s.x),
+        (g, s) => 2 * S.edgeCount(S.toSymmetric(s.x)) >= g.edgeCount(s.x),
+    ]) == []
+    # the laws that each of these relations has as well
+    as_reflexive = Reflexive.fromRelation
+    as_transitive = Transitive.fromRelation
+    as_preorder = Preorder.fromRelation
+    assert as_reflexive(R.vertex(1)) == as_reflexive(R.edge(1, 1)) != as_reflexive(R.vertex(2))
+    assert as_transitive(R.path([1, 2, 3])) == as_transitive(R.clique([1, 2, 3]))
+    assert as_transitive(R.vertex(1)) != as_transitive(R.edge(1, 1))
+    assert as_preorder(R.path([1, 2, 3])) == as_preorder(R.reflexiveClosure(R.clique([1, 2, 3])))
+    assert len({as_preorder(R.path([1, 2, 3])), as_preorder(R.clique([1, 2, 3]))}) == 1
+    assert show(as_transitive(R.path([1, 2, 3]))) == "edges [(1,2),(1,3),(2,3)]"
+    assert failures(R, [
+        (g, s) => as_reflexive(s.x) * as_reflexive(s.y) == as_reflexive(s.x * s.y),
+        (g, s) => as_transitive(s.x) + as_transitive(s.y) == as_transitive(s.x + s.y),
+        (g, s) => as_preorder(C.path(s.xs) `asTypeOf` g.empty) == as_preorder(C.clique(s.xs) `asTypeOf` g.empty),
+        (g, s) => Preorder.toRelation(as_preorder(s.x)) == g.closure(s.x),
+    ]) == []
+
+
+def test_undirected():
+    x = U.star(1, [2, 3])
+    assert U.toUndirected(G.edge(1, 2)) == U.edge(2, 1)
+    assert U.fromUndirected(U.edge(1, 2)) == G.edges([(1, 2), (2, 1)])
+    assert U.complement(U.empty) == U.empty
+    assert U.complement(U.edge(1, 1)) == U.edge(1, 1)
+    assert U.complement(U.edge(1, 2)) == U.vertices([1, 2])
+    assert U.complement(x) == U.vertex(1) + U.edge(2, 3)
+    assert U.toRelation(x) == S.star(1, [2, 3])
+    assert failures(U, [
+        (g, s) => g.complement(g.complement(s.x)) == s.x,
+        (g, s) => g.toUndirected(g.fromUndirected(s.x)) == s.x,
+        (g, s) => G.edgeCount(g.fromUndirected(s.x)) <= 2 * g.edgeCount(s.x),
+        (g, s) => g.foldg(1, const(1), (+), (+), s.x) == g.size(s.x),
+        (g, s) => (s.x |> fmap$(of_int)) == U.toUndirected(s.x.expression |> fmap$(of_int)),
+    ]) == []
+
+
+def test_class():
+    for_any: T.List[T.Any] = [
+        C.empty, C.vertex(1), C.edge(1, 2), C.path([1, 2, 3]), C.clique([1, 2, 3]), C.star(1, [2, 3]),
+        C.overlay(C.vertex(1), C.edge(2, 3)), C.connects([C.vertex(1), C.vertices([2, 3])]), C.circuit([1, 2]),
+        C.tree(Node(1, [Node(2, [])])), C.biclique([1], [2, 3]), C.overlays([C.vertex(1), C.edges([(2, 1)])]),
+    ]
+    here = g => [
+        g.empty, g.vertex(1), g.edge(1, 2), g.path([1, 2, 3]), g.clique([1, 2, 3]), g.star(1, [2, 3]),
+        g.vertex(1) + g.edge(2, 3), g.vertex(1) * g.vertices([2, 3]), g.circuit([1, 2]),
+        g.tree(Node(1, [Node(2, [])])), g.biclique([1], [2, 3]), g.edge(2, 1),
+    ]
+    assert [[x `asTypeOf` g.empty for x in for_any] == here(g) for g in EVERY] == [True] * len(EVERY)
+    assert C.overlay(AM.vertex(1), C.edge(2, 3)) == AM.vertex(1) + AM.edge(2, 3)
+    assert C.connect(C.vertex(1), G.vertex(2)) == G.edge(1, 2)
+    # graphs in something else are graphs
+    assert C.vertex((1, 2)) `asTypeOf` (AM.empty, G.empty) == (AM.vertex(1), G.vertex(2))
+    assert C.connect(Just(AM.vertex(1)), C.vertex(2)) == Just(AM.edge(1, 2))
+    assert C.overlay(Just(AM.vertex(1)), nothing) == nothing
+    assert C.overlay(v => AM.vertex(v), C.vertex(2))(1) == AM.vertices([1, 2])
+    assert C.isSubgraphOf(C.vertex(1), AM.edge(1, 2))
+
+
+@ordered
+data Todo(priorities: T.Mapping[str, int], graph: AM.AdjacencyMap[str]) from Algebraic:
+    """Algebra.Graph.Example.Todo: a graph of things to do, with priorities."""
+
+    def __overlay__(self, other: T.Any) -> Todo =
+        Todo(unionWith((+), self.priorities, other.priorities), self.graph + other.graph)
+
+    def __connect__(self, other: T.Any) -> Todo =
+        Todo(unionWith((+), self.priorities, other.priorities), self.graph * other.graph)
+
+    @staticmethod
+    def __vertex__(x: str) -> Todo = Todo({x: 0}, AM.vertex(x))
+
+    @staticmethod
+    def __mempty__() -> Todo = Todo({}, AM.empty)
+
+    def __orderKey__(self) -> T.Any = order_of(self)
+
+    def raised(self, by: int) -> Todo = self._replace(priorities={x: p + by for x, p in self.priorities.items()})
+
+    def close(self, other: Todo) -> Todo =
+        """(~*~): pulls the two together."""
+        self.raised(-1) * other.raised(1)
+
+
+def order_of(t: Todo) -> T.List[str] = [
+    x for _, x in Alg.topSort(AM.gmap(x => (-t.priorities[x], x), t.graph)).x  # type: ignore
+]
+
+
+def test_todo():
+    v = Todo.__vertex__
+    shopping = v("presents") + "coat" + v("phone wife").raised(-1) * "scarf"
+    close = v("presents") + "coat" + v("phone wife").close(v("scarf"))
+    trip = todo => todo * "pack" * "travel" + v("scarf") * "coat"
+    expected = ["presents", "phone wife", "scarf", "coat", "pack", "travel"]
+    assert order_of(trip(shopping)) == expected
+    assert order_of(trip(close)) == expected
+    command = "gcc" * (v("-c").close(v("src.c")) + v("-o").close(v("src.o")))
+    assert order_of(command) == ["gcc", "-c", "src.c", "-o", "src.o"]
+    assert order_of(command * "-O2") == ["gcc", "-c", "src.c", "-o", "src.o", "-O2"]
+    assert order_of("gcc" * (v("-c") * "src.c" + v("-o") * "src.o")) == ["gcc", "-c", "-o", "src.c", "src.o"]
+
+
+def test_errors():
+    assert raised(() -> TG.toAdjacencyMap(1)) `isinstance` TypeError
+    assert raised(() -> AM.vertex(1) + [2]) `isinstance` TypeError

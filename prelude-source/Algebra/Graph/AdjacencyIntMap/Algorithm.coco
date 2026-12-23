@@ -1,0 +1,6 @@
+"""
+Algebra.Graph.AdjacencyIntMap.Algorithm (from the algebraic-graphs package):
+Algebra.Graph.AdjacencyMap.Algorithm, for graphs of Ints.
+"""
+
+from prelude.Algebra.Graph.AdjacencyMap.Algorithm import *  # NOQA (re-exported)

@@ -1,0 +1,311 @@
+"""
+Algebra.Lattice (the lattices package): types whose values have a least
+value above any two of them (their join) and a greatest one below them
+(their meet).
+
+    join({1, 2}, {2, 3}) == {1, 2, 3}
+    meet({"x": {1, 2}, "y": {3}}, {"x": {2}}) == {"x": {2}}
+    joins([Ordered(3), Ordered(5)]) == Ordered(5)
+
+Haskell's (\\/) and (/\\) are Python's | and &, which sets and bools have
+already, and so do the types in Algebra.Lattice's other modules: (|) is join
+and (&) is meet for them (and for a type of your own, which is a lattice if
+it has __or__ and __and__, and maybe __bottom__ and __top__). join and meet
+also work on the types whose | means something else, or nothing: mappings,
+tuples, functions, and Either, piece by piece, and All, Any, Endo, Identity,
+Tagged, and Const. In a Heyting algebra (see Algebra.Heyting) there's also
+implication.
+
+bottom and top are placeholders (like mempty) that take the type of what
+they're combined with. Numbers aren't a lattice in only one way, so wrap them
+in Ordered (max and min) or Divisibility (lcm and gcd).
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping, Set as _Set
+from functools import reduce as _reduce
+from numbers import Number as _Number
+
+from prelude.base.classes import (
+    asTypeOf, ByType, Polymorphic, _is_function, _is_plain_tuple,
+)
+from prelude.base.enum import enumFrom, minBound
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.newtype import Newtype
+from prelude.base.types import Either, Left, Right
+from prelude.Algebra.PartialOrd import unsafeGfpFrom, unsafeLfpFrom
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Map import intersectionWith, unionWith
+from prelude.Data.Monoid import All, \Any, Endo
+from prelude.Data.Tagged import Tagged
+from prelude.util import deriving
+
+
+#: the wrappers that are lattices in the same way as what's in them
+_transparent: (type; ...) = (All, Any, Endo, Identity, Tagged, Const)
+
+
+def _is_transparent(x: T.Any) -> bool = x `isinstance` _transparent
+
+
+def _has_operator(x: T.Any, name: str) -> bool =
+    """Whether that's join or meet for x (which it isn't for a number or a type)."""
+    x `defines` name and not x `isinstance` type and (x `isinstance` bool or not x `isinstance` _Number)
+
+
+def _is_kind(example: T.Any, kind: type) -> bool =
+    """Whether example is a value of a type, or the type itself."""
+    issubclass(example, kind) if example `isinstance` type else example `isinstance` kind
+
+
+case def _universe:
+    """Every value of an example's type."""
+    type(example: T.Any) -> frozenset[T.Any]
+    # (there are too many ints for a set of them all)
+    case(x if x `isinstance` int and not x `isinstance` bool) = noInstance("Finite", x)
+    case(x) = frozenset(enumFrom(minBound(x)))
+
+
+case def join:
+    """
+    (\\/) :: Lattice a => a -> a -> a
+    -- the least value that's greater than (or the same as) both
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic, y `isinstance` Polymorphic) = ByType(
+        "join", example => join(x `asTypeOf` example, y `asTypeOf` example)
+    )
+    case(x, y if x is bottom) = y
+    case(x, y if y is bottom) = x
+    case(x `isinstance` Polymorphic, y) = join(x `asTypeOf` y, y)
+    case(x, y `isinstance` Polymorphic) = join(x, y `asTypeOf` x)
+    case(x `isinstance` _Mapping, y) = unionWith(join, x, y)
+    case(x `_is_plain_tuple`, y) = tuple(map(join, x, y))
+    case(Right(x), Right(y)) = Right(join(x, y))
+    case(Left(x), Left(y)) = Left(join(x, y))
+    case(x `isinstance` Either, y) = x if x `isinstance` Right else y
+    case(x `_is_transparent`, y) = type(x)(join(x.unwrap(), y.unwrap()))
+    case(x, y if _has_operator(x, "__or__")) = x | y
+    case(x `_is_function`, y) = z => join(x(z), y(z))
+    case(x, _) = noInstance("Lattice", x)
+
+
+case def meet:
+    """
+    (/\\) :: Lattice a => a -> a -> a
+    -- the greatest value that's less than (or the same as) both
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic, y `isinstance` Polymorphic) = ByType(
+        "meet", example => meet(x `asTypeOf` example, y `asTypeOf` example)
+    )
+    case(x, y if x is top) = y
+    case(x, y if y is top) = x
+    case(x `isinstance` Polymorphic, y) = meet(x `asTypeOf` y, y)
+    case(x, y `isinstance` Polymorphic) = meet(x, y `asTypeOf` x)
+    case(x `isinstance` _Mapping, y) = intersectionWith(meet, x, y)
+    case(x `_is_plain_tuple`, y) = tuple(map(meet, x, y))
+    case(Right(x), Right(y)) = Right(meet(x, y))
+    case(Left(x), Left(y)) = Left(meet(x, y))
+    case(x `isinstance` Either, y) = x if x `isinstance` Left else y
+    case(x `_is_transparent`, y) = type(x)(meet(x.unwrap(), y.unwrap()))
+    case(x, y if _has_operator(x, "__and__")) = x & y
+    case(x `_is_function`, y) = z => meet(x(z), y(z))
+    case(x, _) = noInstance("Lattice", x)
+
+
+case def _bottom_at:
+    """bottom in the lattice that example is in."""
+    type(example: T.Any) -> T.Any
+    case(x if x `defines` "__bottom__") = method(x, "__bottom__")()
+    case(x if _is_kind(x, bool)) = False
+    case(x if _is_kind(x, _Set)) = frozenset()
+    case(x if _is_kind(x, _Mapping)) = fd{}
+    case(x `_is_plain_tuple`) = tuple(map(_bottom_at, x))
+    case(Left(x)) = Left(_bottom_at(x))
+    case(x if _is_kind(x, Either)) = Left(bottom)
+    case(x `_is_transparent`) = type(x)(_bottom_at(x.unwrap()))
+    case(x `_is_function`) = const(bottom)
+    case(x) = noInstance("BoundedJoinSemiLattice", x)
+
+
+case def _top_at:
+    """top in the lattice that example is in."""
+    type(example: T.Any) -> T.Any
+    case(x if x `defines` "__top__") = method(x, "__top__")()
+    case(x if _is_kind(x, bool)) = True
+    case(xs `isinstance` _Set if xs) = _universe(next(iter(xs)))
+    case(x `_is_plain_tuple`) = tuple(map(_top_at, x))
+    case(Right(x)) = Right(_top_at(x))
+    case(x if _is_kind(x, Either)) = Right(top)
+    case(x `_is_transparent`) = type(x)(_top_at(x.unwrap()))
+    case(x `_is_function`) = const(top)
+    case(x) = noInstance("BoundedMeetSemiLattice", x)
+
+
+#: bottom :: BoundedJoinSemiLattice a => a
+#: -- less than everything
+bottom: T.Any = ByType("bottom", _bottom_at)
+
+#: top :: BoundedMeetSemiLattice a => a
+#: -- greater than everything (for a set, what has all of the values that its
+#: --  elements' type has, if there's something in it to know the type from)
+top: T.Any = ByType("top", _top_at)
+
+
+def fromBool(x: bool) -> T.Any =
+    """
+    fromBool :: BoundedLattice a => Bool -> a
+    """
+    top if x else bottom
+
+
+def joins(xs: T.Any) -> T.Any =
+    """
+    joins :: (BoundedJoinSemiLattice a, Foldable f) => f a -> a
+    """
+    _reduce(join, toList(xs), bottom)
+
+
+def meets(xs: T.Any) -> T.Any =
+    """
+    meets :: (BoundedMeetSemiLattice a, Foldable f) => f a -> a
+    """
+    _reduce(meet, toList(xs), top)
+
+
+def joins1(xs: T.Any) -> T.Any =
+    """
+    joins1 :: (Lattice a, Foldable1 f) => f a -> a
+    -- of at least one value
+    """
+    _reduce(join, toList(xs))
+
+
+def meets1(xs: T.Any) -> T.Any =
+    """
+    meets1 :: (Lattice a, Foldable1 f) => f a -> a
+    """
+    _reduce(meet, toList(xs))
+
+
+def joinLeq(x: T.Any, y: T.Any) -> bool =
+    """
+    joinLeq :: (Eq a, Lattice a) => a -> a -> Bool
+    -- the partial order that goes with join
+    """
+    join(x, y) == y
+
+
+def meetLeq(x: T.Any, y: T.Any) -> bool =
+    """
+    meetLeq :: (Eq a, Lattice a) => a -> a -> Bool
+    -- the partial order that goes with meet
+    """
+    meet(x, y) == x
+
+
+# Monoids:
+
+
+data Join[A](getJoin: A) from Newtype:
+    """
+    newtype Join a = Join {getJoin :: a}
+    -- the Monoid of join
+    """
+
+    def __mappend__(self, other: Join[A]) -> Join[A] = Join(join(self.getJoin, other.getJoin))
+
+    @staticmethod
+    def __mempty__() -> Join[T.Any] = Join(bottom)
+
+    def __leq__(self, other: Join[A]) -> bool = joinLeq(self.getJoin, other.getJoin)
+
+
+data Meet[A](getMeet: A) from Newtype:
+    """
+    newtype Meet a = Meet {getMeet :: a}
+    -- the Monoid of meet
+    """
+
+    def __mappend__(self, other: Meet[A]) -> Meet[A] = Meet(meet(self.getMeet, other.getMeet))
+
+    @staticmethod
+    def __mempty__() -> Meet[T.Any] = Meet(top)
+
+    def __leq__(self, other: Meet[A]) -> bool = meetLeq(self.getMeet, other.getMeet)
+
+
+deriving("Read")(Join, Meet)
+
+getJoin = .getJoin
+getMeet = .getMeet
+
+
+# Fixed points:
+
+
+def lfpFrom[A](start: A, func: A -> A) -> A =
+    """
+    lfpFrom :: (Eq a, BoundedJoinSemiLattice a) => a -> (a -> a) -> a
+    -- applies a function until it adds nothing to what there is
+    """
+    unsafeLfpFrom(start, x => join(func(x), x))
+
+
+def lfp(like: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    lfp :: (Eq a, BoundedJoinSemiLattice a) => (a -> a) -> a
+    -- from the bottom of a type (or of the type of a value)
+    """
+    lfpFrom(bottom `asTypeOf` like, func)
+
+
+def unsafeLfp(like: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    unsafeLfp :: (Eq a, BoundedJoinSemiLattice a) => (a -> a) -> a
+    -- lfp, for a function that only makes values greater
+    """
+    unsafeLfpFrom(bottom `asTypeOf` like, func)
+
+
+def gfpFrom[A](start: A, func: A -> A) -> A =
+    """gfpFrom :: (Eq a, BoundedMeetSemiLattice a) => a -> (a -> a) -> a"""
+    unsafeGfpFrom(start, x => meet(func(x), x))
+
+
+def gfp(like: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """gfp :: (Eq a, BoundedMeetSemiLattice a) => (a -> a) -> a"""
+    gfpFrom(top `asTypeOf` like, func)
+
+
+def unsafeGfp(like: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """unsafeGfp :: (Eq a, BoundedMeetSemiLattice a) => (a -> a) -> a"""
+    unsafeGfpFrom(top `asTypeOf` like, func)
+
+
+__all__ = [
+    "bottom",
+    "join",
+    "meet",
+    "top",
+    "fromBool",
+    "joins",
+    "meets",
+    "joins1",
+    "meets1",
+    "joinLeq",
+    "meetLeq",
+    "Join",
+    "Meet",
+    "getJoin",
+    "getMeet",
+    "lfpFrom",
+    "lfp",
+    "unsafeLfp",
+    "gfpFrom",
+    "gfp",
+    "unsafeGfp",
+]

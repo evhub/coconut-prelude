@@ -1,0 +1,55 @@
+"""
+Formatting.ShortFormatters: short names for the most useful formatters.
+"""
+
+from prelude.Formatting.Formatters import (
+    left,
+    right,
+    shown,
+    text,
+    fixed as f,  # NOQA (re-exported)
+    \int as d,
+    \bin as b,  # NOQA (re-exported)
+    \oct as o,  # NOQA (re-exported)
+    \hex as x,  # NOQA (re-exported)
+    shortest as sf,  # NOQA (re-exported)
+)
+
+
+#: t :: Format r (Text -> r)
+t = text
+
+#: st :: Format r (Strict.Text -> r)
+st = text
+
+#: s :: Format r (String -> r)
+s = text
+
+#: c :: Format r (Char -> r)
+c = text
+
+#: sh :: Show a => Format r (a -> r)
+sh = shown
+
+#: l :: Buildable a => Int -> Char -> Format r (a -> r)
+l = left
+
+#: r :: Buildable a => Int -> Char -> Format r (a -> r)
+r = right
+
+
+__all__ = [
+    "t",
+    "st",
+    "s",
+    "c",
+    "sh",
+    "l",
+    "r",
+    "d",
+    "b",
+    "o",
+    "x",
+    "f",
+    "sf",
+]

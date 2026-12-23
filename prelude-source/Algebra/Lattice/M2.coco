@@ -1,0 +1,85 @@
+"""
+Algebra.Lattice.M2: a lattice with four values, two of which aren't comparable
+(the sets of bools: see toSetBool).
+
+       M2i
+      /   \\
+    M2a   M2b
+      \\   /
+       M2o
+"""
+
+import typing as T
+
+from prelude.util import deriving
+
+
+union M2:
+    """
+    data M2 = M2o | M2a | M2b | M2i
+    """
+    data M2o()
+    data M2a()
+    data M2b()
+    data M2i()
+
+    with:
+        case def __or__:
+            type(self, other: M2) -> M2
+            case(M2o(), y) = y
+            case(x, M2o()) = x
+            case(x, y) = x if x == y else M2i()
+
+        case def __and__:
+            type(self, other: M2) -> M2
+            case(M2i(), y) = y
+            case(x, M2i()) = x
+            case(x, y) = x if x == y else M2o()
+
+        case def __implies__:
+            type(self, other: M2) -> M2
+            case(M2o(), _) = M2i()
+            case(M2i(), y) = y
+            case(M2a(), y) = M2b() | y
+            case(M2b(), y) = M2a() | y
+
+        @staticmethod
+        def __bottom__() -> M2 = M2o()
+
+        @staticmethod
+        def __top__() -> M2 = M2i()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(M2)
+
+
+case def toSetBool:
+    """
+    toSetBool :: M2 -> Set Bool
+    """
+    type(x: M2) -> frozenset[bool]
+    case(M2o()) = frozenset()
+    case(M2a()) = frozenset({False})
+    case(M2b()) = frozenset({True})
+    case(M2i()) = frozenset({False, True})
+
+
+case def fromSetBool:
+    """
+    fromSetBool :: Set Bool -> M2
+    """
+    type(xs: T.AbstractSet[bool]) -> M2
+    case(xs if len(xs) == 2) = M2i()
+    case(xs if True in xs) = M2b()
+    case(xs) = M2a() if False in xs else M2o()
+
+
+__all__ = [
+    "M2",
+    "toSetBool",
+    "fromSetBool",
+    "M2o",
+    "M2a",
+    "M2b",
+    "M2i",
+]

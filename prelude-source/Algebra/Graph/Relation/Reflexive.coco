@@ -1,0 +1,67 @@
+"""
+Algebra.Graph.Relation.Reflexive (from the algebraic-graphs package):
+reflexive relations, where everything is related to itself:
+
+    fromRelation(vertex(1)) == fromRelation(edge(1, 1))
+
+They're made by fromRelation, or by the functions of Algebra.Graph.Class, and
+put together as every type of graph is.
+"""
+
+import typing as T
+
+from prelude.base.show import showsPrec
+from prelude.Algebra.Graph.Internal import Algebraic, ordered
+from prelude.Algebra.Graph.Relation import Relation, empty, vertex
+from prelude.Algebra.Graph.AdjacencyMap import connect, overlay, reflexiveClosure
+
+
+@ordered
+data ReflexiveRelation[A](related: Relation[A]) from Algebraic:
+    """
+    newtype ReflexiveRelation a = ReflexiveRelation {fromReflexive :: Relation a}
+    """
+    def __overlay__(self, other: T.Any) -> ReflexiveRelation[A] = ReflexiveRelation(
+        overlay(self.related, other.related)
+    )
+
+    def __connect__(self, other: T.Any) -> ReflexiveRelation[A] = ReflexiveRelation(
+        connect(self.related, other.related)
+    )
+
+    @staticmethod
+    def __vertex__(x: T.Any) -> ReflexiveRelation[T.Any] = ReflexiveRelation(vertex(x))
+
+    @staticmethod
+    def __mempty__() -> ReflexiveRelation[T.Any] = ReflexiveRelation(empty)
+
+    def __toAdjacencyMap__(self) -> T.Any = toRelation(self).__toAdjacencyMap__()
+
+    def __eq__(self, other: object) -> bool = other `isinstance` ReflexiveRelation and toRelation(self) == toRelation(
+        other
+    )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(toRelation(self))
+
+    def __orderKey__(self) -> T.Any = toRelation(self).__orderKey__()
+
+    def __showsPrec__(self, d: int) -> (str -> str) = showsPrec(d, toRelation(self))
+
+
+def fromRelation[A](r: Relation[A]) -> ReflexiveRelation[A] =
+    """fromRelation :: Relation a -> ReflexiveRelation a"""
+    ReflexiveRelation(r)
+
+
+def toRelation[A](r: ReflexiveRelation[A]) -> Relation[A] =
+    """toRelation :: Ord a => ReflexiveRelation a -> Relation a"""
+    reflexiveClosure(r.related)
+
+
+__all__ = [
+    "ReflexiveRelation",
+    "fromRelation",
+    "toRelation",
+]

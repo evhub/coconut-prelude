@@ -1,0 +1,38 @@
+"""
+Algebra.Lattice.Ordered: any type with an order, as a lattice, where join is
+max and meet is min.
+"""
+
+
+from prelude.base.enum import maxBound, minBound
+from prelude.base.newtype import Newtype
+from prelude.util import deriving
+
+
+data Ordered[A](getOrdered: A) from Newtype:
+    """
+    newtype Ordered a = Ordered {getOrdered :: a}
+    """
+
+    def __or__[B](self, other: Ordered[B]) -> Ordered[A | B] = Ordered(max(self.getOrdered, other.getOrdered))  # type: ignore
+
+    def __and__[B](self, other: Ordered[B]) -> Ordered[A | B] = Ordered(min(self.getOrdered, other.getOrdered))  # type: ignore
+
+    def __bottom__(self) -> Ordered[A] = Ordered(minBound(self.getOrdered))
+
+    def __top__(self) -> Ordered[A] = Ordered(maxBound(self.getOrdered))
+
+    def __leq__(self, other: Ordered[A]) -> bool = self <= other
+
+    def __implies__(self, other: Ordered[A]) -> Ordered[A] = other if self > other else self.__top__()
+
+
+deriving("Ord", "Read")(Ordered)
+
+getOrdered = .getOrdered
+
+
+__all__ = [
+    "Ordered",
+    "getOrdered",
+]

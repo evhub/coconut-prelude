@@ -1,0 +1,133 @@
+"""
+Algebra.Heyting.Free.Expr: formulas, and finding out whether they can be
+proved in constructive logic.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.types import Either, Left, Right
+from prelude.util import deriving
+
+
+union Expr[A] from Monadic[A]:
+    """
+    data Expr a = Var a | Bottom | Top | Expr a :/\\: Expr a | Expr a :\\/: Expr a | Expr a :=>: Expr a
+    -- equal only if they're written the same way
+    """
+    data Var(name: A)
+    data Bottom()
+    data Top()
+    data And(left: Expr[A], right: Expr[A])
+    data Or(left: Expr[A], right: Expr[A])
+    data Implies(left: Expr[A], right: Expr[A])
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Expr[T.Any] = Var(x)
+
+        case def __bind__[B]:
+            type(self, func: A -> Expr[B]) -> Expr[B]
+            case(Var(x), func) = func(x)
+            case(And(x, y), func) = And(x.__bind__(func), y.__bind__(func))
+            case(Or(x, y), func) = Or(x.__bind__(func), y.__bind__(func))
+            case(Implies(x, y), func) = Implies(x.__bind__(func), y.__bind__(func))
+            case(self, _) = self  # type: ignore
+
+
+deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Expr)
+
+
+#: a variable of the formula, or a new one
+type _Atom = Either[int, T.Any]
+type _Formula = Expr[_Atom]
+
+
+data _Known(
+    atoms: frozenset[_Atom] = frozenset(),
+    from_atoms: (_Atom; _Formula)[] = (),
+    from_implications: (_Formula; _Formula; _Formula)[] = (),
+    fresh: int = 0,
+):
+    """
+    What's been learned from the hypotheses: atoms; what an atom would imply;
+    and (x, y, z), for that z would follow if x implied y.
+    """
+
+
+def _adding[A](x: A, xs: A[]) -> A[] = xs if x in xs else (*xs, x)
+
+
+def _without[A](x: A, xs: A[]) -> A[] = [y for y in xs if y != x]
+
+
+case def _proves:
+    """
+    Whether a goal follows from what's known and the hypotheses: a search in
+    the calculus LJT, whose rules each make the problem smaller.
+    """
+    type(known: _Known, hypotheses: _Formula[], goal: _Formula) -> bool
+    case(_, _, Top()) = True
+    case(known, [Top(), *rest], goal) = _proves(known, rest, goal)
+    case(_, [Bottom(), *_], _) = True
+    case(known, [], Var(a) if a in known.atoms) = True
+    case(_, [x, *_], goal if x == goal) = True
+    case(known, [Var(a), *rest], goal) = _proves(known._replace(atoms=known.atoms | {a}), rest, goal)
+    case(known, hypotheses, Implies(x, y)) = _proves(known, [x, *hypotheses], y)
+    case(known, [And(x, y), *rest], goal) = _proves(known, [x, y, *rest], goal)
+    case(known, [Implies(Top(), z), *rest], goal) = _proves(known, [z, *rest], goal)
+    case(known, [Implies(Bottom(), _), *rest], goal) = _proves(known, rest, goal)
+    case(known, [Implies(And(x, y), z), *rest], goal) = _proves(known, [Implies(x, Implies(y, z)), *rest], goal)
+    case(known, [Implies(Or(x, y), z), *rest], goal) =
+        # (a new variable, so that z isn't written twice)
+        either_ = Var(Left(known.fresh))
+        smaller = [Implies(either_, z), Implies(x, either_), Implies(y, either_)]
+        _proves(known._replace(fresh=known.fresh + 1), [*smaller, *rest], goal)
+    case(known, [Implies(Implies(x, y), z), *rest], goal) =
+        _proves(known._replace(from_implications=_adding((x, y, z), known.from_implications)), rest, goal)
+    case(known, [Implies(Var(a), z), *rest], goal) =
+        _proves(known._replace(from_atoms=_adding((a, z), known.from_atoms)), rest, goal)
+    # (these two have two things to prove, so they're tried after the others)
+    case(known, [Or(x, y), *rest], goal) = _proves(known, [x, *rest], goal) and _proves(known, [y, *rest], goal)
+    case(known, hypotheses, And(x, y)) = _proves(known, hypotheses, x) and _proves(known, hypotheses, y)
+    case(known, _, goal):
+        following = [(a, z) for a, z in known.from_atoms if a in known.atoms]
+        if following:
+            a, z = following[0]
+            return _proves(known._replace(from_atoms=_without((a, z), known.from_atoms)), [z], goal)
+        return _proves_side(known, goal) or any(_proves_by(known, entry, goal) for entry in known.from_implications)
+
+
+case def _proves_side:
+    """Whether one side of an Or can be proved."""
+    type(known: _Known, goal: _Formula) -> bool
+    case(known, Or(x, y)) = _proves(known, [], x) or _proves(known, [], y)
+    case(_, _) = False
+
+
+def _proves_by(known: _Known, entry: (_Formula; _Formula; _Formula), goal: _Formula) -> bool:
+    """Whether a goal follows from z, for a z that would follow if x implied y, which it does."""
+    x, y, z = entry
+    rest = known._replace(from_implications=_without(entry, known.from_implications))
+    return _proves(rest, [x, Implies(y, z)], y) and _proves(rest, [z], goal)
+
+
+def proofSearch(goal: Expr[T.Any]) -> bool =
+    """
+    proofSearch :: Ord a => Expr a -> Bool
+    -- whether a formula is true whatever its variables are, in every Heyting
+    --  algebra
+    """
+    _proves(_Known(), [], fmap(Right, goal))
+
+
+__all__ = [
+    "Expr",
+    "proofSearch",
+    "Var",
+    "Bottom",
+    "Top",
+    "And",
+    "Or",
+    "Implies",
+]

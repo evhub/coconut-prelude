@@ -1,0 +1,86 @@
+"""
+Algebra.Lattice.Free: the free lattice, whose values are formulas of joins
+and meets, which are equal if they're the same in every distributive lattice.
+
+    a, b, c = map(liftFree, "abc")
+    a & (b | c) == (a & b) | (a & c)
+"""
+
+import typing as T
+
+from prelude.Algebra.Heyting.Free import _lower
+from prelude.Algebra.Heyting.Free.Expr import And, Expr, Implies, Or, Var, proofSearch
+from prelude.base.classes import Monadic
+
+
+data Free[A](toExpr: Expr[A]) from Monadic[A]:
+    """
+    data Free a = Var a | Free a :/\\: Free a | Free a :\\/: Free a
+    -- a formula, whose Expr is how it's written
+    """
+    __hash__ = None  # type: ignore
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Free[T.Any] = Free(Var(x))
+
+    def __fmap__[B](self, func: A -> B) -> Free[B] = Free(self.toExpr.__bind__(func ..> Var))
+
+    def __bind__[B](self, func: A -> Free[B]) -> Free[B] = substFree(self, func)
+
+    def __and__[B](self, other: Free[B]) -> Free[A | B] = _both(And, self, other)
+
+    def __or__[B](self, other: Free[B]) -> Free[A | B] = _both(Or, self, other)
+
+    def __leq__(self, other: Free[A]) -> bool = proofSearch(Implies(self.toExpr, other.toExpr))
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Free and self.__leq__(other) and other.__leq__(self)
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+
+def _both(node: (T.Any, T.Any) -> Expr[T.Any], x: Free[T.Any], y: Free[T.Any]) -> Free[T.Any] =
+    Free(node(x.toExpr, y.toExpr))
+
+
+def liftFree[A](x: A) -> Free[A] =
+    """
+    liftFree :: a -> Free a
+    -- a variable
+    """
+    Free(Var(x))
+
+
+def lowerFree[A](func: A -> T.Any, x: Free[A]) -> T.Any =
+    """
+    lowerFree :: Lattice b => (a -> b) -> Free a -> b
+    -- a formula in another lattice, given what its variables are
+    """
+    _lower(func, x.toExpr)
+
+
+def retractFree(x: Free[T.Any]) -> T.Any =
+    """
+    retractFree :: Lattice a => Free a -> a
+    """
+    lowerFree(ident, x)
+
+
+def substFree[A, B](x: Free[A], func: A -> Free[B]) -> Free[B] =
+    """
+    substFree :: Free a -> (a -> Free b) -> Free b
+    """
+    lowerFree(func, x)
+
+
+toExpr = .toExpr
+
+
+__all__ = [
+    "Free",
+    "liftFree",
+    "lowerFree",
+    "retractFree",
+    "substFree",
+    "toExpr",
+]

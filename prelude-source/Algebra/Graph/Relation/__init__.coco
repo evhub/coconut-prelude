@@ -1,0 +1,183 @@
+"""
+Algebra.Graph.Relation (from the algebraic-graphs package): graphs as binary
+relations, which are a set (the domain, whose elements are the vertices)
+and the set of the pairs of its elements that are related (the edges).
+
+    r = edges([(1, 2), (2, 3)])
+    relation(r) == {(1, 2), (2, 3)}
+    transitiveClosure(r) == clique([1, 2, 3])
+
+A Relation is also an Algebra.Graph.AdjacencyMap, so all of the functions of
+those take one, and give one if they're given one. For relations that are
+always symmetric, reflexive, or transitive, see Symmetric, Reflexive,
+Transitive, and Preorder.
+"""
+
+import typing as T
+
+from prelude.Data.Tree import Node
+from prelude.Algebra.Graph.AdjacencyMap import (
+    overlay, connect, fromAdjacencySets, isSubgraphOf, isEmpty, hasVertex, hasEdge, vertexCount, edgeCount,
+    vertexList, edgeList, adjacencyList, vertexSet, edgeSet, preSet, postSet, removeVertex, removeEdge,
+    replaceVertex, mergeVertices, transpose, induce, induceJust, compose, box, closure, reflexiveClosure,
+    symmetricClosure, transitiveClosure, consistent,
+)  # NOQA (re-exported)
+import prelude.Algebra.Graph.AdjacencyMap as _AM
+
+
+class Relation[A](_AM.AdjacencyMap[A]):
+    """
+    data Relation a = Relation {domain :: Set a, relation :: Set (a, a)}
+    """
+    __slots__ = ()
+
+    @staticmethod
+    def __vertex__[B](x: B) -> Relation[B] = vertex(x)
+
+    @staticmethod
+    def __mempty__() -> Relation[T.Any] = empty
+
+
+def _relation[A](g: _AM.AdjacencyMap[A]) -> Relation[A] = Relation(g.adjacencyMap)
+
+
+def domain[A](r: Relation[A]) -> T.FrozenSet[A] =
+    """domain :: Relation a -> Set a"""
+    _AM.vertexSet(r)
+
+
+def relation[A](r: Relation[A]) -> T.FrozenSet[(A; A)] =
+    """relation :: Relation a -> Set (a, a)"""
+    _AM.edgeSet(r)
+
+
+#: empty :: Relation a
+empty: Relation[T.Any] = _relation(_AM.empty)
+
+
+def vertex[A](x: A) -> Relation[A] =
+    """vertex :: a -> Relation a"""
+    _relation(_AM.vertex(x))
+
+
+def edge[A](x: A, y: A) -> Relation[A] =
+    """edge :: Ord a => a -> a -> Relation a"""
+    _relation(_AM.edge(x, y))
+
+
+def vertices[A](xs: A$[]) -> Relation[A] =
+    """vertices :: Ord a => [a] -> Relation a"""
+    _relation(_AM.vertices(xs))
+
+
+def edges[A](xs: (A; A)$[]) -> Relation[A] =
+    """edges :: Ord a => [(a, a)] -> Relation a"""
+    _relation(_AM.edges(xs))
+
+
+def overlays[A](graphs: Relation[A]$[]) -> Relation[A] =
+    """overlays :: Ord a => [Relation a] -> Relation a"""
+    _relation(_AM.overlays(graphs))
+
+
+def connects[A](graphs: Relation[A]$[]) -> Relation[A] =
+    """connects :: Ord a => [Relation a] -> Relation a"""
+    _relation(_AM.connects(graphs))
+
+
+def \path[A](xs: A$[]) -> Relation[A] =
+    """path :: Ord a => [a] -> Relation a"""
+    _relation(_AM.path(xs))
+
+
+def circuit[A](xs: A$[]) -> Relation[A] =
+    """circuit :: Ord a => [a] -> Relation a"""
+    _relation(_AM.circuit(xs))
+
+
+def clique[A](xs: A$[]) -> Relation[A] =
+    """clique :: Ord a => [a] -> Relation a"""
+    _relation(_AM.clique(xs))
+
+
+def biclique[A](xs: A$[], ys: A$[]) -> Relation[A] =
+    """biclique :: Ord a => [a] -> [a] -> Relation a"""
+    _relation(_AM.biclique(xs, ys))
+
+
+def star[A](x: A, ys: A$[]) -> Relation[A] =
+    """star :: Ord a => a -> [a] -> Relation a"""
+    _relation(_AM.star(x, ys))
+
+
+def stars[A](xs: (A; A$[])$[]) -> Relation[A] =
+    """stars :: Ord a => [(a, [a])] -> Relation a"""
+    _relation(_AM.stars(xs))
+
+
+def tree[A](t: Node[A]) -> Relation[A] =
+    """tree :: Ord a => Tree a -> Relation a"""
+    _relation(_AM.tree(t))
+
+
+def forest[A](trees: Node[A]$[]) -> Relation[A] =
+    """forest :: Ord a => Forest a -> Relation a"""
+    _relation(_AM.forest(trees))
+
+
+def gmap[A, B](func: A -> B, r: Relation[A]) -> Relation[B] =
+    """gmap :: Ord b => (a -> b) -> Relation a -> Relation b"""
+    _relation(_AM.gmap(func, r))
+
+
+__all__ = [
+    "Relation",
+    "domain",
+    "relation",
+    "empty",
+    "vertex",
+    "edge",
+    "vertices",
+    "edges",
+    "overlays",
+    "connects",
+    "path",
+    "circuit",
+    "clique",
+    "biclique",
+    "star",
+    "stars",
+    "tree",
+    "forest",
+    "gmap",
+    "overlay",
+    "connect",
+    "fromAdjacencySets",
+    "isSubgraphOf",
+    "isEmpty",
+    "hasVertex",
+    "hasEdge",
+    "vertexCount",
+    "edgeCount",
+    "vertexList",
+    "edgeList",
+    "adjacencyList",
+    "vertexSet",
+    "edgeSet",
+    "preSet",
+    "postSet",
+    "removeVertex",
+    "removeEdge",
+    "replaceVertex",
+    "mergeVertices",
+    "transpose",
+    "induce",
+    "induceJust",
+    "compose",
+    "box",
+    "closure",
+    "reflexiveClosure",
+    "symmetricClosure",
+    "transitiveClosure",
+    "consistent",
+]

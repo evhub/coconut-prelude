@@ -2,7 +2,8 @@
 
 
 from prelude.base.types import Just, nothing, Left, Right, LT, GT, EQ
-from prelude.base.classes import \fmap, mappend
+from prelude.base.classes import \fmap, asTypeOf, mappend, mempty
+from prelude import operator <>
 from prelude.base.foldable import toList, traverse, length
 from prelude.base.io import IO, unIO
 from prelude.Data.Functor.Identity import Identity
@@ -147,3 +148,9 @@ def test_fixed_width_integers() -> None:
         pass
     else:
         assert False
+
+
+def test_mappend_of_placeholders():
+    both = mempty <> mempty
+    assert (both `asTypeOf` "a", both `asTypeOf` [1]) == ("", [])
+    assert both <> "a" == "a" == "a" <> both

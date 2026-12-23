@@ -1,0 +1,108 @@
+"""
+Algebra.PartialOrd (from the lattices package): orders in which two values
+might not be comparable, and the fixed points of functions that go one way.
+
+    leq({1}, {1, 2}) and not comparable({1}, {2})
+
+    # everywhere that can be reached from 1
+    lfpFrom(frozenset({1}), seen => seen | frozenset(y for x in seen for y in edges[x]))
+
+A set is less than those that contain it; a list (or a str), than those it's
+a subsequence of; a tuple or a mapping, than those whose values are all
+greater. A type of your own has a partial order if it has a __leq__ method,
+or if it's a lattice (see Algebra.Lattice), in which x is less than y if
+x | y is y.
+"""
+
+import typing as T
+from collections.abc import Mapping as _Mapping, Set as _Set
+from numbers import Number as _Number
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Either, Left, Right, error
+from prelude.Data.List import isSubsequenceOf
+from prelude.Data.Map import isSubmapOfBy
+from prelude.Data.Monoid import All, \Any
+
+
+case def leq:
+    """
+    leq :: PartialOrd a => a -> a -> Bool
+    """
+    type(x: T.Any, y: T.Any) -> bool
+    case(x, y if x `defines` "__leq__") = method(x, "__leq__")(y)
+    case(x `isinstance` (_Number, _Set), y) = x <= y  # type: ignore
+    case(All(x), All(y)) = x <= y
+    case(Any(x), Any(y)) = x <= y
+    case(x `isinstance` _Mapping, y) = isSubmapOfBy(leq, x, y)
+    case(Right(x), Right(y)) = leq(x, y)
+    case(Left(x), Left(y)) = leq(x, y)
+    case(x `isinstance` Either, y) = x `isinstance` Left
+    case(x, y if type(x) is tuple) = all(map(leq, x, y, strict=True))
+    case(x `isinstance` (list, str), y) = isSubsequenceOf(x, y)
+    case(x, y if x `defines` "__or__") = x | y == y
+    case(x, _) = noInstance("PartialOrd", x)
+
+
+def comparable(x: T.Any, y: T.Any) -> bool =
+    """comparable :: PartialOrd a => a -> a -> Bool"""
+    leq(x, y) or leq(y, x)
+
+
+def partialOrdEq(x: T.Any, y: T.Any) -> bool =
+    """
+    partialOrdEq :: PartialOrd a => a -> a -> Bool
+    -- the (==) that goes with leq
+    """
+    leq(x, y) and leq(y, x)
+
+
+def _until_fixed[A](name: str, goes_on: (A, A) -> bool, start: A, func: A -> A) -> A:
+    following = func(start)
+    if following == start:
+        return start
+    if not goes_on(start, following):
+        error(f"{name}: the function doesn't go one way")
+    return _until_fixed(name, goes_on, following, func)
+
+
+def lfpFrom[A](start: A, func: A -> A) -> A =
+    """
+    lfpFrom :: PartialOrd a => a -> (a -> a) -> a
+    -- applies a function until nothing changes, for one that only makes
+    --  values greater (an error if it doesn't)
+    """
+    _until_fixed("lfpFrom", leq, start, func)
+
+
+def unsafeLfpFrom[A](start: A, func: A -> A) -> A =
+    """
+    unsafeLfpFrom :: Eq a => a -> (a -> a) -> a
+    -- lfpFrom, without looking at which way the function goes
+    """
+    _until_fixed("unsafeLfpFrom", (x, y) => True, start, func)
+
+
+def gfpFrom[A](start: A, func: A -> A) -> A =
+    """
+    gfpFrom :: PartialOrd a => a -> (a -> a) -> a
+    -- applies a function until nothing changes, for one that only makes
+    --  values less
+    """
+    _until_fixed("gfpFrom", (x, y) => leq(y, x), start, func)
+
+
+def unsafeGfpFrom[A](start: A, func: A -> A) -> A =
+    """unsafeGfpFrom :: Eq a => a -> (a -> a) -> a"""
+    _until_fixed("unsafeGfpFrom", (x, y) => True, start, func)
+
+
+__all__ = [
+    "leq",
+    "comparable",
+    "partialOrdEq",
+    "lfpFrom",
+    "unsafeLfpFrom",
+    "gfpFrom",
+    "unsafeGfpFrom",
+]

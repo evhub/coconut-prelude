@@ -1,0 +1,80 @@
+"""
+Control.Monad.Managed (the managed package): resources that are released when
+the block that uses them is done, without a level of nesting for each.
+
+    @do
+    async def copy(source, target) -> Managed[Unit]:
+        reader = await managed(withFile(source, ReadMode))
+        writer = await managed(withFile(target, WriteMode))
+        return liftIO(hGetContents(reader) `bind` hPutStr$(writer))
+
+    runManaged(copy("a", "b"))
+
+They're released in the opposite order, after everything that comes later in
+the block.
+"""
+
+import typing as T
+
+from prelude.base.classes import ByType, \lift, pure, seqAl
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Monad.Trans.Cont import ContT, runContT
+
+
+#: newtype Managed a = Managed {(>>-) :: forall r. (a -> IO r) -> IO r}
+#: -- which is a ContT, as Codensity is
+type Managed[A] = ContT[T.Any, IO, A]
+
+
+case def _using_in:
+    type(example: T.Any, m: Managed[T.Any]) -> T.Any
+    case(example `isinstance` ContT, m) = m
+    case(example, m if example `defines` "__using__") = method(example, "__using__")(m)
+    case(_, m) = lift(using(m))
+
+
+def using(m: Managed[T.Any]) -> T.Any =
+    """
+    using :: MonadManaged m => Managed a -> m a
+    -- in a transformer over Managed, or over another one that's over it, or in
+    --  a monad of your own with a static __using__ method (as Turtle's Shell has)
+    """
+    ByType("using", example => _using_in(example, m))
+
+
+def managed[A](func: (A -> IO[T.Any]) -> IO[T.Any]) -> Managed[A] =
+    """managed :: MonadManaged m => (forall r. (a -> IO r) -> IO r) -> m a -- anything that takes a callback"""
+    ContT(func)
+
+
+def managed_(func: IO[T.Any] -> IO[T.Any]) -> Managed[Unit] =
+    """managed_ :: MonadManaged m => (forall r. IO r -> IO r) -> m () -- goes around the rest of the block"""
+    ContT(k => func(k(())))
+
+
+def defer(action: IO[T.Any]) -> Managed[Unit] =
+    """defer :: MonadManaged m => IO r -> m () -- after the rest of the block, unless there's an exception"""
+    managed_(io => io `seqAl` action)
+
+
+def with_[A, R](m: Managed[A], func: A -> IO[R]) -> IO[R] =
+    """with :: Managed a -> (a -> IO r) -> IO r -- what func gives can't use the resources any more"""
+    runContT(m, func)
+
+
+def runManaged(m: Managed[Unit]) -> IO[Unit] =
+    """runManaged :: Managed () -> IO ()"""
+    runContT(m, pure)
+
+
+__all__ = [
+    "using",
+    "managed",
+    "managed_",
+    "defer",
+    "with_",
+    "runManaged",
+    "Managed",
+]

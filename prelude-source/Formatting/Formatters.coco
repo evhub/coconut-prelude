@@ -1,0 +1,281 @@
+"""
+Formatting.Formatters: formats for one value.
+
+This module is meant to be imported qualified, since many of its names are
+Python's too (or import the ones you need from it with a backslash:
+"""
+
+import typing as T
+
+from prelude.base.enum import fromEnum
+from prelude.base.show import show
+from prelude.base.types import Maybe, error, nothing, Just
+from prelude.Data.Scientific import FPFormat, Generic, formatScientific
+from prelude.Formatting.Buildable import build as _build
+from prelude.Formatting.Internal import _Int, Format, \format, later, now
+from prelude.Numeric import showFFloat
+import prelude.Data.Text as Text
+
+
+_int = int
+_to_float = float
+
+
+# Text:
+
+#: text :: Format r (Text -> r)
+#: -- a str (as string and stext are)
+text = later(ident)
+
+#: stext :: Format r (Strict.Text -> r)
+stext = text
+
+#: string :: Format r (String -> r)
+string = text
+
+#: builder :: Format r (Builder -> r)
+builder = text
+
+#: char :: Format r (Char -> r)
+char = text
+
+#: shown :: Show a => Format r (a -> r)
+#: -- in Haskell's syntax
+shown = later(show)
+
+#: build :: Buildable a => Format r (a -> r)
+#: -- for a value of any type (see Formatting.Buildable)
+build = later(_build)
+
+
+def fconst(x: str) -> Format =
+    """
+    fconst :: Builder -> Format r (a -> r)
+    -- the same text, whatever its argument is
+    """
+    later(const(x))
+
+
+# Numbers:
+
+
+def base(b: _Int) -> Format:
+    """
+    base :: Integral a => Int -> Format r (a -> r)
+    -- digits in any base up to 36
+    """
+    if b not in range(2, 37):
+        error(f"base: Invalid base {b}")
+    return later(_in_base$(b))
+
+
+case def _in_base:
+    """A number's digits in a base."""
+    type(b: _Int, n: _Int) -> str
+    case(b, n if n < 0) = "-" + _in_base(b, -n)
+    case(b, n if n < b) = _digits[n]
+    case(b, n) = "".join(reversed([_digits[rest % b] for rest in _quotients(b, n)]))
+
+
+_digits: str = "0123456789abcdefghijklmnopqrstuvwxyz"
+
+
+def _quotients(b: _Int, n: _Int) -> _Int$[] = takewhile((!=)$(0), iterate(-> _ // b, n))
+
+
+#: int :: Integral a => Format r (a -> r)
+\int = later(n => str(_int(n)))
+
+
+def _fixed(places: _Int, x: T.Any) -> str = showFFloat(Just(places), _to_float(x))("")
+
+
+def _shortest(x: T.Any) -> str = str(_int(x)) if x == _int(x) else showFFloat(nothing, _to_float(x))("")
+
+
+def fixed(places: _Int) -> Format =
+    """
+    fixed :: Real a => Int -> Format r (a -> r)
+    -- with that many digits after the decimal point
+    """
+    later(_fixed$(places))
+
+
+#: shortest :: Real a => Format r (a -> r)
+#: -- the fewest digits that are only this number, never with an exponent
+shortest = later(_shortest)
+
+#: float :: Real a => Format r (a -> r)
+\float = shortest
+
+
+def scifmt(fmt: FPFormat, places: Maybe[_Int]) -> Format =
+    """scifmt :: FPFormat -> Maybe Int -> Format r (Scientific -> r)"""
+    later(formatScientific$(fmt, places))
+
+
+#: sci :: Format r (Scientific -> r)
+sci = scifmt(Generic(), nothing)
+
+
+def groupInt(size: _Int, separator: str) -> Format =
+    """
+    groupInt :: (Buildable n, Integral n) => Int -> Char -> Format r (n -> r)
+    -- digits in groups of that many, with something between them
+    """
+    later(_grouped$(size, separator))
+
+
+case def _grouped:
+    """A number, with its digits in groups."""
+    type(size: _Int, separator: str, n: _Int) -> str
+    case(0, _, n) = str(n)
+    case(size, separator, n if n < 0) = "-" + _grouped(size, separator, -n)
+    case(size, separator, n) = (
+        Text.chunksOf(size, str(n)[::-1])
+        |> separator[::-1].join
+        |> .[::-1]
+    )
+
+
+#: commas :: (Buildable n, Integral n) => Format r (n -> r)
+#: -- 1,234,567
+commas = groupInt(3, ",")
+
+
+case def _ordinal:
+    """The ending of a number that's a place in an order."""
+    type(n: _Int) -> str
+    case(n if 3 < n % 100 < 21) = "th"
+    case(n) = {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+
+
+#: ords :: Integral n => Format r (n -> r)
+#: -- 1st, 2nd, 3rd, 4th
+ords = later(n => str(n) + _ordinal(n))
+
+
+def plural(one: str, other: str) -> Format =
+    """
+    plural :: (Num a, Eq a) => Text -> Text -> Format r (a -> r)
+    -- the first for 1, and the second for any other number
+    """
+    later(n => one if n == 1 else other)
+
+
+def _from_enum(x: T.Any) -> str = str(fromEnum(x))
+
+
+#: asInt :: Enum a => Format r (a -> r)
+asInt = later(_from_enum)
+
+#: bin :: Integral a => Format r (a -> r)
+\bin = base(2)
+
+#: oct :: Integral a => Format r (a -> r)
+\oct = base(8)
+
+#: hex :: Integral a => Format r (a -> r)
+\hex = base(16)
+
+#: prefixBin :: Integral a => Format r (a -> r)
+prefixBin = now("0b") % bin
+
+#: prefixOct :: Integral a => Format r (a -> r)
+prefixOct = now("0o") % oct
+
+#: prefixHex :: Integral a => Format r (a -> r)
+prefixHex = now("0x") % hex
+
+
+_sizes: str[] = ("B", "KB", "MB", "GB", "TB", "PB", "EB", "ZB", "YB")
+
+
+def \bytes(decimal: Format) -> Format =
+    """
+    bytes :: (Ord f, Integral a, Fractional f) => Format Builder (f -> Builder) -> Format r (a -> r)
+    -- a number of bytes, in the largest unit that fits, whose number is
+    --  written with the given format: bytes(fixed(2)) makes 1.15GB
+    """
+    later(_bytes$(decimal))
+
+
+def _bytes(decimal: Format, n: _Int) -> str:
+    unit = sum(1 for k in range(1, len(_sizes)) if abs(n) >= 1024**k)
+    return format(decimal, n / 1024**unit) + _sizes[unit]
+
+
+# Widths:
+
+
+def left(width: _Int, pad: str) -> Format =
+    """
+    left :: Buildable a => Int -> Char -> Format r (a -> r)
+    -- padded at its left
+    """
+    later(_build ..> Text.justifyRight$(width, pad))
+
+
+def right(width: _Int, pad: str) -> Format =
+    """
+    right :: Buildable a => Int -> Char -> Format r (a -> r)
+    -- padded at its right
+    """
+    later(_build ..> Text.justifyLeft$(width, pad))
+
+
+def center(width: _Int, pad: str) -> Format =
+    """center :: Buildable a => Int -> Char -> Format r (a -> r)"""
+    later(_build ..> Text.center$(width, pad))
+
+
+def fitLeft(width: _Int) -> Format =
+    """
+    fitLeft :: Buildable a => Int -> Format r (a -> r)
+    -- no more than that many of its first characters
+    """
+    later(_build ..> .[:width])
+
+
+def fitRight(width: _Int) -> Format =
+    """
+    fitRight :: Buildable a => Int -> Format r (a -> r)
+    -- no more than that many of its last characters
+    """
+    later(_build ..> Text.takeEnd$(width))
+
+
+__all__ = [
+    "text",
+    "stext",
+    "string",
+    "builder",
+    "char",
+    "shown",
+    "build",
+    "fconst",
+    "base",
+    "int",
+    "fixed",
+    "shortest",
+    "float",
+    "scifmt",
+    "sci",
+    "groupInt",
+    "commas",
+    "ords",
+    "plural",
+    "asInt",
+    "bin",
+    "oct",
+    "hex",
+    "prefixBin",
+    "prefixOct",
+    "prefixHex",
+    "bytes",
+    "left",
+    "right",
+    "center",
+    "fitLeft",
+    "fitRight",
+]

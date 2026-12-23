@@ -1,0 +1,492 @@
+"""
+Algebra.Graph.Label (from the algebraic-graphs package): labels for the
+edges of Algebra.Graph.Labelled's graphs.
+
+A label is a Semiring: <+> puts together the labels of two edges between the
+same vertices (it's mappend, whose mempty, or zero, means that there's no
+edge), and <.> the labels of two edges one after the other, whose one is the
+label of a path that goes nowhere. If it has a star too, then the closure of
+a graph finds the label of all of the paths between any two vertices:
+
+    Distance          the length of the shortest path
+    Capacity          the greatest capacity of any path
+    Count             the number of paths
+    Any               whether there's a path
+    Label             a regular expression of the paths
+    PowerSet, Minimum all of the paths, or the least of them
+    Optimum           the best paths by one label, with another one of those
+
+These are instances of Data.Semiring's classes, whose plus is <+>.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, mappend, mempty
+from prelude.base.instances import instance
+from prelude.base.newtype import Newtype
+from prelude.base.show import showParen, showsPrec, showString, show
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import deriving
+from prelude.Data.Monoid import Any
+from prelude.Data.Semiring import one, plus, times  # NOQA (re-exported)
+from prelude.Data.Sequence import Seq
+from prelude.Data.Star import star  # NOQA (re-exported)
+
+
+operator <+>
+operator <.>
+
+
+def (<+>)[A](x: A, y: A) -> A =
+    """(<+>) :: Semigroup a => a -> a -> a -- mappend"""
+    mappend(x, y)
+
+
+def (<.>)[A](x: A, y: A) -> A =
+    """(<.>) :: Semiring a => a -> a -> a -- times"""
+    times(x, y)
+
+
+#: zero :: Monoid a => a -- mempty
+zero: T.Any = mempty
+
+
+class _Semiring:
+    """What a Monoid needs to be one of Data.Semiring's too."""
+    __slots__ = ()
+
+    def __plus__(self, other: T.Any) -> T.Any = mappend(self, other)
+
+    def __zero__(self) -> T.Any = self.__mempty__()  # type: ignore
+
+
+@instance(Any)
+class _SemiringAny:
+    def __plus__(self: T.Any, other: Any) -> Any = mappend(self, other)
+
+    def __times__(self: T.Any, other: Any) -> Any = Any(self.getAny and other.getAny)
+
+    @staticmethod
+    def __zero__() -> Any = Any(False)
+
+    @staticmethod
+    def __one__() -> Any = Any(True)
+
+    @staticmethod
+    def __star__() -> Any = Any(True)
+
+
+@derive_data_methods
+data NonNegative[A](finite: A?):
+    """
+    data NonNegative a -- a number that's at least 0, or infinite (where finite is None)
+    """
+    def __show__(self) -> str = "infinite" if self.finite is None else show(self.finite)
+
+    def __lt__(self, other: tuple) -> bool = _amount(self) < _amount(other)
+
+    def __add__(self, other: T.Any) -> NonNegative[T.Any] = _lifted((+), self, other)  # type: ignore[override]
+
+    def __radd__(self, other: T.Any) -> NonNegative[T.Any] = _lifted((+), self, other)
+
+    def __mul__(self, other: T.Any) -> NonNegative[T.Any] =  # type: ignore[override]
+        # (0 times infinity is 0)
+        unsafeFinite(0) if 0 in (self.finite, _nonnegative(other).finite) else _lifted((*), self, other)
+
+    def __rmul__(self, other: T.Any) -> NonNegative[T.Any] = self * other  # type: ignore[override]
+
+    @staticmethod
+    def __minBound__() -> NonNegative[T.Any] = unsafeFinite(0)
+
+    @staticmethod
+    def __maxBound__() -> NonNegative[T.Any] = infinite
+
+
+def _amount(x: T.Any) -> T.Any = float("inf") if x.finite is None else x.finite
+
+
+def _nonnegative(x: T.Any) -> NonNegative[T.Any]:
+    """Where a number is one that has to be nonnegative, as a literal is in Haskell."""
+    if x `isinstance` NonNegative:
+        return x
+    if x < 0:
+        raise ValueError("NonNegative values cannot be negative")
+    return NonNegative(x)
+
+
+def _lifted(op: (T.Any, T.Any) -> T.Any, x: NonNegative[T.Any], y: T.Any) -> NonNegative[T.Any]:
+    other = _nonnegative(y)
+    return infinite if x.finite is None or other.finite is None else NonNegative(op(x.finite, other.finite))
+
+
+def finite[A](x: A) -> Maybe[NonNegative[A]] =
+    """finite :: (Num a, Ord a) => a -> Maybe (NonNegative a) -- Nothing for a negative number"""
+    nothing if x < 0 else Just(NonNegative(x))  # type: ignore
+
+
+def finiteWord(x: int) -> NonNegative[int] =
+    """finiteWord :: Word -> NonNegative Word"""
+    _nonnegative(x)
+
+
+def unsafeFinite[A](x: A) -> NonNegative[A] =
+    """unsafeFinite :: a -> NonNegative a -- without a check"""
+    NonNegative(x)
+
+
+#: infinite :: NonNegative a
+infinite: NonNegative[T.Any] = NonNegative(None)
+
+
+def getFinite[A](x: NonNegative[A]) -> Maybe[A] =
+    """getFinite :: NonNegative a -> Maybe a"""
+    nothing if x.finite is None else Just(x.finite)
+
+
+class _Amount(_Semiring):
+    """The labels that are a NonNegative."""
+    __slots__ = ()
+    _infinity: str
+
+    def __show__(self: T.Any) -> str = self._infinity if self.amount.finite is None else show(self.amount.finite)
+
+
+@derive_data_methods
+data Distance[A](amount: NonNegative[A]) from _Amount:
+    """
+    newtype Distance a -- of the shortest path, where zero is infinitely far
+    """
+    _infinity = "distance infinite"
+
+    def __lt__(self, other: tuple) -> bool = self.amount < other[0]
+
+    def __mappend__(self, other: T.Any) -> Distance[A] = min(self, other)
+
+    @staticmethod
+    def __mempty__() -> Distance[T.Any] = Distance(infinite)
+
+    def __times__(self, other: T.Any) -> Distance[A] = Distance(self.amount + other.amount)
+
+    @staticmethod
+    def __one__() -> Distance[T.Any] = distance(0)
+
+    def __star__(self) -> Distance[T.Any] = distance(0)
+
+
+def distance[A](x: NonNegative[A] | A) -> Distance[A] =
+    """distance :: NonNegative a -> Distance a"""
+    Distance(_nonnegative(x))
+
+
+def getDistance[A](x: Distance[A]) -> NonNegative[A] =
+    """getDistance :: Distance a -> NonNegative a"""
+    x.amount
+
+
+@derive_data_methods
+data Capacity[A](amount: NonNegative[A]) from _Amount:
+    """
+    newtype Capacity a -- of the widest path, whose capacity is that of its narrowest edge
+    """
+    _infinity = "capacity infinite"
+
+    def __lt__(self, other: tuple) -> bool = self.amount < other[0]
+
+    def __mappend__(self, other: T.Any) -> Capacity[A] = max(self, other)
+
+    @staticmethod
+    def __mempty__() -> Capacity[T.Any] = capacity(0)
+
+    def __times__(self, other: T.Any) -> Capacity[A] = min(self, other)
+
+    @staticmethod
+    def __one__() -> Capacity[T.Any] = Capacity(infinite)
+
+    def __star__(self) -> Capacity[T.Any] = Capacity(infinite)
+
+
+def capacity[A](x: NonNegative[A] | A) -> Capacity[A] =
+    """capacity :: NonNegative a -> Capacity a"""
+    Capacity(_nonnegative(x))
+
+
+def getCapacity[A](x: Capacity[A]) -> NonNegative[A] =
+    """getCapacity :: Capacity a -> NonNegative a"""
+    x.amount
+
+
+@derive_data_methods
+data Count[A](amount: NonNegative[A]) from _Amount:
+    """
+    newtype Count a -- of the paths
+    """
+    _infinity = "count infinite"
+
+    def __lt__(self, other: tuple) -> bool = self.amount < other[0]
+
+    def __mappend__(self, other: T.Any) -> Count[A] = Count(self.amount + other.amount)
+
+    @staticmethod
+    def __mempty__() -> Count[T.Any] = \count(0)
+
+    def __times__(self, other: T.Any) -> Count[A] = Count(self.amount * other.amount)
+
+    @staticmethod
+    def __one__() -> Count[T.Any] = \count(1)
+
+    def __star__(self) -> Count[T.Any] = Count(infinite) if self.amount.finite != 0 else \count(1)
+
+
+def \count[A](x: NonNegative[A] | A) -> Count[A] =
+    """count :: NonNegative a -> Count a"""
+    Count(_nonnegative(x))
+
+
+def getCount[A](x: Count[A]) -> NonNegative[A] =
+    """getCount :: Count a -> NonNegative a"""
+    x.amount
+
+
+@derive_data_methods
+data Minimum[A](found: Maybe[A]) from _Semiring:
+    """
+    newtype Minimum a -- the least of some values of a Monoid, which <.> puts together; zero is noMinimum
+    """
+    def __show__(self) -> str = "one" if self.found == nothing else show(self.found.x)  # type: ignore
+
+    def __lt__(self, other: tuple) -> bool:
+        if self.found `isinstance` Just:
+            return not other[0] `isinstance` Just or (
+                (self.found.x `asTypeOf` other[0].x) < (other[0].x `asTypeOf` self.found.x)  # type: ignore
+            )
+        return False
+
+    def __mappend__(self, other: T.Any) -> Minimum[A] = min(self, other)
+
+    @staticmethod
+    def __mempty__() -> Minimum[T.Any] = noMinimum
+
+    def __times__(self, other: T.Any) -> Minimum[A] =
+        minimum_(
+            mappend(self.found.x, other.found.x)
+        ) if self.found `isinstance` Just and other.found != nothing else noMinimum
+
+    def __one__(self) -> Minimum[T.Any] =
+        minimum_(mempty `asTypeOf` self.found.x if self.found `isinstance` Just else mempty)
+
+    def __star__(self) -> Minimum[T.Any] =
+        """Since mempty is the least value of a Monoid like list or str, this is one."""
+        self.__one__()
+
+
+#: noMinimum :: Minimum a
+noMinimum: Minimum[T.Any] = Minimum(nothing)
+
+
+def minimum_[A](x: A) -> Minimum[A] =
+    """pure, for a Minimum"""
+    Minimum(Just(x))
+
+
+def getMinimum[A](x: Minimum[A]) -> Maybe[A] =
+    """getMinimum :: Minimum a -> Maybe a"""
+    x.found
+
+
+data PowerSet[A](getPowerSet: T.FrozenSet[A]) from Newtype, _Semiring:
+    """
+    newtype PowerSet a = PowerSet {getPowerSet :: Set a}
+    -- all of some values of a Monoid, which <.> puts together in every way
+    """
+    def __mappend__(self, other: T.Any) -> PowerSet[A] = PowerSet(self.getPowerSet | other.getPowerSet)
+
+    @staticmethod
+    def __mempty__() -> PowerSet[T.Any] = PowerSet(fs{})
+
+    def __times__(self, other: T.Any) -> PowerSet[A] =
+        PowerSet(f{*(mappend(x, y) for x in self.getPowerSet for y in other.getPowerSet)})
+
+    def __one__(self) -> PowerSet[T.Any] = PowerSet(f{mempty `asTypeOf` next(iter(self.getPowerSet), mempty)})
+
+
+union Label[A]:
+    """
+    data Label a -- a free semiring with a star, which is a regular expression
+    """
+    data Zero()
+    data One()
+    data Symbol(x: A)
+    data Either_(first: Label[A], second: Label[A])
+    data Then(first: Label[A], second: Label[A])
+    data Star(x: Label[A])
+
+    with:
+        case def __showsPrec__:
+            type(self, d: int) -> (str -> str)
+            case(Zero(), _) = showString("0")
+            case(One(), _) = showString("1")
+            case(Symbol(x), _) = showString(show(x))
+            case(Either_(x, y), d) = showParen(d >= 6, s => showsPrec(6, x)(" | " + showsPrec(6, y)(s)))
+            case(Then(x, y), d) = showParen(d >= 7, s => showsPrec(7, x)(" ; " + showsPrec(7, y)(s)))
+            case(Star(x), d) = showParen(d >= 8, s => showsPrec(8, x)("*" + s))
+
+        def __repr__(self) -> str = show(self)
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Label[B]
+            case(Symbol(x), func) = Symbol(func(x))
+            case(Either_(x, y), func) = Either_(x.__fmap__(func), y.__fmap__(func))
+            case(Then(x, y), func) = Then(x.__fmap__(func), y.__fmap__(func))
+            case(Star(x), func) = Star(x.__fmap__(func))
+            case(x, _) = x  # type: ignore
+
+        case def __mappend__:
+            type(self, other: T.Any) -> T.Any
+            case(Zero(), y) = y
+            case(x, Zero()) = x
+            case(One(), One()) = One()
+            case(One(), Star(x)) = Star(x)
+            case(Star(x), One()) = Star(x)
+            case(x, y) = Either_(x, y)
+
+        @staticmethod
+        def __mempty__() -> T.Any = Zero()
+
+        def __plus__(self, other: T.Any) -> T.Any = self.__mappend__(other)
+
+        case def __times__:
+            type(self, other: T.Any) -> T.Any
+            case(One(), y) = y
+            case(x, One()) = x
+            case(Zero(), _) = Zero()
+            case(_, Zero()) = Zero()
+            case(x, y) = Then(x, y)
+
+        @staticmethod
+        def __zero__() -> T.Any = Zero()
+
+        @staticmethod
+        def __one__() -> T.Any = One()
+
+        case def __star__:
+            type(self) -> T.Any
+            case(Zero()) = One()
+            case(One()) = One()
+            case(Star(x)) = star(x)
+            case(x) = Star(x)
+
+
+#: type RegularExpression a = Label a
+type RegularExpression[A] = Label[A]
+
+
+def symbol[A](x: A) -> Label[A] =
+    """symbol :: a -> Label a"""
+    Symbol(x)
+
+
+def symbols[A](xs: A$[]) -> Label[A] =
+    """symbols :: Foldable t => t a -> Label a -- any one of these"""
+    reduce((below, x) => mappend(Symbol(x), below), reversed(list(xs)), Zero())  # type: ignore
+
+
+def isZero(x: Label[T.Any]) -> bool =
+    """isZero :: Label a -> Bool"""
+    x `isinstance` Zero
+
+
+data Optimum[O, A](getOptimum: O, getArgument: A) from _Semiring:
+    """
+    data Optimum o a = Optimum {getOptimum :: o, getArgument :: a}
+    -- an argument for which something is optimal, such as the shortest path
+    --  with its length; where two are equally good, their arguments are
+    --  combined
+    """
+    __record_syntax__ = True
+
+    def __mappend__(self, other: T.Any) -> Optimum[O, A]:
+        if self.getOptimum == other.getOptimum:
+            return self._replace(getArgument=mappend(self.getArgument, other.getArgument))
+        return self if mappend(self.getOptimum, other.getOptimum) == self.getOptimum else other
+
+    def __mempty__(self) -> Optimum[O, A] =
+        Optimum(mempty `asTypeOf` self.getOptimum, mempty `asTypeOf` self.getArgument)
+
+    def __times__(self, other: T.Any) -> Optimum[O, A] =
+        Optimum(times(self.getOptimum, other.getOptimum), times(self.getArgument, other.getArgument))
+
+    def __one__(self) -> Optimum[O, A] = Optimum(one `asTypeOf` self.getOptimum, one `asTypeOf` self.getArgument)
+
+    def __star__(self) -> Optimum[O, A]:
+        """Going around is no better than not, unless it doesn't make a difference to the optimum."""
+        nowhere = self.__one__()
+        if self.getOptimum != nowhere.getOptimum == mappend(nowhere.getOptimum, self.getOptimum):
+            return nowhere
+        return Optimum(star(self.getOptimum), star(self.getArgument))
+
+
+deriving("Ord")(Optimum)
+
+
+#: type Path a = [(a, a)]
+type Path[A] = T.List[(A; A)]
+
+#: type ShortestPath e a = Optimum (Distance e) (Minimum (Path a))
+type ShortestPath[E, A] = Optimum[Distance[E], Minimum[Path[A]]]
+
+#: type AllShortestPaths e a = Optimum (Distance e) (PowerSet (Path a)) -- where a path is a Seq, since a set's elements have to be hashable
+type AllShortestPaths[E, A] = Optimum[Distance[E], PowerSet[Seq[(A; A)]]]
+
+#: type CountShortestPaths e = Optimum (Distance e) (Count Integer)
+type CountShortestPaths[E] = Optimum[Distance[E], Count[int]]
+
+#: type WidestPath e a = Optimum (Capacity e) (Minimum (Path a))
+type WidestPath[E, A] = Optimum[Capacity[E], Minimum[Path[A]]]
+
+
+__all__ = [
+    "zero",
+    "NonNegative",
+    "finite",
+    "finiteWord",
+    "unsafeFinite",
+    "infinite",
+    "getFinite",
+    "Distance",
+    "distance",
+    "getDistance",
+    "Capacity",
+    "capacity",
+    "getCapacity",
+    "Count",
+    "count",
+    "getCount",
+    "Minimum",
+    "noMinimum",
+    "minimum_",
+    "getMinimum",
+    "PowerSet",
+    "Label",
+    "symbol",
+    "symbols",
+    "isZero",
+    "Optimum",
+    "RegularExpression",
+    "Path",
+    "ShortestPath",
+    "AllShortestPaths",
+    "CountShortestPaths",
+    "WidestPath",
+    "Zero",
+    "One",
+    "Symbol",
+    "Either_",
+    "Then",
+    "Star",
+    (<+>).__name__,
+    (<.>).__name__,
+    "plus",
+    "times",
+    "one",
+    "star",
+]

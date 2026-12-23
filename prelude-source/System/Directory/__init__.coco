@@ -174,7 +174,7 @@ def withCurrentDirectory[A](path: str, action: IO[A]) -> IO[A] =
 getHomeDirectory: IO[str] = IO(() => _os.path.expanduser("~"))
 
 #: getTemporaryDirectory :: IO FilePath
-getTemporaryDirectory: IO[str] = IO(_tempfile.gettempdir)
+getTemporaryDirectory: IO[str] = IO(() => _os.environ.get("TMPDIR") or _tempfile.gettempdir())
 
 
 def getAppUserDataDirectory(app: str) -> IO[str] =

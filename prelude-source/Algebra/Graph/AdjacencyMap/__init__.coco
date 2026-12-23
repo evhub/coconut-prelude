@@ -1,0 +1,389 @@
+"""
+Algebra.Graph.AdjacencyMap (from the algebraic-graphs package): graphs as
+maps from each vertex to the set of those that it has an edge to.
+
+    g = edges([(1, 2), (2, 3)]) + vertex(4)
+    postSet(1, g) == {2}
+    show(1 * (2 + vertex(3)))  # edges [(1,2),(1,3)]
+
+These can be compared, and are sorted by their numbers of vertices, then
+their vertices, and likewise their edges, so a graph is never greater than
+one that it's a part of. Vertices can be anything that can be put in order.
+A function that changes a graph gives one of the same type, for the types
+that are based on this one, like Algebra.Graph.Relation's.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe
+from prelude.Algebra.Graph.Internal import Algebraic, ordered, showGraph
+from prelude.Data.Tree import Node
+
+
+@ordered
+data AdjacencyMap[A](adjacencyMap: frozendict[A, T.FrozenSet[A]]) from Algebraic:
+    """
+    newtype AdjacencyMap a = AM {adjacencyMap :: Map a (Set a)}
+    """
+    def __overlay__(self, other: T.Any) -> T.Self = _like(self, _unions([self, other]))
+
+    def __connect__(self, other: T.Any) -> T.Self:
+        targets = vertexSet(other)
+        return _like(self, _unions([self, other, AdjacencyMap(frozendict.fromkeys(self.adjacencyMap, targets))]))
+
+    @staticmethod
+    def __vertex__[B](x: B) -> AdjacencyMap[B] = vertex(x)
+
+    @staticmethod
+    def __mempty__() -> AdjacencyMap[T.Any] = empty
+
+    def __toAdjacencyMap__(self) -> AdjacencyMap[A] = AdjacencyMap(self.adjacencyMap)
+
+    def __orderKey__(self) -> T.Any = (vertexCount(self), vertexList(self), edgeCount(self), edgeList(self))
+
+    def __showsPrec__(self, d: int) -> (str -> str) =
+        showGraph(d, ("vertex", "vertices", "edge", "edges"), (vertexList(self), edgeList(self), _in_edges(self)))
+
+
+def _like[G <: AdjacencyMap[T.Any]](g: G, sets: T.Mapping[T.Any, T.FrozenSet[T.Any]]) -> G =
+    """A graph of the same type as another one."""
+    makedata(type(g), frozendict(sets))
+
+
+def _unions(graphs: AdjacencyMap[T.Any]$[]) -> T.Mapping[T.Any, T.FrozenSet[T.Any]] =
+    _grouped(flatten(g.adjacencyMap.items() for g in graphs))
+
+
+def _grouped(sets: (T.Any; T.AbstractSet[T.Any])$[]) -> T.Mapping[T.Any, T.FrozenSet[T.Any]] =
+    """The union of all of the sets that are with each vertex."""
+    {x: fs{}.union(*found) for x, found in collectby(.[0], sets, .[1]).items()}
+
+
+def _in_edges(g: AdjacencyMap[T.Any]) -> T.Set[T.Any] =
+    s{*flatten(((x,) :: ys) for x, ys in g.adjacencyMap.items() if ys)}
+
+
+#: empty :: AdjacencyMap a
+empty: AdjacencyMap[T.Any] = AdjacencyMap(fd{})
+
+
+def vertex[A](x: A) -> AdjacencyMap[A] =
+    """vertex :: a -> AdjacencyMap a"""
+    AdjacencyMap(fd{x: fs{}})
+
+
+def edge[A](x: A, y: A) -> AdjacencyMap[A] =
+    """edge :: Ord a => a -> a -> AdjacencyMap a"""
+    edges([(x, y)])
+
+
+def overlay[G <: AdjacencyMap[T.Any]](x: G, y: G) -> G =
+    """overlay :: Ord a => AdjacencyMap a -> AdjacencyMap a -> AdjacencyMap a -- the vertices and edges of both"""
+    x.__overlay__(y)
+
+
+def connect[G <: AdjacencyMap[T.Any]](x: G, y: G) -> G =
+    """
+    connect :: Ord a => AdjacencyMap a -> AdjacencyMap a -> AdjacencyMap a
+    -- the overlay of both, with an edge from every vertex of x to every one of y
+    """
+    x.__connect__(y)
+
+
+def vertices[A](xs: A$[]) -> AdjacencyMap[A] =
+    """vertices :: Ord a => [a] -> AdjacencyMap a"""
+    AdjacencyMap(frozendict.fromkeys(xs, fs{}))
+
+
+def edges[A](xs: (A; A)$[]) -> AdjacencyMap[A] =
+    """edges :: Ord a => [(a, a)] -> AdjacencyMap a"""
+    fromAdjacencySets((x, frozenset(ys)) for x, ys in collectby(.[0], xs, .[1]).items())
+
+
+def overlays[A](graphs: AdjacencyMap[A]$[]) -> AdjacencyMap[A] =
+    """overlays :: Ord a => [AdjacencyMap a] -> AdjacencyMap a"""
+    AdjacencyMap(frozendict(_unions(graphs)))
+
+
+def connects[A](graphs: AdjacencyMap[A]$[]) -> AdjacencyMap[A] =
+    """connects :: Ord a => [AdjacencyMap a] -> AdjacencyMap a"""
+    reduce(connect, graphs, empty)
+
+
+def fromAdjacencySets[A](sets: (A; T.AbstractSet[A])$[]) -> AdjacencyMap[A]:
+    """fromAdjacencySets :: Ord a => [(a, Set a)] -> AdjacencyMap a"""
+    from_each = _grouped(sets)
+    return AdjacencyMap(frozendict.fromkeys(flatten(from_each.values()), fs{}) | from_each)
+
+
+def isSubgraphOf[A](x: AdjacencyMap[A], y: AdjacencyMap[A]) -> bool =
+    """isSubgraphOf :: Ord a => AdjacencyMap a -> AdjacencyMap a -> Bool"""
+    all(v in y.adjacencyMap and vs <= y.adjacencyMap[v] for v, vs in x.adjacencyMap.items())
+
+
+def isEmpty(g: AdjacencyMap[T.Any]) -> bool =
+    """isEmpty :: AdjacencyMap a -> Bool"""
+    not g.adjacencyMap
+
+
+def hasVertex(x: T.Any, g: AdjacencyMap[T.Any]) -> bool =
+    """hasVertex :: Ord a => a -> AdjacencyMap a -> Bool"""
+    x in g.adjacencyMap
+
+
+def hasEdge(x: T.Any, y: T.Any, g: AdjacencyMap[T.Any]) -> bool =
+    """hasEdge :: Ord a => a -> a -> AdjacencyMap a -> Bool"""
+    y in postSet(x, g)
+
+
+def vertexCount(g: AdjacencyMap[T.Any]) -> int =
+    """vertexCount :: AdjacencyMap a -> Int"""
+    len(g.adjacencyMap)
+
+
+def edgeCount(g: AdjacencyMap[T.Any]) -> int =
+    """edgeCount :: AdjacencyMap a -> Int"""
+    sum(map(len, g.adjacencyMap.values()))
+
+
+def vertexList[A](g: AdjacencyMap[A]) -> T.List[A] =
+    """vertexList :: AdjacencyMap a -> [a] -- in order"""
+    sorted(g.adjacencyMap)  # type: ignore
+
+
+def edgeList[A](g: AdjacencyMap[A]) -> T.List[(A; A)] =
+    """edgeList :: AdjacencyMap a -> [(a, a)] -- in order"""
+    [(x, y) for x in vertexList(g) for y in sorted(g.adjacencyMap[x])]  # type: ignore
+
+
+def adjacencyList[A](g: AdjacencyMap[A]) -> T.List[(A; T.List[A])] =
+    """adjacencyList :: AdjacencyMap a -> [(a, [a])]"""
+    [(x, sorted(g.adjacencyMap[x])) for x in vertexList(g)]  # type: ignore
+
+
+def vertexSet[A](g: AdjacencyMap[A]) -> T.FrozenSet[A] =
+    """vertexSet :: AdjacencyMap a -> Set a"""
+    frozenset(g.adjacencyMap)
+
+
+def edgeSet[A](g: AdjacencyMap[A]) -> T.FrozenSet[(A; A)] =
+    """edgeSet :: Eq a => AdjacencyMap a -> Set (a, a)"""
+    frozenset((x, y) for x, ys in g.adjacencyMap.items() for y in ys)
+
+
+def preSet[A](x: A, g: AdjacencyMap[A]) -> T.FrozenSet[A] =
+    """preSet :: Ord a => a -> AdjacencyMap a -> Set a -- the vertices with an edge to this one"""
+    frozenset(v for v, vs in g.adjacencyMap.items() if x in vs)
+
+
+def postSet[A](x: A, g: AdjacencyMap[A]) -> T.FrozenSet[A] =
+    """postSet :: Ord a => a -> AdjacencyMap a -> Set a -- the vertices that this one has an edge to"""
+    g.adjacencyMap.get(x, fs{})
+
+
+def \path[A](xs: A$[]) -> AdjacencyMap[A]:
+    """path :: Ord a => [a] -> AdjacencyMap a"""
+    items = list(xs)
+    return vertices(items) if len(items) < 2 else edges(zip(items, items[1:]))
+
+
+def circuit[A](xs: A$[]) -> AdjacencyMap[A]:
+    """circuit :: Ord a => [a] -> AdjacencyMap a"""
+    items = list(xs)
+    return path(items + items[:1])
+
+
+def clique[A](xs: A$[]) -> AdjacencyMap[A]:
+    """clique :: Ord a => [a] -> AdjacencyMap a -- with an edge from each vertex to all of those after it"""
+    items = list(xs)
+    after = (
+        scan((later, x) => later | f{x}, reversed(items), fs{})
+        |> list
+        |> reversed
+    )
+    return fromAdjacencySets(zip(items, after$[1:]))
+
+
+def biclique[A](xs: A$[], ys: A$[]) -> AdjacencyMap[A] =
+    """biclique :: Ord a => [a] -> [a] -> AdjacencyMap a -- with an edge from each of xs to each of ys"""
+    connect(vertices(xs), vertices(ys))
+
+
+def star[A](x: A, ys: A$[]) -> AdjacencyMap[A] =
+    """star :: Ord a => a -> [a] -> AdjacencyMap a -- with an edge from x to each of ys"""
+    stars([(x, ys)])
+
+
+def stars[A](xs: (A; A$[])$[]) -> AdjacencyMap[A] =
+    """stars :: Ord a => [(a, [a])] -> AdjacencyMap a -- the opposite of adjacencyList"""
+    fromAdjacencySets((x, frozenset(ys)) for x, ys in xs)
+
+
+def _tree_edges(trees: T.List[Node[T.Any]]) -> (T.Any; T.List[T.Any])$[] =
+    """Every node of these trees, with what's right below it, however deep they are."""
+    flatten(takewhile(bool, iterate(level => [t for above in level for t in above.subForest], trees))) |> map$(
+        t => (t.rootLabel, [below.rootLabel for below in t.subForest])
+    )
+
+
+def tree[A](t: Node[A]) -> AdjacencyMap[A] =
+    """tree :: Ord a => Tree a -> AdjacencyMap a"""
+    forest([t])
+
+
+def forest[A](trees: Node[A]$[]) -> AdjacencyMap[A] =
+    """forest :: Ord a => Forest a -> AdjacencyMap a"""
+    stars(_tree_edges(list(trees)))
+
+
+def removeVertex[G <: AdjacencyMap[T.Any]](x: T.Any, g: G) -> G =
+    """removeVertex :: Ord a => a -> AdjacencyMap a -> AdjacencyMap a"""
+    _like(g, {v: vs - f{x} for v, vs in g.adjacencyMap.items() if v != x})
+
+
+def removeEdge[G <: AdjacencyMap[T.Any]](x: T.Any, y: T.Any, g: G) -> G =
+    """removeEdge :: Ord a => a -> a -> AdjacencyMap a -> AdjacencyMap a"""
+    _like(g, g.adjacencyMap | {x: postSet(x, g) - f{y}}) if x in g.adjacencyMap else g
+
+
+def replaceVertex[G <: AdjacencyMap[T.Any]](x: T.Any, y: T.Any, g: G) -> G =
+    """replaceVertex :: Ord a => a -> a -> AdjacencyMap a -> AdjacencyMap a -- x by y"""
+    mergeVertices((.==x), y, g)
+
+
+def mergeVertices[G <: AdjacencyMap[T.Any]](pred: T.Any -> bool, y: T.Any, g: G) -> G =
+    """mergeVertices :: Ord a => (a -> Bool) -> a -> AdjacencyMap a -> AdjacencyMap a -- those that satisfy it into y"""
+    _mapped(x => y if pred(x) else x, g)
+
+
+def transpose[G <: AdjacencyMap[T.Any]](g: G) -> G =
+    """transpose :: Ord a => AdjacencyMap a -> AdjacencyMap a -- with every edge the other way"""
+    _like(g, frozendict.fromkeys(g.adjacencyMap, fs{}) | {
+        y: frozenset(xs)
+        for y, xs in collectby(.[1], ((x, y) for x, ys in g.adjacencyMap.items() for y in ys), .[0]).items()
+    })
+
+
+def _mapped[G <: AdjacencyMap[T.Any]](func: T.Any -> T.Any, g: G) -> G =
+    _like(g, _grouped((func(x), f{*map(func, ys)}) for x, ys in g.adjacencyMap.items()))
+
+
+def gmap[A, B](func: A -> B, g: AdjacencyMap[A]) -> AdjacencyMap[B] =
+    """gmap :: (Ord a, Ord b) => (a -> b) -> AdjacencyMap a -> AdjacencyMap b"""
+    _mapped(func, g)  # type: ignore
+
+
+def induce[G <: AdjacencyMap[T.Any]](pred: T.Any -> bool, g: G) -> G =
+    """induce :: (a -> Bool) -> AdjacencyMap a -> AdjacencyMap a -- only the vertices that satisfy it"""
+    _like(g, {x: f{*filter(pred, ys)} for x, ys in g.adjacencyMap.items() if pred(x)})
+
+
+def induceJust[A](g: AdjacencyMap[Maybe[A]]) -> AdjacencyMap[A] =
+    """induceJust :: Ord a => AdjacencyMap (Maybe a) -> AdjacencyMap a"""
+    gmap(.x, induce(isinstance$(?, Just), g))  # type: ignore
+
+
+def compose[G <: AdjacencyMap[T.Any]](x: G, y: G) -> G:
+    """
+    compose :: Ord a => AdjacencyMap a -> AdjacencyMap a -> AdjacencyMap a
+    -- an edge from u to w for each from u to v in x and from v to w in y
+    """
+    found = [(u, frozenset().union(*(postSet(v, y) for v in vs))) for u, vs in x.adjacencyMap.items()]
+    return _like(x, fromAdjacencySets((u, ws) for u, ws in found if ws).adjacencyMap)
+
+
+def box[A, B](x: AdjacencyMap[A], y: AdjacencyMap[B]) -> AdjacencyMap[(A; B)] =
+    """
+    box :: (Ord a, Ord b) => AdjacencyMap a -> AdjacencyMap b -> AdjacencyMap (a, b)
+    -- their Cartesian product, so a box of two paths is a grid
+    """
+    _like(x, {  # type: ignore
+        (a, b): f{*((a_, b) for a_ in as_)} | f{*((a, b_) for b_ in bs)}
+        for a, as_ in x.adjacencyMap.items() for b, bs in y.adjacencyMap.items()
+    })
+
+
+def closure[G <: AdjacencyMap[T.Any]](g: G) -> G =
+    """closure :: Ord a => AdjacencyMap a -> AdjacencyMap a -- both reflexive and transitive"""
+    reflexiveClosure(transitiveClosure(g))
+
+
+def reflexiveClosure[G <: AdjacencyMap[T.Any]](g: G) -> G =
+    """reflexiveClosure :: Ord a => AdjacencyMap a -> AdjacencyMap a -- with an edge from every vertex to itself"""
+    _like(g, {x: ys | f{x} for x, ys in g.adjacencyMap.items()})
+
+
+def symmetricClosure[G <: AdjacencyMap[T.Any]](g: G) -> G =
+    """symmetricClosure :: Ord a => AdjacencyMap a -> AdjacencyMap a -- with every edge in both directions"""
+    overlay(g, transpose(g))
+
+
+def _reached[A](g: AdjacencyMap[A], found: T.FrozenSet[A], new: T.FrozenSet[A]) -> T.FrozenSet[A]:
+    """Everything that there's a path to, going on from what's new."""
+    if not new:
+        return found
+    return _reached(g, found | new, frozenset().union(*(g.adjacencyMap[x] for x in new)) - found - new)
+
+
+def transitiveClosure[G <: AdjacencyMap[T.Any]](g: G) -> G =
+    """transitiveClosure :: Ord a => AdjacencyMap a -> AdjacencyMap a -- with an edge wherever there's a path"""
+    _like(g, {x: _reached(g, fs{}, ys) for x, ys in g.adjacencyMap.items()})
+
+
+def consistent(g: AdjacencyMap[T.Any]) -> bool =
+    """
+    consistent :: Ord a => AdjacencyMap a -> Bool
+    -- whether every vertex that has an edge to it is a vertex, as is always so
+    """
+    _in_edges(g) <= vertexSet(g)
+
+
+__all__ = [
+    "AdjacencyMap",
+    "empty",
+    "vertex",
+    "edge",
+    "overlay",
+    "connect",
+    "vertices",
+    "edges",
+    "overlays",
+    "connects",
+    "fromAdjacencySets",
+    "isSubgraphOf",
+    "isEmpty",
+    "hasVertex",
+    "hasEdge",
+    "vertexCount",
+    "edgeCount",
+    "vertexList",
+    "edgeList",
+    "adjacencyList",
+    "vertexSet",
+    "edgeSet",
+    "preSet",
+    "postSet",
+    "path",
+    "circuit",
+    "clique",
+    "biclique",
+    "star",
+    "stars",
+    "tree",
+    "forest",
+    "removeVertex",
+    "removeEdge",
+    "replaceVertex",
+    "mergeVertices",
+    "transpose",
+    "gmap",
+    "induce",
+    "induceJust",
+    "compose",
+    "box",
+    "closure",
+    "reflexiveClosure",
+    "symmetricClosure",
+    "transitiveClosure",
+    "consistent",
+]

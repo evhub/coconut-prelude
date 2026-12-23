@@ -706,6 +706,8 @@ case def _mappend:
     """mappend on two values of the same type (once placeholders are resolved)."""
     type(x: T.Any, y: T.Any) -> T.Any
     case(x, y if x `defines` "__mappend__") = method(x, "__mappend__")(y)
+    case(x `isinstance` Polymorphic, y) =
+        ByType("mappend", example => mappend(x `asTypeOf` example, y `asTypeOf` example))
     case(None, _) = None
     case(x `_is_plain_tuple`, y if len(x) == len(y)) = tuple(mappend(a, b) for a, b in zip(x, y))
     case(_ `_is_plain_tuple`, _):

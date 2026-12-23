@@ -1,0 +1,37 @@
+"""
+Formatting.Buildable: values that have a text for people to read, which is
+what formats use for a value of any type.
+
+It's what str gives for most types, but a list is written without spaces, and
+Nothing as nothing at all. Give a type of your own a __build__(self) -> str
+method (or, for somebody else's type, declare one with @instance).
+"""
+
+import datetime as _datetime
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+from prelude.base.types import Just, Nothing
+
+
+case def build:
+    """
+    build :: Buildable a => a -> Builder
+    """
+    type(x: T.Any) -> str
+    case(x `isinstance` str) = x
+    case(x if x `defines` "__build__") = method(x, "__build__")()
+    case(Nothing()) = ""
+    case(Just(x)) = build(x)
+    case(x `isinstance` _Fraction) = f"{x.numerator}/{x.denominator}"
+    case(x `isinstance` _datetime.date if not x `isinstance` _datetime.datetime) = x.isoformat()
+    case(x `isinstance` list) = "[" + ",".join(map(build, x)) + "]"
+    case(x `isinstance` (int, float)) = show(x)
+    case(x) = show(x) if x `defines` "__show__" else str(x)
+
+
+__all__ = [
+    "build",
+]

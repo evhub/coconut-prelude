@@ -1,0 +1,217 @@
+"""
+Tests of Path.IO, most of which are the path-io package's own.
+"""
+
+import os
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, nothing, operator >>>=
+from prelude.Path import Abs, Dir, Path, SomeAbs, SomeRel, absdir, dirname, filename, parent, reldir, relfile
+from prelude.Path import operator </>
+from prelude.Path.IO import (
+    WalkExclude, WalkFinish, copyDirRecur, copyDirRecur_, copyFile, createDirLink, createTempDir, doesDirExist,
+    doesFileExist, ensureDir, findFile, findFiles, forgivingAbsence, getCurrentDir, getFileSize, getHomeDir,
+    getPermissions, getSymlinkTarget, getTempDir, getXdgDir, ignoringAbsence, isSymlink, listDir, listDirRecur,
+    listDirRecurRel, listDirRel, makeAbsolute, makeRelative, openTempFile, removeDirLink, removeDirRecur, removeFile,
+    renameDir, resolveDir, resolveFile, setCurrentDir, setPermissions, walkDir, walkDirAccum, walkDirRel,
+    withCurrentDir, withSystemTempDir, withTempFile,
+)
+from prelude.System.Directory import XdgCache, XdgConfig, XdgData, setOwnerWritable, writable
+from prelude.System.IO import hClose, hPutStr
+from prelude.base.classes import asTypeOf, pure
+from prelude.base.do_notation import do
+from prelude.base.io import unsafePerformIO
+
+
+run = unsafePerformIO
+
+type _Found = (T.List[Path[T.Any, T.Any]]; T.List[Path[T.Any, T.Any]])
+
+
+def _dirs(*names) = [reldir(name) for name in names]
+
+
+def _files(*names) = [relfile(name) for name in names]
+
+
+def _relative(root: Path[Abs, Dir], found: _Found) -> _Found =
+    tuple(sorted(run(makeRelative(root, path)) for path in paths) for paths in found)  # type: ignore
+
+
+def _sorted(found: _Found) -> _Found = tuple(map(sorted, found))  # type: ignore
+
+
+@pytest.fixture
+def root(tmp_path) = absdir(os.path.realpath(tmp_path))
+
+
+@pytest.fixture
+def populated(root):
+    pdir = root </> reldir("pdir")
+    run(ensureDir(pdir </> reldir("b/c")))
+    run(ensureDir(pdir </> reldir("readonly-dir")))
+    os.symlink("b", pdir </> relfile("a"))
+    consume(map(name => open(pdir </> relfile(name), "w").close(), _all_files))
+    return pdir
+
+
+@pytest.fixture
+def cyclic(root):
+    pdir = root </> reldir("pdir")
+    consume(map(name => run(ensureDir(pdir </> reldir(name))), ["a", "c", "e/f"]))
+    os.symlink("../c", pdir </> relfile("a/b"))
+    os.symlink("../a", pdir </> relfile("c/d"))
+    os.symlink("../../e", pdir </> relfile("e/f/g"))
+    return pdir
+
+
+_all_files = ["b/c/three.txt", "b/two.txt", "one.txt", "readonly-dir/two.txt"]
+_structure = (_dirs("a", "b", "b/c", "readonly-dir"), _files(*_all_files))
+_top = (_dirs("a", "b", "readonly-dir"), _files("one.txt"))
+
+
+def test_listing(populated):
+    assert _relative(populated, run(listDir(populated))) == _top == _sorted(run(listDirRel(populated)))
+    assert _relative(populated, run(listDirRecur(populated))) == _structure
+    assert _sorted(run(listDirRecurRel(populated))) == _structure
+
+
+def test_walking_with_predicates(populated):
+    writer = (_, dirs, files) => pure((
+        [d for d in dirs if dirname(d) != reldir("c")], [f for f in files if filename(f) != relfile("two.txt")]
+    ))
+    assert _relative(populated, run(walkDirAccum(nothing, writer, populated))) == (
+        _top[0], _files("a/c/three.txt", "b/c/three.txt", "one.txt")
+    )
+
+
+def test_walk_finishes(populated):
+    handler = (path, _, _files) => IO(() => WalkFinish() if dirname(path) == reldir("c") else WalkExclude([]))
+    dirs, _ = run(walkDirAccum(Just(handler), (_, dirs, files) => pure((dirs, files)), populated))
+    assert reldir("c") in map(dirname, dirs)
+
+
+def test_walk_excludes(populated):
+    visited: T.List[T.Any] = []
+    handler = (path, dirs, _) => IO(() => visited.append(path) or WalkExclude(
+        [d for d in dirs if dirname(d) != reldir("readonly-dir")]
+    ))
+    run(walkDir(handler, populated))
+    assert visited == [populated, populated </> reldir("readonly-dir")]
+
+
+def test_walk_relative(root):
+    seen: T.List[T.Any] = []
+    run(walkDirRel((path, dirs, files) => IO(() => seen.append((path, dirs, files)) or WalkFinish()), root))
+    assert seen == [(reldir("."), [], [])]
+
+
+def test_cycles(cyclic):
+    found = run(walkDirAccum(nothing, (_, dirs, files) => pure((dirs, files)), cyclic))
+    assert _relative(cyclic, found) == (
+        _dirs("a", "a/b", "a/b/d", "c", "c/d", "c/d/b", "e", "e/f", "e/f/g"), []
+    )
+
+
+@pytest.mark.parametrize("copy, stays_writable", [(copyDirRecur, False), (copyDirRecur_, True)])
+def test_copying(populated, copy, stays_writable):
+    dest = parent(populated) </> reldir("copied-dir")
+    permissions = run(getPermissions(populated)) |> setOwnerWritable$(False)
+    run(setPermissions(populated, permissions))
+    run(copy(populated, dest))
+    assert _relative(dest, run(listDirRecur(dest))) == _structure
+    assert os.readlink(dest </> relfile("a")) == "b"
+    copied = os.stat(dest).st_mode & 0o200
+    assert bool(copied) is stays_writable
+    run(setPermissions(populated, setOwnerWritable(True, permissions)))
+    run(setPermissions(dest, setOwnerWritable(True, permissions)))
+    # (a root user can write to it either way, so this is only whether the two agree)
+    assert writable(run(getPermissions(dest)))
+
+
+def test_find_file(populated):
+    file = relfile("one.txt")
+    # (it's lazy)
+    dirs = [populated] :: (raise_(ValueError()) for _ in range(1))
+    assert run(findFile(dirs, file)) == Just(populated </> file)
+    two = relfile("two.txt")
+    assert run(findFiles([populated, populated </> reldir("b"), populated </> reldir("readonly-dir")], two)) == [
+        populated </> reldir("b") </> two, populated </> reldir("readonly-dir") </> two
+    ]
+    assert run(findFile([populated], two)) `asTypeOf` nothing == nothing
+
+
+def raise_(err):
+    raise err
+
+
+def test_links(populated):
+    target, link = populated </> reldir("b"), populated </> reldir("link-b")
+    run(createDirLink(target, link))
+    assert run(isSymlink(link)) and not run(isSymlink(target))
+    assert absdir(run(getSymlinkTarget(link))) == target
+    run(removeDirLink(link))
+    assert not run(doesDirExist(link)) and run(doesDirExist(target))
+
+
+def test_current_dir(root):
+    before = run(getCurrentDir)
+    assert before != root
+    run(setCurrentDir(root))
+    now = run(getCurrentDir)
+    run(setCurrentDir(before))
+    assert now == root
+    assert run(withCurrentDir(root, getCurrentDir)) == root
+    assert run(getCurrentDir) == before
+
+
+def test_places(root, monkeypatch):
+    consume(map(name => monkeypatch.setenv(name, str(root)), [
+        "HOME", "TMPDIR", "XDG_DATA_HOME", "XDG_CONFIG_HOME", "XDG_CACHE_HOME"
+    ]))
+    assert run(getHomeDir) == run(getTempDir) == root
+    kinds = [XdgData(), XdgConfig(), XdgCache()]
+    assert [run(getXdgDir(kind)) for kind in kinds] == [root] * 3
+    assert [run(getXdgDir(kind, Just(reldir("test")))) for kind in kinds] == [root </> reldir("test")] * 3
+
+
+def test_resolving(root, populated):
+    assert run(resolveFile(root, "pdir/../x.txt")) == root </> relfile("x.txt")
+    assert run(resolveDir(root, "./pdir/b/..")) == populated
+    here = run(getCurrentDir)
+    assert run(makeAbsolute(relfile("a/b"))) == here </> relfile("a/b") == run(makeAbsolute(SomeRel(relfile("a/b"))))
+    assert run(makeAbsolute(SomeAbs(root))) == root
+
+
+def test_absence(root):
+    missing = root </> relfile("missing")
+    assert run(forgivingAbsence(getFileSize(missing))) `asTypeOf` nothing == nothing
+    assert run(ignoringAbsence(removeFile(missing))) == ()
+    open(missing, "w").close()
+    assert run(forgivingAbsence(getFileSize(missing))) == Just(0)
+
+
+def test_temporary(root):
+    @do
+    async def writing(path: Path[Abs, T.Any], handle: T.Any) -> IO[(Path[Abs, T.Any]; int)]:
+        await hPutStr(handle, "hello")
+        await hClose(handle)
+        return getFileSize(path) >>>= (size => pure((path, size)))
+
+    path, size = run(withTempFile(root, "x.txt", writing))
+    assert size == 5 and parent(path) == root and not run(doesFileExist(path))
+    assert filename(path).path.startswith("x") and filename(path).path.endswith(".txt")
+    assert run(withSystemTempDir("dir", d => doesDirExist(d) >>>= (e => pure((e, d))))) |*> (
+        (existed, d) => existed and not run(doesDirExist(d))
+    )
+    opened, handle = run(openTempFile(root, "y"))
+    run(hClose(handle))
+    made = run(createTempDir(root, "z"))
+    assert run(doesFileExist(opened)) and run(doesDirExist(made))
+    run(copyFile(opened, made </> relfile("copy")))
+    run(renameDir(made, root </> reldir("renamed")))
+    assert run(doesFileExist(root </> relfile("renamed/copy")))
+    run(removeDirRecur(root </> reldir("renamed")))
+    assert not run(doesDirExist(root </> reldir("renamed")))

@@ -1,0 +1,184 @@
+"""
+Formatting.Internal: what a Format is, putting them together, and running
+them.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.base.io import stdout as _stdout
+from prelude.base.types import error
+from prelude.System.IO import hPutStr, hPutStrLn
+
+
+#: int, for the modules that have a format of that name
+type _Int = int
+
+
+data Format(arity: int, runFormat: (...) -> str):
+    """
+    newtype Format r a = Format {runFormat :: (Builder -> r) -> a}
+    -- how to write arity arguments, which runFormat takes all at once.
+    --  Formats are put together with %, or with +, which can also have a str
+    --  at its left (since "..." % x already means something in Python).
+    --  (<>) is of formats that are all given the same arguments
+    """
+
+    def __mod__(self, other: Format | str) -> Format = _along("", self, _format(other))
+
+    def __add__(self, other: Format | str) -> Format = self % other  # type: ignore[override]
+
+    def __radd__(self, other: Format | str) -> Format = _format(other) % self
+
+    def __mappend__(self, other: Format) -> Format =
+        Format(max(self.arity, other.arity), (*xs) => self.runFormat(*xs) + other.runFormat(*xs))
+
+    @staticmethod
+    def __mempty__() -> Format = Format(0, (*xs) => "")
+
+    def __repr__(self) -> str = f"<Format of {self.arity} argument{'' if self.arity == 1 else 's'}>"
+
+
+#: a format, or text that's always the same
+type AsFormat = Format | str
+
+
+case def _format:
+    """The format that a value is."""
+    type(fmt: AsFormat) -> Format
+    case(fmt `isinstance` Format) = fmt
+    case(fmt) = now(fmt)
+
+
+def _along(between: str, first: Format, second: Format) -> Format =
+    Format(first.arity + second.arity, (*xs) => (
+        first.runFormat(*xs[: first.arity]) + between + second.runFormat(*xs[first.arity :])
+    ))
+
+
+def now(text: str) -> Format =
+    """
+    now :: Builder -> Format r r
+    -- text that's always the same
+    """
+    Format(0, () => text)
+
+
+def later(func: T.Any -> str) -> Format =
+    """
+    later :: (a -> Builder) -> Format r (a -> r)
+    -- a format for one argument
+    """
+    Format(1, func)
+
+
+def mapf(func: T.Any -> T.Any, fmt: Format) -> Format =
+    """
+    mapf :: (a -> b) -> Format r (b -> t) -> Format r (a -> t)
+    -- what's done to the first argument before it's written
+    """
+    fmt._replace(runFormat=(x, *rest) => fmt.runFormat(func(x), *rest))
+
+
+operator %+
+operator <%+>
+operator %.
+
+
+def (%+)(first: AsFormat, second: AsFormat) -> Format =
+    """
+    (%+) :: Format r a -> Format r' r -> Format r' a
+    -- with a space between them
+    """
+    _along(" ", _format(first), _format(second))
+
+
+def (<%+>)(first: Format, second: Format) -> Format =
+    """
+    (<%+>) :: Format r (a -> r) -> Format r (a -> r) -> Format r (a -> r)
+    -- the same argument twice, with a space between them
+    """
+    Format(max(first.arity, second.arity), (*xs) => first.runFormat(*xs) + " " + second.runFormat(*xs))
+
+
+def (%.)(outer: Format, inner: Format) -> Format =
+    """
+    (%.) :: Format r (Builder -> r') -> Format r' a -> Format r a
+    -- writes with the first what the second wrote
+    """
+    inner._replace(runFormat=(*xs) => outer.runFormat(inner.runFormat(*xs)))
+
+
+def \format(fmt: AsFormat, *args: T.Any) -> str:
+    """
+    format :: Format Text a -> a
+    -- the text of a format and all of its arguments (to give only some of
+    --  them, or none, use Coconut's format$(fmt, ...))
+    """
+    made = _format(fmt)
+    if len(args) != made.arity:
+        error(f"format: given {len(args)} of the format's {made.arity} arguments")
+    return made.runFormat(*args)
+
+
+#: sformat :: Format Strict.Text a -> a
+sformat = format
+
+#: bprint :: Format Builder a -> a
+bprint = format
+
+#: bformat :: Format Builder a -> a
+bformat = format
+
+#: formatToString :: Format String a -> a
+formatToString = format
+
+
+def formatted(func: str -> T.Any, fmt: AsFormat, *args: T.Any) -> T.Any =
+    """
+    formatted :: FromBuilder t => (t -> o) -> Format o a -> a
+    -- gives the text to a function
+    """
+    func(format(fmt, *args))
+
+
+def fprint(fmt: AsFormat, *args: T.Any) -> T.Any =
+    """fprint :: MonadIO m => Format (m ()) a -> a"""
+    hprint(_stdout, fmt, *args)
+
+
+def fprintLn(fmt: AsFormat, *args: T.Any) -> T.Any =
+    """fprintLn :: MonadIO m => Format (m ()) a -> a"""
+    hprintLn(_stdout, fmt, *args)
+
+
+def hprint(handle: T.Any, fmt: AsFormat, *args: T.Any) -> T.Any =
+    """hprint :: MonadIO m => Handle -> Format (m ()) a -> a"""
+    liftIO(hPutStr(handle, format(fmt, *args)))
+
+
+def hprintLn(handle: T.Any, fmt: AsFormat, *args: T.Any) -> T.Any =
+    """hprintLn :: MonadIO m => Handle -> Format (m ()) a -> a"""
+    liftIO(hPutStrLn(handle, format(fmt, *args)))
+
+
+__all__ = [
+    "Format",
+    "now",
+    "later",
+    "mapf",
+    "format",
+    "sformat",
+    "bprint",
+    "bformat",
+    "formatToString",
+    "formatted",
+    "fprint",
+    "fprintLn",
+    "hprint",
+    "hprintLn",
+    "AsFormat",
+    (%+).__name__,
+    (<%+>).__name__,
+    (%.).__name__,
+]

@@ -1,0 +1,65 @@
+"""
+Turtle.Line (from the turtle package): lines of text, which are strs without
+a newline in them.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+
+
+#: newtype Line, whose Haskell version can't have a newline in it; this is only a name for a str that doesn't
+type Line = str
+
+
+class NewlineForbidden(Exception):
+    """data NewlineForbidden = NewlineForbidden -- for what should have been one line"""
+
+    def __init__(self) -> None:
+        super().__init__("NewlineForbidden")
+
+    def __repr__(self) -> str = "NewlineForbidden()"
+
+
+def lineToText(line: Line) -> str =
+    """lineToText :: Line -> Text"""
+    line
+
+
+def textToLines(text: str) -> T.List[Line] =
+    """textToLines :: Text -> NonEmpty Line -- always at least one, as an empty text is an empty line"""
+    text.split("\n")
+
+
+def linesToText(lines: Line$[]) -> str =
+    """linesToText :: [Line] -> Text -- with a newline after each of them"""
+    "".join(line + "\n" for line in lines)
+
+
+def textToLine(text: str) -> Maybe[Line] =
+    """textToLine :: Text -> Maybe Line"""
+    nothing if "\n" in text else Just(text)
+
+
+def unsafeTextToLine(text: str) -> Line =
+    """unsafeTextToLine :: Text -> Line"""
+    text
+
+
+def line(text: str) -> Line:
+    """What a string literal for a Line does in Haskell: raises NewlineForbidden if it isn't one."""
+    if "\n" in text:
+        raise NewlineForbidden()
+    return text
+
+
+__all__ = [
+    "NewlineForbidden",
+    "lineToText",
+    "textToLines",
+    "linesToText",
+    "textToLine",
+    "unsafeTextToLine",
+    "line",
+    "Line",
+]

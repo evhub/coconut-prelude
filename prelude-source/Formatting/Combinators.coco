@@ -1,0 +1,479 @@
+"""
+Formatting.Combinators: formats made from other formats.
+
+    format(took(3, commaSpaceSep(ords)), count(1)) == "1st, 2nd, 3rd"
+    format(uppercased(text % "!"), "stop") == "STOP!"
+"""
+
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.num import ceiling, floor, truncate
+from prelude.base.types import Either, Left, Maybe, Nothing, Right, Just
+from prelude.Control.Lens import view
+from prelude.Formatting.Formatters import \bin, \hex, \oct, builder, fconst
+from prelude.Formatting.Internal import AsFormat, Format, \format, later, mapf, now
+from prelude.Formatting.Internal import operator %.
+import prelude.Data.Text as Text
+
+
+_to_list = list
+
+
+# Values that might not be there:
+
+
+def maybed(default: str, fmt: Format) -> Format =
+    """
+    maybed :: Builder -> Format Builder (a -> Builder) -> Format r (Maybe a -> r)
+    """
+
+    case def written:
+        type(x: Maybe[T.Any]) -> str
+        case(Nothing()) = default
+        case(Just(x)) = format(fmt, x)
+
+    later(written)
+
+
+def optioned(fmt: Format) -> Format =
+    """
+    optioned :: Format Builder (a -> Builder) -> Format r (Maybe a -> r)
+    -- with nothing for Nothing
+    """
+    maybed("", fmt)
+
+
+def eithered(left: Format, right: Format) -> Format =
+    """
+    eithered :: Format Builder (a -> Builder) -> Format Builder (b -> Builder) -> Format r (Either a b -> r)
+    """
+
+    case def written:
+        type(x: Either[T.Any, T.Any]) -> str
+        case(Left(x)) = format(left, x)
+        case(Right(x)) = format(right, x)
+
+    later(written)
+
+
+def lefted(fmt: Format) -> Format =
+    """lefted :: Format Builder (a -> Builder) -> Format r (Either a x -> r)"""
+    eithered(fmt, fconst(""))
+
+
+def righted(fmt: Format) -> Format =
+    """righted :: Format Builder (a -> Builder) -> Format r (Either x a -> r)"""
+    eithered(fconst(""), fmt)
+
+
+# Structures of values:
+
+
+def _elements(xs: T.Any) -> T.Any$[] =
+    """The elements of a Foldable (including iterators, which might not end)."""
+    xs if xs `isinstance` T.Iterator else toList(xs)
+
+
+def concatenated(fmt: Format) -> Format =
+    """concatenated :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)"""
+    joinedWith("".join, fmt)
+
+
+def joinedWith(joiner: T.List[str] -> str, fmt: Format) -> Format =
+    """
+    joinedWith :: Foldable t => ([Text] -> Text) -> Format Builder (a -> Builder) -> Format r (t a -> r)
+    """
+    later(_elements ..> map$(format$(fmt)) ..> _to_list ..> joiner)
+
+
+def intercalated(separator: str, fmt: Format) -> Format =
+    """intercalated :: Foldable t => Text -> Format Builder (a -> Builder) -> Format r (t a -> r)"""
+    joinedWith(separator.join, fmt)
+
+
+def unworded(fmt: Format) -> Format =
+    """unworded :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)"""
+    joinedWith(Text.unwords, fmt)
+
+
+def unlined(fmt: Format) -> Format =
+    """
+    unlined :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)
+    -- with a newline after each one
+    """
+    joinedWith(Text.unlines, fmt)
+
+
+def spaced(fmt: Format) -> Format =
+    """spaced :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)"""
+    intercalated(" ", fmt)
+
+
+def commaSep(fmt: Format) -> Format =
+    """commaSep :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)"""
+    intercalated(",", fmt)
+
+
+def commaSpaceSep(fmt: Format) -> Format =
+    """commaSpaceSep :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)"""
+    intercalated(", ", fmt)
+
+
+def took(n: int, fmt: Format) -> Format =
+    """
+    took :: Int -> Format r ([a] -> r) -> Format r ([a] -> r)
+    -- only the first ones
+    """
+    mapf(.$[:n], fmt)
+
+
+def dropped(n: int, fmt: Format) -> Format =
+    """
+    dropped :: Int -> Format r ([a] -> r) -> Format r ([a] -> r)
+    -- all but the first ones
+    """
+    mapf(.$[n:], fmt)
+
+
+# Splitting what a format wrote, and writing the pieces:
+
+
+#: something that makes a format of a list from a format of its elements, such
+#: as commaSep
+type ListFormat = Format -> Format
+
+
+def splatWith(splitter: str -> T.List[str], among: ListFormat, fmt: Format) -> Format =
+    """
+    splatWith :: (Text -> [Text]) -> (Format r' (Builder -> r') -> Format Builder ([Builder] -> Builder)) ->
+        Format r a -> Format r a
+    """
+    mapf(splitter, among(builder)) %. fmt
+
+
+def splat(p: str -> bool, among: ListFormat, fmt: Format) -> Format =
+    """
+    splat :: (Char -> Bool) -> (Format r' (Builder -> r') -> Format Builder ([Builder] -> Builder)) ->
+        Format r a -> Format r a
+    -- at the characters that satisfy the predicate
+    """
+    splatWith(Text.split$(p), among, fmt)
+
+
+def splatOn(separator: str, among: ListFormat, fmt: Format) -> Format =
+    """
+    splatOn :: Text -> (Format r' (Builder -> r') -> Format Builder ([Builder] -> Builder)) ->
+        Format r a -> Format r a
+    """
+    splatWith(Text.splitOn$(separator), among, fmt)
+
+
+def worded(among: ListFormat, fmt: Format) -> Format =
+    """
+    worded :: (Format r' (Builder -> r') -> Format Builder ([Builder] -> Builder)) -> Format r a -> Format r a
+    """
+    splatWith(Text.words, among, fmt)
+
+
+def lined(among: ListFormat, fmt: Format) -> Format =
+    """
+    lined :: (Format r' (Builder -> r') -> Format Builder ([Builder] -> Builder)) -> Format r a -> Format r a
+    """
+    splatWith(Text.lines, among, fmt)
+
+
+# Changing what a format wrote:
+
+
+def alteredWith(func: str -> str, fmt: Format) -> Format =
+    """alteredWith :: (Text -> Text) -> Format r a -> Format r a"""
+    later(func) %. fmt
+
+
+def charsKeptIf(p: str -> bool, fmt: Format) -> Format =
+    """charsKeptIf :: (Char -> Bool) -> Format r a -> Format r a"""
+    alteredWith(filter$(p) ..> "".join, fmt)
+
+
+def charsRemovedIf(p: str -> bool, fmt: Format) -> Format =
+    """charsRemovedIf :: (Char -> Bool) -> Format r a -> Format r a"""
+    charsKeptIf(p ..> (not), fmt)
+
+
+def replaced(needle: str, replacement: str, fmt: Format) -> Format =
+    """replaced :: Text -> Text -> Format r a -> Format r a"""
+    alteredWith(.replace(needle, replacement), fmt)
+
+
+def uppercased(fmt: Format) -> Format =
+    """uppercased :: Format r a -> Format r a"""
+    alteredWith(.upper(), fmt)
+
+
+def lowercased(fmt: Format) -> Format =
+    """lowercased :: Format r a -> Format r a"""
+    alteredWith(.lower(), fmt)
+
+
+def titlecased(fmt: Format) -> Format =
+    """titlecased :: Format r a -> Format r a"""
+    alteredWith(Text.toTitle, fmt)
+
+
+def ltruncated(n: int, fmt: Format) -> Format =
+    """
+    ltruncated :: Int64 -> Format r a -> Format r a
+    -- keeps the left of what's too long, with ... at the end
+    """
+    ctruncated(n - 3, 0, fmt)
+
+
+def rtruncated(n: int, fmt: Format) -> Format =
+    """
+    rtruncated :: Int64 -> Format r a -> Format r a
+    -- keeps the right of what's too long, with ... at the start
+    """
+    ctruncated(0, n - 3, fmt)
+
+
+def ctruncated(start: int, end: int, fmt: Format) -> Format =
+    """
+    ctruncated :: Int64 -> Int64 -> Format r a -> Format r a
+    -- keeps that many characters at the start and at the end, with ... between
+    """
+    alteredWith(shorten, fmt) where:
+        def shorten(t: str) -> str =
+            t if len(t) <= start + end + 3 else Text.take(start, t) + "..." + Text.takeEnd(end, t)
+
+
+def lpadded(width: int, pad: str, fmt: Format) -> Format =
+    """
+    lpadded :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)
+    -- padded at its left
+    """
+    alteredWith(Text.justifyRight$(width, pad), fmt)
+
+
+def rpadded(width: int, pad: str, fmt: Format) -> Format =
+    """
+    rpadded :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)
+    -- padded at its right
+    """
+    alteredWith(Text.justifyLeft$(width, pad), fmt)
+
+
+def cpadded(width: int, pad: str, fmt: Format) -> Format =
+    """cpadded :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)"""
+    alteredWith(Text.center$(width, pad), fmt)
+
+
+def lfixed(width: int, pad: str, fmt: Format) -> Format =
+    """
+    lfixed :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)
+    -- always the same width, at its left
+    """
+    ltruncated(width, rpadded(width, pad, fmt))
+
+
+def rfixed(width: int, pad: str, fmt: Format) -> Format =
+    """rfixed :: Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)"""
+    rtruncated(width, lpadded(width, pad, fmt))
+
+
+def cfixed(start: int, end: int, pad: str, fmt: Format) -> Format =
+    """cfixed :: Int64 -> Int64 -> Char -> Format r (a -> r) -> Format r (a -> r)"""
+    ctruncated(start, end, cpadded(start + end + 3, pad, fmt))
+
+
+# Around what a format writes:
+
+
+def prefixed(before: str, fmt: AsFormat) -> Format =
+    """prefixed :: Builder -> Format r a -> Format r a"""
+    now(before) % fmt
+
+
+def suffixed(after: str, fmt: AsFormat) -> Format =
+    """suffixed :: Builder -> Format r a -> Format r a"""
+    enclosed("", after, fmt)
+
+
+def surrounded(around: str, fmt: AsFormat) -> Format =
+    """surrounded :: Builder -> Format r a -> Format r a"""
+    enclosed(around, around, fmt)
+
+
+def enclosed(before: str, after: str, fmt: AsFormat) -> Format =
+    """enclosed :: Builder -> Builder -> Format r a -> Format r a"""
+    now(before) % fmt % after
+
+
+#: squoted :: Format r a -> Format r a
+squoted = surrounded$("'")
+
+#: dquoted :: Format r a -> Format r a
+dquoted = surrounded$('"')
+
+#: parenthesised :: Format r a -> Format r a
+parenthesised = enclosed$("(", ")")
+
+#: squared :: Format r a -> Format r a
+squared = enclosed$("[", "]")
+
+#: braced :: Format r a -> Format r a
+braced = enclosed$("{", "}")
+
+#: angled :: Format r a -> Format r a
+angled = enclosed$("<", ">")
+
+#: backticked :: Format r a -> Format r a
+backticked = surrounded$("`")
+
+
+def indented(n: int, fmt: AsFormat) -> Format =
+    """indented :: Int -> Format r a -> Format r a"""
+    prefixed(" " * n, fmt)
+
+
+def indentedLines(n: int, fmt: Format) -> Format =
+    """indentedLines :: Foldable t => Int -> Format Builder (a -> Builder) -> Format r (t a -> r)"""
+    unlined(indented(n, fmt))
+
+
+def reindented(n: int, fmt: Format) -> Format =
+    """
+    reindented :: Int -> Format r a -> Format r a
+    -- every line that a format writes
+    """
+    lined(indentedLines$(n), fmt)
+
+
+# Changing the argument:
+
+
+#: roundedTo :: (Integral i, RealFrac d, Functor f) => f (i -> r) -> f (d -> r)
+roundedTo = mapf$(round)
+
+#: truncatedTo :: (Integral i, RealFrac d, Functor f) => f (i -> r) -> f (d -> r)
+truncatedTo = mapf$(truncate)
+
+#: ceilingedTo :: (Integral i, RealFrac d, Functor f) => f (i -> r) -> f (d -> r)
+ceilingedTo = mapf$(ceiling)
+
+#: flooredTo :: (Integral i, RealFrac d, Functor f) => f (i -> r) -> f (d -> r)
+flooredTo = mapf$(floor)
+
+
+def viewed(optic: T.Any, fmt: Format) -> Format =
+    """
+    viewed :: ((a -> Const a b) -> s -> Const a t) -> Format r (a -> r) -> Format r (s -> r)
+    -- what a lens finds in the argument
+    """
+    mapf(view$(optic), fmt)
+
+
+#: accessed :: (s -> a) -> Format r (a -> r) -> Format r (s -> r)
+#: -- what a function makes of the argument, such as one of its fields:
+#: --  accessed(.name, text)
+accessed = mapf
+
+
+def binPrefix(n: int) -> Format =
+    """binPrefix :: Integral a => Int64 -> Format r (a -> r)"""
+    prefixed("0b", lpadded(n, "0", bin))
+
+
+def octPrefix(n: int) -> Format =
+    """octPrefix :: Integral a => Int64 -> Format r (a -> r)"""
+    prefixed("0o", lpadded(n, "0", oct))
+
+
+def hexPrefix(n: int) -> Format =
+    """hexPrefix :: Integral a => Int64 -> Format r (a -> r)"""
+    prefixed("0x", lpadded(n, "0", hex))
+
+
+# (named last, since the module needs Python's list too)
+
+
+def \list(fmt: Format) -> Format =
+    """
+    list :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)
+    -- like [one, two, three]
+    """
+    squared(commaSpaceSep(fmt))
+
+
+def qlist(fmt: Format) -> Format =
+    """
+    qlist :: Foldable t => Format Builder (a -> Builder) -> Format r (t a -> r)
+    -- like ["one", "two", "three"]
+    """
+    squared(commaSpaceSep(dquoted(fmt)))
+
+
+__all__ = [
+    "maybed",
+    "optioned",
+    "eithered",
+    "lefted",
+    "righted",
+    "concatenated",
+    "joinedWith",
+    "intercalated",
+    "unworded",
+    "unlined",
+    "spaced",
+    "commaSep",
+    "commaSpaceSep",
+    "took",
+    "dropped",
+    "splatWith",
+    "splat",
+    "splatOn",
+    "worded",
+    "lined",
+    "alteredWith",
+    "charsKeptIf",
+    "charsRemovedIf",
+    "replaced",
+    "uppercased",
+    "lowercased",
+    "titlecased",
+    "ltruncated",
+    "rtruncated",
+    "ctruncated",
+    "lpadded",
+    "rpadded",
+    "cpadded",
+    "lfixed",
+    "rfixed",
+    "cfixed",
+    "prefixed",
+    "suffixed",
+    "surrounded",
+    "enclosed",
+    "squoted",
+    "dquoted",
+    "parenthesised",
+    "squared",
+    "braced",
+    "angled",
+    "backticked",
+    "indented",
+    "indentedLines",
+    "reindented",
+    "roundedTo",
+    "truncatedTo",
+    "ceilingedTo",
+    "flooredTo",
+    "viewed",
+    "accessed",
+    "binPrefix",
+    "octPrefix",
+    "hexPrefix",
+    "list",
+    "qlist",
+    "ListFormat",
+]

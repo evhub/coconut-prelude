@@ -1,0 +1,39 @@
+"""
+Algebra.Lattice.ZeroHalfOne: false, true, and something between, which is the
+least Heyting algebra whose x | neg(x) isn't always the top.
+"""
+
+from prelude.util import deriving
+
+
+union ZeroHalfOne:
+    """
+    data ZeroHalfOne = Zero | Half | One
+    """
+    data Zero()
+    data Half()
+    data One()
+
+    with:
+        def __or__(self, other: ZeroHalfOne) -> ZeroHalfOne = max(self, other)  # type: ignore
+
+        def __and__(self, other: ZeroHalfOne) -> ZeroHalfOne = min(self, other)  # type: ignore
+
+        @staticmethod
+        def __bottom__() -> ZeroHalfOne = Zero()
+
+        @staticmethod
+        def __top__() -> ZeroHalfOne = One()
+
+        def __implies__(self, other: ZeroHalfOne) -> ZeroHalfOne = One() if self <= other else other  # type: ignore
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(ZeroHalfOne)
+
+
+__all__ = [
+    "ZeroHalfOne",
+    "Zero",
+    "Half",
+    "One",
+]

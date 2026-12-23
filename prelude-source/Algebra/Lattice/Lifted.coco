@@ -1,0 +1,79 @@
+"""
+Algebra.Lattice.Lifted: a lattice with a new bottom under it.
+"""
+
+import typing as T
+
+from prelude.Algebra.Lattice import bottom, join, meet, top
+from prelude.Algebra.PartialOrd import leq
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.util import deriving
+
+
+union Lifted[A] from Monadic[A]:
+    """
+    data Lifted a = Bottom | Lift a
+    """
+    data Bottom()
+    data Lift(x: A)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Lifted[T.Any] = Lift(x)
+
+        case def __bind__[B]:
+            type(self, func: A -> Lifted[B]) -> Lifted[B]
+            case(Lift(x), func) = func(x)
+            case(self, _) = self  # type: ignore
+
+        case def __or__[B]:
+            type(self, other: Lifted[B]) -> Lifted[A | B]
+            case(Lift(x), Lift(y)) = Lift(join(x, y))
+            case(Bottom(), y) = y
+            case(x, _) = x
+
+        case def __and__[B]:
+            type(self, other: Lifted[B]) -> Lifted[A | B]
+            case(Lift(x), Lift(y)) = Lift(meet(x, y))
+            case(_, _) = Bottom()
+
+        @staticmethod
+        def __bottom__() -> Lifted[T.Any] = Bottom()
+
+        case def __top__:
+            type(self) -> Lifted[A]
+            case(Lift(x)) = Lift(top `asTypeOf` x)
+            case(_) = Lift(top)
+
+        case def __leq__:
+            type(self, other: Lifted[A]) -> bool
+            case(Lift(x), Lift(y)) = leq(x, y)
+            case(x, _) = x `isinstance` Bottom
+
+
+deriving("Ord", "Read", "Functor", "Foldable", "Traversable")(Lifted)
+
+
+case def foldLifted[A, B]:
+    """
+    foldLifted :: b -> (a -> b) -> Lifted a -> b
+    """
+    type(z: B, func: A -> B, x: Lifted[A]) -> B
+    case(z, _, Bottom()) = z
+    case(_, func, Lift(x)) = func(x)
+
+
+def retractLifted[A](x: Lifted[A]) -> A =
+    """
+    retractLifted :: BoundedJoinSemiLattice a => Lifted a -> a
+    """
+    foldLifted(bottom, ident, x)
+
+
+__all__ = [
+    "Lifted",
+    "foldLifted",
+    "retractLifted",
+    "Bottom",
+    "Lift",
+]

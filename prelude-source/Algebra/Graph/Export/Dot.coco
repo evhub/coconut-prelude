@@ -1,0 +1,113 @@
+"""
+Algebra.Graph.Export.Dot (from the algebraic-graphs package): writing graphs
+for Graphviz.
+
+    print(exportAsIs(circuit("abc")))
+    print(export(defaultStyle(str)._replace(
+        graphName="numbers", vertexAttributes=x => [Attribute("color", "red")] if x > 1 else [],
+    ), path([1, 2, 3])))
+"""
+
+import typing as T
+
+from prelude.base.show import show
+from prelude.Algebra.Graph.Export import (
+    Doc, _together, brackets, doubleQuotes, indent, literal, render, unlines, operator <+>,
+)
+from prelude.Algebra.Graph.Export import export as _export
+
+
+data Attribute(name: str, value: str):
+    """data Attribute s = (:=) s s"""
+
+
+union Quoting:
+    """
+    data Quoting = DoubleQuotes | NoQuotes
+    -- how the values of attributes are written
+    """
+    data DoubleQuotes()
+    data NoQuotes()
+
+
+data Style[A](
+    graphName: str,
+    preamble: str$[],
+    graphAttributes: Attribute$[],
+    defaultVertexAttributes: Attribute$[],
+    defaultEdgeAttributes: Attribute$[],
+    vertexName: A -> str,
+    vertexAttributes: A -> Attribute$[],
+    edgeAttributes: (A, A) -> Attribute$[],
+    attributeQuoting: Quoting = DoubleQuotes(),
+):
+    """
+    data Style a s = Style {graphName, preamble, graphAttributes, defaultVertexAttributes, ...}
+    -- what's written for a graph, where preamble is lines of any other text
+    """
+    __record_syntax__ = True
+
+
+def defaultStyle[A](vertexName: A -> str) -> Style[A] =
+    """defaultStyle :: Monoid s => (a -> s) -> Style a s -- without any attributes"""
+    Style("", [], [], [], [], vertexName, const([]), const([]))
+
+
+#: defaultStyleViaShow :: (Show a, IsString s, Monoid s) => Style a s
+defaultStyleViaShow: Style[T.Any] = defaultStyle(show)
+
+
+def _attributes(quoting: Quoting, attributes: Attribute[]) -> Doc:
+    quoted = doubleQuotes if quoting `isinstance` DoubleQuotes else ident
+    written = [_together([a.name, "=", quoted(literal(a.value))]) for a in attributes]
+    return brackets(literal(" ".join(map(render, written)))) if written else Doc(())
+
+
+def export[A](style: Style[A], g: T.Any) -> str:
+    """export :: (IsString s, Monoid s, Ord a, ToGraph g, ToVertex g ~ a) => Style a s -> g -> s"""
+    line = x => _together([indent(2, x), "\n"])
+    attributes = xs => _attributes(style.attributeQuoting, list(xs))
+    label = style.vertexName ..> literal ..> doubleQuotes
+
+    def section(name: str, given: Attribute$[]) -> Doc:
+        written = attributes(given)
+        return line(literal(name) <+> written) if written.parts else Doc(())
+
+    return render(_together([
+        literal("digraph") <+> literal(style.graphName),
+        "\n{\n",
+        unlines(map(literal, style.preamble)),
+        section("graph", style.graphAttributes),
+        section("node", style.defaultVertexAttributes),
+        section("edge", style.defaultEdgeAttributes),
+        _export(
+            x => line(label(x) <+> attributes(style.vertexAttributes(x))),
+            (x, y) => line(_together([label(x), " -> ", label(y)]) <+> attributes(style.edgeAttributes(x, y))),
+            g,
+        ),
+        "}\n",
+    ]))
+
+
+def exportAsIs(g: T.Any) -> str =
+    """exportAsIs :: (IsString s, Monoid s, Ord (ToVertex g), ToGraph g, ToVertex g ~ s) => g -> s -- of strs"""
+    export(defaultStyle(str), g)
+
+
+def exportViaShow(g: T.Any) -> str =
+    """exportViaShow :: (IsString s, Monoid s, Ord (ToVertex g), Show (ToVertex g), ToGraph g) => g -> s"""
+    export(defaultStyleViaShow, g)
+
+
+__all__ = [
+    "Attribute",
+    "Quoting",
+    "Style",
+    "defaultStyle",
+    "defaultStyleViaShow",
+    "export",
+    "exportAsIs",
+    "exportViaShow",
+    "DoubleQuotes",
+    "NoQuotes",
+]

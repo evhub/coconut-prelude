@@ -1,0 +1,65 @@
+"""
+Algebra.Heyting (from the lattices package): bounded lattices with an
+implication, which are what constructive logic is about: implies(x, y) is
+the greatest z such that x & z is less than y.
+
+    implies(True, False) is False
+    neg(Half()) == Zero()  # so neg(neg(Half())) isn't Half()
+
+    a = liftFree("a")
+    isProvable(implies(a, neg(neg(a)))) and not isProvable(implies(neg(neg(a)), a))
+
+Instances: bools, functions, sets (whose elements' type is bounded), All,
+Any, Endo, Identity, Tagged, Const, Ordered, ZeroHalfOne, and the free
+Heyting algebra, Algebra.Heyting.Free. A type of your own needs an
+__implies__ method besides what makes it a bounded lattice.
+"""
+
+import typing as T
+from collections.abc import Set as _Set
+
+from prelude.Algebra.Lattice import _is_transparent, _top_at, bottom, join, meet, top
+from prelude.base.classes import ByType, Polymorphic, _is_function, asTypeOf
+from prelude.base.instances import defines, method, noInstance
+
+
+case def implies:
+    """
+    (==>) :: Heyting a => a -> a -> a
+    """
+    type(x: T.Any, y: T.Any) -> T.Any
+    case(x `isinstance` Polymorphic, y `isinstance` Polymorphic) = ByType(
+        "implies", example => implies(x `asTypeOf` example, y `asTypeOf` example)
+    )
+    case(x `isinstance` Polymorphic, y) = implies(x `asTypeOf` y, y)
+    case(x, y `isinstance` Polymorphic) = implies(x, y `asTypeOf` x)
+    case(x, y if x `defines` "__implies__") = method(x, "__implies__")(y)
+    case(x `isinstance` bool, y) = y if x else True
+    case(x `isinstance` _Set, y) = join(neg(x), y)
+    case(x `_is_transparent`, y) = type(x)(implies(x.unwrap(), y.unwrap()))
+    case(x `_is_function`, y) = z => implies(x(z), y(z))
+    case(x, _) = noInstance("Heyting", x)
+
+
+case def neg:
+    """
+    neg :: Heyting a => a -> a
+    -- implies(x, bottom)
+    """
+    type(x: T.Any) -> T.Any
+    case(xs `isinstance` _Set) = _top_at(xs) - xs if xs else top
+    case(x) = implies(x, bottom)
+
+
+def iff(x: T.Any, y: T.Any) -> T.Any =
+    """
+    (<=>) :: Heyting a => a -> a -> a
+    """
+    meet(implies(x, y), implies(y, x))
+
+
+__all__ = [
+    "implies",
+    "neg",
+    "iff",
+]

@@ -1,0 +1,38 @@
+"""
+Algebra.Lattice.Divisibility: positive ints ordered by which divide which,
+where join is lcm and meet is gcd.
+"""
+
+from prelude.base.newtype import Newtype
+from prelude.base.num import gcd, lcm
+from prelude.util import deriving
+
+
+data Divisibility(getDivisibility: int) from Newtype:
+    """
+    newtype Divisibility a = Divisibility {getDivisibility :: a}
+    """
+
+    def __or__(self, other: Divisibility) -> Divisibility = Divisibility(
+        lcm(self.getDivisibility, other.getDivisibility)
+    )
+
+    def __and__(self, other: Divisibility) -> Divisibility = Divisibility(
+        gcd(self.getDivisibility, other.getDivisibility)
+    )
+
+    @staticmethod
+    def __bottom__() -> Divisibility = Divisibility(1)
+
+    def __leq__(self, other: Divisibility) -> bool = other.getDivisibility % self.getDivisibility == 0
+
+
+deriving("Ord", "Read")(Divisibility)
+
+getDivisibility = .getDivisibility
+
+
+__all__ = [
+    "Divisibility",
+    "getDivisibility",
+]

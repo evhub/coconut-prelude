@@ -1,0 +1,538 @@
+"""
+Tests of Turtle, whose patterns and file paths are tested as the turtle
+package's documentation and own tests do.
+"""
+
+import os
+import sys
+import threading
+import time as python_time
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, Left, Right, Unit, nothing, operator <>
+from prelude.Control.Monad.Managed import runManaged
+from prelude.Data.Time.Clock import nominalDiffTimeToSeconds
+from prelude.base.do_notation import do
+from prelude.base.io import unsafePerformIO
+from prelude.tests.helpers import raised
+from prelude.Turtle import *  # NOQA
+from prelude.Turtle import testdir as is_dir, testfile as is_file, testpath as is_there
+from prelude.Turtle import operator .&&., operator .||.
+import prelude.Control.Foldl as Foldl
+import prelude.Turtle as Sh
+
+
+# (pytest takes these for tests)
+testdir.__test__ = testfile.__test__ = testpath.__test__ = False  # type: ignore  # NOQA (pytest reads it)
+
+run = unsafePerformIO
+
+
+def _values(s) = run(Sh.fold(s, Foldl.list))
+
+
+_cat = text("cat")
+
+
+@pytest.mark.parametrize("p, t, found", [
+    (text("can") + "cat", "cat", ["cat"]),
+    ("can" + text("cat"), "can", ["can"]),
+    (text("can") + "cat", "dog", []),
+    (sepBy(decimal, ","), "1,2,3", [[1, 2, 3]]),
+    (sepBy(decimal, char(",")), "", [[]]),
+    (sepBy1(decimal, ","), "1,2,3", [[1, 2, 3]]),
+    (sepBy1(decimal, ","), "", []),
+    (prefix(star(anyChar)), "123", ["123", "12", "1", ""]),
+    (anyChar, "1", ["1"]),
+    (anyChar, "", []),
+    (eof, "1", []),
+    (eof, "", [()]),
+    (satisfy(.=="1"), "1", ["1"]),
+    (satisfy(.=="2"), "1", []),
+    (notChar("2"), "1", ["1"]),
+    (notChar("1"), "1", []),
+    ("123", "123", ["123"]),
+    (asciiCI("abc"), "ABC", ["ABC"]),
+    (asciiCI("é"), "É", []),
+    (oneOf("1a"), "1", ["1"]),
+    (oneOf("2a"), "1", []),
+    (noneOf("2a"), "1", ["1"]),
+    (noneOf("1a"), "1", []),
+    (space, " ", [" "]),
+    (spaces, "  ", ["  "]),
+    (spaces, "", [""]),
+    (spaces1, "  ", ["  "]),
+    (spaces1, "", []),
+    (tab, "\t", ["\t"]),
+    (newline, "\n", ["\n"]),
+    (crlf, "\r\n", ["\r\n"]),
+    (crlf, "\n\r", []),
+    (upper, "a", []),
+    (lower, "a", ["a"]),
+    (alphaNum, ".", []),
+    (letter, "1", []),
+    (digit, "1", ["1"]),
+    (digit, "a", []),
+    (hexDigit, "F", ["F"]),
+    (hexDigit, "g", []),
+    (octDigit, "9", []),
+    (decimal, "123", [123]),
+    (decimal, "-123", []),
+    (signed(decimal), "+123", [123]),
+    (signed(decimal), "-123", [-123]),
+    (signed(decimal), "123", [123]),
+    (invert("A"), "A", []),
+    (invert("A"), "B", [()]),
+    (invert("A"), "AA", [()]),
+    (once(char("1")), "1", ["1"]),
+    (once(char("1")), "", []),
+    ("A", "ABC", []),
+    (prefix("A"), "ABC", ["A"]),
+    (suffix("C"), "ABC", ["C"]),
+    (has("B"), "ABC", ["B"]),
+    (begins("A"), "ABC", ["ABC"]),
+    (begins(fmap(const("1"), text("A"))), "ABC", ["1BC"]),
+    (ends("C"), "ABC", ["ABC"]),
+    (ends(fmap(const("1"), text("C"))), "ABC", ["AB1"]),
+    (contains("B"), "ABC", ["ABC"]),
+    (contains(fmap(const("1"), text("B"))), "ABC", ["A1C"]),
+    (star(anyChar), "123", ["123"]),
+    (star(anyChar), "", [""]),
+    (plus(digit), "123", ["123"]),
+    (plus(digit), "", []),
+    (star(text("ab") + "c"), "abcab", ["abcab"]),
+    (prefix(selfless(\some(anyChar))), "123", [["1"], ["1", "2"], ["1", "2", "3"]]),
+    (prefix(\some(anyChar)), "123", [["1", "2", "3"], ["1", "2"], ["1"]]),
+    (choice(["cat", "dog", "egg"]), "egg", ["egg"]),
+    (choice(["cat", "dog", "egg"]), "fan", []),
+    (\count(3, anyChar), "123", [["1", "2", "3"]]),
+    (\count(4, anyChar), "123", []),
+    (lowerBounded(5, dot), "123", []),
+    (lowerBounded(2, dot), "123", [["1", "2", "3"]]),
+    (upperBounded(5, dot), "123", [["1", "2", "3"]]),
+    (upperBounded(2, dot), "123", []),
+    (liftA2((,), upperBounded(2, dot), chars), "123", [(["1", "2"], "3"), (["1"], "23")]),
+    (bounded(2, 5, "cat"), "cat" * 3, [["cat"] * 3]),
+    (bounded(2, 5, "cat"), "cat", []),
+    (bounded(2, 5, "cat"), "cat" * 6, []),
+    (bounded(3, 2, "cat"), "cat" * 3, []),
+    (option("1") * "2", "12", ["12"]),
+    (option("1") * "2", "2", ["2"]),
+    (option("1"), "", [""]),
+    (between("(", char(")"), star(anyChar)), "(123)", ["123"]),
+    (between("(", ")", star(anyChar)), "(123", []),
+    (skip(anyChar), "1", [()]),
+    (skip(anyChar), "", []),
+    (within(2, decimal), "12", [12]),
+    (within(2, decimal), "1", [1]),
+    (within(2, decimal), "123", []),
+    (fixed(2, decimal), "12", [12]),
+    (fixed(2, decimal), "1", []),
+    (\many(fmap(const(()), chars)), "", [[]]),
+    (chars1, "", []),
+    (chars <> "b", "ab", ["ab"]),
+])
+def test_match(p, t, found):
+    assert match_(p, t) == found
+
+
+def test_pattern_blocks():
+    @do
+    async def bitmap() -> Pattern[(int; int; T.List[T.List[int]])]:
+        await text("P1\n")
+        width = await decimal
+        await space
+        height = await decimal
+        await newline
+        rows = await \count(height, \count(width, fixed(1, decimal)) |> .__bind__(row => fmap(const(row), newline)))
+        return pure((width, height, rows))
+
+    assert match_(bitmap(), "P1\n3 2\n010\n101\n") == [(3, 2, [[0, 1, 0], [1, 0, 1]])]
+
+
+def test_long_text():
+    # (without a frame for each character)
+    assert (
+        matches(has("needle"), "hay" * 10000 + "needle")
+        and len(match_(\many(text("a") + "b"), "ab" * 5000)[0]) == 10000
+    )
+
+
+@pytest.mark.parametrize("path, before, after", [("", "", nothing), ("foo", "foo", nothing), ("foo.", "foo", Just(""))] + [
+    ("foo.a", "foo", Just("a")), ("foo.a/", "foo.a/", nothing), ("foo.a/bar", "foo.a/bar", nothing),
+    ("foo.a/bar.b", "foo.a/bar", Just("b")), ("foo.a/bar.b.c", "foo.a/bar.b", Just("c")),
+])
+def test_split_extension(path, before, after):
+    assert splitExtension(path) == (before, after)
+
+
+@pytest.mark.parametrize("func, cases", [
+    (root, {"": "", "/": "/", "/foo": "/", "foo": ""}),
+    (directory, {
+        "": "./", "/": "/", "/foo/bar": "/foo/", "/foo/bar/": "/foo/bar/", ".": "./", "..": "../", "../foo": "../",
+        "../foo/": "../foo/", "foo": "./", "foo/bar": "foo/",
+    }),
+    (parent, {
+        "": "./",
+        ".": "./",
+        "..": "./",
+        "/..": "/",
+        "/.": "/",
+        "./.": "./",
+        "./..": "./",
+        "../..": "../",
+        "../.": "../",
+        "/": "/", "foo": "./", "./foo": "./", "foo/bar": "./foo/", "foo/bar/": "./foo/", "./foo/bar": "./foo/",
+        "/foo": "/", "/foo/bar": "/foo/",
+    }),
+    (filename, {
+        "": "", ".": "", "..": "", "/": "", "/foo/": "", "/foo/bar": "bar", "/foo/bar.txt": "bar.txt",
+    }),
+    (dirname, {
+        "": "", "/": "", "foo": "", "..": "..", "foo/bar": "foo", "foo/bar/": "bar", "foo/bar/baz.txt": "bar",
+        "foo.d/bar": "foo.d",
+    }),
+    (basename, {
+        "..": "", "/": "", ".": "", ".txt": ".txt", "foo.txt": "foo", "foo/bar.txt": "bar", "/foo/bar": "bar",
+        "/foo/bar.txt": "bar",
+    }),
+    (absolute, {"/": True, "/foo/bar": True, "": False, "foo/bar": False}),
+    (relative, {"/": False, "/foo/bar": False, "": True, "foo/bar": True}),
+    (collapse, {"foo/../bar": "foo/../bar", "foo/bar": "foo/bar", "foo/./bar": "foo/bar"}),
+    (splitDirectories, {
+        "": [], ".": ["./"], "..": ["../"], "foo/..": ["foo/", "../"], "foo/.": ["foo/", "./"], "/": ["/"],
+        "/a": ["/", "a"], "/ab/cd": ["/", "ab/", "cd"], "/ab/cd/": ["/", "ab/", "cd/"], "ab/cd": ["ab/", "cd"],
+        "ab/cd/": ["ab/", "cd/"], "ab/cd.txt": ["ab/", "cd.txt"], "ab/cd/.txt": ["ab/", "cd/", ".txt"],
+        "ab/./cd": ["ab/", "./", "cd"],
+    }),
+])
+def test_paths(func, cases):
+    assert {path: func(path) for path in cases} == cases
+
+
+@pytest.mark.parametrize("paths, prefix_", [
+    ([], ""), ([".", "."], "./"), ([".", ".."], ""), (["foo/bar", "foo/baz"], "foo/"),
+    (["foo/a.b.c", "foo/a.b.d"], "foo/a.b"), (["foo/", "bar/"], ""),
+])
+def test_common_prefix(paths, prefix_):
+    assert commonPrefix(paths) == prefix_
+
+
+@pytest.mark.parametrize("before, path, rest", [
+    ("", "", Just("")), ("", "/", Just("/")), ("/", "/", Just("")), ("/", "/foo", Just("foo")),
+    ("./", "./foo", Just("foo")), ("./", "./foo.ext", Just("foo.ext")), ("/", "/foo/bar", Just("foo/bar")),
+    ("/foo/", "/foo/bar", Just("bar")), ("/foo/", "/foo/bar/baz", Just("bar/baz")),
+    ("/foo/bar", "/foo/bar.txt", Just(".txt")), ("/foo/bar.txt", "/foo/bar.txt.gz", Just(".gz")),
+    ("/foo", "/foo/bar", nothing), ("/foo/bar/baz", "/foo", nothing), ("/foo/baz/", "/foo/bar/qux", nothing),
+    ("/foo/bar/baz", "/foo/bar/qux", nothing),
+])
+def test_strip_prefix(before, path, rest):
+    assert stripPrefix(before, path) == rest
+
+
+def test_format(capsys):
+    assert Sh.format("This is a " + s % " string that takes " % d % " arguments", "format", 2) == (
+        "This is a format string that takes 2 arguments"
+    )
+    assert [Sh.format(fmt, x_) for fmt, x_ in [
+        (w, Just("a")),
+        (d, -25),
+        (u, 25),
+        (o, 25),
+        (x, 25),
+        (f, 25.1),
+        (e, 25.1),
+        (g, 25.1),
+        (g, 123456789.0),
+        (fp, "a/b")
+    ]] == ['Just "a"', "-25", "25", "31", "19", "25.100000", "2.510000e1", "25.100000", "1.234568e8", "a/b"]
+    run(printf("Hello, " + s % "!\n", "world"))
+    run(eprintf(d % "\n", 1))
+    assert capsys.readouterr() == ("Hello, world!\n", "1\n")
+    assert [Sh.format(sz, n) for n in (B(3), KB(1) + B(30), MB(2) + KB(387), TB(5), KiB(1))] == [
+        "3 B", "1.030 KB", "2.387 MB", "5.000 TB", "1.024 KB"
+    ]
+
+
+def test_lines():
+    assert textToLines("a\nb\n") == ["a", "b", ""] and linesToText(["a", "b"]) == "a\nb\n"
+    assert textToLine("a\nb") == nothing and textToLine("a") == Just("a")
+    assert raised(=> Sh.line("a\nb")) `isinstance` NewlineForbidden
+
+
+def test_shell():
+    @do
+    async def pairs() -> Shell[(int; str)]:
+        n = await select([1, 2])
+        c = await (select("ab") `alt` pure("z"))
+        await guard(not (n == 2 and c == "a"))
+        return pure((n, c))
+
+    assert _values(pairs()) == [(1, "a"), (1, "b"), (1, "z"), (2, "b"), (2, "z")]
+    assert _values(select(["a", "b"]) <> select(["x", "y"])) == ["ax", "ay", "bx", "by"]
+    assert _values(cat([select([1]), empty, pure(2)])) == [1, 2]
+    assert run(Sh.fold(select(range(5)), liftA2((,), Foldl.sum, Foldl.length))) == (10, 5)
+    assert run(foldIO(select([1, 2]), Foldl.generalize(Foldl.sum))) == 3
+
+
+def test_view(capsys):
+    run(view(select([Just("a"), nothing])))
+    run(stdout(select(["x", "y"])))
+    run(stderr(pure("z")))
+    assert capsys.readouterr() == ('Just "a"\nNothing\nx\ny\n', "z\n")
+
+
+def test_stopping():
+    # only as much as is asked for is done
+    seen: T.List[int] = []
+    numbers = select(range(10**9)).__bind__(n => liftIO(IO(() => seen.append(n) or n)))
+    assert _values(limit(3, numbers)) == [0, 1, 2] == seen
+    assert _values(limitWhile(-> _ < 2, select(range(10**9)))) == [0, 1]
+    # the outer Shell goes on
+    twice = select("ab").__bind__(c => limit(2, yes).__fmap__(y => c + y))
+    assert _values(twice) == ["ay", "ay", "by", "by"] == _values(limit(4, twice `alt` yes))
+    assert _values(limit(0, yes)) == []
+
+
+def test_changing_shells():
+    xs = select([1, 1, 2, 1, 3, 3])
+    assert _values(uniq(xs)) == [1, 2, 1, 3] and _values(nub(xs)) == [1, 2, 3]
+    assert _values(uniqOn(-> _ // 2, xs)) == [1, 2, 1, 3] and _values(nubOn(-> _ % 2, xs)) == [1, 2]
+    assert _values(nl(select("ab"))) == [(0, "a"), (1, "b")]
+    assert run(Sh.sort(xs)) == [1, 1, 1, 2, 3, 3] and run(sortOn((-), uniq(xs))) == [3, 2, 1, 1]
+    assert _values(header(select("abc"))) == [Sh.Header("a"), Row("a", "b"), Row("a", "c")]
+    assert _values(toLines(select(["a", "b\nc", "", "d\n", "\ne"]))) == ["ab", "cd", "", "e"]
+    assert run(single(pure(1))) == 1 and "there were 2" in str(raised(=> run(single(select([1, 2])))))
+    assert [run(Sh.fold(select(["a b", "c"]), count_)) for count_ in (countChars, countWords, countLines)] == [6, 3, 2]
+    assert cut(plus(space), "a  b c") == ["a", "b", "c"] and cut(",", "a,,b,") == ["a", "", "b", ""]
+
+
+def test_grep_and_sed():
+    lines = select(["concatenate", "dog"])
+    assert _values(grep(has("cat"), lines)) == ["concatenate"] and _values(grep("dog", lines)) == ["dog"]
+    dog = fmap(const("dog"), _cat)
+    assert _values(sed(dog, pure("cat concatenate"))) == ["dog condogenate"]
+    assert _values(sed(fmap(const("\n"), _cat), pure("a cat"))) == ["a ", ""]
+    assert _values(sedPrefix(dog, select(["cats", "a cat"]))) == ["dogs", "a cat"]
+    assert _values(sedSuffix(dog, select(["cats", "a cat"]))) == ["cats", "a dog"]
+    assert _values(sedEntire(dog, select(["cats", "cat"]))) == ["cats", "dog"]
+    assert "empty string" in str(raised(=> _values(sed(chars, lines))))
+
+
+def test_paste():
+    assert _values(paste(select([1, 2, 3]), select("ab"))) == [(1, "a"), (2, "b")]
+    assert _values(paste(select([1]), yes)) == [(1, "y")] == _values(limit(1, paste(endless.__fmap__(const(1)), yes)))
+    fails = select([1]) `alt` liftIO(IO(() => 1 / 0))
+    assert raised(=> _values(paste(select([1, 2, 3]), fails))) `isinstance` ZeroDivisionError
+
+
+def test_parallel():
+    barrier = threading.Barrier(3, timeout=10)
+    assert _values(parallel(map(n => IO(() => barrier.wait() and n or n), range(3)))) == [0, 1, 2]
+
+
+# Files:
+
+
+@pytest.fixture
+def here(tmp_path):
+    before = os.getcwd()
+    os.chdir(tmp_path)
+    yield str(tmp_path)
+    os.chdir(before)
+
+
+def test_files(here):
+    run(output("a.txt", select(["one", "two"])))
+    run(append("a.txt", pure("three")))
+    assert open("a.txt").read() == "one\ntwo\nthree\n" == run(strict(Sh.input("a.txt")))
+    assert _values(limit(1, Sh.input("a.txt"))) == ["one"]
+    run(cp("a.txt", "b.txt"))
+    run(mv("b.txt", "c.txt"))
+    assert [run(is_file(path)) for path in ("a.txt", "b.txt", "c.txt", ".")] == [True, False, True, False]
+    run(inplace(fmap(const("2"), text("two")), "a.txt"))
+    assert open("a.txt").read() == "one\n2\nthree\n" and sorted(os.listdir()) == ["a.txt", "c.txt"]
+    run(rm("c.txt"))
+    assert not run(is_there("c.txt")) and run(is_there(".")) and run(is_dir("."))
+    assert run(du("a.txt")) == B(12)
+    run(touch("new"))
+    os.utime("new", (0, 0))
+    run(touch("new"))
+    now = run(date)
+    assert (now - run(datefile("new"))).total_seconds() < 10
+    os.utime("new", (0, 0))
+    assert run(cmax(now, "new")) and not run(cmin(now, "new"))
+    assert Sh.modificationTime(run(stat("new"))) |> nominalDiffTimeToSeconds == 0
+
+
+def test_directories(here):
+    run(mktree("src/directory/deep"))
+    run(touch("src/directory/file.py"))
+    run(touch("src/top.txt"))
+    run(symlink("top.txt", "src/link"))
+    run(symlink("directory", "src/linked"))
+    run(symlink("nowhere", "src/broken"))
+    assert sorted(_values(ls("src"))) == ["src/broken", "src/directory", "src/link", "src/linked", "src/top.txt"]
+    assert len(_values(lstree("src"))) == 9
+    assert sorted(_values(lsdepth(2, 2, "src"))) == sorted(
+        os.path.join("src", d_, name) for d_ in ("directory", "linked") for name in ("deep", "file.py")
+    )
+    assert _values(Sh.find(suffix(".py"), "src")) == ["src/directory/file.py"]
+    assert sorted(_values(findtree(ends(".py"), lstree("src")))) == ["src/directory/file.py", "src/linked/file.py"]
+    run(cptree("src", "dest"))
+    assert os.readlink("dest/link") == "top.txt" and os.path.isdir("dest/directory/deep")
+    assert os.readlink("dest/linked") == "directory" and os.readlink("dest/broken") == "nowhere"
+    os.remove("src/broken")
+    run(cptreeL("src/", "copied"))
+    assert not os.path.islink("copied/link") and os.path.isfile("copied/linked/file.py")
+    run(rmtree("dest"))
+    assert run(is_dir("src")) and not run(is_there("dest"))
+    run(mkdir("empty"))
+    run(rmdir("empty"))
+    assert raised(=> _values(ls("empty"))) `isinstance` FileNotFoundError
+    assert run(readlink("src/link")) == "top.txt" and run(realpath("src/link")) == os.path.realpath("src/top.txt")
+
+
+def test_permissions(here):
+    run(touch("a"))
+    assert run(chmod(rox, "a")) == Permissions(True, False, True) and os.stat("a").st_mode & 0o700 == 0o500
+    # (root can write to it anyway)
+    run(chmod(nonwritable ..> nonexecutable, "a"))
+    run(touch("b"))
+    run(copymod("a", "b"))
+    assert os.stat("b").st_mode & 0o700 == 0o400
+    run(setmod(Permissions(True, True, False), "b"))
+    assert os.stat("b").st_mode & 0o700 == 0o600
+
+
+def test_resources(here):
+    @do
+    async def script() -> Shell[str]:
+        directory_ = await mktempdir(".", "work")
+        await pushd(directory_)
+        await output("x", select(["1", "2"]))
+        line_ = await Sh.input("x")
+        return pure(line_ + os.path.basename(os.getcwd())[:4])
+
+    assert _values(script()) == ["1work", "2work"] and os.getcwd() == os.path.realpath(here) and os.listdir() == []
+
+
+def test_environment(monkeypatch):
+    monkeypatch.setenv("TURTLE_TEST", "x")
+    run(export("TURTLE_TEST", "y"))
+    assert run(need("TURTLE_TEST")) == Just("y") and ("TURTLE_TEST", "y") in run(env)
+    run(unset("TURTLE_TEST"))
+    assert run(need("TURTLE_TEST")) == nothing
+    assert run(pwd) == os.getcwd() and run(hostname)
+
+
+def test_cache(here):
+    made: T.List[int] = []
+    numbers = cache("numbers", select([1, 2]).__bind__(n => liftIO(IO(() => made.append(n) or n))))
+    # (an incomplete one isn't used)
+    assert _values(limit(1, numbers)) == [1] and _values(numbers) == [1, 2] == _values(numbers)
+    assert made == [1, 1, 2] and open("numbers").read() == "Just 1\nJust 2\nNothing\n"
+    open("numbers", "w").write("what\n")
+    assert "Invalid data" in str(raised(=> _values(numbers)))
+
+
+# Programs:
+
+
+def test_commands(here):
+    assert run(proc("true", [], empty)) == ExitSuccess() and run(shell("exit 3", empty)) == ExitFailure(3)
+    assert run(procStrict("cat", [], select(["a", "b"]))) == (ExitSuccess(), "a\nb\n")
+    assert run(shellStrict("cat; exit 2", pure("x"))) == (ExitFailure(2), "x\n")
+    assert run(shellStrictWithErr("echo out; echo err >&2", empty)) == (ExitSuccess(), "out\n", "err\n")
+    assert _values(inproc("sort", ["-r"], select(["a", "c", "b"]))) == ["c", "b", "a"]
+    assert sorted(_values(inshellWithErr("echo out; echo err >&2", empty)), key=repr) == [Left("err"), Right("out")]
+    assert _values(inshell("cat", inshell("cat", select(map(str, range(5000)))))) == [str(n) for n in range(5000)]
+
+
+def test_failing_commands():
+    failed = raised(=> run(procs("false", ["x"], empty)))
+    assert failed `isinstance` ProcFailed and failed.args == ("false", ["x"], ExitFailure(1))
+    failed_shell = raised(=> run(shells("exit 4", empty)))
+    assert failed_shell `isinstance` ShellFailed and failed_shell.shellExitCode == ExitFailure(4)
+    got: T.List[str] = []
+    with pytest.raises(SystemExit):
+        run(sh(inshell("echo a; exit 5", empty).__fmap__(got.append)))
+    assert got == ["a"]
+    assert raised(=> run(proc("cat", [], liftIO(IO(() => 1 / 0))))) `isinstance` ZeroDivisionError
+
+
+def test_commands_that_stop():
+    # one that doesn't read its input, and input that never ends
+    assert run(proc("true", [], yes)) == ExitSuccess()
+    assert run(procStrict("head", ["-n", "2"], yes)) == (ExitSuccess(), "y\ny\n")
+    start = python_time.monotonic()
+    assert _values(limit(1, inshell("echo a; exec sleep 60", empty))) == ["a"]
+    assert _values(limit(2, inproc("yes", [], empty))) == ["y", "y"]
+    assert _values(limit(1, inshellWithErr("echo a; exec sleep 60", empty))) == [Right("a")]
+    run(runManaged(with_sleeper()))
+    assert python_time.monotonic() - start < 30
+
+
+@do
+async def with_sleeper() -> Managed[Unit]:
+    await fork(shells("while true; do sleep 1; done", empty))
+    await sleep(0.2)
+    return pure(())
+
+
+def test_fork():
+    @do
+    async def block() -> Managed[Unit]:
+        a = await fork(IO(() => 1))
+        await sleep(0.01)
+        return liftIO(wait(a).__fmap__(n => ()))
+
+    run(runManaged(block()))
+
+
+def test_exit_codes():
+    ok, bad = IO(() => ExitSuccess()), IO(() => ExitFailure(1))
+    assert [run(c) for c in (ok .&&. bad, bad .&&. ok, ok .||. bad, bad .||. ok)] == [
+        ExitFailure(1), ExitFailure(1), ExitSuccess(), ExitSuccess()
+    ]
+
+
+def test_which(here, monkeypatch):
+    run(mktree("one"))
+    run(mktree("two"))
+    consume(map(path => open(path, "w").close() or os.chmod(path, 0o755), ["one/tool", "two/tool"]))
+    open("one/plain", "w").close()
+    monkeypatch.setenv("PATH", "missing:one:two")
+    assert _values(whichAll("tool")) == ["one/tool", "two/tool"] and run(which("tool")) == Just("one/tool")
+    assert run(which("plain")) == nothing
+
+
+def test_time_and_errors():
+    result, took = run(Sh.time(IO(() => python_time.sleep(0.02) or 1)))
+    assert result == 1 and 0.02 <= nominalDiffTimeToSeconds(took) < 5
+    assert "help" in str(raised(=> run(die("help"))))
+    with pytest.raises(SystemExit):
+        run(Sh.exit(ExitFailure(2)))
+
+
+def test_options(monkeypatch, capsys):
+    parser = liftA2((,), optText("name", "n", "Whom to greet"), argInt("times", "How many times"))
+    monkeypatch.setattr(sys, "argv", ["greet", "--name", "Ann", "3"])
+    assert run(options("Greets somebody", parser)) == ("Ann", 3)
+    monkeypatch.setattr(sys, "argv", ["greet", "-nAnn", "x"])
+    with pytest.raises(SystemExit):
+        run(options("Greets somebody", parser))
+    monkeypatch.setattr(sys, "argv", ["greet", "--help"])
+    with pytest.raises(SystemExit):
+        run(optionsExt("Head", "Foot", "What it does", "1.2", parser))
+    shown = capsys.readouterr().out
+    assert all(part in shown for part in ("Head", "Foot", "What it does", "--version", "NAME", "Whom to greet"))
+    commands = subcommandGroup("Commands:", [
+        ("add", "Adds", fmap((,)$("add"), argText("what"))), ("drop", "Drops", fmap((,)$("drop"), switch("all", "a"))),
+    ])
+    monkeypatch.setattr(sys, "argv", ["tool", "drop", "-a"])
+    assert run(options("A tool", commands)) == ("drop", True)
+    monkeypatch.setattr(sys, "argv", ["tool", "add", "x"])
+    assert run(options("A tool", subcommand("add", "Adds", argText("what")))) == "x"

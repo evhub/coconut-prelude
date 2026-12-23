@@ -1,0 +1,60 @@
+"""
+Algebra.Lattice.N5: the least lattice that isn't modular.
+
+       N5i
+      /   \\
+    N5a    |
+     |    N5c
+    N5b    |
+      \\   /
+       N5o
+"""
+
+from prelude.util import deriving
+
+
+union N5:
+    """
+    data N5 = N5o | N5a | N5b | N5c | N5i
+    """
+    data N5o()
+    data N5a()
+    data N5b()
+    data N5c()
+    data N5i()
+
+    with:
+        case def __or__:
+            type(self, other: N5) -> N5
+            case(N5o(), y) = y
+            case(x, N5o()) = x
+            case(N5a(), N5b()) = N5a()
+            case(N5b(), N5a()) = N5a()
+            case(x, y) = x if x == y else N5i()
+
+        case def __and__:
+            type(self, other: N5) -> N5
+            case(N5i(), y) = y
+            case(x, N5i()) = x
+            case(N5a(), N5b()) = N5b()
+            case(N5b(), N5a()) = N5b()
+            case(x, y) = x if x == y else N5o()
+
+        @staticmethod
+        def __bottom__() -> N5 = N5o()
+
+        @staticmethod
+        def __top__() -> N5 = N5i()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(N5)
+
+
+__all__ = [
+    "N5",
+    "N5o",
+    "N5a",
+    "N5b",
+    "N5c",
+    "N5i",
+]

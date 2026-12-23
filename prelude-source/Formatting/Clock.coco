@@ -1,0 +1,33 @@
+"""
+Formatting.Clock: writing how long something took.
+"""
+
+from prelude.Formatting.Formatters import fixed
+from prelude.Formatting.Internal import Format, \format
+from prelude.System.Clock import TimeSpec, toNanoSecs
+
+
+_units: (int; str)[] = (
+    (86400 * 10**9, "d"),
+    (3600 * 10**9, "h"),
+    (60 * 10**9, "m"),
+    (10**9, "s"),
+    (10**6, "ms"),
+    (10**3, "us"),
+)
+
+
+def _taken(start: TimeSpec, end: TimeSpec) -> str:
+    nanoseconds = toNanoSecs(end) - toNanoSecs(start)
+    fitting = [format(fixed(2) % " " % unit, nanoseconds / size) for size, unit in _units if nanoseconds >= size]
+    return fitting[0] if fitting else f"{nanoseconds} ns"
+
+
+#: timeSpecs :: Format r (TimeSpec -> TimeSpec -> r)
+#: -- the time from the first to the second, like "1.50 ms"
+timeSpecs = Format(2, _taken)
+
+
+__all__ = [
+    "timeSpecs",
+]

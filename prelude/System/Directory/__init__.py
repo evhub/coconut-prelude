@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c351cd7
+# __coconut_hash__ = 0x85f96aac
 
 # Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/System/Directory/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -352,7 +352,7 @@ getHomeDirectory: IO[str] = IO(lambda: _os.path.expanduser("~"))  #174 (line in 
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #174 (line in Coconut source)
 
 #: getTemporaryDirectory :: IO FilePath
-getTemporaryDirectory: IO[str] = IO(_tempfile.gettempdir)  #177 (line in Coconut source)
+getTemporaryDirectory: IO[str] = IO(lambda: _os.environ.get("TMPDIR") or _tempfile.gettempdir())  #177 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #177 (line in Coconut source)
 
 

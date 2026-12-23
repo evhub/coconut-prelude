@@ -1,0 +1,197 @@
+"""
+Turtle.Shell (from the turtle package): a Shell is a stream of values, which
+does some I/O to get each of them. In a do block, the rest of the block runs
+for each value of a Shell:
+
+    @do
+    async def big_files(directory: str) -> Shell[str]:
+        path = await ls(directory)
+        size = await du(path)
+        return pure(path) if size > MB(1) else empty
+
+    unsafePerformIO(view(big_files("/tmp")))  # prints them, as it finds them
+
+sh, fold, view, and the functions of Turtle.Prelude that take a Shell run it.
+
+What a Shell is here is a function that gives each value to a step, which
+answers whether it wants more of them. So limit(3, s) stops s after the third
+value, where Haskell's goes on to the end of s without showing the rest.
+"""
+
+import typing as T
+from collections import deque as _deque
+
+from prelude.base.classes import Monadic, asTypeOf, liftA2, liftIO, mappend, mempty
+from prelude.base.foldable import toList
+from prelude.base.io import IO, asIO, unIO
+from prelude.base.show import showPrec
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Control.Foldl import Fold, FoldM
+from prelude.Control.Monad.Managed import Managed, with_
+
+
+data Shell[A](feed: (A -> bool) -> bool) from Monadic[A]:
+    """
+    newtype Shell a = Shell {_foldShell :: forall r . FoldShell a r -> IO r}
+    -- feed(step), which does the I/O, gives step each of the values until it
+    --  answers False, and then gives whether it never did
+    -- a Monad, Alternative (s `alt` t has the values of both), MonadFail (which
+    --  has no values), and Monoid (of each combination of the values)
+    """
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Shell[T.Any] = Shell(step => step(x))
+
+    def __fmap__[B](self, func: A -> B) -> Shell[B] = Shell(step => self.feed(func ..> step))
+
+    def __bind__[B](self, func: A -> Shell[B]) -> Shell[B] = Shell(
+        step => self.feed(x => asShell(func(x)).feed(step))
+    )
+
+    @staticmethod
+    def __empty__() -> Shell[T.Any] = Shell(const(True))
+
+    @staticmethod
+    def __fail__(_: str) -> Shell[T.Any] = Shell(const(True))
+
+    def __alt__[B](self, other: Shell[B]) -> Shell[A | B] = Shell(
+        step => self.feed(step) and asShell(other).feed(step)
+    )
+
+    @staticmethod
+    def __mempty__() -> Shell[T.Any] = Shell.__pure__(mempty)
+
+    def __mappend__(self, other: Shell[T.Any]) -> Shell[T.Any] = liftA2(mappend, self, asShell(other))
+
+    @staticmethod
+    def __liftIO__(io: IO[T.Any]) -> Shell[T.Any] = Shell(step => step(unIO(asIO(io))))
+
+    @staticmethod
+    def __using__(m: Managed[T.Any]) -> Shell[T.Any] = Shell(
+        step => unIO(with_(m, x => IO(() => step(x))))
+    )
+
+
+_nothing_shell: Shell[T.Any] = Shell(const(True))
+
+
+def asShell[A](s: Shell[A]) -> Shell[A] =
+    """
+    asShell :: Shell a -> Shell a
+    -- resolves placeholders, like pure(x) and liftIO(io), to a Shell
+    """
+    s `asTypeOf` _nothing_shell
+
+
+def _running[A](step: A -> object, s: Shell[A]) -> (;):
+    """Runs all of a Shell."""
+
+    def each(x: A) -> bool:
+        step(x)
+        return True
+
+    asShell(s).feed(each)
+    return ()
+
+
+def sh(s: Shell[T.Any]) -> IO[Unit] =
+    """
+    sh :: MonadIO io => Shell a -> io ()
+    -- runs it, for what it does rather than for its values
+    """
+    liftIO(IO(() => _running(ident, s)))
+
+
+def _folded[A, X](step: (X, A) -> X, begin: X, s: Shell[A]) -> X:
+    # (the deque only ever has the newest state in it)
+    state: _deque[X] = _deque([begin], maxlen=1)
+    _running(x => state.append(step(state[0], x)), s)
+    return state[0]
+
+
+def fold[A, B](s: Shell[A], f: Fold[A, B]) -> IO[B] =
+    """
+    fold :: MonadIO io => Shell a -> Fold a b -> io b
+    -- what a Fold from Control.Foldl gives for the values
+    """
+    liftIO(IO(() => f.done(_folded(f.step, f.begin, s))))
+
+
+def foldIO[A](s: Shell[A], f: FoldM[A, T.Any]) -> IO[T.Any] =
+    """foldIO :: MonadIO io => Shell a -> FoldM IO a r -> io r"""
+    liftIO(IO(() => unIO(f.done(_folded((x, a) => unIO(f.step(x, a)), unIO(f.begin), s)))))
+
+
+def reduce_[A, B](f: Fold[A, B], s: Shell[A]) -> IO[B] =
+    """reduce :: MonadIO io => Fold a b -> Shell a -> io b -- fold, the other way around (reduce is a built-in)"""
+    fold(s, f)
+
+
+def view(s: Shell[T.Any]) -> IO[Unit] =
+    """view :: (MonadIO io, Show a) => Shell a -> io () -- prints the values"""
+    sh(asShell(s).__fmap__(x => print(showPrec(0, x))))
+
+
+def select[A](xs: T.Any) -> Shell[T.Any] =
+    """
+    select :: Foldable f => f a -> Shell a
+    -- lazily, so xs can be infinite
+    """
+    Shell(step => all(map(step, values))) where:
+        values = xs if xs `isinstance` (list, tuple, range, str) else reiterable(toList(xs))
+
+
+def fromIO[A](io: IO[Maybe[A]]) -> Shell[A] =
+    """fromIO :: IO (Maybe a) -> Shell a -- what an action gives until it gives Nothing"""
+    Shell(_asking(io))
+
+
+def _asking[A](io: IO[Maybe[A]]) -> (A -> bool) -> bool:
+    def feed(step: A -> bool) -> bool:
+        x = unIO(io)
+        if x `isinstance` Just:
+            return feed(step) if step(x.x) else False
+        return True
+
+    return feed
+
+
+def scanning[A, B, X](
+    begin: X, step: (X, A) -> (X; B$[]; bool), s: Shell[A], done: X -> B$[] = const(())
+) -> Shell[B]:
+    """
+    A Shell made from another one with a state that each value changes, which
+    starts afresh whenever the Shell runs: step gives the next state, the
+    values to go on with, and whether to get any more of them, and done gives
+    what's left at the end.
+    """
+
+    def feed(out: B -> bool) -> bool:
+        # (these only ever have the newest state, and out's last answer)
+        state: _deque[X] = _deque([begin], maxlen=1)
+        wanted: _deque[bool] = _deque([True], maxlen=1)
+
+        def each(x: A) -> bool:
+            after, found, more = step(state[0], x)
+            state.append(after)
+            wanted.append(all(map(out, found)))
+            return wanted[0] and more
+
+        asShell(s).feed(each)
+        return wanted[0] and all(map(out, done(state[0])))
+
+    return Shell(feed)
+
+
+__all__ = [
+    "sh",
+    "Shell",
+    "asShell",
+    "fold",
+    "foldIO",
+    "reduce_",
+    "view",
+    "select",
+    "fromIO",
+    "scanning",
+]

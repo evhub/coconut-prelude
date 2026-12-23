@@ -1,0 +1,285 @@
+"""
+Text.PrettyPrint.Boxes (the boxes package): layouts of text in rows and
+columns.
+
+    names = vcat(left, map(text, ["one", "twenty"]))
+    counts = vcat(right, map(text, ["1", "20"]))
+    printBox(hsep(2, top, [names, counts]))
+
+Rows go beside each other with <> and <+>, and columns under each other with
+// and /+/.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStr
+from prelude.base.types import Unit
+from prelude.Data.List import intersperse
+
+
+union Alignment:
+    """data Alignment = AlignFirst | AlignCenter1 | AlignCenter2 | AlignLast -- in either direction"""
+    data AlignFirst()
+    data AlignCenter1()
+    data AlignCenter2()
+    data AlignLast()
+
+
+#: top, bottom, left, right, center1, center2 :: Alignment
+#: -- center1 is nearer to the start if there's an odd space, and center2 to the end
+top = left = AlignFirst()
+bottom = right = AlignLast()
+center1 = AlignCenter1()
+center2 = AlignCenter2()
+
+
+union Content:
+    """data Content = Blank | Text String | Row [Box] | Col [Box] | SubBox Alignment Alignment Box"""
+    data Blank()
+    data Text(written: str)
+    data Row(boxes: T.Tuple[Box, ...])
+    data Col(boxes: T.Tuple[Box, ...])
+    data SubBox(across: Alignment, down: Alignment, inside: Box)
+
+
+data Box(rows: int, cols: int, content: Content):
+    """data Box = Box {rows :: Int, cols :: Int, content :: Content}; instance Monoid Box -- beside each other"""
+
+    def __mappend__(self, other: Box) -> Box = hcat(top, [self, other])
+
+    @staticmethod
+    def __mempty__() -> Box = nullBox
+
+    def __floordiv__(self, other: Box) -> Box = vcat(left, [self, other])
+
+    def __str__(self) -> str = render(self)
+
+
+def emptyBox(rows: int, cols: int) -> Box =
+    """emptyBox :: Int -> Int -> Box"""
+    Box(rows, cols, Blank())
+
+
+#: nullBox :: Box
+nullBox = emptyBox(0, 0)
+
+
+def char(c: str) -> Box =
+    """char :: Char -> Box"""
+    Box(1, 1, Text(c))
+
+
+def text(t: str) -> Box =
+    """text :: String -> Box -- in one line"""
+    Box(1, len(t), Text(t))
+
+
+operator <+>
+operator /+/
+
+
+def (l: Box) <+> (r: Box) -> Box =
+    """(<+>) :: Box -> Box -> Box -- with a space between them"""
+    hcat(top, [l, emptyBox(0, 1), r])
+
+
+def (t: Box) /+/ (b: Box) -> Box =
+    """(/+/) :: Box -> Box -> Box -- with an empty line between them"""
+    vcat(left, [t, emptyBox(1, 0), b])
+
+
+def hcat(alignment: Alignment, boxes: Box$[]) -> Box:
+    """hcat :: Foldable f => Alignment -> f Box -> Box"""
+    row = tuple(boxes)
+    height = max(map(.rows, row), default=0)
+    return Box(height, sum(map(.cols, row)), Row(tuple(map(alignVert$(alignment, height), row))))
+
+
+def vcat(alignment: Alignment, boxes: Box$[]) -> Box:
+    """vcat :: Foldable f => Alignment -> f Box -> Box"""
+    column = tuple(boxes)
+    width = max(map(.cols, column), default=0)
+    return Box(sum(map(.rows, column)), width, Col(tuple(map(alignHoriz$(alignment, width), column))))
+
+
+def hsep(space: int, alignment: Alignment, boxes: Box$[]) -> Box =
+    """hsep :: Foldable f => Int -> Alignment -> f Box -> Box -- with this much space between them"""
+    punctuateH(alignment, emptyBox(0, space), boxes)
+
+
+def vsep(space: int, alignment: Alignment, boxes: Box$[]) -> Box =
+    """vsep :: Foldable f => Int -> Alignment -> f Box -> Box"""
+    punctuateV(alignment, emptyBox(space, 0), boxes)
+
+
+def punctuateH(alignment: Alignment, between: Box, boxes: Box$[]) -> Box =
+    """punctuateH :: Foldable f => Alignment -> Box -> f Box -> Box"""
+    hcat(alignment, intersperse(between, tuple(boxes)))
+
+
+def punctuateV(alignment: Alignment, between: Box, boxes: Box$[]) -> Box =
+    """punctuateV :: Foldable f => Alignment -> Box -> f Box -> Box"""
+    vcat(alignment, intersperse(between, tuple(boxes)))
+
+
+# Paragraphs:
+
+
+def _with_word(lines: T.Tuple[str, ...], word: str, width: int) -> T.Tuple[str, ...] =
+    match lines:
+        case (*done, last) if len(last) + len(word) + 1 <= width = (*done, last + " " + word)
+        case _ = (*lines, word)
+
+
+def _flow(width: int, t: str) -> T.List[str] =
+    """The lines of a paragraph; what's too long for one is cut off."""
+    [line[:width] for line in reduce(_with_word$(?, ?, width), t.split(), ())]
+
+
+def _column(alignment: Alignment, height: int, lines: str[]) -> Box =
+    alignVert(top, height, vcat(alignment, map(text, lines)))
+
+
+def para(alignment: Alignment, width: int, t: str) -> Box =
+    """para :: Alignment -> Int -> String -> Box -- text in lines of up to this many characters"""
+    _column(alignment, len(lines), lines) where:
+        lines = _flow(width, t)
+
+
+def columns(alignment: Alignment, width: int, height: int, t: str) -> T.List[Box] =
+    """columns :: Alignment -> Int -> Int -> String -> [Box] -- text in as many columns as it needs"""
+    [_column(alignment, height, lines[at : at + height]) for at in range(0, len(lines), height)] where:
+        lines = _flow(width, t)
+
+
+# Putting boxes in larger ones:
+
+
+def align(across: Alignment, down: Alignment, rows: int, cols: int, box: Box) -> Box =
+    """align :: Alignment -> Alignment -> Int -> Int -> Box -> Box -- in a box of this many rows and columns"""
+    Box(rows, cols, SubBox(across, down, box))
+
+
+def alignHoriz(alignment: Alignment, cols: int, box: Box) -> Box =
+    """alignHoriz :: Alignment -> Int -> Box -> Box"""
+    align(alignment, AlignFirst(), box.rows, cols, box)
+
+
+def alignVert(alignment: Alignment, rows: int, box: Box) -> Box =
+    """alignVert :: Alignment -> Int -> Box -> Box"""
+    align(AlignFirst(), alignment, rows, box.cols, box)
+
+
+def moveUp(n: int, box: Box) -> Box =
+    """moveUp :: Int -> Box -> Box -- with this much space under it"""
+    alignVert(top, box.rows + n, box)
+
+
+def moveDown(n: int, box: Box) -> Box =
+    """moveDown :: Int -> Box -> Box"""
+    alignVert(bottom, box.rows + n, box)
+
+
+def moveLeft(n: int, box: Box) -> Box =
+    """moveLeft :: Int -> Box -> Box"""
+    alignHoriz(left, box.cols + n, box)
+
+
+def moveRight(n: int, box: Box) -> Box =
+    """moveRight :: Int -> Box -> Box"""
+    alignHoriz(right, box.cols + n, box)
+
+
+# Rendering:
+
+
+def render(box: Box) -> str =
+    """render :: Box -> String -- every line ends with a newline, and is as wide as the box"""
+    "".join(line + "\n" for line in _rendered(box.rows, box.cols, box.content))
+
+
+def _before(alignment: Alignment, n: int) -> int =
+    """How many of n places are before the middle of an alignment."""
+    match alignment:
+        case AlignFirst() = 0
+        case AlignCenter1() = (n + 1) // 2
+        case AlignCenter2() = n // 2
+        case AlignLast() = n
+
+
+def _fit[A](alignment: Alignment, filler: A, size: int, xs: A[]) -> T.List[A]:
+    """As many as size of xs, keeping what's nearest to the alignment, or more with filler."""
+    skipped = _before(alignment, len(xs)) - _before(alignment, size)
+    kept = xs[max(skipped, 0) : max(skipped + size, 0)]
+    padding = [filler] * max(-skipped, 0)
+    return [*padding, *kept, *[filler] * (size - len(padding) - len(kept))]
+
+
+def _fit_line(alignment: Alignment, cols: int, line: str) -> str = "".join(_fit(alignment, " ", cols, line))
+
+
+def _resized(rows: int, cols: int, across: Alignment, down: Alignment, lines: T.List[str]) -> T.List[str] =
+    _fit(down, " " * cols, rows, [_fit_line(across, cols, line) for line in lines])
+
+
+def _rendered(rows: int, cols: int, content: Content) -> T.List[str] =
+    match content:
+        case Blank() = [" " * cols] * rows
+        case Text(t) = _resized(rows, cols, top, left, [t])
+        case Row(boxes) = _resized(rows, cols, top, left, list(map(
+            "".join, zip(*(_rendered(rows, box.cols, box.content) for box in boxes))
+        )))
+        case Col(boxes) = _resized(rows, cols, top, left, [
+            line for box in boxes for line in _rendered(box.rows, cols, box.content)
+        ])
+        case SubBox(across, down, box) = _resized(rows, cols, across, down, _rendered(box.rows, box.cols, box.content))
+
+
+def printBox(box: Box) -> IO[Unit] =
+    """printBox :: Box -> IO ()"""
+    putStr(render(box))
+
+
+__all__ = [
+    "columns",
+    "Alignment",
+    "top",
+    "bottom",
+    "left",
+    "right",
+    "center1",
+    "center2",
+    "Content",
+    "Box",
+    "emptyBox",
+    "nullBox",
+    "char",
+    "text",
+    "hcat",
+    "vcat",
+    "hsep",
+    "vsep",
+    "punctuateH",
+    "punctuateV",
+    "para",
+    "align",
+    "alignHoriz",
+    "alignVert",
+    "moveUp",
+    "moveDown",
+    "moveLeft",
+    "moveRight",
+    "render",
+    "printBox",
+    "AlignFirst",
+    "AlignCenter1",
+    "AlignCenter2",
+    "AlignLast",
+    "Blank",
+    "Text",
+    "Row",
+    "Col",
+    "SubBox",
+    (<+>).__name__,
+    (/+/).__name__,
+]

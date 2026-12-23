@@ -1,0 +1,189 @@
+"""
+Algebra.Graph.NonEmpty.AdjacencyMap (from the algebraic-graphs package):
+graphs that have at least one vertex.
+
+One is also an Algebra.Graph.AdjacencyMap, so all of the functions of those
+take it too. What's here is what's different: functions that end in a 1 take
+or give a NonEmpty, and the rest, whose graphs are of the type that they're
+given, are the same.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.List.NonEmpty import fromList as _nonempty, toList as _all
+from prelude.Data.Tree import Node
+from prelude.Algebra.Graph.Internal import showGraph
+from prelude.Algebra.Graph.AdjacencyMap import (
+    overlay, connect, isSubgraphOf, hasVertex, hasEdge, vertexCount, edgeCount, edgeList, vertexSet, edgeSet,
+    preSet, postSet, removeEdge, replaceVertex, mergeVertices, transpose, closure, reflexiveClosure,
+    symmetricClosure, transitiveClosure, consistent,
+)  # NOQA (re-exported)
+import prelude.Algebra.Graph.AdjacencyMap as _AM
+
+
+class AdjacencyMap[A](_AM.AdjacencyMap[A]):
+    """
+    newtype AdjacencyMap a = NAM {am :: AM.AdjacencyMap a}
+    """
+    __slots__ = ()
+
+    def __showsPrec__(self, d: int) -> (str -> str) = showGraph(d, ("vertex", "vertices1", "edge", "edges1"), (
+        _AM.vertexList(self), _AM.edgeList(self), _AM._in_edges(self),
+    ))
+
+    @staticmethod
+    def __vertex__[B](x: B) -> AdjacencyMap[B] = vertex(x)
+
+
+def _checked(g: _AM.AdjacencyMap[T.Any]) -> AdjacencyMap[T.Any]:
+    if _AM.isEmpty(g):
+        raise ValueError("Algebra.Graph.NonEmpty.AdjacencyMap: empty graph")
+    return AdjacencyMap(g.adjacencyMap)
+
+
+def toNonEmpty[A](g: _AM.AdjacencyMap[A]) -> Maybe[AdjacencyMap[A]] =
+    """toNonEmpty :: AM.AdjacencyMap a -> Maybe (AdjacencyMap a)"""
+    nothing if _AM.isEmpty(g) else Just(AdjacencyMap(g.adjacencyMap))
+
+
+def fromNonEmpty[A](g: AdjacencyMap[A]) -> _AM.AdjacencyMap[A] =
+    """fromNonEmpty :: AdjacencyMap a -> AM.AdjacencyMap a"""
+    _AM.AdjacencyMap(g.adjacencyMap)
+
+
+def vertex[A](x: A) -> AdjacencyMap[A] =
+    """vertex :: a -> AdjacencyMap a"""
+    _checked(_AM.vertex(x))
+
+
+def edge[A](x: A, y: A) -> AdjacencyMap[A] =
+    """edge :: Ord a => a -> a -> AdjacencyMap a"""
+    _checked(_AM.edge(x, y))
+
+
+def vertices1[A](xs: NonEmpty[A]) -> AdjacencyMap[A] =
+    """vertices1 :: Ord a => NonEmpty a -> AdjacencyMap a"""
+    _checked(_AM.vertices(_all(xs)))
+
+
+def edges1[A](xs: NonEmpty[(A; A)]) -> AdjacencyMap[A] =
+    """edges1 :: Ord a => NonEmpty (a, a) -> AdjacencyMap a"""
+    _checked(_AM.edges(_all(xs)))
+
+
+def overlays1[A](graphs: NonEmpty[AdjacencyMap[A]]) -> AdjacencyMap[A] =
+    """overlays1 :: Ord a => NonEmpty (AdjacencyMap a) -> AdjacencyMap a"""
+    _checked(_AM.overlays(_all(graphs)))
+
+
+def connects1[A](graphs: NonEmpty[AdjacencyMap[A]]) -> AdjacencyMap[A] =
+    """connects1 :: Ord a => NonEmpty (AdjacencyMap a) -> AdjacencyMap a"""
+    _checked(_AM.connects(_all(graphs)))
+
+
+def vertexList1[A](g: AdjacencyMap[A]) -> NonEmpty[A] =
+    """vertexList1 :: AdjacencyMap a -> NonEmpty a"""
+    _nonempty(_AM.vertexList(g))
+
+
+def path1[A](xs: NonEmpty[A]) -> AdjacencyMap[A] =
+    """path1 :: Ord a => NonEmpty a -> AdjacencyMap a"""
+    _checked(_AM.path(_all(xs)))
+
+
+def circuit1[A](xs: NonEmpty[A]) -> AdjacencyMap[A] =
+    """circuit1 :: Ord a => NonEmpty a -> AdjacencyMap a"""
+    _checked(_AM.circuit(_all(xs)))
+
+
+def clique1[A](xs: NonEmpty[A]) -> AdjacencyMap[A] =
+    """clique1 :: Ord a => NonEmpty a -> AdjacencyMap a"""
+    _checked(_AM.clique(_all(xs)))
+
+
+def biclique1[A](xs: NonEmpty[A], ys: NonEmpty[A]) -> AdjacencyMap[A] =
+    """biclique1 :: Ord a => NonEmpty a -> NonEmpty a -> AdjacencyMap a"""
+    _checked(_AM.biclique(_all(xs), _all(ys)))
+
+
+def star[A](x: A, ys: A$[]) -> AdjacencyMap[A] =
+    """star :: Ord a => a -> [a] -> AdjacencyMap a"""
+    _checked(_AM.star(x, ys))
+
+
+def stars1[A](xs: NonEmpty[(A; A$[])]) -> AdjacencyMap[A] =
+    """stars1 :: Ord a => NonEmpty (a, [a]) -> AdjacencyMap a"""
+    _checked(_AM.stars(_all(xs)))
+
+
+def tree[A](t: Node[A]) -> AdjacencyMap[A] =
+    """tree :: Ord a => Tree a -> AdjacencyMap a"""
+    _checked(_AM.tree(t))
+
+
+def removeVertex1[A](x: A, g: AdjacencyMap[A]) -> Maybe[AdjacencyMap[A]] =
+    """removeVertex1 :: Ord a => a -> AdjacencyMap a -> Maybe (AdjacencyMap a)"""
+    toNonEmpty(_AM.removeVertex(x, g))
+
+
+def gmap[A, B](func: A -> B, g: AdjacencyMap[A]) -> AdjacencyMap[B] =
+    """gmap :: (Ord a, Ord b) => (a -> b) -> AdjacencyMap a -> AdjacencyMap b"""
+    _checked(_AM.gmap(func, g))
+
+
+def induce1[A](pred: A -> bool, g: AdjacencyMap[A]) -> Maybe[AdjacencyMap[A]] =
+    """induce1 :: (a -> Bool) -> AdjacencyMap a -> Maybe (AdjacencyMap a)"""
+    toNonEmpty(_AM.induce(pred, g))
+
+
+def induceJust1[A](g: AdjacencyMap[Maybe[A]]) -> Maybe[AdjacencyMap[A]] =
+    """induceJust1 :: Ord a => AdjacencyMap (Maybe a) -> Maybe (AdjacencyMap a)"""
+    toNonEmpty(_AM.induceJust(g))
+
+
+__all__ = [
+    "AdjacencyMap",
+    "toNonEmpty",
+    "fromNonEmpty",
+    "vertex",
+    "edge",
+    "vertices1",
+    "edges1",
+    "overlays1",
+    "connects1",
+    "vertexList1",
+    "path1",
+    "circuit1",
+    "clique1",
+    "biclique1",
+    "star",
+    "stars1",
+    "tree",
+    "removeVertex1",
+    "gmap",
+    "induce1",
+    "induceJust1",
+    "overlay",
+    "connect",
+    "isSubgraphOf",
+    "hasVertex",
+    "hasEdge",
+    "vertexCount",
+    "edgeCount",
+    "edgeList",
+    "vertexSet",
+    "edgeSet",
+    "preSet",
+    "postSet",
+    "removeEdge",
+    "replaceVertex",
+    "mergeVertices",
+    "transpose",
+    "closure",
+    "reflexiveClosure",
+    "symmetricClosure",
+    "transitiveClosure",
+    "consistent",
+]

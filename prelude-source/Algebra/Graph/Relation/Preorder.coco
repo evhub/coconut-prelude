@@ -1,0 +1,64 @@
+"""
+Algebra.Graph.Relation.Preorder (from the algebraic-graphs package):
+reflexive and transitive relations, where everything is related to itself, and x is related to z if it's
+related to a y that's related to z:
+
+    fromRelation(path([1, 2])) == fromRelation(edges([(1, 1), (1, 2), (2, 2)]))
+
+They're made by fromRelation, or by the functions of Algebra.Graph.Class, and
+put together as every type of graph is.
+"""
+
+import typing as T
+
+from prelude.base.show import showsPrec
+from prelude.Algebra.Graph.Internal import Algebraic, ordered
+from prelude.Algebra.Graph.Relation import Relation, empty, vertex
+from prelude.Algebra.Graph.AdjacencyMap import closure, connect, overlay
+
+
+@ordered
+data PreorderRelation[A](related: Relation[A]) from Algebraic:
+    """
+    newtype PreorderRelation a = PreorderRelation {fromPreorder :: Relation a}
+    """
+    def __overlay__(self, other: T.Any) -> PreorderRelation[A] = PreorderRelation(overlay(self.related, other.related))
+
+    def __connect__(self, other: T.Any) -> PreorderRelation[A] = PreorderRelation(connect(self.related, other.related))
+
+    @staticmethod
+    def __vertex__(x: T.Any) -> PreorderRelation[T.Any] = PreorderRelation(vertex(x))
+
+    @staticmethod
+    def __mempty__() -> PreorderRelation[T.Any] = PreorderRelation(empty)
+
+    def __toAdjacencyMap__(self) -> T.Any = toRelation(self).__toAdjacencyMap__()
+
+    def __eq__(self, other: object) -> bool = other `isinstance` PreorderRelation and toRelation(self) == toRelation(
+        other
+    )
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(toRelation(self))
+
+    def __orderKey__(self) -> T.Any = toRelation(self).__orderKey__()
+
+    def __showsPrec__(self, d: int) -> (str -> str) = showsPrec(d, toRelation(self))
+
+
+def fromRelation[A](r: Relation[A]) -> PreorderRelation[A] =
+    """fromRelation :: Relation a -> PreorderRelation a"""
+    PreorderRelation(r)
+
+
+def toRelation[A](r: PreorderRelation[A]) -> Relation[A] =
+    """toRelation :: Ord a => PreorderRelation a -> Relation a"""
+    closure(r.related)
+
+
+__all__ = [
+    "PreorderRelation",
+    "fromRelation",
+    "toRelation",
+]
