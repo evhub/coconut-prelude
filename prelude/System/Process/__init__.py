@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa2188f61
+# __coconut_hash__ = 0xfd335cdf
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/System/Process/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -933,7 +933,7 @@ def _check(name: str, cp: CreateProcess, code: ExitCode) -> T.Tuple[()]:  #321 (
     if _coconut_match_check_3:  #322 (line in Coconut source)
         n = _coconut_match_set_name_n  #322 (line in Coconut source)
     if _coconut_match_check_3:  #322 (line in Coconut source)
-        raise OSError("{_coconut_format_0}: {_coconut_format_1} (exit {_coconut_format_2}): failed".format(_coconut_format_0=(name), _coconut_format_1=(_describe(cp)), _coconut_format_2=(n)))  #323 (line in Coconut source)
+        raise OSError(f"{name}: {_describe(cp)} (exit {n}): failed")  #323 (line in Coconut source)
     return ()  #324 (line in Coconut source)
 
 

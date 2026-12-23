@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4f89a9a2
+# __coconut_hash__ = 0x6aa9c085
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Libyaml/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ documents can be nested as deeply as you like.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -695,7 +695,7 @@ def _content(  #223 (line in Coconut source)
                 assert name is not None or tag is not None  #252 (line in Coconut source)
             return EventScalar("", _tag(tag or ""), Plain(), anchor), start, end, _pop(p)  #253 (line in Coconut source)
     if _coconut_case_match_check_5 is False:  #254 (line in Coconut source)
-        raise _failure(p, "did not find expected node content", "while parsing a {_coconut_format_0} node".format(_coconut_format_0=(context)))  #255 (line in Coconut source)
+        raise _failure(p, "did not find expected node content", f"while parsing a {context} node")  #255 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_content)  #223 (line in Coconut source)

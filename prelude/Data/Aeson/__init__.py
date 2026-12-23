@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe7681fa
+# __coconut_hash__ = 0x9e9198b7
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Aeson/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -56,7 +56,7 @@ functions field, fieldMaybe, and pair; (.!=) is an operator.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -744,8 +744,8 @@ def camelTo2(sep: str, name: str) -> str:  #244 (line in Coconut source)
     camelTo2 :: Char -> String -> String
     -- camelTo2("_", "CamelAPICase") == "camel_api_case"
     """  #248 (line in Coconut source)
-    return _coconut_tail_call_of(((_re.sub)(r"([a-z0-9])([A-Z])", r"\1{_coconut_format_0}\2".format(_coconut_format_0=(sep)),  #249 (line in Coconut source)
-        (_re.sub)(r"([^\W_])([A-Z][a-z])", r"\1{_coconut_format_0}\2".format(_coconut_format_0=(sep)), name)))  #251 (line in Coconut source)
+    return _coconut_tail_call_of(((_re.sub)(r"([a-z0-9])([A-Z])", fr"\1{sep}\2",  #249 (line in Coconut source)
+        (_re.sub)(r"([^\W_])([A-Z][a-z])", fr"\1{sep}\2", name)))  #251 (line in Coconut source)
         .lower)()  #253 (line in Coconut source)
 
 
@@ -1080,7 +1080,7 @@ else:  #264 (line in Coconut source)
                 if _coconut_match_check_0:  #284 (line in Coconut source)
                     x = _coconut_match_set_name_x  #284 (line in Coconut source)
 
-                    raise TypeError("no ToJSON instance for {_coconut_format_0}".format(_coconut_format_0=(type(x).__name__)))  #285 (line in Coconut source)
+                    raise TypeError(f"no ToJSON instance for {type(x).__name__}")  #285 (line in Coconut source)
 
 
 
@@ -1785,7 +1785,7 @@ def _bracketed(start: str, end: str, indent: _coconut.typing.Optional[int], marg
     _coconut_where_gap_0 = "" if indent is None else margin + " " * indent  #452 (line in Coconut source)
 
 
-    return start + ",{_coconut_format_0}".format(_coconut_format_0=(_coconut_where_gap_0)).join(["", *items])[1:] + ("" if indent is None else margin) + end  #451 (line in Coconut source)
+    return start + f",{_coconut_where_gap_0}".join(["", *items])[1:] + ("" if indent is None else margin) + end  #451 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bracketed)  #450 (line in Coconut source)
 
@@ -1899,7 +1899,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_type_name)  #483 (line in Coco
 
 @_coconut_tco  #487 (line in Coconut source)
 def _mismatch(tp_name: str, expected: str, v: T.Any) -> Either:  #487 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("parsing {_coconut_format_0} failed, expected {_coconut_format_1}, but encountered {_coconut_format_2}".format(_coconut_format_0=(tp_name), _coconut_format_1=(expected), _coconut_format_2=(_value_type_name(v))))  #488 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"parsing {tp_name} failed, expected {expected}, but encountered {_value_type_name(v)}")  #488 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_mismatch)  #487 (line in Coconut source)
@@ -2216,7 +2216,7 @@ else:  #525 (line in Coconut source)
             if _coconut_match_check_4:  #539 (line in Coconut source)
                 m = _coconut_match_set_name_m  #539 (line in Coconut source)
 
-                return _coconut_tail_call_of(Left)("parsing Int failed, unexpected floating number {_coconut_format_0}".format(_coconut_format_0=(m)))  #539 (line in Coconut source)
+                return _coconut_tail_call_of(Left)(f"parsing Int failed, unexpected floating number {m}")  #539 (line in Coconut source)
 
         if not _coconut_match_check_4:  #540 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #540 (line in Coconut source)
@@ -2739,7 +2739,7 @@ else:  #588 (line in Coconut source)
                 if abs(e) > 1024:  #591 (line in Coconut source)
 
                     return _coconut_tail_call_of(Left)(  #591 (line in Coconut source)
-                        "found a number with exponent {_coconut_format_0}, but it must not be greater than 1024 (or less than -1024)".format(_coconut_format_0=(e)))  #592 (line in Coconut source)
+                        f"found a number with exponent {e}, but it must not be greater than 1024 (or less than -1024)")  #592 (line in Coconut source)
                 else:  #591 (line in Coconut source)
                     _coconut_match_check_5 = False  #591 (line in Coconut source)
 
@@ -2770,7 +2770,7 @@ else:  #588 (line in Coconut source)
 def _parse_integral(n: T.Any) -> Either:  #597 (line in Coconut source)
     if isInteger(n):  #598 (line in Coconut source)
         return _coconut_tail_call_of(Right)(int(n))  #598 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("parsing Int failed, unexpected floating number {_coconut_format_0}".format(_coconut_format_0=(n)))  #598 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"parsing Int failed, unexpected floating number {n}")  #598 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_integral)  #597 (line in Coconut source)
@@ -2841,7 +2841,7 @@ def _parse_int_type(tp: T.Any, v: Value) -> Either:  #608 (line in Coconut sourc
     return _coconut_tail_call_of(_parse(int, v).__bind__)(lambda n:  #610 (line in Coconut source)
         (lambda x: (  #611 (line in Coconut source)
             Right(x) if x is not None and int(x) == n  #612 (line in Coconut source)
-            else Left("parsing {_coconut_format_0} failed, value is out of range: {_coconut_format_1}".format(_coconut_format_0=(tp.__name__), _coconut_format_1=(n)))))(  #613 (line in Coconut source)
+            else Left(f"parsing {tp.__name__} failed, value is out of range: {n}")))(  #613 (line in Coconut source)
         (safe_call(tp, n)).result_or(None)))  #611 (line in Coconut source)
 
 
@@ -2852,7 +2852,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_int_type)  #608 (line in
 def _parse_union(tp: T.Any, args: T.Tuple[T.Any, ...], v: Value) -> Either:  #618 (line in Coconut source)
     if (__coconut_none_coalesce_2__ := next((r for r in (_parse(a, v) for a in args) if (isinstance)(r, Right)), None)) is None:  #619 (line in Coconut source)
         return _coconut_tail_call_of(Left)(  #619 (line in Coconut source)
-            "parsing {_coconut_format_0} failed, no alternative matched {_coconut_format_1}".format(_coconut_format_0=(_type_name(tp)), _coconut_format_1=(_value_type_name(v))))  #620 (line in Coconut source)
+            f"parsing {_type_name(tp)} failed, no alternative matched {_value_type_name(v)}")  #620 (line in Coconut source)
     return __coconut_none_coalesce_2__  #619 (line in Coconut source)
 
 
@@ -2939,7 +2939,7 @@ else:  #636 (line in Coconut source)
                 if args and len(args) != len(elems):  #641 (line in Coconut source)
 
                     return _coconut_tail_call_of(Left)(  #641 (line in Coconut source)
-                        "parsing {_coconut_format_0}-tuple failed, expected an array of length {_coconut_format_1}, but encountered an array of length {_coconut_format_2}".format(_coconut_format_0=(len(args)), _coconut_format_1=(len(args)), _coconut_format_2=(len(elems))))  #642 (line in Coconut source)
+                        f"parsing {len(args)}-tuple failed, expected an array of length {len(args)}, but encountered an array of length {len(elems)}")  #642 (line in Coconut source)
                 else:  #641 (line in Coconut source)
                     _coconut_match_check_7 = False  #641 (line in Coconut source)
 
@@ -3003,7 +3003,7 @@ else:  #636 (line in Coconut source)
 
 @_coconut_tco  #650 (line in Coconut source)
 def _parse_elems(tps: T.List[T.Any], elems: _coconut.typing.Sequence[Value]) -> Either:  #650 (line in Coconut source)
-    return _coconut_tail_call_of(_sequence)((_at("[{_coconut_format_0}]".format(_coconut_format_0=(i)), _parse(tp, e)) for i, (tp, e) in enumerate(zip(tps, elems))))  #651 (line in Coconut source)
+    return _coconut_tail_call_of(_sequence)((_at(f"[{i}]", _parse(tp, e)) for i, (tp, e) in enumerate(zip(tps, elems))))  #651 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_elems)  #650 (line in Coconut source)
@@ -3077,7 +3077,7 @@ else:  #654 (line in Coconut source)
                 key = _coconut_match_set_name_key  #665 (line in Coconut source)
 
                 return _coconut_tail_call_of({"true": Right(True), "false": Right(False)}.get)(  #665 (line in Coconut source)
-                    key, Left("parsing Bool failed, cannot parse key {_coconut_format_0!r} into Bool".format(_coconut_format_0=(key))))  #666 (line in Coconut source)
+                    key, Left(f"parsing Bool failed, cannot parse key {key!r} into Bool"))  #666 (line in Coconut source)
 
         if not _coconut_match_check_8:  #668 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #668 (line in Coconut source)
@@ -3101,7 +3101,7 @@ else:  #654 (line in Coconut source)
 
                     return _coconut_tail_call_of(((fmap)(Right,  #670 (line in Coconut source)
                         safe_call(tp, key)))  #669 (line in Coconut source)
-                        .result_or)(Left("parsing {_coconut_format_0} failed, could not parse key {_coconut_format_1!r}".format(_coconut_format_0=(_haskell_names.get(tp, tp.__name__)), _coconut_format_1=(key))))  #671 (line in Coconut source)
+                        .result_or)(Left(f"parsing {_haskell_names.get(tp, tp.__name__)} failed, could not parse key {key!r}"))  #671 (line in Coconut source)
                 else:  #668 (line in Coconut source)
                     _coconut_match_check_8 = False  #668 (line in Coconut source)
 
@@ -3231,7 +3231,7 @@ def _parse_data(opts: Options, cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.A
         return _coconut_tail_call_of(_mismatch)(cls.__name__, "Object", v)  #715 (line in Coconut source)
     unknown = v.items.keys() - {*map(opts.fieldLabelModifier, types), _tag_field(opts.sumEncoding)}  #716 (line in Coconut source)
     if opts.rejectUnknownFields and unknown:  #717 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("parsing {_coconut_format_0} failed, unknown fields: {_coconut_format_1!r}".format(_coconut_format_0=(cls.__name__), _coconut_format_1=(sorted(unknown))))  #718 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"parsing {cls.__name__} failed, unknown fields: {sorted(unknown)!r}")  #718 (line in Coconut source)
     fields = (_parse_field(opts, cls, tp, v.items, name) for name, tp in types.items())  #719 (line in Coconut source)
     return _coconut_tail_call_of((fmap))(lambda values: cls(*values), _sequence(fields))  #720 (line in Coconut source)
 
@@ -3256,7 +3256,7 @@ def _parse_field(opts: Options, cls: T.Any, tp: T.Any, items: T.Mapping[str, Val
         return _coconut_tail_call_of(Right)(cls._field_defaults[name])  #732 (line in Coconut source)
     if opts.allowOmittedFields and _is_optional(tp):  #733 (line in Coconut source)
         return _coconut_tail_call_of(Right)(T.cast(Just[T.Any], omittedField(tp)).x)  #734 (line in Coconut source)
-    return _coconut_tail_call_of(Left)('parsing {_coconut_format_0} failed, key "{_coconut_format_1}" not found'.format(_coconut_format_0=(cls.__name__), _coconut_format_1=(label)))  #735 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f'parsing {cls.__name__} failed, key "{label}" not found')  #735 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_field)  #726 (line in Coconut source)
@@ -3310,7 +3310,7 @@ def _parse_variant(  #746 (line in Coconut source)
         return _coconut_tail_call_of(_parse_data)(  #757 (line in Coconut source)
             opts, variants[name], args, base, contents if variants[name]._fields else emptyObject)  #758 (line in Coconut source)
     if _coconut_case_match_check_4 is False:  #760 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("parsing {_coconut_format_0} failed, expected one of the tags {_coconut_format_1!r}".format(_coconut_format_0=(base.__name__), _coconut_format_1=(sorted(variants))))  #761 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"parsing {base.__name__} failed, expected one of the tags {sorted(variants)!r}")  #761 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_variant)  #746 (line in Coconut source)
@@ -3444,7 +3444,7 @@ def _parse_untagged(  #774 (line in Coconut source)
 
 
     if (__coconut_none_coalesce_3__ := next(_coconut_where_successes_0, None)) is None:  #778 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("parsing {_coconut_format_0} failed, no variant matched {_coconut_format_1}".format(_coconut_format_0=(base.__name__), _coconut_format_1=(_value_type_name(v))))  #778 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"parsing {base.__name__} failed, no variant matched {_value_type_name(v)}")  #778 (line in Coconut source)
     return __coconut_none_coalesce_3__  #778 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_untagged)  #774 (line in Coconut source)
@@ -3552,7 +3552,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_loads)  #841 (line in Coconut 
 
 
 def _no_constant(name: str) -> T.NoReturn:  #850 (line in Coconut source)
-    raise ValueError("{_coconut_format_0} isn't JSON".format(_coconut_format_0=(name)))  #851 (line in Coconut source)
+    raise ValueError(f"{name} isn't JSON")  #851 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_no_constant)  #850 (line in Coconut source)
@@ -3708,7 +3708,7 @@ def _with(name: str, kind: type, func: _coconut.typing.Callable[[T.Any], Either]
     if (isinstance)(v, kind):  #956 (line in Coconut source)
         return _coconut_tail_call_of(func)(v[0])  #956 (line in Coconut source)
     return _coconut_tail_call_of(Left)(  #956 (line in Coconut source)
-        "parsing {_coconut_format_0} failed, expected {_coconut_format_1}, but encountered {_coconut_format_2}".format(_coconut_format_0=(name), _coconut_format_1=(kind.__name__), _coconut_format_2=(_value_type_name(v))))  #957 (line in Coconut source)
+        f"parsing {name} failed, expected {kind.__name__}, but encountered {_value_type_name(v)}")  #957 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with)  #955 (line in Coconut source)
@@ -3787,7 +3787,7 @@ def typeMismatch(expected: str, v: Value) -> Either:  #1004 (line in Coconut sou
     typeMismatch :: String -> Value -> Parser a
     -- fails, saying what kind of JSON value was expected instead of v
     """  #1008 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("expected {_coconut_format_0}, but encountered {_coconut_format_1}".format(_coconut_format_0=(expected), _coconut_format_1=(_value_type_name(v))))  #1009 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"expected {expected}, but encountered {_value_type_name(v)}")  #1009 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(typeMismatch)  #1004 (line in Coconut source)
@@ -3798,7 +3798,7 @@ def unexpected(v: Value) -> Either:  #1012 (line in Coconut source)
     """
     unexpected :: Value -> Parser a
     """  #1015 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("unexpected {_coconut_format_0}".format(_coconut_format_0=(_value_type_name(v))))  #1016 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"unexpected {_value_type_name(v)}")  #1016 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(unexpected)  #1012 (line in Coconut source)
@@ -3875,7 +3875,7 @@ def explicitParseField(parser: _coconut.typing.Callable[[Value], Either], obj: T
     """  #1064 (line in Coconut source)
     if key in obj:  #1065 (line in Coconut source)
         return _coconut_tail_call_of(_at)(_key_path(key), parser(obj[key]))  #1065 (line in Coconut source)
-    return _coconut_tail_call_of(Left)('key "{_coconut_format_0}" not found'.format(_coconut_format_0=(key)))  #1065 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f'key "{key}" not found')  #1065 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(explicitParseField)  #1060 (line in Coconut source)
@@ -4003,7 +4003,7 @@ def parseIndexedJSON(parser: _coconut.typing.Callable[[Value], Either], i: int, 
     parseIndexedJSON :: (Value -> Parser a) -> Int -> Value -> Parser a
     -- parses an element of an Array, adding its index to an error
     """  #1128 (line in Coconut source)
-    return _coconut_tail_call_of(_at)("[{_coconut_format_0}]".format(_coconut_format_0=(i)), parser(v))  #1129 (line in Coconut source)
+    return _coconut_tail_call_of(_at)(f"[{i}]", parser(v))  #1129 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseIndexedJSON)  #1124 (line in Coconut source)
@@ -4062,7 +4062,7 @@ def _parse_text(name: str, parser: _coconut.typing.Callable[[str], Maybe[T.Any]]
             if _coconut_match_temp_140 is not None:  #1156 (line in Coconut source)
                 _coconut_case_match_check_6 = True  #1156 (line in Coconut source)
         if _coconut_case_match_check_6 is True:  #1156 (line in Coconut source)
-            return _coconut_tail_call_of(Left)("could not parse {_coconut_format_0}: {_coconut_format_1!r}".format(_coconut_format_0=(name), _coconut_format_1=(text)))  #1156 (line in Coconut source)
+            return _coconut_tail_call_of(Left)(f"could not parse {name}: {text!r}")  #1156 (line in Coconut source)
 
 
     if _coconut_case_match_check_6 is False:  #1154 (line in Coconut source)

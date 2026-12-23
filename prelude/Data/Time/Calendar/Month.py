@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc2109d5d
+# __coconut_hash__ = 0xae5d79b4
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/Month.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Time.Calendar.Month: months of a particular year, such as 2024-01.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -122,7 +122,7 @@ class Month(_coconut.typing.NamedTuple("Month", [("months", 'int')])):  #16 (lin
     def __show__(self) -> str:  #23 (line in Coconut source)
         _coconut_where_year_0, _coconut_where_month_0 = toYearMonth(self)  #24 (line in Coconut source)
 
-        return "{_coconut_format_0}-{_coconut_format_1:02d}".format(_coconut_format_0=(_show_year(_coconut_where_year_0)), _coconut_format_1=(_coconut_where_month_0))  #23 (line in Coconut source)
+        return f"{_show_year(_coconut_where_year_0)}-{_coconut_where_month_0:02d}"  #23 (line in Coconut source)
 
 
     def __fromEnum__(self) -> int:  #26 (line in Coconut source)

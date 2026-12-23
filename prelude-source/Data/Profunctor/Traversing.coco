@@ -1,0 +1,198 @@
+"""
+Data.Profunctor.Traversing (the profunctors package): profunctors that go
+through any Traversable, and the cofree and free ones.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, \fmap, liftA2, pure, Pure
+
+from prelude.base.newtype import Wrapper
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Profunctor import dimap, traverseP, wander  # NOQA (re-exported)
+from prelude.Data.Profunctor.Internal import Rmapped
+from prelude.base.types import Left, Right, either
+
+_swap_either = either$(Right, Left)
+
+
+# (each of these is a class's method by way of wander, for a new Traversing
+#  profunctor's instances of its superclasses)
+
+
+def dimapWandering(f: T.Any -> T.Any, g: T.Any -> T.Any, p: T.Any) -> T.Any =
+    """
+    dimapWandering :: Traversing p => (a' -> a) -> (b -> b') -> p a b -> p a' b'
+    """
+    wander((k => f ..> k ..> fmap$(g)), p)
+
+
+def lmapWandering(f: T.Any -> T.Any, p: T.Any) -> T.Any =
+    """
+    lmapWandering :: Traversing p => (a -> b) -> p b c -> p a c
+    """
+    wander((k => f ..> k), p)
+
+
+def rmapWandering(g: T.Any -> T.Any, p: T.Any) -> T.Any =
+    """
+    rmapWandering :: Traversing p => (b -> c) -> p a b -> p a c
+    """
+    wander((k => k ..> fmap$(g)), p)
+
+
+def firstTraversing(p: T.Any) -> T.Any =
+    """
+    firstTraversing :: Traversing p => p a b -> p (a, c) (b, c)
+    """
+    wander((k => (def ((x, z)) => fmap(y => (y, z), k(x)))), p)
+
+
+def secondTraversing(p: T.Any) -> T.Any =
+    """
+    secondTraversing :: Traversing p => p a b -> p (c, a) (c, b)
+    """
+    # (not traverseP, since a tuple is a list here, so that would go through both sides)
+    wander((k => (def ((z, x)) => fmap(y => (z, y), k(x)))), p)
+
+
+def leftTraversing(p: T.Any) -> T.Any =
+    """
+    leftTraversing :: Traversing p => p a b -> p (Either a c) (Either b c)
+    """
+    dimap(_swap_either, _swap_either, traverseP(p))
+
+
+def rightTraversing(p: T.Any) -> T.Any =
+    """
+    rightTraversing :: Traversing p => p a b -> p (Either c a) (Either c b)
+    """
+    traverseP(p)
+
+
+class _ByTraversing:
+    """What a Traversing is by way of traverse' and wander."""
+    __slots__ = ()
+
+    def __first__(self) -> T.Any = firstTraversing(self)
+
+    def __second__(self) -> T.Any = secondTraversing(self)
+
+    def __left__(self) -> T.Any = leftTraversing(self)
+
+    def __right__(self) -> T.Any = rightTraversing(self)
+
+
+data _Bazaar(runBazaar: (T.Any -> T.Any) -> T.Any) from Monadic[T.Any]:
+    """newtype Bazaar a b t = Bazaar {runBazaar :: forall f. Applicative f => (a -> f b) -> f t}"""
+
+    def __fmap__(self, func: T.Any -> T.Any) -> _Bazaar = _Bazaar(k => fmap(func, self.runBazaar(k)))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> _Bazaar = _Bazaar(const(pure(x)))
+
+    def __ap__(self, other: _Bazaar) -> _Bazaar =
+        _Bazaar(k => liftA2((<|), self.runBazaar(k), other.runBazaar(k)))
+
+
+data _Baz(runBaz: (T.Any -> T.Any) -> T.Any):
+    """
+    newtype Baz t b a = Baz {runBaz :: forall f. Applicative f => (a -> f b) -> f t}
+    -- what a traversal has found, as a Traversable
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> _Baz = _Baz(k => self.runBaz(func ..> k))
+
+    def __toList__(self) -> T.Any$[] = (self.runBaz(x => Const((x,))) `asTypeOf` Const(())).getConst
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
+        _to_baz(self.runBaz(x => Compose(fmap((y => _Bazaar(k => k(y))), func(x)))))
+
+
+case def _to_baz:
+    type(m: T.Any) -> T.Any
+    case(Pure(x)) = pure(_Baz(const(pure(x))))
+    case(Compose(m)) = fmap(
+        (bazaar => _Baz(k => pure(bazaar.x) if bazaar `isinstance` Pure else bazaar.runBazaar(k))), m
+    )
+
+
+def sold(baz: _Baz) -> T.Any = (baz.runBaz(Identity) `asTypeOf` Identity(None)).runIdentity
+
+
+def wandering(trav: T.Any, within: T.Any -> T.Any, p: T.Any) -> T.Any =
+    """wander, for a p with traverse' (given as within) but no __wander__."""
+    dimap(s => _Baz(k => trav(k)(s)), sold, within(p))
+
+
+data CofreeTraversing(runCofreeTraversing: T.Any) from _ByTraversing, Rmapped, Wrapper:
+    """
+    newtype CofreeTraversing p a b = CofreeTraversing {runCofreeTraversing :: forall f. Traversable f => p (f a) (f b)}
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> CofreeTraversing =
+        CofreeTraversing(dimap(fmap$(f), fmap$(g), self.runCofreeTraversing))
+
+    def __wander__(self, trav: T.Any) -> T.Any =
+        wandering(trav, (_ => self.__biextend__(ident).runCofreeTraversing), self)
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> CofreeTraversing = CofreeTraversing(nat(self.runCofreeTraversing))
+
+    def __biextract__(self) -> T.Any = dimap(Identity, .runIdentity, self.runCofreeTraversing)
+
+    def __biextend__(self, func: CofreeTraversing -> T.Any) -> CofreeTraversing =
+        CofreeTraversing(func(CofreeTraversing(dimap(Compose, .getCompose, self.runCofreeTraversing))))
+
+
+runCofreeTraversing = .runCofreeTraversing
+
+
+data FreeTraversing(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from _ByTraversing, Rmapped:
+    """
+    data FreeTraversing p a b = forall f x y. Traversable f => FreeTraversing (f y -> b) (p x y) (a -> f x)
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> FreeTraversing =
+        FreeTraversing(self.after ..> g, self.inner, f ..> self.before)
+
+    def __wander__(self, trav: T.Any) -> T.Any = wandering(trav, .__through__(), self)
+
+    def __through__(self) -> FreeTraversing =
+        # traverse'
+        FreeTraversing(.getCompose ..> fmap$(self.after), self.inner, fmap$(self.before) ..> Compose)
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> FreeTraversing = self |> ._replace(inner=nat(self.inner))
+
+    @staticmethod
+    def __bireturn__(p: T.Any) -> FreeTraversing = FreeTraversing(.runIdentity, p, Identity)
+
+    def __bibind__(self, func: T.Any -> FreeTraversing) -> FreeTraversing =
+        FreeTraversing(
+            .getCompose ..> fmap$(inside.after) ..> self.after,
+            inside.inner,
+            self.before ..> fmap$(inside.before) ..> Compose,
+        ) where:
+            inside = func(self.inner)
+
+    @staticmethod
+    def __unit__(p: T.Any) -> CofreeTraversing = CofreeTraversing(FreeTraversing(ident, p, ident))
+
+    def __counit__(self) -> T.Any = dimap(self.before, self.after, self.inner.runCofreeTraversing)
+
+
+__all__ = [
+    "traverseP",
+    "wander",
+    "CofreeTraversing",
+    "runCofreeTraversing",
+    "FreeTraversing",
+    "dimapWandering",
+    "lmapWandering",
+    "rmapWandering",
+    "firstTraversing",
+    "secondTraversing",
+    "leftTraversing",
+    "rightTraversing",
+]

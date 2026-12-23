@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb8c686f9
+# __coconut_hash__ = 0xcd84aeb7
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/examples/report.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ each region.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -234,7 +234,7 @@ async def report(opts: Options) -> IO[Unit]:  #76 (line in Coconut source)
     if _coconut_case_match_check_0:  #79 (line in Coconut source)
         err = _coconut_match_set_name_err  #79 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #79 (line in Coconut source)
-        return die("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(opts.file), _coconut_format_1=(err)))  #80 (line in Coconut source)
+        return die(f"{opts.file}: {err}")  #80 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #81 (line in Coconut source)
         if TYPE_CHECKING:  #81 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #81 (line in Coconut source)

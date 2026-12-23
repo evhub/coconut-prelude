@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x24d6cf0
+# __coconut_hash__ = 0x35683e3
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/UUID/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ and V5 from a name. Data.UUID.Util has what's inside of one.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -140,7 +140,7 @@ class UUID(_coconut.typing.NamedTuple("UUID", [("number", 'int')])):  #22 (line 
 
 
     def __repr__(self) -> str:  #29 (line in Coconut source)
-        return "<UUID {_coconut_format_0}>".format(_coconut_format_0=(toString(self)))  #29 (line in Coconut source)
+        return f"<UUID {toString(self)}>"  #29 (line in Coconut source)
 
 
     @staticmethod  #31 (line in Coconut source)
@@ -241,7 +241,7 @@ def toString(uuid: UUID) -> str:  #91 (line in Coconut source)
     toString :: UUID -> String
     -- in lower case, with hyphens
     """  #95 (line in Coconut source)
-    _coconut_where_digits_0 = "{_coconut_format_0:032x}".format(_coconut_format_0=(uuid.number))  #97 (line in Coconut source)
+    _coconut_where_digits_0 = f"{uuid.number:032x}"  #97 (line in Coconut source)
 
 
     return "-".join((_coconut_where_digits_0[:8], _coconut_where_digits_0[8:12], _coconut_where_digits_0[12:16], _coconut_where_digits_0[16:20], _coconut_where_digits_0[20:]))  #96 (line in Coconut source)
@@ -249,7 +249,7 @@ def toString(uuid: UUID) -> str:  #91 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(toString)  #91 (line in Coconut source)
 
 
-_text = re.compile("-".join(("[0-9a-fA-F]{{{_coconut_format_0}}}".format(_coconut_format_0=(n)) for n in (8, 4, 4, 4, 12))))  #100 (line in Coconut source)
+_text = re.compile("-".join((f"[0-9a-fA-F]{{{n}}}" for n in (8, 4, 4, 4, 12))))  #100 (line in Coconut source)
 
 
 @_coconut_tco  #103 (line in Coconut source)

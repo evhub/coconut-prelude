@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd568aa03
+# __coconut_hash__ = 0xed5c8d63
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Patterns/Eval.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ A computation (Haskell's M a) is a function from a path's fields:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -390,7 +390,7 @@ else:  #41 (line in Coconut source)
             if _coconut_match_check_1:  #46 (line in Coconut source)
                 s = _coconut_match_set_name_s  #46 (line in Coconut source)
 
-                return _coconut_tail_call_of(error)("Not a number: {_coconut_format_0}".format(_coconut_format_0=(s)))  #46 (line in Coconut source)
+                return _coconut_tail_call_of(error)(f"Not a number: {s}")  #46 (line in Coconut source)
 
         if not _coconut_match_check_1:  #47 (line in Coconut source)
             if TYPE_CHECKING:  #47 (line in Coconut source)
@@ -408,7 +408,7 @@ else:  #41 (line in Coconut source)
             if _coconut_match_check_1:  #47 (line in Coconut source)
                 s = _coconut_match_set_name_s  #47 (line in Coconut source)
 
-                return _coconut_tail_call_of(error)("String is not numeric: {_coconut_format_0}".format(_coconut_format_0=(s)))  #47 (line in Coconut source)
+                return _coconut_tail_call_of(error)(f"String is not numeric: {s}")  #47 (line in Coconut source)
 
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc5e01706
+# __coconut_hash__ = 0xb28783
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/ConsoleReporter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ terminal, as they come in.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -177,9 +177,9 @@ class Quiet(_coconut.typing.NamedTuple("Quiet", [("isQuiet", 'bool')]), IsOption
     __slots__ = ()  #43 (line in Coconut source)
     _coconut_is_data = True  #43 (line in Coconut source)
     __match_args__ = ('isQuiet',)  #43 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #43 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #43 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #43 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #43 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #43 (line in Coconut source)
     def __eq__(self, other):  #43 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #43 (line in Coconut source)
@@ -224,9 +224,9 @@ class HideSuccesses(_coconut.typing.NamedTuple("HideSuccesses", [("isHiding", 'b
     __slots__ = ()  #60 (line in Coconut source)
     _coconut_is_data = True  #60 (line in Coconut source)
     __match_args__ = ('isHiding',)  #60 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #60 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #60 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #60 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #60 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #60 (line in Coconut source)
     def __eq__(self, other):  #60 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #60 (line in Coconut source)
@@ -271,9 +271,9 @@ class MinDurationToReport(_coconut.typing.NamedTuple("MinDurationToReport", [("m
     __slots__ = ()  #77 (line in Coconut source)
     _coconut_is_data = True  #77 (line in Coconut source)
     __match_args__ = ('minDurationMicros',)  #77 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #77 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #77 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #77 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #77 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #77 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #77 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #77 (line in Coconut source)
     def __eq__(self, other):  #77 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #77 (line in Coconut source)
@@ -356,9 +356,9 @@ class Never(_coconut_union_UseColor, _coconut.collections.namedtuple("Never", ()
     __slots__ = ()  #102 (line in Coconut source)
     _coconut_is_data = True  #102 (line in Coconut source)
     __match_args__ = ()  #102 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #102 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #102 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #102 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #102 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #102 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #102 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #102 (line in Coconut source)
     def __eq__(self, other):  #102 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #102 (line in Coconut source)
@@ -376,9 +376,9 @@ class Always(_coconut_union_UseColor, _coconut.collections.namedtuple("Always", 
     __slots__ = ()  #103 (line in Coconut source)
     _coconut_is_data = True  #103 (line in Coconut source)
     __match_args__ = ()  #103 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #103 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #103 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #103 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #103 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #103 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #103 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #103 (line in Coconut source)
     def __eq__(self, other):  #103 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #103 (line in Coconut source)
@@ -396,9 +396,9 @@ class Auto(_coconut_union_UseColor, _coconut.collections.namedtuple("Auto", ()),
     __slots__ = ()  #104 (line in Coconut source)
     _coconut_is_data = True  #104 (line in Coconut source)
     __match_args__ = ()  #104 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #104 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #104 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #104 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #104 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #104 (line in Coconut source)
     def __eq__(self, other):  #104 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #104 (line in Coconut source)
@@ -482,9 +482,9 @@ class AnsiTricks(_coconut.typing.NamedTuple("AnsiTricks", [("getAnsiTricks", 'bo
     __slots__ = ()  #136 (line in Coconut source)
     _coconut_is_data = True  #136 (line in Coconut source)
     __match_args__ = ('getAnsiTricks',)  #136 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #136 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #136 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #136 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #136 (line in Coconut source)
     def __eq__(self, other):  #136 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #136 (line in Coconut source)
@@ -550,7 +550,7 @@ def withConsoleFormat(colors: bool, style: ConsoleFormat, action: IO[T.Any]) -> 
     -- runs an action whose output has a format, if there are colors
     """  #172 (line in Coconut source)
     if colors:  #173 (line in Coconut source)
-        return _coconut_tail_call_of((finally_))(((seqM)(_write("\x1b[{_coconut_format_0}m".format(_coconut_format_0=(style.codes))), action)), _write("\x1b[0m"))  #173 (line in Coconut source)
+        return _coconut_tail_call_of((finally_))(((seqM)(_write(f"\x1b[{style.codes}m"), action)), _write("\x1b[0m"))  #173 (line in Coconut source)
     return action  #173 (line in Coconut source)
 
 
@@ -896,8 +896,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_format_description)  #232 (lin
 
 def _progress_text(progress: Progress) -> str:  #237 (line in Coconut source)
     text = progress.progressText.splitlines()[0] if progress.progressText.strip() else ""  #238 (line in Coconut source)
-    percent = "{_coconut_format_0:.0f}% ".format(_coconut_format_0=(100 * progress.progressPercent))  #239 (line in Coconut source)
-    return percent if not text else text if progress.progressPercent == 0 else "{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(text), _coconut_format_1=(percent))  #240 (line in Coconut source)
+    percent = f"{100 * progress.progressPercent:.0f}% "  #239 (line in Coconut source)
+    return percent if not text else text if progress.progressPercent == 0 else f"{text}: {percent}"  #240 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_progress_text)  #237 (line in Coconut source)
@@ -918,14 +918,14 @@ def buildTestOutput(colors: bool, options: OptionSet, tree: TestTree) -> TestOut
         foldSingle=lambda _options, name, _test: _coconut_partial(_test_output,  #248 (line in Coconut source)
             colors, _coconut_where_tricks_0, lookupOption(MinDurationToReport, options).minDurationMicros, _coconut_where_width_0, name),  #249 (line in Coconut source)
         foldGroup=lambda _options, name, outputs: lambda level: PrintHeading(  #251 (line in Coconut source)
-            name, _write("{_coconut_format_0}{_coconut_format_1}\n".format(_coconut_format_0=(_indent(level)), _coconut_format_1=(name))), reduce(mappend, [f(level + 1) for f in outputs], Skip()))),  #252 (line in Coconut source)
+            name, _write(f"{_indent(level)}{name}\n"), reduce(mappend, [f(level + 1) for f in outputs], Skip()))),  #252 (line in Coconut source)
         options, tree))(0)  #254 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(buildTestOutput)  #243 (line in Coconut source)
 
 
 def _test_output(colors: bool, tricks: bool, min_micros: int, width: int, name: str, level: int) -> TestOutput:  #261 (line in Coconut source)
-    title = "{_coconut_format_0}{_coconut_format_1}: ".format(_coconut_format_0=(_indent(level)), _coconut_format_1=(name)).ljust(width + 2)  #262 (line in Coconut source)
+    title = f"{_indent(level)}{name}: ".ljust(width + 2)  #262 (line in Coconut source)
     restart = _clear_line + title if tricks else ""  #263 (line in Coconut source)
 
     @_coconut_tco  #265 (line in Coconut source)
@@ -947,11 +947,11 @@ def _test_output(colors: bool, tricks: bool, min_micros: int, width: int, name: 
     @do  #272 (line in Coconut source)
     async def print_result(result: Result) -> IO[Unit]:  #273 (line in Coconut source)
         style, info_style = _styles(result)  #274 (line in Coconut source)
-        time = " ({_coconut_format_0:.2f}s)".format(_coconut_format_0=(result.resultTime)) if result.resultTime * 10**6 >= min_micros else ""  #275 (line in Coconut source)
+        time = f" ({result.resultTime:.2f}s)" if result.resultTime * 10**6 >= min_micros else ""  #275 (line in Coconut source)
         await _write(restart)  #276 (line in Coconut source)
         await styled(style, result.resultShortDescription + time + "\n")  #277 (line in Coconut source)
         await when(result.resultDescription != "", styled(  #278 (line in Coconut source)
-            info_style, "{_coconut_format_0}{_coconut_format_1}\n".format(_coconut_format_0=(_indent(level + 1)), _coconut_format_1=(_format_description(level + 1, result.resultDescription)))))  #279 (line in Coconut source)
+            info_style, f"{_indent(level + 1)}{_format_description(level + 1, result.resultDescription)}\n"))  #279 (line in Coconut source)
         await result.resultDetailsPrinter.printDetails(level, _coconut_partial(withConsoleFormat, colors))  #281 (line in Coconut source)
         return _flush  #282 (line in Coconut source)
 
@@ -1486,8 +1486,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(computeStatistics)  #423 (line 
 def _statistics(colors: bool, stats: Statistics, ending: str) -> IO[Unit]:  #437 (line in Coconut source)
     if stats.statFailures:  #440 (line in Coconut source)
         return _coconut_tail_call_of(withConsoleFormat)(colors, failFormat, _write(  #438 (line in Coconut source)
-            "{_coconut_format_0} out of {_coconut_format_1} tests failed{_coconut_format_2}\n".format(_coconut_format_0=(stats.statFailures), _coconut_format_1=(stats.statTotal), _coconut_format_2=(ending))))  #439 (line in Coconut source)
-    return _coconut_tail_call_of(withConsoleFormat)(colors, okFormat, _write("All {_coconut_format_0} tests passed{_coconut_format_1}\n".format(_coconut_format_0=(stats.statTotal), _coconut_format_1=(ending))))  #441 (line in Coconut source)
+            f"{stats.statFailures} out of {stats.statTotal} tests failed{ending}\n"))  #439 (line in Coconut source)
+    return _coconut_tail_call_of(withConsoleFormat)(colors, okFormat, _write(f"All {stats.statTotal} tests passed{ending}\n"))  #441 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_statistics)  #437 (line in Coconut source)
@@ -1498,7 +1498,7 @@ def printStatistics(colors: bool, stats: Statistics, time: Time) -> IO[Unit]:  #
     """
     printStatistics :: (?colors :: Bool) => Statistics -> Time -> IO ()
     """  #448 (line in Coconut source)
-    return _coconut_tail_call_of((seqM))(_write("\n"), _statistics(colors, stats, " ({_coconut_format_0:.2f}s)".format(_coconut_format_0=(time))))  #449 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(_write("\n"), _statistics(colors, stats, f" ({time:.2f}s)"))  #449 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(printStatistics)  #445 (line in Coconut source)
@@ -1589,7 +1589,7 @@ def _with_pattern(tests: _coconut.typing.Sequence[TestName], pattern: Maybe[Expr
     if resultSuccessful(result) or len(tests) == 1:  #512 (line in Coconut source)
         return result  #512 (line in Coconut source)
     return _coconut_tail_call_of(result._replace)(  #512 (line in Coconut source)
-        resultDescription="{_coconut_format_0}\nUse -p '{_coconut_format_1}' to rerun this test only.".format(_coconut_format_0=(result.resultDescription), _coconut_format_1=(_coconut_where_quoted_0)).lstrip("\n"))  #513 (line in Coconut source)
+        resultDescription=f"{result.resultDescription}\nUse -p '{_coconut_where_quoted_0}' to rerun this test only.".lstrip("\n"))  #513 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_pattern)  #510 (line in Coconut source)
 
@@ -1680,7 +1680,7 @@ else:  #519 (line in Coconut source)
                     if _coconut_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_args[2], _coconut.tuple) or _coconut.isinstance(_coconut_match_args[2], _coconut.list)) and (not _coconut.isinstance(_coconut_match_args[2], _coconut.abc.Sequence) or _coconut.isinstance(_coconut_match_args[2], _coconut.str_like_types))):  #524 (line in Coconut source)
                         _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _narrowed:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #524 (line in Coconut source)
 
-                    longer = "{_coconut_format_0}.{_coconut_format_1}".format(_coconut_format_0=(group), _coconut_format_1=(name))  #525 (line in Coconut source)
+                    longer = f"{group}.{name}"  #525 (line in Coconut source)
                     try:  #526 (line in Coconut source)
                         _coconut_tre_check_0 = _narrowed is _coconut_recursive_func_0  #526 (line in Coconut source)
                     except _coconut.NameError:  #526 (line in Coconut source)

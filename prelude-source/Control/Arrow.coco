@@ -57,6 +57,10 @@ data Kleisli[A, B](runKleisli: A -> T.Any):
         Kleisli(x => fmap(.[0], mfix(result => run((x, () => result()[1]))))) where:
             run: T.Any = self.runKleisli
 
+    # (for Data.Profunctor's wander)
+    def __wander__(self, trav: (T.Any -> T.Any) -> T.Any -> T.Any) -> Kleisli[T.Any, T.Any] =
+        Kleisli(trav(self.runKleisli))
+
     @staticmethod
     def __app__() -> Kleisli[T.Any, T.Any] = Kleisli(def ((f, x)) => f.runKleisli(x))
 

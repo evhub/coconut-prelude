@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x444b483b
+# __coconut_hash__ = 0x427fac35
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Aeson/Path.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Data.Aeson.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -202,7 +202,7 @@ else:  #16 (line in Coconut source)
             if _coconut_match_check_0:  #19 (line in Coconut source)
                 i = _coconut_match_set_name_i  #19 (line in Coconut source)
 
-                return "[{_coconut_format_0}]".format(_coconut_format_0=(i))  #19 (line in Coconut source)
+                return f"[{i}]"  #19 (line in Coconut source)
 
 
 
@@ -246,7 +246,7 @@ def formatError(path: _coconut.typing.Iterable[JSONPathElement], msg: str) -> st
     """
     formatError :: JSONPath -> String -> String
     """  #48 (line in Coconut source)
-    return "Error in {_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(formatPath(path)), _coconut_format_1=(msg))  #49 (line in Coconut source)
+    return f"Error in {formatPath(path)}: {msg}"  #49 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatError)  #45 (line in Coconut source)

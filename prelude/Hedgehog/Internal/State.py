@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x25e70cdf
+# __coconut_hash__ = 0xe6f9ff73
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/State.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ their values with concrete.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -375,7 +375,7 @@ else:  #80 (line in Coconut source)
             if _coconut_match_check_0:  #86 (line in Coconut source)
                 name = _coconut_match_set_name_name  #86 (line in Coconut source)
 
-                raise TypeError("concrete: {_coconut_format_0!r} hasn't been run".format(_coconut_format_0=(name)))  #87 (line in Coconut source)
+                raise TypeError(f"concrete: {name!r} hasn't been run")  #87 (line in Coconut source)
 
 
 
@@ -1061,9 +1061,9 @@ class Sequential(_coconut.typing.NamedTuple("Sequential", [("sequentialActions",
     __slots__ = ()  #241 (line in Coconut source)
     _coconut_is_data = True  #241 (line in Coconut source)
     __match_args__ = ('sequentialActions',)  #241 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #241 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #241 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #241 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #241 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #241 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #241 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #241 (line in Coconut source)
     def __eq__(self, other):  #241 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #241 (line in Coconut source)
@@ -1094,9 +1094,9 @@ class Parallel(_coconut.typing.NamedTuple("Parallel", [("parallelPrefix", 'T.Lis
     __slots__ = ()  #248 (line in Coconut source)
     _coconut_is_data = True  #248 (line in Coconut source)
     __match_args__ = ('parallelPrefix', 'parallelBranch1', 'parallelBranch2')  #248 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #248 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #248 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #248 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #248 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #248 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #248 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #248 (line in Coconut source)
     def __eq__(self, other):  #248 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #248 (line in Coconut source)
@@ -1263,7 +1263,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parallel)  #267 (line in Coconu
 
 
 def _titled(action: Action, shown: str) -> T.List[str]:  #286 (line in Coconut source)
-    _coconut_where_title_0 = "Var {_coconut_format_0} = ".format(_coconut_format_0=(action.actionOutput.name))  #288 (line in Coconut source)
+    _coconut_where_title_0 = f"Var {action.actionOutput.name} = "  #288 (line in Coconut source)
 
 
     return [(_coconut_where_title_0 if i == 0 else " " * len(_coconut_where_title_0)) + line for i, line in enumerate(shown.split("\n"))]  #287 (line in Coconut source)
@@ -1409,7 +1409,7 @@ else:  #323 (line in Coconut source)
 def _execute(site: _coconut.typing.Optional[Span], env: Environment, action: Action) -> PropertyT[T.Any, (_coconut.typing.Tuple[_Check, Environment])]:  #329 (line in Coconut source)
     missing = variables(action.actionInput) - env.keys()  #330 (line in Coconut source)
     if missing:  #331 (line in Coconut source)
-        return _coconut_tail_call_of(_fail_at)(site, "Var {_coconut_format_0} is used, but the action that gives it wasn't run".format(_coconut_format_0=(min(missing))))  #332 (line in Coconut source)
+        return _coconut_tail_call_of(_fail_at)(site, f"Var {min(missing)} is used, but the action that gives it wasn't run")  #332 (line in Coconut source)
     input_ = reify(env, action.actionInput)  #333 (line in Coconut source)
     return _coconut_tail_call_of(_as_test(action.actionCommand.commandExecute(input_)).__fmap__)(lambda output: (  #334 (line in Coconut source)
         _Check(action.actionCommand, input_, output), {**env, action.actionOutput.name: output}))  #335 (line in Coconut source)

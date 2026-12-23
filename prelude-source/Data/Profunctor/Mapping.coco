@@ -1,0 +1,111 @@
+"""
+Data.Profunctor.Mapping (the profunctors package): profunctors that go
+through any Functor, and the cofree and free ones.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.newtype import Wrapper
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Profunctor import dimap, map_, roam  # NOQA (re-exported)
+from prelude.Data.Profunctor.Internal import Rmapped
+
+
+def wanderMapping(trav: T.Any, p: T.Any) -> T.Any =
+    """
+    wanderMapping :: Mapping p => (forall f. Applicative f => (a -> f b) -> s -> f t) -> p a b -> p s t
+    """
+    roam((func => trav(func ..> Identity) ..> _run_identity), p)
+
+
+case def _run_identity:
+    """runIdentity, of a pure too."""
+    type(m: T.Any) -> T.Any
+    case(Identity(x)) = x
+    case(m) = m.x
+
+
+#: traverseMapping :: (Mapping p, Functor f) => p a b -> p (f a) (f b)
+traverseMapping = map_
+
+#: closedMapping :: Mapping p => p a b -> p (x -> a) (x -> b)
+closedMapping = map_
+
+
+class _ByMapping:
+    """What a Mapping is by way of map'."""
+    __slots__ = ()
+
+    # (not map', since a tuple is a list here, so that would map both sides)
+    def __second__(self) -> T.Any = roam((func => (def ((z, x)) => (z, func(x)))), self)
+
+    def __right__(self) -> T.Any = map_(self)
+
+    def __closed__(self) -> T.Any = map_(self)
+
+    def __wander__(self, trav: T.Any) -> T.Any = wanderMapping(trav, self)
+
+
+data CofreeMapping(runCofreeMapping: T.Any) from _ByMapping, Rmapped, Wrapper:
+    """
+    newtype CofreeMapping p a b = CofreeMapping {runCofreeMapping :: forall f. Functor f => p (f a) (f b)}
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> CofreeMapping =
+        CofreeMapping(dimap(fmap$(f), fmap$(g), self.runCofreeMapping))
+
+    def __map__(self) -> T.Any = self.__biextend__(ident).runCofreeMapping
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> CofreeMapping = CofreeMapping(nat(self.runCofreeMapping))
+
+    def __biextract__(self) -> T.Any = dimap(Identity, .runIdentity, self.runCofreeMapping)
+
+    def __biextend__(self, func: CofreeMapping -> T.Any) -> CofreeMapping =
+        CofreeMapping(func(CofreeMapping(dimap(Compose, .getCompose, self.runCofreeMapping))))
+
+
+runCofreeMapping = .runCofreeMapping
+
+
+data FreeMapping(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from _ByMapping, Rmapped:
+    """
+    data FreeMapping p a b = forall f x y. Functor f => FreeMapping (f y -> b) (p x y) (a -> f x)
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> FreeMapping =
+        FreeMapping(self.after ..> g, self.inner, f ..> self.before)
+
+    def __map__(self) -> FreeMapping =
+        FreeMapping(.getCompose ..> fmap$(self.after), self.inner, fmap$(self.before) ..> Compose)
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> FreeMapping = self |> ._replace(inner=nat(self.inner))
+
+    @staticmethod
+    def __bireturn__(p: T.Any) -> FreeMapping = FreeMapping(.runIdentity, p, Identity)
+
+    def __bibind__(self, func: T.Any -> FreeMapping) -> FreeMapping =
+        FreeMapping(
+            .getCompose ..> fmap$(inside.after) ..> self.after,
+            inside.inner,
+            self.before ..> fmap$(inside.before) ..> Compose,
+        ) where:
+            inside = func(self.inner)
+
+    @staticmethod
+    def __unit__(p: T.Any) -> CofreeMapping = CofreeMapping(FreeMapping(ident, p, ident))
+
+    def __counit__(self) -> T.Any = dimap(self.before, self.after, self.inner.runCofreeMapping)
+
+
+__all__ = [
+    "map_",
+    "roam",
+    "wanderMapping",
+    "traverseMapping",
+    "closedMapping",
+    "CofreeMapping",
+    "runCofreeMapping",
+    "FreeMapping",
+]

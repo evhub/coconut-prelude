@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x89f7c5e5
+# __coconut_hash__ = 0x8e7e83aa
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_containers2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -197,7 +197,7 @@ def test_map_updates() -> None:  #71 (line in Coconut source)
     assert M.toList(M.upsert(inc, "b", m)) == [("a", 1), ("b", 1), ("c", 2)]  #75 (line in Coconut source)
     assert M.pop("a", m) == Just((1, M.fromList([("c", 2),]))) and M.pop("b", m) == nothing  #76 (line in Coconut source)
     diff = M.differenceWithKey(  #77 (line in Coconut source)
-        lambda k, x, y: Just("{_coconut_format_0}:{_coconut_format_1}|{_coconut_format_2}".format(_coconut_format_0=(k), _coconut_format_1=(x), _coconut_format_2=(y))) if x == "b" else nothing,  #78 (line in Coconut source)
+        lambda k, x, y: Just(f"{k}:{x}|{y}") if x == "b" else nothing,  #78 (line in Coconut source)
         M.fromList([(5, "a"), (3, "b")]),  #79 (line in Coconut source)
         M.fromList([(5, "A"), (3, "B"), (10, "C")]))  #80 (line in Coconut source)
     assert diff == M.singleton(3, "3:b|B")  #82 (line in Coconut source)

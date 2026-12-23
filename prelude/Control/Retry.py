@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb6bc4219
+# __coconut_hash__ = 0x5daced73
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Control/Retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ long as catch does.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1122,7 +1122,7 @@ def defaultLogMsg(retry: bool, exc: BaseException, status: RetryStatus) -> str: 
     """
     defaultLogMsg :: Exception e => Bool -> e -> RetryStatus -> String
     """  #438 (line in Coconut source)
-    return "[retry:{_coconut_format_0}] Encountered {_coconut_format_1}. {_coconut_format_2}".format(_coconut_format_0=(status.rsIterNumber), _coconut_format_1=(exc), _coconut_format_2=('Retrying.' if retry else 'Crashing.'))  #439 (line in Coconut source)
+    return f"[retry:{status.rsIterNumber}] Encountered {exc}. {'Retrying.' if retry else 'Crashing.'}"  #439 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultLogMsg)  #435 (line in Coconut source)
@@ -1194,7 +1194,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(simulatePolicyPP)  #458 (line i
 @_coconut_tco  #466 (line in Coconut source)
 def _report(delays: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, Maybe[int]])]) -> IO[Unit]:  #466 (line in Coconut source)
     if TYPE_CHECKING:  #467 (line in Coconut source)
-        _coconut_lambda_9 = (lambda _coconut_lambda_arg_0: ([(putStrLn("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(i), _coconut_format_1=(maybe('Inhibit', _milliseconds, delay))))) for [i, delay] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #467 (line in Coconut source)
+        _coconut_lambda_9 = (lambda _coconut_lambda_arg_0: ([(putStrLn(f"{i}: {maybe('Inhibit', _milliseconds, delay)}")) for [i, delay] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0]))  #467 (line in Coconut source)
     else:  #467 (line in Coconut source)
         @_coconut_tco  #467 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #467 (line in Coconut source)
@@ -1222,9 +1222,9 @@ def _report(delays: _coconut.typing.Sequence[(_coconut.typing.Tuple[int, Maybe[i
                 _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'mapM_((def ((i, delay)) => putStrLn(f"{i}: {maybe(\'Inhibit\', _milliseconds, delay)}")), delays) `seqM` putStrLn(\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #467 (line in Coconut source)
             if _coconut_match_check_6 is False:  #467 (line in Coconut source)
                 raise _coconut_FunctionMatchError('mapM_((def ((i, delay)) => putStrLn(f"{i}: {maybe(\'Inhibit\', _milliseconds, delay)}")), delays) `seqM` putStrLn(', _coconut_match_args)  #467 (line in Coconut source)
-            return _coconut_tail_call_of(putStrLn)("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(i), _coconut_format_1=(maybe('Inhibit', _milliseconds, delay))))  #467 (line in Coconut source)
+            return _coconut_tail_call_of(putStrLn)(f"{i}: {maybe('Inhibit', _milliseconds, delay)}")  #467 (line in Coconut source)
 
-    return _coconut_tail_call_of((seqM))(mapM_((((lambda _coconut_lambda_arg_0: ([(putStrLn("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(i), _coconut_format_1=(maybe('Inhibit', _milliseconds, delay))))) for [i, delay] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_9)), delays), putStrLn(  #467 (line in Coconut source)
+    return _coconut_tail_call_of((seqM))(mapM_((((lambda _coconut_lambda_arg_0: ([(putStrLn(f"{i}: {maybe('Inhibit', _milliseconds, delay)}")) for [i, delay] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_9)), delays), putStrLn(  #467 (line in Coconut source)
         "Total cumulative delay would be: "  #468 (line in Coconut source)
         + _milliseconds(min(sum((fromMaybe(0, delay) for _, delay in delays)), _LONGEST))))  #469 (line in Coconut source)
 
@@ -1233,7 +1233,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report)  #466 (line in Coconut
 
 
 def _milliseconds(delay: int) -> str:  #473 (line in Coconut source)
-    return "{_coconut_format_0}us".format(_coconut_format_0=(delay)) if delay < 1000 else "{_coconut_format_0}ms".format(_coconut_format_0=(delay / 1000))  #473 (line in Coconut source)
+    return f"{delay}us" if delay < 1000 else f"{delay / 1000}ms"  #473 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_milliseconds)  #473 (line in Coconut source)

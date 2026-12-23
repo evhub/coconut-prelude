@@ -1,0 +1,80 @@
+"""
+Data.Functor.Contravariant.Compose (the contravariant package): compositions
+of two functors where one or both are contravariant.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2, pure
+from prelude.base.newtype import Wrapper
+from prelude.Data.Functor.Contravariant import contramap
+from prelude.Data.Functor.Contravariant.Divisible import choose, conquer, divide, lose
+
+
+data Compose(getCompose) from Wrapper:
+    """
+    newtype Compose f g a = Compose {getCompose :: f (g a)}
+    -- of two Contravariants, which is a Functor (in Data.Functor.Compose,
+    --  both are Functors)
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Compose = Compose(contramap(contramap$(func), self.getCompose))
+
+
+data ComposeFC(getComposeFC) from Wrapper:
+    """
+    newtype ComposeFC f g a = ComposeFC {getComposeFC :: f (g a)}
+    -- a Contravariant g in a Functor f
+    """
+
+    def __contramap__(self, func: T.Any -> T.Any) -> ComposeFC = ComposeFC(fmap(contramap$(func), self.getComposeFC))
+
+    def __fmap__(self, func: T.Any -> T.Any) -> ComposeFC = ComposeFC(fmap(fmap$(func), self.getComposeFC))
+
+    @staticmethod
+    def __conquer__() -> ComposeFC = ComposeFC(pure(conquer))
+
+    def __divide__(self, func: T.Any -> T.Any, other: ComposeFC) -> ComposeFC =
+        ComposeFC(liftA2(divide$(func), self.getComposeFC, other.getComposeFC))
+
+    @staticmethod
+    def __lose__(func: T.Any -> T.Any) -> ComposeFC = ComposeFC(pure(lose(func)))
+
+    def __choose__(self, func: T.Any -> T.Any, other: ComposeFC) -> ComposeFC =
+        ComposeFC(liftA2(choose$(func), self.getComposeFC, other.getComposeFC))
+
+
+data ComposeCF(getComposeCF) from Wrapper:
+    """
+    newtype ComposeCF f g a = ComposeCF {getComposeCF :: f (g a)}
+    -- a Functor g in a Contravariant f
+    """
+
+    def __contramap__(self, func: T.Any -> T.Any) -> ComposeCF =
+        ComposeCF(contramap(fmap$(func), self.getComposeCF))
+
+    def __fmap__(self, func: T.Any -> T.Any) -> ComposeCF = ComposeCF(fmap(fmap$(func), self.getComposeCF))
+
+    @staticmethod
+    def __conquer__() -> ComposeCF = ComposeCF(conquer)
+
+    def __divide__(self, func: T.Any -> T.Any, other: ComposeCF) -> ComposeCF =
+        ComposeCF(divide(fmap$(func) ..> _unzipped, self.getComposeCF, other.getComposeCF))
+
+
+def _unzipped(pairs: T.Any) -> (T.Any; T.Any) = (fmap(.[0], pairs), fmap(.[1], pairs))
+
+
+getCompose = .getCompose
+getComposeFC = .getComposeFC
+getComposeCF = .getComposeCF
+
+
+__all__ = [
+    "Compose",
+    "getCompose",
+    "ComposeFC",
+    "getComposeFC",
+    "ComposeCF",
+    "getComposeCF",
+]

@@ -1,0 +1,53 @@
+"""
+Data.Bifunctor.Biff (the bifunctors package): a Bifunctor of what's in two Functors.
+
+    bimap(str, (.+1), Biff(([1], Just(2)))) == Biff((["1"], Just(3)))
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2, pure
+from prelude.base.foldable import toList, traverse
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Biapplicative import biliftA2, bipure
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Bifunctor.Internal import Bifunctorial
+from prelude.Data.Bifoldable import _bitoList
+from prelude.Data.Bitraversable import bitraverse
+from prelude.Data.Profunctor import dimap
+
+
+data Biff(runBiff) from Bifunctorial, Wrapper:
+    """
+    newtype Biff p f g a b = Biff {runBiff :: p (f a) (g b)}
+    """
+
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Biff =
+        Biff(bimap(fmap$(f), fmap$(g), self.runBiff))
+
+    @staticmethod
+    def __bipure__(a: T.Any, b: T.Any) -> Biff = Biff(bipure(pure(a), pure(b)))
+
+    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Biff) -> Biff =
+        Biff(biliftA2(liftA2$(f), liftA2$(g), self.runBiff, other.runBiff))
+
+    def __bitoList__(self) -> T.Any$[] = flatten(_bitoList(self.runBiff) |> map$(_each))
+
+    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
+        fmap(Biff, bitraverse(traverse$(f), traverse$(g), self.runBiff))
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Biff = Biff(dimap(fmap$(f), fmap$(g), self.runBiff))
+
+
+case def _each:
+    """Everything in a Functor on one side, on that side."""
+    type(e: Either) -> T.Any$[]
+    case(Left(xs)) = map(Left, toList(xs))
+    case(Right(xs)) = map(Right, toList(xs))
+
+
+runBiff = .runBiff
+
+
+__all__ = ["Biff", "runBiff"]

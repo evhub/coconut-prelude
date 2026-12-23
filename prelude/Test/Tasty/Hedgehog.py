@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x69c1c828
+# __coconut_hash__ = 0x39c10504
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Test/Tasty/Hedgehog.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ withTests and the like.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -163,9 +163,9 @@ class HedgehogReplay(_coconut.typing.NamedTuple("HedgehogReplay", [("replay", 'M
     __slots__ = ()  #50 (line in Coconut source)
     _coconut_is_data = True  #50 (line in Coconut source)
     __match_args__ = ('replay',)  #50 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #50 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #50 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #50 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
     def __eq__(self, other):  #50 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
@@ -229,9 +229,9 @@ class HedgehogShowReplay(_coconut.typing.NamedTuple("HedgehogShowReplay", [("isS
     __slots__ = ()  #71 (line in Coconut source)
     _coconut_is_data = True  #71 (line in Coconut source)
     __match_args__ = ('isShowing',)  #71 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #71 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #71 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #71 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #71 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #71 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #71 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #71 (line in Coconut source)
     def __eq__(self, other):  #71 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #71 (line in Coconut source)
@@ -270,9 +270,9 @@ class HedgehogTestLimit(_coconut.typing.NamedTuple("HedgehogTestLimit", [("limit
     __slots__ = ()  #85 (line in Coconut source)
     _coconut_is_data = True  #85 (line in Coconut source)
     __match_args__ = ('limit',)  #85 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #85 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #85 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #85 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #85 (line in Coconut source)
     def __eq__(self, other):  #85 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #85 (line in Coconut source)
@@ -311,9 +311,9 @@ class HedgehogDiscardLimit(_coconut.typing.NamedTuple("HedgehogDiscardLimit", [(
     __slots__ = ()  #99 (line in Coconut source)
     _coconut_is_data = True  #99 (line in Coconut source)
     __match_args__ = ('limit',)  #99 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #99 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #99 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #99 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #99 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #99 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #99 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #99 (line in Coconut source)
     def __eq__(self, other):  #99 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #99 (line in Coconut source)
@@ -352,9 +352,9 @@ class HedgehogShrinkLimit(_coconut.typing.NamedTuple("HedgehogShrinkLimit", [("l
     __slots__ = ()  #113 (line in Coconut source)
     _coconut_is_data = True  #113 (line in Coconut source)
     __match_args__ = ('limit',)  #113 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #113 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #113 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #113 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #113 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #113 (line in Coconut source)
     def __eq__(self, other):  #113 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #113 (line in Coconut source)
@@ -393,9 +393,9 @@ class HedgehogShrinkRetries(_coconut.typing.NamedTuple("HedgehogShrinkRetries", 
     __slots__ = ()  #127 (line in Coconut source)
     _coconut_is_data = True  #127 (line in Coconut source)
     __match_args__ = ('limit',)  #127 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #127 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #127 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #127 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #127 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #127 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #127 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #127 (line in Coconut source)
     def __eq__(self, other):  #127 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #127 (line in Coconut source)
@@ -571,9 +571,9 @@ else:  #157 (line in Coconut source)
                 failed = _coconut_match_set_name_failed  #162 (line in Coconut source)
 
                 _coconut_where_skip_0 = skipCompress(SkipToShrink(report.reportTests, report.reportDiscards, failed.failureShrinkPath))  #165 (line in Coconut source)
-                _coconut_where_seed_0 = "Seed {_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(report.reportSeed.seedValue), _coconut_format_1=(report.reportSeed.seedGamma))  #166 (line in Coconut source)
+                _coconut_where_seed_0 = f"Seed {report.reportSeed.seedValue} {report.reportSeed.seedGamma}"  #166 (line in Coconut source)
                 _coconut_where_replay_0 = (  #167 (line in Coconut source)
-                    "\nUse '--pattern \"{_coconut_format_0}\" --hedgehog-replay \"{_coconut_format_1} {_coconut_format_2}\"' to reproduce from the command-line.".format(_coconut_format_0=(name), _coconut_format_1=(_coconut_where_skip_0), _coconut_format_2=(_coconut_where_seed_0)))  #168 (line in Coconut source)
+                    f"\nUse '--pattern \"{name}\" --hedgehog-replay \"{_coconut_where_skip_0} {_coconut_where_seed_0}\"' to reproduce from the command-line.")  #168 (line in Coconut source)
 
 
                 return _coconut_tail_call_of(testFailed)(  #162 (line in Coconut source)
@@ -644,7 +644,7 @@ else:  #176 (line in Coconut source)
             if _coconut_match_check_3:  #179 (line in Coconut source)
                 status = _coconut_match_set_name_status  #179 (line in Coconut source)
 
-                return _coconut_tail_call_of(Progress)("Shrinking ({_coconut_format_0})".format(_coconut_format_0=(status.failure.failureShrinks)), 0.0)  #179 (line in Coconut source)
+                return _coconut_tail_call_of(Progress)(f"Shrinking ({status.failure.failureShrinks})", 0.0)  #179 (line in Coconut source)
 
 
 
@@ -661,9 +661,9 @@ class HP(_coconut.typing.NamedTuple("HP", [("name", 'TestName'), ("prop", 'Prope
     __slots__ = ()  #182 (line in Coconut source)
     _coconut_is_data = True  #182 (line in Coconut source)
     __match_args__ = ('name', 'prop')  #182 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #182 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #182 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #182 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #182 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #182 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #182 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #182 (line in Coconut source)
     def __eq__(self, other):  #182 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #182 (line in Coconut source)

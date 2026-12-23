@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x20913a90
+# __coconut_hash__ = 0x7ec8cd77
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/System/Console/ANSI/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Console.ANSI.Types: what terminals can do to text.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -992,7 +992,7 @@ def xterm6LevelRGB(r: int, g: int, b: int) -> int:  #103 (line in Coconut source
     """  #107 (line in Coconut source)
     if all((0 <= x < 6 for x in (r, g, b))):  #109 (line in Coconut source)
         return 16 + 36 * r + 6 * g + b  #109 (line in Coconut source)
-    return _coconut_tail_call_of(error)("{_coconut_format_0} {_coconut_format_1} {_coconut_format_2} (r g b) is outside of a 6 level (6x6x6) color cube.".format(_coconut_format_0=(r), _coconut_format_1=(g), _coconut_format_2=(b)))  #110 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"{r} {g} {b} (r g b) is outside of a 6 level (6x6x6) color cube.")  #110 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xterm6LevelRGB)  #103 (line in Coconut source)
@@ -1005,7 +1005,7 @@ def xterm24LevelGray(y: int) -> int:  #114 (line in Coconut source)
     """  #117 (line in Coconut source)
     if 0 <= y < 24:  #118 (line in Coconut source)
         return 232 + y  #118 (line in Coconut source)
-    return _coconut_tail_call_of(error)("{_coconut_format_0} (gray) is outside of the range 0 to 23.".format(_coconut_format_0=(y)))  #118 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"{y} (gray) is outside of the range 0 to 23.")  #118 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(xterm24LevelGray)  #114 (line in Coconut source)

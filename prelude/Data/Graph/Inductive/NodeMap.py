@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x70ca0940
+# __coconut_hash__ = 0x8f159707
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/NodeMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ There's also a monad with a NodeMap and a graph as its state:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -353,7 +353,7 @@ def _edges(name: str, m: NodeMap[T.Any], es: _coconut.typing.Iterable[(_coconut.
             if _coconut_match_temp_1 is not None:  #129 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #129 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #129 (line in Coconut source)
-            return _coconut_tail_call_of(error)("{_coconut_format_0}: invalid edge".format(_coconut_format_0=(name)))  #130 (line in Coconut source)
+            return _coconut_tail_call_of(error)(f"{name}: invalid edge")  #130 (line in Coconut source)
 
 
 # Changing graphs:

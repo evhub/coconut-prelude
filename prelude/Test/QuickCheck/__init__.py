@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x32aaac08
+# __coconut_hash__ = 0x2d5f7246
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Test/QuickCheck/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ Since custom operators bind more tightly than comparisons, write
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -166,9 +166,9 @@ class Gen(_coconut_data_fields_Gen[_coconut_typevar_A_0], Monadic[_coconut_typev
     __slots__ = ()  #49 (line in Coconut source)
     _coconut_is_data = True  #49 (line in Coconut source)
     __match_args__ = ('run',)  #49 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #49 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #49 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #49 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #49 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #49 (line in Coconut source)
     def __eq__(self, other):  #49 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #49 (line in Coconut source)
@@ -2384,7 +2384,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plural)  #820 (line in Coconut
 
 
 def _percent(k: int, n: int) -> str:  #824 (line in Coconut source)
-    return "{_coconut_format_0:.4g}%".format(_coconut_format_0=(100 * k / max(n, 1)))  #824 (line in Coconut source)
+    return f"{100 * k / max(n, 1):.4g}%"  #824 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_percent)  #824 (line in Coconut source)
@@ -2406,8 +2406,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_label_lines)  #831 (line in Co
 
 def _table_lines(tables: T.Mapping[str, T.Mapping[str, int]]) -> str:  #835 (line in Coconut source)
     return "".join(  #836 (line in Coconut source)
-        ("\n\n{_coconut_format_0} ({_coconut_format_1} in total):".format(_coconut_format_0=(name), _coconut_format_1=(total)) + "".join(  #837 (line in Coconut source)
-            ("\n{_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(_percent(k, total)), _coconut_format_1=(value)) for value, k in _by_frequency(counts)))  #838 (line in Coconut source)
+        (f"\n\n{name} ({total} in total):" + "".join(  #837 (line in Coconut source)
+            (f"\n{_percent(k, total)} {value}" for value, k in _by_frequency(counts)))  #838 (line in Coconut source)
         for name, counts in tables.items()  #840 (line in Coconut source)
         for total in [sum(counts.values()),]))  #841 (line in Coconut source)
 
@@ -2561,7 +2561,7 @@ class _Coverage(_coconut.typing.NamedTuple("_Coverage", [("what", 'str'), ("coun
 
 
     def warning(self) -> str:  #901 (line in Coconut source)
-        return "Only {_coconut_format_0} {_coconut_format_1}, but expected {_coconut_format_2:.4g}%".format(_coconut_format_0=(_percent(self.count, self.total)), _coconut_format_1=(self.what), _coconut_format_2=(self.wanted))  #901 (line in Coconut source)
+        return f"Only {_percent(self.count, self.total)} {self.what}, but expected {self.wanted:.4g}%"  #901 (line in Coconut source)
 
 
 
@@ -2651,7 +2651,7 @@ else:  #942 (line in Coconut source)
                 if not run.options.get("expect", True):  #945 (line in Coconut source)
 
                     return _coconut_tail_call_of(run.finish)(  #945 (line in Coconut source)
-                        NoExpectedFailure(run.passed, "*** Failed! Passed {_coconut_format_0} (expected failure).".format(_coconut_format_0=(_plural(run.passed, 'test')))))  #946 (line in Coconut source)
+                        NoExpectedFailure(run.passed, f"*** Failed! Passed {_plural(run.passed, 'test')} (expected failure)."))  #946 (line in Coconut source)
                 else:  #945 (line in Coconut source)
                     _coconut_match_check_2 = False  #945 (line in Coconut source)
 
@@ -2695,7 +2695,7 @@ else:  #942 (line in Coconut source)
                             0, [],  #952 (line in Coconut source)
                             "Insufficient coverage",  #954 (line in Coconut source)
                             None,  #955 (line in Coconut source)
-                            "*** Failed! Insufficient coverage (after {_coconut_format_0}):".format(_coconut_format_0=(_plural(run.passed, 'test'))) + _not_covered(run)))  #956 (line in Coconut source)
+                            f"*** Failed! Insufficient coverage (after {_plural(run.passed, 'test')}):" + _not_covered(run)))  #956 (line in Coconut source)
                 else:  #949 (line in Coconut source)
                     _coconut_match_check_2 = False  #949 (line in Coconut source)
 
@@ -2882,7 +2882,7 @@ def _after_test(rose: _Rose, seed: int, size: int, run: _Run) -> _Run:  #988 (li
             if TYPE_CHECKING:  #1004 (line in Coconut source)
                 assert not run.options.get("expect", True)  #1004 (line in Coconut source)
             return _coconut_tail_call_of(run.finish)(  #1004 (line in Coconut source)
-                Success(run.passed + 1, {}, "+++ OK, failed as expected (after {_coconut_format_0}).".format(_coconut_format_0=(_plural(run.passed + 1, 'test'))), run.discarded))  #1005 (line in Coconut source)
+                Success(run.passed + 1, {}, f"+++ OK, failed as expected (after {_plural(run.passed + 1, 'test')}).", run.discarded))  #1005 (line in Coconut source)
     return _coconut_tail_call_of(run.finish)(_failure(run, rose, seed, size))  #1007 (line in Coconut source)
 
 
@@ -3334,7 +3334,7 @@ class Fun(_coconut.typing.Generic[_coconut_typevar_A_26, _coconut_typevar_B_3]):
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #1314 (line in Coconut source)
 
 def _result_chooser(results: Gen, n: int, seed: int) -> _coconut.typing.Callable[[str], T.Any]:  #1317 (line in Coconut source)
-    return lambda key: results.run(n, _random.Random("{_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(seed), _coconut_format_1=(key))))  #1318 (line in Coconut source)
+    return lambda key: results.run(n, _random.Random(f"{seed} {key}"))  #1318 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_result_chooser)  #1317 (line in Coconut source)
@@ -3793,7 +3793,7 @@ class Shrink2(_coconut_data_fields_Shrink2[_coconut_typevar_A_34], _coconut.typi
 
 
     def __shrink__(self, tp: T.Any=int) -> _coconut.typing.Iterable[Shrink2]:  #1446 (line in Coconut source)
-        return (Shrink2(z) for y in shrink(tp, self.getShrink2) for z in _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (y,), lambda: shrink(tp, y)))))  #1447 (line in Coconut source)
+        return (Shrink2(z) for y in shrink(tp, self.getShrink2) for z in _coconut_flatten(_coconut.next(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: (y,), lambda: shrink(tp, y))) for y in (y,))))  #1447 (line in Coconut source)
 
 
 
@@ -4158,7 +4158,7 @@ def within(microseconds: int, prop: T.Any) -> Property:  #1612 (line in Coconut 
     --  evaluated too soon) takes longer than this
     """  #1617 (line in Coconut source)
     return Property(_coconut_partial(_within, microseconds, prop, _Rose(  #1618 (line in Coconut source)
-        _Outcome(False, reason="Timeout of {_coconut_format_0} microseconds exceeded.".format(_coconut_format_0=(microseconds))))))  #1619 (line in Coconut source)
+        _Outcome(False, reason=f"Timeout of {microseconds} microseconds exceeded."))))  #1619 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(within)  #1612 (line in Coconut source)
@@ -4456,7 +4456,7 @@ def _labelled_examples(args: Args, prop: Property) -> T.List[str]:  #1783 (line 
 
 
     return [  #1784 (line in Coconut source)
-        "*** Found example of {_coconut_format_0}".format(_coconut_format_0=(name)) + "".join(("\n" + line for line in smallest.outcome.args)) + "\n"  #1785 (line in Coconut source)
+        f"*** Found example of {name}" + "".join(("\n" + line for line in smallest.outcome.args)) + "\n"  #1785 (line in Coconut source)
         for name, rose in _coconut_where_examples_0.items()  #1786 (line in Coconut source)
         for smallest in [_smallest_with(name, rose, args.maxShrinks),]]  #1787 (line in Coconut source)
 
@@ -4519,7 +4519,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(quickCheckAll)  #1822 (line in 
 
 @_coconut_tco  #1831 (line in Coconut source)
 def _check_named(args: Args, name: str, prop: Property) -> bool:  #1831 (line in Coconut source)
-    _builtins.print("=== {_coconut_format_0} ===".format(_coconut_format_0=(name)))  #1832 (line in Coconut source)
+    _builtins.print(f"=== {name} ===")  #1832 (line in Coconut source)
     return _coconut_tail_call_of(isSuccess)(_report(args, _check(args, prop)))  #1833 (line in Coconut source)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ff7c21d
+# __coconut_hash__ = 0xf22106df
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_wai.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -843,7 +843,7 @@ def test_request_logger() -> None:  #530 (line in Coconut source)
     assert apache.startswith("1.2.3.4 - - [")  #534 (line in Coconut source)
     assert apache.endswith('] "GET / HTTP/1.0" 200 - "r" "u"\n')  #535 (line in Coconut source)
     custom = CustomOutputFormat(  #536 (line in Coconut source)
-        lambda _date, req, status, size: "{_coconut_format_0} {_coconut_format_1} {_coconut_format_2}".format(_coconut_format_0=(req.rawPathInfo.decode()), _coconut_format_1=(status.statusCode), _coconut_format_2=(show(size))))  #537 (line in Coconut source)
+        lambda _date, req, status, size: f"{req.rawPathInfo.decode()} {status.statusCode} {show(size)}")  #537 (line in Coconut source)
     assert _logged(custom, "/nope") == "/nope 404 Nothing"  #539 (line in Coconut source)
     form = [("Content-Type", "application/x-www-form-urlencoded"),]  #540 (line in Coconut source)
     hiding = DetailedSettings(  #541 (line in Coconut source)
@@ -868,7 +868,7 @@ def test_static_caching(tmp_path: T.Any) -> None:  #551 (line in Coconut source)
         b"css", b"no-transform,public,max-age=300,s-maxage=900")  #559 (line in Coconut source)
     codes = (lambda: [ask(served, "/a.css", headers=[given,]).simpleStatus.statusCode for given in [  #561 (line in Coconut source)
         ("If-None-Match", tag),  #562 (line in Coconut source)
-        ("If-None-Match", '"other", W/{_coconut_format_0}'.format(_coconut_format_0=(tag))),  #563 (line in Coconut source)
+        ("If-None-Match", f'"other", W/{tag}'),  #563 (line in Coconut source)
         ("If-None-Match", '"other"'),  #564 (line in Coconut source)
         ("If-Modified-Since", modified)]])  #565 (line in Coconut source)
     assert codes() == [304, 304, 200, 304]  #567 (line in Coconut source)
@@ -1191,7 +1191,7 @@ def test_warp_tls(tmp_path: T.Any) -> None:  #835 (line in Coconut source)
     port, sock = unIO(openFreePort())  #843 (line in Coconut source)
     server = unIO(forkIO(runTLSSocket(tlsSettings(cert, key), _quiet, sock, lambda req, respond: (  #844 (line in Coconut source)
         respond(responseLBS(status200, [], show(req.isSecure).encode()))))))  #845 (line in Coconut source)
-    url = Client.parseRequest_("https://localhost:{_coconut_format_0}/".format(_coconut_format_0=(port)))  #847 (line in Coconut source)
+    url = Client.parseRequest_(f"https://localhost:{port}/")  #847 (line in Coconut source)
     trusting = unIO(Client.newManager(mkManagerSettings(lambda: ssl.create_default_context(cafile=cert))))  #848 (line in Coconut source)
     assert [unIO(Client.httpLbs(url, trusting)).responseBody for _ in range(3)] == [b"True",] * 3  #849 (line in Coconut source)
 # (a certificate that isn't trusted is refused, and so is one for another host)

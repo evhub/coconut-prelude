@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x30a5b8b0
+# __coconut_hash__ = 0x6c3d3a64
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Data/Int.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ with other ints stays in the fixed-width type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -200,7 +200,7 @@ class _IntBase(int):  #12 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #47 (line in Coconut source)
-        return "{_coconut_format_0}({_coconut_format_1})".format(_coconut_format_0=(type(self).__name__), _coconut_format_1=(int(self)))  #47 (line in Coconut source)
+        return f"{type(self).__name__}({int(self)})"  #47 (line in Coconut source)
 
 
     def __str__(self) -> str:  #49 (line in Coconut source)
@@ -211,7 +211,7 @@ class _IntBase(int):  #12 (line in Coconut source)
         _coconut_where_n_0 = int(self)  #53 (line in Coconut source)
 
 
-        return lambda s: ("({_coconut_format_0})".format(_coconut_format_0=(_coconut_where_n_0)) if d > 6 and _coconut_where_n_0 < 0 else str(_coconut_where_n_0)) + s  #52 (line in Coconut source)
+        return lambda s: (f"({_coconut_where_n_0})" if d > 6 and _coconut_where_n_0 < 0 else str(_coconut_where_n_0)) + s  #52 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #51 (line in Coconut source)
@@ -247,21 +247,21 @@ class FixedInt(_IntBase):  #56 (line in Coconut source)
     @_coconut_tco  #76 (line in Coconut source)
     def __toEnum__(cls, n: int) -> T.Self:  #76 (line in Coconut source)
         if not int(cls.__minBound__()) <= n <= int(cls.__maxBound__()):  #77 (line in Coconut source)
-            raise ValueError("toEnum: {_coconut_format_0} is out of range for {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(cls.__name__)))  #78 (line in Coconut source)
+            raise ValueError(f"toEnum: {n} is out of range for {cls.__name__}")  #78 (line in Coconut source)
         return _coconut_tail_call_of(cls)(n)  #79 (line in Coconut source)
 
 
     @_coconut_tco  #81 (line in Coconut source)
     def __succ__(self) -> T.Self:  #81 (line in Coconut source)
         if self == self.__maxBound__():  #82 (line in Coconut source)
-            raise OverflowError("succ: {_coconut_format_0} maxBound".format(_coconut_format_0=(type(self).__name__)))  #83 (line in Coconut source)
+            raise OverflowError(f"succ: {type(self).__name__} maxBound")  #83 (line in Coconut source)
         return _coconut_tail_call_of(type(self))(int(self) + 1)  #84 (line in Coconut source)
 
 
     @_coconut_tco  #86 (line in Coconut source)
     def __pred__(self) -> T.Self:  #86 (line in Coconut source)
         if self == self.__minBound__():  #87 (line in Coconut source)
-            raise OverflowError("pred: {_coconut_format_0} minBound".format(_coconut_format_0=(type(self).__name__)))  #88 (line in Coconut source)
+            raise OverflowError(f"pred: {type(self).__name__} minBound")  #88 (line in Coconut source)
         return _coconut_tail_call_of(type(self))(int(self) - 1)  #89 (line in Coconut source)
 
 

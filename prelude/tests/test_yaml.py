@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c7b83fb
+# __coconut_hash__ = 0xecd01949
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_yaml.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -254,7 +254,7 @@ SCALARS = [  #71 (line in Coconut source)
 
 @pytest.mark.parametrize("text, value", SCALARS)  #103 (line in Coconut source)
 def test_scalars(text: str, value: T.Any):  #104 (line in Coconut source)
-    assert plain("key: {_coconut_format_0}".format(_coconut_format_0=(text))) == {"key": value}  #105 (line in Coconut source)
+    assert plain(f"key: {text}") == {"key": value}  #105 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_scalars)  #103 (line in Coconut source)
@@ -430,7 +430,7 @@ def test_width():  #267 (line in Coconut source)
         b"text: some words some words some words some words some words some words some words\n"  #270 (line in Coconut source)
         + b"  some words some words some words some words some words end\n")  #271 (line in Coconut source)
     wide = Y.setFormat(Y.setWidth(nothing, Y.defaultFormatOptions), Y.defaultEncodeOptions)  #273 (line in Coconut source)
-    assert Y.encodeWith(wide, words) == "text: {_coconut_format_0}\n".format(_coconut_format_0=(words['text'])).encode()  #274 (line in Coconut source)
+    assert Y.encodeWith(wide, words) == f"text: {words['text']}\n".encode()  #274 (line in Coconut source)
 
 
 

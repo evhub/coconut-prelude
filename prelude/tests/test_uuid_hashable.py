@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x877f21ce
+# __coconut_hash__ = 0x20f969b7
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_uuid_hashable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -156,8 +156,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_uuid_forms)  #46 (line in 
 def test_uuid_instances() -> None:  #59 (line in Coconut source)
     assert read(show(_sample), UUID) == _sample and readMaybe("a5ca8566", UUID) == nothing  #60 (line in Coconut source)
     assert encode(_sample) == _bytes and decode(UUID, _bytes) == _sample  #61 (line in Coconut source)
-    assert A.encode([_sample,]) == '["{_coconut_format_0}"]'.format(_coconut_format_0=(_text)).encode() and A.decode(T.List[UUID], '["{_coconut_format_0}"]'.format(_coconut_format_0=(_text))) == Just([_sample,])  #62 (line in Coconut source)
-    assert A.decode(T.Dict[UUID, int], '{{"{_coconut_format_0}": 1}}'.format(_coconut_format_0=(_text))) == Just({_sample: 1}) and A.decode(UUID, '"x"') == nothing  #63 (line in Coconut source)
+    assert A.encode([_sample,]) == f'["{_text}"]'.encode() and A.decode(T.List[UUID], f'["{_text}"]') == Just([_sample,])  #62 (line in Coconut source)
+    assert A.decode(T.Dict[UUID, int], f'{{"{_text}": 1}}') == Just({_sample: 1}) and A.decode(UUID, '"x"') == nothing  #63 (line in Coconut source)
     first, gen = random(UUID, mkStdGen(1))  #64 (line in Coconut source)
     assert version(first) == 4 and first != random(UUID, gen)[0] and first == random(UUID, mkStdGen(1))[0]  #65 (line in Coconut source)
 

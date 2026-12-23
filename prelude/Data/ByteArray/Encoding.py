@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4bb01cdb
+# __coconut_hash__ = 0x7fc61b8b
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/ByteArray/Encoding.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ or 64.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -360,10 +360,10 @@ def _decoded(  #45 (line in Coconut source)
     ) -> Either[str, bytes]:  #47 (line in Coconut source)
     """Decodes b, the last of which is padding, if everything else in it is one of the digits."""  #48 (line in Coconut source)
     if not is_length(len(b)):  #49 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("{_coconut_format_0}: input: invalid length".format(_coconut_format_0=(name)))  #50 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"{name}: input: invalid length")  #50 (line in Coconut source)
     wrong = [i for i, x in enumerate(b[:len(b) - padding]) if x not in digits]  #51 (line in Coconut source)
     if wrong:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("{_coconut_format_0}: input: invalid encoding at offset: {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(wrong[0])))  #52 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"{name}: input: invalid encoding at offset: {wrong[0]}")  #52 (line in Coconut source)
     return _coconut_tail_call_of(Right)(decode(b))  #52 (line in Coconut source)
 
 

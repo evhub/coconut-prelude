@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8981bf9
+# __coconut_hash__ = 0x8dff73e4
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Options/Applicative/BashCompletion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ load, which asks the program for completions with the others.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -161,7 +161,7 @@ def bashCompletionParser(parser_info: ParserInfo, prefs: ParserPrefs) -> Parser[
     def _coconut_where_script_0(shell: str, make: _coconut.typing.Callable[[str, str], str]) -> Parser[CompletionResult]:  #55 (line in Coconut source)
         return _coconut_tail_call_of(fmap)(  #55 (line in Coconut source)
             lambda prog: CompletionResult(lambda progn: IO.__pure__(make(prog, progn))),  #56 (line in Coconut source)
-            strOption(_hidden("{_coconut_format_0}-completion-script".format(_coconut_format_0=(shell)))))  #57 (line in Coconut source)
+            strOption(_hidden(f"{shell}-completion-script")))  #57 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_script_0, None, {"str": lambda: str, "_coconut": lambda: _coconut, "Parser": lambda: Parser, "CompletionResult": lambda: CompletionResult})  #55 (line in Coconut source)
 
@@ -321,7 +321,7 @@ def _described(name: str, desc: Chunk[Doc], length: _coconut.typing.Optional[int
     _coconut_where_first_0, *_coconut_where_more_0 = prettyString(1.0, (0 if length is None else length), extractChunk(desc)).splitlines() or ["",]  #117 (line in Coconut source)
 
 
-    return name if length is None or isEmpty(desc) else "{_coconut_format_0}\t{_coconut_format_1}{_coconut_format_2}".format(_coconut_format_0=(name), _coconut_format_1=(_coconut_where_first_0), _coconut_format_2=('...' if _coconut_where_more_0 else ''))  #116 (line in Coconut source)
+    return name if length is None or isEmpty(desc) else f"{name}\t{_coconut_where_first_0}{'...' if _coconut_where_more_0 else ''}"  #116 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_described)  #114 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6dc2738
+# __coconut_hash__ = 0x5819b0cf
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Vector/Mutable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ an ST action (ST is IO here):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -136,7 +136,7 @@ class MVector(_coconut.typing.Generic[_coconut_typevar_A_0]):  #22 (line in Coco
 def _position(mv: MVector, i: int) -> int:  #37 (line in Coconut source)
     """The index into mv's list of its element i."""  #38 (line in Coconut source)
     if not 0 <= i < mv._length:  #39 (line in Coconut source)
-        raise IndexError("index out of bounds {_coconut_format_0}".format(_coconut_format_0=((i, mv._length))))  #40 (line in Coconut source)
+        raise IndexError(f"index out of bounds {(i, mv._length)}")  #40 (line in Coconut source)
     return mv._offset + i  #41 (line in Coconut source)
 
 
@@ -292,7 +292,7 @@ def slice(i: int, n: int, mv: MVector) -> MVector:  #128 (line in Coconut source
     -- the n elements from index i, sharing mv's storage
     """  #132 (line in Coconut source)
     if i < 0 or n < 0 or i + n > mv._length:  #133 (line in Coconut source)
-        raise IndexError("slice: invalid slice {_coconut_format_0}".format(_coconut_format_0=((i, n, mv._length))))  #134 (line in Coconut source)
+        raise IndexError(f"slice: invalid slice {(i, n, mv._length)}")  #134 (line in Coconut source)
     return MVector(mv._items, mv._offset + i, n)  #135 (line in Coconut source)
 
 
@@ -469,7 +469,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(copy)  #220 (line in Coconut so
 @_coconut_tco  #228 (line in Coconut source)
 def _copy(target: MVector, source: MVector) -> T.Tuple[()]:  #228 (line in Coconut source)
     if target._length != source._length:  #229 (line in Coconut source)
-        raise ValueError("copy: length mismatch {_coconut_format_0}".format(_coconut_format_0=((target._length, source._length))))  #230 (line in Coconut source)
+        raise ValueError(f"copy: length mismatch {(target._length, source._length)}")  #230 (line in Coconut source)
     return _coconut_tail_call_of(_fill)(target, _elems(source))  #231 (line in Coconut source)
 
 

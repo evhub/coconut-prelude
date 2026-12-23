@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x39f8e3f5
+# __coconut_hash__ = 0x8b564e0a
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../prelude-source/Focus.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ focusMaybe runs one on a Maybe. This module is meant to be imported qualified.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -266,9 +266,9 @@ class Focus(_coconut_data_fields_Focus[_coconut_typevar_E_0, _coconut_typevar_A_
     __slots__ = ()  #51 (line in Coconut source)
     _coconut_is_data = True  #51 (line in Coconut source)
     __match_args__ = ('absent', 'present')  #51 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #51 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #51 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #51 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #51 (line in Coconut source)
     def __eq__(self, other):  #51 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)

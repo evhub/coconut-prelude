@@ -184,6 +184,9 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | A row or parameter of the type that's inferred (`pathParam "id" :: ActionM Int`) | no return-type dispatch | the type is passed (`pathParam("id", int)`), and overloads give the result its type |
 | Hash tables whose transactions don't conflict (stm-containers) | no persistent hash trie, and STM here has one log for each transaction | `StmContainers` is a tree with a `TVar` at each node, which branches on the next four bits of a key's hash |
 | YAML (Haskell binds the C library libyaml) | no YAML, and Python has none either | libyaml's scanner, parser, and emitter written out in Coconut: each state is a function that a `data` record holds, and `unfold` and `reduce` drive them |
+| Representable functors (`tabulate :: (Rep f -> a) -> f a`, with the type family `Rep`) | no return-type dispatch and no type families | `tabulate(like, func)` and `pureRep(like, x)` take a value (or, where that's enough, a type) of the functor to be like; the rest find it in their arguments, as `distribute` does by looking inside of what it's given |
+| Free and cofree profunctors (`forall c. p (a, c) (b, c)`) | none needed: a value that works for any `c` is just a value | `Data.Profunctor.Strong`'s `Tambara` holds one profunctor on pairs |
+| Tuples as a `Functor`, `Traversable`, and `Comonad` in their last element | a tuple is also a Coconut sequence, and `fmap` maps all of it | `second` and `first` for pairs, and `Env` for a comonad |
 | Which hash algorithm is meant (`hash bs :: Digest SHA256`) | no return-type dispatch, and no hashing | the algorithm is a value of a `union`, passed first, and `hashlib` does the hashing |
 | `Read` | no parser combinators | a hand-written lexer and parser (and `Text.ParserCombinators.ReadP`) |
 

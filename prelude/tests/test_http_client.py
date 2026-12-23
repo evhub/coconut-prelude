@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96ab046d
+# __coconut_hash__ = 0x2db88046
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_http_client.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -236,7 +236,7 @@ def _app(req: T.Any, respond: T.Any) -> T.Any:  #63 (line in Coconut source)
             if TYPE_CHECKING:  #74 (line in Coconut source)
                 assert int(n) > 0  #74 (line in Coconut source)
             return _coconut_tail_call_of(respond)(responseLBS(status302, [  #74 (line in Coconut source)
-                ("Location", "/redirect/{_coconut_format_0}".format(_coconut_format_0=(int(n) - 1))), ("Set-Cookie", "seen{_coconut_format_0}=1".format(_coconut_format_0=(n)))]  #75 (line in Coconut source)
+                ("Location", f"/redirect/{int(n) - 1}"), ("Set-Cookie", f"seen{n}=1")]  #75 (line in Coconut source)
                 , b""))  #76 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #77 (line in Coconut source)
         if TYPE_CHECKING:  #77 (line in Coconut source)
@@ -310,7 +310,7 @@ _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_var
 @_coconut_tco  #92 (line in Coconut source)
 def _serving(func: _coconut.typing.Callable[[str], _coconut_typevar_A_0]) -> _coconut_typevar_A_0:  #92 (line in Coconut source)
     return _coconut_tail_call_of(unIO)(  #92 (line in Coconut source)
-        withApplication(IO.__pure__(_app), lambda port: IO(lambda: func("http://localhost:{_coconut_format_0}".format(_coconut_format_0=(port))))))  #93 (line in Coconut source)
+        withApplication(IO.__pure__(_app), lambda port: IO(lambda: func(f"http://localhost:{port}"))))  #93 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_serving)  #92 (line in Coconut source)
@@ -583,7 +583,7 @@ def test_conduit() -> None:  #281 (line in Coconut source)
 
 
     def check(url: str) -> None:  #287 (line in Coconut source)
-        assert unIO(runResourceT(download(url))) == Sum(len("".join(("{_coconut_format_0},".format(_coconut_format_0=(n)) for n in range(1000)))))  #288 (line in Coconut source)
+        assert unIO(runResourceT(download(url))) == Sum(len("".join((f"{n}," for n in range(1000)))))  #288 (line in Coconut source)
         assert unIO(C.simpleHttp(url + "/json")).startswith(b"{")  #289 (line in Coconut source)
         assert (isinstance)(_content(lambda: unIO(C.simpleHttp(url + "/error"))), StatusCodeException)  #290 (line in Coconut source)
         chunked = C.requestBodySourceChunked(yieldMany([b"a", b"bc"]))  #291 (line in Coconut source)

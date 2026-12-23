@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x56f0bea7
+# __coconut_hash__ = 0x294a4f08
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Algorithm/DiffOutput.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ the diff command.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -648,7 +648,7 @@ else:  #67 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_32, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_32, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_32, _coconut.str_like_types)):  #70 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _shown_range:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #70 (line in Coconut source)
 
-                return "{_coconut_format_0},{_coconut_format_1}".format(_coconut_format_0=(start), _coconut_format_1=(end))  #70 (line in Coconut source)
+                return f"{start},{end}"  #70 (line in Coconut source)
 
 
 
@@ -659,7 +659,7 @@ else:  #67 (line in Coconut source)
 
 
 def _shown_lines(mark: str, lines: _coconut.typing.Sequence[str]) -> T.List[str]:  #73 (line in Coconut source)
-    return ["{_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(mark), _coconut_format_1=(line)) for line in lines]  #73 (line in Coconut source)
+    return [f"{mark} {line}" for line in lines]  #73 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown_lines)  #73 (line in Coconut source)
@@ -732,7 +732,7 @@ else:  #76 (line in Coconut source)
                 contents = _coconut_match_set_name_contents  #78 (line in Coconut source)
                 line = _coconut_match_set_name_line  #78 (line in Coconut source)
 
-                return ["{_coconut_format_0}d{_coconut_format_1}".format(_coconut_format_0=(_shown_range(numbers)), _coconut_format_1=(line)),] + _shown_lines("<", contents)  #79 (line in Coconut source)
+                return [f"{_shown_range(numbers)}d{line}",] + _shown_lines("<", contents)  #79 (line in Coconut source)
 
         if not _coconut_match_check_2:  #80 (line in Coconut source)
             if TYPE_CHECKING:  #80 (line in Coconut source)
@@ -762,7 +762,7 @@ else:  #76 (line in Coconut source)
                 contents = _coconut_match_set_name_contents  #80 (line in Coconut source)
                 line = _coconut_match_set_name_line  #80 (line in Coconut source)
 
-                return ["{_coconut_format_0}a{_coconut_format_1}".format(_coconut_format_0=(line), _coconut_format_1=(_shown_range(numbers))),] + _shown_lines(">", contents)  #81 (line in Coconut source)
+                return [f"{line}a{_shown_range(numbers)}",] + _shown_lines(">", contents)  #81 (line in Coconut source)
 
         if not _coconut_match_check_2:  #82 (line in Coconut source)
             if TYPE_CHECKING:  #82 (line in Coconut source)
@@ -798,7 +798,7 @@ else:  #76 (line in Coconut source)
                 news = _coconut_match_set_name_news  #82 (line in Coconut source)
                 new = _coconut_match_set_name_new  #82 (line in Coconut source)
 
-                return ["{_coconut_format_0}c{_coconut_format_1}".format(_coconut_format_0=(_shown_range(olds)), _coconut_format_1=(_shown_range(news))),] + _shown_lines("<", old) + ["---",] + _shown_lines(">", new)  #83 (line in Coconut source)
+                return [f"{_shown_range(olds)}c{_shown_range(news)}",] + _shown_lines("<", old) + ["---",] + _shown_lines(">", new)  #83 (line in Coconut source)
 
 
 

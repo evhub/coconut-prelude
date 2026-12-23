@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7d773fa7
+# __coconut_hash__ = 0xe9f1f99f
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/System/Console/ANSI/Codes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Console.ANSI.Codes: the text that makes terminals do things.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -127,7 +127,7 @@ def csi(args: _coconut.typing.Iterable[int], code: str) -> str:  #43 (line in Co
     csi :: [Int] -> String -> String
     -- a control sequence, with its parameters and the characters that name it
     """  #47 (line in Coconut source)
-    return "\x1b[{_coconut_format_0}{_coconut_format_1}".format(_coconut_format_0=(';'.join(map(str, args))), _coconut_format_1=(code))  #48 (line in Coconut source)
+    return f"\x1b[{';'.join(map(str, args))}{code}"  #48 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(csi)  #43 (line in Coconut source)
@@ -138,7 +138,7 @@ def osc(kind: str, text: str) -> str:  #51 (line in Coconut source)
     osc :: String -> String -> String
     -- an operating system command
     """  #55 (line in Coconut source)
-    return "\x1b]{_coconut_format_0};{_coconut_format_1}\x1b\\".format(_coconut_format_0=(kind), _coconut_format_1=(text))  #56 (line in Coconut source)
+    return f"\x1b]{kind};{text}\x1b\\"  #56 (line in Coconut source)
 
 
 # (each is the parameters of a control sequence, as text)
@@ -309,7 +309,7 @@ else:  #60 (line in Coconut source)
                 intensity = _coconut_match_set_name_intensity  #69 (line in Coconut source)
                 color = _coconut_match_set_name_color  #69 (line in Coconut source)
 
-                return "58:5:{_coconut_format_0}".format(_coconut_format_0=(xtermSystem(intensity, color)))  #69 (line in Coconut source)
+                return f"58:5:{xtermSystem(intensity, color)}"  #69 (line in Coconut source)
 
         if not _coconut_match_check_0:  #70 (line in Coconut source)
             if TYPE_CHECKING:  #70 (line in Coconut source)
@@ -360,7 +360,7 @@ else:  #60 (line in Coconut source)
             if _coconut_match_check_0:  #77 (line in Coconut source)
                 i = _coconut_match_set_name_i  #77 (line in Coconut source)
 
-                return "58:5:{_coconut_format_0}".format(_coconut_format_0=(i))  #77 (line in Coconut source)
+                return f"58:5:{i}"  #77 (line in Coconut source)
 
         if not _coconut_match_check_0:  #78 (line in Coconut source)
             if TYPE_CHECKING:  #78 (line in Coconut source)
@@ -382,7 +382,7 @@ else:  #60 (line in Coconut source)
                 layer = _coconut_match_set_name_layer  #78 (line in Coconut source)
                 i = _coconut_match_set_name_i  #78 (line in Coconut source)
 
-                return "{_coconut_format_0}8;5;{_coconut_format_1}".format(_coconut_format_0=(_LAYERS[type(layer)]), _coconut_format_1=(i))  #78 (line in Coconut source)
+                return f"{_LAYERS[type(layer)]}8;5;{i}"  #78 (line in Coconut source)
 
         if not _coconut_match_check_0:  #79 (line in Coconut source)
             if TYPE_CHECKING:  #79 (line in Coconut source)
@@ -426,7 +426,7 @@ else:  #60 (line in Coconut source)
                 layer = _coconut_match_set_name_layer  #80 (line in Coconut source)
                 c = _coconut_match_set_name_c  #80 (line in Coconut source)
 
-                return "{_coconut_format_0}8;2;".format(_coconut_format_0=(_LAYERS[type(layer)])) + ";".join(map(str, tuple.__iter__(toSRGB24(c))))  #80 (line in Coconut source)
+                return f"{_LAYERS[type(layer)]}8;2;" + ";".join(map(str, tuple.__iter__(toSRGB24(c))))  #80 (line in Coconut source)
 
         if not _coconut_match_check_0:  #81 (line in Coconut source)
             if TYPE_CHECKING:  #81 (line in Coconut source)
@@ -444,7 +444,7 @@ else:  #60 (line in Coconut source)
             if _coconut_match_check_0:  #81 (line in Coconut source)
                 layer = _coconut_match_set_name_layer  #81 (line in Coconut source)
 
-                return "{_coconut_format_0}9".format(_coconut_format_0=(_LAYERS[type(layer)]))  #81 (line in Coconut source)
+                return f"{_LAYERS[type(layer)]}9"  #81 (line in Coconut source)
 
 
 
@@ -471,7 +471,7 @@ def setSGRCode(sgrs: _coconut.typing.Iterable[SGR]) -> str:  #93 (line in Coconu
     setSGRCode :: [SGR] -> String
     -- (an empty list is the same as [Reset])
     """  #97 (line in Coconut source)
-    return "\x1b[{_coconut_format_0}m".format(_coconut_format_0=(';'.join(map(_sgr_args, sgrs))))  #98 (line in Coconut source)
+    return f"\x1b[{';'.join(map(_sgr_args, sgrs))}m"  #98 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(setSGRCode)  #93 (line in Coconut source)
@@ -672,7 +672,7 @@ def hyperlinkWithParamsCode(params: T.Any, uri: str, text: str) -> str:  #230 (l
     """
     hyperlinkWithParamsCode :: [(String, String)] -> String -> String -> String
     """  #233 (line in Coconut source)
-    return osc("8", "{_coconut_format_0};{_coconut_format_1}".format(_coconut_format_0=(':'.join(('{_coconut_format_0}={_coconut_format_1}'.format(_coconut_format_0=(k), _coconut_format_1=(v)) for k, v in dict(params).items()))), _coconut_format_1=(uri))) + text + osc("8", ";")  #234 (line in Coconut source)
+    return osc("8", f"{':'.join((f'{k}={v}' for k, v in dict(params).items()))};{uri}") + text + osc("8", ";")  #234 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hyperlinkWithParamsCode)  #230 (line in Coconut source)

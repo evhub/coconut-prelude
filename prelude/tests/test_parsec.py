@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x24a4bbda
+# __coconut_hash__ = 0xdfac3bac
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_parsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -221,7 +221,7 @@ def err(p: T.Any, s: str, name: str="") -> str:  #64 (line in Coconut source)
         if _coconut_case_match_check_1:  #68 (line in Coconut source)
             x = _coconut_match_set_name_x  #68 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #68 (line in Coconut source)
-            raise AssertionError("expected a parse error, got {_coconut_format_0!r}".format(_coconut_format_0=(x)))  #69 (line in Coconut source)
+            raise AssertionError(f"expected a parse error, got {x!r}")  #69 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #65 (line in Coconut source)
         if TYPE_CHECKING:  #65 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #65 (line in Coconut source)

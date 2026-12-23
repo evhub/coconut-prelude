@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb231ebc4
+# __coconut_hash__ = 0x7eb24808
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_ghc_modules.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -453,7 +453,7 @@ class Money(_coconut.typing.NamedTuple("Money", [("cents", 'int')])):  #231 (lin
 
     @_coconut_tco  #232 (line in Coconut source)
     def __formatArg__(self, fmt: FieldFormat) -> str:  #232 (line in Coconut source)
-        return _coconut_tail_call_of(formatArg)("${_coconut_format_0:.2f}".format(_coconut_format_0=(self.cents / 100)), vFmt("s", fmt))  #232 (line in Coconut source)
+        return _coconut_tail_call_of(formatArg)(f"${self.cents / 100:.2f}", vFmt("s", fmt))  #232 (line in Coconut source)
 
 
 

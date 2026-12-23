@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x60d681f8
+# __coconut_hash__ = 0xdb06c1f6
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/UnliftIO/Async.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ MonadUnliftIO, with functions that put a limit on how many threads they use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -181,7 +181,7 @@ _pool_size = min(32, (_os.cpu_count() or 1) + 4)  #87 (line in Coconut source)
 def _pooled(size: int, actions: _coconut.typing.Iterable[T.Any]) -> IO[T.Any]:  #90 (line in Coconut source)
     """Runs all of the actions, giving a list of their results, in at most size threads."""  #91 (line in Coconut source)
     if size < 1:  #92 (line in Coconut source)
-        raise ValueError("can't have a pool of {_coconut_format_0} threads".format(_coconut_format_0=(size)))  #93 (line in Coconut source)
+        raise ValueError(f"can't have a pool of {size} threads")  #93 (line in Coconut source)
     numbered = [*enumerate(actions),]  #94 (line in Coconut source)
     queue = iter(numbered)  #95 (line in Coconut source)
     lock = _Lock()  #96 (line in Coconut source)
@@ -384,9 +384,9 @@ class Concurrently(_coconut.typing.NamedTuple("Concurrently", [("runConcurrently
     __slots__ = ()  #208 (line in Coconut source)
     _coconut_is_data = True  #208 (line in Coconut source)
     __match_args__ = ('runConcurrently',)  #208 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #208 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #208 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #208 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #208 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #208 (line in Coconut source)
     def __eq__(self, other):  #208 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #208 (line in Coconut source)

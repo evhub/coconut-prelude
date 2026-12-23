@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe626504
+# __coconut_hash__ = 0x57a221e5
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Pool/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ resources.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -391,7 +391,7 @@ class LocalPool(_coconut_data_fields_LocalPool[_coconut_typevar_A_6], _coconut.t
         __reduce__ = _coconut_data_reduce  #79 (line in Coconut source)
 
     def __repr__(self) -> str:  #85 (line in Coconut source)
-        return "<LocalPool {_coconut_format_0}>".format(_coconut_format_0=(self.stripeId))  #85 (line in Coconut source)
+        return f"<LocalPool {self.stripeId}>"  #85 (line in Coconut source)
 
 
 
@@ -440,7 +440,7 @@ class Pool(_coconut_data_fields_Pool[_coconut_typevar_A_7], _coconut.typing.Gene
         __reduce__ = _coconut_data_reduce  #88 (line in Coconut source)
 
     def __repr__(self) -> str:  #94 (line in Coconut source)
-        return "<Pool {_coconut_format_0}>".format(_coconut_format_0=(self.poolConfig.pcLabel))  #94 (line in Coconut source)
+        return f"<Pool {self.poolConfig.pcLabel}>"  #94 (line in Coconut source)
 
 
 
@@ -1019,7 +1019,7 @@ def _collect_later(local: LocalPool[T.Any], seconds: float) -> Unit:  #289 (line
     noticed, so here there's only one while there's something to destroy.)
     """  #294 (line in Coconut source)
     timer = _threading.Timer(max(seconds, 0), _coconut_partial(_collect, local))  #295 (line in Coconut source)
-    timer.name = "resource-pool: collector #{_coconut_format_0} ({_coconut_format_1})".format(_coconut_format_0=(local.stripeId), _coconut_format_1=(local.localConfig.pcLabel))  # NOQA (configuring the timer thread)  #296 (line in Coconut source)
+    timer.name = f"resource-pool: collector #{local.stripeId} ({local.localConfig.pcLabel})"  # NOQA (configuring the timer thread)  #296 (line in Coconut source)
     timer.daemon = True  # NOQA (configuring the timer thread)  #297 (line in Coconut source)
     timer.start()  #298 (line in Coconut source)
     return ()  #299 (line in Coconut source)

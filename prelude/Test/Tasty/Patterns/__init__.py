@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf80afd0
+# __coconut_hash__ = 0xf0b6db60
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Patterns/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ that name, and $1, $2, ... are its parts: $2 == "Lists" && /sort/.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -118,9 +118,9 @@ class TestPattern(_coconut.typing.NamedTuple("TestPattern", [("expr", 'Maybe[Exp
     __slots__ = ()  #23 (line in Coconut source)
     _coconut_is_data = True  #23 (line in Coconut source)
     __match_args__ = ('expr',)  #23 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #23 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #23 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #23 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #23 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #23 (line in Coconut source)
     def __eq__(self, other):  #23 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #23 (line in Coconut source)

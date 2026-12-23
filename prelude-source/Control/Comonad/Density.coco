@@ -1,0 +1,64 @@
+"""
+Control.Comonad.Density (the kan-extensions package): a comonad for any
+functor, the dual of Control.Monad.Codensity.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2, pure
+from prelude.Control.Comonad import extend, extract
+from prelude.Data.Functor.Kan.Lan import Lan
+
+
+data Density(func: T.Any -> T.Any, value: T.Any):
+    """
+    data Density k a = forall b. Density (k b -> a) (k b)
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Density = Density(self.func ..> func, self.value)
+
+    def __extract__(self) -> T.Any = self.func(self.value)
+
+    def __extend__(self, func: Density -> T.Any) -> Density = Density(w => func(Density(self.func, w)), self.value)
+
+    def __lower__(self) -> T.Any = extend(self.func, self.value)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Density = Density(const(x), pure(()))
+
+    def __ap__(self, other: Density) -> Density =
+        Density(
+            pairs => self.func(fmap(.[0], pairs))(other.func(fmap(.[1], pairs))),
+            liftA2((,), self.value, other.value),
+        )
+
+    def __repr__(self) -> str = f"Density(..., {self.value!r})"
+
+
+def liftDensity(w: T.Any) -> Density =
+    """
+    liftDensity :: Comonad w => w a -> Density w a
+    """
+    Density(extract, w)
+
+
+def densityToLan(m: Density) -> Lan =
+    """
+    densityToLan :: Density f a -> Lan f f a
+    """
+    Lan(m.func, m.value)
+
+
+def lanToDensity(m: Lan) -> Density =
+    """
+    lanToDensity :: Lan f f a -> Density f a
+    """
+    Density(m.func, m.value)
+
+
+__all__ = [
+    "Density",
+    "liftDensity",
+    "densityToLan",
+    "lanToDensity",
+]

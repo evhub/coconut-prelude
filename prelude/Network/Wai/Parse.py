@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3e8d8557
+# __coconut_hash__ = 0x532c7ad4
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Network/Wai/Parse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ how big a file is: see defaultParseRequestBodyOptions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -287,7 +287,7 @@ class MaxParamSizeExceeded(RequestParseException):  #116 (line in Coconut source
     """MaxParamSizeExceeded :: Int -> RequestParseException"""  #117 (line in Coconut source)
 
     def __str__(self) -> str:  #119 (line in Coconut source)
-        return "maximum parameter size exceeded: {_coconut_format_0}".format(_coconut_format_0=(self.args[0]))  #119 (line in Coconut source)
+        return f"maximum parameter size exceeded: {self.args[0]}"  #119 (line in Coconut source)
 
 
 
@@ -297,7 +297,7 @@ class ParamNameTooLong(RequestParseException):  #122 (line in Coconut source)
     """ParamNameTooLong :: ByteString -> Int -> RequestParseException"""  #123 (line in Coconut source)
 
     def __str__(self) -> str:  #125 (line in Coconut source)
-        return "parameter name {_coconut_format_0!r} is too long: the maximum is {_coconut_format_1}".format(_coconut_format_0=(self.args[0][:64]), _coconut_format_1=(self.args[1]))  #125 (line in Coconut source)
+        return f"parameter name {self.args[0][:64]!r} is too long: the maximum is {self.args[1]}"  #125 (line in Coconut source)
 
 
 
@@ -307,7 +307,7 @@ class MaxFileNumberExceeded(RequestParseException):  #128 (line in Coconut sourc
     """MaxFileNumberExceeded :: Int -> RequestParseException"""  #129 (line in Coconut source)
 
     def __str__(self) -> str:  #131 (line in Coconut source)
-        return "maximum number of files exceeded: {_coconut_format_0}".format(_coconut_format_0=(self.args[0]))  #131 (line in Coconut source)
+        return f"maximum number of files exceeded: {self.args[0]}"  #131 (line in Coconut source)
 
 
 
@@ -317,7 +317,7 @@ class MaxFileSizeExceeded(RequestParseException):  #134 (line in Coconut source)
     """MaxFileSizeExceeded :: Int -> RequestParseException"""  #135 (line in Coconut source)
 
     def __str__(self) -> str:  #137 (line in Coconut source)
-        return "maximum size of files exceeded: {_coconut_format_0}".format(_coconut_format_0=(self.args[0]))  #137 (line in Coconut source)
+        return f"maximum size of files exceeded: {self.args[0]}"  #137 (line in Coconut source)
 
 
 
@@ -327,7 +327,7 @@ class TooManyHeaderLines(RequestParseException):  #140 (line in Coconut source)
     """TooManyHeaderLines :: Int -> RequestParseException"""  #141 (line in Coconut source)
 
     def __str__(self) -> str:  #143 (line in Coconut source)
-        return "too many lines in the header of a part: the maximum is {_coconut_format_0}".format(_coconut_format_0=(self.args[0]))  #143 (line in Coconut source)
+        return f"too many lines in the header of a part: the maximum is {self.args[0]}"  #143 (line in Coconut source)
 
 
 
@@ -337,7 +337,7 @@ class HeaderLineTooLong(RequestParseException):  #146 (line in Coconut source)
     """HeaderLineTooLong :: Int -> RequestParseException"""  #147 (line in Coconut source)
 
     def __str__(self) -> str:  #149 (line in Coconut source)
-        return "a line in the header of a part is too long: the maximum is {_coconut_format_0}".format(_coconut_format_0=(self.args[0]))  #149 (line in Coconut source)
+        return f"a line in the header of a part is too long: the maximum is {self.args[0]}"  #149 (line in Coconut source)
 
 
 

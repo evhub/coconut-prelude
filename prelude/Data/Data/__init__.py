@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x49ca6715
+# __coconut_hash__ = 0xdac41fc7
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Data/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ See Data.Generics for traversals of whole structures made from these.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -613,7 +613,7 @@ else:  #100 (line in Coconut source)
                 name = _coconut_match_set_name_name  #111 (line in Coconut source)
 
                 return _coconut_tail_call_of(error)(  #111 (line in Coconut source)
-                    "Data.Data.dataTypeConstrs is not supported for {_coconut_format_0}, as it is not an algebraic data type.".format(_coconut_format_0=(name)))  #112 (line in Coconut source)
+                    f"Data.Data.dataTypeConstrs is not supported for {name}, as it is not an algebraic data type.")  #112 (line in Coconut source)
 
 
 
@@ -687,7 +687,7 @@ def indexConstr(tp: DataType, n: int) -> Constr:  #155 (line in Coconut source)
     if 1 <= n <= maxConstrIndex(tp):  #159 (line in Coconut source)
         return dataTypeConstrs(tp)[n - 1]  #159 (line in Coconut source)
     return _coconut_tail_call_of(error)(  #159 (line in Coconut source)
-        "Data.Data.indexConstr: datatype {_coconut_format_0} has no constructor {_coconut_format_1}.".format(_coconut_format_0=(tp.dataTypeName), _coconut_format_1=(n)))  #160 (line in Coconut source)
+        f"Data.Data.indexConstr: datatype {tp.dataTypeName} has no constructor {n}.")  #160 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(indexConstr)  #155 (line in Coconut source)

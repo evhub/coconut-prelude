@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb6576a4
+# __coconut_hash__ = 0xe55e7362
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Data/Bimap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ the same left key or the same right key.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -213,7 +213,7 @@ class Bimap(_coconut_data_fields_Bimap[_coconut_typevar_A_0, _coconut_typevar_B_
 
 
     def __repr__(self) -> str:  #64 (line in Coconut source)
-        return "fromList({_coconut_format_0!r})".format(_coconut_format_0=(toList(self)))  #64 (line in Coconut source)
+        return f"fromList({toList(self)!r})"  #64 (line in Coconut source)
 
 
     @_coconut_tco  #66 (line in Coconut source)
@@ -430,7 +430,7 @@ else:  #165 (line in Coconut source)
                 side = _coconut_match_set_name_side  #168 (line in Coconut source)
                 op = _coconut_match_set_name_op  #168 (line in Coconut source)
 
-                return _coconut_tail_call_of(error)("Data.Bimap.({_coconut_format_0}): {_coconut_format_1} key not found".format(_coconut_format_0=(op), _coconut_format_1=(side)))  #168 (line in Coconut source)
+                return _coconut_tail_call_of(error)(f"Data.Bimap.({op}): {side} key not found")  #168 (line in Coconut source)
 
 
 
@@ -777,7 +777,7 @@ _coconut_typevar_B_17 = _coconut.typing.TypeVar("_coconut_typevar_B_17", infer_v
 def _nonempty(name: str, bi: Bimap[_coconut_typevar_A_17, _coconut_typevar_B_17]) -> T.Mapping[_coconut_typevar_A_17, _coconut_typevar_B_17]:  #302 (line in Coconut source)
     if bi:  #303 (line in Coconut source)
         return bi.left  #303 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Data.Bimap.{_coconut_format_0}: empty bimap".format(_coconut_format_0=(name)))  #303 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"Data.Bimap.{name}: empty bimap")  #303 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_nonempty)  #302 (line in Coconut source)

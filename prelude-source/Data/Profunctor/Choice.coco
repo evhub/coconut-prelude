@@ -1,0 +1,189 @@
+"""
+Data.Profunctor.Choice (the profunctors package): profunctors that let
+something else go by instead, and the cofree and free ones.
+"""
+
+import typing as T
+
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, Left, Right, either
+from prelude.Control.Category import andThen
+from prelude.Data.Profunctor import (
+    dimap,
+    left_,
+    right_,
+    unleft,
+    unright,
+)  # NOQA (re-exported)
+from prelude.Data.Profunctor.Internal import Rmapped, Within
+
+
+def _from_either(e: Either) -> T.Any = e.x
+
+
+def _on_left(f: T.Any -> T.Any) -> Either -> Either = either$(f ..> Left, Right)
+
+
+case def _to_right:
+    """Either (Either a b) c -> Either a (Either b c)"""
+    type(e: Either) -> Either
+    case(Left(Left(x))) = Left(x)
+    case(Left(Right(y))) = Right(Left(y))
+    case(Right(_) as e) = Right(e)
+
+
+case def _to_left:
+    """Either a (Either b c) -> Either (Either a b) c"""
+    type(e: Either) -> Either
+    case(Left(_) as e) = Left(e)
+    case(Right(Left(y))) = Left(Right(y))
+    case(Right(Right(_) as e)) = e
+
+
+data TambaraSum(runTambaraSum: T.Any) from Rmapped, Wrapper:
+    """
+    newtype TambaraSum p a b = TambaraSum {runTambaraSum :: forall c. p (Either a c) (Either b c)}
+    -- the cofree Choice profunctor
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> TambaraSum =
+        TambaraSum(dimap(_on_left(f), _on_left(g), self.runTambaraSum))
+
+    def __left__(self) -> T.Any = self.__biextend__(ident).runTambaraSum
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> TambaraSum = TambaraSum(_on_left(func))
+
+    def __andThen__(self, other: TambaraSum) -> TambaraSum =
+        TambaraSum(self.runTambaraSum `andThen` other.runTambaraSum)
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> TambaraSum = TambaraSum(nat(self.runTambaraSum))
+
+    def __biextract__(self) -> T.Any = dimap(Left, _from_either, self.runTambaraSum)
+
+    def __biextend__(self, func: TambaraSum -> T.Any) -> TambaraSum =
+        TambaraSum(func(TambaraSum(dimap(_to_right, _to_left, self.runTambaraSum))))
+
+
+runTambaraSum = .runTambaraSum
+
+
+def tambaraSum(nat: T.Any -> T.Any, p: T.Any) -> TambaraSum =
+    """
+    tambaraSum :: Choice p => (p :-> q) -> p :-> TambaraSum q
+    """
+    TambaraSum(nat(left_(p)))
+
+
+def untambaraSum(nat: T.Any -> TambaraSum, p: T.Any) -> T.Any =
+    """
+    untambaraSum :: Profunctor q => (p :-> TambaraSum q) -> p :-> q
+    """
+    nat(p).__biextract__()
+
+
+data PastroSum(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from Rmapped:
+    """
+    data PastroSum p a b = forall x y z. PastroSum (Either y z -> b) (p x y) (a -> Either x z)
+    -- the free Choice profunctor
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> PastroSum =
+        PastroSum(self.after ..> g, self.inner, f ..> self.before)
+
+    def __left__(self) -> PastroSum =
+        PastroSum(
+            _to_left ..> _on_left(self.after),
+            self.inner,
+            _on_left(self.before) ..> _to_right,
+        )
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> PastroSum = self |> ._replace(inner=nat(self.inner))
+
+    @staticmethod
+    def __bireturn__(p: T.Any) -> PastroSum = PastroSum(_from_either, p, Left)
+
+    def __bibind__(self, func: T.Any -> PastroSum) -> PastroSum =
+        PastroSum(
+            _to_left ..> _on_left(inside.after) ..> self.after,
+            inside.inner,
+            self.before ..> _on_left(inside.before) ..> _to_right,
+        ) where:
+            inside = func(self.inner)
+
+    @staticmethod
+    def __unit__(p: T.Any) -> TambaraSum = TambaraSum(PastroSum(ident, p, ident))
+
+    def __counit__(self) -> T.Any = dimap(self.before, self.after, self.inner.runTambaraSum)
+
+
+data CotambaraSum(nat: T.Any -> T.Any, inner: T.Any) from Within, Rmapped:
+    """
+    data CotambaraSum q a b = forall r. Cochoice r => CotambaraSum (r :-> q) (r a b)
+    -- the cofree Cochoice profunctor
+    """
+
+    def __within__(self, func: T.Any -> T.Any) -> CotambaraSum = CotambaraSum(self.nat, func(self.inner))
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> CotambaraSum = CotambaraSum(self.nat ..> nat, self.inner)
+
+    def __biextract__(self) -> T.Any = self.nat(self.inner)
+
+    def __biextend__(self, func: CotambaraSum -> T.Any) -> CotambaraSum = CotambaraSum(func, self)
+
+
+def cotambaraSum(nat: T.Any -> T.Any, p: T.Any) -> CotambaraSum =
+    """
+    cotambaraSum :: Cochoice p => (p :-> q) -> p :-> CotambaraSum q
+    """
+    CotambaraSum(nat, p)
+
+
+def uncotambaraSum(nat: T.Any -> CotambaraSum, p: T.Any) -> T.Any =
+    """
+    uncotambaraSum :: Profunctor q => (p :-> CotambaraSum q) -> p :-> q
+    """
+    nat(p).__biextract__()
+
+
+data CopastroSum(runCopastroSum: (T.Any -> T.Any) -> T.Any) from Within, Rmapped, Wrapper:
+    """
+    newtype CopastroSum p a b = CopastroSum {runCopastroSum :: forall r. Cochoice r => (forall x y. p x y -> r x y) -> r a b}
+    -- the free Cochoice profunctor
+    """
+
+    def __within__(self, func: T.Any -> T.Any) -> CopastroSum = CopastroSum(self.runCopastroSum ..> func)
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> CopastroSum = CopastroSum(n => self.runCopastroSum(nat ..> n))
+
+    @staticmethod
+    def __bireturn__(p: T.Any) -> CopastroSum = CopastroSum(n => n(p))
+
+    def __bibind__(self, func: T.Any -> CopastroSum) -> CopastroSum =
+        CopastroSum(n => self.runCopastroSum(x => func(x).runCopastroSum(n)))
+
+    @staticmethod
+    def __unit__(p: T.Any) -> CotambaraSum = CotambaraSum(ident, CopastroSum.__bireturn__(p))
+
+    def __counit__(self) -> T.Any = self.runCopastroSum(ident).__biextract__()
+
+
+runCopastroSum = .runCopastroSum
+
+
+__all__ = [
+    "left_",
+    "right_",
+    "TambaraSum",
+    "runTambaraSum",
+    "tambaraSum",
+    "untambaraSum",
+    "PastroSum",
+    "unleft",
+    "unright",
+    "CotambaraSum",
+    "cotambaraSum",
+    "uncotambaraSum",
+    "CopastroSum",
+    "runCopastroSum",
+]

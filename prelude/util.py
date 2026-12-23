@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb59691d4
+# __coconut_hash__ = 0xb98f31f4
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../prelude-source/util.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Utilities for bridging Haskell's semantics and Python's: Haskell-style
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -210,7 +210,7 @@ def with_arity(n: int) -> _coconut.typing.Callable[[_coconut_typevar_F_1], _coco
     """  #89 (line in Coconut source)
 
     def decorator(func: T.Any) -> T.Any:  #91 (line in Coconut source)
-        params = [_inspect.Parameter("x{_coconut_format_0}".format(_coconut_format_0=(i)), _inspect.Parameter.POSITIONAL_ONLY) for i in range(1, n + 1)]  #92 (line in Coconut source)
+        params = [_inspect.Parameter(f"x{i}", _inspect.Parameter.POSITIONAL_ONLY) for i in range(1, n + 1)]  #92 (line in Coconut source)
         func.__signature__ = _inspect.Signature(params)  # NOQA (only set once, when it's defined)  #93 (line in Coconut source)
         return func  #94 (line in Coconut source)
 
@@ -465,17 +465,31 @@ def _derive_nothing(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_nothing)  #246 (line in Coconut source)
 
 
-_derivers: T.Dict[str, _coconut.typing.Callable[[_coconut.typing.Optional[T.Any], T.Tuple[T.Any, ...]], None]] = {  #250 (line in Coconut source)
-    "Eq": _derive_nothing,  # data types already have structural equality  #251 (line in Coconut source)
-    "Show": _derive_nothing,  # show already works on all data types  #252 (line in Coconut source)
-    "Ord": _derive_ord,  #253 (line in Coconut source)
-    "Enum": _derive_enum,  #254 (line in Coconut source)
-    "Bounded": _derive_bounded,  #255 (line in Coconut source)
-    "Read": _derive_read}  #256 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  # show already works on all data types  # data types already have structural equality  #250 (line in Coconut source)
+def _derive_representable(base: _coconut.typing.Optional[T.Any], constructors: T.Tuple[T.Any, ...]) -> None:  #250 (line in Coconut source)
+    con, *others = constructors  #251 (line in Coconut source)
+    if others:  #252 (line in Coconut source)
+        raise TypeError("can only derive Representable for a type with one constructor")  #253 (line in Coconut source)
+    _set_attrs(  #254 (line in Coconut source)
+        constructors,  #255 (line in Coconut source)
+        __indexRep__=lambda self, position: getattr(self, position),  #256 (line in Coconut source)
+        __tabulate__=staticmethod(lambda func: con(*map(func, con._fields))))  #257 (line in Coconut source)
 
 
-def deriving(*classes: T.Any) -> _coconut.typing.Callable[..., None]:  #260 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_derive_representable)  #250 (line in Coconut source)
+
+
+_derivers: T.Dict[str, _coconut.typing.Callable[[_coconut.typing.Optional[T.Any], T.Tuple[T.Any, ...]], None]] = {  #261 (line in Coconut source)
+    "Eq": _derive_nothing,  # data types already have structural equality  #262 (line in Coconut source)
+    "Show": _derive_nothing,  # show already works on all data types  #263 (line in Coconut source)
+    "Ord": _derive_ord,  #264 (line in Coconut source)
+    "Enum": _derive_enum,  #265 (line in Coconut source)
+    "Bounded": _derive_bounded,  #266 (line in Coconut source)
+    "Read": _derive_read,  #267 (line in Coconut source)
+    "Representable": _derive_representable}  #268 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  # show already works on all data types  # data types already have structural equality  #261 (line in Coconut source)
+
+
+def deriving(*classes: T.Any) -> _coconut.typing.Callable[..., None]:  #272 (line in Coconut source)
     """
     The statement
         deriving(Ord, Enum, Bounded, Read)(MyType)
@@ -487,352 +501,354 @@ def deriving(*classes: T.Any) -> _coconut.typing.Callable[..., None]:  #260 (lin
             deriving (Eq, Show, Ord, Enum, Bounded, Read)
     (Eq and Show are always derived, since data types already support them).
     The type classes may be given as the prelude's Eq, Ord, Show, Read, Enum,
-    and Bounded, or as strings of their names.
-    """  #273 (line in Coconut source)
-    names = (  #274 (line in Coconut source)
-        (tuple)(  #277 (line in Coconut source)
-        (map)(_class_name, classes)))  #276 (line in Coconut source)
-    unknown = (  #279 (line in Coconut source)
-        (tuple)(  #282 (line in Coconut source)
-        (filter)(lambda n: n not in _derivers, names)))  #281 (line in Coconut source)
-    if unknown:  #284 (line in Coconut source)
-        raise TypeError("cannot derive " + ", ".join(unknown) + " (can derive " + ", ".join(_derivers) + ")")  #285 (line in Coconut source)
+    and Bounded, or as strings of their names. "Representable" is for
+    Data.Functor.Rep: a data type whose fields all hold elements is a table
+    of them, whose positions are the fields' names.
+    """  #287 (line in Coconut source)
+    names = (  #288 (line in Coconut source)
+        (tuple)(  #291 (line in Coconut source)
+        (map)(_class_name, classes)))  #290 (line in Coconut source)
+    unknown = (  #293 (line in Coconut source)
+        (tuple)(  #296 (line in Coconut source)
+        (filter)(lambda n: n not in _derivers, names)))  #295 (line in Coconut source)
+    if unknown:  #298 (line in Coconut source)
+        raise TypeError("cannot derive " + ", ".join(unknown) + " (can derive " + ", ".join(_derivers) + ")")  #299 (line in Coconut source)
 
-    def derive(*types: T.Any) -> None:  #287 (line in Coconut source)
-        constructors = _constructors_of(types)  #288 (line in Coconut source)
-        base = types[0] if len(types) == 1 and not (hasattr)(types[0], "_fields") else None  #289 (line in Coconut source)
-        consume((_derivers[name](base, constructors) for name in names))  #290 (line in Coconut source)
+    def derive(*types: T.Any) -> None:  #301 (line in Coconut source)
+        constructors = _constructors_of(types)  #302 (line in Coconut source)
+        base = types[0] if len(types) == 1 and not (hasattr)(types[0], "_fields") else None  #303 (line in Coconut source)
+        consume((_derivers[name](base, constructors) for name in names))  #304 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive, None, {"T": lambda: T})  #287 (line in Coconut source)
-
-
-    return derive  #292 (line in Coconut source)
-
-
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriving)  #260 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(derive, None, {"T": lambda: T})  #301 (line in Coconut source)
 
 
-@_coconut_tco  #295 (line in Coconut source)
-def derivingOrd(*types: T.Any) -> None:  #295 (line in Coconut source)
-    """derivingOrd(MyType) is equivalent to deriving(Ord)(MyType)"""  #296 (line in Coconut source)
-    return _coconut_tail_call_of(deriving("Ord"))(*types)  #297 (line in Coconut source)
+    return derive  #306 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingOrd)  #295 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(deriving)  #272 (line in Coconut source)
 
 
-@_coconut_tco  #300 (line in Coconut source)
-def derivingBoundedEnum(*types: T.Any) -> None:  #300 (line in Coconut source)
-    """derivingBoundedEnum(MyType) is equivalent to deriving(Bounded, Enum)(MyType)"""  #301 (line in Coconut source)
-    return _coconut_tail_call_of(deriving("Bounded", "Enum"))(*types)  #302 (line in Coconut source)
+@_coconut_tco  #309 (line in Coconut source)
+def derivingOrd(*types: T.Any) -> None:  #309 (line in Coconut source)
+    """derivingOrd(MyType) is equivalent to deriving(Ord)(MyType)"""  #310 (line in Coconut source)
+    return _coconut_tail_call_of(deriving("Ord"))(*types)  #311 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingOrd)  #309 (line in Coconut source)
+
+
+@_coconut_tco  #314 (line in Coconut source)
+def derivingBoundedEnum(*types: T.Any) -> None:  #314 (line in Coconut source)
+    """derivingBoundedEnum(MyType) is equivalent to deriving(Bounded, Enum)(MyType)"""  #315 (line in Coconut source)
+    return _coconut_tail_call_of(deriving("Bounded", "Enum"))(*types)  #316 (line in Coconut source)
 
 
 # Instances:
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingBoundedEnum)  #300 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(derivingBoundedEnum)  #314 (line in Coconut source)
 
 
-_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", bound='type', infer_variance=True)  #308 (line in Coconut source)
+_coconut_typevar_C_0 = _coconut.typing.TypeVar("_coconut_typevar_C_0", bound='type', infer_variance=True)  #322 (line in Coconut source)
 
-def definesBind(cls: _coconut_typevar_C_0) -> _coconut_typevar_C_0:  #308 (line in Coconut source)
+def definesBind(cls: _coconut_typevar_C_0) -> _coconut_typevar_C_0:  #322 (line in Coconut source)
     """
     Decorator to declare that a data type defines __bind__ (and __pure__)
     and should get an __fmap__ method derived from them, if it doesn't
     already have one (since Coconut's fmap needs __fmap__).
-    """  #313 (line in Coconut source)
-    if not (hasattr)(cls, "__bind__"):  #314 (line in Coconut source)
-        raise TypeError("definesBind requires a __bind__ method")  #315 (line in Coconut source)
-    if not (hasattr)(cls, "__fmap__"):  #316 (line in Coconut source)
-        if not (hasattr)(cls, "__pure__"):  #317 (line in Coconut source)
-            raise TypeError("data types which define __bind__ must define either __fmap__ or __pure__")  #318 (line in Coconut source)
-        _set_attr(cls, "__fmap__", lambda self, func: self.__bind__(lambda x: cls.__pure__(func(x))))  # type: ignore  #319 (line in Coconut source)
-    return cls  #320 (line in Coconut source)
+    """  #327 (line in Coconut source)
+    if not (hasattr)(cls, "__bind__"):  #328 (line in Coconut source)
+        raise TypeError("definesBind requires a __bind__ method")  #329 (line in Coconut source)
+    if not (hasattr)(cls, "__fmap__"):  #330 (line in Coconut source)
+        if not (hasattr)(cls, "__pure__"):  #331 (line in Coconut source)
+            raise TypeError("data types which define __bind__ must define either __fmap__ or __pure__")  #332 (line in Coconut source)
+        _set_attr(cls, "__fmap__", lambda self, func: self.__bind__(lambda x: cls.__pure__(func(x))))  # type: ignore  #333 (line in Coconut source)
+    return cls  #334 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(definesBind)  #308 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(definesBind)  #322 (line in Coconut source)
 
 
-_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", bound='type', infer_variance=True)  #323 (line in Coconut source)
+_coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", bound='type', infer_variance=True)  #337 (line in Coconut source)
 
-def definesReturn(cls: _coconut_typevar_C_1) -> _coconut_typevar_C_1:  #323 (line in Coconut source)
+def definesReturn(cls: _coconut_typevar_C_1) -> _coconut_typevar_C_1:  #337 (line in Coconut source)
     """
     A simple decorator to set __pure__ equal to __return__.
-    """  #326 (line in Coconut source)
-    if (hasattr)(cls, "__pure__"):  #327 (line in Coconut source)
-        raise TypeError("data types which define __return__ cannot define __pure__")  #328 (line in Coconut source)
-    _set_attr(cls, "__pure__", cls.__dict__["__return__"])  #329 (line in Coconut source)
-    return cls  #330 (line in Coconut source)
+    """  #340 (line in Coconut source)
+    if (hasattr)(cls, "__pure__"):  #341 (line in Coconut source)
+        raise TypeError("data types which define __return__ cannot define __pure__")  #342 (line in Coconut source)
+    _set_attr(cls, "__pure__", cls.__dict__["__return__"])  #343 (line in Coconut source)
+    return cls  #344 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(definesReturn)  #323 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(definesReturn)  #337 (line in Coconut source)
 
 
-@_coconut_tco  #333 (line in Coconut source)
-def is_alias(tp: T.Any) -> bool:  #333 (line in Coconut source)
+@_coconut_tco  #347 (line in Coconut source)
+def is_alias(tp: T.Any) -> bool:  #347 (line in Coconut source)
     """
     Whether tp is a type alias made by a type statement (type X = ...),
     which compiles to a TypeAliasType (backported where Python lacks it,
     so each Coconut package has its own class).
-    """  #338 (line in Coconut source)
-    if TYPE_CHECKING:  #339 (line in Coconut source)
-        return type(tp).__name__.endswith("TypeAliasType") and (hasattr)(tp, "__value__")  #339 (line in Coconut source)
-    else:  #339 (line in Coconut source)
-        _coconut_tail_operand_0 = type(tp).__name__.endswith("TypeAliasType")  #339 (line in Coconut source)
-        if not _coconut_tail_operand_0:  #339 (line in Coconut source)
-            return _coconut_tail_operand_0  #339 (line in Coconut source)
-        return _coconut_tail_call_of((hasattr))(tp, "__value__")  #339 (line in Coconut source)
+    """  #352 (line in Coconut source)
+    if TYPE_CHECKING:  #353 (line in Coconut source)
+        return type(tp).__name__.endswith("TypeAliasType") and (hasattr)(tp, "__value__")  #353 (line in Coconut source)
+    else:  #353 (line in Coconut source)
+        _coconut_tail_operand_0 = type(tp).__name__.endswith("TypeAliasType")  #353 (line in Coconut source)
+        if not _coconut_tail_operand_0:  #353 (line in Coconut source)
+            return _coconut_tail_operand_0  #353 (line in Coconut source)
+        return _coconut_tail_call_of((hasattr))(tp, "__value__")  #353 (line in Coconut source)
 
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_alias)  #333 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(is_alias)  #347 (line in Coconut source)
 
 
-if TYPE_CHECKING:  #342 (line in Coconut source)
-    @_coconut_tco  #342 (line in Coconut source)
-    def unalias(tp: T.Any) -> T.Any:  #342 (line in Coconut source)
+if TYPE_CHECKING:  #356 (line in Coconut source)
+    @_coconut_tco  #356 (line in Coconut source)
+    def unalias(tp: T.Any) -> T.Any:  #356 (line in Coconut source)
         """
     The type that a type alias statement stands for, through any number of
     aliases (type P = Pair[int] with type Pair[A] = (A; A) is
     T.Tuple[int, int]); anything else is returned unchanged. This lets the
     functions that take a type as a value (coerce, typeRep, cast, random,
     decode, arbitrary, …) take types written in Coconut's type syntax.
-    """  #342 (line in Coconut source)
+    """  #356 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #342 (line in Coconut source)
-else:  #342 (line in Coconut source)
-    @_coconut_tco  #342 (line in Coconut source)
-    @_coconut_match_params('0 tp', {"tp": 'T.Any', "return": 'T.Any'})  #349 (line in Coconut source)
-    def unalias(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #342 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #356 (line in Coconut source)
+else:  #356 (line in Coconut source)
+    @_coconut_tco  #356 (line in Coconut source)
+    @_coconut_match_params('0 tp', {"tp": 'T.Any', "return": 'T.Any'})  #363 (line in Coconut source)
+    def unalias(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #356 (line in Coconut source)
         """
     The type that a type alias statement stands for, through any number of
     aliases (type P = Pair[int] with type Pair[A] = (A; A) is
     T.Tuple[int, int]); anything else is returned unchanged. This lets the
     functions that take a type as a value (coerce, typeRep, cast, random,
     decode, arbitrary, …) take types written in Coconut's type syntax.
-    """  #342 (line in Coconut source)
-        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #342 (line in Coconut source)
-            return (_coconut_match_args, _coconut_match_kwargs,)  #342 (line in Coconut source)
-        while True:  #342 (line in Coconut source)
+    """  #356 (line in Coconut source)
+        def _coconut_mock_1(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #356 (line in Coconut source)
+            return (_coconut_match_args, _coconut_match_kwargs,)  #356 (line in Coconut source)
+        while True:  #356 (line in Coconut source)
 
-            _coconut_match_check_0 = False  # type: _coconut.bool  #342 (line in Coconut source)
-            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #342 (line in Coconut source)
+            _coconut_match_check_0 = False  # type: _coconut.bool  #356 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #356 (line in Coconut source)
 
-            if TYPE_CHECKING:  #342 (line in Coconut source)
-                _coconut_match_args_orig = _coconut_match_args  #342 (line in Coconut source)
-            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #342 (line in Coconut source)
-            _coconut_match_kwargs_store = _coconut_match_kwargs  #342 (line in Coconut source)
-            if not _coconut_match_check_0:  #351 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #351 (line in Coconut source)
-                if TYPE_CHECKING:  #351 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_sentinel  #351 (line in Coconut source)
-                    tp = _coconut_sentinel  #351 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #351 (line in Coconut source)
-                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #351 (line in Coconut source)
-                    if (is_alias)(_coconut_match_temp_0):  #351 (line in Coconut source)
-                        _coconut_match_set_name_tp = _coconut_match_temp_0  #351 (line in Coconut source)
-                        if not _coconut_match_kwargs:  #351 (line in Coconut source)
-                            _coconut_match_check_0 = True  #351 (line in Coconut source)
-                if _coconut_match_check_0:  #351 (line in Coconut source)
-                    tp = _coconut_match_set_name_tp  #351 (line in Coconut source)
+            if TYPE_CHECKING:  #356 (line in Coconut source)
+                _coconut_match_args_orig = _coconut_match_args  #356 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #356 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #356 (line in Coconut source)
+            if not _coconut_match_check_0:  #365 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #365 (line in Coconut source)
+                if TYPE_CHECKING:  #365 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_sentinel  #365 (line in Coconut source)
+                    tp = _coconut_sentinel  #365 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #365 (line in Coconut source)
+                    _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #365 (line in Coconut source)
+                    if (is_alias)(_coconut_match_temp_0):  #365 (line in Coconut source)
+                        _coconut_match_set_name_tp = _coconut_match_temp_0  #365 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #365 (line in Coconut source)
+                            _coconut_match_check_0 = True  #365 (line in Coconut source)
+                if _coconut_match_check_0:  #365 (line in Coconut source)
+                    tp = _coconut_match_set_name_tp  #365 (line in Coconut source)
 
-                    try:  #351 (line in Coconut source)
-                        _coconut_tre_check_0 = unalias is _coconut_recursive_func_1  #351 (line in Coconut source)
-                    except _coconut.NameError:  #351 (line in Coconut source)
-                        _coconut_tre_check_0 = False  #351 (line in Coconut source)
-                    if _coconut_tre_check_0:  #351 (line in Coconut source)
-                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(tp.__value__)  #351 (line in Coconut source)
-                        continue  #351 (line in Coconut source)
-                    else:  #351 (line in Coconut source)
-                        return _coconut_tail_call_of(unalias)(tp.__value__)  #351 (line in Coconut source)
-
-
-            if not _coconut_match_check_0:  #352 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #352 (line in Coconut source)
-                if TYPE_CHECKING:  #352 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #352 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_sentinel  #352 (line in Coconut source)
-                    tp = _coconut_sentinel  #352 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #352 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #352 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_match_temp_1  #352 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #352 (line in Coconut source)
-                        _coconut_match_check_0 = True  #352 (line in Coconut source)
-                if _coconut_match_check_0:  #352 (line in Coconut source)
-                    tp = _coconut_match_set_name_tp  #352 (line in Coconut source)
-                    if is_alias(T.get_origin(tp)):  #352 (line in Coconut source)
-
-                        try:  #352 (line in Coconut source)
-                            _coconut_tre_check_0 = unalias is _coconut_recursive_func_1  #352 (line in Coconut source)
-                        except _coconut.NameError:  #352 (line in Coconut source)
-                            _coconut_tre_check_0 = False  #352 (line in Coconut source)
-                        if _coconut_tre_check_0:  #352 (line in Coconut source)
-                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(unalias(T.get_origin(tp))[T.get_args(tp)])  #352 (line in Coconut source)
-                            continue  #352 (line in Coconut source)
-                        else:  #352 (line in Coconut source)
-                            return _coconut_tail_call_of(unalias)(unalias(T.get_origin(tp))[T.get_args(tp)])  #352 (line in Coconut source)
-
-                    else:  #352 (line in Coconut source)
-                        _coconut_match_check_0 = False  #352 (line in Coconut source)
-
-            if not _coconut_match_check_0:  #353 (line in Coconut source)
-                _coconut_match_kwargs = _coconut_match_kwargs_store  #353 (line in Coconut source)
-                if TYPE_CHECKING:  #353 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #353 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_sentinel  #353 (line in Coconut source)
-                    tp = _coconut_sentinel  #353 (line in Coconut source)
-                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #353 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #353 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_match_temp_2  #353 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #353 (line in Coconut source)
-                        _coconut_match_check_0 = True  #353 (line in Coconut source)
-                if _coconut_match_check_0:  #353 (line in Coconut source)
-                    tp = _coconut_match_set_name_tp  #353 (line in Coconut source)
-
-                    return tp  #353 (line in Coconut source)
+                    try:  #365 (line in Coconut source)
+                        _coconut_tre_check_0 = unalias is _coconut_recursive_func_1  #365 (line in Coconut source)
+                    except _coconut.NameError:  #365 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #365 (line in Coconut source)
+                    if _coconut_tre_check_0:  #365 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(tp.__value__)  #365 (line in Coconut source)
+                        continue  #365 (line in Coconut source)
+                    else:  #365 (line in Coconut source)
+                        return _coconut_tail_call_of(unalias)(tp.__value__)  #365 (line in Coconut source)
 
 
+            if not _coconut_match_check_0:  #366 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #366 (line in Coconut source)
+                if TYPE_CHECKING:  #366 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #366 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_sentinel  #366 (line in Coconut source)
+                    tp = _coconut_sentinel  #366 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #366 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #366 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_temp_1  #366 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #366 (line in Coconut source)
+                        _coconut_match_check_0 = True  #366 (line in Coconut source)
+                if _coconut_match_check_0:  #366 (line in Coconut source)
+                    tp = _coconut_match_set_name_tp  #366 (line in Coconut source)
+                    if is_alias(T.get_origin(tp)):  #366 (line in Coconut source)
 
-            if _coconut_match_check_0 is False:  #342 (line in Coconut source)
-                raise _coconut_FunctionMatchError('case def unalias:', _coconut_match_args)  #342 (line in Coconut source)
-            return None  #342 (line in Coconut source)
+                        try:  #366 (line in Coconut source)
+                            _coconut_tre_check_0 = unalias is _coconut_recursive_func_1  #366 (line in Coconut source)
+                        except _coconut.NameError:  #366 (line in Coconut source)
+                            _coconut_tre_check_0 = False  #366 (line in Coconut source)
+                        if _coconut_tre_check_0:  #366 (line in Coconut source)
+                            (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_1(unalias(T.get_origin(tp))[T.get_args(tp)])  #366 (line in Coconut source)
+                            continue  #366 (line in Coconut source)
+                        else:  #366 (line in Coconut source)
+                            return _coconut_tail_call_of(unalias)(unalias(T.get_origin(tp))[T.get_args(tp)])  #366 (line in Coconut source)
 
-    _coconut_recursive_func_1 = unalias  #342 (line in Coconut source)
+                    else:  #366 (line in Coconut source)
+                        _coconut_match_check_0 = False  #366 (line in Coconut source)
+
+            if not _coconut_match_check_0:  #367 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #367 (line in Coconut source)
+                if TYPE_CHECKING:  #367 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #367 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_sentinel  #367 (line in Coconut source)
+                    tp = _coconut_sentinel  #367 (line in Coconut source)
+                if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)):  #367 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #367 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_temp_2  #367 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #367 (line in Coconut source)
+                        _coconut_match_check_0 = True  #367 (line in Coconut source)
+                if _coconut_match_check_0:  #367 (line in Coconut source)
+                    tp = _coconut_match_set_name_tp  #367 (line in Coconut source)
+
+                    return tp  #367 (line in Coconut source)
 
 
 
-def type_parts(tp: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Tuple[T.Any, ...]]):  #356 (line in Coconut source)
+            if _coconut_match_check_0 is False:  #356 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def unalias:', _coconut_match_args)  #356 (line in Coconut source)
+            return None  #356 (line in Coconut source)
+
+    _coconut_recursive_func_1 = unalias  #356 (line in Coconut source)
+
+
+
+def type_parts(tp: T.Any) -> (_coconut.typing.Tuple[T.Any, T.Tuple[T.Any, ...]]):  #370 (line in Coconut source)
     """
     The origin and arguments of a type, resolving type aliases:
     type_parts(T.List[int]) == (list, (int,)) and type_parts(int) == (int, ()).
     The origin of a union is T.Union, even if it's written as int | str.
-    """  #361 (line in Coconut source)
-    _coconut_where_u_0 = unalias(tp)  #363 (line in Coconut source)
-    _coconut_where_origin_0 = T.get_origin(_coconut_where_u_0)  #364 (line in Coconut source)
+    """  #375 (line in Coconut source)
+    _coconut_where_u_0 = unalias(tp)  #377 (line in Coconut source)
+    _coconut_where_origin_0 = T.get_origin(_coconut_where_u_0)  #378 (line in Coconut source)
 
 
-    return (T.Union if getattr(_coconut_where_origin_0, "__name__", None) == "UnionType" else _coconut_where_origin_0 or _coconut_where_u_0, T.get_args(_coconut_where_u_0))  #362 (line in Coconut source)
+    return (T.Union if getattr(_coconut_where_origin_0, "__name__", None) == "UnionType" else _coconut_where_origin_0 or _coconut_where_u_0, T.get_args(_coconut_where_u_0))  #376 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(type_parts)  #356 (line in Coconut source)
-
-
-if TYPE_CHECKING:  #367 (line in Coconut source)
-    @_coconut_tco  #367 (line in Coconut source)
-    def _substitute(tp: T.Any, known: T.Mapping[T.Any, T.Any]) -> T.Any:  #367 (line in Coconut source)
-        """tp with its type variables replaced (with T.Any for any that aren't known)."""  #367 (line in Coconut source)
-
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #367 (line in Coconut source)
-else:  #367 (line in Coconut source)
-    @_coconut_tco  #367 (line in Coconut source)
-    @_coconut_match_params('0 tp, known', {"tp": 'T.Any', "known": 'T.Mapping[T.Any, T.Any]', "return": 'T.Any'})  #368 (line in Coconut source)
-    def _substitute(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #367 (line in Coconut source)
-        """tp with its type variables replaced (with T.Any for any that aren't known)."""  #367 (line in Coconut source)
-
-        _coconut_match_check_1 = False  # type: _coconut.bool  #367 (line in Coconut source)
-        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #367 (line in Coconut source)
-
-        if TYPE_CHECKING:  #367 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #367 (line in Coconut source)
-        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #367 (line in Coconut source)
-        _coconut_match_kwargs_store = _coconut_match_kwargs  #367 (line in Coconut source)
-        if not _coconut_match_check_1:  #370 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #370 (line in Coconut source)
-            if TYPE_CHECKING:  #370 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_sentinel  #370 (line in Coconut source)
-                _coconut_match_set_name_known = _coconut_sentinel  #370 (line in Coconut source)
-                tp = _coconut_sentinel  #370 (line in Coconut source)
-                known = _coconut_sentinel  #370 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("known" in _coconut_match_kwargs)):  #370 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #370 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("known")  #370 (line in Coconut source)
-                if (isinstance)(_coconut_match_temp_3, T.TypeVar):  #370 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_match_temp_3  #370 (line in Coconut source)
-                    _coconut_match_set_name_known = _coconut_match_temp_4  #370 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #370 (line in Coconut source)
-                        _coconut_match_check_1 = True  #370 (line in Coconut source)
-            if _coconut_match_check_1:  #370 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #370 (line in Coconut source)
-                known = _coconut_match_set_name_known  #370 (line in Coconut source)
-
-                return _coconut_tail_call_of(known.get)(tp, T.Any)  #370 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #371 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #371 (line in Coconut source)
-            if TYPE_CHECKING:  #371 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #371 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_sentinel  #371 (line in Coconut source)
-                _coconut_match_set_name_known = _coconut_sentinel  #371 (line in Coconut source)
-                tp = _coconut_sentinel  #371 (line in Coconut source)
-                known = _coconut_sentinel  #371 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("known" in _coconut_match_kwargs)):  #371 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #371 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("known")  #371 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_temp_5  #371 (line in Coconut source)
-                _coconut_match_set_name_known = _coconut_match_temp_6  #371 (line in Coconut source)
-                if not _coconut_match_kwargs:  #371 (line in Coconut source)
-                    _coconut_match_check_1 = True  #371 (line in Coconut source)
-            if _coconut_match_check_1:  #371 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #371 (line in Coconut source)
-                known = _coconut_match_set_name_known  #371 (line in Coconut source)
-                if T.get_origin(tp) is not None and getattr(tp, "__parameters__", ()):  #371 (line in Coconut source)
-
-                    return tp[tuple((known.get(param, T.Any) for param in tp.__parameters__))]  #372 (line in Coconut source)
-                else:  #371 (line in Coconut source)
-                    _coconut_match_check_1 = False  #371 (line in Coconut source)
-
-        if not _coconut_match_check_1:  #373 (line in Coconut source)
-            _coconut_match_kwargs = _coconut_match_kwargs_store  #373 (line in Coconut source)
-            if TYPE_CHECKING:  #373 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #373 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_sentinel  #373 (line in Coconut source)
-                tp = _coconut_sentinel  #373 (line in Coconut source)
-            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #373 (line in Coconut source)
-                _coconut_match_set_name_tp = _coconut_match_args[0]  #373 (line in Coconut source)
-                if not _coconut_match_kwargs:  #373 (line in Coconut source)
-                    _coconut_match_check_1 = True  #373 (line in Coconut source)
-            if _coconut_match_check_1:  #373 (line in Coconut source)
-                tp = _coconut_match_set_name_tp  #373 (line in Coconut source)
-
-                return tp  #373 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(type_parts)  #370 (line in Coconut source)
 
 
+if TYPE_CHECKING:  #381 (line in Coconut source)
+    @_coconut_tco  #381 (line in Coconut source)
+    def _substitute(tp: T.Any, known: T.Mapping[T.Any, T.Any]) -> T.Any:  #381 (line in Coconut source)
+        """tp with its type variables replaced (with T.Any for any that aren't known)."""  #381 (line in Coconut source)
 
-        if _coconut_match_check_1 is False:  #367 (line in Coconut source)
-            raise _coconut_FunctionMatchError('case def _substitute:', _coconut_match_args)  #367 (line in Coconut source)
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #381 (line in Coconut source)
+else:  #381 (line in Coconut source)
+    @_coconut_tco  #381 (line in Coconut source)
+    @_coconut_match_params('0 tp, known', {"tp": 'T.Any', "known": 'T.Mapping[T.Any, T.Any]', "return": 'T.Any'})  #382 (line in Coconut source)
+    def _substitute(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #381 (line in Coconut source)
+        """tp with its type variables replaced (with T.Any for any that aren't known)."""  #381 (line in Coconut source)
+
+        _coconut_match_check_1 = False  # type: _coconut.bool  #381 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #381 (line in Coconut source)
+
+        if TYPE_CHECKING:  #381 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #381 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #381 (line in Coconut source)
+        _coconut_match_kwargs_store = _coconut_match_kwargs  #381 (line in Coconut source)
+        if not _coconut_match_check_1:  #384 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #384 (line in Coconut source)
+            if TYPE_CHECKING:  #384 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_sentinel  #384 (line in Coconut source)
+                _coconut_match_set_name_known = _coconut_sentinel  #384 (line in Coconut source)
+                tp = _coconut_sentinel  #384 (line in Coconut source)
+                known = _coconut_sentinel  #384 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("known" in _coconut_match_kwargs)):  #384 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #384 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("known")  #384 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_3, T.TypeVar):  #384 (line in Coconut source)
+                    _coconut_match_set_name_tp = _coconut_match_temp_3  #384 (line in Coconut source)
+                    _coconut_match_set_name_known = _coconut_match_temp_4  #384 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #384 (line in Coconut source)
+                        _coconut_match_check_1 = True  #384 (line in Coconut source)
+            if _coconut_match_check_1:  #384 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #384 (line in Coconut source)
+                known = _coconut_match_set_name_known  #384 (line in Coconut source)
+
+                return _coconut_tail_call_of(known.get)(tp, T.Any)  #384 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #385 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #385 (line in Coconut source)
+            if TYPE_CHECKING:  #385 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #385 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_sentinel  #385 (line in Coconut source)
+                _coconut_match_set_name_known = _coconut_sentinel  #385 (line in Coconut source)
+                tp = _coconut_sentinel  #385 (line in Coconut source)
+                known = _coconut_sentinel  #385 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("known" in _coconut_match_kwargs)):  #385 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #385 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("known")  #385 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_temp_5  #385 (line in Coconut source)
+                _coconut_match_set_name_known = _coconut_match_temp_6  #385 (line in Coconut source)
+                if not _coconut_match_kwargs:  #385 (line in Coconut source)
+                    _coconut_match_check_1 = True  #385 (line in Coconut source)
+            if _coconut_match_check_1:  #385 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #385 (line in Coconut source)
+                known = _coconut_match_set_name_known  #385 (line in Coconut source)
+                if T.get_origin(tp) is not None and getattr(tp, "__parameters__", ()):  #385 (line in Coconut source)
+
+                    return tp[tuple((known.get(param, T.Any) for param in tp.__parameters__))]  #386 (line in Coconut source)
+                else:  #385 (line in Coconut source)
+                    _coconut_match_check_1 = False  #385 (line in Coconut source)
+
+        if not _coconut_match_check_1:  #387 (line in Coconut source)
+            _coconut_match_kwargs = _coconut_match_kwargs_store  #387 (line in Coconut source)
+            if TYPE_CHECKING:  #387 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #387 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_sentinel  #387 (line in Coconut source)
+                tp = _coconut_sentinel  #387 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("tp" not in _coconut_match_kwargs):  #387 (line in Coconut source)
+                _coconut_match_set_name_tp = _coconut_match_args[0]  #387 (line in Coconut source)
+                if not _coconut_match_kwargs:  #387 (line in Coconut source)
+                    _coconut_match_check_1 = True  #387 (line in Coconut source)
+            if _coconut_match_check_1:  #387 (line in Coconut source)
+                tp = _coconut_match_set_name_tp  #387 (line in Coconut source)
+
+                return tp  #387 (line in Coconut source)
 
 
 
+        if _coconut_match_check_1 is False:  #381 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _substitute:', _coconut_match_args)  #381 (line in Coconut source)
 
-def field_types(cls: T.Any, args: T.Tuple[T.Any, ...]=(), owner: T.Any=None) -> T.Dict[str, T.Any]:  #376 (line in Coconut source)
+
+
+
+def field_types(cls: T.Any, args: T.Tuple[T.Any, ...]=(), owner: T.Any=None) -> T.Dict[str, T.Any]:  #390 (line in Coconut source)
     """
     The type of each field of a data type, from its annotations (T.Any for
     a field with none), given the arguments of the type if it's generic:
     with data Box[A](x: A, ys: list[A]), field_types(Box, (int,)) is
     {"x": int, "ys": list[int]}. For a variant of a union, args are those
     of the union, which is given as owner.
-    """  #383 (line in Coconut source)
-    _coconut_where_hints_0 = T.get_type_hints(cls) if (hasattr)(cls, "__annotations__") else {}  #385 (line in Coconut source)
-    _coconut_where_known_0 = dict(zip(getattr((cls if owner is None else owner), "__parameters__", ()), args))  #386 (line in Coconut source)
+    """  #397 (line in Coconut source)
+    _coconut_where_hints_0 = T.get_type_hints(cls) if (hasattr)(cls, "__annotations__") else {}  #399 (line in Coconut source)
+    _coconut_where_known_0 = dict(zip(getattr((cls if owner is None else owner), "__parameters__", ()), args))  #400 (line in Coconut source)
 
 
-    return {name: _substitute(unalias(_coconut_where_hints_0.get(name, T.Any)), _coconut_where_known_0) for name in cls._fields}  #384 (line in Coconut source)
+    return {name: _substitute(unalias(_coconut_where_hints_0.get(name, T.Any)), _coconut_where_known_0) for name in cls._fields}  #398 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(field_types)  #376 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(field_types)  #390 (line in Coconut source)
 
 
-__all__ = [  #389 (line in Coconut source)
-    "field_types",  #390 (line in Coconut source)
-    "is_alias",  #391 (line in Coconut source)
-    "unalias",  #392 (line in Coconut source)
-    "type_parts",  #393 (line in Coconut source)
-    "of",  #394 (line in Coconut source)
-    "curried",  #395 (line in Coconut source)
-    "uncurried",  #396 (line in Coconut source)
-    "readable_constructors",  #397 (line in Coconut source)
-    "readable_function",  #398 (line in Coconut source)
-    "readable_infix_constructors",  #399 (line in Coconut source)
-    "deriving",  #400 (line in Coconut source)
-    "derivingOrd",  #401 (line in Coconut source)
-    "derivingBoundedEnum",  #402 (line in Coconut source)
-    "definesBind",  #403 (line in Coconut source)
-    "definesReturn"]  #404 (line in Coconut source)
+__all__ = [  #403 (line in Coconut source)
+    "field_types",  #404 (line in Coconut source)
+    "is_alias",  #405 (line in Coconut source)
+    "unalias",  #406 (line in Coconut source)
+    "type_parts",  #407 (line in Coconut source)
+    "of",  #408 (line in Coconut source)
+    "curried",  #409 (line in Coconut source)
+    "uncurried",  #410 (line in Coconut source)
+    "readable_constructors",  #411 (line in Coconut source)
+    "readable_function",  #412 (line in Coconut source)
+    "readable_infix_constructors",  #413 (line in Coconut source)
+    "deriving",  #414 (line in Coconut source)
+    "derivingOrd",  #415 (line in Coconut source)
+    "derivingBoundedEnum",  #416 (line in Coconut source)
+    "definesBind",  #417 (line in Coconut source)
+    "definesReturn"]  #418 (line in Coconut source)

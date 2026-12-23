@@ -1,0 +1,73 @@
+"""
+Data.Functor.Kan.Lan (the kan-extensions package): left Kan extensions.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2, pure
+from prelude.Data.Functor.Compose import Compose
+
+
+data Lan(func: T.Any -> T.Any, value: T.Any):
+    """
+    data Lan g h a = forall b. Lan (g b -> a) (h b)
+    -- a Functor, whatever g and h are
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Lan = Lan(self.func ..> func, self.value)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Lan = Lan(const(x), pure(()))
+
+    def __ap__(self, other: Lan) -> Lan =
+        Lan(
+            pairs => self.func(fmap(.[0], pairs))(other.func(fmap(.[1], pairs))),
+            liftA2((,), self.value, other.value),
+        )
+
+    def __repr__(self) -> str = f"Lan(..., {self.value!r})"
+
+
+def toLan(nat: T.Any -> T.Any, m: Lan) -> T.Any =
+    """
+    toLan :: Functor f => (forall a. h a -> f (g a)) -> Lan g h b -> f b
+    """
+    fmap(m.func, nat(m.value))
+
+
+def fromLan(nat: Lan -> T.Any, xs: T.Any) -> T.Any =
+    """
+    fromLan :: (forall a. Lan g h a -> f a) -> h b -> f (g b)
+    """
+    nat(glan(xs))
+
+
+def glan(xs: T.Any) -> Lan =
+    """
+    glan :: h a -> Lan g h (g a)
+    """
+    Lan(ident, xs)
+
+
+def composeLan(m: Lan) -> Lan =
+    """
+    composeLan :: Functor f => Lan f (Lan g h) a -> Lan (Compose f g) h a
+    """
+    Lan(.getCompose ..> fmap$(m.value.func) ..> m.func, m.value.value)
+
+
+def decomposeLan(m: Lan) -> Lan =
+    """
+    decomposeLan :: Lan (Compose f g) h a -> Lan f (Lan g h) a
+    """
+    Lan(Compose ..> m.func, glan(m.value))
+
+
+__all__ = [
+    "Lan",
+    "toLan",
+    "fromLan",
+    "glan",
+    "composeLan",
+    "decomposeLan",
+]

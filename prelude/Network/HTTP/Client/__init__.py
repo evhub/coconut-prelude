@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x82c5f236
+# __coconut_hash__ = 0xf3cdddc
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ Just(res.responseCookieJar).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -348,7 +348,7 @@ def getUri(req: Request) -> URI:  #211 (line in Coconut source)
 
     return _coconut_tail_call_of(URI)(  #215 (line in Coconut source)
         "https:" if req.secure else "http:",  #216 (line in Coconut source)
-        Just(URIAuth("", req.host.decode("latin-1"), "" if req.port == _PORTS[req.secure] else ":{_coconut_format_0}".format(_coconut_format_0=(req.port)))),  #217 (line in Coconut source)
+        Just(URIAuth("", req.host.decode("latin-1"), "" if req.port == _PORTS[req.secure] else f":{req.port}")),  #217 (line in Coconut source)
         req.path.decode("latin-1"),  #218 (line in Coconut source)
         "?" + _coconut_where_query_0 if _coconut_where_query_0 and not _coconut_where_query_0.startswith("?") else _coconut_where_query_0,  #219 (line in Coconut source)
         "")  #220 (line in Coconut source)

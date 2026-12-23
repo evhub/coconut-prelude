@@ -1,0 +1,21 @@
+"""
+Data.Profunctor.Cayley (the profunctors package): a profunctor inside a
+Functor. It's the same type as Data.Bifunctor.Tannen.
+"""
+
+import typing as T
+
+from prelude.Data.Bifunctor.Tannen import Tannen, runTannen
+
+Cayley = Tannen
+runCayley = runTannen
+
+
+def mapCayley(nat: T.Any -> T.Any, m: Cayley) -> Cayley =
+    """
+    mapCayley :: (forall a. f a -> g a) -> Cayley f p x y -> Cayley g p x y
+    """
+    Cayley(nat(m.runTannen))
+
+
+__all__ = ["Cayley", "runCayley", "mapCayley"]

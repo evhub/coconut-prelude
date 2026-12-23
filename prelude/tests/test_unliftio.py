@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x232f1a55
+# __coconut_hash__ = 0x266a43c2
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_unliftio.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -339,8 +339,7 @@ def _coconut_lambda_builder_1(_coconut_lambda_locals_0, _coconut_lambda_refs_0):
         except _coconut.NameError: pass  #127 (line in Coconut source)
     def _coconut_lambda_4(_: BaseException):  #127 (line in Coconut source)
         return after  #127 (line in Coconut source)
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4, None,  #125 (line in Coconut source)
-        {"BaseException": lambda: BaseException})  #127 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_4)  #125 (line in Coconut source)
 
 
 
@@ -405,9 +404,9 @@ def test_unlift():  #164 (line in Coconut source)
         __slots__ = ()  #180 (line in Coconut source)
         _coconut_is_data = True  #180 (line in Coconut source)
         __match_args__ = ('reader',)  #180 (line in Coconut source)
-        def __add__(self, other): return _coconut.NotImplemented  #180 (line in Coconut source)
-        def __mul__(self, other): return _coconut.NotImplemented  #180 (line in Coconut source)
-        def __rmul__(self, other): return _coconut.NotImplemented  #180 (line in Coconut source)
+        __add__ = _coconut.data_add  # type: _coconut.typing.Any  #180 (line in Coconut source)
+        __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #180 (line in Coconut source)
+        __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #180 (line in Coconut source)
         __ne__ = _coconut.object.__ne__  #180 (line in Coconut source)
         def __eq__(self, other):  #180 (line in Coconut source)
             return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #180 (line in Coconut source)

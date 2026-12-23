@@ -1,0 +1,59 @@
+"""
+Data.Distributive (the distributive package): the dual of Traversable, for
+Functors with a fixed set of positions, such as functions and Identity. They
+are the Representable ones of Data.Functor.Rep, which has the instances.
+
+    distribute([(.+1), (.+2)])(1) == [2, 3]
+
+These functions look at what they're given to see which functor to distribute
+over. If there's nothing to see, because it's empty or a function, give them
+any value of that functor as like=.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Data.Functor.Rep import collectRep, distributeRep
+
+#: distribute :: (Distributive g, Functor f) => f (g a) -> g (f a)
+distribute = distributeRep
+
+#: collect :: (Distributive g, Functor f) => (a -> g b) -> f a -> g (f b)
+collect = collectRep
+
+#: distributeM :: (Distributive g, Monad m) => m (g a) -> g (m a)
+distributeM = distributeRep
+
+#: collectM :: (Distributive g, Monad m) => (a -> g b) -> m a -> g (m b)
+collectM = collectRep
+
+
+def cotraverse(func: T.Any -> T.Any, xss: T.Any, like: T.Any = None) -> T.Any =
+    """
+    cotraverse :: (Distributive g, Functor f) => (f a -> b) -> f (g a) -> g b
+    -- cotraverse(sum, [V2(1, 2), V2(3, 4)]) == V2(4, 6)
+    """
+    distributeRep(xss, like) |> fmap$(func)
+
+
+#: comapM :: (Distributive g, Monad m) => (m a -> b) -> m (g a) -> g b
+comapM = cotraverse
+
+
+def fmapCollect(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    fmapCollect :: Distributive f => (a -> b) -> f a -> f b
+    -- fmap, from collect
+    """
+    fmap(func, xs)
+
+
+__all__ = [
+    "distribute",
+    "collect",
+    "distributeM",
+    "collectM",
+    "cotraverse",
+    "comapM",
+    "fmapCollect",
+]

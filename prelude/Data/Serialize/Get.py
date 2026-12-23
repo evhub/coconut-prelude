@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7faa88d6
+# __coconut_hash__ = 0x400cb0a8
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Serialize/Get.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ wait for the end of the input, where cereal's look only at the current piece.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -397,12 +397,12 @@ def _message(msg: str) -> str:  #91 (line in Coconut source)
     """cereal's form of an error message, given binary's, which has the labels on lines after it."""  #92 (line in Coconut source)
     _coconut_where_lines_0 = msg.split("\n")  #94 (line in Coconut source)
     _coconut_where_short_0 = _coconut_where_lines_0[0] == "not enough bytes"  #95 (line in Coconut source)
-    _coconut_where_problem_0 = "too few bytes" if _coconut_where_short_0 else "Failed reading: {_coconut_format_0}".format(_coconut_format_0=(_coconut_where_lines_0[0]))  #96 (line in Coconut source)
+    _coconut_where_problem_0 = "too few bytes" if _coconut_where_short_0 else f"Failed reading: {_coconut_where_lines_0[0]}"  #96 (line in Coconut source)
     _coconut_where_labels_0 = (["demandInput",] if _coconut_where_short_0 else []) + _coconut_where_lines_0[1:]  #97 (line in Coconut source)
     _coconut_where_trace_0 = "From:\t" + "\n\t".join(_coconut_where_labels_0) + "\n" if _coconut_where_labels_0 else "Empty call stack"  #98 (line in Coconut source)
 
 
-    return "{_coconut_format_0}\n{_coconut_format_1}\n".format(_coconut_format_0=(_coconut_where_problem_0), _coconut_format_1=(_coconut_where_trace_0))  #93 (line in Coconut source)
+    return f"{_coconut_where_problem_0}\n{_coconut_where_trace_0}\n"  #93 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_message)  #91 (line in Coconut source)
 

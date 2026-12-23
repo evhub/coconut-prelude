@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfab940a4
+# __coconut_hash__ = 0x7cd8d08b
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Codec/Compression/Zlib/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Codec.Compression.GZip, .Zlib, and .Zlib.Raw share.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -642,7 +642,7 @@ class DecompressError(Exception):  #174 (line in Coconut source)
     _problem = ""  #178 (line in Coconut source)
 
     def __str__(self) -> str:  #180 (line in Coconut source)
-        return "Codec.Compression.Zlib: {_coconut_format_0}".format(_coconut_format_0=(self._problem))  #180 (line in Coconut source)
+        return f"Codec.Compression.Zlib: {self._problem}"  #180 (line in Coconut source)
 
 
 
@@ -667,7 +667,7 @@ class DataFormatError(DecompressError):  #198 (line in Coconut source)
     """DataFormatError :: String -> DecompressError"""  #199 (line in Coconut source)
 
     def __str__(self) -> str:  #201 (line in Coconut source)
-        return ("Codec.Compression.Zlib: compressed data stream format error ({_coconut_format_0})".format(_coconut_format_0=(self.args[0])))  #202 (line in Coconut source)
+        return (f"Codec.Compression.Zlib: compressed data stream format error ({self.args[0]})")  #202 (line in Coconut source)
 
 
 # Compressing and decompressing:

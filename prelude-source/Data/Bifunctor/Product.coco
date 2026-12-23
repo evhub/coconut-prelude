@@ -1,0 +1,54 @@
+"""
+Data.Bifunctor.Product (the bifunctors package): two Bifunctors (or arrows) side by side.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftA2
+from prelude.Control.Category import andThen
+from prelude.Data.Biapplicative import biliftA2, bipure
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Bifunctor.Internal import Bifunctorial
+from prelude.Data.Bifoldable import _bitoList
+from prelude.Data.Bitraversable import bitraverse
+from prelude.Data.Profunctor.Internal import Within
+
+
+data Pair(left, right) from Within, Bifunctorial:
+    """
+    data Product f g a b = Pair (f a b) (g a b)
+    """
+
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Pair =
+        Pair(bimap(f, g, self.left), bimap(f, g, self.right))
+
+    @staticmethod
+    def __bipure__(a: T.Any, b: T.Any) -> Pair = Pair(bipure(a, b), bipure(a, b))
+
+    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Pair) -> Pair =
+        Pair(biliftA2(f, g, self.left, other.left), biliftA2(f, g, self.right, other.right))
+
+    def __bitoList__(self) -> T.Any$[] = [*_bitoList(self.left), *_bitoList(self.right)]
+
+    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
+        liftA2(Pair, bitraverse(f, g, self.left), bitraverse(f, g, self.right))
+
+    def __within__(self, func: T.Any -> T.Any) -> Pair = Pair(func(self.left), func(self.right))
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Pair = Pair(func, func)
+
+    def __andThen__(self, other: Pair) -> Pair =
+        Pair(andThen(self.left, other.left), andThen(self.right, other.right))
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Pair = Pair(self.left, nat(self.right))
+
+    def __biextract__(self) -> T.Any = self.right
+
+    def __biextend__(self, func: Pair -> T.Any) -> Pair = Pair(self.left, func(self))
+
+
+Product = Pair
+
+
+__all__ = ["Product", "Pair"]

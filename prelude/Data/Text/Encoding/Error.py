@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb8a6d11
+# __coconut_hash__ = 0xed19c1a1
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Text/Encoding/Error.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ functions of Data.Text.Encoding whose names end in With.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -134,7 +134,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(lenientDecode)  #23 (line in Co
 
 
 def _strict(verb: str, kind: str, msg: str, x: T.Any) -> T.Any:  #31 (line in Coconut source)
-    raise UnicodeException("Cannot {_coconut_format_0} {_coconut_format_1}{_coconut_format_2}: {_coconut_format_3}".format(_coconut_format_0=(verb), _coconut_format_1=(kind), _coconut_format_2=(x), _coconut_format_3=(msg)))  #32 (line in Coconut source)
+    raise UnicodeException(f"Cannot {verb} {kind}{x}: {msg}")  #32 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_strict)  #31 (line in Coconut source)
@@ -189,7 +189,7 @@ else:  #35 (line in Coconut source)
                 msg = _coconut_match_set_name_msg  #41 (line in Coconut source)
                 b = _coconut_match_set_name_b  #41 (line in Coconut source)
 
-                return _coconut_tail_call_of(_strict)("decode", "byte ", msg, "'\\x{_coconut_format_0:02x}'".format(_coconut_format_0=(b)))  #41 (line in Coconut source)
+                return _coconut_tail_call_of(_strict)("decode", "byte ", msg, f"'\\x{b:02x}'")  #41 (line in Coconut source)
 
         if not _coconut_match_check_0:  #42 (line in Coconut source)
             if TYPE_CHECKING:  #42 (line in Coconut source)
@@ -266,7 +266,7 @@ else:  #45 (line in Coconut source)
                 msg = _coconut_match_set_name_msg  #51 (line in Coconut source)
                 c = _coconut_match_set_name_c  #51 (line in Coconut source)
 
-                return _coconut_tail_call_of(_strict)("encode", "character ", msg, "'\\x{_coconut_format_0:02x}'".format(_coconut_format_0=(ord(c))))  #51 (line in Coconut source)
+                return _coconut_tail_call_of(_strict)("encode", "character ", msg, f"'\\x{ord(c):02x}'")  #51 (line in Coconut source)
 
         if not _coconut_match_check_1:  #52 (line in Coconut source)
             if TYPE_CHECKING:  #52 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2fcd85cc
+# __coconut_hash__ = 0xb4fb9f5c
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Numeric/Lens.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ Numeric.Lens: isos and prisms for numbers.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -134,7 +134,7 @@ def base(n: int) -> Prism:  #31 (line in Coconut source)
     -- integers written in base n, from 2 to 36
     """  #35 (line in Coconut source)
     if not 2 <= n <= 36:  #36 (line in Coconut source)
-        raise ValueError("base: Invalid base {_coconut_format_0}".format(_coconut_format_0=(n)))  #37 (line in Coconut source)
+        raise ValueError(f"base: Invalid base {n}")  #37 (line in Coconut source)
     return _coconut_tail_call_of(prism_)(_coconut_partial(_show_base, n), _coconut_partial(_read_base, n))  #38 (line in Coconut source)
 
 
@@ -163,7 +163,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #52 (l
 
 def _nonzero(name: str, n: T.Any) -> T.Any:  #55 (line in Coconut source)
     if n == 0:  #56 (line in Coconut source)
-        raise ValueError("Numeric.Lens.{_coconut_format_0}: argument 0".format(_coconut_format_0=(name)))  #57 (line in Coconut source)
+        raise ValueError(f"Numeric.Lens.{name}: argument 0")  #57 (line in Coconut source)
     return n  #58 (line in Coconut source)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x667265ae
+# __coconut_hash__ = 0xe905d3eb
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ can go wrong. Network.HTTP.Client exports them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -1074,7 +1074,7 @@ class Request(_coconut.typing.NamedTuple("Request", [("method", 'bytes'), ("secu
 
         return "\n".join((  #245 (line in Coconut source)
             "Request {",  #246 (line in Coconut source)
-            *("  {_coconut_format_0:<20} = {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(show(value))) for name, value in _coconut_where_shown_0),  #247 (line in Coconut source)
+            *(f"  {name:<20} = {show(value)}" for name, value in _coconut_where_shown_0),  #247 (line in Coconut source)
             "}",  #248 (line in Coconut source)
             ""))  #249 (line in Coconut source)
 
@@ -1723,7 +1723,7 @@ class HttpExceptionRequest(HttpException):  #367 (line in Coconut source)
 
 
     def __str__(self) -> str:  #378 (line in Coconut source)
-        return "HttpExceptionRequest {_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(show(self.request)), _coconut_format_1=(show(self.content)))  #378 (line in Coconut source)
+        return f"HttpExceptionRequest {show(self.request)} {show(self.content)}"  #378 (line in Coconut source)
 
 
 
@@ -1742,7 +1742,7 @@ class InvalidUrlException(HttpException):  #381 (line in Coconut source)
 
 
     def __str__(self) -> str:  #392 (line in Coconut source)
-        return "InvalidUrlException {_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(show(self.url)), _coconut_format_1=(show(self.reason)))  #392 (line in Coconut source)
+        return f"InvalidUrlException {show(self.url)} {show(self.reason)}"  #392 (line in Coconut source)
 
 
 

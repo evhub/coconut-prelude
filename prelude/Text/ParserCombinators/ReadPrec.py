@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3fed7a8b
+# __coconut_hash__ = 0x6375f85f
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/ParserCombinators/ReadPrec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ combinators:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -151,9 +151,9 @@ class ReadPrec(_coconut_data_fields_ReadPrec[_coconut_typevar_A_0], Monadic[_coc
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
     __match_args__ = ('run',)  #36 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #36 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #36 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #36 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
     def __eq__(self, other):  #36 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
@@ -308,7 +308,7 @@ else:  #69 (line in Coconut source)
             if _coconut_match_check_0:  #79 (line in Coconut source)
                 p = _coconut_match_set_name_p  #79 (line in Coconut source)
 
-                raise TypeError("expected a ReadPrec parser, got {_coconut_format_0!r}".format(_coconut_format_0=(p)))  #80 (line in Coconut source)
+                raise TypeError(f"expected a ReadPrec parser, got {p!r}")  #80 (line in Coconut source)
 
 
 

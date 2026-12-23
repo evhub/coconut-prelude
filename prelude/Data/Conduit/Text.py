@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9eff02e3
+# __coconut_hash__ = 0x18a2907b
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Conduit/Text.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ each as a stream of its own.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -163,10 +163,10 @@ class Codec(_coconut.typing.NamedTuple("Codec", [("name", 'str'), ("encoder", '_
         __reduce__ = _coconut_data_reduce  #51 (line in Coconut source)
 
     def __show__(self) -> str:  #57 (line in Coconut source)
-        return 'Codec "{_coconut_format_0}"'.format(_coconut_format_0=(self.name))  #57 (line in Coconut source)
+        return f'Codec "{self.name}"'  #57 (line in Coconut source)
 
     def __repr__(self) -> str:  #58 (line in Coconut source)
-        return "<Codec {_coconut_format_0}>".format(_coconut_format_0=(self.name))  #58 (line in Coconut source)
+        return f"<Codec {self.name}>"  #58 (line in Coconut source)
 
 
 
@@ -186,7 +186,7 @@ class NewDecodeException(TextException):  #68 (line in Coconut source)
     --  and the first few of them
     """  #73 (line in Coconut source)
     def __str__(self) -> str:  # NOQA  #74 (line in Coconut source)
-        return (("Data.Conduit.Text.decode: Error decoding stream of {_coconut_format_0} bytes. Error encountered in stream at offset ".format(_coconut_format_0=(self.args[0])) + "{_coconut_format_0}. Encountered at byte sequence {_coconut_format_1!r}".format(_coconut_format_0=(self.args[1]), _coconut_format_1=(self.args[2]))))  # NOQA  #74 (line in Coconut source)
+        return (f"Data.Conduit.Text.decode: Error decoding stream of {self.args[0]} bytes. Error encountered in stream at offset " f"{self.args[1]}. Encountered at byte sequence {self.args[2]!r}")  # NOQA  #74 (line in Coconut source)
 
 
 
@@ -197,7 +197,7 @@ class EncodeException(TextException):  #80 (line in Coconut source)
     EncodeException :: Codec -> Char -> TextException
     """  #83 (line in Coconut source)
     def __str__(self) -> str:  #84 (line in Coconut source)
-        return "Error encoding {_coconut_format_0} when parsing char: {_coconut_format_1!r}".format(_coconut_format_0=(self.args[0].name), _coconut_format_1=(self.args[1]))  #84 (line in Coconut source)
+        return f"Error encoding {self.args[0].name} when parsing char: {self.args[1]!r}"  #84 (line in Coconut source)
 
 
 
@@ -208,7 +208,7 @@ class LengthExceeded(TextException):  #87 (line in Coconut source)
     LengthExceeded :: Int -> TextException
     """  #90 (line in Coconut source)
     def __str__(self) -> str:  #91 (line in Coconut source)
-        return "Data.Conduit.Text.linesBounded: line too long: {_coconut_format_0}".format(_coconut_format_0=(self.args[0]))  #91 (line in Coconut source)
+        return f"Data.Conduit.Text.linesBounded: line too long: {self.args[0]}"  #91 (line in Coconut source)
 
 
 #: utf8 :: Codec

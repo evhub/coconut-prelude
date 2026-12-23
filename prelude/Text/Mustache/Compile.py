@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3f27c92
+# __coconut_hash__ = 0x5d0b3e37
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Mustache/Compile.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ they include.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -216,7 +216,7 @@ async def _find(directories: _coconut.typing.Sequence[str], name: str) -> IO[Eit
             if _coconut_match_temp_1 is not None:  #75 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #75 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #75 (line in Coconut source)
-            return pure(Left(newErrorMessage(Msg("Template file '{_coconut_format_0}' not found".format(_coconut_format_0=(name))), initialPos(name))))  #76 (line in Coconut source)
+            return pure(Left(newErrorMessage(Msg(f"Template file '{name}' not found"), initialPos(name))))  #76 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is False:  #72 (line in Coconut source)
@@ -396,7 +396,7 @@ else:  #107 (line in Coconut source)
             if _coconut_match_check_1:  #110 (line in Coconut source)
                 err = _coconut_match_set_name_err  #110 (line in Coconut source)
 
-                raise ValueError("Parse error in mustache template: {_coconut_format_0}".format(_coconut_format_0=(err)))  #111 (line in Coconut source)
+                raise ValueError(f"Parse error in mustache template: {err}")  #111 (line in Coconut source)
 
 
 

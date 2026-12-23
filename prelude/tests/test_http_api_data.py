@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9c272514
+# __coconut_hash__ = 0xa9fc2b15
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_http_api_data.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -234,7 +234,7 @@ class UserId(_coconut.typing.NamedTuple("UserId", [("n", 'int')])):  #63 (line i
         __reduce__ = _coconut_data_reduce  #63 (line in Coconut source)
 
     def __toUrlPiece__(self) -> str:  #64 (line in Coconut source)
-        return "u{_coconut_format_0}".format(_coconut_format_0=(self.n))  #64 (line in Coconut source)
+        return f"u{self.n}"  #64 (line in Coconut source)
 
 
     @staticmethod  #66 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb2978f9c
+# __coconut_hash__ = 0xdeee8fb3
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Network/Wai/Handler/Warp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ caches, and HTTP/2 work.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -276,7 +276,7 @@ def exceptionResponseForDebug(exc: BaseException) -> Response:  #153 (line in Co
     exceptionResponseForDebug :: SomeException -> Response
     -- which does say
     """  #157 (line in Coconut source)
-    return _coconut_tail_call_of(responseLBS)(internalServerError500, _PLAIN_TEXT, "Exception: {_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(type(exc).__name__), _coconut_format_1=(exc)).encode())  #158 (line in Coconut source)
+    return _coconut_tail_call_of(responseLBS)(internalServerError500, _PLAIN_TEXT, f"Exception: {type(exc).__name__}: {exc}".encode())  #158 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(exceptionResponseForDebug)  #153 (line in Coconut source)
@@ -347,7 +347,7 @@ class Settings(_coconut.typing.NamedTuple("Settings", [("settingsPort", 'Port'),
         _field_defaults = {"settingsPort": __new__.__defaults__[0], "settingsHost": __new__.__defaults__[1], "settingsOnException": __new__.__defaults__[2], "settingsOnExceptionResponse": __new__.__defaults__[3], "settingsOnOpen": __new__.__defaults__[4], "settingsOnClose": __new__.__defaults__[5], "settingsTimeout": __new__.__defaults__[6], "settingsBeforeMainLoop": __new__.__defaults__[7], "settingsNoParsePath": __new__.__defaults__[8], "settingsInstallShutdownHandler": __new__.__defaults__[9], "settingsServerName": __new__.__defaults__[10], "settingsMaximumBodyFlush": __new__.__defaults__[11], "settingsLogger": __new__.__defaults__[12], "settingsGracefulShutdownTimeout": __new__.__defaults__[13], "settingsAltSvc": __new__.__defaults__[14]}  #164 (line in Coconut source)
 
     def __repr__(self) -> str:  #186 (line in Coconut source)
-        return "<Settings {_coconut_format_0}:{_coconut_format_1}>".format(_coconut_format_0=(self.settingsHost), _coconut_format_1=(self.settingsPort))  #186 (line in Coconut source)
+        return f"<Settings {self.settingsHost}:{self.settingsPort}>"  #186 (line in Coconut source)
 
 
 #: defaultSettings :: Settings
@@ -1369,7 +1369,7 @@ def _accept(sock: T.Any) -> _coconut.typing.Optional[(_coconut.typing.Tuple[T.An
         return None  #760 (line in Coconut source)
     except OSError as err:  #761 (line in Coconut source)
 # (such as having too many files open, which might not last)
-        print("Network.Wai.Handler.Warp: {_coconut_format_0}".format(_coconut_format_0=(err)), file=_sys.stderr)  #763 (line in Coconut source)
+        print(f"Network.Wai.Handler.Warp: {err}", file=_sys.stderr)  #763 (line in Coconut source)
         _time.sleep(0.1)  #764 (line in Coconut source)
         return None  #765 (line in Coconut source)
 

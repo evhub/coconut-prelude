@@ -1,0 +1,46 @@
+"""
+Data.Profunctor.Sieve (the profunctors package): profunctors that hold a
+function to a Functor of their output (Sieve), or from one of their input
+(Cosieve).
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.Control.Arrow import Kleisli
+from prelude.Control.Comonad import Cokleisli
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Profunctor import Costar, Forget, Star
+from prelude.Data.Tagged import Tagged
+
+
+case def sieve:
+    """
+    sieve :: Sieve p f => p a b -> a -> f b
+    -- for a type of your own, the __sieve__(self, x) method
+    """
+    type(p: T.Any, x: T.Any) -> T.Any
+    case(p, x if p `defines` "__sieve__") = method(p, "__sieve__")(x)
+    case(Star(f), x) = f(x)
+    case(Kleisli(f), x) = f(x)
+    case(Forget(f), x) = Const(f(x))
+    case(p, x if callable(p) and not p `defines` "__dimap__") = Identity(p(x))
+    case(p, _) = noInstance("Sieve", p)
+
+
+case def cosieve:
+    """
+    cosieve :: Cosieve p f => p a b -> f a -> b
+    -- for a type of your own, the __cosieve__(self, xs) method
+    """
+    type(p: T.Any, xs: T.Any) -> T.Any
+    case(p, xs if p `defines` "__cosieve__") = method(p, "__cosieve__")(xs)
+    case(Costar(f), xs) = f(xs)
+    case(Cokleisli(f), xs) = f(xs)
+    case(Tagged(y), _) = y
+    case(p, xs if callable(p) and not p `defines` "__dimap__") = p(xs.runIdentity)
+    case(p, _) = noInstance("Cosieve", p)
+
+
+__all__ = ["sieve", "cosieve"]

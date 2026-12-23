@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb1c01560
+# __coconut_hash__ = 0xa490953
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/base/do_notation.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Haskell's do notation, using Python coroutines (or generators).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -109,7 +109,7 @@ def _advance(gen: T.Any, value: T.Any) -> (_coconut.typing.Tuple[bool, T.Any]): 
         found = _bad_await.fullmatch(str(err))  #22 (line in Coconut source)
         if found is None:  #23 (line in Coconut source)
             raise  #24 (line in Coconut source)
-        raise TypeError("{_coconut_format_0} in a do block{_coconut_format_1}".format(_coconut_format_0=(err), _coconut_format_1=(_await_hint(found[1] or found[2])))) from err  #25 (line in Coconut source)
+        raise TypeError(f"{err} in a do block{_await_hint(found[1] or found[2])}") from err  #25 (line in Coconut source)
 
 
 # (3.14 changed the message)
@@ -193,7 +193,7 @@ else:  #32 (line in Coconut source)
                 name = _coconut_match_set_name_name  #39 (line in Coconut source)
                 if (hasattr)(getattr(_builtins, name, None), "__iter__"):  #40 (line in Coconut source)
 
-                    return "; use await among(xs), if this is the {_coconut_format_0} monad".format(_coconut_format_0=(name))  #41 (line in Coconut source)
+                    return f"; use await among(xs), if this is the {name} monad"  #41 (line in Coconut source)
                 else:  #40 (line in Coconut source)
                     _coconut_match_check_0 = False  #39 (line in Coconut source)
 
@@ -265,8 +265,8 @@ def _check_ending(last: T.Any, val: T.Any) -> None:  #62 (line in Coconut source
     if (isinstance)(last, Monadic) and not (  #64 (line in Coconut source)
         (isinstance)(last, Polymorphic) or (isinstance)(val, Monadic) or (defines)(val, "__bind__")):  #65 (line in Coconut source)
         raise TypeError(  #67 (line in Coconut source)
-            "a do block has to end in an action, like the {_coconut_format_0} before it, but this one returned ".format(_coconut_format_0=(type(last).__name__))  #68 (line in Coconut source)
-            + "{_coconut_format_0!r}; to give back a plain value, return pure(value)".format(_coconut_format_0=(val)))  #69 (line in Coconut source)
+            f"a do block has to end in an action, like the {type(last).__name__} before it, but this one returned "  #68 (line in Coconut source)
+            + f"{val!r}; to give back a plain value, return pure(value)")  #69 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_ending)  #62 (line in Coconut source)

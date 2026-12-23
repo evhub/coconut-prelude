@@ -1,0 +1,120 @@
+"""
+Data.Profunctor.Closed (the profunctors package): profunctors that go
+through functions, and the cofree and free ones.
+"""
+
+import typing as T
+
+from prelude.base.newtype import Wrapper
+from prelude.Control.Category import andThen
+from prelude.Data.Profunctor import closed, curry_, dimap, first_  # NOQA (re-exported)
+from prelude.Data.Profunctor.Internal import Rmapped
+
+
+def _at_unit(func: T.Any -> T.Any) -> T.Any = func(())
+
+
+data Closure(runClosure: T.Any) from Rmapped, Wrapper:
+    """
+    newtype Closure p a b = Closure {runClosure :: forall x. p (x -> a) (x -> b)}
+    -- the cofree Closed profunctor
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Closure =
+        Closure(dimap((k => k ..> f), (k => k ..> g), self.runClosure))
+
+    def __closed__(self) -> T.Any = self.__biextend__(ident).runClosure
+
+    def __first__(self) -> Closure =
+        Closure(
+            dimap(
+                k => (k ..> .[0], k ..> .[1]),
+                (def ((k1, k2)) => x => (k1(x), k2(x))),
+                first_(self.runClosure),
+            )
+        )
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Closure = Closure(k => k ..> func)
+
+    def __andThen__(self, other: Closure) -> Closure = Closure(self.runClosure `andThen` other.runClosure)
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Closure = Closure(nat(self.runClosure))
+
+    def __biextract__(self) -> T.Any = dimap(const, _at_unit, self.runClosure)
+
+    def __biextend__(self, func: Closure -> T.Any) -> Closure =
+        Closure(
+            func(
+                Closure(
+                    dimap(
+                        k => (def ((x, y)) => k(x)(y)),
+                        k => x => y => k((x, y)),
+                        self.runClosure,
+                    )
+                )
+            )
+        )
+
+
+runClosure = .runClosure
+
+
+def close(nat: T.Any -> T.Any, p: T.Any) -> Closure =
+    """
+    close :: Closed p => (p :-> q) -> p :-> Closure q
+    """
+    Closure(nat(closed(p)))
+
+
+def unclose(nat: T.Any -> Closure, p: T.Any) -> T.Any =
+    """
+    unclose :: Profunctor q => (p :-> Closure q) -> p :-> q
+    """
+    nat(p).__biextract__()
+
+
+data Environment(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any -> T.Any) from Rmapped:
+    """
+    data Environment p a b = forall x y z. Environment ((z -> y) -> b) (p x y) (a -> z -> x)
+    -- the free Closed profunctor
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Environment =
+        Environment(self.after ..> g, self.inner, f ..> self.before)
+
+    def __closed__(self) -> Environment =
+        Environment(
+            k => x => self.after(z => k((z, x))),
+            self.inner,
+            k => (def ((z, x)) => self.before(k(x))(z)),
+        )
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Environment = self |> ._replace(inner=nat(self.inner))
+
+    @staticmethod
+    def __bireturn__(p: T.Any) -> Environment = Environment(_at_unit, p, const)
+
+    def __bibind__(self, func: T.Any -> Environment) -> Environment =
+        Environment(
+            k => self.after(x => inside.after(y => k((x, y)))),
+            inside.inner,
+            a => (def ((x, y)) => inside.before(self.before(a)(x))(y)),
+        ) where:
+            inside = func(self.inner)
+
+    @staticmethod
+    def __unit__(p: T.Any) -> Closure = Closure(Environment(ident, p, ident))
+
+    def __counit__(self) -> T.Any = dimap(self.before, self.after, self.inner.runClosure)
+
+
+__all__ = [
+    "closed",
+    "curry_",
+    "Closure",
+    "runClosure",
+    "close",
+    "unclose",
+    "Environment",
+]

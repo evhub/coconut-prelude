@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7ff8b21
+# __coconut_hash__ = 0x29db260
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Conduit/Attoparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ into chunks.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -154,7 +154,7 @@ class Position(_coconut.typing.NamedTuple("Position", [("posLine", 'int'), ("pos
         __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
 
     def __show__(self) -> str:  #26 (line in Coconut source)
-        return "{_coconut_format_0}:{_coconut_format_1} ({_coconut_format_2})".format(_coconut_format_0=(self.posLine), _coconut_format_1=(self.posCol), _coconut_format_2=(self.posOffset))  #26 (line in Coconut source)
+        return f"{self.posLine}:{self.posCol} ({self.posOffset})"  #26 (line in Coconut source)
 
 
     def after(self, chunk: _coconut.typing.Union[str, bytes]) -> Position:  #28 (line in Coconut source)
@@ -198,7 +198,7 @@ class PositionRange(_coconut.typing.NamedTuple("PositionRange", [("posRangeStart
         __reduce__ = _coconut_data_reduce  #40 (line in Coconut source)
 
     def __show__(self) -> str:  #44 (line in Coconut source)
-        return "{_coconut_format_0}-{_coconut_format_1}".format(_coconut_format_0=(self.posRangeStart.__show__()), _coconut_format_1=(self.posRangeEnd.__show__()))  #44 (line in Coconut source)
+        return f"{self.posRangeStart.__show__()}-{self.posRangeEnd.__show__()}"  #44 (line in Coconut source)
 
 
 
@@ -217,7 +217,7 @@ class ParseError(Exception):  #47 (line in Coconut source)
 
 
     def __str__(self) -> str:  #58 (line in Coconut source)
-        return ("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(self.errorPosition.__show__()), _coconut_format_1=(' > '.join([*self.errorContexts, self.errorMessage]))))  #59 (line in Coconut source)
+        return (f"{self.errorPosition.__show__()}: {' > '.join([*self.errorContexts, self.errorMessage])}")  #59 (line in Coconut source)
 
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd6416318
+# __coconut_hash__ = 0xab984380
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Test/Tasty/HUnit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ away.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -276,7 +276,7 @@ else:  #99 (line in Coconut source)
             if _coconut_match_check_0:  #102 (line in Coconut source)
                 exc = _coconut_match_set_name_exc  #102 (line in Coconut source)
 
-                place = "".join(("{_coconut_format_0}:{_coconut_format_1}:\n".format(_coconut_format_0=(loc.srcLocFile), _coconut_format_1=(loc.srcLocStartLine)) for loc in exc.location))  #103 (line in Coconut source)
+                place = "".join((f"{loc.srcLocFile}:{loc.srcLocStartLine}:\n" for loc in exc.location))  #103 (line in Coconut source)
                 return place + formatFailureReason(exc.reason)  #104 (line in Coconut source)
 
         if not _coconut_match_check_0:  #105 (line in Coconut source)
@@ -312,9 +312,9 @@ class TestCase(_coconut.typing.NamedTuple("TestCase", [("assertion", 'IO[str]')]
     __slots__ = ()  #108 (line in Coconut source)
     _coconut_is_data = True  #108 (line in Coconut source)
     __match_args__ = ('assertion',)  #108 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #108 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #108 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #108 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #108 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #108 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #108 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #108 (line in Coconut source)
     def __eq__(self, other):  #108 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #108 (line in Coconut source)
@@ -376,9 +376,9 @@ class TestCaseSteps(_coconut.typing.NamedTuple("TestCaseSteps", [("assertion", '
     __slots__ = ()  #136 (line in Coconut source)
     _coconut_is_data = True  #136 (line in Coconut source)
     __match_args__ = ('assertion',)  #136 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #136 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #136 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #136 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #136 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #136 (line in Coconut source)
     def __eq__(self, other):  #136 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #136 (line in Coconut source)
@@ -457,7 +457,7 @@ def _describe_steps(steps: _Steps, end: float) -> T.List[str]:  #164 (line in Co
 
 
     return [  #166 (line in Coconut source)
-        "{_coconut_format_0:<{_coconut_format_1}} ({_coconut_format_2:.2f}s)".format(_coconut_format_0=(msg), _coconut_format_1=(_coconut_where_width_0), _coconut_format_2=(after - before)) if after - before >= 0.01 else msg  #167 (line in Coconut source)
+        f"{msg:<{_coconut_where_width_0}} ({after - before:.2f}s)" if after - before >= 0.01 else msg  #167 (line in Coconut source)
         for (before, msg), after in zip(steps, [*(start for start, _ in steps[1:]), end])]  #168 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_describe_steps)  #164 (line in Coconut source)

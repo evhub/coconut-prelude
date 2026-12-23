@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x70ffcee4
+# __coconut_hash__ = 0x5c797bbc
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_effectful.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -198,9 +198,9 @@ class ReadFile(_coconut.typing.NamedTuple("ReadFile", [("path", 'str')]), FileSy
     __slots__ = ()  #74 (line in Coconut source)
     _coconut_is_data = True  #74 (line in Coconut source)
     __match_args__ = ('path',)  #74 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #74 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #74 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #74 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #74 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #74 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #74 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #74 (line in Coconut source)
     def __eq__(self, other):  #74 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #74 (line in Coconut source)
@@ -222,9 +222,9 @@ class WriteFile(_coconut.typing.NamedTuple("WriteFile", [("path", 'str'), ("cont
     __slots__ = ()  #77 (line in Coconut source)
     _coconut_is_data = True  #77 (line in Coconut source)
     __match_args__ = ('path', 'contents')  #77 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #77 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #77 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #77 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #77 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #77 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #77 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #77 (line in Coconut source)
     def __eq__(self, other):  #77 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #77 (line in Coconut source)
@@ -281,7 +281,7 @@ else:  #80 (line in Coconut source)
                 path = _coconut_match_set_name_path  #82 (line in Coconut source)
 
                 return _coconut_tail_call_of((_coconut_op_U3e_U3e_U3e_U3d))(gets(_coconut.operator.methodcaller("get", path)), (lambda found: (  #82 (line in Coconut source)
-                    throwError("File not found: {_coconut_format_0}".format(_coconut_format_0=(path))) if found is None else pure(found))))  #83 (line in Coconut source)
+                    throwError(f"File not found: {path}") if found is None else pure(found))))  #83 (line in Coconut source)
 
         if not _coconut_match_check_0:  #85 (line in Coconut source)
             if TYPE_CHECKING:  #85 (line in Coconut source)
@@ -455,9 +455,9 @@ class Profile(_coconut_data_fields_Profile[_coconut_typevar_A_2], Profiling[_coc
     __slots__ = ()  #176 (line in Coconut source)
     _coconut_is_data = True  #176 (line in Coconut source)
     __match_args__ = ('label', 'action')  #176 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #176 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #176 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #176 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #176 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #176 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #176 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #176 (line in Coconut source)
     def __eq__(self, other):  #176 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #176 (line in Coconut source)
@@ -481,7 +481,7 @@ def runProfiling(m: Action[T.Any]) -> Eff[T.Any]:  #179 (line in Coconut source)
     return _coconut_tail_call_of(interpret)(  #179 (line in Coconut source)
         Profiling,  #180 (line in Coconut source)
         lambda env, op: localSeqUnlift(env, lambda unlift: ((_coconut_op_U3e_U3e_U3e_U3d)((_coconut_op_U3e_U3e_U3e)(  #181 (line in Coconut source)
-            modify(_coconut_complex_partial(_coconut.operator.add, {1: ["start {_coconut_format_0}".format(_coconut_format_0=(op.label)),]}, 2, ())), unlift(op.action)), (lambda x: (_coconut_op_U3e_U3e_U3e)(modify(_coconut_complex_partial(_coconut.operator.add, {1: ["end {_coconut_format_0}".format(_coconut_format_0=(op.label)),]}, 2, ())), pure(x)))))),  #182 (line in Coconut source)
+            modify(_coconut_complex_partial(_coconut.operator.add, {1: [f"start {op.label}",]}, 2, ())), unlift(op.action)), (lambda x: (_coconut_op_U3e_U3e_U3e)(modify(_coconut_complex_partial(_coconut.operator.add, {1: [f"end {op.label}",]}, 2, ())), pure(x)))))),  #182 (line in Coconut source)
         m)  #184 (line in Coconut source)
 
 
@@ -753,9 +753,9 @@ class Line(_coconut.typing.NamedTuple("Line", [("text", 'str')]), Write[Unit]): 
     __slots__ = ()  #370 (line in Coconut source)
     _coconut_is_data = True  #370 (line in Coconut source)
     __match_args__ = ('text',)  #370 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #370 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #370 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #370 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #370 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #370 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #370 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #370 (line in Coconut source)
     def __eq__(self, other):  #370 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #370 (line in Coconut source)

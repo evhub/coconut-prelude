@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe61e2e32
+# __coconut_hash__ = 0x3a9efec9
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Web/HttpApiData.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ union Color: ..., can use parseBoundedUrlPiece.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -512,7 +512,7 @@ else:  #49 (line in Coconut source)
                 if _coconut_match_check_0:  #71 (line in Coconut source)
                     x = _coconut_match_set_name_x  #71 (line in Coconut source)
 
-                    raise TypeError("no ToHttpApiData instance for {_coconut_format_0}".format(_coconut_format_0=(type(x).__name__)))  #72 (line in Coconut source)
+                    raise TypeError(f"no ToHttpApiData instance for {type(x).__name__}")  #72 (line in Coconut source)
 
 
 
@@ -813,7 +813,7 @@ else:  #140 (line in Coconut source)
                 s = _coconut_match_set_name_s  #149 (line in Coconut source)
 
                 return _coconut_tail_call_of((bind))(runReader(signed(decimal), s), (lambda n: (  #149 (line in Coconut source)
-                    Left("underflow: {_coconut_format_0} (should be a non-negative integer)".format(_coconut_format_0=(s))) if n < 0 else Right(Natural(n)))))  #150 (line in Coconut source)
+                    Left(f"underflow: {s} (should be a non-negative integer)") if n < 0 else Right(Natural(n)))))  #150 (line in Coconut source)
 
         if not _coconut_match_check_1:  #152 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #152 (line in Coconut source)
@@ -1131,7 +1131,7 @@ else:  #140 (line in Coconut source)
             if _coconut_match_check_1:  #178 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #178 (line in Coconut source)
 
-                raise TypeError("no FromHttpApiData instance for {_coconut_format_0}".format(_coconut_format_0=(getattr(origin, '__name__', origin))))  #179 (line in Coconut source)
+                raise TypeError(f"no FromHttpApiData instance for {getattr(origin, '__name__', origin)}")  #179 (line in Coconut source)
 
 
 
@@ -1182,7 +1182,7 @@ def runReader(reader: Reader, s: str) -> Either[str, T.Any]:  #192 (line in Coco
     if _coconut_case_match_check_0:  #198 (line in Coconut source)
         err = _coconut_match_set_name_err  #198 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #198 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("could not parse: `{_coconut_format_0}' ({_coconut_format_1})".format(_coconut_format_0=(s), _coconut_format_1=(err)))  #198 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"could not parse: `{s}' ({err})")  #198 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #199 (line in Coconut source)
         if TYPE_CHECKING:  #199 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #199 (line in Coconut source)
@@ -1223,7 +1223,7 @@ def _parse_bounded(tp: T.Any, s: str) -> Either[str, T.Any]:  #208 (line in Coco
 
     return _coconut_tail_call_of((bind))(runReader(signed(decimal) if _coconut_where_low_0 < 0 else decimal, s), (lambda n: (  #209 (line in Coconut source)
         Right(tp(n)) if _coconut_where_low_0 <= n <=  #210 (line in Coconut source)
-        _coconut_where_high_0 else Left("out of bounds: `{_coconut_format_0}' (should be between {_coconut_format_1} and {_coconut_format_2})".format(_coconut_format_0=(s), _coconut_format_1=(_coconut_where_low_0), _coconut_format_2=(_coconut_where_high_0))))))  #211 (line in Coconut source)
+        _coconut_where_high_0 else Left(f"out of bounds: `{s}' (should be between {_coconut_where_low_0} and {_coconut_where_high_0})"))))  #211 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_bounded)  #208 (line in Coconut source)
 
@@ -1287,7 +1287,7 @@ def _decoded(s: bytes) -> Either[str, str]:  #244 (line in Coconut source)
     """The text that s is in UTF-8."""  #245 (line in Coconut source)
     decoded = safe_call(s.decode)  #246 (line in Coconut source)
     if decoded.result is None:  #247 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("could not decode {_coconut_format_0}".format(_coconut_format_0=(show(s))))  #247 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"could not decode {show(s)}")  #247 (line in Coconut source)
     return _coconut_tail_call_of(Right)(decoded.result)  #247 (line in Coconut source)
 
 
@@ -1472,7 +1472,7 @@ def defaultParseError(s: str) -> Either[str, T.Any]:  #363 (line in Coconut sour
     """
     defaultParseError :: Text -> Either Text a
     """  #366 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("could not parse: `{_coconut_format_0}'".format(_coconut_format_0=(s)))  #367 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"could not parse: `{s}'")  #367 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultParseError)  #363 (line in Coconut source)

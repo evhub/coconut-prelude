@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x103cd9
+# __coconut_hash__ = 0xbd171e2f
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_attoparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -196,7 +196,7 @@ def ok(p: T.Any, s: str) -> T.Any:  #42 (line in Coconut source)
             contexts = _coconut_match_set_name_contexts  #47 (line in Coconut source)
             msg = _coconut_match_set_name_msg  #47 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #47 (line in Coconut source)
-            return "{_coconut_format_0}: {_coconut_format_1} at {_coconut_format_2!r}".format(_coconut_format_0=(' > '.join(contexts)), _coconut_format_1=(msg), _coconut_format_2=(rest))  #47 (line in Coconut source)
+            return f"{' > '.join(contexts)}: {msg} at {rest!r}"  #47 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is False:  #44 (line in Coconut source)

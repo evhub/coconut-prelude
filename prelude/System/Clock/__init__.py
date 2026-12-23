@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xaf345aff
+# __coconut_hash__ = 0x6adbf3e2
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/System/Clock/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ TimeSpec(1, 15). System.Clock.Seconds has times that are numbers of seconds.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -524,7 +524,7 @@ else:  #120 (line in Coconut source)
 def _clock_id(clock: Clock) -> int:  #131 (line in Coconut source)
     clock_id = getattr(_time, _clock_name(clock), None)  #132 (line in Coconut source)
     if clock_id is None:  #133 (line in Coconut source)
-        raise OSError("this system has no {_coconut_format_0} clock".format(_coconut_format_0=(clock)))  #134 (line in Coconut source)
+        raise OSError(f"this system has no {clock} clock")  #134 (line in Coconut source)
     return clock_id  #135 (line in Coconut source)
 
 

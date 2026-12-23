@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62ad9f09
+# __coconut_hash__ = 0x1cab9385
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Network/URI/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ and take the escapes out only once it's in pieces, with unEscapeString.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -225,17 +225,17 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_replaced)  #58 (line in Coconu
 
 _escape = "%[0-9A-Fa-f]{2}"  #65 (line in Coconut source)
 _subdelims = "!$&'()*+,;="  #66 (line in Coconut source)
-_name = "(?:[A-Za-z0-9._~{_coconut_format_0}-]|{_coconut_format_1})".format(_coconut_format_0=(_subdelims), _coconut_format_1=(_escape))  #67 (line in Coconut source)
-_segment_chars = "(?:[A-Za-z0-9._~{_coconut_format_0}:@-]|{_coconut_format_1})".format(_coconut_format_0=(_subdelims), _coconut_format_1=(_escape))  #68 (line in Coconut source)
+_name = f"(?:[A-Za-z0-9._~{_subdelims}-]|{_escape})"  #67 (line in Coconut source)
+_segment_chars = f"(?:[A-Za-z0-9._~{_subdelims}:@-]|{_escape})"  #68 (line in Coconut source)
 
 _split = re.compile(r"(?:([A-Za-z][A-Za-z0-9+.-]*:))?(//[^/?#]*)?([^?#]*)(\?[^#]*)?(#[\s\S]*)?")  #70 (line in Coconut source)
-_path = re.compile("(?:{_coconut_format_0}|/)*".format(_coconut_format_0=(_segment_chars)))  #71 (line in Coconut source)
-_query = re.compile("(?:{_coconut_format_0}|[/?])*".format(_coconut_format_0=(_segment_chars)))  #72 (line in Coconut source)
-_authority = re.compile(r"((?:{_coconut_format_0}|:)*@)?(\[.*\]|{_coconut_format_1}{{0,255}})(:[0-9]*)?".format(_coconut_format_0=(_name), _coconut_format_1=(_name)))  #73 (line in Coconut source)
-_future_ip = re.compile(r"v[0-9A-Fa-f]\.[A-Za-z0-9._~{_coconut_format_0}-]+".format(_coconut_format_0=(_subdelims)))  #74 (line in Coconut source)
+_path = re.compile(f"(?:{_segment_chars}|/)*")  #71 (line in Coconut source)
+_query = re.compile(f"(?:{_segment_chars}|[/?])*")  #72 (line in Coconut source)
+_authority = re.compile(fr"((?:{_name}|:)*@)?(\[.*\]|{_name}{{0,255}})(:[0-9]*)?")  #73 (line in Coconut source)
+_future_ip = re.compile(fr"v[0-9A-Fa-f]\.[A-Za-z0-9._~{_subdelims}-]+")  #74 (line in Coconut source)
 _ipv4 = re.compile(r"[0-9]{1,3}(\.[0-9]{1,3}){3}")  #75 (line in Coconut source)
 _ipv6_piece = re.compile("[0-9A-Fa-f]{1,4}")  #76 (line in Coconut source)
-_zone = re.compile("%25(?:[A-Za-z0-9._~-]|{_coconut_format_0})+".format(_coconut_format_0=(_escape)))  #77 (line in Coconut source)
+_zone = re.compile(f"%25(?:[A-Za-z0-9._~-]|{_escape})+")  #77 (line in Coconut source)
 
 
 @_coconut_tco  #80 (line in Coconut source)
@@ -668,7 +668,7 @@ def escapeURIChar(keep: _coconut.typing.Callable[[str], bool], c: str) -> str:  
     escapeURIChar :: (Char -> Bool) -> Char -> String
     -- c if keep(c), and otherwise a % and two digits for each byte of its UTF-8
     """  #315 (line in Coconut source)
-    return c if keep(c) else "".join(("%{_coconut_format_0:02X}".format(_coconut_format_0=(byte)) for byte in c.encode()))  #316 (line in Coconut source)
+    return c if keep(c) else "".join((f"%{byte:02X}" for byte in c.encode()))  #316 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(escapeURIChar)  #311 (line in Coconut source)
@@ -692,7 +692,7 @@ def unEscapeString(s: str) -> str:  #327 (line in Coconut source)
     -- decodes escapes as UTF-8, with U+FFFD for what isn't; this is for a
     --  part of a URI, since what an escape stands for can also separate parts
     """  #332 (line in Coconut source)
-    return _coconut_tail_call_of(re.sub)("(?:{_coconut_format_0})+".format(_coconut_format_0=(_escape)), lambda m: bytes.fromhex(m[0].replace("%", "")).decode("utf-8", "replace"), s)  #333 (line in Coconut source)
+    return _coconut_tail_call_of(re.sub)(f"(?:{_escape})+", lambda m: bytes.fromhex(m[0].replace("%", "")).decode("utf-8", "replace"), s)  #333 (line in Coconut source)
 
 
 # Relative references:

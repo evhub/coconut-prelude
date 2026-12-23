@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe35b786
+# __coconut_hash__ = 0xdfe41dc2
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Effectful/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ operations of dynamically dispatched effects find their handlers.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -132,7 +132,7 @@ else:  #23 (line in Coconut source)
 def nameOf(key: _Key) -> str:  #26 (line in Coconut source)
     """An effect's name, for errors."""  #27 (line in Coconut source)
     if (isinstance)(key, tuple):  #28 (line in Coconut source)
-        return "{_coconut_format_0} (labeled {_coconut_format_1})".format(_coconut_format_0=(nameOf(key[1])), _coconut_format_1=(nameOf(key[0])))  #28 (line in Coconut source)
+        return f"{nameOf(key[1])} (labeled {nameOf(key[0])})"  #28 (line in Coconut source)
     return _coconut_tail_call_of(getattr)(key, "__name__", repr(key))  #28 (line in Coconut source)
 
 
@@ -145,7 +145,7 @@ def lookupEffect(key: _Key, env: Env) -> T.Any:  #31 (line in Coconut source)
     if key in env:  #33 (line in Coconut source)
         return env[key]  #33 (line in Coconut source)
     return _coconut_tail_call_of(error)(  #33 (line in Coconut source)
-        "There is no handler for {_coconut_format_0} in the context".format(_coconut_format_0=(nameOf(key)))  #34 (line in Coconut source)
+        f"There is no handler for {nameOf(key)} in the context"  #34 (line in Coconut source)
         + (" (is there a runEff?)" if key is IOE else ""))  #35 (line in Coconut source)
 
 
@@ -189,9 +189,9 @@ class Eff(_coconut_data_fields_Eff[_coconut_typevar_A_0], Monadic[_coconut_typev
     __slots__ = ()  #46 (line in Coconut source)
     _coconut_is_data = True  #46 (line in Coconut source)
     __match_args__ = ('unEff',)  #46 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #46 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #46 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #46 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #46 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #46 (line in Coconut source)
     def __eq__(self, other):  #46 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #46 (line in Coconut source)

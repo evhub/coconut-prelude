@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd004271
+# __coconut_hash__ = 0xb553e25
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Property.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Hedgehog.Internal.Property: tests, properties, and what they can do.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -392,9 +392,9 @@ class PropertyT(_coconut_data_fields_PropertyT[_coconut_typevar_M_0, _coconut_ty
     __slots__ = ()  #73 (line in Coconut source)
     _coconut_is_data = True  #73 (line in Coconut source)
     __match_args__ = ('program',)  #73 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #73 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #73 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #73 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #73 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #73 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #73 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #73 (line in Coconut source)
     def __eq__(self, other):  #73 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #73 (line in Coconut source)
@@ -572,7 +572,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #174 (
 
 
 def _exception_message(err: BaseException, *headers: str) -> str:  #177 (line in Coconut source)
-    return "\n".join([*headers, "━━━ Exception ({_coconut_format_0}) ━━━".format(_coconut_format_0=(type(err).__name__)), displayException(err).rstrip()])  #178 (line in Coconut source)
+    return "\n".join([*headers, f"━━━ Exception ({type(err).__name__}) ━━━", displayException(err).rstrip()])  #178 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_exception_message)  #177 (line in Coconut source)
@@ -1455,7 +1455,7 @@ else:  #581 (line in Coconut source)
                 tests = _coconut_match_set_name_tests  #588 (line in Coconut source)
                 discards = _coconut_match_set_name_discards  #588 (line in Coconut source)
 
-                return "{_coconut_format_0}/{_coconut_format_1}".format(_coconut_format_0=(tests), _coconut_format_1=(discards))  #588 (line in Coconut source)
+                return f"{tests}/{discards}"  #588 (line in Coconut source)
 
         if not _coconut_match_check_3:  #589 (line in Coconut source)
             if TYPE_CHECKING:  #589 (line in Coconut source)
@@ -1481,7 +1481,7 @@ else:  #581 (line in Coconut source)
                 discards = _coconut_match_set_name_discards  #589 (line in Coconut source)
                 path = _coconut_match_set_name_path  #589 (line in Coconut source)
 
-                return "{_coconut_format_0}:{_coconut_format_1}".format(_coconut_format_0=(skipCompress(SkipToTest(tests, discards))), _coconut_format_1=(shrinkPathCompress(path)))  #590 (line in Coconut source)
+                return f"{skipCompress(SkipToTest(tests, discards))}:{shrinkPathCompress(path)}"  #590 (line in Coconut source)
 
 
 
@@ -1597,7 +1597,7 @@ else:  #634 (line in Coconut source)
                     skip = _coconut_match_set_name_skip  #638 (line in Coconut source)
                 if _coconut_match_check_5:  #638 (line in Coconut source)
                     return skip  #639 (line in Coconut source)
-                raise ValueError("not a valid Skip: {_coconut_format_0}".format(_coconut_format_0=(text)))  #640 (line in Coconut source)
+                raise ValueError(f"not a valid Skip: {text}")  #640 (line in Coconut source)
 
         if not _coconut_match_check_4:  #641 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #641 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2ee15079
+# __coconut_hash__ = 0x6b199317
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/examples/checks.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ of the Check type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -176,7 +176,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(latest)  #39 (line in Coconut s
 async def attempt(command: str) -> LoggingT[IO, Check]:  #46 (line in Coconut source)
     code, output = await liftIO(readProcessInterleaved(shell(command)))  #47 (line in Coconut source)
     at = await liftIO(getCurrentTime)  #48 (line in Coconut source)
-    await (pure(()) if code == ExitSuccess() else logWarn("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(command), _coconut_format_1=(show(code)))))  #49 (line in Coconut source)
+    await (pure(()) if code == ExitSuccess() else logWarn(f"{command}: {show(code)}"))  #49 (line in Coconut source)
     return pure(Check(command, code == ExitSuccess(), output.decode(errors="replace"), at))  #50 (line in Coconut source)
 
 
@@ -190,8 +190,8 @@ async def check(conn: Connection, command: str) -> LoggingT[IO, str]:  #54 (line
     before = await liftIO(latest(conn, command))  #56 (line in Coconut source)
     now: Check = await retrying(policy, lambda _, result: pure(not result.passed), lambda _: attempt(command))  #57 (line in Coconut source)
     await liftIO(execute(conn, "INSERT INTO checks VALUES (?, ?, ?, ?)", now))  #58 (line in Coconut source)
-    await logInfo("{_coconut_format_0}: done".format(_coconut_format_0=(command)))  #59 (line in Coconut source)
-    return pure("{_coconut_format_0} {_coconut_format_1}{_coconut_format_2}".format(_coconut_format_0=('ok  ' if now.passed else 'FAIL'), _coconut_format_1=(command), _coconut_format_2=(changed(before, now))))  #60 (line in Coconut source)
+    await logInfo(f"{command}: done")  #59 (line in Coconut source)
+    return pure(f"{'ok  ' if now.passed else 'FAIL'} {command}{changed(before, now)}")  #60 (line in Coconut source)
 
 
 
@@ -235,7 +235,7 @@ else:  #63 (line in Coconut source)
                 now = _coconut_match_set_name_now  #65 (line in Coconut source)
                 if before.passed != now.passed:  #65 (line in Coconut source)
 
-                    return (" ({_coconut_format_0} since {_coconut_format_1})".format(_coconut_format_0=('fixed' if now.passed else 'broken'), _coconut_format_1=(show(before.at))))  #66 (line in Coconut source)
+                    return (f" ({'fixed' if now.passed else 'broken'} since {show(before.at)})")  #66 (line in Coconut source)
                 else:  #65 (line in Coconut source)
                     _coconut_match_check_0 = False  #65 (line in Coconut source)
 

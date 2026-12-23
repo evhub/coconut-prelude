@@ -1,0 +1,76 @@
+"""
+Control.Monad.Codensity (the kan-extensions package): a monad as functions of
+what comes next, which makes binds associate to the right, however they're
+written. That saves time in monads where a bind goes through everything
+before it, such as Free, and lets resources that need a callback be used one
+after the other in a do block:
+
+    @do
+    async def copy(source, target) -> Codensity[T.Any, IO, Unit]:
+        reader = await Codensity(withFile(source, ReadMode))
+        writer = await Codensity(withFile(target, WriteMode))
+        return liftIO(hGetContents(reader) `bind` hPutStr$(writer))
+
+    lowerCodensity(copy("a", "b"))
+
+Haskell's type says that a Codensity works for any final result, which is all
+that sets it apart from ContT, so here it is ContT.
+"""
+
+import typing as T
+
+from prelude.Control.Monad.Trans.Cont import ContT, evalContT, resetT, runContT, shiftT
+from prelude.Data.Functor.Kan.Ran import Ran
+
+Codensity = ContT
+
+#: runCodensity :: Codensity m a -> (a -> m b) -> m b
+runCodensity = runContT
+
+#: lowerCodensity :: Applicative f => Codensity f a -> f a
+lowerCodensity = evalContT
+
+#: improve :: Functor f => (forall m. MonadFree f m => m a) -> Free f a
+#: -- a Free action whose binds are to the left of others, given as a Codensity
+improve = lowerCodensity
+
+#: reset :: Monad m => Codensity m a -> Codensity m a
+reset = resetT
+
+#: shift :: Applicative m => (forall b. (a -> m b) -> Codensity m b) -> Codensity m a
+shift = shiftT
+
+
+def wrapCodensity(func: T.Any -> T.Any) -> ContT =
+    """
+    wrapCodensity :: (forall a. m a -> m a) -> Codensity m ()
+    -- wraps everything after it in the block: wrapCodensity(io => io `finally_` cleanup)
+    """
+    ContT(k => func(k(())))
+
+
+def codensityToRan(m: ContT) -> Ran =
+    """
+    codensityToRan :: Codensity g a -> Ran g g a
+    """
+    Ran(runContT$(m))
+
+
+def ranToCodensity(m: Ran) -> ContT =
+    """
+    ranToCodensity :: Ran g g a -> Codensity g a
+    """
+    ContT(m.runRan)
+
+
+__all__ = [
+    "Codensity",
+    "runCodensity",
+    "lowerCodensity",
+    "wrapCodensity",
+    "codensityToRan",
+    "ranToCodensity",
+    "improve",
+    "reset",
+    "shift",
+]

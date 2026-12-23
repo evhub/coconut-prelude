@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x29ac171f
+# __coconut_hash__ = 0xa547a1ec
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ part of the query.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -183,7 +183,7 @@ class FormatError(Exception):  #65 (line in Coconut source)
 
 
     def __str__(self) -> str:  #77 (line in Coconut source)
-        return "{_coconut_format_0} (in {_coconut_format_1!r}, with [{_coconut_format_2}])".format(_coconut_format_0=(self.fmtMessage), _coconut_format_1=(self.fmtQuery), _coconut_format_2=(', '.join(self.fmtParams)))  #77 (line in Coconut source)
+        return f"{self.fmtMessage} (in {self.fmtQuery!r}, with [{', '.join(self.fmtParams)}])"  #77 (line in Coconut source)
 
 
 # Connections:
@@ -276,7 +276,7 @@ class Statement(_coconut.typing.NamedTuple("Statement", [("statementConnection",
         __reduce__ = _coconut_data_reduce  #121 (line in Coconut source)
 
     def __repr__(self) -> str:  #128 (line in Coconut source)
-        return "<Statement {_coconut_format_0!r}>".format(_coconut_format_0=(self.statementQuery))  #128 (line in Coconut source)
+        return f"<Statement {self.statementQuery!r}>"  #128 (line in Coconut source)
 
 
 
@@ -306,7 +306,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_params_of)  #141 (line in Coco
 
 
 def _wrong_number(sql: str, wanted: T.List[str], shown: T.List[str]) -> FormatError:  #147 (line in Coconut source)
-    return FormatError("SQL query contains {_coconut_format_0} params, but {_coconut_format_1} arguments given".format(_coconut_format_0=(len(wanted)), _coconut_format_1=(len(shown))), sql, shown)  #148 (line in Coconut source)
+    return FormatError(f"SQL query contains {len(wanted)} params, but {len(shown)} arguments given", sql, shown)  #148 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_wrong_number)  #147 (line in Coconut source)
@@ -321,7 +321,7 @@ def _positional(sql: str, params: T.Any) -> T.List[T.Any]:  #151 (line in Coconu
     named = [name for name in wanted if name != "?"]  #157 (line in Coconut source)
     if named:  #158 (line in Coconut source)
         raise FormatError(  #159 (line in Coconut source)
-            "Only unnamed '?' query parameters are accepted, {_coconut_format_0!r} given".format(_coconut_format_0=(named[0])), sql, list(map(repr, row)))  #160 (line in Coconut source)
+            f"Only unnamed '?' query parameters are accepted, {named[0]!r} given", sql, list(map(repr, row)))  #160 (line in Coconut source)
     return [fromSQLData(x) for x in row]  #162 (line in Coconut source)
 
 
@@ -331,13 +331,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_positional)  #151 (line in Coc
 def _named(sql: str, params: T.Any) -> T.Dict[str, T.Any]:  #165 (line in Coconut source)
     pairs = [  #166 (line in Coconut source)
         (name, toField(x)) for name, x in (params.items() if (isinstance)(params, _abc.Mapping) else params)]  #167 (line in Coconut source)
-    shown = ["({_coconut_format_0!r},{_coconut_format_1!r})".format(_coconut_format_0=(name), _coconut_format_1=(x)) for name, x in pairs]  #169 (line in Coconut source)
+    shown = [f"({name!r},{x!r})" for name, x in pairs]  #169 (line in Coconut source)
     wanted = _params_of(sql)  #170 (line in Coconut source)
     if len(pairs) != len(wanted):  #171 (line in Coconut source)
         raise _wrong_number(sql, wanted, shown)  #172 (line in Coconut source)
     unknown = [name for name, _ in pairs if name not in wanted]  #173 (line in Coconut source)
     if unknown:  #174 (line in Coconut source)
-        raise FormatError("Unknown named parameter {_coconut_format_0!r}".format(_coconut_format_0=(unknown[0])), sql, shown)  #175 (line in Coconut source)
+        raise FormatError(f"Unknown named parameter {unknown[0]!r}", sql, shown)  #175 (line in Coconut source)
     return {name[1:]: fromSQLData(x) for name, x in pairs}  #176 (line in Coconut source)
 
 
@@ -488,7 +488,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(columnName)  #268 (line in Coco
 
 def _name_at(columns: T.Any, i: int) -> str:  #275 (line in Coconut source)
     if not 0 <= i < len(columns):  #276 (line in Coconut source)
-        raise IndexError("Column index {_coconut_format_0} out of bounds".format(_coconut_format_0=(i)))  #277 (line in Coconut source)
+        raise IndexError(f"Column index {i} out of bounds")  #277 (line in Coconut source)
     return columns[i][0]  #278 (line in Coconut source)
 
 
@@ -1087,10 +1087,10 @@ _coconut_typevar_A_17 = _coconut.typing.TypeVar("_coconut_typevar_A_17", infer_v
 
 @_coconut_tco  #496 (line in Coconut source)
 def _savepoint(conn: Connection, action: IO[_coconut_typevar_A_17], n: int) -> IO[_coconut_typevar_A_17]:  #496 (line in Coconut source)
-    _coconut_where_name_0 = "sqlite_simple_savepoint_{_coconut_format_0}".format(_coconut_format_0=(n))  #498 (line in Coconut source)
+    _coconut_where_name_0 = f"sqlite_simple_savepoint_{n}"  #498 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_transaction)(conn, "SAVEPOINT {_coconut_format_0}".format(_coconut_format_0=(_coconut_where_name_0)), "RELEASE {_coconut_format_0}".format(_coconut_format_0=(_coconut_where_name_0)), ["ROLLBACK TO {_coconut_format_0}".format(_coconut_format_0=(_coconut_where_name_0)), "RELEASE {_coconut_format_0}".format(_coconut_format_0=(_coconut_where_name_0))], action)  #497 (line in Coconut source)
+    return _coconut_tail_call_of(_transaction)(conn, f"SAVEPOINT {_coconut_where_name_0}", f"RELEASE {_coconut_where_name_0}", [f"ROLLBACK TO {_coconut_where_name_0}", f"RELEASE {_coconut_where_name_0}"], action)  #497 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_savepoint)  #496 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x901435e9
+# __coconut_hash__ = 0xdbb82dd5
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Web/FormUrlEncoded.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ a class or static method from a Form to an Either[str, ...].
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -217,7 +217,7 @@ def urlDecodeParams(s: bytes) -> Either[str, T.List[(_coconut.typing.Tuple[str, 
         [urlDecode(True, part).decode("utf-8", "replace") for part in piece.split(b"=")] for piece in s.split(b"&")]  #73 (line in Coconut source)
     wrong = ["=".join(pair) for pair in pairs if len(pair) > 2]  #75 (line in Coconut source)
     if wrong:  #76 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("not a valid pair: {_coconut_format_0}".format(_coconut_format_0=(wrong[0])))  #76 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"not a valid pair: {wrong[0]}")  #76 (line in Coconut source)
     return _coconut_tail_call_of(Right)([(pair[0], "".join(pair[1:])) for pair in pairs])  #76 (line in Coconut source)
 
 
@@ -334,7 +334,7 @@ def lookupMaybe(key: str, form: Form) -> Either[str, Maybe[str]]:  #132 (line in
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case [value] = Right(Just(value))\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #138 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #138 (line in Coconut source)
             return _coconut_tail_call_of(Right)(Just(value))  #138 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("Duplicate key {_coconut_format_0}".format(_coconut_format_0=(show(key))))  #139 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"Duplicate key {show(key)}")  #139 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupMaybe)  #132 (line in Coconut source)
@@ -345,7 +345,7 @@ def lookupUnique(key: str, form: Form) -> Either[str, str]:  #142 (line in Cocon
     """
     lookupUnique :: Text -> Form -> Either Text Text
     """  #145 (line in Coconut source)
-    return _coconut_tail_call_of((bind))(lookupMaybe(key, form), _coconut_partial(maybe, Left("Could not find key {_coconut_format_0}".format(_coconut_format_0=(show(key)))), Right))  #146 (line in Coconut source)
+    return _coconut_tail_call_of((bind))(lookupMaybe(key, form), _coconut_partial(maybe, Left(f"Could not find key {show(key)}"), Right))  #146 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(lookupUnique)  #142 (line in Coconut source)
@@ -870,7 +870,7 @@ else:  #233 (line in Coconut source)
             if _coconut_match_check_2:  #246 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #246 (line in Coconut source)
 
-                raise TypeError("no FromForm instance for {_coconut_format_0}".format(_coconut_format_0=(getattr(origin, '__name__', origin))))  #247 (line in Coconut source)
+                raise TypeError(f"no FromForm instance for {getattr(origin, '__name__', origin)}")  #247 (line in Coconut source)
 
 
 

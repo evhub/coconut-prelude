@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x63b48bf1
+# __coconut_hash__ = 0xb80a5149
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_logger.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -158,7 +158,7 @@ from prelude.tests.helpers import raised  #27 (line in Coconut source)
 
 @do  #30 (line in Coconut source)
 async def work(n: int) -> LoggingT[IO, int]:  #31 (line in Coconut source)
-    await logInfo("working on {_coconut_format_0}".format(_coconut_format_0=(n)))  #32 (line in Coconut source)
+    await logInfo(f"working on {n}")  #32 (line in Coconut source)
     await logDebugSH({"n": n})  #33 (line in Coconut source)
     await logOther("Trace", "traced")  #34 (line in Coconut source)
     await logWarnS("db", "slow")  #35 (line in Coconut source)
@@ -244,7 +244,7 @@ def test_in_other_transformers() -> None:  #89 (line in Coconut source)
         await logDebugN("start")  #92 (line in Coconut source)
         await modify((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())))  #93 (line in Coconut source)
         n: int = await get  #94 (line in Coconut source)
-        await logOtherN(LevelError(), "n is {_coconut_format_0}".format(_coconut_format_0=(n)))  #95 (line in Coconut source)
+        await logOtherN(LevelError(), f"n is {n}")  #95 (line in Coconut source)
         return pure("done")  #96 (line in Coconut source)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ef9c597
+# __coconut_hash__ = 0xc3a1a0ef
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/examples/jobs.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ directly, with no lifting.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -202,7 +202,7 @@ async def run_job(job: Job) -> App[int]:  #39 (line in Coconut source)
     await say("started")  #41 (line in Coconut source)
     await threadDelay(job.millis * 1000)  #42 (line in Coconut source)
     if job.fails:  #43 (line in Coconut source)
-        await throwIO(ValueError("{_coconut_format_0} went wrong".format(_coconut_format_0=(job.name))))  #44 (line in Coconut source)
+        await throwIO(ValueError(f"{job.name} went wrong"))  #44 (line in Coconut source)
     env = await ask  #45 (line in Coconut source)
     await atomically(modifyTVar_(env.finished, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))))  #46 (line in Coconut source)
     return pure(job.millis)  #47 (line in Coconut source)
@@ -217,7 +217,7 @@ async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source
     """Runs a job for at most limit milliseconds, and says how it went."""  #52 (line in Coconut source)
     @_coconut_tco  #53 (line in Coconut source)
     def _coconut_lambda_0(env: Env):  #53 (line in Coconut source)
-        return _coconut_tail_call_of(Env)(env.log, env.finished, "{_coconut_format_0}: ".format(_coconut_format_0=(job.name)))  #53 (line in Coconut source)
+        return _coconut_tail_call_of(Env)(env.log, env.finished, f"{job.name}: ")  #53 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_lambda_0, None, {"Env": lambda: Env})  #53 (line in Coconut source)
 
 
@@ -233,7 +233,7 @@ async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source
         if _coconut_match_temp_0 is not None:  #56 (line in Coconut source)
             _coconut_case_match_check_0 = True  #56 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #56 (line in Coconut source)
-        return pure("{_coconut_format_0} ran out of time".format(_coconut_format_0=(job.name)))  #57 (line in Coconut source)
+        return pure(f"{job.name} ran out of time")  #57 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #58 (line in Coconut source)
         if TYPE_CHECKING:  #58 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #58 (line in Coconut source)
@@ -251,7 +251,7 @@ async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source
         if _coconut_case_match_check_0:  #58 (line in Coconut source)
             e = _coconut_match_set_name_e  #58 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #58 (line in Coconut source)
-            return pure("{_coconut_format_0} failed: {_coconut_format_1}".format(_coconut_format_0=(job.name), _coconut_format_1=(e)))  #59 (line in Coconut source)
+            return pure(f"{job.name} failed: {e}")  #59 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #60 (line in Coconut source)
         if TYPE_CHECKING:  #60 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #60 (line in Coconut source)
@@ -269,7 +269,7 @@ async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source
         if _coconut_case_match_check_0:  #60 (line in Coconut source)
             millis = _coconut_match_set_name_millis  #60 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #60 (line in Coconut source)
-            return pure("{_coconut_format_0} took {_coconut_format_1} ms".format(_coconut_format_0=(job.name), _coconut_format_1=(millis)))  #61 (line in Coconut source)
+            return pure(f"{job.name} took {millis} ms")  #61 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is False:  #55 (line in Coconut source)

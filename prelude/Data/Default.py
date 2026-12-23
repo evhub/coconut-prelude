@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9bfc1526
+# __coconut_hash__ = 0x6fae2856
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Data/Default.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ its mempty.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -395,7 +395,7 @@ else:  #35 (line in Coconut source)
             if _coconut_match_check_0:  #59 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #59 (line in Coconut source)
 
-                raise TypeError("no Default instance for {_coconut_format_0}".format(_coconut_format_0=(getattr(origin, '__name__', origin))))  #60 (line in Coconut source)
+                raise TypeError(f"no Default instance for {getattr(origin, '__name__', origin)}")  #60 (line in Coconut source)
 
 
 

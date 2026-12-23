@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5b584b0c
+# __coconut_hash__ = 0x3f7a6bc
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Mustache/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Text.Mustache.Parser: from the text of a mustache template to its syntax tree.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -565,7 +565,7 @@ async def _finish() -> Parser[STree]:  #177 (line in Coconut source)
         if _coconut_case_match_check_0:  #182 (line in Coconut source)
             name = _coconut_match_set_name_name  #182 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #182 (line in Coconut source)
-            return parserFail("Unclosed section {_coconut_format_0}".format(_coconut_format_0=(_named(name))))  #183 (line in Coconut source)
+            return parserFail(f"Unclosed section {_named(name)}")  #183 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is False:  #179 (line in Coconut source)
@@ -630,7 +630,7 @@ else:  #186 (line in Coconut source)
                             _coconut_match_check_1 = True  #189 (line in Coconut source)
             if _coconut_match_check_1:  #189 (line in Coconut source)
 
-                return '"{_coconut_format_0}"'.format(_coconut_format_0=(nestingSeparator))  #189 (line in Coconut source)
+                return f'"{nestingSeparator}"'  #189 (line in Coconut source)
 
 
 
@@ -840,7 +840,7 @@ else:  #218 (line in Coconut source)
                 name = _coconut_match_set_name_name  #221 (line in Coconut source)
                 expected = _coconut_match_set_name_expected  #221 (line in Coconut source)
 
-                return _coconut_tail_call_of(parserFail)("Expected closing sequence for {_coconut_format_0} got {_coconut_format_1}.".format(_coconut_format_0=(_named(expected)), _coconut_format_1=(_named(name))))  #222 (line in Coconut source)
+                return _coconut_tail_call_of(parserFail)(f"Expected closing sequence for {_named(expected)} got {_named(name)}.")  #222 (line in Coconut source)
 
         if not _coconut_match_check_3:  #223 (line in Coconut source)
             if TYPE_CHECKING:  #223 (line in Coconut source)
@@ -858,7 +858,7 @@ else:  #218 (line in Coconut source)
             if _coconut_match_check_3:  #223 (line in Coconut source)
                 name = _coconut_match_set_name_name  #223 (line in Coconut source)
 
-                return _coconut_tail_call_of(parserFail)("Encountered closing sequence for {_coconut_format_0} which has never been opened.".format(_coconut_format_0=(_named(name))))  #224 (line in Coconut source)
+                return _coconut_tail_call_of(parserFail)(f"Encountered closing sequence for {_named(name)} which has never been opened.")  #224 (line in Coconut source)
 
 
 

@@ -1,0 +1,66 @@
+"""
+Data.Bifunctor.Biap (the bifunctors package): a Biapplicative as a Monoid and a number, one
+component at a time.
+
+    Biap((1, 2)) + Biap((10, 20)) == Biap((11, 22))
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, mappend, mempty
+from prelude.base.newtype import Wrapper
+from prelude.Data.Biapplicative import biliftA2, bipure
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Bifunctor.Internal import Bifunctorial
+from prelude.Data.Bifoldable import _bitoList
+from prelude.Data.Bitraversable import bitraverse
+
+
+data Biap(getBiap) from Bifunctorial, Wrapper:
+    """
+    newtype Biap bi a b = Biap {getBiap :: bi a b}
+    """
+
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Biap = Biap(bimap(f, g, self.getBiap))
+
+    @staticmethod
+    def __bipure__(a: T.Any, b: T.Any) -> Biap = Biap(bipure(a, b))
+
+    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Biap) -> Biap =
+        Biap(biliftA2(f, g, self.getBiap, other.getBiap))
+
+    def __bitoList__(self) -> T.Any$[] = _bitoList(self.getBiap)
+
+    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = fmap(
+        Biap, bitraverse(f, g, self.getBiap)
+    )
+
+    def __mappend__(self, other: Biap) -> Biap = self.__biliftA2__(mappend, mappend, other)
+
+    @staticmethod
+    def __mempty__() -> Biap = Biap(bipure(mempty, mempty))
+
+    def __add__(self, other: T.Any) -> Biap = self.__biliftA2__((+), (+), _as_biap(other))
+
+    def __radd__(self, other: T.Any) -> Biap = _as_biap(other) + self
+
+    def __sub__(self, other: T.Any) -> Biap = self.__biliftA2__((-), (-), _as_biap(other))
+
+    def __rsub__(self, other: T.Any) -> Biap = _as_biap(other) - self
+
+    def __mul__(self, other: T.Any) -> Biap = self.__biliftA2__((*), (*), _as_biap(other))
+
+    def __rmul__(self, other: T.Any) -> Biap = _as_biap(other) * self
+
+    def __neg__(self) -> Biap = self.__bimap__((-), (-))
+
+    def __abs__(self) -> Biap = self.__bimap__(abs, abs)
+
+
+def _as_biap(x: T.Any) -> Biap = x if x `isinstance` Biap else Biap(bipure(x, x))
+
+
+getBiap = .getBiap
+
+
+__all__ = ["Biap", "getBiap"]

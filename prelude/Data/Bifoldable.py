@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa393eac7
+# __coconut_hash__ = 0x8cb8c42a
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Data/Bifoldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ iterable of Left and Right items).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -233,7 +233,7 @@ else:  #29 (line in Coconut source)
             if _coconut_match_check_0:  #36 (line in Coconut source)
                 x = _coconut_match_set_name_x  #36 (line in Coconut source)
 
-                raise TypeError("{_coconut_format_0} is not Bifoldable".format(_coconut_format_0=(type(x).__name__)))  #37 (line in Coconut source)
+                raise TypeError(f"{type(x).__name__} is not Bifoldable")  #37 (line in Coconut source)
 
 
 

@@ -247,6 +247,17 @@ def _derive_nothing(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
     pass
 
 
+def _derive_representable(base: T.Any?, constructors: T.Tuple[T.Any, ...]) -> None:
+    con, *others = constructors
+    if others:
+        raise TypeError("can only derive Representable for a type with one constructor")
+    _set_attrs(
+        constructors,
+        __indexRep__=(self, position) => getattr(self, position),
+        __tabulate__=staticmethod(func => con(*map(func, con._fields))),
+    )
+
+
 _derivers: T.Dict[str, (T.Any?, T.Tuple[T.Any, ...]) -> None] = {
     "Eq": _derive_nothing,  # data types already have structural equality
     "Show": _derive_nothing,  # show already works on all data types
@@ -254,6 +265,7 @@ _derivers: T.Dict[str, (T.Any?, T.Tuple[T.Any, ...]) -> None] = {
     "Enum": _derive_enum,
     "Bounded": _derive_bounded,
     "Read": _derive_read,
+    "Representable": _derive_representable,
 }
 
 
@@ -269,7 +281,9 @@ def deriving(*classes: T.Any) -> (...) -> None:
             deriving (Eq, Show, Ord, Enum, Bounded, Read)
     (Eq and Show are always derived, since data types already support them).
     The type classes may be given as the prelude's Eq, Ord, Show, Read, Enum,
-    and Bounded, or as strings of their names.
+    and Bounded, or as strings of their names. "Representable" is for
+    Data.Functor.Rep: a data type whose fields all hold elements is a table
+    of them, whose positions are the fields' names.
     """
     names = (
         classes

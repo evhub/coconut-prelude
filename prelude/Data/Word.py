@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x31bdf997
+# __coconut_hash__ = 0x5565ff73
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Data/Word.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Word64), whose arithmetic wraps around on overflow, as in Haskell.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -145,7 +145,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(byteSwap64)  #53 (line in Cocon
 
 
 def _reversed_bits(w: int, size: int) -> int:  #60 (line in Coconut source)
-    return int("{_coconut_format_0:0{_coconut_format_1}b}".format(_coconut_format_0=(w % (1 << size)), _coconut_format_1=(size))[::-1], 2)  #61 (line in Coconut source)
+    return int(f"{w % (1 << size):0{size}b}"[::-1], 2)  #61 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reversed_bits)  #60 (line in Coconut source)

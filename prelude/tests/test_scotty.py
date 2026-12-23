@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb115ed24
+# __coconut_hash__ = 0x6d95008e
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_scotty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -260,7 +260,7 @@ async def _headers() -> ActionM[Unit]:  #73 (line in Coconut source)
     await S.text(show(given))  #80 (line in Coconut source)
     code = await S.getResponseStatus  #81 (line in Coconut source)
     found = await S.getResponseHeaders  #82 (line in Coconut source)
-    return S.setHeader("X-Count", "{_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(code.statusCode), _coconut_format_1=(len(found))))  #83 (line in Coconut source)
+    return S.setHeader("X-Count", f"{code.statusCode} {len(found)}")  #83 (line in Coconut source)
 
 
 
@@ -271,7 +271,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_headers)  #72 (line in Coconut
 async def _routes() -> ScottyM[Unit]:  #87 (line in Coconut source)
     await S.middleware(addHeaders([("X-Outer", "1"),]))  #88 (line in Coconut source)
     await S.get("/", S.html("<h1>Hello!</h1>"))  #89 (line in Coconut source)
-    await S.get("/hello/:name", (bind)(S.pathParam("name"), (lambda name: S.text("Hello, {_coconut_format_0}!".format(_coconut_format_0=(name))))))  #90 (line in Coconut source)
+    await S.get("/hello/:name", (bind)(S.pathParam("name"), (lambda name: S.text(f"Hello, {name}!"))))  #90 (line in Coconut source)
     await S.get("/add/:x/:y", _add())  #91 (line in Coconut source)
     await S.get("/add/:x/:y", S.text("not numbers"))  #92 (line in Coconut source)
     await S.get("/visits", _visits())  #93 (line in Coconut source)

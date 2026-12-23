@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb7e2eea2
+# __coconut_hash__ = 0xbc400067
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Builder/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Builder: making parsers, and the modifiers for them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -144,7 +144,7 @@ from prelude.Text.Read import readEither  #50 (line in Coconut source)
 
 @_coconut_tco  #56 (line in Coconut source)
 def _cannot_parse(s: str) -> ReadM[T.Any]:  #56 (line in Coconut source)
-    return _coconut_tail_call_of(readerError)("cannot parse value `{_coconut_format_0}'".format(_coconut_format_0=(s)))  #56 (line in Coconut source)
+    return _coconut_tail_call_of(readerError)(f"cannot parse value `{s}'")  #56 (line in Coconut source)
 
 
 #: str :: IsString s => ReadM s
@@ -268,7 +268,7 @@ def long(name: str) -> Mod:  #120 (line in Coconut source)
     """
     long :: HasName f => String -> Mod f a
     """  #123 (line in Coconut source)
-    return Mod(("--{_coconut_format_0}".format(_coconut_format_0=(name)),))  #124 (line in Coconut source)
+    return Mod((f"--{name}",))  #124 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(long)  #120 (line in Coconut source)
@@ -278,7 +278,7 @@ def short(name: str) -> Mod:  #127 (line in Coconut source)
     """
     short :: HasName f => Char -> Mod f a
     """  #130 (line in Coconut source)
-    return Mod(("-{_coconut_format_0}".format(_coconut_format_0=(name)),))  #131 (line in Coconut source)
+    return Mod((f"-{name}",))  #131 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(short)  #127 (line in Coconut source)

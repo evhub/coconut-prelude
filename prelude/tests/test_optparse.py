@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf737ef92
+# __coconut_hash__ = 0xa26a7cc3
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_optparse.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -265,7 +265,7 @@ def test_alternatives_and_optional():  #162 (line in Coconut source)
 
 
 def test_readers():  #182 (line in Coconut source)
-    positive = eitherReader(lambda s: Right(int(s)) if s.isdigit() else Left("not a number: {_coconut_format_0}".format(_coconut_format_0=(s))))  #183 (line in Coconut source)
+    positive = eitherReader(lambda s: Right(int(s)) if s.isdigit() else Left(f"not a number: {s}"))  #183 (line in Coconut source)
     assert run(info(argument(positive)), ["12",]) == Success(12)  #184 (line in Coconut source)
     assert rendered(info(argument(positive)), ["x",])[0].startswith("not a number: x")  #185 (line in Coconut source)
     color = maybeReader(lambda s: Just(s.upper()) if s in ("red", "blue") else nothing)  #186 (line in Coconut source)
@@ -285,7 +285,7 @@ def test_readers():  #182 (line in Coconut source)
 
 
 def test_defaults_and_visibility():  #202 (line in Coconut source)
-    shown = option(auto, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("size"), value(3)), showDefaultWith(lambda n: "{_coconut_format_0}px".format(_coconut_format_0=(n)))), help("Size")))  #203 (line in Coconut source)
+    shown = option(auto, (_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("size"), value(3)), showDefaultWith(lambda n: f"{n}px")), help("Size")))  #203 (line in Coconut source)
     secret = switch((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("secret"), hidden), help("Shh")))  #204 (line in Coconut source)
     gone = switch((_coconut_op_U3c_U3e)((_coconut_op_U3c_U3e)(long("gone"), internal), help("Gone")))  #205 (line in Coconut source)
     p = liftA3(lambda a, b, c: (a, b, c), shown, secret, gone)  #206 (line in Coconut source)

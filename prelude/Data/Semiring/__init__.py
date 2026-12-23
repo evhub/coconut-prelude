@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x11a8a439
+# __coconut_hash__ = 0x7b71a1fa
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Semiring/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ product_ are sum' and product', and every number is a WrappedNum already.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -592,7 +592,7 @@ def fromNatural(n: int) -> T.Any:  #113 (line in Coconut source)
     """  #117 (line in Coconut source)
     if n < 0:  #118 (line in Coconut source)
         raise ValueError("Data.Semiring.fromNatural: negative number (use fromInteger)")  #119 (line in Coconut source)
-    return _coconut_tail_call_of(ByType)("fromNatural({_coconut_format_0})".format(_coconut_format_0=(n)), _coconut_partial(_natural_at, n))  #120 (line in Coconut source)
+    return _coconut_tail_call_of(ByType)(f"fromNatural({n})", _coconut_partial(_natural_at, n))  #120 (line in Coconut source)
 
 
 #: zero :: Semiring a => a
@@ -1669,9 +1669,9 @@ class Add(_coconut_data_fields_Add[_coconut_typevar_A_1], Newtype, _coconut.typi
     __slots__ = ()  #277 (line in Coconut source)
     _coconut_is_data = True  #277 (line in Coconut source)
     __match_args__ = ('getAdd',)  #277 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #277 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #277 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #277 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #277 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #277 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #277 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #277 (line in Coconut source)
     def __eq__(self, other):  #277 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #277 (line in Coconut source)
@@ -1719,9 +1719,9 @@ class Mul(_coconut_data_fields_Mul[_coconut_typevar_A_2], Newtype, _coconut.typi
     __slots__ = ()  #288 (line in Coconut source)
     _coconut_is_data = True  #288 (line in Coconut source)
     __match_args__ = ('getMul',)  #288 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #288 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #288 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #288 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #288 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #288 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #288 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #288 (line in Coconut source)
     def __eq__(self, other):  #288 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #288 (line in Coconut source)
@@ -1757,9 +1757,9 @@ class Mod2(_coconut.typing.NamedTuple("Mod2", [("getMod2", 'bool')]), Wrapper): 
     __slots__ = ()  #299 (line in Coconut source)
     _coconut_is_data = True  #299 (line in Coconut source)
     __match_args__ = ('getMod2',)  #299 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #299 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #299 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #299 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #299 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #299 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #299 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #299 (line in Coconut source)
     def __eq__(self, other):  #299 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #299 (line in Coconut source)

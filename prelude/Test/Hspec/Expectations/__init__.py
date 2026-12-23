@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe40675f6
+# __coconut_hash__ = 0x5304d4cd
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Expectations/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ as in (() => int("x")) `shouldThrow` ValueError.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -167,7 +167,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expect_true)  #44 (line in Coc
 
 @_coconut_tco  #48 (line in Coconut source)
 def _compare_with(holds: T.Any, problem: str, actual: T.Any, expected: T.Any) -> Expectation:  #48 (line in Coconut source)
-    return _coconut_tail_call_of(_expect_true)(lambda: "{_coconut_format_0} {_coconut_format_1} {_coconut_format_2}".format(_coconut_format_0=(_shown(actual)), _coconut_format_1=(problem), _coconut_format_2=(_shown(expected))), holds)  #49 (line in Coconut source)
+    return _coconut_tail_call_of(_expect_true)(lambda: f"{_shown(actual)} {problem} {_shown(expected)}", holds)  #49 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_compare_with)  #48 (line in Coconut source)
@@ -326,7 +326,7 @@ def shouldMatchList(xs: T.Any, ys: T.Any) -> Expectation:  #98 (line in Coconut 
     return _coconut_tail_call_of(_expect_true)(  #113 (line in Coconut source)
         lambda: "\n".join(  #114 (line in Coconut source)
             ["Actual list is not a permutation of expected list!",]  #115 (line in Coconut source)
-            + ["  {_coconut_format_0}{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(_shown(items))) for name, items in lines]),  #116 (line in Coconut source)
+            + [f"  {name}{_shown(items)}" for name, items in lines]),  #116 (line in Coconut source)
         not extra and not missing)  #118 (line in Coconut source)
 
 
@@ -569,7 +569,7 @@ def shouldThrow(action: _coconut.typing.Union[IO[T.Any], (_coconut.typing.Callab
         (lambda result: (  #217 (line in Coconut source)
             _failure("did not get expected exception: " + name, location) if not (isinstance)(result, Left)  #218 (line in Coconut source)
             else pure(()) if selector.matches(result.x)  #219 (line in Coconut source)
-            else _failure("predicate failed on expected exception: {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(result.x)), location))))  #220 (line in Coconut source)
+            else _failure(f"predicate failed on expected exception: {name}\n{result.x}", location))))  #220 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(shouldThrow)  #206 (line in Coconut source)

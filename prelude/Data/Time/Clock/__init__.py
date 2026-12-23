@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x82dd97ce
+# __coconut_hash__ = 0x5c630e32
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ is a Day and the DiffTime since its midnight.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -534,7 +534,7 @@ def _show_hms(h: int, m: int, seconds: T.Any) -> str:  #182 (line in Coconut sou
 # POSIX time:
 
 #: the Day of the POSIX epoch, 1970-01-01
-    return "{_coconut_format_0:02d}:{_coconut_format_1:02d}:{_coconut_format_2}{_coconut_format_3}".format(_coconut_format_0=(h), _coconut_format_1=(m), _coconut_format_2=(_coconut_where_zero_0), _coconut_format_3=(showFixed(True, _Fraction(_to_pico(seconds), _PICO))))  #184 (line in Coconut source)
+    return f"{h:02d}:{m:02d}:{_coconut_where_zero_0}{showFixed(True, _Fraction(_to_pico(seconds), _PICO))}"  #184 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_hms)  #182 (line in Coconut source)
 

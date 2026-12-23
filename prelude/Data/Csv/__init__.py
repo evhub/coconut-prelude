@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3842554c
+# __coconut_hash__ = 0x7c6aeb68
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Csv/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -51,7 +51,7 @@ namedField.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -458,9 +458,9 @@ class Only(_coconut_data_fields_Only[_coconut_typevar_A_0], Wrapper, _coconut.ty
     __slots__ = ()  #115 (line in Coconut source)
     _coconut_is_data = True  #115 (line in Coconut source)
     __match_args__ = ('fromOnly',)  #115 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #115 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #115 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #115 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #115 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #115 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #115 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #115 (line in Coconut source)
     def __eq__(self, other):  #115 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #115 (line in Coconut source)
@@ -782,7 +782,7 @@ else:  #128 (line in Coconut source)
                 if _coconut_match_check_0:  #146 (line in Coconut source)
                     x = _coconut_match_set_name_x  #146 (line in Coconut source)
 
-                    raise TypeError("no ToField instance for {_coconut_format_0}".format(_coconut_format_0=(type(x).__name__)))  #147 (line in Coconut source)
+                    raise TypeError(f"no ToField instance for {type(x).__name__}")  #147 (line in Coconut source)
 
 
 
@@ -1143,7 +1143,7 @@ else:  #159 (line in Coconut source)
             if _coconut_match_check_1:  #177 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #177 (line in Coconut source)
 
-                raise TypeError("no FromField instance for {_coconut_format_0}".format(_coconut_format_0=(_type_name(origin))))  #178 (line in Coconut source)
+                raise TypeError(f"no FromField instance for {_type_name(origin)}")  #178 (line in Coconut source)
 
 
 
@@ -1170,7 +1170,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_type_name)  #181 (line in Coco
 
 @_coconut_tco  #184 (line in Coconut source)
 def _expected(name: str, s: str) -> Either:  #184 (line in Coconut source)
-    return _coconut_tail_call_of(Left)('expected {_coconut_format_0}, got "{_coconut_format_1}"'.format(_coconut_format_0=(name), _coconut_format_1=(s)))  #184 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f'expected {name}, got "{s}"')  #184 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_expected)  #184 (line in Coconut source)
@@ -1251,7 +1251,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect)  #217 (line in Coconu
 @_coconut_tco  #223 (line in Coconut source)
 def _in(place: str, result: Either) -> Either:  #223 (line in Coconut source)
     if (isinstance)(result, Left):  #223 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(place), _coconut_format_1=(result.x)))  #223 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"{place}: {result.x}")  #223 (line in Coconut source)
     return result  #223 (line in Coconut source)
 
 
@@ -1331,7 +1331,7 @@ else:  #226 (line in Coconut source)
             if _coconut_match_check_2:  #235 (line in Coconut source)
                 x = _coconut_match_set_name_x  #235 (line in Coconut source)
 
-                raise TypeError("no ToRecord instance for {_coconut_format_0}".format(_coconut_format_0=(type(x).__name__)))  #236 (line in Coconut source)
+                raise TypeError(f"no ToRecord instance for {type(x).__name__}")  #236 (line in Coconut source)
 
 
 
@@ -1561,7 +1561,7 @@ else:  #247 (line in Coconut source)
             if _coconut_match_check_3:  #260 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #260 (line in Coconut source)
 
-                raise TypeError("no FromRecord instance for {_coconut_format_0}".format(_coconut_format_0=(_type_name(origin))))  #261 (line in Coconut source)
+                raise TypeError(f"no FromRecord instance for {_type_name(origin)}")  #261 (line in Coconut source)
 
 
 
@@ -1575,7 +1575,7 @@ else:  #247 (line in Coconut source)
 def _parse_exactly(name: str, tps: T.List[T.Any], rec: Record) -> Either:  #264 (line in Coconut source)
     if len(tps) == len(rec):  #266 (line in Coconut source)
         return _coconut_tail_call_of(_parse_fields)(tps, rec)  #266 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("cannot unpack {_coconut_format_0} fields into {_coconut_format_1} (which has {_coconut_format_2}): {_coconut_format_3!r}".format(_coconut_format_0=(len(rec)), _coconut_format_1=(name), _coconut_format_2=(len(tps)), _coconut_format_3=(list(rec))))  #267 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"cannot unpack {len(rec)} fields into {name} (which has {len(tps)}): {list(rec)!r}")  #267 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_exactly)  #264 (line in Coconut source)
@@ -1583,7 +1583,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_exactly)  #264 (line in 
 
 @_coconut_tco  #271 (line in Coconut source)
 def _parse_fields(tps: T.List[T.Any], rec: Record) -> Either:  #271 (line in Coconut source)
-    return _coconut_tail_call_of(_collect)((_in("field {_coconut_format_0}".format(_coconut_format_0=(i)), parseField(tp, s)) for i, (tp, s) in enumerate(zip(tps, rec), 1)))  #272 (line in Coconut source)
+    return _coconut_tail_call_of(_collect)((_in(f"field {i}", parseField(tp, s)) for i, (tp, s) in enumerate(zip(tps, rec), 1)))  #272 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_parse_fields)  #271 (line in Coconut source)
@@ -1680,7 +1680,7 @@ else:  #275 (line in Coconut source)
             if _coconut_match_check_4:  #283 (line in Coconut source)
                 x = _coconut_match_set_name_x  #283 (line in Coconut source)
 
-                raise TypeError("no ToNamedRecord instance for {_coconut_format_0}".format(_coconut_format_0=(type(x).__name__)))  #284 (line in Coconut source)
+                raise TypeError(f"no ToNamedRecord instance for {type(x).__name__}")  #284 (line in Coconut source)
 
 
 
@@ -1797,7 +1797,7 @@ else:  #295 (line in Coconut source)
                 if origin in (dict, _abc.Mapping):  #301 (line in Coconut source)
 
                     return _coconut_tail_call_of((fmap))(lambda vals: dict(zip(rec, vals)),  #303 (line in Coconut source)
-                        _collect((_in('field "{_coconut_format_0}"'.format(_coconut_format_0=(name)), parseField(_arg(args[1:]), s)) for name, s in rec.items())))  #302 (line in Coconut source)
+                        _collect((_in(f'field "{name}"', parseField(_arg(args[1:]), s)) for name, s in rec.items())))  #302 (line in Coconut source)
                 else:  #301 (line in Coconut source)
                     _coconut_match_check_5 = False  #301 (line in Coconut source)
 
@@ -1844,7 +1844,7 @@ else:  #295 (line in Coconut source)
             if _coconut_match_check_5:  #308 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #308 (line in Coconut source)
 
-                raise TypeError("no FromNamedRecord instance for {_coconut_format_0}".format(_coconut_format_0=(_type_name(origin))))  #309 (line in Coconut source)
+                raise TypeError(f"no FromNamedRecord instance for {_type_name(origin)}")  #309 (line in Coconut source)
 
 
 
@@ -1930,7 +1930,7 @@ else:  #312 (line in Coconut source)
             if _coconut_match_check_6:  #320 (line in Coconut source)
                 x = _coconut_match_set_name_x  #320 (line in Coconut source)
 
-                raise TypeError("no DefaultOrdered instance for {_coconut_format_0}".format(_coconut_format_0=(_type_name(x))))  #321 (line in Coconut source)
+                raise TypeError(f"no DefaultOrdered instance for {_type_name(x)}")  #321 (line in Coconut source)
 
 
 
@@ -2063,8 +2063,8 @@ def index(rec: Record, i: int, tp: T.Any=str) -> Either[str, T.Any]:  #400 (line
     -- the field at i, as a tp
     """  #404 (line in Coconut source)
     if 0 <= i < len(rec):  #405 (line in Coconut source)
-        return _coconut_tail_call_of(_in)("field {_coconut_format_0}".format(_coconut_format_0=(i + 1)), parseField(tp, rec[i]))  #405 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("invalid field index {_coconut_format_0}".format(_coconut_format_0=(i)))  #405 (line in Coconut source)
+        return _coconut_tail_call_of(_in)(f"field {i + 1}", parseField(tp, rec[i]))  #405 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"invalid field index {i}")  #405 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(index)  #400 (line in Coconut source)
@@ -2080,8 +2080,8 @@ def field(rec: NamedRecord, name: str, tp: T.Any=str) -> Either[str, T.Any]:  #4
     -- the field with a name, as a tp
     """  #415 (line in Coconut source)
     if name in rec:  #416 (line in Coconut source)
-        return _coconut_tail_call_of(_in)('field "{_coconut_format_0}"'.format(_coconut_format_0=(name)), parseField(tp, rec[name]))  #416 (line in Coconut source)
-    return _coconut_tail_call_of(Left)('no field named "{_coconut_format_0}"'.format(_coconut_format_0=(name)))  #416 (line in Coconut source)
+        return _coconut_tail_call_of(_in)(f'field "{name}"', parseField(tp, rec[name]))  #416 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f'no field named "{name}"')  #416 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(field)  #411 (line in Coconut source)
@@ -2159,7 +2159,7 @@ def _records(opts: DecodeOptions, lines: _coconut.typing.Iterable[str]) -> _coco
     try:  #467 (line in Coconut source)
         yield from (Right(rec) for rec in _csv.reader(lines, delimiter=opts.decDelimiter, strict=True) if rec)  #468 (line in Coconut source)
     except _csv.Error as err:  #469 (line in Coconut source)
-        yield Left("parse error: {_coconut_format_0}".format(_coconut_format_0=(err)))  #470 (line in Coconut source)
+        yield Left(f"parse error: {err}")  #470 (line in Coconut source)
 
 
 
@@ -2177,7 +2177,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_all_records)  #473 (line in Co
 @_coconut_tco  #477 (line in Coconut source)
 def _converted(parser: _coconut.typing.Callable[[T.Any], Either], i: int, rec: T.Any) -> Either:  #477 (line in Coconut source)
     return _coconut_tail_call_of(_in)(  #477 (line in Coconut source)
-        "conversion error in record {_coconut_format_0}".format(_coconut_format_0=(i)), parser(rec))  #478 (line in Coconut source)
+        f"conversion error in record {i}", parser(rec))  #478 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_converted)  #477 (line in Coconut source)
@@ -2397,7 +2397,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(encodeByNameWith)  #584 (line i
 def _in_order(names: Header, rec: NamedRecord) -> T.List[str]:  #592 (line in Coconut source)
     missing = [name for name in names if name not in rec]  #593 (line in Coconut source)
     if missing:  #594 (line in Coconut source)
-        raise KeyError("the header has fields that the record {_coconut_format_0!r} doesn't: {_coconut_format_1!r}".format(_coconut_format_0=(dict(rec)), _coconut_format_1=(missing)))  #595 (line in Coconut source)
+        raise KeyError(f"the header has fields that the record {dict(rec)!r} doesn't: {missing!r}")  #595 (line in Coconut source)
     return [rec[name] for name in names]  #596 (line in Coconut source)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x654e9a93
+# __coconut_hash__ = 0xddf2cc22
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Control/Monad/Free.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ program only, e.g.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -174,9 +174,9 @@ class Pure(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_
     __slots__ = ()  #35 (line in Coconut source)
     _coconut_is_data = True  #35 (line in Coconut source)
     __match_args__ = ('x',)  #35 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #35 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #35 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #35 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #35 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #35 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #35 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #35 (line in Coconut source)
     def __eq__(self, other):  #35 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #35 (line in Coconut source)
@@ -207,9 +207,9 @@ class Free(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fields_
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
     __match_args__ = ('fx',)  #36 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #36 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #36 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #36 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
     def __eq__(self, other):  #36 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
@@ -243,9 +243,9 @@ class FreeBind(_coconut_union_FreeMonad[_coconut_typevar_A_0], _coconut_data_fie
     __slots__ = ()  #37 (line in Coconut source)
     _coconut_is_data = True  #37 (line in Coconut source)
     __match_args__ = ('m', 'cont')  #37 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #37 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #37 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #37 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
     def __eq__(self, other):  #37 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
@@ -423,7 +423,7 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #78 (li
                     _coconut.match_must_be_total(_coconut_case_match_to_0)  #79 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_0)  #79 (line in Coconut source)
 
-        raise TypeError("not a free monad: {_coconut_format_0!r}".format(_coconut_format_0=(m)))  #91 (line in Coconut source)
+        raise TypeError(f"not a free monad: {m!r}")  #91 (line in Coconut source)
         return None  #78 (line in Coconut source)
 
 

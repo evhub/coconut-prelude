@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc61d53a3
+# __coconut_hash__ = 0xc15297c8
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Network/Wai/Test.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ Test.Hspec.Wai for doing this with Hspec.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -479,7 +479,7 @@ def assertStatus(code: int, res: SResponse) -> Session[Unit]:  #211 (line in Coc
     _coconut_where_actual_0 = res.simpleStatus.statusCode  #216 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_assert)(code == _coconut_where_actual_0, lambda: "Expected status code {_coconut_format_0}, but received {_coconut_format_1}".format(_coconut_format_0=(code), _coconut_format_1=(_coconut_where_actual_0)))  #215 (line in Coconut source)
+    return _coconut_tail_call_of(_assert)(code == _coconut_where_actual_0, lambda: f"Expected status code {code}, but received {_coconut_where_actual_0}")  #215 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertStatus)  #211 (line in Coconut source)
 
@@ -499,7 +499,7 @@ def assertContentType(content_type: _coconut.typing.Union[bytes, str], res: SRes
         if _coconut_match_temp_0 is not None:  #225 (line in Coconut source)
             _coconut_case_match_check_0 = True  #225 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #225 (line in Coconut source)
-        return _coconut_tail_call_of(_assert)(False, lambda: "Expected content type {_coconut_format_0}, but no content type provided".format(_coconut_format_0=(_to_bytes(content_type))))  #225 (line in Coconut source)
+        return _coconut_tail_call_of(_assert)(False, lambda: f"Expected content type {_to_bytes(content_type)}, but no content type provided")  #225 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #226 (line in Coconut source)
         if TYPE_CHECKING:  #226 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #226 (line in Coconut source)
@@ -515,7 +515,7 @@ def assertContentType(content_type: _coconut.typing.Union[bytes, str], res: SRes
         if _coconut_case_match_check_0 is True:  #226 (line in Coconut source)
             return _coconut_tail_call_of(_assert)(  #226 (line in Coconut source)
                 _to_bytes(content_type).split(b";")[0] == actual.split(b";")[0],  #227 (line in Coconut source)
-                lambda: "Expected content type {_coconut_format_0}, but received {_coconut_format_1}".format(_coconut_format_0=(_to_bytes(content_type)), _coconut_format_1=(actual)))  #228 (line in Coconut source)
+                lambda: f"Expected content type {_to_bytes(content_type)}, but received {actual}")  #228 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is False:  #224 (line in Coconut source)
@@ -537,7 +537,7 @@ def assertBody(body: bytes, res: SResponse) -> Session[Unit]:  #232 (line in Coc
     """
     assertBody :: HasCallStack => ByteString -> SResponse -> Session ()
     """  #235 (line in Coconut source)
-    return _coconut_tail_call_of(_assert)(body == res.simpleBody, lambda: "Expected response body {_coconut_format_0}, but received {_coconut_format_1}".format(_coconut_format_0=(body), _coconut_format_1=(res.simpleBody)))  #236 (line in Coconut source)
+    return _coconut_tail_call_of(_assert)(body == res.simpleBody, lambda: f"Expected response body {body}, but received {res.simpleBody}")  #236 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertBody)  #232 (line in Coconut source)
@@ -548,7 +548,7 @@ def assertBodyContains(piece: bytes, res: SResponse) -> Session[Unit]:  #239 (li
     """
     assertBodyContains :: HasCallStack => ByteString -> SResponse -> Session ()
     """  #242 (line in Coconut source)
-    return _coconut_tail_call_of(_assert)(piece in res.simpleBody, lambda: "Expected response body to contain {_coconut_format_0}, but received {_coconut_format_1}".format(_coconut_format_0=(piece), _coconut_format_1=(res.simpleBody)))  #243 (line in Coconut source)
+    return _coconut_tail_call_of(_assert)(piece in res.simpleBody, lambda: f"Expected response body to contain {piece}, but received {res.simpleBody}")  #243 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertBodyContains)  #239 (line in Coconut source)
@@ -568,7 +568,7 @@ def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit]:  #
         if _coconut_match_temp_2 is not None:  #251 (line in Coconut source)
             _coconut_case_match_check_1 = True  #251 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #251 (line in Coconut source)
-        return _coconut_tail_call_of(_assert)(False, lambda: "Expected header {_coconut_format_0} to be {_coconut_format_1}, but it was not present".format(_coconut_format_0=(name), _coconut_format_1=(value)))  #251 (line in Coconut source)
+        return _coconut_tail_call_of(_assert)(False, lambda: f"Expected header {name} to be {value}, but it was not present")  #251 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #252 (line in Coconut source)
         if TYPE_CHECKING:  #252 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #252 (line in Coconut source)
@@ -582,7 +582,7 @@ def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit]:  #
         if _coconut_case_match_check_1:  #252 (line in Coconut source)
             actual = _coconut_match_set_name_actual  #252 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #252 (line in Coconut source)
-            return _coconut_tail_call_of(_assert)(actual == value, lambda: "Expected header {_coconut_format_0} to be {_coconut_format_1}, but received {_coconut_format_2}".format(_coconut_format_0=(name), _coconut_format_1=(value), _coconut_format_2=(actual)))  #252 (line in Coconut source)
+            return _coconut_tail_call_of(_assert)(actual == value, lambda: f"Expected header {name} to be {value}, but received {actual}")  #252 (line in Coconut source)
 
 
     if _coconut_case_match_check_1 is False:  #250 (line in Coconut source)
@@ -627,7 +627,7 @@ def assertNoHeader(name: T.Any, res: SResponse) -> Session[Unit]:  #255 (line in
         if _coconut_case_match_check_2:  #261 (line in Coconut source)
             actual = _coconut_match_set_name_actual  #261 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #261 (line in Coconut source)
-            return _coconut_tail_call_of(_assert)(False, lambda: "Unexpected header {_coconut_format_0} containing {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(actual)))  #261 (line in Coconut source)
+            return _coconut_tail_call_of(_assert)(False, lambda: f"Unexpected header {name} containing {actual}")  #261 (line in Coconut source)
 
 
     if _coconut_case_match_check_2 is False:  #259 (line in Coconut source)

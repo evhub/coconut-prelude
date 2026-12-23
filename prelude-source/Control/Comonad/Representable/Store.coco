@@ -1,0 +1,112 @@
+"""
+Control.Comonad.Representable.Store (the adjunctions package): the store
+comonad on a Representable functor rather than a function, so what extend
+works out at each position is kept.
+
+    data Cells[A](a: A, b: A, c: A)
+    deriving("Representable")(Cells)
+
+    w = store(Cells, ord, "b")                      # Cells(97, 98, 99), at b
+    peek("c", w) == 99
+    runStore(extend(v => pos(v) * 2, w)) == (Cells("aa", "bb", "cc"), "b")
+
+pos, peek, peeks, seek, seeks, and experiment are Control.Comonad.Store's,
+which work on these too.
+"""
+
+import typing as T
+
+import prelude.Control.Comonad.Store as _Store
+from prelude.base.classes import \fmap, mappend
+from prelude.Control.Comonad import extend, extract, liftW2
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Rep import apRep, fmapRep, imapRep, index, tabulate
+
+
+data StoreT(tables: T.Any, position: T.Any):
+    """
+    data StoreT g w a = StoreT (w (g a)) (Rep g)
+    """
+
+    @property
+    def table(self) -> T.Any = extract(self.tables)
+
+    @property
+    def accessor(self) -> T.Any -> T.Any = index$(self.table)
+
+    def __fmap__(self, func: T.Any -> T.Any) -> StoreT = StoreT(fmap(fmapRep$(func), self.tables), self.position)
+
+    def __extract__(self) -> T.Any = self.accessor(self.position)
+
+    def __extend__(self, func: StoreT -> T.Any) -> StoreT =
+        StoreT(
+            extend(
+                tables => imapRep((position, _) => func(StoreT(tables, position)), extract(tables)),
+                self.tables,
+            ),
+            self.position,
+        )
+
+    def __capply__(self, other: StoreT) -> StoreT =
+        StoreT(liftW2(apRep, self.tables, other.tables), mappend(self.position, other.position))
+
+    def __lower__(self) -> T.Any = fmap(index$(?, self.position), self.tables)
+
+    def __repr__(self) -> str = f"StoreT({self.tables!r}, {self.position!r})"
+
+
+type Store = StoreT
+
+
+def storeT(tables: T.Any, position: T.Any) -> StoreT =
+    """
+    storeT :: w (g a) -> Rep g -> StoreT g w a
+    """
+    StoreT(tables, position)
+
+
+def store(like: T.Any, func: T.Any -> T.Any, position: T.Any) -> StoreT =
+    """
+    store :: Representable g => (Rep g -> a) -> Rep g -> Store g a
+    -- takes something of g to be like first (see Data.Functor.Rep)
+    """
+    StoreT(Identity(tabulate(like, func)), position)
+
+
+def runStoreT(w: StoreT) -> (T.Any; T.Any) =
+    """
+    runStoreT :: StoreT g w a -> (w (g a), Rep g)
+    """
+    (w.tables, w.position)
+
+
+def runStore(w: StoreT) -> (T.Any; T.Any) =
+    """
+    runStore :: Representable g => Store g a -> (g a, Rep g)
+    -- (as the table, rather than Haskell's function, which is index$(table))
+    """
+    (w.table, w.position)
+
+
+pos: T.Any = _Store.pos
+peek: T.Any = _Store.peek
+peeks: T.Any = _Store.peeks
+seek: T.Any = _Store.seek
+seeks: T.Any = _Store.seeks
+experiment: T.Any = _Store.experiment
+
+
+__all__ = [
+    "StoreT",
+    "Store",
+    "storeT",
+    "store",
+    "runStoreT",
+    "runStore",
+    "pos",
+    "peek",
+    "peeks",
+    "seek",
+    "seeks",
+    "experiment",
+]

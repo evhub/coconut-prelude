@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2041bd84
+# __coconut_hash__ = 0x95290ebc
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Parsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -46,7 +46,7 @@ or, with do notation, where expr is then a parser rather than a function,
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -177,7 +177,7 @@ class SourcePos(_coconut.typing.NamedTuple("SourcePos", [("sourceName", 'str'), 
         __reduce__ = _coconut_data_reduce  #49 (line in Coconut source)
 
     def __str__(self) -> str:  #55 (line in Coconut source)
-        return ('"{_coconut_format_0}" '.format(_coconut_format_0=(self.sourceName)) if self.sourceName else "") + "(line {_coconut_format_0}, column {_coconut_format_1})".format(_coconut_format_0=(self.sourceLine), _coconut_format_1=(self.sourceColumn))  #56 (line in Coconut source)
+        return (f'"{self.sourceName}" ' if self.sourceName else "") + f"(line {self.sourceLine}, column {self.sourceColumn})"  #56 (line in Coconut source)
 
 
 
@@ -871,9 +871,9 @@ class _Prim(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fields__P
     __slots__ = ()  #341 (line in Coconut source)
     _coconut_is_data = True  #341 (line in Coconut source)
     __match_args__ = ('run',)  #341 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #341 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #341 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #341 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #341 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #341 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #341 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #341 (line in Coconut source)
     def __eq__(self, other):  #341 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #341 (line in Coconut source)
@@ -904,9 +904,9 @@ class _Pure(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fields__P
     __slots__ = ()  #342 (line in Coconut source)
     _coconut_is_data = True  #342 (line in Coconut source)
     __match_args__ = ('x',)  #342 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #342 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #342 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #342 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #342 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #342 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #342 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #342 (line in Coconut source)
     def __eq__(self, other):  #342 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #342 (line in Coconut source)
@@ -937,9 +937,9 @@ class _Lazy(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fields__L
     __slots__ = ()  #343 (line in Coconut source)
     _coconut_is_data = True  #343 (line in Coconut source)
     __match_args__ = ('thunk',)  #343 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #343 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #343 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #343 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #343 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #343 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #343 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #343 (line in Coconut source)
     def __eq__(self, other):  #343 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #343 (line in Coconut source)
@@ -973,9 +973,9 @@ class _Bind(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fields__B
     __slots__ = ()  #344 (line in Coconut source)
     _coconut_is_data = True  #344 (line in Coconut source)
     __match_args__ = ('p', 'func')  #344 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #344 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #344 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #344 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #344 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #344 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #344 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #344 (line in Coconut source)
     def __eq__(self, other):  #344 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #344 (line in Coconut source)
@@ -1010,9 +1010,9 @@ class _Map(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fields__Ma
     __slots__ = ()  #345 (line in Coconut source)
     _coconut_is_data = True  #345 (line in Coconut source)
     __match_args__ = ('mapped', 'func')  #345 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #345 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #345 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #345 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #345 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #345 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #345 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #345 (line in Coconut source)
     def __eq__(self, other):  #345 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #345 (line in Coconut source)
@@ -1047,9 +1047,9 @@ class _Alt(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fields__Al
     __slots__ = ()  #346 (line in Coconut source)
     _coconut_is_data = True  #346 (line in Coconut source)
     __match_args__ = ('left', 'right')  #346 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #346 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #346 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #346 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #346 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #346 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #346 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #346 (line in Coconut source)
     def __eq__(self, other):  #346 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #346 (line in Coconut source)
@@ -1081,9 +1081,9 @@ class _Try(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fields__Tr
     __slots__ = ()  #347 (line in Coconut source)
     _coconut_is_data = True  #347 (line in Coconut source)
     __match_args__ = ('inner',)  #347 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #347 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #347 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #347 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #347 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #347 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #347 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #347 (line in Coconut source)
     def __eq__(self, other):  #347 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #347 (line in Coconut source)
@@ -1117,9 +1117,9 @@ class _Label(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fields__
     __slots__ = ()  #348 (line in Coconut source)
     _coconut_is_data = True  #348 (line in Coconut source)
     __match_args__ = ('labelled', 'labels')  #348 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #348 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #348 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #348 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #348 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #348 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #348 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #348 (line in Coconut source)
     def __eq__(self, other):  #348 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #348 (line in Coconut source)
@@ -1151,9 +1151,9 @@ class _LookAhead(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fiel
     __slots__ = ()  #349 (line in Coconut source)
     _coconut_is_data = True  #349 (line in Coconut source)
     __match_args__ = ('ahead',)  #349 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #349 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #349 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #349 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #349 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #349 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #349 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #349 (line in Coconut source)
     def __eq__(self, other):  #349 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #349 (line in Coconut source)
@@ -1184,9 +1184,9 @@ class _Many(_coconut_union_Parsec[_coconut_typevar_A_0], _coconut_data_fields__M
     __slots__ = ()  #350 (line in Coconut source)
     _coconut_is_data = True  #350 (line in Coconut source)
     __match_args__ = ('repeated',)  #350 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #350 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #350 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #350 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #350 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #350 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #350 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #350 (line in Coconut source)
     def __eq__(self, other):  #350 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #350 (line in Coconut source)
@@ -3152,7 +3152,7 @@ def parserTrace(msg: str) -> Parsec[Unit]:  #1100 (line in Coconut source)
     parserTrace :: String -> Parsec s u ()
     -- prints msg and the rest of the input (if there is any) to stderr
     """  #1104 (line in Coconut source)
-    return _coconut_tail_call_of(getInput.__fmap__)(lambda rest: trace("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(msg), _coconut_format_1=(show(rest))), ()) if rest else ())  #1105 (line in Coconut source)
+    return _coconut_tail_call_of(getInput.__fmap__)(lambda rest: trace(f"{msg}: {show(rest)}", ()) if rest else ())  #1105 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserTrace)  #1100 (line in Coconut source)

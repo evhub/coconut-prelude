@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa9f785e1
+# __coconut_hash__ = 0x292f955
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Text/Encoding/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Text.Encoding: converting between Text (str) and ByteStrings (bytes).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -385,7 +385,7 @@ class Decoding(_coconut.typing.NamedTuple("Decoding", [("text", 'str'), ("undeco
         __reduce__ = _coconut_data_reduce  #173 (line in Coconut source)
 
     def __repr__(self) -> str:  #179 (line in Coconut source)
-        return "Some({_coconut_format_0!r}, {_coconut_format_1!r}, _)".format(_coconut_format_0=(self.text), _coconut_format_1=(self.undecoded))  #179 (line in Coconut source)
+        return f"Some({self.text!r}, {self.undecoded!r}, _)"  #179 (line in Coconut source)
 
 
 

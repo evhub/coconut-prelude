@@ -1,0 +1,64 @@
+"""
+Data.Bifunctor.Tannen (the bifunctors package): a Bifunctor inside a Functor, such as an
+arrow with effects that come before it.
+
+    bimap(str, (.+1), Tannen([(1, 2)])) == Tannen([("1", 3)])
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, liftA2, pure
+from prelude.base.foldable import toList, traverse
+from prelude.base.newtype import Wrapper
+from prelude.Control.Category import andThen
+from prelude.Control.Comonad import extend, extract
+from prelude.Data.Biapplicative import biliftA2, bipure
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Bifunctor.Internal import Bifunctorial
+from prelude.Data.Bifoldable import _bitoList
+from prelude.Data.Bitraversable import bitraverse
+from prelude.Data.Profunctor.Internal import Within
+
+
+data Tannen(runTannen) from Within, Bifunctorial, Wrapper:
+    """
+    newtype Tannen f p a b = Tannen {runTannen :: f (p a b)}
+    -- a Category and an Arrow if p is one and f is an Applicative
+    """
+
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Tannen = Tannen(fmap(bimap$(f, g), self.runTannen))
+
+    @staticmethod
+    def __bipure__(a: T.Any, b: T.Any) -> Tannen = Tannen(pure(bipure(a, b)))
+
+    def __biliftA2__(self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: Tannen) -> Tannen =
+        Tannen(liftA2(biliftA2$(f, g), self.runTannen, other.runTannen))
+
+    def __bitoList__(self) -> T.Any$[] = flatten(toList(self.runTannen) |> map$(_bitoList))
+
+    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
+        fmap(Tannen, traverse(bitraverse$(f, g), self.runTannen))
+
+    def __within__(self, func: T.Any -> T.Any) -> Tannen = Tannen(fmap(func, self.runTannen))
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Tannen = Tannen(pure(func))
+
+    def __andThen__(self, other: Tannen) -> Tannen = Tannen(liftA2(andThen, self.runTannen, other.runTannen))
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Tannen = Tannen(fmap(nat, self.runTannen))
+
+    @staticmethod
+    def __bireturn__(p: T.Any) -> Tannen = Tannen(pure(p))
+
+    def __bibind__(self, func: T.Any -> Tannen) -> Tannen = Tannen(bind(self.runTannen, func ..> .runTannen))
+
+    def __biextract__(self) -> T.Any = extract(self.runTannen)
+
+    def __biextend__(self, func: Tannen -> T.Any) -> Tannen = Tannen(extend(Tannen ..> func, self.runTannen))
+
+
+runTannen = .runTannen
+
+
+__all__ = ["Tannen", "runTannen"]

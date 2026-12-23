@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbbdd5807
+# __coconut_hash__ = 0x19485126
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Test/HUnit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ label: label("name", t) makes a Test out of t, as test does, and names it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -255,7 +255,7 @@ else:  #39 (line in Coconut source)
                 expected = _coconut_match_set_name_expected  #45 (line in Coconut source)
                 actual = _coconut_match_set_name_actual  #45 (line in Coconut source)
 
-                return "\n".join([x for x in preface if x] + ["expected: {_coconut_format_0}".format(_coconut_format_0=(expected)), " but got: {_coconut_format_0}".format(_coconut_format_0=(actual))])  #46 (line in Coconut source)
+                return "\n".join([x for x in preface if x] + [f"expected: {expected}", f" but got: {actual}"])  #46 (line in Coconut source)
 
 
 
@@ -1158,7 +1158,7 @@ else:  #268 (line in Coconut source)
             if _coconut_match_check_6:  #271 (line in Coconut source)
                 name = _coconut_match_set_name_name  #271 (line in Coconut source)
 
-                if ":" in name or show(name) != '"{_coconut_format_0}"'.format(_coconut_format_0=(name)):  #271 (line in Coconut source)
+                if ":" in name or show(name) != f'"{name}"':  #271 (line in Coconut source)
                     return _coconut_tail_call_of(show)(name)  #271 (line in Coconut source)
                 return name  #271 (line in Coconut source)
 
@@ -1237,7 +1237,7 @@ def showCounts(done: Counts) -> str:  #289 (line in Coconut source)
     """
     showCounts :: Counts -> String
     """  #292 (line in Coconut source)
-    return "Cases: {_coconut_format_0}  Tried: {_coconut_format_1}  Errors: {_coconut_format_2}  Failures: {_coconut_format_3}".format(_coconut_format_0=(done.cases), _coconut_format_1=(done.tried), _coconut_format_2=(done.errors), _coconut_format_3=(done.failures))  #293 (line in Coconut source)
+    return f"Cases: {done.cases}  Tried: {done.tried}  Errors: {done.errors}  Failures: {done.failures}"  #293 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showCounts)  #289 (line in Coconut source)
@@ -1403,7 +1403,7 @@ else:  #313 (line in Coconut source)
             if _coconut_match_check_7:  #317 (line in Coconut source)
                 exc = _coconut_match_set_name_exc  #317 (line in Coconut source)
 
-                return _coconut_tail_call_of(IO)(lambda: Error("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(type(exc).__name__), _coconut_format_1=(exc))))  #317 (line in Coconut source)
+                return _coconut_tail_call_of(IO)(lambda: Error(f"{type(exc).__name__}: {exc}"))  #317 (line in Coconut source)
 
 
 
@@ -1691,7 +1691,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(runTestText)  #402 (line in Coc
 
 @_coconut_tco  #415 (line in Coconut source)
 def _report_problem(out: PutText, bare: str, titled: str, msg: str, state: State, us: T.Any) -> IO[T.Any]:  #415 (line in Coconut source)
-    return _coconut_tail_call_of(out.put)("### {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(titled + showPath(state.path) if state.path else bare), _coconut_format_1=(msg)), True, us)  #416 (line in Coconut source)
+    return _coconut_tail_call_of(out.put)(f"### {titled + showPath(state.path) if state.path else bare}\n{msg}", True, us)  #416 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_report_problem)  #415 (line in Coconut source)

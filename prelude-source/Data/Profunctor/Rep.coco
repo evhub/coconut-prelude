@@ -1,0 +1,223 @@
+"""
+Data.Profunctor.Rep (the profunctors package): profunctors that are the same
+as a function to a Functor of their output (Representable), or from one of
+their input (Corepresentable).
+
+What a function returns can't be seen from its arguments in tabulate and
+cotabulate, so they take something to be like first: any value of the
+profunctor, or its type, as in tabulate(Star, x => [x, x]).
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, ap, asTypeOf, bind, \fmap, pure
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.newtype import Wrapper
+from prelude.Control.Arrow import Kleisli, loop
+from prelude.Control.Comonad import Cokleisli
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Profunctor import Costar, Forget, Star, dimap, lmap, rmap
+from prelude.Data.Profunctor.Sieve import cosieve, sieve
+from prelude.Data.Proxy import Proxy
+from prelude.Data.Tagged import Tagged
+
+
+def _is_like(like: T.Any, cls: type) -> bool = like is cls or like `isinstance` cls
+
+
+case def tabulate:
+    """
+    tabulate :: Representable p => (d -> Rep p c) -> p d c
+    -- the profunctor that sieve gives the function back from (for a type of
+    --  your own, the __tabulateP__(self, func) method)
+    """
+    type(like: T.Any, func: T.Any -> T.Any) -> T.Any
+    case(like, func if like `defines` "__tabulateP__") = method(like, "__tabulateP__")(func)
+    case(like, func if _is_like(like, Star)) = Star(func)
+    case(like, func if _is_like(like, Kleisli)) = Kleisli(func)
+    case(like, func if _is_like(like, Forget)) = Forget(func ..> .getConst)
+    case(like, func if callable(like) and not like `isinstance` type and not like `defines` "__dimap__") =
+        func ..> .runIdentity
+    case(like, _) = noInstance("Representable", like)
+
+
+case def cotabulate:
+    """
+    cotabulate :: Corepresentable p => (Corep p d -> c) -> p d c
+    -- the profunctor that cosieve gives the function back from (for a type of
+    --  your own, the __cotabulate__(self, func) method)
+    """
+    type(like: T.Any, func: T.Any -> T.Any) -> T.Any
+    case(like, func if like `defines` "__cotabulate__") = method(like, "__cotabulate__")(func)
+    case(like, func if _is_like(like, Costar)) = Costar(func)
+    case(like, func if _is_like(like, Cokleisli)) = Cokleisli(func)
+    case(like, func if _is_like(like, Tagged)) = Tagged(func(Proxy()))
+    case(like, func if callable(like) and not like `isinstance` type and not like `defines` "__dimap__") =
+        Identity ..> func
+    case(like, _) = noInstance("Corepresentable", like)
+
+
+def tabulated(like: T.Any) -> T.Any -> T.Any =
+    """
+    tabulated :: (Representable p, Representable q) => Iso (d -> Rep p c) (d' -> Rep q c') (p d c) (q d' c')
+    -- as an optic of Control.Lens
+    """
+    dimap$(tabulate$(like), fmap$(p => sieve$(p)))
+
+
+def cotabulated(like: T.Any) -> T.Any -> T.Any =
+    """
+    cotabulated :: (Corepresentable p, Corepresentable q) => Iso (Corep p d -> c) (Corep q d' -> c') (p d c) (q d' c')
+    """
+    dimap$(cotabulate$(like), fmap$(p => cosieve$(p)))
+
+
+def firstRep(p: T.Any) -> T.Any =
+    """
+    firstRep :: Representable p => p a b -> p (a, c) (b, c)
+    """
+    tabulate(p, (def ((x, z)) => fmap(y => (y, z), sieve(p, x))))
+
+
+def secondRep(p: T.Any) -> T.Any =
+    """
+    secondRep :: Representable p => p a b -> p (c, a) (c, b)
+    """
+    tabulate(p, (def ((z, x)) => fmap(y => (z, y), sieve(p, x))))
+
+
+def unfirstCorep(p: T.Any) -> T.Any =
+    """
+    unfirstCorep :: Corepresentable p => p (a, d) (b, d) -> p a b
+    -- (the d is a thunk, as in Control.Arrow's loop)
+    """
+    cotabulate(p, loop(def ((xs, rec)) => cosieve(p, fmap(x => (x, rec), xs))))
+
+
+def unsecondCorep(p: T.Any) -> T.Any =
+    """
+    unsecondCorep :: Corepresentable p => p (d, a) (d, b) -> p a b
+    """
+    cotabulate(p, loop(def ((xs, rec)) => cosieve(p, fmap(x => (rec, x), xs))[::-1]))
+
+
+def closedCorep(p: T.Any) -> T.Any =
+    """
+    closedCorep :: Corepresentable p => p a b -> p (x -> a) (x -> b)
+    """
+    cotabulate(p, fs => x => cosieve(p, fmap(f => f(x), fs)))
+
+
+data Prep(input: T.Any, inner: T.Any) from Monadic[T.Any]:
+    """
+    data Prep p a = forall x. Prep x (p x a)
+    -- the left adjoint of Star: prepAdj and unprepAdj go between functions
+    --  from Prep p to g and from p to Star g
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Prep = Prep(self.input, rmap(func, self.inner))
+
+    # (every Representable profunctor is the same as a Star)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Prep = Prep((), Star(const(pure(x))))
+
+    def __ap__(self, other: Prep) -> Prep =
+        Prep((self.input, other.input), Star(def ((x, y)) => ap(sieve(self.inner, x), sieve(other.inner, y))))
+
+    def __bind__(self, func: T.Any -> Prep) -> Prep =
+        Prep(self.input, Star(x => bind(sieve(self.inner, x), y => _prep_result(func(y) `asTypeOf` self))))
+
+
+def _prep_result(m: Prep) -> T.Any = sieve(m.inner, m.input)
+
+
+def prepAdj(nat: Prep -> T.Any, p: T.Any) -> Star =
+    """
+    prepAdj :: (forall a. Prep p a -> g a) -> p :-> Star g
+    """
+    Star(x => nat(Prep(x, p)))
+
+
+def unprepAdj(nat: T.Any -> Star, m: Prep) -> T.Any =
+    """
+    unprepAdj :: (p :-> Star g) -> Prep p a -> g a
+    """
+    nat(m.inner).runStar(m.input)
+
+
+def prepUnit(p: T.Any) -> Star =
+    """
+    prepUnit :: p :-> Star (Prep p)
+    """
+    Star(x => Prep(x, p))
+
+
+def prepCounit(m: Prep) -> T.Any =
+    """
+    prepCounit :: Prep (Star f) a -> f a
+    """
+    m.inner.runStar(m.input)
+
+
+data Coprep(runCoprep: T.Any -> T.Any) from Wrapper:
+    """
+    newtype Coprep p a = Coprep {runCoprep :: forall r. p a r -> r}
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Coprep = Coprep(p => self.runCoprep(lmap(func, p)))
+
+
+runCoprep = .runCoprep
+
+
+def coprepAdj(nat: T.Any -> Coprep, p: T.Any) -> Costar =
+    """
+    coprepAdj :: (forall a. f a -> Coprep p a) -> p :-> Costar f
+    """
+    Costar(xs => nat(xs).runCoprep(p))
+
+
+def uncoprepAdj(nat: T.Any -> Costar, xs: T.Any) -> Coprep =
+    """
+    uncoprepAdj :: (p :-> Costar f) -> f a -> Coprep p a
+    """
+    Coprep(p => nat(p).runCostar(xs))
+
+
+def coprepUnit(p: T.Any) -> Costar =
+    """
+    coprepUnit :: p :-> Costar (Coprep p)
+    """
+    Costar(m => m.runCoprep(p))
+
+
+def coprepCounit(xs: T.Any) -> Coprep =
+    """
+    coprepCounit :: f a -> Coprep (Costar f) a
+    """
+    Coprep(p => p.runCostar(xs))
+
+
+__all__ = [
+    "tabulate",
+    "tabulated",
+    "firstRep",
+    "secondRep",
+    "cotabulate",
+    "cotabulated",
+    "unfirstCorep",
+    "unsecondCorep",
+    "closedCorep",
+    "Prep",
+    "prepAdj",
+    "unprepAdj",
+    "prepUnit",
+    "prepCounit",
+    "Coprep",
+    "runCoprep",
+    "coprepAdj",
+    "uncoprepAdj",
+    "coprepUnit",
+    "coprepCounit",
+]

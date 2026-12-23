@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85f3b2af
+# __coconut_hash__ = 0xd9412d51
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/GHC/Stack.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ tail call isn't on the stack, since Coconut optimizes tail calls (use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -324,7 +324,7 @@ def prettySrcLoc(loc: SrcLoc) -> str:  #147 (line in Coconut source)
     """
     prettySrcLoc :: SrcLoc -> String
     """  #150 (line in Coconut source)
-    return "{_coconut_format_0}:{_coconut_format_1} in {_coconut_format_2}".format(_coconut_format_0=(loc.srcLocFile), _coconut_format_1=(loc.srcLocStartLine), _coconut_format_2=(loc.srcLocModule))  #151 (line in Coconut source)
+    return f"{loc.srcLocFile}:{loc.srcLocStartLine} in {loc.srcLocModule}"  #151 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettySrcLoc)  #147 (line in Coconut source)
@@ -335,7 +335,7 @@ def prettyCallStack(stack: CallStack) -> str:  #154 (line in Coconut source)
     prettyCallStack :: CallStack -> String
     """  #157 (line in Coconut source)
     return "\n".join(  #158 (line in Coconut source)
-        ["CallStack (from HasCallStack):",] + ["  {_coconut_format_0}, called at {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in stack.calls]  #159 (line in Coconut source)
+        ["CallStack (from HasCallStack):",] + [f"  {name}, called at {prettySrcLoc(loc)}" for name, loc in stack.calls]  #159 (line in Coconut source)
         ) if stack.calls else ""  #160 (line in Coconut source)
 
 
@@ -343,7 +343,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyCallStack)  #154 (line in
 
 
 def _current() -> T.List[str]:  #163 (line in Coconut source)
-    return ["{_coconut_format_0} ({_coconut_format_1})".format(_coconut_format_0=(name), _coconut_format_1=(prettySrcLoc(loc))) for name, loc in reversed(_stack_from(_sys._getframe(1)).calls)]  #164 (line in Coconut source)
+    return [f"{name} ({prettySrcLoc(loc)})" for name, loc in reversed(_stack_from(_sys._getframe(1)).calls)]  #164 (line in Coconut source)
 
 
 #: currentCallStack :: IO [String]

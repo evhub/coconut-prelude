@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1ed5ba0e
+# __coconut_hash__ = 0xcc5eb580
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/System/Process/Typed.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ Ctrl-C from any thread but the main one.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -264,7 +264,7 @@ class StreamSpec(_coconut_data_fields_StreamSpec[_coconut_typevar_A_1], _coconut
 
 
     def __repr__(self) -> str:  #77 (line in Coconut source)
-        return "<StreamSpec {_coconut_format_0}>".format(_coconut_format_0=(self.ssStream))  #77 (line in Coconut source)
+        return f"<StreamSpec {self.ssStream}>"  #77 (line in Coconut source)
 
 
 # Streams:
@@ -495,11 +495,11 @@ class ProcessConfig(_coconut_data_fields_ProcessConfig[_coconut_typevar_I_0, _co
 
 def _described(cp: CreateProcess) -> str:  #207 (line in Coconut source)
     _coconut_where_command_0 = (  #209 (line in Coconut source)
-        "Shell command: {_coconut_format_0}".format(_coconut_format_0=(cp.cmdspec.command)) if (isinstance)(cp.cmdspec, ShellCommand)  #210 (line in Coconut source)
+        f"Shell command: {cp.cmdspec.command}" if (isinstance)(cp.cmdspec, ShellCommand)  #210 (line in Coconut source)
         else "Raw command: " + " ".join(map(_escaped, [cp.cmdspec.executable, *cp.cmdspec.args])))  #211 (line in Coconut source)
-    _coconut_where_where__0 = ["Run from: {_coconut_format_0}".format(_coconut_format_0=(cp.cwd.x)),] if (isinstance)(cp.cwd, Just) else []  #213 (line in Coconut source)
+    _coconut_where_where__0 = [f"Run from: {cp.cwd.x}",] if (isinstance)(cp.cwd, Just) else []  #213 (line in Coconut source)
     _coconut_where_env_0 = (  #214 (line in Coconut source)
-        ["Modified environment:", *("{_coconut_format_0}={_coconut_format_1}".format(_coconut_format_0=(k), _coconut_format_1=(v)) for k, v in dict(cp.env.x).items())]  #215 (line in Coconut source)
+        ["Modified environment:", *(f"{k}={v}" for k, v in dict(cp.env.x).items())]  #215 (line in Coconut source)
         if (isinstance)(cp.env, Just)  #216 (line in Coconut source)
         else [])  #217 (line in Coconut source)
 
@@ -991,7 +991,7 @@ class Process(_coconut_data_fields_Process[_coconut_typevar_I_16, _coconut_typev
         __reduce__ = _coconut_data_reduce  #365 (line in Coconut source)
 
     def __repr__(self) -> str:  #378 (line in Coconut source)
-        return "<Process {_coconut_format_0}>".format(_coconut_format_0=(self.unsafeProcessHandle.popen.pid))  #378 (line in Coconut source)
+        return f"<Process {self.unsafeProcessHandle.popen.pid}>"  #378 (line in Coconut source)
 
 
 #: unsafeProcessHandle :: Process stdin stdout stderr -> ProcessHandle
@@ -1348,7 +1348,7 @@ class ExitCodeException(Exception):  #499 (line in Coconut source)
     def __str__(self) -> str:  #514 (line in Coconut source)
 # (without the environment, which could have secrets in it)
         return "".join([  #516 (line in Coconut source)
-            "Received {_coconut_format_0} when running\n".format(_coconut_format_0=(show(self.eceExitCode))),  #517 (line in Coconut source)
+            f"Received {show(self.eceExitCode)} when running\n",  #517 (line in Coconut source)
             _described(self.eceProcessConfig.pcProcess._replace(env=nothing)),  #518 (line in Coconut source)
             "Standard output:\n\n" + self.eceStdout.decode(errors="replace") if self.eceStdout else "",  #519 (line in Coconut source)
             "Standard error:\n\n" + self.eceStderr.decode(errors="replace") if self.eceStderr else ""])  #520 (line in Coconut source)

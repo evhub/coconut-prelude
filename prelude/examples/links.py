@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1bcbc3a8
+# __coconut_hash__ = 0x69306da5
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/examples/links.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ use without a server (Test.Hspec.Wai).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -246,7 +246,7 @@ def page(links: _coconut.typing.Sequence[Link]) -> Html[Unit]:  #102 (line in Co
         body_(  #105 (line in Coconut source)
             h1_("Links"),  #106 (line in Coconut source)
             ul_(*(  #107 (line in Coconut source)
-                li_(a_([href_("/{_coconut_format_0}".format(_coconut_format_0=(link.id))),], link.url), " ({_coconut_format_0} visits)".format(_coconut_format_0=(link.visits))) for link in links)),  #108 (line in Coconut source)
+                li_(a_([href_(f"/{link.id}"),], link.url), f" ({link.visits} visits)") for link in links)),  #108 (line in Coconut source)
             form_(  #110 (line in Coconut source)
                 [method_("post"), action_("/")],  #111 (line in Coconut source)
                 input_([name_("url"), placeholder_("https://")]),  #112 (line in Coconut source)

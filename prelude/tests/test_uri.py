@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf903b7df
+# __coconut_hash__ = 0x64d9dd82
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_uri.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -610,7 +610,7 @@ def test_show() -> None:  #444 (line in Coconut source)
     assert (  #445 (line in Coconut source)
         show(nullURI) == ""  #446 (line in Coconut source)
         and show(Just(_uri("http://user:anonymous@example.org/a"))) == "Just http://user:...@example.org/a")  #447 (line in Coconut source)
-    assert [show(_uri("http://{_coconut_format_0}@a/".format(_coconut_format_0=(info)))) for info in ["u", "u:", ""]] == [  #449 (line in Coconut source)
+    assert [show(_uri(f"http://{info}@a/")) for info in ["u", "u:", ""]] == [  #449 (line in Coconut source)
         "http://u@a/", "http://u:@a/", "http://@a/"]  #450 (line in Coconut source)
     loose = URI("http", Just(URIAuth("ezra", "www.google.com", "80")), "/foo/bar", "foo=bar&baz=quz", "chap10")  #452 (line in Coconut source)
     assert show(rectify(loose)) == "http://ezra@www.google.com:80/foo/bar?foo=bar&baz=quz#chap10"  #453 (line in Coconut source)

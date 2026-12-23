@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xca31268a
+# __coconut_hash__ = 0xd2ee98f2
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Libyaml/Scanner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ A Scanner never changes: each function here gives a new one, further along.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -723,9 +723,9 @@ _break = _re.compile(_BREAK)  #113 (line in Coconut source)
 _indicator = _re.compile(r"(?:---|\.\.\.)(?=" + _BLANK + ")")  #114 (line in Coconut source)
 
 # What's between two tokens. Tabs aren't allowed where indentation could be.
-_flow_space = _re.compile(r"(?:[ \t]*{_coconut_format_0}{_coconut_format_1}\ufeff?)*[ \t]*{_coconut_format_2}".format(_coconut_format_0=(_COMMENT), _coconut_format_1=(_BREAK), _coconut_format_2=(_COMMENT)))  #117 (line in Coconut source)
-_line_space = _re.compile(r"(?: *{_coconut_format_0}{_coconut_format_1}\ufeff?)* *{_coconut_format_2}".format(_coconut_format_0=(_COMMENT), _coconut_format_1=(_BREAK), _coconut_format_2=(_COMMENT)))  #118 (line in Coconut source)
-_end_of_line = _re.compile(r"[ \t]*{_coconut_format_0}({_coconut_format_1}\ufeff?)?".format(_coconut_format_0=(_COMMENT), _coconut_format_1=(_BREAK)))  #119 (line in Coconut source)
+_flow_space = _re.compile(fr"(?:[ \t]*{_COMMENT}{_BREAK}\ufeff?)*[ \t]*{_COMMENT}")  #117 (line in Coconut source)
+_line_space = _re.compile(fr"(?: *{_COMMENT}{_BREAK}\ufeff?)* *{_COMMENT}")  #118 (line in Coconut source)
+_end_of_line = _re.compile(fr"[ \t]*{_COMMENT}({_BREAK}\ufeff?)?")  #119 (line in Coconut source)
 
 # The part of a plain scalar that's on one line.
 _plain_block = _re.compile(  #122 (line in Coconut source)
@@ -734,14 +734,14 @@ _plain_block = _re.compile(  #122 (line in Coconut source)
 _plain_flow = _re.compile(  #127 (line in Coconut source)
     r"(?:[^ \t\n\u2028\u2029\0:#,\[\]{}]+|:(?!BLANK|[,?\[\]{}])|(?<!BLANK)#|[ \t]+(?![ \t\n\u2028\u2029\0#,\[\]{}]|:BLANK))*".replace(  #128 (line in Coconut source)
         "BLANK", _BLANK))  #129 (line in Coconut source)
-_folds = _re.compile(r"[ \t]*({_coconut_format_0}(?:[ \t]*{_coconut_format_1})*)[ \t]*".format(_coconut_format_0=(_BREAK), _coconut_format_1=(_BREAK)))  #132 (line in Coconut source)
-_tab_first = _re.compile(r"{_coconut_format_0}( *)\t".format(_coconut_format_0=(_BREAK)))  #133 (line in Coconut source)
+_folds = _re.compile(fr"[ \t]*({_BREAK}(?:[ \t]*{_BREAK})*)[ \t]*")  #132 (line in Coconut source)
+_tab_first = _re.compile(fr"{_BREAK}( *)\t")  #133 (line in Coconut source)
 
 _single = _re.compile(r"'([^'\0]*(?:''[^'\0]*)*)'(?!')")  #135 (line in Coconut source)
 _double = _re.compile(r'"([^"\\\0]*(?:\\[^\0][^"\\\0]*)*)"')  #136 (line in Coconut source)
-_document_inside = _re.compile(r"(?<={_coconut_format_0})(?:---|\.\.\.)(?={_coconut_format_1})".format(_coconut_format_0=(_BREAK), _coconut_format_1=(_BLANK)))  #137 (line in Coconut source)
+_document_inside = _re.compile(fr"(?<={_BREAK})(?:---|\.\.\.)(?={_BLANK})")  #137 (line in Coconut source)
 _escapes = _re.compile(  #138 (line in Coconut source)
-    r"\\({_coconut_format_0}(?:[ \t]*{_coconut_format_1})*)[ \t]*|\\(?:x([0-9A-Fa-f]{{2}})|u([0-9A-Fa-f]{{4}})|U([0-9A-Fa-f]{{8}})|(.))|".format(_coconut_format_0=(_BREAK), _coconut_format_1=(_BREAK))  #139 (line in Coconut source)
+    fr"\\({_BREAK}(?:[ \t]*{_BREAK})*)[ \t]*|\\(?:x([0-9A-Fa-f]{{2}})|u([0-9A-Fa-f]{{4}})|U([0-9A-Fa-f]{{8}})|(.))|"  #139 (line in Coconut source)
     + _folds.pattern)  #140 (line in Coconut source)
 
 _ESCAPED = frozendict({  #143 (line in Coconut source)
@@ -764,21 +764,21 @@ _ESCAPED = frozendict({  #143 (line in Coconut source)
     "L": "\u2028",  #160 (line in Coconut source)
     "P": "\u2029"})  #161 (line in Coconut source)
 
-_block_header = _re.compile(r"[|>](?:([+-])([0-9])?|([0-9])([+-])?)?[ \t]*{_coconut_format_0}".format(_coconut_format_0=(_COMMENT)))  #164 (line in Coconut source)
-_leading_lines = _re.compile(r"(?: *{_coconut_format_0})*( *)".format(_coconut_format_0=(_BREAK)))  #165 (line in Coconut source)
+_block_header = _re.compile(fr"[|>](?:([+-])([0-9])?|([0-9])([+-])?)?[ \t]*{_COMMENT}")  #164 (line in Coconut source)
+_leading_lines = _re.compile(fr"(?: *{_BREAK})*( *)")  #165 (line in Coconut source)
 _folded_break = _re.compile(  #166 (line in Coconut source)
-    r"(?:\A|(?<={_coconut_format_0}))([^ \t\n\u2028\u2029][^\n\u2028\u2029]*)\n({_coconut_format_1}*)(?=[^ \t\n\u2028\u2029])".format(_coconut_format_0=(_BREAK), _coconut_format_1=(_BREAK)))  #167 (line in Coconut source)
-_trailing_breaks = _re.compile(r"{_coconut_format_0}*\Z".format(_coconut_format_0=(_BREAK)))  #169 (line in Coconut source)
+    fr"(?:\A|(?<={_BREAK}))([^ \t\n\u2028\u2029][^\n\u2028\u2029]*)\n({_BREAK}*)(?=[^ \t\n\u2028\u2029])")  #167 (line in Coconut source)
+_trailing_breaks = _re.compile(fr"{_BREAK}*\Z")  #169 (line in Coconut source)
 
-_anchor = _re.compile(r"[&*]({_coconut_format_0}*)([ \t\n\u2028\u2029\0?:,\]}}%@`])?".format(_coconut_format_0=(_WORD)))  #171 (line in Coconut source)
+_anchor = _re.compile(fr"[&*]({_WORD}*)([ \t\n\u2028\u2029\0?:,\]}}%@`])?")  #171 (line in Coconut source)
 _verbatim_tag = _re.compile(r"!<((?:" + _URI + r"|[,\[\]])*)")  #172 (line in Coconut source)
-_tag_handle = _re.compile(r"!(?:{_coconut_format_0}*!)?".format(_coconut_format_0=(_WORD)))  #173 (line in Coconut source)
+_tag_handle = _re.compile(fr"!(?:{_WORD}*!)?")  #173 (line in Coconut source)
 _uris = _re.compile(_URI + "*")  #174 (line in Coconut source)
 _octets = _re.compile(r"(?:%[0-9A-Fa-f]{2})+")  #175 (line in Coconut source)
 
-_directive = _re.compile(r"%({_coconut_format_0}*)".format(_coconut_format_0=(_WORD)))  #177 (line in Coconut source)
+_directive = _re.compile(fr"%({_WORD}*)")  #177 (line in Coconut source)
 _version = _re.compile(r"[ \t]*([0-9]{1,9})\.([0-9]{1,9})")  #178 (line in Coconut source)
-_tag_prefix = _re.compile(r"[ \t]*(!(?:{_coconut_format_0}*!)?)[ \t]+((?:{_coconut_format_1}|[,\[\]])+)".format(_coconut_format_0=(_WORD), _coconut_format_1=(_URI)))  #179 (line in Coconut source)
+_tag_prefix = _re.compile(fr"[ \t]*(!(?:{_WORD}*!)?)[ \t]+((?:{_URI}|[,\[\]])+)")  #179 (line in Coconut source)
 _control = _re.compile(r"[^\t\n\r\x20-\x7e\x85\xa0-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")  #180 (line in Coconut source)
 
 
@@ -1262,7 +1262,7 @@ def _block_item(s: Scanner, what: str, block: Kind) -> Scanner:  #356 (line in C
     if len(s.keys) > 1:  #358 (line in Coconut source)
         return s  #359 (line in Coconut source)
     if not s.allowed:  #360 (line in Coconut source)
-        raise _failure(s.source, "", "{_coconut_format_0} are not allowed in this context".format(_coconut_format_0=(what)), s.at)  #361 (line in Coconut source)
+        raise _failure(s.source, "", f"{what} are not allowed in this context", s.at)  #361 (line in Coconut source)
     return _coconut_tail_call_of(_roll)(s, block, s.taken + len(s.queue), s.at)  #362 (line in Coconut source)
 
 
@@ -1302,7 +1302,7 @@ def _name(s: Scanner, what: str, kind: _coconut.typing.Callable[[str], Kind]) ->
     m = _found(_anchor, s.source.text, s.at)  #385 (line in Coconut source)
     if not m.group(1) or m.group(2) is None:  #386 (line in Coconut source)
         raise _failure(  #387 (line in Coconut source)
-            s.source, "while scanning {_coconut_format_0}".format(_coconut_format_0=(what)), "did not find expected alphabetic or numeric character", m.end(1))  #388 (line in Coconut source)
+            s.source, f"while scanning {what}", "did not find expected alphabetic or numeric character", m.end(1))  #388 (line in Coconut source)
     return _coconut_tail_call_of(_add)(_with_key(s), kind(m.group(1)), m.end(1), False)  #390 (line in Coconut source)
 
 
@@ -1849,8 +1849,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_found_indent)  #607 (line in C
 def _lines_at(indent: int) -> (_coconut.typing.Tuple[_re.Pattern[str], _re.Pattern[str]]):  #621 (line in Coconut source)
     """What matches the lines of a block scalar with this much indentation, and the indentation itself."""  #622 (line in Coconut source)
     return (  #623 (line in Coconut source)
-        _re.compile(r"(?: {{0,{_coconut_format_0}}}{_coconut_format_1}| {{{_coconut_format_2}}}[^\n\u2028\u2029\0]+(?:{_coconut_format_3}|(?=\0)))*".format(_coconut_format_0=(indent), _coconut_format_1=(_BREAK), _coconut_format_2=(indent), _coconut_format_3=(_BREAK))),  #624 (line in Coconut source)
-        _re.compile(r"(?:\A|(?<={_coconut_format_0})) {{1,{_coconut_format_1}}}".format(_coconut_format_0=(_BREAK), _coconut_format_1=(indent))))  #625 (line in Coconut source)
+        _re.compile(fr"(?: {{0,{indent}}}{_BREAK}| {{{indent}}}[^\n\u2028\u2029\0]+(?:{_BREAK}|(?=\0)))*"),  #624 (line in Coconut source)
+        _re.compile(fr"(?:\A|(?<={_BREAK})) {{1,{indent}}}"))  #625 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_lines_at)  #620 (line in Coconut source)

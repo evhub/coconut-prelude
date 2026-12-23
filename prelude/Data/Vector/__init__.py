@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcfb37371
+# __coconut_hash__ = 0x996b6f51
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Vector/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ create here run ST code on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -435,7 +435,7 @@ def index(v: Vector[A], i: int) -> A:  #168 (line in Coconut source)
     (!) :: Vector a -> Int -> a
     """  #171 (line in Coconut source)
     if not 0 <= i < len(v):  #172 (line in Coconut source)
-        raise IndexError("index out of bounds {_coconut_format_0}".format(_coconut_format_0=((i, len(v)))))  #173 (line in Coconut source)
+        raise IndexError(f"index out of bounds {(i, len(v))}")  #173 (line in Coconut source)
     return v[i]  #174 (line in Coconut source)
 
 
@@ -480,7 +480,7 @@ def slice(i: int, n: int, v: Vector[A]) -> Vector[A]:  #193 (line in Coconut sou
     -- the n elements starting at index i
     """  #197 (line in Coconut source)
     if i < 0 or n < 0 or i + n > len(v):  #198 (line in Coconut source)
-        raise IndexError("slice: invalid slice {_coconut_format_0}".format(_coconut_format_0=((i, n, len(v)))))  #199 (line in Coconut source)
+        raise IndexError(f"slice: invalid slice {(i, n, len(v))}")  #199 (line in Coconut source)
     return tuple(v[i:i + n])  #200 (line in Coconut source)
 
 
@@ -508,7 +508,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(tail)  #206 (line in Coconut so
 
 
 def _empty_error(name: str) -> T.NoReturn:  #209 (line in Coconut source)
-    raise IndexError("{_coconut_format_0}: empty vector".format(_coconut_format_0=(name)))  #210 (line in Coconut source)
+    raise IndexError(f"{name}: empty vector")  #210 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_empty_error)  #209 (line in Coconut source)
@@ -581,7 +581,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_checked)  #240 (line in Coconu
 
 def _check_index(n: int, update: (_coconut.typing.Tuple[int, T.Any])) -> (_coconut.typing.Tuple[int, T.Any]):  #244 (line in Coconut source)
     if not 0 <= update[0] < n:  #245 (line in Coconut source)
-        raise IndexError("index out of bounds {_coconut_format_0}".format(_coconut_format_0=((update[0], n))))  #246 (line in Coconut source)
+        raise IndexError(f"index out of bounds {(update[0], n)}")  #246 (line in Coconut source)
     return update  #247 (line in Coconut source)
 
 

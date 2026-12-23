@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x64a45190
+# __coconut_hash__ = 0x3526b1b5
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/ByteString/Base64/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ two, for URLs and file names.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -154,11 +154,11 @@ def _decoded(bs: bytes, letters: bytes=b"A-Za-z0-9+/") -> Either[str, bytes]:  #
     padding = bs[size:]  #52 (line in Coconut source)
     if padding not in (b"", b"=", b"==") or size % 4 == 1 or size + len(padding) != len(bs):  #53 (line in Coconut source)
         kind = "padding" if padding[:1] == b"=" else "character"  #54 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("invalid {_coconut_format_0} at offset: {_coconut_format_1}".format(_coconut_format_0=(kind), _coconut_format_1=(size)))  #55 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"invalid {kind} at offset: {size}")  #55 (line in Coconut source)
     result = base64.urlsafe_b64decode(bs.translate(_to_url))  #56 (line in Coconut source)
 # (each string has just one encoding, whose unused bits are zeros)
     if base64.urlsafe_b64encode(result) != bs.translate(_to_url):  #58 (line in Coconut source)
-        return _coconut_tail_call_of(Left)("non-canonical encoding detected at offset: {_coconut_format_0}".format(_coconut_format_0=(size - 1)))  #59 (line in Coconut source)
+        return _coconut_tail_call_of(Left)(f"non-canonical encoding detected at offset: {size - 1}")  #59 (line in Coconut source)
     return _coconut_tail_call_of(Right)(result)  #60 (line in Coconut source)
 
 

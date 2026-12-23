@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc42b3486
+# __coconut_hash__ = 0xe50f910e
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Test/Tasty/Bench.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ any are slower by more than --fail-if-slower percent.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -242,9 +242,9 @@ class RelStDev(_coconut.typing.NamedTuple("RelStDev", [("relStDev", 'float')]), 
     __slots__ = ()  #81 (line in Coconut source)
     _coconut_is_data = True  #81 (line in Coconut source)
     __match_args__ = ('relStDev',)  #81 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #81 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #81 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #81 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #81 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #81 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #81 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #81 (line in Coconut source)
     def __eq__(self, other):  #81 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #81 (line in Coconut source)
@@ -287,9 +287,9 @@ class FailIfSlower(_coconut.typing.NamedTuple("FailIfSlower", [("bound", 'float'
     __slots__ = ()  #101 (line in Coconut source)
     _coconut_is_data = True  #101 (line in Coconut source)
     __match_args__ = ('bound',)  #101 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #101 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #101 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #101 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #101 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #101 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #101 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #101 (line in Coconut source)
     def __eq__(self, other):  #101 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #101 (line in Coconut source)
@@ -331,9 +331,9 @@ class FailIfFaster(_coconut.typing.NamedTuple("FailIfFaster", [("bound", 'float'
     __slots__ = ()  #119 (line in Coconut source)
     _coconut_is_data = True  #119 (line in Coconut source)
     __match_args__ = ('bound',)  #119 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #119 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #119 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #119 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #119 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #119 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #119 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #119 (line in Coconut source)
     def __eq__(self, other):  #119 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #119 (line in Coconut source)
@@ -403,9 +403,9 @@ class CpuTime(_coconut_union_TimeMode, _coconut.collections.namedtuple("CpuTime"
     __slots__ = ()  #142 (line in Coconut source)
     _coconut_is_data = True  #142 (line in Coconut source)
     __match_args__ = ()  #142 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #142 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #142 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #142 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #142 (line in Coconut source)
     def __eq__(self, other):  #142 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #142 (line in Coconut source)
@@ -423,9 +423,9 @@ class WallTime(_coconut_union_TimeMode, _coconut.collections.namedtuple("WallTim
     __slots__ = ()  #143 (line in Coconut source)
     _coconut_is_data = True  #143 (line in Coconut source)
     __match_args__ = ()  #143 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #143 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #143 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #143 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #143 (line in Coconut source)
     def __eq__(self, other):  #143 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #143 (line in Coconut source)
@@ -455,9 +455,9 @@ class CsvPath(_coconut.typing.NamedTuple("CsvPath", [("path", 'Maybe[str]')]), I
     __slots__ = ()  #157 (line in Coconut source)
     _coconut_is_data = True  #157 (line in Coconut source)
     __match_args__ = ('path',)  #157 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #157 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #157 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #157 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #157 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #157 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #157 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #157 (line in Coconut source)
     def __eq__(self, other):  #157 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #157 (line in Coconut source)
@@ -496,9 +496,9 @@ class SvgPath(_coconut.typing.NamedTuple("SvgPath", [("path", 'Maybe[str]')]), I
     __slots__ = ()  #172 (line in Coconut source)
     _coconut_is_data = True  #172 (line in Coconut source)
     __match_args__ = ('path',)  #172 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #172 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #172 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #172 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #172 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #172 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #172 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #172 (line in Coconut source)
     def __eq__(self, other):  #172 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #172 (line in Coconut source)
@@ -537,9 +537,9 @@ class BaselinePath(_coconut.typing.NamedTuple("BaselinePath", [("path", 'Maybe[s
     __slots__ = ()  #186 (line in Coconut source)
     _coconut_is_data = True  #186 (line in Coconut source)
     __match_args__ = ('path',)  #186 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #186 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #186 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #186 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #186 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #186 (line in Coconut source)
     def __eq__(self, other):  #186 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #186 (line in Coconut source)
@@ -704,9 +704,9 @@ class Benchmarkable(_coconut.typing.NamedTuple("Benchmarkable", [("unBenchmarkab
     __slots__ = ()  #228 (line in Coconut source)
     _coconut_is_data = True  #228 (line in Coconut source)
     __match_args__ = ('unBenchmarkable',)  #228 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #228 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #228 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #228 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #228 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #228 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #228 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #228 (line in Coconut source)
     def __eq__(self, other):  #228 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #228 (line in Coconut source)
@@ -1189,7 +1189,7 @@ def bcompareWithin(low: float, high: float, pattern: str, benchmark: Benchmark) 
     if _coconut_case_match_check_0:  #445 (line in Coconut source)
         e = _coconut_match_set_name_e  #445 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #445 (line in Coconut source)
-        return _coconut_tail_call_of(after_)(AllSucceed(), And(StringLit("{_coconut_format_0} {_coconut_format_1} {_coconut_format_2}".format(_coconut_format_0=(_bcompare_prefix), _coconut_format_1=(low), _coconut_format_2=(high))), e), benchmark)  #445 (line in Coconut source)
+        return _coconut_tail_call_of(after_)(AllSucceed(), And(StringLit(f"{_bcompare_prefix} {low} {high}"), e), benchmark)  #445 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #446 (line in Coconut source)
         if TYPE_CHECKING:  #446 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #446 (line in Coconut source)
@@ -1198,7 +1198,7 @@ def bcompareWithin(low: float, high: float, pattern: str, benchmark: Benchmark) 
             if _coconut_match_temp_14 is not None:  #446 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #446 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #446 (line in Coconut source)
-            return _coconut_tail_call_of(error)("Could not parse bcompare pattern {_coconut_format_0}".format(_coconut_format_0=(pattern)))  #446 (line in Coconut source)
+            return _coconut_tail_call_of(error)(f"Could not parse bcompare pattern {pattern}")  #446 (line in Coconut source)
 
 
 # Finding benchmarks:
@@ -1620,8 +1620,8 @@ def _show_time(t: float) -> str:  #520 (line in Coconut source)
     _coconut_where_n_0, _coconut_where_unit_0 = _units(t)  #525 (line in Coconut source)
 
 
-    return "{_coconut_format_0:4.3f} s".format(_coconut_format_0=(_coconut_where_n_0)) if _coconut_where_unit_0 == "s" else "{_coconut_format_0:4.2f} {_coconut_format_1}".format(_coconut_format_0=(_coconut_where_n_0), _coconut_format_1=(_coconut_where_unit_0)) if _coconut_where_n_0 < 9.95 and _coconut_where_unit_0 != "ps" else (  #522 (line in Coconut source)
-        "{_coconut_format_0:4.1f} {_coconut_format_1}".format(_coconut_format_0=(_coconut_where_n_0), _coconut_format_1=(_coconut_where_unit_0)) if _coconut_where_n_0 < 99.5 and _coconut_where_unit_0 != "ps" else "{_coconut_format_0:3.0f}  {_coconut_format_1}".format(_coconut_format_0=(_coconut_where_n_0), _coconut_format_1=(_coconut_where_unit_0)))  #523 (line in Coconut source)
+    return f"{_coconut_where_n_0:4.3f} s" if _coconut_where_unit_0 == "s" else f"{_coconut_where_n_0:4.2f} {_coconut_where_unit_0}" if _coconut_where_n_0 < 9.95 and _coconut_where_unit_0 != "ps" else (  #522 (line in Coconut source)
+        f"{_coconut_where_n_0:4.1f} {_coconut_where_unit_0}" if _coconut_where_n_0 < 99.5 and _coconut_where_unit_0 != "ps" else f"{_coconut_where_n_0:3.0f}  {_coconut_where_unit_0}")  #523 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_time)  #520 (line in Coconut source)
 
@@ -1631,7 +1631,7 @@ def _show_deviation(t: float) -> str:  #528 (line in Coconut source)
     _coconut_where_n_1, _coconut_where_unit_1 = _units(t)  #531 (line in Coconut source)
 
 
-    return "{_coconut_format_0:4.2f} s".format(_coconut_format_0=(_coconut_where_n_1)) if _coconut_where_unit_1 == "s" else "{_coconut_format_0:3.1f} {_coconut_format_1}".format(_coconut_format_0=(_coconut_where_n_1), _coconut_format_1=(_coconut_where_unit_1)) if _coconut_where_n_1 < 9.95 and _coconut_where_unit_1 != "ps" else "{_coconut_format_0:3.0f} {_coconut_format_1}".format(_coconut_format_0=(_coconut_where_n_1), _coconut_format_1=(_coconut_where_unit_1))  #530 (line in Coconut source)
+    return f"{_coconut_where_n_1:4.2f} s" if _coconut_where_unit_1 == "s" else f"{_coconut_where_n_1:3.1f} {_coconut_where_unit_1}" if _coconut_where_n_1 < 9.95 and _coconut_where_unit_1 != "ps" else f"{_coconut_where_n_1:3.0f} {_coconut_where_unit_1}"  #530 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_deviation)  #528 (line in Coconut source)
 
@@ -1724,7 +1724,7 @@ def _described(baseline: _Baseline, name: str, compared: Maybe[(_coconut.typing.
             ratio, is_ratio_right = maybe((None, True), (((lambda _coconut_lambda_arg_0: ([(_ratio(est, lo, hi, other)) for [lo, hi, other] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)), compared)  #549 (line in Coconut source)
             shown = "".join([  #550 (line in Coconut source)
                 prettyEstimate(est),  #551 (line in Coconut source)
-                "" if ratio is None else ", {_coconut_format_0:.2f}x".format(_coconut_format_0=(ratio)),  #552 (line in Coconut source)
+                "" if ratio is None else f", {ratio:.2f}x",  #552 (line in Coconut source)
                 "" if slowdown is None else _show_slowdown(slowdown)])  #553 (line in Coconut source)
             is_fine = is_ratio_right and (slowdown is None or low <= slowdown <= high)  #555 (line in Coconut source)
             return _coconut_tail_call_of((result if is_fine else testFailed(""))._replace)(  #556 (line in Coconut source)
@@ -1770,7 +1770,6 @@ def _slowdown(est: Estimate, old: int, deviation: int) -> float:  #568 (line in 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_slowdown)  #568 (line in Coconut source)
 
 
-@_coconut_tco  #573 (line in Coconut source)
 def _show_slowdown(ratio: float) -> str:  #573 (line in Coconut source)
     _coconut_where_percents_0 = int((ratio - 1) * 100)  #575 (line in Coconut source)
     _coconut_where_word_0 = "more" if _coconut_where_percents_0 > 0 else "less"  #576 (line in Coconut source)
@@ -1779,9 +1778,7 @@ def _show_slowdown(ratio: float) -> str:  #573 (line in Coconut source)
 # Reporters:
 
 #: the mean time that each benchmark had, and two standard deviations
-    if not _coconut_where_percents_0:  #574 (line in Coconut source)
-        return ",       same as baseline"  #574 (line in Coconut source)
-    return _coconut_tail_call_of(", {_coconut_format_0:2} % {_coconut_format_1} than baseline".format(_coconut_format_0=(abs(_coconut_where_percents_0)), _coconut_format_1=(_coconut_where_word_0)).replace)(" %", "%")  #574 (line in Coconut source)
+    return ",       same as baseline" if not _coconut_where_percents_0 else f", {abs(_coconut_where_percents_0):2} % {_coconut_where_word_0} than baseline".replace(" %", "%")  #574 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_slowdown)  #573 (line in Coconut source)
 
@@ -1802,7 +1799,7 @@ else:  #583 (line in Coconut source)
 def _read_baseline(contents: str) -> _Baseline:  #586 (line in Coconut source)
     """The results that --csv saved, but for any whose names aren't unique."""  #587 (line in Coconut source)
     return _coconut_tail_call_of(either)(  #588 (line in Coconut source)
-        lambda problem: error("The baseline isn't one that --csv saved: {_coconut_format_0}".format(_coconut_format_0=(problem))),  #589 (line in Coconut source)
+        lambda problem: error(f"The baseline isn't one that --csv saved: {problem}"),  #589 (line in Coconut source)
         lambda rows:  #590 (line in Coconut source)
             _coconut_frozendict({name: found[0] for name, found in collectby(_coconut.operator.itemgetter((0)), rows, value_func=_coconut.operator.itemgetter((_coconut.slice(1, None)))).items() if len(found) == 1}),  #591 (line in Coconut source)
         _decode_csv(_Row, HasHeader(), contents))  #593 (line in Coconut source)
@@ -1841,7 +1838,7 @@ def _write_csv(path: str, results: _coconut.typing.Sequence[(_coconut.typing.Tup
     repeated = [name for name, times in collections.Counter((name for name, _ in results)).items() if times > 1]  #616 (line in Coconut source)
     if repeated:  #617 (line in Coconut source)
         return _coconut_tail_call_of((seqM))(hPutStrLn(stderr, (  #618 (line in Coconut source)
-            "CSV report cannot proceed, because name '{_coconut_format_0}' corresponds to two or more benchmarks.".format(_coconut_format_0=(repeated[0]))  #619 (line in Coconut source)
+            f"CSV report cannot proceed, because name '{repeated[0]}' corresponds to two or more benchmarks."  #619 (line in Coconut source)
             + " Please disambiguate them.")),  #620 (line in Coconut source)
             exitFailure)  #621 (line in Coconut source)
     rows = _coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [("Name", "Mean (ps)", "2*Stdev (ps)"),], lambda: ((name, est.estMean, 2 * est.estStdev) for name, est in results))))  #622 (line in Coconut source)
@@ -1867,7 +1864,7 @@ def _svg(results: _coconut.typing.Sequence[(_coconut.typing.Tuple[str, Estimate]
 
 
     return "".join([  #636 (line in Coconut source)
-        '<svg xmlns="http://www.w3.org/2000/svg" height="{_coconut_format_0}" width="960" font-size="16"'.format(_coconut_format_0=(55 * len(results) + 7))  #637 (line in Coconut source)
+        f'<svg xmlns="http://www.w3.org/2000/svg" height="{55 * len(results) + 7}" width="960" font-size="16"'  #637 (line in Coconut source)
         + ' font-family="sans-serif" stroke-width="2">\n<g transform="translate(10 0)">\n',  #638 (line in Coconut source)
         *(_svg_bar(i, 360 * i // len(results), 940 / _coconut_where_longest_0, name, est) for i, (name, est) in enumerate(results)),  #639 (line in Coconut source)
         "</g>\n</svg>\n"])  #640 (line in Coconut source)
@@ -1878,18 +1875,18 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_svg)  #635 (line in Coconut so
 def _svg_bar(i: int, hue: int, scale: float, name: str, est: Estimate) -> str:  #645 (line in Coconut source)
     _coconut_where_y_0 = 22 + 55 * i  #653 (line in Coconut source)
     _coconut_where_end_0, _coconut_where_spread_0 = scale * est.estMean, scale * 2 * est.estStdev  #654 (line in Coconut source)
-    _coconut_where_dark_0 = "hsl({_coconut_format_0}, 100%, 40%)".format(_coconut_format_0=(hue))  #655 (line in Coconut source)
+    _coconut_where_dark_0 = f"hsl({hue}, 100%, 40%)"  #655 (line in Coconut source)
 
 
 #: consoleBenchReporter :: Ingredient
 #: -- tasty's reporter, for benchmarks
-    return '''<g>
-<title>{_coconut_format_0}</title>
-<text fill="{_coconut_format_1}" y="{_coconut_format_2}">{_coconut_format_3} {_coconut_format_4}</text>
-<rect y="{_coconut_format_5}" rx="5" height="22" width="{_coconut_format_6:.2f}" fill="hsl({_coconut_format_7}, 100%, 80%)" stroke="hsl({_coconut_format_8}, 100%, 55%)" />
-<path stroke="{_coconut_format_9}" d="M{_coconut_format_10:.2f} {_coconut_format_11}v12m0 -6H{_coconut_format_12:.2f}m0 -6v12" />
+    return f'''<g>
+<title>{prettyEstimate(est)}</title>
+<text fill="{_coconut_where_dark_0}" y="{_coconut_where_y_0}">{_escape(name.removeprefix("All."))} {_show_time(est.estMean)}</text>
+<rect y="{_coconut_where_y_0 + 6}" rx="5" height="22" width="{_coconut_where_end_0:.2f}" fill="hsl({hue}, 100%, 80%)" stroke="hsl({hue}, 100%, 55%)" />
+<path stroke="{_coconut_where_dark_0}" d="M{_coconut_where_end_0 - _coconut_where_spread_0:.2f} {_coconut_where_y_0 + 11}v12m0 -6H{_coconut_where_end_0 + _coconut_where_spread_0:.2f}m0 -6v12" />
 </g>
-'''.format(_coconut_format_0=(prettyEstimate(est)), _coconut_format_1=(_coconut_where_dark_0), _coconut_format_2=(_coconut_where_y_0), _coconut_format_3=(_escape(name.removeprefix("All."))), _coconut_format_4=(_show_time(est.estMean)), _coconut_format_5=(_coconut_where_y_0 + 6), _coconut_format_6=(_coconut_where_end_0), _coconut_format_7=(hue), _coconut_format_8=(hue), _coconut_format_9=(_coconut_where_dark_0), _coconut_format_10=(_coconut_where_end_0 - _coconut_where_spread_0), _coconut_format_11=(_coconut_where_y_0 + 11), _coconut_format_12=(_coconut_where_end_0 + _coconut_where_spread_0))  #652 (line in Coconut source)
+'''  #652 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_svg_bar)  #645 (line in Coconut source)
 

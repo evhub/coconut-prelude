@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9d101b00
+# __coconut_hash__ = 0x135c21d1
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/ValidateHeaders.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ written.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -275,7 +275,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_problem)  #62 (line in Coconut
 
 
 def _show_octet(octet: int) -> str:  #73 (line in Coconut source)
-    return "'{_coconut_format_0}' (0x{_coconut_format_1:02X})".format(_coconut_format_0=(chr(octet)), _coconut_format_1=(octet)) if 33 <= octet <= 126 else "0x{_coconut_format_0:02X}".format(_coconut_format_0=(octet))  #73 (line in Coconut source)
+    return f"'{chr(octet)}' (0x{octet:02X})" if 33 <= octet <= 126 else f"0x{octet:02X}"  #73 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_octet)  #73 (line in Coconut source)
@@ -316,7 +316,7 @@ else:  #76 (line in Coconut source)
             if _coconut_match_check_0:  #78 (line in Coconut source)
                 octet = _coconut_match_set_name_octet  #78 (line in Coconut source)
 
-                return "Name contains invalid octet {_coconut_format_0}".format(_coconut_format_0=(_show_octet(octet)))  #78 (line in Coconut source)
+                return f"Name contains invalid octet {_show_octet(octet)}"  #78 (line in Coconut source)
 
         if not _coconut_match_check_0:  #79 (line in Coconut source)
             if TYPE_CHECKING:  #79 (line in Coconut source)
@@ -334,7 +334,7 @@ else:  #76 (line in Coconut source)
             if _coconut_match_check_0:  #79 (line in Coconut source)
                 octet = _coconut_match_set_name_octet  #79 (line in Coconut source)
 
-                return "Value contains invalid octet {_coconut_format_0}".format(_coconut_format_0=(_show_octet(octet)))  #79 (line in Coconut source)
+                return f"Value contains invalid octet {_show_octet(octet)}"  #79 (line in Coconut source)
 
         if not _coconut_match_check_0:  #80 (line in Coconut source)
             if TYPE_CHECKING:  #80 (line in Coconut source)

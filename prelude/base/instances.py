@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf165f42
+# __coconut_hash__ = 0x13020545
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/base/instances.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ types that define them or in instances declared for them with @instance.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -191,7 +191,7 @@ def instance(*types: T.Any) -> _coconut.typing.Callable[[_coconut_typevar_C_0], 
     unwanted = [tp for tp in types if not (isinstance)(tp, type)]  #74 (line in Coconut source)
     if not types or unwanted:  #75 (line in Coconut source)
         raise TypeError(  #76 (line in Coconut source)
-            "instance takes the types to declare instances for" + "".join((", not {_coconut_format_0!r}".format(_coconut_format_0=(tp)) for tp in unwanted)))  #77 (line in Coconut source)
+            "instance takes the types to declare instances for" + "".join((f", not {tp!r}" for tp in unwanted)))  #77 (line in Coconut source)
 
     def declare(cls: _coconut_typevar_C_0) -> _coconut_typevar_C_0:  #80 (line in Coconut source)
         methods = {  #81 (line in Coconut source)
@@ -231,7 +231,7 @@ def overloaded(default: _coconut.typing.Callable[_coconut_typevar_P_0, _coconut_
     method implements it, which gives return-type polymorphism, as in
     minBound(Bool).
     """  #111 (line in Coconut source)
-    name = "__{_coconut_format_0}__".format(_coconut_format_0=(default.__name__))  #112 (line in Coconut source)
+    name = f"__{default.__name__}__"  #112 (line in Coconut source)
 
     @_functools.wraps(default)  #114 (line in Coconut source)
     @_coconut_tco  #115 (line in Coconut source)

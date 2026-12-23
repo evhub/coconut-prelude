@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeeccd4bc
+# __coconut_hash__ = 0x4c841e31
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/base/arithmetic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Haskell have an instance (Num a) => Num (f a).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -100,100 +100,94 @@ class LiftedNum():  #11 (line in Coconut source)
     """  #15 (line in Coconut source)
     __slots__ = ()  #16 (line in Coconut source)
 
-    def __init_subclass__(cls, **kwargs: T.Any) -> None:  #18 (line in Coconut source)
-        super().__init_subclass__(**kwargs)  #19 (line in Coconut source)
-# a data type defines the operators that tuple has itself, to turn them off, which hides a base class's
-        (consume)((map)(lambda name: setattr(cls, name, LiftedNum.__dict__[name]), ("__add__", "__radd__", "__mul__", "__rmul__")))  # NOQA (each data type gets its own copies)  #21 (line in Coconut source)
+    @_coconut_tco  #18 (line in Coconut source)
+    def _with(self, op: T.Any, other: T.Any, flipped: bool=False) -> T.Any:  #18 (line in Coconut source)
+        if (isinstance)(other, LiftedNum):  #19 (line in Coconut source)
+            return _coconut_tail_call_of(liftA2)(op, self, other)  #19 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda x: op(other, x) if flipped else op(x, other), self)  #20 (line in Coconut source)
+
+
+    @_coconut_tco  #23 (line in Coconut source)
+    def __add__(self, other: T.Any) -> T.Any:  #23 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other)  #23 (line in Coconut source)
 
 
     @_coconut_tco  #25 (line in Coconut source)
-    def _with(self, op: T.Any, other: T.Any, flipped: bool=False) -> T.Any:  #25 (line in Coconut source)
-        if (isinstance)(other, LiftedNum):  #26 (line in Coconut source)
-            return _coconut_tail_call_of(liftA2)(op, self, other)  #26 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda x: op(other, x) if flipped else op(x, other), self)  #27 (line in Coconut source)
+    def __radd__(self, other: T.Any) -> T.Any:  #25 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other, True)  #25 (line in Coconut source)
 
 
-    @_coconut_tco  #30 (line in Coconut source)
-    def __add__(self, other: T.Any) -> T.Any:  #30 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other)  #30 (line in Coconut source)
+    @_coconut_tco  #27 (line in Coconut source)
+    def __sub__(self, other: T.Any) -> T.Any:  #27 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut_minus), other)  #27 (line in Coconut source)
 
 
-    @_coconut_tco  #32 (line in Coconut source)
-    def __radd__(self, other: T.Any) -> T.Any:  #32 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.add), other, True)  #32 (line in Coconut source)
+    @_coconut_tco  #29 (line in Coconut source)
+    def __rsub__(self, other: T.Any) -> T.Any:  #29 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut_minus), other, True)  #29 (line in Coconut source)
 
 
-    @_coconut_tco  #34 (line in Coconut source)
-    def __sub__(self, other: T.Any) -> T.Any:  #34 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut_minus), other)  #34 (line in Coconut source)
+    @_coconut_tco  #31 (line in Coconut source)
+    def __mul__(self, other: T.Any) -> T.Any:  #31 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other)  #31 (line in Coconut source)
 
 
-    @_coconut_tco  #36 (line in Coconut source)
-    def __rsub__(self, other: T.Any) -> T.Any:  #36 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut_minus), other, True)  #36 (line in Coconut source)
+    @_coconut_tco  #33 (line in Coconut source)
+    def __rmul__(self, other: T.Any) -> T.Any:  #33 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other, True)  #33 (line in Coconut source)
 
 
-    @_coconut_tco  #38 (line in Coconut source)
-    def __mul__(self, other: T.Any) -> T.Any:  #38 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other)  #38 (line in Coconut source)
+    @_coconut_tco  #35 (line in Coconut source)
+    def __truediv__(self, other: T.Any) -> T.Any:  #35 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.truediv), other)  #35 (line in Coconut source)
 
 
-    @_coconut_tco  #40 (line in Coconut source)
-    def __rmul__(self, other: T.Any) -> T.Any:  #40 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.mul), other, True)  #40 (line in Coconut source)
+    @_coconut_tco  #37 (line in Coconut source)
+    def __rtruediv__(self, other: T.Any) -> T.Any:  #37 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.truediv), other, True)  #37 (line in Coconut source)
 
 
-    @_coconut_tco  #42 (line in Coconut source)
-    def __truediv__(self, other: T.Any) -> T.Any:  #42 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.truediv), other)  #42 (line in Coconut source)
+    @_coconut_tco  #39 (line in Coconut source)
+    def __floordiv__(self, other: T.Any) -> T.Any:  #39 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.floordiv), other)  #39 (line in Coconut source)
 
 
-    @_coconut_tco  #44 (line in Coconut source)
-    def __rtruediv__(self, other: T.Any) -> T.Any:  #44 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.truediv), other, True)  #44 (line in Coconut source)
+    @_coconut_tco  #41 (line in Coconut source)
+    def __rfloordiv__(self, other: T.Any) -> T.Any:  #41 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.floordiv), other, True)  #41 (line in Coconut source)
 
 
-    @_coconut_tco  #46 (line in Coconut source)
-    def __floordiv__(self, other: T.Any) -> T.Any:  #46 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.floordiv), other)  #46 (line in Coconut source)
+    @_coconut_tco  #43 (line in Coconut source)
+    def __mod__(self, other: T.Any) -> T.Any:  #43 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.mod), other)  #43 (line in Coconut source)
 
 
-    @_coconut_tco  #48 (line in Coconut source)
-    def __rfloordiv__(self, other: T.Any) -> T.Any:  #48 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.floordiv), other, True)  #48 (line in Coconut source)
+    @_coconut_tco  #45 (line in Coconut source)
+    def __rmod__(self, other: T.Any) -> T.Any:  #45 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.mod), other, True)  #45 (line in Coconut source)
 
 
-    @_coconut_tco  #50 (line in Coconut source)
-    def __mod__(self, other: T.Any) -> T.Any:  #50 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.mod), other)  #50 (line in Coconut source)
+    @_coconut_tco  #47 (line in Coconut source)
+    def __pow__(self, other: T.Any) -> T.Any:  #47 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.pow), other)  #47 (line in Coconut source)
 
 
-    @_coconut_tco  #52 (line in Coconut source)
-    def __rmod__(self, other: T.Any) -> T.Any:  #52 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.mod), other, True)  #52 (line in Coconut source)
+    @_coconut_tco  #49 (line in Coconut source)
+    def __rpow__(self, other: T.Any) -> T.Any:  #49 (line in Coconut source)
+        return _coconut_tail_call_of(self._with)((_coconut.operator.pow), other, True)  #49 (line in Coconut source)
 
 
-    @_coconut_tco  #54 (line in Coconut source)
-    def __pow__(self, other: T.Any) -> T.Any:  #54 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.pow), other)  #54 (line in Coconut source)
+    @_coconut_tco  #51 (line in Coconut source)
+    def __neg__(self) -> T.Any:  #51 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(lambda x: -x, self)  #51 (line in Coconut source)
 
 
-    @_coconut_tco  #56 (line in Coconut source)
-    def __rpow__(self, other: T.Any) -> T.Any:  #56 (line in Coconut source)
-        return _coconut_tail_call_of(self._with)((_coconut.operator.pow), other, True)  #56 (line in Coconut source)
-
-
-    @_coconut_tco  #58 (line in Coconut source)
-    def __neg__(self) -> T.Any:  #58 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(lambda x: -x, self)  #58 (line in Coconut source)
-
-
-    @_coconut_tco  #60 (line in Coconut source)
-    def __abs__(self) -> T.Any:  #60 (line in Coconut source)
-        return _coconut_tail_call_of((fmap))(abs, self)  #60 (line in Coconut source)
+    @_coconut_tco  #53 (line in Coconut source)
+    def __abs__(self) -> T.Any:  #53 (line in Coconut source)
+        return _coconut_tail_call_of((fmap))(abs, self)  #53 (line in Coconut source)
 
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #60 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #53 (line in Coconut source)
 
-__all__ = ["LiftedNum",]  #63 (line in Coconut source)
+__all__ = ["LiftedNum",]  #56 (line in Coconut source)

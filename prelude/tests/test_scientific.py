@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb7b6c09
+# __coconut_hash__ = 0x7bb13742
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_scientific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -445,7 +445,7 @@ def test_json() -> None:  #194 (line in Coconut source)
 # numbers keep their digits
     assert A.decode(Scientific, long_pi) == Just(sci(long_pi))  #196 (line in Coconut source)
     assert A.decode(Scientific, "0.1") == Just(sci("0.1")) and A.decode(Scientific, "12") == Just(Scientific(12))  #197 (line in Coconut source)
-    assert A.decode(A.Value, "[1, 1.5, {_coconut_format_0}, 1e400, 0.0, 1e-400]".format(_coconut_format_0=(long_pi))) == Just(  #198 (line in Coconut source)
+    assert A.decode(A.Value, f"[1, 1.5, {long_pi}, 1e400, 0.0, 1e-400]") == Just(  #198 (line in Coconut source)
         A.Array((  #199 (line in Coconut source)
                 A.Number(1),  #201 (line in Coconut source)
                 A.Number(1.5),  #202 (line in Coconut source)
@@ -455,10 +455,10 @@ def test_json() -> None:  #194 (line in Coconut source)
                 A.Number(sci("1e-400")))))  #206 (line in Coconut source)
     unchanged = [  #210 (line in Coconut source)
         long_pi, "1.0e-400", "1.5", "120", "1.0e2000",  #211 (line in Coconut source)
-        '{{"a":[{_coconut_format_0},"é",null,[],{{}}],"b":true}}'.format(_coconut_format_0=(long_pi)), "0.1", "1e+22"]  #212 (line in Coconut source)
+        f'{{"a":[{long_pi},"é",null,[],{{}}],"b":true}}', "0.1", "1e+22"]  #212 (line in Coconut source)
     assert [A.encode(fromJust(A.decode(A.Value, s))).decode() for s in unchanged] == unchanged  #214 (line in Coconut source)
     assert A.encode([Scientific(12, 1), sci("0.25"), Scientific(150, -1)]) == b"[120,0.25,15]"  #215 (line in Coconut source)
-    assert A.encode({sci("0.25"): sci(long_pi)}) == '{{"0.25":{_coconut_format_0}}}'.format(_coconut_format_0=(long_pi)).encode()  #216 (line in Coconut source)
+    assert A.encode({sci("0.25"): sci(long_pi)}) == f'{{"0.25":{long_pi}}}'.encode()  #216 (line in Coconut source)
     assert A.decode(T.Dict[Scientific, int], '{"0.25": 1}') == Just({sci("0.25"): 1})  #217 (line in Coconut source)
 # indented in the same way as json.dumps does it
     pretty = '{"a": [1, {"b": [], "c": "x"}], "d": 0.5}'  #219 (line in Coconut source)

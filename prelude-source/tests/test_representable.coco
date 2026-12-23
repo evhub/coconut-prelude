@@ -1,0 +1,411 @@
+"""Tests for Data.Functor.Rep, Data.Distributive, Control.Comonad.Representable.Store, and kan-extensions."""
+
+import typing as T
+
+from prelude import deriving
+from prelude.base.classes import alt, asTypeOf, bind, empty, \fmap, liftA2, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import toList, traverse
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Left, Maybe, Right, Unit, nothing
+from prelude.Control.Applicative.Backwards import Backwards
+from prelude.Control.Comonad import duplicate, extend, extract
+from prelude.Control.Comonad.Cofree import Cofree
+from prelude.Control.Comonad.Density import Density, densityToLan, lanToDensity, liftDensity
+from prelude.Control.Comonad.Env import Env
+from prelude.Control.Comonad.Representable.Store import (
+    experiment,
+    peek,
+    peeks,
+    pos,
+    runStore,
+    seek,
+    seeks,
+    store,
+    storeT,
+)
+from prelude.Control.Comonad.Traced import TracedT, runTracedT
+from prelude.Control.Monad.Codensity import (
+    Codensity,
+    codensityToRan,
+    ranToCodensity,
+    improve,
+    lowerCodensity,
+    reset,
+    runCodensity,
+    shift,
+    wrapCodensity,
+)
+from prelude.Control.Monad.Free import foldFree, \iter, liftF
+from prelude.Control.Monad.Trans.Identity import IdentityT
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Data.Distributive import collect, cotraverse, distribute, fmapCollect
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Coyoneda import (
+    Coyoneda,
+    coyonedaToLan,
+    hoistCoyoneda,
+    lanToCoyoneda,
+    liftCoyoneda,
+    lowerCoyoneda,
+)
+from prelude.Data.Functor.Day import (
+    Day,
+    assoc,
+    dap,
+    day,
+    disassoc,
+    elim1,
+    elim2,
+    intro1,
+    intro2,
+    swapped,
+    trans1,
+    trans2,
+)
+from prelude.Data.Functor.Day.Curried import (
+    applied,
+    fromCurried,
+    liftCurried,
+    lowerCurried,
+    rap,
+    toCurried,
+    unapplied,
+)
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Kan.Lan import composeLan, decomposeLan, fromLan, glan, toLan
+from prelude.Data.Functor.Kan.Ran import (
+    Ran,
+    composeRan,
+    composedRepToRan,
+    decomposeRan,
+    fromRan,
+    gran,
+    ranToComposedRep,
+    ranToRep,
+    repToRan,
+    toRan,
+)
+from prelude.Data.Functor.Product import Pair
+from prelude.Data.Functor.Rep import (
+    Co,
+    apRep,
+    askRep,
+    bindRep,
+    duplicateRepBy,
+    extendRepBy,
+    extractRepBy,
+    fmapRep,
+    ifoldMapRep,
+    imapRep,
+    index,
+    itraverseRep,
+    liftR3,
+    localRep,
+    mfixRep,
+    mzipRep,
+    mzipWithRep,
+    pureRep,
+    tabulate,
+    tabulated,
+)
+from prelude.Data.Functor.Reverse import Reverse
+from prelude.Data.Functor.Yoneda import liftYoneda, lowerYoneda, maxF, minF, ranToYoneda, runYoneda, yonedaToRan
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Data.Monoid import Sum
+from prelude.Data.Proxy import Proxy
+from .helpers import raised
+
+
+data V2[A](x: A, y: A)
+
+
+deriving("Representable")(V2)
+
+v = V2(1, 2)
+
+
+def test_index() -> None:
+    assert (index(v, "x"), index(v, "y")) == (1, 2)
+    assert index((.+1), 2) == 3
+    assert index(Identity(5), ()) == 5 == index(Sum(5), ())
+    assert (index(3 + 4j, False), index(3 + 4j, True)) == (3, 4)
+    assert index(Compose(V2(V2(1, 2), V2(3, 4))), ("x", "y")) == 2
+    assert index(Pair(v, V2(3, 4)), Right("x")) == 3
+    assert [index(w(v), "y") for w in (Reverse, Backwards, IdentityT)] == [2, 2, 2]
+    assert index(ReaderT(e => V2(e, e * 2)), (5, "y")) == 10
+    assert index(TracedT(V2((.+1), (.+2))), (5, "y")) == 7
+    assert raised(() => index([1], 0)) `isinstance` TypeError
+
+
+def test_tabulate() -> None:
+    assert tabulate(V2, ident) == V2("x", "y") == tabulate(v, ident) == askRep(v)
+    assert tabulate(abs, str)(3) == "3"
+    assert tabulate(Identity, str) == Identity("()") == tabulate(Identity(1), str)
+    assert tabulate(complex, x => 2.0 if x else 1.0) == 1 + 2j
+    assert tabulate(Proxy, str) == Proxy()
+    grid = Compose(V2(v, v))
+    assert askRep(grid) == Compose(V2(V2(("x", "x"), ("x", "y")), V2(("y", "x"), ("y", "y"))))
+    assert askRep(Pair(v, Identity(0))) == Pair(V2(Left("x"), Left("y")), Identity(Right(())))
+    assert runReaderT(askRep(ReaderT(const(v))), 5) == V2((5, "x"), (5, "y"))
+    # what's tabulated is what's at each position
+    likes = [(v, ["x", "y"]), (grid, [("x", "y"), ("y", "x")]), (1j, [True, False]), (abs, [1, 2])]
+    assert all(index(tabulate(like, hash), i) == hash(i) for like, positions in likes for i in positions)
+    assert raised(() => tabulate(Compose, ident)) `isinstance` TypeError
+    assert raised(() => tabulate([1], ident)) `isinstance` TypeError
+
+
+def test_streams() -> None:
+    # (a Cofree of a Representable functor has a path from its root as its position)
+    def numbered(n: int) -> Cofree = Cofree.lazy(n, () => V2(numbered(2 * n), numbered(2 * n + 1)))
+    tree = numbered(1)
+    assert index(tree, ()) == 1
+    assert index(tree, ("x", "y", "y")) == 11
+    assert index(tabulate(tree, "".join), ("x", "y", "y")) == "xyy"
+
+
+def test_rep_functions() -> None:
+    assert fmapRep((.+1), v) == V2(2, 3)
+    assert pureRep(V2, 0) == V2(0, 0)
+    assert apRep(V2((.+1), (.*10)), v) == V2(2, 20)
+    assert bindRep(v, x => V2(x, x * 10)) == V2(1, 20)
+    assert mfixRep(V2, rec => V2(1, 2)) == v
+    counts = mfixRep(V2, rec => V2(n => rec()(n - 1) + 1 if n else 0, n => rec()(n - 1) + 2 if n else 0))
+    assert (counts.x(5), counts.y(5)) == (5, 10)
+    assert mzipRep(v, V2("a", "b")) == V2((1, "a"), (2, "b"))
+    assert mzipWithRep((+), v, v) == V2(2, 4)
+    assert liftR3((a, b, c) => a + b * c, v, v, v) == V2(2, 6)
+    assert localRep(i => "y" if i == "x" else "x", v) == V2(2, 1)
+    assert imapRep((,), v) == V2(("x", 1), ("y", 2))
+    assert ifoldMapRep((i, x) => [(i, x)], v) == [("x", 1), ("y", 2)]
+    assert itraverseRep((i, x) => Just(i * x), v) == Just(V2("x", "yy"))
+    # (the positions of a function are numbers, which can be added)
+    ahead = extendRepBy((+), f => f(1) - f(0), x => x * x)
+    assert [ahead(n) for n in range(4)] == [1, 3, 5, 7]
+    assert duplicateRepBy((+), (.*2))(3)(4) == 14
+    assert extractRepBy(3, (.*2)) == 6
+
+
+def test_distribute() -> None:
+    assert distribute([v, V2(3, 4)]) == V2([1, 3], [2, 4])
+    assert distribute([(.+1), (.*2)])(5) == [6, 10]
+    assert distribute(Just(v)) == V2(Just(1), Just(2))
+    assert distribute([], like=v) == V2([], [])
+    assert distribute(n => V2(n, n + 1), like=V2).y(5) == 6
+    assert raised(() => distribute([])) `isinstance` TypeError
+    assert collect(x => V2(x, -x), [1, 2]) == V2([1, 2], [-1, -2])
+    assert cotraverse(sum, [v, V2(3, 4)]) == V2(4, 6)
+    assert fmapCollect((.+1), v) == V2(2, 3)
+
+
+def test_tabulated() -> None:
+    from prelude.Control.Lens import review, view
+
+    assert view(tabulated(V2), len) == V2(1, 1)
+    assert review(tabulated(V2), v)("y") == 2
+
+
+def test_co() -> None:
+    assert liftA2((+), Co(v), Co(V2(3, 4))) == Co(V2(4, 6))
+    assert liftA2((,), Co(v), pure(5)) == Co(V2((1, 5), (2, 5)))
+
+    @do
+    async def diagonal() -> Co:
+        x = await Co(v)
+        y = await Co(V2(x, x * 10))
+        return pure((x, y))
+
+    assert diagonal() == Co(V2((1, 1), (2, 20)))
+    assert index(Co(v), "x") == 1
+
+
+def test_store() -> None:
+    w = store(V2, ord, "x")
+    assert runStore(w) == (V2(120, 121), "x")
+    assert (pos(w), extract(w), peek("y", w), peeks(_ => "y", w)) == ("x", 120, 121, 121)
+    assert extract(seek("y", w)) == 121 == extract(seeks(_ => "y", w))
+    assert experiment(i => [i, "y"], w) == [120, 121]
+    assert runStore(extend(u => (pos(u), extract(u)), w)) == (V2(("x", 120), ("y", 121)), "x")
+    assert extract(duplicate(w)) == w == fmap(extract, duplicate(w))
+    assert extract(fmap(str, w)) == "120"
+    assert extract(storeT(Identity(v), "y")) == 2
+
+    # each position is worked out once, however many times it's looked at
+    seen = unIO(newIORef(0))
+    kept = extend(u => (unIO(modifyIORef(seen, (.+1))), extract(u))[1], w)
+    assert [extract(kept), peek("y", kept), extract(kept)] == [120, 121, 120]
+    assert unIO(readIORef(seen)) == 2
+
+
+# Codensity:
+
+
+def test_codensity() -> None:
+    log = unIO(newIORef([]))
+
+    def note(x: str) -> IO[Unit] = modifyIORef(log, (. + [x]))
+
+    def using(name: str) -> Codensity = Codensity(
+        k => note("open " + name) `seq` k(name) `after` note("close " + name)
+    )
+
+    @do
+    async def both() -> Codensity:
+        a = await using("a")
+        b = await using("b")
+        return pure(a + b)
+
+    assert unIO(lowerCodensity(both())) == "ab"
+    assert unIO(readIORef(log)) == ["open a", "open b", "close b", "close a"]
+    assert runCodensity(Codensity(k => k(1)), x => Just(x + 1)) == Just(2)
+    assert runCodensity(ranToCodensity(codensityToRan(Codensity(k => k(1)))), x => Just(x + 1)) == Just(2)
+
+
+def seq(x: IO, y: IO) -> IO = x.__bind__(_ => y)
+
+
+def after(x: IO, y: IO) -> IO = x.__bind__(a => y.__bind__(_ => pure(a)))
+
+
+def test_codensity_control() -> None:
+    @do
+    async def doubled() -> Codensity:
+        x = await shift(k => Codensity(j => (k(1) `asTypeOf` []) `alt` k(2) `bind` j))
+        return pure(x * 10)
+
+    assert (lowerCodensity(reset(doubled())) `asTypeOf` []) == [10, 20]
+    wrapped = wrapCodensity(m => m `alt` Just("other")).__bind__(_ => Codensity(const(nothing)))
+    assert lowerCodensity(wrapped) == Just("other")
+
+
+data Say(text: str, then: T.Any):
+    def __fmap__(self, func: T.Any -> T.Any) -> Say = Say(self.text, func(self.then))
+
+
+def test_improve() -> None:
+    def say(text: str) -> Codensity = Codensity(k => liftF(Say(text, ())).__bind__(k))
+
+    many = reduce((m, n) => m.__bind__(_ => say(str(n))), range(50), say("start"))
+    texts = iter(s => [s.text, *s.then], fmap(const([]), improve(many)))
+    assert texts == ["start", *map(str, range(50))]
+
+
+# Yoneda and Coyoneda:
+
+
+def test_yoneda() -> None:
+    m = liftYoneda([1, 2])
+    assert lowerYoneda(fmap(str, fmap((.+1), m))) == ["2", "3"]
+    assert runYoneda(m, str) == ["1", "2"]
+    assert m == liftYoneda([1, 2]) and m != liftYoneda([1])
+    assert m.__bind__(x => liftYoneda([x, x])) == liftYoneda([1, 1, 2, 2])
+    assert liftA2((+), m, liftYoneda([10])) == liftYoneda([11, 12])
+    assert alt(m, liftYoneda([3])) == liftYoneda([1, 2, 3]) == alt(liftYoneda([1, 2, 3]), empty)
+    assert list(toList(m)) == [1, 2]
+    assert traverse(x => Just(x + 1), m) == Just(liftYoneda([2, 3]))
+    assert maxF(m, liftYoneda([5])) == liftYoneda([5]) and minF(m, liftYoneda([5])) == m
+    assert extract(liftYoneda(Env(1, 2))) == 2
+    assert index(liftYoneda(v), "x") == 1 and tabulate(liftYoneda(v), ident) == liftYoneda(V2("x", "y"))
+    assert repr(m) == "liftYoneda([1, 2])"
+    assert ranToYoneda(yonedaToRan(m)) == m and gran(fmap(Identity, yonedaToRan(m))) == [1, 2]
+
+
+def test_coyoneda() -> None:
+    m = liftCoyoneda([1, 2])
+    assert lowerCoyoneda(fmap(str, fmap((.+1), m))) == ["2", "3"]
+    assert m == liftCoyoneda([1, 2]) and fmap((.+1), m) == liftCoyoneda([2, 3])
+    assert m.__bind__(x => liftCoyoneda([x, x])) == liftCoyoneda([1, 1, 2, 2])
+    assert liftA2((+), m, liftCoyoneda([10])) == liftCoyoneda([11, 12])
+    assert list(toList(fmap(str, m))) == ["1", "2"]
+    assert traverse(x => Just(x + 1), fmap((.+1), m)) == Just(liftCoyoneda([3, 4]))
+    assert extract(fmap(str, liftCoyoneda(Env(1, 2)))) == "2"
+    assert lowerCoyoneda(hoistCoyoneda(tuple, fmap(str, m))) == ("1", "2")
+    assert index(fmap(str, liftCoyoneda(v)), "x") == "1"
+    assert lanToCoyoneda(coyonedaToLan(fmap(str, m))) == liftCoyoneda(["1", "2"])
+
+
+class Ask:
+    """An instruction with no Functor instance."""
+
+
+def test_free_coyoneda() -> None:
+    @do
+    async def twice():
+        x = await liftF(liftCoyoneda(Ask()))
+        y = await liftF(liftCoyoneda(Ask()))
+        return pure(x + y)
+
+    def answer(m: Coyoneda) -> Maybe = Just(m.func(21))
+
+    assert foldFree(answer, twice()) == Just(42)
+
+
+# Day convolution:
+
+
+def test_day() -> None:
+    d = Day([1, 2], Just(10), (+))
+    assert elim1(intro1([1])) == [1] == elim2(intro2([1]))
+    assert dap(Day([1, 2], [10], (+))) == [11, 12] == dap(swapped(Day([1, 2], [10], (+))))
+    assert dap(day([(.+1)], [1, 2])) == [2, 3]
+    assert dap(fmap(str, Day([1, 2], [10], (+)))) == ["11", "12"]
+    assert dap(trans2(m => [m.x], d)) == [11, 12]
+    assert dap(trans1(xs => Just(xs[0]), d)) == Just(11)
+    triple = Day([1], Day([2], [3], (,)), (,))
+    assert assoc(triple).left.left == [1] and disassoc(assoc(triple)).right.right == [3]
+    assert dap(trans1(dap, assoc(triple))) == [(1, (2, 3))]
+    w = Day(Env(1, 2), Identity(3), (+))
+    assert extract(w) == 5 == extract(extend(extract, w))
+    r = Day(v, V2(10, 20), (+))
+    assert index(r, ("x", "y")) == 21 and index(tabulate(r, "".join), ("x", "y")) == "xy"
+    assert dap(liftA2((,), Day([1], [2], (+)), Day([3], [4], (*)))) == [(3, 12)]
+
+
+def test_curried() -> None:
+    assert lowerCurried(liftCurried([1, 2])) == [1, 2]
+    assert lowerCurried(fmap(str, liftCurried([1, 2]))) == ["1", "2"]
+    assert lowerCurried(rap(liftCurried([(.+1)]), liftCurried([1, 2]))) == [2, 3]
+    assert applied(Day([1, 2], liftCurried([10]), (+))) == [11, 12]
+    assert dap(unapplied([1]).runCurried([(.+1)])) == [2]
+    assert lowerCurried(toCurried(dap, [1, 2])) == [1, 2]
+    assert fromCurried(liftCurried, Day([1], [2], (+))) == [3]
+
+
+# Kan extensions:
+
+
+def test_ran() -> None:
+    # Ran Identity h a is h a
+    m = toRan(fmap$(.runIdentity), [1, 2])
+    assert gran(fmap(Identity, m)) == [1, 2]
+    assert m.runRan(x => Identity(x + 1)) == [2, 3]
+    assert fromRan(xs => toRan(fmap$(.runIdentity), xs), [Identity(1)]) == [1]
+    nested = Ran(f => Ran(g => [g(f(1).runIdentity).runIdentity]))
+    assert composeRan(nested).runRan(x => Compose(Identity(Identity(x)))) == [1]
+    assert decomposeRan(composeRan(nested)).runRan(Identity).runRan(Identity) == [1]
+    # and of a Representable functor, it's a position with a value
+    r = repToRan("y", 5)
+    assert ranToRep(V2, r) == ("y", 5)
+    assert ranToComposedRep(V2, composedRepToRan([("x", 1), ("y", 2)])) == [("x", 1), ("y", 2)]
+
+
+def test_lan() -> None:
+    m = fmap((.runIdentity), glan([1, 2]))
+    assert toLan(fmap$(Identity), m) == [1, 2]
+    assert fromLan(toLan$(fmap$(Identity)), [1]) == [Identity(1)]
+    assert toLan(fmap$(Identity), liftA2((+), m, m)) == [2, 3, 3, 4]
+    composed = composeLan(glan(glan([1])))
+    assert composed.func(Compose(Identity(Identity(1)))) == Identity(Identity(1))
+    assert decomposeLan(composed).value.value == [1]
+
+
+def test_density() -> None:
+    d = liftDensity(Env(1, 2))
+    assert extract(d) == 2 == extract(extend(extract, d))
+    assert extract(fmap((.+1), d)) == 3
+    assert extract(lanToDensity(densityToLan(d))) == 2
+    assert extract(liftA2((+), Density(sum, [1, 2]), Density(max, [4, 5]))) == 11
+
+
+def test_traced_table() -> None:
+    assert runTracedT(tabulate(TracedT(v), ident)).x(5) == (5, "x")

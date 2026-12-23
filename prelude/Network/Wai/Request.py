@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6e477e6e
+# __coconut_hash__ = 0x1edda401
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Network/Wai/Request.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -140,7 +140,7 @@ class RequestSizeException(Exception):  #43 (line in Coconut source)
     """  #47 (line in Coconut source)
 
     def __str__(self) -> str:  #49 (line in Coconut source)
-        return "Request body is larger than {_coconut_format_0} bytes.".format(_coconut_format_0=(self.args[0]))  #49 (line in Coconut source)
+        return f"Request body is larger than {self.args[0]} bytes."  #49 (line in Coconut source)
 
 
 

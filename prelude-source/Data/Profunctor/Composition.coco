@@ -1,0 +1,165 @@
+"""
+Data.Profunctor.Composition (the profunctors package): profunctors one after
+the other, without needing a Category, and what's between them unknown.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.newtype import Wrapper
+from prelude.Control.Arrow import Kleisli
+from prelude.Control.Category import dot
+from prelude.Control.Comonad import Cokleisli
+from prelude.Control.Lens.Iso import iso
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Profunctor import Costar, Star, lmap, rmap, traverseP
+from prelude.Data.Profunctor.Internal import Rmapped, Within
+from prelude.Data.Profunctor.Rep import cotabulate, tabulate, unfirstCorep, unsecondCorep
+from prelude.Data.Profunctor.Sieve import cosieve, sieve
+from prelude.Data.Profunctor.Traversing import wandering
+
+
+data Procompose(outer: T.Any, inner: T.Any) from Within, Rmapped:
+    """
+    data Procompose p q d c = forall x. Procompose (p x c) (q d x)
+    -- inner, and then outer; whatever kind of profunctor both of them are
+    """
+
+    def __within__(self, func: T.Any -> T.Any) -> Procompose = Procompose(func(self.outer), func(self.inner))
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Procompose =
+        Procompose(rmap(g, self.outer), lmap(f, self.inner))
+
+    def __wander__(self, trav: T.Any) -> T.Any = wandering(trav, .__within__(traverseP), self)
+
+    def __unfirst__(self) -> T.Any = unfirstCorep(self)
+
+    def __unsecond__(self) -> T.Any = unsecondCorep(self)
+
+    def __sieve__(self, x: T.Any) -> Compose = Compose(fmap(sieve$(self.outer), sieve(self.inner, x)))
+
+    def __cosieve__(self, xs: Compose) -> T.Any = cosieve(self.outer, fmap(cosieve$(self.inner), xs.getCompose))
+
+    def __tabulateP__(self, func: T.Any -> Compose) -> Procompose =
+        Procompose(tabulate(self.outer, ident), tabulate(self.inner, func ..> .getCompose))
+
+    def __cotabulate__(self, func: Compose -> T.Any) -> Procompose =
+        Procompose(cotabulate(self.outer, Compose ..> func), cotabulate(self.inner, ident))
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Procompose = Procompose(self.outer, nat(self.inner))
+
+    # (for a Category)
+    @staticmethod
+    def __bireturn__(q: T.Any) -> Procompose = Procompose(ident, q)
+
+    def __bibind__(self, func: T.Any -> Procompose) -> Procompose =
+        Procompose(dot(self.outer, inside.outer), inside.inner) where:
+            inside = func(self.inner)
+
+    def __counit__(self) -> T.Any = decomposeRift(self)
+
+
+def procomposed(m: Procompose) -> T.Any =
+    """
+    procomposed :: Category p => Procompose p p a b -> p a b
+    """
+    dot(m.outer, m.inner)
+
+
+#: idl :: Profunctor q => Iso (Procompose (->) q d c) (Procompose (->) r d' c') (q d c) (r d' c')
+idl = iso(m => rmap(m.outer, m.inner), Procompose$(ident))
+
+#: idr :: Profunctor q => Iso (Procompose q (->) d c) (Procompose r (->) d' c') (q d c) (r d' c')
+idr = iso(m => lmap(m.inner, m.outer), Procompose$(?, ident))
+
+#: assoc :: Iso (Procompose p (Procompose q r) a b) (Procompose x (Procompose y z) a b) (Procompose (Procompose p q) r a b) (Procompose (Procompose x y) z a b)
+assoc = iso(
+    m => Procompose(Procompose(m.outer, m.inner.outer), m.inner.inner),
+    m => Procompose(m.outer.outer, Procompose(m.outer.inner, m.inner)),
+)
+
+#: stars :: Functor g => Iso (Procompose (Star f) (Star g) d c) (Procompose (Star f') (Star g') d' c') (Star (Compose g f) d c) (Star (Compose g' f') d' c')
+stars = iso(
+    m => Star(m.inner.runStar ..> fmap$(m.outer.runStar) ..> Compose),
+    p => Procompose(Star(ident), Star(p.runStar ..> .getCompose)),
+)
+
+#: kleislis :: Monad g => Iso (Procompose (Kleisli f) (Kleisli g) d c) (Procompose (Kleisli f') (Kleisli g') d' c') (Kleisli (Compose g f) d c) (Kleisli (Compose g' f') d' c')
+kleislis = iso(
+    m => Kleisli(m.inner.runKleisli ..> fmap$(m.outer.runKleisli) ..> Compose),
+    p => Procompose(Kleisli(ident), Kleisli(p.runKleisli ..> .getCompose)),
+)
+
+#: costars :: Functor f => Iso (Procompose (Costar f) (Costar g) d c) (Procompose (Costar f') (Costar g') d' c') (Costar (Compose f g) d c) (Costar (Compose f' g') d' c')
+costars = iso(
+    m => Costar(.getCompose ..> fmap$(m.inner.runCostar) ..> m.outer.runCostar),
+    p => Procompose(Costar(Compose ..> p.runCostar), Costar(ident)),
+)
+
+#: cokleislis :: Functor f => Iso (Procompose (Cokleisli f) (Cokleisli g) d c) (Procompose (Cokleisli f') (Cokleisli g') d' c') (Cokleisli (Compose f g) d c) (Cokleisli (Compose f' g') d' c')
+cokleislis = iso(
+    m => Cokleisli(.getCompose ..> fmap$(m.inner.runCokleisli) ..> m.outer.runCokleisli),
+    p => Procompose(Cokleisli(Compose ..> p.runCokleisli), Cokleisli(ident)),
+)
+
+
+data Rift(runRift: T.Any -> T.Any) from Rmapped, Wrapper:
+    """
+    newtype Rift p q a b = Rift {runRift :: forall x. p b x -> q a x}
+    -- the right Kan lift: what there is to go before p to get q
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Rift =
+        Rift(p => lmap(f, self.runRift(lmap(g, p))))
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Rift = Rift(lmap$(func))
+
+    def __andThen__(self, other: Rift) -> Rift = Rift(other.runRift ..> self.runRift)
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Rift = Rift(self.runRift ..> nat)
+
+    # (for a Category)
+    def __biextract__(self) -> T.Any = self.runRift(ident)
+
+    def __biextend__(self, func: Rift -> T.Any) -> Rift = Rift(p => func(Rift(q => self.runRift(dot(q, p)))))
+
+
+runRift = .runRift
+
+
+def decomposeRift(m: Procompose) -> T.Any =
+    """
+    decomposeRift :: Procompose p (Rift p q) :-> q
+    """
+    m.inner.runRift(m.outer)
+
+
+def eta(func: T.Any -> T.Any) -> T.Any -> T.Any =
+    """
+    eta :: (Profunctor p, Category p) => (->) :-> p
+    -- a function is lifted into whichever Category it's used with, so this is ident
+    """
+    func
+
+
+#: mu :: Category p => Procompose p p :-> p
+mu = procomposed
+
+
+__all__ = [
+    "Procompose",
+    "procomposed",
+    "idl",
+    "idr",
+    "assoc",
+    "eta",
+    "mu",
+    "stars",
+    "kleislis",
+    "costars",
+    "cokleislis",
+    "Rift",
+    "runRift",
+    "decomposeRift",
+]

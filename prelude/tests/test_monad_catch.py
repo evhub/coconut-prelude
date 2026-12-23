@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x471e89f2
+# __coconut_hash__ = 0xe8c67d04
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_monad_catch.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -204,7 +204,12 @@ def test_catch_in_base_monads() -> None:  #63 (line in Coconut source)
 
 
     assert unIO(C.catch(IO(lambda: 1 // 0), _coconut_lambda_0)) == "zero"  #64 (line in Coconut source)
-    def _coconut_lambda_builder_0():  #65 (line in Coconut source)
+    def _coconut_lambda_builder_0(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #65 (line in Coconut source)
+        if TYPE_CHECKING:  #65 (line in Coconut source)
+            _ = _coconut.typing.cast(_coconut.typing.Any, None)  #65 (line in Coconut source)
+        else:  #65 (line in Coconut source)
+            try: _ = _coconut_lambda_locals_0['_'] if '_' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #65 (line in Coconut source)
+            except _coconut.NameError: pass  #65 (line in Coconut source)
         @_coconut_tco  #65 (line in Coconut source)
         def _coconut_lambda_1(e: KeyError):  #65 (line in Coconut source)
             return _coconut_tail_call_of(pure)("key")  #65 (line in Coconut source)
@@ -213,7 +218,7 @@ def test_catch_in_base_monads() -> None:  #63 (line in Coconut source)
 
 
         return _coconut_lambda_1  #66 (line in Coconut source)
-    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: unIO(C.catch(IO(lambda: 1 // 0), _coconut_lambda_builder_0())))), ZeroDivisionError)  #65 (line in Coconut source)
+    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: unIO(C.catch(IO(lambda: 1 // 0), _coconut_lambda_builder_0(_coconut.locals(), TYPE_CHECKING or (lambda: (lambda: _, ))))))), ZeroDivisionError)  #65 (line in Coconut source)
     assert C.catch(Left(boom), lambda e: Right(str(e))) == Right("boom")  #66 (line in Coconut source)
     @_coconut_tco  #67 (line in Coconut source)
     def _coconut_lambda_2(e: KeyError):  #67 (line in Coconut source)
@@ -295,8 +300,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_catch_in_transformers)  #9
 def test_brackets_in_transformers() -> None:  #108 (line in Coconut source)
     use = lambda log, end: C.bracket(  #109 (line in Coconut source)
         fmap((lambda _: "r"), log("acquire")),  #110 (line in Coconut source)
-        lambda r: log("release {_coconut_format_0}".format(_coconut_format_0=(r))),  #111 (line in Coconut source)
-        lambda r: (seqM)(log("use {_coconut_format_0}".format(_coconut_format_0=(r))), end))  #112 (line in Coconut source)
+        lambda r: log(f"release {r}"),  #111 (line in Coconut source)
+        lambda r: (seqM)(log(f"use {r}"), end))  #112 (line in Coconut source)
     order = ["acquire", "use r", "release r"]  #114 (line in Coconut source)
     assert logged(lambda log: St.runStateT(use(log, (seqM)(put(1), pure("done"))), 0)) == (("done", 1), order)  #115 (line in Coconut source)
     assert logged(lambda log: St.runStateT(use(log, C.throwM(boom)), 0)) == (boom, order)  #116 (line in Coconut source)
@@ -418,11 +423,11 @@ def test_callCC_in_transformers() -> None:  #204 (line in Coconut source)
     by_lift = liftCallCC(callCC, lambda k: (seqM)(put(5), k("out")))  #217 (line in Coconut source)
     assert evalCont(St.runStateT(by_lift, 0)) == ("out", 0)  #218 (line in Coconut source)
 # label and label_ make loops
-    def _coconut_lambda_builder_1(_coconut_lambda_locals_0, _coconut_lambda_refs_0):  #220 (line in Coconut source)
+    def _coconut_lambda_builder_1(_coconut_lambda_locals_1, _coconut_lambda_refs_1):  #220 (line in Coconut source)
         if TYPE_CHECKING:  #220 (line in Coconut source)
             n = _coconut.typing.cast(_coconut.typing.Any, None)  #220 (line in Coconut source)
         else:  #220 (line in Coconut source)
-            try: n = _coconut_lambda_locals_0['n'] if 'n' in _coconut_lambda_locals_0 else _coconut_lambda_refs_0()[0]()  #220 (line in Coconut source)
+            try: n = _coconut_lambda_locals_1['n'] if 'n' in _coconut_lambda_locals_1 else _coconut_lambda_refs_1()[0]()  #220 (line in Coconut source)
             except _coconut.NameError: pass  #220 (line in Coconut source)
         @_coconut_tco  #220 (line in Coconut source)
         @_coconut_match_params('1 _coconut_match_arg_0')  #220 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6e1158c5
+# __coconut_hash__ = 0x7298deff
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_prettyprinter2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -182,9 +182,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_remove_trailing_whitespace
 
 
 def test_decorated() -> None:  #71 (line in Coconut source)
-    assert Stack.renderSimplyDecorated(ident, lambda a: "<{_coconut_format_0}>".format(_coconut_format_0=(a)), lambda a: "</{_coconut_format_0}>".format(_coconut_format_0=(a)), stream) == "hello <b>wor<i>ld</i></b>!"  #72 (line in Coconut source)
+    assert Stack.renderSimplyDecorated(ident, lambda a: f"<{a}>", lambda a: f"</{a}>", stream) == "hello <b>wor<i>ld</i></b>!"  #72 (line in Coconut source)
     tree = Tree.treeForm(stream)  #73 (line in Coconut source)
-    html = lambda tag, inside: "<{_coconut_format_0}>{_coconut_format_1}</{_coconut_format_2}>".format(_coconut_format_0=(tag), _coconut_format_1=(inside), _coconut_format_2=(tag))  #74 (line in Coconut source)
+    html = lambda tag, inside: f"<{tag}>{inside}</{tag}>"  #74 (line in Coconut source)
     assert Tree.renderSimplyDecorated(ident, html, tree) == "hello <b>wor<i>ld</i></b>!"  #75 (line in Coconut source)
     assert Tree.renderSimplyDecorated(ident, html, Tree.unAnnotateST(tree)) == "hello world!"  #76 (line in Coconut source)
     twice = Tree.alterAnnotationsST(lambda a: [a, "u"], tree)  #77 (line in Coconut source)

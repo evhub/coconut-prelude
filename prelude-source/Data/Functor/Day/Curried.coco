@@ -1,0 +1,92 @@
+"""
+Data.Functor.Day.Curried (the kan-extensions package): functions between
+Functors, in the sense of Day convolution.
+"""
+
+import typing as T
+
+from prelude.base.classes import ap, \fmap, pure
+from prelude.base.newtype import Wrapper
+from prelude.Data.Functor.Day import Day
+
+
+data Curried(runCurried: T.Any -> T.Any) from Wrapper:
+    """
+    newtype Curried g h a = Curried {runCurried :: forall r. g (a -> r) -> h r}
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Curried = Curried(gs => self.runCurried(fmap(g => func ..> g, gs)))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Curried = Curried(gs => fmap(g => g(x), gs))
+
+    def __ap__(self, other: Curried) -> Curried = rap(self, other)
+
+
+def runCurried(c: Curried, gs: T.Any) -> T.Any =
+    """
+    runCurried :: Curried g h a -> g (a -> r) -> h r
+    """
+    c.runCurried(gs)
+
+
+def rap(fs: Curried, xs: Curried) -> Curried =
+    """
+    rap :: Functor f => Curried f g (a -> b) -> Curried g h a -> Curried f h b
+    """
+    Curried(gs => xs.runCurried(fs.runCurried(fmap((g => f => f ..> g), gs))))
+
+
+def liftCurried(xs: T.Any) -> Curried =
+    """
+    liftCurried :: Applicative f => f a -> Curried f f a
+    """
+    Curried(gs => ap(gs, xs))
+
+
+def lowerCurried(c: Curried) -> T.Any =
+    """
+    lowerCurried :: Applicative f => Curried f g a -> g a
+    """
+    c.runCurried(pure(ident))
+
+
+def applied(d: Day) -> T.Any =
+    """
+    applied :: Functor f => Day f (Curried f g) a -> g a
+    """
+    d.right.runCurried(fmap(x => y => d.func(x, y), d.left))
+
+
+def unapplied(xs: T.Any) -> Curried =
+    """
+    unapplied :: g a -> Curried f (Day f g) a
+    """
+    Curried(fs => Day(fs, xs, (<|)))
+
+
+def toCurried(nat: Day -> T.Any, xs: T.Any) -> Curried =
+    """
+    toCurried :: (forall x. Day g k x -> h x) -> k a -> Curried g h a
+    """
+    Curried(gs => nat(Day(gs, xs, (<|))))
+
+
+def fromCurried(nat: T.Any -> Curried, d: Day) -> T.Any =
+    """
+    fromCurried :: Functor f => (forall a. k a -> Curried f h a) -> Day f k b -> h b
+    """
+    nat(d.right).runCurried(fmap(x => y => d.func(x, y), d.left))
+
+
+__all__ = [
+    "Curried",
+    "runCurried",
+    "rap",
+    "liftCurried",
+    "lowerCurried",
+    "applied",
+    "unapplied",
+    "toCurried",
+    "fromCurried",
+]

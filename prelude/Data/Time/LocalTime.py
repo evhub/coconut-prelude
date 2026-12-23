@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x11669407
+# __coconut_hash__ = 0xb83900a1
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Time/LocalTime.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ zones, and times in a zone (the time package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -322,7 +322,7 @@ def timeZoneOffsetString_(separator: _coconut.typing.Optional[str], tz: TimeZone
     _coconut_where_h_1, _coconut_where_m_1 = divmod(abs(tz.timeZoneMinutes), 60)  #143 (line in Coconut source)
 
 
-    return "{_coconut_format_0}{_coconut_format_1:02d}{_coconut_format_2}{_coconut_format_3:02d}".format(_coconut_format_0=(_coconut_where_sign_0), _coconut_format_1=(_coconut_where_h_1), _coconut_format_2=(separator or ''), _coconut_format_3=(_coconut_where_m_1))  #141 (line in Coconut source)
+    return f"{_coconut_where_sign_0}{_coconut_where_h_1:02d}{separator or ''}{_coconut_where_m_1:02d}"  #141 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(timeZoneOffsetString_)  #136 (line in Coconut source)
 
@@ -677,7 +677,7 @@ class CalendarDiffTime(_coconut.typing.NamedTuple("CalendarDiffTime", [("ctMonth
 
 
     def __show__(self) -> str:  #347 (line in Coconut source)
-        return "P{_coconut_format_0}MT{_coconut_format_1}S".format(_coconut_format_0=(self.ctMonths), _coconut_format_1=(showFixed(True, self.ctTime.seconds())))  #347 (line in Coconut source)
+        return f"P{self.ctMonths}MT{showFixed(True, self.ctTime.seconds())}S"  #347 (line in Coconut source)
 
 
 

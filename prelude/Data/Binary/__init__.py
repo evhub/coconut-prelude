@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa6662f88
+# __coconut_hash__ = 0x92c38d61
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Binary/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -39,7 +39,7 @@ use another format for a type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1084,7 +1084,7 @@ else:  #215 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #220 (line in Coconut source)
                 if not _is_class(origin, object) or origin in (T.Any, object):  #220 (line in Coconut source)
 
-                    raise TypeError("no {_coconut_format_0} instance for {_coconut_format_1!r} (decoding needs a specific type)".format(_coconut_format_0=(fmt.name), _coconut_format_1=(origin)))  #221 (line in Coconut source)
+                    raise TypeError(f"no {fmt.name} instance for {origin!r} (decoding needs a specific type)")  #221 (line in Coconut source)
                 else:  #220 (line in Coconut source)
                     _coconut_match_check_1 = False  #220 (line in Coconut source)
 
@@ -1589,7 +1589,7 @@ else:  #215 (line in Coconut source)
 def _get_bool(n: int) -> Get[bool]:  #255 (line in Coconut source)
     if n in (0, 1):  #256 (line in Coconut source)
         return _coconut_tail_call_of(Get.__pure__)(n == 1)  #256 (line in Coconut source)
-    return _coconut_tail_call_of(Get.__fail__)("Could not map value {_coconut_format_0} to Bool".format(_coconut_format_0=(n)))  #256 (line in Coconut source)
+    return _coconut_tail_call_of(Get.__fail__)(f"Could not map value {n} to Bool")  #256 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_get_bool)  #255 (line in Coconut source)

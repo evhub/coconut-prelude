@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6f08c06
+# __coconut_hash__ = 0x1a741fa4
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Csv/Incremental.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ together with (<>), and then encode and encodeByName give the bytes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -608,11 +608,11 @@ def _record_pattern(opts: DecodeOptions) -> str:  #87 (line in Coconut source)
     at the end of what there is so far might be the first half of one.)
     """  #91 (line in Coconut source)
     _coconut_where_delim_0 = _re.escape(opts.decDelimiter)  #93 (line in Coconut source)
-    _coconut_where_unquoted_0 = "(?:(?!{_coconut_format_0})[^\r\n])*".format(_coconut_format_0=(_coconut_where_delim_0))  #94 (line in Coconut source)
-    _coconut_where_field_0 = '(?:"[^"]*(?:""[^"]*)*"(?!"){_coconut_format_0}|(?!"){_coconut_format_1})'.format(_coconut_format_0=(_coconut_where_unquoted_0), _coconut_format_1=(_coconut_where_unquoted_0))  #95 (line in Coconut source)
+    _coconut_where_unquoted_0 = f"(?:(?!{_coconut_where_delim_0})[^\r\n])*"  #94 (line in Coconut source)
+    _coconut_where_field_0 = f'(?:"[^"]*(?:""[^"]*)*"(?!"){_coconut_where_unquoted_0}|(?!"){_coconut_where_unquoted_0})'  #95 (line in Coconut source)
 
 
-    return "{_coconut_format_0}(?:{_coconut_format_1}{_coconut_format_2})*(?:\r\n|\n|\r(?!\n|\\Z))".format(_coconut_format_0=(_coconut_where_field_0), _coconut_format_1=(_coconut_where_delim_0), _coconut_format_2=(_coconut_where_field_0))  #92 (line in Coconut source)
+    return f"{_coconut_where_field_0}(?:{_coconut_where_delim_0}{_coconut_where_field_0})*(?:\r\n|\n|\r(?!\n|\\Z))"  #92 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_record_pattern)  #87 (line in Coconut source)
 
@@ -658,7 +658,7 @@ def decodeHeaderWith(opts: DecodeOptions) -> HeaderParser[bytes]:  #119 (line in
     """
     decodeHeaderWith :: DecodeOptions -> HeaderParser ByteString
     """  #122 (line in Coconut source)
-    return PartialH(_coconut_partial(_feed_header, opts, _matcher("[\r\n]*(?![\r\n]|\\Z){_coconut_format_0}".format(_coconut_format_0=(_record_pattern(opts)))), b""))  #123 (line in Coconut source)
+    return PartialH(_coconut_partial(_feed_header, opts, _matcher(f"[\r\n]*(?![\r\n]|\\Z){_record_pattern(opts)}"), b""))  #123 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(decodeHeaderWith)  #119 (line in Coconut source)
@@ -915,7 +915,7 @@ else:  #163 (line in Coconut source)
 
 
 def _start(convert: _coconut.typing.Callable[[T.Any], Either], opts: DecodeOptions) -> (_coconut.typing.Callable[[_coconut.typing.Union[str, bytes]], Parser[T.Any]]):  #171 (line in Coconut source)
-    return _coconut_partial(_feed, convert, opts, _matcher("(?:{_coconut_format_0})*".format(_coconut_format_0=(_record_pattern(opts)))), b"")  #172 (line in Coconut source)
+    return _coconut_partial(_feed, convert, opts, _matcher(f"(?:{_record_pattern(opts)})*"), b"")  #172 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_start)  #171 (line in Coconut source)
@@ -1102,7 +1102,7 @@ class _Records(Rope):  #220 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #235 (line in Coconut source)
-        return "<{_coconut_format_0} {_coconut_format_1!r}>".format(_coconut_format_0=(type(self).__name__), _coconut_format_1=(self.rows()))  #235 (line in Coconut source)
+        return f"<{type(self).__name__} {self.rows()!r}>"  #235 (line in Coconut source)
 
 
 

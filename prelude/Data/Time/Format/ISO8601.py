@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7dc79c
+# __coconut_hash__ = 0xf5689d12
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/ISO8601.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ iso8601ParseM take it first.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -227,7 +227,7 @@ def formatShow(fmt: Format[_coconut_typevar_A_1], x: _coconut_typevar_A_1) -> st
             if _coconut_match_temp_1 is not None:  #81 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #81 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #81 (line in Coconut source)
-            raise ValueError("formatShow: bad value {_coconut_format_0!r}".format(_coconut_format_0=(x)))  #82 (line in Coconut source)
+            raise ValueError(f"formatShow: bad value {x!r}")  #82 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is False:  #78 (line in Coconut source)
@@ -272,9 +272,9 @@ def formatParseM(fmt: Format[T.Any], s: str) -> T.Any:  #85 (line in Coconut sou
         if _coconut_case_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_1, _coconut.str_like_types)):  #94 (line in Coconut source)
             _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case []:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #94 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #94 (line in Coconut source)
-            return _coconut_tail_call_of(fail)("no parse of {_coconut_format_0!r}".format(_coconut_format_0=(s)))  #95 (line in Coconut source)
+            return _coconut_tail_call_of(fail)(f"no parse of {s!r}")  #95 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #96 (line in Coconut source)
-        return _coconut_tail_call_of(fail)("multiple parses of {_coconut_format_0!r}".format(_coconut_format_0=(s)))  #97 (line in Coconut source)
+        return _coconut_tail_call_of(fail)(f"multiple parses of {s!r}")  #97 (line in Coconut source)
 
 
 # Building formats:
@@ -541,7 +541,7 @@ def _number(signs: str, digits: _coconut.typing.Optional[int], fraction: bool=Fa
     @_coconut_tco  #158 (line in Coconut source)
     def _coconut_where_show_0(x: T.Any) -> Maybe[str]:  #159 (line in Coconut source)
         whole, pico = divmod(_to_pico(abs(x)), _PICO)  #160 (line in Coconut source)
-        decimals = ".{_coconut_format_0:012d}".format(_coconut_format_0=(pico)).rstrip("0") if pico else ""  #161 (line in Coconut source)
+        decimals = f".{pico:012d}".rstrip("0") if pico else ""  #161 (line in Coconut source)
         sign = "-" if x < 0 else "+" if "+" in signs else ""  #162 (line in Coconut source)
         if x < 0 and "-" not in signs:  #163 (line in Coconut source)
             return nothing  #163 (line in Coconut source)
@@ -565,7 +565,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_number)  #153 (line in Coconut
 @_coconut_tco  #172 (line in Coconut source)
 def _to_number(whole: str, decimals: str) -> _coconut.typing.Union[int, _Fraction]:  #172 (line in Coconut source)
     if decimals:  #173 (line in Coconut source)
-        return _coconut_tail_call_of(_whole)(_Fraction("{_coconut_format_0}.{_coconut_format_1}".format(_coconut_format_0=(whole), _coconut_format_1=(decimals))))  #173 (line in Coconut source)
+        return _coconut_tail_call_of(_whole)(_Fraction(f"{whole}.{decimals}"))  #173 (line in Coconut source)
     return int(whole)  #173 (line in Coconut source)
 
 
@@ -1312,7 +1312,7 @@ else:  #579 (line in Coconut source)
             if _coconut_match_check_3:  #587 (line in Coconut source)
                 tp = _coconut_match_set_name_tp  #587 (line in Coconut source)
 
-                raise TypeError("iso8601Format: no ISO 8601 format for {_coconut_format_0!r}".format(_coconut_format_0=(tp)))  #588 (line in Coconut source)
+                raise TypeError(f"iso8601Format: no ISO 8601 format for {tp!r}")  #588 (line in Coconut source)
 
 
 

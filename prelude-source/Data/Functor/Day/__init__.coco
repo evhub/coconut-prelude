@@ -1,0 +1,147 @@
+"""
+Data.Functor.Day (the kan-extensions package): Day convolution, two Functors
+side by side with a function to combine what's in them later.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2, pure
+from prelude.Control.Comonad import duplicate, extract, liftW2
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Rep import askRep, index
+
+
+data Day(left: T.Any, right: T.Any, func: (T.Any, T.Any) -> T.Any):
+    """
+    data Day f g a = forall b c. Day (f b) (g c) (b -> c -> a)
+    -- an Applicative, a Comonad, or Representable if both functors are
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Day = Day(self.left, self.right, (x, y) => func(self.func(x, y)))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Day = Day(pure(()), pure(()), (y, z) => x)
+
+    def __ap__(self, other: Day) -> Day = self._paired(other, liftA2)
+
+    def __capply__(self, other: Day) -> Day = self._paired(other, liftW2)
+
+    def _paired(self, other: Day, pair_up: T.Any) -> Day =
+        Day(
+            pair_up((,), self.left, other.left),
+            pair_up((,), self.right, other.right),
+            (def ((a, c), (b, d)) => self.func(a, b)(other.func(c, d))),
+        )
+
+    def __extract__(self) -> T.Any = self.func(extract(self.left), extract(self.right))
+
+    def __duplicate__(self) -> Day =
+        Day(duplicate(self.left), duplicate(self.right), (x, y) => Day(x, y, self.func))
+
+    def __extend__(self, func: Day -> T.Any) -> Day = fmap(func, self.__duplicate__())
+
+    def __lower__(self) -> T.Any = fmap(self.func$(extract(self.left)), self.right)
+
+    def __indexRep__(self, position: (T.Any; T.Any)) -> T.Any =
+        self.func(index(self.left, position[0]), index(self.right, position[1]))
+
+    def __tabulate__(self, func: T.Any -> T.Any) -> Day =
+        Day(askRep(self.left), askRep(self.right), (x, y) => func((x, y)))
+
+    def __repr__(self) -> str = f"Day({self.left!r}, {self.right!r}, ...)"
+
+
+def day(fs: T.Any, xs: T.Any) -> Day =
+    """
+    day :: f (a -> b) -> g a -> Day f g b
+    """
+    Day(fs, xs, (<|))
+
+
+def dap(d: Day) -> T.Any =
+    """
+    dap :: Applicative f => Day f f a -> f a
+    -- combines them, if they're the same Applicative
+    """
+    liftA2(d.func, d.left, d.right)
+
+
+def assoc(d: Day) -> Day =
+    """
+    assoc :: Day f (Day g h) a -> Day (Day f g) h a
+    """
+    Day(Day(d.left, inner.left, (,)), inner.right, (def ((x, y), z) => d.func(x, inner.func(y, z)))) where:
+        inner = d.right
+
+
+def disassoc(d: Day) -> Day =
+    """
+    disassoc :: Day (Day f g) h a -> Day f (Day g h) a
+    """
+    Day(inner.left, Day(inner.right, d.right, (,)), (def (x, (y, z)) => d.func(inner.func(x, y), z))) where:
+        inner = d.left
+
+
+def swapped(d: Day) -> Day =
+    """
+    swapped :: Day f g a -> Day g f a
+    """
+    Day(d.right, d.left, flip(d.func))
+
+
+def intro1(xs: T.Any) -> Day =
+    """
+    intro1 :: f a -> Day Identity f a
+    """
+    Day(Identity(()), xs, (_, x) => x)
+
+
+def intro2(xs: T.Any) -> Day =
+    """
+    intro2 :: f a -> Day f Identity a
+    """
+    Day(xs, Identity(()), (x, _) => x)
+
+
+def elim1(d: Day) -> T.Any =
+    """
+    elim1 :: Functor f => Day Identity f a -> f a
+    """
+    fmap(y => d.func(d.left.runIdentity, y), d.right)
+
+
+def elim2(d: Day) -> T.Any =
+    """
+    elim2 :: Functor f => Day f Identity a -> f a
+    """
+    fmap(x => d.func(x, d.right.runIdentity), d.left)
+
+
+def trans1(nat: T.Any -> T.Any, d: Day) -> Day =
+    """
+    trans1 :: (forall x. f x -> g x) -> Day f h a -> Day g h a
+    """
+    Day(nat(d.left), d.right, d.func)
+
+
+def trans2(nat: T.Any -> T.Any, d: Day) -> Day =
+    """
+    trans2 :: (forall x. g x -> h x) -> Day f g a -> Day f h a
+    """
+    Day(d.left, nat(d.right), d.func)
+
+
+__all__ = [
+    "Day",
+    "day",
+    "dap",
+    "assoc",
+    "disassoc",
+    "swapped",
+    "intro1",
+    "intro2",
+    "elim1",
+    "elim2",
+    "trans1",
+    "trans2",
+]

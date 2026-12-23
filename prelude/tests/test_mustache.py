@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1e31a7a4
+# __coconut_hash__ = 0x9f291ac2
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_mustache.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -295,7 +295,7 @@ def test_lambdas() -> None:  #153 (line in Coconut source)
         found = await search(["name",])  #166 (line in Coconut source)
         _, text = await catchSubstitute(substituteAST(body))  #167 (line in Coconut source)
         number = await toString(Number(3))  #168 (line in Coconut source)
-        return pure(" ({_coconut_format_0}, {_coconut_format_1}, {_coconut_format_2})".format(_coconut_format_0=(found == Just(String('Ada'))), _coconut_format_1=(text), _coconut_format_2=(number)))  #169 (line in Coconut source)
+        return pure(f" ({(found == Just(String('Ada')))}, {text}, {number})")  #169 (line in Coconut source)
 
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(twice, None, {"STree": lambda: STree, "SubM": lambda: SubM, "str": lambda: str})  #163 (line in Coconut source)

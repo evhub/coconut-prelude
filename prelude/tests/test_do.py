@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3ccf3923
+# __coconut_hash__ = 0x2506e320
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_do.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -287,7 +287,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_do_replays)  #99 (line in 
 async def fresh_name(prefix: str) -> State[int, str]:  #106 (line in Coconut source)
     n = await get  #107 (line in Coconut source)
     await put(n + 1)  #108 (line in Coconut source)
-    return State.__pure__("{_coconut_format_0}{_coconut_format_1}".format(_coconut_format_0=(prefix), _coconut_format_1=(n)))  #109 (line in Coconut source)
+    return State.__pure__(f"{prefix}{n}")  #109 (line in Coconut source)
 
 
 
@@ -315,7 +315,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(greeting)  #117 (line in Coconu
 
 @do  #123 (line in Coconut source)
 async def logged(x: int) -> Writer[T.List[str], int]:  #124 (line in Coconut source)
-    await tell(["got {_coconut_format_0}".format(_coconut_format_0=(x)),])  #125 (line in Coconut source)
+    await tell([f"got {x}",])  #125 (line in Coconut source)
     await tell(["done",])  #126 (line in Coconut source)
     return pure(x + 1)  #127 (line in Coconut source)
 
@@ -458,9 +458,9 @@ class Box(_coconut_data_fields_Box[_coconut_typevar_A_0], Monadic[_coconut_typev
     __slots__ = ()  #207 (line in Coconut source)
     _coconut_is_data = True  #207 (line in Coconut source)
     __match_args__ = ('value',)  #207 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #207 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #207 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #207 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #207 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #207 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #207 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #207 (line in Coconut source)
     def __eq__(self, other):  #207 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #207 (line in Coconut source)

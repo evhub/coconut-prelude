@@ -1,0 +1,26 @@
+"""
+Data.Profunctor.Adjunction (the profunctors package): the free and cofree
+ways to give a Profunctor a class, such as Pastro and Tambara.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+
+
+def unit(cls: type, p: T.Any) -> T.Any =
+    """
+    unit :: (ProfunctorAdjunction f u, Profunctor p) => p :-> u (f p)
+    -- takes the type f first: unit(Pastro, p) is a Tambara of a Pastro
+    """
+    method(cls, "__unit__")(p) if cls `defines` "__unit__" else noInstance("ProfunctorAdjunction", cls)
+
+
+def counit(t: T.Any) -> T.Any =
+    """
+    counit :: (ProfunctorAdjunction f u, Profunctor p) => f (u p) :-> p
+    """
+    method(t, "__counit__")() if t `defines` "__counit__" else noInstance("ProfunctorAdjunction", t)
+
+
+__all__ = ["unit", "counit"]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x521055d7
+# __coconut_hash__ = 0x2792723a
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Text/Megaparsec/Error/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ gives the message that's meant for people (errorBundlePretty):
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -963,7 +963,7 @@ def _show_fancy(err: ErrorFancy) -> str:  #165 (line in Coconut source)
             reference = _coconut_match_set_name_reference  #169 (line in Coconut source)
             actual = _coconut_match_set_name_actual  #169 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #169 (line in Coconut source)
-            return "incorrect indentation (got {_coconut_format_0}, should be {_coconut_format_1} {_coconut_format_2})".format(_coconut_format_0=(actual), _coconut_format_1=(_order_words[type(ordering)]), _coconut_format_2=(reference))  #170 (line in Coconut source)
+            return f"incorrect indentation (got {actual}, should be {_order_words[type(ordering)]} {reference})"  #170 (line in Coconut source)
     if _coconut_case_match_check_2 is False:  #171 (line in Coconut source)
         if TYPE_CHECKING:  #171 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #171 (line in Coconut source)
@@ -1029,7 +1029,7 @@ def _fancy_key(err: ErrorFancy) -> T.Any:  #178 (line in Coconut source)
             reference = _coconut_match_set_name_reference  #182 (line in Coconut source)
             actual = _coconut_match_set_name_actual  #182 (line in Coconut source)
         if _coconut_case_match_check_3 is True:  #182 (line in Coconut source)
-            return (1, "{_coconut_format_0:9} {_coconut_format_1:9}".format(_coconut_format_0=(reference), _coconut_format_1=(actual)))  #183 (line in Coconut source)
+            return (1, f"{reference:9} {actual:9}")  #183 (line in Coconut source)
     if _coconut_case_match_check_3 is False:  #184 (line in Coconut source)
         if TYPE_CHECKING:  #184 (line in Coconut source)
             _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #184 (line in Coconut source)
@@ -1070,7 +1070,7 @@ def _show_items(prefix: str, items: _coconut.typing.Iterable[ErrorItem]) -> str:
     _coconut_where_shown_0 = sorted({showErrorItem(item) for item in items})  #196 (line in Coconut source)
 
 
-    return "{_coconut_format_0} {_coconut_format_1}\n".format(_coconut_format_0=(prefix), _coconut_format_1=(_or_list(_coconut_where_shown_0))) if _coconut_where_shown_0 else ""  #195 (line in Coconut source)
+    return f"{prefix} {_or_list(_coconut_where_shown_0)}\n" if _coconut_where_shown_0 else ""  #195 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_show_items)  #194 (line in Coconut source)
 
@@ -1137,7 +1137,7 @@ def parseErrorPretty(err: ParseError) -> str:  #216 (line in Coconut source)
     parseErrorPretty :: (VisualStream s, ShowErrorComponent e) => ParseError s e -> String
     -- the error with its offset (which is all that's known without the input)
     """  #220 (line in Coconut source)
-    return "offset={_coconut_format_0}:\n{_coconut_format_1}".format(_coconut_format_0=(err.offset), _coconut_format_1=(parseErrorTextPretty(err)))  #221 (line in Coconut source)
+    return f"offset={err.offset}:\n{parseErrorTextPretty(err)}"  #221 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseErrorPretty)  #216 (line in Coconut source)
@@ -1286,7 +1286,7 @@ else:  #245 (line in Coconut source)
                 _coconut_where_width_0 = max(1, min(length, stringLength(line) - _coconut_where_before_0 + 1))  #253 (line in Coconut source)
 
 
-                return "{_coconut_format_0}|\n{_coconut_format_1} | {_coconut_format_2}\n{_coconut_format_3}| {_coconut_format_4}{_coconut_format_5}\n".format(_coconut_format_0=(_coconut_where_margin_0), _coconut_format_1=(_coconut_where_number_0), _coconut_format_2=(line), _coconut_format_3=(_coconut_where_margin_0), _coconut_format_4=(' ' * _coconut_where_before_0), _coconut_format_5=('^' * _coconut_where_width_0))  #249 (line in Coconut source)
+                return f"{_coconut_where_margin_0}|\n{_coconut_where_number_0} | {line}\n{_coconut_where_margin_0}| {' ' * _coconut_where_before_0}{'^' * _coconut_where_width_0}\n"  #249 (line in Coconut source)
 
 
         if _coconut_match_check_3 is False:  #245 (line in Coconut source)
@@ -1302,7 +1302,7 @@ def errorBundlePretty(bundle: ParseErrorBundle) -> str:  #256 (line in Coconut s
     """  #260 (line in Coconut source)
     return errorBundlePrettyWith(  #261 (line in Coconut source)
         lambda line, pos, err: (  #262 (line in Coconut source)
-            "\n{_coconut_format_0}:\n{_coconut_format_1}{_coconut_format_2}".format(_coconut_format_0=(sourcePosPretty(pos)), _coconut_format_1=(_show_line(line, pos, _error_length(err))), _coconut_format_2=(parseErrorTextPretty(err)))),  #263 (line in Coconut source)
+            f"\n{sourcePosPretty(pos)}:\n{_show_line(line, pos, _error_length(err))}{parseErrorTextPretty(err)}"),  #263 (line in Coconut source)
         bundle  #265 (line in Coconut source)
         )[1:]  #266 (line in Coconut source)
 
@@ -1319,7 +1319,7 @@ def errorBundlePrettyForGhcPreProcessors(bundle: ParseErrorBundle) -> str:  #269
     return _coconut_tail_call_of(errorBundlePrettyWith)(  #274 (line in Coconut source)
         lambda _, pos, err:  #275 (line in Coconut source)
             ((lambda lines: lines[0] if len(lines) == 1 else  #277 (line in Coconut source)
-            (lambda message: "{_coconut_format_0}:{_coconut_format_1}".format(_coconut_format_0=(sourcePosPretty(pos)), _coconut_format_1=(message)))(  #278 (line in Coconut source)
+            (lambda message: f"{sourcePosPretty(pos)}:{message}")(  #278 (line in Coconut source)
             "\n".join((" " + line for line in lines))))(  #277 (line in Coconut source)
             parseErrorTextPretty(err).splitlines())),  #276 (line in Coconut source)
         bundle)  #280 (line in Coconut source)

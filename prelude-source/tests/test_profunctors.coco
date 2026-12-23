@@ -1,0 +1,387 @@
+"""Tests for the modules of Data.Profunctor."""
+
+import typing as T
+
+from prelude.base.classes import alt, asTypeOf, \fmap, mappend, pure
+from prelude.base.types import Either, Just, Left, Right, either, nothing
+from prelude.Control.Arrow import Kleisli
+from prelude.Control.Category import andThen
+from prelude.Control.Comonad import Cokleisli
+from prelude.Control.Lens import both, over, review, view
+from prelude.Data.Bifunctor.Product import Pair
+from prelude.Data.Bifunctor.Sum import L2
+from prelude.Data.Bifunctor.Tannen import Tannen
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Profunctor import (
+    Costar,
+    Forget,
+    Star,
+    closed,
+    dimap,
+    first_,
+    left_,
+    map_,
+    right_,
+    rmap,
+    roam,
+    second_,
+    traverseP,
+    unfirst,
+    unleft,
+    unright,
+    unsecond,
+    wander,
+)
+from prelude.Data.Profunctor.Adjunction import counit, unit
+from prelude.Data.Profunctor.Cayley import Cayley, mapCayley
+from prelude.Data.Profunctor.Choice import (
+    CopastroSum,
+    CotambaraSum,
+    PastroSum,
+    TambaraSum,
+    cotambaraSum,
+    tambaraSum,
+    uncotambaraSum,
+    untambaraSum,
+)
+from prelude.Data.Profunctor.Closed import Closure, Environment, close, unclose
+from prelude.Data.Profunctor.Composition import (
+    Procompose,
+    Rift,
+    assoc,
+    cokleislis,
+    costars,
+    decomposeRift,
+    eta,
+    idl,
+    idr,
+    kleislis,
+    mu,
+    procomposed,
+    stars,
+)
+from prelude.Data.Profunctor.Mapping import CofreeMapping, FreeMapping, wanderMapping
+from prelude.Data.Profunctor.Monad import produplicate, proextract, projoin, promap, proreturn
+from prelude.Data.Profunctor.Ran import Ran, curryRan, decomposeRan, precomposeRan, uncurryRan
+from prelude.Data.Profunctor.Rep import (
+    Coprep,
+    Prep,
+    closedCorep,
+    coprepAdj,
+    coprepCounit,
+    coprepUnit,
+    cotabulate,
+    cotabulated,
+    firstRep,
+    prepAdj,
+    prepCounit,
+    prepUnit,
+    secondRep,
+    tabulate,
+    tabulated,
+    uncoprepAdj,
+    unfirstCorep,
+    unprepAdj,
+    unsecondCorep,
+)
+from prelude.Data.Profunctor.Sieve import cosieve, sieve
+from prelude.Data.Profunctor.Strong import (
+    Copastro,
+    Cotambara,
+    Pastro,
+    Tambara,
+    cotambara,
+    pastro,
+    tambara,
+    uncotambara,
+    unpastro,
+    untambara,
+)
+from prelude.Data.Profunctor.Traversing import (
+    CofreeTraversing,
+    FreeTraversing,
+    firstTraversing,
+    leftTraversing,
+    lmapWandering,
+    rightTraversing,
+    rmapWandering,
+    secondTraversing,
+)
+from prelude.Data.Profunctor.Yoneda import (
+    Coyoneda,
+    Yoneda,
+    duplicateYoneda,
+    extractYoneda,
+    joinCoyoneda,
+    returnCoyoneda,
+)
+from prelude.Data.Tagged import Tagged
+from .helpers import raised
+
+up = (.+1)
+
+# the same function, as many kinds of profunctor, each with how to run it
+WRAPPED = [
+    (up, ident),
+    (Star(x => [x + 1]), p => p.runStar ..> asTypeOf$(?, []) ..> .[0]),
+    (Kleisli(def (x: T.Any) => Just(x + 1)), p => p.runKleisli ..> asTypeOf$(?, nothing) ..> .x),
+    (Tannen([up]), p => p.runTannen[0]),
+    (Pair(up, up), .right),
+    (L2(up), .x),
+    (Procompose(ident, up), procomposed),
+    (
+        Procompose(Star(x => [x]), Star(x => [x + 1])),
+        p => x => (sieve(p, x) `asTypeOf` Compose([[]])).getCompose[0][0],
+    ),
+    (proreturn(Yoneda, up), extractYoneda),
+    (returnCoyoneda(up), proextract),
+]
+
+
+def test_strong_and_choice() -> None:
+    assert [run(dimap(int, str, p))("1") for p, run in WRAPPED] == ["2"] * len(WRAPPED)
+    assert [run(rmap(str, p))(1) for p, run in WRAPPED[1:]] == ["2"] * (len(WRAPPED) - 1)
+    assert [run(first_(p))((1, "a")) for p, run in WRAPPED] == [(2, "a")] * len(WRAPPED)
+    assert [run(second_(p))(("a", 1)) for p, run in WRAPPED] == [("a", 2)] * len(WRAPPED)
+    assert [run(left_(p))(Left(1)) for p, run in WRAPPED] == [Left(2)] * len(WRAPPED)
+    assert [run(left_(p))(Right(1)) for p, run in WRAPPED] == [Right(1)] * len(WRAPPED)
+    assert [run(right_(p))(Right(1)) for p, run in WRAPPED] == [Right(2)] * len(WRAPPED)
+    assert [run(traverseP(p))([1, 2]) for p, run in WRAPPED] == [[2, 3]] * len(WRAPPED)
+    assert [run(wander(both, p))((1, 2)) for p, run in WRAPPED] == [(2, 3)] * len(WRAPPED)
+
+
+def test_closed_and_mapping() -> None:
+    # (a Star is only a Mapping if its functor is Distributive)
+    plain = [WRAPPED[0], *WRAPPED[3:7], *WRAPPED[8:]]
+    assert [run(closed(p))((.*2))(5) for p, run in plain] == [11] * len(plain)
+    assert [run(map_(p))([1, 2]) for p, run in plain] == [[2, 3]] * len(plain)
+    assert [run(roam((func => s => over(both, func, s)), p))((1, 2)) for p, run in plain] == [(2, 3)] * len(plain)
+    assert map_(Star(x => Identity(x + 1))).runStar([1, 2]) == Identity([2, 3])
+
+
+def fac(pair: (int; () -> T.Any)) -> (int; T.Any) = (go(pair[0]), go) where:
+    go = (k => k * pair[1]()(k - 1) if k else 1)
+
+
+def halve(e: Either[int, int]) -> Either[int, int] = (Right(e.x // 2) if e.x % 2 == 0 else Left(e.x))
+
+
+def test_costrong_and_cochoice() -> None:
+    assert unfirst(def ((n, rec)) => (() => rec()(n), k => k * rec()(k - 1) if k else 1))(5)() == 120
+    assert unsecond(def ((rec, n)) => (k => k * rec()(k - 1) if k else 1, () => rec()(n)))(5)() == 120
+    # goes around while it's even
+    assert [unleft(halve)(n) for n in (3, 12, 80)] == [3, 3, 5]
+    assert unright(halve ..> either$(Right, Left))(80) == 5
+    assert unleft(Tannen([halve])).runTannen[0](80) == 5
+    assert unleft(Costar(.runIdentity ..> halve)).runCostar(Identity(80)) == 5
+    assert unright(Star(halve ..> either$(Right, Left) ..> Identity)).runStar(80) == Identity(5)
+    assert unleft(Forget(str)).runForget(5) == str(Left(5))
+    # (a loop of a thousand times doesn't overflow the stack)
+    assert unleft(e => Right(e.x - 1) if e.x else Left("done"))(10000) == "done"
+    assert raised(() => unfirst(Star(Just))) `isinstance` TypeError
+    assert raised(() => unleft(Kleisli(Just))) `isinstance` TypeError
+
+
+def test_star_instances() -> None:
+    halves = Star(x => Just(x // 2) if x % 2 == 0 else nothing)
+    assert (halves `andThen` halves).runStar(8) == Just(2)
+    assert (halves `andThen` str).runStar(8) == Just("4")
+    assert (halves `alt` Star(Just)).runStar(3) == Just(3)
+    assert halves.__bind__(x => pure(x + 1)).runStar(8) == Just(5)
+    assert Costar(sum).__bind__(x => Costar(xs => (x, len(xs)))).runCostar([1, 2]) == (3, 2)
+    assert mappend(Forget(x => [x]), Forget(x => [x, x])).runForget(1) == [1, 1, 1]
+
+
+def test_transformers() -> None:
+    doubled = p => dimap(ident, (.*2), p)
+    wraps = [
+        (Yoneda, extractYoneda),
+        (Coyoneda, proextract),
+        (Pastro, p => pastro(ident, p)),
+        (PastroSum, p => dimap(p.before, p.after, left_(p.inner))),
+        (Environment, p => dimap(p.before, p.after, closed(p.inner))),
+        (FreeMapping, p => dimap(p.before, p.after, map_(p.inner))),
+        (FreeTraversing, p => dimap(p.before, p.after, traverseP(p.inner))),
+        (Copastro, p => p.runCopastro(ident)),
+        (CopastroSum, p => p.runCopastroSum(ident)),
+        (Tannen, p => (p.runTannen `asTypeOf` [])[0]),
+        (Procompose, procomposed),
+    ]
+    # the monad laws, and that it's a functor
+    assert [lower(proreturn(cls, up))(1) for cls, lower in wraps] == [2] * len(wraps)
+    assert [lower(promap(doubled, proreturn(cls, up)))(1) for cls, lower in wraps] == [4] * len(wraps)
+    assert [lower(projoin(proreturn(cls, proreturn(cls, up))))(1) for cls, lower in wraps] == [2] * len(wraps)
+    assert [lower(dimap(int, str, proreturn(cls, up)))("1") for cls, lower in wraps] == ["2"] * len(wraps)
+
+    held = [
+        Tambara(first_(up)),
+        TambaraSum(left_(up)),
+        Closure(closed(up)),
+        CofreeMapping(map_(up)),
+        CofreeTraversing(traverseP(up)),
+        Cotambara(ident, up),
+        CotambaraSum(ident, up),
+        Pair("anything", up),
+        proreturn(Yoneda, up),
+        returnCoyoneda(up),
+        Rift(p => up `andThen` p),
+        Ran(p => p `andThen` up),
+    ]
+    assert [proextract(p)(1) for p in held] == [2] * len(held)
+    assert (
+        [
+            proextract(promap(doubled, p))(1)
+            for p in held
+            if not p `isinstance` (Tambara, TambaraSum, Closure, CofreeMapping, CofreeTraversing)
+        ]
+        == [4] * (len(held) - 5)
+    )
+    assert [proextract(proextract(produplicate(p)))(1) for p in held] == [2] * len(held)
+    assert [proextract(dimap(int, str, p))("1") for p in held if not p `isinstance` Pair] == ["2"] * (len(held) - 1)
+
+
+def test_free_and_cofree() -> None:
+    assert proextract(first_(Tambara(first_(up))))((1, "a")) == (2, "a")
+    assert proextract(left_(Tambara(first_(up))))(Left(1)) == Left(2)
+    assert proextract(left_(TambaraSum(left_(up))))(Left(1)) == Left(2)
+    assert proextract(left_(TambaraSum(left_(up))))(Right(1)) == Right(1)
+    assert proextract(closed(Closure(closed(up))))((.*2))(5) == 11
+    assert proextract(first_(Closure(closed(up))))((1, "a")) == (2, "a")
+    assert proextract(map_(CofreeMapping(map_(up))))([1, 2]) == [2, 3]
+    assert proextract(first_(CofreeTraversing(traverseP(up))))((1, "a")) == (2, "a")
+    assert proextract(wander(both, CofreeTraversing(traverseP(up))))((1, 2)) == (2, 3)
+    assert pastro(ident, first_(proreturn(Pastro, up)))((1, "a")) == (2, "a")
+    assert pastro(ident, second_(proreturn(Pastro, up)))(("a", 1)) == ("a", 2)
+    lowered = p => dimap(p.before, p.after, left_(p.inner))
+    assert [lowered(left_(proreturn(PastroSum, up)))(e) for e in (Left(1), Right("a"))] == [Left(2), Right("a")]
+    env = closed(proreturn(Environment, up))
+    assert dimap(env.before, env.after, closed(env.inner))((.*2))(5) == 11
+    free = closed(proreturn(FreeMapping, up))
+    assert dimap(free.before, free.after, map_(free.inner))((.*2))(5) == 11
+    trav = wander(both, proreturn(FreeTraversing, up))
+    assert dimap(trav.before, trav.after, traverseP(trav.inner))((1, 2)) == (2, 3)
+    assert unleft(CotambaraSum(ident, halve)).inner(80) == 5
+    assert unleft(proreturn(CopastroSum, halve)).runCopastroSum(ident)(80) == 5
+    assert wanderMapping(both, up)((1, 2)) == (2, 3)
+
+
+def test_adjunctions() -> None:
+    frees = [Pastro, PastroSum, Environment, FreeMapping, FreeTraversing, Copastro, CopastroSum]
+    # counit . promap unit == id
+    assert [counit(promap(unit$(cls), proreturn(cls, up))) is not None for cls in frees] == [True] * len(frees)
+    through = [counit(promap(p => unit(cls, p), proreturn(cls, up))) for cls in frees]
+    lowered = [p.runCopastro(ident) if p `isinstance` Copastro else p for p in through[-2:-1]]
+    assert [p(1) for p in lowered] == [2]
+    assert pastro(ident, through[0])(1) == 2
+    ups = [tambara(ident, up), tambaraSum(ident, up), close(ident, up)]
+    assert [proextract(p)(1) for p in ups] == [2, 2, 2]
+    assert untambara(tambara$(ident), up)(1) == 2 == untambaraSum(tambaraSum$(ident), up)(1)
+    assert unclose(close$(ident), up)(1) == 2 == unpastro(pastro$(ident), up)(1)
+    assert uncotambara(cotambara$(ident), up)(1) == 2 == uncotambaraSum(cotambaraSum$(ident), up)(1)
+
+
+def test_composition() -> None:
+    m = Procompose(str, up)
+    assert mu(m)(1) == "2" == procomposed(m)(1)
+    assert view(idl, Procompose(str, Star(Just))).runStar(1) == Just("1")
+    assert view(idr, Procompose(Star(Just), str)).runStar(1) == Just("1")
+    assert procomposed(review(idl, up))(1) == 2 == procomposed(review(idr, up))(1)
+    nested = Procompose(str, Procompose(up, len))
+    assert procomposed(promap(ident, view(assoc, nested)).outer)(4) == "5"
+    assert review(assoc, view(assoc, nested)) == nested
+    pairs = x => [x, x]
+    starred = view(stars, Procompose(Star(Just), Star(pairs)))
+    assert starred.runStar(1) == Compose([Just(1), Just(1)])
+    assert view(stars, review(stars, starred)).runStar(1) == Compose([Just(1), Just(1)])
+    assert view(kleislis, Procompose(Kleisli(Just), Kleisli(pairs))).runKleisli(1) == Compose([Just(1), Just(1)])
+    costarred = view(costars, Procompose(Costar(max), Costar(sum)))
+    assert costarred.runCostar(Compose([[1, 2], [4]])) == 4
+    assert view(costars, review(costars, costarred)).runCostar(Compose([[1, 2], [4]])) == 4
+    assert view(cokleislis, Procompose(Cokleisli(max), Cokleisli(sum))).runCokleisli(Compose([[1], [4]])) == 4
+    assert decomposeRift(Procompose(str, Rift(p => up `andThen` p)))(1) == "2"
+    assert (Rift(p => up `andThen` p) `andThen` Rift(p => str `andThen` p)).runRift(len)(99) == 3
+    assert eta(up)(1) == 2
+
+
+def test_ran() -> None:
+    r = Ran(p => p `andThen` up)
+    assert decomposeRan(Procompose(r, len))("abc") == 4
+    assert (r `andThen` Ran(p => p `andThen` str)).runRan(len)("abc") == "4"
+    assert precomposeRan(Procompose(str, r)).runRan(len)("abc") == "4"
+    assert curryRan(procomposed, str).runRan(up)(1) == "2"
+    assert uncurryRan(curryRan$(procomposed), Procompose(str, up))(1) == "2"
+
+
+def test_sieves() -> None:
+    assert sieve(up, 1) == Identity(2)
+    assert sieve(Star(x => [x]), 1) == [1] == sieve(Kleisli(x => [x]), 1)
+    assert sieve(Forget(str), 1) == Const("1")
+    assert cosieve(up, Identity(1)) == 2
+    assert cosieve(Costar(sum), [1, 2]) == 3 == cosieve(Cokleisli(sum), [1, 2]) == cosieve(Tagged(3), "x")
+    assert sieve(Procompose(Star(Just), Star(x => [x])), 1) == Compose([Just(1)])
+    assert cosieve(Procompose(Costar(max), Costar(sum)), Compose([[1, 2], [4]])) == 4
+
+
+def test_representable() -> None:
+    for_all = [Star, Kleisli, Forget]
+    assert [sieve(tabulate(like, x => Const([x])), 1) for like in for_all] == [Const([1])] * 3
+    assert tabulate(up, x => Identity(x * 2))(4) == 8
+    assert [cosieve(cotabulate(like, sum), [1, 2]) for like in (Costar, Cokleisli)] == [3, 3]
+    assert cotabulate(Tagged, const(5)) == Tagged(5)
+    assert cotabulate(up, .runIdentity)(4) == 4
+    p = Star(x => [x, x + 1])
+    assert firstRep(p).runStar((1, "a")) == [(1, "a"), (2, "a")]
+    assert secondRep(p).runStar(("a", 1)) == [("a", 1), ("a", 2)]
+    q = tabulate(Procompose(Star(Just), Star(x => [x])), x => Compose([Just(x)]))
+    assert sieve(q, 1) == Compose([Just(1)])
+    c = cotabulate(Procompose(Costar(max), Costar(sum)), m => sum(m.getCompose, []))
+    assert cosieve(c, Compose([[1], [2]])) == [1, 2]
+    assert closedCorep(Costar(sum)).runCostar([(.+1), (.*2)])(5) == 16
+    knot = def (pairs) => (() => pairs[0][1]()(len(pairs)), k => k * pairs[0][1]()(k - 1) if k else 1)
+    assert unfirstCorep(Costar(knot)).runCostar("abcd")() == 24
+    knot2 = def (pairs) => (k => k * pairs[0][0]()(k - 1) if k else 1, () => pairs[0][0]()(len(pairs)))
+    assert unsecondCorep(Costar(knot2)).runCostar("abcd")() == 24
+    assert view(tabulated(Star), Just).runStar(1) == Just(1)
+    assert review(tabulated(Star), Star(Just))(1) == Just(1)
+    assert review(cotabulated(Costar), Costar(sum))([1, 2]) == 3
+
+
+def test_prep() -> None:
+    m = Prep(1, Star(x => [x, x + 1]))
+    assert prepCounit(m) == [1, 2]
+    assert prepCounit(fmap((.*10), m)) == [10, 20]
+    assert prepCounit(m.__bind__(x => Prep(x, Star(y => [y, -y])))) == [1, -1, 2, -2]
+    assert prepUnit(up).runStar(1) == Prep(1, up)
+    assert prepAdj(prepCounit, Star(Just)).runStar(1) == Just(1)
+    assert unprepAdj(ident, m) == [1, 2]
+    c = coprepCounit([1, 2])
+    assert c.runCoprep(Costar(sum)) == 3 == coprepUnit(Costar(sum)).runCostar(c)
+    assert fmap((.*10), c).runCoprep(Costar(sum)) == 30
+    assert coprepAdj(coprepCounit, Costar(sum)).runCostar([1, 2]) == 3
+    assert uncoprepAdj(ident, [1, 2]).runCoprep(Costar(sum)) == 3
+    assert Coprep(p => p(5)).runCoprep(up) == 6
+
+
+def test_cayley() -> None:
+    assert mapCayley(xs => Just(xs[0]), Cayley([up])).runTannen.x(1) == 2
+
+
+def test_traversing() -> None:
+    p = Star(x => [x, x + 1])
+    assert firstTraversing(p).runStar((1, "a")) == [(1, "a"), (2, "a")]
+    assert secondTraversing(p).runStar(("a", 1)) == [("a", 1), ("a", 2)]
+    assert leftTraversing(p).runStar(Left(1)) == [Left(1), Left(2)]
+    assert rightTraversing(p).runStar(Right(1)) == [Right(1), Right(2)]
+    assert rmapWandering(str, lmapWandering(len, p)).runStar("abc") == ["3", "4"]
+
+
+def test_yoneda() -> None:
+    y = proreturn(Yoneda, up)
+    assert (y `andThen` proreturn(Yoneda, str) |> extractYoneda)(1) == "2"
+    assert extractYoneda(extractYoneda(duplicateYoneda(y)))(1) == 2
+    c = returnCoyoneda(up)
+    assert proextract(c `andThen` returnCoyoneda(str))(1) == "2"
+    assert proextract(joinCoyoneda(returnCoyoneda(c)))(1) == 2
+    assert proextract(unleft(returnCoyoneda(halve)))(80) == 5

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x813b63a6
+# __coconut_hash__ = 0xf9df8c60
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_hspec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -316,7 +316,7 @@ def test_failures(run):  #163 (line in Coconut source)
 def assert_equal(x, y):  #212 (line in Coconut source)
 # (not an assert, since pytest changes those)
     if x != y:  #214 (line in Coconut source)
-        raise AssertionError("{_coconut_format_0} isn't {_coconut_format_1}".format(_coconut_format_0=(x), _coconut_format_1=(y)))  #215 (line in Coconut source)
+        raise AssertionError(f"{x} isn't {y}")  #215 (line in Coconut source)
 
 
 
@@ -370,7 +370,7 @@ def test_other_formatters(run):  #259 (line in Coconut source)
     assert run(spec, plain._replace(configFormatter=Just(progress)))[0] == ".F."  #261 (line in Coconut source)
     assert run(spec, plain._replace(configFormatter=Just(silent))) == []  #262 (line in Coconut source)
     counts = silent._replace(formatterDone=(bind)(getFailCount,  #263 (line in Coconut source)
-        (lambda n: (bind)(getTotalCount, (lambda m: writeLine("{_coconut_format_0} of {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(m))))))))  #264 (line in Coconut source)
+        (lambda n: (bind)(getTotalCount, (lambda m: writeLine(f"{n} of {m}"))))))  #264 (line in Coconut source)
     assert run(spec, plain._replace(configFormatter=Just(counts))) == ["1 of 3",]  #266 (line in Coconut source)
 
 
@@ -500,8 +500,8 @@ def log():  #339 (line in Coconut source)
 
 def test_before_and_after(log):  #345 (line in Coconut source)
     seen, say = log  #346 (line in Coconut source)
-    spec = before((seqM)(say("before"), IO(lambda: 3)), after(lambda x: say("after {_coconut_format_0}".format(_coconut_format_0=(x))),  #347 (line in Coconut source)
-        it("a", lambda x: say("a {_coconut_format_0}".format(_coconut_format_0=(x)))),  #348 (line in Coconut source)
+    spec = before((seqM)(say("before"), IO(lambda: 3)), after(lambda x: say(f"after {x}"),  #347 (line in Coconut source)
+        it("a", lambda x: say(f"a {x}")),  #348 (line in Coconut source)
         it("b", lambda x: (seqM)(say("b"), ((shouldBe)(x, 4)))),  #349 (line in Coconut source)
         it("c", say("c"))))  #350 (line in Coconut source)
     assert summary(spec) == Summary(3, 1)  #352 (line in Coconut source)
@@ -526,9 +526,9 @@ def test_around(log):  #356 (line in Coconut source)
 def test_all_hooks(log):  #371 (line in Coconut source)
     seen, say = log  #372 (line in Coconut source)
     spec = describe("x",  #373 (line in Coconut source)
-        beforeAll((seqM)(say("start"), IO(lambda: 7)), afterAll(lambda x: say("end {_coconut_format_0}".format(_coconut_format_0=(x))),  #374 (line in Coconut source)
-            it("a", lambda x: say("a {_coconut_format_0}".format(_coconut_format_0=(x)))),  #375 (line in Coconut source)
-            describe("y", it("b", lambda x: say("b {_coconut_format_0}".format(_coconut_format_0=(x))))))),  #376 (line in Coconut source)
+        beforeAll((seqM)(say("start"), IO(lambda: 7)), afterAll(lambda x: say(f"end {x}"),  #374 (line in Coconut source)
+            it("a", lambda x: say(f"a {x}")),  #375 (line in Coconut source)
+            describe("y", it("b", lambda x: say(f"b {x}"))))),  #376 (line in Coconut source)
         it("c", say("c")))  #378 (line in Coconut source)
     assert summary(spec) == Summary(3, 0)  #380 (line in Coconut source)
     assert seen() == ["start", "a 7", "b 7", "end 7", "c"]  #381 (line in Coconut source)
@@ -538,7 +538,7 @@ def test_all_hooks(log):  #371 (line in Coconut source)
 def test_around_all(log):  #384 (line in Coconut source)
     seen, say = log  #385 (line in Coconut source)
     spec = mconcat([  #386 (line in Coconut source)
-        aroundAll(lambda act: (seqM)((seqM)(say("in"), act(1)), say("out")), it("a", lambda x: say("a {_coconut_format_0}".format(_coconut_format_0=(x)))), it("b", say("b"))),  #387 (line in Coconut source)
+        aroundAll(lambda act: (seqM)((seqM)(say("in"), act(1)), say("out")), it("a", lambda x: say(f"a {x}")), it("b", say("b"))),  #387 (line in Coconut source)
         aroundAll_(lambda act: (seqM)((seqM)(say("in_"), act), say("out_")), it("c", say("c")))])  #388 (line in Coconut source)
     assert summary(spec) == Summary(3, 0)  #390 (line in Coconut source)
     assert seen() == ["in", "a 1", "b", "out", "in_", "c", "out_"]  #391 (line in Coconut source)

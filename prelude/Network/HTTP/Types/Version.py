@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x655b38f4
+# __coconut_hash__ = 0x6b12595b
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/Version.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -109,7 +109,7 @@ class HttpVersion(_coconut.typing.NamedTuple("HttpVersion", [("httpMajor", 'int'
         __reduce__ = _coconut_data_reduce  #6 (line in Coconut source)
 
     def __show__(self) -> str:  #11 (line in Coconut source)
-        return "HTTP/{_coconut_format_0}.{_coconut_format_1}".format(_coconut_format_0=(self.httpMajor), _coconut_format_1=(self.httpMinor))  #11 (line in Coconut source)
+        return f"HTTP/{self.httpMajor}.{self.httpMinor}"  #11 (line in Coconut source)
 
 
     @_coconut_tco  #13 (line in Coconut source)

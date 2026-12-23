@@ -1,0 +1,49 @@
+"""
+Data.Bifunctor.Sum (the bifunctors package): one of two Bifunctors.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Bifunctor.Internal import Bifunctorial
+from prelude.Data.Bifoldable import _bitoList
+from prelude.Data.Bitraversable import bitraverse
+from prelude.Data.Profunctor.Internal import Within
+
+
+union Sum:
+    """
+    data Sum p q a b = L2 (p a b) | R2 (q a b)
+    """
+    data L2(x) from Within, Bifunctorial
+    data R2(x) from Within, Bifunctorial
+
+    with:
+        def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Sum = _again(self, bimap(f, g, _inner(self)))
+
+        def __bitoList__(self) -> T.Any$[] = _bitoList(_inner(self))
+
+        def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
+            fmap(_again$(self), bitraverse(f, g, _inner(self)))
+
+        def __within__(self, func: T.Any -> T.Any) -> Sum = _again(self, func(_inner(self)))
+
+        def __bifmap__(self, nat: T.Any -> T.Any) -> Sum = self.__bibind__(nat ..> (x => R2(x)))
+
+        @staticmethod
+        def __bireturn__(p: T.Any) -> Sum = R2(p)
+
+        case def __bibind__:
+            type(self, func: T.Any -> Sum) -> Sum
+            case(L2(_) as self, _) = self
+            case(R2(q), func) = func(q)
+
+
+def _inner(s: T.Any) -> T.Any = s.x
+
+
+def _again(s: T.Any, x: T.Any) -> Sum = type(s)(x)
+
+
+__all__ = ["Sum", "L2", "R2"]

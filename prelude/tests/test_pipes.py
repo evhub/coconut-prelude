@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8be22202
+# __coconut_hash__ = 0x64d55ecf
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_pipes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -387,7 +387,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_folds)  #180 (line in Coco
 
 
 def test_foldM_effects(capsys: T.Any) -> None:  #215 (line in Coconut source)
-    summed = P.foldM(lambda acc, x: (seqM)(putStrLn("{_coconut_format_0}+{_coconut_format_1}".format(_coconut_format_0=(acc), _coconut_format_1=(x))), pure(acc + x)), pure(0), pure, each([1, 2, 3]))  #216 (line in Coconut source)
+    summed = P.foldM(lambda acc, x: (seqM)(putStrLn(f"{acc}+{x}"), pure(acc + x)), pure(0), pure, each([1, 2, 3]))  #216 (line in Coconut source)
     assert unIO(summed) == 6  #217 (line in Coconut source)
     assert capsys.readouterr().out == "0+1\n1+2\n3+3\n"  #218 (line in Coconut source)
 
@@ -400,7 +400,7 @@ async def numbered() -> Pipe[str, str, T.Never]:  #222 (line in Coconut source)
     line = await await_  #223 (line in Coconut source)
     n: int = await get  #224 (line in Coconut source)
     await put(n + 1)  #225 (line in Coconut source)
-    await yield_("{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(line)))  #226 (line in Coconut source)
+    await yield_(f"{n}: {line}")  #226 (line in Coconut source)
     return numbered()  #227 (line in Coconut source)
 
 
@@ -435,7 +435,7 @@ async def triples(n: int) -> ListT[(_coconut.typing.Tuple[int, int, int])]:  #24
     b = await ListT(each(range(a, n)))  #248 (line in Coconut source)
     c = await ListT(each(range(b, n)))  #249 (line in Coconut source)
     await guard(a**2 + b**2 == c**2)  #250 (line in Coconut source)
-    await liftIO(putStrLn("found {_coconut_format_0}".format(_coconut_format_0=(c))))  #251 (line in Coconut source)
+    await liftIO(putStrLn(f"found {c}"))  #251 (line in Coconut source)
     return ListT(yield_((a, b, c)))  #252 (line in Coconut source)
 
 

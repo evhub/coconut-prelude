@@ -1,0 +1,359 @@
+"""
+Data.Functor.Rep (the adjunctions package): Functors with a fixed set of
+positions, which are the same as functions from a position (their Rep).
+
+    data V2[A](x: A, y: A)
+    deriving("Representable")(V2)
+
+    index(V2(1, 2), "y") == 2
+    tabulate(V2, len) == V2(1, 1)                           # len("x"), len("y")
+    mzipWithRep((+), V2(1, 2), V2(10, 20)) == V2(11, 22)
+    distribute([V2(1, 2), V2(3, 4)]) == V2([1, 3], [2, 4])
+
+Instances: functions (whose positions are their arguments), Identity and the
+other newtypes like it, such as Sum (whose one position is ()), complex
+(False for the real part, and True for the imaginary one), Compose and
+ReaderT of others (pairs), Product (Either), Cofree (tuples of positions, a
+path from the root), IdentityT, Reverse, Backwards, TracedT, and Proxy; data
+types with deriving("Representable"), by the names of their fields; and any type with the methods
+__indexRep__(self, position) and __tabulate__(self, func).
+
+What a function returns can't be seen from its arguments in tabulate,
+pureRep, askRep, and mfixRep, so they take something to be like first: any
+value of the functor, or its type if that's enough to know it.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf, \fmap, mappend, mempty
+from prelude.base.foldable import foldMap, sequenceA, toList
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.newtype import Newtype, Wrapper
+from prelude.base.types import Left, Right
+from prelude.Control.Applicative.Backwards import Backwards
+from prelude.Control.Comonad.Cofree import Cofree
+from prelude.Control.Comonad.Traced import TracedT
+from prelude.Control.Monad.Trans.Identity import IdentityT
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Data.Function import fix
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Product import Pair
+from prelude.Data.Functor.Reverse import Reverse
+from prelude.Data.Profunctor import dimap
+from prelude.Data.Proxy import Proxy
+from prelude.Data.Void import absurd
+
+
+case def index:
+    """
+    index :: Representable f => f a -> Rep f -> a
+    -- what's at a position
+    """
+    type(xs: T.Any, position: T.Any) -> T.Any
+    case(xs, position if xs `defines` "__indexRep__") = method(xs, "__indexRep__")(position)
+    case(xs `isinstance` Newtype, _) = xs.unwrap()
+    case(z `isinstance` complex, position) = z.imag if position else z.real
+    case(Compose(xss), (i, j)) = index(index(xss, i), j)
+    case(Pair(xs, _), Left(i)) = index(xs, i)
+    case(Pair(_, xs), Right(i)) = index(xs, i)
+    case(Reverse(xs), position) = index(xs, position)
+    case(Backwards(xs), position) = index(xs, position)
+    case(IdentityT(xs), position) = index(xs, position)
+    case(m `isinstance` ReaderT, (e, position)) = index(runReaderT(m, e), position)
+    case(TracedT(w), (e, position)) = index(w, position)(e)
+    case(w `isinstance` Cofree, ()) = w.head
+    case(w `isinstance` Cofree, (step, *steps)) = index(index(w.tail, step), tuple(steps))
+    case(Proxy(_), position) = absurd(position)
+    case(xs, position if callable(xs)) = xs(position)
+    case(xs, _) = noInstance("Representable", xs)
+
+
+case def tabulate:
+    """
+    tabulate :: Representable f => (Rep f -> a) -> f a
+    -- func at each position, in the same functor as like (or like itself, if it's a type)
+    """
+    type(like: T.Any, func: T.Any -> T.Any) -> T.Any
+    case(like, func if like `defines` "__tabulate__" and not _is_unbound(like)) =
+        method(like, "__tabulate__")(func)
+    case(like `isinstance` type, func) = _tabulate_type(like, func)
+    case(like `isinstance` (Newtype, complex, Proxy), func) = _tabulate_type(type(like), func)
+    case(Compose(xss), func) =
+        Compose(tabulate(xss, i => tabulate(index(xss, i), j => func((i, j)))))
+    case(Pair(xs, ys), func) = Pair(tabulate(xs, Left ..> func), tabulate(ys, Right ..> func))
+    case(Reverse(xs), func) = Reverse(tabulate(xs, func))
+    case(Backwards(xs), func) = Backwards(tabulate(xs, func))
+    case(IdentityT(xs), func) = IdentityT(tabulate(xs, func))
+    case(like `isinstance` ReaderT, func) =
+        ReaderT(e => tabulate(runReaderT(like, e), position => func((e, position))))
+    case(TracedT(w), func) = TracedT(tabulate(w, position => e => func((e, position))))
+    case(like `isinstance` Cofree, func) =
+        Cofree.lazy(func(()), () => tabulate(like.tail, step => tabulate(like, steps => func((step, *steps)))))
+    case(like, func if callable(like)) = func
+    case(like, _) = noInstance("Representable", like)
+
+
+def _is_unbound(like: T.Any) -> bool =
+    """Whether like is a type whose __tabulate__ needs one of its values."""
+    like `isinstance` type and not vars(like).get("__tabulate__") `isinstance` staticmethod
+
+
+case def _tabulate_type:
+    type(like: type, func: T.Any -> T.Any) -> T.Any
+    case(like, func if like `issubclass` Newtype) = T.cast(T.Any, like)(func(()))
+    case(like, func if like `issubclass` complex) = complex(func(False), func(True))
+    case(like, _ if like `issubclass` Proxy) = Proxy()
+    case(like, _):
+        raise TypeError(f"tabulate needs a value to be like, rather than the type {like.__name__}")
+
+
+def tabulated(like: T.Any) -> T.Any -> T.Any =
+    """
+    tabulated :: (Representable f, Representable g) => Iso (Rep f -> a) (Rep g -> b) (f a) (g b)
+    -- as an optic of Control.Lens
+    """
+    dimap$(tabulate$(like), fmap$(xs => index$(xs)))
+
+
+# What a Representable functor can do by way of its positions, whether or not
+#  it has the instances for it:
+
+
+def fmapRep(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    fmapRep :: Representable f => (a -> b) -> f a -> f b
+    """
+    tabulate(xs, index$(xs) ..> func)
+
+
+def pureRep(like: T.Any, x: T.Any) -> T.Any =
+    """
+    pureRep :: Representable f => a -> f a
+    -- pureRep(V2, 0) == V2(0, 0)
+    """
+    tabulate(like, const(x))
+
+
+def bindRep(xs: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    bindRep :: Representable f => f a -> (a -> f b) -> f b
+    -- the diagonal: what's at each position of func's result for what's there
+    """
+    tabulate(xs, position => index(func(index(xs, position)), position))
+
+
+def mfixRep(like: T.Any, func: (() -> T.Any) -> T.Any) -> T.Any =
+    """
+    mfixRep :: Representable f => (a -> f a) -> f a
+    -- func gets a thunk (as with mfix) for what's at the position being worked out
+    """
+    tabulate(like, position => fix(rec => index(func(rec), position)))
+
+
+def apRep(fs: T.Any, xs: T.Any) -> T.Any =
+    """
+    apRep :: Representable f => f (a -> b) -> f a -> f b
+    """
+    mzipWithRep((<|), fs, xs)
+
+
+def mzipWithRep(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    mzipWithRep :: Representable f => (a -> b -> c) -> f a -> f b -> f c
+    """
+    tabulate(xs, position => func(index(xs, position), index(ys, position)))
+
+
+def mzipRep(xs: T.Any, ys: T.Any) -> T.Any =
+    """
+    mzipRep :: Representable f => f a -> f b -> f (a, b)
+    """
+    mzipWithRep((,), xs, ys)
+
+
+#: liftR2 :: Representable f => (a -> b -> c) -> f a -> f b -> f c
+liftR2 = mzipWithRep
+
+
+def liftR3(func: (T.Any, T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any, zs: T.Any) -> T.Any =
+    """
+    liftR3 :: Representable f => (a -> b -> c -> d) -> f a -> f b -> f c -> f d
+    """
+    tabulate(xs, position => func(index(xs, position), index(ys, position), index(zs, position)))
+
+
+def askRep(like: T.Any) -> T.Any =
+    """
+    askRep :: Representable f => f (Rep f)
+    -- each position at itself: askRep(V2) == V2("x", "y")
+    """
+    tabulate(like, ident)
+
+
+def localRep(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    localRep :: Representable f => (Rep f -> Rep f) -> f a -> f a
+    -- rearranges a functor by where each position gets its value from
+    """
+    tabulate(xs, func ..> index$(xs))
+
+
+def distributeRep(xss: T.Any, like: T.Any = None) -> T.Any =
+    """
+    distributeRep :: (Representable f, Functor w) => w (f a) -> f (w a)
+    -- a functor of tables as a table of functors; like is only needed if
+    --  xss is empty, or can't be folded
+    """
+    collectRep(ident, xss, like)
+
+
+def collectRep(func: T.Any -> T.Any, xs: T.Any, like: T.Any = None) -> T.Any =
+    """
+    collectRep :: (Representable f, Functor w) => (a -> f b) -> w a -> f (w b)
+    """
+    tables = fmap(func, xs)
+    tabulate(like if like is not None else _any_of(tables), position => fmap(index$(?, position), tables))
+
+
+def _any_of(xss: T.Any) -> T.Any:
+    """One of the functors in a functor of them."""
+    if callable(xss) or not (found := list(toList(xss)$[:1])):
+        raise TypeError("distribute needs like=, a value of the functor inside, when there isn't one to look at")
+    return found[0]
+
+
+def duplicateRepBy(plus: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    duplicateRepBy :: Representable f => (Rep f -> Rep f -> Rep f) -> f a -> f (f a)
+    """
+    extendRepBy(plus, ident, xs)
+
+
+def extendRepBy(plus: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    extendRepBy :: Representable f => (Rep f -> Rep f -> Rep f) -> (f a -> b) -> f a -> f b
+    -- func of the whole table as seen from each position, where plus moves from one by another
+    """
+    tabulate(xs, here => func(tabulate(xs, offset => index(xs, plus(here, offset)))))
+
+
+def extractRepBy(position: T.Any, xs: T.Any) -> T.Any =
+    """
+    extractRepBy :: Representable f => Rep f -> f a -> a
+    """
+    index(xs, position)
+
+
+def duplicateRep(xs: T.Any) -> T.Any =
+    """
+    duplicateRep :: (Representable f, Monoid (Rep f)) => f a -> f (f a)
+    """
+    duplicateRepBy(mappend, xs)
+
+
+def extendRep(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    extendRep :: (Representable f, Monoid (Rep f)) => (f a -> b) -> f a -> f b
+    """
+    extendRepBy(mappend, func, xs)
+
+
+def extractRep(xs: T.Any) -> T.Any =
+    """
+    extractRep :: (Representable f, Monoid (Rep f)) => f a -> a
+    """
+    index(xs, mempty)
+
+
+duplicatedRep = duplicateRep
+extendedRep = extendRep
+
+
+def imapRep(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    imapRep :: Representable r => (Rep r -> a -> a') -> r a -> r a'
+    -- imapRep((,), V2(1, 2)) == V2(("x", 1), ("y", 2))
+    """
+    tabulate(xs, position => func(position, index(xs, position)))
+
+
+def ifoldMapRep(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    ifoldMapRep :: (Representable r, Foldable r, Monoid m) => (Rep r -> a -> m) -> r a -> m
+    """
+    foldMap(ident, imapRep(func, xs))
+
+
+def itraverseRep(func: (T.Any, T.Any) -> T.Any, xs: T.Any) -> T.Any =
+    """
+    itraverseRep :: (Representable r, Traversable r, Applicative f) => (Rep r -> a -> f a') -> r a -> f (r a')
+    """
+    sequenceA(imapRep(func, xs))
+
+
+data Co(unCo) from Wrapper, Monadic[T.Any]:
+    """
+    newtype Co f a = Co {unCo :: f a}
+    -- a Representable functor as an Applicative, a Monad, a MonadReader
+    --  whose environment is the position, and (if positions are a Monoid) a
+    --  Comonad: liftA2((+), Co(V2(1, 2)), Co(V2(3, 4))) == Co(V2(4, 6))
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Co = Co(fmapRep(func, self.unCo))
+
+    # (not static: only a value says which functor it is)
+    def __pure__(self, x: T.Any) -> Co = Co(pureRep(self.unCo, x))  # type: ignore[override]
+
+    def __ap__(self, other: Co) -> Co = Co(apRep(self.unCo, other.unCo))
+
+    def __bind__(self, func: T.Any -> Co) -> Co = Co(bindRep(self.unCo, x => (func(x) `asTypeOf` self).unCo))
+
+    def __local__(self, func: T.Any -> T.Any) -> Co = Co(localRep(func, self.unCo))
+
+    def __extract__(self) -> T.Any = extractRep(self.unCo)
+
+    def __extend__(self, func: Co -> T.Any) -> Co = Co(extendRep(Co ..> func, self.unCo))
+
+    def __lower__(self) -> T.Any = self.unCo
+
+    def __toList__(self) -> T.Any$[] = toList(self.unCo)
+
+    def __indexRep__(self, position: T.Any) -> T.Any = index(self.unCo, position)
+
+    def __tabulate__(self, func: T.Any -> T.Any) -> Co = Co(tabulate(self.unCo, func))
+
+
+unCo = .unCo
+
+
+__all__ = [
+    "pureRep",
+    "index",
+    "tabulate",
+    "tabulated",
+    "fmapRep",
+    "bindRep",
+    "mfixRep",
+    "apRep",
+    "mzipWithRep",
+    "mzipRep",
+    "liftR2",
+    "liftR3",
+    "askRep",
+    "localRep",
+    "distributeRep",
+    "collectRep",
+    "duplicateRepBy",
+    "extendRepBy",
+    "extractRepBy",
+    "duplicateRep",
+    "extendRep",
+    "extractRep",
+    "duplicatedRep",
+    "extendedRep",
+    "imapRep",
+    "ifoldMapRep",
+    "itraverseRep",
+    "Co",
+    "unCo",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa7c963c
+# __coconut_hash__ = 0xbf3b14ca
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/System/Console/GetOpt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ usageInfo lays out a help message from the options' descriptions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -523,28 +523,28 @@ else:  #56 (line in Coconut source)
     _OptKind = _coconut_union__OptKind  #56 (line in Coconut source)
 
 def _err_ambig(options: _coconut.typing.Sequence[Option], optstr: str) -> _OptKind:  #68 (line in Coconut source)
-    return _OptErr(usageInfo("option `{_coconut_format_0}' is ambiguous; could be one of:".format(_coconut_format_0=(optstr)), options))  #69 (line in Coconut source)
+    return _OptErr(usageInfo(f"option `{optstr}' is ambiguous; could be one of:", options))  #69 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_err_ambig)  #68 (line in Coconut source)
 
 
 def _err_req(name: str, optstr: str) -> _OptKind:  #72 (line in Coconut source)
-    return _OptErr("option `{_coconut_format_0}' requires an argument {_coconut_format_1}\n".format(_coconut_format_0=(optstr), _coconut_format_1=(name)))  #73 (line in Coconut source)
+    return _OptErr(f"option `{optstr}' requires an argument {name}\n")  #73 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_err_req)  #72 (line in Coconut source)
 
 
 def _err_no_arg(optstr: str) -> _OptKind:  #76 (line in Coconut source)
-    return _OptErr("option `{_coconut_format_0}' doesn't allow an argument\n".format(_coconut_format_0=(optstr)))  #77 (line in Coconut source)
+    return _OptErr(f"option `{optstr}' doesn't allow an argument\n")  #77 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_err_no_arg)  #76 (line in Coconut source)
 
 
 def _err_unrec(optstr: str) -> str:  #80 (line in Coconut source)
-    return "unrecognized option `{_coconut_format_0}'\n".format(_coconut_format_0=(optstr))  #81 (line in Coconut source)
+    return f"unrecognized option `{optstr}'\n"  #81 (line in Coconut source)
 
 
 # Reading one argument:
@@ -1998,7 +1998,7 @@ else:  #195 (line in Coconut source)
                 name = _coconut_match_set_name_name  #198 (line in Coconut source)
                 char = _coconut_match_set_name_char  #198 (line in Coconut source)
 
-                return "-{_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(char), _coconut_format_1=(name))  #198 (line in Coconut source)
+                return f"-{char} {name}"  #198 (line in Coconut source)
 
         if not _coconut_match_check_5:  #199 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #199 (line in Coconut source)
@@ -2022,7 +2022,7 @@ else:  #195 (line in Coconut source)
                 name = _coconut_match_set_name_name  #199 (line in Coconut source)
                 char = _coconut_match_set_name_char  #199 (line in Coconut source)
 
-                return "-{_coconut_format_0}[{_coconut_format_1}]".format(_coconut_format_0=(char), _coconut_format_1=(name))  #199 (line in Coconut source)
+                return f"-{char}[{name}]"  #199 (line in Coconut source)
 
 
 
@@ -2094,7 +2094,7 @@ else:  #202 (line in Coconut source)
                 arg_name = _coconut_match_set_name_arg_name  #205 (line in Coconut source)
                 name = _coconut_match_set_name_name  #205 (line in Coconut source)
 
-                return "--{_coconut_format_0}={_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(arg_name))  #205 (line in Coconut source)
+                return f"--{name}={arg_name}"  #205 (line in Coconut source)
 
         if not _coconut_match_check_6:  #206 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #206 (line in Coconut source)
@@ -2118,7 +2118,7 @@ else:  #202 (line in Coconut source)
                 arg_name = _coconut_match_set_name_arg_name  #206 (line in Coconut source)
                 name = _coconut_match_set_name_name  #206 (line in Coconut source)
 
-                return "--{_coconut_format_0}[={_coconut_format_1}]".format(_coconut_format_0=(name), _coconut_format_1=(arg_name))  #206 (line in Coconut source)
+                return f"--{name}[={arg_name}]"  #206 (line in Coconut source)
 
 
 
@@ -2148,7 +2148,7 @@ def usageInfo(header: str, descrs: _coconut.typing.Iterable[Option]) -> str:  #2
     _coconut_where_rows_0 = [row for descr in descrs for row in _fmt_opt(descr)]  #223 (line in Coconut source)
     _coconut_where_short_width_0 = max((len(s) for s, _, _ in _coconut_where_rows_0), default=0)  #224 (line in Coconut source)
     _coconut_where_long_width_0 = max((len(lo) for _, lo, _ in _coconut_where_rows_0), default=0)  #225 (line in Coconut source)
-    _coconut_where_table_0 = ["  {_coconut_format_0}  {_coconut_format_1}  {_coconut_format_2}".format(_coconut_format_0=(s.ljust(_coconut_where_short_width_0)), _coconut_format_1=(lo.ljust(_coconut_where_long_width_0)), _coconut_format_2=(d)) for s, lo, d in _coconut_where_rows_0]  #226 (line in Coconut source)
+    _coconut_where_table_0 = [f"  {s.ljust(_coconut_where_short_width_0)}  {lo.ljust(_coconut_where_long_width_0)}  {d}" for s, lo, d in _coconut_where_rows_0]  #226 (line in Coconut source)
 
 
     return "".join((line + "\n" for line in [header,] + _coconut_where_table_0))  #222 (line in Coconut source)

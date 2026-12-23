@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x17acc202
+# __coconut_hash__ = 0x15ea2c8
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ runSpec runs a spec with a Config and nothing else.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -609,7 +609,7 @@ _help_option = Option("", ["help",], NoArg((_help, "")), "display this help and 
 @_coconut_tco  #290 (line in Coconut source)
 def _usage(name: str) -> str:  #290 (line in Coconut source)
     """What --help shows."""  #291 (line in Coconut source)
-    return _coconut_tail_call_of(usageInfo)("Usage: {_coconut_format_0} [OPTION]...\n\nOPTIONS".format(_coconut_format_0=(name)), [_help_option,] + [  #292 (line in Coconut source)
+    return _coconut_tail_call_of(usageInfo)(f"Usage: {name} [OPTION]...\n\nOPTIONS", [_help_option,] + [  #292 (line in Coconut source)
         Option(  #293 (line in Coconut source)
             opt.short,  #294 (line in Coconut source)
             [opt.name,] if opt.arg is not None else ["[no-]" + opt.name,],  #295 (line in Coconut source)
@@ -630,7 +630,7 @@ def _set_option(name: str, config: Config, setting: T.Any) -> Either[str, Config
 
     if _coconut_where_parsed_0.error is None:  #304 (line in Coconut source)
         return _coconut_tail_call_of(Right)(_coconut_where_opt_0.change(config, _coconut_where_parsed_0.result))  #304 (line in Coconut source)
-    return _coconut_tail_call_of(Left)("invalid argument `{_coconut_format_0}' for `{_coconut_format_1}'".format(_coconut_format_0=(_coconut_where_text_0), _coconut_format_1=(name)))  #305 (line in Coconut source)
+    return _coconut_tail_call_of(Left)(f"invalid argument `{_coconut_where_text_0}' for `{name}'")  #305 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_set_option)  #302 (line in Coconut source)
 
@@ -643,7 +643,7 @@ def _parse_options(args: _coconut.typing.Sequence[str], config: Config) -> Eithe
     """  #315 (line in Coconut source)
     settings, others, errors = getOpt(  #316 (line in Coconut source)
         Permute(), [_help_option,] + [d for opt in _options for d in _descriptions(opt)], args)  #317 (line in Coconut source)
-    problems = errors + ["unexpected argument `{_coconut_format_0}'\n".format(_coconut_format_0=(arg)) for arg in others]  #319 (line in Coconut source)
+    problems = errors + [f"unexpected argument `{arg}'\n" for arg in others]  #319 (line in Coconut source)
     if problems:  #320 (line in Coconut source)
         return _coconut_tail_call_of(Left)(problems[0].rstrip("\n"))  #320 (line in Coconut source)
     if all((opt is not _help for opt, _ in settings)):  #324 (line in Coconut source)
@@ -702,7 +702,7 @@ async def _or_exit(result: Either[str, Config]) -> IO[Config]:  #329 (line in Co
             msg = _coconut_match_set_name_msg  #340 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #340 (line in Coconut source)
             return (seqM)(IO(  #341 (line in Coconut source)
-                lambda: _sys.stderr.write("{_coconut_format_0}: {_coconut_format_1}\nTry `{_coconut_format_2} --help' for more information.\n".format(_coconut_format_0=(name), _coconut_format_1=(msg), _coconut_format_2=(name)))),  #342 (line in Coconut source)
+                lambda: _sys.stderr.write(f"{name}: {msg}\nTry `{name} --help' for more information.\n")),  #342 (line in Coconut source)
                 exitFailure)  #343 (line in Coconut source)
 
 

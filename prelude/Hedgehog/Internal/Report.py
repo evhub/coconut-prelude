@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5d938d7c
+# __coconut_hash__ = 0xa57c0d3a
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Report.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Hedgehog.Internal.Report: what a run of a property found, and how it's shown.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -547,7 +547,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #132 (
 
 def paintColor(style: str, text: str) -> str:  #138 (line in Coconut source)
     """For a terminal."""  #139 (line in Coconut source)
-    return "\x1b[{_coconut_format_0}m{_coconut_format_1}\x1b[0m".format(_coconut_format_0=(_codes[style]), _coconut_format_1=(text)) if style in _codes and text else text  #140 (line in Coconut source)
+    return f"\x1b[{_codes[style]}m{text}\x1b[0m" if style in _codes and text else text  #140 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(paintColor)  #138 (line in Coconut source)
@@ -562,7 +562,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(paintNothing)  #143 (line in Co
 
 
 def _count(n: int, noun: str) -> str:  #148 (line in Coconut source)
-    return "{_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(noun)) + ("" if n == 1 else "s")  #148 (line in Coconut source)
+    return f"{n} {noun}" + ("" if n == 1 else "s")  #148 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_count)  #148 (line in Coconut source)
@@ -576,7 +576,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_name)  #151 (line in Coconut s
 
 
 def _at(span: _coconut.typing.Optional[Span]) -> str:  #154 (line in Coconut source)
-    return "" if span is None else "at {_coconut_format_0}:{_coconut_format_1}:{_coconut_format_2}".format(_coconut_format_0=(span.spanFile), _coconut_format_1=(span.spanStartLine), _coconut_format_2=(span.spanStartColumn))  #154 (line in Coconut source)
+    return "" if span is None else f"at {span.spanFile}:{span.spanStartLine}:{span.spanStartColumn}"  #154 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at)  #154 (line in Coconut source)
@@ -658,7 +658,7 @@ else:  #157 (line in Coconut source)
                 shrinks = _coconut_match_set_name_shrinks  #162 (line in Coconut source)
                 discards = _coconut_match_set_name_discards  #162 (line in Coconut source)
 
-                return ", {_coconut_format_0} and {_coconut_format_1}".format(_coconut_format_0=(_count(shrinks, 'shrink')), _coconut_format_1=(_count(discards, 'discard')))  #162 (line in Coconut source)
+                return f", {_count(shrinks, 'shrink')} and {_count(discards, 'discard')}"  #162 (line in Coconut source)
 
 
 
@@ -738,7 +738,7 @@ else:  #180 (line in Coconut source)
                 name = _coconut_match_set_name_name  #182 (line in Coconut source)
                 report = _coconut_match_set_name_report  #182 (line in Coconut source)
 
-                return ["● {_coconut_format_0}passed {_coconut_format_1}{_coconut_format_2} (running)".format(_coconut_format_0=(_name(name)), _coconut_format_1=(_count(report.reportTests, 'test')), _coconut_format_2=(_with_discards(report))),  #183 (line in Coconut source)
+                return [f"● {_name(name)}passed {_count(report.reportTests, 'test')}{_with_discards(report)} (running)",  #183 (line in Coconut source)
                     *_coverage_lines(paint, report)]  #184 (line in Coconut source)
 
         if not _coconut_match_check_2:  #186 (line in Coconut source)
@@ -770,8 +770,8 @@ else:  #180 (line in Coconut source)
                 failed = _coconut_match_set_name_failed  #186 (line in Coconut source)
 
                 return _coconut_tail_call_of(_under_icon)(paint, "failed", "↯", [  #186 (line in Coconut source)
-                    "{_coconut_format_0}failed {_coconut_format_1}".format(_coconut_format_0=(_name(name)), _coconut_format_1=(_at(failed.failureLocation))).rstrip(),  #187 (line in Coconut source)
-                    "after {_coconut_format_0}".format(_coconut_format_0=(_count(report.reportTests, 'test')))  #188 (line in Coconut source)
+                    f"{_name(name)}failed {_at(failed.failureLocation)}".rstrip(),  #187 (line in Coconut source)
+                    f"after {_count(report.reportTests, 'test')}"  #188 (line in Coconut source)
                     + _shrinks_and_discards(failed.failureShrinks, report.reportDiscards) + " (shrinking)"])  #189 (line in Coconut source)
 
 
@@ -783,7 +783,7 @@ else:  #180 (line in Coconut source)
 
 
 def _with_discards(report: Report[T.Any]) -> str:  #193 (line in Coconut source)
-    return " with {_coconut_format_0}".format(_coconut_format_0=(_count(report.reportDiscards, 'discard'))) if report.reportDiscards else ""  #194 (line in Coconut source)
+    return f" with {_count(report.reportDiscards, 'discard')}" if report.reportDiscards else ""  #194 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_with_discards)  #193 (line in Coconut source)
@@ -843,7 +843,7 @@ else:  #204 (line in Coconut source)
                 report = _coconut_match_set_name_report  #206 (line in Coconut source)
 
                 return _under_icon(paint, "ok", "✓", [  #206 (line in Coconut source)
-                    "{_coconut_format_0}passed {_coconut_format_1}.".format(_coconut_format_0=(_name(name)), _coconut_format_1=(_count(report.reportTests, 'test'))),  #207 (line in Coconut source)
+                    f"{_name(name)}passed {_count(report.reportTests, 'test')}.",  #207 (line in Coconut source)
                     ]) + _coverage_lines(paint, report)  #208 (line in Coconut source)
 
         if not _coconut_match_check_3:  #209 (line in Coconut source)
@@ -871,8 +871,8 @@ else:  #204 (line in Coconut source)
                 report = _coconut_match_set_name_report  #209 (line in Coconut source)
 
                 return _under_icon(paint, "gave up", "⚐", [  #209 (line in Coconut source)
-                    "{_coconut_format_0}gave up after {_coconut_format_1}, ".format(_coconut_format_0=(_name(name)), _coconut_format_1=(_count(report.reportDiscards, 'discard')))  #210 (line in Coconut source)
-                    + "passed {_coconut_format_0}.".format(_coconut_format_0=(_count(report.reportTests, 'test'))),  #211 (line in Coconut source)
+                    f"{_name(name)}gave up after {_count(report.reportDiscards, 'discard')}, "  #210 (line in Coconut source)
+                    + f"passed {_count(report.reportTests, 'test')}.",  #211 (line in Coconut source)
                     ]) + _coverage_lines(paint, report)  #212 (line in Coconut source)
 
         if not _coconut_match_check_3:  #213 (line in Coconut source)
@@ -904,10 +904,10 @@ else:  #204 (line in Coconut source)
                 failed = _coconut_match_set_name_failed  #213 (line in Coconut source)
 
                 return _under_icon(paint, "failed", "✗", [  #213 (line in Coconut source)
-                    "{_coconut_format_0}failed {_coconut_format_1}".format(_coconut_format_0=(_name(name)), _coconut_format_1=(_at(failed.failureLocation))).rstrip(),  #214 (line in Coconut source)
-                    "after {_coconut_format_0}".format(_coconut_format_0=(_count(report.reportTests, 'test')))  #215 (line in Coconut source)
+                    f"{_name(name)}failed {_at(failed.failureLocation)}".rstrip(),  #214 (line in Coconut source)
+                    f"after {_count(report.reportTests, 'test')}"  #215 (line in Coconut source)
                     + _shrinks_and_discards(failed.failureShrinks, report.reportDiscards) + ".",  #216 (line in Coconut source)
-                    "shrink path: {_coconut_format_0}".format(_coconut_format_0=(_skip_to(report, failed)))  #217 (line in Coconut source)
+                    f"shrink path: {_skip_to(report, failed)}"  #217 (line in Coconut source)
                     ]) + _coverage_lines(paint, report) + _failure_lines(paint, name, report, failed)  #218 (line in Coconut source)
 
 
@@ -931,17 +931,17 @@ def _failure_lines(paint: Paint, name: _coconut.typing.Optional[PropertyName], r
     noted = [(input_, _input_note(paint, input_)) for input_ in failed.failureAnnotations]  #227 (line in Coconut source)
     failure_note = _failure_note(paint, failed.failureLocation, _message_lines(paint, failed))  #228 (line in Coconut source)
     uncovered = [  #229 (line in Coconut source)
-        _failure_note(paint, l.labelLocation, ["Failed ({_coconut_format_0})".format(_coconut_format_0=(paint('coverage', _percent_of(report, l) + ' coverage'))),])  #230 (line in Coconut source)
+        _failure_note(paint, l.labelLocation, [f"Failed ({paint('coverage', _percent_of(report, l) + ' coverage')})",])  #230 (line in Coconut source)
         for l in coverageFailures(report.reportTests, failed.failureCoverage or {})]  #231 (line in Coconut source)
     unplaced = [  #233 (line in Coconut source)
-        "\n".join(["forAll{_coconut_format_0} =".format(_coconut_format_0=(i)), *("  " + paint("input", line) for line in input_.text().split("\n"))])  #234 (line in Coconut source)
+        "\n".join([f"forAll{i} =", *("  " + paint("input", line) for line in input_.text().split("\n"))])  #234 (line in Coconut source)
         for i, (input_, note) in enumerate(noted) if note is None]  #235 (line in Coconut source)
     notes = [note for note in [*(note for _, note in noted), *uncovered, failure_note] if note is not None]  #237 (line in Coconut source)
     rest = failed.failureFootnotes + ([] if failure_note is not None else _message_lines(paint, failed))  #238 (line in Coconut source)
     again = [] if failed.failureCoverage is not None else [  #239 (line in Coconut source)
         "This failure can be reproduced by running:",  #240 (line in Coconut source)
-        "> recheckAt(Seed({_coconut_format_0}, {_coconut_format_1}), ".format(_coconut_format_0=(report.reportSeed.seedValue), _coconut_format_1=(report.reportSeed.seedGamma))  #241 (line in Coconut source)
-        + "\"{_coconut_format_0}\", {_coconut_format_1})".format(_coconut_format_0=(_skip_to(report, failed)), _coconut_format_1=(name or '<property>'))]  #242 (line in Coconut source)
+        f"> recheckAt(Seed({report.reportSeed.seedValue}, {report.reportSeed.seedGamma}), "  #241 (line in Coconut source)
+        + f"\"{_skip_to(report, failed)}\", {name or '<property>'})"]  #242 (line in Coconut source)
     blocks = [  #244 (line in Coconut source)
         *unplaced,  #245 (line in Coconut source)
         *("\n".join(_declaration_lines(paint, d, inside)) for d, inside in _by_declaration(notes)),  #246 (line in Coconut source)
@@ -1134,7 +1134,7 @@ def _declaration_lines(paint: Paint, d: Declaration, notes: T.List[_Note]) -> T.
 
 
     return [  #302 (line in Coconut source)
-        " " * (_coconut_where_digits_0 + 1) + "┏━━ {_coconut_format_0} ━━━".format(_coconut_format_0=(d.file)),  #303 (line in Coconut source)
+        " " * (_coconut_where_digits_0 + 1) + f"┏━━ {d.file} ━━━",  #303 (line in Coconut source)
         ] + [  #304 (line in Coconut source)
         line for n, source in enumerate(d.source, d.line)  #305 (line in Coconut source)
         for line in _source_lines(paint, _coconut_where_digits_0, n, source, [  #306 (line in Coconut source)
@@ -1153,8 +1153,8 @@ def _source_lines(paint: Paint, digits: int, n: int, source: str, notes: T.List[
 # Coverage:
 
 
-    return ["{_coconut_format_0} ┃ {_coconut_format_1}".format(_coconut_format_0=(paint(_coconut_where_number_0, str(n).rjust(digits))), _coconut_format_1=(paint(_coconut_where_code_0, source))).rstrip(),] + [  #315 (line in Coconut source)
-        "{_coconut_format_0} ┃ {_coconut_format_1}{_coconut_format_2}".format(_coconut_format_0=(' ' * digits), _coconut_format_1=(' ' * (note.span.spanStartColumn - 1)), _coconut_format_2=(line))  #316 (line in Coconut source)
+    return [f"{paint(_coconut_where_number_0, str(n).rjust(digits))} ┃ {paint(_coconut_where_code_0, source)}".rstrip(),] + [  #315 (line in Coconut source)
+        f"{' ' * digits} ┃ {' ' * (note.span.spanStartColumn - 1)}{line}"  #316 (line in Coconut source)
         for note in notes if note.span.spanEndLine == n  #317 (line in Coconut source)
         for line in ([paint("failed", "^" * max(1, note.span.spanEndColumn - note.span.spanStartColumn)),] if note.failed else []) + note.lines]  #318 (line in Coconut source)
 
@@ -1162,7 +1162,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_source_lines)  #313 (line in C
 
 
 def _percent(p: CoverPercentage) -> str:  #328 (line in Coconut source)
-    return "{_coconut_format_0:.0f}%".format(_coconut_format_0=(p))  #328 (line in Coconut source)
+    return f"{p:.0f}%"  #328 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_percent)  #328 (line in Coconut source)
@@ -1199,9 +1199,9 @@ def _label_line(  #346 (line in Coconut source)
     shade = (lambda text: text) if covered else _coconut_partial(paint, "coverage")  #351 (line in Coconut source)
     minimum = (  #352 (line in Coconut source)
         "" if least == 0  #353 (line in Coconut source)
-        else " ✗ {_coconut_format_0}".format(_coconut_format_0=(_percent(l.labelMinimum).rjust(least))) if not covered  #354 (line in Coconut source)
+        else f" ✗ {_percent(l.labelMinimum).rjust(least)}" if not covered  #354 (line in Coconut source)
         else " " * (3 + least) if l.labelMinimum <= 0  #355 (line in Coconut source)
-        else " ✓ {_coconut_format_0}".format(_coconut_format_0=(_percent(l.labelMinimum).rjust(least))))  #356 (line in Coconut source)
+        else f" ✓ {_percent(l.labelMinimum).rjust(least)}")  #356 (line in Coconut source)
     percentage = coverPercentage(report.reportTests, l.labelAnnotation)  #358 (line in Coconut source)
     return _coconut_tail_call_of((  #359 (line in Coconut source)
         ("  " if covered else paint("coverage", "⚠ "))  #360 (line in Coconut source)
@@ -1246,8 +1246,8 @@ def renderSummary(paint: Paint, summary: Summary) -> str:  #390 (line in Coconut
     """  #393 (line in Coconut source)
     _coconut_where_done_0 = summaryCompleted(summary)  #397 (line in Coconut source)
     _coconut_where_complete_0 = _coconut_where_done_0 == summaryTotal(summary)  #398 (line in Coconut source)
-    _coconut_where_progress_0 = [] if _coconut_where_complete_0 else ["{_coconut_format_0}/{_coconut_format_1} complete".format(_coconut_format_0=(_coconut_where_done_0), _coconut_format_1=(summaryTotal(summary))),]  #399 (line in Coconut source)
-    _coconut_where_counts_0 = ["{_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(what)) for n, what in [  #400 (line in Coconut source)
+    _coconut_where_progress_0 = [] if _coconut_where_complete_0 else [f"{_coconut_where_done_0}/{summaryTotal(summary)} complete",]  #399 (line in Coconut source)
+    _coconut_where_counts_0 = [f"{n} {what}" for n, what in [  #400 (line in Coconut source)
         (summary.summaryFailed, "failed"),  #401 (line in Coconut source)
         (summary.summaryGaveUp, "gave up"),  #402 (line in Coconut source)
         (summary.summaryOK if _coconut_where_complete_0 else 0, "succeeded")  #403 (line in Coconut source)

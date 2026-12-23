@@ -1,0 +1,35 @@
+"""
+What the types of Data.Bifunctor's modules have in common.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.types import Right
+
+
+class Bifunctorial:
+    """
+    Base class for types with __bimap__, __bitoList__, and __bitraverse__,
+    which makes them a Functor, Foldable, and Traversable in their second
+    argument.
+    """
+    __slots__ = ()
+
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any, /) -> T.Any:
+        raise NotImplementedError
+
+    def __bitoList__(self) -> T.Any$[]:
+        raise NotImplementedError
+
+    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any, /) -> T.Any:
+        raise NotImplementedError
+
+    def __fmap__(self, g: T.Any -> T.Any) -> T.Any = self.__bimap__(ident, g)
+
+    def __toList__(self) -> T.Any$[] = [e.x for e in self.__bitoList__() if e `isinstance` Right]
+
+    def __traverse__(self, g: T.Any -> T.Any) -> T.Any = self.__bitraverse__(pure, g)
+
+
+__all__ = ["Bifunctorial"]

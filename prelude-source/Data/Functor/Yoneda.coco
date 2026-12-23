@@ -1,0 +1,141 @@
+"""
+Data.Functor.Yoneda (the kan-extensions package): a Functor whose fmaps are
+put together, and done at once by lowerYoneda.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, alt, ap, asTypeOf, bind, empty, \fmap, pure
+from prelude.base.foldable import \maximum, \minimum, toList, traverse
+from prelude.base.newtype import Wrapper
+from prelude.base.show import showsPrec
+from prelude.Control.Comonad import extend, extract
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Kan.Ran import Ran
+from prelude.Data.Functor.Rep import index, tabulate
+
+
+data Yoneda(runYoneda: (T.Any -> T.Any) -> T.Any) from Wrapper, Monadic[T.Any]:
+    """
+    newtype Yoneda f a = Yoneda {runYoneda :: forall b. (a -> b) -> f b}
+    -- everything that f is, Yoneda f is too
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Yoneda = Yoneda(k => self.runYoneda(func ..> k))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Yoneda = Yoneda(k => pure(k(x)))
+
+    def __ap__(self, other: Yoneda) -> Yoneda =
+        Yoneda(k => ap(self.runYoneda(f => f ..> k), lowerYoneda(other)))
+
+    def __bind__(self, func: T.Any -> Yoneda) -> Yoneda =
+        Yoneda(k => bind(lowerYoneda(self), x => (func(x) `asTypeOf` self).runYoneda(k)))
+
+    @staticmethod
+    def __empty__() -> Yoneda = Yoneda(const(empty))
+
+    def __alt__(self, other: Yoneda) -> Yoneda = Yoneda(k => alt(self.runYoneda(k), other.runYoneda(k)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> Yoneda = liftYoneda(m)
+
+    def __extract__(self) -> T.Any = extract(lowerYoneda(self))
+
+    def __extend__(self, func: Yoneda -> T.Any) -> Yoneda = liftYoneda(extend(liftYoneda ..> func, lowerYoneda(self)))
+
+    def __lower__(self) -> T.Any = lowerYoneda(self)
+
+    def __toList__(self) -> T.Any$[] = toList(lowerYoneda(self))
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = fmap(liftYoneda, traverse(func, lowerYoneda(self)))
+
+    def __indexRep__(self, position: T.Any) -> T.Any = index(lowerYoneda(self), position)
+
+    def __tabulate__(self, func: T.Any -> T.Any) -> Yoneda = liftYoneda(tabulate(lowerYoneda(self), func))
+
+    def __eq__(self, other: object) -> bool = other `isinstance` Yoneda and lowerYoneda(self) == lowerYoneda(other)
+
+    def __lt__(self, other: T.Any) -> bool = lowerYoneda(self) < lowerYoneda(other)
+
+    def __le__(self, other: T.Any) -> bool = lowerYoneda(self) <= lowerYoneda(other)
+
+    def __gt__(self, other: T.Any) -> bool = lowerYoneda(self) > lowerYoneda(other)
+
+    def __ge__(self, other: T.Any) -> bool = lowerYoneda(self) >= lowerYoneda(other)
+
+    def __hash__(self) -> int = hash((Yoneda, lowerYoneda(self)))
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        s => (f"({shown})" if d > 10 else shown) + s where:
+            shown = "liftYoneda " + showsPrec(11, lowerYoneda(self))("")
+
+    def __repr__(self) -> str = f"liftYoneda({lowerYoneda(self)!r})"
+
+
+def runYoneda(m: Yoneda, func: T.Any -> T.Any) -> T.Any =
+    """
+    runYoneda :: Yoneda f a -> (a -> b) -> f b
+    """
+    m.runYoneda(func)
+
+
+def liftYoneda(xs: T.Any) -> Yoneda =
+    """
+    liftYoneda :: Functor f => f a -> Yoneda f a
+    """
+    Yoneda(k => fmap(k, xs))
+
+
+def lowerYoneda(m: Yoneda) -> T.Any =
+    """
+    lowerYoneda :: Yoneda f a -> f a
+    -- does the fmaps
+    """
+    m.runYoneda(ident)
+
+
+def maxF(x: Yoneda, y: Yoneda) -> Yoneda =
+    """
+    maxF :: (Functor f, Ord (f a)) => Yoneda f a -> Yoneda f a -> Yoneda f a
+    """
+    liftYoneda(maximum([lowerYoneda(x), lowerYoneda(y)]))
+
+
+def minF(x: Yoneda, y: Yoneda) -> Yoneda =
+    """
+    minF :: (Functor f, Ord (f a)) => Yoneda f a -> Yoneda f a -> Yoneda f a
+    """
+    liftYoneda(minimum([lowerYoneda(x), lowerYoneda(y)]))
+
+
+maxM = maxF
+minM = minF
+
+
+def yonedaToRan(m: Yoneda) -> Ran =
+    """
+    yonedaToRan :: Yoneda f a -> Ran Identity f a
+    """
+    Ran(k => m.runYoneda(k ..> .runIdentity))
+
+
+def ranToYoneda(m: Ran) -> Yoneda =
+    """
+    ranToYoneda :: Ran Identity f a -> Yoneda f a
+    """
+    Yoneda(k => m.runRan(k ..> Identity))
+
+
+__all__ = [
+    "Yoneda",
+    "runYoneda",
+    "liftYoneda",
+    "lowerYoneda",
+    "yonedaToRan",
+    "ranToYoneda",
+    "maxF",
+    "minF",
+    "maxM",
+    "minM",
+]

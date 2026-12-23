@@ -1,0 +1,87 @@
+"""
+Data.Profunctor.Ran (the profunctors package): the right Kan extension of
+one profunctor along another, and of one along itself (Codensity).
+"""
+
+import typing as T
+
+from prelude.base.newtype import Wrapper
+from prelude.Control.Category import dot
+from prelude.Data.Profunctor import lmap, rmap
+from prelude.Data.Profunctor.Composition import Procompose
+from prelude.Data.Profunctor.Internal import Rmapped
+
+
+data Ran(runRan: T.Any -> T.Any) from Rmapped, Wrapper:
+    """
+    newtype Ran p q a b = Ran {runRan :: forall x. p x a -> q x b}
+    -- what there is to go after p to get q
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Ran =
+        Ran(rmap$(f) ..> self.runRan ..> rmap$(g))
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Ran = Ran(rmap$(func))
+
+    def __andThen__(self, other: Ran) -> Ran = Ran(self.runRan ..> other.runRan)
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Ran = Ran(self.runRan ..> nat)
+
+    # (for a Category)
+    def __biextract__(self) -> T.Any = self.runRan(ident)
+
+    def __biextend__(self, func: Ran -> T.Any) -> Ran = Ran(p => func(Ran(q => self.runRan(dot(p, q)))))
+
+
+runRan = .runRan
+
+
+def decomposeRan(m: Procompose) -> T.Any =
+    """
+    decomposeRan :: Procompose (Ran q p) q :-> p
+    """
+    m.outer.runRan(m.inner)
+
+
+def precomposeRan(m: Procompose) -> Ran =
+    """
+    precomposeRan :: Profunctor q => Procompose q (Ran p (->)) :-> Ran p q
+    """
+    Ran(p => lmap(m.inner.runRan(p), m.outer))
+
+
+def curryRan(nat: Procompose -> T.Any, p: T.Any) -> Ran =
+    """
+    curryRan :: (Procompose p q :-> r) -> p :-> Ran q r
+    """
+    Ran(q => nat(Procompose(p, q)))
+
+
+def uncurryRan(nat: T.Any -> Ran, m: Procompose) -> T.Any =
+    """
+    uncurryRan :: (p :-> Ran q r) -> Procompose p q :-> r
+    """
+    nat(m.outer).runRan(m.inner)
+
+
+#: newtype Codensity p a b = Codensity {runCodensity :: forall x. p x a -> p x b}
+#: -- the same as Ran p p
+Codensity = Ran
+runCodensity = runRan
+
+#: decomposeCodensity :: Procompose (Codensity p) p a b -> p a b
+decomposeCodensity = decomposeRan
+
+
+__all__ = [
+    "Ran",
+    "runRan",
+    "decomposeRan",
+    "precomposeRan",
+    "curryRan",
+    "uncurryRan",
+    "Codensity",
+    "runCodensity",
+    "decomposeCodensity",
+]

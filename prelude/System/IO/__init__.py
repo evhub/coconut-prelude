@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1036ed77
+# __coconut_hash__ = 0xb429330d
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ not with both.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1220,7 +1220,7 @@ class HandlePosn(_coconut.typing.NamedTuple("HandlePosn", [("handle", 'T.Any'), 
         __reduce__ = _coconut_data_reduce  #379 (line in Coconut source)
 
     def __show__(self) -> str:  #384 (line in Coconut source)
-        return "{_coconut_format_0!r} at position {_coconut_format_1}".format(_coconut_format_0=(self.handle), _coconut_format_1=(self.position))  #384 (line in Coconut source)
+        return f"{self.handle!r} at position {self.position}"  #384 (line in Coconut source)
 
 
 
@@ -1464,7 +1464,7 @@ else:  #483 (line in Coconut source)
             if _coconut_match_check_6:  #485 (line in Coconut source)
                 handle = _coconut_match_set_name_handle  #485 (line in Coconut source)
 
-                return "{{loc={_coconut_format_0},type=closed}}".format(_coconut_format_0=(_location(handle)))  #485 (line in Coconut source)
+                return f"{{loc={_location(handle)},type=closed}}"  #485 (line in Coconut source)
 
         if not _coconut_match_check_6:  #486 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #486 (line in Coconut source)
@@ -1483,7 +1483,7 @@ else:  #483 (line in Coconut source)
                 _coconut_where_access_0 = " and ".join((kind for kind in ("readable", "writable") if getattr(handle, kind)()))  #488 (line in Coconut source)
 
 
-                return "{{loc={_coconut_format_0},type={_coconut_format_1},buffering={_coconut_format_2}}}".format(_coconut_format_0=(_location(handle)), _coconut_format_1=(_coconut_where_access_0), _coconut_format_2=(_show_buffering(_get_buffering(handle))))  #487 (line in Coconut source)
+                return f"{{loc={_location(handle)},type={_coconut_where_access_0},buffering={_show_buffering(_get_buffering(handle))}}}"  #487 (line in Coconut source)
 
 
         if _coconut_match_check_6 is False:  #483 (line in Coconut source)
@@ -1582,7 +1582,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #532 (
 def _make_encoding(name: str) -> TextEncoding:  #540 (line in Coconut source)
     codec, _, suffix = name.partition("//")  #541 (line in Coconut source)
     if suffix not in _error_suffixes or safe_call("".encode, codec).error is not None:  #542 (line in Coconut source)
-        raise _io_error(InvalidArgument(), "mkTextEncoding", "unknown encoding: {_coconut_format_0}".format(_coconut_format_0=(name)))  #543 (line in Coconut source)
+        raise _io_error(InvalidArgument(), "mkTextEncoding", f"unknown encoding: {name}")  #543 (line in Coconut source)
     return TextEncoding(name, codec, _error_suffixes[suffix])  #544 (line in Coconut source)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc3ccc46
+# __coconut_hash__ = 0x9a9fda24
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Data/Scientific.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ ends, as 1/3's doesn't.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1434,7 +1434,7 @@ else:  #312 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #316 (line in Coconut source)
                     if _coconut_case_match_check_0 is True:  #316 (line in Coconut source)
                         return _coconut_tail_call_of(error)(  #316 (line in Coconut source)
-                            "Data.Scientific.fromRational: {_coconut_format_0} has a repeating decimal expansion, which a Scientific can't hold".format(_coconut_format_0=(x))  #317 (line in Coconut source)
+                            f"Data.Scientific.fromRational: {x} has a repeating decimal expansion, which a Scientific can't hold"  #317 (line in Coconut source)
                             + " (convert to a float instead, or use fromRationalRepetend)")  #318 (line in Coconut source)
 
 
@@ -1768,7 +1768,7 @@ def fromFloatDigits(x: float) -> Scientific:  #424 (line in Coconut source)
 
 
     if not _math.isfinite(x):  #431 (line in Coconut source)
-        return _coconut_tail_call_of(error)("Data.Scientific.fromFloatDigits: {_coconut_format_0} isn't a finite number".format(_coconut_format_0=(x)))  #431 (line in Coconut source)
+        return _coconut_tail_call_of(error)(f"Data.Scientific.fromFloatDigits: {x} isn't a finite number")  #431 (line in Coconut source)
     if x < 0:  #432 (line in Coconut source)
         return -fromFloatDigits(-x)  #432 (line in Coconut source)
     return _coconut_tail_call_of(Scientific)(reduce(lambda n, d: n * 10 + d, _coconut_where_digits_0, 0), _coconut_where_e_3 - len(_coconut_where_digits_0) if x else 0)  #433 (line in Coconut source)

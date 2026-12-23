@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x26bf09f5
+# __coconut_hash__ = 0x7c6d417f
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Regex/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ _groups goes down the tree again to find which part matched what.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1737,7 +1737,7 @@ else:  #186 (line in Coconut source)
                 if _coconut_match_check_7:  #191 (line in Coconut source)
                     ps = _coconut_match_set_name_ps  #191 (line in Coconut source)
 
-                    return "(?:{_coconut_format_0})".format(_coconut_format_0=("|".join(map(_source, ps))))  #191 (line in Coconut source)
+                    return f'(?:{"|".join(map(_source, ps))})'  #191 (line in Coconut source)
 
             if not _coconut_match_check_7:  #192 (line in Coconut source)
                 if TYPE_CHECKING:  #192 (line in Coconut source)
@@ -1755,7 +1755,7 @@ else:  #186 (line in Coconut source)
                 if _coconut_match_check_7:  #192 (line in Coconut source)
                     p = _coconut_match_set_name_p  #192 (line in Coconut source)
 
-                    return "(?:{_coconut_format_0})?".format(_coconut_format_0=(_source(p)))  #192 (line in Coconut source)
+                    return f"(?:{_source(p)})?"  #192 (line in Coconut source)
 
             if not _coconut_match_check_7:  #193 (line in Coconut source)
                 if TYPE_CHECKING:  #193 (line in Coconut source)
@@ -1777,7 +1777,7 @@ else:  #186 (line in Coconut source)
                     p = _coconut_match_set_name_p  #193 (line in Coconut source)
                     least = _coconut_match_set_name_least  #193 (line in Coconut source)
 
-                    return "(?:{_coconut_format_0})".format(_coconut_format_0=(_source(p))) + ("+" if least else "*")  #193 (line in Coconut source)
+                    return f"(?:{_source(p)})" + ("+" if least else "*")  #193 (line in Coconut source)
 
             if not _coconut_match_check_7:  #194 (line in Coconut source)
                 if TYPE_CHECKING:  #194 (line in Coconut source)
@@ -2093,7 +2093,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #341 (
 @do  #344 (line in Coconut source)
 async def _class_named() -> Parsec[str]:  #345 (line in Coconut source)
     name = await try_(_named(":"))  #346 (line in Coconut source)
-    return pure(_classes[name]) if name in _classes else fail("there's no class of characters [:{_coconut_format_0}:]".format(_coconut_format_0=(name)))  #347 (line in Coconut source)
+    return pure(_classes[name]) if name in _classes else fail(f"there's no class of characters [:{name}:]")  #347 (line in Coconut source)
 
 
 
@@ -2108,7 +2108,7 @@ async def _range() -> Parsec[str]:  #351 (line in Coconut source)
         return fail("a collating element has to be one character")  #355 (line in Coconut source)
     if hi < lo:  #356 (line in Coconut source)
         return fail("a range that ends before it starts")  #357 (line in Coconut source)
-    return pure(re.escape(lo) if hi == lo else "{_coconut_format_0}-{_coconut_format_1}".format(_coconut_format_0=(re.escape(lo)), _coconut_format_1=(re.escape(hi))))  #358 (line in Coconut source)
+    return pure(re.escape(lo) if hi == lo else f"{re.escape(lo)}-{re.escape(hi)}")  #358 (line in Coconut source)
 
 
 

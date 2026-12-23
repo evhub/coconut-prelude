@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x210fe584
+# __coconut_hash__ = 0xffc1f966
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/base/types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ the Eq and Ord type classes, and basic combinators.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -949,9 +949,9 @@ class Nothing(_coconut_union_Maybe[_coconut_typevar_A_3], _coconut.collections.n
     __slots__ = ()  #142 (line in Coconut source)
     _coconut_is_data = True  #142 (line in Coconut source)
     __match_args__ = ()  #142 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #142 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #142 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #142 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #142 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #142 (line in Coconut source)
     def __eq__(self, other):  #142 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #142 (line in Coconut source)
@@ -980,9 +980,9 @@ class Just(_coconut_union_Maybe[_coconut_typevar_A_3], _coconut_data_fields_Just
     __slots__ = ()  #143 (line in Coconut source)
     _coconut_is_data = True  #143 (line in Coconut source)
     __match_args__ = ('x',)  #143 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #143 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #143 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #143 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #143 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #143 (line in Coconut source)
     def __eq__(self, other):  #143 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #143 (line in Coconut source)
@@ -1457,9 +1457,9 @@ class Left(_coconut_union_Either[_coconut_typevar_L_0, _coconut_typevar_R_0], _c
     __slots__ = ()  #214 (line in Coconut source)
     _coconut_is_data = True  #214 (line in Coconut source)
     __match_args__ = ('x',)  #214 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #214 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #214 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #214 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #214 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #214 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #214 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #214 (line in Coconut source)
     def __eq__(self, other):  #214 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #214 (line in Coconut source)
@@ -1500,9 +1500,9 @@ class Right(_coconut_union_Either[_coconut_typevar_L_0, _coconut_typevar_R_0], _
     __slots__ = ()  #219 (line in Coconut source)
     _coconut_is_data = True  #219 (line in Coconut source)
     __match_args__ = ('x',)  #219 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #219 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #219 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #219 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #219 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #219 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #219 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #219 (line in Coconut source)
     def __eq__(self, other):  #219 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #219 (line in Coconut source)
@@ -1799,7 +1799,7 @@ class EmptyStructure(ErrorCall, IndexError, ValueError):  #351 (line in Coconut 
 
 def _require_some(name: str, kind: str="list") -> T.NoReturn:  #359 (line in Coconut source)
     """Raise GHC's error for calling a partial function with something empty."""  #360 (line in Coconut source)
-    raise EmptyStructure("Prelude.{_coconut_format_0}: empty {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(kind))) from None  #361 (line in Coconut source)
+    raise EmptyStructure(f"Prelude.{name}: empty {kind}") from None  #361 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_require_some)  #359 (line in Coconut source)

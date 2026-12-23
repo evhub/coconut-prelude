@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -378,15 +378,39 @@ class _coconut:
             return cls
         return set_name
     @staticmethod
+    def next_data_method(self, name, own):
+        """Get the method of self with the given name that comes after own, the one that Coconut gave its data type, other than tuple's (which comes before those of the data type's other base classes), or None if there isn't one."""
+        bases = _coconut.iter(self.__class__.__mro__)
+        for base in bases:
+            if base.__dict__.get(name) is own:
+                break
+        for base in bases:
+            method = base.__dict__.get(name, own)
+            if method is not own and base is not _coconut.tuple:
+                return method.__get__(self, self.__class__) if _coconut.hasattr(method, "__get__") else method
+        return None
+    @staticmethod
     def union_hash(self):
         """The __hash__ of a union variant that has an __eq__ of its own (which on its own would make it unhashable) but gets its __hash__ from the with: block of its union."""
-        for base in self.__class__.__mro__:
-            base_hash = base.__dict__.get("__hash__", _coconut.union_hash)
-            if base_hash is not _coconut.union_hash:
-                if base_hash is None:
-                    break
-                return base_hash.__get__(self, self.__class__)()
-        raise _coconut.TypeError("unhashable type: '" + self.__class__.__name__ + "'")
+        method = _coconut.next_data_method(self, "__hash__", _coconut.union_hash)
+        if method is None:
+            raise _coconut.TypeError("unhashable type: '" + self.__class__.__name__ + "'")
+        return method()
+    @staticmethod
+    def data_add(self, other):
+        """The __add__ of a data type with base classes, which, unlike tuple's, is the one that they define, if any."""
+        method = _coconut.next_data_method(self, "__add__", _coconut.data_add)
+        return _coconut.NotImplemented if method is None else method(other)
+    @staticmethod
+    def data_mul(self, other):
+        """The __mul__ of a data type with base classes (see data_add)."""
+        method = _coconut.next_data_method(self, "__mul__", _coconut.data_mul)
+        return _coconut.NotImplemented if method is None else method(other)
+    @staticmethod
+    def data_rmul(self, other):
+        """The __rmul__ of a data type with base classes (see data_add)."""
+        method = _coconut.next_data_method(self, "__rmul__", _coconut.data_rmul)
+        return _coconut.NotImplemented if method is None else method(other)
     @staticmethod
     def data_fields_make(cls, iterable, _new=tuple.__new__, _tuple=tuple, _len=len):
         """The _make of a data type, which counts the fields it gets without going through its __len__ (which namedtuple's goes through)."""
@@ -1265,14 +1289,14 @@ class _coconut_base_compose(_coconut_compostion_baseclass):
             self._coconut_plain_funcs = _coconut.tuple(f for f, stars, none_aware in self._coconut_func_infos)
         else:
             self._coconut_plain_funcs = None
-    def __call__(self, *args, **kwargs):
-        arg = self._coconut_func(*args, **kwargs) if kwargs else self._coconut_func(*args)
-        plain_funcs = self._coconut_plain_funcs
+    def __call__(_coconut_self, *args, **kwargs):
+        arg = _coconut_self._coconut_func(*args, **kwargs) if kwargs else _coconut_self._coconut_func(*args)
+        plain_funcs = _coconut_self._coconut_plain_funcs
         if plain_funcs is not None:
             for f in plain_funcs:
                 arg = f(arg)
             return arg
-        for f, stars, none_aware in self._coconut_func_infos:
+        for f, stars, none_aware in _coconut_self._coconut_func_infos:
             if none_aware and arg is None:
                 return arg
             if stars == 0:
@@ -1282,7 +1306,7 @@ class _coconut_base_compose(_coconut_compostion_baseclass):
             elif stars == 2:
                 arg = f(**arg)
             else:
-                raise _coconut.RuntimeError("invalid internal stars value " + _coconut.repr(stars) + " in " + _coconut.repr(self) + " (you should report this at https://github.com/evhub/coconut/issues/new)")
+                raise _coconut.RuntimeError("invalid internal stars value " + _coconut.repr(stars) + " in " + _coconut.repr(_coconut_self) + " (you should report this at https://github.com/evhub/coconut/issues/new)")
         return arg
     def __repr__(self):
         return _coconut.repr(self._coconut_func) + " " + " ".join(".." + "?"*none_aware + "*"*stars + "> " + _coconut.repr(f) for f, stars, none_aware in self._coconut_func_infos)
@@ -3165,7 +3189,7 @@ class recursive_generator(_coconut_base_callable):
         self.func = func
         self.reit_store = {}
         _coconut_update_wrapper(self, func)
-    def __call__(self, *args, **kwargs):
+    def __call__(_coconut_self, *args, **kwargs):
         key = (0, args, _coconut.frozenset(kwargs.items()))
         try:
             _coconut.hash(key)
@@ -3174,10 +3198,10 @@ class recursive_generator(_coconut_base_callable):
                 key = (1, _coconut.pickle.dumps(key, -1))
             except _coconut.Exception:
                 raise _coconut.TypeError("recursive_generator() requires function arguments to be hashable or pickleable") from None
-        reit = self.reit_store.get(key)
+        reit = _coconut_self.reit_store.get(key)
         if reit is None:
             # (setdefault makes sure all threads get the same reiterable)
-            reit = self.reit_store.setdefault(key, _coconut_caching_reiterable(self.func(*args, **kwargs)))
+            reit = _coconut_self.reit_store.setdefault(key, _coconut_caching_reiterable(_coconut_self.func(*args, **kwargs)))
         return reit
     def __repr__(self):
         return "recursive_generator(%r)" % (self.func,)
@@ -3400,11 +3424,11 @@ class _coconut_base_pattern_func(_coconut_base_callable):
         self.__name__ = _coconut.getattr(func, "__name__", self.__name__)
         self.__module__ = _coconut.getattr(func, "__module__", self.__module__)
         self.__qualname__ = _coconut.getattr(func, "__qualname__", self.__qualname__)
-    def __call__(self, *args, **kwargs):
-        patterns = self.patterns
+    def __call__(_coconut_self, *args, **kwargs):
+        patterns = _coconut_self.patterns
         last = _coconut.len(patterns) - 1
         if last:
-            FunctionMatchError = self.FunctionMatchError
+            FunctionMatchError = _coconut_self.FunctionMatchError
             ns_dict = _coconut_match_error_local.__dict__
             contexts = ns_dict.get("contexts")
             if contexts is None:
@@ -3422,19 +3446,19 @@ class _coconut_base_pattern_func(_coconut_base_callable):
                     if contexts[depth] is not None:
                         lazy_call = _coconut_lazy_pattern_calls.get(_coconut_type(result))
                         if lazy_call is not None:
-                            return lazy_call(self, i, result, args, kwargs)
+                            return lazy_call(_coconut_self, i, result, args, kwargs)
                     return result
             finally:
                 contexts.pop()
                 _coconut_pattern_calls.pop()
         return patterns[last](*args, **kwargs)
-    def _coconut_tail_caller(self, *args, **kwargs):
-        return (_coconut_tail_call, self._coconut_tco_func, args, kwargs)
-    def _coconut_tco_func(self, *args, **kwargs):
-        patterns = self.patterns
+    def _coconut_tail_caller(_coconut_self, *args, **kwargs):
+        return (_coconut_tail_call, _coconut_self._coconut_tco_func, args, kwargs)
+    def _coconut_tco_func(_coconut_self, *args, **kwargs):
+        patterns = _coconut_self.patterns
         last = _coconut.len(patterns) - 1
         if last:
-            FunctionMatchError = self.FunctionMatchError
+            FunctionMatchError = _coconut_self.FunctionMatchError
             ns_dict = _coconut_match_error_local.__dict__
             contexts = ns_dict.get("contexts")
             if contexts is None:
@@ -3452,7 +3476,7 @@ class _coconut_base_pattern_func(_coconut_base_callable):
                     if contexts[depth] is not None:
                         lazy_call = _coconut_lazy_pattern_calls.get(_coconut_type(result))
                         if lazy_call is not None:
-                            return lazy_call(self, i, result, args, kwargs)
+                            return lazy_call(_coconut_self, i, result, args, kwargs)
                     return result
             finally:
                 contexts.pop()
@@ -3844,18 +3868,18 @@ def addpattern(base_func, *add_funcs, **kwargs):
 _coconut_addpattern = addpattern
 class _coconut_complex_partial(_coconut_base_callable):
     __slots__ = ("func", "_argdict", "_arglen", "_pos_kwargs", "_stargs", "keywords", "__name__", "_right_arg")
-    def __init__(self, _coconut_func, _coconut_argdict, _coconut_arglen, _coconut_pos_kwargs, *args, **kwargs):
-        self.func = _coconut_func
-        self._argdict = _coconut_argdict
-        self._arglen = _coconut_arglen
-        self._pos_kwargs = _coconut_pos_kwargs
-        self._stargs = args
-        self.keywords = kwargs
-        self.__name__ = _coconut.getattr(_coconut_func, "__name__", None)
+    def __init__(_coconut_self, _coconut_func, _coconut_argdict, _coconut_arglen, _coconut_pos_kwargs, *args, **kwargs):
+        _coconut_self.func = _coconut_func
+        _coconut_self._argdict = _coconut_argdict
+        _coconut_self._arglen = _coconut_arglen
+        _coconut_self._pos_kwargs = _coconut_pos_kwargs
+        _coconut_self._stargs = args
+        _coconut_self.keywords = kwargs
+        _coconut_self.__name__ = _coconut.getattr(_coconut_func, "__name__", None)
         if _coconut_arglen == 2 and _coconut.len(_coconut_argdict) == 1 and 1 in _coconut_argdict and not _coconut_pos_kwargs and not args:
-            self._right_arg = _coconut_argdict[1]
+            _coconut_self._right_arg = _coconut_argdict[1]
         else:
-            self._right_arg = _coconut_sentinel
+            _coconut_self._right_arg = _coconut_sentinel
     def __reduce__(self):
         return (self.__class__, (self.func, self._argdict, self._arglen, self._pos_kwargs) + self._stargs, {"keywords": self.keywords})
     def _coconut_parts(self):
@@ -3874,33 +3898,33 @@ class _coconut_complex_partial(_coconut_base_callable):
     @property
     def required_nargs(self):
         return self._arglen - _coconut.len(self._argdict) + _coconut.len(self._pos_kwargs)
-    def __call__(self, *args, **kwargs):
-        right_arg = self._right_arg
-        if right_arg is not _coconut_sentinel and _coconut.len(args) == 1 and not kwargs and not self.keywords:
-            return self.func(args[0], right_arg)
+    def __call__(_coconut_self, *args, **kwargs):
+        right_arg = _coconut_self._right_arg
+        if right_arg is not _coconut_sentinel and _coconut.len(args) == 1 and not kwargs and not _coconut_self.keywords:
+            return _coconut_self.func(args[0], right_arg)
         callargs = []
         argind = 0
-        for i in _coconut.range(self._arglen):
-            if i in self._argdict:
-                callargs.append(self._argdict[i])
+        for i in _coconut.range(_coconut_self._arglen):
+            if i in _coconut_self._argdict:
+                callargs.append(_coconut_self._argdict[i])
             elif argind >= _coconut.len(args):
-                raise _coconut.TypeError("expected at least " + _coconut.str(self.required_nargs) + " argument(s) to " + _coconut.repr(self))
+                raise _coconut.TypeError("expected at least " + _coconut.str(_coconut_self.required_nargs) + " argument(s) to " + _coconut.repr(_coconut_self))
             else:
                 callargs.append(args[argind])
                 argind += 1
-        for k in self._pos_kwargs:
+        for k in _coconut_self._pos_kwargs:
             if k in kwargs:
-                raise _coconut.TypeError(_coconut.repr(k) + " is an invalid keyword argument for " + _coconut.repr(self))
+                raise _coconut.TypeError(_coconut.repr(k) + " is an invalid keyword argument for " + _coconut.repr(_coconut_self))
             elif argind >= _coconut.len(args):
-                raise _coconut.TypeError("expected at least " + _coconut.str(self.required_nargs) + " argument(s) to " + _coconut.repr(self))
+                raise _coconut.TypeError("expected at least " + _coconut.str(_coconut_self.required_nargs) + " argument(s) to " + _coconut.repr(_coconut_self))
             else:
                 kwargs[k] = args[argind]
                 argind += 1
-        callargs += self._stargs
+        callargs += _coconut_self._stargs
         callargs += args[argind:]
-        callkwargs = self.keywords.copy()
+        callkwargs = _coconut_self.keywords.copy()
         callkwargs.update(kwargs)
-        return self.func(*callargs, **callkwargs)
+        return _coconut_self.func(*callargs, **callkwargs)
     def __repr__(self):
         args = []
         for i in _coconut.range(self._arglen):
@@ -4939,12 +4963,12 @@ class flip(_coconut_base_callable):
                 raise _coconut.ValueError("flip: nargs cannot be negative")
     def __reduce__(self):
         return (self.__class__, (self.func, self.nargs))
-    def __call__(self, *args, **kwargs):
-        if self.nargs is None:
+    def __call__(_coconut_self, *args, **kwargs):
+        if _coconut_self.nargs is None:
             args = args[::-1]
-        elif self.nargs != 0:
-            args = args[self.nargs-1::-1] + args[self.nargs:]
-        return self.func(*args, **kwargs) if kwargs else self.func(*args)
+        elif _coconut_self.nargs != 0:
+            args = args[_coconut_self.nargs-1::-1] + args[_coconut_self.nargs:]
+        return _coconut_self.func(*args, **kwargs) if kwargs else _coconut_self.func(*args)
     def __repr__(self):
         return "flip(%r%s)" % (self.func, "" if self.nargs is None else ", " + _coconut.repr(self.nargs))
 class const(_coconut_base_callable):
@@ -4954,8 +4978,8 @@ class const(_coconut_base_callable):
         self.value = value
     def __reduce__(self):
         return (self.__class__, (self.value,))
-    def __call__(self, *args, **kwargs):
-        return self.value
+    def __call__(_coconut_self, *args, **kwargs):
+        return _coconut_self.value
     def __repr__(self):
         return "const(%s)" % (_coconut.repr(self.value),)
 class _coconut_lifted(_coconut_base_callable):
@@ -4975,20 +4999,20 @@ class _coconut_lifted(_coconut_base_callable):
             for k in _coconut.sorted(func_kwargs):
                 parts += (k, func_kwargs[k])
         return parts
-    def __call__(self, *args, **kwargs):
-        func_kwargs = self.func_kwargs
-        if self.apart:
-            func_args = self.func_args
+    def __call__(_coconut_self, *args, **kwargs):
+        func_kwargs = _coconut_self.func_kwargs
+        if _coconut_self.apart:
+            func_args = _coconut_self.func_args
             if _coconut.len(func_args) != _coconut.len(args):
                 raise _coconut.ValueError("lift_apart: expected " + _coconut.str(_coconut.len(func_args)) + " positional arguments (one per lifted function) but got " + _coconut.str(_coconut.len(args)))
             new_args = [f(x) for f, x in _coconut.zip(func_args, args)]
             if not func_kwargs and not kwargs:
-                return self.func(*new_args)
-            return self.func(*new_args, **_coconut_py_dict((k, func_kwargs[k](kwargs[k])) for k in self.func_kwargs.keys() | kwargs.keys()))
-        new_args = [g(*args, **kwargs) for g in self.func_args]
+                return _coconut_self.func(*new_args)
+            return _coconut_self.func(*new_args, **_coconut_py_dict((k, func_kwargs[k](kwargs[k])) for k in func_kwargs.keys() | kwargs.keys()))
+        new_args = [g(*args, **kwargs) for g in _coconut_self.func_args]
         if not func_kwargs:
-            return self.func(*new_args)
-        return self.func(*new_args, **_coconut_py_dict((k, h(*args, **kwargs)) for k, h in func_kwargs.items()))
+            return _coconut_self.func(*new_args)
+        return _coconut_self.func(*new_args, **_coconut_py_dict((k, h(*args, **kwargs)) for k, h in func_kwargs.items()))
     def __repr__(self):
         return "lift%s(%r)(%s)" % (("_apart" if self.apart else ""), self.func, ", ".join([_coconut.repr(g) for g in self.func_args] + [k + "=" + _coconut.repr(h) for k, h in self.func_kwargs.items()]))
 class lift(_coconut_base_callable):
@@ -5016,8 +5040,8 @@ class lift(_coconut_base_callable):
         return (self.__class__, (self.func,))
     def __repr__(self):
         return "lift%s(%r)" % (("_apart" if self._apart else ""), self.func)
-    def __call__(self, *func_args, **func_kwargs):
-        return _coconut_lifted(self._apart, self.func, func_args, func_kwargs)
+    def __call__(_coconut_self, *func_args, **func_kwargs):
+        return _coconut_lifted(_coconut_self._apart, _coconut_self.func, func_args, func_kwargs)
 class lift_apart(lift):
     """Lift a function up so that all of its arguments are functions that each take separate arguments.
 

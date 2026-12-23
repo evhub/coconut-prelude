@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6ed8a70e
+# __coconut_hash__ = 0x65952d70
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ minutes and %M of the hour, %s seconds and %S of the minute, and %Es and
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -292,7 +292,7 @@ class _Parts(_coconut.typing.NamedTuple("_Parts", [("day_", '_coconut.typing.Opt
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('day_', 'tod_', 'zone_', 'posix_'))  #142 (line in Coconut source)
 
 def _missing(part: str) -> T.NoReturn:  #145 (line in Coconut source)
-    raise TypeError("formatTime: the format needs a {_coconut_format_0}, which the value doesn't have".format(_coconut_format_0=(part)))  #146 (line in Coconut source)
+    raise TypeError(f"formatTime: the format needs a {part}, which the value doesn't have")  #146 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_missing)  #145 (line in Coconut source)
@@ -526,7 +526,7 @@ else:  #149 (line in Coconut source)
                 if _coconut_match_check_0:  #166 (line in Coconut source)
                     t = _coconut_match_set_name_t  #166 (line in Coconut source)
 
-                    raise TypeError("formatTime: can't format a {_coconut_format_0}".format(_coconut_format_0=(type(t).__name__)))  #167 (line in Coconut source)
+                    raise TypeError(f"formatTime: can't format a {type(t).__name__}")  #167 (line in Coconut source)
 
 
 
@@ -722,7 +722,7 @@ def _decimal_seconds(pico: int) -> _Text:  #249 (line in Coconut source)
 
 
 #: the specifiers for lengths of time
-    return _Text(("-" if pico < 0 else "") + "{_coconut_format_0}.{_coconut_format_1:012d}".format(_coconut_format_0=(_coconut_where_seconds_0), _coconut_format_1=(_coconut_where_rest_0)).rstrip("0").rstrip("."))  #250 (line in Coconut source)
+    return _Text(("-" if pico < 0 else "") + f"{_coconut_where_seconds_0}.{_coconut_where_rest_0:012d}".rstrip("0").rstrip("."))  #250 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decimal_seconds)  #249 (line in Coconut source)
 
@@ -1078,7 +1078,7 @@ else:  #295 (line in Coconut source)
                 t = _coconut_match_set_name_t  #311 (line in Coconut source)
                 if (isinstance)(t, (_Duration, Month)):  #311 (line in Coconut source)
 
-                    raise ValueError("formatTime: {_coconut_format_0!r} doesn't format a {_coconut_format_1}".format(_coconut_format_0=(m.group(0)), _coconut_format_1=(type(t).__name__.lstrip('_'))))  #312 (line in Coconut source)
+                    raise ValueError(f"formatTime: {m.group(0)!r} doesn't format a {type(t).__name__.lstrip('_')}")  #312 (line in Coconut source)
                 else:  #311 (line in Coconut source)
                     _coconut_match_check_2 = False  #311 (line in Coconut source)
 
@@ -1148,7 +1148,7 @@ else:  #295 (line in Coconut source)
             if _coconut_match_check_2:  #317 (line in Coconut source)
                 m = _coconut_match_set_name_m  #317 (line in Coconut source)
 
-                raise ValueError("formatTime: unknown specifier {_coconut_format_0!r}".format(_coconut_format_0=(m.group(0))))  #318 (line in Coconut source)
+                raise ValueError(f"formatTime: unknown specifier {m.group(0)!r}")  #318 (line in Coconut source)
 
 
 
@@ -1329,7 +1329,7 @@ else:  #384 (line in Coconut source)
                 m = _coconut_match_set_name_m  #389 (line in Coconut source)
                 if m.group(0).startswith("%"):  #389 (line in Coconut source)
 
-                    raise ValueError("parseTimeM: unknown specifier {_coconut_format_0!r}".format(_coconut_format_0=(m.group(0))))  #390 (line in Coconut source)
+                    raise ValueError(f"parseTimeM: unknown specifier {m.group(0)!r}")  #390 (line in Coconut source)
                 else:  #389 (line in Coconut source)
                     _coconut_match_check_3 = False  #389 (line in Coconut source)
 
@@ -1902,7 +1902,7 @@ else:  #476 (line in Coconut source)
             if _coconut_match_check_8:  #498 (line in Coconut source)
                 tp = _coconut_match_set_name_tp  #498 (line in Coconut source)
 
-                raise TypeError("parseTimeM: can't parse a {_coconut_format_0!r}".format(_coconut_format_0=(tp)))  #499 (line in Coconut source)
+                raise TypeError(f"parseTimeM: can't parse a {tp!r}")  #499 (line in Coconut source)
 
 
 
@@ -1946,7 +1946,7 @@ def parseTimeM(tp: T.Any, accept_ws: bool, locale: TimeLocale, fmt: str, s: str)
     result = _parse(tp, accept_ws, locale, [(fmt, s),])  #523 (line in Coconut source)
     if (isinstance)(result, Just):  #524 (line in Coconut source)
         return _coconut_tail_call_of(pure)(result.x)  #524 (line in Coconut source)
-    return _coconut_tail_call_of(fail)("parseTimeM: no parse of {_coconut_format_0!r}".format(_coconut_format_0=(s)))  #524 (line in Coconut source)
+    return _coconut_tail_call_of(fail)(f"parseTimeM: no parse of {s!r}")  #524 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTimeM)  #516 (line in Coconut source)
@@ -1968,7 +1968,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseTimeOrError)  #527 (line i
 
 
 def _no_parse(s: str) -> T.NoReturn:  #536 (line in Coconut source)
-    raise ValueError("parseTimeOrError: no parse of {_coconut_format_0!r}".format(_coconut_format_0=(s)))  #537 (line in Coconut source)
+    raise ValueError(f"parseTimeOrError: no parse of {s!r}")  #537 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_no_parse)  #536 (line in Coconut source)

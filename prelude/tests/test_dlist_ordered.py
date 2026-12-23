@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x336f9523
+# __coconut_hash__ = 0x171facf8
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_dlist_ordered.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -243,7 +243,7 @@ def test_ordered_the_rest() -> None:  #111 (line in Coconut source)
     assert list(O.nub([2, 0, 1, 3, 3])) == [2, 3]  #117 (line in Coconut source)
     assert O.nubSortOn(lambda x: x % 3, [5, 1, 4, 3, 2]) == [3, 1, 5] and O.sortOn_((_coconut_minus), [1, 3, 2]) == [3, 2, 1]  #118 (line in Coconut source)
     assert O.nubSortBy(lambda a, b: compare(b, a), [1, 2, 2]) == [2, 1]  #119 (line in Coconut source)
-    assert O.foldt(lambda a, b: "({_coconut_format_0}{_coconut_format_1})".format(_coconut_format_0=(a), _coconut_format_1=(b)), "", "abcde") == "(((ab)(cd))e)"  #120 (line in Coconut source)
+    assert O.foldt(lambda a, b: f"({a}{b})", "", "abcde") == "(((ab)(cd))e)"  #120 (line in Coconut source)
     assert O.foldt_((_coconut.operator.add), 0, []) == 0  #121 (line in Coconut source)
     @_coconut_tco  #122 (line in Coconut source)
     def _coconut_lambda_0(a: T.Any, b: T.Any):  #122 (line in Coconut source)

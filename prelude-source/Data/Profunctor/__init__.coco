@@ -8,22 +8,28 @@ and covariant in their second, like functions (the profunctors package).
     left_(h)(Left(x)) == Left(h(x))          # Choice
 
 Instances: functions, Star (Kleisli arrows a -> f b), Costar (f a -> b),
-Forget (a -> r, ignoring the output), and any type with the methods
-__dimap__(self, f, g) (Profunctor), __first__/__second__ (Strong),
-__left__/__right__ (Choice), __closed__ (Closed), and __map__ (Mapping).
+Forget (a -> r, ignoring the output), every Arrow (so there's no need for
+Haskell's WrappedArrow), and any type with the methods __dimap__(self, f, g)
+(Profunctor), __first__/__second__ (Strong), __left__/__right__ (Choice),
+__closed__ (Closed), __wander__(self, trav) (Traversing), __map__ or
+__roam__(self, func) (Mapping), __unfirst__/__unsecond__ (Costrong), and
+__unleft__/__unright__ (Cochoice).
 
 Haskell's first', second', left', right', map', uncurry', and curry' are
 first_, second_, left_, right_, map_, uncurry_, and curry_; traverse' is
-traverseP (traverse_ is Data.Foldable's).
+traverseP (traverse_ is Data.Foldable's). There's no Data.Profunctor.Unsafe,
+since comments start with the # of its operators, (#.) and (.#).
 """
 
 import typing as T
 
 from prelude.base.instances import defines, method
-from prelude.base.classes import \fmap, pure, mempty, asTypeOf
+from prelude.base.classes import Monadic, alt, ap, asTypeOf, bind, empty, \fmap, mappend, mempty, pure
 from prelude.base.types import Either, Left, Right, either
-from prelude.base.foldable import traverse
+from prelude.base.foldable import sequenceA, traverse
 from prelude.base.newtype import Wrapper
+from prelude.Control.Arrow import loop
+from prelude.Control.Category import andThen
 from prelude.Data.Functor.Identity import Identity
 from prelude.Data.Functor.Const import Const
 
@@ -43,6 +49,7 @@ case def dimap:
     """
     type(f: T.Any -> T.Any, g: T.Any -> T.Any, p: T.Any) -> T.Any
     case(f, g, p if p `defines` "__dimap__") = method(p, "__dimap__")(f, g)
+    case(f, g, p if p `defines` "__andThen__") = f `andThen` p `andThen` g
     case(f, g, p if callable(p)) = f ..> p ..> g
     case(_, _, p):
         raise TypeError(f"dimap: {type(p).__name__} is not a Profunctor")
@@ -157,23 +164,102 @@ case def map_:
     """
     type(p: T.Any) -> T.Any
     case(p if p `defines` "__map__") = method(p, "__map__")()
+    case(p if p `defines` "__roam__") = method(p, "__roam__")(func => fmap$(func))
     case(p if callable(p)) = fmap$(p)
     case(p):
         raise TypeError(f"map': {type(p).__name__} is not a Mapping")
 
 
+case def roam:
+    """
+    roam :: Mapping p => ((a -> b) -> s -> t) -> p a b -> p s t
+    -- p applied at every target of a setter, such as fmap or Control.Lens's over(l)
+    """
+    type(setter: T.Any, p: T.Any) -> T.Any
+    case(setter, p if p `defines` "__roam__") = method(p, "__roam__")(setter)
+    case(setter, p if p `defines` "__map__") = dimap(s => _Bar(func => setter(func)(s)), _lent, map_(p))
+    case(setter, p if callable(p)) = setter(p)
+    case(_, p):
+        raise TypeError(f"roam: {type(p).__name__} is not a Mapping")
+
+
+data _Bar(runBar: (T.Any -> T.Any) -> T.Any):
+    """newtype Bar t b a = Bar {runBar :: (a -> b) -> t}, a Functor of what a setter sets"""
+
+    def __fmap__(self, func: T.Any -> T.Any) -> _Bar = _Bar(k => self.runBar(func ..> k))
+
+
+def _lent(bar: _Bar) -> T.Any = bar.runBar(ident)
+
+
+case def unfirst:
+    """
+    unfirst :: Costrong p => p (a, d) (b, d) -> p a b
+    -- feeds the second output back in as the second input, as a thunk (see
+    --  Control.Arrow's loop, which this is for functions and arrows)
+    """
+    type(p: T.Any) -> T.Any
+    case(p if p `defines` "__unfirst__") = method(p, "__unfirst__")()
+    case(p if p `defines` "__unsecond__") = method(dimap(_swap, _swap, p), "__unsecond__")()
+    case(p if p `defines` "__loop__" or not p `defines` "__dimap__" and callable(p)) = loop(p)
+    case(p):
+        raise TypeError(f"unfirst: {type(p).__name__} is not Costrong")
+
+
+case def unsecond:
+    """
+    unsecond :: Costrong p => p (d, a) (d, b) -> p a b
+    -- feeds the first output back in as the first input
+    """
+    type(p: T.Any) -> T.Any
+    case(p if p `defines` "__unsecond__") = method(p, "__unsecond__")()
+    case(p) = unfirst(dimap(_swap, _swap, p))
+
+
+case def unleft:
+    """
+    unleft :: Cochoice p => p (Either a d) (Either b d) -> p a b
+    -- goes around again for as long as the output is a Right
+    """
+    type(p: T.Any) -> T.Any
+    case(p if p `defines` "__unleft__") = method(p, "__unleft__")()
+    case(p if p `defines` "__unright__") = method(dimap(_mirror, _mirror, p), "__unright__")()
+    case(p if not p `defines` "__dimap__" and callable(p)) = Left ..> _until_left$(p)
+    case(p):
+        raise TypeError(f"unleft: {type(p).__name__} is not a Cochoice")
+
+
+def _until_left(p: T.Any -> Either, x: T.Any, wrap: T.Any -> T.Any = ident) -> T.Any:
+    result = p(x)
+    if result `isinstance` Left:
+        return result.x
+    return _until_left(p, wrap(result) `asTypeOf` x, wrap)
+
+
+case def unright:
+    """
+    unright :: Cochoice p => p (Either d a) (Either d b) -> p a b
+    -- goes around again for as long as the output is a Left
+    """
+    type(p: T.Any) -> T.Any
+    case(p if p `defines` "__unright__") = method(p, "__unright__")()
+    case(p) = unleft(dimap(_mirror, _mirror, p))
+
+
 type _Traversal = (T.Any -> T.Any) -> T.Any -> T.Any
 
 
-def wander(trav: _Traversal, p: T.Any) -> T.Any =
+case def wander:
     """
     wander :: Traversing p => (forall f. Applicative f => (a -> f b) -> s -> f t) -> p a b -> p s t
     -- p applied at every target of a van Laarhoven traversal, such as
     --  Control.Lens's traversed, both, or _1 (for functions, Star, and Forget)
     """
-    method(p, "__wander__")(trav) if p `defines` "__wander__" else (
-        s => (trav(p ..> Identity)(s) `asTypeOf` Identity(None)).runIdentity
-    )
+    type(trav: _Traversal, p: T.Any) -> T.Any
+    case(trav, p if p `defines` "__wander__") = method(p, "__wander__")(trav)
+    case(trav, p if callable(p)) = s => (trav(p ..> Identity)(s) `asTypeOf` Identity(None)).runIdentity
+    case(_, p):
+        raise TypeError(f"wander: {type(p).__name__} is not Traversing")
 
 
 def traverseP(p: T.Any) -> T.Any =
@@ -184,10 +270,12 @@ def traverseP(p: T.Any) -> T.Any =
     wander(k => traverse$(k), p)
 
 
-data Star(runStar: T.Any -> T.Any) from Wrapper:
+data Star(runStar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
     """
     newtype Star f d c = Star {runStar :: d -> f c}
-    -- a Kleisli arrow as a profunctor: its outputs are in a Functor
+    -- a Kleisli arrow as a profunctor: its outputs are in a Functor, and it's
+    --  an Applicative, an Alternative, or a Monad in c if f is, and a
+    --  Category if f is a Monad
     """
 
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Star = Star(f ..> self.runStar ..> fmap$(g))
@@ -204,10 +292,44 @@ data Star(runStar: T.Any -> T.Any) from Wrapper:
 
     def __wander__(self, trav: _Traversal) -> Star = Star(trav(self.runStar))
 
+    def __map__(self) -> Star:
+        # (not at the top, since Data.Functor.Rep has instances for types that use this module)
+        from prelude.Data.Distributive import collect
+
+        return Star(collect$(self.runStar))
+
+    def __unright__(self) -> Star = Star(Right ..> _until_right$(self.runStar))
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Star = Star(func ..> pure)
+
+    def __andThen__(self, other: Star) -> Star = Star(x => bind(self.runStar(x), other.runStar))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Star = Star(const(pure(x)))
+
+    def __ap__(self, other: Star) -> Star = Star(x => ap(self.runStar(x), other.runStar(x)))
+
+    def __bind__(self, func: T.Any -> Star) -> Star =
+        Star(x => bind(self.runStar(x), y => (func(y) `asTypeOf` self).runStar(x)))
+
+    @staticmethod
+    def __empty__() -> Star = Star(const(empty))
+
+    def __alt__(self, other: Star) -> Star = Star(x => alt(self.runStar(x), other.runStar(x)))
+
     def __call__(self, x: T.Any) -> T.Any = self.runStar(x)
 
 
-data Costar(runCostar: T.Any -> T.Any) from Wrapper:
+def _until_right(func: T.Any -> T.Any, x: Either) -> T.Any:
+    # (go around with a Left, once the functor's been turned inside out)
+    result = sequenceA(func(x))
+    if result `isinstance` Right:
+        return result.x
+    return _until_right(func, result)
+
+
+data Costar(runCostar: T.Any -> T.Any) from Wrapper, Monadic[T.Any]:
     """
     newtype Costar f d c = Costar {runCostar :: f d -> c}
     -- a co-Kleisli arrow as a profunctor: its inputs are in a Functor
@@ -219,6 +341,19 @@ data Costar(runCostar: T.Any -> T.Any) from Wrapper:
 
     def __closed__(self) -> Costar = Costar(fs => x => self.runCostar(fmap(f => f(x), fs)))
 
+    def __unfirst__(self) -> Costar =
+        Costar(xs => loop(def ((ys, rec)) => self.runCostar(fmap(y => (y, rec), ys)))(xs))
+
+    def __unleft__(self) -> Costar = Costar(xs => _until_left(self.runCostar, fmap(Left, xs), pure))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Costar = Costar(const(x))
+
+    def __ap__(self, other: Costar) -> Costar = Costar(xs => self.runCostar(xs)(other.runCostar(xs)))
+
+    def __bind__(self, func: T.Any -> Costar) -> Costar =
+        Costar(xs => (func(self.runCostar(xs)) `asTypeOf` self).runCostar(xs))
+
     def __call__(self, x: T.Any) -> T.Any = self.runCostar(x)
 
 
@@ -228,6 +363,18 @@ data Forget(runForget: T.Any -> T.Any) from Wrapper:
     -- a getter as a profunctor: it never produces a b, so mapping the
     --  output does nothing (and left' needs r to be a Monoid)
     """
+
+    def __contramap__(self, f: T.Any -> T.Any) -> Forget = self
+
+    def __mappend__(self, other: Forget) -> Forget =
+        Forget(x => mappend(self.runForget(x), other.runForget(x)))
+
+    @staticmethod
+    def __mempty__() -> Forget = Forget(const(mempty))
+
+    def __unleft__(self) -> Forget = Forget(Left ..> self.runForget)
+
+    def __unright__(self) -> Forget = Forget(Right ..> self.runForget)
 
     def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Forget = Forget(f ..> self.runForget)
 
@@ -245,6 +392,11 @@ data Forget(runForget: T.Any -> T.Any) from Wrapper:
         Forget(s => (trav(self.runForget ..> Const)(s) `asTypeOf` Const(mempty)).getConst)
 
 
+runStar = .runStar
+runCostar = .runCostar
+runForget = .runForget
+
+
 __all__ = [
     "Profunctor",
     "dimap",
@@ -259,9 +411,17 @@ __all__ = [
     "closed",
     "curry_",
     "map_",
+    "roam",
+    "unfirst",
+    "unsecond",
+    "unleft",
+    "unright",
     "wander",
     "traverseP",
     "Star",
+    "runStar",
     "Costar",
+    "runCostar",
     "Forget",
+    "runForget",
 ]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x43123f31
+# __coconut_hash__ = 0x10b53a76
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Binary/Get.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ enough input. Long chains of binds run in constant stack space.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -141,9 +141,9 @@ class Get(_coconut_data_fields_Get[_coconut_typevar_A_0], Monadic[_coconut_typev
     __slots__ = ()  #27 (line in Coconut source)
     _coconut_is_data = True  #27 (line in Coconut source)
     __match_args__ = ('action',)  #27 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #27 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #27 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #27 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #27 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #27 (line in Coconut source)
     def __eq__(self, other):  #27 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #27 (line in Coconut source)
@@ -824,7 +824,7 @@ def _run(m: Get[T.Any], inp: _Input, pos: int, window: T.Any, frames: T.Any) -> 
                     return _coconut_tail_call_of(_run)(asGet(labelled), inp, pos, window, (_Named(name), frames))  #162 (line in Coconut source)
 
         if _coconut_case_match_check_0 is False:  #163 (line in Coconut source)
-            raise TypeError("not a Get: {_coconut_format_0!r}".format(_coconut_format_0=(m)))  #164 (line in Coconut source)
+            raise TypeError(f"not a Get: {m!r}")  #164 (line in Coconut source)
         return None  #142 (line in Coconut source)
 
 _coconut_recursive_func_0 = _run  #142 (line in Coconut source)
@@ -1226,7 +1226,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_succeed)  #205 (line in Coconu
 
 
 def _isolate_error(used: int, size: int) -> str:  #221 (line in Coconut source)
-    return "isolate: the decoder consumed {_coconut_format_0} bytes which is less than the expected {_coconut_format_1} bytes".format(_coconut_format_0=(used), _coconut_format_1=(size))  #222 (line in Coconut source)
+    return f"isolate: the decoder consumed {used} bytes which is less than the expected {size} bytes"  #222 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_isolate_error)  #221 (line in Coconut source)
@@ -1390,7 +1390,7 @@ def _finished(decoder: Decoder) -> (_coconut.typing.Tuple[bytes, int, T.Any]):  
             offset = _coconut_match_set_name_offset  #250 (line in Coconut source)
             msg = _coconut_match_set_name_msg  #250 (line in Coconut source)
         if _coconut_case_match_check_5 is True:  #250 (line in Coconut source)
-            return _coconut_tail_call_of(error)("Data.Binary.Get.runGet at position {_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(offset), _coconut_format_1=(msg)))  #250 (line in Coconut source)
+            return _coconut_tail_call_of(error)(f"Data.Binary.Get.runGet at position {offset}: {msg}")  #250 (line in Coconut source)
     if _coconut_case_match_check_5 is False:  #251 (line in Coconut source)
         if TYPE_CHECKING:  #251 (line in Coconut source)
             _coconut_case_match_to_5 = _coconut_case_match_to_5_orig  #251 (line in Coconut source)

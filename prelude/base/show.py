@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb0d87724
+# __coconut_hash__ = 0xa296e703
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/base/show.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Show type class: converting values to Haskell syntax.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -895,7 +895,7 @@ else:  #164 (line in Coconut source)
                 if getattr(x, "__record_syntax__", False):  #167 (line in Coconut source)
 
                     fields = zip(x._fields, tuple.__iter__(x))  #168 (line in Coconut source)
-                    return _coconut_tail_call_of(_paren)(d > 10, type(x).__name__ + " {" + ", ".join(("{_coconut_format_0} = {_coconut_format_1}".format(_coconut_format_0=(k), _coconut_format_1=(showPrec(0, v))) for k, v in fields)) + "}")  #169 (line in Coconut source)
+                    return _coconut_tail_call_of(_paren)(d > 10, type(x).__name__ + " {" + ", ".join((f"{k} = {showPrec(0, v)}" for k, v in fields)) + "}")  #169 (line in Coconut source)
                 else:  #167 (line in Coconut source)
                     _coconut_match_check_3 = False  #167 (line in Coconut source)
 

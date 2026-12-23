@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb603162b
+# __coconut_hash__ = 0xe3dc7b7f
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/FromRow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ __fromRow__ method:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -170,9 +170,9 @@ class RowParser(_coconut_data_fields_RowParser[_coconut_typevar_A_0], Monadic[_c
     __slots__ = ()  #39 (line in Coconut source)
     _coconut_is_data = True  #39 (line in Coconut source)
     __match_args__ = ('run',)  #39 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #39 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #39 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #39 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
     def __eq__(self, other):  #39 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
@@ -689,7 +689,7 @@ def _width(tp: T.Any) -> int:  #134 (line in Coconut source)
             (defines)(origin, "__fromRow__")  #138 (line in Coconut source)
             or origin in (list, T.Any)  #139 (line in Coconut source)
             or (origin is tuple and (not args or args[-1] is ...))):  #140 (line in Coconut source)
-            raise TypeError("no FromRow instance for Maybe[{_coconut_format_0}], whose columns can't be counted".format(_coconut_format_0=(_name_of(origin))))  #142 (line in Coconut source)
+            raise TypeError(f"no FromRow instance for Maybe[{_name_of(origin)}], whose columns can't be counted")  #142 (line in Coconut source)
         if origin is Maybe and args:  #143 (line in Coconut source)
             try:  #144 (line in Coconut source)
                 _coconut_tre_check_0 = _width is _coconut_recursive_func_0  #144 (line in Coconut source)
@@ -871,8 +871,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_unless_null)  #171 (line in Co
 @_coconut_tco  #181 (line in Coconut source)
 def _mismatch(row: Row, slots: int) -> ConversionFailed:  #181 (line in Coconut source)
     return _coconut_tail_call_of(ConversionFailed)(  #182 (line in Coconut source)
-        "{_coconut_format_0} values: {_coconut_format_1}".format(_coconut_format_0=(len(row)), _coconut_format_1=([(_type_name_of(x), _shortened(repr(x))) for x in row])),  #183 (line in Coconut source)
-        "at least {_coconut_format_0} slots in target type".format(_coconut_format_0=(slots)),  #184 (line in Coconut source)
+        f"{len(row)} values: {[(_type_name_of(x), _shortened(repr(x))) for x in row]}",  #183 (line in Coconut source)
+        f"at least {slots} slots in target type",  #184 (line in Coconut source)
         "mismatch between number of columns to convert and number in target type")  #185 (line in Coconut source)
 
 

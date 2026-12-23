@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x182a99c6
+# __coconut_hash__ = 0xdf84b590
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/base/ioerror.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ OSErrors of the matching class, so Python code can catch them as usual.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1033,12 +1033,12 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(annotateIOError)  #255 (line in
 def _show_ioerror(e: BaseException) -> str:  #268 (line in Coconut source)
     """IOErrors are shown as in GHC: "file: location: error type (description)"."""  #269 (line in Coconut source)
     return "".join([  #270 (line in Coconut source)
-        "{_coconut_format_0}: ".format(_coconut_format_0=(name)) if (name := _from_maybe(ioeGetFileName(e))) is not None  #271 (line in Coconut source)
-        else "{_coconut_format_0}: ".format(_coconut_format_0=(getattr(handle, 'name', handle))) if (handle := _from_maybe(ioeGetHandle(e))) is not None  #272 (line in Coconut source)
+        f"{name}: " if (name := _from_maybe(ioeGetFileName(e))) is not None  #271 (line in Coconut source)
+        else f"{getattr(handle, 'name', handle)}: " if (handle := _from_maybe(ioeGetHandle(e))) is not None  #272 (line in Coconut source)
         else "",  #273 (line in Coconut source)
-        "{_coconut_format_0}: ".format(_coconut_format_0=(loc)) if (loc := ioeGetLocation(e)) else "",  #274 (line in Coconut source)
+        f"{loc}: " if (loc := ioeGetLocation(e)) else "",  #274 (line in Coconut source)
         str(ioeGetErrorType(e)),  #275 (line in Coconut source)
-        " ({_coconut_format_0})".format(_coconut_format_0=(desc)) if (desc := _description(e)) else ""])  #276 (line in Coconut source)
+        f" ({desc})" if (desc := _description(e)) else ""])  #276 (line in Coconut source)
 
 
 # The error types and their predicates:

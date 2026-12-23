@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x25bec8a6
+# __coconut_hash__ = 0x5d3e0a7d
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/Graph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ all of fgl's own are the same as Gr, which is the only one here.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -940,7 +940,7 @@ def context(g: Gr[_coconut_typevar_A_30, _coconut_typevar_B_33], v: int) -> Cont
             if _coconut_match_temp_5 is not None:  #424 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #424 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #424 (line in Coconut source)
-            return _coconut_tail_call_of(error)("Match Exception, Node: {_coconut_format_0}".format(_coconut_format_0=(v)))  #425 (line in Coconut source)
+            return _coconut_tail_call_of(error)(f"Match Exception, Node: {v}")  #425 (line in Coconut source)
 
 
     if _coconut_case_match_check_1 is False:  #421 (line in Coconut source)
@@ -1373,7 +1373,7 @@ def prettify(g: Gr[T.Any, T.Any]) -> str:  #669 (line in Coconut source)
     prettify :: (Graph gr, Show a, Show b) => gr a b -> String
     -- a line for each node, such as 1:'a'->[("edge",2)]
     """  #673 (line in Coconut source)
-    return "".join(("{_coconut_format_0}:{_coconut_format_1}->{_coconut_format_2}\n".format(_coconut_format_0=(v), _coconut_format_1=(show(l)), _coconut_format_2=(show(ss))) for _, v, l, ss in map(_coconut_partial(context, g), nodes(g))))  #674 (line in Coconut source)
+    return "".join((f"{v}:{show(l)}->{show(ss)}\n" for _, v, l, ss in map(_coconut_partial(context, g), nodes(g))))  #674 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettify)  #669 (line in Coconut source)

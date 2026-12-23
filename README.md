@@ -114,7 +114,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Semiring` (`.Tropical`, `.Directed`), `prelude.Data.Star`, `.Euclidean`, `.Field`, `.Ring.Ordered` | Semirings, rings, and fields (the semirings package): `plus`, `times`, `zero`, `one`, `power`, `Tropical` for shortest paths, `star`, `gcdExt`, … |
 | `prelude.Data.Functor` (`.Identity`, `.Const`, `.Compose`, `.Product`, `.Sum`) | Functor utilities and the standard functors |
 | `prelude.Data.Functor.Contravariant` | `contramap`, `>$<`, `Predicate`, `Comparison`, `Equivalence`, `Op` |
+| `prelude.Data.Functor.Contravariant.Divisible`, `.Compose` | Consumers made of the ones for their parts (the contravariant package): `divide(user, Predicate(str.isalpha), Predicate((.>=18)))`, `conquer`, `choose`, `lose` |
 | `prelude.Data.Bifunctor`, `.Bifoldable`, `.Bitraversable` | `bimap`, `first`, `second`, `bifoldMap`, `bitraverse`, … over `Either`, tuples, and `Const` |
+| `prelude.Data.Bifunctor.*`, `prelude.Data.Biapplicative` | The bifunctors package: `Biff`, `Clown`, `Joker`, `Fix`, `Flip`, `Join`, `Product`, `Sum`, `Tannen`, `Biap`; and `bipure`, `biliftA2`, `<<*>>`, `traverseBia` |
 | `prelude.Data.Foldable`, `.Traversable` | The Foldable and Traversable classes |
 | `prelude.Data.Char`, `.String` | Character classification (with Haskell's semantics), `GeneralCategory`, `digitToInt`, … |
 | `prelude.Data.CaseInsensitive` | Strings that compare and hash regardless of case: `mk`, `original`, `foldedCase` |
@@ -163,7 +165,11 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.Show.Pretty` | `pPrint` and `ppShow`, which lay out what `show` gives for any value over several lines (the pretty-show package); `reify` reads it into a tree |
 | `prelude.Text.PrettyPrint` (`.HughesPJ`, `.HughesPJClass`) | The pretty package: `<>`, `<+>`, `$$`, `$+$`, `sep`/`cat`/`fsep`/`fcat`, `nest`, `hang`, `punctuate`, `render`, styles and `fullRender`, and `prettyShow` for types that define `__pPrintPrec__` |
 | `prelude.Options.Applicative` | Command-line parsing (the optparse-applicative package): `option`, `strOption`, `flag`, `switch`, `argument`, readers (`auto`, `str_`, `eitherReader`, `maybeReader`), modifiers (`long`, `short`, `metavar`, `help`, `value`, `showDefault`, `hidden`), parsers combined with `<*>`, `<\|>`, `many`, `some`, and `optional`, subcommands (`subparser`/`hsubparser` with `command`), `helper`, `execParser`/`execParserPure`, and optparse's usage lines, wrapped `--help` text (with `Doc`s, styles, and `parserOptionGroup`/`commandGroup` titles), `Missing:` errors, "Did you mean this?" suggestions, preferences (`disambiguate`, `columns`, `helpShowGlobals`, `subparserInline`, …), and bash, zsh, and fish completion (`completeWith`, `action`, `completer`) |
-| `prelude.Data.Profunctor` | Profunctors (the profunctors package): `dimap`, `lmap`, `rmap`, Strong (`first_`, `second_`, `strong`), Choice (`left_`, `right_`), Closed (`closed`, `curry_`), Mapping (`map_`), Traversing (`wander` over Control.Lens traversals, `traverseP`), for functions and the `Star`, `Costar`, and `Forget` profunctors |
+| `prelude.Data.Profunctor` | Profunctors (the profunctors package): `dimap`, `lmap`, `rmap`, Strong (`first_`, `second_`, `strong`), Choice (`left_`, `right_`), Closed (`closed`, `curry_`), Mapping (`map_`), Traversing (`wander` over Control.Lens traversals, `traverseP`), Costrong (`unfirst`), and Cochoice (`unleft`), for functions, every `Arrow`, and the `Star`, `Costar`, and `Forget` profunctors |
+| `prelude.Data.Profunctor.*` | The rest of the profunctors package: `Procompose` and `Rift`, `Ran`, `Cayley`, `Yoneda`, `sieve` and `tabulate`, and each class's free and cofree profunctors (`Tambara`, `Pastro`, `Closure`, …) |
+| `prelude.Data.Functor.Rep`, `prelude.Data.Distributive` | Functors with a fixed set of positions (the adjunctions and distributive packages): `index`, `tabulate`, `distribute`, `cotraverse`, for functions, `complex`, `Compose`, …, and a `data` type with `deriving("Representable")` |
+| `prelude.Control.Comonad.Representable.Store` | `Store` on a table rather than a function, so `extend` works out each position once |
+| `prelude.Data.Functor.Yoneda`, `.Coyoneda`, `.Day`, `.Kan.Ran`, `.Kan.Lan`, `prelude.Control.Monad.Codensity`, `prelude.Control.Comonad.Density` | The kan-extensions package: `liftCoyoneda` makes an instruction without a `Functor` instance work in a `Free` monad, and `Codensity(withFile(path, ReadMode))` opens a file for the rest of a `do` block |
 | `prelude.Data.Functor.Foldable` | Recursion schemes (the recursion-schemes package): `Fix`, `ListF`, `TreeF`, `project`/`embed`, `cata`, `para`, `histo` (with `Cofree`), `ana`, `apo`, `hylo`, `refix`, `hoist`, all in constant stack space |
 | `prelude.Data.List.Split` | The split package: `splitOn`, `splitWhen`, `chunksOf`, `wordsBy`, `linesBy`, `splitPlaces`, `divvy`, and its `Splitter` combinators (`oneOf`, `dropDelims`, `keepDelimsL`, `condense`, `dropBlanks`, …) |
 | `prelude.Data.Algorithm.Diff` (`.DiffOutput`, `.DiffContext`) | The shortest list of changes between two sequences (the Diff package): `getDiff`, `getGroupedDiff`, and `ppDiff` and `prettyContextDiff`, in the formats of `diff` and `diff -u` |
@@ -383,6 +389,15 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.26.0
+
+- New: `Data.Functor.Rep` and `Data.Distributive` (from the **adjunctions** and **distributive** packages), for functors with a fixed set of positions. `deriving("Representable")` makes a `data` type one, whose positions are its fields' names. With them, `Control.Comonad.Representable.Store`.
+- New: the **kan-extensions** package: `Control.Monad.Codensity`, `Control.Comonad.Density`, and `Data.Functor.Yoneda`, `.Coyoneda`, `.Day`, `.Day.Curried`, `.Kan.Ran`, and `.Kan.Lan`. There are no adjunctions, since Haskell finds one of the pair from the other's type.
+- New: the **bifunctors** package's types (`Data.Bifunctor.Biff`, `.Clown`, `.Fix`, `.Flip`, `.Join`, `.Joker`, `.Product`, `.Sum`, `.Tannen`, …) and `Data.Biapplicative`.
+- New: the rest of the **profunctors** package (`Data.Profunctor.Composition`, `.Strong`, `.Choice`, `.Closed`, `.Mapping`, `.Traversing`, `.Sieve`, `.Rep`, `.Cayley`, `.Yoneda`, `.Ran`, `.Monad`, and `.Adjunction`), and `unfirst`, `unleft`, and `roam` in `Data.Profunctor`, whose functions now work on any `Arrow` too. A `Star` or a `Costar` is a `Monad` in its result.
+- New: `Data.Functor.Contravariant.Divisible` and `.Compose` (the **contravariant** package).
+- Compiled with coconut-develop 3.4.0.post0.dev22.
 
 ## Changes in 0.25.0
 

@@ -1,0 +1,106 @@
+"""
+Data.Functor.Kan.Ran (the kan-extensions package): right Kan extensions.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.newtype import Wrapper
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Rep import askRep, index
+
+
+data Ran(runRan: (T.Any -> T.Any) -> T.Any) from Wrapper:
+    """
+    newtype Ran g h a = Ran {runRan :: forall b. (a -> g b) -> h b}
+    -- a Functor, whatever g and h are
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Ran = Ran(k => self.runRan(func ..> k))
+
+
+def runRan(m: Ran, k: T.Any -> T.Any) -> T.Any =
+    """
+    runRan :: Ran g h a -> (a -> g b) -> h b
+    """
+    m.runRan(k)
+
+
+def toRan(nat: T.Any -> T.Any, xs: T.Any) -> Ran =
+    """
+    toRan :: Functor k => (forall a. k (g a) -> h a) -> k b -> Ran g h b
+    """
+    Ran(k => nat(fmap(k, xs)))
+
+
+def fromRan(nat: T.Any -> Ran, xs: T.Any) -> T.Any =
+    """
+    fromRan :: (forall a. k a -> Ran g h a) -> k (g b) -> h b
+    """
+    nat(xs).runRan(ident)
+
+
+def gran(m: Ran) -> T.Any =
+    """
+    gran :: Ran g h (g a) -> h a
+    """
+    m.runRan(ident)
+
+
+def composeRan(m: Ran) -> Ran =
+    """
+    composeRan :: Ran f (Ran g h) a -> Ran (Compose f g) h a
+    """
+    Ran(k => gran(m.runRan(k ..> .getCompose)))
+
+
+def decomposeRan(m: Ran) -> Ran =
+    """
+    decomposeRan :: Functor f => Ran (Compose f g) h a -> Ran f (Ran g h) a
+    """
+    Ran(f => Ran(g => m.runRan(f ..> fmap$(g) ..> Compose)))
+
+
+def repToRan(position: T.Any, x: T.Any) -> Ran =
+    """
+    repToRan :: Representable u => Rep u -> a -> Ran u Identity a
+    """
+    Ran(k => Identity(index(k(x), position)))
+
+
+def ranToRep(like: T.Any, m: Ran) -> (T.Any; T.Any) =
+    """
+    ranToRep :: Representable u => Ran u Identity a -> (Rep u, a)
+    -- like is any value of u (see Data.Functor.Rep)
+    """
+    ranToComposedRep(like, m).runIdentity
+
+
+def composedRepToRan(xs: T.Any) -> Ran =
+    """
+    composedRepToRan :: (Representable u, Functor h) => h (Rep u, a) -> Ran u h a
+    """
+    Ran(k => fmap((def ((position, x)) => index(k(x), position)), xs))
+
+
+def ranToComposedRep(like: T.Any, m: Ran) -> T.Any =
+    """
+    ranToComposedRep :: Representable u => Ran u h a -> h (Rep u, a)
+    """
+    m.runRan(x => fmap((position => (position, x)), askRep(like)))
+
+
+__all__ = [
+    "Ran",
+    "runRan",
+    "toRan",
+    "fromRan",
+    "gran",
+    "composeRan",
+    "decomposeRan",
+    "repToRan",
+    "ranToRep",
+    "composedRepToRan",
+    "ranToComposedRep",
+]

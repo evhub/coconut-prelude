@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8746db9d
+# __coconut_hash__ = 0xed4e7235
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Streaming/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ its first step, by a loop that keeps what comes after on a stack of its own.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -225,9 +225,9 @@ class Step(_coconut_union_Stream[_coconut_typevar_F_0, _coconut_typevar_R_0], _c
     __slots__ = ()  #30 (line in Coconut source)
     _coconut_is_data = True  #30 (line in Coconut source)
     __match_args__ = ('layer',)  #30 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #30 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #30 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #30 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #30 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #30 (line in Coconut source)
     def __eq__(self, other):  #30 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #30 (line in Coconut source)
@@ -257,9 +257,9 @@ class Effect(_coconut_union_Stream[_coconut_typevar_F_0, _coconut_typevar_R_0], 
     __slots__ = ()  #31 (line in Coconut source)
     _coconut_is_data = True  #31 (line in Coconut source)
     __match_args__ = ('action',)  #31 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #31 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #31 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #31 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #31 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #31 (line in Coconut source)
     def __eq__(self, other):  #31 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #31 (line in Coconut source)
@@ -289,9 +289,9 @@ class Return(_coconut_union_Stream[_coconut_typevar_F_0, _coconut_typevar_R_0], 
     __slots__ = ()  #32 (line in Coconut source)
     _coconut_is_data = True  #32 (line in Coconut source)
     __match_args__ = ('result',)  #32 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #32 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #32 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #32 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #32 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #32 (line in Coconut source)
     def __eq__(self, other):  #32 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #32 (line in Coconut source)
@@ -321,9 +321,9 @@ class Delay(_coconut_union_Stream[_coconut_typevar_F_0, _coconut_typevar_R_0], _
     __slots__ = ()  #33 (line in Coconut source)
     _coconut_is_data = True  #33 (line in Coconut source)
     __match_args__ = ('thunk',)  #33 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #33 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #33 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #33 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #33 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #33 (line in Coconut source)
     def __eq__(self, other):  #33 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #33 (line in Coconut source)
@@ -356,9 +356,9 @@ class _After(_coconut_union_Stream[_coconut_typevar_F_0, _coconut_typevar_R_0], 
     __slots__ = ()  #34 (line in Coconut source)
     _coconut_is_data = True  #34 (line in Coconut source)
     __match_args__ = ('stream', 'conts')  #34 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #34 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #34 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #34 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #34 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #34 (line in Coconut source)
     def __eq__(self, other):  #34 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #34 (line in Coconut source)
@@ -392,7 +392,7 @@ def asStream(m: T.Any) -> _Any:  #80 (line in Coconut source)
     """A stream, resolving placeholders like pure(x) and lift(m)."""  #81 (line in Coconut source)
     stream = (asTypeOf)(m, _done)  #82 (line in Coconut source)
     if not (isinstance)(stream, (Step, Effect, Return, Delay, _After)):  #83 (line in Coconut source)
-        raise TypeError("expected a Stream, but got {_coconut_format_0!r} (use lift to run an action in a stream)".format(_coconut_format_0=(stream)))  #84 (line in Coconut source)
+        raise TypeError(f"expected a Stream, but got {stream!r} (use lift to run an action in a stream)")  #84 (line in Coconut source)
     return stream  #85 (line in Coconut source)
 
 

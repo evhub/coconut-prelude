@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x57b8879b
+# __coconut_hash__ = 0x91637c0
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Data/Ix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Bools, Orderings, other Enum types, and tuples of them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -372,7 +372,7 @@ else:  #44 (line in Coconut source)
                 ix = _coconut_match_set_name_ix  #51 (line in Coconut source)
                 if not inRange(bounds, ix):  #51 (line in Coconut source)
 
-                    raise IndexError("Ix.index: index {_coconut_format_0!r} out of range {_coconut_format_1!r}".format(_coconut_format_0=(ix), _coconut_format_1=(bounds)))  #52 (line in Coconut source)
+                    raise IndexError(f"Ix.index: index {ix!r} out of range {bounds!r}")  #52 (line in Coconut source)
 # the indices of tuples are in row-major order
                 else:  #51 (line in Coconut source)
                     _coconut_match_check_3 = False  #51 (line in Coconut source)

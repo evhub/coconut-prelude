@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa8a6dd3a
+# __coconut_hash__ = 0xaef14f0
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Regex/Base.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ A string is a str, or bytes, whose offsets are in bytes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -418,7 +418,7 @@ class MatchResult():  #136 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #180 (line in Coconut source)
-        return "MR {{mrBefore = {_coconut_format_0!r}, mrMatch = {_coconut_format_1!r}, mrAfter = {_coconut_format_2!r}, mrSubList = {_coconut_format_3!r}}}".format(_coconut_format_0=(self.mrBefore), _coconut_format_1=(self.mrMatch), _coconut_format_2=(self.mrAfter), _coconut_format_3=(self.mrSubList))  #181 (line in Coconut source)
+        return f"MR {{mrBefore = {self.mrBefore!r}, mrMatch = {self.mrMatch!r}, mrAfter = {self.mrAfter!r}, mrSubList = {self.mrSubList!r}}}"  #181 (line in Coconut source)
 
 
 
@@ -626,7 +626,7 @@ else:  #202 (line in Coconut source)
             if _coconut_match_check_0:  #210 (line in Coconut source)
                 tp = _coconut_match_set_name_tp  #210 (line in Coconut source)
 
-                return _coconut_tail_call_of(error)("Text.Regex: a match can't be given as {_coconut_format_0!r}".format(_coconut_format_0=(tp)))  #210 (line in Coconut source)
+                return _coconut_tail_call_of(error)(f"Text.Regex: a match can't be given as {tp!r}")  #210 (line in Coconut source)
 
 
 

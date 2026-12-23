@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd28794d5
+# __coconut_hash__ = 0xc0b4bd07
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Data/Foldable1.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ ErrorCall.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -108,7 +108,7 @@ _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_var
 
 def _elements(name: str, xs: _coconut.typing.Iterable[_coconut_typevar_A_0]) -> _coconut.typing.Sequence[_coconut_typevar_A_0]:  #17 (line in Coconut source)
     """The elements of xs, which mustn't be empty."""  #18 (line in Coconut source)
-    return (lambda ys: ys if ys else error("Data.Foldable1.{_coconut_format_0}: empty structure".format(_coconut_format_0=(name))))((tuple)(toList(xs)))  #19 (line in Coconut source)
+    return (lambda ys: ys if ys else error(f"Data.Foldable1.{name}: empty structure"))((tuple)(toList(xs)))  #19 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_elements)  #17 (line in Coconut source)

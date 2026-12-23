@@ -1,0 +1,43 @@
+"""
+Data.Bifunctor.Wrapped (the bifunctors package): a Bifunctor as a Functor, Foldable, and
+Traversable in its second argument.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.newtype import Wrapper
+from prelude.Data.Biapplicative import biliftA2, bipure
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Bifunctor.Internal import Bifunctorial
+from prelude.Data.Bifoldable import _bitoList
+from prelude.Data.Bitraversable import bitraverse
+
+
+data WrapBifunctor(unwrapBifunctor) from Bifunctorial, Wrapper:
+    """
+    newtype WrappedBifunctor p a b = WrapBifunctor {unwrapBifunctor :: p a b}
+    """
+
+    def __bimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> WrapBifunctor =
+        WrapBifunctor(bimap(f, g, self.unwrapBifunctor))
+
+    @staticmethod
+    def __bipure__(a: T.Any, b: T.Any) -> WrapBifunctor = WrapBifunctor(bipure(a, b))
+
+    def __biliftA2__(
+        self, f: (T.Any, T.Any) -> T.Any, g: (T.Any, T.Any) -> T.Any, other: WrapBifunctor
+    ) -> WrapBifunctor = WrapBifunctor(biliftA2(f, g, self.unwrapBifunctor, other.unwrapBifunctor))
+
+    def __bitoList__(self) -> T.Any$[] = _bitoList(self.unwrapBifunctor)
+
+    def __bitraverse__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any =
+        fmap(WrapBifunctor, bitraverse(f, g, self.unwrapBifunctor))
+
+
+WrappedBifunctor = WrapBifunctor
+
+unwrapBifunctor = .unwrapBifunctor
+
+
+__all__ = ["WrappedBifunctor", "WrapBifunctor", "unwrapBifunctor"]

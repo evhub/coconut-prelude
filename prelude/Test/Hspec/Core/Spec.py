@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f75db29
+# __coconut_hash__ = 0xdcaa7967
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Core/Spec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ given to describe as its arguments.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -635,7 +635,7 @@ else:  #113 (line in Coconut source)
                 result = _coconut_match_set_name_result  #116 (line in Coconut source)
 
                 return Failure(  #116 (line in Coconut source)
-                    nothing, Reason("\n".join(["{_coconut_format_0} {_coconut_format_1}:".format(_coconut_format_0=(result.reason), _coconut_format_1=(_numbers(result))),] + _arguments(result))))  #117 (line in Coconut source)
+                    nothing, Reason("\n".join([f"{result.reason} {_numbers(result)}:",] + _arguments(result))))  #117 (line in Coconut source)
 
         if not _coconut_match_check_2:  #119 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #119 (line in Coconut source)
@@ -658,7 +658,7 @@ else:  #113 (line in Coconut source)
                 result = _coconut_match_set_name_result  #119 (line in Coconut source)
 
                 return Failure(exc.location, _with_preface(  #119 (line in Coconut source)
-                    "\n".join(["Falsifiable {_coconut_format_0}:".format(_coconut_format_0=(_numbers(result))),] + _arguments(result)), exc.reason))  #120 (line in Coconut source)
+                    "\n".join([f"Falsifiable {_numbers(result)}:",] + _arguments(result)), exc.reason))  #120 (line in Coconut source)
 
         if not _coconut_match_check_2:  #122 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #122 (line in Coconut source)
@@ -786,10 +786,10 @@ else:  #128 (line in Coconut source)
 
 
 def _numbers(result: T.Any) -> str:  #135 (line in Coconut source)
-    _coconut_where_shrinks_0 = " and {_coconut_format_0}".format(_coconut_format_0=(_plural(result.numShrinks, 'shrink'))) if result.numShrinks else ""  #137 (line in Coconut source)
+    _coconut_where_shrinks_0 = f" and {_plural(result.numShrinks, 'shrink')}" if result.numShrinks else ""  #137 (line in Coconut source)
 
 
-    return "(after {_coconut_format_0}{_coconut_format_1})".format(_coconut_format_0=(_plural(result.numTests, 'test')), _coconut_format_1=(_coconut_where_shrinks_0))  #136 (line in Coconut source)
+    return f"(after {_plural(result.numTests, 'test')}{_coconut_where_shrinks_0})"  #136 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_numbers)  #135 (line in Coconut source)
 
@@ -801,19 +801,18 @@ def _arguments(result: T.Any) -> T.List[str]:  #140 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_arguments)  #140 (line in Coconut source)
 
 
-@_coconut_tco  #143 (line in Coconut source)
 def formatException(exc: BaseException) -> str:  #143 (line in Coconut source)
     """
     formatException :: SomeException -> String
     """  #146 (line in Coconut source)
-    return _coconut_tail_call_of("{_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(type(exc).__name__), _coconut_format_1=(exc)).rstrip)("\n")  #147 (line in Coconut source)
+    return f"{type(exc).__name__}\n{exc}".rstrip("\n")  #147 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(formatException)  #143 (line in Coconut source)
 
 
 def _plural(n: int, word: str) -> str:  #150 (line in Coconut source)
-    return "{_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(word)) + ("" if n == 1 else "s")  #150 (line in Coconut source)
+    return f"{n} {word}" + ("" if n == 1 else "s")  #150 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_plural)  #150 (line in Coconut source)
@@ -1753,9 +1752,9 @@ class SpecM(_coconut_data_fields_SpecM[_coconut_typevar_A_0], Monadic[_coconut_t
     __slots__ = ()  #317 (line in Coconut source)
     _coconut_is_data = True  #317 (line in Coconut source)
     __match_args__ = ('runSpecM',)  #317 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #317 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #317 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #317 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #317 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #317 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #317 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #317 (line in Coconut source)
     def __eq__(self, other):  #317 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #317 (line in Coconut source)

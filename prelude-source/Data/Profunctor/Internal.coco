@@ -1,0 +1,69 @@
+"""
+What the types of Data.Profunctor's modules, and Data.Bifunctor's, have in
+common.
+"""
+
+import typing as T
+
+from prelude.Data.Profunctor import (
+    closed,
+    dimap,
+    first_,
+    left_,
+    map_,
+    right_,
+    second_,
+    unfirst,
+    unleft,
+    unright,
+    unsecond,
+    wander,
+)
+
+
+class Within:
+    """
+    Base class for types that hold profunctors, and are whatever kind of
+    profunctor those are. __within__(func) is itself with func (which takes
+    any kind of p a b to a p s t) applied to what it holds.
+    """
+    __slots__ = ()
+
+    def __within__(self, func: T.Any -> T.Any, /) -> T.Any:
+        raise NotImplementedError
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> T.Any = self.__within__(dimap$(f, g))
+
+    def __first__(self) -> T.Any = self.__within__(first_)
+
+    def __second__(self) -> T.Any = self.__within__(second_)
+
+    def __left__(self) -> T.Any = self.__within__(left_)
+
+    def __right__(self) -> T.Any = self.__within__(right_)
+
+    def __closed__(self) -> T.Any = self.__within__(closed)
+
+    def __map__(self) -> T.Any = self.__within__(map_)
+
+    def __wander__(self, trav: T.Any) -> T.Any = self.__within__(wander$(trav))
+
+    def __unfirst__(self) -> T.Any = self.__within__(unfirst)
+
+    def __unsecond__(self) -> T.Any = self.__within__(unsecond)
+
+    def __unleft__(self) -> T.Any = self.__within__(unleft)
+
+    def __unright__(self) -> T.Any = self.__within__(unright)
+
+    def __loop__(self) -> T.Any = self.__unfirst__()
+
+
+class Rmapped:
+    """Base class that makes a Profunctor a Functor in its output."""
+    __slots__ = ()
+
+    def __fmap__(self, g: T.Any -> T.Any) -> T.Any = dimap(ident, g, self)
+
+
+__all__ = ["Within", "Rmapped"]

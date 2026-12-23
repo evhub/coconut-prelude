@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbbb9f312
+# __coconut_hash__ = 0xb2639e2a
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Libyaml/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ go wrong when reading them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1077,8 +1077,8 @@ class YamlParseException(YamlException):  #156 (line in Coconut source)
 
 
     def __str__(self) -> str:  #165 (line in Coconut source)
-        return "line {_coconut_format_0}, column {_coconut_format_1}: ".format(_coconut_format_0=(self.yamlProblemMark.yamlLine + 1), _coconut_format_1=(self.yamlProblemMark.yamlColumn + 1)) + (  #166 (line in Coconut source)
-            "{_coconut_format_0}: ".format(_coconut_format_0=(self.yamlContext)) if self.yamlContext else ""  #167 (line in Coconut source)
+        return f"line {self.yamlProblemMark.yamlLine + 1}, column {self.yamlProblemMark.yamlColumn + 1}: " + (  #166 (line in Coconut source)
+            f"{self.yamlContext}: " if self.yamlContext else ""  #167 (line in Coconut source)
             ) + self.yamlProblem  #168 (line in Coconut source)
 
 

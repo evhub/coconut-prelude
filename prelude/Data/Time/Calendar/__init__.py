@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5bff623a
+# __coconut_hash__ = 0xfc1a2fd5
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -324,7 +324,7 @@ def showGregorian(day: Day) -> str:  #138 (line in Coconut source)
     _coconut_where_y_2, _coconut_where_m_1, _coconut_where_d_1 = toGregorian(day)  #144 (line in Coconut source)
 
 
-    return "{_coconut_format_0}-{_coconut_format_1:02d}-{_coconut_format_2:02d}".format(_coconut_format_0=(_show_year(_coconut_where_y_2)), _coconut_format_1=(_coconut_where_m_1), _coconut_format_2=(_coconut_where_d_1))  #143 (line in Coconut source)
+    return f"{_show_year(_coconut_where_y_2)}-{_coconut_where_m_1:02d}-{_coconut_where_d_1:02d}"  #143 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(showGregorian)  #138 (line in Coconut source)
 
@@ -812,7 +812,7 @@ class CalendarDiffDays(_coconut.typing.NamedTuple("CalendarDiffDays", [("cdMonth
 
 
     def __show__(self) -> str:  #373 (line in Coconut source)
-        return "P{_coconut_format_0}M{_coconut_format_1}D".format(_coconut_format_0=(self.cdMonths), _coconut_format_1=(self.cdDays))  #373 (line in Coconut source)
+        return f"P{self.cdMonths}M{self.cdDays}D"  #373 (line in Coconut source)
 
 
 

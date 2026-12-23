@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbd09d6d0
+# __coconut_hash__ = 0x25ad2653
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Gzip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ too short for it to be worth it. Files are left as they are, by default.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -739,11 +739,11 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_another_file)  #178 (line in C
 def _cached(folder: str, path: str) -> str:  #181 (line in Coconut source)
     """Where the compressed version of a file is, making it if it isn't there."""  #182 (line in Coconut source)
     stat = _os.stat(path)  #183 (line in Coconut source)
-    key = _hashlib.sha256("{_coconut_format_0}\0{_coconut_format_1}\0{_coconut_format_2}".format(_coconut_format_0=(_os.path.abspath(path)), _coconut_format_1=(stat.st_mtime_ns), _coconut_format_2=(stat.st_size)).encode()).hexdigest()  #184 (line in Coconut source)
+    key = _hashlib.sha256(f"{_os.path.abspath(path)}\0{stat.st_mtime_ns}\0{stat.st_size}".encode()).hexdigest()  #184 (line in Coconut source)
     cached = _os.path.join(folder, key + ".gz")  #185 (line in Coconut source)
     if not _os.path.exists(cached):  #186 (line in Coconut source)
         _os.makedirs(folder, exist_ok=True)  #187 (line in Coconut source)
-        unfinished = "{_coconut_format_0}.{_coconut_format_1}.{_coconut_format_2}".format(_coconut_format_0=(cached), _coconut_format_1=(_os.getpid()), _coconut_format_2=(id(stat)))  #188 (line in Coconut source)
+        unfinished = f"{cached}.{_os.getpid()}.{id(stat)}"  #188 (line in Coconut source)
         with open(path, "rb") as source, _gzip.open(unfinished, "wb") as target:  #189 (line in Coconut source)
             (  #190 (line in Coconut source)
                 (consume)(  #193 (line in Coconut source)

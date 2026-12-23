@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x380218f8
+# __coconut_hash__ = 0xd374263
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/PatriciaTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ as it was.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -233,7 +233,7 @@ class Gr(_coconut_data_fields_Gr[_coconut_typevar_A_2, _coconut_typevar_B_3], _c
 
 
     def __repr__(self) -> str:  #62 (line in Coconut source)
-        return "mkGraph({_coconut_format_0!r}, {_coconut_format_1!r})".format(_coconut_format_0=(_lab_nodes(self)), _coconut_format_1=(_lab_edges(self)))  #62 (line in Coconut source)
+        return f"mkGraph({_lab_nodes(self)!r}, {_lab_edges(self)!r})"  #62 (line in Coconut source)
 
 
     @_coconut_tco  #64 (line in Coconut source)
@@ -532,7 +532,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_add_succ)  #151 (line in Cocon
 
 def _check_node(name: str, tree: _tree.Tree, v: int) -> None:  #155 (line in Coconut source)
     if _tree.lookup(v, tree) is None:  #156 (line in Coconut source)
-        error("{_coconut_format_0}: there's no node {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(v)))  #157 (line in Coconut source)
+        error(f"{name}: there's no node {v}")  #157 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_node)  #155 (line in Coconut source)
@@ -542,7 +542,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_node)  #155 (line in Coc
 def _merge(context: Context[T.Any, T.Any], g: Gr) -> Gr:  #160 (line in Coconut source)
     ps, v, l, ss = context  #161 (line in Coconut source)
     if v in g:  #162 (line in Coconut source)
-        error("insert: node {_coconut_format_0} is already in the graph".format(_coconut_format_0=(v)))  #163 (line in Coconut source)
+        error(f"insert: node {v} is already in the graph")  #163 (line in Coconut source)
     tree = _tree.insert(v, (None, l, None), g.tree)  #164 (line in Coconut source)
     consume((_check_node("insert", tree, w) for _, w in (*ps, *ss)))  #165 (line in Coconut source)
 # (reversed, since labels are latest first)
@@ -831,7 +831,7 @@ def mkGraph(ns: _coconut.typing.Iterable[LNode[_coconut_typevar_A_6]], es: _coco
     edges = list(es)  #216 (line in Coconut source)
     missing = next((u for v, w, _ in edges for u in (v, w) if u not in labels), None)  #217 (line in Coconut source)
     if missing is not None:  #218 (line in Coconut source)
-        error("mkGraph: there's no node {_coconut_format_0}".format(_coconut_format_0=(missing)))  #219 (line in Coconut source)
+        error(f"mkGraph: there's no node {missing}")  #219 (line in Coconut source)
     succs = _index_edges(((v, w, l) for v, w, l in reversed(edges)))  #220 (line in Coconut source)
     preds = _index_edges(((w, v, l) for v, w, l in reversed(edges)))  #221 (line in Coconut source)
     return _coconut_tail_call_of(Gr)(_tree.fromDict({v: (preds.get(v), l, succs.get(v)) for v, l in labels.items()}))  #222 (line in Coconut source)

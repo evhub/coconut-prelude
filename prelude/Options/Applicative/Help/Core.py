@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4d06b680
+# __coconut_hash__ = 0xddfea3e4
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Help.Core: the usage line and the list of options.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -424,7 +424,7 @@ def _option_row(prefs: ParserPrefs, only_global: bool, o: Option) -> T.List[_Row
     """An option's group, and its line in the list, if it has any help."""  #156 (line in Coconut source)
     _coconut_where_props_1 = o.optProps  #161 (line in Coconut source)
     _coconut_where_name_0, _coconut_where___0 = _describe(prefs, ",", True, only_global, o)  #162 (line in Coconut source)
-    _coconut_where_default_0 = noChunk if _coconut_where_props_1.propShowDefault is None else stringChunk("(default: {_coconut_format_0})".format(_coconut_format_0=(_coconut_where_props_1.propShowDefault)))  #163 (line in Coconut source)
+    _coconut_where_default_0 = noChunk if _coconut_where_props_1.propShowDefault is None else stringChunk(f"(default: {_coconut_where_props_1.propShowDefault})")  #163 (line in Coconut source)
 
 
     return ([] if  #157 (line in Coconut source)
@@ -461,7 +461,7 @@ def _titled(  #169 (line in Coconut source)
     _coconut_where_own_0 = fmap(  #187 (line in Coconut source)
         lambda doc:  #188 (line in Coconut source)
             ((above)(_title(0, _coconut_where_title_0), doc) if not  #189 (line in Coconut source)
-            _coconut_where_outer_0 else indent(2 * (_level(_coconut_where_groups_0) - 1), (above)(pretty("- {_coconut_format_0}".format(_coconut_format_0=(_coconut_where_title_0))), indent(2, doc))))  #190 (line in Coconut source)
+            _coconut_where_outer_0 else indent(2 * (_level(_coconut_where_groups_0) - 1), (above)(pretty(f"- {_coconut_where_title_0}"), indent(2, doc))))  #190 (line in Coconut source)
         , _coconut_where_table_0)  #191 (line in Coconut source)
 
 
@@ -473,7 +473,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_titled)  #169 (line in Coconut
 @_coconut_tco  #196 (line in Coconut source)
 def _title(level: int, name: str) -> Doc:  #196 (line in Coconut source)
     if level:  #196 (line in Coconut source)
-        return _coconut_tail_call_of(indent)(2 * (level - 1), "- {_coconut_format_0}".format(_coconut_format_0=(name)))  #196 (line in Coconut source)
+        return _coconut_tail_call_of(indent)(2 * (level - 1), f"- {name}")  #196 (line in Coconut source)
     return _coconut_tail_call_of(pretty)(name)  #196 (line in Coconut source)
 
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x14300e34
+# __coconut_hash__ = 0xda053d06
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Libyaml/Emitter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ emitter after writing it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -783,7 +783,7 @@ def _shown_tag(e: _Emitter, event: Event, tag: Tag) -> str:  #264 (line in Cocon
         return "!" + _escaped_uri(uri[1:])  #270 (line in Coconut source)
     if uri.startswith("tag:yaml.org,2002:") and len(uri) > 18:  #271 (line in Coconut source)
         return "!!" + _escaped_uri(uri[18:])  #272 (line in Coconut source)
-    return "!<{_coconut_format_0}>".format(_coconut_format_0=(_escaped_uri(uri)))  #273 (line in Coconut source)
+    return f"!<{_escaped_uri(uri)}>"  #273 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown_tag)  #264 (line in Coconut source)
@@ -791,7 +791,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_shown_tag)  #264 (line in Coco
 
 @_coconut_tco  #276 (line in Coconut source)
 def _escaped_uri(uri: str) -> str:  #276 (line in Coconut source)
-    return _coconut_tail_call_of(_not_in_tag.sub)((lambda m: "".join(("%{_coconut_format_0:02X}".format(_coconut_format_0=(byte)) for byte in m.group().encode()))), uri)  #277 (line in Coconut source)
+    return _coconut_tail_call_of(_not_in_tag.sub)((lambda m: "".join((f"%{byte:02X}" for byte in m.group().encode()))), uri)  #277 (line in Coconut source)
 
 
 # Collections:
@@ -1035,7 +1035,7 @@ _breaks = _re.compile(r"([\n\u2028\u2029]+)")  #382 (line in Coconut source)
 _unprintable = _re.compile(r"[^\n\x20-\x7e\xa0-\ud7ff\ue000-\ufefe\uff00-\ufffd\U00010000-\U0010ffff]")  #383 (line in Coconut source)
 _outer_space = _re.compile(r"\A[ \n\u2028\u2029]|[ \n\u2028\u2029]\Z")  #384 (line in Coconut source)
 _looks_like_yaml = _re.compile(  #385 (line in Coconut source)
-    r"\A(?:---|\.\.\.|[#,\[\]{}&*!|>'%@`" + '"' + r"]|[-?](?={_coconut_format_0}|\Z))|:(?={_coconut_format_1}|\Z)|(?<={_coconut_format_2})#".format(_coconut_format_0=(_BLANK), _coconut_format_1=(_BLANK), _coconut_format_2=(_BLANK)))  #386 (line in Coconut source)
+    r"\A(?:---|\.\.\.|[#,\[\]{}&*!|>'%@`" + '"' + fr"]|[-?](?={_BLANK}|\Z))|:(?={_BLANK}|\Z)|(?<={_BLANK})#")  #386 (line in Coconut source)
 _looks_like_flow = _re.compile(r"[,?\[\]{}:]")  #388 (line in Coconut source)
 _space_then_break = _re.compile(r" [\n\u2028\u2029]")  #389 (line in Coconut source)
 _break_then_space = _re.compile(r"[\n\u2028\u2029] ")  #390 (line in Coconut source)
@@ -1368,7 +1368,7 @@ else:  #537 (line in Coconut source)
                 char = _coconut_match_set_name_char  #540 (line in Coconut source)
                 if ord(char) <= 0xFF:  #540 (line in Coconut source)
 
-                    return "\\x{_coconut_format_0:02X}".format(_coconut_format_0=(ord(char)))  #540 (line in Coconut source)
+                    return f"\\x{ord(char):02X}"  #540 (line in Coconut source)
                 else:  #540 (line in Coconut source)
                     _coconut_match_check_2 = False  #540 (line in Coconut source)
 
@@ -1387,7 +1387,7 @@ else:  #537 (line in Coconut source)
                 char = _coconut_match_set_name_char  #541 (line in Coconut source)
                 if ord(char) <= 0xFFFF:  #541 (line in Coconut source)
 
-                    return "\\u{_coconut_format_0:04X}".format(_coconut_format_0=(ord(char)))  #541 (line in Coconut source)
+                    return f"\\u{ord(char):04X}"  #541 (line in Coconut source)
                 else:  #541 (line in Coconut source)
                     _coconut_match_check_2 = False  #541 (line in Coconut source)
 
@@ -1405,7 +1405,7 @@ else:  #537 (line in Coconut source)
             if _coconut_match_check_2:  #542 (line in Coconut source)
                 char = _coconut_match_set_name_char  #542 (line in Coconut source)
 
-                return "\\U{_coconut_format_0:08X}".format(_coconut_format_0=(ord(char)))  #542 (line in Coconut source)
+                return f"\\U{ord(char):08X}"  #542 (line in Coconut source)
 
 
 # Running it:

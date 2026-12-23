@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x10ca1282
+# __coconut_hash__ = 0xbdee6da9
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Pipes/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -45,7 +45,7 @@ Proxy[A, T.Never, R]. The inner monad isn't part of the type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -225,9 +225,9 @@ class _Return(_coconut_union_Proxy[_coconut_typevar_A_0, _coconut_typevar_B_0, _
     __slots__ = ()  #53 (line in Coconut source)
     _coconut_is_data = True  #53 (line in Coconut source)
     __match_args__ = ('x',)  #53 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #53 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #53 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #53 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #53 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #53 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #53 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #53 (line in Coconut source)
     def __eq__(self, other):  #53 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #53 (line in Coconut source)
@@ -257,9 +257,9 @@ class _Action(_coconut_union_Proxy[_coconut_typevar_A_0, _coconut_typevar_B_0, _
     __slots__ = ()  #54 (line in Coconut source)
     _coconut_is_data = True  #54 (line in Coconut source)
     __match_args__ = ('m',)  #54 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #54 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #54 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #54 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #54 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #54 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #54 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #54 (line in Coconut source)
     def __eq__(self, other):  #54 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #54 (line in Coconut source)
@@ -289,9 +289,9 @@ class _Request(_coconut_union_Proxy[_coconut_typevar_A_0, _coconut_typevar_B_0, 
     __slots__ = ()  #55 (line in Coconut source)
     _coconut_is_data = True  #55 (line in Coconut source)
     __match_args__ = ('x',)  #55 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #55 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #55 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #55 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #55 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #55 (line in Coconut source)
     def __eq__(self, other):  #55 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #55 (line in Coconut source)
@@ -321,9 +321,9 @@ class _Respond(_coconut_union_Proxy[_coconut_typevar_A_0, _coconut_typevar_B_0, 
     __slots__ = ()  #56 (line in Coconut source)
     _coconut_is_data = True  #56 (line in Coconut source)
     __match_args__ = ('x',)  #56 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #56 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #56 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #56 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #56 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #56 (line in Coconut source)
     def __eq__(self, other):  #56 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #56 (line in Coconut source)
@@ -356,9 +356,9 @@ class _Under(_coconut_union_Proxy[_coconut_typevar_A_0, _coconut_typevar_B_0, _c
     __slots__ = ()  #57 (line in Coconut source)
     _coconut_is_data = True  #57 (line in Coconut source)
     __match_args__ = ('p', 'frame')  #57 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #57 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #57 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #57 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #57 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #57 (line in Coconut source)
     def __eq__(self, other):  #57 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #57 (line in Coconut source)
@@ -392,9 +392,9 @@ class _Resume(_coconut_union_Proxy[_coconut_typevar_A_0, _coconut_typevar_B_0, _
     __slots__ = ()  #58 (line in Coconut source)
     _coconut_is_data = True  #58 (line in Coconut source)
     __match_args__ = ('captured', 'x')  #58 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #58 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #58 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #58 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #58 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #58 (line in Coconut source)
     def __eq__(self, other):  #58 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #58 (line in Coconut source)
@@ -917,7 +917,7 @@ def _run(p: Proxy[T.Any, T.Any, T.Any], frames: T.Any) -> T.Any:  #135 (line in 
                 return _coconut_tail_call_of(_respond)(sent, frames, ())  #152 (line in Coconut source)
 
         if _coconut_case_match_check_0 is False:  #154 (line in Coconut source)
-            raise TypeError("not a proxy (use lift(m) for an action of the inner monad): {_coconut_format_0!r}".format(_coconut_format_0=(p)))  #155 (line in Coconut source)
+            raise TypeError(f"not a proxy (use lift(m) for an action of the inner monad): {p!r}")  #155 (line in Coconut source)
         return None  #135 (line in Coconut source)
 
 _coconut_recursive_func_0 = _run  #135 (line in Coconut source)
@@ -1781,9 +1781,9 @@ class ListT(_coconut_data_fields_ListT[_coconut_typevar_A_12], Monadic[_coconut_
     __slots__ = ()  #454 (line in Coconut source)
     _coconut_is_data = True  #454 (line in Coconut source)
     __match_args__ = ('enumerate',)  #454 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #454 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #454 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #454 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #454 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #454 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #454 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #454 (line in Coconut source)
     def __eq__(self, other):  #454 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #454 (line in Coconut source)

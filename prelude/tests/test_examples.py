@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfdc38fa0
+# __coconut_hash__ = 0x1620f4c4
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_examples.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -158,16 +158,16 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_report)  #46 (line in Coco
 
 def test_checks(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:  #59 (line in Coconut source)
     flag = tmp_path / "flag"  #60 (line in Coconut source)
-    commands = ["echo hello there", "test -e {_coconut_format_0}".format(_coconut_format_0=(flag))]  #61 (line in Coconut source)
+    commands = ["echo hello there", f"test -e {flag}"]  #61 (line in Coconut source)
     run = checks.main(str(tmp_path / "checks.db"), commands)  #62 (line in Coconut source)
     unIO(run)  #63 (line in Coconut source)
     first = capsys.readouterr()  #64 (line in Coconut source)
-    assert first.out == "ok   echo hello there\nFAIL test -e {_coconut_format_0}\n".format(_coconut_format_0=(flag)), _coconut_assert_msg('first.out == "ok   echo hello there\\nFAIL test -e {_coconut_format_0}\\n".format(_coconut_format_0=(flag))', 'first.out', first.out)  #65 (line in Coconut source)
+    assert first.out == f"ok   echo hello there\nFAIL test -e {flag}\n", _coconut_assert_msg('first.out == f"ok   echo hello there\\nFAIL test -e {flag}\\n"', 'first.out', first.out)  #65 (line in Coconut source)
 # once, and then three more times
     assert first.err.count("[Warn] test -e") == 4 and first.err.count("[Info]") == 2  #67 (line in Coconut source)
     flag.touch()  #68 (line in Coconut source)
     unIO(run)  #69 (line in Coconut source)
-    assert "ok   test -e {_coconut_format_0} (fixed since 20".format(_coconut_format_0=(flag)) in capsys.readouterr().out  #70 (line in Coconut source)
+    assert f"ok   test -e {flag} (fixed since 20" in capsys.readouterr().out  #70 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_checks)  #59 (line in Coconut source)

@@ -1,0 +1,217 @@
+"""
+Data.Profunctor.Strong (the profunctors package): profunctors that let
+something pass by beside them, and the cofree and free ones.
+"""
+
+import typing as T
+
+from prelude.base.newtype import Wrapper
+from prelude.Control.Category import andThen
+from prelude.Data.Profunctor import (
+    dimap,
+    first_,
+    left_,
+    second_,
+    strong,
+    uncurry_,
+    unfirst,
+    unsecond,
+)  # NOQA (re-exported)
+from prelude.Data.Profunctor.Internal import Rmapped, Within
+from prelude.base.types import Either, Left, Right
+
+
+def _with_unit(x: T.Any) -> (T.Any; T.Any) = (x, ())
+
+
+def _on_first(f: T.Any -> T.Any) -> T.Any -> T.Any = def ((x, z)) => (f(x), z)
+
+
+data Tambara(runTambara: T.Any) from Rmapped, Wrapper:
+    """
+    newtype Tambara p a b = Tambara {runTambara :: forall c. p (a, c) (b, c)}
+    -- the cofree Strong profunctor
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Tambara =
+        Tambara(dimap(_on_first(f), _on_first(g), self.runTambara))
+
+    def __first__(self) -> T.Any = self.__biextend__(ident).runTambara
+
+    @staticmethod
+    def __arr__(func: T.Any -> T.Any) -> Tambara = Tambara(_on_first(func))
+
+    def __andThen__(self, other: Tambara) -> Tambara = Tambara(self.runTambara `andThen` other.runTambara)
+
+    def __left__(self) -> Tambara = Tambara(dimap(_distributed, _factored, left_(self.runTambara)))
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Tambara = Tambara(nat(self.runTambara))
+
+    def __biextract__(self) -> T.Any = dimap(_with_unit, .[0], self.runTambara)
+
+    def __biextend__(self, func: Tambara -> T.Any) -> Tambara =
+        Tambara(
+            func(
+                Tambara(
+                    dimap(
+                        (def (((x, y), z)) => (x, (y, z))),
+                        (def ((x, (y, z))) => ((x, y), z)),
+                        self.runTambara,
+                    )
+                )
+            )
+        )
+
+
+case def _distributed:
+    type(pair: (Either; T.Any)) -> Either
+    case((Left(x), z)) = Left((x, z))
+    case((Right(y), z)) = Right((y, z))
+
+
+case def _factored:
+    type(e: Either) -> (Either; T.Any)
+    case(Left((x, z))) = (Left(x), z)
+    case(Right((y, z))) = (Right(y), z)
+
+
+runTambara = .runTambara
+
+
+def tambara(nat: T.Any -> T.Any, p: T.Any) -> Tambara =
+    """
+    tambara :: Strong p => (p :-> q) -> p :-> Tambara q
+    """
+    Tambara(nat(first_(p)))
+
+
+def untambara(nat: T.Any -> Tambara, p: T.Any) -> T.Any =
+    """
+    untambara :: Profunctor q => (p :-> Tambara q) -> p :-> q
+    """
+    nat(p).__biextract__()
+
+
+data Pastro(after: T.Any -> T.Any, inner: T.Any, before: T.Any -> T.Any) from Rmapped:
+    """
+    data Pastro p a b = forall x y z. Pastro ((y, z) -> b) (p x y) (a -> (x, z))
+    -- the free Strong profunctor
+    """
+
+    def __dimap__(self, f: T.Any -> T.Any, g: T.Any -> T.Any) -> Pastro =
+        Pastro(self.after ..> g, self.inner, f ..> self.before)
+
+    def __first__(self) -> Pastro =
+        Pastro(
+            (def ((y, (z, c))) => (self.after((y, z)), c)),
+            self.inner,
+            (def ((a, c)) => (def (x, z) => (x, (z, c)))(*self.before(a))),
+        )
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Pastro = self |> ._replace(inner=nat(self.inner))
+
+    @staticmethod
+    def __bireturn__(p: T.Any) -> Pastro = Pastro(.[0], p, _with_unit)
+
+    def __bibind__(self, func: T.Any -> Pastro) -> Pastro =
+        Pastro(
+            (def ((d, (f, g))) => self.after((inside.after((d, g)), f))),
+            inside.inner,
+            a => (def (b, f) => (def (c, g) => (c, (f, g)))(*inside.before(b)))(*self.before(a)),
+        ) where:
+            inside = func(self.inner)
+
+    @staticmethod
+    def __unit__(p: T.Any) -> Tambara = Tambara(Pastro(ident, p, ident))
+
+    def __counit__(self) -> T.Any = dimap(self.before, self.after, self.inner.runTambara)
+
+
+def pastro(nat: T.Any -> T.Any, p: Pastro) -> T.Any =
+    """
+    pastro :: Strong q => (p :-> q) -> Pastro p :-> q
+    """
+    dimap(p.before, p.after, first_(nat(p.inner)))
+
+
+def unpastro(nat: Pastro -> T.Any, p: T.Any) -> T.Any =
+    """
+    unpastro :: (Pastro p :-> q) -> p :-> q
+    """
+    nat(Pastro.__bireturn__(p))
+
+
+data Cotambara(nat: T.Any -> T.Any, inner: T.Any) from Within, Rmapped:
+    """
+    data Cotambara q a b = forall r. Costrong r => Cotambara (r :-> q) (r a b)
+    -- the cofree Costrong profunctor
+    """
+
+    def __within__(self, func: T.Any -> T.Any) -> Cotambara = Cotambara(self.nat, func(self.inner))
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Cotambara = Cotambara(self.nat ..> nat, self.inner)
+
+    def __biextract__(self) -> T.Any = self.nat(self.inner)
+
+    def __biextend__(self, func: Cotambara -> T.Any) -> Cotambara = Cotambara(func, self)
+
+
+def cotambara(nat: T.Any -> T.Any, p: T.Any) -> Cotambara =
+    """
+    cotambara :: Costrong p => (p :-> q) -> p :-> Cotambara q
+    """
+    Cotambara(nat, p)
+
+
+def uncotambara(nat: T.Any -> Cotambara, p: T.Any) -> T.Any =
+    """
+    uncotambara :: Profunctor q => (p :-> Cotambara q) -> p :-> q
+    """
+    nat(p).__biextract__()
+
+
+data Copastro(runCopastro: (T.Any -> T.Any) -> T.Any) from Within, Rmapped, Wrapper:
+    """
+    newtype Copastro p a b = Copastro {runCopastro :: forall r. Costrong r => (forall x y. p x y -> r x y) -> r a b}
+    -- the free Costrong profunctor
+    """
+
+    def __within__(self, func: T.Any -> T.Any) -> Copastro = Copastro(self.runCopastro ..> func)
+
+    def __bifmap__(self, nat: T.Any -> T.Any) -> Copastro = Copastro(n => self.runCopastro(nat ..> n))
+
+    @staticmethod
+    def __bireturn__(p: T.Any) -> Copastro = Copastro(n => n(p))
+
+    def __bibind__(self, func: T.Any -> Copastro) -> Copastro =
+        Copastro(n => self.runCopastro(x => func(x).runCopastro(n)))
+
+    @staticmethod
+    def __unit__(p: T.Any) -> Cotambara = Cotambara(ident, Copastro.__bireturn__(p))
+
+    def __counit__(self) -> T.Any = self.runCopastro(ident).__biextract__()
+
+
+runCopastro = .runCopastro
+
+
+__all__ = [
+    "first_",
+    "second_",
+    "uncurry_",
+    "strong",
+    "Tambara",
+    "runTambara",
+    "tambara",
+    "untambara",
+    "Pastro",
+    "pastro",
+    "unpastro",
+    "unfirst",
+    "unsecond",
+    "Cotambara",
+    "cotambara",
+    "uncotambara",
+    "Copastro",
+    "runCopastro",
+]

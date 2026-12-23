@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf5141a7
+# __coconut_hash__ = 0x7e7da7e5
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/These/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ Data.Semialign aligns two structures into one of Theses.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -843,9 +843,9 @@ class This(_coconut_union_These_[_coconut_typevar_A_0, _coconut_typevar_B_0], _c
     __slots__ = ()  #36 (line in Coconut source)
     _coconut_is_data = True  #36 (line in Coconut source)
     __match_args__ = ('x',)  #36 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #36 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #36 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #36 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #36 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #36 (line in Coconut source)
     def __eq__(self, other):  #36 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #36 (line in Coconut source)
@@ -876,9 +876,9 @@ class That(_coconut_union_These_[_coconut_typevar_A_0, _coconut_typevar_B_0], _c
     __slots__ = ()  #37 (line in Coconut source)
     _coconut_is_data = True  #37 (line in Coconut source)
     __match_args__ = ('y',)  #37 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #37 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #37 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #37 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #37 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #37 (line in Coconut source)
     def __eq__(self, other):  #37 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #37 (line in Coconut source)
@@ -912,9 +912,9 @@ class These(_coconut_union_These_[_coconut_typevar_A_0, _coconut_typevar_B_0], _
     __slots__ = ()  #38 (line in Coconut source)
     _coconut_is_data = True  #38 (line in Coconut source)
     __match_args__ = ('x', 'y')  #38 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #38 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #38 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #38 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #38 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #38 (line in Coconut source)
     def __eq__(self, other):  #38 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #38 (line in Coconut source)

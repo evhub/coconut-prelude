@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4582bd4d
+# __coconut_hash__ = 0xd26f25d8
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Yaml/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ what most programs need.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -174,7 +174,7 @@ class ParseException(Exception):  #66 (line in Coconut source)
 
 
     def __repr__(self) -> str:  #80 (line in Coconut source)
-        return " ".join([type(self).__name__, *((map)((lambda x: "({_coconut_format_0})".format(_coconut_format_0=(show(x)))), self.args))])  #81 (line in Coconut source)
+        return " ".join([type(self).__name__, *((map)((lambda x: f"({show(x)})"), self.args))])  #81 (line in Coconut source)
 
 
 
@@ -198,7 +198,7 @@ class UnknownAlias(ParseException):  #88 (line in Coconut source)
 
 
     def __str__(self) -> str:  #96 (line in Coconut source)
-        return "Unknown alias `{_coconut_format_0}`".format(_coconut_format_0=(self.name))  #96 (line in Coconut source)
+        return f"Unknown alias `{self.name}`"  #96 (line in Coconut source)
 
 
 
@@ -215,7 +215,7 @@ class UnexpectedEvent(ParseException):  #99 (line in Coconut source)
 
 
     def __str__(self) -> str:  #108 (line in Coconut source)
-        return "Unexpected event: expected\n  {_coconut_format_0}\nbut received\n  {_coconut_format_1}\n".format(_coconut_format_0=(show(self.expected)), _coconut_format_1=(show(self.received)))  #109 (line in Coconut source)
+        return f"Unexpected event: expected\n  {show(self.expected)}\nbut received\n  {show(self.received)}\n"  #109 (line in Coconut source)
 
 
 
@@ -257,9 +257,9 @@ class InvalidYaml(ParseException):  #112 (line in Coconut source)
             context = _coconut_match_set_name_context  #122 (line in Coconut source)
             mark = _coconut_match_set_name_mark  #122 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #122 (line in Coconut source)
-            return "YAML parse exception at line {_coconut_format_0}, column {_coconut_format_1}".format(_coconut_format_0=(mark.yamlLine), _coconut_format_1=(mark.yamlColumn)) + (  #123 (line in Coconut source)
-                ",\n{_coconut_format_0}".format(_coconut_format_0=(context)) if context else ""  #124 (line in Coconut source)
-                ) + ":\n{_coconut_format_0}".format(_coconut_format_0=(problem))  #125 (line in Coconut source)
+            return f"YAML parse exception at line {mark.yamlLine}, column {mark.yamlColumn}" + (  #123 (line in Coconut source)
+                f",\n{context}" if context else ""  #124 (line in Coconut source)
+                ) + f":\n{problem}"  #125 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #126 (line in Coconut source)
             if TYPE_CHECKING:  #126 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #126 (line in Coconut source)
@@ -317,7 +317,7 @@ class OtherParseException(ParseException):  #145 (line in Coconut source)
 
 
     def __str__(self) -> str:  #152 (line in Coconut source)
-        return "Generic parse exception:\n{_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(type(self.reason).__name__), _coconut_format_1=(self.reason))  #152 (line in Coconut source)
+        return f"Generic parse exception:\n{type(self.reason).__name__}: {self.reason}"  #152 (line in Coconut source)
 
 
 
@@ -350,7 +350,7 @@ class NonStringKeyAlias(ParseException):  #166 (line in Coconut source)
 
 
     def __str__(self) -> str:  #174 (line in Coconut source)
-        return "Non-string key alias:\n  Anchor name: {_coconut_format_0}\n  Value: {_coconut_format_1}\n".format(_coconut_format_0=(self.name), _coconut_format_1=(show(self.value)))  #174 (line in Coconut source)
+        return f"Non-string key alias:\n  Anchor name: {self.name}\n  Value: {show(self.value)}\n"  #174 (line in Coconut source)
 
 
 
@@ -374,7 +374,7 @@ class LoadSettingsException(ParseException):  #181 (line in Coconut source)
 
 
     def __str__(self) -> str:  #189 (line in Coconut source)
-        return "Could not parse file as YAML: {_coconut_format_0}\n{_coconut_format_1}".format(_coconut_format_0=(self.path), _coconut_format_1=(self.reason))  #189 (line in Coconut source)
+        return f"Could not parse file as YAML: {self.path}\n{self.reason}"  #189 (line in Coconut source)
 
 
 

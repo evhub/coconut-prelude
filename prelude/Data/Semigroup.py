@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6123b16
+# __coconut_hash__ = 0xc0a06d13
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Data/Semigroup.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ Data.Monoid's: they wrap plain values rather than Maybes and have no mempty.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -139,9 +139,9 @@ class First(_coconut_data_fields_First[_coconut_typevar_A_0], Newtype, _coconut.
     __slots__ = ()  #39 (line in Coconut source)
     _coconut_is_data = True  #39 (line in Coconut source)
     __match_args__ = ('getFirst',)  #39 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #39 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #39 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #39 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #39 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #39 (line in Coconut source)
     def __eq__(self, other):  #39 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #39 (line in Coconut source)
@@ -184,9 +184,9 @@ class Last(_coconut_data_fields_Last[_coconut_typevar_A_1], Newtype, _coconut.ty
     __slots__ = ()  #47 (line in Coconut source)
     _coconut_is_data = True  #47 (line in Coconut source)
     __match_args__ = ('getLast',)  #47 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #47 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #47 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #47 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #47 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #47 (line in Coconut source)
     def __eq__(self, other):  #47 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #47 (line in Coconut source)
@@ -347,9 +347,9 @@ class WrappedMonoid(_coconut_data_fields_WrappedMonoid[_coconut_typevar_M_0], Ne
     __slots__ = ()  #103 (line in Coconut source)
     _coconut_is_data = True  #103 (line in Coconut source)
     __match_args__ = ('unwrapMonoid',)  #103 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #103 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #103 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #103 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #103 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #103 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #103 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #103 (line in Coconut source)
     def __eq__(self, other):  #103 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #103 (line in Coconut source)

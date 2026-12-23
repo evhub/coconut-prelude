@@ -1,0 +1,215 @@
+"""
+Data.Functor.Contravariant.Divisible (the contravariant package): consumers,
+such as predicates, orderings, and encoders, made from the ones for the
+parts of what they consume. Divisible is what Applicative is for producers,
+and Decidable is what Alternative is.
+
+    def user(u): return (u.name, u.age)
+    valid = divide(user, Predicate(str.isalpha), Predicate(.>=18))
+    byAge = divide(user, conquer, defaultComparison)
+
+Instances: Predicate, Comparison, Equivalence, Op (into a Monoid), Const,
+Proxy, and Compose, Product, Reverse, Backwards, IdentityT, and ReaderT of
+others; and any type with the methods __divide__(self, func, other) and
+__conquer__() (static), and __choose__(self, func, other) and __lose__(func)
+(static). conquer and lose(func) are placeholders until they're combined with
+one of these.
+"""
+
+import typing as T
+
+from prelude.base.classes import Polymorphic, asTypeOf, liftA2, mappend, mempty, pure
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import EQ, GT, LT, Either, Left, Right, either
+from prelude.Control.Applicative.Backwards import Backwards
+from prelude.Control.Monad.Trans.Identity import IdentityT
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Const import Const
+from prelude.Data.Functor.Contravariant import Comparison, Equivalence, Op, Predicate
+from prelude.Data.Functor.Product import Pair
+from prelude.Data.Functor.Reverse import Reverse
+from prelude.Data.Proxy import Proxy
+from prelude.Data.Void import absurd
+
+
+data _Conquer() from Polymorphic:
+    """conquer before it knows what Divisible it's in."""
+
+    def resolve_as(self, example: T.Any) -> T.Any = _conquer_like(example)
+
+    def __contramap__(self, func: T.Any -> T.Any) -> _Conquer = self
+
+    def __repr__(self) -> str = "conquer"
+
+
+data _Lose(func: T.Any -> T.Any) from Polymorphic:
+    """lose(func) before it knows what Decidable it's in."""
+
+    def resolve_as(self, example: T.Any) -> T.Any = _lose_like(example, self.func)
+
+    def __contramap__(self, func: T.Any -> T.Any) -> _Lose = _Lose(func ..> self.func)
+
+
+#: conquer :: Divisible f => f a
+#: -- accepts anything
+conquer: T.Any = _Conquer()
+
+#: conquered :: Divisible f => f ()
+conquered: T.Any = conquer
+
+
+def lose(func: T.Any -> T.Any) -> T.Any =
+    """
+    lose :: Decidable f => (a -> Void) -> f a
+    -- for a type without values
+    """
+    _Lose(func)
+
+
+#: lost :: Decidable f => f Void
+lost: T.Any = lose(absurd)
+
+
+case def _conquer_like:
+    """conquer in the same functor as example."""
+    type(example: T.Any) -> T.Any
+    case(example if example `defines` "__conquer__") = method(example, "__conquer__")()
+    case(Predicate(_)) = Predicate(const(True))
+    case(Comparison(_)) = Comparison((x, y) => EQ())
+    case(Equivalence(_)) = Equivalence((x, y) => True)
+    case(Op(_)) = Op(const(mempty))
+    case(Const(_)) = Const(mempty)
+    case(Proxy(_) as proxy) = proxy
+    case(Compose(_)) = Compose(pure(conquer))
+    case(Pair(_, _)) = Pair(conquer, conquer)
+    case(Reverse(_)) = Reverse(conquer)
+    case(Backwards(_)) = Backwards(conquer)
+    case(IdentityT(_)) = IdentityT(conquer)
+    case(example `isinstance` ReaderT) = ReaderT(const(conquer))
+    case(example) = noInstance("Divisible", example)
+
+
+case def _lose_like:
+    type(example: T.Any, func: T.Any -> T.Any) -> T.Any
+    case(example, func if example `defines` "__lose__") = method(example, "__lose__")(func)
+    case(Predicate(_), func) = Predicate(func ..> absurd)
+    case(Comparison(_), func) = Comparison((x, y) => absurd(func(x)))
+    case(Equivalence(_), func) = Equivalence((x, y) => absurd(func(x)))
+    case(Op(_), func) = Op(func ..> absurd)
+    case(Proxy(_) as proxy, _) = proxy
+    case(Compose(_), func) = Compose(pure(lose(func)))
+    case(Pair(_, _), func) = Pair(lose(func), lose(func))
+    case(Reverse(_), func) = Reverse(lose(func))
+    case(Backwards(_), func) = Backwards(lose(func))
+    case(IdentityT(_), func) = IdentityT(lose(func))
+    case(example `isinstance` ReaderT, func) = ReaderT(const(lose(func)))
+    case(example, _) = noInstance("Decidable", example)
+
+
+def divide(func: T.Any -> (T.Any; T.Any), x: T.Any, y: T.Any) -> T.Any =
+    """
+    divide :: Divisible f => (a -> (b, c)) -> f b -> f c -> f a
+    -- splits its input with func, for x and y to consume
+    """
+    _divide(func, x `asTypeOf` y, y `asTypeOf` x)
+
+
+case def _divide:
+    type(func: T.Any -> (T.Any; T.Any), x: T.Any, y: T.Any) -> T.Any
+    case(_, _Conquer(), _Conquer()) = conquer
+    case(func, x, y if x `defines` "__divide__") = method(x, "__divide__")(func, y)
+    case(func, Predicate(p), Predicate(q)) = Predicate(func ..> (def ((b, c)) => p(b) and q(c)))
+    case(func, Comparison(p), Comparison(q)) = Comparison(
+        (x, y) => (def ((b, c), (d, e)) => mappend(p(b, d), q(c, e)))(func(x), func(y))
+    )
+    case(func, Equivalence(p), Equivalence(q)) = Equivalence(
+        (x, y) => (def ((b, c), (d, e)) => p(b, d) and q(c, e))(func(x), func(y))
+    )
+    case(func, Op(p), Op(q)) = Op(func ..> (def ((b, c)) => mappend(p(b), q(c))))
+    case(_, Const(x), Const(y)) = Const(mappend(x, y))
+    case(_, Proxy(_) as proxy, _) = proxy
+    case(func, x, y) = _within(divide$(func), "Divisible", x, y)
+
+
+case def _within:
+    """Combines what's inside of two transformers of consumers."""
+    type(combine: (T.Any, T.Any) -> T.Any, cls: str, x: T.Any, y: T.Any) -> T.Any
+    case(combine, _, Compose(x), Compose(y)) = Compose(liftA2(combine, x, y))
+    case(combine, _, Pair(x1, x2), Pair(y1, y2)) = Pair(combine(x1, y1), combine(x2, y2))
+    case(combine, _, Reverse(x), Reverse(y)) = Reverse(combine(x, y))
+    case(combine, _, Backwards(x), Backwards(y)) = Backwards(combine(x, y))
+    case(combine, _, IdentityT(x), IdentityT(y)) = IdentityT(combine(x, y))
+    case(combine, _, x `isinstance` ReaderT, y `isinstance` ReaderT) =
+        ReaderT(r => combine(runReaderT(x, r), runReaderT(y, r)))
+    case(_, cls, x, _) = noInstance(cls, x)
+
+
+def divided(x: T.Any, y: T.Any) -> T.Any =
+    """
+    divided :: Divisible f => f a -> f b -> f (a, b)
+    """
+    divide(ident, x, y)
+
+
+def liftD(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    liftD :: Divisible f => (a -> b) -> f b -> f a
+    -- contramap, from divide and conquer
+    """
+    divide(a => ((), func(a)), conquer, x)
+
+
+def choose(func: T.Any -> Either, x: T.Any, y: T.Any) -> T.Any =
+    """
+    choose :: Decidable f => (a -> Either b c) -> f b -> f c -> f a
+    -- x consumes a Left, and y a Right
+    """
+    _choose(func, x `asTypeOf` y, y `asTypeOf` x)
+
+
+case def _choose:
+    type(func: T.Any -> Either, x: T.Any, y: T.Any) -> T.Any
+    case(func, x, y if x `defines` "__choose__") = method(x, "__choose__")(func, y)
+    case(func, Predicate(p), Predicate(q)) = Predicate(func ..> either$(p, q))
+    case(func, Comparison(p), Comparison(q)) = Comparison((x, y) => _compare_choices(p, q, func(x), func(y)))
+    case(func, Equivalence(p), Equivalence(q)) = Equivalence((x, y) => _same_choices(p, q, func(x), func(y)))
+    case(func, Op(p), Op(q)) = Op(func ..> either$(p, q))
+    case(_, Proxy(_) as proxy, _) = proxy
+    case(func, x, y) = _within(choose$(func), "Decidable", x, y)
+
+
+case def _compare_choices:
+    """Every Left is less than every Right."""
+    type(p: (T.Any, T.Any) -> T.Any, q: (T.Any, T.Any) -> T.Any, x: Either, y: Either) -> T.Any
+    case(p, _, Left(a), Left(b)) = p(a, b)
+    case(_, q, Right(a), Right(b)) = q(a, b)
+    case(_, _, Left(_), _) = LT()
+    case(_, _, _, _) = GT()
+
+
+case def _same_choices:
+    type(p: (T.Any, T.Any) -> bool, q: (T.Any, T.Any) -> bool, x: Either, y: Either) -> bool
+    case(p, _, Left(a), Left(b)) = p(a, b)
+    case(_, q, Right(a), Right(b)) = q(a, b)
+    case(_, _, _, _) = False
+
+
+def chosen(x: T.Any, y: T.Any) -> T.Any =
+    """
+    chosen :: Decidable f => f b -> f c -> f (Either b c)
+    """
+    choose(ident, x, y)
+
+
+__all__ = [
+    "divide",
+    "conquer",
+    "divided",
+    "conquered",
+    "liftD",
+    "choose",
+    "lose",
+    "chosen",
+    "lost",
+]

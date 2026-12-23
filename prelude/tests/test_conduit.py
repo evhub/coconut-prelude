@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x76810c96
+# __coconut_hash__ = 0x97935a01
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_conduit.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -246,9 +246,9 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_stack_safety)  #98 (line i
 
 def test_effects_are_in_order() -> None:  #104 (line in Coconut source)
     log, say = logging()  #105 (line in Coconut source)
-    source = (T.cast(T.Any, seqM))(mconcat([(_coconut_op_U2a_U3e)(liftIO(say("made {_coconut_format_0}".format(_coconut_format_0=(n)))), yield_(n)) for n in range(3)]), liftIO(  #106 (line in Coconut source)
+    source = (T.cast(T.Any, seqM))(mconcat([(_coconut_op_U2a_U3e)(liftIO(say(f"made {n}")), yield_(n)) for n in range(3)]), liftIO(  #106 (line in Coconut source)
         say("end")))  #107 (line in Coconut source)
-    unIO(runConduit((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(source, iterMC(lambda x: say("passed {_coconut_format_0}".format(_coconut_format_0=(x))))), takeC(2)), mapM_C(lambda x: say("got {_coconut_format_0}".format(_coconut_format_0=(x)))))))  #109 (line in Coconut source)
+    unIO(runConduit((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)((_coconut_op_U2e_U7c)(source, iterMC(lambda x: say(f"passed {x}"))), takeC(2)), mapM_C(lambda x: say(f"got {x}")))))  #109 (line in Coconut source)
 # (the third one isn't needed)
     assert log == ["made 0", "passed 0", "got 0", "made 1", "passed 1", "got 1"]  #111 (line in Coconut source)
 
@@ -398,7 +398,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_exceptions)  #202 (line in
 
 def test_brackets() -> None:  #215 (line in Coconut source)
     log, say = logging()  #216 (line in Coconut source)
-    source = (_coconut_op_U2a_U3e)(bracketP((_coconut_op_U2a_U3e)(say("open"), pure(3)), lambda n: say("close {_coconut_format_0}".format(_coconut_format_0=(n))), lambda n: yieldMany(range(n))), liftIO(say("after")))  #217 (line in Coconut source)
+    source = (_coconut_op_U2a_U3e)(bracketP((_coconut_op_U2a_U3e)(say("open"), pure(3)), lambda n: say(f"close {n}"), lambda n: yieldMany(range(n))), liftIO(say("after")))  #217 (line in Coconut source)
     assert unIO(runConduitRes((_coconut_op_U2e_U7c)(source, sinkList))) == [0, 1, 2] and log == ["open", "close 3", "after"]  #218 (line in Coconut source)
 # it's closed at the end if it's not needed anymore
     assert unIO(runConduitRes((_coconut_op_U3c_U2a)(((_coconut_op_U2e_U7c)(source, headC)), liftIO(say("done"))))) == Just(0)  #220 (line in Coconut source)

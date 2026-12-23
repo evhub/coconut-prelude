@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6a32cd47
+# __coconut_hash__ = 0xf085f5e9
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../../prelude-source/Network/Wai/Middleware/RequestLogger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ each request, and what the answer was.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -1114,10 +1114,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_text)  #266 (line in Coconut s
 def _apache_line(settings: ApacheSettings, now: str, req: Request, status: Status, size: Maybe[int]) -> str:  #269 (line in Coconut source)
     ip = _address(settings.apacheIPAddrSource, req)  #270 (line in Coconut source)
     user = maybe("-", _text, settings.apacheUserGetter(req))  #271 (line in Coconut source)
-    first = "{_coconut_format_0} {_coconut_format_1} {_coconut_format_2}".format(_coconut_format_0=(_text(req.requestMethod)), _coconut_format_1=(_text(req.rawPathInfo)), _coconut_format_2=(req.httpVersion))  #272 (line in Coconut source)
+    first = f"{_text(req.requestMethod)} {_text(req.rawPathInfo)} {req.httpVersion}"  #272 (line in Coconut source)
     referer = maybe("", _text, req.requestHeaderReferer)  #273 (line in Coconut source)
     agent = maybe("", _text, req.requestHeaderUserAgent)  #274 (line in Coconut source)
-    return '{_coconut_format_0} - {_coconut_format_1} [{_coconut_format_2}] "{_coconut_format_3}" {_coconut_format_4} {_coconut_format_5} "{_coconut_format_6}" "{_coconut_format_7}"\n'.format(_coconut_format_0=(ip), _coconut_format_1=(user), _coconut_format_2=(now), _coconut_format_3=(first), _coconut_format_4=(status.statusCode), _coconut_format_5=(maybe("-", str, size)), _coconut_format_6=(referer), _coconut_format_7=(agent))  #275 (line in Coconut source)
+    return f'{ip} - {user} [{now}] "{first}" {status.statusCode} {maybe("-", str, size)} "{referer}" "{agent}"\n'  #275 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_apache_line)  #269 (line in Coconut source)
@@ -1416,7 +1416,7 @@ def _described(settings: DetailedSettings, req: Request, body: bytes, fields: _c
     has_body = body and (isinstance)(settings.mModifyParams, Nothing) and body.isascii()  #376 (line in Coconut source)
     return "".join([  #377 (line in Coconut source)
         _in_color(settings, _METHOD_COLORS.get(req.requestMethod, Magenta()), _text(req.requestMethod)),  #378 (line in Coconut source)
-        " {_coconut_format_0}\n".format(_coconut_format_0=(_text(req.rawPathInfo))),  #379 (line in Coconut source)
+        f" {_text(req.rawPathInfo)}\n",  #379 (line in Coconut source)
         title("  Params: ") + show(shown) + "\n" if shown else "",  #380 (line in Coconut source)
         title("  Request Body: ") + _text(body) + "\n" if has_body else "",  #381 (line in Coconut source)
         title("  Accept: ") + maybe("", _text, lookup(hAccept, req.requestHeaders)) + "\n"])  #382 (line in Coconut source)
@@ -1436,9 +1436,9 @@ def _log_request(  #386 (line in Coconut source)
     def answered(res: Response) -> IO[ResponseReceived]:  #392 (line in Coconut source)
         status = responseStatus(res)  #393 (line in Coconut source)
         color = _STATUS_COLORS.get(status.statusCode // 100, Blue())  #394 (line in Coconut source)
-        text = _in_color(settings, color, "{_coconut_format_0} {_coconut_format_1}".format(_coconut_format_0=(status.statusCode), _coconut_format_1=(_text(status.statusMessage))))  #395 (line in Coconut source)
+        text = _in_color(settings, color, f"{status.statusCode} {_text(status.statusMessage)}")  #395 (line in Coconut source)
         about = "" if (isinstance)(res, ResponseRaw) else (  #396 (line in Coconut source)
-            _in_color(settings, White(), "  Status: ") + "{_coconut_format_0} {_coconut_format_1}\n".format(_coconut_format_0=(text), _coconut_format_1=(show(_since(started)))))  #397 (line in Coconut source)
+            _in_color(settings, White(), "  Status: ") + f"{text} {show(_since(started))}\n")  #397 (line in Coconut source)
         logged = write(described + about) if is_wanted(req, res) else IO.__pure__(())  #399 (line in Coconut source)
         return _coconut_tail_call_of((bind))(logged, (lambda _: respond(res)))  #400 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x717d0e56
+# __coconut_hash__ = 0xa116f293
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Control/Lens/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ that takes the focus's index too, and the ones that isos and prisms use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -436,7 +436,7 @@ def _next_focus(stack: T.Any) -> T.Any:  #61 (line in Coconut source)
                     return _coconut_tail_call_of(_next_focus)(rest if tree is None else (tree, stack))  #78 (line in Coconut source)
 
         if _coconut_case_match_check_0 is False:  #79 (line in Coconut source)
-            raise TypeError("expected a Fold, but it gave a {_coconut_format_0}".format(_coconut_format_0=(type(top).__name__)))  #80 (line in Coconut source)
+            raise TypeError(f"expected a Fold, but it gave a {type(top).__name__}")  #80 (line in Coconut source)
         return None  #61 (line in Coconut source)
 
 _coconut_recursive_func_0 = _next_focus  #61 (line in Coconut source)
@@ -488,9 +488,9 @@ class Blank(_coconut.collections.namedtuple("Blank", ()), Polymorphic):  #100 (l
     __slots__ = ()  #100 (line in Coconut source)
     _coconut_is_data = True  #100 (line in Coconut source)
     __match_args__ = ()  #100 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #100 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #100 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #100 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #100 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #100 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #100 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #100 (line in Coconut source)
     def __eq__(self, other):  #100 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #100 (line in Coconut source)
@@ -681,9 +681,9 @@ class Indexed(_coconut.typing.NamedTuple("Indexed", [("runIndexed", '_coconut.ty
     __slots__ = ()  #156 (line in Coconut source)
     _coconut_is_data = True  #156 (line in Coconut source)
     __match_args__ = ('runIndexed',)  #156 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #156 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #156 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #156 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #156 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #156 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #156 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #156 (line in Coconut source)
     def __eq__(self, other):  #156 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #156 (line in Coconut source)
@@ -1006,7 +1006,7 @@ else:  #219 (line in Coconut source)
             if _coconut_match_check_3:  #228 (line in Coconut source)
                 k = _coconut_match_set_name_k  #228 (line in Coconut source)
 
-                raise TypeError("expected an Iso or a Prism, since a {_coconut_format_0} can't go through any other optic".format(_coconut_format_0=(type(k).__name__)))  #229 (line in Coconut source)
+                raise TypeError(f"expected an Iso or a Prism, since a {type(k).__name__} can't go through any other optic")  #229 (line in Coconut source)
 
 
 

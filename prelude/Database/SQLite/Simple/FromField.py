@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7cb3eb8b
+# __coconut_hash__ = 0xad917f33
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/FromField.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Day, a newtype, or an alias of one.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -175,7 +175,7 @@ class ResultError(Exception):  #32 (line in Coconut source)
 
 
     def __str__(self) -> str:  #44 (line in Coconut source)
-        return "{_coconut_format_0} as {_coconut_format_1}: {_coconut_format_2}".format(_coconut_format_0=(self.errSQLType), _coconut_format_1=(self.errHaskellType), _coconut_format_2=(self.errMessage))  #44 (line in Coconut source)
+        return f"{self.errSQLType} as {self.errHaskellType}: {self.errMessage}"  #44 (line in Coconut source)
 
 
 
@@ -299,7 +299,7 @@ def _bool(f: Field) -> Result[T.Any]:  #117 (line in Coconut source)
 
     if (isinstance)(f.result, SQLInteger) and _coconut_where_value_0 in (0, 1):  #119 (line in Coconut source)
         return _coconut_tail_call_of(Ok)(_coconut_where_value_0 == 1)  #119 (line in Coconut source)
-    return _coconut_tail_call_of(returnError)(ConversionFailed, f, "bool must be 0 or 1, got {_coconut_format_0!r}".format(_coconut_format_0=(_coconut_where_value_0)), bool)  #120 (line in Coconut source)
+    return _coconut_tail_call_of(returnError)(ConversionFailed, f, f"bool must be 0 or 1, got {_coconut_where_value_0!r}", bool)  #120 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_bool)  #117 (line in Coconut source)
 
@@ -621,7 +621,7 @@ else:  #129 (line in Coconut source)
             if _coconut_match_check_0:  #155 (line in Coconut source)
                 origin = _coconut_match_set_name_origin  #155 (line in Coconut source)
 
-                raise TypeError("no FromField instance for {_coconut_format_0}".format(_coconut_format_0=(_name_of(origin))))  #156 (line in Coconut source)
+                raise TypeError(f"no FromField instance for {_name_of(origin)}")  #156 (line in Coconut source)
 
 
 
@@ -647,7 +647,7 @@ def _enumeration(origin: T.Any) -> FieldParser[T.Any]:  #168 (line in Coconut so
     _coconut_where_names_0 = {tp.__name__: tp for tp in _variants(origin)}  #170 (line in Coconut source)
 
 
-    return _coconut_tail_call_of(_from_text)(origin, lambda name: Right(_coconut_where_names_0[name]()) if name in _coconut_where_names_0 else Left("not a {_coconut_format_0}: {_coconut_format_1}".format(_coconut_format_0=(origin.__name__), _coconut_format_1=(name))))  #169 (line in Coconut source)
+    return _coconut_tail_call_of(_from_text)(origin, lambda name: Right(_coconut_where_names_0[name]()) if name in _coconut_where_names_0 else Left(f"not a {origin.__name__}: {name}"))  #169 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_enumeration)  #168 (line in Coconut source)
 

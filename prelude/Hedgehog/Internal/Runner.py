@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x85e9b906
+# __coconut_hash__ = 0xd4ad7cad
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Hedgehog.Internal.Runner: running properties, and shrinking what fails.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -418,7 +418,7 @@ def _ending(run: _Run, tests: int, coverage: Coverage[int]) -> _coconut.typing.O
         else "Test coverage cannot be reached after")  #161 (line in Coconut source)
     if is_ok:  #163 (line in Coconut source)
         return _coconut_tail_call_of(OK)()  #163 (line in Coconut source)
-    return _coconut_tail_call_of(Failed)(mkFailure(0, (), coverage, Failure(None, "{_coconut_format_0} {_coconut_format_1} tests".format(_coconut_format_0=(problem), _coconut_format_1=(tests))), ()))  #163 (line in Coconut source)
+    return _coconut_tail_call_of(Failed)(mkFailure(0, (), coverage, Failure(None, f"{problem} {tests} tests"), ()))  #163 (line in Coconut source)
 
 
 # Showing progress. What's still changing is kept below what's finished, if
@@ -697,7 +697,7 @@ def _checked_group(config: RunnerConfig, group: Group) -> bool:  #276 (line in C
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(check_one, None, {"_coconut": lambda: _coconut, "int": lambda: int, "PropertyName": lambda: PropertyName, "Property": lambda: Property, "Result": lambda: Result})  #306 (line in Coconut source)
 
 
-    _sys.stdout.write("━━━ {_coconut_format_0} ━━━\n".format(_coconut_format_0=(group.groupName)))  #318 (line in Coconut source)
+    _sys.stdout.write(f"━━━ {group.groupName} ━━━\n")  #318 (line in Coconut source)
     results = _map_with(workers, check_one, enumerate(group.groupProperties))  #319 (line in Coconut source)
     display.draw(renderSummary(display.paint, unIO(readIORef(summary))), const(""))  #320 (line in Coconut source)
     return all((result == OK() for result in results))  #321 (line in Coconut source)

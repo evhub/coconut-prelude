@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbfb3283
+# __coconut_hash__ = 0xac218584
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_csv.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -287,7 +287,7 @@ class Celsius(_coconut.typing.NamedTuple("Celsius", [("degrees", 'float')])):  #
 @instance(Celsius)  #33 (line in Coconut source)
 class _CelsiusField():  #34 (line in Coconut source)
     def __toField__(self: T.Any) -> str:  #35 (line in Coconut source)
-        return "{_coconut_format_0}C".format(_coconut_format_0=(self.degrees))  #35 (line in Coconut source)
+        return f"{self.degrees}C"  #35 (line in Coconut source)
 
 
     @staticmethod  #37 (line in Coconut source)
@@ -402,7 +402,7 @@ def test_streaming_and_building() -> None:  #131 (line in Coconut source)
     lines = ["a,1\n", "b,x\n", "c,3\n"]  #132 (line in Coconut source)
     assert list(S.decode(Row, S.NoHeader(), lines)) == [  #133 (line in Coconut source)
         Right(("a", 1)), Left('conversion error in record 2: field 2: expected Int, got "x"'), Right(("c", 3))]  #134 (line in Coconut source)
-    endless = ("{_coconut_format_0},{_coconut_format_1}\n".format(_coconut_format_0=(i), _coconut_format_1=(i)) for i in count())  #136 (line in Coconut source)
+    endless = (f"{i},{i}\n" for i in count())  #136 (line in Coconut source)
     assert list(_coconut_iter_getitem(S.decode(Row, S.HasHeader(), endless), _coconut.slice(None, 2))) == [Right(("1", 1)), Right(("2", 2))]  #137 (line in Coconut source)
     names, rows = S.decodeByName(City, io.StringIO("Name,People\nOslo,5\n"))  #138 (line in Coconut source)
     assert (names, list(rows)) == (["Name", "People"], [Right(City("Oslo", 5)),])  #139 (line in Coconut source)

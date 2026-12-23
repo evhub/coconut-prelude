@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6ed54cc
+# __coconut_hash__ = 0x4a4eaea8
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Show/Pretty.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ is.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -604,8 +604,8 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_always)  #132 (line in Coconut
 
 _con: Parsec[str] = choice([  #136 (line in Coconut source)
     _kind("name"),  #137 (line in Coconut source)
-    try_(_wrapped("(", _kind("symbol"), ")")).__fmap__(lambda op: "({_coconut_format_0})".format(_coconut_format_0=(op))),  #138 (line in Coconut source)
-    try_(_wrapped("<", _kind("name"), ">")).__fmap__(lambda name: "<{_coconut_format_0}>".format(_coconut_format_0=(name)))])  #139 (line in Coconut source)
+    try_(_wrapped("(", _kind("symbol"), ")")).__fmap__(lambda op: f"({op})"),  #138 (line in Coconut source)
+    try_(_wrapped("<", _kind("name"), ">")).__fmap__(lambda name: f"<{name}>")])  #139 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #136 (line in Coconut source)
 
 _field: Parsec[(_coconut.typing.Tuple[Name, Value])] = _kind("name").__bind__(  #142 (line in Coconut source)
@@ -633,7 +633,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #161 (
 
 _infix_part: Parsec[(_coconut.typing.Tuple[Name, Value])] = (  #166 (line in Coconut source)
     _satisfying(((lambda _: _.kind == "symbol" and _.text != "=") if TYPE_CHECKING else _coconut_implicit_lambda(lambda _=None: _.kind == "symbol" and _.text != "=")))  #167 (line in Coconut source)
-    .__alt__(_wrapped("`", _kind("name"), "`").__fmap__(lambda name: "`{_coconut_format_0}`".format(_coconut_format_0=(name))))  #168 (line in Coconut source)
+    .__alt__(_wrapped("`", _kind("name"), "`").__fmap__(lambda name: f"`{name}`"))  #168 (line in Coconut source)
     .__bind__(lambda op: _app.__fmap__(lambda v: (op, v))))  #169 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #166 (line in Coconut source)
 
@@ -1631,7 +1631,7 @@ class PreProc(_coconut_data_fields_PreProc[_coconut_typevar_A_0], _coconut.typin
     def __showsPrec__(self, d: int) -> (_coconut.typing.Callable[[str], str]):  #369 (line in Coconut source)
         shown = showsPrec(d, self.x)("")  #370 (line in Coconut source)
         new = maybe(shown, _coconut_base_compose(self.preprocess, (valToStr, 0, False)), parseValue(shown))  #371 (line in Coconut source)
-        return (_coconut_left_section(_coconut.operator.add, ("({_coconut_format_0})".format(_coconut_format_0=(new)) if shown.startswith("(") and not new.startswith("(") else new)))  #372 (line in Coconut source)
+        return (_coconut_left_section(_coconut.operator.add, (f"({new})" if shown.startswith("(") and not new.startswith("(") else new)))  #372 (line in Coconut source)
 
 
 

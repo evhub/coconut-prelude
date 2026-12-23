@@ -1,0 +1,133 @@
+"""
+Data.Functor.Coyoneda (the kan-extensions package): anything of kind * -> *
+as a Functor, by keeping the function to map with beside it. It's how to make
+a Free monad from instructions without a Functor instance:
+
+    data Say(text: str)                   # no __fmap__
+
+    say = text => liftF(liftCoyoneda(Say(text)))
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, alt, asTypeOf, bind, empty, \fmap, liftA2, pure
+from prelude.base.foldable import toList, traverse
+from prelude.base.show import showsPrec
+from prelude.Control.Comonad import extend, extract
+from prelude.Data.Functor.Identity import Identity
+from prelude.Data.Functor.Kan.Lan import Lan
+from prelude.Data.Functor.Rep import index, tabulate
+
+
+data Coyoneda(func: T.Any -> T.Any, value: T.Any) from Monadic[T.Any]:
+    """
+    data Coyoneda f a = forall b. Coyoneda (b -> a) (f b)
+    -- a Functor for any f, and everything else that f is
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Coyoneda = Coyoneda(self.func ..> func, self.value)
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Coyoneda = liftCoyoneda(pure(x))
+
+    def __ap__(self, other: Coyoneda) -> Coyoneda =
+        liftCoyoneda(liftA2((f, x) => self.func(f)(other.func(x)), self.value, other.value))
+
+    def __bind__(self, func: T.Any -> Coyoneda) -> Coyoneda =
+        liftCoyoneda(bind(self.value, x => lowerCoyoneda(func(self.func(x)) `asTypeOf` self)))
+
+    @staticmethod
+    def __empty__() -> Coyoneda = liftCoyoneda(empty)
+
+    def __alt__(self, other: Coyoneda) -> Coyoneda = liftCoyoneda(alt(lowerCoyoneda(self), lowerCoyoneda(other)))
+
+    @staticmethod
+    def __lift__(m: T.Any) -> Coyoneda = liftCoyoneda(m)
+
+    def __extract__(self) -> T.Any = self.func(extract(self.value))
+
+    def __extend__(self, func: Coyoneda -> T.Any) -> Coyoneda =
+        liftCoyoneda(extend(w => func(Coyoneda(self.func, w)), self.value))
+
+    def __lower__(self) -> T.Any = lowerCoyoneda(self)
+
+    def __toList__(self) -> T.Any$[] = map(self.func, toList(self.value))
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
+        fmap(liftCoyoneda, traverse(self.func ..> func, self.value))
+
+    def __indexRep__(self, position: T.Any) -> T.Any = self.func(index(self.value, position))
+
+    def __tabulate__(self, func: T.Any -> T.Any) -> Coyoneda = liftCoyoneda(tabulate(self.value, func))
+
+    # (without a Functor instance, only the same instruction with the same function is equal)
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` Coyoneda and (
+            self.value == other.value if self.func is other.func else lowerCoyoneda(self) == lowerCoyoneda(other)
+        )
+
+    def __lt__(self, other: T.Any) -> bool = lowerCoyoneda(self) < lowerCoyoneda(other)
+
+    def __le__(self, other: T.Any) -> bool = lowerCoyoneda(self) <= lowerCoyoneda(other)
+
+    def __gt__(self, other: T.Any) -> bool = lowerCoyoneda(self) > lowerCoyoneda(other)
+
+    def __ge__(self, other: T.Any) -> bool = lowerCoyoneda(self) >= lowerCoyoneda(other)
+
+    def __hash__(self) -> int = hash(Coyoneda)
+
+    def __showsPrec__(self, d: int) -> str -> str =
+        s => (f"({shown})" if d > 10 else shown) + s where:
+            shown = "liftCoyoneda " + showsPrec(11, lowerCoyoneda(self))("")
+
+    def __repr__(self) -> str = f"Coyoneda(..., {self.value!r})"
+
+
+def liftCoyoneda(xs: T.Any) -> Coyoneda =
+    """
+    liftCoyoneda :: f a -> Coyoneda f a
+    """
+    Coyoneda(ident, xs)
+
+
+def lowerCoyoneda(m: Coyoneda) -> T.Any =
+    """
+    lowerCoyoneda :: Functor f => Coyoneda f a -> f a
+    """
+    m.value if m.func is ident else fmap(m.func, m.value)
+
+
+#: lowerM :: Monad f => Coyoneda f a -> f a
+lowerM = lowerCoyoneda
+
+
+def hoistCoyoneda(nat: T.Any -> T.Any, m: Coyoneda) -> Coyoneda =
+    """
+    hoistCoyoneda :: (forall a. f a -> g a) -> Coyoneda f b -> Coyoneda g b
+    """
+    Coyoneda(m.func, nat(m.value))
+
+
+def coyonedaToLan(m: Coyoneda) -> Lan =
+    """
+    coyonedaToLan :: Coyoneda f a -> Lan Identity f a
+    """
+    Lan(.runIdentity ..> m.func, m.value)
+
+
+def lanToCoyoneda(m: Lan) -> Coyoneda =
+    """
+    lanToCoyoneda :: Lan Identity f a -> Coyoneda f a
+    """
+    Coyoneda(Identity ..> m.func, m.value)
+
+
+__all__ = [
+    "Coyoneda",
+    "liftCoyoneda",
+    "lowerCoyoneda",
+    "lowerM",
+    "hoistCoyoneda",
+    "coyonedaToLan",
+    "lanToCoyoneda",
+]

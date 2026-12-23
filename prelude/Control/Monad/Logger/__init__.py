@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeb4f7601
+# __coconut_hash__ = 0xcb2d0ede
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Control/Monad/Logger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ A LoggingT can be anywhere in a stack of transformers. LogStr is str.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -506,10 +506,10 @@ def defaultLogStr(loc: SrcLoc, source: LogSource, level: LogLevel, msg: LogStr) 
     -- "[Info#source] message @(module file:line)" and a newline
     """  #112 (line in Coconut source)
     _coconut_where_origin_0 = "#" + source if source else ""  #114 (line in Coconut source)
-    _coconut_where_place_0 = "" if loc == defaultLoc else " @({_coconut_format_0} {_coconut_format_1}:{_coconut_format_2})".format(_coconut_format_0=(loc.srcLocModule), _coconut_format_1=(loc.srcLocFile), _coconut_format_2=(loc.srcLocStartLine))  #115 (line in Coconut source)
+    _coconut_where_place_0 = "" if loc == defaultLoc else f" @({loc.srcLocModule} {loc.srcLocFile}:{loc.srcLocStartLine})"  #115 (line in Coconut source)
 
 
-    return "[{_coconut_format_0}{_coconut_format_1}] {_coconut_format_2}{_coconut_format_3}\n".format(_coconut_format_0=(_level_name(level)), _coconut_format_1=(_coconut_where_origin_0), _coconut_format_2=(msg), _coconut_format_3=(_coconut_where_place_0))  #113 (line in Coconut source)
+    return f"[{_level_name(level)}{_coconut_where_origin_0}] {msg}{_coconut_where_place_0}\n"  #113 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(defaultLogStr)  #108 (line in Coconut source)
 
@@ -768,9 +768,9 @@ class LoggingT(_coconut_data_fields_LoggingT[_coconut_typevar_M_0, _coconut_type
     __slots__ = ()  #176 (line in Coconut source)
     _coconut_is_data = True  #176 (line in Coconut source)
     __match_args__ = ('reader',)  #176 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #176 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #176 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #176 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #176 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #176 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #176 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #176 (line in Coconut source)
     def __eq__(self, other):  #176 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #176 (line in Coconut source)
@@ -1048,9 +1048,9 @@ class NoLoggingT(_coconut_data_fields_NoLoggingT[_coconut_typevar_M_1, _coconut_
     __slots__ = ()  #338 (line in Coconut source)
     _coconut_is_data = True  #338 (line in Coconut source)
     __match_args__ = ('logging',)  #338 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #338 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #338 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #338 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #338 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #338 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #338 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #338 (line in Coconut source)
     def __eq__(self, other):  #338 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #338 (line in Coconut source)
@@ -1230,9 +1230,9 @@ class WriterLoggingT(_coconut_data_fields_WriterLoggingT[_coconut_typevar_M_2, _
     __slots__ = ()  #427 (line in Coconut source)
     _coconut_is_data = True  #427 (line in Coconut source)
     __match_args__ = ('writer',)  #427 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #427 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #427 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #427 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #427 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #427 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #427 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #427 (line in Coconut source)
     def __eq__(self, other):  #427 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #427 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x97832478
+# __coconut_hash__ = 0x29b0fbe9
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/Safe/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ folds of any Foldable.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -178,7 +178,7 @@ def assertNote(note: str, cond: bool, x: T.Any) -> T.Any:  #52 (line in Coconut 
     """  #56 (line in Coconut source)
     if cond:  #57 (line in Coconut source)
         return x  #57 (line in Coconut source)
-    return _coconut_tail_call_of(error)("Safe.assertNote, {_coconut_format_0}".format(_coconut_format_0=(note)))  #57 (line in Coconut source)
+    return _coconut_tail_call_of(error)(f"Safe.assertNote, {note}")  #57 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(assertNote)  #52 (line in Coconut source)
@@ -380,7 +380,7 @@ def at(xs: T.Any, i: int) -> T.Any:  #204 (line in Coconut source)
     at :: [a] -> Int -> a
     -- the same as (!!), but with a better error message
     """  #208 (line in Coconut source)
-    return _coconut_tail_call_of(atNote)("index {_coconut_format_0} is out of range".format(_coconut_format_0=(i)), xs, i)  #209 (line in Coconut source)
+    return _coconut_tail_call_of(atNote)(f"index {i} is out of range", xs, i)  #209 (line in Coconut source)
 
 
 #: fromJustDef :: a -> Maybe a -> a

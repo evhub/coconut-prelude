@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x871bf0c6
+# __coconut_hash__ = 0x45e8d72e
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Options/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ takes it: lookupOption(Retries, options).getRetries.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -438,7 +438,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkOptionCLParser)  #151 (line i
 @_coconut_tco  #159 (line in Coconut source)
 def _reader(tp: OptionType) -> ReadM[T.Any]:  #159 (line in Coconut source)
     return _coconut_tail_call_of(str_.__bind__)(lambda text: maybe(  #160 (line in Coconut source)
-        readerError("Could not parse: {_coconut_format_0} is not a valid {_coconut_format_1}".format(_coconut_format_0=(text), _coconut_format_1=(tp.__optionName__))),  #161 (line in Coconut source)
+        readerError(f"Could not parse: {text} is not a valid {tp.__optionName__}"),  #161 (line in Coconut source)
         ReadM.__pure__,  #162 (line in Coconut source)
         tp.__parseValue__(text)))  #163 (line in Coconut source)
 

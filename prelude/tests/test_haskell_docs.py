@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4158857d
+# __coconut_hash__ = 0xb87d259d
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_haskell_docs.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -224,7 +224,7 @@ def test_when_unless():  #135 (line in Coconut source)
 
 def test_IntMap_updateLookupWithKey():  #140 (line in Coconut source)
     m = {5: "a", 3: "b"}  #141 (line in Coconut source)
-    func = lambda k, x: Just("{_coconut_format_0}:new a".format(_coconut_format_0=(k))) if x == "a" else nothing  #142 (line in Coconut source)
+    func = lambda k, x: Just(f"{k}:new a") if x == "a" else nothing  #142 (line in Coconut source)
     assert IntMap.updateLookupWithKey(func, 5, m) == (Just("a"), {3: "b", 5: "5:new a"})  #143 (line in Coconut source)
     assert Map.updateLookupWithKey(func, 5, m) == (Just("5:new a"), {3: "b", 5: "5:new a"})  #144 (line in Coconut source)
     assert IntMap.updateLookupWithKey(func, 7, m) == (nothing, m)  #145 (line in Coconut source)
@@ -281,7 +281,7 @@ partial = [  #179 (line in Coconut source)
 @pytest.mark.parametrize("func, name", partial)  #192 (line in Coconut source)
 def test_empty_lists(func, name):  #193 (line in Coconut source)
     err = raised(_coconut_implicit_lambda(lambda _=None: func([])))  #194 (line in Coconut source)
-    assert str(err) == "Prelude.{_coconut_format_0}: empty list".format(_coconut_format_0=(name))  #195 (line in Coconut source)
+    assert str(err) == f"Prelude.{name}: empty list"  #195 (line in Coconut source)
 # (Python's own functions raise one of the last two)
     assert (isinstance)(err, ErrorCall) and (isinstance)(err, IndexError) and (isinstance)(err, ValueError)  #197 (line in Coconut source)
 

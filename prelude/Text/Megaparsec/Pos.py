@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9a96d91a
+# __coconut_hash__ = 0xa0c1b384
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Pos.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ number that can't be zero or negative) is an int here.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -182,7 +182,7 @@ def sourcePosPretty(pos: SourcePos) -> str:  #59 (line in Coconut source)
     sourcePosPretty :: SourcePos -> String
     -- name:line:column, or just line:column if the name is empty
     """  #63 (line in Coconut source)
-    return ("{_coconut_format_0}:".format(_coconut_format_0=(pos.sourceName)) if pos.sourceName else "") + "{_coconut_format_0}:{_coconut_format_1}".format(_coconut_format_0=(pos.sourceLine), _coconut_format_1=(pos.sourceColumn))  #64 (line in Coconut source)
+    return (f"{pos.sourceName}:" if pos.sourceName else "") + f"{pos.sourceLine}:{pos.sourceColumn}"  #64 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(sourcePosPretty)  #59 (line in Coconut source)

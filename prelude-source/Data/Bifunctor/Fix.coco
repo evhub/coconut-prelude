@@ -1,0 +1,45 @@
+"""
+Data.Bifunctor.Fix (the bifunctors package): the fixed point of a Bifunctor in its first
+argument, which is a Functor in its second.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, ap
+from prelude.base.foldable import toList, traverse
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Biapplicative import biliftA2
+from prelude.Data.Bifunctor import bimap
+from prelude.Data.Bifoldable import _bitoList
+from prelude.Data.Bitraversable import bitraverse
+
+
+data In(out) from Wrapper:
+    """
+    newtype Fix p a = In {out :: p (Fix p a) a}
+    -- In((In((..., 2)), 1)), or with something else than pairs
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> In = In(bimap(fmap$(func), func, self.out))
+
+    def __ap__(self, other: In) -> In = In(biliftA2(ap, (<|), self.out, other.out))
+
+    def __toList__(self) -> T.Any$[] = flatten(_bitoList(self.out) |> map$(_elements))
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any =
+        fmap(In, bitraverse(traverse$(func), func, self.out))
+
+
+case def _elements:
+    type(e: Either) -> T.Any$[]
+    case(Left(inner)) = toList(inner)
+    case(Right(x)) = [x]
+
+
+Fix = In
+
+out = .out
+
+
+__all__ = ["Fix", "In", "out"]

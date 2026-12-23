@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd3397a8e
+# __coconut_hash__ = 0x9998b3b1
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_colour_ansi.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -214,7 +214,7 @@ def test_sgr() -> None:  #78 (line in Coconut source)
         ([SetItalicized(True), SetItalicized(False)], "3;23"), ([SetUnderlining(CurlyUnderline()),], "4:3"),  #82 (line in Coconut source)
         ([SetPaletteColor(Foreground(), 200),], "38;5;200"), ([SetRGBColor(Background(), sRGB24(1, 2, 3)),], "48;2;1;2;3"),  #83 (line in Coconut source)
         ([SetRGBColor(Underlining(), sRGB24(1, 2, 3)),], "58:2::1:2:3"), ([SetDefaultColor(Underlining()),], "59")]  #84 (line in Coconut source)
-    assert [A.setSGRCode(sgrs) for sgrs, _ in codes] == ["\x1b[{_coconut_format_0}m".format(_coconut_format_0=(code)) for _, code in codes]  #86 (line in Coconut source)
+    assert [A.setSGRCode(sgrs) for sgrs, _ in codes] == [f"\x1b[{code}m" for _, code in codes]  #86 (line in Coconut source)
     assert len(list(enumFrom(minBound(Color)))) == 8 and A.xtermSystem(Vivid(), Red()) == 9  #87 (line in Coconut source)
     assert A.xterm6LevelRGB(5, 5, 5) == 231 and A.xterm24LevelGray(23) == 255 and raised(lambda: A.xterm24LevelGray(24))  #88 (line in Coconut source)
 

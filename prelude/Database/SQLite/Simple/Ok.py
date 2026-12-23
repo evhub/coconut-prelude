@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5114023c
+# __coconut_hash__ = 0x50986cb4
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/Ok.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ database, which keeps every reason that it failed.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -458,9 +458,9 @@ class Errors(_coconut_union_Result[_coconut_typevar_A_0], _coconut_data_fields_E
     __slots__ = ()  #17 (line in Coconut source)
     _coconut_is_data = True  #17 (line in Coconut source)
     __match_args__ = ('errors',)  #17 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #17 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #17 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #17 (line in Coconut source)
     if not TYPE_CHECKING:  #17 (line in Coconut source)
         errors: T.List[Exception]  #17 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
@@ -486,9 +486,9 @@ class Ok(_coconut_union_Result[_coconut_typevar_A_0], _coconut_data_fields_Ok[_c
     __slots__ = ()  #18 (line in Coconut source)
     _coconut_is_data = True  #18 (line in Coconut source)
     __match_args__ = ('x',)  #18 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #18 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #18 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #18 (line in Coconut source)
     if not TYPE_CHECKING:  #18 (line in Coconut source)
         x: _coconut_typevar_A_0  #18 (line in Coconut source)
         _make = _coconut.classmethod(_coconut.data_fields_make)  #18 (line in Coconut source)

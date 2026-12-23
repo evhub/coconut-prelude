@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x767398b8
+# __coconut_hash__ = 0xbae3d39a
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Algorithm/DiffContext.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ the elements around each difference, as diff -u does.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -503,7 +503,7 @@ else:  #106 (line in Coconut source)
                 if _coconut_match_check_2 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)):  #111 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _shown_span:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #111 (line in Coconut source)
 
-                return "{_coconut_format_0},{_coconut_format_1}".format(_coconut_format_0=(n), _coconut_format_1=(len(ns)))  #111 (line in Coconut source)
+                return f"{n},{len(ns)}"  #111 (line in Coconut source)
 
 
 
@@ -518,7 +518,7 @@ def _hunk_lines(pretty: _coconut.typing.Callable[[T.Any], str], hunk: T.Any) -> 
     _coconut_where_news_0 = [y.number for run in hunk if not (isinstance)(run, First) for y in run.second]  #117 (line in Coconut source)
 
 
-    return ["@@ -{_coconut_format_0} +{_coconut_format_1} @@".format(_coconut_format_0=(_shown_span(_coconut_where_olds_0)), _coconut_format_1=(_shown_span(_coconut_where_news_0))),] + [line for run in hunk for line in _shown_run(pretty, run)]  #115 (line in Coconut source)
+    return [f"@@ -{_shown_span(_coconut_where_olds_0)} +{_shown_span(_coconut_where_news_0)} @@",] + [line for run in hunk for line in _shown_run(pretty, run)]  #115 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_hunk_lines)  #114 (line in Coconut source)
 
@@ -533,7 +533,7 @@ def prettyContextDiff(old: str, new: str, diff: ContextDiff[Numbered[_coconut_ty
     """  #125 (line in Coconut source)
     return "".join(  #126 (line in Coconut source)
         (line + "\n"  #127 (line in Coconut source)
-        for line in ["--- {_coconut_format_0}".format(_coconut_format_0=(old)), "+++ {_coconut_format_0}".format(_coconut_format_0=(new))] + [line for hunk in diff for line in _hunk_lines(pretty, hunk)])  #128 (line in Coconut source)
+        for line in [f"--- {old}", f"+++ {new}"] + [line for hunk in diff for line in _hunk_lines(pretty, hunk)])  #128 (line in Coconut source)
         ) if diff else ""  #129 (line in Coconut source)
 
 

@@ -15,13 +15,6 @@ class LiftedNum:
     """
     __slots__ = ()
 
-    def __init_subclass__(cls, **kwargs: T.Any) -> None:
-        super().__init_subclass__(**kwargs)
-        # a data type defines the operators that tuple has itself, to turn them off, which hides a base class's
-        ("__add__", "__radd__", "__mul__", "__rmul__") |> map$(
-            name => setattr(cls, name, LiftedNum.__dict__[name])
-        ) |> consume  # NOQA (each data type gets its own copies)
-
     def _with(self, op: T.Any, other: T.Any, flipped: bool = False) -> T.Any = (
         liftA2(op, self, other) if other `isinstance` LiftedNum
         else self |> fmap$(x => op(other, x) if flipped else op(x, other))

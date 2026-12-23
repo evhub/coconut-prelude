@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xef4d0608
+# __coconut_hash__ = 0xe7d7b8aa
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Options/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Test.Tasty.Options.Core: the options that every test suite has.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -112,9 +112,9 @@ class NumThreads(_coconut.typing.NamedTuple("NumThreads", [("getNumThreads", 'in
     __slots__ = ()  #19 (line in Coconut source)
     _coconut_is_data = True  #19 (line in Coconut source)
     __match_args__ = ('getNumThreads',)  #19 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #19 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #19 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #19 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #19 (line in Coconut source)
     def __eq__(self, other):  #19 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #19 (line in Coconut source)
@@ -216,9 +216,9 @@ class TimeoutAfter(_coconut_union_Timeout, _coconut.typing.NamedTuple("TimeoutAf
     __slots__ = ()  #50 (line in Coconut source)
     _coconut_is_data = True  #50 (line in Coconut source)
     __match_args__ = ('micros', 'shown')  #50 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #50 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #50 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #50 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #50 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #50 (line in Coconut source)
     def __eq__(self, other):  #50 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #50 (line in Coconut source)
@@ -239,9 +239,9 @@ class NoTimeout(_coconut_union_Timeout, _coconut.collections.namedtuple("NoTimeo
     __slots__ = ()  #51 (line in Coconut source)
     _coconut_is_data = True  #51 (line in Coconut source)
     __match_args__ = ()  #51 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #51 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #51 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #51 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #51 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #51 (line in Coconut source)
     def __eq__(self, other):  #51 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #51 (line in Coconut source)
@@ -285,7 +285,7 @@ def mkTimeout(micros: int) -> Timeout:  #78 (line in Coconut source)
     """
     mkTimeout :: Integer -> Timeout
     """  #81 (line in Coconut source)
-    return TimeoutAfter(micros, "{_coconut_format_0:.6f}".format(_coconut_format_0=(micros / 10**6)).rstrip("0").rstrip(".") + "s")  #82 (line in Coconut source)
+    return TimeoutAfter(micros, f"{micros / 10**6:.6f}".rstrip("0").rstrip(".") + "s")  #82 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkTimeout)  #78 (line in Coconut source)
@@ -298,9 +298,9 @@ class HideProgress(_coconut.typing.NamedTuple("HideProgress", [("getHideProgress
     __slots__ = ()  #85 (line in Coconut source)
     _coconut_is_data = True  #85 (line in Coconut source)
     __match_args__ = ('getHideProgress',)  #85 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #85 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #85 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #85 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #85 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #85 (line in Coconut source)
     def __eq__(self, other):  #85 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #85 (line in Coconut source)

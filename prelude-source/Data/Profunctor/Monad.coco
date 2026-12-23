@@ -1,0 +1,33 @@
+"""
+Data.Profunctor.Monad (the profunctors package): types that transform
+Profunctors, such as Cayley, Tambara, Pastro, Procompose, and Yoneda. They
+are transformed the same way as Bifunctors are, so these are
+Data.Bifunctor.Functor's functions, and use the same methods.
+"""
+
+from prelude.Data.Bifunctor.Functor import biduplicate, biextract, bifmap, bijoin, bireturn
+
+#: promap :: (ProfunctorFunctor t, Profunctor p) => (p :-> q) -> t p :-> t q
+promap = bifmap
+
+#: proreturn :: (ProfunctorMonad t, Profunctor p) => p :-> t p
+#: -- takes the type first: proreturn(Pastro, p)
+proreturn = bireturn
+
+#: projoin :: (ProfunctorMonad t, Profunctor p) => t (t p) :-> t p
+projoin = bijoin
+
+#: proextract :: (ProfunctorComonad t, Profunctor p) => t p :-> p
+proextract = biextract
+
+#: produplicate :: (ProfunctorComonad t, Profunctor p) => t p :-> t (t p)
+produplicate = biduplicate
+
+
+__all__ = [
+    "promap",
+    "proreturn",
+    "projoin",
+    "proextract",
+    "produplicate",
+]

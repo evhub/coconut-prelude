@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xedad2feb
+# __coconut_hash__ = 0xcebc17e4
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_instances.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -142,7 +142,7 @@ class MoneyInstances(Money):  #45 (line in Coconut source)
 
 
     def __show__(self) -> str:  #51 (line in Coconut source)
-        return "${_coconut_format_0:.2f}".format(_coconut_format_0=(self.cents / 100))  #51 (line in Coconut source)
+        return f"${self.cents / 100:.2f}"  #51 (line in Coconut source)
 
 
     @staticmethod  #53 (line in Coconut source)
@@ -310,7 +310,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_instances_for_builtin_type
 @overloaded  #144 (line in Coconut source)
 def describe(x: T.Any, loudly: bool=False) -> str:  #145 (line in Coconut source)
     """describe has a default implementation."""  #146 (line in Coconut source)
-    return "a {_coconut_format_0}".format(_coconut_format_0=(type(x).__name__)) + ("!" if loudly else "")  #147 (line in Coconut source)
+    return f"a {type(x).__name__}" + ("!" if loudly else "")  #147 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(describe)  #144 (line in Coconut source)
@@ -361,7 +361,7 @@ class Square(_coconut.typing.NamedTuple("Square", [("side", 'float')])):  #158 (
 
 
     def __describe__(self, loudly: bool=False) -> str:  #161 (line in Coconut source)
-        return "a square of side {_coconut_format_0}".format(_coconut_format_0=(self.side))  #162 (line in Coconut source)
+        return f"a square of side {self.side}"  #162 (line in Coconut source)
 
 
     @staticmethod  #164 (line in Coconut source)
@@ -375,7 +375,7 @@ class Square(_coconut.typing.NamedTuple("Square", [("side", 'float')])):  #158 (
 @instance(int, float)  #168 (line in Coconut source)
 class NumberInstances():  #169 (line in Coconut source)
     def __describe__(self: T.Any, loudly: bool=False) -> str:  #170 (line in Coconut source)
-        return "the number {_coconut_format_0}".format(_coconut_format_0=(self)) + ("!!" if loudly else "")  #170 (line in Coconut source)
+        return f"the number {self}" + ("!!" if loudly else "")  #170 (line in Coconut source)
 
 
     @staticmethod  #172 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x12cad9c8
+# __coconut_hash__ = 0x8ef241f0
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Megaparsec/Stream.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ Without it, the position of a token is its index in the sequence.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -228,8 +228,8 @@ else:  #58 (line in Coconut source)
                     toks = _coconut_match_set_name_toks  #66 (line in Coconut source)
 
                     if len(toks) == 1:  #67 (line in Coconut source)
-                        return _coconut_tail_call_of(_char_names.get)(toks, "'{_coconut_format_0}'".format(_coconut_format_0=(toks)))  #67 (line in Coconut source)
-                    return '"' + "".join(("<{_coconut_format_0}>".format(_coconut_format_0=(_char_names[c])) if c in _char_names else c for c in toks)) + '"'  #68 (line in Coconut source)
+                        return _coconut_tail_call_of(_char_names.get)(toks, f"'{toks}'")  #67 (line in Coconut source)
+                    return '"' + "".join((f"<{_char_names[c]}>" if c in _char_names else c for c in toks)) + '"'  #68 (line in Coconut source)
 
             if not _coconut_match_check_0:  #70 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #70 (line in Coconut source)

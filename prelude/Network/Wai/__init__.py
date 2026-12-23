@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf461ef8
+# __coconut_hash__ = 0xbf36a4fc
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Network/Wai/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ Network.Wai.Middleware. Web.Scotty makes applications out of routes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -224,7 +224,7 @@ class SockAddr(_coconut.typing.NamedTuple("SockAddr", [("host", 'str'), ("port",
         __reduce__ = _coconut_data_reduce  #54 (line in Coconut source)
 
     def __show__(self) -> str:  #60 (line in Coconut source)
-        return "[{_coconut_format_0}]:{_coconut_format_1}".format(_coconut_format_0=(self.host), _coconut_format_1=(self.port)) if ":" in self.host else "{_coconut_format_0}:{_coconut_format_1}".format(_coconut_format_0=(self.host), _coconut_format_1=(self.port))  #60 (line in Coconut source)
+        return f"[{self.host}]:{self.port}" if ":" in self.host else f"{self.host}:{self.port}"  #60 (line in Coconut source)
 
 
     @_coconut_tco  #62 (line in Coconut source)
@@ -324,7 +324,7 @@ class Request(_coconut.typing.NamedTuple("Request", [("requestMethod", 'bytes'),
         _coconut_where_hidden_0 = {"requestBody": "<IO ByteString>", "vault": "<Vault>"}  #102 (line in Coconut source)
         _coconut_where_shown_0 = [(name, _coconut_where_hidden_0[name] if name in _coconut_where_hidden_0 else show(x)) for name, x in zip(self._fields, self)]  #103 (line in Coconut source)
 
-        return "Request {" + ", ".join(("{_coconut_format_0} = {_coconut_format_1}".format(_coconut_format_0=(name), _coconut_format_1=(text)) for name, text in _coconut_where_shown_0)) + "}"  #101 (line in Coconut source)
+        return "Request {" + ", ".join((f"{name} = {text}" for name, text in _coconut_where_shown_0)) + "}"  #101 (line in Coconut source)
 
 
     @_coconut_tco  #105 (line in Coconut source)

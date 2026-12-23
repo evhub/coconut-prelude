@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x36ccd533
+# __coconut_hash__ = 0x7e97f4cf
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Text/Regex/TDFA.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ words. See Text.Regex.Base for what to do with a match.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -240,7 +240,7 @@ class Regex(_coconut.typing.NamedTuple("Regex", [("program", 'Program'), ("comp"
 
 
     def __repr__(self) -> str:  #72 (line in Coconut source)
-        return "<Regex {_coconut_format_0!r}>".format(_coconut_format_0=(self.source))  #72 (line in Coconut source)
+        return f"<Regex {self.source!r}>"  #72 (line in Coconut source)
 
 
 
@@ -339,7 +339,7 @@ def makeRegexOpts(comp: CompOption, exec_: ExecOption, source: _coconut.typing.U
     if _coconut_case_match_check_1:  #103 (line in Coconut source)
         message = _coconut_match_set_name_message  #103 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #103 (line in Coconut source)
-        return _coconut_tail_call_of(error)("Text.Regex: {_coconut_format_0!r} isn't a regular expression:\n{_coconut_format_1}".format(_coconut_format_0=(source), _coconut_format_1=(message)))  #103 (line in Coconut source)
+        return _coconut_tail_call_of(error)(f"Text.Regex: {source!r} isn't a regular expression:\n{message}")  #103 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #104 (line in Coconut source)
         if TYPE_CHECKING:  #104 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #104 (line in Coconut source)

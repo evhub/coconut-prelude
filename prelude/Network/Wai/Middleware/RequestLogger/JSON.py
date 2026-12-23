@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x854b449f
+# __coconut_hash__ = 0x97d2569f
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../../../prelude-source/Network/Wai/Middleware/RequestLogger/JSON.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ with a line of JSON for each request.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -170,7 +170,7 @@ def requestToJSON(req: Request, body: bytes, took: Maybe[NominalDiffTime]) -> Va
         "size": req.requestBodyLength.size if (isinstance)(req.requestBodyLength, KnownLength) else "Unknown",  #63 (line in Coconut source)
         "body": _text(body),  #64 (line in Coconut source)
         "remoteHost": {"port": req.remoteHost.port, "hostAddress": req.remoteHost.host},  #65 (line in Coconut source)
-        "httpVersion": "{_coconut_format_0}.{_coconut_format_1}".format(_coconut_format_0=(req.httpVersion.httpMajor), _coconut_format_1=(req.httpVersion.httpMinor)),  #66 (line in Coconut source)
+        "httpVersion": f"{req.httpVersion.httpMajor}.{req.httpVersion.httpMinor}",  #66 (line in Coconut source)
         "headers": _headers(hCookie, req.requestHeaders),  #67 (line in Coconut source)
         **maybe({}, lambda t: {"durationMs": round(float(nominalDiffTimeToSeconds(t)) * 1000, 2)}, took)})  #68 (line in Coconut source)
 

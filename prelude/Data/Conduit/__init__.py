@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c3e76ac
+# __coconut_hash__ = 0xb25a1c76
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Data/Conduit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -50,7 +50,7 @@ with a C after the names that Coconut or the Prelude also has: mapC, sumC.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -252,9 +252,9 @@ class _Return(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0
     __slots__ = ()  #62 (line in Coconut source)
     _coconut_is_data = True  #62 (line in Coconut source)
     __match_args__ = ('x',)  #62 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #62 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #62 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #62 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #62 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #62 (line in Coconut source)
     def __eq__(self, other):  #62 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #62 (line in Coconut source)
@@ -284,9 +284,9 @@ class _Action(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0
     __slots__ = ()  #63 (line in Coconut source)
     _coconut_is_data = True  #63 (line in Coconut source)
     __match_args__ = ('m',)  #63 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #63 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #63 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #63 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #63 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #63 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #63 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #63 (line in Coconut source)
     def __eq__(self, other):  #63 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #63 (line in Coconut source)
@@ -305,9 +305,9 @@ class _Await(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0,
     __slots__ = ()  #64 (line in Coconut source)
     _coconut_is_data = True  #64 (line in Coconut source)
     __match_args__ = ()  #64 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #64 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #64 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #64 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #64 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #64 (line in Coconut source)
     def __eq__(self, other):  #64 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #64 (line in Coconut source)
@@ -335,9 +335,9 @@ class _Yield(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0,
     __slots__ = ()  #65 (line in Coconut source)
     _coconut_is_data = True  #65 (line in Coconut source)
     __match_args__ = ('x',)  #65 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #65 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #65 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #65 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #65 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #65 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #65 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #65 (line in Coconut source)
     def __eq__(self, other):  #65 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #65 (line in Coconut source)
@@ -367,9 +367,9 @@ class _Leftover(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O
     __slots__ = ()  #66 (line in Coconut source)
     _coconut_is_data = True  #66 (line in Coconut source)
     __match_args__ = ('x',)  #66 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #66 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #66 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #66 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #66 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #66 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #66 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #66 (line in Coconut source)
     def __eq__(self, other):  #66 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #66 (line in Coconut source)
@@ -402,9 +402,9 @@ class _Under(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0,
     __slots__ = ()  #67 (line in Coconut source)
     _coconut_is_data = True  #67 (line in Coconut source)
     __match_args__ = ('p', 'frame')  #67 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #67 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #67 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #67 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #67 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #67 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #67 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #67 (line in Coconut source)
     def __eq__(self, other):  #67 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #67 (line in Coconut source)
@@ -438,9 +438,9 @@ class _Resume(_coconut_union_ConduitT[_coconut_typevar_I_0, _coconut_typevar_O_0
     __slots__ = ()  #68 (line in Coconut source)
     _coconut_is_data = True  #68 (line in Coconut source)
     __match_args__ = ('captured', 'x')  #68 (line in Coconut source)
-    def __add__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
-    def __mul__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
-    def __rmul__(self, other): return _coconut.NotImplemented  #68 (line in Coconut source)
+    __add__ = _coconut.data_add  # type: _coconut.typing.Any  #68 (line in Coconut source)
+    __mul__ = _coconut.data_mul  # type: _coconut.typing.Any  #68 (line in Coconut source)
+    __rmul__ = _coconut.data_rmul  # type: _coconut.typing.Any  #68 (line in Coconut source)
     __ne__ = _coconut.object.__ne__  #68 (line in Coconut source)
     def __eq__(self, other):  #68 (line in Coconut source)
         return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #68 (line in Coconut source)
@@ -995,7 +995,7 @@ def _run(p: _C, frames: T.Any) -> T.Any:  #166 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #183 (line in Coconut source)
                 return _coconut_tail_call_of(_put_back)(unused, frames, ())  #184 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #185 (line in Coconut source)
-            raise TypeError("not a conduit (use lift(m) for an action of the inner monad): {_coconut_format_0!r}".format(_coconut_format_0=(p)))  #186 (line in Coconut source)
+            raise TypeError(f"not a conduit (use lift(m) for an action of the inner monad): {p!r}")  #186 (line in Coconut source)
         return None  #166 (line in Coconut source)
 
 _coconut_recursive_func_0 = _run  #166 (line in Coconut source)
@@ -3448,7 +3448,7 @@ class _coconut_union_Flush(_coconut.union_base, _coconut.typing.Generic[_coconut
 
 
     def __show__(self: _coconut.typing.Union[Chunk[_coconut_typevar_A_14], Flush_[_coconut_typevar_A_14]]) -> str:  # pyright: ignore[reportGeneralTypeIssues]  #957 (line in Coconut source)
-        return "Flush" if (isinstance)(self, Flush_) else "Chunk {_coconut_format_0}".format(_coconut_format_0=(showsPrec(11, self[0])('')))  #957 (line in Coconut source)
+        return "Flush" if (isinstance)(self, Flush_) else f"Chunk {showsPrec(11, self[0])('')}"  #957 (line in Coconut source)
 
 
 

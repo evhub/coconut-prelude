@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x23408d82
+# __coconut_hash__ = 0x5ce17d48
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/System/Random/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -36,7 +36,7 @@ System.Random.Stateful for generators that live in a monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -693,7 +693,7 @@ else:  #150 (line in Coconut source)
                 if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_18, _coconut.str_like_types)):  #168 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def randomR:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #168 (line in Coconut source)
 
-                raise TypeError("no Random instance for {_coconut_format_0}".format(_coconut_format_0=(type(lo).__name__)))  #169 (line in Coconut source)
+                raise TypeError(f"no Random instance for {type(lo).__name__}")  #169 (line in Coconut source)
 
 
 
@@ -1050,7 +1050,7 @@ else:  #196 (line in Coconut source)
                 if _coconut_match_check_7:  #212 (line in Coconut source)
                     tp = _coconut_match_set_name_tp  #212 (line in Coconut source)
 
-                    raise TypeError("no Random instance for {_coconut_format_0!r}".format(_coconut_format_0=(_origin(tp))))  #213 (line in Coconut source)
+                    raise TypeError(f"no Random instance for {_origin(tp)!r}")  #213 (line in Coconut source)
 
 
 
@@ -1528,7 +1528,7 @@ def mkSeed(raw: bytes, tp: T.Any=StdGen) -> T.Any:  #456 (line in Coconut source
     if len(raw) == seedSize(tp):  #461 (line in Coconut source)
         return _coconut_tail_call_of(pure)(Seed(raw))  #461 (line in Coconut source)
     return _coconut_tail_call_of(fail)(  #461 (line in Coconut source)
-        "Unexpected number of bytes: {_coconut_format_0}. Exactly {_coconut_format_1} bytes is required by the {_coconut_format_2}".format(_coconut_format_0=(len(raw)), _coconut_format_1=(seedSize(tp)), _coconut_format_2=(tp.__name__)))  #462 (line in Coconut source)
+        f"Unexpected number of bytes: {len(raw)}. Exactly {seedSize(tp)} bytes is required by the {tp.__name__}")  #462 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(mkSeed)  #456 (line in Coconut source)

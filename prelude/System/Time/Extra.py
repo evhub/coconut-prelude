@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd59b70b5
+# __coconut_hash__ = 0xb54111d
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/System/Time/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ System.Time.Extra (the extra package): sleeping, timing, and timeouts, in second
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -144,7 +144,7 @@ def showDuration(seconds: float) -> str:  #34 (line in Coconut source)
 
 #: offsetTime :: IO (IO Seconds)
 #: -- run it once to start, and then run what it gives to get the time since then
-        return "{_coconut_format_0}{_coconut_format_1}{_coconut_format_2:02}{_coconut_format_3}".format(_coconut_format_0=(_coconut_where_total_0 // 60), _coconut_format_1=(big), _coconut_format_2=(_coconut_where_total_0 % 60), _coconut_format_3=(small))  #45 (line in Coconut source)
+        return f"{_coconut_where_total_0 // 60}{big}{_coconut_where_total_0 % 60:02}{small}"  #45 (line in Coconut source)
 
     if not TYPE_CHECKING: _coconut_lazy_annotate_def(_coconut_where_parts_0, None, {"float": lambda: float, "str": lambda: str})  #44 (line in Coconut source)
 

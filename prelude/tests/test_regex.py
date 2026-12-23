@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x78e4594c
+# __coconut_hash__ = 0xf4ec899e
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_regex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -211,14 +211,14 @@ def _random_pattern(gen: random.Random, depth: int) -> str:  #73 (line in Coconu
         if _coconut_case_match_to_0 == 2:  #77 (line in Coconut source)
             _coconut_case_match_check_0 = True  #77 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #77 (line in Coconut source)
-            return "({_coconut_format_0}|{_coconut_format_1})".format(_coconut_format_0=(again()), _coconut_format_1=(again()))  #77 (line in Coconut source)
+            return f"({again()}|{again()})"  #77 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #78 (line in Coconut source)
         if TYPE_CHECKING:  #78 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #78 (line in Coconut source)
         if _coconut_case_match_to_0 == 3:  #78 (line in Coconut source)
             _coconut_case_match_check_0 = True  #78 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #78 (line in Coconut source)
-            return "({_coconut_format_0}){_coconut_format_1}".format(_coconut_format_0=(again()), _coconut_format_1=(gen.choice(["*", "+", "?", "{2}", "{1,2}", "{0,2}", "{2,}"])))  #78 (line in Coconut source)
+            return f'({again()}){gen.choice(["*", "+", "?", "{2}", "{1,2}", "{0,2}", "{2,}"])}'  #78 (line in Coconut source)
     return again() + again()  #79 (line in Coconut source)
 
 

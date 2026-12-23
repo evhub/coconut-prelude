@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x58daa1aa
+# __coconut_hash__ = 0xe62238ac
 
-# Compiled with Coconut version 3.4.0-post_dev20
+# Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../../prelude-source/Test/Hspec/Megaparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Text.Megaparsec's parsers.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev20', '39', True)
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -182,7 +182,7 @@ else:  #34 (line in Coconut source)
                 bundle = _coconut_match_set_name_bundle  #39 (line in Coconut source)
                 expected = _coconut_match_set_name_expected  #39 (line in Coconut source)
 
-                return _coconut_tail_call_of(expectationFailure)("expected: {_coconut_format_0}\nbut parsing failed with error:\n{_coconut_format_1}".format(_coconut_format_0=(_shown(expected)), _coconut_format_1=(_show_bundle(bundle))))  #40 (line in Coconut source)
+                return _coconut_tail_call_of(expectationFailure)(f"expected: {_shown(expected)}\nbut parsing failed with error:\n{_show_bundle(bundle)}")  #40 (line in Coconut source)
 
         if not _coconut_match_check_0:  #41 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #41 (line in Coconut source)
@@ -554,7 +554,7 @@ def _check_unconsumed(expected: T.Any, actual: T.Any) -> Expectation:  #114 (lin
     if expected == actual:  #115 (line in Coconut source)
         return _ok  #115 (line in Coconut source)
     return _coconut_tail_call_of(expectationFailure)(  #115 (line in Coconut source)
-        "the parser is expected to leave unconsumed input: {_coconut_format_0}\nbut it left this: {_coconut_format_1}".format(_coconut_format_0=(_shown(expected)), _coconut_format_1=(_shown(actual))))  #116 (line in Coconut source)
+        f"the parser is expected to leave unconsumed input: {_shown(expected)}\nbut it left this: {_shown(actual)}")  #116 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_check_unconsumed)  #114 (line in Coconut source)
