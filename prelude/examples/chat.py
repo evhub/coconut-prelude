@@ -1,0 +1,237 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x2d64a41b
+
+# Compiled with Coconut version 3.4.0-post_dev22
+# This file was compiled from ../../prelude-source/examples/chat.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+A chat room over WebSockets (Network.WebSockets), whose list of who's there is
+a transactional variable (STM), so that no two people can have the same name.
+
+    python -m prelude.examples.chat 9160
+
+What someone says first is their name, and everyone sees what they say after
+that. In a browser's console:
+
+    ws = new WebSocket("ws://localhost:9160"); ws.onmessage = e => console.log(e.data)
+    ws.send("ann"); ws.send("hello")
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+if TYPE_CHECKING:  #14 (line in Coconut source)
+    import typing as T  #14 (line in Coconut source)
+else:  #14 (line in Coconut source)
+    try:  #14 (line in Coconut source)
+        T = _coconut.typing  #14 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #14 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #14 (line in Coconut source)
+
+from prelude import *  # NOQA (everything in the Prelude)  #16 (line in Coconut source)
+from prelude.base.do_notation import do  #17 (line in Coconut source)
+from prelude.Control.Concurrent.STM import STM  #18 (line in Coconut source)
+from prelude.Control.Concurrent.STM import TVar  #18 (line in Coconut source)
+from prelude.Control.Concurrent.STM import atomically  #18 (line in Coconut source)
+from prelude.Control.Concurrent.STM import newTVarIO  #18 (line in Coconut source)
+from prelude.Control.Concurrent.STM import readTVar  #18 (line in Coconut source)
+from prelude.Control.Concurrent.STM import readTVarIO  #18 (line in Coconut source)
+from prelude.Control.Concurrent.STM import writeTVar  #18 (line in Coconut source)
+from prelude.Control.Exception import finally_  #19 (line in Coconut source)
+from prelude.Control.Exception import handle  #19 (line in Coconut source)
+from prelude.Control.Monad import forever  #20 (line in Coconut source)
+from prelude.Network.WebSockets import Connection  #21 (line in Coconut source)
+from prelude.Network.WebSockets import ConnectionException  #21 (line in Coconut source)
+from prelude.Network.WebSockets import PendingConnection  #21 (line in Coconut source)
+from prelude.Network.WebSockets import acceptRequest  #21 (line in Coconut source)
+from prelude.Network.WebSockets import receiveData  #21 (line in Coconut source)
+from prelude.Network.WebSockets import runServer  #21 (line in Coconut source)
+from prelude.Network.WebSockets import sendTextData  #21 (line in Coconut source)
+from prelude.Network.WebSockets import withPingThread  #21 (line in Coconut source)
+from prelude.System.Environment import getArgs  #25 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #28 (line in Coconut source)
+    Room: _coconut.typing.TypeAlias = 'TVar[T.Mapping[str, Connection]]'  #28 (line in Coconut source)
+else:  #28 (line in Coconut source)
+    Room = _coconut_type_alias('Room', 'TVar[T.Mapping[str, Connection]]', _coconut.globals())  #28 (line in Coconut source)
+
+
+#: newRoom :: IO Room
+newRoom: IO[Room] = newTVarIO(frozendict())  #31 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #31 (line in Coconut source)
+
+
+@do  #34 (line in Coconut source)
+async def enter(room: Room, name: str, connection: Connection) -> STM[bool]:  #35 (line in Coconut source)
+    """Adds someone to the room, unless their name is taken."""  #36 (line in Coconut source)
+    present = await readTVar(room)  #37 (line in Coconut source)
+    if name in present:  #38 (line in Coconut source)
+        return pure(False)  #39 (line in Coconut source)
+    await writeTVar(room, frozendict({**present, name: connection}))  #40 (line in Coconut source)
+    return pure(True)  #41 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(enter)  #34 (line in Coconut source)
+
+
+@do  #44 (line in Coconut source)
+async def leave(room: Room, name: str) -> STM[Unit]:  #45 (line in Coconut source)
+    present = await readTVar(room)  #46 (line in Coconut source)
+    return writeTVar(room, frozendict({other: c for other, c in present.items() if other != name}))  #47 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(leave)  #44 (line in Coconut source)
+
+
+@do  #50 (line in Coconut source)
+async def tellEveryone(room: Room, text: str) -> IO[Unit]:  #51 (line in Coconut source)
+    present = await readTVarIO(room)  #52 (line in Coconut source)
+# (someone whose connection is gone is about to leave)
+    return mapM_(lambda connection: ignoringGone(sendTextData(connection, text)), present.values())  #54 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(tellEveryone)  #50 (line in Coconut source)
+
+
+@_coconut_tco  #57 (line in Coconut source)
+def ignoringGone(action: IO[Unit]) -> IO[Unit]:  #57 (line in Coconut source)
+    @_coconut_tco  #58 (line in Coconut source)
+    def gone(err: ConnectionException) -> IO[Unit]:  #58 (line in Coconut source)
+        return _coconut_tail_call_of(pure)(())  #58 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(gone, None, {"ConnectionException": lambda: ConnectionException, "IO": lambda: IO, "Unit": lambda: Unit})  #58 (line in Coconut source)
+
+
+    return _coconut_tail_call_of(handle)(gone, action)  #60 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(ignoringGone)  #57 (line in Coconut source)
+
+
+@do  #63 (line in Coconut source)
+async def talk(room: Room, name: str, connection: Connection) -> IO[Unit]:  #64 (line in Coconut source)
+    present = await readTVarIO(room)  #65 (line in Coconut source)
+    await sendTextData(connection, f"Here: {', '.join(sorted(present))}")  #66 (line in Coconut source)
+    await tellEveryone(room, f"{name} joined")  #67 (line in Coconut source)
+    return forever((bind)(receiveData(str, connection), (lambda text: tellEveryone(room, f"{name}: {text}"))))  #68 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk)  #63 (line in Coconut source)
+
+
+@do  #71 (line in Coconut source)
+async def meet(room: Room, connection: Connection) -> IO[Unit]:  #72 (line in Coconut source)
+    """Asks for a name until there's one that isn't taken."""  #73 (line in Coconut source)
+    name = await receiveData(str, connection)  #74 (line in Coconut source)
+    joined = await atomically(enter(room, name, connection))  #75 (line in Coconut source)
+    if not joined:  #76 (line in Coconut source)
+        await sendTextData(connection, f"There's already a {name} here")  #77 (line in Coconut source)
+        return meet(room, connection)  #78 (line in Coconut source)
+    left = (seqM)(atomically(leave(room, name)), tellEveryone(room, f"{name} left"))  #79 (line in Coconut source)
+    return (finally_)(ignoringGone(talk(room, name, connection)), left)  #80 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(meet)  #71 (line in Coconut source)
+
+
+@do  #83 (line in Coconut source)
+async def app(room: Room, pending: PendingConnection) -> IO[Unit]:  #84 (line in Coconut source)
+    connection = await acceptRequest(pending)  #85 (line in Coconut source)
+# (without anything to send for a while, some networks would close the connection)
+    return ignoringGone(withPingThread(connection, 30, pure(()), meet(room, connection)))  #87 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(app)  #83 (line in Coconut source)
+
+
+@do  #90 (line in Coconut source)
+async def main() -> IO[Unit]:  #91 (line in Coconut source)
+    args = await getArgs  #92 (line in Coconut source)
+    port = int(args[0]) if args else 9160  #93 (line in Coconut source)
+    room = await newRoom  #94 (line in Coconut source)
+    await putStrLn(f"Listening on port {port}")  #95 (line in Coconut source)
+    return runServer("127.0.0.1", port, _coconut_partial(app, room))  #96 (line in Coconut source)
+
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(main)  #90 (line in Coconut source)
+
+
+if __name__ == "__main__":  #99 (line in Coconut source)
+    unIO(main())  #100 (line in Coconut source)

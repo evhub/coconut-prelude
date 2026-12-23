@@ -1,0 +1,115 @@
+"""
+Wuss (the wuss package): clients of WebSockets over TLS, whose addresses start with wss://.
+
+    runSecureClient("echo.example.com", 443, "/", connection => (
+        sendTextData(connection, "hello") `seqM` receiveData(str, connection)
+    ))
+"""
+
+import ssl as _ssl
+import threading as _threading
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.masking import _masked
+from prelude.Control.Exception import bracket
+from prelude.Network.WebSockets.Client import ClientApp, _connect, runClientWithStream
+from prelude.Network.WebSockets.Connection.Options import ConnectionOptions, defaultConnectionOptions
+from prelude.Network.WebSockets.Http import Headers
+from prelude.Network.WebSockets.Stream import Stream, close, makeSocketStream
+import prelude.base.http1 as _H
+
+
+data Config(tlsContext: () -> _ssl.SSLContext = _ssl.create_default_context):
+    """
+    data Config = Config {connectionGet :: Connection -> IO ByteString}
+    -- here, it's what makes the ssl.SSLContext to connect with, which by
+    --  default checks that the server is the one it says it is
+    """
+
+
+#: defaultConfig :: Config
+defaultConfig: Config = Config()
+
+
+class _Shared:
+    """
+    A TLS socket that one thread can read from while another writes to it, which
+    has to be done in turns. (Neither waits while it's its turn.)
+    """
+
+    def __init__(self, sock: T.Any) -> None:
+        self._sock = sock  # NOQA (what it shares)
+        self._lock = _threading.Lock()  # NOQA (which it needs for that)
+
+    def _in_turn[A](self, func: () -> A) -> A:
+        def locked() -> A:
+            with self._lock:
+                return func()
+
+        return _masked(locked)
+
+    def recv_into(self, buffer: T.Any) -> int = self._in_turn(() => self._sock.recv_into(buffer))
+
+    def send(self, data: T.Any) -> int = self._in_turn(() => self._sock.send(data))
+
+    def __getattr__(self, name: str) -> T.Any = getattr(self._sock, name)
+
+
+def runSecureClient[A](host: str, port: int, path: str, app: ClientApp[A]) -> IO[A] =
+    """
+    runSecureClient :: MonadIO m => HostName -> PortNumber -> Path -> ClientApp a -> m a
+    """
+    runSecureClientWith(host, port, path, defaultConnectionOptions, [], app)
+
+
+def runSecureClientWith[A](
+    host: str, port: int, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[A]
+) -> IO[A] =
+    """
+    runSecureClientWith :: MonadIO m => HostName -> PortNumber -> Path -> ConnectionOptions -> Headers -> ClientApp a -> m a
+    """
+    runSecureClientWithConfig(host, port, path, defaultConfig, options, headers, app)
+
+
+def runSecureClientWithConfig[A](
+    host: str,
+    port: int,
+    path: str,
+    config: Config,
+    options: ConnectionOptions,
+    headers: Headers,
+    app: ClientApp[A],
+) -> IO[A] =
+    """
+    runSecureClientWithConfig :: MonadIO m => HostName -> PortNumber -> Path -> Config -> ConnectionOptions -> Headers -> ClientApp a -> m a
+    """
+    bracket(
+        IO(() => _secure_stream(host, port, config, options)),
+        close,
+        stream => (
+            runClientWithStream(stream, host if port == 443 else f"{host}:{port}", path or "/", options, headers, app)
+        ),
+    )
+
+
+def _secure_stream(host: str, port: int, config: Config, options: ConnectionOptions) -> Stream:
+    sock = _connect(host, port, options.connectionTimeout)
+    try:
+        secure = config.tlsContext().wrap_socket(sock, server_hostname=host, do_handshake_on_connect=False)
+        connection = _H.Connection(secure)
+        connection.set_timeout(options.connectionTimeout)
+        connection.handshake()
+        return makeSocketStream(_Shared(secure))
+    except BaseException:
+        sock.close()
+        raise
+
+
+__all__ = [
+    "Config",
+    "defaultConfig",
+    "runSecureClient",
+    "runSecureClientWith",
+    "runSecureClientWithConfig",
+]

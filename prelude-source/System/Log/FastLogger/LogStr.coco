@@ -1,0 +1,76 @@
+"""
+System.Log.FastLogger.LogStr: log messages, which are strings of bytes that
+know their length and that (<>) puts together in constant time.
+"""
+
+import typing as T
+
+from prelude.base.builder import Rope, _Append
+from prelude.base.classes import noInstance
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+from prelude.Data.ByteString.Builder import Builder
+
+
+class LogStr(Rope):
+    """
+    data LogStr
+    -- what's added to one with (<>) can be anything that toLogStr takes
+    """
+    __slots__ = ("_length",)
+    _empty = b""
+
+    def __init__(self, piece: T.Any, length: int? = None) -> None:
+        super().__init__(piece)
+        self._length = len(piece) if length is None else length  # NOQA (initialization)
+
+    def __mappend__(self, other: T.Any) -> LogStr =
+        LogStr(_Append(self._piece, added._piece), self._length + added._length) where:
+            added = toLogStr(other)
+
+    def __len__(self) -> int = self._length
+
+    def __bool__(self) -> bool = self._length > 0
+
+    def __toLogStr__(self) -> str = self.build().decode(errors="replace")
+
+    def __show__(self) -> str = show(self.__toLogStr__())
+
+
+case def toLogStr:
+    """
+    toLogStr :: ToLogStr msg => msg -> LogStr
+    -- of a str (in UTF-8), bytes, a number, a Data.ByteString.Builder, or
+    --  anything with monad-logger's __toLogStr__ method, which returns a str
+    """
+    type(msg: T.Any) -> LogStr
+    case(msg if msg `isinstance` LogStr) = msg
+    case(msg if msg `isinstance` str) = LogStr(msg.encode())
+    case(msg if msg `isinstance` (bytes, bytearray)) = LogStr(bytes(msg))
+    case(msg if msg `isinstance` Builder) = LogStr(msg.build())
+    case(msg if msg `defines` "__toLogStr__") = toLogStr(method(msg, "__toLogStr__")())
+    case(msg if msg `isinstance` (int, float) and not msg `isinstance` bool) = toLogStr(show(msg))
+    case(msg) = noInstance("ToLogStr", msg)
+
+
+def logStrLength(msg: LogStr) -> int =
+    """
+    logStrLength :: LogStr -> Int
+    -- in bytes
+    """
+    msg._length
+
+
+def fromLogStr(msg: LogStr) -> bytes =
+    """
+    fromLogStr :: LogStr -> ByteString
+    """
+    msg.build()
+
+
+__all__ = [
+    "LogStr",
+    "toLogStr",
+    "logStrLength",
+    "fromLogStr",
+]

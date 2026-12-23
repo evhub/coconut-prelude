@@ -1,0 +1,156 @@
+"""
+Control.Debounce (from the auto-update package): an action that runs at most
+once in a while, however often it's asked for.
+
+    @do
+    async def main() -> IO[Unit]:
+        save = await mkDebounce(DebounceSettings(saveToDisk, debounceFreq=500000))
+        return forever(edit `seqM` save)
+
+It runs in a thread of its own, and exceptions that it throws are ignored.
+"""
+
+import time as _time
+import typing as T
+
+from prelude.base.classes import bind, \fmap, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Control.Concurrent import forkIO, threadDelay
+from prelude.Control.Concurrent.MVar import MVar, newEmptyMVar, newMVar, putMVar, tryPutMVar, tryTakeMVar
+from prelude.Control.Exception import catch, mask_
+from prelude.Control.Monad import void
+from prelude.GHC.Conc import labelThread
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+
+
+union DebounceEdge:
+    """
+    data DebounceEdge
+    """
+    data Leading()
+    data LeadingMute()
+    data Trailing()
+    data TrailingDelay()
+
+
+#: leadingEdge :: DebounceEdge
+#: -- run it at once, and again after a while if it has been asked for since
+leadingEdge = Leading()
+
+#: leadingMuteEdge :: DebounceEdge
+#: -- run it at once, and ignore what's asked for during the time after that
+leadingMuteEdge = LeadingMute()
+
+#: trailingEdge :: DebounceEdge
+#: -- run it a while after it's first asked for
+trailingEdge = Trailing()
+
+#: trailingDelayEdge :: DebounceEdge
+#: -- run it once it hasn't been asked for in a while
+trailingDelayEdge = TrailingDelay()
+
+
+data DebounceSettings(
+    debounceAction: IO[T.Any], debounceFreq: int = 1000000, debounceEdge: DebounceEdge = leadingEdge,
+    debounceThreadName: str = "Debounce",
+):
+    """
+    data DebounceSettings = DebounceSettings
+        { debounceFreq :: Int  -- microseconds between runs
+        , debounceAction :: IO ()
+        , debounceEdge :: DebounceEdge
+        , debounceThreadName :: String
+        }
+    """
+
+
+#: defaultDebounceSettings :: DebounceSettings
+defaultDebounceSettings = DebounceSettings(IO.__pure__(()))
+
+
+def mkDebounce(settings: DebounceSettings) -> IO[IO[Unit]] =
+    """
+    mkDebounce :: DebounceSettings -> IO (IO ())
+    """
+    # (whoever takes the baton starts the thread, which gives it back when it's done)
+    newMVar(()) `bind` _debounce$(
+        settings.debounceEdge,
+        _quietly(settings.debounceAction),
+        settings.debounceFreq,
+        _forked$(settings.debounceThreadName),
+    )
+
+
+def _quietly(action: IO[T.Any]) -> IO[Unit] = catch(void(action), _ => IO.__pure__(()))
+
+
+def _forked(name: str, action: IO[T.Any]) -> IO[Unit] = mask_(forkIO(action)) `bind` labelThread$(?, name)
+
+
+def _with_baton(baton: MVar[Unit], start: IO[Unit], otherwise: IO[Unit]) -> IO[Unit] =
+    tryTakeMVar(baton) `bind` (taken => start if taken `isinstance` Just else otherwise)
+
+
+type _Fork = IO[T.Any] -> IO[Unit]
+
+
+case def _debounce:
+    type(edge: DebounceEdge, action: IO[Unit], freq: int, fork: _Fork, baton: MVar[Unit]) -> IO[IO[Unit]]
+    case(Leading(), action, freq, fork, baton) = \fmap(_leading$(action, freq, fork, baton), newEmptyMVar)
+    case(LeadingMute(), action, freq, fork, baton) = IO.__pure__(_with_baton(
+        baton, fork(action `seqM` threadDelay(freq) `seqM` putMVar(baton, ())), IO.__pure__(()),
+    ))
+    case(Trailing(), action, freq, fork, baton) = IO.__pure__(_with_baton(
+        baton, fork(threadDelay(freq) `seqM` action `seqM` putMVar(baton, ())), IO.__pure__(()),
+    ))
+    case(TrailingDelay(), action, freq, fork, baton) =
+        \fmap(_trailing_delay$(action, freq, fork, baton), newIORef(0.0))
+
+
+def _leading(action: IO[Unit], freq: int, fork: _Fork, baton: MVar[Unit], trigger: MVar[Unit]) -> IO[Unit]:
+    @do
+    async def running() -> IO[Unit]:
+        await action
+        await threadDelay(freq)
+        asked = await tryTakeMVar(trigger)
+        return running() if asked `isinstance` Just else putMVar(baton, ())
+
+    return _with_baton(baton, tryTakeMVar(trigger) `seqM` fork(running()), void(tryPutMVar(trigger, ())))
+
+
+def _trailing_delay(action: IO[Unit], freq: int, fork: _Fork, baton: MVar[Unit], asked: IORef[float]) -> IO[Unit]:
+    def left(now: float, since: float) -> int = freq - int((now - since) * 1000000)
+
+    @do
+    async def waiting(delay: int) -> IO[Unit]:
+        await threadDelay(delay)
+        now = await _now
+        still = left(now, await readIORef(asked))
+        if still > 0:
+            return waiting(still)
+        await action
+        again = await readIORef(asked)
+        return waiting(max(1, left(await _now, again))) if again > now else putMVar(baton, ())
+
+    return _now `bind` writeIORef$(asked) `seqM` _with_baton(baton, fork(waiting(freq)), IO.__pure__(()))
+
+
+_now: IO[float] = IO(_time.monotonic)
+
+
+__all__ = [
+    "DebounceEdge",
+    "leadingEdge",
+    "leadingMuteEdge",
+    "trailingEdge",
+    "trailingDelayEdge",
+    "DebounceSettings",
+    "defaultDebounceSettings",
+    "mkDebounce",
+    "Leading",
+    "LeadingMute",
+    "Trailing",
+    "TrailingDelay",
+]

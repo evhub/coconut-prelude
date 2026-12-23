@@ -1,0 +1,24 @@
+"""
+Network.WebSockets.Extensions: changes to how messages are sent, which the client
+offers and the server chooses.
+"""
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit
+from prelude.Network.WebSockets.Http import Headers
+from prelude.Network.WebSockets.Types import Message
+
+
+#: how to read a message, and how to write some
+type Reading = IO[Maybe[Message]]
+type Writing = Message[] -> IO[Unit]
+
+
+data Extension(extHeaders: Headers, extParse: Reading -> IO[Reading], extWrite: Writing -> IO[Writing]):
+    """
+    data Extension = Extension {extHeaders :: Headers, extParse :: IO (Maybe Message) -> IO (IO (Maybe Message)), extWrite :: ([Message] -> IO ()) -> IO ([Message] -> IO ())}
+    -- what to tell the client, and what changes how messages are read and written
+    """
+
+
+__all__ = ["Extension"]

@@ -1,0 +1,106 @@
+"""
+Network.WebSockets.Stream: what a connection reads from and writes to, which is
+usually a socket.
+"""
+
+import io as _io
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+import prelude.base.http1 as _H
+from prelude.Control.Concurrent.Chan import Chan, newChan, readChan, writeChan
+
+
+data Stream(reader: T.Any, write_bytes: bytes -> T.Any, end: () -> T.Any):
+    """
+    data Stream
+    -- made by makeStream or makeSocketStream
+    """
+    def __repr__(self) -> str = "<Stream>"
+
+
+class _Source(_io.RawIOBase):
+    """What an action gives, a piece at a time, for a BufferedReader to read."""
+
+    def __init__(self, receive: IO[Maybe[bytes]]) -> None:
+        self._receive = receive  # NOQA (what it reads from)
+        self._rest = memoryview(b"")  # NOQA (what's left of the last piece)
+        self._ended = False  # NOQA (whether there's nothing more)
+
+    def readable(self) -> bool = True
+
+    def _next_piece(self) -> None:
+        while not self._rest and not self._ended:
+            self._take(unIO(self._receive))
+
+    case def _take:
+        type(self, piece: Maybe[bytes]) -> None
+        case(self, Just(piece)):
+            self._rest = memoryview(piece)  # NOQA (what's left of the last piece)
+        case(self, Nothing()):
+            self._ended = True  # NOQA (whether there's nothing more)
+
+    def readinto(self, buffer: T.Any) -> int:
+        self._next_piece()
+        size = min(len(buffer), len(self._rest))
+        buffer[:size] = self._rest[:size]  # NOQA (this is what it's for)
+        self._rest = self._rest[size:]  # NOQA (what's left of the last piece)
+        return size
+
+
+def makeStream(receive: IO[Maybe[bytes]], send: Maybe[bytes] -> IO[Unit]) -> Stream =
+    """
+    makeStream :: IO (Maybe ByteString) -> (Maybe ByteString -> IO ()) -> IO Stream
+    -- from an action that gives the next piece of what's received, or Nothing
+    --  at the end, and one that sends some, or, given Nothing, closes it
+    """
+    Stream(
+        _io.BufferedReader(_Source(receive), 65536),
+        data => unIO(send(Just(data))),
+        () => unIO(send(nothing)),
+    )
+
+
+def makeSocketStream(sock: T.Any) -> Stream =
+    """
+    makeSocketStream :: Socket -> IO Stream
+    """
+    Stream(connection.reader, connection.send, connection.close) where:
+        connection = _H.Connection(sock)
+
+
+@do
+async def makeEchoStream() -> IO[Stream]:
+    """
+    makeEchoStream :: IO Stream
+    -- where what's written is what's read
+    """
+    pieces: Chan[Maybe[bytes]] = await newChan
+    return IO.__pure__(makeStream(readChan(pieces), writeChan$(pieces)))
+
+
+def write(stream: Stream, data: bytes) -> IO[Unit] =
+    """
+    write :: Stream -> ByteString -> IO ()
+    """
+    IO(() => stream.write_bytes(data)) `seqM` IO.__pure__(())
+
+
+def close(stream: Stream) -> IO[Unit] =
+    """
+    close :: Stream -> IO ()
+    """
+    IO(stream.end) `seqM` IO.__pure__(())
+
+
+__all__ = [
+    "Stream",
+    "makeStream",
+    "makeSocketStream",
+    "write",
+    "close",
+    "makeEchoStream",
+]

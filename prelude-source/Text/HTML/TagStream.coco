@@ -1,0 +1,158 @@
+"""
+Text.HTML.TagStream (from the html-conduit package): the tags, the text, and
+the comments of HTML, one after another, whether or not it's valid.
+
+    list(tokens("<p class=x>1 &lt; 2<br>"))
+    # [TagOpen("p", {"class": "x"}, False), Text("1 < 2"), TagOpen("br", {}, False)]
+"""
+
+import html as _html
+import html.entities as _entities
+import re as _re
+import typing as T
+
+from prelude.Data.Conduit import Conduit
+from prelude.Text.XML.Stream.Internal import _transduce
+from prelude.Text.XML.Stream.Parse import _stepping
+
+
+union Token:
+    """
+    data Token
+        = TagOpen Text (Map Text Text) Bool  -- whether it's closed too, with a />
+        | TagClose Text
+        | Text Text
+        | Comment Text
+        | Special Text Text  -- <!DOCTYPE html> is Special "DOCTYPE" "html"
+        | Incomplete Text    -- a tag that doesn't end, and so everything after it
+    """
+    data TagOpen(name: str, attributes: T.Mapping[str, str], closed: bool)
+    data TagClose(name: str)
+    data Text(text: str)
+    data Comment(text: str)
+    data Special(name: str, text: str)
+    data Incomplete(text: str)
+
+
+# Entities:
+
+
+_entity = _re.compile("&(#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*)(;|(?![=A-Za-z0-9]))")
+
+
+def _decode_entity(found: _re.Match[str]) -> str =
+    # (the entities that can go without a ; are in html5 without it as well)
+    _html.unescape(found[0]) if found[1].startswith("#") else _entities.html5.get(found[1] + found[2], found[0])
+
+
+def _decode(text: str) -> str = _entity.sub(_decode_entity, text) if "&" in text else text
+
+
+# Tokens:
+
+
+_quoted = r"""(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)')"""
+_attribute = _re.compile(
+    rf"""\s*(?!/?>)(?:{_quoted}|([^\s>"'][^/>=\s]*))(?:\s*=\s*(?:{_quoted}|(?!["'])([^>\s]*))|(?!\s*=))""", _re.DOTALL,
+)
+_name = _re.compile(r"<([^<>/\s]*)")
+_tag_end = _re.compile(r"\s*(/?)>")
+_close = _re.compile("</([^>]*)>")
+_comment = _re.compile("<!--(.*?)-->", _re.DOTALL)
+_special = _re.compile(r"<!([^\s>-][^>\s]*)\s*([^>]*)>")
+
+# (everything in these up to their end tag is text, without entities)
+_raw_ends = {name: _re.compile(rf"</{name}\s*>", _re.IGNORECASE) for name in ("script", "style")}
+
+
+def _tokenize(unread: str, chunk: str?) -> (str; Token$[]):
+    """The tokens that are complete, or everything if there isn't any more."""
+    text = unread + (chunk or "")
+    at, found = _tokens_from(text, chunk is None, 0, ())
+    return (text[at:], reversed(list(unfold(cell => cell or None, found))))
+
+
+def _tokens_from(text: str, ended: bool, at: int, found: T.Any) -> (int; T.Any):
+    """Where the first token that isn't complete begins, and those before that, last first."""
+    if at == len(text):
+        return (at, found)
+    token, after = _token_at(text, ended, at)
+    if token is None:
+        return (at, found)
+    if token `isinstance` TagOpen and not token.closed and token.name.lower() in _raw_ends:
+        end = _raw_ends[token.name.lower()].search(text, after)
+        if end is None and not ended:
+            return (at, found)
+        inside, next_at = (text[after:], len(text)) if end is None else (text[after : end.start()], end.end())
+        with_text = (Text(inside), (token, found)) if inside else (token, found)
+        return _tokens_from(text, ended, next_at, (TagClose(token.name), with_text))
+    return _tokens_from(text, ended, after, (token, found))
+
+
+def _token_at(text: str, ended: bool, at: int) -> (Token?; int):
+    if text[at] != "<":
+        end = text.find("<", at)
+        return (
+            (Text(_decode(text[at:end])), end) if end != -1
+            else (Text(_decode(text[at:])), len(text)) if ended
+            else (None, at)
+        )
+    token, after = (
+        _simple(_close, name => TagClose(name.strip()), text, at) if text.startswith("</", at)
+        else _simple(_comment, Comment, text, at) if text.startswith("<!--", at)
+        else _simple(_special, Special, text, at) if text.startswith("<!", at)
+        else _tag(text, at)
+    )
+    return (Incomplete(text[at:]), len(text)) if token is None and ended else (token, after)
+
+
+def _simple(pattern: _re.Pattern[str], make: (...) -> Token, text: str, at: int) -> (Token?; int):
+    found = pattern.match(text, at)
+    return (None, at) if found is None else (make(*found.groups()), found.end())
+
+
+def _tag(text: str, at: int) -> (Token?; int):
+    name = _name.match(text, at)
+    assert name is not None
+    attributes, end = _attributes(text, name.end(), {})
+    return (None, at) if end is None else (TagOpen(name[1], attributes, end[1] == "/"), end.end())
+
+
+def _attributes(text: str, at: int, found: T.Dict[str, str]) -> (T.Dict[str, str]; _re.Match[str]?):
+    """A tag's attributes, and its end, if it has one."""
+    attribute = _attribute.match(text, at)
+    if attribute is None:
+        return (found, _tag_end.match(text, at))
+    double, single, plain, double_value, single_value, value = attribute.groups()
+    key = _unescaped(double, single) if plain is None else plain
+    \value_text = _unescaped(double_value, single_value) if value is None else value
+    # (of attributes with the same name, the first one counts)
+    return _attributes(text, attribute.end(), {key: _decode(\value_text)} | found)
+
+
+def _unescaped(double: str?, single: str?) -> str = _re.sub(r"\\(.)", r"\1", double or single or "", flags=_re.DOTALL)
+
+
+def tokens(text: str) -> Token$[] =
+    """
+    tokens :: Text -> [Token]
+    -- (not in Haskell's) of HTML that's all there
+    """
+    _transduce(_tokenize, "", [text])
+
+
+#: tokenStream :: Monad m => ConduitT Text Token m ()
+tokenStream: Conduit[str, Token] = _stepping(_tokenize, "")
+
+
+__all__ = [
+    "Token",
+    "tokens",
+    "tokenStream",
+    "TagOpen",
+    "TagClose",
+    "Text",
+    "Comment",
+    "Special",
+    "Incomplete",
+]

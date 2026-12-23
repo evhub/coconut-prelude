@@ -1,0 +1,159 @@
+"""
+Network.WebSockets.Server: a server that does nothing but WebSockets. To have them next to
+the rest of a site, see Network.Wai.Handler.WebSockets.
+"""
+
+import socket as _socket
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.base.io import IO
+from prelude.base.types import Unit, nothing
+import prelude.base.http1 as _H
+from prelude.Control.Concurrent.Async import Async, asyncWithUnmask, cancelMany, poll
+from prelude.Control.Exception import bracket, finally_, mask_
+from prelude.Data.IORef import IORef, modifyIORef, newIORef, readIORef, writeIORef
+from prelude.Network.WebSockets.Connection import PendingConnection
+from prelude.Network.WebSockets.Connection.Options import ConnectionOptions, defaultConnectionOptions
+from prelude.Network.WebSockets.Connection.PingPong import PongTimeout  # NOQA (re-exported)
+from prelude.Network.WebSockets.Http import _read_request_head
+from prelude.Network.WebSockets.Stream import Stream, close, makeSocketStream
+
+
+#: type ServerApp = PendingConnection -> IO ()
+type ServerApp = PendingConnection -> IO[T.Any]
+
+
+data ServerOptions(
+    serverHost: str = "127.0.0.1",
+    serverPort: int = 8080,
+    serverConnectionOptions: ConnectionOptions = defaultConnectionOptions,
+):
+    """
+    data ServerOptions = ServerOptions {serverHost :: String, serverPort :: Int, serverConnectionOptions :: ConnectionOptions}
+    """
+
+
+#: defaultServerOptions :: ServerOptions
+defaultServerOptions: ServerOptions = ServerOptions()
+
+
+def runServer(host: str, port: int, app: ServerApp) -> IO[T.Any] =
+    """
+    runServer :: String -> Int -> ServerApp -> IO ()
+    -- runs the application on each connection, in a thread of its own, until
+    --  this thread is interrupted. For any address, the host is "0.0.0.0".
+    """
+    runServerWith(host, port, defaultConnectionOptions, app)
+
+
+def runServerWith(host: str, port: int, options: ConnectionOptions, app: ServerApp) -> IO[T.Any] =
+    """
+    runServerWith :: String -> Int -> ConnectionOptions -> ServerApp -> IO ()
+    """
+    runServerWithOptions(ServerOptions(host, port, options), app)
+
+
+def runServerWithOptions(options: ServerOptions, app: ServerApp) -> IO[T.Any] =
+    """
+    runServerWithOptions :: ServerOptions -> ServerApp -> IO a
+    """
+    bracket(
+        makeListenSocket(options.serverHost, options.serverPort),
+        sock => IO(sock.close),
+        sock => _run_on(sock, options.serverConnectionOptions, app),
+    )
+
+
+@do
+async def _run_on(sock: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[T.Any]:
+    """Accept connections forever. When this is interrupted, they are too."""
+    running: IORef[T.List[Async[T.Any]]] = await newIORef([])
+    return _accept_all(sock, options, app, running) `finally_` (readIORef(running) `bind` cancelMany)
+
+
+@do
+async def _accept_all(
+    sock: T.Any, options: ConnectionOptions, app: ServerApp, running: IORef[T.List[Async[T.Any]]]
+) -> IO[T.Any]:
+    accepted = await IO(() => _H.accept(sock, "Network.WebSockets"))
+    if accepted is not None:
+        await mask_(
+            _start(accepted[0], options, app) `bind` (thread => modifyIORef(running, threads => [*threads, thread]))
+        )
+        await _forget_finished(running)
+    return _accept_all(sock, options, app, running)
+
+
+def _start(client: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[Async[T.Any]] =
+    asyncWithUnmask(unmask => unmask(_run_app(client, options, app)) `finally_` IO(client.close))
+
+
+@do
+async def _forget_finished(running: IORef[T.List[Async[T.Any]]]) -> IO[Unit]:
+    threads = await readIORef(running)
+    finished = await mapM(poll, threads)
+    return writeIORef(running, [thread for thread, result in zip(threads, finished) if result == nothing])
+
+
+def makeListenSocket(host: str, port: int) -> IO[T.Any] =
+    """
+    makeListenSocket :: String -> Int -> IO Socket
+    -- port 0 is any that's free
+    """
+    IO(() => _listen_on(host, port))
+
+
+def _listen_on(host: str, port: int) -> T.Any:
+    family, kind, protocol, _, address = _socket.getaddrinfo(host, port, type=_socket.SOCK_STREAM)[0]
+    sock = _socket.socket(family, kind, protocol)
+    try:
+        sock.setsockopt(_socket.SOL_SOCKET, _socket.SO_REUSEADDR, 1)
+        sock.bind(address)
+        sock.listen(128)
+        sock.setblocking(False)
+    except BaseException:
+        sock.close()
+        raise
+    return sock
+
+
+def _run_app(client: T.Any, options: ConnectionOptions, app: ServerApp) -> IO[T.Any] =
+    bracket(makePendingConnection(client, options), pending => close(pending.pendingStream), app)
+
+
+def makePendingConnection(sock: T.Any, options: ConnectionOptions) -> IO[PendingConnection] =
+    """
+    makePendingConnection :: Socket -> ConnectionOptions -> IO PendingConnection
+    -- from a socket that a client has connected to
+    """
+    IO(() => _without_delay(sock)) `bind` (sock => makePendingConnectionFromStream(makeSocketStream(sock), options))
+
+
+def _without_delay(sock: T.Any) -> T.Any:
+    if sock.family in (_socket.AF_INET, _socket.AF_INET6):
+        sock.setsockopt(_socket.IPPROTO_TCP, _socket.TCP_NODELAY, 1)
+    return sock
+
+
+def makePendingConnectionFromStream(stream: Stream, options: ConnectionOptions) -> IO[PendingConnection] =
+    """
+    makePendingConnectionFromStream :: Stream -> ConnectionOptions -> IO PendingConnection
+    """
+    IO(() => PendingConnection(options, _read_request_head(stream, False), const(IO.__pure__(())), stream))
+
+
+__all__ = [
+    "PongTimeout",
+    "ServerOptions",
+    "defaultServerOptions",
+    "runServer",
+    "runServerWith",
+    "runServerWithOptions",
+    "makeListenSocket",
+    "makePendingConnection",
+    "makePendingConnectionFromStream",
+    "ServerApp",
+]

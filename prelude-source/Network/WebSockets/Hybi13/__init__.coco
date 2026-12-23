@@ -1,0 +1,280 @@
+"""
+Network.WebSockets.Hybi13: the protocol, which is RFC 6455's. (It was called
+"hybi-13" when it was a draft.)
+"""
+
+import base64 as _base64
+import hashlib as _hashlib
+import os as _os
+import struct as _struct
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.IORef import IORef, newIORef, readIORef, writeIORef
+from prelude.Network.WebSockets.Connection.Options import SizeLimit, atMostSizeLimit
+from prelude.Network.WebSockets.Http import (
+    Headers,
+    MalformedResponse,
+    RequestHead,
+    RequestRejected,
+    Response,
+    ResponseHead,
+    getRequestHeader,
+    getResponseHeader,
+    response101,
+)
+from prelude.Network.WebSockets.Hybi13.Demultiplex import (
+    BinaryFrame,
+    CloseFrame,
+    ContinuationFrame,
+    DemultiplexContinue,
+    DemultiplexError,
+    DemultiplexSuccess,
+    Frame,
+    FrameType,
+    PingFrame,
+    PongFrame,
+    TextFrame,
+    demultiplex,
+    emptyDemultiplexState,
+)
+from prelude.Network.WebSockets.Hybi13.Mask import maskPayload, randomMask
+from prelude.Network.WebSockets.Stream import Stream, write
+from prelude.Network.WebSockets.Types import (
+    Binary,
+    ClientConnection,
+    Close,
+    ConnectionType,
+    Control,
+    Data,
+    Message,
+    ParseException,
+    Ping,
+    Pong,
+    Text,
+)
+
+
+#: headerVersions :: [ByteString]
+headerVersions: T.List[bytes] = [b"13"]
+
+
+# The handshake:
+
+
+_KEY = mk(b"Sec-WebSocket-Key")
+_ACCEPT = mk(b"Sec-WebSocket-Accept")
+
+
+def _hash_key(key: bytes) -> bytes =
+    """What the server answers a key with, to show that it knows what a WebSocket is."""
+    _base64.b64encode(_hashlib.sha1(key + b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11").digest())
+
+
+def finishRequest(request: RequestHead, headers: Headers) -> Response =
+    """
+    finishRequest :: RequestHead -> Headers -> Either HandshakeException Response
+    -- the server's answer. This raises a MalformedRequest, instead of
+    --  returning it.
+    """
+    response101([(_ACCEPT, _hash_key(getRequestHeader(request, _KEY))), *headers], b"")
+
+
+def finishResponse(request: RequestHead, response: ResponseHead) -> Response:
+    """
+    finishResponse :: RequestHead -> ResponseHead -> Either HandshakeException Response
+    -- checks a server's answer. This raises what's wrong with it, instead of
+    --  returning it.
+    """
+    if response.responseCode == 400:
+        raise RequestRejected(request, response)
+    if response.responseCode != 101:
+        raise MalformedResponse(response, "Wrong response status or message.")
+    if getResponseHeader(response, _ACCEPT) != _hash_key(getRequestHeader(request, _KEY)):
+        raise MalformedResponse(response, "Challenge and response hashes do not match.")
+    return Response(response, b"")
+
+
+def createRequest(host: bytes, path: bytes, secure: bool, headers: Headers) -> IO[RequestHead] =
+    """
+    createRequest :: ByteString -> ByteString -> Bool -> Headers -> IO RequestHead
+    """
+    IO(() => RequestHead(
+        path,
+        [
+            (mk(b"Host"), host),
+            (mk(b"Connection"), b"Upgrade"),
+            (mk(b"Upgrade"), b"websocket"),
+            (_KEY, _base64.b64encode(_os.urandom(16))),
+            (mk(b"Sec-WebSocket-Version"), headerVersions[0]),
+            *headers,
+        ],
+        secure,
+    ))
+
+
+# Writing:
+
+
+_OPCODES: T.Dict[FrameType, int] = {
+    ContinuationFrame(): 0x0,
+    TextFrame(): 0x1,
+    BinaryFrame(): 0x2,
+    CloseFrame(): 0x8,
+    PingFrame(): 0x9,
+    PongFrame(): 0xa,
+}
+_FRAME_TYPES: T.Dict[int, FrameType] = {opcode: tp for tp, opcode in _OPCODES.items()}
+
+
+case def _length_bytes:
+    """A payload's length, given the bit that says whether it's masked."""
+    type(masked: int, size: int) -> bytes
+    case(masked, size if size < 126) = _struct.pack("!B", masked | size)
+    case(masked, size if size < 0x10000) = _struct.pack("!BH", masked | 126, size)
+    case(masked, size) = _struct.pack("!BQ", masked | 127, size)
+
+
+def encodeFrame(mask: Maybe[bytes], frame: Frame) -> bytes =
+    """
+    encodeFrame :: Maybe Mask -> Frame -> Builder
+    -- the four bytes of a mask, if there's one, are what the payload is xored with
+    """
+    (
+        bytes([
+            (0x80 if frame.frameFin else 0) | (0x40 if frame.frameRsv1 else 0)
+            | (0x20 if frame.frameRsv2 else 0) | (0x10 if frame.frameRsv3 else 0) | opcode
+        ])
+        + _length_bytes(maybe(0, const(0x80), mask), len(payload))
+        + maybe(b"", ident, mask)
+        + maskPayload(mask, payload)
+    ) where:
+        opcode = _OPCODES[frame.frameType]
+        # (a control frame can't be longer than this)
+        payload = frame.framePayload[:125] if opcode >= 0x8 else frame.framePayload
+
+
+case def _frame_of:
+    type(message: Message) -> Frame
+    case(Data(Text(payload, _), a, b, c)) = Frame(True, a, b, c, TextFrame(), payload)
+    case(Data(Binary(payload), a, b, c)) = Frame(True, a, b, c, BinaryFrame(), payload)
+    case(Control(Close(code, reason))) = _control_frame(CloseFrame(), _struct.pack("!H", code) + reason)
+    case(Control(Ping(payload))) = _control_frame(PingFrame(), payload)
+    case(Control(Pong(payload))) = _control_frame(PongFrame(), payload)
+
+
+def _control_frame(tp: FrameType, payload: bytes) -> Frame = Frame(True, False, False, False, tp, payload)
+
+
+def encodeMessage(side: ConnectionType, message: Message) -> bytes =
+    """
+    encodeMessage :: RandomGen g => ConnectionType -> g -> Message -> (g, Builder)
+    -- what a client sends is masked, with random numbers from the system
+    """
+    encodeFrame(Just(randomMask()) if side == ClientConnection() else nothing, _frame_of(message))
+
+
+def encodeMessages(side: ConnectionType, stream: Stream) -> Message[] -> IO[Unit] =
+    """
+    encodeMessages :: ConnectionType -> Stream -> IO ([Message] -> IO ())
+    """
+    messages => write(stream, b"".join(map(encodeMessage$(side), messages)))
+
+
+# Reading:
+
+
+def _exactly(stream: Stream, size: int) -> bytes:
+    """
+    The next bytes, or fewer at the end. They're read in pieces, so that
+    someone who only says that a lot is coming doesn't take up any memory.
+    """
+
+    def piece(left: int) -> (bytes; int)?:
+        read = stream.reader.read(min(left, 65536)) if left else b""
+        return (read, left - len(read)) if read else None
+
+    return b"".join(unfold(piece, size))
+
+
+def _expect(stream: Stream, size: int) -> bytes:
+    found = _exactly(stream, size)
+    if len(found) < size:
+        raise ParseException("the connection ended in the middle of a frame")
+    return found
+
+
+def parseFrame(limit: SizeLimit, stream: Stream) -> Maybe[Frame]:
+    """
+    parseFrame :: SizeLimit -> Get Frame
+    -- reads one from a stream, unless it has ended
+    """
+    start = _exactly(stream, 1)
+    if not start:
+        return nothing
+    second = _expect(stream, 1)[0]
+    fin, opcode = bool(start[0] & 0x80), start[0] & 0x0f
+    size = _payload_size(stream, second & 0x7f)
+    if not atMostSizeLimit(size, limit):
+        raise ParseException(f"Frame of size {size} exceeded limit")
+    if opcode not in _FRAME_TYPES:
+        raise ParseException(f"Unknown opcode: {opcode}")
+    if opcode >= 0x8 and not fin:
+        raise ParseException("Control Frames must not be fragmented!")
+    if opcode >= 0x8 and size > 125:
+        raise ParseException("Control Frames must not carry payload > 125 bytes!")
+    mask = Just(_expect(stream, 4)) if second & 0x80 else nothing
+    payload = maskPayload(mask, _expect(stream, size))
+    rsv1, rsv2, rsv3 = (bool(start[0] & bit) for bit in (0x40, 0x20, 0x10))
+    return Just(Frame(fin, rsv1, rsv2, rsv3, _FRAME_TYPES[opcode], payload))
+
+
+case def _payload_size:
+    type(stream: Stream, short: int) -> int
+    case(stream, 126) = int.from_bytes(_expect(stream, 2), "big")
+    case(stream, 127) = int.from_bytes(_expect(stream, 8), "big")
+    case(_, short) = short
+
+
+def decodeMessages(frame_limit: SizeLimit, message_limit: SizeLimit, stream: Stream) -> IO[IO[Maybe[Message]]] =
+    """
+    decodeMessages :: SizeLimit -> SizeLimit -> Stream -> IO (IO (Maybe Message))
+    -- an action that reads the next message, or gives Nothing at the end
+    """
+    newIORef(emptyDemultiplexState) `bind` (state => (
+        IO.__pure__(IO(() => _next_message(frame_limit, message_limit, stream, state)))
+    ))
+
+
+def _next_message(
+    frame_limit: SizeLimit, message_limit: SizeLimit, stream: Stream, state: IORef[T.Any]
+) -> Maybe[Message]:
+    match parseFrame(frame_limit, stream):
+        case Just(frame):
+            result, new = demultiplex(message_limit, unIO(readIORef(state)), frame)
+            unIO(writeIORef(state, new))
+            match result:
+                case DemultiplexSuccess(message):
+                    return Just(message)
+                case DemultiplexError(err):
+                    raise err
+                case DemultiplexContinue():
+                    return _next_message(frame_limit, message_limit, stream, state)
+        case Nothing():
+            return nothing
+
+
+__all__ = [
+    "headerVersions",
+    "finishRequest",
+    "finishResponse",
+    "createRequest",
+    "encodeFrame",
+    "encodeMessage",
+    "encodeMessages",
+    "parseFrame",
+    "decodeMessages",
+]

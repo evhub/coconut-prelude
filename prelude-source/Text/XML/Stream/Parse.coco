@@ -1,0 +1,790 @@
+"""
+Text.XML.Stream.Parse (from the xml-conduit package): reading XML as a stream of events,
+without having to keep the whole document. For small documents, Text.XML is easier.
+
+A parser is a conduit that awaits events, and gives a Maybe, which is Nothing (without
+having used any input) if the next element isn't what it's for:
+
+    data Person(age: int, name: str)
+
+    parsePerson = tag_("person", requireAttr("age"), age => (
+        content |> fmap$(name => Person(int(age), name))
+    ))
+    parsePeople = tagNoAttr("people", many(parsePerson))
+
+    runConduit(
+        parseLBS(ParseSettings(), b'<people><person age="25">Michael</person></people>')
+        .| force("people required", parsePeople)
+    )
+    # [Person(25, "Michael")]
+"""
+
+import codecs as _codecs
+import html.entities as _entities
+import typing as T
+from functools import partial as _partial
+
+from prelude.base.classes import \fmap, asTypeOf, bind, Monadic, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, maybe, nothing
+import prelude.Data.Conduit.Combinators as _C
+from prelude.Data.Conduit.Combinators import _then
+from prelude.Data.Conduit import (
+    Conduit,
+    ConduitT,
+    _await_with,
+    await_,
+    fuse,
+    fuseUpstream,
+    leftover,
+    mapOutput,
+    yield_,
+)
+from prelude.Data.Conduit.Attoparsec import PositionRange  # NOQA (re-exported)
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.XML.Types import (
+    Attributes,
+    Content,
+    ContentEntity,
+    ContentText,
+    Event,
+    EventBeginDocument,
+    EventBeginElement,
+    EventCDATA,
+    EventContent,
+    EventEndDocument,
+    EventEndElement,
+    Name,
+    _flat,
+    toName,
+)
+from prelude.Text.XML.Stream.Internal import (
+    DecodeEntities,
+    DecodeIllegalCharacters,
+    ParseSettings,
+    _encoding_of,
+    _no_text,
+    _parse_step,
+)  # NOQA (re-exported)
+
+
+#: type EventPos = (Maybe PositionRange, Event)
+type EventPos = (Maybe[PositionRange]; Event)
+
+
+def decodeXmlEntities(name: str) -> Content =
+    """
+    decodeXmlEntities :: DecodeEntities
+    -- leaves an entity that isn't one of XML's five as it is
+    """
+    ContentEntity(name)
+
+
+def decodeHtmlEntities(name: str) -> Content =
+    """
+    decodeHtmlEntities :: DecodeEntities
+    -- knows the entities of HTML too
+    """
+    ContentText(chr(_entities.name2codepoint[name])) if name in _entities.name2codepoint else ContentEntity(name)
+
+
+# Events from documents:
+
+
+def _stepping(step: T.Any, state: T.Any) -> Conduit[T.Any, T.Any] =
+    """A conduit from one of Internal's step functions."""
+    _await_with(on_input) where:
+        case def on_input:
+            type(x: Maybe[T.Any]) -> Conduit[T.Any, T.Any]
+            case(Just(x)):
+                new_state, outputs = step(state, x)
+                return _then(_C.yieldMany(outputs), () => _stepping(step, new_state))
+            case(Nothing()):
+                ended, outputs = step(state, None)
+                return _then(_C.yieldMany(outputs), () => _C.yieldMany(step(ended, None)[1]))
+
+
+data _Undecoded(start: bytes)
+
+
+case def _decode_step:
+    """Decodes bytes, once there are enough of them to know how."""
+    type(state: T.Any, chunk: bytes?) -> (T.Any; T.List[str])
+    case(_Undecoded(start), chunk):
+        found = start + (chunk or b"")
+        # (it might be the beginning of a declaration, or already is one)
+        declared = b"<?xml".startswith(found[:5]) and b"?>" not in found
+        if chunk is not None and (len(found) < 4 or declared):
+            return (_Undecoded(found), [])
+        name, skipped = _encoding_of(found)
+        decoder = _codecs.getincrementaldecoder(name)()
+        return (decoder, [decoder.decode(found[skipped:], chunk is None)])
+    case(decoder, chunk) = (decoder, [text] if text else []) where:
+        text = decoder.decode(chunk or b"", chunk is None)
+
+
+def detectUtf() -> Conduit[bytes, str] =
+    """
+    detectUtf :: MonadThrow m => ConduitT ByteString Text m ()
+    -- decodes a document, whose encoding is known from its byte order mark,
+    --  or its first characters, or the encoding that it says it has
+    """
+    _stepping(_decode_step, _Undecoded(b""))
+
+
+def parseBytes(settings: ParseSettings) -> Conduit[bytes, Event] =
+    """
+    parseBytes :: MonadThrow m => ParseSettings -> ConduitT ByteString Event m ()
+    """
+    mapOutput(.[1], parseBytesPos(settings))
+
+
+def parseBytesPos(settings: ParseSettings) -> Conduit[bytes, EventPos] =
+    """
+    parseBytesPos :: MonadThrow m => ParseSettings -> ConduitT ByteString EventPos m ()
+    -- with where each event is in the document
+    """
+    fuse(detectUtf(), parseTextPos(settings))
+
+
+def parseText(settings: ParseSettings) -> Conduit[str, Event] =
+    """
+    parseText :: MonadThrow m => ParseSettings -> ConduitT Text Event m ()
+    """
+    mapOutput(.[1], parseTextPos(settings))
+
+
+def parseTextPos(settings: ParseSettings) -> Conduit[str, EventPos] =
+    """
+    parseTextPos :: MonadThrow m => ParseSettings -> ConduitT Text EventPos m ()
+    -- throws a ParseError (from Data.Conduit.Attoparsec) at the first thing
+    --  that isn't XML, after the events before it. That every element ends
+    --  is for whatever reads the events to check.
+    """
+    (
+        yield_((nothing, EventBeginDocument()))
+        `seqM` _stepping(_partial(_parse_step, settings), _no_text)
+        `seqM` yield_((nothing, EventEndDocument()))
+    )
+
+
+def parseFile(settings: ParseSettings, path: str) -> ConduitT[T.Any, Event, Unit] =
+    """
+    parseFile :: MonadResource m => ParseSettings -> FilePath -> ConduitT i Event m ()
+    """
+    fuse(_C.sourceFile(path), parseBytes(settings))
+
+
+def parseLBS(settings: ParseSettings, document: bytes) -> ConduitT[T.Any, Event, Unit] =
+    """
+    parseLBS :: MonadThrow m => ParseSettings -> ByteString -> ConduitT i Event m ()
+    """
+    fuse(yield_(document), parseBytes(settings))
+
+
+# What can go wrong:
+
+
+class XmlException(Exception):
+    """
+    data XmlException
+        = XmlException {xmlErrorMessage :: String, xmlBadInput :: Maybe Event}
+        | InvalidEndElement Name (Maybe Event)
+        | InvalidEntity String (Maybe Event)
+        | MissingAttribute String
+        | UnparsedAttributes [(Name, [Content])]
+    -- catch this for any of them
+    """
+
+    def __init__(self, xmlErrorMessage: str, xmlBadInput: Maybe[Event] = nothing) -> None:
+        super().__init__(xmlErrorMessage, xmlBadInput)
+        self.xmlErrorMessage = xmlErrorMessage  # NOQA (an exception's fields)
+        self.xmlBadInput = xmlBadInput  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = maybe(
+        f"Error while parsing XML: {self.xmlErrorMessage}",
+        event => f"Error while parsing XML event {event!r}: {self.xmlErrorMessage}",
+        self.xmlBadInput,
+    )
+
+
+class InvalidEndElement(XmlException):
+    """
+    InvalidEndElement :: Name -> Maybe Event -> XmlException
+    -- what there was where the element with this name should have ended
+    """
+
+    def __init__(self, name: Name, event: Maybe[Event]) -> None:
+        super().__init__(
+            f"expected </{name.nameLocalName}>, got {maybe('nothing', repr, event)}", event
+        )
+        self.name = name  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"Error while parsing XML event: {self.xmlErrorMessage}"
+
+
+class InvalidEntity(XmlException):
+    """
+    InvalidEntity :: String -> Maybe Event -> XmlException
+    """
+
+
+class MissingAttribute(XmlException):
+    """
+    MissingAttribute :: String -> XmlException
+    """
+
+    def __str__(self) -> str = f"Missing required attribute: {self.xmlErrorMessage}"
+
+
+class UnparsedAttributes(XmlException):
+    """
+    UnparsedAttributes :: [(Name, [Content])] -> XmlException
+    """
+
+    def __init__(self, attributes: Attributes) -> None:
+        super().__init__(f"{len(attributes)} remaining unparsed attributes")
+        self.attributes = attributes  # NOQA (an exception's fields)
+
+
+# Matching names:
+
+
+data NameMatcher[A](runNameMatcher: Name -> Maybe[A]):
+    """
+    newtype NameMatcher a = NameMatcher {runNameMatcher :: Name -> Maybe a}
+    -- an Alternative. Wherever a function takes one, a Name or a str is one
+    --  for just that name.
+    """
+    def __fmap__[B](self, func: A -> B) -> NameMatcher[B] = NameMatcher(name => \fmap(func, self.runNameMatcher(name)))
+
+    @staticmethod
+    def __pure__(x: T.Any) -> NameMatcher[T.Any] = NameMatcher(const(Just(x)))
+
+    def __ap__(self, other: T.Any) -> NameMatcher[T.Any] =
+        NameMatcher(name => self.runNameMatcher(name) `bind` (func => \fmap(func, other.runNameMatcher(name))))
+
+    @staticmethod
+    def __empty__() -> NameMatcher[T.Any] = NameMatcher(const(nothing))
+
+    def __alt__(self, other: T.Any) -> NameMatcher[T.Any] =
+        NameMatcher(name => maybe(_matcher(other).runNameMatcher(name), Just, self.runNameMatcher(name)))
+
+
+type _Matcher[A] = NameMatcher[A] | Name | str
+
+
+def matching(pred: Name -> bool) -> NameMatcher[Name] =
+    """
+    matching :: (Name -> Bool) -> NameMatcher Name
+    """
+    NameMatcher(name => Just(name) if pred(name) else nothing)
+
+
+#: anyName :: NameMatcher Name
+anyName: NameMatcher[Name] = matching(const(True))
+
+
+def anyOf(names: (Name | str)$[]) -> NameMatcher[Name] =
+    """
+    anyOf :: [Name] -> NameMatcher Name
+    """
+    matching(. in (wanted)) where:
+        wanted = {*map(toName, names)}
+
+
+case def _matcher:
+    type(x: T.Any) -> NameMatcher[T.Any]
+    case(x `isinstance` NameMatcher) = x
+    case(x) = matching(. == toName(x))
+
+
+# Reading attributes:
+
+
+data AttrParser[A](runAttrParser: Attributes -> Either[Exception, (Attributes; A)]) from Monadic[A]:
+    """
+    newtype AttrParser a
+    -- a Monad and an Alternative that uses up attributes, in any order
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> AttrParser[T.Any] = AttrParser(attributes => Right((attributes, x)))
+
+    def __fmap__[B](self, func: A -> B) -> AttrParser[B] = self.__bind__(
+        x => AttrParser(rest => Right((rest, func(x))))
+    )
+
+    def __bind__[B](self, func: A -> AttrParser[B]) -> AttrParser[B] = AttrParser(attributes => (
+        self.runAttrParser(attributes) `bind` (def ((rest, x)) => _attr_parser(func(x)).runAttrParser(rest))
+    ))
+
+    @staticmethod
+    def __empty__() -> AttrParser[T.Any] = _attr_error(XmlException("AttrParser.empty"))
+
+    @staticmethod
+    def __throwM__(err: Exception) -> AttrParser[T.Any] = _attr_error(err)
+
+    def __alt__[B](self, other: AttrParser[B]) -> AttrParser[A | B]:
+        def first(attributes: Attributes) -> Either[Exception, (Attributes; T.Any)]:
+            found = self.runAttrParser(attributes)
+            return found if found `isinstance` Right else _attr_parser(other).runAttrParser(attributes)
+
+        return AttrParser(first)
+
+
+def _attr_error(err: Exception) -> AttrParser[T.Any] = AttrParser(_ => Left(err))
+
+
+case def _attr_parser:
+    """An AttrParser from one, or from a pure."""
+    type(p: T.Any) -> AttrParser[T.Any]
+    case(p `isinstance` AttrParser) = p
+    case(p) = asTypeOf(p, _no_attr)
+
+
+_no_attr: AttrParser[Unit] = AttrParser.__pure__(())
+
+
+def optionalAttrRaw[B](func: ((Name; Content[])) -> Maybe[B]) -> AttrParser[Maybe[B]] =
+    """
+    optionalAttrRaw :: ((Name, [Content]) -> Maybe b) -> AttrParser (Maybe b)
+    -- uses up the first attribute that func gives a Just for
+    """
+    AttrParser(attributes => Right(_first_found(func, attributes, 0)))
+
+
+def _first_found(func: ((Name; Content[])) -> Maybe[T.Any], attributes: Attributes, i: int) -> (Attributes; Maybe[T.Any]):
+    if i == len(attributes):
+        return (attributes, nothing)
+    found = func(attributes[i])
+    if found `isinstance` Just:
+        return ([*attributes[:i], *attributes[i + 1 :]], found)
+    return _first_found(func, attributes, i + 1)
+
+
+def requireAttrRaw[B](msg: str, func: ((Name; Content[])) -> Maybe[B]) -> AttrParser[B] =
+    """
+    requireAttrRaw :: String -> ((Name, [Content]) -> Maybe b) -> AttrParser b
+    """
+    optionalAttrRaw(func) `bind` maybe$(_attr_error(MissingAttribute(msg)), AttrParser.__pure__)
+
+
+def attr(name: Name | str) -> AttrParser[Maybe[str]] =
+    """
+    attr :: Name -> AttrParser (Maybe Text)
+    """
+    optionalAttrRaw(def ((key, value)) => Just(_flat(value)) if key == name else nothing)
+
+
+optionalAttr = attr
+
+
+def requireAttr(name: Name | str) -> AttrParser[str] =
+    """
+    requireAttr :: Name -> AttrParser Text
+    """
+    attr(name) `bind` maybe$(
+        _attr_error(XmlException(f"Missing attribute: {toName(name).clark}")), AttrParser.__pure__
+    )
+
+
+#: ignoreAttrs :: AttrParser ()
+ignoreAttrs: AttrParser[Unit] = AttrParser(_ => Right(([], ())))
+
+
+# Reading elements:
+
+
+case def _is_whitespace:
+    """Whether an event isn't part of what an element has in it."""
+    type(event: Event) -> bool
+    case(event if event `isinstance` (EventBeginElement, EventEndElement)) = False
+    case(EventContent(ContentText(text)) or EventCDATA(text)) = not text.strip()
+    case(EventContent(_)) = False
+    case(_) = True
+
+
+@do
+async def _next_event(skipped: T.Any) -> ConduitT[Event, T.Any, (Maybe[Event]; T.Any)]:
+    """The next event that isn't whitespace, and everything that was read for it, last first."""
+    match await await_:
+        case Just(event):
+            return _next_event((event, skipped)) if _is_whitespace(event) else pure((Just(event), (event, skipped)))
+        case Nothing():
+            return pure((nothing, skipped))
+
+
+def _put_back(events: T.Any) -> ConduitT[Event, T.Any, Unit] =
+    """Puts back what _next_event read."""
+    leftover(events[0]) `seqM` _put_back(events[1]) if events else pure(())
+
+
+def _parsed_attributes(parser: AttrParser[T.Any], attributes: Attributes) -> Maybe[T.Any] =
+    match parser.runAttrParser(attributes):
+        case Right(([], x)) = Just(x)
+        case _ = nothing
+
+
+@do
+async def tag[A, B, O, R](
+    matcher: _Matcher[A], parser: A -> AttrParser[B], func: B -> ConduitT[Event, O, R]
+) -> ConduitT[Event, O, Maybe[R]]:
+    """
+    tag :: MonadThrow m => NameMatcher a -> (a -> AttrParser b) -> (b -> ConduitT Event o m c) -> ConduitT Event o m (Maybe c)
+    -- an element with some name, whose attributes are all used up by parser
+    --  (which is given what the matcher gave), and whose content is what
+    --  func's conduit reads. Whitespace and comments before it and at its
+    --  end are skipped.
+    """
+    event, read = await _next_event(())
+    match event:
+        case Just(EventBeginElement(name, attributes)):
+            wanted = _matcher(matcher).runNameMatcher(name) `bind` (
+                x => _parsed_attributes(_attr_parser(parser(x)), attributes)
+            )
+            match wanted:
+                case Just(x):
+                    result = await func(x)
+                    end, _ = await _next_event(())
+                    return (
+                        pure(Just(result))
+                        if end == Just(EventEndElement(name))
+                        else throwM(InvalidEndElement(name, end))
+                    )
+                case Nothing():
+                    return _put_back(read) `seqM` pure(nothing)
+        case _:
+            return _put_back(read) `seqM` pure(nothing)
+
+
+def tag_[A, B, O, R](
+    matcher: _Matcher[A], parser: AttrParser[B], func: B -> ConduitT[Event, O, R]
+) -> ConduitT[Event, O, Maybe[R]] =
+    """
+    tag' :: MonadThrow m => NameMatcher a -> AttrParser b -> (b -> ConduitT Event o m c) -> ConduitT Event o m (Maybe c)
+    """
+    tag(matcher, const(parser), func)
+
+
+def tagNoAttr[A, O, R](matcher: _Matcher[A], inside: ConduitT[Event, O, R]) -> ConduitT[Event, O, Maybe[R]] =
+    """
+    tagNoAttr :: MonadThrow m => NameMatcher a -> ConduitT Event o m b -> ConduitT Event o m (Maybe b)
+    -- an element without any attributes
+    """
+    tag_(matcher, _no_attr, const(inside))
+
+
+def tagIgnoreAttrs[A, O, R](matcher: _Matcher[A], inside: ConduitT[Event, O, R]) -> ConduitT[Event, O, Maybe[R]] =
+    """
+    tagIgnoreAttrs :: MonadThrow m => NameMatcher a -> ConduitT Event o m b -> ConduitT Event o m (Maybe b)
+    """
+    tag_(matcher, ignoreAttrs, const(inside))
+
+
+def ignoreEmptyTag(matcher: _Matcher[T.Any]) -> ConduitT[Event, T.Any, Maybe[Unit]] =
+    """
+    ignoreEmptyTag :: MonadThrow m => NameMatcher a -> ConduitT Event o m (Maybe ())
+    """
+    tagIgnoreAttrs(matcher, pure(()))
+
+
+case def _text_of:
+    """An event's text, or None if there's no more text here. Raises an InvalidEntity."""
+    type(event: Event) -> str?
+    case(EventContent(ContentText(text))) = text
+    case(EventContent(ContentEntity(name)) as event):
+        raise InvalidEntity(f"Unknown entity: {name!r}", Just(event))
+    case(EventCDATA(text)) = text
+    case(event if event `isinstance` (EventBeginElement, EventEndElement)) = None
+    case(_) = ""
+
+
+@do
+async def _text_after(before: T.Any) -> ConduitT[Event, T.Any, Maybe[str]]:
+    """All the text here. (Comments in it are skipped, but only text makes it a Just.)"""
+    match await await_:
+        case Just(event):
+            text = _text_of(event)
+            if text is None:
+                return leftover(event) `seqM` pure(_joined(before))
+            return _text_after((text, before) if event `isinstance` (EventContent, EventCDATA) else before)
+        case Nothing():
+            return pure(_joined(before))
+
+
+def _joined(linked: T.Any) -> Maybe[str] =
+    Just("".join(list(unfold(cell => cell or None, linked))[::-1])) if linked else nothing
+
+
+#: contentMaybe :: MonadThrow m => ConduitT Event o m (Maybe Text)
+#: -- the text up to the next element or the end of this one, if there's any
+contentMaybe: ConduitT[Event, T.Any, Maybe[str]] = _text_after(())
+
+#: content :: MonadThrow m => ConduitT Event o m Text
+#: -- the same, or "" if there isn't any
+content: ConduitT[Event, T.Any, str] = \fmap(maybe$("", ident), contentMaybe)
+
+
+# Trying things:
+
+
+@do
+async def orE[O, A](
+    first: ConduitT[Event, O, Maybe[A]], second: ConduitT[Event, O, Maybe[A]]
+) -> ConduitT[Event, O, Maybe[A]]:
+    """
+    orE :: Monad m => ConduitT Event o m (Maybe a) -> ConduitT Event o m (Maybe a) -> ConduitT Event o m (Maybe a)
+    -- the second is only for when the first gives Nothing
+    """
+    found = await first
+    return pure(found) if found `isinstance` Just else second
+
+
+def choose[O, A](parsers: ConduitT[Event, O, Maybe[A]][]) -> ConduitT[Event, O, Maybe[A]] =
+    """
+    choose :: Monad m => [ConduitT Event o m (Maybe a)] -> ConduitT Event o m (Maybe a)
+    -- the first one that doesn't give Nothing
+    """
+    orE(parsers[0], choose(parsers[1:])) if parsers else pure(nothing)
+
+
+def force(msg: str, m: T.Any) -> T.Any =
+    """
+    force :: MonadThrow m => String -> m (Maybe a) -> m a
+    -- throws an XmlException with a message instead of giving Nothing
+    """
+    m `bind` maybe$(throwM(XmlException(msg)), pure)
+
+
+def many[O, A](parser: ConduitT[Event, O, Maybe[A]]) -> ConduitT[Event, O, T.List[A]] =
+    """
+    many :: Monad m => ConduitT Event o m (Maybe a) -> ConduitT Event o m [a]
+    -- as many as there are
+    """
+    manyIgnore(parser, pure(nothing))
+
+
+def many_(parser: ConduitT[Event, T.Any, Maybe[T.Any]]) -> ConduitT[Event, T.Any, Unit] =
+    """
+    many_ :: MonadThrow m => ConduitT Event o m (Maybe a) -> ConduitT Event o m ()
+    """
+    parser `bind` maybe$(pure(()), _ => many_(parser))
+
+
+def manyIgnore[O, A](
+    parser: ConduitT[Event, O, Maybe[A]], ignored: ConduitT[Event, O, Maybe[T.Any]]
+) -> ConduitT[Event, O, T.List[A]] =
+    """
+    manyIgnore :: Monad m => ConduitT Event o m (Maybe a) -> ConduitT Event o m (Maybe b) -> ConduitT Event o m [a]
+    -- as many as there are, skipping what the second one reads
+    """
+    _many_ignoring(parser, ignored, ())
+
+
+@do
+async def _many_ignoring(parser: T.Any, ignored: T.Any, found: T.Any) -> ConduitT[Event, T.Any, T.List[T.Any]]:
+    next_found = await parser
+    if next_found `isinstance` Just:
+        return _many_ignoring(parser, ignored, (next_found.x, found))
+    skipped = await ignored
+    if skipped `isinstance` Just:
+        return _many_ignoring(parser, ignored, found)
+    return pure(list(unfold(cell => cell or None, found))[::-1])
+
+
+def manySkipping[O, A](parser: ConduitT[Event, O, Maybe[A]]) -> ConduitT[Event, O, T.List[A]] =
+    """
+    many' :: MonadThrow m => ConduitT Event o m (Maybe a) -> ConduitT Event o m [a]
+    -- as many as there are, skipping everything else
+    """
+    manyIgnore(parser, ignoreAnyTreeContent)
+
+
+def manyYield[I, B](parser: ConduitT[I, B, Maybe[B]]) -> ConduitT[I, B, Unit] =
+    """
+    manyYield :: Monad m => ConduitT a b m (Maybe b) -> ConduitT a b m ()
+    -- like many, but yields each as soon as it's there
+    """
+    parser `bind` maybe$(pure(()), x => yield_(x) `seqM` manyYield(parser))
+
+
+def manyIgnoreYield[B](
+    parser: ConduitT[Event, B, Maybe[B]], ignored: ConduitT[Event, B, Maybe[T.Any]]
+) -> ConduitT[Event, B, Unit] =
+    """
+    manyIgnoreYield :: MonadThrow m => ConduitT Event b m (Maybe b) -> ConduitT Event b m (Maybe ()) -> ConduitT Event b m ()
+    """
+    parser `bind` maybe$(
+        ignored `bind` maybe$(pure(()), _ => manyIgnoreYield(parser, ignored)),
+        x => yield_(x) `seqM` manyIgnoreYield(parser, ignored),
+    )
+
+
+def manyYieldSkipping[B](parser: ConduitT[Event, B, Maybe[B]]) -> ConduitT[Event, B, Unit] =
+    """
+    manyYield' :: MonadThrow m => ConduitT Event b m (Maybe b) -> ConduitT Event b m ()
+    """
+    manyIgnoreYield(parser, ignoreAnyTreeContent)
+
+
+# Passing elements on, or skipping them:
+
+
+@do
+async def _take_content() -> ConduitT[Event, Event, Maybe[Unit]]:
+    match await await_:
+        case Just(event) if event `isinstance` (EventContent, EventCDATA):
+            return yield_(event) `seqM` pure(Just(()))
+        case Just(event) if _is_whitespace(event):
+            return yield_(event) `seqM` _take_content()
+        case Just(event):
+            return leftover(event) `seqM` pure(nothing)
+        case Nothing():
+            return pure(nothing)
+
+
+#: takeContent :: MonadThrow m => ConduitT Event Event m (Maybe ())
+#: -- yields the next event if it's text
+takeContent: ConduitT[Event, Event, Maybe[Unit]] = _take_content()
+
+
+@do
+async def takeTree(matcher: _Matcher[T.Any], parser: AttrParser[T.Any]) -> ConduitT[Event, Event, Maybe[Unit]]:
+    """
+    takeTree :: MonadThrow m => NameMatcher a -> AttrParser b -> ConduitT Event Event m (Maybe ())
+    -- yields all the events of an element, if it's one with this name and
+    --  attributes that the parser can read (it needn't use all of them)
+    """
+    match await await_:
+        case Just(EventBeginElement(name, attributes) as event):
+            matches = _matcher(matcher).runNameMatcher(name) `isinstance` Just
+            if matches and parser.runAttrParser(attributes) `isinstance` Right:
+                return yield_(event) `seqM` _take_inside((name, ()))
+            return leftover(event) `seqM` pure(nothing)
+        case Just(event) if _is_whitespace(event):
+            return yield_(event) `seqM` takeTree(matcher, parser)
+        case Just(event):
+            return leftover(event) `seqM` pure(nothing)
+        case Nothing():
+            return pure(nothing)
+
+
+@do
+async def _take_inside(\open: T.Any) -> ConduitT[Event, Event, Maybe[Unit]]:
+    """Yields what's left of an element, given the names of it and those inside of it that are open."""
+    if not \open:
+        return pure(Just(()))
+    event = await await_
+    name, outer = \open
+    match event:
+        case Just(EventEndElement(ended)) if ended != name:
+            return throwM(InvalidEndElement(name, event))
+        case Just(found):
+            await yield_(found)
+            return _take_inside(
+                (found.name, \open) if found `isinstance` EventBeginElement
+                else outer if found `isinstance` EventEndElement
+                else \open
+            )
+        case Nothing():
+            return throwM(InvalidEndElement(name, event))
+
+
+def takeTreeContent(matcher: _Matcher[T.Any], parser: AttrParser[T.Any]) -> ConduitT[Event, Event, Maybe[Unit]] =
+    """
+    takeTreeContent :: MonadThrow m => NameMatcher a -> AttrParser b -> ConduitT Event Event m (Maybe ())
+    -- the same, or text
+    """
+    orE(takeTree(matcher, parser), takeContent)
+
+
+#: takeAnyTreeContent :: MonadThrow m => ConduitT Event Event m (Maybe ())
+takeAnyTreeContent: ConduitT[Event, Event, Maybe[Unit]] = takeTreeContent(anyName, ignoreAttrs)
+
+
+def _ignored(
+    p: ConduitT[Event, Event, Maybe[Unit]]
+) -> ConduitT[Event, T.Any, Maybe[Unit]] = fuseUpstream(p, _C.sinkNull)
+
+
+def ignoreTree(matcher: _Matcher[T.Any], parser: AttrParser[T.Any]) -> ConduitT[Event, T.Any, Maybe[Unit]] =
+    """
+    ignoreTree :: MonadThrow m => NameMatcher a -> AttrParser b -> ConduitT Event o m (Maybe ())
+    -- skips an element and everything in it
+    """
+    _ignored(takeTree(matcher, parser))
+
+
+#: ignoreContent :: MonadThrow m => ConduitT Event o m (Maybe ())
+ignoreContent: ConduitT[Event, T.Any, Maybe[Unit]] = _ignored(takeContent)
+
+
+def ignoreTreeContent(matcher: _Matcher[T.Any], parser: AttrParser[T.Any]) -> ConduitT[Event, T.Any, Maybe[Unit]] =
+    """
+    ignoreTreeContent :: MonadThrow m => NameMatcher a -> AttrParser b -> ConduitT Event o m (Maybe ())
+    """
+    _ignored(takeTreeContent(matcher, parser))
+
+
+#: ignoreAnyTreeContent :: MonadThrow m => ConduitT Event o m (Maybe ())
+#: -- skips the next element or text, whatever it is
+ignoreAnyTreeContent: ConduitT[Event, T.Any, Maybe[Unit]] = _ignored(takeAnyTreeContent)
+
+
+__all__ = [
+    "ParseSettings",
+    "DecodeEntities",
+    "DecodeIllegalCharacters",
+    "PositionRange",
+    "decodeXmlEntities",
+    "decodeHtmlEntities",
+    "detectUtf",
+    "parseBytes",
+    "parseBytesPos",
+    "parseText",
+    "parseTextPos",
+    "parseFile",
+    "parseLBS",
+    "XmlException",
+    "InvalidEndElement",
+    "InvalidEntity",
+    "MissingAttribute",
+    "UnparsedAttributes",
+    "NameMatcher",
+    "matching",
+    "anyName",
+    "anyOf",
+    "AttrParser",
+    "optionalAttrRaw",
+    "requireAttrRaw",
+    "attr",
+    "optionalAttr",
+    "requireAttr",
+    "ignoreAttrs",
+    "tag_",
+    "tagNoAttr",
+    "tagIgnoreAttrs",
+    "ignoreEmptyTag",
+    "contentMaybe",
+    "content",
+    "choose",
+    "force",
+    "many",
+    "many_",
+    "manyIgnore",
+    "manySkipping",
+    "manyYield",
+    "manyIgnoreYield",
+    "manyYieldSkipping",
+    "takeContent",
+    "takeTreeContent",
+    "takeAnyTreeContent",
+    "ignoreTree",
+    "ignoreContent",
+    "ignoreTreeContent",
+    "ignoreAnyTreeContent",
+    "EventPos",
+    "tag",
+    "orE",
+    "takeTree",
+]

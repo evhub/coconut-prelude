@@ -1,0 +1,96 @@
+"""
+Network.Wai.Handler.WebSockets (the wai-websockets package): WebSockets in an application
+of Network.Wai, next to everything else that it does.
+
+    @do
+    async def chat(pending: PendingConnection) -> IO[Unit]:
+        connection = await acceptRequest(pending)
+        name = await receiveData(str, connection)
+        return sendTextData(connection, f"Hello, {name}!")
+
+    run(8080, websocketsOr(defaultConnectionOptions, chat, app))
+"""
+
+
+from prelude.base.classes import bind
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+from prelude.Control.Exception import bracket
+from prelude.Data.CaseInsensitive import mk
+from prelude.Data.List import lookup
+from prelude.Network.HTTP.Types.Header import hContentType
+from prelude.Network.HTTP.Types.Status import status500
+from prelude.Network.Wai import Application, Request, Response, responseLBS, responseRaw
+from prelude.Network.WebSockets.Connection import PendingConnection
+from prelude.Network.WebSockets.Connection.Options import ConnectionOptions
+from prelude.Network.WebSockets.Http import RequestHead
+from prelude.Network.WebSockets.Server import ServerApp
+from prelude.Network.WebSockets.Stream import close, makeStream
+
+
+def isWebSocketsReq(req: Request) -> bool =
+    """
+    isWebSocketsReq :: Request -> Bool
+    -- whether a request asks for a WebSocket
+    """
+    lookup(mk(b"Upgrade"), req.requestHeaders) |> maybe$(False, value => mk(value) == mk(b"websocket"))
+
+
+def websocketsOr(options: ConnectionOptions, app: ServerApp, backup: Application) -> Application =
+    """
+    websocketsOr :: ConnectionOptions -> ServerApp -> Application -> Application
+    -- the first for requests for a WebSocket, and the second for all others
+    """
+    (req, respond) => maybe(backup(req, respond), respond, websocketsApp(options, app, req))
+
+
+def websocketsApp(options: ConnectionOptions, app: ServerApp, req: Request) -> Maybe[Response] =
+    """
+    websocketsApp :: ConnectionOptions -> ServerApp -> Request -> Maybe Response
+    -- Nothing for a request that isn't for a WebSocket
+    """
+    Just(responseRaw(
+        (receive, send) => runWebSockets(options, getRequestHead(req), app, receive, send),
+        responseLBS(
+            status500,
+            [(hContentType, b"text/plain")],
+            b"The web application attempted to send a WebSockets response, but WebSockets are not supported by your WAI handler.",
+        ),
+    )) if isWebSocketsReq(req) else nothing
+
+
+def getRequestHead(req: Request) -> RequestHead =
+    """
+    getRequestHead :: Request -> RequestHead
+    """
+    RequestHead(req.rawPathInfo + req.rawQueryString, req.requestHeaders, req.isSecure)
+
+
+def runWebSockets[A](
+    options: ConnectionOptions,
+    request: RequestHead,
+    app: PendingConnection -> IO[A],
+    receive: IO[bytes],
+    send: bytes -> IO[Unit],
+) -> IO[A] =
+    """
+    runWebSockets :: ConnectionOptions -> RequestHead -> (PendingConnection -> IO a) -> IO ByteString -> (ByteString -> IO ()) -> IO a
+    -- given how to receive (nothing at the end) and send
+    """
+    bracket(
+        IO(() => makeStream(
+            receive `bind` (piece => IO.__pure__(Just(piece) if piece else nothing)),
+            maybe$(IO.__pure__(()), send),
+        )),
+        close,
+        stream => app(PendingConnection(options, request, const(IO.__pure__(())), stream)),
+    )
+
+
+__all__ = [
+    "isWebSocketsReq",
+    "websocketsOr",
+    "websocketsApp",
+    "getRequestHead",
+    "runWebSockets",
+]

@@ -1,0 +1,32 @@
+"""
+Network.WebSockets.Hybi13.Mask: what a client's messages are xored with, so that a
+proxy doesn't take what a page has a browser send for requests.
+"""
+
+import os as _os
+
+from prelude.base.types import Just, Maybe, Nothing
+
+
+def randomMask() -> bytes =
+    """
+    randomMask :: RandomGen g => g -> (Mask, g)
+    -- four bytes from the system's random numbers
+    """
+    _os.urandom(4)
+
+
+case def maskPayload:
+    """
+    maskPayload :: Maybe Mask -> ByteString -> ByteString
+    -- which is its own inverse
+    """
+    type(mask: Maybe[bytes], payload: bytes) -> bytes
+    case(Just(mask), payload) =
+        # (xoring two large numbers is much quicker than one byte at a time)
+        (int.from_bytes(payload, "big") ^ int.from_bytes(repeated, "big")).to_bytes(len(payload), "big") where:
+            repeated = (mask * (len(payload) // 4 + 1))[: len(payload)]
+    case(Nothing(), payload) = payload
+
+
+__all__ = ["randomMask", "maskPayload"]

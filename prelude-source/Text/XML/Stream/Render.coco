@@ -1,0 +1,147 @@
+"""
+Text.XML.Stream.Render (from the xml-conduit package): writing XML as a stream of events.
+
+    runConduitPure(
+        document(tag("a", attr("href", "/?x=1&y=2"), content("1 < 2")))
+        .| renderText(RenderSettings())
+        .| C.fold
+    )
+    # '<?xml version="1.0" encoding="UTF-8"?><a href="/?x=1&amp;y=2">1 &lt; 2</a>'
+"""
+
+import typing as T
+from functools import partial as _partial
+
+from prelude.base.classes import asTypeOf, seqM
+from prelude.base.types import Maybe, Unit, maybe
+from prelude.Data.ByteString.Builder import Builder, byteString
+from prelude.Data.Conduit import Conduit, ConduitT, fuse, yield_
+import prelude.Data.Conduit.Combinators as _C
+from prelude.Data.XML.Types import (
+    Attributes as _Attributes,
+    ContentText,
+    Event,
+    EventBeginDocument,
+    EventBeginElement,
+    EventContent,
+    EventEndDocument,
+    EventEndElement,
+    Name,
+    toName,
+)
+from prelude.Text.XML.Stream.Internal import RenderSettings, _AttrOrder, _no_rendering, _render  # NOQA (re-exported)
+from prelude.Text.XML.Stream.Parse import _stepping
+
+
+def orderAttrs(spec: ((Name | str); (Name | str)[])$[]) -> _AttrOrder =
+    """
+    orderAttrs :: [(Name, [Name])] -> Name -> Map Name Text -> [(Name, Text)]
+    -- an rsAttrOrder, from the names of elements, and of the attributes that
+    --  come first in each
+    """
+    _ordered$({toName(name): list(map(toName, names)) for name, names in spec})
+
+
+def _ordered(
+    spec: T.Mapping[Name, T.List[Name]], name: Name, attributes: T.Mapping[Name, str]
+) -> T.List[(Name; str)] = [
+    *((key, attributes[key]) for key in first if key in attributes),
+    *(sorted((key, value) for key, value in attributes.items() if key not in first)),
+] where:
+    first = spec.get(name, [])
+
+
+def renderText(settings: RenderSettings) -> Conduit[Event, str] =
+    """
+    renderText :: (PrimMonad m, MonadThrow m) => RenderSettings -> ConduitT Event Text m ()
+    """
+    fuse(_stepping(_partial(_render, settings), _no_rendering), _C.filter(bool))
+
+
+def renderBytes(settings: RenderSettings) -> Conduit[Event, bytes] =
+    """
+    renderBytes :: PrimMonad m => RenderSettings -> ConduitT Event ByteString m ()
+    """
+    fuse(renderText(settings), _C.map(.encode()))
+
+
+def renderBuilder(settings: RenderSettings) -> Conduit[Event, Builder] =
+    """
+    renderBuilder :: Monad m => RenderSettings -> ConduitT Event Builder m ()
+    """
+    fuse(renderBytes(settings), _C.map(byteString))
+
+
+# Making events:
+
+
+def document(inside: ConduitT[T.Any, Event, T.Any]) -> ConduitT[T.Any, Event, Unit] =
+    """
+    document :: Monad m => ConduitT i Event m () -> ConduitT i Event m ()
+    """
+    yield_(EventBeginDocument()) `seqM` inside `seqM` yield_(EventEndDocument())
+
+
+data Attributes(attributes: _Attributes):
+    """
+    data Attributes
+    -- some attributes, made by attr, that go together with (<>)
+    """
+    def __mappend__(self, other: Attributes) -> Attributes = Attributes((*self.attributes, *other.attributes))
+
+    @staticmethod
+    def __mempty__() -> Attributes = noAttributes
+
+
+#: mempty :: Attributes
+noAttributes: Attributes = Attributes(())
+
+
+def tag(
+    name: Name | str, attributes: Attributes, inside: ConduitT[T.Any, Event, T.Any]
+) -> ConduitT[T.Any, Event, Unit] =
+    """
+    tag :: Monad m => Name -> Attributes -> ConduitT i Event m () -> ConduitT i Event m ()
+    """
+    (
+        yield_(EventBeginElement(toName(name), (attributes `asTypeOf` noAttributes).attributes))
+        `seqM` inside
+        `seqM` yield_(EventEndElement(toName(name)))
+    )
+
+
+def content(text: str) -> ConduitT[T.Any, Event, Unit] =
+    """
+    content :: Monad m => Text -> ConduitT i Event m ()
+    """
+    yield_(EventContent(ContentText(text)))
+
+
+def attr(name: Name | str, value: str) -> Attributes =
+    """
+    attr :: Name -> Text -> Attributes
+    """
+    Attributes([(toName(name), [ContentText(value)])])
+
+
+def optionalAttr(name: Name | str, value: Maybe[str]) -> Attributes =
+    """
+    optionalAttr :: Name -> Maybe Text -> Attributes
+    """
+    maybe(noAttributes, attr$(name), value)
+
+
+__all__ = [
+    "RenderSettings",
+    "orderAttrs",
+    "renderText",
+    "renderBytes",
+    "renderBuilder",
+    "document",
+    "Attributes",
+    "noAttributes",
+    "tag",
+    "content",
+    "attr",
+    "optionalAttr",
+]

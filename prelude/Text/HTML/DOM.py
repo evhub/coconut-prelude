@@ -1,0 +1,564 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0xe44a96e9
+
+# Compiled with Coconut version 3.4.0-post_dev22
+# This file was compiled from ../../../prelude-source/Text/HTML/DOM.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Text.HTML.DOM (the html-conduit package): HTML, whether or not it's valid, as
+Text.XML's documents, that Text.XML.Cursor can look for things in.
+
+    page = fromDocument(parseLBS(unIO(readFile("page.html"))))
+    page |> descendant >=> element("a") >=> attribute("href")    # where its links go
+
+    renderText(RenderSettings(), parseLT("<p>Cats &amp; dogs<br>Mice"))
+    # '...<p>Cats &amp; dogs<br/>Mice</p>'
+
+What isn't closed ends where what it's in does, elements that are never
+closed, such as br, end where they begin, and end tags that don't end anything
+are left out, as are the doctype and processing instructions. If there's more
+than one element at the top, they're put in an html one. Names are as they're
+written, so that in <A></a>, there's an element whose name is A.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import codecs as _codecs  #18 (line in Coconut source)
+if TYPE_CHECKING:  #19 (line in Coconut source)
+    import typing as T  #19 (line in Coconut source)
+else:  #19 (line in Coconut source)
+    try:  #19 (line in Coconut source)
+        T = _coconut.typing  #19 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #19 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #19 (line in Coconut source)
+
+import prelude.Text.XML.Unresolved as _U  #21 (line in Coconut source)
+from prelude.base.classes import fmap  #22 (line in Coconut source)
+from prelude.base.io import IO  #23 (line in Coconut source)
+from prelude.base.types import nothing  #24 (line in Coconut source)
+import prelude.Data.ByteString as _B  #25 (line in Coconut source)
+from prelude.Data.Conduit import Conduit  #26 (line in Coconut source)
+from prelude.Data.Conduit import ConduitT  #26 (line in Coconut source)
+from prelude.Data.Conduit import fuse  #26 (line in Coconut source)
+from prelude.Data.Conduit.Combinators import sinkList  #27 (line in Coconut source)
+from prelude.Data.XML.Types import Content  #28 (line in Coconut source)
+from prelude.Data.XML.Types import ContentText  #28 (line in Coconut source)
+from prelude.Data.XML.Types import Event  #28 (line in Coconut source)
+from prelude.Data.XML.Types import EventBeginElement  #28 (line in Coconut source)
+from prelude.Data.XML.Types import EventComment  #28 (line in Coconut source)
+from prelude.Data.XML.Types import EventContent  #28 (line in Coconut source)
+from prelude.Data.XML.Types import EventEndElement  #28 (line in Coconut source)
+from prelude.Text.HTML.TagStream import Comment  #31 (line in Coconut source)
+from prelude.Text.HTML.TagStream import TagClose  #31 (line in Coconut source)
+from prelude.Text.HTML.TagStream import TagOpen  #31 (line in Coconut source)
+from prelude.Text.HTML.TagStream import Text  #31 (line in Coconut source)
+from prelude.Text.HTML.TagStream import Token  #31 (line in Coconut source)
+from prelude.Text.HTML.TagStream import _tokenize  #31 (line in Coconut source)
+from prelude.Text.HTML.TagStream import tokenStream  #31 (line in Coconut source)
+from prelude.Text.XML import Document  #32 (line in Coconut source)
+from prelude.Text.XML import NodeElement  #32 (line in Coconut source)
+from prelude.Text.XML import _resolved  #32 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import _name  #33 (line in Coconut source)
+from prelude.Text.XML.Stream.Internal import _transduce  #33 (line in Coconut source)
+from prelude.Text.XML.Stream.Parse import _stepping  #34 (line in Coconut source)
+
+
+_void = {  #37 (line in Coconut source)
+    "area", "base", "br", "col", "command", "embed", "hr", "img", "input", "keygen", "link", "meta", "param", "source",  #38 (line in Coconut source)
+    "track", "wbr",}  #39 (line in Coconut source)
+
+# Which elements are open is a linked list of their names, last first: (name, outer), or ().
+if TYPE_CHECKING:  #43 (line in Coconut source)
+    _Open: _coconut.typing.TypeAlias = 'T.Any'  #43 (line in Coconut source)
+else:  #43 (line in Coconut source)
+    _Open = _coconut_type_alias('_Open', 'T.Any', _coconut.globals())  #43 (line in Coconut source)
+
+
+
+if TYPE_CHECKING:  #46 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    def _events_of(open: _Open, token: _coconut.typing.Optional[Token]) -> (_coconut.typing.Tuple[_Open, T.List[Event]]):  #46 (line in Coconut source)
+        """The events that a token (or None at the end) is, and what's open then."""  #46 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #46 (line in Coconut source)
+else:  #46 (line in Coconut source)
+    @_coconut_tco  #46 (line in Coconut source)
+    @_coconut_match_params('2 open, token', {"open": '_Open', "token": '_coconut.typing.Optional[Token]', "return": '(_coconut.typing.Tuple[_Open, T.List[Event]])'})  #47 (line in Coconut source)
+    def _events_of(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #46 (line in Coconut source)
+        """The events that a token (or None at the end) is, and what's open then."""  #46 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #46 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #46 (line in Coconut source)
+
+        if TYPE_CHECKING:  #46 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #46 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #46 (line in Coconut source)
+        if not _coconut_match_check_0:  #49 (line in Coconut source)
+            if TYPE_CHECKING:  #49 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_sentinel  #49 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_sentinel  #49 (line in Coconut source)
+                open = _coconut_sentinel  #49 (line in Coconut source)
+                name = _coconut_sentinel  #49 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("open" not in _coconut_match_kwargs):  #49 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_match_args[0]  #49 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[1]  #49 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, TagOpen):  #49 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, TagOpen, 'TagOpen', 3)  #49 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #49 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_1[0]  #49 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #49 (line in Coconut source)
+                            _coconut_match_check_0 = True  #49 (line in Coconut source)
+            if _coconut_match_check_0:  #49 (line in Coconut source)
+                open = _coconut_match_set_name_open  #49 (line in Coconut source)
+                name = _coconut_match_set_name_name  #49 (line in Coconut source)
+                if name.startswith("?"):  #49 (line in Coconut source)
+
+                    return (open, [])  #49 (line in Coconut source)
+                else:  #49 (line in Coconut source)
+                    _coconut_match_check_0 = False  #49 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #50 (line in Coconut source)
+            if TYPE_CHECKING:  #50 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #50 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_sentinel  #50 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_sentinel  #50 (line in Coconut source)
+                _coconut_match_set_name_attributes = _coconut_sentinel  #50 (line in Coconut source)
+                _coconut_match_set_name_closed = _coconut_sentinel  #50 (line in Coconut source)
+                open = _coconut_sentinel  #50 (line in Coconut source)
+                name = _coconut_sentinel  #50 (line in Coconut source)
+                attributes = _coconut_sentinel  #50 (line in Coconut source)
+                closed = _coconut_sentinel  #50 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("open" not in _coconut_match_kwargs):  #50 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_match_args[0]  #50 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[1]  #50 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, TagOpen):  #50 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, TagOpen, 'TagOpen', 3)  #50 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #50 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_3[0]  #50 (line in Coconut source)
+                        _coconut_match_set_name_attributes = _coconut_match_temp_3[1]  #50 (line in Coconut source)
+                        _coconut_match_set_name_closed = _coconut_match_temp_3[2]  #50 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #50 (line in Coconut source)
+                            _coconut_match_check_0 = True  #50 (line in Coconut source)
+            if _coconut_match_check_0:  #50 (line in Coconut source)
+                open = _coconut_match_set_name_open  #50 (line in Coconut source)
+                name = _coconut_match_set_name_name  #50 (line in Coconut source)
+                attributes = _coconut_match_set_name_attributes  #50 (line in Coconut source)
+                closed = _coconut_match_set_name_closed  #50 (line in Coconut source)
+
+                element = _name(name, None, None)  #51 (line in Coconut source)
+                contents: T.List[(_coconut.typing.Tuple[T.Any, T.List[Content]])] = [  #52 (line in Coconut source)
+                    (_name(key, None, None), [ContentText(value),]) for key, value in attributes.items()]  #53 (line in Coconut source)
+                begin = EventBeginElement(element, contents)  #55 (line in Coconut source)
+                return (  #56 (line in Coconut source)
+                    (open, [begin, EventEndElement(element)]) if closed or name.lower() in _void else ((name, open), [begin,]))  #57 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #59 (line in Coconut source)
+            if TYPE_CHECKING:  #59 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #59 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_sentinel  #59 (line in Coconut source)
+                _coconut_match_set_name_name = _coconut_sentinel  #59 (line in Coconut source)
+                open = _coconut_sentinel  #59 (line in Coconut source)
+                name = _coconut_sentinel  #59 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("open" not in _coconut_match_kwargs):  #59 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_match_args[0]  #59 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[1]  #59 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, TagClose):  #59 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, TagClose, 'TagClose', 1)  #59 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #59 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_5[0]  #59 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #59 (line in Coconut source)
+                            _coconut_match_check_0 = True  #59 (line in Coconut source)
+            if _coconut_match_check_0:  #59 (line in Coconut source)
+                open = _coconut_match_set_name_open  #59 (line in Coconut source)
+                name = _coconut_match_set_name_name  #59 (line in Coconut source)
+                if name.lower() in map(str.lower, _names(open)):  #59 (line in Coconut source)
+
+                    return _coconut_tail_call_of(_closed)(open, name.lower(), [])  #59 (line in Coconut source)
+                else:  #59 (line in Coconut source)
+                    _coconut_match_check_0 = False  #59 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #60 (line in Coconut source)
+            if TYPE_CHECKING:  #60 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #60 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_sentinel  #60 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_sentinel  #60 (line in Coconut source)
+                open = _coconut_sentinel  #60 (line in Coconut source)
+                text = _coconut_sentinel  #60 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("open" not in _coconut_match_kwargs):  #60 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_match_args[0]  #60 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[1]  #60 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, Text):  #60 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Text, 'Text', 1)  #60 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #60 (line in Coconut source)
+                        _coconut_match_set_name_text = _coconut_match_temp_7[0]  #60 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #60 (line in Coconut source)
+                            _coconut_match_check_0 = True  #60 (line in Coconut source)
+            if _coconut_match_check_0:  #60 (line in Coconut source)
+                open = _coconut_match_set_name_open  #60 (line in Coconut source)
+                text = _coconut_match_set_name_text  #60 (line in Coconut source)
+
+                return (open, [EventContent(ContentText(text)),])  #60 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #61 (line in Coconut source)
+            if TYPE_CHECKING:  #61 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #61 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_sentinel  #61 (line in Coconut source)
+                _coconut_match_set_name_text = _coconut_sentinel  #61 (line in Coconut source)
+                open = _coconut_sentinel  #61 (line in Coconut source)
+                text = _coconut_sentinel  #61 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("open" not in _coconut_match_kwargs):  #61 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_match_args[0]  #61 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[1]  #61 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, Comment):  #61 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Comment, 'Comment', 1)  #61 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #61 (line in Coconut source)
+                        _coconut_match_set_name_text = _coconut_match_temp_9[0]  #61 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #61 (line in Coconut source)
+                            _coconut_match_check_0 = True  #61 (line in Coconut source)
+            if _coconut_match_check_0:  #61 (line in Coconut source)
+                open = _coconut_match_set_name_open  #61 (line in Coconut source)
+                text = _coconut_match_set_name_text  #61 (line in Coconut source)
+
+                return (open, [EventComment(text),])  #61 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #62 (line in Coconut source)
+            if TYPE_CHECKING:  #62 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #62 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_sentinel  #62 (line in Coconut source)
+                open = _coconut_sentinel  #62 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("open" not in _coconut_match_kwargs):  #62 (line in Coconut source)
+                if _coconut_match_args[1] is None:  #62 (line in Coconut source)
+                    _coconut_match_set_name_open = _coconut_match_args[0]  #62 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #62 (line in Coconut source)
+                        _coconut_match_check_0 = True  #62 (line in Coconut source)
+            if _coconut_match_check_0:  #62 (line in Coconut source)
+                open = _coconut_match_set_name_open  #62 (line in Coconut source)
+
+                return _coconut_tail_call_of(_closed)(open, None, [])  #62 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #63 (line in Coconut source)
+            if TYPE_CHECKING:  #63 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #63 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_sentinel  #63 (line in Coconut source)
+                open = _coconut_sentinel  #63 (line in Coconut source)
+            if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("open" not in _coconut_match_kwargs):  #63 (line in Coconut source)
+                _coconut_match_set_name_open = _coconut_match_args[0]  #63 (line in Coconut source)
+                if not _coconut_match_kwargs:  #63 (line in Coconut source)
+                    _coconut_match_check_0 = True  #63 (line in Coconut source)
+            if _coconut_match_check_0:  #63 (line in Coconut source)
+                open = _coconut_match_set_name_open  #63 (line in Coconut source)
+
+                return (open, [])  #63 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #46 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _events_of:', _coconut_match_args)  #46 (line in Coconut source)
+
+
+
+
+@_coconut_tco  #66 (line in Coconut source)
+def _names(open: _Open) -> _coconut.typing.Iterable[str]:  #66 (line in Coconut source)
+    return _coconut_tail_call_of(unfold)(lambda cell: cell or None, open)  #66 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_names)  #66 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #69 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    def _closed(open: _Open, name: _coconut.typing.Optional[str], events: T.List[Event]) -> (_coconut.typing.Tuple[_Open, T.List[Event]]):  #69 (line in Coconut source)
+        """After the innermost elements end, through the one with a name, or else all of them."""  #69 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #69 (line in Coconut source)
+else:  #69 (line in Coconut source)
+    @_coconut_tco  #69 (line in Coconut source)
+    @_coconut_match_params('0 open, name, events', {"open": '_Open', "name": '_coconut.typing.Optional[str]', "events": 'T.List[Event]', "return": '(_coconut.typing.Tuple[_Open, T.List[Event]])'})  #70 (line in Coconut source)
+    def _closed(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #69 (line in Coconut source)
+        """After the innermost elements end, through the one with a name, or else all of them."""  #69 (line in Coconut source)
+        def _coconut_mock_0(*_coconut_match_args, **_coconut_match_kwargs):  # type: (...) -> _coconut.typing.Any  #69 (line in Coconut source)
+            return (_coconut_match_args, _coconut_match_kwargs,)  #69 (line in Coconut source)
+        while True:  #69 (line in Coconut source)
+
+            _coconut_match_check_1 = False  # type: _coconut.bool  #69 (line in Coconut source)
+            _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #69 (line in Coconut source)
+
+            if TYPE_CHECKING:  #69 (line in Coconut source)
+                _coconut_match_args_orig = _coconut_match_args  #69 (line in Coconut source)
+            _coconut_match_args_len = _coconut.len(_coconut_match_args)  #69 (line in Coconut source)
+            _coconut_match_kwargs_store = _coconut_match_kwargs  #69 (line in Coconut source)
+            if not _coconut_match_check_1:  #72 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #72 (line in Coconut source)
+                if TYPE_CHECKING:  #72 (line in Coconut source)
+                    _coconut_match_set_name_innermost = _coconut_sentinel  #72 (line in Coconut source)
+                    _coconut_match_set_name_outer = _coconut_sentinel  #72 (line in Coconut source)
+                    _coconut_match_set_name_name = _coconut_sentinel  #72 (line in Coconut source)
+                    _coconut_match_set_name_events = _coconut_sentinel  #72 (line in Coconut source)
+                    innermost = _coconut_sentinel  #72 (line in Coconut source)
+                    outer = _coconut_sentinel  #72 (line in Coconut source)
+                    name = _coconut_sentinel  #72 (line in Coconut source)
+                    events = _coconut_sentinel  #72 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 1) != ("name" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("events" in _coconut_match_kwargs)):  #72 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_args[0]  #72 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("name")  #72 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("events")  #72 (line in Coconut source)
+                    if ((_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list) or _coconut.isinstance(_coconut_match_temp_10, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_10) == 2):  #72 (line in Coconut source)
+                        _coconut_match_set_name_innermost = _coconut_match_temp_10[0]  #72 (line in Coconut source)
+                        _coconut_match_set_name_outer = _coconut_match_temp_10[1]  #72 (line in Coconut source)
+                        _coconut_match_set_name_name = _coconut_match_temp_11  #72 (line in Coconut source)
+                        _coconut_match_set_name_events = _coconut_match_temp_12  #72 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #72 (line in Coconut source)
+                            _coconut_match_check_1 = True  #72 (line in Coconut source)
+                if _coconut_match_check_1:  #72 (line in Coconut source)
+                    innermost = _coconut_match_set_name_innermost  #72 (line in Coconut source)
+                    outer = _coconut_match_set_name_outer  #72 (line in Coconut source)
+                    name = _coconut_match_set_name_name  #72 (line in Coconut source)
+                    events = _coconut_match_set_name_events  #72 (line in Coconut source)
+                    if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_10, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_10, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_10, _coconut.str_like_types)):  #72 (line in Coconut source)
+                        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _closed:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #72 (line in Coconut source)
+
+                    ended: T.List[Event] = [*events, EventEndElement(_name(innermost, None, None))]  #73 (line in Coconut source)
+                    if innermost.lower() == name:  #74 (line in Coconut source)
+                        return (outer, ended)  #74 (line in Coconut source)
+                    try:  #74 (line in Coconut source)
+                        _coconut_tre_check_0 = _closed is _coconut_recursive_func_0  #74 (line in Coconut source)
+                    except _coconut.NameError:  #74 (line in Coconut source)
+                        _coconut_tre_check_0 = False  #74 (line in Coconut source)
+                    if _coconut_tre_check_0:  #74 (line in Coconut source)
+                        (_coconut_match_args, _coconut_match_kwargs,) = _coconut_mock_0(outer, name, ended)  #74 (line in Coconut source)
+                        continue  #74 (line in Coconut source)
+                    else:  #74 (line in Coconut source)
+                        return _coconut_tail_call_of(_closed)(outer, name, ended)  #74 (line in Coconut source)
+
+
+            if not _coconut_match_check_1:  #75 (line in Coconut source)
+                _coconut_match_kwargs = _coconut_match_kwargs_store  #75 (line in Coconut source)
+                if TYPE_CHECKING:  #75 (line in Coconut source)
+                    _coconut_match_args = _coconut_match_args_orig  #75 (line in Coconut source)
+                    _coconut_match_set_name_open = _coconut_sentinel  #75 (line in Coconut source)
+                    _coconut_match_set_name_events = _coconut_sentinel  #75 (line in Coconut source)
+                    open = _coconut_sentinel  #75 (line in Coconut source)
+                    events = _coconut_sentinel  #75 (line in Coconut source)
+                if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("open" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("events" in _coconut_match_kwargs)):  #75 (line in Coconut source)
+                    _coconut_match_set_name_open = _coconut_match_args[0]  #75 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("events")  #75 (line in Coconut source)
+                    _coconut_match_set_name_events = _coconut_match_temp_13  #75 (line in Coconut source)
+                    if not _coconut_match_kwargs:  #75 (line in Coconut source)
+                        _coconut_match_check_1 = True  #75 (line in Coconut source)
+                if _coconut_match_check_1:  #75 (line in Coconut source)
+                    open = _coconut_match_set_name_open  #75 (line in Coconut source)
+                    events = _coconut_match_set_name_events  #75 (line in Coconut source)
+
+                    return (open, events)  #75 (line in Coconut source)
+
+
+# Events:
+
+
+#: eventConduitText :: Monad m => ConduitT Text Event m ()
+
+            if _coconut_match_check_1 is False:  #69 (line in Coconut source)
+                raise _coconut_FunctionMatchError('case def _closed:', _coconut_match_args)  #69 (line in Coconut source)
+            return None  #69 (line in Coconut source)
+
+    _coconut_recursive_func_0 = _closed  #69 (line in Coconut source)
+
+
+
+eventConduitText: Conduit[str, Event] = fuse(tokenStream, _stepping(_events_of, ()))  #82 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #82 (line in Coconut source)
+
+
+def _decode_step(decoder: _codecs.IncrementalDecoder, chunk: _coconut.typing.Optional[bytes]) -> (_coconut.typing.Tuple[_codecs.IncrementalDecoder, T.List[str]]):  #85 (line in Coconut source)
+    _coconut_where_text_0 = decoder.decode(chunk or b"", chunk is None)  #87 (line in Coconut source)
+
+
+    return (decoder, [_coconut_where_text_0,] if _coconut_where_text_0 else [])  #86 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode_step)  #85 (line in Coconut source)
+
+
+@_coconut_tco  #90 (line in Coconut source)
+def _utf8() -> _codecs.IncrementalDecoder:  #90 (line in Coconut source)
+    return _coconut_tail_call_of(_codecs.getincrementaldecoder("utf-8-sig"))("replace")  #90 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_utf8)  #90 (line in Coconut source)
+
+
+@_coconut_tco  #93 (line in Coconut source)
+def eventConduit() -> Conduit[bytes, Event]:  #93 (line in Coconut source)
+    """
+    eventConduit :: Monad m => ConduitT ByteString Event m ()
+    -- from UTF-8 (a decoder remembers what it has read, so each use needs one of its own)
+    """  #97 (line in Coconut source)
+    return _coconut_tail_call_of(fuse)(_stepping(_decode_step, _utf8()), eventConduitText)  #98 (line in Coconut source)
+
+
+# Documents:
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(eventConduit)  #93 (line in Coconut source)
+
+
+@_coconut_tco  #104 (line in Coconut source)
+def _document(chunks: _coconut.typing.Iterable[str]) -> Document:  #104 (line in Coconut source)
+    events = _transduce(_events_of, (), _transduce(_tokenize, "", chunks))  #105 (line in Coconut source)
+    html = _name("html", None, None)  #106 (line in Coconut source)
+    document = _resolved(_U._document_of(  #107 (line in Coconut source)
+        ((nothing, event) for event in (_coconut_flatten(_coconut_reiterable(_coconut_func() for _coconut_func in (lambda: [EventBeginElement(html, []),], _coconut_eager_thunk(lambda: events), lambda: [EventEndElement(html),])))))))  #108 (line in Coconut source)
+    elements = [node.element for node in document.documentRoot.elementNodes if (isinstance)(node, NodeElement)]  #110 (line in Coconut source)
+    if len(elements) == 1:  #111 (line in Coconut source)
+        return _coconut_tail_call_of(document._replace)(documentRoot=elements[0])  #111 (line in Coconut source)
+    return document  #111 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_document)  #104 (line in Coconut source)
+
+
+@_coconut_tco  #114 (line in Coconut source)
+def parseLT(html: str) -> Document:  #114 (line in Coconut source)
+    """
+    parseLT :: Text -> Document
+    """  #117 (line in Coconut source)
+    return _coconut_tail_call_of(_document)([html,])  #118 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseLT)  #114 (line in Coconut source)
+
+
+@_coconut_tco  #121 (line in Coconut source)
+def parseSTChunks(chunks: _coconut.typing.Iterable[str]) -> Document:  #121 (line in Coconut source)
+    """
+    parseSTChunks :: [Text] -> Document
+    """  #124 (line in Coconut source)
+    return _coconut_tail_call_of(_document)(chunks)  #125 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseSTChunks)  #121 (line in Coconut source)
+
+
+@_coconut_tco  #128 (line in Coconut source)
+def parseLBS(html: bytes) -> Document:  #128 (line in Coconut source)
+    """
+    parseLBS :: ByteString -> Document
+    -- from UTF-8
+    """  #132 (line in Coconut source)
+    return _coconut_tail_call_of(parseBSChunks)([html,])  #133 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseLBS)  #128 (line in Coconut source)
+
+
+@_coconut_tco  #136 (line in Coconut source)
+def parseBSChunks(chunks: _coconut.typing.Iterable[bytes]) -> Document:  #136 (line in Coconut source)
+    """
+    parseBSChunks :: [ByteString] -> Document
+    """  #139 (line in Coconut source)
+    return _coconut_tail_call_of(_document)(_transduce(_decode_step, _utf8(), chunks))  #140 (line in Coconut source)
+
+
+#: sinkDocText :: MonadThrow m => ConduitT Text o m Document
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(parseBSChunks)  #136 (line in Coconut source)
+
+
+sinkDocText: ConduitT[str, T.Any, Document] = fmap(parseSTChunks, sinkList)  #144 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #144 (line in Coconut source)
+
+#: sinkDoc :: MonadThrow m => ConduitT ByteString o m Document
+sinkDoc: ConduitT[bytes, T.Any, Document] = fmap(parseBSChunks, sinkList)  #147 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #147 (line in Coconut source)
+
+
+@_coconut_tco  #150 (line in Coconut source)
+def readFile(path: str) -> IO[Document]:  #150 (line in Coconut source)
+    """
+    readFile :: FilePath -> IO Document
+    """  #153 (line in Coconut source)
+    return _coconut_tail_call_of(fmap)(parseLBS, _B.readFile(path))  #154 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(readFile)  #150 (line in Coconut source)
+
+
+__all__ = [  #157 (line in Coconut source)
+    "eventConduitText",  #158 (line in Coconut source)
+    "eventConduit",  #159 (line in Coconut source)
+    "parseLT",  #160 (line in Coconut source)
+    "parseSTChunks",  #161 (line in Coconut source)
+    "parseLBS",  #162 (line in Coconut source)
+    "parseBSChunks",  #163 (line in Coconut source)
+    "sinkDocText",  #164 (line in Coconut source)
+    "sinkDoc",  #165 (line in Coconut source)
+    "readFile"]  #166 (line in Coconut source)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8324b52d
+# __coconut_hash__ = 0xe7139b2b
 
 # Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/examples/__init__.coco by the Coconut compiler; edit that file rather than this one.
@@ -18,6 +18,9 @@ Complete programs that use the prelude:
   limits, and a pool of workers (UnliftIO)
 - links: a link shortener, as a web application (Scotty) with a page, a JSON API,
   and a database (SQLite.Simple)
+- todo: a to-do list, whose server and client are made from one API (Servant)
+- checks: a runner of checks (Tasty and others)
+- chat: a chat room (WebSockets, STM)
 """
 
 # Coconut Header: -------------------------------------------------------------

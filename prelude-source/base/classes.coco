@@ -422,21 +422,23 @@ def fail(msg: str) -> T.Any =
 _RESOLUTION_LIMIT = 8
 
 
+def asTypeOf[A](x: A, y: A) -> A:
+    """
+    asTypeOf :: a -> a -> a
+    -- asTypeOf(x, y) is x, but with the placeholders pure(...), fail(...),
+    --  mempty, and empty resolved to the type of y
+    """
+    if x `isinstance` (Polymorphic, Generalizable):
+        return _resolve(x, y)
+    return x
+
+
 def _resolve(x: T.Any, y: T.Any, depth: int = 0) -> T.Any:
     if depth < _RESOLUTION_LIMIT and x `isinstance` Polymorphic and not y `isinstance` Polymorphic:
         return _resolve(x.resolve_as(y), y, depth + 1)
     if x `isinstance` Generalizable and not y `isinstance` type(x) and y `defines` "__lift__":
         return _resolve(x.generalize(), y, depth)
     return x
-
-
-def asTypeOf[A](x: A, y: A) -> A =
-    """
-    asTypeOf :: a -> a -> a
-    -- asTypeOf(x, y) is x, but with the placeholders pure(...), fail(...),
-    --  mempty, and empty resolved to the type of y
-    """
-    _resolve(x, y)
 
 
 def asActionOf[A](x: A, example: A) -> A:
@@ -615,6 +617,11 @@ def _is_polymorphic_monad(m: T.Any) -> bool =
     m `isinstance` Polymorphic and m `defines` "__bind__"
 
 
+def _resolving(func: T.Any, m: T.Any) -> T.Any =
+    """func, with the placeholders that it returns resolved against m (a lambda is quicker to make than a composition)."""
+    x => func(x) `asTypeOf` m
+
+
 case def bind[A, B, R, F]:
     """
     bind :: Monad m => m a -> (a -> m b) -> m b
@@ -632,9 +639,9 @@ case def bind[A, B, R, F]:
     #  action of a monad transformer)
     case(m `isinstance` Generalizable, func) = m.__bind__(func)
     # (the other cases resolve func's placeholders, like pure(x), against m)
-    case(m `defines` "__bind__", func) = method(m, "__bind__")(func ..> asTypeOf$(?, m))
-    case(m `defines` "__join__", func) = method(fmap(func ..> asTypeOf$(?, m), m), "__join__")()
-    case(m `is_expected`, func) = m.and_then(func ..> asTypeOf$(?, m))
+    case(m `defines` "__bind__", func) = method(m, "__bind__")(_resolving(func, m))
+    case(m `defines` "__join__", func) = method(fmap(_resolving(func, m), m), "__join__")()
+    case(m `is_expected`, func) = m.and_then(_resolving(func, m))
     case(m `_is_function`, func) = r => func(m(r))(r)
     case(m `isinstance` _Iterator, func) = _flat_items(m, func)
     case(m `isinstance` _Iterable, func) = rebuild(m, _flat_items(m, func))

@@ -1,0 +1,760 @@
+"""
+System.FilePath.Glob (the Glob package): patterns for the names of files, and
+the files that match them.
+
+    unIO(glob("src/**/*.coco"))              # every .coco file anywhere in src
+    unIO(globDir1("report-<1-12>.csv", d))   # report-1.csv, ..., report-12.csv, in d
+    match("*.[ch]", "main.c")                # True
+
+A pattern is made of these, and of characters that stand for themselves:
+
+    ?         any character, except for a path separator
+    *         any number of them
+    [a-z_]    one of these characters ([^a-z] or [!a-z], any but these)
+    [[:digit:]]  a class of characters, from POSIX
+    <m-n>     an integer from m to n, either of which can be left out
+    **/       any number of directories
+
+What isn't literal never matches a . at the beginning of a file's or a
+directory's name, unless matchDotsImplicitly is set, and never matches a path
+separator. A str can be given for a pattern anywhere, and is then compiled
+with compDefault.
+"""
+
+import re as _re
+import typing as T
+from os import curdir as _curdir, getcwd as _getcwd, listdir as _listdir, pardir as _pardir, sep as _sep
+from os.path import isdir as _isdir, islink as _islink, join as _join
+
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.show import ShowS, show, showParen
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, error, nothing
+from prelude.Data.List import groupBy, nub, span
+from prelude.System.FilePath import isDrive, isPathSeparator, splitDrive, takeDirectory, takeDrive
+from prelude.util import readable_function
+
+
+# Patterns:
+
+
+#: -- what a [] matches: a character, or a range of them (Haskell's Either Char (Char, Char))
+type CharOrRange = str | (str; str)
+
+
+union Token:
+    """A part of a pattern."""
+    data Literal(text: str)
+    data PathSeparator()
+    data NonPathSeparator()  # ?
+    data CharRange(included: bool, ranges: CharOrRange[])  # []
+    data OpenRange(low: str?, high: str?)  # <>
+    data AnyNonPathSeparator()  # *
+    data AnyDirectory()  # **/
+    data Unmatchable()  # [/], or [.] at the beginning of a name
+
+
+data Pattern(unPattern: Token[]):
+    """
+    data Pattern
+    -- made with compile, or from other patterns with (<>)
+    """
+
+    def __mappend__(self, other: Pattern) -> Pattern = _optimize([*self.unPattern, *other.unPattern])
+
+    @staticmethod
+    def __mempty__() -> Pattern = Pattern(())
+
+    def __showsPrec__(self, d: int) -> ShowS =
+        showParen(d > 10, rest => f"compile {show(decompile(self))}{rest}")
+
+
+data CompOptions(
+    characterClasses: bool = True,
+    characterRanges: bool = True,
+    numberRanges: bool = True,
+    wildcards: bool = True,
+    recursiveWildcards: bool = True,
+    pathSepInRanges: bool = True,
+    errorRecovery: bool = True,
+):
+    """
+    data CompOptions = CompOptions
+        { characterClasses   :: Bool  -- [[:...:]]
+        , characterRanges    :: Bool  -- [...]
+        , numberRanges       :: Bool  -- <...>
+        , wildcards          :: Bool  -- * and ?
+        , recursiveWildcards :: Bool  -- **/
+        , pathSepInRanges    :: Bool  -- a / in a [] is allowed, though it never matches
+        , errorRecovery      :: Bool  -- what can't be compiled is taken literally
+        }
+    """
+
+
+#: compDefault :: CompOptions
+#: -- everything there is
+compDefault = CompOptions()
+
+#: compPosix :: CompOptions
+#: -- what POSIX describes
+compPosix = CompOptions(numberRanges=False, recursiveWildcards=False, pathSepInRanges=False)
+
+
+def tryCompileWith(opts: CompOptions, pattern: str) -> Either[str, Pattern] =
+    """
+    tryCompileWith :: CompOptions -> String -> Either String Pattern
+    -- it only fails without errorRecovery
+    """
+    _tokenize(opts, pattern, ()) |> \fmap$(_optimize)
+
+
+def compileWith(opts: CompOptions, pattern: str) -> Pattern =
+    """
+    compileWith :: CompOptions -> String -> Pattern
+    """
+    either(error, ident, tryCompileWith(opts, pattern))
+
+
+def \compile(pattern: str) -> Pattern =
+    """
+    compile :: String -> Pattern
+    """
+    compileWith(compDefault, pattern)
+
+
+readable_function(\compile, 1)
+
+
+case def _compiled:
+    """A pattern, or a str to make one from."""
+    type(pattern: Pattern | str) -> Pattern
+    case(str(pattern)) = \compile(pattern)
+    case(pattern) = pattern
+
+
+def decompile(pattern: Pattern) -> str =
+    """
+    decompile :: Pattern -> String
+    -- a str that makes the same pattern, if it's compiled
+    """
+    "".join(map(_show_token, pattern.unPattern))
+
+
+case def _show_token:
+    type(token: Token) -> str
+    case(Literal(text)) = _re.sub(r"[*?\[<]", r"[\g<0>]", text)
+    case(PathSeparator()) = _sep
+    case(NonPathSeparator()) = "?"
+    case(AnyNonPathSeparator()) = "*"
+    case(AnyDirectory()) = "**/"
+    case(OpenRange(low, high)) = f"<{low or ''}-{high or ''}>"
+    case(Unmatchable()) = "[.]"
+    case(CharRange(included, ranges)):
+        # ^ and ! can't come first, and nor can - after a ^
+        special = "".join(c for c in "^!" if c in ranges)
+        shown = "".join(r if r `isinstance` str else "-".join(r) for r in ranges if r not in ("^", "!"))
+        first, rest = shown[:1], shown[1:]
+        return (
+            f"[^{rest}{special}{first}]" if not included and first == "-"
+            else f"[^{shown}{special}]" if not included
+            else f"[/{special}]" if not shown and special
+            else f"[{first}{special}{rest}]"
+        )
+
+
+def isLiteral(pattern: Pattern) -> bool =
+    """
+    isLiteral :: Pattern -> Bool
+    -- is there only one path that it matches?
+    """
+    all(token `isinstance` (Literal, PathSeparator) for token in pattern.unPattern)
+
+
+def simplify(pattern: Pattern) -> Pattern =
+    """
+    simplify :: Pattern -> Pattern
+    -- without a ./ at the beginning, and repeated separators and /./
+    """
+    Pattern(_simplified(_after_dot_slash(pattern.unPattern), ()))
+
+
+case def _after_dot_slash:
+    type(tokens: Token[]) -> Token[]
+    case([Literal("."), PathSeparator(), *rest]) = _after_dot_slash(_dropwhile_slash(rest))
+    case(tokens) = tokens
+
+
+def _dropwhile_slash(tokens: Token[]) -> Token[] = list(dropwhile((. `isinstance` PathSeparator), tokens))
+
+
+case def _simplified:
+    type(todo: Token[], done: Token[]) -> Token[]
+    case([PathSeparator(), Literal("."), PathSeparator(), *rest], done) =
+        _simplified([PathSeparator(), *rest], done)
+    case([PathSeparator(), PathSeparator(), *rest], done) = _simplified([PathSeparator(), *rest], done)
+    case([token, *rest], done) = _simplified(rest, (*done, token))
+    case(_, done) = done
+
+
+# Compiling: each of these adds what it reads to what's done, and goes on with the rest.
+
+
+def _plain(c: str) -> Token = PathSeparator() if isPathSeparator(c) else Literal(c)
+
+
+case def _tokenize:
+    type(opts: CompOptions, s: str, done: Token[]) -> Either[str, Token[]]
+    case(_, "", done) = Right(done)
+    case(opts, "?" + rest, done if opts.wildcards) = _tokenize(opts, rest, (*done, NonPathSeparator()))
+    case(opts, "**" + rest, done if (
+        opts.wildcards and opts.recursiveWildcards and rest and isPathSeparator(rest[0])
+    )) = _tokenize(opts, rest[1:], (*done, AnyDirectory()))
+    case(opts, "*" + rest, done if opts.wildcards) = _tokenize(opts, rest, (*done, AnyNonPathSeparator()))
+    case(opts, "[" + rest, done if opts.characterRanges) =
+        _tokenize_range(opts, "[", rest, _char_range(opts, rest), done)
+    case(opts, "<" + rest, done if opts.numberRanges) =
+        _tokenize_range(opts, "<", rest, _open_range(rest), done)
+    case(opts, s, done) = _tokenize(opts, s[1:], (*done, _plain(s[0])))
+
+
+case def _tokenize_range:
+    """What comes after a [ or <, given what it turned out to be, with the rest of the pattern."""
+    type(
+        opts: CompOptions, start: str, after: str, found: Either[str, (Token; str)], done: Token[],
+    ) -> Either[str, Token[]]
+    case(opts, _, _, Right((token, rest)), done) = _tokenize(opts, rest, (*done, token))
+    case(opts, start, after, _, done if opts.errorRecovery) =
+        _tokenize(opts, after, (*done, Literal(start)))
+    case(_, _, _, Left(err), _) = Left(err)
+
+
+def _open_range(s: str) -> Either[str, (Token; str)]:
+    inside, closed, rest = s.partition(">")
+    if not closed:
+        return Left("compile :: unclosed <> in pattern")
+    bounds = _re.fullmatch("([0-9]*)-([0-9]*)", inside)
+    if bounds is None:
+        return Left(f"compile :: bad <>, expected numbers around a -, got {inside}")
+    low, high = (n.lstrip("0") or "0" if n else None for n in bounds.groups())
+    return Right((OpenRange(low, high), rest))
+
+
+type _Ranges = (CharOrRange[]; str)
+
+
+case def _char_range:
+    type(opts: CompOptions, s: str) -> Either[str, (Token; str)]
+    case(_, "^-]" + rest) = Right((CharRange(False, ("-",)), rest))
+    case(_, "!-]" + rest) = Right((CharRange(False, ("-",)), rest))
+    case(opts, s if s[:1] in ("^", "!") and s[1:2] != "-") =
+        _first_in_range(opts, s[1:]) |> \fmap$(_ranged$(False))
+    case(opts, s) = _first_in_range(opts, s) |> \fmap$(_ranged$(True))
+
+
+def _ranged(included: bool, found: _Ranges) -> (Token; str) = (CharRange(included, found[0]), found[1])
+
+
+case def _first_in_range:
+    """A ] or - at the beginning stands for itself."""
+    type(opts: CompOptions, s: str) -> Either[str, _Ranges]
+    case(opts, s if s[:1] in ("]", "-")) = _in_range_from(opts, s[0], s[1:], ())
+    case(opts, s) = _in_range(opts, s, ())
+
+
+case def _in_range:
+    type(opts: CompOptions, s: str, done: CharOrRange[]) -> Either[str, _Ranges]
+    case(_, "", _) = Left("compile :: unclosed [] in pattern")
+    case(_, "]" + rest, done) = Right((done, rest))
+    case(opts, "[:" + rest, done if opts.characterClasses):
+        name, end = span(str.isalpha, rest)
+        return (
+            _in_range(opts, rest, (*done, "[", ":")) if not "".join(end).startswith(":]")
+            else Left(f"compile :: unknown character class '{''.join(name)}'") if "".join(name) not in _classes
+            else _in_range(opts, "".join(end)[2:], (*done, *_classes["".join(name)]))
+        )
+    case(opts, s, _ if isPathSeparator(s[0]) and not opts.pathSepInRanges) =
+        Left("compile :: path separator within []")
+    case(opts, s, done) = _in_range_from(opts, s[0], s[1:], done)
+
+
+case def _in_range_from:
+    """What a character, which might be the first of a range, is followed by."""
+    type(opts: CompOptions, c: str, s: str, done: CharOrRange[]) -> Either[str, _Ranges]
+    case(_, c, "-]" + rest, done) = Right(((*done, c, "-"), rest))
+    case(opts, c, s, done if s[:1] == "-" and len(s) > 1) = _in_range(opts, s[2:], (*done, (c, s[1])))
+    case(opts, c, s, done) = _in_range(opts, s, (*done, c))
+
+
+_digit, _upper, _lower = ("0", "9"), ("A", "Z"), ("a", "z")
+
+_classes: T.Dict[str, CharOrRange[]] = {
+    "alnum": [_digit, _upper, _lower],
+    "alpha": [_upper, _lower],
+    "blank": ["\t", " "],
+    "cntrl": [("\0", "\x1f"), "\x7f"],
+    "digit": [_digit],
+    "graph": [("!", "~")],
+    "lower": [_lower],
+    "print": [(" ", "~")],
+    "punct": [("!", "/"), (":", "@"), ("[", "`"), ("{", "~")],
+    "space": [("\t", "\r"), " "],
+    "upper": [_upper],
+    "xdigit": [_digit, ("A", "F"), ("a", "f")],
+}
+
+
+# Optimizing, which also finds what can't match:
+
+
+_any_digit = CharRange(True, (_digit,))
+
+
+def _optimize(tokens: Token[]) -> Pattern:
+    done = _optimized(tokens, ())
+    if Unmatchable() in done or done[:1] == (Literal("."),) and tokens[0] != Literal("."):
+        # (a . that was a [.] can't be at the beginning)
+        return Pattern((Unmatchable(),))
+    groups = groupBy((a, b) => a `isinstance` Literal and b `isinstance` Literal, done)
+    return Pattern(tuple(map(_joined_literals, groups)))
+
+
+def _joined_literals(tokens: Token[]) -> Token =
+    tokens[0] if len(tokens) == 1 else Literal("".join(token.text for token in tokens if token `isinstance` Literal))
+
+
+case def _optimized:
+    type(todo: T.Any[], done: Token[]) -> Token[]
+    case([], done) = done
+    case([CharRange(included, ranges), *rest], done):
+        at_start = bool(done) and done[-1] == PathSeparator()
+        return _optimized(rest, (*done, _optimized_range(included, ranges, at_start)))
+    case(
+        [OpenRange(None, None), *rest], done if rest and (rest[0] == _any_digit or rest[0] == OpenRange(None, None))
+    ) =
+        # any number and then a digit is a digit and then any number
+        _optimized([OpenRange(None, None), *rest[1:]], (*done, _any_digit))
+    case([AnyNonPathSeparator(), AnyNonPathSeparator(), *rest], done) =
+        _optimized([AnyNonPathSeparator(), *rest], done)
+    case([AnyDirectory(), AnyDirectory(), *rest], done) = _optimized([AnyDirectory(), *rest], done)
+    case([token, *rest], done) = _optimized(rest, (*done, token))
+
+
+def _optimized_range(included: bool, ranges: CharOrRange[], at_start: bool) -> Token:
+    bounds = sorted((low, high) for low, high in ((r, r) if r `isinstance` str else r for r in ranges) if low <= high)
+    simple: T.List[CharOrRange] = [
+        r for low, high in _joined(bounds[1:], bounds[:1])
+        for r in ([low] if low == high else [low, high] if ord(high) == ord(low) + 1 else [(low, high)])
+    ]
+    match [r for r in simple if not included or not isPathSeparator(r[0]) and not (at_start and r == ".")]:
+        case []:
+            return Unmatchable() if included else NonPathSeparator()
+        case [c] if included and c `isinstance` str:
+            return Literal(c)
+        case [("\0", "\U0010FFFF")] if included:
+            return NonPathSeparator()
+        case matching:
+            return CharRange(included, tuple(matching))
+
+
+case def _joined:
+    """Ranges, in order, with those that overlap or touch made into one."""
+    type(todo: (str; str)[], done: (str; str)[]) -> (str; str)[]
+    case([(low, high), *rest], [*before, (start, end)] if ord(low) <= ord(end) + 1) =
+        _joined(rest, [*before, (start, max(high, end))])
+    case([bounds, *rest], done) = _joined(rest, [*done, bounds])
+    case(_, done) = done
+
+
+# Matching:
+
+
+data MatchOptions(
+    matchDotsImplicitly: bool = False,
+    ignoreCase: bool = False,
+    ignoreDotSlash: bool = True,
+):
+    """
+    data MatchOptions = MatchOptions
+        { matchDotsImplicitly :: Bool  -- *, ?, and **/ match a . at the beginning of a name
+        , ignoreCase          :: Bool
+        , ignoreDotSlash      :: Bool  -- a ./ at the beginning doesn't matter
+        }
+    """
+
+
+#: matchPosix :: MatchOptions
+matchPosix = MatchOptions()
+
+#: matchDefault :: MatchOptions
+matchDefault = matchPosix
+
+
+def \match(pattern: Pattern | str, path: str) -> bool =
+    """
+    match :: Pattern -> FilePath -> Bool
+    """
+    matchWith(matchDefault, pattern, path)
+
+
+def matchWith(opts: MatchOptions, pattern: Pattern | str, path: str) -> bool =
+    """
+    matchWith :: MatchOptions -> Pattern -> FilePath -> Bool
+    """
+    (
+        _matcher(opts, tuple(map(_token_lower, tokens)), path.lower()) if opts.ignoreCase
+        else _matcher(opts, tokens, path)
+    ) where:
+        tokens = tuple(_compiled(pattern).unPattern)
+
+
+case def _token_lower:
+    type(token: Token) -> Token
+    case(Literal(text)) = Literal(text.lower())
+    case(token) = token
+
+
+def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool:
+    # `rest(i, at)` is whether the tokens from i match the path from at. Remembering that
+    #  keeps the time that patterns with many wildcards take polynomial.
+    size = len(path)
+
+    def separators_from(at: int) -> int = next((i for i in range(at, size) if not isPathSeparator(path[i])), size)
+
+    @memoize(None)
+    def rest(i: int, at: int) -> bool:
+        if i == len(tokens):
+            return at == size
+        if at == size:
+            return tokens[i:] == (AnyNonPathSeparator(),)
+        match tokens[i]:
+            case Literal(text):
+                return path.startswith(text, at) and rest(i + 1, at + len(text))
+            case NonPathSeparator():
+                return not isPathSeparator(path[at]) and rest(i + 1, at + 1)
+            case PathSeparator():
+                return isPathSeparator(path[at]) and at_start(after_separators(i), separators_from(at))
+            case CharRange(included, ranges):
+                return (
+                    not isPathSeparator(path[at])
+                    and _in_ranges(opts.ignoreCase, ranges, path[at]) == included
+                    and rest(i + 1, at + 1)
+                )
+            case OpenRange(low, high):
+                return any(rest(i + 1, at + n) for n in _number_lengths(low, high, path[at:]))
+            case AnyNonPathSeparator():
+                end = next((k for k in range(at, size) if isPathSeparator(path[k])), size)
+                return any(rest(i + 1, k) for k in range(at, end + 1))
+            case AnyDirectory():
+                return any(
+                    rest(i + 1, k) for k in _name_starts(opts.matchDotsImplicitly, path, separators_from(at))
+                )
+            case Unmatchable():
+                return False
+
+    def after_separators(i: int) -> int =
+        next((k for k in range(i, len(tokens)) if tokens[k] != PathSeparator()), len(tokens))
+
+    def at_start(i: int, at: int) -> bool:
+        """rest, at the beginning of a name."""
+        after = tokens[i : i + 3]
+        dot_slash = path.startswith(".", at) and separators_from(at + 1) > at + 1
+        if after[:2] == (Literal("."), AnyDirectory()) and path.startswith("..", at):
+            return False
+        if after[:2] == (Literal("."), PathSeparator()) and opts.ignoreDotSlash:
+            return at_start(after_separators(i + 1), separators_from(at + 1) if dot_slash else at)
+        if dot_slash and after == (Literal("."), AnyNonPathSeparator(), PathSeparator()):
+            return rest(i + 3, at + 2)
+        if dot_slash and opts.ignoreDotSlash:
+            return at_start(i, separators_from(at + 1))
+        if path.startswith(".", at) and not opts.matchDotsImplicitly and not isLiteral(Pattern(after[:1])):
+            return False
+        return rest(i, at)
+
+    return at_start(0, 0)
+
+
+def _in_ranges(ignore_case: bool, ranges: CharOrRange[], c: str) -> bool =
+    any(
+        c == r or ignore_case and c.upper() == r if r `isinstance` str
+        else r[0] <= c <= r[1] or ignore_case and r[0] <= c.upper() <= r[1]
+        for r in ranges
+    )
+
+
+def _number_lengths(low: str?, high: str?, s: str) -> int$[]:
+    """How long the numbers in a range that s starts with are."""
+    digits = "".join(takewhile("0123456789".__contains__, s))
+    return (n for n in range(1, len(digits) + 1) if _in_bounds(low, high, digits[:n].lstrip("0") or "0"))
+
+
+def _in_bounds(low: str?, high: str?, number: str) -> bool =
+    """Compares numbers without converting them, since they can be of any length."""
+    (low is None or (len(low), low) <= (len(number), number)) and (
+        high is None or (len(number), number) <= (len(high), high)
+    )
+
+
+def _name_starts(dots: bool, path: str, start: int) -> int[]:
+    """Where the names in a path from start on begin, without going through directories that start with a dot."""
+    ends = [i for i in range(start, len(path)) if isPathSeparator(path[i])]
+    starts = [start, *(i + 1 for i in ends if i + 1 == len(path) or not isPathSeparator(path[i + 1]))]
+    hidden = [k for k, at in enumerate(starts) if path[at : at + 1] == "."]
+    return starts if dots or not hidden else starts[: hidden[0] + 1]
+
+
+# Files:
+
+
+data GlobOptions(matchOptions: MatchOptions = matchDefault, includeUnmatched: bool = False):
+    """
+    data GlobOptions = GlobOptions
+        { matchOptions     :: MatchOptions
+        , includeUnmatched :: Bool  -- also find the files that no pattern matches
+        }
+    """
+
+
+#: globDefault :: GlobOptions
+globDefault = GlobOptions()
+
+
+def glob(pattern: Pattern | str) -> IO[T.List[str]] =
+    """
+    glob :: String -> IO [FilePath]
+    -- the files and directories that match a pattern, from the current directory
+    """
+    globDir1(pattern, "")
+
+
+def globDir1(pattern: Pattern | str, path: str) -> IO[T.List[str]] =
+    """
+    globDir1 :: Pattern -> FilePath -> IO [FilePath]
+    -- in a directory, whose path is at the beginning of each of the results
+    """
+    globDir([pattern], path) |> \fmap$(found => found[0])
+
+
+def globDir(patterns: (Pattern | str)$[], path: str) -> IO[T.List[T.List[str]]] =
+    """
+    globDir :: [Pattern] -> FilePath -> IO [[FilePath]]
+    -- what matches each of some patterns
+    """
+    globDirWith(globDefault, patterns, path) |> \fmap$(.[0])
+
+
+def globDirWith(
+    opts: GlobOptions, patterns: (Pattern | str)$[], path: str,
+) -> IO[(T.List[T.List[str]]; Maybe[T.List[str]])] =
+    """
+    globDirWith :: GlobOptions -> [Pattern] -> FilePath -> IO ([[FilePath]], Maybe [FilePath])
+    -- with includeUnmatched, also what doesn't match any of them
+    """
+    IO(() => _glob_all(opts, list(map(_compiled, patterns)), path))
+
+
+type _Found = (T.List[str]; T.List[str])
+
+
+case def _glob_all:
+    type(
+        opts: GlobOptions, patterns: T.List[Pattern], path: str,
+    ) -> (T.List[T.List[str]]; Maybe[T.List[str]])
+    case(opts, [pattern], path if not opts.includeUnmatched):
+        # (without listing the directories that the pattern names)
+        prefix, rest = commonDirectory(pattern)
+        return ([_glob_one(opts, rest, _join(path, prefix))[0]], nothing)
+    case(opts, [], path if opts.includeUnmatched) = ([], Just(_contents(path or _getcwd())))
+    case(opts, patterns, path):
+        found = [_glob_one(opts, pattern, path) for pattern in patterns]
+        matched = {name for names, _ in found for name in names}
+        others = list(nub(name for _, names in found for name in names if name not in matched))
+        return ([names for names, _ in found], Just(others) if opts.includeUnmatched else nothing)
+
+
+def _glob_one(opts: GlobOptions, pattern: Pattern, path: str) -> _Found:
+    drive, rest = _split_drive(pattern)
+    start = takeDrive(_getcwd()) if drive == "" else drive if drive is not None else path or _getcwd()
+    return _glob_in(opts, _separate(rest), start)
+
+
+def _is_real_directory(path: str) -> bool = _isdir(path) and (isDrive(path) or not _islink(path.rstrip(_sep)))
+
+
+def _names_in(path: str) -> T.List[str]:
+    """What's in a directory, with . and .. first, or nothing if it can't be read."""
+    try:
+        return [_curdir, _pardir, *sorted(_listdir(path))]
+    except OSError:
+        return []
+
+
+def _contents(path: str) -> T.List[str]:
+    """A directory, and everything in it."""
+    paths = [_join(path, name) for name in _names_in(path)[2:]]
+    directories = list(filter(_is_real_directory, paths))
+    return [path, *(p for p in paths if p not in directories), *flatten(map(_contents, directories))]
+
+
+# A pattern is split at its separators into the name of a directory (Dir), a **/ with what's
+#  in front of it (AnyDir), or the name of a file (Any), with how many separators there are.
+
+
+union _Part:
+    data _Any(pattern: Pattern)
+    data _Dir(slashes: int, pattern: Pattern)
+    data _AnyDir(slashes: int, pattern: Pattern)
+
+
+def _separate(pattern: Pattern) -> _Part[] = _parts(pattern.unPattern, (), ())
+
+
+case def _parts:
+    type(todo: Token[], name: Token[], done: _Part[]) -> _Part[]
+    case([], name, done) = (*done, _Any(Pattern(name))) if name else done
+    case([(PathSeparator() or AnyDirectory()) as token, *rest], name, done):
+        after = _dropwhile_slash(rest)
+        make = _AnyDir if token `isinstance` AnyDirectory else _Dir
+        return _parts(after, (), (*done, make(1 + len(rest) - len(after), Pattern(name))))
+    case([token, *rest], name, done) = _parts(rest, (*name, token), done)
+
+
+def _unseparate(parts: _Part[]) -> Pattern = Pattern(tuple(flatten(map(_part_tokens, parts))))
+
+
+case def _part_tokens:
+    type(part: _Part) -> Token[]
+    case(_Any(pattern)) = pattern.unPattern
+    case(_Dir(slashes, pattern)) = [*pattern.unPattern, *[PathSeparator()] * slashes]
+    case(_AnyDir(slashes, pattern)) = [*pattern.unPattern, AnyDirectory(), *[PathSeparator()] * (slashes - 1)]
+
+
+def _literal_text(tokens: Token[]) -> str =
+    "".join(token.text if token `isinstance` Literal else _sep for token in tokens)
+
+
+def _split_drive(pattern: Pattern) -> (str?; Pattern):
+    """The drive that a pattern begins with, which is "" for the current one."""
+    literal, rest = span((. `isinstance` (Literal, PathSeparator)), pattern.unPattern)
+    drive, path = splitDrive(_literal_text(list(literal)))
+    return (
+        (drive, Pattern((*map(_plain, path), *rest)) |> _joined_pattern) if drive
+        else ("", pattern) if path and isPathSeparator(path[0])
+        else (None, pattern)
+    )
+
+
+def _joined_pattern(pattern: Pattern) -> Pattern = _optimize(pattern.unPattern)
+
+
+def commonDirectory(pattern: Pattern | str) -> (str; Pattern) =
+    """
+    commonDirectory :: Pattern -> (FilePath, Pattern)
+    -- the directory that everything that matches is in, and the rest of the pattern
+    """
+    (_join("", *(_literal_text(_part_tokens(part)) for part in literal)), _unseparate(rest)) where:
+        parts = _separate(_compiled(pattern))
+        literal = list(takewhile(part => part `isinstance` _Dir and isLiteral(part.pattern), parts))
+        rest = parts[len(literal) :]
+
+
+case def _glob_in:
+    """What matches in a directory, and what doesn't."""
+    type(opts: GlobOptions, parts: _Part[], path: str) -> _Found
+    case(_, [], path) = ([path + _sep], [])
+    case(opts, parts, path) =
+        _together(_glob_name(opts, parts, name, _join(path, name)) for name in _names_in(path))
+
+
+def _together(found: _Found$[]) -> _Found = (list(flatten(matched)), list(flatten(others))) where:
+    kept = list(found)
+    matched, others = map(.[0], kept), map(.[1], kept)
+
+
+case def _glob_name:
+    type(opts: GlobOptions, parts: _Part[], name: str, path: str) -> _Found
+    case(opts, [_Any(pattern)], name, path) =
+        ([path], []) if matchWith(opts.matchOptions, pattern, name) else _not_matched(opts, name, path)
+    case(opts, [_Dir(slashes, pattern), *rest], name, path) = (
+        _glob_in(opts, rest, path + _sep * (slashes if rest else slashes - 1))
+        if _is_real_directory(path) and matchWith(opts.matchOptions, pattern, name)
+        else _not_matched(opts, name, path)
+    )
+    case(opts, [_AnyDir(slashes, pattern), *rest], name, path if name not in (_curdir, _pardir)):
+        \matches = matchWith$(opts.matchOptions, _unseparate(rest))
+        starts = (
+            not pattern.unPattern and (opts.matchOptions.matchDotsImplicitly or not name.startswith("."))
+            or matchWith(opts.matchOptions, Pattern((*pattern.unPattern, AnyNonPathSeparator())), name)
+        )
+        return (
+            _not_matched(opts, name, path) if not starts
+            else _glob_under(opts, slashes, rest, \matches, name, path) if _is_real_directory(path)
+            else ([takeDirectory(path) + _sep * slashes + name], []) if \matches(name)
+            else _not_matched(opts, name, path)
+        )
+    case(opts, _, name, path) = _not_matched(opts, name, path)
+
+
+def _glob_under(
+    opts: GlobOptions, slashes: int, rest: _Part[], \matches: str -> bool, name: str, path: str,
+) -> _Found:
+    """What a **/ finds in a directory."""
+    contents = _contents(path)
+    if not rest:
+        return ([path + _sep * slashes], contents[1:])
+    before = len(path) - len(name)
+
+    def suffix_at(found: str) -> int? =
+        """Where what's after the **/ begins."""
+        next((
+            at for at in _name_starts(opts.matchOptions.matchDotsImplicitly, found, before) if \matches(found[at:])
+        ), None)
+
+    places = [(found, suffix_at(found)) for found in contents]
+    return (
+        [found[:at] + _sep * (slashes - 1) + found[at:] for found, at in places if at is not None],
+        [found for found, at in places if at is None],
+    )
+
+
+def _not_matched(opts: GlobOptions, name: str, path: str) -> _Found = (
+    [],
+    [] if not opts.includeUnmatched or name in (_curdir, _pardir)
+    else _contents(path) if _is_real_directory(path)
+    else [path],
+)
+
+
+__all__ = [
+    "Token",
+    "Pattern",
+    "CompOptions",
+    "compDefault",
+    "compPosix",
+    "tryCompileWith",
+    "compileWith",
+    "compile",
+    "decompile",
+    "isLiteral",
+    "simplify",
+    "MatchOptions",
+    "matchPosix",
+    "matchDefault",
+    "match",
+    "matchWith",
+    "GlobOptions",
+    "globDefault",
+    "glob",
+    "globDir1",
+    "globDir",
+    "globDirWith",
+    "commonDirectory",
+    "CharOrRange",
+    "Literal",
+    "PathSeparator",
+    "NonPathSeparator",
+    "CharRange",
+    "OpenRange",
+    "AnyNonPathSeparator",
+    "AnyDirectory",
+    "Unmatchable",
+]

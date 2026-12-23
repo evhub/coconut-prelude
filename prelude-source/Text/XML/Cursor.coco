@@ -1,0 +1,410 @@
+"""
+Text.XML.Cursor (from the xml-conduit package): finding things in a document, like XPath.
+
+A Cursor is a node and where it is in the document, and an Axis is a function from a
+Cursor to a list of Cursors: the ones that pass a check, or that are at some place
+relative to it. Axes go together with (>=>), from first to last:
+
+    page = fromDocument(parseText_(ParseSettings(), text))
+    page |> descendant >=> element("li") >=> child >=> element("a") >=> attribute("href")
+    # the addresses of all the links that are right in an item of a list
+
+Haskell's operators do the same with fewer names, but Coconut gives all of them the same
+precedence, from left to right, so what's after $// and the like needs parentheses:
+
+    page $// (element("li") &/ element("a") >=> attribute("href"))
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.operators import operator >=>  # NOQA (re-exported)
+from prelude.base.types import Just, Left, Maybe, Nothing, nothing
+from prelude.Control.Monad.Catch import throwM
+from prelude.Data.XML.Types import Name
+from prelude.Text.XML import Attributes, Document, Element, Node, NodeContent, NodeElement
+
+operator &|
+operator &/
+operator &//
+operator &.//
+operator $|
+operator $/
+operator $//
+operator $.//
+
+
+class Cursor:
+    """
+    type Cursor = Generic.Cursor Node
+    -- its node is a field; see also parent and child
+    """
+
+    def __init__(self, node: Node, siblings: T.List[Cursor], index: int, parent: Maybe[Cursor]) -> None:
+        self.node = node  # NOQA (its fields)
+        self._siblings = siblings  # NOQA
+        self._index = index  # NOQA
+        self._parent = parent  # NOQA
+        self._children: T.List[Cursor]? = None  # NOQA (made when they're asked for)
+
+    def _child(self) -> T.List[Cursor]:
+        if self._children is None:
+            children: T.List[Cursor] = []
+            children.extend(
+                Cursor(node, children, i, Just(self)) for i, node in enumerate(_nodes_in(self.node))
+            )  # NOQA (each has to know the others)
+            self._children = children  # NOQA (made when they're asked for)
+            return children
+        return self._children
+
+    def __repr__(self) -> str = f"Cursor @ {self.node!r}"
+
+
+#: type Axis = Cursor -> [Cursor]
+type Axis = Cursor -> T.List[Cursor]
+
+
+def _nodes_in(node: Node) -> Node[] = node.element.elementNodes if node `isinstance` NodeElement else []
+
+
+def fromNode(node: Node) -> Cursor =
+    """
+    fromNode :: Node -> Cursor
+    """
+    Cursor(node, [], 0, nothing)
+
+
+def fromDocument(document: Document) -> Cursor =
+    """
+    fromDocument :: Document -> Cursor
+    -- at the root element
+    """
+    fromNode(NodeElement(document.documentRoot))
+
+
+def cut(cursor: Cursor) -> Cursor =
+    """
+    cut :: Cursor -> Cursor
+    -- forgets what's around it
+    """
+    fromNode(cursor.node)
+
+
+# Places:
+
+
+def parent(cursor: Cursor) -> T.List[Cursor] =
+    """
+    parent :: Axis
+    """
+    [cursor._parent.x] if cursor._parent `isinstance` Just else []
+
+
+def child(cursor: Cursor) -> T.List[Cursor] =
+    """
+    child :: Axis
+    """
+    cursor._child()
+
+
+def node(cursor: Cursor) -> Node =
+    """
+    node :: Cursor -> Node
+    """
+    cursor.node
+
+
+def precedingSibling(cursor: Cursor) -> T.List[Cursor] =
+    """
+    precedingSibling :: Axis
+    """
+    cursor._siblings[: cursor._index]
+
+
+def followingSibling(cursor: Cursor) -> T.List[Cursor] =
+    """
+    followingSibling :: Axis
+    """
+    cursor._siblings[cursor._index + 1 :]
+
+
+def ancestor(cursor: Cursor) -> T.List[Cursor] =
+    """
+    ancestor :: Axis
+    -- the closest first
+    """
+    list(unfold(at => (at._parent.x, at._parent.x) if at._parent `isinstance` Just else None, cursor))
+
+
+def descendant(cursor: Cursor) -> T.List[Cursor] =
+    """
+    descendant :: Axis
+    -- in the document's order
+    """
+    _all_in(child(cursor))
+
+
+def _all_in(cursors: T.List[Cursor]) -> T.List[Cursor] =
+    """Some cursors, and everything in them, in the document's order."""
+    list(unfold(step, _push(cursors, ()))) where:
+        def step(waiting: T.Any) -> (Cursor; T.Any)? =
+            (waiting[0], _push(child(waiting[0]), waiting[1])) if waiting else None
+
+
+def _push(cursors: T.List[Cursor], rest: T.Any) -> T.Any = reduce((linked, x) => (x, linked), reversed(cursors), rest)
+
+
+def preceding(cursor: Cursor) -> T.List[Cursor] =
+    """
+    preceding :: Axis
+    -- everything that ends before this, the last first
+    """
+    [found for at in orSelf(ancestor)(cursor) for found in reversed(_all_in(precedingSibling(at)))]
+
+
+def following(cursor: Cursor) -> T.List[Cursor] =
+    """
+    following :: Axis
+    -- everything that begins after this ends
+    """
+    [found for at in orSelf(ancestor)(cursor) for found in _all_in(followingSibling(at))]
+
+
+def orSelf(axis: Axis) -> Axis =
+    """
+    orSelf :: Axis -> Axis
+    -- this one, and then the axis's
+    """
+    cursor => [cursor, *axis(cursor)]
+
+
+# Checks:
+
+
+case def boolean:
+    """
+    bool :: Boolean a => a -> Bool
+    -- a Maybe is true if it's a Just, an Either if it's a Right, and a list
+    --  if it isn't empty
+    """
+    type(x: T.Any) -> bool
+    case(Nothing()) = False
+    case(Left(_)) = False
+    case(x if x `isinstance` (Just, bool)) = bool(x) if x `isinstance` bool else True
+    case(x) = bool(x)
+
+
+def check(func: Cursor -> T.Any) -> Axis =
+    """
+    check :: Boolean b => (Cursor -> b) -> Axis
+    """
+    cursor => [cursor] if boolean(func(cursor)) else []
+
+
+def checkNode(func: Node -> T.Any) -> Axis =
+    """
+    checkNode :: Boolean b => (Node -> b) -> Axis
+    """
+    check(node ..> func)
+
+
+def checkElement(func: Element -> T.Any) -> Axis =
+    """
+    checkElement :: Boolean b => (Element -> b) -> Axis
+    """
+    checkNode(node => node `isinstance` NodeElement and boolean(func(node.element)))
+
+
+def checkName(func: Name -> T.Any) -> Axis =
+    """
+    checkName :: Boolean b => (Name -> b) -> Axis
+    """
+    checkElement(.elementName ..> func)
+
+
+#: anyElement :: Axis
+anyElement: Axis = checkElement(const(True))
+
+
+def element(name: Name | str) -> Axis =
+    """
+    element :: Name -> Axis
+    """
+    checkName(.==name)
+
+
+def laxElement(name: str) -> Axis =
+    """
+    laxElement :: Text -> Axis
+    -- whatever its namespace is, and without regard to case
+    """
+    checkName(found => found.nameLocalName.casefold() == name.casefold())
+
+
+def content(cursor: Cursor) -> T.List[str] =
+    """
+    content :: Cursor -> [Text]
+    -- the text, if that's what's here (it's usually in a child)
+    """
+    [cursor.node.content] if cursor.node `isinstance` NodeContent else []
+
+
+def _attributes(cursor: Cursor) -> Attributes =
+    cursor.node.element.elementAttributes if cursor.node `isinstance` NodeElement else Attributes()
+
+
+def attribute(name: Name | str) -> Cursor -> T.List[str] =
+    """
+    attribute :: Name -> Cursor -> [Text]
+    """
+    cursor => [value for value in [_attributes(cursor).get(name)] if value is not None]
+
+
+def laxAttribute(name: str) -> Cursor -> T.List[str] =
+    """
+    laxAttribute :: Text -> Cursor -> [Text]
+    """
+    cursor => [
+        value for key, value in _attributes(cursor).items() if key.nameLocalName.casefold() == name.casefold()
+    ]
+
+
+def hasAttribute(name: Name | str) -> Axis =
+    """
+    hasAttribute :: Name -> Axis
+    """
+    check(attribute(name))
+
+
+def attributeIs(name: Name | str, value: str) -> Axis =
+    """
+    attributeIs :: Name -> Text -> Axis
+    """
+    check(cursor => attribute(name)(cursor) == [value])
+
+
+# Using what was found:
+
+
+def force(err: Exception, xs: T.Any[]) -> T.Any =
+    """
+    force :: (Exception e, MonadThrow f) => e -> [a] -> f a
+    -- the first one, or else throws err
+    """
+    pure(xs[0]) if xs else throwM(err)
+
+
+def forceM(err: Exception, ms: T.Any[]) -> T.Any =
+    """
+    forceM :: (Exception e, MonadThrow f) => e -> [f a] -> f a
+    """
+    ms[0] if ms else throwM(err)
+
+
+def (axis: Cursor -> T.Any$[]) &| (func: T.Any -> T.Any) -> (Cursor -> T.List[T.Any]) =
+    """
+    (&|) :: (Cursor -> [a]) -> (a -> b) -> Cursor -> [b]
+    -- does something to everything that's found
+    """
+    cursor => list(map(func, axis(cursor)))
+
+
+def (axis: Axis) &/ (func: Cursor -> T.Any$[]) -> (Cursor -> T.List[T.Any]) =
+    """
+    (&/) :: Axis -> (Cursor -> [a]) -> Cursor -> [a]
+    -- goes on with the children of what's found
+    """
+    _through(axis, child, func)
+
+
+def (axis: Axis) &// (func: Cursor -> T.Any$[]) -> (Cursor -> T.List[T.Any]) =
+    """
+    (&//) :: Axis -> (Cursor -> [a]) -> Cursor -> [a]
+    -- goes on with everything in what's found
+    """
+    _through(axis, descendant, func)
+
+
+def (axis: Axis) &.// (func: Cursor -> T.Any$[]) -> (Cursor -> T.List[T.Any]) =
+    """
+    (&.//) :: Axis -> (Cursor -> [a]) -> Cursor -> [a]
+    -- goes on with what's found and everything in it
+    """
+    _through(axis, orSelf(descendant), func)
+
+
+def _through(axis: Axis, places: Axis, func: Cursor -> T.Any$[]) -> (Cursor -> T.List[T.Any]) =
+    cursor => [x for found in axis(cursor) for place in places(found) for x in func(place)]
+
+
+def (cursor: Cursor) $| (func: Cursor -> T.Any) -> T.Any =
+    """
+    ($|) :: Cursor -> (Cursor -> a) -> a
+    """
+    func(cursor)
+
+
+def (cursor: Cursor) $/ (func: Cursor -> T.Any$[]) -> T.List[T.Any] =
+    """
+    ($/) :: Cursor -> (Cursor -> [a]) -> [a]
+    -- of the children
+    """
+    [x for place in child(cursor) for x in func(place)]
+
+
+def (cursor: Cursor) $// (func: Cursor -> T.Any$[]) -> T.List[T.Any] =
+    """
+    ($//) :: Cursor -> (Cursor -> [a]) -> [a]
+    -- of everything in it
+    """
+    [x for place in descendant(cursor) for x in func(place)]
+
+
+def (cursor: Cursor) $.// (func: Cursor -> T.Any$[]) -> T.List[T.Any] =
+    """
+    ($.//) :: Cursor -> (Cursor -> [a]) -> [a]
+    -- of it, and everything in it
+    """
+    [x for place in orSelf(descendant)(cursor) for x in func(place)]
+
+
+__all__ = [
+    "Cursor",
+    "fromNode",
+    "fromDocument",
+    "cut",
+    "parent",
+    "child",
+    "node",
+    "precedingSibling",
+    "followingSibling",
+    "ancestor",
+    "descendant",
+    "preceding",
+    "following",
+    "orSelf",
+    "boolean",
+    "check",
+    "checkNode",
+    "checkElement",
+    "checkName",
+    "anyElement",
+    "element",
+    "laxElement",
+    "content",
+    "attribute",
+    "laxAttribute",
+    "hasAttribute",
+    "attributeIs",
+    "force",
+    "forceM",
+    (&|).__name__,
+    (&/).__name__,
+    (&//).__name__,
+    (&.//).__name__,
+    ($|).__name__,
+    ($/).__name__,
+    ($//).__name__,
+    ($.//).__name__,
+    "Axis",
+]

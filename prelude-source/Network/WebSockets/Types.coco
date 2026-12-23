@@ -1,0 +1,183 @@
+"""
+Network.WebSockets.Types: what's sent over a WebSocket, and what can go wrong.
+
+In Haskell, a Message's constructors have the same names as the types that are in them.
+Here, they're Control and Data.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import deriving
+
+
+union ControlMessage:
+    """
+    data ControlMessage = Close Word16 ByteString | Ping ByteString | Pong ByteString
+    """
+    data Close(code: int, reason: bytes)
+    data Ping(payload: bytes)
+    data Pong(payload: bytes)
+
+
+union DataMessage:
+    """
+    data DataMessage = Text ByteString (Maybe Text) | Binary ByteString
+    -- a Text has its str as well if it's been decoded already
+    """
+    data Text(payload: bytes, decoded: Maybe[str] = nothing)
+    data Binary(payload: bytes)
+
+
+union Message:
+    """
+    data Message = ControlMessage ControlMessage | DataMessage Bool Bool Bool DataMessage
+    -- the bools are bits that are reserved for extensions of the protocol
+    """
+    data Control(message: ControlMessage)
+    data Data(message: DataMessage, rsv1: bool = False, rsv2: bool = False, rsv3: bool = False)
+
+
+union ConnectionType:
+    """
+    data ConnectionType = ServerConnection | ClientConnection
+    -- which side of the connection this program is
+    """
+    data ServerConnection()
+    data ClientConnection()
+
+
+deriving("Ord", "Enum", "Bounded", "Read")(ServerConnection, ClientConnection)
+
+
+class ConnectionException(Exception):
+    """
+    data ConnectionException = CloseRequest Word16 ByteString | ConnectionClosed | ParseException String | UnicodeException String
+    -- catch this for any of them
+    """
+
+
+class CloseRequest(ConnectionException):
+    """
+    CloseRequest :: Word16 -> ByteString -> ConnectionException
+    -- the other side has asked to close the connection, for the reason with
+    --  this code (1000 when nothing's wrong)
+    """
+
+    def __init__(self, code: int, reason: bytes) -> None:
+        super().__init__(code, reason)
+        self.code = code  # NOQA (an exception's fields)
+        self.reason = reason  # NOQA (an exception's fields)
+
+    def __eq__(self, other: object) -> bool = other `isinstance` CloseRequest and self.args == other.args
+
+    def __hash__(self) -> int = hash((CloseRequest, self.args))
+
+
+class ConnectionClosed(ConnectionException):
+    """
+    ConnectionClosed :: ConnectionException
+    -- the connection ended without asking to
+    """
+
+
+class ParseException(ConnectionException):
+    """
+    ParseException :: String -> ConnectionException
+    -- what the other side sent isn't what the protocol says, or is too large
+    """
+
+
+class UnicodeException(ConnectionException):
+    """
+    UnicodeException :: String -> ConnectionException
+    -- text that isn't UTF-8
+    """
+
+
+def decodeUtf8Strict(bs: bytes) -> str:
+    """
+    decodeUtf8Strict :: ByteString -> Either ConnectionException Text
+    -- raises a UnicodeException, instead of returning one
+    """
+    try:
+        return bs.decode()
+    except UnicodeDecodeError as err:
+        raise UnicodeException(str(err)) from None
+
+
+def decodeUtf8Lenient(bs: bytes) -> str =
+    """
+    decodeUtf8Lenient :: ByteString -> Text
+    -- with a U+FFFD for whatever isn't UTF-8
+    """
+    bs.decode(errors="replace")
+
+
+# WebSocketsData:
+
+
+case def toLazyByteString:
+    """
+    toLazyByteString :: WebSocketsData a => a -> ByteString
+    -- how a str, bytes, or a type of your own with a method named
+    --  __toLazyByteString__ is sent
+    """
+    type(x: T.Any) -> bytes
+    case(x `isinstance` str) = x.encode()
+    case(x `isinstance` (bytes, bytearray, memoryview)) = bytes(x)
+    case(x if x `defines` "__toLazyByteString__") = method(x, "__toLazyByteString__")()
+    case(x) = noInstance("WebSocketsData", x)
+
+
+case def fromLazyByteString[A]:
+    """
+    fromLazyByteString :: WebSocketsData a => ByteString -> a
+    -- given the type to make: str, bytes, or one with a static or a class
+    --  method named __fromLazyByteString__
+    """
+    type(tp: type[A], bs: bytes) -> A
+    case(tp, bs if tp is str) = decodeUtf8Strict(bs)
+    case(tp, bs if tp is bytes) = bs
+    case(tp, bs if tp `hasattr` "__fromLazyByteString__") = tp.__fromLazyByteString__(bs)
+    case(tp, _):
+        raise TypeError(f"no WebSocketsData instance for {tp!r}")
+
+
+case def fromDataMessage[A]:
+    """
+    fromDataMessage :: WebSocketsData a => DataMessage -> a
+    -- given the type to make. What was sent as text can be received as
+    --  bytes, and the other way around.
+    """
+    type(tp: type[A], message: DataMessage) -> A
+    case(tp, Text(_, Just(decoded)) if tp is str) = decoded
+    case(tp, message) = fromLazyByteString(tp, message.payload)
+
+
+__all__ = [
+    "ControlMessage",
+    "DataMessage",
+    "Message",
+    "ConnectionType",
+    "ConnectionException",
+    "CloseRequest",
+    "ConnectionClosed",
+    "ParseException",
+    "UnicodeException",
+    "decodeUtf8Strict",
+    "decodeUtf8Lenient",
+    "toLazyByteString",
+    "fromLazyByteString",
+    "fromDataMessage",
+    "Close",
+    "Ping",
+    "Pong",
+    "Text",
+    "Binary",
+    "Control",
+    "Data",
+    "ServerConnection",
+    "ClientConnection",
+]

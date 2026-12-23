@@ -8,8 +8,9 @@ import functools as _functools
 import inspect as _inspect
 import re as _re
 
-from prelude.base.classes import Monadic, Polymorphic, pure, bind
+from prelude.base.classes import Monadic, Polymorphic, asTypeOf, bind, pure
 from prelude.base.instances import defines
+from prelude.base.types import Just, Right
 
 
 def _advance(gen: T.Any, value: T.Any) -> (bool; T.Any):
@@ -49,9 +50,14 @@ data _Block(start: () -> T.Any, finish: T.Any -> T.Any):
     """
 
     def replay(self, history: T.Tuple[T.Any, ...]) -> (T.Any; (bool; T.Any)):
-        """Start the block afresh and send it the results in history."""
+        """
+        Start the block afresh and send it the results in history, which is
+        a linked list, (last, (the one before, ...)), so that a long block
+        doesn't copy it for every await.
+        """
         gen = self.start()
-        return (gen, reduce((_, x) => _advance(gen, x), history, _advance(gen, None)))
+        results = [*unfold(rest => rest or None, history)]
+        return (gen, reduce((_, x) => _advance(gen, x), reversed(results), _advance(gen, None)))
 
     def run(self) -> T.Any =
         """The block as a single action."""
@@ -70,27 +76,37 @@ def _check_ending(last: T.Any, val: T.Any) -> None:
         )
 
 
-def _continue(
-    block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, step: (bool; T.Any), last: T.Any = None
-) -> T.Any:
-    running, val = step
+# the actions whose result is already there:
+_HOLDING = (Just, Right)
+
+
+def _continue(block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, step: (bool; T.Any), last: T.Any = None) -> T.Any:
+    running, found = step
     if not running:
-        result = block.finish(val)
+        result = block.finish(found)
         _check_ending(last, result)
-        return result
-    # the first time the continuation is called, we can just resume gen;
-    #  if it's called again (as in the list monad), we replay a fresh copy
+        return result `asTypeOf` last if last `isinstance` _HOLDING else result
+    val = found `asTypeOf` last if last `isinstance` _HOLDING else found
+    if val `isinstance` _HOLDING:
+        # binding these is only passing on what's inside, which a loop (this
+        #  is a tail call) does in less time than bind, and without its stack
+        return _continue(block, (val[0], history), gen, _advance(gen, val[0]), val)
     resumed = [False]
+    # (a lambda, since making a function with annotations for every await would be slow)
+    return val `bind` (x => _resume(block, (x, history), gen, resumed, val))
 
-    def cont(x: T.Any) -> T.Any:
-        new_history = history + (x,)
-        if not resumed[0]:
-            resumed[0] = True  # NOQA (tracking whether gen has been resumed yet)
-            return _continue(block, new_history, gen, _advance(gen, x), val)
-        fresh_gen, fresh_step = block.replay(new_history)
-        return _continue(block, new_history, fresh_gen, fresh_step, val)
 
-    return val `bind` cont
+def _resume(block: _Block, history: T.Tuple[T.Any, ...], gen: T.Any, resumed: T.List[bool], last: T.Any) -> T.Any:
+    """
+    What a block does after the action last, with its result at the front of
+    history. The first time, gen can just go on; if a monad uses its
+    continuation again (as the list monad does), a fresh copy is replayed.
+    """
+    if not resumed[0]:
+        resumed[0] = True  # NOQA (tracking whether gen has been resumed yet)
+        return _continue(block, history, gen, _advance(gen, history[0]), last)
+    fresh_gen, fresh_step = block.replay(history)
+    return _continue(block, history, fresh_gen, fresh_step, last)
 
 
 case def _do_binds:

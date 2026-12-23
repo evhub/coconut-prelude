@@ -1,0 +1,60 @@
+"""
+System.FilePath.Glob.Primitive (from the Glob package): patterns made from
+their parts, which (<>) puts together, instead of from a str.
+
+    literal("log.") <> numberRange(Just(1), Just(9))    # compile("log.<1-9>")
+"""
+
+from prelude.base.types import Maybe, maybe
+from prelude.System.FilePath import isPathSeparator
+from prelude.System.FilePath.Glob import (
+    AnyDirectory, AnyNonPathSeparator, CharOrRange, CharRange, Literal, NonPathSeparator, OpenRange,
+    PathSeparator, Pattern, _optimize,
+)
+
+
+def literal(path: str) -> Pattern =
+    """
+    literal :: String -> Pattern
+    -- only this path
+    """
+    _optimize([PathSeparator() if isPathSeparator(c) else Literal(c) for c in path])
+
+
+#: singleWildcard :: Pattern
+#: -- ?
+singleWildcard = Pattern((NonPathSeparator(),))
+
+#: wildcard :: Pattern
+#: -- *
+wildcard = Pattern((AnyNonPathSeparator(),))
+
+#: recursiveWildcard :: Pattern
+#: -- **/
+recursiveWildcard = Pattern((AnyDirectory(),))
+
+
+def charRange(included: bool, ranges: CharOrRange[]) -> Pattern =
+    """
+    charRange :: Bool -> [Either Char (Char, Char)] -> Pattern
+    -- [], or [^] if the first argument is False, of characters and pairs of characters
+    """
+    _optimize([CharRange(included, tuple(ranges))])
+
+
+def numberRange(low: Maybe[int], high: Maybe[int]) -> Pattern =
+    """
+    numberRange :: Maybe Integer -> Maybe Integer -> Pattern
+    -- <low-high>
+    """
+    Pattern((OpenRange(maybe(None, str, low), maybe(None, str, high)),))
+
+
+__all__ = [
+    "literal",
+    "singleWildcard",
+    "wildcard",
+    "recursiveWildcard",
+    "charRange",
+    "numberRange",
+]

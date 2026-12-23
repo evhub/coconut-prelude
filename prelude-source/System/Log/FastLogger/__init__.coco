@@ -1,0 +1,251 @@
+"""
+System.Log.FastLogger (the fast-logger package): writing log messages to a
+file, or to stdout or stderr, a buffer at a time.
+
+    @do
+    async def main() -> IO[Unit]:
+        getTime = await newTimeCache(simpleTimeFormat)
+        spec = FileLogSpec("app.log", log_file_size=10 * 1024 * 1024, log_backup_number=5)
+        return withTimedFastLogger(getTime, LogFile(spec, defaultBufSize), push => (
+            push(time => toLogStr(time) <> " started\n")
+        ))
+
+A FastLogger is a function from a message to an IO action. Leaving
+withFastLogger (or running the action that newFastLogger returns with the
+logger) writes what's still in the buffer.
+
+With monad-logger's LoggingT, runLoggingT(m, (loc, source, level, msg) =>
+push(defaultLogStr(loc, source, level, msg))) sends its messages to one.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.classes import bind, \fmap, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
+from prelude.Control.Concurrent.MVar import MVar, newMVar, putMVar, tryTakeMVar
+from prelude.Control.Exception import bracket
+from prelude.Control.Monad import when
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, writeIORef
+from prelude.System.Log.FastLogger.Date import (
+    FormattedTime, TimeFormat, newTimeCache, simpleTimeFormat, simpleTimeFormat_,
+)  # NOQA (re-exported)
+from prelude.System.Log.FastLogger.File import (
+    FileLogSpec, TimedFileLogSpec, check, prefixTime, rotate,
+)  # NOQA (re-exported)
+from prelude.System.Log.FastLogger.LoggerSet import (
+    BufSize, LoggerSet, defaultBufSize, flushLogStr, newFDLoggerSet, newFileLoggerSet, newFileLoggerSetN, newLoggerSet,
+    newStderrLoggerSet, newStderrLoggerSetN, newStdoutLoggerSet, newStdoutLoggerSetN, pushLogStr, pushLogStrLn,
+    renewLoggerSet, replaceLoggerSet, rmLoggerSet,
+)  # NOQA (re-exported)
+from prelude.System.Log.FastLogger.LogStr import LogStr, fromLogStr, logStrLength, toLogStr  # NOQA (re-exported)
+
+
+#: type FastLogger = LogStr -> IO ()
+#: -- it takes anything that toLogStr does
+type FastLogger = T.Any -> IO[Unit]
+#: type TimedFastLogger = (FormattedTime -> LogStr) -> IO ()
+type TimedFastLogger = (FormattedTime -> T.Any) -> IO[Unit]
+
+
+union LogType:
+    """
+    type LogType = LogType' LogStr
+    data LogType' a where
+        LogNone            :: LogType
+        LogStdout          :: BufSize -> LogType
+        LogStderr          :: BufSize -> LogType
+        LogFileNoRotate    :: FilePath -> BufSize -> LogType
+        LogFile            :: FileLogSpec -> BufSize -> LogType  -- a new file once it's too large
+        LogFileTimedRotate :: TimedFileLogSpec -> BufSize -> LogType  -- a file for each time
+        LogCallback        :: (v -> IO ()) -> IO () -> LogType' v  -- an action for a message, and one after it
+    """
+    data LogNone()
+    data LogStdout(size: BufSize)
+    data LogStderr(size: BufSize)
+    data LogFileNoRotate(path: str, size: BufSize)
+    data LogFile(spec: FileLogSpec, size: BufSize)
+    data LogFileTimedRotate(spec: TimedFileLogSpec, size: BufSize)
+    data LogCallback(callback: T.Any -> IO[Unit], flush: IO[Unit])
+
+
+type _Made = (FastLogger; IO[Unit])
+
+
+case def newFastLogger:
+    """
+    newFastLogger :: LogType' v -> IO (v -> IO (), IO ())
+    -- a logger, and an action that writes what's in its buffer and closes it
+    """
+    type(kind: LogType) -> IO[_Made]
+    case(LogNone()) = IO.__pure__((_ => IO.__pure__(()), IO.__pure__(())))
+    case(LogStdout(size)) = \fmap(_logger, newStdoutLoggerSet(size))
+    case(LogStderr(size)) = \fmap(_logger, newStderrLoggerSet(size))
+    case(LogFileNoRotate(path, size)) = \fmap(_logger, newFileLoggerSet(size, path))
+    case(LogCallback(callback, flush)) = IO.__pure__((msg => callback(msg) `seqM` flush, IO.__pure__(())))
+    case(LogFile(spec, size)) = _rotating(spec, size)
+    case(LogFileTimedRotate(spec, size)) = _timed_rotating(spec, size)
+
+
+def newFastLogger1(kind: LogType) -> IO[_Made] =
+    """
+    newFastLogger1 :: LogType' v -> IO (v -> IO (), IO ())
+    -- with one buffer, which here they all have
+    """
+    newFastLogger(kind)
+
+
+def _logger(logs: LoggerSet) -> _Made = (pushLogStr$(logs), rmLoggerSet(logs))
+
+
+def withFastLogger[A](kind: LogType, use: FastLogger -> IO[A]) -> IO[A] =
+    """
+    withFastLogger :: LogType -> (FastLogger -> IO a) -> IO a
+    """
+    bracket(newFastLogger(kind), .[1], made => use(made[0]))
+
+
+def newTimedFastLogger(getTime: IO[FormattedTime], kind: LogType) -> IO[(TimedFastLogger; IO[Unit])] =
+    """
+    newTimedFastLogger :: IO FormattedTime -> LogType -> IO (TimedFastLogger, IO ())
+    -- each message is made from the time
+    """
+    \fmap(_timed$(getTime), newFastLogger(kind))
+
+
+def _timed(getTime: IO[FormattedTime], made: _Made) -> (TimedFastLogger; IO[Unit]) =
+    (msg => getTime `bind` (time => \log(msg(time))), close) where:
+        \log, close = made
+
+
+def withTimedFastLogger[A](getTime: IO[FormattedTime], kind: LogType, use: TimedFastLogger -> IO[A]) -> IO[A] =
+    """
+    withTimedFastLogger :: IO FormattedTime -> LogType -> (TimedFastLogger -> IO a) -> IO a
+    """
+    bracket(newTimedFastLogger(getTime, kind), .[1], made => use(made[0]))
+
+
+# Files that are replaced:
+
+
+@do
+async def _rotating(spec: FileLogSpec, size: BufSize) -> IO[_Made]:
+    logs = await newFileLoggerSet(size, spec.log_file)
+    # (the size of the file is only looked at after about as many messages as could make it too large)
+    left = await newIORef(0)
+    lock = await newMVar(())
+
+    @do
+    async def push(msg: T.Any) -> IO[Unit]:
+        n = await atomicModifyIORef(left, n => (n - 1, n - 1))
+        await pushLogStr(logs, msg)
+        return _unless_busy(lock, _rotate_if_large(logs, spec, left)) if n <= 0 else pure(())
+
+    return pure((push, rmLoggerSet(logs)))
+
+
+def _unless_busy(lock: MVar[Unit], action: IO[Unit]) -> IO[Unit] =
+    """Runs an action, unless another thread is doing that already."""
+    bracket(tryTakeMVar(lock), maybe$(IO.__pure__(()), putMVar$(lock)), maybe$(IO.__pure__(()), _ => action))
+
+
+def _size_of(path: str) -> Maybe[int]:
+    try:
+        return Just(_os.path.getsize(path))
+    except OSError:
+        return Nothing()
+
+
+@do
+async def _rotate_if_large(logs: LoggerSet, spec: FileLogSpec, left: IORef[int]) -> IO[Unit]:
+    limit = spec.log_file_size
+    size = await IO(() => _size_of(spec.log_file))
+    is_large = size `isinstance` Just and size.x > limit
+    await when(is_large, rotate(spec) `seqM` renewLoggerSet(logs))
+    return writeIORef(left, (
+        1000000 if size `isinstance` Nothing else limit // 200 if is_large else (limit - size.x) // 200
+    ))
+
+
+@do
+async def _timed_rotating(spec: TimedFileLogSpec, size: BufSize) -> IO[_Made]:
+    getTime = await newTimeCache(spec.timed_timefmt)
+    start = await getTime
+    logs = await newFileLoggerSet(size, prefixTime(start, spec.timed_log_file))
+    latest = await newIORef(start)
+    current = await newMVar(logs)
+
+    @do
+    async def push(msg: T.Any) -> IO[Unit]:
+        now = await getTime
+        before = await atomicModifyIORef(latest, before => (now, before))
+        same = spec.timed_same_timeframe(before, now)
+        await when(not same, _change_file(spec, prefixTime(now, spec.timed_log_file), current))
+        return pushLogStr(logs, msg)
+
+    return pure((push, rmLoggerSet(logs)))
+
+
+@do
+async def _change_file(spec: TimedFileLogSpec, path: str, current: MVar[LoggerSet]) -> IO[Unit]:
+    # (logger sets with the same buffer only differ in the path that they open a file at)
+    old = await bracket(
+        tryTakeMVar(current),
+        maybe$(IO.__pure__(()), logs => putMVar(current, replaceLoggerSet(logs, path)[0])),
+        maybe$(IO.__pure__(nothing), logs => (
+            renewLoggerSet(replaceLoggerSet(logs, path)[0]) `seqM` IO.__pure__(logs.path)
+        )),
+    )
+    return maybe(IO.__pure__(()), spec.timed_post_process, old)
+
+
+__all__ = [
+    "FormattedTime",
+    "TimeFormat",
+    "newTimeCache",
+    "simpleTimeFormat",
+    "simpleTimeFormat_",
+    "FileLogSpec",
+    "TimedFileLogSpec",
+    "check",
+    "prefixTime",
+    "rotate",
+    "BufSize",
+    "LoggerSet",
+    "defaultBufSize",
+    "flushLogStr",
+    "newFDLoggerSet",
+    "newFileLoggerSet",
+    "newFileLoggerSetN",
+    "newLoggerSet",
+    "newStderrLoggerSet",
+    "newStderrLoggerSetN",
+    "newStdoutLoggerSet",
+    "newStdoutLoggerSetN",
+    "pushLogStr",
+    "pushLogStrLn",
+    "renewLoggerSet",
+    "replaceLoggerSet",
+    "rmLoggerSet",
+    "LogStr",
+    "fromLogStr",
+    "logStrLength",
+    "toLogStr",
+    "withFastLogger",
+    "LogType",
+    "newFastLogger",
+    "newFastLogger1",
+    "newTimedFastLogger",
+    "withTimedFastLogger",
+    "FastLogger",
+    "TimedFastLogger",
+    "LogNone",
+    "LogStdout",
+    "LogStderr",
+    "LogFileNoRotate",
+    "LogFile",
+    "LogFileTimedRotate",
+    "LogCallback",
+]

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2506e320
+# __coconut_hash__ = 0x9224d620
 
 # Compiled with Coconut version 3.4.0-post_dev22
 # This file was compiled from ../../prelude-source/tests/test_do.coco by the Coconut compiler; edit that file rather than this one.
@@ -553,4 +553,51 @@ async def _awaiting(x: T.Any) -> Maybe[int]:  #246 (line in Coconut source)
     return Just(y)  #248 (line in Coconut source)
 
 
+
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_awaiting)  #245 (line in Coconut source)
+
+
+def test_long_block() -> None:  #251 (line in Coconut source)
+    @do  #252 (line in Coconut source)
+    async def many(n: int) -> Maybe[int]:  #253 (line in Coconut source)
+        counted = [0,]  #254 (line in Coconut source)
+        while counted[0] < n:  #255 (line in Coconut source)
+            counted[0] += await Just(1)  # NOQA (a block with a loop in it)  #256 (line in Coconut source)
+        return pure(counted[0])  #257 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(many, None, {"int": lambda: int, "Maybe": lambda: Maybe})  #252 (line in Coconut source)
+
+
+    assert many(20000) == Just(20000)  #259 (line in Coconut source)
+
+# placeholders are resolved, and end the block, as they would be with bind
+    @do  #262 (line in Coconut source)
+    async def checked(n: int) -> Maybe[int]:  #263 (line in Coconut source)
+        a = await Just(n)  #264 (line in Coconut source)
+        b = await pure(a + 1)  #265 (line in Coconut source)
+        await guard(b > 2)  #266 (line in Coconut source)
+        c = await (Just(b) if b < 10 else nothing)  #267 (line in Coconut source)
+        return pure(c)  #268 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(checked, None, {"int": lambda: int, "Maybe": lambda: Maybe})  #262 (line in Coconut source)
+
+
+    assert [checked(n) for n in (1, 2, 9)] == [nothing, Just(3), nothing]  #270 (line in Coconut source)
+
+# a list's block is replayed, with the results in order
+    @do  #273 (line in Coconut source)
+    async def digits() -> T.List[(_coconut.typing.Tuple[int, int, int])]:  #274 (line in Coconut source)
+        a = await among([1, 2])  #275 (line in Coconut source)
+        b = await among([3, 4])  #276 (line in Coconut source)
+        c = await among([5, 6])  #277 (line in Coconut source)
+        return [(a, b, c),]  #278 (line in Coconut source)
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(digits, None, {"T": lambda: T, "_coconut": lambda: _coconut, "int": lambda: int})  #273 (line in Coconut source)
+
+
+    assert digits() == [(a, b, c) for a in (1, 2) for b in (3, 4) for c in (5, 6)]  #280 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_long_block)  #251 (line in Coconut source)

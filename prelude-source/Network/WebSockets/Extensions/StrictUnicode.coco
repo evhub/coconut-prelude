@@ -1,0 +1,32 @@
+"""
+Network.WebSockets.Extensions.StrictUnicode: checking that text is UTF-8 when it's
+received, rather than when it's used. (Nothing is said about this to the client, so it
+isn't an extension of the protocol.)
+"""
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Just
+from prelude.Network.WebSockets.Extensions import Extension
+from prelude.Network.WebSockets.Types import Close, Control, Data, Message, Text, decodeUtf8Strict
+
+
+case def _checked:
+    type(message: Message) -> Message
+    case(Data(Text(payload, _), rsv1, rsv2, rsv3)) =
+        Data(Text(payload, Just(decodeUtf8Strict(payload))), rsv1, rsv2, rsv3)
+    case(Control(Close(_, reason)) as message):
+        decodeUtf8Strict(reason)
+        return message
+    case(message) = message
+
+
+#: strictUnicode :: Extension
+strictUnicode: Extension = Extension(
+    [],
+    read => IO.__pure__(read `bind` (found => IO(() => \fmap(_checked, found)))),
+    IO.__pure__,
+)
+
+
+__all__ = ["strictUnicode"]

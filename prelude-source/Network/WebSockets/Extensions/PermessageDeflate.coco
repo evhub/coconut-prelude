@@ -1,0 +1,207 @@
+"""
+Network.WebSockets.Extensions.PermessageDeflate: compressing messages with zlib.
+"""
+
+import typing as T
+import zlib as _zlib
+
+from prelude.base.classes import asTypeOf, bind, \fmap
+from prelude.base.foldable import mapM
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Control.Monad import foldM
+from prelude.Data.CaseInsensitive import mk
+from prelude.Network.WebSockets.Connection.Options import (
+    PermessageDeflate,
+    SizeLimit,
+    atMostSizeLimit,
+    defaultPermessageDeflate,  # NOQA (re-exported)
+)
+from prelude.Network.WebSockets.Extensions import Extension
+from prelude.Network.WebSockets.Extensions.Description import (
+    ExtensionDescription,
+    ExtensionDescriptions,
+    ExtensionParam,
+    encodeExtensionDescriptions,
+)
+from prelude.Network.WebSockets.Types import (
+    Binary,
+    CloseRequest,
+    Data,
+    DataMessage,
+    Message,
+    ParseException,
+    Text,
+)
+
+
+def _to_header(deflate: PermessageDeflate) -> bytes =
+    """The header that says what the server chose."""
+    encodeExtensionDescriptions([ExtensionDescription(b"permessage-deflate", [
+        *([(b"server_no_context_takeover", nothing)] if deflate.serverNoContextTakeover else []),
+        *([(b"client_no_context_takeover", nothing)] if deflate.clientNoContextTakeover else []),
+        *_bits(b"server_max_window_bits", deflate.serverMaxWindowBits),
+        *_bits(b"client_max_window_bits", deflate.clientMaxWindowBits),
+    ])])
+
+
+def _bits(name: bytes, bits: int) -> T.List[ExtensionParam] =
+    [(name, Just(b"%d" % bits))] if bits != 15 else []
+
+
+def negotiateDeflate(
+    limit: SizeLimit, ours: Maybe[PermessageDeflate], offers: ExtensionDescriptions
+) -> Either[str, Extension] =
+    """
+    negotiateDeflate :: SizeLimit -> Maybe PermessageDeflate -> ExtensionDescriptions -> Either String Extension
+    -- given what this side wants (or Nothing not to compress), and what the client offers
+    """
+    \fmap(_extension$(limit), _choose(ours, offers))
+
+
+type _Chosen = (T.List[bytes]; Maybe[PermessageDeflate])
+
+
+case def _choose:
+    type(ours: Maybe[PermessageDeflate], offers: ExtensionDescriptions) -> Either[str, _Chosen]
+    case(Just(ours), [offer, *rest]):
+        if offer.extName == b"x-webkit-deflate-frame":
+            return Right(([b"x-webkit-deflate-frame"], Just(ours)))
+        if offer.extName == b"permessage-deflate":
+            # (foldM's result is a placeholder if there are no parameters)
+            chosen = foldM(_with_param, ours, offer.extParams) `asTypeOf` Right(ours)
+            return \fmap(deflate => ([_to_header(deflate)], Just(deflate)), chosen)
+        return _choose(Just(ours), rest)
+    case(_, _) = Right(([], nothing))
+
+
+case def _with_param:
+    type(deflate: PermessageDeflate, param: ExtensionParam) -> Either[str, PermessageDeflate]
+    case(deflate, (b"server_no_context_takeover", _)) = Right(deflate._replace(serverNoContextTakeover=True))
+    case(deflate, (b"client_no_context_takeover", _)) = Right(deflate._replace(clientNoContextTakeover=True))
+    case(deflate, (b"server_max_window_bits", bits)) =
+        \fmap(n => deflate._replace(serverMaxWindowBits=n), _parse_window(bits))
+    case(deflate, (b"client_max_window_bits", bits)) =
+        \fmap(n => deflate._replace(clientMaxWindowBits=n), _parse_window(bits))
+    case(deflate, _) = Right(deflate)
+
+
+case def _parse_window:
+    type(bits: Maybe[bytes]) -> Either[str, int]
+    case(Nothing()) = Right(15)
+    case(Just(bits)):
+        if not bits.isdigit():
+            return Left(f"Can't parse window: {bits!r}")
+        return Right(int(bits)) if 8 <= int(bits) <= 15 else Left(f"Window out of bounds: {int(bits)}")
+
+
+case def _extension:
+    type(limit: SizeLimit, chosen: _Chosen) -> Extension
+    case(limit, (headers, deflate)) = Extension(
+        [(mk(b"Sec-WebSocket-Extensions"), header) for header in headers],
+        read => \fmap(inflate => read `bind` mapM$(inflate), makeMessageInflater(limit, deflate)),
+        write => \fmap(compress => (messages => mapM(compress, messages) `bind` write), makeMessageDeflater(deflate)),
+    )
+
+
+def _window(bits: int) -> int =
+    """The size of a window, as zlib takes it for data without a header, whose smallest size doesn't work."""
+    -max(9, min(15, bits))
+
+
+# what flushing ends with, which isn't sent
+_TAIL = b"\0\0\xff\xff"
+
+
+case def _reject:
+    """Raises an exception for a message that uses an extension, if there aren't any."""
+    type(message: Message) -> Message
+    case(Data(_, rsv1, rsv2, rsv3) if rsv1 or rsv2 or rsv3):
+        raise CloseRequest(1002, b"Protocol Error")
+    case(message) = message
+
+
+case def _with_payload:
+    type(message: DataMessage, payload: bytes) -> DataMessage
+    case(Text(_, _), payload) = Text(payload, nothing)
+    case(Binary(_), payload) = Binary(payload)
+
+
+def _keeping[A](start: () -> A, takeover: bool) -> IO[IO[A]] =
+    """What gives the state to go on with for each message: the same one, or a new one."""
+    IO(start) `bind` (state => IO.__pure__(IO(() => state))) if takeover else IO.__pure__(IO(start))
+
+
+case def makeMessageDeflater:
+    """
+    makeMessageDeflater :: Maybe PermessageDeflate -> IO (Message -> IO Message)
+    -- compresses messages, each in terms of the ones before it
+    """
+    type(deflate: Maybe[PermessageDeflate]) -> IO[Message -> IO[Message]]
+    case(Nothing()) = IO.__pure__(message => IO(() => _reject(message)))
+    case(Just(deflate)) =
+        \fmap(
+            compressor => (message => compressor `bind` (state => IO(() => _deflated(state, message)))),
+            _keeping(start, not deflate.serverNoContextTakeover),
+        ) where:
+            start = () => _zlib.compressobj(
+                deflate.pdCompressionLevel, _zlib.DEFLATED, _window(deflate.serverMaxWindowBits)
+            )
+
+
+case def _deflated:
+    type(state: T.Any, message: Message) -> Message
+    case(state, Data(message, False, False, False)) =
+        Data(_with_payload(message, squeezed.removesuffix(_TAIL)), True, False, False) where:
+            squeezed = state.compress(message.payload) + state.flush(_zlib.Z_SYNC_FLUSH)
+    case(_, message) = message
+
+
+case def makeMessageInflater:
+    """
+    makeMessageInflater :: SizeLimit -> Maybe PermessageDeflate -> IO (Message -> IO Message)
+    -- the inverse, which stops at a message that's too large when it's decompressed
+    """
+    type(limit: SizeLimit, deflate: Maybe[PermessageDeflate]) -> IO[Message -> IO[Message]]
+    case(_, Nothing()) = IO.__pure__(message => IO(() => _reject(message)))
+    case(limit, Just(deflate)) =
+        \fmap(
+            decompressor => (message => decompressor `bind` (state => IO(() => _inflated(limit, state, message)))),
+            _keeping(
+                () => _zlib.decompressobj(_window(deflate.clientMaxWindowBits)), not deflate.clientNoContextTakeover
+            ),
+        )
+
+
+case def _inflated:
+    type(limit: SizeLimit, state: T.Any, message: Message) -> Message
+    case(limit, state, Data(message, True, rsv2, rsv3)) =
+        Data(_with_payload(message, _inflate(limit, state, message.payload + _TAIL)), False, rsv2, rsv3)
+    case(_, _, message) = message
+
+
+def _inflate(limit: SizeLimit, state: T.Any, data: bytes) -> bytes:
+    def step(at: (bytes; int)?) -> (bytes; (bytes; int)?)?:
+        if at is None:
+            return None
+        left, before = at
+        piece = state.decompress(left, 65536)
+        size = before + len(piece)
+        if not atMostSizeLimit(size, limit):
+            raise ParseException(f"Message of size {size} exceeded limit")
+        # (there can be more to come even when there's none of the input left)
+        return (piece, (state.unconsumed_tail, size) if piece else None)
+
+    try:
+        return b"".join(unfold(step, (data, 0)))
+    except _zlib.error as err:
+        raise CloseRequest(1002, str(err).encode()) from None
+
+
+__all__ = [
+    "PermessageDeflate",
+    "defaultPermessageDeflate",
+    "negotiateDeflate",
+    "makeMessageDeflater",
+    "makeMessageInflater",
+]

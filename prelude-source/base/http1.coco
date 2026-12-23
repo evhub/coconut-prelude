@@ -10,6 +10,7 @@ import re
 import select as _select
 import socket as _socket
 import ssl as _ssl
+import sys as _sys
 import time as _time
 import typing as T
 
@@ -162,6 +163,22 @@ class Connection:
         except (OSError, ValueError):
             pass
         self.close()
+
+
+def accept(sock: T.Any, server: str) -> (T.Any; T.Any)?:
+    """A connection to a server, if one comes soon."""
+    _interruptible_point()
+    if not _is_ready(sock, False, 0.05):
+        return None
+    try:
+        return sock.accept()
+    except (BlockingIOError, ConnectionError):
+        return None
+    except OSError as err:
+        # (such as having too many files open, which might not last)
+        print(f"{server}: {err}", file=_sys.stderr)
+        _time.sleep(0.1)
+        return None
 
 
 def connect_tcp(host: str, port: int, seconds: float?) -> T.Any:

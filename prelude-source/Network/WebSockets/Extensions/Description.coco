@@ -1,0 +1,66 @@
+"""
+Network.WebSockets.Extensions.Description: the header that extensions are asked for in.
+"""
+
+import re as _re
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+
+
+#: type ExtensionParam = (ByteString, Maybe ByteString)
+type ExtensionParam = (bytes; Maybe[bytes])
+
+
+data ExtensionDescription(extName: bytes, extParams: ExtensionParam[]):
+    """
+    data ExtensionDescription = ExtensionDescription {extName :: ByteString, extParams :: [ExtensionParam]}
+    """
+
+
+#: type ExtensionDescriptions = [ExtensionDescription]
+type ExtensionDescriptions = ExtensionDescription[]
+
+
+_PARAM = rb"\s*;\s*([\w-]*)\s*(?:=\s*([\w-]*))?"
+_DESCRIPTION = _re.compile(rb"\s*([\w-]*)\s*((?:" + _PARAM + rb")*)\s*")
+
+
+def parseExtensionDescriptions(header: bytes) -> Either[str, ExtensionDescriptions]:
+    """
+    parseExtensionDescriptions :: ByteString -> Either String ExtensionDescriptions
+    """
+    found = [_DESCRIPTION.fullmatch(part) for part in header.split(b",")]
+    if None in found:
+        return Left(f"can't parse {header!r}")
+    return Right([
+        ExtensionDescription(
+            description.group(1),
+            [
+                (name, Just(value) if value else nothing)
+                for name, value in _re.findall(_PARAM, description.group(2))
+            ],
+        )
+        for description in found if description is not None and description.group(1)
+    ])
+
+
+def encodeExtensionDescriptions(descriptions: ExtensionDescriptions) -> bytes =
+    """
+    encodeExtensionDescriptions :: ExtensionDescriptions -> ByteString
+    """
+    b",".join(map(_encode, descriptions))
+
+
+def _encode(description: ExtensionDescription) -> bytes =
+    description.extName + b"".join(
+        b";" + name + maybe(b"", value => b"=" + value, param) for name, param in description.extParams
+    )
+
+
+__all__ = [
+    "ExtensionDescription",
+    "parseExtensionDescriptions",
+    "encodeExtensionDescriptions",
+    "ExtensionParam",
+    "ExtensionDescriptions",
+]

@@ -1,0 +1,46 @@
+"""
+System.Log.FastLogger.Date: the time, as text, for log messages.
+
+    getTime = unIO(newTimeCache(simpleTimeFormat))
+    unIO(getTime)    # '23/Dec/2026:09:30:00 +0000'
+
+It's only made into text once a second, which is what makes this fast.
+Haskell's versions of these types are ByteStrings.
+"""
+
+import time as _time
+
+from prelude.base.io import IO
+from prelude.Control.AutoUpdate import UpdateSettings, mkAutoUpdate
+
+
+#: type FormattedTime = ByteString
+type FormattedTime = str
+#: type TimeFormat = ByteString
+#: -- as for Python's strftime
+type TimeFormat = str
+
+#: simpleTimeFormat :: TimeFormat
+#: -- the one that web servers' logs use
+simpleTimeFormat = "%d/%b/%Y:%H:%M:%S %z"
+
+#: simpleTimeFormat' :: TimeFormat
+#: -- one that can be in the name of a file
+simpleTimeFormat_ = "%d-%b-%Y %H:%M:%S"
+
+
+def newTimeCache(fmt: TimeFormat) -> IO[IO[FormattedTime]] =
+    """
+    newTimeCache :: TimeFormat -> IO (IO FormattedTime)
+    -- the local time
+    """
+    mkAutoUpdate(UpdateSettings(IO(() => _time.strftime(fmt)), updateThreadName="FastLogger's time"))
+
+
+__all__ = [
+    "simpleTimeFormat",
+    "simpleTimeFormat_",
+    "newTimeCache",
+    "FormattedTime",
+    "TimeFormat",
+]

@@ -1,0 +1,99 @@
+"""
+Network.WebSockets.Connection.Options: how a connection behaves.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+
+
+union SizeLimit:
+    """
+    data SizeLimit = NoSizeLimit | SizeLimit Int64
+    -- a Monoid, by whichever's smaller. In Haskell, the constructor is called
+    --  SizeLimit too.
+    """
+    data NoSizeLimit()
+    data AtMost(size: int)
+
+    with:
+        case def __mappend__:
+            type(self, other: SizeLimit) -> SizeLimit
+            case(NoSizeLimit(), other) = other
+            case(self, NoSizeLimit()) = self
+            case(AtMost(size), AtMost(other_size)) = AtMost(min(size, other_size))
+
+        @staticmethod
+        def __mempty__() -> SizeLimit = NoSizeLimit()
+
+
+case def atMostSizeLimit:
+    """
+    atMostSizeLimit :: Int64 -> SizeLimit -> Bool
+    """
+    type(size: int, limit: SizeLimit) -> bool
+    case(_, NoSizeLimit()) = True
+    case(size, AtMost(limit)) = size <= limit
+
+
+data PermessageDeflate(
+    serverNoContextTakeover: bool = False,
+    clientNoContextTakeover: bool = False,
+    serverMaxWindowBits: int = 15,
+    clientMaxWindowBits: int = 15,
+    pdCompressionLevel: int = 8,
+):
+    """
+    data PermessageDeflate = PermessageDeflate {serverNoContextTakeover :: Bool, clientNoContextTakeover :: Bool, serverMaxWindowBits :: Int, clientMaxWindowBits :: Int, pdCompressionLevel :: Int}
+    -- how to compress messages: without context takeover, each is compressed
+    --  by itself, which takes less memory but doesn't compress as much
+    """
+
+
+#: defaultPermessageDeflate :: PermessageDeflate
+defaultPermessageDeflate: PermessageDeflate = PermessageDeflate()
+
+
+union CompressionOptions:
+    """
+    data CompressionOptions = NoCompression | PermessageDeflateCompression PermessageDeflate
+    """
+    data NoCompression()
+    data PermessageDeflateCompression(deflate: PermessageDeflate)
+
+
+data ConnectionOptions(
+    connectionOnPong: IO[T.Any] = IO.__pure__(()),
+    connectionTimeout: int = 30,
+    connectionCompressionOptions: CompressionOptions = NoCompression(),
+    connectionStrictUnicode: bool = False,
+    connectionFramePayloadSizeLimit: SizeLimit = NoSizeLimit(),
+    connectionMessageDataSizeLimit: SizeLimit = NoSizeLimit(),
+):
+    """
+    data ConnectionOptions = ConnectionOptions {connectionOnPong :: IO (), connectionTimeout :: Int, connectionCompressionOptions :: CompressionOptions, connectionStrictUnicode :: Bool, connectionFramePayloadSizeLimit :: SizeLimit, connectionMessageDataSizeLimit :: SizeLimit}
+    -- what to do for each pong; how many seconds a client waits to connect;
+    --  whether a server compresses messages for clients that ask it to;
+    --  whether to check that text is UTF-8 as soon as it's received; and how
+    --  large a frame (a part of a message) and a message can be, which a
+    --  server for just anyone should limit
+    """
+
+
+#: defaultConnectionOptions :: ConnectionOptions
+defaultConnectionOptions: ConnectionOptions = ConnectionOptions()
+
+
+__all__ = [
+    "SizeLimit",
+    "atMostSizeLimit",
+    "PermessageDeflate",
+    "defaultPermessageDeflate",
+    "CompressionOptions",
+    "ConnectionOptions",
+    "defaultConnectionOptions",
+    "NoSizeLimit",
+    "AtMost",
+    "NoCompression",
+    "PermessageDeflateCompression",
+]

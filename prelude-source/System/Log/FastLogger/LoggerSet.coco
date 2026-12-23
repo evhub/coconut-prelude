@@ -1,0 +1,277 @@
+"""
+System.Log.FastLogger.LoggerSet: where log messages go, with a buffer that
+they wait in until there are enough of them to write.
+
+    logs = unIO(newFileLoggerSet(defaultBufSize, "app.log"))
+    unIO(pushLogStrLn(logs, "started"))
+    unIO(rmLoggerSet(logs))    # writes what's still in the buffer
+
+What's in the buffer is written soon after a message is added, at most once a
+second, or as soon as it's full. If it can't be written it's lost, rather than
+stopping a program because of its log.
+
+Haskell has a buffer for each of the cores that a program runs on, so that
+threads don't wait for each other. Python's threads take turns anyway, so
+there's one buffer here, and messages are always in order; the N functions
+take a number of buffers all the same.
+"""
+
+import os as _os
+import sys as _sys
+import typing as T
+
+from prelude.base.classes import bind, pure
+from prelude.base.do_notation import do
+from prelude.base.operators import operator <>
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, maybe, nothing
+from prelude.Control.Concurrent.MVar import MVar, modifyMVarMasked, newMVar
+from prelude.Control.Debounce import DebounceSettings, mkDebounce
+from prelude.Control.Exception import throwIO
+from prelude.System.IO.Error import illegalOperationErrorType, ioeSetErrorString, mkIOError
+from prelude.System.Log.FastLogger.LogStr import LogStr, toLogStr
+
+
+#: type BufSize = Int
+#: -- in bytes
+type BufSize = int
+
+#: defaultBufSize :: BufSize
+defaultBufSize = 4096
+
+
+data _Output(write: bytes -> T.Any, close: () -> T.Any)
+
+
+data _Buffer(output: _Output?, waiting: LogStr):
+    """Where to write, unless it's closed, and what's waiting for that."""
+
+
+data LoggerSet(path: Maybe[str], size: BufSize, buffer: MVar[_Buffer], flushSoon: IO[Unit]):
+    """
+    data LoggerSet
+    """
+
+    def __repr__(self) -> str = f"<LoggerSet {maybe('', repr, self.path)}>"
+
+
+# Outputs:
+
+
+def _write_all(fd: int, text: bytes) -> None:
+    written = _os.write(fd, text)
+    if written < len(text):
+        _write_all(fd, text[written:])
+
+
+def _fd_output(fd: int, close: bool) -> _Output = _Output(_write_all$(fd), () => _os.close(fd) if close else None)
+
+
+def _open_file(path: str) -> _Output =
+    _fd_output(_os.open(path, _os.O_CREAT | _os.O_WRONLY | _os.O_APPEND | getattr(_os, "O_BINARY", 0), 0o644), True)
+
+
+def _stream_output(stream: () -> T.Any) -> _Output:
+    """sys.stdout or sys.stderr, after whatever else has been written to it."""
+
+    def write(text: bytes) -> None:
+        stream().write(text.decode(errors="replace"))
+        stream().flush()
+
+    return _Output(write, () => None)
+
+
+def _write(output: _Output, text: LogStr) -> None:
+    try:
+        if text:
+            output.write(text.build())
+    except (OSError, ValueError):
+        pass
+
+
+# Buffers:
+
+
+def _changing[A](logs: LoggerSet, change: _Buffer -> (_Buffer; A)) -> IO[A] =
+    modifyMVarMasked(logs.buffer, buffer => IO(() => change(buffer)))
+
+
+case def _pushed:
+    """The buffer with a message in it, and what to do next."""
+    type(logs: LoggerSet, msg: LogStr, buffer: _Buffer) -> (_Buffer; IO[Unit])
+    case(logs, _, _Buffer(None, _) as buffer) = (buffer, throwIO(_removed(logs)))
+    case(logs, msg, _Buffer(output, waiting) if not waiting and len(msg) <= logs.size) =
+        (_Buffer(output, msg), logs.flushSoon)
+    # (what was there already is going to be flushed soon, and this along with it)
+    case(logs, msg, _Buffer(output, waiting) if len(waiting) + len(msg) <= logs.size) =
+        (_Buffer(output, waiting <> msg), _done)
+    case(logs, msg, _Buffer(output, waiting) if len(msg) <= logs.size):
+        _write(output, waiting)
+        return (_Buffer(output, msg), _done)
+    case(_, msg, _Buffer(output, waiting)):
+        _write(output, waiting <> msg)
+        return (_Buffer(output, _nothing_waiting), _done)
+
+
+_done: IO[Unit] = IO.__pure__(())
+_nothing_waiting = LogStr(b"")
+
+
+def _flushed(buffer: _Buffer) -> (_Buffer; Unit):
+    if buffer.output is not None:
+        _write(buffer.output, buffer.waiting)
+    return (_Buffer(buffer.output, _nothing_waiting), ())
+
+
+def _replaced(\open: () -> _Output?, buffer: _Buffer) -> (_Buffer; Unit):
+    """Writes what's waiting, and goes on with another output."""
+    if buffer.output is None:
+        return (buffer, ())
+    output = \open()
+    _write(buffer.output, buffer.waiting)
+    buffer.output.close()
+    return (_Buffer(output, _nothing_waiting), ())
+
+
+# Logger sets:
+
+
+@do
+async def _new(size: BufSize, path: Maybe[str], \open: () -> _Output) -> IO[LoggerSet]:
+    buffer = await newMVar(_Buffer(await IO(\open), _nothing_waiting))
+    flush = modifyMVarMasked(buffer, contents => IO(() => _flushed(contents)))
+    flush_soon = await mkDebounce(DebounceSettings(flush, debounceThreadName="FastLogger's flushing"))
+    return pure(LoggerSet(path, max(1, size), buffer, flush_soon))
+
+
+def newFileLoggerSet(size: BufSize, path: str) -> IO[LoggerSet] =
+    """
+    newFileLoggerSet :: BufSize -> FilePath -> IO LoggerSet
+    -- adds to the file if there is one
+    """
+    _new(size, Just(path), () => _open_file(path))
+
+
+def newFileLoggerSetN(size: BufSize, buffers: Maybe[int], path: str) -> IO[LoggerSet] =
+    """
+    newFileLoggerSetN :: BufSize -> Maybe Int -> FilePath -> IO LoggerSet
+    """
+    newFileLoggerSet(size, path)
+
+
+def newStdoutLoggerSet(size: BufSize) -> IO[LoggerSet] =
+    """
+    newStdoutLoggerSet :: BufSize -> IO LoggerSet
+    """
+    _new(size, nothing, () => _stream_output(() => _sys.stdout))
+
+
+def newStdoutLoggerSetN(size: BufSize, buffers: Maybe[int]) -> IO[LoggerSet] =
+    """
+    newStdoutLoggerSetN :: BufSize -> Maybe Int -> IO LoggerSet
+    """
+    newStdoutLoggerSet(size)
+
+
+def newStderrLoggerSet(size: BufSize) -> IO[LoggerSet] =
+    """
+    newStderrLoggerSet :: BufSize -> IO LoggerSet
+    """
+    _new(size, nothing, () => _stream_output(() => _sys.stderr))
+
+
+def newStderrLoggerSetN(size: BufSize, buffers: Maybe[int]) -> IO[LoggerSet] =
+    """
+    newStderrLoggerSetN :: BufSize -> Maybe Int -> IO LoggerSet
+    """
+    newStderrLoggerSet(size)
+
+
+def newLoggerSet(size: BufSize, buffers: Maybe[int], path: Maybe[str]) -> IO[LoggerSet] =
+    """
+    newLoggerSet :: BufSize -> Maybe Int -> Maybe FilePath -> IO LoggerSet
+    -- to a file, or else to stdout
+    """
+    maybe(newStdoutLoggerSet(size), newFileLoggerSet$(size), path)
+
+
+def newFDLoggerSet(size: BufSize, buffers: Maybe[int], path: Maybe[str], fd: int) -> IO[LoggerSet] =
+    """
+    newFDLoggerSet :: BufSize -> Maybe Int -> Maybe FilePath -> FD -> IO LoggerSet
+    -- to a file descriptor, which is closed at the end if there's a path
+    """
+    _new(size, path, () => _fd_output(fd, path `isinstance` Just))
+
+
+def pushLogStr(logs: LoggerSet, msg: T.Any) -> IO[Unit] =
+    """
+    pushLogStr :: LoggerSet -> LogStr -> IO ()
+    -- of anything that toLogStr takes
+    """
+    _changing(logs, _pushed$(logs, toLogStr(msg))) `bind` ident
+
+
+def _removed(logs: LoggerSet) -> BaseException =
+    ioeSetErrorString(
+        mkIOError(illegalOperationErrorType, "pushLogStr", nothing, logs.path), "LoggerSet already removed"
+    )
+
+
+def pushLogStrLn(logs: LoggerSet, msg: T.Any) -> IO[Unit] =
+    """
+    pushLogStrLn :: LoggerSet -> LogStr -> IO ()
+    """
+    pushLogStr(logs, toLogStr(msg) <> "\n")
+
+
+def flushLogStr(logs: LoggerSet) -> IO[Unit] =
+    """
+    flushLogStr :: LoggerSet -> IO ()
+    -- writes what's in the buffer
+    """
+    _changing(logs, _flushed)
+
+
+def renewLoggerSet(logs: LoggerSet) -> IO[Unit] =
+    """
+    renewLoggerSet :: LoggerSet -> IO ()
+    -- opens the file again, for when it has been renamed
+    """
+    maybe(IO.__pure__(()), path => _changing(logs, _replaced$(() => _open_file(path))), logs.path)
+
+
+def rmLoggerSet(logs: LoggerSet) -> IO[Unit] =
+    """
+    rmLoggerSet :: LoggerSet -> IO ()
+    -- writes what's in the buffer, and closes the file
+    """
+    _changing(logs, _replaced$(() => None))
+
+
+def replaceLoggerSet(logs: LoggerSet, path: str) -> (LoggerSet; Maybe[str]) =
+    """
+    replaceLoggerSet :: LoggerSet -> FilePath -> (LoggerSet, Maybe FilePath)
+    -- one with the same buffer that renewLoggerSet will open another file for, and the path of this one
+    """
+    (logs._replace(path=Just(path)), logs.path)
+
+
+__all__ = [
+    "defaultBufSize",
+    "LoggerSet",
+    "newFileLoggerSet",
+    "newFileLoggerSetN",
+    "newStdoutLoggerSet",
+    "newStdoutLoggerSetN",
+    "newStderrLoggerSet",
+    "newStderrLoggerSetN",
+    "newLoggerSet",
+    "newFDLoggerSet",
+    "pushLogStr",
+    "pushLogStrLn",
+    "flushLogStr",
+    "renewLoggerSet",
+    "rmLoggerSet",
+    "replaceLoggerSet",
+    "BufSize",
+]

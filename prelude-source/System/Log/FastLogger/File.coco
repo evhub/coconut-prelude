@@ -1,0 +1,93 @@
+"""
+System.Log.FastLogger.File: log files that are replaced by new ones once
+they're large enough, or old enough.
+"""
+
+import os as _os
+import os.path as _path
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.System.Log.FastLogger.Date import FormattedTime, TimeFormat
+
+
+data FileLogSpec(log_file: str, log_file_size: int, log_backup_number: int):
+    """
+    data FileLogSpec = FileLogSpec
+        { log_file :: FilePath
+        , log_file_size :: Integer  -- in bytes, about how large it gets
+        , log_backup_number :: Int  -- how many old ones to keep, as log.0, log.1, ...
+        }
+    """
+
+
+data TimedFileLogSpec(
+    timed_log_file: str,
+    timed_timefmt: TimeFormat,
+    timed_same_timeframe: (FormattedTime, FormattedTime) -> bool,
+    timed_post_process: str -> IO[Unit],
+):
+    """
+    data TimedFileLogSpec = TimedFileLogSpec
+        { timed_log_file :: FilePath
+        , timed_timefmt :: TimeFormat  -- the time that comes before the file's name
+        , timed_same_timeframe :: FormattedTime -> FormattedTime -> Bool
+          -- whether messages from these two times go in the same file
+        , timed_post_process :: FilePath -> IO ()  -- what to do with an old one
+        }
+    """
+
+
+def _check(path: str) -> Unit:
+    directory = _path.dirname(path) or _os.curdir
+    if not _path.isdir(directory):
+        raise OSError(f"{directory} does not exist or is not a directory.")
+    if not _os.access(directory, _os.W_OK):
+        raise OSError(f"{directory} is not writable.")
+    if _path.exists(path) and not _os.access(path, _os.W_OK):
+        raise OSError(f"{path} is not writable.")
+    return ()
+
+
+def check(path: str) -> IO[Unit] =
+    """
+    check :: FilePath -> IO ()
+    -- throws an exception if a log file couldn't be written there
+    """
+    IO(() => _check(path))
+
+
+def _rotate(path: str, kept: int) -> Unit:
+    backup = i => f"{path}.{i}"
+    missing = next((i for i in range(kept - 1) if not _path.exists(backup(i))), kept - 1)
+    moves = [(backup(i - 1), backup(i)) for i in range(missing, 0, -1)] + [(path, backup(0))]
+    consume(starmap(_move, moves))
+    return ()
+
+
+def _move(old: str, new: str) -> None = _os.replace(old, new) if _path.exists(old) else None
+
+
+def rotate(spec: FileLogSpec) -> IO[Unit] =
+    """
+    rotate :: FileLogSpec -> IO ()
+    -- renames a log file to its first backup, after renaming that to the second, and so on
+    """
+    IO(() => _rotate(spec.log_file, spec.log_backup_number) if spec.log_backup_number > 0 else ())
+
+
+def prefixTime(time: FormattedTime, path: str) -> str =
+    """
+    prefixTime :: FormattedTime -> FilePath -> FilePath
+    -- prefixTime("23-Dec-2026", "logs/app.log") is "logs/23-Dec-2026-app.log"
+    """
+    _path.join(_path.dirname(path), f"{time}-{_path.basename(path)}")
+
+
+__all__ = [
+    "FileLogSpec",
+    "TimedFileLogSpec",
+    "check",
+    "rotate",
+    "prefixTime",
+]

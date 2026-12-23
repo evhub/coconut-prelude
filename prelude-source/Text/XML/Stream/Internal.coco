@@ -1,0 +1,792 @@
+"""
+Text.XML.Stream.Internal: how events are read and written, for Parse and Render.
+
+Both directions are step functions, from a state and an input (or None at the end) to a new
+state and some outputs. They take the end twice, so that one that finds something wrong there
+can give what comes before that first. So the same functions can run in a conduit, and over a
+document that's all there, which is faster.
+"""
+
+import re as _re
+import typing as T
+from functools import lru_cache as _lru_cache, partial as _partial
+
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.Data.Conduit.Attoparsec import ParseError, Position, PositionRange
+from prelude.Data.XML.Types import (
+    Content,
+    ContentEntity,
+    ContentText,
+    Event,
+    EventBeginDocument,
+    EventBeginDoctype,
+    EventBeginElement,
+    EventCDATA,
+    EventComment,
+    EventContent,
+    EventEndDoctype,
+    EventEndDocument,
+    EventEndElement,
+    EventInstruction,
+    ExternalID,
+    Instruction,
+    Name,
+    PublicID,
+    SystemID,
+    _flat,
+)
+
+
+type _Step = (T.Any; T.Any$[])
+
+
+def _transduce(step: (T.Any, T.Any) -> _Step, state: T.Any, xs: T.Any$[]) -> T.Any$[] =
+    """All the outputs, for inputs that are all there."""
+    flatten(map(.[1], scan((at, x) => step(at[0], x), xs :: [None, None], (state, ()))))
+
+
+# Settings for reading:
+
+
+#: type DecodeEntities = Text -> Content
+type DecodeEntities = str -> Content
+#: type DecodeIllegalCharacters = Int -> Maybe Char
+type DecodeIllegalCharacters = int -> Maybe[str]
+
+
+data ParseSettings(
+    psDecodeEntities: DecodeEntities = ContentEntity,
+    psRetainNamespaces: bool = False,
+    psDecodeIllegalCharacters: DecodeIllegalCharacters = const(nothing),
+    psEntityExpansionSizeLimit: int = 8192,
+    psIgnoreInternalEntityDeclarations: bool = False,
+):
+    """
+    data ParseSettings = ParseSettings {psDecodeEntities :: DecodeEntities, psRetainNamespaces :: Bool, psDecodeIllegalCharacters :: DecodeIllegalCharacters, psEntityExpansionSizeLimit :: Int, psIgnoreInternalEntityDeclarations :: Bool}
+    -- what to do with entities other than XML's own; whether to keep xmlns
+    --  attributes; what character to have for a reference to one that XML
+    --  doesn't allow; how large what an entity stands for can be, since the
+    --  entities in it could make it as large as they like; and whether not
+    --  to use the entities that a document declares
+    """
+
+
+# Tokens:
+
+
+type _TName = (str; str)
+type _TAttribute = (_TName; T.List[Content])
+
+
+union Token:
+    """What a document is written as. A name is a prefix (or "") and the rest."""
+    data TokenXMLDeclaration(attributes: T.List[_TAttribute])
+    data TokenInstruction(instruction: Instruction)
+    data TokenBeginElement(name: _TName, attributes: T.List[_TAttribute], closed: bool, indent: int)
+    data TokenEndElement(name: _TName)
+    data TokenContent(content: Content)
+    data TokenComment(text: str)
+    data TokenDoctype(name: str, external: Maybe[ExternalID], entities: T.List[(str; str)])
+    data TokenCDATA(text: str)
+
+
+class _Malformed(Exception):
+    """What was expected at an index (this exception's arguments)."""
+
+
+_S = r"[ \t\r\n]*"
+_IDENT = r"[^&<>:?=\"'/;#\[\] \t\r\n]+"
+_NAME = f"{_IDENT}(?::{_IDENT})?"
+_QUOTED = r"""(?:"[^"]*"|'[^']*')"""
+_ATTRIBUTE = rf"""{_S}({_NAME}){_S}={_S}(?:"([^"<]*)"|'([^'<]*)')"""
+_ATTRIBUTES = rf"""((?:{_S}{_NAME}{_S}={_S}(?:"[^"<]*"|'[^'<]*'))*){_S}"""
+_DECLARATION = r"""<!--(?s:.*?)-->|<(?!!--)(?:[^\]<>"']|"[^"]*"|'[^']*')*>|[^\]<>]"""
+_ENTITY = rf"<!ENTITY{_S}(%{_S})?({_IDENT}){_S}({_QUOTED}){_S}>"
+
+_find_attributes = _re.compile(_ATTRIBUTE).findall
+_find_declared = _re.compile(f"{_ENTITY}|{_DECLARATION}").findall
+_begin = _re.compile(rf"<{_S}({_NAME}){_ATTRIBUTES}(/{_S})?>")
+_end = _re.compile(rf"</{_S}({_NAME}){_S}>")
+_xml_declaration = _re.compile(rf"<\?xml(?={_S}\?|[ \t\r\n]){_ATTRIBUTES}\?>(?:\r?\n)?")
+_instruction = _re.compile(rf"<\?({_IDENT}){_S}((?s:.*?))\?>")
+_comment = _re.compile(r"<!--((?s:.*?))-->")
+_cdata = _re.compile(r"<!\[CDATA\[((?s:.*?))\]\]>")
+_doctype = _re.compile(
+    rf"<!DOCTYPE{_S}({_NAME}){_S}(?:(PUBLIC){_S}({_QUOTED}){_S}({_QUOTED})|(SYSTEM){_S}({_QUOTED}))?{_S}"
+    + rf"(?:\[((?:{_DECLARATION})*)\]{_S})?>(?:\r?\n)?"
+)
+_text = _re.compile(r"[^<&]+")
+_reference = _re.compile(rf"&(?:#x([0-9a-fA-F]+)|#([0-9]+)|({_NAME}));")
+_attribute_content = _re.compile(r"[^&]+|&[^;]*;?")
+# (a tag that hasn't ended yet, as opposed to one that never can)
+_unfinished_tag = _re.compile(r"""<(?:[^<>"']|"[^"<]*"|'[^'<]*')*(?:"[^"<]*|'[^'<]*)?\Z""")
+_unfinished_reference = _re.compile(r"&[^; \t\r\n<&]*\Z")
+
+
+def _split_name(name: str) -> _TName:
+    prefix, colon, local = name.partition(":")
+    return (prefix, local) if colon else ("", name)
+
+
+def _normal(text: str) -> str =
+    """Every end of a line as a newline."""
+    text.replace("\r\n", "\n").replace("\r", "\n") if "\r" in text else text
+
+
+_own_entities = {"lt": "<", "gt": ">", "amp": "&", "quot": '"', "apos": "'"}
+
+
+def _is_valid(n: int) -> bool =
+    """Whether XML allows a character."""
+    n in (0x9, 0xa, 0xd) or 0x20 <= n <= 0xd7ff or 0xe000 <= n <= 0xfffd or 0x10000 <= n <= 0x10ffff
+
+
+def _reference_at(settings: ParseSettings, text: str, i: int) -> (Content; int):
+    """What a reference that starts at i stands for, and where it ends."""
+    found = _reference.match(text, i)
+    if not found:
+        raise _Malformed("reference", i)
+    hexadecimal, decimal, entity = found.groups()
+    if entity:
+        content = ContentText(_own_entities[entity]) if entity in _own_entities else settings.psDecodeEntities(entity)
+        return (content, found.end())
+    # (a number that's longer than any character's isn't worth reading)
+    digits = (hexadecimal or decimal).lstrip("0")
+    n = int(digits or "0", 16 if hexadecimal else 10) if len(digits) < 9 else -1
+    match Just(chr(n)) if _is_valid(n) else settings.psDecodeIllegalCharacters(n):
+        case Just(char):
+            return (ContentText(char), found.end())
+        case _:
+            raise _Malformed(
+                f"Invalid character from {'hexadecimal' if hexadecimal else 'decimal'} character reference.", i
+            )
+
+
+def _contents(settings: ParseSettings, value: str, i: int) -> T.List[Content] =
+    """An attribute's value, which starts at i."""
+    [ContentText(_normal(value))] if value and "&" not in value else [
+        ContentText(_normal(piece.group())) if piece.group()[0] != "&"
+        else _whole_reference(settings, piece.group(), i)
+        for piece in _attribute_content.finditer(value)
+    ]
+
+
+def _whole_reference(settings: ParseSettings, piece: str, i: int) -> Content:
+    try:
+        return _reference_at(settings, piece, 0)[0]
+    except _Malformed as err:
+        raise _Malformed(err.args[0], i) from None
+
+
+def _attributes(settings: ParseSettings, text: str, i: int) -> T.List[_TAttribute] =
+    [
+        (_split_name(name), _contents(settings, double or single, i))
+        for name, double, single in _find_attributes(text)
+    ] if text else []
+
+
+def _declared_entities(subset: str?) -> T.List[(str; str)] = [
+    (name, quoted[1:-1]) for parameter, name, quoted in _find_declared(subset or "") if name and not parameter
+]
+
+
+def _tag_at(settings: ParseSettings, text: str, i: int) -> (Token; int)?:
+    """The token that starts with a < at i, and where it ends, unless it isn't one."""
+    match text[i + 1 : i + 2]:
+        case "/":
+            return _found(_end.match(text, i), found => TokenEndElement(_split_name(found[1])))
+        case "?":
+            return _instruction_at(settings, text, i)
+        case "!":
+            return _marked_at(settings, text, i)
+        case _:
+            return _found(_begin.match(text, i), found => (
+                TokenBeginElement(_split_name(found[1]), _attributes(settings, found[2], i), bool(found[3]), 0)
+            ))
+
+
+def _found(found: _re.Match[str]?, make: _re.Match[str] -> Token) -> (Token; int)? =
+    None if found is None else (make(found), found.end())
+
+
+def _instruction_at(settings: ParseSettings, text: str, i: int) -> (Token; int)?:
+    declaration = _xml_declaration.match(text, i)
+    if declaration:
+        return (TokenXMLDeclaration(_attributes(settings, declaration[1], i)), declaration.end())
+    found = _instruction.match(text, i)
+    # (<?xml ...?> with something else in it isn't an instruction either)
+    return _found(
+        found if found and found[1] != "xml" else None, found => TokenInstruction(Instruction(found[1], found[2]))
+    )
+
+
+def _marked_at(settings: ParseSettings, text: str, i: int) -> (Token; int)?:
+    """The same, for one that starts with <!."""
+    if text.startswith("<!--", i):
+        return _found(_comment.match(text, i), found => TokenComment(found[1]))
+    if text.startswith("<![CDATA[", i):
+        return _found(_cdata.match(text, i), found => TokenCDATA(found[1]))
+    return _found(_doctype.match(text, i), _doctype_token$(settings))
+
+
+def _doctype_token(settings: ParseSettings, found: _re.Match[str]) -> Token:
+    name, public, public_id, public_uri, system, system_uri, subset = found.groups()
+    external: Maybe[ExternalID] = (
+        Just(PublicID(public_id[1:-1], public_uri[1:-1])) if public
+        else Just(SystemID(system_uri[1:-1])) if system
+        else nothing
+    )
+    entities = [] if settings.psIgnoreInternalEntityDeclarations else _declared_entities(subset)
+    return TokenDoctype(name, external, entities)
+
+
+def _token_at(settings: ParseSettings, text: str, i: int, at_end: bool) -> (Token; int)?:
+    """
+    The token at i, and where it ends, or None if that depends on what comes
+    next. Raises a _Malformed if there can't be one.
+    """
+    if text[i] == "&":
+        if not at_end and _unfinished_reference.match(text, i):
+            return None
+        content, end = _reference_at(settings, text, i)
+        return (TokenContent(content), end)
+    if text[i] != "<":
+        found = _text.match(text, i)
+        if found is None or (found.end() == len(text) and not at_end):
+            return None
+        return (TokenContent(ContentText(_normal(found[0]))), found.end())
+    token = _tag_at(settings, text, i)
+    # (the newline after some of them belongs to them)
+    if token is None or (
+        token[1] == len(text) and not at_end and token[0] `isinstance` (TokenXMLDeclaration, TokenDoctype)
+    ):
+        if at_end or (token is None and _cannot_end(text, i)):
+            raise _Malformed(_expected(text, i), i)
+        return None
+    return token
+
+
+def _cannot_end(text: str, i: int) -> bool =
+    """Whether a tag isn't one, whatever comes next."""
+    text[i + 1 : i + 2] not in ("", "!", "?") and not _unfinished_tag.match(text, i)
+
+
+def _expected(text: str, i: int) -> str = (
+    "close tag" if text.startswith("</", i)
+    else "instruction" if text.startswith("<?", i)
+    else "comment" if text.startswith("<!--", i)
+    else "CDATA" if text.startswith("<![", i)
+    else "DOCTYPE" if text.startswith("<!", i)
+    else "open tag"
+)
+
+
+# Tokens from text. The state is the text that's left, and where it starts:
+
+
+data _Unread(text: str, position: Position)
+data _Failed(error: Exception)
+
+
+_unread = _Unread("", Position(1, 1, 0))
+
+
+case def _tokenize:
+    """
+    Reads tokens, each with where it is. When one's malformed, the ones before
+    it still come out first, and then the next step raises.
+    """
+    type(settings: ParseSettings, state: T.Any, chunk: str?) -> _Step
+    case(_, _Failed(err), _):
+        raise err
+    case(settings, _Unread(text, position), chunk) =
+        _tokens_from(settings, text + (chunk or ""), 0, position, chunk is None, ())
+
+
+def _tokens_from(
+    settings: ParseSettings, text: str, i: int, position: Position, at_end: bool, found: T.Any
+) -> _Step:
+    if i == len(text):
+        return (_Unread("", position), _in_order(found))
+    try:
+        token = _token_at(settings, text, i, at_end)
+    except _Malformed as err:
+        failure = ParseError([err.args[0]], "Failed reading", position)
+        return (_Failed(failure), _in_order(found))
+    if token is None:
+        return (_Unread(text[i:], position), _in_order(found))
+    end = position.after(text[i : token[1]])
+    return _tokens_from(settings, text, token[1], end, at_end, ((PositionRange(position, end), token[0]), found))
+
+
+def _in_order(linked: T.Any) -> T.List[T.Any] = list(unfold(cell => cell or None, linked))[::-1]
+
+
+# Events from tokens. The state is the entities that have been declared, and the namespaces of
+# each element that's open, innermost first:
+
+
+data _Level(default: Maybe[str], prefixes: T.Mapping[str, str])
+
+
+_top = _Level(nothing, {})
+_XML_NAMESPACE = "http://www.w3.org/XML/1998/namespace"
+
+
+def _is_xmlns(name: _TName) -> bool = name[0] == "xmlns" or name == ("", "xmlns")
+
+
+def _declare(level: _Level, attribute: _TAttribute) -> _Level:
+    (prefix, local), value = attribute
+    namespace = _flat(value)
+    if prefix:
+        return level._replace(prefixes={**level.prefixes, local: namespace})
+    return level._replace(default=Just(namespace) if namespace else nothing)
+
+
+def _to_name(is_attribute: bool, level: _Level, name: _TName) -> Name:
+    prefix, local = name
+    if not prefix:
+        return _name(local, None if is_attribute or not level.default `isinstance` Just else level.default.x, None)
+    return _name(local, _XML_NAMESPACE if prefix == "xml" else level.prefixes.get(prefix), prefix)
+
+
+@_lru_cache(1024)
+def _name(local: str, namespace: str?, prefix: str?) -> Name =
+    """A document's names are mostly the same ones, so this saves memory."""
+    Name(local, nothing if namespace is None else Just(namespace), nothing if prefix is None else Just(prefix))
+
+
+case def _token_to_events:
+    type(settings: ParseSettings, entities: T.Any, levels: T.Any, token: Token) -> (T.Any; T.Any; T.List[Event])
+    case(
+        _, entities, levels, TokenContent(ContentText(_)) as token
+    ) = (entities, levels, [EventContent(token.content)])
+    case(settings, entities, levels, TokenBeginElement(name, attributes, closed, _)):
+        declared = [attribute for attribute in attributes if _is_xmlns(attribute[0])]
+        level = reduce(_declare, declared, levels[0] if levels else _top)
+        event_name = _to_name(False, level, name)
+        kept = attributes if settings.psRetainNamespaces or not declared else [
+            attribute for attribute in attributes if not _is_xmlns(attribute[0])
+        ]
+        begin = EventBeginElement(event_name, [
+            (
+                Name(f"xmlns:{key[1]}") if key[0] == "xmlns" else _to_name(True, level, key),
+                _resolved(settings, entities, value) if entities else value,
+            )
+            for key, value in kept
+        ])
+        if closed:
+            return (entities, levels, [begin, EventEndElement(event_name)])
+        return (entities, (level, levels), [begin])
+    case(_, entities, levels, TokenEndElement(name)):
+        level, outer = levels or (_top, ())
+        return (entities, outer, [EventEndElement(_to_name(False, level, name))])
+    case(settings, entities, levels, TokenContent(ContentEntity(name)) as token):
+        expanded = _expand(settings, entities, [token]) if name in entities else None
+        if expanded is None:
+            return (entities, levels, [EventContent(token.content)])
+        inner_levels, events = _events_of(settings, levels, expanded)
+        return (entities, inner_levels, events)
+    case(_, entities, levels, TokenDoctype(name, external, declared)) =
+        ({**dict(reversed(declared)), **entities}, levels, [EventBeginDoctype(name, external), EventEndDoctype()])
+    case(_, entities, levels, TokenComment(text)) = (entities, levels, [EventComment(text)])
+    case(_, entities, levels, TokenCDATA(text)) = (entities, levels, [EventCDATA(text)])
+    case(_, entities, levels, TokenInstruction(instruction)) = (entities, levels, [EventInstruction(instruction)])
+    case(_, entities, levels, TokenXMLDeclaration(_)) = (entities, levels, [])
+
+
+def _events_of(settings: ParseSettings, levels: T.Any, tokens: Token$[]) -> (T.Any; T.List[Event]):
+    """The events of what an entity stands for."""
+    states = list(scan((at, token) => _token_to_events(settings, {}, at[1], token), tokens, ({}, levels, [])))
+    return (states[-1][1], [event for _, _, events in states for event in events])
+
+
+def _resolved(settings: ParseSettings, entities: T.Any, value: T.List[Content]) -> T.List[Content] =
+    """An attribute's value, with what its entities stand for."""
+    [
+        token.content
+        for content in value
+        for token in _expand(settings, entities, [TokenContent(content)]) ?? [TokenContent(content)]
+        if token `isinstance` TokenContent
+    ] if any(content `isinstance` ContentEntity for content in value) else value
+
+
+def _expand(settings: ParseSettings, entities: T.Any, tokens: T.List[Token]) -> T.List[Token]?:
+    """
+    What there is instead of the entities in some tokens, or None if one isn't
+    known, isn't well formed, or comes to too much. Each entity that's
+    replaced counts, so an entity that has itself in it does too.
+    """
+
+    def go(waiting: T.Any, size: int, found: T.Any) -> T.List[Token]?:
+        if size > settings.psEntityExpansionSizeLimit:
+            return None
+        if not waiting:
+            return _in_order(found)
+        token, rest = waiting
+        if not (token `isinstance` TokenContent and token.content `isinstance` ContentEntity):
+            return go(rest, size + len(_render_token(token).encode()), (token, found))
+        inside = _inside(settings, entities, token.content.name)
+        return (
+            None
+            if inside is None
+            else go(reduce((linked, inner) => (inner, linked), reversed(inside), rest), size + 1, found)
+        )
+
+    return go(reduce((linked, token) => (token, linked), reversed(tokens), ()), 0, ())
+
+
+def _inside(settings: ParseSettings, entities: T.Any, name: str) -> T.List[Token]?:
+    if name not in entities:
+        return None
+    try:
+        return [token for _, token in _transduce(_partial(_tokenize, settings), _unread, [entities[name]])]
+    except ParseError:
+        return None
+
+
+_no_events = ({}, ())
+
+
+def _eventize(settings: ParseSettings, at: _Step, positioned: T.Any) -> _Step:
+    """Events with where they are, from a token with where it is."""
+    position, token = positioned
+    (entities_before, levels_before), _ = at
+    entities, levels, events = _token_to_events(settings, entities_before, levels_before, token)
+    return ((entities, levels), [(Just(position), event) for event in events])
+
+
+_no_text = (_unread, _no_events)
+
+
+def _parse_step(settings: ParseSettings, state: T.Any, chunk: str?) -> _Step:
+    """Events with where they are, from text, but without the beginning and the end of the document."""
+    unread, at = state
+    # (a byte order mark isn't part of the document)
+    text = chunk.removeprefix("\ufeff") if chunk and unread == _unread else chunk
+    new_unread, tokens = _tokenize(settings, unread, text)
+    states = list(scan(_partial(_eventize, settings), tokens, (at, [])))
+    return ((new_unread, states[-1][0]), flatten(map(.[1], states)))
+
+
+def _parse_events(settings: ParseSettings, text: str) -> T.Any$[] = (
+    # (in pieces, since keeping the tokens of a large document around makes garbage collection slow)
+    [(nothing, EventBeginDocument())]
+    :: _transduce(_partial(_parse_step, settings), _no_text, (text[i : i + 65536] for i in range(0, len(text), 65536)))
+    :: [(nothing, EventEndDocument())]
+)
+
+
+# The encoding of some bytes:
+
+
+_marks = [
+    (b"\0\0\xfe\xff", "utf-32-be"),
+    (b"\xff\xfe\0\0", "utf-32-le"),
+    (b"\xfe\xff", "utf-16-be"),
+    (b"\xff\xfe", "utf-16-le"),
+    (b"\xef\xbb\xbf", "utf-8"),
+]
+_unmarked = {
+    b"\0\0\0<": "utf-32-be",
+    b"<\0\0\0": "utf-32-le",
+    b"\0<\0?": "utf-16-be",
+    b"<\0?\0": "utf-16-le",
+}
+_declared_encoding = _re.compile(rb"""<\?xml[^>]*?\sencoding\s*=\s*["']([\w.:-]+)["']""")
+
+
+def _encoding_of(start: bytes) -> (str; int):
+    """The name of an encoding, and how many bytes to skip, from how a document starts."""
+    marked = [(name, len(mark)) for mark, name in _marks if start.startswith(mark)]
+    declared = _declared_encoding.match(start)
+    return (
+        marked[0] if marked
+        else (_unmarked[start[:4]], 0) if start[:4] in _unmarked
+        else (_known_encoding(declared[1].decode("ascii", "replace")), 0) if declared
+        else ("utf-8", 0)
+    )
+
+
+def _known_encoding(name: str) -> str:
+    try:
+        # (bytes that say in ASCII that they're UTF-16 can't be)
+        return name if "<".encode(name) == b"<" else "utf-8"
+    except (LookupError, UnicodeError):
+        return "utf-8"
+
+
+# Settings for writing:
+
+
+type _AttrOrder = (Name, T.Mapping[Name, str]) -> (Name; str)$[]
+
+
+def _in_name_order(_: Name, attributes: T.Mapping[Name, str]) -> T.List[(Name; str)] = sorted(attributes.items(), key=.[0])
+
+
+data RenderSettings(
+    rsPretty: bool = False,
+    rsNamespaces: (str; str)[] = (),
+    rsAttrOrder: _AttrOrder = _in_name_order,
+    rsUseCDATA: Content -> bool = const(False),
+    rsXMLDeclaration: bool = True,
+):
+    """
+    data RenderSettings = RenderSettings {rsPretty :: Bool, rsNamespaces :: [(Text, Text)], rsAttrOrder :: Name -> Map Name Text -> [(Name, Text)], rsUseCDATA :: Content -> Bool, rsXMLDeclaration :: Bool}
+    -- whether to put elements on lines of their own; prefixes and what
+    --  namespaces they're for, to declare at the start; what order the
+    --  attributes of a Text.XML element go in; what text to write as CDATA;
+    --  and whether to start with <?xml ...?>
+    """
+
+
+# Text from tokens:
+
+
+# (written as they are, a \r would be read as a newline, and in an attribute, all of these as spaces)
+_text_escapes = str.maketrans({"<": "&lt;", ">": "&gt;", "&": "&amp;", "\r": "&#13;"})
+_attribute_escapes = str.maketrans(
+    {"<": "&lt;", "&": "&amp;", '"': "&quot;", "\t": "&#9;", "\n": "&#10;", "\r": "&#13;"}
+)
+
+
+def _render_name(name: _TName) -> str = f"{name[0]}:{name[1]}" if name[0] else name[1]
+
+
+def _render_attributes(before: str, attributes: _TAttribute$[]) -> str = "".join(
+    f'{before}{_render_name(name)}="{"".join(_render_content(_attribute_escapes, content) for content in value)}"'
+    for name, value in attributes
+)
+
+
+case def _render_content:
+    type(escapes: T.Any, content: Content) -> str
+    case(escapes, ContentText(text)) = text.translate(escapes)
+    case(_, ContentEntity(name)) = f"&{name};"
+
+
+case def _render_token:
+    type(token: Token) -> str
+    case(TokenContent(content)) = _render_content(_text_escapes, content)
+    case(TokenBeginElement(name, attributes, closed, indent)) =
+        f"<{_render_name(name)}{_render_attributes(before, unique)}{'/>' if closed else '>'}" where:
+            # (the first of the attributes with the same name)
+            unique = list({key: (key, value) for key, value in reversed(attributes)}.values())[::-1] if len(
+                {key for key, _ in attributes}
+            ) < len(attributes) else attributes
+            before = " " if indent == 0 or len(unique) < 3 else "\n" + " " * indent
+    case(TokenEndElement(name)) = f"</{_render_name(name)}>"
+    case(TokenCDATA(text)) = f"<![CDATA[{text.replace(']]>', ']]]]><![CDATA[>')}]]>"
+    case(TokenComment(text)) = f"<!--{text}-->"
+    case(TokenInstruction(Instruction(target, text))) = f"<?{target} {text}?>"
+    case(TokenDoctype(name, external, _)) = f"<!DOCTYPE {name}{maybe('', _render_external, external)}>"
+    case(TokenXMLDeclaration(attributes)) = f"<?xml{_render_attributes(' ', attributes)}?>"
+
+
+case def _render_external:
+    type(external: ExternalID) -> str
+    case(SystemID(uri)) = f' SYSTEM "{uri}"'
+    case(PublicID(public, uri)) = f' PUBLIC "{public}" "{uri}"'
+
+
+# Tokens from events. The state is the namespaces of the elements that are open, how many there
+# are, and an element that's about to begin, because if it ends right away it's written <a/>:
+
+
+data _Writing(levels: T.Any, depth: int, beginning: EventBeginElement?)
+
+
+_no_writing = _Writing((), 0, None)
+_xml_declaration_token = TokenXMLDeclaration([
+    (("", "version"), [ContentText("1.0")]),
+    (("", "encoding"), [ContentText("UTF-8")]),
+])
+
+
+def _render_event(settings: RenderSettings, state: _Writing, event: Event?) -> (_Writing; T.List[str]):
+    if state.beginning is None:
+        return _render_next(settings, state, event)
+    closed = event `isinstance` EventEndElement and event.name == state.beginning.name
+    token, level = _begin_token(settings, state, state.beginning, closed)
+    written = _render_token(token)
+    if closed:
+        return (state._replace(beginning=None), [written])
+    new_state, following = _render_next(settings, _Writing((level, state.levels), state.depth + 1, None), event)
+    return (new_state, [written, *following])
+
+
+case def _render_next:
+    type(settings: RenderSettings, state: _Writing, event: Event?) -> (_Writing; T.List[str])
+    case(_, state, EventBeginElement(_, _) as event) = (state._replace(beginning=event), [])
+    case(settings, state, EventContent(content)) = (state, [_render_token(token)]) where:
+        token = TokenCDATA(content[0]) if settings.rsUseCDATA(content) else TokenContent(content)
+    case(_, state, EventEndElement(name)):
+        level, outer = state.levels or (_top, ())
+        return (_Writing(outer, state.depth - 1, None), [_render_token(TokenEndElement(_from_name(level, name)))])
+    case(_, state, EventComment(text)) = (state, [_render_token(TokenComment(text))])
+    case(_, state, EventCDATA(text)) = (state, [_render_token(TokenCDATA(text))])
+    case(_, state, EventInstruction(instruction)) = (state, [_render_token(TokenInstruction(instruction))])
+    case(_, state, EventBeginDoctype(name, external)) = (state, [_render_token(TokenDoctype(name, external, []))])
+    case(settings, state, EventBeginDocument()) =
+        (state, [_render_token(_xml_declaration_token)] if settings.rsXMLDeclaration else [])
+    case(_, state, _) = (state, [])
+
+
+# (here, a level's prefixes are from namespaces to prefixes)
+
+
+def _from_name(level: _Level, name: Name) -> _TName:
+    """How to write the name of an element whose namespace has been declared."""
+    local, namespace = name.nameLocalName, name.nameNamespace
+    if namespace == Just(_XML_NAMESPACE):
+        return ("xml", local)
+    if namespace `isinstance` Just and namespace != level.default:
+        return (level.prefixes[namespace.x], local)
+    return ("", local)
+
+
+def _begin_token(settings: RenderSettings, state: _Writing, event: EventBeginElement, closed: bool) -> (Token; _Level):
+    outer = state.levels[0] if state.levels else _top
+    own_level, name, own = _begin_name(outer, event.name)
+    unique = list({key: (key, value) for key, value in reversed(event.attributes)}.items())
+    level, attributes = reduce(_add_attribute, [attribute for _, attribute in unique], (own_level, own))
+    present = {key for key, _ in attributes}
+    # (the settings' namespaces are declared by the root)
+    added = [] if state.levels else [
+        (prefix, uri) for prefix, uri in settings.rsNamespaces if ("xmlns", prefix) not in present
+    ]
+    declared: T.List[_TAttribute] = [(("xmlns", prefix), [ContentText(uri)]) for prefix, uri in added]
+    return (
+        TokenBeginElement(
+            name,
+            declared + attributes,
+            closed,
+            2 + 4 * state.depth if settings.rsPretty else 0,
+        ),
+        level._replace(prefixes={**{uri: prefix for prefix, uri in added}, **level.prefixes}) if added else level,
+    )
+
+
+def _begin_name(level: _Level, name: Name) -> (_Level; _TName; T.List[_TAttribute]):
+    """How to write an element's name, and what that has to declare."""
+    local, namespace, prefix = name.nameLocalName, name.nameNamespace, name.namePrefix
+    if namespace == Just(_XML_NAMESPACE):
+        return (level, ("xml", local), [])
+    if namespace == level.default:
+        return (level, ("", local), [])
+    if not namespace `isinstance` Just:
+        return (level._replace(default=nothing), ("", local), [(("", "xmlns"), [])])
+    uri = namespace.x
+    if not prefix `isinstance` Just:
+        return (level._replace(default=namespace), ("", local), [(("", "xmlns"), [ContentText(uri)])])
+    if level.prefixes.get(uri) == prefix.x:
+        return (level, (prefix.x, local), [])
+    return (
+        level._replace(prefixes={**level.prefixes, uri: prefix.x}),
+        (prefix.x, local),
+        [(("xmlns", prefix.x), [ContentText(uri)])],
+    )
+
+
+def _add_attribute(
+    at: (_Level; T.List[_TAttribute]), attribute: (Name; Content[])
+) -> (_Level; T.List[_TAttribute]):
+    """Puts an attribute before the others, and what it has to declare before that."""
+    (level, attributes), (name, value) = at, attribute
+    if not name.nameNamespace `isinstance` Just:
+        return (level, [(_split_name(name.nameLocalName), list(value)), *attributes])
+    uri = name.nameNamespace.x
+    if uri == _XML_NAMESPACE:
+        return (level, [(("xml", name.nameLocalName), list(value)), *attributes])
+    if uri in level.prefixes:
+        return (level, [((level.prefixes[uri], name.nameLocalName), list(value)), *attributes])
+    prefix = _unused(maybe("ns", ident, name.namePrefix), set(level.prefixes.values()))
+    return (
+        level._replace(prefixes={**level.prefixes, uri: prefix}),
+        [(("xmlns", prefix), [ContentText(uri)]), ((prefix, name.nameLocalName), list(value)), *attributes],
+    )
+
+
+def _unused(prefix: str, used: T.Set[str]) -> str = _unused(prefix + "_", used) if prefix in used else prefix
+
+
+# Events on lines of their own. The state is how many elements are open, and what's waiting to
+# see what comes next: an element that's beginning, or some text:
+
+
+data _Layout(level: int, beginning: EventBeginElement? = None, contents: T.Tuple[Content, ...] = ())
+
+
+_no_layout = _Layout(0)
+_newline = EventContent(ContentText("\n"))
+
+
+def _indented(level: int, events: Event[]) -> T.List[Event] = [
+    EventContent(ContentText("    " * level)), *events, _newline
+]
+
+
+def _words(text: str) -> str = " ".join(text.split())
+
+
+case def _tidied:
+    """Text with its spaces and newlines each as one space, unless there's nothing else."""
+    type(content: Content) -> T.List[Event]
+    case(ContentText(text)) = [EventContent(ContentText(words)) for words in [_words(text)] if words]
+    case(content) = [EventContent(content)]
+
+
+case def _prettify:
+    type(state: _Layout, event: Event?) -> (_Layout; T.List[Event])
+    case(state, EventContent(content) if state.beginning is None) = (
+        state._replace(contents=(*state.contents, content)), []
+    )
+    case(state, EventCDATA(text) if state.beginning is None) =
+        (state._replace(contents=(*state.contents, ContentText(text))), [])
+    case(state, event if state.contents) = (new_state, [*(_indented(state.level, tidied) if tidied else []), *events]) where:
+        tidied = [tidy for content in state.contents for tidy in _tidied(content)]
+        new_state, events = _prettify_next(state.level, event)
+    case(_Layout(level, None, _), event) = _prettify_next(level, event)
+    case(_Layout(level, beginning, _), EventEndElement(_) as event) =
+        (_Layout(level), _indented(level, [beginning, event]))
+    case(_Layout(level, beginning, _), event) = (new_state, [*_indented(level, [beginning]), *events]) where:
+        new_state, events = _prettify(_Layout(level + 1), event)
+
+
+case def _prettify_next:
+    type(level: int, event: Event?) -> (_Layout; T.List[Event])
+    case(level, EventBeginElement(_, _) as event) = (_Layout(level, event), [])
+    case(level, EventEndElement(_) as event) = (_Layout(outer), _indented(outer, [event])) where:
+        outer = max(0, level - 1)
+    case(level, EventInstruction(_) as event) = (_Layout(level), _indented(level, [event]))
+    case(level, EventComment(text)) = (_Layout(level), _indented(level, [EventComment(f" {_words(text)} ")]))
+    case(level, (EventBeginDocument() | EventEndDoctype()) as event) = (_Layout(level), [event, _newline])
+    case(level, None) = (_Layout(level), [])
+    case(level, event) = (_Layout(level), [event])
+
+
+type _Rendering = (_Layout; _Writing)
+
+
+_no_rendering: _Rendering = (_no_layout, _no_writing)
+
+
+def _render(settings: RenderSettings, state: _Rendering, event: Event?) -> (_Rendering; T.List[str]):
+    """The text of an event, which can come later."""
+    layout, writing = state
+    # (without a declaration, there's nothing at the beginning to put a newline after)
+    pretty = settings.rsPretty and (settings.rsXMLDeclaration or not event `isinstance` EventBeginDocument)
+    new_layout, events = _prettify(layout, event) if pretty else (layout, [] if event is None else [event])
+    pieces: T.List[Event?] = [*events, *([None] if event is None else [])]
+    steps = list(scan((at, piece) => _render_event(settings, at[0], piece), pieces, (writing, [])))
+    return ((new_layout, steps[-1][0]), [text for _, texts in steps for text in texts])
+
+
+def _render_events(settings: RenderSettings, events: Event$[]) -> str =
+    """A whole document."""
+    "".join(_transduce(_partial(_render, settings), _no_rendering, events))
+
+
+__all__ = ["ParseSettings", "RenderSettings", "DecodeEntities", "DecodeIllegalCharacters"]

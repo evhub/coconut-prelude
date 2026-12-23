@@ -1,0 +1,468 @@
+"""
+Text.XML.Unresolved (from the xml-conduit package): whole documents, in the types of
+Data.XML.Types, where references to entities that aren't known are left as they are. It's
+like Text.XML, whose types are simpler, otherwise.
+"""
+
+import typing as T
+from itertools import groupby as _groupby
+
+from prelude.base.classes import \fmap, bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Data.ByteString.Builder import Builder
+from prelude.Data.Conduit import ConduitT, await_, fuse, leftover
+from prelude.Data.Conduit.Combinators import sinkList, yieldMany
+import prelude.Data.ByteString as _B
+from prelude.Data.XML.Types import (
+    Attributes,
+    ContentText,
+    Doctype,
+    Document,
+    Element,
+    Event,
+    EventBeginDoctype,
+    EventBeginDocument,
+    EventBeginElement,
+    EventCDATA,
+    EventComment,
+    EventContent,
+    EventEndDoctype,
+    EventEndDocument,
+    EventEndElement,
+    EventInstruction,
+    MiscComment,
+    MiscInstruction,
+    Miscellaneous,
+    Name,
+    Node,
+    NodeComment,
+    NodeContent,
+    NodeElement,
+    NodeInstruction,
+    Prologue,
+)
+import prelude.Text.XML.Stream.Parse as _P
+import prelude.Text.XML.Stream.Render as _R
+from prelude.Text.XML.Stream.Internal import (
+    ParseSettings,
+    RenderSettings,
+    _encoding_of,
+    _parse_events,
+    _render_events,
+)
+from prelude.Text.XML.Stream.Parse import EventPos
+
+
+# What can go wrong:
+
+
+class InvalidEventStream(Exception):
+    """
+    data InvalidEventStream
+        = ContentAfterRoot EventPos
+        | MissingRootElement
+        | InvalidInlineDoctype EventPos
+        | MissingEndElement Name (Maybe EventPos)
+        | UnterminatedInlineDoctype
+    -- the events aren't a document's; catch this for any of them
+    """
+
+
+def _show_at(positioned: EventPos) -> str = maybe("", position => f"{position.__show__()}: ", positioned[0])
+
+
+class ContentAfterRoot(InvalidEventStream):
+    """There's something (this exception's argument) that isn't in the root element."""
+
+    def __str__(self) -> str = f"{_show_at(self.args[0])}Found content after root element: {self.args[0][1]!r}"
+
+
+class MissingRootElement(InvalidEventStream):
+    """There aren't any elements."""
+
+    def __str__(self) -> str = "Missing root element"
+
+
+class InvalidInlineDoctype(InvalidEventStream):
+    """There's something (this exception's argument) in the doctype."""
+
+    def __str__(self) -> str = f"{_show_at(self.args[0])}Invalid content inside doctype: {self.args[0][1]!r}"
+
+
+class UnterminatedInlineDoctype(InvalidEventStream):
+    """The doctype doesn't end."""
+
+    def __str__(self) -> str = "Unterminated doctype declaration"
+
+
+class MissingEndElement(InvalidEventStream):
+    """The element with this name (the first argument) doesn't end before something else (the second) does."""
+
+    def __str__(self) -> str = maybe(
+        f"Document ended while expected end element for: {self.args[0].clark}",
+        at => f"{_show_at(at)}Expected end element for: {self.args[0].clark}, but received: {at[1]!r}",
+        self.args[1],
+    )
+
+
+# Documents from events:
+
+
+data _Open(name: Name, attributes: Attributes, nodes: T.Any, outer: _Open?):
+    """An element that hasn't ended: its nodes so far, last first, and the one that it's in."""
+
+
+case def _node_of:
+    """The node that an event is, unless it's something else."""
+    type(event: Event) -> Node?
+    case(EventContent(content)) = NodeContent(content)
+    case(EventCDATA(text)) = NodeContent(ContentText(text))
+    case(EventComment(text)) = NodeComment(text)
+    case(EventInstruction(instruction)) = NodeInstruction(instruction)
+    case(_) = None
+
+
+def _finished(\open: _Open) -> Element =
+    Element(\open.name, \open.attributes, _compressed(list(unfold(cell => cell or None, \open.nodes))[::-1]))
+
+
+case def _is_text:
+    type(node: Node) -> bool
+    case(NodeContent(ContentText(_))) = True
+    case(_) = False
+
+
+def _compressed(nodes: T.List[Node]) -> T.List[Node] =
+    """Joins text that's next to other text."""
+    nodes if len(nodes) < 2 or not any(_is_text(first) and _is_text(second) for first, second in zip(nodes, nodes[1:])) else [
+        node
+        for is_text, run in _groupby(nodes, _is_text)
+        for node in (
+            [NodeContent(ContentText("".join(node.content.text for node in T.cast(T.Any, run))))] if is_text else run
+        )
+    ]
+
+
+def _within(\open: _Open, node: Node) -> _Open =
+    _Open(\open.name, \open.attributes, (node, \open.nodes), \open.outer)
+
+
+def _advance(\open: _Open, positioned: EventPos?) -> _Open | Element:
+    """What's open after another event, or the whole element if that was the end of it."""
+    match positioned:
+        case (_, EventEndElement(name)) if name == \open.name:
+            element = _finished(\open)
+            return element if \open.outer is None else _within(\open.outer, NodeElement(element))
+        case (_, EventBeginElement(name, attributes)):
+            return _Open(name, attributes, (), \open)
+        case (_, event):
+            node = _node_of(event)
+            if node is not None:
+                return _within(\open, node)
+            raise MissingEndElement(\open.name, Just(positioned))
+        case _:
+            raise MissingEndElement(\open.name, nothing)
+
+
+def _read_element(events: T.Iterator[EventPos], \open: _Open) -> Element:
+    """The element that has just begun, given the events after that."""
+    after = _advance(\open, next(events, None))
+    return after if after `isinstance` Element else _read_element(events, after)
+
+
+case def _misc_of:
+    """What an event is outside of the root element: a list of one, or none for whitespace, unless it's something else."""
+    type(event: Event) -> T.List[Miscellaneous]?
+    case(EventInstruction(instruction)) = [MiscInstruction(instruction)]
+    case(EventComment(text)) = [MiscComment(text)]
+    case(EventContent(ContentText(text)) if not text.strip()) = []
+    case(_) = None
+
+
+def _read_misc(
+    events: T.Iterator[EventPos], found: T.Tuple[Miscellaneous, ...]
+) -> (T.Tuple[Miscellaneous, ...]; EventPos?):
+    """What's there before something else, and that."""
+    positioned = next(events, None)
+    misc = None if positioned is None else _misc_of(positioned[1])
+    return (found, positioned) if misc is None else _read_misc(events, (*found, *misc))
+
+
+case def _read_doctype:
+    type(events: T.Iterator[EventPos], following: EventPos?) -> (Maybe[Doctype]; T.Tuple[Miscellaneous, ...]; EventPos?)
+    case(events, (_, EventBeginDoctype(name, external))):
+        end = next(events, None)
+        if end is None:
+            raise UnterminatedInlineDoctype()
+        if end[1] != EventEndDoctype():
+            raise InvalidInlineDoctype(end)
+        after, following = _read_misc(events, ())
+        return (Just(Doctype(name, external)), after, following)
+    case(_, following) = (nothing, (), following)
+
+
+def _document_of(positioned: EventPos$[]) -> Document:
+    events = iter(positioned)
+    first = next(events, None)
+    starting = iter(([] if first is None or first[1] == EventBeginDocument() else [first]) :: events)
+    before, following = _read_misc(starting, ())
+    doctype, after, beginning = _read_doctype(starting, following)
+    match beginning:
+        case (_, EventBeginElement(name, attributes)):
+            root = _read_element(starting, _Open(name, attributes, (), None))
+            epilogue, last = _read_misc(starting, ())
+            extra = next(starting, None) if last is not None and last[1] == EventEndDocument() else last
+            if extra is not None:
+                raise ContentAfterRoot(extra)
+            return Document(Prologue(before, doctype, after), root, epilogue)
+        case (_, event) if event != EventEndDocument():
+            raise ContentAfterRoot(beginning)
+        case _:
+            raise MissingRootElement()
+
+
+def fromEvents() -> ConduitT[EventPos, T.Any, Document] =
+    """
+    fromEvents :: MonadThrow m => ConduitT EventPos o m Document
+    -- throws an InvalidEventStream if the events aren't a document's
+    """
+    \fmap(_document_of, sinkList)
+
+
+def elementFromEvents() -> ConduitT[EventPos, T.Any, Maybe[Element]] =
+    """
+    elementFromEvents :: MonadThrow m => ConduitT EventPos o m (Maybe Element)
+    -- reads one element, unless something else is next
+    """
+    await_ `bind` _on_first
+
+
+case def _on_first:
+    type(positioned: Maybe[EventPos]) -> ConduitT[EventPos, T.Any, Maybe[Element]]
+    case(Just((_, EventBeginElement(name, attributes)))) = _await_element(_Open(name, attributes, (), None))
+    case(Just(positioned)) = leftover(positioned) `seqM` pure(nothing)
+    case(Nothing()) = pure(nothing)
+
+
+@do
+async def _await_element(\open: _Open) -> ConduitT[EventPos, T.Any, Maybe[Element]]:
+    after = _advance(\open, maybe(None, ident, await await_))
+    return pure(Just(after)) if after `isinstance` Element else _await_element(after)
+
+
+# Changing every node of an element, without a stack frame for each element that's in another:
+
+
+data _Changing(element: T.Any, waiting: T.Iterator[T.Any], done: T.Any, outer: _Changing?)
+
+
+def _with(at: _Changing, node: T.Any) -> _Changing = _Changing(at.element, at.waiting, (node, at.done), at.outer)
+
+
+def _convert(
+    make: (T.Any, T.List[T.Any]) -> T.Any, wrap: T.Any -> T.Any, on_node: T.Any -> T.Any, element: T.Any
+) -> T.Any =
+    """
+    An element, given how to make one from the old one and its new nodes, how to
+    make a node of that, and what to do to nodes that aren't elements.
+    """
+    _convert_from(make, wrap, on_node, _Changing(element, iter(element.elementNodes), (), None))
+
+
+def _convert_from(make: T.Any, wrap: T.Any, on_node: T.Any, at: _Changing) -> T.Any:
+    node = next(at.waiting, None)
+    if node is None:
+        made = make(at.element, list(unfold(cell => cell or None, at.done))[::-1])
+        if at.outer is None:
+            return made
+        return _convert_from(make, wrap, on_node, _with(at.outer, wrap(made)))
+    inner = getattr(node, "element", None)
+    if inner is None:
+        return _convert_from(make, wrap, on_node, _with(at, on_node(node)))
+    return _convert_from(make, wrap, on_node, _Changing(inner, iter(inner.elementNodes), (), at))
+
+
+# Events from documents:
+
+
+case def _misc_event:
+    type(misc: Miscellaneous) -> Event
+    case(MiscInstruction(instruction)) = EventInstruction(instruction)
+    case(MiscComment(text)) = EventComment(text)
+
+
+def toEvents(document: Document) -> T.List[Event] =
+    """
+    toEvents :: Document -> [Event]
+    """
+    [
+        EventBeginDocument(),
+        *map(_misc_event, prologue.prologueBefore),
+        *maybe(
+            [], doctype => [EventBeginDoctype(doctype.doctypeName, doctype.doctypeID), EventEndDoctype()], prologue.prologueDoctype
+        ),
+        *map(_misc_event, prologue.prologueAfter),
+        *elementToEvents(document.documentRoot),
+        *map(_misc_event, document.documentEpilogue),
+        EventEndDocument(),
+    ] where:
+        prologue = document.documentPrologue
+
+
+def elementToEvents(element: Element) -> T.List[Event] =
+    """
+    elementToEvents :: Element -> [Event]
+    """
+    list(unfold(_next_piece, (NodeElement(element), ())))
+
+
+case def _next_piece:
+    """The next event of a linked list of nodes and events, and what's left of it."""
+    type(waiting: T.Any) -> (Event; T.Any)?
+    case(()) = None
+    case((NodeElement(Element(name, attributes, nodes)), rest)) =
+        (
+            EventBeginElement(name, attributes),
+            reduce((linked, node) => (node, linked), reversed(nodes), (EventEndElement(name), rest)),
+        )
+    case((NodeContent(content), rest)) = (EventContent(content), rest)
+    case((NodeComment(text), rest)) = (EventComment(text), rest)
+    case((NodeInstruction(instruction), rest)) = (EventInstruction(instruction), rest)
+    case((event, rest)) = (event, rest)
+
+
+# Reading:
+
+
+def _trying[A](func: () -> A) -> Either[Exception, A]:
+    try:
+        return Right(func())
+    except Exception as err:
+        return Left(err)
+
+
+def parseText_(settings: ParseSettings, text: str) -> Document =
+    """
+    parseText_ :: ParseSettings -> Text -> Document
+    -- raises what parseText returns
+    """
+    _document_of(_parse_events(settings, text))
+
+
+def parseText(settings: ParseSettings, text: str) -> Either[Exception, Document] =
+    """
+    parseText :: ParseSettings -> Text -> Either SomeException Document
+    """
+    _trying(() => parseText_(settings, text))
+
+
+def _decoded(document: bytes) -> str = document[skipped:].decode(name) where:
+    name, skipped = _encoding_of(document)
+
+
+def parseLBS_(settings: ParseSettings, document: bytes) -> Document =
+    """
+    parseLBS_ :: ParseSettings -> ByteString -> Document
+    """
+    parseText_(settings, _decoded(document))
+
+
+def parseLBS(settings: ParseSettings, document: bytes) -> Either[Exception, Document] =
+    """
+    parseLBS :: ParseSettings -> ByteString -> Either SomeException Document
+    """
+    _trying(() => parseLBS_(settings, document))
+
+
+def readFile(settings: ParseSettings, path: str) -> IO[Document] =
+    """
+    readFile :: ParseSettings -> FilePath -> IO Document
+    """
+    _B.readFile(path) `bind` (document => IO(() => parseLBS_(settings, document)))
+
+
+def sinkDoc(settings: ParseSettings) -> ConduitT[bytes, T.Any, Document] =
+    """
+    sinkDoc :: MonadThrow m => ParseSettings -> ConduitT ByteString o m Document
+    """
+    fuse(_P.parseBytesPos(settings), fromEvents())
+
+
+def sinkTextDoc(settings: ParseSettings) -> ConduitT[str, T.Any, Document] =
+    """
+    sinkTextDoc :: MonadThrow m => ParseSettings -> ConduitT Text o m Document
+    """
+    fuse(_P.parseTextPos(settings), fromEvents())
+
+
+# Writing:
+
+
+def _render_document(settings: RenderSettings, document: Document) -> str = _render_events(
+    settings, toEvents(document)
+)
+
+
+def renderLBS(settings: RenderSettings, document: Document) -> bytes =
+    """
+    renderLBS :: RenderSettings -> Document -> ByteString
+    """
+    _render_document(settings, document).encode()
+
+
+def writeFile(settings: RenderSettings, path: str, document: Document) -> IO[T.Any] =
+    """
+    writeFile :: RenderSettings -> FilePath -> Document -> IO ()
+    """
+    _B.writeFile(path, renderLBS(settings, document))
+
+
+def renderText(settings: RenderSettings, document: Document) -> ConduitT[T.Any, str, T.Any] =
+    """
+    renderText :: (MonadThrow m, PrimMonad m) => RenderSettings -> Document -> ConduitT i Text m ()
+    """
+    fuse(yieldMany(toEvents(document)), _R.renderText(settings))
+
+
+def renderBytes(settings: RenderSettings, document: Document) -> ConduitT[T.Any, bytes, T.Any] =
+    """
+    renderBytes :: PrimMonad m => RenderSettings -> Document -> ConduitT i ByteString m ()
+    """
+    fuse(yieldMany(toEvents(document)), _R.renderBytes(settings))
+
+
+def renderBuilder(settings: RenderSettings, document: Document) -> ConduitT[T.Any, Builder, T.Any] =
+    """
+    renderBuilder :: Monad m => RenderSettings -> Document -> ConduitT i Builder m ()
+    """
+    fuse(yieldMany(toEvents(document)), _R.renderBuilder(settings))
+
+
+__all__ = [
+    "ParseSettings",
+    "RenderSettings",
+    "InvalidEventStream",
+    "ContentAfterRoot",
+    "MissingRootElement",
+    "InvalidInlineDoctype",
+    "UnterminatedInlineDoctype",
+    "MissingEndElement",
+    "fromEvents",
+    "elementFromEvents",
+    "toEvents",
+    "elementToEvents",
+    "parseText_",
+    "parseText",
+    "parseLBS_",
+    "parseLBS",
+    "readFile",
+    "sinkDoc",
+    "sinkTextDoc",
+    "renderLBS",
+    "writeFile",
+    "renderText",
+    "renderBytes",
+    "renderBuilder",
+]

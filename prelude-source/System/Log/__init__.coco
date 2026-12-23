@@ -1,0 +1,6 @@
+"""
+System.Log: see System.Log.FastLogger, and Control.Monad.Logger for a class
+of monads that log messages.
+"""
+
+__all__ = []

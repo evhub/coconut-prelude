@@ -1,0 +1,62 @@
+"""
+Network.WebSockets.Connection.PingPong: closing a connection whose other side has
+stopped answering.
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Just, Unit
+from prelude.Control.Concurrent.Async import waitAnyCancel, withAsync
+from prelude.Control.Concurrent.MVar import takeMVar
+from prelude.Control.Exception import throwIO
+from prelude.Network.WebSockets.Connection import Connection, pingThread
+from prelude.System.Timeout import timeout
+
+
+class PongTimeout(Exception):
+    """
+    data PongTimeout = PongTimeout
+    -- the other side didn't answer a ping in time
+    """
+
+
+data PingPongOptions(pingInterval: int = 15, pongTimeout: int = 30, pingAction: IO[T.Any] = IO.__pure__(())):
+    """
+    data PingPongOptions = PingPongOptions {pingInterval :: Int, pongTimeout :: Int, pingAction :: IO ()}
+    -- how often to send a ping, and how long to go without an answer, in
+    --  seconds; and what to do after each ping
+    """
+
+
+#: defaultPingPongOptions :: PingPongOptions
+defaultPingPongOptions: PingPongOptions = PingPongOptions()
+
+
+def withPingPong(options: PingPongOptions, connection: Connection, app: Connection -> IO[T.Any]) -> IO[Unit] =
+    """
+    withPingPong :: PingPongOptions -> Connection -> (Connection -> IO ()) -> IO ()
+    -- runs the application, which has to be receiving for pongs to be
+    --  noticed, and sends pings, until it ends or there's a PongTimeout
+    """
+    withAsync(app(connection), running => (
+        withAsync(pingThread(connection, options.pingInterval, options.pingAction), pinging => (
+            withAsync(_heartbeat(options, connection), beating => waitAnyCancel([running, pinging, beating]))
+        ))
+    )) `seqM` IO.__pure__(())
+
+
+@do
+async def _heartbeat(options: PingPongOptions, connection: Connection) -> IO[Unit]:
+    answered = await timeout(options.pongTimeout * 1000000, takeMVar(connection.connectionHeartbeat))
+    return _heartbeat(options, connection) if answered `isinstance` Just else throwIO(PongTimeout())
+
+
+__all__ = [
+    "PongTimeout",
+    "PingPongOptions",
+    "defaultPingPongOptions",
+    "withPingPong",
+]

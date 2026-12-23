@@ -1,0 +1,74 @@
+"""
+Control.AutoUpdate (the auto-update package): something that's needed often,
+such as the time, but only has to be computed once in a while.
+
+    @do
+    async def main() -> IO[Unit]:
+        getTime = await mkAutoUpdate(UpdateSettings(getCurrentTime))    # at most once a second
+        return forever(getTime `bind` print)
+
+Haskell's version updates the value in a thread of its own. This one does it
+when the value is asked for, if it's old by then, so there's never a thread
+that isn't needed (updateSpawnThreshold and updateThreadName are there for
+the sake of its interface, but change nothing).
+"""
+
+import typing as T
+import time as _time
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Concurrent.MVar import modifyMVar, newMVar
+
+
+data UpdateSettings[A](
+    updateAction: IO[A],
+    updateFreq: int = 1000000,
+    updateSpawnThreshold: int = 3,
+    updateThreadName: str = "AutoUpdate",
+):
+    """
+    data UpdateSettings a = UpdateSettings
+        { updateFreq :: Int  -- microseconds between updates
+        , updateSpawnThreshold :: Int
+        , updateAction :: IO a
+        , updateThreadName :: String
+        }
+    """
+
+
+#: defaultUpdateSettings :: UpdateSettings ()
+defaultUpdateSettings: UpdateSettings[Unit] = UpdateSettings(IO.__pure__(()))
+
+
+def mkAutoUpdate[A](settings: UpdateSettings[A]) -> IO[IO[A]] =
+    """
+    mkAutoUpdate :: UpdateSettings a -> IO (IO a)
+    """
+    mkAutoUpdateWithModify(settings, _ => settings.updateAction)
+
+
+def mkAutoUpdateWithModify[A](settings: UpdateSettings[A], modify: A -> IO[A]) -> IO[IO[A]] =
+    """
+    mkAutoUpdateWithModify :: UpdateSettings a -> (a -> IO a) -> IO (IO a)
+    -- after the first time, it's made from what it was
+    """
+    \fmap(state => modifyMVar(state, current), newMVar(nothing)) where:
+        def updated(action: IO[A]) -> IO[T.Any] =
+            action `bind` (value => IO(() => (Just((value, _time.monotonic())), value)))
+
+        case def current:
+            type(state: Maybe[(A; float)]) -> IO[T.Any]
+            case(Just((value, since)) as state if (_time.monotonic() - since) * 1000000 < settings.updateFreq) =
+                IO.__pure__((state, value))
+            case(Just((value, _))) = updated(modify(value))
+            case(_) = updated(settings.updateAction)
+
+
+__all__ = [
+    "UpdateSettings",
+    "defaultUpdateSettings",
+    "mkAutoUpdate",
+    "mkAutoUpdateWithModify",
+]

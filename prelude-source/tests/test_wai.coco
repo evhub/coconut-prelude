@@ -12,7 +12,7 @@ import typing as T
 
 import pytest
 
-from prelude import \fmap, Just, Left, Right, IO, Unit, bind, mapM_, nothing, show, unIO
+from prelude import \fmap, Just, Left, Right, IO, Unit, bind, seqM, mapM_, nothing, show, unIO
 from prelude.Control.Concurrent import forkIO, killThread, threadDelay
 from prelude.Control.Concurrent.Chan import newChan, writeChan
 from prelude.Control.Monad.Trans.Resource import runResourceT, withInternalState
@@ -62,6 +62,9 @@ from prelude.Network.Wai.Handler.Warp import (
     withApplicationSettings,
 )
 import prelude.Network.Wai.Handler.Warp as Warp
+from prelude.Network.Wai.Handler.WebSockets import websocketsOr
+from prelude.Network.WebSockets import acceptRequest, defaultConnectionOptions, receiveData, sendTextData
+import prelude.Wuss as Wuss
 from prelude.Network.Wai.Handler.WarpTLS import runTLSSocket, tlsSettings
 from prelude.Network.Wai.Header import contentLength, parseQValueList, replaceHeader
 from prelude.Network.Wai.Middleware.AcceptOverride import acceptOverride
@@ -841,8 +844,12 @@ def test_warp_tls(tmp_path: T.Any) -> None:
     if made is None or made.returncode != 0:
         pytest.skip("there's no openssl to make a certificate with")
     port, sock = unIO(openFreePort())
-    server = unIO(forkIO(runTLSSocket(tlsSettings(cert, key), _quiet, sock, (req, respond) => (
-        respond(responseLBS(status200, [], show(req.isSecure).encode()))
+    server = unIO(forkIO(runTLSSocket(tlsSettings(cert, key), _quiet, sock, websocketsOr(
+        defaultConnectionOptions,
+        pending => acceptRequest(pending) `bind` (
+            connection => receiveData(str, connection) `bind` sendTextData$(connection)
+        ),
+        (req, respond) => respond(responseLBS(status200, [], show(req.isSecure).encode())),
     ))))
     url = Client.parseRequest_(f"https://localhost:{port}/")
     trusting = unIO(Client.newManager(mkManagerSettings(() => ssl.create_default_context(cafile=cert))))
@@ -852,6 +859,12 @@ def test_warp_tls(tmp_path: T.Any) -> None:
     assert unverified.content `isinstance` Client.InternalException
     elsewhere: T.Any = raised(() => unIO(Client.httpLbs(url._replace(host=b"127.0.0.1"), trusting)))
     assert elsewhere.content `isinstance` Client.InternalException
+    # a WebSocket over TLS
+    trusted = Wuss.Config(() => ssl.create_default_context(cafile=cert))
+    page = Wuss.runSecureClientWithConfig("localhost", port, "/", trusted, defaultConnectionOptions, [], connection => (
+        sendTextData(connection, "x" * 100000) `seqM` receiveData(str, connection)
+    ))
+    assert unIO(page) == "x" * 100000
     # and what isn't TLS doesn't stop the server
     assert b"HTTP" not in _talk(port, b"GET / HTTP/1.0\r\n\r\n")
     assert unIO(Client.httpLbs(url, trusting)).responseBody == b"True"

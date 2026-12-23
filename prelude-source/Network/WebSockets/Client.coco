@@ -1,0 +1,135 @@
+"""
+Network.WebSockets.Client: connecting to a WebSocket. For one whose address starts with
+wss://, see Wuss.
+"""
+
+import socket as _socket
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO
+from prelude.base.types import Unit
+import prelude.base.http1 as _H
+from prelude.Control.Exception import bracket
+from prelude.Network.WebSockets.Connection import Connection, _connection
+from prelude.Network.WebSockets.Connection.Options import ConnectionOptions, defaultConnectionOptions
+from prelude.Network.WebSockets.Http import (
+    ConnectionTimeout,
+    Headers,
+    OtherHandshakeException,
+    RequestHead,
+    _read_response_head,
+    encodeRequestHead,
+)
+from prelude.Network.WebSockets.Hybi13 import createRequest, finishResponse
+from prelude.Network.WebSockets.Stream import Stream, close, makeSocketStream, write
+from prelude.Network.WebSockets.Types import ClientConnection, ConnectionClosed
+
+
+#: type ClientApp a = Connection -> IO a
+type ClientApp[A] = Connection -> IO[A]
+
+
+def runClient[A](host: str, port: int, path: str, app: ClientApp[A]) -> IO[A] =
+    """
+    runClient :: String -> Int -> String -> ClientApp a -> IO a
+    -- connects, and closes the connection when the application's done
+    """
+    runClientWith(host, port, path, defaultConnectionOptions, [], app)
+
+
+def runClientWith[A](
+    host: str, port: int, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[A]
+) -> IO[A] =
+    """
+    runClientWith :: String -> Int -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
+    """
+    bracket(
+        IO(() => _connect(host, port, options.connectionTimeout)),
+        sock => IO(sock.close),
+        sock => runClientWithSocket(
+            sock, host if port == 80 else f"{host}:{port}", path or "/", options, headers, app
+        ),
+    )
+
+
+def _connect(host: str, port: int, seconds: int) -> T.Any:
+    try:
+        return _H.connect_tcp(host, port, seconds)
+    except _socket.timeout:
+        raise ConnectionTimeout() from None
+
+
+def runClientWithSocket[A](
+    sock: T.Any, host: str, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[A]
+) -> IO[A] =
+    """
+    runClientWithSocket :: Socket -> String -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
+    """
+    bracket(
+        IO(() => makeSocketStream(sock)),
+        close,
+        stream => runClientWithStream(stream, host, path, options, headers, app),
+    )
+
+
+def runClientWithStream[A](
+    stream: Stream, host: str, path: str, options: ConnectionOptions, headers: Headers, app: ClientApp[A]
+) -> IO[A]:
+    """
+    runClientWithStream :: Stream -> String -> String -> ConnectionOptions -> Headers -> ClientApp a -> IO a
+    """
+    return newClientConnection(stream, host, path, options, headers).__bind__(app)
+
+
+@do
+async def newClientConnection(
+    stream: Stream, host: str, path: str, options: ConnectionOptions, headers: Headers
+) -> IO[Connection]:
+    """
+    newClientConnection :: Stream -> String -> String -> ConnectionOptions -> Headers -> IO Connection
+    -- asks for a WebSocket, over something that's connected already
+    """
+    request = await createRequest(host.encode(), path.encode(), False, headers)
+    await write(stream, encodeRequestHead(request))
+    await checkServerResponse(stream, request)
+    return streamToClientConnection(stream, options)
+
+
+def checkServerResponse(stream: Stream, request: RequestHead) -> IO[Unit] =
+    """
+    checkServerResponse :: Stream -> RequestHead -> IO ()
+    -- throws a HandshakeException if the server didn't agree
+    """
+    IO(() => _check_response(stream, request)) `seqM` IO.__pure__(())
+
+
+def _check_response(stream: Stream, request: RequestHead) -> None:
+    try:
+        response = _read_response_head(stream)
+    except ConnectionClosed:
+        raise OtherHandshakeException(
+            "Network.WebSockets.Client.newClientConnection: no handshake response from server"
+        ) from None
+    finishResponse(request, response)
+
+
+def streamToClientConnection(stream: Stream, options: ConnectionOptions) -> IO[Connection] =
+    """
+    streamToClientConnection :: Stream -> ConnectionOptions -> IO Connection
+    -- a connection that the server has agreed to already
+    """
+    _connection(ClientConnection(), options, [], stream)
+
+
+__all__ = [
+    "runClient",
+    "runClientWith",
+    "runClientWithSocket",
+    "runClientWithStream",
+    "checkServerResponse",
+    "streamToClientConnection",
+    "ClientApp",
+    "newClientConnection",
+]

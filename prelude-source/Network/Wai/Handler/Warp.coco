@@ -26,7 +26,6 @@ caches, and HTTP/2 work.
 import email.utils as _email
 import os as _os
 import socket as _socket
-import sys as _sys
 import threading as _threading
 import time as _time
 import traceback as _traceback
@@ -34,7 +33,7 @@ import typing as T
 
 from prelude.base.classes import bind, \fmap
 from prelude.base.io import IO, unIO
-from prelude.base.masking import _interruptible_point, _masked, _wait_until
+from prelude.base.masking import _masked, _wait_until
 from prelude.base.types import Just, Maybe, Nothing, Unit, maybe, nothing
 import prelude.base.http1 as _H
 from prelude.Control.Concurrent import ThreadId, forkIO, killThread, myThreadId
@@ -749,22 +748,6 @@ def _bind(settings: Settings) -> T.Any:
     return sock
 
 
-def _accept(sock: T.Any) -> (T.Any; T.Any)?:
-    """A connection, if one comes soon."""
-    _interruptible_point()
-    if not _H._is_ready(sock, False, 0.05):
-        return None
-    try:
-        return sock.accept()
-    except (BlockingIOError, ConnectionError):
-        return None
-    except OSError as err:
-        # (such as having too many files open, which might not last)
-        print(f"Network.Wai.Handler.Warp: {err}", file=_sys.stderr)
-        _time.sleep(0.1)
-        return None
-
-
 type _Wrap = T.Any -> (T.Any; bool)
 
 
@@ -787,7 +770,7 @@ def _listen(settings: Settings, sock: T.Any, wrap: _Wrap, app: Application) -> N
         unIO(forkIO(IO(() => live.running(serve))))
 
     while not stopping.is_set():
-        _accept(sock) |?*> (client, addr) => start(client, _address(addr))
+        _H.accept(sock, "Network.Wai.Handler.Warp") |?*> (client, addr) => start(client, _address(addr))
     sock.close()
     live.wait(maybe(float("inf"), float, settings.settingsGracefulShutdownTimeout))
 

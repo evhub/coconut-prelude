@@ -246,3 +246,35 @@ def test_awaiting_values() -> None:
 async def _awaiting(x: T.Any) -> Maybe[int]:
     y = await x
     return Just(y)
+
+
+def test_long_block() -> None:
+    @do
+    async def many(n: int) -> Maybe[int]:
+        counted = [0]
+        while counted[0] < n:
+            counted[0] += await Just(1)  # NOQA (a block with a loop in it)
+        return pure(counted[0])
+
+    assert many(20000) == Just(20000)
+
+    # placeholders are resolved, and end the block, as they would be with bind
+    @do
+    async def checked(n: int) -> Maybe[int]:
+        a = await Just(n)
+        b = await pure(a + 1)
+        await guard(b > 2)
+        c = await (Just(b) if b < 10 else nothing)
+        return pure(c)
+
+    assert [checked(n) for n in (1, 2, 9)] == [nothing, Just(3), nothing]
+
+    # a list's block is replayed, with the results in order
+    @do
+    async def digits() -> T.List[(int; int; int)]:
+        a = await among([1, 2])
+        b = await among([3, 4])
+        c = await among([5, 6])
+        return [(a, b, c)]
+
+    assert digits() == [(a, b, c) for a in (1, 2) for b in (3, 4) for c in (5, 6)]

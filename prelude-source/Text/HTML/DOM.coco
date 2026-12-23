@@ -1,0 +1,167 @@
+"""
+Text.HTML.DOM (the html-conduit package): HTML, whether or not it's valid, as
+Text.XML's documents, that Text.XML.Cursor can look for things in.
+
+    page = fromDocument(parseLBS(unIO(readFile("page.html"))))
+    page |> descendant >=> element("a") >=> attribute("href")    # where its links go
+
+    renderText(RenderSettings(), parseLT("<p>Cats &amp; dogs<br>Mice"))
+    # '...<p>Cats &amp; dogs<br/>Mice</p>'
+
+What isn't closed ends where what it's in does, elements that are never
+closed, such as br, end where they begin, and end tags that don't end anything
+are left out, as are the doctype and processing instructions. If there's more
+than one element at the top, they're put in an html one. Names are as they're
+written, so that in <A></a>, there's an element whose name is A.
+"""
+
+import codecs as _codecs
+import typing as T
+
+import prelude.Text.XML.Unresolved as _U
+from prelude.base.classes import \fmap
+from prelude.base.io import IO
+from prelude.base.types import nothing
+import prelude.Data.ByteString as _B
+from prelude.Data.Conduit import Conduit, ConduitT, fuse
+from prelude.Data.Conduit.Combinators import sinkList
+from prelude.Data.XML.Types import (
+    Content, ContentText, Event, EventBeginElement, EventComment, EventContent, EventEndElement,
+)
+from prelude.Text.HTML.TagStream import Comment, TagClose, TagOpen, Text, Token, _tokenize, tokenStream
+from prelude.Text.XML import Document, NodeElement, _resolved
+from prelude.Text.XML.Stream.Internal import _name, _transduce
+from prelude.Text.XML.Stream.Parse import _stepping
+
+
+_void = {
+    "area", "base", "br", "col", "command", "embed", "hr", "img", "input", "keygen", "link", "meta", "param", "source",
+    "track", "wbr",
+}
+
+# Which elements are open is a linked list of their names, last first: (name, outer), or ().
+type _Open = T.Any
+
+
+case def _events_of:
+    """The events that a token (or None at the end) is, and what's open then."""
+    type(\open: _Open, token: Token?) -> (_Open; T.List[Event])
+    case(\open, TagOpen(name, _, _) if name.startswith("?")) = (\open, [])
+    case(\open, TagOpen(name, attributes, closed)):
+        element = _name(name, None, None)
+        contents: T.List[(T.Any; T.List[Content])] = [
+            (_name(key, None, None), [ContentText(value)]) for key, value in attributes.items()
+        ]
+        begin = EventBeginElement(element, contents)
+        return (
+            (\open, [begin, EventEndElement(element)]) if closed or name.lower() in _void else ((name, \open), [begin])
+        )
+    case(\open, TagClose(name) if name.lower() in map(str.lower, _names(\open))) = _closed(\open, name.lower(), [])
+    case(\open, Text(text)) = (\open, [EventContent(ContentText(text))])
+    case(\open, Comment(text)) = (\open, [EventComment(text)])
+    case(\open, None) = _closed(\open, None, [])
+    case(\open, _) = (\open, [])
+
+
+def _names(\open: _Open) -> str$[] = unfold(cell => cell or None, \open)
+
+
+case def _closed:
+    """After the innermost elements end, through the one with a name, or else all of them."""
+    type(\open: _Open, name: str?, events: T.List[Event]) -> (_Open; T.List[Event])
+    case((innermost, outer), name, events):
+        \ended: T.List[Event] = [*events, EventEndElement(_name(innermost, None, None))]
+        return (outer, \ended) if innermost.lower() == name else _closed(outer, name, \ended)
+    case(\open, _, events) = (\open, events)
+
+
+# Events:
+
+
+#: eventConduitText :: Monad m => ConduitT Text Event m ()
+eventConduitText: Conduit[str, Event] = fuse(tokenStream, _stepping(_events_of, ()))
+
+
+def _decode_step(decoder: _codecs.IncrementalDecoder, chunk: bytes?) -> (_codecs.IncrementalDecoder; T.List[str]) =
+    (decoder, [text] if text else []) where:
+        text = decoder.decode(chunk or b"", chunk is None)
+
+
+def _utf8() -> _codecs.IncrementalDecoder = _codecs.getincrementaldecoder("utf-8-sig")("replace")
+
+
+def eventConduit() -> Conduit[bytes, Event] =
+    """
+    eventConduit :: Monad m => ConduitT ByteString Event m ()
+    -- from UTF-8 (a decoder remembers what it has read, so each use needs one of its own)
+    """
+    fuse(_stepping(_decode_step, _utf8()), eventConduitText)
+
+
+# Documents:
+
+
+def _document(chunks: str$[]) -> Document:
+    events = _transduce(_events_of, (), _transduce(_tokenize, "", chunks))
+    html = _name("html", None, None)
+    document = _resolved(_U._document_of(
+        (nothing, event) for event in ([EventBeginElement(html, [])] :: events :: [EventEndElement(html)])
+    ))
+    elements = [node.element for node in document.documentRoot.elementNodes if node `isinstance` NodeElement]
+    return document._replace(documentRoot=elements[0]) if len(elements) == 1 else document
+
+
+def parseLT(html: str) -> Document =
+    """
+    parseLT :: Text -> Document
+    """
+    _document([html])
+
+
+def parseSTChunks(chunks: str$[]) -> Document =
+    """
+    parseSTChunks :: [Text] -> Document
+    """
+    _document(chunks)
+
+
+def parseLBS(html: bytes) -> Document =
+    """
+    parseLBS :: ByteString -> Document
+    -- from UTF-8
+    """
+    parseBSChunks([html])
+
+
+def parseBSChunks(chunks: bytes$[]) -> Document =
+    """
+    parseBSChunks :: [ByteString] -> Document
+    """
+    _document(_transduce(_decode_step, _utf8(), chunks))
+
+
+#: sinkDocText :: MonadThrow m => ConduitT Text o m Document
+sinkDocText: ConduitT[str, T.Any, Document] = \fmap(parseSTChunks, sinkList)
+
+#: sinkDoc :: MonadThrow m => ConduitT ByteString o m Document
+sinkDoc: ConduitT[bytes, T.Any, Document] = \fmap(parseBSChunks, sinkList)
+
+
+def readFile(path: str) -> IO[Document] =
+    """
+    readFile :: FilePath -> IO Document
+    """
+    \fmap(parseLBS, _B.readFile(path))
+
+
+__all__ = [
+    "eventConduitText",
+    "eventConduit",
+    "parseLT",
+    "parseSTChunks",
+    "parseLBS",
+    "parseBSChunks",
+    "sinkDocText",
+    "sinkDoc",
+    "readFile",
+]

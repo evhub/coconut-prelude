@@ -1,0 +1,395 @@
+"""
+Text.XML (the xml-conduit package): whole XML documents, as trees.
+
+    document = parseText_(ParseSettings(), '<a href="/?x=1&amp;y=2">1 &lt; <b>2</b></a>')
+    document.documentRoot.elementAttributes["href"] == "/?x=1&y=2"
+    renderText(RenderSettings(), Document(Prologue(), Element("p", {"class": "x"}, ["Hi, ", Element("em", {}, ["you"])])))
+    # '<?xml version="1.0" encoding="UTF-8"?><p class="x">Hi, <em>you</em></p>'
+
+A name can be written as a str, "p" or "{http://www.w3.org/1999/xhtml}p", and text and
+elements can be put right in an Element's nodes. To find things in a document, see
+Text.XML.Cursor; for files that are too large to keep, Text.XML.Stream.Parse and
+.Render; and to keep references to entities that aren't known, Text.XML.Unresolved.
+
+Haskell's settings have a default, def; here that's ParseSettings() or
+RenderSettings(), which take whatever should be different.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind
+from prelude.base.io import IO
+from prelude.base.types import Either, Left, Right, either
+from prelude.Control.Exception import throwIO
+from prelude.Data.Conduit import ConduitT
+from prelude.Data.XML.Types import (
+    Content,
+    ContentEntity,
+    ContentText,
+    Doctype,
+    ExternalID,
+    Instruction,
+    MiscComment,
+    MiscInstruction,
+    Miscellaneous,
+    Name,
+    Prologue,
+    PublicID,
+    SystemID,
+    toName,
+)  # NOQA (re-exported)
+import prelude.Data.ByteString as _B
+import prelude.Data.XML.Types as _X
+import prelude.Text.XML.Unresolved as _U
+from prelude.Text.XML.Stream.Internal import ParseSettings, RenderSettings  # NOQA (re-exported)
+from prelude.Text.XML.Stream.Parse import decodeHtmlEntities, decodeXmlEntities  # NOQA (re-exported)
+from prelude.Text.XML.Stream.Render import orderAttrs  # NOQA (re-exported)
+from prelude.Text.XML.Unresolved import _trying
+from prelude.util import deriving
+
+
+class Attributes(dict[Name, str]):
+    """
+    type Attributes = Map Name Text
+    -- the attributes of an element, that can be looked up by strs too
+    """
+
+    def __getitem__(self, name: Name | str) -> str = dict.__getitem__(self, T.cast(Name, name))
+
+    def get(self, name: Name | str, default: T.Any = None) -> T.Any = dict.get(self, T.cast(Name, name), default)
+
+
+data Element(elementName: Name, elementAttributes: Attributes, elementNodes: Node[]):
+    """
+    data Element = Element {elementName :: Name, elementAttributes :: Map Name Text, elementNodes :: [Node]}
+    """
+
+    def __new__(
+        cls,
+        elementName: Name | str,
+        elementAttributes: T.Mapping[T.Any, str] = frozendict(),
+        elementNodes: (Node | Element | str)$[] = (),
+    ) -> Element =
+        makedata(  # type: ignore
+            cls,
+            toName(elementName),
+            Attributes({toName(name): value for name, value in elementAttributes.items()}),
+            list(map(toNode, elementNodes)),
+        )
+
+
+union Node:
+    """
+    data Node = NodeElement Element | NodeInstruction Instruction | NodeContent Text | NodeComment Text
+    """
+    data NodeElement(element: Element)
+    data NodeInstruction(instruction: Instruction)
+    data NodeContent(content: str)
+    data NodeComment(comment: str)
+
+
+case def toNode:
+    """
+    toNode :: IsString Node => String -> Node
+    -- a node from text, or from an element; nodes stay as they are
+    """
+    type(x: Node | Element | str) -> Node
+    case(x `isinstance` str) = NodeContent(x)
+    case(x `isinstance` Element) = NodeElement(x)
+    case(node) = node
+
+
+data Document(documentPrologue: Prologue, documentRoot: Element, documentEpilogue: Miscellaneous[] = ()):
+    """
+    data Document = Document {documentPrologue :: Prologue, documentRoot :: Element, documentEpilogue :: [Miscellaneous]}
+    """
+
+
+deriving("Ord", "Read")(NodeElement, NodeInstruction, NodeContent, NodeComment)
+
+
+class UnresolvedEntityException(Exception):
+    """
+    data UnresolvedEntityException = UnresolvedEntityException (Set Text)
+    -- the names of entities that it's not known what they stand for
+    """
+
+    def __init__(self, entities: T.FrozenSet[str]) -> None:
+        super().__init__(entities)
+        self.entities = entities  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"Unresolved entities: {', '.join(sorted(self.entities))}"
+
+
+class XMLException(Exception):
+    """
+    data XMLException = InvalidXMLFile FilePath SomeException
+    -- what's wrong with a file
+    """
+
+    def __init__(self, path: str, error: Exception) -> None:
+        super().__init__(path, error)
+        self.path = path  # NOQA (an exception's fields)
+        self.error = error  # NOQA (an exception's fields)
+
+    def __str__(self) -> str = f"Error parsing XML file {self.path}: {self.error}"
+
+
+# To and from the types that keep entities:
+
+
+def toXMLDocument(document: Document) -> _X.Document =
+    """
+    toXMLDocument :: Document -> X.Document
+    """
+    _to_document(RenderSettings(), document)
+
+
+def _to_document(settings: RenderSettings, document: Document) -> _X.Document =
+    _X.Document(document.documentPrologue, _to_element(settings, document.documentRoot), document.documentEpilogue)
+
+
+def toXMLElement(element: Element) -> _X.Element =
+    """
+    toXMLElement :: Element -> X.Element
+    """
+    _to_element(RenderSettings(), element)
+
+
+def _to_element(settings: RenderSettings, element: Element) -> _X.Element =
+    _U._convert(make, _X.NodeElement, toXMLNode, element) where:
+        def make(element: Element, nodes: T.List[_X.Node]) -> _X.Element = _X.Element(
+            element.elementName,
+            [
+                (name, [ContentText(value)])
+                for name, value in settings.rsAttrOrder(element.elementName, element.elementAttributes)
+            ],
+            nodes,
+        )
+
+
+case def toXMLNode:
+    """
+    toXMLNode :: Node -> X.Node
+    """
+    type(node: Node) -> _X.Node
+    case(NodeElement(element)) = _X.NodeElement(toXMLElement(element))
+    case(NodeInstruction(instruction)) = _X.NodeInstruction(instruction)
+    case(NodeContent(text)) = _X.NodeContent(ContentText(text))
+    case(NodeComment(text)) = _X.NodeComment(text)
+
+
+def _unresolved(element: _X.Element) -> T.FrozenSet[str] =
+    """The entities that are in an element's text and attributes."""
+    frozenset(
+        content.name
+        for event in _U.elementToEvents(element)
+        for content in _contents_of(event)
+        if content `isinstance` ContentEntity
+    )
+
+
+case def _contents_of:
+    type(event: _X.Event) -> Content$[]
+    case(_X.EventContent(content)) = [content]
+    case(_X.EventBeginElement(_, attributes)) = [content for _, contents in attributes for content in contents]
+    case(_) = []
+
+
+def fromXMLDocument(document: _X.Document) -> Either[T.FrozenSet[str], Document] =
+    """
+    fromXMLDocument :: X.Document -> Either (Set Text) Document
+    -- or the names of entities that aren't known
+    """
+    \fmap(
+        root => Document(document.documentPrologue, root, document.documentEpilogue),
+        fromXMLElement(document.documentRoot),
+    )
+
+
+def fromXMLElement(element: _X.Element) -> Either[T.FrozenSet[str], Element] =
+    """
+    fromXMLElement :: X.Element -> Either (Set Text) Element
+    """
+    Left(unresolved) if unresolved else Right(_U._convert(_from_element, NodeElement, _from_node, element)) where:
+        unresolved = _unresolved(element)
+
+
+def _from_element(element: _X.Element, nodes: T.List[Node]) -> Element =
+    # (makedata, since the names and nodes don't need to be made into what they are already)
+    makedata(Element, element.elementName, attributes, nodes) where:
+        attributes = Attributes({name: _X._flat(contents) for name, contents in element.elementAttributes})
+
+
+case def _from_node:
+    type(node: _X.Node) -> Node
+    case(_X.NodeElement(element)) = NodeElement(_from_element(element, list(map(_from_node, element.elementNodes))))
+    case(_X.NodeInstruction(instruction)) = NodeInstruction(instruction)
+    case(_X.NodeContent(content)) = NodeContent(_X._flat([content]))
+    case(_X.NodeComment(text)) = NodeComment(text)
+
+
+def fromXMLNode(node: _X.Node) -> Either[T.FrozenSet[str], Node] =
+    """
+    fromXMLNode :: X.Node -> Either (Set Text) Node
+    """
+    \fmap(.elementNodes[0], fromXMLElement(_X.Element(toName("_"), [], [node])))
+
+
+# Reading:
+
+
+def _resolved(document: _X.Document) -> Document =
+    """Raises an UnresolvedEntityException."""
+    match fromXMLDocument(document):
+        case Right(found) = found
+        case Left(entities) = _raise(UnresolvedEntityException(entities))
+
+
+def _raise(err: Exception) -> T.Any:
+    raise err
+
+
+def parseText_(settings: ParseSettings, text: str) -> Document =
+    """
+    parseText_ :: ParseSettings -> Text -> Document
+    -- raises what parseText returns
+    """
+    _resolved(_U.parseText_(settings, text))
+
+
+def parseText(settings: ParseSettings, text: str) -> Either[Exception, Document] =
+    """
+    parseText :: ParseSettings -> Text -> Either SomeException Document
+    -- or a ParseError, an InvalidEventStream, or an UnresolvedEntityException
+    """
+    _trying(() => parseText_(settings, text))
+
+
+def parseLBS_(settings: ParseSettings, document: bytes) -> Document =
+    """
+    parseLBS_ :: ParseSettings -> ByteString -> Document
+    """
+    _resolved(_U.parseLBS_(settings, document))
+
+
+def parseLBS(settings: ParseSettings, document: bytes) -> Either[Exception, Document] =
+    """
+    parseLBS :: ParseSettings -> ByteString -> Either SomeException Document
+    -- in the encoding that the document says it's in, or else in UTF-8
+    """
+    _trying(() => parseLBS_(settings, document))
+
+
+def readFile(settings: ParseSettings, path: str) -> IO[Document] =
+    """
+    readFile :: ParseSettings -> FilePath -> IO Document
+    -- throws an XMLException if it isn't one
+    """
+    _B.readFile(path) `bind` (
+        bs => either(err => throwIO(XMLException(path, err)), IO.__pure__, parseLBS(settings, bs))
+    )
+
+
+def fromEvents() -> ConduitT[_U.EventPos, T.Any, Document] =
+    """
+    fromEvents :: MonadThrow m => ConduitT EventPos o m Document
+    """
+    \fmap(_resolved, _U.fromEvents())
+
+
+def sinkDoc(settings: ParseSettings) -> ConduitT[bytes, T.Any, Document] =
+    """
+    sinkDoc :: MonadThrow m => ParseSettings -> ConduitT ByteString o m Document
+    """
+    \fmap(_resolved, _U.sinkDoc(settings))
+
+
+def sinkTextDoc(settings: ParseSettings) -> ConduitT[str, T.Any, Document] =
+    """
+    sinkTextDoc :: MonadThrow m => ParseSettings -> ConduitT Text o m Document
+    """
+    \fmap(_resolved, _U.sinkTextDoc(settings))
+
+
+# Writing:
+
+
+def renderText(settings: RenderSettings, document: Document) -> str =
+    """
+    renderText :: RenderSettings -> Document -> Text
+    """
+    _U._render_document(settings, _to_document(settings, document))
+
+
+def renderLBS(settings: RenderSettings, document: Document) -> bytes =
+    """
+    renderLBS :: RenderSettings -> Document -> ByteString
+    """
+    renderText(settings, document).encode()
+
+
+def renderBytes(settings: RenderSettings, document: Document) -> ConduitT[T.Any, bytes, T.Any] =
+    """
+    renderBytes :: PrimMonad m => RenderSettings -> Document -> ConduitT i ByteString m ()
+    """
+    _U.renderBytes(settings, _to_document(settings, document))
+
+
+def writeFile(settings: RenderSettings, path: str, document: Document) -> IO[T.Any] =
+    """
+    writeFile :: RenderSettings -> FilePath -> Document -> IO ()
+    """
+    _B.writeFile(path, renderLBS(settings, document))
+
+
+__all__ = [
+    "Attributes",
+    "Content",
+    "ContentEntity",
+    "ContentText",
+    "Doctype",
+    "ExternalID",
+    "Instruction",
+    "MiscComment",
+    "MiscInstruction",
+    "Miscellaneous",
+    "Name",
+    "Prologue",
+    "PublicID",
+    "SystemID",
+    "toName",
+    "ParseSettings",
+    "RenderSettings",
+    "decodeHtmlEntities",
+    "decodeXmlEntities",
+    "orderAttrs",
+    "Element",
+    "Node",
+    "toNode",
+    "Document",
+    "UnresolvedEntityException",
+    "XMLException",
+    "toXMLDocument",
+    "toXMLElement",
+    "toXMLNode",
+    "fromXMLDocument",
+    "fromXMLElement",
+    "fromXMLNode",
+    "parseText_",
+    "parseText",
+    "parseLBS_",
+    "parseLBS",
+    "readFile",
+    "fromEvents",
+    "sinkDoc",
+    "sinkTextDoc",
+    "renderText",
+    "renderLBS",
+    "renderBytes",
+    "writeFile",
+    "NodeElement",
+    "NodeInstruction",
+    "NodeContent",
+    "NodeComment",
+]

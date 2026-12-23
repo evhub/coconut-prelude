@@ -1,0 +1,10 @@
+"""
+Text.HTML: reading HTML as it's found on the web (the html-conduit package).
+
+- Text.HTML.DOM: HTML as Text.XML's documents
+- Text.HTML.TagStream: its tags, text, and comments, one after another
+
+To write HTML, see Lucid.
+"""
+
+__all__ = []

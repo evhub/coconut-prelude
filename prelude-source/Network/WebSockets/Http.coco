@@ -1,0 +1,232 @@
+"""
+Network.WebSockets.Http: the request and the response that a WebSocket starts with.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.types import Just, Maybe, maybe
+import prelude.base.http1 as _H
+from prelude.Data.CaseInsensitive import CI, mk
+from prelude.Data.List import lookup
+from prelude.Network.WebSockets.Types import ConnectionClosed, ParseException
+
+
+#: type Headers = [(CI ByteString, ByteString)]
+type Headers = (CI[bytes]; bytes)[]
+
+
+data RequestHead(requestPath: bytes, requestHeaders: Headers, requestSecure: bool):
+    """
+    data RequestHead = RequestHead {requestPath :: ByteString, requestHeaders :: Headers, requestSecure :: Bool}
+    """
+
+
+data Request(head: RequestHead, body: bytes):
+    """
+    data Request = Request RequestHead ByteString
+    """
+
+
+data ResponseHead(responseCode: int, responseMessage: bytes, responseHeaders: Headers):
+    """
+    data ResponseHead = ResponseHead {responseCode :: Int, responseMessage :: ByteString, responseHeaders :: Headers}
+    """
+
+
+data Response(head: ResponseHead, body: bytes):
+    """
+    data Response = Response ResponseHead ByteString
+    """
+
+
+class HandshakeException(Exception):
+    """
+    data HandshakeException
+        = NotSupported
+        | MalformedRequest RequestHead String
+        | MalformedResponse ResponseHead String
+        | RequestRejected RequestHead ResponseHead
+        | ConnectionTimeout
+        | OtherHandshakeException String
+    -- the connection couldn't start; catch this for any of them
+    """
+
+
+class NotSupported(HandshakeException):
+    """The request is for another version of the protocol."""
+
+
+class MalformedRequest(HandshakeException):
+    """The request (the first argument) isn't one for a WebSocket, for the reason that's the second."""
+
+
+class MalformedResponse(HandshakeException):
+    """The response (the first argument) isn't from a WebSocket server, for the reason that's the second."""
+
+
+class RequestRejected(HandshakeException):
+    """The server refused the request (the first argument) with a response (the second)."""
+
+
+class ConnectionTimeout(HandshakeException):
+    """The server didn't answer."""
+
+
+class OtherHandshakeException(HandshakeException):
+    """Something else went wrong."""
+
+
+# Writing:
+
+
+def encodeRequestHead(head: RequestHead) -> bytes =
+    """
+    encodeRequestHead :: RequestHead -> Builder
+    """
+    b"GET " + head.requestPath + b" HTTP/1.1\r\n" + _H.render_headers(head.requestHeaders)
+
+
+def encodeRequest(request: Request) -> bytes =
+    """
+    encodeRequest :: Request -> Builder
+    """
+    encodeRequestHead(request.head) + request.body
+
+
+def encodeResponseHead(head: ResponseHead) -> bytes =
+    """
+    encodeResponseHead :: ResponseHead -> Builder
+    """
+    b"HTTP/1.1 %d %b\r\n" % (head.responseCode, head.responseMessage) + _H.render_headers(head.responseHeaders)
+
+
+def encodeResponse(response: Response) -> bytes =
+    """
+    encodeResponse :: Response -> Builder
+    """
+    encodeResponseHead(response.head) + response.body
+
+
+def response101(headers: Headers, body: bytes) -> Response =
+    """
+    response101 :: Headers -> ByteString -> Response
+    """
+    Response(
+        ResponseHead(
+            101,
+            b"WebSocket Protocol Handshake",
+            [(mk(b"Upgrade"), b"websocket"), (mk(b"Connection"), b"Upgrade"), *headers],
+        ),
+        body,
+    )
+
+
+def response400(headers: Headers, body: bytes) -> Response =
+    """
+    response400 :: Headers -> ByteString -> Response
+    """
+    Response(ResponseHead(400, b"Bad Request", headers), body)
+
+
+# Reading, from anything with a reader:
+
+
+_REQUEST_LINE = _re.compile(rb"GET ([^ ]+) HTTP/1\.1")
+_STATUS_LINE = _re.compile(rb"HTTP/1\.1 ([0-9]{3})(?: (.*))?")
+
+
+def _head_lines(source: T.Any) -> (bytes; Headers):
+    """The first line, and the headers."""
+    try:
+        return (_H.read_line(source), _H.read_headers(source))
+    except _H.ClosedEarly:
+        raise ConnectionClosed() from None
+    except _H.HttpError as err:
+        raise ParseException(f"the headers aren't HTTP's: {type(err).__name__}: {err}") from None
+
+
+def _read_request_head(source: T.Any, secure: bool) -> RequestHead:
+    line, headers = _head_lines(source)
+    found = _REQUEST_LINE.fullmatch(line)
+    if not found:
+        raise ParseException(f"not a request for a WebSocket: {line!r}")
+    return RequestHead(found.group(1), headers, secure)
+
+
+def _read_response_head(source: T.Any) -> ResponseHead:
+    line, headers = _head_lines(source)
+    found = _STATUS_LINE.fullmatch(line)
+    if not found:
+        raise ParseException(f"not a response: {line!r}")
+    return ResponseHead(int(found.group(1)), found.group(2) or b"", headers)
+
+
+# Headers:
+
+
+def getRequestHeader(head: RequestHead, name: CI[bytes]) -> bytes:
+    """
+    getRequestHeader :: RequestHead -> CI ByteString -> Either HandshakeException ByteString
+    -- raises a MalformedRequest if there isn't one, instead of returning it
+    """
+    match lookup(name, head.requestHeaders):
+        case Just(value):
+            return value
+        case _:
+            raise MalformedRequest(head, f"Header missing: {name.original.decode('latin-1')}")
+
+
+def getResponseHeader(head: ResponseHead, name: CI[bytes]) -> bytes:
+    """
+    getResponseHeader :: ResponseHead -> CI ByteString -> Either HandshakeException ByteString
+    -- raises a MalformedResponse if there isn't one, instead of returning it
+    """
+    match lookup(name, head.responseHeaders):
+        case Just(value):
+            return value
+        case _:
+            raise MalformedResponse(head, f"Header missing: {name.original.decode('latin-1')}")
+
+
+def getRequestSecWebSocketVersion(head: RequestHead) -> Maybe[bytes] =
+    """
+    getRequestSecWebSocketVersion :: RequestHead -> Maybe ByteString
+    """
+    lookup(mk(b"Sec-WebSocket-Version"), head.requestHeaders)
+
+
+def getRequestSubprotocols(head: RequestHead) -> T.List[bytes] =
+    """
+    getRequestSubprotocols :: RequestHead -> [ByteString]
+    -- the protocols that the client would like to use over the WebSocket,
+    --  best first; the one that's chosen goes in an AcceptRequest
+    """
+    maybe([], names => [name for name in _re.split(rb"[, ]", names) if name], asked) where:
+        asked = lookup(mk(b"Sec-WebSocket-Protocol"), head.requestHeaders)
+
+
+__all__ = [
+    "RequestHead",
+    "Request",
+    "ResponseHead",
+    "Response",
+    "HandshakeException",
+    "NotSupported",
+    "MalformedRequest",
+    "MalformedResponse",
+    "RequestRejected",
+    "ConnectionTimeout",
+    "OtherHandshakeException",
+    "encodeRequestHead",
+    "encodeRequest",
+    "encodeResponseHead",
+    "encodeResponse",
+    "response101",
+    "response400",
+    "getRequestHeader",
+    "getResponseHeader",
+    "getRequestSecWebSocketVersion",
+    "getRequestSubprotocols",
+    "Headers",
+]

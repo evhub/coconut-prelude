@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, and a link shortener, which is a web application with a database.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser and evaluator, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, and a chat room over WebSockets.
 
 ## Modules
 
@@ -212,6 +212,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.Envy` | A data type from environment variables (the envy package): `decodeEnv(PGConfig)`, `decodeWithDefaults(PGConfig("localhost", 5432))` |
 | `prelude.Control.Retry` | Trying again (the retry package): `recovering` from exceptions or `retrying` until a result is good, with policies that add up: `exponentialBackoff(50_000) <> limitRetries(5)`, `capDelay`, `fullJitterBackoff`, `simulatePolicy` |
 | `prelude.Control.Monad.Logger` | Logging as an effect (the monad-logger package): `logInfo`, `logWarnS`, … say where they were called from, and `runStderrLoggingT`, `runFileLoggingT`, `runWriterLoggingT`, `filterLogger`, or `withChannelLogger` (which only logs what led up to an exception) say where the messages go |
+| `prelude.System.Log.FastLogger` | Log files (the fast-logger package): messages wait in a buffer and are written together, and a file is replaced by a new one once it's large enough, or each day |
+| `prelude.Control.AutoUpdate`, `.Debounce`, `.Reaper` | Doing something at most once in a while: a value that's computed again when it's old, an action that's asked for often, and a workload that a thread goes through (the auto-update package) |
 | `prelude.Control.Monad.Catch` (`.Pure`) | Exceptions in any monad (the exceptions package): `throwM`, `catch`, `try_`, `mask`, `bracket`, `finally_`, `generalBracket`, … for `IO`, `STM`, `Either`, and the transformers over them, where a `bracket` also releases its resource after a `Left` or a `Nothing`; and `CatchT` |
 | `prelude.Control.Monad.Trans.Control` | Functions that take `IO` actions, used in a stack of transformers (as in monad-control): `control`, `liftBaseWith`, `liftBaseOp`, … |
 | `prelude.Control.Monad.ST`, `prelude.Data.STRef` (`.Strict`, `.Lazy`) | `runST` and local mutable references |
@@ -252,12 +254,15 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.Parsec` (`.Char`, `.Combinator`, `.Expr`, `.Token`, `.Language`, `.Perm`, …) | Parsec's committed-choice parser combinators with its error messages (`"name" (line 1, column 3):` / `unexpected "x"` / `expecting digit or ","`): `try_`, `<?>`, `many1`, `sepBy`, `between`, `chainl1`, `manyTill`, `notFollowedBy`, user state, `getPosition`, `buildExpressionParser` for operator tables, and `makeTokenParser` lexers from language definitions (`haskellDef`, `javaStyle`, …); parsers of lists of tokens (`token`, `tokenPrim`), `setInput`, and `permute` for things in any order; `Text.ParserCombinators.Parsec` has Parsec 2's names; stack-safe, with `lazy` for recursive grammars |
 | `prelude.Network.URI` (`.Lens`) | The network-uri package: `parseURI`, `parseURIReference`, `relativeTo`, `relativeFrom`, `escapeURIString`, `unEscapeString`, `normalizePathSegments`, … |
 | `prelude.Lucid` (`.Base`, `.Html5`, `.Bootstrap`) | The lucid package: HTML written as functions, `ul_([class_("menu")], li_("a"), li_("b"))`, joined with `<>` or in a `do` block, and escaped; `renderText`, `renderBS`, `renderToFile`, and `HtmlT`, to do a monad's effects while making it |
+| `prelude.Text.XML` (`.Cursor`, `.Stream.Parse`, `.Stream.Render`, `.Unresolved`), `prelude.Data.XML.Types` | The xml-conduit and xml-types packages: documents, with namespaces, entities, and doctypes, `parseText`, `readFile`, `renderText`, parsers and renderers of events for documents of any size, and cursors, whose axes find things as XPath does: `page \|> descendant >=> element("a") >=> attribute("href")` |
+| `prelude.Text.HTML.DOM`, `.TagStream` | HTML as it's found on the web, valid or not, as `Text.XML`'s documents (the html-conduit package) |
 | `prelude.Text.Mustache` (`.Types`, `.Compile`, `.Render`, `.Parser`) | Templates in the mustache language (the mustache package): `substitute(mustache("Hello {{name}}!"), user)`, sections, partials, and functions in the data |
 | `prelude.Web.Scotty` (`.Cookie`, `.Session`) | Web applications (the scotty package): `get("/hello/:name", ...)`, parameters parsed as the type they're given (`pathParam("id", int)`, `jsonData(User)`), forms, uploads, cookies, sessions, `middleware`, and `scotty(3000, routes)` to serve them |
 | `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
 | `prelude.Servant` (`.API`, `.Server`, `.Links`), `prelude.Servant.Client` | Web APIs whose server, client, and links all come from one description (the servant packages): `"users" / Capture("id", int) / Get([JSON], User) \| "users" / ReqBody([JSON], User) / PostCreated([JSON], User)`. A type checker knows from it what the handlers in `serve(api, handlers)` have to be, and what the functions in `client(api)` are |
 | `prelude.Network.HTTP.Media` | Media types, languages, and encodings, and choosing what an `Accept` header wants the most (the http-media package) |
 | `prelude.Network.HTTP.Client` (`.TLS`, `.MultipartFormData`), `prelude.Network.HTTP.Simple`, `prelude.Network.HTTP.Conduit` | Making requests (the http-client and http-conduit packages): `httpJSON(User, "https://...")`, connections that are used again, redirects, cookies, proxies, timeouts, and bodies that are streamed either way |
+| `prelude.Network.WebSockets` (`.Client`, `.Server`, `.Stream`, …), `prelude.Network.Wai.Handler.WebSockets`, `prelude.Wuss` | WebSockets (the websockets, wai-websockets, and wuss packages): `runServer`, `runClient`, `receiveData(str, connection)`, `sendTextData`, pings, compression, `websocketsOr` for an application that has both kinds of request, and clients of `wss://` addresses |
 | `prelude.Network.HTTP.Types`, `prelude.Web.Cookie`, `prelude.Network.Mime`, `prelude.Data.Vault.Lazy` | What those share (the http-types, cookie, mime-types, and vault packages): statuses, methods, headers, query strings, `Set-Cookie`, files' types, and typed keys |
 | `prelude.Web.HttpApiData`, `prelude.Web.FormUrlEncoded` | Values as pieces of URLs, headers, and forms (the http-api-data package): `parseQueryParam(int, "12")`, and data types as forms, `urlDecodeAsForm(User, b"name=Ann&age=3")` |
 | `prelude.Test.Hspec.Wai` | Tests of web applications, without a server (the hspec-wai package): ``get("/") `shouldRespondWith` 200``, `post`, `postHtmlForm`, `ResponseMatcher`, `jsonBody` |
@@ -274,6 +279,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.Console.GetOpt` | `getOpt`/`getOpt_` with `Permute`/`RequireOrder`/`ReturnInOrder`, `NoArg`/`ReqArg`/`OptArg`, unique prefixes of long options, and `usageInfo` (output and error messages match GHC's) |
 | `prelude.System.Timeout`, `.IO.Unsafe` | `timeout`; `unsafePerformIO` |
 | `prelude.System.FilePath` | The filepath package: `</>`, `<.>`, `splitExtension`, `takeBaseName`, `splitPath`, `normalise`, `makeRelative`, `splitDrive`, `-<.>`, … (matching its documented examples) |
+| `prelude.System.FilePath.Glob` (`.Primitive`) | Finding files by patterns (the Glob package): `glob("src/**/*.coco")`, `match("*.[ch]", "main.c")`, and `<1-12>` for numbers |
 | `prelude.System.Directory` | The directory package: `createDirectoryIfMissing`, `listDirectory`, `doesFileExist`, `withCurrentDirectory`, `findExecutable`, `getPermissions`, `getXdgDirectory`, … |
 | `prelude.System.Process` | The process package: `readProcess`, `readProcessWithExitCode`, `callProcess`, `proc`/`shell` with `CreateProcess` fields, `createProcess` pipes as Handles, `waitForProcess`, `createPipe`, `runInteractiveProcess`, process groups and sessions, … |
 | `prelude.System.Process.Typed` | Running programs, with what's connected to them in the type (the typed-process package): `proc("sort", []) \|> setStdin$(b"b\na\n") \|> readProcess_`, `withProcessWait`, `createPipe`, and `ExitCodeException`s that say what the program wrote |
@@ -406,6 +412,16 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.32.0
+
+- New: `Network.WebSockets` (the **websockets** package): servers and clients, with pings, compression, subprotocols, and limits on the size of messages. `Network.Wai.Handler.WebSockets` (**wai-websockets**) has them in a web application, and `Wuss` (**wuss**) connects to `wss://` addresses.
+- New: `Text.XML` and `Data.XML.Types` (the **xml-conduit** and **xml-types** packages): documents, streams of events, and `Text.XML.Cursor`, to look for things in a document as XPath does.
+- New: `Text.HTML.DOM` (the **html-conduit** package): the same for HTML, whether or not it's valid. It goes by the HTML standard where Haskell's doesn't: end tags match whatever their case, a `<style>` is text like a `<script>`, and `?a=1&copy=2` in an address stays as it is.
+- New: `System.FilePath.Glob` (the **Glob** package): `glob("src/**/*.coco")`, and patterns as values. `**/` never goes into directories that start with a dot, and only looks below the directory that it starts from.
+- New: `System.Log.FastLogger` (the **fast-logger** package), and `Control.AutoUpdate`, `Control.Debounce`, and `Control.Reaper` (the **auto-update** package).
+- New example: `prelude.examples.chat`, a chat room.
+- `do` blocks and `bind` take about half as long, and blocks in `Maybe` and `Either` a fifth. Those can also go on for as long as they like without overflowing the stack, and a long block (one with a `while` loop, say) no longer gets slower as it goes.
 
 ## Changes in 0.31.0
 

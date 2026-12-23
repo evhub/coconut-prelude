@@ -4,13 +4,17 @@ import typing as T
 
 import pytest
 
-from prelude import Just, bind, mapM, nothing, seqM
+from prelude import IO, Just, bind, mapM, nothing, pure, seqM
+from prelude.base.do_notation import do
 from prelude.base.io import unIO
-from prelude.examples import bank, checks, jobs, language, links, todo
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import withAsync
+from prelude.examples import bank, chat, checks, jobs, language, links, todo
 from prelude.examples.report import main as report_main
 from prelude.Database.SQLite.Simple import withConnection
 from prelude.System.Environment import withArgs
-from prelude.Network.Wai.Handler.Warp import testWithApplication as withApplication
+from prelude.Network.Wai.Handler.Warp import openFreePort, testWithApplication as withApplication
+from prelude.Network.WebSockets import Connection, receiveData, runClient, runServer, sendTextData
 import prelude.Test.Hspec.Wai as W
 from prelude.tests.helpers import raised
 
@@ -110,3 +114,47 @@ def test_todo() -> None:
     ]
     assert "404" in answers[5]
     assert answers[6].startswith("Usage")
+
+
+@do
+async def _chatting(port: int) -> IO[T.List[str]]:
+    receive = receiveData$(str)
+
+    @do
+    async def ann(a: Connection) -> IO[T.List[str]]:
+        await sendTextData(a, "ann")
+        here = [await receive(a), await receive(a)]
+
+        @do
+        async def with_bob(b: Connection) -> IO[T.List[str]]:
+            await sendTextData(b, "ann")
+            taken = await receive(b)
+            await sendTextData(b, "bob")
+            seen = [await receive(b), await receive(b)]
+            joined = await receive(a)
+            await sendTextData(a, "hi")
+            return pure([taken, *seen, joined, await receive(b), await receive(a)])
+
+        met = await runClient("127.0.0.1", port, "/", with_bob)
+        return pure([*here, *met, await receive(a)])
+
+    return runClient("127.0.0.1", port, "/", ann)
+
+
+def test_chat() -> None:
+    port, sock = unIO(openFreePort())
+    sock.close()
+    room = unIO(chat.newRoom)
+    said = unIO(
+        withAsync(runServer("127.0.0.1", port, chat.app$(room)), _ => threadDelay(200000) `seqM` _chatting(port))
+    )
+    assert said == [
+        "Here: ann",
+        "ann joined",
+        "There's already a ann here",
+        "Here: ann, bob",
+        "bob joined",
+        "bob joined",
+        "ann: hi",
+        "ann: hi", "bob left",
+    ]

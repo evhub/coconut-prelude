@@ -1,0 +1,136 @@
+"""
+Control.Reaper (from the auto-update package): a workload, such as a list of
+connections to close when they've been idle for too long, that a thread goes
+through every once in a while, for as long as there's anything in it.
+
+    settings = ReaperSettings(mkListAction(closeIfIdle), reaperDelay=5000000)
+    # closeIfIdle returns nothing, or Just what to keep, for each item
+
+    @do
+    async def serve() -> IO[Unit]:
+        reaper = await mkReaper(settings)
+        return forever(accept `bind` reaper.reaperAdd)
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM, mapM_
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Concurrent import ThreadId, forkIO, killThread, threadDelay
+from prelude.Control.Exception import mask_
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef, readIORef, writeIORef
+from prelude.Data.Maybe import catMaybes, fromMaybe
+
+
+def _cons(item: T.Any, workload: T.Any) -> T.Any = [item, *workload]
+
+
+data ReaperSettings[W, I](
+    reaperAction: W -> IO[W -> W],
+    reaperDelay: int = 30000000,
+    reaperCons: (I, W) -> T.Any = _cons,
+    reaperNull: W -> bool = (not),
+    reaperEmpty: T.Any = (),
+    reaperThreadName: str = "Reaper",
+):
+    """
+    data ReaperSettings workload item = ReaperSettings
+        { reaperAction :: workload -> IO (workload -> workload)
+          -- does the work, and says how to add what's left to what has been added since
+        , reaperDelay :: Int  -- microseconds between that
+        , reaperCons :: item -> workload -> workload
+        , reaperNull :: workload -> Bool
+        , reaperEmpty :: workload
+        , reaperThreadName :: String
+        }
+    """
+
+
+#: defaultReaperSettings :: ReaperSettings [item] item
+#: -- leaves everything there
+defaultReaperSettings: ReaperSettings[T.Any, T.Any] = ReaperSettings(kept => IO.__pure__(added => [*kept, *added]))
+
+
+data Reaper[W, I](
+    reaperAdd: I -> IO[Unit],
+    reaperRead: IO[W],
+    reaperModify: (W -> W) -> IO[W],
+    reaperStop: IO[W],
+    reaperKill: IO[Unit],
+):
+    """
+    data Reaper workload item = Reaper
+        { reaperAdd :: item -> IO ()
+        , reaperRead :: IO workload
+        , reaperModify :: (workload -> workload) -> IO workload  -- returns the new one
+        , reaperStop :: IO workload  -- leaves nothing for the thread, and returns what there was
+        , reaperKill :: IO ()  -- stops the thread
+        }
+    """
+
+
+def mkReaper[W, I](settings: ReaperSettings[W, I]) -> IO[Reaper[W, I]] =
+    """
+    mkReaper :: ReaperSettings workload item -> IO (Reaper workload item)
+    """
+    # (the workload is nothing if there's no thread)
+    newIORef(nothing) `bind` (state => \fmap(_reaper$(settings, state), newIORef(nothing)))
+
+
+def _reaper(
+    settings: ReaperSettings[T.Any, T.Any], state: IORef[Maybe[T.Any]], thread: IORef[Maybe[ThreadId]],
+) -> Reaper[T.Any, T.Any] = Reaper(add, \fmap(workload_of, readIORef(state)), modify, stop, kill) where:
+    workload_of = fromMaybe$(settings.reaperEmpty)
+
+    def add(item: T.Any) -> IO[Unit] =
+        mask_(atomicModifyIORef(state, before => (
+            Just(settings.reaperCons(item, workload_of(before))),
+            IO.__pure__(()) if before `isinstance` Just else forkIO(reaping) `bind` (
+                tid => writeIORef(thread, Just(tid))
+            ),
+        )) `bind` ident)
+
+    def modify(func: T.Any -> T.Any) -> IO[T.Any] =
+        atomicModifyIORef(state, before => (\fmap(func, before), before)) `bind` (
+            before => IO.__pure__(workload_of(\fmap(func, before)))
+        )
+
+    stop = atomicModifyIORef(state, before => (\fmap(const(settings.reaperEmpty), before), workload_of(before)))
+    kill = readIORef(thread) `bind` mapM_$(killThread)
+
+    @do
+    async def reap() -> IO[Unit]:
+        await threadDelay(settings.reaperDelay)
+        merge = await (await \fmap(settings.reaperAction, stop))
+        ended = await atomicModifyIORef(state, before => _merged(settings, merge(workload_of(before))))
+        return writeIORef(thread, nothing) if ended else reap()
+
+    reaping = reap()
+
+
+def _merged(settings: ReaperSettings[T.Any, T.Any], workload: T.Any) -> (Maybe[T.Any]; bool) =
+    (nothing, True) if settings.reaperNull(workload) else (Just(workload), False)
+
+
+def mkListAction[A, B](func: A -> IO[Maybe[B]]) -> (A$[] -> IO[T.List[B] -> T.List[B]]) =
+    """
+    mkListAction :: (item -> IO (Maybe item')) -> [item] -> IO ([item'] -> [item'])
+    -- a reaperAction that does something with each item, and keeps what it returns
+    """
+    items => \fmap(_adding_to, mapM(func, list(items)))
+
+
+def _adding_to[A](results: Maybe[A]$[]) -> (T.List[A] -> T.List[A]):
+    kept = list(catMaybes(results))
+    return added => [*kept, *added]
+
+
+__all__ = [
+    "ReaperSettings",
+    "Reaper",
+    "mkReaper",
+    "mkListAction",
+]

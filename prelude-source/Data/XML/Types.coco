@@ -1,0 +1,343 @@
+"""
+Data.XML.Types (the xml-types package): what XML is made of, with references to
+entities left as they are. Most programs want Text.XML's simpler types instead.
+
+A Name can be given as a str wherever a function takes one, as "p", or, with its
+namespace, as "{http://www.w3.org/1999/xhtml}p"; and it's equal to that str.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Just, Maybe, maybe, nothing
+from prelude.util import deriving
+
+
+data Name(nameLocalName: str, nameNamespace: Maybe[str] = nothing, namePrefix: Maybe[str] = nothing):
+    """
+    data Name = Name {nameLocalName :: Text, nameNamespace :: Maybe Text, namePrefix :: Maybe Text}
+    -- the prefix is only how the namespace was written, so names that
+    --  differ only in that are equal
+    """
+    @staticmethod
+    def __fromString__(s: str) -> Name = toName(s)
+
+    @property
+    def clark(self) -> str =
+        """The name as a str, with its namespace in braces."""
+        maybe(self.nameLocalName, namespace => f"{{{namespace}}}{self.nameLocalName}", self.nameNamespace)
+
+    def __eq__(self, other: object) -> bool =
+        self.clark == (other.clark if other `isinstance` Name else other)
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.clark)
+
+    def __lt__(self, other: T.Any) -> bool = _sort_key(self) < _sort_key(toName(other))
+    def __le__(self, other: T.Any) -> bool = _sort_key(self) <= _sort_key(toName(other))
+    def __gt__(self, other: T.Any) -> bool = _sort_key(self) > _sort_key(toName(other))
+    def __ge__(self, other: T.Any) -> bool = _sort_key(self) >= _sort_key(toName(other))
+
+
+def _sort_key(name: Name) -> (str; str) = (maybe("", uri => "x" + uri, name.nameNamespace), name.nameLocalName)
+
+
+case def toName:
+    """
+    toName :: String -> Name
+    -- what Haskell does to a string literal that's used as a Name; names
+    --  stay as they are
+    """
+    type(name: Name | str) -> Name
+    case(name `isinstance` Name) = name
+    case(name if not name.startswith("{")) = Name(name)
+    case(name):
+        namespace, brace, local = name[1:].partition("}")
+        if not brace:
+            raise ValueError(f"Invalid Clark notation: {name!r}")
+        return Name(local, Just(namespace))
+
+
+union Content:
+    """
+    data Content = ContentText Text | ContentEntity Text
+    -- text, or the name of an entity that it's not known what it stands for
+    """
+    data ContentText(text: str)
+    data ContentEntity(name: str)
+
+
+data Instruction(instructionTarget: str, instructionData: str):
+    """
+    data Instruction = Instruction {instructionTarget :: Text, instructionData :: Text}
+    -- <?target data?>
+    """
+
+
+union Miscellaneous:
+    """
+    data Miscellaneous = MiscInstruction Instruction | MiscComment Text
+    -- what can be outside of the root element
+    """
+    data MiscInstruction(instruction: Instruction)
+    data MiscComment(comment: str)
+
+
+union ExternalID:
+    """
+    data ExternalID = SystemID Text | PublicID Text Text
+    """
+    data SystemID(uri: str)
+    data PublicID(public: str, uri: str)
+
+
+data Doctype(doctypeName: str, doctypeID: Maybe[ExternalID] = nothing):
+    """
+    data Doctype = Doctype {doctypeName :: Text, doctypeID :: Maybe ExternalID}
+    """
+
+
+data Prologue(
+    prologueBefore: Miscellaneous[] = (),
+    prologueDoctype: Maybe[Doctype] = nothing,
+    prologueAfter: Miscellaneous[] = (),
+):
+    """
+    data Prologue = Prologue {prologueBefore :: [Miscellaneous], prologueDoctype :: Maybe Doctype, prologueAfter :: [Miscellaneous]}
+    """
+
+
+#: an element's attributes, in order
+type Attributes = (Name; Content[])[]
+
+
+data Element(elementName: Name, elementAttributes: Attributes = (), elementNodes: Node[] = ()):
+    """
+    data Element = Element {elementName :: Name, elementAttributes :: [(Name, [Content])], elementNodes :: [Node]}
+    """
+
+
+union Node:
+    """
+    data Node = NodeElement Element | NodeInstruction Instruction | NodeContent Content | NodeComment Text
+    """
+    data NodeElement(element: Element)
+    data NodeInstruction(instruction: Instruction)
+    data NodeContent(content: Content)
+    data NodeComment(comment: str)
+
+
+data Document(documentPrologue: Prologue, documentRoot: Element, documentEpilogue: Miscellaneous[] = ()):
+    """
+    data Document = Document {documentPrologue :: Prologue, documentRoot :: Element, documentEpilogue :: [Miscellaneous]}
+    """
+
+
+union Event:
+    """
+    data Event
+        = EventBeginDocument
+        | EventEndDocument
+        | EventBeginDoctype Text (Maybe ExternalID)
+        | EventEndDoctype
+        | EventInstruction Instruction
+        | EventBeginElement Name [(Name, [Content])]
+        | EventEndElement Name
+        | EventContent Content
+        | EventComment Text
+        | EventCDATA Text
+    -- a piece of a document that's read or written as a stream
+    """
+    data EventBeginDocument()
+    data EventEndDocument()
+    data EventBeginDoctype(name: str, external: Maybe[ExternalID])
+    data EventEndDoctype()
+    data EventInstruction(instruction: Instruction)
+    data EventBeginElement(name: Name, attributes: Attributes)
+    data EventEndElement(name: Name)
+    data EventContent(content: Content)
+    data EventComment(comment: str)
+    data EventCDATA(text: str)
+
+
+deriving("Ord", "Read")(ContentText, ContentEntity)
+deriving("Ord", "Read")(Instruction)
+deriving("Ord", "Read")(MiscInstruction, MiscComment)
+deriving("Ord", "Read")(SystemID, PublicID)
+deriving("Ord", "Read")(Doctype)
+deriving("Ord", "Read")(Prologue)
+deriving("Ord", "Read")(Element)
+deriving("Ord", "Read")(NodeElement, NodeInstruction, NodeContent, NodeComment)
+deriving("Ord", "Read")(Document)
+
+
+# Finding things in them. Each gives a list, so that they go together with (>=>):
+
+
+def isElement(node: Node) -> T.List[Element] =
+    """
+    isElement :: Node -> [Element]
+    """
+    [node.element] if node `isinstance` NodeElement else []
+
+
+def isInstruction(node: Node) -> T.List[Instruction] =
+    """
+    isInstruction :: Node -> [Instruction]
+    """
+    [node.instruction] if node `isinstance` NodeInstruction else []
+
+
+def isContent(node: Node) -> T.List[Content] =
+    """
+    isContent :: Node -> [Content]
+    """
+    [node.content] if node `isinstance` NodeContent else []
+
+
+def isComment(node: Node) -> T.List[str] =
+    """
+    isComment :: Node -> [Text]
+    """
+    [node.comment] if node `isinstance` NodeComment else []
+
+
+def isNamed(name: Name | str, element: Element) -> T.List[Element] =
+    """
+    isNamed :: Name -> Element -> [Element]
+    """
+    [element] if element.elementName == name else []
+
+
+def elementChildren(element: Element) -> T.List[Element] =
+    """
+    elementChildren :: Element -> [Element]
+    """
+    [child for node in element.elementNodes for child in isElement(node)]
+
+
+def elementContent(element: Element) -> T.List[Content] =
+    """
+    elementContent :: Element -> [Content]
+    """
+    [content for node in element.elementNodes for content in isContent(node)]
+
+
+def elementText(element: Element) -> T.List[str] =
+    """
+    elementText :: Element -> [Text]
+    """
+    [text for content in elementContent(element) for text in _content_text(content)]
+
+
+def nodeChildren(node: Node) -> T.List[Node] =
+    """
+    nodeChildren :: Node -> [Node]
+    """
+    [child for element in isElement(node) for child in element.elementNodes]
+
+
+def nodeContent(node: Node) -> T.List[Content] =
+    """
+    nodeContent :: Node -> [Content]
+    """
+    [content for element in isElement(node) for content in elementContent(element)]
+
+
+def nodeText(node: Node) -> T.List[str] =
+    """
+    nodeText :: Node -> [Text]
+    """
+    [text for element in isElement(node) for text in elementText(element)]
+
+
+def hasAttribute(name: Name | str, element: Element) -> T.List[Element] =
+    """
+    hasAttribute :: Name -> Element -> [Element]
+    """
+    hasAttributeText(name, const(True), element)
+
+
+def hasAttributeText(name: Name | str, pred: str -> bool, element: Element) -> T.List[Element] =
+    """
+    hasAttributeText :: Name -> (Text -> Bool) -> Element -> [Element]
+    """
+    [element] if maybe(False, pred, attributeText(name, element)) else []
+
+
+def attributeContent(name: Name | str, element: Element) -> Maybe[Content[]] =
+    """
+    attributeContent :: Name -> Element -> Maybe [Content]
+    """
+    ([Just(value) for key, value in element.elementAttributes if key == name] :: [nothing])$[0]
+
+
+def attributeText(name: Name | str, element: Element) -> Maybe[str] =
+    """
+    attributeText :: Name -> Element -> Maybe Text
+    """
+    \fmap(_flat, attributeContent(name, element))
+
+
+case def _content_text:
+    type(content: Content) -> T.List[str]
+    case(ContentText(text)) = [text]
+    case(ContentEntity(name)) = ["&", name, ";"]
+
+
+def _flat(contents: Content$[]) -> str =
+    """Contents as text, where an entity is as it's written."""
+    "".join(piece for content in contents for piece in _content_text(content))
+
+
+__all__ = [
+    "Name",
+    "toName",
+    "Content",
+    "Instruction",
+    "Miscellaneous",
+    "ExternalID",
+    "Doctype",
+    "Prologue",
+    "Element",
+    "Node",
+    "Document",
+    "Event",
+    "isElement",
+    "isInstruction",
+    "isContent",
+    "isComment",
+    "isNamed",
+    "elementChildren",
+    "elementContent",
+    "elementText",
+    "nodeChildren",
+    "nodeContent",
+    "nodeText",
+    "hasAttribute",
+    "hasAttributeText",
+    "attributeContent",
+    "attributeText",
+    "Attributes",
+    "ContentText",
+    "ContentEntity",
+    "MiscInstruction",
+    "MiscComment",
+    "SystemID",
+    "PublicID",
+    "NodeElement",
+    "NodeInstruction",
+    "NodeContent",
+    "NodeComment",
+    "EventBeginDocument",
+    "EventEndDocument",
+    "EventBeginDoctype",
+    "EventEndDoctype",
+    "EventInstruction",
+    "EventBeginElement",
+    "EventEndElement",
+    "EventContent",
+    "EventComment",
+    "EventCDATA",
+]

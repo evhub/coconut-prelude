@@ -1,0 +1,164 @@
+"""Tests for System.FilePath.Glob: most of these are from the Glob package's own tests."""
+
+import os
+import typing as T
+from pathlib import Path
+
+from prelude import Just, Left, Nothing, nothing, read, show, unIO
+from prelude import operator <>
+from prelude.System.FilePath.Glob import (
+    CompOptions,
+    GlobOptions,
+    MatchOptions,
+    commonDirectory,
+    \compile,
+    compileWith,
+    compPosix,
+    decompile,
+    glob,
+    globDir,
+    globDir1, globDirWith, isLiteral, \match, matchDefault, matchWith, simplify, tryCompileWith,
+)
+from prelude.System.FilePath.Glob.Primitive import (
+    charRange, literal, numberRange, recursiveWildcard, singleWildcard, wildcard,
+)
+
+
+MATCHES = """
+* | ; ** | ; asdf|asdf ; a*f|asdf ; a??f|asdf ; *|asdf ; a*bc|aXbaXbc ; a**bc|aXbaXbc ; foo/bar.*|foo/bar.baz
+foo/*.baz|foo/bar.baz ; **/*.baz|foo/bar.baz ; **/*|foo/bar.baz ; **/*|foo/bar/baz ; */*.baz|foo/bar.baz
+*/*|foo/bar.baz ; .*.foo|.bar.foo ; .*bar.foo|.bar.foo ; foo.[ch]|foo.c ; foo.[ch]|foo.h ; foo.[c-h]|foo.c
+foo.[c-h]|foo.e ; foo.[c-h]|foo.f ; foo.[c-h]|foo.h ; <->3foo|123foo ; <10-15>3foo|123foo ; <0-5>23foo|123foo
+<94-200>foo|123foo ; foo[,-0]bar|foo.bar ; []x]|] ; []x]|x ; <0-1>|00 ; <0-1>|01 ; <1-1>|01 ; []-b]|] ; []-b]|b
+[]-b]|a ; []-]|] ; []-]|- ; [#-[]|& ; a[^x]|a. ; a[.]|a. ; .//a|a ; .//a|./a ; .*/a|./a ; .*/a|../a ; .*/a|.foo/a
+.**/a|.foo/a ; f**/a|foo/a ; f**/|f/ ; f**/|f/// ; f**/x|f///x ; f/|f/// ; f/x|f///x ; []|[] ; [!]|[!] ; [^]|[^]
+[abc|[abc ; <abc|<abc ; <1-|<1- ; [^-~]|x ; //|// ; .//|.// ; ?|.//a ; <0-0><1-1>|01 ; <0-1><0-1>|00
+a/**/.d|a/b/c/.d ; a/**/.c/d|a/b/.c/d ; a/**/.c/.d|a/b/.c/.d ; a/**/.d/.e|a/b/c/.d/.e ; [[:upper:]_]|_
+[[:upper:]_]|Q ; [[:foo]|: ; <7->|100000000000000000000 ; *.[!ch]|a.x
+"""
+
+MISMATCHES = """
+a*b|aXc ; *bar.*|foo/bar.baz ; *.baz|foo/bar.baz ; foo*|foo/bar.baz ; foo?bar.baz|foo/bar.baz ; */*|foo/bar/baz
+*.foo|.bar.foo ; *.bar.foo|.bar.foo ; ?bar.foo|.bar.foo ; foo.[ch]|foo.a ; foo.[ch]|foo.d ; foo.[c-h]|foo.b
+foo.[c-h]|foo.i ; [.]x|.x ; foo[/]bar|foo/bar ; foo[,-0]bar|foo/bar ; [b-a]|a ; <4-3>|3 ; []-b]|- ; [^x]|/ ; [/]|/
+.//a|/a ; .**/a|../a ; .**/a|./a ; .**/a|a ; [^-~]|X ; [^^-~]|x ; [^-]|- ; <-><->|1 ; a/**/d|a/.b/c/d
+a/**/d|a/b/.c/d ; [[:digit:]]|x ; <7->|6 ; <-7>|8
+"""
+
+
+def _cases(text: str) -> T.List[(str; str)] = [
+    (pattern.strip(), path.strip())
+    for case_ in text.strip().replace("\n", ";").split(";") for pattern, path in [case_.split("|")]
+]
+
+
+def test_match() -> None:
+    assert [c for c in _cases(MATCHES) if not \match(*c)] == []
+    assert [c for c in _cases(MISMATCHES) if \match(*c)] == []
+    assert matchWith(MatchOptions(ignoreCase=True), "[@-[]", "a")
+    assert matchWith(MatchOptions(ignoreCase=True), "*.TXT", "Read.txt")
+    assert matchWith(matchDefault, compileWith(compPosix, "a[/]b"), "a[/]b")
+    assert matchWith(MatchOptions(matchDotsImplicitly=True), "**/*.py", "a/.b/.c.py")
+    assert not matchWith(MatchOptions(ignoreDotSlash=False), "a", "./a")
+    # many wildcards don't take exponential time
+    assert not \match("*a" * 30 + "b", "a" * 200)
+    assert \match("**/" + "*/" * 10 + "x", "/".join(["a"] * 100) + "/x")
+
+
+def test_decompile() -> None:
+    cases = {
+        "[*]": "[*]", "[.]": "[.]", "**[/]": "[.]", "x[.]": "x.", "[^~-]": "[^~-]", "[^!-]": "[^!-]", "/[a.]": "/a",
+        "/[.!^]": "/[/^!]", "[/!^]": "[/^!]", "<->[0-9]<->": "[0-9][0-9]<->", "a**/**/b": "a**/b", "[cab]": "[a-c]",
+        "<007->": "<7->", "[[:digit:]a-f]": "[0-9a-f]",
+    }
+    assert {pattern: decompile(\compile(pattern)) for pattern in cases} == cases
+    assert show(\compile("a*")) == 'compile "a*"' and read('compile "a*"') == \compile("a*")
+    assert [\compile(decompile(\compile(p))) for p in cases] == [\compile(p) for p in cases]
+
+
+def test_compile_options() -> None:
+    strict = CompOptions(errorRecovery=False)
+    assert tryCompileWith(strict, "[ab") == Left("compile :: unclosed [] in pattern")
+    assert tryCompileWith(strict, "[[:foo:]]") == Left("compile :: unknown character class 'foo'")
+    assert tryCompileWith(strict, "<1-") == Left("compile :: unclosed <> in pattern")
+    assert tryCompileWith(strict, "<a-b>") `isinstance` Left
+    assert tryCompileWith(strict._replace(pathSepInRanges=False), "[/]") == Left("compile :: path separator within []")
+    posix = \match$(compileWith(compPosix, "a<1-2>"))
+    assert posix("a<1-2>") and not posix("a1")
+    literally = CompOptions(wildcards=False, characterRanges=False)
+    assert isLiteral(compileWith(literally, "a*[b]?")) and not isLiteral(\compile("a?"))
+
+
+def test_primitive() -> None:
+    assert literal("a.") <> numberRange(Just(1), nothing) == \compile("a.<1->")
+    assert literal("a*") == \compile("a[*]")
+    assert recursiveWildcard <> wildcard <> literal(".") <> singleWildcard == \compile("**/*.?")
+    assert charRange(False, ["a", ("0", "9")]) == \compile("[^a0-9]")
+    # (a [.] can only turn out to be at the beginning of a name once it's put after one)
+    assert literal("a/") <> charRange(True, [".", "/"]) == \compile("a/[./]")
+
+
+def test_simplify() -> None:
+    cases = {"./a": "a", ".//./a//b": "a/b", "a/././b/*": "a/b/*", "*": "*", ".a/b": ".a/b", "a/.": "a/."}
+    assert {pattern: decompile(simplify(\compile(pattern))) for pattern in cases} == cases
+
+
+def test_common_directory() -> None:
+    cases = {
+        "[.]/*": ("", "[.]"), "foo/[.]bar/*": ("", "[.]"), "[.]foo/bar/*": ("", "[.]foo/bar/*"),
+        "foo.bar/baz/*": ("foo.bar/baz/", "*"), "[f]oo[.]/bar/*": ("foo./bar/", "*"), ".[.]/foo/*": ("../foo/", "*"),
+        "/usr/lib*": ("/usr/", "lib*"), "a/b": ("a/", "b"),
+    }
+    assert {p: commonDirectory(p) for p in cases} == {p: (d, \compile(r)) for p, (d, r) in cases.items()}
+    assert [literal(d) <> r == \compile(p) for p in cases for d, r in [commonDirectory(p)]] == [True] * len(cases)
+
+
+def _tree(tmp_path: Path) -> None:
+    names = [
+        "System/FilePath/Glob.hs", "System/FilePath/Glob/Base.hs", "System/FilePath/Glob/Directory.hs",
+        "System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs", "System/.hidden/Mine.hs",
+        "System/FilePath/.git/Main.hs", "System/README",
+    ]
+    consume(map(name => (tmp_path / name).parent.mkdir(parents=True, exist_ok=True), names))
+    consume(map(name => (tmp_path / name).write_text(""), names))
+    os.symlink(tmp_path / "System", tmp_path / "System" / "Loop")
+
+
+def test_glob(tmp_path: Path, monkeypatch: T.Any) -> None:
+    _tree(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    patterns = ["**/D*.hs", "**/[MU]*.hs"]
+    found = [
+        ["System/FilePath/Glob/Directory.hs"], ["System/FilePath/Glob/Match.hs", "System/FilePath/Glob/Utils.hs"],
+    ]
+    assert unIO(globDirWith(GlobOptions(), patterns, "System")) == (found, Nothing())
+    assert unIO(globDir(patterns, "System")) == found
+    matched, unmatched = unIO(globDirWith(GlobOptions(includeUnmatched=True), patterns, "System"))
+    assert matched == found
+    everything = {
+        "System/README", "System/Loop", "System/.hidden", "System/.hidden/Mine.hs", "System/FilePath",
+        "System/FilePath/Glob.hs", "System/FilePath/Glob", "System/FilePath/Glob/Base.hs", "System/FilePath/.git",
+        "System/FilePath/.git/Main.hs",
+    }
+    assert unmatched `isinstance` Just and set(unmatched.x) == everything and len(unmatched.x) == len(everything)
+    # the separators are as they are in the pattern
+    cases: T.Dict[(str; str), T.List[str]] = {
+        ("System", "*//Glob///[U]*.hs"): ["System/FilePath//Glob///Utils.hs"],
+        ("System", "**//[GU]*.hs"): ["System/FilePath//Glob.hs", "System/FilePath/Glob//Utils.hs"],
+        ("System", "File**/"): ["System/FilePath/"],
+        ("System", "File**///"): ["System/FilePath///"],
+        ("System", "File*/"): ["System/FilePath/"],
+        ("System/FilePath", "**//Glob.hs"): ["System/FilePath//Glob.hs"],
+        ("System", "**Path/Glob//Utils.hs"): ["System/FilePath/Glob//Utils.hs"],
+        ("System", "FilePath/*/M*.hs"): ["System/FilePath/Glob/Match.hs"],
+        # (directories above the one that's searched don't count)
+        ("System", "**/System/README"): [],
+        ("System", "nothing/*"): [],
+        ("", "System/R*"): ["System/README"],
+        ("", "Sys*/R*"): [str(tmp_path / "System" / "README")],
+        ("System", f"{tmp_path}/System/R*"): [str(tmp_path / "System" / "README")],
+        ("System", ".*"): ["System/.", "System/..", "System/.hidden"],
+    }
+    assert {(d, p): unIO(globDir1(p, d)) for d, p in cases} == cases
+    assert {(d, p): unIO(globDir([p, p], d))[0] for d, p in cases if d} == {k: v for k, v in cases.items() if k[0]}
+    assert unIO(glob("System/*E")) == ["System/README"]
