@@ -1,0 +1,238 @@
+"""
+Linear.Vector: what can be added, and multiplied by a number.
+
+    V2(1, 2) ^+^ V2(10, 20) == V2(11, 22)
+    2 *^ V2(1, 2) == V2(2, 4)
+    {"a": 1} ^+^ {"a": 2, "b": 3} == {"a": 3, "b": 3}
+
+That's the vectors here, and also lists and mappings (where what's missing is 0),
+functions, Maybe, complex, and Compose and Product of others. For a type of your
+own, define __liftU2__(self, func, other), and __liftI2__ if it's different, or be
+an Applicative.
+"""
+
+import itertools as _itertools
+import typing as T
+from collections.abc import Mapping as _Mapping
+
+from prelude.base.classes import _is_function, _is_plain_tuple, \fmap, liftA2, pure, rebuild
+from prelude.base.foldable import mapAccumL, toList
+from prelude.base.instances import defines, method
+from prelude.base.types import Just, Nothing, nothing
+from prelude.Control.Lens.Setter import \set
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Product import Pair
+from prelude.Linear.Internal import E, Vector  # NOQA (re-exported)
+
+
+case def zero:
+    """
+    zero :: (Additive f, Num a) => f a
+    -- the vector of zeros like another one, or of a type: zero(V2) == V2(0, 0)
+    """
+    type(like: T.Any) -> T.Any
+    case(like if like `isinstance` type and like `issubclass` Vector) = like.__pure__(0)
+    case(v `isinstance` Vector) = v * 0
+    case(like if like is list or like is tuple) = like()
+    case(like if like is complex or like `isinstance` complex) = 0j
+    case(f `_is_function`) = const(0)
+    case(Just(_) or Nothing()) = nothing
+    case(Compose(xss)) = Compose(\fmap(zero, xss))
+    case(Pair(xs, ys)) = Pair(zero(xs), zero(ys))
+    case(xs if xs `isinstance` (_Mapping, list) or _is_plain_tuple(xs)) = rebuild(xs, ())
+    case(xs) = \fmap(const(0), xs)
+
+
+case def liftU2:
+    """
+    liftU2 :: Additive f => (a -> a -> a) -> f a -> f a -> f a
+    -- does func to what's at each place in both, keeping what's only in one
+    """
+    type(func: (T.Any, T.Any) -> T.Any, u: T.Any, v: T.Any) -> T.Any
+    case(func, u `isinstance` Vector, v) = u._zip(func, v)
+    case(func, u, v if u `defines` "__liftU2__") = method(u, "__liftU2__")(func, v)
+    case(func, u `isinstance` _Mapping, v) =
+        rebuild(u, {**u, **{k: func(u[k], y) if k in u else y for k, y in v.items()}}.items())
+    case(func, u, v if u `isinstance` list or _is_plain_tuple(u)) =
+        rebuild(u, (
+            y if x is _missing else x if y is _missing else func(x, y)
+            for x, y in _itertools.zip_longest(u, v, fillvalue=_missing)
+        ))
+    case(_, Nothing(), v) = v
+    case(_, u, Nothing()) = u
+    case(func, u, v) = liftI2(func, u, v)
+
+
+_missing: T.Any = object()
+
+
+case def liftI2:
+    """
+    liftI2 :: Additive f => (a -> b -> c) -> f a -> f b -> f c
+    -- does func to what's at each place that's in both
+    """
+    type(func: (T.Any, T.Any) -> T.Any, u: T.Any, v: T.Any) -> T.Any
+    case(func, u `isinstance` Vector, v) = u._zip(func, v)
+    case(func, u, v if u `defines` "__liftI2__") = method(u, "__liftI2__")(func, v)
+    case(func, u, v if u `defines` "__liftU2__") = method(u, "__liftU2__")(func, v)
+    case(func, u `isinstance` _Mapping, v) = rebuild(u, ((k, func(x, v[k])) for k, x in u.items() if k in v))
+    case(func, u, v if u `isinstance` list or _is_plain_tuple(u)) = rebuild(u, map(func, u, v))
+    case(func, u `isinstance` complex, v) = complex(func(u.real, v.real), func(u.imag, v.imag))
+    case(func, Compose(u), Compose(v)) = Compose(liftI2(liftI2$(func), u, v))
+    case(func, Pair(u, x), Pair(v, y)) = Pair(liftI2(func, u, v), liftI2(func, x, y))
+    case(func, u, v) = liftA2(func, u, v)
+
+
+case def _over:
+    """fmap, which works on the parts of a complex too."""
+    type(func: T.Any -> T.Any, v: T.Any) -> T.Any
+    case(func, v `isinstance` complex) = complex(func(v.real), func(v.imag))
+    case(func, v) = \fmap(func, v)
+
+
+operator ^+^
+operator ^-^
+operator *^
+operator ^*
+operator ^/
+
+
+def (u: T.Any) ^+^ (v: T.Any) -> T.Any =
+    """
+    (^+^) :: (Additive f, Num a) => f a -> f a -> f a
+    -- the sum of two vectors
+    """
+    _sum(u, v)
+
+
+case def _sum:
+    type(u: T.Any, v: T.Any) -> T.Any
+    case(Compose(u), Compose(v)) = Compose(liftU2(_sum, u, v))
+    case(Pair(u, x), Pair(v, y)) = Pair(_sum(u, v), _sum(x, y))
+    case(u, v) = liftU2((+), u, v)
+
+
+def (u: T.Any) ^-^ (v: T.Any) -> T.Any =
+    """
+    (^-^) :: (Additive f, Num a) => f a -> f a -> f a
+    -- the difference between two vectors
+    """
+    _sum(u, negated(v))
+
+
+def (a: T.Any) *^ (v: T.Any) -> T.Any =
+    """
+    (*^) :: (Functor f, Num a) => a -> f a -> f a
+    -- a vector that's some number of times as long
+    """
+    _over((x => a * x), v)
+
+
+def (v: T.Any) ^* (a: T.Any) -> T.Any =
+    """
+    (^*) :: (Functor f, Num a) => f a -> a -> f a
+    """
+    _over((x => x * a), v)
+
+
+def (v: T.Any) ^/ (a: T.Any) -> T.Any =
+    """
+    (^/) :: (Functor f, Fractional a) => f a -> a -> f a
+    """
+    _over((x => x / a), v)
+
+
+def negated(v: T.Any) -> T.Any =
+    """
+    negated :: (Functor f, Num a) => f a -> f a
+    -- the vector of the same length that points the other way
+    """
+    _over((-), v)
+
+
+def lerp(alpha: T.Any, u: T.Any, v: T.Any) -> T.Any =
+    """
+    lerp :: (Additive f, Num a) => a -> f a -> f a -> f a
+    -- part of the way between two vectors: v for an alpha of 0, and u for 1
+    """
+    (alpha *^ u) ^+^ ((1 - alpha) *^ v)
+
+
+def sumV(vs: T.Any) -> T.Any =
+    """
+    sumV :: (Foldable f, Additive v, Num a) => f (v a) -> v a
+    -- the sum of some vectors. If there aren't any, it's pure(0), which can be
+    --  added to a vector.
+    """
+    reduce((^+^), rest, first[0]) if first else pure(0) where:
+        items = list(toList(vs))
+        first, rest = items[:1], items[1:]
+
+
+def _filled(like: T.Any, items: T.List[T.Any]) -> T.Any =
+    """A structure like another one, with other items, in order."""
+    like._with(items) if like `isinstance` Vector else mapAccumL(((i, _) => (i + 1, items[i])), 0, like)[1]
+
+
+def basis(like: T.Any) -> T.List[T.Any] =
+    """
+    basis :: (Additive t, Traversable t, Num a) => [t a]
+    -- the vectors along each axis, like another vector, or of a type:
+    --  basis(V2) == [V2(1, 0), V2(0, 1)]
+    """
+    basisFor(zero(like))
+
+
+def basisFor(v: T.Any) -> T.List[T.Any] =
+    """
+    basisFor :: (Traversable t, Num a) => t b -> [t a]
+    -- basis, which also works on a list, or something else that could be any size
+    """
+    [_filled(v, [1 if i == j else 0 for j in places]) for i in places] where:
+        places = range(len(list(toList(v))))
+
+
+def scaled(v: T.Any) -> T.Any =
+    """
+    scaled :: (Traversable t, Num a) => t a -> t (t a)
+    -- the matrix with v along its diagonal, and 0 everywhere else
+    """
+    _filled(v, [_filled(v, [x if i == j else 0 for j, _ in enumerate(items)]) for i, x in enumerate(items)]) where:
+        items = list(toList(v))
+
+
+def unit(like: T.Any, place: T.Any) -> T.Any =
+    """
+    unit :: (Additive t, Num a) => ASetter' (t a) a -> t a
+    -- the vector with 1 in one place, given by its lens: unit(V2, _y) == V2(0, 1)
+    """
+    \set(place, 1, zero(like))
+
+
+def outer(u: T.Any, v: T.Any) -> T.Any =
+    """
+    outer :: (Functor f, Functor g, Num a) => f a -> g a -> f (g a)
+    -- the matrix of the product of each element of u with each of v
+    """
+    _over((x => x *^ v), u)
+
+
+__all__ = [
+    "E",
+    "zero",
+    "liftU2",
+    "liftI2",
+    "negated",
+    "lerp",
+    "sumV",
+    "basis",
+    "basisFor",
+    "scaled",
+    "unit",
+    "outer",
+    (^+^).__name__,
+    (^-^).__name__,
+    (*^).__name__,
+    (^*).__name__,
+    (^/).__name__,
+]

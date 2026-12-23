@@ -1,0 +1,264 @@
+"""
+Numeric.AD, and the prelude's functions of numbers that it works through.
+"""
+
+import cmath
+import math
+import typing as T
+
+import pytest
+
+from prelude import (
+    \abs,
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atan2,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    isInfinite,
+    isNaN,
+    log,
+    logBase,
+    pi,
+    signum,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
+from prelude.base.num import expm1, log1p
+from prelude.Numeric.AD import (
+    conjugateGradientDescent,
+    diff,
+    diff_,
+    diffF,
+    diffF_,
+    diffs,
+    diffs0,
+    diffsF,
+    du,
+    du_,
+    duF,
+    dus,
+    grad,
+    grad_,
+    grads,
+    gradWith,
+    gradientAscent,
+    gradientDescent,
+    hessian,
+    hessian_,
+    hessianF,
+    hessianProduct,
+    hessianProduct_,
+    jacobian,
+    jacobian_,
+    jacobians,
+    jacobianT,
+    jacobianWith,
+    jet,
+    maclaurin,
+    maclaurin0,
+    stochasticGradientDescent,
+    taylor,
+    taylor0,
+    unjet,
+    vgrad,
+    vgrad_,
+)
+from prelude.Numeric.AD import Halley, Newton
+from prelude.tests.helpers import raised
+
+
+def close(x: T.Any, y: T.Any, tolerance: float = 1e-9) -> bool = cmath.isclose(
+    x, y, rel_tol=tolerance, abs_tol=tolerance
+)
+
+
+def test_floating_functions_take_any_number() -> None:
+    assert (exp(0), sqrt(4), log(True)) == (1.0, 2.0, 0.0)
+    assert (exp(1j * pi), sqrt(-1 + 0j), sin(1j)) == (cmath.exp(1j * pi), 1j, cmath.sin(1j))
+    assert close(log1p(1j), cmath.log(1 + 1j)) and close(expm1(1j), cmath.exp(1j) - 1)
+    assert logBase(2, 8) == 3 and close(logBase(2, 8j), cmath.log(8j) / math.log(2))
+    assert raised(-> exp(T.cast(T.Any, "x"))) `isinstance` TypeError
+    assert raised(-> log(0)) `isinstance` ValueError and raised(-> exp(1e9)) `isinstance` OverflowError
+    assert isNaN(float("nan")) and isInfinite(-math.inf) and not isNaN(1)
+    assert [signum(x) for x in (-2, 0, 3.5, -0.5)] == [-1, 0, 1.0, -1.0]
+
+
+# Each function, with a few places that it's defined at:
+FUNCTIONS: T.List[(str; (T.Any -> T.Any); T.List[float])] = [
+    ("exp", exp, [-1.0, 0.5, 2.0]),
+    ("expm1", expm1, [-1.0, 0.5, 2.0]),
+    ("log", log, [0.3, 1.0, 4.0]),
+    ("log1p", log1p, [-0.3, 1.0, 4.0]),
+    ("sqrt", sqrt, [0.3, 1.0, 4.0]),
+    ("sin", sin, [-1.0, 0.5, 2.0]),
+    ("cos", cos, [-1.0, 0.5, 2.0]),
+    ("tan", tan, [-1.0, 0.5, 2.0]),
+    ("asin", asin, [-0.5, 0.1, 0.8]),
+    ("acos", acos, [-0.5, 0.1, 0.8]),
+    ("atan", atan, [-1.0, 0.5, 2.0]),
+    ("sinh", sinh, [-1.0, 0.5, 2.0]),
+    ("cosh", cosh, [-1.0, 0.5, 2.0]),
+    ("tanh", tanh, [-1.0, 0.5, 2.0]),
+    ("asinh", asinh, [-1.0, 0.5, 2.0]),
+    ("acosh", acosh, [1.5, 2.0, 4.0]),
+    ("atanh", atanh, [-0.5, 0.1, 0.8]),
+    ("abs", abs, [-1.5, 2.0]),
+    ("negation", (-), [1.0]),
+    ("quotient", x => (x + 1) / (x * x + 2), [-1.0, 0.5, 2.0]),
+    ("reciprocal", x => 1 / x, [-1.0, 0.5, 2.0]),
+    ("power", x => x**2.5, [0.5, 2.0]),
+    ("negative power", x => x**-3, [0.5, 2.0]),
+    ("exponential", x => 2**x, [-1.0, 3.0]),
+    ("power of itself", x => x**x, [0.5, 2.0]),
+    ("atan2", x => atan2(x, 3 - x * x), [-1.0, 0.5, 2.0]),
+    ("atan2 of a constant", x => atan2(1.0, x), [-1.0, 0.5, 2.0]),
+    ("constant minus", x => 3 - x * 2, [1.0]),
+]
+
+
+@pytest.mark.parametrize("name, func, places", FUNCTIONS)
+def test_every_mode_agrees_with_differences(name: str, func: T.Any -> T.Any, places: T.List[float]) -> None:
+    h = 1e-5
+
+    def right(x: float) -> bool =
+        (
+            close(forward, slope, 1e-7) and close(backward, slope, 1e-7) and close(dy, slope, 1e-7)
+            and close(nested, curve, 1e-4) and close(mixed, curve, 1e-4) and close(ddy, nested)
+            and value == func(x) and y == func(x)
+        ) where:
+            slope = (func(x + h) - func(x - h)) / (2 * h)
+            curve = (func(x + h) - 2 * func(x) + func(x - h)) / (h * h)
+            value, forward = diff_(func, x)
+            y, dy, ddy = diffs0(func, x)$[:3]
+            backward = grad((def ([z]) => func(z)), [x])[0]
+            nested = diff(diff$(func), x)
+            mixed = hessian((def ([z]) => func(z)), [x])[0][0]
+
+    assert [x for x in places if not right(x)] == []
+
+
+def test_ints_stay_ints() -> None:
+    assert repr(diff(x => x**3 + 2 * x, 2)) == "14"
+    assert repr(grad((def ([x, y]) => x * y**2), [3, 2])) == "[4, 12]"
+    assert repr(list(diffs(x => x**3, 2))) == "[8, 12, 12, 6]"
+    assert repr(grad((def ([x, y]) => x), [3.0, 2.0])) == "[1.0, 0.0]"
+    assert diff(const(5), 3) == 0 and list(diffs(const(5), 3)) == [5]
+
+
+def test_one_variable() -> None:
+    assert diffF(x => [x, x * x, 1], 3) == [1, 6, 0]
+    assert diffF_(x => (x, x * x), 3) == ((3, 1), (9, 6))
+    assert list(diffs(sin, 0.0)$[:6]) == [0, 1, 0, -1, 0, 1]
+    assert [list(xs) for xs in diffsF(x => [x**2, 7], 3)] == [[9, 6, 2], [7]]
+    # the 30th derivative of 1 / (1 - x) at 0 is 30!
+    assert close(list(diffs(x => 1 / (1 - x), 0)$[:31])[-1], math.factorial(30))
+
+
+def test_series() -> None:
+    assert close(sum(maclaurin(exp, 1.0)$[:20]), math.e)
+    assert close(sum(taylor(log, 2.0, 0.5)$[:40]), math.log(2.5))
+    assert list(taylor(x => x**2, 3, 1)) == [9, 6, 1]
+    assert list(taylor0(x => x**2, 3, 1)$[:5]) == [9, 6, 1, 0, 0]
+    assert list(maclaurin0(x => 1 + x, 2)$[:3]) == [1, 2, 0]
+
+
+def test_directions() -> None:
+    assert du((def ([x, y]) => x * y), [(3, 1), (2, 0)]) == 2
+    assert du_((def ([x, y]) => x * y), [(3, 1), (2, 1)]) == (6, 5)
+    assert duF((def ([x, y]) => (x + y, x * y)), [(3, 1), (2, 1)]) == (2, 5)
+    # something that falls, by its height's derivatives:
+    assert list(dus((def ([h]) => 10 - h), [[4, 3, -10]])) == [6, -3, 10]
+
+
+def test_several_variables() -> None:
+    assert grad((def ([x, y, z]) => x * y + z), [1, 2, 3]) == [2, 1, 1]
+    assert grad_((def ([x, y, z]) => x * y + z), [1, 2, 3]) == (5, [2, 1, 1])
+    assert grad((d => d["x"] * d["y"]), {"x": 3, "y": 4}) == {"x": 4, "y": 3}
+    assert gradWith(((x, dx) => x - dx), (def ([x, y]) => x * y), (3, 5)) == (-2, 2)
+    assert jacobian((def ([x, y]) => (x + y, x * y)), [3, 2]) == ([1, 1], [2, 3])
+    assert jacobian_((def ([x, y]) => (x + y, x * y)), [3, 2]) == ((5, [1, 1]), (6, [2, 3]))
+    assert jacobianT((def ([x, y]) => (x + y, x * y)), [3, 2]) == [(1, 2), (1, 3)]
+    assert jacobianWith((+), (def ([x, y]) => [x * y]), [3, 2]) == [[5, 5]]
+    assert vgrad((x, y) => x * y)(3, 2) == (2, 3) and vgrad_((x, y) => x * y)(3, 2) == (6, (2, 3))
+
+
+def test_second_derivatives() -> None:
+    def func(xs: T.List[T.Any]) -> T.Any = xs[0] * xs[1] ** 2
+    assert hessian(func, [3, 2]) == [[0, 4], [4, 6]]
+    assert hessian_(func, [3, 2]) == (12, [(4, [0, 4]), (12, [4, 6])])
+    assert hessianF((xs => (func(xs), xs[0])), [3, 2]) == ([[0, 4], [4, 6]], [[0, 0], [0, 0]])
+    assert hessianProduct(func, [(3, 1), (2, 10)]) == [40, 64]
+    assert hessianProduct_(func, [(3, 1), (2, 10)]) == [(4, 40), (12, 64)]
+
+
+def test_all_orders() -> None:
+    def func(xs: T.List[T.Any]) -> T.Any = xs[0] ** 3 * xs[1]
+    orders = grads(func, [2, 5])
+    assert (orders.head, orders.tail[0].head, orders.tail[0].tail[1].head) == (40, 60, 12)
+    by_order = jet(orders)
+    assert by_order.tail.head == [60, 8] and by_order.tail.tail.head == [[60, 12], [12, 0]]
+    assert unjet(by_order).tail[1].tail[0].head == 12
+    assert [w.tail[0].head for w in jacobians((def ([x, y]) => [x * y, y]), [2, 5])] == [5, 0]
+
+
+def test_nested_calls_dont_get_confused() -> None:
+    # the inner derivative is by y alone, where x is a constant:
+    assert diff(x => x * diff(y => x + y, 1), 1) == 1
+    assert grad((def ([x]) => x * grad((def ([y]) => x * y), [1])[0]), [3]) == [6]
+    assert list(diffs(x => x * diff(y => x * y * y, 1), 2)) == [8, 8, 4]
+    assert diff(x => grad((def ([y]) => x * y**2), [3])[0], 5) == 6
+
+
+def test_branches_and_long_computations() -> None:
+    assert diff(x => x * 2 if x > 0 else -x, 3) == 2 and diff(x => x * 2 if x > 0 else -x, -3) == -1
+    long = xs => reduce((acc, _) => acc * 1.0001 + xs[0], range(20000), xs[0])
+    assert close(grad(long, [1.0])[0], long([1.0]))
+    assert close(diffs(x => reduce((acc, _) => acc * 1.0001 + x, range(20000), x), 1.0)$[1], long([1.0]))
+    assert diff(x => max(x, 2) + x % 3, 7) == 2 and int(diff_(x => x, 2.5)[0]) == 2
+
+
+def last(xs: T.Any$[]) -> T.Any = list(xs)[-1]
+
+
+@pytest.mark.parametrize("method", [Newton, Halley])
+def test_solving(method: T.Any) -> None:
+    assert last(method.findZero(x => x**2 - 4, 1.0)) == 2.0
+    assert close(last(method.inverse(x => x**3, 5.0, 1000.0)$[:30]), 10)
+    assert close(last(method.fixedPoint(cos, 1.0)$[:30]), 0.7390851332151607)
+    assert close(last(method.extremum(cos, 1.0)$[:30]), 0)
+    assert close(last(method.findZeroNoEq(x => x**2 - 4, 1.0)$[:30]), 2)
+
+
+def test_descent() -> None:
+    def bowl(xs: T.List[T.Any]) -> T.Any = (xs[0] - 1) ** 2 + 2 * (xs[1] + 3) ** 2
+    def valley(xs: T.List[T.Any]) -> T.Any = (1 - xs[0]) ** 2 + 100 * (xs[1] - xs[0] ** 2) ** 2
+    def near(xs: T.Any, ys: T.List[float], tolerance: float) -> bool = all(
+        map((x, y) => abs(x - y) < tolerance, xs, ys)
+    )
+    assert near(last(gradientDescent(bowl, [0.0, 0.0])$[:200]), [1, -3], 1e-6)
+    assert near(last(gradientAscent((xs => -bowl(xs)), [0.0, 0.0])$[:200]), [1, -3], 1e-6)
+    assert near(last(conjugateGradientDescent(bowl, [0.0, 0.0])$[:5]), [1, -3], 1e-9)
+    assert near(last(conjugateGradientDescent(valley, [0.0, 0.0])$[:60]), [1, 1], 1e-6)
+    # the line that goes through some points:
+    points = [(x / 10, 2 * x / 10 + 1) for x in range(-20, 21)]
+    fit = stochasticGradientDescent((def ((x, y), [a, b]) => (a * x + b - y) ** 2), points, [0.0, 0.0])
+    assert near(last(fit$[:40000]), [2, 1], 1e-3)
+
+
+def test_constrained_descent() -> None:
+    def func(xs: T.List[T.Any]) -> T.Any = (xs[0] - 3) ** 2 + (xs[1] - 3) ** 2
+    y, (a, b) = last(Newton.constrainedDescent(func, [(def ([a, b]) => a + b - 2)], [0.0, 0.0])$[:600])
+    assert close(a, 1, 1e-3) and close(b, 1, 1e-3) and close(y, 8, 1e-2) and a + b < 2
+    # it finds its way in from outside:
+    _, xs = last(Newton.constrainedDescent(func, [(def ([a, _]) => a - 1)], [5.0, 5.0])$[:600])
+    assert xs[0] < 1 and close(xs[0], 1, 1e-3) and close(xs[1], 3, 0.1)
+    assert Newton.eval(func, [3, 4]) == 1

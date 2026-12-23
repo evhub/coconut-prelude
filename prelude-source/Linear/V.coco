@@ -1,0 +1,106 @@
+"""
+Linear.V: vectors of any number of elements.
+
+    V([1, 2, 3]) + V([10, 20, 30]) == V([11, 22, 33])
+
+In Haskell, how many there are is part of the type. Here, it's checked when two
+vectors are put together.
+"""
+
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.types import Maybe, Just, nothing
+from prelude.Control.Lens.Iso import iso
+from prelude.Linear.Internal import Vector
+
+
+class V[A](Vector[A]):
+    """
+    newtype V n a = V {toVector :: Vector a}
+    """
+    __slots__ = ("toVector",)
+    __match_args__ = ("toVector",)
+
+    def __init__(self, elements: A$[]) -> None:
+        self.toVector: T.Tuple[A, ...] = tuple(elements)  # NOQA (setting the fields of a new object)
+
+    def _elements(self) -> T.Tuple[A, ...] = self.toVector
+
+    def _with(self, elements: T.Any$[]) -> V[T.Any] = V(elements)
+
+    def __pure__(self, x: T.Any) -> V[T.Any] =  # type: ignore[override]
+        self._coerce(x)
+
+    def __indexRep__(self, position: T.Any) -> A = self.toVector[position]
+
+    def __tabulate__(self, func: int -> T.Any) -> V[T.Any] =  # type: ignore[override]
+        V(map(func, range(len(self.toVector))))
+
+    def __eq__(self, other: object) -> bool = other `isinstance` V and self.toVector == other.toVector
+
+    def __hash__(self) -> int = hash((V, self.toVector))
+
+    def __lt__(self, other: V[T.Any]) -> bool = self.toVector < other.toVector
+
+    def __le__(self, other: V[T.Any]) -> bool = self.toVector <= other.toVector
+
+    def __gt__(self, other: V[T.Any]) -> bool = self.toVector > other.toVector
+
+    def __ge__(self, other: V[T.Any]) -> bool = self.toVector >= other.toVector
+
+    def __iter__(self) -> T.Iterator[A] = iter(self.toVector)
+
+    def __len__(self) -> int = len(self.toVector)
+
+    def __repr__(self) -> str = f"V({list(self.toVector)!r})"
+
+
+def toVector[A](v: V[A]) -> T.Tuple[A, ...] =
+    """
+    toVector :: V n a -> Vector a
+    """
+    v.toVector
+
+
+def fromVector[A](n: int, xs: A$[]) -> Maybe[V[A]] =
+    """
+    fromVector :: Dim n => Vector a -> Maybe (V n a)
+    -- the vector of n elements, if that's how many there are
+    """
+    Just(v) if len(v) == n else nothing where:
+        v = V(xs)
+
+
+def dim(v: T.Any) -> int =
+    """
+    dim :: (Foldable t, Dim n) => V n a -> Int
+    -- the number of elements
+    """
+    len(list(toList(v)))
+
+
+def toV(v: T.Any) -> V[T.Any] =
+    """
+    toV :: Finite v => v a -> V (Size v) a
+    -- a vector of any type as a V: toV(V2(1, 2)) == V([1, 2])
+    """
+    V(toList(v))
+
+
+def fromV(like: T.Any, v: V[T.Any]) -> T.Any =
+    """
+    fromV :: Finite v => V (Size v) a -> v a
+    -- toV's inverse, given a type of vector (or a vector) to make
+    """
+    like._of(v.toVector) if like `isinstance` type else like._with(v.toVector)
+
+
+def _V(like: T.Any) -> T.Any =
+    """
+    _V :: (Finite u, Finite v) => Iso (V (Size u) a) (V (Size v) b) (u a) (v b)
+    """
+    iso(fromV$(like), toV)
+
+
+__all__ = ["V", "toVector", "fromVector", "dim", "toV", "fromV", "_V"]

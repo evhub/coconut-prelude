@@ -1,0 +1,147 @@
+"""
+Numeric.AD (the ad package): derivatives of functions, by automatic
+differentiation. The functions are ordinary ones, which are given numbers that work
+out derivatives as they're computed with.
+
+    from prelude import sin, exp
+    from prelude.Numeric.AD import *
+
+    diff(x => x ** 2 + sin(x), 0.0) == 1.0
+    grad((def ([x, y]) => x * y ** 2), [3, 2]) == [4, 12]
+    jacobian((def ([x, y]) => (x + y, x * y)), [3, 2]) == ([1, 1], [2, 3])
+    hessian((def ([x, y]) => x * y ** 2), [3, 2]) == [[0, 4], [4, 6]]
+    diffs(x => x ** 3, 2) |> list == [8, 12, 12, 6]
+    list(taylor(exp, 0.0, 1.0)[:20]) |> sum == exp(1.0)
+
+These derivatives are exact, up to rounding: there's no step size. A function can
+do anything, including take branches and recurse, as long as it's numbers and the
+prelude's functions of them that it uses (sin and sqrt from the prelude, and not
+from Python's math, which only takes floats). It can also call these functions
+itself. What takes and gives several numbers does so in any Traversable: a list, a
+tuple, a mapping, or a V3 from prelude.Linear.
+
+A trailing _ is Haskell's ', for the functions that give the value too: diff_(f, x)
+is (f(x), the derivative).
+
+Numeric.AD.Newton solves equations and finds minimums, with derivatives.
+
+grad and jacobian work backwards (in "reverse mode"), so they take about as long as
+f does for however many numbers it takes. diff, du, and jacobianT work forwards, and
+don't keep anything, and are for one variable or a few. diffs, dus, and taylor give
+all orders of derivatives, only computed as they're looked at.
+"""
+
+from prelude.Numeric.AD.Derivatives import (  # NOQA (re-exported)
+    auto,
+    diff,
+    diff_,
+    diffF,
+    diffF_,
+    diffs,
+    diffs0,
+    diffsF,
+    diffs0F,
+    taylor,
+    taylor0,
+    maclaurin,
+    maclaurin0,
+    du,
+    du_,
+    duF,
+    duF_,
+    dus,
+    dus0,
+    dusF,
+    dus0F,
+    grad,
+    grad_,
+    gradWith,
+    gradWith_,
+    grads,
+    jacobian,
+    jacobian_,
+    jacobianWith,
+    jacobianWith_,
+    jacobians,
+    jacobianT,
+    jacobianWithT,
+    hessian,
+    hessian_,
+    hessianF,
+    hessianF_,
+    hessianProduct,
+    hessianProduct_,
+    vgrad,
+    vgrad_,
+    vgrads,
+    Jet,
+    headJet,
+    tailJet,
+    jet,
+    unjet,
+    AD,
+)
+from prelude.Numeric.AD.Newton import (  # NOQA (re-exported)
+    gradientDescent,
+    gradientAscent,
+    stochasticGradientDescent,
+    conjugateGradientDescent,
+    conjugateGradientAscent,
+)
+
+
+__all__ = [
+    "auto",
+    "diff",
+    "diff_",
+    "diffF",
+    "diffF_",
+    "diffs",
+    "diffs0",
+    "diffsF",
+    "diffs0F",
+    "taylor",
+    "taylor0",
+    "maclaurin",
+    "maclaurin0",
+    "du",
+    "du_",
+    "duF",
+    "duF_",
+    "dus",
+    "dus0",
+    "dusF",
+    "dus0F",
+    "grad",
+    "grad_",
+    "gradWith",
+    "gradWith_",
+    "grads",
+    "jacobian",
+    "jacobian_",
+    "jacobianWith",
+    "jacobianWith_",
+    "jacobians",
+    "jacobianT",
+    "jacobianWithT",
+    "hessian",
+    "hessian_",
+    "hessianF",
+    "hessianF_",
+    "hessianProduct",
+    "hessianProduct_",
+    "vgrad",
+    "vgrad_",
+    "vgrads",
+    "Jet",
+    "headJet",
+    "tailJet",
+    "jet",
+    "unjet",
+    "AD",
+    "gradientDescent",
+    "gradientAscent",
+    "stochasticGradientDescent",
+    "conjugateGradientDescent",
+    "conjugateGradientAscent",
+]

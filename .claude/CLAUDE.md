@@ -57,7 +57,7 @@ prelude-source/
 │   │                        #   placeholders (Pure, Fail, Mempty, Empty), asTypeOf, rebuild
 │   ├── types.coco           # Bool, Ordering, Maybe, Either, tuples, combinators, error/undefined
 │   ├── enum.coco            # Enum and Bounded
-│   ├── num.coco             # the numeric classes and functions
+│   ├── num.coco             # the numeric classes and functions; FloatingNumber is the base class of other types of numbers that `exp`, `sin`, … work on
 │   ├── foldable.coco        # Foldable and Traversable
 │   ├── show.coco, read.coco # Haskell-syntax show/read
 │   ├── trampoline.coco      # stack-safe interpreter for IO, State, Reader, and STM
@@ -82,8 +82,10 @@ prelude-source/
 ├── System/                  # IO (+ Error), Exit, Environment, Timeout, Console.GetOpt, FilePath, Directory, Process (+ Typed), Console.ANSI, Random (+ Stateful, and MWC, whose Distributions are samplers of a pure generator that `modifyGen` runs in any monad), CPUTime, Info, Mem (+ Weak, StableName), Clock (+ Seconds), Envy (settings from environment variables)
 ├── Codec/                   # Compression.GZip, Zlib, and Zlib.Raw, on zlib (Zlib/Internal holds the parameters, errors, and both directions)
 ├── Database/                # SQLite.Simple, on sqlite3 (FromRow and FromField resolve a type into a parser once per query)
-├── Numeric/                 # Numeric, Numeric.Natural, and the math-functions package (SpecFunctions, RootFinding, Series, Sum, Polynomial, MathFunctions), whose tests compare with SciPy's values
+├── Numeric/                 # Numeric, Numeric.Natural, AD (the ad package: Internal's numbers all go through `_apply`, with one table of derivatives; Forward, Reverse, and Tower keep different things, and a call's level tells nested calls apart), and the math-functions package (SpecFunctions, RootFinding, Series, Sum, Polynomial, MathFunctions), whose tests compare with SciPy's values
 ├── Statistics/              # the statistics package: Distribution (base classes whose dunder methods have defaults in terms of each other, and a module for each distribution, which `Internal.shown` and `readable_function` make Show and Read), Sample, Quantile, Test, Resampling (Internal holds it), Regression, and Matrix (dense-linear-algebra)
+├── Linear/                  # the linear package: Internal's Vector does everything through `_elements`, `_with`, and `_positions`; Vector's `liftU2`/`liftI2` are Additive, also for lists and mappings; matrices are vectors of rows
+├── Math/                    # NumberTheory.Logarithms (integer-logarithms)
 ├── Prettyprinter/           # Wadler/Leijen pretty printing (the prettyprinter package), + Util, Render (Text, String, Terminal, Util), Symbols
 ├── Pipes/                   # effectful streams (the pipes package): a frame-stack interpreter, + Prelude's stages and folds, Lift, and Core
 ├── Streaming/               # the streaming package: Internal (the Stream union, whose binds are frames that `expose` unwinds), Prelude (streams of Data.Functor.Of's elements), and functions of any functor

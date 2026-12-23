@@ -1,0 +1,33 @@
+"""
+Numeric.AD.Mode.Reverse: the functions of Numeric.AD that record a computation, and then
+work backwards through it.
+"""
+
+from prelude.Numeric.AD.Derivatives import (  # NOQA (re-exported)
+    auto,
+    grad,
+    grad_,
+    gradWith,
+    gradWith_,
+    jacobian,
+    jacobian_,
+    jacobianWith,
+    jacobianWith_,
+    hessian,
+    hessianF,
+)
+
+
+__all__ = [
+    "auto",
+    "grad",
+    "grad_",
+    "gradWith",
+    "gradWith_",
+    "jacobian",
+    "jacobian_",
+    "jacobianWith",
+    "jacobianWith_",
+    "hessian",
+    "hessianF",
+]

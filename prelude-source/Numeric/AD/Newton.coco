@@ -1,0 +1,274 @@
+"""
+Numeric.AD.Newton (the ad package): solving equations and finding the minimum of a
+function with its derivatives. Each function gives better and better answers, for as
+long as they change:
+
+    list(findZero(x => x ** 2 - 4, 1.0))[-1] == 2.0
+
+    # the lowest point of a function of two variables:
+    rosenbrock = (def ([x, y]) => (1 - x) ** 2 + 100 * (y - x ** 2) ** 2)
+    conjugateGradientDescent(rosenbrock, [0.0, 0.0])
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, liftA2
+from prelude.base.foldable import toList, traverse
+from prelude.base.num import isNaN, log
+from prelude.Numeric.AD.Derivatives import _filled, diff, diff_, grad, grad_
+
+
+# One variable:
+
+
+def _until_same(xs: T.Any$[]) -> T.Any$[] =
+    """xs, until one is the same as the one before it, or isn't a number."""
+    (xs$[:1]) :: (
+        zip(xs, xs$[1:])
+        |> takewhile$((def ((x, y)) => x != y and y == y))
+        |> map$(.[1])
+    )
+
+
+def findZero(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    findZero :: (Fractional a, Eq a) => (forall s. AD s (Forward a) -> AD s (Forward a)) -> a -> [a]
+    -- where func is 0, by Newton's method, starting at x
+    """
+    _until_same(findZeroNoEq(func, x))
+
+
+def findZeroNoEq(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    findZeroNoEq :: Fractional a => (forall s. AD s (Forward a) -> AD s (Forward a)) -> a -> [a]
+    -- findZero, which doesn't stop when the answer does
+    """
+    iterate(_newton$(func), x)
+
+
+def _newton(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    (x if y == 0 else x - y / dy) where:
+        y, dy = diff_(func, x)
+
+
+def inverse(func: T.Any -> T.Any, x: T.Any, y: T.Any) -> T.Any$[] =
+    """
+    inverse :: (Fractional a, Eq a) => (forall s. AD s (Forward a) -> AD s (Forward a)) -> a -> a -> [a]
+    -- where func is y, starting at x
+    """
+    findZero((z => func(z) - y), x)
+
+
+def inverseNoEq(func: T.Any -> T.Any, x: T.Any, y: T.Any) -> T.Any$[] =
+    """
+    inverseNoEq :: Fractional a => (forall s. AD s (Forward a) -> AD s (Forward a)) -> a -> a -> [a]
+    """
+    findZeroNoEq((z => func(z) - y), x)
+
+
+def fixedPoint(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    fixedPoint :: (Fractional a, Eq a) => (forall s. AD s (Forward a) -> AD s (Forward a)) -> a -> [a]
+    -- where func gives what it's given, starting at x: fixedPoint(cos, 1.0)
+    """
+    findZero((z => func(z) - z), x)
+
+
+def fixedPointNoEq(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    fixedPointNoEq :: Fractional a => (forall s. AD s (Forward a) -> AD s (Forward a)) -> a -> [a]
+    """
+    findZeroNoEq((z => func(z) - z), x)
+
+
+def extremum(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    extremum :: (Fractional a, Eq a) => (forall s. AD s (On (Forward (Forward a))) -> AD s (On (Forward (Forward a)))) -> a -> [a]
+    -- where func's derivative is 0, starting at x
+    """
+    findZero(diff$(func), x)
+
+
+def extremumNoEq(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    extremumNoEq :: Fractional a => (forall s. AD s (On (Forward (Forward a))) -> AD s (On (Forward (Forward a)))) -> a -> [a]
+    """
+    findZeroNoEq(diff$(func), x)
+
+
+# Several variables:
+
+
+def _zipped(func: (T.Any, T.Any) -> T.Any, xs: T.Any, ys: T.Any) -> T.Any =
+    _filled(xs, list(map(func, toList(xs), toList(ys))))
+
+
+data _Descent(xs, y, slope, rate: float, steps: int):
+    """Where a descent is, what the function and its gradient are there, and how far it's going."""
+
+
+case def _downhill:
+    """The next step of a descent, if there's any further to go."""
+    type(func: T.Any -> T.Any, at: _Descent) -> (T.Any; _Descent)?
+    case(_, _Descent(_, _, slope, rate, _) if rate == 0 or all(dx == 0 for dx in toList(slope))) = None
+    case(func, _Descent(xs, y, slope, rate, steps) as at):
+        lower = _zipped(((x, dx) => x - rate * dx), xs, slope)
+        lower_y, lower_slope = grad_(func, lower)
+        if not lower_y <= y:  # the step was too far
+            return _downhill(func, at._replace(rate=rate / 2, steps=0))
+        faster = steps == 10
+        return (lower, _Descent(lower, lower_y, lower_slope, rate * 2 if faster else rate, 0 if faster else steps + 1))
+
+
+def gradientDescent(func: T.Any -> T.Any, xs: T.Any) -> T.Any$[] =
+    """
+    gradientDescent :: (Traversable f, Fractional a, Ord a) => (forall s. Reifies s Tape => f (Reverse s a) -> Reverse s a) -> f a -> [f a]
+    -- steps downhill from xs, whose length depends on how the last ones went
+    """
+    unfold(_downhill$(func), _Descent(xs, *grad_(func, xs), 0.1, 0))
+
+
+def gradientAscent(func: T.Any -> T.Any, xs: T.Any) -> T.Any$[] =
+    """
+    gradientAscent :: (Traversable f, Fractional a, Ord a) => (forall s. Reifies s Tape => f (Reverse s a) -> Reverse s a) -> f a -> [f a]
+    -- steps uphill
+    """
+    gradientDescent((ys => -func(ys)), xs)
+
+
+def stochasticGradientDescent(error: (T.Any, T.Any) -> T.Any, examples: T.Any$[], xs: T.Any) -> T.Any$[] =
+    """
+    stochasticGradientDescent :: (Traversable f, Fractional a, Ord a) => (forall s. Reifies s Tape => e -> f (Reverse s a) -> Reverse s a) -> [e] -> f a -> [f a]
+    -- steps downhill for the error on one example at a time, going around them
+    --  forever: error(example, xs) is how wrong xs is about it
+    """
+    scan(
+        (ys, example) => _zipped(((y, dy) => y - 0.001 * dy), ys, grad(error$(example), ys)),
+        cycle(examples),
+        xs,
+    )$[1:]
+
+
+def conjugateGradientDescent(func: T.Any -> T.Any, xs: T.Any) -> T.Any$[] =
+    """
+    conjugateGradientDescent :: (Traversable f, Ord a, Fractional a) => (forall s. Chosen s => f (Or s (On (Forward (Forward a))) (Kahn a)) -> Or s (On (Forward (Forward a))) (Kahn a)) -> f a -> [f a]
+    -- goes down to the lowest point in one direction at a time, where each
+    --  direction doesn't undo what the ones before it did
+    """
+    conjugateGradientAscent((ys => -func(ys)), xs)
+
+
+def conjugateGradientAscent(func: T.Any -> T.Any, xs: T.Any) -> T.Any$[] =
+    """
+    conjugateGradientAscent :: (Traversable f, Ord a, Fractional a) => (forall s. Chosen s => f (Or s (On (Forward (Forward a))) (Kahn a)) -> Or s (On (Forward (Forward a))) (Kahn a)) -> f a -> [f a]
+    """
+    unfold(_conjugate_step$(func), (xs, slope, slope)) where:
+        slope = grad(func, xs)
+
+
+def _conjugate_step(func: T.Any -> T.Any, state: (T.Any; T.Any; T.Any)) -> (T.Any; (T.Any; T.Any; T.Any))?:
+    xs, slope, direction = state
+    if any(isNaN(x) for x in toList(xs)):
+        return None
+    size = _dot(slope, slope)
+    if size == 0:
+        return (xs, (_filled(xs, [float("nan") for _ in toList(xs)]), slope, direction))
+    along = a => func(_zipped(((x, d) => x + a * d), xs, direction))
+    distance = list(extremum(along, 0.0)$[:20])[-1]
+    new = _zipped(((x, d) => x + distance * d), xs, direction)
+    new_slope = grad(func, new)
+    turn = _dot(new_slope, new_slope) / size
+    return (xs, (new, new_slope, _zipped(((r, d) => r + turn * d), new_slope, direction)))
+
+
+def _dot(xs: T.Any, ys: T.Any) -> T.Any = sum(map((*), toList(xs), toList(ys)))
+
+
+# With constraints:
+
+
+type CC = T.Any -> T.Any
+
+
+def \eval(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    eval :: (Traversable f, Fractional a, Ord a) => (forall s. Reifies s Tape => f (Reverse s a) -> Reverse s a) -> f a -> a
+    -- func(xs)
+    """
+    func(xs)
+
+
+def constrainedDescent(func: T.Any -> T.Any, constraints: T.List[CC], xs: T.Any) -> (T.Any; T.Any)$[] =
+    """
+    constrainedDescent :: (Traversable f, RealFloat a, Floating a, Ord a) => (forall s. Reifies s Tape => f (Reverse s a) -> Reverse s a) -> [CC f a] -> f a -> [(a, f a)]
+    -- steps downhill (as pairs of what func is, and where) among the places
+    --  where each of the constraints is less than 0, for a convex func and
+    --  constraints. There aren't any if it can't find such a place.
+    """
+    _descend_within(func, constraints, xs)
+
+
+case def _descend_within:
+    type(func: T.Any -> T.Any, constraints: T.List[CC], xs: T.Any) -> (T.Any; T.Any)$[]
+    case(func, [], xs) = map((ys => (func(ys), ys)), gradientDescent(func, xs))
+    case(func, constraints, xs):
+        # first look for a place that's allowed, by making how far the worst constraint is from it a variable
+        worst = 1 + max(constraint(xs) for constraint in constraints)
+        relaxed: T.List[CC] = [(def ((slack, ys), constraint=constraint) => constraint(ys) - slack) for constraint in constraints]
+        allowed = _barriers(.[0], relaxed, _Slack(worst, xs)) |> filter$((def ((slack, _)) => slack <= 0))
+        start = next(iter(allowed), None)
+        return () if start is None else _barriers(func, constraints, start[1].rest)
+
+
+data _Slack(slack, rest):
+    """Variables, and one more that says how much the constraints on them can be broken."""
+    def __fmap__(self, func: T.Any) -> _Slack = _Slack(func(self.slack), \fmap(func, self.rest))
+
+    def __toList__(self) -> T.Any$[] = (self.slack,) :: toList(self.rest)
+
+    def __traverse__(self, func: T.Any) -> T.Any =
+        liftA2(_Slack, func(self.slack), traverse(func, self.rest))
+
+
+def _barriers(func: T.Any -> T.Any, constraints: T.List[CC], xs: T.Any) -> (T.Any; T.Any)$[]:
+    """
+    Descends with a wall at the edge of each constraint, and then again from
+    there with a steeper wall, and so on: what's found gets closer to the edge.
+    """
+
+    def walled(steepness: float) -> T.Any -> T.Any =
+        ys => reduce((+), [_wall(steepness, constraint(ys)) for constraint in constraints], func(ys))
+
+    def stage(at: (T.List[T.Any]; T.Any), steepness: float) -> (T.List[T.Any]; T.Any) =
+        (steps, steps[-1] if steps else at[1]) where:
+            steps = list(gradientDescent(walled(steepness), at[1])$[:20])
+
+    stages = scan(stage, [2.0**n for n in range(1, 65)], ([xs], xs))
+    return map((ys => (func(ys), ys)), flatten(map(.[0], stages)))
+
+
+case def _wall:
+    """How much is added for a constraint, which is more the closer to 0 it is."""
+    type(steepness: float, x: T.Any) -> T.Any
+    case(_, x if x >= 0 or isNaN(x)) = float("inf")
+    case(steepness, x) = -1 / steepness * log(-x)
+
+
+__all__ = [
+    "findZero",
+    "findZeroNoEq",
+    "inverse",
+    "inverseNoEq",
+    "fixedPoint",
+    "fixedPointNoEq",
+    "extremum",
+    "extremumNoEq",
+    "gradientDescent",
+    "gradientAscent",
+    "stochasticGradientDescent",
+    "conjugateGradientDescent",
+    "conjugateGradientAscent",
+    "eval",
+    "constrainedDescent",
+    "CC",
+]

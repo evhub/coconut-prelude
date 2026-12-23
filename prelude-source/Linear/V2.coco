@@ -1,0 +1,66 @@
+"""
+Linear.V2: vectors with two elements.
+"""
+
+import typing as T
+
+from prelude.base.num import atan2, cos, pi, sin
+from prelude.Linear.Internal import E, Vector, component, components
+from prelude.Linear.V1 import _x, ex  # NOQA (re-exported)
+from prelude.util import deriving
+
+
+data V2[A](x: A, y: A) from Vector[A]:
+    """
+    data V2 a = V2 !a !a
+    """
+
+    def __fmap__[B](self, func: A -> B) -> V2[B] = V2(func(self.x), func(self.y))
+
+    def __bind__[B](self, func: A -> V2[B]) -> V2[B] = V2(func(self.x).x, func(self.y).y)
+
+
+deriving("Ord", "Read")(V2)
+
+
+def perp[A](v: V2[A]) -> V2[A] =
+    """
+    perp :: Num a => V2 a -> V2 a
+    -- v turned a quarter of the way around, anticlockwise
+    """
+    V2(-v.y, v.x)  # type: ignore[operator]
+
+
+def angle(theta: T.Any) -> V2[T.Any] =
+    """
+    angle :: Floating a => a -> V2 a
+    -- the vector of length 1 at an angle from the x axis
+    """
+    V2(cos(theta), sin(theta))
+
+
+def unangle(v: V2[T.Any]) -> T.Any =
+    """
+    unangle :: (Floating a, Ord a) => V2 a -> a
+    -- the angle of a vector, from 0 to 2 * pi
+    """
+    (theta if theta >= 0 else theta + 2 * pi) where:
+        theta = atan2(v.y, v.x)
+
+
+def crossZ(v: V2[T.Any], u: V2[T.Any]) -> T.Any =
+    """
+    crossZ :: Num a => V2 a -> V2 a -> a
+    -- the z component of the cross product, as if they were V3s
+    """
+    v.x * u.y - v.y * u.x
+
+
+_y = component("y")
+_xy = components(V2, "xy")
+_yx = components(V2, "yx")
+
+ey: E = E(_y)
+
+
+__all__ = ["V2", "_x", "_y", "_xy", "_yx", "ex", "ey", "perp", "angle", "unangle", "crossZ"]

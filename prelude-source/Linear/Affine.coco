@@ -1,0 +1,135 @@
+"""
+Linear.Affine: points, as opposed to vectors. The difference between two points is a
+vector, and a point plus a vector is another point, but there's no sum of two points.
+
+    P(V2(3, 4)) .-. P(V2(1, 1)) == V2(2, 3)
+    P(V2(1, 1)) .+^ V2(2, 3) == P(V2(3, 4))
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import toList, traverse
+from prelude.base.newtype import Wrapper
+from prelude.base.num import sqrt
+from prelude.Control.Lens.Iso import iso
+from prelude.Linear.Metric import quadrance
+from prelude.Linear.Vector import negated, zero
+from prelude.Linear.Vector import operator ^+^, operator ^-^
+
+
+data Point(unP: T.Any) from Wrapper:
+    """
+    newtype Point f a = P {unP :: f a}
+    -- the point that's at a vector from the origin; _x and the like work on it too
+    """
+
+    def __fmap__(self, func: T.Any -> T.Any) -> Point = Point(\fmap(func, self.unP))
+
+    def __toList__(self) -> T.Any$[] = toList(self.unP)
+
+    def __traverse__(self, func: T.Any -> T.Any) -> T.Any = \fmap(Point, traverse(func, self.unP))
+
+    def __indexRep__(self, position: T.Any) -> T.Any = self.unP.__indexRep__(position)
+
+    def __tabulate__(self, func: T.Any -> T.Any) -> Point = Point(self.unP.__tabulate__(func))
+
+    def _component(self, name: str) -> T.Any = self.unP._component(name)
+
+    def _with_component(self, name: str, x: T.Any) -> Point = Point(self.unP._with_component(name, x))
+
+    def __repr__(self) -> str = f"P({self.unP!r})"
+
+
+P = Point
+
+unP = .unP
+
+_Point = iso(P, unP)
+
+
+operator .-.
+operator .+^
+operator .-^
+
+
+case def _apart:
+    type(p: T.Any, q: T.Any) -> T.Any
+    case(Point(u), Point(v)) = u ^-^ v
+    case(u, v) = u ^-^ v
+
+
+case def _moved:
+    type(p: T.Any, v: T.Any) -> T.Any
+    case(Point(u), v) = Point(u ^+^ v)
+    case(u, v) = u ^+^ v
+
+
+def (p: T.Any) .-. (q: T.Any) -> T.Any =
+    """
+    (.-.) :: (Affine p, Num a) => p a -> p a -> Diff p a
+    -- the vector from q to p. A vector is a point too, for these.
+    """
+    _apart(p, q)
+
+
+def (p: T.Any) .+^ (v: T.Any) -> T.Any =
+    """
+    (.+^) :: (Affine p, Num a) => p a -> Diff p a -> p a
+    -- p, moved by v
+    """
+    _moved(p, v)
+
+
+def (p: T.Any) .-^ (v: T.Any) -> T.Any =
+    """
+    (.-^) :: (Affine p, Num a) => p a -> Diff p a -> p a
+    """
+    _moved(p, negated(v))
+
+
+def qdA(p: T.Any, q: T.Any) -> T.Any =
+    """
+    qdA :: (Affine p, Foldable (Diff p), Num a) => p a -> p a -> a
+    -- the square of the distance between two points
+    """
+    quadrance(p .-. q)
+
+
+def distanceA(p: T.Any, q: T.Any) -> T.Any =
+    """
+    distanceA :: (Floating a, Foldable (Diff p), Affine p) => p a -> p a -> a
+    -- the distance between two points
+    """
+    sqrt(qdA(p, q))
+
+
+def origin(like: T.Any) -> Point =
+    """
+    origin :: (Additive f, Num a) => Point f a
+    -- the origin of the space of vectors like another one, or of a type: origin(V2)
+    """
+    Point(zero(like))
+
+
+def relative(p: Point) -> T.Any =
+    """
+    relative :: (Additive f, Num a) => Point f a -> Iso' (Point f a) (f a)
+    -- the optic of a point as the vector to it from p
+    """
+    iso((q => q .-. p), (v => p .+^ v))
+
+
+__all__ = [
+    "_Point",
+    "Point",
+    "P",
+    "unP",
+    "qdA",
+    "distanceA",
+    "origin",
+    "relative",
+    (.-.).__name__,
+    (.+^).__name__,
+    (.-^).__name__,
+]

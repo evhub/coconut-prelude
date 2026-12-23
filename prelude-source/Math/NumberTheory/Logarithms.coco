@@ -1,0 +1,77 @@
+"""
+Math.NumberTheory.Logarithms (the integer-logarithms package): the whole part of the
+logarithm of an int, which is exact for one of any size:
+
+    integerLogBase(3, 3 ** 1000 - 1) == 999
+    integerLog2(1023) == 9
+"""
+
+from prelude.base.types import error
+
+
+def integerLogBase(base: int, n: int) -> int:
+    """
+    integerLogBase :: Integer -> Integer -> Int
+    -- the largest power of base that isn't more than n, for a base of at least 2 and a positive n
+    """
+    if n < 1:
+        return error("integerLogBase: argument must be positive")
+    if base < 2:
+        return error("integerLogBase: base must be greater than one")
+    return _log(base, n)[0]
+
+
+def _log(base: int, n: int) -> (int; int) =
+    """The logarithm of n, and what's left of n when it's divided by that power of base."""
+    (0, n) if n < base else (
+        (2 * half, rest) if rest < base else (2 * half + 1, rest // base)
+    ) where:
+        half, rest = _log(base * base, n) if n >= base else (0, n)
+
+
+def integerLog2(n: int) -> int =
+    """
+    integerLog2 :: Integer -> Int
+    -- one less than the number of bits in a positive int
+    """
+    n.bit_length() - 1 if n > 0 else error("integerLog2: argument must be positive")
+
+
+def integerLog10(n: int) -> int =
+    """
+    integerLog10 :: Integer -> Int
+    -- one less than the number of digits in a positive int
+    """
+    integerLogBase(10, n)
+
+
+naturalLogBase = integerLogBase
+naturalLog2 = integerLog2
+naturalLog10 = integerLog10
+intLog2 = integerLog2
+wordLog2 = integerLog2
+
+
+# These don't check their arguments in Haskell; here, there's no reason not to:
+integerLogBase_ = integerLogBase
+integerLog2_ = integerLog2
+integerLog10_ = integerLog10
+intLog2_ = integerLog2
+wordLog2_ = integerLog2
+
+
+__all__ = [
+    "integerLogBase",
+    "integerLog2",
+    "integerLog10",
+    "naturalLogBase",
+    "naturalLog2",
+    "naturalLog10",
+    "intLog2",
+    "wordLog2",
+    "integerLogBase_",
+    "integerLog2_",
+    "integerLog10_",
+    "intLog2_",
+    "wordLog2_",
+]

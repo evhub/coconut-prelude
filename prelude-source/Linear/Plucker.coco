@@ -1,0 +1,229 @@
+"""
+Linear.Plucker: Plücker coordinates, which stand for lines in three dimensions.
+
+    # two lines, given two points on each:
+    a = plucker(point(V3(0, 0, 0)), point(V3(1, 0, 0)))
+    b = plucker(point(V3(0, 0, 0)), point(V3(0, 1, 0)))
+    intersects(a, b)
+"""
+
+import typing as T
+
+from prelude.Control.Lens.Lens import lens
+from prelude.Linear.Epsilon import nearZero
+from prelude.Linear.Internal import E, Vector, component
+from prelude.Linear.Metric import dot
+from prelude.Linear.V3 import V3, cross
+from prelude.Linear.V4 import V4, _extended, normalizePoint
+from prelude.util import deriving
+
+
+data Plucker[A](x01: A, x02: A, x03: A, x23: A, x31: A, x12: A) from Vector[A]:
+    """
+    data Plucker a = Plucker !a !a !a !a !a !a
+    """
+
+
+deriving("Ord", "Read")(Plucker)
+
+
+def plucker(p: V4[T.Any], q: V4[T.Any]) -> Plucker[T.Any] =
+    """
+    plucker :: Num a => V4 a -> V4 a -> Plucker a
+    -- the line through two points, in homogeneous coordinates
+    """
+    Plucker(
+        p.x * q.y - p.y * q.x,
+        p.x * q.z - p.z * q.x,
+        p.y * q.z - p.z * q.y,
+        p.x * q.w - p.w * q.x,
+        p.y * q.w - p.w * q.y,
+        p.z * q.w - p.w * q.z,
+    )
+
+
+def plucker3D(p: V3[T.Any], q: V3[T.Any]) -> Plucker[T.Any] =
+    """
+    plucker3D :: Num a => V3 a -> V3 a -> Plucker a
+    -- the line through two points: the way it goes, and its moment. (This lays
+    --  the coordinates out differently from plucker. The functions below that
+    --  need to know which is which, such as passes, take these.)
+    """
+    Plucker(*(p - q)._elements(), *cross(p, q)._elements())
+
+
+def _negated_component(name: str) -> T.Any =
+    lens(v => -v._component(name), (v, x) => v._with_component(name, -x))
+
+
+p01 = component("x01")
+p02 = component("x02")
+p03 = component("x03")
+p23 = component("x23")
+p31 = component("x31")
+p12 = component("x12")
+p10 = _negated_component("x01")
+p20 = _negated_component("x02")
+p30 = _negated_component("x03")
+p32 = _negated_component("x23")
+p13 = _negated_component("x31")
+p21 = _negated_component("x12")
+
+e01: E = E(p01)
+e02: E = E(p02)
+e03: E = E(p03)
+e23: E = E(p23)
+e31: E = E(p31)
+e12: E = E(p12)
+
+
+operator ><
+
+
+def (u: Plucker[T.Any]) >< (v: Plucker[T.Any]) -> T.Any =
+    """
+    (><) :: Num a => Plucker a -> Plucker a -> a
+    -- the bilinear form that's 0 for plucker's coordinates of two lines that meet
+    """
+    u.x01 * v.x12 - u.x02 * v.x31 + u.x03 * v.x23 + u.x23 * v.x03 - u.x31 * v.x02 + u.x12 * v.x01
+
+
+def squaredError(v: Plucker[T.Any]) -> T.Any =
+    """
+    squaredError :: Num a => Plucker a -> a
+    -- how far v is from being a line, which is 0 for one
+    """
+    v >< v
+
+
+def isotropic(v: Plucker[T.Any]) -> bool =
+    """
+    isotropic :: Epsilon a => Plucker a -> Bool
+    -- whether v is close to being a line, for plucker's coordinates
+    """
+    nearZero(squaredError(v))
+
+
+def _parts(v: Plucker[T.Any]) -> (V3[T.Any]; V3[T.Any]) =
+    """The way that a line goes, and its moment."""
+    (V3(v.x01, v.x02, v.x03), V3(v.x23, v.x31, v.x12))
+
+
+union LinePass:
+    """
+    data LinePass = Coplanar | Clockwise | Counterclockwise
+    -- how one line goes past another
+    """
+    data Coplanar()
+    data Clockwise()
+    data Counterclockwise()
+
+
+def passes(a: Plucker[T.Any], b: Plucker[T.Any]) -> LinePass =
+    """
+    passes :: (Epsilon a, Ord a) => Plucker a -> Plucker a -> LinePass
+    -- which way around a the line b goes, or whether they're in one plane
+    """
+    (Coplanar() if nearZero(side) else Counterclockwise() if side > 0 else Clockwise()) where:
+        u1, v1 = _parts(a)
+        u2, v2 = _parts(b)
+        side = dot(u1, v2) + dot(u2, v1)
+
+
+def parallel(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool =
+    """
+    parallel :: Epsilon a => Plucker a -> Plucker a -> Bool
+    """
+    nearZero(cross(_parts(a)[0], _parts(b)[0]))
+
+
+def intersects(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool =
+    """
+    intersects :: (Epsilon a, Ord a) => Plucker a -> Plucker a -> Bool
+    -- whether two lines meet at a point
+    """
+    not parallel(a, b) and passes(a, b) == Coplanar()
+
+
+def _ratio(a: Plucker[T.Any], b: Plucker[T.Any]) -> T.Any =
+    """How many times as long as b a is, going by the first element of b that isn't 0."""
+    next((x / y for x, y in zip(a._elements(), b._elements()) if not nearZero(y)), 1)
+
+
+def coincides(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool =
+    """
+    coincides :: (Epsilon a, Fractional a) => Plucker a -> Plucker a -> Bool
+    -- whether two are the same line, going either way
+    """
+    all(map(nearZero, (b * _ratio(a, b) - a)._elements()))
+
+
+def coincides_(a: Plucker[T.Any], b: Plucker[T.Any]) -> bool =
+    """
+    coincides' :: (Epsilon a, Fractional a, Ord a) => Plucker a -> Plucker a -> Bool
+    -- whether two are the same line, going the same way
+    """
+    coincides(a, b) and _ratio(a, b) > 0
+
+
+def quadranceToOrigin(v: Plucker[T.Any]) -> T.Any =
+    """
+    quadranceToOrigin :: Fractional a => Plucker a -> a
+    -- the square of how far a line is from the origin
+    """
+    dot(moment, moment) / dot(way, way) where:
+        way, moment = _parts(v)
+
+
+def closestToOrigin(v: Plucker[T.Any]) -> V3[T.Any] =
+    """
+    closestToOrigin :: Fractional a => Plucker a -> V3 a
+    -- the point on a line that's closest to the origin
+    """
+    normalizePoint(_extended(cross(moment, way), dot(way, way))) where:
+        way, moment = _parts(v)
+
+
+def isLine(v: Plucker[T.Any]) -> bool =
+    """
+    isLine :: Epsilon a => Plucker a -> Bool
+    -- whether v is close to being a line, for plucker3D's coordinates
+    """
+    nearZero(dot(*_parts(v)))
+
+
+__all__ = [
+    "Plucker",
+    "plucker",
+    "plucker3D",
+    "p01",
+    "p02",
+    "p03",
+    "p23",
+    "p31",
+    "p12",
+    "p10",
+    "p20",
+    "p30",
+    "p32",
+    "p13",
+    "p21",
+    "e01",
+    "e02",
+    "e03",
+    "e23",
+    "e31",
+    "e12",
+    "squaredError",
+    "isotropic",
+    "LinePass",
+    "passes",
+    "parallel",
+    "intersects",
+    "coincides",
+    "coincides_",
+    "quadranceToOrigin",
+    "closestToOrigin",
+    "isLine",
+    (><).__name__,
+]

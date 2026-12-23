@@ -1,0 +1,515 @@
+"""
+The numbers that Numeric.AD's functions give to the functions that they
+differentiate, which work out derivatives as they're computed with.
+
+Everything that can be done to a number is in terms of _apply, which is given a
+function of the numbers' values, and its derivative by each of them. What becomes
+of those is up to the number:
+
+- a Forward has the derivative by one variable, as a number;
+- a Reverse is a place on a tape, which has the derivatives by each place that it
+  was computed from, and is gone through backwards at the end;
+- a Tower has every derivative by one variable, which are found from the
+  derivatives' own derivatives when they're asked for, and in order for the
+  whole tape, so it doesn't matter how long the computation was.
+
+Each number belongs to the call that made it. If there are several, as when a
+function that's differentiated differentiates another, the numbers of the
+innermost call take those of the others to be constants, which are themselves
+numbers that work out derivatives. (Haskell uses types to tell them apart.)
+"""
+
+import itertools as _itertools
+import math as _math
+import typing as T
+
+from prelude.base.num import (
+    FloatingNumber,
+    \abs,
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atan2,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    expm1,
+    log,
+    log1p,
+    signum,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
+
+
+type Partials = T.Tuple[(...) -> T.Any, ...]
+
+
+#: the derivatives of the functions of one number, given it and the result
+_derivatives: T.Dict[str, ((T.Any -> T.Any); ((T.Any, T.Any) -> T.Any))] = {
+    "neg": ((-), const(-1)),
+    "abs": (\abs, (x, _) => signum(x)),
+    "signum": (signum, const(0)),
+    "exp": (exp, (_, y) => y),
+    "expm1": (expm1, (_, y) => y + 1),
+    "log": (log, (x, _) => 1 / x),
+    "log1p": (log1p, (x, _) => 1 / (1 + x)),
+    "sqrt": (sqrt, (_, y) => 1 / (2 * y)),
+    "sin": (sin, (x, _) => cos(x)),
+    "cos": (cos, (x, _) => -sin(x)),
+    "tan": (tan, (_, y) => 1 + y * y),
+    "asin": (asin, (x, _) => 1 / sqrt(1 - x * x)),
+    "acos": (acos, (x, _) => -1 / sqrt(1 - x * x)),
+    "atan": (atan, (x, _) => 1 / (1 + x * x)),
+    "sinh": (sinh, (x, _) => cosh(x)),
+    "cosh": (cosh, (x, _) => sinh(x)),
+    "tanh": (tanh, (_, y) => 1 - y * y),
+    "asinh": (asinh, (x, _) => 1 / sqrt(1 + x * x)),
+    "acosh": (acosh, (x, _) => 1 / sqrt(x * x - 1)),
+    "atanh": (atanh, (x, _) => 1 / (1 - x * x)),
+}
+
+
+class ADNumber(FloatingNumber):
+    """
+    A number that works out derivatives: its value, and the number of the call
+    that it belongs to, which is higher for an inner call.
+    """
+    # It has no __float__, so that a function that only knows floats raises an
+    #  error, instead of taking the number for a constant.
+
+    def __init__(self, primal: T.Any, level: int) -> None:
+        self.primal = primal  # NOQA (setting the fields of a new object)
+        self.level = level  # NOQA (setting the fields of a new object)
+
+    def _lifted(self, name: str, func: (...) -> T.Any, partials: Partials, args: T.Tuple[T.Any, ...]) -> T.Any =
+        """The result of func(*args), where this is one of the args."""
+        self._derived(
+            y,
+            [(x, partial(*values, y)) for x, partial in zip(args, partials) if _is_active(self.level, x)],
+        ) where:
+            values = tuple(_value(self.level, x) for x in args)
+            y = func(*values)
+
+    def _derived(self, y: T.Any, terms: T.List[(T.Any; T.Any)]) -> T.Any:
+        """The number of value y, given the numbers it's computed from and its derivative by each."""
+        raise NotImplementedError(type(self).__name__ + "._derived")
+
+    def __add__(self, other: T.Any) -> T.Any = _binary("add", (+), (const(1), const(1)), self, other)
+
+    def __radd__(self, other: T.Any) -> T.Any = self.__add__(other)
+
+    def __sub__(self, other: T.Any) -> T.Any = _binary("sub", (-), (const(1), const(-1)), self, other)
+
+    def __rsub__(self, other: T.Any) -> T.Any = _binary("sub", (-), (const(1), const(-1)), other, self)
+
+    def __mul__(self, other: T.Any) -> T.Any = _binary("mul", (*), _by_product, self, other)
+
+    def __rmul__(self, other: T.Any) -> T.Any = _binary("mul", (*), _by_product, other, self)
+
+    def __truediv__(self, other: T.Any) -> T.Any = _binary("div", (/), _by_quotient, self, other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Any = _binary("div", (/), _by_quotient, other, self)
+
+    def __pow__(self, other: T.Any) -> T.Any = _power(self, other)
+
+    def __rpow__(self, other: T.Any) -> T.Any = _power(other, self)
+
+    def __atan2__(self, x: T.Any) -> T.Any = _binary("atan2", atan2, _by_atan2, self, x)
+
+    def __ratan2__(self, y: T.Any) -> T.Any = _binary("atan2", atan2, _by_atan2, y, self)
+
+    def __neg__(self) -> T.Any = _unary("neg", self)
+
+    def __pos__(self) -> T.Any = self
+
+    def __abs__(self) -> T.Any = _unary("abs", self)
+
+    def __signum__(self) -> T.Any = _unary("signum", self)
+
+    def __exp__(self) -> T.Any = _unary("exp", self)
+
+    def __expm1__(self) -> T.Any = _unary("expm1", self)
+
+    def __log__(self) -> T.Any = _unary("log", self)
+
+    def __log1p__(self) -> T.Any = _unary("log1p", self)
+
+    def __sqrt__(self) -> T.Any = _unary("sqrt", self)
+
+    def __sin__(self) -> T.Any = _unary("sin", self)
+
+    def __cos__(self) -> T.Any = _unary("cos", self)
+
+    def __tan__(self) -> T.Any = _unary("tan", self)
+
+    def __asin__(self) -> T.Any = _unary("asin", self)
+
+    def __acos__(self) -> T.Any = _unary("acos", self)
+
+    def __atan__(self) -> T.Any = _unary("atan", self)
+
+    def __sinh__(self) -> T.Any = _unary("sinh", self)
+
+    def __cosh__(self) -> T.Any = _unary("cosh", self)
+
+    def __tanh__(self) -> T.Any = _unary("tanh", self)
+
+    def __asinh__(self) -> T.Any = _unary("asinh", self)
+
+    def __acosh__(self) -> T.Any = _unary("acosh", self)
+
+    def __atanh__(self) -> T.Any = _unary("atanh", self)
+
+    # What only depends on the value, since its derivative is 0 or it isn't a number:
+
+    def __isNaN__(self) -> bool = (x != x) where:
+        x = value(self)
+
+    def __isInfinite__(self) -> bool = _math.isinf(value(self))
+
+    def __eq__(self, other: object) -> bool = value(self) == value(other)
+
+    def __hash__(self) -> int = hash(value(self))
+
+    def __lt__(self, other: T.Any) -> bool = value(self) < value(other)
+
+    def __le__(self, other: T.Any) -> bool = value(self) <= value(other)
+
+    def __gt__(self, other: T.Any) -> bool = value(self) > value(other)
+
+    def __ge__(self, other: T.Any) -> bool = value(self) >= value(other)
+
+    def __bool__(self) -> bool = bool(value(self))
+
+    def __int__(self) -> int = int(value(self))
+
+    def __trunc__(self) -> int = int(value(self))
+
+    def __floor__(self) -> int = _math.floor(value(self))
+
+    def __ceil__(self) -> int = _math.ceil(value(self))
+
+    def __round__(self, ndigits: int? = None) -> T.Any = round(value(self), ndigits)
+
+    def __floordiv__(self, other: T.Any) -> T.Any = value(self) // value(other)
+
+    def __rfloordiv__(self, other: T.Any) -> T.Any = value(other) // value(self)
+
+    def __mod__(self, other: T.Any) -> T.Any = self - other * self.__floordiv__(other)
+
+    def __rmod__(self, other: T.Any) -> T.Any = other - self * self.__rfloordiv__(other)
+
+    def __repr__(self) -> str = repr(value(self))
+
+
+_by_product: Partials = ((x, y, xy) => y, (x, y, xy) => x)
+_by_quotient: Partials = ((x, y, q) => 1 / y, (x, y, q) => -q / y)
+_by_quotient_of_towers: Partials = ((x, y, q) => _reciprocal(y), (x, y, q) => -q * _reciprocal(y))
+_by_atan2: Partials = ((y, x, angle) => x / (x * x + y * y), (y, x, angle) => -y / (x * x + y * y))
+
+
+case def value:
+    """
+    The plain number that a number that works out derivatives is, without any
+    of the derivatives.
+    """
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` ADNumber) = value(x.primal)
+    case(x) = x
+
+
+def _is_active(level: int, x: T.Any) -> bool =
+    """Whether x is one of the numbers of a call, rather than a constant in it."""
+    x `isinstance` ADNumber and x.level == level
+
+
+def _value(level: int, x: T.Any) -> T.Any =
+    x.primal if _is_active(level, x) else x
+
+
+def _apply(name: str, func: (...) -> T.Any, partials: Partials, args: T.Tuple[T.Any, ...]) -> T.Any =
+    """func(*args), as a number of the innermost call that has any of the args."""
+    innermost._lifted(name, func, partials, args) where:
+        innermost = reduce((x, y) => y if y.level > x.level else x, filter((isinstance)$(?, ADNumber), args))
+
+
+def _unary(name: str, x: ADNumber) -> T.Any =
+    _apply(name, func, (derivative,), (x,)) where:
+        func, derivative = _derivatives[name]
+
+
+case def _binary:
+    type(name: str, func: (...) -> T.Any, partials: Partials, x: T.Any, y: T.Any) -> T.Any
+    case(name, func, partials, x, y if _is_number(x) and _is_number(y)) = _apply(name, func, partials, (x, y))
+    case(_, _, _, _, _) = NotImplemented
+
+
+case def _reciprocal:
+    """
+    1 / x, whose derivative is only made of products: the derivative of a
+    quotient has a quotient in it, so a tower of them would go on forever.
+    """
+    type(x: T.Any) -> T.Any
+    case(x `isinstance` ADNumber) = _apply("reciprocal", (1/.), ((_, r) => -r * r,), (x,))
+    case(x) = 1 / x
+
+
+def _is_number(x: T.Any) -> bool =
+    """Whether x can be a constant: anything that isn't a vector, or some other container of numbers."""
+    x `isinstance` ADNumber or not x `hasattr` "__iter__"
+
+
+case def _power:
+    type(x: T.Any, n: T.Any) -> T.Any
+    case(x, n if not (_is_number(x) and _is_number(n))) = NotImplemented
+    case(x, n `isinstance` int if n == 0) = 1 if value(x) `isinstance` int else 1.0
+    case(x `isinstance` Tower, n `isinstance` int if n > 0) = _repeated(x, n)
+    case(x `isinstance` Tower, n `isinstance` int) = 1 / _repeated(x, -n)
+    case(x `isinstance` Tower, n if not n `isinstance` ADNumber) =
+        _apply(f"power of {n!r}", (**)$(?, n), ((x, y) => n * y / x,), (x,))
+    case(x, n if not n `isinstance` ADNumber) =
+        _apply(f"power of {n!r}", (**)$(?, n), ((x, _) => n * x ** (n - 1),), (x,))
+    case(b, x if not b `isinstance` ADNumber) =
+        _apply(f"power from {b!r}", (**)$(b), ((_, y) => _times_log(y, b),), (x,))
+    case(x, y) = _apply("power", (**), ((x, y, z) => y * z / x, (x, _, z) => _times_log(z, x)), (x, y))
+
+
+def _times_log(y: T.Any, x: T.Any) -> T.Any =
+    """y * log(x), which is 0 for a y of 0 even if x is 0, as in the derivative of 0 ** x."""
+    y * log(x) if value(x) != 0 else 0 * y
+
+
+case def _repeated:
+    """x ** n, with only products, so that the derivatives of a polynomial of ints are ints."""
+    type(x: Tower, n: int) -> T.Any
+    case(x, 1) = x
+    case(x, n if n % 2 == 0) = half * half where:
+        half = _repeated(x, n // 2)
+    case(x, n) = half * half * x where:
+        half = _repeated(x, n // 2)
+
+
+_levels = _itertools.count(1)
+
+
+def new_level() -> int =
+    """The level of a new call, which is higher than those of the calls that it's in."""
+    next(_levels)  # NOQA (each call needs a number of its own)
+
+
+# Forward mode:
+
+
+class Forward(ADNumber):
+    """A number together with its derivative, the tangent."""
+
+    def __init__(self, primal: T.Any, tangent: T.Any, level: int) -> None:
+        super().__init__(primal, level)
+        self.tangent = tangent  # NOQA (setting the fields of a new object)
+
+    def _derived(self, y: T.Any, terms: T.List[(T.Any; T.Any)]) -> Forward =
+        Forward(y, reduce((+), [partial * x.tangent for x, partial in terms]), self.level)
+
+
+case def split:
+    """
+    The value and the derivative of the result of a function that was given
+    Forwards of a level: something else is a constant.
+    """
+    type(level: int, y: T.Any) -> (T.Any; T.Any)
+    case(level, y `isinstance` Forward if y.level == level) = (y.primal, y.tangent)
+    case(_, y) = (y, 0 * y)
+
+
+# Reverse mode:
+
+
+class Reverse(ADNumber):
+    """
+    A place on a tape: the list of what each number was computed from, as
+    (place, derivative by it) pairs.
+    """
+
+    def __init__(self, primal: T.Any, tape: T.List[T.List[(int; T.Any)]], place: int, level: int) -> None:
+        super().__init__(primal, level)
+        self.tape = tape  # NOQA (setting the fields of a new object)
+        self.place = place  # NOQA (setting the fields of a new object)
+
+    def _derived(self, y: T.Any, terms: T.List[(T.Any; T.Any)]) -> Reverse:
+        place = len(self.tape)
+        self.tape.append([(x.place, partial) for x, partial in terms])  # NOQA (the tape is what records the computation)
+        return Reverse(y, self.tape, place, self.level)
+
+
+def variables(xs: T.List[T.Any]) -> (int; T.List[Reverse]) =
+    """The level of a new tape, and a variable on it for each number."""
+    (level, [Reverse(x, tape, i, level) for i, x in enumerate(xs)]) where:
+        level = new_level()
+        tape: T.List[T.List[(int; T.Any)]] = [[] for _ in xs]
+
+
+case def sensitivities:
+    """
+    The value of the result of a function that was given the variables of a tape,
+    and its derivative by each of them.
+    """
+    type(level: int, xs: T.List[T.Any], y: T.Any) -> (T.Any; T.List[T.Any])
+    case(level, xs, y `isinstance` Reverse if y.level == level):
+        totals: T.List[T.Any] = [None] * y.place + [1]
+
+        def contribute(i: int) -> None:
+            if totals[i] is not None:
+                consume(_add_to(totals, j, totals[i] * partial) for j, partial in y.tape[i])
+
+        consume(map(contribute, range(y.place, len(xs) - 1, -1)))
+        return (y.primal, [_zero_or(totals[i] if i < len(totals) else None) * _one(x) for i, x in enumerate(xs)])
+    case(_, xs, y) = (y, [0 * x for x in xs])
+
+
+def _add_to(totals: T.List[T.Any], i: int, x: T.Any) -> None:
+    totals[i] = x if totals[i] is None else totals[i] + x  # NOQA (going backwards through a tape is for doing this quickly)
+
+
+def _zero_or(total: T.Any) -> T.Any = total ?? 0
+
+
+def _one(x: T.Any) -> T.Any =
+    """1, as the type of number that x is, so that derivatives by a float are floats."""
+    1.0 if value(x) `isinstance` float else 1
+
+
+# Towers of derivatives:
+
+
+class _Entry:
+    """
+    The derivatives of one number on a tape of towers: those that are known,
+    and the (derivative by, number) pairs that the next ones come from.
+    """
+
+    def __init__(self, known: T.List[T.Any]) -> None:
+        self.known = known  # NOQA (setting the fields of a new object)
+        self.terms: T.List[(T.Any; T.Any)] = []  # NOQA (setting the fields of a new object)
+        self.degree: float = _math.inf  # NOQA (setting the fields of a new object)
+
+
+class _TowerTape:
+    """The numbers of a computation, in order, and the ones that are functions of one other, by which they are."""
+
+    def __init__(self) -> None:
+        self.entries: T.List[_Entry] = []  # NOQA (setting the fields of a new object)
+        self.functions: T.Dict[(str; int), Tower] = {}  # NOQA (setting the fields of a new object)
+        self.order = 0  # NOQA (setting the fields of a new object)
+
+    def add(self, entry: _Entry) -> int:
+        self.entries.append(entry)  # NOQA (the tape is what records the computation)
+        return len(self.entries) - 1
+
+    def extend(self, order: int) -> None:
+        """
+        Finds derivatives up to an order, one order at a time for everything
+        on the tape, since one of an order only needs the lower orders of what
+        comes after it on the tape.
+        """
+        consume(map(self._extend_to, range(self.order + 1, order + 1)))
+
+    def _extend_to(self, order: int) -> None:
+        consume(map(self._next_of$(order), self.entries))
+        self.order = order  # NOQA (remembering what's been worked out)
+
+    def _next_of(self, order: int, entry: _Entry) -> None:
+        if entry.terms:
+            entry.known.append(self._next(order, entry.terms))  # NOQA (remembering what's been worked out)
+        elif order >= len(entry.known):
+            entry.known.append(0)  # NOQA (remembering what's been worked out)
+
+    def _next(self, n: int, terms: T.List[(T.Any; T.Any)]) -> T.Any =
+        """The nth derivative of y, where y' is the sum of p * x' for each (p, x): by Leibniz's rule."""
+        reduce((+), [
+            _math.comb(n - 1, k) * self._at(p, k) * self._at(x, n - k)
+            for p, x in terms for k in range(n) if k == 0 or self.degree(p) >= k
+        ])
+
+    def degree(self, x: T.Any) -> float =
+        """The highest order of derivative of a number that isn't known to be 0."""
+        x.entry.degree if x `isinstance` Tower and x.tape is self else 0
+
+    def _at(self, x: T.Any, order: int) -> T.Any =
+        """A derivative of a number that's on the tape, or of a constant."""
+        self.entries[x.place].known[order] if x `isinstance` Tower and x.tape is self else x if order == 0 else 0
+
+
+class Tower(ADNumber):
+    """A number together with all of its derivatives, which are kept on a tape."""
+
+    def __init__(self, primal: T.Any, tape: _TowerTape, place: int, level: int) -> None:
+        super().__init__(primal, level)
+        self.tape = tape  # NOQA (setting the fields of a new object)
+        self.place = place  # NOQA (setting the fields of a new object)
+
+    @property
+    def entry(self) -> _Entry = self.tape.entries[self.place]
+
+    def _lifted(self, name: str, func: (...) -> T.Any, partials: Partials, args: T.Tuple[T.Any, ...]) -> T.Any:
+        key = (name, self.place)
+        if len(args) == 1 and key in self.tape.functions:
+            return self.tape.functions[key]
+        y = func(*[_value(self.level, x) for x in args])
+        entry = _Entry([y])
+        tower = Tower(y, self.tape, self.tape.add(entry), self.level)
+        if len(args) == 1:
+            # the derivative of sin(x) is cos(x), whose own is -sin(x), which has to be this one
+            self.tape.functions[key] = tower  # NOQA (remembering what's been worked out)
+        by_each = _by_quotient_of_towers if name == "div" else partials
+        entry.terms = [  # NOQA (a derivative can be in terms of the number itself)
+            (partial(*args, tower), x) for x, partial in zip(args, by_each) if _is_active(self.level, x)
+        ]
+        entry.degree = max(self.tape.degree(p) + self.tape.degree(x) for p, x in entry.terms)  # NOQA (as above)
+        return tower
+
+
+def towers(xss: T.List[T.List[T.Any]]) -> (int; T.List[T.Any]):
+    """The level of a new tape, and a variable on it for each number's derivatives (itself, then its first, ...)."""
+    level = new_level()
+    tape = _TowerTape()
+
+    def variable(xs: T.List[T.Any]) -> Tower:
+        entry = _Entry(list(xs))
+        entry.degree = len(xs) - 1  # NOQA (setting the fields of a new object)
+        return Tower(xs[0], tape, tape.add(entry), level)
+
+    return (level, list(map(variable, xss)))
+
+
+case def derivatives:
+    """All of the derivatives of a Tower, starting with its value (or just that for a constant); there may be no end to them."""
+    type(level: int, y: T.Any) -> T.Any$[]
+    case(level, y `isinstance` Tower if y.level == level):
+        def derivative(n: int) -> T.Any:
+            y.tape.extend(n)
+            return y.entry.known[n]
+
+        return map(derivative, count() if y.entry.degree == _math.inf else range(int(y.entry.degree) + 1))
+    case(_, y) = [y]
+
+
+__all__ = [
+    "ADNumber",
+    "Forward",
+    "Reverse",
+    "Tower",
+    "value",
+    "new_level",
+    "split",
+    "variables",
+    "sensitivities",
+    "towers",
+    "derivatives",
+]

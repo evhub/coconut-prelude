@@ -1,0 +1,603 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x34d253b1
+
+# Compiled with Coconut version 3.4.0-post_dev22
+# This file was compiled from ../../prelude-source/tests/test_linear.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Linear: vectors, matrices, quaternions, points, and lines.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import cmath  #5 (line in Coconut source)
+import math  #6 (line in Coconut source)
+import random  #7 (line in Coconut source)
+if TYPE_CHECKING:  #8 (line in Coconut source)
+    import typing as T  #8 (line in Coconut source)
+else:  #8 (line in Coconut source)
+    try:  #8 (line in Coconut source)
+        T = _coconut.typing  #8 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #8 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #8 (line in Coconut source)
+from fractions import Fraction  #9 (line in Coconut source)
+
+import pytest  #11 (line in Coconut source)
+
+from prelude import Just  #13 (line in Coconut source)
+from prelude import abs  #13 (line in Coconut source)
+from prelude import bind  #13 (line in Coconut source)
+from prelude import cos  #13 (line in Coconut source)
+from prelude import exp  #13 (line in Coconut source)
+from prelude import fmap  #13 (line in Coconut source)
+from prelude import log  #13 (line in Coconut source)
+from prelude import nothing  #13 (line in Coconut source)
+from prelude import pi  #13 (line in Coconut source)
+from prelude import pure  #13 (line in Coconut source)
+from prelude import read  #13 (line in Coconut source)
+from prelude import signum  #13 (line in Coconut source)
+from prelude import sin  #13 (line in Coconut source)
+from prelude import sqrt  #13 (line in Coconut source)
+from prelude import toList  #13 (line in Coconut source)
+from prelude import traverse  #13 (line in Coconut source)
+from prelude.base.num import acos  #31 (line in Coconut source)
+from prelude.base.num import acosh  #31 (line in Coconut source)
+from prelude.base.num import asin  #31 (line in Coconut source)
+from prelude.base.num import asinh  #31 (line in Coconut source)
+from prelude.base.num import atan  #31 (line in Coconut source)
+from prelude.base.num import atanh  #31 (line in Coconut source)
+from prelude.base.num import cosh  #31 (line in Coconut source)
+from prelude.base.num import sinh  #31 (line in Coconut source)
+from prelude.base.num import tan  #31 (line in Coconut source)
+from prelude.base.num import tanh  #31 (line in Coconut source)
+from prelude.Control.Lens import over  #32 (line in Coconut source)
+from prelude.Control.Lens import set  #32 (line in Coconut source)
+from prelude.Control.Lens import view  #32 (line in Coconut source)
+from prelude.Data.Functor.Compose import Compose  #33 (line in Coconut source)
+from prelude.Data.Functor.Product import Pair  #34 (line in Coconut source)
+from prelude.Data.Functor.Rep import index  #35 (line in Coconut source)
+from prelude.Data.Functor.Rep import tabulate  #35 (line in Coconut source)
+from prelude.Linear import _ijk  #36 (line in Coconut source)
+from prelude.Linear import _m33  #36 (line in Coconut source)
+from prelude.Linear import _w  #36 (line in Coconut source)
+from prelude.Linear import _x  #36 (line in Coconut source)
+from prelude.Linear import _xy  #36 (line in Coconut source)
+from prelude.Linear import _y  #36 (line in Coconut source)
+from prelude.Linear import _yx  #36 (line in Coconut source)
+from prelude.Linear import _zx  #36 (line in Coconut source)
+from prelude.Linear import _zyx  #36 (line in Coconut source)
+from prelude.Linear import E  #36 (line in Coconut source)
+from prelude.Linear import Covector  #36 (line in Coconut source)
+from prelude.Linear import Quaternion  #36 (line in Coconut source)
+from prelude.Linear import V0  #36 (line in Coconut source)
+from prelude.Linear import V1  #36 (line in Coconut source)
+from prelude.Linear import V2  #36 (line in Coconut source)
+from prelude.Linear import V3  #36 (line in Coconut source)
+from prelude.Linear import V4  #36 (line in Coconut source)
+from prelude.Linear import absi  #36 (line in Coconut source)
+from prelude.Linear import acosq  #36 (line in Coconut source)
+from prelude.Linear import adjoint  #36 (line in Coconut source)
+from prelude.Linear import angle  #36 (line in Coconut source)
+from prelude.Linear import asinq  #36 (line in Coconut source)
+from prelude.Linear import axisAngle  #36 (line in Coconut source)
+from prelude.Linear import backwardSub  #36 (line in Coconut source)
+from prelude.Linear import basis  #36 (line in Coconut source)
+from prelude.Linear import basisFor  #36 (line in Coconut source)
+from prelude.Linear import column  #36 (line in Coconut source)
+from prelude.Linear import cross  #36 (line in Coconut source)
+from prelude.Linear import crossZ  #36 (line in Coconut source)
+from prelude.Linear import det22  #36 (line in Coconut source)
+from prelude.Linear import det33  #36 (line in Coconut source)
+from prelude.Linear import det44  #36 (line in Coconut source)
+from prelude.Linear import diagonal  #36 (line in Coconut source)
+from prelude.Linear import distance  #36 (line in Coconut source)
+from prelude.Linear import dot  #36 (line in Coconut source)
+from prelude.Linear import ey  #36 (line in Coconut source)
+from prelude.Linear import forwardSub  #36 (line in Coconut source)
+from prelude.Linear import frobenius  #36 (line in Coconut source)
+from prelude.Linear import fromQuaternion  #36 (line in Coconut source)
+from prelude.Linear import frustum  #36 (line in Coconut source)
+from prelude.Linear import identity  #36 (line in Coconut source)
+from prelude.Linear import infinitePerspective  #36 (line in Coconut source)
+from prelude.Linear import inv22  #36 (line in Coconut source)
+from prelude.Linear import inv33  #36 (line in Coconut source)
+from prelude.Linear import inv44  #36 (line in Coconut source)
+from prelude.Linear import inverseFrustum  #36 (line in Coconut source)
+from prelude.Linear import inverseInfinitePerspective  #36 (line in Coconut source)
+from prelude.Linear import inverseOrtho  #36 (line in Coconut source)
+from prelude.Linear import inversePerspective  #36 (line in Coconut source)
+from prelude.Linear import lerp  #36 (line in Coconut source)
+from prelude.Linear import liftI2  #36 (line in Coconut source)
+from prelude.Linear import lookAt  #36 (line in Coconut source)
+from prelude.Linear import lu  #36 (line in Coconut source)
+from prelude.Linear import luDet  #36 (line in Coconut source)
+from prelude.Linear import luInv  #36 (line in Coconut source)
+from prelude.Linear import luSolve  #36 (line in Coconut source)
+from prelude.Linear import m33_to_m44  #36 (line in Coconut source)
+from prelude.Linear import mkTransformation  #36 (line in Coconut source)
+from prelude.Linear import nearZero  #36 (line in Coconut source)
+from prelude.Linear import negated  #36 (line in Coconut source)
+from prelude.Linear import norm  #36 (line in Coconut source)
+from prelude.Linear import normalize  #36 (line in Coconut source)
+from prelude.Linear import normalizePoint  #36 (line in Coconut source)
+from prelude.Linear import ortho  #36 (line in Coconut source)
+from prelude.Linear import outer  #36 (line in Coconut source)
+from prelude.Linear import perp  #36 (line in Coconut source)
+from prelude.Linear import perspective  #36 (line in Coconut source)
+from prelude.Linear import point  #36 (line in Coconut source)
+from prelude.Linear import project  #36 (line in Coconut source)
+from prelude.Linear import qd  #36 (line in Coconut source)
+from prelude.Linear import quadrance  #36 (line in Coconut source)
+from prelude.Linear import rotate  #36 (line in Coconut source)
+from prelude.Linear import scaled  #36 (line in Coconut source)
+from prelude.Linear import slerp  #36 (line in Coconut source)
+from prelude.Linear import sumV  #36 (line in Coconut source)
+from prelude.Linear import trace  #36 (line in Coconut source)
+from prelude.Linear import translation  #36 (line in Coconut source)
+from prelude.Linear import transpose  #36 (line in Coconut source)
+from prelude.Linear import triple  #36 (line in Coconut source)
+from prelude.Linear import unangle  #36 (line in Coconut source)
+from prelude.Linear import unit  #36 (line in Coconut source)
+from prelude.Linear import vector  #36 (line in Coconut source)
+from prelude.Linear import zero  #36 (line in Coconut source)
+from prelude.Linear import _coconut_op_U5e_U2b_U5e  #121 (line in Coconut source)
+from prelude.Linear import _coconut_op_U5e_U2d_U5e  #121 (line in Coconut source)
+from prelude.Linear import _coconut_op_U2a_U5e  #121 (line in Coconut source)
+from prelude.Linear import _coconut_op_U5e_U2a  #121 (line in Coconut source)
+from prelude.Linear import _coconut_op_U5e_U2f  #121 (line in Coconut source)
+from prelude.Linear import _coconut_op_U21_U2a_U21  #122 (line in Coconut source)
+from prelude.Linear import _coconut_op_U21_U2b_U21  #122 (line in Coconut source)
+from prelude.Linear import _coconut_op_U21_U2d_U21  #122 (line in Coconut source)
+from prelude.Linear import _coconut_op_U21_U2a  #122 (line in Coconut source)
+from prelude.Linear import _coconut_op_U2a_U21  #122 (line in Coconut source)
+from prelude.Linear import _coconut_op_U21_U21_U2a  #122 (line in Coconut source)
+from prelude.Linear import _coconut_op_U2a_U21_U21  #122 (line in Coconut source)
+from prelude.Linear import _coconut_op_U21_U21_U2f  #122 (line in Coconut source)
+from prelude.Linear import _coconut_op_U24_U2a  #122 (line in Coconut source)
+from prelude.Linear.Affine import P  #133 (line in Coconut source)
+from prelude.Linear.Affine import _Point  #133 (line in Coconut source)
+from prelude.Linear.Affine import distanceA  #133 (line in Coconut source)
+from prelude.Linear.Affine import origin  #133 (line in Coconut source)
+from prelude.Linear.Affine import qdA  #133 (line in Coconut source)
+from prelude.Linear.Affine import relative  #133 (line in Coconut source)
+from prelude.Linear.Affine import _coconut_op_U2e_U2d_U2e  #134 (line in Coconut source)
+from prelude.Linear.Affine import _coconut_op_U2e_U2b_U5e  #134 (line in Coconut source)
+from prelude.Linear.Affine import _coconut_op_U2e_U2d_U5e  #134 (line in Coconut source)
+from prelude.Linear.Plucker import Clockwise  #135 (line in Coconut source)
+from prelude.Linear.Plucker import Coplanar  #135 (line in Coconut source)
+from prelude.Linear.Plucker import Counterclockwise  #135 (line in Coconut source)
+from prelude.Linear.Plucker import Plucker  #135 (line in Coconut source)
+from prelude.Linear.Plucker import closestToOrigin  #135 (line in Coconut source)
+from prelude.Linear.Plucker import coincides  #135 (line in Coconut source)
+from prelude.Linear.Plucker import coincides_  #135 (line in Coconut source)
+from prelude.Linear.Plucker import intersects  #135 (line in Coconut source)
+from prelude.Linear.Plucker import isLine  #135 (line in Coconut source)
+from prelude.Linear.Plucker import isotropic  #135 (line in Coconut source)
+from prelude.Linear.Plucker import p01  #135 (line in Coconut source)
+from prelude.Linear.Plucker import p10  #135 (line in Coconut source)
+from prelude.Linear.Plucker import p12  #135 (line in Coconut source)
+from prelude.Linear.Plucker import p21  #135 (line in Coconut source)
+from prelude.Linear.Plucker import parallel  #135 (line in Coconut source)
+from prelude.Linear.Plucker import passes  #135 (line in Coconut source)
+from prelude.Linear.Plucker import plucker  #135 (line in Coconut source)
+from prelude.Linear.Plucker import plucker3D  #135 (line in Coconut source)
+from prelude.Linear.Plucker import quadranceToOrigin  #135 (line in Coconut source)
+from prelude.Linear.V import V  #156 (line in Coconut source)
+from prelude.Linear.V import dim  #156 (line in Coconut source)
+from prelude.Linear.V import fromV  #156 (line in Coconut source)
+from prelude.Linear.V import fromVector  #156 (line in Coconut source)
+from prelude.Linear.V import toV  #156 (line in Coconut source)
+from prelude.Numeric.AD import diff  #157 (line in Coconut source)
+from prelude.Numeric.AD import grad  #157 (line in Coconut source)
+from prelude.Numeric.AD import jacobian  #157 (line in Coconut source)
+from prelude.tests.helpers import raised  #158 (line in Coconut source)
+
+
+def close(u: T.Any, v: T.Any, tolerance: float=1e-9) -> bool:  #161 (line in Coconut source)
+    """Whether two vectors, matrices, or numbers are nearly the same."""  #162 (line in Coconut source)
+    _coconut_where_us_0, _coconut_where_vs_0 = (list(toList(x)) if (hasattr)(x, "__iter__") else [] for x in (u, v))  #167 (line in Coconut source)
+
+
+    return (  #163 (line in Coconut source)
+        len(_coconut_where_us_0) == len(_coconut_where_vs_0) and all(map(_coconut_complex_partial(close, {2: tolerance}, 3, ()), _coconut_where_us_0, _coconut_where_vs_0)) if (hasattr)(u, "__iter__")  #164 (line in Coconut source)
+        else abs(u - v) <= tolerance * max(1, abs(u), abs(v)))  #165 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(close)  #161 (line in Coconut source)
+
+
+def test_vectors_are_numbers() -> None:  #170 (line in Coconut source)
+    assert V2(1, 2) + V2(3, 4) == V2(4, 6) and V2(1, 2) * V2(3, 4) == V2(3, 8)  #171 (line in Coconut source)
+    assert 2 * V2(1, 2) == V2(1, 2) * 2 == V2(2, 4) and 1 - V2(1, 2) == V2(0, -1) and V2(1, 2) / 2 == V2(0.5, 1.0)  #172 (line in Coconut source)
+    assert -V3(1, -2, 0) == V3(-1, 2, 0) and abs(V3(1, -2, 0)) == V3(1, 2, 0) and signum(V3(1, -2, 0)) == V3(1, -1, 0)  #173 (line in Coconut source)
+    assert sqrt(V2(4, 9)) == V2(2.0, 3.0) and exp(V1(0)) == V1(1.0) and 2**V2(1, 3) == V2(2, 8)  #174 (line in Coconut source)
+    assert V0() + V0() == V0() and V2(True, False) == V2(1, 0)  #175 (line in Coconut source)
+    assert all(((isinstance)(raised(thunk), TypeError) for thunk in ((_coconut_implicit_lambda(lambda _=None: V2(1, 2) + V3(1, 2, 3))), (_coconut_implicit_lambda(lambda _=None: V2(1, 2) + (1, 2))))))  #176 (line in Coconut source)
+    assert sum([V2(1, 2), V2(3, 4)]) == V2(4, 6)  #177 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vectors_are_numbers)  #170 (line in Coconut source)
+
+
+def test_vectors_are_containers() -> None:  #180 (line in Coconut source)
+    assert fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), V2(1, 2)) == V2(2, 3) and list(toList(V3(1, 2, 3))) == [1, 2, 3]  #181 (line in Coconut source)
+    assert traverse(lambda x: Just(x) if x > 0 else nothing, V2(1, 2)) == Just(V2(1, 2))  #182 (line in Coconut source)
+    assert traverse(lambda x: Just(x) if x > 0 else nothing, V2(1, -2)) == nothing  #183 (line in Coconut source)
+    assert bind(V2(1, 2), lambda x: V2(x, 10 * x)) == V2(1, 20)  #184 (line in Coconut source)
+    assert index(V2(5, 6), "y") == 6 == index(V2(5, 6), ey) and tabulate(V3, ord) == V3(120, 121, 122)  #185 (line in Coconut source)
+    assert repr(V2(1, 2)) == "V2(x=1, y=2)"  #186 (line in Coconut source)
+    assert sorted([V2(2, 1), V2(1, 5)]) == [V2(1, 5), V2(2, 1)] and read("V2 1 2") == V2(1, 2)  #187 (line in Coconut source)
+    assert {V2(1, 2): "a"}[V2(1, 2)] == "a"  #188 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vectors_are_containers)  #180 (line in Coconut source)
+
+
+def test_optics() -> None:  #191 (line in Coconut source)
+    v = V4(1, 2, 3, 4)  #192 (line in Coconut source)
+    assert (view(_x, v), view(_w, v), view(_zx, v), view(_zyx, v)) == (1, 4, V2(3, 1), V3(3, 2, 1))  #193 (line in Coconut source)
+    assert set(_yx, V2(10, 20), v) == V4(20, 10, 3, 4)  #194 (line in Coconut source)
+    assert over(_xy, negated, v) == V4(-1, -2, 3, 4) and over(_y, (_coconut_complex_partial(_coconut.operator.mul, {1: 5}, 2, ())), V2(1, 2)) == V2(1, 10)  #195 (line in Coconut source)
+    assert view(ey.el, v) == 2 and (isinstance)(ey, E)  #196 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_optics)  #191 (line in Coconut source)
+
+
+def test_additive() -> None:  #199 (line in Coconut source)
+    assert (_coconut_op_U5e_U2b_U5e)(V2(1, 2), V2(3, 4)) == V2(4, 6) and (_coconut_op_U5e_U2d_U5e)(V2(1, 2), V2(3, 4)) == V2(-2, -2)  #200 (line in Coconut source)
+    assert (_coconut_op_U2a_U5e)(2, V2(1, 2)) == (_coconut_op_U5e_U2a)(V2(1, 2), 2) == V2(2, 4) and (_coconut_op_U5e_U2f)(V2(2, 4), 2) == V2(1, 2)  #201 (line in Coconut source)
+# what's missing is 0, for what can be any size:
+    assert (_coconut_op_U5e_U2b_U5e)([1, 2], [10,]) == [11, 2] and (_coconut_op_U5e_U2d_U5e)([1,], [10, 20]) == [-9, -20]  #203 (line in Coconut source)
+    assert (_coconut_op_U5e_U2b_U5e)({"a": 1}, {"a": 2, "b": 3}) == {"a": 3, "b": 3} and (_coconut_op_U5e_U2d_U5e)({"a": 1}, {"b": 3}) == {"a": 1, "b": -3}  #204 (line in Coconut source)
+    assert (_coconut_op_U5e_U2b_U5e)(Just(1), Just(2)) == Just(3) and (_coconut_op_U5e_U2b_U5e)(Just(1), nothing) == Just(1) and (_coconut_op_U5e_U2d_U5e)(nothing, Just(1)) == Just(-1)  #205 (line in Coconut source)
+    assert ((_coconut_op_U5e_U2b_U5e)((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ()))))(5) == 16 and (_coconut_op_U5e_U2b_U5e)((1 + 2j), (3 + 4j)) == 4 + 6j and (_coconut_op_U2a_U5e)(2, (1 + 2j)) == 2 + 4j  #206 (line in Coconut source)
+    assert (_coconut_op_U5e_U2b_U5e)(Compose([[1,], [2, 3]]), Compose([[10, 20],])) == Compose([[11, 20], [2, 3]])  #207 (line in Coconut source)
+    assert (_coconut_op_U5e_U2d_U5e)(Pair([1,], V2(1, 2)), Pair([1, 2], V2(1, 1))) == Pair([0, -2], V2(0, 1))  #208 (line in Coconut source)
+    assert liftI2((_coconut.operator.mul), {"a": 2, "b": 3}, {"b": 4}) == {"b": 12} and liftI2((_coconut.operator.mul), [1, 2, 3], [4, 5]) == [4, 10]  #209 (line in Coconut source)
+    assert (zero(V2), zero(V3(1, 2, 3)), zero([1,]), zero({1: 2}), zero(Just(1)), zero(1j)) == (  #210 (line in Coconut source)
+        V2(0, 0), V3(0, 0, 0), [], {}, nothing, 0)  #211 (line in Coconut source)
+    assert lerp(0.25, V2(4, 0), V2(0, 4)) == V2(1.0, 3.0) and sumV([V2(1, 2), V2(3, 4), V2(5, 6)]) == V2(9, 12)  #213 (line in Coconut source)
+    assert V2(1, 2) + zero(V2) == V2(1, 2)  #214 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_additive)  #199 (line in Coconut source)
+
+
+def test_bases() -> None:  #217 (line in Coconut source)
+    assert basis(V2) == [V2(1, 0), V2(0, 1)] and basisFor([5, 6]) == [[1, 0], [0, 1]]  #218 (line in Coconut source)
+    assert scaled(V2(2, 3)) == V2(V2(2, 0), V2(0, 3)) and unit(V3, _y) == V3(0, 1, 0)  #219 (line in Coconut source)
+    assert outer(V2(1, 2), V3(1, 10, 100)) == V2(V3(1, 10, 100), V3(2, 20, 200))  #220 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_bases)  #217 (line in Coconut source)
+
+
+def test_metric() -> None:  #223 (line in Coconut source)
+    assert dot(V3(1, 2, 3), V3(4, 5, 6)) == 32 == dot([1, 2, 3], [4, 5, 6, 7]) and dot({"a": 2}, {"a": 3, "b": 4}) == 6  #224 (line in Coconut source)
+    assert norm(V2(3, 4)) == 5 == norm([3, 4]) and norm(3 + 4j) == 5 and quadrance(V2(3, 4)) == 25  #225 (line in Coconut source)
+    assert distance(V2(1, 1), V2(4, 5)) == 5 and qd(V2(1, 1), V2(4, 5)) == 25  #226 (line in Coconut source)
+    assert (  #227 (line in Coconut source)
+        close(normalize(V2(3, 4)), V2(0.6, 0.8))  #228 (line in Coconut source)
+        and normalize(V2(0, 0)) == V2(0, 0)  #229 (line in Coconut source)
+        and normalize(V2(1, 0)) == V2(1, 0))  #230 (line in Coconut source)
+    assert (  #232 (line in Coconut source)
+        project(V2(1, 0), V2(3, 4)) == V2(3, 0)  #233 (line in Coconut source)
+        and nearZero(1e-13)  #234 (line in Coconut source)
+        and nearZero(V2(1e-7, 0))  #235 (line in Coconut source)
+        and not nearZero(V2(1, 0)))  #236 (line in Coconut source)
+    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: dot(V2(1, 2), V3(1, 2, 3)))), TypeError)  #238 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_metric)  #223 (line in Coconut source)
+
+
+def test_directions() -> None:  #241 (line in Coconut source)
+    assert cross(V3(1, 0, 0), V3(0, 1, 0)) == V3(0, 0, 1) and triple(V3(1, 0, 0), V3(0, 2, 0), V3(0, 0, 3)) == 6  #242 (line in Coconut source)
+    assert perp(V2(1, 0)) == V2(0, 1) and crossZ(V2(1, 0), V2(0, 1)) == 1  #243 (line in Coconut source)
+    assert close(unangle(angle(4.0)), 4.0) and close(angle(pi / 2), V2(0, 1))  #244 (line in Coconut source)
+    assert vector(V3(1, 2, 3)) == V4(1, 2, 3, 0) and normalizePoint(V4(2, 4, 6, 2)) == V3(1, 2, 3)  #245 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_directions)  #241 (line in Coconut source)
+
+
+def test_matrices() -> None:  #248 (line in Coconut source)
+    m = V2(V2(1, 2), V2(3, 4))  #249 (line in Coconut source)
+    assert (_coconut_op_U21_U2a)(m, V2(1, 1)) == V2(3, 7) and (_coconut_op_U2a_U21)(V2(1, 1), m) == V2(4, 6) and (_coconut_op_U21_U2a_U21)(m, m) == V2(V2(7, 10), V2(15, 22))  #250 (line in Coconut source)
+    assert (_coconut_op_U21_U2a_U21)(V2(V3(1, 2, 3), V3(4, 5, 6)), V3(V2(1, 2), V2(3, 4), V2(5, 6))) == V2(V2(22, 28), V2(49, 64))  #251 (line in Coconut source)
+    assert (_coconut_op_U21_U2a_U21)([[1, 2, 3],], [[1,], [2,], [3,]]) == [[14,],] and (_coconut_op_U21_U2a)([[1, 2], [3, 4]], [1, 1]) == [3, 7]  #252 (line in Coconut source)
+    assert (_coconut_op_U21_U2a_U21)(m, identity(V2)) == m == (_coconut_op_U21_U2a_U21)(identity(V2), m) and identity([0, 0]) == [[1, 0], [0, 1]]  #253 (line in Coconut source)
+    assert (_coconut_op_U21_U2b_U21)(m, m) == (_coconut_op_U21_U21_U2a)(m, 2) == (_coconut_op_U2a_U21_U21)(2, m) and (_coconut_op_U21_U2d_U21)(m, m) == V2(zero(V2), zero(V2)) and (_coconut_op_U21_U21_U2f)(((_coconut_op_U21_U21_U2a)(m, 2)), 2) == m  #254 (line in Coconut source)
+# sparse matrices are mappings:
+    assert (_coconut_op_U21_U2a_U21)({"a": {"x": 2}}, {"x": {"q": 5}, "y": {"r": 1}}) == {"a": {"q": 10}}  #256 (line in Coconut source)
+    assert transpose(V2(V3(1, 2, 3), V3(4, 5, 6))) == V3(V2(1, 4), V2(2, 5), V2(3, 6)) and transpose([[1, 2],]) == [[1,], [2,]]  #257 (line in Coconut source)
+    assert adjoint(V2(V2(1j, 2), V2(3, 4))) == V2(V2(-1j, 3), V2(2, 4))  #260 (line in Coconut source)
+    assert (trace(m), diagonal(m), frobenius(m)) == (5, V2(1, 4), 30) and trace([[1, 2], [3, 4]]) == 5  #261 (line in Coconut source)
+    assert view(column(_y), m) == V2(2, 4) and set(column(_x), V2(8, 9), m) == V2(V2(8, 2), V2(9, 4))  #262 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_matrices)  #248 (line in Coconut source)
+
+
+def test_transformations() -> None:  #265 (line in Coconut source)
+    move = mkTransformation(axisAngle(V3(0, 0, 1), pi / 2), V3(0, 0, 5))  #266 (line in Coconut source)
+    assert close((_coconut_op_U21_U2a)(move, point(V3(1, 0, 0))), V4(0, 1, 5, 1)) and close((_coconut_op_U21_U2a)(move, vector(V3(1, 0, 0))), V4(0, 1, 0, 0))  #267 (line in Coconut source)
+    assert view(translation, move) == V3(0, 0, 5) and view(translation, set(translation, V3(1, 2, 3), move)) == V3(  #268 (line in Coconut source)
+        1, 2, 3)  #269 (line in Coconut source)
+    assert close(view(_m33, move), V3(V3(0, -1, 0), V3(1, 0, 0), V3(0, 0, 1)))  #271 (line in Coconut source)
+    assert m33_to_m44(identity(V3)) == identity(V4)  #272 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_transformations)  #265 (line in Coconut source)
+
+
+def test_determinants_and_inverses() -> None:  #275 (line in Coconut source)
+    m2 = V2(V2(1, 2), V2(3, 4))  #276 (line in Coconut source)
+    m3 = V3(V3(0, 2, 3), V3(4, 5, 6), V3(7, 8, 10))  #277 (line in Coconut source)
+    m4 = V4(V4(0, 2, 3, 1), V4(4, 5, 6, 0), V4(7, 8, 10, 2), V4(1, 0, 2, 5))  #278 (line in Coconut source)
+    small = [(m2, det22, inv22, identity(V2)), (m3, det33, inv33, identity(V3)), (m4, det44, inv44, identity(V4))]  #279 (line in Coconut source)
+    assert [det(m) for m, det, _, _ in small] == [-2, -5, 17]  #280 (line in Coconut source)
+    assert all((close((_coconut_op_U21_U2a_U21)(m, inverse(m)), one) and close((_coconut_op_U21_U2a_U21)(inverse(m), m), one) for m, _, inverse, one in small))  #281 (line in Coconut source)
+# and by LU decomposition, for any size; these have 0 at the top left, or somewhere that turns into one:
+    assert all((close(luDet(m), det(m)) and close(luInv(m), inverse(m)) for m, det, inverse, _ in small))  #283 (line in Coconut source)
+    exact = [  #284 (line in Coconut source)
+        [Fraction(x) for x in row]  #285 (line in Coconut source)
+        for row in ([0, 2, 1, 3, 1], [1, 2, 0, 1, 4], [2, 4, 1, 0, 1], [0, 1, 5, 2, 2], [3, 1, 1, 1, 1])]  #286 (line in Coconut source)
+    answer = luSolve(exact, [1, 2, 3, 4, 5])  #288 (line in Coconut source)
+    assert (_coconut_op_U21_U2a)(exact, answer) == [1, 2, 3, 4, 5] and (_coconut_op_U21_U2a_U21)(exact, luInv(exact)) == identity(exact)  #289 (line in Coconut source)
+    assert luDet([[1, 2], [2, 4]]) == 0  #290 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_determinants_and_inverses)  #275 (line in Coconut source)
+
+
+def test_lu() -> None:  #293 (line in Coconut source)
+    m = V3(V3(2, -1, 0), V3(-1, 2, -1), V3(0, -1, 2))  #294 (line in Coconut source)
+    lower, upper = lu(m)  #295 (line in Coconut source)
+    assert (  #296 (line in Coconut source)
+        close((_coconut_op_U21_U2a_U21)(lower, upper), m) and (lower.x.y, lower.x.z, lower.y.z) == (0, 0, 0) and diagonal(upper) == V3(1, 1, 1))  #297 (line in Coconut source)
+    assert close(backwardSub(upper, forwardSub(lower, V3(1, 2, 3))), luSolve(m, V3(1, 2, 3)))  #299 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lu)  #293 (line in Coconut source)
+
+
+@_coconut_tco  #302 (line in Coconut source)
+def close_quaternions(q: T.Any, r: T.Any) -> bool:  #302 (line in Coconut source)
+    return _coconut_tail_call_of(close)(list(q._elements()), list(r._elements()))  #302 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(close_quaternions)  #302 (line in Coconut source)
+
+
+def test_quaternions() -> None:  #305 (line in Coconut source)
+    i, j, k = (Quaternion(0, V3(*v)) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))  #306 (line in Coconut source)
+    assert i * j == k and j * i == -k and i * i == Quaternion(-1, V3(0, 0, 0)) == j**2 == k * k  #307 (line in Coconut source)
+    q = Quaternion(1.0, V3(2.0, 3.0, 4.0))  #308 (line in Coconut source)
+    assert q + 1 == Quaternion(2, q.v) and 2 * q == q * 2 == Quaternion(2, V3(4, 6, 8)) and q - q == 0 * q  #309 (line in Coconut source)
+    assert close_quaternions(q * (1 / q), Quaternion(1, V3(0, 0, 0))) and close_quaternions(  #310 (line in Coconut source)
+        q / q, Quaternion(1, V3(0, 0, 0)))  #311 (line in Coconut source)
+    assert q.conjugate() == Quaternion(1, V3(-2, -3, -4)) and quadrance(q) == 30 and close(absi(q), sqrt(29))  #313 (line in Coconut source)
+    assert (view(_x, q), view(_w, q), view(_ijk, q)) == (2, 1, V3(2, 3, 4)) and fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), q) == Quaternion(  #314 (line in Coconut source)
+        2, V3(3, 4, 5))  #315 (line in Coconut source)
+    assert bind(q, lambda x: Quaternion(x, V3(x, 2 * x, 3 * x))) == Quaternion(1, V3(2, 6, 12))  #317 (line in Coconut source)
+    assert close_quaternions(q**3, q * q * q) and close_quaternions(q**-2, 1 / (q * q))  #318 (line in Coconut source)
+    assert close_quaternions(q**0.5, sqrt(q)) and close_quaternions(sqrt(q) * sqrt(q), q)  #319 (line in Coconut source)
+    assert close_quaternions(sqrt(Quaternion(-4.0, V3(0.0, 0.0, 0.0)))**2, Quaternion(-4, V3(0, 0, 0)))  #320 (line in Coconut source)
+    assert close_quaternions(exp(log(q)), q) and close_quaternions(  #321 (line in Coconut source)
+        exp(log(Quaternion(-2.0, V3(0.0, 0.0, 0.0)))), Quaternion(-2, V3(0, 0, 0)))  #322 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quaternions)  #305 (line in Coconut source)
+
+
+@pytest.mark.parametrize("func, expected", [  #326 (line in Coconut source)
+    (exp, cmath.exp), (log, cmath.log), (sqrt, cmath.sqrt), (sin, cmath.sin), (cos, cmath.cos), (tan, cmath.tan),  #327 (line in Coconut source)
+    (asin, cmath.asin), (acos, cmath.acos), (atan, cmath.atan), (sinh, cmath.sinh), (cosh, cmath.cosh),  #328 (line in Coconut source)
+    (tanh, cmath.tanh), (asinh, cmath.asinh), (acosh, cmath.acosh), (atanh, cmath.atanh)])  #329 (line in Coconut source)
+def test_functions_of_quaternions_are_those_of_complex_numbers(func: T.Any, expected: _coconut.typing.Callable[[complex], complex]) -> None:  #331 (line in Coconut source)
+    along = V3(1.0, 2.0, 2.0) / 3.0  #332 (line in Coconut source)
+    assert all(  #333 (line in Coconut source)
+        (close_quaternions(func(Quaternion(z.real, along * z.imag)), Quaternion(w.real, along * w.imag))  #334 (line in Coconut source)
+        for z in (0.3 + 0.7j, -1.2 + 0.4j, 2.0 + 1.5j) for w in (expected(z),)))  #335 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_functions_of_quaternions_are_those_of_complex_numbers)  #326 (line in Coconut source)
+
+
+def test_quaternions_along_an_axis() -> None:  #339 (line in Coconut source)
+    q, u = Quaternion(2.0, V3(0.0, 0.0, 0.0)), Quaternion(0.0, V3(0.0, 3.0, 0.0))  #340 (line in Coconut source)
+    assert close_quaternions(asinq(q, u), Quaternion(cmath.asin(2).real, V3(0, cmath.asin(2).imag, 0)))  #341 (line in Coconut source)
+    assert close_quaternions(acosq(q, u), Quaternion(cmath.acos(2).real, V3(0, cmath.acos(2).imag, 0)))  #342 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_quaternions_along_an_axis)  #339 (line in Coconut source)
+
+
+def test_rotations() -> None:  #345 (line in Coconut source)
+    turn = axisAngle(V3(0, 0, 2), pi / 2)  #346 (line in Coconut source)
+    assert close(rotate(turn, V3(1, 0, 0)), V3(0, 1, 0)) and close((_coconut_op_U21_U2a)(fromQuaternion(turn), V3(1, 0, 0)), V3(0, 1, 0))  #347 (line in Coconut source)
+    other = axisAngle(V3(1, 2, 3), 1.2)  #348 (line in Coconut source)
+    v = V3(0.3, -2, 5)  #349 (line in Coconut source)
+    assert close(rotate(turn * other, v), rotate(turn, rotate(other, v)))  #350 (line in Coconut source)
+    assert close((_coconut_op_U21_U2a)(fromQuaternion(other), v), rotate(other, v)) and close(det33(fromQuaternion(other)), 1)  #351 (line in Coconut source)
+    still = axisAngle(V3(0, 0, 1), 0)  #352 (line in Coconut source)
+    assert close_quaternions(slerp(still, turn, 0.5), axisAngle(V3(0, 0, 1), pi / 4))  #353 (line in Coconut source)
+    assert close_quaternions(slerp(still, turn, 0), still) and close_quaternions(slerp(still, turn, 1), turn)  #354 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_rotations)  #345 (line in Coconut source)
+
+
+def test_projections() -> None:  #357 (line in Coconut source)
+    pairs = [  #358 (line in Coconut source)
+        (perspective(1.2, 1.5, 0.1, 50), inversePerspective(1.2, 1.5, 0.1, 50)),  #359 (line in Coconut source)
+        (infinitePerspective(1.2, 1.5, 0.1), inverseInfinitePerspective(1.2, 1.5, 0.1)),  #360 (line in Coconut source)
+        (frustum(-1, 2, -3, 4, 1, 10), inverseFrustum(-1, 2, -3, 4, 1, 10)),  #361 (line in Coconut source)
+        (ortho(-1, 2, -3, 4, 1, 10), inverseOrtho(-1, 2, -3, 4, 1, 10))]  #362 (line in Coconut source)
+    assert [close((_coconut_op_U21_U2a_U21)(m, inverse), identity(V4)) for m, inverse in pairs] == [True,] * 4  #364 (line in Coconut source)
+    assert close(perspective(2 * math.atan(0.5), 2, 1, 10), frustum(-1, 1, -0.5, 0.5, 1, 10))  #365 (line in Coconut source)
+# the near and far ends are at -1 and 1:
+    assert close(  #367 (line in Coconut source)
+        [normalizePoint((_coconut_op_U21_U2a)(perspective(1.2, 1.5, 0.1, 50), point(V3(0, 0, z)))).z for z in (-0.1, -50)], [-1, 1])  #368 (line in Coconut source)
+    look = lookAt(V3(0, 0, 5), V3(0, 0, 0), V3(0, 1, 0))  #370 (line in Coconut source)
+    assert close((_coconut_op_U21_U2a)(look, point(V3(1, 2, 0))), V4(1, 2, -5, 1))  #371 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_projections)  #357 (line in Coconut source)
+
+
+def test_points() -> None:  #374 (line in Coconut source)
+    p, q = P(V2(3, 4)), P(V2(1, 1))  #375 (line in Coconut source)
+    assert (_coconut_op_U2e_U2d_U2e)(p, q) == V2(2, 3) and (_coconut_op_U2e_U2b_U5e)(q, V2(2, 3)) == p and (_coconut_op_U2e_U2d_U5e)(p, V2(2, 3)) == q  #376 (line in Coconut source)
+    assert (qdA(P(V2(0, 0)), p), distanceA(P(V2(0, 0)), p)) == (25, 5) and distanceA(V2(0, 0), V2(3, 4)) == 5  #377 (line in Coconut source)
+    assert origin(V2) == P(V2(0, 0)) and view(_x, p) == 3 and set(_y, 9, p) == P(V2(3, 9))  #378 (line in Coconut source)
+    assert view(relative(q), p) == V2(2, 3) and view(_Point, V2(3, 4)) == p and repr(p) == f"P({V2(3, 4)!r})"  #379 (line in Coconut source)
+    assert over(relative(q), (_coconut_complex_partial(_coconut.operator.mul, {1: 2}, 2, ())), p) == P(V2(5, 7)) and fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), p) == P(V2(4, 5))  #380 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_points)  #374 (line in Coconut source)
+
+
+def test_lines() -> None:  #383 (line in Coconut source)
+    o, x, y, z = V3(0, 0, 0), V3(1, 0, 0), V3(0, 1, 0), V3(0, 0, 1)  #384 (line in Coconut source)
+    across, up = plucker3D(o, x), plucker3D(o, y)  #385 (line in Coconut source)
+    assert intersects(across, up) and passes(across, up) == Coplanar() and isLine(across)  #386 (line in Coconut source)
+    beside = plucker3D(z, z + y)  #387 (line in Coconut source)
+    assert not intersects(across, beside) and passes(across, beside) != passes(across, plucker3D(z + y, z))  #388 (line in Coconut source)
+    assert {passes(across, beside), passes(across, plucker3D(z + y, z))} == {Clockwise(), Counterclockwise()}  #389 (line in Coconut source)
+    assert (  #390 (line in Coconut source)
+        parallel(across, plucker3D(y, y + x))  #391 (line in Coconut source)
+        and not intersects(across, plucker3D(y, y + x))  #392 (line in Coconut source)
+        and not parallel(across, up))  #393 (line in Coconut source)
+    line = plucker3D(V3(5, 2, 0), V3(-3, 2, 0))  #395 (line in Coconut source)
+    assert quadranceToOrigin(line) == 4 and close(closestToOrigin(line), V3(0, 2, 0))  #396 (line in Coconut source)
+    assert (  #397 (line in Coconut source)
+        coincides(line, -line)  #398 (line in Coconut source)
+        and coincides_(line, 2 * line)  #399 (line in Coconut source)
+        and not coincides_(line, -line)  #400 (line in Coconut source)
+        and not coincides(line, across))  #401 (line in Coconut source)
+    a, b = (plucker(point(u), point(v)) for u, v in ((V3(1, 2, 3), V3(4, 6, 8)), (V3(1, 2, 3), V3(0, 1, 7))))  #403 (line in Coconut source)
+    assert isotropic(a) and isotropic(b) and isotropic(a + b) and not isotropic(Plucker(1, 0, 0, 0, 0, 1))  #404 (line in Coconut source)
+    assert view(p10, a) == -view(p01, a) and view(p21, a) == -view(p12, a) and view(p21, set(p21, 7, a)) == 7  #405 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_lines)  #383 (line in Coconut source)
+
+
+def test_covectors() -> None:  #408 (line in Coconut source)
+    first = Covector(lambda k: k("x"))  #409 (line in Coconut source)
+    assert (_coconut_op_U24_U2a)(first, V2(3, 4)) == 3 and (_coconut_op_U24_U2a)((first + pure("y")), V2(3, 4)) == 7 and (_coconut_op_U24_U2a)((-first), V2(3, 4)) == -3  #410 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_covectors)  #408 (line in Coconut source)
+
+
+def test_vectors_of_any_size() -> None:  #413 (line in Coconut source)
+    v = V([1, 2, 3])  #414 (line in Coconut source)
+    assert v + V([10, 20, 30]) == V([11, 22, 33]) and 2 * v == V([2, 4, 6]) and dim(v) == 3 == len(v)  #415 (line in Coconut source)
+    assert dot(v, v) == 14 and fmap((_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ())), v) == V([2, 3, 4]) and list(v) == [1, 2, 3]  #416 (line in Coconut source)
+    assert (fromVector(2, [1, 2]), fromVector(3, [1, 2])) == (Just(V([1, 2])), nothing)  #417 (line in Coconut source)
+    assert (  #418 (line in Coconut source)
+        toV(V2(1, 2)) == V([1, 2])  #419 (line in Coconut source)
+        and fromV(V2, V([1, 2])) == V2(1, 2)  #420 (line in Coconut source)
+        and sorted([V([2,]), V([1,])]) == [V([1,]), V([2,])])  #421 (line in Coconut source)
+    assert ((_coconut_op_U21_U2a)(  #423 (line in Coconut source)
+        identity(v), v) == v  #424 (line in Coconut source)
+        and luDet(V([V([1, 2]), V([3, 4])])) == -2  #425 (line in Coconut source)
+        and bind(v, lambda x: V([x, 2 * x, 3 * x])) == V([1, 4, 9]))  #426 (line in Coconut source)
+    assert (isinstance)(raised(_coconut_implicit_lambda(lambda _=None: v + V([1,]))), TypeError)  #428 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_vectors_of_any_size)  #413 (line in Coconut source)
+
+
+def test_with_derivatives() -> None:  #431 (line in Coconut source)
+    assert grad(quadrance, V3(1, 2, 3)) == V3(2, 4, 6) and close(grad(norm, V2(3.0, 4.0)), V2(0.6, 0.8))  #432 (line in Coconut source)
+    assert jacobian(lambda v: cross(v, V3(0, 0, 1)), V3(1, 2, 3)) == V3(V3(0, 1, 0), V3(-1, 0, 0), V3(0, 0, 0))  #433 (line in Coconut source)
+# how fast something that's turning goes:
+    assert close(diff(lambda t: rotate(axisAngle(V3(0, 0, 1), t), V3(1, 0, 0)).y, 0.0), 1)  #435 (line in Coconut source)
+    assert close(diff(lambda t: det22(V2(V2(t, 1), V2(2, t))), 3), 6)  #436 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_with_derivatives)  #431 (line in Coconut source)
+
+
+def test_many_random_systems() -> None:  #439 (line in Coconut source)
+    gen = random.Random(1)  #440 (line in Coconut source)
+    systems = [  #441 (line in Coconut source)
+        ([[gen.gauss(0, 1) for _ in range(n)] for _ in range(n)], [gen.gauss(0, 1) for _ in range(n)])  #442 (line in Coconut source)
+        for n in (1, 2, 5, 12, 25)]  #443 (line in Coconut source)
+    assert all((close((_coconut_op_U21_U2a)(m, luSolve(m, v)), v, 1e-7) for m, v in systems))  #445 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_many_random_systems)  #439 (line in Coconut source)

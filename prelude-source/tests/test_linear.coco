@@ -1,0 +1,445 @@
+"""
+Linear: vectors, matrices, quaternions, points, and lines.
+"""
+
+import cmath
+import math
+import random
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+from prelude import (
+    Just,
+    \abs,
+    bind,
+    cos,
+    exp,
+    \fmap,
+    log,
+    nothing,
+    pi,
+    pure,
+    read,
+    signum,
+    sin,
+    sqrt,
+    toList,
+    traverse,
+)
+from prelude.base.num import acos, acosh, asin, asinh, atan, atanh, cosh, sinh, tan, tanh
+from prelude.Control.Lens import over, \set, view
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Product import Pair
+from prelude.Data.Functor.Rep import index, tabulate
+from prelude.Linear import (
+    _ijk,
+    _m33,
+    _w,
+    _x,
+    _xy,
+    _y,
+    _yx,
+    _zx,
+    _zyx,
+    E,
+    Covector,
+    Quaternion,
+    V0,
+    V1,
+    V2,
+    V3,
+    V4,
+    absi,
+    acosq,
+    adjoint,
+    angle,
+    asinq,
+    axisAngle,
+    backwardSub,
+    basis,
+    basisFor,
+    column,
+    cross,
+    crossZ,
+    det22,
+    det33,
+    det44,
+    diagonal,
+    distance,
+    dot,
+    ey,
+    forwardSub,
+    frobenius,
+    fromQuaternion,
+    frustum,
+    identity,
+    infinitePerspective,
+    inv22,
+    inv33,
+    inv44,
+    inverseFrustum,
+    inverseInfinitePerspective,
+    inverseOrtho,
+    inversePerspective,
+    lerp,
+    liftI2,
+    lookAt,
+    lu,
+    luDet,
+    luInv,
+    luSolve,
+    m33_to_m44,
+    mkTransformation,
+    nearZero,
+    negated,
+    norm,
+    normalize,
+    normalizePoint,
+    ortho,
+    outer,
+    perp,
+    perspective,
+    point,
+    project,
+    qd,
+    quadrance,
+    rotate,
+    scaled,
+    slerp,
+    sumV,
+    trace,
+    translation,
+    transpose,
+    triple,
+    unangle,
+    unit,
+    vector,
+    zero,
+)
+from prelude.Linear import operator ^+^, operator ^-^, operator *^, operator ^*, operator ^/
+from prelude.Linear import (
+    operator !*!,
+    operator !+!,
+    operator !-!,
+    operator !*,
+    operator *!,
+    operator !!*,
+    operator *!!,
+    operator !!/,
+    operator $*,
+)
+from prelude.Linear.Affine import P, _Point, distanceA, origin, qdA, relative
+from prelude.Linear.Affine import operator .-., operator .+^, operator .-^
+from prelude.Linear.Plucker import (
+    Clockwise,
+    Coplanar,
+    Counterclockwise,
+    Plucker,
+    closestToOrigin,
+    coincides,
+    coincides_,
+    intersects,
+    isLine,
+    isotropic,
+    p01,
+    p10,
+    p12,
+    p21,
+    parallel,
+    passes,
+    plucker,
+    plucker3D,
+    quadranceToOrigin,
+)
+from prelude.Linear.V import V, dim, fromV, fromVector, toV
+from prelude.Numeric.AD import diff, grad, jacobian
+from prelude.tests.helpers import raised
+
+
+def close(u: T.Any, v: T.Any, tolerance: float = 1e-9) -> bool =
+    """Whether two vectors, matrices, or numbers are nearly the same."""
+    (
+        len(us) == len(vs) and all(map(close$(?, ?, tolerance), us, vs)) if u `hasattr` "__iter__"
+        else abs(u - v) <= tolerance * max(1, abs(u), abs(v))
+    ) where:
+        us, vs = (list(toList(x)) if x `hasattr` "__iter__" else [] for x in (u, v))
+
+
+def test_vectors_are_numbers() -> None:
+    assert V2(1, 2) + V2(3, 4) == V2(4, 6) and V2(1, 2) * V2(3, 4) == V2(3, 8)
+    assert 2 * V2(1, 2) == V2(1, 2) * 2 == V2(2, 4) and 1 - V2(1, 2) == V2(0, -1) and V2(1, 2) / 2 == V2(0.5, 1.0)
+    assert -V3(1, -2, 0) == V3(-1, 2, 0) and abs(V3(1, -2, 0)) == V3(1, 2, 0) and signum(V3(1, -2, 0)) == V3(1, -1, 0)
+    assert sqrt(V2(4, 9)) == V2(2.0, 3.0) and exp(V1(0)) == V1(1.0) and 2 ** V2(1, 3) == V2(2, 8)
+    assert V0() + V0() == V0() and V2(True, False) == V2(1, 0)
+    assert all(raised(thunk) `isinstance` TypeError for thunk in ((-> V2(1, 2) + V3(1, 2, 3)), (-> V2(1, 2) + (1, 2))))
+    assert sum([V2(1, 2), V2(3, 4)]) == V2(4, 6)
+
+
+def test_vectors_are_containers() -> None:
+    assert \fmap((.+1), V2(1, 2)) == V2(2, 3) and list(toList(V3(1, 2, 3))) == [1, 2, 3]
+    assert traverse(x => Just(x) if x > 0 else nothing, V2(1, 2)) == Just(V2(1, 2))
+    assert traverse(x => Just(x) if x > 0 else nothing, V2(1, -2)) == nothing
+    assert bind(V2(1, 2), x => V2(x, 10 * x)) == V2(1, 20)
+    assert index(V2(5, 6), "y") == 6 == index(V2(5, 6), ey) and tabulate(V3, ord) == V3(120, 121, 122)
+    assert repr(V2(1, 2)) == "V2(x=1, y=2)"
+    assert sorted([V2(2, 1), V2(1, 5)]) == [V2(1, 5), V2(2, 1)] and read("V2 1 2") == V2(1, 2)
+    assert {V2(1, 2): "a"}[V2(1, 2)] == "a"
+
+
+def test_optics() -> None:
+    v = V4(1, 2, 3, 4)
+    assert (view(_x, v), view(_w, v), view(_zx, v), view(_zyx, v)) == (1, 4, V2(3, 1), V3(3, 2, 1))
+    assert \set(_yx, V2(10, 20), v) == V4(20, 10, 3, 4)
+    assert over(_xy, negated, v) == V4(-1, -2, 3, 4) and over(_y, (.*5), V2(1, 2)) == V2(1, 10)
+    assert view(ey.el, v) == 2 and ey `isinstance` E
+
+
+def test_additive() -> None:
+    assert V2(1, 2) ^+^ V2(3, 4) == V2(4, 6) and V2(1, 2) ^-^ V2(3, 4) == V2(-2, -2)
+    assert 2 *^ V2(1, 2) == V2(1, 2) ^* 2 == V2(2, 4) and V2(2, 4) ^/ 2 == V2(1, 2)
+    # what's missing is 0, for what can be any size:
+    assert [1, 2] ^+^ [10] == [11, 2] and [1] ^-^ [10, 20] == [-9, -20]
+    assert {"a": 1} ^+^ {"a": 2, "b": 3} == {"a": 3, "b": 3} and {"a": 1} ^-^ {"b": 3} == {"a": 1, "b": -3}
+    assert Just(1) ^+^ Just(2) == Just(3) and Just(1) ^+^ nothing == Just(1) and nothing ^-^ Just(1) == Just(-1)
+    assert ((.+1) ^+^ (.*2))(5) == 16 and (1 + 2j) ^+^ (3 + 4j) == 4 + 6j and 2 *^ (1 + 2j) == 2 + 4j
+    assert Compose([[1], [2, 3]]) ^+^ Compose([[10, 20]]) == Compose([[11, 20], [2, 3]])
+    assert Pair([1], V2(1, 2)) ^-^ Pair([1, 2], V2(1, 1)) == Pair([0, -2], V2(0, 1))
+    assert liftI2((*), {"a": 2, "b": 3}, {"b": 4}) == {"b": 12} and liftI2((*), [1, 2, 3], [4, 5]) == [4, 10]
+    assert (zero(V2), zero(V3(1, 2, 3)), zero([1]), zero({1: 2}), zero(Just(1)), zero(1j)) == (
+        V2(0, 0), V3(0, 0, 0), [], {}, nothing, 0
+    )
+    assert lerp(0.25, V2(4, 0), V2(0, 4)) == V2(1.0, 3.0) and sumV([V2(1, 2), V2(3, 4), V2(5, 6)]) == V2(9, 12)
+    assert V2(1, 2) + zero(V2) == V2(1, 2)
+
+
+def test_bases() -> None:
+    assert basis(V2) == [V2(1, 0), V2(0, 1)] and basisFor([5, 6]) == [[1, 0], [0, 1]]
+    assert scaled(V2(2, 3)) == V2(V2(2, 0), V2(0, 3)) and unit(V3, _y) == V3(0, 1, 0)
+    assert outer(V2(1, 2), V3(1, 10, 100)) == V2(V3(1, 10, 100), V3(2, 20, 200))
+
+
+def test_metric() -> None:
+    assert dot(V3(1, 2, 3), V3(4, 5, 6)) == 32 == dot([1, 2, 3], [4, 5, 6, 7]) and dot({"a": 2}, {"a": 3, "b": 4}) == 6
+    assert norm(V2(3, 4)) == 5 == norm([3, 4]) and norm(3 + 4j) == 5 and quadrance(V2(3, 4)) == 25
+    assert distance(V2(1, 1), V2(4, 5)) == 5 and qd(V2(1, 1), V2(4, 5)) == 25
+    assert (
+        close(normalize(V2(3, 4)), V2(0.6, 0.8))
+        and normalize(V2(0, 0)) == V2(0, 0)
+        and normalize(V2(1, 0)) == V2(1, 0)
+    )
+    assert (
+        project(V2(1, 0), V2(3, 4)) == V2(3, 0)
+        and nearZero(1e-13)
+        and nearZero(V2(1e-7, 0))
+        and not nearZero(V2(1, 0))
+    )
+    assert raised(-> dot(V2(1, 2), V3(1, 2, 3))) `isinstance` TypeError
+
+
+def test_directions() -> None:
+    assert cross(V3(1, 0, 0), V3(0, 1, 0)) == V3(0, 0, 1) and triple(V3(1, 0, 0), V3(0, 2, 0), V3(0, 0, 3)) == 6
+    assert perp(V2(1, 0)) == V2(0, 1) and crossZ(V2(1, 0), V2(0, 1)) == 1
+    assert close(unangle(angle(4.0)), 4.0) and close(angle(pi / 2), V2(0, 1))
+    assert vector(V3(1, 2, 3)) == V4(1, 2, 3, 0) and normalizePoint(V4(2, 4, 6, 2)) == V3(1, 2, 3)
+
+
+def test_matrices() -> None:
+    m = V2(V2(1, 2), V2(3, 4))
+    assert m !* V2(1, 1) == V2(3, 7) and V2(1, 1) *! m == V2(4, 6) and m !*! m == V2(V2(7, 10), V2(15, 22))
+    assert V2(V3(1, 2, 3), V3(4, 5, 6)) !*! V3(V2(1, 2), V2(3, 4), V2(5, 6)) == V2(V2(22, 28), V2(49, 64))
+    assert [[1, 2, 3]] !*! [[1], [2], [3]] == [[14]] and [[1, 2], [3, 4]] !* [1, 1] == [3, 7]
+    assert m !*! identity(V2) == m == identity(V2) !*! m and identity([0, 0]) == [[1, 0], [0, 1]]
+    assert m !+! m == m !!* 2 == 2 *!! m and m !-! m == V2(zero(V2), zero(V2)) and (m !!* 2) !!/ 2 == m
+    # sparse matrices are mappings:
+    assert {"a": {"x": 2}} !*! {"x": {"q": 5}, "y": {"r": 1}} == {"a": {"q": 10}}
+    assert transpose(V2(V3(1, 2, 3), V3(4, 5, 6))) == V3(V2(1, 4), V2(2, 5), V2(3, 6)) and transpose([[1, 2]]) == [
+        [1], [2]
+    ]
+    assert adjoint(V2(V2(1j, 2), V2(3, 4))) == V2(V2(-1j, 3), V2(2, 4))
+    assert (trace(m), diagonal(m), frobenius(m)) == (5, V2(1, 4), 30) and trace([[1, 2], [3, 4]]) == 5
+    assert view(column(_y), m) == V2(2, 4) and \set(column(_x), V2(8, 9), m) == V2(V2(8, 2), V2(9, 4))
+
+
+def test_transformations() -> None:
+    move = mkTransformation(axisAngle(V3(0, 0, 1), pi / 2), V3(0, 0, 5))
+    assert close(move !* point(V3(1, 0, 0)), V4(0, 1, 5, 1)) and close(move !* vector(V3(1, 0, 0)), V4(0, 1, 0, 0))
+    assert view(translation, move) == V3(0, 0, 5) and view(translation, \set(translation, V3(1, 2, 3), move)) == V3(
+        1, 2, 3
+    )
+    assert close(view(_m33, move), V3(V3(0, -1, 0), V3(1, 0, 0), V3(0, 0, 1)))
+    assert m33_to_m44(identity(V3)) == identity(V4)
+
+
+def test_determinants_and_inverses() -> None:
+    m2 = V2(V2(1, 2), V2(3, 4))
+    m3 = V3(V3(0, 2, 3), V3(4, 5, 6), V3(7, 8, 10))
+    m4 = V4(V4(0, 2, 3, 1), V4(4, 5, 6, 0), V4(7, 8, 10, 2), V4(1, 0, 2, 5))
+    small = [(m2, det22, inv22, identity(V2)), (m3, det33, inv33, identity(V3)), (m4, det44, inv44, identity(V4))]
+    assert [det(m) for m, det, _, _ in small] == [-2, -5, 17]
+    assert all(close(m !*! inverse(m), one) and close(inverse(m) !*! m, one) for m, _, inverse, one in small)
+    # and by LU decomposition, for any size; these have 0 at the top left, or somewhere that turns into one:
+    assert all(close(luDet(m), det(m)) and close(luInv(m), inverse(m)) for m, det, inverse, _ in small)
+    exact = [
+        [Fraction(x) for x in row]
+        for row in ([0, 2, 1, 3, 1], [1, 2, 0, 1, 4], [2, 4, 1, 0, 1], [0, 1, 5, 2, 2], [3, 1, 1, 1, 1])
+    ]
+    answer = luSolve(exact, [1, 2, 3, 4, 5])
+    assert exact !* answer == [1, 2, 3, 4, 5] and exact !*! luInv(exact) == identity(exact)
+    assert luDet([[1, 2], [2, 4]]) == 0
+
+
+def test_lu() -> None:
+    m = V3(V3(2, -1, 0), V3(-1, 2, -1), V3(0, -1, 2))
+    lower, upper = lu(m)
+    assert (
+        close(lower !*! upper, m) and (lower.x.y, lower.x.z, lower.y.z) == (0, 0, 0) and diagonal(upper) == V3(1, 1, 1)
+    )
+    assert close(backwardSub(upper, forwardSub(lower, V3(1, 2, 3))), luSolve(m, V3(1, 2, 3)))
+
+
+def close_quaternions(q: T.Any, r: T.Any) -> bool = close(list(q._elements()), list(r._elements()))
+
+
+def test_quaternions() -> None:
+    i, j, k = (Quaternion(0, V3(*v)) for v in ((1, 0, 0), (0, 1, 0), (0, 0, 1)))
+    assert i * j == k and j * i == -k and i * i == Quaternion(-1, V3(0, 0, 0)) == j**2 == k * k
+    q = Quaternion(1.0, V3(2.0, 3.0, 4.0))
+    assert q + 1 == Quaternion(2, q.v) and 2 * q == q * 2 == Quaternion(2, V3(4, 6, 8)) and q - q == 0 * q
+    assert close_quaternions(q * (1 / q), Quaternion(1, V3(0, 0, 0))) and close_quaternions(
+        q / q, Quaternion(1, V3(0, 0, 0))
+    )
+    assert q.conjugate() == Quaternion(1, V3(-2, -3, -4)) and quadrance(q) == 30 and close(absi(q), sqrt(29))
+    assert (view(_x, q), view(_w, q), view(_ijk, q)) == (2, 1, V3(2, 3, 4)) and \fmap((.+1), q) == Quaternion(
+        2, V3(3, 4, 5)
+    )
+    assert bind(q, x => Quaternion(x, V3(x, 2 * x, 3 * x))) == Quaternion(1, V3(2, 6, 12))
+    assert close_quaternions(q**3, q * q * q) and close_quaternions(q**-2, 1 / (q * q))
+    assert close_quaternions(q**0.5, sqrt(q)) and close_quaternions(sqrt(q) * sqrt(q), q)
+    assert close_quaternions(sqrt(Quaternion(-4.0, V3(0.0, 0.0, 0.0))) ** 2, Quaternion(-4, V3(0, 0, 0)))
+    assert close_quaternions(exp(log(q)), q) and close_quaternions(
+        exp(log(Quaternion(-2.0, V3(0.0, 0.0, 0.0)))), Quaternion(-2, V3(0, 0, 0))
+    )
+
+
+@pytest.mark.parametrize("func, expected", [
+    (exp, cmath.exp), (log, cmath.log), (sqrt, cmath.sqrt), (sin, cmath.sin), (cos, cmath.cos), (tan, cmath.tan),
+    (asin, cmath.asin), (acos, cmath.acos), (atan, cmath.atan), (sinh, cmath.sinh), (cosh, cmath.cosh),
+    (tanh, cmath.tanh), (asinh, cmath.asinh), (acosh, cmath.acosh), (atanh, cmath.atanh),
+])
+def test_functions_of_quaternions_are_those_of_complex_numbers(func: T.Any, expected: complex -> complex) -> None:
+    along = V3(1.0, 2.0, 2.0) / 3.0
+    assert all(
+        close_quaternions(func(Quaternion(z.real, along * z.imag)), Quaternion(w.real, along * w.imag))
+        for z in (0.3 + 0.7j, -1.2 + 0.4j, 2.0 + 1.5j) for w in (expected(z),)
+    )
+
+
+def test_quaternions_along_an_axis() -> None:
+    q, u = Quaternion(2.0, V3(0.0, 0.0, 0.0)), Quaternion(0.0, V3(0.0, 3.0, 0.0))
+    assert close_quaternions(asinq(q, u), Quaternion(cmath.asin(2).real, V3(0, cmath.asin(2).imag, 0)))
+    assert close_quaternions(acosq(q, u), Quaternion(cmath.acos(2).real, V3(0, cmath.acos(2).imag, 0)))
+
+
+def test_rotations() -> None:
+    turn = axisAngle(V3(0, 0, 2), pi / 2)
+    assert close(rotate(turn, V3(1, 0, 0)), V3(0, 1, 0)) and close(fromQuaternion(turn) !* V3(1, 0, 0), V3(0, 1, 0))
+    other = axisAngle(V3(1, 2, 3), 1.2)
+    v = V3(0.3, -2, 5)
+    assert close(rotate(turn * other, v), rotate(turn, rotate(other, v)))
+    assert close(fromQuaternion(other) !* v, rotate(other, v)) and close(det33(fromQuaternion(other)), 1)
+    still = axisAngle(V3(0, 0, 1), 0)
+    assert close_quaternions(slerp(still, turn, 0.5), axisAngle(V3(0, 0, 1), pi / 4))
+    assert close_quaternions(slerp(still, turn, 0), still) and close_quaternions(slerp(still, turn, 1), turn)
+
+
+def test_projections() -> None:
+    pairs = [
+        (perspective(1.2, 1.5, 0.1, 50), inversePerspective(1.2, 1.5, 0.1, 50)),
+        (infinitePerspective(1.2, 1.5, 0.1), inverseInfinitePerspective(1.2, 1.5, 0.1)),
+        (frustum(-1, 2, -3, 4, 1, 10), inverseFrustum(-1, 2, -3, 4, 1, 10)),
+        (ortho(-1, 2, -3, 4, 1, 10), inverseOrtho(-1, 2, -3, 4, 1, 10)),
+    ]
+    assert [close(m !*! inverse, identity(V4)) for m, inverse in pairs] == [True] * 4
+    assert close(perspective(2 * math.atan(0.5), 2, 1, 10), frustum(-1, 1, -0.5, 0.5, 1, 10))
+    # the near and far ends are at -1 and 1:
+    assert close(
+        [normalizePoint(perspective(1.2, 1.5, 0.1, 50) !* point(V3(0, 0, z))).z for z in (-0.1, -50)], [-1, 1]
+    )
+    look = lookAt(V3(0, 0, 5), V3(0, 0, 0), V3(0, 1, 0))
+    assert close(look !* point(V3(1, 2, 0)), V4(1, 2, -5, 1))
+
+
+def test_points() -> None:
+    p, q = P(V2(3, 4)), P(V2(1, 1))
+    assert p .-. q == V2(2, 3) and q .+^ V2(2, 3) == p and p .-^ V2(2, 3) == q
+    assert (qdA(P(V2(0, 0)), p), distanceA(P(V2(0, 0)), p)) == (25, 5) and distanceA(V2(0, 0), V2(3, 4)) == 5
+    assert origin(V2) == P(V2(0, 0)) and view(_x, p) == 3 and \set(_y, 9, p) == P(V2(3, 9))
+    assert view(relative(q), p) == V2(2, 3) and view(_Point, V2(3, 4)) == p and repr(p) == f"P({V2(3, 4)!r})"
+    assert over(relative(q), (.*2), p) == P(V2(5, 7)) and \fmap((.+1), p) == P(V2(4, 5))
+
+
+def test_lines() -> None:
+    o, x, y, z = V3(0, 0, 0), V3(1, 0, 0), V3(0, 1, 0), V3(0, 0, 1)
+    across, up = plucker3D(o, x), plucker3D(o, y)
+    assert intersects(across, up) and passes(across, up) == Coplanar() and isLine(across)
+    beside = plucker3D(z, z + y)
+    assert not intersects(across, beside) and passes(across, beside) != passes(across, plucker3D(z + y, z))
+    assert {passes(across, beside), passes(across, plucker3D(z + y, z))} == {Clockwise(), Counterclockwise()}
+    assert (
+        parallel(across, plucker3D(y, y + x))
+        and not intersects(across, plucker3D(y, y + x))
+        and not parallel(across, up)
+    )
+    line = plucker3D(V3(5, 2, 0), V3(-3, 2, 0))
+    assert quadranceToOrigin(line) == 4 and close(closestToOrigin(line), V3(0, 2, 0))
+    assert (
+        coincides(line, -line)
+        and coincides_(line, 2 * line)
+        and not coincides_(line, -line)
+        and not coincides(line, across)
+    )
+    a, b = (plucker(point(u), point(v)) for u, v in ((V3(1, 2, 3), V3(4, 6, 8)), (V3(1, 2, 3), V3(0, 1, 7))))
+    assert isotropic(a) and isotropic(b) and isotropic(a + b) and not isotropic(Plucker(1, 0, 0, 0, 0, 1))
+    assert view(p10, a) == -view(p01, a) and view(p21, a) == -view(p12, a) and view(p21, \set(p21, 7, a)) == 7
+
+
+def test_covectors() -> None:
+    first = Covector(k => k("x"))
+    assert first $* V2(3, 4) == 3 and (first + pure("y")) $* V2(3, 4) == 7 and (-first) $* V2(3, 4) == -3
+
+
+def test_vectors_of_any_size() -> None:
+    v = V([1, 2, 3])
+    assert v + V([10, 20, 30]) == V([11, 22, 33]) and 2 * v == V([2, 4, 6]) and dim(v) == 3 == len(v)
+    assert dot(v, v) == 14 and \fmap((.+1), v) == V([2, 3, 4]) and list(v) == [1, 2, 3]
+    assert (fromVector(2, [1, 2]), fromVector(3, [1, 2])) == (Just(V([1, 2])), nothing)
+    assert (
+        toV(V2(1, 2)) == V([1, 2])
+        and fromV(V2, V([1, 2])) == V2(1, 2)
+        and sorted([V([2]), V([1])]) == [V([1]), V([2])]
+    )
+    assert (
+        identity(v) !* v == v
+        and luDet(V([V([1, 2]), V([3, 4])])) == -2
+        and bind(v, x => V([x, 2 * x, 3 * x])) == V([1, 4, 9])
+    )
+    assert raised(-> v + V([1])) `isinstance` TypeError
+
+
+def test_with_derivatives() -> None:
+    assert grad(quadrance, V3(1, 2, 3)) == V3(2, 4, 6) and close(grad(norm, V2(3.0, 4.0)), V2(0.6, 0.8))
+    assert jacobian(v => cross(v, V3(0, 0, 1)), V3(1, 2, 3)) == V3(V3(0, 1, 0), V3(-1, 0, 0), V3(0, 0, 0))
+    # how fast something that's turning goes:
+    assert close(diff(t => rotate(axisAngle(V3(0, 0, 1), t), V3(1, 0, 0)).y, 0.0), 1)
+    assert close(diff(t => det22(V2(V2(t, 1), V2(2, t))), 3), 6)
+
+
+def test_many_random_systems() -> None:
+    gen = random.Random(1)
+    systems = [
+        ([[gen.gauss(0, 1) for _ in range(n)] for _ in range(n)], [gen.gauss(0, 1) for _ in range(n)])
+        for n in (1, 2, 5, 12, 25)
+    ]
+    assert all(close(m !* luSolve(m, v), v, 1e-7) for m, v in systems)

@@ -1,0 +1,175 @@
+"""
+Data.StateVar (the StateVar package): one way to read and write anything that holds a
+value, whether it's an IORef, a TVar, or a setting of something outside the
+program.
+
+    from prelude.Data.StateVar import *
+    from prelude.Data.StateVar import operator $=, operator $~
+
+    ref = newIORef(1) |> unIO
+    ref $= 5
+    ref $~ (. + 1)
+    get(ref)                                    # an IO of 6
+
+    # the current directory, as a variable:
+    here = makeStateVar(getCurrentDirectory, setCurrentDirectory)
+    here $= "/tmp"
+
+These are IO actions; use liftIO to do one in another monad. For a type of your own,
+define __getVar__(self) and __setVar__(self, x), which return IO actions (and
+__updateVar__(self, func), if it can do both at once).
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.base.do_notation import do
+from prelude.Control.Monad.STM import STM, TVar, atomically, modifyTVar, readTVar, writeTVar
+from prelude.Data.IORef import IORef, atomicModifyIORef, readIORef, writeIORef
+
+
+type GettableStateVar[A] = IO[A]
+
+
+data SettableStateVar[A](setter: A -> IO[Unit]):
+    """
+    newtype SettableStateVar a = SettableStateVar (a -> IO ())
+    -- something that can only be written to
+    """
+
+    def __contramap__[B](self, func: B -> A) -> SettableStateVar[B] = SettableStateVar(func ..> self.setter)
+
+    def __setVar__(self, x: A) -> IO[Unit] = self.setter(x)
+
+
+data StateVar[A](getter: IO[A], setter: A -> IO[Unit]):
+    """
+    data StateVar a = StateVar (IO a) (a -> IO ())
+    -- something that can be read and written to
+    """
+
+    def __getVar__(self) -> IO[A] = self.getter
+
+    def __setVar__(self, x: A) -> IO[Unit] = self.setter(x)
+
+
+def makeGettableStateVar[A](getter: IO[A]) -> GettableStateVar[A] =
+    """
+    makeGettableStateVar :: IO a -> GettableStateVar a
+    -- something that can only be read, which is the same as an IO
+    """
+    getter
+
+
+def makeSettableStateVar[A](setter: A -> IO[Unit]) -> SettableStateVar[A] =
+    """
+    makeSettableStateVar :: (a -> IO ()) -> SettableStateVar a
+    """
+    SettableStateVar(setter)
+
+
+def makeStateVar[A](getter: IO[A], setter: A -> IO[Unit]) -> StateVar[A] =
+    """
+    makeStateVar :: IO a -> (a -> IO ()) -> StateVar a
+    """
+    StateVar(getter, setter)
+
+
+def mapStateVar[A, B](write: B -> A, read_: A -> B, var: StateVar[A]) -> StateVar[B] =
+    """
+    mapStateVar :: (b -> a) -> (a -> b) -> StateVar a -> StateVar b
+    -- a variable that holds the same thing in another form
+    """
+    StateVar(var.getter.__fmap__(read_), write ..> var.setter)
+
+
+case def get[A]:
+    """
+    get :: (HasGetter t a, MonadIO m) => t -> m a
+    -- what a variable holds
+    """
+    type(var: StateVar[A] | IORef[A] | TVar[A] | IO[A] | STM[A]) -> IO[A]
+    type(var: T.Any) -> IO[T.Any]
+    case(ref `isinstance` IORef) = readIORef(ref)
+    case(var `isinstance` TVar) = atomically(readTVar(var))
+    case(action `isinstance` IO) = action
+    case(action `isinstance` STM) = atomically(action)
+    case(var if var `defines` "__getVar__") = method(var, "__getVar__")()
+    case(var) = noInstance("HasGetter", var)
+
+
+case def _set:
+    type(var: T.Any, x: T.Any) -> IO[Unit]
+    case(ref `isinstance` IORef, x) = writeIORef(ref, x)
+    case(var `isinstance` TVar, x) = atomically(writeTVar(var, x))
+    case(var, x if var `defines` "__setVar__") = method(var, "__setVar__")(x)
+    case(var, _) = noInstance("HasSetter", var)
+
+
+case def _update:
+    type(var: T.Any, func: T.Any -> T.Any) -> IO[Unit]
+    case(ref `isinstance` IORef, func) = atomicModifyIORef(ref, x => (func(x), ()))
+    case(var `isinstance` TVar, func) = atomically(modifyTVar(var, func))
+    case(var, func if var `defines` "__updateVar__") = method(var, "__updateVar__")(func)
+    case(var, func) = _get_and_set(var, func)
+
+
+@do
+async def _get_and_set(var: T.Any, func: T.Any -> T.Any) -> IO[Unit]:
+    x = await get(var)
+    return _set(var, func(x))
+
+
+operator $=
+operator $=!
+operator $~
+operator $~!
+
+
+def (var: T.Any) $= (x: T.Any) -> IO[Unit] =
+    """
+    ($=) :: (HasSetter t a, MonadIO m) => t -> a -> m ()
+    -- writes to a variable
+    """
+    _set(var, x)
+
+
+def (var: T.Any) $=! (x: T.Any) -> IO[Unit] =
+    """
+    ($=!) :: (HasSetter t a, MonadIO m) => t -> a -> m ()
+    -- the same as $=, since arguments are already strict
+    """
+    _set(var, x)
+
+
+def (var: T.Any) $~ (func: T.Any -> T.Any) -> IO[Unit] =
+    """
+    ($~) :: (HasUpdate t a b, MonadIO m) => t -> (a -> b) -> m ()
+    -- writes func of what a variable holds to it, all at once for an IORef or a TVar
+    """
+    _update(var, func)
+
+
+def (var: T.Any) $~! (func: T.Any -> T.Any) -> IO[Unit] =
+    """
+    ($~!) :: (HasUpdate t a b, MonadIO m) => t -> (a -> b) -> m ()
+    """
+    _update(var, func)
+
+
+__all__ = [
+    "SettableStateVar",
+    "StateVar",
+    "makeGettableStateVar",
+    "makeSettableStateVar",
+    "makeStateVar",
+    "mapStateVar",
+    "get",
+    ($=).__name__,
+    ($=!).__name__,
+    ($~).__name__,
+    ($~!).__name__,
+    "GettableStateVar",
+]

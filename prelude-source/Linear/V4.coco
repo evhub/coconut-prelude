@@ -1,0 +1,202 @@
+"""
+Linear.V4: vectors with four elements, such as the homogeneous coordinates
+that 4x4 matrices of 3D transformations work on.
+"""
+
+import typing as T
+
+from prelude.Linear.Internal import E, Vector, component, components
+from prelude.Linear.V2 import V2
+from prelude.Linear.V3 import (  # NOQA (re-exported)
+    V3,
+    _x,
+    _y,
+    _xy,
+    _yx,
+    _z,
+    _xz,
+    _yz,
+    _zx,
+    _zy,
+    _xyz,
+    _xzy,
+    _yxz,
+    _yzx,
+    _zxy,
+    _zyx,
+    ex,
+    ey,
+    ez,
+)
+from prelude.util import deriving
+
+
+data V4[A](x: A, y: A, z: A, w: A) from Vector[A]:
+    """
+    data V4 a = V4 !a !a !a !a
+    """
+
+    def __fmap__[B](self, func: A -> B) -> V4[B] = V4(func(self.x), func(self.y), func(self.z), func(self.w))
+
+    def __bind__[B](self, func: A -> V4[B]) -> V4[B] = V4(
+        func(self.x).x, func(self.y).y, func(self.z).z, func(self.w).w
+    )
+
+
+deriving("Ord", "Read")(V4)
+
+
+def _extended(v: V3[T.Any], w: T.Any) -> V4[T.Any] = V4(v.x, v.y, v.z, w)
+
+
+def vector(v: V3[T.Any]) -> V4[T.Any] =
+    """
+    vector :: Num a => V3 a -> V4 a
+    -- a direction in homogeneous coordinates, which moving doesn't change
+    """
+    _extended(v, 0)
+
+
+def point(v: V3[T.Any]) -> V4[T.Any] =
+    """
+    point :: Num a => V3 a -> V4 a
+    -- a place in homogeneous coordinates
+    """
+    _extended(v, 1)
+
+
+def normalizePoint(v: V4[T.Any]) -> V3[T.Any] =
+    """
+    normalizePoint :: Fractional a => V4 a -> V3 a
+    -- the place that some homogeneous coordinates are for
+    """
+    V3(v.x / v.w, v.y / v.w, v.z / v.w)
+
+
+_w = component("w")
+_xw = components(V2, "xw")
+_yw = components(V2, "yw")
+_zw = components(V2, "zw")
+_wx = components(V2, "wx")
+_wy = components(V2, "wy")
+_wz = components(V2, "wz")
+_xyw = components(V3, "xyw")
+_xzw = components(V3, "xzw")
+_xwy = components(V3, "xwy")
+_xwz = components(V3, "xwz")
+_yxw = components(V3, "yxw")
+_yzw = components(V3, "yzw")
+_ywx = components(V3, "ywx")
+_ywz = components(V3, "ywz")
+_zxw = components(V3, "zxw")
+_zyw = components(V3, "zyw")
+_zwx = components(V3, "zwx")
+_zwy = components(V3, "zwy")
+_wxy = components(V3, "wxy")
+_wxz = components(V3, "wxz")
+_wyx = components(V3, "wyx")
+_wyz = components(V3, "wyz")
+_wzx = components(V3, "wzx")
+_wzy = components(V3, "wzy")
+_xyzw = components(V4, "xyzw")
+_xywz = components(V4, "xywz")
+_xzyw = components(V4, "xzyw")
+_xzwy = components(V4, "xzwy")
+_xwyz = components(V4, "xwyz")
+_xwzy = components(V4, "xwzy")
+_yxzw = components(V4, "yxzw")
+_yxwz = components(V4, "yxwz")
+_yzxw = components(V4, "yzxw")
+_yzwx = components(V4, "yzwx")
+_ywxz = components(V4, "ywxz")
+_ywzx = components(V4, "ywzx")
+_zxyw = components(V4, "zxyw")
+_zxwy = components(V4, "zxwy")
+_zyxw = components(V4, "zyxw")
+_zywx = components(V4, "zywx")
+_zwxy = components(V4, "zwxy")
+_zwyx = components(V4, "zwyx")
+_wxyz = components(V4, "wxyz")
+_wxzy = components(V4, "wxzy")
+_wyxz = components(V4, "wyxz")
+_wyzx = components(V4, "wyzx")
+_wzxy = components(V4, "wzxy")
+_wzyx = components(V4, "wzyx")
+
+ew: E = E(_w)
+
+
+__all__ = [
+    "V4",
+    "vector",
+    "point",
+    "normalizePoint",
+    "_x",
+    "_y",
+    "_xy",
+    "_yx",
+    "_z",
+    "_xz",
+    "_yz",
+    "_zx",
+    "_zy",
+    "_xyz",
+    "_xzy",
+    "_yxz",
+    "_yzx",
+    "_zxy",
+    "_zyx",
+    "ex",
+    "ey",
+    "ez",
+    "_w",
+    "_xw",
+    "_yw",
+    "_zw",
+    "_wx",
+    "_wy",
+    "_wz",
+    "_xyw",
+    "_xzw",
+    "_xwy",
+    "_xwz",
+    "_yxw",
+    "_yzw",
+    "_ywx",
+    "_ywz",
+    "_zxw",
+    "_zyw",
+    "_zwx",
+    "_zwy",
+    "_wxy",
+    "_wxz",
+    "_wyx",
+    "_wyz",
+    "_wzx",
+    "_wzy",
+    "_xyzw",
+    "_xywz",
+    "_xzyw",
+    "_xzwy",
+    "_xwyz",
+    "_xwzy",
+    "_yxzw",
+    "_yxwz",
+    "_yzxw",
+    "_yzwx",
+    "_ywxz",
+    "_ywzx",
+    "_zxyw",
+    "_zxwy",
+    "_zyxw",
+    "_zywx",
+    "_zwxy",
+    "_zwyx",
+    "_wxyz",
+    "_wxzy",
+    "_wyxz",
+    "_wyzx",
+    "_wzxy",
+    "_wzyx",
+    "ew",
+]

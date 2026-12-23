@@ -1,0 +1,248 @@
+"""
+Data.Fix (the data-fix package): the types that recursive data types are the fixed
+points of functors as, and folds and unfolds between them.
+
+    # expressions, whose subexpressions are an A:
+    data Lit[A](n: int)
+    data Add[A](x: A, y: A)
+    deriving("Functor", "Foldable", "Traversable")(Lit, Add)
+
+    case def value:
+        case(Lit(n)) = n
+        case(Add(x, y)) = x + y
+
+    foldFix(value, Fix(Add(Fix(Lit(1)), Fix(Lit(2))))) == 3
+
+Fix holds the layers, Mu is its own fold, and Nu is its own unfold, so it can go on
+forever. Data.Functor.Foldable has many more ways to fold, which work on lists,
+trees, and types of your own as well as on Fix; the folds here are the same ones, and
+don't overflow the stack either.
+"""
+
+import typing as T
+
+from prelude.base.classes import bind, \fmap
+from prelude.base.foldable import traverse
+from prelude.Data.Functor.Foldable import Fix, ana, cata, hylo, refold, unFix  # NOQA (re-exported)
+
+
+type _Algebra = T.Any -> T.Any
+
+
+def foldFix(alg: _Algebra, t: Fix) -> T.Any =
+    """
+    foldFix :: Functor f => (f a -> a) -> Fix f -> a
+    -- replaces every layer, starting from the innermost
+    """
+    hylo(alg, unFix, t)
+
+
+def unfoldFix(coalg: _Algebra, seed: T.Any) -> Fix =
+    """
+    unfoldFix :: Functor f => (a -> f a) -> a -> Fix f
+    -- makes a layer from the seed, and then from each seed in it
+    """
+    hylo(Fix, coalg, seed)
+
+
+def hoistFix(nat: T.Any -> T.Any, t: Fix) -> Fix =
+    """
+    hoistFix :: Functor f => (forall a. f a -> g a) -> Fix f -> Fix g
+    -- applies nat to every layer
+    """
+    hylo(nat ..> Fix, unFix, t)
+
+
+def hoistFix_(nat: T.Any -> T.Any, t: Fix) -> Fix =
+    """
+    hoistFix' :: Functor g => (forall a. f a -> g a) -> Fix f -> Fix g
+    -- hoistFix, which maps over the layers that nat makes, rather than the ones it's given
+    """
+    hylo(Fix, unFix ..> nat, t)
+
+
+def wrapFix(layer: T.Any) -> Fix =
+    """
+    wrapFix :: f (Fix f) -> Fix f
+    """
+    Fix(layer)
+
+
+def unwrapFix(t: Fix) -> T.Any =
+    """
+    unwrapFix :: Fix f -> f (Fix f)
+    """
+    t.unFix
+
+
+# With effects:
+
+
+def refoldM(alg: _Algebra, coalg: _Algebra, seed: T.Any) -> T.Any =
+    """
+    refoldM :: (Monad m, Traversable t) => (t b -> m b) -> (a -> m (t a)) -> a -> m b
+    -- unfolds and folds at once, with the effects of both
+    """
+    bind(coalg(seed), layer => bind(traverse(refoldM$(alg, coalg), layer), alg))
+
+
+case def foldFixM:
+    """
+    foldFixM :: (Monad m, Traversable t) => (t a -> m a) -> Fix t -> m a
+    -- foldFix, with effects
+    """
+    type(alg: _Algebra, t: Fix) -> T.Any
+    case(alg, Fix(layer)) = bind(traverse(foldFixM$(alg), layer), alg)
+
+
+def unfoldFixM(coalg: _Algebra, seed: T.Any) -> T.Any =
+    """
+    unfoldFixM :: (Monad m, Traversable t) => (a -> m (t a)) -> a -> m (Fix t)
+    -- unfoldFix, with effects
+    """
+    bind(coalg(seed), layer => \fmap(Fix, traverse(unfoldFixM$(coalg), layer)))
+
+
+cataM = foldFixM
+
+anaM = unfoldFixM
+
+hyloM = refoldM
+
+
+# Mu:
+
+
+data Mu(unMu: (T.Any -> T.Any) -> T.Any):
+    """
+    newtype Mu f = Mu {unMu :: forall a. (f a -> a) -> a}
+    -- a structure, as what folds it
+    """
+
+    def __eq__(self, other: object) -> bool = other `isinstance` Mu and foldMu(Fix, self) == foldMu(Fix, other)
+
+    def __hash__(self) -> int = hash((Mu, foldMu(Fix, self)))
+
+    def __repr__(self) -> str = f"unfoldMu(unFix, {foldMu(Fix, self)!r})"
+
+
+def foldMu(alg: _Algebra, t: Mu) -> T.Any =
+    """
+    foldMu :: (f a -> a) -> Mu f -> a
+    """
+    t.unMu(alg)
+
+
+def unfoldMu(coalg: _Algebra, seed: T.Any) -> Mu =
+    """
+    unfoldMu :: Functor f => (a -> f a) -> a -> Mu f
+    """
+    Mu(alg => hylo(alg, coalg, seed))
+
+
+def hoistMu(nat: T.Any -> T.Any, t: Mu) -> Mu =
+    """
+    hoistMu :: (forall a. f a -> g a) -> Mu f -> Mu g
+    """
+    Mu(alg => t.unMu(nat ..> alg))
+
+
+def wrapMu(layer: T.Any) -> Mu =
+    """
+    wrapMu :: Functor f => f (Mu f) -> Mu f
+    """
+    Mu(alg => alg(\fmap(foldMu$(alg), layer)))
+
+
+def unwrapMu(t: Mu) -> T.Any =
+    """
+    unwrapMu :: Functor f => Mu f -> f (Mu f)
+    """
+    foldMu(\fmap$(wrapMu), t)
+
+
+# Nu:
+
+
+data Nu(step: T.Any -> T.Any, seed: T.Any):
+    """
+    data Nu f = forall a. Nu (a -> f a) a
+    -- a structure, as what unfolds it
+    """
+
+    def __eq__(self, other: object) -> bool = other `isinstance` Nu and foldNu(Fix, self) == foldNu(Fix, other)
+
+    def __hash__(self) -> int = hash((Nu, foldNu(Fix, self)))
+
+    def __repr__(self) -> str = "<Nu>"
+
+
+def foldNu(alg: _Algebra, t: Nu) -> T.Any =
+    """
+    foldNu :: Functor f => (f a -> a) -> Nu f -> a
+    -- which only ends if the structure does
+    """
+    hylo(alg, t.step, t.seed)
+
+
+def unfoldNu(coalg: _Algebra, seed: T.Any) -> Nu =
+    """
+    unfoldNu :: (a -> f a) -> a -> Nu f
+    """
+    Nu(coalg, seed)
+
+
+def hoistNu(nat: T.Any -> T.Any, t: Nu) -> Nu =
+    """
+    hoistNu :: (forall a. f a -> g a) -> Nu f -> Nu g
+    """
+    Nu(t.step ..> nat, t.seed)
+
+
+def wrapNu(layer: T.Any) -> Nu =
+    """
+    wrapNu :: Functor f => f (Nu f) -> Nu f
+    """
+    Nu(\fmap$(unwrapNu), layer)
+
+
+def unwrapNu(t: Nu) -> T.Any =
+    """
+    unwrapNu :: Functor f => Nu f -> f (Nu f)
+    -- the first layer, with what's below it still to be unfolded
+    """
+    \fmap(Nu$(t.step), t.step(t.seed))
+
+
+__all__ = [
+    "Fix",
+    "ana",
+    "cata",
+    "hylo",
+    "refold",
+    "unFix",
+    "foldFix",
+    "unfoldFix",
+    "hoistFix",
+    "hoistFix_",
+    "wrapFix",
+    "unwrapFix",
+    "refoldM",
+    "foldFixM",
+    "unfoldFixM",
+    "cataM",
+    "anaM",
+    "hyloM",
+    "Mu",
+    "foldMu",
+    "unfoldMu",
+    "hoistMu",
+    "wrapMu",
+    "unwrapMu",
+    "Nu",
+    "foldNu",
+    "unfoldNu",
+    "hoistNu",
+    "wrapNu",
+    "unwrapNu",
+]

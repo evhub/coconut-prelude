@@ -1,0 +1,28 @@
+"""
+Linear.V1: vectors with one element.
+"""
+
+
+from prelude.Linear.Internal import E, Vector, component
+from prelude.util import deriving
+
+
+data V1[A](x: A) from Vector[A]:
+    """
+    data V1 a = V1 !a
+    """
+
+    def __fmap__[B](self, func: A -> B) -> V1[B] = V1(func(self.x))
+
+    def __bind__[B](self, func: A -> V1[B]) -> V1[B] = V1(func(self.x).x)
+
+
+deriving("Ord", "Read")(V1)
+
+
+_x = component("x")
+
+ex: E = E(_x)
+
+
+__all__ = ["V1", "_x", "ex"]

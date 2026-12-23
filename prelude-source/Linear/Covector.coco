@@ -1,0 +1,50 @@
+"""
+Linear.Covector: linear functions of vectors, as functions of what's at each place.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, asTypeOf
+from prelude.Data.Functor.Rep import index
+
+
+data Covector[A](runCovector: (A -> T.Any) -> T.Any) from Monadic[A]:
+    """
+    newtype Covector r a = Covector {runCovector :: (a -> r) -> r}
+    """
+
+    @staticmethod
+    def __pure__[B](x: B) -> Covector[B] = Covector(k => k(x))
+
+    def __fmap__[B](self, func: A -> B) -> Covector[B] = Covector(k => self.runCovector(func ..> k))
+
+    def __bind__[B](self, func: A -> Covector[B]) -> Covector[B] =
+        Covector(k => self.runCovector(x => func(x).runCovector(k)))
+
+    @staticmethod
+    def __empty__() -> Covector[T.Any] = Covector(const(0))
+
+    def __alt__[B](self, other: Covector[B]) -> Covector[A | B] =
+        Covector(k => self.runCovector(k) + other.runCovector(k))
+
+    def __add__(self, other: T.Any) -> Covector[T.Any] = self.__alt__(asTypeOf(other, self))  # type: ignore[override]
+
+    def __sub__(self, other: T.Any) -> Covector[T.Any] = self.__alt__(-asTypeOf(other, self))
+
+    def __neg__(self) -> Covector[A] = Covector(k => -self.runCovector(k))
+
+    def __repr__(self) -> str = "<Covector>"
+
+
+operator $*
+
+
+def (f: Covector[T.Any]) $* (v: T.Any) -> T.Any =
+    """
+    ($*) :: Representable f => Covector r (Rep f) -> f r -> r
+    -- applies a linear function to a vector
+    """
+    f.runCovector(index$(v))
+
+
+__all__ = ["Covector"]

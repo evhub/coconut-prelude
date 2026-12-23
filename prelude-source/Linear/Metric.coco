@@ -1,0 +1,94 @@
+"""
+Linear.Metric: vectors that have a length.
+
+    norm(V2(3.0, 4.0)) == 5.0
+    dot(V3(1, 2, 3), V3(4, 5, 6)) == 32
+"""
+
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.base.num import sqrt
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Product import Pair
+from prelude.Linear.Epsilon import nearZero
+from prelude.Linear.Internal import Vector
+from prelude.Linear.Vector import _over, liftI2
+from prelude.Linear.Vector import operator *^, operator ^-^
+
+
+case def dot:
+    """
+    dot :: (Metric f, Num a) => f a -> f a -> a
+    -- the inner product: the sum of the products of each pair of elements
+    --  (for a type of your own that works in another way, define __dot__)
+    """
+    type(u: T.Any, v: T.Any) -> T.Any
+    case(u `isinstance` Vector, v) = sum(map((*), u._elements(), u._same(v)._elements()))
+    case(u, v if u `defines` "__dot__") = method(u, "__dot__")(v)
+    case(u `isinstance` complex, v) = u.real * v.real + u.imag * v.imag
+    case(Pair(u, x), Pair(v, y)) = dot(u, v) + dot(x, y)
+    case(Compose(u), Compose(v)) = sum(toList(liftI2(dot, u, v)))
+    case(u, v) = sum(toList(liftI2((*), u, v)))
+
+
+def quadrance(v: T.Any) -> T.Any =
+    """
+    quadrance :: (Metric f, Num a) => f a -> a
+    -- the square of the length
+    """
+    dot(v, v)
+
+
+def qd(u: T.Any, v: T.Any) -> T.Any =
+    """
+    qd :: (Metric f, Num a) => f a -> f a -> a
+    -- the square of the distance between two
+    """
+    quadrance(u ^-^ v)
+
+
+def distance(u: T.Any, v: T.Any) -> T.Any =
+    """
+    distance :: (Metric f, Floating a) => f a -> f a -> a
+    """
+    norm(u ^-^ v)
+
+
+def norm(v: T.Any) -> T.Any =
+    """
+    norm :: (Metric f, Floating a) => f a -> a
+    -- the length
+    """
+    sqrt(quadrance(v))
+
+
+def signorm(v: T.Any) -> T.Any =
+    """
+    signorm :: (Metric f, Floating a) => f a -> f a
+    -- the vector of length 1 in the same direction
+    """
+    _over((x => x / length), v) where:
+        length = norm(v)
+
+
+def normalize(v: T.Any) -> T.Any =
+    """
+    normalize :: (Floating a, Metric f, Epsilon a) => f a -> f a
+    -- signorm, except that a vector whose length is close to 0 or 1 is left as it is
+    """
+    v if nearZero(size) or nearZero(1 - size) else _over((x => x / length), v) where:
+        size = quadrance(v)
+        length = sqrt(size)
+
+
+def project(u: T.Any, v: T.Any) -> T.Any =
+    """
+    project :: (Metric v, Fractional a) => v a -> v a -> v a
+    -- the part of v that's along u
+    """
+    (dot(v, u) / quadrance(u)) *^ u
+
+
+__all__ = ["dot", "quadrance", "qd", "distance", "norm", "signorm", "normalize", "project"]

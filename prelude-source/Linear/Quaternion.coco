@@ -1,0 +1,329 @@
+"""
+Linear.Quaternion: quaternions, which are numbers with three imaginary parts, and
+stand for rotations in three dimensions.
+
+    turn = axisAngle(V3(0.0, 0.0, 1.0), pi / 2)     # a quarter turn around z
+    rotate(turn, V3(1.0, 0.0, 0.0))                 # V3(0.0, 1.0, 0.0), nearly
+    slerp(q, r, 0.5)                                # halfway between two
+
+exp, sqrt, and the prelude's other functions of numbers work on them.
+"""
+
+import builtins as _builtins
+import cmath as _cmath
+import typing as T
+
+from prelude.base.num import acos, atan2, cos, cosh, exp, log, pi, sin, sinh, sqrt, tan, tanh
+from prelude.Control.Lens.Lens import lens
+from prelude.Linear.Internal import E, Vector, component
+from prelude.Linear.Metric import dot, norm, normalize, quadrance
+from prelude.Linear.V3 import V3, cross
+from prelude.Linear.Vector import operator *^
+from prelude.util import deriving
+
+
+data Quaternion[A](e: A, v: V3[A]) from Vector[A]:
+    """
+    data Quaternion a = Quaternion !a !(V3 a)
+    -- the real part, and the imaginary ones. Unlike other vectors, quaternions
+    --  have a product of their own, and a number by itself is only the real part.
+    """
+
+    @classmethod
+    def _positions(cls) -> T.Tuple[str, ...] = ("e", "i", "j", "k")
+
+    def _elements(self) -> T.Tuple[T.Any, ...] = (self.e, *self.v._elements())
+
+    @classmethod
+    def _of(cls, elements: T.Any$[]) -> Quaternion[T.Any] =
+        Quaternion(e, V3(*v)) where:
+            e, *v = elements
+
+    def _with(self, elements: T.Any$[]) -> Quaternion[T.Any] = self._of(elements)
+
+    def _coerce(self, x: T.Any) -> Quaternion[T.Any] = Quaternion(x, V3(0, 0, 0))
+
+    def _component(self, name: str) -> T.Any = self.e if name == "w" else self.v._component(name)
+
+    def _with_component(self, name: str, x: T.Any) -> Quaternion[T.Any] =
+        Quaternion(x, self.v) if name == "w" else Quaternion(self.e, self.v._with_component(name, x))
+
+    def __fmap__[B](self, func: A -> B) -> Quaternion[B] = Quaternion(func(self.e), self.v.__fmap__(func))
+
+    def __mul__(self, other: T.Any) -> T.Any = self._times(other, self, other)  # type: ignore[override]
+
+    def __rmul__(self, other: T.Any) -> T.Any = self._times(other, other, self)  # type: ignore[override]
+
+    def _times(self, other: T.Any, x: T.Any, y: T.Any) -> T.Any =
+        (
+            _product(x, y) if other `isinstance` Quaternion
+            else NotImplemented if other `hasattr` "__iter__"
+            else self._over((*)$(other))
+        )
+
+    def __truediv__(self, other: T.Any) -> T.Any =
+        (
+            _product(self, other._reciprocal()) if other `isinstance` Quaternion
+            else NotImplemented if other `hasattr` "__iter__"
+            else self._over(x => x / other)
+        )
+
+    def __rtruediv__(self, other: T.Any) -> T.Any = self._reciprocal().__mul__(other)
+
+    def _reciprocal(self) -> T.Any = self.conjugate() / quadrance(self)
+
+    def __pow__(self, other: T.Any) -> T.Any = _power(self, other)
+
+    def __rpow__(self, other: T.Any) -> T.Any = exp(self * log(other))
+
+    def conjugate(self) -> Quaternion[T.Any] = Quaternion(self.e, -self.v)
+
+    def __abs__(self) -> T.Any = Quaternion(sqrt(quadrance(self)), V3(0, 0, 0))
+
+    def __signum__(self) -> T.Any = (self if m == 0 else self / sqrt(m)) where:
+        m = quadrance(self)
+
+    def __exp__(self) -> T.Any = _parts(self, exp, (e, ai) => (exp(e) * cos(ai), exp(e) * sin(ai)))
+
+    def __log__(self) -> T.Any =
+        _parts(self, _log_real, (e, ai) => (log(_size(e, ai)), atan2(ai, e)))
+
+    def __sqrt__(self) -> T.Any =
+        _parts(self, _sqrt_real, (e, ai) => (sqrt((_size(e, ai) + e) / 2), sqrt((_size(e, ai) - e) / 2)))
+
+    def __sin__(self) -> T.Any = _parts(self, sin, (e, ai) => (sin(e) * cosh(ai), cos(e) * sinh(ai)))
+
+    def __cos__(self) -> T.Any = _parts(self, cos, (e, ai) => (cos(e) * cosh(ai), -sin(e) * sinh(ai)))
+
+    def __tan__(self) -> T.Any =
+        _parts(self, tan, (e, ai) => _scaled_down(cos(e) ** 2 + sinh(ai) ** 2, sin(e) * cos(e), sinh(ai) * cosh(ai)))
+
+    def __sinh__(self) -> T.Any = _parts(self, sinh, (e, ai) => (sinh(e) * cos(ai), cosh(e) * sin(ai)))
+
+    def __cosh__(self) -> T.Any = _parts(self, cosh, (e, ai) => (cosh(e) * cos(ai), sinh(e) * sin(ai)))
+
+    def __tanh__(self) -> T.Any =
+        _parts(self, tanh, (e, ai) => _scaled_down(sinh(e) ** 2 + cos(ai) ** 2, sinh(e) * cosh(e), sin(ai) * cos(ai)))
+
+    def __asin__(self) -> T.Any = _by_complex(_cmath.asin, self, _first_axis)
+
+    def __acos__(self) -> T.Any = _by_complex(_cmath.acos, self, _first_axis)
+
+    def __atan__(self) -> T.Any = _by_complex(_cmath.atan, self, _first_axis)
+
+    def __asinh__(self) -> T.Any = _by_complex(_cmath.asinh, self, _first_axis)
+
+    def __acosh__(self) -> T.Any = _by_complex(_cmath.acosh, self, _first_axis)
+
+    def __atanh__(self) -> T.Any = _by_complex(_cmath.atanh, self, _first_axis)
+
+    def __log1p__(self) -> T.Any = log(1 + self)
+
+    def __expm1__(self) -> T.Any = exp(self) - 1
+
+
+deriving("Ord", "Read")(Quaternion)
+
+
+# Arithmetic:
+
+
+def _product(q: Quaternion[T.Any], r: Quaternion[T.Any]) -> Quaternion[T.Any] =
+    Quaternion(q.e * r.e - dot(q.v, r.v), cross(q.v, r.v) + r.v * q.e + q.v * r.e)
+
+
+def _power(q: T.Any, n: T.Any) -> T.Any:
+    """q ** n, which for an int is a product, and so is exact."""
+    if n `isinstance` int:
+        return _repeated(q if n >= 0 else 1 / q, _builtins.abs(n))
+    return exp(n * log(q))
+
+
+case def _repeated:
+    type(q: T.Any, n: int) -> T.Any
+    case(q, 0) = q._coerce(1)
+    case(q, n if n % 2 == 0) = _repeated(q * q, n // 2)
+    case(q, n) = q * _repeated(q * q, n // 2)
+
+
+# Functions of a quaternion are those of the complex number that has the length of
+#  its imaginary part as an imaginary part, which stays in the same direction:
+
+
+def _parts(q: Quaternion[T.Any], real: T.Any -> T.Any, func: (T.Any, T.Any) -> (T.Any; T.Any)) -> T.Any:
+    """func of the real part and the length of the imaginary one, or real of a number with no imaginary part."""
+    size = quadrance(q.v)
+    if size == 0:
+        x = real(q.e)
+        return x if x `isinstance` Quaternion else Quaternion(x, q.v)
+    length = sqrt(size)
+    e, along = func(q.e, length)
+    return Quaternion(e, q.v * (along / length))
+
+
+def _size(e: T.Any, ai: T.Any) -> T.Any = sqrt(e * e + ai * ai)
+
+
+def _scaled_down(size: T.Any, x: T.Any, y: T.Any) -> (T.Any; T.Any) = (x / size, y / size)
+
+
+def _log_real(x: T.Any) -> T.Any =
+    log(x) if x >= 0 else Quaternion(log(-x), V3(pi, 0, 0))
+
+
+def _sqrt_real(x: T.Any) -> T.Any =
+    sqrt(x) if x >= 0 else Quaternion(0, V3(sqrt(-x), 0, 0))
+
+
+_first_axis: V3[T.Any] = V3(1.0, 0.0, 0.0)
+
+
+def _by_complex(func: complex -> complex, q: Quaternion[T.Any], axis: V3[T.Any]) -> Quaternion[T.Any]:
+    """A function of complex numbers, whose imaginary part is along an axis if q doesn't have one."""
+    length = sqrt(quadrance(q.v))
+    z = func(complex(q.e, length))
+    return Quaternion(z.real, (q.v / length if length else axis) * z.imag)
+
+
+def _cut(func: complex -> complex, q: Quaternion[T.Any], u: Quaternion[T.Any]) -> Quaternion[T.Any] =
+    _by_complex(func, q, normalize(u.v))
+
+
+def asinq(q: Quaternion[T.Any], u: Quaternion[T.Any]) -> Quaternion[T.Any] =
+    """
+    asinq :: RealFloat a => Quaternion a -> Quaternion a -> Quaternion a
+    -- asin(q), where the imaginary part of the result is along that of u if
+    --  q is a real number whose asin isn't
+    """
+    _cut(_cmath.asin, q, u)
+
+
+def acosq(q: Quaternion[T.Any], u: Quaternion[T.Any]) -> Quaternion[T.Any] =
+    """
+    acosq :: RealFloat a => Quaternion a -> Quaternion a -> Quaternion a
+    """
+    _cut(_cmath.acos, q, u)
+
+
+def atanq(q: Quaternion[T.Any], u: Quaternion[T.Any]) -> Quaternion[T.Any] =
+    """
+    atanq :: RealFloat a => Quaternion a -> Quaternion a -> Quaternion a
+    """
+    _cut(_cmath.atan, q, u)
+
+
+def asinhq(q: Quaternion[T.Any], u: Quaternion[T.Any]) -> Quaternion[T.Any] =
+    """
+    asinhq :: RealFloat a => Quaternion a -> Quaternion a -> Quaternion a
+    """
+    _cut(_cmath.asinh, q, u)
+
+
+def acoshq(q: Quaternion[T.Any], u: Quaternion[T.Any]) -> Quaternion[T.Any] =
+    """
+    acoshq :: RealFloat a => Quaternion a -> Quaternion a -> Quaternion a
+    """
+    _cut(_cmath.acosh, q, u)
+
+
+def atanhq(q: Quaternion[T.Any], u: Quaternion[T.Any]) -> Quaternion[T.Any] =
+    """
+    atanhq :: RealFloat a => Quaternion a -> Quaternion a -> Quaternion a
+    """
+    _cut(_cmath.atanh, q, u)
+
+
+def absi(q: Quaternion[T.Any]) -> T.Any =
+    """
+    absi :: Floating a => Quaternion a -> a
+    -- the length of the imaginary part
+    """
+    norm(q.v)
+
+
+def \pow(q: Quaternion[T.Any], t: T.Any) -> Quaternion[T.Any] =
+    """
+    pow :: RealFloat a => Quaternion a -> a -> Quaternion a
+    -- a rotation done t times over, which doesn't need to be a whole number
+    """
+    exp(turned) where:
+        turned: Quaternion[T.Any] = t * log(q)
+
+
+# Rotations:
+
+
+def slerp(q: Quaternion[T.Any], p: Quaternion[T.Any], t: T.Any) -> Quaternion[T.Any]:
+    """
+    slerp :: RealFloat a => Quaternion a -> Quaternion a -> a -> Quaternion a
+    -- the rotation that's part of the way from q (for a t of 0) to p (for 1),
+    --  at a constant speed and by the shortest way
+    """
+    between = dot(q, p)
+    nearest = -p if between < 0 else p
+    if 1.0 - abs(between) < 1e-8:
+        return q
+    phi = acos(abs(between))
+    return ((sin((1 - t) * phi) *^ q) + (sin(t * phi) *^ nearest)) / sin(phi)
+
+
+def rotate(q: Quaternion[T.Any], v: V3[T.Any]) -> V3[T.Any] =
+    """
+    rotate :: (Conjugate a, RealFloat a) => Quaternion a -> V3 a -> V3 a
+    -- v, turned by a quaternion of length 1
+    """
+    (q * Quaternion(0, v) * q.conjugate()).v
+
+
+def axisAngle(axis: V3[T.Any], theta: T.Any) -> Quaternion[T.Any] =
+    """
+    axisAngle :: (Epsilon a, Floating a) => V3 a -> a -> Quaternion a
+    -- a turn around an axis, anticlockwise when it points at you
+    """
+    Quaternion(cos(theta / 2), normalize(axis) * sin(theta / 2))
+
+
+# The parts, which complex numbers have the first two of:
+
+
+_e = lens(
+    x => x.real if x `isinstance` complex else x.e,
+    (x, e) => complex(e, x.imag) if x `isinstance` complex else Quaternion(e, x.v),
+)
+_i = lens(
+    x => x.imag if x `isinstance` complex else x.v.x,
+    (x, i) => complex(x.real, i) if x `isinstance` complex else Quaternion(x.e, x.v._with_component("x", i)),
+)
+_j = component("y")
+_k = component("z")
+_ijk = lens(.v, (q, v) => Quaternion(q.e, v))
+
+ee: E = E(_e)
+ei: E = E(_i)
+ej: E = E(_j)
+ek: E = E(_k)
+
+
+__all__ = [
+    "_e",
+    "_i",
+    "_j",
+    "_k",
+    "_ijk",
+    "Quaternion",
+    "asinq",
+    "acosq",
+    "atanq",
+    "asinhq",
+    "acoshq",
+    "atanhq",
+    "absi",
+    "pow",
+    "slerp",
+    "rotate",
+    "axisAngle",
+    "ee",
+    "ei",
+    "ej",
+    "ek",
+]

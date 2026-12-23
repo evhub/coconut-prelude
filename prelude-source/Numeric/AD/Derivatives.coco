@@ -1,0 +1,540 @@
+"""
+The functions of Numeric.AD, which explains them.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import mapAccumL, toList
+from prelude.Control.Comonad.Cofree import Cofree, LazyTail
+from prelude.Numeric.AD.Internal import (
+    ADNumber,
+    Forward,
+    derivatives,
+    new_level,
+    sensitivities,
+    split,
+    towers,
+    variables,
+)
+
+
+#: any of the numbers that these functions give to a function (Haskell's AD s a)
+type AD = ADNumber
+
+
+def auto(x: T.Any) -> T.Any =
+    """
+    auto :: Mode t => Scalar t -> t
+    -- a constant as a number that works out derivatives: here, any number will
+    --  do as it is
+    """
+    x
+
+
+# One variable:
+
+
+def _forward(func: T.Any -> T.Any, x: T.Any) -> (int; T.Any) =
+    """func's result (and the level it's at) with the derivative by x."""
+    (level, func(Forward(x, 1, level))) where:
+        level = new_level()
+
+
+def diff[N](func: N -> T.Any, x: N) -> N =
+    """
+    diff :: Num a => (forall s. AD s (Forward a) -> AD s (Forward a)) -> a -> a
+    -- the derivative of func at x
+    """
+    diff_(func, x)[1]
+
+
+def diff_[N](func: N -> T.Any, x: N) -> (N; N) =
+    """
+    diff' :: Num a => (forall s. AD s (Forward a) -> AD s (Forward a)) -> a -> (a, a)
+    -- func(x), and the derivative
+    """
+    split(*_forward(func, x))
+
+
+def diffF(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    diffF :: (Functor f, Num a) => (forall s. AD s (Forward a) -> f (AD s (Forward a))) -> a -> f a
+    -- the derivative of each number that func gives
+    """
+    \fmap(.[1], diffF_(func, x))
+
+
+def diffF_(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    diffF' :: (Functor f, Num a) => (forall s. AD s (Forward a) -> f (AD s (Forward a))) -> a -> f (a, a)
+    """
+    \fmap(split$(level), ys) where:
+        level, ys = _forward(func, x)
+
+
+# Every derivative of one variable:
+
+
+def diffs(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    diffs :: Num a => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> [a]
+    -- func(x), its first derivative, its second, and so on; for a polynomial,
+    --  this ends
+    """
+    dus((def ((x,)) => func(x)), ([x, 1],))
+
+
+def diffs0(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    diffs0 :: Num a => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> [a]
+    -- diffs, followed by zeros
+    """
+    _padded(diffs(func, x))
+
+
+def diffsF(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    diffsF :: (Functor f, Num a) => (forall s. AD s (Tower a) -> f (AD s (Tower a))) -> a -> f [a]
+    """
+    dusF((def ((x,)) => func(x)), ([x, 1],))
+
+
+def diffs0F(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    """
+    diffs0F :: (Functor f, Num a) => (forall s. AD s (Tower a) -> f (AD s (Tower a))) -> a -> f [a]
+    """
+    \fmap(_padded, diffsF(func, x))
+
+
+def _padded(xs: T.Any$[]) -> T.Any$[] =
+    xs :: cycle([0])
+
+
+def taylor(func: T.Any -> T.Any, x: T.Any, dx: T.Any) -> T.Any$[] =
+    """
+    taylor :: Fractional a => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> a -> [a]
+    -- the terms of the Taylor series around x for func(x + dx)
+    """
+    map((*), diffs(func, x), scan((term, n) => term * dx / n, count(1), 1))
+
+
+def taylor0(func: T.Any -> T.Any, x: T.Any, dx: T.Any) -> T.Any$[] =
+    """
+    taylor0 :: Fractional a => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> a -> [a]
+    -- taylor, followed by zeros
+    """
+    _padded(taylor(func, x, dx))
+
+
+def maclaurin(func: T.Any -> T.Any, dx: T.Any) -> T.Any$[] =
+    """
+    maclaurin :: Fractional a => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> [a]
+    -- the Taylor series around 0
+    """
+    taylor(func, 0 * dx, dx)
+
+
+def maclaurin0(func: T.Any -> T.Any, dx: T.Any) -> T.Any$[] =
+    """
+    maclaurin0 :: Fractional a => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> [a]
+    """
+    _padded(maclaurin(func, dx))
+
+
+# A direction:
+
+
+def du(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    du :: (Functor f, Num a) => (forall s. f (AD s (Forward a)) -> AD s (Forward a)) -> f (a, a) -> a
+    -- the derivative in a direction, given (x, the direction's component) for
+    --  each variable: du((def ([x, y]) => x * y), [(3, 1), (2, 0)]) == 2
+    """
+    du_(func, xs)[1]
+
+
+def du_(func: T.Any -> T.Any, xs: T.Any) -> (T.Any; T.Any) =
+    """
+    du' :: (Functor f, Num a) => (forall s. f (AD s (Forward a)) -> AD s (Forward a)) -> f (a, a) -> (a, a)
+    """
+    split(*_along(func, xs))
+
+
+def duF(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    duF :: (Functor f, Functor g, Num a) => (forall s. f (AD s (Forward a)) -> g (AD s (Forward a))) -> f (a, a) -> g a
+    """
+    \fmap(.[1], duF_(func, xs))
+
+
+def duF_(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    duF' :: (Functor f, Functor g, Num a) => (forall s. f (AD s (Forward a)) -> g (AD s (Forward a))) -> f (a, a) -> g (a, a)
+    """
+    \fmap(split$(level), ys) where:
+        level, ys = _along(func, xs)
+
+
+def _along(func: T.Any -> T.Any, xs: T.Any) -> (int; T.Any) =
+    (level, func(\fmap((def ((x, dx)) => Forward(x, dx, level)), xs))) where:
+        level = new_level()
+
+
+def dus(func: T.Any -> T.Any, xs: T.Any) -> T.Any$[] =
+    """
+    dus :: (Functor f, Num a) => (forall s. f (AD s (Tower a)) -> AD s (Tower a)) -> f [a] -> [a]
+    -- all of the derivatives of func as its variables change with time, given
+    --  each variable's own: [value, velocity, acceleration, ...]
+    """
+    derivatives(*_through(func, xs))
+
+
+def dus0(func: T.Any -> T.Any, xs: T.Any) -> T.Any$[] =
+    """
+    dus0 :: (Functor f, Num a) => (forall s. f (AD s (Tower a)) -> AD s (Tower a)) -> f [a] -> [a]
+    """
+    _padded(dus(func, xs))
+
+
+def dusF(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    dusF :: (Functor f, Functor g, Num a) => (forall s. f (AD s (Tower a)) -> g (AD s (Tower a))) -> f [a] -> g [a]
+    """
+    \fmap(derivatives$(level), ys) where:
+        level, ys = _through(func, xs)
+
+
+def dus0F(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    dus0F :: (Functor f, Functor g, Num a) => (forall s. f (AD s (Tower a)) -> g (AD s (Tower a))) -> f [a] -> g [a]
+    """
+    \fmap(_padded, dusF(func, xs))
+
+
+def _through(func: T.Any -> T.Any, xs: T.Any) -> (int; T.Any) =
+    (level, func(_filled(xs, numbers))) where:
+        level, numbers = towers([list(x) for x in toList(xs)])
+
+
+# Several variables:
+
+
+def _filled(like: T.Any, items: T.List[T.Any]) -> T.Any =
+    """A structure like another one, with other items, in order."""
+    mapAccumL(((i, _) => (i + 1, items[i])), 0, like)[1]
+
+
+def _nth(func: T.Any -> T.Any, i: int) -> T.Any -> T.Any =
+    """The function that gives one of the numbers that func does."""
+    xs => list(toList(func(xs)))[i]
+
+
+def _backward(func: T.Any -> T.Any, xs: T.Any) -> (T.Any -> (T.Any; T.List[T.Any]); T.Any) =
+    """func's result, and what finds a number of it and its derivatives by xs."""
+    (sensitivities$(level, plain), func(_filled(xs, numbers))) where:
+        plain = list(toList(xs))
+        level, numbers = variables(plain)
+
+
+def grad(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    grad :: (Traversable f, Num a) => (forall s. f (AD s (Sparse a)) -> AD s (Sparse a)) -> f a -> f a
+    -- the derivative by each variable: grad((def ([x, y, z]) => x * y + z), [1, 2, 3]) == [2, 1, 1]
+    """
+    grad_(func, xs)[1]
+
+
+def grad_(func: T.Any -> T.Any, xs: T.Any) -> (T.Any; T.Any) =
+    """
+    grad' :: (Traversable f, Num a) => (forall s. f (AD s (Sparse a)) -> AD s (Sparse a)) -> f a -> (a, f a)
+    -- func(xs), and the gradient
+    """
+    (y, _filled(xs, dys)) where:
+        derive, result = _backward(func, xs)
+        y, dys = derive(result)
+
+
+def gradWith(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    gradWith :: (Traversable f, Num a) => (a -> a -> b) -> (forall s. f (AD s (Sparse a)) -> AD s (Sparse a)) -> f a -> f b
+    -- each variable combined with the derivative by it:
+    --  gradWith(((x, dx) => x - 0.1 * dx), loss, xs) is a step downhill
+    """
+    gradWith_(combine, func, xs)[1]
+
+
+def gradWith_(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> (T.Any; T.Any) =
+    """
+    gradWith' :: (Traversable f, Num a) => (a -> a -> b) -> (forall s. f (AD s (Sparse a)) -> AD s (Sparse a)) -> f a -> (a, f b)
+    """
+    (y, _filled(xs, list(map(combine, toList(xs), dys)))) where:
+        derive, result = _backward(func, xs)
+        y, dys = derive(result)
+
+
+def grads(func: T.Any -> T.Any, xs: T.Any) -> Cofree[T.Any] =
+    """
+    grads :: (Traversable f, Num a) => (forall s. f (AD s (Sparse a)) -> AD s (Sparse a)) -> f a -> Cofree f a
+    -- func(xs), and below it, at each variable, the same for the derivative by
+    --  it, and so on for all of the orders, as they're looked at
+    """
+    Cofree.lazy(func(xs), () => _filled(xs, [
+        grads(_nth(grad$(func), i), xs) for i, _ in enumerate(toList(xs))
+    ]))
+
+
+def jacobian(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    jacobian :: (Traversable f, Functor g, Num a) => (forall s. f (AD s (Sparse a)) -> g (AD s (Sparse a))) -> f a -> g (f a)
+    -- the gradient of each number that func gives
+    """
+    \fmap(.[1], jacobian_(func, xs))
+
+
+def jacobian_(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    jacobian' :: (Traversable f, Functor g, Num a) => (forall s. f (AD s (Sparse a)) -> g (AD s (Sparse a))) -> f a -> g (a, f a)
+    """
+    jacobianWith_(((_, dx) => dx), func, xs)
+
+
+def jacobianWith(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    jacobianWith :: (Traversable f, Functor g, Num a) => (a -> a -> b) -> (forall s. f (AD s (Sparse a)) -> g (AD s (Sparse a))) -> f a -> g (f b)
+    """
+    \fmap(.[1], jacobianWith_(combine, func, xs))
+
+
+def jacobianWith_(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    jacobianWith' :: (Traversable f, Functor g, Num a) => (a -> a -> b) -> (forall s. f (AD s (Sparse a)) -> g (AD s (Sparse a))) -> f a -> g (a, f b)
+    """
+    \fmap(row, results) where:
+        derive, results = _backward(func, xs)
+
+        def row(result: T.Any) -> (T.Any; T.Any) =
+            (y, _filled(xs, list(map(combine, toList(xs), dys)))) where:
+                y, dys = derive(result)
+
+
+def jacobians(func: T.Any -> T.Any, xs: T.Any) -> T.Any:
+    """
+    jacobians :: (Traversable f, Functor g, Num a) => (forall s. f (AD s (Sparse a)) -> g (AD s (Sparse a))) -> f a -> g (Cofree f a)
+    -- grads, for each number that func gives
+    """
+    results = func(xs)
+    return _filled(results, [
+        grads(_nth(func, i), xs) for i, _ in enumerate(toList(results))
+    ])
+
+
+def jacobianT(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    jacobianT :: (Traversable f, Functor g, Num a) => (forall s. f (AD s (Forward a)) -> g (AD s (Forward a))) -> f a -> f (g a)
+    -- the transpose of the jacobian: the derivatives of all of the numbers
+    --  that func gives, by each variable
+    """
+    jacobianWithT(((_, dx) => dx), func, xs)
+
+
+def jacobianWithT(combine: (T.Any, T.Any) -> T.Any, func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    jacobianWithT :: (Traversable f, Functor g, Num a) => (a -> a -> b) -> (forall s. f (AD s (Forward a)) -> g (AD s (Forward a))) -> f a -> f (g b)
+    """
+    _filled(xs, [
+        \fmap(combine$(x), duF(func, _filled(xs, [(y, 1 if i == j else 0) for j, y in enumerate(plain)])))
+        for i, x in enumerate(plain)
+    ]) where:
+        plain = list(toList(xs))
+
+
+# Second derivatives:
+
+
+def hessian(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    hessian :: (Traversable f, Num a) => (forall s. f (AD s (Sparse a)) -> AD s (Sparse a)) -> f a -> f (f a)
+    -- the derivative by each variable of the derivative by each variable
+    """
+    jacobian(grad$(func), xs)
+
+
+def hessian_(func: T.Any -> T.Any, xs: T.Any) -> (T.Any; T.Any) =
+    """
+    hessian' :: (Traversable f, Num a) => (forall s. f (AD s (Sparse a)) -> AD s (Sparse a)) -> f a -> (a, f (a, f a))
+    -- func(xs), and at each variable, the derivative by it, with its gradient
+    """
+    (func(xs), jacobian_(grad$(func), xs))
+
+
+def hessianF(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    hessianF :: (Traversable f, Functor g, Num a) => (forall s. f (AD s (Sparse a)) -> g (AD s (Sparse a))) -> f a -> g (f (f a))
+    """
+    \fmap((def ((_, below)) => \fmap(.[1], below)), hessianF_(func, xs))
+
+
+def hessianF_(func: T.Any -> T.Any, xs: T.Any) -> T.Any:
+    """
+    hessianF' :: (Traversable f, Functor g, Num a) => (forall s. f (AD s (Sparse a)) -> g (AD s (Sparse a))) -> f a -> g (a, f (a, f a))
+    """
+    results = func(xs)
+    return _filled(results, [
+        hessian_(_nth(func, i), xs) for i, _ in enumerate(toList(results))
+    ])
+
+
+def hessianProduct(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    hessianProduct :: (Traversable f, Num a) => (forall s. f (AD s (On (Reverse s (Forward a)))) -> AD s (On (Reverse s (Forward a)))) -> f (a, a) -> f a
+    -- the hessian times a vector, without working out the hessian, given (x,
+    --  the vector's component) for each variable
+    """
+    \fmap(.[1], hessianProduct_(func, xs))
+
+
+def hessianProduct_(func: T.Any -> T.Any, xs: T.Any) -> T.Any =
+    """
+    hessianProduct' :: (Traversable f, Num a) => (forall s. f (AD s (On (Reverse s (Forward a)))) -> AD s (On (Reverse s (Forward a)))) -> f (a, a) -> f (a, a)
+    -- the gradient, and the hessian times the vector
+    """
+    duF_(grad$(func), xs)
+
+
+# For functions of several arguments:
+
+
+def vgrad(func: (...) -> T.Any) -> (...) -> T.Tuple[T.Any, ...] =
+    """
+    vgrad :: Grad i o o' a => i -> o
+    -- grad, for a function that takes its variables as arguments:
+    --  vgrad((x, y) => x * y)(3, 2) == (2, 3)
+    """
+    (*xs) => grad((ys => func(*ys)), xs)
+
+
+def vgrad_(func: (...) -> T.Any) -> (...) -> (T.Any; T.Any) =
+    """
+    vgrad' :: Grad i o o' a => i -> o'
+    """
+    (*xs) => grad_((ys => func(*ys)), xs)
+
+
+def vgrads(func: (...) -> T.Any) -> (...) -> Cofree[T.Any] =
+    """
+    vgrads :: Grads i o a => i -> o
+    """
+    (*xs) => grads((ys => func(*ys)), xs)
+
+
+# Jets:
+
+
+class Jet[A](LazyTail[A]):
+    """
+    data Jet f a = a :- Jet f (f a)
+    -- a value, all of its first derivatives, all of its second ones, and so on:
+    --  jet(grads(f, xs)).tail.tail.head is the hessian
+    """
+
+
+def headJet(j: Jet[T.Any]) -> T.Any =
+    """
+    headJet :: Jet f a -> a
+    """
+    j.head
+
+
+def tailJet(j: Jet[T.Any]) -> Jet[T.Any] =
+    """
+    tailJet :: Jet f a -> Jet f (f a)
+    """
+    j.tail
+
+
+def jet(w: Cofree[T.Any]) -> Jet[T.Any] =
+    """
+    jet :: Functor f => Cofree f a -> Jet f a
+    -- by order, rather than by variable
+    """
+    _jet_below(ident, w)
+
+
+def _jet_below(over_layers: (T.Any -> T.Any) -> T.Any -> T.Any, w: T.Any) -> Jet[T.Any] =
+    """The jet of the cofrees below a number of layers, which over_layers maps a function over."""
+    Jet.lazy(over_layers(.head)(w), () => _jet_below((func => over_layers(\fmap$(func))), over_layers(.tail)(w)))
+
+
+def unjet(j: Jet[T.Any]) -> Cofree[T.Any] =
+    """
+    unjet :: Representable f => Jet f a -> Cofree f a
+    -- jet's inverse
+    """
+    _unjet(j, [])
+
+
+def _unjet(j: Jet[T.Any], path: T.List[int]) -> Cofree[T.Any]:
+    def tail() -> T.Any:
+        below = _followed(j.tail, path)
+        return _filled(below, [_unjet(j, path + [i]) for i, _ in enumerate(toList(below))])
+
+    return Cofree.lazy(_followed(j, path), tail)
+
+
+def _followed(j: Jet[T.Any], path: T.List[int]) -> T.Any =
+    """What's at a path (the places of variables), in the order of derivatives that has paths of its length."""
+    reduce(((xs, i) => (toList(xs) |> list)[i]), path, level.head) where:
+        level = reduce(((tail, _) => tail.tail), path, j)
+
+
+__all__ = [
+    "auto",
+    "diff",
+    "diff_",
+    "diffF",
+    "diffF_",
+    "diffs",
+    "diffs0",
+    "diffsF",
+    "diffs0F",
+    "taylor",
+    "taylor0",
+    "maclaurin",
+    "maclaurin0",
+    "du",
+    "du_",
+    "duF",
+    "duF_",
+    "dus",
+    "dus0",
+    "dusF",
+    "dus0F",
+    "grad",
+    "grad_",
+    "gradWith",
+    "gradWith_",
+    "grads",
+    "jacobian",
+    "jacobian_",
+    "jacobianWith",
+    "jacobianWith_",
+    "jacobians",
+    "jacobianT",
+    "jacobianWithT",
+    "hessian",
+    "hessian_",
+    "hessianF",
+    "hessianF_",
+    "hessianProduct",
+    "hessianProduct_",
+    "vgrad",
+    "vgrad_",
+    "vgrads",
+    "Jet",
+    "headJet",
+    "tailJet",
+    "jet",
+    "unjet",
+    "AD",
+]

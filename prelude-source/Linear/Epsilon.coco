@@ -1,0 +1,24 @@
+"""
+Linear.Epsilon: which numbers are so small that they may as well be 0.
+"""
+
+import typing as T
+
+from prelude.base.foldable import toList
+from prelude.base.instances import defines, method
+from prelude.Linear.Internal import Vector
+
+
+case def nearZero:
+    """
+    nearZero :: Epsilon a => a -> Bool
+    -- up to 1e-12 for a float (for a type of your own, define a __nearZero__
+    --  method). A vector is if its length squared is.
+    """
+    type(x: T.Any) -> bool
+    case(x if x `defines` "__nearZero__") = method(x, "__nearZero__")()
+    case(x `isinstance` Vector) = nearZero(sum(y * y for y in toList(x)))
+    case(x) = abs(x) <= 1e-12
+
+
+__all__ = ["nearZero"]

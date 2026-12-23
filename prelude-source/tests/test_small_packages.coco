@@ -1,0 +1,149 @@
+"""
+Data.StateVar, Data.Fix, and Math.NumberTheory.Logarithms.
+"""
+
+import typing as T
+
+from prelude import Just, Maybe, nothing, toList, unIO
+from prelude.Control.Monad.STM import newTVar, atomically, readTVar
+from prelude.Data.Fix import (
+    Fix,
+    Mu,
+    Nu,
+    foldFix,
+    foldFixM,
+    foldMu,
+    foldNu,
+    hoistFix,
+    hoistFix_,
+    hoistMu,
+    hoistNu,
+    refoldM,
+    unFix,
+    unfoldFix,
+    unfoldFixM,
+    unfoldMu,
+    unfoldNu,
+    unwrapFix,
+    unwrapMu,
+    unwrapNu,
+    wrapFix,
+    wrapMu,
+    wrapNu,
+)
+from prelude.Data.Functor.Contravariant import contramap
+from prelude.Data.IORef import newIORef, readIORef
+from prelude.Data.StateVar import (
+    StateVar,
+    get,
+    makeGettableStateVar,
+    makeSettableStateVar,
+    makeStateVar,
+    mapStateVar,
+)
+from prelude.Data.StateVar import operator $=, operator $=!, operator $~, operator $~!
+from prelude.Math.NumberTheory.Logarithms import integerLog10, integerLog2, integerLogBase
+from prelude.tests.helpers import raised
+from prelude.util import deriving
+
+
+def test_variables() -> None:
+    ref = unIO(newIORef(1))
+    var = unIO(atomically(newTVar(1)))
+    unIO(ref $= 5)
+    unIO(ref $~ (.+1))
+    unIO(var $=! 10)
+    unIO(var $~! (.*2))
+    assert (unIO(get(ref)), unIO(get(var)), unIO(get(readIORef(ref))), unIO(get(readTVar(var)))) == (6, 20, 6, 20)
+
+
+def test_variables_of_your_own() -> None:
+    ref = unIO(newIORef(3))
+    double: StateVar[int] = makeStateVar(readIORef(ref).__fmap__(.*2), x => ref $= x // 2)
+    unIO(double $= 10)
+    assert (unIO(get(ref)), unIO(get(double))) == (5, 10)
+    unIO(double $~ (.+2))
+    assert unIO(get(ref)) == 6
+    text = mapStateVar(int, str, double)
+    unIO(text $= "20")
+    assert (unIO(get(text)), unIO(get(ref))) == ("20", 10)
+    unIO(contramap(len, makeSettableStateVar(n => ref $= n)) $= "four")
+    assert unIO(get(makeGettableStateVar(readIORef(ref)))) == 4
+    assert raised(-> get(T.cast(T.Any, 3))) `isinstance` TypeError and raised(-> 3 $= 4) `isinstance` TypeError
+
+
+data Lit[A](n: int)
+
+
+data Add[A](x: A, y: A)
+
+
+data Mul[A](x: A, y: A)
+
+
+deriving("Functor", "Foldable", "Traversable")(Lit, Add, Mul)
+
+
+case def value:
+    type(layer: T.Any) -> int
+    case(Lit(n)) = n
+    case(Add(x, y)) = x + y
+    case(Mul(x, y)) = x * y
+
+
+case def multiplying:
+    type(layer: T.Any) -> T.Any
+    case(Add(x, y)) = Mul(x, y)
+    case(layer) = layer
+
+
+def halves(n: int) -> T.Any = Lit(n) if n < 2 else Add(n // 2, n - n // 2)
+
+
+def three() -> Fix = Fix(Add(Fix(Lit(1)), Fix(Lit(2))))
+
+
+def test_fix() -> None:
+    assert foldFix(value, three()) == 3 and unwrapFix(three()) == unFix(three()) and wrapFix(Lit(1)) == Fix(Lit(1))
+    assert foldFix(value, unfoldFix(halves, 1000)) == 1000
+    assert foldFix(value, hoistFix(multiplying, three())) == 2 == foldFix(value, hoistFix_(multiplying, three()))
+    deep = unfoldFix(n => Lit(0) if n == 0 else Add(n - 1, n - 1) if n < 3 else Mul(n - 1, 1), 5000)
+    assert foldFix(layer => 1 + max([0, *toList(layer)]), deep) == 5001
+
+
+def test_fix_with_effects() -> None:
+    def positive(layer: T.Any) -> Maybe[int] = Just(value(layer)) if value(layer) > 0 else nothing
+    assert foldFixM(positive, three()) == Just(3) and foldFixM(positive, Fix(Add(Fix(Lit(0)), Fix(Lit(2))))) == nothing
+    assert (
+        unfoldFixM(n => Just(halves(n)), 3) == Just(unfoldFix(halves, 3))
+        and refoldM(positive, n => Just(halves(n)), 7) == Just(7)
+    )
+
+
+def test_mu_and_nu() -> None:
+    mu, nu = unfoldMu(halves, 5), unfoldNu(halves, 5)
+    assert foldMu(value, mu) == 5 == foldNu(value, nu)
+    assert foldMu(value, hoistMu(multiplying, mu)) == 1 == foldNu(value, hoistNu(multiplying, nu))
+    assert (
+        wrapMu(unwrapMu(mu)) == mu
+        and wrapNu(unwrapNu(nu)) == nu
+        and mu != unfoldMu(halves, 6)
+        and hash(mu) == hash(unfoldMu(halves, 5))
+    )
+    assert foldMu(value, wrapMu(Add(mu, mu))) == 10 == foldNu(value, wrapNu(Add(nu, nu)))
+    assert (
+        repr(unfoldMu(halves, 1)) == f"unfoldMu(unFix, {Fix(Lit(1))!r})" and mu `isinstance` Mu and nu `isinstance` Nu
+    )
+    # a Nu can go on forever:
+    forever = unfoldNu(n => Add(n + 1, n), 0)
+    assert unwrapNu(unwrapNu(forever).x).x.seed == 2
+
+
+def test_logarithms() -> None:
+    bases = [2, 3, 7, 10, 1000]
+    assert all(
+        integerLogBase(b, b**k + d) == (k - 1 if d < 0 else k)
+        for b in bases for k in (1, 2, 5, 64, 301) for d in (-1, 0, 1)
+    )
+    assert [integerLog2(n) for n in (1, 2, 1023, 1024)] == [0, 1, 9, 10] and integerLog10(10**5000) == 5000
+    assert None not in [raised(-> integerLogBase(2, 0)), raised(-> integerLogBase(1, 5)), raised(-> integerLog2(0))]

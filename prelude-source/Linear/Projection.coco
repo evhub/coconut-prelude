@@ -1,0 +1,138 @@
+"""
+Linear.Projection: the matrices that computer graphics projects a scene with, for
+the coordinates that OpenGL uses.
+"""
+
+import typing as T
+
+from prelude.base.num import tan
+from prelude.Linear.Matrix import M44
+from prelude.Linear.Metric import dot, normalize
+from prelude.Linear.V3 import V3, cross
+from prelude.Linear.V4 import V4, _extended
+
+
+def lookAt(eye: V3[T.Any], center: V3[T.Any], up: V3[T.Any]) -> M44[T.Any] =
+    """
+    lookAt :: (Epsilon a, Floating a) => V3 a -> V3 a -> V3 a -> M44 a
+    -- looks from eye towards center, with up at the top
+    """
+    V4(_extended(x, -dot(x, eye)), _extended(y, -dot(y, eye)), _extended(-z, dot(z, eye)), V4(0, 0, 0, 1)) where:
+        z = normalize(center - eye)
+        x = normalize(cross(z, up))
+        y = cross(x, z)
+
+
+def perspective(fovy: T.Any, aspect: T.Any, near: T.Any, far: T.Any) -> M44[T.Any] =
+    """
+    perspective :: Floating a => a -> a -> a -> a -> M44 a
+    -- given the angle of what can be seen from bottom to top (in radians), its
+    --  width over its height, and how far away what can be seen starts and ends
+    """
+    V4(
+        V4(1 / (aspect * half), 0, 0, 0),
+        V4(0, 1 / half, 0, 0),
+        V4(0, 0, -(far + near) / (far - near), 1 / (0.5 / far - 0.5 / near)),
+        V4(0, 0, -1, 0),
+    ) where:
+        half = tan(fovy / 2)
+
+
+def inversePerspective(fovy: T.Any, aspect: T.Any, near: T.Any, far: T.Any) -> M44[T.Any] =
+    """
+    inversePerspective :: Floating a => a -> a -> a -> a -> M44 a
+    """
+    V4(
+        V4(aspect * half, 0, 0, 0),
+        V4(0, half, 0, 0),
+        V4(0, 0, 0, -1),
+        V4(0, 0, 0.5 / far - 0.5 / near, 0.5 / near + 0.5 / far),
+    ) where:
+        half = tan(fovy / 2)
+
+
+def infinitePerspective(fovy: T.Any, aspect: T.Any, near: T.Any) -> M44[T.Any] =
+    """
+    infinitePerspective :: Floating a => a -> a -> a -> M44 a
+    -- perspective, where there's no end to how far can be seen
+    """
+    V4(V4(1 / (aspect * half), 0, 0, 0), V4(0, 1 / half, 0, 0), V4(0, 0, -1, -2 * near), V4(0, 0, -1, 0)) where:
+        half = tan(fovy / 2)
+
+
+def inverseInfinitePerspective(fovy: T.Any, aspect: T.Any, near: T.Any) -> M44[T.Any] =
+    """
+    inverseInfinitePerspective :: Floating a => a -> a -> a -> M44 a
+    """
+    V4(
+        V4(aspect * half, 0, 0, 0),
+        V4(0, half, 0, 0),
+        V4(0, 0, 0, -1),
+        V4(0, 0, -0.5 / near, 0.5 / near),
+    ) where:
+        half = tan(fovy / 2)
+
+
+def frustum(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any] =
+    """
+    frustum :: Floating a => a -> a -> a -> a -> a -> a -> M44 a
+    -- perspective, given the left, right, bottom, and top of what's seen at the
+    --  near end, and how far away the near and far ends are
+    """
+    V4(
+        V4(2 * n / (r - l), 0, (r + l) / (r - l), 0),
+        V4(0, 2 * n / (t - b), (t + b) / (t - b), 0),
+        V4(0, 0, -(f + n) / (f - n), -2 * f * n / (f - n)),
+        V4(0, 0, -1, 0),
+    )
+
+
+def inverseFrustum(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any] =
+    """
+    inverseFrustum :: Floating a => a -> a -> a -> a -> a -> a -> M44 a
+    """
+    V4(
+        V4((r - l) / (2 * n), 0, 0, (r + l) / (2 * n)),
+        V4(0, (t - b) / (2 * n), 0, (t + b) / (2 * n)),
+        V4(0, 0, 0, -1),
+        V4(0, 0, (n - f) / (2 * n * f), (f + n) / (2 * n * f)),
+    )
+
+
+def ortho(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any] =
+    """
+    ortho :: Fractional a => a -> a -> a -> a -> a -> a -> M44 a
+    -- a projection where what's further away isn't smaller, given the left,
+    --  right, bottom, top, near, and far ends of what can be seen
+    """
+    V4(
+        V4(2 / (r - l), 0, 0, (r + l) / (l - r)),
+        V4(0, 2 / (t - b), 0, (t + b) / (b - t)),
+        V4(0, 0, 2 / (n - f), (f + n) / (n - f)),
+        V4(0, 0, 0, 1),
+    )
+
+
+def inverseOrtho(l: T.Any, r: T.Any, b: T.Any, t: T.Any, n: T.Any, f: T.Any) -> M44[T.Any] =
+    """
+    inverseOrtho :: Fractional a => a -> a -> a -> a -> a -> a -> M44 a
+    """
+    V4(
+        V4((r - l) / 2, 0, 0, (l + r) / 2),
+        V4(0, (t - b) / 2, 0, (b + t) / 2),
+        V4(0, 0, (n - f) / 2, -(n + f) / 2),
+        V4(0, 0, 0, 1),
+    )
+
+
+__all__ = [
+    "lookAt",
+    "perspective",
+    "inversePerspective",
+    "infinitePerspective",
+    "inverseInfinitePerspective",
+    "frustum",
+    "inverseFrustum",
+    "ortho",
+    "inverseOrtho",
+]

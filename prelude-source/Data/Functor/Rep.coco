@@ -24,6 +24,8 @@ value of the functor, or its type if that's enough to know it.
 """
 
 import typing as T
+from inspect import getattr_static as _getattr_static
+from types import FunctionType as _FunctionType
 
 from prelude.base.classes import Monadic, asTypeOf, \fmap, mappend, mempty
 from prelude.base.foldable import foldMap, sequenceA, toList
@@ -95,7 +97,7 @@ case def tabulate:
 
 def _is_unbound(like: T.Any) -> bool =
     """Whether like is a type whose __tabulate__ needs one of its values."""
-    like `isinstance` type and not vars(like).get("__tabulate__") `isinstance` staticmethod
+    like `isinstance` type and _getattr_static(like, "__tabulate__", None) `isinstance` _FunctionType
 
 
 case def _tabulate_type:

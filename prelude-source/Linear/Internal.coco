@@ -1,0 +1,200 @@
+"""
+What prelude.Linear's vectors have in common.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, \fmap, mappend
+from prelude.base.foldable import sequenceA
+from prelude.base.num import (
+    FloatingNumber,
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    expm1,
+    log,
+    log1p,
+    signum,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import lens
+
+
+data E(el: T.Any):
+    """
+    newtype E t = E {el :: forall x. Lens' (t x) x}
+    -- one of the places in a vector, as a lens
+    """
+
+
+class Vector[A](Monadic[A], FloatingNumber):
+    """
+    The base class of the vectors whose elements are the fields of a data type.
+
+    Each is a Functor, an Applicative, a Monad (whose bind is the diagonal: the
+    first element of func(the first element), and so on), Foldable,
+    Traversable, and Representable (by the names of its fields, or the Es).
+
+    A vector is also a number, as it is in Haskell: anything that can be done to
+    numbers is done to each element, and a number by itself is a vector of
+    that number. So V2(1, 2) + V2(3, 4) is V2(4, 6), 2 * V2(1, 2) is V2(2, 4), and
+    V2(1, 2) * V2(3, 4) is V2(3, 8), which isn't either of the products of
+    vectors (see dot and cross).
+    """
+    __slots__ = ()
+
+    # What a type that's laid out in another way defines:
+
+    def _elements(self) -> T.Tuple[T.Any, ...] = tuple(tuple.__iter__(self))  # type: ignore[arg-type]
+
+    def _with(self, elements: T.Any$[]) -> T.Any = type(self)(*elements)
+
+    @classmethod
+    def _positions(cls) -> T.Tuple[str, ...] = cls._fields  # type: ignore[attr-defined]
+
+    @classmethod
+    def _of(cls, elements: T.Any$[]) -> T.Any = cls(*elements)
+
+    # The rest is in terms of those:
+
+    def _zip(self, func: (T.Any, T.Any) -> T.Any, other: T.Any) -> T.Any =
+        self._with(map(func, self._elements(), self._same(other)._elements()))
+
+    def _same(self, other: T.Any) -> T.Any:
+        """A vector like this one, from one that has to be."""
+        if type(other) is not type(self) or len(other._elements()) != len(self._elements()):
+            raise TypeError(f"{other!r} isn't the same kind of vector as {self!r}")
+        return other
+
+    def _coerce(self, x: T.Any) -> T.Any =
+        """A number as a vector like this one."""
+        self._with([x] * len(self._elements()))
+
+    def _arithmetic(self, func: (T.Any, T.Any) -> T.Any, other: T.Any) -> T.Any =
+        """func, on this and another vector or a number."""
+        (
+            self._zip(func, other) if type(other) is type(self)
+            else NotImplemented if other `hasattr` "__iter__"
+            else self._zip(func, self._coerce(other))
+        )
+
+    def _over(self, func: T.Any -> T.Any) -> T.Any = self._with(map(func, self._elements()))
+
+    @classmethod
+    def __pure__(cls, x: T.Any) -> T.Any = cls._of([x] * len(cls._positions()))
+
+    def __fmap__(self, func: T.Any) -> T.Any = self._over(func)
+
+    def __ap__(self, other: T.Any) -> T.Any = self._zip(((f, x) => f(x)), other)
+
+    def __bind__(self, func: T.Any) -> T.Any =
+        self._with(self._same(func(x))._elements()[i] for i, x in enumerate(self._elements()))
+
+    def __toList__(self) -> T.Any$[] = self._elements()
+
+    def __traverse__(self, func: T.Any) -> T.Any = \fmap(self._with, sequenceA([func(x) for x in self._elements()]))
+
+    def __mappend__(self, other: T.Any) -> T.Any = self._zip(mappend, other)
+
+    def __indexRep__(self, position: T.Any) -> T.Any =
+        view(position.el, self) if position `isinstance` E else self._elements()[self._positions().index(position)]
+
+    @classmethod
+    def __tabulate__(cls, func: str -> T.Any) -> T.Any = cls._of(map(func, cls._positions()))
+
+    def _component(self, name: str) -> T.Any =
+        """The element that _x, _y, _z, or _w is about."""
+        self._elements()[self._positions().index(name)]
+
+    def _with_component(self, name: str, x: T.Any) -> T.Any =
+        self._with(x if other == name else y for other, y in zip(self._positions(), self._elements()))
+
+    def __add__(self, other: T.Any) -> T.Self = self._arithmetic((+), other)  # type: ignore[override]
+
+    def __radd__(self, other: T.Any) -> T.Self = self._arithmetic((+), other)
+
+    def __sub__(self, other: T.Any) -> T.Self = self._arithmetic((-), other)
+
+    def __rsub__(self, other: T.Any) -> T.Self = self._arithmetic(((x, y) => y - x), other)
+
+    def __mul__(self, other: T.Any) -> T.Self = self._arithmetic((*), other)  # type: ignore[override]
+
+    def __rmul__(self, other: T.Any) -> T.Self = self._arithmetic(((x, y) => y * x), other)  # type: ignore[override]
+
+    def __truediv__(self, other: T.Any) -> T.Self = self._arithmetic((/), other)
+
+    def __rtruediv__(self, other: T.Any) -> T.Self = self._arithmetic(((x, y) => y / x), other)
+
+    def __pow__(self, other: T.Any) -> T.Self = self._arithmetic((**), other)
+
+    def __rpow__(self, other: T.Any) -> T.Self = self._arithmetic(((x, y) => y**x), other)
+
+    def __neg__(self) -> T.Self = self._over((-))
+
+    def __pos__(self) -> T.Self = self
+
+    def __abs__(self) -> T.Self = self._over(abs)
+
+    def __signum__(self) -> T.Self = self._over(signum)
+
+    def __exp__(self) -> T.Self = self._over(exp)
+
+    def __expm1__(self) -> T.Self = self._over(expm1)
+
+    def __log__(self) -> T.Self = self._over(log)
+
+    def __log1p__(self) -> T.Self = self._over(log1p)
+
+    def __sqrt__(self) -> T.Self = self._over(sqrt)
+
+    def __sin__(self) -> T.Self = self._over(sin)
+
+    def __cos__(self) -> T.Self = self._over(cos)
+
+    def __tan__(self) -> T.Self = self._over(tan)
+
+    def __asin__(self) -> T.Self = self._over(asin)
+
+    def __acos__(self) -> T.Self = self._over(acos)
+
+    def __atan__(self) -> T.Self = self._over(atan)
+
+    def __sinh__(self) -> T.Self = self._over(sinh)
+
+    def __cosh__(self) -> T.Self = self._over(cosh)
+
+    def __tanh__(self) -> T.Self = self._over(tanh)
+
+    def __asinh__(self) -> T.Self = self._over(asinh)
+
+    def __acosh__(self) -> T.Self = self._over(acosh)
+
+    def __atanh__(self) -> T.Self = self._over(atanh)
+
+
+def component(name: str) -> T.Any =
+    """The lens of an element, of any vector that has one by that name."""
+    lens(v => v._component(name), (v, x) => v._with_component(name, x))
+
+
+def components(like: T.Any, names: str) -> T.Any =
+    """The lens of several elements, as a vector of the type like, such as _xz."""
+    lens(get, put) where:
+        def get(v: T.Any) -> T.Any = like._of(v._component(name) for name in names)
+
+        def put(v: T.Any, xs: T.Any) -> T.Any =
+            reduce((def (acc, (name, x)) => acc._with_component(name, x)), zip(names, xs._elements()), v)
+
+
+__all__ = ["E", "Vector", "component", "components"]

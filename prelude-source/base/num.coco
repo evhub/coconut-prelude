@@ -5,33 +5,13 @@ Floating, RealFrac, and RealFloat.
 
 import typing as T
 import builtins as _builtins
+import cmath as _cmath
 import sys as _sys
 import math as _math
 from abc import abstractmethod as _abstractmethod
 from fractions import Fraction as _Fraction
 from numbers import Rational as _Rational
-from math import (
-    pi,
-    exp,
-    sqrt,
-    sin,
-    cos,
-    tan,
-    asin,
-    acos,
-    atan,
-    sinh,
-    cosh,
-    tanh,
-    asinh,
-    acosh,
-    atanh,
-    atan2,
-    log1p,
-    expm1,
-    isnan as isNaN,
-    isinf as isInfinite,
-)  # NOQA (re-exported)
+from math import pi  # NOQA (re-exported)
 
 
 # Python's round, before we shadow it
@@ -78,11 +58,34 @@ class ExactNumber(_Rational):
     def __sub__(self, other: T.Any) -> T.Any: ...
 
 
-type Num = int | float | complex | _Fraction | ExactNumber
+class FloatingNumber:
+    """
+    The base class of other types of numbers that exp, sin, and the rest of
+    Floating's functions work on, such as Numeric.AD's and Linear's vectors:
+    each function's instance is the method with its name (__exp__, __sin__).
+
+    As in Haskell, some have a default. The arithmetic is Python's (__add__, ...).
+    """
+    __slots__ = ()
+
+    def __sqrt__(self) -> T.Any = self**0.5  # type: ignore[operator]
+
+    def __tan__(self) -> T.Any = sin(self) / cos(self)  # type: ignore[operator]
+
+    def __tanh__(self) -> T.Any = sinh(self) / cosh(self)  # type: ignore[operator]
+
+    def __log1p__(self) -> T.Any = log(1 + self)  # type: ignore[operator]
+
+    def __expm1__(self) -> T.Any = exp(self) - 1  # type: ignore[operator]
+
+    def conjugate(self) -> T.Self = self
+
+
+type Num = int | float | complex | _Fraction | ExactNumber | FloatingNumber
 type Real = int | float | _Fraction | ExactNumber
 type Integral = int
-type Fractional = float | complex | _Fraction | ExactNumber
-type Floating = float | complex
+type Fractional = float | complex | _Fraction | ExactNumber | FloatingNumber
+type Floating = float | complex | FloatingNumber
 type RealFrac = float | _Fraction | ExactNumber
 type RealFloat = float
 
@@ -111,14 +114,18 @@ def \abs[N <: Num](x: N) -> N =
     abs :: Num a => a -> a
     -- (Haskell's abs of a complex number is complex too)
     """
-    complex(_abs(x)) if x `isinstance` complex else -x if x < 0 else x  # type: ignore
+    complex(_abs(x)) if x `isinstance` complex else _abs(x)  # type: ignore
 
 
-def signum[N <: Real](x: N) -> N =
+case def signum[N <: Num]:
     """
     signum :: Num a => a -> a
     """
-    (x / _abs(x) if x else x) if x `isinstance` complex else type(x)((x > 0) - (x < 0)) if not isNaN(x) else x  # type: ignore
+    type(x: N) -> N
+    case(x `isinstance` complex) = x / _abs(x) if x else x
+    case(x `isinstance` FloatingNumber) = x.__signum__()  # type: ignore[attr-defined]
+    case(x if isNaN(x)) = x
+    case(x) = type(x)((x > 0) - (x < 0))
 
 
 def fromInteger(x: int) -> int =
@@ -289,19 +296,77 @@ def fromRational(x: Rational) -> Rational =
 # Floating:
 
 
-def log(x: float) -> float =
-    """
-    log :: Floating a => a -> a
-    -- the natural logarithm
-    """
-    _math.log(x)
+class _FloatingFunction(T.Protocol):
+    @T.overload
+    def __call__(self, x: T.SupportsFloat | T.SupportsIndex, /) -> float: ...
+
+    @T.overload
+    def __call__(self, x: complex, /) -> complex: ...
+
+    @T.overload
+    def __call__[N <: FloatingNumber](self, x: N, /) -> N: ...
 
 
-def logBase(base: float, x: float) -> float =
+def _floating(name: str, for_float: (...) -> T.Any, for_complex: complex -> complex) -> _FloatingFunction:
+    """A method of Floating, which is quick for a float, since that's what's tried first."""
+
+    def func(x: T.Any) -> T.Any:
+        try:
+            return for_float(x)
+        except TypeError:
+            return _by_type(x)
+
+    case def _by_type:
+        type(x: T.Any) -> T.Any
+        case(x `isinstance` complex) = for_complex(x)
+        case(x if x `hasattr` f"__{name}__") = getattr(x, f"__{name}__")()
+        case(x):
+            raise TypeError(f"no Floating instance for {type(x)}, to find the {name} of {x!r}")
+
+    func.__name__ = func.__qualname__ = name  # NOQA (naming a new function)
+    func.__doc__ = f"{name} :: Floating a => a -> a"  # NOQA (documenting a new function)
+    return T.cast(_FloatingFunction, func)
+
+
+exp = _floating("exp", _math.exp, _cmath.exp)
+log = _floating("log", _math.log, _cmath.log)
+sqrt = _floating("sqrt", _math.sqrt, _cmath.sqrt)
+sin = _floating("sin", _math.sin, _cmath.sin)
+cos = _floating("cos", _math.cos, _cmath.cos)
+tan = _floating("tan", _math.tan, _cmath.tan)
+asin = _floating("asin", _math.asin, _cmath.asin)
+acos = _floating("acos", _math.acos, _cmath.acos)
+atan = _floating("atan", _math.atan, _cmath.atan)
+sinh = _floating("sinh", _math.sinh, _cmath.sinh)
+cosh = _floating("cosh", _math.cosh, _cmath.cosh)
+tanh = _floating("tanh", _math.tanh, _cmath.tanh)
+asinh = _floating("asinh", _math.asinh, _cmath.asinh)
+acosh = _floating("acosh", _math.acosh, _cmath.acosh)
+atanh = _floating("atanh", _math.atanh, _cmath.atanh)
+log1p = _floating("log1p", _math.log1p, z => _cmath.log(1 + z))
+expm1 = _floating("expm1", _math.expm1, z => _cmath.exp(z) - 1)
+
+
+case def logBase:
     """
     logBase :: Floating a => a -> a -> a
     """
-    _math.log(x, base)
+    type(base: float, x: float) -> float
+    type(base: T.Any, x: T.Any) -> T.Any
+    case(base `isinstance` (int, float), x `isinstance` (int, float)) = _math.log(x, base)
+    case(base, x) = log(x) / log(base)
+
+
+case def atan2:
+    """
+    atan2 :: RealFloat a => a -> a -> a
+    -- atan2(y, x) is the angle of the point (x, y)
+    """
+    type(y: T.SupportsFloat, x: T.SupportsFloat) -> float
+    type(y: T.Any, x: T.Any) -> T.Any
+    case(y `isinstance` FloatingNumber, x) = y.__atan2__(x)  # type: ignore[attr-defined]
+    case(y, x `isinstance` FloatingNumber) = x.__ratan2__(y)  # type: ignore[attr-defined]
+    case(y, x) = _math.atan2(y, x)
 
 
 # RealFrac:
@@ -350,6 +415,24 @@ def floor(x: RealFrac) -> int =
 
 
 # RealFloat:
+
+
+case def isNaN:
+    """
+    isNaN :: RealFloat a => a -> Bool
+    """
+    type(x: T.Any) -> bool
+    case(x `isinstance` FloatingNumber) = x.__isNaN__()  # type: ignore[attr-defined]
+    case(x) = _math.isnan(x)
+
+
+case def isInfinite:
+    """
+    isInfinite :: RealFloat a => a -> Bool
+    """
+    type(x: T.Any) -> bool
+    case(x `isinstance` FloatingNumber) = x.__isInfinite__()  # type: ignore[attr-defined]
+    case(x) = _math.isinf(x)
 
 
 def floatRadix(x: float) -> int =

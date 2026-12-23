@@ -1,0 +1,18 @@
+"""
+Linear.V0: vectors with no elements.
+"""
+
+from prelude.Linear.Internal import Vector
+from prelude.util import deriving
+
+
+data V0() from Vector[object]:
+    """
+    data V0 a = V0
+    """
+
+
+deriving("Ord", "Read")(V0)
+
+
+__all__ = ["V0"]

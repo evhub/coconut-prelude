@@ -1,0 +1,87 @@
+"""
+Numeric.AD.Halley (the ad package): Numeric.AD.Newton's functions of one variable, by
+Halley's method. It uses the second derivative too, so it takes fewer steps.
+"""
+
+import typing as T
+
+from prelude.Numeric.AD.Derivatives import diff, diffs0
+from prelude.Numeric.AD.Newton import _until_same
+
+
+def findZero(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    findZero :: (Fractional a, Eq a) => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> [a]
+    -- where func is 0, starting at x
+    """
+    _until_same(findZeroNoEq(func, x))
+
+
+def findZeroNoEq(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    findZeroNoEq :: Fractional a => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> [a]
+    -- findZero, which doesn't stop when the answer does
+    """
+    iterate(_halley$(func), x)
+
+
+def _halley(func: T.Any -> T.Any, x: T.Any) -> T.Any =
+    (x if y == 0 else x - 2 * y * dy / (2 * dy * dy - y * ddy)) where:
+        y, dy, ddy = diffs0(func, x)$[:3]
+
+
+def inverse(func: T.Any -> T.Any, x: T.Any, y: T.Any) -> T.Any$[] =
+    """
+    inverse :: (Fractional a, Eq a) => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> a -> [a]
+    -- where func is y, starting at x
+    """
+    findZero((z => func(z) - y), x)
+
+
+def inverseNoEq(func: T.Any -> T.Any, x: T.Any, y: T.Any) -> T.Any$[] =
+    """
+    inverseNoEq :: Fractional a => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> a -> [a]
+    """
+    findZeroNoEq((z => func(z) - y), x)
+
+
+def fixedPoint(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    fixedPoint :: (Fractional a, Eq a) => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> [a]
+    -- where func gives what it's given, starting at x
+    """
+    findZero((z => func(z) - z), x)
+
+
+def fixedPointNoEq(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    fixedPointNoEq :: Fractional a => (forall s. AD s (Tower a) -> AD s (Tower a)) -> a -> [a]
+    """
+    findZeroNoEq((z => func(z) - z), x)
+
+
+def extremum(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    extremum :: (Fractional a, Eq a) => (forall s. AD s (On (Forward (Tower a))) -> AD s (On (Forward (Tower a)))) -> a -> [a]
+    -- where func's derivative is 0, starting at x
+    """
+    findZero(diff$(func), x)
+
+
+def extremumNoEq(func: T.Any -> T.Any, x: T.Any) -> T.Any$[] =
+    """
+    extremumNoEq :: Fractional a => (forall s. AD s (On (Forward (Tower a))) -> AD s (On (Forward (Tower a)))) -> a -> [a]
+    """
+    findZeroNoEq(diff$(func), x)
+
+
+__all__ = [
+    "findZero",
+    "findZeroNoEq",
+    "inverse",
+    "inverseNoEq",
+    "fixedPoint",
+    "fixedPointNoEq",
+    "extremum",
+    "extremumNoEq",
+]

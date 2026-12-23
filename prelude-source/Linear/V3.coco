@@ -1,0 +1,78 @@
+"""
+Linear.V3: vectors with three elements.
+"""
+
+import typing as T
+
+from prelude.Linear.Internal import E, Vector, component, components
+from prelude.Linear.V2 import V2, _x, _xy, _y, _yx, ex, ey  # NOQA (re-exported)
+from prelude.util import deriving
+
+
+data V3[A](x: A, y: A, z: A) from Vector[A]:
+    """
+    data V3 a = V3 !a !a !a
+    """
+
+    def __fmap__[B](self, func: A -> B) -> V3[B] = V3(func(self.x), func(self.y), func(self.z))
+
+    def __bind__[B](self, func: A -> V3[B]) -> V3[B] = V3(func(self.x).x, func(self.y).y, func(self.z).z)
+
+
+deriving("Ord", "Read")(V3)
+
+
+def cross(v: V3[T.Any], u: V3[T.Any]) -> V3[T.Any] =
+    """
+    cross :: Num a => V3 a -> V3 a -> V3 a
+    -- the vector at a right angle to both, as long as the area between them
+    """
+    V3(v.y * u.z - v.z * u.y, v.z * u.x - v.x * u.z, v.x * u.y - v.y * u.x)
+
+
+def triple(a: V3[T.Any], b: V3[T.Any], c: V3[T.Any]) -> T.Any =
+    """
+    triple :: Num a => V3 a -> V3 a -> V3 a -> a
+    -- the volume of the box with those sides: a `dot` (b `cross` c)
+    """
+    sum(map((*), a._elements(), cross(b, c)._elements()))
+
+
+_z = component("z")
+_xz = components(V2, "xz")
+_yz = components(V2, "yz")
+_zx = components(V2, "zx")
+_zy = components(V2, "zy")
+_xyz = components(V3, "xyz")
+_xzy = components(V3, "xzy")
+_yxz = components(V3, "yxz")
+_yzx = components(V3, "yzx")
+_zxy = components(V3, "zxy")
+_zyx = components(V3, "zyx")
+
+ez: E = E(_z)
+
+
+__all__ = [
+    "V3",
+    "cross",
+    "triple",
+    "_x",
+    "_y",
+    "_xy",
+    "_yx",
+    "_z",
+    "_xz",
+    "_yz",
+    "_zx",
+    "_zy",
+    "_xyz",
+    "_xzy",
+    "_yxz",
+    "_yzx",
+    "_zxy",
+    "_zyx",
+    "ex",
+    "ey",
+    "ez",
+]

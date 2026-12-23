@@ -1,0 +1,500 @@
+"""
+Linear.Matrix: matrices, as vectors of rows.
+
+    m = V2(V2(1, 2), V2(3, 4))
+    m !* V2(1, 1) == V2(3, 7)
+    m !*! identity(V2) == m
+    det22(m) == -2
+    luSolve(m, V2(5, 6))        # what to multiply m by to get V2(5, 6)
+
+Lists of lists are matrices as well, so they can be of any size.
+"""
+
+import itertools as _itertools
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import toList
+from prelude.Control.Lens.Getter import view
+from prelude.Control.Lens.Lens import lens
+from prelude.Control.Lens.Setter import \set
+from prelude.Data.Distributive import distribute
+from prelude.Linear.Conjugate import conjugate
+from prelude.Linear.Metric import dot
+from prelude.Linear.Quaternion import Quaternion
+from prelude.Linear.Trace import diagonal, frobenius, trace  # NOQA (re-exported)
+from prelude.Linear.V2 import V2
+from prelude.Linear.V3 import V3, cross
+from prelude.Linear.V4 import V4, _extended, _w, _xy, _xyz, _xyzw, point, vector
+from prelude.Linear.Vector import _filled, liftI2, liftU2, scaled, sumV
+from prelude.Linear.Vector import operator ^+^, operator ^-^, operator *^, operator ^*, operator ^/
+
+
+type M22[A] = V2[V2[A]]
+type M23[A] = V2[V3[A]]
+type M24[A] = V2[V4[A]]
+type M32[A] = V3[V2[A]]
+type M33[A] = V3[V3[A]]
+type M34[A] = V3[V4[A]]
+type M42[A] = V4[V2[A]]
+type M43[A] = V4[V3[A]]
+type M44[A] = V4[V4[A]]
+
+
+# Products and sums:
+
+
+operator !*!
+operator !+!
+operator !-!
+operator !*
+operator *!
+operator !!*
+operator *!!
+operator !!/
+
+
+def (m: T.Any) !*! (n: T.Any) -> T.Any =
+    """
+    (!*!) :: (Functor m, Foldable t, Additive t, Additive n, Num a) => m (t a) -> t (n a) -> m (n a)
+    -- the product of two matrices
+    """
+    \fmap((row => row *! n), m)
+
+
+def (m: T.Any) !+! (n: T.Any) -> T.Any =
+    """
+    (!+!) :: (Additive m, Additive n, Num a) => m (n a) -> m (n a) -> m (n a)
+    """
+    liftU2((^+^), m, n)
+
+
+def (m: T.Any) !-! (n: T.Any) -> T.Any =
+    """
+    (!-!) :: (Additive m, Additive n, Num a) => m (n a) -> m (n a) -> m (n a)
+    """
+    liftU2((^-^), m, n)
+
+
+def (m: T.Any) !* (v: T.Any) -> T.Any =
+    """
+    (!*) :: (Functor m, Foldable r, Additive r, Num a) => m (r a) -> r a -> m a
+    -- the product of a matrix and a column
+    """
+    \fmap((row => _inner(row, v)), m)
+
+
+def (v: T.Any) *! (m: T.Any) -> T.Any =
+    """
+    (*!) :: (Num a, Foldable t, Additive f, Additive t) => t a -> t (f a) -> f a
+    -- the product of a row and a matrix
+    """
+    sumV(liftI2((*^), v, m))
+
+
+def (m: T.Any) !!* (a: T.Any) -> T.Any =
+    """
+    (!!*) :: (Functor m, Functor r, Num a) => m (r a) -> a -> m (r a)
+    -- each element of a matrix times a number
+    """
+    \fmap((row => row ^* a), m)
+
+
+def (a: T.Any) *!! (m: T.Any) -> T.Any =
+    """
+    (*!!) :: (Functor m, Functor r, Num a) => a -> m (r a) -> m (r a)
+    """
+    \fmap((row => a *^ row), m)
+
+
+def (m: T.Any) !!/ (a: T.Any) -> T.Any =
+    """
+    (!!/) :: (Functor m, Functor r, Fractional a) => m (r a) -> a -> m (r a)
+    """
+    \fmap((row => row ^/ a), m)
+
+
+def _inner(u: T.Any, v: T.Any) -> T.Any = sum(toList(liftI2((*), u, v)))
+
+
+# Making and taking apart matrices:
+
+
+case def identity:
+    """
+    identity :: (Num a, Traversable t, Applicative t) => t (t a)
+    -- the matrix that changes nothing, with rows of a type, or like a vector:
+    --  identity(V3), or identity([0, 0]) for a list of two lists
+    """
+    type(like: T.Any) -> T.Any
+    case(like `isinstance` type) = scaled(like.__pure__(1))
+    case(like) = scaled(\fmap(const(1), like))
+
+
+case def transpose:
+    """
+    transpose :: (Distributive g, Functor f) => f (g a) -> g (f a)
+    -- swaps rows and columns
+    """
+    type(m: T.Any) -> T.Any
+    case(
+        rows if rows and rows `isinstance` list and rows[0] `isinstance` list
+    ) = [list(column) for column in zip(*rows)]
+    case(m) = distribute(m)
+
+
+def adjoint(m: T.Any) -> T.Any =
+    """
+    adjoint :: (Functor m, Distributive n, Conjugate a) => m (n a) -> n (m a)
+    -- the transpose, with the conjugate of each element
+    """
+    transpose(\fmap(\fmap$(conjugate), m))
+
+
+def column(place: T.Any) -> T.Any =
+    """
+    column :: Representable f => LensLike (Context a b) s t a b -> Lens (f s) (f t) (f a) (f b)
+    -- the optic of a column, from that of an element of a row: view(column(_x), m)
+    """
+    lens(\fmap$(view$(place)), (m, xs) => liftI2((row, x) => \set(place, x, row), m, xs))
+
+
+_m22 = column(_xy) .. _xy
+_m23 = column(_xyz) .. _xy
+_m24 = column(_xyzw) .. _xy
+_m32 = column(_xy) .. _xyz
+_m33 = column(_xyz) .. _xyz
+_m34 = column(_xyzw) .. _xyz
+_m42 = column(_xy) .. _xyzw
+_m43 = column(_xyz) .. _xyzw
+_m44 = column(_xyzw) .. _xyzw
+
+#: the optic of how far a matrix of homogeneous coordinates moves things
+translation = column(_w) .. _xyz
+
+
+def m33_to_m44(m: M33[T.Any]) -> M44[T.Any] =
+    """
+    m33_to_m44 :: Num a => M33 a -> M44 a
+    -- the same transformation of homogeneous coordinates
+    """
+    V4(vector(m.x), vector(m.y), vector(m.z), point(V3(0, 0, 0)))
+
+
+def m43_to_m44(m: M43[T.Any]) -> M44[T.Any] =
+    """
+    m43_to_m44 :: Num a => M43 a -> M44 a
+    """
+    V4(vector(m.x), vector(m.y), vector(m.z), point(m.w))
+
+
+def fromQuaternion(q: Quaternion[T.Any]) -> M33[T.Any] =
+    """
+    fromQuaternion :: Num a => Quaternion a -> M33 a
+    -- the matrix of a rotation
+    """
+    V3(
+        V3(1 - 2 * (y * y + z * z), 2 * (x * y - z * w), 2 * (x * z + y * w)),
+        V3(2 * (x * y + z * w), 1 - 2 * (x * x + z * z), 2 * (y * z - x * w)),
+        V3(2 * (x * z - y * w), 2 * (y * z + x * w), 1 - 2 * (x * x + y * y)),
+    ) where:
+        w, x, y, z = q._elements()
+
+
+def mkTransformationMat(m: M33[T.Any], v: V3[T.Any]) -> M44[T.Any] =
+    """
+    mkTransformationMat :: Num a => M33 a -> V3 a -> M44 a
+    -- does what m does, and then moves by v
+    """
+    V4(_extended(m.x, v.x), _extended(m.y, v.y), _extended(m.z, v.z), V4(0, 0, 0, 1))
+
+
+def mkTransformation(q: Quaternion[T.Any], v: V3[T.Any]) -> M44[T.Any] =
+    """
+    mkTransformation :: Num a => Quaternion a -> V3 a -> M44 a
+    -- turns by q, and then moves by v
+    """
+    mkTransformationMat(fromQuaternion(q), v)
+
+
+# Determinants and inverses of small matrices:
+
+
+def det22(m: M22[T.Any]) -> T.Any =
+    """
+    det22 :: Num a => M22 a -> a
+    """
+    a * d - b * c where:
+        (a, b), (c, d) = m.x._elements(), m.y._elements()
+
+
+def det33(m: M33[T.Any]) -> T.Any =
+    """
+    det33 :: Num a => M33 a -> a
+    """
+    dot(m.x, _cofactors(m).x)
+
+
+def det44(m: M44[T.Any]) -> T.Any =
+    """
+    det44 :: Num a => M44 a -> a
+    """
+    s[0] * c[5] - s[1] * c[4] + s[2] * c[3] + s[3] * c[2] - s[4] * c[1] + s[5] * c[0] where:
+        s, c = _minors(m.x, m.y), _minors(m.z, m.w)
+
+
+def inv22(m: M22[T.Any]) -> M22[T.Any] =
+    """
+    inv22 :: Fractional a => M22 a -> M22 a
+    """
+    V2(V2(m.y.y, -m.x.y), V2(-m.y.x, m.x.x)) !!/ det22(m)
+
+
+def inv33(m: M33[T.Any]) -> M33[T.Any] =
+    """
+    inv33 :: Fractional a => M33 a -> M33 a
+    """
+    transpose(cofactors) !!/ dot(m.x, cofactors.x) where:
+        cofactors = _cofactors(m)
+
+
+def _cofactors(m: M33[T.Any]) -> M33[T.Any] =
+    V3(cross(m.y, m.z), cross(m.z, m.x), cross(m.x, m.y))
+
+
+def _minors(p: V4[T.Any], q: V4[T.Any]) -> T.List[T.Any] =
+    """The determinants of each pair of columns of two rows."""
+    [a * d - b * c for (a, c), (b, d) in _itertools.combinations(list(zip(p._elements(), q._elements())), 2)]
+
+
+def inv44(m: M44[T.Any]) -> M44[T.Any]:
+    """
+    inv44 :: Fractional a => M44 a -> M44 a
+    """
+    (i00, i01, i02, i03), (i10, i11, i12, i13), (i20, i21, i22, i23), (i30, i31, i32, i33) = (
+        row._elements() for row in m._elements()
+    )
+    s0, s1, s2, s3, s4, s5 = _minors(m.x, m.y)
+    c0, c1, c2, c3, c4, c5 = _minors(m.z, m.w)
+    return V4(
+        V4(
+            i11 * c5 - i12 * c4 + i13 * c3,
+            -i01 * c5 + i02 * c4 - i03 * c3,
+            i31 * s5 - i32 * s4 + i33 * s3,
+            -i21 * s5 + i22 * s4 - i23 * s3,
+        ),
+        V4(
+            -i10 * c5 + i12 * c2 - i13 * c1,
+            i00 * c5 - i02 * c2 + i03 * c1,
+            -i30 * s5 + i32 * s2 - i33 * s1,
+            i20 * s5 - i22 * s2 + i23 * s1,
+        ),
+        V4(
+            i10 * c4 - i11 * c2 + i13 * c0,
+            -i00 * c4 + i01 * c2 - i03 * c0,
+            i30 * s4 - i31 * s2 + i33 * s0,
+            -i20 * s4 + i21 * s2 - i23 * s0,
+        ),
+        V4(
+            -i10 * c3 + i11 * c1 - i12 * c0,
+            i00 * c3 - i01 * c1 + i02 * c0,
+            -i30 * s3 + i31 * s1 - i32 * s0,
+            i20 * s3 - i21 * s1 + i22 * s0,
+        ),
+    ) !!/ det44(m)
+
+
+# LU decomposition, for square matrices of any size:
+
+
+type _Rows = T.List[T.List[T.Any]]
+
+
+data _LU(order: T.List[int], lower: _Rows, upper: _Rows):
+    """
+    Columns of the lower matrix (whose rows are in the order that they're in in
+    the original) and rows of the upper one, for the rows done so far, whose
+    places are in order.
+    """
+
+
+def _rows(m: T.Any) -> _Rows = [list(toList(row)) for row in toList(m)]
+
+
+def _decompose(rows: _Rows, pivoting: bool) -> _LU =
+    """
+    The LU decomposition by Crout's method. With pivoting, each step goes on with
+    the row that has the largest number to divide by, which is what makes it
+    work for a matrix with a 0 there, and lose less to rounding for others.
+    """
+    reduce(_decompose_step$(rows, pivoting), range(len(rows)), _LU([], [], []))
+
+
+def _decompose_step(rows: _Rows, pivoting: bool, so_far: _LU, j: int) -> _LU:
+    order, lower, upper = so_far.order, so_far.lower, so_far.upper
+    column = [
+        0 if i in order else row[j] - sum(l[i] * u[j] for l, u in zip(lower, upper)) for i, row in enumerate(rows)
+    ]
+    pivot = max((i for i in range(len(rows)) if i not in order), key=i => abs(column[i])) if pivoting else j
+    divisor = column[pivot]
+    above = [l[pivot] for l in lower]
+    row = [
+        0 if i < j else 1 if i == j or (pivoting and divisor == 0)
+        else (rows[pivot][i] - sum(l * u[i] for l, u in zip(above, upper))) / divisor
+        for i in range(len(rows))
+    ]
+    return _LU(order + [pivot], lower + [column], upper + [row])
+
+
+def lu(m: T.Any) -> (T.Any; T.Any) =
+    """
+    lu :: (Num a, Fractional a, ...) => m (m a) -> (m (m a), m (m a))
+    -- a lower triangular matrix and an upper one (with 1s along its diagonal)
+    --  whose product is m. There may not be one, and then this divides by 0;
+    --  the functions below swap rows around, so they don't need there to be.
+    """
+    (_like(m, [list(row) for row in zip(*parts.lower)]), _like(m, parts.upper)) where:
+        parts = _decompose(_rows(m), pivoting=False)
+
+
+def _like(m: T.Any, rows: _Rows) -> T.Any =
+    _filled(m, [_filled(row, items) for row, items in zip(toList(m), rows)])
+
+
+def forwardSub(m: T.Any, v: T.Any) -> T.Any =
+    """
+    forwardSub :: (Num a, Fractional a, ...) => m (m a) -> m a -> m a
+    -- solves m !* x == v for x, where m is lower triangular
+    """
+    _filled(v, _forward(_rows(m), list(toList(v))))
+
+
+def _forward(rows: _Rows, v: T.List[T.Any]) -> T.List[T.Any] =
+    reduce(
+        (def (xs, (i, y)) => xs + [(y - sum(map((*), rows[i], xs))) / rows[i][i]]),
+        enumerate(v),
+        [],
+    )
+
+
+def backwardSub(m: T.Any, v: T.Any) -> T.Any =
+    """
+    backwardSub :: (Num a, Fractional a, ...) => m (m a) -> m a -> m a
+    -- solves m !* x == v for x, where m is upper triangular
+    """
+    _filled(v, _backward(_rows(m), list(toList(v))))
+
+
+def _backward(rows: _Rows, v: T.List[T.Any]) -> T.List[T.Any] =
+    reduce(
+        (def (xs, (i, y)) => [(y - sum(map((*), rows[i][i + 1 :], xs))) / rows[i][i], *xs]),
+        reversed(list(enumerate(v))),
+        [],
+    )
+
+
+def _solve(parts: _LU, v: T.List[T.Any]) -> T.List[T.Any] =
+    _backward(parts.upper, _forward(lower, [v[i] for i in parts.order])) where:
+        lower = [[l[i] for l in parts.lower] for i in parts.order]
+
+
+def luSolve(m: T.Any, v: T.Any) -> T.Any =
+    """
+    luSolve :: (Num a, Fractional a, ...) => m (m a) -> m a -> m a
+    -- solves m !* x == v for x
+    """
+    _filled(v, _solve(_decompose(_rows(m), pivoting=True), list(toList(v))))
+
+
+def luInv(m: T.Any) -> T.Any =
+    """
+    luInv :: (Num a, Fractional a, ...) => m (m a) -> m (m a)
+    -- the inverse
+    """
+    _like(m, [list(row) for row in zip(*columns)]) where:
+        rows = _rows(m)
+        parts = _decompose(rows, pivoting=True)
+        columns = [_solve(parts, column) for column in _rows(identity(rows))]
+
+
+def luDet(m: T.Any) -> T.Any =
+    """
+    luDet :: (Num a, Fractional a, ...) => m (m a) -> a
+    -- the determinant
+    """
+    reduce((*), [l[i] for l, i in zip(parts.lower, parts.order)], _sign(parts.order)) where:
+        parts = _decompose(_rows(m), pivoting=True)
+
+
+def _sign(order: T.List[int]) -> int =
+    """1 for an order that takes an even number of swaps, and -1 for one that takes an odd number."""
+    -1 if sum(i > j for i, j in _itertools.combinations(order, 2)) % 2 else 1
+
+
+luFinite = lu
+forwardSubFinite = forwardSub
+backwardSubFinite = backwardSub
+luSolveFinite = luSolve
+luInvFinite = luInv
+luDetFinite = luDet
+
+
+__all__ = [
+    "M22",
+    "M23",
+    "M24",
+    "M32",
+    "M33",
+    "M34",
+    "M42",
+    "M43",
+    "M44",
+    "_m22",
+    "_m23",
+    "_m24",
+    "_m32",
+    "_m33",
+    "_m34",
+    "_m42",
+    "_m43",
+    "_m44",
+    "trace",
+    "diagonal",
+    "frobenius",
+    "identity",
+    "transpose",
+    "adjoint",
+    "column",
+    "translation",
+    "m33_to_m44",
+    "m43_to_m44",
+    "fromQuaternion",
+    "mkTransformationMat",
+    "mkTransformation",
+    "det22",
+    "det33",
+    "det44",
+    "inv22",
+    "inv33",
+    "inv44",
+    "lu",
+    "forwardSub",
+    "backwardSub",
+    "luSolve",
+    "luInv",
+    "luDet",
+    "luFinite",
+    "forwardSubFinite",
+    "backwardSubFinite",
+    "luSolveFinite",
+    "luInvFinite",
+    "luDetFinite",
+    (!*!).__name__,
+    (!+!).__name__,
+    (!-!).__name__,
+    (!*).__name__,
+    (*!).__name__,
+    (!!*).__name__,
+    (*!!).__name__,
+    (!!/).__name__,
+]

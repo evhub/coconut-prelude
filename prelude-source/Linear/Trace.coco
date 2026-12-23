@@ -1,0 +1,45 @@
+"""
+Linear.Trace: the diagonal of a square matrix, and its sum.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import toList
+from prelude.Data.Distributive import distribute
+from prelude.Data.Functor.Bind import join1
+from prelude.Data.Functor.Compose import Compose
+from prelude.Data.Functor.Product import Pair
+from prelude.Linear.Metric import quadrance
+
+
+case def diagonal:
+    """
+    diagonal :: Trace m => m (m a) -> m a
+    -- join, for the vectors here, whose join is this. Lists are matrices too.
+    """
+    type(m: T.Any) -> T.Any
+    case(rows `isinstance` list) = [row[i] for i, row in enumerate(rows)]
+    case(Pair(xss, yss)) = Pair(diagonal(\fmap(.left, xss)), diagonal(\fmap(.right, yss)))
+    case(Compose(m)) =
+        Compose(\fmap(diagonal, diagonal(\fmap(distribute, \fmap(\fmap$(.getCompose), m)))))
+    case(m) = join1(m)
+
+
+def trace(m: T.Any) -> T.Any =
+    """
+    trace :: (Trace m, Num a) => m (m a) -> a
+    -- the sum of the diagonal
+    """
+    sum(toList(diagonal(m)))
+
+
+def frobenius(m: T.Any) -> T.Any =
+    """
+    frobenius :: (Num a, Foldable f, Additive f, Additive g, Distributive g, Trace g) => f (g a) -> a
+    -- the sum of the squares of a matrix's elements
+    """
+    sum(quadrance(row) for row in toList(m))
+
+
+__all__ = ["diagonal", "trace", "frobenius"]

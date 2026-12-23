@@ -1,0 +1,16 @@
+"""
+Numeric.AD.Mode: numbers that work out derivatives, which any number can be put in
+place of. Numeric.AD.Mode.Forward, .Reverse, and .Tower have the functions of
+Numeric.AD that work in each way.
+"""
+
+from prelude.Numeric.AD.Derivatives import (  # NOQA (re-exported)
+    AD,
+    auto,
+)
+
+
+__all__ = [
+    "AD",
+    "auto",
+]

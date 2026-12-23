@@ -288,6 +288,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Statistics.Distribution` (`.Normal`, `.Gamma`, `.Binomial`, `.StudentT`, …) | Probability distributions (the statistics package): `cumulative`, `quantile`, `density`, `probability`, `mean`, `variance`, `genContVar`, `fromSample`, …, of 19 of them and of your own |
 | `prelude.Statistics.Sample` (`.Powers`, `.Histogram`, `.KernelDensity`), `prelude.Statistics.Quantile`, `.Correlation`, `.Transform`, `.Matrix` | What a sample is like: `mean`, `stdDev`, `quantiles`, `spearman`, `kde`, `fft`, … |
 | `prelude.Statistics.Test.*`, `prelude.Statistics.Resampling` (`.Bootstrap`), `prelude.Statistics.Regression` | Tests of hypotheses (`welchTTest`, `mannWhitneyUtest`, `levenesTest`, …), confidence intervals from resampling, and `olsRegress` |
+| `prelude.Numeric.AD` (`.Newton`, `.Halley`, `.Mode.*`) | Derivatives by automatic differentiation (the ad package), of ordinary functions: `diff(sin, 0.0) == 1.0`, `grad`, `jacobian`, `hessian`, `diffs` and `taylor` (every order, as they're looked at), `findZero`, `gradientDescent`, … |
+| `prelude.Linear` (`.V2`, `.V3`, `.V4`, `.Matrix`, `.Quaternion`, `.Affine`, `.Projection`, `.Plucker`, `.V`, …) | Vectors, matrices, and quaternions (the linear package): `V2(1, 2) + V2(3, 4)`, `dot`, `cross`, `norm`, `m !* v`, `inv33`, `luSolve`, `rotate`, `slerp`, `lookAt`, optics like `_xy`, … |
 | `prelude.Numeric.SpecFunctions`, `.RootFinding`, `.Series`, `.Sum`, `.Polynomial`, `.MathFunctions.Comparison` | The math-functions package: gamma and beta functions and their inverses, `ridders`, `newtonRaphson`, sums that keep what rounding loses, … |
 | `prelude.System.Random.MWC` (`.Distributions`, `.CondensedTable`) | A fast mutable generator with the same numbers as Haskell's (the mwc-random package), and `normal`, `gamma`, `binomial`, `poisson`, `uniformShuffle`, … |
 | `prelude.Numeric.Natural` | `Natural`, an int subclass whose arithmetic raises `Underflow` instead of going negative, and `minusNaturalMaybe` |
@@ -404,6 +406,14 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.31.0
+
+- New: `Numeric.AD` (the **ad** package): exact derivatives of ordinary functions, of one variable or of any `Traversable` of them. `grad` and `jacobian` work backwards through a computation, `diff` and `du` forwards, and `diffs` and `taylor` find every order of derivative as it's looked at. Calls can be nested, ints stay ints, and a long computation doesn't overflow the stack. `Numeric.AD.Newton` and `.Halley` solve equations and find minimums, also within constraints.
+- New: `Linear` (the **linear** package): vectors, matrices, quaternions, points, lines, and the projections of computer graphics. Vectors are numbers, functors, monads, and representable; lists and mappings are vectors too, of any size; and `luSolve`, `luInv`, and `luDet` swap rows where they have to, which Haskell's don't.
+- The prelude's functions of numbers (`exp`, `log`, `sqrt`, `sin`, …, `atan2`, `signum`, `isNaN`) work on complex numbers, and on types of your own that have `prelude.base.num.FloatingNumber` as a base class.
+- New: `Data.StateVar` (the **StateVar** package): `ref $= x`, `ref $~ func`, and `get(ref)`, for an `IORef`, a `TVar`, or anything with a getter and a setter.
+- New: `Data.Fix` (the **data-fix** package), and `Math.NumberTheory.Logarithms` (the **integer-logarithms** package).
 
 ## Changes in 0.30.0
 

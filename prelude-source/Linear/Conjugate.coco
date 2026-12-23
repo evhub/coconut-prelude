@@ -1,0 +1,16 @@
+"""
+Linear.Conjugate: numbers with a conjugate, which for a real number is itself.
+"""
+
+import typing as T
+
+
+def conjugate(x: T.Any) -> T.Any =
+    """
+    conjugate :: Conjugate a => a -> a
+    -- from the conjugate method that all of Python's numbers have
+    """
+    x.conjugate()
+
+
+__all__ = ["conjugate"]
