@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd5f5f0a9
+# __coconut_hash__ = 0x19481a8b
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Network/Wai/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ Network.Wai.Middleware. Web.Scotty makes applications out of routes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -431,7 +431,7 @@ class FilePart(_coconut.typing.NamedTuple("FilePart", [("filePartOffset", 'int')
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('filePartOffset', 'filePartByteCount', 'filePartFileSize'))  #157 (line in Coconut source)
 
 if TYPE_CHECKING:  #163 (line in Coconut source)
-    StreamingBody: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Callable[[_coconut.typing.Union[Builder, bytes]], IO[Unit]], IO[Unit]], IO[T.Any]]'  #163 (line in Coconut source)
+    StreamingBody = _coconut.TypeAliasType("StreamingBody", '_coconut.typing.Callable[[_coconut.typing.Callable[[_coconut.typing.Union[Builder, bytes]], IO[Unit]], IO[Unit]], IO[T.Any]]')  #163 (line in Coconut source)
 else:  #163 (line in Coconut source)
     StreamingBody = _coconut_type_alias('StreamingBody', '_coconut.typing.Callable[[_coconut.typing.Callable[[_coconut.typing.Union[Builder, bytes]], IO[Unit]], IO[Unit]], IO[T.Any]]', _coconut.globals())  #163 (line in Coconut source)
 
@@ -587,13 +587,13 @@ class ResponseReceived(_coconut.collections.namedtuple("ResponseReceived", ())):
         __reduce__ = _coconut_data_reduce  #182 (line in Coconut source)
 
 if TYPE_CHECKING:  #190 (line in Coconut source)
-    Application: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[Request, _coconut.typing.Callable[[Response], IO[ResponseReceived]]], IO[ResponseReceived]]'  #190 (line in Coconut source)
+    Application = _coconut.TypeAliasType("Application", '_coconut.typing.Callable[[Request, _coconut.typing.Callable[[Response], IO[ResponseReceived]]], IO[ResponseReceived]]')  #190 (line in Coconut source)
 else:  #190 (line in Coconut source)
     Application = _coconut_type_alias('Application', '_coconut.typing.Callable[[Request, _coconut.typing.Callable[[Response], IO[ResponseReceived]]], IO[ResponseReceived]]', _coconut.globals())  #190 (line in Coconut source)
 
 #: type Middleware = Application -> Application
 if TYPE_CHECKING:  #192 (line in Coconut source)
-    Middleware: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[Application], Application]'  #192 (line in Coconut source)
+    Middleware = _coconut.TypeAliasType("Middleware", '_coconut.typing.Callable[[Application], Application]')  #192 (line in Coconut source)
 else:  #192 (line in Coconut source)
     Middleware = _coconut_type_alias('Middleware', '_coconut.typing.Callable[[Application], Application]', _coconut.globals())  #192 (line in Coconut source)
 
@@ -1036,7 +1036,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stream_file)  #293 (line in Co
 
 
 if TYPE_CHECKING:  #300 (line in Coconut source)
-    _WithBody: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Callable[[StreamingBody], IO[T.Any]]], IO[T.Any]]'  #300 (line in Coconut source)
+    _WithBody = _coconut.TypeAliasType("_WithBody", '_coconut.typing.Callable[[_coconut.typing.Callable[[StreamingBody], IO[T.Any]]], IO[T.Any]]')  #300 (line in Coconut source)
 else:  #300 (line in Coconut source)
     _WithBody = _coconut_type_alias('_WithBody', '_coconut.typing.Callable[[_coconut.typing.Callable[[StreamingBody], IO[T.Any]]], IO[T.Any]]', _coconut.globals())  #300 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa8b289de
+# __coconut_hash__ = 0xf86a4167
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Types/Header.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ which compare without regard to case, and byte ranges.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -109,25 +109,25 @@ from prelude.util import deriving  #18 (line in Coconut source)
 
 #: type HeaderName = CI ByteString
 if TYPE_CHECKING:  #22 (line in Coconut source)
-    HeaderName: _coconut.typing.TypeAlias = 'CI[bytes]'  #22 (line in Coconut source)
+    HeaderName = _coconut.TypeAliasType("HeaderName", 'CI[bytes]')  #22 (line in Coconut source)
 else:  #22 (line in Coconut source)
     HeaderName = _coconut_type_alias('HeaderName', 'CI[bytes]', _coconut.globals())  #22 (line in Coconut source)
 
 #: type Header = (HeaderName, ByteString)
 if TYPE_CHECKING:  #24 (line in Coconut source)
-    Header: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[HeaderName, bytes])'  #24 (line in Coconut source)
+    Header = _coconut.TypeAliasType("Header", '(_coconut.typing.Tuple[HeaderName, bytes])')  #24 (line in Coconut source)
 else:  #24 (line in Coconut source)
     Header = _coconut_type_alias('Header', '(_coconut.typing.Tuple[HeaderName, bytes])', _coconut.globals())  #24 (line in Coconut source)
 
 #: type RequestHeaders = [Header]
 if TYPE_CHECKING:  #26 (line in Coconut source)
-    RequestHeaders: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[Header]'  #26 (line in Coconut source)
+    RequestHeaders = _coconut.TypeAliasType("RequestHeaders", '_coconut.typing.Sequence[Header]')  #26 (line in Coconut source)
 else:  #26 (line in Coconut source)
     RequestHeaders = _coconut_type_alias('RequestHeaders', '_coconut.typing.Sequence[Header]', _coconut.globals())  #26 (line in Coconut source)
 
 #: type ResponseHeaders = [Header]
 if TYPE_CHECKING:  #28 (line in Coconut source)
-    ResponseHeaders: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[Header]'  #28 (line in Coconut source)
+    ResponseHeaders = _coconut.TypeAliasType("ResponseHeaders", '_coconut.typing.Sequence[Header]')  #28 (line in Coconut source)
 else:  #28 (line in Coconut source)
     ResponseHeaders = _coconut_type_alias('ResponseHeaders', '_coconut.typing.Sequence[Header]', _coconut.globals())  #28 (line in Coconut source)
 
@@ -364,7 +364,7 @@ deriving("Ord", "Read")(ByteRange)  #109 (line in Coconut source)
 
 #: type ByteRanges = [ByteRange]
 if TYPE_CHECKING:  #112 (line in Coconut source)
-    ByteRanges: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[ByteRange]'  #112 (line in Coconut source)
+    ByteRanges = _coconut.TypeAliasType("ByteRanges", '_coconut.typing.Sequence[ByteRange]')  #112 (line in Coconut source)
 else:  #112 (line in Coconut source)
     ByteRanges = _coconut_type_alias('ByteRanges', '_coconut.typing.Sequence[ByteRange]', _coconut.globals())  #112 (line in Coconut source)
 

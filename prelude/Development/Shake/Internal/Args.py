@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ae5664b
+# __coconut_hash__ = 0xba2aefc0
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Development/Shake/Internal/Args.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Development.Shake.Internal.Args: build programs' command lines.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -169,7 +169,7 @@ from prelude.System.Time.Extra import sleep  #57 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #63 (line in Coconut source)
-    _Change: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[ShakeOptions], ShakeOptions]'  #63 (line in Coconut source)
+    _Change = _coconut.TypeAliasType("_Change", '_coconut.typing.Callable[[ShakeOptions], ShakeOptions]')  #63 (line in Coconut source)
 else:  #63 (line in Coconut source)
     _Change = _coconut_type_alias('_Change', '_coconut.typing.Callable[[ShakeOptions], ShakeOptions]', _coconut.globals())  #63 (line in Coconut source)
 

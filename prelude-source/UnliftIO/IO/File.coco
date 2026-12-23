@@ -1,0 +1,153 @@
+"""
+UnliftIO.IO.File (the unliftio package): writing files so that nobody sees one
+half written, or loses it if the power goes out.
+
+    writeBinaryFileAtomic("settings.json", settings)
+
+An atomic write goes to a temporary file, which replaces the real one when
+it's all there: an exception, or a crash, leaves the old file as it was.
+A durable one is on the disk by the time that it's done, instead of in the
+operating system's memory. (On Windows, directories can't be synced.)
+"""
+
+import typing as T
+import os as _os
+import shutil as _shutil
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Exception import bracket, bracketOnError
+from prelude.Control.Monad import unless
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+from prelude.System.FilePath import splitFileName
+from prelude.System.IO import (
+    AppendMode, Handle, IOMode, ReadMode, WriteMode, hClose, openBinaryFile, openBinaryTempFileWithDefaultPermissions,
+    withBinaryFile,
+)
+
+type _Action = Handle -> IO[T.Any]
+
+
+def _sync_handle(h: Handle) -> (;):
+    h.flush()
+    _os.fsync(h.fileno())
+    return ()
+
+
+def _directory(path: str) -> str = _os.path.dirname(path) or "."
+
+
+def _sync_directory(path: str) -> (;):
+    """Syncs a directory: what files there are in it, and not what's in them."""
+    if _os.name == "posix":
+        fd = _os.open(path, _os.O_RDONLY)
+        try:
+            _os.fsync(fd)
+        finally:
+            _os.close(fd)
+    return ()
+
+
+def _sync(path: str, h: Handle) -> IO[Unit] =
+    IO(() => _sync_handle(h)).__bind__(_ => IO(() => _sync_directory(_directory(path))))
+
+
+@lifted
+def ensureFileDurable(path: str) -> IO[Unit] =
+    """
+    ensureFileDurable :: MonadIO m => FilePath -> m ()
+    -- makes sure that a file is on the disk
+    """
+    withBinaryFile(path, AppendMode(), h => _sync(path, h))
+
+
+def _durably(path: str, mode: IOMode, action: _Action) -> IO[T.Any] =
+    withBinaryFile(path, mode, action if mode == ReadMode() else h => (
+        action(h).__bind__(result => _sync(path, h).__fmap__(_ => result))
+    ))
+
+
+def withBinaryFileDurable(path: str, mode: IOMode, action: Handle -> T.Any) -> T.Any =
+    """
+    withBinaryFileDurable :: MonadUnliftIO m => FilePath -> IOMode -> (Handle -> m r) -> m r
+    """
+    unlifted(_durably, 2)(path, mode, action)
+
+
+def _fill(path: str, temp: str, mode: IOMode) -> (;):
+    """Gives the file that will replace another its permissions, and its contents if they matter."""
+    if _os.path.exists(path):
+        _shutil.copymode(path, temp)
+        if mode != WriteMode():
+            _shutil.copyfile(path, temp)
+    return ()
+
+
+def _remove(temp: str) -> (;):
+    if _os.path.exists(temp):
+        _os.remove(temp)
+    return ()
+
+
+def _atomically(durable: bool, path: str, mode: IOMode, action: _Action) -> IO[T.Any] =
+    withBinaryFile(path, mode, action) if mode == ReadMode() else bracketOnError(
+        openBinaryTempFileWithDefaultPermissions(directory or ".", f".{name}.tmp"),
+        (def ((temp, h)) => hClose(h).__bind__(_ => IO(() => _remove(temp)))),
+        (def ((temp, h)) => (
+            hClose(h)
+            .__bind__(_ => IO(() => _fill(path, temp, mode)))
+            .__bind__(_ => bracket(openBinaryFile(temp, mode), hClose, inner))
+            .__bind__(result => (
+                IO(() => _os.replace(temp, path))
+                .__bind__(_ => unless(not durable, IO(() => _sync_directory(_directory(path)))))
+                .__fmap__(_ => result)
+            ))
+        )),
+    ) where:
+        directory, name = splitFileName(path)
+
+        def inner(h: Handle) -> IO[T.Any] =
+            action(h).__bind__(result => IO(() => (_sync_handle(h) if durable else (), result)[1]))
+
+
+def withBinaryFileAtomic(path: str, mode: IOMode, action: Handle -> T.Any) -> T.Any =
+    """
+    withBinaryFileAtomic :: MonadUnliftIO m => FilePath -> IOMode -> (Handle -> m r) -> m r
+    """
+    unlifted(_atomically$(False), 2)(path, mode, action)
+
+
+def withBinaryFileDurableAtomic(path: str, mode: IOMode, action: Handle -> T.Any) -> T.Any =
+    """
+    withBinaryFileDurableAtomic :: MonadUnliftIO m => FilePath -> IOMode -> (Handle -> m r) -> m r
+    """
+    unlifted(_atomically$(True), 2)(path, mode, action)
+
+
+def _writing(with_file: (str, IOMode, _Action) -> IO[T.Any]) -> (str, bytes) -> T.Any =
+    lifted((path, bs) => with_file(path, WriteMode(), h => IO(() => (h.write(bs), ())[1])))
+
+
+#: writeBinaryFile :: MonadIO m => FilePath -> ByteString -> m ()
+writeBinaryFile = _writing(withBinaryFile)
+
+#: writeBinaryFileAtomic :: MonadIO m => FilePath -> ByteString -> m ()
+writeBinaryFileAtomic = _writing(_atomically$(False))
+
+#: writeBinaryFileDurable :: MonadIO m => FilePath -> ByteString -> m ()
+writeBinaryFileDurable = _writing(_durably)
+
+#: writeBinaryFileDurableAtomic :: MonadIO m => FilePath -> ByteString -> m ()
+writeBinaryFileDurableAtomic = _writing(_atomically$(True))
+
+
+__all__ = [
+    "ensureFileDurable",
+    "withBinaryFileDurable",
+    "withBinaryFileAtomic",
+    "withBinaryFileDurableAtomic",
+    "writeBinaryFile",
+    "writeBinaryFileAtomic",
+    "writeBinaryFileDurable",
+    "writeBinaryFileDurableAtomic",
+]

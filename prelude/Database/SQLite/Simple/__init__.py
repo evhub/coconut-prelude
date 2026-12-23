@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7791c610
+# __coconut_hash__ = 0x907d6b4e
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -40,7 +40,7 @@ part of the query.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -163,7 +163,7 @@ from prelude.Database.SQLite.Simple.Types import fromSQLData  #46 (line in Cocon
 
 
 if TYPE_CHECKING:  #62 (line in Coconut source)
-    NamedParams: _coconut.typing.TypeAlias = '_coconut.typing.Union[T.Mapping[str, T.Any], _coconut.typing.Iterable[NamedParam]]'  #62 (line in Coconut source)
+    NamedParams = _coconut.TypeAliasType("NamedParams", '_coconut.typing.Union[T.Mapping[str, T.Any], _coconut.typing.Iterable[NamedParam]]')  #62 (line in Coconut source)
 else:  #62 (line in Coconut source)
     NamedParams = _coconut_type_alias('NamedParams', '_coconut.typing.Union[T.Mapping[str, T.Any], _coconut.typing.Iterable[NamedParam]]', _coconut.globals())  #62 (line in Coconut source)
 
@@ -283,7 +283,7 @@ class Statement(_coconut.typing.NamedTuple("Statement", [("statementConnection",
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('statementConnection', 'statementQuery', 'statementParams', 'statementCursor'))  #128 (line in Coconut source)
 
 if TYPE_CHECKING:  #131 (line in Coconut source)
-    ColumnIndex: _coconut.typing.TypeAlias = 'int'  #131 (line in Coconut source)
+    ColumnIndex = _coconut.TypeAliasType("ColumnIndex", 'int')  #131 (line in Coconut source)
 else:  #131 (line in Coconut source)
     ColumnIndex = _coconut_type_alias('ColumnIndex', 'int', _coconut.globals())  #131 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd7ae7e8d
+# __coconut_hash__ = 0xe4c69e0d
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/LineState.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ room on the screen.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -102,22 +102,22 @@ from prelude.Data.List import groupBy  #17 (line in Coconut source)
 from prelude.Text.Megaparsec.Unicode import charLength  #18 (line in Coconut source)
 
 if TYPE_CHECKING:  #20 (line in Coconut source)
-    Grapheme: _coconut.typing.TypeAlias = 'str'  #20 (line in Coconut source)
+    Grapheme = _coconut.TypeAliasType("Grapheme", 'str')  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
     Grapheme = _coconut_type_alias('Grapheme', 'str', _coconut.globals())  #20 (line in Coconut source)
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    Graphemes: _coconut.typing.TypeAlias = 'T.Tuple[str, ...]'  #21 (line in Coconut source)
+    Graphemes = _coconut.TypeAliasType("Graphemes", 'T.Tuple[str, ...]')  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     Graphemes = _coconut_type_alias('Graphemes', 'T.Tuple[str, ...]', _coconut.globals())  #21 (line in Coconut source)
 
 if TYPE_CHECKING:  #22 (line in Coconut source)
-    Prefix: _coconut.typing.TypeAlias = 'Graphemes'  #22 (line in Coconut source)
+    Prefix = _coconut.TypeAliasType("Prefix", 'Graphemes')  #22 (line in Coconut source)
 else:  #22 (line in Coconut source)
     Prefix = _coconut_type_alias('Prefix', 'Graphemes', _coconut.globals())  #22 (line in Coconut source)
 
 if TYPE_CHECKING:  #23 (line in Coconut source)
-    LineChars: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[Graphemes, Graphemes])'  #23 (line in Coconut source)
+    LineChars = _coconut.TypeAliasType("LineChars", '(_coconut.typing.Tuple[Graphemes, Graphemes])')  #23 (line in Coconut source)
 else:  #23 (line in Coconut source)
     LineChars = _coconut_type_alias('LineChars', '(_coconut.typing.Tuple[Graphemes, Graphemes])', _coconut.globals())  #23 (line in Coconut source)
 

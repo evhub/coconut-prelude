@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf3a744f6
+# __coconut_hash__ = 0x3181d4e1
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/Commonmark/SourceMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ for highlighting it:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -110,7 +110,7 @@ from prelude.Control.Monad.State import state  #16 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #19 (line in Coconut source)
-    _Names: _coconut.typing.TypeAlias = 'T.Tuple[str, ...]'  #19 (line in Coconut source)
+    _Names = _coconut.TypeAliasType("_Names", 'T.Tuple[str, ...]')  #19 (line in Coconut source)
 else:  #19 (line in Coconut source)
     _Names = _coconut_type_alias('_Names', 'T.Tuple[str, ...]', _coconut.globals())  #19 (line in Coconut source)
 
@@ -172,7 +172,7 @@ class SourceMap(_coconut.typing.NamedTuple("SourceMap", [("unSourceMap", 'frozen
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('unSourceMap',))  #38 (line in Coconut source)
 
 if TYPE_CHECKING:  #43 (line in Coconut source)
-    _State: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[_coconut.typing.Optional[str], SourceMap])'  #43 (line in Coconut source)
+    _State = _coconut.TypeAliasType("_State", '(_coconut.typing.Tuple[_coconut.typing.Optional[str], SourceMap])')  #43 (line in Coconut source)
 else:  #43 (line in Coconut source)
     _State = _coconut_type_alias('_State', '(_coconut.typing.Tuple[_coconut.typing.Optional[str], SourceMap])', _coconut.globals())  #43 (line in Coconut source)
 

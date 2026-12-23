@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x49d0a545
+# __coconut_hash__ = 0xe5c9fab0
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/Turtle/Options.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ arguments, which are Options.Applicative's Parsers:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -120,49 +120,49 @@ import prelude.Options.Applicative as _O  #20 (line in Coconut source)
 
 #: newtype ArgName, which is upper case where the help is about its value
 if TYPE_CHECKING:  #24 (line in Coconut source)
-    ArgName: _coconut.typing.TypeAlias = 'str'  #24 (line in Coconut source)
+    ArgName = _coconut.TypeAliasType("ArgName", 'str')  #24 (line in Coconut source)
 else:  #24 (line in Coconut source)
     ArgName = _coconut_type_alias('ArgName', 'str', _coconut.globals())  #24 (line in Coconut source)
 
 #: newtype CommandName
 if TYPE_CHECKING:  #26 (line in Coconut source)
-    CommandName: _coconut.typing.TypeAlias = 'str'  #26 (line in Coconut source)
+    CommandName = _coconut.TypeAliasType("CommandName", 'str')  #26 (line in Coconut source)
 else:  #26 (line in Coconut source)
     CommandName = _coconut_type_alias('CommandName', 'str', _coconut.globals())  #26 (line in Coconut source)
 
 #: type ShortName = Char
 if TYPE_CHECKING:  #28 (line in Coconut source)
-    ShortName: _coconut.typing.TypeAlias = 'str'  #28 (line in Coconut source)
+    ShortName = _coconut.TypeAliasType("ShortName", 'str')  #28 (line in Coconut source)
 else:  #28 (line in Coconut source)
     ShortName = _coconut_type_alias('ShortName', 'str', _coconut.globals())  #28 (line in Coconut source)
 
 #: newtype Description
 if TYPE_CHECKING:  #30 (line in Coconut source)
-    Description: _coconut.typing.TypeAlias = 'str'  #30 (line in Coconut source)
+    Description = _coconut.TypeAliasType("Description", 'str')  #30 (line in Coconut source)
 else:  #30 (line in Coconut source)
     Description = _coconut_type_alias('Description', 'str', _coconut.globals())  #30 (line in Coconut source)
 
 #: newtype Header
 if TYPE_CHECKING:  #32 (line in Coconut source)
-    Header: _coconut.typing.TypeAlias = 'str'  #32 (line in Coconut source)
+    Header = _coconut.TypeAliasType("Header", 'str')  #32 (line in Coconut source)
 else:  #32 (line in Coconut source)
     Header = _coconut_type_alias('Header', 'str', _coconut.globals())  #32 (line in Coconut source)
 
 #: newtype Footer
 if TYPE_CHECKING:  #34 (line in Coconut source)
-    Footer: _coconut.typing.TypeAlias = 'str'  #34 (line in Coconut source)
+    Footer = _coconut.TypeAliasType("Footer", 'str')  #34 (line in Coconut source)
 else:  #34 (line in Coconut source)
     Footer = _coconut_type_alias('Footer', 'str', _coconut.globals())  #34 (line in Coconut source)
 
 #: type Version = Text
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    Version: _coconut.typing.TypeAlias = 'str'  #36 (line in Coconut source)
+    Version = _coconut.TypeAliasType("Version", 'str')  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     Version = _coconut_type_alias('Version', 'str', _coconut.globals())  #36 (line in Coconut source)
 
 #: newtype HelpMessage
 if TYPE_CHECKING:  #38 (line in Coconut source)
-    HelpMessage: _coconut.typing.TypeAlias = 'str'  #38 (line in Coconut source)
+    HelpMessage = _coconut.TypeAliasType("HelpMessage", 'str')  #38 (line in Coconut source)
 else:  #38 (line in Coconut source)
     HelpMessage = _coconut_type_alias('HelpMessage', 'str', _coconut.globals())  #38 (line in Coconut source)
 

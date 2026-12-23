@@ -1,0 +1,162 @@
+"""
+System.Cron.Parser (from the cron package): schedules and crontabs as they're
+usually written.
+
+    parseCronSchedule("*/15 9-17 * * mon-fri")
+    parseCronSchedule("@daily")
+"""
+
+import typing as T
+
+from prelude.base.classes import alt, seqAl, seqAr
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Maybe
+from prelude.Data.Attoparsec.Text import (
+    Parser, char, choice, decimal, endOfInput, notInClass, parseOnly, sepBy, sepBy1, skipMany, skipSpace, skipWhile,
+    string, takeTill, takeWhile1,
+)
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.System.Cron.Types import (
+    BaseField, CommandEntry, CronCommand, CronField, CronSchedule, Crontab, CrontabEntry, EnvVariable, Field,
+    ListField, Star, daily, hourly, mkDayOfMonthSpec, mkDayOfWeekSpec, mkHourSpec, mkMinuteSpec, mkMonthSpec,
+    mkRangeField, mkSpecificField, mkStepField, monthly, weekly, yearly,
+)
+
+
+def _checked[A, B](check: A -> Maybe[B], message: str, p: Parser[A]) -> Parser[B] =
+    """What check makes of the parser's result, or a failure."""
+    p.__bind__(x => check(x) |> made => (
+        Parser.__pure__(made.x) if made `isinstance` Just else Parser.__fail__(message)  # type: ignore
+    ))
+
+
+def _names(names: str) -> Parser[int] =
+    """The number of a name, counting from 1."""
+    choice([string(name).__fmap__(const(i)) for i, name in enumerate(names.split(), 1)])
+
+
+def _field(number: Parser[int]) -> Parser[CronField] =
+    """A field whose numbers are written as this parser reads them."""
+
+    @do
+    async def in_range() -> Parser[BaseField]:
+        begin = await number
+        await char("-")
+        return _checked(mkRangeField$(begin), "start of range must be less than or equal to end", number)
+
+    base: Parser[BaseField] = choice([
+        in_range(),
+        char("*").__fmap__(const(Star())),
+        _checked(mkSpecificField, "specific field value out of range", number),
+    ])
+
+    @do
+    async def stepped() -> Parser[CronField]:
+        field = await base
+        await char("/")
+        return _checked(mkStepField$(field), "invalid stepping", decimal)
+
+    @do
+    async def several() -> Parser[CronField]:
+        first, *others = await sepBy1(base, char(","))
+        if not others:
+            return Parser.__fail__("invalid singleton list")
+        return Parser.__pure__(ListField(NonEmpty(first, others)))
+
+    choice([stepped(), several(), base.__fmap__(Field)])
+
+
+_months: Parser[int] = _names("jan feb mar apr may jun jul aug sep oct nov dec") `alt` decimal
+_days: Parser[int] = _names("mon tue wed thu fri sat sun") `alt` decimal
+
+
+@do
+async def _classic() -> Parser[CronSchedule]:
+    """Five fields with a space between each."""
+    minute = await _checked(mkMinuteSpec, "minutes out of range", _field(decimal))
+    await char(" ")
+    hour = await _checked(mkHourSpec, "hours out of range", _field(decimal))
+    await char(" ")
+    day_of_month = await _checked(mkDayOfMonthSpec, "day of month out of range", _field(decimal))
+    await char(" ")
+    month = await _checked(mkMonthSpec, "month out of range", _field(_months))
+    await char(" ")
+    day_of_week = await _checked(mkDayOfWeekSpec, "day of week out of range", _field(_days))
+    return Parser.__pure__(CronSchedule(minute, hour, day_of_month, month, day_of_week))
+
+
+#: cronScheduleLoose :: Parser CronSchedule
+#: -- a schedule, with anything after it
+cronScheduleLoose: Parser[CronSchedule] = choice([
+    *(
+        string(name).__fmap__(const(schedule))
+        for name, schedule in [
+            ("@yearly", yearly), ("@monthly", monthly), ("@weekly", weekly), ("@daily", daily), ("@hourly", hourly),
+        ]
+    ),
+    _classic(),
+])
+
+#: cronSchedule :: Parser CronSchedule
+#: -- just a schedule, like "0 12 * * 1-5" or "@hourly". Months and days of the
+#: --  week can have names, in lowercase
+cronSchedule: Parser[CronSchedule] = seqAl(cronScheduleLoose, endOfInput)
+
+
+@do
+async def _variable() -> Parser[CrontabEntry]:
+    name = await takeWhile1(notInClass(" ="))
+    await skipSpace
+    await char("=")
+    await skipSpace
+    value = await takeWhile1((not) .. .isspace())
+    await skipWhile(c => c in " \t")
+    return Parser.__pure__(EnvVariable(name, value))
+
+
+@do
+async def _command() -> Parser[CrontabEntry]:
+    schedule = await cronScheduleLoose
+    await skipSpace
+    command = await takeTill((.=="\n"))
+    return Parser.__pure__(CommandEntry(schedule, CronCommand(command)))
+
+
+#: crontabEntry :: Parser CrontabEntry
+#: -- a line like "0 0 * * * backup" or "NAME=value"
+crontabEntry: Parser[CrontabEntry] = seqAr(skipSpace, _variable() `alt` _command())
+
+_comment: Parser[T.Any] = seqAr(seqAr(skipSpace, char("#")), skipWhile((.!="\n")))
+
+#: crontab :: Parser Crontab
+#: -- the lines of a crontab, with comments that start with #
+crontab: Parser[Crontab] = sepBy(seqAr(skipMany(_comment), crontabEntry), char("\n")).__fmap__(Crontab)
+
+
+def parseCronSchedule(s: str) -> Either[str, CronSchedule] =
+    """
+    parseCronSchedule :: Text -> Either String CronSchedule
+    -- in any mix of cases
+    """
+    parseOnly(cronSchedule, s.lower())
+
+
+def parseCrontab(s: str) -> Either[str, Crontab] =
+    """parseCrontab :: Text -> Either String Crontab"""
+    parseOnly(crontab, s)
+
+
+def parseCrontabEntry(s: str) -> Either[str, CrontabEntry] =
+    """parseCrontabEntry :: Text -> Either String CrontabEntry"""
+    parseOnly(crontabEntry, s)
+
+
+__all__ = [
+    "cronScheduleLoose",
+    "cronSchedule",
+    "crontabEntry",
+    "crontab",
+    "parseCronSchedule",
+    "parseCrontab",
+    "parseCrontabEntry",
+]

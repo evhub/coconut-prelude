@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d98bc9a
+# __coconut_hash__ = 0xe83ef51b
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Text/XML/Cursor.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ precedence, from left to right, so what's after $// and the like needs parenthes
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -151,7 +151,7 @@ class Cursor():  #37 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #60 (line in Coconut source)
 
 if TYPE_CHECKING:  #64 (line in Coconut source)
-    Axis: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[Cursor], T.List[Cursor]]'  #64 (line in Coconut source)
+    Axis = _coconut.TypeAliasType("Axis", '_coconut.typing.Callable[[Cursor], T.List[Cursor]]')  #64 (line in Coconut source)
 else:  #64 (line in Coconut source)
     Axis = _coconut_type_alias('Axis', '_coconut.typing.Callable[[Cursor], T.List[Cursor]]', _coconut.globals())  #64 (line in Coconut source)
 

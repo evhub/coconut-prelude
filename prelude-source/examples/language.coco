@@ -112,7 +112,9 @@ operators = makeExprParser(foldl1$(App) <$> some(atom), [
 
 # Evaluation
 
-type Value = int | (Value -> Eval[Value])
+data Function(call: Value -> Eval[Value])
+
+type Value = int | Function
 type Env = T.Mapping[str, Value]
 type Eval[A] = RWST[Env, T.Any, int, Either[str, T.Any], A]
 
@@ -129,11 +131,11 @@ async def ev(e: Expr) -> Eval[Value]:
         case Var(name_):
             return maybe(throwError(f"no variable {name_}"), pure, Map.lookup(name_, env))
         case Lam(param, inside):
-            return pure(x => local(_ => Map.insert(param, x, env), ev(inside)))
+            return pure(Function(x => local(_ => Map.insert(param, x, env), ev(inside))))
         case App(f, x):
             func = await ev(f)
             arg = await ev(x)
-            return func(arg) if callable(func) else throwError(f"{func} isn't a function")
+            return func.call(arg) if func `isinstance` Function else throwError(f"{func} isn't a function")
         case Op(op, a, b):
             left = await ev(a)
             right = await ev(b)
@@ -207,7 +209,7 @@ async def define(source: str) -> StateT[Env, IO, str]:
             return pure(message)
         case Right((name_, value, steps)):
             await State.put(Map.insert(name_, value, env))
-            return pure(f"{name_} = {'a function' if callable(value) else value}, in {steps} steps")
+            return pure(f"{name_} = {'a function' if value `isinstance` Function else value}, in {steps} steps")
 
 
 settings = Settings(completeWord_(Nothing(), c => not isAlpha(c), names))

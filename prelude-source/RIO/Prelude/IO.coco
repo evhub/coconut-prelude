@@ -1,0 +1,57 @@
+"""
+RIO.Prelude.IO: reading and writing files, whose text is always UTF-8.
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+from prelude.Data.ByteString.Builder import hPutBuilder as _hPutBuilder
+from prelude.Data.ByteString import readFile as _read_bytes, writeFile as _write_bytes
+
+readFileBinary = lifted(_read_bytes)
+writeFileBinary = lifted(_write_bytes)
+hPutBuilder = lifted(_hPutBuilder)
+
+
+@lifted
+def readFileUtf8(path: str) -> IO[str] =
+    """
+    readFileUtf8 :: MonadIO m => FilePath -> m Text
+    """
+    _read_bytes(path).__fmap__(.decode())
+
+
+@lifted
+def writeFileUtf8(path: str, text: str) -> IO[Unit] =
+    """
+    writeFileUtf8 :: MonadIO m => FilePath -> Text -> m ()
+    """
+    _write_bytes(path, text.encode())
+
+
+def withLazyFile(path: str, inner: bytes -> T.Any) -> T.Any =
+    """
+    withLazyFile :: MonadUnliftIO m => FilePath -> (ByteString -> m a) -> m a
+    -- (which isn't lazy here: for big files, see Conduit)
+    """
+    unlifted((p, func) => _read_bytes(p).__bind__(func), 1)(path, inner)
+
+
+def withLazyFileUtf8(path: str, inner: str -> T.Any) -> T.Any =
+    """
+    withLazyFileUtf8 :: MonadUnliftIO m => FilePath -> (Text -> m a) -> m a
+    """
+    withLazyFile(path, .decode() ..> inner)
+
+
+__all__ = [
+    "readFileBinary",
+    "writeFileBinary",
+    "hPutBuilder",
+    "readFileUtf8",
+    "writeFileUtf8",
+    "withLazyFile",
+    "withLazyFileUtf8",
+]

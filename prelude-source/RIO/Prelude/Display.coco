@@ -1,0 +1,81 @@
+"""
+RIO.Prelude.Display: showing things to people, as log messages do. A
+Utf8Builder is a str.
+"""
+
+import typing as T
+import numbers as _numbers
+
+from prelude.base.classes import noInstance
+from prelude.base.instances import defines, method
+from prelude.base.show import show
+from prelude.Control.Exception import displayException
+from prelude.System.Process.Typed import ProcessConfig, setEnvInherit
+from prelude.UnliftIO.IO.File import writeBinaryFile
+
+type Utf8Builder = str
+
+
+case def display:
+    """
+    class Display a where
+        display :: a -> Utf8Builder
+        textDisplay :: a -> Text
+    -- something as a person would write it: a str is itself, and a type of
+    --  yours says how with a __display__ method. (For what a programmer
+    --  would write, there's displayShow)
+    """
+    type(x: T.Any) -> Utf8Builder
+    case(x if x `defines` "__display__") = method(x, "__display__")()
+    case(x `isinstance` str) = str(x)
+    case(x `isinstance` BaseException) = displayException(x)
+    case(x `isinstance` ProcessConfig) = show(setEnvInherit(x))  # type: ignore
+    case(x `isinstance` _numbers.Number if not x `isinstance` bool) = str(x)
+    case(x) = noInstance("Display", x)
+
+
+textDisplay = display
+
+
+def displayShow(x: T.Any) -> Utf8Builder =
+    """
+    displayShow :: Show a => a -> Utf8Builder
+    """
+    show(x)
+
+
+def displayBytesUtf8(bs: bytes) -> Utf8Builder =
+    """
+    displayBytesUtf8 :: ByteString -> Utf8Builder
+    -- text in UTF-8 (whatever isn't becomes replacement characters)
+    """
+    bs.decode(errors="replace")
+
+
+def utf8BuilderToText(builder: Utf8Builder) -> str =
+    """
+    utf8BuilderToText :: Utf8Builder -> Text
+    """
+    builder
+
+
+utf8BuilderToLazyText = utf8BuilderToText
+
+
+def writeFileUtf8Builder(path: str, builder: Utf8Builder) -> T.Any =
+    """
+    writeFileUtf8Builder :: MonadIO m => FilePath -> Utf8Builder -> m ()
+    """
+    writeBinaryFile(path, builder.encode())
+
+
+__all__ = [
+    "display",
+    "textDisplay",
+    "displayShow",
+    "displayBytesUtf8",
+    "utf8BuilderToText",
+    "utf8BuilderToLazyText",
+    "writeFileUtf8Builder",
+    "Utf8Builder",
+]

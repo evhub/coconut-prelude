@@ -1,0 +1,324 @@
+"""
+System.Cron.Types (from the cron package): when to run something.
+
+    # every quarter of an hour, on weekdays
+    everyMinute._replace(
+        minute=Minutes(StepField(Star(), 15)),
+        dayOfWeek=DaysOfWeek(Field(RangeField(1, 5))),
+    )
+
+The functions whose names start with mk check that the numbers they're given
+make sense; the constructors don't. It's usually easier to write a schedule as
+text, for System.Cron.Parser's parseCronSchedule.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.List.NonEmpty import NonEmpty, toList
+
+
+# Fields:
+
+
+union BaseField:
+    """
+    data BaseField = Star | SpecificField' SpecificField | RangeField' RangeField
+    -- Star() matches anything, SpecificField(1) only 1, and RangeField(1, 3)
+    --  from 1 to 3. (Haskell's are wrapped twice, since each of these is a
+    --  type there too)
+    """
+    data Star
+    data SpecificField(specificField: int)
+    data RangeField(rfBegin: int, rfEnd: int)
+
+    with:
+        def __show__(self) -> str = _written(self)
+
+
+union CronField:
+    """
+    data CronField = Field BaseField | ListField (NonEmpty BaseField) | StepField' StepField
+    -- ListField(fs) matches what any of fs do, and StepField(f, n) every nth
+    --  of what f does. A list of one field is the same as that field
+    """
+    data Field(field: BaseField)
+    data ListField(fields: NonEmpty[BaseField])
+    data StepField(sfField: BaseField, sfStepping: int)
+
+    with:
+        def __show__(self) -> str = _written(self)
+
+        def __eq__(self, other: object) -> bool =
+            other `isinstance` CronField and _parts(self) == _parts(other)
+
+        def __ne__(self, other: object) -> bool = not self == other
+
+        def __hash__(self) -> int = hash(_parts(self))
+
+
+case def _parts:
+    """What makes a field equal to another."""
+    type(field: CronField) -> (T.List[BaseField]; int) | T.Tuple[T.Any, ...]
+    case(Field(f)) = (1, f)
+    case(ListField(fs)) = (1, *toList(fs))
+    case(StepField(f, step)) = (step, "/", f)
+
+
+def mkSpecificField(n: int) -> Maybe[BaseField] =
+    """
+    mkSpecificField :: Int -> Maybe SpecificField
+    -- nothing for a negative number
+    """
+    Just(SpecificField(n)) if n >= 0 else nothing
+
+
+def mkRangeField(begin: int, end: int) -> Maybe[BaseField] =
+    """
+    mkRangeField :: Int -> Int -> Maybe RangeField
+    -- nothing if it ends before it begins
+    """
+    Just(RangeField(begin, end)) if begin <= end else nothing
+
+
+def mkStepField(field: BaseField, step: int) -> Maybe[CronField] =
+    """
+    mkStepField :: BaseField -> Int -> Maybe StepField
+    -- nothing for a step that isn't positive
+    """
+    Just(StepField(field, step)) if step > 0 else nothing
+
+
+# The parts of a schedule:
+
+
+data Minutes(minuteSpec: CronField):
+    """newtype MinuteSpec = Minutes {minuteSpec :: CronField}"""
+    def __show__(self) -> str = _written(self)
+
+
+data Hours(hourSpec: CronField):
+    """newtype HourSpec = Hours {hourSpec :: CronField}"""
+    def __show__(self) -> str = _written(self)
+
+
+data DaysOfMonth(dayOfMonthSpec: CronField):
+    """newtype DayOfMonthSpec = DaysOfMonth {dayOfMonthSpec :: CronField}"""
+    def __show__(self) -> str = _written(self)
+
+
+data Months(monthSpec: CronField):
+    """newtype MonthSpec = Months {monthSpec :: CronField}"""
+    def __show__(self) -> str = _written(self)
+
+
+data DaysOfWeek(dayOfWeekSpec: CronField):
+    """
+    newtype DayOfWeekSpec = DaysOfWeek {dayOfWeekSpec :: CronField}
+    -- Sunday is both 0 and 7
+    """
+    def __show__(self) -> str = _written(self)
+
+
+type MinuteSpec = Minutes
+type HourSpec = Hours
+type DayOfMonthSpec = DaysOfMonth
+type MonthSpec = Months
+type DayOfWeekSpec = DaysOfWeek
+
+
+case def _within:
+    """Whether all of a field's numbers are between least and most."""
+    type(least: int, most: int, field: BaseField | CronField) -> bool
+    case(_, _, Star()) = True
+    case(least, most, SpecificField(n)) = least <= n <= most
+    case(least, most, RangeField(begin, end)) = least <= begin <= most and least <= end <= most
+    case(least, most, Field(f)) = _within(least, most, f)
+    case(least, most, ListField(fs)) = all(map(_within$(least, most), toList(fs)))
+    case(least, most, StepField(f, step)) = _within(least, most, f) and least <= step <= most
+
+
+def _checked[Spec](make: CronField -> Spec, least: int, most: int, field: CronField) -> Maybe[Spec] =
+    Just(make(field)) if _within(least, most, field) else nothing
+
+
+def mkMinuteSpec(field: CronField) -> Maybe[Minutes] =
+    """
+    mkMinuteSpec :: CronField -> Maybe MinuteSpec
+    -- nothing if a number isn't between 0 and 59
+    """
+    _checked(Minutes, 0, 59, field)
+
+
+def mkHourSpec(field: CronField) -> Maybe[Hours] =
+    """
+    mkHourSpec :: CronField -> Maybe HourSpec
+    -- nothing if a number isn't between 0 and 23
+    """
+    _checked(Hours, 0, 23, field)
+
+
+def mkDayOfMonthSpec(field: CronField) -> Maybe[DaysOfMonth] =
+    """
+    mkDayOfMonthSpec :: CronField -> Maybe DayOfMonthSpec
+    -- nothing if a number isn't between 1 and 31
+    """
+    _checked(DaysOfMonth, 1, 31, field)
+
+
+def mkMonthSpec(field: CronField) -> Maybe[Months] =
+    """
+    mkMonthSpec :: CronField -> Maybe MonthSpec
+    -- nothing if a number isn't between 1 and 12
+    """
+    _checked(Months, 1, 12, field)
+
+
+def mkDayOfWeekSpec(field: CronField) -> Maybe[DaysOfWeek] =
+    """
+    mkDayOfWeekSpec :: CronField -> Maybe DayOfWeekSpec
+    -- nothing if a number isn't between 0 and 7
+    """
+    _checked(DaysOfWeek, 0, 7, field)
+
+
+# Schedules:
+
+
+data CronSchedule(
+    minute: Minutes,
+    hour: Hours,
+    dayOfMonth: DaysOfMonth,
+    month: Months,
+    dayOfWeek: DaysOfWeek,
+):
+    """
+    data CronSchedule = CronSchedule {minute :: MinuteSpec, hour :: HourSpec, dayOfMonth :: DayOfMonthSpec, month :: MonthSpec, dayOfWeek :: DayOfWeekSpec}
+    -- which minutes to run something in. If both its day of the month and of
+    --  the week are given, then only one has to match
+    """
+    def __show__(self) -> str = "CronSchedule " + _written(self)
+
+
+#: everyMinute :: CronSchedule
+#: -- * * * * *
+everyMinute = CronSchedule(
+    Minutes(Field(Star())), Hours(Field(Star())), DaysOfMonth(Field(Star())), Months(Field(Star())),
+    DaysOfWeek(Field(Star())),
+)
+
+#: hourly :: CronSchedule
+#: -- 0 * * * *
+hourly = everyMinute._replace(minute=Minutes(Field(SpecificField(0))))
+
+#: daily :: CronSchedule
+#: -- 0 0 * * *
+daily = hourly._replace(hour=Hours(Field(SpecificField(0))))
+
+#: weekly :: CronSchedule
+#: -- 0 0 * * 0
+weekly = daily._replace(dayOfWeek=DaysOfWeek(Field(SpecificField(0))))
+
+#: monthly :: CronSchedule
+#: -- 0 0 1 * *
+monthly = daily._replace(dayOfMonth=DaysOfMonth(Field(SpecificField(1))))
+
+#: yearly :: CronSchedule
+#: -- 0 0 1 1 *
+yearly = monthly._replace(month=Months(Field(SpecificField(1))))
+
+
+# Crontabs:
+
+
+data CronCommand(cronCommand: str):
+    """newtype CronCommand = CronCommand {cronCommand :: Text}"""
+    __record_syntax__ = True
+
+
+union CrontabEntry:
+    """data CrontabEntry = CommandEntry CronSchedule CronCommand | EnvVariable Text Text"""
+    data CommandEntry(schedule: CronSchedule, command: CronCommand)
+    data EnvVariable(name: str, value: str)
+
+    with:
+        def __show__(self) -> str = _written(self)
+
+
+data Crontab(crontabEntries: T.List[CrontabEntry]):
+    """newtype Crontab = Crontab {crontabEntries :: [CrontabEntry]}"""
+    def __show__(self) -> str = _written(self)
+
+
+case def _written:
+    """How a part of a crontab is written."""
+    type(x: T.Any) -> str
+    case(Star()) = "*"
+    case(SpecificField(n)) = str(n)
+    case(RangeField(begin, end)) = f"{begin}-{end}"
+    case(Field(f)) = _written(f)
+    case(ListField(fs)) = ",".join(map(_written, toList(fs)))
+    case(StepField(f, step)) = f"{_written(f)}/{step}"
+    case(CronSchedule(*specs)) = " ".join(map(_written, specs))
+    case(CronCommand(command)) = command
+    case(CommandEntry(schedule, command)) = f"{_written(schedule)} {_written(command)}"
+    case(EnvVariable(name, value)) = f"{name}={value}"
+    case(Crontab(entries)) = "\n".join(map(_written, entries))
+    case(spec) = _written(spec[0])
+
+
+def serializeCronSchedule(schedule: CronSchedule) -> str =
+    """
+    serializeCronSchedule :: CronSchedule -> Text
+    -- as it's written in a crontab, like "0 0 * * 1-5"
+    """
+    _written(schedule)
+
+
+def serializeCrontab(crontab: Crontab) -> str =
+    """serializeCrontab :: Crontab -> Text"""
+    _written(crontab)
+
+
+__all__ = [
+    "BaseField",
+    "CronField",
+    "mkSpecificField",
+    "mkRangeField",
+    "mkStepField",
+    "Minutes",
+    "Hours",
+    "DaysOfMonth",
+    "Months",
+    "DaysOfWeek",
+    "mkMinuteSpec",
+    "mkHourSpec",
+    "mkDayOfMonthSpec",
+    "mkMonthSpec",
+    "mkDayOfWeekSpec",
+    "CronSchedule",
+    "everyMinute",
+    "hourly",
+    "daily",
+    "weekly",
+    "monthly",
+    "yearly",
+    "CronCommand",
+    "CrontabEntry",
+    "Crontab",
+    "serializeCronSchedule",
+    "serializeCrontab",
+    "MinuteSpec",
+    "HourSpec",
+    "DayOfMonthSpec",
+    "MonthSpec",
+    "DayOfWeekSpec",
+    "Star",
+    "SpecificField",
+    "RangeField",
+    "Field",
+    "ListField",
+    "StepField",
+    "CommandEntry",
+    "EnvVariable",
+]

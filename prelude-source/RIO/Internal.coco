@@ -1,0 +1,274 @@
+"""
+RIO.Internal: what RIO's modules share: the RIO type itself, and environments
+that have things in them.
+"""
+
+import typing as T
+import dataclasses as _dataclasses
+
+from prelude.base.classes import Monadic, asActionOf, liftA2, liftIO, mappend, mempty, noInstance
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit
+from prelude.Control.Lens import Lens, field, lens
+from prelude.Control.Lens.Getter import view as _view
+from prelude.Control.Lens.Setter import \set as _set
+from prelude.Control.Monad.IO.Unlift import lifted
+from prelude.Control.Monad.Reader.Class import ask, asks
+from prelude.Control.Monad.Trans.Reader import ReaderT, runReaderT
+from prelude.Data.IORef import newIORef, readIORef, writeIORef
+
+
+# RIO:
+
+
+data RIO[Env, A](unRIO: ReaderT) from Monadic[A]:
+    """
+    newtype RIO env a = RIO { unRIO :: ReaderT env IO a }
+    -- an IO action that can use an environment. What else it can do depends
+    --  on what the environment has: with a LogFunc it can log, with a state
+    --  reference it's a MonadState, and with a write reference a MonadWriter
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> RIO[T.Any, B] = RIO(ReaderT.__pure__(x))
+
+    def __fmap__[B](self, func: A -> B) -> RIO[Env, B] = RIO(self.unRIO.__fmap__(func))
+
+    def __bind__[B](self, func: A -> RIO[Env, B]) -> RIO[Env, B] = RIO(
+        self.unRIO.__bind__(x => asRIO(func(x)).unRIO)
+    )
+
+    @staticmethod
+    def __fail__(msg: str) -> RIO = RIO(ReaderT.__fail__(msg))
+
+    @staticmethod
+    def __mempty__() -> RIO = RIO.__pure__(mempty)
+
+    def __mappend__(self, other: T.Any) -> RIO = liftA2(mappend, self, asRIO(other))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> RIO = RIO(ReaderT.__liftIO__(io))
+
+    @staticmethod
+    def __reader__(func: T.Any) -> RIO = RIO(ReaderT.__reader__(func))
+
+    def __local__(self, func: T.Any) -> RIO = RIO(self.unRIO.__local__(func))
+
+    @staticmethod
+    def __controlT__(func: T.Any) -> RIO = RIO(ReaderT(env => func(runRIO$(env))))
+
+    @staticmethod
+    def __resultT__(state: T.Any) -> Maybe[T.Any] = Just(state)
+
+    @staticmethod
+    def __withRunInIO__(inner: T.Any) -> RIO = RIO(ReaderT(env => inner(runRIO$(env))))
+
+    @staticmethod
+    def __state__(func: T.Any) -> RIO = _with_ref(stateRefL, ref => _stateful(ref, func))
+
+    @staticmethod
+    def __writer__(aw: (T.Any; T.Any)) -> RIO =
+        x, w = aw
+        _with_ref(writeRefL, ref => _stateful(ref, seen => (x, mappend(seen, w))))
+
+    def __listen__(self) -> RIO = _with_ref(
+        writeRefL,
+        ref => _stateful(ref, seen => (seen, seen)),
+    ).__bind__(before => self.__bind__(x => _with_ref(
+        writeRefL,
+        ref => _stateful(ref, after => ((x, after), before)),
+    )))
+
+    def __pass__(self) -> RIO = self.__bind__((def ((x, func)) => _with_ref(
+        writeRefL,
+        ref => _stateful(ref, seen => (x, func(seen))),
+    )))
+
+    def __repr__(self) -> str = "<RIO>"
+
+
+_nullRIO: RIO = RIO.__pure__(None)
+
+
+def asRIO(m: T.Any) -> RIO =
+    """
+    asRIO :: RIO env a -> RIO env a
+    -- resolves placeholders like pure(x), liftIO(io), and logInfo(msg) to RIO
+    """
+    m `asActionOf` _nullRIO
+
+
+def rio[Env, A](func: Env -> IO[A]) -> RIO[Env, A] =
+    """
+    rio :: (env -> IO a) -> RIO env a
+    -- an action from a function (which is RIO . ReaderT in Haskell)
+    """
+    RIO(ReaderT(func))
+
+
+def runRIO[Env, A](env: Env, m: RIO[Env, A] | T.Any) -> IO[A] =
+    """
+    runRIO :: MonadIO m => env -> RIO env a -> m a
+    """
+    runReaderT(asRIO(m).unRIO, env)
+
+
+def liftRIO(m: RIO[T.Any, T.Any]) -> T.Any =
+    """
+    liftRIO :: (MonadIO m, MonadReader env m) => RIO env a -> m a
+    -- does m in some other monad with its environment
+    """
+    ask.__bind__(env => liftIO(runRIO(env, m)))
+
+
+def mapRIO[Outer, Inner, A](func: Outer -> Inner, m: RIO[Inner, A] | T.Any) -> RIO[Outer, A] =
+    """
+    mapRIO :: (outer -> inner) -> RIO inner a -> RIO outer a
+    -- m, with the environment that func gets from the one there is
+    """
+    rio(outer => runRIO(func(outer), m))
+
+
+# Lenses, for environments:
+
+
+def view(l: T.Any, *s: T.Any) -> T.Any =
+    """
+    view :: MonadReader s m => Getting a s a -> m a
+    -- what a lens is on in the environment: await view(logFuncL). (Like
+    --  Haskell's, whose functions are readers too, it can also be given what
+    --  to look at: view(l, s))
+    """
+    _view(l, *s) if s else asks(_view$(l))
+
+
+def _field_names(env: T.Any) -> str$[] = (
+    env._fields if env `isinstance` tuple and hasattr(env, "_fields")  # type: ignore
+    else [f.name for f in _dataclasses.fields(env)] if _dataclasses.is_dataclass(env)
+    else []
+)
+
+
+def _found(tp: type, name: str, env: T.Any) -> Lens?:
+    """A lens from env onto its value of a type, if it has one."""
+    if env `isinstance` tp:
+        return ident
+    if env `defines` name:
+        return method(env, name)()
+    parts = [(field_name, getattr(env, field_name)) for field_name in _field_names(env)]
+    direct = [field(field_name) for field_name, part in parts if part `isinstance` tp]
+    if len(direct) > 1:
+        raise TypeError(
+            f"{type(env).__name__} has more than one {tp.__name__}, so it needs a static {name} method that returns a lens"
+        )
+    if direct:
+        return direct[0]
+    nested = (
+        field(field_name) .. inner
+        for field_name, part in parts
+        for inner in (_found(tp, name, part),)
+        if inner is not None
+    )
+    return next(nested, None)
+
+
+def has(tp: type, class_name: str, name: str) -> Lens =
+    """
+    has(tp, class_name, name) is Haskell's usual class of environments that
+    have a value of a type, as the lens that's its one method:
+
+        class HasConfig env where
+            configL :: Lens' env Config
+
+        configL = has(Config, "HasConfig", "__configL__")
+
+    An instance is a type's static __configL__ method, which returns a lens.
+    But an environment rarely needs one: a Config itself is an instance, and
+    so is a data type (or a namedtuple or dataclass) with a field that's a
+    Config, or with a field that has one.
+    """
+    lens(env => _view(at(env), env), (env, x) => _set(at(env), x, env)) where:
+        def at(env: T.Any) -> T.Any =
+            found = _found(tp, name, env)
+            found if found is not None else noInstance(class_name, env)
+
+
+# References:
+
+
+data SomeRef[A](get: IO[A], put: A -> IO[Unit]):
+    """
+    data SomeRef a
+    -- a reference to a value, whatever it's kept in: SomeRef(get, put)
+    """
+    def __repr__(self) -> str = "<SomeRef>"
+
+
+@lifted
+def newSomeRef(x: T.Any) -> IO[SomeRef[T.Any]] =
+    """
+    newSomeRef :: MonadIO m => a -> m (SomeRef a)
+    """
+    newIORef(x).__fmap__(ref => SomeRef(readIORef(ref), writeIORef$(ref)))
+
+
+newUnboxedSomeRef = newSomeRef
+
+
+def readSomeRef(ref: SomeRef[T.Any]) -> T.Any =
+    """
+    readSomeRef :: MonadIO m => SomeRef a -> m a
+    """
+    liftIO(ref.get)
+
+
+def writeSomeRef(ref: SomeRef[T.Any], x: T.Any) -> T.Any =
+    """
+    writeSomeRef :: MonadIO m => SomeRef a -> a -> m ()
+    """
+    liftIO(ref.put(x))
+
+
+def modifySomeRef(ref: SomeRef[T.Any], func: T.Any -> T.Any) -> T.Any =
+    """
+    modifySomeRef :: MonadIO m => SomeRef a -> (a -> a) -> m ()
+    """
+    liftIO(_stateful(ref, x => ((), func(x))))
+
+
+def _stateful[S, A](ref: SomeRef[S], func: S -> (A; S)) -> IO[A] =
+    ref.get.__fmap__(func).__bind__((def ((x, s)) => ref.put(s).__fmap__(_ => x)))
+
+
+#: class HasStateRef s env | env -> s where
+#:     stateRefL :: Lens' env (SomeRef s)
+#: -- environments that make RIO a MonadState
+stateRefL: Lens = has(SomeRef, "HasStateRef", "__stateRefL__")
+
+#: class HasWriteRef w env | env -> w where
+#:     writeRefL :: Lens' env (SomeRef w)
+#: -- environments that make RIO a MonadWriter
+writeRefL: Lens = has(SomeRef, "HasWriteRef", "__writeRefL__")
+
+
+def _with_ref(l: Lens, func: SomeRef[T.Any] -> IO[T.Any]) -> RIO = rio(env => func(_view(l, env)))
+
+
+__all__ = [
+    "RIO",
+    "asRIO",
+    "rio",
+    "runRIO",
+    "liftRIO",
+    "mapRIO",
+    "view",
+    "has",
+    "SomeRef",
+    "newSomeRef",
+    "newUnboxedSomeRef",
+    "readSomeRef",
+    "writeSomeRef",
+    "modifySomeRef",
+    "stateRefL",
+    "writeRefL",
+]

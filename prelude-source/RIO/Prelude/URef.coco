@@ -1,0 +1,25 @@
+"""
+RIO.Prelude.URef: references to unboxed values, which are just IORefs in
+Python.
+"""
+
+from prelude.Data.IORef import IORef
+from prelude.UnliftIO.IORef import modifyIORef, newIORef, readIORef, writeIORef
+
+URef = IORef
+IOURef = IORef
+
+newURef = newIORef
+readURef = readIORef
+writeURef = writeIORef
+modifyURef = modifyIORef
+
+
+__all__ = [
+    "URef",
+    "IOURef",
+    "newURef",
+    "readURef",
+    "writeURef",
+    "modifyURef",
+]

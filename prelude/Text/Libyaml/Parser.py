@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdb080d3e
+# __coconut_hash__ = 0xe236d490
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Text/Libyaml/Parser.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ documents can be nested as deeply as you like.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -143,12 +143,12 @@ from prelude.Text.Libyaml.Types import _tag  #40 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #64 (line in Coconut source)
-    _State: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_Parser], _Step]'  #64 (line in Coconut source)
+    _State = _coconut.TypeAliasType("_State", '_coconut.typing.Callable[[_Parser], _Step]')  #64 (line in Coconut source)
 else:  #64 (line in Coconut source)
     _State = _coconut_type_alias('_State', '_coconut.typing.Callable[[_Parser], _Step]', _coconut.globals())  #64 (line in Coconut source)
 
 if TYPE_CHECKING:  # an event, where it starts and ends, and the parser after it  #65 (line in Coconut source)
-    _Step: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[Event, int, int, _Parser])'  # an event, where it starts and ends, and the parser after it  #65 (line in Coconut source)
+    _Step = _coconut.TypeAliasType("_Step", '(_coconut.typing.Tuple[Event, int, int, _Parser])')  # an event, where it starts and ends, and the parser after it  #65 (line in Coconut source)
 else:  # an event, where it starts and ends, and the parser after it  #65 (line in Coconut source)
     _Step = _coconut_type_alias('_Step', '(_coconut.typing.Tuple[Event, int, int, _Parser])', _coconut.globals())  # an event, where it starts and ends, and the parser after it  #65 (line in Coconut source)
 

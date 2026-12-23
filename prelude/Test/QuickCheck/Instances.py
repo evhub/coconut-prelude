@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe06029b3
+# __coconut_hash__ = 0x13788b07
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Test/QuickCheck/Instances.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ imported, and gives
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -211,12 +211,12 @@ class _FixedArbitrary(Fixed):  #90 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #94 (line in Coconut source)
 
 if TYPE_CHECKING:  #97 (line in Coconut source)
-    _Ratio: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, Positive[int]])'  #97 (line in Coconut source)
+    _Ratio = _coconut.TypeAliasType("_Ratio", '(_coconut.typing.Tuple[int, Positive[int]])')  #97 (line in Coconut source)
 else:  #97 (line in Coconut source)
     _Ratio = _coconut_type_alias('_Ratio', '(_coconut.typing.Tuple[int, Positive[int]])', _coconut.globals())  #97 (line in Coconut source)
 
 if TYPE_CHECKING:  #98 (line in Coconut source)
-    _Parts: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[float, float])'  #98 (line in Coconut source)
+    _Parts = _coconut.TypeAliasType("_Parts", '(_coconut.typing.Tuple[float, float])')  #98 (line in Coconut source)
 else:  #98 (line in Coconut source)
     _Parts = _coconut_type_alias('_Parts', '(_coconut.typing.Tuple[float, float])', _coconut.globals())  #98 (line in Coconut source)
 
@@ -491,7 +491,7 @@ class _UUIDArbitrary():  #215 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #219 (line in Coconut source)
 
 if TYPE_CHECKING:  #222 (line in Coconut source)
-    _Branch: _coconut.typing.TypeAlias = 'NonEmpty[Natural]'  #222 (line in Coconut source)
+    _Branch = _coconut.TypeAliasType("_Branch", 'NonEmpty[Natural]')  #222 (line in Coconut source)
 else:  #222 (line in Coconut source)
     _Branch = _coconut_type_alias('_Branch', 'NonEmpty[Natural]', _coconut.globals())  #222 (line in Coconut source)
 

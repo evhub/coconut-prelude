@@ -1,0 +1,29 @@
+"""
+RIO.File: UnliftIO.IO.File, for writing files all at once, and for good.
+"""
+
+from prelude.UnliftIO.IO.File import (
+    ensureFileDurable,
+    withBinaryFileDurable,
+    withBinaryFileAtomic,
+    withBinaryFileDurableAtomic,
+    writeBinaryFile,
+    writeBinaryFileAtomic,
+    writeBinaryFileDurable,
+    writeBinaryFileDurableAtomic,
+)  # NOQA (re-exported)
+
+from prelude.UnliftIO.IO import withBinaryFile  # NOQA (re-exported)
+
+
+__all__ = [
+    "withBinaryFile",
+    "ensureFileDurable",
+    "withBinaryFileDurable",
+    "withBinaryFileAtomic",
+    "withBinaryFileDurableAtomic",
+    "writeBinaryFile",
+    "writeBinaryFileAtomic",
+    "writeBinaryFileDurable",
+    "writeBinaryFileDurableAtomic",
+]

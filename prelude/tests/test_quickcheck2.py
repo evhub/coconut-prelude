@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa63ebe86
+# __coconut_hash__ = 0x802ef77b
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/tests/test_quickcheck2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -109,7 +109,7 @@ from prelude.Test.QuickCheck import _coconut_op_U2e_U26_U26_U2e  #13 (line in Co
 from prelude.Test.QuickCheck import _coconut_op_U2e_U7c_U7c_U2e  #13 (line in Coconut source)
 
 if TYPE_CHECKING:  #15 (line in Coconut source)
-    IntToStr: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[int], str]'  #15 (line in Coconut source)
+    IntToStr = _coconut.TypeAliasType("IntToStr", '_coconut.typing.Callable[[int], str]')  #15 (line in Coconut source)
 else:  #15 (line in Coconut source)
     IntToStr = _coconut_type_alias('IntToStr', '_coconut.typing.Callable[[int], str]', _coconut.globals())  #15 (line in Coconut source)
 

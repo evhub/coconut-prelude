@@ -266,6 +266,11 @@ def test_report(tmp_path) -> None:
     assert tidyTails(KDE("time", [1, 2, 3, 4], [0, 5, 6, 0.01])) == KDE("time", [2, 3], [5, 6])
 
 
+def _fastest(report: Report) -> float =
+    """The least time per iteration (a busy machine makes some take longer, which changes the mean)."""
+    min(m.measTime / m.measIters for m in report.reportMeasured)
+
+
 def test_program(tmp_path, capsys) -> None:
     cleaned = IORef(0)
     benchmarks = [
@@ -294,7 +299,7 @@ def test_program(tmp_path, capsys) -> None:
     )
     match unIO(readJSONReports(files["a.json"])):
         case Right((_, _, [small, large])):
-            assert small.reportAnalysis.anMean.estPoint < large.reportAnalysis.anMean.estPoint
+            assert _fastest(small) < _fastest(large)
             assert unIO(readRecords(Report, files["a.raw"])) == Right([small, large])
         case other:
             assert False, other

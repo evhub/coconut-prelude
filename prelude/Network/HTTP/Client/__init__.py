@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd8b2475d
+# __coconut_hash__ = 0x9a89fc7
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Network/HTTP/Client/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ Just(res.responseCookieJar).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -792,7 +792,7 @@ else:  #348 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #359 (line in Coconut source)
-    ProxyOverride: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[Request], Request]'  #359 (line in Coconut source)
+    ProxyOverride = _coconut.TypeAliasType("ProxyOverride", '_coconut.typing.Callable[[Request], Request]')  #359 (line in Coconut source)
 else:  #359 (line in Coconut source)
     ProxyOverride = _coconut_type_alias('ProxyOverride', '_coconut.typing.Callable[[Request], Request]', _coconut.globals())  #359 (line in Coconut source)
 
@@ -965,7 +965,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(managerSetSecureProxy)  #455 (l
 
 
 if TYPE_CHECKING:  #463 (line in Coconut source)
-    _Key: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[bool, bytes, int, Maybe[Proxy]])'  #463 (line in Coconut source)
+    _Key = _coconut.TypeAliasType("_Key", '(_coconut.typing.Tuple[bool, bytes, int, Maybe[Proxy]])')  #463 (line in Coconut source)
 else:  #463 (line in Coconut source)
     _Key = _coconut_type_alias('_Key', '(_coconut.typing.Tuple[bool, bytes, int, Maybe[Proxy]])', _coconut.globals())  #463 (line in Coconut source)
 
@@ -1147,7 +1147,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_connect)  #566 (line in Coconu
 
 
 if TYPE_CHECKING:  #598 (line in Coconut source)
-    _Head: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[HttpVersion, Status, _coconut.typing.Sequence[Header]])'  #598 (line in Coconut source)
+    _Head = _coconut.TypeAliasType("_Head", '(_coconut.typing.Tuple[HttpVersion, Status, _coconut.typing.Sequence[Header]])')  #598 (line in Coconut source)
 else:  #598 (line in Coconut source)
     _Head = _coconut_type_alias('_Head', '(_coconut.typing.Tuple[HttpVersion, Status, _coconut.typing.Sequence[Header]])', _coconut.globals())  #598 (line in Coconut source)
 
@@ -1377,7 +1377,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_send_piece)  #661 (line in Coc
 
 
 if TYPE_CHECKING:  #665 (line in Coconut source)
-    _Sending: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[_coconut.typing.Sequence[Header], _coconut.typing.Callable[[_H.Connection], None]])'  #665 (line in Coconut source)
+    _Sending = _coconut.TypeAliasType("_Sending", '(_coconut.typing.Tuple[_coconut.typing.Sequence[Header], _coconut.typing.Callable[[_H.Connection], None]])')  #665 (line in Coconut source)
 else:  #665 (line in Coconut source)
     _Sending = _coconut_type_alias('_Sending', '(_coconut.typing.Tuple[_coconut.typing.Sequence[Header], _coconut.typing.Callable[[_H.Connection], None]])', _coconut.globals())  #665 (line in Coconut source)
 

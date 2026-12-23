@@ -1,0 +1,115 @@
+"""
+System.FSNotify.Types (from the fsnotify package): events, and how to watch
+for them.
+"""
+
+import typing as T
+
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.Chan import Chan
+from prelude.Data.Time.Clock import UTCTime
+
+
+union EventIsDirectory:
+    """data EventIsDirectory = IsFile | IsDirectory"""
+    data IsFile
+    data IsDirectory
+
+
+union Event:
+    """
+    data Event = Added {eventPath :: FilePath, eventTime :: UTCTime, eventIsDirectory :: EventIsDirectory} | Modified {..} | ModifiedAttributes {..} | Removed {..} | WatchedDirectoryRemoved {..} | CloseWrite {..} | Unknown {.., eventString :: String}
+    -- something that happened to a file, or to what's in a directory.
+    --  A file that's renamed is Removed and then Added
+    """
+    data Added(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
+    data Modified(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
+    data ModifiedAttributes(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
+    data Removed(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
+    data WatchedDirectoryRemoved(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
+    data CloseWrite(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory)
+    data Unknown(eventPath: str, eventTime: UTCTime, eventIsDirectory: EventIsDirectory, eventString: str)
+
+
+#: type EventChannel = Chan Event
+type EventChannel = Chan[Event]
+
+#: type ActionPredicate = Event -> Bool
+#: -- which events to pay attention to
+type ActionPredicate = Event -> bool
+
+#: type Action = Event -> IO ()
+type Action = Event -> IO[T.Any]
+
+#: type StopListening = IO ()
+#: -- what stops one watch
+type StopListening = IO[Unit]
+
+#: how something watches a directory: whether to watch those inside of it too,
+#: which one, and what to do with each event, which should be quick
+type _Listen = (bool, str, Action) -> IO[StopListening]
+
+
+union WatchMode:
+    """
+    data WatchMode = WatchModePoll {watchModePollInterval :: Int} | WatchModeOS
+    -- by looking at the whole directory every so many microseconds, or by
+    --  being told by the operating system, which this can only do on Linux
+    """
+    data WatchModePoll(watchModePollInterval: int)
+    data WatchModeOS
+
+
+union ThreadingMode:
+    """
+    data ThreadingMode = SingleThread | ThreadPerWatch | ThreadPerEvent
+    -- which thread actions run in: one for the whole manager, so only one
+    --  runs at a time; one for each watch; or a new one for each event
+    """
+    data SingleThread
+    data ThreadPerWatch
+    data ThreadPerEvent
+
+
+data WatchConfig(
+    confWatchMode: WatchMode = WatchModeOS(),
+    confThreadingMode: ThreadingMode = SingleThread(),
+    confOnHandlerException: Exception -> IO[T.Any] = e => putStrLn(f"fsnotify: handler threw exception: {e!r}"),
+):
+    """
+    data WatchConfig = WatchConfig {confWatchMode :: WatchMode, confThreadingMode :: ThreadingMode, confOnHandlerException :: SomeException -> IO ()}
+    """
+
+
+#: act :: ActionPredicate
+#: -- every event
+act: ActionPredicate = const(True)
+
+
+__all__ = [
+    "EventIsDirectory",
+    "Event",
+    "WatchMode",
+    "ThreadingMode",
+    "WatchConfig",
+    "act",
+    "EventChannel",
+    "ActionPredicate",
+    "Action",
+    "StopListening",
+    "IsFile",
+    "IsDirectory",
+    "Added",
+    "Modified",
+    "ModifiedAttributes",
+    "Removed",
+    "WatchedDirectoryRemoved",
+    "CloseWrite",
+    "Unknown",
+    "WatchModePoll",
+    "WatchModeOS",
+    "SingleThread",
+    "ThreadPerWatch",
+    "ThreadPerEvent",
+]

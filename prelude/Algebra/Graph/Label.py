@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9535696b
+# __coconut_hash__ = 0xaeaea109
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Algebra/Graph/Label.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ These are instances of Data.Semiring's classes, whose plus is <+>.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -1690,7 +1690,7 @@ else:  #312 (line in Coconut source)
 
 _coconut_typevar_A_20 = _coconut.typing.TypeVar("_coconut_typevar_A_20", infer_variance=True)  #380 (line in Coconut source)
 if TYPE_CHECKING:  #380 (line in Coconut source)
-    RegularExpression: _coconut.typing.TypeAlias = 'Label[_coconut_typevar_A_20]'  #380 (line in Coconut source)
+    RegularExpression = _coconut.TypeAliasType("RegularExpression", 'Label[_coconut_typevar_A_20]', type_params=(_coconut_typevar_A_20,))  #380 (line in Coconut source)
 else:  #380 (line in Coconut source)
     RegularExpression = _coconut_type_alias('RegularExpression', 'Label[_coconut_typevar_A_20]', _coconut.globals(), None, None, (_coconut_typevar_A_20,))  #380 (line in Coconut source)
 
@@ -1806,7 +1806,7 @@ deriving("Ord")(Optimum)  #428 (line in Coconut source)
 #: type Path a = [(a, a)]
 _coconut_typevar_A_24 = _coconut.typing.TypeVar("_coconut_typevar_A_24", infer_variance=True)  #432 (line in Coconut source)
 if TYPE_CHECKING:  #432 (line in Coconut source)
-    Path: _coconut.typing.TypeAlias = 'T.List[(_coconut.typing.Tuple[_coconut_typevar_A_24, _coconut_typevar_A_24])]'  #432 (line in Coconut source)
+    Path = _coconut.TypeAliasType("Path", 'T.List[(_coconut.typing.Tuple[_coconut_typevar_A_24, _coconut_typevar_A_24])]', type_params=(_coconut_typevar_A_24,))  #432 (line in Coconut source)
 else:  #432 (line in Coconut source)
     Path = _coconut_type_alias('Path', 'T.List[(_coconut.typing.Tuple[_coconut_typevar_A_24, _coconut_typevar_A_24])]', _coconut.globals(), None, None, (_coconut_typevar_A_24,))  #432 (line in Coconut source)
 
@@ -1815,7 +1815,7 @@ else:  #432 (line in Coconut source)
 _coconut_typevar_E_0 = _coconut.typing.TypeVar("_coconut_typevar_E_0", infer_variance=True)  #435 (line in Coconut source)
 _coconut_typevar_A_25 = _coconut.typing.TypeVar("_coconut_typevar_A_25", infer_variance=True)  #435 (line in Coconut source)
 if TYPE_CHECKING:  #435 (line in Coconut source)
-    ShortestPath: _coconut.typing.TypeAlias = 'Optimum[Distance[_coconut_typevar_E_0], Minimum[Path[_coconut_typevar_A_25]]]'  #435 (line in Coconut source)
+    ShortestPath = _coconut.TypeAliasType("ShortestPath", 'Optimum[Distance[_coconut_typevar_E_0], Minimum[Path[_coconut_typevar_A_25]]]', type_params=(_coconut_typevar_E_0, _coconut_typevar_A_25,))  #435 (line in Coconut source)
 else:  #435 (line in Coconut source)
     ShortestPath = _coconut_type_alias('ShortestPath', 'Optimum[Distance[_coconut_typevar_E_0], Minimum[Path[_coconut_typevar_A_25]]]', _coconut.globals(), None, None, (_coconut_typevar_E_0, _coconut_typevar_A_25,))  #435 (line in Coconut source)
 
@@ -1824,7 +1824,7 @@ else:  #435 (line in Coconut source)
 _coconut_typevar_E_1 = _coconut.typing.TypeVar("_coconut_typevar_E_1", infer_variance=True)  #438 (line in Coconut source)
 _coconut_typevar_A_26 = _coconut.typing.TypeVar("_coconut_typevar_A_26", infer_variance=True)  #438 (line in Coconut source)
 if TYPE_CHECKING:  #438 (line in Coconut source)
-    AllShortestPaths: _coconut.typing.TypeAlias = 'Optimum[Distance[_coconut_typevar_E_1], PowerSet[Seq[(_coconut.typing.Tuple[_coconut_typevar_A_26, _coconut_typevar_A_26])]]]'  #438 (line in Coconut source)
+    AllShortestPaths = _coconut.TypeAliasType("AllShortestPaths", 'Optimum[Distance[_coconut_typevar_E_1], PowerSet[Seq[(_coconut.typing.Tuple[_coconut_typevar_A_26, _coconut_typevar_A_26])]]]', type_params=(_coconut_typevar_E_1, _coconut_typevar_A_26,))  #438 (line in Coconut source)
 else:  #438 (line in Coconut source)
     AllShortestPaths = _coconut_type_alias('AllShortestPaths', 'Optimum[Distance[_coconut_typevar_E_1], PowerSet[Seq[(_coconut.typing.Tuple[_coconut_typevar_A_26, _coconut_typevar_A_26])]]]', _coconut.globals(), None, None, (_coconut_typevar_E_1, _coconut_typevar_A_26,))  #438 (line in Coconut source)
 
@@ -1832,7 +1832,7 @@ else:  #438 (line in Coconut source)
 #: type CountShortestPaths e = Optimum (Distance e) (Count Integer)
 _coconut_typevar_E_2 = _coconut.typing.TypeVar("_coconut_typevar_E_2", infer_variance=True)  #441 (line in Coconut source)
 if TYPE_CHECKING:  #441 (line in Coconut source)
-    CountShortestPaths: _coconut.typing.TypeAlias = 'Optimum[Distance[_coconut_typevar_E_2], Count[int]]'  #441 (line in Coconut source)
+    CountShortestPaths = _coconut.TypeAliasType("CountShortestPaths", 'Optimum[Distance[_coconut_typevar_E_2], Count[int]]', type_params=(_coconut_typevar_E_2,))  #441 (line in Coconut source)
 else:  #441 (line in Coconut source)
     CountShortestPaths = _coconut_type_alias('CountShortestPaths', 'Optimum[Distance[_coconut_typevar_E_2], Count[int]]', _coconut.globals(), None, None, (_coconut_typevar_E_2,))  #441 (line in Coconut source)
 
@@ -1841,7 +1841,7 @@ else:  #441 (line in Coconut source)
 _coconut_typevar_E_3 = _coconut.typing.TypeVar("_coconut_typevar_E_3", infer_variance=True)  #444 (line in Coconut source)
 _coconut_typevar_A_27 = _coconut.typing.TypeVar("_coconut_typevar_A_27", infer_variance=True)  #444 (line in Coconut source)
 if TYPE_CHECKING:  #444 (line in Coconut source)
-    WidestPath: _coconut.typing.TypeAlias = 'Optimum[Capacity[_coconut_typevar_E_3], Minimum[Path[_coconut_typevar_A_27]]]'  #444 (line in Coconut source)
+    WidestPath = _coconut.TypeAliasType("WidestPath", 'Optimum[Capacity[_coconut_typevar_E_3], Minimum[Path[_coconut_typevar_A_27]]]', type_params=(_coconut_typevar_E_3, _coconut_typevar_A_27,))  #444 (line in Coconut source)
 else:  #444 (line in Coconut source)
     WidestPath = _coconut_type_alias('WidestPath', 'Optimum[Capacity[_coconut_typevar_E_3], Minimum[Path[_coconut_typevar_A_27]]]', _coconut.globals(), None, None, (_coconut_typevar_E_3, _coconut_typevar_A_27,))  #444 (line in Coconut source)
 

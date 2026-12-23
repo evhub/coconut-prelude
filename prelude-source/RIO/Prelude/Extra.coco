@@ -1,0 +1,50 @@
+"""
+RIO.Prelude.Extra: small functions that Haskell's Prelude doesn't have.
+"""
+
+import typing as T
+
+from prelude import operator <&>  # NOQA (re-exported)
+from prelude.base.classes import \fmap, mappend, mempty
+from prelude.base.io import asIO  # NOQA (re-exported)
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.Extra import mapMaybeM, unlessM, whenM  # NOQA (re-exported)
+from prelude.Data.Either.Extra import mapLeft  # NOQA (re-exported)
+from prelude.Data.List import nubOrd  # NOQA (re-exported)
+from prelude.Data.Maybe import fromMaybe
+from prelude.Data.Monoid import First
+
+mapMaybeA = mapMaybeM
+
+
+def fromFirst[A](default: A, first: First[A]) -> A =
+    """
+    fromFirst :: a -> First a -> a
+    """
+    fromMaybe(default, first.getFirst)
+
+
+def forMaybeA(xs: T.Any$[], func: T.Any -> T.Any) -> T.Any =
+    """
+    forMaybeA :: Applicative f => [a] -> (a -> f (Maybe b)) -> f [b]
+    """
+    mapMaybeM(func, xs)
+
+
+forMaybeM = forMaybeA
+
+
+def foldMapM(func: T.Any -> T.Any, xs: T.Any$[]) -> T.Any =
+    """
+    foldMapM :: (Monad m, Monoid w, Foldable t) => (a -> m w) -> t a -> m w
+    """
+    foldM((acc, x) => func(x) |> fmap$(mappend$(acc)), mempty, xs)
+
+
+__all__ = [
+    "mapMaybeA",
+    "fromFirst",
+    "forMaybeA",
+    "forMaybeM",
+    "foldMapM",
+]

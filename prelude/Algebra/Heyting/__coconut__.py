@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -338,6 +338,7 @@ class _coconut:
     abc.Sequence.register(collections.deque)
     Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, ascii, print, bytearray, StopAsyncIteration = Ellipsis, NotImplemented, NotImplementedError, BaseException, Exception, AttributeError, ImportError, IndexError, KeyError, NameError, TypeError, ValueError, StopIteration, GeneratorExit, RuntimeError, TimeoutError, all, any, bool, bytes, callable, chr, classmethod, complex, dict, dir, enumerate, eval, filter, float, frozenset, getattr, hasattr, hash, id, int, isinstance, issubclass, iter, len, list, locals, globals, map, min, max, next, object, ord, property, range, reversed, set, setattr, slice, sorted, str, sum, super, tuple, vars, zip, repr, ascii, print, bytearray, StopAsyncIteration
     str_like_types = str, bytes, bytearray
+    at_runtime = True
     class union_base:
         __slots__ = ()
         def __new__(cls, *args, **kwargs):
@@ -384,10 +385,32 @@ class _coconut:
             return cls
         return set_name
     @staticmethod
-    def delete_pattern_vars(namespace):
-        """Delete the temporary variables that the pattern matching in the body of a class set from the given namespace of the class (see class_temp_vars_proc in Coconut's compiler)."""
+    def where_func(func):
+        """Decorator for the functions of a where block in a class body, which type checkers see as staticmethod, since those functions aren't methods."""
+        return func
+    @staticmethod
+    def hide_temp_vars(namespace):
+        """Delete the temporary variables that the pattern matching in the body of a class set from the given namespace of the class, and have the rest be deleted from the class once it's made if they would otherwise become members of it (see class_temp_vars_proc in Coconut's compiler)."""
         for name in [name for name in namespace if name.startswith(("__coconut_match_", "__coconut_case_match_", "__coconut_case_fact_", "__coconut_m_"))]:
             del namespace[name]
+        if _coconut_sys.version_info >= (3, 6):
+            namespace["__coconut_temp_vars_hook__"] = _coconut.temp_vars_hook(namespace)
+    class temp_vars_hook:
+        """Deletes the temporary variables in the body of the class that this is defined in from the class if it's a Protocol, which would otherwise require everything that's checked against it to have them. What's evaluated later can still get them from the namespace that the body was run in."""
+        __slots__ = ("namespace",)
+        def __init__(self, namespace):
+            self.namespace = namespace
+        def __get__(self, obj, objtype=None):
+            return self
+        def __set_name__(self, owner, name):
+            _coconut_type.__delattr__(owner, name)
+            if _coconut.any(base.__name__ == "Protocol" and base.__dict__.get("_is_protocol") for base in owner.__bases__):
+                classdict_cell = self.namespace.get("__classdictcell__")
+                if classdict_cell is not None:
+                    classdict_cell.cell_contents = self.namespace
+                for attr in _coconut.tuple(owner.__dict__):
+                    if attr.startswith(("_coconut_", "__coconut_")) and attr.rstrip("_")[-1:].isdigit():
+                        _coconut_type.__delattr__(owner, attr)
     @staticmethod
     def next_data_method(self, name, own):
         """Get the method of self with the given name that comes after own, the one that Coconut gave its data type, other than tuple's (which comes before those of the data type's other base classes), or None if there isn't one."""
@@ -3621,13 +3644,14 @@ class _coconut_annotation_scope:
     def __getitem__(self, name):
         if name in self.type_params:
             return self.type_params[name]
+        thunk = self.closure.get(name)
         if self.classdict is not None:
-            if not self.is_field_type and name not in self.data_fields and name in self.classdict:
-                return self.classdict[name]
+            class_name = name if thunk is None else ((name,) + thunk.__code__.co_names + thunk.__code__.co_freevars)[-1]
+            if not self.is_field_type and name not in self.data_fields and class_name in self.classdict:
+                return self.classdict[class_name]
             class_type_params = _coconut_type_params_dict(self.classdict.get("__type_params__"))
             if name in class_type_params:
                 return class_type_params[name]
-        thunk = self.closure.get(name)
         if thunk is not None:
             try:
                 return thunk()
@@ -3804,9 +3828,10 @@ def _coconut_lazy_annotate_def(obj, classdict=None, closure=None, data_fields=()
         pass
 class _coconut_lazy_annotations_hook:
     """Make the annotations of the class this is defined in lazy once the class is created (see _coconut_lazy_annotate_namespace)."""
-    __slots__ = ("globals", "closure", "data_fields")
-    def __init__(self, globals, closure=None, data_fields=()):
+    __slots__ = ("globals", "classdict", "closure", "data_fields")
+    def __init__(self, globals, classdict, closure=None, data_fields=()):
         self.globals = globals
+        self.classdict = classdict
         self.closure = closure
         self.data_fields = data_fields
     # (being a descriptor keeps things like Enum from treating this as a normal class attribute)
@@ -3819,7 +3844,7 @@ class _coconut_lazy_annotations_hook:
         except _coconut.Exception:
             return
         if annotations and not _coconut.isinstance(annotations, _coconut_lazy_annotations):
-            owner.__annotations__ = _coconut_make_lazy_annotations(annotations, self.globals, owner.__dict__, self.closure, data_fields=self.data_fields)
+            owner.__annotations__ = _coconut_make_lazy_annotations(annotations, self.globals, self.classdict, self.closure, data_fields=self.data_fields)
 def _coconut_lazy_annotate_func(annotate, globals):
     """Make the annotations returned by the given module __annotate__ function lazy (see _coconut_lazy_annotate_namespace)."""
     def __annotate__(format):
@@ -3848,7 +3873,7 @@ def _coconut_lazy_annotate_namespace(namespace, globals, closure=None, string_an
         if classdict is not None:
             # the class's __annotate__ only exists once the class has been created
             if string_annotations:
-                namespace["_coconut_lazy_annotations_hook"] = _coconut_lazy_annotations_hook(globals, closure, data_fields)
+                namespace["_coconut_lazy_annotations_hook"] = _coconut_lazy_annotations_hook(globals, namespace, closure, data_fields)
         elif "__annotate__" in namespace and not _coconut.getattr(namespace["__annotate__"], "_coconut_is_lazy", False):
             namespace["__annotate__"] = _coconut_lazy_annotate_func(namespace["__annotate__"], globals)
     qualname = namespace.get("__qualname__")
@@ -3939,6 +3964,27 @@ def _coconut_type_alias(name, source, globals, classdict=None, closure=None, typ
     else:
         _coconut_exec("type " + name + " = _coconut_evaluate()", namespace)
     return namespace[name]
+class _coconut_type_expr_maker:
+    """The type of _coconut.Annotated, where _coconut.Annotated[source, type_expr, *args] gives the type alias for a type expression (type <type>), which type checkers see as typing.Annotated[source, type_expr, *args].
+
+    type_expr is either that type alias or a function to call with the args the first time that the value of the type alias is accessed."""
+    __slots__ = ("type_stmts",)
+    def __init__(self):
+        self.type_stmts = _coconut_py_dict()
+    def __getitem__(self, source_type_expr_and_args):
+        type_expr, args = source_type_expr_and_args[1], source_type_expr_and_args[2:]
+        if not _coconut.isinstance(type_expr, _coconut.types.FunctionType):
+            return type_expr
+        evaluate = _coconut.functools.partial(type_expr, *args) if args else type_expr
+        module = type_expr.__module__
+        if _coconut_sys.version_info < (3, 12):
+            return _coconut_TypeAliasType(source_type_expr_and_args[0], evaluate, (), module)
+        if module not in self.type_stmts:
+            namespace = _coconut_py_dict(__name__=module)
+            _coconut_exec("def type_stmt(evaluate):\n    type type_expression = evaluate()\n    return type_expression", namespace)
+            self.type_stmts[module] = namespace["type_stmt"]
+        return self.type_stmts[module](evaluate)
+_coconut.Annotated = _coconut_type_expr_maker()
 def addpattern(base_func, *add_funcs, **kwargs):
     """Decorator to add new cases to a pattern-matching function (where the new case is checked last).
 

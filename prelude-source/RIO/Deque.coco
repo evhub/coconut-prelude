@@ -1,0 +1,143 @@
+"""
+RIO.Deque: double-ended queues that change, on Python's own.
+
+    dq = await newDeque
+    await pushBackDeque(dq, 1)
+    await pushFrontDeque(dq, 0)
+    await popFrontDeque(dq)    # Just 0
+"""
+
+import typing as T
+from collections import deque as _deque
+
+from prelude.base.classes import liftIO
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Monad import foldM
+from prelude.Control.Monad.IO.Unlift import lifted
+
+
+class Deque[A]:
+    """
+    newtype Deque v s a
+    -- (there's just one kind, whatever it holds: UDeque, SDeque, and BDeque)
+    """
+
+    def __init__(self) -> None:
+        self._items: T.Deque[A] = _deque()  # NOQA (it's mutable)
+
+    def __repr__(self) -> str = "<Deque>"
+
+
+UDeque = Deque
+SDeque = Deque
+BDeque = Deque
+
+asUDeque = ident
+asSDeque = ident
+asBDeque = ident
+
+#: newDeque :: (MVector v a, PrimMonad m) => m (Deque v (PrimState m) a)
+newDeque: T.Any = liftIO(IO(Deque))
+
+
+@lifted
+def getDequeSize(dq: Deque[T.Any]) -> IO[int] =
+    """
+    getDequeSize :: PrimMonad m => Deque v (PrimState m) a -> m Int
+    """
+    IO(() => len(dq._items))
+
+
+def _popped(pop: () -> T.Any) -> Maybe[T.Any]:
+    try:
+        return Just(pop())
+    except IndexError:
+        return nothing
+
+
+@lifted
+def popFrontDeque(dq: Deque[T.Any]) -> IO[Maybe[T.Any]] =
+    """
+    popFrontDeque :: (MVector v a, PrimMonad m) => Deque v (PrimState m) a -> m (Maybe a)
+    """
+    IO(() => _popped(dq._items.popleft))
+
+
+@lifted
+def popBackDeque(dq: Deque[T.Any]) -> IO[Maybe[T.Any]] =
+    """
+    popBackDeque :: (MVector v a, PrimMonad m) => Deque v (PrimState m) a -> m (Maybe a)
+    """
+    IO(() => _popped(dq._items.pop))
+
+
+@lifted
+def pushFrontDeque(dq: Deque[T.Any], x: T.Any) -> IO[Unit] =
+    """
+    pushFrontDeque :: (MVector v a, PrimMonad m) => Deque v (PrimState m) a -> a -> m ()
+    """
+    IO(() => dq._items.appendleft(x) or ())
+
+
+@lifted
+def pushBackDeque(dq: Deque[T.Any], x: T.Any) -> IO[Unit] =
+    """
+    pushBackDeque :: (MVector v a, PrimMonad m) => Deque v (PrimState m) a -> a -> m ()
+    """
+    IO(() => dq._items.append(x) or ())
+
+
+@lifted
+def dequeToList(dq: Deque[T.Any]) -> IO[T.List[T.Any]] =
+    """
+    dequeToList :: (MVector v a, PrimMonad m) => Deque v (PrimState m) a -> m [a]
+    """
+    IO(() => list(dq._items))
+
+
+@lifted
+def dequeToVector(dq: Deque[T.Any]) -> IO[T.Tuple[T.Any, ...]] =
+    """
+    dequeToVector :: (Vector v' a, MVector v a, PrimMonad m) => Deque v (PrimState m) a -> m (v' a)
+    """
+    IO(() => tuple(dq._items))
+
+
+freezeDeque = dequeToVector
+
+
+def foldlDeque(func: (T.Any, T.Any) -> T.Any, acc: T.Any, dq: Deque[T.Any]) -> T.Any =
+    """
+    foldlDeque :: (MVector v a, PrimMonad m) => (acc -> a -> m acc) -> acc -> Deque v (PrimState m) a -> m acc
+    """
+    dequeToList(dq).__bind__(foldM$(func, acc))
+
+
+def foldrDeque(func: (T.Any, T.Any) -> T.Any, acc: T.Any, dq: Deque[T.Any]) -> T.Any =
+    """
+    foldrDeque :: (MVector v a, PrimMonad m) => (a -> acc -> m acc) -> acc -> Deque v (PrimState m) a -> m acc
+    """
+    dequeToList(dq).__bind__(reversed ..> foldM$(flip(func), acc))
+
+
+__all__ = [
+    "Deque",
+    "UDeque",
+    "SDeque",
+    "BDeque",
+    "asUDeque",
+    "asSDeque",
+    "asBDeque",
+    "newDeque",
+    "getDequeSize",
+    "popFrontDeque",
+    "popBackDeque",
+    "pushFrontDeque",
+    "pushBackDeque",
+    "dequeToList",
+    "dequeToVector",
+    "freezeDeque",
+    "foldlDeque",
+    "foldrDeque",
+]

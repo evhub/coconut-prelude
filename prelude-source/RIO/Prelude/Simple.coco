@@ -1,0 +1,58 @@
+"""
+RIO.Prelude.Simple: an environment for programs that only need to log, and to
+run other programs.
+"""
+
+import typing as T
+import os as _os
+
+from prelude.base.do_notation import do
+from prelude.base.classes import liftIO
+from prelude.base.io import IO, asIO
+from prelude.Control.Monad.IO.Unlift import lifted
+from prelude.RIO.Internal import RIO, runRIO
+from prelude.RIO.Prelude.Logger import LogFunc, logOptionsHandle, withLogFunc
+from prelude.RIO.Process import ProcessContext, mkDefaultProcessContext
+from prelude.System.IO import stderr
+
+
+data SimpleApp(saLogFunc: LogFunc, saProcessContext: ProcessContext):
+    """
+    data SimpleApp
+    -- an environment with a LogFunc and a ProcessContext
+    """
+    def __repr__(self) -> str = "<SimpleApp>"
+
+
+@lifted
+def mkSimpleApp(log: LogFunc, context: ProcessContext? = None) -> IO[SimpleApp] =
+    """
+    mkSimpleApp :: MonadIO m => LogFunc -> Maybe ProcessContext -> m SimpleApp
+    """
+    (
+        IO.__pure__(SimpleApp(log, context)) if context is not None
+        else asIO(mkDefaultProcessContext).__fmap__(SimpleApp$(log))
+    )
+
+
+@do
+async def _run(m: RIO[SimpleApp, T.Any]) -> IO[T.Any]:
+    verbose = await IO(() => "RIO_VERBOSE" in _os.environ)
+    options = await liftIO(logOptionsHandle(stderr, verbose))
+    return withLogFunc(options, log => mkSimpleApp(log).__bind__(app => runRIO(app, m)))
+
+
+def runSimpleApp(m: RIO[SimpleApp, T.Any]) -> T.Any =
+    """
+    runSimpleApp :: MonadIO m => RIO SimpleApp a -> m a
+    -- logs to stderr, with all of the details if there's a RIO_VERBOSE in
+    --  the program's environment
+    """
+    lifted(_run)(m)
+
+
+__all__ = [
+    "SimpleApp",
+    "mkSimpleApp",
+    "runSimpleApp",
+]

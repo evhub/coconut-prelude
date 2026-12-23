@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbaf31c81
+# __coconut_hash__ = 0x61841ab0
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Data/Set/Merge.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ itself.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -106,18 +106,18 @@ from prelude.Data.Map.Merge.Strict import preserveMissing  # NOQA (re-exported) 
 from prelude.Data.Map.Merge.Strict import dropMatched  # NOQA (re-exported)  #16 (line in Coconut source)
 
 if TYPE_CHECKING:  #24 (line in Coconut source)
-    SimpleWhenMissing: _coconut.typing.TypeAlias = 'WhenMissing'  #24 (line in Coconut source)
+    SimpleWhenMissing = _coconut.TypeAliasType("SimpleWhenMissing", 'WhenMissing')  #24 (line in Coconut source)
 else:  #24 (line in Coconut source)
     SimpleWhenMissing = _coconut_type_alias('SimpleWhenMissing', 'WhenMissing', _coconut.globals())  #24 (line in Coconut source)
 
 if TYPE_CHECKING:  #25 (line in Coconut source)
-    SimpleWhenMatched: _coconut.typing.TypeAlias = 'WhenMatched'  #25 (line in Coconut source)
+    SimpleWhenMatched = _coconut.TypeAliasType("SimpleWhenMatched", 'WhenMatched')  #25 (line in Coconut source)
 else:  #25 (line in Coconut source)
     SimpleWhenMatched = _coconut_type_alias('SimpleWhenMatched', 'WhenMatched', _coconut.globals())  #25 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #27 (line in Coconut source)
-    _Set: _coconut.typing.TypeAlias = 'T.AbstractSet[T.Any]'  #27 (line in Coconut source)
+    _Set = _coconut.TypeAliasType("_Set", 'T.AbstractSet[T.Any]')  #27 (line in Coconut source)
 else:  #27 (line in Coconut source)
     _Set = _coconut_type_alias('_Set', 'T.AbstractSet[T.Any]', _coconut.globals())  #27 (line in Coconut source)
 

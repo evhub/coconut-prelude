@@ -1,0 +1,595 @@
+"""Tests for RIO, many of them from rio's own."""
+
+import dataclasses
+import io
+import os
+import re
+import subprocess
+import sys
+import typing as T
+
+
+from prelude import mapM_, mempty, pure, seqM, operator <>
+from prelude.base.do_notation import do
+from prelude.base.io import IO, asIO, unIO
+from prelude.base.types import Just, Left, Right, Unit, nothing
+from prelude.Control.Monad import when
+from prelude.Control.Monad.State.Class import get, modify, put, state
+from prelude.Control.Monad.Trans.State import StateT, runStateT
+from prelude.Control.Monad.Writer.Class import listen, pass_, tell
+from prelude.Data.Functor.Contravariant import contramap
+from prelude.Data.Monoid import First
+from prelude.RIO import (
+    LogFunc,
+    LogOptions,
+    RIO,
+    SomeRef,
+    LevelDebug,
+    LevelError,
+    LevelInfo,
+    LevelWarn,
+    asks,
+    catchAny,
+    contramapMaybeGLogFunc,
+    display,
+    displayBytesUtf8,
+    displayShow,
+    field,
+    foldMapM,
+    forMaybeA,
+    forkIO,
+    fromFirst,
+    gLogFuncClassic,
+    gLogFuncL,
+    glog,
+    has,
+    liftRIO,
+    local,
+    logDebug,
+    logError,
+    logFuncAccentColorsL,
+    logFuncLogLevelColorsL,
+    logFuncSecondaryColorL,
+    logFuncUseColorL,
+    logGeneric,
+    logInfo,
+    logInfoS,
+    logOptionsHandle,
+    logOptionsMemory,
+    logOther,
+    logOtherS,
+    logSticky,
+    logStickyDone,
+    logWarn,
+    mapRIO,
+    mkGLogFunc,
+    mkLogFunc,
+    mkSimpleApp,
+    modifySomeRef,
+    newEmptyMVar,
+    newIORef,
+    newLogFunc,
+    newSomeRef,
+    noLogging,
+    putMVar,
+    readFileUtf8,
+    readIORef,
+    readSomeRef,
+    runRIO,
+    runSimpleApp,
+    setLogAccentColors,
+    setLogFormat,
+    setLogLevelColors,
+    setLogMinLevel,
+    setLogMinLevelIO,
+    setLogSecondaryColor,
+    setLogTerminal,
+    setLogUseColor,
+    setLogUseLoc,
+    setLogUseTime,
+    setLogVerboseFormat,
+    setLogVerboseFormatIO,
+    takeMVar,
+    throwIO,
+    traceDisplay,
+    traceDisplayIO,
+    traceDisplayStack,
+    traceShowStack,
+    view,
+    withLazyFileUtf8,
+    withLogFunc,
+    writeFileUtf8,
+    writeFileUtf8Builder,
+    writeIORef,
+    writeSomeRef,
+    operator .~,
+    operator ^.,
+)
+from prelude.RIO.Deque import (
+    dequeToList, dequeToVector, foldlDeque, foldrDeque, freezeDeque, getDequeSize, newDeque, popBackDeque,
+    popFrontDeque, pushBackDeque, pushFrontDeque,
+)
+from prelude.RIO.Process import (
+    ExecutableNotFound,
+    ExecutableNotFoundAt,
+    PathsInvalidInPath,
+    ProcessContext,
+    augmentPath,
+    augmentPathMap,
+    doesExecutableExist,
+    envVarsL,
+    execSpawn,
+    exeSearchPathL,
+    findExecutable,
+    lookupEnvFromContext,
+    mkDefaultProcessContext,
+    mkProcessContext,
+    proc,
+    processContextL,
+    readProcess,
+    readProcessStdout_,
+    readProcess_,
+    resetExeCache,
+    runProcess_,
+    showProcessArgDebug,
+    withModifyEnvVars,
+    withProcessContextNoLogging,
+    withProcessWait,
+    waitExitCode,
+    withWorkingDir,
+    workingDirL,
+)
+from prelude.RIO.Time import getCurrentTime
+from prelude.System.Exit import ExitFailure, ExitSuccess
+from prelude.System.Process.Typed import proc as plain_proc
+from prelude.tests.helpers import raised
+
+
+def run(m) = unIO(asIO(m))
+
+
+def logged(change: LogOptions -> LogOptions, m) -> str:
+    """What m logs, with options that are changed from the ones for tests."""
+    ref, options = run(logOptionsMemory)
+    run(withLogFunc(change(options), log => runRIO(log, m)))
+    return run(readIORef(ref))
+
+
+# Logging:
+
+
+def test_logging():
+    assert logged(ident, logDebug("should not appear") `seqM` logInfo("should appear")) == "should appear\n"
+    assert logged(setLogMinLevel$(LevelDebug()), logDebug(1.5) `seqM` logWarn("x")) == "1.5\nx\n"
+    assert logged(setLogFormat$(("[context] "+.)), logInfo("formatted")) == "[context] formatted\n"
+    assert logged(ident, logInfoS("tests", "should appear")) == "(tests) should appear\n"
+    verbose = setLogVerboseFormat$(True)
+    assert logged(verbose, logInfoS("tests", "should appear")) == "[info] (tests) should appear\n"
+    assert logged(verbose, logInfo("yes") `seqM` noLogging(logInfo("no"))) == "[info] yes\n"
+    assert logged(verbose, logOther("fatal", "x") `seqM` logOtherS("odd", "s", "y")) == "[fatal] x\n[odd] (s) y\n"
+    assert logged(verbose, logGeneric("", LevelError(), "x") `seqM` logError("y")) == "[error] x\n[error] y\n"
+
+
+def test_sticky():
+    @do
+    async def messages() -> RIO[LogFunc, Unit]:
+        await logSticky("ABC")
+        await logDebug("should not appear")
+        await logInfo("should appear")
+        return logStickyDone("XYZ")
+
+    erased = "\b\b\b   \b\b\b"
+    assert logged(ident, messages()) == f"ABC{erased}should appear\nABC{erased}XYZ\n"
+    assert logged(ident, logSticky("ö") `seqM` logStickyDone(".")) == "ö\b \b.\n"
+    assert logged(ident, logSticky("\x1b[31mABC\x1b[0m") `seqM` logStickyDone(".")) == f"\x1b[31mABC\x1b[0m{erased}.\n"
+    # one that's left at the end gets a newline
+    assert logged(ident, logSticky("ABC")) == "ABC\n"
+    # and without a terminal, they're like any others
+    assert logged(setLogTerminal$(False), messages()) == "ABC\nshould appear\nXYZ\n"
+
+
+def test_options_that_change():
+    @do
+    async def levels() -> IO[str]:
+        ref, options = await logOptionsMemory
+        level = await newIORef(LevelDebug())
+        verbose = await newIORef(True)
+        await withLogFunc(
+            options |> setLogMinLevelIO$(asIO(readIORef(level))) |> setLogVerboseFormatIO$(asIO(readIORef(verbose))),
+            log => runRIO(log, logDebug("yes") `seqM` writeIORef(level, LevelInfo()) `seqM` logDebug("no")
+                `seqM` writeIORef(verbose, False) `seqM` logInfo("yes")),
+        )
+        return readIORef(ref)
+
+    assert unIO(levels()) == "[debug] yes\nyes\n"
+
+
+def test_colors_times_and_places():
+    def decorated(options: LogOptions) -> LogOptions =
+        (
+            options
+            |> setLogUseColor$(True)
+            |> setLogUseLoc$(True)
+            |> setLogUseTime$(True)
+            |> setLogVerboseFormat$(True)
+        )
+
+    out = logged(decorated, logWarn("careful"))
+    time = r"\d{4}-\d\d-\d\d \d\d:\d\d:\d\d\.\d{6}: "
+    place = r"\n@\([^\n]*test_rio\.(coco|py):\d+\)"
+    assert re.fullmatch(
+        rf"\x1b\[90m{time}\x1b\[33m\[warn\] \x1b\[0mcareful\x1b\[90m{place}\x1b\[0m\n", out
+    ) is not None, out
+
+    changed = (
+        decorated
+        ..> setLogUseTime$(False)
+        ..> setLogUseLoc$(False)
+        ..> setLogLevelColors$(level => "<warn>" if level == LevelWarn() else "<other>")
+        ..> setLogSecondaryColor$("<second>")
+        ..> setLogAccentColors$("<{}>".format)
+    )
+    assert logged(changed, logWarn("careful") `seqM` logInfo("x")) == (
+        "<warn>[warn] \x1b[0mcareful\x1b[0m\n<other>[info] \x1b[0mx\x1b[0m\n"
+    )
+
+    @do
+    async def colors() -> RIO[LogFunc, Unit]:
+        use = await view(logFuncUseColorL)
+        level = await view(logFuncLogLevelColorsL)
+        second = await view(logFuncSecondaryColorL)
+        accents = await view(logFuncAccentColorsL)
+        return logInfo(f"{use} {level(LevelInfo())} {second} {accents(3)}")
+
+    assert "True <other> <second> <3>" in logged(changed, colors())
+    assert run(runRIO(mkLogFunc((*_) => pure(())), view(logFuncUseColorL))) is False
+
+
+class NotATerminal(io.TextIOWrapper):
+    pass
+
+
+def test_handles():
+    out = NotATerminal(io.BytesIO(), encoding="ascii")
+
+    @do
+    async def main() -> IO[Unit]:
+        options = await logOptionsHandle(out, False)
+        return withLogFunc(options, log => runRIO(log, logInfo("‘quoted’") `seqM` logSticky("x")))
+
+    unIO(main())
+    assert out.buffer.getvalue() == b"`quoted'\nx\n"  # type: ignore
+    out.close()
+    assert raised(() => run(logOptionsHandle(out, False))) `isinstance` OSError
+
+    verbose_out = io.StringIO()
+    log, done = run(newLogFunc(run(logOptionsHandle(verbose_out, True))))
+    run(runRIO(log, logDebug("x")) `seqM` done)
+    assert re.match(r"\d{4}-.*: \[debug\] x\n@\(.*test_rio", verbose_out.getvalue()) is not None
+
+
+def test_log_funcs_are_monoids():
+    seen: list = []
+
+    def to_list(name: str) -> LogFunc =
+        mkLogFunc((stack, src, level, msg) => IO(() => seen.append((name, src, level, msg)) or ()))
+
+    both = to_list("a") <> mempty <> to_list("b")
+    run(runRIO(both, logInfoS("s", "x")))
+    assert seen == [("a", "s", LevelInfo(), "x"), ("b", "s", LevelInfo(), "x")]
+
+
+union Event:
+    data Started(name: str)
+    data Failed(name: str, code: int)
+
+    with:
+        case def __display__:
+            type(self) -> str
+            case(Started(name)) = f"started {name}"
+            case(Failed(name, code)) = f"{name} failed: {code}"
+
+        def __getLogLevel__(self) = LevelError() if self `isinstance` Failed else LevelInfo()
+
+
+def test_messages_of_any_type():
+    seen: list = []
+    events = mkGLogFunc((stack, event) => IO(() => seen.append(event) or ()))
+    only_failures = contramapMaybeGLogFunc(e => Just(e.code) if e `isinstance` Failed else nothing, events)
+    run(runRIO(only_failures <> events, glog(Started("x")) `seqM` glog(Failed("x", 3))))
+    assert seen == [Started("x"), 3, Failed("x", 3)]
+    run(runRIO(contramap(len, events), glog("four")))
+    assert seen[-1] == 4
+
+    ref, options = run(logOptionsMemory)
+    run(withLogFunc(setLogVerboseFormat(True, options), log => runRIO(
+        gLogFuncClassic(log), glog(Started("x")) `seqM` glog(Failed("x", 3))
+    )))
+    assert run(readIORef(ref)) == "[info] started x\n[error] x failed: 3\n"
+    assert view(gLogFuncL, events) is events
+
+
+# Environments:
+
+
+data Config(name: str, depth: int)
+
+data App(log: LogFunc, config: Config)
+
+data Nested(app: App, n: int)
+
+data Two(first: Config, second: Config)
+
+
+data Chosen(first: Config, second: Config):
+    @staticmethod
+    def __configL__() = field("second")
+
+
+data WithChosen(n: int, chosen: Chosen)
+
+
+@dataclasses.dataclass(frozen=True)
+class Plain:
+    config: Config
+
+
+configL = has(Config, "HasConfig", "__configL__")
+
+
+def test_has():
+    config = Config("x", 1)
+    silent = LogFunc.__mempty__()
+    environments = [config, App(silent, config), Nested(App(silent, config), 3), Plain(config),
+        Chosen(Config("y", 2), config), WithChosen(3, Chosen(Config("y", 2), config))]
+    assert [env ^. configL for env in environments] == [config] * 6
+    other = Config("z", 5)
+    assert [(env |> configL .~ other) ^. configL for env in environments] == [other] * 6
+    assert (Nested(App(silent, config), 3) |> configL .~ other) == Nested(App(silent, other), 3)
+    assert (WithChosen(3, Chosen(config, config)) |> configL .~ other) == WithChosen(3, Chosen(config, other))
+    assert "HasConfig" in str(raised(() => view(configL, (1, 2))))
+    assert "__configL__" in str(raised(() => view(configL, Two(config, config))))
+
+
+def config_of(app: App) -> Config = app.config
+
+
+def test_rio():
+    app = App(LogFunc.__mempty__(), Config("x", 1))
+
+    @do
+    async def work(n: int) -> RIO[App, str]:
+        name = await asks(.config.name)
+        depth = await mapRIO(config_of, asks(.depth))
+        deeper = await local(configL .~ Config("y", 9), view(configL))
+        await logInfo(name)
+        return pure(f"{name}{depth + n}{deeper.name}")
+
+    assert unIO(runRIO(app, work(3))) == "x4y"
+    assert unIO(runRIO(app, work(3) <> work(4) <> mempty)) == "x4yx5y"
+
+    @do
+    async def in_state() -> StateT[int, RIO, str]:
+        await modify((.+1))
+        s = await get
+        result = await liftRIO(work(s))
+        return pure(result)
+
+    assert unIO(runRIO(app, runStateT(in_state(), 5))) == ("x7y", 6)
+
+    @do
+    async def unlifted() -> RIO[App, (str; str)]:
+        var = await newEmptyMVar
+        await forkIO(work(1).__bind__(putMVar$(var)))
+        from_thread = await takeMVar(var)
+        caught = await catchAny(throwIO(ValueError("no")) `seqM` work(1), e => work(len(str(e))))
+        return pure((from_thread, caught))
+
+    assert unIO(runRIO(app, unlifted())) == ("x2y", "x3y")
+
+    # long loops don't overflow the stack
+    @do
+    async def counting(ref, n: int) -> RIO[App, Unit]:
+        await modifySomeRef(ref, (.+1))
+        return when(n > 1, counting(ref, n - 1))
+
+    counter = run(newSomeRef(0))
+    unIO(runRIO(app, counting(counter, 20_000)))
+    assert run(readSomeRef(counter)) == 20_000
+
+
+def test_writer():
+    ref = run(newSomeRef(""))
+    unIO(runRIO(ref, tell("hello\n") `seqM` tell("world\n")))
+    assert run(readSomeRef(ref)) == "hello\nworld\n"
+
+    ref2 = run(newSomeRef(""))
+    assert unIO(runRIO(ref2, listen(tell("hello\n") `seqM` tell("world\n")))) == ((), "hello\nworld\n")
+    assert run(readSomeRef(ref2)) == ""
+
+    ref3 = run(newSomeRef(""))
+
+    @do
+    async def shouted() -> RIO[SomeRef[str], (int; str -> str)]:
+        await tell("hello\n")
+        return pure((3, (.+"!")))
+
+    assert unIO(runRIO(ref3, pass_(shouted()))) == 3
+    assert run(readSomeRef(ref3)) == "hello\n!"
+
+
+data StateAndOutput(n: SomeRef[int], out: SomeRef[T.List[int]]):
+    @staticmethod
+    def __stateRefL__() = field("n")
+
+    @staticmethod
+    def __writeRefL__() = field("out")
+
+
+def test_state():
+    ref = run(newSomeRef(""))
+    assert unIO(runRIO(ref, put("hello world") `seqM` get)) == "hello world"
+    assert unIO(runRIO(ref, state(s => (len(s), "Hello World!")))) == 11
+    assert run(readSomeRef(ref)) == "Hello World!"
+    run(writeSomeRef(ref, "x"))
+    assert run(readSomeRef(ref)) == "x"
+
+    @do
+    async def both() -> RIO[StateAndOutput, int]:
+        n = await get
+        await tell([n])
+        await put(n * 2)
+        after = await get
+        return pure(after)
+
+    env = StateAndOutput(run(newSomeRef(3)), run(newSomeRef([1])))
+    assert unIO(runRIO(env, both())) == 6
+    assert run(readSomeRef(env.out)) == [1, 3]
+
+
+# Small things:
+
+
+def test_display():
+    assert [display(x) for x in ["x", 3, 1.5, ValueError("no"), Started("y")]] == ["x", "3", "1.5", "no", "started y"]
+    assert display(plain_proc("ls", ["a b"])) == 'Raw command: ls "a b"\n'
+    assert displayShow("x") == '"x"'
+    assert displayBytesUtf8(b"\xc3\xb6\xff") == "ö�"
+    assert raised(() => display([1])) `isinstance` TypeError
+
+
+def test_extra(tmp_path):
+    assert fromFirst(3, First(nothing)) == 3
+    assert fromFirst(3, First(Just(4))) == 4
+    assert unIO(foldMapM(x => IO.__pure__([x, x]), [1, 2])) == [1, 1, 2, 2]
+    assert unIO(forMaybeA([1, 2, 3], x => IO.__pure__(Just(x * 2) if x != 2 else nothing))) == [2, 6]
+    path = str(tmp_path / "x")
+    assert run(writeFileUtf8(path, "ö") `seqM` readFileUtf8(path)) == "ö"
+    assert run(writeFileUtf8Builder(path, "öö") `seqM` withLazyFileUtf8(path, len ..> pure)) == 2
+    assert run(getCurrentTime) <= run(getCurrentTime)
+
+
+def test_trace(capsys):
+    assert traceDisplay(3, 4) == 4
+    run(traceDisplayIO("x"))
+    assert capsys.readouterr().err == "3\nx\n"
+    assert traceDisplayStack("x", 1) + traceShowStack("y", 2) == 3
+    err = capsys.readouterr().err
+    stack = "\nCallStack (from HasCallStack):\n  test_trace, called at "
+    assert err.startswith("x" + stack) and '\n"y"' + stack in err
+
+
+# Deques:
+
+
+def test_deque():
+    @do
+    async def main() -> IO[list]:
+        dq = await newDeque
+        empty_ = await popFrontDeque(dq)
+        await mapM_(pushBackDeque$(dq), range(50))
+        await mapM_(pushFrontDeque$(dq), range(50, 100))
+        front = await popFrontDeque(dq)
+        back = await popBackDeque(dq)
+        n = await getDequeSize(dq)
+        left = await foldlDeque((acc, x) => pure([*acc, x]), [], dq)
+        right = await foldrDeque((x, acc) => pure([x, *acc]), [], dq)
+        items = await dequeToList(dq)
+        frozen = await freezeDeque(dq)
+        vector = await dequeToVector(dq)
+        return pure([empty_, front, back, n, left == right == items == list(frozen) == list(vector), items])
+
+    expected = [*range(98, 49, -1), *range(49)]
+    assert unIO(main()) == [nothing, Just(99), Just(49), 98, True, expected]
+
+
+# Processes:
+
+
+def with_context(m) = run(withProcessContextNoLogging(m))
+
+
+def test_processes(tmp_path):
+    run(runSimpleApp(logDebug("logging allowed") `seqM` proc("true", [], runProcess_)))
+    assert with_context(proc("echo", ["hello"], readProcess_)) == (b"hello\n", b"")
+    directory = str(tmp_path / "made" / "here")
+    assert with_context(withWorkingDir(directory, proc("pwd", ["-P"], readProcessStdout_))).decode().strip() == (
+        os.path.realpath(directory)
+    )
+    in_env = withModifyEnvVars(
+        env => {**env, "GREETING": "hi"}, proc("sh", ["-c", "echo $GREETING; exit 3"], readProcess)
+    )
+    assert with_context(in_env) == (ExitFailure(3), b"hi\n", b"")
+    assert with_context(withModifyEnvVars(env => {**env, "A": "b"}, lookupEnvFromContext("A"))) == Just("b")
+    assert with_context(lookupEnvFromContext("SURELY_NOT_SET")) == nothing
+    waited = proc("sh", ["-c", "exit 4"], pc => withProcessWait(pc, waitExitCode))
+    assert with_context(waited) == ExitFailure(4)
+
+
+def test_process_logs(tmp_path):
+    ref, options = run(logOptionsMemory)
+    echo = proc("echo", ["a b", ""], readProcess_)
+    run(withLogFunc(setLogMinLevel(LevelDebug(), options), log => mkSimpleApp(log).__bind__(app => runRIO(
+        app, withWorkingDir(str(tmp_path), echo)
+    ))))
+    command = r'\S*/echo "a b" ""'
+    pattern = rf"Run process within {re.escape(str(tmp_path))}: {command}\nProcess finished in \d+ms: {command}\n"
+    assert re.fullmatch(pattern, run(readIORef(ref))) is not None
+
+
+def test_finding_programs(tmp_path):
+    program = tmp_path / "program"
+    program.write_text("#!/bin/sh\necho mine\n")
+    pc: ProcessContext = run(mkProcessContext({"PATH": f"/nowhere:{tmp_path}"}))
+    def within(m) = unIO(runRIO(pc, m))
+    not_found = Left(ExecutableNotFound("program", ("/nowhere", str(tmp_path))))
+    assert within(findExecutable("program")) == not_found
+    program.chmod(0o755)
+    # it remembers what it couldn't find
+    assert within(findExecutable("program")) == not_found
+    assert within(resetExeCache `seqM` findExecutable("program")) == Right(str(program))
+    assert within(doesExecutableExist("program")) is True
+    assert within(doesExecutableExist("ls")) is False
+    assert within(findExecutable(str(program))) == Right(str(program))
+    assert within(findExecutable("./no-such")) == Left(ExecutableNotFoundAt("./no-such"))
+    assert str(not_found.x).startswith("Executable named program not found on path: [\"/nowhere\"")
+    assert within(view(exeSearchPathL)) == ("/nowhere", str(tmp_path))
+    assert within(view(envVarsL)) == {"PATH": f"/nowhere:{tmp_path}"}
+    assert (pc |> workingDirL .~ Just("/")) ^. workingDirL == Just("/")
+    assert (run(mkSimpleApp(LogFunc.__mempty__(), pc)) ^. processContextL) == pc
+    assert "PATH" in (run(mkDefaultProcessContext) ^. envVarsL)
+    missing = raised(() => with_context(proc("no-such-program", [], runProcess_)))
+    assert missing `isinstance` ExecutableNotFound
+
+
+def test_paths():
+    assert augmentPath(["/a/", "/b"], Just("/c:/d")) == Right("/a:/b:/c:/d")
+    assert augmentPath(["/a"], nothing) == Right("/a")
+    assert augmentPath(["/a:b", "/c"], nothing) == Left(PathsInvalidInPath(["/a:b"]))
+    assert augmentPathMap(["/a"], {"PATH": "/b", "X": "y"}) == Right({"PATH": "/a:/b", "X": "y"})
+    assert [showProcessArgDebug(s) for s in ["x", "", "a b", 'a"b']] == ["x", '""', '"a b"', '"a\\"b"']
+
+
+def test_exec():
+    code = raised(() => with_context(execSpawn("sh", ["-c", "exit 5"])))
+    assert code `isinstance` SystemExit and code.code == 5
+    program = """
+from prelude.RIO import runSimpleApp
+from prelude.RIO.Process import exec, withModifyEnvVars, withWorkingDir
+from prelude.base.io import unIO, asIO
+print("before")
+m = exec("sh", ["-c", "echo $X $PWD; exit 6"])
+unIO(asIO(runSimpleApp(withWorkingDir("/", withModifyEnvVars(lambda env: {**env, "X": "y"}, m)))))
+print("after")
+"""
+    done = subprocess.run([sys.executable, "-c", program], capture_output=True, text=True)
+    assert (done.returncode, done.stdout) == (6, "before\ny /\n"), done.stderr
+
+
+def test_exit_codes():
+    from prelude.RIO import exitFailure, exitSuccess, exitWith
+    codes = [
+        getattr(raised(() => with_context(m)), "code") for m in [exitFailure, exitSuccess, exitWith(ExitFailure(9))]
+    ]
+    assert codes == [1, 0, 9]
+    assert with_context(proc("true", [], readProcess))[0] == ExitSuccess()

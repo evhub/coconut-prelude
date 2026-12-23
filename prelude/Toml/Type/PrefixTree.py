@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x57ca04da
+# __coconut_hash__ = 0xd5260db4
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Toml/Type/PrefixTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ their keys start with only once.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -108,7 +108,7 @@ from prelude.Toml.Type.Key import keysDiff  #9 (line in Coconut source)
 #: type PrefixMap a = HashMap Piece (PrefixTree a)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #13 (line in Coconut source)
 if TYPE_CHECKING:  #13 (line in Coconut source)
-    PrefixMap: _coconut.typing.TypeAlias = 'T.Mapping[Piece, PrefixTree[_coconut_typevar_A_0]]'  #13 (line in Coconut source)
+    PrefixMap = _coconut.TypeAliasType("PrefixMap", 'T.Mapping[Piece, PrefixTree[_coconut_typevar_A_0]]', type_params=(_coconut_typevar_A_0,))  #13 (line in Coconut source)
 else:  #13 (line in Coconut source)
     PrefixMap = _coconut_type_alias('PrefixMap', 'T.Mapping[Piece, PrefixTree[_coconut_typevar_A_0]]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #13 (line in Coconut source)
 

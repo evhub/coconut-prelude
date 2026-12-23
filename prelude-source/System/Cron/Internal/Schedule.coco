@@ -1,0 +1,27 @@
+"""
+System.Cron.Internal.Schedule (from the cron package): how long it is until
+the next minute.
+"""
+
+from prelude.base.io import IO
+from prelude.Data.Time.Clock import UTCTime, addUTCTime, diffUTCTime, getCurrentTime, secondsToDiffTime
+
+
+def findNextMinuteDelay_(now: UTCTime) -> (UTCTime; int):
+    """
+    findNextMinuteDelay' :: UTCTime -> (UTCTime, Int)
+    -- when the next minute starts, and how many microseconds that is from now
+    """
+    later = addUTCTime(60, now)
+    start = UTCTime(later.utctDay, secondsToDiffTime(later.utctDayTime.seconds() // 60 * 60))
+    return (start, round(float(diffUTCTime(start, now)) * 10**6))
+
+
+#: findNextMinuteDelay :: IO (UTCTime, Int)
+findNextMinuteDelay: IO[(UTCTime; int)] = getCurrentTime.__fmap__(findNextMinuteDelay_)
+
+
+__all__ = [
+    "findNextMinuteDelay_",
+    "findNextMinuteDelay",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x13b1e7ec
+# __coconut_hash__ = 0x106db08c
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Control/Lens/Reified.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ Getter and Fold, which are Applicatives and Monads (like functions and lists).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -559,62 +559,62 @@ class IndexedFold(_coconut.typing.NamedTuple("IndexedFold", [("runIndexedFold", 
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('runIndexedFold',))  #135 (line in Coconut source)
 
 if TYPE_CHECKING:  #138 (line in Coconut source)
-    ReifiedLens: _coconut.typing.TypeAlias = 'Lens'  #138 (line in Coconut source)
+    ReifiedLens = _coconut.TypeAliasType("ReifiedLens", 'Lens')  #138 (line in Coconut source)
 else:  #138 (line in Coconut source)
     ReifiedLens = _coconut_type_alias('ReifiedLens', 'Lens', _coconut.globals())  #138 (line in Coconut source)
 
 if TYPE_CHECKING:  #139 (line in Coconut source)
-    ReifiedIndexedLens: _coconut.typing.TypeAlias = 'IndexedLens'  #139 (line in Coconut source)
+    ReifiedIndexedLens = _coconut.TypeAliasType("ReifiedIndexedLens", 'IndexedLens')  #139 (line in Coconut source)
 else:  #139 (line in Coconut source)
     ReifiedIndexedLens = _coconut_type_alias('ReifiedIndexedLens', 'IndexedLens', _coconut.globals())  #139 (line in Coconut source)
 
 if TYPE_CHECKING:  #140 (line in Coconut source)
-    ReifiedTraversal: _coconut.typing.TypeAlias = 'Traversal'  #140 (line in Coconut source)
+    ReifiedTraversal = _coconut.TypeAliasType("ReifiedTraversal", 'Traversal')  #140 (line in Coconut source)
 else:  #140 (line in Coconut source)
     ReifiedTraversal = _coconut_type_alias('ReifiedTraversal', 'Traversal', _coconut.globals())  #140 (line in Coconut source)
 
 if TYPE_CHECKING:  #141 (line in Coconut source)
-    ReifiedIndexedTraversal: _coconut.typing.TypeAlias = 'IndexedTraversal'  #141 (line in Coconut source)
+    ReifiedIndexedTraversal = _coconut.TypeAliasType("ReifiedIndexedTraversal", 'IndexedTraversal')  #141 (line in Coconut source)
 else:  #141 (line in Coconut source)
     ReifiedIndexedTraversal = _coconut_type_alias('ReifiedIndexedTraversal', 'IndexedTraversal', _coconut.globals())  #141 (line in Coconut source)
 
 if TYPE_CHECKING:  #142 (line in Coconut source)
-    ReifiedSetter: _coconut.typing.TypeAlias = 'Setter'  #142 (line in Coconut source)
+    ReifiedSetter = _coconut.TypeAliasType("ReifiedSetter", 'Setter')  #142 (line in Coconut source)
 else:  #142 (line in Coconut source)
     ReifiedSetter = _coconut_type_alias('ReifiedSetter', 'Setter', _coconut.globals())  #142 (line in Coconut source)
 
 if TYPE_CHECKING:  #143 (line in Coconut source)
-    ReifiedIndexedSetter: _coconut.typing.TypeAlias = 'IndexedSetter'  #143 (line in Coconut source)
+    ReifiedIndexedSetter = _coconut.TypeAliasType("ReifiedIndexedSetter", 'IndexedSetter')  #143 (line in Coconut source)
 else:  #143 (line in Coconut source)
     ReifiedIndexedSetter = _coconut_type_alias('ReifiedIndexedSetter', 'IndexedSetter', _coconut.globals())  #143 (line in Coconut source)
 
 if TYPE_CHECKING:  #144 (line in Coconut source)
-    ReifiedIso: _coconut.typing.TypeAlias = 'Iso'  #144 (line in Coconut source)
+    ReifiedIso = _coconut.TypeAliasType("ReifiedIso", 'Iso')  #144 (line in Coconut source)
 else:  #144 (line in Coconut source)
     ReifiedIso = _coconut_type_alias('ReifiedIso', 'Iso', _coconut.globals())  #144 (line in Coconut source)
 
 if TYPE_CHECKING:  #145 (line in Coconut source)
-    ReifiedPrism: _coconut.typing.TypeAlias = 'Prism'  #145 (line in Coconut source)
+    ReifiedPrism = _coconut.TypeAliasType("ReifiedPrism", 'Prism')  #145 (line in Coconut source)
 else:  #145 (line in Coconut source)
     ReifiedPrism = _coconut_type_alias('ReifiedPrism', 'Prism', _coconut.globals())  #145 (line in Coconut source)
 
 if TYPE_CHECKING:  #146 (line in Coconut source)
-    ReifiedGetter: _coconut.typing.TypeAlias = 'Getter'  #146 (line in Coconut source)
+    ReifiedGetter = _coconut.TypeAliasType("ReifiedGetter", 'Getter')  #146 (line in Coconut source)
 else:  #146 (line in Coconut source)
     ReifiedGetter = _coconut_type_alias('ReifiedGetter', 'Getter', _coconut.globals())  #146 (line in Coconut source)
 
 if TYPE_CHECKING:  #147 (line in Coconut source)
-    ReifiedIndexedGetter: _coconut.typing.TypeAlias = 'IndexedGetter'  #147 (line in Coconut source)
+    ReifiedIndexedGetter = _coconut.TypeAliasType("ReifiedIndexedGetter", 'IndexedGetter')  #147 (line in Coconut source)
 else:  #147 (line in Coconut source)
     ReifiedIndexedGetter = _coconut_type_alias('ReifiedIndexedGetter', 'IndexedGetter', _coconut.globals())  #147 (line in Coconut source)
 
 if TYPE_CHECKING:  #148 (line in Coconut source)
-    ReifiedFold: _coconut.typing.TypeAlias = 'Fold'  #148 (line in Coconut source)
+    ReifiedFold = _coconut.TypeAliasType("ReifiedFold", 'Fold')  #148 (line in Coconut source)
 else:  #148 (line in Coconut source)
     ReifiedFold = _coconut_type_alias('ReifiedFold', 'Fold', _coconut.globals())  #148 (line in Coconut source)
 
 if TYPE_CHECKING:  #149 (line in Coconut source)
-    ReifiedIndexedFold: _coconut.typing.TypeAlias = 'IndexedFold'  #149 (line in Coconut source)
+    ReifiedIndexedFold = _coconut.TypeAliasType("ReifiedIndexedFold", 'IndexedFold')  #149 (line in Coconut source)
 else:  #149 (line in Coconut source)
     ReifiedIndexedFold = _coconut_type_alias('ReifiedIndexedFold', 'IndexedFold', _coconut.globals())  #149 (line in Coconut source)
 

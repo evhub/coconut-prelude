@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x18ab2edc
+# __coconut_hash__ = 0x7168d22f
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Data/Ini/Config/Raw.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ where everything is.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -262,7 +262,7 @@ class IniValue(_coconut.typing.NamedTuple("IniValue", [("vLineNo", 'int'), ("vNa
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #55 (line in Coconut source)
 if TYPE_CHECKING:  #55 (line in Coconut source)
-    _Named: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[NormalizedText, _coconut_typevar_A_0])'  #55 (line in Coconut source)
+    _Named = _coconut.TypeAliasType("_Named", '(_coconut.typing.Tuple[NormalizedText, _coconut_typevar_A_0])', type_params=(_coconut_typevar_A_0,))  #55 (line in Coconut source)
 else:  #55 (line in Coconut source)
     _Named = _coconut_type_alias('_Named', '(_coconut.typing.Tuple[NormalizedText, _coconut_typevar_A_0])', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #55 (line in Coconut source)
 
@@ -376,7 +376,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_pair)  #94 (line in Coconut so
 
 
 if TYPE_CHECKING:  #103 (line in Coconut source)
-    _Pairs: _coconut.typing.TypeAlias = 'T.List[_Named[IniValue]]'  #103 (line in Coconut source)
+    _Pairs = _coconut.TypeAliasType("_Pairs", 'T.List[_Named[IniValue]]')  #103 (line in Coconut source)
 else:  #103 (line in Coconut source)
     _Pairs = _coconut_type_alias('_Pairs', 'T.List[_Named[IniValue]]', _coconut.globals())  #103 (line in Coconut source)
 

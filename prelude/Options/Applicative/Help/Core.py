@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6375e9d3
+# __coconut_hash__ = 0x205d1298
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Help.Core: the usage line and the list of options.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -135,7 +135,7 @@ from prelude.Options.Applicative.Types import filterOptional  #37 (line in Cocon
 _NEVER, _MAYBE, _ALWAYS = range(3)  #55 (line in Coconut source)
 
 if TYPE_CHECKING:  #57 (line in Coconut source)
-    _Desc: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[Chunk[Doc], int])'  #57 (line in Coconut source)
+    _Desc = _coconut.TypeAliasType("_Desc", '(_coconut.typing.Tuple[Chunk[Doc], int])')  #57 (line in Coconut source)
 else:  #57 (line in Coconut source)
     _Desc = _coconut_type_alias('_Desc', '(_coconut.typing.Tuple[Chunk[Doc], int])', _coconut.globals())  #57 (line in Coconut source)
 
@@ -414,7 +414,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserUsage)  #136 (line in Coc
 
 
 if TYPE_CHECKING:  #152 (line in Coconut source)
-    _Row: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[T.Tuple[str, ...], (_coconut.typing.Tuple[Doc, Doc])])'  #152 (line in Coconut source)
+    _Row = _coconut.TypeAliasType("_Row", '(_coconut.typing.Tuple[T.Tuple[str, ...], (_coconut.typing.Tuple[Doc, Doc])])')  #152 (line in Coconut source)
 else:  #152 (line in Coconut source)
     _Row = _coconut_type_alias('_Row', '(_coconut.typing.Tuple[T.Tuple[str, ...], (_coconut.typing.Tuple[Doc, Doc])])', _coconut.globals())  #152 (line in Coconut source)
 

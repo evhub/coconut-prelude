@@ -1,0 +1,708 @@
+"""
+RIO.Prelude.Logger: logging, for programs whose environments have a LogFunc.
+
+    @do
+    async def copy(path: str) -> RIO[LogFunc, Unit]:
+        await logSticky(f"copying {path}")
+        await copyOne(path)
+        return logStickyDone(f"copied {path}")
+
+    @do
+    async def main() -> IO[Unit]:
+        options = await logOptionsHandle(stderr, True)    # verbose
+        return withLogFunc(setLogUseTime(False, options), log => runRIO(log, copy("a.txt")))
+
+    # [info] copied a.txt
+    # @(app.coco:5)
+
+A sticky message stays at the bottom of the terminal while others are logged
+above it, until the next one replaces it.
+
+Messages can be anything that display can show. GLogFunc is for messages of
+your own type, such as a union of what can happen.
+"""
+
+import typing as T
+import re as _re
+
+from prelude.base.classes import liftIO
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Unit, nothing
+from prelude.Control.Concurrent.MVar import MVar, modifyMVar_, newMVar, takeMVar
+from prelude.Control.Exception import bracket
+from prelude.Control.Lens import Getter, Lens, \set as _set, to
+from prelude.Control.Monad import unless, when
+from prelude.Control.Monad.IO.Unlift import lifted, unlifted
+from prelude.Control.Monad.Logger import (
+    LevelDebug, LevelError, LevelInfo, LevelOther, LevelWarn, LogLevel, LogSource,
+)  # NOQA (re-exported)
+from prelude.Control.Monad.Reader.Class import local
+from prelude.Data.IORef import IORef, atomicModifyIORef, newIORef
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+from prelude.Data.Time.LocalTime import getZonedTime
+from prelude.GHC.Stack import CallStack, _called_from, fromCallSiteList, getCallStack
+from prelude.RIO.Internal import has, view
+from prelude.RIO.Prelude.Display import Utf8Builder, display
+from prelude.System.IO import Handle
+from prelude.System.IO.Error import illegalOperationErrorType, ioError, mkIOError
+
+type _Log = (CallStack, LogSource, LogLevel, Utf8Builder) -> IO[Unit]
+
+#: what's at the bottom of the terminal, and how many characters it takes up there
+type _Sticky = (str; int)
+
+_nothing_stuck: _Sticky = ("", 0)
+
+
+# Options:
+
+
+data LogColors(
+    logColorLogLevels: LogLevel -> Utf8Builder,
+    logColorSecondary: Utf8Builder,
+    logColorAccents: int -> Utf8Builder,
+):
+    """
+    data LogColors
+    -- the escape sequences for the colors of levels, of times and places, and
+    --  of what's highlighted
+    """
+
+
+case def _level_color:
+    type(level: LogLevel) -> Utf8Builder
+    case(LevelDebug()) = "\x1b[32m"
+    case(LevelInfo()) = "\x1b[34m"
+    case(LevelWarn()) = "\x1b[33m"
+    case(LevelError()) = "\x1b[31m"
+    case(LevelOther(_)) = "\x1b[35m"
+
+
+_default_colors = LogColors(_level_color, "\x1b[90m", _ => "\x1b[92m")
+
+_reset = "\x1b[0m"
+
+
+data LogOptions(
+    logMinLevel: IO[LogLevel],
+    logVerboseFormat: IO[bool],
+    logTerminal: bool,
+    logUseTime: bool,
+    logUseColor: bool,
+    logColors: LogColors,
+    logUseLoc: bool,
+    logFormat: Utf8Builder -> Utf8Builder,
+    logSend: str -> IO[Unit],
+):
+    """
+    data LogOptions
+    -- how to log: the least level that's logged, what's said about each
+    --  message, and what to do with the text
+    """
+    def __repr__(self) -> str = "<LogOptions>"
+
+
+def _memory_options(ref: IORef[str]) -> LogOptions =
+    LogOptions(
+        logMinLevel=IO.__pure__(LevelInfo()),
+        logVerboseFormat=IO.__pure__(False),
+        logTerminal=True,
+        logUseTime=False,
+        logUseColor=False,
+        logColors=_default_colors,
+        logUseLoc=False,
+        logFormat=ident,
+        logSend=new => atomicModifyIORef(ref, old => (old + new, ())),
+    )
+
+
+#: logOptionsMemory :: MonadIO m => m (IORef Builder, LogOptions)
+#: -- for logging to a str in memory, as for testing
+logOptionsMemory: T.Any = liftIO(newIORef("").__fmap__(ref => (ref, _memory_options(ref))))
+
+
+def _can_encode(h: Handle, text: str) -> bool:
+    try:
+        text.encode(getattr(h, "encoding", None) or "utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _write(h: Handle, text: str) -> (;):
+    h.write(text)
+    h.flush()
+    return ()
+
+
+_plain_quotes = str.maketrans("‘’", "`'")
+
+
+def _handle_options(h: Handle, verbose: bool) -> LogOptions:
+    terminal = h.isatty()
+    unicode = _can_encode(h, "‘’")
+    return LogOptions(
+        logMinLevel=IO.__pure__(LevelDebug() if verbose else LevelInfo()),
+        logVerboseFormat=IO.__pure__(verbose),
+        logTerminal=terminal,
+        logUseTime=verbose,
+        logUseColor=verbose and terminal,
+        logColors=_default_colors,
+        logUseLoc=verbose,
+        logFormat=ident,
+        logSend=text => IO(() => _write(h, text if unicode else text.translate(_plain_quotes))),
+    )
+
+
+@lifted
+def logOptionsHandle(h: Handle, verbose: bool) -> IO[LogOptions] =
+    """
+    logOptionsHandle :: MonadIO m => Handle -> Bool -> m LogOptions
+    -- options for logging to a handle. If it's verbose, debugging messages
+    --  are logged, with times, levels, places, and (in a terminal) colors
+    """
+    (
+        IO(() => _handle_options(h, verbose))
+        if not h.closed and h.writable()
+        else ioError(mkIOError(illegalOperationErrorType, "logOptionsHandle", Just(h), nothing))
+    )
+
+
+def setLogMinLevel(level: LogLevel, options: LogOptions) -> LogOptions =
+    """
+    setLogMinLevel :: LogLevel -> LogOptions -> LogOptions
+    """
+    setLogMinLevelIO(IO.__pure__(level), options)
+
+
+def setLogMinLevelIO(get_level: IO[LogLevel], options: LogOptions) -> LogOptions =
+    """
+    setLogMinLevelIO :: IO LogLevel -> LogOptions -> LogOptions
+    -- for a level that can change
+    """
+    options._replace(logMinLevel=get_level)
+
+
+def setLogVerboseFormat(verbose: bool, options: LogOptions) -> LogOptions =
+    """
+    setLogVerboseFormat :: Bool -> LogOptions -> LogOptions
+    -- whether to say the level of each message, and the time
+    """
+    setLogVerboseFormatIO(IO.__pure__(verbose), options)
+
+
+def setLogVerboseFormatIO(get_verbose: IO[bool], options: LogOptions) -> LogOptions =
+    """
+    setLogVerboseFormatIO :: IO Bool -> LogOptions -> LogOptions
+    """
+    options._replace(logVerboseFormat=get_verbose)
+
+
+def setLogTerminal(terminal: bool, options: LogOptions) -> LogOptions =
+    """
+    setLogTerminal :: Bool -> LogOptions -> LogOptions
+    -- whether it's a terminal, where sticky messages can be erased
+    """
+    options._replace(logTerminal=terminal)
+
+
+def setLogUseTime(use_time: bool, options: LogOptions) -> LogOptions =
+    """
+    setLogUseTime :: Bool -> LogOptions -> LogOptions
+    """
+    options._replace(logUseTime=use_time)
+
+
+def setLogUseColor(use_color: bool, options: LogOptions) -> LogOptions =
+    """
+    setLogUseColor :: Bool -> LogOptions -> LogOptions
+    """
+    options._replace(logUseColor=use_color)
+
+
+def setLogUseLoc(use_loc: bool, options: LogOptions) -> LogOptions =
+    """
+    setLogUseLoc :: Bool -> LogOptions -> LogOptions
+    -- whether to say where in the program each message is from
+    """
+    options._replace(logUseLoc=use_loc)
+
+
+def setLogFormat(func: Utf8Builder -> Utf8Builder, options: LogOptions) -> LogOptions =
+    """
+    setLogFormat :: (Utf8Builder -> Utf8Builder) -> LogOptions -> LogOptions
+    -- applied to each message
+    """
+    options._replace(logFormat=func)
+
+
+def setLogLevelColors(func: LogLevel -> Utf8Builder, options: LogOptions) -> LogOptions =
+    """
+    setLogLevelColors :: (LogLevel -> Utf8Builder) -> LogOptions -> LogOptions
+    """
+    options._replace(logColors=options.logColors._replace(logColorLogLevels=func))
+
+
+def setLogSecondaryColor(color: Utf8Builder, options: LogOptions) -> LogOptions =
+    """
+    setLogSecondaryColor :: Utf8Builder -> LogOptions -> LogOptions
+    """
+    options._replace(logColors=options.logColors._replace(logColorSecondary=color))
+
+
+def setLogAccentColors(func: int -> Utf8Builder, options: LogOptions) -> LogOptions =
+    """
+    setLogAccentColors :: (Int -> Utf8Builder) -> LogOptions -> LogOptions
+    """
+    options._replace(logColors=options.logColors._replace(logColorAccents=func))
+
+
+# LogFuncs:
+
+
+data LogFunc(unLogFunc: _Log, lfOptions: LogOptions? = None):
+    """
+    data LogFunc
+    -- what to do with a message, given where it's from, its source, and its
+    --  level. A Monoid: log <> other logs to both, and mempty doesn't log
+    """
+    @staticmethod
+    def __mempty__() -> LogFunc = mkLogFunc((*_) => IO.__pure__(()))
+
+    def __mappend__(self, other: LogFunc) -> LogFunc = LogFunc(
+        (stack, src, level, msg) => (
+            self.unLogFunc(stack, src, level, msg).__bind__(_ => other.unLogFunc(stack, src, level, msg))
+        ),
+        self.lfOptions if self.lfOptions is not None else other.lfOptions,
+    )
+
+    def __repr__(self) -> str = "<LogFunc>"
+
+
+def mkLogFunc(func: _Log) -> LogFunc =
+    """
+    mkLogFunc :: (CallStack -> LogSource -> LogLevel -> Utf8Builder -> IO ()) -> LogFunc
+    """
+    LogFunc(func)
+
+
+#: class HasLogFunc env where
+#:     logFuncL :: Lens' env LogFunc
+#: -- an environment that has a LogFunc in it (see RIO.has), or that's one
+logFuncL: Lens = has(LogFunc, "HasLogFunc", "__logFuncL__")
+
+
+case def _level_name:
+    type(level: LogLevel) -> str
+    case(LevelOther(name)) = name
+    case(level) = type(level).__name__[len("Level") :].lower()
+
+
+def displayCallStack(stack: CallStack) -> Utf8Builder =
+    """
+    displayCallStack :: CallStack -> Utf8Builder
+    -- the file and line of the outermost call
+    """
+    f"{calls[-1][1].srcLocFile}:{calls[-1][1].srcLocStartLine}" if calls else "<no call stack found>" where:
+        calls = getCallStack(stack)
+
+
+#: how long a time is, in the format below but with six digits after the point
+_time_length = len("2000-01-01 00:00:00.000000")
+
+_timestamp: IO[str] = getZonedTime.__fmap__(
+    now => formatTime(defaultTimeLocale, "%F %T.%q", now)[:_time_length] + ": "
+)
+
+
+def _line(
+    options: LogOptions, time: str, verbose: bool, stack: CallStack, src: LogSource, level: LogLevel, msg: str
+) -> str =
+    "".join([
+        color(options.logColors.logColorSecondary) + time if time else "",
+        color(options.logColors.logColorLogLevels(level)) + f"[{_level_name(level)}] " if verbose else "",
+        color(_reset),
+        f"({src}) " if src else "",
+        options.logFormat(msg),
+        color(options.logColors.logColorSecondary) + f"\n@({displayCallStack(stack)})" if options.logUseLoc else "",
+        color(_reset),
+        "\n",
+    ]) where:
+        def color(escape: str) -> str = escape if options.logUseColor else ""
+
+
+def _log_simply(options: LogOptions) -> _Log =
+    (stack, src, level, msg) => options.logMinLevel.__bind__(least => when(
+        level >= least,
+        options.logVerboseFormat.__bind__(verbose => (
+            _timestamp if verbose and options.logUseTime else IO.__pure__("")
+        ).__bind__(time => options.logSend(_line(options, time, verbose, stack, src, level, msg)))),
+    ))
+
+
+_escape_sequence = _re.compile("\x1b(\\[[ -?]*.?)?", _re.DOTALL)
+
+
+def _shown_length(text: str) -> int =
+    """How many characters of text a terminal shows."""
+    len(_escape_sequence.sub("", text))
+
+
+def _erase(options: LogOptions, n: int) -> IO[Unit] = options.logSend("\b" * n + " " * n + "\b" * n)
+
+
+case def _log_above:
+    """Logs a message, given what's stuck at the bottom, for what's stuck there then."""
+    type(options: LogOptions, stack: CallStack, src: LogSource, level: LogLevel, msg: str, stuck: _Sticky) -> IO[
+        _Sticky
+    ]
+    case(options, stack, src, LevelOther("sticky-done"), msg, (_, n)) =
+        _erase(options, n).__bind__(
+            _ => _log_simply(options)(stack, src, LevelInfo(), msg)
+        ).__fmap__(_ => ("", 0))
+    case(options, _, _, LevelOther("sticky"), msg, (_, n)) =
+        _erase(options, n).__bind__(
+            _ => options.logSend(msg)
+        ).__fmap__(_ => (msg, _shown_length(msg)))
+    case(options, stack, src, level, msg, (sticky, n) as stuck) =
+        options.logMinLevel.__bind__(least => (
+            _erase(options, n)
+            .__bind__(_ => _log_simply(options)(stack, src, level, msg))
+            .__bind__(_ => unless(not sticky, options.logSend(sticky)))
+            .__fmap__(_ => stuck)
+            if level >= least
+            else IO.__pure__(stuck)
+        ))
+
+
+case def _not_sticky:
+    type(level: LogLevel) -> LogLevel
+    case(LevelOther("sticky" | "sticky-done")) = LevelInfo()
+    case(level) = level
+
+
+def _sticky_log_func(options: LogOptions, var: MVar[_Sticky]) -> LogFunc = LogFunc(
+    (stack, src, level, msg) => modifyMVar_(var, stuck => _log_above(options, stack, src, level, msg, stuck)),
+    options,
+)
+
+
+@lifted
+def newLogFunc(options: LogOptions) -> IO[(LogFunc; IO[Unit])] =
+    """
+    newLogFunc :: (MonadIO n, MonadIO m) => LogOptions -> n (LogFunc, m ())
+    -- a LogFunc, and what to do when it's done with. Better to use
+    --  withLogFunc, unless its form doesn't fit
+    """
+    (
+        newMVar(_nothing_stuck).__fmap__(var => (
+            _sticky_log_func(options, var),
+            takeMVar(var).__bind__((def ((sticky, _)) => when(bool(sticky), options.logSend("\n")))),
+        ))
+        if options.logTerminal
+        else IO.__pure__((
+            LogFunc(
+                (stack, src, level, msg) => _log_simply(options)(stack, src, _not_sticky(level), msg),
+                options,
+            ),
+            IO.__pure__(()),
+        ))
+    )
+
+
+def _with_log_func(options: LogOptions, inner: LogFunc -> IO[T.Any]) -> IO[T.Any] =
+    bracket(newLogFunc(options), .[1], (def ((log, _)) => inner(log)))
+
+
+def withLogFunc(options: LogOptions, inner: LogFunc -> T.Any) -> T.Any =
+    """
+    withLogFunc :: MonadUnliftIO m => LogOptions -> (LogFunc -> m a) -> m a
+    -- does something that can log
+    """
+    unlifted(_with_log_func, 1)(options, inner)
+
+
+# Logging:
+
+
+def _here(name: str) -> CallStack =
+    """The stack of a call to a function of ours, which is where it was called from."""
+    fromCallSiteList((name, loc) for loc in _maybe_list(_called_from("prelude.RIO")))
+
+
+def _maybe_list(m: Maybe[T.Any]) -> T.Any[] = [m.x] if m `isinstance` Just else []
+
+
+def _log(name: str, src: LogSource, level: LogLevel, msg: T.Any) -> T.Any =
+    stack = _here(name)
+    view(logFuncL).__bind__(log => liftIO(log.unLogFunc(stack, src, level, display(msg))))
+
+
+def logGeneric(src: LogSource, level: LogLevel, msg: T.Any) -> T.Any =
+    """
+    logGeneric :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> LogLevel -> Utf8Builder -> m ()
+    """
+    _log("logGeneric", src, level, msg)
+
+
+def logDebug(msg: T.Any) -> T.Any =
+    """
+    logDebug :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Utf8Builder -> m ()
+    """
+    _log("logDebug", "", LevelDebug(), msg)
+
+
+def logInfo(msg: T.Any) -> T.Any =
+    """
+    logInfo :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Utf8Builder -> m ()
+    """
+    _log("logInfo", "", LevelInfo(), msg)
+
+
+def logWarn(msg: T.Any) -> T.Any =
+    """
+    logWarn :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Utf8Builder -> m ()
+    """
+    _log("logWarn", "", LevelWarn(), msg)
+
+
+def logError(msg: T.Any) -> T.Any =
+    """
+    logError :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Utf8Builder -> m ()
+    """
+    _log("logError", "", LevelError(), msg)
+
+
+def logOther(level: str, msg: T.Any) -> T.Any =
+    """
+    logOther :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Text -> Utf8Builder -> m ()
+    -- with a level that isn't one of the usual ones
+    """
+    _log("logOther", "", LevelOther(level), msg)
+
+
+def logDebugS(src: LogSource, msg: T.Any) -> T.Any =
+    """
+    logDebugS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> Utf8Builder -> m ()
+    -- with a source, such as the name of a part of the program
+    """
+    _log("logDebugS", src, LevelDebug(), msg)
+
+
+def logInfoS(src: LogSource, msg: T.Any) -> T.Any =
+    """
+    logInfoS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> Utf8Builder -> m ()
+    """
+    _log("logInfoS", src, LevelInfo(), msg)
+
+
+def logWarnS(src: LogSource, msg: T.Any) -> T.Any =
+    """
+    logWarnS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> Utf8Builder -> m ()
+    """
+    _log("logWarnS", src, LevelWarn(), msg)
+
+
+def logErrorS(src: LogSource, msg: T.Any) -> T.Any =
+    """
+    logErrorS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => LogSource -> Utf8Builder -> m ()
+    """
+    _log("logErrorS", src, LevelError(), msg)
+
+
+def logOtherS(level: str, src: LogSource, msg: T.Any) -> T.Any =
+    """
+    logOtherS :: (MonadIO m, MonadReader env m, HasLogFunc env, HasCallStack) => Text -> LogSource -> Utf8Builder -> m ()
+    """
+    _log("logOtherS", src, LevelOther(level), msg)
+
+
+def logSticky(msg: T.Any) -> T.Any =
+    """
+    logSticky :: (MonadIO m, HasCallStack, MonadReader env m, HasLogFunc env) => Utf8Builder -> m ()
+    -- a message that stays at the bottom, in place of the last one
+    """
+    _log("logSticky", "", LevelOther("sticky"), msg)
+
+
+def logStickyDone(msg: T.Any) -> T.Any =
+    """
+    logStickyDone :: (MonadIO m, HasCallStack, MonadReader env m, HasLogFunc env) => Utf8Builder -> m ()
+    -- a message that replaces the one that's stuck at the bottom, for good
+    """
+    _log("logStickyDone", "", LevelOther("sticky-done"), msg)
+
+
+def noLogging(m: T.Any) -> T.Any =
+    """
+    noLogging :: (HasLogFunc env, MonadReader env m) => m a -> m a
+    """
+    local(_set$(logFuncL, LogFunc.__mempty__()), m)
+
+
+def _of_options(func: LogOptions -> T.Any, default: T.Any) -> Getter =
+    logFuncL .. to(log => func(log.lfOptions) if log.lfOptions is not None else default)
+
+
+#: logFuncUseColorL :: HasLogFunc env => SimpleGetter env Bool
+logFuncUseColorL: Getter = _of_options(.logUseColor, False)
+
+#: logFuncLogLevelColorsL :: HasLogFunc env => SimpleGetter env (LogLevel -> Utf8Builder)
+logFuncLogLevelColorsL: Getter = _of_options(.logColors.logColorLogLevels, _default_colors.logColorLogLevels)
+
+#: logFuncSecondaryColorL :: HasLogFunc env => SimpleGetter env Utf8Builder
+logFuncSecondaryColorL: Getter = _of_options(.logColors.logColorSecondary, _default_colors.logColorSecondary)
+
+#: logFuncAccentColorsL :: HasLogFunc env => SimpleGetter env (Int -> Utf8Builder)
+logFuncAccentColorsL: Getter = _of_options(.logColors.logColorAccents, _default_colors.logColorAccents)
+
+
+# Messages of any type:
+
+
+data GLogFunc[Msg](log: (CallStack, Msg) -> IO[Unit]):
+    """
+    newtype GLogFunc msg = GLogFunc (CallStack -> msg -> IO ())
+    -- what to do with messages of a type of your own. A Monoid and a
+    --  Contravariant
+    """
+    @staticmethod
+    def __mempty__() -> GLogFunc[T.Any] = GLogFunc((*_) => IO.__pure__(()))
+
+    def __mappend__(self, other: GLogFunc[Msg]) -> GLogFunc[Msg] = GLogFunc(
+        (stack, msg) => self.log(stack, msg).__bind__(_ => other.log(stack, msg))
+    )
+
+    def __contramap__(self, func: T.Any -> Msg) -> GLogFunc[T.Any] = contramapGLogFunc(func, self)
+
+    def __repr__(self) -> str = "<GLogFunc>"
+
+
+def mkGLogFunc[Msg](func: (CallStack, Msg) -> IO[Unit]) -> GLogFunc[Msg] =
+    """
+    mkGLogFunc :: (CallStack -> msg -> IO ()) -> GLogFunc msg
+    """
+    GLogFunc(func)
+
+
+def contramapGLogFunc[A, B](func: A -> B, log: GLogFunc[B]) -> GLogFunc[A] =
+    """
+    contramapGLogFunc :: (a -> b) -> GLogFunc b -> GLogFunc a
+    """
+    GLogFunc((stack, msg) => log.log(stack, func(msg)))
+
+
+def contramapMaybeGLogFunc[A, B](func: A -> Maybe[B], log: GLogFunc[B]) -> GLogFunc[A] =
+    """
+    contramapMaybeGLogFunc :: (a -> Maybe b) -> GLogFunc b -> GLogFunc a
+    -- only logs the messages for which func gives something
+    """
+    GLogFunc((stack, msg) => _log_maybe(log, stack, func(msg)))
+
+
+case def _log_maybe:
+    type(log: GLogFunc[T.Any], stack: CallStack, msg: Maybe[T.Any]) -> IO[Unit]
+    case(log, stack, Just(msg)) = log.log(stack, msg)
+    case(_, _, _) = IO.__pure__(())
+
+
+#: class HasGLogFunc env where
+#:     type GMsg env
+#:     gLogFuncL :: Lens' env (GLogFunc (GMsg env))
+gLogFuncL: Lens = has(GLogFunc, "HasGLogFunc", "__gLogFuncL__")
+
+
+def glog(msg: T.Any) -> T.Any =
+    """
+    glog :: (MonadIO m, HasCallStack, HasGLogFunc env, MonadReader env m) => GMsg env -> m ()
+    """
+    stack = _here("glog")
+    view(gLogFuncL).__bind__(log => liftIO(log.log(stack, msg)))
+
+
+def getLogLevel(msg: T.Any) -> LogLevel =
+    """
+    class HasLogLevel msg where
+        getLogLevel :: msg -> LogLevel
+    -- the __getLogLevel__ method
+    """
+    method(msg, "__getLogLevel__")()
+
+
+def getLogSource(msg: T.Any) -> LogSource =
+    """
+    class HasLogSource msg where
+        getLogSource :: msg -> LogSource
+    -- the __getLogSource__ method (or "", for messages without one)
+    """
+    method(msg, "__getLogSource__")() if msg `defines` "__getLogSource__" else ""
+
+
+def gLogFuncClassic(log: LogFunc) -> GLogFunc[T.Any] =
+    """
+    gLogFuncClassic :: (HasLogLevel msg, HasLogSource msg, Display msg) => LogFunc -> GLogFunc msg
+    -- logs messages that know their level, and can be displayed, as text
+    """
+    GLogFunc((stack, msg) => log.unLogFunc(stack, getLogSource(msg), getLogLevel(msg), display(msg)))
+
+
+__all__ = [
+    "LevelDebug",
+    "LevelError",
+    "LevelInfo",
+    "LevelOther",
+    "LevelWarn",
+    "LogLevel",
+    "LogSource",
+    "CallStack",
+    "LogColors",
+    "LogOptions",
+    "logOptionsMemory",
+    "logOptionsHandle",
+    "setLogMinLevel",
+    "setLogMinLevelIO",
+    "setLogVerboseFormat",
+    "setLogVerboseFormatIO",
+    "setLogTerminal",
+    "setLogUseTime",
+    "setLogUseColor",
+    "setLogUseLoc",
+    "setLogFormat",
+    "setLogLevelColors",
+    "setLogSecondaryColor",
+    "setLogAccentColors",
+    "LogFunc",
+    "mkLogFunc",
+    "logFuncL",
+    "displayCallStack",
+    "newLogFunc",
+    "withLogFunc",
+    "logGeneric",
+    "logDebug",
+    "logInfo",
+    "logWarn",
+    "logError",
+    "logOther",
+    "logDebugS",
+    "logInfoS",
+    "logWarnS",
+    "logErrorS",
+    "logOtherS",
+    "logSticky",
+    "logStickyDone",
+    "noLogging",
+    "logFuncUseColorL",
+    "logFuncLogLevelColorsL",
+    "logFuncSecondaryColorL",
+    "logFuncAccentColorsL",
+    "GLogFunc",
+    "mkGLogFunc",
+    "contramapGLogFunc",
+    "contramapMaybeGLogFunc",
+    "gLogFuncL",
+    "glog",
+    "getLogLevel",
+    "getLogSource",
+    "gLogFuncClassic",
+]

@@ -33,8 +33,11 @@ however deep it goes.
 
 import typing as T
 
-from prelude.base.classes import \fmap, Monadic, asTypeOf, bind, fail, liftIO, pure, guard  # NOQA (re-exported)
-from prelude.base.types import Unit, Maybe, Just, nothing, error
+from prelude.base.classes import (
+    \fmap, Monadic, alt, asTypeOf, bind, empty, fail, liftIO, pure, guard,
+)  # NOQA (re-exported)
+from prelude.base.instances import defines, method
+from prelude.base.types import Maybe, Just, nothing, error
 
 
 #: what _pull returns when a computation has no more results
@@ -250,77 +253,89 @@ def delay[A](thunk: () -> Logic[A]) -> Logic[A] =
     _Delay(thunk)
 
 
-def interleave[A, B](m1: Logic[A], m2: Logic[B]) -> Logic[A | B] =
+case def interleave[A, B]:
     """
     interleave :: MonadLogic m => m a -> m a -> m a
     -- fair disjunction: alternates between the results of m1 and m2
+    --  (__interleave__ in another MonadLogic)
     """
-    _interleave(asLogic(m1), asLogic(m2))
+    type(m1: Logic[A], m2: Logic[B]) -> Logic[A | B]
+    type(m1: T.Any, m2: T.Any) -> T.Any
+    case(m1 `defines` "__interleave__", m2) = method(m1, "__interleave__")(m2)
+    case(m1, m2) = _interleave(asLogic(m1), asLogic(m2))
 
 
-def fairBind(m: T.Any, func: T.Any -> T.Any) -> Logic =
+case def fairBind:
     """
     (>>-) :: MonadLogic m => m a -> (a -> m b) -> m b
     -- fair conjunction: like bind, but interleaves the results of func
     --  over m's results instead of exhausting func's first results first,
-    --  so an infinite func(x) can't hide the others
+    --  so an infinite func(x) can't hide the others (__fairBind__ in
+    --  another MonadLogic)
     """
-    _FairBind(asLogic(m), func)
+    type(m: Logic, func: T.Any -> T.Any) -> Logic
+    type(m: T.Any, func: T.Any -> T.Any) -> T.Any
+    case(m `defines` "__fairBind__", func) = method(m, "__fairBind__")(func)
+    case(m, func) = _FairBind(asLogic(m), func)
 
 
 operator >>-
 
 
-def (m) >>- (func) -> Logic =
+def (m) >>- (func) -> T.Any =
     """
     (>>-) :: MonadLogic m => m a -> (a -> m b) -> m b
     """
     fairBind(m, func)
 
 
-def msplit[A](m: Logic[A]) -> Logic[Maybe[(A; Logic[A])]] =
+case def msplit[A]:
     """
     msplit :: MonadLogic m => m a -> m (Maybe (a, m a))
     -- one result: Just((m's first result, a computation of the rest)),
-    --  or Nothing if m has no results
+    --  or Nothing if m has no results (__msplit__ in another MonadLogic,
+    --  which also gives it ifte, once, and lnot)
     """
-    _Split(asLogic(m))
+    type(m: Logic[A]) -> Logic[Maybe[(A; Logic[A])]]
+    type(m: T.Any) -> T.Any
+    case(m `defines` "__msplit__") = method(m, "__msplit__")()
+    case(m) = _Split(asLogic(m))
 
 
-def ifte[A, B](cond: Logic[A], then: A -> Logic[B], else_: Logic[B]) -> Logic[B] =
+def ifte(cond: T.Any, then: T.Any -> T.Any, else_: T.Any) -> T.Any =
     """
     ifte :: MonadLogic m => m a -> (a -> m b) -> m b -> m b
     -- logical conditional (soft cut): cond >>= then if cond has any
     --  results, otherwise else_
     """
-    msplit(cond) `bind` (split => _Bind(reflect(split), then) if split else asLogic(else_))
+    msplit(cond) `bind` (split => reflect(split) `bind` then if split else else_)
 
 
-def once[A](m: Logic[A]) -> Logic[A] =
+def once[M](m: M) -> M =
     """
     once :: MonadLogic m => m a -> m a
     -- only m's first result (pruning the rest of the search)
     """
-    msplit(m) `bind` (split => _Pure(split.x[0]) if split else _Empty())
+    T.cast(T.Any, msplit(m)) `bind` (split => pure(split.x[0]) if split else empty)
 
 
-def lnot(m: Logic[T.Any]) -> Logic[Unit] =
+def lnot(m: T.Any) -> T.Any =
     """
     lnot :: MonadLogic m => m a -> m ()
     -- logical negation: () if m has no results, otherwise no results
     """
-    msplit(m) `bind` (split => _Empty() if split else _Pure(()))
+    msplit(m) `bind` (split => empty if split else pure(()))
 
 
-def reflect(result: T.Any) -> Logic:
+case def reflect:
     """
     reflect :: MonadLogic m => Maybe (a, m a) -> m a
     -- undoes msplit: msplit(m) >>= reflect has the same results as m
     """
-    match result:
-        case Just((x, rest)):
-            return _alt(_Pure(x), asLogic(rest))
-    return _Empty()
+    type(result: T.Any) -> T.Any
+    case(Just((x, rest `isinstance` Logic))) = _alt(_Pure(x), rest)
+    case(Just((x, rest))) = method(rest, "__pure__")(x) `alt` rest
+    case(_) = empty
 
 
 def observe[A](m: Logic[A]) -> A =

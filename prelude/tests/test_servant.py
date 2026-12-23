@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xca93951e
+# __coconut_hash__ = 0x41bd4658
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/tests/test_servant.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -258,7 +258,7 @@ class User(_coconut.typing.NamedTuple("User", [("id", 'int'), ("name", 'str')]))
 
 
 if TYPE_CHECKING:  #114 (line in Coconut source)
-    Users: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[User]'  #114 (line in Coconut source)
+    Users = _coconut.TypeAliasType("Users", '_coconut.typing.Sequence[User]')  #114 (line in Coconut source)
 else:  #114 (line in Coconut source)
     Users = _coconut_type_alias('Users', '_coconut.typing.Sequence[User]', _coconut.globals())  #114 (line in Coconut source)
 
@@ -526,7 +526,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_raw_and_nested)  #314 (lin
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #324 (line in Coconut source)
 if TYPE_CHECKING:  #324 (line in Coconut source)
-    App: _coconut.typing.TypeAlias = 'ReaderT[int, T.Any, _coconut_typevar_A_1]'  #324 (line in Coconut source)
+    App = _coconut.TypeAliasType("App", 'ReaderT[int, T.Any, _coconut_typevar_A_1]', type_params=(_coconut_typevar_A_1,))  #324 (line in Coconut source)
 else:  #324 (line in Coconut source)
     App = _coconut_type_alias('App', 'ReaderT[int, T.Any, _coconut_typevar_A_1]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #324 (line in Coconut source)
 
@@ -712,7 +712,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_client_errors)  #424 (line
 
 
 if TYPE_CHECKING:  #443 (line in Coconut source)
-    Flags: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[bool, T.List[int]])'  #443 (line in Coconut source)
+    Flags = _coconut.TypeAliasType("Flags", '(_coconut.typing.Tuple[bool, T.List[int]])')  #443 (line in Coconut source)
 else:  #443 (line in Coconut source)
     Flags = _coconut_type_alias('Flags', '(_coconut.typing.Tuple[bool, T.List[int]])', _coconut.globals())  #443 (line in Coconut source)
 

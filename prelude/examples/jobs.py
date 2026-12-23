@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb60b5ab4
+# __coconut_hash__ = 0xfad4a4be
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/examples/jobs.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ directly, with no lifting.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -179,7 +179,7 @@ class Env(_coconut.typing.NamedTuple("Env", [("log", 'MVar'), ("finished", 'TVar
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #28 (line in Coconut source)
 if TYPE_CHECKING:  #28 (line in Coconut source)
-    App: _coconut.typing.TypeAlias = 'ReaderT[Env, IO, _coconut_typevar_A_0]'  #28 (line in Coconut source)
+    App = _coconut.TypeAliasType("App", 'ReaderT[Env, IO, _coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  #28 (line in Coconut source)
 else:  #28 (line in Coconut source)
     App = _coconut_type_alias('App', 'ReaderT[Env, IO, _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #28 (line in Coconut source)
 

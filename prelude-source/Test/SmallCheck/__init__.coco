@@ -1,0 +1,44 @@
+"""
+Test.SmallCheck: properties, checked for every small value (the smallcheck
+package).
+
+    def addsUp(xs: T.List[int], ys: T.List[int]) -> bool = sum(xs + ys) == sum(xs) + sum(ys)
+
+    smallCheck(4, addsUp)
+
+checks it for all lists up to depth 4 (see Test.SmallCheck.Series), rather
+than for random ones as QuickCheck does. So a counterexample is among the
+simplest that there are, and a property can say that something exists:
+
+    def squares(n: int) -> Property = (n >= 0) ==> exists(def (r: int) => r * r <= n < (r + 1) ** 2)
+
+A property is a bool, a function of parameters whose types are annotated, or
+what forAll, exists, existsUnique, over, monadic, and ==> make. In a test for
+pytest, assertProperty(depth, prop) raises an error with the counterexample.
+"""
+
+from prelude.Test.SmallCheck.Drivers import smallCheck  # NOQA (re-exported)
+from prelude.Test.SmallCheck.Internal import (
+    Property, Reason, assertProperty, changeDepth, changeDepth1, exists, existsUnique, forAll, implies, monadic, over,
+    test, operator ==>,
+)  # NOQA (re-exported)
+from prelude.Test.SmallCheck.Series import Depth  # NOQA (re-exported)
+
+
+__all__ = [
+    "forAll",
+    "exists",
+    "existsUnique",
+    "over",
+    "monadic",
+    "implies",
+    (==>).__name__,
+    "changeDepth",
+    "changeDepth1",
+    "Depth",
+    "smallCheck",
+    "test",
+    "Property",
+    "Reason",
+    "assertProperty",
+]

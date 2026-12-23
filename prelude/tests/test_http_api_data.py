@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4b4b1d10
+# __coconut_hash__ = 0x50eb54f8
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/tests/test_http_api_data.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -246,17 +246,17 @@ class UserId(_coconut.typing.NamedTuple("UserId", [("n", 'int')])):  #63 (line i
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('n',))  #67 (line in Coconut source)
 
 if TYPE_CHECKING:  #70 (line in Coconut source)
-    MaybeInt: _coconut.typing.TypeAlias = 'Maybe[int]'  #70 (line in Coconut source)
+    MaybeInt = _coconut.TypeAliasType("MaybeInt", 'Maybe[int]')  #70 (line in Coconut source)
 else:  #70 (line in Coconut source)
     MaybeInt = _coconut_type_alias('MaybeInt', 'Maybe[int]', _coconut.globals())  #70 (line in Coconut source)
 
 if TYPE_CHECKING:  #71 (line in Coconut source)
-    IntOrBool: _coconut.typing.TypeAlias = 'Either[int, bool]'  #71 (line in Coconut source)
+    IntOrBool = _coconut.TypeAliasType("IntOrBool", 'Either[int, bool]')  #71 (line in Coconut source)
 else:  #71 (line in Coconut source)
     IntOrBool = _coconut_type_alias('IntOrBool', 'Either[int, bool]', _coconut.globals())  #71 (line in Coconut source)
 
 if TYPE_CHECKING:  #72 (line in Coconut source)
-    OptionalInt: _coconut.typing.TypeAlias = '_coconut.typing.Optional[int]'  #72 (line in Coconut source)
+    OptionalInt = _coconut.TypeAliasType("OptionalInt", '_coconut.typing.Optional[int]')  #72 (line in Coconut source)
 else:  #72 (line in Coconut source)
     OptionalInt = _coconut_type_alias('OptionalInt', '_coconut.typing.Optional[int]', _coconut.globals())  #72 (line in Coconut source)
 
@@ -367,12 +367,12 @@ class User(_coconut.typing.NamedTuple("User", [("name", 'str'), ("age", 'int'), 
 
 
 if TYPE_CHECKING:  #141 (line in Coconut source)
-    IntsByName: _coconut.typing.TypeAlias = 'T.Dict[str, _coconut.typing.Sequence[int]]'  #141 (line in Coconut source)
+    IntsByName = _coconut.TypeAliasType("IntsByName", 'T.Dict[str, _coconut.typing.Sequence[int]]')  #141 (line in Coconut source)
 else:  #141 (line in Coconut source)
     IntsByName = _coconut_type_alias('IntsByName', 'T.Dict[str, _coconut.typing.Sequence[int]]', _coconut.globals())  #141 (line in Coconut source)
 
 if TYPE_CHECKING:  #142 (line in Coconut source)
-    Pairs: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, int])]'  #142 (line in Coconut source)
+    Pairs = _coconut.TypeAliasType("Pairs", '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, int])]')  #142 (line in Coconut source)
 else:  #142 (line in Coconut source)
     Pairs = _coconut_type_alias('Pairs', '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, int])]', _coconut.globals())  #142 (line in Coconut source)
 

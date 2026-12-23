@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x56866c86
+# __coconut_hash__ = 0x40dd618e
 
-# Compiled with Coconut version 3.4.0-post_dev28
-# This file was compiled from ../../prelude-source/UnliftIO/IO.coco by the Coconut compiler; edit that file rather than this one.
+# Compiled with Coconut version 3.4.0-post_dev31
+# This file was compiled from ../../../prelude-source/RIO/Prelude/URef.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
 """
-UnliftIO.IO (the unliftio package): System.IO, for any MonadUnliftIO.
+RIO.Prelude.URef: references to unboxed values, which are just IORefs in
+Python.
 """
 
 # Coconut Header: -------------------------------------------------------------
@@ -15,9 +16,9 @@ UnliftIO.IO (the unliftio package): System.IO, for any MonadUnliftIO.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
 _coconut_other_header = None
 if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
@@ -80,108 +81,25 @@ else:
 
 
 
-if TYPE_CHECKING:  #5 (line in Coconut source)
-    import typing as T  #5 (line in Coconut source)
-else:  #5 (line in Coconut source)
-    try:  #5 (line in Coconut source)
-        T = _coconut.typing  #5 (line in Coconut source)
-    except _coconut.AttributeError as _coconut_imp_err:  #5 (line in Coconut source)
-        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #5 (line in Coconut source)
+from prelude.Data.IORef import IORef  #6 (line in Coconut source)
+from prelude.UnliftIO.IORef import modifyIORef  #7 (line in Coconut source)
+from prelude.UnliftIO.IORef import newIORef  #7 (line in Coconut source)
+from prelude.UnliftIO.IORef import readIORef  #7 (line in Coconut source)
+from prelude.UnliftIO.IORef import writeIORef  #7 (line in Coconut source)
 
-from prelude.base.classes import liftIO  #7 (line in Coconut source)
-from prelude.System.IO import ReadMode  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import WriteMode  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import AppendMode  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import ReadWriteMode  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import NoBuffering  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import LineBuffering  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import BlockBuffering  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import AbsoluteSeek  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import RelativeSeek  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import SeekFromEnd  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import IOMode  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import Handle  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import stdin  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import stdout  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import stderr  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import BufferMode  # NOQA (re-exported)  #8 (line in Coconut source)
-from prelude.System.IO import SeekMode  # NOQA (re-exported)  #8 (line in Coconut source)
-import prelude.System.IO as _IO  #27 (line in Coconut source)
-from prelude.Control.Monad.IO.Unlift import lifted  #28 (line in Coconut source)
-from prelude.Control.Monad.IO.Unlift import unlifted  #28 (line in Coconut source)
-import time as _time  #29 (line in Coconut source)
-from prelude.base.io import IO  #30 (line in Coconut source)
+URef = IORef  #9 (line in Coconut source)
+IOURef = IORef  #10 (line in Coconut source)
 
-openFile = lifted(_IO.openFile)  #32 (line in Coconut source)
-hClose = lifted(_IO.hClose)  #33 (line in Coconut source)
-hFlush = lifted(_IO.hFlush)  #34 (line in Coconut source)
-hFileSize = lifted(_IO.hFileSize)  #35 (line in Coconut source)
-hSetFileSize = lifted(_IO.hSetFileSize)  #36 (line in Coconut source)
-hIsEOF = lifted(_IO.hIsEOF)  #37 (line in Coconut source)
-hSetBuffering = lifted(_IO.hSetBuffering)  #38 (line in Coconut source)
-hGetBuffering = lifted(_IO.hGetBuffering)  #39 (line in Coconut source)
-hSeek = lifted(_IO.hSeek)  #40 (line in Coconut source)
-hTell = lifted(_IO.hTell)  #41 (line in Coconut source)
-hIsOpen = lifted(_IO.hIsOpen)  #42 (line in Coconut source)
-hIsClosed = lifted(_IO.hIsClosed)  #43 (line in Coconut source)
-hIsReadable = lifted(_IO.hIsReadable)  #44 (line in Coconut source)
-hIsWritable = lifted(_IO.hIsWritable)  #45 (line in Coconut source)
-hIsSeekable = lifted(_IO.hIsSeekable)  #46 (line in Coconut source)
-hIsTerminalDevice = lifted(_IO.hIsTerminalDevice)  #47 (line in Coconut source)
-hSetEcho = lifted(_IO.hSetEcho)  #48 (line in Coconut source)
-hGetEcho = lifted(_IO.hGetEcho)  #49 (line in Coconut source)
-hWaitForInput = lifted(_IO.hWaitForInput)  #50 (line in Coconut source)
-hReady = lifted(_IO.hReady)  #51 (line in Coconut source)
-
-# (taking actions, in the arguments with these positions)
-withFile = unlifted(_IO.withFile, 2)  #54 (line in Coconut source)
-withBinaryFile = unlifted(_IO.withBinaryFile, 2)  #55 (line in Coconut source)
+newURef = newIORef  #12 (line in Coconut source)
+readURef = readIORef  #13 (line in Coconut source)
+writeURef = writeIORef  #14 (line in Coconut source)
+modifyURef = modifyIORef  #15 (line in Coconut source)
 
 
-#: getMonotonicTime :: MonadIO m => m Double
-#: -- in seconds, from an arbitrary starting point
-getMonotonicTime: T.Any = liftIO(IO(_time.monotonic))  #60 (line in Coconut source)
-_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #60 (line in Coconut source)
-
-
-__all__ = [  #63 (line in Coconut source)
-    "ReadMode",  #64 (line in Coconut source)
-    "WriteMode",  #65 (line in Coconut source)
-    "AppendMode",  #66 (line in Coconut source)
-    "ReadWriteMode",  #67 (line in Coconut source)
-    "NoBuffering",  #68 (line in Coconut source)
-    "LineBuffering",  #69 (line in Coconut source)
-    "BlockBuffering",  #70 (line in Coconut source)
-    "AbsoluteSeek",  #71 (line in Coconut source)
-    "RelativeSeek",  #72 (line in Coconut source)
-    "SeekFromEnd",  #73 (line in Coconut source)
-    "IOMode",  #74 (line in Coconut source)
-    "Handle",  #75 (line in Coconut source)
-    "stdin",  #76 (line in Coconut source)
-    "stdout",  #77 (line in Coconut source)
-    "stderr",  #78 (line in Coconut source)
-    "withFile",  #79 (line in Coconut source)
-    "withBinaryFile",  #80 (line in Coconut source)
-    "openFile",  #81 (line in Coconut source)
-    "hClose",  #82 (line in Coconut source)
-    "hFlush",  #83 (line in Coconut source)
-    "hFileSize",  #84 (line in Coconut source)
-    "hSetFileSize",  #85 (line in Coconut source)
-    "hIsEOF",  #86 (line in Coconut source)
-    "BufferMode",  #87 (line in Coconut source)
-    "hSetBuffering",  #88 (line in Coconut source)
-    "hGetBuffering",  #89 (line in Coconut source)
-    "hSeek",  #90 (line in Coconut source)
-    "SeekMode",  #91 (line in Coconut source)
-    "hTell",  #92 (line in Coconut source)
-    "hIsOpen",  #93 (line in Coconut source)
-    "hIsClosed",  #94 (line in Coconut source)
-    "hIsReadable",  #95 (line in Coconut source)
-    "hIsWritable",  #96 (line in Coconut source)
-    "hIsSeekable",  #97 (line in Coconut source)
-    "hIsTerminalDevice",  #98 (line in Coconut source)
-    "hSetEcho",  #99 (line in Coconut source)
-    "hGetEcho",  #100 (line in Coconut source)
-    "hWaitForInput",  #101 (line in Coconut source)
-    "hReady",  #102 (line in Coconut source)
-    "getMonotonicTime"]  #103 (line in Coconut source)
+__all__ = [  #18 (line in Coconut source)
+    "URef",  #19 (line in Coconut source)
+    "IOURef",  #20 (line in Coconut source)
+    "newURef",  #21 (line in Coconut source)
+    "readURef",  #22 (line in Coconut source)
+    "writeURef",  #23 (line in Coconut source)
+    "modifyURef"]  #24 (line in Coconut source)

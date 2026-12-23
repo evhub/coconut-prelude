@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3781a81d
+# __coconut_hash__ = 0x73c8f1fa
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/tests/test_criterion.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -547,101 +547,110 @@ def test_report(tmp_path) -> None:  #256 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_report)  #256 (line in Coconut source)
 
 
-def test_program(tmp_path, capsys) -> None:  #269 (line in Coconut source)
-    cleaned = IORef(0)  #270 (line in Coconut source)
-    benchmarks = [  #271 (line in Coconut source)
-        bgroup("sums", [bench(str(n), nf(sum, range(n))) for n in (10, 1000)]),  #272 (line in Coconut source)
-        envWithCleanup(pure([3, 1, 2]), lambda _: modifyIORef(cleaned, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), lambda xs: bench("sort", nf(sorted, xs)))]  #273 (line in Coconut source)
-
-    def main(*args: str, config: Config=quick) -> str:  #276 (line in Coconut source)
-        unIO(withArgs(list(args), withProgName("bench", defaultMainWith(config, benchmarks))))  #277 (line in Coconut source)
-        return capsys.readouterr().out  #278 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(main, None, lambda: {"str": lambda: str, "Config": lambda: Config})  #276 (line in Coconut source)
+@_coconut_tco  #269 (line in Coconut source)
+def _fastest(report: Report) -> float:  #269 (line in Coconut source)
+    """The least time per iteration (a busy machine makes some take longer, which changes the mean)."""  #270 (line in Coconut source)
+    return _coconut_tail_call_of(min)((m.measTime / m.measIters for m in report.reportMeasured))  #271 (line in Coconut source)
 
 
-    assert main("--list") == "sort\nsums/10\nsums/1000\n"  #280 (line in Coconut source)
-    files = {name: str(tmp_path / name) for name in ("a.html", "a.csv", "a.json", "a.xml", "a.raw")}  #281 (line in Coconut source)
-    out = main(  #282 (line in Coconut source)
-        "-v1", "sums", "--output", files["a.html"], "--csv", files["a.csv"], "--json", files["a.json"],  #283 (line in Coconut source)
-        "--junit", files["a.xml"], "--raw", files["a.raw"], "--regress", "cpuTime:iters")  #284 (line in Coconut source)
-    assert [line.split()[0] for line in out.splitlines()[:8]] == [  #286 (line in Coconut source)
-        "benchmarking", "time", line_start(out, 2), "mean", "std", "cpuTime:", "iters", "y"]  #287 (line in Coconut source)
-    assert unIO(readIORef(cleaned)) == 0  #289 (line in Coconut source)
-    rows = (tmp_path / "a.csv").read_text().splitlines()  #290 (line in Coconut source)
-    assert (  #291 (line in Coconut source)
-        rows[0] == "Name,Mean,MeanLB,MeanUB,Stddev,StddevLB,StddevUB"  #292 (line in Coconut source)
-        and [row.split(",")[0] for row in rows[1:]] == ["sums/10", "sums/1000"])  #293 (line in Coconut source)
-    _coconut_case_match_to_3 = unIO(readJSONReports(files["a.json"]))  #295 (line in Coconut source)
-    _coconut_case_match_check_3 = False  # type: _coconut.bool  #296 (line in Coconut source)
-    if TYPE_CHECKING:  #296 (line in Coconut source)
-        _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #296 (line in Coconut source)
-        _coconut_match_set_name_small = _coconut_sentinel  #296 (line in Coconut source)
-        _coconut_match_set_name_large = _coconut_sentinel  #296 (line in Coconut source)
-        small = _coconut_sentinel  #296 (line in Coconut source)
-        large = _coconut_sentinel  #296 (line in Coconut source)
-    if _coconut.isinstance(_coconut_case_match_to_3, Right):  #296 (line in Coconut source)
-        _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_3, Right, 'Right', 1)  # type: _coconut.matched_fields  #296 (line in Coconut source)
-        if _coconut_match_temp_5 is not None:  #296 (line in Coconut source)
-            _coconut_match_temp_6 = _coconut_match_temp_5[0]  #296 (line in Coconut source)
-            if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 3):  #296 (line in Coconut source)
-                _coconut_match_temp_7 = _coconut_match_temp_6[2]  #296 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 2):  #296 (line in Coconut source)
-                    _coconut_match_set_name_small = _coconut_match_temp_7[0]  #296 (line in Coconut source)
-                    _coconut_match_set_name_large = _coconut_match_temp_7[1]  #296 (line in Coconut source)
-                    _coconut_case_match_check_3 = True  #296 (line in Coconut source)
-    if _coconut_case_match_check_3:  #296 (line in Coconut source)
-        small = _coconut_match_set_name_small  #296 (line in Coconut source)
-        large = _coconut_match_set_name_large  #296 (line in Coconut source)
-    if _coconut_case_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #296 (line in Coconut source)
-        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((_, _, [small, large])):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #296 (line in Coconut source)
-    if _coconut_case_match_check_3 is True:  #296 (line in Coconut source)
-        assert small.reportAnalysis.anMean.estPoint < large.reportAnalysis.anMean.estPoint, _coconut_assert_msg('small.reportAnalysis.anMean.estPoint < large.reportAnalysis.anMean.estPoint', 'small.reportAnalysis.anMean.estPoint', small.reportAnalysis.anMean.estPoint, 'large.reportAnalysis.anMean.estPoint', large.reportAnalysis.anMean.estPoint)  #297 (line in Coconut source)
-        assert unIO(readRecords(Report, files["a.raw"])) == Right([small, large])  #298 (line in Coconut source)
-    if _coconut_case_match_check_3 is False:  #299 (line in Coconut source)
-        if TYPE_CHECKING:  #299 (line in Coconut source)
-            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #299 (line in Coconut source)
-        other = _coconut_case_match_to_3  #299 (line in Coconut source)
-        assert False, other  #300 (line in Coconut source)
-    assert '<testcase name="sums/10" time="0.000' in (tmp_path / "a.xml").read_text()  #301 (line in Coconut source)
-    assert "sums/1000" in (tmp_path / "a.html").read_text()  #302 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(_fastest)  #269 (line in Coconut source)
+
+
+def test_program(tmp_path, capsys) -> None:  #274 (line in Coconut source)
+    cleaned = IORef(0)  #275 (line in Coconut source)
+    benchmarks = [  #276 (line in Coconut source)
+        bgroup("sums", [bench(str(n), nf(sum, range(n))) for n in (10, 1000)]),  #277 (line in Coconut source)
+        envWithCleanup(pure([3, 1, 2]), lambda _: modifyIORef(cleaned, (_coconut_complex_partial(_coconut.operator.add, {1: 1}, 2, ()))), lambda xs: bench("sort", nf(sorted, xs)))]  #278 (line in Coconut source)
+
+    def main(*args: str, config: Config=quick) -> str:  #281 (line in Coconut source)
+        unIO(withArgs(list(args), withProgName("bench", defaultMainWith(config, benchmarks))))  #282 (line in Coconut source)
+        return capsys.readouterr().out  #283 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(main, None, lambda: {"str": lambda: str, "Config": lambda: Config})  #281 (line in Coconut source)
+
+
+    assert main("--list") == "sort\nsums/10\nsums/1000\n"  #285 (line in Coconut source)
+    files = {name: str(tmp_path / name) for name in ("a.html", "a.csv", "a.json", "a.xml", "a.raw")}  #286 (line in Coconut source)
+    out = main(  #287 (line in Coconut source)
+        "-v1", "sums", "--output", files["a.html"], "--csv", files["a.csv"], "--json", files["a.json"],  #288 (line in Coconut source)
+        "--junit", files["a.xml"], "--raw", files["a.raw"], "--regress", "cpuTime:iters")  #289 (line in Coconut source)
+    assert [line.split()[0] for line in out.splitlines()[:8]] == [  #291 (line in Coconut source)
+        "benchmarking", "time", line_start(out, 2), "mean", "std", "cpuTime:", "iters", "y"]  #292 (line in Coconut source)
+    assert unIO(readIORef(cleaned)) == 0  #294 (line in Coconut source)
+    rows = (tmp_path / "a.csv").read_text().splitlines()  #295 (line in Coconut source)
+    assert (  #296 (line in Coconut source)
+        rows[0] == "Name,Mean,MeanLB,MeanUB,Stddev,StddevLB,StddevUB"  #297 (line in Coconut source)
+        and [row.split(",")[0] for row in rows[1:]] == ["sums/10", "sums/1000"])  #298 (line in Coconut source)
+    _coconut_case_match_to_3 = unIO(readJSONReports(files["a.json"]))  #300 (line in Coconut source)
+    _coconut_case_match_check_3 = False  # type: _coconut.bool  #301 (line in Coconut source)
+    if TYPE_CHECKING:  #301 (line in Coconut source)
+        _coconut_case_match_to_3_orig = _coconut_case_match_to_3  #301 (line in Coconut source)
+        _coconut_match_set_name_small = _coconut_sentinel  #301 (line in Coconut source)
+        _coconut_match_set_name_large = _coconut_sentinel  #301 (line in Coconut source)
+        small = _coconut_sentinel  #301 (line in Coconut source)
+        large = _coconut_sentinel  #301 (line in Coconut source)
+    if _coconut.isinstance(_coconut_case_match_to_3, Right):  #301 (line in Coconut source)
+        _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_3, Right, 'Right', 1)  # type: _coconut.matched_fields  #301 (line in Coconut source)
+        if _coconut_match_temp_5 is not None:  #301 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_temp_5[0]  #301 (line in Coconut source)
+            if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 3):  #301 (line in Coconut source)
+                _coconut_match_temp_7 = _coconut_match_temp_6[2]  #301 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list) or _coconut.isinstance(_coconut_match_temp_7, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_7) == 2):  #301 (line in Coconut source)
+                    _coconut_match_set_name_small = _coconut_match_temp_7[0]  #301 (line in Coconut source)
+                    _coconut_match_set_name_large = _coconut_match_temp_7[1]  #301 (line in Coconut source)
+                    _coconut_case_match_check_3 = True  #301 (line in Coconut source)
+    if _coconut_case_match_check_3:  #301 (line in Coconut source)
+        small = _coconut_match_set_name_small  #301 (line in Coconut source)
+        large = _coconut_match_set_name_large  #301 (line in Coconut source)
+    if _coconut_case_match_check_3 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_6, _coconut.str_like_types) or not (_coconut.isinstance(_coconut_match_temp_7, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_7, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_7, _coconut.str_like_types)):  #301 (line in Coconut source)
+        _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case Right((_, _, [small, large])):\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #301 (line in Coconut source)
+    if _coconut_case_match_check_3 is True:  #301 (line in Coconut source)
+        assert _fastest(small) < _fastest(large)  #302 (line in Coconut source)
+        assert unIO(readRecords(Report, files["a.raw"])) == Right([small, large])  #303 (line in Coconut source)
+    if _coconut_case_match_check_3 is False:  #304 (line in Coconut source)
+        if TYPE_CHECKING:  #304 (line in Coconut source)
+            _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #304 (line in Coconut source)
+        other = _coconut_case_match_to_3  #304 (line in Coconut source)
+        assert False, other  #305 (line in Coconut source)
+    assert '<testcase name="sums/10" time="0.000' in (tmp_path / "a.xml").read_text()  #306 (line in Coconut source)
+    assert "sums/1000" in (tmp_path / "a.html").read_text()  #307 (line in Coconut source)
 # only running them:
-    assert main("-n", "5", "-v1", "sort") == "benchmarking sort\n" and unIO(readIORef(cleaned)) == 1  #304 (line in Coconut source)
-    failed = raised(lambda: main("nothing"))  #305 (line in Coconut source)
-    assert (isinstance)(failed, SystemExit) and failed.code == 64  #306 (line in Coconut source)
-    assert "none of the specified names matches" in capsys.readouterr().err  #307 (line in Coconut source)
+    assert main("-n", "5", "-v1", "sort") == "benchmarking sort\n" and unIO(readIORef(cleaned)) == 1  #309 (line in Coconut source)
+    failed = raised(lambda: main("nothing"))  #310 (line in Coconut source)
+    assert (isinstance)(failed, SystemExit) and failed.code == 64  #311 (line in Coconut source)
+    assert "none of the specified names matches" in capsys.readouterr().err  #312 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_program)  #269 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_program)  #274 (line in Coconut source)
 
 
-def line_start(out: str, i: int) -> str:  #310 (line in Coconut source)
-    return out.splitlines()[i].split()[0]  #310 (line in Coconut source)
+def line_start(out: str, i: int) -> str:  #315 (line in Coconut source)
+    return out.splitlines()[i].split()[0]  #315 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(line_start)  #310 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(line_start)  #315 (line in Coconut source)
 
 
-def test_interactively(capsys) -> None:  #313 (line in Coconut source)
-    report = unIO(benchmarkWith_(quick, whnf(abs, 1)))  #314 (line in Coconut source)
-    assert report.reportName == "function" and 0 < report.reportAnalysis.anMean.estPoint < 1e-3  #315 (line in Coconut source)
-    assert capsys.readouterr().out == ""  #316 (line in Coconut source)
+def test_interactively(capsys) -> None:  #318 (line in Coconut source)
+    report = unIO(benchmarkWith_(quick, whnf(abs, 1)))  #319 (line in Coconut source)
+    assert report.reportName == "function" and 0 < report.reportAnalysis.anMean.estPoint < 1e-3  #320 (line in Coconut source)
+    assert capsys.readouterr().out == ""  #321 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interactively)  #313 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_interactively)  #318 (line in Coconut source)
 
 
-def test_constant_responses() -> None:  #319 (line in Coconut source)
+def test_constant_responses() -> None:  #324 (line in Coconut source)
 # (an R² that isn't a number is still in the files)
-    report = example()  #321 (line in Coconut source)
-    fit = (either)(error, ident, unIO(withConfig(quick, runExceptT(  #322 (line in Coconut source)
-        getGen_then(  #323 (line in Coconut source)
-            lambda gen: regress(gen, ["iters",], "cpuTime", [m._replace(measCpuTime=0.0) for m in report.reportMeasured]))))))  #324 (line in Coconut source)
-    assert fit.regRSquare.estPoint != fit.regRSquare.estPoint and fit.regCoeffs["iters"].estPoint == 0  #327 (line in Coconut source)
-    decoded = eitherDecode(  #328 (line in Coconut source)
-        Report, encode(report._replace(reportAnalysis=report.reportAnalysis._replace(anRegress=[fit,]))))  #329 (line in Coconut source)
-    assert (isinstance)(decoded, Right) and b'"regRSquare":{"estPoint":null' in encode(fit)  #331 (line in Coconut source)
-    assert encode([float("inf"), -float("inf")]) == b'["+inf","-inf"]'  #332 (line in Coconut source)
-    assert eitherDecode(list[float], b'["+inf","-inf",1]') == Right([float("inf"), -float("inf"), 1])  #333 (line in Coconut source)
+    report = example()  #326 (line in Coconut source)
+    fit = (either)(error, ident, unIO(withConfig(quick, runExceptT(  #327 (line in Coconut source)
+        getGen_then(  #328 (line in Coconut source)
+            lambda gen: regress(gen, ["iters",], "cpuTime", [m._replace(measCpuTime=0.0) for m in report.reportMeasured]))))))  #329 (line in Coconut source)
+    assert fit.regRSquare.estPoint != fit.regRSquare.estPoint and fit.regCoeffs["iters"].estPoint == 0  #332 (line in Coconut source)
+    decoded = eitherDecode(  #333 (line in Coconut source)
+        Report, encode(report._replace(reportAnalysis=report.reportAnalysis._replace(anRegress=[fit,]))))  #334 (line in Coconut source)
+    assert (isinstance)(decoded, Right) and b'"regRSquare":{"estPoint":null' in encode(fit)  #336 (line in Coconut source)
+    assert encode([float("inf"), -float("inf")]) == b'["+inf","-inf"]'  #337 (line in Coconut source)
+    assert eitherDecode(list[float], b'["+inf","-inf",1]') == Right([float("inf"), -float("inf"), 1])  #338 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_constant_responses)  #319 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_constant_responses)  #324 (line in Coconut source)

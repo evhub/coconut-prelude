@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x62d82fb0
+# __coconut_hash__ = 0x33b0f615
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/tests/test_sqlite.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -303,17 +303,17 @@ class Home(_coconut.typing.NamedTuple("Home", [("user", 'User'), ("address", 'Ma
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('user', 'address'))  #37 (line in Coconut source)
 
 if TYPE_CHECKING:  #39 (line in Coconut source)
-    Pair: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, str])'  #39 (line in Coconut source)
+    Pair = _coconut.TypeAliasType("Pair", '(_coconut.typing.Tuple[int, str])')  #39 (line in Coconut source)
 else:  #39 (line in Coconut source)
     Pair = _coconut_type_alias('Pair', '(_coconut.typing.Tuple[int, str])', _coconut.globals())  #39 (line in Coconut source)
 
 if TYPE_CHECKING:  #40 (line in Coconut source)
-    Mixed: _coconut.typing.TypeAlias = '_coconut.typing.Union[int, str]'  #40 (line in Coconut source)
+    Mixed = _coconut.TypeAliasType("Mixed", '_coconut.typing.Union[int, str]')  #40 (line in Coconut source)
 else:  #40 (line in Coconut source)
     Mixed = _coconut_type_alias('Mixed', '_coconut.typing.Union[int, str]', _coconut.globals())  #40 (line in Coconut source)
 
 if TYPE_CHECKING:  #41 (line in Coconut source)
-    Binary: _coconut.typing.TypeAlias = '_coconut.typing.Union[int, bytes]'  #41 (line in Coconut source)
+    Binary = _coconut.TypeAliasType("Binary", '_coconut.typing.Union[int, bytes]')  #41 (line in Coconut source)
 else:  #41 (line in Coconut source)
     Binary = _coconut_type_alias('Binary', '_coconut.typing.Union[int, bytes]', _coconut.globals())  #41 (line in Coconut source)
 

@@ -10,7 +10,7 @@ all: test docs
 .PHONY: setup
 setup:
 	python -m pip install -U setuptools wheel pip
-	python -m pip install -U "coconut-develop[watch,pyright]>=3.4.0.post0.dev28" pytest
+	python -m pip install -U "coconut-develop[watch,pyright]>=3.4.0.post0.dev31" pytest
 
 # compile and type check with Pyright
 .PHONY: build

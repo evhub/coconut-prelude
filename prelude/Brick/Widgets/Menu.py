@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5a83bf44
+# __coconut_hash__ = 0x5992fd07
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Brick/Widgets/Menu.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ handleMenuEvent, which says if it was for the menu.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -307,7 +307,7 @@ else:  #54 (line in Coconut source)
     MenuOrientation = _coconut_union_MenuOrientation  #54 (line in Coconut source)
 
 if TYPE_CHECKING:  #60 (line in Coconut source)
-    _Renderer: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[MenuOrientation, T.Any, str], Widget[T.Any]]'  #60 (line in Coconut source)
+    _Renderer = _coconut.TypeAliasType("_Renderer", '_coconut.typing.Callable[[MenuOrientation, T.Any, str], Widget[T.Any]]')  #60 (line in Coconut source)
 else:  #60 (line in Coconut source)
     _Renderer = _coconut_type_alias('_Renderer', '_coconut.typing.Callable[[MenuOrientation, T.Any, str], Widget[T.Any]]', _coconut.globals())  #60 (line in Coconut source)
 
@@ -565,12 +565,12 @@ class Menu(_coconut_data_fields_Menu[_coconut_typevar_S_0, _coconut_typevar_N_0,
 _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #97 (line in Coconut source)
 _coconut_typevar_N_1 = _coconut.typing.TypeVar("_coconut_typevar_N_1", infer_variance=True)  #97 (line in Coconut source)
 if TYPE_CHECKING:  #97 (line in Coconut source)
-    SimpleMenu: _coconut.typing.TypeAlias = 'Menu[_coconut_typevar_S_1, _coconut_typevar_N_1, EventM[_coconut_typevar_N_1, _coconut_typevar_S_1, Unit]]'  #97 (line in Coconut source)
+    SimpleMenu = _coconut.TypeAliasType("SimpleMenu", 'Menu[_coconut_typevar_S_1, _coconut_typevar_N_1, EventM[_coconut_typevar_N_1, _coconut_typevar_S_1, Unit]]', type_params=(_coconut_typevar_S_1, _coconut_typevar_N_1,))  #97 (line in Coconut source)
 else:  #97 (line in Coconut source)
     SimpleMenu = _coconut_type_alias('SimpleMenu', 'Menu[_coconut_typevar_S_1, _coconut_typevar_N_1, EventM[_coconut_typevar_N_1, _coconut_typevar_S_1, Unit]]', _coconut.globals(), None, None, (_coconut_typevar_S_1, _coconut_typevar_N_1,))  #97 (line in Coconut source)
 
 if TYPE_CHECKING:  #98 (line in Coconut source)
-    SimpleMenuItem: _coconut.typing.TypeAlias = 'MenuItem'  #98 (line in Coconut source)
+    SimpleMenuItem = _coconut.TypeAliasType("SimpleMenuItem", 'MenuItem')  #98 (line in Coconut source)
 else:  #98 (line in Coconut source)
     SimpleMenuItem = _coconut_type_alias('SimpleMenuItem', 'MenuItem', _coconut.globals())  #98 (line in Coconut source)
 
@@ -895,12 +895,12 @@ _coconut_typevar_S_10 = _coconut.typing.TypeVar("_coconut_typevar_S_10", infer_v
 _coconut_typevar_N_10 = _coconut.typing.TypeVar("_coconut_typevar_N_10", infer_variance=True)  #205 (line in Coconut source)
 _coconut_typevar_K_9 = _coconut.typing.TypeVar("_coconut_typevar_K_9", infer_variance=True)  #205 (line in Coconut source)
 if TYPE_CHECKING:  #205 (line in Coconut source)
-    DispatchingMenu: _coconut.typing.TypeAlias = 'Menu[_coconut_typevar_S_10, _coconut_typevar_N_10, EntryTrigger[_coconut_typevar_K_9]]'  #205 (line in Coconut source)
+    DispatchingMenu = _coconut.TypeAliasType("DispatchingMenu", 'Menu[_coconut_typevar_S_10, _coconut_typevar_N_10, EntryTrigger[_coconut_typevar_K_9]]', type_params=(_coconut_typevar_S_10, _coconut_typevar_N_10, _coconut_typevar_K_9,))  #205 (line in Coconut source)
 else:  #205 (line in Coconut source)
     DispatchingMenu = _coconut_type_alias('DispatchingMenu', 'Menu[_coconut_typevar_S_10, _coconut_typevar_N_10, EntryTrigger[_coconut_typevar_K_9]]', _coconut.globals(), None, None, (_coconut_typevar_S_10, _coconut_typevar_N_10, _coconut_typevar_K_9,))  #205 (line in Coconut source)
 
 if TYPE_CHECKING:  #206 (line in Coconut source)
-    DispatchingMenuItem: _coconut.typing.TypeAlias = 'MenuItem'  #206 (line in Coconut source)
+    DispatchingMenuItem = _coconut.TypeAliasType("DispatchingMenuItem", 'MenuItem')  #206 (line in Coconut source)
 else:  #206 (line in Coconut source)
     DispatchingMenuItem = _coconut_type_alias('DispatchingMenuItem', 'MenuItem', _coconut.globals())  #206 (line in Coconut source)
 
@@ -1451,7 +1451,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_at_path)  #395 (line in Coconu
 
 
 if TYPE_CHECKING:  #399 (line in Coconut source)
-    _Handled: _coconut.typing.TypeAlias = 'EventM[T.Any, T.Any, bool]'  #399 (line in Coconut source)
+    _Handled = _coconut.TypeAliasType("_Handled", 'EventM[T.Any, T.Any, bool]')  #399 (line in Coconut source)
 else:  #399 (line in Coconut source)
     _Handled = _coconut_type_alias('_Handled', 'EventM[T.Any, T.Any, bool]', _coconut.globals())  #399 (line in Coconut source)
 

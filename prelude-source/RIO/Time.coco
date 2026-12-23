@@ -1,0 +1,36 @@
+"""
+RIO.Time: Data.Time, whose actions are in any MonadIO.
+"""
+
+import typing as T
+
+from prelude.base.classes import liftIO
+from prelude.Control.Monad.IO.Unlift import lifted
+from prelude.Data.Time.Clock import getCurrentTime as _getCurrentTime
+from prelude.Data.Time.LocalTime import (
+    getCurrentTimeZone as _getCurrentTimeZone,
+    getTimeZone as _getTimeZone,
+    getZonedTime as _getZonedTime,
+    utcToLocalZonedTime as _utcToLocalZonedTime,
+)
+
+#: getCurrentTime :: MonadIO m => m UTCTime
+getCurrentTime: T.Any = liftIO(_getCurrentTime)
+
+#: getCurrentTimeZone :: MonadIO m => m TimeZone
+getCurrentTimeZone: T.Any = liftIO(_getCurrentTimeZone)
+
+#: getZonedTime :: MonadIO m => m ZonedTime
+getZonedTime: T.Any = liftIO(_getZonedTime)
+
+getTimeZone = lifted(_getTimeZone)
+utcToLocalZonedTime = lifted(_utcToLocalZonedTime)
+
+
+__all__ = [
+    "getCurrentTime",
+    "getCurrentTimeZone",
+    "getZonedTime",
+    "getTimeZone",
+    "utcToLocalZonedTime",
+]

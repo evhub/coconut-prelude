@@ -210,6 +210,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Validation` | An `Either` that collects every error (the validation-selective package): `validateAll([p => failureIf(len(p) < 8, "too short"), ...], password)` |
 | `prelude.Refined` | Values that satisfy a predicate (the refined package): `refine(FromTo(1, 65535), port)`, `And(Even(), GreaterThan(3))`, `strengthen`, `weaken` |
 | `prelude.System.Envy` | A data type from environment variables (the envy package): `decodeEnv(PGConfig)`, `decodeWithDefaults(PGConfig("localhost", 5432))` |
+| `prelude.RIO` (`.Prelude`, `.Process`, `.File`, `.Time`, `.Deque`) | One way to put a program together (the rio package): `RIO[App, A]` is `IO` that can use your program's `App`, whose fields decide what it can do: `logInfo` finds the `LogFunc` in it, and `proc("ls", ["-l"], runProcess_)` the environment and directory. `runSimpleApp` needs no `App` |
+| `prelude.System.Cron` (`.Parser`, `.Schedule`, `.Describe`) | Cron's schedules (the cron package): `parseCronSchedule("0 12 * * mon-fri")`, `nextMatch`, `describe` ("At 12:00 PM, Monday through Friday"), and `execSchedule`, which runs jobs on them |
+| `prelude.System.FSNotify` | Being told when files change (the fsnotify package): `watchTree(manager, "src", pred, action)`, with inotify on Linux, and by looking twice a second elsewhere |
 | `prelude.Control.Retry` | Trying again (the retry package): `recovering` from exceptions or `retrying` until a result is good, with policies that add up: `exponentialBackoff(50_000) <> limitRetries(5)`, `capDelay`, `fullJitterBackoff`, `simulatePolicy` |
 | `prelude.Control.Monad.Logger` | Logging as an effect (the monad-logger package): `logInfo`, `logWarnS`, … say where they were called from, and `runStderrLoggingT`, `runFileLoggingT`, `runWriterLoggingT`, `filterLogger`, or `withChannelLogger` (which only logs what led up to an exception) say where the messages go |
 | `prelude.System.Log.FastLogger` | Log files (the fast-logger package): messages wait in a buffer and are written together, and a file is replaced by a new one once it's large enough, or each day |
@@ -223,6 +226,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.StmContainers.Map` (`.Set`, `.Multimap`, `.Bimap`), `prelude.Focus`, `prelude.ListT`, `prelude.DeferredFolds.UnfoldlM` | Hash tables for STM whose transactions only wait for the part that they use (the stm-containers package), with composable updates of one element (focus), and lists that take an action for each element (list-t) |
 | `prelude.Control.Concurrent.Async` | `async_`, `withAsync`, `wait`, `cancel`, `mapConcurrently`, `concurrently`, `race`, the `Concurrently` applicative |
 | `prelude.UnliftIO`, `prelude.Control.Monad.IO.Unlift` | The functions above, and those for `MVar`s, `STM`, files, processes, temporary files, …, for actions that aren't plain `IO`, such as a `ReaderT` with your program's configuration (the unliftio package); also thread pools (`pooledMapConcurrently`), `Conc`, and `memoizeMVar`. Their results have no type of their own, so annotate them: `r: Maybe[int] = await timeout(…)` |
+| `prelude.UnliftIO.IO.File` | Writing files all at once: `writeBinaryFileAtomic` leaves either the old file or the new one, and `writeBinaryFileDurable` returns when it's on the disk |
 | `prelude.Control.Parallel.Strategies` | `parMap`, `parFmap` (over any Traversable), `parBuffer` (lazily), `using`, `rpar`/`rseq`/`rparProcesses` (on Coconut's `thread_map` and `process_map`) |
 | `prelude.Control.DeepSeq` | `force`, `deepseq`, `rnf`, `$!!`: evaluate the lazy iterators anywhere inside a value |
 | `prelude.Control.Lens` | The lens package: lenses, traversals, folds, isos, prisms, and their indexed versions, all plain functions that compose with Coconut's `..`. `view`/`^.`, `over`/`%~`, `set`/`.~`, `^..`, `^?`, `_1`…`_19`, `ix`, `at`, `traversed`, `itraversed`, `partsOf`, `holesOf`, `_Just`/`_Left`/`_Right`, `non`, `from_`, `review`, `field`, `makeLenses`, `makePrisms`, `zoom`, … |
@@ -239,6 +243,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Functor.WithIndex`, `.Foldable.WithIndex`, `.Traversable.WithIndex` | The indexed-traversable package: `imap`, `ifoldMap`, `ifoldr`, `itoList`, `itraverse`, `ifor` |
 | `prelude.Data.Tagged` | `Tagged`, `retag`, `untag` |
 | `prelude.Test.QuickCheck` | Property-based testing: `quickCheck` on functions whose parameter annotations choose the generators, the `Gen` monad (`choose`, `elements`, `frequency`, `listOf`, `sized`, …), `forAll`, `==>`, `===`, `label`/`classify`, modifiers like `Positive`, shrinking to minimal counterexamples, and `assertProperty` for pytest; random functions (`Fun`, or any `A -> B` annotation), coverage (`cover`, `tabulate`, `checkCoverage`), `within`, `expectFailure`, `quickCheckAll`, and monadic properties (`.Monadic`) |
+| `prelude.Test.SmallCheck` (`.Series`, `.Drivers`), `prelude.Test.Tasty.SmallCheck` | Properties checked for every small value, rather than random ones (the smallcheck and tasty-smallcheck packages): `smallCheck(4, reversing)` finds one of the simplest counterexamples, and `exists` and `existsUnique` say what there should be. `listSeries(3, Shape)` has every value of a type up to a depth, functions included |
 | `prelude.Hedgehog` (`.Gen`, `.Range`, `.Main`) | Property-based testing where shrinking comes for free (the hedgehog package), since a generator makes each value along with what it shrinks to. A property is a `do` block: `xs = await forAll(Gen.list(Range.linear(0, 100), Gen.alpha))`, then checks such as `===`, `diff`, `tripping`, and `evalIO`. A failure is shown in the source of the test, with the smallest inputs that cause it, and the call that goes straight back to it. Also state machines (`Command`, `executeSequential`, and `executeParallel`, which looks for races), and coverage (`cover`, `withConfidence`) |
 | `prelude.Test.HUnit` | Unit tests as values (the HUnit package): `TestList`, `label`, `@?=`, `~?=`, `assertBool`, `runTestTT` |
 | `prelude.Test.Hspec` (`.QuickCheck`, `.Runner`, `.Formatters`, `.Megaparsec`) | Tests that read as a description (the hspec package): `describe`, `it`, `prop`, expectations (`shouldBe`, `shouldSatisfy`, `shouldThrow`, …) that say what went wrong with a colored diff, hooks (`before`, `around`, `beforeAll`, …) that can give examples an argument, `focus`, `pending`, `parallel`, and hspec's command line (`--match`, `--fail-fast`, `--rerun`, …) |
@@ -436,7 +441,18 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.38.0
+
+- New: `RIO` (**rio**): a program's configuration, logging, processes, and resources, put together in one way. It has the logger's formats, `RIO.Process`, `RIO.Deque`, and unboxed references. `UnliftIO.IO.File` writes files atomically.
+- New: `System.Cron` (**cron**): schedules like cron's, read, written, described in English, and run.
+- New: `System.FSNotify` (**fsnotify**): being told when files change, with inotify on Linux.
+- New: `Test.SmallCheck` (**smallcheck**), with `Test.Tasty.SmallCheck` (**tasty-smallcheck**): properties checked for every small value of a type. Hspec runs them too.
+- `Control.Monad.Logic`'s `interleave`, `msplit`, `ifte`, `once`, and `lnot` work on any type that defines `__msplit__`, `__interleave__`, and `__fairBind__`, as Haskell's `MonadLogic` does.
+- Compiled with coconut-develop 3.4.0.post0.dev31, in which type aliases are real ones on every version of Python. Type checkers no longer take an alias for a `type[A]`: Servant's `Get([JSON], Users)` and `ReqBody([JSON], Users)` still work with one.
+
 ## Changes in 0.37.0
+
+(0.37.0 isn't on PyPI, since that version of Coconut came out while it was being tested: it's all in 0.38.0.)
 
 - New: `Turtle` (**turtle**): shell scripts, with commands whose output is read as it's made, and stopped when it's no longer needed. `Control.Monad.Managed` (**managed**) is what it uses for resources.
 - New: `Path` (**path**) and `Path.IO` (**path-io**): paths whose types say if they're absolute, and if they're of files or directories.

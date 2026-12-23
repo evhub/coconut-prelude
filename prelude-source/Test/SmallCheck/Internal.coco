@@ -1,0 +1,439 @@
+"""
+Test.SmallCheck.Internal: SmallCheck's properties, what they find, and how to
+run them. Test.SmallCheck, and its Drivers, export the parts to use.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind
+from prelude.base.io import IO, asIO, unIO
+from prelude.base.show import show
+from prelude.base.types import Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Control.Monad.Logic import ifte, lnot, msplit, observeManyT, once
+from prelude.Data.Maybe import listToMaybe
+from prelude.Test.QuickCheck import _param_types
+from prelude.Test.SmallCheck.Series import Depth, Series, asSeries, localDepth, pure_, runSeries, series
+from prelude.Text.PrettyPrint import Doc, hsep, nest, render, text, operator $+$, operator <+>, empty as _blank
+
+
+#: type Argument = String
+type Argument = str
+#: type Reason = String
+type Reason = str
+
+
+union TestQuality:
+    """
+    data TestQuality = GoodTest | BadTest
+    -- whether a test met the condition of its (==>)
+    """
+    data GoodTest()
+    data BadTest()
+
+
+union PropertySuccess:
+    """
+    data PropertySuccess
+      = Exist [Argument] PropertySuccess
+      | ExistUnique [Argument] PropertySuccess
+      | PropertyTrue (Maybe Reason)
+      | Vacuously PropertyFailure
+    """
+    data Exist(arguments: T.List[Argument], because: PropertySuccess)
+    data ExistUnique(arguments: T.List[Argument], because: PropertySuccess)
+    data PropertyTrue(reason: Maybe[Reason])
+    data Vacuously(failure: PropertyFailure)
+
+
+union PropertyFailure:
+    """
+    data PropertyFailure
+      = NotExist
+      | AtLeastTwo [Argument] PropertySuccess [Argument] PropertySuccess
+      | CounterExample [Argument] PropertyFailure
+      | PropertyFalse (Maybe Reason)
+    """
+    data NotExist()
+    data AtLeastTwo(
+        first: T.List[Argument], because1: PropertySuccess, second: T.List[Argument], because2: PropertySuccess
+    )
+    data CounterExample(arguments: T.List[Argument], because: PropertyFailure)
+    data PropertyFalse(reason: Maybe[Reason])
+
+
+# Showing them:
+
+
+operator </>
+
+
+def (above: Doc) </> (below: Doc) -> Doc =
+    above $+$ nest(2, below)
+
+
+def _plural(xs: T.Any[], one: str, more: str) -> Doc =
+    text(more if len(xs) > 1 else one)
+
+
+def _arguments(args: T.List[Argument]) -> Doc =
+    hsep([text(arg) for arg in args])
+
+
+def _exists(args: T.List[Argument], unique: str, because: T.Any) -> Doc =
+    text("there") <+> _plural(args, "exists", "exist") <+> (text(unique) if unique else _blank) <+> (
+        _arguments(args)
+    ) <+> text("such that") </> _pretty(because)
+
+
+def _example(args: T.List[Argument], because: PropertySuccess) -> Doc =
+    nest(2, text("for") <+> _arguments(args) </> _pretty(because))
+
+
+case def _pretty:
+    type(result: PropertySuccess | PropertyFailure) -> Doc
+    case(PropertyTrue(Just(reason)) or PropertyFalse(Just(reason))) = text(reason)
+    case(PropertyTrue(_)) = text("condition is true")
+    case(PropertyFalse(_)) = text("condition is false")
+    case(Exist(args, because) or CounterExample(args, because)) = _exists(args, "", because)
+    case(ExistUnique(args, because)) = _exists(args, "unique", because)
+    case(Vacuously(failure)) = text("property is vacuously true because") </> _pretty(failure)
+    case(NotExist()) = text("argument does not exist")
+    case(AtLeastTwo(args1, because1, args2, because2)) = (
+        text("there are at least two")
+        <+> (text("sets of") if len(args1) > 1 else _blank)
+        <+> text("arguments satisfying the property:")
+    ) $+$ _example(args1, because1) $+$ _example(args2, because2)
+
+
+def ppFailure(failure: PropertyFailure) -> str =
+    """
+    ppFailure :: PropertyFailure -> String
+    -- there exists 0 such that
+    --    condition is false
+    """
+    render(_pretty(failure))
+
+
+# Properties:
+
+
+data _PropertySeries(
+    examples: Series[PropertySuccess],
+    counterExamples: Series[PropertyFailure],
+    closest: Series[(T.Any; T.List[Argument])],
+):
+    """What there is to find: why it's true, why it's false, and the innermost properties with the arguments before them."""
+
+
+union _Quantifier:
+    data _ForAll()
+    data _Exists()
+    data _ExistsUnique()
+
+
+data _Env(quantifier: _Quantifier, hook: (TestQuality -> T.Any)?):
+    def tested(self, quality: TestQuality) -> Series[T.Any] =
+        """Tells the hook about a test, as part of the search."""
+        pure_(()) if self.hook is None else Series.__lift__(self.hook(quality))
+
+
+data Property(run: _Env -> _PropertySeries):
+    """
+    newtype Property m
+    -- a testable property, from forAll, exists, existsUnique, over, (==>),
+    --  or just a function that returns a bool
+    """
+
+    def __repr__(self) -> str = "<Property>"
+
+    def __evaluateExample__(self, _: T.Any) -> IO[T.Any] =
+        """What Hspec does with one: check it up to depth 5 (as hspec-smallcheck does)."""
+        IO(() => assertProperty(5, self))
+
+
+def _atomic(examples: Series, counter_examples: Series) -> _PropertySeries =
+    prop where:
+        prop = _PropertySeries(
+            examples, counter_examples, pure_((Property(_ => _atomic(examples, counter_examples)), []))
+        )
+
+
+def _always(examples: _Env -> Series, counter_examples: _Env -> Series) -> Property =
+    Property(env => _atomic(examples(env), counter_examples(env)))
+
+
+def _decided(ok: bool, reason: Maybe[Reason] = nothing) -> Property =
+    """A property that's just true or false, perhaps with a reason."""
+    _always(
+        env => env.tested(GoodTest()) `bind` (_ => pure_(PropertyTrue(reason)) if ok else _nothing_found),
+        env => env.tested(GoodTest()) `bind` (_ => _nothing_found if ok else pure_(PropertyFalse(reason))),
+    )
+
+
+_nothing_found: Series[T.Any] = Series.__empty__()
+
+
+def _called(func: (...) -> T.Any, *args: T.Any) -> Property:
+    """func's result as a property, which is false if it raises."""
+    try:
+        result = func(*args)
+    except Exception as err:
+        return _decided(False, Just(": ".join(part for part in (type(err).__name__, str(err)) if part)))
+    return test(result)
+
+
+def _later(thunk: () -> Property) -> Property =
+    """A property that's only made once something looks for what it finds."""
+    Property(env => _PropertySeries(*(
+        Series(def (d: Depth) => runSeries(d, find(thunk().run(env))))
+        for find in (.examples, .counterExamples, .closest)
+    )))
+
+
+case def test:
+    """
+    test :: Testable m a => a -> Property m
+    -- a Property from a bool, a Property, None (True, so that a function can
+    --  just assert things), an Either (which has a reason for being true, on
+    --  the Right, or false), an IO action with any of those, or a function
+    --  whose parameters are annotated with their types; a function or an
+    --  action that raises is false
+    """
+    type(prop: T.Any) -> Property
+    case(prop `isinstance` Property) = prop
+    case(prop if prop is None or prop `isinstance` bool) = _decided(prop is not False)
+    case(Left(reason)) = _decided(False, Just(reason))
+    case(Right(reason)) = _decided(True, Just(reason))
+    case(prop `isinstance` IO) = monadic(IO(() => _called(() => unIO(prop))))
+    case(prop if callable(prop)) = _of_function(prop, _param_types(prop), ())
+    case(prop):
+        raise TypeError("not a testable property: " + repr(prop))
+
+
+case def _of_function:
+    """A function as a property, given the types of its parameters after args."""
+    type(func: (...) -> T.Any, types: T.List[T.Any], args: T.Tuple[T.Any, ...]) -> Property
+    case(func, [], args) = _later(() => _called(func, *args))
+    case(func, [tp] + rest, args) = over(series(tp), x => _of_function(func, rest, (*args, x)))
+
+
+def over[A](s: Series[A], func: A -> T.Any) -> Property =
+    """
+    over :: (Show a, Testable m b) => Series m a -> (a -> b) -> Property m
+    -- a property of the values of a series, instead of those of the
+    --  parameter's type
+    """
+    Property(env => _quantified(env.quantifier, env, asSeries(s), x => _called(func, x).run(env)))
+
+
+type _Tested = T.Any -> _PropertySeries
+
+
+def _closest(s: Series, tested: _Tested) -> Series =
+    s `bind` (x => tested(x).closest |> fmap$(def ((prop, args)) => (prop, [show(x), *args])))
+
+
+case def _quantified:
+    type(quantifier: _Quantifier, env: _Env, s: Series, tested: _Tested) -> _PropertySeries
+    case(_ForAll(), _, s, tested) = _PropertySeries(
+        lnot(failure) |> fmap$(_ => PropertyTrue(nothing)), failure, _closest(s, tested)
+    ) where:
+        failure = s `bind` (x => tested(x).counterExamples |> fmap$(_with_counterexample$(show(x))))
+    case(_Exists(), _, s, tested) = _PropertySeries(
+        success, lnot(success) |> fmap$(_ => NotExist()), _closest(s, tested)
+    ) where:
+        success = s `bind` (x => tested(x).examples |> fmap$(_with_example$(show(x))))
+    case(_ExistsUnique(), env, s, tested) = _PropertySeries(
+        search `bind` _only_one, search `bind` _not_one, closest
+    ) where:
+        closest = _closest(s, tested)
+        search = _at_most(2, closest `bind` (
+            def ((prop, args)) => once(prop.run(env).examples) |> fmap$(because => (args, because))
+        ))
+
+
+case def _with_counterexample:
+    type(arg: Argument, failure: PropertyFailure) -> PropertyFailure
+    case(arg, CounterExample(args, because)) = CounterExample([arg, *args], because)
+    case(arg, failure) = CounterExample([arg], failure)
+
+
+case def _with_example:
+    type(arg: Argument, success: PropertySuccess) -> PropertySuccess
+    case(arg, Exist(args, because)) = Exist([arg, *args], because)
+    case(arg, success) = Exist([arg], success)
+
+
+type _Example = (T.List[Argument]; PropertySuccess)
+
+
+case def _only_one:
+    type(found: T.List[_Example]) -> Series[PropertySuccess]
+    case([(args, because)]) = pure_(ExistUnique(args, because))
+    case(_) = _nothing_found
+
+
+case def _not_one:
+    type(found: T.List[_Example]) -> Series[PropertyFailure]
+    case([]) = pure_(NotExist())
+    case([(args1, because1), (args2, because2)]) = pure_(AtLeastTwo(args1, because1, args2, because2))
+    case(_) = _nothing_found
+
+
+def _at_most(n: int, s: Series) -> Series[T.List[T.Any]] =
+    """The first n values, all at once."""
+    pure_([]) if n <= 0 else msplit(s) `bind` _at_most_split$(n)
+
+
+case def _at_most_split:
+    type(n: int, split: T.Any) -> Series[T.List[T.Any]]
+    case(n, split if split) = _at_most(n - 1, split.x[1]) |> fmap$(xs => [split.x[0], *xs])
+    case(_, _) = pure_([])
+
+
+def monadic(m: T.Any) -> Property =
+    """
+    monadic :: Testable m a => m a -> Property m
+    -- the property that an action gives
+    """
+    _always(env => found(env) `bind` .examples, env => found(env) `bind` .counterExamples) where:
+        found = def (env: _Env) => Series.__lift__(m) |> fmap$(x => forAll(x).run(env))
+
+
+def _quantify(quantifier: _Quantifier, prop: T.Any) -> Property =
+    Property(env => _atomic(*test(prop).run(env._replace(quantifier=quantifier))[:2]))
+
+
+def forAll(prop: T.Any) -> Property =
+    """
+    forAll :: Testable m a => a -> Property m
+    -- true for every value of prop's parameters, which is also what a
+    --  function means by itself, unless it's inside of exists
+    """
+    _quantify(_ForAll(), prop)
+
+
+def exists(prop: T.Any) -> Property =
+    """
+    exists :: Testable m a => a -> Property m
+    -- true for some values of prop's parameters, up to the depth
+    """
+    _quantify(_Exists(), prop)
+
+
+def existsUnique(prop: T.Any) -> Property =
+    """
+    existsUnique :: Testable m a => a -> Property m
+    -- true for exactly one value (or one combination of them)
+    """
+    _quantify(_ExistsUnique(), prop)
+
+
+def implies(cond: T.Any, prop: T.Any) -> Property =
+    """
+    (==>) :: (Testable m c, Testable m a) => c -> a -> Property m
+    -- true if cond is false, in which case it doesn't count as a test. If
+    --  prop can only be worked out when cond is true, make it a function:
+    --  (xs != []) ==> (() => min(xs) in xs)
+    """
+    _always(
+        env => ifte(against(env), found => env.tested(BadTest()) |> fmap$(_ => Vacuously(found)), then.run(env).examples),
+        env => ifte(against(env), _ => env.tested(BadTest()) `bind` (_ => _nothing_found), then.run(env).counterExamples),
+    ) where:
+        then = forAll(prop)
+        against = def (env: _Env) => once(forAll(cond).run(env._replace(hook=None)).counterExamples)
+
+
+operator ==>
+
+
+def (cond: T.Any) ==> (prop: T.Any) -> Property =
+    """
+    (==>) :: (Testable m c, Testable m a) => c -> a -> Property m
+    """
+    implies(cond, prop)
+
+
+def changeDepth(func: Depth -> Depth, prop: T.Any) -> Property =
+    """
+    changeDepth :: Testable m a => (Depth -> Depth) -> a -> Property m
+    -- prop, with its parameters' values up to another depth
+    """
+    Property(env => _at_depth(func, test(prop).run(env)))
+
+
+def _at_depth(func: Depth -> Depth, found: _PropertySeries) -> _PropertySeries =
+    _PropertySeries(
+        localDepth(func, found.examples),
+        localDepth(func, found.counterExamples),
+        localDepth(func, found.closest) |> fmap$(def ((prop, args)) => (changeDepth(func, prop), args)),
+    )
+
+
+case def changeDepth1:
+    """
+    changeDepth1 :: (Show a, Serial m a, Testable m b) => (Depth -> Depth) -> (a -> b) -> Property m
+    -- a function, with only its first parameter's values up to another depth
+    """
+    type(func: Depth -> Depth, prop: (...) -> T.Any) -> Property
+    case(func, prop) = over(localDepth(func, series(tp)), x => _of_function(prop, rest, (x,))) where:
+        [tp] + rest = _param_types(prop)
+
+
+# Running them:
+
+
+def runProperty(depth: Depth, hook: (TestQuality -> T.Any)?, prop: Property) -> T.Any =
+    """
+    runProperty :: Monad m => Depth -> (TestQuality -> m ()) -> Property m -> m (Maybe PropertyFailure)
+    """
+    observeManyT(1, runSeries(depth, prop.run(_Env(_ForAll(), hook)).counterExamples)) |> fmap$(listToMaybe)
+
+
+def assertProperty(depth: Depth, prop: T.Any) -> None:
+    """
+    assertProperty(depth, prop) raises an AssertionError with the
+    counterexample if prop isn't true up to a depth, for tests that aren't
+    run by a Haskell framework:
+
+        def test_reverse():
+            assertProperty(4, def (xs: T.List[bool]) => xs[::-1][::-1] == xs)
+    """
+    match unIO(asIO(runProperty(depth, None, test(prop)))):
+        case Just(failure):
+            raise AssertionError(ppFailure(failure))
+        case Nothing():
+            pass
+
+
+__all__ = [
+    "TestQuality",
+    "PropertySuccess",
+    "PropertyFailure",
+    "ppFailure",
+    "Property",
+    "test",
+    "over",
+    "monadic",
+    "forAll",
+    "exists",
+    "existsUnique",
+    "implies",
+    "changeDepth",
+    "changeDepth1",
+    "runProperty",
+    "assertProperty",
+    (==>).__name__,
+    "Argument",
+    "Reason",
+    "GoodTest",
+    "BadTest",
+    "Exist",
+    "ExistUnique",
+    "PropertyTrue",
+    "Vacuously",
+    "NotExist",
+    "AtLeastTwo",
+    "CounterExample",
+    "PropertyFalse",
+]

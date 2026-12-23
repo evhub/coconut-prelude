@@ -1,0 +1,136 @@
+"""
+Test.Tasty.SmallCheck: SmallCheck's properties as tests for tasty (the
+tasty-smallcheck package).
+
+    def reversing(xs: T.List[bool]) -> bool = xs[::-1][::-1] == xs
+
+    main = defaultMain(testProperty("reversing", reversing))
+
+--smallcheck-depth says how deep to go. The rest of Test.SmallCheck is
+exported from here too.
+"""
+
+import typing as T
+import itertools as _itertools
+import sys as _sys
+
+import prelude.Test.SmallCheck as _SC
+from prelude.base.classes import \fmap
+from prelude.base.io import IO, unIO
+from prelude.base.types import Just, Maybe, Nothing
+from prelude.Options.Applicative import Parser, metavar
+from prelude.Test.SmallCheck import *  # type: ignore  # NOQA (re-exported)
+from prelude.Test.SmallCheck.Drivers import BadTest, PropertyFailure, TestQuality, ppFailure, smallCheckWithHook
+from prelude.Test.Tasty.Options import IsOption, Option, OptionSet, lookupOption, mkOptionCLParser, safeRead
+from prelude.Test.Tasty.Providers import (
+    IsTest, Progress, Result as TestResult, TestName, TestTree, singleTest, testFailed, testPassed,
+)
+from prelude.util import deriving
+
+
+data SmallCheckDepth(getDepth: int) from IsOption:
+    """
+    newtype SmallCheckDepth = SmallCheckDepth Int
+    """
+    __optionName__ = "smallcheck-depth"
+    __optionHelp__ = "Depth to use for smallcheck tests"
+
+    @staticmethod
+    def __defaultValue__() -> SmallCheckDepth = SmallCheckDepth(5)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[SmallCheckDepth] = safeRead(int, text) |> fmap$(SmallCheckDepth)
+
+    @staticmethod
+    def __showDefaultValue__(x: SmallCheckDepth) -> Maybe[str] = Just(str(x.getDepth))
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
+
+
+data SmallCheckMaxCount(getMaxCount: int) from IsOption:
+    """
+    newtype SmallCheckMaxCount = SmallCheckMaxCount Int
+    """
+    __optionName__ = "smallcheck-max-count"
+    __optionHelp__ = "Maximum smallcheck test count"
+
+    @staticmethod
+    def __defaultValue__() -> SmallCheckMaxCount = SmallCheckMaxCount(_sys.maxsize)
+
+    @staticmethod
+    def __parseValue__(text: str) -> Maybe[SmallCheckMaxCount] = safeRead(int, text) |> fmap$(SmallCheckMaxCount)
+
+    @classmethod
+    def __optionCLParser__(cls) -> Parser = mkOptionCLParser(cls, metavar("NUMBER"))
+
+
+deriving("Ord")(SmallCheckDepth)
+deriving("Ord")(SmallCheckMaxCount)
+
+
+class _Finish(BaseException):
+    """What the hook raises after enough tests."""
+
+
+data SC(prop: T.Any) from IsTest:
+    """
+    SC(prop) is how tasty runs a property (Haskell's has the instance on
+    Property IO itself).
+    """
+    __testOptions__ = [Option(SmallCheckDepth), Option(SmallCheckMaxCount)]
+
+    def __run__(self, options: OptionSet, report: Progress -> IO[T.Any]) -> IO[TestResult] =
+        IO(() => _run(
+            lookupOption(SmallCheckDepth, options).getDepth,
+            lookupOption(SmallCheckMaxCount, options).getMaxCount,
+            report,
+            self.prop,
+        ))
+
+
+def _run(depth: int, most: int, report: Progress -> IO[T.Any], prop: T.Any) -> TestResult:
+    tests, bad = _itertools.count(1), _itertools.count(1)
+
+    def hook(quality: TestQuality) -> IO[T.Any]:
+        def counted() -> T.Any:
+            n = next(tests)
+            if quality `isinstance` BadTest:
+                next(bad)
+            if n >= most:
+                raise _Finish()
+            return unIO(report(Progress(str(n), 0.0)))
+
+        return IO(counted)
+
+    try:
+        failure = unIO(smallCheckWithHook(depth, hook, prop))
+    except _Finish:
+        return testPassed(_description(next(tests) - 1, next(bad) - 1))
+    return _outcome(_description(next(tests) - 1, next(bad) - 1), failure)
+
+
+def _description(tests: int, bad: int) -> str =
+    f"{tests} tests completed" + (f" (but {bad} did not meet the condition)" if bad else "")
+
+
+case def _outcome:
+    type(description: str, failure: Maybe[PropertyFailure]) -> TestResult
+    case(description, Nothing()) = testPassed(description)
+    case(_, Just(failure)) = testFailed(ppFailure(failure))
+
+
+def testProperty(name: TestName, prop: T.Any) -> TestTree =
+    """
+    testProperty :: Testable IO a => TestName -> a -> TestTree
+    """
+    singleTest(name, SC(prop))
+
+
+__all__ = [
+    "testProperty",
+    "SmallCheckDepth",
+    "SmallCheckMaxCount",
+    "SC",
+]
+__all__.extend(_SC.__all__)  # NOQA (re-exported; pyright reads this form)

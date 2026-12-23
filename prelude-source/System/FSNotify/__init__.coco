@@ -1,0 +1,253 @@
+"""
+System.FSNotify (the fsnotify package): being told when files change.
+
+    @do
+    async def report(manager: WatchManager) -> IO[Unit]:
+        await watchTree(manager, "src", e => e.eventPath.endswith(".hs"), \\print)
+        return threadDelay(60 * 10**6)
+
+    unsafePerformIO(withManager(report))
+
+A WatchManager keeps track of what's being watched until it's stopped, and
+runs the actions, one at a time unless its WatchConfig says otherwise. On Linux
+it's inotify that tells of changes; elsewhere, by default, this looks at the
+directories twice a second.
+"""
+
+import typing as T
+
+from prelude.base.classes import join, pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent.Async import Async, asyncWithUnmask, cancel
+from prelude.Control.Concurrent.Chan import Chan, newChan, readChan, writeChan
+from prelude.Control.Concurrent.MVar import MVar, modifyMVar_, newMVar, swapMVar
+from prelude.Control.Exception import bracket, mask_, onException
+from prelude.Control.Exception.Safe import handleAny
+from prelude.Control.Monad import forever, void
+from prelude.System.FSNotify import Linux as _Linux, Polling as _Polling
+from prelude.System.FSNotify.Types import _Listen
+from prelude.System.FSNotify.Types import (
+    EventIsDirectory,
+    Event,
+    WatchMode,
+    ThreadingMode,
+    WatchConfig,
+    act,
+    EventChannel,
+    ActionPredicate,
+    Action,
+    StopListening,
+    IsFile,
+    IsDirectory,
+    Added,
+    Modified,
+    ModifiedAttributes,
+    Removed,
+    WatchedDirectoryRemoved,
+    CloseWrite,
+    Unknown,
+    WatchModePoll,
+    WatchModeOS,
+    SingleThread,
+    ThreadPerWatch,
+    ThreadPerEvent,
+)  # NOQA (re-exported)
+
+#: actions that are waiting to be run
+type _Queue = Chan[(Action; Event)]
+
+
+data WatchManager(config: WatchConfig, listen: _Listen, shared: (_Queue; Async[T.Any])?, stops: MVar[T.List[StopListening]]):
+    """
+    data WatchManager
+    -- what's needed to watch directories. (It also holds how to watch one, the
+    --  thread for every watch's actions, if there's just one, and what stops
+    --  each of the watches)
+    """
+    def __repr__(self) -> str = "<WatchManager>"
+
+
+#: defaultConfig :: WatchConfig
+#: -- the operating system's way if there's one, or else looking twice a
+#: --  second, and one thread for all of the actions; if one raises an
+#: --  exception, prints it
+defaultConfig: WatchConfig = WatchConfig(WatchModeOS() if _Linux.available else WatchModePoll(500000))
+
+
+@do
+async def _worker() -> IO[(_Queue; Async[T.Any])]:
+    """A thread that runs actions one after the other."""
+    queue: _Queue = await newChan
+    thread = await asyncWithUnmask(unmask => unmask(forever(
+        readChan(queue).__bind__(def ((action, event)) => action(event))
+    )))
+    return IO.__pure__((queue, thread))
+
+
+case def _listener:
+    """How a mode watches directories."""
+    type(mode: WatchMode) -> _Listen
+    case(WatchModePoll(interval)) = _Polling.listen$(interval)
+    case(WatchModeOS() if _Linux.available) = _Linux.listen
+    case(WatchModeOS()):
+        raise OSError("fsnotify: this operating system can't tell of changes; use WatchModePoll")
+
+
+@do
+async def startManagerConf(conf: WatchConfig) -> IO[WatchManager]:
+    """
+    startManagerConf :: WatchConfig -> IO WatchManager
+    -- a manager has to be stopped with stopManager, so withManagerConf is
+    --  usually better
+    """
+    listen = await IO(() => _listener(conf.confWatchMode))
+    stops: MVar[T.List[StopListening]] = await newMVar([])
+    shared = (await _worker()) if conf.confThreadingMode == SingleThread() else None
+    return IO.__pure__(WatchManager(conf, listen, shared, stops))
+
+
+#: startManager :: IO WatchManager
+startManager: IO[WatchManager] = startManagerConf(defaultConfig)
+
+
+@do
+async def stopManager(manager: WatchManager) -> IO[Unit]:
+    """
+    stopManager :: WatchManager -> IO ()
+    -- stops all of its watches; actions for events that haven't been handled
+    --  yet aren't run
+    """
+    stops = await swapMVar(manager.stops, [])
+    await mapM_(ident, stops)
+    if manager.shared is None:
+        return pure(())
+    _, thread = manager.shared
+    return cancel(thread)
+
+
+def withManagerConf[A](conf: WatchConfig, body: WatchManager -> IO[A]) -> IO[A] =
+    """withManagerConf :: WatchConfig -> (WatchManager -> IO a) -> IO a"""
+    bracket(startManagerConf(conf), stopManager, body)
+
+
+def withManager[A](body: WatchManager -> IO[A]) -> IO[A] =
+    """
+    withManager :: (WatchManager -> IO a) -> IO a
+    -- everything that's watched is until the end of the body
+    """
+    withManagerConf(defaultConfig, body)
+
+
+@do
+async def _listen(
+    recursive: bool, manager: WatchManager, path: str, wanted: ActionPredicate, callback: Action
+) -> IO[StopListening]:
+    """Watches a directory; the result only stops it once, whoever does it."""
+    stop = await manager.listen(recursive, path, e => callback(e) if wanted(e) else pure(()))
+    once = await newMVar(stop)
+    stop_once: StopListening = join(swapMVar(once, pure(())))
+    await modifyMVar_(manager.stops, stops => pure([stop_once, *stops]))
+    return IO.__pure__(stop_once.__bind__(_ => modifyMVar_(
+        manager.stops, stops => pure([s for s in stops if s is not stop_once])
+    )))
+
+
+def _queued(queue: _Queue, action: Action) -> Action = event => writeChan(queue, (action, event))
+
+
+@do
+async def _run(
+    recursive: bool, manager: WatchManager, path: str, wanted: ActionPredicate, action: Action
+) -> IO[StopListening]:
+    """Watches a directory, running the action in the right thread."""
+    handled: Action = event => handleAny(manager.config.confOnHandlerException, action(event))
+    if manager.config.confThreadingMode == ThreadPerEvent():
+        return _listen(
+            recursive, manager, path, wanted, event => void(asyncWithUnmask(unmask => unmask(handled(event))))
+        )
+    if manager.shared is not None:
+        shared_queue, _ = manager.shared
+        return _listen(recursive, manager, path, wanted, _queued(shared_queue, handled))
+    queue, thread = await _worker()
+    stop = await (_listen(recursive, manager, path, wanted, _queued(queue, handled)) `onException` cancel(thread))
+    await modifyMVar_(manager.stops, stops => pure([*stops, cancel(thread)]))
+    return IO.__pure__(stop.__bind__(_ => cancel(thread)))
+
+
+def watchDirChan(
+    manager: WatchManager, path: str, wanted: ActionPredicate, chan: Chan[Event]
+) -> IO[StopListening] =
+    """
+    watchDirChan :: WatchManager -> FilePath -> ActionPredicate -> EventChannel -> IO StopListening
+    -- like watchDir, but writes the events to a channel
+    """
+    mask_(_listen(False, manager, path, wanted, writeChan$(chan)))
+
+
+def watchTreeChan(
+    manager: WatchManager, path: str, wanted: ActionPredicate, chan: Chan[Event]
+) -> IO[StopListening] =
+    """
+    watchTreeChan :: WatchManager -> FilePath -> ActionPredicate -> EventChannel -> IO StopListening
+    -- like watchTree, but writes the events to a channel
+    """
+    mask_(_listen(True, manager, path, wanted, writeChan$(chan)))
+
+
+def watchDir(manager: WatchManager, path: str, wanted: ActionPredicate, action: Action) -> IO[StopListening] =
+    """
+    watchDir :: WatchManager -> FilePath -> ActionPredicate -> Action -> IO StopListening
+    -- runs the action for each of the wanted events about what's right in a
+    --  directory, until the manager stops, or the result is run
+    """
+    mask_(_run(False, manager, path, wanted, action))
+
+
+def watchTree(manager: WatchManager, path: str, wanted: ActionPredicate, action: Action) -> IO[StopListening] =
+    """
+    watchTree :: WatchManager -> FilePath -> ActionPredicate -> Action -> IO StopListening
+    -- like watchDir, for everything in the directory at any depth
+    """
+    mask_(_run(True, manager, path, wanted, action))
+
+
+__all__ = [
+    "WatchManager",
+    "defaultConfig",
+    "startManagerConf",
+    "startManager",
+    "stopManager",
+    "withManagerConf",
+    "withManager",
+    "watchDirChan",
+    "watchTreeChan",
+    "watchDir",
+    "watchTree",
+    "EventIsDirectory",
+    "Event",
+    "WatchMode",
+    "ThreadingMode",
+    "WatchConfig",
+    "act",
+    "EventChannel",
+    "ActionPredicate",
+    "Action",
+    "StopListening",
+    "IsFile",
+    "IsDirectory",
+    "Added",
+    "Modified",
+    "ModifiedAttributes",
+    "Removed",
+    "WatchedDirectoryRemoved",
+    "CloseWrite",
+    "Unknown",
+    "WatchModePoll",
+    "WatchModeOS",
+    "SingleThread",
+    "ThreadPerWatch",
+    "ThreadPerEvent",
+]

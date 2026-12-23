@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x57b07e69
+# __coconut_hash__ = 0xfcce90e
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Test/Tasty/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Test.Tasty.Core: test trees, and the results of tests.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -120,12 +120,12 @@ from prelude.util import deriving  #18 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    TestName: _coconut.typing.TypeAlias = 'str'  #21 (line in Coconut source)
+    TestName = _coconut.TypeAliasType("TestName", 'str')  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     TestName = _coconut_type_alias('TestName', 'str', _coconut.globals())  #21 (line in Coconut source)
 
 if TYPE_CHECKING:  #22 (line in Coconut source)
-    Time: _coconut.typing.TypeAlias = 'float'  #22 (line in Coconut source)
+    Time = _coconut.TypeAliasType("Time", 'float')  #22 (line in Coconut source)
 else:  #22 (line in Coconut source)
     Time = _coconut_type_alias('Time', 'float', _coconut.globals())  #22 (line in Coconut source)
 
@@ -165,7 +165,7 @@ class ConsoleFormat(_coconut.typing.NamedTuple("ConsoleFormat", [("codes", 'str'
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('codes',))  #28 (line in Coconut source)
 
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    ConsoleFormatPrinter: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[ConsoleFormat, IO[T.Any]], IO[T.Any]]'  #36 (line in Coconut source)
+    ConsoleFormatPrinter = _coconut.TypeAliasType("ConsoleFormatPrinter", '_coconut.typing.Callable[[ConsoleFormat, IO[T.Any]], IO[T.Any]]')  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     ConsoleFormatPrinter = _coconut_type_alias('ConsoleFormatPrinter', '_coconut.typing.Callable[[ConsoleFormat, IO[T.Any]], IO[T.Any]]', _coconut.globals())  #36 (line in Coconut source)
 
@@ -1502,7 +1502,7 @@ else:  #359 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #373 (line in Coconut source)
-    _Selected: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[bool, Maybe[_Located]])'  #373 (line in Coconut source)
+    _Selected = _coconut.TypeAliasType("_Selected", '(_coconut.typing.Tuple[bool, Maybe[_Located]])')  #373 (line in Coconut source)
 else:  #373 (line in Coconut source)
     _Selected = _coconut_type_alias('_Selected', '(_coconut.typing.Tuple[bool, Maybe[_Located]])', _coconut.globals())  #373 (line in Coconut source)
 

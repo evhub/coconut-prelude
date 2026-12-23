@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x92b7bfa3
+# __coconut_hash__ = 0x5dea1f33
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Property.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Hedgehog.Internal.Property: tests, properties, and what they can do.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -127,22 +127,22 @@ from prelude.Hedgehog.Internal.Source import raisedAt  #24 (line in Coconut sour
 from prelude.Hedgehog.Internal.Tree import Node  #25 (line in Coconut source)
 
 if TYPE_CHECKING:  #27 (line in Coconut source)
-    PropertyName: _coconut.typing.TypeAlias = 'str'  #27 (line in Coconut source)
+    PropertyName = _coconut.TypeAliasType("PropertyName", 'str')  #27 (line in Coconut source)
 else:  #27 (line in Coconut source)
     PropertyName = _coconut_type_alias('PropertyName', 'str', _coconut.globals())  #27 (line in Coconut source)
 
 if TYPE_CHECKING:  #28 (line in Coconut source)
-    GroupName: _coconut.typing.TypeAlias = 'str'  #28 (line in Coconut source)
+    GroupName = _coconut.TypeAliasType("GroupName", 'str')  #28 (line in Coconut source)
 else:  #28 (line in Coconut source)
     GroupName = _coconut_type_alias('GroupName', 'str', _coconut.globals())  #28 (line in Coconut source)
 
 if TYPE_CHECKING:  #29 (line in Coconut source)
-    LabelName: _coconut.typing.TypeAlias = 'str'  #29 (line in Coconut source)
+    LabelName = _coconut.TypeAliasType("LabelName", 'str')  #29 (line in Coconut source)
 else:  #29 (line in Coconut source)
     LabelName = _coconut_type_alias('LabelName', 'str', _coconut.globals())  #29 (line in Coconut source)
 
 if TYPE_CHECKING:  #30 (line in Coconut source)
-    CoverPercentage: _coconut.typing.TypeAlias = 'float'  #30 (line in Coconut source)
+    CoverPercentage = _coconut.TypeAliasType("CoverPercentage", 'float')  #30 (line in Coconut source)
 else:  #30 (line in Coconut source)
     CoverPercentage = _coconut_type_alias('CoverPercentage', 'float', _coconut.globals())  #30 (line in Coconut source)
 
@@ -481,7 +481,7 @@ TestT = PropertyT  #117 (line in Coconut source)
 #: type Test = TestT Identity
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #120 (line in Coconut source)
 if TYPE_CHECKING:  #120 (line in Coconut source)
-    Test: _coconut.typing.TypeAlias = 'PropertyT[T.Any, _coconut_typevar_A_2]'  #120 (line in Coconut source)
+    Test = _coconut.TypeAliasType("Test", 'PropertyT[T.Any, _coconut_typevar_A_2]', type_params=(_coconut_typevar_A_2,))  #120 (line in Coconut source)
 else:  #120 (line in Coconut source)
     Test = _coconut_type_alias('Test', 'PropertyT[T.Any, _coconut_typevar_A_2]', _coconut.globals(), None, None, (_coconut_typevar_A_2,))  #120 (line in Coconut source)
 
@@ -1135,7 +1135,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(collect)  #470 (line in Coconut
 
 _coconut_typevar_A_13 = _coconut.typing.TypeVar("_coconut_typevar_A_13", infer_variance=True)  #480 (line in Coconut source)
 if TYPE_CHECKING:  #480 (line in Coconut source)
-    Coverage: _coconut.typing.TypeAlias = 'T.Mapping[LabelName, Label[_coconut_typevar_A_13]]'  #480 (line in Coconut source)
+    Coverage = _coconut.TypeAliasType("Coverage", 'T.Mapping[LabelName, Label[_coconut_typevar_A_13]]', type_params=(_coconut_typevar_A_13,))  #480 (line in Coconut source)
 else:  #480 (line in Coconut source)
     Coverage = _coconut_type_alias('Coverage', 'T.Mapping[LabelName, Label[_coconut_typevar_A_13]]', _coconut.globals(), None, None, (_coconut_typevar_A_13,))  #480 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4ec5fcbc
+# __coconut_hash__ = 0xb7e85b67
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Data/Time/Clock/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ is a Day and the DiffTime since its midnight.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -543,7 +543,7 @@ _EPOCH_MJD = 40587  #191 (line in Coconut source)
 
 #: type POSIXTime = NominalDiffTime: seconds since 1970-01-01 00:00 UTC
 if TYPE_CHECKING:  #194 (line in Coconut source)
-    POSIXTime: _coconut.typing.TypeAlias = 'NominalDiffTime'  #194 (line in Coconut source)
+    POSIXTime = _coconut.TypeAliasType("POSIXTime", 'NominalDiffTime')  #194 (line in Coconut source)
 else:  #194 (line in Coconut source)
     POSIXTime = _coconut_type_alias('POSIXTime', 'NominalDiffTime', _coconut.globals())  #194 (line in Coconut source)
 

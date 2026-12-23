@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6dd8c31a
+# __coconut_hash__ = 0xf24447f7
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Data/Colour/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ use, and Data.Colour.Names has the names of SVG and CSS.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -202,7 +202,7 @@ class AlphaColour(_coconut.typing.NamedTuple("AlphaColour", [("premultiplied", '
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('premultiplied', 'alpha'))  #53 (line in Coconut source)
 
 if TYPE_CHECKING:  #56 (line in Coconut source)
-    AnyColour: _coconut.typing.TypeAlias = '_coconut.typing.Union[Colour, AlphaColour]'  #56 (line in Coconut source)
+    AnyColour = _coconut.TypeAliasType("AnyColour", '_coconut.typing.Union[Colour, AlphaColour]')  #56 (line in Coconut source)
 else:  #56 (line in Coconut source)
     AnyColour = _coconut_type_alias('AnyColour', '_coconut.typing.Union[Colour, AlphaColour]', _coconut.globals())  #56 (line in Coconut source)
 

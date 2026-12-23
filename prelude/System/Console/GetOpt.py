@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb2f19727
+# __coconut_hash__ = 0x97525c32
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/System/Console/GetOpt.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ usageInfo lays out a help message from the options' descriptions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -387,7 +387,7 @@ class Option(_coconut_data_fields_Option[_coconut_typevar_A_2], _coconut.typing.
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('short', 'long', 'argDescr', 'description'))  #45 (line in Coconut source)
 
 if TYPE_CHECKING:  #53 (line in Coconut source)
-    OptDescr: _coconut.typing.TypeAlias = 'Option'  #53 (line in Coconut source)
+    OptDescr = _coconut.TypeAliasType("OptDescr", 'Option')  #53 (line in Coconut source)
 else:  #53 (line in Coconut source)
     OptDescr = _coconut_type_alias('OptDescr', 'Option', _coconut.globals())  #53 (line in Coconut source)
 
@@ -1359,7 +1359,7 @@ else:  #122 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #140 (line in Coconut source)
-    _Found: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[T.Tuple[T.Any, ...], T.Tuple[str, ...], T.Tuple[str, ...], T.Tuple[str, ...]])'  #140 (line in Coconut source)
+    _Found = _coconut.TypeAliasType("_Found", '(_coconut.typing.Tuple[T.Tuple[T.Any, ...], T.Tuple[str, ...], T.Tuple[str, ...], T.Tuple[str, ...]])')  #140 (line in Coconut source)
 else:  #140 (line in Coconut source)
     _Found = _coconut_type_alias('_Found', '(_coconut.typing.Tuple[T.Tuple[T.Any, ...], T.Tuple[str, ...], T.Tuple[str, ...], T.Tuple[str, ...]])', _coconut.globals())  #140 (line in Coconut source)
 

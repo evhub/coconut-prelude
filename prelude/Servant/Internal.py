@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x52748d69
+# __coconut_hash__ = 0x123cbf42
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/Servant/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ type is made of. They're all exported by Servant.Server and Servant.Client.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -146,7 +146,7 @@ class ServerError(_coconut.typing.NamedTuple("ServerError", [("errHTTPCode", 'in
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #30 (line in Coconut source)
 if TYPE_CHECKING:  #30 (line in Coconut source)
-    Handler: _coconut.typing.TypeAlias = 'ExceptT[ServerError, IO, _coconut_typevar_A_0]'  #30 (line in Coconut source)
+    Handler = _coconut.TypeAliasType("Handler", 'ExceptT[ServerError, IO, _coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  #30 (line in Coconut source)
 else:  #30 (line in Coconut source)
     Handler = _coconut_type_alias('Handler', 'ExceptT[ServerError, IO, _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #30 (line in Coconut source)
 
@@ -538,13 +538,13 @@ else:  #86 (line in Coconut source)
     ClientError = _coconut_union_ClientError  #86 (line in Coconut source)
 
 if TYPE_CHECKING:  #105 (line in Coconut source)
-    ClientApplication: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[Request], ClientM[Response[T.Any]]]'  #105 (line in Coconut source)
+    ClientApplication = _coconut.TypeAliasType("ClientApplication", '_coconut.typing.Callable[[Request], ClientM[Response[T.Any]]]')  #105 (line in Coconut source)
 else:  #105 (line in Coconut source)
     ClientApplication = _coconut_type_alias('ClientApplication', '_coconut.typing.Callable[[Request], ClientM[Response[T.Any]]]', _coconut.globals())  #105 (line in Coconut source)
 
 #: type ClientMiddleware = ClientApplication -> ClientApplication
 if TYPE_CHECKING:  #107 (line in Coconut source)
-    ClientMiddleware: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[ClientApplication], ClientApplication]'  #107 (line in Coconut source)
+    ClientMiddleware = _coconut.TypeAliasType("ClientMiddleware", '_coconut.typing.Callable[[ClientApplication], ClientApplication]')  #107 (line in Coconut source)
 else:  #107 (line in Coconut source)
     ClientMiddleware = _coconut_type_alias('ClientMiddleware', '_coconut.typing.Callable[[ClientApplication], ClientApplication]', _coconut.globals())  #107 (line in Coconut source)
 
@@ -599,7 +599,7 @@ class ClientEnv(_coconut.typing.NamedTuple("ClientEnv", [("manager", 'T.Any'), (
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #127 (line in Coconut source)
 if TYPE_CHECKING:  #127 (line in Coconut source)
-    ClientM: _coconut.typing.TypeAlias = 'ReaderT[ClientEnv, ExceptT, _coconut_typevar_A_2]'  #127 (line in Coconut source)
+    ClientM = _coconut.TypeAliasType("ClientM", 'ReaderT[ClientEnv, ExceptT, _coconut_typevar_A_2]', type_params=(_coconut_typevar_A_2,))  #127 (line in Coconut source)
 else:  #127 (line in Coconut source)
     ClientM = _coconut_type_alias('ClientM', 'ReaderT[ClientEnv, ExceptT, _coconut_typevar_A_2]', _coconut.globals(), None, None, (_coconut_typevar_A_2,))  #127 (line in Coconut source)
 

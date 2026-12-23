@@ -1,0 +1,119 @@
+"""
+RIO.Prelude.Trace: Debug.Trace's functions, in any MonadIO, and for things that
+can be shown or displayed.
+"""
+
+import typing as T
+import sys as _sys
+
+from prelude.base.show import show
+from prelude.Control.Monad.IO.Unlift import lifted
+from prelude.Debug.Trace import (
+    trace,
+    traceEvent,
+    traceId,  # NOQA (re-exported)
+    traceM,
+    traceMarker,
+    traceShow,  # NOQA (re-exported)
+    traceShowId,  # NOQA (re-exported)
+    traceShowM,  # NOQA (re-exported)
+    traceStack,  # NOQA (re-exported)
+)
+import prelude.Debug.Trace as _Trace
+from prelude.GHC.Stack import _stack_from, prettyCallStack
+from prelude.RIO.Prelude.Display import display
+
+traceIO = lifted(_Trace.traceIO)
+traceEventIO = lifted(_Trace.traceEventIO)
+traceMarkerIO = lifted(_Trace.traceMarkerIO)
+
+# (with something that can be shown)
+traceShowIO = show ..> traceIO
+traceShowEventIO = show ..> traceEventIO
+traceShowMarkerIO = show ..> traceMarkerIO
+
+# (with something that can be displayed)
+traceDisplayIO = display ..> traceIO
+traceDisplayM = display ..> traceM
+traceDisplayEventIO = display ..> traceEventIO
+traceDisplayMarkerIO = display ..> traceMarkerIO
+
+
+def traceShowEvent[A](obj: T.Any, x: A) -> A =
+    """
+    traceShowEvent :: Show a => a -> b -> b
+    """
+    traceEvent(show(obj), x)
+
+
+def traceShowMarker[A](obj: T.Any, x: A) -> A =
+    """
+    traceShowMarker :: Show a => a -> b -> b
+    """
+    traceMarker(show(obj), x)
+
+
+def traceShowStack[A](obj: T.Any, x: A) -> A:
+    """
+    traceShowStack :: Show a => a -> b -> b
+    """
+    stack = _stack_from(_sys._getframe(1))
+    return trace(show(obj) + "\n" + prettyCallStack(stack), x)
+
+
+def traceDisplay[A](obj: T.Any, x: A) -> A =
+    """
+    traceDisplay :: Display a => a -> b -> b
+    """
+    trace(display(obj), x)
+
+
+def traceDisplayId[A](x: A) -> A =
+    """
+    traceDisplayId :: Display a => a -> a
+    """
+    traceDisplay(x, x)
+
+
+def traceDisplayEvent[A](obj: T.Any, x: A) -> A =
+    """
+    traceDisplayEvent :: Display a => a -> b -> b
+    """
+    traceEvent(display(obj), x)
+
+
+def traceDisplayMarker[A](obj: T.Any, x: A) -> A =
+    """
+    traceDisplayMarker :: Display a => a -> b -> b
+    """
+    traceMarker(display(obj), x)
+
+
+def traceDisplayStack[A](obj: T.Any, x: A) -> A:
+    """
+    traceDisplayStack :: Display a => a -> b -> b
+    """
+    stack = _stack_from(_sys._getframe(1))
+    return trace(display(obj) + "\n" + prettyCallStack(stack), x)
+
+
+__all__ = [
+    "traceIO",
+    "traceEventIO",
+    "traceMarkerIO",
+    "traceShowIO",
+    "traceShowEventIO",
+    "traceShowMarkerIO",
+    "traceDisplayIO",
+    "traceDisplayM",
+    "traceDisplayEventIO",
+    "traceDisplayMarkerIO",
+    "traceShowEvent",
+    "traceShowMarker",
+    "traceShowStack",
+    "traceDisplay",
+    "traceDisplayId",
+    "traceDisplayEvent",
+    "traceDisplayMarker",
+    "traceDisplayStack",
+]

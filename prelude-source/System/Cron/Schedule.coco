@@ -1,0 +1,115 @@
+"""
+System.Cron.Schedule (from the cron package): running things on a schedule, in
+this program.
+
+    @do
+    async def jobs() -> Schedule[Unit]:
+        await addJob(putStrLn("another minute"), "* * * * *")
+        return addJob(putStrLn("a new day"), "@daily")
+
+    unsafePerformIO(execSchedule(jobs()))
+
+Each job is a thread that waits for the next minute, in UTC, and starts the
+action in another thread if it's one of the schedule's. They only last as long
+as the program does.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.io import IO, \print
+from prelude.base.types import Either, Left, Right, Unit
+from prelude.Control.Concurrent import ThreadId, forkIO, threadDelay
+from prelude.Control.Monad import forever, mapM, void
+from prelude.Control.Monad.Trans.Except import ExceptT, runExceptT, throwE
+from prelude.Control.Monad.Trans.State import StateT, modify, runStateT
+from prelude.Data.Attoparsec.Text import parseOnly
+from prelude.Data.Functor.Identity import runIdentity
+from prelude.System.Cron.Internal.Check import scheduleMatches
+from prelude.System.Cron.Internal.Schedule import findNextMinuteDelay
+from prelude.System.Cron.Parser import cronSchedule
+from prelude.System.Cron.Types import CronSchedule
+
+
+data Job(schedule: CronSchedule, action: IO[T.Any]):
+    """data Job = Job CronSchedule (IO ())"""
+    def __show__(self) -> str = f"(Job {self.schedule.__show__()})"
+
+
+data ParseError(message: str):
+    """newtype ScheduleError = ParseError String"""
+
+
+type ScheduleError = ParseError
+
+#: newtype ScheduleT m a = ScheduleT {unSchedule :: StateT [Job] (ExceptT ScheduleError m) a}
+#: -- which is just that StateT here
+type ScheduleT[M, A] = StateT[T.List[Job], ExceptT[ParseError, M, T.Any], A]
+
+#: type Schedule = ScheduleT Identity
+type Schedule[A] = StateT[T.List[Job], T.Any, A]
+
+
+case def addJob:
+    """
+    addJob :: MonadSchedule m => IO () -> Text -> m ()
+    -- runs an action on a schedule, which is written as in a crontab
+    """
+    type(action: IO[T.Any], schedule: str) -> StateT[T.List[Job], T.Any, Unit]
+    case(action, schedule) = match parseOnly(cronSchedule, schedule):
+        case Right(parsed) = modify(jobs => [Job(parsed, action), *jobs])
+        case Left(message) = StateT.__lift__(throwE(ParseError(message)))
+
+
+def runScheduleT(s: StateT[T.List[Job], T.Any, T.Any]) -> T.Any =
+    """
+    runScheduleT :: ScheduleT m a -> m (Either ScheduleError (a, [Job]))
+    -- the last job is first
+    """
+    runExceptT(runStateT(s, []))
+
+
+def runSchedule[A](s: Schedule[A]) -> Either[ParseError, (A; T.List[Job])] =
+    """runSchedule :: Schedule a -> Either ScheduleError (a, [Job])"""
+    runIdentity(runScheduleT(s))
+
+
+def forkJob(job: Job) -> IO[ThreadId]:
+    """
+    forkJob :: Job -> IO ThreadId
+    -- a thread that starts the job's action whenever its schedule says to
+    """
+
+    @do
+    async def minute() -> IO[Unit]:
+        start, delay = await findNextMinuteDelay
+        await threadDelay(delay)
+        return void(forkIO(job.action)) if scheduleMatches(job.schedule, start) else pure(())
+
+    return forkIO(forever(minute()))
+
+
+def execSchedule(s: Schedule[T.Any]) -> IO[T.List[ThreadId]] =
+    """
+    execSchedule :: Schedule () -> IO [ThreadId]
+    -- starts all of the jobs, or if one's schedule can't be parsed, prints why
+    --  and starts none
+    """
+    match runSchedule(s):
+        case Right((_, jobs)) = mapM(forkJob, jobs)
+        case Left(e) = \print(e).__fmap__(_ => [])
+
+
+__all__ = [
+    "Job",
+    "ParseError",
+    "addJob",
+    "runScheduleT",
+    "runSchedule",
+    "forkJob",
+    "execSchedule",
+    "ScheduleError",
+    "ScheduleT",
+    "Schedule",
+]

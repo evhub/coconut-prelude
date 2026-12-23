@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x97393c5d
+# __coconut_hash__ = 0x4c6e5600
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/Turtle/Line.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ a newline in them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -96,7 +96,7 @@ from prelude.base.types import nothing  #8 (line in Coconut source)
 
 #: newtype Line, whose Haskell version can't have a newline in it; this is only a name for a str that doesn't
 if TYPE_CHECKING:  #12 (line in Coconut source)
-    Line: _coconut.typing.TypeAlias = 'str'  #12 (line in Coconut source)
+    Line = _coconut.TypeAliasType("Line", 'str')  #12 (line in Coconut source)
 else:  #12 (line in Coconut source)
     Line = _coconut_type_alias('Line', 'str', _coconut.globals())  #12 (line in Coconut source)
 

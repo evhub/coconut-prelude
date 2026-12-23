@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x52efd2a5
+# __coconut_hash__ = 0x88ce17c2
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/GVD.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ nodes by which of some given nodes is the nearest.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -108,7 +108,7 @@ from prelude.Data.Graph.Inductive.Query.SP import _labeled_path  #14 (line in Co
 #: -- the shortest path from each node back to the nearest of the given ones
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #19 (line in Coconut source)
 if TYPE_CHECKING:  #19 (line in Coconut source)
-    Voronoi: _coconut.typing.TypeAlias = 'LRTree[_coconut_typevar_B_0]'  #19 (line in Coconut source)
+    Voronoi = _coconut.TypeAliasType("Voronoi", 'LRTree[_coconut_typevar_B_0]', type_params=(_coconut_typevar_B_0,))  #19 (line in Coconut source)
 else:  #19 (line in Coconut source)
     Voronoi = _coconut_type_alias('Voronoi', 'LRTree[_coconut_typevar_B_0]', _coconut.globals(), None, None, (_coconut_typevar_B_0,))  #19 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1deda0e1
+# __coconut_hash__ = 0xbe7864
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Network/WebSockets/Client.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ wss://, see Wuss.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -119,7 +119,7 @@ from prelude.Network.WebSockets.Types import ConnectionClosed  #27 (line in Coco
 #: type ClientApp a = Connection -> IO a
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #31 (line in Coconut source)
 if TYPE_CHECKING:  #31 (line in Coconut source)
-    ClientApp: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_0]]'  #31 (line in Coconut source)
+    ClientApp = _coconut.TypeAliasType("ClientApp", '_coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_0]]', type_params=(_coconut_typevar_A_0,))  #31 (line in Coconut source)
 else:  #31 (line in Coconut source)
     ClientApp = _coconut_type_alias('ClientApp', '_coconut.typing.Callable[[Connection], IO[_coconut_typevar_A_0]]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #31 (line in Coconut source)
 

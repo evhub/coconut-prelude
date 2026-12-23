@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2831979d
+# __coconut_hash__ = 0x324cf54a
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Web/Scotty/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ else in it as well, give it to the functions that make the actions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -222,7 +222,7 @@ import prelude.Data.Aeson as _Aeson  #102 (line in Coconut source)
 
 #: type Param = (Text, Text)
 if TYPE_CHECKING:  #106 (line in Coconut source)
-    Param: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[str, str])'  #106 (line in Coconut source)
+    Param = _coconut.TypeAliasType("Param", '(_coconut.typing.Tuple[str, str])')  #106 (line in Coconut source)
 else:  #106 (line in Coconut source)
     Param = _coconut_type_alias('Param', '(_coconut.typing.Tuple[str, str])', _coconut.globals())  #106 (line in Coconut source)
 
@@ -448,7 +448,7 @@ class ActionEnv(_coconut.typing.NamedTuple("ActionEnv", [("envReq", 'Request'), 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #174 (line in Coconut source)
 if TYPE_CHECKING:  #174 (line in Coconut source)
-    ActionM: _coconut.typing.TypeAlias = 'ReaderT[ActionEnv, IO, _coconut_typevar_A_0]'  #174 (line in Coconut source)
+    ActionM = _coconut.TypeAliasType("ActionM", 'ReaderT[ActionEnv, IO, _coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  #174 (line in Coconut source)
 else:  #174 (line in Coconut source)
     ActionM = _coconut_type_alias('ActionM', 'ReaderT[ActionEnv, IO, _coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #174 (line in Coconut source)
 
@@ -1766,7 +1766,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_decode_file)  #560 (line in Co
 
 _coconut_typevar_C_1 = _coconut.typing.TypeVar("_coconut_typevar_C_1", infer_variance=True)  #564 (line in Coconut source)
 if TYPE_CHECKING:  #564 (line in Coconut source)
-    _Files: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, FileInfo[_coconut_typevar_C_1]])]'  #564 (line in Coconut source)
+    _Files = _coconut.TypeAliasType("_Files", '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, FileInfo[_coconut_typevar_C_1]])]', type_params=(_coconut_typevar_C_1,))  #564 (line in Coconut source)
 else:  #564 (line in Coconut source)
     _Files = _coconut_type_alias('_Files', '_coconut.typing.Sequence[(_coconut.typing.Tuple[str, FileInfo[_coconut_typevar_C_1]])]', _coconut.globals(), None, None, (_coconut_typevar_C_1,))  #564 (line in Coconut source)
 
@@ -2454,7 +2454,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #818 (
 #: type ScottyM = ScottyT IO
 _coconut_typevar_A_9 = _coconut.typing.TypeVar("_coconut_typevar_A_9", infer_variance=True)  #821 (line in Coconut source)
 if TYPE_CHECKING:  #821 (line in Coconut source)
-    ScottyM: _coconut.typing.TypeAlias = 'State[ScottyState, _coconut_typevar_A_9]'  #821 (line in Coconut source)
+    ScottyM = _coconut.TypeAliasType("ScottyM", 'State[ScottyState, _coconut_typevar_A_9]', type_params=(_coconut_typevar_A_9,))  #821 (line in Coconut source)
 else:  #821 (line in Coconut source)
     ScottyM = _coconut_type_alias('ScottyM', 'State[ScottyState, _coconut_typevar_A_9]', _coconut.globals(), None, None, (_coconut_typevar_A_9,))  #821 (line in Coconut source)
 
@@ -2545,7 +2545,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(notFound)  #872 (line in Coconu
 
 
 if TYPE_CHECKING:  #881 (line in Coconut source)
-    _AddRoute: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Union[RoutePattern, str], ActionM[T.Any]], ScottyM[Unit]]'  #881 (line in Coconut source)
+    _AddRoute = _coconut.TypeAliasType("_AddRoute", '_coconut.typing.Callable[[_coconut.typing.Union[RoutePattern, str], ActionM[T.Any]], ScottyM[Unit]]')  #881 (line in Coconut source)
 else:  #881 (line in Coconut source)
     _AddRoute = _coconut_type_alias('_AddRoute', '_coconut.typing.Callable[[_coconut.typing.Union[RoutePattern, str], ActionM[T.Any]], ScottyM[Unit]]', _coconut.globals())  #881 (line in Coconut source)
 
@@ -2614,7 +2614,7 @@ defaultOptions: Options = Options()  #909 (line in Coconut source)
 _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #909 (line in Coconut source)
 
 if TYPE_CHECKING:  #911 (line in Coconut source)
-    _RunAction: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[ActionM[T.Any]], T.Any]'  #911 (line in Coconut source)
+    _RunAction = _coconut.TypeAliasType("_RunAction", '_coconut.typing.Callable[[ActionM[T.Any]], T.Any]')  #911 (line in Coconut source)
 else:  #911 (line in Coconut source)
     _RunAction = _coconut_type_alias('_RunAction', '_coconut.typing.Callable[[ActionM[T.Any]], T.Any]', _coconut.globals())  #911 (line in Coconut source)
 

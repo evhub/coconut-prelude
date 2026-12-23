@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x27903f49
+# __coconut_hash__ = 0x1de90e90
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Test/Hspec/Wai/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ whose type is WaiSession[Unit].
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -226,7 +226,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #71 (l
 #: type WaiExpectation st = WaiSession st ()
 _coconut_typevar_St_1 = _coconut.typing.TypeVar("_coconut_typevar_St_1", infer_variance=True)  #74 (line in Coconut source)
 if TYPE_CHECKING:  #74 (line in Coconut source)
-    WaiExpectation: _coconut.typing.TypeAlias = 'WaiSession[_coconut_typevar_St_1, Unit]'  #74 (line in Coconut source)
+    WaiExpectation = _coconut.TypeAliasType("WaiExpectation", 'WaiSession[_coconut_typevar_St_1, Unit]', type_params=(_coconut_typevar_St_1,))  #74 (line in Coconut source)
 else:  #74 (line in Coconut source)
     WaiExpectation = _coconut_type_alias('WaiExpectation', 'WaiSession[_coconut_typevar_St_1, Unit]', _coconut.globals(), None, None, (_coconut_typevar_St_1,))  #74 (line in Coconut source)
 

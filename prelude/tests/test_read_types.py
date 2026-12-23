@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7bfbcc40
+# __coconut_hash__ = 0x63ef5571
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/tests/test_read_types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Tests of read with the type to read, including those with arguments.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -103,47 +103,47 @@ from prelude.util import type_parts  #10 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #12 (line in Coconut source)
 if TYPE_CHECKING:  #12 (line in Coconut source)
-    Pair: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_A_0])'  #12 (line in Coconut source)
+    Pair = _coconut.TypeAliasType("Pair", '(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_A_0])', type_params=(_coconut_typevar_A_0,))  #12 (line in Coconut source)
 else:  #12 (line in Coconut source)
     Pair = _coconut_type_alias('Pair', '(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_A_0])', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #12 (line in Coconut source)
 
 if TYPE_CHECKING:  #13 (line in Coconut source)
-    Table: _coconut.typing.TypeAlias = 'T.Dict[str, _coconut.typing.Sequence[float]]'  #13 (line in Coconut source)
+    Table = _coconut.TypeAliasType("Table", 'T.Dict[str, _coconut.typing.Sequence[float]]')  #13 (line in Coconut source)
 else:  #13 (line in Coconut source)
     Table = _coconut_type_alias('Table', 'T.Dict[str, _coconut.typing.Sequence[float]]', _coconut.globals())  #13 (line in Coconut source)
 
 if TYPE_CHECKING:  #14 (line in Coconut source)
-    Edges: _coconut.typing.TypeAlias = 'T.FrozenSet[(_coconut.typing.Tuple[int, int])]'  #14 (line in Coconut source)
+    Edges = _coconut.TypeAliasType("Edges", 'T.FrozenSet[(_coconut.typing.Tuple[int, int])]')  #14 (line in Coconut source)
 else:  #14 (line in Coconut source)
     Edges = _coconut_type_alias('Edges', 'T.FrozenSet[(_coconut.typing.Tuple[int, int])]', _coconut.globals())  #14 (line in Coconut source)
 
 if TYPE_CHECKING:  #15 (line in Coconut source)
-    Results: _coconut.typing.TypeAlias = 'Maybe[_coconut.typing.Sequence[Either[int, str]]]'  #15 (line in Coconut source)
+    Results = _coconut.TypeAliasType("Results", 'Maybe[_coconut.typing.Sequence[Either[int, str]]]')  #15 (line in Coconut source)
 else:  #15 (line in Coconut source)
     Results = _coconut_type_alias('Results', 'Maybe[_coconut.typing.Sequence[Either[int, str]]]', _coconut.globals())  #15 (line in Coconut source)
 
 if TYPE_CHECKING:  #16 (line in Coconut source)
-    Fractions: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[Fraction]'  #16 (line in Coconut source)
+    Fractions = _coconut.TypeAliasType("Fractions", '_coconut.typing.Sequence[Fraction]')  #16 (line in Coconut source)
 else:  #16 (line in Coconut source)
     Fractions = _coconut_type_alias('Fractions', '_coconut.typing.Sequence[Fraction]', _coconut.globals())  #16 (line in Coconut source)
 
 if TYPE_CHECKING:  #17 (line in Coconut source)
-    Mixed: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[(_coconut.typing.Union[int, str])]'  #17 (line in Coconut source)
+    Mixed = _coconut.TypeAliasType("Mixed", '_coconut.typing.Sequence[(_coconut.typing.Union[int, str])]')  #17 (line in Coconut source)
 else:  #17 (line in Coconut source)
     Mixed = _coconut_type_alias('Mixed', '_coconut.typing.Sequence[(_coconut.typing.Union[int, str])]', _coconut.globals())  #17 (line in Coconut source)
 
 if TYPE_CHECKING:  #18 (line in Coconut source)
-    FloatFirst: _coconut.typing.TypeAlias = '_coconut.typing.Union[float, int]'  #18 (line in Coconut source)
+    FloatFirst = _coconut.TypeAliasType("FloatFirst", '_coconut.typing.Union[float, int]')  #18 (line in Coconut source)
 else:  #18 (line in Coconut source)
     FloatFirst = _coconut_type_alias('FloatFirst', '_coconut.typing.Union[float, int]', _coconut.globals())  #18 (line in Coconut source)
 
 if TYPE_CHECKING:  #19 (line in Coconut source)
-    IntOrStr: _coconut.typing.TypeAlias = '_coconut.typing.Union[int, str]'  #19 (line in Coconut source)
+    IntOrStr = _coconut.TypeAliasType("IntOrStr", '_coconut.typing.Union[int, str]')  #19 (line in Coconut source)
 else:  #19 (line in Coconut source)
     IntOrStr = _coconut_type_alias('IntOrStr', '_coconut.typing.Union[int, str]', _coconut.globals())  #19 (line in Coconut source)
 
 if TYPE_CHECKING:  #20 (line in Coconut source)
-    FloatOrStr: _coconut.typing.TypeAlias = '_coconut.typing.Union[float, str]'  #20 (line in Coconut source)
+    FloatOrStr = _coconut.TypeAliasType("FloatOrStr", '_coconut.typing.Union[float, str]')  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
     FloatOrStr = _coconut_type_alias('FloatOrStr', '_coconut.typing.Union[float, str]', _coconut.globals())  #20 (line in Coconut source)
 

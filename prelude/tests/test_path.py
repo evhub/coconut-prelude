@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6418f13
+# __coconut_hash__ = 0x8ebcf8cf
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/tests/test_path.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Tests of Path, which are mostly the path package's own.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -287,17 +287,17 @@ def test_invalid_extensions(extension):  #160 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #164 (line in Coconut source)
-    _Dirs: _coconut.typing.TypeAlias = 'T.List[Path[Abs, Dir]]'  #164 (line in Coconut source)
+    _Dirs = _coconut.TypeAliasType("_Dirs", 'T.List[Path[Abs, Dir]]')  #164 (line in Coconut source)
 else:  #164 (line in Coconut source)
     _Dirs = _coconut_type_alias('_Dirs', 'T.List[Path[Abs, Dir]]', _coconut.globals())  #164 (line in Coconut source)
 
 if TYPE_CHECKING:  #165 (line in Coconut source)
-    _RelDirs: _coconut.typing.TypeAlias = 'T.List[Path[Rel, Dir]]'  #165 (line in Coconut source)
+    _RelDirs = _coconut.TypeAliasType("_RelDirs", 'T.List[Path[Rel, Dir]]')  #165 (line in Coconut source)
 else:  #165 (line in Coconut source)
     _RelDirs = _coconut_type_alias('_RelDirs', 'T.List[Path[Rel, Dir]]', _coconut.globals())  #165 (line in Coconut source)
 
 if TYPE_CHECKING:  #166 (line in Coconut source)
-    _Table: _coconut.typing.TypeAlias = 'T.Dict[Path[Rel, File], int]'  #166 (line in Coconut source)
+    _Table = _coconut.TypeAliasType("_Table", 'T.Dict[Path[Rel, File], int]')  #166 (line in Coconut source)
 else:  #166 (line in Coconut source)
     _Table = _coconut_type_alias('_Table', 'T.Dict[Path[Rel, File], int]', _coconut.globals())  #166 (line in Coconut source)
 

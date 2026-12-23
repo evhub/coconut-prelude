@@ -1,0 +1,145 @@
+"""
+System.Cron.Internal.Check (from the cron package): when a schedule matches.
+
+These take a UTCTime, as Haskell's do, or one of Python's datetimes, in which
+case the schedule is about what a clock in its time zone shows.
+"""
+
+import typing as T
+from datetime import datetime, timedelta
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.List.NonEmpty import toList
+from prelude.Data.Maybe import catMaybes
+from prelude.Data.Time.Calendar import Day, fromGregorian, fromGregorianValid, toGregorian
+from prelude.Data.Time.Clock import DiffTime, UTCTime, addUTCTime, secondsToDiffTime
+from prelude.System.Cron.Types import (
+    CronField, CronSchedule, DaysOfMonth, DaysOfWeek, Field, ListField, RangeField, SpecificField, Star, StepField,
+)
+
+
+data _Expanded(
+    minutes: T.List[int], hours: T.List[int], days: T.List[int], months: T.List[int], weekdays: T.List[int]
+):
+    """The numbers that each part of a schedule matches, in order."""
+
+
+case def _expandField:
+    """What a field matches, of the numbers from least to most."""
+    type(least: int, most: int, field: T.Any) -> int$[]
+    case(least, most, Star()) = range(least, most + 1)
+    case(_, _, SpecificField(n)) = (n,)
+    case(_, _, RangeField(begin, end)) = range(begin, end + 1)
+    case(least, most, Field(f)) = _expandField(least, most, f)
+    case(least, most, ListField(fs)) = (
+        toList(fs)
+        |> map$(_expandField$(least, most))
+        |> flatten
+    )
+    case(least, most, StepField(Star(), step)) = range(least, most + 1, step)
+    case(_, most, StepField(SpecificField(n), step)) = range(n, most + 1, step)
+    case(_, most, StepField(RangeField(begin, end), step)) = range(begin, min(end, most) + 1, step)
+
+
+def _expand(cs: CronSchedule) -> _Expanded = _Expanded(
+    numbers(0, 59, cs.minute.minuteSpec),
+    numbers(0, 23, cs.hour.hourSpec),
+    numbers(1, 31, cs.dayOfMonth.dayOfMonthSpec),
+    numbers(1, 12, cs.month.monthSpec),
+    sorted({n % 7 for n in _expandField(0, 7, cs.dayOfWeek.dayOfWeekSpec)}),
+) where:
+    numbers = (least, most, field) => sorted(set(_expandField(least, most, field)))
+
+
+case def restricted:
+    """
+    restricted :: CronField -> Bool
+    -- whether a field isn't just a star
+    """
+    type(field: CronField) -> bool
+    case(Field(f)) = f != Star()
+    case(ListField(fs)) = Star() not in toList(fs)
+    case(StepField(f, step)) = (f, step) != (Star(), 1)
+
+
+def _eitherDay(cs: CronSchedule) -> bool =
+    """Whether it's enough for either the day of the month or the day of the week to match."""
+    restricted(cs.dayOfMonth.dayOfMonthSpec) and restricted(cs.dayOfWeek.dayOfWeekSpec)
+
+
+def _weekday(day: Day) -> int =
+    """The day of the week, from 0 for Sunday."""
+    (day.toModifiedJulianDay + 3) % 7
+
+
+def _clock(t: datetime) -> UTCTime =
+    """What a clock shows, as if it were in UTC."""
+    UTCTime(
+        fromGregorian(t.year, t.month, t.day),
+        secondsToDiffTime(t.hour * 3600 + t.minute * 60 + t.second) + DiffTime(t.microsecond * 10**6),
+    )
+
+
+case def scheduleMatches:
+    """
+    scheduleMatches :: CronSchedule -> UTCTime -> Bool
+    -- whether something with this schedule runs in this minute
+    """
+    type(cs: CronSchedule, t: UTCTime | datetime) -> bool
+    case(cs, t `isinstance` datetime) = scheduleMatches(cs, _clock(t))
+    case(cs, UTCTime(day, time)):
+        minutes, hours, days, months, weekdays = _expand(cs)
+        _, month, day_of_month = toGregorian(day)
+        hour, minute = divmod(int(time.seconds() // 60), 60)
+        matches = (day_of_month in days, _weekday(day) in weekdays)
+        return (
+            minute in minutes and hour in hours and month in months
+            and (any(matches) if _eitherDay(cs) else all(matches))
+        )
+
+
+def _dates(months: T.List[int], days: T.List[int], start: Day) -> Day$[]:
+    """All of these days of these months, from the start's month on."""
+    year, month, _ = toGregorian(start)
+    first = ((year, m) for m in months if m >= month)
+    later = ((y, m) for y in count(year + 1) for m in months)
+    return catMaybes(fromGregorianValid(y, m, d) for y, m in first :: later for d in days)
+
+
+case def nextMatch:
+    """
+    nextMatch :: CronSchedule -> UTCTime -> Maybe UTCTime
+    -- the next time, after this one, that something with this schedule runs;
+    --  nothing if it's only on days like February 30th
+    """
+    type(cs: CronSchedule, now: UTCTime) -> Maybe[UTCTime]
+    type(cs: CronSchedule, now: datetime) -> Maybe[datetime]
+    case(cs, now `isinstance` datetime) = nextMatch(cs, _clock(now)).__fmap__(t => (
+        datetime(*toGregorian(t.utctDay), tzinfo=now.tzinfo) + timedelta(seconds=int(t.utctDayTime.seconds()))
+    ))
+    case(cs, now if _eitherDay(cs)):
+        found = catMaybes([
+            nextMatch(cs._replace(dayOfMonth=DaysOfMonth(Field(Star()))), now),
+            nextMatch(cs._replace(dayOfWeek=DaysOfWeek(Field(Star()))), now),
+        ]) |> list
+        return Just(min(found)) if found else nothing
+    case(cs, now):
+        minutes, hours, days, months, weekdays = _expand(cs)
+        # (there's a leap year sooner or later)
+        if not (minutes and hours and weekdays and any(
+            fromGregorianValid(2000, m, d) `isinstance` Just for m in months for d in days[:1]
+        )):
+            return nothing
+        times = [secondsToDiffTime(h * 3600 + m * 60) for h in hours for m in minutes]
+        start = addUTCTime(60, now).utctDay
+        return Just(next(
+            t for day in _dates(months, days, start) if _weekday(day) in weekdays
+            for t in map(UTCTime$(day), times) if t > now
+        ))
+
+
+__all__ = [
+    "restricted",
+    "scheduleMatches",
+    "nextMatch",
+]

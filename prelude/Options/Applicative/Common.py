@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b9ccdcd
+# __coconut_hash__ = 0x9ce7d5ef
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Options/Applicative/Common.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ the end evalParser reads the tree back, with defaults for what wasn't given.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1192,7 +1192,7 @@ else:  #165 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #182 (line in Coconut source)
-    _Rebuild: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[Parser], Parser]'  #182 (line in Coconut source)
+    _Rebuild = _coconut.TypeAliasType("_Rebuild", '_coconut.typing.Callable[[Parser], Parser]')  #182 (line in Coconut source)
 else:  #182 (line in Coconut source)
     _Rebuild = _coconut_type_alias('_Rebuild', '_coconut.typing.Callable[[Parser], Parser]', _coconut.globals())  #182 (line in Coconut source)
 
@@ -2071,7 +2071,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_after)  #289 (line in Coconut 
 
 
 if TYPE_CHECKING:  #298 (line in Coconut source)
-    _Found: _coconut.typing.TypeAlias = 'Maybe[(_coconut.typing.Tuple[Option, _Rebuild, (_coconut.typing.Tuple[str, Maybe[str]])])]'  #298 (line in Coconut source)
+    _Found = _coconut.TypeAliasType("_Found", 'Maybe[(_coconut.typing.Tuple[Option, _Rebuild, (_coconut.typing.Tuple[str, Maybe[str]])])]')  #298 (line in Coconut source)
 else:  #298 (line in Coconut source)
     _Found = _coconut_type_alias('_Found', 'Maybe[(_coconut.typing.Tuple[Option, _Rebuild, (_coconut.typing.Tuple[str, Maybe[str]])])]', _coconut.globals())  #298 (line in Coconut source)
 

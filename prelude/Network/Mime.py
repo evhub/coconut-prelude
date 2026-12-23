@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7bc380d8
+# __coconut_hash__ = 0xc53d1416
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/Network/Mime.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ its name. The types are the ones that Python's mimetypes module knows.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -96,25 +96,25 @@ else:  #10 (line in Coconut source)
 
 #: type MimeType = ByteString
 if TYPE_CHECKING:  #14 (line in Coconut source)
-    MimeType: _coconut.typing.TypeAlias = 'bytes'  #14 (line in Coconut source)
+    MimeType = _coconut.TypeAliasType("MimeType", 'bytes')  #14 (line in Coconut source)
 else:  #14 (line in Coconut source)
     MimeType = _coconut_type_alias('MimeType', 'bytes', _coconut.globals())  #14 (line in Coconut source)
 
 #: type Extension = Text
 if TYPE_CHECKING:  #16 (line in Coconut source)
-    Extension: _coconut.typing.TypeAlias = 'str'  #16 (line in Coconut source)
+    Extension = _coconut.TypeAliasType("Extension", 'str')  #16 (line in Coconut source)
 else:  #16 (line in Coconut source)
     Extension = _coconut_type_alias('Extension', 'str', _coconut.globals())  #16 (line in Coconut source)
 
 #: type FileName = Text
 if TYPE_CHECKING:  #18 (line in Coconut source)
-    FileName: _coconut.typing.TypeAlias = 'str'  #18 (line in Coconut source)
+    FileName = _coconut.TypeAliasType("FileName", 'str')  #18 (line in Coconut source)
 else:  #18 (line in Coconut source)
     FileName = _coconut_type_alias('FileName', 'str', _coconut.globals())  #18 (line in Coconut source)
 
 #: type MimeMap = Map Extension MimeType
 if TYPE_CHECKING:  #20 (line in Coconut source)
-    MimeMap: _coconut.typing.TypeAlias = 'T.Mapping[Extension, MimeType]'  #20 (line in Coconut source)
+    MimeMap = _coconut.TypeAliasType("MimeMap", 'T.Mapping[Extension, MimeType]')  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
     MimeMap = _coconut_type_alias('MimeMap', 'T.Mapping[Extension, MimeType]', _coconut.globals())  #20 (line in Coconut source)
 

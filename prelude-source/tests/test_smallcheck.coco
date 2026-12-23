@@ -1,0 +1,257 @@
+import typing as T
+from fractions import Fraction
+
+import pytest
+
+from prelude import Either, Just, Left, Maybe, Right, \fmap, bind, nothing, seqM, show
+from prelude.base.io import IO, unIO
+from prelude.Control.Monad.Logic import ifte, interleave, lnot, msplit, once
+from prelude.Data.Int import Int8
+from prelude.Data.List.NonEmpty import NonEmpty as ListNonEmpty
+from prelude.Data.Void import Void
+from prelude.Data.Word import Word8
+from prelude.Numeric.Natural import Natural
+from prelude.Test.SmallCheck import (
+    Property, assertProperty, changeDepth, changeDepth1, exists, existsUnique, forAll, over, smallCheck,
+    operator ==>,
+)
+from prelude.System.Environment import withArgs
+from prelude.Test.Hspec import describe, hspec, it
+from prelude.Test.SmallCheck.Drivers import (
+    CounterExample, NotExist, PropertyFalse, ppFailure, smallCheckM,
+)
+import prelude.Test.Tasty.SmallCheck as SC
+from prelude.tests.helpers import raised
+from prelude.tests.test_tasty import run_main
+from prelude.Test.SmallCheck.Series import (
+    Char, NonEmpty, NonNegative, Positive, Series, alts1, cons, cons0, constM, coseries, decDepth, generate, getDepth,
+    limit, \list as valuesOf, listM, listSeries, localDepth, series, suchThat,
+    operator <~>, operator ><, operator >>-,
+)
+
+
+union Shape:
+    data Dot()
+    data Box(size: int)
+    data Pair(left: Shape, right: Shape)
+
+
+data Even(n: int):
+    @staticmethod
+    def __series__() -> Series[Even] = series(int) |> fmap$(n => Even(2 * n))
+
+
+type Bools = T.List[bool]
+type Table = T.Mapping[bool, int]
+type BoolFunction = bool -> bool
+type BoolOperator = (bool, bool) -> bool
+type Curried = (bool, int) -> int
+type Higher = (bool -> bool) -> bool
+type Constant = () -> bool
+
+
+@pytest.mark.parametrize("depth, tp, expected", [
+    (0, int, [0]),
+    (2, int, [0, 1, -1, 2, -2]),
+    (2, Natural, [0, 1, 2]),
+    (2, Word8, [0, 1, 2]),
+    (1, Int8, [0, 1, -1]),
+    (0, bool, []),
+    (1, bool, [True, False]),
+    (5, None, [None]),
+    (2, Char, ["a", "b", "c"]),
+    (2, str, ["", "a", "b"]),
+    (2, Bools, [[], [True], [False]]),
+    (3, Bools, [[], [True], [False], [True, True], [False, True], [True, False], [False, False]]),
+    (2, T.Tuple[bool, ...], [(), (True,), (False,)]),
+    (2, T.Tuple[int, bool], [(0, True), (1, True), (0, False), (-1, True), (1, False), (-1, False)]),
+    (2, Maybe[int], [nothing, Just(0), Just(1), Just(-1)]),
+    (2, Either[bool, int], [Left(True), Right(0), Left(False), Right(1), Right(-1)]),
+    (2, T.Optional[bool], [True, None, False]),
+    (3, T.FrozenSet[bool], [frozenset(), frozenset([True]), frozenset([False]), frozenset([True, False])]),
+    (3, Table, [{}, {True: 0}, {False: 0}, {True: 1}, {False: 1}, {True: -1}, {False: -1}]),
+    (3, float, [0.0, 1.0, -1.0, 2.0, 0.5, -2.0, 4.0, 0.25, -0.5, -4.0, -0.25]),
+    (2, Fraction, [0, 1, -1]),
+    (2, Positive[int], [Positive(1), Positive(2)]),
+    (1, NonNegative[int], [NonNegative(0), NonNegative(1)]),
+    (2, NonEmpty[bool], [NonEmpty([True]), NonEmpty([False])]),
+    (2, ListNonEmpty[bool], [ListNonEmpty(True, ()), ListNonEmpty(False, ())]),
+    (3, Void, []),
+    (1, Even, [Even(0), Even(2), Even(-2)]),
+])
+def test_values(depth: int, tp: T.Any, expected: T.List[T.Any]) -> None:
+    found = listSeries(depth, tp)
+    assert found == expected
+    assert list(map(type, found)) == list(map(type, expected)) or tp in (Natural, Word8, Int8, Fraction, Table)
+
+
+def test_recursive() -> None:
+    shapes = listSeries(3, Shape)
+    assert shapes[:3] == [Dot(), Box(0), Pair(Dot(), Dot())]
+    assert len(shapes) == len(set(shapes))
+    # Dot, Box of -2 to 2, and pairs of the shapes up to depth 2
+    smaller = listSeries(2, Shape)
+    assert set(shapes) == {Dot(), *map(Box, range(-2, 3)), *(Pair(a, b) for a in smaller for b in smaller)}
+
+
+@pytest.mark.parametrize("depth, tp, size, xs", [
+    (2, bool, 4, [True, False]),
+    (3, Maybe[bool], 8, [Just(True), Just(False), nothing]),
+    # (at depth 1, only whether the second element is there matters)
+    (1, Bools, 2**5, listSeries(3, Bools)),
+    # (at depth 2, all numbers from 3 on are the same)
+    (2, int, 2**7, range(-4, 5)),
+    (3, T.Tuple[bool, bool], 16, [(a, b) for a in (True, False) for b in (True, False)]),
+    (1, Shape, None, [Dot(), Box(0), Box(1), Pair(Dot(), Box(1))]),
+    (2, str, None, ["", "a", "b", "ab"]),
+    (2, float, None, [0.0, 1.0, 0.5]),
+    (2, T.Optional[int], None, [None, 0, 1]),
+    (2, T.FrozenSet[bool], None, [frozenset(), frozenset([True])]),
+])
+def test_functions(depth: int, tp: T.Any, size: int?, xs: T.Any$[]) -> None:
+    functions = valuesOf(depth, limit(150, series(T.Callable[[tp], bool])))
+    tables = {tuple(func(x) for x in xs) for func in functions}
+    # (each function is there only once)
+    assert size is None or len(functions) == len(tables) == size
+    assert len(tables) > 1 and all(result `isinstance` bool for table in tables for result in table)
+
+
+def test_functions_of_functions() -> None:
+    assert (
+        len({(f(True, True), f(True, False), f(False, True), f(False, False)) for f in listSeries(2, BoolOperator)})
+        == 16
+    )
+    assert len({tuple(h(f) for f in ((not), ident)) for h in listSeries(2, Higher)}) == 4
+    assert [f() for f in listSeries(1, Constant)] == [True, False]
+
+
+def test_show_function() -> None:
+    assert listSeries(1, BoolFunction) |> map$(show) |> list == [
+        "{True->True;False->True}",
+        "{True->False;False->True}",
+        "{True->True;False->False}",
+        "{True->False;False->False}",
+    ]
+    assert show(listSeries(1, Curried)[0]) == (
+        "True->\n  {0->0;1->0;-1->0;2->0;-2->0;3->0;-3->0}\nFalse->\n  {0->0;1->0;-1->0;2->0;-2->0;3->0;-3->0}\n"
+    )
+
+
+def test_series() -> None:
+    small = generate(d => range(d))
+    assert valuesOf(3, small) == [0, 1, 2]
+    assert valuesOf(3, getDepth) == [3]
+    assert valuesOf(3, localDepth((.+1), small)) == [0, 1, 2, 3]
+    assert valuesOf(3, decDepth(small)) == [0, 1]
+    assert valuesOf(0, decDepth(small)) == []
+    assert valuesOf(3, limit(2, small)) == [0, 1]
+    assert valuesOf(4, suchThat(small, n => n % 2 == 1)) == [1, 3]
+    assert valuesOf(2, small | generate(_ => "ab")) == [0, "a", 1, "b"]
+    assert valuesOf(2, small >< small) == [(0, 0), (1, 0), (0, 1), (1, 1)]
+    assert valuesOf(2, (small |> fmap$(x => y => (x, y))) <~> small) == [(0, 0), (1, 0), (0, 1), (1, 1)]
+    assert valuesOf(2, small >>- (x => generate(_ => [x, x + 10]))) == [0, 1, 10, 11]
+    assert valuesOf(2, cons0("x") | cons(Box, int)) == ["x", Box(0), Box(1), Box(-1)]
+    assert [f(5) for f in valuesOf(1, constM(small))] == [0]
+    assert [f(True) for f in valuesOf(1, alts1(series(bool), bool))] == [True, False, True, False]
+    assert [f(False) for f in valuesOf(1, coseries(bool, series(bool)))] == [True, True, False, False]
+
+
+def test_logic() -> None:
+    # (Logic's functions also work on a Series)
+    small = generate(d => range(d))
+    assert valuesOf(2, interleave(small, small)) == [0, 0, 1, 1]
+    assert valuesOf(2, once(small)) == [0]
+    assert valuesOf(2, lnot(small)) == []
+    assert valuesOf(0, lnot(small)) == [()]
+    assert [ifte(small, _ => small, series(None)) |> valuesOf$(d) for d in (0, 2)] == [[None], [0, 1, 0, 1]]
+    assert [split.x[0] for split in valuesOf(2, msplit(small))] == [0]
+
+
+def test_actions() -> None:
+    ran: T.List[int] = []
+    s = series(int) |> bind$(?, n => Series.__liftIO__(IO(() => ran.append(n) ?? n)))
+    assert unIO(listM(1, s)) == [0, 1, -1] == ran
+
+
+def reversing(xs: T.List[bool]) -> bool = xs[::-1][::-1] == xs
+
+
+def _successor(n: int) -> Property = exists(def (m: int) => m == n + 1)
+
+
+def _division(n: int) -> Property = (n != 0) ==> (() => 7 // n * n + 7 % n == 7)
+
+
+def _division_unguarded(n: int) -> bool = 7 // n * n + 7 % n == 7
+
+
+@pytest.mark.parametrize("prop, expected", [
+    (reversing, "Completed 7 tests without failure.\n"),
+    ((def (n: int) => n < 3), "Failed test no. 6.\nthere exists 3 such that\n  condition is false\n"),
+    ((def (a: int, b: int) => a + b < 5), "Failed test no. 27.\nthere exist 2 3 such that\n  condition is false\n"),
+    (exists(def (n: int) => n == 3), "Completed 6 tests without failure.\n"),
+    (exists(def (n: int) => n == 4), "Failed test no. 7.\nargument does not exist\n"),
+    (existsUnique(def (n: int) => n == 2), "Completed 7 tests without failure.\n"),
+    (existsUnique(def (n: int) => n == 9), "Failed test no. 7.\nargument does not exist\n"),
+    (existsUnique(def (n: int) => n * n == 4), (
+        "Failed test no. 5.\nthere are at least two arguments satisfying the property:\n" +
+        "  for 2\n    condition is true\n  for -2\n    condition is true\n"
+    )),
+    (_successor, "Failed test no. 23.\nthere exists 3 such that\n  argument does not exist\n"),
+    (_division, "Completed 7 tests without failure.\nBut 1 did not meet ==> condition.\n"),
+    (_division_unguarded, (
+        # (Python 3.14 changed the message)
+        f"Failed test no. 1.\nthere exists 0 such that\n  ZeroDivisionError: {raised(() => 7 // 0)}\n"
+    )),
+    ((def (f: bool -> bool, b: bool) => f(f(b)) == f(b)), (
+        "Failed test no. 3.\nthere exist {True->False;False->True} True such that\n  condition is false\n"
+    )),
+    ((def (f: bool -> bool, b: bool) => f(f(f(b))) == f(b)), "Completed 8 tests without failure.\n"),
+    ((def (n: int) => IO(() => n < 2)), "Failed test no. 4.\nthere exists 2 such that\n  condition is false\n"),
+    (Left("no"), "Failed test no. 1.\nno\n"),
+    (Right("yes"), "Completed 1 tests without failure.\n"),
+    (Left("no") ==> False, "Completed 1 tests without failure.\nBut 1 did not meet ==> condition.\n"),
+    (Right("yes") ==> False, "Failed test no. 1.\ncondition is false\n"),
+    (changeDepth((.-1), def (n: int) => n < 3), "Completed 5 tests without failure.\n"),
+    (changeDepth1((.-3), def (n: int, b: bool) => n == 0), "Completed 2 tests without failure.\n"),
+    (over(series(int) |> fmap$((.*2)), def (n) => n % 2 == 0), "Completed 7 tests without failure.\n"),
+    (exists(forAll(def (n: int) => n < 9)), "Completed 7 tests without failure.\n"),
+])
+def test_smallCheck(prop: T.Any, expected: str, capsys: pytest.CaptureFixture[str]) -> None:
+    unIO(smallCheck(3, prop))
+    assert capsys.readouterr().out == expected
+
+
+def test_failures() -> None:
+    failure = unIO(smallCheckM(3, def (n: int) => n < 3))
+    assert failure == Just(CounterExample(["3"], PropertyFalse(nothing)))
+    assert unIO(smallCheckM(3, reversing)) == nothing
+    assert ppFailure(NotExist()) == "argument does not exist"
+    assertProperty(3, reversing)
+    with pytest.raises(AssertionError, match="there exists 3 such that"):
+        assertProperty(3, def (n: int) => n < 3)
+    with pytest.raises(TypeError, match="not a testable property"):
+        assertProperty(3, 5)
+    with pytest.raises(TypeError, match="no Serial instance"):
+        listSeries(1, bytes)
+
+
+def test_hspec(capsys: pytest.CaptureFixture[str]) -> None:
+    spec = describe("lists", it("reverse", forAll(reversing)) `seqM` it("are short", forAll(is_short)))
+    assert raised(() => unIO(withArgs([], hspec(spec)))) `isinstance` SystemExit
+    out = capsys.readouterr().out
+    assert "2 examples, 1 failure" in out and "there exists [0,0,0] such that" in out
+
+
+def is_short(xs: T.List[int]) -> bool = len(xs) < 3
+
+
+def test_tasty(capsys: pytest.CaptureFixture[str]) -> None:
+    code, out = run_main(capsys, SC.testProperty("reverse", reversing), "--smallcheck-depth", "3")
+    assert (code, "7 tests completed" in out) == (0, True)
+    code2, out2 = run_main(capsys, SC.testProperty("short", is_short))
+    assert (code2, "there exists [0,0,0] such that" in out2) == (1, True)
+    code3, out3 = run_main(capsys, SC.testProperty("short", is_short), "--smallcheck-max-count", "2")
+    assert (code3, "2 tests completed" in out3) == (0, True)
+    code4, out4 = run_main(capsys, SC.testProperty("divides", _division), "--smallcheck-depth", "2")
+    assert (code4, "5 tests completed (but 1 did not meet the condition)" in out4) == (0, True)

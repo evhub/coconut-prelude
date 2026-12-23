@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc44e0811
+# __coconut_hash__ = 0xd56cd349
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/tests/test_serialize_csv.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -204,17 +204,17 @@ class Celsius():  #31 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #40 (line in Coconut source)
 
 if TYPE_CHECKING:  #43 (line in Coconut source)
-    Floats: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[Maybe[float]]'  #43 (line in Coconut source)
+    Floats = _coconut.TypeAliasType("Floats", '_coconut.typing.Sequence[Maybe[float]]')  #43 (line in Coconut source)
 else:  #43 (line in Coconut source)
     Floats = _coconut_type_alias('Floats', '_coconut.typing.Sequence[Maybe[float]]', _coconut.globals())  #43 (line in Coconut source)
 
 if TYPE_CHECKING:  #44 (line in Coconut source)
-    Several: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, str, bool, Fraction])'  #44 (line in Coconut source)
+    Several = _coconut.TypeAliasType("Several", '(_coconut.typing.Tuple[int, str, bool, Fraction])')  #44 (line in Coconut source)
 else:  #44 (line in Coconut source)
     Several = _coconut_type_alias('Several', '(_coconut.typing.Tuple[int, str, bool, Fraction])', _coconut.globals())  #44 (line in Coconut source)
 
 if TYPE_CHECKING:  #45 (line in Coconut source)
-    Pairs: _coconut.typing.TypeAlias = 'T.Mapping[str, float]'  #45 (line in Coconut source)
+    Pairs = _coconut.TypeAliasType("Pairs", 'T.Mapping[str, float]')  #45 (line in Coconut source)
 else:  #45 (line in Coconut source)
     Pairs = _coconut_type_alias('Pairs', 'T.Mapping[str, float]', _coconut.globals())  #45 (line in Coconut source)
 
@@ -353,7 +353,7 @@ class Person(_coconut.typing.NamedTuple("Person", [("name", 'str'), ("age", 'int
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('name', 'age'))  #136 (line in Coconut source)
 
 if TYPE_CHECKING:  #138 (line in Coconut source)
-    Row: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[str, int])'  #138 (line in Coconut source)
+    Row = _coconut.TypeAliasType("Row", '(_coconut.typing.Tuple[str, int])')  #138 (line in Coconut source)
 else:  #138 (line in Coconut source)
     Row = _coconut_type_alias('Row', '(_coconut.typing.Tuple[str, int])', _coconut.globals())  #138 (line in Coconut source)
 

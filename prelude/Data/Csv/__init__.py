@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf391ab9d
+# __coconut_hash__ = 0xe9cd6f49
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Data/Csv/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -51,7 +51,7 @@ namedField.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -151,27 +151,27 @@ from prelude.util import field_types  #51 (line in Coconut source)
 
 # Fields are strs, a Record is a list of them, and a NamedRecord is a dict.
 if TYPE_CHECKING:  #55 (line in Coconut source)
-    Field: _coconut.typing.TypeAlias = 'str'  #55 (line in Coconut source)
+    Field = _coconut.TypeAliasType("Field", 'str')  #55 (line in Coconut source)
 else:  #55 (line in Coconut source)
     Field = _coconut_type_alias('Field', 'str', _coconut.globals())  #55 (line in Coconut source)
 
 if TYPE_CHECKING:  #56 (line in Coconut source)
-    Name: _coconut.typing.TypeAlias = 'str'  #56 (line in Coconut source)
+    Name = _coconut.TypeAliasType("Name", 'str')  #56 (line in Coconut source)
 else:  #56 (line in Coconut source)
     Name = _coconut_type_alias('Name', 'str', _coconut.globals())  #56 (line in Coconut source)
 
 if TYPE_CHECKING:  #57 (line in Coconut source)
-    Header: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[Name]'  #57 (line in Coconut source)
+    Header = _coconut.TypeAliasType("Header", '_coconut.typing.Sequence[Name]')  #57 (line in Coconut source)
 else:  #57 (line in Coconut source)
     Header = _coconut_type_alias('Header', '_coconut.typing.Sequence[Name]', _coconut.globals())  #57 (line in Coconut source)
 
 if TYPE_CHECKING:  #58 (line in Coconut source)
-    Record: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[Field]'  #58 (line in Coconut source)
+    Record = _coconut.TypeAliasType("Record", '_coconut.typing.Sequence[Field]')  #58 (line in Coconut source)
 else:  #58 (line in Coconut source)
     Record = _coconut_type_alias('Record', '_coconut.typing.Sequence[Field]', _coconut.globals())  #58 (line in Coconut source)
 
 if TYPE_CHECKING:  #59 (line in Coconut source)
-    NamedRecord: _coconut.typing.TypeAlias = 'T.Mapping[Name, Field]'  #59 (line in Coconut source)
+    NamedRecord = _coconut.TypeAliasType("NamedRecord", 'T.Mapping[Name, Field]')  #59 (line in Coconut source)
 else:  #59 (line in Coconut source)
     NamedRecord = _coconut_type_alias('NamedRecord', 'T.Mapping[Name, Field]', _coconut.globals())  #59 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3a3563e4
+# __coconut_hash__ = 0x5cd32ca4
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Options/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ takes it: lookupOption(Retries, options).getRetries.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -164,7 +164,7 @@ class IsOption():  #29 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #57 (line in Coconut source)
 
 if TYPE_CHECKING:  #60 (line in Coconut source)
-    OptionType: _coconut.typing.TypeAlias = 'type[IsOption]'  #60 (line in Coconut source)
+    OptionType = _coconut.TypeAliasType("OptionType", 'type[IsOption]')  #60 (line in Coconut source)
 else:  #60 (line in Coconut source)
     OptionType = _coconut_type_alias('OptionType', 'type[IsOption]', _coconut.globals())  #60 (line in Coconut source)
 
@@ -373,7 +373,7 @@ class Option(_coconut.typing.NamedTuple("Option", [("optionType", 'T.Any')])):  
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('optionType',))  #113 (line in Coconut source)
 
 if TYPE_CHECKING:  #120 (line in Coconut source)
-    OptionDescription: _coconut.typing.TypeAlias = 'Option'  #120 (line in Coconut source)
+    OptionDescription = _coconut.TypeAliasType("OptionDescription", 'Option')  #120 (line in Coconut source)
 else:  #120 (line in Coconut source)
     OptionDescription = _coconut_type_alias('OptionDescription', 'Option', _coconut.globals())  #120 (line in Coconut source)
 

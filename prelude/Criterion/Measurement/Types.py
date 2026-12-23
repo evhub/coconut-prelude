@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed2ffbc
+# __coconut_hash__ = 0xf5c1b7a8
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Criterion/Measurement/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ criterion-measurement package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -782,7 +782,7 @@ class Measured(_coconut.typing.NamedTuple("Measured", [("measTime", 'float'), ("
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('measTime', 'measCpuTime', 'measCycles', 'measIters', 'measAllocated', 'measPeakMbAllocated', 'measNumGcs', 'measBytesCopied', 'measMutatorWallSeconds', 'measMutatorCpuSeconds', 'measGcWallSeconds', 'measGcCpuSeconds'))  #265 (line in Coconut source)
 
 if TYPE_CHECKING:  #268 (line in Coconut source)
-    _Fields: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[float, float, Maybe[int], int, Maybe[int], Maybe[int], Maybe[int], Maybe[int], Maybe[float], Maybe[float], Maybe[float], Maybe[float]])'  #268 (line in Coconut source)
+    _Fields = _coconut.TypeAliasType("_Fields", '(_coconut.typing.Tuple[float, float, Maybe[int], int, Maybe[int], Maybe[int], Maybe[int], Maybe[int], Maybe[float], Maybe[float], Maybe[float], Maybe[float]])')  #268 (line in Coconut source)
 else:  #268 (line in Coconut source)
     _Fields = _coconut_type_alias('_Fields', '(_coconut.typing.Tuple[float, float, Maybe[int], int, Maybe[int], Maybe[int], Maybe[int], Maybe[int], Maybe[float], Maybe[float], Maybe[float], Maybe[float]])', _coconut.globals())  #268 (line in Coconut source)
 

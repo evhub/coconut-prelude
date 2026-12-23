@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa4a24ee7
+# __coconut_hash__ = 0x86336bd
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/Turtle/Prelude.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -38,7 +38,7 @@ after limit or which, it stops there, which stops the commands in it too.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -215,7 +215,7 @@ import prelude.System.Process as _P  #72 (line in Coconut source)
 #: a Pattern, or a str that stands for itself
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #80 (line in Coconut source)
 if TYPE_CHECKING:  #80 (line in Coconut source)
-    AsPattern: _coconut.typing.TypeAlias = '_coconut.typing.Union[Pattern[_coconut_typevar_A_0], str]'  #80 (line in Coconut source)
+    AsPattern = _coconut.TypeAliasType("AsPattern", '_coconut.typing.Union[Pattern[_coconut_typevar_A_0], str]', type_params=(_coconut_typevar_A_0,))  #80 (line in Coconut source)
 else:  #80 (line in Coconut source)
     AsPattern = _coconut_type_alias('AsPattern', '_coconut.typing.Union[Pattern[_coconut_typevar_A_0], str]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #80 (line in Coconut source)
 
@@ -1081,7 +1081,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(sleep)  #548 (line in Coconut s
 
 
 if TYPE_CHECKING:  #554 (line in Coconut source)
-    FileStatus: _coconut.typing.TypeAlias = '_os.stat_result'  #554 (line in Coconut source)
+    FileStatus = _coconut.TypeAliasType("FileStatus", '_os.stat_result')  #554 (line in Coconut source)
 else:  #554 (line in Coconut source)
     FileStatus = _coconut_type_alias('FileStatus', '_os.stat_result', _coconut.globals())  #554 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2bfb9c2e
+# __coconut_hash__ = 0xa1e5d61b
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/System/Log/FastLogger/Date.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ Haskell's versions of these types are ByteStrings.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -95,14 +95,14 @@ from prelude.Control.AutoUpdate import mkAutoUpdate  #14 (line in Coconut source
 
 #: type FormattedTime = ByteString
 if TYPE_CHECKING:  #18 (line in Coconut source)
-    FormattedTime: _coconut.typing.TypeAlias = 'str'  #18 (line in Coconut source)
+    FormattedTime = _coconut.TypeAliasType("FormattedTime", 'str')  #18 (line in Coconut source)
 else:  #18 (line in Coconut source)
     FormattedTime = _coconut_type_alias('FormattedTime', 'str', _coconut.globals())  #18 (line in Coconut source)
 
 #: type TimeFormat = ByteString
 #: -- as for Python's strftime
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    TimeFormat: _coconut.typing.TypeAlias = 'str'  #21 (line in Coconut source)
+    TimeFormat = _coconut.TypeAliasType("TimeFormat", 'str')  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     TimeFormat = _coconut_type_alias('TimeFormat', 'str', _coconut.globals())  #21 (line in Coconut source)
 

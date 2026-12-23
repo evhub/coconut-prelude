@@ -1,0 +1,85 @@
+"""
+Test.SmallCheck.Drivers: ways to check a property.
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.io import IO, putStrLn
+from prelude.base.types import Just, Maybe, Nothing, Unit
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Test.SmallCheck.Internal import (
+    Argument, AtLeastTwo, BadTest, CounterExample, Exist, ExistUnique, GoodTest, NotExist, PropertyFailure,
+    PropertyFalse, PropertySuccess, PropertyTrue, Reason, TestQuality, Vacuously, assertProperty, ppFailure, runProperty,
+    test,
+)  # NOQA (re-exported)
+from prelude.Test.SmallCheck.Series import Depth
+
+
+@do
+async def smallCheck(depth: Depth, prop: T.Any) -> IO[Unit]:
+    """
+    smallCheck :: Testable IO a => Depth -> a -> IO ()
+    -- check a property up to a depth, and print what was found:
+    --  smallCheck(3, def (n: int) => n < 3) prints
+    --     Failed test no. 6.
+    --     there exists 3 such that
+    --       condition is false
+    """
+    counts = await newIORef((0, 0))
+    failure = await smallCheckWithHook(depth, quality => modifyIORef(counts, _count$(quality)), prop)
+    good, bad = await readIORef(counts)
+    return putStrLn(_report(good + bad, bad, failure))
+
+
+def _count(quality: TestQuality, counts: (int; int)) -> (int; int) =
+    (counts[0] + 1, counts[1]) if quality `isinstance` GoodTest else (counts[0], counts[1] + 1)
+
+
+case def _report:
+    type(tests: int, bad: int, failure: Maybe[PropertyFailure]) -> str
+    case(tests, _, Just(failure)) = f"Failed test no. {tests}.\n{ppFailure(failure)}"
+    case(tests, 0, Nothing()) = f"Completed {tests} tests without failure."
+    case(tests, bad, Nothing()) =
+        f"Completed {tests} tests without failure.\nBut {bad} did not meet ==> condition."
+
+
+def smallCheckM(depth: Depth, prop: T.Any) -> T.Any =
+    """
+    smallCheckM :: Testable m a => Depth -> a -> m (Maybe PropertyFailure)
+    -- the first counterexample
+    """
+    runProperty(depth, None, test(prop))
+
+
+def smallCheckWithHook(depth: Depth, hook: TestQuality -> T.Any, prop: T.Any) -> T.Any =
+    """
+    smallCheckWithHook :: Testable m a => Depth -> (TestQuality -> m ()) -> a -> m (Maybe PropertyFailure)
+    -- smallCheckM, which also tells the hook about each test
+    """
+    runProperty(depth, hook, test(prop))
+
+
+__all__ = [
+    "smallCheck",
+    "smallCheckM",
+    "smallCheckWithHook",
+    "assertProperty",
+    "test",
+    "ppFailure",
+    "PropertyFailure",
+    "NotExist",
+    "AtLeastTwo",
+    "CounterExample",
+    "PropertyFalse",
+    "PropertySuccess",
+    "Exist",
+    "ExistUnique",
+    "PropertyTrue",
+    "Vacuously",
+    "Argument",
+    "Reason",
+    "TestQuality",
+    "GoodTest",
+    "BadTest",
+]

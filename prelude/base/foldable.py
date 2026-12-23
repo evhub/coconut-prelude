@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdede9673
+# __coconut_hash__ = 0xc69f2f71
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/base/foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ The Foldable and Traversable type classes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -129,7 +129,7 @@ _coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #38 (l
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #43 (line in Coconut source)
 if TYPE_CHECKING:  #43 (line in Coconut source)
-    Foldable: _coconut.typing.TypeAlias = '_coconut.typing.Iterable[_coconut_typevar_A_0]'  #43 (line in Coconut source)
+    Foldable = _coconut.TypeAliasType("Foldable", '_coconut.typing.Iterable[_coconut_typevar_A_0]', type_params=(_coconut_typevar_A_0,))  #43 (line in Coconut source)
 else:  #43 (line in Coconut source)
     Foldable = _coconut_type_alias('Foldable', '_coconut.typing.Iterable[_coconut_typevar_A_0]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #43 (line in Coconut source)
 
@@ -886,7 +886,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(foldlM)  #372 (line in Coconut 
 
 _coconut_typevar_A_21 = _coconut.typing.TypeVar("_coconut_typevar_A_21", infer_variance=True)  #382 (line in Coconut source)
 if TYPE_CHECKING:  #382 (line in Coconut source)
-    Traversable: _coconut.typing.TypeAlias = '_coconut.typing.Iterable[_coconut_typevar_A_21]'  #382 (line in Coconut source)
+    Traversable = _coconut.TypeAliasType("Traversable", '_coconut.typing.Iterable[_coconut_typevar_A_21]', type_params=(_coconut_typevar_A_21,))  #382 (line in Coconut source)
 else:  #382 (line in Coconut source)
     Traversable = _coconut_type_alias('Traversable', '_coconut.typing.Iterable[_coconut_typevar_A_21]', _coconut.globals(), None, None, (_coconut_typevar_A_21,))  #382 (line in Coconut source)
 

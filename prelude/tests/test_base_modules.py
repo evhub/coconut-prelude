@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xea44272d
+# __coconut_hash__ = 0x6e9409d6
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/tests/test_base_modules.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -569,22 +569,22 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_category_and_fail)  #379 (
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #390 (line in Coconut source)
 if TYPE_CHECKING:  #390 (line in Coconut source)
-    _Pair: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_A_0])'  #390 (line in Coconut source)
+    _Pair = _coconut.TypeAliasType("_Pair", '(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_A_0])', type_params=(_coconut_typevar_A_0,))  #390 (line in Coconut source)
 else:  #390 (line in Coconut source)
     _Pair = _coconut_type_alias('_Pair', '(_coconut.typing.Tuple[_coconut_typevar_A_0, _coconut_typevar_A_0])', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #390 (line in Coconut source)
 
 if TYPE_CHECKING:  #391 (line in Coconut source)
-    _Mixed: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, Sum[int]])'  #391 (line in Coconut source)
+    _Mixed = _coconut.TypeAliasType("_Mixed", '(_coconut.typing.Tuple[int, Sum[int]])')  #391 (line in Coconut source)
 else:  #391 (line in Coconut source)
     _Mixed = _coconut_type_alias('_Mixed', '(_coconut.typing.Tuple[int, Sum[int]])', _coconut.globals())  #391 (line in Coconut source)
 
 if TYPE_CHECKING:  #392 (line in Coconut source)
-    _ToSum: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[int], Sum[int]]'  #392 (line in Coconut source)
+    _ToSum = _coconut.TypeAliasType("_ToSum", '_coconut.typing.Callable[[int], Sum[int]]')  #392 (line in Coconut source)
 else:  #392 (line in Coconut source)
     _ToSum = _coconut_type_alias('_ToSum', '_coconut.typing.Callable[[int], Sum[int]]', _coconut.globals())  #392 (line in Coconut source)
 
 if TYPE_CHECKING:  #393 (line in Coconut source)
-    _MaybeInt: _coconut.typing.TypeAlias = 'Maybe[int]'  #393 (line in Coconut source)
+    _MaybeInt = _coconut.TypeAliasType("_MaybeInt", 'Maybe[int]')  #393 (line in Coconut source)
 else:  #393 (line in Coconut source)
     _MaybeInt = _coconut_type_alias('_MaybeInt', 'Maybe[int]', _coconut.globals())  #393 (line in Coconut source)
 

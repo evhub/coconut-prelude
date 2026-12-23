@@ -1,0 +1,64 @@
+"""
+System.FSNotify.Devel (from the fsnotify package): watching files with an
+extension, as for a program that's restarted when its source changes.
+
+    treeExtExists(manager, "src", ".hs", path => putStrLn("rebuilding for " + path))
+"""
+
+import typing as T
+
+from prelude.base.io import IO
+from prelude.System.FilePath import takeExtension
+from prelude.System.FSNotify import (
+    ActionPredicate, Added, Event, Modified, ModifiedAttributes, StopListening, WatchManager, watchTree,
+)
+
+
+def allEvents(wanted: str -> bool) -> ActionPredicate =
+    """
+    allEvents :: (FilePath -> Bool) -> (Event -> Bool)
+    -- the events about paths that pass the test
+    """
+    .eventPath ..> wanted
+
+
+def existsEvents(wanted: str -> bool) -> ActionPredicate =
+    """
+    existsEvents :: (FilePath -> Bool) -> (Event -> Bool)
+    -- like allEvents, but only those after which the file exists
+    """
+    event => event `isinstance` (Added, Modified, ModifiedAttributes) and wanted(event.eventPath)
+
+
+def doAllEvents(action: str -> T.Any) -> Event -> T.Any =
+    """
+    doAllEvents :: Monad m => (FilePath -> m ()) -> Event -> m ()
+    -- an action on the event's path
+    """
+    .eventPath ..> action
+
+
+def treeExtAny(manager: WatchManager, path: str, extension: str, action: str -> IO[T.Any]) -> IO[StopListening] =
+    """
+    treeExtAny :: WatchManager -> FilePath -> Text -> (FilePath -> IO ()) -> IO StopListening
+    -- runs the action on the path of any file in the tree with an extension
+    --  (like ".hs") that something happens to
+    """
+    watchTree(manager, path, allEvents(takeExtension ..> (.==extension)), doAllEvents(action))
+
+
+def treeExtExists(manager: WatchManager, path: str, extension: str, action: str -> IO[T.Any]) -> IO[StopListening] =
+    """
+    treeExtExists :: WatchManager -> FilePath -> Text -> (FilePath -> IO ()) -> IO StopListening
+    -- like treeExtAny, but not for a file that's removed
+    """
+    watchTree(manager, path, existsEvents(takeExtension ..> (.==extension)), doAllEvents(action))
+
+
+__all__ = [
+    "allEvents",
+    "existsEvents",
+    "doAllEvents",
+    "treeExtAny",
+    "treeExtExists",
+]

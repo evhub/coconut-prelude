@@ -1,0 +1,212 @@
+"""
+System.FSNotify.Linux (from the fsnotify package): being told of changes by
+Linux's inotify.
+
+Each watch has an inotify instance of its own, whose thread keeps an immutable
+map from watch descriptors to the directories they're for. In a tree, when a
+directory appears, so does a watch for it, and then everything that's already
+in it is reported as added; it remembers the names that it found that way,
+since inotify might report them too.
+"""
+
+import ctypes
+import os
+import struct
+import sys
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent import threadWaitRead
+from prelude.Control.Concurrent.Async import async_, cancel
+from prelude.Control.Exception import onException
+from prelude.Control.Monad import foldM
+from prelude.Data.Time.Clock import UTCTime, getCurrentTime
+from prelude.System.FSNotify.Types import (
+    Action, Added, CloseWrite, Event, EventIsDirectory, IsDirectory, IsFile, Modified, ModifiedAttributes, Removed,
+    StopListening, Unknown, WatchedDirectoryRemoved,
+)
+
+_libc: T.Any = ctypes.CDLL(None, use_errno=True) if sys.platform.startswith("linux") else None
+
+#: whether this can be used here
+available: bool = hasattr(_libc, "inotify_init1")
+
+# from sys/inotify.h
+_MODIFY, _ATTRIB, _CLOSE_WRITE = 0x2, 0x4, 0x8
+_MOVED_FROM, _MOVED_TO, _CREATE, _DELETE, _DELETE_SELF = 0x40, 0x80, 0x100, 0x200, 0x400
+_OVERFLOW, _IGNORED, _ONLYDIR, _ISDIR = 0x4000, 0x8000, 0x1000000, 0x40000000
+
+_wanted = (
+    _MODIFY | _ATTRIB | _CLOSE_WRITE | _MOVED_FROM | _MOVED_TO | _CREATE | _DELETE | _DELETE_SELF | _ONLYDIR
+)
+_appears, _disappears = _CREATE | _MOVED_TO, _DELETE | _MOVED_FROM
+
+_header = struct.Struct("iIII")
+
+
+def _checked(result: int, path: str? = None) -> int:
+    """A C function's result, unless it's -1."""
+    if result == -1:
+        code = ctypes.get_errno()
+        raise OSError(code, os.strerror(code), path)
+    return result
+
+
+def _watch(fd: int, path: str) -> int = _checked(_libc.inotify_add_watch(fd, os.fsencode(path), _wanted), path)
+
+
+data _Raw(wd: int, mask: int, name: str):
+    """An event as inotify reports it, whose name is empty if it's about the watched directory itself."""
+
+
+def _raws(buffer: bytes) -> T.List[_Raw]:
+    """The events in what was read."""
+
+    def event(at: int) -> (_Raw; int)?:
+        if at >= len(buffer):
+            return None
+        wd, mask, _, size = _header.unpack_from(buffer, at)
+        start = at + _header.size
+        name = buffer[start : start + size].rstrip(b"\0")
+        return (_Raw(wd, mask, os.fsdecode(name)), start + size)
+
+    return list(unfold(event, 0))
+
+
+data _Directory(path: str, root: bool, found: T.FrozenSet[str]):
+    """
+    A directory that's being watched, whether it's the one that was asked for,
+    and the names in it that were reported when it was found, for which there
+    haven't been any events yet.
+    """
+
+
+type _Watches = T.Mapping[int, _Directory]
+
+
+def _kind(is_dir: bool) -> EventIsDirectory = IsDirectory() if is_dir else IsFile()
+
+
+def _events(raw: _Raw, path: str, now: UTCTime) -> T.List[Event] =
+    """What happened to a path."""
+    [
+        make(path, now, _kind(bool(raw.mask & _ISDIR)))
+        for bits, make in [
+            (_ATTRIB, ModifiedAttributes), (_MODIFY, Modified), (_CLOSE_WRITE, CloseWrite), (_appears, Added),
+            (_disappears, Removed),
+        ]
+        if raw.mask & bits
+    ]
+
+
+@do
+async def _handle(fd: int, recursive: bool, callback: Action, watches: _Watches, raw: _Raw) -> IO[_Watches]:
+    """Reports an event, and gives what's watched after it."""
+    now = await getCurrentTime
+    if raw.mask & _OVERFLOW:
+        await callback(Unknown("", now, IsFile(), "QOverflow"))
+    if raw.wd not in watches:
+        return IO.__pure__(watches)
+    directory = watches[raw.wd]
+    others = {wd: d for wd, d in watches.items() if wd != raw.wd}
+    if raw.mask & (_DELETE_SELF | _IGNORED):
+        if directory.root:
+            await callback(WatchedDirectoryRemoved(directory.path, now, IsDirectory()))
+        return IO.__pure__(others)
+    if not raw.name:
+        # (the directory that it's in reports this for any other)
+        if directory.root:
+            await callback(Unknown(directory.path, now, IsDirectory(), _shown(raw.mask)))
+        return IO.__pure__(watches)
+    if raw.name in directory.found:
+        seen = {**others, raw.wd: directory._replace(found=directory.found - {raw.name})}
+        return IO.__pure__(seen) if raw.mask & _appears else _handle(fd, recursive, callback, seen, raw)
+    path = os.path.join(directory.path, raw.name)
+    await mapM_(callback, _events(raw, path, now))
+    if recursive and raw.mask & _ISDIR and raw.mask & _appears:
+        return _discover(fd, callback, now, watches, path)
+    if recursive and raw.mask & _ISDIR and raw.mask & _MOVED_FROM:
+        return IO(() => _forget(fd, watches, path))
+    return IO.__pure__(watches)
+
+
+def _shown(mask: int) -> str = f"inotify event {mask:#x}"
+
+
+def _forget(fd: int, watches: _Watches, path: str) -> _Watches:
+    """Stops watching a directory that was moved, and those inside of it."""
+    gone = {wd for wd, d in watches.items() if (d.path + os.sep).startswith(path + os.sep)}
+    consume(_libc.inotify_rm_watch(fd, wd) for wd in gone)
+    return {wd: d for wd, d in watches.items() if wd not in gone}
+
+
+@do
+async def _discover(fd: int, callback: Action, now: UTCTime, watches: _Watches, path: str) -> IO[_Watches]:
+    """Watches a new directory, and reports what's in it already."""
+    looked: (int; T.List[(str; bool)])? = await IO(() => _look(fd, path))
+    if looked is None:
+        return IO.__pure__(watches)
+    wd, entries = looked
+    await mapM_((def ((name, is_dir)) => callback(Added(os.path.join(path, name), now, _kind(is_dir)))), entries)
+    watching = {**watches, wd: _Directory(path, False, f{*(name for name, _ in entries)})}
+    inner = [os.path.join(path, name) for name, is_dir in entries if is_dir]
+    return foldM(_discover$(fd, callback, now), watching, inner)
+
+
+def _look(fd: int, path: str) -> (int; T.List[(str; bool)])?:
+    """A new watch for a directory, and what's in it, unless it isn't there any more (or is a link)."""
+    try:
+        if os.path.islink(path):
+            return None
+        wd = _watch(fd, path)
+        with os.scandir(path) as entries:
+            return (wd, [(e.name, e.is_dir(follow_symlinks=False)) for e in entries])
+    except OSError:
+        return None
+
+
+def _directories(path: str) -> str$[] =
+    """The directories in one, at any depth."""
+    (os.path.join(inside, name) for inside, names, _ in os.walk(path) for name in names) |> filter$(
+        (not) .. os.path.islink
+    )
+
+
+@do
+async def _follow(fd: int, recursive: bool, callback: Action, watches: _Watches) -> IO[Unit]:
+    """Reports events for as long as there's something to watch."""
+    if not watches:
+        return pure(())
+    await threadWaitRead(fd)
+    raws = await IO(() => _raws(os.read(fd, 2**16)))
+    after = await foldM(_handle$(fd, recursive, callback), watches, raws)
+    return _follow(fd, recursive, callback, after)
+
+
+def _start(fd: int, recursive: bool, path: str) -> _Watches:
+    """The watches that there are at first."""
+    root = {_watch(fd, path): _Directory(path, True, fs{})}
+    if not recursive:
+        return root
+    looked = [(sub, _look(fd, sub)) for sub in _directories(path)]
+    return {**{found[0]: _Directory(sub, False, fs{}) for sub, found in looked if found is not None}, **root}
+
+
+@do
+async def listen(recursive: bool, path: str, callback: Action) -> IO[StopListening]:
+    """Watches a directory with inotify."""
+    fd = await IO(() => _checked(_libc.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)))
+    close = IO(() => os.close(fd) or ())
+    watches = await (IO(() => _start(fd, recursive, os.path.realpath(path))) `onException` close)
+    following = await async_(_follow(fd, recursive, callback, watches))
+    return IO.__pure__(cancel(following).__bind__(_ => close))
+
+
+__all__ = [
+    "available",
+    "listen",
+]

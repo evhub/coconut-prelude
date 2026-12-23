@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x862fea83
+# __coconut_hash__ = 0x423468af
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/Linear/Matrix.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ Lists of lists are matrices as well, so they can be of any size.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -134,55 +134,55 @@ from prelude.Linear.Vector import _coconut_op_U5e_U2f  #30 (line in Coconut sour
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #33 (line in Coconut source)
 if TYPE_CHECKING:  #33 (line in Coconut source)
-    M22: _coconut.typing.TypeAlias = 'V2[V2[_coconut_typevar_A_0]]'  #33 (line in Coconut source)
+    M22 = _coconut.TypeAliasType("M22", 'V2[V2[_coconut_typevar_A_0]]', type_params=(_coconut_typevar_A_0,))  #33 (line in Coconut source)
 else:  #33 (line in Coconut source)
     M22 = _coconut_type_alias('M22', 'V2[V2[_coconut_typevar_A_0]]', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #33 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #34 (line in Coconut source)
 if TYPE_CHECKING:  #34 (line in Coconut source)
-    M23: _coconut.typing.TypeAlias = 'V2[V3[_coconut_typevar_A_1]]'  #34 (line in Coconut source)
+    M23 = _coconut.TypeAliasType("M23", 'V2[V3[_coconut_typevar_A_1]]', type_params=(_coconut_typevar_A_1,))  #34 (line in Coconut source)
 else:  #34 (line in Coconut source)
     M23 = _coconut_type_alias('M23', 'V2[V3[_coconut_typevar_A_1]]', _coconut.globals(), None, None, (_coconut_typevar_A_1,))  #34 (line in Coconut source)
 
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #35 (line in Coconut source)
 if TYPE_CHECKING:  #35 (line in Coconut source)
-    M24: _coconut.typing.TypeAlias = 'V2[V4[_coconut_typevar_A_2]]'  #35 (line in Coconut source)
+    M24 = _coconut.TypeAliasType("M24", 'V2[V4[_coconut_typevar_A_2]]', type_params=(_coconut_typevar_A_2,))  #35 (line in Coconut source)
 else:  #35 (line in Coconut source)
     M24 = _coconut_type_alias('M24', 'V2[V4[_coconut_typevar_A_2]]', _coconut.globals(), None, None, (_coconut_typevar_A_2,))  #35 (line in Coconut source)
 
 _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_variance=True)  #36 (line in Coconut source)
 if TYPE_CHECKING:  #36 (line in Coconut source)
-    M32: _coconut.typing.TypeAlias = 'V3[V2[_coconut_typevar_A_3]]'  #36 (line in Coconut source)
+    M32 = _coconut.TypeAliasType("M32", 'V3[V2[_coconut_typevar_A_3]]', type_params=(_coconut_typevar_A_3,))  #36 (line in Coconut source)
 else:  #36 (line in Coconut source)
     M32 = _coconut_type_alias('M32', 'V3[V2[_coconut_typevar_A_3]]', _coconut.globals(), None, None, (_coconut_typevar_A_3,))  #36 (line in Coconut source)
 
 _coconut_typevar_A_4 = _coconut.typing.TypeVar("_coconut_typevar_A_4", infer_variance=True)  #37 (line in Coconut source)
 if TYPE_CHECKING:  #37 (line in Coconut source)
-    M33: _coconut.typing.TypeAlias = 'V3[V3[_coconut_typevar_A_4]]'  #37 (line in Coconut source)
+    M33 = _coconut.TypeAliasType("M33", 'V3[V3[_coconut_typevar_A_4]]', type_params=(_coconut_typevar_A_4,))  #37 (line in Coconut source)
 else:  #37 (line in Coconut source)
     M33 = _coconut_type_alias('M33', 'V3[V3[_coconut_typevar_A_4]]', _coconut.globals(), None, None, (_coconut_typevar_A_4,))  #37 (line in Coconut source)
 
 _coconut_typevar_A_5 = _coconut.typing.TypeVar("_coconut_typevar_A_5", infer_variance=True)  #38 (line in Coconut source)
 if TYPE_CHECKING:  #38 (line in Coconut source)
-    M34: _coconut.typing.TypeAlias = 'V3[V4[_coconut_typevar_A_5]]'  #38 (line in Coconut source)
+    M34 = _coconut.TypeAliasType("M34", 'V3[V4[_coconut_typevar_A_5]]', type_params=(_coconut_typevar_A_5,))  #38 (line in Coconut source)
 else:  #38 (line in Coconut source)
     M34 = _coconut_type_alias('M34', 'V3[V4[_coconut_typevar_A_5]]', _coconut.globals(), None, None, (_coconut_typevar_A_5,))  #38 (line in Coconut source)
 
 _coconut_typevar_A_6 = _coconut.typing.TypeVar("_coconut_typevar_A_6", infer_variance=True)  #39 (line in Coconut source)
 if TYPE_CHECKING:  #39 (line in Coconut source)
-    M42: _coconut.typing.TypeAlias = 'V4[V2[_coconut_typevar_A_6]]'  #39 (line in Coconut source)
+    M42 = _coconut.TypeAliasType("M42", 'V4[V2[_coconut_typevar_A_6]]', type_params=(_coconut_typevar_A_6,))  #39 (line in Coconut source)
 else:  #39 (line in Coconut source)
     M42 = _coconut_type_alias('M42', 'V4[V2[_coconut_typevar_A_6]]', _coconut.globals(), None, None, (_coconut_typevar_A_6,))  #39 (line in Coconut source)
 
 _coconut_typevar_A_7 = _coconut.typing.TypeVar("_coconut_typevar_A_7", infer_variance=True)  #40 (line in Coconut source)
 if TYPE_CHECKING:  #40 (line in Coconut source)
-    M43: _coconut.typing.TypeAlias = 'V4[V3[_coconut_typevar_A_7]]'  #40 (line in Coconut source)
+    M43 = _coconut.TypeAliasType("M43", 'V4[V3[_coconut_typevar_A_7]]', type_params=(_coconut_typevar_A_7,))  #40 (line in Coconut source)
 else:  #40 (line in Coconut source)
     M43 = _coconut_type_alias('M43', 'V4[V3[_coconut_typevar_A_7]]', _coconut.globals(), None, None, (_coconut_typevar_A_7,))  #40 (line in Coconut source)
 
 _coconut_typevar_A_8 = _coconut.typing.TypeVar("_coconut_typevar_A_8", infer_variance=True)  #41 (line in Coconut source)
 if TYPE_CHECKING:  #41 (line in Coconut source)
-    M44: _coconut.typing.TypeAlias = 'V4[V4[_coconut_typevar_A_8]]'  #41 (line in Coconut source)
+    M44 = _coconut.TypeAliasType("M44", 'V4[V4[_coconut_typevar_A_8]]', type_params=(_coconut_typevar_A_8,))  #41 (line in Coconut source)
 else:  #41 (line in Coconut source)
     M44 = _coconut_type_alias('M44', 'V4[V4[_coconut_typevar_A_8]]', _coconut.globals(), None, None, (_coconut_typevar_A_8,))  #41 (line in Coconut source)
 
@@ -649,7 +649,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(inv44)  #270 (line in Coconut s
 
 
 if TYPE_CHECKING:  #310 (line in Coconut source)
-    _Rows: _coconut.typing.TypeAlias = 'T.List[T.List[T.Any]]'  #310 (line in Coconut source)
+    _Rows = _coconut.TypeAliasType("_Rows", 'T.List[T.List[T.Any]]')  #310 (line in Coconut source)
 else:  #310 (line in Coconut source)
     _Rows = _coconut_type_alias('_Rows', 'T.List[T.List[T.Any]]', _coconut.globals())  #310 (line in Coconut source)
 

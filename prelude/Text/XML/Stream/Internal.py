@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4c5b711
+# __coconut_hash__ = 0x63d3ad78
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Text/XML/Stream/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ document that's all there, which is faster.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -126,7 +126,7 @@ from prelude.Data.XML.Types import _flat  #16 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #40 (line in Coconut source)
-    _Step: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[T.Any, _coconut.typing.Iterable[T.Any]])'  #40 (line in Coconut source)
+    _Step = _coconut.TypeAliasType("_Step", '(_coconut.typing.Tuple[T.Any, _coconut.typing.Iterable[T.Any]])')  #40 (line in Coconut source)
 else:  #40 (line in Coconut source)
     _Step = _coconut_type_alias('_Step', '(_coconut.typing.Tuple[T.Any, _coconut.typing.Iterable[T.Any]])', _coconut.globals())  #40 (line in Coconut source)
 
@@ -145,13 +145,13 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_transduce)  #43 (line in Cocon
 
 
 if TYPE_CHECKING:  #52 (line in Coconut source)
-    DecodeEntities: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[str], Content]'  #52 (line in Coconut source)
+    DecodeEntities = _coconut.TypeAliasType("DecodeEntities", '_coconut.typing.Callable[[str], Content]')  #52 (line in Coconut source)
 else:  #52 (line in Coconut source)
     DecodeEntities = _coconut_type_alias('DecodeEntities', '_coconut.typing.Callable[[str], Content]', _coconut.globals())  #52 (line in Coconut source)
 
 #: type DecodeIllegalCharacters = Int -> Maybe Char
 if TYPE_CHECKING:  #54 (line in Coconut source)
-    DecodeIllegalCharacters: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[int], Maybe[str]]'  #54 (line in Coconut source)
+    DecodeIllegalCharacters = _coconut.TypeAliasType("DecodeIllegalCharacters", '_coconut.typing.Callable[[int], Maybe[str]]')  #54 (line in Coconut source)
 else:  #54 (line in Coconut source)
     DecodeIllegalCharacters = _coconut_type_alias('DecodeIllegalCharacters', '_coconut.typing.Callable[[int], Maybe[str]]', _coconut.globals())  #54 (line in Coconut source)
 
@@ -208,12 +208,12 @@ class ParseSettings(_coconut.typing.NamedTuple("ParseSettings", [("psDecodeEntit
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('psDecodeEntities', 'psRetainNamespaces', 'psDecodeIllegalCharacters', 'psEntityExpansionSizeLimit', 'psIgnoreInternalEntityDeclarations'))  #57 (line in Coconut source)
 
 if TYPE_CHECKING:  #77 (line in Coconut source)
-    _TName: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[str, str])'  #77 (line in Coconut source)
+    _TName = _coconut.TypeAliasType("_TName", '(_coconut.typing.Tuple[str, str])')  #77 (line in Coconut source)
 else:  #77 (line in Coconut source)
     _TName = _coconut_type_alias('_TName', '(_coconut.typing.Tuple[str, str])', _coconut.globals())  #77 (line in Coconut source)
 
 if TYPE_CHECKING:  #78 (line in Coconut source)
-    _TAttribute: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[_TName, T.List[Content]])'  #78 (line in Coconut source)
+    _TAttribute = _coconut.TypeAliasType("_TAttribute", '(_coconut.typing.Tuple[_TName, T.List[Content]])')  #78 (line in Coconut source)
 else:  #78 (line in Coconut source)
     _TAttribute = _coconut_type_alias('_TAttribute', '(_coconut.typing.Tuple[_TName, T.List[Content]])', _coconut.globals())  #78 (line in Coconut source)
 
@@ -1425,7 +1425,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_known_encoding)  #512 (line in
 
 
 if TYPE_CHECKING:  #523 (line in Coconut source)
-    _AttrOrder: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[Name, T.Mapping[Name, str]], _coconut.typing.Iterable[(_coconut.typing.Tuple[Name, str])]]'  #523 (line in Coconut source)
+    _AttrOrder = _coconut.TypeAliasType("_AttrOrder", '_coconut.typing.Callable[[Name, T.Mapping[Name, str]], _coconut.typing.Iterable[(_coconut.typing.Tuple[Name, str])]]')  #523 (line in Coconut source)
 else:  #523 (line in Coconut source)
     _AttrOrder = _coconut_type_alias('_AttrOrder', '_coconut.typing.Callable[[Name, T.Mapping[Name, str]], _coconut.typing.Iterable[(_coconut.typing.Tuple[Name, str])]]', _coconut.globals())  #523 (line in Coconut source)
 
@@ -2739,7 +2739,7 @@ else:  #758 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #770 (line in Coconut source)
-    _Rendering: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[_Layout, _Writing])'  #770 (line in Coconut source)
+    _Rendering = _coconut.TypeAliasType("_Rendering", '(_coconut.typing.Tuple[_Layout, _Writing])')  #770 (line in Coconut source)
 else:  #770 (line in Coconut source)
     _Rendering = _coconut_type_alias('_Rendering', '(_coconut.typing.Tuple[_Layout, _Writing])', _coconut.globals())  #770 (line in Coconut source)
 

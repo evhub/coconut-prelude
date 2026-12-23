@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbde712bb
+# __coconut_hash__ = 0xeb24148b
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Text/Mustache/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ they're filled in with.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -107,7 +107,7 @@ import prelude.Data.Aeson as _Aeson  #15 (line in Coconut source)
 
 #: type Key = Text
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    Key: _coconut.typing.TypeAlias = 'str'  #21 (line in Coconut source)
+    Key = _coconut.TypeAliasType("Key", 'str')  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     Key = _coconut_type_alias('Key', 'str', _coconut.globals())  #21 (line in Coconut source)
 
@@ -317,14 +317,14 @@ else:  #33 (line in Coconut source)
     Node = _coconut_union_Node  #33 (line in Coconut source)
 
 if TYPE_CHECKING:  #50 (line in Coconut source)
-    STree: _coconut.typing.TypeAlias = 'T.List[Node]'  #50 (line in Coconut source)
+    STree = _coconut.TypeAliasType("STree", 'T.List[Node]')  #50 (line in Coconut source)
 else:  #50 (line in Coconut source)
     STree = _coconut_type_alias('STree', 'T.List[Node]', _coconut.globals())  #50 (line in Coconut source)
 
 
 #: type TemplateCache = HashMap String Template
 if TYPE_CHECKING:  #53 (line in Coconut source)
-    TemplateCache: _coconut.typing.TypeAlias = 'T.Mapping[str, Template]'  #53 (line in Coconut source)
+    TemplateCache = _coconut.TypeAliasType("TemplateCache", 'T.Mapping[str, Template]')  #53 (line in Coconut source)
 else:  #53 (line in Coconut source)
     TemplateCache = _coconut_type_alias('TemplateCache', 'T.Mapping[str, Template]', _coconut.globals())  #53 (line in Coconut source)
 
@@ -726,7 +726,7 @@ class Context(_coconut.typing.NamedTuple("Context", [("parents", 'T.List[Value]'
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('parents', 'focus'))  #93 (line in Coconut source)
 
 if TYPE_CHECKING:  #100 (line in Coconut source)
-    _Pieces: _coconut.typing.TypeAlias = '_coconut.typing.Iterable[T.Any]'  #100 (line in Coconut source)
+    _Pieces = _coconut.TypeAliasType("_Pieces", '_coconut.typing.Iterable[T.Any]')  #100 (line in Coconut source)
 else:  #100 (line in Coconut source)
     _Pieces = _coconut_type_alias('_Pieces', '_coconut.typing.Iterable[T.Any]', _coconut.globals())  #100 (line in Coconut source)
 

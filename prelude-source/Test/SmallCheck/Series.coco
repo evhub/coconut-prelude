@@ -1,0 +1,718 @@
+"""
+Test.SmallCheck.Series: every value of a type, up to a depth.
+
+    listSeries(2, T.List[bool]) == [[], [True], [False]]
+    listSeries(2, int) == [0, 1, -1, 2, -2]
+
+The depth of a value is how many constructors are nested in it, a number's
+is its distance from 0, and a letter's its distance from "a". series(tp)
+works for numbers, strs, bools, lists, tuples, functions, and any data type
+or union with annotated fields, from which cons and alts build the series.
+To choose the values of a type yourself, give it a __series__ method (and
+__coseries__, if functions should take it):
+
+    data Even(n: int):
+        @staticmethod
+        def __series__() -> Series[Even] = series(int) |> fmap$(n => Even(2 * n))
+
+A Series is a Monad and a MonadLogic: s | t (Haskell's s \\\\/ t) takes
+turns with the values of two of them, and >>- and <~> are fair to all of
+their values where bind and ap go through the first ones first.
+"""
+
+import typing as T
+import builtins as _builtins
+import collections.abc as _abc
+import math as _math
+from fractions import Fraction as _Fraction
+
+from prelude.base.classes import \fmap, Monadic, asTypeOf, bind
+from prelude.base.instances import defines, instance, method
+from prelude.base.newtype import Newtype
+from prelude.base.show import show
+from prelude.Control.Monad.Logic import (
+    Logic, choose, delay, fairBind, interleave, msplit, observeAll, observeAllT, observeMany,
+    operator >>-,
+)
+from prelude.Data.Int import FixedInt
+from prelude.Data.Void import Void, absurd
+from prelude.Numeric.Natural import Natural
+from prelude.Test.QuickCheck import (
+    NonEmptyList, NonNegative, NonZero, Positive, _matches,
+)
+from prelude.util import _union_variants, field_types, type_parts
+
+
+#: type Depth = Int
+type Depth = int
+
+_mzero: Logic[T.Any] = choose(())
+
+
+def _done[A](x: A) -> Logic[A] = _mzero.__pure__(x)
+
+
+data Series[A](unSeries: int -> Logic[A]) from Monadic[A]:
+    """
+    newtype Series m a
+    -- the values for each depth, as a Logic computation, so that a lifted
+    --  action can run while they're found
+    """
+
+    def __repr__(self) -> str = "<Series>"
+
+    @staticmethod
+    def __pure__(x: T.Any) -> Series = Series(_ => _done(x))
+
+    @staticmethod
+    def __fail__(msg: str) -> Series = _none
+
+    @staticmethod
+    def __empty__() -> Series = _none
+
+    @staticmethod
+    def __mempty__() -> Series = _none
+
+    @staticmethod
+    def __lift__(m: T.Any) -> Series = Series(_ => _mzero.__lift__(m))
+
+    @staticmethod
+    def __liftIO__(io: T.Any) -> Series = Series(_ => _mzero.__liftIO__(io))
+
+    def __fmap__[B](self, func: A -> B) -> Series[B] = Series(d => self.unSeries(d) |> fmap$(func))
+
+    def __bind__[B](self, func: A -> Series[B]) -> Series[B] =
+        Series(d => self.unSeries(d) `bind` (x => runSeries(d, func(x))))
+
+    def __alt__[B](self, other: Series[B]) -> Series[A | B] =
+        Series(d => self.unSeries(d).__alt__(runSeries(d, other)))
+
+    def __mappend__[B](self, other: Series[B]) -> Series[A | B] = self.__alt__(other)
+
+    def __interleave__[B](self, other: Series[B]) -> Series[A | B] =
+        Series(d => interleave(self.unSeries(d), runSeries(d, other)))
+
+    def __or__[B](self, other: Series[B]) -> Series[A | B] = self.__interleave__(other)
+
+    def __fairBind__[B](self, func: A -> Series[B]) -> Series[B] =
+        Series(d => fairBind(self.unSeries(d), x => runSeries(d, func(x))))
+
+    def __msplit__(self) -> Series = Series(
+        # (what's left was found at this depth, whatever depth it's used at)
+        d => msplit(self.unSeries(d)) |> fmap$(fmap$(def ((x, rest)) => (x, Series(_ => rest))))
+    )
+
+
+_none: Series[T.Any] = Series(_ => _mzero)
+
+
+def asSeries(s: T.Any) -> Series =
+    """
+    asSeries resolves placeholders, like pure(x) and empty, to a Series.
+    """
+    s `asTypeOf` _none
+
+
+def runSeries(depth: Depth, s: T.Any) -> Logic =
+    """
+    runSeries :: Depth -> Series m a -> LogicT m a
+    """
+    asSeries(s).unSeries(depth)
+
+
+def \list[A](depth: Depth, s: Series[A]) -> T.List[A] =
+    """
+    list :: Depth -> Series Identity a -> [a]
+    -- the values of a series, up to a depth
+    """
+    observeAll(runSeries(depth, s))
+
+
+def listM(depth: Depth, s: Series[T.Any]) -> T.Any =
+    """
+    listM :: Applicative m => Depth -> Series m a -> m [a]
+    -- list, for a series with actions in it
+    """
+    observeAllT(runSeries(depth, s))
+
+
+def listSeries(depth: Depth, tp: T.Any) -> T.List[T.Any] =
+    """
+    listSeries :: Serial Identity a => Depth -> [a]
+    -- the values of a type, up to a depth
+    """
+    list(depth, series(tp))
+
+
+# Making series:
+
+
+def generate[A](func: Depth -> A$[]) -> Series[A] =
+    """
+    generate :: (Depth -> [a]) -> Series m a
+    -- the values for each depth, as a list
+    """
+    Series(d => choose(func(d)))
+
+
+#: getDepth :: Series m Depth
+getDepth: Series[int] = Series(d => _done(d))
+
+
+def localDepth[A](func: Depth -> Depth, s: Series[A]) -> Series[A] =
+    """
+    localDepth :: (Depth -> Depth) -> Series m a -> Series m a
+    -- s, at another depth
+    """
+    Series(d => runSeries(func(d), s))
+
+
+def decDepth[A](s: Series[A]) -> Series[A] =
+    """
+    decDepth :: Series m a -> Series m a
+    -- s at one less than the depth, or nothing at depth 0
+    """
+    Series(d => runSeries(d - 1, s) if d > 0 else _mzero)
+
+
+def decDepthChecked[A, B](base: Series[A], s: Series[B]) -> Series[A | B] =
+    """
+    decDepthChecked :: Series m a -> Series m a -> Series m a
+    -- s at one less than the depth, or base at depth 0
+    """
+    Series(d => runSeries(d - 1, s) if d > 0 else runSeries(d, base))
+
+
+def fixDepth[A](s: Series[A]) -> Series[Series[A]] =
+    """
+    fixDepth :: Series m a -> Series m (Series m a)
+    -- s at the current depth, whatever depth it's used at
+    """
+    Series(d => _done(localDepth(const(d), s)))
+
+
+def limit[A](n: int, s: Series[A]) -> Series[A] =
+    """
+    limit :: forall m a . Monad m => Int -> Series m a -> Series m a
+    -- the first n values
+    """
+    Series(d => _limit(n, runSeries(d, s)))
+
+
+def _limit(n: int, m: Logic) -> Logic =
+    _mzero if n <= 0 else msplit(m) `bind` _limited$(n)
+
+
+case def _limited:
+    type(n: int, split: T.Any) -> Logic
+    case(n, split if split) = _done(split.x[0]).__alt__(delay(() => _limit(n - 1, split.x[1])))
+    case(_, _) = _mzero
+
+
+def suchThat[A](s: Series[A], pred: A -> bool) -> Series[A] =
+    """
+    suchThat :: Series m a -> (a -> Bool) -> Series m a
+    """
+    asSeries(s) `bind` (x => pure_(x) if pred(x) else _none)
+
+
+def pure_[A](x: A) -> Series[A] = Series.__pure__(x)
+
+
+def constM(m: T.Any) -> T.Any =
+    """
+    constM :: Monad m => m b -> m (a -> b)
+    """
+    m |> fmap$(const)
+
+
+operator <~>
+operator ><
+
+
+def (funcs: T.Any) <~> (s: T.Any) -> Series =
+    """
+    (<~>) :: Monad m => Series m (a -> b) -> Series m a -> Series m b
+    -- a fair ap
+    """
+    asSeries(funcs) >>- (func => asSeries(s) |> fmap$(func))
+
+
+def (s: Series) >< (t: Series) -> Series =
+    """
+    (><) :: Monad m => Series m a -> Series m b -> Series m (a,b)
+    -- pairs, fairly
+    """
+    s >>- (x => asSeries(t) |> fmap$(y => (x, y)))
+
+
+# Constructors:
+
+
+def _values(types: T.Any$[]) -> Series[T.Tuple[T.Any, ...]] =
+    """A value for each of the types."""
+    reduce(
+        (found, tp) => found >>- (xs => series(tp) |> fmap$(x => (*xs, x))),
+        types,
+        pure_(()),
+    )
+
+
+def newtypeCons(func: T.Any -> T.Any, tp: T.Any) -> Series =
+    """
+    newtypeCons :: Serial m a => (a->b) -> Series m b
+    -- a constructor that doesn't count towards the depth
+    """
+    series(tp) |> fmap$(func)
+
+
+def cons(func: (...) -> T.Any, *types: T.Any) -> Series =
+    """
+    cons(func, *types) is what func makes from values of the types, whose
+    depth is one more than theirs: Haskell's cons1, cons2, …, which are the
+    same function here, and need to be told the types.
+    """
+    decDepth(_values(types) |> fmap$(xs => func(*xs)))
+
+
+def cons0[A](x: A) -> Series[A] =
+    """
+    cons0 :: a -> Series m a
+    -- one value, at depth 1
+    """
+    decDepth(pure_(x))
+
+
+#: cons1 :: Serial m a => (a->b) -> Series m b
+cons1 = cons
+#: cons2 :: (Serial m a, Serial m b) => (a->b->c) -> Series m c
+cons2 = cons
+#: cons3 :: (Serial m a, Serial m b, Serial m c) => (a->b->c->d) -> Series m d
+cons3 = cons
+#: cons4 :: (Serial m a, …) => (a->b->c->d->e) -> Series m e
+cons4 = cons
+#: cons5 :: (Serial m a, …) => (a->b->c->d->e->f) -> Series m f
+cons5 = cons
+#: cons6 :: (Serial m a, …) => (a->b->c->d->e->f->g) -> Series m g
+cons6 = cons
+
+
+def newtypeAlts(rs: Series, tp: T.Any) -> Series =
+    """
+    newtypeAlts :: CoSerial m a => Series m b -> Series m (a->b)
+    -- alts for a constructor that doesn't count towards the depth
+    """
+    coseries(tp, rs)
+
+
+def alts(rs: Series, *types: T.Any) -> Series =
+    """
+    alts(rs, *types) is the functions of a constructor's fields, which have
+    the given types, whose results are from rs. They take one argument at a
+    time, and at depth 0 they're constants. It's Haskell's alts1, alts2, …
+    """
+    asSeries(rs) if not types else fixDepth(rs) `bind` (fixed => decDepthChecked(
+        fixed |> fmap$(x => reduce((y, _) => const(y), types, x)),
+        _functions(types, fixed),
+    ))
+
+
+#: alts0 :: Series m a -> Series m a
+alts0 = alts
+#: alts1 :: CoSerial m a => Series m b -> Series m (a->b)
+alts1 = alts
+#: alts2 :: (CoSerial m a, CoSerial m b) => Series m c -> Series m (a->b->c)
+alts2 = alts
+#: alts3 :: (CoSerial m a, …) => Series m d -> Series m (a->b->c->d)
+alts3 = alts
+#: alts4 :: (CoSerial m a, …) => Series m e -> Series m (a->b->c->d->e)
+alts4 = alts
+#: alts5 :: (CoSerial m a, …) => Series m f -> Series m (a->b->c->d->e->f)
+alts5 = alts
+#: alts6 :: (CoSerial m a, …) => Series m g -> Series m (a->b->c->d->e->f->g)
+alts6 = alts
+
+
+# Types:
+
+
+class Char(str):
+    """
+    type Char
+    -- a str of one letter: series(Char) is "a", "b", …, while series(str)
+    --  is strs of any length (the values are ordinary strs)
+    """
+
+    @staticmethod
+    def __series__() -> Series[str] = generate(d => (chr(97 + i) for i in range(min(d + 1, 26))))
+
+    @staticmethod
+    def __coseries__(rs: Series) -> Series = coseries(Natural, rs) |> fmap$(func => c => func(ord(c) - 97))
+
+
+type _Ratio = (int; Positive[int])
+type _FloatParts = (int; int)
+type _ComplexParts = (float; float)
+
+
+def _float_parts(x: float) -> (int; int) =
+    """x as an odd number times a power of 2."""
+    (0, 0) if x == 0 or not _math.isfinite(x) else (n if two == 0 else n >> two, exp - 53 + two) where:
+        mantissa, exp = _math.frexp(x)
+        n = int(mantissa * 2**53)
+        two = ((n & -n).bit_length() - 1)
+
+
+def _shown_ascending(xs: T.Any$[]) -> bool =
+    """Whether each of xs comes after the ones before it, so that each set is found in only one order."""
+    shown |> windowsof$(2) |> _builtins.map$(def ((a, b)) => a < b) |> all where:
+        shown = _builtins.list(_builtins.map(show, xs))
+
+
+def series(tp: T.Any = int) -> Series[T.Any] =
+    """
+    series :: Serial m a => Series m a
+    -- the values of a type: int, float, bool, str, Char, None, list[a],
+    --  tuple[a, b], tuple[a, ...], dict[k, v], frozenset[a], A -> B,
+    --  Optional and union types, any class with __series__, or a data type
+    --  or union with annotated fields (T.Any gives ints)
+    """
+    # (a delay keeps a recursive type from unfolding before it has to)
+    Series(d => delay(() => runSeries(d, _series_as(origin, args, tp)))) where:
+        origin, args = type_parts(tp)
+
+
+#: genericSeries :: (Monad m, Generic a, GSerial m (Rep a)) => Series m a
+genericSeries = series
+
+
+def _either_of(all_series: Series$[]) -> Series =
+    """Taking turns, as xs | (ys | (zs | …))."""
+    reduce((found, s) => s | found, reversed(tuple(all_series)))
+
+
+def _constructor(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> Series =
+    cons(cls, *field_types(cls, args, owner).values())
+
+
+case def _series_as:
+    """series, given tp's origin and args."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Series
+    case(origin, args, _ if origin `defines` "__series__") = method(origin, "__series__")(*args)
+    case(origin, _, _ if origin is T.Any or origin is int) =
+        generate(d => range(0, -d - 1, -1)) | generate(d => range(1, d + 1))
+    case(==bool, _, _) = cons0(True) | cons0(False)
+    case(==float, _, _) = suchThat(
+        series(_FloatParts), (def ((sig, exp)) => sig % 2 == 1 or sig == exp == 0)
+    ) |> fmap$(def ((sig, exp)) => _math.ldexp(sig, exp))
+    case(==str, _, _) = series(T.List[Char]) |> fmap$("".join)
+    case(origin, _, tp if origin is type(None) or tp is None) = pure_(None)
+    case(==Void, _, _) = _none
+    case(==T.Union, args, _) = _either_of(series(arg) for arg in args)
+    case(==tuple, (elem_tp, ==Ellipsis), _) = series(T.List[elem_tp]) |> fmap$(tuple)
+    case(==tuple, (), _) = pure_(())
+    case(==tuple, args, _) = cons((*xs) => xs, *args)
+    case(origin, args, _ if origin in (_builtins.list, _abc.Sequence, _abc.Iterable)) =
+        cons0([]) | cons((x, xs) => [x, *xs], elem_tp, T.List[elem_tp]) where:
+            elem_tp = args[0] if args else int
+    case(origin, args, _ if origin in (frozenset, set, _abc.Set)) =
+        suchThat(series(T.List[args[0] if args else int]), _shown_ascending) |> fmap$(
+            origin if origin in (frozenset, set) else frozenset
+        )
+    case(origin, args, _ if origin in (dict, _abc.Mapping)) =
+        suchThat(series(T.List[pair]), pairs => _shown_ascending(k for k, _ in pairs)) |> fmap$(dict) where:
+            pair = T.Tuple[args if args else (int, int)]
+    case(==_abc.Callable, args, _) =
+        _functions(params, series(result)) |> fmap$(func => Fn(func, params)) where:
+            params, result = _signature(args)
+    case(origin, args, _ if origin `hasattr` "_fields" and issubclass(origin, Newtype)) =
+        newtypeCons(origin, field_types(origin, args, origin).values() |> _builtins.list |> .[0])
+    case(origin, args, _ if origin `isinstance` type and _union_variants(origin)) =
+        _either_of(_constructor(cls, args, origin) for cls in _union_variants(origin))
+    case(origin, args, _ if origin `hasattr` "_fields") = _constructor(origin, args, origin)
+    case(_, _, tp):
+        raise TypeError("no Serial instance for " + repr(tp))
+
+
+# Functions:
+
+
+case def _signature:
+    """The types of a function's parameters, and its result."""
+    type(args: T.Tuple[T.Any, ...]) -> (T.List[T.Any]; T.Any)
+    case((params `isinstance` _builtins.list, result)) = (params, result)
+    case((_, result)) = ([], result)
+    case(_) = ([int], int)
+
+
+def _functions(params: T.Any$[], results: Series) -> Series =
+    """Functions that take the params one at a time."""
+    reduce((found, tp) => coseries(tp, found), reversed(tuple(params)), results)
+
+
+def _call(func: T.Any, args: T.Any$[]) -> T.Any =
+    """func's result, given its arguments one at a time."""
+    reduce((f, x) => f(x), args, func)
+
+
+class Fn:
+    """
+    A function from a series: what series((A, B) -> C) gives. It's called
+    like any other, and shown by what it does to the first values of its
+    parameters' types: {True->False;False->True}.
+    """
+
+    def __init__(self, func: T.Any, params: T.List[T.Any]) -> None:
+        self._func = func  # NOQA (setting a field)
+        self._params = params  # NOQA (setting a field)
+
+    def __call__(self, *args: T.Any) -> T.Any = _call(self._func, args[: len(self._params)])
+
+    def __show__(self) -> str = _show_function(self._func, self._params)
+
+    def __repr__(self) -> str = self.__show__()
+
+
+case def _show_function:
+    """Up to 20 of a function's results, on one line if they fit there."""
+    type(func: T.Any, params: T.List[T.Any]) -> str
+    case(value, []) = show(value)
+    case(func, [param] + rest) = (
+        "{" + ";".join(f"{x}->{y}" for x, y in rows) + "}" if short
+        else "".join(f"{x}->\n" + "".join(f"  {line}\n" for line in y.splitlines()) for x, y in rows)
+    ) where:
+        rows = [
+            (show(x), _show_function(func(x), rest)) for x in observeMany(20, runSeries(3, series(param)))
+        ]
+        flat = not any("\n" in x + y for x, y in rows)
+        short = flat and sum(len(x) + len(y) + 3 for x, y in rows) < 80
+
+
+def coseries(tp: T.Any, rs: Series) -> Series[T.Any -> T.Any] =
+    """
+    coseries :: CoSerial m a => Series m b -> Series m (a->b)
+    -- the functions from tp whose results are from rs
+    """
+    Series(d => delay(() => runSeries(d, _coseries_as(origin, args, tp, rs)))) where:
+        origin, args = type_parts(tp)
+
+
+#: genericCoseries :: (Monad m, Generic a, GCoSerial m (Rep a)) => Series m b -> Series m (a->b)
+genericCoseries = coseries
+
+
+data _Case(matches: T.Any -> bool, fields: T.Any -> T.Any$[], types: T.Any$[]):
+    """One kind of value: how to tell, and its fields and their types."""
+
+
+def _by_case(rs: Series, *cases: _Case) -> Series =
+    """The functions that do a different thing for each kind of value."""
+    reduce(
+        (found, kind) => found >>- (funcs => alts(rs, *kind.types) |> fmap$(func => (*funcs, func))),
+        cases,
+        pure_(()),
+    ) |> fmap$(funcs => x => _choose(cases, funcs, x))
+
+
+def _choose(cases: _Case$[], funcs: T.Any$[], x: T.Any) -> T.Any =
+    next(_call(func, kind.fields(x)) for kind, func in zip(cases, funcs) if kind.matches(x))
+
+
+def _via(rs: Series, tp: T.Any, func: T.Any -> T.Any) -> Series =
+    """The functions of what func gives, whose type is tp."""
+    coseries(tp, rs) |> fmap$(on_result => func ..> on_result)
+
+
+def _product(rs: Series, fields: T.Any -> T.Any$[], types: T.Any$[]) -> Series =
+    _by_case(rs, _Case(const(True), fields, types))
+
+
+def _constructor_case(cls: T.Any, args: T.Tuple[T.Any, ...], owner: T.Any) -> _Case =
+    _Case(isinstance$(?, cls), _fields_of, field_types(cls, args, owner).values())
+
+
+def _fields_of(x: T.Any) -> T.Any$[] = (getattr(x, name) for name in x._fields)
+
+
+def _list_cases(elem_tp: T.Any) -> (_Case; _Case) = (
+    _Case((not), _ => (), ()),
+    _Case(bool, xs => (xs[0], xs[1:]), (elem_tp, T.List[elem_tp])),
+)
+
+
+case def _coseries_as:
+    """coseries, given tp's origin and args."""
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, rs: Series) -> Series
+    case(origin, args, _, rs if origin `defines` "__coseries__") = method(origin, "__coseries__")(rs, *args)
+    case(origin, _, _, rs if origin is T.Any or origin is int) = _by_case(
+        rs,
+        _Case((.==0), _ => (), ()),
+        _Case((.>0), n => (n - 1,), (Natural,)),
+        _Case((.<0), n => (-n - 1,), (Natural,)),
+    )
+    case(==bool, _, _, rs) = _by_case(rs, _Case(bool, _ => (), ()), _Case((not), _ => (), ()))
+    case(==float, _, _, rs) = _via(rs, _FloatParts, _float_parts)
+    case(==str, _, _, rs) = _by_case(rs, *_list_cases(Char))
+    case(origin, _, tp, rs if origin is type(None) or tp is None) = constM(rs)
+    case(==Void, _, _, _) = pure_(absurd)
+    case(==T.Union, args, _, rs) = _by_case(rs, *(_Case(_matches$(arg), x => (x,), (arg,)) for arg in args))
+    case(==tuple, (elem_tp, ==Ellipsis), _, rs) = _by_case(rs, *_list_cases(elem_tp))
+    case(==tuple, args, _, rs) = _product(rs, ident, args)
+    case(origin, args, _, rs if origin in (_builtins.list, _abc.Sequence, _abc.Iterable)) =
+        _by_case(rs, *_list_cases(args[0] if args else int))
+    case(origin, args, _, rs if origin in (frozenset, set, _abc.Set)) =
+        _via(rs, T.List[args[0] if args else int], sorted$(key=show))
+    case(origin, args, _, rs if origin in (dict, _abc.Mapping)) =
+        _via(rs, T.List[T.Tuple[args if args else (int, int)]], .items() ..> sorted$(key=show))
+    case(==_abc.Callable, args, _, rs) =
+        _unwound(_values(params)) >>- (xs => _of_results(rs, result, len(xs)) |> fmap$(
+            func => f => _call(func, [f(*x) for x in xs])
+        )) where:
+            params, result = _signature(args)
+    case(origin, args, _, rs if origin `hasattr` "_fields" and issubclass(origin, Newtype)) =
+        _via(rs, _builtins.list(field_types(origin, args, origin).values())[0], .unwrap())
+    case(origin, args, _, rs if origin `isinstance` type and _union_variants(origin)) =
+        _by_case(rs, *(_constructor_case(cls, args, origin) for cls in _union_variants(origin)))
+    case(origin, args, _, rs if origin `hasattr` "_fields") = _by_case(rs, _constructor_case(origin, args, origin))
+    case(_, _, tp, _):
+        raise TypeError("no CoSerial instance for " + repr(tp))
+
+
+def _unwound(s: Series) -> Series[T.List[T.Any]] =
+    """All of a series' values at once."""
+    msplit(s) `bind` _unwound_split
+
+
+case def _unwound_split:
+    type(split: T.Any) -> Series
+    case(split if split) = _unwound(split.x[1]) |> fmap$(xs => [split.x[0], *xs])
+    case(_) = pure_([])
+
+
+def _of_results(rs: Series, tp: T.Any, n: int) -> Series =
+    """Functions of n results."""
+    rs if n == 0 else coseries(tp, _of_results(rs, tp, n - 1))
+
+
+# Instances for other modules' types, and the types that say which numbers
+# and lists they hold (which are QuickCheck's):
+
+
+def _wrapping(tp: T.Any, wrap: T.Any -> T.Any, pred: T.Any -> bool, get: T.Any -> T.Any) -> None:
+    @instance(tp)
+    class _Wrapping:
+        @staticmethod
+        def __series__(inner: T.Any = int) -> Series = suchThat(series(inner), pred) |> fmap$(wrap)
+
+        @staticmethod
+        def __coseries__(rs: Series, inner: T.Any = int) -> Series = _via(rs, inner, get)
+
+
+_wrapping(Positive, Positive, (.>0), .getPositive)
+_wrapping(NonNegative, NonNegative, (.>=0), .getNonNegative)
+_wrapping(NonZero, NonZero, (.!=0), .getNonZero)
+
+
+@instance(NonEmptyList)
+class _NonEmptyListSerial:
+    @staticmethod
+    def __series__(inner: T.Any = int) -> Series =
+        cons((x, xs) => NonEmptyList([x, *xs]), inner, T.List[inner])
+
+    @staticmethod
+    def __coseries__(rs: Series, inner: T.Any = int) -> Series = _via(rs, T.List[inner], .getNonEmpty)
+
+
+#: newtype NonEmpty a = NonEmpty { getNonEmpty :: [a] }
+NonEmpty = NonEmptyList
+
+
+@instance(Natural)
+class _NaturalSerial(Natural):
+    @staticmethod
+    def __series__() -> Series = generate(d => range(d + 1)) |> fmap$(Natural)
+
+    @staticmethod
+    def __coseries__(rs: Series) -> Series =
+        _by_case(rs, _Case((.<=0), _ => (), ()), _Case((.>0), n => (n - 1,), (Natural,)))
+
+
+@instance(FixedInt)
+class _FixedIntSerial(FixedInt):
+    @classmethod
+    def __series__(cls) -> Series =
+        suchThat(
+            series(int if cls._signed else Natural), n => int(cls.__minBound__()) <= n <= int(cls.__maxBound__())
+        ) |> fmap$(cls)
+
+    @classmethod
+    def __coseries__(cls, rs: Series) -> Series = _via(rs, int if cls._signed else Natural, int)
+
+
+@instance(_Fraction)
+class _FractionSerial(_Fraction):
+    @staticmethod
+    def __series__() -> Series = series(_Ratio) |> fmap$(def ((n, d)) => _Fraction(n, d.getPositive))
+
+    @staticmethod
+    def __coseries__(rs: Series) -> Series = _via(rs, _Ratio, q => (q.numerator, Positive(q.denominator)))
+
+
+@instance(complex)
+class _ComplexSerial(complex):
+    @staticmethod
+    def __series__() -> Series = series(_ComplexParts) |> fmap$(def ((x, y)) => complex(x, y))
+
+    @staticmethod
+    def __coseries__(rs: Series) -> Series = _via(rs, _ComplexParts, z => (z.real, z.imag))
+
+
+__all__ = [
+    "Series",
+    "asSeries",
+    "runSeries",
+    "list",
+    "listM",
+    "listSeries",
+    "generate",
+    "getDepth",
+    "localDepth",
+    "decDepth",
+    "decDepthChecked",
+    "fixDepth",
+    "limit",
+    "suchThat",
+    "constM",
+    "newtypeCons",
+    "cons",
+    "cons0",
+    "cons1",
+    "cons2",
+    "cons3",
+    "cons4",
+    "cons5",
+    "cons6",
+    "newtypeAlts",
+    "alts",
+    "alts0",
+    "alts1",
+    "alts2",
+    "alts3",
+    "alts4",
+    "alts5",
+    "alts6",
+    "Char",
+    "series",
+    "genericSeries",
+    "Fn",
+    "coseries",
+    "genericCoseries",
+    "Positive",
+    "NonNegative",
+    "NonZero",
+    "NonEmpty",
+    (>>-).__name__,
+    (<~>).__name__,
+    (><).__name__,
+    "Depth",
+]

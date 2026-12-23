@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xecd77294
+# __coconut_hash__ = 0xfcd4095e
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/PatriciaTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ as it was.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -110,26 +110,26 @@ from prelude.util import readable_function  #16 (line in Coconut source)
 Node = int  #19 (line in Coconut source)
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #20 (line in Coconut source)
 if TYPE_CHECKING:  #20 (line in Coconut source)
-    LNode: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, _coconut_typevar_A_0])'  #20 (line in Coconut source)
+    LNode = _coconut.TypeAliasType("LNode", '(_coconut.typing.Tuple[int, _coconut_typevar_A_0])', type_params=(_coconut_typevar_A_0,))  #20 (line in Coconut source)
 else:  #20 (line in Coconut source)
     LNode = _coconut_type_alias('LNode', '(_coconut.typing.Tuple[int, _coconut_typevar_A_0])', _coconut.globals(), None, None, (_coconut_typevar_A_0,))  #20 (line in Coconut source)
 
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #21 (line in Coconut source)
 if TYPE_CHECKING:  #21 (line in Coconut source)
-    LEdge: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, int, _coconut_typevar_B_0])'  #21 (line in Coconut source)
+    LEdge = _coconut.TypeAliasType("LEdge", '(_coconut.typing.Tuple[int, int, _coconut_typevar_B_0])', type_params=(_coconut_typevar_B_0,))  #21 (line in Coconut source)
 else:  #21 (line in Coconut source)
     LEdge = _coconut_type_alias('LEdge', '(_coconut.typing.Tuple[int, int, _coconut_typevar_B_0])', _coconut.globals(), None, None, (_coconut_typevar_B_0,))  #21 (line in Coconut source)
 
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #22 (line in Coconut source)
 if TYPE_CHECKING:  #22 (line in Coconut source)
-    Adj: _coconut.typing.TypeAlias = 'T.List[(_coconut.typing.Tuple[_coconut_typevar_B_1, int])]'  #22 (line in Coconut source)
+    Adj = _coconut.TypeAliasType("Adj", 'T.List[(_coconut.typing.Tuple[_coconut_typevar_B_1, int])]', type_params=(_coconut_typevar_B_1,))  #22 (line in Coconut source)
 else:  #22 (line in Coconut source)
     Adj = _coconut_type_alias('Adj', 'T.List[(_coconut.typing.Tuple[_coconut_typevar_B_1, int])]', _coconut.globals(), None, None, (_coconut_typevar_B_1,))  #22 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #23 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #23 (line in Coconut source)
 if TYPE_CHECKING:  #23 (line in Coconut source)
-    Context: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[Adj[_coconut_typevar_B_2], int, _coconut_typevar_A_1, Adj[_coconut_typevar_B_2]])'  #23 (line in Coconut source)
+    Context = _coconut.TypeAliasType("Context", '(_coconut.typing.Tuple[Adj[_coconut_typevar_B_2], int, _coconut_typevar_A_1, Adj[_coconut_typevar_B_2]])', type_params=(_coconut_typevar_A_1, _coconut_typevar_B_2,))  #23 (line in Coconut source)
 else:  #23 (line in Coconut source)
     Context = _coconut_type_alias('Context', '(_coconut.typing.Tuple[Adj[_coconut_typevar_B_2], int, _coconut_typevar_A_1, Adj[_coconut_typevar_B_2]])', _coconut.globals(), None, None, (_coconut_typevar_A_1, _coconut_typevar_B_2,))  #23 (line in Coconut source)
 
@@ -137,7 +137,7 @@ else:  #23 (line in Coconut source)
 #: a node's predecessors, label, and successors, where the first and last are
 #:  trees from nodes to the labels of the edges between them, latest first
 if TYPE_CHECKING:  #27 (line in Coconut source)
-    _Entry: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[T.Any, T.Any, T.Any])'  #27 (line in Coconut source)
+    _Entry = _coconut.TypeAliasType("_Entry", '(_coconut.typing.Tuple[T.Any, T.Any, T.Any])')  #27 (line in Coconut source)
 else:  #27 (line in Coconut source)
     _Entry = _coconut_type_alias('_Entry', '(_coconut.typing.Tuple[T.Any, T.Any, T.Any])', _coconut.globals())  #27 (line in Coconut source)
 
@@ -267,7 +267,7 @@ class Gr(_coconut_data_fields_Gr[_coconut_typevar_A_2, _coconut_typevar_B_3], _c
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tree',))  #78 (line in Coconut source)
 
 if TYPE_CHECKING:  #82 (line in Coconut source)
-    UGr: _coconut.typing.TypeAlias = 'Gr[Unit, Unit]'  #82 (line in Coconut source)
+    UGr = _coconut.TypeAliasType("UGr", 'Gr[Unit, Unit]')  #82 (line in Coconut source)
 else:  #82 (line in Coconut source)
     UGr = _coconut_type_alias('UGr', 'Gr[Unit, Unit]', _coconut.globals())  #82 (line in Coconut source)
 

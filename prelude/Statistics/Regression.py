@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc85e9b88
+# __coconut_hash__ = 0xef248274
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/Statistics/Regression.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Statistics.Regression (the statistics package): multiple linear regression.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -186,7 +186,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(rSquare)  #60 (line in Coconut 
 
 
 if TYPE_CHECKING:  #71 (line in Coconut source)
-    _Regression: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Sequence[_coconut.typing.Sequence[float]], _coconut.typing.Sequence[float]], (_coconut.typing.Tuple[Vector[float], float])]'  #71 (line in Coconut source)
+    _Regression = _coconut.TypeAliasType("_Regression", '_coconut.typing.Callable[[_coconut.typing.Sequence[_coconut.typing.Sequence[float]], _coconut.typing.Sequence[float]], (_coconut.typing.Tuple[Vector[float], float])]')  #71 (line in Coconut source)
 else:  #71 (line in Coconut source)
     _Regression = _coconut_type_alias('_Regression', '_coconut.typing.Callable[[_coconut.typing.Sequence[_coconut.typing.Sequence[float]], _coconut.typing.Sequence[float]], (_coconut.typing.Tuple[Vector[float], float])]', _coconut.globals())  #71 (line in Coconut source)
 

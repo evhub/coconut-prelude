@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96872d9c
+# __coconut_hash__ = 0xd4df18b
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Text/Regex/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ _groups goes down the tree again to find which part matched what.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1953,7 +1953,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_piece)  #236 (line in Coconut 
 
 
 if TYPE_CHECKING:  #243 (line in Coconut source)
-    _Times: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[int, _coconut.typing.Optional[int]])'  #243 (line in Coconut source)
+    _Times = _coconut.TypeAliasType("_Times", '(_coconut.typing.Tuple[int, _coconut.typing.Optional[int]])')  #243 (line in Coconut source)
 else:  #243 (line in Coconut source)
     _Times = _coconut_type_alias('_Times', '(_coconut.typing.Tuple[int, _coconut.typing.Optional[int]])', _coconut.globals())  #243 (line in Coconut source)
 
@@ -2606,7 +2606,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_reached)  #426 (line in Coconu
 
 
 if TYPE_CHECKING:  #434 (line in Coconut source)
-    _Spans: _coconut.typing.TypeAlias = 'T.Dict[int, _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])]]'  #434 (line in Coconut source)
+    _Spans = _coconut.TypeAliasType("_Spans", 'T.Dict[int, _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])]]')  #434 (line in Coconut source)
 else:  #434 (line in Coconut source)
     _Spans = _coconut_type_alias('_Spans', 'T.Dict[int, _coconut.typing.Optional[(_coconut.typing.Tuple[int, int])]]', _coconut.globals())  #434 (line in Coconut source)
 

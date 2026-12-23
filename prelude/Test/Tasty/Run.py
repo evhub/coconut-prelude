@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcf84a1eb
+# __coconut_hash__ = 0x2e17880e
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Test/Tasty/Run.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ waiting for it.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -263,7 +263,7 @@ else:  #41 (line in Coconut source)
     Status = _coconut_union_Status  #41 (line in Coconut source)
 
 if TYPE_CHECKING:  #51 (line in Coconut source)
-    StatusMap: _coconut.typing.TypeAlias = 'T.Mapping[int, TVar[T.Any]]'  #51 (line in Coconut source)
+    StatusMap = _coconut.TypeAliasType("StatusMap", 'T.Mapping[int, TVar[T.Any]]')  #51 (line in Coconut source)
 else:  #51 (line in Coconut source)
     StatusMap = _coconut_type_alias('StatusMap', 'T.Mapping[int, TVar[T.Any]]', _coconut.globals())  #51 (line in Coconut source)
 
@@ -715,7 +715,7 @@ else:  #125 (line in Coconut source)
 
 
 if TYPE_CHECKING:  #132 (line in Coconut source)
-    _Restore: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[IO[T.Any]], IO[T.Any]]'  #132 (line in Coconut source)
+    _Restore = _coconut.TypeAliasType("_Restore", '_coconut.typing.Callable[[IO[T.Any]], IO[T.Any]]')  #132 (line in Coconut source)
 else:  #132 (line in Coconut source)
     _Restore = _coconut_type_alias('_Restore', '_coconut.typing.Callable[[IO[T.Any]], IO[T.Any]]', _coconut.globals())  #132 (line in Coconut source)
 
@@ -890,7 +890,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_is_alive)  #160 (line in Cocon
 
 
 if TYPE_CHECKING:  #166 (line in Coconut source)
-    _Run: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut.typing.Callable[[Progress], IO[T.Any]]], IO[Result]]'  #166 (line in Coconut source)
+    _Run = _coconut.TypeAliasType("_Run", '_coconut.typing.Callable[[_coconut.typing.Callable[[Progress], IO[T.Any]]], IO[Result]]')  #166 (line in Coconut source)
 else:  #166 (line in Coconut source)
     _Run = _coconut_type_alias('_Run', '_coconut.typing.Callable[[_coconut.typing.Callable[[Progress], IO[T.Any]]], IO[Result]]', _coconut.globals())  #166 (line in Coconut source)
 
@@ -1152,7 +1152,7 @@ class DependencyLoop(Exception):  #232 (line in Coconut source)
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  # NOQA (setting an attribute of a new exception)  #241 (line in Coconut source)
 
 if TYPE_CHECKING:  #244 (line in Coconut source)
-    DependencyException: _coconut.typing.TypeAlias = 'DependencyLoop'  #244 (line in Coconut source)
+    DependencyException = _coconut.TypeAliasType("DependencyException", 'DependencyLoop')  #244 (line in Coconut source)
 else:  #244 (line in Coconut source)
     DependencyException = _coconut_type_alias('DependencyException', 'DependencyLoop', _coconut.globals())  #244 (line in Coconut source)
 
@@ -1222,7 +1222,7 @@ else:  #247 (line in Coconut source)
     _Spec = _coconut_union__Spec  #247 (line in Coconut source)
 
 if TYPE_CHECKING:  #253 (line in Coconut source)
-    _Dependency: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[DependencyType, _Spec])'  #253 (line in Coconut source)
+    _Dependency = _coconut.TypeAliasType("_Dependency", '(_coconut.typing.Tuple[DependencyType, _Spec])')  #253 (line in Coconut source)
 else:  #253 (line in Coconut source)
     _Dependency = _coconut_type_alias('_Dependency', '(_coconut.typing.Tuple[DependencyType, _Spec])', _coconut.globals())  #253 (line in Coconut source)
 
@@ -1296,7 +1296,7 @@ class _Plan(_coconut.typing.NamedTuple("_Plan", [("tests", '_coconut.typing.Sequ
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('tests', 'resources'))  #262 (line in Coconut source)
 
 if TYPE_CHECKING:  #269 (line in Coconut source)
-    _Planner: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[Path, _coconut.typing.Sequence[_Dependency], _coconut.typing.Sequence[_Resource]], IO[_Plan]]'  #269 (line in Coconut source)
+    _Planner = _coconut.TypeAliasType("_Planner", '_coconut.typing.Callable[[Path, _coconut.typing.Sequence[_Dependency], _coconut.typing.Sequence[_Resource]], IO[_Plan]]')  #269 (line in Coconut source)
 else:  #269 (line in Coconut source)
     _Planner = _coconut_type_alias('_Planner', '_coconut.typing.Callable[[Path, _coconut.typing.Sequence[_Dependency], _coconut.typing.Sequence[_Resource]], IO[_Plan]]', _coconut.globals())  #269 (line in Coconut source)
 
@@ -1543,7 +1543,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_make_plan)  #339 (line in Coco
 
 
 if TYPE_CHECKING:  #345 (line in Coconut source)
-    _Resolved: _coconut.typing.TypeAlias = '(_coconut.typing.Tuple[DependencyType, Path, TVar[T.Any]])'  #345 (line in Coconut source)
+    _Resolved = _coconut.TypeAliasType("_Resolved", '(_coconut.typing.Tuple[DependencyType, Path, TVar[T.Any]])')  #345 (line in Coconut source)
 else:  #345 (line in Coconut source)
     _Resolved = _coconut_type_alias('_Resolved', '(_coconut.typing.Tuple[DependencyType, Path, TVar[T.Any]])', _coconut.globals())  #345 (line in Coconut source)
 

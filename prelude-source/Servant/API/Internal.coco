@@ -277,12 +277,14 @@ data ReqBodyOf[S, C](mods: Modifiers, contentTypes: ContentTypes, bodyType: T.An
     """
 
 
-def ReqBody[A](ctypes: ContentTypes, tp: T.Type[A]) -> ReqBodyOf[(A;), (A;)] =
+case def ReqBody[A]:
     """
     type ReqBody = ReqBody' '[Required, Strict]
     -- the body, in one of these content types: ReqBody([JSON], User)
     """
-    ReqBodyOf([Required, Strict], ctypes, tp)
+    type(ctypes: ContentTypes, tp: T.Type[A]) -> ReqBodyOf[(A;), (A;)]
+    type(ctypes: ContentTypes, tp: T.Any) -> ReqBodyOf[(T.Any;), (T.Any;)]
+    case(ctypes, tp) = ReqBodyOf([Required, Strict], ctypes, tp)
 
 
 def ReqBody_[A](mods: (T.Type[Lenient] | T.Type[Required])[], ctypes: ContentTypes, tp: T.Type[A]) -> ReqBodyOf[(Either[str, A];), (A;)] =
@@ -424,8 +426,11 @@ data VerbOf(method: StdMethod, status: int):
     can be WithHeaders([...], User), and NoContent if there isn't anything.
     """
 
-    def __call__[A](self, contentTypes: ContentTypes, result: T.Type[A]) -> Verb[A] =
-        Verb(self.method, self.status, contentTypes, result)
+    case def __call__[A]:
+        type(self, contentTypes: ContentTypes, result: T.Type[A]) -> Verb[A]
+        # (a type alias isn't a type[A])
+        type(self, contentTypes: ContentTypes, result: T.Any) -> Verb[T.Any]
+        case(self, contentTypes, result) = Verb(self.method, self.status, contentTypes, result)
 
 
 #: type Get = Verb 'GET 200

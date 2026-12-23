@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb52a57a0
+# __coconut_hash__ = 0x1a635fd7
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../../prelude-source/System/Console/Haskeline/Command.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ which command each key is for.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -705,14 +705,14 @@ else:  #73 (line in Coconut source)
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #105 (line in Coconut source)
 _coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #105 (line in Coconut source)
 if TYPE_CHECKING:  #105 (line in Coconut source)
-    Command: _coconut.typing.TypeAlias = '_coconut.typing.Callable[[_coconut_typevar_S_0], CmdM[_coconut_typevar_B_4]]'  #105 (line in Coconut source)
+    Command = _coconut.TypeAliasType("Command", '_coconut.typing.Callable[[_coconut_typevar_S_0], CmdM[_coconut_typevar_B_4]]', type_params=(_coconut_typevar_S_0, _coconut_typevar_B_4,))  #105 (line in Coconut source)
 else:  #105 (line in Coconut source)
     Command = _coconut_type_alias('Command', '_coconut.typing.Callable[[_coconut_typevar_S_0], CmdM[_coconut_typevar_B_4]]', _coconut.globals(), None, None, (_coconut_typevar_S_0, _coconut_typevar_B_4,))  #105 (line in Coconut source)
 
 _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #106 (line in Coconut source)
 _coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #106 (line in Coconut source)
 if TYPE_CHECKING:  #106 (line in Coconut source)
-    KeyCommand: _coconut.typing.TypeAlias = 'KeyMap[_coconut.typing.Callable[[_coconut_typevar_S_1], CmdM[_coconut_typevar_B_5]]]'  #106 (line in Coconut source)
+    KeyCommand = _coconut.TypeAliasType("KeyCommand", 'KeyMap[_coconut.typing.Callable[[_coconut_typevar_S_1], CmdM[_coconut_typevar_B_5]]]', type_params=(_coconut_typevar_S_1, _coconut_typevar_B_5,))  #106 (line in Coconut source)
 else:  #106 (line in Coconut source)
     KeyCommand = _coconut_type_alias('KeyCommand', 'KeyMap[_coconut.typing.Callable[[_coconut_typevar_S_1], CmdM[_coconut_typevar_B_5]]]', _coconut.globals(), None, None, (_coconut_typevar_S_1, _coconut_typevar_B_5,))  #106 (line in Coconut source)
 
@@ -1601,7 +1601,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(pasteCommand)  #388 (line in Co
 
 
 if TYPE_CHECKING:  #405 (line in Coconut source)
-    Direction: _coconut.typing.TypeAlias = 'Ordering'  #405 (line in Coconut source)
+    Direction = _coconut.TypeAliasType("Direction", 'Ordering')  #405 (line in Coconut source)
 else:  #405 (line in Coconut source)
     Direction = _coconut_type_alias('Direction', 'Ordering', _coconut.globals())  #405 (line in Coconut source)
 

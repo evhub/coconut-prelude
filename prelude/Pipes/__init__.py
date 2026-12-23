@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc9c8e4ed
+# __coconut_hash__ = 0x1050c388
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../prelude-source/Pipes/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -45,7 +45,7 @@ Proxy[A, T.Never, R]. The inner monad isn't part of the type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -748,7 +748,7 @@ else:  #106 (line in Coconut source)
 
 _coconut_typevar_R_2 = _coconut.typing.TypeVar("_coconut_typevar_R_2", infer_variance=True)  #118 (line in Coconut source)
 if TYPE_CHECKING:  #118 (line in Coconut source)
-    Effect: _coconut.typing.TypeAlias = 'Proxy[object, T.Never, _coconut_typevar_R_2]'  #118 (line in Coconut source)
+    Effect = _coconut.TypeAliasType("Effect", 'Proxy[object, T.Never, _coconut_typevar_R_2]', type_params=(_coconut_typevar_R_2,))  #118 (line in Coconut source)
 else:  #118 (line in Coconut source)
     Effect = _coconut_type_alias('Effect', 'Proxy[object, T.Never, _coconut_typevar_R_2]', _coconut.globals(), None, None, (_coconut_typevar_R_2,))  #118 (line in Coconut source)
 
@@ -756,7 +756,7 @@ else:  #118 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #120 (line in Coconut source)
 _coconut_typevar_R_3 = _coconut.typing.TypeVar("_coconut_typevar_R_3", infer_variance=True)  #120 (line in Coconut source)
 if TYPE_CHECKING:  #120 (line in Coconut source)
-    Producer: _coconut.typing.TypeAlias = 'Proxy[object, _coconut_typevar_B_2, _coconut_typevar_R_3]'  #120 (line in Coconut source)
+    Producer = _coconut.TypeAliasType("Producer", 'Proxy[object, _coconut_typevar_B_2, _coconut_typevar_R_3]', type_params=(_coconut_typevar_B_2, _coconut_typevar_R_3,))  #120 (line in Coconut source)
 else:  #120 (line in Coconut source)
     Producer = _coconut_type_alias('Producer', 'Proxy[object, _coconut_typevar_B_2, _coconut_typevar_R_3]', _coconut.globals(), None, None, (_coconut_typevar_B_2, _coconut_typevar_R_3,))  #120 (line in Coconut source)
 
@@ -764,7 +764,7 @@ else:  #120 (line in Coconut source)
 _coconut_typevar_A_2 = _coconut.typing.TypeVar("_coconut_typevar_A_2", infer_variance=True)  #122 (line in Coconut source)
 _coconut_typevar_R_4 = _coconut.typing.TypeVar("_coconut_typevar_R_4", infer_variance=True)  #122 (line in Coconut source)
 if TYPE_CHECKING:  #122 (line in Coconut source)
-    Consumer: _coconut.typing.TypeAlias = 'Proxy[_coconut_typevar_A_2, T.Never, _coconut_typevar_R_4]'  #122 (line in Coconut source)
+    Consumer = _coconut.TypeAliasType("Consumer", 'Proxy[_coconut_typevar_A_2, T.Never, _coconut_typevar_R_4]', type_params=(_coconut_typevar_A_2, _coconut_typevar_R_4,))  #122 (line in Coconut source)
 else:  #122 (line in Coconut source)
     Consumer = _coconut_type_alias('Consumer', 'Proxy[_coconut_typevar_A_2, T.Never, _coconut_typevar_R_4]', _coconut.globals(), None, None, (_coconut_typevar_A_2, _coconut_typevar_R_4,))  #122 (line in Coconut source)
 
@@ -773,7 +773,7 @@ _coconut_typevar_A_3 = _coconut.typing.TypeVar("_coconut_typevar_A_3", infer_var
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #124 (line in Coconut source)
 _coconut_typevar_R_5 = _coconut.typing.TypeVar("_coconut_typevar_R_5", infer_variance=True)  #124 (line in Coconut source)
 if TYPE_CHECKING:  #124 (line in Coconut source)
-    Pipe: _coconut.typing.TypeAlias = 'Proxy[_coconut_typevar_A_3, _coconut_typevar_B_3, _coconut_typevar_R_5]'  #124 (line in Coconut source)
+    Pipe = _coconut.TypeAliasType("Pipe", 'Proxy[_coconut_typevar_A_3, _coconut_typevar_B_3, _coconut_typevar_R_5]', type_params=(_coconut_typevar_A_3, _coconut_typevar_B_3, _coconut_typevar_R_5,))  #124 (line in Coconut source)
 else:  #124 (line in Coconut source)
     Pipe = _coconut_type_alias('Pipe', 'Proxy[_coconut_typevar_A_3, _coconut_typevar_B_3, _coconut_typevar_R_5]', _coconut.globals(), None, None, (_coconut_typevar_A_3, _coconut_typevar_B_3, _coconut_typevar_R_5,))  #124 (line in Coconut source)
 

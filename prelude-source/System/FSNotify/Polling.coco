@@ -1,0 +1,90 @@
+"""
+System.FSNotify.Polling (from the fsnotify package): finding changes by
+looking at a directory every so often, and comparing. This works anywhere,
+but it can't tell that a file was closed, or that its attributes changed, and
+it misses what was made and removed again in between.
+"""
+
+import os
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM_
+from prelude.base.io import IO
+from prelude.base.types import Unit
+from prelude.Control.Concurrent import threadDelay
+from prelude.Control.Concurrent.Async import async_, cancel
+from prelude.Data.Time.Clock import UTCTime, getCurrentTime
+from prelude.System.FSNotify.Types import (
+    Action, Added, Event, EventIsDirectory, IsDirectory, IsFile, Modified, Removed, StopListening,
+)
+
+#: when each path was last modified, and which kind of thing it is
+type _Snapshot = T.Mapping[str, (int; EventIsDirectory)]
+
+
+def _info(entry: os.DirEntry[str]) -> (str; (int; EventIsDirectory))$[]:
+    """What a snapshot has for a path, if it's still there and isn't a broken link."""
+    try:
+        kind = IsDirectory() if entry.is_dir() else IsFile()
+        return [(entry.path, (entry.stat().st_mtime_ns, kind))]
+    except OSError:
+        return []
+
+
+def _inside(recursive: bool, entry: os.DirEntry[str]) -> (str; (int; EventIsDirectory))$[]:
+    if not (recursive and entry.is_dir(follow_symlinks=False)):
+        return []
+    try:
+        return _snapshot(True, entry.path).items()
+    except OSError:
+        return []
+
+
+def _snapshot(recursive: bool, path: str) -> _Snapshot:
+    with os.scandir(path) as found:
+        entries = list(found)
+    return dict(flatten(flatten([_info(e), _inside(recursive, e)] for e in entries)))
+
+
+def _changes(before: _Snapshot, after: _Snapshot, now: UTCTime) -> T.List[Event] =
+    """What happened between two snapshots. (That something in a directory changed isn't news about it.)"""
+    [
+        *(Added(path, now, kind) for path, (_, kind) in after.items() if path not in before),
+        *(
+            Modified(path, now, kind) for path, (time, kind) in after.items()
+            if kind == IsFile() and path in before and before[path] != (time, kind)
+        ),
+        *(Removed(path, now, kind) for path, (_, kind) in before.items() if path not in after),
+    ]
+
+
+def _look(recursive: bool, path: str, before: _Snapshot) -> _Snapshot:
+    """What's in the directory now, or what was if it can't be read."""
+    try:
+        return _snapshot(recursive, path)
+    except OSError:
+        return before
+
+
+@do
+async def _poll(interval: int, recursive: bool, path: str, callback: Action, before: _Snapshot) -> IO[Unit]:
+    await threadDelay(interval)
+    after = await IO(() => _look(recursive, path, before))
+    now = await getCurrentTime
+    await mapM_(callback, _changes(before, after, now))
+    return _poll(interval, recursive, path, callback, after)
+
+
+@do
+async def listen(interval: int, recursive: bool, path: str, callback: Action) -> IO[StopListening]:
+    """Watches a directory by looking at it every interval microseconds."""
+    real = os.path.realpath(path)
+    before = await IO(() => _snapshot(recursive, real))
+    polling = await async_(_poll(interval, recursive, real, callback, before))
+    return IO.__pure__(cancel(polling))
+
+
+__all__ = [
+    "listen",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x35896261
+# __coconut_hash__ = 0x60f08ad4
 
-# Compiled with Coconut version 3.4.0-post_dev28
+# Compiled with Coconut version 3.4.0-post_dev31
 # This file was compiled from ../../../prelude-source/Data/XML/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ namespace, as "{http://www.w3.org/1999/xhtml}p"; and it's equal to that str.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev28', '39', True)
+_coconut_header_info = ('3.4.0-post_dev31', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -563,7 +563,7 @@ class Prologue(_coconut.typing.NamedTuple("Prologue", [("prologueBefore", '_coco
     if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('prologueBefore', 'prologueDoctype', 'prologueAfter'))  #101 (line in Coconut source)
 
 if TYPE_CHECKING:  #112 (line in Coconut source)
-    Attributes: _coconut.typing.TypeAlias = '_coconut.typing.Sequence[(_coconut.typing.Tuple[Name, _coconut.typing.Sequence[Content]])]'  #112 (line in Coconut source)
+    Attributes = _coconut.TypeAliasType("Attributes", '_coconut.typing.Sequence[(_coconut.typing.Tuple[Name, _coconut.typing.Sequence[Content]])]')  #112 (line in Coconut source)
 else:  #112 (line in Coconut source)
     Attributes = _coconut_type_alias('Attributes', '_coconut.typing.Sequence[(_coconut.typing.Tuple[Name, _coconut.typing.Sequence[Content]])]', _coconut.globals())  #112 (line in Coconut source)
 
