@@ -1,0 +1,134 @@
+"""
+Bound (the bound package): for languages with variables, such as functions'
+arguments and let. A Scope is a term in which some variables are bound, and
+putting a term in place of a variable (instantiate, or bind) never captures the
+variables of another scope.
+
+A language is a type with a parameter for its variables' names, a constructor
+for a variable, and a Scope wherever it binds some. makeBound makes it a Monad,
+whose bind is substitution:
+
+    union Exp[A] from Monadic[A]:
+        data V(name: A)
+        data App(function: Exp[A], argument: Exp[A])
+        data Lam(body: Scope[Unit, Exp, A])
+
+    makeBound(Exp)
+
+    def lam(name: str, body: Exp[str]) -> Exp[str] = Lam(abstract1(name, body))
+
+    case def whnf[A]:
+        type(term: Exp[A]) -> Exp[A]
+        case(App(f, x)):
+            match whnf(f):
+                case Lam(body):
+                    return whnf(instantiate1(x, body))
+                case other:
+                    return App(other, x)
+        case(term) = term
+
+    lam("x", V("x")) == lam("y", V("y"))    # True: a bound variable's name doesn't matter
+    whnf(App(lam("x", lam("y", V("x"))), V("y")))   # a function whose result is always the outer y
+
+Haskell's Bound.Scope.Simple isn't here: it's the same, but slower to
+instantiate.
+"""
+
+from prelude.Bound.Var import (
+    Var,
+    B,
+    F,
+    unvar,
+    _B,
+    _F,
+)  # NOQA (re-exported)
+from prelude.Bound.Class import (
+    boundBind,
+)  # NOQA (re-exported)
+from prelude.Bound.Scope import (
+    Scope,
+    abstract,
+    abstract1,
+    abstractEither,
+    instantiate,
+    instantiate1,
+    instantiateEither,
+    instantiateVars,
+    splat,
+    fromScope,
+    toScope,
+    bindings,
+    mapBound,
+    mapScope,
+    liftMBound,
+    liftMScope,
+    foldMapBound,
+    foldMapScope,
+    traverseBound_,
+    traverseScope_,
+    mapMBound_,
+    mapMScope_,
+    traverseBound,
+    traverseScope,
+    mapMBound,
+    mapMScope,
+    hoistScope,
+    transverseScope,
+    bitransverseScope,
+    bitraverseScope,
+)  # NOQA (re-exported)
+from prelude.Bound.Term import (
+    substitute,
+    substituteVar,
+    isClosed,
+    closed,
+)  # NOQA (re-exported)
+from prelude.Bound.TH import (
+    makeBound,
+)  # NOQA (re-exported)
+
+
+__all__ = [
+    "Var",
+    "B",
+    "F",
+    "unvar",
+    "_B",
+    "_F",
+    "boundBind",
+    "Scope",
+    "abstract",
+    "abstract1",
+    "abstractEither",
+    "instantiate",
+    "instantiate1",
+    "instantiateEither",
+    "instantiateVars",
+    "splat",
+    "fromScope",
+    "toScope",
+    "bindings",
+    "mapBound",
+    "mapScope",
+    "liftMBound",
+    "liftMScope",
+    "foldMapBound",
+    "foldMapScope",
+    "traverseBound_",
+    "traverseScope_",
+    "mapMBound_",
+    "mapMScope_",
+    "traverseBound",
+    "traverseScope",
+    "mapMBound",
+    "mapMScope",
+    "hoistScope",
+    "transverseScope",
+    "bitransverseScope",
+    "bitraverseScope",
+    "substitute",
+    "substituteVar",
+    "isClosed",
+    "closed",
+    "makeBound",
+]

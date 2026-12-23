@@ -85,8 +85,8 @@ case def _from_json:
     case(x `isinstance` str) = _from_tagged(x[:1], x[1:])
     case(x `isinstance` _abc.Mapping) =
         values = mapM(_from_json, list(x.values()))
-        either(Left, ys => Right(PersistMap(tuple(zip(x, ys)))), values)
-    case(x `isinstance` _abc.Sequence) = either(Left, ys => Right(PersistList(tuple(ys))), mapM(_from_json, list(x)))
+        values.__fmap__(ys => PersistMap(tuple(zip(x, ys))))
+    case(x `isinstance` _abc.Sequence) = mapM(_from_json, list(x)).__fmap__(ys => PersistList(tuple(ys)))
     case(x) = Right(PersistDouble(float(x)))
 
 
@@ -94,10 +94,10 @@ case def _from_tagged:
     type(tag: str, text: str) -> Either[str, PersistValue]
     case("s", text) = Right(PersistText(text))
     case("b", text) = _base64_decoded(text)
-    case("r", text) = either(Left, PersistRational ..> Right, _rational(text))
-    case("d", text) = either(Left, PersistDay ..> Right, parseDay(text))
-    case("t", text) = either(Left, PersistTimeOfDay ..> Right, _time_of_day(text))
-    case("u", text) = either(Left, PersistUTCTime ..> Right, parseUTCTime(text))
+    case("r", text) = _rational(text).__fmap__(PersistRational)
+    case("d", text) = parseDay(text).__fmap__(PersistDay)
+    case("t", text) = _time_of_day(text).__fmap__(PersistTimeOfDay)
+    case("u", text) = parseUTCTime(text).__fmap__(PersistUTCTime)
     case(_, _) = Left("Not a value of Persistent's: it doesn't start with the letter of a type")
 
 

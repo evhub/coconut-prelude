@@ -31,7 +31,7 @@ case def fromString:
     case(s, tp=str if tp `defines` "__fromString__") = method(tp, "__fromString__")(s)
     case(s, tp=str if tp is str) = s
     case(s, tp=str if tp is bytes) = s.encode("latin-1")
-    case(s, tp=str if tp `issubclass` Wrapper) = tp(s)
+    case(s, tp=str if tp `issubclass` Wrapper) = tp(s)  # type: ignore
     case(_, tp=str) = noInstance("IsString", tp)
 
 

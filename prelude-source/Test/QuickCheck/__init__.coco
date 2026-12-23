@@ -291,7 +291,7 @@ case def _arbitrary_as:
         origin if origin in (frozenset, set) else frozenset
     )
     case(origin, args, _ if origin in (dict, _abc.Mapping)) = (
-        listOf(arbitrary(tuple[args] if args else tuple[int, int])) |> fmap$(dict)
+        listOf(arbitrary(tuple[args] if args else tuple[int, int])) |> fmap$(dict)  # type: ignore
     )
     case(origin, args, _ if origin is Maybe or origin is Just) = frequency(
         [(1, Gen.__pure__(nothing)), (3, arbitrary(args[0] if args else int) |> fmap$(Just))]

@@ -1,0 +1,98 @@
+"""
+Control.Monad.Bayes.Sequential.Coroutine: a model that stops after each of its
+factors, so that something can be done with it there, such as resampling.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Left, Right, either
+from prelude.Control.Monad.Bayes.Class import score
+from prelude.Control.Monad.Bayes.Internal import At, Done, Measure, Score, Step, again, remaining, resume, start
+
+
+data SequentialT[A](resume: T.Any):
+    """
+    newtype SequentialT m a = SequentialT { runSequentialT :: Coroutine (Await ()) m a }
+    -- a model's first part, as an action of some monad like PopulationT, which
+    --  gives either the rest of the model or its result
+    """
+    def __repr__(self) -> str = "<SequentialT>"
+
+
+def _until_score(step: Step) -> Measure[Either[Measure[T.Any], T.Any]]:
+    match step:
+        case Done(x):
+            return Measure.__pure__(Right(x))
+        case At(Score(w), conts):
+            return Measure(Score(w)).__fmap__(_ => Left(remaining(resume((), conts))))
+        case At(instruction, conts):
+            return again(instruction, conts, _until_score)
+
+
+case def sequential[A]:
+    """A model as one that stops after its factors."""
+    type(m: Measure[A] | SequentialT[A]) -> SequentialT[A]
+    case(SequentialT(_) as m) = m
+    case(m) = SequentialT(_until_score(start(m)))
+
+
+#: suspend :: Monad m => SequentialT m () -- a place to stop in a model, that isn't a factor
+suspend: Measure[T.Any] = score(1)
+
+
+def finish(m: Measure[T.Any] | SequentialT[T.Any]) -> T.Any =
+    """
+    finish :: Monad m => SequentialT m a -> m a
+    -- does all of what's left without stopping
+    """
+    sequential(m).resume.__bind__(either$(ident, Measure.__pure__))
+
+
+def advance[A](m: Measure[A] | SequentialT[A]) -> SequentialT[A] =
+    """
+    advance :: Monad m => SequentialT m a -> SequentialT m a
+    -- goes on to the next stop
+    """
+    SequentialT(
+        sequential(m).resume.__bind__(either$(rest => sequential(rest).resume, x => Measure.__pure__(Right(x))))
+    )
+
+
+def finished(m: Measure[T.Any] | SequentialT[T.Any]) -> T.Any =
+    """
+    finished :: Monad m => SequentialT m a -> m Bool
+    -- whether there are no more stops
+    """
+    sequential(m).resume.__fmap__(either$(const(False), const(True)))
+
+
+def hoistFirst[A](func: T.Any -> T.Any, m: Measure[A] | SequentialT[A]) -> SequentialT[A] =
+    """
+    hoistFirst :: (forall x. m x -> m x) -> SequentialT m a -> SequentialT m a
+    -- changes what's before the next stop
+    """
+    SequentialT(func(sequential(m).resume))
+
+
+def sequentially(func: T.Any -> T.Any, n: int, m: Measure[T.Any] | SequentialT[T.Any]) -> T.Any =
+    """
+    sequentially :: Monad m => (forall x. m x -> m x) -> Int -> SequentialT m a -> m a
+    -- does func to the model at each of its first n stops
+    """
+    finish(reduce((so_far, _) => advance(hoistFirst(func, so_far)), range(n), sequential(m)))
+
+
+sis = sequentially
+
+
+__all__ = [
+    "SequentialT",
+    "sequential",
+    "suspend",
+    "finish",
+    "advance",
+    "finished",
+    "hoistFirst",
+    "sequentially",
+    "sis",
+]

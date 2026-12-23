@@ -1,0 +1,460 @@
+"""
+Numeric.Units.Dimensional.Internal: quantities and units. Import them from
+prelude.Numeric.Units.Dimensional.
+"""
+
+import math as _math
+import typing as T
+from fractions import Fraction as _Fraction
+
+import prelude.base.num as _num
+from prelude.base.num import FloatingNumber
+from prelude.base.show import \show
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.ExactPi import approximateValue, asExactPi, Exact, ExactPi, isExactOne, isExactZero, toExactRational
+from prelude.Numeric.Units.Dimensional.Dimensions import (
+    AnyDimension,
+    Dim,
+    DimensionError,
+    DOne,
+    DynamicDimension,
+    fractionalPower,
+    SomeDimension,
+)
+from prelude.Numeric.Units.Dimensional.UnitNames import baseUnitName, MetricAtomic, One, UnitName
+
+
+class Quantity[D, A](FloatingNumber):
+    """
+    type Quantity = Dimensional DQuantity
+    -- a number of units, kept as how many of the SI's it is
+
+    +, -, and comparisons are for quantities of the same dimension, and *, /,
+    and ** make quantities of others. A plain number is a dimensionless
+    quantity, and 0 has any dimension.
+    """
+    __slots__ = ("value", "dim")
+    # so that numpy leaves its arrays' operators to these
+    __array_ufunc__ = None
+
+    value: A
+    dim: Dim?
+
+    def __init__(self, value: A, dim: Dim? = Dim()) -> None:
+        self.value = value  # NOQA (setting up the new object)
+        self.dim = dim  # NOQA (setting up the new object)
+
+    def __dynamicDimension__(self) -> DynamicDimension = (
+        AnyDimension() if self.dim is None else SomeDimension(self.dim)
+    )
+
+    # Showing:
+
+    def __repr__(self) -> str = f"{self.value!r}{_unit_after(self.dim)}"
+
+    def __show__(self) -> str = f"{show(self.value)}{_unit_after(self.dim)}"
+
+    def __format__(self, spec: str) -> str = f"{format(self.value, spec)}{_unit_after(self.dim)}"
+
+    # Comparing:
+
+    def __eq__(self, other: T.Any) -> bool:
+        that = _quantity(other)
+        return that is not None and (
+            self.dim == that.dim or self.dim is None or that.dim is None
+        ) and bool(self.value == that.value)
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.value)
+
+    def __lt__[B](self, other: Quantity[D, B] | float) -> bool = _together("<", (<), self, other)[1]
+
+    def __le__[B](self, other: Quantity[D, B] | float) -> bool = _together("<=", (<=), self, other)[1]
+
+    def __gt__[B](self, other: Quantity[D, B] | float) -> bool = _together(">", (>), self, other)[1]
+
+    def __ge__[B](self, other: Quantity[D, B] | float) -> bool = _together(">=", (>=), self, other)[1]
+
+    def __bool__(self) -> bool = bool(self.value)
+
+    # Arithmetic:
+
+    def __add__[B](self, other: Quantity[D, B] | float) -> Quantity[D, A] = _combined("+", (+), self, other)
+
+    def __radd__(self, other: float) -> Quantity[D, A] = _combined("+", (+), other, self)
+
+    def __sub__[B](self, other: Quantity[D, B] | float) -> Quantity[D, A] = _combined("-", (-), self, other)
+
+    def __rsub__(self, other: float) -> Quantity[D, A] = _combined("-", (-), other, self)
+
+    @T.overload
+    def __mul__(self, other: Quantity[T.Any, T.Any] | Unit[T.Any]) -> Quantity[T.Any, A]: ...
+
+    @T.overload
+    def __mul__(self, other: T.Any) -> Quantity[D, A]: ...
+
+    def __mul__(self, other: T.Any) -> T.Any:
+        that = _quantity(other)
+        return NotImplemented if that is None else Quantity(self.value * that.value, _dims((*), self.dim, that.dim))
+
+    def __rmul__(self, other: T.Any) -> Quantity[D, A] = Quantity(other * self.value, self.dim)
+
+    @T.overload
+    def __truediv__(self, other: Quantity[T.Any, T.Any] | Unit[T.Any]) -> Quantity[T.Any, A]: ...
+
+    @T.overload
+    def __truediv__(self, other: T.Any) -> Quantity[D, A]: ...
+
+    def __truediv__(self, other: T.Any) -> T.Any:
+        that = _quantity(other)
+        return NotImplemented if that is None else Quantity(self.value / that.value, _dims((/), self.dim, that.dim))
+
+    def __rtruediv__(self, other: T.Any) -> Quantity[T.Any, A] = Quantity(
+        other / self.value, _dims((/), Dim(), self.dim)
+    )
+
+    def __pow__(self, n: T.Any) -> Quantity[T.Any, A]:
+        power = _plain("**", _quantity(n))
+        return Quantity(self.value**power, None if self.dim is None else _raised(self.dim, power))
+
+    def __rpow__(self, x: T.Any) -> Quantity[DOne, A] = Quantity(x ** _plain("**", self))
+
+    def __neg__(self) -> Quantity[D, A] = Quantity(-self.value, self.dim)  # type: ignore[operator]
+
+    def __pos__(self) -> Quantity[D, A] = self
+
+    def __abs__(self) -> Quantity[D, A] = Quantity(abs(self.value), self.dim)  # type: ignore[arg-type]
+
+    def __signum__(self) -> Quantity[DOne, A] = Quantity(_num.signum(self.value))  # type: ignore[type-var]
+
+    def __float__(self) -> float = float(_plain("float", self))
+
+    def __mappend__[B](self, other: Quantity[D, B]) -> Quantity[D, A] = self + other
+
+    @staticmethod
+    def __mempty__() -> Quantity[T.Any, T.Any] = Quantity(0, None)
+
+    def __fmap__[B](self, func: A -> B) -> Quantity[DOne, B] = Quantity(func(_plain("fmap", self)))
+
+    def __isNaN__(self) -> bool = _num.isNaN(self.value)
+
+    def __isInfinite__(self) -> bool = _num.isInfinite(self.value)
+
+    # Floating's functions, of plain numbers:
+
+    def __sqrt__(self) -> Quantity[T.Any, A] = nroot(2, self)
+
+    def __exp__(self) -> Quantity[DOne, A] = _applied("exp", _num.exp, self)
+
+    def __log__(self) -> Quantity[DOne, A] = _applied("log", _num.log, self)
+
+    def __sin__(self) -> Quantity[DOne, A] = _applied("sin", _num.sin, self)
+
+    def __cos__(self) -> Quantity[DOne, A] = _applied("cos", _num.cos, self)
+
+    def __tan__(self) -> Quantity[DOne, A] = _applied("tan", _num.tan, self)
+
+    def __asin__(self) -> Quantity[DOne, A] = _applied("asin", _num.asin, self)
+
+    def __acos__(self) -> Quantity[DOne, A] = _applied("acos", _num.acos, self)
+
+    def __atan__(self) -> Quantity[DOne, A] = _applied("atan", _num.atan, self)
+
+    def __sinh__(self) -> Quantity[DOne, A] = _applied("sinh", _num.sinh, self)
+
+    def __cosh__(self) -> Quantity[DOne, A] = _applied("cosh", _num.cosh, self)
+
+    def __tanh__(self) -> Quantity[DOne, A] = _applied("tanh", _num.tanh, self)
+
+    def __asinh__(self) -> Quantity[DOne, A] = _applied("asinh", _num.asinh, self)
+
+    def __acosh__(self) -> Quantity[DOne, A] = _applied("acosh", _num.acosh, self)
+
+    def __atanh__(self) -> Quantity[DOne, A] = _applied("atanh", _num.atanh, self)
+
+    def __log1p__(self) -> Quantity[DOne, A] = _applied("log1p", _num.log1p, self)
+
+    def __expm1__(self) -> Quantity[DOne, A] = _applied("expm1", _num.expm1, self)
+
+    def __atan2__(self, x: T.Any) -> Quantity[DOne, A] = Quantity(_together("atan2", _num.atan2, self, x)[1])
+
+    def __ratan2__(self, y: T.Any) -> Quantity[DOne, A] = Quantity(_together("atan2", _num.atan2, y, self)[1])
+
+
+type Dimensionless[A] = Quantity[DOne, A]
+
+
+class Unit[D]:
+    """
+    type Unit m = Dimensional (DUnit m)
+    -- something to measure with: its name, how many of the SI's unit it is,
+    --  and its dimension
+
+    3 * meter is a quantity, and meter / second and meter ** 2 are units.
+    """
+    __slots__ = ("name", "exactValue", "dim")
+    __array_ufunc__ = None
+
+    name: UnitName
+    exactValue: ExactPi
+    dim: Dim
+
+    def __init__(self, name: UnitName, exactValue: ExactPi, dim: Dim) -> None:
+        self.name = name  # NOQA (setting up the new object)
+        self.exactValue = exactValue  # NOQA (setting up the new object)
+        self.dim = dim  # NOQA (setting up the new object)
+
+    def __dynamicDimension__(self) -> DynamicDimension = SomeDimension(self.dim)
+
+    def __repr__(self) -> str = (
+        f"The unit {show(self.name)}, with value {self.exactValue!r} (or {float(self.exactValue)})"
+    )
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Unit and (self.name, self.exactValue, self.dim) == (other.name, other.exactValue, other.dim)
+
+    def __hash__(self) -> int = hash((self.exactValue, self.dim))
+
+    @T.overload
+    def __mul__(self, other: Unit[T.Any]) -> Unit[T.Any]: ...
+
+    @T.overload
+    def __mul__[A](self, other: Quantity[T.Any, A]) -> Quantity[T.Any, A]: ...
+
+    def __mul__(self, other: T.Any) -> T.Any:
+        if other `isinstance` Unit:
+            return Unit(self.name * other.name, self.exactValue * other.exactValue, self.dim * other.dim)
+        return measured(1, self) * other if other `isinstance` Quantity else NotImplemented
+
+    def __rmul__[A](self, x: A) -> Quantity[D, A] = measured(x, self)
+
+    @T.overload
+    def __truediv__(self, other: Unit[T.Any]) -> Unit[T.Any]: ...
+
+    @T.overload
+    def __truediv__[A](self, other: Quantity[T.Any, A]) -> Quantity[T.Any, A]: ...
+
+    def __truediv__(self, other: T.Any) -> T.Any:
+        if other `isinstance` Unit:
+            return Unit(self.name / other.name, self.exactValue / other.exactValue, self.dim / other.dim)
+        return measured(1, self) / other if other `isinstance` Quantity else NotImplemented
+
+    def __rtruediv__[A](self, x: A) -> Quantity[T.Any, A] = measured(x, self**-1)
+
+    def __pow__(self, n: int) -> Unit[T.Any] = Unit(self.name**n, self.exactValue**n, self.dim**n)
+
+    def __mappend__(self, other: Unit[T.Any]) -> Unit[T.Any] = self * other
+
+    @staticmethod
+    def __mempty__() -> Unit[T.Any] = one
+
+
+# Numbers and units:
+
+
+def measured[D, A](x: A, unit: Unit[D]) -> Quantity[D, A] =
+    """
+    (*~) :: Num a => a -> Unit m d a -> Quantity d a
+    -- this many of a unit
+    """
+    Quantity(_scaled(x, unit.exactValue), unit.dim)
+
+
+def numberOf[D, A](x: Quantity[D, A], unit: Unit[D]) -> A =
+    """
+    (/~) :: Fractional a => Quantity d a -> Unit m d a -> a
+    -- how many of a unit it is
+    """
+    _scaled(_together("/~", (value, _) => value, x, Quantity(1, unit.dim))[1], 1 / unit.exactValue)
+
+
+case def _scaled:
+    """x times this many, which is exact if it can be."""
+    type(x: T.Any, by: ExactPi) -> T.Any
+    case(x, by if isExactOne(by)) = x
+    case(x `isinstance` (Quantity, Unit), _):
+        raise TypeError(f"{x!r} has a unit already")
+    case(x `isinstance` ExactPi, by) = x * by
+    case(x `isinstance` float, by) = _float_scaled(x, by)
+    case(x `isinstance` int, Exact(0, by)) = whole.numerator if whole.denominator == 1 else float(whole) where:
+        whole = x * by
+    case(x, Exact(z, by)) = scaled * _math.pi**z if z else scaled where:
+        scaled = x * by.numerator / by.denominator
+    case(x, by) = x * float(by)
+
+
+def _float_scaled(x: float, by: ExactPi) -> float:
+    """Divided if by is less than 1, since a divisor that's a whole number is exact."""
+    inverse = toExactRational(1 / by)
+    match inverse:
+        case Just(q) if q.denominator == 1:
+            return x / q.numerator
+        case _:
+            return x * approximateValue(by)
+
+
+# Quantities together:
+
+
+case def _quantity:
+    """x as a quantity: one of a unit, and a plain number, which has any dimension if it's 0."""
+    type(x: T.Any) -> Quantity[T.Any, T.Any]?
+    case(x `isinstance` Quantity) = x
+    case(x `isinstance` Unit) = measured(1, x)
+    case(0 as x if x `isinstance` int) = Quantity(x, None)
+    case(x if x `isinstance` str or x is None) = None
+    case(x) = Quantity(x)
+
+
+def _dims(func: (Dim, Dim) -> Dim, x: Dim?, y: Dim?) -> Dim? =
+    None if x is None or y is None else func(x, y)
+
+
+def _together(name: str, func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> (Dim?; T.Any):
+    """func of the values of two quantities of the same dimension, and what that is."""
+    first, second = _quantity(x), _quantity(y)
+    if first is None or second is None:
+        raise TypeError(f"{name} needs two quantities, not {x!r} and {y!r}")
+    if first.dim is not None and second.dim is not None and first.dim != second.dim:
+        raise DimensionError(
+            f"{name} needs two of the same dimension, not {_described(first.dim)} and {_described(second.dim)}"
+        )
+    return (second.dim if first.dim is None else first.dim, func(first.value, second.value))
+
+
+def _combined(name: str, func: (T.Any, T.Any) -> T.Any, x: T.Any, y: T.Any) -> T.Any =
+    Quantity(value, dim) where:
+        dim, value = _together(name, func, x, y)
+
+
+_dimension_names = ("length", "mass", "time", "current", "temperature", "amount", "luminosity")
+
+
+def _described(dim: Dim) -> str:
+    """Such as "length / time (m s^-1)"."""
+    def shown(powers: T.Any) -> str = " * ".join(name if n == 1 else f"{name}^{n}" for name, n in powers) or "1"
+
+    named = [*zip(_dimension_names, dim)]
+    above, below = [(name, n) for name, n in named if n > 0], [(name, -n) for name, n in named if n < 0]
+    if not above and not below:
+        return "a plain number"
+    return f"{shown(above)}{' / ' if below else ''}{' / '.join(shown([each]) for each in below)} ({show(baseUnitName(dim))})"
+
+
+def _plain(name: str, x: T.Any) -> T.Any:
+    """The number that a dimensionless quantity is."""
+    if x is None:
+        raise TypeError(f"{name} needs a number")
+    if x.dim is not None and any(x.dim):
+        raise DimensionError(f"{name} needs a plain number, not {_described(x.dim)}")
+    return x.value
+
+
+def _raised(dim: Dim, n: T.Any) -> Dim:
+    """dim ** n, if that's a dimension."""
+    if not any(dim):
+        return dim
+    match fractionalPower(dim, n):
+        case Just(found):
+            return found
+        case _:
+            raise DimensionError(f"{_described(dim)} to the power of {n} isn't made of whole powers")
+
+
+def _applied(
+    name: str, func: T.Any, x: Quantity[T.Any, T.Any]
+) -> Quantity[DOne, T.Any] = Quantity(func(_plain(name, x)))
+
+
+def _unit_after(dim: Dim?) -> str =
+    f"\xa0{show(baseUnitName(dim))}" if dim is not None and any(dim) else ""
+
+
+def nroot[A](n: int, x: Quantity[T.Any, A]) -> Quantity[T.Any, A] =
+    """
+    nroot :: Floating a => Proxy n -> Quantity d a -> Quantity (NRoot d n) a
+    """
+    Quantity(
+        _num.sqrt(x.value) if n == 2 else x.value ** (1 / n),  # type: ignore[operator]
+        None if x.dim is None else _raised(x.dim, _Fraction(1, n)),
+    )
+
+
+# Units:
+
+
+one: Unit[DOne] = Unit(One(), Exact(0, _Fraction(1)), Dim())
+
+
+def siUnit(dim: Dim) -> Unit[T.Any] =
+    """
+    siUnit :: (KnownDimension d, Num a) => Unit NonMetric d a
+    -- the SI's unit for something of this dimension
+    """
+    Unit(baseUnitName(dim), Exact(0, _Fraction(1)), dim)
+
+
+def mkUnit[D](name: UnitName, factor: ExactPi | float | _Fraction, unit: Unit[D]) -> Unit[D]:
+    """A new unit that's this many of another one."""
+    exact = asExactPi(factor)
+    if isExactZero(exact):
+        raise ValueError("Supplying zero as a conversion factor is not valid.")
+    return Unit(name, exact * unit.exactValue, unit.dim)
+
+
+def mkUnitR[D](name: UnitName, factor: ExactPi | float | _Fraction, unit: Unit[D]) -> Unit[D] =
+    """
+    mkUnitR :: Floating a => UnitName m -> ExactPi -> Unit m1 d a -> Unit m d a
+    -- a new unit that's this many of another one. A float is the number that
+    --  it's written as, and Data.ExactPi has multiples of pi
+    """
+    mkUnit(name, factor, unit)
+
+
+def mkUnitQ[D](name: UnitName, factor: float | _Fraction, unit: Unit[D]) -> Unit[D] =
+    """
+    mkUnitQ :: Fractional a => UnitName m -> Rational -> Unit m1 d a -> Unit m d a
+    """
+    mkUnit(name, factor, unit)
+
+
+def mkUnitZ[D](name: UnitName, factor: float, unit: Unit[D]) -> Unit[D] =
+    """
+    mkUnitZ :: Num a => UnitName m -> Integer -> Unit m1 d a -> Unit m d a
+    """
+    mkUnit(name, factor, unit)
+
+
+def showIn[D, A](unit: Unit[D], x: Quantity[D, A]) -> str:
+    """
+    showIn :: (Show a, Fractional a) => Unit m d a -> Quantity d a -> String
+    """
+    after = "" if unit.name == One() else f"\xa0{show(unit.name)}"
+    return show(numberOf(x, unit)) + after
+
+
+def strengthen[D](unit: Unit[D]) -> Maybe[Unit[D]] =
+    """
+    strengthen :: Unit m d a -> Maybe (Unit Metric d a)
+    -- the unit, if it can have a prefix
+    """
+    Just(unit) if unit.name `isinstance` MetricAtomic else nothing
+
+
+__all__ = [
+    "Quantity",
+    "Dimensionless",
+    "Unit",
+    "measured",
+    "numberOf",
+    "nroot",
+    "one",
+    "siUnit",
+    "mkUnit",
+    "mkUnitR",
+    "mkUnitQ",
+    "mkUnitZ",
+    "showIn",
+    "strengthen",
+]

@@ -240,7 +240,7 @@ case def _from_form:
     case(origin, args, form if origin in (list, _abc.Sequence, _abc.Iterable)) =
         \fmap(
             entries => [(key, value) for key, values in entries for value in values],
-            toEntriesByKey(*type_parts(args[0])[1], form),
+            toEntriesByKey(*type_parts(args[0])[1], form),  # type: ignore
         )
     case(origin, args, form if origin `hasattr` "_fields") =
         genericFromForm(defaultFormOptions, origin[args] if args else origin, form)
@@ -286,7 +286,7 @@ case def _from_values:
     type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, key: str, form: Form) -> Either[str, T.Any]
     case(origin, args, _, key, form if origin is Maybe or origin is Just) = parseMaybe(args[0], key, form)
     case(==T.Union, args, _, key, form if type(None) in args) =
-        \fmap(maybe$(None, ident), parseMaybe(T.Union[tuple(tp for tp in args if tp is not type(None))], key, form))
+        \fmap(maybe$(None, ident), parseMaybe(T.Union[tuple(tp for tp in args if tp is not type(None))], key, form))  # type: ignore
     case(origin, args, _, key, form if origin in (list, _abc.Sequence, _abc.Iterable)) = parseAll(args[0], key, form)
     case(_, _, tp, key, form) = parseUnique(tp, key, form)
 

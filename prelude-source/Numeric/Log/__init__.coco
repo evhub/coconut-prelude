@@ -1,0 +1,180 @@
+"""
+Numeric.Log (the log-domain package): numbers that are kept as their
+logarithms, so that the product of a great many probabilities doesn't
+become 0.
+
+    p = toLog(0.5) ** 5000      # as a float, it's 0
+    p.ln                        # -3465.7359027997266
+    p / p * 0.25                # 0.25, since a float beside a Log is turned into one
+
+Exp(x) is the number whose logarithm is x, toLog(x) is x itself, and float(p)
+gives it back. Only numbers that aren't negative have a Log.
+"""
+
+import functools as _functools
+import math as _math
+import typing as T
+
+from prelude.base.num import FloatingNumber, Rational
+from prelude.base.read import readsPrec
+
+
+@_functools.total_ordering
+class Log(FloatingNumber):
+    """
+    newtype Log a = Exp { ln :: a }
+    """
+    __slots__ = ("ln",)
+    ln: float
+
+    def __init__(self, ln: float) -> None:
+        self.ln = ln  # NOQA (setting up the new object)
+
+    def __eq__(self, other: T.Any) -> bool:
+        that = _asLog(other)
+        return that is not None and self.ln == that.ln
+
+    def __lt__(self, other: Log | float) -> bool = self.ln < toLog(other).ln
+
+    def __hash__(self) -> int = hash(self.ln)
+
+    def __bool__(self) -> bool = self.ln != -_math.inf
+
+    def __float__(self) -> float = _exp(self.ln)
+
+    def __int__(self) -> int = int(float(self))
+
+    def __round__(self, digits: int? = None) -> T.Any = round(float(self), digits)
+
+    def __floor__(self) -> int = _math.floor(float(self))
+
+    def __ceil__(self) -> int = _math.ceil(float(self))
+
+    def __toRational__(self) -> T.Any = Rational(float(self))
+
+    def __repr__(self) -> str = f"Exp({self.ln!r})"
+
+    def __show__(self) -> str = str(float(self))
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (Log; str)[] =
+        [(toLog(x), rest) for x, rest in readsPrec(d, s) if x `isinstance` (int, float) and x >= 0]
+
+    def __fmap__(self, func: float -> float) -> Log = Log(func(self.ln))
+
+    # Arithmetic:
+
+    def __mul__(self, other: Log | float) -> Log = Log(self.ln + toLog(other).ln)
+
+    def __rmul__(self, other: float) -> Log = self * other
+
+    def __truediv__(self, other: Log | float) -> Log = Log(self.ln - toLog(other).ln)
+
+    def __rtruediv__(self, other: float) -> Log = toLog(other) / self
+
+    def __add__(self, other: Log | float) -> Log:
+        x, y = self.ln, toLog(other).ln
+        more, less = (x, y) if x >= y else (y, x)
+        return Log(more if less == more and _math.isinf(more) else more + _math.log1p(_math.exp(less - more)))
+
+    def __radd__(self, other: float) -> Log = self + other
+
+    def __sub__(self, other: Log | float) -> Log:
+        x, y = self.ln, toLog(other).ln
+        return Log(
+            x if y == -_math.inf
+            else -_math.inf if x == y
+            else x + _math.log(-_math.expm1(y - x)) if x > y
+            else _math.nan
+        )
+
+    def __rsub__(self, other: float) -> Log = toLog(other) - self
+
+    def __pow__(self, other: Log | float) -> Log = Log(self.ln * float(other) if float(other) else 0.0)
+
+    def __rpow__(self, other: float) -> Log = toLog(other) ** self
+
+    def __abs__(self) -> Log = self
+
+    def __signum__(self) -> Log = Log(0.0) if self else self
+
+    # Floating's functions:
+
+    def __sqrt__(self) -> Log = Log(self.ln / 2)
+
+    def __exp__(self) -> Log = Log(float(self))
+
+    def __log__(self) -> Log = toLog(self.ln)
+
+    def __isNaN__(self) -> bool = _math.isnan(self.ln)
+
+    def __isInfinite__(self) -> bool = self.ln == _math.inf
+
+    # As a Monoid, it's a sum:
+
+    def __mappend__(self, other: Log) -> Log = self + other
+
+    @staticmethod
+    def __mempty__() -> Log = Log(-_math.inf)
+
+
+def Exp(ln: float) -> Log =
+    """
+    Exp :: a -> Log a
+    -- the number whose logarithm is this
+    """
+    Log(ln)
+
+
+def _exp(x: float) -> float = _math.inf if x > 709.78 else _math.exp(x)
+
+
+case def _asLog:
+    type(x: T.Any) -> Log?
+    case(class Log() as x) = x
+    case(x if x `isinstance` (int, float, Rational) and x >= 0) = toLog(x)  # type: ignore
+    case(_) = None
+
+
+case def toLog:
+    """
+    toLog :: Real a => a -> Log Double
+    -- the same number as a Log (Haskell's realToFrac, or a number that's
+    --  written where there should be a Log)
+    """
+    type(x: Log | float) -> Log
+    case(class Log() as x) = x
+    case(0) = Log(-_math.inf)
+    case(x if x > 0) = Log(_math.log(x) if x < _math.inf else _math.inf)
+    case(x if x != x) = Log(_math.nan)
+    case(x):
+        raise ValueError(f"toLog: {x} is negative, and only the numbers from 0 up have a logarithm")
+
+
+def \sum(xs: (Log | float)$[]) -> Log:
+    """
+    sum :: (RealFloat a, Foldable f) => f (Log a) -> Log a
+    -- more precise, and faster, than adding them one by one
+    """
+    lns = [toLog(x).ln for x in xs]
+    most = max(lns, default=-_math.inf)
+    return Log(
+        most if _math.isinf(most) or _math.isnan(most)
+        else most + _math.log(_math.fsum(_math.exp(ln - most) for ln in lns))
+    )
+
+
+def product(xs: (Log | float)$[]) -> Log =
+    """
+    product :: (RealFloat a, Foldable f) => f (Log a) -> Log a
+    """
+    Log(_math.fsum(toLog(x).ln for x in xs))
+
+
+__all__ = [
+    "Log",
+    "Exp",
+    "toLog",
+    "sum",
+    "product",
+]

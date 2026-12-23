@@ -241,7 +241,7 @@ case def lazy[A, M]:
     """
     type(thunk: () -> Parsec[A]) -> Parsec[A]
     type(thunk: () -> M) -> M
-    case(thunk) = _Lazy(thunk)
+    case(thunk) = _Lazy(thunk)  # type: ignore
 
 
 # The interpreter, which works as Text.Parsec's does: _parse runs a node,
@@ -956,7 +956,7 @@ case def many[A]:
     """
     type(p: Parsec[A]) -> Parsec[T.List[A]]
     type(p: T.Any) -> T.Any
-    case(p) = _Many(q) if q `isinstance` Liftable else _A.many(q) where:
+    case(p) = _Many(q) if q `isinstance` Liftable else _A.many(q) where:  # type: ignore
         q = _parser(p)
 
 

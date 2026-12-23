@@ -193,7 +193,7 @@ case def _codec:
     case(origin, args, _, name if origin in (Maybe, Just)) = dioptional(hasCodec(args[0] if args else T.Any, name))
     case(==T.Union, args, _, name if type(None) in args) =
         dimap(
-            x => nothing if x is None else Just(x), maybe$(None, ident), dioptional(hasCodec(inner, name))
+            x => nothing if x is None else Just(x), maybe$(None, ident), dioptional(hasCodec(inner, name))  # type: ignore
         ) where:
             inner = T.Union[tuple(arg for arg in args if arg is not type(None))]
     case(origin, args, _, name if origin in _collections):

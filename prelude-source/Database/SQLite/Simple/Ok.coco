@@ -37,7 +37,7 @@ union Result[A] from Monadic[A]:
 
         case def __bind__[B]:
             type(self, func: A -> Result[B]) -> Result[B]
-            case(Ok(x), func) = func(x) `asTypeOf` Ok(x)
+            case(Ok(x), func) = func(x) `asTypeOf` Ok(x)  # type: ignore
             case(Errors(errors), _) = Errors(errors)
 
         case def __alt__[B]:

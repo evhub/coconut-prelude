@@ -1,0 +1,204 @@
+"""
+Control.Monad.Bayes.Traced: a model that remembers what it drew, so that one
+of its numbers can be drawn again, for the Metropolis-Hastings algorithm.
+
+    unIO(sampler(mh(1000, model)))    # though its first results depend on where it starts
+
+In Haskell there are three versions (Basic, Static, and Dynamic) that keep the
+model in different ways, and this one does what Static does.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic
+from prelude.base.do_notation import do
+from prelude.base.classes import pure
+from prelude.Control.Monad.Bayes.Class import bernoulli, random, uniformD
+from prelude.Control.Monad.Bayes.Internal import (
+    At,
+    Done,
+    Lift,
+    Measure,
+    Score,
+    Step,
+    again,
+    byChance,
+    resume,
+    start,
+)
+from prelude.Numeric.Log import Log
+
+
+data Trace[A](variables: float[], output: A, probDensity: Log):
+    """
+    data Trace a = Trace { variables :: [Double], output :: a, probDensity :: Log Double }
+    -- a run of a model: the random numbers between 0 and 1 that everything it
+    --  drew was made from, its result, and the product of its factors
+    """
+    def __fmap__[B](self, func: A -> B) -> Trace[B] = Trace(self.variables, func(self.output), self.probDensity)
+
+    @staticmethod
+    def __pure__[B](x: B) -> Trace[B] = Trace((), x, Log(0.0))
+
+    def __bind__[B](self, func: A -> Trace[B]) -> Trace[B] = self.merge(func(self.output))
+
+    def merge[B](self, other: Trace[B]) -> Trace[B] =
+        """What happens in this one and then in another, whose result it has."""
+        Trace((*self.variables, *other.variables), other.output, self.probDensity * other.probDensity)
+
+
+data MHResult[A](success: bool, trace: Trace[A]):
+    """
+    data MHResult a = MHResult { success :: Bool, trace :: Trace a }
+    -- a step of the algorithm, and whether it went somewhere else
+    """
+
+
+def _replayed(scored: bool, us: T.Any, i: int, drawn: T.Any, weight: Log, step: Step) -> Measure[Trace[T.Any]]:
+    """
+    Runs a model with the numbers in us, from the one at i on, and then with
+    new ones. drawn is a linked list of those that have been used, last
+    first. If it's scored, the model's factors are the result's too.
+    """
+    match step:
+        case Done(x):
+            return Measure.__pure__(Trace(tuple(unfold(ident, drawn))[::-1], x, weight))
+        case At(Score(w) as instruction, conts) if scored:
+            return again(instruction, conts, _replayed$(scored, us, i, drawn, weight * w))
+        case At(Score(w), conts):
+            return _replayed(scored, us, i, drawn, weight * w, resume((), conts))
+        case At(Lift(_) as instruction, conts):
+            return again(instruction, conts, _replayed$(scored, us, i, drawn, weight))
+        case At(instruction, conts) if i < len(us):
+            return _replayed(scored, us, i + 1, (us[i], drawn), weight, resume(byChance(instruction, us[i]), conts))
+        case At(instruction, conts):
+            return random.__bind__(u => (
+                _replayed(scored, us, i, (u, drawn), weight, resume(byChance(instruction, u), conts))
+            ))
+
+
+def replay[A](us: float[], m: Measure[A]) -> Measure[Trace[A]] =
+    """
+    Runs a model with these random numbers (and new ones once they're used
+    up), without its factors, which are in the trace.
+    """
+    _replayed(False, us, 0, None, Log(0.0), start(m))
+
+
+data TracedT[A](model: Measure[A], traceDist: T.Any) from Monadic[A]:
+    """
+    data TracedT m a = TracedT { model :: WeightedT (DensityT m) a, traceDist :: m (Trace a) }
+    -- a model, with the distribution of its runs, which can be in another
+    --  monad, such as PopulationT
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> TracedT[B] = traced(Measure.__pure__(x))
+
+    def __fmap__[B](self, func: A -> B) -> TracedT[B] =
+        TracedT(self.model.__fmap__(func), self.traceDist.__fmap__(t => t.__fmap__(func)))
+
+    def __bind__[B](self, func: A -> TracedT[B] | Measure[B]) -> TracedT[B] = TracedT(
+        self.model.__bind__(x => traced(func(x)).model),
+        self.traceDist.__bind__(t => traced(func(t.output)).traceDist.__fmap__(t.merge)),
+    )
+
+    @staticmethod
+    def __lift__[B](m: Measure[B]) -> TracedT[B] = traced(Measure(Lift(m)))
+
+    def __repr__(self) -> str = "<TracedT>"
+
+
+case def traced[A]:
+    """A model as one that remembers what it draws."""
+    type(m: TracedT[A] | Measure[A]) -> TracedT[A]
+    case(TracedT(_, _) as m) = m
+    case(m) = TracedT(m, _replayed(True, (), 0, None, Log(0.0), start(m)))
+
+
+def hoist[A](func: T.Any -> T.Any, m: TracedT[A] | Measure[A]) -> TracedT[A] =
+    """
+    hoist :: (forall x. m x -> m x) -> TracedT m a -> TracedT m a
+    """
+    (TracedT(it.model, func(it.traceDist))) where: it = traced(m)
+
+
+def marginal(m: TracedT[T.Any] | Measure[T.Any]) -> T.Any =
+    """
+    marginal :: Monad m => TracedT m a -> m a
+    -- forgets what was drawn
+    """
+    traced(m).traceDist.__fmap__(.output)
+
+
+@do
+async def mhTransWithBool[A](m: Measure[A], t: Trace[A]) -> Measure[MHResult[A]]:
+    """
+    mhTransWithBool :: MonadDistribution m => WeightedT (DensityT m) a -> Trace a -> m (MHResult a)
+    -- a step of the algorithm: draws one of the numbers again, and goes to
+    --  what the model does then, or stays where it is, by how likely they are
+    """
+    us, n = t.variables, len(t.variables)
+    if n == 0:
+        # (there's nothing to draw again but what's lifted)
+        return pure(MHResult(False, t))
+    i = await uniformD(range(n))
+    u = await random
+    other = await replay((*us[:i], u, *us[i + 1 :]), m)
+    # (whatever is possible is better than what isn't)
+    ratio = other.probDensity * n / (t.probDensity * len(other.variables)) if t.probDensity else 1
+    accepted = await bernoulli(float(min(ratio, 1)))
+    return pure(MHResult(accepted, other if accepted else t))
+
+
+def mhTrans[A](m: Measure[A], t: Trace[A]) -> Measure[Trace[A]] =
+    """
+    mhTrans :: MonadDistribution m => WeightedT (DensityT m) a -> Trace a -> m (Trace a)
+    """
+    mhTransWithBool(m, t).__fmap__(.trace)
+
+
+def mhStep[A](m: TracedT[A] | Measure[A]) -> TracedT[A] =
+    """
+    mhStep :: MonadDistribution m => TracedT m a -> TracedT m a
+    -- a model whose runs have one more step of the algorithm
+    """
+    (TracedT(it.model, it.traceDist.__bind__(mhTrans$(it.model)))) where: it = traced(m)
+
+
+def mh[A](n: int, m: TracedT[A] | Measure[A]) -> Measure[T.List[A]]:
+    """
+    mh :: MonadDistribution m => Int -> TracedT m a -> m [a]
+    -- the results of n steps of the algorithm and of where it started, last first
+    """
+    it = traced(m)
+
+    def walk(k: int, done: T.Any) -> Measure[T.List[A]] = (
+        mhTrans(it.model, done[0]).__bind__(t => walk(k - 1, (t, done))) if k > 0
+        else Measure.__pure__([t.output for t in unfold(ident, done)])
+    )
+
+    return it.traceDist.__bind__(t => walk(n, (t, None)))
+
+
+def burnIn[A](n: int, m: Measure[T.List[A]]) -> Measure[T.List[A]] =
+    """
+    burnIn :: Functor m => Int -> m [a] -> m [a]
+    -- forgets the first n results, which are at the end
+    """
+    m.__fmap__(xs => xs[: max(len(xs) - n, 0)])
+
+
+__all__ = [
+    "Trace",
+    "MHResult",
+    "replay",
+    "TracedT",
+    "traced",
+    "hoist",
+    "marginal",
+    "mhTransWithBool",
+    "mhTrans",
+    "mhStep",
+    "mh",
+    "burnIn",
+]

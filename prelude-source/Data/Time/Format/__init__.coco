@@ -498,7 +498,7 @@ case def _build:
         Just(zone) if zone is not None else nothing
     case(==UTCTime, fields, locale) = (
         Just(
-            posixSecondsToUTCTime(int(fields["s"]) + _seconds({"Q": fields["Q"]} if "Q" in fields else {}))
+            posixSecondsToUTCTime(int(fields["s"]) + _seconds({"Q": fields["Q"]} if "Q" in fields else {}))  # type: ignore
         ) if "s" in fields
         else _build(ZonedTime, fields, locale) |> fmap$(
             zt => localTimeToUTC(zt.zonedTimeZone, zt.zonedTimeToLocalTime)

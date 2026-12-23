@@ -1,0 +1,193 @@
+"""
+Numeric.Units.Dimensional.Dynamic (the dimensional package): quantities whose
+dimensions aren't known until the program runs.
+
+Quantities know their dimensions here, so any Quantity is an AnyQuantity:
+promoteQuantity checks that it's one of a type, and turns it into that. A
+DynQuantity goes on after a mistake, instead of raising a DimensionError: it's
+invalidQuantity from then on.
+
+    promoteQuantity(type Length[float], 3.0 * meter)    # Just(3.0 m)
+    promoteQuantity(type Mass[float], 3.0 * meter)      # nothing
+"""
+
+import typing as T
+
+import prelude.base.num as _num
+from prelude.base.num import FloatingNumber
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Numeric.Units.Dimensional.Dimensions import (
+    DimensionError,
+    dynamicDimension,
+    DynamicDimension,
+    isCompatibleWith,
+    NoDimension,
+    SomeDimension,
+)
+from prelude.Numeric.Units.Dimensional.Internal import numberOf, Quantity, Unit
+from prelude.Numeric.Units.Dimensional.UnitNames import UnitName
+from prelude.typevars import TypeForm
+
+type AnyQuantity[A] = Quantity[T.Any, A]
+type AnyUnit = Unit[T.Any]
+
+
+class DynQuantity[A](FloatingNumber):
+    """
+    data DynQuantity a
+    -- a quantity, or None if it's invalid
+    """
+    __slots__ = ("quantity",)
+    quantity: Quantity[T.Any, A]?
+
+    def __init__(self, quantity: Quantity[T.Any, A]?) -> None:
+        self.quantity = quantity  # NOQA (setting up the new object)
+
+    def __dynamicDimension__(self) -> DynamicDimension =
+        NoDimension() if self.quantity is None else dynamicDimension(self.quantity)
+
+    def __repr__(self) -> str = "invalidQuantity" if self.quantity is None else repr(self.quantity)
+
+    def __eq__(self, other: T.Any) -> bool = other `isinstance` DynQuantity and self.quantity == other.quantity
+
+    def __hash__(self) -> int = hash(self.quantity)
+
+    def __add__(self, other: T.Any) -> DynQuantity[A] = _attempted((+), self, other)
+
+    def __radd__(self, other: T.Any) -> DynQuantity[A] = _attempted((+), other, self)
+
+    def __sub__(self, other: T.Any) -> DynQuantity[A] = _attempted((-), self, other)
+
+    def __rsub__(self, other: T.Any) -> DynQuantity[A] = _attempted((-), other, self)
+
+    def __mul__(self, other: T.Any) -> DynQuantity[A] = _attempted((*), self, other)
+
+    def __rmul__(self, other: T.Any) -> DynQuantity[A] = _attempted((*), other, self)
+
+    def __truediv__(self, other: T.Any) -> DynQuantity[A] = _attempted((/), self, other)
+
+    def __rtruediv__(self, other: T.Any) -> DynQuantity[A] = _attempted((/), other, self)
+
+    def __pow__(self, other: T.Any) -> DynQuantity[A] = _attempted((**), self, other)
+
+    def __rpow__(self, other: T.Any) -> DynQuantity[A] = _attempted((**), other, self)
+
+    def __neg__(self) -> DynQuantity[A] = _attempted((-), self)
+
+    def __abs__(self) -> DynQuantity[A] = _attempted(abs, self)
+
+    def __signum__(self) -> DynQuantity[A] = _attempted(_num.signum, self)
+
+    def __mappend__(self, other: DynQuantity[A]) -> DynQuantity[A] = self * other
+
+    @staticmethod
+    def __mempty__() -> DynQuantity[T.Any] = DynQuantity(Quantity(1))
+
+    def __sqrt__(self) -> DynQuantity[A] = _attempted(_num.sqrt, self)
+
+    def __exp__(self) -> DynQuantity[A] = _attempted(_num.exp, self)
+
+    def __log__(self) -> DynQuantity[A] = _attempted(_num.log, self)
+
+    def __sin__(self) -> DynQuantity[A] = _attempted(_num.sin, self)
+
+    def __cos__(self) -> DynQuantity[A] = _attempted(_num.cos, self)
+
+    def __tan__(self) -> DynQuantity[A] = _attempted(_num.tan, self)
+
+    def __asin__(self) -> DynQuantity[A] = _attempted(_num.asin, self)
+
+    def __acos__(self) -> DynQuantity[A] = _attempted(_num.acos, self)
+
+    def __atan__(self) -> DynQuantity[A] = _attempted(_num.atan, self)
+
+    def __sinh__(self) -> DynQuantity[A] = _attempted(_num.sinh, self)
+
+    def __cosh__(self) -> DynQuantity[A] = _attempted(_num.cosh, self)
+
+    def __tanh__(self) -> DynQuantity[A] = _attempted(_num.tanh, self)
+
+    def __asinh__(self) -> DynQuantity[A] = _attempted(_num.asinh, self)
+
+    def __acosh__(self) -> DynQuantity[A] = _attempted(_num.acosh, self)
+
+    def __atanh__(self) -> DynQuantity[A] = _attempted(_num.atanh, self)
+
+
+def _attempted(func: T.Any, *args: T.Any) -> DynQuantity[T.Any]:
+    """func of these quantities, or an invalid one if there's no such thing."""
+    quantities = [x.quantity if x `isinstance` DynQuantity else x for x in args]
+    return invalidQuantity if None in quantities else DynQuantity(
+        safe_call(func, *quantities).handle(DimensionError, _ => None).unwrap()
+    )
+
+
+invalidQuantity: DynQuantity[T.Any] = DynQuantity(None)
+polydimensionalZero: DynQuantity[T.Any] = DynQuantity(Quantity(0, None))
+
+
+def demoteQuantity[A](x: Quantity[T.Any, A]) -> DynQuantity[A] =
+    """
+    demoteQuantity :: (Demotable q, Promotable d) => q a -> d a
+    -- as a DynQuantity
+    """
+    DynQuantity(x)
+
+
+def promoteQuantity[Q](tp: TypeForm[Q], x: Quantity[T.Any, T.Any] | DynQuantity[T.Any]) -> Maybe[Q]:
+    """
+    promoteQuantity :: (Promotable q, KnownDimension d) => q a -> Maybe (Quantity d a)
+    -- as a quantity of this type, if that's its dimension
+    """
+    quantity = x.quantity if x `isinstance` DynQuantity else x
+    match dynamicDimension(tp):
+        case SomeDimension(dim) if quantity is not None and quantity `isCompatibleWith` dim:
+            return Just(T.cast(Q, Quantity(quantity.value, dim)))
+        case _:
+            return nothing
+
+
+def demoteUnit(unit: Unit[T.Any]) -> AnyUnit =
+    """
+    demoteUnit :: KnownDimension d => Unit m d a -> AnyUnit
+    """
+    unit
+
+
+def promoteUnit[U](tp: TypeForm[U], unit: AnyUnit) -> Maybe[U] =
+    """
+    promoteUnit :: KnownDimension d => AnyUnit -> Maybe (Unit NonMetric d ExactPi)
+    -- as a unit of this type (such as Unit[DLength]), if that's its dimension
+    """
+    Just(T.cast(U, unit)) if dynamicDimension(tp) == dynamicDimension(unit) else nothing
+
+
+def anyUnitName(unit: AnyUnit) -> UnitName =
+    """
+    anyUnitName :: AnyUnit -> UnitName NonMetric
+    """
+    unit.name
+
+
+def howMany[A](x: Quantity[T.Any, A] | DynQuantity[A], unit: AnyUnit) -> Maybe[A]:
+    """
+    (/~) :: (Floating a, Promotable q) => q a -> AnyUnit -> Maybe a
+    -- how many of the unit it is, if they have the same dimension
+    """
+    quantity = x.quantity if x `isinstance` DynQuantity else x
+    return Just(numberOf(quantity, unit)) if quantity is not None and quantity `isCompatibleWith` unit.dim else nothing
+
+
+__all__ = [
+    "AnyQuantity",
+    "AnyUnit",
+    "DynQuantity",
+    "invalidQuantity",
+    "polydimensionalZero",
+    "demoteQuantity",
+    "promoteQuantity",
+    "demoteUnit",
+    "promoteUnit",
+    "anyUnitName",
+    "howMany",
+]

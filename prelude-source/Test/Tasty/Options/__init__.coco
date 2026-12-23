@@ -98,8 +98,8 @@ case def lookupOption[A]:
     -- the option's default value if it isn't set
     """
     type(tp: TypeForm[A], options: OptionSet) -> A
-    case(tp, OptionSet(options) if tp in options) = options[tp]
-    case(tp, _) = tp.__defaultValue__()
+    case(tp, OptionSet(options) if tp in options) = options[tp]  # type: ignore
+    case(tp, _) = tp.__defaultValue__()  # type: ignore
 
 
 def changeOption[A](tp: TypeForm[A], func: A -> IsOption, options: OptionSet) -> OptionSet =

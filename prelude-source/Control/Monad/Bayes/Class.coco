@@ -1,0 +1,306 @@
+"""
+Control.Monad.Bayes.Class: what models are made from.
+
+    @do
+    async def sprinkler() -> Measure[bool]:
+        rain = await bernoulli(0.3)
+        on = await bernoulli(0.1 if rain else 0.4)
+        wet = await bernoulli({(True, True): 0.98, (True, False): 0.8, (False, True): 0.9}.get((rain, on), 0))
+        await condition(wet)
+        return pure(rain)
+
+normal and the others draw from distributions (draw takes any of
+Statistics.Distribution's), and factor makes what has happened so far more or
+less likely, by a Log, or a number that's turned into one. The modules of
+Control.Monad.Bayes find out what such a model means.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.do_notation import do
+from prelude.base.types import Unit
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.Bayes.Internal import Choice, Count, Draw, Measure, Random, Score
+from prelude.Control.Monad.Bayes.Internal import Distribution  # NOQA (re-exported)
+from prelude.Numeric.Log import product, toLog
+from prelude.Numeric.Log import Exp, Log  # NOQA (re-exported)
+from prelude.Statistics.Distribution import DiscreteDistr, logDensity, logProbability
+from prelude.Statistics.Distribution.Beta import betaDistr
+from prelude.Statistics.Distribution.Gamma import gammaDistr
+from prelude.Statistics.Distribution.Geometric import geometric0
+from prelude.Statistics.Distribution.Normal import normalDistr
+from prelude.Statistics.Distribution.Poisson import \poisson as _poissonDistr
+from prelude.Statistics.Distribution.Uniform import uniformDistr
+from prelude.Numeric.Histogram import histWeightedValues
+
+type Kernel[A, B] = A -> Measure[B]
+
+#: random :: MonadDistribution m => m Double -- a number between 0 and 1
+random: Measure[float] = Measure(Random())
+
+
+def draw(dist: T.Any) -> Measure[T.Any] =
+    """
+    draw :: (ContDistr d, MonadDistribution m) => d -> m Double
+    -- a number from any of Statistics.Distribution's distributions
+    """
+    Measure((Count if dist `isinstance` DiscreteDistr else Draw)(dist))
+
+
+def uniform(low: float, high: float) -> Measure[float] =
+    """
+    uniform :: MonadDistribution m => Double -> Double -> m Double
+    """
+    draw(uniformDistr(low, high))
+
+
+def normal(mean: float, deviation: float) -> Measure[float] =
+    """
+    normal :: MonadDistribution m => Double -> Double -> m Double
+    """
+    draw(normalDistr(mean, deviation))
+
+
+def gamma(shape: float, scale: float) -> Measure[float] =
+    """
+    gamma :: MonadDistribution m => Double -> Double -> m Double
+    """
+    draw(gammaDistr(shape, scale))
+
+
+def beta(a: float, b: float) -> Measure[float] =
+    """
+    beta :: MonadDistribution m => Double -> Double -> m Double
+    """
+    draw(betaDistr(a, b))
+
+
+def geometric(p: float) -> Measure[int] =
+    """
+    geometric :: MonadDistribution m => Double -> m Int
+    -- how many times something fails before it works
+    """
+    draw(geometric0(p))
+
+
+def poisson(rate: float) -> Measure[int] =
+    """
+    poisson :: MonadDistribution m => Double -> m Int
+    """
+    draw(_poissonDistr(rate))
+
+
+def discrete(dist: T.Any) -> Measure[int] =
+    """
+    discrete :: (DiscreteDistr d, MonadDistribution m) => d -> m Int
+    """
+    draw(dist)
+
+
+def bernoulli(p: float) -> Measure[bool]:
+    """
+    bernoulli :: MonadDistribution m => Double -> m Bool
+    -- True with this probability
+    """
+    if not 0 <= p <= 1:
+        raise ValueError(f"bernoulli: a probability has to be from 0 to 1, and not {p}")
+    return Measure(Choice((True, False), (p, 1 - p)))
+
+
+def categorical(ps: float[]) -> Measure[int]:
+    """
+    categorical :: (Vector v Double, MonadDistribution m) => v Double -> m Int
+    -- the index of one of some weights, which don't have to add up to 1
+    """
+    if not ps:
+        raise ValueError("categorical: empty input list")
+    total = _math.fsum(ps)
+    if min(ps) < 0 or not 0 < total < _math.inf:
+        raise ValueError("categorical: the weights can't be negative, all zero, or infinite")
+    return Measure(Choice(range(len(ps)), [p / total for p in ps]))
+
+
+def logCategorical(ps: (Log | float)[]) -> Measure[int]:
+    """
+    logCategorical :: (Vector v (Log Double), MonadDistribution m) => v (Log Double) -> m Int
+    """
+    lns = [toLog(p).ln for p in ps]
+    most = max(lns, default=0.0)
+    return categorical([_math.exp(ln - most) for ln in lns])
+
+
+def uniformD[A](xs: A$[]) -> Measure[A]:
+    """
+    uniformD :: MonadDistribution m => [a] -> m a
+    -- one of these, which are all as likely
+    """
+    values = tuple(xs)
+    if not values:
+        raise ValueError("uniformD: empty input list")
+    return Measure(Choice(values, [1 / len(values)] * len(values)))
+
+
+def dirichlet(weights: float[]) -> Measure[T.List[float]] =
+    """
+    dirichlet :: (Vector v Double, MonadDistribution m) => v Double -> m (v Double)
+    -- numbers that add up to 1
+    """
+    _each([gamma(weight, 1) for weight in weights]).__fmap__(xs => (
+        [x / sum(xs) for x in xs]
+    ))
+
+
+def _each[A](ms: Measure[A][], done: T.Any = None) -> Measure[T.List[A]] =
+    """The results of several models, one after another."""
+    ms[0].__bind__(x => _each(ms[1:], (x, done))) if ms else pure([*unfold(ident, done)][::-1])
+
+
+def score(weight: Log | float) -> Measure[Unit] =
+    """
+    score :: MonadFactor m => Log Double -> m ()
+    """
+    Measure(Score(toLog(weight)))
+
+
+factor = score
+
+
+def condition(b: bool) -> Measure[Unit] =
+    """
+    condition :: MonadFactor m => Bool -> m ()
+    -- rules out whatever this is False for
+    """
+    score(1 if b else 0)
+
+
+def independent[A](n: int, m: Measure[A]) -> Measure[T.List[A]] =
+    """
+    independent :: Applicative m => Int -> m a -> m [a]
+    """
+    replicateM(n, m)
+
+
+def mvNormal(mean: float[], covariance: float[][]) -> Measure[T.List[float]]:
+    """
+    mvNormal :: MonadDistribution m => Vector Double -> Matrix Double -> m (Vector Double)
+    -- several numbers that go together, by the rows of a matrix
+    """
+    lower = _cholesky(covariance)
+    return replicateM(len(mean), normal(0, 1)).__fmap__(zs => [
+        m + _math.fsum(x * z for x, z in zip(row, zs)) for m, row in zip(mean, lower)
+    ])
+
+
+def _cholesky(rows: float[][]) -> float[][]:
+    """The triangular matrix that a symmetric one is the square of."""
+
+    def row(done: T.List[T.List[float]], xs: float[]) -> T.List[T.List[float]]:
+        start = reduce((found, other) => [
+            *found, (xs[len(found)] - _math.fsum(a * b for a, b in zip(found, other))) / other[len(found)],
+        ], done, [])
+        return [*done, [*start, _math.sqrt(xs[len(start)] - _math.fsum(x * x for x in start))]]
+
+    return reduce(row, rows, [])
+
+
+def normalPdf(mean: float, deviation: float, x: float) -> Log =
+    """
+    normalPdf :: Double -> Double -> Double -> Log Double
+    -- how likely a number is for a normal distribution
+    """
+    Exp(logDensity(normalDistr(mean, deviation), x))
+
+
+def poissonPdf(rate: float, n: int) -> Log =
+    """
+    poissonPdf :: Double -> Integer -> Log Double
+    """
+    Exp(logProbability(_poissonDistr(rate), n))
+
+
+# Models with a prior and a likelihood:
+
+
+data Bayesian[Z, O](prior: Measure[Z], generative: Z -> Measure[O], likelihood: (Z, O) -> Log | float):
+    """
+    data Bayesian m z o = Bayesian
+        { prior :: m z, generative :: z -> m o, likelihood :: z -> o -> Log Double }
+    -- what's believed before anything is seen, how it makes what's seen, and
+    --  how likely that is
+    """
+
+
+@do
+async def posterior[Z, O](model: Bayesian[Z, O], observations: O$[]) -> Measure[Z]:
+    """
+    posterior :: (MonadMeasure m, Foldable f, Functor f) => Bayesian m z o -> f o -> m z
+    -- what's believed after seeing these
+    """
+    z = await model.prior
+    await factor(product(model.likelihood(z, o) for o in observations))
+    return pure(z)
+
+
+def priorPredictive[Z, O](model: Bayesian[Z, O]) -> Measure[O] =
+    """
+    priorPredictive :: Monad m => Bayesian m a b -> m b
+    """
+    model.prior.__bind__(model.generative)
+
+
+def posteriorPredictive[Z, O](model: Bayesian[Z, O], observations: O$[]) -> Measure[O] =
+    """
+    posteriorPredictive :: (MonadMeasure m, Foldable f, Functor f) => Bayesian m a b -> f b -> m b
+    -- what else might be seen, after seeing these
+    """
+    posterior(model, observations).__bind__(model.generative)
+
+
+def histogram(n: int, weighted: (float; Log | float)$[]) -> (float; float)[]:
+    """
+    histogram :: Int -> [(Double, Log Double)] -> [(Double, Double)]
+    -- the middles of n ranges, and how much of the weight is in each (this is
+    --  Haskell's histogramToList of its Histogram)
+    """
+    found = [(x, float(w)) for x, w in weighted]
+    xs = [x for x, _ in found]
+    return [
+        ((low + high) / 2, w) for (low, high), w in histWeightedValues(min(xs), max(xs), n, [(w, x) for x, w in found])
+    ]
+
+
+__all__ = [
+    "Measure",
+    "Distribution",
+    "Log",
+    "Exp",
+    "Kernel",
+    "random",
+    "draw",
+    "uniform",
+    "normal",
+    "gamma",
+    "beta",
+    "geometric",
+    "poisson",
+    "discrete",
+    "bernoulli",
+    "categorical",
+    "logCategorical",
+    "uniformD",
+    "dirichlet",
+    "score",
+    "factor",
+    "condition",
+    "independent",
+    "mvNormal",
+    "normalPdf",
+    "poissonPdf",
+    "Bayesian",
+    "posterior",
+    "priorPredictive",
+    "posteriorPredictive",
+    "histogram",
+]

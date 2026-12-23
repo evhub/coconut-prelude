@@ -36,7 +36,7 @@ case def parseAccept[A]:
     """
     type(tp: T.Type[A], s: bytes) -> Maybe[A]
     case(tp, s if tp `defines` "__parseAccept__") = method(tp, "__parseAccept__")(s)
-    case(tp, s if tp is bytes) = Just(s)
+    case(tp, s if tp is bytes) = Just(s)  # type: ignore
     case(tp, _) = noInstance("Accept", tp)
 
 

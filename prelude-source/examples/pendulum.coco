@@ -1,0 +1,84 @@
+"""
+A command that works out how strong gravity is, from how long pendulums of some
+lengths took for ten swings.
+
+    python -m prelude.examples.pendulum "25 cm, 10.1 s" "0.5 m, 14.1 s" "1 m, 20.2 s"
+
+The model says how such measurements come about: a swing takes 2 pi sqrt(l / g),
+and each time is off by about as much as whoever held the watch was slow. A
+random walk through what could explain the measurements says what g could be.
+"""
+
+import typing as T
+
+from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <*
+from prelude.base.io import unsafePerformIO
+from prelude.Control.Monad.Bayes import factor, gamma, mcmc, MCMCConfig, Measure, normalPdf, sampler, uniform
+from prelude.Numeric.Units.Dimensional import operator /~
+from prelude.Numeric.Units.Dimensional import Unit as UnitOf
+from prelude.Numeric.Units.Dimensional.Prelude import Acceleration, centi, Length, meter, milli, minute, second, Time
+from prelude.Statistics.Sample import meanVarianceUnb
+from prelude.System.Environment import getArgs
+from prelude.System.Exit import die
+from prelude.Text.Megaparsec import choice, eof, errorBundlePretty, Parsec, runParser
+from prelude.Text.Megaparsec.Char import space
+from prelude.Text.Megaparsec.Char.Lexer import lexeme, scientific, symbol
+
+SWINGS = 10
+
+data Pendulum(length: Length[float], time: Time[float])
+
+
+@do
+async def quantity(units: T.Dict[str, UnitOf[T.Any]]) -> Parsec[T.Any]:
+    """A number and one of these units."""
+    number = await lexeme(space, scientific)
+    unit = await choice([\fmap(const(unit), symbol(space, name)) for name, unit in units.items()])
+    return pure(float(number) * unit)
+
+
+@do
+async def pendulum() -> Parsec[Pendulum]:
+    await space
+    length = await quantity({"mm": milli(meter), "cm": centi(meter), "m": meter})
+    await symbol(space, ",")
+    time = await quantity({"min": minute, "s": second})
+    return pure(Pendulum(length, time)) <* eof
+
+
+def swing(length: Length[float], g: Acceleration[float]) -> Time[float] = 2 * pi * sqrt(length / g)
+
+
+@do
+async def gravity(measured: Pendulum[]) -> Measure[Acceleration[float]]:
+    """How strong gravity could be, which each measurement makes more or less likely."""
+    g = await uniform(0, 30) * meter / second**2
+    slow = await gamma(2, 0.1)
+    await mapM_(p => factor(normalPdf(SWINGS * swing(p.length, g) /~ second, slow, p.time /~ second)), measured)
+    return pure(g)
+
+
+@do
+async def report(measured: Pendulum[]) -> IO[Unit]:
+    found = await sampler(mcmc(MCMCConfig(numMCMCSteps=6000, numBurnIn=1000), gravity(measured)))
+    unit = meter / second**2
+    mean, variance = meanVarianceUnb([g /~ unit for g in found])
+    return putStrLn(f"g is {mean:.2f} m/s^2, give or take {sqrt(variance):.2f}")
+
+
+@do
+async def main() -> IO[Unit]:
+    args = await getArgs
+    if not args:
+        return die('usage: pendulum "LENGTH, TIME FOR TEN SWINGS"...')
+    measured: Either[T.Any, Pendulum[]] = traverse(runParser$(pendulum(), "measurement"), args)
+    match measured:
+        case Left(err):
+            return die(errorBundlePretty(err))
+        case Right(pendulums):
+            return report(pendulums)
+
+
+if __name__ == "__main__":
+    unsafePerformIO(main())

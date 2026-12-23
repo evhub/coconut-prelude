@@ -1,0 +1,258 @@
+"""
+Numeric.Units.Dimensional.SIUnits (the dimensional package): the units of the
+International System, and those that are used with it.
+
+    90 * (kilo(meter) / hour)
+
+Its prefixes, such as kilo, are functions from units to units.
+"""
+
+import typing as T
+
+from prelude.base.num import over
+from prelude.Data.ExactPi import Exact
+from prelude.Numeric.Units.Dimensional.Dimensions import (
+    DAmountOfSubstance,
+    DElectricCurrent,
+    DLength,
+    DLuminousIntensity,
+    DMass,
+    DThermodynamicTemperature,
+    DTime,
+)
+from prelude.Numeric.Units.Dimensional.Internal import (
+    mkUnitQ,
+    mkUnitR,
+    mkUnitZ,
+    numberOf,
+    Quantity,
+    siUnit,
+    Unit,
+)
+from prelude.Numeric.Units.Dimensional.Quantities import (
+    DAbsorbedDose,
+    DActivity,
+    DArea,
+    DCapacitance,
+    DCatalyticActivity,
+    DCelsiusTemperature,
+    DDoseEquivalent,
+    DElectricCharge,
+    DElectricConductance,
+    DElectricPotential,
+    DElectricResistance,
+    DEnergy,
+    DForce,
+    DFrequency,
+    DIlluminance,
+    DInductance,
+    DLuminousFlux,
+    DMagneticFlux,
+    DMagneticFluxDensity,
+    DPlaneAngle,
+    DPower,
+    DPressure,
+    DSolidAngle,
+    DVolume,
+    square,
+    ThermodynamicTemperature,
+)
+from prelude.Numeric.Units.Dimensional.UnitNames import (
+    applyPrefix as _prefixed,
+    nAmpere,
+    nCandela,
+    nGram,
+    nKelvin,
+    nMeter,
+    nMole,
+    nSecond,
+    Prefix,
+    siPrefixes,
+    ucum,
+    ucumMetric,
+)
+
+
+def applyPrefix[D](p: Prefix, unit: Unit[D]) -> Unit[D] =
+    """
+    applyPrefix :: Fractional a => Prefix -> Unit Metric d a -> Unit NonMetric d a
+    """
+    mkUnitQ(_prefixed(p, unit.name), p.scaleFactor, unit)
+
+
+class _Applied(T.Protocol):
+    def __call__[D](self, unit: Unit[D], /) -> Unit[D]: ...
+
+
+def _named(name: str) -> _Applied =
+    applyPrefix$(next(p for p in siPrefixes if p.prefixName.name_en == name))
+
+
+deca = _named("deca")
+deka = _named("deca")
+hecto = _named("hecto")
+kilo = _named("kilo")
+mega = _named("mega")
+giga = _named("giga")
+tera = _named("tera")
+peta = _named("peta")
+exa = _named("exa")
+zetta = _named("zetta")
+yotta = _named("yotta")
+ronna = _named("ronna")
+quetta = _named("quetta")
+deci = _named("deci")
+centi = _named("centi")
+milli = _named("milli")
+micro = _named("micro")
+nano = _named("nano")
+pico = _named("pico")
+femto = _named("femto")
+atto = _named("atto")
+zepto = _named("zepto")
+yocto = _named("yocto")
+ronto = _named("ronto")
+quecto = _named("quecto")
+
+# The units:
+
+metre: Unit[DLength] = mkUnitZ(nMeter, 1, siUnit(DLength.dim))
+meter: Unit[DLength] = metre
+gram: Unit[DMass] = mkUnitQ(nGram, 1e-3, siUnit(DMass.dim))
+second: Unit[DTime] = mkUnitZ(nSecond, 1, siUnit(DTime.dim))
+ampere: Unit[DElectricCurrent] = mkUnitZ(nAmpere, 1, siUnit(DElectricCurrent.dim))
+kelvin: Unit[DThermodynamicTemperature] = mkUnitZ(nKelvin, 1, siUnit(DThermodynamicTemperature.dim))
+mole: Unit[DAmountOfSubstance] = mkUnitZ(nMole, 1, siUnit(DAmountOfSubstance.dim))
+candela: Unit[DLuminousIntensity] = mkUnitZ(nCandela, 1, siUnit(DLuminousIntensity.dim))
+radian: Unit[DPlaneAngle] = mkUnitZ(ucumMetric("rad", "rad", "radian"), 1, siUnit(DPlaneAngle.dim))
+steradian: Unit[DSolidAngle] = mkUnitZ(ucumMetric("sr", "sr", "steradian"), 1, siUnit(DSolidAngle.dim))
+hertz: Unit[DFrequency] = mkUnitZ(ucumMetric("Hz", "Hz", "Hertz"), 1, siUnit(DFrequency.dim))
+newton: Unit[DForce] = mkUnitZ(ucumMetric("N", "N", "Newton"), 1, siUnit(DForce.dim))
+pascal: Unit[DPressure] = mkUnitZ(ucumMetric("Pa", "Pa", "Pascal"), 1, siUnit(DPressure.dim))
+joule: Unit[DEnergy] = mkUnitZ(ucumMetric("J", "J", "Joule"), 1, siUnit(DEnergy.dim))
+watt: Unit[DPower] = mkUnitZ(ucumMetric("W", "W", "Watt"), 1, siUnit(DPower.dim))
+coulomb: Unit[DElectricCharge] = mkUnitZ(ucumMetric("C", "C", "Coulomb"), 1, siUnit(DElectricCharge.dim))
+volt: Unit[DElectricPotential] = mkUnitZ(ucumMetric("V", "V", "Volt"), 1, siUnit(DElectricPotential.dim))
+farad: Unit[DCapacitance] = mkUnitZ(ucumMetric("F", "F", "Farad"), 1, siUnit(DCapacitance.dim))
+ohm: Unit[DElectricResistance] = mkUnitZ(ucumMetric("Ohm", "Ω", "Ohm"), 1, siUnit(DElectricResistance.dim))
+siemens: Unit[DElectricConductance] = mkUnitZ(ucumMetric("S", "S", "Siemens"), 1, siUnit(DElectricConductance.dim))
+weber: Unit[DMagneticFlux] = mkUnitZ(ucumMetric("Wb", "Wb", "Weber"), 1, siUnit(DMagneticFlux.dim))
+tesla: Unit[DMagneticFluxDensity] = mkUnitZ(ucumMetric("T", "T", "Tesla"), 1, siUnit(DMagneticFluxDensity.dim))
+henry: Unit[DInductance] = mkUnitZ(ucumMetric("H", "H", "Henry"), 1, siUnit(DInductance.dim))
+lumen: Unit[DLuminousFlux] = mkUnitZ(ucumMetric("lm", "lm", "lumen"), 1, siUnit(DLuminousFlux.dim))
+lux: Unit[DIlluminance] = mkUnitZ(ucumMetric("lx", "lx", "lux"), 1, siUnit(DIlluminance.dim))
+degreeCelsius: Unit[DCelsiusTemperature] = kelvin
+becquerel: Unit[DActivity] = mkUnitZ(ucumMetric("Bq", "Bq", "Becquerel"), 1, siUnit(DActivity.dim))
+gray: Unit[DAbsorbedDose] = mkUnitZ(ucumMetric("Gy", "Gy", "Gray"), 1, siUnit(DAbsorbedDose.dim))
+sievert: Unit[DDoseEquivalent] = mkUnitZ(ucumMetric("Sv", "Sv", "Sievert"), 1, siUnit(DDoseEquivalent.dim))
+katal: Unit[DCatalyticActivity] = mkUnitZ(ucumMetric("kat", "kat", "katal"), 1, siUnit(DCatalyticActivity.dim))
+minute: Unit[DTime] = mkUnitZ(ucum("min", "min", "minute"), 60, second)
+hour: Unit[DTime] = mkUnitZ(ucum("h", "h", "hour"), 60, minute)
+day: Unit[DTime] = mkUnitZ(ucum("d", "d", "day"), 24, hour)
+degree: Unit[DPlaneAngle] = mkUnitR(ucum("deg", "°", "degree"), Exact(1, over(1, 1)) / 180, radian)
+degreeOfArc: Unit[DPlaneAngle] = degree
+arcminute: Unit[DPlaneAngle] = mkUnitR(ucum("'", "'", "arcminute"), over(1, 60), degreeOfArc)
+minuteOfArc: Unit[DPlaneAngle] = arcminute
+arcsecond: Unit[DPlaneAngle] = mkUnitR(ucum("''", "''", "arcsecond"), over(1, 60), minuteOfArc)
+secondOfArc: Unit[DPlaneAngle] = arcsecond
+hectare: Unit[DArea] = square(hecto(meter))
+litre: Unit[DVolume] = mkUnitQ(ucumMetric("L", "L", "litre"), 1, deci(meter) ** 3)
+liter: Unit[DVolume] = litre
+tonne: Unit[DMass] = mkUnitZ(ucumMetric("t", "t", "tonne"), 1000, siUnit(DMass.dim))
+metricTon: Unit[DMass] = tonne
+astronomicalUnit: Unit[DLength] = mkUnitZ(ucum("au", "au", "astronomical unit"), 149597870700, meter)
+
+
+# Temperatures:
+
+
+def fromDegreeCelsiusAbsolute(x: float) -> ThermodynamicTemperature[float] =
+    """
+    fromDegreeCelsiusAbsolute :: Floating a => a -> ThermodynamicTemperature a
+    -- a temperature, rather than a difference of temperatures, which degreeCelsius measures
+    """
+    Quantity(x + 273.15, degreeCelsius.dim)
+
+
+def toDegreeCelsiusAbsolute(x: ThermodynamicTemperature[float]) -> float =
+    """
+    toDegreeCelsiusAbsolute :: Floating a => ThermodynamicTemperature a -> a
+    """
+    numberOf(x, degreeCelsius) - 273.15
+
+
+__all__ = [
+    "applyPrefix",
+    "deca",
+    "deka",
+    "hecto",
+    "kilo",
+    "mega",
+    "giga",
+    "tera",
+    "peta",
+    "exa",
+    "zetta",
+    "yotta",
+    "ronna",
+    "quetta",
+    "deci",
+    "centi",
+    "milli",
+    "micro",
+    "nano",
+    "pico",
+    "femto",
+    "atto",
+    "zepto",
+    "yocto",
+    "ronto",
+    "quecto",
+    "metre",
+    "meter",
+    "gram",
+    "second",
+    "ampere",
+    "kelvin",
+    "mole",
+    "candela",
+    "radian",
+    "steradian",
+    "hertz",
+    "newton",
+    "pascal",
+    "joule",
+    "watt",
+    "coulomb",
+    "volt",
+    "farad",
+    "ohm",
+    "siemens",
+    "weber",
+    "tesla",
+    "henry",
+    "lumen",
+    "lux",
+    "degreeCelsius",
+    "becquerel",
+    "gray",
+    "sievert",
+    "katal",
+    "minute",
+    "hour",
+    "day",
+    "degree",
+    "degreeOfArc",
+    "arcminute",
+    "minuteOfArc",
+    "arcsecond",
+    "secondOfArc",
+    "hectare",
+    "litre",
+    "liter",
+    "tonne",
+    "metricTon",
+    "astronomicalUnit",
+    "fromDegreeCelsiusAbsolute",
+    "toDegreeCelsiusAbsolute",
+]

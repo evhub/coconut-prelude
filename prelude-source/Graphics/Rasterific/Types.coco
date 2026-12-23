@@ -173,8 +173,8 @@ case def transform[A]:
     """
     type(func: Point -> Point, x: A) -> A
     case(func, x `isinstance` V2) = func(x)
-    case(func, x if x `hasattr` "__withPoints__") = x.__withPoints__([func(point) for point in x.__points__()])
-    case(func, xs) = [transform(func, x) for x in xs]
+    case(func, x if x `hasattr` "__withPoints__") = x.__withPoints__([func(point) for point in x.__points__()])  # type: ignore
+    case(func, xs) = [transform(func, x) for x in xs]  # type: ignore
 
 
 case def transformM:

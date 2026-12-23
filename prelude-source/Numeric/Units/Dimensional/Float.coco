@@ -1,0 +1,94 @@
+"""
+Numeric.Units.Dimensional.Float (the dimensional package): what's special about
+floats, for quantities.
+"""
+
+import math as _math
+import typing as T
+
+import prelude.base.num as _num
+from prelude.Numeric.Units.Dimensional.Internal import Dimensionless, Quantity
+
+type _FloatQuantity = Quantity[T.Any, float]
+
+
+def isNaN(x: _FloatQuantity) -> bool =
+    """
+    isNaN :: RealFloat a => Quantity d a -> Bool
+    """
+    _num.isNaN(x.value)
+
+
+def isInfinite(x: _FloatQuantity) -> bool =
+    """
+    isInfinite :: RealFloat a => Quantity d a -> Bool
+    """
+    _num.isInfinite(x.value)
+
+
+def isFiniteNumber(x: _FloatQuantity) -> bool =
+    """
+    isFiniteNumber :: RealFloat a => Quantity d a -> Bool
+    """
+    _math.isfinite(x.value)
+
+
+def isDenormalized(x: _FloatQuantity) -> bool =
+    """
+    isDenormalized :: RealFloat a => Quantity d a -> Bool
+    """
+    _num.isDenormalized(x.value)
+
+
+def isNegativeZero(x: _FloatQuantity) -> bool =
+    """
+    isNegativeZero :: RealFloat a => Quantity d a -> Bool
+    """
+    _num.isNegativeZero(x.value)
+
+
+def scaleFloat[D](n: int, x: Quantity[D, float]) -> Quantity[D, float] =
+    """
+    scaleFloat :: RealFloat a => Int -> Quantity d a -> Quantity d a
+    """
+    Quantity(_num.scaleFloat(n, x.value), x.dim)
+
+
+def copySign[D](x: Quantity[D, float], sign: Quantity[D, float]) -> Quantity[D, float] =
+    """
+    copySign :: IEEE a => Quantity d a -> Quantity d a -> Quantity d a
+    """
+    Quantity(_math.copysign(x.value, sign.value), x.dim)
+
+
+def identicalIEEE(x: _FloatQuantity, y: _FloatQuantity) -> bool =
+    """
+    identicalIEEE :: IEEE a => Quantity d a -> Quantity d a -> Bool
+    -- also for NaN, but not for 0 and -0
+    """
+    x.dim == y.dim and repr(x.value) == repr(y.value)
+
+
+# (these have any dimension)
+infinity: _FloatQuantity = Quantity(_math.inf, None)
+nan: _FloatQuantity = Quantity(_math.nan, None)
+minNormal: _FloatQuantity = Quantity(2.0**-1022, None)
+maxFinite: _FloatQuantity = Quantity((2 - 2.0**-52) * 2.0**1023, None)
+epsilon: Dimensionless[float] = Quantity(2.0**-52)
+
+
+__all__ = [
+    "isNaN",
+    "isInfinite",
+    "isFiniteNumber",
+    "isDenormalized",
+    "isNegativeZero",
+    "scaleFloat",
+    "copySign",
+    "identicalIEEE",
+    "infinity",
+    "nan",
+    "minNormal",
+    "maxFinite",
+    "epsilon",
+]

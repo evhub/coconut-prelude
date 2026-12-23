@@ -1,0 +1,139 @@
+"""
+Control.Monad.Bayes.Sampler.Strict: draws from a model at random.
+
+    unIO(sampler(replicateM(3, normal(0, 1))))    # [-0.44..., 1.92..., 0.07...]
+
+A model with factors has weights to go with what's drawn, so use it with
+runWeightedT, or with one of the ways of inference, which are themselves
+models without any.
+"""
+
+import math as _math
+import random as _random
+import typing as T
+
+from prelude.base.io import IO, unIO
+from prelude.Control.Monad.Bayes.Internal import (
+    At,
+    Choice,
+    Count,
+    Done,
+    Draw,
+    Lift,
+    Measure,
+    Random,
+    Score,
+    Step,
+    pick,
+    resume,
+    start,
+)
+from prelude.Numeric.Log import Log
+from prelude.Statistics.Distribution import genContVar, genDiscreteVar
+from prelude.System.Random.Stateful import modifyGen, uniformDouble01M
+
+
+class _Fast:
+    """Python's own generator, as one of System.Random's."""
+    __slots__ = ("source",)
+    source: _random.Random
+
+    def __init__(self, seed: int? = None) -> None:
+        self.source = _random.Random(seed)  # NOQA (setting up the new object)
+
+    def __genWord64__(self) -> (int; _Fast) = (self.source.getrandbits(64), self)
+
+    def __modifyGen__(self, func: T.Any -> (T.Any; T.Any)) -> IO[T.Any] = IO(() => func(self)[0])
+
+    def random01(self) -> float = self.source.random()
+
+
+class _Local:
+    """A generator that's never changed, as one that is, while a model is run."""
+    __slots__ = ("g",)
+
+    def __init__(self, g: T.Any) -> None:
+        self.g = g  # NOQA (setting up the new object)
+
+    def step(self, func: T.Any -> (T.Any; T.Any)) -> T.Any:
+        x, g = func(self.g)
+        self.g = g  # NOQA (it's changed only by the run that made it)
+        return x
+
+    def __modifyGen__(self, func: T.Any -> (T.Any; T.Any)) -> IO[T.Any] = IO(() => self.step(func))
+
+    def random01(self) -> float = unIO(uniformDouble01M(self))
+
+
+def _run(step: Step, gen: _Fast | _Local) -> T.Any:
+    match step:
+        case Done(x):
+            return x
+        case At(instruction, conts):
+            return _run(resume(_drawn(instruction, gen), conts), gen)
+
+
+case def _drawn:
+    type(instruction: T.Any, gen: _Fast | _Local) -> T.Any
+    case(Random(), gen) = gen.random01()
+    case(Choice(values, ps), gen) = values[pick(ps, gen.random01())]
+    case(Count(dist), gen) = unIO(genDiscreteVar(dist, gen))
+    case(Draw(dist), gen) = unIO(genContVar(dist, gen))
+    case(Lift(m), gen if m `isinstance` Measure) = _run(start(m), gen)
+    case(Lift(io), _) = unIO(io)
+    case(Score(_), _):
+        raise ValueError(
+            "a model with factors or conditions can't be sampled as it is: use runWeightedT to get weights, "
+            + "or a way of inference, such as mcmc or smc"
+        )
+
+
+def _run_from(m: Measure[T.Any], g: T.Any) -> (T.Any; T.Any):
+    local = _Local(g)
+    return (_run(start(m), local), local.g)
+
+
+def sampleWith[A](m: Measure[A], gen: T.Any) -> T.Any =
+    """
+    sampleWith :: StatefulGen g m => SamplerT g m a -> g -> m a
+    -- draws from a model with any of System.Random.Stateful's generators, in its monad
+    """
+    modifyGen(gen, _run_from$(m))
+
+
+def sampler[A](m: Measure[A]) -> IO[A] =
+    """
+    sampler :: SamplerIO a -> IO a
+    -- draws from a model, with other results each time
+    """
+    IO(() => _run(start(m), _Fast()))
+
+
+sampleIO = sampler
+
+
+def sampleIOfixed[A](m: Measure[A], seed: int = 1729) -> IO[A] =
+    """
+    sampleIOfixed :: SamplerIO a -> IO a
+    -- the same, but with the same results each time (for the same seed)
+    """
+    IO(() => _run(start(m), _Fast(seed)))
+
+
+def sampleMean(samples: (float; Log)[]) -> float:
+    """
+    sampleMean :: [(Double, Log Double)] -> Double
+    -- the mean of numbers with weights
+    """
+    most = max(w.ln for _, w in samples)
+    weights = [_math.exp(w.ln - most) for _, w in samples]
+    return _math.fsum(x * w for (x, _), w in zip(samples, weights)) / _math.fsum(weights)
+
+
+__all__ = [
+    "sampleWith",
+    "sampler",
+    "sampleIO",
+    "sampleIOfixed",
+    "sampleMean",
+]

@@ -1,0 +1,244 @@
+"""
+Numeric.Units.Dimensional.Dimensions (the dimensional package): what kind of
+thing is measured, as powers of the seven base dimensions.
+
+A Dim is a dimension as a value, Haskell's Dimension', and a subclass of
+Dimension is one as a type, which a Quantity's type has:
+
+    class DVelocity(Dimension):
+        dim = Dim(length=1, time=-1)
+"""
+
+import typing as T
+from fractions import Fraction as _Fraction
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.util import unalias
+
+
+data Dim(
+    length: int = 0,
+    mass: int = 0,
+    time: int = 0,
+    electricCurrent: int = 0,
+    thermodynamicTemperature: int = 0,
+    amountOfSubstance: int = 0,
+    luminousIntensity: int = 0,
+):
+    """
+    data Dimension' = Dim' Int Int Int Int Int Int Int
+    -- which are combined with *, /, and **
+    """
+    def __mul__(self, other: Dim) -> Dim = Dim(*map((+), self, other))  # type: ignore[override]
+
+    def __truediv__(self, other: Dim) -> Dim = Dim(*map((-), self, other))
+
+    def __pow__(self, n: int) -> Dim = Dim(*map((.*n), self))
+
+    def __mappend__(self, other: Dim) -> Dim = self * other
+
+    @staticmethod
+    def __mempty__() -> Dim = Dim()
+
+
+class Dimension:
+    """
+    data Dimension
+    -- the base class of dimensions as types, whose attribute dim is the value
+    """
+    dim: T.ClassVar[Dim] = Dim()
+
+
+class DOne(Dimension):
+    """What a plain number has."""
+    dim = Dim()
+
+
+class DLength(Dimension):
+    dim = Dim(length=1)
+
+
+class DMass(Dimension):
+    dim = Dim(mass=1)
+
+
+class DTime(Dimension):
+    dim = Dim(time=1)
+
+
+class DElectricCurrent(Dimension):
+    dim = Dim(electricCurrent=1)
+
+
+class DThermodynamicTemperature(Dimension):
+    dim = Dim(thermodynamicTemperature=1)
+
+
+class DAmountOfSubstance(Dimension):
+    dim = Dim(amountOfSubstance=1)
+
+
+class DLuminousIntensity(Dimension):
+    dim = Dim(luminousIntensity=1)
+
+
+dOne: Dim = DOne.dim
+dLength: Dim = DLength.dim
+dMass: Dim = DMass.dim
+dTime: Dim = DTime.dim
+dElectricCurrent: Dim = DElectricCurrent.dim
+dThermodynamicTemperature: Dim = DThermodynamicTemperature.dim
+dAmountOfSubstance: Dim = DAmountOfSubstance.dim
+dLuminousIntensity: Dim = DLuminousIntensity.dim
+
+
+class DimensionError(TypeError):
+    """What's wrong with an operation on quantities of different dimensions, which wouldn't type-check in Haskell."""
+
+
+union DynamicDimension:
+    """
+    data DynamicDimension = NoDimension | SomeDimension Dimension' | AnyDimension
+    -- AnyDimension is what 0 has
+    """
+    data NoDimension()
+    data SomeDimension(dimension: Dim)
+    data AnyDimension()
+
+
+case def dynamicDimension:
+    """
+    dynamicDimension :: HasDynamicDimension a => a -> DynamicDimension
+    -- of a quantity, a unit, a Dim, or the type of any of these
+    """
+    type(x: T.Any) -> DynamicDimension
+    case(x `isinstance` (NoDimension, SomeDimension, AnyDimension)) = x
+    case(class Dim() as x) = SomeDimension(x)
+    case(x `isinstance` type if x `issubclass` Dimension) = SomeDimension(x.dim)
+    case(x if x `hasattr` "__dynamicDimension__" and not x `isinstance` type) = x.__dynamicDimension__()
+    case(x) = _of_type(unalias(x))
+
+
+def _of_type(tp: T.Any) -> DynamicDimension:
+    """The dimension in Quantity[DLength, float]."""
+    args = T.get_args(tp)
+    if not args:
+        raise TypeError(f"{tp!r} has no dimension")
+    return AnyDimension() if args[0] is T.Any else dynamicDimension(unalias(args[0]))
+
+
+def dimension(x: T.Any) -> Dim:
+    """
+    dimension :: HasDimension a => a -> Dimension'
+    """
+    match dynamicDimension(x):
+        case SomeDimension(found):
+            return found
+        case _:
+            raise DimensionError(f"{x!r} doesn't have one dimension")
+
+
+case def matchDimensions:
+    """
+    matchDimensions :: DynamicDimension -> DynamicDimension -> DynamicDimension
+    -- the dimension that both have
+    """
+    type(x: DynamicDimension, y: DynamicDimension) -> DynamicDimension
+    case(AnyDimension(), y) = y
+    case(x, AnyDimension()) = x
+    case(x, y if x == y) = x
+    case(_, _) = NoDimension()
+
+
+def isCompatibleWith(x: T.Any, dim: Dim) -> bool =
+    """
+    isCompatibleWith :: HasDynamicDimension a => a -> Dimension' -> Bool
+    """
+    dynamicDimension(x) in (AnyDimension(), SomeDimension(dim))
+
+
+def hasSomeDimension(x: T.Any) -> bool =
+    """
+    hasSomeDimension :: HasDynamicDimension a => a -> Bool
+    """
+    dynamicDimension(x) != NoDimension()
+
+
+def recip(dim: Dim) -> Dim =
+    """
+    recip :: Dimension' -> Dimension'
+    """
+    dim**-1
+
+
+def nroot(n: int, dim: Dim) -> Maybe[Dim] =
+    """
+    nroot :: Int -> Dimension' -> Maybe Dimension'
+    """
+    fractionalPower(dim, _Fraction(1, n)) if n else nothing
+
+
+def sqrt(dim: Dim) -> Maybe[Dim] =
+    """
+    sqrt :: Dimension' -> Maybe Dimension'
+    """
+    nroot(2, dim)
+
+
+def cbrt(dim: Dim) -> Maybe[Dim] =
+    """
+    cbrt :: Dimension' -> Maybe Dimension'
+    """
+    nroot(3, dim)
+
+
+def fractionalPower(dim: Dim, n: T.Any) -> Maybe[Dim]:
+    """dim ** n, for any number n, if its powers are whole numbers."""
+    powers = [power * n for power in dim]
+    whole = [round(power) for power in powers]
+    return Just(Dim(*whole)) if all(abs(power - near) < 1e-9 for power, near in zip(powers, whole)) else nothing
+
+
+def asList(dim: Dim) -> int[] =
+    """
+    asList :: Dimension' -> [Int]
+    """
+    [*dim]
+
+
+__all__ = [
+    "Dim",
+    "Dimension",
+    "DOne",
+    "DLength",
+    "DMass",
+    "DTime",
+    "DElectricCurrent",
+    "DThermodynamicTemperature",
+    "DAmountOfSubstance",
+    "DLuminousIntensity",
+    "dOne",
+    "dLength",
+    "dMass",
+    "dTime",
+    "dElectricCurrent",
+    "dThermodynamicTemperature",
+    "dAmountOfSubstance",
+    "dLuminousIntensity",
+    "DimensionError",
+    "DynamicDimension",
+    "NoDimension",
+    "SomeDimension",
+    "AnyDimension",
+    "dynamicDimension",
+    "dimension",
+    "matchDimensions",
+    "isCompatibleWith",
+    "hasSomeDimension",
+    "recip",
+    "nroot",
+    "sqrt",
+    "cbrt",
+    "fractionalPower",
+    "asList",
+]

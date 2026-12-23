@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xded351b9
+# __coconut_hash__ = 0xf4c7225f
 
-# Compiled with Coconut version 3.4.0-post_dev35
+# Compiled with Coconut version 3.4.0-post_dev36
 # This file was compiled from ../../../prelude-source/Test/Tasty/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -14,67 +14,71 @@ Test.Tasty.Core: test trees, and the results of tests.
 
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
-import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev35', '39', True)
-_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
-_coconut_pop_path = False
-_coconut_other_header = None
-if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
-    #  use the header that was already loaded for this package if there is one, since running it again would give
-    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
-    _coconut_other_header = _coconut_cached__coconut__
-    if _coconut_other_header is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
-    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
-    if _coconut_loaded_header is not None:
-        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
-    else:
-        _coconut_sys.modules.pop('__coconut__', None)
-        _coconut_sys.path.insert(0, _coconut_file_dir)
-        _coconut_pop_path = True
-        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-            import __coconut__ as _coconut__coconut__
-            _coconut__coconut__.__name__ = _coconut_full_module_name
-            for _coconut_v in vars(_coconut__coconut__).values():
-                if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                    try:
-                        _coconut_v.__module__ = _coconut_full_module_name
-                    except AttributeError:
-                        _coconut_v_type = type(_coconut_v)
-                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                            _coconut_v_type.__module__ = _coconut_full_module_name
-            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+TYPE_CHECKING = False
+if not TYPE_CHECKING:
+    import os as _coconut_os
+    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+    _coconut_pop_path = False
+    _coconut_other_header = None
+    if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+        # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+        #  use the header that was already loaded for this package if there is one, since running it again would give
+        #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+        _coconut_other_header = _coconut_cached__coconut__
+        if _coconut_other_header is not None:
+            _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+        if _coconut_loaded_header is not None:
+            _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+        else:
+            _coconut_sys.modules.pop('__coconut__', None)
+            _coconut_sys.path.insert(0, _coconut_file_dir)
+            _coconut_pop_path = True
+            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+                _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+                import __coconut__ as _coconut__coconut__
+                _coconut__coconut__.__name__ = _coconut_full_module_name
+                for _coconut_v in vars(_coconut__coconut__).values():
+                    if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                        try:
+                            _coconut_v.__module__ = _coconut_full_module_name
+                        except AttributeError:
+                            _coconut_v_type = type(_coconut_v)
+                            if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                                _coconut_v_type.__module__ = _coconut_full_module_name
+                _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
 from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
-if _coconut_pop_path:
-    _coconut_sys.path.pop(0)
-    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
-    if _coconut_loaded_header is not None:
-        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
-        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
-if _coconut_other_header is not None:
-    _coconut_sys.modules['__coconut__'] = _coconut_other_header
-try:
-    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
-except NameError:
-    pass
-else:
-    if __file__ and '__coconut_cache__' in __file__:
-        _coconut_file_comps = []
-        while __file__:
-            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
-            if not _coconut_file_comp:
-                _coconut_file_comps.append(__file__)
-                break
-            if _coconut_file_comp != '__coconut_cache__':
-                _coconut_file_comps.append(_coconut_file_comp)
-        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+if not TYPE_CHECKING:
+    if _coconut_pop_path:
+        _coconut_sys.path.pop(0)
+        _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+        if _coconut_loaded_header is not None:
+            _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+            _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+            _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_other_header
+if not TYPE_CHECKING:
+    try:
+        __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+    except NameError:
+        pass
+    else:
+        if __file__ and '__coconut_cache__' in __file__:
+            _coconut_file_comps = []
+            while __file__:
+                __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+                if not _coconut_file_comp:
+                    _coconut_file_comps.append(__file__)
+                    break
+                if _coconut_file_comp != '__coconut_cache__':
+                    _coconut_file_comps.append(_coconut_file_comp)
+            __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
 
 # Compiled Coconut: -----------------------------------------------------------
 
@@ -1281,7 +1285,34 @@ if TYPE_CHECKING:  #359 (line in Coconut source)
     @_coconut_tco  #359 (line in Coconut source)
     def _located(options: OptionSet, path: Path, tree: TestTree) -> _Located:  #359 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #359 (line in Coconut source)
+        if _coconut.isinstance(tree, SingleTest):  #361 (line in Coconut source)
+            _coconut_case_name_0 = tree.name  #361 (line in Coconut source)
+            test = tree.test  #361 (line in Coconut source)
+            return _Test(options, (*path, _coconut_case_name_0), test)  #361 (line in Coconut source)
+        if _coconut.isinstance(tree, TestGroup):  #362 (line in Coconut source)
+            _coconut_case_name_1 = tree.name  #362 (line in Coconut source)
+            trees = tree.trees  #362 (line in Coconut source)
+            inside = (*path, _coconut_case_name_1)  #363 (line in Coconut source)
+            return _Group(options, inside, _coconut_case_name_1, [_located(options, inside, t) for t in trees])  #364 (line in Coconut source)
+        if _coconut.isinstance(tree, PlusTestOptions):  #365 (line in Coconut source)
+            change = tree.change  #365 (line in Coconut source)
+            _coconut_case_tree_0 = tree.tree  #365 (line in Coconut source)
+            return _located(change(options), path, _coconut_case_tree_0)  #365 (line in Coconut source)
+        if _coconut.isinstance(tree, WithResource):  #366 (line in Coconut source)
+            resource = tree.resource  #366 (line in Coconut source)
+            _coconut_case_tree_1 = tree.tree  #366 (line in Coconut source)
+            return _Resource(options, resource, lambda get: _located(options, path, _coconut_case_tree_1(get)))  #367 (line in Coconut source)
+        if _coconut.isinstance(tree, AskOptions):  #368 (line in Coconut source)
+            _coconut_case_tree_2 = tree.tree  #368 (line in Coconut source)
+            return _located(options, path, _coconut_case_tree_2(options))  #368 (line in Coconut source)
+        if _coconut.isinstance(tree, After):  #369 (line in Coconut source)
+            dependency = tree.dependency  #369 (line in Coconut source)
+            pattern = tree.pattern  #369 (line in Coconut source)
+            _coconut_case_tree_3 = tree.tree  #369 (line in Coconut source)
+            return _After(options, dependency, pattern, _located(options, path, _coconut_case_tree_3))  #370 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #359 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(options: OptionSet, path: Path, tree: TestTree) -> None:  #359 (line in Coconut source)
         if _coconut.isinstance(tree, SingleTest) or _coconut.isinstance(tree, TestGroup) or _coconut.isinstance(tree, PlusTestOptions) or _coconut.isinstance(tree, WithResource) or _coconut.isinstance(tree, AskOptions) or _coconut.isinstance(tree, After):  #359 (line in Coconut source)
             pass  #359 (line in Coconut source)
@@ -1299,19 +1330,8 @@ else:  #359 (line in Coconut source)
             _coconut_match_check_0 = False  # type: _coconut.bool  #359 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #359 (line in Coconut source)
 
-            if TYPE_CHECKING:  #359 (line in Coconut source)
-                _coconut_match_args_orig = _coconut_match_args  #359 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #359 (line in Coconut source)
             if not _coconut_match_check_0:  #361 (line in Coconut source)
-                if TYPE_CHECKING:  #361 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_sentinel  #361 (line in Coconut source)
-                    _coconut_match_set_name_path = _coconut_sentinel  #361 (line in Coconut source)
-                    _coconut_match_set_name_name = _coconut_sentinel  #361 (line in Coconut source)
-                    _coconut_match_set_name_test = _coconut_sentinel  #361 (line in Coconut source)
-                    options = _coconut_sentinel  #361 (line in Coconut source)
-                    path = _coconut_sentinel  #361 (line in Coconut source)
-                    name = _coconut_sentinel  #361 (line in Coconut source)
-                    test = _coconut_sentinel  #361 (line in Coconut source)
                 if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("options" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs):  #361 (line in Coconut source)
                     _coconut_match_set_name_options = _coconut_match_args[0]  #361 (line in Coconut source)
                     _coconut_match_set_name_path = _coconut_match_args[1]  #361 (line in Coconut source)
@@ -1332,16 +1352,6 @@ else:  #359 (line in Coconut source)
                     return _Test(options, (*path, name), test)  #361 (line in Coconut source)
 
             if not _coconut_match_check_0:  #362 (line in Coconut source)
-                if TYPE_CHECKING:  #362 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #362 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_sentinel  #362 (line in Coconut source)
-                    _coconut_match_set_name_path = _coconut_sentinel  #362 (line in Coconut source)
-                    _coconut_match_set_name_name = _coconut_sentinel  #362 (line in Coconut source)
-                    _coconut_match_set_name_trees = _coconut_sentinel  #362 (line in Coconut source)
-                    options = _coconut_sentinel  #362 (line in Coconut source)
-                    path = _coconut_sentinel  #362 (line in Coconut source)
-                    name = _coconut_sentinel  #362 (line in Coconut source)
-                    trees = _coconut_sentinel  #362 (line in Coconut source)
                 if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("options" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs):  #362 (line in Coconut source)
                     _coconut_match_set_name_options = _coconut_match_args[0]  #362 (line in Coconut source)
                     _coconut_match_set_name_path = _coconut_match_args[1]  #362 (line in Coconut source)
@@ -1363,16 +1373,6 @@ else:  #359 (line in Coconut source)
                     return _Group(options, inside, name, [_located(options, inside, t) for t in trees])  #364 (line in Coconut source)
 
             if not _coconut_match_check_0:  #365 (line in Coconut source)
-                if TYPE_CHECKING:  #365 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #365 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_sentinel  #365 (line in Coconut source)
-                    _coconut_match_set_name_path = _coconut_sentinel  #365 (line in Coconut source)
-                    _coconut_match_set_name_change = _coconut_sentinel  #365 (line in Coconut source)
-                    _coconut_match_set_name_tree = _coconut_sentinel  #365 (line in Coconut source)
-                    options = _coconut_sentinel  #365 (line in Coconut source)
-                    path = _coconut_sentinel  #365 (line in Coconut source)
-                    change = _coconut_sentinel  #365 (line in Coconut source)
-                    tree = _coconut_sentinel  #365 (line in Coconut source)
                 if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("options" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs):  #365 (line in Coconut source)
                     _coconut_match_set_name_options = _coconut_match_args[0]  #365 (line in Coconut source)
                     _coconut_match_set_name_path = _coconut_match_args[1]  #365 (line in Coconut source)
@@ -1402,16 +1402,6 @@ else:  #359 (line in Coconut source)
 
 
             if not _coconut_match_check_0:  #366 (line in Coconut source)
-                if TYPE_CHECKING:  #366 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #366 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_sentinel  #366 (line in Coconut source)
-                    _coconut_match_set_name_path = _coconut_sentinel  #366 (line in Coconut source)
-                    _coconut_match_set_name_resource = _coconut_sentinel  #366 (line in Coconut source)
-                    _coconut_match_set_name_tree = _coconut_sentinel  #366 (line in Coconut source)
-                    options = _coconut_sentinel  #366 (line in Coconut source)
-                    path = _coconut_sentinel  #366 (line in Coconut source)
-                    resource = _coconut_sentinel  #366 (line in Coconut source)
-                    tree = _coconut_sentinel  #366 (line in Coconut source)
                 if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("options" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs):  #366 (line in Coconut source)
                     _coconut_match_set_name_options = _coconut_match_args[0]  #366 (line in Coconut source)
                     _coconut_match_set_name_path = _coconut_match_args[1]  #366 (line in Coconut source)
@@ -1432,14 +1422,6 @@ else:  #359 (line in Coconut source)
                     return _Resource(options, resource, lambda get: _located(options, path, tree(get)))  #367 (line in Coconut source)
 
             if not _coconut_match_check_0:  #368 (line in Coconut source)
-                if TYPE_CHECKING:  #368 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #368 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_sentinel  #368 (line in Coconut source)
-                    _coconut_match_set_name_path = _coconut_sentinel  #368 (line in Coconut source)
-                    _coconut_match_set_name_tree = _coconut_sentinel  #368 (line in Coconut source)
-                    options = _coconut_sentinel  #368 (line in Coconut source)
-                    path = _coconut_sentinel  #368 (line in Coconut source)
-                    tree = _coconut_sentinel  #368 (line in Coconut source)
                 if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("options" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs):  #368 (line in Coconut source)
                     _coconut_match_set_name_options = _coconut_match_args[0]  #368 (line in Coconut source)
                     _coconut_match_set_name_path = _coconut_match_args[1]  #368 (line in Coconut source)
@@ -1458,18 +1440,6 @@ else:  #359 (line in Coconut source)
                     return _coconut_tail_call_of(_located)(options, path, tree(options))  #368 (line in Coconut source)
 
             if not _coconut_match_check_0:  #369 (line in Coconut source)
-                if TYPE_CHECKING:  #369 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #369 (line in Coconut source)
-                    _coconut_match_set_name_options = _coconut_sentinel  #369 (line in Coconut source)
-                    _coconut_match_set_name_path = _coconut_sentinel  #369 (line in Coconut source)
-                    _coconut_match_set_name_dependency = _coconut_sentinel  #369 (line in Coconut source)
-                    _coconut_match_set_name_pattern = _coconut_sentinel  #369 (line in Coconut source)
-                    _coconut_match_set_name_tree = _coconut_sentinel  #369 (line in Coconut source)
-                    options = _coconut_sentinel  #369 (line in Coconut source)
-                    path = _coconut_sentinel  #369 (line in Coconut source)
-                    dependency = _coconut_sentinel  #369 (line in Coconut source)
-                    pattern = _coconut_sentinel  #369 (line in Coconut source)
-                    tree = _coconut_sentinel  #369 (line in Coconut source)
                 if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("options" not in _coconut_match_kwargs) and ("path" not in _coconut_match_kwargs):  #369 (line in Coconut source)
                     _coconut_match_set_name_options = _coconut_match_args[0]  #369 (line in Coconut source)
                     _coconut_match_set_name_path = _coconut_match_args[1]  #369 (line in Coconut source)
@@ -1515,7 +1485,34 @@ if TYPE_CHECKING:  #376 (line in Coconut source)
     are. If forced, all of them are, since a selected test depends on them.
     """  #376 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #376 (line in Coconut source)
+        if _coconut.isinstance(tree, _Test):  #382 (line in Coconut source)
+            _coconut_case_tree_4 = tree  #382 (line in Coconut source)
+            _coconut_case_selected_0 = forced or testPatternMatches(lookupOption(TestPattern, _coconut_case_tree_4.options), _coconut_case_tree_4.path)  #383 (line in Coconut source)
+            return (_coconut_case_selected_0, Just(_coconut_case_tree_4) if _coconut_case_selected_0 else nothing)  #384 (line in Coconut source)
+        if _coconut.isinstance(tree, _Group):  #385 (line in Coconut source)
+            _coconut_case_options_0 = tree.options  #385 (line in Coconut source)
+            path = tree.path  #385 (line in Coconut source)
+            name = tree.name  #385 (line in Coconut source)
+            trees = tree.trees  #385 (line in Coconut source)
+            any_selected, _coconut_case_chosen_0 = _select_all(forced, lookupOption(ExecutionMode, _coconut_case_options_0), trees)  #386 (line in Coconut source)
+            return (any_selected, Just(_Group(_coconut_case_options_0, path, name, _coconut_case_chosen_0)) if _coconut_case_chosen_0 else nothing)  #387 (line in Coconut source)
+        if _coconut.isinstance(tree, _Resource):  #388 (line in Coconut source)
+            _coconut_case_options_1 = tree.options  #388 (line in Coconut source)
+            resource = tree.resource  #388 (line in Coconut source)
+            _coconut_case_tree_5 = tree.tree  #388 (line in Coconut source)
+            _coconut_case_selected_1, _coconut_case_chosen_1 = _select(forced, _coconut_case_tree_5(_not_running))  #389 (line in Coconut source)
+            return (_coconut_case_selected_1, (fmap)(const(_Resource(  #390 (line in Coconut source)
+                _coconut_case_options_1, resource, lambda get: _just(_select(forced, _coconut_case_tree_5(get))[1]))), _coconut_case_chosen_1))  #391 (line in Coconut source)
+        if _coconut.isinstance(tree, _After):  #393 (line in Coconut source)
+            _coconut_case_options_2 = tree.options  #393 (line in Coconut source)
+            dependency = tree.dependency  #393 (line in Coconut source)
+            pattern = tree.pattern  #393 (line in Coconut source)
+            _coconut_case_tree_6 = tree.tree  #393 (line in Coconut source)
+            _coconut_case_selected_2, _coconut_case_chosen_2 = _select(forced, _coconut_case_tree_6)  #394 (line in Coconut source)
+            return (_coconut_case_selected_2, (fmap)(_coconut_partial(_After, _coconut_case_options_2, dependency, pattern), _coconut_case_chosen_2))  #395 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #376 (line in Coconut source)
 else:  #376 (line in Coconut source)
     @_coconut_match_params('0 forced, tree', {"forced": 'bool', "tree": '_Located', "return": '_Selected'})  #376 (line in Coconut source)
     def _select(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #376 (line in Coconut source)
@@ -1527,17 +1524,10 @@ else:  #376 (line in Coconut source)
         _coconut_match_check_1 = False  # type: _coconut.bool  #376 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #376 (line in Coconut source)
 
-        if TYPE_CHECKING:  #376 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #376 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #376 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #376 (line in Coconut source)
         if not _coconut_match_check_1:  #382 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #382 (line in Coconut source)
-            if TYPE_CHECKING:  #382 (line in Coconut source)
-                _coconut_match_set_name_forced = _coconut_sentinel  #382 (line in Coconut source)
-                _coconut_match_set_name_tree = _coconut_sentinel  #382 (line in Coconut source)
-                forced = _coconut_sentinel  #382 (line in Coconut source)
-                tree = _coconut_sentinel  #382 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("forced" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("tree" in _coconut_match_kwargs)):  #382 (line in Coconut source)
                 _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("forced")  #382 (line in Coconut source)
                 _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tree")  #382 (line in Coconut source)
@@ -1555,18 +1545,6 @@ else:  #376 (line in Coconut source)
 
         if not _coconut_match_check_1:  #385 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #385 (line in Coconut source)
-            if TYPE_CHECKING:  #385 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #385 (line in Coconut source)
-                _coconut_match_set_name_forced = _coconut_sentinel  #385 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #385 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_sentinel  #385 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_sentinel  #385 (line in Coconut source)
-                _coconut_match_set_name_trees = _coconut_sentinel  #385 (line in Coconut source)
-                forced = _coconut_sentinel  #385 (line in Coconut source)
-                options = _coconut_sentinel  #385 (line in Coconut source)
-                path = _coconut_sentinel  #385 (line in Coconut source)
-                name = _coconut_sentinel  #385 (line in Coconut source)
-                trees = _coconut_sentinel  #385 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("forced" not in _coconut_match_kwargs):  #385 (line in Coconut source)
                 _coconut_match_set_name_forced = _coconut_match_args[0]  #385 (line in Coconut source)
                 _coconut_match_temp_16 = _coconut_match_args[1]  #385 (line in Coconut source)
@@ -1591,16 +1569,6 @@ else:  #376 (line in Coconut source)
 
         if not _coconut_match_check_1:  #388 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #388 (line in Coconut source)
-            if TYPE_CHECKING:  #388 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #388 (line in Coconut source)
-                _coconut_match_set_name_forced = _coconut_sentinel  #388 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #388 (line in Coconut source)
-                _coconut_match_set_name_resource = _coconut_sentinel  #388 (line in Coconut source)
-                _coconut_match_set_name_tree = _coconut_sentinel  #388 (line in Coconut source)
-                forced = _coconut_sentinel  #388 (line in Coconut source)
-                options = _coconut_sentinel  #388 (line in Coconut source)
-                resource = _coconut_sentinel  #388 (line in Coconut source)
-                tree = _coconut_sentinel  #388 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("forced" not in _coconut_match_kwargs):  #388 (line in Coconut source)
                 _coconut_match_set_name_forced = _coconut_match_args[0]  #388 (line in Coconut source)
                 _coconut_match_temp_18 = _coconut_match_args[1]  #388 (line in Coconut source)
@@ -1624,18 +1592,6 @@ else:  #376 (line in Coconut source)
 
         if not _coconut_match_check_1:  #393 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #393 (line in Coconut source)
-            if TYPE_CHECKING:  #393 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #393 (line in Coconut source)
-                _coconut_match_set_name_forced = _coconut_sentinel  #393 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #393 (line in Coconut source)
-                _coconut_match_set_name_dependency = _coconut_sentinel  #393 (line in Coconut source)
-                _coconut_match_set_name_pattern = _coconut_sentinel  #393 (line in Coconut source)
-                _coconut_match_set_name_tree = _coconut_sentinel  #393 (line in Coconut source)
-                forced = _coconut_sentinel  #393 (line in Coconut source)
-                options = _coconut_sentinel  #393 (line in Coconut source)
-                dependency = _coconut_sentinel  #393 (line in Coconut source)
-                pattern = _coconut_sentinel  #393 (line in Coconut source)
-                tree = _coconut_sentinel  #393 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("forced" not in _coconut_match_kwargs):  #393 (line in Coconut source)
                 _coconut_match_set_name_forced = _coconut_match_args[0]  #393 (line in Coconut source)
                 _coconut_match_temp_20 = _coconut_match_args[1]  #393 (line in Coconut source)
@@ -1678,7 +1634,14 @@ if TYPE_CHECKING:  #401 (line in Coconut source)
     def _select_all(forced: bool, mode: ExecutionMode, trees: _coconut.typing.Sequence[_Located]) -> (_coconut.typing.Tuple[bool, T.List[_Located]]):  #401 (line in Coconut source)
         """_select for the trees in a group."""  #401 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #401 (line in Coconut source)
+        if _coconut.isinstance(mode, Dependent):  #404 (line in Coconut source)
+            _coconut_case_results_0 = list(scan(  #406 (line in Coconut source)
+                lambda acc, tree: _select(acc[0], tree), reversed(trees), (forced, T.cast(Maybe[_Located], nothing))))  #407 (line in Coconut source)
+            return (_coconut_case_results_0[-1][0], _chosen(reversed(_coconut_case_results_0)))  #409 (line in Coconut source)
+        _coconut_case_results_1 = [_select(forced, tree) for tree in trees]  #411 (line in Coconut source)
+        return (any((selected for selected, _ in _coconut_case_results_1)), _chosen(_coconut_case_results_1))  #412 (line in Coconut source)
+
+
 else:  #401 (line in Coconut source)
     @_coconut_match_params('2 forced, mode, trees', {"forced": 'bool', "mode": 'ExecutionMode', "trees": '_coconut.typing.Sequence[_Located]', "return": '(_coconut.typing.Tuple[bool, T.List[_Located]])'})  #401 (line in Coconut source)
     def _select_all(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #401 (line in Coconut source)
@@ -1687,17 +1650,10 @@ else:  #401 (line in Coconut source)
         _coconut_match_check_2 = False  # type: _coconut.bool  #401 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #401 (line in Coconut source)
 
-        if TYPE_CHECKING:  #401 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #401 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #401 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #401 (line in Coconut source)
         if not _coconut_match_check_2:  #404 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #404 (line in Coconut source)
-            if TYPE_CHECKING:  #404 (line in Coconut source)
-                _coconut_match_set_name_forced = _coconut_sentinel  #404 (line in Coconut source)
-                _coconut_match_set_name_trees = _coconut_sentinel  #404 (line in Coconut source)
-                forced = _coconut_sentinel  #404 (line in Coconut source)
-                trees = _coconut_sentinel  #404 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("forced" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("trees" in _coconut_match_kwargs)):  #404 (line in Coconut source)
                 _coconut_match_set_name_forced = _coconut_match_args[0]  #404 (line in Coconut source)
                 _coconut_match_temp_22 = _coconut_match_args[1]  #404 (line in Coconut source)
@@ -1718,12 +1674,6 @@ else:  #401 (line in Coconut source)
 
         if not _coconut_match_check_2:  #410 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #410 (line in Coconut source)
-            if TYPE_CHECKING:  #410 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #410 (line in Coconut source)
-                _coconut_match_set_name_forced = _coconut_sentinel  #410 (line in Coconut source)
-                _coconut_match_set_name_trees = _coconut_sentinel  #410 (line in Coconut source)
-                forced = _coconut_sentinel  #410 (line in Coconut source)
-                trees = _coconut_sentinel  #410 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("forced" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("trees" in _coconut_match_kwargs)):  #410 (line in Coconut source)
                 _coconut_match_set_name_forced = _coconut_match_args[0]  #410 (line in Coconut source)
                 _coconut_match_temp_25 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("trees")  #410 (line in Coconut source)
@@ -1756,7 +1706,30 @@ if TYPE_CHECKING:  #418 (line in Coconut source)
     @_coconut_tco  #418 (line in Coconut source)
     def _fold_selected(fold: TreeFold, tree: _Located) -> T.Any:  #418 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #418 (line in Coconut source)
+        if _coconut.isinstance(tree, _Test):  #420 (line in Coconut source)
+            _coconut_case_options_3 = tree.options  #420 (line in Coconut source)
+            path = tree.path  #420 (line in Coconut source)
+            test = tree.test  #420 (line in Coconut source)
+            return fold.foldSingle(_coconut_case_options_3, path[-1], test)  #420 (line in Coconut source)
+        if _coconut.isinstance(tree, _Group):  #421 (line in Coconut source)
+            _coconut_case_options_4 = tree.options  #421 (line in Coconut source)
+            name = tree.name  #421 (line in Coconut source)
+            trees = tree.trees  #421 (line in Coconut source)
+            return fold.foldGroup(_coconut_case_options_4, name, [_fold_selected(fold, t) for t in trees])  #422 (line in Coconut source)
+        if _coconut.isinstance(tree, _Resource):  #423 (line in Coconut source)
+            _coconut_case_options_5 = tree.options  #423 (line in Coconut source)
+            resource = tree.resource  #423 (line in Coconut source)
+            _coconut_case_tree_7 = tree.tree  #423 (line in Coconut source)
+            return fold.foldResource(_coconut_case_options_5, resource, lambda get: _fold_selected(fold, _coconut_case_tree_7(get)))  #424 (line in Coconut source)
+        if _coconut.isinstance(tree, _After):  #425 (line in Coconut source)
+            _coconut_case_options_6 = tree.options  #425 (line in Coconut source)
+            dependency = tree.dependency  #425 (line in Coconut source)
+            pattern = tree.pattern  #425 (line in Coconut source)
+            _coconut_case_tree_8 = tree.tree  #425 (line in Coconut source)
+            return fold.foldAfter(_coconut_case_options_6, dependency, pattern, _fold_selected(fold, _coconut_case_tree_8))  #426 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #418 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(fold: TreeFold, tree: _Located) -> None:  #418 (line in Coconut source)
         if _coconut.isinstance(tree, _Test) or _coconut.isinstance(tree, _Group) or _coconut.isinstance(tree, _Resource) or _coconut.isinstance(tree, _After):  #418 (line in Coconut source)
             pass  #418 (line in Coconut source)
@@ -1771,19 +1744,8 @@ else:  #418 (line in Coconut source)
         _coconut_match_check_3 = False  # type: _coconut.bool  #418 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #418 (line in Coconut source)
 
-        if TYPE_CHECKING:  #418 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #418 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #418 (line in Coconut source)
         if not _coconut_match_check_3:  #420 (line in Coconut source)
-            if TYPE_CHECKING:  #420 (line in Coconut source)
-                _coconut_match_set_name_fold = _coconut_sentinel  #420 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #420 (line in Coconut source)
-                _coconut_match_set_name_path = _coconut_sentinel  #420 (line in Coconut source)
-                _coconut_match_set_name_test = _coconut_sentinel  #420 (line in Coconut source)
-                fold = _coconut_sentinel  #420 (line in Coconut source)
-                options = _coconut_sentinel  #420 (line in Coconut source)
-                path = _coconut_sentinel  #420 (line in Coconut source)
-                test = _coconut_sentinel  #420 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("fold" not in _coconut_match_kwargs):  #420 (line in Coconut source)
                 _coconut_match_set_name_fold = _coconut_match_args[0]  #420 (line in Coconut source)
                 _coconut_match_temp_26 = _coconut_match_args[1]  #420 (line in Coconut source)
@@ -1804,16 +1766,6 @@ else:  #418 (line in Coconut source)
                 return _coconut_tail_call_of(fold.foldSingle)(options, path[-1], test)  #420 (line in Coconut source)
 
         if not _coconut_match_check_3:  #421 (line in Coconut source)
-            if TYPE_CHECKING:  #421 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #421 (line in Coconut source)
-                _coconut_match_set_name_fold = _coconut_sentinel  #421 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #421 (line in Coconut source)
-                _coconut_match_set_name_name = _coconut_sentinel  #421 (line in Coconut source)
-                _coconut_match_set_name_trees = _coconut_sentinel  #421 (line in Coconut source)
-                fold = _coconut_sentinel  #421 (line in Coconut source)
-                options = _coconut_sentinel  #421 (line in Coconut source)
-                name = _coconut_sentinel  #421 (line in Coconut source)
-                trees = _coconut_sentinel  #421 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("fold" not in _coconut_match_kwargs):  #421 (line in Coconut source)
                 _coconut_match_set_name_fold = _coconut_match_args[0]  #421 (line in Coconut source)
                 _coconut_match_temp_28 = _coconut_match_args[1]  #421 (line in Coconut source)
@@ -1834,16 +1786,6 @@ else:  #418 (line in Coconut source)
                 return _coconut_tail_call_of(fold.foldGroup)(options, name, [_fold_selected(fold, t) for t in trees])  #422 (line in Coconut source)
 
         if not _coconut_match_check_3:  #423 (line in Coconut source)
-            if TYPE_CHECKING:  #423 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #423 (line in Coconut source)
-                _coconut_match_set_name_fold = _coconut_sentinel  #423 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #423 (line in Coconut source)
-                _coconut_match_set_name_resource = _coconut_sentinel  #423 (line in Coconut source)
-                _coconut_match_set_name_tree = _coconut_sentinel  #423 (line in Coconut source)
-                fold = _coconut_sentinel  #423 (line in Coconut source)
-                options = _coconut_sentinel  #423 (line in Coconut source)
-                resource = _coconut_sentinel  #423 (line in Coconut source)
-                tree = _coconut_sentinel  #423 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("fold" not in _coconut_match_kwargs):  #423 (line in Coconut source)
                 _coconut_match_set_name_fold = _coconut_match_args[0]  #423 (line in Coconut source)
                 _coconut_match_temp_30 = _coconut_match_args[1]  #423 (line in Coconut source)
@@ -1864,18 +1806,6 @@ else:  #418 (line in Coconut source)
                 return _coconut_tail_call_of(fold.foldResource)(options, resource, lambda get: _fold_selected(fold, tree(get)))  #424 (line in Coconut source)
 
         if not _coconut_match_check_3:  #425 (line in Coconut source)
-            if TYPE_CHECKING:  #425 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #425 (line in Coconut source)
-                _coconut_match_set_name_fold = _coconut_sentinel  #425 (line in Coconut source)
-                _coconut_match_set_name_options = _coconut_sentinel  #425 (line in Coconut source)
-                _coconut_match_set_name_dependency = _coconut_sentinel  #425 (line in Coconut source)
-                _coconut_match_set_name_pattern = _coconut_sentinel  #425 (line in Coconut source)
-                _coconut_match_set_name_tree = _coconut_sentinel  #425 (line in Coconut source)
-                fold = _coconut_sentinel  #425 (line in Coconut source)
-                options = _coconut_sentinel  #425 (line in Coconut source)
-                dependency = _coconut_sentinel  #425 (line in Coconut source)
-                pattern = _coconut_sentinel  #425 (line in Coconut source)
-                tree = _coconut_sentinel  #425 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len == 2) and ("fold" not in _coconut_match_kwargs):  #425 (line in Coconut source)
                 _coconut_match_set_name_fold = _coconut_match_args[0]  #425 (line in Coconut source)
                 _coconut_match_temp_32 = _coconut_match_args[1]  #425 (line in Coconut source)

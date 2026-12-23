@@ -1,0 +1,67 @@
+"""
+Bound.TH (the bound package): the Monad of a language's terms, from their types.
+(Haskell's needs Template Haskell.)
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind, \fmap
+from prelude.base.fields import Constant, Element, Inside, Parts, Perhaps, Result, Shape, shapes_of
+from prelude.base.instances import defines
+from prelude.Bound.Class import boundBind
+from prelude.util import _constructors_of, _set_attr, deriving
+
+
+def makeBound(tp: T.Any) -> None:
+    """
+    makeBound :: Name -> DecsQ
+    -- makes a type of terms a Monad, whose variables are the constructor with
+    --  only a variable in it, and whose bind substitutes terms for variables
+
+    It also derives Functor, Foldable, and Traversable, for those that the type
+    doesn't have yet. The other constructors can have terms, Scopes of them, and
+    lists and tuples of either.
+    """
+    constructors = _constructors_of((tp,))
+    shapes = {con: shapes_of(con) for con in constructors}
+    variables = [con for con in constructors if shapes[con] == (Element(),)]
+    if len(variables) != 1:
+        raise TypeError(f"makeBound: {tp.__name__} needs one constructor for its variables, such as data V(name: A)")
+    variable = variables[0]
+
+    def set_methods(con: T.Any) -> None:
+        def bound(self: T.Any, func: T.Any -> T.Any) -> T.Any = (
+            func(*tuple.__iter__(self)) `asTypeOf` self if con is variable
+            else con(*map((shape, x) => _bind_in(shape, func, x), shapes[con], tuple.__iter__(self)))
+        )
+
+        _set_attr(con, "__bind__", bound)
+        _set_attr(con, "__pure__", staticmethod(variable))
+
+    consume(map(set_methods, constructors))
+    if not variable `defines` "__fmap__":
+        deriving("Functor")(tp)
+    if not variable `defines` "__toList__":
+        deriving("Foldable")(tp)
+    if not variable `defines` "__traverse__":
+        deriving("Traversable")(tp)
+
+
+case def _bind_in:
+    """Substitutes in each of the terms and scopes in a value."""
+    type(shape: Shape, func: T.Any -> T.Any, x: T.Any) -> T.Any
+    case(Constant(), _, x) = x
+    case(Element(), _, _):
+        raise TypeError("makeBound: a variable has to be in a constructor of its own")
+    case(Inside(Element()), func, x if x `defines` "__boundBind__") = boundBind(x, func)
+    case(Inside(Element()), func, x) = x `bind` func
+    case(Inside(shape), func, xs) = \fmap(_bind_in$(shape, func), xs)
+    case(Parts(shapes), func, xs) = tuple(map((shape, x) => _bind_in(shape, func, x), shapes, xs))
+    case(Perhaps(_), _, None) = None
+    case(Perhaps(shape), func, x) = _bind_in(shape, func, x)
+    case(Result(_, shape), func, f) = f ..> _bind_in$(shape, func)
+
+
+__all__ = [
+    "makeBound",
+]

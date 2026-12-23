@@ -101,11 +101,11 @@ case def coerce[A]:
     case(tp `_unknown`, x) = x
     case(tp `_newtype`, x if not _is(x, tp)) = _origin(tp)(coerce(_field_type(tp), x))
     case(tp, x `isinstance` Wrapper if not _is(x, tp)) = coerce(tp, x.unwrap())
-    case(tp `_function_type`, func `callable`) = _coerced_function(tp, func)
+    case(tp `_function_type`, func `callable`) = _coerced_function(tp, func)  # type: ignore
     case(tp `_fixed_tuple`, xs) = (
         zip(T.get_args(tp), xs)
         |> starmap$(coerce)
-        |> tuple
+        |> tuple  # type: ignore
     )
     case(tp `_mapping_type`, m) = fmap(coerce$(T.get_args(tp)[-1]), m) if T.get_args(tp) else m
     case(tp `_binary`, x) = bimap(coerce$(T.get_args(tp)[0]), coerce$(T.get_args(tp)[1]), x)

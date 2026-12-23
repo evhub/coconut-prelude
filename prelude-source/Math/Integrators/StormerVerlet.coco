@@ -1,0 +1,46 @@
+"""
+Math.Integrators.StormerVerlet (the monad-bayes package): the paths of
+systems like springs and planets, step by step, which don't gain or lose
+energy as time goes on.
+
+    # a spring, from q = 1 and p = 0
+    step = h => stormerVerlet2H$(h, q => q, p => p)
+    integrateV(step, V2(1.0, 0.0), [0.1 * i for i in range(100)])
+"""
+
+import typing as T
+
+from prelude.Linear.V2 import V2
+
+type Integrator[A] = float -> (A -> A)
+
+
+def stormerVerlet2H(h: float, nablaQ: T.Any -> T.Any, nablaP: T.Any -> T.Any, prev: V2[T.Any]) -> V2[T.Any]:
+    """
+    stormerVerlet2H
+        :: (Applicative f, Num (f a), Fractional a) => a -> (f a -> f a) -> (f a -> f a) -> V2 (f a) -> V2 (f a)
+    -- a step of time h for a system whose energy is a function of q plus one
+    --  of p, from the derivatives of these. q and p are any numbers or
+    --  vectors, in a V2(q, p)
+    """
+    q, p = prev
+    halfway = p - nablaQ(q) * (h / 2)
+    then = q + nablaP(halfway) * h
+    return V2(then, halfway - nablaQ(then) * (h / 2))
+
+
+def integrateV[A](step: Integrator[A], initial: A, times: float[]) -> T.List[A] =
+    """
+    integrateV :: PrimMonad m => Integrator a -> a -> Vector Double -> m (Vector a)
+    -- where a system is at each of these times, the first of which is when it starts
+    """
+    [
+        *scan((now, h) => step(h)(now), (after - before for before, after in zip(times, times[1:])), initial)
+    ] if times else []
+
+
+__all__ = [
+    "Integrator",
+    "stormerVerlet2H",
+    "integrateV",
+]

@@ -33,12 +33,12 @@ union Root[A] from Monadic[A]:
         case def __fmap__[B]:
             type(self, func: A -> B) -> Root[B]
             case(Found(x), func) = Found(func(x))
-            case(r, _) = r
+            case(r, _) = r  # type: ignore
 
         case def __bind__[B]:
             type(self, func: A -> Root[B]) -> Root[B]
             case(Found(x), func) = func(x)
-            case(r, _) = r
+            case(r, _) = r  # type: ignore
 
         @staticmethod
         def __empty__() -> Root[T.Any] = NotBracketed()

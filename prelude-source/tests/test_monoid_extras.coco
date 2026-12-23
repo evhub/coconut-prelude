@@ -140,7 +140,7 @@ def test_fold_dual() -> None:
     t = annot("top", applyD("x", leaf((), 1) <> applyD("y", annot("in", leaf((), 2)) <> leafU(()))) <> leaf((), 3))
     # (annotations that go up are all (), which anything can act on)
     folded = foldDUAL(
-        ((d, x) => f"{x}:{d <> ''}"),
+        ((d, x) => f"{x}:" + (d <> "")),
         "-",
         (rs => "[" + " ".join(rs) + "]"),
         ((d, r) => f"{d}({r})"),

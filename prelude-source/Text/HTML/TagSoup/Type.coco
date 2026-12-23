@@ -171,7 +171,7 @@ case def fromAttrib[S]:
     """
     type(name: S, tag: Tag[S]) -> S
     case(name, TagOpen(_, attributes)) = (def ((key, _)) => key == name) |> filter$(?, attributes) |> list |> found => (
-        found[0][1] if found else name[:0]
+        found[0][1] if found else name[:0]  # type: ignore
     )
     case(_, tag) = error(f"({show(tag)}) is not a TagOpen")
 

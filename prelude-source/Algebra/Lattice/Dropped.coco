@@ -34,8 +34,8 @@ union Dropped[A] from Monadic[A]:
         case def __and__[B]:
             type(self, other: Dropped[B]) -> Dropped[A | B]
             case(Drop(x), Drop(y)) = Drop(meet(x, y))
-            case(Top(), y) = y
-            case(x, _) = x
+            case(Top(), y) = y  # type: ignore
+            case(x, _) = x  # type: ignore
 
         case def __bottom__:
             type(self) -> Dropped[A]

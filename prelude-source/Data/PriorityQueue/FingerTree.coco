@@ -90,7 +90,7 @@ case def _next:
         after = (
             first_and_after
             |> F.viewl
-            |> .tail
+            |> .tail  # type: ignore
         )
 
 

@@ -28,6 +28,7 @@ from prelude.examples import (
     language,
     library,
     links,
+    pendulum,
     site,
     todo,
     weather,
@@ -129,6 +130,15 @@ def test_canon(tmp_path: T.Any) -> None:
     assert duration == pytest.approx(22.4)
     heard = [*islice(sound.run(2000.0, repeat(())), 20_000)]
     assert 0.1 < max(heard[:1000]) < 0.3 < max(heard[10_000:20_000]) < 1
+
+
+def test_pendulum(capsys: pytest.CaptureFixture[str]) -> None:
+    unIO(withArgs(["25 cm, 10.05 s", "0.5 m, 14.2 s", "1000 mm, 0.3345 min"], pendulum.main()))
+    said = re.fullmatch(r"g is (\S+) m/s\^2, give or take (\S+)\n", capsys.readouterr().out)
+    assert said is not None
+    assert float(said[1]) == pytest.approx(9.8, abs=0.3) and 0.01 < float(said[2]) < 0.5
+    assert raised(() => unIO(withArgs(["25 s, 10 cm"], pendulum.main()))) `isinstance` SystemExit
+    assert "unexpected \"s,\"" in capsys.readouterr().err
 
 
 def test_checks(tmp_path: T.Any, capsys: pytest.CaptureFixture[str]) -> None:

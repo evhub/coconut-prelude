@@ -1121,7 +1121,7 @@ case def _to_note1:
     """What a note has, as a pitch with attributes."""
     type(x: T.Any) -> Note1
     case(n `isinstance` int) = (pitch(n), ())
-    case((_ `isinstance` PitchClass, _) as p) = (p, ())
+    case((_ `isinstance` PitchClass, _) as p) = (p, ())  # type: ignore
     case((n `isinstance` int, v)) = _to_note1((pitch(n), v))
     case((p, v `isinstance` int)) = (p, (OfVolume(v),))
     case(x) = x

@@ -1,0 +1,47 @@
+"""
+Bound.Term (the bound package): substitution, and terms without free variables.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind, \fmap, pure
+from prelude.base.foldable import toList
+from prelude.base.types import Just, Maybe, nothing
+
+
+def substitute(a: T.Any, by: T.Any, term: T.Any) -> T.Any =
+    """
+    substitute :: (Monad f, Eq a) => a -> f a -> f a -> f a
+    -- term, with another in place of a variable
+    """
+    term `bind` (x => by if x == a else pure(x) `asTypeOf` term)
+
+
+def substituteVar(a: T.Any, by: T.Any, term: T.Any) -> T.Any =
+    """
+    substituteVar :: (Functor f, Eq a) => a -> a -> f a -> f a
+    """
+    \fmap((x => by if x == a else x), term)
+
+
+def isClosed(term: T.Any) -> bool =
+    """
+    isClosed :: Foldable f => f a -> Bool
+    -- whether it has no free variables
+    """
+    next(iter(toList(term)), nothing) is nothing
+
+
+def closed(term: T.Any) -> Maybe[T.Any] =
+    """
+    closed :: Traversable f => f a -> Maybe (f b)
+    """
+    Just(term) if isClosed(term) else nothing
+
+
+__all__ = [
+    "substitute",
+    "substituteVar",
+    "isClosed",
+    "closed",
+]

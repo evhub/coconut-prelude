@@ -410,18 +410,18 @@ case def _series_as:
     case(origin, _, tp if origin is type(None) or tp is None) = pure_(None)
     case(==Void, _, _) = _none
     case(==T.Union, args, _) = _either_of(series(arg) for arg in args)
-    case(==tuple, (elem_tp, ==Ellipsis), _) = series(T.List[elem_tp]) |> fmap$(tuple)
+    case(==tuple, (elem_tp, ==Ellipsis), _) = series(T.List[elem_tp]) |> fmap$(tuple)  # type: ignore
     case(==tuple, (), _) = pure_(())
     case(==tuple, args, _) = cons((*xs) => xs, *args)
     case(origin, args, _ if origin in (_builtins.list, _abc.Sequence, _abc.Iterable)) =
         cons0([]) | cons((x, xs) => [x, *xs], elem_tp, T.List[elem_tp]) where:
             elem_tp = args[0] if args else int
     case(origin, args, _ if origin in (frozenset, set, _abc.Set)) =
-        suchThat(series(T.List[args[0] if args else int]), _shown_ascending) |> fmap$(
+        suchThat(series(T.List[args[0] if args else int]), _shown_ascending) |> fmap$(  # type: ignore
             origin if origin in (frozenset, set) else frozenset
         )
     case(origin, args, _ if origin in (dict, _abc.Mapping)) =
-        suchThat(series(T.List[pair]), pairs => _shown_ascending(k for k, _ in pairs)) |> fmap$(dict) where:
+        suchThat(series(T.List[pair]), pairs => _shown_ascending(k for k, _ in pairs)) |> fmap$(dict) where:  # type: ignore
             pair = T.Tuple[args if args else (int, int)]
     case(==_abc.Callable, args, _) =
         _functions(params, series(result)) |> fmap$(func => Fn(func, params)) where:

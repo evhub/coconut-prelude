@@ -40,8 +40,8 @@ case def act[S]:
     case(First(m), s) = fromMaybe(s, m)
     case(_Semigroup.First(x), _) = x
     case(ms `isinstance` (list, tuple), s) = reduce((s, m) => act(m, s), reversed(ms), s)
-    case(n `isinstance` Number, Sum(x)) = Sum(n + x)
-    case(n `isinstance` Number, Product(x)) = Product(n * x)
+    case(n `isinstance` Number, Sum(x)) = Sum(n + x)  # type: ignore
+    case(n `isinstance` Number, Product(x)) = Product(n * x)  # type: ignore
     case(_, ()) = T.cast(T.Any, ())
     case(m, _) = noInstance("Action", m)
 

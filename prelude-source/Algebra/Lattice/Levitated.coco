@@ -31,15 +31,15 @@ union Levitated[A] from Monadic[A]:
         case def __or__[B]:
             type(self, other: Levitated[B]) -> Levitated[A | B]
             case(Levitate(x), Levitate(y)) = Levitate(join(x, y))
-            case(Bottom(), y) = y
-            case(x, Bottom()) = x
+            case(Bottom(), y) = y  # type: ignore
+            case(x, Bottom()) = x  # type: ignore
             case(_, _) = Top()
 
         case def __and__[B]:
             type(self, other: Levitated[B]) -> Levitated[A | B]
             case(Levitate(x), Levitate(y)) = Levitate(meet(x, y))
-            case(Top(), y) = y
-            case(x, Top()) = x
+            case(Top(), y) = y  # type: ignore
+            case(x, Top()) = x  # type: ignore
             case(_, _) = Bottom()
 
         @staticmethod

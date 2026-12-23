@@ -926,7 +926,7 @@ case def _recover:
         run(status(exc.args[0]) `bind` ((_) => setHeader("Location", exc.args[1])))
         return True
     case(Just(handler), verbose, run, exc if exc `isinstance` _handled_type(handler.handler)) =
-        _is_answered(nothing, verbose, run, handler.handler(exc))
+        _is_answered(nothing, verbose, run, handler.handler(exc))  # type: ignore
     case(_, _, run, exc `isinstance` StatusError):
         title = f"{exc.status.statusCode} {_decode(exc.status.statusMessage)}"
         run(status(exc.status) `bind` ((_) => html(f"<h1>{title}</h1>{exc.message}")))

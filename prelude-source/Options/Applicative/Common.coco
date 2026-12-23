@@ -110,7 +110,7 @@ case def _simplify:
     """Joins MultNodes and AltNodes with the ones inside of them, and leaves out empty ones."""
     type(tree: OptTree) -> OptTree
     case(MultNode(trees)) =
-        parts[0] if len(parts) == 1 else MultNode(parts) where:
+        parts[0] if len(parts) == 1 else MultNode(parts) where:  # type: ignore
             parts = (
                 trees
                 |> map$(_simplify)
@@ -119,11 +119,11 @@ case def _simplify:
                 |> tuple
             )
     case(AltNode(optional, trees)) =
-        AltNode(optional, parts) where:
+        AltNode(optional, parts) where:  # type: ignore
             parts = (
                 trees
                 |> map$(_simplify)
-                |> map$(t => t.trees if t `isinstance` AltNode or t == MultNode(()) else (t,))
+                |> map$(t => t.trees if t `isinstance` AltNode or t == MultNode(()) else (t,))  # type: ignore
                 |> flatten
                 |> tuple
             )

@@ -191,7 +191,7 @@ case def _save_result:
     case(_, _, env, local, _ if not all(_os.path.isfile(path) for _, path in local.produces)) =
         env.shared.diagnostic(() => f"Files that weren't made for {_shown(env)}")
     case(version, result, env, local, Just(depends)) = IO(() => _save(
-        _key_directory(_root(opts).x, key),
+        _key_directory(_root(opts).x, key),  # type: ignore
         opts.shakeSymlink,
         Kept(
             key,

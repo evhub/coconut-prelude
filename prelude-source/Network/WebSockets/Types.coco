@@ -138,9 +138,9 @@ case def fromLazyByteString[A]:
     --  method named __fromLazyByteString__
     """
     type(tp: type[A], bs: bytes) -> A
-    case(tp, bs if tp is str) = decodeUtf8Strict(bs)
-    case(tp, bs if tp is bytes) = bs
-    case(tp, bs if tp `hasattr` "__fromLazyByteString__") = tp.__fromLazyByteString__(bs)
+    case(tp, bs if tp is str) = decodeUtf8Strict(bs)  # type: ignore
+    case(tp, bs if tp is bytes) = bs  # type: ignore
+    case(tp, bs if tp `hasattr` "__fromLazyByteString__") = tp.__fromLazyByteString__(bs)  # type: ignore
     case(tp, _):
         raise TypeError(f"no WebSocketsData instance for {tp!r}")
 
@@ -152,7 +152,7 @@ case def fromDataMessage[A]:
     --  bytes, and the other way around.
     """
     type(tp: type[A], message: DataMessage) -> A
-    case(tp, Text(_, Just(decoded)) if tp is str) = decoded
+    case(tp, Text(_, Just(decoded)) if tp is str) = decoded  # type: ignore
     case(tp, message) = fromLazyByteString(tp, message.payload)
 
 

@@ -92,7 +92,7 @@ def _put(fmt: _Format, x: T.Any, tp: T.Any = T.Any) -> Put =
         origin, args = type_parts(tp)
 
 
-def _is_class(origin: T.Any, *classes: type) -> bool =
+def _is_class(origin: T.Any, *classes: T.Any) -> bool =
     origin `isinstance` type and origin `issubclass` classes
 
 

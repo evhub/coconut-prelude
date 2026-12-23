@@ -952,7 +952,7 @@ union Flush[A]:
         case def __fmap__[B]:
             type(self, func: A -> B) -> Flush[B]
             case(Chunk(x), func) = Chunk(func(x))
-            case(self, _) = self
+            case(_, _) = Flush_()
 
         def __show__(self) -> str = "Flush" if self `isinstance` Flush_ else f"Chunk {showsPrec(11, self[0])('')}"
 

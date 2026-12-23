@@ -1,0 +1,72 @@
+"""
+Control.Monad.Bayes.Inference.MCMC: Markov chain Monte Carlo, whose results
+are each made from the last by a small change.
+
+    config = MCMCConfig(numMCMCSteps=5000, numBurnIn=1000)
+    xs = unIO(sampler(mcmc(config, model)))
+"""
+
+import typing as T
+
+from prelude.Control.Monad.Bayes.Internal import Measure
+from prelude.Control.Monad.Bayes.Traced import MHResult, TracedT, Trace, burnIn, mh, mhTransWithBool, traced
+from prelude.Control.Monad.Bayes.Weighted import unweighted
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Pipes import Producer, yield_
+
+
+data SingleSiteMH():
+    """
+    data Proposal = SingleSiteMH
+    -- each step draws one number again
+    """
+
+
+type Proposal = SingleSiteMH
+
+
+data MCMCConfig(proposal: Proposal = SingleSiteMH(), numMCMCSteps: int = 1, numBurnIn: int = 0):
+    """
+    data MCMCConfig = MCMCConfig { proposal :: Proposal, numMCMCSteps :: Int, numBurnIn :: Int }
+    """
+
+
+defaultMCMCConfig = MCMCConfig()
+
+
+def mcmc[A](config: MCMCConfig, m: TracedT[A] | Measure[A]) -> Measure[T.List[A]] =
+    """
+    mcmc :: MonadDistribution m => MCMCConfig -> TracedT (WeightedT m) a -> m [a]
+    -- the results of the steps after the first numBurnIn, last first
+    """
+    burnIn(config.numBurnIn, unweighted(mh(config.numMCMCSteps, m)))
+
+
+def mcmcP[A](config: MCMCConfig, m: Measure[A]) -> Producer[MHResult[A], T.Any]:
+    """
+    mcmcP :: MonadDistribution m => MCMCConfig -> TracedT m a -> Producer (MHResult a) m ()
+    -- the same as a pipe, which goes on for as long as it's asked to, and
+    --  starts once a run is possible
+    """
+
+    def walk(t: Trace[A], skipped: int) -> Producer[MHResult[A], T.Any] =
+        lift(mhTransWithBool(m, t)).__bind__(result => (
+            yield_(result).__bind__(_ => walk(result.trace, skipped)) if skipped >= config.numBurnIn
+            else walk(result.trace, skipped + 1)
+        ))
+
+    def begin(t: Trace[A]) -> Producer[MHResult[A], T.Any] =
+        walk(t, 0) if t.probDensity else lift(first).__bind__(begin)
+
+    first = unweighted(traced(m).traceDist)
+    return lift(first).__bind__(begin)
+
+
+__all__ = [
+    "SingleSiteMH",
+    "Proposal",
+    "MCMCConfig",
+    "defaultMCMCConfig",
+    "mcmc",
+    "mcmcP",
+]

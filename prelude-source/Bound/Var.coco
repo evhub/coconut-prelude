@@ -1,0 +1,86 @@
+"""
+Bound.Var (the bound package): a variable that's either bound by the scope
+that it's in, or free there.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, Monadic, pure
+from prelude.base.types import Either, Just, Left, nothing, Right
+from prelude.Control.Lens.Prism import prism_
+from prelude.Control.Lens.Type import Prism
+from prelude.util import deriving
+
+
+union Var[N, A] from Monadic[A]:
+    """
+    data Var b a = B b | F a
+    """
+    data B(bound: N)
+    data F(free: A)
+
+    with:
+        case def __fmap__[C]:
+            type(self, func: A -> C) -> Var[N, C]
+            case(F(a), func) = F(func(a))
+            case(B(b), _) = B(b)
+
+        case def __bind__[C]:
+            type(self, func: A -> Var[N, C]) -> Var[N, C]
+            case(F(a), func) = func(a)
+            case(B(b), _) = B(b)
+
+        case def __toList__:
+            type(self) -> A[]
+            case(F(a)) = [a]
+            case(_) = []
+
+        case def __traverse__:
+            type(self, func: T.Any) -> T.Any
+            case(F(a), func) = \fmap(F, func(a))
+            case(b, _) = pure(b)
+
+        case def __bimap__:
+            type(self, on_bound: T.Any, on_free: T.Any) -> T.Any
+            case(B(b), on_bound, _) = B(on_bound(b))
+            case(F(a), _, on_free) = F(on_free(a))
+
+        case def __bitoList__:
+            type(self) -> Either[N, A][]
+            case(B(b)) = [Left(b)]
+            case(F(a)) = [Right(a)]
+
+        case def __bitraverse__:
+            type(self, on_bound: T.Any, on_free: T.Any) -> T.Any
+            case(B(b), on_bound, _) = \fmap(B, on_bound(b))
+            case(F(a), _, on_free) = \fmap(F, on_free(a))
+
+        @staticmethod
+        def __pure__(a: T.Any) -> Var[T.Any, T.Any] = F(a)
+
+
+deriving("Ord", "Read")(Var)
+
+
+case def unvar[N, A, R]:
+    """
+    unvar :: (b -> r) -> (a -> r) -> Var b a -> r
+    """
+    type(on_bound: N -> R, on_free: A -> R, v: Var[N, A]) -> R
+    case(on_bound, _, B(b)) = on_bound(b)
+    case(_, on_free, F(a)) = on_free(a)
+
+
+# optics for each kind
+_B: Prism = prism_(B, unvar$(Just, _ => nothing))
+_F: Prism = prism_(F, unvar$(_ => nothing, Just))
+
+
+__all__ = [
+    "Var",
+    "B",
+    "F",
+    "unvar",
+    "_B",
+    "_F",
+]

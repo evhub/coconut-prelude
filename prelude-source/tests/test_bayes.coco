@@ -1,0 +1,348 @@
+"""Tests for Control.Monad.Bayes (the monad-bayes package), many of which are its own."""
+
+import math
+import typing as T
+
+import pytest
+
+from prelude import pure
+from prelude.base.do_notation import do
+from prelude.base.io import unIO
+import prelude.Control.Monad.Bayes.Enumerator as E
+import prelude.Control.Monad.Bayes.Integrator as I
+from prelude.Control.Monad.Bayes.Class import (
+    Bayesian, Measure, bernoulli, beta, categorical, condition, dirichlet, discrete, draw, factor, gamma, geometric,
+    histogram, independent, logCategorical, mvNormal, normal, normalPdf, poisson, poissonPdf, posterior,
+    posteriorPredictive, priorPredictive, random, uniform, uniformD,
+)
+from prelude.Control.Monad.Bayes.Inference.MCMC import MCMCConfig, mcmc, mcmcP
+from prelude.Control.Monad.Bayes.Inference.PMMH import pmmh, pmmhBayesianModel
+from prelude.Control.Monad.Bayes.Inference.RMSMC import rmsmc
+from prelude.Control.Monad.Bayes.Inference.SMC import SMCConfig, smc, smcPush
+from prelude.Control.Monad.Bayes.Inference.SMC2 import smc2
+from prelude.Control.Monad.Bayes.Population import (
+    collapse, evidence, popAvg, pushEvidence, resampleMultinomial, resampleStratified, resampleSystematic,
+    runPopulationT, spawn, systematic, withParticles,
+)
+from prelude.Control.Monad.Bayes.Sampler.Strict import sampleIOfixed, sampleMean, sampler, sampleWith
+from prelude.Control.Monad.Bayes.Sequential.Coroutine import advance, finish, finished
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.Bayes.Traced import replay, Trace
+from prelude.Control.Monad.Bayes.Weighted import applyWeight, extractWeight, runWeightedT, unweighted, weightedT
+from prelude.Control.Monad.State import evalStateT, get, put
+from prelude.Numeric.Log import \sum as logSum, toLog
+from prelude.Pipes import operator >->
+import prelude.Pipes.Prelude as P
+from prelude.Statistics.Distribution import cumulative
+from prelude.Statistics.Distribution.Binomial import binomial
+from prelude.Statistics.Distribution.Exponential import exponential
+from prelude.Statistics.Distribution.Normal import normalDistr
+from prelude.System.Random import mkStdGen
+from prelude.System.Random.Stateful import runStateGen
+from prelude.tests.helpers import raised
+
+
+@do
+async def hard() -> Measure[bool]:
+    rain = await bernoulli(0.3)
+    on = await bernoulli(0.1 if rain else 0.4)
+    wet = await bernoulli({(True, True): 0.98, (True, False): 0.8, (False, True): 0.9}.get((rain, on), 0.0))
+    await condition(not wet)
+    return pure(rain)
+
+
+@do
+async def soft() -> Measure[bool]:
+    rain = await bernoulli(0.3)
+    await factor(0.2 if rain else 1)
+    on = await bernoulli(0.1 if rain else 0.4)
+    await factor(0.1 if on else 1)
+    return pure(rain)
+
+
+def agree(xs, ys, tolerance=1e-9) = sorted(xs) == [(x, pytest.approx(p, abs=tolerance)) for x, p in sorted(ys)]
+
+
+def run(m) = unIO(sampleIOfixed(m))
+
+
+def test_enumerator() -> None:
+    @do
+    async def total() -> Measure[int]:
+        x = await uniformD([0, 1])
+        y = await uniformD([2, 1])
+        return pure(x + y)
+
+    assert E.enumerator(total()) == [(2, 0.5), (1, 0.25), (3, 0.25)]
+    assert float(E.evidence(categorical([0.5, 0.8]))) == pytest.approx(1)
+    assert agree(E.enumerator(soft()), [(True, 0.3 * 0.2 * 0.91 / 0.5026), (False, 0.7 * 0.64 / 0.5026)], 1e-3)
+    # (this one is without 0.2 and 0.1's roundings)
+    dry = 0.3 * (0.1 * 0.02 + 0.9 * 0.2)
+    assert agree(E.enumerator(hard()), [(True, dry / (dry + 0.7 * 0.64)), (False, 0.7 * 0.64 / (dry + 0.7 * 0.64))])
+    assert E.expectation((.**2), categorical([0.5, 0.5]).__fmap__((.+1))) == pytest.approx(2.5)
+    assert E.mass(hard(), 3) == 0 and [w for _, w in E.explicit(factor(3))] == [pytest.approx(3)]
+    poissons = E.enumerator(poisson(2))
+    assert poissons[0][1] == pytest.approx(2 * math.exp(-2)) and math.fsum(p for _, p in poissons) == pytest.approx(1)
+    assert E.expectation(ident, geometric(0.25)) == pytest.approx(3)
+    assert E.toEmpirical("abca") == [("a", 0.5), ("b", 0.25), ("c", 0.25)]
+    assert agree(E.toEmpiricalWeighted([(1, 1), (2, 4), (1, 3)]), [(1, 0.5), (2, 0.5)])
+    assert agree(E.normalForm(E.fromList([(1, 0.5), (2, 3), (3, 0), (1, 1)])), [(1, 1.5), (2, 3)])
+    assert agree(E.enumerator(E.enumerateToDistribution(hard())), E.enumerator(hard()))
+    assert len(E.logExplicit(E.removeZeros(hard()))) < len(E.logExplicit(hard()))
+    assert raised(() => E.enumerator(random)) `isinstance` ValueError
+
+
+def test_integrator() -> None:
+    assert I.expectation(normal(1, 2)) == pytest.approx(1, abs=1e-6) and I.variance(normal(1, 2)) == pytest.approx(
+        4, abs=1e-5
+    )
+    assert I.volume(uniformD([1, 2])) == pytest.approx(1) and I.volume(gamma(2, 3)) == pytest.approx(1)
+    assert I.enumeratorWith([0, 1], I.empirical([0, 1, 1, 1])) == [(0, 0.25), (1, 0.75)]
+    assert agree(I.enumeratorWith([True, False], I.normalize(hard())), E.enumerator(hard()))
+    assert I.cdf(normal(0, 1), 3) == pytest.approx(cumulative(normalDistr(0, 1), 3), abs=1e-3)
+    assert I.probability((1, 1000), normal(1, 10)) == pytest.approx(0.5, abs=5e-3)
+    assert I.expectation(discrete(binomial(10, 0.3))) == pytest.approx(3)
+
+    @do
+    async def curved() -> Measure[float]:
+        x = await gamma(2, 3)
+        await factor(normalPdf(0, 1, x))
+        return pure(x)
+
+    assert I.volume(I.normalize(curved())) == pytest.approx(1)
+    # the integral of x^2 exp(-x/3 - x^2/2), over that of x exp(-x/3 - x^2/2)
+    assert I.expectation(I.normalize(curved())) == pytest.approx(1.11981, abs=1e-3)
+    mgf = I.momentGeneratingFunction(normal(1, 2), 0.5)
+    assert mgf == pytest.approx(math.exp(0.5 + 4 * 0.25 / 2), rel=1e-5)
+    assert I.cumulantGeneratingFunction(normal(1, 2), 0.5) == pytest.approx(1, abs=1e-5)
+    bins = I.histogram(4, 1, uniform(0, 1))
+    assert [low for low, _ in bins] == [-1, 0, 1, 2] and [p for _, p in bins] == pytest.approx([0, 1, 0, 0], abs=5e-3)
+    assert [y for _, y in I.plotCdf(4, 0.5, 0, uniform(0, 1))] == pytest.approx([0, 0, 0.5, 1], abs=5e-3)
+
+
+def test_sampler() -> None:
+    xs = run(replicateM(20_000, normal(2, 4)))
+    mean = math.fsum(xs) / len(xs)
+    assert mean == pytest.approx(2, abs=0.1) and math.fsum((x - mean) ** 2 for x in xs) / len(xs) == pytest.approx(
+        16, abs=0.6
+    )
+    assert xs == run(replicateM(20_000, normal(2, 4))) and xs[:5] != unIO(sampler(replicateM(5, normal(2, 4))))
+    def average(m, n=2000) = math.fsum(run(replicateM(n, m))) / n
+    assert average(gamma(2, 3)) == pytest.approx(6, abs=0.5) and average(beta(2, 6)) == pytest.approx(0.25, abs=0.02)
+    assert average(poisson(3)) == pytest.approx(3, abs=0.2) and average(geometric(0.5)) == pytest.approx(1, abs=0.15)
+    assert average(bernoulli(0.2)) == pytest.approx(0.2, abs=0.03) and average(uniform(2, 4)) == pytest.approx(
+        3, abs=0.05
+    )
+    assert average(draw(exponential(4))) == pytest.approx(0.25, abs=0.02)
+    assert average(logCategorical([toLog(1), toLog(3)])) == pytest.approx(0.75, abs=0.03)
+    ps = run(dirichlet([1, 2, 3]))
+    assert len(ps) == 3 and math.fsum(ps) == pytest.approx(1)
+    x, _ = runStateGen(mkStdGen(3), g => sampleWith(independent(3, random), g))
+    y, _ = runStateGen(mkStdGen(3), g => sampleWith(independent(3, random), g))
+    assert x == y and len({*x}) == 3
+    assert "runWeightedT" in str(raised(() => run(hard())))
+
+
+def test_multivariate() -> None:
+    pairs = run(replicateM(5000, mvNormal([1, 0], [[2, 1], [1, 2]])))
+    n = len(pairs)
+    x, y = math.fsum(a for a, _ in pairs) / n, math.fsum(b for _, b in pairs) / n
+    assert (x, y) == (pytest.approx(1, abs=0.1), pytest.approx(0, abs=0.1))
+    assert math.fsum((a - x) * (b - y) for a, b in pairs) / n == pytest.approx(1, abs=0.15)
+    assert math.fsum((b - y) ** 2 for _, b in pairs) / n == pytest.approx(2, abs=0.2)
+
+
+def test_weighted() -> None:
+    @do
+    async def model() -> Measure[(int; float)]:
+        n = await uniformD([0, 1, 2])
+        await factor(1 if n == 0 else 0.5)
+        x = await (pure(1) if n == 0 else normal(0, 1))
+        await factor(x * x if n == 2 else 1)
+        return pure((n, x))
+
+    for_each = run(replicateM(50, runWeightedT(model())))
+    expected = {0: x => 1, 1: x => 0.5, 2: x => 0.5 * x * x}
+    assert (
+        all(float(w) == pytest.approx(expected[n](x)) for (n, x), w in for_each)
+        and {n for (n, _), _ in for_each} == {0, 1, 2}
+    )
+    assert agree(E.enumerator(unweighted(hard())), [(True, 0.3), (False, 0.7)])
+    assert agree(E.enumerator(applyWeight(hard())), E.enumerator(hard()))
+    assert agree(E.enumerator(weightedT(runWeightedT(hard()))), E.enumerator(hard()))
+    assert E.expectation(float, extractWeight(hard())) == pytest.approx(float(E.evidence(hard())))
+
+
+def test_population() -> None:
+    exact = E.enumerator(soft())
+    assert len(run(runPopulationT(withParticles(5, soft())))) == 5
+    assert len(run(runPopulationT(spawn(5).__bind__(_ => soft()).__bind__(_ => spawn(3))))) == 15
+    assert agree(E.enumerator(collapse(soft())), exact) and agree(
+        E.enumerator(collapse(withParticles(2, soft()))), exact
+    )
+    for_each = [E.enumerator(collapse(f(withParticles(2, soft())))) for f in (resampleMultinomial, pushEvidence)]
+    assert all(agree(found, exact) for found in for_each)
+    value = x => 10 if x else 4
+    assert E.expectation(value, soft()) == pytest.approx(E.expectation(ident, popAvg(value, pushEvidence(soft()))))
+    assert E.expectation(float, evidence(withParticles(2, soft()))) == pytest.approx(float(E.evidence(soft())))
+    assert systematic(0.5, [0.25, 0.25, 0.5]) == [0, 2, 2] and systematic(0.1, [0, 0.5, 0.5]) == [1, 1, 2]
+
+    # the others keep the mean too
+    def mean_of(f) = run(replicateM(200, popAvg(ident, f(withParticles(20, weighed())))))
+
+    @do
+    async def weighed() -> Measure[float]:
+        x = await random
+        await factor(x)
+        return pure(x)
+
+    means = [math.fsum(mean_of(f)) / 200 for f in (resampleMultinomial, resampleStratified, resampleSystematic)]
+    assert means == pytest.approx([1 / 3] * 3, abs=0.02)
+
+
+def test_sequential() -> None:
+    @do
+    async def two() -> Measure[int]:
+        x = await uniformD([0, 1])
+        await factor(x)
+        y = await uniformD([0, 1])
+        await factor(y)
+        return pure(x + y)
+
+    def after(n, m) = reduce((so_far, _) => advance(so_far), range(n), m)
+
+    assert E.mass(finished(two()), False) == 1 and E.mass(finished(after(1, two())), False) == 1
+    assert E.mass(finished(after(2, two())), True) == 1
+    assert agree(E.enumerator(finish(soft())), E.enumerator(soft()))
+
+
+def close(expected, particles, tolerance=0.03) = sampleMean(particles) == pytest.approx(expected, abs=tolerance)
+
+
+def test_smc() -> None:
+    config = SMCConfig(resampleMultinomial, numSteps=2, numParticles=2)
+    assert agree(E.enumerator(collapse(smc(config, soft()))), E.enumerator(soft()))
+    assert agree(E.enumerator(collapse(smcPush(config, soft()))), E.enumerator(soft()))
+    for_each = [
+        run(runPopulationT(smc(SMCConfig(f, numSteps=2, numParticles=7), soft())))
+        for f in (resampleMultinomial, resampleStratified, resampleSystematic)
+    ]
+    assert [len(found) for found in for_each] == [7] * 3
+    assert close(0.5, run(runPopulationT(smc(SMCConfig(numSteps=0, numParticles=2000), random))))
+    assert close(0.5, run(runPopulationT(rmsmc(MCMCConfig(), SMCConfig(numSteps=0, numParticles=2000), random))))
+
+
+# A hidden Markov model:
+
+observed = [0.9, 0.8, 0.7, 0, -0.025, -5, -2, -0.1]
+_changes = ([0.1, 0.4, 0.5], [0.2, 0.6, 0.2], [0.15, 0.7, 0.15])
+
+
+def hmm(ys) -> Measure[int]:
+    """The last state after these observations."""
+
+    @do
+    async def expand(state: Measure[int], y: float) -> Measure[int]:
+        x = await state
+        new = await categorical(_changes[x])
+        await factor(normalPdf((-1, 1, 0)[new], 1, y))
+        return pure(new)
+
+    return reduce(expand, ys, uniformD([0, 1, 2]))
+
+
+def test_filtering() -> None:
+    exact = E.expectation(ident, hmm(observed))
+    particles = run(
+        runPopulationT(smc(SMCConfig(resampleSystematic, numSteps=len(observed), numParticles=600), hmm(observed)))
+    )
+    assert close(exact, particles, 0.12)
+    moved = run(runPopulationT(rmsmc(
+        MCMCConfig(numMCMCSteps=1), SMCConfig(resampleSystematic, numSteps=4, numParticles=100), hmm(observed[:4]),
+    )))
+    assert close(E.expectation(ident, hmm(observed[:4])), moved, 0.25)
+    total = logSum(w for _, w in particles)
+    assert total.ln == pytest.approx(E.evidence(hmm(observed)).ln, abs=0.3)
+
+
+def test_mcmc() -> None:
+    xs = run(mcmc(MCMCConfig(numMCMCSteps=6000, numBurnIn=1000), hard()))
+    assert len(xs) == 5001 and sum(xs) / len(xs) == pytest.approx(E.mass(hard(), True), abs=0.04)
+
+    model = Bayesian(normal(1, 10), z => normal(z, 1), (z, x) => normalPdf(z, 1, x))
+    data_ = [2.0, 3.0, 2.5, 1.5]
+    after = 1 / (1 / 100 + 4), (1 / 100 + sum(data_)) / (1 / 100 + 4)
+    ys = run(mcmc(MCMCConfig(numMCMCSteps=8000, numBurnIn=2000), posterior(model, data_)))
+    assert sum(ys) / len(ys) == pytest.approx(after[1], abs=0.15)
+    assert I.expectation(I.normalize(posterior(model, data_))) == pytest.approx(after[1], abs=1e-3)
+    assert I.expectation(priorPredictive(model)) == pytest.approx(1, abs=1e-4)
+    assert I.expectation(I.normalize(posteriorPredictive(model, data_))) == pytest.approx(after[1], abs=1e-3)
+
+
+def test_traces() -> None:
+    t = run(replay([0.1, 0.9], hard()))
+    assert t.variables[:2] == (0.1, 0.9) and len(t.variables) == 3 and t.output is True
+    assert t.__bind__(x => Trace((0.5,), x, toLog(0.5))).variables == (*t.variables, 0.5)
+    # it's one of the values that are possible, once there has been one
+    walked = unIO(
+        sampleIOfixed(
+            mcmc(MCMCConfig(numMCMCSteps=200), uniformD(range(10)).__bind__(x => condition(x > 7).__fmap__(_ => x)))
+        )
+    )
+    assert {*walked[:100]} <= {8, 9}
+
+
+def test_streaming() -> None:
+    steps = mcmcP(MCMCConfig(numBurnIn=10), hard())
+    found = run(P.toListM(steps >-> P.take(500)))
+    assert (
+        len(found) == 500
+        and {r.success for r in found} == {True, False}
+        and all(r.trace.probDensity == 1 for r in found)
+    )
+
+
+def test_nested() -> None:
+    quick = MCMCConfig(numMCMCSteps=150), SMCConfig(numSteps=0, numParticles=10)
+    results = run(pmmh(*quick, random, normal$(?, 1)))
+    assert len(results) == 151 and close(0.5, [p for step in results for p in step], 0.1)
+
+    # what's known about where a walk goes, from where it has been
+    @do
+    async def step_from(speed: float, at: float, ys: T.Any) -> Measure[float]:
+        if not ys:
+            return pure(speed)
+        there = await normal(at + speed, 0.5)
+        await factor(normalPdf(there, 0.5, ys[0]))
+        return step_from(speed, there, ys[1:])
+
+    def walk(speed) = step_from(speed, 0.0, (1.0, 2.0, 3.0))
+
+    model = Bayesian(uniformD([0, 1]), walk, (_z, _o) => 1)
+    likely = run(
+        pmmhBayesianModel(MCMCConfig(numMCMCSteps=100, numBurnIn=20), SMCConfig(numSteps=3, numParticles=15), model)
+    )
+    speeds = [group[0][0] for group in likely]
+    assert sum(speeds) / len(speeds) > 0.8
+    pairs = run(runPopulationT(smc2(3, 8, 12, 1, uniformD([0, 1]), walk)))
+    assert close(1, [(group[0][0], w) for group, w in pairs], 0.25)
+
+
+def test_transformers() -> None:
+    @do
+    async def urn(n: int) -> T.Any:
+        a, b = await get
+        found = await bernoulli(a / (a + b))
+        await put((a + 1, b) if found else (a, b + 1))
+        return pure([found]) if n == 1 else urn(n - 1).__fmap__(rest => [found, *rest])
+
+    def latent(n) = uniform(0, 1).__bind__(p => replicateM(n, bernoulli(p)))
+
+    counted = E.enumerator(evalStateT(urn(3), (1, 1)).__fmap__(sum))
+    assert agree(counted, [(i, 0.25) for i in range(4)])
+    assert I.probability((0, 1), latent(3).__fmap__(sum)) == pytest.approx(0.25, abs=1e-6)
+
+
+def test_histogram() -> None:
+    assert histogram(2, [(0, 1), (1, toLog(2)), (4, 3)]) == [(1.0, pytest.approx(3)), (3.0, pytest.approx(3))]
+    assert float(poissonPdf(2, 3)) == pytest.approx(8 / 6 * math.exp(-2))

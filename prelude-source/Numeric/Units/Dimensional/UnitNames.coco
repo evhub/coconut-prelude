@@ -1,0 +1,316 @@
+"""
+Numeric.Units.Dimensional.UnitNames (the dimensional package): the names of
+units, which are abbreviated to print them, and have a name for other programs
+(from the UCUM) too.
+"""
+
+import typing as T
+
+from prelude.base.num import Rational
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Data.ExactPi import asExactPi, toExactRational
+from prelude.Data.Maybe import fromJust
+from prelude.Numeric.Units.Dimensional.Dimensions import Dim
+from prelude.util import deriving
+
+
+union InterchangeNameAuthority:
+    """
+    data InterchangeNameAuthority = UCUM | DimensionalLibrary | Custom
+    -- who chose a name
+    """
+    data UCUM()
+    data DimensionalLibrary()
+    data Custom()
+
+
+deriving("Ord", "Read")(InterchangeNameAuthority)
+
+
+data InterchangeName(name: str, authority: InterchangeNameAuthority, isAtomic: bool):
+    """
+    data InterchangeName = InterchangeName { name :: String, authority :: InterchangeNameAuthority, isAtomic :: Bool }
+    """
+    def __show__(self) -> str = f"{self.name} (Issued by {type(self.authority).__name__})"
+
+
+data NameAtom(interchangeName: InterchangeName, abbreviation_en: str, name_en: str):
+    """
+    data NameAtom (m :: NameAtomType)
+    -- a unit's names: for other programs, abbreviated, and in full
+    """
+
+
+@derive_data_methods
+data Prefix(prefixName: NameAtom, scaleFactor: Rational):
+    """
+    data Prefix = Prefix { prefixName :: PrefixName, scaleFactor :: Rational }
+    """
+    def __lt__(self, other) -> bool = self.scaleFactor < other.scaleFactor
+
+
+union UnitName:
+    """
+    data UnitName (m :: Metricality)
+    -- only a MetricAtomic can have a prefix. They're combined with *, /, and **
+    """
+    data One()
+    data MetricAtomic(atom: NameAtom)
+    data Atomic(atom: NameAtom)
+    data Prefixed(prefix: NameAtom, name: UnitName)
+    data Product(first: UnitName, second: UnitName)
+    data Quotient(first: UnitName, second: UnitName)
+    data Power(name: UnitName, power: int)
+    data Grouped(name: UnitName)
+
+    with:
+        def __show__(self) -> str = _shown(self)
+
+        def __mul__(self, other: UnitName) -> UnitName = Product(self, other)  # type: ignore[override]
+
+        def __truediv__(self, other: UnitName) -> UnitName =
+            Quotient(self if isAtomic(self) or self `isinstance` Product else Grouped(self), other)
+
+        def __pow__(self, n: int) -> UnitName = Power(self if isAtomic(self) else Grouped(self), n)
+
+
+case def _shown:
+    type(name: UnitName) -> str
+    case(One()) = "1"
+    case(MetricAtomic(a) or Atomic(a)) = a.abbreviation_en
+    case(Prefixed(p, n)) = p.abbreviation_en + _shown(n)
+    case(Product(x, y)) = f"{_shown(x)}\xa0{_shown(y)}"
+    case(Quotient(x, y)) = f"{_shown(x)}\xa0/\xa0{_shown(y)}"
+    case(Power(x, n)) = f"{_shown(x)}^{n}"
+    case(Grouped(x)) = f"({_shown(x)})"
+
+
+def isAtomic(name: UnitName) -> bool =
+    """
+    isAtomic :: UnitName m -> Bool
+    """
+    not name `isinstance` (Product, Quotient, Power)
+
+
+case def asAtomic:
+    """
+    asAtomic :: UnitName m -> Maybe (NameAtom (UnitAtom m))
+    """
+    type(name: UnitName) -> Maybe[NameAtom]
+    case(MetricAtomic(a) or Atomic(a)) = Just(a)
+    case(_) = nothing
+
+
+case def reduce_:
+    """
+    reduce :: UnitName m -> UnitName m
+    -- without the parts that say nothing, such as * 1 and ^ 1
+    """
+    type(name: UnitName) -> UnitName
+    case(Product(x, y)) = _reduced(reduce_(x) * reduce_(y))
+    case(Quotient(x, y)) = _reduced(reduce_(x) / reduce_(y))
+    case(Power(x, n)) = _reduced(reduce_(x) ** n)
+    case(Grouped(x)) = reduce_(x)
+    case(x) = x
+
+
+case def _reduced:
+    """reduce_, when the parts have been."""
+    type(name: UnitName) -> UnitName
+    case(Product(One(), x) or Product(x, One()) or Quotient(x, One())) = x
+    case(Power(Power(x, m) or Grouped(Power(x, m)), n)) = _reduced(x ** (m * n))
+    case(Power(_, 0)) = One()
+    case(Power(x, 1)) = _reduced(x)
+    case(Grouped(x)) = x
+    case(x) = x
+
+
+case def strengthen:
+    """
+    strengthen :: UnitName m -> Maybe (UnitName Metric)
+    -- the name, if it can have a prefix
+    """
+    type(name: UnitName) -> Maybe[UnitName]
+    case(MetricAtomic(_) as name) = Just(name)
+    case(_) = nothing
+
+
+case def interchangeName:
+    """
+    interchangeName :: HasInterchangeName a => a -> InterchangeName
+    """
+    type(x: T.Any) -> InterchangeName
+    case(class InterchangeName() as x) = x
+    case(class NameAtom() as x) = x.interchangeName
+    case(class Prefix() as x) = interchangeName(x.prefixName)
+    case(One()) = InterchangeName("1", UCUM(), True)
+    case(MetricAtomic(a) or Atomic(a)) = a.interchangeName
+    case(Prefixed(p, n)) = _joined("", p, n)
+    case(Product(x, y)) = _joined(".", x, y)
+    case(Quotient(x, y)) = _joined("/", x, y)
+    case(Power(x, n)):
+        inner = interchangeName(x)
+        return InterchangeName(f"{inner.name}{n}", inner.authority, False)
+    case(Grouped(x)):
+        inner = interchangeName(x)
+        return InterchangeName(f"({inner.name})", inner.authority, False)
+    case(unit) = interchangeName(unit.name)
+
+
+def _joined(between: str, x: T.Any, y: T.Any) -> InterchangeName:
+    first, second = interchangeName(x), interchangeName(y)
+    authority = max(first.authority, second.authority)  # type: ignore[type-var]
+    return InterchangeName(first.name + between + second.name, authority, False)
+
+
+# Making names:
+
+
+def ucumMetric(i: str, abbreviation: str, name: str) -> UnitName =
+    """
+    ucumMetric :: String -> String -> String -> UnitName Metric
+    -- the name of a unit that can have prefixes, from its name in the UCUM
+    """
+    MetricAtomic(NameAtom(InterchangeName(i, UCUM(), True), abbreviation, name))
+
+
+def ucum(i: str, abbreviation: str, name: str) -> UnitName =
+    """
+    ucum :: String -> String -> String -> UnitName NonMetric
+    """
+    Atomic(NameAtom(InterchangeName(i, UCUM(), True), abbreviation, name))
+
+
+def dimensionalAtom(i: str, abbreviation: str, name: str) -> UnitName =
+    """
+    dimensionalAtom :: String -> String -> String -> UnitName NonMetric
+    """
+    Atomic(NameAtom(InterchangeName(i, DimensionalLibrary(), True), abbreviation, name))
+
+
+def atom(i: str, abbreviation: str, name: str) -> UnitName =
+    """
+    atom :: String -> String -> String -> UnitName NonMetric
+    -- the name of a unit of your own: for other programs, abbreviated, and in full
+    """
+    Atomic(NameAtom(InterchangeName(i, Custom(), True), abbreviation, name))
+
+
+def prefix(i: str, abbreviation: str, name: str, factor: T.Any) -> Prefix =
+    """
+    prefix :: String -> String -> String -> Rational -> Prefix
+    """
+    Prefix(
+        NameAtom(InterchangeName(i, UCUM(), True), abbreviation, name), fromJust(toExactRational(asExactPi(factor)))
+    )
+
+
+def applyPrefix(p: Prefix, name: UnitName) -> UnitName:
+    """
+    applyPrefix :: Prefix -> UnitName Metric -> UnitName NonMetric
+    """
+    if not name `isinstance` MetricAtomic:
+        raise TypeError(f"{_shown(name)} can't have a prefix, such as {p.prefixName.name_en}")
+    return Prefixed(p.prefixName, name)
+
+
+def product(names: UnitName$[]) -> UnitName =
+    """
+    product :: Foldable f => f (UnitName NonMetric) -> UnitName NonMetric
+    """
+    match [*names]:
+        case [] = One()
+        case [*before, last] = reduce((y, x) => x * y, reversed(before), last)
+
+
+nOne: UnitName = One()
+nMeter: UnitName = ucumMetric("m", "m", "metre")
+nGram: UnitName = ucumMetric("g", "g", "gram")
+nSecond: UnitName = ucumMetric("s", "s", "second")
+nAmpere: UnitName = ucumMetric("A", "A", "Ampere")
+nKelvin: UnitName = ucumMetric("K", "K", "Kelvin")
+nMole: UnitName = ucumMetric("mol", "mol", "mole")
+nCandela: UnitName = ucumMetric("cd", "cd", "candela")
+
+# SI prefixes, from the smallest:
+siPrefixes: Prefix[] = [
+    prefix("q", "q", "quecto", 1e-30),
+    prefix("r", "r", "ronto", 1e-27),
+    prefix("y", "y", "yocto", 1e-24),
+    prefix("z", "z", "zepto", 1e-21),
+    prefix("a", "a", "atto", 1e-18),
+    prefix("f", "f", "femto", 1e-15),
+    prefix("p", "p", "pico", 1e-12),
+    prefix("n", "n", "nano", 1e-9),
+    prefix("u", "μ", "micro", 1e-6),
+    prefix("m", "m", "milli", 1e-3),
+    prefix("c", "c", "centi", 1e-2),
+    prefix("d", "d", "deci", 1e-1),
+    prefix("da", "da", "deca", 1e1),
+    prefix("h", "h", "hecto", 1e2),
+    prefix("k", "k", "kilo", 1e3),
+    prefix("M", "M", "mega", 1e6),
+    prefix("G", "G", "giga", 1e9),
+    prefix("T", "T", "tera", 1e12),
+    prefix("P", "P", "peta", 1e15),
+    prefix("E", "E", "exa", 1e18),
+    prefix("Z", "Z", "zetta", 1e21),
+    prefix("Y", "Y", "yotta", 1e24),
+    prefix("R", "R", "ronna", 1e27),
+    prefix("Q", "Q", "quetta", 1e30),
+]
+
+nKilogram: UnitName = applyPrefix(prefix("k", "k", "kilo", 1000), nGram)
+baseUnitNames: UnitName[] = [nMeter, nKilogram, nSecond, nAmpere, nKelvin, nMole, nCandela]
+
+
+def baseUnitName(dim: Dim) -> UnitName =
+    """
+    baseUnitName :: Dimension' -> UnitName NonMetric
+    -- of the SI's unit for this dimension
+    """
+    reduce_(product(map((**), baseUnitNames, dim)))
+
+
+__all__ = [
+    "InterchangeNameAuthority",
+    "UCUM",
+    "DimensionalLibrary",
+    "Custom",
+    "InterchangeName",
+    "NameAtom",
+    "Prefix",
+    "UnitName",
+    "One",
+    "MetricAtomic",
+    "Atomic",
+    "Prefixed",
+    "Product",
+    "Quotient",
+    "Power",
+    "Grouped",
+    "isAtomic",
+    "asAtomic",
+    "reduce_",
+    "strengthen",
+    "interchangeName",
+    "ucumMetric",
+    "ucum",
+    "dimensionalAtom",
+    "atom",
+    "prefix",
+    "applyPrefix",
+    "product",
+    "nOne",
+    "nMeter",
+    "nGram",
+    "nSecond",
+    "nAmpere",
+    "nKelvin",
+    "nMole",
+    "nCandela",
+    "siPrefixes",
+    "nKilogram",
+    "baseUnitNames",
+    "baseUnitName",
+]

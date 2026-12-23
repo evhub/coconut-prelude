@@ -198,6 +198,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Monad.Cont` | The continuation monad: `callCC` for early exits (in `ContT` or any transformer over it), `label` for loops, `reset`/`shift` for delimited continuations |
 | `prelude.Control.Monad.State.Class`, `.Reader.Class`, `.Writer.Class` | mtl's `MonadState`, `MonadReader`, `MonadWriter`: `get`, `put`, `modify`, `ask`, `local`, `tell`, `listen`, `censor`, … that work in any monad stack with that effect (lifted through the other transformers automatically) |
 | `prelude.Control.Monad.Free` | Free monads (the free package): `liftF`, `foldFree`, `iterM`, `iter`, `retract`, `hoistFree`, `resume` (stack-safe); free applicatives (`prelude.Control.Applicative.Free`), `FreeT` (`prelude.Control.Monad.Trans.Free`), and the partiality monad `IterT` (`prelude.Control.Monad.Trans.Iter`); `makeFree(Union)` (`.TH`) for the functions of its instructions; `.Ap`, for batching them, and `.Church`; `prelude.Control.Alternative.Free` |
+| `prelude.Bound` (`.Name`) | Languages with variable binding (the bound package): `makeBound(Exp)` makes a type of terms a monad whose bind is substitution, and `abstract1`, `instantiate1`, and `Scope` keep a bound variable's name from ever being mixed up with another |
+| `prelude.Control.Monad.Bayes` (`.Enumerator`, `.Sampler`, `.Population`, `.Traced`, `.Inference.MCMC`, `.Inference.SMC`, …) | Bayesian inference (the monad-bayes package): a model is a `do` block that draws (`await normal(0, 1)`) and weighs what happened (`await condition(wet)`), and `enumerator`, `mcmc`, `smc`, … find out what it means |
 | `prelude.Control.Monad.Logic` | Fair backtracking search (the logict package): `Logic` with `interleave`, `>>-` (fair bind), `ifte`, `once`, `lnot`, `msplit`, `observe`/`observeMany`/`observeAll`, and `delay` for recursive searches (stack-safe); `LogicT` over another monad (`observeT`, `observeAllT`, …) |
 | `prelude.Control.Monad.Accum`, `prelude.Control.Monad.Trans.Accum`, `.Select` | `AccumT`, a writer that can `look` at what's been written so far (with mtl's `MonadAccum`), and `SelectT`, the selection monad: `select` picks each value by how the rest of the block will score it |
 | `prelude.Data.Machine` (`.Mealy`, `.Moore`, `.Tee`, `.Wye`, …) | Networks of stream processors (the machines package): `run(source(xs) ~> filtered(even) ~> taking(3))`, plans to write your own with in a `do` block (`await_`, `yield_`, `stop`), machines with two inputs, and `auto` for state machines |
@@ -346,6 +348,9 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Statistics.Sample` (`.Powers`, `.Histogram`, `.KernelDensity`), `prelude.Statistics.Quantile`, `.Correlation`, `.Transform`, `.Matrix` | What a sample is like: `mean`, `stdDev`, `quantiles`, `spearman`, `kde`, `fft`, … |
 | `prelude.Statistics.Test.*`, `prelude.Statistics.Resampling` (`.Bootstrap`), `prelude.Statistics.Regression` | Tests of hypotheses (`welchTTest`, `mannWhitneyUtest`, `levenesTest`, …), confidence intervals from resampling, and `olsRegress` |
 | `prelude.Numeric.AD` (`.Newton`, `.Halley`, `.Mode.*`) | Derivatives by automatic differentiation (the ad package), of ordinary functions: `diff(sin, 0.0) == 1.0`, `grad`, `jacobian`, `hessian`, `diffs` and `taylor` (every order, as they're looked at), `findZero`, `gradientDescent`, … |
+| `prelude.Numeric.Units.Dimensional` (`.Prelude`, `.SIUnits`, `.NonSI`, `.Dynamic`) | Arithmetic with units (the dimensional package): `90 * kilo(meter) / hour == 25 * meter / second`, `showIn(minute, t)`; adding meters to seconds is an error, which pyright also finds |
+| `prelude.Numeric.Integration.TanhSinh`, `prelude.Math.Integrators` (`.StormerVerlet`) | Integrals (the integration package), and how a physical system moves (from the monad-bayes package) |
+| `prelude.Numeric.Log` (`.Signed`), `prelude.Data.ExactPi` | Numbers kept as their logarithms, for products of many probabilities (the log-domain package), and exact multiples of powers of pi (exact-pi) |
 | `prelude.Linear` (`.V2`, `.V3`, `.V4`, `.Matrix`, `.Quaternion`, `.Affine`, `.Projection`, `.Plucker`, `.V`, …) | Vectors, matrices, and quaternions (the linear package): `V2(1, 2) + V2(3, 4)`, `dot`, `cross`, `norm`, `m !* v`, `inv33`, `luSolve`, `rotate`, `slerp`, `lookAt`, optics like `_xy`, … |
 | `prelude.Numeric.SpecFunctions`, `.RootFinding`, `.Series`, `.Sum`, `.Polynomial`, `.MathFunctions.Comparison` | The math-functions package: gamma and beta functions and their inverses, `ridders`, `newtonRaphson`, sums that keep what rounding loses, … |
 | `prelude.System.Random.MWC` (`.Distributions`, `.CondensedTable`) | A fast mutable generator with the same numbers as Haskell's (the mwc-random package), and `normal`, `gamma`, `binomial`, `poisson`, `uniformShuffle`, … |
@@ -465,7 +470,20 @@ make format   # format the Coconut source
 make watch    # recompile on changes
 ```
 
+## Changes in 0.43.0
+
+- New: `Control.Monad.Bayes` (**monad-bayes**): models as `do` blocks, and inference by enumeration, integration, Markov chain Monte Carlo, sequential Monte Carlo, and combinations of them. A model is always a `Measure`, rather than anything that's a `MonadMeasure`.
+- New: `Numeric.Units.Dimensional` (**dimensional**): arithmetic with physical quantities, whose dimensions are checked when it runs, and by pyright for sums and comparisons. `Data.ExactPi` (**exact-pi**) keeps its units exact.
+- New: `Bound` (**bound**): languages with variable binding, whose terms `makeBound` makes a monad.
+- New: `Numeric.Log` (**log-domain**), `Numeric.Integration.TanhSinh` (**integration**).
+- `exp`, `sin`, and the rest work on any number with `__float__`.
+- Compiled with coconut-develop 3.4.0.post0.dev36.
+- A new example, `examples/pendulum.coco`: how strong gravity is, from the swings of some pendulums, with units and Bayesian inference.
+- `deriving("Functor")` and the like work on a type with a field whose type mentions another type without its parameters, such as `Scope[Unit, Exp, A]`.
+
 ## Changes in 0.42.0
+
+(0.42.0 isn't on PyPI, since a new version of Coconut stopped its release: it's all in 0.43.0.)
 
 - New: `Graphics.Rendering.Chart` (**Chart**, **Chart-diagrams**): charts of all of Chart's kinds, as SVG, PNG, JPEG, and more. They start with other styles than Haskell's: colors that can be told apart by people who are colorblind, thicker lines, and white between bars.
 - New: `Graphics.Rasterific` (**Rasterific**): drawing on images in Coconut alone, and `Graphics.Text.TrueType` (**FontyFruity**), for text in the system's fonts. Rasterific's PDF files and mesh gradients aren't in it.

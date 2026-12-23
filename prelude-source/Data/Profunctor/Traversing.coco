@@ -115,7 +115,7 @@ case def _to_baz:
     type(m: T.Any) -> T.Any
     case(Pure(x)) = pure(_Baz(const(pure(x))))
     case(Compose(m)) = fmap(
-        (bazaar => _Baz(k => pure(bazaar.x) if bazaar `isinstance` Pure else bazaar.runBazaar(k))), m
+        (bazaar => _Baz(k => pure(bazaar.x) if bazaar `isinstance` Pure else bazaar.runBazaar(k))), m  # type: ignore
     )
 
 

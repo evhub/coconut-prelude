@@ -178,7 +178,7 @@ case def _read_line:
         line = ahead if ahead == "\n" else ahead + file.readline() if ahead else file.readline()
         (
             _throw_eof(location, handle) if not line
-            else line.removesuffix("\n" if line `isinstance` str else b"\n")
+            else line.removesuffix("\n" if line `isinstance` str else b"\n")  # type: ignore
         )
 
 

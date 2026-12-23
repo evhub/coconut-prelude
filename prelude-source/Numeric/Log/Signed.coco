@@ -1,0 +1,179 @@
+"""
+Numeric.Log.Signed (the log-domain package): numbers of either sign that are
+kept as the logarithms of their sizes. See prelude.Numeric.Log.
+
+    toSignedLog(-2) * 3         # -6.0 (as SLExp(False, 1.79...))
+    signed_sum = sum([toSignedLog(x) for x in xs])
+"""
+
+import functools as _functools
+import math as _math
+import typing as T
+
+import prelude.base.num as _num
+from prelude.base.num import FloatingNumber, Rational
+from prelude.base.read import readsPrec
+from prelude.Numeric.Log import Log
+
+
+@_functools.total_ordering
+class SignedLog(FloatingNumber):
+    """
+    data SignedLog a = SLExp { signSL :: Bool, lnSL :: a }
+    -- signSL is False if it's negative
+    """
+    __slots__ = ("signSL", "lnSL")
+    signSL: bool
+    lnSL: float
+
+    def __init__(self, signSL: bool, lnSL: float) -> None:
+        self.signSL = signSL or lnSL == -_math.inf  # NOQA (setting up the new object, where there's only one 0)
+        self.lnSL = lnSL  # NOQA (setting up the new object)
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` _NUMBERS and _parts(self) == _parts(toSignedLog(other))
+
+    def __lt__(self, other: SignedLog | float) -> bool = _order(self) < _order(toSignedLog(other))
+
+    def __hash__(self) -> int = hash(_parts(self))
+
+    def __bool__(self) -> bool = self.lnSL != -_math.inf
+
+    def __float__(self) -> float = self._times_sign(_exp(self.lnSL))
+
+    def __int__(self) -> int = int(float(self))
+
+    def __round__(self, digits: int? = None) -> T.Any = round(float(self), digits)
+
+    def __floor__(self) -> int = _math.floor(float(self))
+
+    def __ceil__(self) -> int = _math.ceil(float(self))
+
+    def __toRational__(self) -> T.Any = Rational(float(self))
+
+    def __repr__(self) -> str = f"SLExp({self.signSL!r}, {self.lnSL!r})"
+
+    def __show__(self) -> str = str(float(self))
+
+    @staticmethod
+    def __readsPrec__(d: int, s: str) -> (SignedLog; str)[] =
+        [(toSignedLog(x), rest) for x, rest in readsPrec(d, s) if x `isinstance` (int, float)]
+
+    def _times_sign(self, x: float) -> float = x if self.signSL else -x
+
+    # Arithmetic:
+
+    def __neg__(self) -> SignedLog = SignedLog(not self.signSL, self.lnSL)
+
+    def __abs__(self) -> SignedLog = SignedLog(True, self.lnSL)
+
+    def __signum__(self) -> SignedLog = SignedLog(self.signSL, 0.0) if self and not self.__isNaN__() else self
+
+    def __mul__(self, other: SignedLog | float) -> SignedLog:
+        that = toSignedLog(other)
+        return SignedLog(self.signSL == that.signSL, self.lnSL + that.lnSL)
+
+    def __rmul__(self, other: float) -> SignedLog = self * other
+
+    def __truediv__(self, other: SignedLog | float) -> SignedLog:
+        that = toSignedLog(other)
+        return SignedLog(self.signSL == that.signSL, self.lnSL - that.lnSL)
+
+    def __rtruediv__(self, other: float) -> SignedLog = toSignedLog(other) / self
+
+    def __add__(self, other: SignedLog | float) -> SignedLog:
+        that = toSignedLog(other)
+        more, less = (self, that) if self.lnSL >= that.lnSL else (that, self)
+        size = (Log(more.lnSL) + Log(less.lnSL)) if more.signSL == less.signSL else (Log(more.lnSL) - Log(less.lnSL))
+        return SignedLog(more.signSL, size.ln)
+
+    def __radd__(self, other: float) -> SignedLog = self + other
+
+    def __sub__(self, other: SignedLog | float) -> SignedLog = self + -toSignedLog(other)
+
+    def __rsub__(self, other: float) -> SignedLog = toSignedLog(other) - self
+
+    def __pow__(self, other: SignedLog | float) -> SignedLog:
+        power = float(other)
+        if not self.signSL and not power.is_integer():
+            return _nan
+        return SignedLog(self.signSL or power % 2 == 0, self.lnSL * power if power else 0.0)
+
+    def __rpow__(self, other: float) -> SignedLog = toSignedLog(other) ** self
+
+    # Floating's functions:
+
+    def __sqrt__(self) -> SignedLog = SignedLog(True, self.lnSL / 2) if self.signSL else _nan
+
+    def __exp__(self) -> SignedLog = SignedLog(True, float(self))
+
+    def __log__(self) -> SignedLog = toSignedLog(self.lnSL) if self.signSL else _nan
+
+    def __sin__(self) -> SignedLog = toSignedLog(_num.sin(float(self)))
+
+    def __cos__(self) -> SignedLog = toSignedLog(_num.cos(float(self)))
+
+    def __asin__(self) -> SignedLog = toSignedLog(_num.asin(float(self)))
+
+    def __acos__(self) -> SignedLog = toSignedLog(_num.acos(float(self)))
+
+    def __atan__(self) -> SignedLog = toSignedLog(_num.atan(float(self)))
+
+    def __sinh__(self) -> SignedLog = (self.__exp__() - (-self).__exp__()) / 2
+
+    def __cosh__(self) -> SignedLog = (self.__exp__() + (-self).__exp__()) / 2
+
+    def __asinh__(self) -> SignedLog = toSignedLog(_num.asinh(float(self)))
+
+    def __acosh__(self) -> SignedLog = toSignedLog(_num.acosh(float(self)))
+
+    def __atanh__(self) -> SignedLog = toSignedLog(_num.atanh(float(self)))
+
+    def __isNaN__(self) -> bool = _math.isnan(self.lnSL)
+
+    def __isInfinite__(self) -> bool = self.lnSL == _math.inf
+
+    # As a Monoid, it's a sum:
+
+    def __mappend__(self, other: SignedLog) -> SignedLog = self + other
+
+    @staticmethod
+    def __mempty__() -> SignedLog = SignedLog(True, -_math.inf)
+
+
+SLExp = SignedLog
+
+_NUMBERS = (SignedLog, Log, int, float, Rational)
+
+_nan = SignedLog(True, _math.nan)
+
+
+def _exp(x: float) -> float = _math.inf if x > 709.78 else _math.exp(x)
+
+
+def _parts(x: SignedLog) -> (bool; float) = (x.signSL, x.lnSL)
+
+
+def _order(x: SignedLog) -> (bool; float) =
+    """What orders them: the negative ones with the greatest sizes come first."""
+    (x.signSL, x.lnSL if x.signSL else -x.lnSL)
+
+
+case def toSignedLog:
+    """
+    toSignedLog :: Real a => a -> SignedLog Double
+    -- the same number as a SignedLog (Haskell's realToFrac)
+    """
+    type(x: SignedLog | Log | Rational | float) -> SignedLog
+    case(class SignedLog() as x) = x
+    case(class Log() as x) = SignedLog(True, x.ln)
+    case(0) = SignedLog(True, -_math.inf)
+    case(x) = SignedLog(x >= 0, _math.log(size) if size < _math.inf else size) where:  # type: ignore
+        size = \abs(x)
+
+
+__all__ = [
+    "SignedLog",
+    "SLExp",
+    "toSignedLog",
+]

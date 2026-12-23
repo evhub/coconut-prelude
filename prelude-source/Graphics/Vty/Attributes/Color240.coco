@@ -29,7 +29,7 @@ case def color240CodeToRGB:
     """
     type(code: int) -> Maybe[(int; int; int)]
     case(code if 0 <= code < 216) = Just((_levels[code // 36], _levels[code // 6 % 6], _levels[code % 6]))
-    case(code if 216 <= code < 240) = Just((8 + 10 * (code - 216),) * 3)
+    case(code if 216 <= code < 240) = Just((8 + 10 * (code - 216),) * 3)  # type: ignore
     case(_) = nothing
 
 

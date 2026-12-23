@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6907d720
+# __coconut_hash__ = 0x70a8bf18
 
-# Compiled with Coconut version 3.4.0-post_dev35
+# Compiled with Coconut version 3.4.0-post_dev36
 # This file was compiled from ../../../../prelude-source/Data/Time/Calendar/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,67 +20,71 @@ is 1858-11-17), so it has no year limits, unlike Python's date.
 
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
-import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev35', '39', True)
-_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
-_coconut_pop_path = False
-_coconut_other_header = None
-if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
-    #  use the header that was already loaded for this package if there is one, since running it again would give
-    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
-    _coconut_other_header = _coconut_cached__coconut__
-    if _coconut_other_header is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
-    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
-    if _coconut_loaded_header is not None:
-        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
-    else:
-        _coconut_sys.modules.pop('__coconut__', None)
-        _coconut_sys.path.insert(0, _coconut_file_dir)
-        _coconut_pop_path = True
-        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-            import __coconut__ as _coconut__coconut__
-            _coconut__coconut__.__name__ = _coconut_full_module_name
-            for _coconut_v in vars(_coconut__coconut__).values():
-                if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                    try:
-                        _coconut_v.__module__ = _coconut_full_module_name
-                    except AttributeError:
-                        _coconut_v_type = type(_coconut_v)
-                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                            _coconut_v_type.__module__ = _coconut_full_module_name
-            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+TYPE_CHECKING = False
+if not TYPE_CHECKING:
+    import os as _coconut_os
+    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
+    _coconut_pop_path = False
+    _coconut_other_header = None
+    if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+        # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+        #  use the header that was already loaded for this package if there is one, since running it again would give
+        #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+        _coconut_other_header = _coconut_cached__coconut__
+        if _coconut_other_header is not None:
+            _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+        if _coconut_loaded_header is not None:
+            _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+        else:
+            _coconut_sys.modules.pop('__coconut__', None)
+            _coconut_sys.path.insert(0, _coconut_file_dir)
+            _coconut_pop_path = True
+            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+                _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+                import __coconut__ as _coconut__coconut__
+                _coconut__coconut__.__name__ = _coconut_full_module_name
+                for _coconut_v in vars(_coconut__coconut__).values():
+                    if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                        try:
+                            _coconut_v.__module__ = _coconut_full_module_name
+                        except AttributeError:
+                            _coconut_v_type = type(_coconut_v)
+                            if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                                _coconut_v_type.__module__ = _coconut_full_module_name
+                _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
 from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
-if _coconut_pop_path:
-    _coconut_sys.path.pop(0)
-    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
-    if _coconut_loaded_header is not None:
-        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
-        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
-if _coconut_other_header is not None:
-    _coconut_sys.modules['__coconut__'] = _coconut_other_header
-try:
-    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
-except NameError:
-    pass
-else:
-    if __file__ and '__coconut_cache__' in __file__:
-        _coconut_file_comps = []
-        while __file__:
-            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
-            if not _coconut_file_comp:
-                _coconut_file_comps.append(__file__)
-                break
-            if _coconut_file_comp != '__coconut_cache__':
-                _coconut_file_comps.append(_coconut_file_comp)
-        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+if not TYPE_CHECKING:
+    if _coconut_pop_path:
+        _coconut_sys.path.pop(0)
+        _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+        if _coconut_loaded_header is not None:
+            _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+            _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+            _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_other_header
+if not TYPE_CHECKING:
+    try:
+        __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+    except NameError:
+        pass
+    else:
+        if __file__ and '__coconut_cache__' in __file__:
+            _coconut_file_comps = []
+            while __file__:
+                __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+                if not _coconut_file_comp:
+                    _coconut_file_comps.append(__file__)
+                    break
+                if _coconut_file_comp != '__coconut_cache__':
+                    _coconut_file_comps.append(_coconut_file_comp)
+            __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
 
 # Compiled Coconut: -----------------------------------------------------------
 
@@ -945,7 +949,15 @@ if TYPE_CHECKING:  #459 (line in Coconut source)
     periodFirstDay :: DayPeriod p => p -> Day
     """  #459 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #459 (line in Coconut source)
+        if _coconut.isinstance(p, Day):  #464 (line in Coconut source)
+            day = p  #464 (line in Coconut source)
+            return day  #464 (line in Coconut source)
+        if _coconut.isinstance(p, int):  #465 (line in Coconut source)
+            year = p  #465 (line in Coconut source)
+            return fromOrdinalDate(year, 1)  #465 (line in Coconut source)
+        return method(p, "__periodFirstDay__")()  #466 (line in Coconut source)
+
+
 else:  #459 (line in Coconut source)
     @_coconut_tco  #459 (line in Coconut source)
     @_coconut_match_params('0 p', {"p": 'T.Any', "return": 'Day'})  #462 (line in Coconut source)
@@ -957,15 +969,10 @@ else:  #459 (line in Coconut source)
         _coconut_match_check_0 = False  # type: _coconut.bool  #459 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #459 (line in Coconut source)
 
-        if TYPE_CHECKING:  #459 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #459 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #459 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #459 (line in Coconut source)
         if not _coconut_match_check_0:  #464 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #464 (line in Coconut source)
-            if TYPE_CHECKING:  #464 (line in Coconut source)
-                _coconut_match_set_name_day = _coconut_sentinel  #464 (line in Coconut source)
-                day = _coconut_sentinel  #464 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("day" in _coconut_match_kwargs)):  #464 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("day")  #464 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_0, Day):  #464 (line in Coconut source)
@@ -979,10 +986,6 @@ else:  #459 (line in Coconut source)
 
         if not _coconut_match_check_0:  #465 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #465 (line in Coconut source)
-            if TYPE_CHECKING:  #465 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #465 (line in Coconut source)
-                _coconut_match_set_name_year = _coconut_sentinel  #465 (line in Coconut source)
-                year = _coconut_sentinel  #465 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("year" in _coconut_match_kwargs)):  #465 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("year")  #465 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_1, int):  #465 (line in Coconut source)
@@ -996,10 +999,6 @@ else:  #459 (line in Coconut source)
 
         if not _coconut_match_check_0:  #466 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #466 (line in Coconut source)
-            if TYPE_CHECKING:  #466 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #466 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #466 (line in Coconut source)
-                p = _coconut_sentinel  #466 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #466 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #466 (line in Coconut source)
                 _coconut_match_set_name_p = _coconut_match_temp_2  #466 (line in Coconut source)
@@ -1025,7 +1024,15 @@ if TYPE_CHECKING:  #469 (line in Coconut source)
     periodLastDay :: DayPeriod p => p -> Day
     """  #469 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #469 (line in Coconut source)
+        if _coconut.isinstance(p, Day):  #474 (line in Coconut source)
+            day = p  #474 (line in Coconut source)
+            return day  #474 (line in Coconut source)
+        if _coconut.isinstance(p, int):  #475 (line in Coconut source)
+            year = p  #475 (line in Coconut source)
+            return fromOrdinalDate(year, 366)  #475 (line in Coconut source)
+        return method(p, "__periodLastDay__")()  #476 (line in Coconut source)
+
+
 else:  #469 (line in Coconut source)
     @_coconut_tco  #469 (line in Coconut source)
     @_coconut_match_params('0 p', {"p": 'T.Any', "return": 'Day'})  #472 (line in Coconut source)
@@ -1037,15 +1044,10 @@ else:  #469 (line in Coconut source)
         _coconut_match_check_1 = False  # type: _coconut.bool  #469 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #469 (line in Coconut source)
 
-        if TYPE_CHECKING:  #469 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #469 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #469 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #469 (line in Coconut source)
         if not _coconut_match_check_1:  #474 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #474 (line in Coconut source)
-            if TYPE_CHECKING:  #474 (line in Coconut source)
-                _coconut_match_set_name_day = _coconut_sentinel  #474 (line in Coconut source)
-                day = _coconut_sentinel  #474 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("day" in _coconut_match_kwargs)):  #474 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("day")  #474 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_3, Day):  #474 (line in Coconut source)
@@ -1059,10 +1061,6 @@ else:  #469 (line in Coconut source)
 
         if not _coconut_match_check_1:  #475 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #475 (line in Coconut source)
-            if TYPE_CHECKING:  #475 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #475 (line in Coconut source)
-                _coconut_match_set_name_year = _coconut_sentinel  #475 (line in Coconut source)
-                year = _coconut_sentinel  #475 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("year" in _coconut_match_kwargs)):  #475 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("year")  #475 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_4, int):  #475 (line in Coconut source)
@@ -1076,10 +1074,6 @@ else:  #469 (line in Coconut source)
 
         if not _coconut_match_check_1:  #476 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #476 (line in Coconut source)
-            if TYPE_CHECKING:  #476 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #476 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #476 (line in Coconut source)
-                p = _coconut_sentinel  #476 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("p" in _coconut_match_kwargs)):  #476 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("p")  #476 (line in Coconut source)
                 _coconut_match_set_name_p = _coconut_match_temp_5  #476 (line in Coconut source)
@@ -1106,7 +1100,19 @@ if TYPE_CHECKING:  #479 (line in Coconut source)
     -- the period of type tp (such as Month) that day is in
     """  #479 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #479 (line in Coconut source)
+        _coconut_case_tp_0 = tp  #485 (line in Coconut source)
+        if unalias(_coconut_case_tp_0) is not _coconut_case_tp_0:  #485 (line in Coconut source)
+            return dayPeriod(unalias(_coconut_case_tp_0), day)  #485 (line in Coconut source)
+        _coconut_case_item_0 = tp  #486 (line in Coconut source)
+        if _coconut.bool():  #486 (line in Coconut source)
+            return day  #486 (line in Coconut source)
+        _coconut_case_item_1 = tp  #487 (line in Coconut source)
+        if _coconut.bool():  #487 (line in Coconut source)
+            return toOrdinalDate(day)[0]  #487 (line in Coconut source)
+        _coconut_case_tp_1 = _coconut_sentinel  #488 (line in Coconut source)
+        return method(_coconut_case_tp_1, "__dayPeriod__")(day)  #488 (line in Coconut source)
+
+
 else:  #479 (line in Coconut source)
     @_coconut_tco  #479 (line in Coconut source)
     @_coconut_match_params('0 tp, day', {"tp": 'T.Any', "day": 'Day', "return": 'T.Any'})  #483 (line in Coconut source)
@@ -1122,17 +1128,10 @@ else:  #479 (line in Coconut source)
             _coconut_match_check_2 = False  # type: _coconut.bool  #479 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #479 (line in Coconut source)
 
-            if TYPE_CHECKING:  #479 (line in Coconut source)
-                _coconut_match_args_orig = _coconut_match_args  #479 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #479 (line in Coconut source)
             _coconut_match_kwargs_store = _coconut_match_kwargs  #479 (line in Coconut source)
             if not _coconut_match_check_2:  #485 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #485 (line in Coconut source)
-                if TYPE_CHECKING:  #485 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_sentinel  #485 (line in Coconut source)
-                    _coconut_match_set_name_day = _coconut_sentinel  #485 (line in Coconut source)
-                    tp = _coconut_sentinel  #485 (line in Coconut source)
-                    day = _coconut_sentinel  #485 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("day" in _coconut_match_kwargs)):  #485 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #485 (line in Coconut source)
                     _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("day")  #485 (line in Coconut source)
@@ -1160,10 +1159,6 @@ else:  #479 (line in Coconut source)
 
             if not _coconut_match_check_2:  #486 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #486 (line in Coconut source)
-                if TYPE_CHECKING:  #486 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #486 (line in Coconut source)
-                    _coconut_match_set_name_day = _coconut_sentinel  #486 (line in Coconut source)
-                    day = _coconut_sentinel  #486 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("day" in _coconut_match_kwargs)):  #486 (line in Coconut source)
                     if _coconut_match_args[0] == Day:  #486 (line in Coconut source)
                         _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("day")  #486 (line in Coconut source)
@@ -1177,10 +1172,6 @@ else:  #479 (line in Coconut source)
 
             if not _coconut_match_check_2:  #487 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #487 (line in Coconut source)
-                if TYPE_CHECKING:  #487 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #487 (line in Coconut source)
-                    _coconut_match_set_name_day = _coconut_sentinel  #487 (line in Coconut source)
-                    day = _coconut_sentinel  #487 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (1 <= _coconut_match_args_len <= 2) and ((_coconut_match_args_len > 1) != ("day" in _coconut_match_kwargs)):  #487 (line in Coconut source)
                     if _coconut_match_args[0] == int:  #487 (line in Coconut source)
                         _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("day")  #487 (line in Coconut source)
@@ -1194,12 +1185,6 @@ else:  #479 (line in Coconut source)
 
             if not _coconut_match_check_2:  #488 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #488 (line in Coconut source)
-                if TYPE_CHECKING:  #488 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #488 (line in Coconut source)
-                    _coconut_match_set_name_tp = _coconut_sentinel  #488 (line in Coconut source)
-                    _coconut_match_set_name_day = _coconut_sentinel  #488 (line in Coconut source)
-                    tp = _coconut_sentinel  #488 (line in Coconut source)
-                    day = _coconut_sentinel  #488 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("tp" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("day" in _coconut_match_kwargs)):  #488 (line in Coconut source)
                     _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("tp")  #488 (line in Coconut source)
                     _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("day")  #488 (line in Coconut source)

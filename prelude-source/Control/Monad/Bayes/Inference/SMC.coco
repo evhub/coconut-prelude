@@ -1,0 +1,48 @@
+"""
+Control.Monad.Bayes.Inference.SMC: sequential Monte Carlo, or a particle
+filter, for models with a factor for each of many observations: a population
+of runs goes from each to the next, and the unlikely ones are left behind.
+
+    config = SMCConfig(resampleSystematic, numSteps=len(observations), numParticles=100)
+    particles = unIO(sampler(runPopulationT(smc(config, model))))
+"""
+
+import typing as T
+
+from prelude.Control.Monad.Bayes.Internal import Measure
+from prelude.Control.Monad.Bayes.Population import PopulationT, pushEvidence, resampleMultinomial, withParticles
+from prelude.Control.Monad.Bayes.Sequential.Coroutine import hoistFirst, sequentially
+
+
+data SMCConfig(
+    resampler: PopulationT[T.Any] -> PopulationT[T.Any] = resampleMultinomial,
+    numSteps: int = 1,
+    numParticles: int = 100,
+):
+    """
+    data SMCConfig m = SMCConfig
+        { resampler :: forall x. PopulationT m x -> PopulationT m x, numSteps :: Int, numParticles :: Int }
+    """
+
+
+def smc[A](config: SMCConfig, m: Measure[A]) -> PopulationT[A] =
+    """
+    smc :: MonadDistribution m => SMCConfig m -> SequentialT (PopulationT m) a -> PopulationT m a
+    -- resamples after each of the first numSteps factors
+    """
+    sequentially(config.resampler, config.numSteps, hoistFirst(withParticles$(config.numParticles), m))
+
+
+def smcPush[A](config: SMCConfig, m: Measure[A]) -> PopulationT[A] =
+    """
+    smcPush :: MonadMeasure m => SMCConfig m -> SequentialT (PopulationT m) a -> PopulationT m a
+    -- the same, with factors for how likely each step's observations were
+    """
+    smc(config._replace(resampler=(particles => pushEvidence(config.resampler(particles)))), m)
+
+
+__all__ = [
+    "SMCConfig",
+    "smc",
+    "smcPush",
+]

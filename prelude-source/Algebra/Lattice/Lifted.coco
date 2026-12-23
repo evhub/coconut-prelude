@@ -29,8 +29,8 @@ union Lifted[A] from Monadic[A]:
         case def __or__[B]:
             type(self, other: Lifted[B]) -> Lifted[A | B]
             case(Lift(x), Lift(y)) = Lift(join(x, y))
-            case(Bottom(), y) = y
-            case(x, _) = x
+            case(Bottom(), y) = y  # type: ignore
+            case(x, _) = x  # type: ignore
 
         case def __and__[B]:
             type(self, other: Lifted[B]) -> Lifted[A | B]

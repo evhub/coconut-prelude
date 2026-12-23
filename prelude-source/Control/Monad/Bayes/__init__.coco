@@ -1,0 +1,114 @@
+"""
+Control.Monad.Bayes (the monad-bayes package): Bayesian inference for models
+that are written as do blocks.
+
+    # which of two coins is it, if it came up heads 3 times out of 4?
+    @do
+    async def model() -> Measure[str]:
+        coin = await uniformD(["fair", "bent"])
+        flips = await replicateM(4, bernoulli(0.5 if coin == "fair" else 0.8))
+        await condition(sum(flips) == 3)
+        return pure(coin)
+
+    enumerator(model())                                 # exactly: [("bent", 0.62...), ("fair", 0.37...)]
+    unIO(sampler(mcmc(MCMCConfig(numMCMCSteps=1000), model())))     # from a random walk
+
+A model is a Measure, which each way of inference runs in its own way (Haskell's
+have a type for each, that's any MonadMeasure). The ways are:
+
+- Enumerator: exact results, for models with only discrete choices
+- Integrator: means, variances, and so on, by numerical integration
+- Sampler: random results, of models without factors or conditions, which the
+  rest are turned into:
+- Weighted: runs with their weights
+- Population and Inference.SMC: many runs at once, of which likely ones are kept
+- Traced and Inference.MCMC: many runs one after another, each like the last
+- Inference.RMSMC, PMMH, and SMC2: combinations of these
+
+This module has models (Class), and the most common ways to run them.
+"""
+
+from prelude.Control.Monad.Bayes.Class import (
+    Measure,
+    Distribution,
+    Log,
+    Exp,
+    Kernel,
+    random,
+    draw,
+    uniform,
+    normal,
+    gamma,
+    beta,
+    geometric,
+    poisson,
+    discrete,
+    bernoulli,
+    categorical,
+    logCategorical,
+    uniformD,
+    dirichlet,
+    score,
+    factor,
+    condition,
+    independent,
+    mvNormal,
+    normalPdf,
+    poissonPdf,
+    Bayesian,
+    posterior,
+    priorPredictive,
+    posteriorPredictive,
+    histogram,
+)  # NOQA (re-exported)
+from prelude.Control.Monad.Bayes.Enumerator import enumerator  # NOQA (re-exported)
+from prelude.Control.Monad.Bayes.Inference.MCMC import mcmc, MCMCConfig  # NOQA (re-exported)
+from prelude.Control.Monad.Bayes.Inference.SMC import smc, SMCConfig  # NOQA (re-exported)
+from prelude.Control.Monad.Bayes.Population import runPopulationT  # NOQA (re-exported)
+from prelude.Control.Monad.Bayes.Sampler.Strict import sampleIOfixed, sampleMean, sampler, sampleWith  # NOQA (re-exported)
+from prelude.Control.Monad.Bayes.Weighted import runWeightedT  # NOQA (re-exported)
+
+__all__ = [
+    "Measure",
+    "Distribution",
+    "Log",
+    "Exp",
+    "Kernel",
+    "random",
+    "draw",
+    "uniform",
+    "normal",
+    "gamma",
+    "beta",
+    "geometric",
+    "poisson",
+    "discrete",
+    "bernoulli",
+    "categorical",
+    "logCategorical",
+    "uniformD",
+    "dirichlet",
+    "score",
+    "factor",
+    "condition",
+    "independent",
+    "mvNormal",
+    "normalPdf",
+    "poissonPdf",
+    "Bayesian",
+    "posterior",
+    "priorPredictive",
+    "posteriorPredictive",
+    "histogram",
+    "enumerator",
+    "MCMCConfig",
+    "mcmc",
+    "SMCConfig",
+    "smc",
+    "runPopulationT",
+    "sampleIOfixed",
+    "sampleMean",
+    "sampler",
+    "sampleWith",
+    "runWeightedT",
+]

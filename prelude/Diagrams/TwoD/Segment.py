@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd81b9eef
+# __coconut_hash__ = 0x9b7b0485
 
-# Compiled with Coconut version 3.4.0-post_dev35
+# Compiled with Coconut version 3.4.0-post_dev36
 # This file was compiled from ../../../prelude-source/Diagrams/TwoD/Segment.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,67 +15,71 @@ which of their points is closest to another one.
 
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
-import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev35', '39', True)
-_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
-_coconut_pop_path = False
-_coconut_other_header = None
-if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
-    #  use the header that was already loaded for this package if there is one, since running it again would give
-    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
-    _coconut_other_header = _coconut_cached__coconut__
-    if _coconut_other_header is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
-    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
-    if _coconut_loaded_header is not None:
-        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
-    else:
-        _coconut_sys.modules.pop('__coconut__', None)
-        _coconut_sys.path.insert(0, _coconut_file_dir)
-        _coconut_pop_path = True
-        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-            import __coconut__ as _coconut__coconut__
-            _coconut__coconut__.__name__ = _coconut_full_module_name
-            for _coconut_v in vars(_coconut__coconut__).values():
-                if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                    try:
-                        _coconut_v.__module__ = _coconut_full_module_name
-                    except AttributeError:
-                        _coconut_v_type = type(_coconut_v)
-                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                            _coconut_v_type.__module__ = _coconut_full_module_name
-            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+TYPE_CHECKING = False
+if not TYPE_CHECKING:
+    import os as _coconut_os
+    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+    _coconut_pop_path = False
+    _coconut_other_header = None
+    if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+        # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+        #  use the header that was already loaded for this package if there is one, since running it again would give
+        #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+        _coconut_other_header = _coconut_cached__coconut__
+        if _coconut_other_header is not None:
+            _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+        if _coconut_loaded_header is not None:
+            _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+        else:
+            _coconut_sys.modules.pop('__coconut__', None)
+            _coconut_sys.path.insert(0, _coconut_file_dir)
+            _coconut_pop_path = True
+            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+                _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+                import __coconut__ as _coconut__coconut__
+                _coconut__coconut__.__name__ = _coconut_full_module_name
+                for _coconut_v in vars(_coconut__coconut__).values():
+                    if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                        try:
+                            _coconut_v.__module__ = _coconut_full_module_name
+                        except AttributeError:
+                            _coconut_v_type = type(_coconut_v)
+                            if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                                _coconut_v_type.__module__ = _coconut_full_module_name
+                _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
 from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
-if _coconut_pop_path:
-    _coconut_sys.path.pop(0)
-    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
-    if _coconut_loaded_header is not None:
-        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
-        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
-if _coconut_other_header is not None:
-    _coconut_sys.modules['__coconut__'] = _coconut_other_header
-try:
-    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
-except NameError:
-    pass
-else:
-    if __file__ and '__coconut_cache__' in __file__:
-        _coconut_file_comps = []
-        while __file__:
-            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
-            if not _coconut_file_comp:
-                _coconut_file_comps.append(__file__)
-                break
-            if _coconut_file_comp != '__coconut_cache__':
-                _coconut_file_comps.append(_coconut_file_comp)
-        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+if not TYPE_CHECKING:
+    if _coconut_pop_path:
+        _coconut_sys.path.pop(0)
+        _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+        if _coconut_loaded_header is not None:
+            _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+            _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+            _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_other_header
+if not TYPE_CHECKING:
+    try:
+        __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+    except NameError:
+        pass
+    else:
+        if __file__ and '__coconut_cache__' in __file__:
+            _coconut_file_comps = []
+            while __file__:
+                __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+                if not _coconut_file_comp:
+                    _coconut_file_comps.append(__file__)
+                    break
+                if _coconut_file_comp != '__coconut_cache__':
+                    _coconut_file_comps.append(_coconut_file_comp)
+            __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
 
 # Compiled Coconut: -----------------------------------------------------------
 
@@ -143,7 +147,21 @@ if TYPE_CHECKING:  #39 (line in Coconut source)
     --  each other, there's nothing
     """  #39 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #39 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, FLinear, 'FLinear', 2)  # type: _coconut_matched_fields  #46 (line in Coconut source)
+        _coconut_case_fields_1 = _coconut_match_fields(None, FLinear, 'FLinear', 2)  # type: _coconut_matched_fields  #48 (line in Coconut source)
+        if _coconut.isinstance(s1, FLinear):  #46 (line in Coconut source)
+            _coconut_case_p0_0 = _coconut.fields_of(FLinear)(s1)[0]  #46 (line in Coconut source)
+            _coconut_case_p1_0 = _coconut.fields_of(FLinear)(s1)[1]  #46 (line in Coconut source)
+            return [(t, u, p) for t, u, p in lineSegment(eps, at(_coconut_case_p1_0.unP - _coconut_case_p0_0.unP, _coconut_case_p0_0), s2) if _in_range(t)]  #47 (line in Coconut source)
+        if _coconut.isinstance(s2, FLinear):  #48 (line in Coconut source)
+            _coconut_case_p0_1 = _coconut.fields_of(FLinear)(s2)[0]  #48 (line in Coconut source)
+            _coconut_case_p1_1 = _coconut.fields_of(FLinear)(s2)[1]  #48 (line in Coconut source)
+            return [(t, u, p) for u, t, p in lineSegment(eps, at(_coconut_case_p1_1.unP - _coconut_case_p0_1.unP, _coconut_case_p0_1), s1) if _in_range(u)]  #49 (line in Coconut source)
+        found = [hit for hit in map(_coconut_partial(_refined, eps, s1, s2), _guesses(s1, s2, (0, 1), (0, 1))) if hit is not None]  #52 (line in Coconut source)
+        return reduce(  #53 (line in Coconut source)
+            lambda hits, hit: hits if any((_apart(hit[2], p) < 10 * eps for _, _, p in hits)) else [*hits, hit], found, [])  #54 (line in Coconut source)
+
+
 else:  #39 (line in Coconut source)
     @_coconut_match_params('0 eps, s1, s2', {"eps": 'float', "s1": 'FixedSegment', "s2": 'FixedSegment', "return": 'T.List[(_coconut.typing.Tuple[float, float, Point])]'})  #39 (line in Coconut source)
     def segmentSegment(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #39 (line in Coconut source)
@@ -156,21 +174,10 @@ else:  #39 (line in Coconut source)
         _coconut_match_check_0 = False  # type: _coconut.bool  #39 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #39 (line in Coconut source)
 
-        if TYPE_CHECKING:  #39 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #39 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #39 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #39 (line in Coconut source)
         if not _coconut_match_check_0:  #46 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #46 (line in Coconut source)
-            if TYPE_CHECKING:  #46 (line in Coconut source)
-                _coconut_match_set_name_eps = _coconut_sentinel  #46 (line in Coconut source)
-                _coconut_match_set_name_p0 = _coconut_sentinel  #46 (line in Coconut source)
-                _coconut_match_set_name_p1 = _coconut_sentinel  #46 (line in Coconut source)
-                _coconut_match_set_name_s2 = _coconut_sentinel  #46 (line in Coconut source)
-                eps = _coconut_sentinel  #46 (line in Coconut source)
-                p0 = _coconut_sentinel  #46 (line in Coconut source)
-                p1 = _coconut_sentinel  #46 (line in Coconut source)
-                s2 = _coconut_sentinel  #46 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("eps" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("s2" in _coconut_match_kwargs)):  #46 (line in Coconut source)
                 _coconut_match_set_name_eps = _coconut_match_args[0]  #46 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[1]  #46 (line in Coconut source)
@@ -193,16 +200,6 @@ else:  #39 (line in Coconut source)
 
         if not _coconut_match_check_0:  #48 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #48 (line in Coconut source)
-            if TYPE_CHECKING:  #48 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #48 (line in Coconut source)
-                _coconut_match_set_name_eps = _coconut_sentinel  #48 (line in Coconut source)
-                _coconut_match_set_name_s1 = _coconut_sentinel  #48 (line in Coconut source)
-                _coconut_match_set_name_p0 = _coconut_sentinel  #48 (line in Coconut source)
-                _coconut_match_set_name_p1 = _coconut_sentinel  #48 (line in Coconut source)
-                eps = _coconut_sentinel  #48 (line in Coconut source)
-                s1 = _coconut_sentinel  #48 (line in Coconut source)
-                p0 = _coconut_sentinel  #48 (line in Coconut source)
-                p1 = _coconut_sentinel  #48 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("eps" not in _coconut_match_kwargs) and ("s1" not in _coconut_match_kwargs):  #48 (line in Coconut source)
                 _coconut_match_set_name_eps = _coconut_match_args[0]  #48 (line in Coconut source)
                 _coconut_match_set_name_s1 = _coconut_match_args[1]  #48 (line in Coconut source)
@@ -224,14 +221,6 @@ else:  #39 (line in Coconut source)
 
         if not _coconut_match_check_0:  #50 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #50 (line in Coconut source)
-            if TYPE_CHECKING:  #50 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #50 (line in Coconut source)
-                _coconut_match_set_name_eps = _coconut_sentinel  #50 (line in Coconut source)
-                _coconut_match_set_name_s1 = _coconut_sentinel  #50 (line in Coconut source)
-                _coconut_match_set_name_s2 = _coconut_sentinel  #50 (line in Coconut source)
-                eps = _coconut_sentinel  #50 (line in Coconut source)
-                s1 = _coconut_sentinel  #50 (line in Coconut source)
-                s2 = _coconut_sentinel  #50 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len <= 3) and ((_coconut_match_args_len > 0) != ("eps" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("s1" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("s2" in _coconut_match_kwargs)):  #50 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("eps")  #50 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("s1")  #50 (line in Coconut source)
@@ -278,7 +267,27 @@ if TYPE_CHECKING:  #66 (line in Coconut source)
     def _flat(segment: FixedSegment) -> bool:  #66 (line in Coconut source)
         """If a segment is close to a straight line, along which it goes about evenly."""  #66 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #66 (line in Coconut source)
+        _coconut_case_fields_2 = _coconut_match_fields(None, FCubic, 'FCubic', 4)  # type: _coconut_matched_fields  #69 (line in Coconut source)
+        _coconut_case_fields_3 = _coconut_match_fields(None, P, 'P', 1)  # type: _coconut_matched_fields  #69 (line in Coconut source)
+        if _coconut.isinstance(segment, FCubic) and _coconut.bool():  #69 (line in Coconut source)
+            _coconut_case_item_0 = _coconut.fields_of(FCubic)(segment)[0]  #69 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, P)  #69 (line in Coconut source)
+            _coconut_case_item_1 = _coconut.fields_of(FCubic)(segment)[1]  #69 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, P)  #69 (line in Coconut source)
+            _coconut_case_item_2 = _coconut.fields_of(FCubic)(segment)[2]  #69 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, P)  #69 (line in Coconut source)
+            _coconut_case_item_3 = _coconut.fields_of(FCubic)(segment)[3]  #69 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_3, P)  #69 (line in Coconut source)
+            a = _coconut.fields_of(P)(_coconut_case_item_0)[0]  #69 (line in Coconut source)
+            b = _coconut.fields_of(P)(_coconut_case_item_1)[0]  #69 (line in Coconut source)
+            c = _coconut.fields_of(P)(_coconut_case_item_2)[0]  #69 (line in Coconut source)
+            d = _coconut.fields_of(P)(_coconut_case_item_3)[0]  #69 (line in Coconut source)
+            return (max(  #70 (line in Coconut source)
+                    abs(a.x - 2 * b.x + c.x), abs(a.y - 2 * b.y + c.y), abs(b.x - 2 * c.x + d.x), abs(b.y - 2 * c.y + d.y)  #71 (line in Coconut source)
+                ) <= 0.01 * _math.hypot(d.x - a.x, d.y - a.y) + 1e-12)  #72 (line in Coconut source)
+        return True  #74 (line in Coconut source)
+
+
 else:  #66 (line in Coconut source)
     @_coconut_match_params('1 segment', {"segment": 'FixedSegment', "return": 'bool'})  #66 (line in Coconut source)
     def _flat(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #66 (line in Coconut source)
@@ -287,19 +296,8 @@ else:  #66 (line in Coconut source)
         _coconut_match_check_1 = False  # type: _coconut.bool  #66 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #66 (line in Coconut source)
 
-        if TYPE_CHECKING:  #66 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #66 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #66 (line in Coconut source)
         if not _coconut_match_check_1:  #69 (line in Coconut source)
-            if TYPE_CHECKING:  #69 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_sentinel  #69 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_sentinel  #69 (line in Coconut source)
-                _coconut_match_set_name_c = _coconut_sentinel  #69 (line in Coconut source)
-                _coconut_match_set_name_d = _coconut_sentinel  #69 (line in Coconut source)
-                a = _coconut_sentinel  #69 (line in Coconut source)
-                b = _coconut_sentinel  #69 (line in Coconut source)
-                c = _coconut_sentinel  #69 (line in Coconut source)
-                d = _coconut_sentinel  #69 (line in Coconut source)
             if _coconut_match_args_len == 1:  #69 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[0]  #69 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_8, FCubic):  #69 (line in Coconut source)
@@ -332,8 +330,6 @@ else:  #66 (line in Coconut source)
                     ) <= 0.01 * _math.hypot(d.x - a.x, d.y - a.y) + 1e-12)  #72 (line in Coconut source)
 
         if not _coconut_match_check_1:  #74 (line in Coconut source)
-            if TYPE_CHECKING:  #74 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #74 (line in Coconut source)
             if _coconut_match_args_len == 1:  #74 (line in Coconut source)
                 if not _coconut_match_kwargs:  #74 (line in Coconut source)
                     _coconut_match_check_1 = True  #74 (line in Coconut source)
@@ -387,7 +383,21 @@ if TYPE_CHECKING:  #106 (line in Coconut source)
     @_coconut_tco  #106 (line in Coconut source)
     def _newton(eps: float, s1: FixedSegment, s2: FixedSegment, guess: (_coconut.typing.Tuple[float, float]), tries: int) -> (_coconut.typing.Tuple[float, float]):  #106 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #106 (line in Coconut source)
+        if tries == 0:  #108 (line in Coconut source)
+            return guess  #108 (line in Coconut source)
+        if _coconut.isinstance(guess, _coconut.abc.Sequence) and _coconut.len(guess) == 2:  #109 (line in Coconut source)
+            t = guess[0]  # pyright: ignore[reportGeneralTypeIssues]  #109 (line in Coconut source)
+            u = guess[1]  # pyright: ignore[reportGeneralTypeIssues]  #109 (line in Coconut source)
+            off = s2.__atParam__(u).unP - s1.__atParam__(t).unP  #110 (line in Coconut source)
+            along1, along2 = s1.__tangentAtParam__(t), s2.__tangentAtParam__(u)  #111 (line in Coconut source)
+            det = cross2(along1, along2)  #112 (line in Coconut source)
+            if det == 0 or max(abs(off.x), abs(off.y)) <= eps / 100:  #113 (line in Coconut source)
+                return (t, u)  #114 (line in Coconut source)
+            closer = (t + cross2(off, along2) / det, u + cross2(off, along1) / det)  #115 (line in Coconut source)
+            return _newton(eps, s1, s2, closer, tries - 1) if all((-1 < x < 2 for x in closer)) else (t, u)  #116 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #106 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(eps: float, s1: FixedSegment, s2: FixedSegment, guess: (_coconut.typing.Tuple[float, float]), tries: int) -> None:  #106 (line in Coconut source)
         if _coconut.isinstance(guess, _coconut.tuple) and _coconut.len(guess) == 2:  #106 (line in Coconut source)
             pass  #106 (line in Coconut source)
@@ -405,17 +415,10 @@ else:  #106 (line in Coconut source)
             _coconut_match_check_2 = False  # type: _coconut.bool  #106 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #106 (line in Coconut source)
 
-            if TYPE_CHECKING:  #106 (line in Coconut source)
-                _coconut_match_args_orig = _coconut_match_args  #106 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #106 (line in Coconut source)
             _coconut_match_kwargs_store = _coconut_match_kwargs  #106 (line in Coconut source)
             if not _coconut_match_check_2:  #108 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #108 (line in Coconut source)
-                if TYPE_CHECKING:  #108 (line in Coconut source)
-                    _coconut_match_set_name_guess = _coconut_sentinel  #108 (line in Coconut source)
-                    _coconut_match_set_name_tries = _coconut_sentinel  #108 (line in Coconut source)
-                    guess = _coconut_sentinel  #108 (line in Coconut source)
-                    tries = _coconut_sentinel  #108 (line in Coconut source)
                 if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (3 <= _coconut_match_args_len <= 5) and ((_coconut_match_args_len > 3) != ("guess" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 4) != ("tries" in _coconut_match_kwargs)):  #108 (line in Coconut source)
                     _coconut_match_temp_18 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("guess")  #108 (line in Coconut source)
                     _coconut_match_temp_19 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("tries")  #108 (line in Coconut source)
@@ -434,20 +437,6 @@ else:  #106 (line in Coconut source)
 
             if not _coconut_match_check_2:  #109 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #109 (line in Coconut source)
-                if TYPE_CHECKING:  #109 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #109 (line in Coconut source)
-                    _coconut_match_set_name_eps = _coconut_sentinel  #109 (line in Coconut source)
-                    _coconut_match_set_name_s1 = _coconut_sentinel  #109 (line in Coconut source)
-                    _coconut_match_set_name_s2 = _coconut_sentinel  #109 (line in Coconut source)
-                    _coconut_match_set_name_t = _coconut_sentinel  #109 (line in Coconut source)
-                    _coconut_match_set_name_u = _coconut_sentinel  #109 (line in Coconut source)
-                    _coconut_match_set_name_tries = _coconut_sentinel  #109 (line in Coconut source)
-                    eps = _coconut_sentinel  #109 (line in Coconut source)
-                    s1 = _coconut_sentinel  #109 (line in Coconut source)
-                    s2 = _coconut_sentinel  #109 (line in Coconut source)
-                    t = _coconut_sentinel  #109 (line in Coconut source)
-                    u = _coconut_sentinel  #109 (line in Coconut source)
-                    tries = _coconut_sentinel  #109 (line in Coconut source)
                 if _coconut_match_args_len == 5 and not _coconut_match_kwargs or (4 <= _coconut_match_args_len <= 5) and ("eps" not in _coconut_match_kwargs) and ("s1" not in _coconut_match_kwargs) and ("s2" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 4) != ("tries" in _coconut_match_kwargs)):  #109 (line in Coconut source)
                     _coconut_match_set_name_eps = _coconut_match_args[0]  #109 (line in Coconut source)
                     _coconut_match_set_name_s1 = _coconut_match_args[1]  #109 (line in Coconut source)
@@ -506,7 +495,47 @@ if TYPE_CHECKING:  #119 (line in Coconut source)
     --  along the line, where it is on the segment, and the point
     """  #119 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #119 (line in Coconut source)
+        _coconut_case_fields_4 = _coconut_match_fields(None, Located, 'Located', 2)  # type: _coconut_matched_fields  #126 (line in Coconut source)
+        _coconut_case_fields_5 = _coconut_match_fields(None, P, 'P', 1)  # type: _coconut_matched_fields  #126 (line in Coconut source)
+        _coconut_case_fields_6 = _coconut_match_fields(None, FLinear, 'FLinear', 2)  # type: _coconut_matched_fields  #126 (line in Coconut source)
+        _coconut_case_fields_7 = _coconut_match_fields(None, Located, 'Located', 2)  # type: _coconut_matched_fields  #133 (line in Coconut source)
+        _coconut_case_fields_8 = _coconut_match_fields(None, P, 'P', 1)  # type: _coconut_matched_fields  #133 (line in Coconut source)
+        if _coconut.isinstance(line, Located) and _coconut.isinstance(segment, FLinear) and _coconut.bool():  #126 (line in Coconut source)
+            _coconut_case_item_4 = _coconut.fields_of(Located)(line)[0]  #126 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_4, P)  #126 (line in Coconut source)
+            _coconut_case_item_5 = _coconut.fields_of(FLinear)(segment)[0]  #126 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_5, P)  #126 (line in Coconut source)
+            _coconut_case_item_6 = _coconut.fields_of(FLinear)(segment)[1]  #126 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_6, P)  #126 (line in Coconut source)
+            _coconut_case_p_0 = _coconut.fields_of(P)(_coconut_case_item_4)[0]  #126 (line in Coconut source)
+            _coconut_case_v_0 = _coconut.fields_of(Located)(line)[1]  #126 (line in Coconut source)
+            q0 = _coconut.fields_of(P)(_coconut_case_item_5)[0]  #126 (line in Coconut source)
+            q1 = _coconut.fields_of(P)(_coconut_case_item_6)[0]  #126 (line in Coconut source)
+            _coconut_case_segment_0 = segment  #126 (line in Coconut source)
+            w, off = q1 - q0, q0 - _coconut_case_p_0  #127 (line in Coconut source)
+            det = cross2(_coconut_case_v_0, w)  #128 (line in Coconut source)
+            if det == 0:  #129 (line in Coconut source)
+                return []  #130 (line in Coconut source)
+            t, _coconut_case_u_0 = cross2(off, w) / det, cross2(off, _coconut_case_v_0) / det  #131 (line in Coconut source)
+            return [(t, _coconut_case_u_0, _coconut_case_segment_0.__atParam__(_coconut_case_u_0)),] if _in_range(_coconut_case_u_0) else []  #132 (line in Coconut source)
+        if _coconut.isinstance(line, Located) and _coconut.bool():  #133 (line in Coconut source)
+            _coconut_case_item_7 = _coconut.fields_of(Located)(line)[0]  #133 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_7, P)  #133 (line in Coconut source)
+            _coconut_case_p_1 = _coconut.fields_of(P)(_coconut_case_item_7)[0]  #133 (line in Coconut source)
+            _coconut_case_v_1 = _coconut.fields_of(Located)(line)[1]  #133 (line in Coconut source)
+            across = [cross2(_coconut_case_v_1, q.unP - _coconut_case_p_1) for q in segment]  #134 (line in Coconut source)
+            a, b, c, d = across  #135 (line in Coconut source)
+            square = _coconut_case_v_1.x * _coconut_case_v_1.x + _coconut_case_v_1.y * _coconut_case_v_1.y  #136 (line in Coconut source)
+            places = [u for u in cubForm(d - 3 * c + 3 * b - a, 3 * a - 6 * b + 3 * c, 3 * (b - a), a) if _in_range(u)]  #137 (line in Coconut source)
+            return [  #138 (line in Coconut source)
+                (((q.unP.x - _coconut_case_p_1.x) * _coconut_case_v_1.x + (q.unP.y - _coconut_case_p_1.y) * _coconut_case_v_1.y) / square, u, q)  #139 (line in Coconut source)
+                for u, q in ((u, segment.__atParam__(u)) for u in places)]  #140 (line in Coconut source)
+
+
+# the closest points:
+
+
+        raise _coconut.NotImplementedError  #119 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(eps: float, line: Located[Vector], segment: FixedSegment) -> None:  #119 (line in Coconut source)
         if _coconut.isinstance(line, _coconut.unhandled_data_type(Located, 2)[0] or Located):  #119 (line in Coconut source)
             _coconut_exhaustiveness_field_0 = _coconut.fields_of(Located)(line)[0]  #119 (line in Coconut source)
@@ -529,23 +558,10 @@ else:  #119 (line in Coconut source)
         _coconut_match_check_3 = False  # type: _coconut.bool  #119 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #119 (line in Coconut source)
 
-        if TYPE_CHECKING:  #119 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #119 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #119 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #119 (line in Coconut source)
         if not _coconut_match_check_3:  #126 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #126 (line in Coconut source)
-            if TYPE_CHECKING:  #126 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #126 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_sentinel  #126 (line in Coconut source)
-                _coconut_match_set_name_segment = _coconut_sentinel  #126 (line in Coconut source)
-                _coconut_match_set_name_q0 = _coconut_sentinel  #126 (line in Coconut source)
-                _coconut_match_set_name_q1 = _coconut_sentinel  #126 (line in Coconut source)
-                p = _coconut_sentinel  #126 (line in Coconut source)
-                v = _coconut_sentinel  #126 (line in Coconut source)
-                segment = _coconut_sentinel  #126 (line in Coconut source)
-                q0 = _coconut_sentinel  #126 (line in Coconut source)
-                q1 = _coconut_sentinel  #126 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("segment" in _coconut_match_kwargs)):  #126 (line in Coconut source)
                 _coconut_match_temp_22 = _coconut_match_args[1]  #126 (line in Coconut source)
                 _coconut_match_temp_23 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("segment")  #126 (line in Coconut source)
@@ -584,14 +600,6 @@ else:  #119 (line in Coconut source)
 
         if not _coconut_match_check_3:  #133 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #133 (line in Coconut source)
-            if TYPE_CHECKING:  #133 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #133 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #133 (line in Coconut source)
-                _coconut_match_set_name_v = _coconut_sentinel  #133 (line in Coconut source)
-                _coconut_match_set_name_segment = _coconut_sentinel  #133 (line in Coconut source)
-                p = _coconut_sentinel  #133 (line in Coconut source)
-                v = _coconut_sentinel  #133 (line in Coconut source)
-                segment = _coconut_sentinel  #133 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ((_coconut_match_args_len > 2) != ("segment" in _coconut_match_kwargs)):  #133 (line in Coconut source)
                 _coconut_match_temp_32 = _coconut_match_args[1]  #133 (line in Coconut source)
                 _coconut_match_temp_33 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("segment")  #133 (line in Coconut source)
@@ -616,12 +624,11 @@ else:  #119 (line in Coconut source)
                 a, b, c, d = across  #135 (line in Coconut source)
                 square = v.x * v.x + v.y * v.y  #136 (line in Coconut source)
                 places = [u for u in cubForm(d - 3 * c + 3 * b - a, 3 * a - 6 * b + 3 * c, 3 * (b - a), a) if _in_range(u)]  #137 (line in Coconut source)
-                return [  #138 (line in Coconut source)
-                    (((q.unP.x - p.x) * v.x + (q.unP.y - p.y) * v.y) / square, u, q)  #139 (line in Coconut source)
+                return [(((q.unP.x - p.x) * v.x + (q.unP.y - p.y) * v.y) / square, u, q)  #139 (line in Coconut source)
                     for u, q in ((u, segment.__atParam__(u)) for u in places)]  #140 (line in Coconut source)
 
 
-# the closest points:
+
 
 
 
@@ -651,7 +658,42 @@ if TYPE_CHECKING:  #156 (line in Coconut source)
     closestParam' :: n -> FixedSegment V2 n -> P2 n -> [n]
     """  #156 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #156 (line in Coconut source)
+        _coconut_case_fields_9 = _coconut_match_fields(None, FLinear, 'FLinear', 2)  # type: _coconut_matched_fields  #161 (line in Coconut source)
+        _coconut_case_fields_10 = _coconut_match_fields(None, P, 'P', 1)  # type: _coconut_matched_fields  #161 (line in Coconut source)
+        _coconut_case_fields_11 = _coconut_match_fields(None, FCubic, 'FCubic', 4)  # type: _coconut_matched_fields  #164 (line in Coconut source)
+        _coconut_case_fields_12 = _coconut_match_fields(None, P, 'P', 1)  # type: _coconut_matched_fields  #164 (line in Coconut source)
+        if _coconut.isinstance(segment, FLinear) and _coconut.isinstance(p, P) and _coconut.bool():  #161 (line in Coconut source)
+            _coconut_case_item_8 = _coconut.fields_of(FLinear)(segment)[0]  #161 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_8, P)  #161 (line in Coconut source)
+            _coconut_case_item_9 = _coconut.fields_of(FLinear)(segment)[1]  #161 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_9, P)  #161 (line in Coconut source)
+            _coconut_case_a_0 = _coconut.fields_of(P)(_coconut_case_item_8)[0]  #161 (line in Coconut source)
+            _coconut_case_b_0 = _coconut.fields_of(P)(_coconut_case_item_9)[0]  #161 (line in Coconut source)
+            _coconut_case_p_2 = _coconut.fields_of(P)(p)[0]  #161 (line in Coconut source)
+            v, w = _coconut_case_b_0 - _coconut_case_a_0, _coconut_case_p_2 - _coconut_case_a_0  #162 (line in Coconut source)
+            return [max(0, min(1, (v.x * w.x + v.y * w.y) / (v.x * v.x + v.y * v.y))),]  #163 (line in Coconut source)
+        if _coconut.isinstance(segment, FCubic) and _coconut.isinstance(p, P) and _coconut.bool():  #164 (line in Coconut source)
+            _coconut_case_item_10 = _coconut.fields_of(FCubic)(segment)[0]  #164 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_10, P)  #164 (line in Coconut source)
+            _coconut_case_item_11 = _coconut.fields_of(FCubic)(segment)[1]  #164 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_11, P)  #164 (line in Coconut source)
+            _coconut_case_item_12 = _coconut.fields_of(FCubic)(segment)[2]  #164 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_12, P)  #164 (line in Coconut source)
+            _coconut_case_item_13 = _coconut.fields_of(FCubic)(segment)[3]  #164 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_13, P)  #164 (line in Coconut source)
+            p0 = _coconut.fields_of(P)(_coconut_case_item_10)[0]  #164 (line in Coconut source)
+            p1 = _coconut.fields_of(P)(_coconut_case_item_11)[0]  #164 (line in Coconut source)
+            p2 = _coconut.fields_of(P)(_coconut_case_item_12)[0]  #164 (line in Coconut source)
+            p3 = _coconut.fields_of(P)(_coconut_case_item_13)[0]  #164 (line in Coconut source)
+            _coconut_case_p_3 = _coconut.fields_of(P)(p)[0]  #164 (line in Coconut source)
+            curves = [  #166 (line in Coconut source)
+                [a - o, 3 * (b - a), 3 * a - 6 * b + 3 * c, d - 3 * c + 3 * b - a]  #167 (line in Coconut source)
+                for a, b, c, d, o in zip(p0, p1, p2, p3, _coconut_case_p_3)]  #168 (line in Coconut source)
+            products = [_times(curve, _derivative(curve)) for curve in curves]  #170 (line in Coconut source)
+            return _roots(eps, [x + y for x, y in zip(*products)], 0, 1)  #171 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #156 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_2(eps: float, segment: FixedSegment, p: Point) -> None:  #156 (line in Coconut source)
         if _coconut.isinstance(segment, _coconut.unhandled_data_type(FLinear, 2)[0] or FLinear) and _coconut.isinstance(segment, _coconut.unhandled_data_type(FCubic, 4)[0] or FCubic):  #156 (line in Coconut source)
             pass  #156 (line in Coconut source)
@@ -705,17 +747,8 @@ else:  #156 (line in Coconut source)
         _coconut_match_check_4 = False  # type: _coconut.bool  #156 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #156 (line in Coconut source)
 
-        if TYPE_CHECKING:  #156 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #156 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #156 (line in Coconut source)
         if not _coconut_match_check_4:  #161 (line in Coconut source)
-            if TYPE_CHECKING:  #161 (line in Coconut source)
-                _coconut_match_set_name_a = _coconut_sentinel  #161 (line in Coconut source)
-                _coconut_match_set_name_b = _coconut_sentinel  #161 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #161 (line in Coconut source)
-                a = _coconut_sentinel  #161 (line in Coconut source)
-                b = _coconut_sentinel  #161 (line in Coconut source)
-                p = _coconut_sentinel  #161 (line in Coconut source)
             if _coconut_match_args_len == 3:  #161 (line in Coconut source)
                 _coconut_match_temp_37 = _coconut_match_args[1]  #161 (line in Coconut source)
                 _coconut_match_temp_38 = _coconut_match_args[2]  #161 (line in Coconut source)
@@ -743,20 +776,6 @@ else:  #156 (line in Coconut source)
                 return [max(0, min(1, (v.x * w.x + v.y * w.y) / (v.x * v.x + v.y * v.y))),]  #163 (line in Coconut source)
 
         if not _coconut_match_check_4:  #164 (line in Coconut source)
-            if TYPE_CHECKING:  #164 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #164 (line in Coconut source)
-                _coconut_match_set_name_eps = _coconut_sentinel  #164 (line in Coconut source)
-                _coconut_match_set_name_p0 = _coconut_sentinel  #164 (line in Coconut source)
-                _coconut_match_set_name_p1 = _coconut_sentinel  #164 (line in Coconut source)
-                _coconut_match_set_name_p2 = _coconut_sentinel  #164 (line in Coconut source)
-                _coconut_match_set_name_p3 = _coconut_sentinel  #164 (line in Coconut source)
-                _coconut_match_set_name_p = _coconut_sentinel  #164 (line in Coconut source)
-                eps = _coconut_sentinel  #164 (line in Coconut source)
-                p0 = _coconut_sentinel  #164 (line in Coconut source)
-                p1 = _coconut_sentinel  #164 (line in Coconut source)
-                p2 = _coconut_sentinel  #164 (line in Coconut source)
-                p3 = _coconut_sentinel  #164 (line in Coconut source)
-                p = _coconut_sentinel  #164 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("eps" not in _coconut_match_kwargs):  #164 (line in Coconut source)
                 _coconut_match_set_name_eps = _coconut_match_args[0]  #164 (line in Coconut source)
                 _coconut_match_temp_45 = _coconut_match_args[1]  #164 (line in Coconut source)
@@ -842,7 +861,13 @@ if TYPE_CHECKING:  #196 (line in Coconut source)
     @_coconut_tco  #196 (line in Coconut source)
     def _bisected(eps: float, poly: _coconut.typing.Sequence[float], a: float, b: float) -> float:  #196 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #196 (line in Coconut source)
+        if b - a < eps:  #198 (line in Coconut source)
+            return (a + b) / 2  #198 (line in Coconut source)
+        mid = (a + b) / 2  #200 (line in Coconut source)
+        same = (_value(poly, a) < 0) == (_value(poly, mid) < 0)  #201 (line in Coconut source)
+        return _bisected(eps, poly, mid, b) if same else _bisected(eps, poly, a, mid)  #202 (line in Coconut source)
+
+
 else:  #196 (line in Coconut source)
     @_coconut_tco  #196 (line in Coconut source)
     @_coconut_match_params('0 eps, poly, a, b', {"eps": 'float', "poly": '_coconut.typing.Sequence[float]', "a": 'float', "b": 'float', "return": 'float'})  #197 (line in Coconut source)
@@ -854,19 +879,10 @@ else:  #196 (line in Coconut source)
             _coconut_match_check_5 = False  # type: _coconut.bool  #196 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #196 (line in Coconut source)
 
-            if TYPE_CHECKING:  #196 (line in Coconut source)
-                _coconut_match_args_orig = _coconut_match_args  #196 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #196 (line in Coconut source)
             _coconut_match_kwargs_store = _coconut_match_kwargs  #196 (line in Coconut source)
             if not _coconut_match_check_5:  #198 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #198 (line in Coconut source)
-                if TYPE_CHECKING:  #198 (line in Coconut source)
-                    _coconut_match_set_name_eps = _coconut_sentinel  #198 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_sentinel  #198 (line in Coconut source)
-                    _coconut_match_set_name_b = _coconut_sentinel  #198 (line in Coconut source)
-                    eps = _coconut_sentinel  #198 (line in Coconut source)
-                    a = _coconut_sentinel  #198 (line in Coconut source)
-                    b = _coconut_sentinel  #198 (line in Coconut source)
                 if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 4) and ("eps" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("a" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("b" in _coconut_match_kwargs)):  #198 (line in Coconut source)
                     _coconut_match_set_name_eps = _coconut_match_args[0]  #198 (line in Coconut source)
                     _coconut_match_temp_57 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("a")  #198 (line in Coconut source)
@@ -887,16 +903,6 @@ else:  #196 (line in Coconut source)
 
             if not _coconut_match_check_5:  #199 (line in Coconut source)
                 _coconut_match_kwargs = _coconut_match_kwargs_store  #199 (line in Coconut source)
-                if TYPE_CHECKING:  #199 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #199 (line in Coconut source)
-                    _coconut_match_set_name_eps = _coconut_sentinel  #199 (line in Coconut source)
-                    _coconut_match_set_name_poly = _coconut_sentinel  #199 (line in Coconut source)
-                    _coconut_match_set_name_a = _coconut_sentinel  #199 (line in Coconut source)
-                    _coconut_match_set_name_b = _coconut_sentinel  #199 (line in Coconut source)
-                    eps = _coconut_sentinel  #199 (line in Coconut source)
-                    poly = _coconut_sentinel  #199 (line in Coconut source)
-                    a = _coconut_sentinel  #199 (line in Coconut source)
-                    b = _coconut_sentinel  #199 (line in Coconut source)
                 if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len <= 4) and ((_coconut_match_args_len > 0) != ("eps" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("poly" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 2) != ("a" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 3) != ("b" in _coconut_match_kwargs)):  #199 (line in Coconut source)
                     _coconut_match_temp_59 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("eps")  #199 (line in Coconut source)
                     _coconut_match_temp_60 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("poly")  #199 (line in Coconut source)

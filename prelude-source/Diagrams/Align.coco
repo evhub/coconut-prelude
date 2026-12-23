@@ -39,7 +39,7 @@ case def alignBy_[A]:
     -- with a function that finds the edge in some direction
     """
     type(boundary: (Vector, A) -> Point, v: Vector, d: float, x: A) -> A
-    case(boundary, v, d, func if callable(func)) = T.cast(T.Any, y => alignBy_(boundary, v, d, func(y)))
+    case(boundary, v, d, func if callable(func)) = T.cast(T.Any, y => alignBy_(boundary, v, d, func(y)))  # type: ignore
     case(boundary, v, d, x) = moveOriginTo(lerp((d + 1) / 2, boundary(-v, x), boundary(v, x)), x)
 
 

@@ -223,8 +223,8 @@ def defaultAnimMainRender[O](
 case def _extra:
     """The options that a kind of diagram adds, given one, or its type."""
     type(d: T.Any) -> Parser[T.Any]
-    case(d if d `isinstance` Active or T.get_origin(d) is Active) = diagramAnimOpts
-    case(class QDiagram()) = Parser.__pure__(None)
+    case(d if d `isinstance` Active or T.get_origin(d) is Active) = diagramAnimOpts  # type: ignore
+    case(class QDiagram()) = Parser.__pure__(None)  # type: ignore
     case(
         d
         if d `isinstance` (T.Mapping, list, tuple)
@@ -233,7 +233,7 @@ case def _extra:
     ) =
         diagramMultiOpts
     case(d if T.get_origin(d) is IO) = _extra(unalias(T.get_args(d)[0]))
-    case(_) = Parser.__pure__(None)
+    case(_) = Parser.__pure__(None)  # type: ignore
 
 
 case def _draw[O]:

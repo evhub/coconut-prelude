@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x18cd2dce
+
+# Compiled with Coconut version 3.4.0-post_dev36
+# This file was compiled from ../../../../prelude-source/Numeric/Units/Dimensional/Float.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Numeric.Units.Dimensional.Float (the dimensional package): what's special about
+floats, for quantities.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+TYPE_CHECKING = False
+if not TYPE_CHECKING:
+    import os as _coconut_os
+    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
+    _coconut_pop_path = False
+    _coconut_other_header = None
+    if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+        # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+        #  use the header that was already loaded for this package if there is one, since running it again would give
+        #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+        _coconut_other_header = _coconut_cached__coconut__
+        if _coconut_other_header is not None:
+            _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+        if _coconut_loaded_header is not None:
+            _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+        else:
+            _coconut_sys.modules.pop('__coconut__', None)
+            _coconut_sys.path.insert(0, _coconut_file_dir)
+            _coconut_pop_path = True
+            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+                _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+                import __coconut__ as _coconut__coconut__
+                _coconut__coconut__.__name__ = _coconut_full_module_name
+                for _coconut_v in vars(_coconut__coconut__).values():
+                    if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                        try:
+                            _coconut_v.__module__ = _coconut_full_module_name
+                        except AttributeError:
+                            _coconut_v_type = type(_coconut_v)
+                            if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                                _coconut_v_type.__module__ = _coconut_full_module_name
+                _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if not TYPE_CHECKING:
+    if _coconut_pop_path:
+        _coconut_sys.path.pop(0)
+        _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+        if _coconut_loaded_header is not None:
+            _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+            _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+            _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_other_header
+if not TYPE_CHECKING:
+    try:
+        __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+    except NameError:
+        pass
+    else:
+        if __file__ and '__coconut_cache__' in __file__:
+            _coconut_file_comps = []
+            while __file__:
+                __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+                if not _coconut_file_comp:
+                    _coconut_file_comps.append(__file__)
+                    break
+                if _coconut_file_comp != '__coconut_cache__':
+                    _coconut_file_comps.append(_coconut_file_comp)
+            __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+import math as _math  #6 (line in Coconut source)
+if TYPE_CHECKING:  #7 (line in Coconut source)
+    import typing as T  #7 (line in Coconut source)
+else:  #7 (line in Coconut source)
+    try:  #7 (line in Coconut source)
+        T = _coconut.typing  #7 (line in Coconut source)
+    except _coconut.AttributeError as _coconut_imp_err:  #7 (line in Coconut source)
+        raise _coconut.ImportError(_coconut.str(_coconut_imp_err))  #7 (line in Coconut source)
+
+import prelude.base.num as _num  #9 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Internal import Dimensionless  #10 (line in Coconut source)
+from prelude.Numeric.Units.Dimensional.Internal import Quantity  #10 (line in Coconut source)
+
+if TYPE_CHECKING:  #12 (line in Coconut source)
+    _FloatQuantity = _coconut.TypeAliasType("_FloatQuantity", 'Quantity[T.Any, float]')  # type: _coconut.typing.TypeAlias  #12 (line in Coconut source)
+else:  #12 (line in Coconut source)
+    _FloatQuantity = _coconut_type_alias('_FloatQuantity', 'Quantity[T.Any, float]', _coconut.globals())  #12 (line in Coconut source)
+
+
+
+@_coconut_tco  #15 (line in Coconut source)
+def isNaN(x: _FloatQuantity) -> bool:  #15 (line in Coconut source)
+    """
+    isNaN :: RealFloat a => Quantity d a -> Bool
+    """  #18 (line in Coconut source)
+    return _coconut_tail_call_of(_num.isNaN)(x.value)  #19 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isNaN)  #15 (line in Coconut source)
+
+
+@_coconut_tco  #22 (line in Coconut source)
+def isInfinite(x: _FloatQuantity) -> bool:  #22 (line in Coconut source)
+    """
+    isInfinite :: RealFloat a => Quantity d a -> Bool
+    """  #25 (line in Coconut source)
+    return _coconut_tail_call_of(_num.isInfinite)(x.value)  #26 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isInfinite)  #22 (line in Coconut source)
+
+
+@_coconut_tco  #29 (line in Coconut source)
+def isFiniteNumber(x: _FloatQuantity) -> bool:  #29 (line in Coconut source)
+    """
+    isFiniteNumber :: RealFloat a => Quantity d a -> Bool
+    """  #32 (line in Coconut source)
+    return _coconut_tail_call_of(_math.isfinite)(x.value)  #33 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isFiniteNumber)  #29 (line in Coconut source)
+
+
+@_coconut_tco  #36 (line in Coconut source)
+def isDenormalized(x: _FloatQuantity) -> bool:  #36 (line in Coconut source)
+    """
+    isDenormalized :: RealFloat a => Quantity d a -> Bool
+    """  #39 (line in Coconut source)
+    return _coconut_tail_call_of(_num.isDenormalized)(x.value)  #40 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isDenormalized)  #36 (line in Coconut source)
+
+
+@_coconut_tco  #43 (line in Coconut source)
+def isNegativeZero(x: _FloatQuantity) -> bool:  #43 (line in Coconut source)
+    """
+    isNegativeZero :: RealFloat a => Quantity d a -> Bool
+    """  #46 (line in Coconut source)
+    return _coconut_tail_call_of(_num.isNegativeZero)(x.value)  #47 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(isNegativeZero)  #43 (line in Coconut source)
+
+
+_coconut_typevar_D_0 = _coconut.typing.TypeVar("_coconut_typevar_D_0", infer_variance=True)  #50 (line in Coconut source)
+
+@_coconut_tco  #50 (line in Coconut source)
+def scaleFloat(n: int, x: Quantity[_coconut_typevar_D_0, float]) -> Quantity[_coconut_typevar_D_0, float]:  #50 (line in Coconut source)
+    """
+    scaleFloat :: RealFloat a => Int -> Quantity d a -> Quantity d a
+    """  #53 (line in Coconut source)
+    return _coconut_tail_call_of(Quantity)(_num.scaleFloat(n, x.value), x.dim)  #54 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(scaleFloat)  #50 (line in Coconut source)
+
+
+_coconut_typevar_D_1 = _coconut.typing.TypeVar("_coconut_typevar_D_1", infer_variance=True)  #57 (line in Coconut source)
+
+@_coconut_tco  #57 (line in Coconut source)
+def copySign(x: Quantity[_coconut_typevar_D_1, float], sign: Quantity[_coconut_typevar_D_1, float]) -> Quantity[_coconut_typevar_D_1, float]:  #57 (line in Coconut source)
+    """
+    copySign :: IEEE a => Quantity d a -> Quantity d a -> Quantity d a
+    """  #60 (line in Coconut source)
+    return _coconut_tail_call_of(Quantity)(_math.copysign(x.value, sign.value), x.dim)  #61 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(copySign)  #57 (line in Coconut source)
+
+
+def identicalIEEE(x: _FloatQuantity, y: _FloatQuantity) -> bool:  #64 (line in Coconut source)
+    """
+    identicalIEEE :: IEEE a => Quantity d a -> Quantity d a -> Bool
+    -- also for NaN, but not for 0 and -0
+    """  #68 (line in Coconut source)
+    return x.dim == y.dim and repr(x.value) == repr(y.value)  #69 (line in Coconut source)
+
+
+# (these have any dimension)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(identicalIEEE)  #64 (line in Coconut source)
+
+
+infinity: _FloatQuantity = Quantity(_math.inf, None)  #73 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #73 (line in Coconut source)
+nan: _FloatQuantity = Quantity(_math.nan, None)  #74 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #74 (line in Coconut source)
+minNormal: _FloatQuantity = Quantity(2.0**-1022, None)  #75 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #75 (line in Coconut source)
+maxFinite: _FloatQuantity = Quantity((2 - 2.0**-52) * 2.0**1023, None)  #76 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #76 (line in Coconut source)
+epsilon: Dimensionless[float] = Quantity(2.0**-52)  #77 (line in Coconut source)
+_coconut_lazy_annotate_namespace(_coconut.globals(), _coconut.globals())  #77 (line in Coconut source)
+
+
+__all__ = [  #80 (line in Coconut source)
+    "isNaN",  #81 (line in Coconut source)
+    "isInfinite",  #82 (line in Coconut source)
+    "isFiniteNumber",  #83 (line in Coconut source)
+    "isDenormalized",  #84 (line in Coconut source)
+    "isNegativeZero",  #85 (line in Coconut source)
+    "scaleFloat",  #86 (line in Coconut source)
+    "copySign",  #87 (line in Coconut source)
+    "identicalIEEE",  #88 (line in Coconut source)
+    "infinity",  #89 (line in Coconut source)
+    "nan",  #90 (line in Coconut source)
+    "minNormal",  #91 (line in Coconut source)
+    "maxFinite",  #92 (line in Coconut source)
+    "epsilon"]  #93 (line in Coconut source)

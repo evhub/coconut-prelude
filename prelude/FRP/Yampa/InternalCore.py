@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x90f90659
+# __coconut_hash__ = 0x569825c
 
-# Compiled with Coconut version 3.4.0-post_dev35
+# Compiled with Coconut version 3.4.0-post_dev36
 # This file was compiled from ../../../prelude-source/FRP/Yampa/InternalCore.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,67 +19,71 @@ signal function (or a step) can be run again, or in several places at once.
 
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
-import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev35', '39', True)
-_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
-_coconut_pop_path = False
-_coconut_other_header = None
-if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
-    #  use the header that was already loaded for this package if there is one, since running it again would give
-    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
-    _coconut_other_header = _coconut_cached__coconut__
-    if _coconut_other_header is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
-    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
-    if _coconut_loaded_header is not None:
-        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
-    else:
-        _coconut_sys.modules.pop('__coconut__', None)
-        _coconut_sys.path.insert(0, _coconut_file_dir)
-        _coconut_pop_path = True
-        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-            import __coconut__ as _coconut__coconut__
-            _coconut__coconut__.__name__ = _coconut_full_module_name
-            for _coconut_v in vars(_coconut__coconut__).values():
-                if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                    try:
-                        _coconut_v.__module__ = _coconut_full_module_name
-                    except AttributeError:
-                        _coconut_v_type = type(_coconut_v)
-                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                            _coconut_v_type.__module__ = _coconut_full_module_name
-            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+TYPE_CHECKING = False
+if not TYPE_CHECKING:
+    import os as _coconut_os
+    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+    _coconut_pop_path = False
+    _coconut_other_header = None
+    if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+        # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+        #  use the header that was already loaded for this package if there is one, since running it again would give
+        #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+        _coconut_other_header = _coconut_cached__coconut__
+        if _coconut_other_header is not None:
+            _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+        if _coconut_loaded_header is not None:
+            _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+        else:
+            _coconut_sys.modules.pop('__coconut__', None)
+            _coconut_sys.path.insert(0, _coconut_file_dir)
+            _coconut_pop_path = True
+            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+                _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+                import __coconut__ as _coconut__coconut__
+                _coconut__coconut__.__name__ = _coconut_full_module_name
+                for _coconut_v in vars(_coconut__coconut__).values():
+                    if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                        try:
+                            _coconut_v.__module__ = _coconut_full_module_name
+                        except AttributeError:
+                            _coconut_v_type = type(_coconut_v)
+                            if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                                _coconut_v_type.__module__ = _coconut_full_module_name
+                _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
 from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
-if _coconut_pop_path:
-    _coconut_sys.path.pop(0)
-    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
-    if _coconut_loaded_header is not None:
-        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
-        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
-if _coconut_other_header is not None:
-    _coconut_sys.modules['__coconut__'] = _coconut_other_header
-try:
-    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
-except NameError:
-    pass
-else:
-    if __file__ and '__coconut_cache__' in __file__:
-        _coconut_file_comps = []
-        while __file__:
-            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
-            if not _coconut_file_comp:
-                _coconut_file_comps.append(__file__)
-                break
-            if _coconut_file_comp != '__coconut_cache__':
-                _coconut_file_comps.append(_coconut_file_comp)
-        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+if not TYPE_CHECKING:
+    if _coconut_pop_path:
+        _coconut_sys.path.pop(0)
+        _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+        if _coconut_loaded_header is not None:
+            _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+            _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+            _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_other_header
+if not TYPE_CHECKING:
+    try:
+        __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+    except NameError:
+        pass
+    else:
+        if __file__ and '__coconut_cache__' in __file__:
+            _coconut_file_comps = []
+            while __file__:
+                __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+                if not _coconut_file_comp:
+                    _coconut_file_comps.append(__file__)
+                    break
+                if _coconut_file_comp != '__coconut_cache__':
+                    _coconut_file_comps.append(_coconut_file_comp)
+            __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
 
 # Compiled Coconut: -----------------------------------------------------------
 
@@ -345,7 +349,15 @@ if TYPE_CHECKING:  #95 (line in Coconut source)
     -- a signal function, or a function as one
     """  #95 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #95 (line in Coconut source)
+        if _coconut.isinstance(sf, SF):  #101 (line in Coconut source)
+            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(SF[_coconut_typevar_A_1, _coconut_typevar_B_2], None)), SF) or _coconut.instance_fits(_coconut.exactly(_coconut.typing.cast(SF, None)), _coconut.typing.cast(SF[_coconut_typevar_A_1, _coconut_typevar_B_2], None)))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #101 (line in Coconut source)
+            _coconut_case_sf_0 = sf  #101 (line in Coconut source)
+            return _coconut_case_sf_0  #101 (line in Coconut source)
+        _coconut_case_func_0 = sf  #102 (line in Coconut source)
+        return SF.__arr__(_coconut_case_func_0)  #102 (line in Coconut source)
+
+
+# what the functions of signal functions take, since any function can be one
     @_coconut.typing.overload  #95 (line in Coconut source)
     @_coconut_tco  #95 (line in Coconut source)
     def asSF(func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_2]) -> SF[_coconut_typevar_A_1, _coconut_typevar_B_2]:  #95 (line in Coconut source)
@@ -353,7 +365,16 @@ if TYPE_CHECKING:  #95 (line in Coconut source)
     -- a signal function, or a function as one
     """  #95 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #95 (line in Coconut source)
+        if _coconut.isinstance(func, SF):  #101 (line in Coconut source)
+            _coconut.match_must_fit(_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(_coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_2], None)), SF) or _coconut.instance_fits(_coconut.exactly(_coconut.typing.cast(SF, None)), _coconut.typing.cast(_coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_2], None)))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #101 (line in Coconut source)
+            _coconut.match_must_be_first((_coconut.class_fits(_coconut.exactly(_coconut.typing.cast(SF[_coconut_typevar_A_1, _coconut_typevar_B_2], None)), SF) or _coconut.value_fits(_coconut.exactly(_coconut.typing.cast(SF[_coconut_typevar_A_1, _coconut_typevar_B_2], None)), _coconut.typing.cast(SF, None))))  # pyright: ignore[reportGeneralTypeIssues, reportInvalidTypeForm]  #101 (line in Coconut source)
+            _coconut_case_sf_0 = func  #101 (line in Coconut source)
+            return _coconut_case_sf_0  #101 (line in Coconut source)
+        _coconut_case_func_0 = func  #102 (line in Coconut source)
+        return SF.__arr__(_coconut_case_func_0)  #102 (line in Coconut source)
+
+
+
     @_coconut_tco  #95 (line in Coconut source)
     def asSF(*_coconut_args: _coconut.typing.Any, **_coconut_kwargs: _coconut.typing.Any):  #95 (line in Coconut source)
         """
@@ -372,15 +393,10 @@ else:  #95 (line in Coconut source)
         _coconut_match_check_1 = False  # type: _coconut.bool  #95 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #95 (line in Coconut source)
 
-        if TYPE_CHECKING:  #95 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #95 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #95 (line in Coconut source)
         _coconut_match_kwargs_store = _coconut_match_kwargs  #95 (line in Coconut source)
         if not _coconut_match_check_1:  #101 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store.copy() if _coconut_match_kwargs_store else _coconut_match_kwargs_store  #101 (line in Coconut source)
-            if TYPE_CHECKING:  #101 (line in Coconut source)
-                _coconut_match_set_name_sf = _coconut_sentinel  #101 (line in Coconut source)
-                sf = _coconut_sentinel  #101 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("sf" in _coconut_match_kwargs)):  #101 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("sf")  #101 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_1, SF):  #101 (line in Coconut source)
@@ -394,10 +410,6 @@ else:  #95 (line in Coconut source)
 
         if not _coconut_match_check_1:  #102 (line in Coconut source)
             _coconut_match_kwargs = _coconut_match_kwargs_store  #102 (line in Coconut source)
-            if TYPE_CHECKING:  #102 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #102 (line in Coconut source)
-                _coconut_match_set_name_func = _coconut_sentinel  #102 (line in Coconut source)
-                func = _coconut_sentinel  #102 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)):  #102 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #102 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_match_temp_2  #102 (line in Coconut source)
@@ -409,7 +421,7 @@ else:  #95 (line in Coconut source)
                 return _coconut_tail_call_of(SF.__arr__)(func)  #102 (line in Coconut source)
 
 
-# what the functions of signal functions take, since any function can be one
+
 
         if _coconut_match_check_1 is False:  #95 (line in Coconut source)
             raise _coconut_FunctionMatchError('case def asSF[A, B]:', _coconut_match_args, _coconut_match_kwargs)  #95 (line in Coconut source)
@@ -445,7 +457,26 @@ if TYPE_CHECKING:  #121 (line in Coconut source)
     @_coconut_tco  #121 (line in Coconut source)
     def _composed(before: SF[T.Any, T.Any], after: SF[T.Any, T.Any]) -> SF[T.Any, T.Any]:  #121 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #121 (line in Coconut source)
+        _coconut_case_item_0 = before  #123 (line in Coconut source)
+        _coconut_case_item_1 = after  #123 (line in Coconut source)
+        if _coconut.bool():  #123 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_0, SF)  #123 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_1, SF)  #123 (line in Coconut source)
+            f = _coconut_case_item_0.sfFun  #123 (line in Coconut source)
+            g = _coconut_case_item_1.sfFun  #123 (line in Coconut source)
+            if f is not None and g is not None:  #123 (line in Coconut source)
+                return SF.__arr__(lambda x: g(f(x)))  #123 (line in Coconut source)
+        _coconut_case_item_2 = before  #124 (line in Coconut source)
+        _coconut_case_item_3 = after  #124 (line in Coconut source)
+        if _coconut.bool():  #124 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_2, SF)  #124 (line in Coconut source)
+            assert _coconut.isinstance(_coconut_case_item_3, SF)  #124 (line in Coconut source)
+            _coconut_case_before_0 = _coconut_case_item_2.sfTF  #124 (line in Coconut source)
+            _coconut_case_after_0 = _coconut_case_item_3.sfTF  #124 (line in Coconut source)
+            return SF(_coconut_lambda_partial(_in_turn, lambda _, x: _coconut_case_before_0(x), lambda _, y: _coconut_case_after_0(y), 0))  #124 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #121 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(before: SF[T.Any, T.Any], after: SF[T.Any, T.Any]) -> None:  #121 (line in Coconut source)
         if _coconut.isinstance(before, SF):  #121 (line in Coconut source)
             if _coconut.isinstance(after, SF):  #121 (line in Coconut source)
@@ -463,15 +494,8 @@ else:  #121 (line in Coconut source)
         _coconut_match_check_2 = False  # type: _coconut.bool  #121 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #121 (line in Coconut source)
 
-        if TYPE_CHECKING:  #121 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #121 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #121 (line in Coconut source)
         if not _coconut_match_check_2:  #123 (line in Coconut source)
-            if TYPE_CHECKING:  #123 (line in Coconut source)
-                _coconut_match_set_name_f = _coconut_sentinel  #123 (line in Coconut source)
-                _coconut_match_set_name_g = _coconut_sentinel  #123 (line in Coconut source)
-                f = _coconut_sentinel  #123 (line in Coconut source)
-                g = _coconut_sentinel  #123 (line in Coconut source)
             if _coconut_match_args_len == 2:  #123 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[0]  #123 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_args[1]  #123 (line in Coconut source)
@@ -493,12 +517,6 @@ else:  #121 (line in Coconut source)
                     _coconut_match_check_2 = False  #123 (line in Coconut source)
 
         if not _coconut_match_check_2:  #124 (line in Coconut source)
-            if TYPE_CHECKING:  #124 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #124 (line in Coconut source)
-                _coconut_match_set_name_before = _coconut_sentinel  #124 (line in Coconut source)
-                _coconut_match_set_name_after = _coconut_sentinel  #124 (line in Coconut source)
-                before = _coconut_sentinel  #124 (line in Coconut source)
-                after = _coconut_sentinel  #124 (line in Coconut source)
             if _coconut_match_args_len == 2:  #124 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_args[0]  #124 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[1]  #124 (line in Coconut source)
@@ -608,7 +626,15 @@ if TYPE_CHECKING:  #134 (line in Coconut source)
 if TYPE_CHECKING:  #137 (line in Coconut source)
     def _chosen(step: Step, dt: float, e: Either[T.Any, T.Any]) -> T.Any:  #137 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #137 (line in Coconut source)
+        _coconut_case_fields_0 = _coconut_match_fields(None, Left, 'Left', 1)  # type: _coconut_matched_fields  #139 (line in Coconut source)
+        if _coconut.isinstance(e, Left):  #139 (line in Coconut source)
+            x = _coconut.fields_of(Left)(e)[0]  #139 (line in Coconut source)
+            _coconut_where_y_0, _coconut_where_after_0 = step(dt, x)  #141 (line in Coconut source)
+            return (Left(_coconut_where_y_0), _coconut_partial(_chosen, _coconut_where_after_0))  #140 (line in Coconut source)
+
+        return (e, _coconut_partial(_chosen, step))  #142 (line in Coconut source)
+
+
 else:  #137 (line in Coconut source)
     @_coconut_match_params('0 step, dt, e', {"step": 'Step', "dt": 'float', "e": 'Either[T.Any, T.Any]', "return": 'T.Any'})  #137 (line in Coconut source)
     def _chosen(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #137 (line in Coconut source)
@@ -616,17 +642,8 @@ else:  #137 (line in Coconut source)
         _coconut_match_check_5 = False  # type: _coconut.bool  #137 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #137 (line in Coconut source)
 
-        if TYPE_CHECKING:  #137 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #137 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #137 (line in Coconut source)
         if not _coconut_match_check_5:  #139 (line in Coconut source)
-            if TYPE_CHECKING:  #139 (line in Coconut source)
-                _coconut_match_set_name_step = _coconut_sentinel  #139 (line in Coconut source)
-                _coconut_match_set_name_dt = _coconut_sentinel  #139 (line in Coconut source)
-                _coconut_match_set_name_x = _coconut_sentinel  #139 (line in Coconut source)
-                step = _coconut_sentinel  #139 (line in Coconut source)
-                dt = _coconut_sentinel  #139 (line in Coconut source)
-                x = _coconut_sentinel  #139 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (_coconut_match_args_len == 3) and ("step" not in _coconut_match_kwargs) and ("dt" not in _coconut_match_kwargs):  #139 (line in Coconut source)
                 _coconut_match_set_name_step = _coconut_match_args[0]  #139 (line in Coconut source)
                 _coconut_match_set_name_dt = _coconut_match_args[1]  #139 (line in Coconut source)
@@ -647,12 +664,6 @@ else:  #137 (line in Coconut source)
 
 
         if not _coconut_match_check_5:  #142 (line in Coconut source)
-            if TYPE_CHECKING:  #142 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #142 (line in Coconut source)
-                _coconut_match_set_name_step = _coconut_sentinel  #142 (line in Coconut source)
-                _coconut_match_set_name_e = _coconut_sentinel  #142 (line in Coconut source)
-                step = _coconut_sentinel  #142 (line in Coconut source)
-                e = _coconut_sentinel  #142 (line in Coconut source)
             if _coconut_match_args_len == 3 and not _coconut_match_kwargs or (2 <= _coconut_match_args_len <= 3) and ("step" not in _coconut_match_kwargs) and ((_coconut_match_args_len > 2) != ("e" in _coconut_match_kwargs)):  #142 (line in Coconut source)
                 _coconut_match_set_name_step = _coconut_match_args[0]  #142 (line in Coconut source)
                 _coconut_match_temp_16 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("e")  #142 (line in Coconut source)

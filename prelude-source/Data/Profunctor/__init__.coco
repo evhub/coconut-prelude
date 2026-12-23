@@ -224,7 +224,7 @@ case def unleft:
     type(p: T.Any) -> T.Any
     case(p if p `defines` "__unleft__") = method(p, "__unleft__")()
     case(p if p `defines` "__unright__") = method(dimap(_mirror, _mirror, p), "__unright__")()
-    case(p if not p `defines` "__dimap__" and callable(p)) = Left ..> _until_left$(p)
+    case(p if not p `defines` "__dimap__" and callable(p)) = Left ..> _until_left$(p)  # type: ignore
     case(p):
         raise TypeError(f"unleft: {type(p).__name__} is not a Cochoice")
 

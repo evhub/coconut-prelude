@@ -1,0 +1,719 @@
+"""
+Numeric.Units.Dimensional.Quantities (the dimensional package): the names of
+quantities and of their dimensions.
+
+    def weight(m: Mass[float]) -> Force[float] = m * gee
+
+A Force[A] is a Quantity[DForce, A]. Haskell's type checker works out that
+DForce is DMass * DAcceleration; here, a product has any dimension as far as
+pyright knows, and it's checked when it's added to something, compared, or
+promoted (promoteQuantity) at runtime.
+"""
+
+import typing as T
+
+from prelude.Numeric.Units.Dimensional.Dimensions import (
+    DAmountOfSubstance,
+    DElectricCurrent,
+    Dim,
+    Dimension,
+    DLength,
+    DLuminousIntensity,
+    DMass,
+    DOne,
+    DThermodynamicTemperature,
+    DTime,
+)
+from prelude.Numeric.Units.Dimensional.Internal import Dimensionless, Quantity, Unit
+
+type Length[A] = Quantity[DLength, A]
+type Mass[A] = Quantity[DMass, A]
+type Time[A] = Quantity[DTime, A]
+type ElectricCurrent[A] = Quantity[DElectricCurrent, A]
+type ThermodynamicTemperature[A] = Quantity[DThermodynamicTemperature, A]
+type AmountOfSubstance[A] = Quantity[DAmountOfSubstance, A]
+type LuminousIntensity[A] = Quantity[DLuminousIntensity, A]
+
+
+class DArea(Dimension):
+    dim = Dim(length=2)
+
+
+type Area[A] = Quantity[DArea, A]
+
+
+class DVolume(Dimension):
+    dim = Dim(length=3)
+
+
+type Volume[A] = Quantity[DVolume, A]
+
+
+class DVelocity(Dimension):
+    dim = Dim(length=1, time=-1)
+
+
+type Velocity[A] = Quantity[DVelocity, A]
+
+
+class DAcceleration(Dimension):
+    dim = Dim(length=1, time=-2)
+
+
+type Acceleration[A] = Quantity[DAcceleration, A]
+
+
+class DWaveNumber(Dimension):
+    dim = Dim(length=-1)
+
+
+type WaveNumber[A] = Quantity[DWaveNumber, A]
+
+
+class DMassDensity(Dimension):
+    dim = Dim(length=-3, mass=1)
+
+
+DDensity = DMassDensity
+type MassDensity[A] = Quantity[DMassDensity, A]
+type Density[A] = MassDensity[A]
+
+
+class DSpecificVolume(Dimension):
+    dim = Dim(length=3, mass=-1)
+
+
+type SpecificVolume[A] = Quantity[DSpecificVolume, A]
+
+
+class DCurrentDensity(Dimension):
+    dim = Dim(length=-2, electricCurrent=1)
+
+
+type CurrentDensity[A] = Quantity[DCurrentDensity, A]
+
+
+class DMagneticFieldStrength(Dimension):
+    dim = Dim(length=-1, electricCurrent=1)
+
+
+type MagneticFieldStrength[A] = Quantity[DMagneticFieldStrength, A]
+
+
+class DAmountOfSubstanceConcentration(Dimension):
+    dim = Dim(length=-3, amountOfSubstance=1)
+
+
+DConcentration = DAmountOfSubstanceConcentration
+type AmountOfSubstanceConcentration[A] = Quantity[DAmountOfSubstanceConcentration, A]
+type Concentration[A] = AmountOfSubstanceConcentration[A]
+
+
+class DLuminance(Dimension):
+    dim = Dim(length=-2, luminousIntensity=1)
+
+
+type Luminance[A] = Quantity[DLuminance, A]
+DPlaneAngle = DOne
+type PlaneAngle[A] = Dimensionless[A]
+DSolidAngle = DOne
+type SolidAngle[A] = Dimensionless[A]
+
+
+class DFrequency(Dimension):
+    dim = Dim(time=-1)
+
+
+type Frequency[A] = Quantity[DFrequency, A]
+
+
+class DForce(Dimension):
+    dim = Dim(length=1, mass=1, time=-2)
+
+
+type Force[A] = Quantity[DForce, A]
+
+
+class DPressure(Dimension):
+    dim = Dim(length=-1, mass=1, time=-2)
+
+
+DStress = DPressure
+type Pressure[A] = Quantity[DPressure, A]
+type Stress[A] = Quantity[DStress, A]
+
+
+class DEnergy(Dimension):
+    dim = Dim(length=2, mass=1, time=-2)
+
+
+DWork = DEnergy
+DQuantityOfHeat = DEnergy
+type Energy[A] = Quantity[DEnergy, A]
+type Work[A] = Quantity[DWork, A]
+type QuantityOfHeat[A] = Quantity[DQuantityOfHeat, A]
+
+
+class DPower(Dimension):
+    dim = Dim(length=2, mass=1, time=-3)
+
+
+DRadiantFlux = DPower
+type Power[A] = Quantity[DPower, A]
+type RadiantFlux[A] = Quantity[DRadiantFlux, A]
+
+
+class DElectricCharge(Dimension):
+    dim = Dim(time=1, electricCurrent=1)
+
+
+DQuantityOfElectricity = DElectricCharge
+type ElectricCharge[A] = Quantity[DElectricCharge, A]
+type QuantityOfElectricity[A] = Quantity[DQuantityOfElectricity, A]
+
+
+class DElectricPotential(Dimension):
+    dim = Dim(length=2, mass=1, time=-3, electricCurrent=-1)
+
+
+DPotentialDifference = DElectricPotential
+DElectromotiveForce = DElectricPotential
+type ElectricPotential[A] = Quantity[DElectricPotential, A]
+type PotentialDifference[A] = Quantity[DPotentialDifference, A]
+type ElectromotiveForce[A] = Quantity[DElectromotiveForce, A]
+
+
+class DCapacitance(Dimension):
+    dim = Dim(length=-2, mass=-1, time=4, electricCurrent=2)
+
+
+type Capacitance[A] = Quantity[DCapacitance, A]
+
+
+class DElectricResistance(Dimension):
+    dim = Dim(length=2, mass=1, time=-3, electricCurrent=-2)
+
+
+type ElectricResistance[A] = Quantity[DElectricResistance, A]
+
+
+class DElectricConductance(Dimension):
+    dim = Dim(length=-2, mass=-1, time=3, electricCurrent=2)
+
+
+type ElectricConductance[A] = Quantity[DElectricConductance, A]
+
+
+class DMagneticFlux(Dimension):
+    dim = Dim(length=2, mass=1, time=-2, electricCurrent=-1)
+
+
+type MagneticFlux[A] = Quantity[DMagneticFlux, A]
+
+
+class DMagneticFluxDensity(Dimension):
+    dim = Dim(mass=1, time=-2, electricCurrent=-1)
+
+
+type MagneticFluxDensity[A] = Quantity[DMagneticFluxDensity, A]
+
+
+class DInductance(Dimension):
+    dim = Dim(length=2, mass=1, time=-2, electricCurrent=-2)
+
+
+type Inductance[A] = Quantity[DInductance, A]
+DLuminousFlux = DLuminousIntensity
+type LuminousFlux[A] = Quantity[DLuminousFlux, A]
+
+
+class DIlluminance(Dimension):
+    dim = Dim(length=-2, luminousIntensity=1)
+
+
+type Illuminance[A] = Quantity[DIlluminance, A]
+DCelsiusTemperature = DThermodynamicTemperature
+type CelsiusTemperature[A] = Quantity[DCelsiusTemperature, A]
+DActivity = DFrequency
+type Activity[A] = Quantity[DActivity, A]
+
+
+class DAbsorbedDose(Dimension):
+    dim = Dim(length=2, time=-2)
+
+
+DSpecificEnergy = DAbsorbedDose
+DKerma = DAbsorbedDose
+type AbsorbedDose[A] = Quantity[DAbsorbedDose, A]
+type SpecificEnergy[A] = Quantity[DSpecificEnergy, A]
+type Kerma[A] = Quantity[DKerma, A]
+DDoseEquivalent = DAbsorbedDose
+DAmbientDoseEquivalent = DDoseEquivalent
+DDirectionalDoseEquivalent = DDoseEquivalent
+DPersonalDoseEquivalent = DDoseEquivalent
+DEquivalentDose = DDoseEquivalent
+type DoseEquivalent[A] = Quantity[DDoseEquivalent, A]
+type AmbientDoseEquivalent[A] = DoseEquivalent[A]
+type DirectionalDoseEquivalent[A] = DoseEquivalent[A]
+type PersonalDoseEquivalent[A] = DoseEquivalent[A]
+type EquivalentDose[A] = DoseEquivalent[A]
+
+
+class DCatalyticActivity(Dimension):
+    dim = Dim(time=-1, amountOfSubstance=1)
+
+
+type CatalyticActivity[A] = Quantity[DCatalyticActivity, A]
+DAngularVelocity = DFrequency
+type AngularVelocity[A] = Quantity[DAngularVelocity, A]
+
+
+class DAngularAcceleration(Dimension):
+    dim = Dim(time=-2)
+
+
+type AngularAcceleration[A] = Quantity[DAngularAcceleration, A]
+
+
+class DDynamicViscosity(Dimension):
+    dim = Dim(length=-1, mass=1, time=-1)
+
+
+type DynamicViscosity[A] = Quantity[DDynamicViscosity, A]
+DMomentOfForce = DEnergy
+type MomentOfForce[A] = Quantity[DMomentOfForce, A]
+
+
+class DSurfaceTension(Dimension):
+    dim = Dim(mass=1, time=-2)
+
+
+type SurfaceTension[A] = Quantity[DSurfaceTension, A]
+
+
+class DHeatFluxDensity(Dimension):
+    dim = Dim(mass=1, time=-3)
+
+
+DIrradiance = DHeatFluxDensity
+type HeatFluxDensity[A] = Quantity[DHeatFluxDensity, A]
+type Irradiance[A] = Quantity[DIrradiance, A]
+DRadiantIntensity = DPower
+type RadiantIntensity[A] = Quantity[DRadiantIntensity, A]
+DRadiance = DIrradiance
+type Radiance[A] = Quantity[DRadiance, A]
+
+
+class DHeatCapacity(Dimension):
+    dim = Dim(length=2, mass=1, time=-2, thermodynamicTemperature=-1)
+
+
+DEntropy = DHeatCapacity
+type HeatCapacity[A] = Quantity[DHeatCapacity, A]
+type Entropy[A] = Quantity[DEntropy, A]
+
+
+class DSpecificHeatCapacity(Dimension):
+    dim = Dim(length=2, time=-2, thermodynamicTemperature=-1)
+
+
+DSpecificEntropy = DSpecificHeatCapacity
+type SpecificHeatCapacity[A] = Quantity[DSpecificHeatCapacity, A]
+type SpecificEntropy[A] = Quantity[DSpecificEntropy, A]
+
+
+class DThermalConductivity(Dimension):
+    dim = Dim(length=1, mass=1, time=-3, thermodynamicTemperature=-1)
+
+
+type ThermalConductivity[A] = Quantity[DThermalConductivity, A]
+DEnergyDensity = DPressure
+type EnergyDensity[A] = Quantity[DEnergyDensity, A]
+
+
+class DElectricFieldStrength(Dimension):
+    dim = Dim(length=1, mass=1, time=-3, electricCurrent=-1)
+
+
+type ElectricFieldStrength[A] = Quantity[DElectricFieldStrength, A]
+
+
+class DElectricChargeDensity(Dimension):
+    dim = Dim(length=-3, time=1, electricCurrent=1)
+
+
+type ElectricChargeDensity[A] = Quantity[DElectricChargeDensity, A]
+
+
+class DElectricFluxDensity(Dimension):
+    dim = Dim(length=-2, time=1, electricCurrent=1)
+
+
+type ElectricFluxDensity[A] = Quantity[DElectricFluxDensity, A]
+
+
+class DPermittivity(Dimension):
+    dim = Dim(length=-3, mass=-1, time=4, electricCurrent=2)
+
+
+type Permittivity[A] = Quantity[DPermittivity, A]
+
+
+class DPermeability(Dimension):
+    dim = Dim(length=1, mass=1, time=-2, electricCurrent=-2)
+
+
+type Permeability[A] = Quantity[DPermeability, A]
+
+
+class DMolarEnergy(Dimension):
+    dim = Dim(length=2, mass=1, time=-2, amountOfSubstance=-1)
+
+
+type MolarEnergy[A] = Quantity[DMolarEnergy, A]
+
+
+class DMolarEntropy(Dimension):
+    dim = Dim(length=2, mass=1, time=-2, thermodynamicTemperature=-1, amountOfSubstance=-1)
+
+
+DMolarHeatCapacity = DMolarEntropy
+type MolarEntropy[A] = Quantity[DMolarEntropy, A]
+type MolarHeatCapacity[A] = Quantity[DMolarHeatCapacity, A]
+
+
+class DExposure(Dimension):
+    dim = Dim(mass=-1, time=1, electricCurrent=1)
+
+
+type Exposure[A] = Quantity[DExposure, A]
+
+
+class DAbsorbedDoseRate(Dimension):
+    dim = Dim(length=2, time=-3)
+
+
+type AbsorbedDoseRate[A] = Quantity[DAbsorbedDoseRate, A]
+
+
+class DImpulse(Dimension):
+    dim = Dim(length=1, mass=1, time=-1)
+
+
+type Impulse[A] = Quantity[DImpulse, A]
+DMomentum = DImpulse
+type Momentum[A] = Quantity[DMomentum, A]
+
+
+class DMassFlow(Dimension):
+    dim = Dim(mass=1, time=-1)
+
+
+type MassFlow[A] = Quantity[DMassFlow, A]
+
+
+class DVolumeFlow(Dimension):
+    dim = Dim(length=3, time=-1)
+
+
+type VolumeFlow[A] = Quantity[DVolumeFlow, A]
+
+
+class DGravitationalParameter(Dimension):
+    dim = Dim(length=3, time=-2)
+
+
+type GravitationalParameter[A] = Quantity[DGravitationalParameter, A]
+
+
+class DKinematicViscosity(Dimension):
+    dim = Dim(length=2, time=-1)
+
+
+type KinematicViscosity[A] = Quantity[DKinematicViscosity, A]
+
+
+class DFirstMassMoment(Dimension):
+    dim = Dim(length=1, mass=1)
+
+
+type FirstMassMoment[A] = Quantity[DFirstMassMoment, A]
+
+
+class DMomentOfInertia(Dimension):
+    dim = Dim(length=2, mass=1)
+
+
+type MomentOfInertia[A] = Quantity[DMomentOfInertia, A]
+
+
+class DAngularMomentum(Dimension):
+    dim = Dim(length=2, mass=1, time=-1)
+
+
+type AngularMomentum[A] = Quantity[DAngularMomentum, A]
+
+
+class DThermalResistivity(Dimension):
+    dim = Dim(length=-1, mass=-1, time=3, thermodynamicTemperature=1)
+
+
+type ThermalResistivity[A] = Quantity[DThermalResistivity, A]
+
+
+class DThermalConductance(Dimension):
+    dim = Dim(length=2, mass=1, time=-3, thermodynamicTemperature=-1)
+
+
+type ThermalConductance[A] = Quantity[DThermalConductance, A]
+
+
+class DThermalResistance(Dimension):
+    dim = Dim(length=-2, mass=-1, time=3, thermodynamicTemperature=1)
+
+
+type ThermalResistance[A] = Quantity[DThermalResistance, A]
+
+
+class DHeatTransferCoefficient(Dimension):
+    dim = Dim(mass=1, time=-3, thermodynamicTemperature=-1)
+
+
+type HeatTransferCoefficient[A] = Quantity[DHeatTransferCoefficient, A]
+DThermalAdmittance = DHeatTransferCoefficient
+type ThermalAdmittance[A] = HeatTransferCoefficient[A]
+
+
+class DThermalInsulance(Dimension):
+    dim = Dim(mass=-1, time=3, thermodynamicTemperature=1)
+
+
+type ThermalInsulance[A] = Quantity[DThermalInsulance, A]
+
+
+class DJerk(Dimension):
+    dim = Dim(length=1, time=-3)
+
+
+type Jerk[A] = Quantity[DJerk, A]
+type Angle[A] = PlaneAngle[A]
+DAngle = DPlaneAngle
+type Thrust[A] = Force[A]
+DThrust = DForce
+type Torque[A] = MomentOfForce[A]
+DTorque = DMomentOfForce
+type EnergyPerUnitMass[A] = SpecificEnergy[A]
+DEnergyPerUnitMass = DSpecificEnergy
+
+
+def square(x: Unit[T.Any]) -> Unit[DArea] =
+    """
+    square :: Unit m DLength a -> Unit NonMetric DArea a
+    """
+    x**2
+
+
+def cubic(x: Unit[T.Any]) -> Unit[DVolume] =
+    """
+    cubic :: Unit m DLength a -> Unit NonMetric DVolume a
+    """
+    x**3
+
+
+__all__ = [
+    "Length",
+    "Mass",
+    "Time",
+    "ElectricCurrent",
+    "ThermodynamicTemperature",
+    "AmountOfSubstance",
+    "LuminousIntensity",
+    "DArea",
+    "Area",
+    "DVolume",
+    "Volume",
+    "DVelocity",
+    "Velocity",
+    "DAcceleration",
+    "Acceleration",
+    "DWaveNumber",
+    "WaveNumber",
+    "DMassDensity",
+    "DDensity",
+    "MassDensity",
+    "Density",
+    "DSpecificVolume",
+    "SpecificVolume",
+    "DCurrentDensity",
+    "CurrentDensity",
+    "DMagneticFieldStrength",
+    "MagneticFieldStrength",
+    "DAmountOfSubstanceConcentration",
+    "DConcentration",
+    "AmountOfSubstanceConcentration",
+    "Concentration",
+    "DLuminance",
+    "Luminance",
+    "DPlaneAngle",
+    "PlaneAngle",
+    "DSolidAngle",
+    "SolidAngle",
+    "DFrequency",
+    "Frequency",
+    "DForce",
+    "Force",
+    "DPressure",
+    "DStress",
+    "Pressure",
+    "Stress",
+    "DEnergy",
+    "DWork",
+    "DQuantityOfHeat",
+    "Energy",
+    "Work",
+    "QuantityOfHeat",
+    "DPower",
+    "DRadiantFlux",
+    "Power",
+    "RadiantFlux",
+    "DElectricCharge",
+    "DQuantityOfElectricity",
+    "ElectricCharge",
+    "QuantityOfElectricity",
+    "DElectricPotential",
+    "DPotentialDifference",
+    "DElectromotiveForce",
+    "ElectricPotential",
+    "PotentialDifference",
+    "ElectromotiveForce",
+    "DCapacitance",
+    "Capacitance",
+    "DElectricResistance",
+    "ElectricResistance",
+    "DElectricConductance",
+    "ElectricConductance",
+    "DMagneticFlux",
+    "MagneticFlux",
+    "DMagneticFluxDensity",
+    "MagneticFluxDensity",
+    "DInductance",
+    "Inductance",
+    "DLuminousFlux",
+    "LuminousFlux",
+    "DIlluminance",
+    "Illuminance",
+    "DCelsiusTemperature",
+    "CelsiusTemperature",
+    "DActivity",
+    "Activity",
+    "DAbsorbedDose",
+    "DSpecificEnergy",
+    "DKerma",
+    "AbsorbedDose",
+    "SpecificEnergy",
+    "Kerma",
+    "DDoseEquivalent",
+    "DAmbientDoseEquivalent",
+    "DDirectionalDoseEquivalent",
+    "DPersonalDoseEquivalent",
+    "DEquivalentDose",
+    "DoseEquivalent",
+    "AmbientDoseEquivalent",
+    "DirectionalDoseEquivalent",
+    "PersonalDoseEquivalent",
+    "EquivalentDose",
+    "DCatalyticActivity",
+    "CatalyticActivity",
+    "DAngularVelocity",
+    "AngularVelocity",
+    "DAngularAcceleration",
+    "AngularAcceleration",
+    "DDynamicViscosity",
+    "DynamicViscosity",
+    "DMomentOfForce",
+    "MomentOfForce",
+    "DSurfaceTension",
+    "SurfaceTension",
+    "DHeatFluxDensity",
+    "DIrradiance",
+    "HeatFluxDensity",
+    "Irradiance",
+    "DRadiantIntensity",
+    "RadiantIntensity",
+    "DRadiance",
+    "Radiance",
+    "DHeatCapacity",
+    "DEntropy",
+    "HeatCapacity",
+    "Entropy",
+    "DSpecificHeatCapacity",
+    "DSpecificEntropy",
+    "SpecificHeatCapacity",
+    "SpecificEntropy",
+    "DThermalConductivity",
+    "ThermalConductivity",
+    "DEnergyDensity",
+    "EnergyDensity",
+    "DElectricFieldStrength",
+    "ElectricFieldStrength",
+    "DElectricChargeDensity",
+    "ElectricChargeDensity",
+    "DElectricFluxDensity",
+    "ElectricFluxDensity",
+    "DPermittivity",
+    "Permittivity",
+    "DPermeability",
+    "Permeability",
+    "DMolarEnergy",
+    "MolarEnergy",
+    "DMolarEntropy",
+    "DMolarHeatCapacity",
+    "MolarEntropy",
+    "MolarHeatCapacity",
+    "DExposure",
+    "Exposure",
+    "DAbsorbedDoseRate",
+    "AbsorbedDoseRate",
+    "DImpulse",
+    "Impulse",
+    "DMomentum",
+    "Momentum",
+    "DMassFlow",
+    "MassFlow",
+    "DVolumeFlow",
+    "VolumeFlow",
+    "DGravitationalParameter",
+    "GravitationalParameter",
+    "DKinematicViscosity",
+    "KinematicViscosity",
+    "DFirstMassMoment",
+    "FirstMassMoment",
+    "DMomentOfInertia",
+    "MomentOfInertia",
+    "DAngularMomentum",
+    "AngularMomentum",
+    "DThermalResistivity",
+    "ThermalResistivity",
+    "DThermalConductance",
+    "ThermalConductance",
+    "DThermalResistance",
+    "ThermalResistance",
+    "DHeatTransferCoefficient",
+    "HeatTransferCoefficient",
+    "DThermalAdmittance",
+    "ThermalAdmittance",
+    "DThermalInsulance",
+    "ThermalInsulance",
+    "DJerk",
+    "Jerk",
+    "Angle",
+    "DAngle",
+    "Thrust",
+    "DThrust",
+    "Torque",
+    "DTorque",
+    "EnergyPerUnitMass",
+    "DEnergyPerUnitMass",
+    "square",
+    "cubic",
+]

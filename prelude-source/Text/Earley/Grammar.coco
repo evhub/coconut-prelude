@@ -47,7 +47,7 @@ union Prod[A]:
         case def __fmap__[B]:
             type(self, func: A -> B) -> Prod[B]
             case(Named(p, name), func) = Named(p.__fmap__(func), name)
-            case(Alts(()) as p, _) = p
+            case(Alts(()) as p, _) = p  # type: ignore
             case(p, func) = _Map(func, p)
 
         case def __ap__:

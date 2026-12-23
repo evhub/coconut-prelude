@@ -203,7 +203,7 @@ case def random[A]:
     type(tp: TypeForm[A], g: T.Any) -> (A; T.Any)
     case(tp, g if unalias(tp) is not tp) = random(unalias(tp), g)
     case(tp, g if _origin(tp) `defines` "__random__") = method(_origin(tp), "__random__")(g)
-    case(tp, g if _origin(tp) is tuple) = _random_each(random, T.get_args(tp), g)
+    case(tp, g if _origin(tp) is tuple) = _random_each(random, T.get_args(tp), g)  # type: ignore
     case(tp, g if _origin(tp) is bool) = randomR((False, True), g)
     case(tp, g if _origin(tp) is int) = genWord64(g) |> def ((w, g2)) => (w - 2**64 if w >= 2**63 else w, g2)
     case(tp, g if _origin(tp) is float) = randomR((0.0, 1.0), g)

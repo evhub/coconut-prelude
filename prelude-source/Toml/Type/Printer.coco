@@ -132,7 +132,7 @@ def _indented(options: PrintOptions, depth: int, line: str) -> str = " " * (dept
 case def _ordered[A]:
     type(options: PrintOptions, items: T.Mapping[Key, A]) -> T.List[(Key; A)]
     case(PrintOptions(Nothing(), _, _), items) = list(items.items())
-    case(PrintOptions(Just(sorter), _, _), items) = sortBy((x, y) => sorter(x[0], y[0]), items.items())
+    case(PrintOptions(Just(sorter), _, _), items) = list(sortBy((x, y) => sorter(x[0], y[0]), items.items()))
 
 
 case def _value:

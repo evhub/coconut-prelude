@@ -55,7 +55,7 @@ def _has_operator(x: T.Any, name: str) -> bool =
     x `defines` name and not x `isinstance` type and (x `isinstance` bool or not x `isinstance` _Number)
 
 
-def _is_kind(example: T.Any, kind: type) -> bool =
+def _is_kind(example: T.Any, kind: T.Any) -> bool =
     """Whether example is a value of a type, or the type itself."""
     issubclass(example, kind) if example `isinstance` type else example `isinstance` kind
 

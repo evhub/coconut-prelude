@@ -1,0 +1,29 @@
+"""
+Bound.Class (the bound package): substituting inside of something that holds
+terms, such as a Scope.
+
+    boundBind(scope, f)     # Haskell's scope >>>= f
+
+(In this prelude, `>>>=` is bind.) Each monad transformer is a Bound, and a type
+of your own is one if it has __boundBind__(self, func).
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.instances import defines, method
+from prelude.Control.Monad.Trans.Class import \lift
+
+
+case def boundBind:
+    """
+    (>>>=) :: (Bound t, Monad f) => t f a -> (a -> f c) -> t f c
+    """
+    type(m: T.Any, func: T.Any -> T.Any) -> T.Any
+    case(m, func if m `defines` "__boundBind__") = method(m, "__boundBind__")(func)
+    case(m, func) = m `bind` (func ..> lift)
+
+
+__all__ = [
+    "boundBind",
+]

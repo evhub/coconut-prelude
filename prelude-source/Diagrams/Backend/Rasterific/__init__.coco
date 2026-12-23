@@ -268,7 +268,7 @@ case def _drawn_prim:
         return drawn if opacity == 1 else withGroupOpacity(round(255 * opacity), drawn)
     case(_, drawing `isinstance` Drawing) = drawing
     case(style, x if x `defines` "__render__") = _drawn_prim(style, method(x, "__render__")(Rasterific()))
-    case(_, x) = noInstance("Renderable", x, "__render__")
+    case(_, x) = noInstance("Renderable", x)
 
 
 case def _start:

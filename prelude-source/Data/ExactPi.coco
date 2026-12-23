@@ -1,0 +1,335 @@
+"""
+Data.ExactPi (the exact-pi package): numbers that are kept exactly, as a
+Rational times a power of pi, for as long as they can be.
+
+    half_turn = 180 * Exact(1, over(1, 180))    # Exactly pi * 1
+    approximateValue(half_turn)                 # 3.141592653589793
+
+An ExactPi works with +, *, /, and **, whose results are exact if there's one,
+and with exp, sin, and the rest of Floating's functions, whose results are
+Approximate.
+"""
+
+import math as _math
+import typing as T
+from decimal import Decimal as _Decimal
+from fractions import Fraction as _Fraction
+
+import prelude.base.num as _num
+from prelude.base.num import FloatingNumber, Rational, over
+from prelude.base.types import Just, Maybe, nothing
+
+
+union ExactPi from FloatingNumber:
+    """
+    data ExactPi = Exact Integer Rational | Approximate (forall a. Floating a => a)
+    -- Exact(z, q) is q * pi^z
+    """
+    data Exact(power: int, coefficient: Rational)
+    data Approximate(value: float)
+
+    with:
+        def __repr__(self) -> str = "Exactly " + _shown(self) if isExact(self) else f"Approximately {float(self)}"
+
+        def __float__(self) -> float = approximateValue(self)
+
+        def __eq__(self, other: T.Any) -> bool:
+            that = _coerced(other)
+            return that is not None and (areExactlyEqual(self, that) or (
+                not (isExact(self) and isExact(that) and self.power == that.power) and float(self) == float(that)
+            ))
+
+        def __ne__(self, other: T.Any) -> bool = not self == other
+
+        def __hash__(self) -> int = hash(float(self))
+
+        def __bool__(self) -> bool = not isZero(self)
+
+        def __lt__(self, other: T.Any) -> bool = float(self) < float(asExactPi(other))
+
+        def __le__(self, other: T.Any) -> bool = self < other or self == other
+
+        def __gt__(self, other: T.Any) -> bool = float(self) > float(asExactPi(other))
+
+        def __ge__(self, other: T.Any) -> bool = self > other or self == other
+
+        def __mul__(self, other: T.Any) -> T.Any:
+            that = _coerced(other)
+            return NotImplemented if that is None else self `_times` that
+
+        def __rmul__(self, other: T.Any) -> T.Any = self * other
+
+        def __add__(self, other: T.Any) -> T.Any:
+            that = _coerced(other)
+            return NotImplemented if that is None else self `_plus` that
+
+        def __radd__(self, other: T.Any) -> T.Any = self + other
+
+        def __neg__(self) -> ExactPi = self `_times` Exact(0, over(-1, 1))
+
+        def __sub__(self, other: T.Any) -> T.Any:
+            that = _coerced(other)
+            return NotImplemented if that is None else self `_plus` -that
+
+        def __rsub__(self, other: T.Any) -> T.Any = -self + other
+
+        def __truediv__(self, other: T.Any) -> T.Any:
+            that = _coerced(other)
+            return NotImplemented if that is None else self `_times` _inverse(that)
+
+        def __rtruediv__(self, other: T.Any) -> T.Any = _inverse(self) * other
+
+        def __pow__(self, n: T.Any) -> ExactPi = _power(self, n)
+
+        def __rpow__(self, x: T.Any) -> ExactPi = _power(asExactPi(x), self)
+
+        def __abs__(self) -> ExactPi = -self if float(self) < 0 else self
+
+        def __signum__(self) -> ExactPi:
+            found = _num.signum(float(self))
+            return Exact(0, _Fraction(found)) if isExact(self) else Approximate(found)
+
+        def __mappend__(self, other: ExactPi) -> ExactPi = self * other
+
+        @staticmethod
+        def __mempty__() -> ExactPi = Exact(0, over(1, 1))
+
+        def __exp__(self) -> ExactPi = _one if isExactZero(self) else _approximately(_num.exp, self)
+
+        def __log__(self) -> ExactPi = Exact(0, over(0, 1)) if isExactOne(self) else _approximately(_num.log, self)
+
+        def __sqrt__(self) -> ExactPi = _approximately(_num.sqrt, self)
+
+        def __sin__(self) -> ExactPi = _approximately(_num.sin, self)
+
+        def __cos__(self) -> ExactPi = _approximately(_num.cos, self)
+
+        def __tan__(self) -> ExactPi = _approximately(_num.tan, self)
+
+        def __asin__(self) -> ExactPi = _approximately(_num.asin, self)
+
+        def __acos__(self) -> ExactPi = _approximately(_num.acos, self)
+
+        def __atan__(self) -> ExactPi = _approximately(_num.atan, self)
+
+        def __sinh__(self) -> ExactPi = _approximately(_num.sinh, self)
+
+        def __cosh__(self) -> ExactPi = _approximately(_num.cosh, self)
+
+        def __tanh__(self) -> ExactPi = _approximately(_num.tanh, self)
+
+        def __asinh__(self) -> ExactPi = _approximately(_num.asinh, self)
+
+        def __acosh__(self) -> ExactPi = _approximately(_num.acosh, self)
+
+        def __atanh__(self) -> ExactPi = _approximately(_num.atanh, self)
+
+
+_one: ExactPi = Exact(0, over(1, 1))
+
+
+def _approximately(func: T.Any, x: ExactPi) -> ExactPi = Approximate(func(approximateValue(x)))
+
+
+case def _shown:
+    type(x: ExactPi) -> str
+    case(Exact(0, q)) = str(q)
+    case(Exact(1, q)) = f"pi * {q}"
+    case(Exact(z, q)) = f"pi^{z} * {q}"
+    case(Approximate(x)) = str(x)
+
+
+case def asExactPi:
+    """
+    The number that x is written as: asExactPi(0.1) is exactly 1/10, as
+    0.1 :: ExactPi is in Haskell.
+    """
+    type(x: ExactPi | int | float | _Fraction | _Decimal) -> ExactPi
+    case(x `isinstance` (Exact, Approximate)) = x
+    case(x `isinstance` float if not _math.isfinite(x)) = Approximate(x)
+    case(x `isinstance` float) = Exact(0, _Fraction(repr(x)))
+    case(x) = Exact(0, _Fraction(x))
+
+
+def _coerced(x: T.Any) -> ExactPi? =
+    asExactPi(x) if x `isinstance` (Exact, Approximate, int, float, _Fraction) else None
+
+
+case def _times:
+    type(x: ExactPi, y: ExactPi) -> ExactPi
+    case(Exact(z, p), Exact(w, q)) = Exact(z + w, p * q)
+    case(x, y if isExactZero(x) or isExactZero(y)) = Exact(0, over(0, 1))
+    case(x, y) = Approximate(approximateValue(x) * approximateValue(y))
+
+
+case def _plus:
+    type(x: ExactPi, y: ExactPi) -> ExactPi
+    case(Exact(z, p), Exact(==z, q)) = Exact(z, p + q)
+    case(Exact(_, p) as x, y if not p) = y
+    case(x, Exact(_, q) if not q) = x
+    case(x, y) = Approximate(approximateValue(x) + approximateValue(y))
+
+
+case def _inverse:
+    type(x: ExactPi) -> ExactPi
+    case(Exact(z, q)) = Exact(-z, 1 / q)
+    case(Approximate(x)) = Approximate(1 / x)
+
+
+case def _power:
+    type(x: ExactPi, n: T.Any) -> ExactPi
+    case(Exact(z, q), n `isinstance` int) = Exact(z * n, _Fraction(q**n))
+    case(x, n) = Approximate(float(x) ** float(n))
+
+
+case def approximateValue:
+    """
+    approximateValue :: Floating a => ExactPi -> a
+    """
+    type(x: ExactPi) -> float
+    case(Exact(0, q)) = float(q)
+    case(Exact(z, q)) = _math.pi**z * float(q)
+    case(Approximate(x)) = x
+
+
+case def isZero:
+    """
+    isZero :: ExactPi -> Bool
+    -- also if it's only approximately 0
+    """
+    type(x: ExactPi) -> bool
+    case(Exact(_, q)) = q == 0
+    case(Approximate(x)) = x == 0
+
+
+def isExact(x: ExactPi) -> T.TypeGuard[Exact] =
+    """
+    isExact :: ExactPi -> Bool
+    """
+    x `isinstance` Exact
+
+
+def isExactZero(x: ExactPi) -> bool =
+    """
+    isExactZero :: ExactPi -> Bool
+    """
+    isExact(x) and x.coefficient == 0
+
+
+def isExactOne(x: ExactPi) -> bool =
+    """
+    isExactOne :: ExactPi -> Bool
+    """
+    isExact(x) and x.power == 0 and x.coefficient == 1
+
+
+case def areExactlyEqual:
+    """
+    areExactlyEqual :: ExactPi -> ExactPi -> Bool
+    -- approximate values never are
+    """
+    type(x: ExactPi, y: ExactPi) -> bool
+    case(Exact(z, p), Exact(w, q)) = p == q and (z == w or p == 0)
+    case(_, _) = False
+
+
+def isExactInteger(x: ExactPi) -> bool =
+    """
+    isExactInteger :: ExactPi -> Bool
+    """
+    isExactRational(x) and x.coefficient.denominator == 1
+
+
+def toExactInteger(x: ExactPi) -> Maybe[int] =
+    """
+    toExactInteger :: ExactPi -> Maybe Integer
+    """
+    Just(x.coefficient.numerator) if isExactRational(x) and x.coefficient.denominator == 1 else nothing
+
+
+def isExactRational(x: ExactPi) -> T.TypeGuard[Exact] =
+    """
+    isExactRational :: ExactPi -> Bool
+    """
+    isExact(x) and x.power == 0
+
+
+def toExactRational(x: ExactPi) -> Maybe[Rational] =
+    """
+    toExactRational :: ExactPi -> Maybe Rational
+    """
+    Just(x.coefficient) if isExactRational(x) else nothing
+
+
+case def rationalApproximations:
+    """
+    rationalApproximations :: ExactPi -> [Rational]
+    -- closer and closer rationals: at least 2 more digits are right each time, in an
+    --  infinite iterator (if it's exactly a rational, that's the only one)
+    """
+    type(x: ExactPi) -> Rational$[]
+    case(Approximate(x)) = [_Fraction(x)]
+    case(Exact(_, q) if not q) = [q]
+    case(Exact(0, q)) = [q]
+    case(Exact(z, q) if z % 2 == 0) = (q * _Fraction(10005) ** (z // 2) * c**z for c in _chudnovsky())
+    case(Exact(z, q)) = (q * _Fraction(10005) ** (z // 2) * c**z * r for c, r in zip(_chudnovsky(), _roots()))
+
+
+def _chudnovsky() -> Rational$[]:
+    """The Chudnovsky brothers' series, for pi over the square root of 10005."""
+
+    def step(state):
+        n, k, m, ell, x = state
+        return (n + 1, k + 12, m * over(k**3 - 16 * k, (n + 1) ** 3), ell + 545140134, x * -262537412640768000)
+
+    terms = (m * over(ell, x) for _, _, m, ell, x in step `iterate` (0, 6, over(1, 1), 13591409, 1))
+    return (426880 / s for s in scan((+), terms))
+
+
+def _roots() -> Rational$[]:
+    """The square root of 10005, from its continued fraction."""
+
+    def step(state):
+        (p, q), (p2, q2), a = state
+        return ((p2, q2), (p + a * p2, q + a * q2), 240 - a)
+
+    found = (over(p, q) for _, (p, q), _ in step `iterate` ((1, 0), (100, 1), 40))
+    return found$[::4]
+
+
+def getRationalLimit(same: (float, float) -> bool, xs: Rational$[]) -> float =
+    """
+    getRationalLimit :: Fractional a => (a -> a -> Bool) -> [Rational] -> a
+    -- the first that's the same as the one before it
+    """
+    _limit(same, map(float, xs))
+
+
+def _limit(same: T.Any, xs: T.Any) -> float:
+    match xs:
+        case (|x, y|) :: rest:
+            return y if same(x, y) else _limit(same, (|y|) :: rest)
+        case (|x|) :: _:
+            return x
+        case _:
+            raise ValueError("did not converge")
+
+
+__all__ = [
+    "ExactPi",
+    "Exact",
+    "Approximate",
+    "asExactPi",
+    "approximateValue",
+    "isZero",
+    "isExact",
+    "isExactZero",
+    "isExactOne",
+    "areExactlyEqual",
+    "isExactInteger",
+    "toExactInteger",
+    "isExactRational",
+    "toExactRational",
+    "rationalApproximations",
+    "getRationalLimit",
+]

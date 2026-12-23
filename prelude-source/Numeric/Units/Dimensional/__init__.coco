@@ -1,0 +1,313 @@
+"""
+Numeric.Units.Dimensional (the dimensional package): arithmetic with physical
+quantities, which knows about units and checks dimensions.
+
+    from prelude.Numeric.Units.Dimensional.Prelude import *
+
+    def escapeVelocity(m: Mass[float], r: Length[float]) -> Velocity[float]:
+        g = 6.6720e-11 * newton * meter**2 / kilo(gram)**2
+        return sqrt(2 * g * m / r)
+
+    earth = escapeVelocity(5.97e24 * kilo(gram), 6371 * kilo(meter))
+    showIn(kilo(meter) / second, earth)     # 11.18... km / s
+    earth + 1 * meter                       # DimensionError: + needs two of the same dimension, ...
+
+A number times a unit is a quantity, which prints in the SI's units, and
+showIn and `/~` give it in others. Plain numbers are dimensionless quantities,
+so Haskell's _2 and 2 *~ one can be 2.
+
+Haskell's operators are here too, for numbers and units (`*~`, `/~`) and
+containers of them (`*~~`, `/~~`):
+
+    from prelude.Numeric.Units.Dimensional import operator *~, operator /~
+
+    v = 90 *~ kilo(meter) / hour            # like any custom operator, it comes after / and before +
+    v /~ meter / second                     # 25.0
+
+pyright checks what's added and compared, as far as it knows the types: a
+product has any dimension, since there's no arithmetic in Python's types, until
+it's given a type (as escapeVelocity's result is). Everything's checked at
+runtime.
+
+The dimensions' names are in Dimensions, those of quantities in Quantities,
+and units in SIUnits and NonSI. Prelude has most of them.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.foldable import toList
+from prelude.base.num import (
+    acos,
+    acosh,
+    asin,
+    asinh,
+    atan,
+    atan2,
+    atanh,
+    cos,
+    cosh,
+    exp,
+    expm1,
+    log,
+    log1p,
+    logBase,
+    negate,
+    pi,
+    signum,
+    sin,
+    sinh,
+    sqrt,
+    tan,
+    tanh,
+)  # NOQA (re-exported)
+from prelude.Control.Lens.Iso import iso
+from prelude.Control.Lens.Type import Iso
+from prelude.Data.ExactPi import Approximate, asExactPi, Exact, ExactPi  # NOQA (re-exported)
+from prelude.Numeric import log1mexp, log1pexp  # NOQA (re-exported)
+from prelude.Numeric.Units.Dimensional.Dimensions import (
+    DAmountOfSubstance,
+    DElectricCurrent,
+    Dim,
+    Dimension,
+    dimension,
+    DimensionError,
+    DLength,
+    DLuminousIntensity,
+    DMass,
+    DOne,
+    DThermodynamicTemperature,
+    DTime,
+)  # NOQA (re-exported)
+from prelude.Numeric.Units.Dimensional.Internal import (
+    Dimensionless,
+    measured,
+    mkUnitQ,
+    mkUnitR,
+    mkUnitZ,
+    nroot,
+    numberOf,
+    one,
+    Quantity,
+    showIn,
+    siUnit,
+    strengthen,
+    Unit,
+)  # NOQA (re-exported)
+from prelude.Numeric.Units.Dimensional.Quantities import (
+    AmountOfSubstance,
+    ElectricCurrent,
+    Length,
+    LuminousIntensity,
+    Mass,
+    ThermodynamicTemperature,
+    Time,
+)  # NOQA (re-exported)
+
+operator *~
+operator /~
+operator *~~
+operator /~~
+
+
+def (x: T.Any) *~ (unit: Unit[T.Any]) -> Quantity[T.Any, T.Any] =
+    """
+    (*~) :: Num a => a -> Unit m d a -> Quantity d a
+    """
+    measured(x, unit)
+
+
+def (x: Quantity[T.Any, T.Any]) /~ (unit: Unit[T.Any]) -> T.Any =
+    """
+    (/~) :: Fractional a => Quantity d a -> Unit m d a -> a
+    """
+    numberOf(x, unit)
+
+
+def (xs: T.Any) *~~ (unit: Unit[T.Any]) -> T.Any =
+    """
+    (*~~) :: (Functor f, Num a) => f a -> Unit m d a -> f (Quantity d a)
+    """
+    fmap(measured$(?, unit), xs)
+
+
+def (xs: T.Any) /~~ (unit: Unit[T.Any]) -> T.Any =
+    """
+    (/~~) :: (Functor f, Fractional a) => f (Quantity d a) -> Unit m d a -> f a
+    """
+    fmap(numberOf$(?, unit), xs)
+
+
+# Numbers:
+
+
+# 0 of any unit
+_0: Quantity[T.Any, int] = Quantity(0, None)
+_1: Dimensionless[int] = Quantity(1)
+_2: Dimensionless[int] = Quantity(2)
+_3: Dimensionless[int] = Quantity(3)
+_4: Dimensionless[int] = Quantity(4)
+_5: Dimensionless[int] = Quantity(5)
+_6: Dimensionless[int] = Quantity(6)
+_7: Dimensionless[int] = Quantity(7)
+_8: Dimensionless[int] = Quantity(8)
+_9: Dimensionless[int] = Quantity(9)
+tau: float = 2 * pi
+
+
+def recip[A](x: Quantity[T.Any, A]) -> Quantity[T.Any, A] =
+    """
+    recip :: Fractional a => Quantity d a -> Quantity (Recip d) a
+    """
+    1 / x
+
+
+def cbrt[A](x: Quantity[T.Any, A]) -> Quantity[T.Any, A] =
+    """
+    cbrt :: Floating a => Quantity d a -> Quantity (Cbrt d) a
+    """
+    nroot(3, x)
+
+
+def \sum[D, A](xs: Quantity[D, A]$[]) -> Quantity[D, A] =
+    """
+    sum :: (Num a, Foldable f) => f (Quantity d a) -> Quantity d a
+    -- of none, it's 0 of any unit
+    """
+    reduce((+), toList(xs), T.cast(T.Any, _0))
+
+
+def product[A](xs: Quantity[T.Any, A]$[]) -> Quantity[T.Any, A] =
+    """
+    product :: (Num a, Foldable f) => f (Dimensionless a) -> Dimensionless a
+    -- (Haskell's is only for plain numbers, since the result's type can't depend on how many there are)
+    """
+    reduce((*), toList(xs), T.cast(T.Any, _1))
+
+
+def mean[D, A](xs: Quantity[D, A]$[]) -> Quantity[D, A]:
+    """
+    mean :: (Fractional a, Foldable f) => f (Quantity d a) -> Quantity d a
+    """
+    every = [*toList(xs)]
+    return sum(every) / len(every)
+
+
+def dimensionlessLength(xs: T.Any) -> Dimensionless[int] =
+    """
+    dimensionlessLength :: (Num a, Foldable f) => f b -> Dimensionless a
+    """
+    Quantity(len([*toList(xs)]))
+
+
+def nFromTo[D, A](first: Quantity[D, A], last: Quantity[D, A], n: int) -> T.List[Quantity[D, A]]:
+    """
+    nFromTo :: (Fractional a, Integral b) => Quantity d a -> Quantity d a -> b -> [Quantity d a]
+    -- the first, n between them, and the last, equally far apart
+    """
+    between = max(0, n)
+    return [*(first + (last - first) * (i / (between + 1)) for i in range(between + 1)), last]
+
+
+def changeRep[D](func: T.Any -> T.Any, x: Quantity[D, T.Any]) -> Quantity[D, T.Any] =
+    """
+    changeRep :: (KnownVariant v, Real a, Fractional b) => Dimensional v d a -> Dimensional v d b
+    -- with another type of number: changeRep(Fraction, x)
+    """
+    Quantity(func(x.value), x.dim)
+
+
+def asLens(unit: Unit[T.Any]) -> Iso =
+    """
+    asLens :: Fractional a => Unit m d a -> Lens' (Quantity d a) a
+    -- how many of a unit something is, as an optic: over(asLens(hour), (.+1), t)
+    """
+    iso(numberOf$(?, unit), measured$(?, unit))
+
+
+__all__ = [
+    (*~).__name__,
+    (/~).__name__,
+    (*~~).__name__,
+    (/~~).__name__,
+    "acos",
+    "acosh",
+    "asin",
+    "asinh",
+    "atan",
+    "atan2",
+    "atanh",
+    "cos",
+    "cosh",
+    "exp",
+    "expm1",
+    "log",
+    "log1p",
+    "logBase",
+    "negate",
+    "pi",
+    "signum",
+    "sin",
+    "sinh",
+    "sqrt",
+    "tan",
+    "tanh",
+    "Approximate",
+    "asExactPi",
+    "Exact",
+    "ExactPi",
+    "log1mexp",
+    "log1pexp",
+    "DAmountOfSubstance",
+    "DElectricCurrent",
+    "Dim",
+    "Dimension",
+    "dimension",
+    "DimensionError",
+    "DLength",
+    "DLuminousIntensity",
+    "DMass",
+    "DOne",
+    "DThermodynamicTemperature",
+    "DTime",
+    "Dimensionless",
+    "measured",
+    "mkUnitQ",
+    "mkUnitR",
+    "mkUnitZ",
+    "nroot",
+    "numberOf",
+    "one",
+    "Quantity",
+    "showIn",
+    "siUnit",
+    "strengthen",
+    "Unit",
+    "AmountOfSubstance",
+    "ElectricCurrent",
+    "Length",
+    "LuminousIntensity",
+    "Mass",
+    "ThermodynamicTemperature",
+    "Time",
+    "recip",
+    "cbrt",
+    "sum",
+    "product",
+    "mean",
+    "dimensionlessLength",
+    "nFromTo",
+    "changeRep",
+    "asLens",
+    "_0",
+    "_1",
+    "_2",
+    "_3",
+    "_4",
+    "_5",
+    "_6",
+    "_7",
+    "_8",
+    "_9",
+    "tau",
+]

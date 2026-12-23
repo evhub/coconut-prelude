@@ -1,0 +1,250 @@
+"""
+Control.Monad.Bayes.Population: many results of a model at once, with
+weights, which can be resampled, so that the likely ones are kept.
+
+    runPopulationT(resampleSystematic(withParticles(100, model)))
+"""
+
+import typing as T
+from itertools import accumulate as _accumulate
+
+from prelude.base.classes import Monadic
+from prelude.base.types import Unit
+from prelude.Control.Monad import replicateM
+from prelude.Control.Monad.Bayes.Class import categorical, logCategorical, random, score, uniform
+from prelude.Control.Monad.Bayes.Internal import Measure
+from prelude.Control.Monad.Bayes.Weighted import runWeightedT
+from prelude.Numeric.Log import Log, toLog
+from prelude.Numeric.Log import \sum as _logSum
+
+type Particles[A] = T.List[(A; Log)]
+
+
+data PopulationT[A](run: Measure[Particles[A]]) from Monadic[A]:
+    """
+    newtype PopulationT m a = PopulationT { getPopulationT :: WeightedT (ListT m) a }
+    -- a model whose results are several, with weights. What's bound to it is
+    --  done for each of them
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> PopulationT[B] = PopulationT(Measure.__pure__([(x, Log(0.0))]))
+
+    def __fmap__[B](self, func: A -> B) -> PopulationT[B] =
+        PopulationT(self.run.__fmap__(particles => [(func(x), w) for x, w in particles]))
+
+    def __bind__[B](self, func: A -> PopulationT[B] | Measure[B]) -> PopulationT[B] =
+        PopulationT(self.run.__bind__(particles => _each(func, particles, 0, None)))
+
+    @staticmethod
+    def __lift__[B](m: Measure[B]) -> PopulationT[B] = PopulationT(m.__fmap__(x => [(x, Log(0.0))]))
+
+    def __repr__(self) -> str = "<PopulationT>"
+
+
+def _each(func: T.Any -> T.Any, particles: Particles[T.Any], i: int, done: T.Any) -> Measure[Particles[T.Any]]:
+    """What func does with each particle, from the one at i on."""
+    if i == len(particles):
+        return Measure.__pure__([found for group in [*unfold(ident, done)][::-1] for found in group])
+    x, weight = particles[i]
+    return runPopulationT(func(x)).__bind__(found => (
+        _each(func, particles, i + 1, ([(y, weight * w) for y, w in found], done))
+    ))
+
+
+case def runPopulationT[A]:
+    """
+    runPopulationT :: PopulationT m a -> m [(a, Log Double)]
+    -- the results, with their weights
+    """
+    type(m: PopulationT[A] | Measure[A]) -> Measure[Particles[A]]
+    case(PopulationT(run)) = run
+    case(m) = runWeightedT(m).__fmap__(particle => [particle])
+
+
+def explicitPopulation[A](m: PopulationT[A] | Measure[A]) -> Measure[T.List[(A; float)]] =
+    """
+    explicitPopulation :: Functor m => PopulationT m a -> m [(a, Double)]
+    """
+    runPopulationT(m).__fmap__(particles => [(x, float(w)) for x, w in particles])
+
+
+def fromWeightedList[A](m: Measure[Particles[A]]) -> PopulationT[A] =
+    """
+    fromWeightedList :: Monad m => m [(a, Log Double)] -> PopulationT m a
+    """
+    PopulationT(m)
+
+
+def spawn(n: int) -> PopulationT[Unit] =
+    """
+    spawn :: Monad m => Int -> PopulationT m ()
+    -- makes n of each, which share its weight
+    """
+    PopulationT(Measure.__pure__([((), toLog(1 / n))] * n))
+
+
+def withParticles[A](n: int, m: PopulationT[A] | Measure[A]) -> PopulationT[A] =
+    """
+    withParticles :: Monad m => Int -> PopulationT m a -> PopulationT m a
+    -- a model done n times
+    """
+    spawn(n).__bind__(_ => m)
+
+
+# Resampling:
+
+
+def _resampled[A](resampler: float[] -> Measure[int$[]], m: PopulationT[A] | Measure[A]) -> PopulationT[A]:
+    """As many particles, of the same weight, which are chosen by theirs."""
+
+    def resample(particles: Particles[A]) -> Measure[Particles[A]]:
+        total = _logSum(w for _, w in particles)
+        if not total:
+            return Measure.__pure__(particles)
+        share = total / len(particles)
+        return resampler([float(w / total) for _, w in particles]).__fmap__(chosen => (
+            [(particles[i][0], share) for i in chosen]
+        ))
+
+    return PopulationT(runPopulationT(m).__bind__(resample))
+
+
+def _at_positions(positions: float$[], weights: float[]) -> T.List[int]:
+    """Whose part of the weights each position (from 0 to 1, in order) is in."""
+    sums = [*_accumulate(weights)]
+    last = len(weights) - 1
+
+    def advance(i: int, position: float) -> int = advance(i + 1, position) if i < last and position >= sums[i] else i
+
+    return [*scan(advance, positions, 0)][1:]
+
+
+def systematic(u: float, weights: float[]) -> T.List[int] =
+    """
+    systematic :: Double -> Vector Double -> [Int]
+    -- the indices chosen by evenly spaced positions, from one random number
+    """
+    _at_positions([(u + i) / len(weights) for i in range(len(weights))], weights)
+
+
+def resampleSystematic[A](m: PopulationT[A] | Measure[A]) -> PopulationT[A] =
+    """
+    resampleSystematic :: MonadDistribution m => PopulationT m a -> PopulationT m a
+    -- with one random number for all of them
+    """
+    _resampled(weights => random.__fmap__(u => systematic(u, weights)), m)
+
+
+def stratified(weights: float[]) -> Measure[T.List[int]]:
+    """
+    stratified :: MonadDistribution m => Vector Double -> m [Int]
+    -- the indices chosen by a random position in each of as many parts
+    """
+    n = len(weights)
+    return replicateM(n, uniform(0, 1)).__fmap__(us => _at_positions([(u + i) / n for i, u in enumerate(us)], weights))
+
+
+def resampleStratified[A](m: PopulationT[A] | Measure[A]) -> PopulationT[A] =
+    """
+    resampleStratified :: MonadDistribution m => PopulationT m a -> PopulationT m a
+    """
+    _resampled(stratified, m)
+
+
+def multinomial(weights: float[]) -> Measure[T.List[int]] =
+    """
+    multinomial :: MonadDistribution m => Vector Double -> m [Int]
+    -- as many indices as there are weights, chosen independently
+    """
+    replicateM(len(weights), categorical(weights))
+
+
+def resampleMultinomial[A](m: PopulationT[A] | Measure[A]) -> PopulationT[A] =
+    """
+    resampleMultinomial :: MonadDistribution m => PopulationT m a -> PopulationT m a
+    """
+    _resampled(multinomial, m)
+
+
+# Weights:
+
+
+def extractEvidence[A](m: PopulationT[A] | Measure[A]) -> PopulationT[A]:
+    """
+    extractEvidence :: Monad m => PopulationT m a -> PopulationT (WeightedT m) a
+    -- moves the weight of all of the particles to a factor of the model that they're from
+    """
+
+    def normalized(particles: Particles[A]) -> Measure[Particles[A]]:
+        total = _logSum(w for _, w in particles)
+        return score(total).__fmap__(
+            _ => [(x, w / total if total else toLog(1 / len(particles))) for x, w in particles]
+        )
+
+    return PopulationT(runPopulationT(m).__bind__(normalized))
+
+
+#: pushEvidence :: MonadFactor m => PopulationT m a -> PopulationT m a -- (it's
+#: the same thing here, where every model can have factors)
+pushEvidence = extractEvidence
+
+
+def proper[A](m: PopulationT[A] | Measure[A]) -> Measure[A] =
+    """
+    proper :: MonadDistribution m => PopulationT m a -> WeightedT m a
+    -- a model that gives one of the results, with the weight of all of them
+    """
+    runPopulationT(extractEvidence(m)).__bind__(particles => (
+        logCategorical([w for _, w in particles]).__fmap__(i => particles[i][0])
+    ))
+
+
+#: collapse :: MonadMeasure m => PopulationT m a -> m a
+collapse = proper
+
+
+def evidence(m: PopulationT[T.Any] | Measure[T.Any]) -> Measure[Log] =
+    """
+    evidence :: Monad m => PopulationT m a -> m (Log Double)
+    -- the weight of all of the results, which estimates how likely what the model was conditioned on is
+    """
+    runPopulationT(m).__fmap__(particles => _logSum(w for _, w in particles))
+
+
+def popAvg[A](func: A -> float, m: PopulationT[A] | Measure[A]) -> Measure[float] =
+    """
+    popAvg :: Monad m => (a -> Double) -> PopulationT m a -> m Double
+    -- the sum of a function of the results, by their weights
+    """
+    explicitPopulation(m).__fmap__(particles => sum(func(x) * w for x, w in particles))
+
+
+def hoist[A](func: Measure[Particles[A]] -> Measure[Particles[A]], m: PopulationT[A] | Measure[A]) -> PopulationT[A] =
+    """
+    hoist :: Monad n => (forall x. m x -> n x) -> PopulationT m a -> PopulationT n a
+    """
+    PopulationT(func(runPopulationT(m)))
+
+
+__all__ = [
+    "Particles",
+    "PopulationT",
+    "runPopulationT",
+    "explicitPopulation",
+    "fromWeightedList",
+    "spawn",
+    "withParticles",
+    "systematic",
+    "resampleSystematic",
+    "stratified",
+    "resampleStratified",
+    "multinomial",
+    "resampleMultinomial",
+    "extractEvidence",
+    "pushEvidence",
+    "proper",
+    "collapse",
+    "evidence",
+    "popAvg",
+    "hoist",
+]

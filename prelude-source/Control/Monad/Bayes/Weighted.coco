@@ -1,0 +1,88 @@
+"""
+Control.Monad.Bayes.Weighted: a model's results with their weights, which are
+the products of its factors.
+
+    unIO(sampler(replicateM(1000, runWeightedT(model))))    # importance sampling
+"""
+
+import typing as T
+
+from prelude.Control.Monad.Bayes.Internal import At, Done, Lift, Measure, Score, Step, again, resume, start
+from prelude.Numeric.Log import Log
+
+
+def runWeightedT[A](m: Measure[A]) -> Measure[(A; Log)] =
+    """
+    runWeightedT :: WeightedT m a -> m (a, Log Double)
+    -- a model without factors, which gives the result with its weight
+    """
+    _weighted(Log(0.0), start(m))
+
+
+def _weighted(weight: Log, step: Step) -> Measure[T.Any]:
+    match step:
+        case Done(x):
+            return Measure.__pure__((x, weight))
+        case At(Score(w), conts):
+            return _weighted(weight * w, resume((), conts))
+        case At(instruction, conts):
+            return again(instruction, conts, _weighted$(weight))
+
+
+def weightedT[A](m: Measure[(A; Log)]) -> Measure[A] =
+    """
+    weightedT :: Monad m => m (a, Log Double) -> WeightedT m a
+    -- a model from its results and their weights
+    """
+    m.__bind__((def ((x, w)) => Measure(Score(w)).__bind__(_ => Measure.__pure__(x))))
+
+
+def unweighted[A](m: Measure[A]) -> Measure[A] =
+    """
+    unweighted :: Functor m => WeightedT m a -> m a
+    -- a model without its factors
+    """
+    runWeightedT(m).__fmap__(.[0])
+
+
+def extractWeight(m: Measure[T.Any]) -> Measure[Log] =
+    """
+    extractWeight :: Functor m => WeightedT m a -> m (Log Double)
+    """
+    runWeightedT(m).__fmap__(.[1])
+
+
+def applyWeight[A](m: Measure[A]) -> Measure[A] =
+    """
+    applyWeight :: MonadFactor m => WeightedT m a -> m a
+    -- a model whose factors are all multiplied at the end
+    """
+    weightedT(runWeightedT(m))
+
+
+def untraced[A](m: Measure[A]) -> Measure[A] =
+    """
+    A model whose draws are lifted, so that Traced doesn't try others in
+    their place, though it knows its factors.
+    """
+    _untraced(start(m))
+
+
+def _untraced(step: Step) -> Measure[T.Any]:
+    match step:
+        case Done(x):
+            return Measure.__pure__(x)
+        case At((Score(_) or Lift(_)) as instruction, conts):
+            return again(instruction, conts, _untraced)
+        case At(instruction, conts):
+            return again(Lift(Measure(instruction)), conts, _untraced)
+
+
+__all__ = [
+    "runWeightedT",
+    "weightedT",
+    "unweighted",
+    "extractWeight",
+    "applyWeight",
+    "untraced",
+]

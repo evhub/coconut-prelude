@@ -122,7 +122,7 @@ case def signum[N <: Num]:
     signum :: Num a => a -> a
     """
     type(x: N) -> N
-    case(x `isinstance` complex) = x / _abs(x) if x else x
+    case(x `isinstance` complex) = x / _abs(x) if x else x  # type: ignore
     case(x `isinstance` FloatingNumber) = x.__signum__()  # type: ignore[attr-defined]
     case(x if isNaN(x)) = x
     case(x) = type(x)((x > 0) - (x < 0))
@@ -298,28 +298,28 @@ def fromRational(x: Rational) -> Rational =
 
 class _FloatingFunction(T.Protocol):
     @T.overload
+    def __call__[N <: FloatingNumber](self, x: N, /) -> N: ...
+
+    @T.overload
     def __call__(self, x: T.SupportsFloat | T.SupportsIndex, /) -> float: ...
 
     @T.overload
     def __call__(self, x: complex, /) -> complex: ...
 
-    @T.overload
-    def __call__[N <: FloatingNumber](self, x: N, /) -> N: ...
-
 
 def _floating(name: str, for_float: (...) -> T.Any, for_complex: complex -> complex) -> _FloatingFunction:
-    """A method of Floating, which is quick for a float, since that's what's tried first."""
+    """A method of Floating, which is quick for a float, since that's what's checked first."""
+    method_name = f"__{name}__"
 
-    def func(x: T.Any) -> T.Any:
-        try:
-            return for_float(x)
-        except TypeError:
-            return _by_type(x)
+    def func(x: T.Any) -> T.Any =
+        for_float(x) if type(x) is float else _by_type(x)
 
     case def _by_type:
         type(x: T.Any) -> T.Any
         case(x `isinstance` complex) = for_complex(x)
-        case(x if x `hasattr` f"__{name}__") = getattr(x, f"__{name}__")()
+        # (even if it can be turned into a float)
+        case(x if x `hasattr` method_name) = getattr(x, method_name)()
+        case(x if x `hasattr` "__float__" or x `hasattr` "__index__") = for_float(x)
         case(x):
             raise TypeError(f"no Floating instance for {type(x)}, to find the {name} of {x!r}")
 

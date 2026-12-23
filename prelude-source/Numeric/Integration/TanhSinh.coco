@@ -1,0 +1,178 @@
+"""
+Numeric.Integration.TanhSinh (the integration package): numerical integration
+by tanh-sinh quadrature, which works well for most functions, even those that
+are infinite at an end of the interval.
+
+    absolute(1e-6, trap(math.sin, math.pi / 2, math.pi))
+        # Result {result = 1.0000000000000002, errorEstimate = 2.72...e-10, evaluations = 49}
+    relative(1e-9, everywhere(trap, x => math.exp(-x * x))).result    # the square root of pi
+
+trap and simpson give a lazy list of better and better results, each from
+about twice as many values of the function, for absolute or relative to
+choose one from.
+"""
+
+import functools as _functools
+import math as _math
+import typing as T
+
+from prelude.util import deriving
+
+type _Nodes = (float; float)[]
+
+
+data Result(\result: float, errorEstimate: float, evaluations: int):
+    """
+    data Result = Result { result :: Double, errorEstimate :: Double, evaluations :: Int }
+    """
+    __record_syntax__ = True
+
+
+deriving("Read")(Result)
+
+
+def _nodes(step: float, start: float) -> _Nodes:
+    """
+    Where the function's needed, between -1 and 1, and how much each value
+    counts for, for every step from start to about 3
+    (after which there's nothing left to see).
+    """
+    times_ = [start + step * i for i in range(round(3 / step))]
+    return [
+        (_math.tanh(u), _math.pi / 4 * _math.cosh(t) / _math.cosh(u) ** 2)
+        for t in times_
+        for u in (_math.pi / 2 * _math.sinh(t),)
+    ]
+
+
+#: the middle's weight, and the two halves of the first estimate
+_middle: float = _math.pi / 4
+_first: _Nodes = _nodes(1, 1)
+_second: _Nodes = _nodes(1, 0.5)
+
+
+@_functools.lru_cache(None)
+def _refined(level: int) -> _Nodes =
+    """The values that are halfway between all of the ones before."""
+    [(x, w * step) for x, w in _nodes(step, step / 2)] where:
+        step = 0.5 ** (level + 1)
+
+
+_levels = 6
+
+
+case def _error:
+    """How far off an estimate might be, from how much the last one and this one changed."""
+    type(before: float, change: float, err: float) -> float
+    case(before, change, err if not before or not change) = err
+    # (once each step has twice as many digits as the last)
+    case(before, change, _ if before < 1 and 1.99 < _math.log(change, before) < 2.01) = change**2
+    case(_, change, _) = change
+
+
+def _integrated(simpsons: bool, func: float -> float, a: float, b: float) -> Result$[]:
+    scale, middle = (b - a) / 2, (a + b) / 2
+
+    def weighed(nodes: _Nodes) -> float =
+        _math.fsum(w * (func(middle + scale * x) + func(middle - scale * x)) for x, w in nodes)
+
+    first = _middle * func(middle) + weighed(_first)
+    second = weighed(_second)
+
+    def refine(state: T.Any, level: int) -> (float; float; float; float):
+        total, estimate, delta, err = state
+        half = weighed(_refined(level))
+        both = half + total / 2
+        better = (4 * both - total) / 3 if simpsons else both
+        change = abs(better - estimate) if simpsons else abs(half - total / 2)
+        return (both, better, change, _error(delta, change, err))
+
+    whole = first + second
+    begin = (whole, whole * 4 / 3 if simpsons else whole, abs(second - first), _math.inf)
+    return (
+        Result(estimate * scale, err * abs(scale), 1 + 12 * 2**level)
+        for level, (_, estimate, _, err) in enumerate(scan(refine, range(_levels), begin))
+    )
+
+
+def trap(func: float -> float, a: float, b: float) -> Result$[] =
+    """
+    trap :: (Double -> Double) -> Double -> Double -> [Result]
+    -- integrates a function from a to b, by the trapezoid rule
+    """
+    _integrated(False, func, a, b)
+
+
+def simpson(func: float -> float, a: float, b: float) -> Result$[] =
+    """
+    simpson :: (Double -> Double) -> Double -> Double -> [Result]
+    -- the same by Simpson's rule
+    """
+    _integrated(True, func, a, b)
+
+
+def absolute(target: float, results: Result$[]) -> Result =
+    """
+    absolute :: Double -> [Result] -> Result
+    -- the first result whose error is probably less than this, or else the last
+    """
+    _first_that(r => r.errorEstimate < target * 0.1, results)
+
+
+def relative(target: float, results: Result$[]) -> Result =
+    """
+    relative :: Double -> [Result] -> Result
+    -- the same for the error as a part of the result
+    """
+    _first_that(r => r.errorEstimate <= target * abs(r.result), results)
+
+
+def _first_that(good: Result -> bool, results: Result$[]) -> Result:
+    rest_ = iter(results)
+    return _choose(good, next(rest_), rest_)
+
+
+def _choose(good: Result -> bool, last: Result, rest_: T.Iterator[Result]) -> Result:
+    if good(last):
+        return last
+    match next(rest_, None):
+        case None:
+            return last
+        case found:
+            return _choose(good, found, rest_)
+
+
+def confidence(r: Result) -> (float; float) =
+    """
+    confidence :: Result -> (Double, Double)
+    -- what the integral is probably between
+    """
+    (r.result - r.errorEstimate, r.result + r.errorEstimate)
+
+
+def nonNegative[R](method: (float -> float, float, float) -> R, func: float -> float) -> R =
+    """
+    nonNegative :: ((Double -> Double) -> Double -> Double -> r) -> (Double -> Double) -> r
+    -- integrates a function from 0 to infinity, as in nonNegative(trap, func)
+    """
+    method(t => func(t / (1 - t)) / (1 - t) ** 2, 0, 1)
+
+
+def everywhere[R](method: (float -> float, float, float) -> R, func: float -> float) -> R =
+    """
+    everywhere :: ((Double -> Double) -> Double -> Double -> r) -> (Double -> Double) -> r
+    -- integrates a function from minus infinity to infinity
+    """
+    method(t => func(_math.tan(t)) * (1 + _math.tan(t) ** 2), -_math.pi / 2, _math.pi / 2)
+
+
+__all__ = [
+    "Result",
+    "trap",
+    "simpson",
+    "absolute",
+    "relative",
+    "confidence",
+    "nonNegative",
+    "everywhere",
+]

@@ -159,7 +159,7 @@ case def nonIndented[A, M]:
     """
     type(spaces: Parsec[T.Any], p: Parsec[A]) -> Parsec[A]
     type(spaces: T.Any, p: M) -> M
-    case(spaces, p) = indentGuard(spaces, eq, pos1).__bind__(const(p))
+    case(spaces, p) = indentGuard(spaces, eq, pos1).__bind__(const(p))  # type: ignore
 
 
 union IndentOpt[A, B]:

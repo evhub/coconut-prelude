@@ -319,7 +319,7 @@ def _register(state: InternalState, free: ReleaseType -> IO[T.Any]) -> IO[Releas
         case def registered:
             type(releases: ReleaseMap) -> (ReleaseMap; ReleaseKey)
             case(_Open(key, threads, releases)) =
-                (_Open(key + 1, threads, releases | {key: free}), ReleaseKey(state, key))
+                (_Open(key + 1, threads, {**releases, key: free}), ReleaseKey(state, key))
             case(_Closed()):
                 raise InvalidAccess("register'")
 

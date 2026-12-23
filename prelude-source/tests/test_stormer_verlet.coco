@@ -1,0 +1,25 @@
+"""Tests for Math.Integrators.StormerVerlet."""
+
+import math
+
+import pytest
+
+from prelude.Linear.V2 import V2
+from prelude.Linear.Metric import norm
+from prelude.Math.Integrators.StormerVerlet import integrateV, stormerVerlet2H
+
+
+def test_spring() -> None:
+    times_ = [0.01 * i for i in range(2000)]
+    path = integrateV(h => stormerVerlet2H$(h, ident, ident), V2(1.0, 0.0), times_)
+    assert len(path) == len(times_) and integrateV(h => ident, 1, []) == []
+    assert all(q == pytest.approx(math.cos(t), abs=1e-3) for t, (q, _) in zip(times_, path))
+    # the energy stays about the same
+    assert all(q * q + p * p == pytest.approx(1, abs=1e-4) for q, p in path)
+
+
+def test_orbit() -> None:
+    step = h => stormerVerlet2H$(h, q => q / norm(q) ** 3, ident)
+    path = integrateV(step, V2(V2(1.0, 0.0), V2(0.0, 1.0)), [math.tau * i / 1000 for i in range(1001)])
+    (x, y), _ = path[-1]
+    assert (x, y) == (pytest.approx(1, abs=1e-3), pytest.approx(0, abs=1e-3))

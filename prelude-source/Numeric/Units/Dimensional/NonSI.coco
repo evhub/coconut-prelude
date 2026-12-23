@@ -1,0 +1,191 @@
+"""
+Numeric.Units.Dimensional.NonSI (the dimensional package): units that aren't in
+the International System: American, British, astronomical, and older ones.
+"""
+
+from prelude.base.num import over
+from prelude.Data.ExactPi import Exact
+from prelude.Numeric.Units.Dimensional.Dimensions import (
+    DLength,
+    DMass,
+    DOne,
+    DThermodynamicTemperature,
+    DTime,
+)
+from prelude.Numeric.Units.Dimensional.Internal import (
+    mkUnitQ,
+    mkUnitR,
+    mkUnitZ,
+    one,
+    Unit,
+)
+from prelude.Numeric.Units.Dimensional.Quantities import (
+    cubic,
+    DAbsorbedDose,
+    DAcceleration,
+    DArea,
+    DEnergy,
+    DForce,
+    DKinematicViscosity,
+    DMagneticFluxDensity,
+    DPower,
+    DPressure,
+    DVelocity,
+    DVolume,
+    square,
+)
+from prelude.Numeric.Units.Dimensional.SIUnits import (
+    centi,
+    degreeCelsius,
+    gram,
+    gray,
+    hour,
+    joule,
+    kilo,
+    liter,
+    meter,
+    milli,
+    nano,
+    pascal,
+    radian,
+    second,
+    steradian,
+    tesla,
+)
+from prelude.Numeric.Units.Dimensional.UnitNames import (
+    dimensionalAtom,
+    ucum,
+    ucumMetric,
+)
+
+electronVolt: Unit[DEnergy] = mkUnitR(ucumMetric("eV", "eV", "electron volt"), 1.60217733e-19, joule)
+calorie: Unit[DEnergy] = mkUnitR(ucumMetric("cal", "cal", "calorie"), 4.184, joule)
+unifiedAtomicMassUnit: Unit[DMass] = mkUnitR(ucumMetric("u", "u", "atomic mass unit"), 1.6605402e-27, kilo(gram))
+dalton: Unit[DMass] = mkUnitR(ucumMetric("u", "Da", "Dalton"), 1, unifiedAtomicMassUnit)
+percent: Unit[DOne] = mkUnitQ(ucum("%", "%", "percent"), over(1, 100), one)
+gee: Unit[DAcceleration] = mkUnitQ(ucumMetric("[g]", "g", "gee"), 9.80665, meter / second**2)
+yard: Unit[DLength] = mkUnitQ(ucum("[yd_i]", "yd", "yard"), 0.9144, meter)
+foot: Unit[DLength] = mkUnitQ(ucum("[ft_i]", "ft", "foot"), over(1, 3), yard)
+inch: Unit[DLength] = mkUnitQ(ucum("[in_i]", "in", "inch"), over(1, 12), foot)
+mil: Unit[DLength] = mkUnitQ(ucum("[mil_i]", "mil", "mil"), 0.001, inch)
+mile: Unit[DLength] = mkUnitQ(ucum("[mi_i]", "mi", "mile"), 5280, foot)
+acre: Unit[DArea] = mkUnitQ(dimensionalAtom("[acr_i]", "ac", "acre"), 43560, square(foot))
+usSurveyFoot: Unit[DLength] = mkUnitQ(ucum("[ft_us]", "ft", "foot"), over(1200, 3937), meter)
+usSurveyInch: Unit[DLength] = mkUnitQ(ucum("[in_us]", "in", "inch"), over(1, 12), usSurveyFoot)
+usSurveyMil: Unit[DLength] = mkUnitQ(ucum("[mil_us]", "mil", "mil"), 0.001, usSurveyInch)
+usSurveyYard: Unit[DLength] = mkUnitQ(ucum("[yd_us]", "yd", "yard"), 3, usSurveyFoot)
+usSurveyMile: Unit[DLength] = mkUnitQ(ucum("[mi_us]", "mi", "mile"), 5280, usSurveyFoot)
+usSurveyAcre: Unit[DArea] = mkUnitQ(ucum("[acr_us]", "ac", "acre"), 43560, square(usSurveyFoot))
+poundMass: Unit[DMass] = mkUnitQ(ucum("[lb_av]", "lb", "pound"), 0.45359237, kilo(gram))
+ounce: Unit[DMass] = mkUnitQ(ucum("[oz_av]", "oz", "ounce"), over(1, 16), poundMass)
+shortTon: Unit[DMass] = mkUnitQ(ucum("[ston_av]", "ton", "short ton"), 2000, poundMass)
+poundForce: Unit[DForce] = mkUnitQ(ucum("[lbf_av]", "lbf", "pound force"), 1, poundMass * gee)
+horsepower: Unit[DPower] = mkUnitQ(ucum("[HP]", "hp", "horsepower"), 550, foot * poundForce / second)
+slug: Unit[DMass] = mkUnitQ(dimensionalAtom("slug", "slug", "slug"), 1, poundForce * (second**2) / foot)
+psi: Unit[DPressure] = mkUnitQ(ucum("[psi]", "psi", "pound per square inch"), 1, poundForce / inch**2)
+nauticalMile: Unit[DLength] = mkUnitZ(ucum("[nmi_i]", "NM", "nautical mile"), 1852, meter)
+knot: Unit[DVelocity] = mkUnitQ(ucum("[kt_i]", "kt", "knot"), 1, nauticalMile / hour)
+revolution: Unit[DOne] = mkUnitR(dimensionalAtom("rev", "rev", "revolution"), 2 * Exact(1, over(1, 1)), radian)
+solid: Unit[DOne] = mkUnitR(dimensionalAtom("solid", "solid", "solid"), 4 * Exact(1, over(1, 1)), steradian)
+teaspoon: Unit[DVolume] = mkUnitQ(ucum("[tsp_m]", "tsp", "teaspoon"), 5, milli(liter))
+btu: Unit[DEnergy] = mkUnitQ(ucum("[Btu_IT]", "btu", "British thermal unit"), 1055.05585262, joule)
+year: Unit[DTime] = mkUnitZ(ucum("a_j", "a", "mean Julian year"), 31557600, second)
+decade: Unit[DTime] = mkUnitZ(dimensionalAtom("d_j", "dec", "mean Julian decade"), 10, year)
+century: Unit[DTime] = mkUnitZ(dimensionalAtom("c_j", "cen", "mean Julian century"), 100, year)
+millennium: Unit[DTime] = mkUnitZ(dimensionalAtom("m_j", "mil", "mean Julian millennium"), 1000, year)
+bar: Unit[DPressure] = mkUnitZ(ucumMetric("bar", "bar", "bar"), 1e5, pascal)
+atmosphere: Unit[DPressure] = mkUnitZ(ucum("atm", "atm", "standard atmosphere"), 101325, pascal)
+technicalAtmosphere: Unit[DPressure] = mkUnitQ(
+    ucum("att", "at", "technical atmosphere"), 1, kilo(gram) * gee * centi(meter) ** -2
+)
+mHg: Unit[DPressure] = mkUnitQ(ucumMetric("m[Hg]", "m Hg", "meter of mercury"), 133.3220, kilo(pascal))
+mmHg: Unit[DPressure] = milli(mHg)
+inHg_UCUM: Unit[DPressure] = mkUnitQ(ucum("[in_i'Hg]", "in Hg", "inch of mercury"), 1, mHg * inch / meter)
+inHg: Unit[DPressure] = inHg_UCUM
+inHg_NIST: Unit[DPressure] = mkUnitQ(dimensionalAtom("[in_i'Hg_NIST]", "in Hg", "inch of mercury"), 3.386389e3, pascal)
+torr: Unit[DPressure] = mkUnitQ(dimensionalAtom("Torr", "Torr", "Torr"), over(1, 760), atmosphere)
+rad: Unit[DAbsorbedDose] = mkUnitQ(ucumMetric("RAD", "RAD", "RAD"), 1, centi(gray))
+stokes: Unit[DKinematicViscosity] = mkUnitQ(ucumMetric("St", "St", "Stokes"), 1, centi(meter) ** 2 / second)
+degreeFahrenheit: Unit[DThermodynamicTemperature] = mkUnitQ(
+    ucum("[degF]", "°F", "degree Fahrenheit"), over(5, 9), degreeCelsius
+)
+degreeRankine: Unit[DThermodynamicTemperature] = mkUnitQ(ucum("[degR]", "°R", "degree Rankine"), 1, degreeFahrenheit)
+imperialGallon: Unit[DVolume] = mkUnitQ(ucum("[gal_br]", "gal", "gallon"), 4.54609, liter)
+imperialQuart: Unit[DVolume] = mkUnitQ(ucum("[qt_br]", "qt", "quart"), over(1, 4), imperialGallon)
+imperialPint: Unit[DVolume] = mkUnitQ(ucum("[pt_br]", "pt", "pint"), over(1, 8), imperialGallon)
+imperialCup: Unit[DVolume] = mkUnitQ(dimensionalAtom("[cup_br]", "cup", "cup"), 0.5, imperialPint)
+imperialGill: Unit[DVolume] = mkUnitQ(ucum("[gil_br]", "gill", "gill"), over(1, 4), imperialPint)
+imperialFluidOunce: Unit[DVolume] = mkUnitQ(ucum("[foz_br]", "fl oz", "fluid ounce"), over(1, 20), imperialPint)
+usGallon: Unit[DVolume] = mkUnitQ(ucum("[gal_us]", "gal", "gallon"), 231, cubic(inch))
+usQuart: Unit[DVolume] = mkUnitQ(ucum("[qt_us]", "qt", "quart"), over(1, 4), usGallon)
+usPint: Unit[DVolume] = mkUnitQ(ucum("[pt_us]", "pt", "pint"), over(1, 8), usGallon)
+usCup: Unit[DVolume] = mkUnitQ(ucum("[cup_us]", "cup", "cup"), over(1, 2), usPint)
+usGill: Unit[DVolume] = mkUnitQ(ucum("[gil_us]", "gill", "gill"), over(1, 4), usPint)
+usFluidOunce: Unit[DVolume] = mkUnitQ(ucum("[foz_us]", "fl oz", "fluid ounce"), over(1, 16), usPint)
+angstrom: Unit[DLength] = mkUnitQ(ucum("Ao", "Å", "Ångström"), 0.1, nano(meter))
+gauss: Unit[DMagneticFluxDensity] = mkUnitQ(ucum("G", "G", "Gauss"), 1e-4, tesla)
+
+
+__all__ = [
+    "electronVolt",
+    "calorie",
+    "unifiedAtomicMassUnit",
+    "dalton",
+    "percent",
+    "gee",
+    "yard",
+    "foot",
+    "inch",
+    "mil",
+    "mile",
+    "acre",
+    "usSurveyFoot",
+    "usSurveyInch",
+    "usSurveyMil",
+    "usSurveyYard",
+    "usSurveyMile",
+    "usSurveyAcre",
+    "poundMass",
+    "ounce",
+    "shortTon",
+    "poundForce",
+    "horsepower",
+    "slug",
+    "psi",
+    "nauticalMile",
+    "knot",
+    "revolution",
+    "solid",
+    "teaspoon",
+    "btu",
+    "year",
+    "decade",
+    "century",
+    "millennium",
+    "bar",
+    "atmosphere",
+    "technicalAtmosphere",
+    "mmHg",
+    "inHg_UCUM",
+    "inHg",
+    "inHg_NIST",
+    "torr",
+    "rad",
+    "stokes",
+    "degreeFahrenheit",
+    "degreeRankine",
+    "imperialGallon",
+    "imperialQuart",
+    "imperialPint",
+    "imperialCup",
+    "imperialGill",
+    "imperialFluidOunce",
+    "usGallon",
+    "usQuart",
+    "usPint",
+    "usCup",
+    "usGill",
+    "usFluidOunce",
+    "angstrom",
+    "gauss",
+]

@@ -24,20 +24,20 @@ union MaybeEvent[A] from Monadic[A]:
         case def __fmap__[B]:
             type(self, func: A -> B) -> MaybeEvent[B]
             case(Event(x), func) = Event(func(x))
-            case(e, _) = e
+            case(_, _) = NoEvent()
 
         @staticmethod
         def __pure__[B](x: B) -> MaybeEvent[B] = Event(x)
 
         case def __ap__:
             type(self, other: MaybeEvent[T.Any]) -> MaybeEvent[T.Any]
-            case(Event(func), other) = other.__fmap__(func)
-            case(e, _) = e
+            case(Event(func), other) = other.__fmap__(func)  # type: ignore
+            case(_, _) = NoEvent()
 
         case def __bind__[B]:
             type(self, func: A -> MaybeEvent[B]) -> MaybeEvent[B]
             case(Event(x), func) = func(x)
-            case(e, _) = e
+            case(_, _) = NoEvent()
 
         @staticmethod
         def __fail__(_: str) -> MaybeEvent[T.Any] = NoEvent()

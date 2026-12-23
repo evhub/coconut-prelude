@@ -27,10 +27,10 @@ union Shape:
 
 
 case def _mentions:
-    """Whether a type (or any in a list of them) has a type parameter in it."""
+    """Whether a type (or any in a list of them) has another in it, such as a type parameter."""
     type(tp: T.Any, param: T.Any) -> bool
     case(tps `isinstance` (list, tuple), param) = any(_mentions(tp, param) for tp in tps)
-    case(tp, param) = tp is param or param in getattr(tp, "__parameters__", ())
+    case(tp, param) = tp is param or _mentions(T.get_args(unalias(tp)), param)
 
 
 def shape_of(tp: T.Any, param: T.Any) -> Shape =

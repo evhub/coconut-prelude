@@ -43,7 +43,7 @@ case def merge[A, B]:
     type(h: Heap[A, B], i: Heap[A, B]) -> Heap[A, B]
     case(h, Empty()) = h
     case(Empty(), i) = i
-    case(Node(k, x, hs), Node(j, _, _) as i if k < j) = Node(k, x, (i, hs))
+    case(Node(k, x, hs), Node(j, _, _) as i if k < j) = Node(k, x, (i, hs))  # type: ignore
     case(h, Node(j, y, is_)) = Node(j, y, (h, is_))
 
 

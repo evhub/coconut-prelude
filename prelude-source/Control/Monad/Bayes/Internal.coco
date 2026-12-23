@@ -1,0 +1,187 @@
+"""
+What the modules of Control.Monad.Bayes share: a Measure, which is a program
+of draws from distributions and of scores, and the steps of running one.
+
+In Haskell, a model is polymorphic in its monad, and each way of inference is
+a monad transformer. Here a model is a value that they all interpret.
+"""
+
+import typing as T
+from itertools import accumulate as _accumulate
+from bisect import bisect_right as _bisect_right
+
+from prelude.base.classes import Generalizable, Monadic, Pure, asActionOf
+from prelude.base.trampoline import Bind
+from prelude.base.types import Unit
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Numeric.Log import Log
+from prelude.Statistics.Distribution import probability, quantile
+
+
+union Instruction:
+    """What a model does, besides putting what it does together."""
+    # a number between 0 and 1
+    data Random()
+    # a number from one of Statistics.Distribution's continuous distributions
+    data Draw(dist: T.Any)
+    # one from a discrete one
+    data Count(dist: T.Any)
+    # one of some values, with their probabilities
+    data Choice(values: T.Any[], probabilities: float[])
+    data Score(weight: Log)
+    # an action that isn't seen by whatever runs the model, except as its result
+    data Lift(action: T.Any)
+
+
+data Measure[A](action: T.Any) from Monadic[A], Generalizable:
+    """
+    type Measure a = forall m. MonadMeasure m => m a
+    type Distribution a = forall m. MonadDistribution m => m a
+    -- a model, which is made from random, normal, bernoulli, …, and factor (a
+    --  Distribution is one without any factors). It can be used in a monad
+    --  transformer without lift
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Measure[B] = Measure(Pure(x))
+
+    def __fmap__[B](self, func: A -> B) -> Measure[B] = Measure(Bind(self, x => Measure(Pure(func(x)))))
+
+    def __bind__[B](self, func: A -> Measure[B]) -> Measure[B] = Measure(Bind(self, func))
+
+    @staticmethod
+    def __liftIO__[B](io: Monadic[B]) -> Measure[B] = Measure(Lift(io))
+
+    def generalize(self) -> T.Any:
+        # (what's bound to it might be in the transformer already)
+        match self.action:
+            case Bind(m, cont):
+                return m.generalize().__bind__(cont)
+            case Pure(_) as pure_:
+                return pure_
+            case _:
+                return lift(self)
+
+    def __repr__(self) -> str = "<Measure>"
+
+
+type Distribution[A] = Measure[A]
+
+_done: Measure[Unit] = Measure(Pure(()))
+
+
+def asMeasure(m: T.Any) -> Measure[T.Any] = m if m `isinstance` Measure else m `asActionOf` _done
+
+
+type Conts = T.Tuple[T.Any, ...] | None
+
+
+union Step:
+    """Where a model that's being run has got to, with what's to be done after it as a linked list."""
+    data Done(x: T.Any)
+    data At(instruction: T.Any, conts: Conts)
+
+
+data _Rest(conts: Conts):
+    """What's left of a model, as what's to be done after its next instruction."""
+
+    def __call__(self, x: T.Any) -> Measure[T.Any] = Measure(Bind(Measure(Pure(x)), self))
+
+
+def start(m: T.Any) -> Step = _advance(asMeasure(m).action, None)
+
+
+def resume(x: T.Any, conts: Conts) -> Step = _advance(Pure(x), conts)
+
+
+def _advance(action: T.Any, conts: Conts) -> Step:
+    match action:
+        case Bind(m, cont):
+            return _advance(asMeasure(m).action, (cont, conts))
+        case Pure(x):
+            if conts is None:
+                return Done(x)
+            func, others = conts
+            if not func `isinstance` _Rest:
+                return _advance(asMeasure(func(x)).action, others)
+            # (one after another, they'd be a stack of continuations that only call the next)
+            inner = func.conts
+            return _advance(action, (
+                others if inner is None else inner if others is None else (inner[0], (_Rest(inner[1]), others))
+            ))
+        case _:
+            return At(action, conts)
+
+
+def remaining(step: Step) -> Measure[T.Any]:
+    """What's left of a model, as one."""
+    match step:
+        case Done(x):
+            return Measure(Pure(x))
+        case At(instruction, conts):
+            return Measure(Bind(Measure(instruction), _Rest(conts)))
+
+
+def again(instruction: T.Any, conts: Conts, func: Step -> Measure[T.Any]) -> Measure[T.Any] =
+    """Leaves an instruction to whatever runs the result, and goes on with func."""
+    Measure(Bind(Measure(instruction), x => func(resume(x, conts))))
+
+
+case def byChance:
+    """What an instruction gives for a number between 0 and 1 that's chosen at random."""
+    type(instruction: T.Any, u: float) -> T.Any
+    case(Random(), u) = u
+    case(Count(dist), u) = _discrete_quantile(dist, u, 0, 0.0)
+    case(Draw(dist), u) = quantile(dist, u)
+    case(Choice(values, ps), u) = values[pick(ps, u)]
+
+
+def pick(ps: float[], u: float) -> int:
+    """The index that a number from 0 to 1 is for."""
+    sums = [*_accumulate(ps)]
+    return min(_bisect_right(sums, u * sums[-1]), len(ps) - 1)
+
+
+#: how much of a discrete distribution is left out where there's no end to it
+_negligible = 1e-15
+
+
+def _discrete_quantile(dist: T.Any, u: float, n: int, before: float) -> int:
+    upto = before + probability(dist, n)
+    return n if u < upto or upto > 1 - _negligible else _discrete_quantile(dist, u, n + 1, upto)
+
+
+def outcomes(dist: T.Any) -> (int; float)$[]:
+    """The values of a discrete distribution, until the rest hardly ever happen."""
+
+    def next_(state: (int; float)) -> ((int; float); (int; float))?:
+        n, before = state
+        if before > 1 - _negligible:
+            return None
+        p = probability(dist, n)
+        return ((n, p), (n + 1, before + p))
+
+    return unfold(next_, (0, 0.0))
+
+
+__all__ = [
+    "Instruction",
+    "Random",
+    "Draw",
+    "Choice",
+    "Score",
+    "Lift",
+    "Measure",
+    "Distribution",
+    "asMeasure",
+    "Conts",
+    "Step",
+    "Done",
+    "At",
+    "start",
+    "resume",
+    "remaining",
+    "again",
+    "byChance",
+    "pick",
+    "outcomes",
+]

@@ -1,0 +1,106 @@
+"""Tests for Numeric.Log (log-domain) and Numeric.Integration.TanhSinh (integration)."""
+
+import math
+
+import pytest
+
+from prelude import cosh, exp, \fmap, log, mappend, mempty, read, show, signum, sin, sqrt
+from prelude.Numeric.Integration.TanhSinh import (
+    absolute, confidence, everywhere, nonNegative, relative, Result, simpson, trap,
+)
+from prelude.Numeric.Log import Exp, Log, product, toLog
+from prelude.Numeric.Log import \sum as logSum
+from prelude.Numeric.Log.Signed import SignedLog, SLExp, toSignedLog
+from prelude.tests.helpers import raised
+
+
+def close(x, y) = float(x) == pytest.approx(y)
+
+
+def test_arithmetic() -> None:
+    a, b = toLog(0.3), toLog(0.2)
+    assert close(a * b, 0.06) and close(a + b, 0.5) and close(a - b, 0.1) and close(a / b, 1.5) and close(a**2, 0.09)
+    assert close(1 - a, 0.7) and close(2 * a, 0.6) and close(1 / b, 5) and close(0.5 + a, 0.8)
+    assert a > b and b < a and a >= a and toLog(0.5) == 0.5 and toLog(1) == 1 and a != -1 and a != "x" and 0.25 < a
+    assert a - a == 0 and math.isnan((b - a).ln) and not toLog(0) and a
+    assert toLog(0) + 0 == 0 and toLog(0) * 5 == 0 and toLog(0) ** 0 == 1 and a + 0 == a
+    assert raised(() => toLog(-1)) `isinstance` ValueError
+    tiny = toLog(0.5) ** 5000
+    assert float(tiny) == 0 and tiny.ln == pytest.approx(5000 * math.log(0.5)) and close(tiny / tiny, 1)
+
+
+def test_sums() -> None:
+    assert close(logSum([0.1, toLog(0.2), 0.3]), 0.6) and logSum([]) == 0 and logSum([0, 0]) == 0
+    assert logSum([Exp(-10_000)] * 4).ln == pytest.approx(-10_000 + math.log(4))
+    assert close(product([0.5, 0.5, 4]), 1) and product([]) == 1
+
+
+def test_classes() -> None:
+    a = toLog(0.25)
+    assert show(a) == "0.25" and read(show(a)) == 0.25 and repr(Exp(-1.0)) == "Exp(-1.0)" and read("0.25", Log) == a
+    assert (
+        close(exp(a), math.exp(0.25)) and close(sqrt(a), 0.5) and close(log(toLog(5)), math.log(5)) and signum(a) == 1
+    )
+    assert fmap((.+1), Exp(1)) == Exp(2) and mappend(a, a) == 0.5 and a `mappend` mempty == a
+    assert hash(toLog(1)) == hash(Exp(0.0)) and round(toLog(2.6)) == 3 and math.floor(toLog(2.6)) == 2
+
+
+def test_signed() -> None:
+    values = [-3, -2, -0.5, 0, 0.5, 2, 3]
+    signs = [*map(toSignedLog, values)]
+    pairs = [*cartesian_product(values, repeat=2)]
+    for_both = def (op) => [op(toSignedLog(x), toSignedLog(y)) for x, y in pairs]
+    assert [close(z, x + y) for z, (x, y) in zip(for_both((+)), pairs)] == [True] * 49
+    assert [close(z, x * y) for z, (x, y) in zip(for_both((*)), pairs)] == [True] * 49
+    assert [close(z, x - y) for z, (x, y) in zip(for_both((-)), pairs)] == [True] * 49
+    assert for_both((<)) == [x < y for x, y in pairs] and for_both((==)) == [x == y for x, y in pairs]
+    assert sorted(reversed(signs)) == signs and [float(signum(x)) for x in signs] == [-1, -1, -1, 0, 1, 1, 1]
+    a = toSignedLog(-2)
+    assert (
+        close(a**3, -8)
+        and close(a**2, 4)
+        and close(a**-1, -0.5)
+        and a**0 == 1
+        and close(1 / a, -0.5)
+        and close(1 - a, 3)
+    )
+    assert (
+        math.isnan(float(a**0.5))
+        and math.isnan(float(sqrt(a)))
+        and close(sin(a), math.sin(-2))
+        and close(cosh(a), math.cosh(2))
+    )
+    assert (
+        SLExp(False, 0.0) == -1 and repr(SLExp(False, 0.0)) == "SLExp(False, 0.0)" and show(toSignedLog(-1)) == "-1.0"
+    )
+    assert (
+        read("-1.0", SignedLog) == -1
+        and toSignedLog(toLog(1)) == 1
+        and a != "x"
+        and mappend(a, -a) == 0 == -toSignedLog(0)
+    )
+    assert close((a**5001 + a**5000) / a**5000, -1)
+
+
+def test_integration() -> None:
+    result = absolute(1e-6, trap(math.sin, math.pi / 2, math.pi))
+    assert result.result == pytest.approx(1, abs=1e-9) and result.evaluations == 49 and result.errorEstimate < 1e-7
+    assert absolute(1e-6, simpson(math.sin, 0, math.pi)).result == pytest.approx(2, abs=1e-7)
+    assert absolute(1e-6, trap(math.sin, math.pi, 0)).result == pytest.approx(-2, abs=1e-7)
+    # with a singularity at one end
+    assert absolute(1e-6, trap(x => 1 / math.sqrt(math.sin(x)), 0, 1)).result == pytest.approx(
+        2.03480500404275, abs=1e-6
+    )
+    assert relative(1e-9, everywhere(trap, x => math.exp(-x * x))).result == pytest.approx(
+        math.sqrt(math.pi), abs=1e-9
+    )
+    assert relative(1e-9, nonNegative(trap, x => math.exp(-x))).result == pytest.approx(1, abs=1e-9)
+    low, high = confidence(absolute(1e-3, trap(x => x**3, 0, 1)))
+    assert low < 0.25 < high
+    everything = list(trap(math.exp, 0, 1))
+    assert [r.evaluations for r in everything] == [13, 25, 49, 97, 193, 385, 769]
+    assert everything[-1].result == pytest.approx(math.e - 1, abs=1e-12)
+    # what never gets as good as it should
+    assert relative(1e-12, trap(x => float(x > 0.3), 0, 1)).result == pytest.approx(0.7, abs=5e-3)
+    assert read(show(Result(1.0, 0.5, 3)), Result) == Result(1.0, 0.5, 3)
+    assert show(Result(1.0, 0.5, 3)) == "Result {result = 1.0, errorEstimate = 0.5, evaluations = 3}"

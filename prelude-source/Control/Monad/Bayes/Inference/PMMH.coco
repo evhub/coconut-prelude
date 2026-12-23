@@ -1,0 +1,43 @@
+"""
+Control.Monad.Bayes.Inference.PMMH: particle marginal Metropolis-Hastings, for
+a model with a few parameters and many hidden variables: MCMC finds the
+parameters, and SMC how likely each choice of them is.
+"""
+
+from prelude.Control.Monad.Bayes.Class import Bayesian
+from prelude.Control.Monad.Bayes.Inference.MCMC import MCMCConfig, mcmc
+from prelude.Control.Monad.Bayes.Inference.SMC import SMCConfig, smc
+from prelude.Control.Monad.Bayes.Internal import Measure
+from prelude.Control.Monad.Bayes.Population import Particles, pushEvidence, runPopulationT
+from prelude.Control.Monad.Bayes.Weighted import untraced
+import typing as T
+
+
+def pmmh[A, B](
+    mcmcConfig: MCMCConfig, smcConfig: SMCConfig, param: Measure[A], model: A -> Measure[B],
+) -> Measure[T.List[Particles[B]]] =
+    """
+    pmmh
+        :: MonadDistribution m
+        => MCMCConfig -> SMCConfig (WeightedT m) -> TracedT (WeightedT m) a1 -> (a1 -> SequentialT (PopulationT (WeightedT m)) a2)
+        -> m [[(a2, Log Double)]]
+    -- the results for each step's parameters, with their weights
+    """
+    mcmc(mcmcConfig, param.__bind__(x => untraced(runPopulationT(pushEvidence(smc(smcConfig, model(x)))))))
+
+
+def pmmhBayesianModel[A, B](
+    mcmcConfig: MCMCConfig, smcConfig: SMCConfig, model: Bayesian[A, B],
+) -> Measure[T.List[Particles[B]]] =
+    """
+    pmmhBayesianModel
+        :: MonadMeasure m
+        => MCMCConfig -> SMCConfig (WeightedT m) -> (forall m'. MonadMeasure m' => Bayesian m' a1 a2) -> m [[(a2, Log Double)]]
+    """
+    pmmh(mcmcConfig, smcConfig, model.prior, model.generative)
+
+
+__all__ = [
+    "pmmh",
+    "pmmhBayesianModel",
+]

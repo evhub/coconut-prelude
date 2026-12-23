@@ -97,6 +97,9 @@ coconut-prelude reimplements Haskell's `base` in Coconut. One goal is to find ou
 | aeson's `Parser` monad and its error paths | `Either` with the path prepended to the message on the way out (`_at("." + key, ...)`) | `Data.Aeson` |
 | `Data.Vector` (`generate`, `iterateN`, `unfoldrN`, `imap`, `izipWith`, `constructN`, scans) | tuples, built with `range \|> map`, `iterate(f, x)$[:n]`, `unfold(...)$[:n]`, `enumerate \|> starmap`, `map(f, count(), v1, v2)`, `iterate(v => v + (f(v),), ())$[n]`, and `scan` | `Data.Vector` |
 | `accum` (combining several updates per index) | `collectby$(.[0], value_func=.[1])`, then `reduce` per index | `Data.Vector` |
+| Dimensions as types, whose arithmetic the compiler does (dimensional's `Quantity DLength Double -> Quantity DTime Double -> Quantity DVelocity Double`) | Python's types can't add exponents | each quantity has its dimension at runtime, which arithmetic checks; pyright knows a sum's dimension but not a product's, until it's given a type: `def speed(…) -> Velocity[float]` |
+| A model that's any `MonadMeasure`, so that each stack of transformers runs it in its own way (monad-bayes) | no return-type dispatch | the model is a program of instructions (`Draw`, `Choice`, `Score`), which each way of inference interprets |
+| Substitution as a monad's bind (bound's `Scope b f a`) | no higher-kinded types, so pyright doesn't know a scope's terms, only its variables | `makeBound(Exp)` writes the instance from the fields' annotations, as `deriving("Functor")` does |
 
 ## Features that work, with friction
 

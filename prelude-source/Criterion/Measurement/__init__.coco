@@ -128,7 +128,7 @@ case def _combined:
     """Two values of one of the fields together."""
     type(name: str, a: T.Any, b: T.Any) -> T.Any
     case("measPeakMbAllocated", a, b) = liftA2(max, a, b)
-    case(_, a, b if a `isinstance` Maybe) = liftA2(_op.add, a, b)
+    case(_, a, b if a `isinstance` Maybe) = liftA2(_op.add, a, b)  # type: ignore
     case(_, a, b) = a + b
 
 

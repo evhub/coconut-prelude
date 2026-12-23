@@ -127,7 +127,7 @@ union Tree[A]:
 
         case def __toList__:
             type(self) -> A$[]
-            case(Node(l, x, r)) = toList(l) :: (x,) :: toList(r)
+            case(Node(l, x, r)) = toList(l) :: (x,) :: toList(r)  # type: ignore
             case(Leaf()) = ()
 
 

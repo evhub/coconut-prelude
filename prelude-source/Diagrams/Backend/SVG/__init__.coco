@@ -260,7 +260,7 @@ def _stop(stop: GradientStop) -> Element:
 
 case def _gradient:
     """The definition of a gradient, if a texture has one."""
-    type(key: str, texture: Texture) -> Element
+    type(key: str, texture: Texture?) -> Element
     case(key, LG(LGradient(stops, P(start), P(end), t, spread))) = linearGradient_([
         Id_ <<- key,
         X1_ <<- _number(start.x),
@@ -437,7 +437,7 @@ case def _drawn_prim:
     case(prefix, style, used, element `isinstance` Element) = _clipped(prefix, style, used, element)
     case(prefix, style, used, x if x `defines` "__render__") =
         _drawn_prim(prefix, style, used, method(x, "__render__")(SVG()))
-    case(_, _, _, x) = noInstance("Renderable", x, "__render__")
+    case(_, _, _, x) = noInstance("Renderable", x)
 
 
 case def _text_alignment:

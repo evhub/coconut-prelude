@@ -1,0 +1,209 @@
+"""
+Control.Monad.Bayes.Enumerator: the exact distribution of a model whose draws
+all have finitely many values.
+
+    enumerator(sprinkler())    # [(False, 0.6...), (True, 0.3...)]
+
+Every way that a model can go is followed. The values of poisson and
+geometric go on forever, so here they end once the rest all together have a
+probability below 1e-15.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.Control.Monad.Bayes.Class import logCategorical, score, uniformD
+from prelude.Control.Monad.Bayes.Internal import (
+    At,
+    Choice,
+    Count,
+    Done,
+    Lift,
+    Measure,
+    Score,
+    outcomes,
+    resume,
+    start,
+)
+from prelude.Numeric.Log import Log, toLog
+from prelude.Numeric.Log import \sum as _logSum
+
+type Enumerator[A] = Measure[A]
+
+
+def _followed(todo: T.Any, done: T.Any) -> T.Any:
+    """
+    The results of a model with their weights, last first, as a linked list.
+    todo is another of what's left to be followed: iterators of the weights
+    of values that were drawn, and what they lead to.
+    """
+    if todo is None:
+        return done
+    ways, rest_ = todo
+    match next(ways, None):
+        case None:
+            return _followed(rest_, done)
+        case (Done(x), weight):
+            return _followed(todo, ((x, weight), done))
+        case (At(Score(w), conts), weight):
+            return _followed((iter([(resume((), conts), weight * w)]), todo), done)
+        case (At(instruction, conts), weight):
+            each = ((resume(x, conts), weight * p) for x, p in _values(instruction))
+            return _followed((each, todo), done)
+
+
+case def _values:
+    """What a draw can give, with the probabilities."""
+    type(instruction: T.Any) -> (T.Any; Log | float)$[]
+    case(Choice(values, ps)) = zip(values, ps)
+    case(Count(dist)) = outcomes(dist)
+    case(Lift(m) if m `isinstance` Measure) = logExplicit(m)
+    case(Lift(_)):
+        raise ValueError("a model that does IO can't be enumerated")
+    case(_):
+        raise ValueError("infinitely supported random variables are not supported in Enumerator")
+
+
+def logExplicit[A](m: Measure[A]) -> T.List[(A; Log)] =
+    """
+    logExplicit :: Enumerator a -> [(a, Log Double)]
+    -- every way that a model can go, with its weight
+    """
+    [*unfold(ident, _followed((iter([(start(m), Log(0.0))]), None), None))][::-1]
+
+
+def explicit[A](m: Measure[A]) -> T.List[(A; float)] =
+    """
+    explicit :: Enumerator a -> [(a, Double)]
+    """
+    [(x, float(w)) for x, w in logExplicit(m)]
+
+
+def evidence(m: Measure[T.Any]) -> Log =
+    """
+    evidence :: Enumerator a -> Log Double
+    -- the weights of all of the ways together
+    """
+    _logSum(w for _, w in logExplicit(m))
+
+
+def compact[A](weighted: (A; T.Any)$[]) -> T.List[(A; T.Any)]:
+    """
+    compact :: (Num r, Ord a, Ord r) => [(a, r)] -> [(a, r)]
+    -- each value once, with the most likely first
+    """
+    totals: T.Dict[T.Any, T.Any] = weighted |> collectby$((def ((x, _)) => x), value_func=(def ((_, w)) => w), reduce_func=(+))
+    return sorted(sorted(totals.items(), key=.[0]), key=(def ((_, w)) => -w))
+
+
+def normalizeWeights[A](weighted: (A; T.Any)$[]) -> T.List[(A; T.Any)]:
+    """
+    normalizeWeights :: Fractional b => [(a, b)] -> [(a, b)]
+    """
+    pairs = list(weighted)
+    total = reduce((+), [w for _, w in pairs], 0)
+    return [(x, w / total) for x, w in pairs]
+
+
+def enumerator[A](m: Measure[A]) -> T.List[(A; float)]:
+    """
+    enumerator :: Ord a => Enumerator a -> [(a, Double)]
+    -- the values that a model can have, with their probabilities, given its factors
+    """
+    ways = logExplicit(m)
+    total = _logSum(w for _, w in ways)
+    return [(x, p) for x, p in compact((x, float(w / total)) for x, w in ways) if p != 0]
+
+
+enumerate_ = enumerator
+
+
+def mass[A](m: Measure[A], x: A) -> float =
+    """
+    mass :: Ord a => Enumerator a -> a -> Double
+    -- the probability of one value
+    """
+    dict(enumerator(m)).get(x, 0.0)
+
+
+def expectation[A](func: A -> float, m: Measure[A]) -> float:
+    """
+    expectation :: (a -> Double) -> Enumerator a -> Double
+    -- the mean of a function of the result
+    """
+    ways = logExplicit(m)
+    total = _logSum(w for _, w in ways)
+    return _math.fsum(func(x) * float(w / total) for x, w in ways)
+
+
+def normalForm[A](m: Measure[A]) -> T.List[(A; float)] =
+    """
+    normalForm :: Ord a => Enumerator a -> [(a, Double)]
+    -- each value once, with its weight
+    """
+    [(x, w) for x, w in compact(explicit(m)) if w != 0]
+
+
+def toEmpirical[A](xs: A$[]) -> T.List[(A; float)] =
+    """
+    toEmpirical :: (Fractional b, Ord a, Ord b) => [a] -> [(a, b)]
+    -- how often each of these is there, as in a sample
+    """
+    normalizeWeights(compact((x, 1) for x in xs))
+
+
+def toEmpiricalWeighted[A](weighted: (A; T.Any)$[]) -> T.List[(A; T.Any)] =
+    """
+    toEmpiricalWeighted :: (Fractional b, Ord a, Ord b) => [(a, b)] -> [(a, b)]
+    -- the same for a sample with weights
+    """
+    normalizeWeights(compact(weighted))
+
+
+def fromList[A](weighted: (A; Log | float)$[]) -> Measure[A]:
+    """
+    fromList :: [(a, Log Double)] -> Enumerator a
+    -- a model with these results, and their weights
+    """
+    pairs = [(x, toLog(w)) for x, w in weighted]
+    total = _logSum(w for _, w in pairs)
+    values = tuple(x for x, _ in pairs)
+    chosen = Measure(Choice(values, [float(w / total) for _, w in pairs])) if total else uniformD(values)
+    return score(total).__bind__(_ => chosen)
+
+
+def enumerateToDistribution[A](m: Measure[A]) -> Measure[A]:
+    """
+    enumerateToDistribution :: MonadDistribution n => Enumerator a -> n a
+    -- a model without factors that has the same distribution
+    """
+    ways = logExplicit(m)
+    return logCategorical([w for _, w in ways]).__fmap__(i => ways[i][0])
+
+
+def removeZeros[A](m: Measure[A]) -> Measure[A] =
+    """
+    removeZeros :: Enumerator a -> Enumerator a
+    -- without the ways that have been ruled out
+    """
+    fromList((x, w) for x, w in logExplicit(m) if w)
+
+
+__all__ = [
+    "Enumerator",
+    "logExplicit",
+    "explicit",
+    "evidence",
+    "compact",
+    "normalizeWeights",
+    "enumerator",
+    "enumerate_",
+    "mass",
+    "expectation",
+    "normalForm",
+    "toEmpirical",
+    "toEmpiricalWeighted",
+    "fromList",
+    "enumerateToDistribution",
+    "removeZeros",
+]

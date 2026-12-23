@@ -30,15 +30,15 @@ union Wide[A] from Monadic[A]:
 
         case def __or__[B]:
             type(self, other: Wide[B]) -> Wide[A | B]
-            case(Bottom(), y) = y
-            case(x, Bottom()) = x
-            case(x, y) = x if x == y else Top()
+            case(Bottom(), y) = y  # type: ignore
+            case(x, Bottom()) = x  # type: ignore
+            case(x, y) = x if x == y else Top()  # type: ignore
 
         case def __and__[B]:
             type(self, other: Wide[B]) -> Wide[A | B]
-            case(Top(), y) = y
-            case(x, Top()) = x
-            case(x, y) = x if x == y else Bottom()
+            case(Top(), y) = y  # type: ignore
+            case(x, Top()) = x  # type: ignore
+            case(x, y) = x if x == y else Bottom()  # type: ignore
 
         @staticmethod
         def __bottom__() -> Wide[T.Any] = Bottom()

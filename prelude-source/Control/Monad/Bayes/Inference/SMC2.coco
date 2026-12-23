@@ -1,0 +1,39 @@
+"""
+Control.Monad.Bayes.Inference.SMC2: PMMH's job, done one observation at a
+time: a population of parameters, each of which has a population of the
+hidden variables.
+"""
+
+from prelude.Control.Monad.Bayes.Inference.MCMC import MCMCConfig
+from prelude.Control.Monad.Bayes.Inference.RMSMC import rmsmc
+from prelude.Control.Monad.Bayes.Inference.SMC import SMCConfig, smcPush
+from prelude.Control.Monad.Bayes.Internal import Measure
+from prelude.Control.Monad.Bayes.Population import Particles, PopulationT, resampleMultinomial, runPopulationT
+from prelude.Control.Monad.Bayes.Weighted import untraced
+
+
+def smc2[A, B](
+    k: int, n: int, p: int, t: int, param: Measure[B], model: B -> Measure[A]
+) -> PopulationT[Particles[A]] =
+    """
+    smc2
+        :: MonadDistribution m
+        => Int -> Int -> Int -> Int -> SequentialT (TracedT (PopulationT m)) b -> (b -> SequentialT (PopulationT (SMC2 m)) a)
+        -> PopulationT m [(a, Log Double)]
+    -- with k observations, n hidden variables for each of p parameters, and t
+    --  steps of MCMC for each observation
+    """
+    rmsmc(
+        MCMCConfig(numMCMCSteps=t),
+        SMCConfig(resampleMultinomial, numSteps=k, numParticles=p),
+        param.__bind__(
+            x => untraced(
+                runPopulationT(smcPush(SMCConfig(resampleMultinomial, numSteps=k, numParticles=n), model(x)))
+            )
+        ),
+    )
+
+
+__all__ = [
+    "smc2",
+]

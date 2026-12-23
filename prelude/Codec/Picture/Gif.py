@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xce76b8b0
+# __coconut_hash__ = 0xc11aa3ce
 
-# Compiled with Coconut version 3.4.0-post_dev35
+# Compiled with Coconut version 3.4.0-post_dev36
 # This file was compiled from ../../../prelude-source/Codec/Picture/Gif.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,67 +19,71 @@ Codec.Picture.Gif: GIF files, which can be animations.
 
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
-import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev35', '39', True)
-_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
-_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
-_coconut_pop_path = False
-_coconut_other_header = None
-if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
-    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
-    #  use the header that was already loaded for this package if there is one, since running it again would give
-    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
-    _coconut_other_header = _coconut_cached__coconut__
-    if _coconut_other_header is not None:
-        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
-    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
-    if _coconut_loaded_header is not None:
-        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
-    else:
-        _coconut_sys.modules.pop('__coconut__', None)
-        _coconut_sys.path.insert(0, _coconut_file_dir)
-        _coconut_pop_path = True
-        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
-        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
-            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
-            import __coconut__ as _coconut__coconut__
-            _coconut__coconut__.__name__ = _coconut_full_module_name
-            for _coconut_v in vars(_coconut__coconut__).values():
-                if getattr(_coconut_v, "__module__", None) == '__coconut__':
-                    try:
-                        _coconut_v.__module__ = _coconut_full_module_name
-                    except AttributeError:
-                        _coconut_v_type = type(_coconut_v)
-                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
-                            _coconut_v_type.__module__ = _coconut_full_module_name
-            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+TYPE_CHECKING = False
+if not TYPE_CHECKING:
+    import os as _coconut_os
+    _coconut_header_info = ('3.4.0-post_dev36', '39', True)
+    _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+    _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+    _coconut_pop_path = False
+    _coconut_other_header = None
+    if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+        # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+        #  use the header that was already loaded for this package if there is one, since running it again would give
+        #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+        _coconut_other_header = _coconut_cached__coconut__
+        if _coconut_other_header is not None:
+            _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+        if _coconut_loaded_header is not None:
+            _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+        else:
+            _coconut_sys.modules.pop('__coconut__', None)
+            _coconut_sys.path.insert(0, _coconut_file_dir)
+            _coconut_pop_path = True
+            _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+            if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+                _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+                import __coconut__ as _coconut__coconut__
+                _coconut__coconut__.__name__ = _coconut_full_module_name
+                for _coconut_v in vars(_coconut__coconut__).values():
+                    if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                        try:
+                            _coconut_v.__module__ = _coconut_full_module_name
+                        except AttributeError:
+                            _coconut_v_type = type(_coconut_v)
+                            if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                                _coconut_v_type.__module__ = _coconut_full_module_name
+                _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
 from __coconut__ import *  # pyright: ignore[reportAssignmentType]
 from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_SupportsLt, _coconut_SupportsLe, _coconut_SupportsGt, _coconut_SupportsGe, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_matched_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
-if _coconut_pop_path:
-    _coconut_sys.path.pop(0)
-    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
-    if _coconut_loaded_header is not None:
-        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
-        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
-        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
-if _coconut_other_header is not None:
-    _coconut_sys.modules['__coconut__'] = _coconut_other_header
-try:
-    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
-except NameError:
-    pass
-else:
-    if __file__ and '__coconut_cache__' in __file__:
-        _coconut_file_comps = []
-        while __file__:
-            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
-            if not _coconut_file_comp:
-                _coconut_file_comps.append(__file__)
-                break
-            if _coconut_file_comp != '__coconut_cache__':
-                _coconut_file_comps.append(_coconut_file_comp)
-        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+if not TYPE_CHECKING:
+    if _coconut_pop_path:
+        _coconut_sys.path.pop(0)
+        _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+        if _coconut_loaded_header is not None:
+            _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+            _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+            _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_other_header
+if not TYPE_CHECKING:
+    try:
+        __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+    except NameError:
+        pass
+    else:
+        if __file__ and '__coconut_cache__' in __file__:
+            _coconut_file_comps = []
+            while __file__:
+                __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+                if not _coconut_file_comp:
+                    _coconut_file_comps.append(__file__)
+                    break
+                if _coconut_file_comp != '__coconut_cache__':
+                    _coconut_file_comps.append(_coconut_file_comp)
+            __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
 
 # Compiled Coconut: -----------------------------------------------------------
 
@@ -895,7 +899,41 @@ if TYPE_CHECKING:  #281 (line in Coconut source)
     def _checked(spec: GifEncode) -> _coconut.typing.Optional[str]:  #281 (line in Coconut source)
         """What's wrong with what's to be written, if anything is."""  #281 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #281 (line in Coconut source)
+        if _coconut.isinstance(spec, GifEncode):  #284 (line in Coconut source)
+            width = spec.geWidth  #284 (line in Coconut source)
+            height = spec.geHeight  #284 (line in Coconut source)
+            shared = spec.gePalette  #284 (line in Coconut source)
+            background = spec.geBackground  #284 (line in Coconut source)
+            frames = spec.geFrames  #284 (line in Coconut source)
+            _coconut_where_numbers_0 = lambda wrong: [i for i, frame in enumerate(frames) if wrong(frame)]  #285 (line in Coconut source)
+            _coconut_where_sized_0 = lambda n: 0 < n <= 0xFFFF  #286 (line in Coconut source)
+            _coconut_where_length_0 = lambda palette: palette.x.imageWidth if (isinstance)(palette, Just) else 0  #287 (line in Coconut source)
+            _coconut_where_valid_0 = lambda palette: (isinstance)(palette, Nothing) or (  #288 (line in Coconut source)
+                palette.x.imageHeight == 1 and 0 < palette.x.imageWidth <= 256)  #289 (line in Coconut source)
+            _coconut_where_size_of_0 = lambda palette: _coconut_where_length_0(palette) or _coconut_where_length_0(shared)  #291 (line in Coconut source)
+            _coconut_where_checks_0 = [  #292 (line in Coconut source)
+                (not frames, "No GIF frames"),  #293 (line in Coconut source)
+                (not (_coconut_where_sized_0(width) and _coconut_where_sized_0(height)), "Invalid screen bounds"), (  #294 (line in Coconut source)
+                    _coconut_where_numbers_0(lambda f: not (_coconut_where_sized_0(f.gfPixels.imageWidth) and _coconut_where_sized_0(f.gfPixels.imageHeight))),  #296 (line in Coconut source)
+                    "GIF frames with invalid bounds: "),  #297 (line in Coconut source)
+                    (_coconut_where_numbers_0(lambda f: not (  #300 (line in Coconut source)
+                        0 <= f.gfXOffset <= width - f.gfPixels.imageWidth  #301 (line in Coconut source)
+                        and 0 <= f.gfYOffset <= height - f.gfPixels.imageHeight)),  #302 (line in Coconut source)
+                    "GIF frames out of screen bounds: "),  #304 (line in Coconut source)
+                (not _coconut_where_valid_0(shared), "Invalid global palette size"),  #306 (line in Coconut source)
+                (_coconut_where_numbers_0(lambda f: not _coconut_where_valid_0(f.gfPalette)), "Invalid palette size in GIF frames: "), (  #307 (line in Coconut source)
+                    (isinstance)(background, Just) and not background.x < _coconut_where_size_of_0(shared),  #309 (line in Coconut source)
+                    "GIF background index absent from global palette"),  #310 (line in Coconut source)
+                    (_coconut_where_numbers_0(lambda f: (isinstance)(f.gfTransparent, Just) and not f.gfTransparent.x < _coconut_where_size_of_0(f.gfPalette)),  #313 (line in Coconut source)
+                    "GIF transparent index absent from palettes for frames: "),  #314 (line in Coconut source)
+                    (_coconut_where_numbers_0(lambda f: max(f.gfPixels.imageData) >= _coconut_where_size_of_0(f.gfPalette)),  #317 (line in Coconut source)
+                    "GIF image frames with color indexes missing from palette: ")]  #318 (line in Coconut source)
+            _coconut_where_problems_0 = (said + (str(wrong) if (isinstance)(wrong, list) else "") for wrong, said in _coconut_where_checks_0 if wrong)  #321 (line in Coconut source)
+
+
+            return next(_coconut_where_problems_0, None)  #284 (line in Coconut source)
+
+        raise _coconut.NotImplementedError  #281 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(spec: GifEncode) -> None:  #281 (line in Coconut source)
         if _coconut.isinstance(spec, GifEncode):  #281 (line in Coconut source)
             pass  #281 (line in Coconut source)
@@ -912,17 +950,6 @@ else:  #281 (line in Coconut source)
 
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #281 (line in Coconut source)
         if not _coconut_match_check_2:  #284 (line in Coconut source)
-            if TYPE_CHECKING:  #284 (line in Coconut source)
-                _coconut_match_set_name_width = _coconut_sentinel  #284 (line in Coconut source)
-                _coconut_match_set_name_height = _coconut_sentinel  #284 (line in Coconut source)
-                _coconut_match_set_name_shared = _coconut_sentinel  #284 (line in Coconut source)
-                _coconut_match_set_name_background = _coconut_sentinel  #284 (line in Coconut source)
-                _coconut_match_set_name_frames = _coconut_sentinel  #284 (line in Coconut source)
-                width = _coconut_sentinel  #284 (line in Coconut source)
-                height = _coconut_sentinel  #284 (line in Coconut source)
-                shared = _coconut_sentinel  #284 (line in Coconut source)
-                background = _coconut_sentinel  #284 (line in Coconut source)
-                frames = _coconut_sentinel  #284 (line in Coconut source)
             if _coconut_match_args_len == 1:  #284 (line in Coconut source)
                 _coconut_match_temp_9 = _coconut_match_args[0]  #284 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_9, GifEncode):  #284 (line in Coconut source)
@@ -948,8 +975,7 @@ else:  #281 (line in Coconut source)
                 _coconut_where_valid_0 = lambda palette: (isinstance)(palette, Nothing) or (  #288 (line in Coconut source)
                     palette.x.imageHeight == 1 and 0 < palette.x.imageWidth <= 256)  #289 (line in Coconut source)
                 _coconut_where_size_of_0 = lambda palette: _coconut_where_length_0(palette) or _coconut_where_length_0(shared)  #291 (line in Coconut source)
-                _coconut_where_checks_0 = [  #292 (line in Coconut source)
-                    (not frames, "No GIF frames"),  #293 (line in Coconut source)
+                _coconut_where_checks_0 = [(not frames, "No GIF frames"),  #293 (line in Coconut source)
                     (not (_coconut_where_sized_0(width) and _coconut_where_sized_0(height)), "Invalid screen bounds"), (  #294 (line in Coconut source)
                         _coconut_where_numbers_0(lambda f: not (_coconut_where_sized_0(f.gfPixels.imageWidth) and _coconut_where_sized_0(f.gfPixels.imageHeight))),  #296 (line in Coconut source)
                         "GIF frames with invalid bounds: "),  #297 (line in Coconut source)
@@ -996,7 +1022,16 @@ if TYPE_CHECKING:  #330 (line in Coconut source)
     @_coconut_tco  #330 (line in Coconut source)
     def _looping(looping: GifLooping) -> bytes:  #330 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #330 (line in Coconut source)
+        if _coconut.isinstance(looping, LoopingNever):  #332 (line in Coconut source)
+            return b""  #332 (line in Coconut source)
+        if _coconut.isinstance(looping, LoopingForever):  #333 (line in Coconut source)
+            return _looping(LoopingRepeat(0))  #333 (line in Coconut source)
+        if _coconut.isinstance(looping, LoopingRepeat):  #334 (line in Coconut source)
+            times = looping.times  #334 (line in Coconut source)
+            return b"\x21\xff\x0bNETSCAPE2.0\x03\x01" + pack("<HB", times, 0)  #334 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #330 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(looping: GifLooping) -> None:  #330 (line in Coconut source)
         if _coconut.isinstance(looping, LoopingNever) or _coconut.isinstance(looping, LoopingForever) or _coconut.isinstance(looping, LoopingRepeat):  #330 (line in Coconut source)
             pass  #330 (line in Coconut source)
@@ -1014,8 +1049,6 @@ else:  #330 (line in Coconut source)
             _coconut_match_check_3 = False  # type: _coconut.bool  #330 (line in Coconut source)
             _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #330 (line in Coconut source)
 
-            if TYPE_CHECKING:  #330 (line in Coconut source)
-                _coconut_match_args_orig = _coconut_match_args  #330 (line in Coconut source)
             _coconut_match_args_len = _coconut.len(_coconut_match_args)  #330 (line in Coconut source)
             if not _coconut_match_check_3:  #332 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #332 (line in Coconut source)
@@ -1030,8 +1063,6 @@ else:  #330 (line in Coconut source)
                     return b""  #332 (line in Coconut source)
 
             if not _coconut_match_check_3:  #333 (line in Coconut source)
-                if TYPE_CHECKING:  #333 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #333 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #333 (line in Coconut source)
                     _coconut_match_temp_13 = _coconut_match_args[0]  #333 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_13, LoopingForever):  #333 (line in Coconut source)
@@ -1053,10 +1084,6 @@ else:  #330 (line in Coconut source)
 
 
             if not _coconut_match_check_3:  #334 (line in Coconut source)
-                if TYPE_CHECKING:  #334 (line in Coconut source)
-                    _coconut_match_args = _coconut_match_args_orig  #334 (line in Coconut source)
-                    _coconut_match_set_name_times = _coconut_sentinel  #334 (line in Coconut source)
-                    times = _coconut_sentinel  #334 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #334 (line in Coconut source)
                     _coconut_match_temp_15 = _coconut_match_args[0]  #334 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_15, LoopingRepeat):  #334 (line in Coconut source)
@@ -1083,7 +1110,20 @@ else:  #330 (line in Coconut source)
 if TYPE_CHECKING:  #337 (line in Coconut source)
     def _disposal_code(method: GifDisposalMethod) -> int:  #337 (line in Coconut source)
 
-        return _coconut.typing.cast(_coconut.typing.Any, ...)  #337 (line in Coconut source)
+        if _coconut.isinstance(method, DisposalAny):  #339 (line in Coconut source)
+            return 0  #339 (line in Coconut source)
+        if _coconut.isinstance(method, DisposalDoNot):  #340 (line in Coconut source)
+            return 1  #340 (line in Coconut source)
+        if _coconut.isinstance(method, DisposalRestoreBackground):  #341 (line in Coconut source)
+            return 2  #341 (line in Coconut source)
+        if _coconut.isinstance(method, DisposalRestorePrevious):  #342 (line in Coconut source)
+            return 3  #342 (line in Coconut source)
+        if _coconut.isinstance(method, DisposalUnknown):  #343 (line in Coconut source)
+            code = method.code  #343 (line in Coconut source)
+            return code & 7  #343 (line in Coconut source)
+
+
+        raise _coconut.NotImplementedError  #337 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_2(method: GifDisposalMethod) -> None:  #337 (line in Coconut source)
         if _coconut.isinstance(method, DisposalAny) or _coconut.isinstance(method, DisposalDoNot) or _coconut.isinstance(method, DisposalRestoreBackground) or _coconut.isinstance(method, DisposalRestorePrevious) or _coconut.isinstance(method, DisposalUnknown):  #337 (line in Coconut source)
             pass  #337 (line in Coconut source)
@@ -1097,8 +1137,6 @@ else:  #337 (line in Coconut source)
         _coconut_match_check_4 = False  # type: _coconut.bool  #337 (line in Coconut source)
         _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #337 (line in Coconut source)
 
-        if TYPE_CHECKING:  #337 (line in Coconut source)
-            _coconut_match_args_orig = _coconut_match_args  #337 (line in Coconut source)
         _coconut_match_args_len = _coconut.len(_coconut_match_args)  #337 (line in Coconut source)
         if not _coconut_match_check_4:  #339 (line in Coconut source)
             if _coconut_match_args_len == 1:  #339 (line in Coconut source)
@@ -1113,8 +1151,6 @@ else:  #337 (line in Coconut source)
                 return 0  #339 (line in Coconut source)
 
         if not _coconut_match_check_4:  #340 (line in Coconut source)
-            if TYPE_CHECKING:  #340 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #340 (line in Coconut source)
             if _coconut_match_args_len == 1:  #340 (line in Coconut source)
                 _coconut_match_temp_19 = _coconut_match_args[0]  #340 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_19, DisposalDoNot):  #340 (line in Coconut source)
@@ -1127,8 +1163,6 @@ else:  #337 (line in Coconut source)
                 return 1  #340 (line in Coconut source)
 
         if not _coconut_match_check_4:  #341 (line in Coconut source)
-            if TYPE_CHECKING:  #341 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #341 (line in Coconut source)
             if _coconut_match_args_len == 1:  #341 (line in Coconut source)
                 _coconut_match_temp_21 = _coconut_match_args[0]  #341 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_21, DisposalRestoreBackground):  #341 (line in Coconut source)
@@ -1141,8 +1175,6 @@ else:  #337 (line in Coconut source)
                 return 2  #341 (line in Coconut source)
 
         if not _coconut_match_check_4:  #342 (line in Coconut source)
-            if TYPE_CHECKING:  #342 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #342 (line in Coconut source)
             if _coconut_match_args_len == 1:  #342 (line in Coconut source)
                 _coconut_match_temp_23 = _coconut_match_args[0]  #342 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_23, DisposalRestorePrevious):  #342 (line in Coconut source)
@@ -1155,10 +1187,6 @@ else:  #337 (line in Coconut source)
                 return 3  #342 (line in Coconut source)
 
         if not _coconut_match_check_4:  #343 (line in Coconut source)
-            if TYPE_CHECKING:  #343 (line in Coconut source)
-                _coconut_match_args = _coconut_match_args_orig  #343 (line in Coconut source)
-                _coconut_match_set_name_code = _coconut_sentinel  #343 (line in Coconut source)
-                code = _coconut_sentinel  #343 (line in Coconut source)
             if _coconut_match_args_len == 1:  #343 (line in Coconut source)
                 _coconut_match_temp_25 = _coconut_match_args[0]  #343 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_25, DisposalUnknown):  #343 (line in Coconut source)

@@ -1,0 +1,181 @@
+"""Tests for Bound (the bound package), with its example's language."""
+
+import typing as T
+
+from prelude import Just, Left, nothing, Right, \show, toList, traverse
+from prelude.base.classes import Monadic
+from prelude.base.types import Unit
+from prelude.Bound import *
+from prelude.Bound.Name import *
+from prelude.Control.Lens import over, preview
+from prelude.Control.Monad.Trans.Class import \lift
+from prelude.Control.Monad.Trans.Maybe import MaybeT, runMaybeT
+from prelude.Data.Bifoldable import bifoldMap
+from prelude.tests.helpers import raised
+
+
+union Exp[A] from Monadic[A]:
+    data V(name: A)
+    data App(function: Exp[A], argument: Exp[A])
+    data Lam(body: Scope[Unit, "Exp", A])
+    data Let(definitions: Scope[int, "Exp", A][], body: Scope[int, "Exp", A])
+
+
+makeBound(Exp)
+
+
+def lam(names: str, body: Exp[str]) -> Exp[str]:
+    first, *others = names.split(" ", 1)
+    return Lam(abstract1(first, lam(others[0], body) if others else body))
+
+
+def app(*terms: T.Any) -> Exp[str] = reduce(
+    App, T.cast(T.List[T.Any], [V(x) if x `isinstance` str else x for x in terms])
+)
+
+
+def let(definitions: T.Dict[str, Exp[str]], body: Exp[str]) -> Exp[str]:
+    names = [*definitions]
+    bound = \abstract$(name => Just(names.index(name)) if name in names else nothing)
+    return Let([*map(bound, definitions.values())], bound(body))
+
+
+case def whnf[A]:
+    type(term: Exp[A]) -> Exp[A]
+    case(App(f, x)):
+        match whnf(f):
+            case Lam(body):
+                return whnf(instantiate1(x, body))
+            case other:
+                return App(other, x)
+    case(Let(bs, body)) = whnf(unfolded(bs, body))
+    case(term) = term
+
+
+def unfolded(bs: T.Any, body: T.Any) -> T.Any:
+    inside = instantiate$(i => Let(bs, bs[i]))
+    return inside(body)
+
+
+case def nf:
+    type(term: Exp[T.Any]) -> Exp[T.Any]
+    case(Lam(body)) = Lam(toScope(nf(fromScope(body))))
+    case(App(f, x)):
+        match whnf(f):
+            case Lam(body):
+                return nf(instantiate1(x, body))
+            case other:
+                return App(nf(other), nf(x))
+    case(Let(bs, body)) = nf(unfolded(bs, body))
+    case(term) = term
+
+
+# from "The Lambda Calculus Cooked 4 Ways", with recursive let
+COOKED = {
+    "False": lam("f t", V("f")),
+    "True": lam("f t", V("t")),
+    "Zero": lam("z s", V("z")),
+    "Succ": lam("n z s", app("s", "n")),
+    "one": app("Succ", "Zero"),
+    "two": app("Succ", "one"),
+    "three": app("Succ", "two"),
+    "const": lam("x y", V("x")),
+    "add": lam("x y", app("x", "y", lam("n", app("Succ", app("add", "n", "y"))))),
+    "mul": lam("x y", app("x", "Zero", lam("n", app("add", "y", app("mul", "n", "y"))))),
+    "fac": lam("x", app("x", "one", lam("n", app("mul", "x", app("fac", "n"))))),
+    "eqnat": lam("x y", app(
+        "x", app("y", "True", app("const", "False")),
+        lam("x1", app("y", "False", lam("y1", app("eqnat", "x1", "y1")))),
+    )),
+    "sumto": lam("x", app("x", "Zero", lam("n", app("add", "x", app("sumto", "n"))))),
+}
+
+
+def test_language() -> None:
+    true, false = COOKED["True"], COOKED["False"]
+    assert nf(let(COOKED, app("eqnat", app("fac", "three"), app("sumto", "three")))) == true
+    assert nf(let(COOKED, app("eqnat", app("mul", "three", "two"), app("add", "two", "three")))) == false
+    assert isClosed(let(COOKED, app("add", "two", "three"))) and [*toList(let(COOKED, app("add", "four", "two")))] == [
+        "four"
+    ]
+
+
+def test_scopes() -> None:
+    term = app("x", "y", lam("z", app("x", "z")))
+    scope = abstract1("x", term)
+    assert show(lam("y x", app("x", "y"))) == "Lam (Scope (Lam (Scope (App (V (B ())) (V (F (V (B ()))))))))"
+    assert lam("x", V("x")) == lam("y", V("y")) != lam("x", V("y")) and hash(lam("x", V("x"))) == hash(
+        lam("y", V("y"))
+    )
+    assert instantiate1(V("w"), scope) == app("w", "y", lam("z", app("w", "z"))) and bindings(scope) == [(), ()]
+    assert nf(App(lam("x y", V("x")), V("y"))) == lam("z", V("y"))  # (without capturing it)
+    assert toScope(fromScope(scope)) == scope and substitute("y", lam("y", V("y")), term) == app(
+        "x", lam("y", V("y")), lam("z", app("x", "z"))
+    )
+    assert substituteVar("x", "y", term) == app("y", "y", lam("z", app("y", "z")))
+    assert closed(term) == nothing and closed(lam("x", V("x"))) == Just(lam("x", V("x")))
+    assert \fmap(str.upper, term) == app("X", "Y", lam("z", app("X", "z"))) and traverse(x => [x, "w"], app("x", "y")) == [
+        app("x", "y"), app("x", "w"), app("w", "y"), app("w", "w"),
+    ]
+
+
+def test_scope_functions() -> None:
+    both = \abstract(x => Just("xy".index(x)) if x in "xy" else nothing, app("x", "y", "z", "x"))
+    assert instantiateVars(["a", "b"], both) == app("a", "b", "z", "a") and bindings(both) == [0, 1, 0]
+    assert abstractEither(x => Left("xy".index(x)) if x in "xy" else Right(ord(x)), app("x", "y", "z", "x")) == \fmap(
+        ord, both
+    )
+    assert instantiateEither(e => V(str(e.x)), both) == app("0", "1", "z", "0") == splat(V, i => V(str(i)), both)
+    assert bindings(mapBound((.+1), both)) == [1, 2, 1] and mapScope((.+1), str.upper, both) == mapBound(
+        (.+1), \fmap(str.upper, both)
+    )
+    assert foldMapBound(b => [b], both) == [0, 1, 0] and foldMapScope(b => [str(b)], a => [a], both) == [
+        "0", "1", "z", "0"
+    ]
+    assert (
+        traverseBound(b => Just(b) if b < 2 else nothing, both) == Just(both)
+        and mapMBound(b => nothing, both) == nothing
+    )
+    assert (
+        traverseScope(b => [b], a => [a, "w"], both) == [both, \fmap(_ => "w", both)]
+        and traverseBound_(b => Just(b), both) == Just(())
+    )
+    assert traverseScope_(b => Just(b), a => nothing, both) == nothing
+    assert hoistScope(ident, both) == both and transverseScope(Just, both) == Just(both) == bitransverseScope(
+        traverse, Just, both
+    )
+    # it's a monad too, whose variables are the free ones
+    assert both.__bind__(x => lift(app(x, "q"))) == \abstract(
+        x => Just("xy".index(x)) if x in "xy" else nothing, app("x", "y", app("z", "q"), "x")
+    )
+    assert (
+        boundBind(both, x => V(x * 2)) == \fmap((.*2), both)
+        and runMaybeT(boundBind(MaybeT([Just(1), nothing]), x => [x, x])) == [Just(1), Just(1), nothing]
+    )
+    # and works for any other monad
+    assert instantiate(b => [b, b], \abstract(x => Just(-x) if x > 1 else nothing, [1, 2, 3])) == [1, -2, -2, -3, -3]
+
+
+def test_vars_and_names() -> None:
+    assert unvar(str, (.+1), B(1)) == "1" and unvar(str, (.+1), F(1)) == 2 and \fmap((.+1), B(1)) == B(1) < F(0)
+    assert preview(_B, B(1)) == Just(1) and preview(_F, B(1)) == nothing and over(_F, (.+1), F(1)) == F(2)
+    assert F(3).__bind__(x => B(x)) == B(3) and bifoldMap(b => [b], a => [a, a], F(1)) == [1, 1]
+    named = abstract1Name("x", app("x", "y"))
+    assert [name(b) for b in bindings(named)] == ["x"] and named == mapBound(b => Name("other", ()), named)
+    assert instantiateName(b => V("b"), named) == app("b", "y") == instantiate1Name(V("b"), named)
+    assert (
+        instantiateEitherName(
+            e => V(str(e.x)), abstractEitherName(x => Left(1) if x == "x" else Right(x), app("x", "y"))
+        )
+        == app("1", "y")
+    )
+    assert Name("a", 1) < Name("a", 2) and over(_Name, pair => (pair[0].upper(), 2), Name("a", 1)).name == "A"
+
+
+union Two[A]:
+    data V1(x: A)
+    data V2(x: A)
+
+
+def test_make_bound() -> None:
+    assert "one constructor for its variables" in str(raised(() => makeBound(Two)))

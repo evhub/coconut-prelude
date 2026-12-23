@@ -110,7 +110,7 @@ case def _from_var:
     case(origin, args, s if origin in (Maybe, Just)) =
         Just(nothing) if s == "" else fmap(Just, fromVar(args[0] if args else T.Any, s))
     case(==T.Union, args, s if type(None) in args) =
-        Just(None) if s == "" else fromVar(T.Union[tuple(arg for arg in args if arg is not type(None))], s)
+        Just(None) if s == "" else fromVar(T.Union[tuple(arg for arg in args if arg is not type(None))], s)  # type: ignore
     case(origin, args, s if origin `isinstance` type and origin `issubclass` Wrapper) =
         fmap(origin, fromVar(next(iter(field_types(origin, args).values()), T.Any), s))
     case(origin, _, s) = readMaybe(s, origin)
