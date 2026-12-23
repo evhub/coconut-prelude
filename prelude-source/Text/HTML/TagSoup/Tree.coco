@@ -22,7 +22,7 @@ union TagTree[S]:
 
     with:
         case def __fmap__[R]:
-            type(self, func: S -> R) -> TagTree[R]
+            type(self, func: T.Any -> R) -> TagTree[R]
             case(TagBranch(name, attributes, inside), func) = TagBranch(
                 func(name),
                 [(func(key), func(value)) for key, value in attributes],

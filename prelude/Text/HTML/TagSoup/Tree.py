@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3dba0321
+# __coconut_hash__ = 0xf61d563b
 
 # Compiled with Coconut version 3.4.0-post_dev36
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Tree.coco by the Coconut compiler; edit that file rather than this one.
@@ -123,7 +123,7 @@ class _coconut_union_TagTree(_coconut.union_base, _coconut.typing.Generic[_cocon
         _coconut_union_variants = ('TagBranch', 'TagLeaf')  #14 (line in Coconut source)
 
     if TYPE_CHECKING:  #24 (line in Coconut source)
-        def __fmap__(self: _coconut.typing.Union[TagBranch[_coconut_typevar_S_0], TagLeaf[_coconut_typevar_S_0]], func: _coconut.typing.Callable[[_coconut_typevar_S_0], _coconut_typevar_R_0]) -> TagTree[_coconut_typevar_R_0]:  # pyright: ignore[reportGeneralTypeIssues]  #24 (line in Coconut source)
+        def __fmap__(self: _coconut.typing.Union[TagBranch[_coconut_typevar_S_0], TagLeaf[_coconut_typevar_S_0]], func: _coconut.typing.Callable[[T.Any], _coconut_typevar_R_0]) -> TagTree[_coconut_typevar_R_0]:  # pyright: ignore[reportGeneralTypeIssues]  #24 (line in Coconut source)
 
             if _coconut.isinstance(self, TagBranch):  #26 (line in Coconut source)
                 name = self.name  #26 (line in Coconut source)
@@ -139,7 +139,7 @@ class _coconut_union_TagTree(_coconut.union_base, _coconut.typing.Generic[_cocon
 
 
             raise _coconut.NotImplementedError  #24 (line in Coconut source)
-        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[TagBranch[_coconut_typevar_S_0], TagLeaf[_coconut_typevar_S_0]], func: _coconut.typing.Callable[[_coconut_typevar_S_0], _coconut_typevar_R_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #24 (line in Coconut source)
+        def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[TagBranch[_coconut_typevar_S_0], TagLeaf[_coconut_typevar_S_0]], func: _coconut.typing.Callable[[T.Any], _coconut_typevar_R_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #24 (line in Coconut source)
             if _coconut.isinstance(self, TagBranch) or _coconut.isinstance(self, TagLeaf):  #24 (line in Coconut source)
                 pass  #24 (line in Coconut source)
             else:  #24 (line in Coconut source)
