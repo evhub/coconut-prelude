@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xeaec903a
+# __coconut_hash__ = 0x431cb29e
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Machine/Stack.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Machine.Stack: machines that can put things back.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -231,7 +231,7 @@ def _stack(up: T.Any, down: T.Any) -> T.Any:  #48 (line in Coconut source)
         x = _coconut_sentinel  #50 (line in Coconut source)
         rest = _coconut_sentinel  #50 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Yield):  #50 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  #50 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #50 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #50 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_0[0]  #50 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_0[1]  #50 (line in Coconut source)
@@ -247,7 +247,7 @@ def _stack(up: T.Any, down: T.Any) -> T.Any:  #48 (line in Coconut source)
             _coconut_match_set_name_action = _coconut_sentinel  #52 (line in Coconut source)
             action = _coconut_sentinel  #52 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Acting):  #52 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  #52 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  # type: _coconut.matched_fields  #52 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #52 (line in Coconut source)
                 _coconut_match_set_name_action = _coconut_match_temp_1[0]  #52 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #52 (line in Coconut source)
@@ -263,7 +263,7 @@ def _stack(up: T.Any, down: T.Any) -> T.Any:  #48 (line in Coconut source)
             func = _coconut_sentinel  #54 (line in Coconut source)
             x = _coconut_sentinel  #54 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Await):  #54 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  #54 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  # type: _coconut.matched_fields  #54 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #54 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_match_temp_2[0]  #54 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_temp_2[1]  #54 (line in Coconut source)
@@ -288,7 +288,7 @@ def _stack(up: T.Any, down: T.Any) -> T.Any:  #48 (line in Coconut source)
             otherwise = _coconut_sentinel  #56 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Await):  #56 (line in Coconut source)
             _coconut_match_set_name_waiting = _coconut_case_match_to_0  #56 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  #56 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  # type: _coconut.matched_fields  #56 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #56 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_match_temp_5[0]  #56 (line in Coconut source)
                 _coconut_match_set_name_otherwise = _coconut_match_temp_5[2]  #56 (line in Coconut source)
@@ -307,7 +307,7 @@ def _stack(up: T.Any, down: T.Any) -> T.Any:  #48 (line in Coconut source)
                 y = _coconut_sentinel  #58 (line in Coconut source)
                 more = _coconut_sentinel  #58 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Yield):  #58 (line in Coconut source)
-                _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_1, Yield, 'Yield', 2)  #58 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_1, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #58 (line in Coconut source)
                 if _coconut_match_temp_6 is not None:  #58 (line in Coconut source)
                     _coconut_match_set_name_y = _coconut_match_temp_6[0]  #58 (line in Coconut source)
                     _coconut_match_set_name_more = _coconut_match_temp_6[1]  #58 (line in Coconut source)
@@ -327,7 +327,7 @@ def _stack(up: T.Any, down: T.Any) -> T.Any:  #48 (line in Coconut source)
                     request = _coconut_sentinel  #60 (line in Coconut source)
                     or_else = _coconut_sentinel  #60 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_1, Await):  #60 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_1, Await, 'Await', 3)  #60 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_1, Await, 'Await', 3)  # type: _coconut.matched_fields  #60 (line in Coconut source)
                     if _coconut_match_temp_7 is not None:  #60 (line in Coconut source)
                         _coconut_match_set_name_use = _coconut_match_temp_7[0]  #60 (line in Coconut source)
                         _coconut_match_set_name_request = _coconut_match_temp_7[1]  #60 (line in Coconut source)
@@ -345,7 +345,7 @@ def _stack(up: T.Any, down: T.Any) -> T.Any:  #48 (line in Coconut source)
                     _coconut_match_set_name_up_action = _coconut_sentinel  #62 (line in Coconut source)
                     up_action = _coconut_sentinel  #62 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_1, Acting):  #62 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_1, Acting, 'Acting', 1)  #62 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_1, Acting, 'Acting', 1)  # type: _coconut.matched_fields  #62 (line in Coconut source)
                     if _coconut_match_temp_8 is not None:  #62 (line in Coconut source)
                         _coconut_match_set_name_up_action = _coconut_match_temp_8[0]  #62 (line in Coconut source)
                         _coconut_case_match_check_1 = True  #62 (line in Coconut source)
@@ -355,8 +355,8 @@ def _stack(up: T.Any, down: T.Any) -> T.Any:  #48 (line in Coconut source)
                     return _coconut_tail_call_of(acting)(up_action, _coconut_complex_partial(_stack, {1: waiting}, 2, ()))  #63 (line in Coconut source)
             if _coconut_case_match_check_1 is False:  #64 (line in Coconut source)
                 return _coconut_tail_call_of(_stack)(stopped, otherwise)  #65 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #66 (line in Coconut source)
-        return stopped  #67 (line in Coconut source)
+        else:  #66 (line in Coconut source)
+            return stopped  #67 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_stack)  #48 (line in Coconut source)

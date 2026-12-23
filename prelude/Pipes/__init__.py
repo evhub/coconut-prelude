@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbdee6da9
+# __coconut_hash__ = 0x91f3ea95
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/Pipes/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -45,7 +45,7 @@ Proxy[A, T.Never, R]. The inner monad isn't part of the type.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -864,7 +864,7 @@ def _run(p: Proxy[T.Any, T.Any, T.Any], frames: T.Any) -> T.Any:  #135 (line in 
                 if _coconut_match_temp_3 is not None:  #144 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_temp_3[0]  #144 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_4, Pure):  #144 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Pure, 'Pure', 1)  #144 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #144 (line in Coconut source)
                         if _coconut_match_temp_5 is not None:  #144 (line in Coconut source)
                             _coconut_match_set_name_result = _coconut_match_temp_5[0]  #144 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #144 (line in Coconut source)
@@ -917,6 +917,9 @@ def _run(p: Proxy[T.Any, T.Any, T.Any], frames: T.Any) -> T.Any:  #135 (line in 
                 return _coconut_tail_call_of(_respond)(sent, frames, ())  #152 (line in Coconut source)
 
         if _coconut_case_match_check_0 is False:  #154 (line in Coconut source)
+            if TYPE_CHECKING:  #154 (line in Coconut source)
+                try: assert not _coconut.isinstance(p, (_Return, _Under, _Resume, _Action, _Request, _Respond))  #154 (line in Coconut source)
+                finally: pass  #154 (line in Coconut source)
             raise TypeError(f"not a proxy (use lift(m) for an action of the inner monad): {p!r}")  #155 (line in Coconut source)
         return None  #135 (line in Coconut source)
 
@@ -1062,6 +1065,9 @@ def _request(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:  #186 (line in 
         if _coconut.isinstance(_coconut_case_match_to_2, _Then):  #191 (line in Coconut source)
             _coconut_case_match_check_2 = True  #191 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #191 (line in Coconut source)
+            if TYPE_CHECKING:  #191 (line in Coconut source)
+                try: assert _coconut.isinstance(frame, _Then)  #191 (line in Coconut source)
+                finally: pass  #191 (line in Coconut source)
             try:  #192 (line in Coconut source)
                 _coconut_tre_check_0 = _request is _coconut_recursive_func_3  #192 (line in Coconut source)
             except _coconut.NameError:  #192 (line in Coconut source)
@@ -1090,6 +1096,8 @@ def _request(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:  #186 (line in 
         if _coconut_case_match_check_2 is False:  #196 (line in Coconut source)
             if TYPE_CHECKING:  #196 (line in Coconut source)
                 _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #196 (line in Coconut source)
+                try: assert not _coconut.isinstance(frame, (_Then, _Upstream))  #196 (line in Coconut source)
+                finally: pass  #196 (line in Coconut source)
                 _coconut_match_set_name_source = _coconut_sentinel  #196 (line in Coconut source)
                 source = _coconut_sentinel  #196 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_2, _Feed):  #196 (line in Coconut source)
@@ -1100,6 +1108,9 @@ def _request(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:  #186 (line in 
             if _coconut_case_match_check_2:  #196 (line in Coconut source)
                 source = _coconut_match_set_name_source  #196 (line in Coconut source)
             if _coconut_case_match_check_2 is True:  #196 (line in Coconut source)
+                if TYPE_CHECKING:  #196 (line in Coconut source)
+                    try: assert _coconut.isinstance(frame, _Feed)  #196 (line in Coconut source)
+                    finally: pass  #196 (line in Coconut source)
                 return _coconut_tail_call_of(_run)(asProxy(source(x)), (_Then(lambda y: _Under(_Resume(captured, y), frame)), rest))  #197 (line in Coconut source)
 
         if _coconut_case_match_check_2 is False:  #199 (line in Coconut source)
@@ -1111,6 +1122,9 @@ def _request(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:  #186 (line in 
                 return _coconut_tail_call_of(_return)(Awaited(x, _coconut_partial(_Resume, captured)), rest)  #200 (line in Coconut source)
 
         if _coconut_case_match_check_2 is False:  #202 (line in Coconut source)
+            if TYPE_CHECKING:  #202 (line in Coconut source)
+                try: assert not _coconut.isinstance(frame, (_Feed, _Step))  #202 (line in Coconut source)
+                finally: pass  #202 (line in Coconut source)
             return _coconut_tail_call_of(_request)(x, rest, (frame, captured))  #203 (line in Coconut source)
         return None  #186 (line in Coconut source)
 
@@ -1132,6 +1146,9 @@ def _respond(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:  #206 (line in 
         if _coconut.isinstance(_coconut_case_match_to_3, _Then):  #211 (line in Coconut source)
             _coconut_case_match_check_3 = True  #211 (line in Coconut source)
         if _coconut_case_match_check_3 is True:  #211 (line in Coconut source)
+            if TYPE_CHECKING:  #211 (line in Coconut source)
+                try: assert _coconut.isinstance(frame, _Then)  #211 (line in Coconut source)
+                finally: pass  #211 (line in Coconut source)
             try:  #212 (line in Coconut source)
                 _coconut_tre_check_0 = _respond is _coconut_recursive_func_4  #212 (line in Coconut source)
             except _coconut.NameError:  #212 (line in Coconut source)
@@ -1160,6 +1177,8 @@ def _respond(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:  #206 (line in 
         if _coconut_case_match_check_3 is False:  #216 (line in Coconut source)
             if TYPE_CHECKING:  #216 (line in Coconut source)
                 _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #216 (line in Coconut source)
+                try: assert not _coconut.isinstance(frame, (_Then, _Downstream))  #216 (line in Coconut source)
+                finally: pass  #216 (line in Coconut source)
                 _coconut_match_set_name_body = _coconut_sentinel  #216 (line in Coconut source)
                 body = _coconut_sentinel  #216 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_3, _For):  #216 (line in Coconut source)
@@ -1170,6 +1189,9 @@ def _respond(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:  #206 (line in 
             if _coconut_case_match_check_3:  #216 (line in Coconut source)
                 body = _coconut_match_set_name_body  #216 (line in Coconut source)
             if _coconut_case_match_check_3 is True:  #216 (line in Coconut source)
+                if TYPE_CHECKING:  #216 (line in Coconut source)
+                    try: assert _coconut.isinstance(frame, _For)  #216 (line in Coconut source)
+                    finally: pass  #216 (line in Coconut source)
                 return _coconut_tail_call_of(_run)(asProxy(body(x)), (_Then(lambda y: _Under(_Resume(captured, y), frame)), rest))  #217 (line in Coconut source)
         if _coconut_case_match_check_3 is False:  #218 (line in Coconut source)
             if TYPE_CHECKING:  #218 (line in Coconut source)
@@ -1219,6 +1241,9 @@ def _respond(x: T.Any, frames: T.Any, captured: T.Any) -> T.Any:  #206 (line in 
                 return _coconut_tail_call_of(_return)(Yielded(x, _coconut_partial(_Resume, captured)), rest)  #227 (line in Coconut source)
 
         if _coconut_case_match_check_3 is False:  #229 (line in Coconut source)
+            if TYPE_CHECKING:  #229 (line in Coconut source)
+                try: assert not _coconut.isinstance(frame, (_For, _Fold, _FoldM, _Step))  #229 (line in Coconut source)
+                finally: pass  #229 (line in Coconut source)
             return _coconut_tail_call_of(_respond)(x, rest, (frame, captured))  #230 (line in Coconut source)
         return None  #206 (line in Coconut source)
 
@@ -1889,17 +1914,28 @@ def toListT(xs: T.Any) -> ListT[T.Any]:  #505 (line in Coconut source)
         if _coconut_match_temp_33 is not None:  #511 (line in Coconut source)
             _coconut_case_match_check_4 = True  #511 (line in Coconut source)
     if _coconut_case_match_check_4 is True:  #511 (line in Coconut source)
+        if TYPE_CHECKING:  #511 (line in Coconut source)
+            try: assert _coconut.isinstance(xs, ListT)  #511 (line in Coconut source)
+            finally: pass  #511 (line in Coconut source)
         return xs  #511 (line in Coconut source)
     if _coconut_case_match_check_4 is False:  #512 (line in Coconut source)
         if TYPE_CHECKING:  #512 (line in Coconut source)
             _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #512 (line in Coconut source)
+            try: assert not _coconut.isinstance(xs, ListT)  #512 (line in Coconut source)
+            finally: pass  #512 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_4, MaybeT):  #512 (line in Coconut source)
-            _coconut_match_temp_34 = _coconut_match_fields(_coconut_case_match_to_4, MaybeT, 'MaybeT', 1)  #512 (line in Coconut source)
+            _coconut_match_temp_34 = _coconut_match_fields(_coconut_case_match_to_4, MaybeT, 'MaybeT', 1)  # type: _coconut.matched_fields  #512 (line in Coconut source)
             if _coconut_match_temp_34 is not None:  #512 (line in Coconut source)
                 _coconut_case_match_check_4 = True  #512 (line in Coconut source)
         if _coconut_case_match_check_4 is True:  #512 (line in Coconut source)
+            if TYPE_CHECKING:  #512 (line in Coconut source)
+                try: assert _coconut.isinstance(xs, MaybeT)  #512 (line in Coconut source)
+                finally: pass  #512 (line in Coconut source)
             return ListT(  #512 (line in Coconut source)
                 (bind)(_Action(runMaybeT(xs)), (lambda m: yield_(m.x) if (isinstance)(m, Just) else _Return(()))))  #513 (line in Coconut source)
+    if TYPE_CHECKING:  #515 (line in Coconut source)
+        try: assert not _coconut.isinstance(xs, _coconut.unhandled_data_type(MaybeT, 1)[0] or MaybeT)  #515 (line in Coconut source)
+        finally: pass  #515 (line in Coconut source)
     return _coconut_tail_call_of((asTypeOf))(xs, _emptyListT)  #515 (line in Coconut source)
 
 

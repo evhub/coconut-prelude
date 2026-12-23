@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xae295a8a
+# __coconut_hash__ = 0xa1239341
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/Data/Field.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ numbers, complex numbers, and Mod2.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -135,11 +135,12 @@ else:  #14 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("x" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("y" in _coconut_match_kwargs)):  #20 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("x")  #20 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("y")  #20 (line in Coconut source)
-                if ((isinstance)(_coconut_match_temp_0, Polymorphic)) and ((isinstance)(_coconut_match_temp_1, Polymorphic)):  #20 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_0, Polymorphic):  #20 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_0  #20 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_1  #20 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #20 (line in Coconut source)
-                        _coconut_match_check_0 = True  #20 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_1, Polymorphic):  #20 (line in Coconut source)
+                        _coconut_match_set_name_y = _coconut_match_temp_1  #20 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #20 (line in Coconut source)
+                            _coconut_match_check_0 = True  #20 (line in Coconut source)
             if _coconut_match_check_0:  #20 (line in Coconut source)
                 x = _coconut_match_set_name_x  #20 (line in Coconut source)
                 y = _coconut_match_set_name_y  #20 (line in Coconut source)

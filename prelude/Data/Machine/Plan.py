@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd38f02dc
+# __coconut_hash__ = 0x4619b57d
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Machine/Plan.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ repeatedly, and unfoldPlan make machines from plans.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -597,7 +597,7 @@ def machineOf(plan: T.Any, frames: T.Any, end: _coconut.typing.Callable[[T.Any],
                 if _coconut_match_temp_4 is not None:  #91 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_temp_4[0]  #91 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_5, _PurePlaceholder):  #91 (line in Coconut source)
-                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, _PurePlaceholder, '_PurePlaceholder', 1)  #91 (line in Coconut source)
+                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, _PurePlaceholder, '_PurePlaceholder', 1)  # type: _coconut.matched_fields  #91 (line in Coconut source)
                         if _coconut_match_temp_6 is not None:  #91 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_6[0]  #91 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #91 (line in Coconut source)
@@ -1020,7 +1020,7 @@ def runPlan(  #165 (line in Coconut source)
                 x = _coconut_sentinel  #178 (line in Coconut source)
                 rest = _coconut_sentinel  #178 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Yield):  #178 (line in Coconut source)
-                _coconut_match_temp_25 = _coconut_match_fields(_coconut_case_match_to_1, Yield, 'Yield', 2)  #178 (line in Coconut source)
+                _coconut_match_temp_25 = _coconut_match_fields(_coconut_case_match_to_1, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #178 (line in Coconut source)
                 if _coconut_match_temp_25 is not None:  #178 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_25[0]  #178 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_match_temp_25[1]  #178 (line in Coconut source)
@@ -1040,7 +1040,7 @@ def runPlan(  #165 (line in Coconut source)
                 request = _coconut_sentinel  #180 (line in Coconut source)
                 otherwise = _coconut_sentinel  #180 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Await):  #180 (line in Coconut source)
-                _coconut_match_temp_26 = _coconut_match_fields(_coconut_case_match_to_1, Await, 'Await', 3)  #180 (line in Coconut source)
+                _coconut_match_temp_26 = _coconut_match_fields(_coconut_case_match_to_1, Await, 'Await', 3)  # type: _coconut.matched_fields  #180 (line in Coconut source)
                 if _coconut_match_temp_26 is not None:  #180 (line in Coconut source)
                     _coconut_match_set_name_func = _coconut_match_temp_26[0]  #180 (line in Coconut source)
                     _coconut_match_set_name_request = _coconut_match_temp_26[1]  #180 (line in Coconut source)
@@ -1140,11 +1140,11 @@ def deconstruct(m: MachineT[T.Any, T.Any]) -> PlanT[T.Any, T.Any, T.Any]:  #229 
         _coconut_match_set_name_x = _coconut_sentinel  #236 (line in Coconut source)
         x = _coconut_sentinel  #236 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Yield):  #236 (line in Coconut source)
-        _coconut_match_temp_27 = _coconut_match_fields(_coconut_case_match_to_2, Yield, 'Yield', 2)  #236 (line in Coconut source)
+        _coconut_match_temp_27 = _coconut_match_fields(_coconut_case_match_to_2, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #236 (line in Coconut source)
         if _coconut_match_temp_27 is not None:  #236 (line in Coconut source)
             _coconut_match_temp_28 = _coconut_match_temp_27[0]  #236 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_28, Left):  #236 (line in Coconut source)
-                _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_28, Left, 'Left', 1)  #236 (line in Coconut source)
+                _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_28, Left, 'Left', 1)  # type: _coconut.matched_fields  #236 (line in Coconut source)
                 if _coconut_match_temp_29 is not None:  #236 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_29[0]  #236 (line in Coconut source)
                     _coconut_case_match_check_2 = True  #236 (line in Coconut source)
@@ -1163,12 +1163,12 @@ def deconstruct(m: MachineT[T.Any, T.Any]) -> PlanT[T.Any, T.Any, T.Any]:  #229 
                 x = _coconut_sentinel  #238 (line in Coconut source)
                 rest = _coconut_sentinel  #238 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_2, Yield):  #238 (line in Coconut source)
-                _coconut_match_temp_30 = _coconut_match_fields(_coconut_case_match_to_2, Yield, 'Yield', 2)  #238 (line in Coconut source)
+                _coconut_match_temp_30 = _coconut_match_fields(_coconut_case_match_to_2, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #238 (line in Coconut source)
                 if _coconut_match_temp_30 is not None:  #238 (line in Coconut source)
                     _coconut_match_temp_31 = _coconut_match_temp_30[0]  #238 (line in Coconut source)
                     _coconut_match_set_name_rest = _coconut_match_temp_30[1]  #238 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_31, Right):  #238 (line in Coconut source)
-                        _coconut_match_temp_32 = _coconut_match_fields(_coconut_match_temp_31, Right, 'Right', 1)  #238 (line in Coconut source)
+                        _coconut_match_temp_32 = _coconut_match_fields(_coconut_match_temp_31, Right, 'Right', 1)  # type: _coconut.matched_fields  #238 (line in Coconut source)
                         if _coconut_match_temp_32 is not None:  #238 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_32[0]  #238 (line in Coconut source)
                             _coconut_case_match_check_2 = True  #238 (line in Coconut source)
@@ -1184,7 +1184,7 @@ def deconstruct(m: MachineT[T.Any, T.Any]) -> PlanT[T.Any, T.Any, T.Any]:  #229 
                 _coconut_match_set_name_other = _coconut_sentinel  #240 (line in Coconut source)
                 other = _coconut_sentinel  #240 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_2, Yield):  #240 (line in Coconut source)
-                _coconut_match_temp_33 = _coconut_match_fields(_coconut_case_match_to_2, Yield, 'Yield', 2)  #240 (line in Coconut source)
+                _coconut_match_temp_33 = _coconut_match_fields(_coconut_case_match_to_2, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #240 (line in Coconut source)
                 if _coconut_match_temp_33 is not None:  #240 (line in Coconut source)
                     _coconut_match_set_name_other = _coconut_match_temp_33[0]  #240 (line in Coconut source)
                     _coconut_case_match_check_2 = True  #240 (line in Coconut source)
@@ -1202,7 +1202,7 @@ def deconstruct(m: MachineT[T.Any, T.Any]) -> PlanT[T.Any, T.Any, T.Any]:  #229 
             request = _coconut_sentinel  #242 (line in Coconut source)
             otherwise = _coconut_sentinel  #242 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Await):  #242 (line in Coconut source)
-            _coconut_match_temp_34 = _coconut_match_fields(_coconut_case_match_to_2, Await, 'Await', 3)  #242 (line in Coconut source)
+            _coconut_match_temp_34 = _coconut_match_fields(_coconut_case_match_to_2, Await, 'Await', 3)  # type: _coconut.matched_fields  #242 (line in Coconut source)
             if _coconut_match_temp_34 is not None:  #242 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_match_temp_34[0]  #242 (line in Coconut source)
                 _coconut_match_set_name_request = _coconut_match_temp_34[1]  #242 (line in Coconut source)
@@ -1221,7 +1221,7 @@ def deconstruct(m: MachineT[T.Any, T.Any]) -> PlanT[T.Any, T.Any, T.Any]:  #229 
             _coconut_match_set_name_get = _coconut_sentinel  #246 (line in Coconut source)
             get = _coconut_sentinel  #246 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Later):  #246 (line in Coconut source)
-            _coconut_match_temp_35 = _coconut_match_fields(_coconut_case_match_to_2, Later, 'Later', 1)  #246 (line in Coconut source)
+            _coconut_match_temp_35 = _coconut_match_fields(_coconut_case_match_to_2, Later, 'Later', 1)  # type: _coconut.matched_fields  #246 (line in Coconut source)
             if _coconut_match_temp_35 is not None:  #246 (line in Coconut source)
                 _coconut_match_set_name_get = _coconut_match_temp_35[0]  #246 (line in Coconut source)
                 _coconut_case_match_check_2 = True  #246 (line in Coconut source)
@@ -1235,7 +1235,7 @@ def deconstruct(m: MachineT[T.Any, T.Any]) -> PlanT[T.Any, T.Any, T.Any]:  #229 
             _coconut_match_set_name_action = _coconut_sentinel  #248 (line in Coconut source)
             action = _coconut_sentinel  #248 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Acting):  #248 (line in Coconut source)
-            _coconut_match_temp_36 = _coconut_match_fields(_coconut_case_match_to_2, Acting, 'Acting', 1)  #248 (line in Coconut source)
+            _coconut_match_temp_36 = _coconut_match_fields(_coconut_case_match_to_2, Acting, 'Acting', 1)  # type: _coconut.matched_fields  #248 (line in Coconut source)
             if _coconut_match_temp_36 is not None:  #248 (line in Coconut source)
                 _coconut_match_set_name_action = _coconut_match_temp_36[0]  #248 (line in Coconut source)
                 _coconut_case_match_check_2 = True  #248 (line in Coconut source)

@@ -16,7 +16,7 @@ from prelude.Servant.API.Modifiers import Lenient, Modifiers, Optional, Required
 from prelude.Servant.Internal import ClientM, Handler, Response
 import prelude.Data.Vault.Lazy as _Vault
 
-type _None = T.Tuple[()]
+type _None = (;)
 
 # APIs:
 

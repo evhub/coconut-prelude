@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd2ee98f2
+# __coconut_hash__ = 0xfb8e5a7a
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Text/Libyaml/Scanner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ A Scanner never changes: each function here gives a new one, further along.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -937,7 +937,9 @@ def _without_key(s: Scanner) -> Scanner:  #260 (line in Coconut source)
         return s  #264 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #265 (line in Coconut source)
         if TYPE_CHECKING:  #265 (line in Coconut source)
-            _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #265 (line in Coconut source)
+            key = _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #265 (line in Coconut source)
+            try: assert s.keys[-1] is not None and _coconut_case_match_to_1 is not None  #265 (line in Coconut source)
+            finally: pass  #265 (line in Coconut source)
         key = _coconut_case_match_to_1  #265 (line in Coconut source)
         _check_forgotten(s, key)  #266 (line in Coconut source)
         return _coconut_tail_call_of(s._replace)(keys=(*s.keys[:-1], None))  #267 (line in Coconut source)
@@ -1419,7 +1421,9 @@ else:  #442 (line in Coconut source)
                         s.source, "while scanning a %YAML directive", "did not find expected version number", at)  #448 (line in Coconut source)
                 if _coconut_case_match_check_3 is False:  #450 (line in Coconut source)
                     if TYPE_CHECKING:  #450 (line in Coconut source)
-                        _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #450 (line in Coconut source)
+                        m = _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #450 (line in Coconut source)
+                        try: assert _coconut_case_match_to_3 is not None  #450 (line in Coconut source)
+                        finally: pass  #450 (line in Coconut source)
                     m = _coconut_case_match_to_3  #450 (line in Coconut source)
                     return VersionDirective(int(m.group(1)), int(m.group(2))), m.end()  #451 (line in Coconut source)
 
@@ -1454,6 +1458,8 @@ else:  #442 (line in Coconut source)
                 if _coconut_case_match_check_4 is False:  #458 (line in Coconut source)
                     if TYPE_CHECKING:  #458 (line in Coconut source)
                         _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #458 (line in Coconut source)
+                        try: assert _coconut_case_match_to_4 is not None  #458 (line in Coconut source)
+                        finally: pass  #458 (line in Coconut source)
                         _coconut_match_set_name_m = _coconut_sentinel  #458 (line in Coconut source)
                         m = _coconut_sentinel  #458 (line in Coconut source)
                     _coconut_match_set_name_m = _coconut_case_match_to_4  #458 (line in Coconut source)
@@ -1473,6 +1479,8 @@ else:  #442 (line in Coconut source)
                 if _coconut_case_match_check_4 is False:  #465 (line in Coconut source)
                     if TYPE_CHECKING:  #465 (line in Coconut source)
                         _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #465 (line in Coconut source)
+                        try: assert _coconut_case_match_to_4 is not None  #465 (line in Coconut source)
+                        finally: pass  #465 (line in Coconut source)
                     m = _coconut_case_match_to_4  #465 (line in Coconut source)
                     return TagDirective(m.group(1), _unescape_uri(s, m.group(2))), m.end()  #466 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8d859965
+# __coconut_hash__ = 0x55c33bcc
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Conduit/Binary.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ takes, and isolate passes it on.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -261,7 +261,7 @@ def _caching(handle: T.Any, length: int) -> Sink[bytes, int]:  #125 (line in Coc
                 if _coconut_match_args_len == 1:  #130 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #130 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Just):  #130 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  #130 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #130 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #130 (line in Coconut source)
                             _coconut_match_set_name_bs = _coconut_match_temp_1[0]  #130 (line in Coconut source)
                             if not _coconut_match_kwargs:  #130 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa57c0d3a
+# __coconut_hash__ = 0x773d8bb1
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Report.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Hedgehog.Internal.Report: what a run of a property found, and how it's shown.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -977,7 +977,7 @@ if TYPE_CHECKING:  #266 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #266 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_3(paint: Paint, line: LineDiff) -> None:  #266 (line in Coconut source)
-        if _coconut.isinstance(line, LineSame) or _coconut.isinstance(line, LineRemoved) or _coconut.isinstance(line, LineAdded):  #266 (line in Coconut source)
+        if _coconut.isinstance(line, _coconut.unhandled_data_type(LineSame, 1)[0] or LineSame) or _coconut.isinstance(line, _coconut.unhandled_data_type(LineRemoved, 1)[0] or LineRemoved) or _coconut.isinstance(line, _coconut.unhandled_data_type(LineAdded, 1)[0] or LineAdded):  #266 (line in Coconut source)
             pass  #266 (line in Coconut source)
         else:  #266 (line in Coconut source)
             _coconut.match_must_be_total(line)  #266 (line in Coconut source)
@@ -1000,7 +1000,7 @@ else:  #266 (line in Coconut source)
             if _coconut_match_args_len == 2:  #268 (line in Coconut source)
                 _coconut_match_temp_19 = _coconut_match_args[1]  #268 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_19, LineSame):  #268 (line in Coconut source)
-                    _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_19, LineSame, 'LineSame', 1)  #268 (line in Coconut source)
+                    _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_19, LineSame, 'LineSame', 1)  # type: _coconut.matched_fields  #268 (line in Coconut source)
                     if _coconut_match_temp_20 is not None:  #268 (line in Coconut source)
                         _coconut_match_set_name_s = _coconut_match_temp_20[0]  #268 (line in Coconut source)
                         if not _coconut_match_kwargs:  #268 (line in Coconut source)
@@ -1021,7 +1021,7 @@ else:  #266 (line in Coconut source)
                 _coconut_match_set_name_paint = _coconut_match_args[0]  #269 (line in Coconut source)
                 _coconut_match_temp_21 = _coconut_match_args[1]  #269 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_21, LineRemoved):  #269 (line in Coconut source)
-                    _coconut_match_temp_22 = _coconut_match_fields(_coconut_match_temp_21, LineRemoved, 'LineRemoved', 1)  #269 (line in Coconut source)
+                    _coconut_match_temp_22 = _coconut_match_fields(_coconut_match_temp_21, LineRemoved, 'LineRemoved', 1)  # type: _coconut.matched_fields  #269 (line in Coconut source)
                     if _coconut_match_temp_22 is not None:  #269 (line in Coconut source)
                         _coconut_match_set_name_s = _coconut_match_temp_22[0]  #269 (line in Coconut source)
                         if not _coconut_match_kwargs:  #269 (line in Coconut source)
@@ -1043,7 +1043,7 @@ else:  #266 (line in Coconut source)
                 _coconut_match_set_name_paint = _coconut_match_args[0]  #270 (line in Coconut source)
                 _coconut_match_temp_23 = _coconut_match_args[1]  #270 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_23, LineAdded):  #270 (line in Coconut source)
-                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, LineAdded, 'LineAdded', 1)  #270 (line in Coconut source)
+                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, LineAdded, 'LineAdded', 1)  # type: _coconut.matched_fields  #270 (line in Coconut source)
                     if _coconut_match_temp_24 is not None:  #270 (line in Coconut source)
                         _coconut_match_set_name_s = _coconut_match_temp_24[0]  #270 (line in Coconut source)
                         if not _coconut_match_kwargs:  #270 (line in Coconut source)

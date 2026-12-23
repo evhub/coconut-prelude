@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbd171e2f
+# __coconut_hash__ = 0xa16f7f74
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/tests/test_attoparsec.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -156,7 +156,7 @@ def ok(p: T.Any, s: str) -> T.Any:  #42 (line in Coconut source)
         rest = _coconut_sentinel  #45 (line in Coconut source)
         x = _coconut_sentinel  #45 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Done):  #45 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Done, 'Done', 2)  #45 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Done, 'Done', 2)  # type: _coconut.matched_fields  #45 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #45 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_0[0]  #45 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_0[1]  #45 (line in Coconut source)
@@ -170,7 +170,7 @@ def ok(p: T.Any, s: str) -> T.Any:  #42 (line in Coconut source)
         if TYPE_CHECKING:  #46 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #46 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Partial):  #46 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Partial, 'Partial', 1)  #46 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Partial, 'Partial', 1)  # type: _coconut.matched_fields  #46 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #46 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #46 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #46 (line in Coconut source)
@@ -185,7 +185,7 @@ def ok(p: T.Any, s: str) -> T.Any:  #42 (line in Coconut source)
             contexts = _coconut_sentinel  #47 (line in Coconut source)
             msg = _coconut_sentinel  #47 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Fail):  #47 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Fail, 'Fail', 3)  #47 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Fail, 'Fail', 3)  # type: _coconut.matched_fields  #47 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #47 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_match_temp_2[0]  #47 (line in Coconut source)
                 _coconut_match_set_name_contexts = _coconut_match_temp_2[1]  #47 (line in Coconut source)
@@ -202,7 +202,7 @@ def ok(p: T.Any, s: str) -> T.Any:  #42 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #44 (line in Coconut source)
         if TYPE_CHECKING:  #44 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #44 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Done) or _coconut.isinstance(_coconut_case_match_to_0, Partial) or _coconut.isinstance(_coconut_case_match_to_0, Fail):  #44 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Done, 2)[0] or Done) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Partial, 1)[0] or Partial) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Fail, 3)[0] or Fail):  #44 (line in Coconut source)
                 _coconut.match_already_handled()  #44 (line in Coconut source)
             else:  #44 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #44 (line in Coconut source)

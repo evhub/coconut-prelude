@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb28f5ac9
+# __coconut_hash__ = 0xdddd0bd5
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Yaml/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ Data.Yaml.Builder and Text.Libyaml control everything else.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -523,9 +523,9 @@ if TYPE_CHECKING:  #308 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #308 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(result: _Result[Either]) -> None:  #308 (line in Coconut source)
-        if _coconut.isinstance(result, Left):  #308 (line in Coconut source)
+        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #308 (line in Coconut source)
             pass  #308 (line in Coconut source)
-        elif _coconut.isinstance(result, Right):  #308 (line in Coconut source)
+        elif _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #308 (line in Coconut source)
             _coconut.match_unhandled(result)  #308 (line in Coconut source)
             _coconut_exhaustiveness_field_0 = _coconut.fields_of(Right)(result)[0]  #308 (line in Coconut source)
             if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #308 (line in Coconut source)
@@ -553,7 +553,7 @@ else:  #308 (line in Coconut source)
             if _coconut_match_args_len == 1:  #310 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0]  #310 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_0, Left):  #310 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  #310 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut.matched_fields  #310 (line in Coconut source)
                     if _coconut_match_temp_1 is not None:  #310 (line in Coconut source)
                         _coconut_match_set_name_err = _coconut_match_temp_1[0]  #310 (line in Coconut source)
                         if not _coconut_match_kwargs:  #310 (line in Coconut source)
@@ -571,7 +571,7 @@ else:  #308 (line in Coconut source)
             if _coconut_match_args_len == 1:  #311 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0]  #311 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, Right):  #311 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  #311 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut.matched_fields  #311 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #311 (line in Coconut source)
                         _coconut_match_temp_4 = _coconut_match_temp_3[0]  #311 (line in Coconut source)
                         if ((_coconut.isinstance(_coconut_match_temp_4, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_4, _coconut.list) or _coconut.isinstance(_coconut_match_temp_4, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_4) == 2):  #311 (line in Coconut source)

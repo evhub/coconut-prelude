@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x689f1487
+# __coconut_hash__ = 0x6c1b7cfa
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Control/Monad/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ functions whose conditions are themselves actions.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -136,7 +136,7 @@ def loop(func: _coconut.typing.Callable[[T.Any], Either], x: T.Any) -> T.Any:  #
             _coconut_match_set_name_y = _coconut_sentinel  #38 (line in Coconut source)
             y = _coconut_sentinel  #38 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Left):  #38 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  #38 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut.matched_fields  #38 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #38 (line in Coconut source)
                 _coconut_match_set_name_y = _coconut_match_temp_0[0]  #38 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #38 (line in Coconut source)
@@ -159,7 +159,7 @@ def loop(func: _coconut.typing.Callable[[T.Any], Either], x: T.Any) -> T.Any:  #
                 _coconut_match_set_name_y = _coconut_sentinel  #39 (line in Coconut source)
                 y = _coconut_sentinel  #39 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Right):  #39 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  #39 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut.matched_fields  #39 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #39 (line in Coconut source)
                     _coconut_match_set_name_y = _coconut_match_temp_1[0]  #39 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #39 (line in Coconut source)
@@ -173,7 +173,7 @@ def loop(func: _coconut.typing.Callable[[T.Any], Either], x: T.Any) -> T.Any:  #
         if _coconut_case_match_check_0 is False:  #37 (line in Coconut source)
             if TYPE_CHECKING:  #37 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #37 (line in Coconut source)
-                if _coconut.isinstance(_coconut_case_match_to_0, Left) or _coconut.isinstance(_coconut_case_match_to_0, Right):  #37 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #37 (line in Coconut source)
                     _coconut.match_already_handled()  #37 (line in Coconut source)
                 else:  #37 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_0)  #37 (line in Coconut source)
@@ -254,8 +254,8 @@ else:  #46 (line in Coconut source)
                 if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("m" in _coconut_match_kwargs)):  #49 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #49 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("m")  #49 (line in Coconut source)
+                    _coconut_match_set_name_func = _coconut_match_temp_4  #49 (line in Coconut source)
                     if (isinstance)(_coconut_match_temp_5, _strict):  #49 (line in Coconut source)
-                        _coconut_match_set_name_func = _coconut_match_temp_4  #49 (line in Coconut source)
                         _coconut_match_set_name_m = _coconut_match_temp_5  #49 (line in Coconut source)
                         if not _coconut_match_kwargs:  #49 (line in Coconut source)
                             _coconut_match_check_0 = True  #49 (line in Coconut source)

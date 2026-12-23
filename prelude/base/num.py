@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7f030600
+# __coconut_hash__ = 0x37910073
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/base/num.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ Floating, RealFrac, and RealFloat.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -804,11 +804,12 @@ else:  #350 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("base" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #356 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("base")  #356 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #356 (line in Coconut source)
-                if ((isinstance)(_coconut_match_temp_7, (int, float))) and ((isinstance)(_coconut_match_temp_8, (int, float))):  #356 (line in Coconut source)
+                if (isinstance)(_coconut_match_temp_7, (int, float)):  #356 (line in Coconut source)
                     _coconut_match_set_name_base = _coconut_match_temp_7  #356 (line in Coconut source)
-                    _coconut_match_set_name_x = _coconut_match_temp_8  #356 (line in Coconut source)
-                    if not _coconut_match_kwargs:  #356 (line in Coconut source)
-                        _coconut_match_check_2 = True  #356 (line in Coconut source)
+                    if (isinstance)(_coconut_match_temp_8, (int, float)):  #356 (line in Coconut source)
+                        _coconut_match_set_name_x = _coconut_match_temp_8  #356 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #356 (line in Coconut source)
+                            _coconut_match_check_2 = True  #356 (line in Coconut source)
             if _coconut_match_check_2:  #356 (line in Coconut source)
                 base = _coconut_match_set_name_base  #356 (line in Coconut source)
                 x = _coconut_match_set_name_x  #356 (line in Coconut source)
@@ -919,8 +920,8 @@ else:  #360 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("y" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  # type: ignore[attr-defined]  #368 (line in Coconut source)
                 _coconut_match_temp_13 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("y")  # type: ignore[attr-defined]  #368 (line in Coconut source)
                 _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  # type: ignore[attr-defined]  #368 (line in Coconut source)
+                _coconut_match_set_name_y = _coconut_match_temp_13  # type: ignore[attr-defined]  #368 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_14, FloatingNumber):  # type: ignore[attr-defined]  #368 (line in Coconut source)
-                    _coconut_match_set_name_y = _coconut_match_temp_13  # type: ignore[attr-defined]  #368 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_14  # type: ignore[attr-defined]  #368 (line in Coconut source)
                     if not _coconut_match_kwargs:  # type: ignore[attr-defined]  #368 (line in Coconut source)
                         _coconut_match_check_3 = True  # type: ignore[attr-defined]  #368 (line in Coconut source)

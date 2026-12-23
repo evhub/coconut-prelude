@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x893d5183
+# __coconut_hash__ = 0xd267cbe0
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/StmContainers/Bimap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ StmContainers.Maps. This module is meant to be imported qualified.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -207,7 +207,7 @@ else:  #71 (line in Coconut source)
             if _coconut_match_args_len == 4:  #74 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[3]  #74 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_0, _F.Leave):  #74 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, _F.Leave, '_F.Leave', 0)  #74 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, _F.Leave, '_F.Leave', 0)  # type: _coconut.matched_fields  #74 (line in Coconut source)
                     if _coconut_match_temp_1 is not None:  #74 (line in Coconut source)
                         if not _coconut_match_kwargs:  #74 (line in Coconut source)
                             _coconut_match_check_0 = True  #74 (line in Coconut source)
@@ -227,8 +227,8 @@ else:  #71 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[2]  #75 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[3]  #75 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_2, Just)) and (_coconut.isinstance(_coconut_match_temp_3, _F.Remove)):  #75 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  #75 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, _F.Remove, '_F.Remove', 0)  #75 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut.matched_fields  #75 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, _F.Remove, '_F.Remove', 0)  # type: _coconut.matched_fields  #75 (line in Coconut source)
                     if (_coconut_match_temp_4 is not None) and (_coconut_match_temp_5 is not None):  #75 (line in Coconut source)
                         _coconut_match_set_name_right = _coconut_match_temp_4[0]  #75 (line in Coconut source)
                         if not _coconut_match_kwargs:  #75 (line in Coconut source)
@@ -256,8 +256,8 @@ else:  #71 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_args[2]  #76 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_args[3]  #76 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_6, Just)) and (_coconut.isinstance(_coconut_match_temp_7, _F.Set)):  #76 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  #76 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, _F.Set, '_F.Set', 1)  #76 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, Just, 'Just', 1)  # type: _coconut.matched_fields  #76 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, _F.Set, '_F.Set', 1)  # type: _coconut.matched_fields  #76 (line in Coconut source)
                     if (_coconut_match_temp_8 is not None) and (_coconut_match_temp_9 is not None):  #76 (line in Coconut source)
                         _coconut_match_set_name_right = _coconut_match_temp_8[0]  #76 (line in Coconut source)
                         _coconut_match_set_name_new_right = _coconut_match_temp_9[0]  #76 (line in Coconut source)
@@ -288,7 +288,7 @@ else:  #71 (line in Coconut source)
                 _coconut_match_set_name_left = _coconut_match_args[1]  #78 (line in Coconut source)
                 _coconut_match_temp_10 = _coconut_match_args[3]  #78 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_10, _F.Set):  #78 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, _F.Set, '_F.Set', 1)  #78 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, _F.Set, '_F.Set', 1)  # type: _coconut.matched_fields  #78 (line in Coconut source)
                     if _coconut_match_temp_11 is not None:  #78 (line in Coconut source)
                         _coconut_match_set_name_right = _coconut_match_temp_11[0]  #78 (line in Coconut source)
                         if not _coconut_match_kwargs:  #78 (line in Coconut source)
@@ -329,7 +329,7 @@ async def _take_over(m: Bimap[T.Any, T.Any], left: T.Any, right: T.Any) -> STM[T
         _coconut_match_set_name_other = _coconut_sentinel  #87 (line in Coconut source)
         other = _coconut_sentinel  #87 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just):  #87 (line in Coconut source)
-        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #87 (line in Coconut source)
+        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #87 (line in Coconut source)
         if _coconut_match_temp_12 is not None:  #87 (line in Coconut source)
             _coconut_match_set_name_other = _coconut_match_temp_12[0]  #87 (line in Coconut source)
             _coconut_case_match_check_0 = True  #87 (line in Coconut source)
@@ -345,7 +345,7 @@ async def _take_over(m: Bimap[T.Any, T.Any], left: T.Any, right: T.Any) -> STM[T
         if TYPE_CHECKING:  #89 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #89 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just):  #89 (line in Coconut source)
-            _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #89 (line in Coconut source)
+            _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #89 (line in Coconut source)
             if _coconut_match_temp_13 is not None:  #89 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #89 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #89 (line in Coconut source)

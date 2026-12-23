@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf1aa3222
+# __coconut_hash__ = 0x9aa60220
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Monoid/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ except for Any, All, and Endo.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -465,7 +465,7 @@ class First(_coconut_data_fields_First[_coconut_typevar_A_4], Newtype, _coconut.
             _coconut_match_set_name_x = _coconut_sentinel  #123 (line in Coconut source)
             x = _coconut_sentinel  #123 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just):  #123 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #123 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #123 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #123 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_0[0]  #123 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #123 (line in Coconut source)
@@ -548,7 +548,7 @@ class Last(_coconut_data_fields_Last[_coconut_typevar_A_5], Newtype, _coconut.ty
             _coconut_match_set_name_x = _coconut_sentinel  #147 (line in Coconut source)
             x = _coconut_sentinel  #147 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Just):  #147 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  #147 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut.matched_fields  #147 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #147 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_1[0]  #147 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #147 (line in Coconut source)

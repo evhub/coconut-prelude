@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x89c383cc
+# __coconut_hash__ = 0xa3bdea90
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../../prelude-source/Data/Graph/Inductive/Query/BCC.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ without any one of their nodes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))))
 _coconut_pop_path = False
@@ -147,7 +147,7 @@ def _parts(v: int, g: Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]) -> T.List[
         _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #32 (line in Coconut source)
         _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #32 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_0, Just):  #32 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  #32 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #32 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #32 (line in Coconut source)
                 _coconut_match_set_name_c = _coconut_match_temp_1[0]  #32 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #32 (line in Coconut source)
@@ -164,7 +164,7 @@ def _parts(v: int, g: Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]) -> T.List[
         if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #34 (line in Coconut source)
             _coconut_match_temp_2 = _coconut_case_match_to_0[0]  #34 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #34 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  #34 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #34 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #34 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #34 (line in Coconut source)
         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #34 (line in Coconut source)
@@ -178,7 +178,7 @@ def _parts(v: int, g: Gr[_coconut_typevar_A_2, _coconut_typevar_B_2]) -> T.List[
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #31 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) and _coconut.len(_coconut_case_match_to_0) == 2:  #31 (line in Coconut source)
                 _coconut_exhaustiveness_field_0 = _coconut_case_match_to_0[0]  #31 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, Just) or _coconut.isinstance(_coconut_exhaustiveness_field_0, Nothing):  #31 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #31 (line in Coconut source)
                     _coconut.match_already_handled()  #31 (line in Coconut source)
                 else:  #31 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #31 (line in Coconut source)

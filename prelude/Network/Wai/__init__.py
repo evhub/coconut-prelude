@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbf36a4fc
+# __coconut_hash__ = 0x2fa76af0
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Network/Wai/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ Network.Wai.Middleware. Web.Scotty makes applications out of routes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -974,7 +974,7 @@ def _pieces_of(path: str, part: Maybe[FilePart]) -> _coconut.typing.Iterable[byt
         if TYPE_CHECKING:  #284 (line in Coconut source)
             _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #284 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #284 (line in Coconut source)
-            _coconut_match_temp_14 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  #284 (line in Coconut source)
+            _coconut_match_temp_14 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #284 (line in Coconut source)
             if _coconut_match_temp_14 is not None:  #284 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #284 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #284 (line in Coconut source)
@@ -987,7 +987,7 @@ def _pieces_of(path: str, part: Maybe[FilePart]) -> _coconut.typing.Iterable[byt
                 offset = _coconut_sentinel  #286 (line in Coconut source)
                 size = _coconut_sentinel  #286 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Just):  #286 (line in Coconut source)
-                _coconut_match_temp_15 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #286 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #286 (line in Coconut source)
                 if _coconut_match_temp_15 is not None:  #286 (line in Coconut source)
                     _coconut_match_temp_16 = _coconut_match_temp_15[0]  #286 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_16, FilePart):  #286 (line in Coconut source)
@@ -1008,9 +1008,9 @@ def _pieces_of(path: str, part: Maybe[FilePart]) -> _coconut.typing.Iterable[byt
         if _coconut_case_match_check_0 is False:  #283 (line in Coconut source)
             if TYPE_CHECKING:  #283 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #283 (line in Coconut source)
-                if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #283 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #283 (line in Coconut source)
                     _coconut.match_already_handled()  #283 (line in Coconut source)
-                elif _coconut.isinstance(_coconut_case_match_to_0, Just):  #283 (line in Coconut source)
+                elif _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #283 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_0)  #283 (line in Coconut source)
                     _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(_coconut_case_match_to_0)[0]  #283 (line in Coconut source)
                     if _coconut.isinstance(_coconut_exhaustiveness_field_0, FilePart):  #283 (line in Coconut source)

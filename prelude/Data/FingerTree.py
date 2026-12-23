@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6a8a1adb
+# __coconut_hash__ = 0xcd7484f6
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/Data/FingerTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ Coconut has pipes with those names.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -1890,7 +1890,7 @@ class _coconut_union_ViewL(_coconut.union_base, _coconut.typing.Generic[_coconut
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #276 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_9(self: _coconut.typing.Union[EmptyL[_coconut_typevar_S_0, _coconut_typevar_A_1], ConsL[_coconut_typevar_S_0, _coconut_typevar_A_1]], func: _coconut.typing.Callable[[_coconut_typevar_A_1], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #276 (line in Coconut source)
-            if _coconut.isinstance(self, EmptyL) or _coconut.isinstance(self, ConsL):  #276 (line in Coconut source)
+            if _coconut.isinstance(self, _coconut.unhandled_data_type(EmptyL, 0)[0] or EmptyL) or _coconut.isinstance(self, _coconut.unhandled_data_type(ConsL, 2)[0] or ConsL):  #276 (line in Coconut source)
                 pass  #276 (line in Coconut source)
             else:  #276 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #276 (line in Coconut source)
@@ -1914,7 +1914,7 @@ class _coconut_union_ViewL(_coconut.union_base, _coconut.typing.Generic[_coconut
                     _coconut_match_set_name_self = _coconut_match_args[0]  #278 (line in Coconut source)
                     _coconut_match_temp_99 = _coconut_match_args[0]  #278 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_99, EmptyL):  #278 (line in Coconut source)
-                        _coconut_match_temp_100 = _coconut_match_fields(_coconut_match_temp_99, EmptyL, 'EmptyL', 0)  #278 (line in Coconut source)
+                        _coconut_match_temp_100 = _coconut_match_fields(_coconut_match_temp_99, EmptyL, 'EmptyL', 0)  # type: _coconut.matched_fields  #278 (line in Coconut source)
                         if _coconut_match_temp_100 is not None:  #278 (line in Coconut source)
                             if not _coconut_match_kwargs:  #278 (line in Coconut source)
                                 _coconut_match_check_13 = True  #278 (line in Coconut source)
@@ -1936,7 +1936,7 @@ class _coconut_union_ViewL(_coconut.union_base, _coconut.typing.Generic[_coconut
                     _coconut_match_temp_101 = _coconut_match_args[0]  #279 (line in Coconut source)
                     _coconut_match_temp_102 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #279 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_101, ConsL):  #279 (line in Coconut source)
-                        _coconut_match_temp_103 = _coconut_match_fields(_coconut_match_temp_101, ConsL, 'ConsL', 2)  #279 (line in Coconut source)
+                        _coconut_match_temp_103 = _coconut_match_fields(_coconut_match_temp_101, ConsL, 'ConsL', 2)  # type: _coconut.matched_fields  #279 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_102  #279 (line in Coconut source)
                         if _coconut_match_temp_103 is not None:  #279 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_103[0]  #279 (line in Coconut source)
@@ -2043,7 +2043,7 @@ class _coconut_union_ViewR(_coconut.union_base, _coconut.typing.Generic[_coconut
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #290 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_10(self: _coconut.typing.Union[EmptyR[_coconut_typevar_S_1, _coconut_typevar_A_2], SnocR[_coconut_typevar_S_1, _coconut_typevar_A_2]], func: _coconut.typing.Callable[[_coconut_typevar_A_2], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #290 (line in Coconut source)
-            if _coconut.isinstance(self, EmptyR) or _coconut.isinstance(self, SnocR):  #290 (line in Coconut source)
+            if _coconut.isinstance(self, _coconut.unhandled_data_type(EmptyR, 0)[0] or EmptyR) or _coconut.isinstance(self, _coconut.unhandled_data_type(SnocR, 2)[0] or SnocR):  #290 (line in Coconut source)
                 pass  #290 (line in Coconut source)
             else:  #290 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #290 (line in Coconut source)
@@ -2067,7 +2067,7 @@ class _coconut_union_ViewR(_coconut.union_base, _coconut.typing.Generic[_coconut
                     _coconut_match_set_name_self = _coconut_match_args[0]  #292 (line in Coconut source)
                     _coconut_match_temp_104 = _coconut_match_args[0]  #292 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_104, EmptyR):  #292 (line in Coconut source)
-                        _coconut_match_temp_105 = _coconut_match_fields(_coconut_match_temp_104, EmptyR, 'EmptyR', 0)  #292 (line in Coconut source)
+                        _coconut_match_temp_105 = _coconut_match_fields(_coconut_match_temp_104, EmptyR, 'EmptyR', 0)  # type: _coconut.matched_fields  #292 (line in Coconut source)
                         if _coconut_match_temp_105 is not None:  #292 (line in Coconut source)
                             if not _coconut_match_kwargs:  #292 (line in Coconut source)
                                 _coconut_match_check_14 = True  #292 (line in Coconut source)
@@ -2089,7 +2089,7 @@ class _coconut_union_ViewR(_coconut.union_base, _coconut.typing.Generic[_coconut
                     _coconut_match_temp_106 = _coconut_match_args[0]  #293 (line in Coconut source)
                     _coconut_match_temp_107 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #293 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_106, SnocR):  #293 (line in Coconut source)
-                        _coconut_match_temp_108 = _coconut_match_fields(_coconut_match_temp_106, SnocR, 'SnocR', 2)  #293 (line in Coconut source)
+                        _coconut_match_temp_108 = _coconut_match_fields(_coconut_match_temp_106, SnocR, 'SnocR', 2)  # type: _coconut.matched_fields  #293 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_107  #293 (line in Coconut source)
                         if _coconut_match_temp_108 is not None:  #293 (line in Coconut source)
                             _coconut_match_set_name_xs = _coconut_match_temp_108[0]  #293 (line in Coconut source)

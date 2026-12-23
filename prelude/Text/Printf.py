@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe44cb9b3
+# __coconut_hash__ = 0xca424d45
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/Text/Printf.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ printf: %d %i %u %c %s %v %x %X %o %b %e %E %f %F %g %G %%, with the flags
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -695,11 +695,11 @@ else:  #162 (line in Coconut source)
                     _coconut_match_temp_13 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("prec")  #171 (line in Coconut source)
                     _coconut_match_temp_14 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("conv")  #171 (line in Coconut source)
                     _coconut_match_temp_15 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("arg")  #171 (line in Coconut source)
+                    _coconut_match_set_name_flags = _coconut_match_temp_11  #171 (line in Coconut source)
+                    _coconut_match_set_name_width = _coconut_match_temp_12  #171 (line in Coconut source)
+                    _coconut_match_set_name_prec = _coconut_match_temp_13  #171 (line in Coconut source)
+                    _coconut_match_set_name_conv = _coconut_match_temp_14  #171 (line in Coconut source)
                     if (isinstance)(_coconut_match_temp_15, int):  #171 (line in Coconut source)
-                        _coconut_match_set_name_flags = _coconut_match_temp_11  #171 (line in Coconut source)
-                        _coconut_match_set_name_width = _coconut_match_temp_12  #171 (line in Coconut source)
-                        _coconut_match_set_name_prec = _coconut_match_temp_13  #171 (line in Coconut source)
-                        _coconut_match_set_name_conv = _coconut_match_temp_14  #171 (line in Coconut source)
                         _coconut_match_set_name_arg = _coconut_match_temp_15  #171 (line in Coconut source)
                         if not _coconut_match_kwargs:  #171 (line in Coconut source)
                             _coconut_match_check_1 = True  #171 (line in Coconut source)
@@ -737,11 +737,11 @@ else:  #162 (line in Coconut source)
                     _coconut_match_temp_18 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("prec")  #175 (line in Coconut source)
                     _coconut_match_temp_19 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("conv")  #175 (line in Coconut source)
                     _coconut_match_temp_20 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("arg")  #175 (line in Coconut source)
+                    _coconut_match_set_name_flags = _coconut_match_temp_16  #175 (line in Coconut source)
+                    _coconut_match_set_name_width = _coconut_match_temp_17  #175 (line in Coconut source)
+                    _coconut_match_set_name_prec = _coconut_match_temp_18  #175 (line in Coconut source)
+                    _coconut_match_set_name_conv = _coconut_match_temp_19  #175 (line in Coconut source)
                     if (isinstance)(_coconut_match_temp_20, (int, float)):  #175 (line in Coconut source)
-                        _coconut_match_set_name_flags = _coconut_match_temp_16  #175 (line in Coconut source)
-                        _coconut_match_set_name_width = _coconut_match_temp_17  #175 (line in Coconut source)
-                        _coconut_match_set_name_prec = _coconut_match_temp_18  #175 (line in Coconut source)
-                        _coconut_match_set_name_conv = _coconut_match_temp_19  #175 (line in Coconut source)
                         _coconut_match_set_name_arg = _coconut_match_temp_20  #175 (line in Coconut source)
                         if not _coconut_match_kwargs:  #175 (line in Coconut source)
                             _coconut_match_check_1 = True  #175 (line in Coconut source)

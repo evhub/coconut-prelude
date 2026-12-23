@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c533265
+# __coconut_hash__ = 0x484d8363
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Control/Exception/Safe.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -31,7 +31,7 @@ Control.Exception, a handler's type annotation says what it catches
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -617,7 +617,7 @@ else:  #355 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_args[1]  #357 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[2]  #357 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_0, ExitCaseException):  #357 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, ExitCaseException, 'ExitCaseException', 1)  #357 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, ExitCaseException, 'ExitCaseException', 1)  # type: _coconut.matched_fields  #357 (line in Coconut source)
                     if _coconut_match_temp_1 is not None:  #357 (line in Coconut source)
                         _coconut_match_set_name_exc = _coconut_match_temp_1[0]  #357 (line in Coconut source)
                         if not _coconut_match_kwargs:  #357 (line in Coconut source)
@@ -752,7 +752,7 @@ else:  #409 (line in Coconut source)
             if _coconut_match_args_len == 3:  #411 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[2]  #411 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, ExitCaseSuccess):  #411 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, ExitCaseSuccess, 'ExitCaseSuccess', 1)  #411 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, ExitCaseSuccess, 'ExitCaseSuccess', 1)  # type: _coconut.matched_fields  #411 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #411 (line in Coconut source)
                         if not _coconut_match_kwargs:  #411 (line in Coconut source)
                             _coconut_match_check_1 = True  #411 (line in Coconut source)

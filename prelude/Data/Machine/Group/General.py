@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf6d4fdc1
+# __coconut_hash__ = 0x40222794
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Data/Machine/Group/General.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Machine.Group.General: running a process on each group of its inputs.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -371,7 +371,7 @@ def partitioning(i: T.Any, p: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #12
             x = _coconut_sentinel  #132 (line in Coconut source)
             rest = _coconut_sentinel  #132 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Yield):  #132 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  #132 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #132 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #132 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_2[0]  #132 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_match_temp_2[1]  #132 (line in Coconut source)
@@ -389,7 +389,7 @@ def partitioning(i: T.Any, p: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #12
                 func = _coconut_sentinel  #134 (line in Coconut source)
                 otherwise = _coconut_sentinel  #134 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Await):  #134 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  #134 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  # type: _coconut.matched_fields  #134 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #134 (line in Coconut source)
                     _coconut_match_set_name_func = _coconut_match_temp_3[0]  #134 (line in Coconut source)
                     _coconut_match_set_name_otherwise = _coconut_match_temp_3[2]  #134 (line in Coconut source)
@@ -407,7 +407,7 @@ def partitioning(i: T.Any, p: _coconut.typing.Callable[[T.Any], _P]) -> _P:  #12
                 _coconut_match_set_name_action = _coconut_sentinel  #139 (line in Coconut source)
                 action = _coconut_sentinel  #139 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Acting):  #139 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  #139 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  # type: _coconut.matched_fields  #139 (line in Coconut source)
                 if _coconut_match_temp_4 is not None:  #139 (line in Coconut source)
                     _coconut_match_set_name_action = _coconut_match_temp_4[0]  #139 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #139 (line in Coconut source)

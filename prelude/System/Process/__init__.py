@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfd335cdf
+# __coconut_hash__ = 0x8dc48d5
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/System/Process/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Handles, so System.IO's hGetContents, hPutStr, and hClose work on them.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -603,7 +603,7 @@ def createProcess(cp: CreateProcess) -> IO[(_coconut.typing.Tuple[Maybe[T.Any], 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(createProcess)  #132 (line in Coconut source)
 
 
-def _cleanup(handles: (_coconut.typing.Tuple[Maybe, Maybe, Maybe, ProcessHandle])) -> T.Tuple[()]:  #140 (line in Coconut source)
+def _cleanup(handles: (_coconut.typing.Tuple[Maybe, Maybe, Maybe, ProcessHandle])) -> (_coconut.typing.Tuple[()]):  #140 (line in Coconut source)
     consume((h.x.close() for h in handles[:3] if (isinstance)(h, Just)))  #141 (line in Coconut source)
     popen = handles[3].popen  #142 (line in Coconut source)
     if popen.poll() is None:  #143 (line in Coconut source)
@@ -903,6 +903,9 @@ def _describe(cp: CreateProcess) -> str:  #310 (line in Coconut source)
         command = _coconut_match_set_name_command  #311 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #311 (line in Coconut source)
         return command  #311 (line in Coconut source)
+    if TYPE_CHECKING:  # type: ignore  #312 (line in Coconut source)
+        try: assert not _coconut.isinstance(cp.cmdspec, ShellCommand)  # type: ignore  #312 (line in Coconut source)
+        finally: pass  # type: ignore  #312 (line in Coconut source)
     return " ".join((cp.cmdspec.executable,) + cp.cmdspec.args)  # type: ignore  #312 (line in Coconut source)
 
 
@@ -919,14 +922,14 @@ def _run(cp: CreateProcess, stdin: str) -> (_coconut.typing.Tuple[ExitCode, str,
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_run)  #315 (line in Coconut source)
 
 
-def _check(name: str, cp: CreateProcess, code: ExitCode) -> T.Tuple[()]:  #321 (line in Coconut source)
+def _check(name: str, cp: CreateProcess, code: ExitCode) -> (_coconut.typing.Tuple[()]):  #321 (line in Coconut source)
     _coconut_match_to_0 = code  #322 (line in Coconut source)
     _coconut_match_check_3 = False  #322 (line in Coconut source)
     if TYPE_CHECKING:  #322 (line in Coconut source)
         _coconut_match_set_name_n = _coconut_sentinel  #322 (line in Coconut source)
         n = _coconut_sentinel  #322 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_0, ExitFailure):  #322 (line in Coconut source)
-        _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_to_0, ExitFailure, 'ExitFailure', 1)  #322 (line in Coconut source)
+        _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_to_0, ExitFailure, 'ExitFailure', 1)  # type: _coconut.matched_fields  #322 (line in Coconut source)
         if _coconut_match_temp_14 is not None:  #322 (line in Coconut source)
             _coconut_match_set_name_n = _coconut_match_temp_14[0]  #322 (line in Coconut source)
             _coconut_match_check_3 = True  #322 (line in Coconut source)
@@ -934,6 +937,9 @@ def _check(name: str, cp: CreateProcess, code: ExitCode) -> T.Tuple[()]:  #321 (
         n = _coconut_match_set_name_n  #322 (line in Coconut source)
     if _coconut_match_check_3:  #322 (line in Coconut source)
         raise OSError(f"{name}: {_describe(cp)} (exit {n}): failed")  #323 (line in Coconut source)
+    elif TYPE_CHECKING:  #323 (line in Coconut source)
+        try: assert not _coconut.isinstance(code, _coconut.unhandled_data_type(ExitFailure, 1)[0] or ExitFailure)  #323 (line in Coconut source)
+        finally: pass  #323 (line in Coconut source)
     return ()  #324 (line in Coconut source)
 
 
@@ -1001,7 +1007,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(readProcess)  #359 (line in Coc
 
 
 @_coconut_tco  #367 (line in Coconut source)
-def _call(name: str, cp: CreateProcess) -> T.Tuple[()]:  #367 (line in Coconut source)
+def _call(name: str, cp: CreateProcess) -> (_coconut.typing.Tuple[()]):  #367 (line in Coconut source)
     return _coconut_tail_call_of(_check)(name, cp, _exit_code(_popen(cp).wait()))  #368 (line in Coconut source)
 
 

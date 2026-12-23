@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x39c10504
+# __coconut_hash__ = 0xc9c05270
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Test/Tasty/Hedgehog.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ withTests and the like.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -486,7 +486,7 @@ if TYPE_CHECKING:  #157 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #157 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(name: TestName, show_replay: bool, report: Report[HedgehogResult], result: HedgehogResult) -> None:  #157 (line in Coconut source)
-        if _coconut.isinstance(result, OK) or _coconut.isinstance(result, GaveUp) or _coconut.isinstance(result, Failed):  #157 (line in Coconut source)
+        if _coconut.isinstance(result, _coconut.unhandled_data_type(OK, 0)[0] or OK) or _coconut.isinstance(result, _coconut.unhandled_data_type(GaveUp, 0)[0] or GaveUp) or _coconut.isinstance(result, _coconut.unhandled_data_type(Failed, 1)[0] or Failed):  #157 (line in Coconut source)
             pass  #157 (line in Coconut source)
         else:  #157 (line in Coconut source)
             _coconut.match_must_be_total(result)  #157 (line in Coconut source)
@@ -511,7 +511,7 @@ else:  #157 (line in Coconut source)
                 _coconut_match_set_name_report = _coconut_match_args[2]  #160 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[3]  #160 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_1, OK):  #160 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, OK, 'OK', 0)  #160 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, OK, 'OK', 0)  # type: _coconut.matched_fields  #160 (line in Coconut source)
                     if _coconut_match_temp_2 is not None:  #160 (line in Coconut source)
                         if not _coconut_match_kwargs:  #160 (line in Coconut source)
                             _coconut_match_check_2 = True  #160 (line in Coconut source)
@@ -532,7 +532,7 @@ else:  #157 (line in Coconut source)
                 _coconut_match_set_name_report = _coconut_match_args[2]  #161 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[3]  #161 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_3, GaveUp):  #161 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, GaveUp, 'GaveUp', 0)  #161 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, GaveUp, 'GaveUp', 0)  # type: _coconut.matched_fields  #161 (line in Coconut source)
                     if _coconut_match_temp_4 is not None:  #161 (line in Coconut source)
                         if not _coconut_match_kwargs:  #161 (line in Coconut source)
                             _coconut_match_check_2 = True  #161 (line in Coconut source)
@@ -559,7 +559,7 @@ else:  #157 (line in Coconut source)
                 _coconut_match_set_name_report = _coconut_match_args[2]  #162 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_args[3]  #162 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_5, Failed):  #162 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Failed, 'Failed', 1)  #162 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Failed, 'Failed', 1)  # type: _coconut.matched_fields  #162 (line in Coconut source)
                     if _coconut_match_temp_6 is not None:  #162 (line in Coconut source)
                         _coconut_match_set_name_failed = _coconut_match_temp_6[0]  #162 (line in Coconut source)
                         if not _coconut_match_kwargs:  #162 (line in Coconut source)
@@ -621,7 +621,7 @@ else:  #176 (line in Coconut source)
                 _coconut_match_set_name_report = _coconut_match_args[1]  #178 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_args[2]  #178 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_7, Running):  #178 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_7, Running, 'Running', 0)  #178 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_7, Running, 'Running', 0)  # type: _coconut.matched_fields  #178 (line in Coconut source)
                     if _coconut_match_temp_8 is not None:  #178 (line in Coconut source)
                         if not _coconut_match_kwargs:  #178 (line in Coconut source)
                             _coconut_match_check_3 = True  #178 (line in Coconut source)

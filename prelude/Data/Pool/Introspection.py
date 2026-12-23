@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x292800a0
+# __coconut_hash__ = 0xdae28f5
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Pool/Introspection.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ functions here give a Resource, with where it came from and how long that took.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -177,7 +177,7 @@ async def _use_taken(  #54 (line in Coconut source)
         res = _coconut_sentinel  #61 (line in Coconut source)
         local = _coconut_sentinel  #61 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just):  #61 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #61 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #61 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #61 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_temp_0[0]  #61 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_match_temp_1, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_1, _coconut.list) or _coconut.isinstance(_coconut_match_temp_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_1) == 2):  #61 (line in Coconut source)
@@ -197,7 +197,7 @@ async def _use_taken(  #54 (line in Coconut source)
         if TYPE_CHECKING:  #65 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #65 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #65 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  #65 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #65 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #65 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #65 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #65 (line in Coconut source)
@@ -207,9 +207,9 @@ async def _use_taken(  #54 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #60 (line in Coconut source)
         if TYPE_CHECKING:  #60 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #60 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #60 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #60 (line in Coconut source)
                 _coconut.match_already_handled()  #60 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_0, Just):  #60 (line in Coconut source)
+            elif _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #60 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #60 (line in Coconut source)
                 _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(_coconut_case_match_to_0)[0]  #60 (line in Coconut source)
                 if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #60 (line in Coconut source)
@@ -220,6 +220,8 @@ async def _use_taken(  #54 (line in Coconut source)
             else:  #60 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #60 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #60 (line in Coconut source)
+            try: assert not _coconut.isinstance(taken, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing)  #60 (line in Coconut source)
+            finally: pass  #60 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_use_taken)  #53 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6af99939
+# __coconut_hash__ = 0x8dc660fb
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Machine/Type.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ Machines can be written as they are here, but it's easier with a plan
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -392,7 +392,7 @@ def force(m: _M) -> _M:  #64 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #69 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_temp_1[0]  #69 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, _PurePlaceholder):  #69 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, _PurePlaceholder, '_PurePlaceholder', 1)  #69 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, _PurePlaceholder, '_PurePlaceholder', 1)  # type: _coconut.matched_fields  #69 (line in Coconut source)
                         if _coconut_match_temp_3 is not None:  #69 (line in Coconut source)
                             _coconut_match_set_name_inner = _coconut_match_temp_3[0]  #69 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #69 (line in Coconut source)
@@ -410,6 +410,9 @@ def force(m: _M) -> _M:  #64 (line in Coconut source)
                     return _coconut_tail_call_of(force)(inner)  #70 (line in Coconut source)
 
         if _coconut_case_match_check_0 is False:  #71 (line in Coconut source)
+            if TYPE_CHECKING:  #71 (line in Coconut source)
+                try: assert not _coconut.isinstance(m, Later)  #71 (line in Coconut source)
+                finally: pass  #71 (line in Coconut source)
             return m  #72 (line in Coconut source)
         return None  #64 (line in Coconut source)
 
@@ -498,6 +501,9 @@ def _map(func: _coconut.typing.Callable[[T.Any], T.Any], m: _M) -> _M:  #80 (lin
         if _coconut_case_match_check_1 is True:  #88 (line in Coconut source)
             return _coconut_tail_call_of(acting)(action, _coconut_partial(_map, func))  #89 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #90 (line in Coconut source)
+        if TYPE_CHECKING:  #90 (line in Coconut source)
+            try: assert not _coconut.isinstance(m, (Yield, Await, Later, Acting))  #90 (line in Coconut source)
+            finally: pass  #90 (line in Coconut source)
         return m  #91 (line in Coconut source)
 
 
@@ -687,7 +693,9 @@ def runMachineT(m: _M) -> T.Any:  #125 (line in Coconut source)
         return _coconut_tail_call_of((bind))(action, runMachineT)  #132 (line in Coconut source)
     if _coconut_case_match_check_4 is False:  #133 (line in Coconut source)
         if TYPE_CHECKING:  #133 (line in Coconut source)
-            _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #133 (line in Coconut source)
+            step = _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #133 (line in Coconut source)
+            try: assert not _coconut.isinstance(_coconut_case_match_to_4, Acting)  #133 (line in Coconut source)
+            finally: pass  #133 (line in Coconut source)
         step = _coconut_case_match_to_4  #133 (line in Coconut source)
         return _coconut_tail_call_of(pure)(step)  #134 (line in Coconut source)
 
@@ -802,7 +810,7 @@ def foldlT(func: _coconut.typing.Callable[[T.Any, T.Any], T.Any], x: T.Any, m: _
                 if _coconut_match_temp_19 is not None:  #158 (line in Coconut source)
                     _coconut_match_temp_20 = _coconut_match_temp_19[0]  #158 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_20, _PurePlaceholder):  #158 (line in Coconut source)
-                        _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, _PurePlaceholder, '_PurePlaceholder', 1)  #158 (line in Coconut source)
+                        _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, _PurePlaceholder, '_PurePlaceholder', 1)  # type: _coconut.matched_fields  #158 (line in Coconut source)
                         if _coconut_match_temp_21 is not None:  #158 (line in Coconut source)
                             _coconut_match_set_name_inner = _coconut_match_temp_21[0]  #158 (line in Coconut source)
                             _coconut_case_match_check_5 = True  #158 (line in Coconut source)
@@ -934,7 +942,9 @@ def stepMachine(m: _M, func: _coconut.typing.Callable[[_M], _M]) -> _M:  #211 (l
         return _coconut_tail_call_of(acting)(action, _coconut_complex_partial(stepMachine, {1: func}, 2, ()))  #219 (line in Coconut source)
     if _coconut_case_match_check_6 is False:  #220 (line in Coconut source)
         if TYPE_CHECKING:  #220 (line in Coconut source)
-            _coconut_case_match_to_6 = _coconut_case_match_to_6_orig  #220 (line in Coconut source)
+            step = _coconut_case_match_to_6 = _coconut_case_match_to_6_orig  #220 (line in Coconut source)
+            try: assert not _coconut.isinstance(_coconut_case_match_to_6, Acting)  #220 (line in Coconut source)
+            finally: pass  #220 (line in Coconut source)
         step = _coconut_case_match_to_6  #220 (line in Coconut source)
         return _coconut_tail_call_of(func)(step)  #221 (line in Coconut source)
 
@@ -1089,6 +1099,9 @@ def fit(func: _coconut.typing.Callable[[T.Any], T.Any], m: _M) -> _M:  #248 (lin
         if _coconut_case_match_check_8 is True:  #260 (line in Coconut source)
             return _coconut_tail_call_of(acting)(action, _coconut_partial(fit, func))  #261 (line in Coconut source)
     if _coconut_case_match_check_8 is False:  #262 (line in Coconut source)
+        if TYPE_CHECKING:  #262 (line in Coconut source)
+            try: assert not _coconut.isinstance(m, (Yield, Await, Later, Acting))  #262 (line in Coconut source)
+            finally: pass  #262 (line in Coconut source)
         return m  #263 (line in Coconut source)
 
 
@@ -1171,6 +1184,9 @@ def fitM(nat: _coconut.typing.Callable[[T.Any], T.Any], m: _M) -> _M:  #266 (lin
         if _coconut_case_match_check_9 is True:  #278 (line in Coconut source)
             return _coconut_tail_call_of(acting)(nat(action), _coconut_partial(fitM, nat))  #279 (line in Coconut source)
     if _coconut_case_match_check_9 is False:  #280 (line in Coconut source)
+        if TYPE_CHECKING:  #280 (line in Coconut source)
+            try: assert not _coconut.isinstance(m, (Yield, Await, Later, Acting))  #280 (line in Coconut source)
+            finally: pass  #280 (line in Coconut source)
         return m  #281 (line in Coconut source)
 
 

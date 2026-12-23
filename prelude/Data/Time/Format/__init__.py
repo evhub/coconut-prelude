@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x65952d70
+# __coconut_hash__ = 0x7843b3f2
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Data/Time/Format/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -37,7 +37,7 @@ minutes and %M of the hour, %s seconds and %S of the minute, and %Es and
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -362,7 +362,7 @@ else:  #149 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #153 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_args[0]  #153 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, CalendarDiffDays):  #153 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, CalendarDiffDays, 'CalendarDiffDays', 2)  #153 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, CalendarDiffDays, 'CalendarDiffDays', 2)  # type: _coconut.matched_fields  #153 (line in Coconut source)
                         if _coconut_match_temp_3 is not None:  #153 (line in Coconut source)
                             _coconut_match_set_name_months = _coconut_match_temp_3[0]  #153 (line in Coconut source)
                             _coconut_match_set_name_days = _coconut_match_temp_3[1]  #153 (line in Coconut source)
@@ -385,7 +385,7 @@ else:  #149 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #154 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_args[0]  #154 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_4, CalendarDiffTime):  #154 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, CalendarDiffTime, 'CalendarDiffTime', 2)  #154 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, CalendarDiffTime, 'CalendarDiffTime', 2)  # type: _coconut.matched_fields  #154 (line in Coconut source)
                         if _coconut_match_temp_5 is not None:  #154 (line in Coconut source)
                             _coconut_match_set_name_months = _coconut_match_temp_5[0]  #154 (line in Coconut source)
                             _coconut_match_set_name_t = _coconut_match_temp_5[1]  #154 (line in Coconut source)
@@ -1005,9 +1005,9 @@ else:  #295 (line in Coconut source)
                 _coconut_match_temp_25 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("m")  #301 (line in Coconut source)
                 _coconut_match_temp_26 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("locale")  #301 (line in Coconut source)
                 _coconut_match_temp_27 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("t")  #301 (line in Coconut source)
+                _coconut_match_set_name_m = _coconut_match_temp_25  #301 (line in Coconut source)
+                _coconut_match_set_name_locale = _coconut_match_temp_26  #301 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_27, _Duration):  #301 (line in Coconut source)
-                    _coconut_match_set_name_m = _coconut_match_temp_25  #301 (line in Coconut source)
-                    _coconut_match_set_name_locale = _coconut_match_temp_26  #301 (line in Coconut source)
                     _coconut_match_set_name_t = _coconut_match_temp_27  #301 (line in Coconut source)
                     if not _coconut_match_kwargs:  #301 (line in Coconut source)
                         _coconut_match_check_2 = True  #301 (line in Coconut source)
@@ -1040,7 +1040,7 @@ else:  #295 (line in Coconut source)
                     _coconut_match_set_name_m = _coconut_match_temp_28  #304 (line in Coconut source)
                     _coconut_match_set_name_locale = _coconut_match_temp_29  #304 (line in Coconut source)
                     _coconut_match_set_name_month = _coconut_match_temp_30  #304 (line in Coconut source)
-                    _coconut_match_temp_31 = _coconut_match_fields(_coconut_match_temp_30, Month, 'Month', 1)  #304 (line in Coconut source)
+                    _coconut_match_temp_31 = _coconut_match_fields(_coconut_match_temp_30, Month, 'Month', 1)  # type: _coconut.matched_fields  #304 (line in Coconut source)
                     if _coconut_match_temp_31 is not None:  #304 (line in Coconut source)
                         if not _coconut_match_kwargs:  #304 (line in Coconut source)
                             _coconut_match_check_2 = True  #304 (line in Coconut source)

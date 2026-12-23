@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb1bebf33
+# __coconut_hash__ = 0x565eada2
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/tests/test_parsec2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -175,7 +175,7 @@ def failure(result: Either[ParseError, T.Any]) -> str:  #67 (line in Coconut sou
         _coconut_match_set_name_e = _coconut_sentinel  #68 (line in Coconut source)
         e = _coconut_sentinel  #68 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_0, Left):  #68 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Left, 'Left', 1)  #68 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Left, 'Left', 1)  # type: _coconut.matched_fields  #68 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #68 (line in Coconut source)
             _coconut_match_set_name_e = _coconut_match_temp_0[0]  #68 (line in Coconut source)
             _coconut_match_check_0 = True  #68 (line in Coconut source)
@@ -183,6 +183,9 @@ def failure(result: Either[ParseError, T.Any]) -> str:  #67 (line in Coconut sou
         e = _coconut_match_set_name_e  #68 (line in Coconut source)
     if _coconut_match_check_0:  #68 (line in Coconut source)
         return str(e)  #69 (line in Coconut source)
+    elif TYPE_CHECKING:  #69 (line in Coconut source)
+        try: assert not _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left)  #69 (line in Coconut source)
+        finally: pass  #69 (line in Coconut source)
     raise AssertionError(result)  #70 (line in Coconut source)
 
 
@@ -268,7 +271,7 @@ def test_parsing_a_list_of_tokens() -> None:  #107 (line in Coconut source)
         _coconut_match_set_name_toks = _coconut_sentinel  #108 (line in Coconut source)
         toks = _coconut_sentinel  #108 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_1, Right):  #108 (line in Coconut source)
-        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Right, 'Right', 1)  #108 (line in Coconut source)
+        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Right, 'Right', 1)  # type: _coconut.matched_fields  #108 (line in Coconut source)
         if _coconut_match_temp_1 is not None:  #108 (line in Coconut source)
             _coconut_match_set_name_toks = _coconut_match_temp_1[0]  #108 (line in Coconut source)
             _coconut_match_check_1 = True  #108 (line in Coconut source)

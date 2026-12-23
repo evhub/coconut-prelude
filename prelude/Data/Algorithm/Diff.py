@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xac717a83
+# __coconut_hash__ = 0xcfcf1a6d
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Algorithm/Diff.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ for lines.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -123,7 +123,7 @@ class _coconut_union_PolyDiff(_coconut.union_base, _coconut.typing.Generic[_coco
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #29 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[First[_coconut_typevar_A_0, _coconut_typevar_B_0], Second[_coconut_typevar_A_0, _coconut_typevar_B_0], Both[_coconut_typevar_A_0, _coconut_typevar_B_0]], f: _coconut.typing.Callable[[T.Any], T.Any], g: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #29 (line in Coconut source)
-            if _coconut.isinstance(self, First) or _coconut.isinstance(self, Second) or _coconut.isinstance(self, Both):  #29 (line in Coconut source)
+            if _coconut.isinstance(self, _coconut.unhandled_data_type(First, 1)[0] or First) or _coconut.isinstance(self, _coconut.unhandled_data_type(Second, 1)[0] or Second) or _coconut.isinstance(self, _coconut.unhandled_data_type(Both, 2)[0] or Both):  #29 (line in Coconut source)
                 pass  #29 (line in Coconut source)
             else:  #29 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #29 (line in Coconut source)
@@ -150,7 +150,7 @@ class _coconut_union_PolyDiff(_coconut.union_base, _coconut.typing.Generic[_coco
                     _coconut_match_temp_0 = _coconut_match_args[0]  #31 (line in Coconut source)
                     _coconut_match_set_name_f = _coconut_match_args[1]  #31 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, First):  #31 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, First, 'First', 1)  #31 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, First, 'First', 1)  # type: _coconut.matched_fields  #31 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #31 (line in Coconut source)
                             _coconut_match_set_name_a = _coconut_match_temp_1[0]  #31 (line in Coconut source)
                             if not _coconut_match_kwargs:  #31 (line in Coconut source)
@@ -173,7 +173,7 @@ class _coconut_union_PolyDiff(_coconut.union_base, _coconut.typing.Generic[_coco
                     _coconut_match_temp_2 = _coconut_match_args[0]  #32 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("g")  #32 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, Second):  #32 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, Second, 'Second', 1)  #32 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, Second, 'Second', 1)  # type: _coconut.matched_fields  #32 (line in Coconut source)
                         _coconut_match_set_name_g = _coconut_match_temp_3  #32 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #32 (line in Coconut source)
                             _coconut_match_set_name_b = _coconut_match_temp_4[0]  #32 (line in Coconut source)
@@ -202,7 +202,7 @@ class _coconut_union_PolyDiff(_coconut.union_base, _coconut.typing.Generic[_coco
                     _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("f")  #33 (line in Coconut source)
                     _coconut_match_temp_7 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("g")  #33 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_5, Both):  #33 (line in Coconut source)
-                        _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_5, Both, 'Both', 2)  #33 (line in Coconut source)
+                        _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_5, Both, 'Both', 2)  # type: _coconut.matched_fields  #33 (line in Coconut source)
                         _coconut_match_set_name_f = _coconut_match_temp_6  #33 (line in Coconut source)
                         _coconut_match_set_name_g = _coconut_match_temp_7  #33 (line in Coconut source)
                         if _coconut_match_temp_8 is not None:  #33 (line in Coconut source)
@@ -570,7 +570,6 @@ else:  #106 (line in Coconut source)
                     _coconut_match_set_name_run = _coconut_match_temp_9  #109 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_10, First):  #109 (line in Coconut source)
                         _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is First and _coconut.len(_coconut_match_temp_10) == 1 else _coconut_match_data_fields(_coconut_match_temp_10, First, 'First', 1)  #109 (line in Coconut source)
-                        _coconut_match_temp_12 = _coconut.list(_coconut_match_temp_9[1:])  #109 (line in Coconut source)
                         if _coconut_match_temp_11 is not None:  #109 (line in Coconut source)
                             if not _coconut_match_kwargs:  #109 (line in Coconut source)
                                 _coconut_match_check_1 = True  #109 (line in Coconut source)
@@ -588,19 +587,18 @@ else:  #106 (line in Coconut source)
                 _coconut_match_set_name_run = _coconut_sentinel  #110 (line in Coconut source)
                 run = _coconut_sentinel  #110 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("run" in _coconut_match_kwargs)):  #110 (line in Coconut source)
-                _coconut_match_temp_13 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #110 (line in Coconut source)
-                if ((_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list) or _coconut.isinstance(_coconut_match_temp_13, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_13) >= 1):  #110 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_temp_13[0]  #110 (line in Coconut source)
-                    _coconut_match_set_name_run = _coconut_match_temp_13  #110 (line in Coconut source)
-                    if _coconut.isinstance(_coconut_match_temp_14, Second):  #110 (line in Coconut source)
-                        _coconut_match_temp_15 = _coconut_match_temp_14 if _coconut_type(_coconut_match_temp_14) is Second and _coconut.len(_coconut_match_temp_14) == 1 else _coconut_match_data_fields(_coconut_match_temp_14, Second, 'Second', 1)  #110 (line in Coconut source)
-                        _coconut_match_temp_16 = _coconut.list(_coconut_match_temp_13[1:])  #110 (line in Coconut source)
-                        if _coconut_match_temp_15 is not None:  #110 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #110 (line in Coconut source)
+                if ((_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list) or _coconut.isinstance(_coconut_match_temp_12, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_12) >= 1):  #110 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_temp_12[0]  #110 (line in Coconut source)
+                    _coconut_match_set_name_run = _coconut_match_temp_12  #110 (line in Coconut source)
+                    if _coconut.isinstance(_coconut_match_temp_13, Second):  #110 (line in Coconut source)
+                        _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Second and _coconut.len(_coconut_match_temp_13) == 1 else _coconut_match_data_fields(_coconut_match_temp_13, Second, 'Second', 1)  #110 (line in Coconut source)
+                        if _coconut_match_temp_14 is not None:  #110 (line in Coconut source)
                             if not _coconut_match_kwargs:  #110 (line in Coconut source)
                                 _coconut_match_check_1 = True  #110 (line in Coconut source)
             if _coconut_match_check_1:  #110 (line in Coconut source)
                 run = _coconut_match_set_name_run  #110 (line in Coconut source)
-                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_13, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_13, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_13, _coconut.str_like_types)):  #110 (line in Coconut source)
+                if _coconut_match_check_1 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_match_temp_12, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_12, _coconut.list)) and _coconut.isinstance(_coconut_match_temp_12, _coconut.str_like_types)):  #110 (line in Coconut source)
                     _coconut.warnings.warn('found deprecated non-Python pattern-matching behavior in \'case def _grouped:\': a string was matched by a sequence pattern or a non-sequence iterable was matched by a star or tuple pattern, which will no longer match in Coconut v4 for consistency with Python pattern-matching (use a lazy list pattern like \'(| x, *xs |)\' to match any iterable or a string pattern like \'a + "," + b\' to match strings)', _coconut_CoconutWarning)  #110 (line in Coconut source)
 
                 return Second([d.second for d in run])  #110 (line in Coconut source)
@@ -612,8 +610,8 @@ else:  #106 (line in Coconut source)
                 _coconut_match_set_name_run = _coconut_sentinel  #111 (line in Coconut source)
                 run = _coconut_sentinel  #111 (line in Coconut source)
             if _coconut_match_args_len == 1 and not _coconut_match_kwargs or (_coconut_match_args_len <= 1) and ((_coconut_match_args_len > 0) != ("run" in _coconut_match_kwargs)):  #111 (line in Coconut source)
-                _coconut_match_temp_17 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #111 (line in Coconut source)
-                _coconut_match_set_name_run = _coconut_match_temp_17  #111 (line in Coconut source)
+                _coconut_match_temp_15 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #111 (line in Coconut source)
+                _coconut_match_set_name_run = _coconut_match_temp_15  #111 (line in Coconut source)
                 if not _coconut_match_kwargs:  #111 (line in Coconut source)
                     _coconut_match_check_1 = True  #111 (line in Coconut source)
             if _coconut_match_check_1:  #111 (line in Coconut source)

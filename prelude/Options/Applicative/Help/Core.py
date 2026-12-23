@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xddfea3e4
+# __coconut_hash__ = 0xb7879a09
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Options/Applicative/Help/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Options.Applicative.Help.Core: the usage line and the list of options.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -243,7 +243,7 @@ if TYPE_CHECKING:  #95 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #95 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(prefs: ParserPrefs, tree: OptTree) -> None:  #95 (line in Coconut source)
-        if _coconut.isinstance(tree, Leaf) or _coconut.isinstance(tree, MultNode) or _coconut.isinstance(tree, AltNode) or _coconut.isinstance(tree, BindNode):  #95 (line in Coconut source)
+        if _coconut.isinstance(tree, _coconut.unhandled_data_type(Leaf, 1)[0] or Leaf) or _coconut.isinstance(tree, _coconut.unhandled_data_type(MultNode, 1)[0] or MultNode) or _coconut.isinstance(tree, _coconut.unhandled_data_type(AltNode, 2)[0] or AltNode) or _coconut.isinstance(tree, _coconut.unhandled_data_type(BindNode, 1)[0] or BindNode):  #95 (line in Coconut source)
             pass  #95 (line in Coconut source)
         else:  #95 (line in Coconut source)
             _coconut.match_must_be_total(tree)  #95 (line in Coconut source)
@@ -266,7 +266,7 @@ else:  #95 (line in Coconut source)
             if _coconut_match_args_len == 2:  #98 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[1]  #98 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, Leaf):  #98 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Leaf, 'Leaf', 1)  #98 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Leaf, 'Leaf', 1)  # type: _coconut.matched_fields  #98 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #98 (line in Coconut source)
                         _coconut_match_set_name_desc = _coconut_match_temp_3[0]  #98 (line in Coconut source)
                         if not _coconut_match_kwargs:  #98 (line in Coconut source)
@@ -287,7 +287,7 @@ else:  #95 (line in Coconut source)
                 _coconut_match_set_name_prefs = _coconut_match_args[0]  #99 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_args[1]  #99 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_4, MultNode):  #99 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, MultNode, 'MultNode', 1)  #99 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, MultNode, 'MultNode', 1)  # type: _coconut.matched_fields  #99 (line in Coconut source)
                     if _coconut_match_temp_5 is not None:  #99 (line in Coconut source)
                         _coconut_match_set_name_trees = _coconut_match_temp_5[0]  #99 (line in Coconut source)
                         if not _coconut_match_kwargs:  #99 (line in Coconut source)
@@ -312,7 +312,7 @@ else:  #95 (line in Coconut source)
                 _coconut_match_set_name_prefs = _coconut_match_args[0]  #103 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_args[1]  #103 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_6, AltNode):  #103 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, AltNode, 'AltNode', 2)  #103 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, AltNode, 'AltNode', 2)  # type: _coconut.matched_fields  #103 (line in Coconut source)
                     if _coconut_match_temp_7 is not None:  #103 (line in Coconut source)
                         _coconut_match_set_name_optional = _coconut_match_temp_7[0]  #103 (line in Coconut source)
                         _coconut_match_set_name_trees = _coconut_match_temp_7[1]  #103 (line in Coconut source)
@@ -338,7 +338,7 @@ else:  #95 (line in Coconut source)
                 _coconut_match_set_name_prefs = _coconut_match_args[0]  #106 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[1]  #106 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_8, BindNode):  #106 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, BindNode, 'BindNode', 1)  #106 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, BindNode, 'BindNode', 1)  # type: _coconut.matched_fields  #106 (line in Coconut source)
                     if _coconut_match_temp_9 is not None:  #106 (line in Coconut source)
                         _coconut_match_set_name_tree = _coconut_match_temp_9[0]  #106 (line in Coconut source)
                         if not _coconut_match_kwargs:  #106 (line in Coconut source)
@@ -549,11 +549,11 @@ else:  #234 (line in Coconut source)
                 _coconut_match_set_name_prefs = _coconut_match_args[0]  #236 (line in Coconut source)
                 _coconut_match_temp_10 = _coconut_match_args[1]  #236 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_10, Option):  #236 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Option, 'Option', 2)  #236 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Option, 'Option', 2)  # type: _coconut.matched_fields  #236 (line in Coconut source)
                     if _coconut_match_temp_11 is not None:  #236 (line in Coconut source)
                         _coconut_match_temp_12 = _coconut_match_temp_11[0]  #236 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_12, CmdReader):  #236 (line in Coconut source)
-                            _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, CmdReader, 'CmdReader', 2)  #236 (line in Coconut source)
+                            _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, CmdReader, 'CmdReader', 2)  # type: _coconut.matched_fields  #236 (line in Coconut source)
                             if _coconut_match_temp_13 is not None:  #236 (line in Coconut source)
                                 _coconut_match_set_name_title = _coconut_match_temp_13[0]  #236 (line in Coconut source)
                                 _coconut_match_set_name_commands = _coconut_match_temp_13[1]  #236 (line in Coconut source)

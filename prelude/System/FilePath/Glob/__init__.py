@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x94bf47b5
+# __coconut_hash__ = 0xc2f85a91
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/System/FilePath/Glob/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ with compDefault.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -1267,9 +1267,9 @@ if TYPE_CHECKING:  #220 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #220 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(opts: CompOptions, start: str, after: str, found: Either[str, (_coconut.typing.Tuple[Token, str])], done: _coconut.typing.Sequence[Token],) -> None:  #220 (line in Coconut source)
-        if _coconut.isinstance(found, Left):  #220 (line in Coconut source)
+        if _coconut.isinstance(found, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #220 (line in Coconut source)
             pass  #220 (line in Coconut source)
-        elif _coconut.isinstance(found, Right):  #220 (line in Coconut source)
+        elif _coconut.isinstance(found, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #220 (line in Coconut source)
             _coconut.match_unhandled(found)  #220 (line in Coconut source)
             _coconut_exhaustiveness_field_0 = _coconut.fields_of(Right)(found)[0]  #220 (line in Coconut source)
             if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #220 (line in Coconut source)
@@ -1308,7 +1308,7 @@ else:  #220 (line in Coconut source)
                 _coconut_match_temp_60 = _coconut_match_args[3]  #225 (line in Coconut source)
                 _coconut_match_temp_61 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("done")  #225 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_60, Right):  #225 (line in Coconut source)
-                    _coconut_match_temp_62 = _coconut_match_fields(_coconut_match_temp_60, Right, 'Right', 1)  #225 (line in Coconut source)
+                    _coconut_match_temp_62 = _coconut_match_fields(_coconut_match_temp_60, Right, 'Right', 1)  # type: _coconut.matched_fields  #225 (line in Coconut source)
                     _coconut_match_set_name_done = _coconut_match_temp_61  #225 (line in Coconut source)
                     if _coconut_match_temp_62 is not None:  #225 (line in Coconut source)
                         _coconut_match_temp_63 = _coconut_match_temp_62[0]  #225 (line in Coconut source)
@@ -1367,7 +1367,7 @@ else:  #220 (line in Coconut source)
             if _coconut_match_args_len == 5:  #228 (line in Coconut source)
                 _coconut_match_temp_65 = _coconut_match_args[3]  #228 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_65, Left):  #228 (line in Coconut source)
-                    _coconut_match_temp_66 = _coconut_match_fields(_coconut_match_temp_65, Left, 'Left', 1)  #228 (line in Coconut source)
+                    _coconut_match_temp_66 = _coconut_match_fields(_coconut_match_temp_65, Left, 'Left', 1)  # type: _coconut.matched_fields  #228 (line in Coconut source)
                     if _coconut_match_temp_66 is not None:  #228 (line in Coconut source)
                         _coconut_match_set_name_err = _coconut_match_temp_66[0]  #228 (line in Coconut source)
                         if not _coconut_match_kwargs:  #228 (line in Coconut source)

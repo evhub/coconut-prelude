@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd4ad7cad
+# __coconut_hash__ = 0x27603250
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Runner.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Hedgehog.Internal.Runner: running properties, and shrinking what fails.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -379,7 +379,7 @@ def _outcome(run: _Run, node: _coconut.typing.Optional[Node[T.Any]], report: _co
         _coconut_match_set_name_path = _coconut_sentinel  #135 (line in Coconut source)
         path = _coconut_sentinel  #135 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_0, SkipToShrink):  #135 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, SkipToShrink, 'SkipToShrink', 3)  #135 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, SkipToShrink, 'SkipToShrink', 3)  # type: _coconut.matched_fields  #135 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #135 (line in Coconut source)
             _coconut_match_set_name_path = _coconut_match_temp_0[2]  #135 (line in Coconut source)
             _coconut_match_check_0 = True  #135 (line in Coconut source)
@@ -387,6 +387,9 @@ def _outcome(run: _Run, node: _coconut.typing.Optional[Node[T.Any]], report: _co
         path = _coconut_match_set_name_path  #135 (line in Coconut source)
     if _coconut_match_check_0:  #135 (line in Coconut source)
         return _coconut_tail_call_of(_shrunk_to)(path, path, node)  #136 (line in Coconut source)
+    elif TYPE_CHECKING:  #136 (line in Coconut source)
+        try: assert not _coconut.isinstance(run.skip, _coconut.unhandled_data_type(SkipToShrink, 3)[0] or SkipToShrink)  #136 (line in Coconut source)
+        finally: pass  #136 (line in Coconut source)
     if node is not None and _is_failure(node):  #137 (line in Coconut source)
         return _coconut_tail_call_of(_smallest)(run.config, _coconut_base_compose(report, (run.update, 0, False)), (), node)  #137 (line in Coconut source)
     return None  #137 (line in Coconut source)

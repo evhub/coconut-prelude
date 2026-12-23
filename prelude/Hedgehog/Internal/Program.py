@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2450ed45
+# __coconut_hash__ = 0xc6ad7942
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Program.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ there. That's all that Haskell's TreeT does in its (>>=).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -946,6 +946,8 @@ def _step(m: Program, size: Size, seed: Seed, at: _Level, afters: T.Any) -> Step
                 else:  #85 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_0)  #85 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_0)  #85 (line in Coconut source)
+                try: assert not _coconut.isinstance(m, (Bind, Pure, Draw, Map, Log, Lift, Scale, Collect, Over, OrElse, Discard, Try, Fail, Control))  #85 (line in Coconut source)
+                finally: pass  #85 (line in Coconut source)
         return None  #83 (line in Coconut source)
 _coconut_recursive_func_0 = _step  #83 (line in Coconut source)
 
@@ -1061,6 +1063,8 @@ def _give(x: T.Any, at: _Level, afters: T.Any) -> Step[T.Any]:  #127 (line in Co
                 else:  #134 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_1)  #134 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_1)  #134 (line in Coconut source)
+                try: assert not _coconut.isinstance(frame, (_BindK, _MapK, _TryK))  #134 (line in Coconut source)
+                finally: pass  #134 (line in Coconut source)
         return None  #127 (line in Coconut source)
 _coconut_recursive_func_1 = _give  #127 (line in Coconut source)
 
@@ -1088,7 +1092,7 @@ def _attempt(tree: Tree[T.Any], at: _Level, afters: T.Any) -> Step[T.Any]:  #151
             _coconut_match_set_name_action = _coconut_sentinel  #160 (line in Coconut source)
             action = _coconut_sentinel  #160 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Effect):  #160 (line in Coconut source)
-            _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_2, Effect, 'Effect', 1)  #160 (line in Coconut source)
+            _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_2, Effect, 'Effect', 1)  # type: _coconut.matched_fields  #160 (line in Coconut source)
             if _coconut_match_temp_17 is not None:  #160 (line in Coconut source)
                 _coconut_match_set_name_action = _coconut_match_temp_17[0]  #160 (line in Coconut source)
                 _coconut_case_match_check_2 = True  #160 (line in Coconut source)
@@ -1098,7 +1102,9 @@ def _attempt(tree: Tree[T.Any], at: _Level, afters: T.Any) -> Step[T.Any]:  #151
             return _coconut_tail_call_of(Effect)((bind)(_guarded(action, at, afters), (lambda outcome: lower(_after_effect(outcome, at, afters)))))  #161 (line in Coconut source)
     if _coconut_case_match_check_2 is False:  #162 (line in Coconut source)
         if TYPE_CHECKING:  #162 (line in Coconut source)
-            _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #162 (line in Coconut source)
+            node = _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #162 (line in Coconut source)
+            try: assert not _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Effect, 1)[0] or Effect) and _coconut_case_match_to_2 is not None  #162 (line in Coconut source)
+            finally: pass  #162 (line in Coconut source)
         node = _coconut_case_match_to_2  #162 (line in Coconut source)
         return _coconut_tail_call_of(_deliver)(T.cast(Node[T.Any], node), at, afters)  #163 (line in Coconut source)
 
@@ -1112,7 +1118,7 @@ if TYPE_CHECKING:  #166 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #166 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(outcome: Either[T.Any, Step[T.Any]], at: _Level, afters: T.Any) -> None:  #166 (line in Coconut source)
-        if _coconut.isinstance(outcome, Left) or _coconut.isinstance(outcome, Right):  #166 (line in Coconut source)
+        if _coconut.isinstance(outcome, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(outcome, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #166 (line in Coconut source)
             pass  #166 (line in Coconut source)
         else:  #166 (line in Coconut source)
             _coconut.match_must_be_total(outcome)  #166 (line in Coconut source)
@@ -1143,7 +1149,7 @@ else:  #166 (line in Coconut source)
                 _coconut_match_temp_19 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("at")  #168 (line in Coconut source)
                 _coconut_match_temp_20 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("afters")  #168 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_18, Left):  #168 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_18, Left, 'Left', 1)  #168 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_18, Left, 'Left', 1)  # type: _coconut.matched_fields  #168 (line in Coconut source)
                     _coconut_match_set_name_at = _coconut_match_temp_19  #168 (line in Coconut source)
                     _coconut_match_set_name_afters = _coconut_match_temp_20  #168 (line in Coconut source)
                     if _coconut_match_temp_21 is not None:  #168 (line in Coconut source)
@@ -1172,7 +1178,7 @@ else:  #166 (line in Coconut source)
                 _coconut_match_temp_23 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("at")  #169 (line in Coconut source)
                 _coconut_match_temp_24 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("afters")  #169 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_22, Right):  #169 (line in Coconut source)
-                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_22, Right, 'Right', 1)  #169 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_22, Right, 'Right', 1)  # type: _coconut.matched_fields  #169 (line in Coconut source)
                     _coconut_match_set_name_at = _coconut_match_temp_23  #169 (line in Coconut source)
                     _coconut_match_set_name_afters = _coconut_match_temp_24  #169 (line in Coconut source)
                     if _coconut_match_temp_25 is not None:  #169 (line in Coconut source)
@@ -1405,6 +1411,8 @@ def _finish(value: T.Any, at: _Level, afters: T.Any) -> Step[T.Any]:  #235 (line
             else:  #243 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_3)  #243 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_3)  #243 (line in Coconut source)
+            try: assert not _coconut.isinstance(after, (_CollectA, _OverA, _OrElseA))  #243 (line in Coconut source)
+            finally: pass  #243 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_finish)  #235 (line in Coconut source)
 

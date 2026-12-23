@@ -1051,14 +1051,14 @@ def quickCheck(prop: T.Any) -> IO[Unit] =
     quickCheckWith(stdArgs, prop)
 
 
-def _assert_property(args: Args, prop: T.Any) -> T.Tuple[()]:
+def _assert_property(args: Args, prop: T.Any) -> (;):
     result = _check(args, prop)
     if not isSuccess(result):
         raise AssertionError(result.output)
     return ()
 
 
-def assertProperty(prop: T.Any, args: Args = stdArgs._replace(chatty=False)) -> T.Tuple[()] =
+def assertProperty(prop: T.Any, args: Args = stdArgs._replace(chatty=False)) -> (;) =
     """
     assertProperty :: Testable prop => prop -> ()
     -- runs quickCheck immediately, raising an AssertionError with the

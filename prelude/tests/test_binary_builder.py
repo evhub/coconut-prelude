@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x56b6f60
+# __coconut_hash__ = 0xb10135fd
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/tests/test_binary_builder.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -310,7 +310,7 @@ def done(decoder: Decoder) -> (_coconut.typing.Tuple[bytes, int, T.Any]):  #191 
         offset = _coconut_sentinel  #192 (line in Coconut source)
         x = _coconut_sentinel  #192 (line in Coconut source)
     if _coconut.isinstance(_coconut_match_to_0, Done):  #192 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Done, 'Done', 3)  #192 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Done, 'Done', 3)  # type: _coconut.matched_fields  #192 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #192 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_0[0]  #192 (line in Coconut source)
             _coconut_match_set_name_offset = _coconut_match_temp_0[1]  #192 (line in Coconut source)
@@ -322,6 +322,9 @@ def done(decoder: Decoder) -> (_coconut.typing.Tuple[bytes, int, T.Any]):  #191 
         x = _coconut_match_set_name_x  #192 (line in Coconut source)
     if _coconut_match_check_0:  #192 (line in Coconut source)
         return (rest, offset, x)  #193 (line in Coconut source)
+    elif TYPE_CHECKING:  #193 (line in Coconut source)
+        try: assert not _coconut.isinstance(decoder, _coconut.unhandled_data_type(Done, 3)[0] or Done)  #193 (line in Coconut source)
+        finally: pass  #193 (line in Coconut source)
     raise AssertionError(decoder)  #194 (line in Coconut source)
 
 

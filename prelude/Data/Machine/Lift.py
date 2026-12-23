@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe268aa38
+# __coconut_hash__ = 0x1f23ab67
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Machine/Lift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Machine.Lift: taking a monad transformer out from under a machine.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -122,7 +122,7 @@ def execStateM(state: T.Any, m: _M) -> _M:  #16 (line in Coconut source)
         x = _coconut_sentinel  #22 (line in Coconut source)
         rest = _coconut_sentinel  #22 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Yield):  #22 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  #22 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #22 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #22 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_0[0]  #22 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_0[1]  #22 (line in Coconut source)
@@ -142,7 +142,7 @@ def execStateM(state: T.Any, m: _M) -> _M:  #16 (line in Coconut source)
             request = _coconut_sentinel  #24 (line in Coconut source)
             otherwise = _coconut_sentinel  #24 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Await):  #24 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  #24 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  # type: _coconut.matched_fields  #24 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #24 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_match_temp_1[0]  #24 (line in Coconut source)
                 _coconut_match_set_name_request = _coconut_match_temp_1[1]  #24 (line in Coconut source)
@@ -160,7 +160,7 @@ def execStateM(state: T.Any, m: _M) -> _M:  #16 (line in Coconut source)
             _coconut_match_set_name_get = _coconut_sentinel  #26 (line in Coconut source)
             get = _coconut_sentinel  #26 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Later):  #26 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Later, 'Later', 1)  #26 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Later, 'Later', 1)  # type: _coconut.matched_fields  #26 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #26 (line in Coconut source)
                 _coconut_match_set_name_get = _coconut_match_temp_2[0]  #26 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #26 (line in Coconut source)
@@ -174,7 +174,7 @@ def execStateM(state: T.Any, m: _M) -> _M:  #16 (line in Coconut source)
             _coconut_match_set_name_action = _coconut_sentinel  #28 (line in Coconut source)
             action = _coconut_sentinel  #28 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Acting):  #28 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  #28 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  # type: _coconut.matched_fields  #28 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #28 (line in Coconut source)
                 _coconut_match_set_name_action = _coconut_match_temp_3[0]  #28 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #28 (line in Coconut source)
@@ -214,6 +214,9 @@ def execStateM(state: T.Any, m: _M) -> _M:  #16 (line in Coconut source)
 
             return _coconut_tail_call_of(acting)(runStateT(action, state), (((lambda _coconut_lambda_arg_0: ([(execStateM(after, inner)) for [inner, after] in ((_coconut_lambda_arg_0,) if _coconut.isinstance(_coconut_lambda_arg_0, _coconut.abc.Iterable) else ())][0])) if TYPE_CHECKING else _coconut_lambda_0)))  #29 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #30 (line in Coconut source)
+        if TYPE_CHECKING:  #30 (line in Coconut source)
+            try: assert not _coconut.isinstance(m, (_coconut.unhandled_data_type(Yield, 2)[0] or Yield, _coconut.unhandled_data_type(Await, 3)[0] or Await, _coconut.unhandled_data_type(Later, 1)[0] or Later, _coconut.unhandled_data_type(Acting, 1)[0] or Acting))  #30 (line in Coconut source)
+            finally: pass  #30 (line in Coconut source)
         return m  #31 (line in Coconut source)
 
 
@@ -236,7 +239,7 @@ def catchExcept(m: _M, handler: _coconut.typing.Callable[[T.Any], _M]) -> _M:  #
         x = _coconut_sentinel  #41 (line in Coconut source)
         rest = _coconut_sentinel  #41 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Yield):  #41 (line in Coconut source)
-        _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Yield, 'Yield', 2)  #41 (line in Coconut source)
+        _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #41 (line in Coconut source)
         if _coconut_match_temp_5 is not None:  #41 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_5[0]  #41 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_5[1]  #41 (line in Coconut source)
@@ -256,7 +259,7 @@ def catchExcept(m: _M, handler: _coconut.typing.Callable[[T.Any], _M]) -> _M:  #
             request = _coconut_sentinel  #43 (line in Coconut source)
             otherwise = _coconut_sentinel  #43 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Await):  #43 (line in Coconut source)
-            _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_1, Await, 'Await', 3)  #43 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_1, Await, 'Await', 3)  # type: _coconut.matched_fields  #43 (line in Coconut source)
             if _coconut_match_temp_6 is not None:  #43 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_match_temp_6[0]  #43 (line in Coconut source)
                 _coconut_match_set_name_request = _coconut_match_temp_6[1]  #43 (line in Coconut source)
@@ -274,7 +277,7 @@ def catchExcept(m: _M, handler: _coconut.typing.Callable[[T.Any], _M]) -> _M:  #
             _coconut_match_set_name_get = _coconut_sentinel  #45 (line in Coconut source)
             get = _coconut_sentinel  #45 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Later):  #45 (line in Coconut source)
-            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_1, Later, 'Later', 1)  #45 (line in Coconut source)
+            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_1, Later, 'Later', 1)  # type: _coconut.matched_fields  #45 (line in Coconut source)
             if _coconut_match_temp_7 is not None:  #45 (line in Coconut source)
                 _coconut_match_set_name_get = _coconut_match_temp_7[0]  #45 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #45 (line in Coconut source)
@@ -288,7 +291,7 @@ def catchExcept(m: _M, handler: _coconut.typing.Callable[[T.Any], _M]) -> _M:  #
             _coconut_match_set_name_action = _coconut_sentinel  #47 (line in Coconut source)
             action = _coconut_sentinel  #47 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Acting):  #47 (line in Coconut source)
-            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_1, Acting, 'Acting', 1)  #47 (line in Coconut source)
+            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_1, Acting, 'Acting', 1)  # type: _coconut.matched_fields  #47 (line in Coconut source)
             if _coconut_match_temp_8 is not None:  #47 (line in Coconut source)
                 _coconut_match_set_name_action = _coconut_match_temp_8[0]  #47 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #47 (line in Coconut source)
@@ -297,6 +300,9 @@ def catchExcept(m: _M, handler: _coconut.typing.Callable[[T.Any], _M]) -> _M:  #
         if _coconut_case_match_check_1 is True:  #47 (line in Coconut source)
             return _coconut_tail_call_of(acting)(catchE(action, _coconut_base_compose(handler, (pure, 0, False))), _coconut_complex_partial(catchExcept, {1: handler}, 2, ()))  #48 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #49 (line in Coconut source)
+        if TYPE_CHECKING:  #49 (line in Coconut source)
+            try: assert not _coconut.isinstance(m, (_coconut.unhandled_data_type(Yield, 2)[0] or Yield, _coconut.unhandled_data_type(Await, 3)[0] or Await, _coconut.unhandled_data_type(Later, 1)[0] or Later, _coconut.unhandled_data_type(Acting, 1)[0] or Acting))  #49 (line in Coconut source)
+            finally: pass  #49 (line in Coconut source)
         return m  #50 (line in Coconut source)
 
 

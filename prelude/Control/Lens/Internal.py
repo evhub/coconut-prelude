@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa116f293
+# __coconut_hash__ = 0xadbf19d
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Control/Lens/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ that takes the focus's index too, and the ones that isos and prisms use
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -350,13 +350,13 @@ def _next_focus(stack: T.Any) -> T.Any:  #61 (line in Coconut source)
 
                 if not _coconut_case_match_check_0:  #70 (line in Coconut source)
                     if _coconut.isinstance(_coconut_case_match_to_0, Pure):  #70 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Pure, 'Pure', 1)  #70 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #70 (line in Coconut source)
                         if _coconut_match_temp_3 is not None:  #70 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #70 (line in Coconut source)
 
                 if not _coconut_case_match_check_0:  #70 (line in Coconut source)
                     if _coconut.isinstance(_coconut_case_match_to_0, Blank):  #70 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Blank, 'Blank', 0)  #70 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Blank, 'Blank', 0)  # type: _coconut.matched_fields  #70 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #70 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #70 (line in Coconut source)
 
@@ -375,9 +375,14 @@ def _next_focus(stack: T.Any) -> T.Any:  #61 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #72 (line in Coconut source)
             if TYPE_CHECKING:  #72 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #72 (line in Coconut source)
+                try: assert not _coconut.isinstance(top, (Focus, Both, NoFoci, _coconut.unhandled_data_type(Pure, 1)[0] or Pure, _coconut.unhandled_data_type(Blank, 0)[0] or Blank))  #72 (line in Coconut source)
+                finally: pass  #72 (line in Coconut source)
             if (isinstance)(_coconut_case_match_to_0, Polymorphic):  #72 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #72 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #72 (line in Coconut source)
+                if TYPE_CHECKING:  #72 (line in Coconut source)
+                    try: assert _coconut.isinstance(top, Polymorphic)  #72 (line in Coconut source)
+                    finally: pass  #72 (line in Coconut source)
                 try:  #73 (line in Coconut source)
                     _coconut_tre_check_0 = _next_focus is _coconut_recursive_func_0  #73 (line in Coconut source)
                 except _coconut.NameError:  #73 (line in Coconut source)
@@ -436,6 +441,9 @@ def _next_focus(stack: T.Any) -> T.Any:  #61 (line in Coconut source)
                     return _coconut_tail_call_of(_next_focus)(rest if tree is None else (tree, stack))  #78 (line in Coconut source)
 
         if _coconut_case_match_check_0 is False:  #79 (line in Coconut source)
+            if TYPE_CHECKING:  #79 (line in Coconut source)
+                try: assert not _coconut.isinstance(top, (Lazily, Remaining))  #79 (line in Coconut source)
+                finally: pass  #79 (line in Coconut source)
             raise TypeError(f"expected a Fold, but it gave a {type(top).__name__}")  #80 (line in Coconut source)
         return None  #61 (line in Coconut source)
 
@@ -619,7 +627,7 @@ def _gather(results: T.Iterator[T.Any], pures: T.Any) -> T.Any:  #134 (line in C
         _coconut_case_match_check_1 = False  #138 (line in Coconut source)
         if not _coconut_case_match_check_1:  #138 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Pure):  #138 (line in Coconut source)
-                _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_1, Pure, 'Pure', 1)  #138 (line in Coconut source)
+                _coconut_match_temp_9 = _coconut_match_fields(_coconut_case_match_to_1, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #138 (line in Coconut source)
                 if _coconut_match_temp_9 is not None:  #138 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #138 (line in Coconut source)
 
@@ -631,19 +639,29 @@ def _gather(results: T.Iterator[T.Any], pures: T.Any) -> T.Any:  #134 (line in C
 
 
     if _coconut_case_match_check_1 is True:  #138 (line in Coconut source)
+        if TYPE_CHECKING:  #138 (line in Coconut source)
+            try: assert _coconut.isinstance(first, (Pure, Blank))  #138 (line in Coconut source)
+            finally: pass  #138 (line in Coconut source)
         return _coconut_tail_call_of(_gather)(results, (first, pures))  #139 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #140 (line in Coconut source)
         if TYPE_CHECKING:  #140 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #140 (line in Coconut source)
+            try: assert not _coconut.isinstance(first, (_coconut.unhandled_data_type(Pure, 1)[0] or Pure, Blank))  #140 (line in Coconut source)
+            finally: pass  #140 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Foci):  #140 (line in Coconut source)
-            _coconut_match_temp_11 = _coconut_match_fields(_coconut_case_match_to_1, Foci, 'Foci', 0)  #140 (line in Coconut source)
+            _coconut_match_temp_11 = _coconut_match_fields(_coconut_case_match_to_1, Foci, 'Foci', 0)  # type: _coconut.matched_fields  #140 (line in Coconut source)
             if _coconut_match_temp_11 is not None:  #140 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #140 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #140 (line in Coconut source)
+            if TYPE_CHECKING:  #140 (line in Coconut source)
+                try: assert _coconut.isinstance(first, Foci)  #140 (line in Coconut source)
+                finally: pass  #140 (line in Coconut source)
             return Both(first, Remaining(results))  #141 (line in Coconut source)
     if _coconut_case_match_check_1 is False:  #142 (line in Coconut source)
         if TYPE_CHECKING:  #142 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #142 (line in Coconut source)
+            try: assert not _coconut.isinstance(first, _coconut.unhandled_data_type(Foci, 0)[0] or Foci)  #142 (line in Coconut source)
+            finally: pass  #142 (line in Coconut source)
         _coconut_case_match_check_1 = True  #142 (line in Coconut source)
         if _coconut_case_match_check_1 and not (first is _end):  #142 (line in Coconut source)
             _coconut_case_match_check_1 = False  #142 (line in Coconut source)
@@ -933,8 +951,8 @@ else:  #219 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("run" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("k" in _coconut_match_kwargs)):  #225 (line in Coconut source)
                 _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #225 (line in Coconut source)
                 _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("k")  #225 (line in Coconut source)
+                _coconut_match_set_name_run = _coconut_match_temp_14  #225 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_15, Indexed):  #225 (line in Coconut source)
-                    _coconut_match_set_name_run = _coconut_match_temp_14  #225 (line in Coconut source)
                     _coconut_match_set_name_k = _coconut_match_temp_15  #225 (line in Coconut source)
                     if not _coconut_match_kwargs:  #225 (line in Coconut source)
                         _coconut_match_check_3 = True  #225 (line in Coconut source)
@@ -1045,8 +1063,8 @@ else:  #232 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("run" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("k" in _coconut_match_kwargs)):  #235 (line in Coconut source)
                 _coconut_match_temp_21 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("run")  #235 (line in Coconut source)
                 _coconut_match_temp_22 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("k")  #235 (line in Coconut source)
+                _coconut_match_set_name_run = _coconut_match_temp_21  #235 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_22, Indexed):  #235 (line in Coconut source)
-                    _coconut_match_set_name_run = _coconut_match_temp_21  #235 (line in Coconut source)
                     _coconut_match_set_name_k = _coconut_match_temp_22  #235 (line in Coconut source)
                     if not _coconut_match_kwargs:  #235 (line in Coconut source)
                         _coconut_match_check_4 = True  #235 (line in Coconut source)

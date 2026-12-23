@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x832628f0
+# __coconut_hash__ = 0x554b30f6
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Servant/API/ResponseHeaders.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ outside: addHeader(first, addHeader(second, result)).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -588,7 +588,6 @@ else:  #104 (line in Coconut source)
                 _coconut_match_temp_16 = _coconut_match_args[1]  #107 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_match_temp_16, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_16, _coconut.list) or _coconut.isinstance(_coconut_match_temp_16, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_16) >= 1):  #107 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_16[0]  #107 (line in Coconut source)
-                    _coconut_match_temp_17 = _coconut.list(_coconut_match_temp_16[1:])  #107 (line in Coconut source)
                     if not _coconut_match_kwargs:  #107 (line in Coconut source)
                         _coconut_match_check_2 = True  #107 (line in Coconut source)
             if _coconut_match_check_2:  #107 (line in Coconut source)

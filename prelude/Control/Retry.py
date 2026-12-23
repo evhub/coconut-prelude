@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5daced73
+# __coconut_hash__ = 0xbbec1a8c
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/Control/Retry.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ long as catch does.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -259,8 +259,8 @@ else:  #80 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0]  #82 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[1]  #82 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_0, Just)) and (_coconut.isinstance(_coconut_match_temp_1, Just)):  #82 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  #82 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  #82 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #82 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut.matched_fields  #82 (line in Coconut source)
                     if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #82 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_2[0]  #82 (line in Coconut source)
                         _coconut_match_set_name_y = _coconut_match_temp_3[0]  #82 (line in Coconut source)
@@ -820,7 +820,7 @@ if TYPE_CHECKING:  #314 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #314 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(policy: RetryPolicyM, handlers: _Handlers, status: RetryStatus, again: _coconut.typing.Callable[[RetryStatus], T.Any], result: Either[BaseException, T.Any],) -> None:  #314 (line in Coconut source)
-        if _coconut.isinstance(result, Right) or _coconut.isinstance(result, Left):  #314 (line in Coconut source)
+        if _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #314 (line in Coconut source)
             pass  #314 (line in Coconut source)
         else:  #314 (line in Coconut source)
             _coconut.match_must_be_total(result)  #314 (line in Coconut source)
@@ -843,7 +843,7 @@ else:  #314 (line in Coconut source)
             if _coconut_match_args_len == 5:  #322 (line in Coconut source)
                 _coconut_match_temp_11 = _coconut_match_args[4]  #322 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_11, Right):  #322 (line in Coconut source)
-                    _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, Right, 'Right', 1)  #322 (line in Coconut source)
+                    _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_11, Right, 'Right', 1)  # type: _coconut.matched_fields  #322 (line in Coconut source)
                     if _coconut_match_temp_12 is not None:  #322 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_12[0]  #322 (line in Coconut source)
                         if not _coconut_match_kwargs:  #322 (line in Coconut source)
@@ -873,7 +873,7 @@ else:  #314 (line in Coconut source)
                 _coconut_match_set_name_again = _coconut_match_args[3]  #323 (line in Coconut source)
                 _coconut_match_temp_13 = _coconut_match_args[4]  #323 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_13, Left):  #323 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_13, Left, 'Left', 1)  #323 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_13, Left, 'Left', 1)  # type: _coconut.matched_fields  #323 (line in Coconut source)
                     if _coconut_match_temp_14 is not None:  #323 (line in Coconut source)
                         _coconut_match_set_name_exc = _coconut_match_temp_14[0]  #323 (line in Coconut source)
                         if not _coconut_match_kwargs:  #323 (line in Coconut source)

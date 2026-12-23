@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x25ad2653
+# __coconut_hash__ = 0x57313197
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Gzip.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -21,7 +21,7 @@ too short for it to be worth it. Files are left as they are, by default.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -425,8 +425,8 @@ else:  #143 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("settings" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #146 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("settings")  #146 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #146 (line in Coconut source)
+                _coconut_match_set_name_settings = _coconut_match_temp_1  #146 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_2, ResponseFile):  #146 (line in Coconut source)
-                    _coconut_match_set_name_settings = _coconut_match_temp_1  #146 (line in Coconut source)
                     _coconut_match_set_name_res = _coconut_match_temp_2  #146 (line in Coconut source)
                     if not _coconut_match_kwargs:  #146 (line in Coconut source)
                         _coconut_match_check_0 = True  #146 (line in Coconut source)
@@ -448,8 +448,8 @@ else:  #143 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("settings" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("res" in _coconut_match_kwargs)):  #150 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("settings")  #150 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #150 (line in Coconut source)
+                _coconut_match_set_name_settings = _coconut_match_temp_3  #150 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_4, ResponseBuilder):  #150 (line in Coconut source)
-                    _coconut_match_set_name_settings = _coconut_match_temp_3  #150 (line in Coconut source)
                     _coconut_match_set_name_res = _coconut_match_temp_4  #150 (line in Coconut source)
                     if not _coconut_match_kwargs:  #150 (line in Coconut source)
                         _coconut_match_check_0 = True  #150 (line in Coconut source)
@@ -519,7 +519,7 @@ else:  #160 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("res")  #163 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_5, ResponseBuilder):  #163 (line in Coconut source)
                     _coconut_match_set_name_res = _coconut_match_temp_5  #163 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, ResponseBuilder, 'ResponseBuilder', 3)  #163 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, ResponseBuilder, 'ResponseBuilder', 3)  # type: _coconut.matched_fields  #163 (line in Coconut source)
                     if _coconut_match_temp_6 is not None:  #163 (line in Coconut source)
                         _coconut_match_set_name_status = _coconut_match_temp_6[0]  #163 (line in Coconut source)
                         _coconut_match_set_name_builder = _coconut_match_temp_6[2]  #163 (line in Coconut source)
@@ -548,7 +548,7 @@ else:  #160 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_8, ResponseFile):  #165 (line in Coconut source)
                     _coconut_match_set_name_settings = _coconut_match_temp_7  #165 (line in Coconut source)
                     _coconut_match_set_name_res = _coconut_match_temp_8  #165 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, ResponseFile, 'ResponseFile', 4)  #165 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, ResponseFile, 'ResponseFile', 4)  # type: _coconut.matched_fields  #165 (line in Coconut source)
                     if _coconut_match_temp_9 is not None:  #165 (line in Coconut source)
                         _coconut_match_set_name_path = _coconut_match_temp_9[2]  #165 (line in Coconut source)
                         if not _coconut_match_kwargs:  #165 (line in Coconut source)

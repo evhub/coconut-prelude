@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe82adcfa
+# __coconut_hash__ = 0x2f70209d
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Traversable/WithIndex.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ can choose another by defining __itraverse__(self, func).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -199,8 +199,8 @@ else:  #41 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("t" in _coconut_match_kwargs)):  #47 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #47 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("t")  #47 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_2  #47 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_3, _Mapping):  #47 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_2  #47 (line in Coconut source)
                     _coconut_match_set_name_t = _coconut_match_temp_3  #47 (line in Coconut source)
                     if not _coconut_match_kwargs:  #47 (line in Coconut source)
                         _coconut_match_check_0 = True  #47 (line in Coconut source)

@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -252,7 +252,10 @@ class _coconut:
     asyncio_From, asyncio_Return, asyncio_coroutine = _coconut_asyncio_ns["asyncio_From"], _coconut_asyncio_ns["asyncio_Return"], _coconut_asyncio_ns["asyncio_coroutine"]
     del _coconut_asyncio_ns
     async_generator = _coconut_lazy_module("async_generator", on_import=lambda async_generator: _coconut_register_async_generator(async_generator))
-    tstr = _coconut_lazy_module("tstr")
+    if _coconut_sys.version_info < (3, 14):
+        tstr = _coconut_lazy_module("tstr")
+    else:
+        tstr = _coconut_lazy_module("string.templatelib")
     import pickle
     OrderedDict = collections.OrderedDict
     import collections.abc as abc
@@ -364,11 +367,14 @@ class _coconut:
         __slots__ = ()
     @staticmethod
     def class_named(name, _methods=(classmethod, staticmethod)):
-        """Decorator that gives a class that's defined under an internal name (the base class of a union or of a generic data type) its name, including in its methods' qualified names, which errors show, and in namedtuple's docstring."""
+        """Decorator that gives a class that's defined under an internal name (the base class of a union or of a generic data type, or a class or function whose name another case of a case def uses for something else) its name, including in its methods' qualified names, which errors show, and in namedtuple's docstring."""
         def set_name(cls):
+            if not _coconut.isinstance(cls, (_coconut_type, _coconut.types.FunctionType)):
+                return cls
             old_name, old_qualname = cls.__name__, _coconut.getattr(cls, "__qualname__", "")
             cls.__name__ = name
-            cls.__qualname__ = old_qualname[:-_coconut.len(old_name)] + name if old_qualname.endswith(old_name) else name
+            if old_qualname.endswith(old_name):
+                cls.__qualname__ = old_qualname[:-_coconut.len(old_name)] + name
             for attr in _coconut.tuple(cls.__dict__.values()):
                 func = attr.__func__ if _coconut.isinstance(attr, _methods) else attr
                 if _coconut.isinstance(func, _coconut.types.FunctionType) and _coconut.getattr(func, "__qualname__", "") in (old_qualname + "." + func.__name__, old_name + "." + func.__name__):
@@ -767,7 +773,7 @@ class _coconut_base_FunctionMatchError(MatchError):
             MatchError.__init__(self, *self.args[:2])
         # (not object.__getattribute__, which on Python 2 is that of Coconut's own object class, which PyPy only lets take instances of it)
         return _coconut.Exception.__getattribute__(self, name)
-_coconut_tuple, _coconut_FunctionType, _coconut_MethodType = _coconut.tuple, _coconut.types.FunctionType, _coconut.types.MethodType
+_coconut_tuple, _coconut_FunctionType, _coconut_MethodType, _coconut_BuiltinFunctionType, _coconut_functools_partial = _coconut.tuple, _coconut.types.FunctionType, _coconut.types.MethodType, _coconut.types.BuiltinFunctionType, _coconut.functools.partial
 def _coconut_tail_call(_coconut_func, *args, **kwargs):
     """Make a tail call of _coconut_func, for the loop of the tail call optimized function that it's returned to to make.
 
@@ -798,9 +804,9 @@ def _coconut_tail_call_of(func):
 
     That's a function that returns a tail call of func, for the loop of the tail call optimized function to make in its place,
     if func can return tail calls itself (it's a tail call optimized function, a pattern-matching function defined with
-    addpattern, or a method of one), and func itself otherwise, since then making the tail call would only call func from
-    that loop (the frame of the tail call optimized function stays on the stack while it runs, as it would if the function
-    weren't tail call optimized).
+    addpattern, a method or partial of one, or a composition that ends with one), and func itself otherwise, since then
+    making the tail call would only call func from that loop (the frame of the tail call optimized function stays on the
+    stack while it runs, as it would if the function weren't tail call optimized).
 
     The tail calls of a tail call optimized function call the function that it wraps, rather than starting another loop. Those
     are exactly the functions with _coconut_tco_code, and what makes their tail calls is read from their closure, since decorators
@@ -810,6 +816,8 @@ def _coconut_tail_call_of(func):
         if func.__code__ is not _coconut_tco_code:
             return func
         return func.__closure__[_coconut_tco_tail_caller_cell].cell_contents
+    if func_type is _coconut_type or func_type is _coconut_BuiltinFunctionType:
+        return func
     if func_type is _coconut_MethodType:
         method_func = func.__func__
         method_func_type = _coconut_type(method_func)
@@ -824,6 +832,14 @@ def _coconut_tail_call_of(func):
         return tail_caller if func.__self__ is None else _coconut_MethodType(tail_caller, func.__self__)
     if func_type is _coconut_base_pattern_func:
         return func._coconut_tail_caller
+    if func_type is _coconut_partial or func_type is _coconut_functools_partial:
+        tail_caller = _coconut_tail_call_of(func.func)
+        return func if tail_caller is func.func else _coconut_functools_partial(tail_caller, *func.args, **func.keywords)
+    if func_type is _coconut_complex_partial:
+        return func if _coconut_tail_call_of(func.func) is func.func else func._coconut_tail_caller
+    if func_type is _coconut_base_compose and func._coconut_func_infos:
+        last_func = func._coconut_func_infos[-1][0]
+        return func if _coconut_tail_call_of(last_func) is last_func else func._coconut_tail_caller
     return func
 def _coconut_is_reiterable(iterable):
     """Whether iterable is known to give the same items every time it's iterated over."""
@@ -1296,7 +1312,14 @@ class _coconut_base_compose(_coconut_compostion_baseclass):
             for f in plain_funcs:
                 arg = f(arg)
             return arg
-        for f, stars, none_aware in _coconut_self._coconut_func_infos:
+        return _coconut_self._coconut_call_funcs(_coconut_self._coconut_func_infos, arg)
+    def _coconut_tail_caller(_coconut_self, *args, **kwargs):
+        func_infos = _coconut_self._coconut_func_infos
+        last_func, stars, none_aware = func_infos[-1]
+        return _coconut_self._coconut_call_funcs(func_infos[:-1] + ((_coconut_tail_call_of(last_func), stars, none_aware),), _coconut_self._coconut_func(*args, **kwargs))
+    def _coconut_call_funcs(_coconut_self, func_infos, arg):
+        """Call the functions with the given infos on arg in order."""
+        for f, stars, none_aware in func_infos:
             if none_aware and arg is None:
                 return arg
             if stars == 0:
@@ -3902,6 +3925,13 @@ class _coconut_complex_partial(_coconut_base_callable):
         right_arg = _coconut_self._right_arg
         if right_arg is not _coconut_sentinel and _coconut.len(args) == 1 and not kwargs and not _coconut_self.keywords:
             return _coconut_self.func(args[0], right_arg)
+        callargs, callkwargs = _coconut_self._coconut_call_args(args, kwargs)
+        return _coconut_self.func(*callargs, **callkwargs)
+    def _coconut_tail_caller(_coconut_self, *args, **kwargs):
+        callargs, callkwargs = _coconut_self._coconut_call_args(args, kwargs)
+        return _coconut_tail_call_of(_coconut_self.func)(*callargs, **callkwargs)
+    def _coconut_call_args(_coconut_self, args, kwargs):
+        """Get the (args, kwargs) to call func with when this is called with the given ones."""
         callargs = []
         argind = 0
         for i in _coconut.range(_coconut_self._arglen):
@@ -3924,7 +3954,7 @@ class _coconut_complex_partial(_coconut_base_callable):
         callargs += args[argind:]
         callkwargs = _coconut_self.keywords.copy()
         callkwargs.update(kwargs)
-        return _coconut_self.func(*callargs, **callkwargs)
+        return callargs, callkwargs
     def __repr__(self):
         args = []
         for i in _coconut.range(self._arglen):
@@ -5471,7 +5501,7 @@ def _coconut_match_fields(item, cls, cls_name, num_pos, names=(), star=False, du
             return fields
         if star or dubstar:
             return fields if num_fields >= num_pos else None
-        if not num_pos <= num_fields <= _coconut.len(match_args):
+        if num_fields < num_pos or num_fields > _coconut.len(match_args) and not (names and _coconut_data_star_field(_coconut_type(item)) in names):
             return None
         defaults = _coconut.getattr(item, "_coconut_data_defaults", {})
         for i in _coconut.range(num_pos, _coconut.len(match_args)):
@@ -5493,13 +5523,11 @@ def _coconut_match_fields(item, cls, cls_name, num_pos, names=(), star=False, du
     if _coconut.len(match_args) < num_pos:
         raise _coconut.TypeError("too many positional args in class match (pattern requires %s; '%s' only supports %s)" % (num_pos, cls_name, _coconut.len(match_args)))
     fields = []
-    for attr in match_args[:num_pos]:
+    for attr in match_args if star or dubstar else match_args[:num_pos]:
         field = _coconut.getattr(item, attr, _coconut_sentinel)
-        if field is _coconut_sentinel:
+        if field is _coconut_sentinel and attr not in names:
             return None
         fields.append(field)
-    if star:
-        fields += [_coconut.getattr(item, attr) for attr in match_args[num_pos:]]
     return _coconut.tuple(fields)
 _coconut_match_data_fields = _coconut_match_fields
 TYPE_CHECKING, _coconut_Expected, _coconut_MatchError, _coconut_cartesian_product, _coconut_count, _coconut_cycle, _coconut_enumerate, _coconut_flatten, _coconut_fmap, _coconut_filter, _coconut_groupsof, _coconut_ident, _coconut_lift, _coconut_map, _coconut_mapreduce, _coconut_multiset, _coconut_frozendict, _coconut_range, _coconut_reiterable, _coconut_reversed, _coconut_scan, _coconut_starmap, _coconut_tee, _coconut_windowsof, _coconut_zip, _coconut_zip_longest, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_update_target, _coconut_mk_dict, _coconut_match_signature = False, Expected, MatchError, cartesian_product, count, cycle, enumerate, flatten, fmap, filter, groupsof, ident, lift, map, mapreduce, multiset, frozendict, range, reiterable, reversed, scan, starmap, tee, windowsof, zip, zip_longest, _coconut_partial, _coconut_partial, _coconut_partial, ident, _coconut.dict, ident

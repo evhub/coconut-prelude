@@ -718,7 +718,7 @@ def hGetEcho(handle: T.Any) -> IO[bool] =
     IO(() => _get_echo(handle))
 
 
-def _set_echo(handle: T.Any, echo: bool) -> T.Tuple[()]:
+def _set_echo(handle: T.Any, echo: bool) -> (;):
     attrs = _termios_attrs(handle)
     if attrs is not None:
         lflag = attrs[3] | _termios.ECHO if echo else attrs[3] & ~_termios.ECHO

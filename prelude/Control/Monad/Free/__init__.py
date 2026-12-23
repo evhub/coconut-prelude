@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x242dd7a2
+# __coconut_hash__ = 0x36982a30
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Control/Monad/Free/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ program only, e.g.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -354,6 +354,8 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #78 (li
         if _coconut_case_match_check_0 is False:  #82 (line in Coconut source)
             if TYPE_CHECKING:  #82 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #82 (line in Coconut source)
+                try: assert not _coconut.isinstance(m, FreeBind)  #82 (line in Coconut source)
+                finally: pass  #82 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_sentinel  #82 (line in Coconut source)
                 x = _coconut_sentinel  #82 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Pure):  #82 (line in Coconut source)
@@ -364,6 +366,9 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #78 (li
             if _coconut_case_match_check_0:  #82 (line in Coconut source)
                 x = _coconut_match_set_name_x  #82 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #82 (line in Coconut source)
+                if TYPE_CHECKING:  #82 (line in Coconut source)
+                    try: assert _coconut.isinstance(m, Pure)  #82 (line in Coconut source)
+                    finally: pass  #82 (line in Coconut source)
                 if not conts:  #83 (line in Coconut source)
                     return _coconut_tail_call_of(Right)(x)  #84 (line in Coconut source)
                 next_cont, rest = conts  #85 (line in Coconut source)
@@ -390,6 +395,9 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #78 (li
                     else:  #87 (line in Coconut source)
                         return _coconut_tail_call_of(_resume)(m, (inner_conts[0], (_Conts(inner_conts[1]), rest)) if inner_conts else rest)  #87 (line in Coconut source)
 
+                elif TYPE_CHECKING:  #87 (line in Coconut source)
+                    try: assert not _coconut.isinstance(next_cont, _Conts)  #87 (line in Coconut source)
+                    finally: pass  #87 (line in Coconut source)
                 try:  #88 (line in Coconut source)
                     _coconut_tre_check_0 = _resume is _coconut_recursive_func_0  #88 (line in Coconut source)
                 except _coconut.NameError:  #88 (line in Coconut source)
@@ -422,6 +430,8 @@ def _resume(m: FreeMonad[T.Any], conts: T.Any) -> Either[T.Any, T.Any]:  #78 (li
                 else:  #79 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_0)  #79 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_0)  #79 (line in Coconut source)
+                try: assert not _coconut.isinstance(m, (Pure, Free))  #79 (line in Coconut source)
+                finally: pass  #79 (line in Coconut source)
 
         raise TypeError(f"not a free monad: {m!r}")  #91 (line in Coconut source)
         return None  #78 (line in Coconut source)

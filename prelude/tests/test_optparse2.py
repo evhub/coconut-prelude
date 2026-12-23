@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdf4816b3
+# __coconut_hash__ = 0xe0605a06
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/tests/test_optparse2.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -193,7 +193,7 @@ def run(parser_info: T.Any, args: _coconut.typing.Iterable[str], parser_prefs: P
         _coconut_match_set_name_x = _coconut_sentinel  #88 (line in Coconut source)
         x = _coconut_sentinel  #88 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Success):  #88 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Success, 'Success', 1)  #88 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Success, 'Success', 1)  # type: _coconut.matched_fields  #88 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #88 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_0[0]  #88 (line in Coconut source)
             _coconut_case_match_check_0 = True  #88 (line in Coconut source)
@@ -207,7 +207,7 @@ def run(parser_info: T.Any, args: _coconut.typing.Iterable[str], parser_prefs: P
             _coconut_match_set_name_failure = _coconut_sentinel  #90 (line in Coconut source)
             failure = _coconut_sentinel  #90 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Failure):  #90 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Failure, 'Failure', 1)  #90 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Failure, 'Failure', 1)  # type: _coconut.matched_fields  #90 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #90 (line in Coconut source)
                 _coconut_match_set_name_failure = _coconut_match_temp_1[0]  #90 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #90 (line in Coconut source)
@@ -221,7 +221,7 @@ def run(parser_info: T.Any, args: _coconut.typing.Iterable[str], parser_prefs: P
             _coconut_match_set_name_completion = _coconut_sentinel  #92 (line in Coconut source)
             completion = _coconut_sentinel  #92 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, CompletionInvoked):  #92 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, CompletionInvoked, 'CompletionInvoked', 1)  #92 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, CompletionInvoked, 'CompletionInvoked', 1)  # type: _coconut.matched_fields  #92 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #92 (line in Coconut source)
                 _coconut_match_set_name_completion = _coconut_match_temp_2[0]  #92 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #92 (line in Coconut source)
@@ -234,7 +234,7 @@ def run(parser_info: T.Any, args: _coconut.typing.Iterable[str], parser_prefs: P
     if _coconut_case_match_check_0 is False:  #87 (line in Coconut source)
         if TYPE_CHECKING:  #87 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #87 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Success) or _coconut.isinstance(_coconut_case_match_to_0, Failure) or _coconut.isinstance(_coconut_case_match_to_0, CompletionInvoked):  #87 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Success, 1)[0] or Success) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Failure, 1)[0] or Failure) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(CompletionInvoked, 1)[0] or CompletionInvoked):  #87 (line in Coconut source)
                 _coconut.match_already_handled()  #87 (line in Coconut source)
             else:  #87 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #87 (line in Coconut source)

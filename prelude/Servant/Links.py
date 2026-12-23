@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x20328848
+# __coconut_hash__ = 0x746f80f2
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/Servant/Links.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ its URL.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -617,7 +617,7 @@ else:  #91 (line in Coconut source)
                 _coconut_match_temp_19 = _coconut_match_args[1]  #102 (line in Coconut source)
                 _coconut_match_temp_20 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("link")  #102 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_18, _A.QueryParamOf)) and ((_coconut.isinstance(_coconut_match_temp_19, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_19, _coconut.list) or _coconut.isinstance(_coconut_match_temp_19, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_19) == 1):  #102 (line in Coconut source)
-                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_18, _A.QueryParamOf, '_A.QueryParamOf', 3)  #102 (line in Coconut source)
+                    _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_18, _A.QueryParamOf, '_A.QueryParamOf', 3)  # type: _coconut.matched_fields  #102 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_19[0]  #102 (line in Coconut source)
                     _coconut_match_set_name_link = _coconut_match_temp_20  #102 (line in Coconut source)
                     if _coconut_match_temp_21 is not None:  #102 (line in Coconut source)
@@ -653,7 +653,7 @@ else:  #91 (line in Coconut source)
                 _coconut_match_temp_23 = _coconut_match_args[1]  #104 (line in Coconut source)
                 _coconut_match_temp_24 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("link")  #104 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_22, _A.QueryParamOf)) and ((_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list) or _coconut.isinstance(_coconut_match_temp_23, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_23) == 1):  #104 (line in Coconut source)
-                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_22, _A.QueryParamOf, '_A.QueryParamOf', 3)  #104 (line in Coconut source)
+                    _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_22, _A.QueryParamOf, '_A.QueryParamOf', 3)  # type: _coconut.matched_fields  #104 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_23[0]  #104 (line in Coconut source)
                     _coconut_match_set_name_link = _coconut_match_temp_24  #104 (line in Coconut source)
                     if _coconut_match_temp_25 is not None:  #104 (line in Coconut source)
@@ -684,7 +684,7 @@ else:  #91 (line in Coconut source)
                 _coconut_match_temp_27 = _coconut_match_args[1]  #106 (line in Coconut source)
                 _coconut_match_temp_28 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("link")  #106 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_26, _A.QueryParams)) and ((_coconut.isinstance(_coconut_match_temp_27, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_27, _coconut.list) or _coconut.isinstance(_coconut_match_temp_27, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_27) == 1):  #106 (line in Coconut source)
-                    _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_26, _A.QueryParams, '_A.QueryParams', 2)  #106 (line in Coconut source)
+                    _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_26, _A.QueryParams, '_A.QueryParams', 2)  # type: _coconut.matched_fields  #106 (line in Coconut source)
                     _coconut_match_set_name_xs = _coconut_match_temp_27[0]  #106 (line in Coconut source)
                     _coconut_match_set_name_link = _coconut_match_temp_28  #106 (line in Coconut source)
                     if _coconut_match_temp_29 is not None:  #106 (line in Coconut source)
@@ -716,7 +716,7 @@ else:  #91 (line in Coconut source)
                 _coconut_match_temp_31 = _coconut_match_args[1]  #109 (line in Coconut source)
                 _coconut_match_temp_32 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("link")  #109 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_30, _A.QueryFlag)) and ((_coconut.isinstance(_coconut_match_temp_31, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_31, _coconut.list) or _coconut.isinstance(_coconut_match_temp_31, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_31) == 1):  #109 (line in Coconut source)
-                    _coconut_match_temp_33 = _coconut_match_fields(_coconut_match_temp_30, _A.QueryFlag, '_A.QueryFlag', 1)  #109 (line in Coconut source)
+                    _coconut_match_temp_33 = _coconut_match_fields(_coconut_match_temp_30, _A.QueryFlag, '_A.QueryFlag', 1)  # type: _coconut.matched_fields  #109 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_31[0]  #109 (line in Coconut source)
                     _coconut_match_set_name_link = _coconut_match_temp_32  #109 (line in Coconut source)
                     if _coconut_match_temp_33 is not None:  #109 (line in Coconut source)

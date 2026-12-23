@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x61715cfd
+# __coconut_hash__ = 0x1e44bad7
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Text/Regex/PCRE.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ regular expressions that always match as much as they can, as POSIX says.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -230,7 +230,7 @@ def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: _coconut.typing.
         _coconut_match_set_name_regex = _coconut_sentinel  #94 (line in Coconut source)
         regex = _coconut_sentinel  #94 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #94 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 1)  #94 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Expected, 'Expected', 1)  # type: _coconut.matched_fields  #94 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #94 (line in Coconut source)
             _coconut_match_set_name_regex = _coconut_match_temp_0[0]  #94 (line in Coconut source)
             _coconut_case_match_check_0 = True  #94 (line in Coconut source)
@@ -263,7 +263,7 @@ def makeRegexOptsM(comp: CompOption, exec_: ExecOption, source: _coconut.typing.
     if _coconut_case_match_check_0 is False:  #93 (line in Coconut source)
         if TYPE_CHECKING:  #93 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #93 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Expected):  #93 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Expected, 1)[0] or Expected) or _coconut.isinstance(_coconut_case_match_to_0, Expected):  #93 (line in Coconut source)
                 _coconut.match_already_handled()  #93 (line in Coconut source)
             else:  #93 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #93 (line in Coconut source)

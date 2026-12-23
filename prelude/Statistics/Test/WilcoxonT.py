@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd50b6a1e
+# __coconut_hash__ = 0xe7babcda
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Statistics/Test/WilcoxonT.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ greater.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -193,7 +193,7 @@ if TYPE_CHECKING:  #76 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #76 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(test: PositionTest, plus: float, minus: float) -> None:  #76 (line in Coconut source)
-        if _coconut.isinstance(test, AGreater) or _coconut.isinstance(test, BGreater) or _coconut.isinstance(test, SamplesDiffer):  #76 (line in Coconut source)
+        if _coconut.isinstance(test, _coconut.unhandled_data_type(AGreater, 0)[0] or AGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(BGreater, 0)[0] or BGreater) or _coconut.isinstance(test, _coconut.unhandled_data_type(SamplesDiffer, 0)[0] or SamplesDiffer):  #76 (line in Coconut source)
             pass  #76 (line in Coconut source)
         else:  #76 (line in Coconut source)
             _coconut.match_must_be_total(test)  #76 (line in Coconut source)
@@ -219,7 +219,7 @@ else:  #76 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0]  #79 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("minus")  #79 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_0, AGreater):  #79 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, AGreater, 'AGreater', 0)  #79 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, AGreater, 'AGreater', 0)  # type: _coconut.matched_fields  #79 (line in Coconut source)
                     _coconut_match_set_name_minus = _coconut_match_temp_1  #79 (line in Coconut source)
                     if _coconut_match_temp_2 is not None:  #79 (line in Coconut source)
                         if not _coconut_match_kwargs:  #79 (line in Coconut source)
@@ -239,7 +239,7 @@ else:  #76 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[0]  #80 (line in Coconut source)
                 _coconut_match_set_name_plus = _coconut_match_args[1]  #80 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_3, BGreater):  #80 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, BGreater, 'BGreater', 0)  #80 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, BGreater, 'BGreater', 0)  # type: _coconut.matched_fields  #80 (line in Coconut source)
                     if _coconut_match_temp_4 is not None:  #80 (line in Coconut source)
                         if not _coconut_match_kwargs:  #80 (line in Coconut source)
                             _coconut_match_check_0 = True  #80 (line in Coconut source)
@@ -261,7 +261,7 @@ else:  #76 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("plus")  #81 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("minus")  #81 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_5, SamplesDiffer):  #81 (line in Coconut source)
-                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_5, SamplesDiffer, 'SamplesDiffer', 0)  #81 (line in Coconut source)
+                    _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_5, SamplesDiffer, 'SamplesDiffer', 0)  # type: _coconut.matched_fields  #81 (line in Coconut source)
                     _coconut_match_set_name_plus = _coconut_match_temp_6  #81 (line in Coconut source)
                     _coconut_match_set_name_minus = _coconut_match_temp_7  #81 (line in Coconut source)
                     if _coconut_match_temp_8 is not None:  #81 (line in Coconut source)

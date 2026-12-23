@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7b8900d9
+# __coconut_hash__ = 0x4a38acf4
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Toml/Codec/Di.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Toml.Codec.Di (the tomland package): codecs of one type from another's.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -163,7 +163,7 @@ if TYPE_CHECKING:  #47 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #47 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(make: _coconut.typing.Callable[[T.Any], T.Any], codec: Codec[T.Any, T.Any], m: Maybe[T.Any]) -> None:  #47 (line in Coconut source)
-        if _coconut.isinstance(m, Just) or _coconut.isinstance(m, Nothing):  #47 (line in Coconut source)
+        if _coconut.isinstance(m, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(m, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #47 (line in Coconut source)
             pass  #47 (line in Coconut source)
         else:  #47 (line in Coconut source)
             _coconut.match_must_be_total(m)  #47 (line in Coconut source)
@@ -192,7 +192,7 @@ else:  #47 (line in Coconut source)
                 _coconut_match_set_name_codec = _coconut_match_args[1]  #49 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[2]  #49 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_0, Just):  #49 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  #49 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #49 (line in Coconut source)
                     if _coconut_match_temp_1 is not None:  #49 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_1[0]  #49 (line in Coconut source)
                         if not _coconut_match_kwargs:  #49 (line in Coconut source)
@@ -210,7 +210,7 @@ else:  #47 (line in Coconut source)
             if _coconut_match_args_len == 3:  #50 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[2]  #50 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #50 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  #50 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #50 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #50 (line in Coconut source)
                         if not _coconut_match_kwargs:  #50 (line in Coconut source)
                             _coconut_match_check_0 = True  #50 (line in Coconut source)

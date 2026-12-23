@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8b564e0a
+# __coconut_hash__ = 0x87d4be4a
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../prelude-source/Focus.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ focusMaybe runs one on a Maybe. This module is meant to be imported qualified.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -813,7 +813,7 @@ else:  #325 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[2]  #327 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_match_temp_6, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_6, _coconut.list) or _coconut.isinstance(_coconut_match_temp_6, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_6) == 3) and (_coconut.isinstance(_coconut_match_temp_7, Nothing)) and (_coconut.isinstance(_coconut_match_temp_8, Set)):  #327 (line in Coconut source)
                     _coconut_match_set_name_more = _coconut_match_temp_6[2]  #327 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, Nothing, 'Nothing', 0)  #327 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #327 (line in Coconut source)
                     _coconut_match_temp_10 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is Set and _coconut.len(_coconut_match_temp_8) == 1 else _coconut_match_data_fields(_coconut_match_temp_8, Set, 'Set', 1)  #327 (line in Coconut source)
                     if (_coconut_match_temp_9 is not None) and (_coconut_match_temp_10 is not None):  #327 (line in Coconut source)
                         if not _coconut_match_kwargs:  #327 (line in Coconut source)
@@ -839,7 +839,7 @@ else:  #325 (line in Coconut source)
                     _coconut_match_temp_13 = _coconut_match_args[2]  #328 (line in Coconut source)
                     if ((_coconut.isinstance(_coconut_match_temp_11, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_11, _coconut.list) or _coconut.isinstance(_coconut_match_temp_11, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_11) == 3) and (_coconut.isinstance(_coconut_match_temp_12, Just)) and (_coconut.isinstance(_coconut_match_temp_13, Remove)):  #328 (line in Coconut source)
                         _coconut_match_set_name_fewer = _coconut_match_temp_11[0]  #328 (line in Coconut source)
-                        _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  #328 (line in Coconut source)
+                        _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  # type: _coconut.matched_fields  #328 (line in Coconut source)
                         _coconut_match_temp_15 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Remove and _coconut.len(_coconut_match_temp_13) == 0 else _coconut_match_data_fields(_coconut_match_temp_13, Remove, 'Remove', 0)  #328 (line in Coconut source)
                         if (_coconut_match_temp_14 is not None) and (_coconut_match_temp_15 is not None):  #328 (line in Coconut source)
                             if not _coconut_match_kwargs:  #328 (line in Coconut source)

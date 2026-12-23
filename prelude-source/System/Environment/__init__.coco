@@ -41,7 +41,7 @@ def getEnv(name: str) -> IO[str] =
     IO(() => _get_env(name))
 
 
-def _set_env(name: str, value: str) -> T.Tuple[()]:
+def _set_env(name: str, value: str) -> (;):
     if value:
         _os.environ[name] = value  # NOQA (setting the environment is the point)
     else:

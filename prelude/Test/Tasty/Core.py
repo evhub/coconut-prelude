@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xabc9563d
+# __coconut_hash__ = 0xffe1b1f1
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Test/Tasty/Core.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Test.Tasty.Core: test trees, and the results of tests.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1053,7 +1053,7 @@ def after(dependency: DependencyType, pattern: str, tree: TestTree) -> TestTree:
         _coconut_match_set_name_e = _coconut_sentinel  #300 (line in Coconut source)
         e = _coconut_sentinel  #300 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just):  #300 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #300 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #300 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #300 (line in Coconut source)
             _coconut_match_set_name_e = _coconut_match_temp_0[0]  #300 (line in Coconut source)
             _coconut_case_match_check_0 = True  #300 (line in Coconut source)
@@ -1065,7 +1065,7 @@ def after(dependency: DependencyType, pattern: str, tree: TestTree) -> TestTree:
         if TYPE_CHECKING:  #301 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #301 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #301 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  #301 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #301 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #301 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #301 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #301 (line in Coconut source)
@@ -1078,7 +1078,7 @@ def after(dependency: DependencyType, pattern: str, tree: TestTree) -> TestTree:
     if _coconut_case_match_check_0 is False:  #299 (line in Coconut source)
         if TYPE_CHECKING:  #299 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #299 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Just) or _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #299 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #299 (line in Coconut source)
                 _coconut.match_already_handled()  #299 (line in Coconut source)
             else:  #299 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #299 (line in Coconut source)
@@ -1541,8 +1541,8 @@ else:  #376 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("forced" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("tree" in _coconut_match_kwargs)):  #382 (line in Coconut source)
                 _coconut_match_temp_14 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("forced")  #382 (line in Coconut source)
                 _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tree")  #382 (line in Coconut source)
+                _coconut_match_set_name_forced = _coconut_match_temp_14  #382 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_15, _Test):  #382 (line in Coconut source)
-                    _coconut_match_set_name_forced = _coconut_match_temp_14  #382 (line in Coconut source)
                     _coconut_match_set_name_tree = _coconut_match_temp_15  #382 (line in Coconut source)
                     if not _coconut_match_kwargs:  #382 (line in Coconut source)
                         _coconut_match_check_1 = True  #382 (line in Coconut source)

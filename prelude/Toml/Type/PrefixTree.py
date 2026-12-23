@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd45b70b
+# __coconut_hash__ = 0x3b3f2644
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Toml/Type/PrefixTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ their keys start with only once.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -502,7 +502,7 @@ def insertT(key: Key, x: _coconut_typevar_A_7, tree: PrefixTree[_coconut_typevar
     if TYPE_CHECKING:  #74 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #74 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Equal):  #74 (line in Coconut source)
-        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_0, Equal, 'Equal', 0)  #74 (line in Coconut source)
+        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_0, Equal, 'Equal', 0)  # type: _coconut.matched_fields  #74 (line in Coconut source)
         if _coconut_match_temp_12 is not None:  #74 (line in Coconut source)
             _coconut_case_match_check_0 = True  #74 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #74 (line in Coconut source)
@@ -511,7 +511,7 @@ def insertT(key: Key, x: _coconut_typevar_A_7, tree: PrefixTree[_coconut_typevar
         if TYPE_CHECKING:  #75 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #75 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, NoPrefix):  #75 (line in Coconut source)
-            _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_0, NoPrefix, 'NoPrefix', 0)  #75 (line in Coconut source)
+            _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_0, NoPrefix, 'NoPrefix', 0)  # type: _coconut.matched_fields  #75 (line in Coconut source)
             if _coconut_match_temp_13 is not None:  #75 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #75 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #75 (line in Coconut source)
@@ -522,7 +522,7 @@ def insertT(key: Key, x: _coconut_typevar_A_7, tree: PrefixTree[_coconut_typevar
             _coconut_match_set_name_rest = _coconut_sentinel  #76 (line in Coconut source)
             rest = _coconut_sentinel  #76 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, FstIsPref):  #76 (line in Coconut source)
-            _coconut_match_temp_14 = _coconut_match_fields(_coconut_case_match_to_0, FstIsPref, 'FstIsPref', 1)  #76 (line in Coconut source)
+            _coconut_match_temp_14 = _coconut_match_fields(_coconut_case_match_to_0, FstIsPref, 'FstIsPref', 1)  # type: _coconut.matched_fields  #76 (line in Coconut source)
             if _coconut_match_temp_14 is not None:  #76 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_match_temp_14[0]  #76 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #76 (line in Coconut source)
@@ -536,7 +536,7 @@ def insertT(key: Key, x: _coconut_typevar_A_7, tree: PrefixTree[_coconut_typevar
             _coconut_match_set_name_rest = _coconut_sentinel  #77 (line in Coconut source)
             rest = _coconut_sentinel  #77 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, SndIsPref):  #77 (line in Coconut source)
-            _coconut_match_temp_15 = _coconut_match_fields(_coconut_case_match_to_0, SndIsPref, 'SndIsPref', 1)  #77 (line in Coconut source)
+            _coconut_match_temp_15 = _coconut_match_fields(_coconut_case_match_to_0, SndIsPref, 'SndIsPref', 1)  # type: _coconut.matched_fields  #77 (line in Coconut source)
             if _coconut_match_temp_15 is not None:  #77 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_match_temp_15[0]  #77 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #77 (line in Coconut source)
@@ -554,7 +554,7 @@ def insertT(key: Key, x: _coconut_typevar_A_7, tree: PrefixTree[_coconut_typevar
             rest = _coconut_sentinel  #78 (line in Coconut source)
             new = _coconut_sentinel  #78 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Diff):  #78 (line in Coconut source)
-            _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_0, Diff, 'Diff', 3)  #78 (line in Coconut source)
+            _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_0, Diff, 'Diff', 3)  # type: _coconut.matched_fields  #78 (line in Coconut source)
             if _coconut_match_temp_16 is not None:  #78 (line in Coconut source)
                 _coconut_match_set_name_prefix = _coconut_match_temp_16[0]  #78 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_match_temp_16[1]  #78 (line in Coconut source)
@@ -572,7 +572,7 @@ def insertT(key: Key, x: _coconut_typevar_A_7, tree: PrefixTree[_coconut_typevar
     if _coconut_case_match_check_0 is False:  #73 (line in Coconut source)
         if TYPE_CHECKING:  #73 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #73 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Equal) or _coconut.isinstance(_coconut_case_match_to_0, NoPrefix) or _coconut.isinstance(_coconut_case_match_to_0, FstIsPref) or _coconut.isinstance(_coconut_case_match_to_0, SndIsPref) or _coconut.isinstance(_coconut_case_match_to_0, Diff):  #73 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Equal, 0)[0] or Equal) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(NoPrefix, 0)[0] or NoPrefix) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(FstIsPref, 1)[0] or FstIsPref) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(SndIsPref, 1)[0] or SndIsPref) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Diff, 3)[0] or Diff):  #73 (line in Coconut source)
                 _coconut.match_already_handled()  #73 (line in Coconut source)
             else:  #73 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #73 (line in Coconut source)
@@ -610,7 +610,7 @@ def lookupT(key: Key, tree: PrefixTree[_coconut_typevar_A_9]) -> Maybe[_coconut_
     if TYPE_CHECKING:  #96 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #96 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Equal):  #96 (line in Coconut source)
-        _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_1, Equal, 'Equal', 0)  #96 (line in Coconut source)
+        _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_1, Equal, 'Equal', 0)  # type: _coconut.matched_fields  #96 (line in Coconut source)
         if _coconut_match_temp_17 is not None:  #96 (line in Coconut source)
             _coconut_case_match_check_1 = True  #96 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #96 (line in Coconut source)
@@ -621,7 +621,7 @@ def lookupT(key: Key, tree: PrefixTree[_coconut_typevar_A_9]) -> Maybe[_coconut_
             _coconut_match_set_name_rest = _coconut_sentinel  #97 (line in Coconut source)
             rest = _coconut_sentinel  #97 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, FstIsPref):  #97 (line in Coconut source)
-            _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_1, FstIsPref, 'FstIsPref', 1)  #97 (line in Coconut source)
+            _coconut_match_temp_18 = _coconut_match_fields(_coconut_case_match_to_1, FstIsPref, 'FstIsPref', 1)  # type: _coconut.matched_fields  #97 (line in Coconut source)
             if _coconut_match_temp_18 is not None:  #97 (line in Coconut source)
                 _coconut_match_set_name_rest = _coconut_match_temp_18[0]  #97 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #97 (line in Coconut source)
@@ -784,7 +784,7 @@ if TYPE_CHECKING:  #145 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #145 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_4(func: _coconut.typing.Callable[[_coconut_typevar_A_15, _coconut_typevar_B_1], Maybe[_coconut_typevar_A_15]], x: _coconut_typevar_A_15, y: Maybe[_coconut_typevar_B_1]) -> None:  #145 (line in Coconut source)
-        if _coconut.isinstance(y, Just) or _coconut.isinstance(y, Nothing):  #145 (line in Coconut source)
+        if _coconut.isinstance(y, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(y, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #145 (line in Coconut source)
             pass  #145 (line in Coconut source)
         else:  #145 (line in Coconut source)
             _coconut.match_must_be_total(y)  #145 (line in Coconut source)
@@ -813,7 +813,7 @@ else:  #145 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_args[1]  #147 (line in Coconut source)
                 _coconut_match_temp_23 = _coconut_match_args[2]  #147 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_23, Just):  #147 (line in Coconut source)
-                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, Just, 'Just', 1)  #147 (line in Coconut source)
+                    _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_23, Just, 'Just', 1)  # type: _coconut.matched_fields  #147 (line in Coconut source)
                     if _coconut_match_temp_24 is not None:  #147 (line in Coconut source)
                         _coconut_match_set_name_y = _coconut_match_temp_24[0]  #147 (line in Coconut source)
                         if not _coconut_match_kwargs:  #147 (line in Coconut source)
@@ -834,7 +834,7 @@ else:  #145 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_args[1]  #148 (line in Coconut source)
                 _coconut_match_temp_25 = _coconut_match_args[2]  #148 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_25, Nothing):  #148 (line in Coconut source)
-                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, Nothing, 'Nothing', 0)  #148 (line in Coconut source)
+                    _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_25, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #148 (line in Coconut source)
                     if _coconut_match_temp_26 is not None:  #148 (line in Coconut source)
                         if not _coconut_match_kwargs:  #148 (line in Coconut source)
                             _coconut_match_check_4 = True  #148 (line in Coconut source)

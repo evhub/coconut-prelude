@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x98b607e3
+# __coconut_hash__ = 0xc8ea1a57
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Profunctor/Traversing.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ through any Traversable, and the cofree and free ones.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -379,7 +379,7 @@ if TYPE_CHECKING:  #114 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #114 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(m: T.Any) -> None:  #114 (line in Coconut source)
-        if _coconut.isinstance(m, Pure) or _coconut.isinstance(m, Compose):  #114 (line in Coconut source)
+        if _coconut.isinstance(m, _coconut.unhandled_data_type(Pure, 1)[0] or Pure) or _coconut.isinstance(m, _coconut.unhandled_data_type(Compose, 1)[0] or Compose):  #114 (line in Coconut source)
             pass  #114 (line in Coconut source)
         else:  #114 (line in Coconut source)
             _coconut.match_must_be_total(m)  #114 (line in Coconut source)
@@ -402,7 +402,7 @@ else:  #114 (line in Coconut source)
             if _coconut_match_args_len == 1:  #116 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0]  #116 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, Pure):  #116 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Pure, 'Pure', 1)  #116 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #116 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #116 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_3[0]  #116 (line in Coconut source)
                         if not _coconut_match_kwargs:  #116 (line in Coconut source)
@@ -420,7 +420,7 @@ else:  #114 (line in Coconut source)
             if _coconut_match_args_len == 1:  #117 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_args[0]  #117 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_4, Compose):  #117 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Compose, 'Compose', 1)  #117 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Compose, 'Compose', 1)  # type: _coconut.matched_fields  #117 (line in Coconut source)
                     if _coconut_match_temp_5 is not None:  #117 (line in Coconut source)
                         _coconut_match_set_name_m = _coconut_match_temp_5[0]  #117 (line in Coconut source)
                         if not _coconut_match_kwargs:  #117 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7c6d417f
+# __coconut_hash__ = 0x931b98e1
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Text/Regex/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ _groups goes down the tree again to find which part matched what.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -2159,7 +2159,7 @@ else:  #364 (line in Coconut source)
                     _coconut_match_set_name_errors = _coconut_sentinel  #369 (line in Coconut source)
                     errors = _coconut_sentinel  #369 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_0, Left):  #369 (line in Coconut source)
-                    _coconut_match_temp_100 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  #369 (line in Coconut source)
+                    _coconut_match_temp_100 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut.matched_fields  #369 (line in Coconut source)
                     if _coconut_match_temp_100 is not None:  #369 (line in Coconut source)
                         _coconut_match_set_name_errors = _coconut_match_temp_100[0]  #369 (line in Coconut source)
                         _coconut_case_match_check_0 = True  #369 (line in Coconut source)
@@ -2173,7 +2173,7 @@ else:  #364 (line in Coconut source)
                         _coconut_match_set_name_p = _coconut_sentinel  #370 (line in Coconut source)
                         p = _coconut_sentinel  #370 (line in Coconut source)
                     if _coconut.isinstance(_coconut_case_match_to_0, Right):  #370 (line in Coconut source)
-                        _coconut_match_temp_101 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  #370 (line in Coconut source)
+                        _coconut_match_temp_101 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut.matched_fields  #370 (line in Coconut source)
                         if _coconut_match_temp_101 is not None:  #370 (line in Coconut source)
                             _coconut_match_set_name_p = _coconut_match_temp_101[0]  #370 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #370 (line in Coconut source)
@@ -2186,7 +2186,7 @@ else:  #364 (line in Coconut source)
                 if _coconut_case_match_check_0 is False:  #368 (line in Coconut source)
                     if TYPE_CHECKING:  #368 (line in Coconut source)
                         _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #368 (line in Coconut source)
-                        if _coconut.isinstance(_coconut_case_match_to_0, Left) or _coconut.isinstance(_coconut_case_match_to_0, Right):  #368 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #368 (line in Coconut source)
                             _coconut.match_already_handled()  #368 (line in Coconut source)
                         else:  #368 (line in Coconut source)
                             _coconut.match_must_be_total(_coconut_case_match_to_0)  #368 (line in Coconut source)
@@ -2315,7 +2315,9 @@ else:  #399 (line in Coconut source)
                 if _coconut_case_match_check_1 is True:  #403 (line in Coconut source)
                     return _nowhere  #403 (line in Coconut source)
                 if TYPE_CHECKING:  #404 (line in Coconut source)
-                    _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #404 (line in Coconut source)
+                    m = _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #404 (line in Coconut source)
+                    try: assert _coconut_case_match_to_1 is not None  #404 (line in Coconut source)
+                    finally: pass  #404 (line in Coconut source)
                 m = _coconut_case_match_to_1  #404 (line in Coconut source)
                 return _coconut.frozenset([m.end()])  #404 (line in Coconut source)
 

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6e205dec
+# __coconut_hash__ = 0xd5140f54
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/Effectful/NonDet.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ another if the first is empty.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -315,7 +315,7 @@ async def _run_empty(policy: OnEmptyPolicy, m: Action[T.Any]) -> Eff[Either[Call
         _coconut_match_set_name_x = _coconut_sentinel  #80 (line in Coconut source)
         x = _coconut_sentinel  #80 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Right):  #80 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  #80 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Right, 'Right', 1)  # type: _coconut.matched_fields  #80 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #80 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_0[0]  #80 (line in Coconut source)
             _coconut_case_match_check_0 = True  #80 (line in Coconut source)
@@ -329,7 +329,7 @@ async def _run_empty(policy: OnEmptyPolicy, m: Action[T.Any]) -> Eff[Either[Call
             _coconut_match_set_name_stack = _coconut_sentinel  #82 (line in Coconut source)
             stack = _coconut_sentinel  #82 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Left):  #82 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  #82 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Left, 'Left', 1)  # type: _coconut.matched_fields  #82 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #82 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_temp_1[0]  #82 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_match_temp_2, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_2, _coconut.list) or _coconut.isinstance(_coconut_match_temp_2, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_2) == 2):  #82 (line in Coconut source)
@@ -347,9 +347,9 @@ async def _run_empty(policy: OnEmptyPolicy, m: Action[T.Any]) -> Eff[Either[Call
     if _coconut_case_match_check_0 is False:  #79 (line in Coconut source)
         if TYPE_CHECKING:  #79 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #79 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Right):  #79 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #79 (line in Coconut source)
                 _coconut.match_already_handled()  #79 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_0, Left):  #79 (line in Coconut source)
+            elif _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #79 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #79 (line in Coconut source)
                 _coconut_exhaustiveness_field_0 = _coconut.fields_of(Left)(_coconut_case_match_to_0)[0]  #79 (line in Coconut source)
                 if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #79 (line in Coconut source)

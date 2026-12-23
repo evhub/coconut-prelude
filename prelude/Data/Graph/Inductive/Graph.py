@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x5d3e0a7d
+# __coconut_hash__ = 0xd4bf4d10
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/Graph.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -35,7 +35,7 @@ all of fgl's own are the same as Gr, which is the only one here.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -339,7 +339,7 @@ def matchAny(g: Gr[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> GDecomp[_coco
         _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #115 (line in Coconut source)
         _coconut_match_set_name_rest = _coconut_case_match_to_0[1]  #115 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_temp_0, Just):  #115 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  #115 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #115 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #115 (line in Coconut source)
                 _coconut_match_set_name_c = _coconut_match_temp_1[0]  #115 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #115 (line in Coconut source)
@@ -356,7 +356,7 @@ def matchAny(g: Gr[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> GDecomp[_coco
         if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #117 (line in Coconut source)
             _coconut_match_temp_2 = _coconut_case_match_to_0[0]  #117 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_2, Nothing):  #117 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  #117 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #117 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #117 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #117 (line in Coconut source)
         if _coconut_case_match_check_0 and not TYPE_CHECKING and (not (_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list)) and _coconut.isinstance(_coconut_case_match_to_0, _coconut.str_like_types)):  #117 (line in Coconut source)
@@ -370,7 +370,7 @@ def matchAny(g: Gr[_coconut_typevar_A_5, _coconut_typevar_B_5]) -> GDecomp[_coco
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #114 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) and _coconut.len(_coconut_case_match_to_0) == 2:  #114 (line in Coconut source)
                 _coconut_exhaustiveness_field_0 = _coconut_case_match_to_0[0]  #114 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, Just) or _coconut.isinstance(_coconut_exhaustiveness_field_0, Nothing):  #114 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #114 (line in Coconut source)
                     _coconut.match_already_handled()  #114 (line in Coconut source)
                 else:  #114 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #114 (line in Coconut source)
@@ -924,7 +924,7 @@ def context(g: Gr[_coconut_typevar_A_30, _coconut_typevar_B_33], v: int) -> Cont
         _coconut_match_set_name_c = _coconut_sentinel  #422 (line in Coconut source)
         c = _coconut_sentinel  #422 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just):  #422 (line in Coconut source)
-        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  #422 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut.matched_fields  #422 (line in Coconut source)
         if _coconut_match_temp_4 is not None:  #422 (line in Coconut source)
             _coconut_match_set_name_c = _coconut_match_temp_4[0]  #422 (line in Coconut source)
             _coconut_case_match_check_1 = True  #422 (line in Coconut source)
@@ -936,7 +936,7 @@ def context(g: Gr[_coconut_typevar_A_30, _coconut_typevar_B_33], v: int) -> Cont
         if TYPE_CHECKING:  #424 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #424 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #424 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  #424 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #424 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #424 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #424 (line in Coconut source)
         if _coconut_case_match_check_1 is True:  #424 (line in Coconut source)
@@ -946,7 +946,7 @@ def context(g: Gr[_coconut_typevar_A_30, _coconut_typevar_B_33], v: int) -> Cont
     if _coconut_case_match_check_1 is False:  #421 (line in Coconut source)
         if TYPE_CHECKING:  #421 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #421 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Just) or _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #421 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #421 (line in Coconut source)
                 _coconut.match_already_handled()  #421 (line in Coconut source)
             else:  #421 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_1)  #421 (line in Coconut source)
@@ -966,7 +966,7 @@ def _context_or(func: _coconut.typing.Callable[[Context[T.Any, T.Any]], _coconut
         _coconut_match_set_name_c = _coconut_sentinel  #430 (line in Coconut source)
         c = _coconut_sentinel  #430 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Just):  #430 (line in Coconut source)
-        _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  #430 (line in Coconut source)
+        _coconut_match_temp_6 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut.matched_fields  #430 (line in Coconut source)
         if _coconut_match_temp_6 is not None:  #430 (line in Coconut source)
             _coconut_match_set_name_c = _coconut_match_temp_6[0]  #430 (line in Coconut source)
             _coconut_case_match_check_2 = True  #430 (line in Coconut source)
@@ -978,7 +978,7 @@ def _context_or(func: _coconut.typing.Callable[[Context[T.Any, T.Any]], _coconut
         if TYPE_CHECKING:  #432 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #432 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #432 (line in Coconut source)
-            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  #432 (line in Coconut source)
+            _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #432 (line in Coconut source)
             if _coconut_match_temp_7 is not None:  #432 (line in Coconut source)
                 _coconut_case_match_check_2 = True  #432 (line in Coconut source)
         if _coconut_case_match_check_2 is True:  #432 (line in Coconut source)
@@ -988,7 +988,7 @@ def _context_or(func: _coconut.typing.Callable[[Context[T.Any, T.Any]], _coconut
     if _coconut_case_match_check_2 is False:  #429 (line in Coconut source)
         if TYPE_CHECKING:  #429 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #429 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_2, Just) or _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #429 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #429 (line in Coconut source)
                 _coconut.match_already_handled()  #429 (line in Coconut source)
             else:  #429 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_2)  #429 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7ed83879
+# __coconut_hash__ = 0x53a58f13
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Cont.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ values, so Cont and ContT share one implementation here.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -380,7 +380,7 @@ def _run(m: ContT, k: T.Any) -> T.Any:  #95 (line in Coconut source)
             inner = _coconut_sentinel  #97 (line in Coconut source)
             func = _coconut_sentinel  #97 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Bind):  #97 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Bind, 'Bind', 2)  #97 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Bind, 'Bind', 2)  # type: _coconut.matched_fields  #97 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #97 (line in Coconut source)
                 _coconut_match_set_name_inner = _coconut_match_temp_0[0]  #97 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_match_temp_0[1]  #97 (line in Coconut source)
@@ -405,7 +405,7 @@ def _run(m: ContT, k: T.Any) -> T.Any:  #95 (line in Coconut source)
                 _coconut_match_set_name_a = _coconut_sentinel  #99 (line in Coconut source)
                 a = _coconut_sentinel  #99 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Pure):  #99 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Pure, 'Pure', 1)  #99 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #99 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #99 (line in Coconut source)
                     _coconut_match_set_name_a = _coconut_match_temp_1[0]  #99 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #99 (line in Coconut source)
@@ -423,7 +423,7 @@ def _run(m: ContT, k: T.Any) -> T.Any:  #95 (line in Coconut source)
                 if _coconut_match_temp_2 is not None:  #101 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_temp_2[0]  #101 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, Pure):  #101 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Pure, 'Pure', 1)  #101 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #101 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #101 (line in Coconut source)
                             _coconut_match_set_name_b = _coconut_match_temp_4[0]  #101 (line in Coconut source)
                             _coconut_case_match_check_0 = True  #101 (line in Coconut source)
@@ -479,7 +479,9 @@ def _run(m: ContT, k: T.Any) -> T.Any:  #95 (line in Coconut source)
                 return _coconut_tail_call_of(cont.apply)(c)  #108 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #109 (line in Coconut source)
             if TYPE_CHECKING:  #109 (line in Coconut source)
-                _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #109 (line in Coconut source)
+                run = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #109 (line in Coconut source)
+                try: assert not _coconut.isinstance(_coconut_case_match_to_0, (_coconut.unhandled_data_type(Bind, 2)[0] or Bind, _coconut.unhandled_data_type(Pure, 1)[0] or Pure, _Lifted, _CallCC, _Escape))  #109 (line in Coconut source)
+                finally: pass  #109 (line in Coconut source)
             run = _coconut_case_match_to_0  #109 (line in Coconut source)
             return _coconut_tail_call_of(run)(k)  #110 (line in Coconut source)
         return None  #95 (line in Coconut source)

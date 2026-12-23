@@ -19,7 +19,7 @@ from prelude.util import deriving, or_builtin
 
 
 #: Haskell's (), whose only value is ()
-type Unit = T.Tuple[()]
+type Unit = (;)
 
 
 # Bool:

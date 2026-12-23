@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x96368f51
+# __coconut_hash__ = 0xd466fd25
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Reader.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ read-only environment to an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -245,7 +245,7 @@ def _run(m: ReaderT, env: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:  #71 (lin
             inner = _coconut_sentinel  #72 (line in Coconut source)
             cont = _coconut_sentinel  #72 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_0, Bind):  #72 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  #72 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  # type: _coconut.matched_fields  #72 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #72 (line in Coconut source)
                 _coconut_match_set_name_inner = _coconut_match_temp_0[0]  #72 (line in Coconut source)
                 _coconut_match_set_name_cont = _coconut_match_temp_0[1]  #72 (line in Coconut source)
@@ -264,6 +264,9 @@ def _run(m: ReaderT, env: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:  #71 (lin
             else:  #73 (line in Coconut source)
                 return _coconut_tail_call_of(_run)(asReaderT(inner), env, (cont, conts))  #73 (line in Coconut source)
 
+        elif TYPE_CHECKING:  #73 (line in Coconut source)
+            try: assert not _coconut.isinstance(m.action, _coconut.unhandled_data_type(Bind, 2)[0] or Bind)  #73 (line in Coconut source)
+            finally: pass  #73 (line in Coconut source)
         result = m.action(env)  #74 (line in Coconut source)
         if not conts:  #75 (line in Coconut source)
             return result  #76 (line in Coconut source)
@@ -274,7 +277,7 @@ def _run(m: ReaderT, env: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:  #71 (lin
             _coconut_match_set_name_a = _coconut_sentinel  #78 (line in Coconut source)
             a = _coconut_sentinel  #78 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_1, Pure):  #78 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Pure, 'Pure', 1)  #78 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #78 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #78 (line in Coconut source)
                 _coconut_match_set_name_a = _coconut_match_temp_1[0]  #78 (line in Coconut source)
                 _coconut_match_check_1 = True  #78 (line in Coconut source)
@@ -291,6 +294,9 @@ def _run(m: ReaderT, env: T.Any, conts: T.Tuple[T.Any, ...]) -> T.Any:  #71 (lin
             else:  #79 (line in Coconut source)
                 return _coconut_tail_call_of(_run)(asReaderT(next_cont(a)), env, rest)  #79 (line in Coconut source)
 
+        elif TYPE_CHECKING:  #79 (line in Coconut source)
+            try: assert not _coconut.isinstance(result, _coconut.unhandled_data_type(Pure, 1)[0] or Pure)  #79 (line in Coconut source)
+            finally: pass  #79 (line in Coconut source)
         return _coconut_tail_call_of((bind))(result, (lambda a: _run(asReaderT(next_cont(a)), env, rest)))  #80 (line in Coconut source)
         return None  #71 (line in Coconut source)
 

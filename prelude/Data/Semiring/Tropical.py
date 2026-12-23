@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2932a196
+# __coconut_hash__ = 0x8603b291
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Semiring/Tropical.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ second field, which is Minima() unless it's given: Tropical(x, Maxima()).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -180,14 +180,14 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #38 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: TropicalOf, other: TropicalOf) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #38 (line in Coconut source)
-            if _coconut.isinstance(self, Infinity):  #38 (line in Coconut source)
+            if _coconut.isinstance(self, _coconut.unhandled_data_type(Infinity, 1)[0] or Infinity):  #38 (line in Coconut source)
                 pass  #38 (line in Coconut source)
-            elif _coconut.isinstance(self, Tropical):  #38 (line in Coconut source)
+            elif _coconut.isinstance(self, _coconut.unhandled_data_type(Tropical, 2)[0] or Tropical):  #38 (line in Coconut source)
                 _coconut.match_unhandled(self)  #38 (line in Coconut source)
                 _coconut_exhaustiveness_field_0 = _coconut.fields_of(Tropical)(self)[1]  #38 (line in Coconut source)
-                if _coconut.isinstance(other, Infinity):  #38 (line in Coconut source)
+                if _coconut.isinstance(other, _coconut.unhandled_data_type(Infinity, 1)[0] or Infinity):  #38 (line in Coconut source)
                     pass  #38 (line in Coconut source)
-                elif _coconut.isinstance(other, Tropical):  #38 (line in Coconut source)
+                elif _coconut.isinstance(other, _coconut.unhandled_data_type(Tropical, 2)[0] or Tropical):  #38 (line in Coconut source)
                     _coconut.match_unhandled(other)  #38 (line in Coconut source)
                     if _coconut.isinstance(_coconut_exhaustiveness_field_0, Minima) or _coconut.isinstance(_coconut_exhaustiveness_field_0, Maxima):  #38 (line in Coconut source)
                         pass  #38 (line in Coconut source)
@@ -197,7 +197,7 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                     _coconut.match_must_be_total(other)  #38 (line in Coconut source)
             else:  #38 (line in Coconut source)
                 _coconut.match_unhandled(self)  #38 (line in Coconut source)
-                if _coconut.isinstance(other, Infinity):  #38 (line in Coconut source)
+                if _coconut.isinstance(other, _coconut.unhandled_data_type(Infinity, 1)[0] or Infinity):  #38 (line in Coconut source)
                     pass  #38 (line in Coconut source)
                 else:  #38 (line in Coconut source)
                     _coconut.match_must_be_total(other)  #38 (line in Coconut source)
@@ -224,7 +224,7 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                     _coconut_match_temp_0 = _coconut_match_args[0]  #40 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("other")  #40 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Infinity):  #40 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Infinity, 'Infinity', 1)  #40 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Infinity, 'Infinity', 1)  # type: _coconut.matched_fields  #40 (line in Coconut source)
                         _coconut_match_set_name_other = _coconut_match_temp_1  #40 (line in Coconut source)
                         if _coconut_match_temp_2 is not None:  #40 (line in Coconut source)
                             if not _coconut_match_kwargs:  #40 (line in Coconut source)
@@ -244,7 +244,7 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                     _coconut_match_set_name_self = _coconut_match_args[0]  #41 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[1]  #41 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, Infinity):  #41 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Infinity, 'Infinity', 1)  #41 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Infinity, 'Infinity', 1)  # type: _coconut.matched_fields  #41 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #41 (line in Coconut source)
                             if not _coconut_match_kwargs:  #41 (line in Coconut source)
                                 _coconut_match_check_0 = True  #41 (line in Coconut source)
@@ -265,8 +265,8 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                     _coconut_match_temp_5 = _coconut_match_args[0]  #42 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[1]  #42 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_5, Tropical)) and (_coconut.isinstance(_coconut_match_temp_6, Tropical)):  #42 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Tropical, 'Tropical', 2)  #42 (line in Coconut source)
-                        _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, Tropical, 'Tropical', 2)  #42 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #42 (line in Coconut source)
+                        _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #42 (line in Coconut source)
                         if (_coconut_match_temp_7 is not None) and (_coconut_match_temp_8 is not None):  #42 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_7[0]  #42 (line in Coconut source)
                             _coconut_match_temp_9 = _coconut_match_temp_7[1]  #42 (line in Coconut source)
@@ -294,8 +294,8 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                     _coconut_match_temp_11 = _coconut_match_args[0]  #43 (line in Coconut source)
                     _coconut_match_temp_12 = _coconut_match_args[1]  #43 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_11, Tropical)) and (_coconut.isinstance(_coconut_match_temp_12, Tropical)):  #43 (line in Coconut source)
-                        _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_11, Tropical, 'Tropical', 2)  #43 (line in Coconut source)
-                        _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, Tropical, 'Tropical', 2)  #43 (line in Coconut source)
+                        _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_11, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #43 (line in Coconut source)
+                        _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #43 (line in Coconut source)
                         if (_coconut_match_temp_13 is not None) and (_coconut_match_temp_14 is not None):  #43 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_13[0]  #43 (line in Coconut source)
                             _coconut_match_temp_15 = _coconut_match_temp_13[1]  #43 (line in Coconut source)
@@ -347,8 +347,8 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                     _coconut_match_temp_17 = _coconut_match_args[0]  #47 (line in Coconut source)
                     _coconut_match_temp_18 = _coconut_match_args[1]  #47 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_17, Tropical)) and (_coconut.isinstance(_coconut_match_temp_18, Tropical)):  #47 (line in Coconut source)
-                        _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_17, Tropical, 'Tropical', 2)  #47 (line in Coconut source)
-                        _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_18, Tropical, 'Tropical', 2)  #47 (line in Coconut source)
+                        _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_17, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #47 (line in Coconut source)
+                        _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_18, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #47 (line in Coconut source)
                         if (_coconut_match_temp_19 is not None) and (_coconut_match_temp_20 is not None):  #47 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_19[0]  #47 (line in Coconut source)
                             _coconut_match_set_name_e = _coconut_match_temp_19[1]  #47 (line in Coconut source)
@@ -424,7 +424,7 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                 if _coconut_match_args_len == 2:  #53 (line in Coconut source)
                     _coconut_match_temp_21 = _coconut_match_args[0]  #53 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_21, Tropical):  #53 (line in Coconut source)
-                        _coconut_match_temp_22 = _coconut_match_fields(_coconut_match_temp_21, Tropical, 'Tropical', 2)  #53 (line in Coconut source)
+                        _coconut_match_temp_22 = _coconut_match_fields(_coconut_match_temp_21, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #53 (line in Coconut source)
                         if _coconut_match_temp_22 is not None:  #53 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_22[0]  #53 (line in Coconut source)
                             _coconut_match_set_name_e = _coconut_match_temp_22[1]  #53 (line in Coconut source)
@@ -485,8 +485,8 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                     _coconut_match_temp_23 = _coconut_match_args[0]  #60 (line in Coconut source)
                     _coconut_match_temp_24 = _coconut_match_args[1]  #60 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_23, Infinity)) and (_coconut.isinstance(_coconut_match_temp_24, Tropical)):  #60 (line in Coconut source)
-                        _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_23, Infinity, 'Infinity', 1)  #60 (line in Coconut source)
-                        _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_24, Tropical, 'Tropical', 2)  #60 (line in Coconut source)
+                        _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_23, Infinity, 'Infinity', 1)  # type: _coconut.matched_fields  #60 (line in Coconut source)
+                        _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_24, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #60 (line in Coconut source)
                         if (_coconut_match_temp_25 is not None) and (_coconut_match_temp_26 is not None):  #60 (line in Coconut source)
                             _coconut_match_set_name_e = _coconut_match_temp_25[0]  #60 (line in Coconut source)
                             if not _coconut_match_kwargs:  #60 (line in Coconut source)
@@ -505,8 +505,8 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                     _coconut_match_temp_27 = _coconut_match_args[0]  #61 (line in Coconut source)
                     _coconut_match_temp_28 = _coconut_match_args[1]  #61 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_27, Tropical)) and (_coconut.isinstance(_coconut_match_temp_28, Infinity)):  #61 (line in Coconut source)
-                        _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_27, Tropical, 'Tropical', 2)  #61 (line in Coconut source)
-                        _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_28, Infinity, 'Infinity', 1)  #61 (line in Coconut source)
+                        _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_27, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #61 (line in Coconut source)
+                        _coconut_match_temp_30 = _coconut_match_fields(_coconut_match_temp_28, Infinity, 'Infinity', 1)  # type: _coconut.matched_fields  #61 (line in Coconut source)
                         if (_coconut_match_temp_29 is not None) and (_coconut_match_temp_30 is not None):  #61 (line in Coconut source)
                             _coconut_match_set_name_e = _coconut_match_temp_29[1]  #61 (line in Coconut source)
                             if not _coconut_match_kwargs:  #61 (line in Coconut source)
@@ -527,8 +527,8 @@ class _coconut_union_TropicalOf(_coconut.union_base):  #26 (line in Coconut sour
                     _coconut_match_temp_31 = _coconut_match_args[0]  #62 (line in Coconut source)
                     _coconut_match_temp_32 = _coconut_match_args[1]  #62 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_31, Tropical)) and (_coconut.isinstance(_coconut_match_temp_32, Tropical)):  #62 (line in Coconut source)
-                        _coconut_match_temp_33 = _coconut_match_fields(_coconut_match_temp_31, Tropical, 'Tropical', 2)  #62 (line in Coconut source)
-                        _coconut_match_temp_34 = _coconut_match_fields(_coconut_match_temp_32, Tropical, 'Tropical', 2)  #62 (line in Coconut source)
+                        _coconut_match_temp_33 = _coconut_match_fields(_coconut_match_temp_31, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #62 (line in Coconut source)
+                        _coconut_match_temp_34 = _coconut_match_fields(_coconut_match_temp_32, Tropical, 'Tropical', 2)  # type: _coconut.matched_fields  #62 (line in Coconut source)
                         if (_coconut_match_temp_33 is not None) and (_coconut_match_temp_34 is not None):  #62 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_33[0]  #62 (line in Coconut source)
                             _coconut_match_set_name_y = _coconut_match_temp_34[0]  #62 (line in Coconut source)

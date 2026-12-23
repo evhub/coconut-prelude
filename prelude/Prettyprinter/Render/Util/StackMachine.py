@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1379ca2
+# __coconut_hash__ = 0xe417bdf1
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Prettyprinter/Render/Util/StackMachine.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ renderers that write something where each annotation starts and ends.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -109,7 +109,7 @@ def _closing(opened: T.Any, elem: SimpleDoc) -> T.Any:  #13 (line in Coconut sou
         _coconut_match_set_name_ann = _coconut_sentinel  #16 (line in Coconut source)
         ann = _coconut_sentinel  #16 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, SAnnPush):  #16 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, SAnnPush, 'SAnnPush', 1)  #16 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, SAnnPush, 'SAnnPush', 1)  # type: _coconut.matched_fields  #16 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #16 (line in Coconut source)
             _coconut_match_set_name_ann = _coconut_match_temp_0[0]  #16 (line in Coconut source)
             _coconut_case_match_check_0 = True  #16 (line in Coconut source)
@@ -121,7 +121,7 @@ def _closing(opened: T.Any, elem: SimpleDoc) -> T.Any:  #13 (line in Coconut sou
         if TYPE_CHECKING:  #17 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #17 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, SAnnPop):  #17 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, SAnnPop, 'SAnnPop', 0)  #17 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, SAnnPop, 'SAnnPop', 0)  # type: _coconut.matched_fields  #17 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #17 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #17 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #17 (line in Coconut source)
@@ -148,9 +148,9 @@ if TYPE_CHECKING:  #27 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #27 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(text: _coconut.typing.Callable[[str], T.Any], start: _coconut.typing.Callable[[T.Any], T.Any], end: _coconut.typing.Callable[[T.Any], T.Any], elem: SimpleDoc, opened: T.Any) -> None:  #27 (line in Coconut source)
-        if _coconut.isinstance(elem, SText) or _coconut.isinstance(elem, SLine) or _coconut.isinstance(elem, SAnnPush):  #27 (line in Coconut source)
+        if _coconut.isinstance(elem, _coconut.unhandled_data_type(SText, 1)[0] or SText) or _coconut.isinstance(elem, _coconut.unhandled_data_type(SLine, 1)[0] or SLine) or _coconut.isinstance(elem, _coconut.unhandled_data_type(SAnnPush, 1)[0] or SAnnPush):  #27 (line in Coconut source)
             pass  #27 (line in Coconut source)
-        elif _coconut.isinstance(elem, SAnnPop):  #27 (line in Coconut source)
+        elif _coconut.isinstance(elem, _coconut.unhandled_data_type(SAnnPop, 0)[0] or SAnnPop):  #27 (line in Coconut source)
             _coconut.match_unhandled(elem)  #27 (line in Coconut source)
             if _coconut.isinstance(opened, _coconut.tuple) and _coconut.len(opened) == 2:  #27 (line in Coconut source)
                 pass  #27 (line in Coconut source)
@@ -181,7 +181,7 @@ else:  #27 (line in Coconut source)
                 _coconut_match_set_name_text = _coconut_match_args[0]  #30 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[3]  #30 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, SText):  #30 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, SText, 'SText', 1)  #30 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, SText, 'SText', 1)  # type: _coconut.matched_fields  #30 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #30 (line in Coconut source)
                         _coconut_match_set_name_string = _coconut_match_temp_3[0]  #30 (line in Coconut source)
                         if not _coconut_match_kwargs:  #30 (line in Coconut source)
@@ -203,7 +203,7 @@ else:  #27 (line in Coconut source)
                 _coconut_match_set_name_text = _coconut_match_args[0]  #31 (line in Coconut source)
                 _coconut_match_temp_4 = _coconut_match_args[3]  #31 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_4, SLine):  #31 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, SLine, 'SLine', 1)  #31 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, SLine, 'SLine', 1)  # type: _coconut.matched_fields  #31 (line in Coconut source)
                     if _coconut_match_temp_5 is not None:  #31 (line in Coconut source)
                         _coconut_match_set_name_indent = _coconut_match_temp_5[0]  #31 (line in Coconut source)
                         if not _coconut_match_kwargs:  #31 (line in Coconut source)
@@ -225,7 +225,7 @@ else:  #27 (line in Coconut source)
                 _coconut_match_set_name_start = _coconut_match_args[1]  #32 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_args[3]  #32 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_6, SAnnPush):  #32 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, SAnnPush, 'SAnnPush', 1)  #32 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, SAnnPush, 'SAnnPush', 1)  # type: _coconut.matched_fields  #32 (line in Coconut source)
                     if _coconut_match_temp_7 is not None:  #32 (line in Coconut source)
                         _coconut_match_set_name_ann = _coconut_match_temp_7[0]  #32 (line in Coconut source)
                         if not _coconut_match_kwargs:  #32 (line in Coconut source)
@@ -248,7 +248,7 @@ else:  #27 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[3]  #33 (line in Coconut source)
                 _coconut_match_temp_9 = _coconut_match_args[4]  #33 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_8, SAnnPop)) and ((_coconut.isinstance(_coconut_match_temp_9, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_9, _coconut.list) or _coconut.isinstance(_coconut_match_temp_9, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_9) == 2):  #33 (line in Coconut source)
-                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, SAnnPop, 'SAnnPop', 0)  #33 (line in Coconut source)
+                    _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, SAnnPop, 'SAnnPop', 0)  # type: _coconut.matched_fields  #33 (line in Coconut source)
                     _coconut_match_set_name_ann = _coconut_match_temp_9[0]  #33 (line in Coconut source)
                     if _coconut_match_temp_10 is not None:  #33 (line in Coconut source)
                         if not _coconut_match_kwargs:  #33 (line in Coconut source)

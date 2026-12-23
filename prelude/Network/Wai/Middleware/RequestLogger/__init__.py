@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf085f5e9
+# __coconut_hash__ = 0x842dba5a
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../../prelude-source/Network/Wai/Middleware/RequestLogger/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ each request, and what the answer was.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -1203,7 +1203,7 @@ else:  #312 (line in Coconut source)
                 _coconut_match_set_name_sent = _coconut_match_args[0]  #315 (line in Coconut source)
                 _coconut_match_temp_35 = _coconut_match_args[1]  #315 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_35, ResponseBuilder):  #315 (line in Coconut source)
-                    _coconut_match_temp_36 = _coconut_match_fields(_coconut_match_temp_35, ResponseBuilder, 'ResponseBuilder', 3)  #315 (line in Coconut source)
+                    _coconut_match_temp_36 = _coconut_match_fields(_coconut_match_temp_35, ResponseBuilder, 'ResponseBuilder', 3)  # type: _coconut.matched_fields  #315 (line in Coconut source)
                     if _coconut_match_temp_36 is not None:  #315 (line in Coconut source)
                         _coconut_match_set_name_status = _coconut_match_temp_36[0]  #315 (line in Coconut source)
                         _coconut_match_set_name_headers = _coconut_match_temp_36[1]  #315 (line in Coconut source)
@@ -1233,7 +1233,7 @@ else:  #312 (line in Coconut source)
                 _coconut_match_set_name_sent = _coconut_match_args[0]  #317 (line in Coconut source)
                 _coconut_match_temp_37 = _coconut_match_args[1]  #317 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_37, ResponseStream):  #317 (line in Coconut source)
-                    _coconut_match_temp_38 = _coconut_match_fields(_coconut_match_temp_37, ResponseStream, 'ResponseStream', 3)  #317 (line in Coconut source)
+                    _coconut_match_temp_38 = _coconut_match_fields(_coconut_match_temp_37, ResponseStream, 'ResponseStream', 3)  # type: _coconut.matched_fields  #317 (line in Coconut source)
                     if _coconut_match_temp_38 is not None:  #317 (line in Coconut source)
                         _coconut_match_set_name_status = _coconut_match_temp_38[0]  #317 (line in Coconut source)
                         _coconut_match_set_name_headers = _coconut_match_temp_38[1]  #317 (line in Coconut source)
@@ -1304,7 +1304,7 @@ def _is_short(req: Request) -> bool:  #338 (line in Coconut source)
         _coconut_match_set_name_size = _coconut_sentinel  #340 (line in Coconut source)
         size = _coconut_sentinel  #340 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, KnownLength):  #340 (line in Coconut source)
-        _coconut_match_temp_40 = _coconut_match_fields(_coconut_case_match_to_0, KnownLength, 'KnownLength', 1)  #340 (line in Coconut source)
+        _coconut_match_temp_40 = _coconut_match_fields(_coconut_case_match_to_0, KnownLength, 'KnownLength', 1)  # type: _coconut.matched_fields  #340 (line in Coconut source)
         if _coconut_match_temp_40 is not None:  #340 (line in Coconut source)
             _coconut_match_set_name_size = _coconut_match_temp_40[0]  #340 (line in Coconut source)
             _coconut_case_match_check_0 = True  #340 (line in Coconut source)
@@ -1325,7 +1325,7 @@ def _form_fields(req: Request, body: bytes) -> IO[_coconut.typing.Sequence[Param
     if TYPE_CHECKING:  #346 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #346 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #346 (line in Coconut source)
-        _coconut_match_temp_41 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  #346 (line in Coconut source)
+        _coconut_match_temp_41 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #346 (line in Coconut source)
         if _coconut_match_temp_41 is not None:  #346 (line in Coconut source)
             _coconut_case_match_check_1 = True  #346 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #346 (line in Coconut source)
@@ -1336,7 +1336,7 @@ def _form_fields(req: Request, body: bytes) -> IO[_coconut.typing.Sequence[Param
             _coconut_match_set_name_body_type = _coconut_sentinel  #347 (line in Coconut source)
             body_type = _coconut_sentinel  #347 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Just):  #347 (line in Coconut source)
-            _coconut_match_temp_42 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  #347 (line in Coconut source)
+            _coconut_match_temp_42 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut.matched_fields  #347 (line in Coconut source)
             if _coconut_match_temp_42 is not None:  #347 (line in Coconut source)
                 _coconut_match_set_name_body_type = _coconut_match_temp_42[0]  #347 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #347 (line in Coconut source)
@@ -1378,7 +1378,7 @@ def _form_fields(req: Request, body: bytes) -> IO[_coconut.typing.Sequence[Param
     if _coconut_case_match_check_1 is False:  #345 (line in Coconut source)
         if TYPE_CHECKING:  #345 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #345 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Nothing) or _coconut.isinstance(_coconut_case_match_to_1, Just):  #345 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #345 (line in Coconut source)
                 _coconut.match_already_handled()  #345 (line in Coconut source)
             else:  #345 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_1)  #345 (line in Coconut source)

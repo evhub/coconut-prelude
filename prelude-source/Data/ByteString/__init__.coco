@@ -745,7 +745,7 @@ def _read_bytes(path: str) -> bytes:
         return f.read()
 
 
-def _write_bytes(path: str, bs: bytes, mode: str) -> T.Tuple[()]:
+def _write_bytes(path: str, bs: bytes, mode: str) -> (;):
     with open(path, mode) as f:
         f.write(bs)
     return ()

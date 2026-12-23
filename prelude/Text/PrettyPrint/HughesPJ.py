@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1a8e9f4d
+# __coconut_hash__ = 0xd9d9c3e
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Text/PrettyPrint/HughesPJ.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -32,7 +32,7 @@ deep can overflow Python's stack.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -2326,11 +2326,11 @@ else:  #468 (line in Coconut source)
                 _coconut_match_temp_121 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #479 (line in Coconut source)
                 _coconut_match_temp_122 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("k")  #479 (line in Coconut source)
                 _coconut_match_temp_123 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("ds")  #479 (line in Coconut source)
+                _coconut_match_set_name_g = _coconut_match_temp_120  #479 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_match_temp_122  #479 (line in Coconut source)
+                _coconut_match_set_name_ds = _coconut_match_temp_123  #479 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_121, (_Beside, _Above)):  #479 (line in Coconut source)
-                    _coconut_match_set_name_g = _coconut_match_temp_120  #479 (line in Coconut source)
                     _coconut_match_set_name_p = _coconut_match_temp_121  #479 (line in Coconut source)
-                    _coconut_match_set_name_k = _coconut_match_temp_122  #479 (line in Coconut source)
-                    _coconut_match_set_name_ds = _coconut_match_temp_123  #479 (line in Coconut source)
                     if not _coconut_match_kwargs:  #479 (line in Coconut source)
                         _coconut_match_check_9 = True  #479 (line in Coconut source)
             if _coconut_match_check_9:  #479 (line in Coconut source)
@@ -2729,11 +2729,11 @@ else:  #500 (line in Coconut source)
                 _coconut_match_temp_157 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("p")  #511 (line in Coconut source)
                 _coconut_match_temp_158 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("k")  #511 (line in Coconut source)
                 _coconut_match_temp_159 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("ds")  #511 (line in Coconut source)
+                _coconut_match_set_name_g = _coconut_match_temp_156  #511 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_match_temp_158  #511 (line in Coconut source)
+                _coconut_match_set_name_ds = _coconut_match_temp_159  #511 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_157, (_Beside, _Above)):  #511 (line in Coconut source)
-                    _coconut_match_set_name_g = _coconut_match_temp_156  #511 (line in Coconut source)
                     _coconut_match_set_name_p = _coconut_match_temp_157  #511 (line in Coconut source)
-                    _coconut_match_set_name_k = _coconut_match_temp_158  #511 (line in Coconut source)
-                    _coconut_match_set_name_ds = _coconut_match_temp_159  #511 (line in Coconut source)
                     if not _coconut_match_kwargs:  #511 (line in Coconut source)
                         _coconut_match_check_11 = True  #511 (line in Coconut source)
             if _coconut_match_check_11:  #511 (line in Coconut source)
@@ -2848,20 +2848,19 @@ else:  #514 (line in Coconut source)
                     k = _coconut_sentinel  #519 (line in Coconut source)
                     ds = _coconut_sentinel  #519 (line in Coconut source)
                 if _coconut_match_args_len == 4 and not _coconut_match_kwargs or (_coconut_match_args_len == 4) and ("g" not in _coconut_match_kwargs) and ("p" not in _coconut_match_kwargs) and ("k" not in _coconut_match_kwargs):  #519 (line in Coconut source)
-                    if (isinstance)(_coconut_match_args[1], _Empty):  #519 (line in Coconut source)
-                        _coconut_match_set_name_g = _coconut_match_args[0]  #519 (line in Coconut source)
+                    _coconut_match_set_name_g = _coconut_match_args[0]  #519 (line in Coconut source)
+                    _coconut_match_set_name_k = _coconut_match_args[2]  #519 (line in Coconut source)
+                    _coconut_match_temp_165 = _coconut_match_args[3]  #519 (line in Coconut source)
+                    if ((isinstance)(_coconut_match_args[1], _Empty)) and ((_coconut.isinstance(_coconut_match_temp_165, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_165, _coconut.list) or _coconut.isinstance(_coconut_match_temp_165, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_165) >= 1):  #519 (line in Coconut source)
                         _coconut_match_set_name_p = _coconut_match_args[1]  #519 (line in Coconut source)
-                        _coconut_match_set_name_k = _coconut_match_args[2]  #519 (line in Coconut source)
-                        _coconut_match_temp_165 = _coconut_match_args[3]  #519 (line in Coconut source)
-                        if ((_coconut.isinstance(_coconut_match_temp_165, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_165, _coconut.list) or _coconut.isinstance(_coconut_match_temp_165, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_165) >= 1):  #519 (line in Coconut source)
-                            _coconut_match_temp_166 = _coconut_match_temp_165[0]  #519 (line in Coconut source)
-                            if _coconut.isinstance(_coconut_match_temp_166, _Empty):  #519 (line in Coconut source)
-                                _coconut_match_temp_167 = _coconut_match_temp_166 if _coconut_type(_coconut_match_temp_166) is _Empty and _coconut.len(_coconut_match_temp_166) == 0 else _coconut_match_data_fields(_coconut_match_temp_166, _Empty, '_Empty', 0)  #519 (line in Coconut source)
-                                _coconut_match_temp_168 = _coconut.tuple(_coconut_match_temp_165[1:])  #519 (line in Coconut source)
-                                if _coconut_match_temp_167 is not None:  #519 (line in Coconut source)
-                                    _coconut_match_set_name_ds = _coconut_match_temp_168  #519 (line in Coconut source)
-                                    if not _coconut_match_kwargs:  #519 (line in Coconut source)
-                                        _coconut_match_check_12 = True  #519 (line in Coconut source)
+                        _coconut_match_temp_166 = _coconut_match_temp_165[0]  #519 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_166, _Empty):  #519 (line in Coconut source)
+                            _coconut_match_temp_167 = _coconut_match_temp_166 if _coconut_type(_coconut_match_temp_166) is _Empty and _coconut.len(_coconut_match_temp_166) == 0 else _coconut_match_data_fields(_coconut_match_temp_166, _Empty, '_Empty', 0)  #519 (line in Coconut source)
+                            _coconut_match_temp_168 = _coconut.tuple(_coconut_match_temp_165)[1:]  #519 (line in Coconut source)
+                            if _coconut_match_temp_167 is not None:  #519 (line in Coconut source)
+                                _coconut_match_set_name_ds = _coconut_match_temp_168  #519 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #519 (line in Coconut source)
+                                    _coconut_match_check_12 = True  #519 (line in Coconut source)
                 if _coconut_match_check_12:  #519 (line in Coconut source)
                     g = _coconut_match_set_name_g  #519 (line in Coconut source)
                     p = _coconut_match_set_name_p  #519 (line in Coconut source)

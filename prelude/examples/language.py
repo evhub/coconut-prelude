@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xcb81a5f0
+# __coconut_hash__ = 0x27cca58a
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/examples/language.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ and there can be an error.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -573,6 +573,8 @@ async def ev(e: Expr) -> Eval[Value]:  #112 (line in Coconut source)
             else:  #115 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #115 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #115 (line in Coconut source)
+            try: assert not _coconut.isinstance(e, (Lit, Var, Lam, App, Op, If, Let))  #115 (line in Coconut source)
+            finally: pass  #115 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(ev)  #111 (line in Coconut source)
@@ -588,7 +590,7 @@ def run(source: str) -> Either[str, (_coconut.typing.Tuple[Value, int])]:  #138 
         _coconut_match_set_name_err = _coconut_sentinel  #141 (line in Coconut source)
         err = _coconut_sentinel  #141 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Left):  #141 (line in Coconut source)
-        _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  #141 (line in Coconut source)
+        _coconut_match_temp_7 = _coconut_match_fields(_coconut_case_match_to_1, Left, 'Left', 1)  # type: _coconut.matched_fields  #141 (line in Coconut source)
         if _coconut_match_temp_7 is not None:  #141 (line in Coconut source)
             _coconut_match_set_name_err = _coconut_match_temp_7[0]  #141 (line in Coconut source)
             _coconut_case_match_check_1 = True  #141 (line in Coconut source)
@@ -602,7 +604,7 @@ def run(source: str) -> Either[str, (_coconut.typing.Tuple[Value, int])]:  #138 
             _coconut_match_set_name_e = _coconut_sentinel  #142 (line in Coconut source)
             e = _coconut_sentinel  #142 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Right):  #142 (line in Coconut source)
-            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  #142 (line in Coconut source)
+            _coconut_match_temp_8 = _coconut_match_fields(_coconut_case_match_to_1, Right, 'Right', 1)  # type: _coconut.matched_fields  #142 (line in Coconut source)
             if _coconut_match_temp_8 is not None:  #142 (line in Coconut source)
                 _coconut_match_set_name_e = _coconut_match_temp_8[0]  #142 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #142 (line in Coconut source)
@@ -645,7 +647,7 @@ def run(source: str) -> Either[str, (_coconut.typing.Tuple[Value, int])]:  #138 
     if _coconut_case_match_check_1 is False:  #140 (line in Coconut source)
         if TYPE_CHECKING:  #140 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #140 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Left) or _coconut.isinstance(_coconut_case_match_to_1, Right):  #140 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #140 (line in Coconut source)
                 _coconut.match_already_handled()  #140 (line in Coconut source)
             else:  #140 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_1)  #140 (line in Coconut source)

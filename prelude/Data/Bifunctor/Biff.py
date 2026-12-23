@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x458cc3e3
+# __coconut_hash__ = 0x8d73f385
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Biff.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Data.Bifunctor.Biff (the bifunctors package): a Bifunctor of what's in two Funct
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -168,7 +168,7 @@ if TYPE_CHECKING:  #43 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #43 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(e: Either) -> None:  #43 (line in Coconut source)
-        if _coconut.isinstance(e, Left) or _coconut.isinstance(e, Right):  #43 (line in Coconut source)
+        if _coconut.isinstance(e, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(e, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #43 (line in Coconut source)
             pass  #43 (line in Coconut source)
         else:  #43 (line in Coconut source)
             _coconut.match_must_be_total(e)  #43 (line in Coconut source)
@@ -191,7 +191,7 @@ else:  #43 (line in Coconut source)
             if _coconut_match_args_len == 1:  #46 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0]  #46 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_0, Left):  #46 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  #46 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Left, 'Left', 1)  # type: _coconut.matched_fields  #46 (line in Coconut source)
                     if _coconut_match_temp_1 is not None:  #46 (line in Coconut source)
                         _coconut_match_set_name_xs = _coconut_match_temp_1[0]  #46 (line in Coconut source)
                         if not _coconut_match_kwargs:  #46 (line in Coconut source)
@@ -209,7 +209,7 @@ else:  #43 (line in Coconut source)
             if _coconut_match_args_len == 1:  #47 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0]  #47 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, Right):  #47 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  #47 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Right, 'Right', 1)  # type: _coconut.matched_fields  #47 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #47 (line in Coconut source)
                         _coconut_match_set_name_xs = _coconut_match_temp_3[0]  #47 (line in Coconut source)
                         if not _coconut_match_kwargs:  #47 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfb94b905
+# __coconut_hash__ = 0xaab0c420
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Cache/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ instead.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -376,7 +376,7 @@ async def lookupSTM(eager: bool, key: _coconut_typevar_K_7, cache: Cache[_coconu
         x = _coconut_sentinel  #133 (line in Coconut source)
         expiration = _coconut_sentinel  #133 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just):  #133 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #133 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #133 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #133 (line in Coconut source)
             _coconut_match_temp_1 = _coconut_match_temp_0[0]  #133 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_1, CacheItem):  #133 (line in Coconut source)
@@ -398,7 +398,7 @@ async def lookupSTM(eager: bool, key: _coconut_typevar_K_7, cache: Cache[_coconu
         if TYPE_CHECKING:  #135 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #135 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just):  #135 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #135 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #135 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #135 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #135 (line in Coconut source)
         if _coconut_case_match_check_0 and not (eager):  #135 (line in Coconut source)
@@ -472,7 +472,7 @@ if TYPE_CHECKING:  #165 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #165 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(cache: Cache[_coconut_typevar_K_11, _coconut_typevar_V_10], duration: Maybe[TimeSpec], key: _coconut_typevar_K_11, x: _coconut_typevar_V_10) -> None:  #165 (line in Coconut source)
-        if _coconut.isinstance(duration, Nothing) or _coconut.isinstance(duration, Just):  #165 (line in Coconut source)
+        if _coconut.isinstance(duration, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(duration, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #165 (line in Coconut source)
             pass  #165 (line in Coconut source)
         else:  #165 (line in Coconut source)
             _coconut.match_must_be_total(duration)  #165 (line in Coconut source)
@@ -508,7 +508,7 @@ else:  #165 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("key")  #171 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("x")  #171 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_4, Nothing):  #171 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_4, Nothing, 'Nothing', 0)  #171 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_4, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #171 (line in Coconut source)
                     _coconut_match_set_name_key = _coconut_match_temp_5  #171 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_6  #171 (line in Coconut source)
                     if _coconut_match_temp_7 is not None:  #171 (line in Coconut source)
@@ -539,7 +539,7 @@ else:  #165 (line in Coconut source)
                 _coconut_match_temp_9 = _coconut_match_args[2] if _coconut_match_args_len > 2 else _coconut_match_kwargs.pop("key")  #172 (line in Coconut source)
                 _coconut_match_temp_10 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("x")  #172 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_8, Just):  #172 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_8, Just, 'Just', 1)  #172 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_8, Just, 'Just', 1)  # type: _coconut.matched_fields  #172 (line in Coconut source)
                     _coconut_match_set_name_key = _coconut_match_temp_9  #172 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_10  #172 (line in Coconut source)
                     if _coconut_match_temp_11 is not None:  #172 (line in Coconut source)
@@ -592,7 +592,7 @@ async def fetchWithCache(cache: Cache[_coconut_typevar_K_13, _coconut_typevar_V_
         _coconut_match_set_name_x = _coconut_sentinel  #191 (line in Coconut source)
         x = _coconut_sentinel  #191 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just):  #191 (line in Coconut source)
-        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  #191 (line in Coconut source)
+        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut.matched_fields  #191 (line in Coconut source)
         if _coconut_match_temp_12 is not None:  #191 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_12[0]  #191 (line in Coconut source)
             _coconut_case_match_check_1 = True  #191 (line in Coconut source)

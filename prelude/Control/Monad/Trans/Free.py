@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3c289869
+# __coconut_hash__ = 0x73ebbefe
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Free.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -29,7 +29,7 @@ instruction fx, whose fields hold the rest of the program.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -141,7 +141,7 @@ class _coconut_union_FreeF(_coconut.union_base):  #42 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #51 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: FreeF, func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #51 (line in Coconut source)
-            if _coconut.isinstance(self, Pure) or _coconut.isinstance(self, Free):  #51 (line in Coconut source)
+            if _coconut.isinstance(self, _coconut.unhandled_data_type(Pure, 1)[0] or Pure) or _coconut.isinstance(self, _coconut.unhandled_data_type(Free, 1)[0] or Free):  #51 (line in Coconut source)
                 pass  #51 (line in Coconut source)
             else:  #51 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #51 (line in Coconut source)
@@ -164,7 +164,7 @@ class _coconut_union_FreeF(_coconut.union_base):  #42 (line in Coconut source)
                 if _coconut_match_args_len == 2:  #53 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #53 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Pure):  #53 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Pure, 'Pure', 1)  #53 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #53 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #53 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_1[0]  #53 (line in Coconut source)
                             if not _coconut_match_kwargs:  #53 (line in Coconut source)
@@ -185,7 +185,7 @@ class _coconut_union_FreeF(_coconut.union_base):  #42 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_args[0]  #54 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #54 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, Free):  #54 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, Free, 'Free', 1)  #54 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, Free, 'Free', 1)  # type: _coconut.matched_fields  #54 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_3  #54 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #54 (line in Coconut source)
                             _coconut_match_set_name_fx = _coconut_match_temp_4[0]  #54 (line in Coconut source)
@@ -390,7 +390,7 @@ def _run(m: FreeT, conts: _Stack) -> T.Any:  #95 (line in Coconut source)
             inner = _coconut_sentinel  #96 (line in Coconut source)
             cont = _coconut_sentinel  #96 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_0, Bind):  #96 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  #96 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  # type: _coconut.matched_fields  #96 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #96 (line in Coconut source)
                 _coconut_match_set_name_inner = _coconut_match_temp_5[0]  #96 (line in Coconut source)
                 _coconut_match_set_name_cont = _coconut_match_temp_5[1]  #96 (line in Coconut source)
@@ -409,6 +409,9 @@ def _run(m: FreeT, conts: _Stack) -> T.Any:  #95 (line in Coconut source)
             else:  #97 (line in Coconut source)
                 return _coconut_tail_call_of(_run)(asFreeT(inner), (cont, conts))  #97 (line in Coconut source)
 
+        elif TYPE_CHECKING:  #97 (line in Coconut source)
+            try: assert not _coconut.isinstance(m.action, _coconut.unhandled_data_type(Bind, 2)[0] or Bind)  #97 (line in Coconut source)
+            finally: pass  #97 (line in Coconut source)
         if not conts:  #98 (line in Coconut source)
             return m.action  #99 (line in Coconut source)
         _coconut_match_to_1 = m.action  #100 (line in Coconut source)
@@ -417,7 +420,7 @@ def _run(m: FreeT, conts: _Stack) -> T.Any:  #95 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_sentinel  #100 (line in Coconut source)
             x = _coconut_sentinel  #100 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_1, _PurePlaceholder):  #100 (line in Coconut source)
-            _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_to_1, _PurePlaceholder, '_PurePlaceholder', 1)  #100 (line in Coconut source)
+            _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_to_1, _PurePlaceholder, '_PurePlaceholder', 1)  # type: _coconut.matched_fields  #100 (line in Coconut source)
             if _coconut_match_temp_6 is not None:  #100 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_temp_6[0]  #100 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_7, Pure):  #100 (line in Coconut source)

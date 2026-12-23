@@ -137,7 +137,7 @@ def createProcess(cp: CreateProcess) -> IO[(Maybe[T.Any]; Maybe[T.Any]; Maybe[T.
     IO(() => _create_process(cp))
 
 
-def _cleanup(handles: (Maybe; Maybe; Maybe; ProcessHandle)) -> T.Tuple[()]:
+def _cleanup(handles: (Maybe; Maybe; Maybe; ProcessHandle)) -> (;):
     consume(h.x.close() for h in handles[:3] if h `isinstance` Just)
     popen = handles[3].popen
     if popen.poll() is None:
@@ -318,7 +318,7 @@ def _run(cp: CreateProcess, stdin: str) -> (ExitCode; str; str) =
         out, err = p.communicate(stdin)
 
 
-def _check(name: str, cp: CreateProcess, code: ExitCode) -> T.Tuple[()]:
+def _check(name: str, cp: CreateProcess, code: ExitCode) -> (;):
     match ExitFailure(n) in code:
         raise OSError(f"{name}: {_describe(cp)} (exit {n}): failed")
     return ()
@@ -364,7 +364,7 @@ def readProcess(executable: str, args: str$[], stdin: str) -> IO[str] =
     readCreateProcess(proc(executable, args), stdin)
 
 
-def _call(name: str, cp: CreateProcess) -> T.Tuple[()] =
+def _call(name: str, cp: CreateProcess) -> (;) =
     _check(name, cp, _exit_code(_popen(cp).wait()))
 
 

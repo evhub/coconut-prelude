@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc15297c8
+# __coconut_hash__ = 0xc882db75
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Network/Wai/Test.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ Test.Hspec.Wai for doing this with Hspec.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -495,7 +495,7 @@ def assertContentType(content_type: _coconut.typing.Union[bytes, str], res: SRes
     if TYPE_CHECKING:  #225 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #225 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #225 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  #225 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #225 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #225 (line in Coconut source)
             _coconut_case_match_check_0 = True  #225 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #225 (line in Coconut source)
@@ -506,7 +506,7 @@ def assertContentType(content_type: _coconut.typing.Union[bytes, str], res: SRes
             _coconut_match_set_name_actual = _coconut_sentinel  #226 (line in Coconut source)
             actual = _coconut_sentinel  #226 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just):  #226 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #226 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #226 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #226 (line in Coconut source)
                 _coconut_match_set_name_actual = _coconut_match_temp_1[0]  #226 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #226 (line in Coconut source)
@@ -521,7 +521,7 @@ def assertContentType(content_type: _coconut.typing.Union[bytes, str], res: SRes
     if _coconut_case_match_check_0 is False:  #224 (line in Coconut source)
         if TYPE_CHECKING:  #224 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #224 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Nothing) or _coconut.isinstance(_coconut_case_match_to_0, Just):  #224 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #224 (line in Coconut source)
                 _coconut.match_already_handled()  #224 (line in Coconut source)
             else:  #224 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #224 (line in Coconut source)
@@ -564,7 +564,7 @@ def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit]:  #
     if TYPE_CHECKING:  #251 (line in Coconut source)
         _coconut_case_match_to_1_orig = _coconut_case_match_to_1  #251 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Nothing):  #251 (line in Coconut source)
-        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  #251 (line in Coconut source)
+        _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_1, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #251 (line in Coconut source)
         if _coconut_match_temp_2 is not None:  #251 (line in Coconut source)
             _coconut_case_match_check_1 = True  #251 (line in Coconut source)
     if _coconut_case_match_check_1 is True:  #251 (line in Coconut source)
@@ -575,7 +575,7 @@ def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit]:  #
             _coconut_match_set_name_actual = _coconut_sentinel  #252 (line in Coconut source)
             actual = _coconut_sentinel  #252 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Just):  #252 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  #252 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut.matched_fields  #252 (line in Coconut source)
             if _coconut_match_temp_3 is not None:  #252 (line in Coconut source)
                 _coconut_match_set_name_actual = _coconut_match_temp_3[0]  #252 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #252 (line in Coconut source)
@@ -588,7 +588,7 @@ def assertHeader(name: T.Any, value: bytes, res: SResponse) -> Session[Unit]:  #
     if _coconut_case_match_check_1 is False:  #250 (line in Coconut source)
         if TYPE_CHECKING:  #250 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #250 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Nothing) or _coconut.isinstance(_coconut_case_match_to_1, Just):  #250 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #250 (line in Coconut source)
                 _coconut.match_already_handled()  #250 (line in Coconut source)
             else:  #250 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_1)  #250 (line in Coconut source)
@@ -609,7 +609,7 @@ def assertNoHeader(name: T.Any, res: SResponse) -> Session[Unit]:  #255 (line in
     if TYPE_CHECKING:  #260 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #260 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #260 (line in Coconut source)
-        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  #260 (line in Coconut source)
+        _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #260 (line in Coconut source)
         if _coconut_match_temp_4 is not None:  #260 (line in Coconut source)
             _coconut_case_match_check_2 = True  #260 (line in Coconut source)
     if _coconut_case_match_check_2 is True:  #260 (line in Coconut source)
@@ -620,7 +620,7 @@ def assertNoHeader(name: T.Any, res: SResponse) -> Session[Unit]:  #255 (line in
             _coconut_match_set_name_actual = _coconut_sentinel  #261 (line in Coconut source)
             actual = _coconut_sentinel  #261 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Just):  #261 (line in Coconut source)
-            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  #261 (line in Coconut source)
+            _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut.matched_fields  #261 (line in Coconut source)
             if _coconut_match_temp_5 is not None:  #261 (line in Coconut source)
                 _coconut_match_set_name_actual = _coconut_match_temp_5[0]  #261 (line in Coconut source)
                 _coconut_case_match_check_2 = True  #261 (line in Coconut source)
@@ -633,7 +633,7 @@ def assertNoHeader(name: T.Any, res: SResponse) -> Session[Unit]:  #255 (line in
     if _coconut_case_match_check_2 is False:  #259 (line in Coconut source)
         if TYPE_CHECKING:  #259 (line in Coconut source)
             _coconut_case_match_to_2 = _coconut_case_match_to_2_orig  #259 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_2, Nothing) or _coconut.isinstance(_coconut_case_match_to_2, Just):  #259 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_2, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #259 (line in Coconut source)
                 _coconut.match_already_handled()  #259 (line in Coconut source)
             else:  #259 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_2)  #259 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf7f1196c
+# __coconut_hash__ = 0xe8c20b8
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Version/Extra.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ readVersion.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -100,7 +100,6 @@ def readVersion(s: str) -> Version:  #12 (line in Coconut source)
         v = _coconut_sentinel  #18 (line in Coconut source)
     if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) >= 1):  #18 (line in Coconut source)
         _coconut_match_set_name_v = _coconut_case_match_to_0[0]  #18 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut.list(_coconut_case_match_to_0[1:])  #18 (line in Coconut source)
         _coconut_case_match_check_0 = True  #18 (line in Coconut source)
     if _coconut_case_match_check_0:  #18 (line in Coconut source)
         v = _coconut_match_set_name_v  #18 (line in Coconut source)

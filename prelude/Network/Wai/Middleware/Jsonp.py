@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1de89408
+# __coconut_hash__ = 0xdcd5083
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Jsonp.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ Middleware.Cors is the way to do this now.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -118,7 +118,7 @@ def _jsonp(app: Application, req: Request, respond: _coconut.typing.Callable[[Re
     if TYPE_CHECKING:  #25 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #25 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #25 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  #25 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #25 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #25 (line in Coconut source)
             _coconut_case_match_check_0 = True  #25 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #25 (line in Coconut source)
@@ -129,7 +129,7 @@ def _jsonp(app: Application, req: Request, respond: _coconut.typing.Callable[[Re
             _coconut_match_set_name_name = _coconut_sentinel  #26 (line in Coconut source)
             name = _coconut_sentinel  #26 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just):  #26 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #26 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #26 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #26 (line in Coconut source)
                 _coconut_match_set_name_name = _coconut_match_temp_1[0]  #26 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #26 (line in Coconut source)
@@ -147,7 +147,7 @@ def _jsonp(app: Application, req: Request, respond: _coconut.typing.Callable[[Re
     if _coconut_case_match_check_0 is False:  #24 (line in Coconut source)
         if TYPE_CHECKING:  #24 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #24 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Nothing) or _coconut.isinstance(_coconut_case_match_to_0, Just):  #24 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #24 (line in Coconut source)
                 _coconut.match_already_handled()  #24 (line in Coconut source)
             else:  #24 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #24 (line in Coconut source)

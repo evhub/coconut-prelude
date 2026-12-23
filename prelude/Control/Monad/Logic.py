@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xed6b86a9
+# __coconut_hash__ = 0x8e246e37
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Control/Monad/Logic.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -44,7 +44,7 @@ however deep it goes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -817,6 +817,8 @@ def _pull(node: Logic, stack: _Stack) -> (_coconut.typing.Tuple[T.Any, Logic]): 
         if _coconut_case_match_check_0 is False:  #148 (line in Coconut source)
             if TYPE_CHECKING:  #148 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #148 (line in Coconut source)
+                try: assert not _coconut.isinstance(node, _Source)  #148 (line in Coconut source)
+                finally: pass  #148 (line in Coconut source)
                 _coconut_match_set_name_it = _coconut_sentinel  #148 (line in Coconut source)
                 it = _coconut_sentinel  #148 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _Iter):  #148 (line in Coconut source)
@@ -827,6 +829,9 @@ def _pull(node: Logic, stack: _Stack) -> (_coconut.typing.Tuple[T.Any, Logic]): 
             if _coconut_case_match_check_0:  #148 (line in Coconut source)
                 it = _coconut_match_set_name_it  #148 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #148 (line in Coconut source)
+                if TYPE_CHECKING:  #148 (line in Coconut source)
+                    try: assert _coconut.isinstance(node, _Iter)  #148 (line in Coconut source)
+                    finally: pass  #148 (line in Coconut source)
                 y = next(it, _end)  #149 (line in Coconut source)
                 return _coconut_tail_call_of(_answer)(y, _Empty() if y is _end else node, stack)  #150 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #151 (line in Coconut source)
@@ -846,11 +851,16 @@ def _pull(node: Logic, stack: _Stack) -> (_coconut.typing.Tuple[T.Any, Logic]): 
         if _coconut_case_match_check_0 is False:  #153 (line in Coconut source)
             if TYPE_CHECKING:  #153 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #153 (line in Coconut source)
+                try: assert not _coconut.isinstance(node, (_Iter, _Pure))  #153 (line in Coconut source)
+                finally: pass  #153 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, _Empty):  #153 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_data_fields(_coconut_case_match_to_0, _Empty, '_Empty', 0)  #153 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #153 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #153 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #153 (line in Coconut source)
+                if TYPE_CHECKING:  #153 (line in Coconut source)
+                    try: assert _coconut.isinstance(node, _Empty)  #153 (line in Coconut source)
+                    finally: pass  #153 (line in Coconut source)
                 return _coconut_tail_call_of(_answer)(_end, node, stack)  #154 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #155 (line in Coconut source)
             if TYPE_CHECKING:  #155 (line in Coconut source)
@@ -1028,6 +1038,8 @@ def _pull(node: Logic, stack: _Stack) -> (_coconut.typing.Tuple[T.Any, Logic]): 
                 else:  #145 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_0)  #145 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_0)  #145 (line in Coconut source)
+                try: assert not _coconut.isinstance(node, (_Empty, _Delay, _Alt, _Interleave, _Bind, _FairBind, _Split, _Lift))  #145 (line in Coconut source)
+                finally: pass  #145 (line in Coconut source)
 
         raise TypeError(f"not a Logic computation: {node!r}")  #169 (line in Coconut source)
         return None  #144 (line in Coconut source)
@@ -1102,6 +1114,8 @@ def _answer(x: T.Any, rest: Logic, stack: _Stack) -> (_coconut.typing.Tuple[T.An
                     else:  #179 (line in Coconut source)
                         _coconut.match_must_be_total(_coconut_case_match_to_1)  #179 (line in Coconut source)
                         _coconut.match_unhandled(_coconut_case_match_to_1)  #179 (line in Coconut source)
+                    try: assert not _coconut.isinstance(frame, (_AltK, _InterleaveK, _SplitK))  #179 (line in Coconut source)
+                    finally: pass  #179 (line in Coconut source)
 
             try:  #186 (line in Coconut source)
                 _coconut_tre_check_0 = _answer is _coconut_recursive_func_1  #186 (line in Coconut source)
@@ -1214,6 +1228,8 @@ def _answer(x: T.Any, rest: Logic, stack: _Stack) -> (_coconut.typing.Tuple[T.An
                 else:  #187 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_2)  #187 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_2)  #187 (line in Coconut source)
+                try: assert not _coconut.isinstance(frame, (_AltK, _InterleaveK, _BindK, _FairBindK, _SplitK))  #187 (line in Coconut source)
+                finally: pass  #187 (line in Coconut source)
 
         raise TypeError(f"not a Logic frame: {frame!r}")  #201 (line in Coconut source)
         return None  #172 (line in Coconut source)
@@ -1400,7 +1416,7 @@ def reflect(result: T.Any) -> Logic:  #315 (line in Coconut source)
         x = _coconut_sentinel  #321 (line in Coconut source)
         rest = _coconut_sentinel  #321 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_3, Just):  #321 (line in Coconut source)
-        _coconut_match_temp_19 = _coconut_match_fields(_coconut_case_match_to_3, Just, 'Just', 1)  #321 (line in Coconut source)
+        _coconut_match_temp_19 = _coconut_match_fields(_coconut_case_match_to_3, Just, 'Just', 1)  # type: _coconut.matched_fields  #321 (line in Coconut source)
         if _coconut_match_temp_19 is not None:  #321 (line in Coconut source)
             _coconut_match_temp_20 = _coconut_match_temp_19[0]  #321 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_match_temp_20, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_20, _coconut.list) or _coconut.isinstance(_coconut_match_temp_20, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_20) == 2):  #321 (line in Coconut source)
@@ -1417,7 +1433,7 @@ def reflect(result: T.Any) -> Logic:  #315 (line in Coconut source)
     if _coconut_case_match_check_3 is False:  #320 (line in Coconut source)
         if TYPE_CHECKING:  #320 (line in Coconut source)
             _coconut_case_match_to_3 = _coconut_case_match_to_3_orig  #320 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_3, Just):  #320 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_3, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #320 (line in Coconut source)
                 _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(_coconut_case_match_to_3)[0]  #320 (line in Coconut source)
                 if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #320 (line in Coconut source)
                     _coconut.match_already_handled()  #320 (line in Coconut source)
@@ -1501,6 +1517,9 @@ def _pull_t(pulled: (_coconut.typing.Tuple[T.Any, Logic]), found: _coconut.typin
         stack = _coconut_match_set_name_stack  #358 (line in Coconut source)
     if _coconut_match_check_0:  #358 (line in Coconut source)
         return _coconut_tail_call_of((bind))(action, (lambda y: _pull_t(_answer(y, _Empty(), stack), found)))  #359 (line in Coconut source)
+    elif TYPE_CHECKING:  #359 (line in Coconut source)
+        try: assert not _coconut.isinstance(x, _Lifted)  #359 (line in Coconut source)
+        finally: pass  #359 (line in Coconut source)
     return _coconut_tail_call_of(found)(x, rest)  #360 (line in Coconut source)
 
 

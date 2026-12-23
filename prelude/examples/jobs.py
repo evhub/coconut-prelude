@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc3a1a0ef
+# __coconut_hash__ = 0xef380926
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/examples/jobs.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ directly, with no lifting.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -229,7 +229,7 @@ async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source
     if TYPE_CHECKING:  #56 (line in Coconut source)
         _coconut_case_match_to_0_orig = _coconut_case_match_to_0  #56 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #56 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  #56 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #56 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #56 (line in Coconut source)
             _coconut_case_match_check_0 = True  #56 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #56 (line in Coconut source)
@@ -240,11 +240,11 @@ async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source
             _coconut_match_set_name_e = _coconut_sentinel  #58 (line in Coconut source)
             e = _coconut_sentinel  #58 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just):  #58 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #58 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #58 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #58 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_temp_1[0]  #58 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, Left):  #58 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Left, 'Left', 1)  #58 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Left, 'Left', 1)  # type: _coconut.matched_fields  #58 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #58 (line in Coconut source)
                         _coconut_match_set_name_e = _coconut_match_temp_3[0]  #58 (line in Coconut source)
                         _coconut_case_match_check_0 = True  #58 (line in Coconut source)
@@ -258,11 +258,11 @@ async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source
             _coconut_match_set_name_millis = _coconut_sentinel  #60 (line in Coconut source)
             millis = _coconut_sentinel  #60 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Just):  #60 (line in Coconut source)
-            _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #60 (line in Coconut source)
+            _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #60 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #60 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_temp_4[0]  #60 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_5, Right):  #60 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Right, 'Right', 1)  #60 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Right, 'Right', 1)  # type: _coconut.matched_fields  #60 (line in Coconut source)
                     if _coconut_match_temp_6 is not None:  #60 (line in Coconut source)
                         _coconut_match_set_name_millis = _coconut_match_temp_6[0]  #60 (line in Coconut source)
                         _coconut_case_match_check_0 = True  #60 (line in Coconut source)
@@ -275,12 +275,12 @@ async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source
     if _coconut_case_match_check_0 is False:  #55 (line in Coconut source)
         if TYPE_CHECKING:  #55 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #55 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #55 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #55 (line in Coconut source)
                 _coconut.match_already_handled()  #55 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_0, Just):  #55 (line in Coconut source)
+            elif _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #55 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #55 (line in Coconut source)
                 _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(_coconut_case_match_to_0)[0]  #55 (line in Coconut source)
-                if _coconut.isinstance(_coconut_exhaustiveness_field_0, Left) or _coconut.isinstance(_coconut_exhaustiveness_field_0, Right):  #55 (line in Coconut source)
+                if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #55 (line in Coconut source)
                     _coconut.match_already_handled()  #55 (line in Coconut source)
                 else:  #55 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #55 (line in Coconut source)
@@ -288,6 +288,8 @@ async def report(limit: int, job: Job) -> App[str]:  #51 (line in Coconut source
             else:  #55 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #55 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #55 (line in Coconut source)
+            try: assert not _coconut.isinstance(result, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing)  #55 (line in Coconut source)
+            finally: pass  #55 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(report)  #50 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb3c93171
+# __coconut_hash__ = 0xa941048a
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Test/Tasty/Ingredients/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ suite's ingredients that agrees to run, given the options, does.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -473,8 +473,8 @@ else:  #85 (line in Coconut source)
                 _coconut_match_temp_12 = _coconut_match_args[0]  #87 (line in Coconut source)
                 _coconut_match_temp_13 = _coconut_match_args[1]  #87 (line in Coconut source)
                 if (_coconut.isinstance(_coconut_match_temp_12, Just)) and (_coconut.isinstance(_coconut_match_temp_13, Just)):  #87 (line in Coconut source)
-                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  #87 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, Just, 'Just', 1)  #87 (line in Coconut source)
+                    _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, Just, 'Just', 1)  # type: _coconut.matched_fields  #87 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, Just, 'Just', 1)  # type: _coconut.matched_fields  #87 (line in Coconut source)
                     if (_coconut_match_temp_14 is not None) and (_coconut_match_temp_15 is not None):  #87 (line in Coconut source)
                         _coconut_match_set_name_f = _coconut_match_temp_14[0]  #87 (line in Coconut source)
                         _coconut_match_set_name_g = _coconut_match_temp_15[0]  #87 (line in Coconut source)
@@ -534,7 +534,7 @@ else:  #85 (line in Coconut source)
             if _coconut_match_args_len == 2:  #92 (line in Coconut source)
                 _coconut_match_temp_17 = _coconut_match_args[0]  #92 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_17, Just):  #92 (line in Coconut source)
-                    _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_17, Just, 'Just', 1)  #92 (line in Coconut source)
+                    _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_17, Just, 'Just', 1)  # type: _coconut.matched_fields  #92 (line in Coconut source)
                     if _coconut_match_temp_18 is not None:  #92 (line in Coconut source)
                         _coconut_match_set_name_f = _coconut_match_temp_18[0]  #92 (line in Coconut source)
                         if not _coconut_match_kwargs:  #92 (line in Coconut source)

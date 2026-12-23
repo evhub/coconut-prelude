@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6f366e4f
+# __coconut_hash__ = 0x36c62dc9
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/Data/Bitraversable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Bitraversable: traversals over both arguments of a Bifunctor.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -171,7 +171,7 @@ else:  #19 (line in Coconut source)
                 _coconut_match_set_name_f = _coconut_match_args[0]  #25 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[2]  #25 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_3, Left):  #25 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Left, 'Left', 1)  #25 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Left, 'Left', 1)  # type: _coconut.matched_fields  #25 (line in Coconut source)
                     if _coconut_match_temp_4 is not None:  #25 (line in Coconut source)
                         _coconut_match_set_name_a = _coconut_match_temp_4[0]  #25 (line in Coconut source)
                         if not _coconut_match_kwargs:  #25 (line in Coconut source)
@@ -194,7 +194,7 @@ else:  #19 (line in Coconut source)
                 _coconut_match_set_name_g = _coconut_match_args[1]  #26 (line in Coconut source)
                 _coconut_match_temp_5 = _coconut_match_args[2]  #26 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_5, Right):  #26 (line in Coconut source)
-                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Right, 'Right', 1)  #26 (line in Coconut source)
+                    _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Right, 'Right', 1)  # type: _coconut.matched_fields  #26 (line in Coconut source)
                     if _coconut_match_temp_6 is not None:  #26 (line in Coconut source)
                         _coconut_match_set_name_b = _coconut_match_temp_6[0]  #26 (line in Coconut source)
                         if not _coconut_match_kwargs:  #26 (line in Coconut source)

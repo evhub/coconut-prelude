@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb553e25
+# __coconut_hash__ = 0xcadbbc98
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/Property.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Hedgehog.Internal.Property: tests, properties, and what they can do.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -640,7 +640,7 @@ else:  #205 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("found")  #207 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_0, ValueSame):  #207 (line in Coconut source)
                     _coconut_match_set_name_found = _coconut_match_temp_0  #207 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, ValueSame, 'ValueSame', 1)  #207 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, ValueSame, 'ValueSame', 1)  # type: _coconut.matched_fields  #207 (line in Coconut source)
                     if _coconut_match_temp_1 is not None:  #207 (line in Coconut source)
                         if not _coconut_match_kwargs:  #207 (line in Coconut source)
                             _coconut_match_check_0 = True  #207 (line in Coconut source)
@@ -1589,7 +1589,7 @@ else:  #634 (line in Coconut source)
                     _coconut_match_set_name_skip = _coconut_sentinel  #638 (line in Coconut source)
                     skip = _coconut_sentinel  #638 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_to_0, Just):  #638 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  #638 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #638 (line in Coconut source)
                     if _coconut_match_temp_15 is not None:  #638 (line in Coconut source)
                         _coconut_match_set_name_skip = _coconut_match_temp_15[0]  #638 (line in Coconut source)
                         _coconut_match_check_5 = True  #638 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xb429330d
+# __coconut_hash__ = 0x9e6476f7
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/System/IO/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ not with both.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -2103,7 +2103,7 @@ def hGetEcho(handle: T.Any) -> IO[bool]:  #713 (line in Coconut source)
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(hGetEcho)  #713 (line in Coconut source)
 
 
-def _set_echo(handle: T.Any, echo: bool) -> T.Tuple[()]:  #721 (line in Coconut source)
+def _set_echo(handle: T.Any, echo: bool) -> (_coconut.typing.Tuple[()]):  #721 (line in Coconut source)
     attrs = _termios_attrs(handle)  #722 (line in Coconut source)
     if attrs is not None:  #723 (line in Coconut source)
         lflag = attrs[3] | _termios.ECHO if echo else attrs[3] & ~_termios.ECHO  #724 (line in Coconut source)

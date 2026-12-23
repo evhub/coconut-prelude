@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xdcabe77d
+# __coconut_hash__ = 0x9d65afde
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Graph/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -18,7 +18,7 @@ A Graph is an Array from vertices (ints) to lists of their successors.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -151,7 +151,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #35 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #35 (line in Coconut source)
-            if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #35 (line in Coconut source)
+            if _coconut.isinstance(self, _coconut.unhandled_data_type(AcyclicSCC, 1)[0] or AcyclicSCC) or _coconut.isinstance(self, _coconut.unhandled_data_type(CyclicSCC, 1)[0] or CyclicSCC):  #35 (line in Coconut source)
                 pass  #35 (line in Coconut source)
             else:  #35 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #35 (line in Coconut source)
@@ -174,7 +174,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                 if _coconut_match_args_len == 1:  #37 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #37 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, AcyclicSCC):  #37 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, AcyclicSCC, 'AcyclicSCC', 1)  #37 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, AcyclicSCC, 'AcyclicSCC', 1)  # type: _coconut.matched_fields  #37 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #37 (line in Coconut source)
                             _coconut_match_set_name_v = _coconut_match_temp_1[0]  #37 (line in Coconut source)
                             if not _coconut_match_kwargs:  #37 (line in Coconut source)
@@ -192,7 +192,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                 if _coconut_match_args_len == 1:  #38 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_args[0]  #38 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, CyclicSCC):  #38 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, CyclicSCC, 'CyclicSCC', 1)  #38 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, CyclicSCC, 'CyclicSCC', 1)  # type: _coconut.matched_fields  #38 (line in Coconut source)
                         if _coconut_match_temp_3 is not None:  #38 (line in Coconut source)
                             _coconut_match_set_name_vs = _coconut_match_temp_3[0]  #38 (line in Coconut source)
                             if not _coconut_match_kwargs:  #38 (line in Coconut source)
@@ -214,7 +214,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #40 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_1(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #40 (line in Coconut source)
-            if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #40 (line in Coconut source)
+            if _coconut.isinstance(self, _coconut.unhandled_data_type(AcyclicSCC, 1)[0] or AcyclicSCC) or _coconut.isinstance(self, _coconut.unhandled_data_type(CyclicSCC, 1)[0] or CyclicSCC):  #40 (line in Coconut source)
                 pass  #40 (line in Coconut source)
             else:  #40 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #40 (line in Coconut source)
@@ -242,7 +242,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                     _coconut_match_temp_4 = _coconut_match_args[0]  #42 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #42 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_4, AcyclicSCC):  #42 (line in Coconut source)
-                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_4, AcyclicSCC, 'AcyclicSCC', 1)  #42 (line in Coconut source)
+                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_4, AcyclicSCC, 'AcyclicSCC', 1)  # type: _coconut.matched_fields  #42 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_5  #42 (line in Coconut source)
                         if _coconut_match_temp_6 is not None:  #42 (line in Coconut source)
                             _coconut_match_set_name_v = _coconut_match_temp_6[0]  #42 (line in Coconut source)
@@ -266,7 +266,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                     _coconut_match_temp_7 = _coconut_match_args[0]  #43 (line in Coconut source)
                     _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #43 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_7, CyclicSCC):  #43 (line in Coconut source)
-                        _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, CyclicSCC, 'CyclicSCC', 1)  #43 (line in Coconut source)
+                        _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, CyclicSCC, 'CyclicSCC', 1)  # type: _coconut.matched_fields  #43 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_8  #43 (line in Coconut source)
                         if _coconut_match_temp_9 is not None:  #43 (line in Coconut source)
                             _coconut_match_set_name_vs = _coconut_match_temp_9[0]  #43 (line in Coconut source)
@@ -291,7 +291,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #45 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_2(self: _coconut.typing.Union[AcyclicSCC[_coconut_typevar_A_0], CyclicSCC[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #45 (line in Coconut source)
-            if _coconut.isinstance(self, AcyclicSCC) or _coconut.isinstance(self, CyclicSCC):  #45 (line in Coconut source)
+            if _coconut.isinstance(self, _coconut.unhandled_data_type(AcyclicSCC, 1)[0] or AcyclicSCC) or _coconut.isinstance(self, _coconut.unhandled_data_type(CyclicSCC, 1)[0] or CyclicSCC):  #45 (line in Coconut source)
                 pass  #45 (line in Coconut source)
             else:  #45 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #45 (line in Coconut source)
@@ -320,7 +320,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                     _coconut_match_temp_10 = _coconut_match_args[0]  #47 (line in Coconut source)
                     _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #47 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_10, AcyclicSCC):  #47 (line in Coconut source)
-                        _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_10, AcyclicSCC, 'AcyclicSCC', 1)  #47 (line in Coconut source)
+                        _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_10, AcyclicSCC, 'AcyclicSCC', 1)  # type: _coconut.matched_fields  #47 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_11  #47 (line in Coconut source)
                         if _coconut_match_temp_12 is not None:  #47 (line in Coconut source)
                             _coconut_match_set_name_v = _coconut_match_temp_12[0]  #47 (line in Coconut source)
@@ -344,7 +344,7 @@ class _coconut_union_SCC(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                     _coconut_match_temp_13 = _coconut_match_args[0]  #48 (line in Coconut source)
                     _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #48 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_13, CyclicSCC):  #48 (line in Coconut source)
-                        _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, CyclicSCC, 'CyclicSCC', 1)  #48 (line in Coconut source)
+                        _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, CyclicSCC, 'CyclicSCC', 1)  # type: _coconut.matched_fields  #48 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_14  #48 (line in Coconut source)
                         if _coconut_match_temp_15 is not None:  #48 (line in Coconut source)
                             _coconut_match_set_name_vs = _coconut_match_temp_15[0]  #48 (line in Coconut source)
@@ -485,6 +485,8 @@ def flattenSCC(scc: SCC[_coconut_typevar_A_1]) -> T.List[_coconut_typevar_A_1]: 
             else:  #55 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #55 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_0)  #55 (line in Coconut source)
+            try: assert not _coconut.isinstance(scc, (AcyclicSCC, CyclicSCC))  #55 (line in Coconut source)
+            finally: pass  #55 (line in Coconut source)
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(flattenSCC)  #51 (line in Coconut source)
 

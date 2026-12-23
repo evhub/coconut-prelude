@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x92c6b9f9
+# __coconut_hash__ = 0xd8c3ac7
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Toml/Codec/Error.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Toml.Codec.Error (the tomland package): what can go wrong in decoding.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -274,7 +274,7 @@ if TYPE_CHECKING:  #40 (line in Coconut source)
             pass  #40 (line in Coconut source)
         elif _coconut.isinstance(e, ParseError):  #40 (line in Coconut source)
             _coconut_exhaustiveness_field_0 = e[0]  #40 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, TomlParseError):  #40 (line in Coconut source)
+            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(TomlParseError, 1)[0] or TomlParseError):  #40 (line in Coconut source)
                 pass  #40 (line in Coconut source)
             else:  #40 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #40 (line in Coconut source)
@@ -378,7 +378,7 @@ else:  #40 (line in Coconut source)
                     if _coconut_match_temp_9 is not None:  #46 (line in Coconut source)
                         _coconut_match_temp_10 = _coconut_match_temp_9[0]  #46 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_10, TomlParseError):  #46 (line in Coconut source)
-                            _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, TomlParseError, 'TomlParseError', 1)  #46 (line in Coconut source)
+                            _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, TomlParseError, 'TomlParseError', 1)  # type: _coconut.matched_fields  #46 (line in Coconut source)
                             if _coconut_match_temp_11 is not None:  #46 (line in Coconut source)
                                 _coconut_match_set_name_message = _coconut_match_temp_11[0]  #46 (line in Coconut source)
                                 if not _coconut_match_kwargs:  #46 (line in Coconut source)

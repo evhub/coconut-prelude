@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x42fe5a7f
+# __coconut_hash__ = 0x77d10dd7
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/Cors.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -24,7 +24,7 @@ use this one.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -299,8 +299,8 @@ def _with_policy(  #125 (line in Coconut source)
         _coconut_match_temp_0 = _coconut_case_match_to_0[0]  #129 (line in Coconut source)
         _coconut_match_temp_1 = _coconut_case_match_to_0[1]  #129 (line in Coconut source)
         if (_coconut.isinstance(_coconut_match_temp_0, Just)) and (_coconut.isinstance(_coconut_match_temp_1, Just)):  #129 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  #129 (line in Coconut source)
-            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  #129 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #129 (line in Coconut source)
+            _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_1, Just, 'Just', 1)  # type: _coconut.matched_fields  #129 (line in Coconut source)
             if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #129 (line in Coconut source)
                 _coconut_match_set_name_policy = _coconut_match_temp_2[0]  #129 (line in Coconut source)
                 _coconut_match_set_name_origin = _coconut_match_temp_3[0]  #129 (line in Coconut source)
@@ -320,7 +320,7 @@ def _with_policy(  #125 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_0, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_0) == 2):  #130 (line in Coconut source)
             _coconut_match_temp_4 = _coconut_case_match_to_0[0]  #130 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_4, Just):  #130 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Just, 'Just', 1)  #130 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Just, 'Just', 1)  # type: _coconut.matched_fields  #130 (line in Coconut source)
                 if _coconut_match_temp_5 is not None:  #130 (line in Coconut source)
                     _coconut_match_set_name_policy = _coconut_match_temp_5[0]  #130 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #130 (line in Coconut source)
@@ -358,8 +358,8 @@ def _apply(  #134 (line in Coconut source)
         _coconut_match_temp_6 = _coconut_case_match_to_1[0]  #140 (line in Coconut source)
         _coconut_match_temp_7 = _coconut_case_match_to_1[1]  #140 (line in Coconut source)
         if (_coconut.isinstance(_coconut_match_temp_6, Right)) and (_coconut.isinstance(_coconut_match_temp_7, Right)):  #140 (line in Coconut source)
-            _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, Right, 'Right', 1)  #140 (line in Coconut source)
-            _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, Right, 'Right', 1)  #140 (line in Coconut source)
+            _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, Right, 'Right', 1)  # type: _coconut.matched_fields  #140 (line in Coconut source)
+            _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, Right, 'Right', 1)  # type: _coconut.matched_fields  #140 (line in Coconut source)
             if (_coconut_match_temp_8 is not None) and (_coconut_match_temp_9 is not None):  #140 (line in Coconut source)
                 _coconut_match_set_name_common = _coconut_match_temp_8[0]  #140 (line in Coconut source)
                 _coconut_match_set_name_others = _coconut_match_temp_9[0]  #140 (line in Coconut source)
@@ -392,7 +392,7 @@ def _apply(  #134 (line in Coconut source)
         if ((_coconut.isinstance(_coconut_case_match_to_1, _coconut.tuple) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.list) or _coconut.isinstance(_coconut_case_match_to_1, _coconut.abc.Sequence))) and (_coconut.len(_coconut_case_match_to_1) == 2):  #147 (line in Coconut source)
             _coconut_match_temp_10 = _coconut_case_match_to_1[0]  #147 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_10, Left):  #147 (line in Coconut source)
-                _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Left, 'Left', 1)  #147 (line in Coconut source)
+                _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Left, 'Left', 1)  # type: _coconut.matched_fields  #147 (line in Coconut source)
                 if _coconut_match_temp_11 is not None:  #147 (line in Coconut source)
                     _coconut_match_set_name_message = _coconut_match_temp_11[0]  #147 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #147 (line in Coconut source)
@@ -437,7 +437,7 @@ def _origin_headers(policy: CorsResourcePolicy, origin: Origin) -> Either[bytes,
     if TYPE_CHECKING:  #155 (line in Coconut source)
         _coconut_case_match_to_2_orig = _coconut_case_match_to_2  #155 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_2, Nothing):  #155 (line in Coconut source)
-        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  #155 (line in Coconut source)
+        _coconut_match_temp_12 = _coconut_match_fields(_coconut_case_match_to_2, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #155 (line in Coconut source)
         if _coconut_match_temp_12 is not None:  #155 (line in Coconut source)
             _coconut_case_match_check_2 = True  #155 (line in Coconut source)
     if _coconut_case_match_check_2 is True:  #155 (line in Coconut source)
@@ -450,7 +450,7 @@ def _origin_headers(policy: CorsResourcePolicy, origin: Origin) -> Either[bytes,
             origins = _coconut_sentinel  #156 (line in Coconut source)
             with_credentials = _coconut_sentinel  #156 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Just):  #156 (line in Coconut source)
-            _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  #156 (line in Coconut source)
+            _coconut_match_temp_13 = _coconut_match_fields(_coconut_case_match_to_2, Just, 'Just', 1)  # type: _coconut.matched_fields  #156 (line in Coconut source)
             if _coconut_match_temp_13 is not None:  #156 (line in Coconut source)
                 _coconut_match_temp_14 = _coconut_match_temp_13[0]  #156 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_match_temp_14, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_14, _coconut.list) or _coconut.isinstance(_coconut_match_temp_14, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_14) == 2):  #156 (line in Coconut source)

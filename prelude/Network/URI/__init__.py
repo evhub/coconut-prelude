@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1cab9385
+# __coconut_hash__ = 0x9ea18611
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Network/URI/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -26,7 +26,7 @@ and take the escapes out only once it's in pieces, with unEscapeString.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -294,7 +294,7 @@ def _having(test: _coconut.typing.Callable[[URI], bool], parsed: Maybe[URI]) -> 
         _coconut_match_set_name_uri = _coconut_sentinel  #115 (line in Coconut source)
         uri = _coconut_sentinel  #115 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just):  #115 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #115 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #115 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #115 (line in Coconut source)
             _coconut_match_set_name_uri = _coconut_match_temp_0[0]  #115 (line in Coconut source)
             _coconut_case_match_check_0 = True  #115 (line in Coconut source)
@@ -304,6 +304,8 @@ def _having(test: _coconut.typing.Callable[[URI], bool], parsed: Maybe[URI]) -> 
         _coconut_case_match_check_0 = False  #115 (line in Coconut source)
     if _coconut_case_match_check_0 is True:  #115 (line in Coconut source)
         if TYPE_CHECKING:  #115 (line in Coconut source)
+            try: assert _coconut.isinstance(parsed, Just)  #115 (line in Coconut source)
+            finally: pass  #115 (line in Coconut source)
             assert test(uri)  #115 (line in Coconut source)
         return parsed  #115 (line in Coconut source)
     return nothing  #116 (line in Coconut source)
@@ -472,9 +474,9 @@ if TYPE_CHECKING:  #226 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #226 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(show_info: _coconut.typing.Callable[[str], str], auth: Maybe[URIAuth]) -> None:  #226 (line in Coconut source)
-        if _coconut.isinstance(auth, Nothing):  #226 (line in Coconut source)
+        if _coconut.isinstance(auth, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #226 (line in Coconut source)
             pass  #226 (line in Coconut source)
-        elif _coconut.isinstance(auth, Just):  #226 (line in Coconut source)
+        elif _coconut.isinstance(auth, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #226 (line in Coconut source)
             _coconut.match_unhandled(auth)  #226 (line in Coconut source)
             _coconut_exhaustiveness_field_0 = _coconut.fields_of(Just)(auth)[0]  #226 (line in Coconut source)
             if _coconut.isinstance(_coconut_exhaustiveness_field_0, URIAuth):  #226 (line in Coconut source)
@@ -501,7 +503,7 @@ else:  #226 (line in Coconut source)
             if _coconut_match_args_len == 2:  #231 (line in Coconut source)
                 _coconut_match_temp_1 = _coconut_match_args[1]  #231 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_1, Nothing):  #231 (line in Coconut source)
-                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Nothing, 'Nothing', 0)  #231 (line in Coconut source)
+                    _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_1, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #231 (line in Coconut source)
                     if _coconut_match_temp_2 is not None:  #231 (line in Coconut source)
                         if not _coconut_match_kwargs:  #231 (line in Coconut source)
                             _coconut_match_check_0 = True  #231 (line in Coconut source)
@@ -524,7 +526,7 @@ else:  #226 (line in Coconut source)
                 _coconut_match_set_name_show_info = _coconut_match_args[0]  #232 (line in Coconut source)
                 _coconut_match_temp_3 = _coconut_match_args[1]  #232 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_3, Just):  #232 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  #232 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Just, 'Just', 1)  # type: _coconut.matched_fields  #232 (line in Coconut source)
                     if _coconut_match_temp_4 is not None:  #232 (line in Coconut source)
                         _coconut_match_temp_5 = _coconut_match_temp_4[0]  #232 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_5, URIAuth):  #232 (line in Coconut source)
@@ -1098,7 +1100,7 @@ def normalizePathSegments(s: str) -> str:  #448 (line in Coconut source)
         _coconut_match_set_name_uri = _coconut_sentinel  #454 (line in Coconut source)
         uri = _coconut_sentinel  #454 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Just):  #454 (line in Coconut source)
-        _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  #454 (line in Coconut source)
+        _coconut_match_temp_16 = _coconut_match_fields(_coconut_case_match_to_1, Just, 'Just', 1)  # type: _coconut.matched_fields  #454 (line in Coconut source)
         if _coconut_match_temp_16 is not None:  #454 (line in Coconut source)
             _coconut_match_set_name_uri = _coconut_match_temp_16[0]  #454 (line in Coconut source)
             _coconut_case_match_check_1 = True  #454 (line in Coconut source)

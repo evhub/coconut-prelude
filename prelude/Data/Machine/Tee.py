@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x6668cba2
+# __coconut_hash__ = 0xd8e69765
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Machine/Tee.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ A Tee chooses which input to wait for (in a plan, with awaits(L) or awaits(R)).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -246,7 +246,7 @@ def _joined(ma: _M, mb: _M, m: _M, sides: bool) -> _M:  #59 (line in Coconut sou
         x = _coconut_sentinel  #62 (line in Coconut source)
         rest = _coconut_sentinel  #62 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Yield):  #62 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  #62 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #62 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #62 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_0[0]  #62 (line in Coconut source)
             _coconut_match_set_name_rest = _coconut_match_temp_0[1]  #62 (line in Coconut source)
@@ -262,7 +262,7 @@ def _joined(ma: _M, mb: _M, m: _M, sides: bool) -> _M:  #59 (line in Coconut sou
             _coconut_match_set_name_action = _coconut_sentinel  #64 (line in Coconut source)
             action = _coconut_sentinel  #64 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Acting):  #64 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  #64 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Acting, 'Acting', 1)  # type: _coconut.matched_fields  #64 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #64 (line in Coconut source)
                 _coconut_match_set_name_action = _coconut_match_temp_1[0]  #64 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #64 (line in Coconut source)
@@ -283,7 +283,7 @@ def _joined(ma: _M, mb: _M, m: _M, sides: bool) -> _M:  #59 (line in Coconut sou
             otherwise = _coconut_sentinel  #66 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Await):  #66 (line in Coconut source)
             _coconut_match_set_name_waiting = _coconut_case_match_to_0  #66 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  #66 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, Await, 'Await', 3)  # type: _coconut.matched_fields  #66 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #66 (line in Coconut source)
                 _coconut_match_set_name_func = _coconut_match_temp_2[0]  #66 (line in Coconut source)
                 _coconut_match_set_name_side = _coconut_match_temp_2[1]  #66 (line in Coconut source)
@@ -306,7 +306,7 @@ def _joined(ma: _M, mb: _M, m: _M, sides: bool) -> _M:  #59 (line in Coconut sou
                 y = _coconut_sentinel  #70 (line in Coconut source)
                 more = _coconut_sentinel  #70 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Yield):  #70 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Yield, 'Yield', 2)  #70 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_1, Yield, 'Yield', 2)  # type: _coconut.matched_fields  #70 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #70 (line in Coconut source)
                     _coconut_match_set_name_y = _coconut_match_temp_3[0]  #70 (line in Coconut source)
                     _coconut_match_set_name_more = _coconut_match_temp_3[1]  #70 (line in Coconut source)
@@ -326,7 +326,7 @@ def _joined(ma: _M, mb: _M, m: _M, sides: bool) -> _M:  #59 (line in Coconut sou
                     request = _coconut_sentinel  #72 (line in Coconut source)
                     or_else = _coconut_sentinel  #72 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_1, Await):  #72 (line in Coconut source)
-                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Await, 'Await', 3)  #72 (line in Coconut source)
+                    _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_1, Await, 'Await', 3)  # type: _coconut.matched_fields  #72 (line in Coconut source)
                     if _coconut_match_temp_4 is not None:  #72 (line in Coconut source)
                         _coconut_match_set_name_use = _coconut_match_temp_4[0]  #72 (line in Coconut source)
                         _coconut_match_set_name_request = _coconut_match_temp_4[1]  #72 (line in Coconut source)
@@ -344,7 +344,7 @@ def _joined(ma: _M, mb: _M, m: _M, sides: bool) -> _M:  #59 (line in Coconut sou
                     _coconut_match_set_name_input_action = _coconut_sentinel  #74 (line in Coconut source)
                     input_action = _coconut_sentinel  #74 (line in Coconut source)
                 if _coconut.isinstance(_coconut_case_match_to_1, Acting):  #74 (line in Coconut source)
-                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Acting, 'Acting', 1)  #74 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_1, Acting, 'Acting', 1)  # type: _coconut.matched_fields  #74 (line in Coconut source)
                     if _coconut_match_temp_5 is not None:  #74 (line in Coconut source)
                         _coconut_match_set_name_input_action = _coconut_match_temp_5[0]  #74 (line in Coconut source)
                         _coconut_case_match_check_1 = True  #74 (line in Coconut source)
@@ -354,8 +354,8 @@ def _joined(ma: _M, mb: _M, m: _M, sides: bool) -> _M:  #59 (line in Coconut sou
                     return _coconut_tail_call_of(acting)(input_action, again)  #75 (line in Coconut source)
             if _coconut_case_match_check_1 is False:  #76 (line in Coconut source)
                 return _coconut_tail_call_of(_joined)(stopped if on_left else ma, mb if on_left else stopped, otherwise, sides)  #77 (line in Coconut source)
-    if _coconut_case_match_check_0 is False:  #78 (line in Coconut source)
-        return stopped  #79 (line in Coconut source)
+        else:  #78 (line in Coconut source)
+            return stopped  #79 (line in Coconut source)
 
 
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(_joined)  #59 (line in Coconut source)

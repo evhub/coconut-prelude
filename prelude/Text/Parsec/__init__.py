@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x95290ebc
+# __coconut_hash__ = 0x91e1ddb5
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Text/Parsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -46,7 +46,7 @@ or, with do notation, where expr is then a parser rather than a function,
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -1734,6 +1734,8 @@ def _parse(node: Parsec, idx: int, st: _State, stack: _Stack) -> _Reply:  #431 (
                 else:  #432 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_0)  #432 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_0)  #432 (line in Coconut source)
+                try: assert not _coconut.isinstance(node, (_Prim, _Bind, _Map, _Pure, _Alt, _Label, _Many, _Lazy, _Try, _LookAhead))  #432 (line in Coconut source)
+                finally: pass  #432 (line in Coconut source)
         return None  #431 (line in Coconut source)
 _coconut_recursive_func_0 = _parse  #431 (line in Coconut source)
 
@@ -1973,6 +1975,8 @@ def _succeed(ok: _Ok, stack: _Stack) -> _Reply:  #456 (line in Coconut source)
                 else:  #461 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_1)  #461 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_1)  #461 (line in Coconut source)
+                try: assert not _coconut.isinstance(frame, (_BindK, _MapK, _ThenK, _AltK, _OrElseK, _ManyK, _LabelK, _TryK, _LookAheadK))  #461 (line in Coconut source)
+                finally: pass  #461 (line in Coconut source)
         return None  #456 (line in Coconut source)
 _coconut_recursive_func_1 = _succeed  #456 (line in Coconut source)
 
@@ -2238,7 +2242,7 @@ def parseTest(p: Parsec[T.Any], inp: str) -> IO[Unit]:  #556 (line in Coconut so
         _coconut_match_set_name_x = _coconut_sentinel  #562 (line in Coconut source)
         x = _coconut_sentinel  #562 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_4, Right):  #562 (line in Coconut source)
-        _coconut_match_temp_26 = _coconut_match_fields(_coconut_case_match_to_4, Right, 'Right', 1)  #562 (line in Coconut source)
+        _coconut_match_temp_26 = _coconut_match_fields(_coconut_case_match_to_4, Right, 'Right', 1)  # type: _coconut.matched_fields  #562 (line in Coconut source)
         if _coconut_match_temp_26 is not None:  #562 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_26[0]  #562 (line in Coconut source)
             _coconut_case_match_check_4 = True  #562 (line in Coconut source)
@@ -2252,7 +2256,7 @@ def parseTest(p: Parsec[T.Any], inp: str) -> IO[Unit]:  #556 (line in Coconut so
             _coconut_match_set_name_err = _coconut_sentinel  #564 (line in Coconut source)
             err = _coconut_sentinel  #564 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_4, Left):  #564 (line in Coconut source)
-            _coconut_match_temp_27 = _coconut_match_fields(_coconut_case_match_to_4, Left, 'Left', 1)  #564 (line in Coconut source)
+            _coconut_match_temp_27 = _coconut_match_fields(_coconut_case_match_to_4, Left, 'Left', 1)  # type: _coconut.matched_fields  #564 (line in Coconut source)
             if _coconut_match_temp_27 is not None:  #564 (line in Coconut source)
                 _coconut_match_set_name_err = _coconut_match_temp_27[0]  #564 (line in Coconut source)
                 _coconut_case_match_check_4 = True  #564 (line in Coconut source)
@@ -2263,7 +2267,7 @@ def parseTest(p: Parsec[T.Any], inp: str) -> IO[Unit]:  #556 (line in Coconut so
     if _coconut_case_match_check_4 is False:  #561 (line in Coconut source)
         if TYPE_CHECKING:  #561 (line in Coconut source)
             _coconut_case_match_to_4 = _coconut_case_match_to_4_orig  #561 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_4, Right) or _coconut.isinstance(_coconut_case_match_to_4, Left):  #561 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Right, 1)[0] or Right) or _coconut.isinstance(_coconut_case_match_to_4, _coconut.unhandled_data_type(Left, 1)[0] or Left):  #561 (line in Coconut source)
                 _coconut.match_already_handled()  #561 (line in Coconut source)
             else:  #561 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_4)  #561 (line in Coconut source)
@@ -2379,7 +2383,7 @@ def _token(show_tok: _coconut.typing.Callable[[T.Any], str], next_pos: T.Any, te
         _coconut_match_set_name_x = _coconut_sentinel  #638 (line in Coconut source)
         x = _coconut_sentinel  #638 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_5, Just):  #638 (line in Coconut source)
-        _coconut_match_temp_28 = _coconut_match_fields(_coconut_case_match_to_5, Just, 'Just', 1)  #638 (line in Coconut source)
+        _coconut_match_temp_28 = _coconut_match_fields(_coconut_case_match_to_5, Just, 'Just', 1)  # type: _coconut.matched_fields  #638 (line in Coconut source)
         if _coconut_match_temp_28 is not None:  #638 (line in Coconut source)
             _coconut_match_set_name_x = _coconut_match_temp_28[0]  #638 (line in Coconut source)
             _coconut_case_match_check_5 = True  #638 (line in Coconut source)

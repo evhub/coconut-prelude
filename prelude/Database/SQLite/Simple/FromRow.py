@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe3dc7b7f
+# __coconut_hash__ = 0x1dbdcc83
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/FromRow.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -22,7 +22,7 @@ __fromRow__ method:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -773,7 +773,7 @@ def _in_turn(  #153 (line in Coconut source)
             x = _coconut_sentinel  #159 (line in Coconut source)
             j = _coconut_sentinel  #159 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Ok):  #159 (line in Coconut source)
-            _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_0, Ok, 'Ok', 1)  #159 (line in Coconut source)
+            _coconut_match_temp_17 = _coconut_match_fields(_coconut_case_match_to_0, Ok, 'Ok', 1)  # type: _coconut.matched_fields  #159 (line in Coconut source)
             if _coconut_match_temp_17 is not None:  #159 (line in Coconut source)
                 _coconut_match_temp_18 = _coconut_match_temp_17[0]  #159 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_match_temp_18, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_18, _coconut.list) or _coconut.isinstance(_coconut_match_temp_18, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_18) == 2):  #159 (line in Coconut source)
@@ -897,7 +897,7 @@ def _convert(parser: RowParser[T.Any], row: Row) -> T.Any:  #192 (line in Coconu
         x = _coconut_sentinel  #195 (line in Coconut source)
         used = _coconut_sentinel  #195 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_1, Ok):  #195 (line in Coconut source)
-        _coconut_match_temp_20 = _coconut_match_fields(_coconut_case_match_to_1, Ok, 'Ok', 1)  #195 (line in Coconut source)
+        _coconut_match_temp_20 = _coconut_match_fields(_coconut_case_match_to_1, Ok, 'Ok', 1)  # type: _coconut.matched_fields  #195 (line in Coconut source)
         if _coconut_match_temp_20 is not None:  #195 (line in Coconut source)
             _coconut_match_temp_21 = _coconut_match_temp_20[0]  #195 (line in Coconut source)
             if ((_coconut.isinstance(_coconut_match_temp_21, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_21, _coconut.list) or _coconut.isinstance(_coconut_match_temp_21, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_21) == 2):  #195 (line in Coconut source)
@@ -917,7 +917,7 @@ def _convert(parser: RowParser[T.Any], row: Row) -> T.Any:  #192 (line in Coconu
         if TYPE_CHECKING:  #199 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #199 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Errors):  #199 (line in Coconut source)
-            _coconut_match_temp_22 = _coconut_match_fields(_coconut_case_match_to_1, Errors, 'Errors', 1)  #199 (line in Coconut source)
+            _coconut_match_temp_22 = _coconut_match_fields(_coconut_case_match_to_1, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #199 (line in Coconut source)
             if _coconut_match_temp_22 is not None:  #199 (line in Coconut source)
                 _coconut_match_temp_23 = _coconut_match_temp_22[0]  #199 (line in Coconut source)
                 if ((_coconut.isinstance(_coconut_match_temp_23, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_23, _coconut.list) or _coconut.isinstance(_coconut_match_temp_23, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_23) == 0):  #199 (line in Coconut source)
@@ -935,14 +935,14 @@ def _convert(parser: RowParser[T.Any], row: Row) -> T.Any:  #192 (line in Coconu
                 _coconut_match_set_name_exc = _coconut_sentinel  #201 (line in Coconut source)
                 exc = _coconut_sentinel  #201 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Errors):  #201 (line in Coconut source)
-                _coconut_match_temp_24 = _coconut_match_fields(_coconut_case_match_to_1, Errors, 'Errors', 1)  #201 (line in Coconut source)
+                _coconut_match_temp_24 = _coconut_match_fields(_coconut_case_match_to_1, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #201 (line in Coconut source)
                 if _coconut_match_temp_24 is not None:  #201 (line in Coconut source)
                     _coconut_match_temp_25 = _coconut_match_temp_24[0]  #201 (line in Coconut source)
                     if ((_coconut.isinstance(_coconut_match_temp_25, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_25, _coconut.list) or _coconut.isinstance(_coconut_match_temp_25, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_25) == 1):  #201 (line in Coconut source)
                         _coconut_match_set_name_exc = _coconut_match_temp_25[0]  #201 (line in Coconut source)
                         _coconut_match_temp_26 = _coconut_match_temp_25[0]  #201 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_26, ColumnOutOfBounds):  #201 (line in Coconut source)
-                            _coconut_match_temp_27 = _coconut_match_fields(_coconut_match_temp_26, ColumnOutOfBounds, 'ColumnOutOfBounds', 0)  #201 (line in Coconut source)
+                            _coconut_match_temp_27 = _coconut_match_fields(_coconut_match_temp_26, ColumnOutOfBounds, 'ColumnOutOfBounds', 0)  # type: _coconut.matched_fields  #201 (line in Coconut source)
                             if _coconut_match_temp_27 is not None:  #201 (line in Coconut source)
                                 _coconut_case_match_check_1 = True  #201 (line in Coconut source)
             if _coconut_case_match_check_1:  #201 (line in Coconut source)
@@ -958,7 +958,7 @@ def _convert(parser: RowParser[T.Any], row: Row) -> T.Any:  #192 (line in Coconu
                 _coconut_match_set_name_exc = _coconut_sentinel  #203 (line in Coconut source)
                 exc = _coconut_sentinel  #203 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Errors):  #203 (line in Coconut source)
-                _coconut_match_temp_28 = _coconut_match_fields(_coconut_case_match_to_1, Errors, 'Errors', 1)  #203 (line in Coconut source)
+                _coconut_match_temp_28 = _coconut_match_fields(_coconut_case_match_to_1, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #203 (line in Coconut source)
                 if _coconut_match_temp_28 is not None:  #203 (line in Coconut source)
                     _coconut_match_temp_29 = _coconut_match_temp_28[0]  #203 (line in Coconut source)
                     if ((_coconut.isinstance(_coconut_match_temp_29, _coconut.tuple) or _coconut.isinstance(_coconut_match_temp_29, _coconut.list) or _coconut.isinstance(_coconut_match_temp_29, _coconut.abc.Sequence))) and (_coconut.len(_coconut_match_temp_29) == 1):  #203 (line in Coconut source)
@@ -977,7 +977,7 @@ def _convert(parser: RowParser[T.Any], row: Row) -> T.Any:  #192 (line in Coconu
                 _coconut_match_set_name_errors = _coconut_sentinel  #205 (line in Coconut source)
                 errors = _coconut_sentinel  #205 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Errors):  #205 (line in Coconut source)
-                _coconut_match_temp_30 = _coconut_match_fields(_coconut_case_match_to_1, Errors, 'Errors', 1)  #205 (line in Coconut source)
+                _coconut_match_temp_30 = _coconut_match_fields(_coconut_case_match_to_1, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #205 (line in Coconut source)
                 if _coconut_match_temp_30 is not None:  #205 (line in Coconut source)
                     _coconut_match_set_name_errors = _coconut_match_temp_30[0]  #205 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #205 (line in Coconut source)
@@ -990,9 +990,9 @@ def _convert(parser: RowParser[T.Any], row: Row) -> T.Any:  #192 (line in Coconu
     if _coconut_case_match_check_1 is False:  #194 (line in Coconut source)
         if TYPE_CHECKING:  #194 (line in Coconut source)
             _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #194 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_1, Errors):  #194 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Errors, 1)[0] or Errors):  #194 (line in Coconut source)
                 _coconut.match_already_handled()  #194 (line in Coconut source)
-            elif _coconut.isinstance(_coconut_case_match_to_1, Ok):  #194 (line in Coconut source)
+            elif _coconut.isinstance(_coconut_case_match_to_1, _coconut.unhandled_data_type(Ok, 1)[0] or Ok):  #194 (line in Coconut source)
                 _coconut.match_unhandled(_coconut_case_match_to_1)  #194 (line in Coconut source)
                 _coconut_exhaustiveness_field_0 = _coconut.fields_of(Ok)(_coconut_case_match_to_1)[0]  #194 (line in Coconut source)
                 if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.tuple) and _coconut.len(_coconut_exhaustiveness_field_0) == 2:  #194 (line in Coconut source)

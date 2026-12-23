@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x14713d4a
+# __coconut_hash__ = 0x3e69eca4
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Data/Conduit/Lift.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -28,7 +28,7 @@ functions for the lazy transformers (stateLC, runStateLC, ...) are the same.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -607,7 +607,7 @@ if TYPE_CHECKING:  #181 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #181 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(stepped: Maybe[T.Any]) -> None:  #181 (line in Coconut source)
-        if _coconut.isinstance(stepped, Nothing) or _coconut.isinstance(stepped, Just):  #181 (line in Coconut source)
+        if _coconut.isinstance(stepped, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing) or _coconut.isinstance(stepped, _coconut.unhandled_data_type(Just, 1)[0] or Just):  #181 (line in Coconut source)
             pass  #181 (line in Coconut source)
         else:  #181 (line in Coconut source)
             _coconut.match_must_be_total(stepped)  #181 (line in Coconut source)
@@ -627,7 +627,7 @@ else:  #181 (line in Coconut source)
             if _coconut_match_args_len == 1:  #183 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[0]  #183 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_8, Nothing):  #183 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Nothing, 'Nothing', 0)  #183 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #183 (line in Coconut source)
                     if _coconut_match_temp_9 is not None:  #183 (line in Coconut source)
                         if not _coconut_match_kwargs:  #183 (line in Coconut source)
                             _coconut_match_check_8 = True  #183 (line in Coconut source)
@@ -643,7 +643,7 @@ else:  #181 (line in Coconut source)
             if _coconut_match_args_len == 1:  #184 (line in Coconut source)
                 _coconut_match_temp_10 = _coconut_match_args[0]  #184 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_10, Just):  #184 (line in Coconut source)
-                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Just, 'Just', 1)  #184 (line in Coconut source)
+                    _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Just, 'Just', 1)  # type: _coconut.matched_fields  #184 (line in Coconut source)
                     if _coconut_match_temp_11 is not None:  #184 (line in Coconut source)
                         _coconut_match_set_name_stepped = _coconut_match_temp_11[0]  #184 (line in Coconut source)
                         if not _coconut_match_kwargs:  #184 (line in Coconut source)
@@ -689,7 +689,7 @@ if TYPE_CHECKING:  #201 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #201 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(stepped: Either[T.Any, T.Any]) -> None:  #201 (line in Coconut source)
-        if _coconut.isinstance(stepped, Left) or _coconut.isinstance(stepped, Right):  #201 (line in Coconut source)
+        if _coconut.isinstance(stepped, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(stepped, _coconut.unhandled_data_type(Right, 1)[0] or Right):  #201 (line in Coconut source)
             pass  #201 (line in Coconut source)
         else:  #201 (line in Coconut source)
             _coconut.match_must_be_total(stepped)  #201 (line in Coconut source)
@@ -712,7 +712,7 @@ else:  #201 (line in Coconut source)
             if _coconut_match_args_len == 1:  #203 (line in Coconut source)
                 _coconut_match_temp_12 = _coconut_match_args[0]  #203 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_12, Left):  #203 (line in Coconut source)
-                    _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, Left, 'Left', 1)  #203 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, Left, 'Left', 1)  # type: _coconut.matched_fields  #203 (line in Coconut source)
                     if _coconut_match_temp_13 is not None:  #203 (line in Coconut source)
                         _coconut_match_set_name_err = _coconut_match_temp_13[0]  #203 (line in Coconut source)
                         if not _coconut_match_kwargs:  #203 (line in Coconut source)
@@ -730,7 +730,7 @@ else:  #201 (line in Coconut source)
             if _coconut_match_args_len == 1:  #204 (line in Coconut source)
                 _coconut_match_temp_14 = _coconut_match_args[0]  #204 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_14, Right):  #204 (line in Coconut source)
-                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_14, Right, 'Right', 1)  #204 (line in Coconut source)
+                    _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_14, Right, 'Right', 1)  # type: _coconut.matched_fields  #204 (line in Coconut source)
                     if _coconut_match_temp_15 is not None:  #204 (line in Coconut source)
                         _coconut_match_set_name_stepped = _coconut_match_temp_15[0]  #204 (line in Coconut source)
                         if not _coconut_match_kwargs:  #204 (line in Coconut source)

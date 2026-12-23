@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x92915a10
+# __coconut_hash__ = 0x99b9c06c
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Toml/Parser/String.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ strings.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -151,11 +151,17 @@ async def _escape() -> Parsec[str]:  #32 (line in Coconut source)
 
 
     if _coconut_case_match_check_0 is True:  #35 (line in Coconut source)
+        if TYPE_CHECKING:  #35 (line in Coconut source)
+            try: assert c is not None  #35 (line in Coconut source)
+            finally: pass  #35 (line in Coconut source)
         digits = await takeP(Just("hexadecimal digits"), 4 if c == "u" else 8)  #36 (line in Coconut source)
         code = int(digits, 16) if all((d in "0123456789abcdefABCDEF" for d in digits)) else -1  #37 (line in Coconut source)
         valid = 0 <= code <= 0xD7FF or 0xE000 <= code <= 0x10FFFF  #38 (line in Coconut source)
         return pure(chr(code)) if valid else fail(f"Invalid unicode character: \\{c}{digits}")  #39 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #40 (line in Coconut source)
+        if TYPE_CHECKING:  #40 (line in Coconut source)
+            try: assert c not in ("u", "U")  #40 (line in Coconut source)
+            finally: pass  #40 (line in Coconut source)
         return pure(_escapes[c]) if c in _escapes else fail(f"Invalid escape sequence: \\{c}")  #41 (line in Coconut source)
 
 

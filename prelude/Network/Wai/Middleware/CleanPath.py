@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x9cf79140
+# __coconut_hash__ = 0x54ca7924
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Network/Wai/Middleware/CleanPath.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.abspath(__file__))
 _coconut_pop_path = False
@@ -125,7 +125,7 @@ def _cleaned(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs:
             _coconut_match_temp_2 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("req")  #17 (line in Coconut source)
             _coconut_match_temp_3 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("respond")  #17 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_0, Right):  #17 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_0, Right, 'Right', 1)  #17 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_0, Right, 'Right', 1)  # type: _coconut.matched_fields  #17 (line in Coconut source)
                 _coconut_match_set_name_app = _coconut_match_temp_1  #17 (line in Coconut source)
                 _coconut_match_set_name_req = _coconut_match_temp_2  #17 (line in Coconut source)
                 _coconut_match_set_name_respond = _coconut_match_temp_3  #17 (line in Coconut source)
@@ -159,7 +159,7 @@ def _cleaned(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs:
             _coconut_match_temp_6 = _coconut_match_args[3] if _coconut_match_args_len > 3 else _coconut_match_kwargs.pop("req")  #18 (line in Coconut source)
             _coconut_match_temp_7 = _coconut_match_args[4] if _coconut_match_args_len > 4 else _coconut_match_kwargs.pop("respond")  #18 (line in Coconut source)
             if _coconut.isinstance(_coconut_match_temp_5, Left):  #18 (line in Coconut source)
-                _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_5, Left, 'Left', 1)  #18 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_5, Left, 'Left', 1)  # type: _coconut.matched_fields  #18 (line in Coconut source)
                 _coconut_match_set_name_req = _coconut_match_temp_6  #18 (line in Coconut source)
                 _coconut_match_set_name_respond = _coconut_match_temp_7  #18 (line in Coconut source)
                 if _coconut_match_temp_8 is not None:  #18 (line in Coconut source)

@@ -301,7 +301,7 @@ def tyConPackage(tycon: TyCon) -> str =
     tycon.tyConModule.partition(".")[0]
 
 
-def rnfTypeRep(rep: TypeRep) -> T.Tuple[()] =
+def rnfTypeRep(rep: TypeRep) -> (;) =
     """
     rnfTypeRep :: TypeRep -> ()
     -- (Python has already evaluated rep)

@@ -197,7 +197,7 @@ def swap(mv: MVector[T.Any], i: int, j: int) -> IO[Unit] =
     IO(() => _swap(mv, i, j))
 
 
-def _swap(mv: MVector, i: int, j: int) -> T.Tuple[()]:
+def _swap(mv: MVector, i: int, j: int) -> (;):
     x, y = _get(mv, i), _get(mv, j)
     _put(mv, i, y)
     _put(mv, j, x)
@@ -212,7 +212,7 @@ def \set[A](mv: MVector[A], x: A) -> IO[Unit] =
     IO(() => _fill(mv, (x,) * mv._length))
 
 
-def _fill(mv: MVector, xs: T.Any[]) -> T.Tuple[()]:
+def _fill(mv: MVector, xs: T.Any[]) -> (;):
     mv._items[mv._offset : mv._offset + mv._length] = xs  # NOQA (MVector is mutable by design)
     return ()
 
@@ -225,7 +225,7 @@ def copy[A](target: MVector[A], source: MVector[A]) -> IO[Unit] =
     IO(() => _copy(target, source))
 
 
-def _copy(target: MVector, source: MVector) -> T.Tuple[()]:
+def _copy(target: MVector, source: MVector) -> (;):
     if target._length != source._length:
         raise ValueError(f"copy: length mismatch {(target._length, source._length)}")
     return _fill(target, _elems(source))

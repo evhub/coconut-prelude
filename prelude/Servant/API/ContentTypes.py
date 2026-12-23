@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x50050650
+# __coconut_hash__ = 0xc9dc3ae3
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Servant/API/ContentTypes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ doesn't mind. NoContent is for when there's nothing to say.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -224,7 +224,9 @@ def _decode(body: bytes) -> Either[str, str]:  #85 (line in Coconut source)
         return _coconut_tail_call_of(Right)(text)  #88 (line in Coconut source)
     if _coconut_case_match_check_0 is False:  #89 (line in Coconut source)
         if TYPE_CHECKING:  #89 (line in Coconut source)
-            _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #89 (line in Coconut source)
+            failed = _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #89 (line in Coconut source)
+            try: assert not _coconut.isinstance(_coconut_case_match_to_0, Expected)  #89 (line in Coconut source)
+            finally: pass  #89 (line in Coconut source)
         failed = _coconut_case_match_to_0  #89 (line in Coconut source)
         return _coconut_tail_call_of(Left)(str(failed.error))  #90 (line in Coconut source)
 

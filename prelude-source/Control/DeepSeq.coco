@@ -103,7 +103,7 @@ data Unit():
     def __mempty__() -> Unit = Unit()
 
 
-def runUnit(unit: Unit) -> T.Tuple[()] =
+def runUnit(unit: Unit) -> (;) =
     """
     runUnit :: Unit -> ()
     """

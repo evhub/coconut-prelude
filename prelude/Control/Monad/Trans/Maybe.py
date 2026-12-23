@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x63d8c68f
+# __coconut_hash__ = 0x5336bceb
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Maybe.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ failure (Nothing) to an inner monad.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -245,7 +245,7 @@ def _run(m: MaybeT, conts: T.Tuple[T.Any, ...]) -> T.Any:  #67 (line in Coconut 
             inner = _coconut_sentinel  #68 (line in Coconut source)
             cont = _coconut_sentinel  #68 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_0, Bind):  #68 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  #68 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_match_fields(_coconut_match_to_0, Bind, 'Bind', 2)  # type: _coconut.matched_fields  #68 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #68 (line in Coconut source)
                 _coconut_match_set_name_inner = _coconut_match_temp_0[0]  #68 (line in Coconut source)
                 _coconut_match_set_name_cont = _coconut_match_temp_0[1]  #68 (line in Coconut source)
@@ -264,6 +264,9 @@ def _run(m: MaybeT, conts: T.Tuple[T.Any, ...]) -> T.Any:  #67 (line in Coconut 
             else:  #69 (line in Coconut source)
                 return _coconut_tail_call_of(_run)(asMaybeT(inner), (cont, conts))  #69 (line in Coconut source)
 
+        elif TYPE_CHECKING:  #69 (line in Coconut source)
+            try: assert not _coconut.isinstance(m.action, _coconut.unhandled_data_type(Bind, 2)[0] or Bind)  #69 (line in Coconut source)
+            finally: pass  #69 (line in Coconut source)
         result = m.action  #70 (line in Coconut source)
         if not conts:  #71 (line in Coconut source)
             return result  #72 (line in Coconut source)
@@ -274,11 +277,11 @@ def _run(m: MaybeT, conts: T.Tuple[T.Any, ...]) -> T.Any:  #67 (line in Coconut 
             _coconut_match_set_name_a = _coconut_sentinel  #74 (line in Coconut source)
             a = _coconut_sentinel  #74 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_to_1, Pure):  #74 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Pure, 'Pure', 1)  #74 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_to_1, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #74 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #74 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_temp_1[0]  #74 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, Just):  #74 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  #74 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Just, 'Just', 1)  # type: _coconut.matched_fields  #74 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #74 (line in Coconut source)
                         _coconut_match_set_name_a = _coconut_match_temp_3[0]  #74 (line in Coconut source)
                         _coconut_match_check_1 = True  #74 (line in Coconut source)

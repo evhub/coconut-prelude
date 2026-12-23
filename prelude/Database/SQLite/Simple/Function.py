@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2accafbb
+# __coconut_hash__ = 0x245418f3
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/Function.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ Database.SQLite.Simple.Function: functions of your own to call from SQL:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -215,7 +215,7 @@ def _converted(parser: T.Any, x: T.Any, i: int) -> T.Any:  #96 (line in Coconut 
         _coconut_match_set_name_y = _coconut_sentinel  #98 (line in Coconut source)
         y = _coconut_sentinel  #98 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Ok):  #98 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Ok, 'Ok', 1)  #98 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Ok, 'Ok', 1)  # type: _coconut.matched_fields  #98 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #98 (line in Coconut source)
             _coconut_match_set_name_y = _coconut_match_temp_0[0]  #98 (line in Coconut source)
             _coconut_case_match_check_0 = True  #98 (line in Coconut source)
@@ -229,7 +229,7 @@ def _converted(parser: T.Any, x: T.Any, i: int) -> T.Any:  #96 (line in Coconut 
             _coconut_match_set_name_errors = _coconut_sentinel  #100 (line in Coconut source)
             errors = _coconut_sentinel  #100 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Errors):  #100 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Errors, 'Errors', 1)  #100 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #100 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #100 (line in Coconut source)
                 _coconut_match_set_name_errors = _coconut_match_temp_1[0]  #100 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #100 (line in Coconut source)
@@ -242,7 +242,7 @@ def _converted(parser: T.Any, x: T.Any, i: int) -> T.Any:  #96 (line in Coconut 
     if _coconut_case_match_check_0 is False:  #97 (line in Coconut source)
         if TYPE_CHECKING:  #97 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #97 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Ok) or _coconut.isinstance(_coconut_case_match_to_0, Errors):  #97 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Ok, 1)[0] or Ok) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Errors, 1)[0] or Errors):  #97 (line in Coconut source)
                 _coconut.match_already_handled()  #97 (line in Coconut source)
             else:  #97 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #97 (line in Coconut source)

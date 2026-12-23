@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe6f9ff73
+# __coconut_hash__ = 0x78abedc6
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../prelude-source/Hedgehog/Internal/State.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -41,7 +41,7 @@ their values with concrete.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -435,8 +435,8 @@ else:  #100 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #105 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #105 (line in Coconut source)
                 _coconut_match_temp_7 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #105 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_6  #105 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_7, Var):  #105 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_6  #105 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_7  #105 (line in Coconut source)
                     if not _coconut_match_kwargs:  #105 (line in Coconut source)
                         _coconut_match_check_1 = True  #105 (line in Coconut source)
@@ -457,8 +457,8 @@ else:  #100 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #106 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #106 (line in Coconut source)
                 _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #106 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_8  #106 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_9, tuple):  #106 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_8  #106 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_9  #106 (line in Coconut source)
                     if not _coconut_match_kwargs:  #106 (line in Coconut source)
                         _coconut_match_check_1 = True  #106 (line in Coconut source)
@@ -482,8 +482,8 @@ else:  #100 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #108 (line in Coconut source)
                 _coconut_match_temp_10 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #108 (line in Coconut source)
                 _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #108 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_10  #108 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_11, (list, tuple, set, frozenset)):  #108 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_10  #108 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_11  #108 (line in Coconut source)
                     if not _coconut_match_kwargs:  #108 (line in Coconut source)
                         _coconut_match_check_1 = True  #108 (line in Coconut source)
@@ -504,8 +504,8 @@ else:  #100 (line in Coconut source)
             if _coconut_match_args_len == 2 and not _coconut_match_kwargs or (_coconut_match_args_len <= 2) and ((_coconut_match_args_len > 0) != ("func" in _coconut_match_kwargs)) and ((_coconut_match_args_len > 1) != ("x" in _coconut_match_kwargs)):  #109 (line in Coconut source)
                 _coconut_match_temp_12 = _coconut_match_args[0] if _coconut_match_args_len > 0 else _coconut_match_kwargs.pop("func")  #109 (line in Coconut source)
                 _coconut_match_temp_13 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("x")  #109 (line in Coconut source)
+                _coconut_match_set_name_func = _coconut_match_temp_12  #109 (line in Coconut source)
                 if (isinstance)(_coconut_match_temp_13, _abc.Mapping):  #109 (line in Coconut source)
-                    _coconut_match_set_name_func = _coconut_match_temp_12  #109 (line in Coconut source)
                     _coconut_match_set_name_x = _coconut_match_temp_13  #109 (line in Coconut source)
                     if not _coconut_match_kwargs:  #109 (line in Coconut source)
                         _coconut_match_check_1 = True  #109 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f159707
+# __coconut_hash__ = 0x5404338f
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Data/Graph/Inductive/NodeMap.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ There's also a monad with a NodeMap and a graph as its state:
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -337,7 +337,7 @@ def _edges(name: str, m: NodeMap[T.Any], es: _coconut.typing.Iterable[(_coconut.
         _coconut_match_set_name_edges = _coconut_sentinel  #127 (line in Coconut source)
         edges = _coconut_sentinel  #127 (line in Coconut source)
     if _coconut.isinstance(_coconut_case_match_to_0, Just):  #127 (line in Coconut source)
-        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  #127 (line in Coconut source)
+        _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Just, 'Just', 1)  # type: _coconut.matched_fields  #127 (line in Coconut source)
         if _coconut_match_temp_0 is not None:  #127 (line in Coconut source)
             _coconut_match_set_name_edges = _coconut_match_temp_0[0]  #127 (line in Coconut source)
             _coconut_case_match_check_0 = True  #127 (line in Coconut source)
@@ -349,7 +349,7 @@ def _edges(name: str, m: NodeMap[T.Any], es: _coconut.typing.Iterable[(_coconut.
         if TYPE_CHECKING:  #129 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #129 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #129 (line in Coconut source)
-            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  #129 (line in Coconut source)
+            _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Nothing, 'Nothing', 0)  # type: _coconut.matched_fields  #129 (line in Coconut source)
             if _coconut_match_temp_1 is not None:  #129 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #129 (line in Coconut source)
         if _coconut_case_match_check_0 is True:  #129 (line in Coconut source)
@@ -362,7 +362,7 @@ def _edges(name: str, m: NodeMap[T.Any], es: _coconut.typing.Iterable[(_coconut.
     if _coconut_case_match_check_0 is False:  #126 (line in Coconut source)
         if TYPE_CHECKING:  #126 (line in Coconut source)
             _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #126 (line in Coconut source)
-            if _coconut.isinstance(_coconut_case_match_to_0, Just) or _coconut.isinstance(_coconut_case_match_to_0, Nothing):  #126 (line in Coconut source)
+            if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Just, 1)[0] or Just) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Nothing, 0)[0] or Nothing):  #126 (line in Coconut source)
                 _coconut.match_already_handled()  #126 (line in Coconut source)
             else:  #126 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_case_match_to_0)  #126 (line in Coconut source)

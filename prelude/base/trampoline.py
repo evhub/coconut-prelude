@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x738c62ec
+# __coconut_hash__ = 0x3ddb9295
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../prelude-source/base/trampoline.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ mapM_ over a long list, or forever) don't overflow the stack.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -168,6 +168,8 @@ def drive(  #14 (line in Coconut source)
                 else:  #29 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_0)  #29 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_0)  #29 (line in Coconut source)
+                try: assert not _coconut.isinstance(m[0], Bind)  #29 (line in Coconut source)
+                finally: pass  #29 (line in Coconut source)
 
         result, new_state = step(m[0], state)  #32 (line in Coconut source)
         if not conts:  #33 (line in Coconut source)
@@ -285,6 +287,8 @@ def advance(  #54 (line in Coconut source)
                 else:  #66 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_1)  #66 (line in Coconut source)
                     _coconut.match_unhandled(_coconut_case_match_to_1)  #66 (line in Coconut source)
+                try: assert not _coconut.isinstance(m[0], Bind)  #66 (line in Coconut source)
+                finally: pass  #66 (line in Coconut source)
 
         result, new_state = step(m[0], state)  #69 (line in Coconut source)
         if (isinstance)(result, Stopped):  #70 (line in Coconut source)

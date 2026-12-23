@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x4a9bc1e5
+# __coconut_hash__ = 0x18663f98
 
-# Compiled with Coconut version 3.4.0-post_dev22
+# Compiled with Coconut version 3.4.0-post_dev24
 # This file was compiled from ../../../../prelude-source/Control/Monad/Trans/Iter.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -27,7 +27,7 @@ says that there's another step to take.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_header_info = ('3.4.0-post_dev24', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -147,12 +147,12 @@ if TYPE_CHECKING:  #32 (line in Coconut source)
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  #32 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_0(result: FreeF) -> None:  #32 (line in Coconut source)
-        if _coconut.isinstance(result, Pure):  #32 (line in Coconut source)
+        if _coconut.isinstance(result, _coconut.unhandled_data_type(Pure, 1)[0] or Pure):  #32 (line in Coconut source)
             pass  #32 (line in Coconut source)
-        elif _coconut.isinstance(result, Free):  #32 (line in Coconut source)
+        elif _coconut.isinstance(result, _coconut.unhandled_data_type(Free, 1)[0] or Free):  #32 (line in Coconut source)
             _coconut.match_unhandled(result)  #32 (line in Coconut source)
             _coconut_exhaustiveness_field_0 = _coconut.fields_of(Free)(result)[0]  #32 (line in Coconut source)
-            if _coconut.isinstance(_coconut_exhaustiveness_field_0, Identity):  #32 (line in Coconut source)
+            if _coconut.isinstance(_coconut_exhaustiveness_field_0, _coconut.unhandled_data_type(Identity, 1)[0] or Identity):  #32 (line in Coconut source)
                 pass  #32 (line in Coconut source)
             else:  #32 (line in Coconut source)
                 _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #32 (line in Coconut source)
@@ -177,7 +177,7 @@ else:  #32 (line in Coconut source)
             if _coconut_match_args_len == 1:  #34 (line in Coconut source)
                 _coconut_match_temp_0 = _coconut_match_args[0]  #34 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_0, Pure):  #34 (line in Coconut source)
-                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Pure, 'Pure', 1)  #34 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Pure, 'Pure', 1)  # type: _coconut.matched_fields  #34 (line in Coconut source)
                     if _coconut_match_temp_1 is not None:  #34 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_1[0]  #34 (line in Coconut source)
                         if not _coconut_match_kwargs:  #34 (line in Coconut source)
@@ -195,11 +195,11 @@ else:  #32 (line in Coconut source)
             if _coconut_match_args_len == 1:  #35 (line in Coconut source)
                 _coconut_match_temp_2 = _coconut_match_args[0]  #35 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_2, Free):  #35 (line in Coconut source)
-                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Free, 'Free', 1)  #35 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Free, 'Free', 1)  # type: _coconut.matched_fields  #35 (line in Coconut source)
                     if _coconut_match_temp_3 is not None:  #35 (line in Coconut source)
                         _coconut_match_temp_4 = _coconut_match_temp_3[0]  #35 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_4, Identity):  #35 (line in Coconut source)
-                            _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Identity, 'Identity', 1)  #35 (line in Coconut source)
+                            _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, Identity, 'Identity', 1)  # type: _coconut.matched_fields  #35 (line in Coconut source)
                             if _coconut_match_temp_5 is not None:  #35 (line in Coconut source)
                                 _coconut_match_set_name_rest = _coconut_match_temp_5[0]  #35 (line in Coconut source)
                                 if not _coconut_match_kwargs:  #35 (line in Coconut source)
@@ -329,7 +329,7 @@ if TYPE_CHECKING:  # (a case def rather than either, so that it's a tail call)  
 
         return _coconut.typing.cast(_coconut.typing.Any, ...)  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
     def _coconut_case_def_exhaustiveness_check_0_1(result: Either[T.Any, T.Any]) -> None:  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
-        if _coconut.isinstance(result, Left) or _coconut.isinstance(result, Right):  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
+        if _coconut.isinstance(result, _coconut.unhandled_data_type(Left, 1)[0] or Left) or _coconut.isinstance(result, _coconut.unhandled_data_type(Right, 1)[0] or Right):  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
             pass  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
         else:  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
             _coconut.match_must_be_total(result)  # (a case def rather than either, so that it's a tail call)  #108 (line in Coconut source)
@@ -352,7 +352,7 @@ else:  # (a case def rather than either, so that it's a tail call)  #108 (line i
             if _coconut_match_args_len == 1:  #110 (line in Coconut source)
                 _coconut_match_temp_6 = _coconut_match_args[0]  #110 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_6, Left):  #110 (line in Coconut source)
-                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Left, 'Left', 1)  #110 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Left, 'Left', 1)  # type: _coconut.matched_fields  #110 (line in Coconut source)
                     if _coconut_match_temp_7 is not None:  #110 (line in Coconut source)
                         _coconut_match_set_name_x = _coconut_match_temp_7[0]  #110 (line in Coconut source)
                         if not _coconut_match_kwargs:  #110 (line in Coconut source)
@@ -370,7 +370,7 @@ else:  # (a case def rather than either, so that it's a tail call)  #108 (line i
             if _coconut_match_args_len == 1:  #111 (line in Coconut source)
                 _coconut_match_temp_8 = _coconut_match_args[0]  #111 (line in Coconut source)
                 if _coconut.isinstance(_coconut_match_temp_8, Right):  #111 (line in Coconut source)
-                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Right, 'Right', 1)  #111 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Right, 'Right', 1)  # type: _coconut.matched_fields  #111 (line in Coconut source)
                     if _coconut_match_temp_9 is not None:  #111 (line in Coconut source)
                         _coconut_match_set_name_rest = _coconut_match_temp_9[0]  #111 (line in Coconut source)
                         if not _coconut_match_kwargs:  #111 (line in Coconut source)
@@ -453,7 +453,7 @@ def _interleaved(steps: _coconut.typing.Iterable[T.Any]) -> Either[T.Any, T.Any]
             _coconut_match_set_name_x = _coconut_sentinel  #155 (line in Coconut source)
             x = _coconut_sentinel  #155 (line in Coconut source)
         if _coconut.isinstance(_coconut_match_comp_item_0, Left):  #155 (line in Coconut source)
-            _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_comp_item_0, Left, 'Left', 1)  #155 (line in Coconut source)
+            _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_comp_item_0, Left, 'Left', 1)  # type: _coconut.matched_fields  #155 (line in Coconut source)
             if _coconut_match_temp_10 is not None:  #155 (line in Coconut source)
                 _coconut_match_set_name_x = _coconut_match_temp_10[0]  #155 (line in Coconut source)
                 _coconut_match_check_2 = True  #155 (line in Coconut source)
