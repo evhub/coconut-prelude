@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8f78e0aa
+# __coconut_hash__ = 0xeb40a5a6
 
 # Compiled with Coconut version 3.4.0-post_dev35
 # This file was compiled from ../../prelude-source/tests/test_path.coco by the Coconut compiler; edit that file rather than this one.
@@ -268,7 +268,7 @@ _directories = ["", *(d + "/" for d in [*_filenames, "."])]  #142 (line in Cocon
 
 @pytest.mark.parametrize("parse, drive", [(parseRelFile, ""), (parseAbsFile, "/")])  #145 (line in Coconut source)
 @pytest.mark.parametrize("extension", [".foo", ".foo.", ".foo.."])  #146 (line in Coconut source)
-@pytest.mark.parametrize("directory, name", product(_directories, _filenames))  #147 (line in Coconut source)
+@pytest.mark.parametrize("directory, name", list(product(_directories, _filenames)))  #147 (line in Coconut source)
 def test_extensions(parse, drive, extension, directory, name):  #148 (line in Coconut source)
     path = fromJust(_maybe(parse(drive + directory + name)))  #149 (line in Coconut source)
     extended = fromJust(_maybe(parse(drive + directory + name + extension)))  #150 (line in Coconut source)

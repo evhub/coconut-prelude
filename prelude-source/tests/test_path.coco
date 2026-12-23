@@ -144,7 +144,7 @@ _directories = ["", *(d + "/" for d in [*_filenames, "."])]
 
 @pytest.mark.parametrize("parse, drive", [(parseRelFile, ""), (parseAbsFile, "/")])
 @pytest.mark.parametrize("extension", [".foo", ".foo.", ".foo.."])
-@pytest.mark.parametrize("directory, name", product(_directories, _filenames))
+@pytest.mark.parametrize("directory, name", list(product(_directories, _filenames)))
 def test_extensions(parse, drive, extension, directory, name):
     path = fromJust(_maybe(parse(drive + directory + name)))
     extended = fromJust(_maybe(parse(drive + directory + name + extension)))

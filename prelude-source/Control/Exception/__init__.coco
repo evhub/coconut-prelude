@@ -35,6 +35,7 @@ from prelude.base.masking import (
     Unmasked,
     MaskedInterruptible,
     MaskedUninterruptible,
+    _interruptible_point,
     _masking_state,
     _stronger,
     _with_mask,
@@ -424,7 +425,7 @@ def interruptible[A](action: IO[A]) -> IO[A] =
 #: allowInterrupt :: IO ()
 #: -- raises an exception that's been thrown to the thread, if there is one,
 #: --  even inside mask
-allowInterrupt: IO[Unit] = interruptible(IO.__pure__(()))
+allowInterrupt: IO[Unit] = IO(() => _interruptible_point() or ())
 
 
 def _run_thread(state: MaskingState, action: T.Any) -> None:

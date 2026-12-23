@@ -464,6 +464,7 @@ make watch    # recompile on changes
 - New: `FRP.Yampa` (**Yampa**): functional reactive programming, with `@proc` for arrow notation.
 - New: `Data.Map.Monoidal`, `Data.IntMap.Monoidal`, and `Data.HashMap.Monoidal` (**monoidal-containers**), and `Data.MemoTrie` (**MemoTrie**).
 - A new example, `examples/bouncing.coco`: balls that bounce in a box, as an animated GIF.
+- An exception thrown to a thread (by `killThread`, `cancel`, `timeout`, …) can't be lost any more if it arrives while Python finalizes a socket that was never closed. Python ignores it then, so whatever waited for the thread to end could wait forever.
 - Compiled with coconut-develop 3.4.0.post0.dev35.
 
 ## Changes in 0.40.0

@@ -1,7 +1,9 @@
 """Tests for asynchronous exceptions: throwTo, killThread, mask, and the bracket family under them."""
 
-import time
+import socket
 import threading
+import time
+import warnings
 import typing as T
 
 from prelude import Left, Right, Just, nothing, pure, seqM, bind, \fmap
@@ -16,9 +18,11 @@ from prelude.Control.Concurrent import (
     waitThread,
 )
 from prelude.Control.Concurrent.MVar import newEmptyMVar, putMVar, takeMVar
+from prelude.Control.Monad import replicateM_
 from prelude.System.Timeout import timeout
 from prelude.Control.Exception import (
     ThreadKilled,
+    allowInterrupt,
     AsyncException,
     Handler,
     catches,
@@ -293,3 +297,45 @@ def test_an_exception_never_leaves_a_thread_masked() -> None:
     results = [unIO(timeout(100 + 37 * i, churn(10**5))) for i in range(100)]
     assert results == [nothing] * 100
     assert unIO(getMaskingState) == Unmasked()
+
+
+def test_exceptions_that_python_ignores_are_not_lost(monkeypatch) -> None:
+    # Python ignores exceptions while it warns about a socket that was never closed, unless they're warnings
+    warned = threading.Event()
+
+    def show(*_: T.Any, **_kwargs: T.Any) -> None:
+        warned.set()
+        while True:
+            time.sleep(0.001)
+
+    monkeypatch.setattr(warnings, "showwarning", show)
+    with warnings.catch_warnings():
+        warnings.simplefilter("always")
+        thread = unIO(forkIO(IO(() => socket.socket() and ()) `seqM` threadDelay(10**8)))
+        assert warned.wait(10)
+        unIO(killThread(thread))
+        thread.thread.join(10)
+    assert not thread.thread.is_alive()
+
+
+def test_a_caught_exception_does_not_come_back() -> None:
+    caught: T.List[str] = []
+
+    def body(unmask: T.Any) -> T.Any:
+        wait_once = catch(
+            unmask(threadDelay(10_000_000)), def (e: ThreadKilled) => IO(() => caught.append(type(e).__name__))
+        )
+        return replicateM_(20, wait_once `seqM` allowInterrupt) `seqM` unmask(threadDelay(20_000)) `seqM` IO(
+            () => caught.append("done")
+        )
+
+    thread = unIO(forkIOWithUnmask(body))
+
+    def throw_and_wait(i: int) -> None:
+        unIO(throwTo(thread, ThreadKilled()))
+        while len(caught) <= i:
+            time.sleep(0.0005)
+
+    consume(map(throw_and_wait, range(20)))
+    thread.thread.join(10)
+    assert caught == ["ThreadKilled"] * 20 + ["done"]

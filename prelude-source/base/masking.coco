@@ -14,6 +14,7 @@ old one.
 
 import typing as T
 import ctypes as _ctypes
+import opcode as _opcode
 import signal as _signal
 import sys as _sys
 import threading as _threading
@@ -37,6 +38,8 @@ _mask_states: T.Dict[int, MaskingState] = {}
 _pending: T.Dict[int, _deque[BaseException]] = {}
 #: the throws in progress: the target's ident and the exception, by a key for each
 _throwing: T.Dict[object, (int; BaseException)] = {}
+#: the last exception raised in each thread from another, and the traceback that it had before, until it's clear what became of it
+_arriving: T.Dict[int, (BaseException; _types.TracebackType?)] = {}
 
 
 def _masking_state() -> MaskingState =
@@ -66,6 +69,59 @@ def _raise_pending(me: int) -> None:
         raise exc
 
 
+def _raises_again(code: bytes, at: int) -> bool =
+    """
+    Whether a function whose last instruction was at that place ended with a
+    finally block, or with except clauses that were all for something else.
+    (Before 3.11, one that raises something else can end the same way.)
+    """
+    code[at] == _opcode.opmap["RERAISE"] and (
+        _sys.version_info >= (3, 11) or _opcode.opmap["RAISE_VARARGS"] not in code[::2]
+    )
+
+
+def _was_swallowed(me: int, exc: BaseException) -> bool?:
+    """
+    Whether an exception that arrived in this thread was dropped by C code
+    (None if it's still being handled). When a socket that was never closed
+    is finalized, for example, Python calls the warnings module, and ignores
+    whatever it raises.
+
+    An exception's traceback gets each frame that it goes through, so it was
+    dropped if the last of them ended by raising it.
+    """
+    last = exc.__traceback__
+    if last is None:
+        return False
+    elif _is_running(last.tb_frame, me):
+        # (either in a handler, or a finally block, or else it was caught)
+        return None if exc in unfold(_context, _sys.exc_info()[1])$[:100] else False
+    at = last.tb_frame.f_lasti
+    return at == last.tb_lasti or _raises_again(last.tb_frame.f_code.co_code, at)
+
+
+case def _context:
+    """Steps from an exception to the one being handled when it was raised, for unfold."""
+    type(exc: BaseException?) -> (BaseException; BaseException?)?
+    case(None) = None
+    case(exc) = (exc, exc.__context__)
+
+
+def _recover(me: int) -> None:
+    """If the last exception thrown to this thread arrived but was swallowed, it's waiting for the thread again."""
+    exc, before = _arriving[me]
+    # after these, it isn't still on its way, so if it has no new traceback it was
+    # dropped before it was made (which before Python 3.12 is only when it's handled)
+    _wait_for_throws((tid, _) => tid == me)
+    _checkpoint()
+    swallowed = exc.__traceback__ is before or _was_swallowed(me, exc)
+    if swallowed is None:
+        return
+    _arriving.pop(me, None)  # NOQA (it's clear what became of it)
+    if swallowed and not getattr(exc, "_withdrawn", False):
+        _pending.setdefault(me, _deque()).appendleft(exc)  # NOQA (exceptions waiting for this thread)
+
+
 def _checkpoint() -> None:
     """Python delivers a thrown exception by the time a function has been called, so calling this lets it arrive."""
 
@@ -79,6 +135,8 @@ def _set_mask(me: int, state: MaskingState) -> None:
     _mask_states[me] = state  # NOQA (per-thread masking state)
     _wait_for_throws((tid, _) => tid == me)
     _checkpoint()
+    if me in _arriving:
+        _recover(me)
     if state `isinstance` Unmasked:
         _raise_pending(me)
 
@@ -107,9 +165,15 @@ def _masked[A](func: () -> A) -> A =
 
 
 def _interruptible_point() -> None:
-    """Raises the first exception thrown to this thread if it's masked interruptibly (an unmasked thread gets them at once anyway)."""
+    """
+    Raises the first exception thrown to this thread, unless it's masked
+    uninterruptibly (an unmasked thread gets them at once, except for one
+    that was swallowed).
+    """
     me = _threading.get_ident()
-    if _mask_states.get(me) `isinstance` MaskedInterruptible:
+    if me in _arriving:
+        _recover(me)
+    if me in _pending and not _mask_states.get(me) `isinstance` MaskedUninterruptible:
         _raise_pending(me)
 
 
@@ -133,6 +197,7 @@ def _run_forked(state: MaskingState, func: () -> T.Any) -> None:
         _wait_for_throws((tid, _) => tid == me)
         _mask_states.pop(me, None)  # NOQA (per-thread masking state)
         _pending.pop(me, None)  # NOQA (exceptions waiting for this thread)
+        _arriving.pop(me, None)  # NOQA (what was thrown to this thread)
 
 
 def _wait_for_start(thread: _threading.Thread) -> None:
@@ -229,6 +294,11 @@ def _async_raise(thread_ident: int, exc: BaseException) -> None:
     """Raises exc in another thread (CPython raises an instance of the class it's given, so the class makes exc itself)."""
     if not getattr(_sys.unraisablehook, "_throws_again", False):
         _sys.unraisablehook = _throwing_again(_sys.unraisablehook)  # NOQA (see _throwing_again)
+    # (what became of an exception that's thrown to several threads can't be told, since it has only one traceback)
+    if getattr(exc, "_thrown_to", thread_ident) == thread_ident:
+        _arriving[thread_ident] = (exc, exc.__traceback__)  # NOQA (in case it's swallowed)
+    else:
+        _arriving.pop(getattr(exc, "_thrown_to"), None)  # NOQA (see above)
     setattr(exc, "_thrown_to", thread_ident)  # NOQA (so that _throwing_again can recognize it)
     carrier = type(type(exc).__name__, (type(exc),), {"__new__": (def (cls, *args, **kwargs) => exc)})
     _ctypes.pythonapi.PyThreadState_SetAsyncExc(_ctypes.c_ulong(thread_ident), _ctypes.py_object(carrier))
@@ -268,6 +338,7 @@ def _throwing_again(hook: T.Any -> T.Any) -> T.Any -> T.Any:
         if getattr(exc, "_thrown_to", None) != _threading.get_ident():
             hook(unraisable)
         else:
+            _arriving.pop(_threading.get_ident(), None)  # NOQA (it's thrown again below)
             _threading.Thread(
                 target=_throw_after$(_sys._getframe(), _threading.current_thread(), exc), daemon=True
             ).start()
