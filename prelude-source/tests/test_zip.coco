@@ -1,0 +1,263 @@
+"""Tests for Codec.Archive.Zip (the zip-archive package), with Python's zipfile."""
+
+import io
+import os
+import typing as T
+import zipfile
+
+import pytest
+
+from prelude import Just, Left, Right, nothing
+from prelude.base.io import unIO
+from prelude.Codec.Archive.Zip import (
+    Archive,
+    CRC32Mismatch,
+    CannotWriteEncryptedEntry,
+    Deflate,
+    Entry,
+    NoCompression,
+    OptDestination,
+    OptLocation,
+    OptPreserveSymbolicLinks,
+    OptRecursive,
+    OptVerbose,
+    PKWAREEncryption,
+    UnsafePath,
+    Zip64NotSupported,
+    ZipOption,
+    addEntryToArchive,
+    addFilesToArchive,
+    deleteEntryFromArchive,
+    emptyArchive,
+    entryCMode,
+    extractFilesFromArchive,
+    filesInArchive,
+    findEntryByPath,
+    fromArchive,
+    fromEncryptedEntry,
+    fromEntry,
+    isEncryptedEntry,
+    isEntrySymbolicLink,
+    readEntry,
+    symbolicLinkEntryTarget,
+    toArchive,
+    toArchiveOrFail,
+    toEntry,
+    writeEntry,
+    writeSymbolicLinkEntry,
+)
+from prelude.Data.Binary import decode, encode
+from prelude.tests.helpers import raised
+
+WORK = b"all work and no play" * 50
+ARCHIVE = Archive([toEntry("dir/work.txt", 1000000000, WORK), toEntry("é", 0, b"hi"), toEntry("dir/", 0, b"")])
+
+
+def test_round_trip() -> None:
+    work, short, _ = ARCHIVE.zEntries
+    assert (work.eCompressionMethod, short.eCompressionMethod) == (Deflate(), NoCompression())
+    assert (fromEntry(work), fromEntry(short)) == (WORK, b"hi")
+    again = toArchive(fromArchive(ARCHIVE))
+    assert filesInArchive(again) == ["dir/work.txt", "é", "dir/"]
+    assert again.zEntries[0] == work and again.zEntries[1] == short._replace(eLastModified=315532800)
+    whole = ARCHIVE._replace(zSignature=Just(b"signed"), zComment=b"PK\5\6 a comment")
+    assert toArchive(fromArchive(whole))._replace(zEntries=[]) == whole._replace(zEntries=[])
+    assert toArchive(fromArchive(emptyArchive)) == emptyArchive == decode(Archive, encode(emptyArchive))
+    assert decode(Archive, encode(ARCHIVE)) == again
+
+
+def test_zipfile_reads_it() -> None:
+    with zipfile.ZipFile(io.BytesIO(fromArchive(ARCHIVE._replace(zComment=b"hello")))) as archive:
+        assert archive.testzip() is None and archive.comment == b"hello"
+        assert archive.namelist() == ["dir/work.txt", "é", "dir/"]
+        assert archive.read("dir/work.txt") == WORK
+        assert archive.getinfo("dir/work.txt").date_time == (2001, 9, 9, 1, 46, 40)
+
+
+class Unseekable(io.RawIOBase):
+    """A file that a zip has to be written to in order, with sizes after contents."""
+
+    def __init__(self) -> None:
+        self.written = bytearray()
+
+    def writable(self) -> bool = True
+
+    def write(self, b: T.Any, /) -> int:
+        self.written.extend(b)
+        return len(b)
+
+
+@pytest.mark.parametrize("method", [zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED])
+def test_reads_zipfiles(method: int) -> None:
+    out = Unseekable()
+    with zipfile.ZipFile(T.cast(T.Any, out), "w", method) as archive:
+        archive.writestr(zipfile.ZipInfo("PK\7\x08.txt", (2020, 1, 2, 3, 4, 6)), WORK + b"PK\7\x08", method)
+        archive.writestr("b/é", b"PK\5\6")
+    contents = bytes(out.written)
+    found = toArchive(contents)
+    assert filesInArchive(found) == ["PK\7\x08.txt", "b/é"]
+    assert [fromEntry(entry) for entry in found.zEntries] == [WORK + b"PK\7\x08", b"PK\5\6"]
+    assert found.zEntries[0].eLastModified == 1577934246
+    # a program can come before the archive
+    assert toArchive(b"#!/bin/sh PK\1\2" + contents) == found
+
+
+def test_failures() -> None:
+    contents = fromArchive(ARCHIVE)
+    assert toArchiveOrFail(b"") == Left("Did not find end of central directory signature")
+    assert toArchiveOrFail(contents[:-1]) == Left("Did not find end of central directory signature")
+    assert toArchiveOrFail(b"XX" + contents[2:]) == Left("Unable to find data at offset 0")
+    assert toArchiveOrFail(contents.replace(b"\x14\0\0\x08\x08\0", b"\x14\0\0\x08\x63\0")) == Left(
+        "Unknown compression method 99"
+    )
+    assert "end of central directory" in str(raised(() => toArchive(b"")))
+    assert toArchiveOrFail(contents) == Right(toArchive(contents))
+
+
+def test_limits() -> None:
+    many = Archive([toEntry("a", 0, b"")] * 65535)
+    assert raised(() => fromArchive(many)) == Zip64NotSupported("65535 or more entries require ZIP64")
+    # times that it doesn't have become the nearest that it does
+    times = Archive([toEntry("future", 99999999999, b""), toEntry("past", -99999, b"")])
+    assert [entry.eLastModified for entry in toArchive(fromArchive(times)).zEntries] == [4354819198, 315532800]
+
+
+def test_names() -> None:
+    contents = fromArchive(Archive([toEntry("??", 0, b"")]))
+    old = contents.replace(b"\x14\0\0\x08", b"\x14\0\0\0")
+    assert filesInArchive(toArchive(old.replace(b"??", b"\x82a"))) == ["éa"]
+    assert filesInArchive(toArchive(contents.replace(b"??", b"\xc3\xa9"))) == ["é"]
+    assert filesInArchive(toArchive(contents.replace(b"??", b"\x82a"))) == ["\ufffda"]
+    assert [toEntry(path, 0, b"").eRelativePath for path in ["./a//b", "/c", "d/./e/"]] == ["a/b", "c", "d/e/"]
+
+
+def test_entries() -> None:
+    new = toEntry("./dir/work.txt", 0, b"play")
+    changed = addEntryToArchive(new, ARCHIVE)
+    assert filesInArchive(changed) == ["dir/work.txt", "é", "dir/"]
+    assert findEntryByPath("dir//work.txt", changed) == Just(new) and findEntryByPath("work.txt", changed) == nothing
+    assert filesInArchive(deleteEntryFromArchive("./é", changed)) == ["dir/work.txt", "dir/"]
+
+
+# (from zip-archive's own tests: its password is s3cr3t)
+ENCRYPTED = bytes.fromhex("""
+    504b03040a00090000002773814d68688aea140000000800000008001c00746573742e7478745554
+    090003ba8b025cba8b025c75780b000104f60100000414000000a84ed8677fa903b8dfbc903f0469
+    569ca007196e504b070868688aea1400000008000000504b01021e030a00090000002773814d6868
+    8aea1400000008000000080018000000000001000000a48100000000746573742e74787455540500
+    03ba8b025c75780b000104f60100000414000000504b050600000000010001004e00000066000000
+    0000
+""")
+
+
+def test_encrypted(tmp_path: T.Any) -> None:
+    archive = toArchive(ENCRYPTED)
+    entry, = archive.zEntries
+    assert isEncryptedEntry(entry) and not isEncryptedEntry(ARCHIVE.zEntries[0])
+    assert fromEncryptedEntry("s3cr3t", entry) == Just(b"SUCCESS\n")
+    assert fromEncryptedEntry("INCORRECT", entry) == nothing
+    short = toEntry("short", 0, b"short")._replace(eEncryptionMethod=PKWAREEncryption(0))
+    assert fromEncryptedEntry("password", short) == nothing
+    assert fromEncryptedEntry("unused", ARCHIVE.zEntries[0]) == Just(WORK)
+    error = raised(() => unIO(extractFilesFromArchive([OptDestination(str(tmp_path))], archive)))
+    assert error == CannotWriteEncryptedEntry("test.txt")
+
+
+# Files:
+
+
+@pytest.fixture
+def files(tmp_path: T.Any, monkeypatch: T.Any) -> T.Any:
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "src" / "inner").mkdir(parents=True)
+    (tmp_path / "src" / "a.txt").write_bytes(WORK)
+    (tmp_path / "src" / "inner" / "run").write_bytes(b"#!/bin/sh")
+    os.chmod(tmp_path / "src" / "inner" / "run", 0o750)
+    os.utime(tmp_path / "src" / "a.txt", (1000000000, 1000000000))
+    os.symlink("a.txt", tmp_path / "src" / "link")
+    os.symlink("inner", tmp_path / "src" / "to_inner")
+    os.symlink("..", tmp_path / "src" / "up")
+    return tmp_path
+
+
+def adding(opts: T.List[ZipOption], paths: T.List[str]) -> Archive =
+    unIO(addFilesToArchive(opts, emptyArchive, paths))
+
+
+def test_add_files(files: T.Any, capsys: T.Any) -> None:
+    assert filesInArchive(adding([], ["src", "src/a.txt", "./src/a.txt"])) == ["src/", "src/a.txt"]
+    assert capsys.readouterr().err == ""
+    keeping: T.List[ZipOption] = [OptRecursive(), OptPreserveSymbolicLinks()]
+    everything = ["src/", "src/a.txt", "src/inner/", "src/inner/run", "src/link", "src/to_inner", "src/up"]
+    assert filesInArchive(adding(keeping, ["src"])) == everything == filesInArchive(adding(keeping, ["."]))
+    # (following links, but not one to a directory that it's in)
+    followed = filesInArchive(adding([OptRecursive()], ["src"]))
+    assert followed[:7] == everything[:6] + ["src/to_inner/run"] and "src/up/src/" not in followed
+    old = unIO(addFilesToArchive([], Archive([toEntry("b", 0, b""), toEntry("src/a.txt", 0, b"")]), ["src/a.txt"]))
+    assert filesInArchive(old) == ["src/a.txt", "b"] and fromEntry(old.zEntries[0]) == WORK
+
+
+def test_locations(files: T.Any, capsys: T.Any) -> None:
+    assert filesInArchive(adding([OptVerbose(), OptLocation("x/y", True)], ["src/a.txt"])) == ["x/y/src/a.txt"]
+    assert capsys.readouterr().err == "  adding: x/y/src/a.txt (deflated 97%)\n"
+    assert filesInArchive(adding([OptLocation("x/y", False)], ["src/a.txt"])) == ["x/y/a.txt"]
+
+
+def test_extract(files: T.Any, capsys: T.Any) -> None:
+    opts: T.List[ZipOption] = [OptRecursive(), OptPreserveSymbolicLinks(), OptDestination("out")]
+    archive = toArchive(fromArchive(adding(opts, ["src"])))
+    unIO(extractFilesFromArchive(opts, archive))
+    out = files / "out" / "src"
+    assert (out / "link").read_bytes() == WORK == (out / "a.txt").read_bytes()
+    assert (os.readlink(out / "to_inner"), os.readlink(out / "up")) == ("inner", "..")
+    assert os.stat(out / "inner" / "run").st_mode & 0o777 == 0o750
+    assert os.stat(out / "a.txt").st_mtime == 1000000000
+    # again, over the files that are there, and saying so
+    unIO(extractFilesFromArchive([*opts, OptVerbose()], archive))
+    said = capsys.readouterr().err.splitlines()
+    assert said[:2] == [" inflating: out/src/a.txt", "extracting: out/src/inner/run"]
+    assert said[2] == "linking out/src/link to a.txt"
+    # without the option, links are files of what they're to
+    unIO(extractFilesFromArchive([OptDestination("plain")], archive))
+    assert (files / "plain" / "src" / "link").read_bytes() == b"a.txt"
+    assert not list(files.rglob("*.tmp"))
+
+
+def test_read_entry(files: T.Any) -> None:
+    link = unIO(readEntry([], "src/link"))
+    assert isEntrySymbolicLink(link) and symbolicLinkEntryTarget(link) == Just("a.txt")
+    run = unIO(readEntry([], "src/inner/run"))
+    assert entryCMode(run) & 0o777 == 0o750 and symbolicLinkEntryTarget(run) == nothing
+    unIO(writeEntry([OptDestination("out")], run))
+    assert (files / "out" / "src" / "inner" / "run").read_bytes() == b"#!/bin/sh"
+
+
+def test_damaged(files: T.Any) -> None:
+    entry = toEntry("a", 0, b"damaged")._replace(eCRC32=0xDEADBEEF)
+    (files / "a").write_bytes(b"original")
+    assert raised(() => unIO(writeEntry([], entry))) == CRC32Mismatch("a")
+    assert (files / "a").read_bytes() == b"original" and sorted(os.listdir(files)) == ["a", "src"]
+
+
+def link(path: str, target: str) -> Entry =
+    toEntry("x", 0, target.encode())._replace(
+        eRelativePath=path, eVersionMadeBy=0x0300, eExternalFileAttributes=0o120777 << 16,
+    )
+
+
+def test_unsafe_paths(tmp_path: T.Any) -> None:
+    opts: T.List[ZipOption] = [OptPreserveSymbolicLinks(), OptDestination(str(tmp_path / "out"))]
+
+    def problem(*entries: Entry) -> T.Any = raised(() => unIO(extractFilesFromArchive(opts, Archive(list(entries)))))
+
+    evil = [toEntry("x", 0, b"")._replace(eRelativePath=path) for path in ["../evil", "/absolute/evil", "a/../../b"]]
+    assert list(map(problem, evil)) == [UnsafePath("../evil"), UnsafePath("/absolute/evil"), UnsafePath("a/../../b")]
+    assert raised(() => unIO(writeSymbolicLinkEntry(opts, link("../evil", "/tmp")))) == UnsafePath("../evil")
+    # a link that's made through another one
+    (tmp_path / "outside").mkdir()
+    assert problem(link("sub", str(tmp_path / "outside")), link("sub/inner", "anywhere")) == UnsafePath("sub/inner")
+    assert os.listdir(tmp_path / "outside") == []
+    # names that only look like they go up are fine
+    fine = Archive([toEntry(".rc", 0, b"dot"), toEntry("sub/Hello..ciao", 0, b"dots"), toEntry("a/../b", 0, b"c")])
+    unIO(extractFilesFromArchive([OptDestination(str(tmp_path / "fine"))], fine))
+    assert sorted(os.listdir(tmp_path / "fine")) == [".rc", "a", "b", "sub"]

@@ -1,0 +1,213 @@
+"""
+Codec.Archive.Tar (the tar package): reading and writing tar archives.
+
+    await create("backup.tar", ".", ["src", "README.md"])
+    await extract("restored", "backup.tar")
+
+An archive is a sequence of entries, which are read lazily, so it can be
+listed or searched without unpacking it:
+
+    import prelude.Codec.Archive.Tar as Tar
+
+    archive = await readFile("backup.tar")    # from Data.ByteString
+    [Tar.entryPath(entry) for entry in Tar.read(archive)]
+
+Going over entries raises an error if there is one; Next, Done, and Fail are
+for handling it as a value. It works with the compression of
+Codec.Compression.GZip:
+
+    writeFile("backup.tar.gz", GZip.compress(Tar.write(await Tar.pack(".", ["src"]))))
+    await Tar.unpack("restored", Tar.read(GZip.decompress(await readFile("backup.tar.gz"))))
+
+unpack and extract don't write outside of the directory they're given, even
+through links in the archive. To also check that everything is in one
+directory of its own:
+
+    Tar.unpackAndCheck(
+        entry => checkEntryTarbomb("src", entry) <|> checkEntrySecurity(entry),
+        ".",
+        Tar.read(archive),
+    )
+
+Codec.Archive.Tar.Entry has more of what's in an entry, Check other checks,
+and Index a way to read just one file of a large archive. The type of entries
+is Entry in the Entry module, and isn't here since it has the module's name.
+"""
+
+import typing as T
+
+from prelude.base.classes import seqM
+from prelude.base.io import IO, Unit
+from prelude.base.types import nothing
+from prelude.Codec.Archive.Tar.Check import checkEntrySecurity
+from prelude.Codec.Archive.Tar.Index import hSeekEndEntryOffset
+from prelude.System.IO import ReadWriteMode, withBinaryFile
+from prelude.Codec.Archive.Tar.LongNames import (
+    DecodeLongNamesError,
+    NoLinkEntryAfterTypeKEntry,
+    TwoTypeKEntries,
+    TwoTypeLEntries,
+    decodeLongNames,
+    encodeLongNames,
+)  # NOQA (re-exported)
+from prelude.Codec.Archive.Tar.Pack import (
+    pack,
+    packAndCheck,
+    pack_,
+)  # NOQA (re-exported)
+from prelude.Codec.Archive.Tar.Read import (
+    BadTrailer,
+    ChecksumIncorrect,
+    FormatError,
+    HeaderBadNumericEncoding,
+    NotTarFormat,
+    ShortTrailer,
+    TrailingJunk,
+    TruncatedArchive,
+    UnrecognisedTarFormat,
+    read,
+)  # NOQA (re-exported)
+from prelude.Codec.Archive.Tar.Types import (
+    BlockDevice,
+    CharacterDevice,
+    Directory,
+    Done,
+    Entries,
+    EntryContent,
+    Fail,
+    GenEntries,
+    GenEntry,
+    GenEntryContent,
+    HardLink,
+    NamedPipe,
+    Next,
+    NormalFile,
+    OtherEntryType,
+    SymbolicLink,
+    entryPath,
+    foldEntries,
+    foldlEntries,
+    mapEntries,
+    mapEntriesNoFail,
+    unfoldEntries,
+)  # NOQA (re-exported)
+from prelude.Codec.Archive.Tar.Unpack import (
+    unpack,
+    unpackAndCheck,
+)  # NOQA (re-exported)
+from prelude.Codec.Archive.Tar.Write import (
+    write,
+    writeEntry,
+    writeEntry_,
+    writeTrailer,
+    write_,
+)  # NOQA (re-exported)
+
+
+# (these are used again below, under their own names)
+import prelude.Codec.Archive.Tar.Pack as _Pack
+import prelude.Codec.Archive.Tar.Read as _Read
+import prelude.Codec.Archive.Tar.Unpack as _Unpack
+import prelude.Codec.Archive.Tar.Write as _Write
+
+
+def _write_all(file: T.Any, base: str, paths: str$[]) -> Unit:
+    """Writes files' entries, reading each of them only when it's written."""
+    entries = _Pack.packEach(_Pack.readFile, const(nothing), base, paths)
+    file.writelines(map(_Write.writeEntry, entries) :: [_Write.writeTrailer])
+    return ()
+
+
+def _create(tar: str, base: str, paths: str$[]) -> Unit:
+    with open(tar, "wb") as file:
+        return _write_all(file, base, paths)
+
+
+def create(tar: str, base: str, paths: str$[]) -> IO[Unit] =
+    """
+    create :: FilePath -> FilePath -> [FilePath] -> IO ()
+    -- writes an archive, of files and directories whose paths are relative to
+    --  base (and what's in the directories)
+    """
+    IO(() => _create(tar, base, paths))
+
+
+def _extract(base: str, tar: str) -> Unit:
+    with open(tar, "rb") as file:
+        return _Unpack.unpackEach(True, checkEntrySecurity, base, _Read.readFrom(_Read.takeFrom$(file)))
+
+
+def extract(base: str, tar: str) -> IO[Unit] =
+    """
+    extract :: FilePath -> FilePath -> IO ()
+    -- unpacks an archive in a directory. (Raises a FormatError if it isn't an
+    --  archive, or a FileNameError if it would write outside of base)
+    """
+    IO(() => _extract(base, tar))
+
+
+def append(tar: str, base: str, paths: str$[]) -> IO[Unit] =
+    """
+    append :: FilePath -> FilePath -> [FilePath] -> IO ()
+    -- adds files to the end of an archive, or makes it if there isn't one
+    """
+    withBinaryFile(
+        tar,
+        ReadWriteMode(),
+        file => hSeekEndEntryOffset(file, nothing) `seqM` IO(() => _write_all(file, base, paths)),
+    )
+
+
+__all__ = [
+    "create",
+    "extract",
+    "append",
+    "encodeLongNames",
+    "decodeLongNames",
+    "DecodeLongNamesError",
+    "TwoTypeKEntries",
+    "TwoTypeLEntries",
+    "NoLinkEntryAfterTypeKEntry",
+    "pack",
+    "pack_",
+    "packAndCheck",
+    "read",
+    "FormatError",
+    "TruncatedArchive",
+    "ShortTrailer",
+    "BadTrailer",
+    "TrailingJunk",
+    "ChecksumIncorrect",
+    "NotTarFormat",
+    "UnrecognisedTarFormat",
+    "HeaderBadNumericEncoding",
+    "GenEntry",
+    "entryPath",
+    "GenEntryContent",
+    "EntryContent",
+    "NormalFile",
+    "Directory",
+    "SymbolicLink",
+    "HardLink",
+    "CharacterDevice",
+    "BlockDevice",
+    "NamedPipe",
+    "OtherEntryType",
+    "GenEntries",
+    "Entries",
+    "Next",
+    "Done",
+    "Fail",
+    "mapEntries",
+    "mapEntriesNoFail",
+    "foldEntries",
+    "foldlEntries",
+    "unfoldEntries",
+    "unpack",
+    "unpackAndCheck",
+    "write",
+    "writeEntry",
+    "write_",
+    "writeEntry_",
+    "writeTrailer",
+]

@@ -1,0 +1,65 @@
+"""
+Text.Earley (the Earley package): parsing with any context-free grammar,
+including ambiguous ones and ones that are recursive on the left, given as
+productions that are Applicative and Alternative.
+
+    data Add(left: Add | int, right: Add | int)
+
+    number = int <$> ("".join <$> some(satisfy(.isdigit()))) <?> "a number"
+
+    @nonterminal
+    def expr() -> Prod[Add | int] =
+        Add$ <$> expr <* namedToken("+") <*> expr <|> number
+
+    fullParses(parser(expr), "1+2+3")
+    # ([Add(Add(1, 2), 3), Add(1, Add(2, 3))], Report(5, ["+"], ""))
+
+A Grammar can also be a do block, whose nonterminals are made by rule, as in
+Haskell.
+"""
+
+from prelude.Text.Earley.Derived import list_, listLike, namedToken, satisfy, token  # NOQA (re-exported)
+from prelude.Text.Earley.Generator import Generator, exactly, generator, language, upTo  # NOQA (re-exported)
+from prelude.Text.Earley.Grammar import Grammar, Prod, named, nonterminal, rule, terminal  # NOQA (re-exported)
+from prelude.Text.Earley.Grammar import operator <?>  # NOQA (re-exported)
+from prelude.Text.Earley.Parser import (  # NOQA (re-exported)
+    Ended,  # NOQA (re-exported)
+    Parsed,  # NOQA (re-exported)
+    Parser,  # NOQA (re-exported)
+    Report,  # NOQA (re-exported)
+    Result,  # NOQA (re-exported)
+    allParses,  # NOQA (re-exported)
+    fullParses,  # NOQA (re-exported)
+    parser,  # NOQA (re-exported)
+    report,  # NOQA (re-exported)
+)
+
+
+__all__ = [
+    (<?>).__name__,
+    "Ended",
+    "Generator",
+    "Grammar",
+    "Parsed",
+    "Parser",
+    "Prod",
+    "Report",
+    "Result",
+    "allParses",
+    "exactly",
+    "fullParses",
+    "generator",
+    "language",
+    "list_",
+    "listLike",
+    "named",
+    "namedToken",
+    "nonterminal",
+    "parser",
+    "report",
+    "rule",
+    "satisfy",
+    "terminal",
+    "token",
+    "upTo",
+]

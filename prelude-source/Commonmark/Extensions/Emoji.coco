@@ -1,0 +1,59 @@
+"""
+Commonmark.Extensions.Emoji: ":smile:", with the names of Text.Emoji.
+"""
+
+import typing as T
+
+from prelude.base.classes import \pure
+from prelude.base.do_notation import do
+from prelude.base.instances import instance, noInstance, overloaded
+from prelude.base.types import maybe
+from prelude.Commonmark.Html import Html, addAttribute, htmlInline, htmlText
+from prelude.Commonmark.Inlines import InlineParser, getOutput, startsWith, withAttributes
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import Symbol, WordChars, untokenize
+from prelude.Commonmark.TokParsers import symbol, takeWhileTok
+from prelude.Text.Emoji import emojiFromAlias
+from prelude.Text.Parsec import lazy, parserFail, try_
+
+
+@overloaded
+def emoji(tp: T.Any, name: str, text: str) -> T.Any =
+    """
+    emoji :: HasEmoji a => Text -> Text -> a
+    -- from its name, and the emoji itself. First, it's given the type of the
+    --  result, which implements this with a static method __emoji__
+    """
+    noInstance("HasEmoji", tp)
+
+
+@instance(Html)
+class _HtmlEmoji:
+    @staticmethod
+    def __emoji__(name: str, text: str) -> Html =
+        addAttribute(("class", "emoji"), addAttribute(("data-emoji", name), htmlInline("span", htmlText(text))))
+
+
+@lazy
+@do
+async def _parse_emoji() -> InlineParser[T.Any]:
+    await symbol(":")
+    toks = await takeWhileTok(tok => tok.tokType `isinstance` WordChars or tok.tokContents in ("_", "+", "-"))
+    await symbol(":")
+    output = await getOutput
+    name = untokenize(toks)
+    return maybe(parserFail("emoji not found"), found => pure(emoji(output, name, found)), emojiFromAlias(name))
+
+
+#: parseEmoji :: (Monad m, HasEmoji a) => InlineParser m a
+parseEmoji: InlineParser[T.Any] = try_(_parse_emoji)
+
+#: emojiSpec :: (Monad m, IsBlock il bl, IsInline il, HasEmoji il) => SyntaxSpec m il bl
+emojiSpec = SyntaxSpec(syntaxInlineParsers=[startsWith([Symbol(":")], withAttributes(parseEmoji))])
+
+
+__all__ = [
+    "emoji",
+    "parseEmoji",
+    "emojiSpec",
+]

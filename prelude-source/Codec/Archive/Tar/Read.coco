@@ -1,0 +1,231 @@
+"""
+Codec.Archive.Tar.Read: a tar archive's entries, from its bytes.
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, nothing
+from prelude.Codec.Archive.Tar.Types import (
+    BlockDevice,
+    CharacterDevice,
+    Directory,
+    Entries,
+    Entry,
+    EntryContent,
+    Format,
+    GenEntry,
+    GnuFormat,
+    HardLink,
+    LinkTarget,
+    NamedPipe,
+    NormalFile,
+    OtherEntryType,
+    Ownership,
+    SymbolicLink,
+    TarPath,
+    UstarFormat,
+    V7Format,
+    unfoldEntries,
+)
+
+
+class FormatError(Exception):
+    """
+    data FormatError
+      = TruncatedArchive | ShortTrailer | BadTrailer | TrailingJunk | ChecksumIncorrect
+      | NotTarFormat | UnrecognisedTarFormat | HeaderBadNumericEncoding
+    """
+    _problem = ""
+
+    def __str__(self) -> str = self._problem
+
+    def __eq__(self, other: object) -> bool = type(self) is type(other)
+
+    def __hash__(self) -> int = hash(type(self))
+
+
+class TruncatedArchive(FormatError):
+    """TruncatedArchive :: FormatError"""
+    _problem = "truncated tar archive"
+
+
+class ShortTrailer(FormatError):
+    """ShortTrailer :: FormatError"""
+    _problem = "short tar trailer"
+
+
+class BadTrailer(FormatError):
+    """BadTrailer :: FormatError"""
+    _problem = "bad tar trailer"
+
+
+class TrailingJunk(FormatError):
+    """TrailingJunk :: FormatError"""
+    _problem = "tar file has trailing junk"
+
+
+class ChecksumIncorrect(FormatError):
+    """ChecksumIncorrect :: FormatError"""
+    _problem = "tar checksum error"
+
+
+class NotTarFormat(FormatError):
+    """NotTarFormat :: FormatError"""
+    _problem = "data is not in tar format"
+
+
+class UnrecognisedTarFormat(FormatError):
+    """UnrecognisedTarFormat :: FormatError"""
+    _problem = "tar entry not in a recognised format"
+
+
+class HeaderBadNumericEncoding(FormatError):
+    """HeaderBadNumericEncoding :: FormatError"""
+    _problem = "tar header is malformed (bad numeric encoding)"
+
+
+# Headers:
+
+_OCTAL = _re.compile(rb" *([0-7]*)(?:[ \0].*)?", _re.DOTALL)
+
+
+def _number(field: bytes) -> int:
+    """A number in octal, or (as GNU's tar has large ones) in binary."""
+    if field[0] == 0x80:
+        return int.from_bytes(field[1:], "big")
+    if field[0] == 0xFF:
+        return int.from_bytes(field, "big", signed=True)
+    found = _OCTAL.fullmatch(field)
+    if found is None:
+        raise HeaderBadNumericEncoding()
+    return int(found[1] or b"0", 8)
+
+
+def _string(field: bytes) -> bytes = field.partition(b"\0")[0]
+
+
+def _text(field: bytes) -> str = _string(field).decode("utf-8", "surrogateescape")
+
+
+def _is_correct(header: bytes) -> bool:
+    try:
+        checksum = _number(header[148:156])
+    except HeaderBadNumericEncoding:
+        raise NotTarFormat() from None
+    return checksum == sum(header[:148]) + 8 * 0x20 + sum(header[156:])
+
+
+_FORMATS: T.Dict[bytes, Format] = {
+    b"\0" * 8: V7Format(),
+    b"ustar\x0000": UstarFormat(),
+    b"ustar  \0": GnuFormat(),
+}
+
+
+def _checked_format(header: bytes) -> Format:
+    found = _FORMATS.get(header[257:265])
+    if _is_correct(header):
+        if found is None:
+            raise UnrecognisedTarFormat()
+        return found
+    raise NotTarFormat() if found is None else ChecksumIncorrect()
+
+
+case def _content_of:
+    """What an entry is, by its type's code."""
+    type(code: str, fmt: Format, header: bytes, content: bytes, size: int) -> EntryContent
+    case("\0" | "0", _, _, content, size) = NormalFile(content, size)
+    case("1", _, header, _, _) = HardLink(LinkTarget(_string(header[157:257])))
+    case("2", _, header, _, _) = SymbolicLink(LinkTarget(_string(header[157:257])))
+    case(code, V7Format(), _, content, size) = OtherEntryType(code, content, size)
+    case("3", _, header, _, _) = CharacterDevice(_number(header[329:337]), _number(header[337:345]))
+    case("4", _, header, _, _) = BlockDevice(_number(header[329:337]), _number(header[337:345]))
+    case("5", _, _, _, _) = Directory()
+    case("6", _, _, _, _) = NamedPipe()
+    case("7", _, _, content, size) = NormalFile(content, size)
+    case(code, _, _, content, size) = OtherEntryType(code, content, size)
+
+
+# Archives:
+
+type _Take = (int, int?) -> bytes
+
+
+def _entry_at(take: _Take, offset: int) -> (Entry; int):
+    """The entry whose header is at offset, and where the next one is."""
+    header = take(offset, 512)
+    fmt = _checked_format(header)
+    size = _number(header[124:136])
+    entry = GenEntry(
+        TarPath(_string(header[:100]), _string(header[345:500])),
+        _content_of(chr(header[156]), fmt, header, take(offset + 512, size), size),
+        _number(header[100:108]),
+        Ownership(_text(header[265:297]), _text(header[297:329]), _number(header[108:116]), _number(header[116:124])),
+        _number(header[136:148]),
+        fmt,
+    )
+    return (entry, offset + 512 + (size + 511) // 512 * 512)
+
+
+def _check_end(take: _Take, offset: int) -> None:
+    """Checks that there's only a second empty block, and then nothing."""
+    block = take(offset, 512)
+    if len(block) < 512:
+        raise ShortTrailer()
+    if any(block):
+        raise BadTrailer()
+    if take(offset + 512, None).strip(b"\0"):
+        raise TrailingJunk()
+
+
+def _next_at(take: _Take, offset: int) -> Maybe[(Entry; int)]:
+    header = take(offset, 512)
+    if len(header) < 512:
+        raise TruncatedArchive()
+    if any(header):
+        return Just(_entry_at(take, offset))
+    _check_end(take, offset + 512)
+    return nothing
+
+
+def _or_error(take: _Take, offset: int) -> Either[FormatError, Maybe[(Entry; int)]]:
+    try:
+        return Right(_next_at(take, offset))
+    except FormatError as error:
+        return Left(error)
+
+
+def readFrom(take: _Take) -> Entries[FormatError] =
+    """The entries in something whose bytes take gives, from an offset."""
+    unfoldEntries(_or_error$(take), 0)
+
+
+def read(archive: bytes) -> Entries[FormatError] =
+    """
+    read :: ByteString -> Entries FormatError
+    -- the entries in an archive, each of which is read when it's needed
+    """
+    readFrom((offset, size) => archive[offset : None if size is None else offset + size])
+
+
+def takeFrom(handle: T.Any, offset: int, size: int?) -> bytes:
+    """Reads bytes from a place in a file, for readFrom."""
+    handle.seek(offset)
+    return handle.read() if size is None else handle.read(size)
+
+
+__all__ = [
+    "FormatError",
+    "TruncatedArchive",
+    "ShortTrailer",
+    "BadTrailer",
+    "TrailingJunk",
+    "ChecksumIncorrect",
+    "NotTarFormat",
+    "UnrecognisedTarFormat",
+    "HeaderBadNumericEncoding",
+    "readFrom",
+    "read",
+    "takeFrom",
+]

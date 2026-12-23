@@ -1,0 +1,137 @@
+"""
+Codec.Archive.Tar.Unpack: writing an archive's entries as files.
+"""
+
+import os as _os
+import shutil as _shutil
+import typing as T
+
+from prelude.base.io import IO, Unit
+from prelude.base.types import Maybe
+from prelude.Codec.Archive.Tar.Check import UnsafeLinkTarget, checkEntrySecurity, raiseProblem
+from prelude.Codec.Archive.Tar.LongNames import decodeLongNames
+from prelude.Codec.Archive.Tar.Types import (
+    Directory,
+    Entry,
+    GenEntries,
+    GenEntry,
+    HardLink,
+    NormalFile,
+    SymbolicLink,
+    fromFilePathToNative,
+)
+
+
+def _set_time(path: str, time: int) -> None:
+    try:
+        _os.utime(path, (time, time))
+    except (PermissionError, OverflowError):
+        pass
+
+
+def _write_file(path: str, content: bytes, entry: T.Any) -> None:
+    _os.makedirs(_os.path.dirname(path) or ".", exist_ok=True)
+    with open(path, "wb") as file:
+        file.write(content)
+    others = _os.stat(path).st_mode & 0o077
+    _os.chmod(path, others | entry.entryPermissions & 0o700)
+    _set_time(path, entry.entryTime)
+
+
+def _make_directory(path: str, entry: T.Any) -> None:
+    _os.makedirs(path, exist_ok=True)
+    _set_time(path, entry.entryTime)
+
+
+def _write_entry(base: str, entry: T.Any) -> T.Any$[]:
+    """Writes entry, or gives it back if it's a link, which has to be later."""
+    path = _os.path.join(base, fromFilePathToNative(entry.entryTarPath))
+    match entry.entryContent:
+        case NormalFile(content, _):
+            _write_file(path, content, entry)
+            return []
+        case Directory():
+            _make_directory(path, entry)
+            return []
+        case HardLink(target):
+            return [(True, path, fromFilePathToNative(target))]
+        case SymbolicLink(target):
+            return [(False, path, fromFilePathToNative(target))]
+        case _:
+            return []
+
+
+def _copy(source: str, path: str) -> None:
+    _os.makedirs(_os.path.dirname(path) or ".", exist_ok=True)
+    if _os.path.isdir(source):
+        _shutil.copytree(source, path, dirs_exist_ok=True)
+    else:
+        _shutil.copyfile(source, path)
+
+
+def _check_inside(base: str, path: str, target: str) -> None:
+    """
+    Checks where a link and its target really are, since some of the
+    directories in their paths may be links that were made before it.
+    """
+    real = _os.path.realpath(base)
+    directory = _os.path.realpath(_os.path.dirname(path))
+    if not all(
+        _os.path.commonpath([real, place]) == real
+        for place in (directory, _os.path.realpath(_os.path.join(directory, target)))
+    ):
+        raise UnsafeLinkTarget(path)
+
+
+def _make_symlink(safely: bool, base: str, path: str, target: str) -> None:
+    if safely:
+        _check_inside(base, path, target)
+    _os.makedirs(_os.path.dirname(path) or ".", exist_ok=True)
+    source = _os.path.join(_os.path.dirname(path), target)
+    try:
+        _os.symlink(target, path, target_is_directory=_os.path.isdir(source))
+    except (PermissionError, NotImplementedError):
+        # (Windows only lets some people make links)
+        _copy(source, path)
+
+
+def unpackEach(
+    safely: bool,
+    check: T.Any -> Maybe[BaseException],
+    base: str,
+    entries: GenEntries[Entry, T.Any],
+) -> Unit:
+    """Unpacks entries, making links only after everything else."""
+    links = list(flatten(map(_write_entry$(base) .. raiseProblem$(check), decodeLongNames(entries))))
+    consume(_copy(_os.path.join(base, target), path) for is_hard, path, target in links if is_hard)
+    consume(_make_symlink(safely, base, path, target) for is_hard, path, target in links if not is_hard)
+    return ()
+
+
+def unpack(base: str, entries: GenEntries[Entry, T.Any]) -> IO[Unit] =
+    """
+    unpack :: Exception e => FilePath -> Entries e -> IO ()
+    -- writes the entries' files in a directory. An error in entries is raised,
+    --  and so is a FileNameError if one of them would be outside of base
+    """
+    IO(() => unpackEach(True, checkEntrySecurity, base, entries))
+
+
+def unpackAndCheck(
+    check: GenEntry[bytes, str, str] -> Maybe[BaseException],
+    base: str,
+    entries: GenEntries[Entry, T.Any],
+) -> IO[Unit] =
+    """
+    unpackAndCheck :: Exception e => (GenEntry ByteString FilePath FilePath -> Maybe SomeException) -> FilePath -> Entries e -> IO ()
+    -- unpack, but an entry that check gives an exception for raises it,
+    --  instead of one that isn't secure
+    """
+    IO(() => unpackEach(False, check, base, entries))
+
+
+__all__ = [
+    "unpackEach",
+    "unpack",
+    "unpackAndCheck",
+]

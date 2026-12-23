@@ -1,0 +1,613 @@
+"""
+Text.Regex.Applicative (the regex-applicative package): regular expressions of
+any type of symbols, that make a result from what they match. They're
+Applicative and Alternative.
+
+    number = int <$> ("".join <$> some(psym(.isdigit())))
+    assignment = (,)$ <$> many(psym(.isalpha())) <* sym("=") <*> number
+
+    "x=12" =~ assignment                          # Just(("x", 12)), with some <$> "".join
+    findLongestInfix(number, "a 12 b")            # Just(("a ", 12, " b"))
+    replace(str . (. * 2) <$> number, "1 and 20")  # "2 and 40"
+
+An earlier alternative is preferred to a later one, and many and some match as
+much as they can, unless what's after them couldn't match then (few matches as
+little as it can). All of the ways to match are followed at once, so the time
+that it takes only grows with the length of the input.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, mappend, mempty, rebuild
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Control.Applicative import many, optional, some  # NOQA (re-exported)
+
+operator =~
+
+
+union Greediness:
+    """
+    data Greediness = Greedy | NonGreedy
+    """
+    data Greedy()
+    data NonGreedy()
+
+
+union RE[A]:
+    """
+    data RE s a
+    -- a regular expression that matches symbols of a type s, with a result of
+    --  type a. (s isn't in the type here)
+    """
+    data _Value(x: T.Any)
+    data _Symbol(test: T.Any -> Maybe[T.Any])
+    data _Literal(symbols: T.Tuple[T.Any, ...], result: T.Any)
+    data _Alt(left: RE, right: RE)
+    data _Ap(funcs: RE, args: RE)
+    data _Map(func: T.Any -> T.Any, mapped: RE)
+    data _CatMaybes(maybes: RE)
+    data _Fail()
+    data _Rep(greediness: Greediness, func: T.Any, initial: T.Any, repeated: RE)
+    data _Matched(matched: RE)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> RE = _Value(x)
+
+        @staticmethod
+        def __empty__() -> RE = _Fail()
+
+        def __fmap__[B](self, func: A -> B) -> RE[B] = _Map(func, self)
+
+        def __ap__(self, other: T.Any) -> RE = _Ap(self, _asRE(other))
+
+        def __alt__[B](self, other: RE[B]) -> RE[A | B] = _Alt(self, _asRE(other))
+
+        def __many__(self) -> RE[T.List[A]] = _in_order(Greedy(), self)
+
+        def __some__(self) -> RE[T.List[A]] = _Ap(_Map(x => xs => [x, *xs], self), self.__many__())
+
+        def __mapMaybe__[B](self, func: A -> Maybe[B]) -> RE[B] = _CatMaybes(_Map(func, self))
+
+        def __mappend__(self, other: T.Any) -> RE = _Ap(_Map(x => mappend$(x), self), _asRE(other))
+
+        @staticmethod
+        def __mempty__() -> RE = _Value(mempty)
+
+        def __repr__(self) -> str = "<RE>"
+
+
+def _asRE(re: T.Any) -> RE = re `asTypeOf` _Fail()
+
+
+def _in_order(greediness: Greediness, re: RE) -> RE[T.List[T.Any]] =
+    """All of the results of repeating re."""
+    # (each of them is kept with the ones before it, to add one in no time)
+    _Map(pairs => [*unfold(ident, pairs)][::-1], _Rep(greediness, (before, x) => (x, before), None, re))
+
+
+# What to match:
+
+
+def sym[A](s: A) -> RE[A] =
+    """
+    sym :: Eq s => s -> RE s s
+    -- a symbol that's equal to s
+    """
+    psym((==)$(s))
+
+
+def psym(pred: T.Any -> bool) -> RE[T.Any] =
+    """
+    psym :: (s -> Bool) -> RE s s
+    """
+    msym(s => Just(s) if pred(s) else nothing)
+
+
+def msym[A](test: T.Any -> Maybe[A]) -> RE[A] =
+    """
+    msym :: (s -> Maybe a) -> RE s a
+    -- a symbol that test has Just a result for
+    """
+    _Symbol(test)
+
+
+#: anySym :: RE s s
+anySym: RE[T.Any] = msym(Just)
+
+
+def string[A](xs: A) -> RE[A] =
+    """
+    string :: Eq a => [a] -> RE a [a]
+    -- exactly these symbols
+    """
+    _Literal(tuple(T.cast(T.Any, xs)), xs)
+
+
+def reFoldl[A, B](greediness: Greediness, func: (B, A) -> B, initial: B, re: RE[A]) -> RE[B] =
+    """
+    reFoldl :: Greediness -> (b -> a -> b) -> b -> RE s a -> RE s b
+    -- re any number of times, with its results put together from the left
+    """
+    _Rep(greediness, func, initial, _asRE(re))
+
+
+def few[A](re: RE[A]) -> RE[T.List[A]] =
+    """
+    few :: RE s a -> RE s [a]
+    -- like many, but as few times as possible
+    """
+    _in_order(NonGreedy(), _asRE(re))
+
+
+def withMatched[A](re: RE[A]) -> RE[(A; T.Any)] =
+    """
+    withMatched :: RE s a -> RE s (a, [s])
+    -- the result, along with the part of the input that it's from
+    """
+    _Matched(_asRE(re))
+
+
+def _with_symbol(func: T.Any -> T.Any, done: T.Any, s: T.Any) -> T.Any =
+    """A symbol of a literal that comap makes, after what's before it."""
+    _Ap(_Map(const, done), comap(func, sym(s)))
+
+
+def comap[A](func: T.Any -> T.Any, re: RE[A]) -> RE[A] =
+    """
+    comap :: (s2 -> s1) -> RE s1 a -> RE s2 a
+    -- re, for symbols that func makes into the ones that it matches
+    """
+    match _asRE(re):
+        case _Symbol(test) = _Symbol(test .. func)
+        case _Literal(symbols, result) = reduce(_with_symbol$(func), symbols, T.cast(T.Any, _Value(result)))
+        case _Alt(left, right) = _Alt(comap(func, left), comap(func, right))
+        case _Ap(funcs, args) = _Ap(comap(func, funcs), comap(func, args))
+        case _Map(f, mapped) = _Map(f, comap(func, mapped))
+        case _CatMaybes(maybes) = _CatMaybes(comap(func, maybes))
+        case _Rep(greediness, f, initial, repeated) = _Rep(greediness, f, initial, comap(func, repeated))
+        case _Matched(matched) = _Map(_with_symbols$(func), _Matched(comap(func, matched)))
+        case other = other
+
+
+def _with_symbols(func: T.Any -> T.Any, matched: (T.Any; T.Any)) -> (T.Any; T.List[T.Any]) =
+    (matched[0], list(map(func, matched[1])))
+
+
+# To match it, an RE becomes a program, with an instruction for each step. Threads
+# go through it all at once: each has where it is, the operations that make its
+# result, last first, which are only done if it's needed, where in the input the
+# repetitions that it's in began, and where a match that's looked for began.
+
+
+type _Address = T.Any  # an object, or, in a finished program, an index
+
+
+union _Op:
+    """How results are made, on a stack."""
+    data _Push(x: T.Any)
+    data _Apply()
+    data _With(func: T.Any -> T.Any)
+    data _Fold(func: T.Any)
+    data _Slice(end: int)
+    data _Known(stack: T.Any)
+
+
+union _Step:
+    data _Take(test: T.Any -> Maybe[T.Any])
+    data _Skip(symbol: T.Any)
+    data _Split(first: _Address, second: _Address)
+    data _Jump(target: _Address)
+    data _Here(address: _Address)
+    data _Do(op: _Op)
+    data _DropNothing()
+    data _Enter()
+    data _Leave()
+    data _Position()
+    data _EndSlice()
+    data _Start()
+    data _Accept()
+    data _Stop()
+
+
+case def _parts:
+    """What an RE's program is made of."""
+    type(re: RE) -> T.List[RE | _Step]
+    case(_Value(x)) = [_Do(_Push(x))]
+    case(_Symbol(test)) = [_Take(test)]
+    case(_Literal(symbols, result)) = [*map(_Skip, symbols), _Do(_Push(result))]
+    case(_Ap(funcs, args)) = [funcs, args, _Do(_Apply())]
+    case(_Map(func, mapped)) = [mapped, _Do(_With(func))]
+    case(_CatMaybes(maybes)) = [maybes, _DropNothing()]
+    case(_Fail()) = [_Stop()]
+    case(_Matched(matched)) = [_Position(), matched, _EndSlice()]
+    case(_Alt(left, right)):
+        first, second, end = object(), object(), object()
+        return [_Split(first, second), _Here(first), left, _Jump(end), _Here(second), right, _Here(end)]
+    case(_Rep(greediness, func, initial, repeated)):
+        loop, body, end = object(), object(), object()
+        split = _Split(body, end) if greediness == Greedy() else _Split(end, body)
+        # (between _Enter and _Leave, something has to match, or it'd go on forever)
+        return [
+            _Do(_Push(initial)), _Here(loop), split,
+            _Here(body), _Enter(), repeated, _Leave(), _Do(_Fold(func)), _Jump(loop),
+            _Here(end),
+        ]
+
+
+def _program(re: RE | _Step, *others: RE | _Step) -> T.List[_Step]:
+    """All of these, one after another, and then _Accept."""
+
+    def step(todo: T.Any) -> T.Any:
+        if todo is None:
+            return None
+        here, rest = todo
+        if here `isinstance` _Step:
+            return (here, rest)
+        return step(reduce((after, x) => (x, after), reversed(_parts(here)), rest))
+
+    steps = list(unfold(step, reduce((after, x) => (x, after), [_Accept(), *reversed(others), re], None)))
+    # (an address is the number of instructions, without the _Heres, before it)
+    places = {
+        id(found.address): i - n
+        for n, (i, found) in enumerate((i, one) for i, one in enumerate(steps) if one `isinstance` _Here)
+    }
+    return [_placed(places, one) for one in steps if not one `isinstance` _Here]
+
+
+case def _placed:
+    type(places: T.Dict[int, int], step: _Step) -> _Step
+    case(places, _Split(first, second)) = _Split(places[id(first)], places[id(second)])
+    case(places, _Jump(target)) = _Jump(places[id(target)])
+    case(_, step) = step
+
+
+data _Thread(at: int, ops: T.Any = None, entered: T.Any = None, start: int? = None)
+
+
+type _Between = (int, int) -> T.Any
+
+
+def _made(between: _Between, ops: T.Any) -> T.Any =
+    """The stack that operations make."""
+    reduce(_done$(between), reversed(list(unfold(ident, ops))), None)
+
+
+case def _done:
+    type(between: _Between, stack: T.Any, op: _Op) -> T.Any
+    case(_, stack, _Push(x)) = (x, stack)
+    case(_, (x, (func, stack)), _Apply()) = (func(x), stack)
+    case(_, (x, stack), _With(func)) = (func(x), stack)
+    case(_, (x, (before, stack)), _Fold(func)) = (func(before, x), stack)
+    case(between, (x, (start, stack)), _Slice(end)) = ((x, between(start, end)), stack)
+    case(_, _, _Known(stack)) = stack
+
+
+def _reached(program: T.List[_Step], between: _Between, index: int, threads: T.List[_Thread]) -> T.List[_Thread]:
+    """
+    Where these threads can get to without another symbol. Only the first to get
+    to a place that takes one goes on there.
+    """
+    todo = threads[::-1]
+    seen: T.Set[int] = set()
+    found: T.List[_Thread] = []
+    while todo:
+        _follow(program, between, index, todo, seen, found)
+    return found
+
+
+def _follow(
+    program: T.List[_Step],
+    between: _Between,
+    index: int,
+    todo: T.List[_Thread],
+    seen: T.Set[int],
+    found: T.List[_Thread],
+) -> None:
+    here = todo.pop()
+    at, ops, entered, start = here
+    match program[at]:
+        case _Take(_) | _Skip(_):
+            if at not in seen:
+                seen.add(at)
+                found.append(here)
+        case _Do(op):
+            todo.append(_Thread(at + 1, (op, ops), entered, start))
+        case _Split(first, second):
+            todo.append(_Thread(second, ops, entered, start))
+            todo.append(_Thread(first, ops, entered, start))
+        case _Jump(target):
+            todo.append(_Thread(target, ops, entered, start))
+        case _Enter():
+            todo.append(_Thread(at + 1, ops, (index, entered), start))
+        case _Leave():
+            if entered[0] != index:
+                todo.append(_Thread(at + 1, ops, entered[1], start))
+        case _DropNothing():
+            result, stack = _made(between, ops)
+            if result `isinstance` Just:
+                todo.append(_Thread(at + 1, (_Known((result.x, stack)), None), entered, start))
+        case _Position():
+            todo.append(_Thread(at + 1, (_Push(index), ops), entered, start))
+        case _EndSlice():
+            todo.append(_Thread(at + 1, (_Slice(index), ops), entered, start))
+        case _Start():
+            todo.append(_Thread(at + 1, ops, entered, index))
+        case _Accept():
+            found.append(here)
+        case _Stop() | _Here(_):
+            pass
+
+
+def _taken(program: T.List[_Step], symbol: T.Any, thread: _Thread) -> T.List[_Thread]:
+    """A thread after a symbol, if it takes it."""
+    match program[thread.at]:
+        case _Take(test):
+            result = test(symbol)
+            return (
+                [thread._replace(at=thread.at + 1, ops=(_Push(result.x), thread.ops))]
+                if result `isinstance` Just
+                else []
+            )
+        case _Skip(wanted) if symbol == wanted:
+            return [thread._replace(at=thread.at + 1)]
+        case _:
+            return []
+
+
+# The input, which the symbols are taken from by a function:
+
+
+data _Input(uncons: T.Any -> Maybe[(T.Any; T.Any)], begin: T.Any, between: _Between)
+
+
+def _sequence(xs: T.Any) -> _Input =
+    """The input of a sequence, of which what's left is given by an index."""
+    _Input(i => Just((xs[i], i + 1)) if i < len(xs) else nothing, 0, (i, j) => xs[i:j])
+
+
+def _unconsed(uncons: T.Any -> Maybe[(T.Any; T.Any)], xs: T.Any) -> _Input:
+    used: T.List[T.Any] = []
+
+    def once(rest: T.Any) -> Maybe[(T.Any; T.Any)]:
+        found = uncons(rest)
+        if found `isinstance` Just:
+            used.append(found.x[0])
+        return found
+
+    return _Input(once, xs, (i, j) => used[i:j])
+
+
+data _Found(thread: _Thread, end: int, rest: T.Any)
+
+
+# (what's done at each position is a function of the threads there that matched, all
+#  of the threads there, and what was found before, that gives the threads to go
+#  on with and what's found now)
+type _Choice = (T.List[_Found], T.List[_Thread], _Found?) -> (T.List[_Thread]; _Found?)
+
+
+def _search(
+    program: T.List[_Step],
+    choose: _Choice,
+    source: _Input,
+    index: int,
+    rest: T.Any,
+    threads: T.List[_Thread],
+    before: _Found?,
+) -> _Found?:
+    """What's found from a position on, given the threads that got there."""
+    here = _reached(program, source.between, index, threads)
+    matched = [_Found(thread, index, rest) for thread in here if thread.at == len(program) - 1]
+    going, found = choose(matched, here, before)
+    after = source.uncons(rest) if going else nothing
+    match after:
+        case Just((symbol, others)):
+            left = list(flatten(map(_taken$(program, symbol), going)))
+            return _search(program, choose, source, index + 1, others, left, found) if left else found
+        case _:
+            return found
+
+
+def _begin(program: T.List[_Step], choose: _Choice, source: _Input) -> _Found? =
+    _search(program, choose, source, 0, source.begin, [_Thread(0)], None)
+
+
+def _whole(matched: T.List[_Found], here: T.List[_Thread], _before: _Found?) -> (T.List[_Thread]; _Found?) =
+    (here, matched[0] if matched else None)
+
+
+def _first(matched: T.List[_Found], here: T.List[_Thread], before: _Found?) -> (T.List[_Thread]; _Found?) =
+    """The first one that matched is preferred to all of the threads after it."""
+    (list(takewhile(thread => thread is not matched[0].thread, here)), matched[0]) if matched else (here, before)
+
+
+def _longest(matched: T.List[_Found], here: T.List[_Thread], before: _Found?) -> (T.List[_Thread]; _Found?) =
+    (here, matched[0] if matched else before)
+
+
+def _shortest(matched: T.List[_Found], here: T.List[_Thread], _before: _Found?) -> (T.List[_Thread]; _Found?) =
+    ([], matched[0]) if matched else (here, None)
+
+
+def _infix(
+    is_later_better: bool, matched: T.List[_Found], here: T.List[_Thread], before: _Found?
+) -> (T.List[_Thread]; _Found?):
+    """The one that begins first; of those that begin at the same place, either the longest or the shortest."""
+    ours = [*matched, before] if is_later_better else [before, *matched]
+    found = [one for one in ours if one is not None]
+    if not found:
+        return (here, None)
+    best = min(found, key=one => one.thread.start)
+    # (a thread that hasn't begun would only begin after this one)
+    return ([t for t in here if t.start is not None and t.start <= best.thread.start], best)
+
+
+def _result(source: _Input, found: _Found) -> T.Any = _made(source.between, found.thread.ops)[0]
+
+
+# Matching:
+
+
+def \match[A](re: RE[A], xs: T.Any) -> Maybe[A]:
+    """
+    match :: RE s a -> [s] -> Maybe a
+    -- the result of matching all of xs
+    """
+    source = _sequence(xs)
+    found = _begin(_program(_asRE(re)), _whole, source)
+    return Just(_result(source, found)) if found is not None and found.end == len(xs) else nothing
+
+
+def (xs: T.Any) =~ (re: RE[T.Any]) -> Maybe[T.Any] =
+    """
+    (=~) :: [s] -> RE s a -> Maybe a
+    (=~) = flip match
+    """
+    match(re, xs)
+
+
+def _prefix(choose: _Choice, uncons: T.Any -> Maybe[(T.Any; T.Any)], re: RE, xs: T.Any) -> Maybe[(T.Any; T.Any)]:
+    source = _unconsed(uncons, xs)
+    found = _begin(_program(_asRE(re)), choose, source)
+    return nothing if found is None else Just((_result(source, found), found.rest))
+
+
+def _prefix_of(choose: _Choice, re: RE, xs: T.Any) -> Maybe[(T.Any; T.Any)]:
+    source = _sequence(xs)
+    found = _begin(_program(_asRE(re)), choose, source)
+    return nothing if found is None else Just((_result(source, found), xs[found.end :]))
+
+
+def findFirstPrefix[A, S](re: RE[A], xs: S) -> Maybe[(A; S)] =
+    """
+    findFirstPrefix :: RE s a -> [s] -> Maybe (a, [s])
+    -- the preferred match of a part at the beginning of xs, with what's left
+    --  of xs: findFirstPrefix(string("a") <|> string("ab"), "abc") is
+    --  Just(("a", "bc"))
+    """
+    _prefix_of(_first, re, xs)
+
+
+def findLongestPrefix[A, S](re: RE[A], xs: S) -> Maybe[(A; S)] =
+    """
+    findLongestPrefix :: RE s a -> [s] -> Maybe (a, [s])
+    """
+    _prefix_of(_longest, re, xs)
+
+
+def findShortestPrefix[A, S](re: RE[A], xs: S) -> Maybe[(A; S)] =
+    """
+    findShortestPrefix :: RE s a -> [s] -> Maybe (a, [s])
+    """
+    _prefix_of(_shortest, re, xs)
+
+
+def findFirstPrefixWithUncons[A, S](uncons: S -> Maybe[(T.Any; S)], re: RE[A], xs: S) -> Maybe[(A; S)] =
+    """
+    findFirstPrefixWithUncons :: (ss -> Maybe (s, ss)) -> RE s a -> ss -> Maybe (a, ss)
+    -- for any type of input, given a function that takes its first symbol off
+    """
+    _prefix(_first, uncons, re, xs)
+
+
+def findLongestPrefixWithUncons[A, S](uncons: S -> Maybe[(T.Any; S)], re: RE[A], xs: S) -> Maybe[(A; S)] =
+    """
+    findLongestPrefixWithUncons :: (ss -> Maybe (s, ss)) -> RE s a -> ss -> Maybe (a, ss)
+    """
+    _prefix(_longest, uncons, re, xs)
+
+
+def findShortestPrefixWithUncons[A, S](uncons: S -> Maybe[(T.Any; S)], re: RE[A], xs: S) -> Maybe[(A; S)] =
+    """
+    findShortestPrefixWithUncons :: (ss -> Maybe (s, ss)) -> RE s a -> ss -> Maybe (a, ss)
+    """
+    _prefix(_shortest, uncons, re, xs)
+
+
+def _program_anywhere(re: RE) -> T.List[_Step] =
+    """The program of a match that doesn't have to be at the beginning."""
+    _program(_Rep(NonGreedy(), const(None), None, anySym), _Start(), _asRE(re))
+
+
+def _found_in(choose: _Choice, program: T.List[_Step], xs: T.Any) -> Maybe[(T.Any; T.Any; T.Any)]:
+    source = _sequence(xs)
+    found = _begin(program, choose, source)
+    if found is None:
+        return nothing
+    return Just((xs[: found.thread.start], _result(source, found), xs[found.end :]))
+
+
+def findFirstInfix[A, S](re: RE[A], xs: S) -> Maybe[(S; A; S)] =
+    """
+    findFirstInfix :: RE s a -> [s] -> Maybe ([s], a, [s])
+    -- the first place where re matches a part of xs, with what's before and
+    --  after that; of the matches there, it's the preferred one
+    """
+    _found_in(_first, _program_anywhere(re), xs)
+
+
+def findLongestInfix[A, S](re: RE[A], xs: S) -> Maybe[(S; A; S)] =
+    """
+    findLongestInfix :: RE s a -> [s] -> Maybe ([s], a, [s])
+    -- the longest match at the first place where there's one
+    """
+    _found_in(_infix$(True), _program_anywhere(re), xs)
+
+
+def findShortestInfix[A, S](re: RE[A], xs: S) -> Maybe[(S; A; S)] =
+    """
+    findShortestInfix :: RE s a -> [s] -> Maybe ([s], a, [s])
+    """
+    _found_in(_infix$(False), _program_anywhere(re), xs)
+
+
+def replace[S](re: RE[S], xs: S) -> S:
+    """
+    replace :: RE s [s] -> [s] -> [s]
+    -- each of the longest matches is replaced with its result. (Where nothing at
+    --  all is matched, this goes on after the next symbol; Haskell's never ends)
+    """
+    program = _program_anywhere(re)
+
+    def step(rest: T.Any) -> T.Any:
+        if rest is None:
+            return None
+        match _found_in(_infix$(True), program, rest):
+            case Just((before, x, after)):
+                if len(before) + len(after) < len(rest):
+                    return ([before, x], after)
+                return ([before, x, after[:1]], after[1:] if after else None)
+            case _:
+                return ([rest], None)
+
+    return flatten(flatten(unfold(step, xs))) |> rebuild$(xs)
+
+
+__all__ = [
+    "Greediness",
+    "RE",
+    "sym",
+    "psym",
+    "msym",
+    "anySym",
+    "string",
+    "reFoldl",
+    "few",
+    "withMatched",
+    "comap",
+    "match",
+    "findFirstPrefix",
+    "findLongestPrefix",
+    "findShortestPrefix",
+    "findFirstPrefixWithUncons",
+    "findLongestPrefixWithUncons",
+    "findShortestPrefixWithUncons",
+    "findFirstInfix",
+    "findLongestInfix",
+    "findShortestInfix",
+    "replace",
+    (=~).__name__,
+    "Greedy",
+    "NonGreedy",
+]

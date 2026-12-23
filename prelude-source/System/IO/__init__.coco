@@ -91,18 +91,30 @@ case def _python_mode:
 # Opening and closing files:
 
 
+def _open_creating(path: str, flags: int) -> int = _os.open(path, flags | _os.O_CREAT, 0o666)
+
+
+def _open(path: str, mode: IOMode, kind: str = "") -> T.Any =
+    """Opens a file, which any mode but ReadMode creates if there isn't one."""
+    open(
+        path,
+        _python_mode(mode) + kind,
+        opener=_open_creating if mode == ReadWriteMode() else None,
+    )
+
+
 def openFile(path: str, mode: IOMode) -> IO[T.Any] =
     """
     openFile :: FilePath -> IOMode -> IO Handle
     """
-    IO(() => open(path, _python_mode(mode)))
+    IO(() => _open(path, mode))
 
 
 def openBinaryFile(path: str, mode: IOMode) -> IO[T.Any] =
     """
     openBinaryFile :: FilePath -> IOMode -> IO Handle
     """
-    IO(() => open(path, _python_mode(mode) + "b"))
+    IO(() => _open(path, mode, "b"))
 
 
 def withBinaryFile[R](path: str, mode: IOMode, func: T.Any -> IO[R]) -> IO[R] =

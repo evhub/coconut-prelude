@@ -1,0 +1,189 @@
+import itertools
+import re as _re
+import pytest
+
+from prelude import (
+    Just,
+    maybe,
+    empty,
+    nothing,
+    pure,
+    operator <$>,
+    operator <$,
+    operator <*>,
+    operator <*,
+    operator *>,
+    operator <|>,
+    operator <>,
+)
+from prelude.Data.Maybe import maybeToList
+from prelude.Text.Regex.Applicative import (
+    Greedy,
+    NonGreedy,
+    anySym,
+    comap,
+    few,
+    findFirstInfix,
+    findFirstPrefix,
+    findFirstPrefixWithUncons,
+    findLongestInfix,
+    findLongestPrefix,
+    findLongestPrefixWithUncons,
+    findShortestInfix,
+    findShortestPrefix,
+    findShortestPrefixWithUncons,
+    many,
+    \match,
+    msym,
+    optional,
+    psym,
+    reFoldl,
+    replace,
+    some,
+    string,
+    sym,
+    withMatched,
+)
+from prelude.Text.Regex.Applicative import operator =~
+from prelude.Text.Regex.Applicative.Common import decimal, digit, hexDigit, hexadecimal, signed
+from prelude.Witherable import mapMaybe
+
+a, b, c = sym("a"), sym("b"), sym("c")
+short_or_long = string("a") <|> string("ab")
+long_or_short = string("ab") <|> string("a")
+
+
+@pytest.mark.parametrize(
+    "find, regex, text, expected",
+    [
+        (findFirstPrefix, short_or_long, "abc", ("a", "bc")),
+        (findFirstPrefix, long_or_short, "abc", ("ab", "c")),
+        (findLongestPrefix, short_or_long, "abc", ("ab", "c")),
+        (findLongestPrefix, long_or_short, "abc", ("ab", "c")),
+        (findShortestPrefix, short_or_long, "abc", ("a", "bc")),
+        (findShortestPrefix, long_or_short, "abc", ("a", "bc")),
+        (findFirstInfix, short_or_long, "tabc", ("t", "a", "bc")),
+        (findFirstInfix, long_or_short, "tabc", ("t", "ab", "c")),
+        (findLongestInfix, short_or_long, "tabc", ("t", "ab", "c")),
+        (findLongestInfix, long_or_short, "tabc", ("t", "ab", "c")),
+        (findLongestInfix, string("bc"), "tabc", ("ta", "bc", "")),
+        (findShortestInfix, short_or_long, "tabc", ("t", "a", "bc")),
+        (findShortestInfix, long_or_short, "tabc", ("t", "a", "bc")),
+        (findShortestInfix, string("bc"), "tabc", ("ta", "bc", "")),
+        (findLongestInfix, some(b), "abbaabbb", ("a", ["b", "b"], "aabbb")),
+    ],
+)
+def test_finding(find, regex, text, expected):
+    assert find(regex, text) == Just(expected)
+
+
+def test_not_finding():
+    finds = [findFirstPrefix, findLongestPrefix, findShortestPrefix]
+    assert [find(string("bc"), "abc") for find in finds] == [nothing] * 3
+    assert (
+        [find(string("bd"), "abc") for find in (findFirstInfix, findLongestInfix, findShortestInfix)] == [nothing] * 3
+    )
+
+
+def test_uncons():
+    def uncons(xs) = Just((xs[0], xs[1:])) if xs else nothing
+    assert findFirstPrefixWithUncons(uncons, withMatched(many(a)), "aab") == Just(((["a", "a"], ["a", "a"]), "b"))
+    assert findLongestPrefixWithUncons(uncons, short_or_long, "abc") == Just(("ab", "c"))
+    assert findShortestPrefixWithUncons(uncons, long_or_short, "abc") == Just(("a", "bc"))
+
+
+@pytest.mark.parametrize(
+    "regex, text, expected",
+    [
+        (("x" <$ string("a")) <|> ("y" <$ string("ab")), "tabc", "tyc"),
+        ("x" <$ string("bc"), "tabc", "tax"),
+        (("y" <$ string("a")) <|> ("x" <$ string("ab")), "tacabc", "tycxc"),
+        ("-" <$ many(a), "baac", "-b--c-"),
+        ((xs => "".join(reversed(xs))) <$> some(psym(.isalpha())), "abc, de", "cba, ed"),
+    ],
+)
+def test_replace(regex, text, expected):
+    assert replace(regex, text) == expected
+
+
+def test_replace_in_lists():
+    assert replace([0] <$ some(sym(1)), [1, 1, 2, 1]) == [0, 2, 0]
+
+
+def test_results():
+    assignment = (,)$ <$> ("".join <$> many(psym(.isalpha()))) <* sym("=") <*> decimal
+    assert "x=12" =~ assignment == Just(("x", 12))
+    assert "x=12;" =~ assignment == nothing and "" =~ assignment == nothing
+    assert "ab" =~ ((,)$ <$> optional(a) <*> b) == Just((Just("a"), "b"))
+    assert "b" =~ ((,)$ <$> optional(a) <*> b) == Just((nothing, "b"))
+    # what's repeated can match nothing, but that isn't repeated
+    assert "aab" =~ (many(a <|> pure("-")) <* b) == Just(["a", "a"])
+    assert "aab" =~ (few(a <|> empty) <* b) == Just(["a", "a"])
+    assert match(few(a) <* many(a), "aaa") == Just([])
+    assert match((,)$ <$> many(a) <*> many(a), "aaa") == Just((["a"] * 3, []))
+    assert match(string("ab") <> string("cd"), "abcd") == Just("abcd")
+    total = reFoldl(Greedy(), (n, x) => n + x, 0, digit)
+    assert match(total, "123") == Just(6)
+    assert findFirstPrefix(reFoldl(NonGreedy(), (n, x) => n + x, 0, digit), "123") == Just((0, "123"))
+
+
+def test_symbols():
+    # of any type
+    evens = msym(n => Just(n // 2) if n % 2 == 0 else nothing)
+    assert match(many(evens), [2, 4, 6]) == Just([1, 2, 3])
+    assert match(many(evens), [2, 3]) == nothing
+    assert match(comap(.lower(), string("ab") <* withMatched(many(anySym))), "ABC") == Just("ab")
+    assert match(comap((.+1), withMatched(some(sym(1)))), (0, 0)) == Just(([1, 1], [1, 1]))
+
+
+def test_matched():
+    pieces = withMatched(many(string("a") <|> string("ba")))
+    results = [(text, text =~ pieces) for n in range(6) for text in map("".join, itertools.product("ab", repeat=n))]
+    assert any(found == nothing for _, found in results)
+    assert all("".join(x) == ys == text for text, found in results for x, ys in maybeToList(found))
+    assert findLongestInfix(withMatched(decimal), "a 12 b") == Just(("a ", (12, "12"), " b"))
+
+
+def test_maybes():
+    double = mapMaybe((def ((x, y)) => Just(x) if x == y else nothing), (,)$ <$> anySym <*> anySym)
+    assert "aa" =~ double == Just("a") and "ab" =~ double == nothing
+    assert findFirstInfix(double, "abccd") == Just(("ab", "c", "d"))
+    # only the results that are needed are made
+    assert "ab" =~ ((x => 1 // 0) <$> (a *> c) <|> string("ab")) == Just("ab")
+
+
+@pytest.mark.parametrize(
+    "regex, pattern",
+    [
+        (many(a) *> b, "a*b"),
+        (many(a <|> b) *> c, "(a|b)*c"),
+        (many(string("ab") <|> a) <* optional(b), "(ab|a)*b?"),
+        (some(some(a) *> optional(c)) <* b, "(a+c?)+b"),
+        (few(anySym) *> string("ba") <* many(c), "(.*?)bac*"),
+        (many(a *> many(b) <* c), "(ab*c)*"),
+    ],
+)
+def test_against_re(regex, pattern):
+    texts = [text for n in range(7) for text in map("".join, itertools.product("abc", repeat=n))]
+    assert [t for t in texts if match(regex, t) != nothing] == [t for t in texts if _re.fullmatch(pattern, t)]
+    # an earlier alternative is preferred in the same way
+    def ours(text) = maybe(None, (def ((before, (_, here), _)) => (before, here)), findFirstInfix(withMatched(regex), text))
+
+    def theirs(text):
+        found = _re.search(pattern, text)
+        return (text[: found.start()], found[0]) if found else None
+
+    assert [ours(t) for t in texts] == [theirs(t) for t in texts]
+
+
+def test_long():
+    assert match(many(a <|> b), "ab" * 5000) == Just(["a", "b"] * 5000)
+    assert match(string("ab" * 5000), "ab" * 5000) == Just("ab" * 5000)
+    # (this takes time that doubles with each a, if it's done by backtracking)
+    assert match(many(many(a)) *> b, "a" * 200) == nothing
+
+
+def test_common():
+    assert match(signed(decimal), "-120") == Just(-120) and match(signed(decimal), "+7") == Just(7)
+    assert match(signed(hexadecimal), "fF") == Just(255) and match(hexDigit, "g") == nothing
+    assert match(decimal, "") == nothing

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x1926a067
+# __coconut_hash__ = 0x314ebdf6
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../prelude-source/tests/test_examples.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -308,8 +308,8 @@ def test_site(tmp_path: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:  #177 (
     monkeypatch.chdir(tmp_path)  #178 (line in Coconut source)
     write("template.html", "<title>{{title}}</title>{{{body}}}")  #179 (line in Coconut source)
     write("style.css", "body { margin: 2em; }")  #180 (line in Coconut source)
-    write("pages/one.txt", "First\n\nHello\n\nx < y\n")  #181 (line in Coconut source)
-    write("pages/two.txt", "Second & last\nBye\n")  #182 (line in Coconut source)
+    write("pages/one.md", "# First\n\n*Hello*, \"you\"\n\nx < y\n")  #181 (line in Coconut source)
+    write("pages/two.md", "# Second & last\nBye\n")  #182 (line in Coconut source)
 
     def built(*args: str) -> T.Set[str]:  #184 (line in Coconut source)
         """Which pages it wrote."""  #185 (line in Coconut source)
@@ -330,17 +330,17 @@ def test_site(tmp_path: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:  #177 (
 
 
     assert built() == {"index.html", "one.html", "two.html", "style.css"}  #192 (line in Coconut source)
-    assert read("public/one.html") == "<title>First</title><p>Hello</p><p>x &lt; y</p>"  #193 (line in Coconut source)
+    assert read("public/one.html") == "<title>First</title><p><em>Hello</em>, “you”</p>\n<p>x &lt; y</p>\n"  #193 (line in Coconut source)
     assert read("public/index.html") == (  #194 (line in Coconut source)
         '<title>Notes</title><ul><li><a href="one.html">First</a></li>'  #195 (line in Coconut source)
         + '<li><a href="two.html">Second &amp; last</a></li></ul>')  #196 (line in Coconut source)
-    write("pages/one.txt", "First\n\nHello again\n")  #198 (line in Coconut source)
+    write("pages/one.md", "# First\n\nHello again\n")  #198 (line in Coconut source)
     first = built()  #199 (line in Coconut source)
-    write("pages/one.txt", "Changed\n\nHello again\n")  #200 (line in Coconut source)
+    write("pages/one.md", "# Changed\n\nHello again\n")  #200 (line in Coconut source)
     second = built()  #201 (line in Coconut source)
     write("template.html", "<h1>{{title}}</h1>{{{body}}}")  #202 (line in Coconut source)
     third = built()  #203 (line in Coconut source)
-    write("pages/three.txt", "Third")  #204 (line in Coconut source)
+    write("pages/three.md", "# Third")  #204 (line in Coconut source)
     assert [first, second, third, built(), built()] == [  #205 (line in Coconut source)
         {"one.html"},  #206 (line in Coconut source)
         {"one.html", "index.html"},  #207 (line in Coconut source)

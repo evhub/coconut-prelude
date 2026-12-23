@@ -1,0 +1,60 @@
+"""
+Commonmark.ReferenceMap: what labels such as `[label]` refer to.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Commonmark.Types import Attributes, SourcePos
+
+
+data LinkInfo(
+    linkDestination: str,
+    linkTitle: str = "",
+    linkAttributes: Attributes = (),
+    linkPos: Maybe[SourcePos] = nothing,
+):
+    """
+    data LinkInfo = LinkInfo
+      { linkDestination :: Text, linkTitle :: Text, linkAttributes :: Attributes, linkPos :: Maybe SourcePos }
+    """
+
+
+data ReferenceMap(unReferenceMap: frozendict[str, T.Tuple[T.Any, ...]]):
+    """
+    newtype ReferenceMap = ReferenceMap { unReferenceMap :: Map Text [Dynamic] }
+    -- values of any types, by their label. Case and the number of spaces
+    --  don't matter in a label
+    """
+
+
+emptyReferenceMap = ReferenceMap(frozendict())
+
+
+def _normal(text: str) -> str = " ".join(text.split()).casefold()
+
+
+def insertReference(name: str, x: T.Any, refs: ReferenceMap) -> ReferenceMap =
+    """
+    insertReference :: Typeable a => Text -> a -> ReferenceMap -> ReferenceMap
+    -- which goes after any others with the same label
+    """
+    ReferenceMap(refs.unReferenceMap | {key: refs.unReferenceMap.get(key, ()) + (x,)}) where:
+        key = _normal(name)
+
+
+def lookupReference[A](tp: type[A], name: str, refs: ReferenceMap) -> Maybe[A] =
+    """
+    lookupReference :: Typeable a => Text -> ReferenceMap -> Maybe a
+    -- the first value of type tp
+    """
+    next((Just(x) for x in refs.unReferenceMap.get(_normal(name), ()) if x `isinstance` tp), nothing)
+
+
+__all__ = [
+    "LinkInfo",
+    "ReferenceMap",
+    "emptyReferenceMap",
+    "insertReference",
+    "lookupReference",
+]

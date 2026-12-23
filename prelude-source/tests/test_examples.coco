@@ -178,8 +178,8 @@ def test_site(tmp_path: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.chdir(tmp_path)
     write("template.html", "<title>{{title}}</title>{{{body}}}")
     write("style.css", "body { margin: 2em; }")
-    write("pages/one.txt", "First\n\nHello\n\nx < y\n")
-    write("pages/two.txt", "Second & last\nBye\n")
+    write("pages/one.md", "# First\n\n*Hello*, \"you\"\n\nx < y\n")
+    write("pages/two.md", "# Second & last\nBye\n")
 
     def built(*args: str) -> T.Set[str]:
         """Which pages it wrote."""
@@ -190,18 +190,18 @@ def test_site(tmp_path: T.Any, monkeypatch: pytest.MonkeyPatch) -> None:
     def _public() -> T.List[str] = os.listdir("public") if os.path.exists("public") else []
 
     assert built() == {"index.html", "one.html", "two.html", "style.css"}
-    assert read("public/one.html") == "<title>First</title><p>Hello</p><p>x &lt; y</p>"
+    assert read("public/one.html") == "<title>First</title><p><em>Hello</em>, “you”</p>\n<p>x &lt; y</p>\n"
     assert read("public/index.html") == (
         '<title>Notes</title><ul><li><a href="one.html">First</a></li>'
         + '<li><a href="two.html">Second &amp; last</a></li></ul>'
     )
-    write("pages/one.txt", "First\n\nHello again\n")
+    write("pages/one.md", "# First\n\nHello again\n")
     first = built()
-    write("pages/one.txt", "Changed\n\nHello again\n")
+    write("pages/one.md", "# Changed\n\nHello again\n")
     second = built()
     write("template.html", "<h1>{{title}}</h1>{{{body}}}")
     third = built()
-    write("pages/three.txt", "Third")
+    write("pages/three.md", "# Third")
     assert [first, second, third, built(), built()] == [
         {"one.html"},
         {"one.html", "index.html"},

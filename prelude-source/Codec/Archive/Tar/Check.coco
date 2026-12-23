@@ -1,0 +1,324 @@
+"""
+Codec.Archive.Tar.Check: checks of an archive's entries, for paths that
+would be written outside of the directory that they're unpacked in (which
+unpack makes by itself), and for whether every system can read them.
+
+    checkSecurity(Tar.read(archive))    # Entries, that Fail at an unsafe one
+"""
+
+import ntpath as _ntpath
+import os as _os
+import posixpath as _posixpath
+import re as _re
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+from prelude.Codec.Archive.Tar.LongNames import DecodeLongNamesError, decodeLongNames
+from prelude.Codec.Archive.Tar.Types import (
+    Directory,
+    Entry,
+    Format,
+    GenEntries,
+    GenEntry,
+    GenEntryContent,
+    GnuFormat,
+    HardLink,
+    NormalFile,
+    OtherEntryType,
+    SymbolicLink,
+    UstarFormat,
+    V7Format,
+    fromFilePathToWindowsPath,
+    mapEntries,
+)
+
+#: an entry whose whole paths are known, as checks get it
+type CheckedEntry = GenEntry[bytes, str, str]
+
+type _Checked[E, F] = GenEntries[CheckedEntry, Either[Either[E, DecodeLongNamesError], F]]
+
+
+class _SameArgs(Exception):
+    """An exception that equals others with the same fields."""
+
+    def __eq__(self, other: object) -> bool = (
+        type(self) is type(other) and self.args == T.cast(T.Any, other).args
+    )
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+
+def _check_entries[E, F](
+    check: CheckedEntry -> Maybe[F],
+    entries: GenEntries[Entry, E],
+) -> _Checked[E, F] =
+    mapEntries(entry => maybe(Right(entry), Left, check(entry)), decodeLongNames(entries))
+
+
+def raiseProblem[X](check: X -> Maybe[BaseException], entry: X) -> X:
+    """The entry, unless check has an exception for it."""
+    match check(entry):
+        case Just(problem):
+            raise problem
+        case _:
+            return entry
+
+
+# Paths:
+
+
+def _posix_parts(path: str) -> T.List[str] =
+    """splitDirectories, for a path with /s."""
+    ["/"] * path.startswith("/") + [part for part in path.split("/") if part]
+
+
+def _windows_parts(path: str) -> T.List[str] =
+    _posix_parts(path.replace("\\", "/"))
+
+
+def _is_windows_absolute(path: str) -> bool:
+    """Whether path has a drive, even if it's relative to where that one is."""
+    return bool(_ntpath.splitdrive(path)[0]) or path.startswith(("\\\\", "//"))
+
+
+_DEVICES = _re.compile(r"(?i)(?:CON|PRN|AUX|NUL|CLOCK\$|CONIN\$|CONOUT\$|(?:COM|LPT)[1-9])(?: *|\..*)")
+
+
+def _is_windows_valid(path: str) -> bool:
+    _, rest = _ntpath.splitdrive(path)
+    return (
+        bool(path)
+        and not _re.search(r'[\x00-\x1f:*?><|"]', rest)
+        and not any(map(_DEVICES.fullmatch, _windows_parts(rest)))
+    )
+
+
+def _is_posix_valid(path: str) -> bool = bool(path) and "\0" not in path
+
+
+def _goes_outside(parts: str$[], depth: int = 0) -> bool:
+    """Whether following parts goes up from where it starts."""
+    match parts:
+        case [".."] :: rest:
+            return depth == 0 or _goes_outside(rest, depth - 1)
+        case ["."] :: rest:
+            return _goes_outside(rest, depth)
+        case [_] :: rest:
+            return _goes_outside(rest, depth + 1)
+        case _:
+            return False
+
+
+# Security:
+
+
+class FileNameError(_SameArgs):
+    """
+    data FileNameError = InvalidFileName FilePath | AbsoluteFileName FilePath | UnsafeLinkTarget FilePath
+    """
+    _problem = ""
+
+    def describe(self, platform: str = "") -> str =
+        """What's wrong, on a platform if it's only wrong there."""
+        self._problem.format(platform and f" {platform}") + repr(self.args[0])
+
+    def __str__(self) -> str = self.describe()
+
+
+class InvalidFileName(FileNameError):
+    """InvalidFileName :: FilePath -> FileNameError"""
+    _problem = "Invalid{} file name in tar archive: "
+
+
+class AbsoluteFileName(FileNameError):
+    """AbsoluteFileName :: FilePath -> FileNameError"""
+    _problem = "Absolute{} file name in tar archive: "
+
+
+class UnsafeLinkTarget(FileNameError):
+    """UnsafeLinkTarget :: FilePath -> FileNameError"""
+    _problem = "Unsafe{} link target in tar archive: "
+
+
+def _check_windows(path: str) -> Maybe[FileNameError]:
+    if _is_windows_absolute(path):
+        return Just(AbsoluteFileName(path))
+    if not _is_windows_valid(path):
+        return Just(InvalidFileName(path))
+    return Just(UnsafeLinkTarget(path)) if _goes_outside(_windows_parts(path)) else nothing
+
+
+def _check_path(path: str) -> Maybe[FileNameError]:
+    if path.startswith("/"):
+        return Just(AbsoluteFileName(path))
+    if not _is_posix_valid(path):
+        return Just(InvalidFileName(path))
+    if _goes_outside(_posix_parts(path)):
+        return Just(UnsafeLinkTarget(path))
+    return _check_windows(fromFilePathToWindowsPath(path)) if _os.name == "nt" else nothing
+
+
+case def _link_of:
+    """Where an entry at a path links to, from the top of the archive."""
+    type(path: str, content: GenEntryContent[T.Any, str]) -> Maybe[str]
+    case(_, HardLink(target)) = Just(target)
+    case(path, SymbolicLink(target)) = Just(_posixpath.join(_posixpath.dirname(path), target))
+    case(_, _) = nothing
+
+
+def checkEntrySecurity(entry: CheckedEntry) -> Maybe[FileNameError]:
+    """
+    checkEntrySecurity :: GenEntry ByteString FilePath FilePath -> Maybe FileNameError
+    -- a problem if the entry, or what it links to, is outside of the archive
+    """
+    own = _check_path(entry.entryTarPath)
+    return maybe(nothing, _check_path, _link_of(entry.entryTarPath, entry.entryContent)) if own == nothing else own
+
+
+def checkSecurity[E](entries: GenEntries[Entry, E]) -> _Checked[E, FileNameError] =
+    """
+    checkSecurity :: Entries e -> GenEntries ByteString FilePath FilePath (Either (Either e DecodeLongNamesError) FileNameError)
+    """
+    _check_entries(checkEntrySecurity, entries)
+
+
+# Tarbombs:
+
+
+class TarBombError(_SameArgs):
+    """
+    data TarBombError = TarBombError FilePath FilePath
+    -- the directory that everything should be in, and something that isn't
+    """
+
+    def __str__(self) -> str =
+        f"File in tar archive, {self.args[1]!r}, is not in the expected directory {self.args[0]!r}"
+
+
+def checkEntryTarbomb(expected: str, entry: GenEntry[bytes, str, T.Any]) -> Maybe[TarBombError]:
+    """
+    checkEntryTarbomb :: FilePath -> GenEntry ByteString FilePath linkTarget -> Maybe TarBombError
+    """
+    match entry.entryContent:
+        case OtherEntryType("g" | "x", _, _):
+            return nothing
+        case _:
+            top = _posix_parts(entry.entryTarPath)[:1]
+            return nothing if top == [expected] else Just(TarBombError(expected, entry.entryTarPath))
+
+
+def checkTarbomb[E](expected: str, entries: GenEntries[Entry, E]) -> _Checked[E, TarBombError] =
+    """
+    checkTarbomb :: FilePath -> Entries e -> GenEntries ByteString FilePath FilePath (Either (Either e DecodeLongNamesError) TarBombError)
+    -- checks that everything is in the directory with that name
+    """
+    _check_entries(checkEntryTarbomb$(expected), entries)
+
+
+# Portability:
+
+#: type PortabilityPlatform = String -- "unix" or "windows"
+PortabilityPlatform = str
+
+
+class PortabilityError(_SameArgs):
+    """
+    data PortabilityError
+      = NonPortableFormat Format
+      | NonPortableFileType
+      | NonPortableEntryNameChar FilePath
+      | NonPortableFileName PortabilityPlatform FileNameError
+    """
+
+
+case def _format_name:
+    type(fmt: Format) -> str
+    case(V7Format()) = "old Unix V7 tar"
+    case(UstarFormat()) = "ustar"
+    case(GnuFormat()) = "GNU tar"
+
+
+class NonPortableFormat(PortabilityError):
+    """NonPortableFormat :: Format -> PortabilityError"""
+
+    def __str__(self) -> str = f"Archive is in the {_format_name(self.args[0])} format"
+
+
+class NonPortableFileType(PortabilityError):
+    """NonPortableFileType :: PortabilityError"""
+
+    def __str__(self) -> str = "Non-portable file type in archive"
+
+
+class NonPortableEntryNameChar(PortabilityError):
+    """NonPortableEntryNameChar :: FilePath -> PortabilityError"""
+
+    def __str__(self) -> str = f"Non-portable character in archive entry name: {self.args[0]!r}"
+
+
+class NonPortableFileName(PortabilityError):
+    """NonPortableFileName :: PortabilityPlatform -> FileNameError -> PortabilityError"""
+
+    def __str__(self) -> str = self.args[1].describe(self.args[0])
+
+
+def _name_problems(path: str) -> PortabilityError$[] =
+    """What's wrong with a path, on Unix or on Windows."""
+    (
+        NonPortableFileName(platform, error(name))
+        for platform, error, name, wrong in [
+            ("unix", InvalidFileName, path, not _is_posix_valid(path)),
+            ("windows", InvalidFileName, windows, not _is_windows_valid(windows)),
+            ("unix", AbsoluteFileName, path, path.startswith("/")),
+            ("windows", AbsoluteFileName, windows, _is_windows_absolute(windows)),
+            ("unix", InvalidFileName, path, ".." in _posix_parts(path)),
+            ("windows", InvalidFileName, windows, ".." in _windows_parts(windows)),
+        ]
+        if wrong
+    ) where:
+        windows = fromFilePathToWindowsPath(path)
+
+
+def checkEntryPortability(entry: GenEntry[bytes, str, T.Any]) -> Maybe[PortabilityError]:
+    """
+    checkEntryPortability :: GenEntry ByteString FilePath linkTarget -> Maybe PortabilityError
+    -- a problem if the entry has something that not every system can unpack
+    """
+    if entry.entryFormat != UstarFormat():
+        return Just(NonPortableFormat(entry.entryFormat))
+    if not entry.entryContent `isinstance` (NormalFile, HardLink, SymbolicLink, Directory):
+        return Just(NonPortableFileType())
+    if not entry.entryTarPath.isascii():
+        return Just(NonPortableEntryNameChar(entry.entryTarPath))
+    problem = next(iter(_name_problems(entry.entryTarPath)), None)
+    return nothing if problem is None else Just(problem)
+
+
+def checkPortability[E](entries: GenEntries[Entry, E]) -> _Checked[E, PortabilityError] =
+    """
+    checkPortability :: Entries e -> GenEntries ByteString FilePath FilePath (Either (Either e DecodeLongNamesError) PortabilityError)
+    """
+    _check_entries(checkEntryPortability, entries)
+
+
+__all__ = [
+    "raiseProblem",
+    "FileNameError",
+    "InvalidFileName",
+    "AbsoluteFileName",
+    "UnsafeLinkTarget",
+    "checkEntrySecurity",
+    "checkSecurity",
+    "TarBombError",
+    "checkEntryTarbomb",
+    "checkTarbomb",
+    "PortabilityPlatform",
+    "PortabilityError",
+    "NonPortableFormat",
+    "NonPortableFileType",
+    "NonPortableEntryNameChar",
+    "NonPortableFileName",
+    "checkEntryPortability",
+    "checkPortability",
+    "CheckedEntry",
+]

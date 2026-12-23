@@ -101,7 +101,7 @@ main = mapM_(i => printf("%d squared is %3d\n", i, i * i), range(1, 4))
 unIO(main)
 ```
 
-For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, and a build program that makes a website out of notes.
+For whole programs, see [`prelude-source/examples`](prelude-source/examples): a functional language with its parser, evaluator, and prompt, a to-do list whose server and client come from one Servant API, a command that turns a CSV file into a page of HTML, a job runner over `ReaderT` and `UnliftIO`, a runner of checks that logs, retries, and keeps a database, a bank whose accounts many threads use at once, a link shortener, which is a web application with a database, a chat room over WebSockets, and a build program that makes a website out of notes in Markdown.
 
 ## Modules
 
@@ -261,6 +261,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Text.HTML.DOM`, `.TagStream` | HTML as it's found on the web, valid or not, as `Text.XML`'s documents (the html-conduit package) |
 | `prelude.Text.HTML.TagSoup` (`.Tree`, `.Match`, `.Entity`) | Pages as a list of tags, however broken they are (the tagsoup package): `[tag for tag in parseTags(page) if tag ~== "<a href>"]`, `sections`, `partitions`, `innerText`, `renderTags`, and trees of them |
 | `prelude.Text.HTML.Scalpel` | Getting values out of web pages (the scalpel package): `scrapeURL(url, chroots("div" @ hasClass("comment"), text("span" @ hasClass("author"))))`. Scrapers are monads with `<\|>`, so they go together as parsers do, and `inSerial` is for siblings that belong together |
+| `prelude.Commonmark` (`.Extensions`) | Markdown (the commonmark and commonmark-extensions packages): `commonmark(Html, "input", "*Hello*")`, which passes all of CommonMark's tests, with `gfmExtensions` for GitHub's tables, task lists, footnotes, and alerts, and other extensions for math, smart quotes, attributes, definition lists, …. A document can be made into any type with the right class methods |
+| `prelude.Text.Emoji` | Emojis by name (the emojis package): `emojiFromAlias("smile")`, `aliasesFromEmoji` |
 | `prelude.Text.Mustache` (`.Types`, `.Compile`, `.Render`, `.Parser`) | Templates in the mustache language (the mustache package): `substitute(mustache("Hello {{name}}!"), user)`, sections, partials, and functions in the data |
 | `prelude.Web.Scotty` (`.Cookie`, `.Session`) | Web applications (the scotty package): `get("/hello/:name", ...)`, parameters parsed as the type they're given (`pathParam("id", int)`, `jsonData(User)`), forms, uploads, cookies, sessions, `middleware`, and `scotty(3000, routes)` to serve them |
 | `prelude.Network.Wai` (`.Parse`, `.Test`, `.EventSource`, `.UrlMap`, `.Middleware.*`), `prelude.Network.Wai.Handler.Warp`, `.WarpTLS` | Haskell's interface between web applications and servers (wai, wai-extra, wai-cors, and wai-middleware-static), with middleware for logs, gzip, CORS, basic auth, static files, limits on sizes and times, and so on; and a server (warp, for HTTP/1.1) that streams, keeps connections alive, serves ranges of files, and shuts down gracefully |
@@ -271,6 +273,8 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Network.HTTP.Types`, `prelude.Web.Cookie`, `prelude.Network.Mime`, `prelude.Data.Vault.Lazy` | What those share (the http-types, cookie, mime-types, and vault packages): statuses, methods, headers, query strings, `Set-Cookie`, files' types, and typed keys |
 | `prelude.Web.HttpApiData`, `prelude.Web.FormUrlEncoded` | Values as pieces of URLs, headers, and forms (the http-api-data package): `parseQueryParam(int, "12")`, and data types as forms, `urlDecodeAsForm(User, b"name=Ann&age=3")` |
 | `prelude.Test.Hspec.Wai` | Tests of web applications, without a server (the hspec-wai package): ``get("/") `shouldRespondWith` 200``, `post`, `postHtmlForm`, `ResponseMatcher`, `jsonBody` |
+| `prelude.Text.Regex.Applicative` (`.Common`) | Regular expressions that give values (the regex-applicative package), over anything that has elements: `match(Just$ <$> decimal <* sym("%"), "50%")`, `findLongestPrefix`, `findFirstInfix`, `replace`, in time that's linear in the input |
+| `prelude.Text.Earley` (`.Mixfix`) | Any context-free grammar (the Earley package), even one that's ambiguous or recursive on the left: `@nonterminal` functions refer to each other, `fullParses` gives every way to parse something, and `generator` everything that a grammar can parse |
 | `prelude.Text.Regex`, `prelude.Text.Regex.TDFA`, `prelude.Text.Regex.Posix`, `prelude.Text.Regex.PCRE` | Regular expressions (regex-compat, regex-tdfa, regex-posix, and regex-pcre): `=~` and `=~~`, `getAllTextMatches`, `matchAll`, `match`, `mkRegex`, `matchRegex`, `subRegex`, `splitRegex`, …; POSIX ones, which match the longest string that they can (unlike Python's), in time that's never exponential, or Perl's (Python's `re`) |
 | `prelude.Text.Megaparsec` (`.Char`, `.Char.Lexer`, `.Byte`, `.Byte.Lexer`, `.Byte.Binary`, `.Error`, `.Error.Builder`, `.Debug`) | Parsec's successor (the megaparsec package): error messages that show the line that's wrong, `withRecovery` and `registerParseError` for reporting several errors at once, custom errors, lexers for indentation-sensitive languages (`indentBlock`, `lineFold`), parsers of `str`, `bytes`, or any list of tokens, and `dbg` |
 | `prelude.Data.Attoparsec.Text`, `.ByteString`, `.ByteString.Char8` (and their `.Lazy`), `.Combinator`, `.Types` | Parsers for input that arrives in pieces (the attoparsec package): `parse` gives a `Partial` when it needs more, and `feed` or `parseWith` provides it; `takeWhile1`, `string`, `scan`, `match_`, `double`, … |
@@ -296,6 +300,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.System.Random` (`.Stateful`) | The random package: the SplitMix `StdGen` (`mkStdGen 42` and its outputs match Haskell's), `randomR`, `random`, `randomRs`/`randoms` (infinite iterators), `split`, `uniformR`, `uniformShuffleList`, seeds that can be saved, `randomRIO`/`getStdRandom` in IO, and generators that live in IO, ST, STM, or State (`uniformRM`, `runStateGen`) |
 | `prelude.System.Clock`, `.Clock.Seconds` | The system's clocks (the clock package): `getTime(Monotonic())` is a `TimeSpec`, or a number of seconds |
 | `prelude.Codec.Compression.GZip`, `.Zlib`, `.Zlib.Raw` | Compressing `bytes` (the zlib package): `GZip.decompress(GZip.compress(b"text"))`, with levels, strategies, and dictionaries |
+| `prelude.Codec.Archive.Tar` (`.Entry`, `.Check`, `.Index`), `prelude.Codec.Archive.Zip` | Archives (the tar and zip-archive packages): `create("x.tar", ".", ["src"])`, `extract`, which never writes outside of its directory, `append`, and `pack`, `write`, `read`, and `unpack` for the entries, which are read as they're needed; zip archives as values, `addFilesToArchive([OptRecursive()], emptyArchive, ["src"])`, `fromArchive`, `toArchive` |
 | `prelude.System.CPUTime`, `.Info`, `.Mem` | `getCPUTime`; `os`, `arch`, `compilerVersion`; `performGC` |
 | `prelude.Statistics.Distribution` (`.Normal`, `.Gamma`, `.Binomial`, `.StudentT`, …) | Probability distributions (the statistics package): `cumulative`, `quantile`, `density`, `probability`, `mean`, `variance`, `genContVar`, `fromSample`, …, of 19 of them and of your own |
 | `prelude.Statistics.Sample` (`.Powers`, `.Histogram`, `.KernelDensity`), `prelude.Statistics.Quantile`, `.Correlation`, `.Transform`, `.Matrix` | What a sample is like: `mean`, `stdDev`, `quantiles`, `spearman`, `kde`, `fft`, … |
@@ -418,6 +423,17 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.35.0
+
+- New: `Commonmark` (the **commonmark** package): Markdown to HTML, or to a type of your own. It passes every example in CommonMark's specification, and parses this README in about 3 seconds. `Commonmark.Extensions` has all of **commonmark-extensions**, and `Text.Emoji` the names of emojis, from **emojis**.
+- New: `Text.Earley` (the **Earley** package): parsers for any context-free grammar, which give every way that something can be parsed, and generators of what a grammar can parse. A grammar can be written as a `do` block, as in Haskell, or as functions with `@nonterminal`.
+- New: `Text.Regex.Applicative` (the **regex-applicative** package): regular expressions whose matches are values rather than text, made with `<$>`, `<*>`, and `<|>`.
+- New: `Codec.Archive.Tar` (the **tar** package) and `Codec.Archive.Zip` (**zip-archive**): reading, making, checking, and unpacking archives. `unpack` also refuses a link that would be outside of its directory because of the links before it.
+- `System.IO`'s `ReadWriteMode` makes a file if there isn't one, as in Haskell, rather than failing.
+- Parsec's `option` has the type of both its default and its parser, so they can be different.
+- The `prelude.examples.site` example's notes are in Markdown.
+- Compiled with coconut-develop 3.4.0.post0.dev28.
 
 ## Changes in 0.34.0
 

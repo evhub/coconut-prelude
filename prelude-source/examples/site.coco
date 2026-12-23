@@ -1,19 +1,22 @@
 r"""
 A website made from notes: a build program (Development.Shake) that turns each
-note in pages/ into a page of HTML, with a template (Text.Mustache) and an
-index of all of them. It only makes again what a change affects: a note's text
+note in pages/ from Markdown into a page of HTML (Commonmark), with a template
+(Text.Mustache) and an index of all of them. It only makes again what a change affects: a note's text
 only its own page, its title the index too, and the template everything.
 
     python -m prelude.examples.site -j
     python -m prelude.examples.site --lint --verbose public/index.html
     python -m prelude.examples.site clean
 
-A note's first line is its title, and blank lines separate its paragraphs. A
-template has {{title}} and {{{body}}}.
+A note's first line is its title, as a heading (# Title). A template has
+{{title}} and {{{body}}}.
 """
 
 from prelude import *  # NOQA (everything in the Prelude)
+from prelude import operator <>
 from prelude.base.do_notation import do
+from prelude.Commonmark import Html, commonmarkWith, defaultSyntaxSpec, renderHtml
+from prelude.Commonmark.Extensions import gfmExtensions, smartPunctuationSpec
 from prelude.Development.Shake import (
     Action,
     RuleResult,
@@ -36,7 +39,7 @@ from prelude.Development.Shake import (
     operator ~>,
 )
 from prelude.Development.Shake.FilePath import takeBaseName
-from prelude.Lucid import a_, href_, li_, p_, renderText, ul_
+from prelude.Lucid import a_, href_, li_, renderText, ul_
 from prelude.Text.Mustache import Template, compileTemplate, substitute
 
 
@@ -46,12 +49,19 @@ data Title(path: str) from RuleResult[str]
 
 
 def title(question: Title) -> Action[str] =
-    readFile_(question.path) |> fmap$(text => text.partition("\n")[0].strip())
+    readFile_(question.path) |> fmap$(text => text.partition("\n")[0].strip("# "))
 
 
-def paragraphs(text: str) -> str =
+#: Markdown as GitHub has it, with curly quotes
+SYNTAX = smartPunctuationSpec <> gfmExtensions <> defaultSyntaxSpec
+
+
+def body(path: str, text: str) -> str =
     """The HTML for a note, without its title."""
-    "".join(renderText(p_(block.strip())) for block in text.partition("\n")[2].split("\n\n") if block.strip())
+    commonmarkWith(Html, SYNTAX, path, text.partition("\n")[2]) |> either$(
+        err => error(str(err)),
+        renderHtml,
+    )
 
 
 def compiled(path: str) -> Action[Template] =
@@ -67,15 +77,15 @@ async def rules() -> Rules[Unit]:
 
     @do
     async def page(out: str) -> Action[Unit]:
-        note = f"pages/{takeBaseName(out)}.txt"
+        note = f"pages/{takeBaseName(out)}.md"
         name = await askOracle(Title(note))
         layout = await template("template.html")
         text = await readFile_(note)
-        return writeFileChanged(out, substitute(layout, {"title": name, "body": paragraphs(text)}))
+        return writeFileChanged(out, substitute(layout, {"title": name, "body": body(note, text)}))
 
     @do
     async def index(out: str) -> Action[Unit]:
-        notes = await getDirectoryFiles("pages", ["*.txt"])
+        notes = await getDirectoryFiles("pages", ["*.md"])
         pages = [takeBaseName(note) + ".html" for note in notes]
         await need(["public/" + page_ for page_ in pages])
         titles = await askOracles([Title("pages/" + note) for note in notes])

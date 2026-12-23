@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xc5b75b1
+# __coconut_hash__ = 0xf4157b7c
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../prelude-source/Streaming/Internal.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -20,7 +20,7 @@ its first step, by a loop that keeps what comes after on a stack of its own.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -123,6 +123,7 @@ _coconut_typevar_F_0 = _coconut.typing.TypeVar("_coconut_typevar_F_0", infer_var
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #23 (line in Coconut source)
 _coconut_typevar_S_0 = _coconut.typing.TypeVar("_coconut_typevar_S_0", infer_variance=True)  #41 (line in Coconut source)
 _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #43 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_Stream: 'Stream[_coconut.typing.Any, _coconut.typing.Any]'  #23 (line in Coconut source)
 class _coconut_union_Stream(_coconut.union_base, Monadic[_coconut_typevar_R_0], _coconut.typing.Generic[_coconut_typevar_F_0, _coconut_typevar_R_0]):  #23 (line in Coconut source)
     """
     data Stream f m r = Step !(f (Stream f m r)) | Effect (m (Stream f m r)) | Return r

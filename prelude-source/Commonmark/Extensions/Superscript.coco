@@ -1,0 +1,35 @@
+"""
+Commonmark.Extensions.Superscript: "x^2^".
+"""
+
+import typing as T
+
+from prelude.base.instances import instance, noInstance, overloaded
+from prelude.base.types import Just, nothing
+from prelude.Commonmark.Html import Html, htmlInline
+from prelude.Commonmark.Inlines import FormattingSpec
+from prelude.Commonmark.Syntax import SyntaxSpec
+
+
+@overloaded
+def superscript(x: T.Any) -> T.Any =
+    """
+    superscript :: HasSuperscript a => a -> a
+    -- a type implements this with __superscript__
+    """
+    noInstance("HasSuperscript", x)
+
+
+@instance(Html)
+class _HtmlSuperscript:
+    def __superscript__(self: T.Any) -> Html = htmlInline("sup", self)
+
+
+#: superscriptSpec :: (Monad m, IsBlock il bl, IsInline il, HasSuperscript il) => SyntaxSpec m il bl
+superscriptSpec = SyntaxSpec(syntaxFormattingSpecs=[FormattingSpec("^", True, True, Just(superscript), nothing, "^")])
+
+
+__all__ = [
+    "superscript",
+    "superscriptSpec",
+]

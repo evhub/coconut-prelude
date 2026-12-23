@@ -1,0 +1,35 @@
+"""
+Commonmark.Extensions.Subscript: "H~2~O".
+"""
+
+import typing as T
+
+from prelude.base.instances import instance, noInstance, overloaded
+from prelude.base.types import Just, nothing
+from prelude.Commonmark.Html import Html, htmlInline
+from prelude.Commonmark.Inlines import FormattingSpec
+from prelude.Commonmark.Syntax import SyntaxSpec
+
+
+@overloaded
+def subscript(x: T.Any) -> T.Any =
+    """
+    subscript :: HasSubscript a => a -> a
+    -- a type implements this with __subscript__
+    """
+    noInstance("HasSubscript", x)
+
+
+@instance(Html)
+class _HtmlSubscript:
+    def __subscript__(self: T.Any) -> Html = htmlInline("sub", self)
+
+
+#: subscriptSpec :: (Monad m, IsBlock il bl, IsInline il, HasSubscript il) => SyntaxSpec m il bl
+subscriptSpec = SyntaxSpec(syntaxFormattingSpecs=[FormattingSpec("~", True, True, Just(subscript), nothing, "~")])
+
+
+__all__ = [
+    "subscript",
+    "subscriptSpec",
+]

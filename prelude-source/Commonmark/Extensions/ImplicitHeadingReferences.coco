@@ -1,0 +1,47 @@
+"""
+Commonmark.Extensions.ImplicitHeadingReferences: "[Introduction]" is a link to
+the heading that says that. (The headings need identifiers, for which there's
+autoIdentifiersSpec, which goes before this.)
+"""
+
+import typing as T
+
+from prelude.base.do_notation import do
+from prelude.Commonmark.Blocks import (
+    BlockNode,
+    BlockParser,
+    bspec,
+    getBlockOutput,
+    getBlockText,
+    removeIndent,
+    _blocks_of,
+)
+from prelude.Commonmark.ReferenceMap import LinkInfo, ReferenceMap, insertReference
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import untokenize
+from prelude.Commonmark.Types import noContent
+from prelude.Text.Parsec import getState, lazy, updateState
+
+
+def _with_heading(refs: ReferenceMap, node: BlockNode) -> ReferenceMap =
+    insertReference(name, LinkInfo("#" + target, ""), refs) if name else refs where:
+        name = untokenize(removeIndent(getBlockText(node)))
+        target = dict(node.rootLabel.blockAttributes).get("id", "")
+
+
+@lazy
+@do
+async def _add_references() -> BlockParser[T.Any]:
+    st = await getState
+    found = [node for node in _blocks_of(st.nodeStack) if bspec(node).blockType in ("ATXHeading", "SetextHeading")]
+    await updateState(st => st._replace(referenceMap=reduce(_with_heading, found, st.referenceMap)))
+    return getBlockOutput.__fmap__(noContent)
+
+
+#: implicitHeadingReferencesSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
+implicitHeadingReferencesSpec = SyntaxSpec(syntaxFinalParsers=[_add_references])
+
+
+__all__ = [
+    "implicitHeadingReferencesSpec",
+]

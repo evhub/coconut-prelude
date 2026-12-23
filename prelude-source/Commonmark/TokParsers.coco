@@ -1,0 +1,313 @@
+"""
+Commonmark.TokParsers: parsers of tokens (Text.Parsec's, on a list of Toks).
+"""
+
+import typing as T
+import itertools as _itertools
+
+from prelude.base.types import Unit
+from prelude.Commonmark.Tokens import LineEnd, Spaces, Symbol, Tok, TokType, WordChars, posLT
+from prelude.Text.Parsec import (
+    Parsec,
+    SourcePos,
+    _Err,
+    _Error,
+    _Ok,
+    _Prim,
+    _State,
+    _unknown,
+    incSourceColumn,
+    updatePosString,
+)
+
+
+# These are written as functions of the parser's state, rather than with
+# Parsec's combinators, since they're most of what happens to each token.
+
+
+def _next_pos(st: _State, at: int) -> SourcePos =
+    """Where the token after the one at an index is."""
+    st.inp[at + 1].tokPos if at + 1 < len(st.inp) else updatePosString(st.inp[at].tokPos, st.inp[at].tokContents)
+
+
+def _failed(st: _State, idx: int, consumed: bool = False) -> _Error = _Error(_Err(idx, (), st), consumed)
+
+
+def _moved(x: T.Any, st: _State, start: int, end: int) -> _Ok:
+    """That a parser went on from start to end, with the result x."""
+    if start == end:
+        return _Ok(x, end, st, _unknown(end, st))
+    there = st._replace(pos=_next_pos(st, end - 1 - st.base), start=end)
+    return _Ok(x, end, there, _unknown(end, there))
+
+
+def _satisfy(test: Tok -> bool, st: _State, idx: int) -> _Ok | _Error:
+    at = idx - st.base
+    if at < len(st.inp) and test(st.inp[at]):
+        return _moved(st.inp[at], st, idx, idx + 1)
+    return _failed(st, idx)
+
+
+def satisfyTok(test: Tok -> bool) -> Parsec[Tok] =
+    """
+    satisfyTok :: (Tok -> Bool) -> ParsecT [Tok] s m Tok
+    """
+    _Prim(_satisfy$(test))
+
+
+def _run_of(test: Tok -> bool, st: _State, idx: int) -> int =
+    """The index after the tokens from idx on that satisfy test."""
+    next((i for i in range(idx - st.base, len(st.inp)) if not test(st.inp[i])), len(st.inp)) + st.base
+
+
+def takeWhileTok(test: Tok -> bool) -> Parsec[T.List[Tok]] =
+    """
+    takeWhileTok :: (Tok -> Bool) -> ParsecT [Tok] s m [Tok]
+    -- many(satisfyTok(test)), but faster (this one isn't in Haskell's)
+    """
+    _Prim((st, idx) => _taken(st, idx, _run_of(test, st, idx)))
+
+
+def _taken(st: _State, start: int, end: int) -> _Ok =
+    _moved(list(st.inp[start - st.base : end - st.base]), st, start, end)
+
+
+def hasType(kind: TokType, tok: Tok) -> bool =
+    """
+    hasType :: TokType -> Tok -> Bool
+    """
+    tok.tokType == kind
+
+
+def isSymbol(char: str, tok: Tok) -> bool = tok.tokContents == char and tok.tokType `isinstance` Symbol
+
+
+def textIs(test: str -> bool, tok: Tok) -> bool =
+    """
+    textIs :: (Text -> Bool) -> Tok -> Bool
+    """
+    test(tok.tokContents)
+
+
+#: anyTok :: ParsecT [Tok] s m Tok
+anyTok: Parsec[Tok] = satisfyTok(const(True))
+
+#: anySymbol :: ParsecT [Tok] s m Tok
+anySymbol: Parsec[Tok] = satisfyTok(tok => tok.tokType `isinstance` Symbol)
+
+#: lineEnd :: ParsecT [Tok] s m Tok
+lineEnd: Parsec[Tok] = satisfyTok(tok => tok.tokType `isinstance` LineEnd)
+
+#: spaceTok :: ParsecT [Tok] s m Tok
+spaceTok: Parsec[Tok] = satisfyTok(tok => tok.tokType `isinstance` Spaces)
+
+
+def symbol(char: str) -> Parsec[Tok] =
+    """
+    symbol :: Char -> ParsecT [Tok] s m Tok
+    """
+    satisfyTok(isSymbol$(char))
+
+
+def symbols(char: str) -> Parsec[T.List[Tok]] =
+    """
+    symbols :: Char -> ParsecT [Tok] s m [Tok]
+    -- many(symbol(char)) (this one isn't in Haskell's)
+    """
+    takeWhileTok(isSymbol$(char))
+
+
+def oneOfToks(kinds: TokType$[]) -> Parsec[Tok] =
+    """
+    oneOfToks :: [TokType] -> ParsecT [Tok] s m Tok
+    """
+    satisfyTok(tok => tok.tokType in found) where:
+        found = frozenset(kinds)
+
+
+def noneOfToks(kinds: TokType$[]) -> Parsec[Tok] =
+    """
+    noneOfToks :: [TokType] -> ParsecT [Tok] s m Tok
+    """
+    satisfyTok(tok => tok.tokType not in found) where:
+        found = frozenset(kinds)
+
+
+def _is_white(tok: Tok) -> bool = tok.tokType `isinstance` (Spaces, LineEnd)
+
+
+def _whitespace(st: _State, idx: int) -> _Ok | _Error:
+    end = _run_of(_is_white, st, idx)
+    return _taken(st, idx, end) if end > idx else _failed(st, idx)
+
+
+#: whitespace :: ParsecT [Tok] s m [Tok]
+#: -- one or more spaces and line endings
+whitespace: Parsec[T.List[Tok]] = _Prim(_whitespace)
+
+
+def satisfyWord(test: str -> bool) -> Parsec[Tok] =
+    """
+    satisfyWord :: (Text -> Bool) -> ParsecT [Tok] s m Tok
+    """
+    satisfyTok(tok => tok.tokType `isinstance` WordChars and test(tok.tokContents))
+
+
+def skipWhile(test: Tok -> bool) -> Parsec[Unit] =
+    """
+    skipWhile :: (Tok -> Bool) -> ParsecT [Tok] u m ()
+    """
+    _Prim((st, idx) => _moved((), st, idx, _run_of(test, st, idx)))
+
+
+#: skipSpaces :: ParsecT [Tok] u m ()
+#: -- skipWhile(hasType$(Spaces())) (this one isn't in Haskell's)
+skipSpaces: Parsec[Unit] = skipWhile(tok => tok.tokType `isinstance` Spaces)
+
+
+# Columns of spaces, some of which can be part of a tab:
+
+
+def _gobble(need_all: bool, columns: int, st: _State, idx: int) -> _Ok | _Error:
+    end = _run_of(tok => tok.tokType `isinstance` Spaces, st, idx)
+    before = (0,) :: scan((+), (_width(st, i - st.base) for i in range(idx, end)))
+    # how many tokens are used whole, and how many columns those have
+    whole, used = [(i, n) for i, n in enumerate(before) if n <= columns][-1]
+    stop = idx + whole
+    if used == columns or stop == end:
+        return _failed(st, idx) if need_all and used < columns else _moved(used, st, idx, stop)
+    at = stop - st.base
+    tok = st.inp[at]
+    pos = incSourceColumn(tok.tokPos, columns - used)
+    split = Tok(Spaces(), pos, " " * (_width(st, at) - (columns - used)))
+    # (the index goes up, since part of a token was used)
+    there = _State([split, *st.inp[at + 1 :]], stop + 1, pos, stop + 1, st.user)
+    return _Ok(columns, stop + 1, there, _unknown(stop + 1, there))
+
+
+def _width(st: _State, at: int) -> int = _next_pos(st, at).sourceColumn - st.inp[at].tokPos.sourceColumn
+
+
+def gobbleSpaces(columns: int) -> Parsec[int] =
+    """
+    gobbleSpaces :: Int -> ParsecT [Tok] u m Int
+    -- exactly this many columns of spaces, which can be part of a tab
+    """
+    _Prim(_gobble$(True, columns))
+
+
+def gobbleUpToSpaces(columns: int) -> Parsec[int] =
+    """
+    gobbleUpToSpaces :: Int -> ParsecT [Tok] u m Int
+    -- this many columns of spaces at most, and how many there were
+    """
+    _Prim(_gobble$(False, columns))
+
+
+#: nonindentSpaces :: ParsecT [Tok] u m ()
+#: -- up to three
+nonindentSpaces: Parsec[Unit] = gobbleUpToSpaces(3).__fmap__(const(()))
+
+
+# What a parser went over:
+
+
+_here: Parsec[(_State; int)] = _Prim((st, idx) => _Ok((st, idx), idx, st, _unknown(idx, st)))
+
+
+def _between(start: _State, start_idx: int, end: _State) -> T.List[Tok] =
+    # (which can be part of a token, if that was a tab, so the end is a position)
+    list(_itertools.takewhile(
+        tok => posLT(tok.tokPos, end.pos), (start.inp[i] for i in range(start_idx - start.base, len(start.inp)))
+    ))
+
+
+def withRaw[A](p: Parsec[A]) -> Parsec[(A; T.List[Tok])] =
+    """
+    withRaw :: ParsecT [Tok] s m a -> ParsecT [Tok] s m (a, [Tok])
+    -- p's result, and the tokens that it went over
+    """
+    _here.__bind__(def ((start, idx)) => p.__bind__(
+        x => _here.__fmap__(def ((end, _)) => (x, _between(start, idx, end)))
+    ))
+
+
+def isOneOfCI(words: str$[], word: str) -> bool =
+    """
+    isOneOfCI :: [Text] -> Text -> Bool
+    -- whether one of words (in lowercase) is this one, whatever its case
+    """
+    word.lower() in words
+
+
+def skipManyTill(p: Parsec[T.Any], stop: Parsec[T.Any]) -> Parsec[Unit] =
+    """
+    skipManyTill :: ParsecT s u m a -> ParsecT s u m b -> ParsecT s u m ()
+    """
+    stop.__fmap__(const(())).__alt__(p.__bind__(_ => skipManyTill(p, stop)))
+
+
+def _blank_line(st: _State, idx: int) -> _Ok | _Error:
+    at = _run_of(tok => tok.tokType `isinstance` Spaces, st, idx) - st.base
+    ends = at < len(st.inp) and st.inp[at].tokType `isinstance` LineEnd
+    return _moved((), st, idx, at + st.base + 1) if ends else _failed(st, idx)
+
+
+#: blankLine :: ParsecT [Tok] s m ()
+#: -- spaces, and the end of the line
+blankLine: Parsec[Unit] = _Prim(_blank_line)
+
+
+def _rest_of_line(st: _State, idx: int) -> _Ok =
+    _taken(st, idx, min(end + 1, st.base + len(st.inp))) where:
+        end = _run_of(tok => not tok.tokType `isinstance` LineEnd, st, idx)
+
+
+#: restOfLine :: ParsecT [Tok] s m [Tok]
+#: -- with its ending
+restOfLine: Parsec[T.List[Tok]] = _Prim(_rest_of_line)
+
+
+def guard_(ok: T.Any) -> Parsec[Unit] =
+    """guard, for these parsers."""
+    _Prim((st, idx) => _Ok((), idx, st, _unknown(idx, st)) if ok else _failed(st, idx))
+
+
+#: atLineEnd :: ParsecT [Tok] s m ()
+#: -- whether the line, or the input, ends here (this one isn't in Haskell's)
+atLineEnd: Parsec[Unit] = _Prim((st, idx) => (
+    _Ok((), idx, st, _unknown(idx, st))
+    if idx - st.base >= len(st.inp) or st.inp[idx - st.base].tokType `isinstance` LineEnd
+    else _failed(st, idx)
+))
+
+
+__all__ = [
+    "satisfyTok",
+    "takeWhileTok",
+    "hasType",
+    "isSymbol",
+    "textIs",
+    "anyTok",
+    "anySymbol",
+    "lineEnd",
+    "spaceTok",
+    "symbol",
+    "symbols",
+    "oneOfToks",
+    "noneOfToks",
+    "whitespace",
+    "satisfyWord",
+    "skipWhile",
+    "skipSpaces",
+    "gobbleSpaces",
+    "gobbleUpToSpaces",
+    "nonindentSpaces",
+    "withRaw",
+    "isOneOfCI",
+    "skipManyTill",
+    "blankLine",
+    "restOfLine",
+    "guard_",
+    "atLineEnd",
+]

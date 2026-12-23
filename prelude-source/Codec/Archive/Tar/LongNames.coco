@@ -1,0 +1,184 @@
+"""
+Codec.Archive.Tar.LongNames: paths that are too long for an entry, which
+are written in an entry of their own before it.
+"""
+
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, maybe, nothing
+from prelude.Codec.Archive.Tar.Types import (
+    Done,
+    Entry,
+    Fail,
+    FileNameEmpty,
+    FileNameOK,
+    FileNameTooLong,
+    GenEntries,
+    GenEntry,
+    GenEntryContent,
+    HardLink,
+    LinkTarget,
+    Next,
+    OtherEntryType,
+    SymbolicLink,
+    TarPath,
+    fromLinkTargetToPosixPath,
+    fromTarPathToPosixPath,
+    longLinkEntry,
+    longSymLinkEntry,
+    toTarPath_,
+)
+from prelude.Data.Maybe import maybeToList
+
+
+class DecodeLongNamesError(Exception):
+    """
+    data DecodeLongNamesError = TwoTypeKEntries | TwoTypeLEntries | NoLinkEntryAfterTypeKEntry
+    """
+
+    def __eq__(self, other: object) -> bool = type(self) is type(other)
+
+    def __hash__(self) -> int = hash(type(self))
+
+
+class TwoTypeKEntries(DecodeLongNamesError):
+    """TwoTypeKEntries :: DecodeLongNamesError -- two long links, for one entry"""
+
+    def __str__(self) -> str = "two entries in a row have the target of a link"
+
+
+class TwoTypeLEntries(DecodeLongNamesError):
+    """TwoTypeLEntries :: DecodeLongNamesError -- two long names, for one entry"""
+
+    def __str__(self) -> str = "two entries in a row have a long file name"
+
+
+class NoLinkEntryAfterTypeKEntry(DecodeLongNamesError):
+    """NoLinkEntryAfterTypeKEntry :: DecodeLongNamesError"""
+
+    def __str__(self) -> str = "the target of a link isn't followed by a link"
+
+
+# Writing them:
+
+
+def _encoded_path(path: str) -> (Maybe[GenEntry[T.Any, TarPath, T.Any]]; TarPath) =
+    match toTarPath_(path):
+        case FileNameEmpty() = (nothing, TarPath(b""))
+        case FileNameOK(short) = (nothing, short)
+        case FileNameTooLong(short) = (Just(longLinkEntry(path)), short)
+
+
+def _encoded_link(link: str) -> (Maybe[GenEntry[T.Any, TarPath, T.Any]]; LinkTarget) =
+    match toTarPath_(link):
+        case FileNameEmpty() = (nothing, LinkTarget(b""))
+        case FileNameOK(TarPath(name, b"")) = (nothing, LinkTarget(name))
+        case FileNameOK(TarPath(name, _)) = (Just(longSymLinkEntry(link)), LinkTarget(name))
+        case FileNameTooLong(TarPath(name, _)) = (Just(longSymLinkEntry(link)), LinkTarget(name))
+
+
+def encodeLongNames[C](entry: GenEntry[C, str, str]) -> T.List[GenEntry[C, TarPath, LinkTarget]]:
+    """
+    encodeLongNames :: GenEntry content FilePath FilePath -> [GenEntry content TarPath LinkTarget]
+    -- the entry, after ones for its path and link if they're too long for it
+    """
+    link = match entry.entryContent:
+        case SymbolicLink(target) = target
+        case HardLink(target) = target
+        case _ = ""
+    long_link, _ = _encoded_link(link)
+    long_path, path = _encoded_path(entry.entryTarPath)
+    return [
+        *maybeToList(long_link),
+        *maybeToList(long_path),
+        entry.__bimap__(const(path), target => _encoded_link(target)[1]),
+    ]
+
+
+# Reading them:
+
+
+def _pax_fields(header: bytes) -> T.Any:
+    """The keys and values of a pax header, for as long as it makes sense."""
+    size, space, rest = header.partition(b" ")
+    if not space or not size.isdigit():
+        return []
+    end = int(size) - len(size) - 1
+    key, equals, value = rest[: end - 1].partition(b"=")
+    if not equals or rest[end - 1 : end] != b"\n":
+        return []
+    return [(key, value)] :: _pax_fields(rest[end:])
+
+
+def _path_in(content: bytes) -> str = content.partition(b"\0")[0].decode("utf-8", "surrogateescape")
+
+
+case def _names_in:
+    """The link and the path that something has for the next entry."""
+    type(content: GenEntryContent[T.Any, T.Any]) -> (Maybe[str]; Maybe[str])
+    case(OtherEntryType("K", link, _)) = (Just(_path_in(link)), nothing)
+    case(OtherEntryType("L", path, _)) = (nothing, Just(_path_in(path)))
+    case(OtherEntryType("x", header, _)) = (found(b"linkpath"), found(b"path")) where:
+        fields = dict(_pax_fields(header))
+        def found(key: bytes) -> Maybe[str] = Just(_path_in(fields[key])) if key in fields else nothing
+    case(_) = (nothing, nothing)
+
+
+def _with_names(entry: Entry, link: Maybe[str], path: Maybe[str]) -> T.Any:
+    """The entry, with the names that were before it, or an error."""
+    named = entry.__bimap__(
+        own => maybe(fromTarPathToPosixPath(own), ident, path),
+        own => maybe(fromLinkTargetToPosixPath(own), ident, link),
+    )
+    if link != nothing and not named.entryContent `isinstance` (SymbolicLink, HardLink):
+        return Left(NoLinkEntryAfterTypeKEntry())
+    return Right(named)
+
+
+def decodeLongNames[E](
+    entries: GenEntries[Entry, E],
+) -> GenEntries[GenEntry[bytes, str, str], Either[E, DecodeLongNamesError]] =
+    """
+    decodeLongNames :: Entries e -> GenEntries ByteString FilePath FilePath (Either e DecodeLongNamesError)
+    -- each entry with its whole path, from GNU's way of writing it or a pax
+    --  header, without the entries that those are in
+    """
+    _decoded(nothing, nothing, entries)
+
+
+def _decoded(link: Maybe[str], path: Maybe[str], entries: T.Any) -> T.Any:
+    match entries:
+        case Next(entry, rest):
+            return _decoded_next(link, path, entry, rest)
+        case Fail(error):
+            return Fail(Left(error))
+        case _:
+            return Done()
+
+
+def _decoded_next(link: Maybe[str], path: Maybe[str], entry: Entry, rest: () -> T.Any) -> T.Any:
+    match (_names_in(entry.entryContent), link, path):
+        case ((Nothing(), Nothing()), _, _):
+            match _with_names(entry, link, path):
+                case Left(error):
+                    return Fail(Right(error))
+                case Right(named):
+                    return Next(named, memoize(1)(() => _decoded(nothing, nothing, rest())))
+        case ((Just(_), _), Just(_), _):
+            return Fail(Right(TwoTypeKEntries()))
+        case ((_, Just(_)), _, Just(_)):
+            return Fail(Right(TwoTypeLEntries()))
+        case ((new_link, new_path), _, _):
+            return _decoded(
+                link if new_link == nothing else new_link, path if new_path == nothing else new_path, rest()
+            )
+
+
+__all__ = [
+    "DecodeLongNamesError",
+    "TwoTypeKEntries",
+    "TwoTypeLEntries",
+    "NoLinkEntryAfterTypeKEntry",
+    "encodeLongNames",
+    "decodeLongNames",
+]

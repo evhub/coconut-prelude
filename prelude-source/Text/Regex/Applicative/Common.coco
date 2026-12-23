@@ -1,0 +1,44 @@
+"""
+Text.Regex.Applicative.Common: numbers, for Text.Regex.Applicative.
+"""
+
+from prelude.Data.Char import digitToInt, isDigit, isHexDigit
+from prelude.Text.Regex.Applicative import RE, psym, some, string
+
+#: digit :: Num a => RE Char a -- a decimal digit
+digit: RE[int] = psym(isDigit).__fmap__(digitToInt)
+
+#: hexDigit :: Num a => RE Char a
+hexDigit: RE[int] = psym(isHexDigit).__fmap__(digitToInt)
+
+
+def signed(p: RE[int]) -> RE[int] =
+    """
+    signed :: Num a => RE Char a -> RE Char a
+    -- p, which can have a sign before it
+    """
+    sign.__ap__(p) where:
+        sign = (
+            string("+").__fmap__(const(ident))
+            .__alt__(string("-").__fmap__(const(x => -x)))
+            .__alt__(string("").__fmap__(const(ident)))
+        )
+
+
+def _in_base(base: int, digits: list[int]) -> int = reduce((n, d) => n * base + d, digits)
+
+
+#: decimal :: Num a => RE Char a
+decimal: RE[int] = some(digit).__fmap__(_in_base$(10))
+
+#: hexadecimal :: Num a => RE Char a
+hexadecimal: RE[int] = some(hexDigit).__fmap__(_in_base$(16))
+
+
+__all__ = [
+    "digit",
+    "hexDigit",
+    "signed",
+    "decimal",
+    "hexadecimal",
+]

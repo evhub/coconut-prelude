@@ -1,0 +1,70 @@
+"""
+Commonmark.Extensions.Wikilinks: "[[page]]" and "[[title|page]]".
+"""
+
+import typing as T
+
+from prelude.base.classes import \pure
+from prelude.base.do_notation import do
+from prelude.base.instances import instance, noInstance, overloaded
+from prelude.Commonmark.Entity import unEntity
+from prelude.Commonmark.Html import Html, addAttribute
+from prelude.Commonmark.Inlines import InlineParser, getOutput, startsWith
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import Symbol
+from prelude.Commonmark.TokParsers import symbol, takeWhileTok
+from prelude.Commonmark.Types import link, str_
+from prelude.Text.Parsec import notFollowedBy, try_
+
+
+@overloaded
+def wikilink(x: T.Any, url: str) -> T.Any =
+    """
+    wikilink :: HasWikilinks il => Text -> il -> il
+    -- but the inlines are first here, whose type implements this with __wikilink__
+    """
+    noInstance("HasWikilinks", x)
+
+
+@instance(Html)
+class _HtmlWikilinks:
+    def __wikilink__(self: T.Any, url: str) -> Html = addAttribute(("class", "wikilink"), link(url, "", self))
+
+
+union TitlePosition:
+    """
+    data TitlePosition = TitleBeforePipe | TitleAfterPipe
+    """
+    data TitleBeforePipe()
+    data TitleAfterPipe()
+
+
+@do
+async def _parse_wikilink(position: TitlePosition) -> InlineParser[T.Any]:
+    await symbol("[")
+    await symbol("[")
+    await notFollowedBy(symbol("["))
+    before = await takeWhileTok(tok => tok.tokContents not in ("]", "|"))
+    rest = await takeWhileTok(tok => tok.tokContents != "]")
+    await symbol("]")
+    await symbol("]")
+    parts = [unEntity(before), unEntity(rest[1:] if rest else before)]
+    title, url = parts if position == TitleBeforePipe() else reversed(parts)
+    output = await getOutput
+    return pure(wikilink(str_(output, title.strip()), url.strip()))
+
+
+def wikilinksSpec(position: TitlePosition) -> SyntaxSpec =
+    """
+    wikilinksSpec :: (Monad m, IsInline il, HasWikilinks il) => TitlePosition -> SyntaxSpec m il bl
+    """
+    SyntaxSpec(syntaxInlineParsers=[startsWith([Symbol("[")], try_(_parse_wikilink(position)))])
+
+
+__all__ = [
+    "wikilink",
+    "TitlePosition",
+    "wikilinksSpec",
+    "TitleBeforePipe",
+    "TitleAfterPipe",
+]

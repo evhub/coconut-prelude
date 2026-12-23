@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x444268a0
+# __coconut_hash__ = 0xc8bedaaa
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../prelude-source/tests/test_hedgehog.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -802,11 +802,11 @@ def test_recursive_shrinks_to_subterms():  #362 (line in Coconut source)
                     if _coconut_match_args_len == 1:  #365 (line in Coconut source)
                         _coconut_match_temp_7 = _coconut_match_args[0]  #365 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_7, Neg):  #365 (line in Coconut source)
-                            _coconut_match_temp_8 = _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is Neg and _coconut.len(_coconut_match_temp_7) == 1 else _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is Neg and _coconut.len(_coconut_match_temp_7) == 1 else _coconut_match_data_fields(_coconut_match_temp_7, Neg, 'Neg', 1)  #365 (line in Coconut source)
+                            _coconut_match_temp_8 = _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is Neg and _coconut.len(_coconut_match_temp_7) == 1 else _coconut_match_data_fields(_coconut_match_temp_7, Neg, 'Neg', 1)  #365 (line in Coconut source)
                             if _coconut_match_temp_8 is not None:  #365 (line in Coconut source)
                                 _coconut_match_temp_9 = _coconut_match_temp_8[0]  #365 (line in Coconut source)
                                 if _coconut.isinstance(_coconut_match_temp_9, Num):  #365 (line in Coconut source)
-                                    _coconut_match_temp_10 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is Num and _coconut.len(_coconut_match_temp_9) == 1 else _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is Num and _coconut.len(_coconut_match_temp_9) == 1 else _coconut_match_data_fields(_coconut_match_temp_9, Num, 'Num', 1)  #365 (line in Coconut source)
+                                    _coconut_match_temp_10 = _coconut_match_temp_9 if _coconut_type(_coconut_match_temp_9) is Num and _coconut.len(_coconut_match_temp_9) == 1 else _coconut_match_data_fields(_coconut_match_temp_9, Num, 'Num', 1)  #365 (line in Coconut source)
                                     if _coconut_match_temp_10 is not None:  #365 (line in Coconut source)
                                         _coconut_match_set_name_n = _coconut_match_temp_10[0]  #365 (line in Coconut source)
                                         if not _coconut_match_kwargs:  #365 (line in Coconut source)
@@ -824,7 +824,7 @@ def test_recursive_shrinks_to_subterms():  #362 (line in Coconut source)
                     if _coconut_match_args_len == 1:  #366 (line in Coconut source)
                         _coconut_match_temp_11 = _coconut_match_args[0]  #366 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_11, Neg):  #366 (line in Coconut source)
-                            _coconut_match_temp_12 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is Neg and _coconut.len(_coconut_match_temp_11) == 1 else _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is Neg and _coconut.len(_coconut_match_temp_11) == 1 else _coconut_match_data_fields(_coconut_match_temp_11, Neg, 'Neg', 1)  #366 (line in Coconut source)
+                            _coconut_match_temp_12 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is Neg and _coconut.len(_coconut_match_temp_11) == 1 else _coconut_match_data_fields(_coconut_match_temp_11, Neg, 'Neg', 1)  #366 (line in Coconut source)
                             if _coconut_match_temp_12 is not None:  #366 (line in Coconut source)
                                 _coconut_match_set_name_e = _coconut_match_temp_12[0]  #366 (line in Coconut source)
                                 if not _coconut_match_kwargs:  #366 (line in Coconut source)
@@ -849,7 +849,7 @@ def test_recursive_shrinks_to_subterms():  #362 (line in Coconut source)
                     if _coconut_match_args_len == 1:  #367 (line in Coconut source)
                         _coconut_match_temp_13 = _coconut_match_args[0]  #367 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_13, Num):  #367 (line in Coconut source)
-                            _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Num and _coconut.len(_coconut_match_temp_13) == 1 else _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Num and _coconut.len(_coconut_match_temp_13) == 1 else _coconut_match_data_fields(_coconut_match_temp_13, Num, 'Num', 1)  #367 (line in Coconut source)
+                            _coconut_match_temp_14 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Num and _coconut.len(_coconut_match_temp_13) == 1 else _coconut_match_data_fields(_coconut_match_temp_13, Num, 'Num', 1)  #367 (line in Coconut source)
                             if _coconut_match_temp_14 is not None:  #367 (line in Coconut source)
                                 if not _coconut_match_kwargs:  #367 (line in Coconut source)
                                     _coconut_match_check_2 = True  #367 (line in Coconut source)
@@ -867,7 +867,7 @@ def test_recursive_shrinks_to_subterms():  #362 (line in Coconut source)
                     if _coconut_match_args_len == 1:  #368 (line in Coconut source)
                         _coconut_match_temp_15 = _coconut_match_args[0]  #368 (line in Coconut source)
                         if _coconut.isinstance(_coconut_match_temp_15, Add):  #368 (line in Coconut source)
-                            _coconut_match_temp_16 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is Add and _coconut.len(_coconut_match_temp_15) == 2 else _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is Add and _coconut.len(_coconut_match_temp_15) == 2 else _coconut_match_data_fields(_coconut_match_temp_15, Add, 'Add', 2)  #368 (line in Coconut source)
+                            _coconut_match_temp_16 = _coconut_match_temp_15 if _coconut_type(_coconut_match_temp_15) is Add and _coconut.len(_coconut_match_temp_15) == 2 else _coconut_match_data_fields(_coconut_match_temp_15, Add, 'Add', 2)  #368 (line in Coconut source)
                             if _coconut_match_temp_16 is not None:  #368 (line in Coconut source)
                                 _coconut_match_set_name_a = _coconut_match_temp_16[0]  #368 (line in Coconut source)
                                 _coconut_match_set_name_b = _coconut_match_temp_16[1]  #368 (line in Coconut source)

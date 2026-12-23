@@ -1,0 +1,90 @@
+"""
+Text.Earley.Mixfix: expressions whose operators can have their operands
+anywhere, such as if_then_else_ or _[_], with precedences that can be known
+only when the program runs.
+"""
+
+import typing as T
+
+from prelude.base.classes import pure
+from prelude.base.foldable import sequenceA
+from prelude.base.types import Just, Maybe, nothing
+from prelude.Text.Earley.Grammar import Grammar, Prod, alts, asProd, nonterminal
+
+
+union Associativity:
+    """
+    data Associativity = LeftAssoc | NonAssoc | RightAssoc
+    """
+    data LeftAssoc()
+    data NonAssoc()
+    data RightAssoc()
+
+
+#: type Holey a = [Maybe a] -- an identifier's parts, with Nothing for its holes
+type Holey[A] = T.List[Maybe[A]]
+
+
+def mixfixExpression(
+    table: (Holey[Prod]; Associativity)[][], atom: Prod, app: (Holey[T.Any], T.List[T.Any]) -> T.Any
+) -> Grammar[Prod] =
+    """
+    mixfixExpression :: [[(Holey (Prod r e t ident), Associativity)]] -> Prod r e t expr
+      -> (Holey ident -> [expr] -> expr) -> Grammar r (Prod r e t expr)
+    -- the expressions made of these identifiers, whose rows begin with those
+    --  that bind the least; of atoms, such as variables, and expressions in
+    --  parentheses; and with app to put an identifier and its operands
+    --  together. What the holes at an identifier's ends can be is up to its
+    --  associativity, and what's in the others can be anything
+    """
+    mixfixExpressionSeparate([[(holey, assoc, app) for holey, assoc in row] for row in table], atom)
+
+
+def mixfixExpressionSeparate(
+    table: (Holey[Prod]; Associativity; (Holey[T.Any], T.List[T.Any]) -> T.Any)[][], atom: Prod
+) -> Grammar[Prod]:
+    """
+    mixfixExpressionSeparate ::
+      [[(Holey (Prod r e t ident), Associativity, Holey ident -> [expr] -> expr)]]
+      -> Prod r e t expr -> Grammar r (Prod r e t expr)
+    -- with a function for each of the identifiers
+    """
+
+    def level(row: T.Any, tighter: Prod) -> Prod:
+        same = nonterminal(() => alts([tighter, *(identifier(same, tighter, *entry) for entry in row)]))
+        return same
+
+    def identifier(same: Prod, tighter: Prod, holey: T.Any, assoc: Associativity, func: T.Any) -> Prod:
+        first = tighter if assoc == RightAssoc() else same
+        last = tighter if assoc == LeftAssoc() else same
+        parts = list(holey)
+        begins = len(list(takewhile((==)$(nothing), parts)))
+        # (an identifier of nothing but holes has only those at the beginning)
+        ends = len(parts) - len(list(takewhile((==)$(nothing), reversed(parts))))
+        found = [
+            part.x.__fmap__(Just) if part `isinstance` Just
+            else (first if i < begins else last if i >= ends else whole).__fmap__(Hole)
+            for i, part in enumerate(parts)
+        ]
+        return asProd(sequenceA(found) if found else pure([])).__fmap__(xs => func(
+            [nothing if x `isinstance` Hole else x for x in xs], [x.operand for x in xs if x `isinstance` Hole]
+        ))
+
+    whole = nonterminal(() => reduce((tighter, row) => level(row, tighter), reversed(table), asProd(atom)))
+    return Grammar(whole)
+
+
+data Hole(operand: T.Any):
+    """What's in a hole."""
+
+
+__all__ = [
+    "Associativity",
+    "mixfixExpression",
+    "mixfixExpressionSeparate",
+    "Hole",
+    "Holey",
+    "LeftAssoc",
+    "NonAssoc",
+    "RightAssoc",
+]

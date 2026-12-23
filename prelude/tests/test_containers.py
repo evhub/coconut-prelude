@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x18b1743b
+# __coconut_hash__ = 0x49880598
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../prelude-source/tests/test_containers.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -212,6 +212,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_NonEmpty)  #91 (line in Co
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #118 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_Tree: 'Tree[_coconut.typing.Any]'  #118 (line in Coconut source)
 class _coconut_union_Tree(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #118 (line in Coconut source)
     __slots__ = ()  #118 (line in Coconut source)
     if TYPE_CHECKING:  #118 (line in Coconut source)
@@ -225,7 +226,7 @@ class _coconut_union_Tree(_coconut.union_base, _coconut.typing.Generic[_coconut_
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #123 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Leaf[_coconut_typevar_A_0], Node[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #123 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Node, 3)[0] or Node) or _coconut.isinstance(self, _coconut.unhandled_data_type(Leaf, 0)[0] or Leaf):  #123 (line in Coconut source)
+            if _coconut.isinstance(self, Node) or _coconut.isinstance(self, Leaf):  #123 (line in Coconut source)
                 pass  #123 (line in Coconut source)
             else:  #123 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #123 (line in Coconut source)
@@ -257,7 +258,7 @@ class _coconut_union_Tree(_coconut.union_base, _coconut.typing.Generic[_coconut_
                     _coconut_match_temp_0 = _coconut_match_args[0]  #125 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #125 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Node):  #125 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Node, 'Node', 3)  # type: _coconut.matched_fields  #125 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Node and _coconut.len(_coconut_match_temp_0) == 3 else _coconut_match_data_fields(_coconut_match_temp_0, Node, 'Node', 3)  #125 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_1  #125 (line in Coconut source)
                         if _coconut_match_temp_2 is not None:  #125 (line in Coconut source)
                             _coconut_match_set_name_l = _coconut_match_temp_2[0]  #125 (line in Coconut source)
@@ -280,7 +281,7 @@ class _coconut_union_Tree(_coconut.union_base, _coconut.typing.Generic[_coconut_
                 if _coconut_match_args_len == 2:  #126 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[0]  #126 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, Leaf):  #126 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Leaf, 'Leaf', 0)  # type: _coconut.matched_fields  #126 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is Leaf and _coconut.len(_coconut_match_temp_3) == 0 else _coconut_match_data_fields(_coconut_match_temp_3, Leaf, 'Leaf', 0)  #126 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #126 (line in Coconut source)
                             if not _coconut_match_kwargs:  #126 (line in Coconut source)
                                 _coconut_match_check_0 = True  #126 (line in Coconut source)
@@ -300,7 +301,7 @@ class _coconut_union_Tree(_coconut.union_base, _coconut.typing.Generic[_coconut_
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #128 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_1(self: _coconut.typing.Union[Leaf[_coconut_typevar_A_0], Node[_coconut_typevar_A_0]]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #128 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Node, 3)[0] or Node) or _coconut.isinstance(self, _coconut.unhandled_data_type(Leaf, 0)[0] or Leaf):  #128 (line in Coconut source)
+            if _coconut.isinstance(self, Node) or _coconut.isinstance(self, Leaf):  #128 (line in Coconut source)
                 pass  #128 (line in Coconut source)
             else:  #128 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #128 (line in Coconut source)
@@ -327,7 +328,7 @@ class _coconut_union_Tree(_coconut.union_base, _coconut.typing.Generic[_coconut_
                 if _coconut_match_args_len == 1:  #130 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_args[0]  #130 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_5, Node):  #130 (line in Coconut source)
-                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_5, Node, 'Node', 3)  # type: _coconut.matched_fields  #130 (line in Coconut source)
+                        _coconut_match_temp_6 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is Node and _coconut.len(_coconut_match_temp_5) == 3 else _coconut_match_data_fields(_coconut_match_temp_5, Node, 'Node', 3)  #130 (line in Coconut source)
                         if _coconut_match_temp_6 is not None:  #130 (line in Coconut source)
                             _coconut_match_set_name_l = _coconut_match_temp_6[0]  #130 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_6[1]  #130 (line in Coconut source)
@@ -347,7 +348,7 @@ class _coconut_union_Tree(_coconut.union_base, _coconut.typing.Generic[_coconut_
                 if _coconut_match_args_len == 1:  #131 (line in Coconut source)
                     _coconut_match_temp_7 = _coconut_match_args[0]  #131 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_7, Leaf):  #131 (line in Coconut source)
-                        _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_7, Leaf, 'Leaf', 0)  # type: _coconut.matched_fields  #131 (line in Coconut source)
+                        _coconut_match_temp_8 = _coconut_match_temp_7 if _coconut_type(_coconut_match_temp_7) is Leaf and _coconut.len(_coconut_match_temp_7) == 0 else _coconut_match_data_fields(_coconut_match_temp_7, Leaf, 'Leaf', 0)  #131 (line in Coconut source)
                         if _coconut_match_temp_8 is not None:  #131 (line in Coconut source)
                             if not _coconut_match_kwargs:  #131 (line in Coconut source)
                                 _coconut_match_check_1 = True  #131 (line in Coconut source)

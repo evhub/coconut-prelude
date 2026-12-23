@@ -1,0 +1,417 @@
+"""Tests for Codec.Archive.Tar (the tar package), with Python's tarfile."""
+
+import io
+import os
+import tarfile
+import typing as T
+
+import pytest
+
+import prelude.Codec.Archive.Tar as Tar
+from prelude import Just, Left, Right, either, nothing
+from prelude import operator <>, operator <|>
+from prelude.base.io import unIO
+from prelude.Codec.Archive.Tar.Check import (
+    AbsoluteFileName,
+    NonPortableEntryNameChar,
+    NonPortableFileName,
+    NonPortableFileType,
+    NonPortableFormat,
+    InvalidFileName,
+    TarBombError,
+    UnsafeLinkTarget,
+    checkEntryPortability,
+    checkEntrySecurity,
+    checkEntryTarbomb,
+    checkPortability,
+    checkSecurity,
+    checkTarbomb,
+)
+from prelude.Codec.Archive.Tar.Entry import (
+    BlockDevice,
+    CharacterDevice,
+    Entry,
+    GenEntry,
+    GnuFormat,
+    HardLink,
+    LinkTarget,
+    NamedPipe,
+    NormalFile,
+    OtherEntryType,
+    Ownership,
+    SymbolicLink,
+    TarPath,
+    V7Format,
+    directoryEntry,
+    entryPath,
+    fileEntry,
+    fromTarPath,
+    fromTarPathToWindowsPath,
+    getDirectoryContentsRecursive,
+    packFileEntry,
+    symlinkEntry,
+    toLinkTarget,
+    toTarPath,
+)
+from prelude.Codec.Archive.Tar.Index import (
+    TarDir,
+    TarFileEntry,
+    addNextEntry,
+    build,
+    deserialise,
+    empty,
+    finalise,
+    hReadEntry,
+    hSeekEndEntryOffset,
+    lookup,
+    serialise,
+    skipNextEntry,
+    toList,
+    unfinalise,
+)
+from prelude.Codec.Compression.GZip import compress, decompress
+from prelude.Data.Either import isRight
+from prelude.System.IO import ReadMode, withBinaryFile
+from prelude.tests.helpers import raised
+
+
+def named(path: str) -> TarPath =
+    either((def (e: str) => TarPath(b"")), ident, toTarPath(path.endswith("/"), path))
+
+
+def link(path: str) -> LinkTarget = LinkTarget(path.encode())
+
+
+EVERYTHING: T.List[Entry] = [
+    directoryEntry(named("dir/")),
+    fileEntry(named("dir/a.txt"), b"hello"),
+    fileEntry(named("dir/empty"), b"")._replace(entryPermissions=0o755, entryTime=1234567890),
+    fileEntry(named("dir/block"), b"x" * 512)._replace(entryOwnership=Ownership("me", "us", 1000, 100)),
+    symlinkEntry(named("dir/link"), link("a.txt")),
+    GenEntry(named("dir/hard"), HardLink(link("dir/a.txt"))),
+    GenEntry(named("null"), CharacterDevice(1, 3)),
+    GenEntry(named("disk"), BlockDevice(8, 1)),
+    GenEntry(named("pipe"), NamedPipe()),
+    fileEntry(named("/".join(["long" * 10] * 5)), b"in two parts"),
+]
+
+
+def of_tarfile(info: tarfile.TarInfo) -> T.Any =
+    (info.name, info.type, info.size, info.mode, info.mtime, info.linkname, info.uname, info.uid)
+
+
+def test_write_is_read() -> None:
+    assert list(Tar.read(Tar.write(EVERYTHING))) == EVERYTHING
+    gnu = [entry._replace(entryFormat=GnuFormat()) for entry in EVERYTHING]
+    assert list(Tar.read(Tar.write(gnu))) == gnu
+    old = [entry._replace(entryFormat=V7Format()) for entry in EVERYTHING[1:3]]
+    assert list(Tar.read(Tar.write(old))) == old
+
+
+def test_tarfile_reads_it() -> None:
+    with tarfile.open(fileobj=io.BytesIO(Tar.write(EVERYTHING))) as tar:
+        infos = tar.getmembers()
+        assert [info.name for info in infos] == [
+            "dir", "dir/a.txt", "dir/empty", "dir/block", "dir/link", "dir/hard", "null", "disk", "pipe",
+            "/".join(["long" * 10] * 5),
+        ]
+        assert T.cast(T.Any, tar.extractfile("dir/a.txt")).read() == b"hello"
+        assert of_tarfile(infos[3]) == ("dir/block", tarfile.REGTYPE, 512, 0o644, 0, "", "me", 1000)
+        assert of_tarfile(infos[2]) == ("dir/empty", tarfile.REGTYPE, 0, 0o755, 1234567890, "", "", 0)
+        assert (infos[4].linkname, infos[4].issym(), infos[5].linkname, infos[5].islnk()) == (
+            "a.txt", True, "dir/a.txt", True
+        )
+        assert (infos[6].devmajor, infos[6].devminor, infos[6].ischr(), infos[8].isfifo()) == (1, 3, True, True)
+
+
+@pytest.mark.parametrize("fmt", [tarfile.USTAR_FORMAT, tarfile.GNU_FORMAT, tarfile.PAX_FORMAT])
+def test_reads_tarfiles(fmt: int) -> None:
+    long = "d/" * 60 + "x" * (90 if fmt == tarfile.USTAR_FORMAT else 150)
+    out = io.BytesIO()
+
+    def info(name: str, **fields: T.Any) -> tarfile.TarInfo:
+        made = tarfile.TarInfo(name)
+        consume(starmap(setattr$(made), fields.items()))
+        return made
+
+    with tarfile.open(fileobj=out, mode="w", format=fmt) as tar:
+        tar.addfile(info("a", size=3, mtime=99, uid=5), io.BytesIO(b"abc"))
+        tar.addfile(info(long, size=700), io.BytesIO(b"z" * 700))
+        tar.addfile(info("link", type=tarfile.SYMTYPE, linkname="a"))
+    entries = list(Tar.decodeLongNames(Tar.read(out.getvalue())))
+    assert [(e.entryTarPath, e.entryContent) for e in entries] == [
+        ("a", NormalFile(b"abc", 3)),
+        (long, NormalFile(b"z" * 700, 700)),
+        ("link", SymbolicLink("a")),
+    ]
+    assert (entries[0].entryTime, entries[0].entryOwnership.ownerId) == (99, 5)
+
+
+def test_large_numbers() -> None:
+    entry = fileEntry(named("big"), b"")._replace(
+        entryTime=-5, entryOwnership=Ownership("", "", 3_000_000, 2**40), entryFormat=GnuFormat(),
+    )
+    assert list(Tar.read(Tar.write([entry]))) == [entry]
+    with tarfile.open(fileobj=io.BytesIO(Tar.write([entry]))) as tar:
+        info = tar.getmembers()[0]
+        assert (info.mtime, info.uid, info.gid) == (-5, 3_000_000, 2**40)
+
+
+def test_errors() -> None:
+    archive = Tar.write([fileEntry(named("a"), b"hello")])
+
+    def problem(contents: bytes) -> T.Any =
+        Tar.foldEntries((_, rest) => rest, None, ident, Tar.read(contents))
+
+    assert problem(archive) is None and problem(archive + bytes(5000)) is None
+    assert problem(b"") == Tar.TruncatedArchive() == problem(archive[:1024])
+    assert problem(archive[:1600]) == Tar.ShortTrailer()
+    assert problem(archive[:1536] + b"x" + bytes(600)) == Tar.BadTrailer()
+    assert problem(archive + b"more") == Tar.TrailingJunk()
+    assert problem(b"X" + archive[1:]) == Tar.ChecksumIncorrect()
+    assert problem(b"not a tar" * 100) == Tar.NotTarFormat()
+    assert raised(() => [*Tar.read(archive + b"more")]) == Tar.TrailingJunk()
+    assert str(Tar.TrailingJunk()) == "tar file has trailing junk"
+    # it only finds the error when it gets there
+    match Tar.read(archive + b"more"):
+        case Tar.Next(entry, rest):
+            assert (entryPath(entry), rest()) == ("a", Tar.Fail(Tar.TrailingJunk()))
+        case _:
+            assert False
+
+
+def test_sequences() -> None:
+    entries: Tar.GenEntries[int, str] = Tar.unfoldEntries(
+        n => Right(Just((n, n + 1))) if n < 3 else Left("three"), 0,
+    )
+    assert str(raised(() => list(entries))) == "three"
+    assert Tar.foldEntries((x, rest) => [x] + rest, [], error => [error], entries) == [0, 1, 2, "three"]
+    assert Tar.foldlEntries((+), 10, entries) == Left(("three", 13))
+    good = Tar.unfoldEntries(n => Right(Just((n, n + 1)) if n < 3 else nothing), 0)
+    assert Tar.foldlEntries((+), 10, good) == Right(13) and list(good) == [0, 1, 2]
+    assert list(good <> good) == [0, 1, 2, 0, 1, 2]
+    assert list(Tar.mapEntriesNoFail((.*2), good)) == [0, 2, 4]
+    failing = Tar.mapEntries(n => Left(n) if n == 1 else Right(str(n)), good)
+    assert Tar.foldlEntries((xs, x) => [*xs, x], T.cast(T.Any, []), failing) == Left((Right(1), ["0"]))
+    many = Tar.unfoldEntries(n => Right(Just((n, n + 1)) if n < 50000 else nothing), 0)
+    assert Tar.foldEntries((_, n) => n + 1, 0, const(0), many) == 50000 == sum(1 for _ in many)
+
+
+def test_paths() -> None:
+    assert toTarPath(True, "dir") == Right(TarPath(b"dir/")) and toTarPath(False, "") == Left("File name empty")
+    long = "/".join(["x" * 40] * 4)
+    split = named(long)
+    assert (split.name, split.prefix) == (b"/".join([b"x" * 40] * 2),) * 2
+    assert fromTarPath(split) == long and fromTarPathToWindowsPath(split) == long.replace("/", "\\")
+    assert toTarPath(False, "y" * 101) == Left("File name too long: " + "y" * 101)
+    assert toLinkTarget("a/b") == Just(link("a/b")) and toLinkTarget("/a") == nothing == toLinkTarget("y" * 101)
+    # it's bytes that there's only room for so many of
+    assert not isRight(toTarPath(False, "é" * 60)) and isRight(toTarPath(False, "é" * 50))
+
+
+def test_long_names() -> None:
+    entry: GenEntry[bytes, str, str] = symlinkEntry("p" * 200, "l" * 150)
+    encoded = Tar.encodeLongNames(entry)
+    assert [e.entryContent for e in encoded][:2] == [
+        OtherEntryType("K", b"l" * 150, 150), OtherEntryType("L", b"p" * 200, 200),
+    ]
+    archive = Tar.write(encoded)
+    assert list(Tar.decodeLongNames(Tar.read(archive))) == [entry]
+    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+        assert [(i.name, i.linkname) for i in tar.getmembers()] == [("p" * 200, "l" * 150)]
+
+    def problem(entries: T.List[Entry]) -> T.Any =
+        Tar.foldEntries((_, rest) => rest, None, ident, Tar.decodeLongNames(Tar.read(Tar.write(entries))))
+
+    assert problem([encoded[0], encoded[0], encoded[2]]) == Right(Tar.TwoTypeKEntries())
+    assert problem([encoded[1], encoded[1], encoded[2]]) == Right(Tar.TwoTypeLEntries())
+    assert problem([encoded[0], EVERYTHING[1]]) == Right(Tar.NoLinkEntryAfterTypeKEntry())
+
+
+# Files:
+
+
+def make_files(top: T.Any) -> None:
+    (top / "src" / "inner").mkdir(parents=True)
+    (top / "src" / "a.txt").write_bytes(b"hello")
+    (top / "src" / "inner" / "run").write_bytes(b"#!/bin/sh")
+    os.chmod(top / "src" / "inner" / "run", 0o755)
+    os.utime(top / "src" / "a.txt", (1000000000, 1000000000))
+    os.symlink("a.txt", top / "src" / "link")
+    os.symlink("inner", top / "src" / "to_inner")
+
+
+def test_create_and_extract(tmp_path: T.Any) -> None:
+    make_files(tmp_path)
+    tar, out = str(tmp_path / "x.tar"), tmp_path / "out"
+    unIO(Tar.create(tar, str(tmp_path), ["src"]))
+    archive = (tmp_path / "x.tar").read_bytes()
+    assert [entryPath(entry) for entry in Tar.read(archive)] == [
+        "src/", "src/a.txt", "src/inner/", "src/inner/run", "src/link", "src/to_inner",
+    ]
+    unIO(Tar.extract(str(out), tar))
+    assert (out / "src" / "a.txt").read_bytes() == b"hello" == (out / "src" / "link").read_bytes()
+    assert os.stat(out / "src" / "a.txt").st_mtime == 1000000000
+    assert (
+        os.access(out / "src" / "inner" / "run", os.X_OK)
+        and not os.access(out / "src" / "a.txt", os.X_OK)
+        or os.getuid() == 0
+    )
+    assert os.stat(out / "src" / "inner" / "run").st_mode & 0o100
+    assert os.readlink(out / "src" / "to_inner") == "inner"
+    # the same, with everything in memory
+    entries = unIO(Tar.pack(str(tmp_path), ["src"]))
+    assert Tar.write(entries) == archive == unIO(Tar.write_(unIO(Tar.pack_(str(tmp_path), ["src"]))))
+    unIO(Tar.unpack(str(tmp_path / "again"), Tar.read(decompress(compress(archive)))))
+    assert unIO(getDirectoryContentsRecursive(str(tmp_path / "again"))) == [
+        "src/", "src/a.txt", "src/inner/", "src/inner/run", "src/link", "src/to_inner",
+    ]
+
+
+def test_append(tmp_path: T.Any) -> None:
+    make_files(tmp_path)
+    tar, base = str(tmp_path / "x.tar"), str(tmp_path)
+    unIO(Tar.append(tar, base, ["src/a.txt"]))
+    unIO(Tar.append(tar, base, ["src/link", "src/inner"]))
+    assert list(map(entryPath, Tar.read((tmp_path / "x.tar").read_bytes()))) == [
+        "src/a.txt", "src/link", "src/inner/", "src/inner/run",
+    ]
+
+
+def test_hard_links(tmp_path: T.Any) -> None:
+    entries = Tar.read(Tar.write([
+        GenEntry(named("dir/hard"), HardLink(link("a"))), fileEntry(named("a"), b"text"),
+    ]))
+    unIO(Tar.unpack(str(tmp_path), entries))
+    assert (tmp_path / "dir" / "hard").read_bytes() == b"text"
+
+
+def test_changed_file(tmp_path: T.Any) -> None:
+    (tmp_path / "a").write_bytes(b"one")
+    entries = unIO(Tar.pack_(str(tmp_path), ["a"]))
+    (tmp_path / "a").write_bytes(b"three")
+    assert "File size changed, expecting 3; got 5" in str(raised(() => unIO(Tar.write_(entries))))
+    assert unIO(packFileEntry(str(tmp_path / "a"), "b")).entryContent == NormalFile(b"three", 5)
+
+
+# Checks:
+
+
+def archive_of(*entries: T.Any) -> T.Any =
+    Tar.read(Tar.write(flatten(map(Tar.encodeLongNames, entries))))
+
+
+@pytest.mark.parametrize(
+    ("entry", "problem"),
+    [
+        (fileEntry("a/../b", b""), None),
+        (fileEntry("a/..b", b""), None),
+        (fileEntry("/etc/passwd", b""), AbsoluteFileName("/etc/passwd")),
+        (fileEntry("a/../../b", b""), UnsafeLinkTarget("a/../../b")),
+        (symlinkEntry("a/b", "../c"), None),
+        (symlinkEntry("a/b", "../../c"), UnsafeLinkTarget("a/../../c")),
+        (symlinkEntry("a/b", "/c"), AbsoluteFileName("/c")),
+        (GenEntry("a/b", HardLink("../c")), UnsafeLinkTarget("../c")),
+    ],
+)
+def test_security(tmp_path: T.Any, entry: T.Any, problem: T.Any) -> None:
+    assert checkEntrySecurity(entry) == (nothing if problem is None else Just(problem))
+    checked = checkSecurity(archive_of(entry))
+    assert checked == Tar.Next(entry, () => Tar.Done()) if problem is None else checked == Tar.Fail(Right(problem))
+    if problem is not None:
+        assert raised(() => unIO(Tar.unpack(str(tmp_path / "out"), archive_of(entry)))) == problem
+        assert not (tmp_path / "out").exists()
+
+
+def test_links_through_links(tmp_path: T.Any) -> None:
+    """Each of these links looks safe, but not once the ones before it are there."""
+    entries = archive_of(
+        directoryEntry("d/"), symlinkEntry("x", "d/.."), symlinkEntry("d/up", ".."), symlinkEntry("d/up/y", ".."),
+    )
+    out = tmp_path / "out"
+    assert raised(() => unIO(Tar.unpack(str(out), entries))) `isinstance` UnsafeLinkTarget
+    assert not os.path.lexists(out / "y")
+
+
+def test_unpack_and_check(tmp_path: T.Any) -> None:
+    entries = archive_of(fileEntry("mine/a", b"1"), fileEntry("b", b"2"))
+    check = entry => checkEntryTarbomb("mine", entry) <|> checkEntrySecurity(entry)
+    error = raised(() => unIO(Tar.unpackAndCheck(check, str(tmp_path), entries)))
+    assert error == TarBombError("mine", "b") and (tmp_path / "mine" / "a").exists() and not (tmp_path / "b").exists()
+    assert str(error) == "File in tar archive, 'b', is not in the expected directory 'mine'"
+    assert raised(() => list(checkTarbomb("mine", entries))) == error
+
+
+@pytest.mark.parametrize(
+    ("entry", "problem"),
+    [
+        (fileEntry("a/b.txt", b""), None),
+        (GenEntry("a", NamedPipe()), NonPortableFileType()),
+        (fileEntry("é", b""), NonPortableEntryNameChar("é")),
+        (fileEntry("a:b", b""), NonPortableFileName("windows", AbsoluteFileName("a:b"))),
+        (fileEntry("what?", b""), NonPortableFileName("windows", InvalidFileName("what?"))),
+        (fileEntry("dir/nul.txt", b""), NonPortableFileName("windows", InvalidFileName("dir\\nul.txt"))),
+        (fileEntry("/a", b""), NonPortableFileName("unix", AbsoluteFileName("/a"))),
+        (fileEntry("a/../b", b""), NonPortableFileName("unix", InvalidFileName("a/../b"))),
+        (fileEntry("a", b"")._replace(entryFormat=GnuFormat()), NonPortableFormat(GnuFormat())),
+    ],
+)
+def test_portability(entry: T.Any, problem: T.Any) -> None:
+    assert checkEntryPortability(entry) == (nothing if problem is None else Just(problem))
+    assert (checkPortability(archive_of(entry)) == Tar.Next(entry, () => Tar.Done())) == (problem is None)
+
+
+def test_portability_messages() -> None:
+    assert str(NonPortableFormat(V7Format())) == "Archive is in the old Unix V7 tar format"
+    assert (
+        str(NonPortableFileName("windows", InvalidFileName("a:b")))
+        == "Invalid windows file name in tar archive: 'a:b'"
+    )
+
+
+# Indexes:
+
+
+def index_of(entries: T.Any) -> T.Any = either(const(None), ident, build(Tar.read(Tar.write(entries))))
+
+
+def test_index() -> None:
+    index = index_of(EVERYTHING)
+    assert lookup(index, "dir/block") == Just(TarFileEntry(4)) == lookup(index, "./dir//block")
+    assert lookup(index, "nowhere") == nothing == lookup(index, "null/x")
+    assert lookup(index, "dir") == Just(TarDir([
+        ("a.txt", TarFileEntry(1)), ("empty", TarFileEntry(3)), ("block", TarFileEntry(4)),
+        ("link", TarFileEntry(6)), ("hard", TarFileEntry(7)),
+    ]))
+    assert ("null", 8) in toList(index) and len(toList(index)) == 9
+    assert build(Tar.read(b"")) == Left(Tar.TruncatedArchive())
+    added = reduce(
+        (builder, entry) => addNextEntry(entry, builder), EVERYTHING[5:], unfinalise(index_of(EVERYTHING[:5]))
+    )
+    assert finalise(added) == index and unfinalise(index) == added
+    assert toList(finalise(addNextEntry(EVERYTHING[1], skipNextEntry(EVERYTHING[3], empty)))) == [("dir/a.txt", 2)]
+
+
+def test_serialise() -> None:
+    index = index_of(EVERYTHING + [fileEntry(TarPath(b"/top"), b"")])
+    kept = serialise(index)
+    assert deserialise(kept + b"rest") == Just((index, b"rest"))
+    assert deserialise(kept[:-1]) == nothing == deserialise(b"") == deserialise(b"\0\0\0\x09" + kept[4:])
+    # (as Haskell writes it: the version, the end, the names, and the trie)
+    assert serialise(index_of([fileEntry(named("b/a"), b"x")])) == b"".join([
+        b"\0\0\0\2", b"\0\0\0\2", b"\0\0\0\2", b"\0\0\0\3", b"ab",
+        bytes([0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2]),
+        bytes([0, 0, 0, 1, 0, 0, 0, 0]),
+        bytes([0, 0, 0, 1, 0, 0, 0, 0]),
+        b"\0\0\0\6", b"\0\0\0\1", b"\x80\0\0\0", b"\0\0\0\3", b"\0\0\0\1", b"\0\0\0\1", b"\0\0\0\0",
+    ])
+
+
+def test_read_entry(tmp_path: T.Any) -> None:
+    (tmp_path / "x.tar").write_bytes(Tar.write(EVERYTHING))
+    index = index_of(EVERYTHING)
+
+    def using(func: T.Any) -> T.Any = unIO(withBinaryFile(str(tmp_path / "x.tar"), ReadMode(), func))
+
+    assert [using(hReadEntry$(?, offset)) for _, offset in toList(index)] == EVERYTHING[1:]
+    assert using(hSeekEndEntryOffset$(?, Just(index))) == using(hSeekEndEntryOffset$(?, nothing)) == index.end

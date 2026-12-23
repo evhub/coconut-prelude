@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x7e3d3711
+# __coconut_hash__ = 0xbd396ab9
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Text/Parsec/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -46,7 +46,7 @@ or, with do notation, where expr is then a parser rather than a function,
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -797,6 +797,7 @@ _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_var
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #362 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #368 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #371 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_Parsec: 'Parsec[_coconut.typing.Any]'  #335 (line in Coconut source)
 class _coconut_union_Parsec(_coconut.union_base, Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #335 (line in Coconut source)
     """
     data Parsec s u a
@@ -2836,9 +2837,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(choice)  #912 (line in Coconut 
 
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #919 (line in Coconut source)
+_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #919 (line in Coconut source)
 
 @_coconut_tco  #919 (line in Coconut source)
-def option(x: _coconut_typevar_A_14, p: Parsec[_coconut_typevar_A_14]) -> Parsec[_coconut_typevar_A_14]:  #919 (line in Coconut source)
+def option(x: _coconut_typevar_A_14, p: Parsec[_coconut_typevar_B_3]) -> Parsec[_coconut.typing.Union[_coconut_typevar_A_14, _coconut_typevar_B_3]]:  #919 (line in Coconut source)
     """
     option :: a -> Parsec s u a -> Parsec s u a
     """  #922 (line in Coconut source)
@@ -3109,10 +3111,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserReturn)  #1072 (line in C
 
 
 _coconut_typevar_A_31 = _coconut.typing.TypeVar("_coconut_typevar_A_31", infer_variance=True)  #1079 (line in Coconut source)
-_coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #1079 (line in Coconut source)
+_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #1079 (line in Coconut source)
 
 @_coconut_tco  #1079 (line in Coconut source)
-def parserBind(p: Parsec[_coconut_typevar_A_31], func: _coconut.typing.Callable[[_coconut_typevar_A_31], Parsec[_coconut_typevar_B_3]]) -> Parsec[_coconut_typevar_B_3]:  #1079 (line in Coconut source)
+def parserBind(p: Parsec[_coconut_typevar_A_31], func: _coconut.typing.Callable[[_coconut_typevar_A_31], Parsec[_coconut_typevar_B_4]]) -> Parsec[_coconut_typevar_B_4]:  #1079 (line in Coconut source)
     """
     parserBind :: Parsec s u a -> (a -> Parsec s u b) -> Parsec s u b
     """  #1082 (line in Coconut source)
@@ -3123,10 +3125,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserBind)  #1079 (line in Coc
 
 
 _coconut_typevar_A_32 = _coconut.typing.TypeVar("_coconut_typevar_A_32", infer_variance=True)  #1086 (line in Coconut source)
-_coconut_typevar_B_4 = _coconut.typing.TypeVar("_coconut_typevar_B_4", infer_variance=True)  #1086 (line in Coconut source)
+_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #1086 (line in Coconut source)
 
 @_coconut_tco  #1086 (line in Coconut source)
-def parserPlus(p: Parsec[_coconut_typevar_A_32], q: Parsec[_coconut_typevar_B_4]) -> Parsec[_coconut.typing.Union[_coconut_typevar_A_32, _coconut_typevar_B_4]]:  #1086 (line in Coconut source)
+def parserPlus(p: Parsec[_coconut_typevar_A_32], q: Parsec[_coconut_typevar_B_5]) -> Parsec[_coconut.typing.Union[_coconut_typevar_A_32, _coconut_typevar_B_5]]:  #1086 (line in Coconut source)
     """
     parserPlus :: Parsec s u a -> Parsec s u a -> Parsec s u a
     """  #1089 (line in Coconut source)
@@ -3137,10 +3139,10 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(parserPlus)  #1086 (line in Coc
 
 
 _coconut_typevar_A_33 = _coconut.typing.TypeVar("_coconut_typevar_A_33", infer_variance=True)  #1093 (line in Coconut source)
-_coconut_typevar_B_5 = _coconut.typing.TypeVar("_coconut_typevar_B_5", infer_variance=True)  #1093 (line in Coconut source)
+_coconut_typevar_B_6 = _coconut.typing.TypeVar("_coconut_typevar_B_6", infer_variance=True)  #1093 (line in Coconut source)
 
 @_coconut_tco  #1093 (line in Coconut source)
-def parsecMap(func: _coconut.typing.Callable[[_coconut_typevar_A_33], _coconut_typevar_B_5], p: Parsec[_coconut_typevar_A_33]) -> Parsec[_coconut_typevar_B_5]:  #1093 (line in Coconut source)
+def parsecMap(func: _coconut.typing.Callable[[_coconut_typevar_A_33], _coconut_typevar_B_6], p: Parsec[_coconut_typevar_A_33]) -> Parsec[_coconut_typevar_B_6]:  #1093 (line in Coconut source)
     """
     parsecMap :: (a -> b) -> Parsec s u a -> Parsec s u b
     """  #1096 (line in Coconut source)

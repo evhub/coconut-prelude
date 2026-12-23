@@ -1,0 +1,127 @@
+"""
+Commonmark.Tokens: a document as a list of tokens, each of which knows where
+it is.
+"""
+
+import typing as T
+import re as _re
+import unicodedata as _unicodedata
+
+from prelude.base.types import Ord, Ordering, compare
+from prelude.Text.Parsec import SourcePos, newPos
+from prelude.util import deriving
+
+
+union TokType:
+    """
+    data TokType = Spaces | UnicodeSpace | LineEnd | WordChars | Symbol Char
+    """
+    data Spaces()
+    data UnicodeSpace()
+    data LineEnd()
+    data WordChars()
+    data Symbol(char: str)
+
+
+deriving(Ord)(TokType)
+
+
+data Tok(tokType: TokType, tokPos: SourcePos, tokContents: str):
+    """
+    data Tok = Tok { tokType :: TokType, tokPos :: SourcePos, tokContents :: Text }
+    """
+
+
+def _token_regex(text: str) -> _re.Pattern[str]:
+    # (words have letters, digits, and marks, which Python's \w leaves out)
+    marks = "".join(sorted(c for c in set(text) if c > "\x7f" and _unicodedata.category(c).startswith("M")))
+    word = f"(?:[^\\W_]|[{marks}])+" if marks else r"[^\W_]+"
+    return _re.compile(rf"(?P<word>{word})|(?P<spaces> +|\t)|(?P<end>\r\n?|\n)|(?P<other>.)", _re.DOTALL)
+
+
+case def _tok:
+    type(kind: str, pos: SourcePos, text: str) -> Tok
+    case("word", pos, text) = Tok(WordChars(), pos, text)
+    case("spaces", pos, text) = Tok(Spaces(), pos, text)
+    case("end", pos, text) = Tok(LineEnd(), pos, text)
+    case(_, pos, "\0") = Tok(Symbol("\ufffd"), pos, "\ufffd")
+    case(_, pos, c if c.isspace()) = Tok(UnicodeSpace(), pos, c)
+    case(_, pos, c) = Tok(Symbol(c), pos, c)
+
+
+def _after(pos: SourcePos, kind: str, text: str) -> SourcePos = (
+    newPos(pos.sourceName, pos.sourceLine + 1, 1) if kind == "end"
+    # (a tab goes to the next column that's one more than a multiple of four)
+    else newPos(pos.sourceName, pos.sourceLine, pos.sourceColumn + 4 - (pos.sourceColumn - 1) % 4) if text == "\t"
+    else newPos(pos.sourceName, pos.sourceLine, pos.sourceColumn + len(text))
+)
+
+
+def tokenize(name: str, text: str) -> T.List[Tok]:
+    """
+    tokenize :: String -> Text -> [Tok]
+    -- the tokens of text, whose positions say that it's in name. The last one
+    --  is always the end of a line. (The text is put into Unicode's NFC form)
+    """
+    normal = text if text.isascii() else _unicodedata.normalize("NFC", text)
+    pieces = [(m.lastgroup ?? "", m[0]) for m in _token_regex(normal).finditer(normal)]
+    positions = list(scan((pos, piece) => _after(pos, *piece), pieces, newPos(name, 1, 1)))
+    end = positions[-1]
+    toks = [_tok(kind, pos, piece) for (kind, piece), pos in zip(pieces, positions)]
+    return toks if end.sourceColumn == 1 else [*toks, Tok(LineEnd(), end, "")]
+
+
+def untokenize(toks: Tok$[]) -> str =
+    """
+    untokenize :: [Tok] -> Text
+    """
+    "".join(map(.tokContents, toks))
+
+
+def _key(pos: SourcePos) -> (int; int; str) = (pos.sourceLine, pos.sourceColumn, pos.sourceName)
+
+
+def comparePos(a: SourcePos, b: SourcePos) -> Ordering =
+    """
+    comparePos :: SourcePos -> SourcePos -> Ordering
+    -- by line and column first
+    """
+    compare(_key(a), _key(b))
+
+
+def posLT(a: SourcePos, b: SourcePos) -> bool =
+    """
+    posLT :: SourcePos -> SourcePos -> Bool
+    """
+    _key(a) < _key(b)
+
+
+def posLE(a: SourcePos, b: SourcePos) -> bool =
+    """
+    posLE :: SourcePos -> SourcePos -> Bool
+    """
+    _key(a) <= _key(b)
+
+
+def posEq(a: SourcePos, b: SourcePos) -> bool =
+    """
+    posEq :: SourcePos -> SourcePos -> Bool
+    """
+    _key(a) == _key(b)
+
+
+__all__ = [
+    "TokType",
+    "Tok",
+    "tokenize",
+    "untokenize",
+    "comparePos",
+    "posLT",
+    "posLE",
+    "posEq",
+    "Spaces",
+    "UnicodeSpace",
+    "LineEnd",
+    "WordChars",
+    "Symbol",
+]

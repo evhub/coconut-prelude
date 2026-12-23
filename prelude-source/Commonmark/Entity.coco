@@ -1,0 +1,105 @@
+"""
+Commonmark.Entity: HTML's character references, such as `&copy;` and `&#169;`.
+"""
+
+import typing as T
+import html.entities as _entities
+
+from prelude.base.classes import \pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, Maybe, either, nothing
+from prelude.Commonmark.TokParsers import anyTok, guard_, satisfyWord, symbol
+from prelude.Commonmark.Tokens import Tok, WordChars, untokenize
+from prelude.Text.Parsec import Parsec, lazy, getPosition, many, parse, try_
+
+
+def _char(code: int) -> str = "\ufffd" if code < 1 or code > 0x10FFFF else chr(code)
+
+
+def _numeric(base: int, text: str) -> Maybe[str] =
+    Just(_char(int(digits, base))) if _all_digits(base, digits) else nothing where:
+        digits = text.removesuffix(";")
+
+
+def _all_digits(base: int, text: str) -> bool =
+    bool(text) and set(text) <= set("0123456789" if base == 10 else "0123456789abcdefABCDEF")
+
+
+case def lookupEntity:
+    """
+    lookupEntity :: Text -> Maybe Text
+    -- the characters of an entity, from what's between "&" and ";"
+    """
+    type(name: str) -> Maybe[str]
+    case("#x" + digits) = _numeric(16, digits)
+    case("#X" + digits) = _numeric(16, digits)
+    case("#" + digits) = _numeric(10, digits)
+    case(name if name in _entities.html5) = Just(_entities.html5[name])
+    case(_) = nothing
+
+
+@lazy
+@do
+async def _char_entity() -> Parsec[T.List[Tok]]:
+    name = await satisfyWord(name => name + ";" in _entities.html5)
+    return symbol(";").__fmap__(semicolon => [name, semicolon])
+
+
+#: charEntity :: ParsecT [Tok] s m [Tok]
+#: -- a named entity, without its "&"
+charEntity: Parsec[T.List[Tok]] = _char_entity
+
+
+def _is_number(word: str) -> bool =
+    (
+        len(word) <= 7 and _all_digits(16, word[1:]) if word[:1] in ("x", "X")
+        else len(word) <= 7 and _all_digits(10, word)
+    )
+
+
+@lazy
+@do
+async def _num_entity() -> Parsec[T.List[Tok]]:
+    octothorpe = await symbol("#")
+    number = await satisfyWord(_is_number)
+    return symbol(";").__fmap__(semicolon => [octothorpe, number, semicolon])
+
+
+#: numEntity :: ParsecT [Tok] s m [Tok]
+#: -- a number of a character, without its "&"
+numEntity: Parsec[T.List[Tok]] = _num_entity
+
+
+@lazy
+@do
+async def _entity() -> Parsec[Tok]:
+    pos = await getPosition
+    await symbol("&")
+    found = lookupEntity(untokenize(await numEntity.__alt__(charEntity)))
+    await guard_(found `isinstance` Just)
+    return pure(Tok(WordChars(), pos, T.cast(Just[str], found).x))
+
+
+#: pEntity :: ParsecT [Tok] s m Tok
+#: -- an entity, as a token of the characters that it's for
+pEntity: Parsec[Tok] = try_(_entity)
+
+
+def unEntity(toks: Tok[]) -> str =
+    """
+    unEntity :: [Tok] -> Text
+    -- the text of toks, with the characters that entities are for
+    """
+    untokenize(
+        either(const(toks), ident, parse(many(pEntity.__alt__(anyTok)), "", toks))
+        if any(tok.tokContents == "&" for tok in toks) else toks
+    )
+
+
+__all__ = [
+    "lookupEntity",
+    "charEntity",
+    "numEntity",
+    "pEntity",
+    "unEntity",
+]

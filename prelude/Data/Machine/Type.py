@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xfe599c1a
+# __coconut_hash__ = 0x98c8953e
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Data/Machine/Type.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ Machines can be written as they are here, but it's easier with a plan
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -125,6 +125,7 @@ _coconut_typevar_K_0 = _coconut.typing.TypeVar("_coconut_typevar_K_0", infer_var
 _coconut_typevar_O_0 = _coconut.typing.TypeVar("_coconut_typevar_O_0", infer_variance=True)  #31 (line in Coconut source)
 _coconut_typevar_P_0 = _coconut.typing.TypeVar("_coconut_typevar_P_0", infer_variance=True)  #43 (line in Coconut source)
 _coconut_typevar_P_1 = _coconut.typing.TypeVar("_coconut_typevar_P_1", infer_variance=True)  #45 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_MachineT: 'MachineT[_coconut.typing.Any, _coconut.typing.Any]'  #31 (line in Coconut source)
 class _coconut_union_MachineT(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_K_0, _coconut_typevar_O_0]):  #31 (line in Coconut source)
     """
     newtype MachineT m k o = MachineT {runMachineT :: m (Step k o (MachineT m k o))}

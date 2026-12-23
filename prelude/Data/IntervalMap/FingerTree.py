@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf817c4be
+# __coconut_hash__ = 0xbd236198
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Data/IntervalMap/FingerTree.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -25,7 +25,7 @@ order of their intervals.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -193,17 +193,17 @@ class _coconut_union__Span(_coconut.union_base):  #45 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #53 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _Span, other: _Span) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #53 (line in Coconut source)
-            if _coconut.isinstance(other, _coconut.unhandled_data_type(_NoSpan, 0)[0] or _NoSpan):  #53 (line in Coconut source)
+            if _coconut.isinstance(other, _NoSpan):  #53 (line in Coconut source)
                 pass  #53 (line in Coconut source)
-            elif _coconut.isinstance(other, _coconut.unhandled_data_type(_Span_, 2)[0] or _Span_):  #53 (line in Coconut source)
+            elif _coconut.isinstance(other, _Span_):  #53 (line in Coconut source)
                 _coconut.match_unhandled(other)  #53 (line in Coconut source)
-                if _coconut.isinstance(self, _coconut.unhandled_data_type(_NoSpan, 0)[0] or _NoSpan) or _coconut.isinstance(self, _coconut.unhandled_data_type(_Span_, 2)[0] or _Span_):  #53 (line in Coconut source)
+                if _coconut.isinstance(self, _NoSpan) or _coconut.isinstance(self, _Span_):  #53 (line in Coconut source)
                     pass  #53 (line in Coconut source)
                 else:  #53 (line in Coconut source)
                     _coconut.match_must_be_total(self)  #53 (line in Coconut source)
             else:  #53 (line in Coconut source)
                 _coconut.match_unhandled(other)  #53 (line in Coconut source)
-                if _coconut.isinstance(self, _coconut.unhandled_data_type(_NoSpan, 0)[0] or _NoSpan):  #53 (line in Coconut source)
+                if _coconut.isinstance(self, _NoSpan):  #53 (line in Coconut source)
                     pass  #53 (line in Coconut source)
                 else:  #53 (line in Coconut source)
                     _coconut.match_must_be_total(self)  #53 (line in Coconut source)
@@ -228,7 +228,7 @@ class _coconut_union__Span(_coconut.union_base):  #45 (line in Coconut source)
                     _coconut_match_set_name_self = _coconut_match_args[0]  #55 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[1]  #55 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, _NoSpan):  #55 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, _NoSpan, '_NoSpan', 0)  # type: _coconut.matched_fields  #55 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is _NoSpan and _coconut.len(_coconut_match_temp_0) == 0 else _coconut_match_data_fields(_coconut_match_temp_0, _NoSpan, '_NoSpan', 0)  #55 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #55 (line in Coconut source)
                             if not _coconut_match_kwargs:  #55 (line in Coconut source)
                                 _coconut_match_check_0 = True  #55 (line in Coconut source)
@@ -247,7 +247,7 @@ class _coconut_union__Span(_coconut.union_base):  #45 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_args[0]  #56 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("other")  #56 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, _NoSpan):  #56 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, _NoSpan, '_NoSpan', 0)  # type: _coconut.matched_fields  #56 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is _NoSpan and _coconut.len(_coconut_match_temp_2) == 0 else _coconut_match_data_fields(_coconut_match_temp_2, _NoSpan, '_NoSpan', 0)  #56 (line in Coconut source)
                         _coconut_match_set_name_other = _coconut_match_temp_3  #56 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #56 (line in Coconut source)
                             if not _coconut_match_kwargs:  #56 (line in Coconut source)
@@ -271,8 +271,8 @@ class _coconut_union__Span(_coconut.union_base):  #45 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_args[0]  #57 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[1]  #57 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_5, _Span_)) and (_coconut.isinstance(_coconut_match_temp_6, _Span_)):  #57 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, _Span_, '_Span_', 2)  # type: _coconut.matched_fields  #57 (line in Coconut source)
-                        _coconut_match_temp_8 = _coconut_match_fields(_coconut_match_temp_6, _Span_, '_Span_', 2)  # type: _coconut.matched_fields  #57 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is _Span_ and _coconut.len(_coconut_match_temp_5) == 2 else _coconut_match_data_fields(_coconut_match_temp_5, _Span_, '_Span_', 2)  #57 (line in Coconut source)
+                        _coconut_match_temp_8 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is _Span_ and _coconut.len(_coconut_match_temp_6) == 2 else _coconut_match_data_fields(_coconut_match_temp_6, _Span_, '_Span_', 2)  #57 (line in Coconut source)
                         if (_coconut_match_temp_7 is not None) and (_coconut_match_temp_8 is not None):  #57 (line in Coconut source)
                             _coconut_match_set_name_high1 = _coconut_match_temp_7[1]  #57 (line in Coconut source)
                             _coconut_match_set_name_last = _coconut_match_temp_8[0]  #57 (line in Coconut source)

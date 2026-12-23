@@ -1,0 +1,1150 @@
+"""
+Commonmark.Inlines: parsing what's inside of a block. Its tokens are parsed to
+chunks, which are either finished or delimiters (`*`, `_`, `[`, `]`, …), and
+then links and emphasis are found among those, by CommonMark's rules.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, \pure
+from prelude.base.do_notation import do
+from prelude.base.instances import defines
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, maybe, nothing
+from prelude.Commonmark.Entity import charEntity, numEntity, pEntity, unEntity
+from prelude.Data.Maybe import isJust
+from prelude.Commonmark.ReferenceMap import LinkInfo, ReferenceMap, lookupReference
+from prelude.Commonmark.Tag import Enders, endersOf, htmlTag
+from prelude.Commonmark.Tokens import (
+    LineEnd,
+    Spaces,
+    Symbol,
+    Tok,
+    TokType,
+    UnicodeSpace,
+    WordChars,
+    posEq,
+    posLE,
+    posLT,
+    untokenize,
+)
+from prelude.Commonmark.TokParsers import (
+    anyTok,
+    guard_,
+    lineEnd,
+    satisfyTok,
+    satisfyWord,
+    symbol,
+    symbols,
+    takeWhileTok,
+    whitespace,
+    withRaw,
+)
+from prelude.Commonmark.TokParsers import _failed, _moved
+from prelude.Commonmark.Types import (
+    Attributes,
+    Format,
+    SourcePos,
+    SourceRange,
+    addAttributes,
+    code,
+    emph,
+    entity,
+    escapedChar,
+    image,
+    incSourceColumn,
+    lineBreak,
+    link,
+    noContent,
+    ranged,
+    rawInline,
+    softBreak,
+    str_,
+    strong,
+)
+from prelude.Text.Parsec import (
+    _Error,
+    _Ok,
+    _Prim,
+    _State,
+    _parse,
+    Parsec,
+    ParseError,
+    choice,
+    eof,
+    getPosition,
+    getState,
+    lazy,
+    lookAhead,
+    many,
+    many1,
+    option,
+    optional,
+    parserZero,
+    runParser,
+    setPosition,
+    try_,
+    updateState,
+)
+
+
+# What can be added to the syntax:
+
+
+data FormattingSpec(
+    formattingDelimChar: str,
+    formattingIntraWord: bool,
+    formattingIgnorePunctuation: bool,
+    formattingSingleMatch: Maybe[T.Any -> T.Any],
+    formattingDoubleMatch: Maybe[T.Any -> T.Any],
+    formattingWhenUnmatched: str,
+):
+    """
+    data FormattingSpec il = FormattingSpec
+      { formattingDelimChar :: Char            -- the character around the text
+      , formattingIntraWord :: Bool            -- whether it can be inside a word
+      , formattingIgnorePunctuation :: Bool    -- whether punctuation next to it doesn't matter
+      , formattingSingleMatch :: Maybe (il -> il)  -- what one of them on each side means
+      , formattingDoubleMatch :: Maybe (il -> il)  -- what two of them mean
+      , formattingWhenUnmatched :: Char        -- what to show for one without a match
+      }
+    """
+
+
+data BracketedSpec(
+    bracketedName: str,
+    bracketedNests: bool,
+    bracketedPrefix: Maybe[str],
+    bracketedSuffixEnd: Maybe[str],
+    bracketedSuffix: (ReferenceMap, str) -> Parsec[T.Any -> T.Any],
+):
+    """
+    data BracketedSpec il = BracketedSpec
+      { bracketedName :: Text
+      , bracketedNests :: Bool             -- whether it can be inside another
+      , bracketedPrefix :: Maybe Char      -- what's before the "["
+      , bracketedSuffixEnd :: Maybe Char   -- what's at the end of the suffix
+      , bracketedSuffix :: ReferenceMap -> Text -> Parsec [Tok] () (il -> il)
+      }
+    -- the suffix is what comes after the "]". It gets the text in the brackets
+    --  (which can be a label), and gives a function of what that was parsed to
+    """
+
+
+data InlineParserSpec(inlineParserStartsWith: Maybe[T.Tuple[TokType, ...]], inlineParserParser: InlineParser[T.Any]):
+    """
+    data InlineParserSpec m a = InlineParserSpec
+      { inlineParserStartsWith :: Maybe [TokType], inlineParserParser :: InlineParser m a }
+    -- a parser, and the kinds of tokens that it can start with
+    """
+
+
+type InlineParser[A] = Parsec[A]
+
+
+def anyTokenStart(p: InlineParser[T.Any]) -> InlineParserSpec =
+    """
+    anyTokenStart :: InlineParser m a -> InlineParserSpec m a
+    """
+    InlineParserSpec(nothing, p)
+
+
+def startsWith(kinds: TokType$[], p: InlineParser[T.Any]) -> InlineParserSpec =
+    """
+    startsWith :: [TokType] -> InlineParser m a -> InlineParserSpec m a
+    """
+    InlineParserSpec(Just(tuple(kinds)), p)
+
+
+# The parser's state:
+
+
+data IPState(
+    ipOutput: T.Any,
+    backtickSpans: frozendict[int, T.Tuple[SourcePos, ...]],
+    ipReferenceMap: ReferenceMap,
+    precedingTokTypes: T.Dict[SourcePos, TokType],
+    attributeParser: InlineParser[Attributes],
+    ipEnders: Enders,
+):
+    """
+    data IPState m
+    -- the state of an InlineParser. ipOutput is the type to parse to
+    """
+
+
+#: getOutput :: InlineParser m (Proxy a)
+#: -- the type to parse to, which `str_`, `code`, and so on need. (In Haskell,
+#: --  it's in the parser's type)
+getOutput: InlineParser[T.Any] = getState.__fmap__(.ipOutput)
+
+#: getReferenceMap :: InlineParser m ReferenceMap
+getReferenceMap: InlineParser[ReferenceMap] = getState.__fmap__(.ipReferenceMap)
+
+
+@lazy
+@do
+async def _preceding() -> InlineParser[Maybe[TokType]]:
+    pos = await getPosition
+    st = await getState
+    found: TokType? = st.precedingTokTypes.get(pos)
+    return pure(nothing if found is None else Just(found))
+
+
+#: getPrecedingTokType :: InlineParser m (Maybe TokType)
+#: -- what's before a delimiter, or a word that comes after a symbol
+getPrecedingTokType: InlineParser[Maybe[TokType]] = _preceding
+
+
+# Chunks:
+
+
+union ChunkType:
+    data Delim(
+        delimType: str,
+        delimCanOpen: bool,
+        delimCanClose: bool,
+        delimLength: int,
+        delimSpec: FormattingSpec?,
+    )
+    data Parsed(parsed: T.Any)
+    data AddAttributes(added: Attributes)
+
+
+data Chunk(chunkType: ChunkType, chunkPos: SourcePos, chunkToks: T.List[Tok])
+
+
+type Chunks = T.List[Chunk]
+
+
+def mkInlineParser(
+    output: T.Any,
+    bracketedSpecs: BracketedSpec[],
+    formattingSpecs: FormattingSpec[],
+    parserSpecs: InlineParserSpec[],
+    attributeParsers: InlineParser[Attributes][],
+) -> (ReferenceMap, T.List[Tok]) -> Either[ParseError, T.Any]:
+    """
+    mkInlineParser :: (Monad m, IsInline a) => [BracketedSpec a] -> [FormattingSpec a] -> [InlineParserSpec m a]
+      -> [InlineParser m Attributes] -> ReferenceMap -> [Tok] -> m (Either ParseError a)
+    -- first, it's given the type to parse to
+    """
+    formats = _formats(formattingSpecs)
+    delimiters = frozenset("[]").union(
+        formats,
+        *(
+            (spec.bracketedPrefix |> maybe$("", ident), spec.bracketedSuffixEnd |> maybe$("", ident))
+            for spec in bracketedSpecs
+        )
+    )
+    chunk = _chunk(formats, delimiters, parserSpecs, choice(attributeParsers))
+
+    def chunks(refs: ReferenceMap, toks: T.List[Tok]) -> Either[ParseError, Chunks] =
+        runParser(
+            (setPosition(toks[0].tokPos) if toks else pure(())).__bind__(_ => many(chunk)).__bind__(
+                found => eof.__fmap__(const(found))
+            ),
+            IPState(
+                output,
+                _backticks(toks),
+                refs,
+                _preceding_types(delimiters, toks),
+                choice(attributeParsers),
+                endersOf(toks),
+            ),
+            "source",
+            toks,
+        )
+
+    def go(refs: ReferenceMap, before: Chunks, toks: T.List[Tok], bottoms: _Bottoms) -> Either[ParseError, Chunks]:
+        match chunks(refs, toks):
+            case Right(found):
+                match processBrackets(output, bracketedSpecs, refs, before + found, bottoms):
+                    case Left(st):
+                        # (a link ended in the middle of a chunk, so what's after it is parsed again)
+                        right: Cursor = st.rightCursor
+                        rest = ([] if right.center is None else [right.center]) + _items(right.afters)
+                        return go(
+                            refs, _items(right.befores)[::-1], [t for c in rest for t in c.chunkToks], st.stackBottoms
+                        )
+                    case done:
+                        return T.cast(T.Any, done)
+            case failed:
+                return failed
+
+    return (refs, toks) => go(refs, [], _stripped(toks), frozendict()) |> fmap$(
+        processEmphasis$(output) ..> unChunks$(output)
+    )
+
+
+def _is_white(tok: Tok) -> bool = tok.tokType `isinstance` (Spaces, LineEnd)
+
+
+def _stripped(toks: T.List[Tok]) -> T.List[Tok] =
+    toks[start:end] where:
+        start = next((i for i, tok in enumerate(toks) if not _is_white(tok)), len(toks))
+        end = next((i + 1 for i in range(len(toks) - 1, start - 1, -1) if not _is_white(toks[i])), start)
+
+
+def _formats(specs: FormattingSpec[]) -> T.Dict[str, FormattingSpec]:
+    """The specs by their characters. Two of the same character are joined: one can be for singles, and another for doubles."""
+
+    def joined(later: FormattingSpec?, spec: FormattingSpec) -> FormattingSpec =
+        spec if later is None else later._replace(
+            formattingSingleMatch=later.formattingSingleMatch if isJust(
+                later.formattingSingleMatch
+            ) else spec.formattingSingleMatch,
+            formattingDoubleMatch=later.formattingDoubleMatch if isJust(
+                later.formattingDoubleMatch
+            ) else spec.formattingDoubleMatch,
+        )
+
+    return reduce(
+        (found, spec) => {**found, spec.formattingDelimChar: joined(found.get(spec.formattingDelimChar), spec)},
+        reversed(specs),
+        {},
+    )
+
+
+def _dispatch(specs: InlineParserSpec[]) -> (TokType -> InlineParser[T.Any]; T.Container[TokType]):
+    """The parsers to try at each kind of token, and the kinds that have any."""
+    kinds = {kind for spec in specs for kind in maybe((), ident, spec.inlineParserStartsWith)}
+    always = choice([spec.inlineParserParser for spec in specs if not isJust(spec.inlineParserStartsWith)])
+    table = {
+        kind: choice(
+            [spec.inlineParserParser for spec in specs if maybe(True, (kind in .), spec.inlineParserStartsWith)]
+        )
+        for kind in kinds
+    }
+    return (kind => table.get(kind, always), frozenset(kinds) if always is parserZero else _Everything())
+
+
+class _Everything:
+    def __contains__(self, _: T.Any) -> bool = True
+
+
+def _plain_kinds(specs: InlineParserSpec[]) -> TokType -> bool:
+    """Whether tokens of a kind are only text, for parsers with CommonMark's own."""
+    others = [spec for spec in specs if spec is not defaultInlineParserSpec]
+    special = {Symbol(c) for c in "\\`&<"}.union(*(maybe((), ident, spec.inlineParserStartsWith) for spec in others))
+    ours = len(others) < len(specs) and all(isJust(spec.inlineParserStartsWith) for spec in others)
+    return kind => ours and kind not in special
+
+
+def _preceding_types(delimiters: frozenset[str], toks: T.List[Tok]) -> T.Dict[SourcePos, TokType] =
+    # (what's before each delimiter, and before each word that comes after a symbol)
+    {
+        tok.tokPos: before for tok, before in zip(toks, [LineEnd()] :: map(.tokType, toks))
+        if tok.tokContents in delimiters or tok.tokType `isinstance` WordChars and before `isinstance` Symbol
+    }
+
+
+def _backticks(toks: T.List[Tok]) -> frozendict[int, T.Tuple[SourcePos, ...]]:
+    """Where there are this many backticks in a row, for each number of them."""
+    starts = [
+        i for i, tok in enumerate(toks)
+        if tok.tokContents == "`" and (i == 0 or toks[i - 1].tokContents != "`")
+    ]
+    found = collectby(_run_length$("`", toks), starts, value_func=i => toks[i].tokPos)
+    return frozendict((n, tuple(positions)) for n, positions in found.items())
+
+
+def _run_length(c: str, toks: Tok[], start: int) -> int =
+    """How many of this character there are in a row."""
+    next((i for i in range(start, len(toks)) if toks[i].tokContents != c), len(toks)) - start
+
+
+# Parsing chunks:
+
+
+def _chunk(
+    formats: T.Dict[str, FormattingSpec],
+    delimiters: frozenset[str],
+    specs: InlineParserSpec[],
+    attributes: InlineParser[Attributes],
+) -> InlineParser[Chunk]:
+    parsers, kinds = _dispatch(specs)
+    delimiter = _delimiter$(formats, delimiters)
+    either_ = attributes.__fmap__(AddAttributes).__alt__(
+        _inlines(parsers, delimiters, _plain_kinds(specs)).__fmap__(Parsed)
+    )
+    parsed = getPosition.__bind__(pos => withRaw(either_).__fmap__(def ((found, toks)) => Chunk(found, pos, toks)))
+
+    def quick(st: _State, idx: int) -> _Ok | _Error:
+        """A delimiter that nothing else can start with."""
+        at = idx - st.base
+        here = at < len(st.inp) and st.inp[at].tokType not in kinds
+        return delimiter(st, idx) if here else _failed(st, idx)
+
+    return choice([_Prim(quick), parsed, _Prim(delimiter)])
+
+
+def _delimiter(
+    formats: T.Dict[str, FormattingSpec], delimiters: frozenset[str], st: _State, idx: int
+) -> _Ok | _Error:
+    start = idx - st.base
+    if start >= len(st.inp) or st.inp[start].tokContents not in delimiters:
+        return _failed(st, idx)
+    tok = st.inp[start]
+    c = tok.tokContents
+    spec = formats.get(c)
+    end = start + (1 if spec is None else _run_length(c, st.inp, start))
+    after: TokType = st.inp[end].tokType if end < len(st.inp) else LineEnd()
+    before = st.user.precedingTokTypes.get(tok.tokPos)
+    symbols_matter = spec is None or not spec.formattingIgnorePunctuation
+    white_before = before `isinstance` (Spaces, UnicodeSpace, LineEnd)
+    white_after = after `isinstance` (Spaces, UnicodeSpace, LineEnd)
+    symbol_before = symbols_matter and before `isinstance` Symbol
+    symbol_after = symbols_matter and after `isinstance` Symbol
+    left = not white_after and (not symbol_after or white_before or symbol_before)
+    right = not white_before and (not symbol_before or white_after or symbol_after)
+    anywhere = spec is None or spec.formattingIntraWord
+    kind = Delim(
+        c,
+        left and (anywhere or not right or symbol_before),
+        right and (anywhere or not left or symbol_after),
+        end - start,
+        spec
+    )
+    return _moved(Chunk(kind, tok.tokPos, st.inp[start:end]), st, idx, end + st.base)
+
+
+@do
+async def withAttributes[A](p: InlineParser[A]) -> InlineParser[A]:
+    """
+    withAttributes :: (IsInline a, Monad m) => InlineParser m a -> InlineParser m a
+    -- p, with any attributes that come after it
+    """
+    x = await p
+    st = await getState
+    return option(x, st.attributeParser.__fmap__(attributes => addAttributes(attributes, x)))
+
+
+def _inlines(
+    parsers: TokType -> InlineParser[T.Any], delimiters: frozenset[str], is_plain: TokType -> bool
+) -> InlineParser[T.Any]:
+    """One or more inlines, up to a delimiter."""
+
+    @do
+    async def parsed() -> InlineParser[T.Any]:
+        tok = await lookAhead(anyTok)
+        x, toks = await withRaw(parsers(tok.tokType))
+        end = await getPosition
+        output = await getOutput
+        return pure(ranged(output, _range(toks, end), x))
+
+    @do
+    async def fallback() -> InlineParser[T.Any]:
+        tok = await satisfyTok(tok => tok.tokContents not in delimiters)
+        end = await getPosition
+        output = await getOutput
+        return pure(ranged(output, SourceRange(((tok.tokPos, end),)), str_(output, tok.tokContents)))
+
+    return many1(_Prim(_plain_run$(delimiters, is_plain)).__alt__(withAttributes(parsed().__alt__(fallback())))).__bind__(
+        found => getOutput.__fmap__(output => _joined(output, found))
+    )
+
+
+def _plain_run(delimiters: frozenset[str], is_plain: TokType -> bool, st: _State, idx: int) -> _Ok | _Error:
+    """The tokens from here that are only text, which most are, in one step."""
+    toks = st.inp
+    start = idx - st.base
+
+    def goes_on(at: int) -> bool:
+        tok = toks[at]
+        after = toks[at + 1] if at + 1 < len(toks) else None
+        return (
+            tok.tokContents not in delimiters
+            and is_plain(tok.tokType)
+            # (which can be a hard line break)
+            and not (tok.tokType `isinstance` Spaces and after is not None and after.tokType `isinstance` LineEnd)
+            # (which can be attributes of this token)
+            and (after is None or after.tokContents != "{")
+        )
+
+    end = next((at for at in range(start, len(toks)) if not goes_on(at)), len(toks))
+    if end == start:
+        return _failed(st, idx)
+    output = st.user.ipOutput
+    done = _moved(None, st, idx, end + st.base)
+    if not output `defines` "__ranged__":
+        return done._replace(value=_joined(output, map(_plain$(output), toks[start:end])))
+    ends = [tok.tokPos for tok in toks[start + 1 : end]] :: [done.state.pos]
+    return done._replace(value=_joined(output, (
+        ranged(output, _range([tok], pos), _plain(output, tok)) for tok, pos in zip(toks[start:end], ends)
+    )))
+
+
+def _plain(output: T.Any, tok: Tok) -> T.Any =
+    softBreak(output) if tok.tokType `isinstance` LineEnd else str_(output, tok.tokContents)
+
+
+def _joined(output: T.Any, xs: T.Any$[]) -> T.Any = reduce(mappend, xs, noContent(output))
+
+
+def _range(toks: T.List[Tok], end: SourcePos) -> SourceRange =
+    """The parts of lines that toks, which go up to end, are on."""
+    SourceRange(()) if not toks else SourceRange(((toks[0].tokPos, end),)) if toks[0].tokPos.sourceLine == end.sourceLine else (
+        SourceRange(tuple(_line_ranges(toks, end)))
+    )
+
+
+def _line_ranges(toks: T.List[Tok], end: SourcePos) -> (SourcePos; SourcePos)$[]:
+    n = next((i for i, tok in enumerate(toks) if tok.tokType `isinstance` LineEnd), len(toks))
+    if n == len(toks):
+        return [(toks[0].tokPos, end)] if toks else []
+    if n == 0:
+        return _line_ranges(toks[1:], end)
+    # (lines that go on at the first column are one part)
+    if n + 1 < len(toks) and toks[n + 1].tokPos.sourceColumn == 1:
+        return _line_ranges([toks[0], *toks[n + 1 :]], end)
+    return [(toks[0].tokPos, toks[n].tokPos)] :: _line_ranges(toks[n + 1 :], end)
+
+
+# CommonMark's own inlines, except for emphasis and links:
+
+
+@do
+async def _break(output: T.Any, tok: Tok) -> InlineParser[T.Any]:
+    if len(tok.tokContents) >= 2:
+        await lineEnd
+        return pure(lineBreak(output))
+    await lookAhead(lineEnd)
+    return pure(noContent(output))
+
+
+def _is_escapable(tok: Tok) -> bool =
+    tok.tokType `isinstance` LineEnd or _is_ascii_symbol(tok)
+
+
+def _is_ascii_symbol(tok: Tok) -> bool = tok.tokType `isinstance` Symbol and tok.tokContents.isascii()
+
+
+def _escape(output: T.Any) -> InlineParser[T.Any] =
+    satisfyTok(_is_escapable).__fmap__(tok => (
+        lineBreak(output) if tok.tokType `isinstance` LineEnd else escapedChar(output, tok.tokContents)
+    ))
+
+
+@do
+async def _autolink(output: T.Any) -> InlineParser[T.Any]:
+    target, shown = await _uri.__alt__(_email)
+    await symbol(">")
+    return pure(link(target, "", str_(output, shown)))
+
+
+@do
+async def _html_inline(output: T.Any, tok: Tok) -> InlineParser[T.Any]:
+    st = await getState
+    toks = await htmlTag(st.ipEnders)
+    return pure(rawInline(output, Format("html"), untokenize([tok, *toks])))
+
+
+case def _default_at:
+    """What a token starts, when that can be something other than itself."""
+    type(output: T.Any, tok: Tok) -> InlineParser[T.Any]
+    case(output, Tok(Spaces(), _, text) as tok) = option(str_(output, text), _break(output, tok))
+    case(output, Tok(_, _, "\\")) = option(str_(output, "\\"), _escape(output))
+    case(output, Tok(_, _, "`") as tok) =
+        pBacktickSpan(tok).__fmap__(either$(
+            toks => str_(output, untokenize(toks)), toks => code(output, normalizeCodeSpan(untokenize(toks)))
+        ))
+    case(output, Tok(_, _, "&")) =
+        option(
+            str_(output, "&"), numEntity.__alt__(charEntity).__fmap__(toks => entity(output, "&" + untokenize(toks)))
+        )
+    case(output, Tok(_, _, "<") as tok) =
+        option(str_(output, "<"), try_(_autolink(output)).__alt__(_html_inline(output, tok)))
+    case(_, _) = parserZero
+
+
+@do
+async def _default_parser() -> InlineParser[T.Any]:
+    tok = await anyTok
+    st = await getState
+    if tok.tokType `isinstance` (WordChars, UnicodeSpace):
+        return pure(str_(st.ipOutput, tok.tokContents))
+    if tok.tokType `isinstance` LineEnd:
+        return pure(softBreak(st.ipOutput))
+    return _default_at(st.ipOutput, tok)
+
+
+#: defaultInlineParser :: (Monad m, IsInline a) => InlineParser m a
+defaultInlineParser: InlineParser[T.Any] = try_(_default_parser())
+
+#: defaultInlineParserSpec :: (Monad m, IsInline a) => InlineParserSpec m a
+defaultInlineParserSpec: InlineParserSpec = startsWith(
+    [WordChars(), LineEnd(), Spaces(), UnicodeSpace(), Symbol("\\"), Symbol("`"), Symbol("&"), Symbol("<")],
+    defaultInlineParser,
+)
+
+
+@do
+async def pBacktickSpan(tok: Tok) -> InlineParser[Either[T.List[Tok], T.List[Tok]]]:
+    """
+    pBacktickSpan :: Monad m => Tok -> InlineParser m (Either [Tok] [Tok])
+    -- after a first backtick (tok): the code up to as many of them, or Left
+    --  the backticks themselves if there's nothing that they match
+    """
+    toks = [tok, *await symbols("`")]
+    n = len(toks)
+    st = await getState
+    ends = tuple(dropwhile(posLE$(?, tok.tokPos), st.backtickSpans.get(n, ())))
+    await updateState(st => st._replace(backtickSpans=st.backtickSpans | {n: ends[1:]}))
+    if not ends:
+        return pure(Left(toks))
+    inside = await takeWhileTok(tok => posLT(tok.tokPos, ends[0]))
+    await symbols("`")
+    return pure(Right(inside))
+
+
+def normalizeCodeSpan(text: str) -> str =
+    """
+    normalizeCodeSpan :: Text -> Text
+    -- line endings are spaces, and a space on both sides goes away
+    """
+    spaced[1:-1] if spaced.strip(" ") and spaced[0] == spaced[-1] == " " else spaced where:
+        spaced = text.replace("\n", " ")
+
+
+def _is_in_uri(tok: Tok) -> bool = match tok.tokType:
+    case Spaces() | LineEnd() = False
+    case Symbol(c) = c > " " and c not in "<>"
+    case _ = True
+
+
+@lazy
+@do
+async def _uri_() -> InlineParser[(str; str)]:
+    first = await satisfyWord(word => word.isascii() and word[0].isalpha())
+    rest = await takeWhileTok(tok => tok.tokType `isinstance` WordChars or tok.tokContents in ("+", ".", "-"))
+    scheme = untokenize([first, *rest])
+    await guard_(2 <= len(scheme) <= 32)
+    await symbol(":")
+    uri = scheme + ":" + untokenize(await takeWhileTok(_is_in_uri))
+    return pure((uri, uri))
+
+
+_uri: InlineParser[(str; str)] = try_(_uri_)
+
+_email_symbols = frozenset(".!#$%&'*+/=?^_`{|}~-]")
+
+
+def _is_in_email(tok: Tok) -> bool =
+    tok.tokContents in _email_symbols or tok.tokType `isinstance` WordChars and tok.tokContents.isascii()
+
+
+@lazy
+@do
+async def _domain_part() -> InlineParser[str]:
+    first = await satisfyWord(str.isascii)
+    hyphen = symbol("-").__bind__(tok => lookAhead(satisfyTok(tok => tok.tokContents != ".")).__fmap__(const(tok)))
+    rest = await many(hyphen.__alt__(satisfyWord(str.isascii)))
+    return pure(untokenize([first, *rest]))
+
+
+@lazy
+@do
+async def _email() -> InlineParser[(str; str)]:
+    name = await takeWhileTok(_is_in_email)
+    await guard_(name)
+    await symbol("@")
+    parts = [await _domain_part, *await many(symbol(".").__bind__(_ => _domain_part))]
+    address = untokenize(name) + "@" + ".".join(parts)
+    return pure(("mailto:" + address, address))
+
+
+# Lists with a place in them. The lists on both sides are linked lists of
+#  (first, rest) pairs, so that moving takes constant time:
+
+
+data Cursor(center: Chunk?, befores: T.Any, afters: T.Any):
+    def left(self) -> Cursor =
+        Cursor(None, (), after) if not self.befores else Cursor(self.befores[0], self.befores[1], after) where:
+            after = self.afters if self.center is None else (self.center, self.afters)
+
+    def right(self) -> Cursor =
+        Cursor(None, before, ()) if not self.afters else Cursor(self.afters[0], before, self.afters[1]) where:
+            before = self.befores if self.center is None else (self.center, self.befores)
+
+
+def _items(linked: T.Any) -> Chunks = [*unfold(rest => rest or None, linked)]
+
+
+def _linked(chunks: Chunk$[], rest: T.Any = ()) -> T.Any =
+    reduce((done, chunk) => (chunk, done), reversed(list(chunks)), rest)
+
+
+def _skip_to(pos: SourcePos, chunks: T.Any) -> T.Any =
+    """The chunks from the first that isn't before pos."""
+    next(rest for rest in iterate(.[1], chunks) if not rest or not posLT(rest[0].chunkPos, pos))
+
+
+def _up_to(pos: SourcePos, chunks: T.Any) -> Chunks =
+    """The chunks before the one at pos."""
+    list(takewhile(chunk => not posEq(chunk.chunkPos, pos), unfold(rest => rest or None, chunks)))
+
+
+type _Bottoms = frozendict[str, SourcePos]
+
+
+data DState(
+    leftCursor: Cursor,
+    rightCursor: Cursor,
+    stackBottoms: _Bottoms,
+    absoluteBottom: SourcePos,
+    middleBalance: int = 0,
+    middleHasBracket: bool = False,
+)
+
+
+def _starting(chunks: Chunks, i: int, bottoms: _Bottoms) -> DState =
+    DState(cursor, cursor, bottoms, chunks[i].chunkPos) where:
+        cursor = Cursor(chunks[i], _linked(reversed(chunks[:i])), _linked(chunks[i + 1 :]))
+
+
+def _finished(st: DState) -> Chunks = _items(st.rightCursor.befores)[::-1]
+
+
+def _is_delim(c: str, chunk: Chunk?) -> bool =
+    chunk is not None and chunk.chunkType `isinstance` Delim and T.cast(Delim, chunk.chunkType).delimType == c
+
+
+# Emphasis:
+
+
+def processEmphasis(output: T.Any, chunks: Chunks) -> Chunks:
+    """
+    processEmphasis :: IsInline a => [Chunk a] -> [Chunk a]
+    """
+    start = next(
+        (
+            i
+            for i, chunk in enumerate(chunks)
+            if chunk.chunkType `isinstance` Delim and T.cast(Delim, chunk.chunkType).delimCanOpen
+        ),
+        None,
+    )
+    return chunks if start is None else _process_emphasis(output, _starting(chunks, start, frozendict()))
+
+
+def _process_emphasis(output: T.Any, st: DState) -> Chunks:
+    left = st.leftCursor
+    right = st.rightCursor
+    closer = right.center
+    if closer is None:
+        return _finished(st)
+    kind = closer.chunkType
+    if not (kind `isinstance` Delim and kind.delimCanClose):
+        return _process_emphasis(
+            output, st._replace(leftCursor=right, rightCursor=right.right())
+        )
+    n = len(closer.chunkToks)
+    # (what's below this can't open what this closes)
+    bottom_key = f"{kind.delimType}{int(kind.delimCanOpen)}{n % 3}"
+    opener = left.center
+    if opener is not None and kind.delimSpec is not None and delimsMatch(opener, closer):
+        return _process_emphasis(output, _emphasized(output, st, opener, closer, kind.delimSpec))
+    bottom = st.stackBottoms.get(bottom_key)
+    if opener is None or kind.delimSpec is not None and bottom is not None and posLE(opener.chunkPos, bottom):
+        return _process_emphasis(output, st._replace(
+            leftCursor=right, rightCursor=right.right(), stackBottoms=st.stackBottoms | {bottom_key: closer.chunkPos}
+        ))
+    if kind.delimSpec is not None:
+        return _process_emphasis(output, st._replace(leftCursor=left.left()))
+    return _process_emphasis(output, st._replace(leftCursor=right, rightCursor=right.right()))
+
+
+def _emphasized(output: T.Any, st: DState, opener: Chunk, closer: Chunk, spec: FormattingSpec) -> DState:
+    """The state after what's between two delimiters has been put together."""
+    left = st.leftCursor
+    right = st.rightCursor
+    inside = _up_to(closer.chunkPos, left.afters)
+    both = min(len(opener.chunkToks), len(closer.chunkToks))
+    construct, n = _constructor(output, spec, both)
+    at = len(opener.chunkToks) - n
+    toks = opener.chunkToks[at:] + [tok for chunk in inside for tok in chunk.chunkToks] + closer.chunkToks[:n]
+    made = ranged(
+        output, _range(toks, incSourceColumn(closer.chunkPos, n)), construct(unChunks(output, inside))
+    )
+    cursor = Cursor(
+        Chunk(Parsed(made), opener.chunkPos, toks),
+        (opener._replace(chunkToks=opener.chunkToks[:at]), left.befores) if at else left.befores,
+        (closer._replace(chunkToks=closer.chunkToks[n:]), right.afters) if n < len(closer.chunkToks) else right.afters,
+    )
+    return st._replace(leftCursor=cursor, rightCursor=cursor.right())
+
+
+case def _constructor:
+    """What to do with emphasized text, and how many delimiters that uses."""
+    type(output: T.Any, spec: FormattingSpec, both: int) -> (T.Any -> T.Any; int)
+    case(_, FormattingSpec(formattingDoubleMatch=Just(func), **_), both if both >= 2) = (func, 2)
+    case(_, FormattingSpec(formattingSingleMatch=Just(func), **_), _) = (func, 1)
+    case(output, spec, _) = (x => _joined(output, [c, x, c]), 1) where:
+        c = str_(output, spec.formattingDelimChar)
+
+
+def delimsMatch(opening: Chunk, closing: Chunk) -> bool:
+    """Whether the first of two chunks can open what the second closes."""
+    a = opening.chunkType
+    b = closing.chunkType
+    if not (a `isinstance` Delim and b `isinstance` Delim):
+        return False
+    ambiguous = a.delimCanOpen and a.delimCanClose or b.delimCanOpen and b.delimCanClose
+    return (
+        a.delimCanOpen
+        and b.delimCanClose
+        and a.delimType == b.delimType
+        and (not ambiguous or b.delimLength % 3 == 0 or (a.delimLength + b.delimLength) % 3 != 0)
+        and (
+            b.delimSpec is None
+            or isJust(b.delimSpec.formattingSingleMatch)
+            or isJust(b.delimSpec.formattingDoubleMatch) and min(len(opening.chunkToks), len(closing.chunkToks)) >= 2
+        )
+        and opening.chunkToks != closing.chunkToks
+    )
+
+
+def unChunks(output: T.Any, chunks: Chunks) -> T.Any =
+    """What chunks are, all together: delimiters that are left over are only text."""
+    _joined(output, (
+        _with_added(chunks, i, _unchunked(output, chunk)) for i, chunk in enumerate(chunks)
+        if not chunk.chunkType `isinstance` AddAttributes
+    ))
+
+
+def _with_added(chunks: Chunks, i: int, x: T.Any) -> T.Any =
+    addAttributes(T.cast(AddAttributes, chunks[i + 1].chunkType).added, x) if (
+        i + 1 < len(chunks) and chunks[i + 1].chunkType `isinstance` AddAttributes
+    ) else x
+
+
+case def _unchunked:
+    type(output: T.Any, chunk: Chunk) -> T.Any
+    case(_, Chunk(Parsed(x), _, _)) = x
+    case(output, Chunk(Delim(c, _, _, _, spec), pos, toks)) =
+        ranged(output, SourceRange(((pos, incSourceColumn(pos, len(text))),)), str_(output, text)) where:
+            unmatched = c if spec is None else spec.formattingWhenUnmatched
+            text = untokenize(toks) if unmatched == c else unmatched * len(untokenize(toks))
+    case(output, _) = noContent(output)
+
+
+# Brackets:
+
+
+def processBrackets(
+    output: T.Any, specs: BracketedSpec[], refs: ReferenceMap, chunks: Chunks, bottoms: _Bottoms
+) -> Either[DState, Chunks]:
+    """
+    processBrackets :: IsInline a =>
+      [BracketedSpec a] -> ReferenceMap -> [Chunk a] -> Map Text SourcePos -> Either (DState a) [Chunk a]
+    -- Left if what's after a link has to be parsed again
+    """
+    start = next((i for i, chunk in enumerate(chunks) if _is_delim("[", chunk)), None)
+    if start is None:
+        return Right(chunks)
+    toks = [tok for chunk in chunks for tok in chunk.chunkToks]
+    source = _Source(toks, {tok.tokPos: i for i, tok in enumerate(toks)})
+    return _process_brackets(output, specs, refs, source, _starting(chunks, start, bottoms))
+
+
+data _Source(sourceToks: T.List[Tok], sourceIndex: T.Dict[SourcePos, int]):
+    """All of the tokens, and where the one at each position is."""
+
+
+def _bracket_number(chunk: Chunk?) -> int =
+    1 if _is_delim("[", chunk) else -1 if _is_delim("]", chunk) else 0
+
+
+def _process_brackets(
+    output: T.Any, specs: BracketedSpec[], refs: ReferenceMap, source: _Source, st: DState
+) -> Either[DState, Chunks]:
+    left = st.leftCursor
+    right = st.rightCursor
+    opener = left.center
+    closer = right.center
+    if closer is None:
+        return Right(_finished(st))
+    if opener is None or posLT(opener.chunkPos, st.absoluteBottom):
+        after = right.right()
+        return _process_brackets(output, specs, refs, source, DState(after, after, st.stackBottoms, closer.chunkPos))
+    if _is_delim("]", closer):
+        if not _is_delim("[", opener):
+            return _process_brackets(output, specs, refs, source, st._replace(
+                leftCursor=left.left(),
+                middleBalance=st.middleBalance + _bracket_number(opener),
+                middleHasBracket=st.middleHasBracket or _bracket_number(opener) != 0,
+            ))
+        if st.middleBalance != 0:
+            return _process_brackets(output, specs, refs, source, st._replace(
+                leftCursor=left.left(), middleBalance=st.middleBalance + 1, middleHasBracket=True
+            ))
+        match _bracketed(output, specs, refs, source, st, opener, closer):
+            case Just((new, True)):
+                return Left(new)
+            case Just((new, _)):
+                return _process_brackets(output, specs, refs, source, new)
+            case _:
+                # (brackets that aren't anything)
+                return _process_brackets(output, specs, refs, source, st._replace(
+                    leftCursor=left.left(), rightCursor=_fix_single_quote(right.right()), middleHasBracket=True
+                ))
+    if _is_delim("[", closer):
+        return _process_brackets(output, specs, refs, source, st._replace(
+            leftCursor=right, rightCursor=right.right(), middleBalance=0, middleHasBracket=False
+        ))
+    return _process_brackets(output, specs, refs, source, st._replace(rightCursor=right.right()))
+
+
+def _bracketed(
+    output: T.Any, specs: BracketedSpec[], refs: ReferenceMap, source: _Source, st: DState, opener: Chunk, closer: Chunk
+) -> Maybe[(DState; bool)]:
+    """
+    The state after the brackets of a link (or something like that), and
+    whether that ended in the middle of a chunk. Nothing if they're not one.
+    """
+    left = st.leftCursor
+    right = st.rightCursor
+    toks = source.sourceToks
+    open_at = source.sourceIndex[opener.chunkPos]
+    close_at = source.sourceIndex[closer.chunkPos]
+    text = "" if st.middleHasBracket or close_at - open_at > 1000 else untokenize(toks[open_at + 1 : close_at])
+    before: Chunk? = left.befores[0] if left.befores else None
+
+    def is_possible(spec: BracketedSpec) -> bool:
+        bottom = st.stackBottoms.get(spec.bracketedName)
+        return (bottom is None or posLT(bottom, opener.chunkPos)) and (
+            maybe(True, c => _is_delim(c, before) and len(T.cast(Chunk, before).chunkToks) == 1, spec.bracketedPrefix)
+        )
+
+    ending: Parsec[(BracketedSpec; T.Any -> T.Any)] = choice([
+        spec.bracketedSuffix(refs, text if len(text) <= 999 else "").__fmap__((,)$(spec)) for spec in specs if is_possible(spec)
+    ])
+    # (from the middle of the tokens, since copying the rest of them for each bracket would take long)
+    after = close_at + 1
+    match _parse(ending, after, _State(toks, 0, incSourceColumn(closer.chunkPos, 1), after, ()), ()):
+        case _Ok((spec, construct), stop, there, _):
+            has_prefix = isJust(spec.bracketedPrefix)
+            start = left.left() if has_prefix else left
+            first = T.cast(Chunk, before) if has_prefix else opener
+            end = there.pos
+            used = toks[source.sourceIndex[first.chunkPos] : stop]
+            made = ranged(
+                output,
+                _range(used, end),
+                construct(unChunks(output, processEmphasis(output, _up_to(closer.chunkPos, left.afters)))),
+            )
+            made_chunk = Chunk(Parsed(made), first.chunkPos, used)
+            rest = _skip_to(end, right.afters)
+            # (the rest of a chunk that the link ended in)
+            missing = toks[stop : source.sourceIndex[rest[0].chunkPos] if rest else len(toks)]
+            to_come = (Chunk(Parsed(noContent(output)), end, missing), rest) if missing else rest
+            inside_done = st._replace(middleBalance=0, middleHasBracket=False)
+            if not to_come:
+                return Just((inside_done._replace(rightCursor=Cursor(None, (made_chunk, start.befores), ())), False))
+            return Just((inside_done._replace(
+                leftCursor=Cursor(made_chunk, start.befores, to_come),
+                rightCursor=_fix_single_quote(Cursor(to_come[0], (made_chunk, start.befores), to_come[1])),
+                stackBottoms=(
+                    st.stackBottoms if spec.bracketedNests
+                    else st.stackBottoms | {spec.bracketedName: opener.chunkPos}
+                ),
+            ), bool(missing)))
+        case _:
+            return nothing
+
+
+case def _fix_single_quote:
+    """A "'" after "]" is an apostrophe."""
+    type(cursor: Cursor) -> Cursor
+    case(Cursor(Chunk(Delim("'", _, *rest), pos, toks), befores, afters)) =
+        Cursor(Chunk(Delim("'", False, *rest), pos, toks), befores, afters)
+    case(cursor) = cursor
+
+
+# Links:
+
+
+#: defaultFormattingSpecs :: IsInline il => [FormattingSpec il]
+defaultFormattingSpecs: T.List[FormattingSpec] = [
+    FormattingSpec("*", True, False, Just(emph), Just(strong), "*"),
+    FormattingSpec("_", False, False, Just(emph), Just(strong), "_"),
+]
+
+
+def _suffix(make: (str, str, T.Any) -> T.Any, refs: ReferenceMap, text: str) -> Parsec[T.Any -> T.Any] =
+    pLink(refs, text).__fmap__(info => (
+        x => addAttributes(info.linkAttributes, make(info.linkDestination, info.linkTitle, x))
+    ))
+
+
+#: linkSpec :: IsInline il => BracketedSpec il
+#: -- links aren't inside of other links
+linkSpec = BracketedSpec("Link", False, nothing, Just(")"), _suffix$(link))
+
+#: imageSpec :: IsInline il => BracketedSpec il
+imageSpec = BracketedSpec("Image", True, Just("!"), Just(")"), _suffix$(image))
+
+#: defaultBracketedSpecs :: IsInline il => [BracketedSpec il]
+defaultBracketedSpecs: T.List[BracketedSpec] = [imageSpec, linkSpec]
+
+
+def pLink(refs: ReferenceMap, text: str) -> Parsec[LinkInfo] =
+    """
+    pLink :: ReferenceMap -> Text -> Parsec [Tok] s LinkInfo
+    -- what comes after the "]" of a link whose text this is
+    """
+    _inline_link.__alt__(_reference_link(refs, text))
+
+
+@lazy
+@do
+async def _inline_link_() -> Parsec[LinkInfo]:
+    await symbol("(")
+    await optional(whitespace)
+    target = await pLinkDestination
+    title = await option("", try_(whitespace.__bind__(_ => pLinkTitle)).__fmap__(unEntity))
+    await optional(whitespace)
+    await symbol(")")
+    return pure(LinkInfo(untokenize(target), title))
+
+
+_inline_link: Parsec[LinkInfo] = try_(_inline_link_)
+
+
+@do
+async def _reference_link(refs: ReferenceMap, text: str) -> Parsec[LinkInfo]:
+    name = await option(text, pLinkLabel)
+    found = lookupReference(LinkInfo, name or text, refs)
+    return maybe(parserZero, pure, found)
+
+
+#: pEscapedSymbol :: Monad m => ParsecT [Tok] s m Tok
+#: -- a backslash and a symbol of ASCII's are that symbol
+pEscapedSymbol: Parsec[Tok] = symbol("\\").__bind__(tok => option(tok, satisfyTok(_is_ascii_symbol)))
+
+#: pEscaped :: Monad m => ParsecT [Tok] s m Tok
+#: -- also with the end of a line
+pEscaped: Parsec[Tok] = symbol("\\").__bind__(tok => option(tok, satisfyTok(_is_escapable)))
+
+
+@lazy
+@do
+async def _angle_destination() -> Parsec[T.List[Tok]]:
+    await symbol("<")
+    toks = await many(choice([
+        satisfyTok(tok => tok.tokContents not in ("<", ">", "\\", "&") and not tok.tokType `isinstance` LineEnd),
+        pEscaped,
+        pEntity,
+        symbol("&"),
+    ]))
+    await symbol(">")
+    return pure(toks)
+
+
+def _is_in_destination(tok: Tok) -> bool = match tok.tokType:
+    case Symbol(c) = c >= " " and c != "\x7f"
+    case Spaces() | LineEnd() = False
+    case _ = True
+
+
+@do
+async def _destination(parens: int, done: T.Any) -> Parsec[T.List[Tok]]:
+    """The rest of a destination, inside this many parentheses. (done has its tokens so far, with the last first.)"""
+    await guard_(parens <= 32)
+    tok = await option(None, pEntity.__alt__(satisfyTok(
+        tok => _is_in_destination(tok) and not (parens == 0 and tok.tokContents == ")")
+    )))
+    if tok is None:
+        await guard_(parens == 0)
+        return pure([*unfold(rest => rest or None, done)][::-1])
+    if tok.tokType `isinstance` WordChars:
+        return _destination(parens, (tok, done))
+    if tok.tokContents == "\\":
+        escaped = await option(tok, satisfyTok(_is_ascii_symbol))
+        return _destination(parens, (escaped, done))
+    return _destination(parens + (tok.tokContents == "(") - (tok.tokContents == ")"), (tok, done))
+
+
+@lazy
+@do
+async def _normal_destination() -> Parsec[T.List[Tok]]:
+    toks = await _destination(0, ())
+    if not toks:
+        await lookAhead(symbol(")"))
+    return pure(toks)
+
+
+#: pLinkDestination :: Monad m => ParsecT [Tok] s m [Tok]
+pLinkDestination: Parsec[T.List[Tok]] = _angle_destination.__alt__(_normal_destination)
+
+
+def _in_between(opening: str, closing: str) -> Parsec[T.List[Tok]]:
+    @do
+    async def inside() -> Parsec[T.List[Tok]]:
+        await symbol(opening)
+        toks = await many(pEscapedSymbol.__alt__(satisfyTok(tok => tok.tokContents not in (opening, closing))))
+        await symbol(closing)
+        return pure(toks)
+
+    return try_(inside())
+
+
+#: pLinkTitle :: Monad m => ParsecT [Tok] s m [Tok]
+pLinkTitle: Parsec[T.List[Tok]] = choice([_in_between('"', '"'), _in_between("'", "'"), _in_between("(", ")")])
+
+
+@lazy
+@do
+async def _label() -> Parsec[str]:
+    await symbol("[")
+    _, toks = await withRaw(many(pEscaped.__alt__(satisfyTok(tok => tok.tokContents not in ("]", "[")))))
+    await symbol("]")
+    text = untokenize(toks)
+    await guard_(len(text) <= 999)
+    return pure(text)
+
+
+#: pLinkLabel :: Monad m => ParsecT [Tok] s m Text
+pLinkLabel: Parsec[str] = try_(_label)
+
+
+__all__ = [
+    "FormattingSpec",
+    "BracketedSpec",
+    "InlineParserSpec",
+    "anyTokenStart",
+    "startsWith",
+    "IPState",
+    "getOutput",
+    "getReferenceMap",
+    "getPrecedingTokType",
+    "ChunkType",
+    "Chunk",
+    "mkInlineParser",
+    "withAttributes",
+    "defaultInlineParser",
+    "defaultInlineParserSpec",
+    "pBacktickSpan",
+    "normalizeCodeSpan",
+    "Cursor",
+    "DState",
+    "processEmphasis",
+    "delimsMatch",
+    "unChunks",
+    "processBrackets",
+    "defaultFormattingSpecs",
+    "linkSpec",
+    "imageSpec",
+    "defaultBracketedSpecs",
+    "pLink",
+    "pEscapedSymbol",
+    "pEscaped",
+    "pLinkDestination",
+    "pLinkTitle",
+    "pLinkLabel",
+    "InlineParser",
+    "Chunks",
+    "Delim",
+    "Parsed",
+    "AddAttributes",
+]

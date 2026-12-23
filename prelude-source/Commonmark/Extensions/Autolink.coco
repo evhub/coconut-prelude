@@ -1,0 +1,164 @@
+"""
+Commonmark.Extensions.Autolink: links without any syntax: "https://…",
+"www.…", and e-mail addresses.
+"""
+
+import typing as T
+
+from prelude.base.classes import \pure
+from prelude.base.do_notation import do
+from prelude.base.types import Unit, maybe
+from prelude.Commonmark.Inlines import InlineParser, getOutput, getPrecedingTokType, startsWith
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import LineEnd, Spaces, Symbol, Tok, TokType, WordChars, posLT, untokenize
+from prelude.Commonmark.TokParsers import (
+    anyTok,
+    guard_,
+    satisfyTok,
+    satisfyWord,
+    symbol,
+    takeWhileTok,
+    whitespace,
+    withRaw,
+)
+from prelude.Commonmark.Types import link, str_
+from prelude.Text.Parsec import (
+    choice,
+    eof,
+    getInput,
+    getPosition,
+    lazy,
+    lookAhead,
+    many1,
+    notFollowedBy,
+    option,
+    optional,
+    skipMany1,
+    try_,
+)
+
+
+case def _can_be_before:
+    """Whether a link can come after a token of this kind."""
+    type(kind: TokType) -> bool
+    case(Symbol(c)) = c in "(*_~["
+    case(WordChars()) = False
+    case(_) = True
+
+
+_preceded: InlineParser[Unit] = getPrecedingTokType.__bind__(kind => guard_(maybe(True, _can_be_before, kind)))
+
+
+def _is_in_domain(tok: Tok) -> bool = tok.tokType `isinstance` WordChars or tok.tokContents in ("-", "_")
+
+
+@lazy
+@do
+async def _domain_part() -> InlineParser[Unit]:
+    toks = await takeWhileTok(_is_in_domain)
+    return guard_(toks and toks[-1].tokType `isinstance` WordChars)
+
+
+_domain: InlineParser[T.Any] = _domain_part.__bind__(
+    _ => skipMany1(try_(symbol(".").__bind__(_ => _domain_part)))
+)
+
+_trailing: InlineParser[Tok] = satisfyTok(tok => tok.tokContents in tuple("!\"')*,.:;?_~<"))
+
+_link_end: InlineParser[T.Any] = try_(option([], many1(_trailing)).__bind__(
+    _ => whitespace.__fmap__(const(())).__alt__(eof)
+))
+
+
+@do
+async def _path(parens: int, brackets: int) -> InlineParser[Unit]:
+    """The rest of a link, inside this many parentheses and brackets."""
+    found = await option(None, lookAhead(anyTok))
+    if found is None or found.tokType `isinstance` (Spaces, LineEnd):
+        return pure(())
+    c = found.tokContents if found.tokType `isinstance` Symbol else ""
+    if c == "<" or c == ")" and not parens or c == "]" and not brackets:
+        return pure(())
+    if c == "&":
+        # (an entity at the end isn't part of it)
+        entity = satisfyWord(const(True)).__bind__(_ => symbol(";")).__bind__(_ => _link_end)
+        return optional(
+            try_(symbol("&").__bind__(_ => notFollowedBy(try_(entity))).__bind__(_ => _path(parens, brackets)))
+        )
+    if c and c in "!\"'*,.:;?_~":
+        return optional(try_(_punctuation(parens, brackets)))
+    await anyTok
+    return _path(parens + (c == "(") - (c == ")"), brackets + (c == "[") - (c == "]"))
+
+
+@do
+async def _punctuation(parens: int, brackets: int) -> InlineParser[Unit]:
+    """Punctuation, if the link goes on after it."""
+    await skipMany1(_trailing)
+    pos = await getPosition
+    await _path(parens, brackets)
+    end = await getPosition
+    return guard_(posLT(pos, end))
+
+
+@lazy
+@do
+async def _www() -> InlineParser[str]:
+    await _preceded
+    await lookAhead(satisfyWord((.=="www")))
+    await _domain
+    await _path(0, 0)
+    return pure("http://")
+
+
+@lazy
+@do
+async def _url() -> InlineParser[str]:
+    await _preceded
+    await satisfyWord((. in ("http", "https", "ftp")))
+    await symbol(":")
+    await symbol("/")
+    await symbol("/")
+    await _domain
+    await _path(0, 0)
+    return pure("")
+
+
+def _is_in_name(tok: Tok) -> bool = tok.tokType `isinstance` WordChars or tok.tokContents in (".", "-", "_", "+")
+
+
+@lazy
+@do
+async def _email() -> InlineParser[str]:
+    await guard_(await takeWhileTok(_is_in_name))
+    await symbol("@")
+    await _domain
+    return pure("mailto:")
+
+
+@lazy
+@do
+async def _parse_autolink() -> InlineParser[T.Any]:
+    toks = T.cast(T.List[Tok], await getInput)
+    # (a quick check, since any word could be the start of one)
+    after_name = next(dropwhile(_is_in_name, toks), None)
+    await guard_(toks and (
+        toks[0].tokContents in ("www", "http", "https", "ftp")
+        or after_name is not None
+        and after_name.tokContents == "@"
+    ))
+    prefix, found = await withRaw(choice([try_(_www), try_(_url), try_(_email)]))
+    output = await getOutput
+    text = untokenize(found)
+    return pure(link(prefix + text, "", str_(output, text)))
+
+
+#: autolinkSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
+autolinkSpec = SyntaxSpec(syntaxInlineParsers=[
+    startsWith([WordChars(), Symbol("."), Symbol("-"), Symbol("_"), Symbol("+")], _parse_autolink)
+])
+
+
+__all__ = [
+    "autolinkSpec",
+]

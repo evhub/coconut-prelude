@@ -1,0 +1,225 @@
+"""
+Commonmark.Tag: the tags of HTML inside of a document.
+"""
+
+import typing as T
+
+from prelude.base.classes import \pure
+from prelude.base.do_notation import do
+from prelude.Commonmark.Tokens import LineEnd, Spaces, Tok, posLT
+from prelude.Commonmark.TokParsers import guard_, satisfyWord, symbol, takeWhileTok, whitespace, withRaw
+from prelude.Text.Parsec import Parsec, lazy, SourcePos, choice, getPosition, many, optional, try_
+
+
+type _Toks = T.List[Tok]
+
+
+data Enders(comment: SourcePos?, processing: SourcePos?, declaration: SourcePos?, cdata: SourcePos?):
+    """
+    data Enders
+    -- where the last "-->", "?>", ">", and "]]>" of some tokens are, so that
+    --  something which can't end isn't looked through to find that out, again
+    --  and again. (Haskell's remembers how far it looked instead)
+    """
+
+
+def endersOf(toks: Tok[]) -> Enders:
+    """Where the last of each thing that ends a tag is."""
+    texts = list(map(.tokContents, toks))
+
+    def last(*ending: str) -> SourcePos? =
+        next(
+            (
+                toks[i].tokPos
+                for i in range(len(toks) - len(ending), -1, -1)
+                if texts[i] == ending[0] and texts[i : i + len(ending)] == list(ending)
+            ),
+            None,
+        )
+
+    return Enders(last("-", "-", ">"), last("?", ">"), last(">"), last("]", "]", ">"))
+
+
+#: defaultEnders :: Enders
+#: -- for no tokens
+defaultEnders = Enders(None, None, None, None)
+
+
+def _ends(found: SourcePos?) -> Parsec[T.Any] =
+    """Whether what ends a tag is still to come."""
+    getPosition.__bind__(pos => guard_(found is not None and not posLT(found, pos)))
+
+
+def _raw(p: Parsec[T.Any]) -> Parsec[_Toks] = try_(withRaw(p).__fmap__(.[1]))
+
+
+def _is_name(word: str) -> bool = word.isascii() and word[:1].isalpha()
+
+
+@lazy
+@do
+async def _tag_name() -> Parsec[T.Any]:
+    await satisfyWord(_is_name)
+    return many(symbol("-").__alt__(satisfyWord(str.isascii)))
+
+
+@lazy
+@do
+async def _attribute_name() -> Parsec[T.Any]:
+    await choice([satisfyWord(_is_name), symbol("_"), symbol(":")])
+    return many(choice([satisfyWord(str.isascii), symbol("_"), symbol("-"), symbol("."), symbol(":")]))
+
+
+#: htmlAttributeName :: ParsecT [Tok] s m [Tok]
+htmlAttributeName: Parsec[_Toks] = _raw(_attribute_name)
+
+
+def _quoted(quote: str) -> Parsec[_Toks]:
+    @do
+    async def value() -> Parsec[T.Any]:
+        await symbol(quote)
+        await takeWhileTok(tok => tok.tokContents != quote)
+        return symbol(quote)
+
+    return _raw(value())
+
+
+#: htmlDoubleQuotedAttributeValue :: ParsecT [Tok] s m [Tok]
+htmlDoubleQuotedAttributeValue: Parsec[_Toks] = _quoted('"')
+
+
+def _unquoted(tok: Tok) -> bool =
+    not tok.tokType `isinstance` (Spaces, LineEnd) and tok.tokContents not in ("<", ">", "=", "`", "'", '"')
+
+
+@lazy
+@do
+async def _some_unquoted() -> Parsec[_Toks]:
+    toks = await takeWhileTok(_unquoted)
+    await guard_(toks)
+    return pure(toks)
+
+
+#: htmlAttributeValue :: ParsecT [Tok] s m [Tok]
+htmlAttributeValue: Parsec[_Toks] = choice([_some_unquoted, _quoted("'"), htmlDoubleQuotedAttributeValue])
+
+
+@lazy
+@do
+async def _value_after_equals() -> Parsec[T.Any]:
+    await optional(whitespace)
+    await symbol("=")
+    await optional(whitespace)
+    return htmlAttributeValue
+
+
+@lazy
+@do
+async def _attribute() -> Parsec[T.Any]:
+    await whitespace
+    await htmlAttributeName
+    return optional(try_(_value_after_equals))
+
+
+@lazy
+@do
+async def _open_tag() -> Parsec[T.Any]:
+    await _tag_name
+    await many(try_(_attribute))
+    await optional(whitespace)
+    await optional(symbol("/"))
+    return symbol(">")
+
+
+#: htmlOpenTag :: ParsecT [Tok] s m [Tok]
+#: -- without its "<"
+htmlOpenTag: Parsec[_Toks] = _raw(_open_tag)
+
+
+@lazy
+@do
+async def _closing_tag() -> Parsec[T.Any]:
+    await symbol("/")
+    await _tag_name
+    await optional(whitespace)
+    return symbol(">")
+
+
+#: htmlClosingTag :: ParsecT [Tok] s m [Tok]
+#: -- without its "<"
+htmlClosingTag: Parsec[_Toks] = _raw(_closing_tag)
+
+
+def _word(text: str) -> Parsec[T.Any] =
+    """Exactly these symbols."""
+    reduce((p, q) => p.__bind__(_ => q), map(symbol, text))
+
+
+def _until(ending: str) -> Parsec[T.Any] =
+    """Everything up to the first of these symbols, and that."""
+    try_(_word(ending)).__alt__(
+        takeWhileTok(tok => tok.tokContents != ending[0]).__bind__(toks => (
+            _until(ending) if toks else symbol(ending[0]).__bind__(_ => _until(ending))
+        ))
+    )
+
+
+@do
+async def _comment(enders: Enders) -> Parsec[T.Any]:
+    await _word("!--")
+    return choice([
+        symbol(">"),
+        try_(_word("->")),
+        _ends(enders.comment).__bind__(_ => _until("-->")),
+    ])
+
+
+@do
+async def _processing(enders: Enders) -> Parsec[T.Any]:
+    await symbol("?")
+    await _ends(enders.processing)
+    return _until("?>")
+
+
+@do
+async def _declaration(enders: Enders) -> Parsec[T.Any]:
+    await symbol("!")
+    await _ends(enders.declaration)
+    await satisfyWord(name => name.isascii() and name.isalpha())
+    await whitespace
+    return _until(">")
+
+
+@do
+async def _cdata(enders: Enders) -> Parsec[T.Any]:
+    await _word("![")
+    await satisfyWord((.=="CDATA"))
+    await symbol("[")
+    await _ends(enders.cdata)
+    return _until("]]>")
+
+
+def htmlTag(enders: Enders) -> Parsec[_Toks] =
+    """
+    htmlTag :: ParsecT [Tok] s (StateT Enders m) [Tok]
+    -- any tag, comment, processing instruction, declaration, or CDATA
+    --  section, without its "<". It's given the endersOf the tokens
+    """
+    choice([
+        htmlOpenTag,
+        htmlClosingTag,
+        *map(p => _raw(p(enders)), [_comment, _processing, _declaration, _cdata]),
+    ])
+
+
+__all__ = [
+    "Enders",
+    "endersOf",
+    "defaultEnders",
+    "htmlAttributeName",
+    "htmlDoubleQuotedAttributeValue",
+    "htmlAttributeValue",
+    "htmlOpenTag",
+    "htmlClosingTag",
+    "htmlTag",
+]

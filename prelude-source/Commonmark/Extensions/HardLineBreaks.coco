@@ -1,0 +1,21 @@
+"""
+Commonmark.Extensions.HardLineBreaks: each new line in the source is one in
+the result.
+"""
+
+from prelude.Commonmark.Inlines import getOutput, startsWith
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import LineEnd
+from prelude.Commonmark.TokParsers import lineEnd
+from prelude.Commonmark.Types import lineBreak
+
+
+#: hardLineBreaksSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
+hardLineBreaksSpec = SyntaxSpec(
+    syntaxInlineParsers=[startsWith([LineEnd()], lineEnd.__bind__(_ => getOutput.__fmap__(lineBreak)))]
+)
+
+
+__all__ = [
+    "hardLineBreaksSpec",
+]

@@ -1,0 +1,143 @@
+"""
+Commonmark.Extensions.FancyList: lists with other numbers, such as "a.", "(iv)",
+or "C)".
+"""
+
+import typing as T
+import re as _re
+
+from prelude.base.classes import \pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just, nothing
+from prelude.Commonmark.Blocks import BlockParser, bulletListMarker, getParentListType, listItemSpec
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import LineEnd, Spaces
+from prelude.Commonmark.TokParsers import anyTok, guard_, satisfyWord, symbol
+from prelude.Commonmark.Types import (
+    Decimal,
+    DelimiterType,
+    EnumeratorType,
+    ListType,
+    LowerAlpha,
+    LowerRoman,
+    OneParen,
+    OrderedList,
+    Period,
+    TwoParens,
+    UpperAlpha,
+    UpperRoman,
+)
+from prelude.Text.Parsec import choice, lazy, lookAhead, option, parserZero, try_
+
+_digits = {
+    "m": 1000,
+    "cm": 900,
+    "d": 500,
+    "cd": 400,
+    "c": 100,
+    "xc": 90,
+    "l": 50,
+    "xl": 40,
+    "x": 10,
+    "ix": 9,
+    "v": 5,
+    "iv": 4,
+    "i": 1,
+}
+
+_roman = _re.compile("m*(cm)?d?(cd)?c*(xc)?l?(xl)?x*(ix)?v?(iv)?i*")
+
+
+def _from_roman(word: str) -> int =
+    """What a Roman numeral stands for, or 0 if it isn't one."""
+    sum(_digits[digit[0]] for digit in _re.finditer("cm|cd|xc|xl|ix|iv|.", word)) if _roman.fullmatch(word) else 0
+
+
+case def _number:
+    """A number of this type."""
+    type(kind: EnumeratorType) -> BlockParser[int]
+    case(Decimal()) =
+        satisfyWord(word => word.isdecimal() and len(word) < 10).__fmap__(tok => int(tok.tokContents))
+    case(LowerAlpha()) = _letter(str.islower, "a")
+    case(UpperAlpha()) = _letter(str.isupper, "A")
+    case(LowerRoman()) = _numeral(str.islower)
+    case(UpperRoman()) = _numeral(str.isupper)
+
+
+def _letter(has_case: str -> bool, first: str) -> BlockParser[int] =
+    satisfyWord(word => len(word) == 1 and word.isascii() and has_case(word)).__fmap__(
+        tok => ord(tok.tokContents) - ord(first) + 1
+    )
+
+
+def _numeral(has_case: str -> bool) -> BlockParser[int] =
+    satisfyWord(word => len(word) < 10 and has_case(word) and _from_roman(word.lower()) > 0).__fmap__(
+        tok => _from_roman(tok.tokContents.lower())
+    )
+
+
+@do
+async def _with_kind(kind: EnumeratorType) -> BlockParser[(int; EnumeratorType)]:
+    n = await _number(kind)
+    return pure((n, kind))
+
+
+def _ending(parens: bool) -> BlockParser[DelimiterType] =
+    symbol(")").__fmap__(const(TwoParens())) if parens else choice([
+        symbol(".").__fmap__(const(Period())), symbol(")").__fmap__(const(OneParen()))
+    ])
+
+
+@do
+async def _marker(numbers: BlockParser[(int; EnumeratorType)], parens: bool) -> BlockParser[ListType]:
+    """The rest of a marker, whose number is one of these."""
+    start, kind = await numbers
+    delimiter = await _ending(parens)
+    if delimiter == Period() and kind in (UpperRoman(), UpperAlpha()):
+        # ("B. Russell" isn't a list)
+        after = await lookAhead(anyTok)
+        await guard_(
+            after.tokType `isinstance` LineEnd or after.tokType `isinstance` Spaces and len(after.tokContents) > 1
+        )
+    return pure(OrderedList(start, kind, delimiter))
+
+
+@do
+async def _next_marker(kind: EnumeratorType, delimiter: DelimiterType) -> BlockParser[ListType]:
+    """A marker like those that a list already has."""
+    parens = delimiter == TwoParens()
+    if parens:
+        await symbol("(")
+    found = await _marker(_with_kind(kind), parens)
+    await guard_(T.cast(OrderedList, found).delimiter == delimiter)
+    return pure(found)
+
+
+def _only_one(word: str, kind: EnumeratorType) -> BlockParser[(int; EnumeratorType)] =
+    satisfyWord((.==word)).__fmap__(const((1, kind)))
+
+
+@lazy
+@do
+async def _fancy_marker() -> BlockParser[ListType]:
+    parent = await getParentListType
+    going_on = match parent:
+        case Just(OrderedList(_, kind, delimiter)) = try_(_next_marker(kind, delimiter))
+        case _ = parserZero
+    # ("i" starts a list of Roman numerals, but goes on with one of letters)
+    first = [_only_one("i", LowerRoman()), _only_one("I", UpperRoman())] if parent == nothing else []
+    numbers = choice([
+        _with_kind(Decimal()),
+        *first,
+        *map(_with_kind, [LowerAlpha(), UpperAlpha(), LowerRoman(), UpperRoman()]),
+    ])
+    return going_on.__alt__(option(False, symbol("(").__fmap__(const(True))).__bind__(_marker$(numbers)))
+
+
+#: fancyListSpec :: (Monad m, IsBlock il bl, IsInline il) => SyntaxSpec m il bl
+fancyListSpec = SyntaxSpec(syntaxBlockSpecs=[listItemSpec(bulletListMarker.__alt__(_fancy_marker))])
+
+
+__all__ = [
+    "fancyListSpec",
+]

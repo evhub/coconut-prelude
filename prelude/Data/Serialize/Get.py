@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2093dc6b
+# __coconut_hash__ = 0x8132692e
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Data/Serialize/Get.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -30,7 +30,7 @@ wait for the end of the input, where cereal's look only at the current piece.)
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -161,6 +161,7 @@ from prelude.Data.Tree import Tree  #68 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #74 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #84 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_Result: 'Result[_coconut.typing.Any]'  #74 (line in Coconut source)
 class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #74 (line in Coconut source)
     """
     data Result r = Fail String ByteString | Partial (ByteString -> Result r) | Done r ByteString
@@ -179,7 +180,7 @@ class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconu
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #84 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Fail[_coconut_typevar_A_0], Partial[_coconut_typevar_A_0], Done[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #84 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Fail, 2)[0] or Fail) or _coconut.isinstance(self, _coconut.unhandled_data_type(Partial, 1)[0] or Partial) or _coconut.isinstance(self, _coconut.unhandled_data_type(Done, 2)[0] or Done):  #84 (line in Coconut source)
+            if _coconut.isinstance(self, Fail) or _coconut.isinstance(self, Partial) or _coconut.isinstance(self, Done):  #84 (line in Coconut source)
                 pass  #84 (line in Coconut source)
             else:  #84 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #84 (line in Coconut source)
@@ -205,7 +206,7 @@ class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconu
                 if _coconut_match_args_len == 2:  #86 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #86 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Fail):  #86 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Fail, 'Fail', 2)  # type: _coconut.matched_fields  #86 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Fail and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, Fail, 'Fail', 2)  #86 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #86 (line in Coconut source)
                             _coconut_match_set_name_msg = _coconut_match_temp_1[0]  #86 (line in Coconut source)
                             _coconut_match_set_name_rest = _coconut_match_temp_1[1]  #86 (line in Coconut source)
@@ -229,7 +230,7 @@ class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconu
                     _coconut_match_temp_2 = _coconut_match_args[0]  #87 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #87 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, Partial):  #87 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, Partial, 'Partial', 1)  # type: _coconut.matched_fields  #87 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is Partial and _coconut.len(_coconut_match_temp_2) == 1 else _coconut_match_data_fields(_coconut_match_temp_2, Partial, 'Partial', 1)  #87 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_3  #87 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #87 (line in Coconut source)
                             _coconut_match_set_name_resume = _coconut_match_temp_4[0]  #87 (line in Coconut source)
@@ -255,7 +256,7 @@ class _coconut_union_Result(_coconut.union_base, _coconut.typing.Generic[_coconu
                     _coconut_match_temp_5 = _coconut_match_args[0]  #88 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #88 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_5, Done):  #88 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Done, 'Done', 2)  # type: _coconut.matched_fields  #88 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is Done and _coconut.len(_coconut_match_temp_5) == 2 else _coconut_match_data_fields(_coconut_match_temp_5, Done, 'Done', 2)  #88 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_6  #88 (line in Coconut source)
                         if _coconut_match_temp_7 is not None:  #88 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_7[0]  #88 (line in Coconut source)

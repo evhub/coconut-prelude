@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x8c56733f
+# __coconut_hash__ = 0xed2ffbc
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Criterion/Measurement/Types.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ criterion-measurement package).
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -365,7 +365,7 @@ class _coconut_union_Benchmark(_coconut.union_base):  #156 (line in Coconut sour
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #169 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: Benchmark) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #169 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Environment, 3)[0] or Environment) or _coconut.isinstance(self, _coconut.unhandled_data_type(Bench, 2)[0] or Bench) or _coconut.isinstance(self, _coconut.unhandled_data_type(BenchGroup, 2)[0] or BenchGroup):  #169 (line in Coconut source)
+            if _coconut.isinstance(self, Environment) or _coconut.isinstance(self, Bench) or _coconut.isinstance(self, BenchGroup):  #169 (line in Coconut source)
                 pass  #169 (line in Coconut source)
             else:  #169 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #169 (line in Coconut source)
@@ -388,7 +388,7 @@ class _coconut_union_Benchmark(_coconut.union_base):  #156 (line in Coconut sour
                 if _coconut_match_args_len == 1:  #171 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #171 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Environment):  #171 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, Environment, 'Environment', 3)  # type: _coconut.matched_fields  #171 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Environment and _coconut.len(_coconut_match_temp_0) == 3 else _coconut_match_data_fields(_coconut_match_temp_0, Environment, 'Environment', 3)  #171 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #171 (line in Coconut source)
                             _coconut_match_set_name_func = _coconut_match_temp_1[2]  #171 (line in Coconut source)
                             if not _coconut_match_kwargs:  #171 (line in Coconut source)
@@ -406,7 +406,7 @@ class _coconut_union_Benchmark(_coconut.union_base):  #156 (line in Coconut sour
                 if _coconut_match_args_len == 1:  #172 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_args[0]  #172 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, Bench):  #172 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_2, Bench, 'Bench', 2)  # type: _coconut.matched_fields  #172 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is Bench and _coconut.len(_coconut_match_temp_2) == 2 else _coconut_match_data_fields(_coconut_match_temp_2, Bench, 'Bench', 2)  #172 (line in Coconut source)
                         if _coconut_match_temp_3 is not None:  #172 (line in Coconut source)
                             _coconut_match_set_name_name = _coconut_match_temp_3[0]  #172 (line in Coconut source)
                             if not _coconut_match_kwargs:  #172 (line in Coconut source)
@@ -424,7 +424,7 @@ class _coconut_union_Benchmark(_coconut.union_base):  #156 (line in Coconut sour
                 if _coconut_match_args_len == 1:  #173 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_args[0]  #173 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_4, BenchGroup):  #173 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_4, BenchGroup, 'BenchGroup', 2)  # type: _coconut.matched_fields  #173 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is BenchGroup and _coconut.len(_coconut_match_temp_4) == 2 else _coconut_match_data_fields(_coconut_match_temp_4, BenchGroup, 'BenchGroup', 2)  #173 (line in Coconut source)
                         if _coconut_match_temp_5 is not None:  #173 (line in Coconut source)
                             _coconut_match_set_name_name = _coconut_match_temp_5[0]  #173 (line in Coconut source)
                             if not _coconut_match_kwargs:  #173 (line in Coconut source)

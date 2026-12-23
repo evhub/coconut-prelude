@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe9dbd403
+# __coconut_hash__ = 0x6e7660d9
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../../prelude-source/System/FilePath/Glob/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ with compDefault.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -2525,7 +2525,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
             _coconut_match_set_name_text = _coconut_sentinel  #430 (line in Coconut source)
             text = _coconut_sentinel  #430 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Literal):  #430 (line in Coconut source)
-            _coconut_match_temp_137 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Literal and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Literal and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, Literal, 'Literal', 1)  #430 (line in Coconut source)
+            _coconut_match_temp_137 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Literal and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, Literal, 'Literal', 1)  #430 (line in Coconut source)
             if _coconut_match_temp_137 is not None:  #430 (line in Coconut source)
                 _coconut_match_set_name_text = _coconut_match_temp_137[0]  #430 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #430 (line in Coconut source)
@@ -2544,7 +2544,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
             if TYPE_CHECKING:  #432 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #432 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, NonPathSeparator):  #432 (line in Coconut source)
-                _coconut_match_temp_138 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is NonPathSeparator and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is NonPathSeparator and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, NonPathSeparator, 'NonPathSeparator', 0)  #432 (line in Coconut source)
+                _coconut_match_temp_138 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is NonPathSeparator and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, NonPathSeparator, 'NonPathSeparator', 0)  #432 (line in Coconut source)
                 if _coconut_match_temp_138 is not None:  #432 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #432 (line in Coconut source)
             if _coconut_case_match_check_1 is True:  #432 (line in Coconut source)
@@ -2555,7 +2555,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
             if TYPE_CHECKING:  #434 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #434 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, PathSeparator):  #434 (line in Coconut source)
-                _coconut_match_temp_139 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is PathSeparator and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is PathSeparator and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, PathSeparator, 'PathSeparator', 0)  #434 (line in Coconut source)
+                _coconut_match_temp_139 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is PathSeparator and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, PathSeparator, 'PathSeparator', 0)  #434 (line in Coconut source)
                 if _coconut_match_temp_139 is not None:  #434 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #434 (line in Coconut source)
             if _coconut_case_match_check_1 is True:  #434 (line in Coconut source)
@@ -2575,7 +2575,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
                 included = _coconut_sentinel  #436 (line in Coconut source)
                 ranges = _coconut_sentinel  #436 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, CharRange):  #436 (line in Coconut source)
-                _coconut_match_temp_140 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is CharRange and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is CharRange and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_match_data_fields(_coconut_case_match_to_1, CharRange, 'CharRange', 2)  #436 (line in Coconut source)
+                _coconut_match_temp_140 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is CharRange and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_match_data_fields(_coconut_case_match_to_1, CharRange, 'CharRange', 2)  #436 (line in Coconut source)
                 if _coconut_match_temp_140 is not None:  #436 (line in Coconut source)
                     _coconut_match_set_name_included = _coconut_match_temp_140[0]  #436 (line in Coconut source)
                     _coconut_match_set_name_ranges = _coconut_match_temp_140[1]  #436 (line in Coconut source)
@@ -2604,7 +2604,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
                 low = _coconut_sentinel  #442 (line in Coconut source)
                 high = _coconut_sentinel  #442 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, OpenRange):  #442 (line in Coconut source)
-                _coconut_match_temp_141 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is OpenRange and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is OpenRange and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_match_data_fields(_coconut_case_match_to_1, OpenRange, 'OpenRange', 2)  #442 (line in Coconut source)
+                _coconut_match_temp_141 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is OpenRange and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_match_data_fields(_coconut_case_match_to_1, OpenRange, 'OpenRange', 2)  #442 (line in Coconut source)
                 if _coconut_match_temp_141 is not None:  #442 (line in Coconut source)
                     _coconut_match_set_name_low = _coconut_match_temp_141[0]  #442 (line in Coconut source)
                     _coconut_match_set_name_high = _coconut_match_temp_141[1]  #442 (line in Coconut source)
@@ -2618,7 +2618,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
             if TYPE_CHECKING:  #444 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #444 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, AnyNonPathSeparator):  #444 (line in Coconut source)
-                _coconut_match_temp_142 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is AnyNonPathSeparator and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is AnyNonPathSeparator and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, AnyNonPathSeparator, 'AnyNonPathSeparator', 0)  #444 (line in Coconut source)
+                _coconut_match_temp_142 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is AnyNonPathSeparator and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, AnyNonPathSeparator, 'AnyNonPathSeparator', 0)  #444 (line in Coconut source)
                 if _coconut_match_temp_142 is not None:  #444 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #444 (line in Coconut source)
             if _coconut_case_match_check_1 is True:  #444 (line in Coconut source)
@@ -2628,7 +2628,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
             if TYPE_CHECKING:  #447 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #447 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, AnyDirectory):  #447 (line in Coconut source)
-                _coconut_match_temp_143 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is AnyDirectory and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is AnyDirectory and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, AnyDirectory, 'AnyDirectory', 0)  #447 (line in Coconut source)
+                _coconut_match_temp_143 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is AnyDirectory and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, AnyDirectory, 'AnyDirectory', 0)  #447 (line in Coconut source)
                 if _coconut_match_temp_143 is not None:  #447 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #447 (line in Coconut source)
             if _coconut_case_match_check_1 is True:  #447 (line in Coconut source)
@@ -2638,7 +2638,7 @@ def _matcher(opts: MatchOptions, tokens: T.Tuple[Token, ...], path: str) -> bool
             if TYPE_CHECKING:  #451 (line in Coconut source)
                 _coconut_case_match_to_1 = _coconut_case_match_to_1_orig  #451 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Unmatchable):  #451 (line in Coconut source)
-                _coconut_match_temp_144 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Unmatchable and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Unmatchable and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, Unmatchable, 'Unmatchable', 0)  #451 (line in Coconut source)
+                _coconut_match_temp_144 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Unmatchable and _coconut.len(_coconut_case_match_to_1) == 0 else _coconut_match_data_fields(_coconut_case_match_to_1, Unmatchable, 'Unmatchable', 0)  #451 (line in Coconut source)
                 if _coconut_match_temp_144 is not None:  #451 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #451 (line in Coconut source)
             if _coconut_case_match_check_1 is True:  #451 (line in Coconut source)

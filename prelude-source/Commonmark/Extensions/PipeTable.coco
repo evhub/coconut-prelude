@@ -1,0 +1,222 @@
+"""
+Commonmark.Extensions.PipeTable: GitHub's tables, whose cells have "|"s
+between them.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, mconcat, \pure
+from prelude.base.do_notation import do
+from prelude.base.foldable import mapM
+from prelude.base.instances import instance, noInstance, overloaded
+from prelude.base.types import Right
+from prelude.Commonmark.Blocks import (
+    BlockNode,
+    BlockParser,
+    BlockSpec,
+    BlockStartMatch,
+    BlockStartResult,
+    addNodeToStack,
+    bspec,
+    getBlockOutput,
+    runInlineParser,
+    _modify,
+    _new_node,
+    _with_data,
+)
+from prelude.Commonmark.Html import Html, addAttribute, htmlBlock, htmlInline, htmlRaw
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import LineEnd, SourcePos, Symbol, Tok, TokType
+from prelude.Commonmark.TokParsers import atLineEnd, blankLine, guard_, nonindentSpaces, satisfyTok, skipSpaces, symbol
+from prelude.Text.Parsec import (
+    Parsec,
+    getPosition,
+    getState,
+    lazy,
+    lookAhead,
+    many,
+    many1,
+    notFollowedBy,
+    option,
+    parserZero,
+    runParser,
+    try_,
+)
+
+
+union ColAlignment:
+    """
+    data ColAlignment = LeftAlignedCol | CenterAlignedCol | RightAlignedCol | DefaultAlignedCol
+    """
+    data LeftAlignedCol()
+    data CenterAlignedCol()
+    data RightAlignedCol()
+    data DefaultAlignedCol()
+
+
+data PipeTableData(
+    pipeTableAlignments: T.List[ColAlignment],
+    pipeTableHeaders: T.List[T.List[Tok]],
+    pipeTableRows: T.Tuple[T.List[T.List[Tok]], ...] = (),
+    pipeTableMissing: int = 0,
+):
+    """
+    data PipeTableData = PipeTableData
+      { pipeTableAlignments :: [ColAlignment]
+      , pipeTableHeaders :: [[Tok]]
+      , pipeTableRows :: [[[Tok]]]   -- with the last first
+      , pipeTableMissing :: Int      -- how many cells the rows don't have
+      }
+    """
+
+
+@overloaded
+def pipeTable(
+    tp: T.Any, alignments: T.List[ColAlignment], headers: T.List[T.Any], rows: T.List[T.List[T.Any]]
+) -> T.Any =
+    """
+    pipeTable :: HasPipeTable il bl => [ColAlignment] -> [il] -> [[il]] -> bl
+    -- first, it's given the type of the result, which implements this with a
+    --  static method __pipeTable__
+    """
+    noInstance("HasPipeTable", tp)
+
+
+case def _aligned:
+    type(alignment: ColAlignment, cell: Html) -> Html
+    case(LeftAlignedCol(), cell) = addAttribute(("style", "text-align: left;"), cell)
+    case(CenterAlignedCol(), cell) = addAttribute(("style", "text-align: center;"), cell)
+    case(RightAlignedCol(), cell) = addAttribute(("style", "text-align: right;"), cell)
+    case(DefaultAlignedCol(), cell) = cell
+
+
+_nl: Html = htmlRaw("\n")
+
+
+def _row(tag: str, alignments: T.List[ColAlignment], cells: T.List[Html]) -> Html =
+    htmlBlock("tr", mconcat([_nl, *(
+        mappend(_aligned(alignment, htmlInline(tag, cell)), _nl) for alignment, cell in zip(alignments, cells)
+    )]))
+
+
+@instance(Html)
+class _HtmlPipeTable:
+    @staticmethod
+    def __pipeTable__(alignments: T.List[ColAlignment], headers: T.List[Html], rows: T.List[T.List[Html]]) -> Html =
+        htmlBlock("table", mconcat([
+            _nl,
+            *([htmlBlock("thead", mappend(_nl, _row("th", alignments, headers)))] if headers else []),
+            *([htmlBlock("tbody", mconcat([_nl, *map(_row$("td", alignments), rows)]))] if rows else []),
+        ]))
+
+
+@do
+async def _between_pipes[A](p: Parsec[A]) -> Parsec[T.List[A]]:
+    """All of the ps of a line, with at least one "|"."""
+    piped = await option(False, symbol("|").__fmap__(const(True)))
+    found = await many(try_(p.__bind__(x => symbol("|").__fmap__(const(x)))))
+    await skipSpaces
+    last = await option([], p.__fmap__(x => [x]))
+    await guard_(found or piped and last)
+    await atLineEnd
+    return pure(found + last)
+
+
+_cell: Parsec[T.List[Tok]] = many1(
+    # (a "|" with a backslash is only a "|")
+    try_(symbol("\\").__bind__(_ => symbol("|"))).__alt__(
+        satisfyTok(tok => tok.tokContents != "|" and not tok.tokType `isinstance` LineEnd)
+    )
+).__alt__(lookAhead(symbol("|")).__fmap__(const([])))
+
+_cells: Parsec[T.List[T.List[Tok]]] = try_(_between_pipes(_cell))
+
+
+@lazy
+@do
+async def _divider() -> Parsec[ColAlignment]:
+    await skipSpaces
+    left = await option(False, symbol(":").__fmap__(const(True)))
+    await many1(symbol("-"))
+    right = await option(False, symbol(":").__fmap__(const(True)))
+    await skipSpaces
+    return pure(
+        CenterAlignedCol() if left and right else LeftAlignedCol() if left
+        else RightAlignedCol() if right else DefaultAlignedCol()
+    )
+
+
+_dividers: Parsec[T.List[ColAlignment]] = try_(_between_pipes(try_(_divider)))
+
+
+@lazy
+@do
+async def _start() -> BlockParser[BlockStartResult]:
+    st = await getState
+    before, *rest = st.nodeStack
+    await guard_(bspec(before).blockParagraph)
+    await nonindentSpaces
+    pos = await getPosition
+    alignments = await _dividers
+    lines = before.rootLabel.blockLines
+    match runParser(_cells, st, "", lines[0] if len(lines) == 1 else []):
+        case Right(cells) if len(cells) == len(alignments):
+            await _modify(nodeStack=rest)
+            node = _new_node(pipeTableBlockSpec, pos, blockData=PipeTableData(alignments, cells))
+            await addNodeToStack(_with_data(
+                node,
+                blockStartPos=[*before.rootLabel.blockStartPos, pos],
+                blockAttributes=before.rootLabel.blockAttributes,
+            ))
+            return pure(BlockStartMatch())
+        case _:
+            return parserZero
+
+
+@do
+async def _continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    await nonindentSpaces
+    await notFollowedBy(blankLine)
+    pos = await getPosition
+    table: PipeTableData = node.rootLabel.blockData
+    columns = len(table.pipeTableHeaders)
+    row = (await _cells)[:columns]
+    # (a table could be made much larger than its source is)
+    await guard_(table.pipeTableMissing <= 200000)
+    return pure((pos, _with_data(node, blockData=table._replace(
+        pipeTableRows=(row, *table.pipeTableRows), pipeTableMissing=table.pipeTableMissing + columns - len(row)
+    ))))
+
+
+@do
+async def _render(node: BlockNode) -> BlockParser[T.Any]:
+    output = await getBlockOutput
+    table: PipeTableData = node.rootLabel.blockData
+    headers = [await runInlineParser(cell) for cell in table.pipeTableHeaders]
+    padded = [row + [[]] * (len(headers) - len(row)) for row in reversed(table.pipeTableRows)]
+    rows = [await mapM(runInlineParser, row) for row in padded]
+    return pure(pipeTable(output, table.pipeTableAlignments, headers, rows))
+
+
+def _can_start(_indent: int, kind: TokType) -> bool = kind in (Symbol("|"), Symbol(":"), Symbol("-"))
+
+
+pipeTableBlockSpec = BlockSpec(
+    "PipeTable", try_(_start), _render, _can_start, blockContinue=node => try_(_continue(node))
+)
+
+#: pipeTableSpec :: (Monad m, IsBlock il bl, IsInline il, HasPipeTable il bl) => SyntaxSpec m il bl
+pipeTableSpec = SyntaxSpec(syntaxBlockSpecs=[pipeTableBlockSpec])
+
+
+__all__ = [
+    "ColAlignment",
+    "PipeTableData",
+    "pipeTable",
+    "pipeTableBlockSpec",
+    "pipeTableSpec",
+    "LeftAlignedCol",
+    "CenterAlignedCol",
+    "RightAlignedCol",
+    "DefaultAlignedCol",
+]

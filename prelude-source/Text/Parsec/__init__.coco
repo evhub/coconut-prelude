@@ -916,7 +916,7 @@ def choice[A](ps: Parsec[A]$[]) -> Parsec[A] =
     reduce((acc, p) => _alt(p, acc), reversed(list(ps)), parserZero)
 
 
-def option[A](x: A, p: Parsec[A]) -> Parsec[A] =
+def option[A, B](x: A, p: Parsec[B]) -> Parsec[A | B] =
     """
     option :: a -> Parsec s u a -> Parsec s u a
     """

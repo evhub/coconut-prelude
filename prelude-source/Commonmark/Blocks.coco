@@ -1,0 +1,1381 @@
+"""
+Commonmark.Blocks: parsing the blocks of a document, line by line. The blocks
+that are still open (the document, a list, an item, a paragraph) are a stack.
+Each line first goes on with as many of them as it can, and then starts new
+ones, and what's left of it is text for the last one. A block's text is only
+parsed at the end, when all of the references are known.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, \pure
+from prelude.base.do_notation import do
+from prelude.base.types import Either, Just, Left, Maybe, Right, Unit, either, nothing
+from prelude.Commonmark.Entity import unEntity
+from prelude.Commonmark.Inlines import pEscapedSymbol, pLinkDestination, pLinkLabel, pLinkTitle
+from prelude.Commonmark.ReferenceMap import LinkInfo, ReferenceMap, emptyReferenceMap, insertReference
+from prelude.Commonmark.Tag import htmlClosingTag, htmlOpenTag
+from prelude.Commonmark.Tokens import LineEnd, Spaces, Symbol, Tok, TokType, posEq, posLT, tokenize, untokenize
+from prelude.Commonmark.TokParsers import (
+    anyTok,
+    atLineEnd,
+    blankLine,
+    gobbleSpaces,
+    gobbleUpToSpaces,
+    guard_,
+    isOneOfCI,
+    isSymbol,
+    lineEnd,
+    nonindentSpaces,
+    restOfLine,
+    satisfyTok,
+    satisfyWord,
+    skipManyTill,
+    skipSpaces,
+    spaceTok,
+    symbol,
+    symbols,
+    takeWhileTok,
+    whitespace,
+    withRaw,
+)
+from prelude.Commonmark.Types import (
+    Attributes,
+    BulletList,
+    Decimal,
+    Format,
+    ListSpacing,
+    ListType,
+    LooseList,
+    LowerAlpha,
+    LowerRoman,
+    OneParen,
+    OrderedList,
+    Period,
+    SourcePos,
+    SourceRange,
+    TightList,
+    UpperAlpha,
+    UpperRoman,
+    addAttributes,
+    blockQuote,
+    codeBlock,
+    heading,
+    list_,
+    noContent,
+    paragraph,
+    plain,
+    ranged,
+    rawBlock,
+    referenceLinkDefinition,
+    thematicBreak,
+)
+from prelude.Data.Tree import Node, Tree
+from prelude.Text.Parsec import (
+    Parsec,
+    ParseError,
+    choice,
+    eof,
+    getInput,
+    getParserState,
+    getPosition,
+    getState,
+    lazy,
+    lookAhead,
+    many,
+    many1,
+    notFollowedBy,
+    option,
+    optional,
+    parserFail,
+    parserReturn,
+    parserZero,
+    putState,
+    runParser,
+    setParserState,
+    setPosition,
+    try_,
+    updateState,
+)
+
+
+type BlockParser[A] = Parsec[A]
+type BlockNode = Tree[BlockData]
+
+
+union BlockStartResult:
+    """
+    data BlockStartResult = BlockStartMatch | BlockStartNoMatchBefore SourcePos
+    -- the second is to say that no block of this type starts before then, so
+    --  that it isn't looked for again and again
+    """
+    data BlockStartMatch()
+    data BlockStartNoMatchBefore(before: SourcePos)
+
+
+# The starts of blocks, by the indentation and the type of the first token:
+
+
+def anyBlockStart(_indent: int, _kind: TokType) -> bool =
+    """
+    anyBlockStart :: Int -> TokType -> Bool
+    """
+    True
+
+
+def noBlockStart(_indent: int, _kind: TokType) -> bool =
+    """
+    noBlockStart :: Int -> TokType -> Bool
+    """
+    False
+
+
+def nonindentedStart(kinds: TokType[], indent: int, kind: TokType) -> bool =
+    """
+    nonindentedStart :: [TokType] -> Int -> TokType -> Bool
+    """
+    indent <= 3 and kind in kinds
+
+
+def _no_continue(_node: BlockNode) -> BlockParser[(SourcePos; BlockNode)] = parserZero
+
+
+def _always_continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)] = getPosition.__fmap__(pos => (pos, node))
+
+
+def defaultFinalizer(child: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:
+    """
+    defaultFinalizer :: Monad m => BlockNode m il bl -> BlockNode m il bl -> BlockParser m il bl (BlockNode m il bl)
+    -- adds a block that's finished to the one that it's in
+    """
+    ident_ = dict(child.rootLabel.blockAttributes).get("id")
+    added = _with_children(parent, [_closed(child), *parent.subForest])
+    # (not `pure`, so that a deeply nested block is finished one step at a time)
+    return parserReturn(added) if ident_ is None else updateState(
+        st => st._replace(counters=st.counters | {"identifier:" + ident_: 0})
+    ).__fmap__(const(added))
+
+
+data BlockSpec(
+    blockType: str,
+    blockStart: BlockParser[BlockStartResult],
+    blockConstructor: BlockNode -> BlockParser[T.Any],
+    blockCanStart: (int, TokType) -> bool = noBlockStart,
+    blockCanContain: BlockSpec -> bool = const(False),
+    blockContainsLines: bool = False,
+    blockParagraph: bool = False,
+    blockContinue: BlockNode -> BlockParser[(SourcePos; BlockNode)] = _no_continue,
+    blockFinalize: (BlockNode, BlockNode) -> BlockParser[BlockNode] = defaultFinalizer,
+):
+    """
+    data BlockSpec m il bl = BlockSpec
+      { blockType :: Text                      -- its name
+      , blockStart :: BlockParser m il bl BlockStartResult  -- adds a node with addNodeToStack
+      , blockCanStart :: Int -> TokType -> Bool  -- whether to try, for an indentation and a type of token
+      , blockCanContain :: BlockSpec m il bl -> Bool
+      , blockContainsLines :: Bool             -- whether it has text rather than blocks
+      , blockParagraph :: Bool                 -- whether it's a paragraph, which can go on lazily
+      , blockContinue :: BlockNode m il bl -> BlockParser m il bl (SourcePos, BlockNode m il bl)
+                                               -- whether a line is still part of it
+      , blockConstructor :: BlockNode m il bl -> BlockParser m il bl bl  -- at the end, what it is
+      , blockFinalize :: BlockNode m il bl -> BlockNode m il bl -> BlockParser m il bl (BlockNode m il bl)
+                                               -- when it ends, adds it to its parent
+      }
+    -- a kind of block. All but the first three have defaults here: a block
+    --  of one line, without blocks in it
+    """
+    def __repr__(self) -> str = f"<BlockSpec {self.blockType}>"
+
+
+data BlockData(
+    blockSpec: BlockSpec,
+    blockLines: T.List[T.List[Tok]] = [],
+    blockStartPos: T.List[SourcePos] = [],
+    blockData: T.Any = (),
+    blockBlanks: T.List[int] = [],
+    blockAttributes: Attributes = (),
+):
+    """
+    data BlockData m il bl = BlockData
+      { blockSpec :: BlockSpec m il bl
+      , blockLines :: [[Tok]]          -- with the last first
+      , blockStartPos :: [SourcePos]   -- where it starts on each line, with the last first
+      , blockData :: Dynamic           -- whatever this kind of block needs
+      , blockBlanks :: [Int]           -- which lines are blank, and not part of a block in it
+      , blockAttributes :: Attributes
+      }
+    -- while a block is open, its children, in a Tree of these, also have the
+    --  last one first; once it's finished, they're in order
+    """
+
+
+def defBlockData(spec: BlockSpec) -> BlockData =
+    """
+    defBlockData :: BlockSpec m il bl -> BlockData m il bl
+    """
+    BlockData(spec)
+
+
+data BPState(
+    bpOutput: T.Any,
+    referenceMap: ReferenceMap,
+    inlineParser: (ReferenceMap, T.List[Tok]) -> Either[ParseError, T.Any],
+    nodeStack: T.List[BlockNode],
+    blockMatched: bool,
+    maybeLazy: bool,
+    maybeBlank: bool,
+    counters: frozendict[str, T.Any],
+    failurePositions: frozendict[str, SourcePos],
+    attributeParsers: T.List[BlockParser[Attributes]],
+    nextAttributes: Attributes,
+):
+    """
+    data BPState m il bl
+    -- the state of a BlockParser. bpOutput is the type to parse to, and the
+    --  first of the nodeStack is the innermost block
+    """
+
+
+#: getBlockOutput :: BlockParser m il bl (Proxy bl)
+#: -- the type to parse to
+getBlockOutput: BlockParser[T.Any] = getState.__fmap__(.bpOutput)
+
+
+def _modify(**changes: T.Any) -> BlockParser[Unit] = updateState(._replace(**changes))
+
+
+def _with_data(node: BlockNode, **changes: T.Any) -> BlockNode =
+    node._replace(rootLabel=node.rootLabel._replace(**changes))
+
+
+def _with_children(node: BlockNode, children: T.List[BlockNode]) -> BlockNode = node._replace(subForest=children)
+
+
+def _new_node(spec: BlockSpec, pos: SourcePos, **changes: T.Any) -> BlockNode =
+    Node(BlockData(spec, blockStartPos=[pos], **changes), [])
+
+
+def bspec(node: BlockNode) -> BlockSpec =
+    """
+    bspec :: BlockNode m il bl -> BlockSpec m il bl
+    """
+    node.rootLabel.blockSpec
+
+
+def _is_type(name: str, node: BlockNode) -> bool = bspec(node).blockType == name
+
+
+#: _tip: the innermost block
+_tip: BlockParser[BlockNode] = getState.__fmap__(st => st.nodeStack[0])
+
+
+# Reading lines:
+
+
+def mkBlockParser(
+    output: T.Any,
+    specs: BlockSpec[],
+    finalParsers: BlockParser[T.Any][],
+    inlines: (ReferenceMap, T.List[Tok]) -> Either[ParseError, T.Any],
+    attributes: T.List[BlockParser[Attributes]],
+    toks: T.List[Tok],
+) -> Either[ParseError, T.Any] =
+    """
+    mkBlockParser :: (Monad m, IsBlock il bl) => [BlockSpec m il bl] -> [BlockParser m il bl bl]
+      -> (ReferenceMap -> [Tok] -> m (Either ParseError il)) -> [BlockParser m il bl Attributes]
+      -> [Tok] -> m (Either ParseError bl)
+    -- first, it's given the type to parse to
+    """
+    runParser(
+        (setPosition(toks[0].tokPos) if toks else pure(())).__bind__(_ => _document(specs, finalParsers)),
+        BPState(
+            output,
+            emptyReferenceMap,
+            inlines,
+            [Node(BlockData(docSpec), [])],
+            False,
+            True,
+            True,
+            frozendict(),
+            frozendict(),
+            attributes,
+            ()
+        ),
+        "source",
+        toks,
+    )
+
+
+def _closed(node: BlockNode) -> BlockNode =
+    """A block that nothing more is added to, whose children have the first one first."""
+    _with_children(node, list(reversed(node.subForest)))
+
+
+def _blocks_of(nodes: T.List[BlockNode]) -> BlockNode$[] =
+    """All of the blocks in these, each of them before those inside of it."""
+    unfold(todo => (todo[0], [*todo[0].subForest, *todo[1:]]) if todo else None, nodes)
+
+
+@do
+async def _document(specs: BlockSpec[], final: BlockParser[T.Any][]) -> BlockParser[T.Any]:
+    line = _line(specs)
+    await many(lookAhead(anyTok).__bind__(_ => line))
+    st = await getState
+    tree = await collapseNodeStack(st.nodeStack)
+    await _modify(nodeStack=[_closed(tree)])
+    endings = [await p for p in final]
+    document = await _tip
+    body = await bspec(document).blockConstructor(document)
+    return pure(reduce(mappend, endings, body))
+
+
+def _line(specs: BlockSpec[]) -> BlockParser[Unit]:
+    starts = _block_starts(specs)
+
+    @do
+    async def line() -> BlockParser[Unit]:
+        await _modify(blockMatched=True, maybeLazy=True, maybeBlank=True, failurePositions=frozendict())
+        before = await getState
+        matched, unmatched = await _check_continue(list(reversed(before.nodeStack)), [])
+        await updateState(st => st._replace(
+            maybeLazy=st.maybeLazy and bool(unmatched) and bspec(unmatched[0]).blockParagraph
+        ))
+        lazily = await getState
+        if unmatched:
+            closed = await collapseNodeStack([*unmatched, matched[0]])
+            await _modify(nodeStack=[closed, *matched[1:]])
+        else:
+            await _modify(nodeStack=matched)
+        blank = await option(False, lookAhead(blankLine).__fmap__(const(True)))
+        if not blank:
+            await _start_or_go_on(starts, lazily)
+        tip = await _tip
+        if bspec(tip).blockParagraph:
+            await skipSpaces
+        pos = await getPosition
+        toks = await restOfLine
+        return updateState(st => st._replace(nodeStack=[_with_line(st, blank, pos, toks), *st.nodeStack[1:]]))
+
+    return line()
+
+
+def _with_line(st: BPState, blank: bool, pos: SourcePos, toks: T.List[Tok]) -> BlockNode =
+    (
+        _with_data(tip, blockLines=[toks, *tip.rootLabel.blockLines]) if bspec(tip).blockContainsLines
+        else _with_data(tip, blockBlanks=[pos.sourceLine, *tip.rootLabel.blockBlanks]) if st.maybeBlank and blank
+        else tip
+    ) where:
+        tip = st.nodeStack[0]
+
+
+@do
+async def _start_or_go_on(starts: BlockParser[Unit], lazily: BPState) -> BlockParser[Unit]:
+    """Starts the blocks that a line does, or else goes on with a paragraph."""
+    started = await option(False, starts.__bind__(_ => many(starts)).__fmap__(const(True)))
+    st = await getState
+    if not started and st.maybeLazy:
+        # (a line that's still part of a paragraph, although it doesn't start as that would)
+        pos = await getPosition
+        return putState(lazily._replace(nodeStack=[
+            _with_data(node, blockStartPos=[pos, *node.rootLabel.blockStartPos]) for node in lazily.nodeStack
+        ]))
+    return optional(try_(paraSpec.blockStart))
+
+
+def _block_starts(specs: BlockSpec[]) -> BlockParser[Unit]:
+    """The start of any one block."""
+
+    @do
+    async def attempt(spec: BlockSpec) -> BlockParser[bool]:
+        """Whether this kind of block starts here."""
+        before = await getParserState
+        result = await spec.blockStart
+        match result:
+            case BlockStartNoMatchBefore(pos):
+                await setParserState(before)
+                if not posEq(pos, before.statePos):
+                    await updateState(st => st._replace(failurePositions=st.failurePositions | {spec.blockType: pos}))
+                return pure(False)
+            case _:
+                return pure(True)
+
+    def go(start: SourcePos, indent: int, kind: TokType, st: BPState, i: int) -> BlockParser[Unit]:
+        spec = next((
+            (n, spec) for n, spec in enumerate(specs[i:], i)
+            if spec.blockCanStart(indent, kind) and _can_be_here(spec, st, start)
+        ), None)
+        if spec is None:
+            return parserZero
+        n, found = spec
+        return option(False, try_(attempt(found))).__bind__(
+            started => pure(()) if started else go(start, indent, kind, st, n + 1)
+        )
+
+    @do
+    async def start() -> BlockParser[Unit]:
+        pos = await getPosition
+        first = await _after_spaces
+        st = await getState
+        return go(pos, first.tokPos.sourceColumn - pos.sourceColumn, first.tokType, st, 0)
+
+    # (a kind that's given up on after it went on is still nothing to go on from)
+    return try_(start())
+
+
+def _can_be_here(spec: BlockSpec, st: BPState, pos: SourcePos) -> bool =
+    known is None or not posLT(pos, known) where:
+        known = st.failurePositions.get(spec.blockType)
+
+
+#: _after_spaces: the first token that isn't one
+_after_spaces: BlockParser[Tok] = lookAhead(skipSpaces.__bind__(_ => anyTok))
+
+
+@do
+async def _check_continue(
+    nodes: T.List[BlockNode], matched: T.List[BlockNode]
+) -> BlockParser[(T.List[BlockNode]; T.List[BlockNode])]:
+    """
+    Which of the open blocks a line goes on with, and which it doesn't. (nodes
+    has the outermost block first, and both of the results the innermost.)
+    """
+    if not nodes:
+        return pure((matched, []))
+    node = nodes[0]
+    found = await option(None, bspec(node).blockContinue(node))
+    if found is None:
+        await _modify(blockMatched=False)
+        return pure((matched, nodes[::-1]))
+    pos, new = found
+    added = _with_data(new, blockStartPos=[pos, *new.rootLabel.blockStartPos])
+    st = await getState
+    if st.blockMatched:
+        return _check_continue(nodes[1:], [added, *matched])
+    # (the line ends this block)
+    await _modify(maybeBlank=False, maybeLazy=False)
+    return pure((matched, [*nodes[:0:-1], added]))
+
+
+@do
+async def collapseNodeStack(stack: T.List[BlockNode]) -> BlockParser[BlockNode]:
+    """
+    collapseNodeStack :: [BlockNode m il bl] -> BlockParser m il bl (BlockNode m il bl)
+    -- ends all of these blocks but the last, each of which goes in the next
+    """
+    if len(stack) == 1:
+        return pure(stack[0])
+    child, parent, *rest = stack
+    if not bspec(parent).blockCanContain(bspec(child)):
+        raise ValueError(f"collapseNodeStack: {bspec(parent).blockType} cannot contain {bspec(child).blockType}")
+    joined = await bspec(child).blockFinalize(child, parent)
+    return collapseNodeStack([joined, *rest])
+
+
+#: endOfBlock :: Monad m => BlockParser m il bl ()
+#: -- for a blockContinue: that the block ends with this line
+endOfBlock: BlockParser[Unit] = _modify(blockMatched=False)
+
+
+@do
+async def addNodeToStack(node: BlockNode) -> BlockParser[Unit]:
+    """
+    addNodeToStack :: Monad m => BlockNode m bl il -> BlockParser m bl il ()
+    -- opens a block in the innermost one that can have it, and ends the ones inside of that
+    """
+    st = await getState
+    tip, *rest = st.nodeStack
+    await guard_(bspec(tip).blockParagraph or not bspec(tip).blockContainsLines)
+    if bspec(tip).blockCanContain(bspec(node)):
+        added = _with_data(node, blockAttributes=st.nextAttributes) if st.nextAttributes else node
+        return _modify(nextAttributes=(), nodeStack=[added, tip, *rest], maybeLazy=False)
+    await guard_(rest)
+    joined = await collapseNodeStack([tip, rest[0]])
+    await _modify(nodeStack=[joined, *rest[1:]])
+    return addNodeToStack(node)
+
+
+#: interruptsParagraph :: Monad m => BlockParser m bl il Bool
+#: -- whether a block that starts here does
+interruptsParagraph: BlockParser[bool] = _tip.__fmap__(node => bspec(node).blockParagraph)
+
+_not_in_paragraph: BlockParser[Unit] = interruptsParagraph.__bind__(inside => guard_(not inside))
+
+
+# What blocks turn into:
+
+
+def getBlockText(node: BlockNode) -> T.List[Tok] =
+    """
+    getBlockText :: BlockNode m il bl -> [Tok]
+    """
+    list(flatten(reversed(node.rootLabel.blockLines)))
+
+
+def removeIndent(toks: T.List[Tok]) -> T.List[Tok] =
+    """
+    removeIndent :: [Tok] -> [Tok]
+    """
+    list(dropwhile(tok => tok.tokType `isinstance` Spaces, toks))
+
+
+@do
+async def runInlineParser(toks: T.List[Tok]) -> BlockParser[T.Any]:
+    """
+    runInlineParser :: Monad m => [Tok] -> BlockParser m il bl il
+    """
+    st = await getState
+    found: Either[ParseError, T.Any] = st.inlineParser(st.referenceMap, toks)
+    match found:
+        case Right(inlines):
+            return pure(inlines)
+        case Left(err):
+            return parserFail(str(err))
+
+
+def _add_range(output: T.Any, node: BlockNode, x: T.Any) -> T.Any =
+    ranged(output, SourceRange(tuple(_block_ranges(list(reversed(node.rootLabel.blockStartPos))))), x)
+
+
+def _block_ranges(starts: T.List[SourcePos]) -> T.List[(SourcePos; SourcePos)]:
+    """The lines of a block, from where it starts on each, with those that go on from each other joined."""
+
+    def add(done: T.List[T.Any], pos: SourcePos) -> T.List[T.Any]:
+        end = SourcePos(pos.sourceName, pos.sourceLine + 1, 1)
+        return (
+            [*done[:-1], (done[-1][0], end)] if done and (pos == done[-1][1] or (pos, end) == done[-1])
+            else [*done, (pos, end)]
+        )
+
+    return reduce(add, starts, [])
+
+
+@do
+async def renderChildren(node: BlockNode) -> BlockParser[T.List[T.Any]]:
+    """
+    renderChildren :: (Monad m, IsBlock il bl) => BlockNode m il bl -> BlockParser m il bl [bl]
+    """
+    output = await getBlockOutput
+    made = [(child, await bspec(child).blockConstructor(child)) for child in node.subForest]
+    return pure([addAttributes(child.rootLabel.blockAttributes, _add_range(output, child, x)) for child, x in made])
+
+
+@do
+async def _render_all(node: BlockNode) -> BlockParser[T.Any]:
+    """Its children, together."""
+    output = await getBlockOutput
+    children = await renderChildren(node)
+    return pure(reduce(mappend, children, noContent(output)))
+
+
+@do
+async def _render_text(make: (T.Any, T.Any) -> T.Any, node: BlockNode) -> BlockParser[T.Any]:
+    """What make does with the type to parse to, and the inlines in node."""
+    output = await getBlockOutput
+    inlines = await runInlineParser(getBlockText(node))
+    return pure(make(output, inlines))
+
+
+def _made(make: T.Any -> T.Any) -> BlockParser[T.Any] = getBlockOutput.__fmap__(make)
+
+
+#: docSpec :: (Monad m, IsBlock il bl, Monoid bl) => BlockSpec m il bl
+#: -- the whole document
+docSpec = BlockSpec("Doc", parserZero, _render_all, blockCanContain=const(True), blockContinue=_always_continue)
+
+
+# Definitions of what links refer to, which are at the start of paragraphs:
+
+
+def _render_definitions(node: BlockNode) -> BlockParser[T.Any] =
+    _made(output => reduce(mappend, (
+        ranged(output, place, addAttributes(info.linkAttributes, referenceLinkDefinition(
+            output, name, (info.linkDestination, info.linkTitle)
+        )))
+        for (place, name), info in node.rootLabel.blockData
+    ), noContent(output)))
+
+
+refLinkDefSpec = BlockSpec("ReferenceLinkDefinition", parserZero, _render_definitions)
+
+
+@do
+async def linkReferenceDef(attributes: Parsec[Attributes]) -> Parsec[((SourceRange; str); LinkInfo)]:
+    """
+    linkReferenceDef :: Monad m => ParsecT [Tok] s m Attributes -> ParsecT [Tok] s m ((SourceRange, Text), LinkInfo)
+    -- where a definition such as `[label]: /url "title"` is, its label, and what that refers to
+    """
+    start = await getPosition
+    name = await pLinkLabel
+    await guard_(name.strip())
+    await symbol(":")
+    await optional(whitespace)
+    pos = await getPosition
+    target = await pLinkDestination
+    title, added = await option(([], ()), try_(_title_and_attributes(attributes)))
+    end = await getPosition
+    await lineEnd.__fmap__(const(())).__alt__(eof)
+    return pure(((SourceRange(((start, end),)), name), LinkInfo(unEntity(target), unEntity(title), added, Just(pos))))
+
+
+@do
+async def _title_and_attributes(attributes: Parsec[Attributes]) -> Parsec[(T.List[Tok]; Attributes)]:
+    title = await option([], try_(whitespace.__bind__(_ => pLinkTitle)))
+    await skipSpaces
+    added = await option((), attributes)
+    await skipSpaces
+    await atLineEnd
+    return pure((title, added))
+
+
+@do
+async def _definitions(attributes: Parsec[Attributes]) -> Parsec[(T.List[T.Any]; T.List[Tok])]:
+    first = await lookAhead(anyTok)
+    await setPosition(first.tokPos)
+    found = await many1(try_(linkReferenceDef(attributes)))
+    rest = T.cast(T.List[Tok], await getInput)
+    return pure((found, rest))
+
+
+@do
+async def extractReferenceLinks(node: BlockNode) -> BlockParser[(BlockNode?; BlockNode?)]:
+    """
+    extractReferenceLinks :: (Monad m, IsBlock il bl) =>
+      BlockNode m il bl -> BlockParser m il bl (Maybe (BlockNode m il bl), Maybe (BlockNode m il bl))
+    -- a paragraph without the definitions at its start, and those, if there are any
+    """
+    toks = getBlockText(node)
+    if not toks or toks[0].tokContents != "[":
+        return pure((node, None))
+    st = await getState
+    match runParser(_definitions(choice(st.attributeParsers)), st, "", toks):
+        case Right((found, rest)):
+            await updateState(st => st._replace(referenceMap=reduce(
+                (refs, item) => insertReference(item[0][1], item[1], refs), found, st.referenceMap
+            )))
+            starts = node.rootLabel.blockStartPos
+            defined = [pos for pos in starts if not rest or posLT(pos, rest[0].tokPos)]
+            return pure((
+                _with_data(
+                    node, blockLines=[rest], blockStartPos=starts[: len(starts) - len(defined)]
+                ) if rest else None,
+                Node(node.rootLabel._replace(
+                    blockLines=[], blockStartPos=defined, blockData=found, blockSpec=refLinkDefSpec
+                ), []),
+            ))
+        case _:
+            return pure((node, None))
+
+
+# Paragraphs:
+
+
+@lazy
+@do
+async def _paragraph_start() -> BlockParser[BlockStartResult]:
+    await _not_in_paragraph
+    await skipSpaces
+    pos = await getPosition
+    await notFollowedBy(lineEnd)
+    await addNodeToStack(_new_node(paraSpec, pos))
+    return pure(BlockStartMatch())
+
+
+@do
+async def _paragraph_continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    await skipSpaces
+    pos = await getPosition
+    await notFollowedBy(lineEnd)
+    return pure((pos, node))
+
+
+@do
+async def _paragraph_end(child: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:
+    text, definitions = await extractReferenceLinks(child)
+    if definitions is None:
+        return defaultFinalizer(child, parent)
+    return pure(_with_children(parent, [*([] if text is None else [text]), definitions, *parent.subForest]))
+
+
+#: paraSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+paraSpec = BlockSpec(
+    "Paragraph",
+    _paragraph_start,
+    _render_text$(paragraph),
+    anyBlockStart,
+    blockContainsLines=True,
+    blockParagraph=True,
+    blockContinue=node => lookAhead(try_(_paragraph_continue(node))),
+    blockFinalize=_paragraph_end,
+)
+
+#: plainSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+#: -- a paragraph in a tight list
+plainSpec = paraSpec._replace(blockConstructor=_render_text$(plain))
+
+
+# Attributes, for the next block:
+
+
+@lazy
+@do
+async def _some_attributes() -> BlockParser[(SourcePos; Attributes)]:
+    st = await getState
+    await guard_(st.attributeParsers)
+    await nonindentSpaces
+    pos = await getPosition
+    attributes = await choice(st.attributeParsers)
+    await skipSpaces
+    await atLineEnd
+    return pure((pos, attributes))
+
+
+@lazy
+@do
+async def _attributes_start() -> BlockParser[BlockStartResult]:
+    await _not_in_paragraph
+    pos, attributes = await _some_attributes
+    await addNodeToStack(_new_node(attributeSpec, pos, blockData=attributes))
+    return pure(BlockStartMatch())
+
+
+def _attributes_continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)] =
+    try_(_some_attributes).__fmap__(def ((pos, more)) => (
+        (pos, _with_data(node, blockData=node.rootLabel.blockData + more))
+    ))
+
+
+def _attributes_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode] =
+    _modify(nextAttributes=node.rootLabel.blockData).__bind__(_ => defaultFinalizer(node, parent))
+
+
+#: attributeSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+attributeSpec = BlockSpec(
+    "Attribute",
+    _attributes_start,
+    _ => _made(noContent),
+    (indent, _) => indent <= 3,
+    blockContinue=_attributes_continue,
+    blockFinalize=_attributes_end,
+)
+
+
+@do
+async def parseFinalAttributes(needs_space: bool, toks: T.List[Tok]) -> BlockParser[(T.List[Tok]; Attributes)]:
+    """
+    parseFinalAttributes :: Monad m => Bool -> [Tok] -> BlockParser m il bl ([Tok], Attributes)
+    -- toks without the attributes at its end, and those
+    """
+    st = await getState
+    if not st.attributeParsers:
+        return pure((toks, ()))
+
+    @do
+    async def attributes() -> Parsec[Attributes]:
+        await (whitespace if needs_space else optional(whitespace))
+        found = await choice(st.attributeParsers)
+        await optional(whitespace)
+        await eof
+        return pure(found)
+
+    ending = try_(attributes())
+    parser = many(notFollowedBy(ending).__bind__(_ => anyTok)).__bind__(
+        rest => option((), ending).__fmap__(found => (rest, found))
+    )
+    return pure(runParser(parser, st, "heading contents", toks) |> either$(const((toks, ())), ident))
+
+
+# Headings:
+
+
+def _heading_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode] =
+    parseFinalAttributes(True, getBlockText(node)).__bind__(def ((toks, attributes)) => defaultFinalizer(_with_data(
+        node, blockAttributes=node.rootLabel.blockAttributes + attributes, blockLines=[toks]
+    ), parent))
+
+
+def _render_heading(node: BlockNode) -> BlockParser[T.Any] =
+    _render_text((output, inlines) => heading(output, node.rootLabel.blockData, inlines), node)
+
+
+def _without_closing_hashes(toks: T.List[Tok]) -> T.List[Tok]:
+    """What a heading says, without the "#"s that can be at its end."""
+    stripped = _strip_spaces(toks)
+    before = list(reversed(list(dropwhile(isSymbol$("#"), reversed(stripped)))))
+    return (
+        [] if not before
+        else before if len(before) == len(stripped)
+        else before[:-1] if before[-1].tokType `isinstance` Spaces
+        # (a "#" that's right after something else is only text)
+        else toks
+    )
+
+
+def _strip_spaces(toks: T.List[Tok]) -> T.List[Tok] = (
+    toks if not (toks and toks[-1].tokType `isinstance` Spaces) else _strip_spaces(toks[:-1])
+)
+
+
+@lazy
+@do
+async def _atx_start() -> BlockParser[BlockStartResult]:
+    await nonindentSpaces
+    pos = await getPosition
+    level = len(await symbols("#"))
+    await guard_(1 <= level <= 6)
+    await spaceTok.__fmap__(const(())).__alt__(atLineEnd)
+    await skipSpaces
+    raw = await takeWhileTok(tok => not tok.tokType `isinstance` LineEnd)
+    await addNodeToStack(_new_node(atxHeadingSpec, pos, blockData=level, blockLines=[_without_closing_hashes(raw)]))
+    return pure(BlockStartMatch())
+
+
+#: atxHeadingSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+#: -- a line that starts with "#"
+atxHeadingSpec = BlockSpec(
+    "ATXHeading", _atx_start, _render_heading, nonindentedStart$([Symbol("#")]), blockFinalize=_heading_end
+)
+
+
+@lazy
+@do
+async def _setext_start() -> BlockParser[BlockStartResult]:
+    before = await _tip
+    await guard_(bspec(before).blockParagraph)
+    await nonindentSpaces
+    pos = await getPosition
+    level = await many1(symbol("-")).__fmap__(const(2)).__alt__(many1(symbol("=")).__fmap__(const(1)))
+    await skipSpaces
+    await atLineEnd
+    text, definitions = await extractReferenceLinks(before)
+    st = await getState
+    outer, *rest = st.nodeStack[1:]
+    await _modify(nodeStack=[
+        outer if definitions is None else _with_children(outer, [definitions, *outer.subForest]), *rest
+    ])
+    await guard_(text is not None)
+    node = T.cast(BlockNode, text)
+    await addNodeToStack(Node(node.rootLabel._replace(
+        blockSpec=setextHeadingSpec, blockData=level, blockStartPos=[*node.rootLabel.blockStartPos, pos]
+    ), []))
+    return pure(BlockStartMatch())
+
+
+#: setextHeadingSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+#: -- a paragraph with a line of "=" or "-" below it
+setextHeadingSpec = BlockSpec(
+    "SetextHeading",
+    _setext_start,
+    _render_heading,
+    nonindentedStart$([Symbol("-"), Symbol("=")]),
+    blockContainsLines=True,
+    blockFinalize=_heading_end,
+)
+
+
+# Quotes:
+
+
+@do
+async def _quote_marker(space: BlockParser[T.Any]) -> BlockParser[SourcePos]:
+    await nonindentSpaces
+    pos = await getPosition
+    await symbol(">")
+    await space
+    return pure(pos)
+
+
+#: blockQuoteSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+blockQuoteSpec = BlockSpec(
+    "BlockQuote",
+    _quote_marker(gobbleUpToSpaces(1)).__bind__(
+        pos => addNodeToStack(_new_node(blockQuoteSpec, pos)).__fmap__(const(BlockStartMatch()))
+    ),
+    node => _render_all(node).__fmap__(blockQuote),
+    nonindentedStart$([Symbol(">")]),
+    const(True),
+    blockContinue=node => try_(_quote_marker(gobbleUpToSpaces(1))).__fmap__(pos => (pos, node)),
+)
+
+
+# Lists:
+
+
+data ListData(listType: ListType, listSpacing: ListSpacing)
+
+data ListItemData(
+    listItemType: ListType, listItemIndent: int, listItemBlanksInside: bool = False, listItemBlanksAtEnd: bool = False
+)
+
+
+#: getParentListType :: Monad m => BlockParser m il bl (Maybe ListType)
+#: -- the type of the list that an item would go in
+getParentListType: BlockParser[Maybe[ListType]] = _tip.__fmap__(
+    node => Just(node.rootLabel.blockData.listType) if _is_type("List", node) else nothing
+)
+
+
+#: bulletListMarker :: Monad m => BlockParser m il bl ListType
+bulletListMarker: BlockParser[ListType] = satisfyTok(tok => tok.tokContents in ("-", "*", "+")).__fmap__(
+    tok => BulletList(tok.tokContents)
+)
+
+
+#: orderedListMarker :: Monad m => BlockParser m il bl ListType
+orderedListMarker: BlockParser[ListType] = satisfyWord(
+    word => word.isascii() and word.isdigit() and len(word) < 10
+).__bind__(tok => (
+    symbol(".").__fmap__(const(Period())).__alt__(symbol(")").__fmap__(const(OneParen())))
+    .__fmap__(delimiter => OrderedList(int(tok.tokContents), Decimal(), delimiter))
+))
+
+
+case def _same_list:
+    """Whether an item of the second type can go in a list of the first."""
+    type(ours: ListType, theirs: ListType) -> bool
+    case(BulletList(a), BulletList(b)) = a == b
+    case(OrderedList(_, a, d1), OrderedList(start, b, d2)) =
+        d1 == d2 and (a == b or start in (1, 5, 10, 50, 100, 500, 1000) and {a, b} in (
+            # (a letter can also be a Roman numeral)
+            {LowerAlpha(), LowerRoman()}, {UpperAlpha(), UpperRoman()}
+        ))
+    case(_, _) = False
+
+
+case def _can_interrupt:
+    """Whether a list of this type can come right after a paragraph's line."""
+    type(kind: ListType) -> bool
+    case(BulletList(_)) = True
+    case(OrderedList(start, kind, _)) = start == 1 and kind == Decimal()
+
+
+@do
+async def _item_marker(marker: BlockParser[ListType]) -> BlockParser[(SourcePos; ListItemData)]:
+    """Where a list's item starts, its type, and how far the rest of it is indented."""
+    start = await getPosition
+    await gobbleUpToSpaces(3)
+    pos = await getPosition
+    kind = await marker
+    end = await getPosition
+    await lookAhead(whitespace)
+    spaces = await choice([
+        try_(gobbleUpToSpaces(4).__bind__(n => notFollowedBy(whitespace).__fmap__(const(n)))),
+        gobbleSpaces(1),
+        lookAhead(lineEnd).__fmap__(const(1)),
+    ])
+    return pure((pos, ListItemData(kind, end.sourceColumn - start.sourceColumn + spaces)))
+
+
+@do
+async def _add_item(lists: BlockSpec, items: BlockSpec, pos: SourcePos, item: T.Any) -> BlockParser[Unit]:
+    """Opens an item, in a new list if this isn't one that it can go in."""
+    tip = await _tip
+    if bspec(tip).blockParagraph:
+        await guard_(_can_interrupt(item.listItemType))
+        await notFollowedBy(blankLine)
+    if not (_is_type(lists.blockType, tip) and _same_list(tip.rootLabel.blockData.listType, item.listItemType)):
+        await addNodeToStack(_new_node(lists, pos, blockData=ListData(item.listItemType, TightList())))
+    return addNodeToStack(_new_node(items, pos, blockData=item))
+
+
+def listItemSpec(marker: BlockParser[ListType]) -> BlockSpec:
+    """
+    listItemSpec :: (Monad m, IsBlock il bl) => BlockParser m il bl ListType -> BlockSpec m il bl
+    -- the items of lists, given a parser of what they start with
+    """
+
+    @do
+    async def start() -> BlockParser[BlockStartResult]:
+        pos, item = await _item_marker(marker)
+        await _add_item(listSpec, spec, pos, item)
+        return pure(BlockStartMatch())
+
+    spec = BlockSpec(
+        "ListItem",
+        start(),
+        _render_all,
+        (indent, _) => indent <= 3,
+        const(True),
+        blockContinue=_item_continue,
+        blockFinalize=_item_end,
+    )
+    return spec
+
+
+@do
+async def _item_continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    pos = await getPosition
+    # (an item that starts with a blank line can't have a second one)
+    if not (node.rootLabel.blockBlanks and not node.subForest) and (
+        await option(False, gobbleSpaces(node.rootLabel.blockData.listItemIndent).__fmap__(const(True)))
+    ):
+        return pure((pos, node))
+    await lookAhead(blankLine)
+    return pure((pos, node))
+
+
+def _runs(lines: T.List[int]) -> int =
+    """How many groups of consecutive lines there are."""
+    len({n + i for i, n in enumerate(lines)})
+
+
+# (which is the one that this is on, at the end of a document that doesn't end
+#  with a newline: commonmark-0.4 would say that a blank line before that is the
+#  item's last one, so the list would be tight)
+_last_line: BlockParser[int] = getPosition.__bind__(pos => (
+    option(1, eof.__fmap__(const(0 if pos.sourceColumn > 1 else 1))).__fmap__(pos.sourceLine-.)
+))
+
+
+@do
+async def _item_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:
+    lists = [child.rootLabel.blockBlanks for child in node.subForest if bspec(child).blockType in ("List", "TaskList")]
+    blanks = sorted(set(flatten([node.rootLabel.blockBlanks, *lists])), reverse=True)
+    last = await _last_line
+    at_end = bool(blanks) and blanks[0] >= last
+    groups = _runs(blanks)
+    item = node.rootLabel.blockData._replace(
+        listItemBlanksInside=groups > 1 or groups == 1 and not at_end, listItemBlanksAtEnd=at_end
+    )
+    return defaultFinalizer(_with_data(node, blockData=item), parent)
+
+
+def tightened(node: BlockNode) -> BlockNode =
+    """A block whose paragraphs are plain text."""
+    _with_children(node, [
+        _with_data(child, blockSpec=plainSpec) if _is_type("Paragraph", child) else child for child in node.subForest
+    ])
+
+
+@do
+async def _list_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode]:
+    items = [child.rootLabel.blockData for child in node.subForest]
+    loose = any(map(.listItemBlanksInside, items)) or any(map(.listItemBlanksAtEnd, items[1:]))
+    last = await _last_line
+    blanks = node.rootLabel.blockBlanks
+    ended = bool(items) and items[0].listItemBlanksAtEnd and blanks[:1] != [last]
+    return defaultFinalizer(_with_children(
+        _with_data(
+            node,
+            blockData=node.rootLabel.blockData._replace(listSpacing=LooseList() if loose else TightList()),
+            blockBlanks=[last, *blanks] if ended else blanks,
+        ),
+        list(node.subForest) if loose else list(map(tightened, node.subForest)),
+    ), parent)
+
+
+@do
+async def _render_list(node: BlockNode) -> BlockParser[T.Any]:
+    output = await getBlockOutput
+    items = await renderChildren(node)
+    found = node.rootLabel.blockData
+    return pure(list_(output, found.listType, found.listSpacing, items))
+
+
+listSpec = BlockSpec(
+    "List",
+    parserZero,
+    _render_list,
+    blockCanContain=spec => spec.blockType == "ListItem",
+    blockContinue=_always_continue,
+    blockFinalize=_list_end,
+)
+
+
+# Lines:
+
+
+@lazy
+@do
+async def _break_start() -> BlockParser[BlockStartResult]:
+    await nonindentSpaces
+    pos = await getPosition
+    first = await satisfyTok(tok => tok.tokContents in ("-", "_", "*"))
+    rest = await takeWhileTok(tok => tok.tokType `isinstance` Spaces or tok.tokContents == first.tokContents)
+    await guard_(sum(not tok.tokType `isinstance` Spaces for tok in rest) >= 2)
+    return option(None, atLineEnd.__fmap__(const(True))).__bind__(ended => (
+        getPosition.__fmap__(BlockStartNoMatchBefore) if ended is None
+        else addNodeToStack(_new_node(thematicBreakSpec, pos)).__fmap__(const(BlockStartMatch()))
+    ))
+
+
+#: thematicBreakSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+thematicBreakSpec = BlockSpec(
+    "ThematicBreak",
+    _break_start,
+    _ => _made(thematicBreak),
+    nonindentedStart$([Symbol("-"), Symbol("_"), Symbol("*")])
+)
+
+
+# Code:
+
+
+@lazy
+@do
+async def _indented_start() -> BlockParser[BlockStartResult]:
+    await _not_in_paragraph
+    st = await getState
+    await guard_(not st.maybeLazy)
+    await gobbleSpaces(4)
+    pos = await getPosition
+    await notFollowedBy(blankLine)
+    await addNodeToStack(_new_node(indentedCodeSpec, pos))
+    return pure(BlockStartMatch())
+
+
+def _indented_continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)] =
+    gobbleSpaces(4).__fmap__(const(())).__alt__(
+        try_(skipSpaces.__bind__(_ => lookAhead(lineEnd)).__fmap__(const(())))
+    ).__bind__(_ => getPosition.__fmap__(pos => (pos, node)))
+
+
+def _is_blank(toks: T.List[Tok]) -> bool = all(tok.tokType `isinstance` (Spaces, LineEnd) for tok in toks)
+
+
+def _indented_end(node: BlockNode, parent: BlockNode) -> BlockParser[BlockNode] =
+    defaultFinalizer(_with_data(
+        node, blockLines=node.rootLabel.blockLines[blanks:], blockStartPos=node.rootLabel.blockStartPos[blanks:]
+    ), parent) where:
+        blanks = len(list(takewhile(_is_blank, node.rootLabel.blockLines)))
+
+
+#: indentedCodeSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+indentedCodeSpec = BlockSpec(
+    "IndentedCode",
+    _indented_start,
+    node => _made(output => codeBlock(output, "", untokenize(getBlockText(node)))),
+    (indent, _) => indent >= 4,
+    blockContainsLines=True,
+    blockContinue=_indented_continue,
+    blockFinalize=_indented_end,
+)
+
+data FencedData(fence: str, fenceLength: int, fenceIndent: int, fenceInfo: str, fenceAttributes: Attributes)
+
+
+@lazy
+@do
+async def _fenced_start() -> BlockParser[BlockStartResult]:
+    before = await getPosition
+    await nonindentSpaces
+    pos = await getPosition
+    ticks = await many1(symbol("`")).__alt__(many1(symbol("~")))
+    await guard_(len(ticks) >= 3)
+    fence = ticks[0].tokContents
+    await skipSpaces
+    info = await many(pEscapedSymbol.__alt__(satisfyTok(
+        tok => not tok.tokType `isinstance` LineEnd and (fence != "`" or tok.tokContents != "`")
+    )))
+    await atLineEnd
+    toks, attributes = await parseFinalAttributes(False, tokenize("info string", unEntity(info).strip()))
+    found = FencedData(fence, len(ticks), pos.sourceColumn - before.sourceColumn, untokenize(toks), attributes)
+    await addNodeToStack(_new_node(fencedCodeSpec, pos, blockData=found))
+    return pure(BlockStartMatch())
+
+
+@do
+async def _fence_end(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    await nonindentSpaces
+    pos = await getPosition
+    ticks = await symbols(node.rootLabel.blockData.fence)
+    await guard_(len(ticks) >= node.rootLabel.blockData.fenceLength)
+    await skipSpaces
+    await atLineEnd
+    await endOfBlock
+    return pure((pos, node))
+
+
+@do
+async def _fenced_line(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    pos = await getPosition
+    await gobbleUpToSpaces(node.rootLabel.blockData.fenceIndent)
+    return pure((pos, node))
+
+
+def _render_fenced(node: BlockNode) -> BlockParser[T.Any] =
+    _made(output => addAttributes(found.fenceAttributes, codeBlock(
+        output, found.fenceInfo, untokenize(getBlockText(node)[1:])
+    ))) where:
+        found: FencedData = node.rootLabel.blockData
+
+
+#: fencedCodeSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+fencedCodeSpec = BlockSpec(
+    "FencedCode",
+    _fenced_start,
+    _render_fenced,
+    nonindentedStart$([Symbol("`"), Symbol("~")]),
+    blockContainsLines=True,
+    blockContinue=node => try_(_fence_end(node)).__alt__(_fenced_line(node)),
+)
+
+
+# HTML, whose blocks CommonMark has seven kinds of, that start and end differently:
+
+
+_verbatim = ("script", "pre", "style", "textarea")
+
+_block_tags = frozenset("""
+    address article aside base basefont blockquote body caption center col colgroup dd details dialog dir div dl dt
+    fieldset figcaption figure footer form frame frameset h1 h2 h3 h4 h5 h6 head header hr html iframe legend li link
+    main menu menuitem nav noframes ol optgroup option p param search section summary table tbody td tfoot th thead
+    title tr track ul
+""".split())
+
+
+def _symbols_of(text: str) -> BlockParser[T.Any] = reduce((p, q) => p.__bind__(_ => q), map(symbol, text))
+
+
+_after_name: BlockParser[T.Any] = choice([spaceTok, symbol(">"), lookAhead(lineEnd)])
+
+
+@lazy
+@do
+async def _whole_tag() -> BlockParser[T.Any]:
+    toks = await htmlOpenTag.__alt__(htmlClosingTag)
+    await guard_(not any(tok.tokType `isinstance` LineEnd for tok in toks))
+    await skipSpaces
+    return lookAhead(lineEnd)
+
+
+_html_starts: T.List[BlockParser[T.Any]] = list(map(try_, [
+    satisfyWord(isOneOfCI$(_verbatim)).__bind__(_ => _after_name),
+    _symbols_of("!--"),
+    symbol("?"),
+    symbol("!").__bind__(_ => satisfyWord(word => word[0].isascii() and word[0].isalpha())),
+    _symbols_of("![").__bind__(_ => satisfyWord((.=="CDATA"))).__bind__(_ => symbol("[")),
+    optional(symbol("/")).__bind__(_ => satisfyWord(isOneOfCI$(_block_tags))).__bind__(
+        _ => _after_name.__alt__(_symbols_of("/>"))
+    ),
+    _whole_tag,
+]))
+
+
+def _skip_to(ending: BlockParser[T.Any]) -> BlockParser[Unit] =
+    try_(skipManyTill(satisfyTok(tok => not tok.tokType `isinstance` LineEnd), try_(ending)))
+
+
+# (the last two kinds go on until a blank line)
+_html_ends: T.List[BlockParser[Unit]] = list(map(_skip_to, [
+    _symbols_of("</").__bind__(_ => satisfyWord(isOneOfCI$(_verbatim))).__bind__(_ => symbol(">")),
+    _symbols_of("-->"),
+    _symbols_of("?>"),
+    symbol(">"),
+    _symbols_of("]]>"),
+]))
+
+
+@lazy
+@do
+async def _html_line() -> BlockParser[int]:
+    """The first line of a block of HTML, and what kind it is, or 0 if it also ends there."""
+    await nonindentSpaces
+    await symbol("<")
+    kind = await lookAhead(choice([p.__fmap__(const(n)) for n, p in enumerate(_html_starts, 1)]))
+    finished = await option(False, _html_ends[kind - 1].__fmap__(const(True)) if kind <= 5 else parserZero)
+    if kind == 7:
+        await _not_in_paragraph
+    await takeWhileTok(tok => not tok.tokType `isinstance` LineEnd)
+    return pure(0 if finished else kind)
+
+
+@lazy
+@do
+async def _html_start() -> BlockParser[BlockStartResult]:
+    pos = await getPosition
+    kind, toks = await withRaw(_html_line)
+    await addNodeToStack(_new_node(rawHtmlSpec, pos, blockData=kind, blockLines=[toks]))
+    return pure(BlockStartMatch())
+
+
+@do
+async def _html_continue(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    pos = await getPosition
+    kind = node.rootLabel.blockData
+    await guard_(kind)
+    if kind >= 6:
+        await notFollowedBy(blankLine)
+        return pure((pos, node))
+    if not await option(False, lookAhead(_html_ends[kind - 1]).__fmap__(const(True))):
+        return pure((pos, node))
+    await endOfBlock
+    toks = await takeWhileTok(tok => not tok.tokType `isinstance` LineEnd)
+    ending = await option([], lookAhead(lineEnd).__fmap__(tok => [tok]))
+    return pure((pos, _with_data(node, blockData=0, blockLines=[toks + ending, *node.rootLabel.blockLines])))
+
+
+#: rawHtmlSpec :: (Monad m, IsBlock il bl) => BlockSpec m il bl
+rawHtmlSpec = BlockSpec(
+    "RawHTML",
+    _html_start,
+    node => _made(output => rawBlock(output, Format("html"), untokenize(getBlockText(node)))),
+    nonindentedStart$([Symbol("<")]),
+    blockContainsLines=True,
+    blockContinue=node => try_(_html_continue(node)),
+)
+
+#: defaultBlockSpecs :: (Monad m, IsBlock il bl) => [BlockSpec m il bl]
+defaultBlockSpecs: T.List[BlockSpec] = [
+    indentedCodeSpec,
+    fencedCodeSpec,
+    blockQuoteSpec,
+    atxHeadingSpec,
+    setextHeadingSpec,
+    thematicBreakSpec,
+    listItemSpec(bulletListMarker.__alt__(orderedListMarker)),
+    rawHtmlSpec,
+    attributeSpec,
+]
+
+
+__all__ = [
+    "BlockStartResult",
+    "anyBlockStart",
+    "noBlockStart",
+    "nonindentedStart",
+    "defaultFinalizer",
+    "BlockSpec",
+    "BlockData",
+    "defBlockData",
+    "BPState",
+    "getBlockOutput",
+    "bspec",
+    "mkBlockParser",
+    "collapseNodeStack",
+    "endOfBlock",
+    "addNodeToStack",
+    "interruptsParagraph",
+    "getBlockText",
+    "removeIndent",
+    "runInlineParser",
+    "renderChildren",
+    "docSpec",
+    "refLinkDefSpec",
+    "linkReferenceDef",
+    "extractReferenceLinks",
+    "paraSpec",
+    "plainSpec",
+    "attributeSpec",
+    "parseFinalAttributes",
+    "atxHeadingSpec",
+    "setextHeadingSpec",
+    "blockQuoteSpec",
+    "ListData",
+    "ListItemData",
+    "getParentListType",
+    "bulletListMarker",
+    "orderedListMarker",
+    "listItemSpec",
+    "tightened",
+    "listSpec",
+    "thematicBreakSpec",
+    "indentedCodeSpec",
+    "FencedData",
+    "fencedCodeSpec",
+    "rawHtmlSpec",
+    "defaultBlockSpecs",
+    "BlockParser",
+    "BlockNode",
+    "BlockStartMatch",
+    "BlockStartNoMatchBefore",
+]

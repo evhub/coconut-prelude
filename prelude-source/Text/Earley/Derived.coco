@@ -1,0 +1,52 @@
+"""
+Text.Earley.Derived: productions for tokens.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, nothing
+from prelude.Text.Earley.Grammar import Prod, named, terminal
+from prelude.base.classes import pure, seqAr
+
+
+def satisfy(pred: T.Any -> bool) -> Prod[T.Any] =
+    """
+    satisfy :: (t -> Bool) -> Prod r e t t
+    """
+    terminal(t => Just(t) if pred(t) else nothing)
+
+
+def token[A](x: A) -> Prod[A] =
+    """
+    token :: Eq t => t -> Prod r e t t
+    -- a token that's equal to x
+    """
+    satisfy((==)$(x))
+
+
+def namedToken[A](x: A) -> Prod[A] =
+    """
+    namedToken :: Eq t => t -> Prod r t t t
+    -- a token that's equal to x, and has it as its name
+    """
+    named(token(x), x)
+
+
+def list_[A](xs: A) -> Prod[A] =
+    """
+    list :: Eq t => [t] -> Prod r e t [t]
+    -- all of these tokens, one after another; the result is xs
+    """
+    reduce(seqAr, map(token, T.cast(T.Any, xs)), pure(None)) `seqAr` pure(xs)
+
+
+listLike = list_
+
+
+__all__ = [
+    "satisfy",
+    "token",
+    "namedToken",
+    "list_",
+    "listLike",
+]

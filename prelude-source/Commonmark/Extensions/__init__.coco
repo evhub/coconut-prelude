@@ -1,0 +1,149 @@
+"""
+Commonmark.Extensions: what other kinds of Markdown have, as values to add to
+the syntax:
+    commonmarkWith(Html, mathSpec <> smartPunctuationSpec <> defaultSyntaxSpec, "input", text)
+"""
+
+from prelude.Commonmark.Extensions.Alerts import (
+    alert,
+    alertClass,
+    alertName,
+    alertSpec,
+    alertSvgText,
+    AlertType,
+    CautionAlert,
+    ImportantAlert,
+    NoteAlert,
+    TipAlert,
+    WarningAlert,
+)  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Attributes import (
+    attributesSpec,
+    bracketedSpanSpec,
+    div_,
+    fencedDivSpec,
+    pAttributes,
+    rawAttributeSpec,
+    spanWith,
+)  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.AutoIdentifiers import (
+    autoIdentifiersAsciiSpec,
+    autoIdentifiersSpec,
+)  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Autolink import autolinkSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.DefinitionList import definitionList, definitionListSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Emoji import emoji, emojiSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.FancyList import fancyListSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Footnote import (
+    footnote,
+    footnoteList,
+    footnoteRef,
+    footnoteSpec,
+)  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.HardLineBreaks import hardLineBreaksSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.ImplicitHeadingReferences import implicitHeadingReferencesSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Math import displayMath, inlineMath, mathSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.PipeTable import (
+    CenterAlignedCol,
+    ColAlignment,
+    DefaultAlignedCol,
+    LeftAlignedCol,
+    pipeTable,
+    pipeTableSpec,
+    RightAlignedCol,
+)  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.RebaseRelativePaths import rebaseRelativePathsSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Smart import doubleQuoted, singleQuoted, smartPunctuationSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Strikethrough import strikethrough, strikethroughSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Subscript import subscript, subscriptSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Superscript import superscript, superscriptSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.TaskList import taskList, taskListSpec  # NOQA (re-exported)
+from prelude.Commonmark.Extensions.Wikilinks import (
+    TitleAfterPipe,
+    TitleBeforePipe,
+    TitlePosition,
+    wikilink,
+    wikilinksSpec,
+)  # NOQA (re-exported)
+from prelude.Commonmark.Syntax import SyntaxSpec
+
+
+def _all_of(specs: SyntaxSpec$[]) -> SyntaxSpec = reduce((a, b) => a.__mappend__(b), specs)
+
+
+#: gfmExtensions :: (Monad m, IsBlock il bl, …) => SyntaxSpec m il bl
+#: -- what GitHub has
+gfmExtensions = _all_of([
+    emojiSpec,
+    strikethroughSpec,
+    pipeTableSpec,
+    autolinkSpec,
+    autoIdentifiersSpec,
+    taskListSpec,
+    footnoteSpec,
+    alertSpec,
+])
+
+
+__all__ = [
+    "alert",
+    "alertClass",
+    "alertName",
+    "alertSpec",
+    "alertSvgText",
+    "AlertType",
+    "CautionAlert",
+    "ImportantAlert",
+    "NoteAlert",
+    "TipAlert",
+    "WarningAlert",
+    "attributesSpec",
+    "bracketedSpanSpec",
+    "div_",
+    "fencedDivSpec",
+    "pAttributes",
+    "rawAttributeSpec",
+    "spanWith",
+    "autoIdentifiersAsciiSpec",
+    "autoIdentifiersSpec",
+    "autolinkSpec",
+    "definitionList",
+    "definitionListSpec",
+    "emoji",
+    "emojiSpec",
+    "fancyListSpec",
+    "footnote",
+    "footnoteList",
+    "footnoteRef",
+    "footnoteSpec",
+    "hardLineBreaksSpec",
+    "implicitHeadingReferencesSpec",
+    "displayMath",
+    "inlineMath",
+    "mathSpec",
+    "CenterAlignedCol",
+    "ColAlignment",
+    "DefaultAlignedCol",
+    "LeftAlignedCol",
+    "pipeTable",
+    "pipeTableSpec",
+    "RightAlignedCol",
+    "rebaseRelativePathsSpec",
+    "doubleQuoted",
+    "singleQuoted",
+    "smartPunctuationSpec",
+    "strikethrough",
+    "strikethroughSpec",
+    "subscript",
+    "subscriptSpec",
+    "superscript",
+    "superscriptSpec",
+    "taskList",
+    "taskListSpec",
+    "TitleAfterPipe",
+    "TitleBeforePipe",
+    "TitlePosition",
+    "wikilink",
+    "wikilinksSpec",
+    "gfmExtensions",
+]

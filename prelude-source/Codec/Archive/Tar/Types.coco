@@ -1,0 +1,590 @@
+"""
+Codec.Archive.Tar.Types: what's in a tar archive, which
+prelude.Codec.Archive.Tar and its Entry module re-export.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, nothing
+from prelude.util import deriving
+
+#: type FileSize = Int64 -- in bytes
+FileSize = int
+
+#: type Permissions = FileMode -- such as 0o644
+Permissions = int
+
+#: type EpochTime = Int64 -- in seconds since 1970
+EpochTime = int
+
+#: type DevMajor = Int
+DevMajor = int
+
+#: type DevMinor = Int
+DevMinor = int
+
+#: type TypeCode = Char
+TypeCode = str
+
+
+# Entries:
+
+
+data Ownership(ownerName: str = "", groupName: str = "", ownerId: int = 0, groupId: int = 0):
+    """
+    data Ownership = Ownership {ownerName, groupName :: String, ownerId, groupId :: Int}
+    """
+
+
+union Format:
+    """
+    data Format = V7Format | UstarFormat | GnuFormat
+    -- UstarFormat is the one that everything can read
+    """
+    data V7Format()
+    data UstarFormat()
+    data GnuFormat()
+
+
+deriving("Ord", "Enum", "Bounded")(Format)
+
+
+union GenEntryContent[C, L]:
+    """
+    data GenEntryContent content linkTarget
+      = NormalFile content FileSize
+      | Directory
+      | SymbolicLink linkTarget
+      | HardLink linkTarget
+      | CharacterDevice DevMajor DevMinor
+      | BlockDevice DevMajor DevMinor
+      | NamedPipe
+      | OtherEntryType TypeCode ByteString FileSize
+    -- a Functor, over what its links are to
+    """
+    data NormalFile(content: C, size: int)
+    data Directory()
+    data SymbolicLink(target: L)
+    data HardLink(target: L)
+    data CharacterDevice(major: int, minor: int)
+    data BlockDevice(major: int, minor: int)
+    data NamedPipe()
+    data OtherEntryType(code: str, content: bytes, size: int)
+
+    with:
+        case def __fmap__[M]:
+            type(self, func: L -> M) -> GenEntryContent[C, M]
+            case(class SymbolicLink(target), func) = SymbolicLink(func(target))
+            case(class HardLink(target), func) = HardLink(func(target))
+            case(self, _) = T.cast(T.Any, self)
+
+
+data GenEntry[C, P, L](
+    entryTarPath: P,
+    entryContent: GenEntryContent[C, L],
+    entryPermissions: int = 0o644,
+    entryOwnership: Ownership = Ownership(),
+    entryTime: int = 0,
+    entryFormat: Format = UstarFormat(),
+):
+    """
+    data GenEntry content tarPath linkTarget = Entry
+        {entryTarPath :: tarPath, entryContent :: GenEntryContent content linkTarget,
+         entryPermissions :: Permissions, entryOwnership :: Ownership,
+         entryTime :: EpochTime, entryFormat :: Format}
+    -- something in an archive, and a Functor and Bifunctor over its links and
+    --  its path. An Entry is one as it's written, whose content is bytes
+    """
+
+    def __fmap__[M](self, func: L -> M) -> GenEntry[C, P, M] =
+        self.__bimap__(ident, func)
+
+    def __bimap__[Q, M](self, f: P -> Q, g: L -> M) -> GenEntry[C, Q, M] =
+        T.cast(
+            T.Any,
+            self._replace(
+                entryTarPath=f(self.entryTarPath),
+                entryContent=self.entryContent.__fmap__(g),
+            ),
+        )
+
+
+# Paths:
+
+
+def _encoded(path: str) -> bytes = path.encode("utf-8", "surrogateescape")
+
+
+def _decoded(path: bytes) -> str = path.decode("utf-8", "surrogateescape")
+
+
+def _native(path: str) -> str =
+    """A path with /s, with this system's separators."""
+    path.replace("/", _os.sep)
+
+
+def _posix(path: str) -> str =
+    """A path with this system's separators, with /s."""
+    path.replace(_os.sep, "/")
+
+
+#: fromFilePathToNative :: FilePath -> FilePath
+fromFilePathToNative = _native
+
+
+def fromFilePathToWindowsPath(path: str) -> str =
+    """
+    fromFilePathToWindowsPath :: FilePath -> FilePath
+    """
+    path.replace("/", "\\")
+
+
+data TarPath(name: bytes, prefix: bytes = b""):
+    """
+    data TarPath
+    -- a path as it's written in an archive, in at most 100 bytes, or 155 more
+    --  if they can be divided at a /. Made with toTarPath
+    """
+
+    def __repr__(self) -> str = repr(fromTarPathToPosixPath(self))
+
+    def __showsPrec__(self, _: int) -> str -> str = (repr(self) + .)
+
+
+def fromTarPathToPosixPath(path: TarPath) -> str =
+    """
+    fromTarPathToPosixPath :: TarPath -> FilePath
+    """
+    _decoded(b"/".join(part for part in (path.prefix, path.name) if part))
+
+
+def fromTarPath(path: TarPath) -> str =
+    """
+    fromTarPath :: TarPath -> FilePath
+    -- with the separators of the system that this runs on
+    """
+    _native(fromTarPathToPosixPath(path))
+
+
+def fromTarPathToWindowsPath(path: TarPath) -> str =
+    """
+    fromTarPathToWindowsPath :: TarPath -> FilePath
+    """
+    fromFilePathToWindowsPath(fromTarPathToPosixPath(path))
+
+
+union ToTarPathResult:
+    """
+    data ToTarPathResult = FileNameEmpty | FileNameOK TarPath | FileNameTooLong TarPath
+    -- FileNameTooLong has as much of the name as there's room for
+    """
+    data FileNameEmpty()
+    data FileNameOK(path: TarPath)
+    data FileNameTooLong(path: TarPath)
+
+
+def _divided(path: bytes) -> TarPath?:
+    """path in two, at the first / that leaves a short enough name."""
+    ends = (i for i, c in enumerate(path) if c == 0x2F and 0 < i < len(path) - 1)
+    end = next((i for i in ends if len(path) - i - 1 <= 100), None)
+    return TarPath(path[end + 1 :], path[:end]) if end is not None and end <= 155 else None
+
+
+def toTarPath_(path: str) -> ToTarPathResult:
+    """
+    toTarPath' :: FilePath -> ToTarPathResult
+    -- a directory's path should end in a separator
+    """
+    whole = _encoded(_posix(path))
+    if not whole:
+        return FileNameEmpty()
+    if len(whole) <= 100:
+        return FileNameOK(TarPath(whole))
+    divided = _divided(whole)
+    return FileNameTooLong(TarPath(whole[:100])) if divided is None else FileNameOK(divided)
+
+
+def toTarPath(isDir: bool, path: str) -> Either[str, TarPath]:
+    """
+    toTarPath :: Bool -> FilePath -> Either String TarPath
+    -- True if it's a directory's, whose name has to end in a separator
+    """
+    whole = path + _os.sep if isDir and not path.endswith(("/", _os.sep)) else path
+    return match toTarPath_(whole):
+        case FileNameEmpty() = Left("File name empty")
+        case FileNameOK(found) = Right(found)
+        case FileNameTooLong(_) = Left("File name too long: " + whole)
+
+
+data LinkTarget(target: bytes):
+    """
+    data LinkTarget
+    -- what a link is to, in at most 100 bytes. Made with toLinkTarget
+    """
+
+
+def toLinkTarget(path: str) -> Maybe[LinkTarget] =
+    """
+    toLinkTarget :: FilePath -> Maybe LinkTarget
+    -- Nothing if it's absolute or too long
+    """
+    (
+        nothing
+        if _os.path.isabs(path) or len(_encoded(path)) > 100
+        else Just(LinkTarget(_encoded(_posix(path))))
+    )
+
+
+def fromLinkTargetToPosixPath(link: LinkTarget) -> str =
+    """
+    fromLinkTargetToPosixPath :: LinkTarget -> FilePath
+    """
+    _decoded(link.target)
+
+
+def fromLinkTarget(link: LinkTarget) -> str =
+    """
+    fromLinkTarget :: LinkTarget -> FilePath
+    -- with the separators of the system that this runs on
+    """
+    _native(fromLinkTargetToPosixPath(link))
+
+
+def fromLinkTargetToWindowsPath(link: LinkTarget) -> str =
+    """
+    fromLinkTargetToWindowsPath :: LinkTarget -> FilePath
+    """
+    fromFilePathToWindowsPath(fromLinkTargetToPosixPath(link))
+
+
+#: type EntryContent = GenEntryContent ByteString LinkTarget
+type EntryContent = GenEntryContent[bytes, LinkTarget]
+
+#: type Entry = GenEntry ByteString TarPath LinkTarget
+type Entry = GenEntry[bytes, TarPath, LinkTarget]
+
+
+def entryPath(entry: GenEntry[T.Any, TarPath, T.Any]) -> str =
+    """
+    entryPath :: GenEntry content TarPath linkTarget -> FilePath
+    """
+    fromTarPath(entry.entryTarPath)
+
+
+# Making entries:
+
+#: ordinaryFilePermissions, symbolicLinkPermission, executableFilePermissions, directoryPermissions :: Permissions
+ordinaryFilePermissions = 0o644
+symbolicLinkPermission = 0o777
+executableFilePermissions = 0o755
+directoryPermissions = 0o755
+
+
+case def _permissions:
+    """What the permissions of new content are."""
+    type(content: GenEntryContent[T.Any, T.Any]) -> int
+    case(Directory()) = directoryPermissions
+    case(SymbolicLink(_)) = symbolicLinkPermission
+    case(_) = ordinaryFilePermissions
+
+
+def simpleEntry[C, P, L](path: P, content: GenEntryContent[C, L]) -> GenEntry[C, P, L] =
+    """
+    simpleEntry :: tarPath -> GenEntryContent content linkTarget -> GenEntry content tarPath linkTarget
+    -- with the usual permissions, no owner, and no time
+    """
+    GenEntry(path, content, _permissions(content))
+
+
+def fileEntry[P](path: P, content: bytes) -> GenEntry[bytes, P, T.Any] =
+    """
+    fileEntry :: tarPath -> ByteString -> GenEntry ByteString tarPath linkTarget
+    """
+    simpleEntry(path, NormalFile(content, len(content)))
+
+
+def symlinkEntry[P, L](path: P, target: L) -> GenEntry[T.Any, P, L] =
+    """
+    symlinkEntry :: tarPath -> linkTarget -> GenEntry content tarPath linkTarget
+    """
+    simpleEntry(path, SymbolicLink(target))
+
+
+def directoryEntry[P](path: P) -> GenEntry[T.Any, P, T.Any] =
+    """
+    directoryEntry :: tarPath -> GenEntry content tarPath linkTarget
+    """
+    simpleEntry(path, Directory())
+
+
+def _long_entry(code: str, path: str) -> GenEntry[T.Any, TarPath, T.Any]:
+    content = _encoded(_posix(path))
+    return GenEntry(
+        TarPath(b"././@LongLink"),
+        OtherEntryType(code, content, len(content)),
+        entryFormat=GnuFormat(),
+    )
+
+
+def longLinkEntry(path: str) -> GenEntry[T.Any, TarPath, T.Any] =
+    """
+    longLinkEntry :: FilePath -> GenEntry content TarPath linkTarget
+    -- an entry with the path of the next one, which GNU's tar reads
+    """
+    _long_entry("L", path)
+
+
+def longSymLinkEntry(target: str) -> GenEntry[T.Any, TarPath, T.Any] =
+    """
+    longSymLinkEntry :: FilePath -> GenEntry content TarPath linkTarget
+    -- an entry with what the next one is a link to, which GNU's tar reads
+    """
+    _long_entry("K", target)
+
+
+# Sequences of entries:
+
+
+class _Entries[X, E]:
+    """What GenEntries' types have in common."""
+
+    def __fmap__[F](self, func: E -> F) -> GenEntries[X, F] =
+        _with_end(() => Done(), Fail .. func, self)
+
+    def __mappend__(self, other: GenEntries[X, E]) -> GenEntries[X, E] =
+        _with_end(() => other, Fail, self)
+
+    @staticmethod
+    def __mempty__() -> T.Any = Done()
+
+    def __iter__(self) -> T.Iterator[X] = iter(unfold(_each_entry, const(self)))
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` _Entries and _as_list(self) == _as_list(other)
+
+    def __hash__(self) -> int = hash(tuple(_as_list(self)))
+
+
+class Next[X, E](_Entries[X, E]):
+    """Next :: GenEntry content tarPath linkTarget -> (() -> GenEntries content tarPath linkTarget e) -> GenEntries content tarPath linkTarget e"""
+
+    __match_args__ = ("entry", "rest")
+
+    def __init__(self, entry: X, rest: () -> GenEntries[X, E]) -> None:
+        self.entry: X = entry
+        self.rest: () -> GenEntries[X, E] = rest
+
+    def __repr__(self) -> str = f"Next({self.entry!r}, ...)"
+
+
+class Done[X, E](_Entries[X, E]):
+    """Done :: GenEntries content tarPath linkTarget e"""
+
+    __match_args__ = ()
+
+    def __repr__(self) -> str = "Done()"
+
+
+class Fail[X, E](_Entries[X, E]):
+    """Fail :: e -> GenEntries content tarPath linkTarget e"""
+
+    __match_args__ = ("error",)
+
+    def __init__(self, error: E) -> None:
+        self.error: E = error
+
+    def __repr__(self) -> str = f"Fail({self.error!r})"
+
+
+#: data GenEntries content tarPath linkTarget e
+#:   = Next (GenEntry content tarPath linkTarget) (GenEntries content tarPath linkTarget e)
+#:   | Done
+#:   | Fail e
+#: -- a lazy list of entries, that can end with an error. Here X is the type of
+#: --  its entries, and what comes after one is a function of nothing, so that
+#: --  an archive can be read as it's used. A for loop or a comprehension goes
+#: --  over the entries, and raises the error; it's a Functor over the error,
+#: --  and a Monoid
+type GenEntries[X, E] = Next[X, E] | Done[X, E] | Fail[X, E]
+
+
+case def _exception_in:
+    """What to raise for an error, which may be in an Either."""
+    type(error: T.Any) -> BaseException
+    case(Left(e)) = _exception_in(e)
+    case(Right(e)) = _exception_in(e)
+    case(e `isinstance` BaseException) = e
+    case(e) = ValueError(e)
+
+
+def _each_entry(state: () -> T.Any) -> T.Any:
+    match state():
+        case Next(entry, rest):
+            return (entry, rest)
+        case Fail(error):
+            raise _exception_in(error)
+        case _:
+            return None
+
+
+def _each_item(state: T.Any) -> T.Any:
+    if state is None:
+        return None
+    match state():
+        case Next(entry, rest):
+            return (entry, rest)
+        case Fail(error):
+            return ((Fail, error), None)
+        case _:
+            return None
+
+
+def _as_list(entries: T.Any) -> T.List[T.Any] =
+    """The entries, and then the error, if that's how they end."""
+    list(unfold(_each_item, const(entries)))
+
+
+def _next(entry: T.Any, rest: () -> T.Any) -> T.Any =
+    """Next, whose rest is only found once."""
+    Next(entry, memoize(1)(rest))
+
+
+def _with_end(done: () -> T.Any, failed: T.Any -> T.Any, entries: T.Any) -> T.Any =
+    """The entries, but with something else at the end."""
+    match entries:
+        case Next(entry, rest) = _next(entry, () => _with_end(done, failed, rest()))
+        case Fail(error) = failed(error)
+        case _ = done()
+
+
+#: type Entries e = GenEntries ByteString TarPath LinkTarget e
+type Entries[E] = GenEntries[Entry, E]
+
+
+def unfoldEntries[S, X, E](func: S -> Either[E, Maybe[(X; S)]], x: S) -> GenEntries[X, E] =
+    """
+    unfoldEntries :: (a -> Either e (Maybe (GenEntry content tarPath linkTarget, a))) -> a -> GenEntries content tarPath linkTarget e
+    -- func is called again as each entry is needed
+    """
+    match func(x):
+        case Left(error) = Fail(error)
+        case Right(Just((entry, y))) = _next(entry, () => unfoldEntries(func, y))
+        case _ = Done()
+
+
+def foldEntries[X, E, R](next_: (X, R) -> R, done: R, fail: E -> R, entries: GenEntries[X, E]) -> R =
+    """
+    foldEntries :: (GenEntry content tarPath linkTarget -> a -> a) -> a -> (e -> a) -> GenEntries content tarPath linkTarget e -> a
+    -- from the last entry to the first
+    """
+    match foldlEntries((seen, entry) => (entry, seen), T.cast(T.Any, None), entries):
+        case Left((error, seen)) = _unwound(next_, fail(error), seen)
+        case Right(seen) = _unwound(next_, done, seen)
+
+
+def _unwound(func: (T.Any, T.Any) -> T.Any, result: T.Any, seen: T.Any) -> T.Any:
+    if seen is None:
+        return result
+    entry, before = seen
+    return _unwound(func, func(entry, result), before)
+
+
+def foldlEntries[A, X, E](func: (A, X) -> A, x: A, entries: GenEntries[X, E]) -> Either[(E; A), A]:
+    """
+    foldlEntries :: (a -> GenEntry content tarPath linkTarget -> a) -> a -> GenEntries content tarPath linkTarget e -> Either (e, a) a
+    -- from the first entry to the last, with the error if there is one
+    """
+    match entries:
+        case Next(entry, rest):
+            return foldlEntries(func, func(x, entry), rest())
+        case Done():
+            return Right(x)
+        case Fail(error):
+            return Left((error, x))
+
+
+def mapEntries[X, Y, E, F](func: X -> Either[F, Y], entries: GenEntries[X, E]) -> GenEntries[Y, Either[E, F]] =
+    """
+    mapEntries :: (GenEntry content tarPath linkTarget -> Either e' (GenEntry content tarPath linkTarget)) -> GenEntries content tarPath linkTarget e -> GenEntries content tarPath linkTarget (Either e e')
+    -- which stops at the first entry that func gives an error for
+    """
+    match entries:
+        case Done() = Done()
+        case Fail(error) = Fail(Left(error))
+        case Next(entry, rest) = either(Fail .. Right, _next$(?, () => mapEntries(func, rest())), func(entry))
+
+
+def mapEntriesNoFail[X, Y, E](func: X -> Y, entries: GenEntries[X, E]) -> GenEntries[Y, E] =
+    """
+    mapEntriesNoFail :: (GenEntry content tarPath linkTarget -> GenEntry content tarPath linkTarget) -> GenEntries content tarPath linkTarget e -> GenEntries content tarPath linkTarget e
+    """
+    match entries:
+        case Next(entry, rest) = _next(func(entry), () => mapEntriesNoFail(func, rest()))
+        case Done() = Done()
+        case Fail(error) = Fail(error)
+
+
+__all__ = [
+    "FileSize",
+    "Permissions",
+    "EpochTime",
+    "DevMajor",
+    "DevMinor",
+    "TypeCode",
+    "Ownership",
+    "Format",
+    "GenEntryContent",
+    "GenEntry",
+    "fromFilePathToNative",
+    "fromFilePathToWindowsPath",
+    "TarPath",
+    "fromTarPathToPosixPath",
+    "fromTarPath",
+    "fromTarPathToWindowsPath",
+    "ToTarPathResult",
+    "toTarPath_",
+    "toTarPath",
+    "LinkTarget",
+    "toLinkTarget",
+    "fromLinkTargetToPosixPath",
+    "fromLinkTarget",
+    "fromLinkTargetToWindowsPath",
+    "entryPath",
+    "ordinaryFilePermissions",
+    "symbolicLinkPermission",
+    "executableFilePermissions",
+    "directoryPermissions",
+    "simpleEntry",
+    "fileEntry",
+    "symlinkEntry",
+    "directoryEntry",
+    "longLinkEntry",
+    "longSymLinkEntry",
+    "Next",
+    "Done",
+    "Fail",
+    "unfoldEntries",
+    "foldEntries",
+    "foldlEntries",
+    "mapEntries",
+    "mapEntriesNoFail",
+    "EntryContent",
+    "Entry",
+    "GenEntries",
+    "Entries",
+    "V7Format",
+    "UstarFormat",
+    "GnuFormat",
+    "NormalFile",
+    "Directory",
+    "SymbolicLink",
+    "HardLink",
+    "CharacterDevice",
+    "BlockDevice",
+    "NamedPipe",
+    "OtherEntryType",
+    "FileNameEmpty",
+    "FileNameOK",
+    "FileNameTooLong",
+]

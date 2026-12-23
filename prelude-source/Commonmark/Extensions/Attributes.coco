@@ -1,0 +1,315 @@
+"""
+Commonmark.Extensions.Attributes: identifiers, classes, and other attributes in
+braces, "{#id .class key=value}", for headings, code, links, and blocks; and
+divs and spans to give them to.
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, \pure
+from prelude.base.do_notation import do
+from prelude.base.instances import instance, noInstance, overloaded
+from prelude.base.types import Left, Right, nothing
+from prelude.Commonmark.Blocks import (
+    BlockNode,
+    BlockParser,
+    BlockSpec,
+    BlockStartMatch,
+    BlockStartResult,
+    addNodeToStack,
+    endOfBlock,
+    getBlockText,
+    nonindentedStart,
+    _is_type,
+    _made,
+    _new_node,
+    _render_all,
+)
+from prelude.Commonmark.Entity import unEntity
+from prelude.Commonmark.Html import Html, htmlBlock, htmlInline, htmlRaw
+from prelude.Commonmark.Inlines import (
+    BracketedSpec,
+    InlineParser,
+    getOutput,
+    normalizeCodeSpan,
+    pBacktickSpan,
+    startsWith,
+)
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tag import htmlAttributeName, htmlDoubleQuotedAttributeValue
+from prelude.Commonmark.Tokens import LineEnd, SourcePos, Spaces, Symbol, Tok, WordChars, untokenize
+from prelude.Commonmark.TokParsers import (
+    atLineEnd,
+    gobbleUpToSpaces,
+    guard_,
+    nonindentSpaces,
+    satisfyTok,
+    satisfyWord,
+    skipSpaces,
+    symbol,
+    symbols,
+    whitespace,
+)
+from prelude.Commonmark.Types import Attribute, Attributes, Format, addAttributes, code, rawBlock, rawInline, str_
+from prelude.Text.Parsec import (
+    Parsec,
+    choice,
+    getPosition,
+    getState,
+    lazy,
+    many,
+    many1,
+    optional,
+    try_,
+)
+
+
+@overloaded
+def div_(x: T.Any) -> T.Any =
+    """
+    div_ :: HasDiv bl => bl -> bl
+    -- a type implements this with __div___
+    """
+    noInstance("HasDiv", x)
+
+
+@overloaded
+def spanWith(x: T.Any, attributes: Attributes) -> T.Any =
+    """
+    spanWith :: HasSpan a => Attributes -> a -> a
+    -- but the inlines are first here, whose type implements this with __spanWith__
+    """
+    noInstance("HasSpan", x)
+
+
+@instance(Html)
+class _HtmlDiv:
+    def __div___(self: T.Any) -> Html = htmlBlock("div", mappend(htmlRaw("\n"), self))
+
+    def __spanWith__(self: T.Any, attributes: Attributes) -> Html = addAttributes(attributes, htmlInline("span", self))
+
+
+# Attributes:
+
+
+def _name_with(also: T.Tuple[str, ...]) -> Parsec[str] =
+    many1(satisfyTok(tok => tok.tokType `isinstance` WordChars or tok.tokContents in also)).__fmap__(unEntity)
+
+
+_identifier: Parsec[Attribute] = try_(symbol("#").__bind__(_ => _name_with(("-", "_", ":", ".")))).__fmap__(
+    name => ("id", name)
+)
+
+_class: Parsec[Attribute] = symbol(".").__bind__(_ => _name_with(("-", "_"))).__fmap__(name => ("class", name))
+
+
+def _is_in_value(tok: Tok) -> bool =
+    not tok.tokType `isinstance` (Spaces, LineEnd) and tok.tokContents not in ("<", ">", "=", "`", "'", '"', "}")
+
+
+@lazy
+@do
+async def _key_value() -> Parsec[Attribute]:
+    name = await htmlAttributeName
+    await symbol("=")
+    toks = await htmlDoubleQuotedAttributeValue.__alt__(many1(satisfyTok(_is_in_value)))
+    return pure((untokenize(name), unEntity(toks[1:-1] if toks[0].tokContents == '"' else toks)))
+
+
+_attribute: Parsec[Attribute] = choice([_identifier, _class, _key_value])
+
+
+@lazy
+@do
+async def _braces() -> Parsec[Attributes]:
+    await symbol("{")
+    await optional(whitespace)
+    first = await _attribute
+    rest = await many(try_(whitespace.__bind__(_ => _attribute)))
+    await optional(whitespace)
+    await symbol("}")
+    return pure((first, *rest))
+
+
+#: pAttributes :: Monad m => ParsecT [Tok] u m Attributes
+pAttributes: Parsec[Attributes] = many1(try_(_braces)).__fmap__(found => tuple(flatten(found)))
+
+#: attributesSpec :: (Monad m, IsInline il) => SyntaxSpec m il bl
+attributesSpec = SyntaxSpec(syntaxAttributeParsers=[pAttributes])
+
+
+# Divs, between lines of colons:
+
+
+data DivData(divFence: int, divIndent: int, divAttributes: Attributes)
+
+
+@lazy
+@do
+async def _div_start() -> BlockParser[BlockStartResult]:
+    before = await getPosition
+    await nonindentSpaces
+    pos = await getPosition
+    colons = await symbols(":")
+    await guard_(len(colons) >= 3)
+    await skipSpaces
+    # (a word on its own is a class)
+    word = many1(satisfyTok(tok => not tok.tokType `isinstance` (Spaces, LineEnd)))
+    attributes = await pAttributes.__alt__(word.__fmap__(toks => (("class", untokenize(toks)),)))
+    await skipSpaces
+    await atLineEnd
+    found = DivData(len(colons), pos.sourceColumn - before.sourceColumn, attributes)
+    await addNodeToStack(_new_node(fencedDivBlockSpec, pos, blockData=found))
+    return pure(BlockStartMatch())
+
+
+@do
+async def _div_end(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    await nonindentSpaces
+    pos = await getPosition
+    colons = len(await symbols(":"))
+    await guard_(colons >= node.rootLabel.blockData.divFence)
+    await skipSpaces
+    await atLineEnd
+    st = await getState
+    inside = takewhile(
+        n => not (_is_type("FencedDiv", n) and n.rootLabel.blockStartPos == node.rootLabel.blockStartPos), st.nodeStack
+    )
+    await guard_(not any(_is_type("FencedDiv", n) and n.rootLabel.blockData.divFence <= colons for n in inside))
+    await endOfBlock
+    return pure((pos, node))
+
+
+@do
+async def _div_line(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    pos = await getPosition
+    await gobbleUpToSpaces(node.rootLabel.blockData.divIndent)
+    return pure((pos, node))
+
+
+def _render_div(node: BlockNode) -> BlockParser[T.Any] =
+    _render_all(node).__fmap__(x => addAttributes(node.rootLabel.blockData.divAttributes, div_(x)))
+
+
+fencedDivBlockSpec = BlockSpec(
+    "FencedDiv",
+    try_(_div_start),
+    _render_div,
+    nonindentedStart$([Symbol(":")]),
+    const(True),
+    blockContinue=node => try_(_div_end(node)).__alt__(_div_line(node)),
+)
+
+#: fencedDivSpec :: (Monad m, IsInline il, IsBlock il bl, HasDiv bl) => SyntaxSpec m il bl
+fencedDivSpec = SyntaxSpec(syntaxBlockSpecs=[fencedDivBlockSpec])
+
+#: bracketedSpanSpec :: (Monad m, IsInline il, HasSpan il) => SyntaxSpec m il bl
+#: -- "[text]{.class}"
+bracketedSpanSpec = SyntaxSpec(syntaxBracketedSpecs=[BracketedSpec(
+    "Span", True, nothing, nothing, (_, _name) => pAttributes.__fmap__(attributes => spanWith$(?, attributes))
+)])
+
+
+# Text for one format, with "{=html}" after it:
+
+
+@lazy
+@do
+async def _raw_attribute() -> Parsec[Format]:
+    await symbol("{")
+    await optional(whitespace)
+    await symbol("=")
+    name = await satisfyWord(const(True))
+    await optional(whitespace)
+    await symbol("}")
+    return pure(Format(name.tokContents))
+
+
+_raw_format: Parsec[Format] = try_(_raw_attribute)
+
+
+@lazy
+@do
+async def _raw_span() -> InlineParser[T.Any]:
+    tok = await symbol("`")
+    found = await pBacktickSpan(tok)
+    output = await getOutput
+    match found:
+        case Left(ticks):
+            return pure(str_(output, untokenize(ticks)))
+        case Right(toks):
+            raw = untokenize(toks)
+            return _raw_format.__fmap__(form => rawInline(output, form, raw)).__alt__(
+                pure(code(output, normalizeCodeSpan(raw)))
+            )
+
+
+data RawData(rawFence: str, rawLength: int, rawIndent: int, rawFormat: Format)
+
+
+@lazy
+@do
+async def _raw_start() -> BlockParser[BlockStartResult]:
+    before = await getPosition
+    await nonindentSpaces
+    pos = await getPosition
+    ticks = await many1(symbol("`")).__alt__(many1(symbol("~")))
+    await guard_(len(ticks) >= 3)
+    await skipSpaces
+    form = await _raw_format
+    await skipSpaces
+    await atLineEnd
+    found = RawData(ticks[0].tokContents, len(ticks), pos.sourceColumn - before.sourceColumn, form)
+    await addNodeToStack(_new_node(rawAttributeBlockSpec, pos, blockData=found))
+    return pure(BlockStartMatch())
+
+
+@do
+async def _raw_end(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    await nonindentSpaces
+    pos = await getPosition
+    ticks = await symbols(node.rootLabel.blockData.rawFence)
+    await guard_(len(ticks) >= node.rootLabel.blockData.rawLength)
+    await skipSpaces
+    await atLineEnd
+    await endOfBlock
+    return pure((pos, node))
+
+
+@do
+async def _raw_line(node: BlockNode) -> BlockParser[(SourcePos; BlockNode)]:
+    pos = await getPosition
+    await gobbleUpToSpaces(node.rootLabel.blockData.rawIndent)
+    return pure((pos, node))
+
+
+rawAttributeBlockSpec = BlockSpec(
+    "RawBlock",
+    try_(_raw_start),
+    node => _made(output => rawBlock(
+        output, node.rootLabel.blockData.rawFormat, untokenize(getBlockText(node)[1:])
+    )),
+    nonindentedStart$([Symbol("`"), Symbol("~")]),
+    blockContainsLines=True,
+    blockContinue=node => try_(_raw_end(node)).__alt__(_raw_line(node)),
+)
+
+#: rawAttributeSpec :: (Monad m, IsBlock il bl) => SyntaxSpec m il bl
+rawAttributeSpec = SyntaxSpec(
+    syntaxBlockSpecs=[rawAttributeBlockSpec], syntaxInlineParsers=[startsWith([Symbol("`")], try_(_raw_span))]
+)
+
+
+__all__ = [
+    "div_",
+    "spanWith",
+    "pAttributes",
+    "attributesSpec",
+    "DivData",
+    "fencedDivBlockSpec",
+    "fencedDivSpec",
+    "bracketedSpanSpec",
+    "RawData",
+    "rawAttributeBlockSpec",
+    "rawAttributeSpec",
+]

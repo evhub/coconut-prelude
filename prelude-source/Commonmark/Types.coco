@@ -1,0 +1,388 @@
+"""
+Commonmark.Types: what a parsed document is made of, as type classes, so that
+parsing makes any type that has instances of them.
+
+IsInline and IsBlock have functions that make a value from nothing but text
+(`str_`, `code`, `codeBlock`, …), and these need to be told which type to make,
+as their first argument. The ones that are given a value (`emph`, `link`,
+`paragraph`, …) go by its type. The parser is told the type once:
+`commonmark(Html, "input", text)`.
+
+A type has these static methods (for IsInline, then IsBlock):
+
+    __lineBreak__()  __softBreak__()  __inlineText__(text)  __entity__(text)
+    __escapedChar__(char)  __code__(text)  __rawInline__(format, text)
+    __plain__(inlines)  __paragraph__(inlines)  __heading__(level, inlines)
+    __thematicBreak__()  __codeBlock__(info, text)  __rawBlock__(format, text)
+    __referenceLinkDefinition__(label, target)  __listOf__(type, spacing, items)
+    __ranged__(range, x)  (Rangeable)
+
+and these methods of its values:
+
+    __emph__()  __strong__()  __link__(target, title)  __image__(source, title)
+    __blockQuote__()  __addAttributes__(attributes)  __toPlainText__()
+
+besides those of a Monoid. What a type of inlines makes when it's in a block is
+a value of the type of blocks, which can be another type.
+"""
+
+import typing as T
+
+from prelude.base.instances import defines, method, noInstance
+from prelude.Text.Parsec import (
+    SourcePos,
+    incSourceColumn,
+    incSourceLine,
+    initialPos,
+    newPos,
+    setSourceColumn,
+    setSourceLine,
+    setSourceName,
+    sourceColumn,
+    sourceLine,
+    sourceName,
+    updatePosChar,
+    updatePosString,
+)  # NOQA (re-exported)
+from prelude.base.types import Ord
+from prelude.util import deriving
+
+
+type Attribute = (str; str)
+type Attributes = T.Tuple[Attribute, ...]
+
+
+data Format(name: str):
+    """
+    newtype Format = Format Text
+    -- the name of an output format, such as "html", for text that's only
+    --  meant for it. Case doesn't matter
+    """
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` Format and self.name.casefold() == other.name.casefold()
+
+    def __ne__(self, other: T.Any) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.name.casefold())
+
+
+union ListSpacing:
+    """
+    data ListSpacing = TightList | LooseList
+    """
+    data TightList()
+    data LooseList()
+
+
+union EnumeratorType:
+    """
+    data EnumeratorType = Decimal | UpperAlpha | LowerAlpha | UpperRoman | LowerRoman
+    """
+    data Decimal()
+    data UpperAlpha()
+    data LowerAlpha()
+    data UpperRoman()
+    data LowerRoman()
+
+
+union DelimiterType:
+    """
+    data DelimiterType = Period | OneParen | TwoParens
+    """
+    data Period()
+    data OneParen()
+    data TwoParens()
+
+
+union ListType:
+    """
+    data ListType = BulletList Char | OrderedList Int EnumeratorType DelimiterType
+    """
+    data BulletList(bullet: str)
+    data OrderedList(start: int, enumerator: EnumeratorType, delimiter: DelimiterType)
+
+
+def _of_type(cls_name: str, name: str, tp: T.Any) -> T.Any =
+    method(tp, name) if tp `defines` name else noInstance(cls_name, tp)
+
+
+# IsInline:
+
+
+def lineBreak(tp: T.Any) -> T.Any =
+    """
+    lineBreak :: IsInline a => a
+    """
+    _of_type("IsInline", "__lineBreak__", tp)()
+
+
+def softBreak(tp: T.Any) -> T.Any =
+    """
+    softBreak :: IsInline a => a
+    """
+    _of_type("IsInline", "__softBreak__", tp)()
+
+
+def noContent(tp: T.Any) -> T.Any =
+    """
+    mempty :: Monoid a => a
+    -- of this type (this one isn't in Haskell's)
+    """
+    _of_type("Monoid", "__mempty__", tp)()
+
+
+def str_(tp: T.Any, text: str) -> T.Any =
+    """
+    str :: IsInline a => Text -> a
+    """
+    _of_type("IsInline", "__inlineText__", tp)(text)
+
+
+def entity(tp: T.Any, text: str) -> T.Any =
+    """
+    entity :: IsInline a => Text -> a
+    -- an entity, as it was written: "&copy;"
+    """
+    _of_type("IsInline", "__entity__", tp)(text)
+
+
+def escapedChar(tp: T.Any, char: str) -> T.Any =
+    """
+    escapedChar :: IsInline a => Char -> a
+    -- a character that had a backslash
+    """
+    _of_type("IsInline", "__escapedChar__", tp)(char)
+
+
+def code(tp: T.Any, text: str) -> T.Any =
+    """
+    code :: IsInline a => Text -> a
+    """
+    _of_type("IsInline", "__code__", tp)(text)
+
+
+def rawInline(tp: T.Any, form: Format, text: str) -> T.Any =
+    """
+    rawInline :: IsInline a => Format -> Text -> a
+    """
+    _of_type("IsInline", "__rawInline__", tp)(form, text)
+
+
+def emph[A](x: A) -> A =
+    """
+    emph :: IsInline a => a -> a
+    """
+    _of_type("IsInline", "__emph__", x)()
+
+
+def strong[A](x: A) -> A =
+    """
+    strong :: IsInline a => a -> a
+    """
+    _of_type("IsInline", "__strong__", x)()
+
+
+def link[A](target: str, title: str, description: A) -> A =
+    """
+    link :: IsInline a => Text -> Text -> a -> a
+    -- from a destination, a title, and what to show
+    """
+    _of_type("IsInline", "__link__", description)(target, title)
+
+
+def image[A](source: str, title: str, description: A) -> A =
+    """
+    image :: IsInline a => Text -> Text -> a -> a
+    """
+    _of_type("IsInline", "__image__", description)(source, title)
+
+
+# IsBlock:
+
+
+def paragraph(tp: T.Any, inlines: T.Any) -> T.Any =
+    """
+    paragraph :: IsBlock il b => il -> b
+    """
+    _of_type("IsBlock", "__paragraph__", tp)(inlines)
+
+
+def plain(tp: T.Any, inlines: T.Any) -> T.Any =
+    """
+    plain :: IsBlock il b => il -> b
+    -- a paragraph in a list without blank lines
+    """
+    _of_type("IsBlock", "__plain__", tp)(inlines)
+
+
+def heading(tp: T.Any, level: int, inlines: T.Any) -> T.Any =
+    """
+    heading :: IsBlock il b => Int -> il -> b
+    """
+    _of_type("IsBlock", "__heading__", tp)(level, inlines)
+
+
+def thematicBreak(tp: T.Any) -> T.Any =
+    """
+    thematicBreak :: IsBlock il b => b
+    """
+    _of_type("IsBlock", "__thematicBreak__", tp)()
+
+
+def blockQuote[B](blocks: B) -> B =
+    """
+    blockQuote :: IsBlock il b => b -> b
+    """
+    _of_type("IsBlock", "__blockQuote__", blocks)()
+
+
+def codeBlock(tp: T.Any, info: str, text: str) -> T.Any =
+    """
+    codeBlock :: IsBlock il b => Text -> Text -> b
+    -- from what's after the fence (such as a language), and the code
+    """
+    _of_type("IsBlock", "__codeBlock__", tp)(info, text)
+
+
+def rawBlock(tp: T.Any, form: Format, text: str) -> T.Any =
+    """
+    rawBlock :: IsBlock il b => Format -> Text -> b
+    """
+    _of_type("IsBlock", "__rawBlock__", tp)(form, text)
+
+
+def referenceLinkDefinition(tp: T.Any, name: str, target: (str; str)) -> T.Any =
+    """
+    referenceLinkDefinition :: IsBlock il b => Text -> (Text, Text) -> b
+    -- from a label, and its destination and title
+    """
+    _of_type("IsBlock", "__referenceLinkDefinition__", tp)(name, target)
+
+
+def list_(tp: T.Any, listType: ListType, spacing: ListSpacing, items: T.List[T.Any]) -> T.Any =
+    """
+    list :: IsBlock il b => ListType -> ListSpacing -> [b] -> b
+    """
+    _of_type("IsBlock", "__listOf__", tp)(listType, spacing, items)
+
+
+# Where things are:
+
+
+def _consolidate(xs: T.Tuple[T.Any, ...], ys: T.Tuple[T.Any, ...]) -> T.Tuple[T.Any, ...] =
+    (*xs[:-1], (xs[-1][0], ys[0][1]), *ys[1:]) if xs and ys and xs[-1][1] == ys[0][0] else xs + ys
+
+
+data SourceRange(unSourceRange: T.Tuple[(SourcePos; SourcePos), ...]):
+    """
+    newtype SourceRange = SourceRange { unSourceRange :: [(SourcePos, SourcePos)] }
+    -- where something is in the source, which can be several places (the lines
+    --  of a block quote's paragraph, without the quote's own signs). As a
+    --  string, "1:1-2:1;3:3-4:1"
+    """
+
+    def __mappend__(self, other: SourceRange) -> SourceRange =
+        SourceRange(_consolidate(self.unSourceRange, other.unSourceRange))
+
+    @staticmethod
+    def __mempty__() -> SourceRange = SourceRange(())
+
+    def __str__(self) -> str = prettyRange(self)
+
+
+def _pretty_ranges(ranges: (SourcePos; SourcePos)$[], name: str) -> str$[]:
+    """Each range, with the names of sources that aren't the one before."""
+    places = list(ranges)
+
+    def shown(before: str, pos: SourcePos) -> str =
+        f"{'' if pos.sourceName == before else pos.sourceName + '@'}{pos.sourceLine}:{pos.sourceColumn}"
+
+    return (
+        shown(before, start) + "-" + shown(start.sourceName, end)
+        for before, (start, end) in zip([name] :: (end.sourceName for _, end in places), places)
+    )
+
+
+def prettyRange(ranges: SourceRange) -> str =
+    """
+    prettyRange :: SourceRange -> String
+    """
+    ";".join(_pretty_ranges(ranges.unSourceRange, ""))
+
+
+def ranged(tp: T.Any, positions: SourceRange, x: T.Any) -> T.Any =
+    """
+    ranged :: Rangeable a => SourceRange -> a -> a
+    -- x, for a type that keeps where things are, or else x itself
+    """
+    method(tp, "__ranged__")(positions, x) if tp `defines` "__ranged__" else x
+
+
+def addAttributes[A](attributes: Attribute[], x: A) -> A =
+    """
+    addAttributes :: HasAttributes a => Attributes -> a -> a
+    """
+    _of_type("HasAttributes", "__addAttributes__", x)(attributes) if attributes else x
+
+
+def toPlainText(x: T.Any) -> str =
+    """
+    toPlainText :: ToPlainText a => a -> Text
+    """
+    _of_type("ToPlainText", "__toPlainText__", x)()
+
+
+deriving(Ord)(ListSpacing)
+deriving(Ord)(EnumeratorType)
+deriving(Ord)(DelimiterType)
+deriving(Ord)(ListType)
+
+
+__all__ = [
+    "Format",
+    "ListSpacing",
+    "EnumeratorType",
+    "DelimiterType",
+    "ListType",
+    "lineBreak",
+    "softBreak",
+    "noContent",
+    "str_",
+    "entity",
+    "escapedChar",
+    "code",
+    "rawInline",
+    "emph",
+    "strong",
+    "link",
+    "image",
+    "paragraph",
+    "plain",
+    "heading",
+    "thematicBreak",
+    "blockQuote",
+    "codeBlock",
+    "rawBlock",
+    "referenceLinkDefinition",
+    "list_",
+    "SourceRange",
+    "prettyRange",
+    "ranged",
+    "addAttributes",
+    "toPlainText",
+    "Attribute",
+    "Attributes",
+    "TightList",
+    "LooseList",
+    "Decimal",
+    "UpperAlpha",
+    "LowerAlpha",
+    "UpperRoman",
+    "LowerRoman",
+    "Period",
+    "OneParen",
+    "TwoParens",
+    "BulletList",
+    "OrderedList",
+]

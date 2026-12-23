@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 # type: ignore
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 
 """Built-in Coconut utilities."""
 
@@ -11,7 +11,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 try:
     __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
 except NameError:
@@ -383,6 +383,11 @@ class _coconut:
                 cls.__doc__ = name + cls.__doc__[_coconut.len(old_name):]
             return cls
         return set_name
+    @staticmethod
+    def delete_pattern_vars(namespace):
+        """Delete the temporary variables that the pattern matching in the body of a class set from the given namespace of the class (see class_temp_vars_proc in Coconut's compiler)."""
+        for name in [name for name in namespace if name.startswith(("__coconut_match_", "__coconut_case_match_", "__coconut_case_fact_", "__coconut_m_"))]:
+            del namespace[name]
     @staticmethod
     def next_data_method(self, name, own):
         """Get the method of self with the given name that comes after own, the one that Coconut gave its data type, other than tuple's (which comes before those of the data type's other base classes), or None if there isn't one."""

@@ -77,6 +77,12 @@ from prelude.tests.helpers import raised
 def error_type(action: IO[T.Any]) -> T.Any = raised(=> unIO(action)) |> ioeGetErrorType  # type: ignore
 
 
+def test_read_write_mode_creates(tmp_path):
+    path = str(tmp_path / "new")
+    unIO(withFile(path, ReadWriteMode(), hPutStr$(?, "hello")))
+    assert unIO(withFile(path, ReadWriteMode(), hGetLine)) == "hello"
+
+
 def test_seeking(tmp_path: T.Any) -> None:
     path = str(tmp_path / "f.txt")
     unIO(writeFile(path, "hello world\n"))

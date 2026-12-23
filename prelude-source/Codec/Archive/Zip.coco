@@ -1,0 +1,815 @@
+"""
+Codec.Archive.Zip (the zip-archive package): making and reading zip archives
+as values.
+
+    archive = await addFilesToArchive([OptRecursive()], emptyArchive, ["src", "README.md"])
+    await writeFile("src.zip", fromArchive(archive))      # from Data.ByteString
+
+    archive = toArchive(await readFile("src.zip"))
+    filesInArchive(archive)
+    await extractFilesFromArchive([OptDestination("somewhere")], archive)
+
+An archive can also be made and used without any files, from entries:
+
+    fromArchive(addEntryToArchive(toEntry("hello.txt", 0, b"hello"), emptyArchive))
+    fromEntry(findEntryByPath("hello.txt", archive).x) == b"hello"
+
+Extracting never writes outside of the destination, but with
+OptPreserveSymbolicLinks what the links are to isn't checked. Archives of
+more than 4GB, which need the ZIP64 format, aren't supported.
+"""
+
+import calendar as _calendar
+import os as _os
+import secrets as _secrets
+import stat as _stat
+import struct as _struct
+import sys as _sys
+import time as _time
+import typing as T
+import zlib as _zlib
+
+from prelude.base.io import IO, Unit
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, error, nothing
+from prelude.Codec.Compression.Zlib.Raw import compress, decompress
+from prelude.Data.Binary.Get import Get, getRemainingLazyByteString
+from prelude.Data.Binary.Put import Put, putByteString
+from prelude.Data.Maybe import listToMaybe, maybeToList
+
+
+# Types:
+
+
+union CompressionMethod:
+    """
+    data CompressionMethod = Deflate | NoCompression
+    """
+    data Deflate()
+    data NoCompression()
+
+
+union EncryptionMethod:
+    """
+    data EncryptionMethod = NoEncryption | PKWAREEncryption Word8
+    -- the byte is what a right password decrypts one of the first bytes to
+    """
+    data NoEncryption()
+    data PKWAREEncryption(check: int)
+
+
+data Entry(
+    eRelativePath: str,
+    eCompressionMethod: CompressionMethod,
+    eEncryptionMethod: EncryptionMethod,
+    eLastModified: int,
+    eCRC32: int,
+    eCompressedSize: int,
+    eUncompressedSize: int,
+    eExtraField: bytes,
+    eFileComment: bytes,
+    eVersionMadeBy: int,
+    eInternalFileAttributes: int,
+    eExternalFileAttributes: int,
+    eCompressedData: bytes,
+):
+    """
+    data Entry
+    -- a file (or if its path ends in a /, a directory) in an archive. Made with
+    --  toEntry or readEntry, and _replace. eLastModified is in seconds since
+    --  1970, but in local time, as it is in archives
+    """
+
+
+data Archive(zEntries: T.List[Entry], zSignature: Maybe[bytes] = nothing, zComment: bytes = b""):
+    """
+    data Archive = Archive {zEntries :: [Entry], zSignature :: Maybe ByteString, zComment :: ByteString}
+    -- a Binary, which fromArchive and toArchive are encode and decode for
+    """
+
+    def __putBinary__(self) -> Put = putByteString(fromArchive(self))
+
+    @staticmethod
+    def __getBinary__(*_: T.Any) -> Get[T.Any] =
+        getRemainingLazyByteString.__bind__(bs => Get.__pure__(toArchive(bs)))
+
+
+union ZipOption:
+    """
+    data ZipOption
+      = OptRecursive                -- also add what's in directories
+      | OptVerbose                  -- say what's done, on stderr
+      | OptDestination FilePath     -- the directory to extract in
+      | OptLocation FilePath Bool   -- where in the archive to add files, and
+                                    --  whether to have their directories too
+      | OptPreserveSymbolicLinks    -- have links, instead of what they're to
+    """
+    data OptRecursive()
+    data OptVerbose()
+    data OptDestination(path: str)
+    data OptLocation(path: str, append: bool)
+    data OptPreserveSymbolicLinks()
+
+
+class ZipException(Exception):
+    """
+    data ZipException
+      = CRC32Mismatch FilePath
+      | UnsafePath FilePath
+      | CannotWriteEncryptedEntry FilePath
+      | Zip64NotSupported String
+    """
+
+    def __eq__(self, other: object) -> bool = (
+        type(self) is type(other) and self.args == T.cast(T.Any, other).args
+    )
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+    def __str__(self) -> str = f"{type(self).__name__} {self.args[0]!r}"
+
+
+class CRC32Mismatch(ZipException):
+    """CRC32Mismatch :: FilePath -> ZipException -- the file was damaged"""
+
+
+class UnsafePath(ZipException):
+    """UnsafePath :: FilePath -> ZipException -- it's outside of the destination"""
+
+
+class CannotWriteEncryptedEntry(ZipException):
+    """CannotWriteEncryptedEntry :: FilePath -> ZipException"""
+
+
+class Zip64NotSupported(ZipException):
+    """Zip64NotSupported :: String -> ZipException"""
+
+
+# Archives:
+
+#: emptyArchive :: Archive
+emptyArchive = Archive([])
+
+
+def _parts(path: str) -> T.List[str] =
+    [part for part in path.replace(_os.sep, "/").split("/") if part and part != "."]
+
+
+def _normalized(path: str) -> str =
+    """A path as it's written in an archive, relative and with /s."""
+    "/".join(_parts(path)) + "/" * (path.endswith(("/", _os.sep)) and bool(_parts(path)))
+
+
+def filesInArchive(archive: Archive) -> T.List[str] =
+    """
+    filesInArchive :: Archive -> [FilePath]
+    """
+    [entry.eRelativePath for entry in archive.zEntries]
+
+
+def deleteEntryFromArchive(path: str, archive: Archive) -> Archive =
+    """
+    deleteEntryFromArchive :: FilePath -> Archive -> Archive
+    """
+    archive._replace(zEntries=[
+        entry for entry in archive.zEntries if _normalized(entry.eRelativePath) != _normalized(path)
+    ])
+
+
+def addEntryToArchive(entry: Entry, archive: Archive) -> Archive =
+    """
+    addEntryToArchive :: Entry -> Archive -> Archive
+    -- instead of any other entry with the same path
+    """
+    others._replace(zEntries=[entry, *others.zEntries]) where:
+        others = deleteEntryFromArchive(entry.eRelativePath, archive)
+
+
+def findEntryByPath(path: str, archive: Archive) -> Maybe[Entry] =
+    """
+    findEntryByPath :: FilePath -> Archive -> Maybe Entry
+    """
+    listToMaybe([
+        entry for entry in archive.zEntries if _normalized(entry.eRelativePath) == _normalized(path)
+    ])
+
+
+# Entries:
+
+
+case def _decompressed:
+    type(method: CompressionMethod, contents: bytes) -> bytes
+    case(Deflate(), contents) = decompress(contents)
+    case(NoCompression(), contents) = contents
+
+
+def fromEntry(entry: Entry) -> bytes =
+    """
+    fromEntry :: Entry -> ByteString
+    -- what's in an entry that isn't encrypted
+    """
+    _decompressed(entry.eCompressionMethod, entry.eCompressedData)
+
+
+def isEncryptedEntry(entry: Entry) -> bool =
+    """
+    isEncryptedEntry :: Entry -> Bool
+    """
+    entry.eEncryptionMethod `isinstance` PKWAREEncryption
+
+
+def toEntry(path: str, modtime: int, contents: bytes) -> Entry:
+    """
+    toEntry :: FilePath -> Integer -> ByteString -> Entry
+    -- an entry whose path, time, and contents are these. It's only compressed
+    --  if that makes it smaller
+    """
+    if len(contents) >= 0xFFFFFFFF:
+        raise Zip64NotSupported(f"{path}: entry of 4GB or more requires ZIP64")
+    compressed = compress(contents)
+    is_smaller = len(compressed) < len(contents)
+    data_ = compressed if is_smaller else contents
+    return Entry(
+        eRelativePath=_normalized(path),
+        eCompressionMethod=Deflate() if is_smaller else NoCompression(),
+        eEncryptionMethod=NoEncryption(),
+        eLastModified=modtime,
+        eCRC32=_zlib.crc32(contents),
+        eCompressedSize=len(data_),
+        eUncompressedSize=len(contents),
+        eExtraField=b"",
+        eFileComment=b"",
+        eVersionMadeBy=0,
+        eInternalFileAttributes=0,
+        eExternalFileAttributes=0,
+        eCompressedData=data_,
+    )
+
+
+# PKWARE's encryption:
+
+
+def _crc_step(x: int) -> int = x >> 1 ^ 0xEDB88320 if x & 1 else x >> 1
+
+
+_CRC_TABLE = [iterate(_crc_step, n)$[8] for n in range(256)]
+
+type _Keys = (int; int; int)
+
+
+def _crc_byte(key: int, byte: int) -> int = key >> 8 ^ _CRC_TABLE[(key ^ byte) & 0xFF]
+
+
+def _next_keys(keys: _Keys, byte: int) -> _Keys:
+    a, b, c = keys
+    new_a = _crc_byte(a, byte)
+    new_b = ((b + (new_a & 0xFF)) * 134775813 + 1) & 0xFFFFFFFF
+    return (new_a, new_b, _crc_byte(c, new_b >> 24))
+
+
+def _decrypted_byte(before: (_Keys; int), byte: int) -> (_Keys; int):
+    keys, _ = before
+    x = keys[2] | 2
+    out = byte ^ x * (x ^ 1) >> 8 & 0xFF
+    return (_next_keys(keys, out), out)
+
+
+def _decrypted(password: str, contents: bytes) -> bytes:
+    keys: _Keys = reduce(_next_keys, password.encode(), (0x12345678, 0x23456789, 0x34567890))
+    return bytes(out for _, out in scan(_decrypted_byte, contents, (keys, 0))$[1:])
+
+
+def fromEncryptedEntry(password: str, entry: Entry) -> Maybe[bytes]:
+    """
+    fromEncryptedEntry :: String -> Entry -> Maybe ByteString
+    -- what's in an entry, or Nothing if that isn't its password. (One in 256
+    --  wrong passwords isn't noticed, and gives something else)
+    """
+    match entry.eEncryptionMethod:
+        case NoEncryption():
+            return Just(fromEntry(entry))
+        case PKWAREEncryption(check):
+            contents = _decrypted(password, entry.eCompressedData)
+            is_right = len(contents) >= 12 and contents[11] == check
+            return Just(_decompressed(entry.eCompressionMethod, contents[12:])) if is_right else nothing
+
+
+# Times, which archives have to the nearest two seconds, from 1980 to 2107:
+
+
+def _to_dos(epoch: int) -> (int; int):
+    """A time and a date, as they're written."""
+    t = _time.gmtime(max(315532800, min(epoch, 4354819198)))
+    return (
+        t.tm_sec // 2 | t.tm_min << 5 | t.tm_hour << 11,
+        t.tm_mday | t.tm_mon << 5 | t.tm_year - 1980 << 9,
+    )
+
+
+def _from_dos(time: int, date: int) -> int:
+    year = 1980 + (date >> 9)
+    month = max(1, min(date >> 5 & 0xF, 12))
+    day = max(1, min(date & 0x1F, _calendar.monthrange(year, month)[1]))
+    return _calendar.timegm((year, month, day, time >> 11, time >> 5 & 0x3F, 2 * (time & 0x1F)))
+
+
+def _zone(epoch: float) -> int =
+    """How far local time is ahead of UTC, at some time."""
+    _time.localtime(epoch).tm_gmtoff
+
+
+# Writing archives:
+
+_LOCAL = _struct.Struct("<4s5H3I2H")
+_CENTRAL = _struct.Struct("<4s6H3I5H2I")
+_END = _struct.Struct("<4s4H2IH")
+
+#: the flag for names that are in UTF-8
+_UTF8 = 0x800
+
+
+case def _method_code:
+    type(method: CompressionMethod) -> int
+    case(NoCompression()) = 0
+    case(Deflate()) = 8
+
+
+def _path_bytes(entry: Entry) -> bytes =
+    _normalized(entry.eRelativePath).encode("utf-8", "surrogateescape")
+
+
+def _common(entry: Entry) -> T.List[int] =
+    """What an entry has in both of its headers."""
+    [
+        20,  # (the version that's needed: 2.0)
+        _UTF8,
+        _method_code(entry.eCompressionMethod),
+        *_to_dos(entry.eLastModified),
+        entry.eCRC32,
+        entry.eCompressedSize,
+        entry.eUncompressedSize,
+        len(_path_bytes(entry)),
+        len(entry.eExtraField),
+    ]
+
+
+def _local_file(entry: Entry) -> bytes =
+    b"".join([
+        _LOCAL.pack(b"PK\3\4", *_common(entry)),
+        _path_bytes(entry),
+        entry.eExtraField,
+        entry.eCompressedData,
+    ])
+
+
+def _central_header(entry: Entry, offset: int) -> bytes =
+    b"".join([
+        _CENTRAL.pack(
+            b"PK\1\2",
+            entry.eVersionMadeBy,
+            *_common(entry),
+            len(entry.eFileComment),
+            0,  # (the number of a disk)
+            entry.eInternalFileAttributes,
+            entry.eExternalFileAttributes,
+            offset,
+        ),
+        _path_bytes(entry),
+        entry.eExtraField,
+        entry.eFileComment,
+    ])
+
+
+def fromArchive(archive: Archive) -> bytes:
+    """
+    fromArchive :: Archive -> ByteString
+    """
+    if len(archive.zEntries) >= 0xFFFF:
+        raise Zip64NotSupported("65535 or more entries require ZIP64")
+    files = list(map(_local_file, archive.zEntries))
+    *offsets, end = scan((+), map(len, files), 0)
+    if end >= 0xFFFFFFFF:
+        raise Zip64NotSupported("archive of 4GB or more requires ZIP64")
+    headers = b"".join(map(_central_header, archive.zEntries, offsets))
+    signature = b"".join(
+        _struct.pack("<4sH", b"PK\5\5", len(signed)) + signed for signed in maybeToList(archive.zSignature)
+    )
+    count_ = len(files)
+    last = _END.pack(b"PK\5\6", 0, 0, count_, count_, len(headers), end, len(archive.zComment))
+    return b"".join([*files, headers, signature, last, archive.zComment])
+
+
+# Reading archives:
+
+
+class _NotAnArchive(Exception):
+    """Something that's wrong with an archive."""
+
+
+def _checked(is_right: bool, message: str) -> None:
+    if not is_right:
+        raise _NotAnArchive(message)
+
+
+def _find_end(contents: bytes, before: int) -> int:
+    """Where the last part is, which has a comment that goes on to the end."""
+    found = contents.rfind(b"PK\5\6", 0, before)
+    _checked(found >= 0, "Did not find end of central directory signature")
+    is_end = (
+        found + _END.size <= len(contents)
+        and found + _END.size + _END.unpack_from(contents, found)[-1] <= len(contents)
+    )
+    return found if is_end else _find_end(contents, found + 3)
+
+
+case def _method:
+    type(code: int) -> CompressionMethod
+    case(0) = NoCompression()
+    case(8) = Deflate()
+    case(code):
+        raise _NotAnArchive(f"Unknown compression method {code}")
+
+
+def _encryption(flags: int, crc: int, time: int) -> EncryptionMethod:
+    if not flags & 1:
+        return NoEncryption()
+    _checked(not flags & 0x40, "Strong encryption is not supported")
+    return PKWAREEncryption(time >> 8 if flags & 8 else crc >> 24)
+
+
+def _contents_at(contents: bytes, start: int, size: int) -> bytes:
+    """What a file has, whose own header is at start."""
+    _checked(
+        contents[start : start + 4] == b"PK\3\4" and start + _LOCAL.size <= len(contents),
+        f"Unable to find data at offset {start}",
+    )
+    *_, path_size, extra_size = _LOCAL.unpack_from(contents, start)
+    data_at = start + _LOCAL.size + path_size + extra_size
+    _checked(data_at + size <= len(contents), "not enough bytes")
+    return contents[data_at : data_at + size]
+
+
+def _entry_at(contents: bytes, shift: int, at: int) -> (Entry; int):
+    """The entry whose header is at a place, and where the next one is."""
+    _checked(at + _CENTRAL.size <= len(contents), "not enough bytes")
+    (
+        _, made_by, needed, flags, method, time, date, crc, size, full_size,
+        path_size, extra_size, comment_size, _, internal, external, offset,
+    ) = _CENTRAL.unpack_from(contents, at)
+    _checked(needed & 0xFF <= 20, "This archive requires zip >= 2.0 to extract.")
+    _checked(size != 0xFFFFFFFF, "Can't read ZIP64 archive.")
+    path_at = at + _CENTRAL.size
+    extra_at = path_at + path_size
+    comment_at = extra_at + extra_size
+    path = contents[path_at:extra_at]
+    entry = Entry(
+        eRelativePath=path.decode("utf-8", "replace") if flags & _UTF8 else path.decode("cp437"),
+        eCompressionMethod=_method(method),
+        eEncryptionMethod=_encryption(flags, crc, time),
+        eLastModified=_from_dos(time, date),
+        eCRC32=crc,
+        eCompressedSize=size,
+        eUncompressedSize=full_size,
+        eExtraField=contents[extra_at:comment_at],
+        eFileComment=contents[comment_at : comment_at + comment_size],
+        eVersionMadeBy=made_by,
+        eInternalFileAttributes=internal,
+        eExternalFileAttributes=external,
+        eCompressedData=_contents_at(contents, shift + offset, size),
+    )
+    return (entry, comment_at + comment_size)
+
+
+def _signature_at(contents: bytes, at: int) -> Maybe[bytes]:
+    if contents[at : at + 4] != b"PK\5\5":
+        return nothing
+    size = int.from_bytes(contents[at + 4 : at + 6], "little")
+    return Just(contents[at + 6 : at + 6 + size])
+
+
+def _archive_in(contents: bytes) -> Archive:
+    end = _find_end(contents, len(contents))
+    *_, count_, size, start, comment_size = _END.unpack_from(contents, end)
+    # (a program that extracts the archive can be before it)
+    shift = 0 if contents[start : start + 4] in (b"PK\1\2", b"PK\5\6") else end - size - start
+
+    def step(place: (int; int)) -> T.Any:
+        left, at = place
+        if not left:
+            return None
+        _checked(contents[at : at + 4] == b"PK\1\2", "Did not find an entry's header")
+        entry, after = _entry_at(contents, shift, at)
+        return ((entry, after), (left - 1, after))
+
+    found: T.List[(Entry; int)] = list(unfold(step, (count_, shift + start)))
+    comment_at = end + _END.size
+    return Archive(
+        [entry for entry, _ in found],
+        _signature_at(contents, found[-1][1] if found else shift + start),
+        contents[comment_at : comment_at + comment_size],
+    )
+
+
+def toArchiveOrFail(contents: bytes) -> Either[str, Archive]:
+    """
+    toArchiveOrFail :: ByteString -> Either String Archive
+    """
+    try:
+        return Right(_archive_in(contents))
+    except _NotAnArchive as problem:
+        return Left(str(problem))
+
+
+def toArchive(contents: bytes) -> Archive =
+    """
+    toArchive :: ByteString -> Archive
+    -- raises an error if it isn't one
+    """
+    either(error, ident, toArchiveOrFail(contents))
+
+
+# Links:
+
+
+def entryCMode(entry: Entry) -> int =
+    """
+    entryCMode :: Entry -> CMode
+    -- the entry's type and permissions, if it was made on Unix
+    """
+    entry.eExternalFileAttributes >> 16
+
+
+def isEntrySymbolicLink(entry: Entry) -> bool =
+    """
+    isEntrySymbolicLink :: Entry -> Bool
+    """
+    _stat.S_ISLNK(entryCMode(entry))
+
+
+def symbolicLinkEntryTarget(entry: Entry) -> Maybe[str] =
+    """
+    symbolicLinkEntryTarget :: Entry -> Maybe FilePath
+    -- what an entry is a link to
+    """
+    (
+        Just(fromEntry(entry).decode("utf-8", "surrogateescape"))
+        if isEntrySymbolicLink(entry)
+        else nothing
+    )
+
+
+# Reading files:
+
+
+def _said(opts: ZipOption[], message: str) -> None:
+    if OptVerbose() in opts:
+        print(message, file=_sys.stderr)
+
+
+case def _located:
+    """Where a path goes in an archive."""
+    type(path: str, opts: ZipOption[]) -> str
+    case(path, [OptLocation(location, True)] + _) = _os.path.join(location, path)
+    case(path, [OptLocation(location, False)] + _) = _os.path.join(location, _os.path.basename(path))
+    case(path, [_] + rest) = _located(path, rest)
+    case(path, _) = path
+
+
+def _read_file(path: str) -> bytes:
+    with open(path, "rb") as file:
+        return file.read()
+
+
+def _read_entry(opts: ZipOption[], path: str) -> Entry:
+    status = _os.lstat(path)
+    is_link = _stat.S_ISLNK(status.st_mode)
+    is_directory = not is_link and _os.path.isdir(path)
+    whole = path + "/" if is_directory and not path.endswith("/") else path
+    contents = (
+        _os.fsencode(_os.readlink(path)) if is_link else b"" if is_directory else _read_file(path)
+    )
+    modified = int(status.st_mtime // 1)
+    entry = toEntry(_located(whole, opts), modified + _zone(modified), contents)._replace(
+        eExternalFileAttributes=status.st_mode << 16,
+        eVersionMadeBy=0x0300,
+    )
+    _said(opts, f"  adding: {entry.eRelativePath} ({_ratio(entry)})")
+    return entry
+
+
+def _ratio(entry: Entry) -> str:
+    """How an entry is compressed, and what that saves."""
+    saved = 1 - entry.eCompressedSize / entry.eUncompressedSize if entry.eUncompressedSize else 0
+    return match entry.eCompressionMethod:
+        case Deflate() = f"deflated {saved:.0%}"
+        case NoCompression() = f"stored {saved:.0%}"
+
+
+def readEntry(opts: ZipOption[], path: str) -> IO[Entry] =
+    """
+    readEntry :: [ZipOption] -> FilePath -> IO Entry
+    -- an entry for a file, a directory (without what's in it), or a link
+    """
+    IO(() => _read_entry(opts, path))
+
+
+def _with_contents(opts: ZipOption[], inside: str[], path: str) -> str$[]:
+    """A path, and everything in it, with links followed unless they're kept."""
+    if not _os.path.isdir(path) or OptPreserveSymbolicLinks() in opts and _os.path.islink(path):
+        return [path]
+    real = _os.path.realpath(path)
+    if real in inside:
+        # (a link to a directory that it's in, which would never end)
+        return []
+    inner = sorted(_os.listdir(path))
+    found = flatten(
+        _with_contents(opts, [*inside, real], name if path == "." else _os.path.join(path, name)) for name in inner
+    )
+    return found if path == "." else [path] :: found
+
+
+def _add_files(opts: ZipOption[], archive: Archive, paths: str$[]) -> Archive:
+    every = flatten(map(_with_contents$(opts, []), paths)) if OptRecursive() in opts else paths
+    entries = [_read_entry(opts, path) for path in dict.fromkeys(every)]
+    # (the first of any that end up with the same path)
+    added = {entry.eRelativePath: entry for entry in reversed(entries)}
+    kept = [entry for entry in archive.zEntries if _normalized(entry.eRelativePath) not in added]
+    firsts = [entry for entry in entries if added[entry.eRelativePath] is entry]
+    return archive._replace(zEntries=firsts + kept)
+
+
+def addFilesToArchive(opts: ZipOption[], archive: Archive, paths: str$[]) -> IO[Archive] =
+    """
+    addFilesToArchive :: [ZipOption] -> Archive -> [FilePath] -> IO Archive
+    -- with OptRecursive, all that's in directories too. They replace entries
+    --  that have the same paths
+    """
+    IO(() => _add_files(opts, archive, paths))
+
+
+# Writing files:
+
+
+def _check_path(path: str) -> None:
+    """Raises UnsafePath unless a path stays in the directory that it's from."""
+    native = path.replace("/", _os.sep)
+    parts = _parts(path)
+    depths = scan((depth, part) => depth + (-1 if part == ".." else 1), parts, 0)
+    if path.startswith("/") or _os.path.isabs(native) or _os.path.splitdrive(native)[0] or min(depths) < 0:
+        raise UnsafePath(path)
+
+
+case def _destination:
+    """The directory that entries go in."""
+    type(opts: ZipOption[]) -> str
+    case([OptDestination(path)] + _) = path
+    case([_] + rest) = _destination(rest)
+    case(_) = ""
+
+
+def _replace_file(path: str, contents: bytes) -> None:
+    """Writes a whole file, or if something goes wrong, leaves the old one."""
+    temporary = f"{path}.{_secrets.token_hex(4)}.tmp"
+    try:
+        with open(temporary, "xb") as file:
+            file.write(contents)
+        _os.replace(temporary, path)
+    except BaseException:
+        if _os.path.exists(temporary):
+            _os.remove(temporary)
+        raise
+
+
+def _write_contents(opts: ZipOption[], entry: Entry, path: str) -> None:
+    kind = "extracting" if entry.eCompressionMethod == NoCompression() else " inflating"
+    _said(opts, f"{kind}: {path}")
+    contents = fromEntry(entry)
+    if _zlib.crc32(contents) != entry.eCRC32:
+        raise CRC32Mismatch(path)
+    _replace_file(path, contents)
+    mode = entryCMode(entry) & 0o777
+    if entry.eVersionMadeBy >> 8 == 3 and mode:
+        _os.chmod(path, mode)
+
+
+def _write_entry(opts: ZipOption[], entry: Entry) -> Unit:
+    if isEncryptedEntry(entry):
+        raise CannotWriteEncryptedEntry(entry.eRelativePath)
+    _check_path(entry.eRelativePath)
+    path = _os.path.join(_destination(opts), entry.eRelativePath)
+    directory = _os.path.dirname(path)
+    if directory and not _os.path.isdir(directory):
+        _said(opts, f"  creating: {directory}")
+        _os.makedirs(directory, exist_ok=True)
+    if not path.endswith("/"):
+        _write_contents(opts, entry, path)
+    time = entry.eLastModified - _zone(entry.eLastModified)
+    _os.utime(path, (time, time))
+    return ()
+
+
+def writeEntry(opts: ZipOption[], entry: Entry) -> IO[Unit] =
+    """
+    writeEntry :: [ZipOption] -> Entry -> IO ()
+    -- writes the entry's file, in the destination if there is one, with its
+    --  time and permissions
+    """
+    IO(() => _write_entry(opts, entry))
+
+
+def _check_above(top: str, path: str) -> None:
+    """Raises UnsafePath if any directory that path is in is a link."""
+    above = scan(_os.path.join, _parts(path)[:-1], top)$[1:]
+    if any(map(_os.path.islink, above)):
+        raise UnsafePath(path)
+
+
+def _make_link(target: str, path: str) -> None:
+    try:
+        _os.symlink(target, path)
+    except FileExistsError:
+        _os.remove(path)
+        _os.symlink(target, path)
+
+
+def _write_link(opts: ZipOption[], entry: Entry) -> Unit:
+    if OptPreserveSymbolicLinks() not in opts or not isEntrySymbolicLink(entry):
+        return _write_entry(opts, entry)
+    _check_path(entry.eRelativePath)
+    top = _destination(opts)
+    _check_above(top, entry.eRelativePath)
+    path = _os.path.join(top, entry.eRelativePath)
+    target = fromEntry(entry).decode("utf-8", "surrogateescape")
+    _said(opts, f"linking {path} to {target}")
+    _os.makedirs(_os.path.dirname(path) or ".", exist_ok=True)
+    _make_link(target, path)
+    return ()
+
+
+def writeSymbolicLinkEntry(opts: ZipOption[], entry: Entry) -> IO[Unit] =
+    """
+    writeSymbolicLinkEntry :: [ZipOption] -> Entry -> IO ()
+    -- makes the link that an entry is, with OptPreserveSymbolicLinks. (What
+    --  it's to isn't checked, so don't use it for archives from strangers)
+    """
+    IO(() => _write_link(opts, entry))
+
+
+def _extract(opts: ZipOption[], archive: Archive) -> Unit:
+    links, others = archive.zEntries |> lift((,))(
+        filter$(isEntrySymbolicLink),
+        filter$((not) .. isEntrySymbolicLink),
+    )
+    # (links are last, so that nothing is written through them)
+    consume(map(_write_entry$(opts), others))
+    consume(map(_write_link$(opts), links))
+    return ()
+
+
+def extractFilesFromArchive(opts: ZipOption[], archive: Archive) -> IO[Unit] =
+    """
+    extractFilesFromArchive :: [ZipOption] -> Archive -> IO ()
+    """
+    IO(() => _extract(opts, archive))
+
+
+__all__ = [
+    "CompressionMethod",
+    "EncryptionMethod",
+    "Entry",
+    "Archive",
+    "ZipOption",
+    "ZipException",
+    "CRC32Mismatch",
+    "UnsafePath",
+    "CannotWriteEncryptedEntry",
+    "Zip64NotSupported",
+    "emptyArchive",
+    "filesInArchive",
+    "deleteEntryFromArchive",
+    "addEntryToArchive",
+    "findEntryByPath",
+    "fromEntry",
+    "isEncryptedEntry",
+    "toEntry",
+    "fromEncryptedEntry",
+    "fromArchive",
+    "toArchiveOrFail",
+    "toArchive",
+    "entryCMode",
+    "isEntrySymbolicLink",
+    "symbolicLinkEntryTarget",
+    "readEntry",
+    "addFilesToArchive",
+    "writeEntry",
+    "writeSymbolicLinkEntry",
+    "extractFilesFromArchive",
+    "Deflate",
+    "NoCompression",
+    "NoEncryption",
+    "PKWAREEncryption",
+    "OptRecursive",
+    "OptVerbose",
+    "OptDestination",
+    "OptLocation",
+    "OptPreserveSymbolicLinks",
+]

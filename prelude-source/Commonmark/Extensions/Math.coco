@@ -1,0 +1,104 @@
+"""
+Commonmark.Extensions.Math: TeX's math, "$x^2$" in a line or "$$x^2$$" on its own.
+"""
+
+import typing as T
+
+from prelude.base.classes import mconcat, \pure
+from prelude.base.do_notation import do
+from prelude.base.instances import instance, noInstance, overloaded
+from prelude.Commonmark.Html import Html, addAttribute, htmlInline, htmlRaw, htmlText
+from prelude.Commonmark.Inlines import InlineParser, getOutput, startsWith, withAttributes
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import Symbol, Tok, untokenize
+from prelude.Commonmark.TokParsers import anyTok, guard_, restOfLine, satisfyWord, symbol, whitespace
+from prelude.Text.Parsec import lazy, notFollowedBy, option, try_
+
+
+@overloaded
+def inlineMath(tp: T.Any, text: str) -> T.Any =
+    """
+    inlineMath :: HasMath a => Text -> a
+    -- first, it's given the type of the result, which implements this with a
+    --  static method __inlineMath__
+    """
+    noInstance("HasMath", tp)
+
+
+@overloaded
+def displayMath(tp: T.Any, text: str) -> T.Any =
+    """
+    displayMath :: HasMath a => Text -> a
+    -- first, it's given the type of the result, which implements this with a
+    --  static method __displayMath__
+    """
+    noInstance("HasMath", tp)
+
+
+def _math(kind: str, opening: str, text: str, closing: str) -> Html =
+    addAttribute(
+        ("class", "math " + kind),
+        htmlInline("span", mconcat([htmlRaw(opening), htmlText(text), htmlRaw(closing)])),
+    )
+
+
+@instance(Html)
+class _HtmlMath:
+    @staticmethod
+    def __inlineMath__(text: str) -> Html = _math("inline", "\\(", text, "\\)")
+
+    @staticmethod
+    def __displayMath__(text: str) -> Html = _math("display", "\\[", text, "\\]")
+
+
+@lazy
+@do
+async def _parse_math() -> InlineParser[T.Any]:
+    await symbol("$")
+    display = await option(False, symbol("$").__fmap__(const(True)))
+    if not display:
+        await notFollowedBy(whitespace)
+    contents = untokenize(await try_(_dollars(display, 0, ())))
+    output = await getOutput
+    if display:
+        return pure(displayMath(output, contents))
+    await guard_(contents and contents[-1] not in " \t\r\n")
+    # ("$5 and $6" are only prices)
+    await notFollowedBy(satisfyWord(word => word[0].isdigit()))
+    return pure(inlineMath(output, contents))
+
+
+@do
+async def _dollars(display: bool, depth: int, done: T.Any) -> InlineParser[T.List[Tok]]:
+    """The rest of the math, inside this many braces. (done has its tokens so far, with the last first.)"""
+    # (something that nobody would write)
+    await guard_(depth <= 1000)
+    tok = await anyTok
+    c = tok.tokContents
+    if c == "$" and depth == 0:
+        if not display or await option(False, symbol("$").__fmap__(const(True))):
+            return pure([*unfold(rest => rest or None, done)][::-1])
+    if c == "\\":
+        escaped = await anyTok
+        return _dollars(display, depth, (escaped, (tok, done)))
+    if c == "%":
+        comment = await restOfLine
+        return _dollars(display, depth, reduce((rest, t) => (t, rest), comment, (tok, done)))
+    if c == "}":
+        await guard_(depth > 0)
+    return _dollars(display, depth + (c == "{") - (c == "}"), (tok, done))
+
+
+#: parseMath :: (Monad m, HasMath a) => InlineParser m a
+parseMath: InlineParser[T.Any] = try_(_parse_math)
+
+#: mathSpec :: (Monad m, IsBlock il bl, IsInline il, HasMath il) => SyntaxSpec m il bl
+mathSpec = SyntaxSpec(syntaxInlineParsers=[startsWith([Symbol("$")], withAttributes(parseMath))])
+
+
+__all__ = [
+    "inlineMath",
+    "displayMath",
+    "parseMath",
+    "mathSpec",
+]

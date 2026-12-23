@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xa30cad5d
+# __coconut_hash__ = 0xd5515e81
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../prelude-source/tests/test_free_split.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -287,7 +287,7 @@ def test_Free_interpreters() -> None:  #89 (line in Coconut source)
             _coconut_match_set_name_n = _coconut_sentinel  #95 (line in Coconut source)
             n = _coconut_sentinel  #95 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_1, Say):  #95 (line in Coconut source)
-            _coconut_match_temp_2 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Say and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Say and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_match_data_fields(_coconut_case_match_to_1, Say, 'Say', 2)  #95 (line in Coconut source)
+            _coconut_match_temp_2 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Say and _coconut.len(_coconut_case_match_to_1) == 2 else _coconut_match_data_fields(_coconut_case_match_to_1, Say, 'Say', 2)  #95 (line in Coconut source)
             if _coconut_match_temp_2 is not None:  #95 (line in Coconut source)
                 _coconut_match_set_name_n = _coconut_match_temp_2[1]  #95 (line in Coconut source)
                 _coconut_case_match_check_1 = True  #95 (line in Coconut source)
@@ -301,7 +301,7 @@ def test_Free_interpreters() -> None:  #89 (line in Coconut source)
                 _coconut_match_set_name_cont = _coconut_sentinel  #97 (line in Coconut source)
                 cont = _coconut_sentinel  #97 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_1, Ask):  #97 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Ask and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Ask and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, Ask, 'Ask', 1)  #97 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_case_match_to_1 if _coconut_type(_coconut_case_match_to_1) is Ask and _coconut.len(_coconut_case_match_to_1) == 1 else _coconut_match_data_fields(_coconut_case_match_to_1, Ask, 'Ask', 1)  #97 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #97 (line in Coconut source)
                     _coconut_match_set_name_cont = _coconut_match_temp_3[0]  #97 (line in Coconut source)
                     _coconut_case_match_check_1 = True  #97 (line in Coconut source)
@@ -339,7 +339,7 @@ def test_Free_interpreters() -> None:  #89 (line in Coconut source)
             msg = _coconut_sentinel  #106 (line in Coconut source)
             nxt = _coconut_sentinel  #106 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_2, Say):  #106 (line in Coconut source)
-            _coconut_match_temp_4 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Say and _coconut.len(_coconut_case_match_to_2) == 2 else _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Say and _coconut.len(_coconut_case_match_to_2) == 2 else _coconut_match_data_fields(_coconut_case_match_to_2, Say, 'Say', 2)  #106 (line in Coconut source)
+            _coconut_match_temp_4 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Say and _coconut.len(_coconut_case_match_to_2) == 2 else _coconut_match_data_fields(_coconut_case_match_to_2, Say, 'Say', 2)  #106 (line in Coconut source)
             if _coconut_match_temp_4 is not None:  #106 (line in Coconut source)
                 _coconut_match_set_name_msg = _coconut_match_temp_4[0]  #106 (line in Coconut source)
                 _coconut_match_set_name_nxt = _coconut_match_temp_4[1]  #106 (line in Coconut source)
@@ -355,7 +355,7 @@ def test_Free_interpreters() -> None:  #89 (line in Coconut source)
                 _coconut_match_set_name_cont = _coconut_sentinel  #108 (line in Coconut source)
                 cont = _coconut_sentinel  #108 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_2, Ask):  #108 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Ask and _coconut.len(_coconut_case_match_to_2) == 1 else _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Ask and _coconut.len(_coconut_case_match_to_2) == 1 else _coconut_match_data_fields(_coconut_case_match_to_2, Ask, 'Ask', 1)  #108 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_case_match_to_2 if _coconut_type(_coconut_case_match_to_2) is Ask and _coconut.len(_coconut_case_match_to_2) == 1 else _coconut_match_data_fields(_coconut_case_match_to_2, Ask, 'Ask', 1)  #108 (line in Coconut source)
                 if _coconut_match_temp_5 is not None:  #108 (line in Coconut source)
                     _coconut_match_set_name_cont = _coconut_match_temp_5[0]  #108 (line in Coconut source)
                     _coconut_case_match_check_2 = True  #108 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xf48f11d2
+# __coconut_hash__ = 0x812aaa69
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../../prelude-source/Text/HTML/Scalpel/Select.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -23,7 +23,7 @@ either write `@` again or give it a list, on a selector that isn't just a str.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -263,7 +263,7 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #103 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: SelectNode, predicates: _coconut.typing.Sequence[AttributePredicate]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #103 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(SelectNamed, 2)[0] or SelectNamed) or _coconut.isinstance(self, _coconut.unhandled_data_type(SelectAny, 1)[0] or SelectAny) or _coconut.isinstance(self, _coconut.unhandled_data_type(SelectText, 0)[0] or SelectText):  #103 (line in Coconut source)
+            if _coconut.isinstance(self, SelectNamed) or _coconut.isinstance(self, SelectAny) or _coconut.isinstance(self, SelectText):  #103 (line in Coconut source)
                 pass  #103 (line in Coconut source)
             else:  #103 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #103 (line in Coconut source)
@@ -295,7 +295,7 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
                     _coconut_match_temp_0 = _coconut_match_args[0]  #106 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("predicates")  #106 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, SelectNamed):  #106 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, SelectNamed, 'SelectNamed', 2)  # type: _coconut.matched_fields  #106 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is SelectNamed and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, SelectNamed, 'SelectNamed', 2)  #106 (line in Coconut source)
                         _coconut_match_set_name_predicates = _coconut_match_temp_1  #106 (line in Coconut source)
                         if _coconut_match_temp_2 is not None:  #106 (line in Coconut source)
                             _coconut_match_set_name_name = _coconut_match_temp_2[0]  #106 (line in Coconut source)
@@ -321,7 +321,7 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
                     _coconut_match_temp_3 = _coconut_match_args[0]  #107 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("predicates")  #107 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, SelectAny):  #107 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, SelectAny, 'SelectAny', 1)  # type: _coconut.matched_fields  #107 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is SelectAny and _coconut.len(_coconut_match_temp_3) == 1 else _coconut_match_data_fields(_coconut_match_temp_3, SelectAny, 'SelectAny', 1)  #107 (line in Coconut source)
                         _coconut_match_set_name_predicates = _coconut_match_temp_4  #107 (line in Coconut source)
                         if _coconut_match_temp_5 is not None:  #107 (line in Coconut source)
                             _coconut_match_set_name_before = _coconut_match_temp_5[0]  #107 (line in Coconut source)
@@ -340,7 +340,7 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
                 if _coconut_match_args_len == 2:  #108 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[0]  #108 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_6, SelectText):  #108 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, SelectText, 'SelectText', 0)  # type: _coconut.matched_fields  #108 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is SelectText and _coconut.len(_coconut_match_temp_6) == 0 else _coconut_match_data_fields(_coconut_match_temp_6, SelectText, 'SelectText', 0)  #108 (line in Coconut source)
                         if _coconut_match_temp_7 is not None:  #108 (line in Coconut source)
                             if not _coconut_match_kwargs:  #108 (line in Coconut source)
                                 _coconut_match_check_0 = True  #108 (line in Coconut source)
@@ -383,7 +383,7 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
                     _coconut_match_temp_9 = _coconut_match_args[1]  #112 (line in Coconut source)
                     if (  #112 (line in Coconut source)
                         _coconut.isinstance(_coconut_match_temp_8, SelectNamed)) and (_coconut.isinstance(_coconut_match_temp_9, TagOpen)):  #113 (line in Coconut source)
-                        _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, SelectNamed, 'SelectNamed', 2)  # type: _coconut.matched_fields  #112 (line in Coconut source)
+                        _coconut_match_temp_10 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is SelectNamed and _coconut.len(_coconut_match_temp_8) == 2 else _coconut_match_data_fields(_coconut_match_temp_8, SelectNamed, 'SelectNamed', 2)  #112 (line in Coconut source)
                         _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_9, TagOpen, 'TagOpen', 2)  # type: _coconut.matched_fields  #112 (line in Coconut source)
                         if (_coconut_match_temp_10 is not None) and (_coconut_match_temp_11 is not None):  #112 (line in Coconut source)
                             _coconut_match_set_name_name = _coconut_match_temp_10[0]  #112 (line in Coconut source)
@@ -407,7 +407,7 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
                     _coconut_match_temp_12 = _coconut_match_args[0]  #115 (line in Coconut source)
                     _coconut_match_temp_13 = _coconut_match_args[1]  #115 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_12, SelectAny)) and (_coconut.isinstance(_coconut_match_temp_13, TagText)):  #115 (line in Coconut source)
-                        _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, SelectAny, 'SelectAny', 1)  # type: _coconut.matched_fields  #115 (line in Coconut source)
+                        _coconut_match_temp_14 = _coconut_match_temp_12 if _coconut_type(_coconut_match_temp_12) is SelectAny and _coconut.len(_coconut_match_temp_12) == 1 else _coconut_match_data_fields(_coconut_match_temp_12, SelectAny, 'SelectAny', 1)  #115 (line in Coconut source)
                         _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, TagText, 'TagText', 1)  # type: _coconut.matched_fields  #115 (line in Coconut source)
                         if (_coconut_match_temp_14 is not None) and (_coconut_match_temp_15 is not None):  #115 (line in Coconut source)
                             _coconut_match_temp_16 = _coconut_match_temp_14[0]  #115 (line in Coconut source)
@@ -431,7 +431,7 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
                     _coconut_match_temp_17 = _coconut_match_args[0]  #116 (line in Coconut source)
                     _coconut_match_temp_18 = _coconut_match_args[1]  #116 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_17, SelectAny)) and (_coconut.isinstance(_coconut_match_temp_18, TagOpen)):  #116 (line in Coconut source)
-                        _coconut_match_temp_19 = _coconut_match_fields(_coconut_match_temp_17, SelectAny, 'SelectAny', 1)  # type: _coconut.matched_fields  #116 (line in Coconut source)
+                        _coconut_match_temp_19 = _coconut_match_temp_17 if _coconut_type(_coconut_match_temp_17) is SelectAny and _coconut.len(_coconut_match_temp_17) == 1 else _coconut_match_data_fields(_coconut_match_temp_17, SelectAny, 'SelectAny', 1)  #116 (line in Coconut source)
                         _coconut_match_temp_20 = _coconut_match_fields(_coconut_match_temp_18, TagOpen, 'TagOpen', 2)  # type: _coconut.matched_fields  #116 (line in Coconut source)
                         if (_coconut_match_temp_19 is not None) and (_coconut_match_temp_20 is not None):  #116 (line in Coconut source)
                             _coconut_match_set_name_predicates = _coconut_match_temp_19[0]  #116 (line in Coconut source)
@@ -451,7 +451,7 @@ class _coconut_union_SelectNode(_coconut.union_base):  #94 (line in Coconut sour
                     _coconut_match_temp_21 = _coconut_match_args[0]  #117 (line in Coconut source)
                     _coconut_match_temp_22 = _coconut_match_args[1]  #117 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_21, SelectText)) and (_coconut.isinstance(_coconut_match_temp_22, TagText)):  #117 (line in Coconut source)
-                        _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_21, SelectText, 'SelectText', 0)  # type: _coconut.matched_fields  #117 (line in Coconut source)
+                        _coconut_match_temp_23 = _coconut_match_temp_21 if _coconut_type(_coconut_match_temp_21) is SelectText and _coconut.len(_coconut_match_temp_21) == 0 else _coconut_match_data_fields(_coconut_match_temp_21, SelectText, 'SelectText', 0)  #117 (line in Coconut source)
                         _coconut_match_temp_24 = _coconut_match_fields(_coconut_match_temp_22, TagText, 'TagText', 1)  # type: _coconut.matched_fields  #117 (line in Coconut source)
                         if (_coconut_match_temp_23 is not None) and (_coconut_match_temp_24 is not None):  #117 (line in Coconut source)
                             if not _coconut_match_kwargs:  #117 (line in Coconut source)

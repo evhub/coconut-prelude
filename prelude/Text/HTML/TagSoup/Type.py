@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x132086b2
+# __coconut_hash__ = 0xbceb47b1
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../../prelude-source/Text/HTML/TagSoup/Type.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -17,7 +17,7 @@ The text of a tag is a str, or bytes if the page was.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -118,6 +118,7 @@ else:  #16 (line in Coconut source)
 
 _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_variance=True)  #19 (line in Coconut source)
 _coconut_typevar_R_0 = _coconut.typing.TypeVar("_coconut_typevar_R_0", infer_variance=True)  #34 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_Tag: 'Tag[_coconut.typing.Any]'  #19 (line in Coconut source)
 class _coconut_union_Tag(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_S_1]):  #19 (line in Coconut source)
     """
     data Tag str = TagOpen str [Attribute str] | TagClose str | TagText str
@@ -137,7 +138,7 @@ class _coconut_union_Tag(_coconut.union_base, _coconut.typing.Generic[_coconut_t
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #34 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[TagOpen[_coconut_typevar_S_1], TagClose[_coconut_typevar_S_1], TagText[_coconut_typevar_S_1], TagComment[_coconut_typevar_S_1], TagWarning[_coconut_typevar_S_1], TagPosition[_coconut_typevar_S_1]], func: _coconut.typing.Callable[[_coconut_typevar_S_1], _coconut_typevar_R_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #34 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(TagOpen, 2)[0] or TagOpen) or _coconut.isinstance(self, _coconut.unhandled_data_type(TagPosition, 2)[0] or TagPosition) or _coconut.isinstance(self, _coconut.unhandled_data_type(TagClose, 1)[0] or TagClose) or _coconut.isinstance(self, _coconut.unhandled_data_type(TagText, 1)[0] or TagText) or _coconut.isinstance(self, _coconut.unhandled_data_type(TagComment, 1)[0] or TagComment) or _coconut.isinstance(self, _coconut.unhandled_data_type(TagWarning, 1)[0] or TagWarning):  #34 (line in Coconut source)
+            if _coconut.isinstance(self, TagOpen) or _coconut.isinstance(self, TagPosition) or _coconut.isinstance(self, TagClose) or _coconut.isinstance(self, TagText) or _coconut.isinstance(self, TagComment) or _coconut.isinstance(self, TagWarning):  #34 (line in Coconut source)
                 pass  #34 (line in Coconut source)
             else:  #34 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #34 (line in Coconut source)
@@ -167,7 +168,7 @@ class _coconut_union_Tag(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                     _coconut_match_temp_0 = _coconut_match_args[0]  #36 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #36 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, TagOpen):  #36 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, TagOpen, 'TagOpen', 2)  # type: _coconut.matched_fields  #36 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is TagOpen and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, TagOpen, 'TagOpen', 2)  #36 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_1  #36 (line in Coconut source)
                         if _coconut_match_temp_2 is not None:  #36 (line in Coconut source)
                             _coconut_match_set_name_name = _coconut_match_temp_2[0]  #36 (line in Coconut source)
@@ -192,7 +193,7 @@ class _coconut_union_Tag(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                 if _coconut_match_args_len == 2:  #38 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[0]  #38 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, TagPosition):  #38 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, TagPosition, 'TagPosition', 2)  # type: _coconut.matched_fields  #38 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is TagPosition and _coconut.len(_coconut_match_temp_3) == 2 else _coconut_match_data_fields(_coconut_match_temp_3, TagPosition, 'TagPosition', 2)  #38 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #38 (line in Coconut source)
                             _coconut_match_set_name_row = _coconut_match_temp_4[0]  #38 (line in Coconut source)
                             _coconut_match_set_name_column = _coconut_match_temp_4[1]  #38 (line in Coconut source)
@@ -216,7 +217,7 @@ class _coconut_union_Tag(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                     _coconut_match_temp_5 = _coconut_match_args[0]  #39 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #39 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_5, TagClose):  #39 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, TagClose, 'TagClose', 1)  # type: _coconut.matched_fields  #39 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is TagClose and _coconut.len(_coconut_match_temp_5) == 1 else _coconut_match_data_fields(_coconut_match_temp_5, TagClose, 'TagClose', 1)  #39 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_6  #39 (line in Coconut source)
                         if _coconut_match_temp_7 is not None:  #39 (line in Coconut source)
                             _coconut_match_set_name_name = _coconut_match_temp_7[0]  #39 (line in Coconut source)
@@ -240,7 +241,7 @@ class _coconut_union_Tag(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                     _coconut_match_temp_8 = _coconut_match_args[0]  #40 (line in Coconut source)
                     _coconut_match_temp_9 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #40 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_8, TagText):  #40 (line in Coconut source)
-                        _coconut_match_temp_10 = _coconut_match_fields(_coconut_match_temp_8, TagText, 'TagText', 1)  # type: _coconut.matched_fields  #40 (line in Coconut source)
+                        _coconut_match_temp_10 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is TagText and _coconut.len(_coconut_match_temp_8) == 1 else _coconut_match_data_fields(_coconut_match_temp_8, TagText, 'TagText', 1)  #40 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_9  #40 (line in Coconut source)
                         if _coconut_match_temp_10 is not None:  #40 (line in Coconut source)
                             _coconut_match_set_name_text = _coconut_match_temp_10[0]  #40 (line in Coconut source)
@@ -264,7 +265,7 @@ class _coconut_union_Tag(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                     _coconut_match_temp_11 = _coconut_match_args[0]  #41 (line in Coconut source)
                     _coconut_match_temp_12 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #41 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_11, TagComment):  #41 (line in Coconut source)
-                        _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_11, TagComment, 'TagComment', 1)  # type: _coconut.matched_fields  #41 (line in Coconut source)
+                        _coconut_match_temp_13 = _coconut_match_temp_11 if _coconut_type(_coconut_match_temp_11) is TagComment and _coconut.len(_coconut_match_temp_11) == 1 else _coconut_match_data_fields(_coconut_match_temp_11, TagComment, 'TagComment', 1)  #41 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_12  #41 (line in Coconut source)
                         if _coconut_match_temp_13 is not None:  #41 (line in Coconut source)
                             _coconut_match_set_name_text = _coconut_match_temp_13[0]  #41 (line in Coconut source)
@@ -288,7 +289,7 @@ class _coconut_union_Tag(_coconut.union_base, _coconut.typing.Generic[_coconut_t
                     _coconut_match_temp_14 = _coconut_match_args[0]  #42 (line in Coconut source)
                     _coconut_match_temp_15 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #42 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_14, TagWarning):  #42 (line in Coconut source)
-                        _coconut_match_temp_16 = _coconut_match_fields(_coconut_match_temp_14, TagWarning, 'TagWarning', 1)  # type: _coconut.matched_fields  #42 (line in Coconut source)
+                        _coconut_match_temp_16 = _coconut_match_temp_14 if _coconut_type(_coconut_match_temp_14) is TagWarning and _coconut.len(_coconut_match_temp_14) == 1 else _coconut_match_data_fields(_coconut_match_temp_14, TagWarning, 'TagWarning', 1)  #42 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_15  #42 (line in Coconut source)
                         if _coconut_match_temp_16 is not None:  #42 (line in Coconut source)
                             _coconut_match_set_name_text = _coconut_match_temp_16[0]  #42 (line in Coconut source)

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xca0b33d2
+# __coconut_hash__ = 0xb5b9adc5
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Data/Bifunctor/Sum.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Data.Bifunctor.Sum (the bifunctors package): one of two Bifunctors.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -143,7 +143,7 @@ class _coconut_union_Sum(_coconut.union_base):  #15 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #37 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: Sum, func: _coconut.typing.Callable[[T.Any], Sum]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #37 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(L2, 1)[0] or L2) or _coconut.isinstance(self, _coconut.unhandled_data_type(R2, 1)[0] or R2):  #37 (line in Coconut source)
+            if _coconut.isinstance(self, L2) or _coconut.isinstance(self, R2):  #37 (line in Coconut source)
                 pass  #37 (line in Coconut source)
             else:  #37 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #37 (line in Coconut source)
@@ -168,7 +168,7 @@ class _coconut_union_Sum(_coconut.union_base):  #15 (line in Coconut source)
                     _coconut_match_set_name_self = _coconut_match_args[0]  #39 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #39 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, L2):  #39 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, L2, 'L2', 1)  # type: _coconut.matched_fields  #39 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_data_fields(_coconut_match_temp_0, L2, 'L2', 1)  #39 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #39 (line in Coconut source)
                             if not _coconut_match_kwargs:  #39 (line in Coconut source)
                                 _coconut_match_check_0 = True  #39 (line in Coconut source)
@@ -188,7 +188,7 @@ class _coconut_union_Sum(_coconut.union_base):  #15 (line in Coconut source)
                     _coconut_match_temp_2 = _coconut_match_args[0]  #40 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #40 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, R2):  #40 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, R2, 'R2', 1)  # type: _coconut.matched_fields  #40 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_data_fields(_coconut_match_temp_2, R2, 'R2', 1)  #40 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_3  #40 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #40 (line in Coconut source)
                             _coconut_match_set_name_q = _coconut_match_temp_4[0]  #40 (line in Coconut source)

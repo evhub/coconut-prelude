@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xbcadd9b5
+# __coconut_hash__ = 0x6f5edd68
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Data/Aeson/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -56,7 +56,7 @@ functions field, fieldMaybe, and pair; (.!=) is an operator.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -235,7 +235,7 @@ class _coconut_union_Value(_coconut.union_base):  #102 (line in Coconut source)
             _coconut_match_set_name_items = _coconut_sentinel  #129 (line in Coconut source)
             items = _coconut_sentinel  #129 (line in Coconut source)
         if _coconut.isinstance(_coconut_case_match_to_0, Object):  #129 (line in Coconut source)
-            _coconut_match_temp_0 = _coconut_match_fields(_coconut_case_match_to_0, Object, 'Object', 1)  # type: _coconut.matched_fields  #129 (line in Coconut source)
+            _coconut_match_temp_0 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Object and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, Object, 'Object', 1)  #129 (line in Coconut source)
             if _coconut_match_temp_0 is not None:  #129 (line in Coconut source)
                 _coconut_match_set_name_items = _coconut_match_temp_0[0]  #129 (line in Coconut source)
                 _coconut_case_match_check_0 = True  #129 (line in Coconut source)
@@ -249,7 +249,7 @@ class _coconut_union_Value(_coconut.union_base):  #102 (line in Coconut source)
                 _coconut_match_set_name_elems = _coconut_sentinel  #130 (line in Coconut source)
                 elems = _coconut_sentinel  #130 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Array):  #130 (line in Coconut source)
-                _coconut_match_temp_1 = _coconut_match_fields(_coconut_case_match_to_0, Array, 'Array', 1)  # type: _coconut.matched_fields  #130 (line in Coconut source)
+                _coconut_match_temp_1 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Array and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, Array, 'Array', 1)  #130 (line in Coconut source)
                 if _coconut_match_temp_1 is not None:  #130 (line in Coconut source)
                     _coconut_match_set_name_elems = _coconut_match_temp_1[0]  #130 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #130 (line in Coconut source)
@@ -263,7 +263,7 @@ class _coconut_union_Value(_coconut.union_base):  #102 (line in Coconut source)
                 _coconut_match_set_name_text = _coconut_sentinel  #131 (line in Coconut source)
                 text = _coconut_sentinel  #131 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, String):  #131 (line in Coconut source)
-                _coconut_match_temp_2 = _coconut_match_fields(_coconut_case_match_to_0, String, 'String', 1)  # type: _coconut.matched_fields  #131 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is String and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, String, 'String', 1)  #131 (line in Coconut source)
                 if _coconut_match_temp_2 is not None:  #131 (line in Coconut source)
                     _coconut_match_set_name_text = _coconut_match_temp_2[0]  #131 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #131 (line in Coconut source)
@@ -277,7 +277,7 @@ class _coconut_union_Value(_coconut.union_base):  #102 (line in Coconut source)
                 _coconut_match_set_name_n = _coconut_sentinel  #132 (line in Coconut source)
                 n = _coconut_sentinel  #132 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Number):  #132 (line in Coconut source)
-                _coconut_match_temp_3 = _coconut_match_fields(_coconut_case_match_to_0, Number, 'Number', 1)  # type: _coconut.matched_fields  #132 (line in Coconut source)
+                _coconut_match_temp_3 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Number and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, Number, 'Number', 1)  #132 (line in Coconut source)
                 if _coconut_match_temp_3 is not None:  #132 (line in Coconut source)
                     _coconut_match_set_name_n = _coconut_match_temp_3[0]  #132 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #132 (line in Coconut source)
@@ -291,7 +291,7 @@ class _coconut_union_Value(_coconut.union_base):  #102 (line in Coconut source)
                 _coconut_match_set_name_b = _coconut_sentinel  #133 (line in Coconut source)
                 b = _coconut_sentinel  #133 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Bool):  #133 (line in Coconut source)
-                _coconut_match_temp_4 = _coconut_match_fields(_coconut_case_match_to_0, Bool, 'Bool', 1)  # type: _coconut.matched_fields  #133 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Bool and _coconut.len(_coconut_case_match_to_0) == 1 else _coconut_match_data_fields(_coconut_case_match_to_0, Bool, 'Bool', 1)  #133 (line in Coconut source)
                 if _coconut_match_temp_4 is not None:  #133 (line in Coconut source)
                     _coconut_match_set_name_b = _coconut_match_temp_4[0]  #133 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #133 (line in Coconut source)
@@ -303,7 +303,7 @@ class _coconut_union_Value(_coconut.union_base):  #102 (line in Coconut source)
             if TYPE_CHECKING:  #134 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #134 (line in Coconut source)
             if _coconut.isinstance(_coconut_case_match_to_0, Null):  #134 (line in Coconut source)
-                _coconut_match_temp_5 = _coconut_match_fields(_coconut_case_match_to_0, Null, 'Null', 0)  # type: _coconut.matched_fields  #134 (line in Coconut source)
+                _coconut_match_temp_5 = _coconut_case_match_to_0 if _coconut_type(_coconut_case_match_to_0) is Null and _coconut.len(_coconut_case_match_to_0) == 0 else _coconut_match_data_fields(_coconut_case_match_to_0, Null, 'Null', 0)  #134 (line in Coconut source)
                 if _coconut_match_temp_5 is not None:  #134 (line in Coconut source)
                     _coconut_case_match_check_0 = True  #134 (line in Coconut source)
             if _coconut_case_match_check_0 is True:  #134 (line in Coconut source)
@@ -313,7 +313,7 @@ class _coconut_union_Value(_coconut.union_base):  #102 (line in Coconut source)
         if _coconut_case_match_check_0 is False:  #128 (line in Coconut source)
             if TYPE_CHECKING:  #128 (line in Coconut source)
                 _coconut_case_match_to_0 = _coconut_case_match_to_0_orig  #128 (line in Coconut source)
-                if _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Object, 1)[0] or Object) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Array, 1)[0] or Array) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(String, 1)[0] or String) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Number, 1)[0] or Number) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Bool, 1)[0] or Bool) or _coconut.isinstance(_coconut_case_match_to_0, _coconut.unhandled_data_type(Null, 0)[0] or Null):  #128 (line in Coconut source)
+                if _coconut.isinstance(_coconut_case_match_to_0, Object) or _coconut.isinstance(_coconut_case_match_to_0, Array) or _coconut.isinstance(_coconut_case_match_to_0, String) or _coconut.isinstance(_coconut_case_match_to_0, Number) or _coconut.isinstance(_coconut_case_match_to_0, Bool) or _coconut.isinstance(_coconut_case_match_to_0, Null):  #128 (line in Coconut source)
                     _coconut.match_already_handled()  #128 (line in Coconut source)
                 else:  #128 (line in Coconut source)
                     _coconut.match_must_be_total(_coconut_case_match_to_0)  #128 (line in Coconut source)

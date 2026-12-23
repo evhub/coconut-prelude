@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1ded20b
+# __coconut_hash__ = 0x182144ab
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../prelude-source/tests/test_handles.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -172,257 +172,264 @@ def error_type(action: IO[T.Any]) -> T.Any:  # type: ignore  #77 (line in Coconu
 if not TYPE_CHECKING: _coconut_lazy_annotate_def(error_type)  # type: ignore  #77 (line in Coconut source)
 
 
-def test_seeking(tmp_path: T.Any) -> None:  #80 (line in Coconut source)
-    path = str(tmp_path / "f.txt")  #81 (line in Coconut source)
-    unIO(writeFile(path, "hello world\n"))  #82 (line in Coconut source)
-
-    @do  #84 (line in Coconut source)
-    async def read_around(h: T.Any) -> IO[T.List[T.Any]]:  #85 (line in Coconut source)
-        size = await hFileSize(h)  #86 (line in Coconut source)
-        await hSeek(h, AbsoluteSeek(), 6)  #87 (line in Coconut source)
-        world = await hGetLine(h)  #88 (line in Coconut source)
-        await hSeek(h, SeekFromEnd(), -6)  #89 (line in Coconut source)
-        w = await hLookAhead(h)  #90 (line in Coconut source)
-        posn = await hGetPosn(h)  #91 (line in Coconut source)
-        await hSeek(h, RelativeSeek(), 1)  #92 (line in Coconut source)
-        o = await hGetChar(h)  #93 (line in Coconut source)
-        await hSetPosn(posn)  #94 (line in Coconut source)
-        pos = await hTell(h)  #95 (line in Coconut source)
-        eof = await hIsEOF(h)  #96 (line in Coconut source)
-        rest = await hGetContents(h)  #97 (line in Coconut source)
-        at_end = await hIsEOF(h)  #98 (line in Coconut source)
-        return IO.__pure__([size, world, w, o, pos, eof, rest, at_end])  #99 (line in Coconut source)
+def test_read_write_mode_creates(tmp_path):  #80 (line in Coconut source)
+    path = str(tmp_path / "new")  #81 (line in Coconut source)
+    unIO(withFile(path, ReadWriteMode(), _coconut_complex_partial(hPutStr, {1: "hello"}, 2, ())))  #82 (line in Coconut source)
+    assert unIO(withFile(path, ReadWriteMode(), hGetLine)) == "hello"  #83 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_around, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #84 (line in Coconut source)
+
+def test_seeking(tmp_path: T.Any) -> None:  #86 (line in Coconut source)
+    path = str(tmp_path / "f.txt")  #87 (line in Coconut source)
+    unIO(writeFile(path, "hello world\n"))  #88 (line in Coconut source)
+
+    @do  #90 (line in Coconut source)
+    async def read_around(h: T.Any) -> IO[T.List[T.Any]]:  #91 (line in Coconut source)
+        size = await hFileSize(h)  #92 (line in Coconut source)
+        await hSeek(h, AbsoluteSeek(), 6)  #93 (line in Coconut source)
+        world = await hGetLine(h)  #94 (line in Coconut source)
+        await hSeek(h, SeekFromEnd(), -6)  #95 (line in Coconut source)
+        w = await hLookAhead(h)  #96 (line in Coconut source)
+        posn = await hGetPosn(h)  #97 (line in Coconut source)
+        await hSeek(h, RelativeSeek(), 1)  #98 (line in Coconut source)
+        o = await hGetChar(h)  #99 (line in Coconut source)
+        await hSetPosn(posn)  #100 (line in Coconut source)
+        pos = await hTell(h)  #101 (line in Coconut source)
+        eof = await hIsEOF(h)  #102 (line in Coconut source)
+        rest = await hGetContents(h)  #103 (line in Coconut source)
+        at_end = await hIsEOF(h)  #104 (line in Coconut source)
+        return IO.__pure__([size, world, w, o, pos, eof, rest, at_end])  #105 (line in Coconut source)
 
 
-    expected = [12, "world", "w", "o", 6, False, "world\n", True]  #101 (line in Coconut source)
-    assert unIO(withFile(path, ReadMode(), read_around)) == expected  #102 (line in Coconut source)
-    assert error_type(withFile(path, ReadMode(), _coconut_complex_partial(hSeek, {1: AbsoluteSeek(), 2: -1}, 3, ()))) == InvalidArgument()  #103 (line in Coconut source)
-    assert (  #104 (line in Coconut source)
-        unIO(withBinaryFile(path, ReadMode(), lambda h: hSeek(h, SeekFromEnd(), -3).__bind__(lambda _: hGetContents(h))))  #105 (line in Coconut source)
-        == b"ld\n")  #106 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_around, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #90 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_seeking)  #80 (line in Coconut source)
+    expected = [12, "world", "w", "o", 6, False, "world\n", True]  #107 (line in Coconut source)
+    assert unIO(withFile(path, ReadMode(), read_around)) == expected  #108 (line in Coconut source)
+    assert error_type(withFile(path, ReadMode(), _coconut_complex_partial(hSeek, {1: AbsoluteSeek(), 2: -1}, 3, ()))) == InvalidArgument()  #109 (line in Coconut source)
+    assert (  #110 (line in Coconut source)
+        unIO(withBinaryFile(path, ReadMode(), lambda h: hSeek(h, SeekFromEnd(), -3).__bind__(lambda _: hGetContents(h))))  #111 (line in Coconut source)
+        == b"ld\n")  #112 (line in Coconut source)
 
 
-def test_file_size(tmp_path: T.Any) -> None:  #110 (line in Coconut source)
-    path = str(tmp_path / "f.txt")  #111 (line in Coconut source)
-    unIO(writeFile(path, "hello world"))  #112 (line in Coconut source)
-    unIO(withFile(path, ReadWriteMode(), _coconut_complex_partial(hSetFileSize, {1: 5}, 2, ())))  #113 (line in Coconut source)
-    assert unIO(readFile(path)) == "hello"  #114 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_seeking)  #86 (line in Coconut source)
+
+
+def test_file_size(tmp_path: T.Any) -> None:  #116 (line in Coconut source)
+    path = str(tmp_path / "f.txt")  #117 (line in Coconut source)
+    unIO(writeFile(path, "hello world"))  #118 (line in Coconut source)
+    unIO(withFile(path, ReadWriteMode(), _coconut_complex_partial(hSetFileSize, {1: 5}, 2, ())))  #119 (line in Coconut source)
+    assert unIO(readFile(path)) == "hello"  #120 (line in Coconut source)
 # what's been written counts, even if it's still in the buffer
-    assert unIO(withFile(path, WriteMode(), lambda h: hPutStr(h, "abc").__bind__(lambda _: hFileSize(h)))) == 3  #116 (line in Coconut source)
+    assert unIO(withFile(path, WriteMode(), lambda h: hPutStr(h, "abc").__bind__(lambda _: hFileSize(h)))) == 3  #122 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_file_size)  #110 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_file_size)  #116 (line in Coconut source)
 
 
-def test_handle_properties(tmp_path: T.Any) -> None:  #119 (line in Coconut source)
-    path = str(tmp_path / "f.txt")  #120 (line in Coconut source)
-    h = unIO(openFile(path, WriteMode()))  #121 (line in Coconut source)
-    queries = [hIsOpen, hIsClosed, hIsReadable, hIsWritable, hIsSeekable, hIsTerminalDevice]  #122 (line in Coconut source)
-    assert [unIO(query(h)) for query in queries] == [True, False, False, True, True, False]  #123 (line in Coconut source)
-    assert unIO(hShow(h)) == f"{{loc={path},type=writable,buffering=block (default)}}"  #124 (line in Coconut source)
-    unIO(hClose(h))  #125 (line in Coconut source)
-    assert (unIO(hIsOpen(h)), unIO(hIsClosed(h))) == (False, True)  #126 (line in Coconut source)
-    assert unIO(hShow(h)) == f"{{loc={path},type=closed}}"  #127 (line in Coconut source)
+def test_handle_properties(tmp_path: T.Any) -> None:  #125 (line in Coconut source)
+    path = str(tmp_path / "f.txt")  #126 (line in Coconut source)
+    h = unIO(openFile(path, WriteMode()))  #127 (line in Coconut source)
+    queries = [hIsOpen, hIsClosed, hIsReadable, hIsWritable, hIsSeekable, hIsTerminalDevice]  #128 (line in Coconut source)
+    assert [unIO(query(h)) for query in queries] == [True, False, False, True, True, False]  #129 (line in Coconut source)
+    assert unIO(hShow(h)) == f"{{loc={path},type=writable,buffering=block (default)}}"  #130 (line in Coconut source)
+    unIO(hClose(h))  #131 (line in Coconut source)
+    assert (unIO(hIsOpen(h)), unIO(hIsClosed(h))) == (False, True)  #132 (line in Coconut source)
+    assert unIO(hShow(h)) == f"{{loc={path},type=closed}}"  #133 (line in Coconut source)
 # closing twice is fine, but nothing else is
-    unIO(hClose(h))  #129 (line in Coconut source)
-    closed_ops = [hGetLine(h), hGetContents(h), hPutStr(h, "x"), hIsEOF(h), hFlush(h), hTell(h), hIsReadable(h)]  #130 (line in Coconut source)
-    errs = [raised(_coconut_implicit_lambda(lambda _=None: unIO(op))) for op in closed_ops]  #131 (line in Coconut source)
-    assert all((isIllegalOperation(err) for err in errs))  # type: ignore  #132 (line in Coconut source)
+    unIO(hClose(h))  #135 (line in Coconut source)
+    closed_ops = [hGetLine(h), hGetContents(h), hPutStr(h, "x"), hIsEOF(h), hFlush(h), hTell(h), hIsReadable(h)]  #136 (line in Coconut source)
+    errs = [raised(_coconut_implicit_lambda(lambda _=None: unIO(op))) for op in closed_ops]  #137 (line in Coconut source)
+    assert all((isIllegalOperation(err) for err in errs))  # type: ignore  #138 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_handle_properties)  #119 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_handle_properties)  #125 (line in Coconut source)
 
 
-def test_buffering(tmp_path: T.Any) -> None:  #135 (line in Coconut source)
-    path = str(tmp_path / "f.txt")  #136 (line in Coconut source)
+def test_buffering(tmp_path: T.Any) -> None:  #141 (line in Coconut source)
+    path = str(tmp_path / "f.txt")  #142 (line in Coconut source)
 
-    @do  #138 (line in Coconut source)
-    async def sizes(h: T.Any) -> IO[T.List[T.Any]]:  #139 (line in Coconut source)
-        default = await hGetBuffering(h)  #140 (line in Coconut source)
-        await hPutStr(h, "a\n")  #141 (line in Coconut source)
-        blocked = await IO(lambda: os.path.getsize(path))  #142 (line in Coconut source)
-        await hSetBuffering(h, LineBuffering())  #143 (line in Coconut source)
-        await hPutStr(h, "b\nc")  #144 (line in Coconut source)
-        await hPutStr(h, "d")  #145 (line in Coconut source)
-        lined = await IO(lambda: os.path.getsize(path))  #146 (line in Coconut source)
-        await hSetBuffering(h, NoBuffering())  #147 (line in Coconut source)
-        await hPutStr(h, "e")  #148 (line in Coconut source)
-        unbuffered = await IO(lambda: os.path.getsize(path))  #149 (line in Coconut source)
-        mode = await hGetBuffering(h)  #150 (line in Coconut source)
-        return IO.__pure__([default, blocked, lined >= 4, unbuffered, mode])  #151 (line in Coconut source)
-
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizes, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #138 (line in Coconut source)
+    @do  #144 (line in Coconut source)
+    async def sizes(h: T.Any) -> IO[T.List[T.Any]]:  #145 (line in Coconut source)
+        default = await hGetBuffering(h)  #146 (line in Coconut source)
+        await hPutStr(h, "a\n")  #147 (line in Coconut source)
+        blocked = await IO(lambda: os.path.getsize(path))  #148 (line in Coconut source)
+        await hSetBuffering(h, LineBuffering())  #149 (line in Coconut source)
+        await hPutStr(h, "b\nc")  #150 (line in Coconut source)
+        await hPutStr(h, "d")  #151 (line in Coconut source)
+        lined = await IO(lambda: os.path.getsize(path))  #152 (line in Coconut source)
+        await hSetBuffering(h, NoBuffering())  #153 (line in Coconut source)
+        await hPutStr(h, "e")  #154 (line in Coconut source)
+        unbuffered = await IO(lambda: os.path.getsize(path))  #155 (line in Coconut source)
+        mode = await hGetBuffering(h)  #156 (line in Coconut source)
+        return IO.__pure__([default, blocked, lined >= 4, unbuffered, mode])  #157 (line in Coconut source)
 
 
-    assert unIO(withFile(path, WriteMode(), sizes)) == [BlockBuffering(nothing), 0, True, 7, NoBuffering()]  #153 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(sizes, None, lambda: {"T": lambda: T, "IO": lambda: IO})  #144 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_buffering)  #135 (line in Coconut source)
+    assert unIO(withFile(path, WriteMode(), sizes)) == [BlockBuffering(nothing), 0, True, 7, NoBuffering()]  #159 (line in Coconut source)
 
 
-def test_encodings(tmp_path: T.Any) -> None:  #156 (line in Coconut source)
-    path = str(tmp_path / "f.txt")  #157 (line in Coconut source)
-
-    @_coconut_tco  #159 (line in Coconut source)
-    def write_as(encoding: TextEncoding) -> bytes:  #159 (line in Coconut source)
-        unIO(withFile(path, WriteMode(), lambda h: hSetEncoding(h, encoding).__bind__(lambda _: hPutStr(h, "é"))))  #160 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)(withBinaryFile(path, ReadMode(), hGetContents))  # type: ignore  #161 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_as, None, lambda: {"TextEncoding": lambda: TextEncoding, "bytes": lambda: bytes})  #159 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_buffering)  #141 (line in Coconut source)
 
 
-    assert [write_as(enc) for enc in (utf8, latin1, utf16le, utf8_bom)] == [  #163 (line in Coconut source)
-        b"\xc3\xa9", b"\xe9", b"\xe9\x00", b"\xef\xbb\xbf\xc3\xa9"]  #164 (line in Coconut source)
-    assert unIO(withFile(path, WriteMode(), lambda h: hSetEncoding(h, utf8).__bind__(lambda _: hGetEncoding(h)))).x.codec == "utf-8"  # type: ignore  #166 (line in Coconut source)
-    assert unIO(withBinaryFile(path, ReadMode(), hGetEncoding)) == nothing  #167 (line in Coconut source)
-    ascii_ignore = unIO(mkTextEncoding("ASCII//IGNORE"))  #168 (line in Coconut source)
-    assert show(ascii_ignore) == "ASCII//IGNORE"  #169 (line in Coconut source)
-    assert write_as(ascii_ignore) == b""  #170 (line in Coconut source)
-    assert error_type(mkTextEncoding("no-such-encoding")) == InvalidArgument()  #171 (line in Coconut source)
-    assert error_type(mkTextEncoding("UTF-8//NOPE")) == InvalidArgument()  #172 (line in Coconut source)
-    assert error_type(withBinaryFile(path, ReadMode(), _coconut_complex_partial(hSetEncoding, {1: utf8}, 2, ()))) == UnsupportedOperation()  #173 (line in Coconut source)
+def test_encodings(tmp_path: T.Any) -> None:  #162 (line in Coconut source)
+    path = str(tmp_path / "f.txt")  #163 (line in Coconut source)
+
+    @_coconut_tco  #165 (line in Coconut source)
+    def write_as(encoding: TextEncoding) -> bytes:  #165 (line in Coconut source)
+        unIO(withFile(path, WriteMode(), lambda h: hSetEncoding(h, encoding).__bind__(lambda _: hPutStr(h, "é"))))  #166 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)(withBinaryFile(path, ReadMode(), hGetContents))  # type: ignore  #167 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_as, None, lambda: {"TextEncoding": lambda: TextEncoding, "bytes": lambda: bytes})  #165 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encodings)  #156 (line in Coconut source)
+    assert [write_as(enc) for enc in (utf8, latin1, utf16le, utf8_bom)] == [  #169 (line in Coconut source)
+        b"\xc3\xa9", b"\xe9", b"\xe9\x00", b"\xef\xbb\xbf\xc3\xa9"]  #170 (line in Coconut source)
+    assert unIO(withFile(path, WriteMode(), lambda h: hSetEncoding(h, utf8).__bind__(lambda _: hGetEncoding(h)))).x.codec == "utf-8"  # type: ignore  #172 (line in Coconut source)
+    assert unIO(withBinaryFile(path, ReadMode(), hGetEncoding)) == nothing  #173 (line in Coconut source)
+    ascii_ignore = unIO(mkTextEncoding("ASCII//IGNORE"))  #174 (line in Coconut source)
+    assert show(ascii_ignore) == "ASCII//IGNORE"  #175 (line in Coconut source)
+    assert write_as(ascii_ignore) == b""  #176 (line in Coconut source)
+    assert error_type(mkTextEncoding("no-such-encoding")) == InvalidArgument()  #177 (line in Coconut source)
+    assert error_type(mkTextEncoding("UTF-8//NOPE")) == InvalidArgument()  #178 (line in Coconut source)
+    assert error_type(withBinaryFile(path, ReadMode(), _coconut_complex_partial(hSetEncoding, {1: utf8}, 2, ()))) == UnsupportedOperation()  #179 (line in Coconut source)
 
 
-def test_newlines_and_binary_mode(tmp_path: T.Any) -> None:  #176 (line in Coconut source)
-    path = str(tmp_path / "f.txt")  #177 (line in Coconut source)
-
-    @_coconut_tco  #179 (line in Coconut source)
-    def write_with(mode: NewlineMode) -> bytes:  #179 (line in Coconut source)
-        unIO(withFile(path, WriteMode(), lambda h: hSetNewlineMode(h, mode).__bind__(lambda _: hPutStr(h, "a\nb"))))  #180 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)(withBinaryFile(path, ReadMode(), hGetContents))  # type: ignore  #181 (line in Coconut source)
-
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_with, None, lambda: {"NewlineMode": lambda: NewlineMode, "bytes": lambda: bytes})  #179 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_encodings)  #162 (line in Coconut source)
 
 
-    @_coconut_tco  #183 (line in Coconut source)
-    def read_with(setup: _coconut.typing.Callable[[T.Any], IO[Unit]]) -> str:  #183 (line in Coconut source)
-        return _coconut_tail_call_of(unIO)(withFile(path, ReadMode(), lambda h: setup(h).__bind__(lambda _: hGetContents(h))))  #184 (line in Coconut source)
+def test_newlines_and_binary_mode(tmp_path: T.Any) -> None:  #182 (line in Coconut source)
+    path = str(tmp_path / "f.txt")  #183 (line in Coconut source)
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_with, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit, "str": lambda: str})  #183 (line in Coconut source)
+    @_coconut_tco  #185 (line in Coconut source)
+    def write_with(mode: NewlineMode) -> bytes:  #185 (line in Coconut source)
+        unIO(withFile(path, WriteMode(), lambda h: hSetNewlineMode(h, mode).__bind__(lambda _: hPutStr(h, "a\nb"))))  #186 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)(withBinaryFile(path, ReadMode(), hGetContents))  # type: ignore  #187 (line in Coconut source)
 
-
-    assert write_with(noNewlineTranslation) == b"a\nb"  #186 (line in Coconut source)
-    assert write_with(NewlineMode(LF(), CRLF())) == b"a\r\nb"  #187 (line in Coconut source)
-    assert read_with(_coconut_complex_partial(hSetNewlineMode, {1: universalNewlineMode}, 2, ())) == "a\nb"  #188 (line in Coconut source)
-    assert read_with(_coconut_complex_partial(hSetNewlineMode, {1: noNewlineTranslation}, 2, ())) == "a\r\nb"  #189 (line in Coconut source)
-    assert read_with(_coconut_complex_partial(hSetBinaryMode, {1: True}, 2, ())) == "a\r\nb"  #190 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(write_with, None, lambda: {"NewlineMode": lambda: NewlineMode, "bytes": lambda: bytes})  #185 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_newlines_and_binary_mode)  #176 (line in Coconut source)
+    @_coconut_tco  #189 (line in Coconut source)
+    def read_with(setup: _coconut.typing.Callable[[T.Any], IO[Unit]]) -> str:  #189 (line in Coconut source)
+        return _coconut_tail_call_of(unIO)(withFile(path, ReadMode(), lambda h: setup(h).__bind__(lambda _: hGetContents(h))))  #190 (line in Coconut source)
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(read_with, None, lambda: {"_coconut": lambda: _coconut, "T": lambda: T, "IO": lambda: IO, "Unit": lambda: Unit, "str": lambda: str})  #189 (line in Coconut source)
 
 
-def test_temp_files(tmp_path: T.Any) -> None:  #193 (line in Coconut source)
-    path, h = unIO(openTempFile(str(tmp_path), "foo.ext"))  #194 (line in Coconut source)
-    assert os.path.dirname(path) == str(tmp_path)  #195 (line in Coconut source)
-    assert os.path.basename(path).startswith("foo") and path.endswith(".ext")  #196 (line in Coconut source)
-    unIO(hPutStr(h, "text"))  #197 (line in Coconut source)
-    unIO(hSeek(h, AbsoluteSeek(), 0))  #198 (line in Coconut source)
-    assert unIO(hGetContents(h)) == "text"  #199 (line in Coconut source)
-    unIO(hClose(h))  #200 (line in Coconut source)
-    path2, h2 = unIO(openBinaryTempFile(str(tmp_path), "foo.ext"))  #201 (line in Coconut source)
-    unIO(hPutStr(h2, b"\x00"))  # type: ignore  #202 (line in Coconut source)
-    unIO(hClose(h2))  #203 (line in Coconut source)
-    assert path2 != path and os.path.getsize(path2) == 1  #204 (line in Coconut source)
+    assert write_with(noNewlineTranslation) == b"a\nb"  #192 (line in Coconut source)
+    assert write_with(NewlineMode(LF(), CRLF())) == b"a\r\nb"  #193 (line in Coconut source)
+    assert read_with(_coconut_complex_partial(hSetNewlineMode, {1: universalNewlineMode}, 2, ())) == "a\nb"  #194 (line in Coconut source)
+    assert read_with(_coconut_complex_partial(hSetNewlineMode, {1: noNewlineTranslation}, 2, ())) == "a\r\nb"  #195 (line in Coconut source)
+    assert read_with(_coconut_complex_partial(hSetBinaryMode, {1: True}, 2, ())) == "a\r\nb"  #196 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_temp_files)  #193 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_newlines_and_binary_mode)  #182 (line in Coconut source)
 
 
-def test_pipes_can_be_looked_ahead() -> None:  #207 (line in Coconut source)
-    r, w = os.pipe()  #208 (line in Coconut source)
-    reader, writer = os.fdopen(r), os.fdopen(w, "w")  #209 (line in Coconut source)
+def test_temp_files(tmp_path: T.Any) -> None:  #199 (line in Coconut source)
+    path, h = unIO(openTempFile(str(tmp_path), "foo.ext"))  #200 (line in Coconut source)
+    assert os.path.dirname(path) == str(tmp_path)  #201 (line in Coconut source)
+    assert os.path.basename(path).startswith("foo") and path.endswith(".ext")  #202 (line in Coconut source)
+    unIO(hPutStr(h, "text"))  #203 (line in Coconut source)
+    unIO(hSeek(h, AbsoluteSeek(), 0))  #204 (line in Coconut source)
+    assert unIO(hGetContents(h)) == "text"  #205 (line in Coconut source)
+    unIO(hClose(h))  #206 (line in Coconut source)
+    path2, h2 = unIO(openBinaryTempFile(str(tmp_path), "foo.ext"))  #207 (line in Coconut source)
+    unIO(hPutStr(h2, b"\x00"))  # type: ignore  #208 (line in Coconut source)
+    unIO(hClose(h2))  #209 (line in Coconut source)
+    assert path2 != path and os.path.getsize(path2) == 1  #210 (line in Coconut source)
 
-    @do  #211 (line in Coconut source)
-    async def talk() -> IO[T.List[T.Any]]:  #212 (line in Coconut source)
-        await hSetBuffering(writer, NoBuffering())  #213 (line in Coconut source)
-        nothing_yet = await hReady(reader)  #214 (line in Coconut source)
-        still_nothing = await hWaitForInput(reader, 10)  #215 (line in Coconut source)
-        await hPutStr(writer, "ab\ncd\n")  #216 (line in Coconut source)
-        ready = await hReady(reader)  #217 (line in Coconut source)
-        ab = await hGetLine(reader)  #218 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_temp_files)  #199 (line in Coconut source)
+
+
+def test_pipes_can_be_looked_ahead() -> None:  #213 (line in Coconut source)
+    r, w = os.pipe()  #214 (line in Coconut source)
+    reader, writer = os.fdopen(r), os.fdopen(w, "w")  #215 (line in Coconut source)
+
+    @do  #217 (line in Coconut source)
+    async def talk() -> IO[T.List[T.Any]]:  #218 (line in Coconut source)
+        await hSetBuffering(writer, NoBuffering())  #219 (line in Coconut source)
+        nothing_yet = await hReady(reader)  #220 (line in Coconut source)
+        still_nothing = await hWaitForInput(reader, 10)  #221 (line in Coconut source)
+        await hPutStr(writer, "ab\ncd\n")  #222 (line in Coconut source)
+        ready = await hReady(reader)  #223 (line in Coconut source)
+        ab = await hGetLine(reader)  #224 (line in Coconut source)
 # the second line has already been read into Python's buffer
-        ready2 = await hReady(reader)  #220 (line in Coconut source)
-        eof = await hIsEOF(reader)  #221 (line in Coconut source)
-        c = await hLookAhead(reader)  #222 (line in Coconut source)
-        cd = await hGetLine(reader)  #223 (line in Coconut source)
-        done = await hReady(reader)  #224 (line in Coconut source)
-        await hPutStr(writer, "\nrest")  #225 (line in Coconut source)
-        newline = await hLookAhead(reader)  #226 (line in Coconut source)
-        blank = await hGetLine(reader)  #227 (line in Coconut source)
-        await hClose(writer)  #228 (line in Coconut source)
-        r_ = await hGetChar(reader)  #229 (line in Coconut source)
-        rest = await hGetContents(reader)  #230 (line in Coconut source)
-        end = await hIsEOF(reader)  #231 (line in Coconut source)
-        return IO.__pure__(  #232 (line in Coconut source)
-            [nothing_yet, still_nothing, ready, ab, ready2, eof, c, cd, done, newline, blank, r_, rest, end])  #233 (line in Coconut source)
+        ready2 = await hReady(reader)  #226 (line in Coconut source)
+        eof = await hIsEOF(reader)  #227 (line in Coconut source)
+        c = await hLookAhead(reader)  #228 (line in Coconut source)
+        cd = await hGetLine(reader)  #229 (line in Coconut source)
+        done = await hReady(reader)  #230 (line in Coconut source)
+        await hPutStr(writer, "\nrest")  #231 (line in Coconut source)
+        newline = await hLookAhead(reader)  #232 (line in Coconut source)
+        blank = await hGetLine(reader)  #233 (line in Coconut source)
+        await hClose(writer)  #234 (line in Coconut source)
+        r_ = await hGetChar(reader)  #235 (line in Coconut source)
+        rest = await hGetContents(reader)  #236 (line in Coconut source)
+        end = await hIsEOF(reader)  #237 (line in Coconut source)
+        return IO.__pure__(  #238 (line in Coconut source)
+            [nothing_yet, still_nothing, ready, ab, ready2, eof, c, cd, done, newline, blank, r_, rest, end])  #239 (line in Coconut source)
 
 
-    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #211 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_def(talk, None, lambda: {"IO": lambda: IO, "T": lambda: T})  #217 (line in Coconut source)
 
 
-    assert unIO(talk()) == [False, False, True, "ab", True, False, "c", "cd", False, "\n", "", "r", "est", True]  #236 (line in Coconut source)
-    at_end = [raised(_coconut_implicit_lambda(lambda _=None: unIO(op))) for op in (hGetLine(reader), hGetChar(reader), hLookAhead(reader), hReady(reader))]  #237 (line in Coconut source)
-    assert all((isEOFError(err) for err in at_end))  # type: ignore  #238 (line in Coconut source)
-    reader.close()  #239 (line in Coconut source)
+    assert unIO(talk()) == [False, False, True, "ab", True, False, "c", "cd", False, "\n", "", "r", "est", True]  #242 (line in Coconut source)
+    at_end = [raised(_coconut_implicit_lambda(lambda _=None: unIO(op))) for op in (hGetLine(reader), hGetChar(reader), hLookAhead(reader), hReady(reader))]  #243 (line in Coconut source)
+    assert all((isEOFError(err) for err in at_end))  # type: ignore  #244 (line in Coconut source)
+    reader.close()  #245 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pipes_can_be_looked_ahead)  #207 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_pipes_can_be_looked_ahead)  #213 (line in Coconut source)
 
 
-def run_program(body: str, stdin_text: str) -> str:  #242 (line in Coconut source)
-    return subprocess.run(  #243 (line in Coconut source)
-        [sys.executable, "-c", "from prelude import *\nfrom prelude.System.IO import *\n" + body],  #244 (line in Coconut source)
-        input=stdin_text,  #245 (line in Coconut source)
-        capture_output=True,  #246 (line in Coconut source)
-        text=True,  #247 (line in Coconut source)
-        check=True,  #248 (line in Coconut source)
-        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}  #249 (line in Coconut source)
-        ).stdout  #250 (line in Coconut source)
+def run_program(body: str, stdin_text: str) -> str:  #248 (line in Coconut source)
+    return subprocess.run(  #249 (line in Coconut source)
+        [sys.executable, "-c", "from prelude import *\nfrom prelude.System.IO import *\n" + body],  #250 (line in Coconut source)
+        input=stdin_text,  #251 (line in Coconut source)
+        capture_output=True,  #252 (line in Coconut source)
+        text=True,  #253 (line in Coconut source)
+        check=True,  #254 (line in Coconut source)
+        env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}  #255 (line in Coconut source)
+        ).stdout  #256 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_program)  #242 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(run_program)  #248 (line in Coconut source)
 
 
-def test_isEOF_on_piped_stdin() -> None:  #253 (line in Coconut source)
+def test_isEOF_on_piped_stdin() -> None:  #259 (line in Coconut source)
 # isEOF has to see the lines that are already in Python's text buffer
     loop = """
 def lines_until_eof(acc):
     return isEOF.__bind__(lambda eof: pure(acc) if eof else getLine.__bind__(lambda l: lines_until_eof(acc + [l])))
 unIO(print(unIO(lines_until_eof([]))))
-"""  #259 (line in Coconut source)
-    assert run_program(loop, "a\n\nb\nc") == '["a","","b","c"]\n'  #260 (line in Coconut source)
-    assert run_program(loop, "") == "[]\n"  #261 (line in Coconut source)
-    mixed = "unIO(print((unIO(getLine), unIO(isEOF), unIO(getChar), unIO(getContents))))"  #262 (line in Coconut source)
-    assert run_program(mixed, "a\nbcd\n") == '("a",False,"b","cd\\n")\n'  #263 (line in Coconut source)
+"""  #265 (line in Coconut source)
+    assert run_program(loop, "a\n\nb\nc") == '["a","","b","c"]\n'  #266 (line in Coconut source)
+    assert run_program(loop, "") == "[]\n"  #267 (line in Coconut source)
+    mixed = "unIO(print((unIO(getLine), unIO(isEOF), unIO(getChar), unIO(getContents))))"  #268 (line in Coconut source)
+    assert run_program(mixed, "a\nbcd\n") == '("a",False,"b","cd\\n")\n'  #269 (line in Coconut source)
 # bytes can be read after isEOF, as long as no text has been
-    assert run_program(  #265 (line in Coconut source)
-        "import prelude.Data.ByteString as BS\nunIO(print((unIO(isEOF), unIO(BS.getLine))))", "ab\n"  #266 (line in Coconut source)
-        ) == '(False,"ab")\n'  #267 (line in Coconut source)
+    assert run_program(  #271 (line in Coconut source)
+        "import prelude.Data.ByteString as BS\nunIO(print((unIO(isEOF), unIO(BS.getLine))))", "ab\n"  #272 (line in Coconut source)
+        ) == '(False,"ab")\n'  #273 (line in Coconut source)
 
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_isEOF_on_piped_stdin)  #253 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_isEOF_on_piped_stdin)  #259 (line in Coconut source)
 
 
-def test_reading_past_the_end() -> None:  #270 (line in Coconut source)
-    old = sys.stdin  #271 (line in Coconut source)
-    try:  #272 (line in Coconut source)
-        sys.stdin = io.StringIO("x")  # NOQA (standing in for the real stdin)  #273 (line in Coconut source)
-        assert unIO(getChar) == "x"  #274 (line in Coconut source)
-        assert isEOFError(raised(_coconut_implicit_lambda(lambda _=None: unIO(getChar))))  # type: ignore  #275 (line in Coconut source)
-        assert isEOFError(raised(_coconut_implicit_lambda(lambda _=None: unIO(getLine))))  # type: ignore  #276 (line in Coconut source)
-        assert unIO(getContents) == ""  #277 (line in Coconut source)
-        assert unIO(isEOF)  #278 (line in Coconut source)
-    finally:  #279 (line in Coconut source)
-        sys.stdin = old  # NOQA (standing in for the real stdin)  #280 (line in Coconut source)
+def test_reading_past_the_end() -> None:  #276 (line in Coconut source)
+    old = sys.stdin  #277 (line in Coconut source)
+    try:  #278 (line in Coconut source)
+        sys.stdin = io.StringIO("x")  # NOQA (standing in for the real stdin)  #279 (line in Coconut source)
+        assert unIO(getChar) == "x"  #280 (line in Coconut source)
+        assert isEOFError(raised(_coconut_implicit_lambda(lambda _=None: unIO(getChar))))  # type: ignore  #281 (line in Coconut source)
+        assert isEOFError(raised(_coconut_implicit_lambda(lambda _=None: unIO(getLine))))  # type: ignore  #282 (line in Coconut source)
+        assert unIO(getContents) == ""  #283 (line in Coconut source)
+        assert unIO(isEOF)  #284 (line in Coconut source)
+    finally:  #285 (line in Coconut source)
+        sys.stdin = old  # NOQA (standing in for the real stdin)  #286 (line in Coconut source)
 
-if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reading_past_the_end)  #270 (line in Coconut source)
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(test_reading_past_the_end)  #276 (line in Coconut source)

@@ -1,0 +1,100 @@
+"""
+Text.Earley.Generator: all of what a grammar matches, from the shortest on.
+"""
+
+import typing as T
+
+from prelude.base.types import Just
+from prelude.Text.Earley.Grammar import Grammar, Prod, runGrammar
+from prelude.Text.Earley.Internal import State, Table, _Line, madeOf, position, resultsOf, startOf, tableOf
+from prelude.Text.Earley.Parser import once
+
+
+union Result[A]:
+    """
+    data Result s t a = Ended (ST s [(a, [t])]) | Generated (ST s [(a, [t])]) (ST s (Result s t a))
+    -- the results for each length, with the tokens they're for
+    """
+    data Ended(results: () -> T.List[(A; T.List[T.Any])])
+    data Generated(results: () -> T.List[(A; T.List[T.Any])], next: () -> Result[A])
+
+
+type Generator[A] = () -> Result[A]
+
+
+def generator[A](grammar: Grammar[Prod[A]] | Prod[A], tokens: T.Any$[]) -> Generator[A]:
+    """
+    generator :: (forall r. Grammar r (Prod r e t a)) -> [t] -> Generator t a
+    -- what a grammar, or a Prod, matches that's made of these tokens
+    """
+    among = tuple(tokens)
+
+    def look(test: T.Any -> T.Any) -> T.List[T.Any]:
+        found = [(test(token), token) for token in among]
+        return [(result.x, (token,)) for result, token in found if result `isinstance` Just]
+
+    return once(() => tableOf(runGrammar(grammar)) |> table => _generated(table, look, startOf(table)))
+
+
+def _generated(table: Table, look: T.Any -> T.List[T.Any], states: T.List[State]) -> Result:
+    here = position(table, look, (,)$(?, ()), states)
+    results = once(() => [(x, list(tokens)) for x, tokens in resultsOf(_made_with_tokens, here.done)])
+    if not here.later:
+        return Ended(results)
+    return Generated(results, once(() => _generated(table, look, here.later)))
+
+
+def _made_with_tokens(line: _Line, xs: T.Any$[]) -> (T.Any; T.Tuple[T.Any, ...]):
+    parts = tuple(xs)
+    return (madeOf(line, [x for x, _ in parts]), tuple(flatten(tokens for _, tokens in parts)))
+
+
+def _lengths[A](gen: Generator[A]) -> (() -> T.List[(A; T.List[T.Any])])$[]:
+    """The results of each length, as functions, from length 0 on."""
+
+    def step(after: Generator[A] | None) -> T.Any:
+        match after() if after is not None else None:
+            case Generated(results, following):
+                return (results, following)
+            case Ended(results):
+                return (results, None)
+            case _:
+                return None
+
+    return unfold(step, gen)
+
+
+def language[A](gen: Generator[A]) -> (A; T.List[T.Any])$[] =
+    """
+    language :: Generator t a -> [(a, [t])]
+    -- everything, with what it matches; it's found as it's asked for, since
+    --  there can be no end to it
+    """
+    flatten(results() for results in _lengths(gen))
+
+
+def upTo[A](length: int, gen: Generator[A]) -> T.List[(A; T.List[T.Any])] =
+    """
+    upTo :: Int -> Generator t a -> [(a, [t])]
+    -- everything that matches at most this many tokens
+    """
+    [x for results in _lengths(gen)$[: max(length + 1, 0)] for x in results()]
+
+
+def exactly[A](length: int, gen: Generator[A]) -> T.List[(A; T.List[T.Any])] =
+    """
+    exactly :: Int -> Generator t a -> [(a, [t])]
+    """
+    [x for results in _lengths(gen)$[length : length + 1] for x in results()] if length >= 0 else []
+
+
+__all__ = [
+    "Result",
+    "generator",
+    "language",
+    "upTo",
+    "exactly",
+    "Generator",
+    "Ended",
+    "Generated",
+]

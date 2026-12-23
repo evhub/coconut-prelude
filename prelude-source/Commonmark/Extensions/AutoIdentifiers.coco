@@ -1,0 +1,96 @@
+"""
+Commonmark.Extensions.AutoIdentifiers: headings get identifiers made from what
+they say, like GitHub's.
+"""
+
+import typing as T
+import unicodedata as _unicodedata
+
+from prelude.base.classes import \pure
+from prelude.base.do_notation import do
+from prelude.Commonmark.Blocks import (
+    BlockNode,
+    BlockParser,
+    bspec,
+    getBlockOutput,
+    getBlockText,
+    removeIndent,
+    runInlineParser,
+    _modify,
+    _with_children,
+    _with_data,
+)
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Types import noContent, toPlainText
+from prelude.Text.Emoji import replaceEmojis
+from prelude.Text.Parsec import getState
+
+
+def _ascii(char: str) -> str:
+    """A letter without its accent, or nothing if it doesn't become one of ASCII's."""
+    plain = "i" if char == "ı" else chr(int(("0" + _unicodedata.decomposition(char)).split()[0], 16))
+    return char if char.isascii() else plain if plain.isascii() and plain.isalpha() else ""
+
+
+def _in_identifier(only_ascii: bool, char: str) -> str =
+    (
+        "-" if char == "-" or char.isspace()
+        else (_ascii(char) if only_ascii else char) if char.isalnum() or _unicodedata.category(char) in (
+            "Mn", "Mc", "Me", "Pc"
+        )
+        else ""
+    )
+
+
+def makeIdentifier(only_ascii: bool, text: str) -> str =
+    """
+    makeIdentifier :: Bool -> Text -> Text
+    -- with only ASCII's characters, or any letters (Haskell's module doesn't
+    --  export this)
+    """
+    "".join(map(_in_identifier$(only_ascii), text.lower()))
+
+
+@do
+async def _with_id(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:
+    """node, if it's a heading, with an identifier that no other has."""
+    attributes = node.rootLabel.blockAttributes
+    if bspec(node).blockType not in ("ATXHeading", "SetextHeading") or "id" in dict(attributes):
+        return pure(node)
+    contents = await runInlineParser(removeIndent(getBlockText(node)))
+    name = makeIdentifier(only_ascii, replaceEmojis((_, aliases) => aliases[0], toPlainText(contents)))
+    st = await getState
+    key = "identifier:" + name
+    n = st.counters[key] + 1 if key in st.counters else 0
+    await _modify(counters=st.counters | {key: n})
+    return pure(_with_data(node, blockAttributes=(("id", f"{name}-{n}" if n else name), *attributes)))
+
+
+@do
+async def _with_ids(only_ascii: bool, node: BlockNode) -> BlockParser[BlockNode]:
+    new = await _with_id(only_ascii, node)
+    children = [await _with_ids(only_ascii, child) for child in node.subForest]
+    return pure(_with_children(new, children))
+
+
+@do
+async def _add_identifiers(only_ascii: bool) -> BlockParser[T.Any]:
+    st = await getState
+    nodes = [await _with_ids(only_ascii, node) for node in st.nodeStack]
+    await _modify(nodeStack=nodes)
+    return getBlockOutput.__fmap__(noContent)
+
+
+#: autoIdentifiersSpec :: (Monad m, IsBlock il bl, IsInline il, ToPlainText il) => SyntaxSpec m il bl
+autoIdentifiersSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(False)])
+
+#: autoIdentifiersAsciiSpec :: (Monad m, IsBlock il bl, IsInline il, ToPlainText il) => SyntaxSpec m il bl
+#: -- with only ASCII's characters
+autoIdentifiersAsciiSpec = SyntaxSpec(syntaxFinalParsers=[_add_identifiers(True)])
+
+
+__all__ = [
+    "makeIdentifier",
+    "autoIdentifiersSpec",
+    "autoIdentifiersAsciiSpec",
+]

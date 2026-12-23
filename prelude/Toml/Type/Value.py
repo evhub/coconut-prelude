@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xe75104da
+# __coconut_hash__ = 0x583f9980
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Toml/Type/Value.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -15,7 +15,7 @@ Toml.Type.Value (the tomland package): the values in a TOML document.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -352,8 +352,8 @@ class _coconut_union_Value(_coconut.union_base):  #37 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #58 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1]  #58 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_0, Double)) and (_coconut.isinstance(_coconut_match_temp_1, Double)):  #58 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Double, 'Double', 1)  # type: _coconut.matched_fields  #58 (line in Coconut source)
-                        _coconut_match_temp_3 = _coconut_match_fields(_coconut_match_temp_1, Double, 'Double', 1)  # type: _coconut.matched_fields  #58 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Double and _coconut.len(_coconut_match_temp_0) == 1 else _coconut_match_data_fields(_coconut_match_temp_0, Double, 'Double', 1)  #58 (line in Coconut source)
+                        _coconut_match_temp_3 = _coconut_match_temp_1 if _coconut_type(_coconut_match_temp_1) is Double and _coconut.len(_coconut_match_temp_1) == 1 else _coconut_match_data_fields(_coconut_match_temp_1, Double, 'Double', 1)  #58 (line in Coconut source)
                         if (_coconut_match_temp_2 is not None) and (_coconut_match_temp_3 is not None):  #58 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_2[0]  #58 (line in Coconut source)
                             _coconut_match_set_name_y = _coconut_match_temp_3[0]  #58 (line in Coconut source)
@@ -386,8 +386,8 @@ class _coconut_union_Value(_coconut.union_base):  #37 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_args[0]  #59 (line in Coconut source)
                     _coconut_match_temp_5 = _coconut_match_args[1]  #59 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_4, Zoned)) and (_coconut.isinstance(_coconut_match_temp_5, Zoned)):  #59 (line in Coconut source)
-                        _coconut_match_temp_6 = _coconut_match_fields(_coconut_match_temp_4, Zoned, 'Zoned', 1)  # type: _coconut.matched_fields  #59 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Zoned, 'Zoned', 1)  # type: _coconut.matched_fields  #59 (line in Coconut source)
+                        _coconut_match_temp_6 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is Zoned and _coconut.len(_coconut_match_temp_4) == 1 else _coconut_match_data_fields(_coconut_match_temp_4, Zoned, 'Zoned', 1)  #59 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is Zoned and _coconut.len(_coconut_match_temp_5) == 1 else _coconut_match_data_fields(_coconut_match_temp_5, Zoned, 'Zoned', 1)  #59 (line in Coconut source)
                         if (_coconut_match_temp_6 is not None) and (_coconut_match_temp_7 is not None):  #59 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_6[0]  #59 (line in Coconut source)
                             _coconut_match_set_name_y = _coconut_match_temp_7[0]  #59 (line in Coconut source)
@@ -448,7 +448,7 @@ class _coconut_union_Value(_coconut.union_base):  #37 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #64 (line in Coconut source)
                     _coconut_match_temp_10 = _coconut_match_args[0]  #64 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_10, Double):  #64 (line in Coconut source)
-                        _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Double, 'Double', 1)  # type: _coconut.matched_fields  #64 (line in Coconut source)
+                        _coconut_match_temp_11 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is Double and _coconut.len(_coconut_match_temp_10) == 1 else _coconut_match_data_fields(_coconut_match_temp_10, Double, 'Double', 1)  #64 (line in Coconut source)
                         if _coconut_match_temp_11 is not None:  #64 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_11[0]  #64 (line in Coconut source)
                             if not _coconut_match_kwargs:  #64 (line in Coconut source)
@@ -466,7 +466,7 @@ class _coconut_union_Value(_coconut.union_base):  #37 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #65 (line in Coconut source)
                     _coconut_match_temp_12 = _coconut_match_args[0]  #65 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_12, Zoned):  #65 (line in Coconut source)
-                        _coconut_match_temp_13 = _coconut_match_fields(_coconut_match_temp_12, Zoned, 'Zoned', 1)  # type: _coconut.matched_fields  #65 (line in Coconut source)
+                        _coconut_match_temp_13 = _coconut_match_temp_12 if _coconut_type(_coconut_match_temp_12) is Zoned and _coconut.len(_coconut_match_temp_12) == 1 else _coconut_match_data_fields(_coconut_match_temp_12, Zoned, 'Zoned', 1)  #65 (line in Coconut source)
                         if _coconut_match_temp_13 is not None:  #65 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_13[0]  #65 (line in Coconut source)
                             if not _coconut_match_kwargs:  #65 (line in Coconut source)

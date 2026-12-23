@@ -1,0 +1,136 @@
+"""
+Text.Earley.Parser: parsing with any context-free grammar, with Earley's
+algorithm. All of the ways to parse the input are found.
+"""
+
+import typing as T
+
+from prelude.base.types import Just
+from prelude.Text.Earley.Grammar import Grammar, Prod, runGrammar
+from prelude.Text.Earley.Internal import State, Table, madeOf, position as _position, resultsOf, startOf, tableOf
+
+
+data Report[E, I](position: int, expected: T.List[E], unconsumed: I):
+    """
+    data Report e i = Report { position :: Int, expected :: [e], unconsumed :: i }
+    -- how far the input could be parsed, the names of what could have been
+    --  there (each of them once, unlike in Haskell), and the rest of the
+    --  input. There's a Report when it could be parsed, too
+    """
+
+
+union Result[A]:
+    """
+    data Result s e i a = Ended (Report e i) | Parsed (ST s [a]) Int i (ST s (Result s e i a))
+    -- how it ended, or some results, for the input up to a position: they're
+    --  given by functions, along with the rest of the input and the results
+    --  after these, since finding them can take long
+    """
+    data Ended(ending: Report)
+    data Parsed(results: () -> T.List[A], position: int, rest: () -> T.Any, next: () -> Result[A])
+
+
+type Parser[A] = T.Any -> Result[A]
+
+
+def once[A](func: () -> A) -> () -> A:
+    """A function that calls func only the first time."""
+    found: T.List[A] = []
+
+    def result() -> A:
+        if not found:
+            found.append(func())
+        return found[0]
+
+    return result
+
+
+def parser[A](grammar: Grammar[Prod[A]] | Prod[A]) -> Parser[A]:
+    """
+    parser :: ListLike i t => (forall r. Grammar r (Prod r e t a)) -> Parser e i a
+    -- the parser of a grammar, or of a Prod. Its input can be a str or any
+    --  other sequence of tokens, or an iterable, which doesn't have to end
+    """
+    table = once(() => tableOf(runGrammar(grammar)))
+
+    def parse(inp: T.Any) -> Result[A]:
+        source = inp if inp `isinstance` T.Sequence else reiterable(inp)
+        return _parsed(table(), source, iter(source), startOf(table()), 0)
+
+    return parse
+
+
+def _parsed(table: Table, inp: T.Any, tokens: T.Iterator[T.Any], states: T.List[State], at: int) -> Result:
+    """The results from a position on, given the states and tokens that are left there."""
+    here = _position(table, _look$(list(tokens$[:1])), ident, states)
+    rest = () => inp[at:] if inp `isinstance` T.Sequence else inp$[at:]
+
+    def after() -> Result:
+        if not here.later:
+            return Ended(Report(at, reduce(_with_name, reversed(here.names), []), rest()))
+        return _parsed(table, inp, tokens, here.later, at + 1)
+
+    if here.done:
+        return Parsed(once(() => resultsOf(madeOf, here.done)), at, rest, once(after))
+    return after()
+
+
+def _with_name(names: T.List[T.Any], name: T.Any) -> T.List[T.Any] =
+    names if name in names else [*names, name]
+
+
+def _look(token: T.List[T.Any], test: T.Any -> T.Any) -> T.List[T.Any]:
+    """What the token here is to a terminal, if there's a token."""
+    found = test(token[0]) if token else None
+    return [found.x] if found `isinstance` Just else []
+
+
+def _all_results[A](result: Result[A], before: T.Any) -> (T.List[Parsed]; Report):
+    match result:
+        case Ended(ending):
+            return ([*unfold(ident, before)][::-1], ending)
+        case Parsed(_, _, _, after) as found:
+            return _all_results(after(), (found, before))
+
+
+def allParses[A](parse: Parser[A], inp: T.Any) -> (T.List[(A; int)]; Report):
+    """
+    allParses :: Parser e i a -> i -> ([(a, Int)], Report e i)
+    -- every result, for all of the input or only the first part of it, with
+    --  the position that it goes to; those that end first are first
+    """
+    found, ending = _all_results(parse(inp), None)
+    return ([(x, one.position) for one in found for x in one.results()], ending)
+
+
+def fullParses[A](parse: Parser[A], inp: T.Any) -> (T.List[A]; Report):
+    """
+    fullParses :: ListLike i t => Parser e i a -> i -> ([a], Report e i)
+    -- every result for all of the input
+    """
+    found, ending = _all_results(parse(inp), None)
+    # (only the last ones can be for all of it)
+    return (found[-1].results() if found and not list(found[-1].rest()$[:1]) else [], ending)
+
+
+def report(parse: Parser[T.Any], inp: T.Any) -> Report =
+    """
+    report :: Parser e i a -> i -> Report e i
+    -- only the Report, which can take much less time than the results, if
+    --  there are many ways to parse the input
+    """
+    _all_results(parse(inp), None)[1]
+
+
+__all__ = [
+    "Report",
+    "Result",
+    "once",
+    "parser",
+    "allParses",
+    "fullParses",
+    "report",
+    "Parser",
+    "Ended",
+    "Parsed",
+]

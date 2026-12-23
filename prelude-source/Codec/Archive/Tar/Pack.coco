@@ -1,0 +1,168 @@
+"""
+Codec.Archive.Tar.Pack: entries for the files on this system.
+"""
+
+import os as _os
+import typing as T
+
+from prelude.base.io import IO
+from prelude.base.types import Maybe, nothing
+from prelude.Codec.Archive.Tar.Check import raiseProblem
+from prelude.Codec.Archive.Tar.LongNames import encodeLongNames
+from prelude.Codec.Archive.Tar.Types import (
+    Entry,
+    GenEntry,
+    LinkTarget,
+    NormalFile,
+    TarPath,
+    directoryEntry,
+    executableFilePermissions,
+    ordinaryFilePermissions,
+    simpleEntry,
+    symlinkEntry,
+)
+
+
+# Finding files:
+
+
+def _contents(top: str, path: str) -> str$[]:
+    """What's in a directory, with the contents of each one after it."""
+    names = sorted(_os.listdir(_os.path.join(top, path)))
+    return flatten(_with_contents(top, _os.path.join(path, name)) for name in names)
+
+
+def _with_contents(top: str, path: str) -> str$[]:
+    """path, and if it's a directory, what's in it."""
+    here = _os.path.join(top, path)
+    if _os.path.islink(here) or not _os.path.isdir(here):
+        return [path]
+    return [_os.path.join(path, "")] :: _contents(top, path)
+
+
+def getDirectoryContentsRecursive(top: str) -> IO[T.List[str]] =
+    """
+    getDirectoryContentsRecursive :: FilePath -> IO [FilePath]
+    -- everything in a directory, relative to it, in order. The names of
+    --  directories end in a separator, and links aren't followed
+    """
+    IO(() => list(_contents(top, "")))
+
+
+def _prepared(base: str, path: str) -> str$[] =
+    _with_contents(base, path) if path else _contents(base, "")
+
+
+# Entries:
+
+
+def _file_entry(read: (str, int) -> T.Any, filepath: str, tarpath: T.Any) -> T.Any:
+    size = _os.path.getsize(filepath)
+    content = read(filepath, size)
+    entry = simpleEntry(tarpath, NormalFile(content, len(content) if content `isinstance` bytes else size))
+    return entry._replace(
+        entryPermissions=(
+            executableFilePermissions if _os.access(filepath, _os.X_OK) else ordinaryFilePermissions
+        ),
+        entryTime=int(_os.path.getmtime(filepath)),
+    )
+
+
+def _directory_entry(filepath: str, tarpath: T.Any) -> T.Any =
+    directoryEntry(tarpath)._replace(entryTime=int(_os.path.getmtime(filepath)))
+
+
+def _symlink_entry(filepath: str, tarpath: T.Any) -> T.Any = symlinkEntry(tarpath, _os.readlink(filepath))
+
+
+def readFile(path: str, _: int) -> bytes:
+    """What packEach reads files with, if it's to have what's in them."""
+    with open(path, "rb") as file:
+        return file.read()
+
+
+def packFileEntry[P](filepath: str, tarpath: P) -> IO[GenEntry[bytes, P, T.Any]] =
+    """
+    packFileEntry :: FilePath -> tarPath -> IO (GenEntry ByteString tarPath linkTarget)
+    -- the file at a path, with another one in the archive
+    """
+    IO(() => _file_entry(readFile, filepath, tarpath))
+
+
+def packDirectoryEntry[P](filepath: str, tarpath: P) -> IO[GenEntry[T.Any, P, T.Any]] =
+    """
+    packDirectoryEntry :: FilePath -> tarPath -> IO (GenEntry content tarPath linkTarget)
+    -- a directory, without what's in it
+    """
+    IO(() => _directory_entry(filepath, tarpath))
+
+
+def packSymlinkEntry[P](filepath: str, tarpath: P) -> IO[GenEntry[T.Any, P, str]] =
+    """
+    packSymlinkEntry :: FilePath -> tarPath -> IO (GenEntry content tarPath FilePath)
+    """
+    IO(() => _symlink_entry(filepath, tarpath))
+
+
+def _entry(read: (str, int) -> T.Any, base: str, path: str) -> T.Any:
+    filepath = _os.path.join(base, path)
+    if _os.path.islink(filepath):
+        return _symlink_entry(filepath, path)
+    if path.endswith(_os.sep):
+        return _directory_entry(filepath, path)
+    return _file_entry(read, filepath, path)
+
+
+def packEach(
+    read: (str, int) -> T.Any,
+    check: T.Any -> Maybe[BaseException],
+    base: str,
+    paths: str$[],
+) -> T.Any$[] =
+    """The entries for paths and what's in them, each made when it's needed."""
+    paths |> map$(_prepared$(base)) |> flatten |> map$(_entry$(read, base)) |> map$(raiseProblem$(check)) |> map$(
+        encodeLongNames,
+    ) |> flatten
+
+
+def pack(base: str, paths: str$[]) -> IO[T.List[Entry]] =
+    """
+    pack :: FilePath -> [FilePath] -> IO [Entry]
+    -- entries for files and directories (and all that's in them), whose paths
+    --  are relative to base
+    """
+    packAndCheck(const(nothing), base, paths)
+
+
+def packAndCheck(
+    check: GenEntry[bytes, str, str] -> Maybe[BaseException],
+    base: str,
+    paths: str$[],
+) -> IO[T.List[Entry]] =
+    """
+    packAndCheck :: (GenEntry ByteString FilePath FilePath -> Maybe SomeException) -> FilePath -> [FilePath] -> IO [Entry]
+    -- pack, but an entry that check gives an exception for raises it
+    """
+    IO(() => list(packEach(readFile, check, base, paths)))
+
+
+def pack_(base: str, paths: str$[]) -> IO[T.List[GenEntry[str, TarPath, LinkTarget]]] =
+    """
+    pack' :: FilePath -> [FilePath] -> IO [GenEntry OsPath TarPath LinkTarget]
+    -- pack, but with files' paths instead of what's in them, which write'
+    --  reads
+    """
+    IO(() => list(packEach((path, _) => path, const(nothing), base, paths)))
+
+
+__all__ = [
+    "getDirectoryContentsRecursive",
+    "readFile",
+    "packFileEntry",
+    "packDirectoryEntry",
+    "packSymlinkEntry",
+    "packEach",
+    "pack",
+    "packAndCheck",
+    "pack_",
+]

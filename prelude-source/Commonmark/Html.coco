@@ -1,0 +1,343 @@
+"""
+Commonmark.Html: documents as HTML.
+"""
+
+import typing as T
+from urllib.parse import quote as _quote
+
+from prelude.base.types import Just
+from prelude.Commonmark.Entity import lookupEntity
+from prelude.Commonmark.Types import (
+    Attribute,
+    Attributes,
+    BulletList,
+    Decimal,
+    Format,
+    ListSpacing,
+    ListType,
+    LowerAlpha,
+    LowerRoman,
+    OrderedList,
+    SourceRange,
+    TightList,
+    UpperAlpha,
+    UpperRoman,
+    prettyRange,
+)
+
+
+union Html:
+    """
+    data Html a
+    -- the HTML of (part of) a document. Parsing to RangedHtml instead also
+    --  gives where each thing is in the source, in data-sourcepos attributes
+    --  (Haskell has Html () and Html SourceRange)
+    """
+    data HtmlElement(isBlock: bool, tag: str, attributes: Attributes, contents: Html?)
+    data HtmlText(text: str)
+    data HtmlRaw(text: str)
+    data HtmlConcat(left: Html, right: Html)
+    data HtmlNull()
+    with:
+        case def __mappend__:
+            type(self, other: Html) -> Html
+            case(HtmlNull(), other) = other
+            case(html, HtmlNull()) = html
+            case(html, other) = HtmlConcat(html, other)
+
+        @staticmethod
+        def __mempty__() -> Html = HtmlNull()
+
+        def __str__(self) -> str = renderHtml(self)
+
+        def __show__(self) -> str = renderHtml(self)
+
+        def __toPlainText__(self) -> str = "".join(_plain_texts((self, ()), ()))
+
+        def __addAttributes__(self, attributes: Attribute[]) -> Html =
+            reduce((html, attribute) => addAttribute(attribute, html), reversed(attributes), self)
+
+        # IsInline:
+
+        @staticmethod
+        def __lineBreak__() -> Html = HtmlConcat(htmlInline("br", None), _nl)
+
+        @staticmethod
+        def __softBreak__() -> Html = _nl
+
+        @staticmethod
+        def __inlineText__(text: str) -> Html = HtmlText(text)
+
+        @staticmethod
+        def __escapedChar__(char: str) -> Html = HtmlText(char)
+
+        @staticmethod
+        def __entity__(text: str) -> Html = match lookupEntity(text[1:]):
+            case Just(chars) = HtmlText(chars)
+            case _ = HtmlRaw(text)
+
+        @staticmethod
+        def __code__(text: str) -> Html = htmlInline("code", HtmlText(text))
+
+        @staticmethod
+        def __rawInline__(form: Format, text: str) -> Html =
+            HtmlRaw(text) if form == Format("html") else HtmlNull()
+
+        def __emph__(self) -> Html = htmlInline("em", self)
+
+        def __strong__(self) -> Html = htmlInline("strong", self)
+
+        def __link__(self, target: str, title: str) -> Html =
+            _element(False, "a", (("href", escapeURI(target)), *_title(title)), self)
+
+        def __image__(self, source: str, title: str) -> Html =
+            _element(
+                False, "img", (("src", escapeURI(source)), ("alt", self.__toPlainText__()), *_title(title)), None
+            )
+
+        # IsBlock:
+
+        @staticmethod
+        def __paragraph__(inlines: Html) -> Html = htmlBlock("p", inlines)
+
+        @staticmethod
+        def __plain__(inlines: Html) -> Html = HtmlConcat(inlines, _nl)
+
+        @staticmethod
+        def __thematicBreak__() -> Html = htmlBlock("hr", None)
+
+        def __blockQuote__(self) -> Html = htmlBlock("blockquote", _nl.__mappend__(self))
+
+        @staticmethod
+        def __codeBlock__(info: str, text: str) -> Html =
+            htmlBlock("pre", _element(False, "code", lang, HtmlText(text))) where:
+                lang = (("class", "language-" + info.split()[0]),) if info.strip() and not info[0].isspace() else ()
+
+        @staticmethod
+        def __heading__(level: int, inlines: Html) -> Html =
+            htmlBlock(f"h{level}" if 1 <= level <= 6 else "p", inlines)
+
+        @staticmethod
+        def __rawBlock__(form: Format, text: str) -> Html =
+            HtmlRaw(text) if form == Format("html") else HtmlNull()
+
+        @staticmethod
+        def __referenceLinkDefinition__(_name: str, _target: (str; str)) -> Html = HtmlNull()
+
+        @staticmethod
+        def __listOf__(listType: ListType, spacing: ListSpacing, items: T.List[Html]) -> Html =
+            _element(True, tag, attributes, reduce((html, item) => html.__mappend__(item), contents, _nl)) where:
+                tag, attributes = _list_tag(listType)
+                contents = [
+                    htmlBlock("li", item if spacing == TightList() else _nl.__mappend__(item)) for item in items
+                ]
+
+
+class RangedHtml(T.cast(T.Any, Html)):
+    """
+    type RangedHtml = Html SourceRange
+    -- to parse to: Html with where each thing is in the source
+    """
+
+    @staticmethod
+    def __ranged__(positions: SourceRange, html: Html) -> Html =
+        addAttribute(("data-sourcepos", prettyRange(positions)), html)
+
+
+_nl: Html = HtmlRaw("\n")
+
+_enumerators: T.Dict[T.Any, Attributes] = {
+    Decimal(): (),
+    UpperAlpha(): (("type", "A"),),
+    LowerAlpha(): (("type", "a"),),
+    UpperRoman(): (("type", "I"),),
+    LowerRoman(): (("type", "i"),),
+}
+
+
+case def _list_tag:
+    type(listType: ListType) -> (str; Attributes)
+    case(BulletList(_)) = ("ul", ())
+    case(OrderedList(start, enumerator, _)) =
+        ("ol", ((("start", str(start)),) if start != 1 else ()) + _enumerators[enumerator])
+
+
+def _title(title: str) -> Attributes = (("title", title),) if title else ()
+
+
+def _element(isBlock: bool, tag: str, attributes: Attributes, contents: Html?) -> Html =
+    HtmlElement(isBlock, tag, attributes, contents)
+
+
+def htmlInline(tag: str, contents: Html?) -> Html =
+    """
+    htmlInline :: Text -> Maybe (Html a) -> Html a
+    -- an element, whose contents are None if it can't have any (<br />)
+    """
+    _element(False, tag, (), contents)
+
+
+def htmlBlock(tag: str, contents: Html?) -> Html =
+    """
+    htmlBlock :: Text -> Maybe (Html a) -> Html a
+    -- an element with a line of its own
+    """
+    _element(True, tag, (), contents)
+
+
+def htmlText(text: str) -> Html =
+    """
+    htmlText :: Text -> Html a
+    """
+    HtmlText(text)
+
+
+def htmlRaw(text: str) -> Html =
+    """
+    htmlRaw :: Text -> Html a
+    -- text that's HTML already
+    """
+    HtmlRaw(text)
+
+
+case def addAttribute:
+    """
+    addAttribute :: Attribute -> Html a -> Html a
+    -- to an element, or a <span> of some text. A second class goes before the
+    --  first, and any other attribute is only added if it isn't there yet. One
+    --  that HTML doesn't have gets "data-" before its name
+    """
+    type(attribute: Attribute, html: Html) -> Html
+    case((name, value), HtmlElement(isBlock, tag, attributes, contents)) =
+        HtmlElement(isBlock, tag, _with_attribute(_attribute_name(name), value, attributes), contents)
+    case((name, value), HtmlText(_) as html) =
+        _element(False, "span", ((_attribute_name(name), value),), html)
+    case(_, html) = html
+
+
+def _attribute_name(name: str) -> str =
+    name if name in _attributes or name.startswith("data-") else "data-" + name
+
+
+def _with_attribute(name: str, value: str, attributes: Attributes) -> Attributes =
+    ((name, new), *(attribute for attribute in attributes if attribute[0] != name)) where:
+        old = dict(attributes).get(name)
+        new = value if old is None else f"{value} {old}" if name == "class" else old
+
+
+# Rendering, with a stack of what's still to come instead of Python's:
+
+
+def _opening(tag: str, attributes: Attributes) -> str =
+    "<" + tag + "".join(f' {name}="{escapeHtml(value)}"' for name, value in attributes)
+
+
+def _rendered(todo: T.Any, done: T.Any) -> T.Any:
+    match todo:
+        case (HtmlConcat(left, right), rest):
+            return _rendered((left, (right, rest)), done)
+        case (HtmlText(text), rest):
+            return _rendered(rest, (escapeHtml(text), done))
+        case (HtmlRaw(text), rest):
+            return _rendered(rest, (text, done))
+        case (HtmlElement(isBlock, tag, attributes, None), rest):
+            return _rendered(rest, (_opening(tag, attributes) + (" />\n" if isBlock else " />"), done))
+        case (HtmlElement(isBlock, tag, attributes, contents), rest):
+            ending = HtmlRaw(f"</{tag}>\n" if isBlock else f"</{tag}>")
+            return _rendered((contents, (ending, rest)), (_opening(tag, attributes) + ">", done))
+        case (_, rest):
+            return _rendered(rest, done)
+        case _:
+            return done
+
+
+def _plain_texts(todo: T.Any, done: T.Any) -> str$[]:
+    match todo:
+        case (HtmlConcat(left, right), rest):
+            return _plain_texts((left, (right, rest)), done)
+        case (HtmlText(text), rest):
+            return _plain_texts(rest, (text, done))
+        case (HtmlElement(_, _, attributes, contents), rest):
+            alt = dict(attributes).get("alt" if contents is None else "data-emoji")
+            return (
+                _plain_texts(rest, (alt if contents is None else f":{alt}:", done)) if alt is not None
+                else _plain_texts(rest if contents is None else (contents, rest), done)
+            )
+        case (_, rest):
+            return _plain_texts(rest, done)
+        case _:
+            return _in_order(done)
+
+
+def _in_order(done: T.Any) -> T.List[str] =
+    """The strings of a linked list that has the last of them first."""
+    [*unfold(rest => rest or None, done)][::-1]
+
+
+def renderHtml(html: Html) -> str =
+    """
+    renderHtml :: Html a -> TL.Text
+    """
+    "".join(_in_order(_rendered((html, ()), ())))
+
+
+_escapes = str.maketrans({"<": "&lt;", ">": "&gt;", "&": "&amp;", '"': "&quot;"})
+
+
+def escapeHtml(text: str) -> str =
+    """
+    escapeHtml :: Text -> Builder
+    """
+    text.translate(_escapes)
+
+
+def escapeURI(text: str) -> str =
+    """
+    escapeURI :: Text -> Text
+    -- with "%20" and so on for what can't be in an address
+    """
+    _quote(text, safe="%/?:@-._~&#!$'()*+,;=")
+
+
+_attributes = frozenset("""
+    abbr accept accept-charset accesskey action allow allowfullscreen allowpaymentrequest allowusermedia
+    alt aria-hidden as async autocapitalize autocomplete autofocus autoplay charset checked cite class
+    color cols colspan content contenteditable controls coords crossorigin d data datetime decoding
+    default defer dir dirname disabled download draggable enctype enterkeyhint for form formaction
+    formenctype formmethod formnovalidate formtarget headers height hidden high href hreflang http-equiv
+    id imagesizes imagesrcset inputmode integrity is ismap itemid itemprop itemref itemscope itemtype
+    kind label lang list loading loop low manifest max maxlength media method min minlength multiple
+    muted name nomodule nonce novalidate onabort onafterprint onauxclick onbeforeprint onbeforeunload
+    onblur oncancel oncanplay oncanplaythrough onchange onclick onclose oncontextmenu oncopy oncuechange
+    oncut ondblclick ondrag ondragend ondragenter ondragexit ondragleave ondragover ondragstart ondrop
+    ondurationchange onemptied onended onerror onfocus onhashchange oninput oninvalid onkeydown
+    onkeypress onkeyup onlanguagechange onload onloadeddata onloadedmetadata onloadend onloadstart
+    onmessage onmessageerror onmousedown onmouseenter onmouseleave onmousemove onmouseout onmouseover
+    onmouseup onoffline ononline onpagehide onpageshow onpaste onpause onplay onplaying onpopstate
+    onprogress onratechange onrejectionhandled onreset onresize onscroll onsecuritypolicyviolation
+    onseeked onseeking onselect onstalled onstorage onsubmit onsuspend ontimeupdate ontoggle
+    onunhandledrejection onunload onvolumechange onwaiting onwheel open optimum pattern ping placeholder
+    playsinline poster preload readonly referrerpolicy rel required reversed role rows rowspan sandbox
+    scope selected shape size sizes slot span spellcheck src srcdoc srclang srcset start step style
+    tabindex target title translate type typemustmatch updateviacache usemap value viewBox width
+    workertype wrap
+""".split())
+
+
+__all__ = [
+    "Html",
+    "RangedHtml",
+    "htmlInline",
+    "htmlBlock",
+    "htmlText",
+    "htmlRaw",
+    "addAttribute",
+    "renderHtml",
+    "escapeHtml",
+    "escapeURI",
+    "HtmlElement",
+    "HtmlText",
+    "HtmlRaw",
+    "HtmlConcat",
+    "HtmlNull",
+]

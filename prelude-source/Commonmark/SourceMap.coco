@@ -1,0 +1,223 @@
+"""
+Commonmark.SourceMap: where each kind of thing starts and ends in the source,
+for highlighting it:
+    runWithSourceMap(commonmark(withSourceMap(Html), "input", text).x)
+"""
+
+import typing as T
+import functools as _functools
+
+from prelude.base.classes import mappend
+from prelude.base.foldable import sequence
+from prelude.base.instances import method
+from prelude.base.types import Unit
+from prelude.Commonmark.Tokens import SourcePos
+from prelude.Commonmark.Types import Attributes, ListSpacing, ListType, SourceRange, noContent, toPlainText
+from prelude.Control.Monad.State import State, evalState, modify, runState, state
+
+
+type _Names = T.Tuple[str, ...]
+
+
+def _joined(a: (_Names; _Names), b: (_Names; _Names)) -> (_Names; _Names) = (a[0] + b[0], a[1] + b[1])
+
+
+data SourceMap(unSourceMap: frozendict[SourcePos, (_Names; _Names)] = frozendict()):
+    """
+    newtype SourceMap = SourceMap { unSourceMap :: Map SourcePos (Seq Text, Seq Text) }
+    -- the names of what starts at each position, with the outermost first, and
+    --  of what ends there, with the outermost last
+    """
+
+    def __mappend__(self, other: SourceMap) -> SourceMap =
+        SourceMap(self.unSourceMap | {
+            pos: _joined(self.unSourceMap.get(pos, ((), ())), names) for pos, names in other.unSourceMap.items()
+        })
+
+    @staticmethod
+    def __mempty__() -> SourceMap = SourceMap()
+
+
+# The state is the name of what was made last, which `ranged` says the place
+#  of, and the map so far:
+type _State = (str?; SourceMap)
+
+
+def _constant(x: T.Any) -> State[_State, T.Any] = state(st => (x, st))
+
+
+def _list_of(actions: T.List[WithSourceMap]) -> State[_State, T.List[T.Any]] =
+    sequence([x.unWithSourceMap for x in actions]) if actions else _constant([])
+
+
+def _made(name: str, dunder: str) -> T.Any =
+    """A class method that makes something, from nothing that's made of other things."""
+    T.cast(T.Any, classmethod)((cls, *args) => cls(_constant(method(cls._inner, dunder)(*args)))._named(name))
+
+
+def _around(name: str, dunder: str) -> T.Any =
+    """A method that makes something out of this."""
+    (self, *args) => type(self)(self.unWithSourceMap.__fmap__(x => method(x, dunder)(*args)))._named(name)
+
+
+class WithSourceMap:
+    """
+    newtype WithSourceMap a = WithSourceMap { unWithSourceMap :: State (Maybe Text, SourceMap) a }
+    -- something, and a State that collects where its parts are. The types to
+    --  parse to are its subclasses: withSourceMap(Html), and so on
+    """
+    _inner: T.Any = None
+
+    def __init__(self, action: State[_State, T.Any]) -> None:
+        self.unWithSourceMap = action  # NOQA (this is where it's defined)
+
+    def __repr__(self) -> str = repr(evalState(self.unWithSourceMap, (None, SourceMap())))
+
+    def _named(self, name: str) -> WithSourceMap =
+        type(self)(self.unWithSourceMap.__bind__(x => addName(name).__fmap__(const(x))))
+
+    def __mappend__(self, other: WithSourceMap) -> WithSourceMap =
+        type(self)(self.unWithSourceMap.__bind__(x => other.unWithSourceMap.__fmap__(y => mappend(x, y))))
+
+    @classmethod
+    def __mempty__(cls) -> WithSourceMap = cls(_constant(noContent(cls._inner)))
+
+    def __addAttributes__(self, _attributes: Attributes) -> WithSourceMap = self
+
+    def __toPlainText__(self) -> str = toPlainText(evalState(self.unWithSourceMap, (None, SourceMap())))
+
+    @classmethod
+    def __ranged__(cls, positions: SourceRange, x: WithSourceMap) -> WithSourceMap:
+        def added(st: _State) -> _State:
+            name, found = st
+            if name is None:
+                return st
+            starts = {start: ((name,), ()) for start, _ in positions.unSourceRange}
+            ends = {end: ((), (name,)) for _, end in positions.unSourceRange}
+            # (what's outside of something comes after it here)
+            return (None, mappend(mappend(SourceMap(frozendict(starts)), found), SourceMap(frozendict(ends))))
+
+        return cls(x.unWithSourceMap.__bind__(y => modify(added).__fmap__(const(y))))
+
+    __lineBreak__ = _made("lineBreak", "__lineBreak__")
+    __softBreak__ = _made("softBreak", "__softBreak__")
+    __inlineText__ = _made("str", "__inlineText__")
+    __entity__ = _made("str", "__entity__")
+    __escapedChar__ = _made("escapedChar", "__escapedChar__")
+    __code__ = _made("code", "__code__")
+    __rawInline__ = _made("rawInline", "__rawInline__")
+    __emph__ = _around("emph", "__emph__")
+    __strong__ = _around("strong", "__strong__")
+    __link__ = _around("link", "__link__")
+    __image__ = _around("image", "__image__")
+
+    @classmethod
+    def _of_inlines(cls, name: str, dunder: str, inlines: WithSourceMap, *args: T.Any) -> WithSourceMap =
+        cls(inlines.unWithSourceMap.__fmap__(x => method(cls._inner, dunder)(*args, x)))._named(name)
+
+    @classmethod
+    def __paragraph__(cls, inlines: WithSourceMap) -> WithSourceMap =
+        cls._of_inlines("paragraph", "__paragraph__", inlines)
+
+    @classmethod
+    def __plain__(cls, inlines: WithSourceMap) -> WithSourceMap = cls._of_inlines("plain", "__plain__", inlines)
+
+    @classmethod
+    def __heading__(cls, level: int, inlines: WithSourceMap) -> WithSourceMap =
+        cls._of_inlines(f"heading{level}", "__heading__", inlines, level)
+
+    __thematicBreak__ = _made("thematicBreak", "__thematicBreak__")
+    __blockQuote__ = _around("blockQuote", "__blockQuote__")
+    __codeBlock__ = _made("codeBlock", "__codeBlock__")
+    __rawBlock__ = _made("rawBlock", "__rawBlock__")
+    __referenceLinkDefinition__ = _made("referenceLinkDefinition", "__referenceLinkDefinition__")
+
+    @classmethod
+    def __listOf__(cls, listType: ListType, spacing: ListSpacing, items: T.List[WithSourceMap]) -> WithSourceMap =
+        cls(_list_of(items).__fmap__(method(cls._inner, "__listOf__")$(listType, spacing)))._named("list")
+
+    # What the extensions have:
+
+    __singleQuoted__ = _around("singleQuoted", "__singleQuoted__")
+    __doubleQuoted__ = _around("doubleQuoted", "__doubleQuoted__")
+    __strikethrough__ = _around("strikethrough", "__strikethrough__")
+    __superscript__ = _around("superscript", "__superscript__")
+    __subscript__ = _around("subscript", "__subscript__")
+    __inlineMath__ = _made("inlineMath", "__inlineMath__")
+    __displayMath__ = _made("displayMath", "__displayMath__")
+    __emoji__ = _made("emoji", "__emoji__")
+    __wikilink__ = _around("wikilink", "__wikilink__")
+    __alert__ = _around("alert", "__alert__")
+    __div___ = _around("div", "__div___")
+    __spanWith__ = _around("span", "__spanWith__")
+    __footnote__ = _around("footnote", "__footnote__")
+    __footnoteRef__ = _around("footnoteRef", "__footnoteRef__")
+
+    @classmethod
+    def __footnoteList__(cls, notes: T.List[WithSourceMap]) -> WithSourceMap =
+        cls(_list_of(notes).__fmap__(method(cls._inner, "__footnoteList__")))
+
+    @classmethod
+    def __taskList__(
+        cls, listType: ListType, spacing: ListSpacing, items: T.List[(bool; WithSourceMap)]
+    ) -> WithSourceMap =
+        cls(_list_of([item for _, item in items]).__fmap__(xs => (
+            method(cls._inner, "__taskList__")(listType, spacing, [(checked, x) for (checked, _), x in zip(items, xs)])
+        )))._named("taskList")
+
+    @classmethod
+    def __definitionList__(
+        cls, spacing: ListSpacing, items: T.List[(WithSourceMap; T.List[WithSourceMap])]
+    ) -> WithSourceMap =
+        cls(_list_of([term for term, _ in items]).__bind__(terms => (
+            _table_of([definitions for _, definitions in items]).__fmap__(
+                found => method(cls._inner, "__definitionList__")(spacing, list(zip(terms, found)))
+            )
+        )))._named("definitionList")
+
+    @classmethod
+    def __pipeTable__(
+        cls, alignments: T.Any, headers: T.List[WithSourceMap], rows: T.List[T.List[WithSourceMap]]
+    ) -> WithSourceMap =
+        cls(_list_of(headers).__bind__(cells => (
+            _table_of(rows).__fmap__(method(cls._inner, "__pipeTable__")$(alignments, cells))
+        )))._named("pipeTable")
+
+
+def _table_of(rows: T.List[T.List[WithSourceMap]]) -> State[_State, T.List[T.List[T.Any]]] =
+    sequence(list(map(_list_of, rows))) if rows else _constant([])
+
+
+@_functools.lru_cache(maxsize=None)
+def withSourceMap(tp: type) -> type[WithSourceMap] =
+    """
+    withSourceMap(Html) is the type to parse to for what is WithSourceMap (Html a)
+    in Haskell.
+    """
+    T.cast(T.Any, type("WithSourceMap", (WithSourceMap,), {"_inner": tp}))
+
+
+def runWithSourceMap(x: WithSourceMap) -> (T.Any; SourceMap) =
+    """
+    runWithSourceMap :: (Show a, Monoid a) => WithSourceMap a -> (a, SourceMap)
+    """
+    (result, found) where:
+        result, (_, found) = runState(x.unWithSourceMap, (None, SourceMap()))
+
+
+def addName(name: str) -> State[_State, Unit] =
+    """
+    addName :: Text -> WithSourceMap ()
+    -- (a State here) says what was just made, for an instance of a class of
+    --  your own
+    """
+    modify(def ((_, found)) => (name, found))
+
+
+__all__ = [
+    "SourceMap",
+    "WithSourceMap",
+    "withSourceMap",
+    "runWithSourceMap",
+    "addName",
+]

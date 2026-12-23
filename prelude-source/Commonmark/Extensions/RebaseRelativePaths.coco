@@ -1,0 +1,89 @@
+"""
+Commonmark.Extensions.RebaseRelativePaths: links relative to the file that they're
+in, for a document made of several, whose tokens have the names of their files.
+"""
+
+import typing as T
+import re as _re
+
+from prelude.base.classes import \pure
+from prelude.base.do_notation import do
+from prelude.base.types import Just
+from prelude.Commonmark.Inlines import imageSpec, linkSpec, pLink
+from prelude.Commonmark.ReferenceMap import ReferenceMap
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import SourcePos
+from prelude.Commonmark.Types import addAttributes, image, link
+from prelude.Data.Maybe import fromMaybe
+from prelude.Network.URI import escapeURIString, parseURI
+from prelude.System.FilePath import takeDirectory
+from prelude.Text.Parsec import Parsec, getPosition
+
+
+_schemes = frozenset("""
+    aaa aaas about acap acct acr adiumxtra afp afs aim appdata apt attachment aw barion beshare bitcoin blob
+    bolo browserext callto cap chrome chrome-extension cid coap coaps com-eventbrite-attendee content crid cvs
+    data dav dict dis dlna-playcontainer dlna-playsingle dns dntp dtn dvb ed2k example facetime fax feed
+    feedready file filesystem finger fish ftp geo gg git gizmoproject go gopher graph gtalk h323 ham hcp http
+    https hxxp hxxps hydrazone iax icap icon im imap info iotdisco ipn ipp ipps irc irc6 ircs iris iris.beep
+    iris.lwz iris.xpc iris.xpcs isostore itms jabber jar jms keyparc lastfm ldap ldaps lvlt magnet mailserver
+    mailto maps market message mid mms modem mongodb moz ms-access ms-browser-extension ms-drive-to
+    ms-enrollment ms-excel ms-gamebarservices ms-getoffice ms-help ms-infopath ms-media-stream-id ms-officeapp
+    ms-project ms-powerpoint ms-publisher ms-search-repair ms-secondary-screen-controller
+    ms-secondary-screen-setup ms-settings ms-settings-airplanemode ms-settings-bluetooth ms-settings-camera
+    ms-settings-cellular ms-settings-cloudstorage ms-settings-connectabledevices ms-settings-displays-topology
+    ms-settings-emailandaccounts ms-settings-language ms-settings-location ms-settings-lock
+    ms-settings-nfctransactions ms-settings-notifications ms-settings-power ms-settings-privacy
+    ms-settings-proximity ms-settings-screenrotation ms-settings-wifi ms-settings-workplace ms-spd
+    ms-sttoverlay ms-transit-to ms-virtualtouchpad ms-visio ms-walk-to ms-whiteboard ms-whiteboard-cmd ms-word
+    msnim msrp msrps mtqp mumble mupdate mvn news nfs ni nih nntp notes ocf oid onenote onenote-cmd
+    opaquelocktoken pack palm paparazzi pkcs11 platform pop pres prospero proxy pwid psyc qb query redis
+    rediss reload res resource rmi rsync rtmfp rtmp rtsp rtsps rtspu secondlife service session sftp sgn shttp
+    sieve sip sips skype smb sms smtp snews snmp soap.beep soap.beeps soldat spotify ssh steam stun stuns
+    submit svn tag teamspeak tel teliaeid telnet tftp things thismessage tip tn3270 tool turn turns tv udp
+    unreal urn ut2004 v-event vemmi ventrilo videotex vnc view-source wais webcal wpid ws wss wtai wyciwyg
+    xcon xcon-userid xfire xmlrpc.beep xmlrpc.beeps xmpp xri ymsgr z39.50 z39.50r z39.50s doi isbn javascript
+    pmid
+""".split())
+
+
+# (on Windows too, wherever this is)
+_absolute = _re.compile(r"/|[A-Za-z]:[\\/]|\\\\")
+
+
+def _is_uri(path: str) -> bool = match parseURI(escapeURIString(str.isascii, path)):
+    case Just(uri) = uri.uriScheme.replace(":", "").lower() in _schemes
+    case _ = False
+
+
+def rebasePath(pos: SourcePos, path: str) -> str:
+    """
+    rebasePath :: SourcePos -> Text -> Text
+    -- a path that's relative to the source at pos (Haskell's module doesn't
+    --  export this)
+    """
+    folder = takeDirectory(pos.sourceName)
+    elsewhere = path[:1] in ("", "#") or _absolute.match(path) or _is_uri(path)
+    return path if elsewhere or folder in ("", ".") else folder + "/" + path
+
+
+@do
+async def _suffix(
+    make: (str, str, T.Any) -> T.Any, refs: ReferenceMap, name: str
+) -> Parsec[T.Any -> T.Any]:
+    pos = await getPosition
+    info = await pLink(refs, name)
+    target = rebasePath(fromMaybe(pos, info.linkPos), info.linkDestination)
+    return pure(x => addAttributes(info.linkAttributes, make(target, info.linkTitle, x)))
+
+
+#: rebaseRelativePathsSpec :: (Monad m, IsInline il, IsBlock il bl) => SyntaxSpec m il bl
+rebaseRelativePathsSpec = SyntaxSpec(syntaxBracketedSpecs=[
+    imageSpec._replace(bracketedSuffix=_suffix$(image)), linkSpec._replace(bracketedSuffix=_suffix$(link))
+])
+
+
+__all__ = [
+    "rebasePath",
+    "rebaseRelativePathsSpec",
+]

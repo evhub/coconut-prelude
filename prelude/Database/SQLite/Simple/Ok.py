@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x534686e0
+# __coconut_hash__ = 0x5725b81c
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../../prelude-source/Database/SQLite/Simple/Ok.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -16,7 +16,7 @@ database, which keeps every reason that it failed.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))))
 _coconut_pop_path = False
@@ -99,6 +99,7 @@ _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_var
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #33 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #38 (line in Coconut source)
 _coconut_typevar_B_3 = _coconut.typing.TypeVar("_coconut_typevar_B_3", infer_variance=True)  #43 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_Result: 'Result[_coconut.typing.Any]'  #12 (line in Coconut source)
 class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #12 (line in Coconut source)
     """
     data Ok a = Errors [SomeException] | Ok a
@@ -136,7 +137,7 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #33 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Errors[_coconut_typevar_A_0], Ok[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_1]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #33 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Ok, 1)[0] or Ok) or _coconut.isinstance(self, _coconut.unhandled_data_type(Errors, 1)[0] or Errors):  #33 (line in Coconut source)
+            if _coconut.isinstance(self, Ok) or _coconut.isinstance(self, Errors):  #33 (line in Coconut source)
                 pass  #33 (line in Coconut source)
             else:  #33 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #33 (line in Coconut source)
@@ -164,7 +165,7 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
                     _coconut_match_temp_0 = _coconut_match_args[0]  #35 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #35 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Ok):  #35 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Ok, 'Ok', 1)  # type: _coconut.matched_fields  #35 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_data_fields(_coconut_match_temp_0, Ok, 'Ok', 1)  #35 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_1  #35 (line in Coconut source)
                         if _coconut_match_temp_2 is not None:  #35 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_2[0]  #35 (line in Coconut source)
@@ -185,7 +186,7 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
                 if _coconut_match_args_len == 2:  #36 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[0]  #36 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, Errors):  #36 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #36 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_data_fields(_coconut_match_temp_3, Errors, 'Errors', 1)  #36 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #36 (line in Coconut source)
                             _coconut_match_set_name_errors = _coconut_match_temp_4[0]  #36 (line in Coconut source)
                             if not _coconut_match_kwargs:  #36 (line in Coconut source)
@@ -208,7 +209,7 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #38 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_1(self: _coconut.typing.Union[Errors[_coconut_typevar_A_0], Ok[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], Result[_coconut_typevar_B_2]]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #38 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Ok, 1)[0] or Ok) or _coconut.isinstance(self, _coconut.unhandled_data_type(Errors, 1)[0] or Errors):  #38 (line in Coconut source)
+            if _coconut.isinstance(self, Ok) or _coconut.isinstance(self, Errors):  #38 (line in Coconut source)
                 pass  #38 (line in Coconut source)
             else:  #38 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #38 (line in Coconut source)
@@ -237,7 +238,7 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
                     _coconut_match_temp_5 = _coconut_match_args[0]  #40 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #40 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_5, Ok):  #40 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, Ok, 'Ok', 1)  # type: _coconut.matched_fields  #40 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_data_fields(_coconut_match_temp_5, Ok, 'Ok', 1)  #40 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_6  #40 (line in Coconut source)
                         if _coconut_match_temp_7 is not None:  #40 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_7[0]  #40 (line in Coconut source)
@@ -258,7 +259,7 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
                 if _coconut_match_args_len == 2:  #41 (line in Coconut source)
                     _coconut_match_temp_8 = _coconut_match_args[0]  #41 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_8, Errors):  #41 (line in Coconut source)
-                        _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #41 (line in Coconut source)
+                        _coconut_match_temp_9 = _coconut_match_data_fields(_coconut_match_temp_8, Errors, 'Errors', 1)  #41 (line in Coconut source)
                         if _coconut_match_temp_9 is not None:  #41 (line in Coconut source)
                             _coconut_match_set_name_errors = _coconut_match_temp_9[0]  #41 (line in Coconut source)
                             if not _coconut_match_kwargs:  #41 (line in Coconut source)
@@ -280,7 +281,7 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #43 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_2(self: _coconut.typing.Union[Errors[_coconut_typevar_A_0], Ok[_coconut_typevar_A_0]], other: Result[_coconut_typevar_B_3]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #43 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Ok, 1)[0] or Ok) or _coconut.isinstance(self, _coconut.unhandled_data_type(Errors, 1)[0] or Errors):  #43 (line in Coconut source)
+            if _coconut.isinstance(self, Ok) or _coconut.isinstance(self, Errors):  #43 (line in Coconut source)
                 pass  #43 (line in Coconut source)
             else:  #43 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #43 (line in Coconut source)
@@ -303,7 +304,7 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
                 if _coconut_match_args_len == 2:  #45 (line in Coconut source)
                     _coconut_match_temp_10 = _coconut_match_args[0]  #45 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_10, Ok):  #45 (line in Coconut source)
-                        _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, Ok, 'Ok', 1)  # type: _coconut.matched_fields  #45 (line in Coconut source)
+                        _coconut_match_temp_11 = _coconut_match_data_fields(_coconut_match_temp_10, Ok, 'Ok', 1)  #45 (line in Coconut source)
                         if _coconut_match_temp_11 is not None:  #45 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_11[0]  #45 (line in Coconut source)
                             if not _coconut_match_kwargs:  #45 (line in Coconut source)
@@ -324,8 +325,8 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
                     _coconut_match_temp_12 = _coconut_match_args[0]  #46 (line in Coconut source)
                     _coconut_match_temp_13 = _coconut_match_args[1]  #46 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_12, Errors)) and (_coconut.isinstance(_coconut_match_temp_13, Errors)):  #46 (line in Coconut source)
-                        _coconut_match_temp_14 = _coconut_match_fields(_coconut_match_temp_12, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #46 (line in Coconut source)
-                        _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #46 (line in Coconut source)
+                        _coconut_match_temp_14 = _coconut_match_data_fields(_coconut_match_temp_12, Errors, 'Errors', 1)  #46 (line in Coconut source)
+                        _coconut_match_temp_15 = _coconut_match_data_fields(_coconut_match_temp_13, Errors, 'Errors', 1)  #46 (line in Coconut source)
                         if (_coconut_match_temp_14 is not None) and (_coconut_match_temp_15 is not None):  #46 (line in Coconut source)
                             _coconut_match_set_name_errors = _coconut_match_temp_14[0]  #46 (line in Coconut source)
                             _coconut_match_set_name_others = _coconut_match_temp_15[0]  #46 (line in Coconut source)
@@ -346,7 +347,7 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
                     _coconut_match_temp_16 = _coconut_match_args[0]  #47 (line in Coconut source)
                     _coconut_match_temp_17 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("other")  #47 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_16, Errors):  #47 (line in Coconut source)
-                        _coconut_match_temp_18 = _coconut_match_fields(_coconut_match_temp_16, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #47 (line in Coconut source)
+                        _coconut_match_temp_18 = _coconut_match_data_fields(_coconut_match_temp_16, Errors, 'Errors', 1)  #47 (line in Coconut source)
                         _coconut_match_set_name_other = _coconut_match_temp_17  #47 (line in Coconut source)
                         if _coconut_match_temp_18 is not None:  #47 (line in Coconut source)
                             if not _coconut_match_kwargs:  #47 (line in Coconut source)
@@ -388,8 +389,8 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
                     _coconut_match_temp_19 = _coconut_match_args[0]  #51 (line in Coconut source)
                     _coconut_match_temp_20 = _coconut_match_args[1]  #51 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_19, Ok)) and (_coconut.isinstance(_coconut_match_temp_20, Ok)):  #51 (line in Coconut source)
-                        _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_19, Ok, 'Ok', 1)  # type: _coconut.matched_fields  #51 (line in Coconut source)
-                        _coconut_match_temp_22 = _coconut_match_fields(_coconut_match_temp_20, Ok, 'Ok', 1)  # type: _coconut.matched_fields  #51 (line in Coconut source)
+                        _coconut_match_temp_21 = _coconut_match_data_fields(_coconut_match_temp_19, Ok, 'Ok', 1)  #51 (line in Coconut source)
+                        _coconut_match_temp_22 = _coconut_match_data_fields(_coconut_match_temp_20, Ok, 'Ok', 1)  #51 (line in Coconut source)
                         if (_coconut_match_temp_21 is not None) and (_coconut_match_temp_22 is not None):  #51 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_21[0]  #51 (line in Coconut source)
                             _coconut_match_set_name_y = _coconut_match_temp_22[0]  #51 (line in Coconut source)
@@ -408,8 +409,8 @@ class _coconut_union_Result(_coconut.union_base, Monadic[_coconut_typevar_A_0], 
                     _coconut_match_temp_23 = _coconut_match_args[0]  #52 (line in Coconut source)
                     _coconut_match_temp_24 = _coconut_match_args[1]  #52 (line in Coconut source)
                     if (_coconut.isinstance(_coconut_match_temp_23, Errors)) and (_coconut.isinstance(_coconut_match_temp_24, Errors)):  #52 (line in Coconut source)
-                        _coconut_match_temp_25 = _coconut_match_fields(_coconut_match_temp_23, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #52 (line in Coconut source)
-                        _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_24, Errors, 'Errors', 1)  # type: _coconut.matched_fields  #52 (line in Coconut source)
+                        _coconut_match_temp_25 = _coconut_match_data_fields(_coconut_match_temp_23, Errors, 'Errors', 1)  #52 (line in Coconut source)
+                        _coconut_match_temp_26 = _coconut_match_data_fields(_coconut_match_temp_24, Errors, 'Errors', 1)  #52 (line in Coconut source)
                         if (_coconut_match_temp_25 is not None) and (_coconut_match_temp_26 is not None):  #52 (line in Coconut source)
                             if not _coconut_match_kwargs:  #52 (line in Coconut source)
                                 _coconut_match_check_3 = True  #52 (line in Coconut source)

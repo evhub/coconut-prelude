@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x27233578
+# __coconut_hash__ = 0xaedf0378
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Data/Functor/Foldable.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -43,7 +43,7 @@ A base functor's __fmap__ must call its function once on each child.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -165,6 +165,7 @@ unFix = ((lambda _coconut_obj: _coconut_obj.unFix) if TYPE_CHECKING else _coconu
 
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #55 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_ListF: 'ListF[_coconut.typing.Any]'  #55 (line in Coconut source)
 class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #55 (line in Coconut source)
     """
     data ListF a b = Nil | Cons a b
@@ -182,7 +183,7 @@ class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #64 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[Nil[_coconut_typevar_A_0], Cons[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #64 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Cons, 2)[0] or Cons) or _coconut.isinstance(self, _coconut.unhandled_data_type(Nil, 0)[0] or Nil):  #64 (line in Coconut source)
+            if _coconut.isinstance(self, Cons) or _coconut.isinstance(self, Nil):  #64 (line in Coconut source)
                 pass  #64 (line in Coconut source)
             else:  #64 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #64 (line in Coconut source)
@@ -212,7 +213,7 @@ class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut
                     _coconut_match_temp_0 = _coconut_match_args[0]  #66 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #66 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Cons):  #66 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Cons, 'Cons', 2)  # type: _coconut.matched_fields  #66 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Cons and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, Cons, 'Cons', 2)  #66 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_1  #66 (line in Coconut source)
                         if _coconut_match_temp_2 is not None:  #66 (line in Coconut source)
                             _coconut_match_set_name_h = _coconut_match_temp_2[0]  #66 (line in Coconut source)
@@ -233,7 +234,7 @@ class _coconut_union_ListF(_coconut.union_base, _coconut.typing.Generic[_coconut
                 if _coconut_match_args_len == 2:  #67 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[0]  #67 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, Nil):  #67 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_3, Nil, 'Nil', 0)  # type: _coconut.matched_fields  #67 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is Nil and _coconut.len(_coconut_match_temp_3) == 0 else _coconut_match_data_fields(_coconut_match_temp_3, Nil, 'Nil', 0)  #67 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #67 (line in Coconut source)
                             if not _coconut_match_kwargs:  #67 (line in Coconut source)
                                 _coconut_match_check_0 = True  #67 (line in Coconut source)

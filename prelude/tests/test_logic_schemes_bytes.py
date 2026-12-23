@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x3859dc9d
+# __coconut_hash__ = 0xf92991e2
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../prelude-source/tests/test_logic_schemes_bytes.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -13,7 +13,7 @@
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -222,7 +222,7 @@ class _coconut_union_ExprF(_coconut.union_base):  #100 (line in Coconut source)
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #106 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: ExprF, f: _coconut.typing.Callable[[T.Any], T.Any]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #106 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Add, 2)[0] or Add) or _coconut.isinstance(self, _coconut.unhandled_data_type(Mul, 2)[0] or Mul) or _coconut.isinstance(self, _coconut.unhandled_data_type(Lit, 1)[0] or Lit):  #106 (line in Coconut source)
+            if _coconut.isinstance(self, Add) or _coconut.isinstance(self, Mul) or _coconut.isinstance(self, Lit):  #106 (line in Coconut source)
                 pass  #106 (line in Coconut source)
             else:  #106 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #106 (line in Coconut source)
@@ -252,7 +252,7 @@ class _coconut_union_ExprF(_coconut.union_base):  #100 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #108 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("f")  #108 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Add):  #108 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Add, 'Add', 2)  # type: _coconut.matched_fields  #108 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is Add and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, Add, 'Add', 2)  #108 (line in Coconut source)
                         _coconut_match_set_name_f = _coconut_match_temp_1  #108 (line in Coconut source)
                         if _coconut_match_temp_2 is not None:  #108 (line in Coconut source)
                             _coconut_match_set_name_a = _coconut_match_temp_2[0]  #108 (line in Coconut source)
@@ -280,7 +280,7 @@ class _coconut_union_ExprF(_coconut.union_base):  #100 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[0]  #109 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("f")  #109 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, Mul):  #109 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, Mul, 'Mul', 2)  # type: _coconut.matched_fields  #109 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_temp_3 if _coconut_type(_coconut_match_temp_3) is Mul and _coconut.len(_coconut_match_temp_3) == 2 else _coconut_match_data_fields(_coconut_match_temp_3, Mul, 'Mul', 2)  #109 (line in Coconut source)
                         _coconut_match_set_name_f = _coconut_match_temp_4  #109 (line in Coconut source)
                         if _coconut_match_temp_5 is not None:  #109 (line in Coconut source)
                             _coconut_match_set_name_c = _coconut_match_temp_5[0]  #109 (line in Coconut source)
@@ -303,7 +303,7 @@ class _coconut_union_ExprF(_coconut.union_base):  #100 (line in Coconut source)
                 if _coconut_match_args_len == 2:  #110 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[0]  #110 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_6, Lit):  #110 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_6, Lit, 'Lit', 1)  # type: _coconut.matched_fields  #110 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is Lit and _coconut.len(_coconut_match_temp_6) == 1 else _coconut_match_data_fields(_coconut_match_temp_6, Lit, 'Lit', 1)  #110 (line in Coconut source)
                         if _coconut_match_temp_7 is not None:  #110 (line in Coconut source)
                             _coconut_match_set_name_n = _coconut_match_temp_7[0]  #110 (line in Coconut source)
                             if not _coconut_match_kwargs:  #110 (line in Coconut source)

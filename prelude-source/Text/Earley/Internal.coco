@@ -1,0 +1,375 @@
+"""
+Text.Earley.Internal: Earley's algorithm, for Text.Earley.Parser and
+Text.Earley.Generator.
+
+A grammar is put into a table of rules, each of them some lines (one for each
+alternative) of steps. A state is how far a line is, and at each position in the
+input the states there are worked through, which makes the states of the next
+one. Results are only described while parsing: what they are is worked out
+when they're asked for, from the first to the last of what they depend on, so
+neither takes a deep stack.
+"""
+
+import itertools as _itertools
+import typing as T
+
+from prelude.base.types import NonTermination
+from prelude.Text.Earley.Grammar import Alts, Named, NonTerminal, Prod, Terminal, _Ap, _Map, _Pure, asProd
+
+
+# Grammars, as tables:
+
+
+union _Step:
+    """What a line goes on with."""
+    data _Match(test: T.Any -> T.Any)
+    data _Use(number: int)
+    data _Say(name: T.Any)
+
+
+union _Op:
+    """How a line's result is made: these work on a stack, and _Take puts the next step's result on it."""
+    data _Take()
+    data _Value(x: T.Any)
+    data _Func(func: T.Any -> T.Any)
+    data _Call()
+
+
+data _Line(steps: T.Tuple[_Step, ...], ops: T.Tuple[_Op, ...])
+
+
+data _Rule(options: T.List[_Line], nulls: T.List[T.Any]):
+    """
+    The lines of a rule, and all the results that it has without any input
+    (but only some, if there's no end to them).
+    """
+
+
+type Table = T.List[_Rule]
+
+
+case def _expanded:
+    """What a production's step and op are, and what else there's to do before the ones after it."""
+    type(p: Prod | _Op) -> (Prod | None; _Op | None; T.List[Prod | _Op])
+    case(Terminal(_) as p) = (p, _Take(), [])
+    case(NonTerminal(_) as p) = (p, _Take(), [])
+    case(Alts(_) as p) = (p, _Take(), [])
+    case(Named(p, _) as named) = (named, None, [p])
+    case(_Pure(x)) = (None, _Value(x), [])
+    case(_Map(func, p)) = (None, None, [p, _Func(func)])
+    case(_Ap(funcs, args)) = (None, None, [funcs, args, _Call()])
+    case(op) = (None, op, [])
+
+
+def _flat(p: Prod) -> (T.List[Prod]; T.Tuple[_Op, ...]):
+    """The steps of a production, as productions, and how to make its result."""
+
+    def step(todo: T.Any) -> T.Any:
+        if todo is None:
+            return None
+        here, rest = todo
+        prod, op, more = _expanded(here)
+        return ((prod, op), reduce((after, x) => (x, after), reversed(more), rest))
+
+    parts = list(unfold(step, (p, None)))
+    return ([prod for prod, _ in parts if prod is not None], tuple(op for _, op in parts if op is not None))
+
+
+case def _lines_of:
+    """The lines of a rule."""
+    type(p: Prod) -> Prod$[]
+    case(NonTerminal(production)) = _lines_of(production()) if production() `isinstance` Alts else [production()]
+    case(Alts(options)) = options
+    case(p) = [p]
+
+
+def tableOf(p: T.Any) -> Table:
+    """The rules of a grammar, whose first one is p itself."""
+    start = asProd(p)
+    rules: T.List[(Prod; T.List[(T.List[Prod]; T.Tuple[_Op, ...])])] = [(start, [_flat(start)])]
+    numbers: T.Dict[int, int] = {}
+
+    def number(prod: Prod) -> int:
+        if id(prod) not in numbers:
+            numbers.setdefault(id(prod), len(rules))
+            rules.append((prod, list(map(_flat, _lines_of(prod)))))
+        return numbers[id(prod)]
+
+    case def step_of:
+        type(prod: Prod) -> _Step
+        case(Terminal(test)) = _Match(test)
+        case(Named(_, name)) = _Say(name)
+        case(prod) = _Use(number(prod))
+
+    # (this goes on to the rules that it adds)
+    lines = [[_Line(tuple(map(step_of, steps)), ops) for steps, ops in options] for _, options in rules]
+    nullable = _nullable(lines)
+    nulls = _nulls$(lines, nullable, {}, frozenset())
+    return [_Rule(options, nulls(i)[0]) for i, options in enumerate(lines)]
+
+
+def _nullable(lines: T.List[T.List[_Line]]) -> frozenset[int]:
+    """The rules that match nothing at all, among others."""
+
+    def more(known: frozenset[int]) -> frozenset[int] =
+        frozenset(
+            i for i, options in enumerate(lines)
+            if i in known or any(all(_is_null(known, step) for step in line.steps) for line in options)
+        )
+
+    return _settled(more, frozenset())
+
+
+def _settled[A](func: A -> A, x: A) -> A:
+    """The first that func doesn't change, from x on."""
+    y = func(x)
+    return x if y == x else _settled(func, y)
+
+
+case def _is_null:
+    type(known: frozenset[int], step: _Step) -> bool
+    case(_, _Match(_)) = False
+    case(_, _Say(_)) = True
+    case(known, _Use(number)) = number in known
+
+
+def _nulls(
+    lines: T.List[T.List[_Line]],
+    nullable: frozenset[int],
+    known: T.Dict[int, T.List[T.Any]],
+    inside: frozenset[int],
+    number: int,
+) -> (T.List[T.Any]; bool):
+    """
+    A rule's results without input, and whether that's all of them: a rule
+    that's in itself without input has no end of them, so those are left out.
+    """
+    if number in inside or number not in nullable:
+        return ([], number not in inside)
+    if number in known:
+        return (known[number], True)
+    within = _nulls$(lines, nullable, known, inside | {number})
+    options = [
+        (line, [within(step.number) for step in line.steps if step `isinstance` _Use])
+        for line in lines[number] if all(_is_null(nullable, step) for step in line.steps)
+    ]
+    found = [
+        madeOf(line, xs) for line, parts in options for xs in _itertools.product(*(values for values, _ in parts))
+    ]
+    every = all(whole for _, parts in options for _, whole in parts)
+    return (known.setdefault(number, found) if every else found, every)
+
+
+def madeOf(line: _Line, xs: T.Any$[]) -> T.Any =
+    """The result of a line whose steps have these results."""
+    reduce(_op$(iter(xs)), line.ops, None)[0]
+
+
+case def _op:
+    type(xs: T.Iterator[T.Any], stack: T.Any, op: _Op) -> T.Any
+    case(xs, stack, _Take()) = (next(xs), stack)
+    case(_, stack, _Value(x)) = (x, stack)
+    case(_, (x, stack), _Func(func)) = (func(x), stack)
+    case(_, (x, (func, stack)), _Call()) = (func(x), stack)
+
+
+# Results:
+
+
+type _Got = T.Any  # a linked list of the results of a line's steps so far, the last one first
+
+
+union Results:
+    """Results that are only worked out when they're needed, and then kept in found."""
+    data _Parts(parts: T.List[(_Line; _Got)], found: T.List[T.List[T.Any]], begun: T.List[bool])
+    data _Around(inner: Results, around: T.Any, found: T.List[T.List[T.Any]], begun: T.List[bool])
+
+
+def _items(links: T.Any) -> T.Any$[] = unfold(ident, links)
+
+
+def _delayed(got: _Got) -> T.List[Results] = [x for x in _items(got) if x `isinstance` Results]
+
+
+case def _needs:
+    """What results are made of."""
+    type(results: Results) -> T.List[Results]
+    case(_Parts(parts, _, _)) = [x for _, got in parts for x in _delayed(got)]
+    case(_Around(inner, around, _, _)) = [inner, *(x for _, got in _items(around) for x in _delayed(got))]
+
+
+type Build = (_Line, T.Any$[]) -> T.Any
+
+
+def _line_results(build: Build, line: _Line, got: _Got) -> T.List[T.Any] =
+    [build(line, xs[::-1]) for xs in _itertools.product(*(
+        x.found[0] if x `isinstance` Results else x for x in _items(got)
+    ))]
+
+
+case def _results:
+    """The results, when what they need is there."""
+    type(build: Build, results: Results) -> T.List[T.Any]
+    case(build, _Parts(parts, _, _)) = [x for line, got in reversed(parts) for x in _line_results(build, line, got)]
+    case(build, _Around(inner, around, _, _)) = reduce(
+        (def (xs, (line, got)) => _line_results(build, line, (xs, got))), _items(around), inner.found[0]
+    )
+
+
+def _work_on(build: Build, todo: T.List[Results]) -> None:
+    """Work out the last of these, or what it needs first."""
+    results = todo[-1]
+    if results.found:
+        todo.pop()
+        return
+    missing = [x for x in _needs(results) if not x.found]
+    if not missing:
+        results.found.append(_results(build, results))
+        todo.pop()
+    elif results.begun:
+        # (it's in itself: there's no end to how the input can be parsed)
+        raise NonTermination()
+    else:
+        results.begun.append(True)
+        todo.extend(missing)
+
+
+def resultsOf(build: Build, done: T.List[Results]) -> T.List[T.Any]:
+    """All of these results, the last ones first."""
+    todo = list(done)
+    while todo:
+        _work_on(build, todo)
+    return [x for results in reversed(done) for x in results.found[0]]
+
+
+# States:
+
+
+data _Cont(line: _Line, at: int, got: _Got, conts: T.Any, around: T.Any = None):
+    """
+    A line that waits for the results of its step number at, which first go
+    through the ends of the lines in around. conts are those that wait for it.
+    """
+
+
+data _Done(around: T.Any = None):
+    """That what's waited for is the result."""
+
+
+type _Conts = T.List[_Cont | _Done]
+
+
+data State(line: _Line, at: int, got: _Got, conts: _Conts, isNew: bool):
+    """How far a line is; isNew says that it began at this position, and hasn't gone past any input."""
+
+
+data Here(
+    look: T.Any -> T.List[T.Any],
+    todo: T.List[State],
+    later: T.List[State],
+    names: T.List[T.Any],
+    done: T.List[Results],
+    waiting: T.Dict[int, _Conts],
+    followed: T.Dict[int, (_Conts; T.Any)],
+):
+    """
+    A position: what its token is to a terminal, the states that are left, the
+    states at the next position, the names of what's expected here, the
+    results, and what waits for each of the rules that begin here. followed has
+    the results of what ends here, by what waits for them.
+    """
+
+
+def startOf(table: Table) -> T.List[State] =
+    """The states to start with."""
+    [State(line, 0, None, [_Done()], False) for line in table[0].options]
+
+
+def position(table: Table, look: T.Any -> T.List[T.Any], plain: T.Any -> T.Any, states: T.List[State]) -> Here:
+    """Work through a position. plain makes a result that's without input."""
+    here = Here(look, list(states), [], [], [], {}, {})
+    while here.todo:
+        _advance(table, plain, here, here.todo.pop())
+    return here
+
+
+def _advance(table: Table, plain: T.Any -> T.Any, here: Here, st: State) -> None:
+    line, at, got, conts, is_new = st
+    if at == len(line.steps):
+        # (what a rule is without input is in its nulls already)
+        if not is_new:
+            _end(here, line, got, conts)
+        return
+    match line.steps[at]:
+        case _Match(test):
+            found = here.look(test)
+            if found:
+                here.later.append(State(line, at + 1, (found, got), conts, False))
+        case _Say(name):
+            here.names.append(name)
+            here.todo.append(State(line, at + 1, got, conts, is_new))
+        case _Use(number):
+            options, nulls = table[number]
+            cont = _Cont(line, at, got, conts)
+            if number in here.waiting:
+                here.waiting[number].append(cont)
+            else:
+                begun: _Conts = here.waiting.setdefault(number, [cont])
+                here.todo.extend(State(option, 0, None, begun, True) for option in reversed(options))
+            if nulls:
+                here.todo.append(State(line, at + 1, (list(map(plain, nulls)), got), conts, is_new))
+
+
+def _end(here: Here, line: _Line, got: _Got, conts: _Conts) -> None:
+    """A line is done, so go on with what waited for it, unless something else already did."""
+    if id(conts) in here.followed:
+        here.followed[id(conts)][1].parts.append((line, got))
+        return
+    # (conts is kept too, so that nothing else can have its id)
+    _, results = here.followed.setdefault(id(conts), (conts, _Parts([(line, got)], [], [])))
+    _shorten(conts, None)
+    consume(map(_go_on$(here, results), conts))
+
+
+def _go_on(here: Here, results: Results, cont: _Cont | _Done) -> None:
+    inner = results if cont.around is None else _Around(results, cont.around, [], [])
+    match cont:
+        case _Done(_):
+            here.done.append(inner)
+        case _Cont(line, at, got, conts, _):
+            here.todo.append(State(line, at + 1, (inner, got), conts, False))
+
+
+def _shorten(conts: _Conts, chain: T.Any) -> None:
+    """
+    If only one line waits, and it's done then, what waits for that can go on
+    at once: without this, a rule that ends with itself would take time that
+    grows with the square of the input's length. chain has the conts that led
+    to these, the last of them first.
+    """
+    match conts:
+        case [_Cont(line, at, _, outer, None)] if at + 1 == len(line.steps):
+            return _shorten(outer, (conts, chain))
+        case _:
+            consume(scan(_replaced, _items(chain), conts))
+
+
+def _replaced(outer: _Conts, conts: _Conts) -> _Conts:
+    """Have what waits for the only one of conts, which is outer, wait for conts' results instead."""
+    only = T.cast(_Cont, conts.pop())
+    conts.extend(cont._replace(around=((only.line, only.got), cont.around)) for cont in outer)
+    return conts
+
+
+__all__ = [
+    "tableOf",
+    "madeOf",
+    "Results",
+    "resultsOf",
+    "State",
+    "Here",
+    "startOf",
+    "position",
+    "Table",
+    "Build",
+]

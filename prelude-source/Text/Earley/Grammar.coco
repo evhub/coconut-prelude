@@ -1,0 +1,204 @@
+"""
+Text.Earley.Grammar: context-free grammars, made of productions (Prod), which
+are Applicative and Alternative.
+
+What a production is made of can be recursive, on the left too, if it's a
+nonterminal. In Haskell those are made with mdo and rule; here, a function
+that's a nonterminal can use any other, and itself:
+
+    @nonterminal
+    def total() -> Prod[int] =
+        ((x, y) => x + y)$ <$> total <* token("+") <*> number <|> number
+
+    fullParses(parser(total), "1+2+3")
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, mappend, mempty
+from prelude.base.do_notation import Monadic
+from prelude.base.types import Maybe
+
+operator <?>
+
+
+union Prod[A]:
+    """
+    data Prod r e t a
+    -- something to parse a list of tokens as, with a result of type a. (r, e,
+    --  and t aren't in the type here: t is the type of the tokens, and e of
+    --  the names of things that were expected)
+    """
+    data Terminal(test: T.Any -> Maybe[T.Any])
+    data NonTerminal(production: () -> Prod)
+    data _Pure(value: T.Any)
+    data _Map(func: T.Any -> T.Any, mapped: Prod)
+    data _Ap(funcs: Prod, args: Prod)
+    data Alts(options: T.Tuple[Prod, ...])
+    data Named(prod: Prod, name: T.Any)
+
+    with:
+        @staticmethod
+        def __pure__(x: T.Any) -> Prod = _Pure(x)
+
+        @staticmethod
+        def __empty__() -> Prod = Alts(())
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Prod[B]
+            case(Named(p, name), func) = Named(p.__fmap__(func), name)
+            case(Alts(()) as p, _) = p
+            case(p, func) = _Map(func, p)
+
+        case def __ap__:
+            type(self, other: T.Any) -> Prod
+            case(Named(p, name), q) = Named(p.__ap__(q), name)
+            case(_Pure(func), q) = asProd(q).__fmap__(func)
+            case(Alts(()) as p, _) = p
+            case(p, q) = _Ap(p, asProd(q))
+
+        case def __alt__[B]:
+            type(self, other: Prod[B]) -> Prod[A | B]
+            case(Named(p, name), q) = Named(p.__alt__(q), name)
+            case(p, Named(q, name)) = Named(p.__alt__(q), name)
+            case(p, q) = alts([p, asProd(q)])
+
+        def __many__(self) -> Prod[T.List[A]] =
+            repeated.__fmap__(_in_order) where:
+                repeated = nonterminal(() => alts([_Pure(None), _Ap(_Map(_and_then, repeated), self)]))
+
+        def __some__(self) -> Prod[T.List[A]] =
+            repeated.__fmap__(_in_order) where:
+                repeated = nonterminal(
+                    () => alts([self.__fmap__(_and_then(None)), _Ap(_Map(_and_then, repeated), self)])
+                )
+
+        def __mappend__(self, other: T.Any) -> Prod = self.__fmap__(x => mappend$(x)).__ap__(other)
+
+        @staticmethod
+        def __mempty__() -> Prod = _Pure(mempty)
+
+        def __repr__(self) -> str = "<Prod>"
+
+
+# (What's repeated is on the left of the rule for it, since that's what takes
+#  the least time to parse, so its results are pairs of what came before and
+#  the last one.)
+
+
+def _and_then(before: T.Any) -> T.Any -> T.Any = x => (before, x)
+
+
+def _in_order(pairs: T.Any) -> T.List[T.Any] =
+    [*unfold(rest => None if rest is None else (rest[1], rest[0]), pairs)][::-1]
+
+
+def asProd(p: T.Any) -> Prod =
+    """
+    -- resolves placeholders like pure(x) and empty to a Prod (this isn't in
+    --  Haskell's)
+    """
+    p `asTypeOf` _nothing_at_all
+
+
+_nothing_at_all: Prod = Alts(())
+
+
+def terminal[A](test: T.Any -> Maybe[A]) -> Prod[A] =
+    """
+    terminal :: (t -> Maybe a) -> Prod r e t a
+    -- a token that test has Just a result for
+    """
+    Terminal(test)
+
+
+def named[A](p: Prod[A], name: T.Any) -> Prod[A] =
+    """
+    (<?>) :: Prod r e t a -> e -> Prod r e t a
+    named = (<?>)
+    -- p, which a Report says was expected as this name
+    """
+    Named(asProd(p), name)
+
+
+def (p: T.Any) <?> (name: T.Any) -> Prod = named(p, name)
+
+
+def alts(options: Prod$[]) -> Prod =
+    """
+    -- any of these. (Haskell's takes what to do with the results too)
+    """
+    match [one for p in options for one in _options(p)]:
+        case [p] = p
+        case ps = Alts(tuple(ps))
+
+
+case def _options:
+    """The alternatives that a production is made of."""
+    type(p: Prod) -> Prod$[]
+    case(Alts(options)) = options
+    case(_Map(func, Alts(options))) = [p.__fmap__(func) for p in options]
+    case(p) = [p]
+
+
+def nonterminal[A](production: () -> Prod[A]) -> Prod[A]:
+    """
+    nonterminal(production) is a Prod whose production can use it, or others
+    that aren't defined yet, since production is only called when the grammar
+    is used. (It's a decorator, and isn't in Haskell, where that takes mdo.)
+    """
+    found: T.List[Prod] = []
+
+    def once() -> Prod:
+        if not found:
+            found.append(asProd(production()))
+        return found[0]
+
+    return NonTerminal(once)
+
+
+data Grammar[A](result: A) from Monadic[A]:
+    """
+    data Grammar r a
+    -- something, usually a Prod, that's made with rules
+    """
+    @staticmethod
+    def __pure__(x: T.Any) -> Grammar = Grammar(x)
+
+    def __fmap__[B](self, func: A -> B) -> Grammar[B] = Grammar(func(self.result))
+
+    def __bind__[B](self, func: A -> Grammar[B]) -> Grammar[B] = T.cast(Grammar, func(self.result) `asTypeOf` self)
+
+
+def rule(p: Prod | (() -> Prod)) -> Grammar[Prod] =
+    """
+    rule :: Prod r e t a -> Grammar r (Prod r e t a)
+    -- a new nonterminal. For one that's in its own production, with mfix, p
+    --  is a function: mfix(xs => rule(() => pure(None) <|> xs() <* token("x")))
+    """
+    Grammar(nonterminal(p if p `callable` else () => p))
+
+
+def runGrammar[A](grammar: Grammar[Prod[A]] | Prod[A]) -> Prod[A] =
+    """
+    -- the Prod that a grammar makes (a Prod is one already)
+    """
+    grammar.result if grammar `isinstance` Grammar else grammar
+
+
+__all__ = [
+    "nonterminal",
+    "Prod",
+    "asProd",
+    "terminal",
+    "named",
+    "alts",
+    "Grammar",
+    "rule",
+    "runGrammar",
+    (<?>).__name__,
+    "Terminal",
+    "NonTerminal",
+    "Alts",
+    "Named",
+]

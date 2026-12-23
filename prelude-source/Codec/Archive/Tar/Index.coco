@@ -1,0 +1,437 @@
+"""
+Codec.Archive.Tar.Index: finding one file in an archive, without reading
+everything before it. An index is made once, from the archive's entries,
+and can be kept in a file of its own, in the format that Haskell's has.
+
+    match build(Tar.read(archive)):
+        case Right(index):
+            match lookup(index, "dir/file.txt"):
+                case Just(TarFileEntry(offset)):
+                    entry = await hReadEntry(handle, offset)
+"""
+
+import struct as _struct
+import typing as T
+
+from prelude import operator <&>
+from prelude.base.classes import bind, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.io import IO, Unit
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, nothing
+from prelude.Codec.Archive.Tar.Read import read
+from prelude.Codec.Archive.Tar.Types import (
+    Done,
+    Entries,
+    Entry,
+    Fail,
+    EntryContent,
+    Next,
+    NormalFile,
+    OtherEntryType,
+    foldlEntries,
+)
+from prelude.Control.Exception import throwIO
+from prelude.Data.ByteString import hGet
+from prelude.System.IO import AbsoluteSeek, hFileSize, hSeek
+
+#: type TarEntryOffset = Word32 -- in blocks of 512 bytes
+TarEntryOffset = int
+
+
+# Indexes:
+
+
+data TarIndex(names: T.Any, end: int):
+    """
+    data TarIndex
+    -- the offset of each file, or another mapping if it's a directory, and
+    --  where the archive's entries end
+    """
+
+
+union TarIndexEntry:
+    """
+    data TarIndexEntry = TarFileEntry TarEntryOffset | TarDir [(FilePath, TarIndexEntry)]
+    -- TarDir only has a directory that something is in: the offset of an
+    --  empty one, as of a file, is in a TarFileEntry
+    """
+    data TarFileEntry(offset: int)
+    data TarDir(contents: T.List[(str; TarIndexEntry)])
+
+
+def _parts(path: bytes) -> bytes[]:
+    """splitDirectories, for a path in an archive."""
+    parts = [part for part in path.split(b"/") if part]
+    return [b"/", *parts] if path.startswith(b"/") else parts
+
+
+def _decoded(name: bytes) -> str = name.decode("utf-8", "surrogateescape")
+
+
+case def _index_entry:
+    type(found: T.Any) -> TarIndexEntry
+    case(offset `isinstance` int) = TarFileEntry(offset)
+    case(names) = TarDir([(_decoded(name), _index_entry(found)) for name, found in names.items()])
+
+
+def lookup(index: TarIndex, path: str) -> Maybe[TarIndexEntry] =
+    """
+    lookup :: TarIndex -> FilePath -> Maybe TarIndexEntry
+    """
+    nothing if found is None else Just(_index_entry(found)) where:
+        parts = [part for part in _parts(path.encode("utf-8", "surrogateescape")) if part != b"."]
+        found = reduce(_inside, parts, index.names)
+
+
+def _inside(names: T.Any, part: bytes) -> T.Any =
+    None if names is None or names `isinstance` int else names.get(part)
+
+
+def _offsets(before: bytes[], names: T.Any) -> (str; int)$[]:
+    if names `isinstance` int:
+        path = b"/".join(before)
+        return [(_decoded(path[1:] if path.startswith(b"//") else path), names)]
+    return flatten(_offsets([*before, name], found) for name, found in names.items())
+
+
+def toList(index: TarIndex) -> T.List[(str; int)] =
+    """
+    toList :: TarIndex -> [(FilePath, TarEntryOffset)]
+    """
+    list(_offsets([], index.names))
+
+
+# Building one:
+
+
+data IndexBuilder(added: T.Any, end: int):
+    """
+    data IndexBuilder
+    -- an index that entries can be added to, and where the next one is
+    """
+
+    def __eq__(self, other: object) -> bool =
+        other `isinstance` IndexBuilder and finalise(self) == finalise(T.cast(T.Any, other))
+
+    def __ne__(self, other: object) -> bool = not self == other
+
+    def __hash__(self) -> int = hash(self.end)
+
+    def __repr__(self) -> str = f"unfinalise({finalise(self)!r})"
+
+
+#: empty :: IndexBuilder
+empty = IndexBuilder(None, 0)
+
+
+case def _blocks:
+    """How many blocks an entry's content takes."""
+    type(content: EntryContent) -> int
+    case(NormalFile(_, size)) = -(-size // 512)
+    case(OtherEntryType(_, _, size)) = -(-size // 512)
+    case(_) = 0
+
+
+def nextEntryOffset(entry: Entry, offset: int) -> int =
+    """
+    nextEntryOffset :: Entry -> TarEntryOffset -> TarEntryOffset
+    -- where the entry after one is, if the one is at offset
+    """
+    offset + 1 + _blocks(entry.entryContent)
+
+
+def addNextEntry(entry: Entry, builder: IndexBuilder) -> IndexBuilder =
+    """
+    addNextEntry :: Entry -> IndexBuilder -> IndexBuilder
+    -- every one of an archive's entries has to be added or skipped, in order
+    """
+    IndexBuilder(((path, builder.end), builder.added), nextEntryOffset(entry, builder.end)) where:
+        path = [*_parts(entry.entryTarPath.prefix), *_parts(entry.entryTarPath.name)]
+
+
+def skipNextEntry(entry: Entry, builder: IndexBuilder) -> IndexBuilder =
+    """
+    skipNextEntry :: Entry -> IndexBuilder -> IndexBuilder
+    -- goes past an entry, leaving it out of the index
+    """
+    builder._replace(end=nextEntryOffset(entry, builder.end))
+
+
+def _named(added: T.Any$[]) -> T.Any:
+    """What paths with the same start have, where a later one replaces what it is."""
+    items = list(added)
+    own = max((i for i, (path, _) in enumerate(items) if not path), default=-1)
+    if own == len(items) - 1:
+        return items[own][1]
+    return _tree(items[own + 1 :])
+
+
+def _tree(added: T.Any$[]) -> T.Any:
+    """Each name that paths start with, in the order that they were added in."""
+    named = collectby(item => item[0][0], added, item => (item[0][1:], item[1]))
+    return frozendict({name: _named(items) for name, items in named.items()})
+
+
+def finalise(builder: IndexBuilder) -> TarIndex =
+    """
+    finalise :: IndexBuilder -> TarIndex
+    """
+    TarIndex(_tree([item for item in reversed(added) if item[0]]), builder.end) where:
+        added = list(unfold(rest => rest, builder.added))
+
+
+def unfinalise(index: TarIndex) -> IndexBuilder =
+    """
+    unfinalise :: TarIndex -> IndexBuilder
+    -- to add the entries of an archive that has been appended to
+    """
+    IndexBuilder(reduce((rest, item) => (item, rest), items, T.cast(T.Any, None)), index.end) where:
+        items = ((_parts(path.encode("utf-8", "surrogateescape")), offset) for path, offset in toList(index))
+
+
+def build[E](entries: Entries[E]) -> Either[E, TarIndex] =
+    """
+    build :: Entries e -> Either e TarIndex
+    """
+    match foldlEntries((builder, entry) => addNextEntry(entry, builder), empty, entries):
+        case Left((error, _)) = Left(error)
+        case Right(builder) = Right(finalise(builder))
+
+
+def indexNextEntryOffset(builder: IndexBuilder) -> int =
+    """
+    indexNextEntryOffset :: IndexBuilder -> TarEntryOffset
+    """
+    builder.end
+
+
+def indexEndEntryOffset(index: TarIndex) -> int =
+    """
+    indexEndEntryOffset :: TarIndex -> TarEntryOffset
+    -- where the archive's entries end, and more can be written
+    """
+    index.end
+
+
+# Keeping one:
+
+
+def _words(ns: int$[]) -> bytes:
+    numbers = list(ns)
+    return _struct.pack(f">{len(numbers)}I", *numbers)
+
+
+def _all_names(names: T.Any) -> bytes$[] =
+    (
+        ()
+        if names `isinstance` int
+        else flatten([name] :: _all_names(found) for name, found in names.items())
+    )
+
+
+#: the bit that a directory's name has, in the numbers of the trie
+_DIRECTORY = 1 << 31
+
+
+def _layers(ids: T.Dict[bytes, int], directories: T.Any$[], offset: int) -> int$[]:
+    """
+    The numbers for directories that are equally deep, and then for the ones in
+    them, which start at offset. A directory has how many names it has, their ids
+    in order, and for each a file's offset, or where its directory is.
+    """
+    rows = [
+        sorted(
+            (
+                (ids[name] | (0 if found `isinstance` int else _DIRECTORY), found)
+                for name, found in names.items()
+            ),
+            key=.[0],
+        )
+        for names in directories
+    ]
+    inner = [found for row in rows for _, found in row if not found `isinstance` int]
+    if not rows:
+        return ()
+    places = list(scan((+), (2 * len(names) + 1 for names in inner), offset))
+    where_is = iter(places)
+    return flatten(
+        [len(row), *(key for key, _ in row), *(x if x `isinstance` int else next(where_is) for _, x in row)]
+        for row in rows
+    ) :: _layers(ids, inner, places[-1])
+
+
+def serialise(index: TarIndex) -> bytes:
+    """
+    serialise :: TarIndex -> ByteString
+    """
+    ids = {name: i for i, name in enumerate(dict.fromkeys(_all_names(index.names)))}
+    names = sorted(ids)
+    places = {name: i for i, name in enumerate(names)}
+    joined = b"".join(names)
+    trie = list(_layers(ids, [index.names], 2 * len(index.names) + 1))
+    return b"".join([
+        _words([2, index.end, len(joined), len(names) + 1]),
+        joined,
+        _words(scan((+), map(len, names), 0)),
+        _words(ids[name] for name in names),
+        _words(places[name] for name in ids),
+        _words([len(trie), *trie]),
+    ])
+
+
+def _directory_at(names: bytes[], trie: int[], place: int) -> T.Any:
+    size = trie[place]
+    keys = trie[place + 1 : place + 1 + size]
+    values = trie[place + 1 + size : place + 1 + 2 * size]
+    return frozendict({
+        names[key & ~_DIRECTORY]: _directory_at(names, trie, x) if key & _DIRECTORY else x
+        for key, x in zip(keys, values)
+    })
+
+
+def _read_words(contents: bytes, start: int, size: int) -> int[] =
+    _struct.unpack_from(f">{size}I", contents, start)
+
+
+def _deserialised(contents: bytes) -> Maybe[(TarIndex; bytes)]:
+    version, end, length, count_ = _read_words(contents, 0, 4)
+    if version not in (1, 2):
+        return nothing
+    joined = contents[16 : 16 + length]
+    ends = _read_words(contents, 16 + length, count_)
+    ids_at = 16 + length + 4 * count_
+    # (the first version had no ids: they were the places in order)
+    tables = 0 if version == 1 else 8 * (count_ - 1)
+    places = range(count_ - 1) if version == 1 else _read_words(contents, ids_at + tables // 2, count_ - 1)
+    names = [joined[ends[place] : ends[place + 1]] for place in places]
+    trie_at = ids_at + tables
+    size, = _read_words(contents, trie_at, 1)
+    trie = _read_words(contents, trie_at + 4, size)
+    return Just((TarIndex(_directory_at(names, trie, 0), end), contents[trie_at + 4 + 4 * size :]))
+
+
+def deserialise(contents: bytes) -> Maybe[(TarIndex; bytes)]:
+    """
+    deserialise :: ByteString -> Maybe (TarIndex, ByteString)
+    -- an index, and what's after it
+    """
+    try:
+        return _deserialised(contents)
+    except (_struct.error, IndexError):
+        return nothing
+
+
+# Reading entries from a file:
+
+
+def hSeekEntryOffset(handle: T.Any, offset: int) -> IO[Unit] =
+    """
+    hSeekEntryOffset :: Handle -> TarEntryOffset -> IO ()
+    """
+    hSeek(handle, AbsoluteSeek(), offset * 512)
+
+
+def hSeekEntryContentOffset(handle: T.Any, offset: int) -> IO[Unit] =
+    """
+    hSeekEntryContentOffset :: Handle -> TarEntryOffset -> IO ()
+    -- goes to what's in the entry at offset
+    """
+    hSeekEntryOffset(handle, offset + 1)
+
+
+@do
+async def hReadEntryHeaderOrEof(handle: T.Any, offset: int) -> IO[Maybe[(Entry; int)]]:
+    """
+    hReadEntryHeaderOrEof :: Handle -> TarEntryOffset -> IO (Maybe (Entry, TarEntryOffset))
+    -- an entry without its content, and where the next one is; or Nothing at
+    --  the end
+    """
+    await hSeekEntryOffset(handle, offset)
+    match read(await hGet(handle, 1024)):
+        case Next(entry, _):
+            return pure(Just((entry, nextEntryOffset(entry, offset))))
+        case Done():
+            return pure(nothing)
+        case Fail(error):
+            return throwIO(error)
+
+
+@do
+async def hReadEntryHeader(handle: T.Any, offset: int) -> IO[Entry]:
+    """
+    hReadEntryHeader :: Handle -> TarEntryOffset -> IO Entry
+    -- an entry without its content (but with its size)
+    """
+    await hSeekEntryOffset(handle, offset)
+    match read(await hGet(handle, 512)):
+        case Next(entry, _):
+            return pure(entry)
+        case Fail(error):
+            return throwIO(error)
+        case Done():
+            return throwIO(ValueError("hReadEntryHeader: impossible"))
+
+
+@do
+async def hReadEntry(handle: T.Any, offset: int) -> IO[Entry]:
+    """
+    hReadEntry :: Handle -> TarEntryOffset -> IO Entry
+    """
+    entry = await hReadEntryHeader(handle, offset)
+    match entry.entryContent:
+        case NormalFile(_, size):
+            return hGet(handle, size) <&> (body => entry._replace(entryContent=NormalFile(body, size)))
+        case OtherEntryType(code, _, size):
+            return hGet(handle, size) <&> (body => entry._replace(entryContent=OtherEntryType(code, body, size)))
+        case _:
+            return pure(entry)
+
+
+@do
+async def _end_from(handle: T.Any, offset: int) -> IO[int]:
+    match await hReadEntryHeaderOrEof(handle, offset):
+        case Just((_, after)):
+            return _end_from(handle, after)
+        case Nothing():
+            await hSeekEntryOffset(handle, offset)
+            return pure(offset)
+
+
+def hSeekEndEntryOffset(handle: T.Any, index: Maybe[TarIndex]) -> IO[int] =
+    """
+    hSeekEndEntryOffset :: Handle -> Maybe TarIndex -> IO TarEntryOffset
+    -- goes to the end of the entries, where more can be written; without an
+    --  index, that takes reading all of their headers
+    """
+    match index:
+        case Just(found) = hSeekEntryOffset(handle, found.end) `seqM` pure(found.end)
+        case Nothing() = hFileSize(handle) `bind` (size => _end_from(handle, 0) if size else pure(0))
+
+
+__all__ = [
+    "TarEntryOffset",
+    "TarIndex",
+    "TarIndexEntry",
+    "lookup",
+    "toList",
+    "IndexBuilder",
+    "empty",
+    "nextEntryOffset",
+    "addNextEntry",
+    "skipNextEntry",
+    "finalise",
+    "unfinalise",
+    "build",
+    "indexNextEntryOffset",
+    "indexEndEntryOffset",
+    "serialise",
+    "deserialise",
+    "hSeekEntryOffset",
+    "hSeekEntryContentOffset",
+    "hReadEntryHeaderOrEof",
+    "hReadEntryHeader",
+    "hReadEntry",
+    "hSeekEndEntryOffset",
+    "TarFileEntry",
+    "TarDir",
+]

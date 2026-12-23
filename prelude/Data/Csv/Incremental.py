@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x2d3f7131
+# __coconut_hash__ = 0x74e2c28e
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Data/Csv/Incremental.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -34,7 +34,7 @@ together with (<>), and then encode and encodeByName give the bytes.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -134,6 +134,7 @@ import prelude.Data.Csv as _Csv  #45 (line in Coconut source)
 
 _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_variance=True)  #51 (line in Coconut source)
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #61 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_HeaderParser: 'HeaderParser[_coconut.typing.Any]'  #51 (line in Coconut source)
 class _coconut_union_HeaderParser(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_0]):  #51 (line in Coconut source)
     """
     data HeaderParser a = FailH ByteString String | PartialH (ByteString -> HeaderParser a) | DoneH Header a
@@ -152,7 +153,7 @@ class _coconut_union_HeaderParser(_coconut.union_base, _coconut.typing.Generic[_
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #61 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_0(self: _coconut.typing.Union[FailH[_coconut_typevar_A_0], PartialH[_coconut_typevar_A_0], DoneH[_coconut_typevar_A_0]], func: _coconut.typing.Callable[[_coconut_typevar_A_0], _coconut_typevar_B_0]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #61 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(FailH, 2)[0] or FailH) or _coconut.isinstance(self, _coconut.unhandled_data_type(PartialH, 1)[0] or PartialH) or _coconut.isinstance(self, _coconut.unhandled_data_type(DoneH, 2)[0] or DoneH):  #61 (line in Coconut source)
+            if _coconut.isinstance(self, FailH) or _coconut.isinstance(self, PartialH) or _coconut.isinstance(self, DoneH):  #61 (line in Coconut source)
                 pass  #61 (line in Coconut source)
             else:  #61 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #61 (line in Coconut source)
@@ -178,7 +179,7 @@ class _coconut_union_HeaderParser(_coconut.union_base, _coconut.typing.Generic[_
                 if _coconut_match_args_len == 2:  #63 (line in Coconut source)
                     _coconut_match_temp_0 = _coconut_match_args[0]  #63 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, FailH):  #63 (line in Coconut source)
-                        _coconut_match_temp_1 = _coconut_match_fields(_coconut_match_temp_0, FailH, 'FailH', 2)  # type: _coconut.matched_fields  #63 (line in Coconut source)
+                        _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is FailH and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, FailH, 'FailH', 2)  #63 (line in Coconut source)
                         if _coconut_match_temp_1 is not None:  #63 (line in Coconut source)
                             _coconut_match_set_name_rest = _coconut_match_temp_1[0]  #63 (line in Coconut source)
                             _coconut_match_set_name_msg = _coconut_match_temp_1[1]  #63 (line in Coconut source)
@@ -202,7 +203,7 @@ class _coconut_union_HeaderParser(_coconut.union_base, _coconut.typing.Generic[_
                     _coconut_match_temp_2 = _coconut_match_args[0]  #64 (line in Coconut source)
                     _coconut_match_temp_3 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #64 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_2, PartialH):  #64 (line in Coconut source)
-                        _coconut_match_temp_4 = _coconut_match_fields(_coconut_match_temp_2, PartialH, 'PartialH', 1)  # type: _coconut.matched_fields  #64 (line in Coconut source)
+                        _coconut_match_temp_4 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is PartialH and _coconut.len(_coconut_match_temp_2) == 1 else _coconut_match_data_fields(_coconut_match_temp_2, PartialH, 'PartialH', 1)  #64 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_3  #64 (line in Coconut source)
                         if _coconut_match_temp_4 is not None:  #64 (line in Coconut source)
                             _coconut_match_set_name_feed = _coconut_match_temp_4[0]  #64 (line in Coconut source)
@@ -228,7 +229,7 @@ class _coconut_union_HeaderParser(_coconut.union_base, _coconut.typing.Generic[_
                     _coconut_match_temp_5 = _coconut_match_args[0]  #65 (line in Coconut source)
                     _coconut_match_temp_6 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #65 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_5, DoneH):  #65 (line in Coconut source)
-                        _coconut_match_temp_7 = _coconut_match_fields(_coconut_match_temp_5, DoneH, 'DoneH', 2)  # type: _coconut.matched_fields  #65 (line in Coconut source)
+                        _coconut_match_temp_7 = _coconut_match_temp_5 if _coconut_type(_coconut_match_temp_5) is DoneH and _coconut.len(_coconut_match_temp_5) == 2 else _coconut_match_data_fields(_coconut_match_temp_5, DoneH, 'DoneH', 2)  #65 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_6  #65 (line in Coconut source)
                         if _coconut_match_temp_7 is not None:  #65 (line in Coconut source)
                             _coconut_match_set_name_names = _coconut_match_temp_7[0]  #65 (line in Coconut source)
@@ -368,6 +369,7 @@ else:  #51 (line in Coconut source)
 
 _coconut_typevar_A_1 = _coconut.typing.TypeVar("_coconut_typevar_A_1", infer_variance=True)  #68 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #80 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_Parser: 'Parser[_coconut.typing.Any]'  #68 (line in Coconut source)
 class _coconut_union_Parser(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_1]):  #68 (line in Coconut source)
     """
     data Parser a = Fail ByteString String
@@ -388,7 +390,7 @@ class _coconut_union_Parser(_coconut.union_base, _coconut.typing.Generic[_coconu
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #80 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_1(self: _coconut.typing.Union[Fail[_coconut_typevar_A_1], Many[_coconut_typevar_A_1], Done[_coconut_typevar_A_1]], func: _coconut.typing.Callable[[_coconut_typevar_A_1], _coconut_typevar_B_1]) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #80 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(Fail, 2)[0] or Fail) or _coconut.isinstance(self, _coconut.unhandled_data_type(Many, 2)[0] or Many) or _coconut.isinstance(self, _coconut.unhandled_data_type(Done, 1)[0] or Done):  #80 (line in Coconut source)
+            if _coconut.isinstance(self, Fail) or _coconut.isinstance(self, Many) or _coconut.isinstance(self, Done):  #80 (line in Coconut source)
                 pass  #80 (line in Coconut source)
             else:  #80 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #80 (line in Coconut source)
@@ -414,7 +416,7 @@ class _coconut_union_Parser(_coconut.union_base, _coconut.typing.Generic[_coconu
                 if _coconut_match_args_len == 2:  #82 (line in Coconut source)
                     _coconut_match_temp_8 = _coconut_match_args[0]  #82 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_8, Fail):  #82 (line in Coconut source)
-                        _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_8, Fail, 'Fail', 2)  # type: _coconut.matched_fields  #82 (line in Coconut source)
+                        _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is Fail and _coconut.len(_coconut_match_temp_8) == 2 else _coconut_match_data_fields(_coconut_match_temp_8, Fail, 'Fail', 2)  #82 (line in Coconut source)
                         if _coconut_match_temp_9 is not None:  #82 (line in Coconut source)
                             _coconut_match_set_name_rest = _coconut_match_temp_9[0]  #82 (line in Coconut source)
                             _coconut_match_set_name_msg = _coconut_match_temp_9[1]  #82 (line in Coconut source)
@@ -440,7 +442,7 @@ class _coconut_union_Parser(_coconut.union_base, _coconut.typing.Generic[_coconu
                     _coconut_match_temp_10 = _coconut_match_args[0]  #83 (line in Coconut source)
                     _coconut_match_temp_11 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #83 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_10, Many):  #83 (line in Coconut source)
-                        _coconut_match_temp_12 = _coconut_match_fields(_coconut_match_temp_10, Many, 'Many', 2)  # type: _coconut.matched_fields  #83 (line in Coconut source)
+                        _coconut_match_temp_12 = _coconut_match_temp_10 if _coconut_type(_coconut_match_temp_10) is Many and _coconut.len(_coconut_match_temp_10) == 2 else _coconut_match_data_fields(_coconut_match_temp_10, Many, 'Many', 2)  #83 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_11  #83 (line in Coconut source)
                         if _coconut_match_temp_12 is not None:  #83 (line in Coconut source)
                             _coconut_match_set_name_recs = _coconut_match_temp_12[0]  #83 (line in Coconut source)
@@ -466,7 +468,7 @@ class _coconut_union_Parser(_coconut.union_base, _coconut.typing.Generic[_coconu
                     _coconut_match_temp_13 = _coconut_match_args[0]  #84 (line in Coconut source)
                     _coconut_match_temp_14 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #84 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_13, Done):  #84 (line in Coconut source)
-                        _coconut_match_temp_15 = _coconut_match_fields(_coconut_match_temp_13, Done, 'Done', 1)  # type: _coconut.matched_fields  #84 (line in Coconut source)
+                        _coconut_match_temp_15 = _coconut_match_temp_13 if _coconut_type(_coconut_match_temp_13) is Done and _coconut.len(_coconut_match_temp_13) == 1 else _coconut_match_data_fields(_coconut_match_temp_13, Done, 'Done', 1)  #84 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_14  #84 (line in Coconut source)
                         if _coconut_match_temp_15 is not None:  #84 (line in Coconut source)
                             _coconut_match_set_name_recs = _coconut_match_temp_15[0]  #84 (line in Coconut source)

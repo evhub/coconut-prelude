@@ -1,0 +1,91 @@
+"""
+Commonmark.Extensions.Smart: curly quotes, dashes ("--" and "---"), and
+ellipses ("...").
+"""
+
+import typing as T
+
+from prelude.base.classes import mappend, \pure
+from prelude.base.do_notation import do
+from prelude.base.instances import instance, noInstance, overloaded
+from prelude.base.types import Just, nothing
+from prelude.Commonmark.Html import Html, htmlText
+from prelude.Commonmark.Inlines import FormattingSpec, InlineParser, getOutput, startsWith
+from prelude.Commonmark.Syntax import SyntaxSpec
+from prelude.Commonmark.Tokens import Symbol
+from prelude.Commonmark.TokParsers import guard_, symbol, symbols
+from prelude.Commonmark.Types import str_
+from prelude.Text.Parsec import lazy, \count, try_
+
+
+@overloaded
+def singleQuoted(x: T.Any) -> T.Any =
+    """
+    singleQuoted :: HasQuoted il => il -> il
+    -- a type implements this with __singleQuoted__
+    """
+    noInstance("HasQuoted", x)
+
+
+@overloaded
+def doubleQuoted(x: T.Any) -> T.Any =
+    """
+    doubleQuoted :: HasQuoted il => il -> il
+    -- a type implements this with __doubleQuoted__
+    """
+    noInstance("HasQuoted", x)
+
+
+@instance(Html)
+class _HtmlQuoted:
+    def __singleQuoted__(self: T.Any) -> Html = _between("‘", self, "’")
+
+    def __doubleQuoted__(self: T.Any) -> Html = _between("“", self, "”")
+
+
+def _between(opening: str, x: Html, closing: str) -> Html = mappend(mappend(htmlText(opening), x), htmlText(closing))
+
+
+#: pEllipses :: (Monad m, IsInline a) => InlineParser m a
+pEllipses: InlineParser[T.Any] = try_(\count(3, symbol(".")).__bind__(_ => getOutput.__fmap__(str_$(?, "…"))))
+
+
+case def _dashes:
+    """How many em and en dashes this many hyphens are."""
+    type(n: int) -> (int; int)
+    case(n if n % 3 == 0) = (n // 3, 0)
+    case(n if n % 2 == 0) = (0, n // 2)
+    case(n if n % 3 == 2) = ((n - 2) // 3, 1)
+    case(n) = ((n - 4) // 3, 2)
+
+
+@lazy
+@do
+async def _dash() -> InlineParser[T.Any]:
+    n = len(await symbols("-"))
+    await guard_(n >= 2)
+    output = await getOutput
+    em, en = _dashes(n)
+    return pure(reduce(mappend, map(str_$(output), "—" * em + "–" * en)))
+
+
+#: pDash :: (Monad m, IsInline a) => InlineParser m a
+pDash: InlineParser[T.Any] = try_(_dash)
+
+#: smartPunctuationSpec :: (Monad m, IsBlock il bl, IsInline il, HasQuoted il) => SyntaxSpec m il bl
+smartPunctuationSpec = SyntaxSpec(
+    syntaxFormattingSpecs=[
+        FormattingSpec("'", False, False, Just(singleQuoted), nothing, "’"),
+        FormattingSpec('"', False, False, Just(doubleQuoted), nothing, "“"),
+    ],
+    syntaxInlineParsers=[startsWith([Symbol(".")], pEllipses), startsWith([Symbol("-")], pDash)],
+)
+
+
+__all__ = [
+    "singleQuoted",
+    "doubleQuoted",
+    "pEllipses",
+    "pDash",
+    "smartPunctuationSpec",
+]

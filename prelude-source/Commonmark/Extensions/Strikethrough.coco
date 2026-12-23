@@ -1,0 +1,37 @@
+"""
+Commonmark.Extensions.Strikethrough: text that was taken out, "~~like this~~".
+"""
+
+import typing as T
+
+from prelude.base.instances import instance, noInstance, overloaded
+from prelude.base.types import Just, nothing
+from prelude.Commonmark.Html import Html, htmlInline
+from prelude.Commonmark.Inlines import FormattingSpec
+from prelude.Commonmark.Syntax import SyntaxSpec
+
+
+@overloaded
+def strikethrough(x: T.Any) -> T.Any =
+    """
+    strikethrough :: HasStrikethrough a => a -> a
+    -- a type implements this with __strikethrough__
+    """
+    noInstance("HasStrikethrough", x)
+
+
+@instance(Html)
+class _HtmlStrikethrough:
+    def __strikethrough__(self: T.Any) -> Html = htmlInline("del", self)
+
+
+#: strikethroughSpec :: (Monad m, IsBlock il bl, IsInline il, HasStrikethrough il) => SyntaxSpec m il bl
+strikethroughSpec = SyntaxSpec(
+    syntaxFormattingSpecs=[FormattingSpec("~", True, True, nothing, Just(strikethrough), "~")]
+)
+
+
+__all__ = [
+    "strikethrough",
+    "strikethroughSpec",
+]

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0x172d3009
+# __coconut_hash__ = 0x143d5236
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../prelude-source/Numeric/RootFinding.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -19,7 +19,7 @@ is 0.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__)))
 _coconut_pop_path = False
@@ -107,6 +107,7 @@ _coconut_typevar_A_0 = _coconut.typing.TypeVar("_coconut_typevar_A_0", infer_var
 _coconut_typevar_B_0 = _coconut.typing.TypeVar("_coconut_typevar_B_0", infer_variance=True)  #31 (line in Coconut source)
 _coconut_typevar_B_1 = _coconut.typing.TypeVar("_coconut_typevar_B_1", infer_variance=True)  #33 (line in Coconut source)
 _coconut_typevar_B_2 = _coconut.typing.TypeVar("_coconut_typevar_B_2", infer_variance=True)  #38 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_Root: 'Root[_coconut.typing.Any]'  #19 (line in Coconut source)
 class _coconut_union_Root(_coconut.union_base, Monadic[_coconut_typevar_A_0], _coconut.typing.Generic[_coconut_typevar_A_0]):  #19 (line in Coconut source)
     """
     data Root a = NotBracketed | SearchFailed | Root a
@@ -152,7 +153,7 @@ class _coconut_union_Root(_coconut.union_base, Monadic[_coconut_typevar_A_0], _c
                     _coconut_match_temp_0 = _coconut_match_args[0]  #35 (line in Coconut source)
                     _coconut_match_temp_1 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #35 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_0, Found):  #35 (line in Coconut source)
-                        _coconut_match_temp_2 = _coconut_match_fields(_coconut_match_temp_0, Found, 'Found', 1)  # type: _coconut.matched_fields  #35 (line in Coconut source)
+                        _coconut_match_temp_2 = _coconut_match_data_fields(_coconut_match_temp_0, Found, 'Found', 1)  #35 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_1  #35 (line in Coconut source)
                         if _coconut_match_temp_2 is not None:  #35 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_2[0]  #35 (line in Coconut source)
@@ -215,7 +216,7 @@ class _coconut_union_Root(_coconut.union_base, Monadic[_coconut_typevar_A_0], _c
                     _coconut_match_temp_3 = _coconut_match_args[0]  #40 (line in Coconut source)
                     _coconut_match_temp_4 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #40 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_3, Found):  #40 (line in Coconut source)
-                        _coconut_match_temp_5 = _coconut_match_fields(_coconut_match_temp_3, Found, 'Found', 1)  # type: _coconut.matched_fields  #40 (line in Coconut source)
+                        _coconut_match_temp_5 = _coconut_match_data_fields(_coconut_match_temp_3, Found, 'Found', 1)  #40 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_4  #40 (line in Coconut source)
                         if _coconut_match_temp_5 is not None:  #40 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_5[0]  #40 (line in Coconut source)
@@ -311,7 +312,7 @@ class _coconut_union_Root(_coconut.union_base, Monadic[_coconut_typevar_A_0], _c
                     _coconut_match_temp_7 = _coconut_match_args[0]  #50 (line in Coconut source)
                     _coconut_match_temp_8 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("r")  #50 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_7, NotBracketed):  #50 (line in Coconut source)
-                        _coconut_match_temp_9 = _coconut_match_fields(_coconut_match_temp_7, NotBracketed, 'NotBracketed', 0)  # type: _coconut.matched_fields  #50 (line in Coconut source)
+                        _coconut_match_temp_9 = _coconut_match_data_fields(_coconut_match_temp_7, NotBracketed, 'NotBracketed', 0)  #50 (line in Coconut source)
                         _coconut_match_set_name_r = _coconut_match_temp_8  #50 (line in Coconut source)
                         if _coconut_match_temp_9 is not None:  #50 (line in Coconut source)
                             if not _coconut_match_kwargs:  #50 (line in Coconut source)
@@ -724,7 +725,7 @@ class _coconut_union_RiddersStep(_coconut.union_base):  #116 (line in Coconut so
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #128 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_1(self: RiddersStep, tolerance: Tolerance) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #128 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(RiddersRoot, 1)[0] or RiddersRoot) or _coconut.isinstance(self, _coconut.unhandled_data_type(RiddersNoBracket, 0)[0] or RiddersNoBracket) or _coconut.isinstance(self, _coconut.unhandled_data_type(RiddersInterval, 2)[0] or RiddersInterval) or _coconut.isinstance(self, _coconut.unhandled_data_type(RiddersBisect, 2)[0] or RiddersBisect):  #128 (line in Coconut source)
+            if _coconut.isinstance(self, RiddersRoot) or _coconut.isinstance(self, RiddersNoBracket) or _coconut.isinstance(self, RiddersInterval) or _coconut.isinstance(self, RiddersBisect):  #128 (line in Coconut source)
                 pass  #128 (line in Coconut source)
             else:  #128 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #128 (line in Coconut source)
@@ -749,7 +750,7 @@ class _coconut_union_RiddersStep(_coconut.union_base):  #116 (line in Coconut so
                 if _coconut_match_args_len == 2:  #130 (line in Coconut source)
                     _coconut_match_temp_20 = _coconut_match_args[0]  #130 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_20, RiddersRoot):  #130 (line in Coconut source)
-                        _coconut_match_temp_21 = _coconut_match_fields(_coconut_match_temp_20, RiddersRoot, 'RiddersRoot', 1)  # type: _coconut.matched_fields  #130 (line in Coconut source)
+                        _coconut_match_temp_21 = _coconut_match_temp_20 if _coconut_type(_coconut_match_temp_20) is RiddersRoot and _coconut.len(_coconut_match_temp_20) == 1 else _coconut_match_data_fields(_coconut_match_temp_20, RiddersRoot, 'RiddersRoot', 1)  #130 (line in Coconut source)
                         if _coconut_match_temp_21 is not None:  #130 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_21[0]  #130 (line in Coconut source)
                             if not _coconut_match_kwargs:  #130 (line in Coconut source)
@@ -765,7 +766,7 @@ class _coconut_union_RiddersStep(_coconut.union_base):  #116 (line in Coconut so
                 if _coconut_match_args_len == 2:  #131 (line in Coconut source)
                     _coconut_match_temp_22 = _coconut_match_args[0]  #131 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_22, RiddersNoBracket):  #131 (line in Coconut source)
-                        _coconut_match_temp_23 = _coconut_match_fields(_coconut_match_temp_22, RiddersNoBracket, 'RiddersNoBracket', 0)  # type: _coconut.matched_fields  #131 (line in Coconut source)
+                        _coconut_match_temp_23 = _coconut_match_temp_22 if _coconut_type(_coconut_match_temp_22) is RiddersNoBracket and _coconut.len(_coconut_match_temp_22) == 0 else _coconut_match_data_fields(_coconut_match_temp_22, RiddersNoBracket, 'RiddersNoBracket', 0)  #131 (line in Coconut source)
                         if _coconut_match_temp_23 is not None:  #131 (line in Coconut source)
                             if not _coconut_match_kwargs:  #131 (line in Coconut source)
                                 _coconut_match_check_4 = True  #131 (line in Coconut source)
@@ -787,7 +788,7 @@ class _coconut_union_RiddersStep(_coconut.union_base):  #116 (line in Coconut so
                     _coconut_match_temp_24 = _coconut_match_args[0]  #132 (line in Coconut source)
                     _coconut_match_temp_25 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tolerance")  #132 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_24, RiddersInterval):  #132 (line in Coconut source)
-                        _coconut_match_temp_26 = _coconut_match_fields(_coconut_match_temp_24, RiddersInterval, 'RiddersInterval', 2)  # type: _coconut.matched_fields  #132 (line in Coconut source)
+                        _coconut_match_temp_26 = _coconut_match_temp_24 if _coconut_type(_coconut_match_temp_24) is RiddersInterval and _coconut.len(_coconut_match_temp_24) == 2 else _coconut_match_data_fields(_coconut_match_temp_24, RiddersInterval, 'RiddersInterval', 2)  #132 (line in Coconut source)
                         _coconut_match_set_name_tolerance = _coconut_match_temp_25  #132 (line in Coconut source)
                         if _coconut_match_temp_26 is not None:  #132 (line in Coconut source)
                             _coconut_match_set_name_a = _coconut_match_temp_26[0]  #132 (line in Coconut source)
@@ -815,7 +816,7 @@ class _coconut_union_RiddersStep(_coconut.union_base):  #116 (line in Coconut so
                     _coconut_match_temp_27 = _coconut_match_args[0]  #133 (line in Coconut source)
                     _coconut_match_temp_28 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tolerance")  #133 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_27, RiddersBisect):  #133 (line in Coconut source)
-                        _coconut_match_temp_29 = _coconut_match_fields(_coconut_match_temp_27, RiddersBisect, 'RiddersBisect', 2)  # type: _coconut.matched_fields  #133 (line in Coconut source)
+                        _coconut_match_temp_29 = _coconut_match_temp_27 if _coconut_type(_coconut_match_temp_27) is RiddersBisect and _coconut.len(_coconut_match_temp_27) == 2 else _coconut_match_data_fields(_coconut_match_temp_27, RiddersBisect, 'RiddersBisect', 2)  #133 (line in Coconut source)
                         _coconut_match_set_name_tolerance = _coconut_match_temp_28  #133 (line in Coconut source)
                         if _coconut_match_temp_29 is not None:  #133 (line in Coconut source)
                             _coconut_match_set_name_a = _coconut_match_temp_29[0]  #133 (line in Coconut source)
@@ -1047,7 +1048,7 @@ class _coconut_union_NewtonStep(_coconut.union_base):  #189 (line in Coconut sou
 
             return _coconut.typing.cast(_coconut.typing.Any, ...)  #201 (line in Coconut source)
         def _coconut_case_def_exhaustiveness_check_0_2(self: NewtonStep, tolerance: Tolerance) -> None:  # pyright: ignore[reportGeneralTypeIssues]  #201 (line in Coconut source)
-            if _coconut.isinstance(self, _coconut.unhandled_data_type(NewtonRoot, 1)[0] or NewtonRoot) or _coconut.isinstance(self, _coconut.unhandled_data_type(NewtonNoBracket, 0)[0] or NewtonNoBracket) or _coconut.isinstance(self, _coconut.unhandled_data_type(NewtonMove, 2)[0] or NewtonMove) or _coconut.isinstance(self, _coconut.unhandled_data_type(NewtonBisection, 2)[0] or NewtonBisection):  #201 (line in Coconut source)
+            if _coconut.isinstance(self, NewtonRoot) or _coconut.isinstance(self, NewtonNoBracket) or _coconut.isinstance(self, NewtonMove) or _coconut.isinstance(self, NewtonBisection):  #201 (line in Coconut source)
                 pass  #201 (line in Coconut source)
             else:  #201 (line in Coconut source)
                 _coconut.match_must_be_total(self)  #201 (line in Coconut source)
@@ -1072,7 +1073,7 @@ class _coconut_union_NewtonStep(_coconut.union_base):  #189 (line in Coconut sou
                 if _coconut_match_args_len == 2:  #203 (line in Coconut source)
                     _coconut_match_temp_30 = _coconut_match_args[0]  #203 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_30, NewtonRoot):  #203 (line in Coconut source)
-                        _coconut_match_temp_31 = _coconut_match_fields(_coconut_match_temp_30, NewtonRoot, 'NewtonRoot', 1)  # type: _coconut.matched_fields  #203 (line in Coconut source)
+                        _coconut_match_temp_31 = _coconut_match_temp_30 if _coconut_type(_coconut_match_temp_30) is NewtonRoot and _coconut.len(_coconut_match_temp_30) == 1 else _coconut_match_data_fields(_coconut_match_temp_30, NewtonRoot, 'NewtonRoot', 1)  #203 (line in Coconut source)
                         if _coconut_match_temp_31 is not None:  #203 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_31[0]  #203 (line in Coconut source)
                             if not _coconut_match_kwargs:  #203 (line in Coconut source)
@@ -1088,7 +1089,7 @@ class _coconut_union_NewtonStep(_coconut.union_base):  #189 (line in Coconut sou
                 if _coconut_match_args_len == 2:  #204 (line in Coconut source)
                     _coconut_match_temp_32 = _coconut_match_args[0]  #204 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_32, NewtonNoBracket):  #204 (line in Coconut source)
-                        _coconut_match_temp_33 = _coconut_match_fields(_coconut_match_temp_32, NewtonNoBracket, 'NewtonNoBracket', 0)  # type: _coconut.matched_fields  #204 (line in Coconut source)
+                        _coconut_match_temp_33 = _coconut_match_temp_32 if _coconut_type(_coconut_match_temp_32) is NewtonNoBracket and _coconut.len(_coconut_match_temp_32) == 0 else _coconut_match_data_fields(_coconut_match_temp_32, NewtonNoBracket, 'NewtonNoBracket', 0)  #204 (line in Coconut source)
                         if _coconut_match_temp_33 is not None:  #204 (line in Coconut source)
                             if not _coconut_match_kwargs:  #204 (line in Coconut source)
                                 _coconut_match_check_5 = True  #204 (line in Coconut source)
@@ -1110,7 +1111,7 @@ class _coconut_union_NewtonStep(_coconut.union_base):  #189 (line in Coconut sou
                     _coconut_match_temp_34 = _coconut_match_args[0]  #205 (line in Coconut source)
                     _coconut_match_temp_35 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tolerance")  #205 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_34, NewtonMove):  #205 (line in Coconut source)
-                        _coconut_match_temp_36 = _coconut_match_fields(_coconut_match_temp_34, NewtonMove, 'NewtonMove', 2)  # type: _coconut.matched_fields  #205 (line in Coconut source)
+                        _coconut_match_temp_36 = _coconut_match_temp_34 if _coconut_type(_coconut_match_temp_34) is NewtonMove and _coconut.len(_coconut_match_temp_34) == 2 else _coconut_match_data_fields(_coconut_match_temp_34, NewtonMove, 'NewtonMove', 2)  #205 (line in Coconut source)
                         _coconut_match_set_name_tolerance = _coconut_match_temp_35  #205 (line in Coconut source)
                         if _coconut_match_temp_36 is not None:  #205 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_36[0]  #205 (line in Coconut source)
@@ -1140,7 +1141,7 @@ class _coconut_union_NewtonStep(_coconut.union_base):  #189 (line in Coconut sou
                     _coconut_match_temp_37 = _coconut_match_args[0]  #206 (line in Coconut source)
                     _coconut_match_temp_38 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("tolerance")  #206 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_37, NewtonBisection):  #206 (line in Coconut source)
-                        _coconut_match_temp_39 = _coconut_match_fields(_coconut_match_temp_37, NewtonBisection, 'NewtonBisection', 2)  # type: _coconut.matched_fields  #206 (line in Coconut source)
+                        _coconut_match_temp_39 = _coconut_match_temp_37 if _coconut_type(_coconut_match_temp_37) is NewtonBisection and _coconut.len(_coconut_match_temp_37) == 2 else _coconut_match_data_fields(_coconut_match_temp_37, NewtonBisection, 'NewtonBisection', 2)  #206 (line in Coconut source)
                         _coconut_match_set_name_tolerance = _coconut_match_temp_38  #206 (line in Coconut source)
                         if _coconut_match_temp_39 is not None:  #206 (line in Coconut source)
                             _coconut_match_set_name_a = _coconut_match_temp_39[0]  #206 (line in Coconut source)

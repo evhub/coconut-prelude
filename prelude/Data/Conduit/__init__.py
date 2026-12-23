@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# __coconut_hash__ = 0xd1a0fcaf
+# __coconut_hash__ = 0x75afddc4
 
-# Compiled with Coconut version 3.4.0-post_dev27
+# Compiled with Coconut version 3.4.0-post_dev28
 # This file was compiled from ../../../prelude-source/Data/Conduit/__init__.coco by the Coconut compiler; edit that file rather than this one.
 # For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
 
@@ -50,7 +50,7 @@ with a C after the names that Coconut or the Prelude also has: mapC, sumC.
 from __future__ import generator_stop, annotations
 import sys as _coconut_sys
 import os as _coconut_os
-_coconut_header_info = ('3.4.0-post_dev27', '39', True)
+_coconut_header_info = ('3.4.0-post_dev28', '39', True)
 _coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
 _coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
 _coconut_pop_path = False
@@ -162,6 +162,7 @@ _coconut_typevar_S_1 = _coconut.typing.TypeVar("_coconut_typevar_S_1", infer_var
 _coconut_typevar_S_2 = _coconut.typing.TypeVar("_coconut_typevar_S_2", infer_variance=True)  #89 (line in Coconut source)
 _coconut_typevar_X_0 = _coconut.typing.TypeVar("_coconut_typevar_X_0", infer_variance=True)  #96 (line in Coconut source)
 _coconut_typevar_S_3 = _coconut.typing.TypeVar("_coconut_typevar_S_3", infer_variance=True)  #96 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_ConduitT: 'ConduitT[_coconut.typing.Any, _coconut.typing.Any, _coconut.typing.Any]'  #55 (line in Coconut source)
 class _coconut_union_ConduitT(_coconut.union_base, Monadic[_coconut_typevar_R_0], _coconut.typing.Generic[_coconut_typevar_I_0, _coconut_typevar_O_0, _coconut_typevar_R_0]):  #55 (line in Coconut source)
     """
     data ConduitT i o m r
@@ -2363,7 +2364,7 @@ def _next_output(source: _C) -> ConduitT[T.Any, T.Any, Either[T.Any, (_coconut.t
                 if _coconut_match_args_len == 1:  #648 (line in Coconut source)
                     _coconut_match_temp_41 = _coconut_match_args[0]  #648 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_41, Finished):  #648 (line in Coconut source)
-                        _coconut_match_temp_42 = _coconut_match_temp_41 if _coconut_type(_coconut_match_temp_41) is Finished and _coconut.len(_coconut_match_temp_41) == 1 else _coconut_match_temp_41 if _coconut_type(_coconut_match_temp_41) is Finished and _coconut.len(_coconut_match_temp_41) == 1 else _coconut_match_data_fields(_coconut_match_temp_41, Finished, 'Finished', 1)  #648 (line in Coconut source)
+                        _coconut_match_temp_42 = _coconut_match_temp_41 if _coconut_type(_coconut_match_temp_41) is Finished and _coconut.len(_coconut_match_temp_41) == 1 else _coconut_match_data_fields(_coconut_match_temp_41, Finished, 'Finished', 1)  #648 (line in Coconut source)
                         if _coconut_match_temp_42 is not None:  #648 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_42[0]  #648 (line in Coconut source)
                             if not _coconut_match_kwargs:  #648 (line in Coconut source)
@@ -2383,7 +2384,7 @@ def _next_output(source: _C) -> ConduitT[T.Any, T.Any, Either[T.Any, (_coconut.t
                 if _coconut_match_args_len == 1:  #649 (line in Coconut source)
                     _coconut_match_temp_43 = _coconut_match_args[0]  #649 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_43, Yielded):  #649 (line in Coconut source)
-                        _coconut_match_temp_44 = _coconut_match_temp_43 if _coconut_type(_coconut_match_temp_43) is Yielded and _coconut.len(_coconut_match_temp_43) == 2 else _coconut_match_temp_43 if _coconut_type(_coconut_match_temp_43) is Yielded and _coconut.len(_coconut_match_temp_43) == 2 else _coconut_match_data_fields(_coconut_match_temp_43, Yielded, 'Yielded', 2)  #649 (line in Coconut source)
+                        _coconut_match_temp_44 = _coconut_match_temp_43 if _coconut_type(_coconut_match_temp_43) is Yielded and _coconut.len(_coconut_match_temp_43) == 2 else _coconut_match_data_fields(_coconut_match_temp_43, Yielded, 'Yielded', 2)  #649 (line in Coconut source)
                         if _coconut_match_temp_44 is not None:  #649 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_44[0]  #649 (line in Coconut source)
                             _coconut_match_set_name_rest = _coconut_match_temp_44[1]  #649 (line in Coconut source)
@@ -2975,7 +2976,7 @@ def _until_await(p: _C) -> _C:  #811 (line in Coconut source)
                 if _coconut_match_args_len == 1:  #816 (line in Coconut source)
                     _coconut_match_temp_63 = _coconut_match_args[0]  #816 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_63, Yielded):  #816 (line in Coconut source)
-                        _coconut_match_temp_64 = _coconut_match_temp_63 if _coconut_type(_coconut_match_temp_63) is Yielded and _coconut.len(_coconut_match_temp_63) == 2 else _coconut_match_temp_63 if _coconut_type(_coconut_match_temp_63) is Yielded and _coconut.len(_coconut_match_temp_63) == 2 else _coconut_match_data_fields(_coconut_match_temp_63, Yielded, 'Yielded', 2)  #816 (line in Coconut source)
+                        _coconut_match_temp_64 = _coconut_match_temp_63 if _coconut_type(_coconut_match_temp_63) is Yielded and _coconut.len(_coconut_match_temp_63) == 2 else _coconut_match_data_fields(_coconut_match_temp_63, Yielded, 'Yielded', 2)  #816 (line in Coconut source)
                         if _coconut_match_temp_64 is not None:  #816 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_64[0]  #816 (line in Coconut source)
                             _coconut_match_set_name_rest = _coconut_match_temp_64[1]  #816 (line in Coconut source)
@@ -3290,7 +3291,7 @@ def _pass_through(final: _coconut.typing.Callable[[T.Any], T.Any], unsent: Maybe
                 if _coconut_match_args_len == 1:  #920 (line in Coconut source)
                     _coconut_match_temp_66 = _coconut_match_args[0]  #920 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_66, Finished):  #920 (line in Coconut source)
-                        _coconut_match_temp_67 = _coconut_match_temp_66 if _coconut_type(_coconut_match_temp_66) is Finished and _coconut.len(_coconut_match_temp_66) == 1 else _coconut_match_temp_66 if _coconut_type(_coconut_match_temp_66) is Finished and _coconut.len(_coconut_match_temp_66) == 1 else _coconut_match_data_fields(_coconut_match_temp_66, Finished, 'Finished', 1)  #920 (line in Coconut source)
+                        _coconut_match_temp_67 = _coconut_match_temp_66 if _coconut_type(_coconut_match_temp_66) is Finished and _coconut.len(_coconut_match_temp_66) == 1 else _coconut_match_data_fields(_coconut_match_temp_66, Finished, 'Finished', 1)  #920 (line in Coconut source)
                         if _coconut_match_temp_67 is not None:  #920 (line in Coconut source)
                             _coconut_match_set_name_result = _coconut_match_temp_67[0]  #920 (line in Coconut source)
                             if not _coconut_match_kwargs:  #920 (line in Coconut source)
@@ -3310,7 +3311,7 @@ def _pass_through(final: _coconut.typing.Callable[[T.Any], T.Any], unsent: Maybe
                 if _coconut_match_args_len == 1:  #921 (line in Coconut source)
                     _coconut_match_temp_68 = _coconut_match_args[0]  #921 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_68, PutBack):  #921 (line in Coconut source)
-                        _coconut_match_temp_69 = _coconut_match_temp_68 if _coconut_type(_coconut_match_temp_68) is PutBack and _coconut.len(_coconut_match_temp_68) == 2 else _coconut_match_temp_68 if _coconut_type(_coconut_match_temp_68) is PutBack and _coconut.len(_coconut_match_temp_68) == 2 else _coconut_match_data_fields(_coconut_match_temp_68, PutBack, 'PutBack', 2)  #921 (line in Coconut source)
+                        _coconut_match_temp_69 = _coconut_match_temp_68 if _coconut_type(_coconut_match_temp_68) is PutBack and _coconut.len(_coconut_match_temp_68) == 2 else _coconut_match_data_fields(_coconut_match_temp_68, PutBack, 'PutBack', 2)  #921 (line in Coconut source)
                         if _coconut_match_temp_69 is not None:  #921 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_69[0]  #921 (line in Coconut source)
                             _coconut_match_set_name_rest = _coconut_match_temp_69[1]  #921 (line in Coconut source)
@@ -3330,7 +3331,7 @@ def _pass_through(final: _coconut.typing.Callable[[T.Any], T.Any], unsent: Maybe
                 if _coconut_match_args_len == 1:  #922 (line in Coconut source)
                     _coconut_match_temp_70 = _coconut_match_args[0]  #922 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_70, Awaited):  #922 (line in Coconut source)
-                        _coconut_match_temp_71 = _coconut_match_temp_70 if _coconut_type(_coconut_match_temp_70) is Awaited and _coconut.len(_coconut_match_temp_70) == 1 else _coconut_match_temp_70 if _coconut_type(_coconut_match_temp_70) is Awaited and _coconut.len(_coconut_match_temp_70) == 1 else _coconut_match_data_fields(_coconut_match_temp_70, Awaited, 'Awaited', 1)  #922 (line in Coconut source)
+                        _coconut_match_temp_71 = _coconut_match_temp_70 if _coconut_type(_coconut_match_temp_70) is Awaited and _coconut.len(_coconut_match_temp_70) == 1 else _coconut_match_data_fields(_coconut_match_temp_70, Awaited, 'Awaited', 1)  #922 (line in Coconut source)
                         if _coconut_match_temp_71 is not None:  #922 (line in Coconut source)
                             _coconut_match_set_name_resume = _coconut_match_temp_71[0]  #922 (line in Coconut source)
                             if not _coconut_match_kwargs:  #922 (line in Coconut source)
@@ -3351,7 +3352,7 @@ def _pass_through(final: _coconut.typing.Callable[[T.Any], T.Any], unsent: Maybe
                 if _coconut_match_args_len == 1:  #923 (line in Coconut source)
                     _coconut_match_temp_72 = _coconut_match_args[0]  #923 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_72, Awaited):  #923 (line in Coconut source)
-                        _coconut_match_temp_73 = _coconut_match_temp_72 if _coconut_type(_coconut_match_temp_72) is Awaited and _coconut.len(_coconut_match_temp_72) == 1 else _coconut_match_temp_72 if _coconut_type(_coconut_match_temp_72) is Awaited and _coconut.len(_coconut_match_temp_72) == 1 else _coconut_match_data_fields(_coconut_match_temp_72, Awaited, 'Awaited', 1)  #923 (line in Coconut source)
+                        _coconut_match_temp_73 = _coconut_match_temp_72 if _coconut_type(_coconut_match_temp_72) is Awaited and _coconut.len(_coconut_match_temp_72) == 1 else _coconut_match_data_fields(_coconut_match_temp_72, Awaited, 'Awaited', 1)  #923 (line in Coconut source)
                         if _coconut_match_temp_73 is not None:  #923 (line in Coconut source)
                             _coconut_match_set_name_resume = _coconut_match_temp_73[0]  #923 (line in Coconut source)
                             if not _coconut_match_kwargs:  #923 (line in Coconut source)
@@ -3367,7 +3368,7 @@ def _pass_through(final: _coconut.typing.Callable[[T.Any], T.Any], unsent: Maybe
                 if _coconut_match_args_len == 1:  #924 (line in Coconut source)
                     _coconut_match_temp_74 = _coconut_match_args[0]  #924 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_74, Yielded):  #924 (line in Coconut source)
-                        _coconut_match_temp_75 = _coconut_match_temp_74 if _coconut_type(_coconut_match_temp_74) is Yielded and _coconut.len(_coconut_match_temp_74) == 2 else _coconut_match_temp_74 if _coconut_type(_coconut_match_temp_74) is Yielded and _coconut.len(_coconut_match_temp_74) == 2 else _coconut_match_data_fields(_coconut_match_temp_74, Yielded, 'Yielded', 2)  #924 (line in Coconut source)
+                        _coconut_match_temp_75 = _coconut_match_temp_74 if _coconut_type(_coconut_match_temp_74) is Yielded and _coconut.len(_coconut_match_temp_74) == 2 else _coconut_match_data_fields(_coconut_match_temp_74, Yielded, 'Yielded', 2)  #924 (line in Coconut source)
                         if _coconut_match_temp_75 is not None:  #924 (line in Coconut source)
                             if not _coconut_match_kwargs:  #924 (line in Coconut source)
                                 _coconut_match_check_15 = True  #924 (line in Coconut source)
@@ -3410,6 +3411,7 @@ if not TYPE_CHECKING: _coconut_lazy_annotate_def(_collect)  #937 (line in Coconu
 
 _coconut_typevar_A_14 = _coconut.typing.TypeVar("_coconut_typevar_A_14", infer_variance=True)  #943 (line in Coconut source)
 _coconut_typevar_B_13 = _coconut.typing.TypeVar("_coconut_typevar_B_13", infer_variance=True)  #952 (line in Coconut source)
+if TYPE_CHECKING: _coconut_union_type_Flush: 'Flush[_coconut.typing.Any]'  #943 (line in Coconut source)
 class _coconut_union_Flush(_coconut.union_base, _coconut.typing.Generic[_coconut_typevar_A_14]):  #943 (line in Coconut source)
     """
     data Flush a = Chunk a | Flush
@@ -3449,7 +3451,7 @@ class _coconut_union_Flush(_coconut.union_base, _coconut.typing.Generic[_coconut
                     _coconut_match_temp_76 = _coconut_match_args[0]  #954 (line in Coconut source)
                     _coconut_match_temp_77 = _coconut_match_args[1] if _coconut_match_args_len > 1 else _coconut_match_kwargs.pop("func")  #954 (line in Coconut source)
                     if _coconut.isinstance(_coconut_match_temp_76, Chunk):  #954 (line in Coconut source)
-                        _coconut_match_temp_78 = _coconut_match_fields(_coconut_match_temp_76, Chunk, 'Chunk', 1)  # type: _coconut.matched_fields  #954 (line in Coconut source)
+                        _coconut_match_temp_78 = _coconut_match_temp_76 if _coconut_type(_coconut_match_temp_76) is Chunk and _coconut.len(_coconut_match_temp_76) == 1 else _coconut_match_data_fields(_coconut_match_temp_76, Chunk, 'Chunk', 1)  #954 (line in Coconut source)
                         _coconut_match_set_name_func = _coconut_match_temp_77  #954 (line in Coconut source)
                         if _coconut_match_temp_78 is not None:  #954 (line in Coconut source)
                             _coconut_match_set_name_x = _coconut_match_temp_78[0]  #954 (line in Coconut source)
