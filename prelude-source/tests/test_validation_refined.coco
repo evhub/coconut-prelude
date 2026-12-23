@@ -1,0 +1,179 @@
+"""Tests of Validation and Refined."""
+
+import typing as T
+
+from prelude import (
+    Either,
+    Just,
+    Left,
+    Right,
+    error,
+    liftA2,
+    mconcat,
+    mempty,
+    nothing,
+    pure,
+    traverse,
+    unIO,
+    IO,
+    asTypeOf,
+    operator <>,
+    operator <|>,
+)
+from prelude.Data.IORef import modifyIORef, newIORef, readIORef
+from prelude.Refined import (
+    And, Ascending, Descending, DivisibleBy, EqualTo, Even, From, FromTo, GreaterThan, IdPred, Infinite, LessThan, NaN,
+    NegativeFromTo, Not, NotEqualTo, Odd, Or, RefineAndException, Refined, RefineNotException, RefineOtherException,
+    SizeEqualTo, SizeGreaterThan, SizeLessThan, To, Xor, andLeft, andRight, displayRefineException, leftOr, refine,
+    refine_, refineEither, refineError, refineFail, refineThrow, reifyPredicate, rightOr, strengthen, success,
+    throwRefineOtherException, unrefine, weaken, weakenAndLeft, weakenOrRight,
+)
+from prelude.Refined.Unsafe import reallyUnsafeRefine, unsafeRefine
+from prelude.Validation import (
+    Failure, Success, Validation, eitherToValidation, failure, failureIf, failures, failureToMaybe, failureUnless,
+    fromFailure, fromSuccess, isFailure, isSuccess, maybeToFailure, maybeToSuccess, partitionValidations, successes,
+    successToMaybe, validateAll, validation, validationToEither, whenFailure, whenFailureM_, whenSuccess, whenSuccess_,
+    whenSuccessM,
+)
+
+from .helpers import raised
+
+
+# Validation:
+
+
+def password_checks(password: str) -> Validation[T.List[str], str] =
+    password |> validateAll$([
+        p => failureIf(len(p) < 8, "too short"),
+        p => failureUnless(any(map(str.isdigit, p)), "no digit"),
+        p => failureUnless(p != p.lower(), "no capital"),
+    ])
+
+
+def test_validation() -> None:
+    assert password_checks("abc") == Failure(["too short", "no digit", "no capital"])
+    assert password_checks("Abcdefg1") == Success("Abcdefg1")
+    pair = (x, y) => (x, y)
+    assert liftA2(pair, Success(1), Success(2)) == Success((1, 2))
+    assert liftA2(pair, failure("a"), failure("b")) == Failure(["a", "b"])
+    assert liftA2(pair, failure("a"), Success(2)) == Failure(["a"]) == liftA2(pair, Success(1), failure("a"))
+    assert Success([1]) <> Success([2]) == Success([1, 2])
+    assert Success([1]) <> Failure(["a"]) == Failure(["a"]) == Failure(["a"]) <> Success([1])
+    assert mconcat([Success("a"), Success("b")]) == Success("ab")
+    assert (Success([1]) <> mempty) == Success([1])
+    assert (failure("a") <|> Success(1)) == Success(1) == (Success(1) <|> Success(2))
+    assert (failure("a") <|> failure("b")) == Failure(["a", "b"])
+    assert traverse(x => failureIf(x < 0, x), [1, -2, -3]) == Failure([-2, -3])
+    assert asTypeOf(traverse(x => Success(x + 1), [1, 2]), Success([])) == Success([2, 3])
+    assert Success(1) |> fmap$(.+1) == Success(2) and failure("a") |> fmap$(.+1) == Failure(["a"])
+
+
+def test_validation_functions() -> None:
+    vs = [Success(1), Failure("a"), Success(2), Failure("b")]
+    assert failures(vs) == ["a", "b"] and successes(vs) == [1, 2] and partitionValidations(vs) == (["a", "b"], [1, 2])
+    assert [isSuccess(v) for v in vs] == [True, False, True, False] == [not isFailure(v) for v in vs]
+    assert validation(len, (.+1), Success(1)) == 2 and validation(len, (.+1), Failure("abc")) == 3
+    assert (
+        fromSuccess(0, Failure("a")) == 0
+        and fromFailure("z", Failure("a")) == "a"
+        and fromFailure("z", Success(1)) == "z"
+    )
+    assert [validationToEither(v) for v in vs[:2]] == [Right(1), Left("a")]
+    assert [eitherToValidation(e) for e in (Right(1), Left("a"))] == vs[:2]
+    assert failureToMaybe(vs[1]) == Just("a") and successToMaybe(vs[1]) == nothing and successToMaybe(vs[0]) == Just(1)
+    assert maybeToFailure(1, Just("a")) == Failure("a") and maybeToFailure(1, nothing) == Success(1)
+    assert maybeToSuccess("e", Just(1)) == Success(1) and maybeToSuccess("e", nothing) == Failure("e")
+
+
+def test_validation_actions() -> None:
+    ref = unIO(newIORef([]))
+    note = def (x: object) => modifyIORef(ref, (. + [x]))
+    unIO(whenSuccess_(Success(1), note))
+    unIO(asTypeOf(whenSuccess_(Failure(2), note), IO(() => ())))
+    unIO(whenFailureM_(pure(Failure(3)) `asTypeOf` IO(() => ()), note))
+    assert unIO(readIORef(ref)) == [1, 3]
+    assert whenSuccess(0, Success(1), x => [x, x]) == [1, 1]
+    assert asTypeOf(whenFailure(0, Success(1), x => [x]), []) == [0]
+    assert whenSuccessM(0, [Success(1), Failure("a"), Success(2)], x => [x, -x]) == [1, -1, 0, 2, -2]
+
+
+# Refined:
+
+
+data Palindrome():
+    def __validate__(self, s: str) -> object = success if s == s[::-1] else throwRefineOtherException(self, "not one")
+
+
+def test_predicates() -> None:
+    cases = [
+        (LessThan(3), [2], [3, 4]),
+        (GreaterThan(3), [4], [3, 2]),
+        (From(3), [3, 4], [2]),
+        (To(3), [3, 2], [4]),
+        (FromTo(1, 3), [1, 3], [0, 4]),
+        (NegativeFromTo(5, 3), [-5, 3], [-6, 4]),
+        (EqualTo(3), [3], [4]),
+        (NotEqualTo(3), [4], [3]),
+        (DivisibleBy(3), [0, 6], [1]),
+        (Odd(), [1, -1], [2]),
+        (Even(), [0, 2], [3]),
+        (NaN(), [float("nan")], [1.0]),
+        (Infinite(), [float("inf"), -float("inf")], [1.0]),
+        (SizeLessThan(2), ["a", []], ["ab"]),
+        (SizeGreaterThan(1), ["ab"], [[1]]),
+        (SizeEqualTo(2), ["ab", frozenset({1, 2})], ["a"]),
+        (Ascending(), [[], [1], [1, 1, 2]], [[2, 1]]),
+        (Descending(), [[3, 3, 1]], [[1, 2]]),
+        (IdPred(), [1, "x"], []),
+        (Not(Even()), [1], [2]),
+        (And(Even(), GreaterThan(3)), [4], [2, 5, 1]),
+        (Or(Even(), GreaterThan(3)), [2, 5], [1]),
+        (Xor(Even(), GreaterThan(3)), [2, 5], [1, 4]),
+        (Palindrome(), ["", "aba"], ["ab"]),
+    ]
+    assert [(p, x) for p, good, bad in cases for x in good if not reifyPredicate(p, x)] == []
+    assert [(p, x) for p, good, bad in cases for x in bad if reifyPredicate(p, x)] == []
+
+
+def right[A](e: Either[T.Any, A]) -> A =
+    match e:
+        case Right(x) = x
+        case Left(x) = error(str(x))
+
+
+def left[E](e: Either[E, T.Any]) -> E =
+    match e:
+        case Left(x) = x
+        case Right(x) = error(str(x))
+
+
+def test_refine() -> None:
+    port = refine(FromTo(1, 65535), 8080)
+    assert port == Right(Refined(FromTo(1, 65535), 8080)) and unrefine(right(port)) == 8080
+    assert refine_(Even(), 2) == Right(2)
+    err = left(refine(Palindrome(), "ab"))
+    assert err == RefineOtherException(Palindrome(), "not one")
+    assert displayRefineException(err) == "  The predicate (Palindrome) failed with the message: not one\n"
+    tree = left(refine(And(Not(Even()), LessThan(1)), 2))
+    assert tree `isinstance` RefineAndException and len(str(tree).splitlines()) == 3
+    assert "├── The predicate (Not Even) does not hold" in str(tree) and "└── " in str(tree)
+    assert raised(() => unIO(refineThrow(Not(Even()), 2))) == RefineNotException(Not(Even()))
+    assert refineThrow(Even(), 2) `asTypeOf` nothing == Just(Refined(Even(), 2))
+    assert refineFail(Even(), 1) `asTypeOf` nothing == nothing
+    assert refineError(Even(), 1) `asTypeOf` Right(1) == refine(Even(), 1)
+    assert [refineEither(Even(), n) for n in (1, 2)] == [Left(Refined(Not(Even()), 1)), Right(Refined(Even(), 2))]
+    assert raised(() => refine(3, 3)) `isinstance` TypeError
+    assert reallyUnsafeRefine(Even(), 1) == Refined(Even(), 1) and unsafeRefine(Even(), 2) == Refined(Even(), 2)
+    assert raised(() => unsafeRefine(Even(), 1)) is not None
+
+
+def test_weaken() -> None:
+    small = unsafeRefine(LessThan(5), 3)
+    assert weaken(LessThan(10), small) == Refined(LessThan(10), 3)
+    assert raised(() => weaken(LessThan(4), small)) `isinstance` TypeError
+    both = right(strengthen(Odd(), small))
+    assert both == Refined(And(LessThan(5), Odd()), 3) and strengthen(Even(), small) == refine(Even(), 3)
+    assert andLeft(both) == small and andRight(both) == Refined(Odd(), 3)
+    assert weakenAndLeft(To(5), both) == Refined(And(To(5), Odd()), 3)
+    assert leftOr(Even(), small) == Refined(Or(LessThan(5), Even()), 3)
+    assert weakenOrRight(To(9), rightOr(Even(), small)) == Refined(Or(Even(), To(9)), 3)

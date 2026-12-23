@@ -1,0 +1,115 @@
+"""
+Toml.Codec.Code (the tomland package): decoding and encoding.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind, \fmap, liftIO, pure
+from prelude.base.io import FilePath
+from prelude.base.types import Either, Left, Right, either
+from prelude.Control.Exception import throwIO
+from prelude.System.IO.Extra import readFileUTF8, writeFileUTF8
+from prelude.Toml.Codec.Error import (
+    LoadTomlException, NotExactDecode, ParseError, TomlDecodeError, prettyTomlDecodeErrors,
+)
+from prelude.Toml.Codec.Types import Codec, TomlState, _read
+from prelude.Toml.Parser import parse
+from prelude.Toml.Type.Printer import pretty
+from prelude.Toml.Type.TOML import TOML, nested, tomlDiff
+from prelude.Validation import Failure, Validation, validationToEither
+
+
+def runTomlCodec[A](codec: Codec[T.Any, A], toml: TOML) -> Validation[T.List[TomlDecodeError], A] =
+    """
+    runTomlCodec :: TomlCodec a -> TOML -> Validation [TomlDecodeError] a
+    """
+    _read(codec, nested(toml))
+
+
+def execTomlCodec[A](codec: Codec[A, T.Any], x: A) -> TOML =
+    """
+    execTomlCodec :: TomlCodec a -> a -> TOML
+    """
+    asTypeOf(codec.codecWrite(x), TomlState.__pure__(())).unTomlState(TOML())[1]
+
+
+def decodeValidation[A](codec: Codec[T.Any, A], text: str) -> Validation[T.List[TomlDecodeError], A] =
+    """
+    decodeValidation :: TomlCodec a -> Text -> Validation [TomlDecodeError] a
+    """
+    either(e => Failure([ParseError(e)]), runTomlCodec$(codec), parse(text))
+
+
+def decode[A](codec: Codec[T.Any, A], text: str) -> Either[T.List[TomlDecodeError], A] =
+    """
+    decode :: TomlCodec a -> Text -> Either [TomlDecodeError] a
+    -- with everything that's wrong, not only the first thing
+    """
+    validationToEither(decodeValidation(codec, text))
+
+
+def decodeExact[A](codec: Codec[A, A], text: str) -> Either[T.List[TomlDecodeError], A] =
+    """
+    decodeExact :: TomlCodec a -> Text -> Either [TomlDecodeError] a
+    -- decode, but anything in the document that the codec doesn't use is an error
+    """
+    match parse(text):
+        case Left(e) = Left([ParseError(e)])
+        case Right(toml) = decode(codec, text) `bind` (x => _exactly(x, tomlDiff(nested(toml), nested(execTomlCodec(codec, x)))))
+
+
+def _exactly[A](x: A, unused: TOML) -> Either[T.List[TomlDecodeError], A] =
+    Right(x) if unused == TOML() else Left([NotExactDecode(unused)])
+
+
+def decodeFileEither(codec: Codec[T.Any, T.Any], path: FilePath) -> T.Any =
+    """
+    decodeFileEither :: MonadIO m => TomlCodec a -> FilePath -> m (Either [TomlDecodeError] a)
+    """
+    liftIO(readFileUTF8(path) |> fmap$(decode$(codec)))
+
+
+def decodeFileExact(codec: Codec[T.Any, T.Any], path: FilePath) -> T.Any =
+    """
+    decodeFileExact :: MonadIO m => TomlCodec a -> FilePath -> m (Either [TomlDecodeError] a)
+    """
+    liftIO(readFileUTF8(path) |> fmap$(decodeExact$(codec)))
+
+
+def decodeFile(codec: Codec[T.Any, T.Any], path: FilePath) -> T.Any =
+    """
+    decodeFile :: MonadIO m => TomlCodec a -> FilePath -> m a
+    -- a LoadTomlException if it isn't one
+    """
+    liftIO(readFileUTF8(path) `bind` (decode$(codec) ..> either$(
+        errors => throwIO(LoadTomlException(path, prettyTomlDecodeErrors(errors))), pure
+    )))
+
+
+def encode[A](codec: Codec[A, T.Any], x: A) -> str =
+    """
+    encode :: TomlCodec a -> a -> Text
+    """
+    pretty(execTomlCodec(codec, x))
+
+
+def encodeToFile[A](codec: Codec[A, T.Any], path: FilePath, x: A) -> T.Any =
+    """
+    encodeToFile :: MonadIO m => TomlCodec a -> FilePath -> a -> m Text
+    """
+    liftIO(writeFileUTF8(path, text) |> fmap$(const(text))) where:
+        text = encode(codec, x)
+
+
+__all__ = [
+    "runTomlCodec",
+    "execTomlCodec",
+    "decodeValidation",
+    "decode",
+    "decodeExact",
+    "decodeFileEither",
+    "decodeFileExact",
+    "decodeFile",
+    "encode",
+    "encodeToFile",
+]

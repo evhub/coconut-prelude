@@ -1,0 +1,101 @@
+"""
+Toml.Type.Key (the tomland package): the names of values and tables.
+"""
+
+import json as _json
+import re as _re
+import typing as T
+
+from prelude.util import deriving
+
+
+#: type Piece = Text
+#: -- one of the names in a Key, without any quotes
+type Piece = str
+
+
+data Key(unKey: T.Tuple[Piece, ...]):
+    """
+    newtype Key = Key {unKey :: NonEmpty Piece}
+    -- a dotted name: key("a.b") == Key(("a", "b"))
+    """
+    def __mappend__(self, other: Key) -> Key = Key(self.unKey + other.unKey)
+
+
+deriving("Ord")(Key)
+
+
+#: type Prefix = Key
+type Prefix = Key
+
+
+#: A dotted name, whose pieces can have quotes.
+_piece = _re.compile("\"(?:[^\"\\\\]|\\\\.)*\"|'[^']*'|[^.]+")
+
+
+case def key:
+    """
+    fromString :: String -> Key
+    -- the Key that a str is, where dots are between its pieces, except for
+    --  ones in quotes. Whatever takes a Key takes a str too.
+    """
+    type(name: str | Key) -> Key
+    case(name `isinstance` Key) = name
+    case(name) = Key(tuple(map(_unquoted, _piece.findall(name))) or ("",))
+
+
+case def _unquoted:
+    type(piece: str) -> Piece
+    case(piece if len(piece) > 1 and piece[0] == piece[-1] == "'") = piece[1:-1]
+    case(piece if len(piece) > 1 and piece[0] == piece[-1] == '"') = _json.loads(piece, strict=False)
+    case(piece) = piece
+
+
+def consKey(piece: Piece, name: str | Key) -> Key =
+    """
+    (<|) :: Piece -> Key -> Key
+    """
+    Key((piece, *key(name).unKey))
+
+
+union KeysDiff:
+    """
+    data KeysDiff = Equal | NoPrefix | FstIsPref Key | SndIsPref Key | Diff Key Key Key
+    -- how two keys compare: whether they start the same way, and if so, what
+    --  they start with (for Diff), and the rest of the ones that are longer
+    """
+    data Equal()
+    data NoPrefix()
+    data FstIsPref(rest: Key)
+    data SndIsPref(rest: Key)
+    data Diff(prefix: Key, fst: Key, snd: Key)
+
+
+def keysDiff(k1: Key, k2: Key) -> KeysDiff:
+    """
+    keysDiff :: Key -> Key -> KeysDiff
+    """
+    shared = zip(k1.unKey, k2.unKey) |> takewhile$(def ((x, y)) => x == y) |> list |> len
+    rest1, rest2 = k1.unKey[shared:], k2.unKey[shared:]
+    return match (shared, rest1, rest2):
+        case (0, _, _) = NoPrefix()
+        case (_, (), ()) = Equal()
+        case (_, (), _) = FstIsPref(Key(rest2))
+        case (_, _, ()) = SndIsPref(Key(rest1))
+        case _ = Diff(Key(k1.unKey[:shared]), Key(rest1), Key(rest2))
+
+
+__all__ = [
+    "Key",
+    "key",
+    "consKey",
+    "KeysDiff",
+    "keysDiff",
+    "Piece",
+    "Prefix",
+    "Equal",
+    "NoPrefix",
+    "FstIsPref",
+    "SndIsPref",
+    "Diff",
+]

@@ -160,6 +160,7 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Data.Binary` (`.Get`, `.Put`, `.Builder`) | Binary serialization (the binary package), in the same format as Haskell's: `encode(x)` and `decode(tp, bs)` with conversions chosen by type, down to a data type's `Word8` fields; the `Get` monad (`getWord16be`, `isolate`, `lookAhead`, `label`, `runGetIncremental` for input that arrives in pieces; stack-safe) and the `Put` monad |
 | `prelude.Data.Aeson` | JSON (the aeson package): the `Value` sum type, `encode`/`decode`/`eitherDecode` with conversions chosen by type (`decode(T.List[Person], s)`), Generic-style encodings of `data` types and unions, aeson's error messages with paths (`Error in $[0].age: …`), `withObject`, `field` (`.:`), `fieldMaybe` (`.:?`), and `.!=`; `Options` for how a type converts (`deriveJSON`, `genericToJSON`, `fieldLabelModifier`, `sumEncoding`, …), instances for `Data.Time` and the prelude's containers, and `.Types`, `.Key`, `.KeyMap`, `.Text`, and `.TH` |
 | `prelude.Data.Yaml` (`.Config`, `.Include`, `.Pretty`, `.Builder`, `.TH`) | YAML (the yaml package), with Aeson's conversions: `encode(x)`, `decodeThrow(Config, text)`, `decodeFileEither(Config, path)`, anchors and merge keys, errors with lines and columns; `loadYamlSettings(Settings, paths, defaults, useEnv)` merges files and environment variables |
+| `prelude.Toml` (`.Codec`, `.Parser`, `.Type`, `.Type.Edsl`) | TOML (the tomland package), with codecs that read and write: `decode(genericCodec(Config), text)`, `encode(codec, config)`, or by hand with `text`, `int`, `table`, `arrayOf`, …; every error is reported, not only the first |
 | `prelude.Text.Libyaml` | YAML as a conduit of events (the libyaml package), for tags, anchors, styles, and marks: `decode(text) .\| encode` |
 | `prelude.Prettyprinter` | Wadler/Leijen pretty printing (the prettyprinter package): `group`, `nest`, `align`, `hang`, `sep`/`vsep`/`fillSep`, `list`/`tupled`, `fill`, `<+>`, annotations, and `layoutPretty` with page and ribbon widths (stack-safe), `layoutSmart`, renderers for HTML-like trees and ANSI terminals (`.Render.Util.SimpleDocTree`, `.Render.Util.StackMachine`, `.Render.Terminal`), `.Util`'s `reflow`, and Unicode symbols (`.Symbols.Unicode`) |
 | `prelude.Text.Show.Pretty` | `pPrint` and `ppShow`, which lay out what `show` gives for any value over several lines (the pretty-show package); `reify` reads it into a tree |
@@ -202,6 +203,10 @@ For whole programs, see [`prelude-source/examples`](prelude-source/examples): a 
 | `prelude.Control.Exception.Safe` | `catchAny`, `tryAny`, `bracket`, … that never swallow a `killThread` or a `timeout`, and whose cleanup can't be interrupted (the safe-exceptions package) |
 | `prelude.Effectful` (`.Dispatch.Dynamic`, `.Dispatch.Static`, `.State.Static.Local`, `.Reader.Static`, `.Writer.Static.Local`, `.Error.Static`, `.Fail`, `.NonDet`, `.Labeled`, `.Provider`) | Extensible effects (the effectful-core package): `Eff`, operations that are data (`contents = await ReadFile(path)`), handlers that can be swapped (`interpret_`, `reinterpret_`, `interpose_`), and effects that keep their state when there's an exception; `runEff` and `runPureEff` |
 | `prelude.Data.Pool` (`.Introspection`) | Sharing connections between threads (the resource-pool package): `newPool(defaultPoolConfig(create, free, 60, 10))`, `withResource(pool, action)`, `tryWithResource`, `destroyAllResources` |
+| `prelude.Data.Cache` (`.LRU`, `.LRU.IO`) | A map in STM whose entries expire (the cache package): `fetchWithCache(cache, url, download)`; and ones that keep only what was used last (lrucache) |
+| `prelude.Validation` | An `Either` that collects every error (the validation-selective package): `validateAll([p => failureIf(len(p) < 8, "too short"), ...], password)` |
+| `prelude.Refined` | Values that satisfy a predicate (the refined package): `refine(FromTo(1, 65535), port)`, `And(Even(), GreaterThan(3))`, `strengthen`, `weaken` |
+| `prelude.System.Envy` | A data type from environment variables (the envy package): `decodeEnv(PGConfig)`, `decodeWithDefaults(PGConfig("localhost", 5432))` |
 | `prelude.Control.Retry` | Trying again (the retry package): `recovering` from exceptions or `retrying` until a result is good, with policies that add up: `exponentialBackoff(50_000) <> limitRetries(5)`, `capDelay`, `fullJitterBackoff`, `simulatePolicy` |
 | `prelude.Control.Monad.Logger` | Logging as an effect (the monad-logger package): `logInfo`, `logWarnS`, … say where they were called from, and `runStderrLoggingT`, `runFileLoggingT`, `runWriterLoggingT`, `filterLogger`, or `withChannelLogger` (which only logs what led up to an exception) say where the messages go |
 | `prelude.Control.Monad.Catch` (`.Pure`) | Exceptions in any monad (the exceptions package): `throwM`, `catch`, `try_`, `mask`, `bracket`, `finally_`, `generalBracket`, … for `IO`, `STM`, `Either`, and the transformers over them, where a `bracket` also releases its resource after a `Left` or a `Nothing`; and `CatchT` |
@@ -389,6 +394,14 @@ make test     # build, then run the tests in prelude-source/tests
 make format   # format the Coconut source
 make watch    # recompile on changes
 ```
+
+## Changes in 0.27.0
+
+- New: `Toml` (the **tomland** package), whose codecs read and write TOML at once: `genericCodec(Config)` makes one from a `data` type, and `decode` gives every error. The parser is TOML 1.0's, and has been compared with Python's `tomllib` on tens of thousands of documents. Its arrays have to hold one type, as in tomland, but its codecs don't mind how a table is written (`a.b = 1`, or `b = 1` in `[a]`), inline tables can be nested, and arrays of tables can go on after other tables.
+- New: `Validation` (the **validation-selective** package), an `Either` that collects errors.
+- New: `Refined` (the **refined** package), values that satisfy a predicate.
+- New: `System.Envy` (the **envy** package), settings from environment variables.
+- New: `Data.Cache` (the **cache** package), whose entries expire, and `Data.Cache.LRU` (the **lrucache** package).
 
 ## Changes in 0.26.0
 

@@ -1,0 +1,328 @@
+"""
+Toml.Codec.BiMap.Conversion (the tomland package): the conversions between
+types and TOML's Values. The ones for lists take the one for what's in them:
+_Array(_Int).
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind
+from prelude.base.enum import enumFromTo, maxBound, minBound
+from prelude.base.foldable import traverse
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Right
+from prelude.Data.Either.Extra import mapLeft
+from prelude.Data.Int import Int64
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Time import Day as Day_, LocalTime, TimeOfDay, ZonedTime
+from prelude.Data.Word import Word64, Word8
+from prelude.Numeric.Natural import Natural
+from prelude.Text.Read import readEither
+from prelude.Toml.Codec.BiMap import (
+    ArbitraryError, BiMap, TomlBiMap, TomlBiMapError, WrongValue, iso, mkAnyValueBiMap, prism, wrongConstructor,
+)
+from prelude.Toml.Type.AnyValue import (
+    matchBool,
+    matchDay,
+    matchDouble,
+    matchHours,
+    matchInteger,
+    matchLocal,
+    matchText,
+    matchZoned,
+    mkMatchError,
+    toMArray,
+)
+from prelude.Toml.Type.Key import Key
+from prelude.Toml.Type.Printer import prettyKey
+from prelude.Toml.Type.Value import (
+    AnyValue, Array, Bool, Day, Double, Hours, Integer, Local, TArray, Text, Zoned,
+)
+
+
+def _error(message: str) -> Either[TomlBiMapError, T.Any] = Left(ArbitraryError(message))
+
+
+#: _Bool :: TomlBiMap Bool AnyValue
+_Bool: TomlBiMap[bool, AnyValue] = mkAnyValueBiMap(matchBool, Bool)
+
+#: _Integer :: TomlBiMap Integer AnyValue
+_Integer: TomlBiMap[int, AnyValue] = mkAnyValueBiMap(matchInteger, Integer)
+
+#: _Double :: TomlBiMap Double AnyValue
+_Double: TomlBiMap[float, AnyValue] = mkAnyValueBiMap(matchDouble, Double)
+
+#: _Text :: TomlBiMap Text AnyValue
+_Text: TomlBiMap[str, AnyValue] = mkAnyValueBiMap(matchText, Text)
+
+#: _ZonedTime :: TomlBiMap ZonedTime AnyValue
+_ZonedTime: TomlBiMap[ZonedTime, AnyValue] = mkAnyValueBiMap(matchZoned, Zoned)
+
+#: _LocalTime :: TomlBiMap LocalTime AnyValue
+_LocalTime: TomlBiMap[LocalTime, AnyValue] = mkAnyValueBiMap(matchLocal, Local)
+
+#: _Day :: TomlBiMap Day AnyValue
+_Day: TomlBiMap[Day_, AnyValue] = mkAnyValueBiMap(matchDay, Day)
+
+#: _TimeOfDay :: TomlBiMap TimeOfDay AnyValue
+_TimeOfDay: TomlBiMap[TimeOfDay, AnyValue] = mkAnyValueBiMap(matchHours, Hours)
+
+# (these are the same types in Python)
+_String = _LText = _Text
+_Float = _Double
+
+
+def _BoundedInteger(tp: T.Any) -> TomlBiMap[T.Any, int] =
+    """
+    _BoundedInteger :: (Integral a, Bounded a, Show a) => TomlBiMap a Integer
+    """
+    BiMap(int ..> Right, n => (
+        _error(f"Value {n} is less than minBound: {low}") if n < low
+        else _error(f"Value {n} is greater than maxBound: {high}") if n > high
+        else Right(tp(n))
+    )) where:
+        low, high = int(minBound(tp)), int(maxBound(tp))
+
+
+#: _NaturalInteger :: TomlBiMap Natural Integer
+_NaturalInteger: TomlBiMap[Natural, int] = BiMap(
+    int ..> Right,
+    n => Right(Natural(n)) if n >= 0 else _error(f"Value is below zero, but expected Natural: {n}"),
+)
+
+#: _Natural :: TomlBiMap Natural AnyValue
+_Natural: TomlBiMap[Natural, AnyValue] = _NaturalInteger.__andThen__(_Integer)
+
+#: _Word :: TomlBiMap Word AnyValue
+_Word: TomlBiMap[Word64, AnyValue] = _BoundedInteger(Word64).__andThen__(_Integer)
+
+#: _Word8 :: TomlBiMap Word8 AnyValue
+_Word8: TomlBiMap[Word8, AnyValue] = _BoundedInteger(Word8).__andThen__(_Integer)
+
+#: _Int :: TomlBiMap Int AnyValue
+#: -- which has to fit in 64 bits
+_Int: TomlBiMap[int, AnyValue] = _BoundedInteger(Int64).__andThen__(iso(int, ident)).__andThen__(_Integer)
+
+
+def _decoded(s: bytes) -> Either[TomlBiMapError, str]:
+    match safe_call(s.decode):
+        case Expected(text, None):
+            return Right(text)
+        case Expected(_, e):
+            return _error(str(e))
+
+
+#: _ByteStringText :: TomlBiMap ByteString Text
+_ByteStringText: TomlBiMap[bytes, str] = prism(str.encode, _decoded)
+
+#: _ByteString :: TomlBiMap ByteString AnyValue
+#: -- as text
+_ByteString: TomlBiMap[bytes, AnyValue] = _ByteStringText.__andThen__(_Text)
+
+# (Haskell's lazy ones, and its String, are the same types here)
+_LByteStringText = _ByteStringText
+_LByteString = _ByteString
+_StringText: TomlBiMap[str, str] = BiMap(Right, Right)
+_LTextText = _StringText
+
+
+def _Array[A](element: TomlBiMap[A, AnyValue]) -> TomlBiMap[T.List[A], AnyValue] =
+    """
+    _Array :: TomlBiMap a AnyValue -> TomlBiMap [a] AnyValue
+    """
+    BiMap(
+        xs => asTypeOf(traverse(element.forward, list(xs)), Right([])) `bind` (
+            vs => mapLeft(WrongValue, toMArray(vs))
+        ),
+        v => (
+            asTypeOf(traverse(element.backward, list(v.value)), Right([])) if v `isinstance` Array
+            else mapLeft(WrongValue, mkMatchError(TArray(), v))
+        ),
+    )
+
+
+#: _ByteStringArray :: TomlBiMap ByteString AnyValue
+#: -- as an array of numbers
+_ByteStringArray: TomlBiMap[bytes, AnyValue] = BiMap(
+    bytes_ => _Array(_Word8).forward(list(map(Word8, bytes_))), v => _Array(_Word8).backward(v) |> fmap$(bytes)
+)
+_LByteStringArray = _ByteStringArray
+
+#: _NonEmptyList :: TomlBiMap (NonEmpty a) [a]
+_NonEmptyList: TomlBiMap[NonEmpty[T.Any], T.List[T.Any]] = BiMap(
+    xs => Right([xs.head, *xs.tail]),
+    xs => Right(NonEmpty(xs[0], xs[1:])) if xs else _error("Empty array list, but expected NonEmpty"),
+)
+
+
+def _NonEmpty[A](element: TomlBiMap[A, AnyValue]) -> TomlBiMap[NonEmpty[A], AnyValue] =
+    """
+    _NonEmpty :: TomlBiMap a AnyValue -> TomlBiMap (NonEmpty a) AnyValue
+    """
+    _NonEmptyList.__andThen__(_Array(element))
+
+
+def _sorted(xs: T.Any$[]) -> T.List[T.Any] = sorted(xs)
+
+
+def _Set[A](element: TomlBiMap[A, AnyValue]) -> TomlBiMap[frozenset[A], AnyValue] =
+    """
+    _Set :: Ord a => TomlBiMap a AnyValue -> TomlBiMap (Set a) AnyValue
+    """
+    iso(_sorted, frozenset).__andThen__(_Array(element))
+
+
+_HashSet = _Set
+
+#: _IntSet :: TomlBiMap IntSet AnyValue
+_IntSet: TomlBiMap[frozenset[int], AnyValue] = _Set(_Int)
+
+
+def _Coerce(tp: T.Any, b: TomlBiMap[T.Any, AnyValue]) -> TomlBiMap[T.Any, AnyValue] =
+    """
+    _Coerce :: Coercible a b => TomlBiMap a AnyValue -> TomlBiMap b AnyValue
+    -- for a newtype, given first
+    """
+    iso(.unwrap(), tp).__andThen__(b)
+
+
+def _ReadString(tp: T.Any) -> TomlBiMap[T.Any, str] =
+    """
+    _ReadString :: (Show a, Read a) => TomlBiMap a String
+    """
+    BiMap(show ..> Right, s => mapLeft(ArbitraryError, readEither(s, tp)))
+
+
+def _Read(tp: T.Any) -> TomlBiMap[T.Any, AnyValue] =
+    """
+    _Read :: (Show a, Read a) => TomlBiMap a AnyValue
+    """
+    _ReadString(tp).__andThen__(_Text)
+
+
+def _TextBy[A](to: A -> str, parse: str -> Either[str, A]) -> TomlBiMap[A, AnyValue] =
+    """
+    _TextBy :: (a -> Text) -> (Text -> Either Text a) -> TomlBiMap a AnyValue
+    """
+    BiMap(to ..> Right, s => mapLeft(ArbitraryError, parse(s))).__andThen__(_Text)
+
+
+def _Validate[A](check: A -> Either[str, A], b: TomlBiMap[A, AnyValue]) -> TomlBiMap[A, AnyValue] =
+    """
+    _Validate :: (a -> Either Text a) -> TomlBiMap a AnyValue -> TomlBiMap a AnyValue
+    -- which has to pass a check when it's read
+    """
+    BiMap(b.forward, v => b.backward(v) `bind` (x => mapLeft(ArbitraryError, check(x))))
+
+
+def _values(tp: T.Any) -> T.Any$[] =
+    """Every value of an enumeration, which a union doesn't have to be made an Enum for."""
+    [variant() for variant in variants] if variants else enumFromTo(minBound(tp), maxBound(tp)) where:
+        variants = getattr(tp, "__union_variants__", ())
+
+
+def _EnumBoundedText(tp: T.Any) -> TomlBiMap[T.Any, str] =
+    """
+    _EnumBoundedText :: (Show a, Enum a, Bounded a) => TomlBiMap a Text
+    -- the name of one of the constructors, none of which have fields
+    """
+    BiMap(show ..> Right, s => (
+        Right(options[s]) if s in options
+        else _error(f"Value is '{s}' but expected one of: {", ".join(options)}")
+    )) where:
+        options = {show(x): x for x in _values(tp)}
+
+
+def _EnumBounded(tp: T.Any) -> TomlBiMap[T.Any, AnyValue] =
+    """
+    _EnumBounded :: (Show a, Enum a, Bounded a) => TomlBiMap a AnyValue
+    """
+    _EnumBoundedText(tp).__andThen__(_Text)
+
+
+def _Hardcoded[A](x: A) -> TomlBiMap[A, A] =
+    """
+    _Hardcoded :: (Show a, Eq a) => a -> TomlBiMap a a
+    -- a value that has to be this one
+    """
+    BiMap(_ => Right(x), y => (
+        Right(y) if y == x
+        else _error(f"Value '{show(y)}' doesn't align with the hardcoded value '{show(x)}'")
+    ))
+
+
+#: _KeyText :: TomlBiMap Key Text
+#: -- a name with one piece, whatever is in it (tomland's has quotes if it needs
+#: --  them, and is parsed)
+_KeyText: TomlBiMap[Key, str] = BiMap(
+    k => Right(k.unKey[0] if len(k.unKey) == 1 else prettyKey(k)), s => Right(Key((s,)))
+)
+_KeyString = _KeyText
+
+#: _KeyInt :: TomlBiMap Key Int
+_KeyInt: TomlBiMap[Key, int] = _KeyText.__andThen__(prism(show, s => mapLeft(ArbitraryError, readEither(s, int))))
+
+
+#: _Left :: (Show l, Show r) => TomlBiMap (Either l r) l
+_Left: TomlBiMap[Either[T.Any, T.Any], T.Any] = prism(
+    Left, e => Right(e.x) if e `isinstance` Left else wrongConstructor("Left", e)
+)
+
+#: _Right :: (Show l, Show r) => TomlBiMap (Either l r) r
+_Right: TomlBiMap[Either[T.Any, T.Any], T.Any] = prism(
+    Right, e => Right(e.x) if e `isinstance` Right else wrongConstructor("Right", e)
+)
+
+#: _Just :: Show r => TomlBiMap (Maybe r) r
+_Just: TomlBiMap[Maybe[T.Any], T.Any] = prism(
+    Just, m => Right(m.x) if m `isinstance` Just else wrongConstructor("Just", m)
+)
+
+
+__all__ = [
+    "_Array",
+    "_Bool",
+    "_Integer",
+    "_Double",
+    "_Text",
+    "_ZonedTime",
+    "_LocalTime",
+    "_Day",
+    "_TimeOfDay",
+    "_String",
+    "_LText",
+    "_Float",
+    "_BoundedInteger",
+    "_NaturalInteger",
+    "_Natural",
+    "_Word",
+    "_Word8",
+    "_Int",
+    "_ByteStringText",
+    "_ByteString",
+    "_LByteStringText",
+    "_LByteString",
+    "_StringText",
+    "_LTextText",
+    "_LByteStringArray",
+    "_ByteStringArray",
+    "_NonEmptyList",
+    "_NonEmpty",
+    "_Set",
+    "_HashSet",
+    "_IntSet",
+    "_Coerce",
+    "_ReadString",
+    "_Read",
+    "_TextBy",
+    "_Validate",
+    "_EnumBoundedText",
+    "_EnumBounded",
+    "_Hardcoded",
+    "_KeyText",
+    "_KeyString",
+    "_KeyInt",
+    "_Left",
+    "_Right",
+    "_Just",
+]

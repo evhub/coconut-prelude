@@ -1,0 +1,69 @@
+"""
+Toml.Codec.Di (the tomland package): codecs of one type from another's.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Toml.Codec.Types import Codec, TomlState, _read, _written
+from prelude.Validation import Success
+
+
+def dimap[A, B](f: B -> A, g: A -> B, codec: Codec[A, A]) -> Codec[B, B] =
+    """
+    dimap :: (b -> a) -> (a -> b) -> TomlCodec a -> TomlCodec b
+    """
+    Codec(codec.codecRead ..> fmap$(g), f ..> codec.codecWrite ..> fmap$(g))
+
+
+def dioptional[A](codec: Codec[A, A]) -> Codec[Maybe[A], Maybe[A]] =
+    """
+    dioptional :: TomlCodec a -> TomlCodec (Maybe a)
+    -- Nothing if it isn't there
+    """
+    Codec(
+        toml => T.cast(T.Any, _read(codec, toml).__fmap__(Just)).__alt__(Success(nothing)),
+        m => _written(codec, m.x).__fmap__(Just) if m `isinstance` Just else TomlState.__pure__(nothing),
+    )
+
+
+def diwrap(tp: T.Any, codec: Codec[T.Any, T.Any]) -> Codec[T.Any, T.Any] =
+    """
+    diwrap :: Coercible a b => TomlCodec a -> TomlCodec b
+    -- for a newtype, given first
+    """
+    dimap(.unwrap(), tp, codec)
+
+
+def dimatch[A, B](match_: B -> Maybe[A], make: A -> B, codec: Codec[A, A]) -> Codec[B, B] =
+    """
+    dimatch :: (b -> Maybe a) -> (a -> b) -> TomlCodec a -> TomlCodec b
+    -- for one of the constructors of a type, with <|> between them
+    """
+    Codec(codec.codecRead ..> fmap$(make), match_ ..> _write_match$(make, codec))
+
+
+case def _write_match:
+    type(make: T.Any -> T.Any, codec: Codec[T.Any, T.Any], m: Maybe[T.Any]) -> TomlState[T.Any]
+    case(make, codec, Just(x)) = _written(codec, x).__fmap__(make)
+    case(_, _, Nothing()) = TomlState.__empty__()
+
+
+def getting[F, A](codec: Codec[F, A], getter: T.Any -> F) -> Codec[T.Any, A] =
+    """
+    (.=) :: Codec field a -> (object -> field) -> Codec object a
+    -- where to get what's written, for a field (.= is one of Coconut's own
+    --  operators):
+    --  liftA2(User, getting(text("name"), .name), getting(int("age"), .age))
+    """
+    Codec(codec.codecRead, getter ..> codec.codecWrite)
+
+
+__all__ = [
+    "dimap",
+    "dioptional",
+    "diwrap",
+    "dimatch",
+    "getting",
+]

@@ -1,0 +1,31 @@
+"""
+Refined.Unsafe (the refined package): Refined values from ones that you know
+are fine.
+"""
+
+import typing as T
+
+from prelude.base.types import either, error
+from prelude.Refined import Refined, refine
+
+
+def reallyUnsafeRefine[P, A](predicate: P, x: A) -> Refined[P, A] =
+    """
+    reallyUnsafeRefine :: x -> Refined p x
+    -- without checking it
+    """
+    Refined(predicate, x)
+
+
+def unsafeRefine[P, A](predicate: P, x: A) -> Refined[P, A] =
+    """
+    unsafeRefine :: Predicate p x => x -> Refined p x
+    -- an error if it doesn't satisfy the predicate
+    """
+    T.cast(Refined[P, A], either(str ..> error, ident, refine(predicate, x)))
+
+
+__all__ = [
+    "reallyUnsafeRefine",
+    "unsafeRefine",
+]

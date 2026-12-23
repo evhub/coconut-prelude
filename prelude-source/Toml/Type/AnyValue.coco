@@ -1,0 +1,137 @@
+"""
+Toml.Type.AnyValue (the tomland package): what's in a Value, if it has the
+right type.
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf
+from prelude.base.foldable import traverse
+from prelude.base.types import Either, Left, Right
+import prelude.Data.Time as Time
+from prelude.Toml.Type.Value import (
+    AnyValue,
+    Array,
+    Bool,
+    Day,
+    Double,
+    Hours,
+    Integer,
+    Local,
+    TArray,
+    TBool,
+    TDay,
+    TDouble,
+    THours,
+    TInteger,
+    TLocal,
+    TText,
+    TValue,
+    TZoned,
+    Text,
+    Value,
+    Zoned,
+    valueType,
+)
+
+
+data TomlMatchError(valueExpected: TValue, valueActual: AnyValue):
+    """
+    data MatchError = MatchError {valueExpected :: TValue, valueActual :: AnyValue}
+    """
+
+
+def mkMatchError(expected: TValue, v: Value) -> Either[TomlMatchError, T.Any] =
+    """
+    mkMatchError :: TValue -> Value t -> Either MatchError a
+    """
+    Left(TomlMatchError(expected, v))
+
+
+def matchBool(v: Value) -> Either[TomlMatchError, bool] =
+    """
+    matchBool :: Value t -> Either MatchError Bool
+    """
+    Right(v.value) if v `isinstance` Bool else mkMatchError(TBool(), v)
+
+
+def matchInteger(v: Value) -> Either[TomlMatchError, int] =
+    """
+    matchInteger :: Value t -> Either MatchError Integer
+    """
+    Right(v.value) if v `isinstance` Integer else mkMatchError(TInteger(), v)
+
+
+def matchDouble(v: Value) -> Either[TomlMatchError, float] =
+    """
+    matchDouble :: Value t -> Either MatchError Double
+    """
+    Right(v.value) if v `isinstance` Double else mkMatchError(TDouble(), v)
+
+
+def matchText(v: Value) -> Either[TomlMatchError, str] =
+    """
+    matchText :: Value t -> Either MatchError Text
+    """
+    Right(v.value) if v `isinstance` Text else mkMatchError(TText(), v)
+
+
+def matchZoned(v: Value) -> Either[TomlMatchError, Time.ZonedTime] =
+    """
+    matchZoned :: Value t -> Either MatchError ZonedTime
+    """
+    Right(v.value) if v `isinstance` Zoned else mkMatchError(TZoned(), v)
+
+
+def matchLocal(v: Value) -> Either[TomlMatchError, Time.LocalTime] =
+    """
+    matchLocal :: Value t -> Either MatchError LocalTime
+    """
+    Right(v.value) if v `isinstance` Local else mkMatchError(TLocal(), v)
+
+
+def matchDay(v: Value) -> Either[TomlMatchError, Time.Day] =
+    """
+    matchDay :: Value t -> Either MatchError Day
+    """
+    Right(v.value) if v `isinstance` Day else mkMatchError(TDay(), v)
+
+
+def matchHours(v: Value) -> Either[TomlMatchError, Time.TimeOfDay] =
+    """
+    matchHours :: Value t -> Either MatchError TimeOfDay
+    """
+    Right(v.value) if v `isinstance` Hours else mkMatchError(THours(), v)
+
+
+def matchArray(func: AnyValue -> Either[TomlMatchError, T.Any], v: Value) -> Either[TomlMatchError, T.List[T.Any]] =
+    """
+    matchArray :: (AnyValue -> Either MatchError a) -> Value t -> Either MatchError [a]
+    """
+    traverse(func, list(v.value)) `asTypeOf` Right([]) if v `isinstance` Array else mkMatchError(TArray(), v)
+
+
+def toMArray(values: AnyValue$[]) -> Either[TomlMatchError, Value]:
+    """
+    toMArray :: [AnyValue] -> Either MatchError (Value 'TArray)
+    -- they have to have the same type
+    """
+    items = tuple(values)
+    others = [v for v in items if type(v) is not type(items[0])]
+    return mkMatchError(valueType(items[0]), others[0]) if others else Right(Array(items))
+
+
+__all__ = [
+    "TomlMatchError",
+    "mkMatchError",
+    "matchBool",
+    "matchInteger",
+    "matchDouble",
+    "matchText",
+    "matchZoned",
+    "matchLocal",
+    "matchDay",
+    "matchHours",
+    "matchArray",
+    "toMArray",
+]

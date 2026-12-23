@@ -1,0 +1,163 @@
+"""
+Toml.Type.Printer (the tomland package): writing TOML.
+"""
+
+import json as _json
+import math as _math
+import re as _re
+import typing as T
+
+from prelude.base.show import show
+from prelude.base.types import Just, Maybe, Nothing, Ordering
+from prelude.Data.List import sortBy
+from prelude.Data.Ord import compare
+from prelude.Data.Time import ZonedTime
+from prelude.Data.Time.Format import defaultTimeLocale, formatTime
+from prelude.Toml.Type.Key import Key
+from prelude.Toml.Type.PrefixTree import Branch, Leaf, PrefixMap, PrefixTree
+from prelude.Toml.Type.TOML import TOML
+from prelude.Toml.Type.Value import AnyValue, Array, Bool, Double, Text, Zoned
+
+
+union Lines:
+    """
+    data Lines = OneLine | MultiLine
+    -- how to write an array
+    """
+    data OneLine()
+    data MultiLine()
+
+
+data PrintOptions(
+    printOptionsSorting: Maybe[(Key, Key) -> Ordering] = Just(compare),
+    printOptionsIndent: int = 2,
+    printOptionsLines: Lines = OneLine(),
+):
+    """
+    data PrintOptions = PrintOptions
+        { printOptionsSorting :: Maybe (Key -> Key -> Ordering)
+        , printOptionsIndent :: Int
+        , printOptionsLines :: Lines
+        }
+    -- keys are in the order that they were added in if the sorting is Nothing
+    """
+
+
+#: defaultOptions :: PrintOptions
+defaultOptions = PrintOptions()
+
+
+def pretty(toml: TOML) -> str =
+    """
+    pretty :: TOML -> Text
+    """
+    prettyOptions(defaultOptions, toml)
+
+
+def prettyOptions(options: PrintOptions, toml: TOML) -> str =
+    """
+    prettyOptions :: PrintOptions -> TOML -> Text
+    """
+    "".join(line + "\n" for line in _toml_lines(options, 0, (), toml) |> dropwhile$((not)))
+
+
+#: A piece of a key that doesn't need quotes.
+_bare = _re.compile("[A-Za-z0-9_-]+")
+
+
+def prettyKey(key: Key) -> str =
+    """
+    prettyKey :: Key -> Text
+    -- with quotes around the pieces that need them
+    """
+    ".".join(piece if _bare.fullmatch(piece) else _quoted(piece) for piece in key.unKey)
+
+
+def _quoted(text: str) -> str =
+    """A basic string. TOML's escapes are JSON's, except that it doesn't allow a DEL."""
+    _json.dumps(text, ensure_ascii=False).replace("\x7f", "\\u007F")
+
+
+def _toml_lines(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], toml: TOML) -> T.List[str] =
+    [
+        *(
+            _indented(options, depth, f"{prettyKey(k)} = {_value(options, v)}")
+            for k, v in _ordered(options, toml.tomlPairs)
+        ),
+        *_tables(options, depth, prefix, toml.tomlTables),
+        *(
+            line
+            for k, tables in _ordered(options, toml.tomlTableArrays)
+            for table in tables
+            for line in _section(options, depth, "[[{}]]", (*prefix, *k.unKey), table, frozendict())
+        ),
+    ]
+
+
+def _tables(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], trees: PrefixMap[TOML]) -> T.List[str] =
+    [
+        line
+        for _, tree in _ordered(options, {Key((p,)): t for p, t in trees.items()})
+        for line in _tree(options, depth, prefix, tree)
+    ]
+
+
+case def _tree:
+    type(options: PrintOptions, depth: int, prefix: T.Tuple[str, ...], tree: PrefixTree[TOML]) -> T.List[str]
+    case(options, depth, prefix, Leaf(k, toml)) =
+        _section(options, depth, "[{}]", (*prefix, *k.unKey), toml, frozendict())
+    case(options, depth, prefix, Branch(k, toml, children)) =
+        _section(
+            options, depth, "[{}]", (*prefix, *k.unKey), toml.x if toml `isinstance` Just else TOML(), children
+        )
+
+
+def _section(
+    options: PrintOptions, depth: int, heading: str, name: T.Tuple[str, ...], toml: TOML, children: PrefixMap[TOML]
+) -> T.List[str] =
+    """A table and the tables in it, after a blank line."""
+    [
+        "",
+        _indented(options, depth, heading.format(prettyKey(Key(name)))),
+        *(
+            _toml_lines(options, depth + 1, name, toml) + _tables(options, depth + 1, name, children)
+            |> dropwhile$((not))
+        ),
+    ]
+
+
+def _indented(options: PrintOptions, depth: int, line: str) -> str = " " * (depth * options.printOptionsIndent) + line
+
+
+case def _ordered[A]:
+    type(options: PrintOptions, items: T.Mapping[Key, A]) -> T.List[(Key; A)]
+    case(PrintOptions(Nothing(), _, _), items) = list(items.items())
+    case(PrintOptions(Just(sorter), _, _), items) = sortBy((x, y) => sorter(x[0], y[0]), items.items())
+
+
+case def _value:
+    type(options: PrintOptions, v: AnyValue) -> str
+    case(_, Bool(b)) = "true" if b else "false"
+    case(_, Double(x)) = "nan" if _math.isnan(x) else ("inf" if x > 0 else "-inf") if _math.isinf(x) else show(x)
+    case(_, Text(s)) = _quoted(s)
+    case(_, Zoned(t)) = _zoned(t)
+    case(options, Array(vs) if options.printOptionsLines `isinstance` OneLine) =
+        "[" + ", ".join(map(_value$(options), vs)) + "]"
+    case(options, Array(vs)) = f"[ {f"{line}, ".join(map(_value$(options), vs))}{line}]" where:
+        line = "\n" + " " * options.printOptionsIndent
+    case(_, v) = show(v.value)
+
+
+def _zoned(t: ZonedTime) -> str = formatTime(defaultTimeLocale, "%FT%T%Q%Ez", t)
+
+
+__all__ = [
+    "Lines",
+    "PrintOptions",
+    "defaultOptions",
+    "pretty",
+    "prettyOptions",
+    "prettyKey",
+    "OneLine",
+    "MultiLine",
+]

@@ -1,0 +1,178 @@
+"""Tests of System.Envy and Data.Cache."""
+
+import typing as T
+
+import pytest
+
+from prelude import IO, Just, Left, Maybe, Right, do, nothing, pure, unIO
+from prelude.Control.Monad.Except import ExceptT
+from prelude.Data.Monoid import Sum
+from prelude.System.Clock import Monotonic, TimeSpec, getTime
+from prelude.System.Envy import (
+    EnvList,
+    EnvVar,
+    Option,
+    decode,
+    decodeEnv,
+    decodeWithDefaults,
+    env,
+    envMaybe,
+    envVar,
+    fromVar,
+    gFromEnvCustom,
+    makeEnv,
+    runEnv, setEnvironment, setEnvironment_, toEnv, toVar, unsetEnvironment, unsetEnvironment_, operator .!=,
+)
+import prelude.Data.Cache as Cache
+import prelude.Data.Cache.LRU as LRU
+import prelude.Data.Cache.LRU.IO as LRUIO
+
+from .helpers import raised
+
+
+# System.Envy:
+
+
+data PGConfig(pgHost: str, pg_port: int, pgPassword: Maybe[str], pgLimit: Sum[int], pgTLS: bool)
+
+
+data Custom(host: str, port: int):
+    @staticmethod
+    @do
+    async def __fromEnv__(default: Maybe[Custom]) -> ExceptT[str, IO, Custom]:
+        host = await env("CUSTOM_HOST")
+        port = await (envMaybe("CUSTOM_PORT", int) .!= 5432)
+        return pure(Custom(host, port))
+
+    def __toEnv__(self) -> EnvList = makeEnv([envVar("CUSTOM_HOST", self.host), envVar("CUSTOM_PORT", self.port)])
+
+
+def test_envy(monkeypatch: pytest.MonkeyPatch) -> None:
+    consume(
+        monkeypatch.delenv(name, raising=False)
+        for name in ("PG_HOST", "PG_PORT", "PG_PASSWORD", "PG_LIMIT", "PG_TL_S")
+    )
+    default = PGConfig("localhost", 5432, nothing, Sum(3), True)
+    assert unIO(decodeEnv(PGConfig)) == Left("Variable not found for: PG_HOST")
+    assert unIO(decode(PGConfig)) == nothing
+    assert unIO(decodeWithDefaults(default)) == default
+    monkeypatch.setenv("PG_HOST", "db")
+    monkeypatch.setenv("PG_PORT", "80")
+    monkeypatch.setenv("PG_PASSWORD", "x")
+    config = unIO(decodeWithDefaults(default))
+    assert config == PGConfig("db", 80, Just("x"), Sum(3), True)
+    # something optional doesn't have to be there, but it has to make sense if it is
+    data Optional(pgPort: int, envyNope: int?, envyMaybe: Maybe[int])
+    assert unIO(decodeEnv(Optional)) == Right(Optional(80, None, nothing))
+    monkeypatch.setenv("ENVY_MAYBE", "1")
+    assert unIO(decodeEnv(Optional)) == Right(Optional(80, None, Just(1)))
+    monkeypatch.setenv("ENVY_MAYBE", "one")
+    assert unIO(decodeEnv(Optional)) `isinstance` Left
+    monkeypatch.setenv("PG_PORT", "eighty")
+    assert unIO(decodeEnv(PGConfig)) == Left('Parse failure: could not parse variable "PG_PORT" into type int')
+    names = [v.variableName for v in toEnv(config).variables]
+    assert names[:4] == ["PG_HOST", "PG_PORT", "PG_PASSWORD", "PG_LIMIT"]
+    # and back again
+    assert unIO(setEnvironment_(config)) == Right(())
+    assert unIO(decodeEnv(PGConfig)) == Right(config)
+    assert unIO(unsetEnvironment_(config)) == Right(())
+    assert unIO(decode(PGConfig)) == nothing
+
+
+def test_envy_custom(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("CUSTOM_HOST", "h")
+    monkeypatch.delenv("CUSTOM_PORT", raising=False)
+    assert unIO(decodeEnv(Custom)) == Right(Custom("h", 5432))
+    assert toEnv(Custom("a", 1)) == EnvList([EnvVar("CUSTOM_HOST", "a"), EnvVar("CUSTOM_PORT", "1")])
+    monkeypatch.setenv("APP_NAME", "n")
+    data Settings(settingsName: str)
+    assert unIO(runEnv(gFromEnvCustom(Option(8, "app"), Settings))) == Right(Settings("n"))
+    variables = makeEnv([envVar("PRELUDE_TEST_A", 1), envVar("PRELUDE_TEST_B", "x y")])
+    assert unIO(setEnvironment(variables)) == Right(())
+    assert unIO(runEnv(env("PRELUDE_TEST_B"))) == Right("x y") and unIO(runEnv(env("PRELUDE_TEST_A", int))) == Right(1)
+    assert unIO(unsetEnvironment(variables)) == Right(())
+    assert unIO(setEnvironment(makeEnv([envVar("", 1)]))) `isinstance` Left
+
+
+type MaybeInt = int?
+
+
+def test_vars() -> None:
+    cases = [("a b", str), (3, int), (-1.5, float), (True, bool), (Just(3), Maybe[int]), (nothing, Maybe[int]), (Sum(2), Sum[int])]
+    assert [fromVar(tp, toVar(x)) for x, tp in cases] == [Just(x) for x, _ in cases]
+    assert fromVar(int, "x") == nothing and fromVar(MaybeInt, "") == Just(None) and fromVar(bytes, "a") == Just(b"a")
+
+
+# Data.Cache:
+
+
+def test_cache() -> None:
+    cache = unIO(Cache.newCache(nothing))
+    unIO(Cache.insert(cache, "a", 1))
+    unIO(Cache.insert_(cache, Just(TimeSpec(100, 0)), "b", 2))
+    unIO(Cache.insert_(cache, Just(TimeSpec(-1, 0)), "c", 3))
+    assert unIO(Cache.size(cache)) == 3 and sorted(unIO(Cache.keys(cache))) == ["a", "b", "c"]
+    assert [unIO(Cache.lookup_(cache, k)) for k in "abcd"] == [Just(1), Just(2), nothing, nothing]
+    assert unIO(Cache.size(cache)) == 3
+    assert unIO(Cache.lookup(cache, "c")) == nothing and unIO(Cache.size(cache)) == 2
+    copied = unIO(Cache.copyCache(cache))
+    unIO(Cache.delete(cache, "a"))
+    assert unIO(Cache.lookup(cache, "a")) == nothing and unIO(Cache.lookup(copied, "a")) == Just(1)
+    unIO(Cache.filterWithKey((k, x) => x == 1, copied))
+    assert unIO(Cache.toList(copied)) == [("a", 1, nothing)]
+    unIO(Cache.purge(copied))
+    assert unIO(Cache.size(copied)) == 0
+
+
+def test_cache_expiration() -> None:
+    cache = unIO(Cache.newCache(Just(TimeSpec(-1, 0))))
+    unIO(Cache.insert(cache, "old", 1))
+    lasting = Cache.setDefaultExpiration(cache, Just(TimeSpec(100, 0)))
+    before = unIO(getTime(Monotonic()))
+    unIO(Cache.insert(lasting, "new", 2))
+    assert Cache.defaultExpiration(cache) == Just(TimeSpec(-1, 0)) and unIO(Cache.size(cache)) == 2
+    unIO(Cache.purgeExpired(cache))
+    [(k, x, expiration)] = unIO(Cache.toList(cache))
+    assert (k, x) == ("new", 2) and expiration `isinstance` Just and expiration.x >= before + TimeSpec(100, 0)
+
+
+def test_fetch_with_cache() -> None:
+    cache = unIO(Cache.newCache(nothing))
+    fetched: T.List[int] = []
+    square = def (n: int) => IO(() => fetched.append(n) or n * n)  # type: ignore
+    assert [unIO(Cache.fetchWithCache(cache, n, square)) for n in (2, 3, 2, 3)] == [4, 9, 4, 9]
+    assert fetched == [2, 3]
+
+
+def test_lru() -> None:
+    items: T.List[(str; int)] = [("a", 1), ("b", 2), ("c", 3)]
+    lru = LRU.fromList(3, items)
+    assert LRU.toList(lru) == [("a", 1), ("b", 2), ("c", 3)] and LRU.maxSize(lru) == 3
+    used, found = LRU.lookup("c", lru)
+    assert found == Just(3) and [k for k, _ in LRU.toList(used)] == ["c", "a", "b"]
+    assert LRU.lookup("z", lru) == (lru, nothing)
+    full, dropped = LRU.insertInforming("d", 4, used)
+    assert dropped == Just(("b", 2)) and LRU.toList(full) == [("d", 4), ("c", 3), ("a", 1)]
+    assert LRU.toList(LRU.insert("a", 0, full)) == [("a", 0), ("d", 4), ("c", 3)]
+    deleted, gone = LRU.delete("c", full)
+    assert gone == Just(3) and LRU.size(deleted) == 2 and LRU.delete("c", deleted)[1] == nothing
+    rest, popped = LRU.pop(deleted)
+    assert popped == Just(("a", 1)) and LRU.toList(rest) == [("d", 4)]
+    assert LRU.pop(LRU.newLRU(1))[1] == nothing
+    assert LRU.size(reduce((m, n) => LRU.insert(n, n, m), range(50), LRU.newLRU())) == 50
+    assert raised(() => LRU.newLRU(0)) `isinstance` ValueError
+
+
+def test_lru_io() -> None:
+    cache = unIO(LRUIO.newAtomicLRU(2))
+    unIO(LRUIO.insert("a", 1, cache))
+    unIO(LRUIO.insert("b", 2, cache))
+    assert unIO(LRUIO.lookup("a", cache)) == Just(1)
+    unIO(LRUIO.insert("c", 3, cache))
+    assert unIO(LRUIO.toList(cache)) == [("c", 3), ("a", 1)] and unIO(LRUIO.lookup("b", cache)) == nothing
+    assert unIO(LRUIO.maxSize(cache)) == 2 and unIO(LRUIO.size(cache)) == 2
+    unIO(LRUIO.modifyAtomicLRU(LRU.insert$("d", 4), cache))
+    unIO(LRUIO.modifyAtomicLRU_(LRU.insert$("e", 5) ..> pure, cache))
+    assert unIO(LRUIO.delete("e", cache)) == Just(5) and unIO(LRUIO.pop(cache)) == Just(("d", 4))
+    assert unIO(LRUIO.pop(cache)) == nothing
+    assert unIO(LRUIO.toList(unIO(LRUIO.fromList(None, [(1, 2), (3, 4)])))) == [(1, 2), (3, 4)]

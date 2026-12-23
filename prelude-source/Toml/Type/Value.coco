@@ -1,0 +1,168 @@
+"""
+Toml.Type.Value (the tomland package): the values in a TOML document.
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.classes import noInstance
+from prelude.base.instances import defines, method
+from prelude.base.types import Either, Left, Right, Unit
+import prelude.Data.Time as Time
+
+
+union TValue:
+    """
+    data TValue = TBool | TInteger | TDouble | TText | TZoned | TLocal | TDay | THours | TArray
+    -- the types of Values
+    """
+    data TBool()
+    data TInteger()
+    data TDouble()
+    data TText()
+    data TZoned()
+    data TLocal()
+    data TDay()
+    data THours()
+    data TArray()
+
+
+def showType(t: TValue) -> str =
+    """
+    showType :: TValue -> String
+    """
+    type(t).__name__[1:]
+
+
+union Value:
+    """
+    data Value t = Bool Bool | Integer Integer | Double Double | Text Text | Zoned ZonedTime
+        | Local LocalTime | Day Day | Hours TimeOfDay | Array [Value t]
+    -- everything in an Array has the same type. In Haskell the type of a
+    --  Value has its TValue, and an AnyValue is one whose type isn't known;
+    --  here they're the same.
+    """
+    data Bool(value: bool)
+    data Integer(value: int)
+    data Double(value: float)
+    data Text(value: str)
+    data Zoned(value: Time.ZonedTime)
+    data Local(value: Time.LocalTime)
+    data Day(value: Time.Day)
+    data Hours(value: Time.TimeOfDay)
+    data Array(value: T.Tuple[T.Any, ...])
+
+    with:
+        case def __eq__:
+            type(self, other: T.Any) -> bool
+            case(Double(x), Double(y)) = x == y or _math.isnan(x) and _math.isnan(y)
+            case(Zoned(x), Zoned(y)) = Time.zonedTimeToUTC(x) == Time.zonedTimeToUTC(y)
+            case(x, y) = type(x) is type(y) and x[0] == y[0]
+
+        case def __hash__:
+            type(self) -> int
+            case(Double(x)) = hash((Double, "nan" if _math.isnan(x) else x))
+            case(Zoned(x)) = hash((Zoned, Time.zonedTimeToUTC(x)))
+            case(x) = hash((type(x), x[0]))
+
+
+#: type AnyValue = Value
+type AnyValue = Value
+
+
+case def valueType:
+    """
+    valueType :: Value t -> TValue
+    """
+    type(v: Value) -> TValue
+    case(Bool(_)) = TBool()
+    case(Integer(_)) = TInteger()
+    case(Double(_)) = TDouble()
+    case(Text(_)) = TText()
+    case(Zoned(_)) = TZoned()
+    case(Local(_)) = TLocal()
+    case(Day(_)) = TDay()
+    case(Hours(_)) = THours()
+    case(Array(_)) = TArray()
+
+
+data TypeMismatchError(typeExpected: TValue, typeActual: TValue):
+    """
+    data TypeMismatchError = TypeMismatchError {typeExpected :: TValue, typeActual :: TValue}
+    """
+
+    def __str__(self) -> str =
+        f"Expected type '{showType(self.typeExpected)}' but actual type: '{showType(self.typeActual)}'"
+
+
+def sameValue(v1: Value, v2: Value) -> Either[TypeMismatchError, Unit] =
+    """
+    sameValue :: Value a -> Value b -> Either TypeMismatchError (a :~: b)
+    -- whether they have the same type
+    """
+    Right(()) if type(v1) is type(v2) else Left(TypeMismatchError(valueType(v1), valueType(v2)))
+
+
+def array(values: Value$[]) -> Either[TypeMismatchError, Value]:
+    """
+    An Array, if the values all have the same type.
+    """
+    items = tuple(values)
+    others = [v for v in items if type(v) is not type(items[0])]
+    return Left(TypeMismatchError(valueType(items[0]), valueType(others[0]))) if others else Right(Array(items))
+
+
+case def toValue:
+    """
+    toValue(x) is the Value that a Python value is: toValue([1, 2]) is
+    Array((Integer(1), Integer(2))). It's a TypeError if there isn't one.
+    """
+    type(x: T.Any) -> Value
+    case(x if x `defines` "__toTomlValue__") = method(x, "__toTomlValue__")()
+    case(x `isinstance` Value) = x
+    case(x `isinstance` bool) = Bool(x)
+    case(x `isinstance` int) = Integer(int(x))
+    case(x `isinstance` float) = Double(float(x))
+    case(x `isinstance` str) = Text(str(x))
+    case(x `isinstance` Time.ZonedTime) = Zoned(x)
+    case(x `isinstance` Time.LocalTime) = Local(x)
+    case(x `isinstance` Time.Day) = Day(x)
+    case(x `isinstance` Time.TimeOfDay) = Hours(x)
+    case(x `isinstance` (list, tuple)):
+        match array(map(toValue, x)):
+            case Right(v):
+                return v
+            case Left(e):
+                raise TypeError(f"toValue: {e}")
+    case(x) = noInstance("a TOML Value", x)
+
+
+__all__ = [
+    "TValue",
+    "showType",
+    "Value",
+    "valueType",
+    "TypeMismatchError",
+    "sameValue",
+    "array",
+    "toValue",
+    "AnyValue",
+    "TBool",
+    "TInteger",
+    "TDouble",
+    "TText",
+    "TZoned",
+    "TLocal",
+    "TDay",
+    "THours",
+    "TArray",
+    "Bool",
+    "Integer",
+    "Double",
+    "Text",
+    "Zoned",
+    "Local",
+    "Day",
+    "Hours",
+    "Array",
+]

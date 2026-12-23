@@ -1,0 +1,542 @@
+"""
+Toml.Codec.Combinator (the tomland package): codecs for the parts of a
+document. Many are named after what they decode, so import this (or Toml) with a
+name:
+
+    import prelude.Toml as Toml
+
+    Toml.int("port")
+    Toml.arrayOf(Toml._Text, "hosts")
+    Toml.list(user_codec, "users")
+"""
+
+import builtins as _builtins
+import typing as T
+
+from prelude.base.classes import asTypeOf, bind
+from prelude.base.foldable import \toList, traverse
+from prelude.base.types import Either, Just, Left, Maybe, Right, maybe, nothing
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import All, Any, First, Last, Product, Sum
+from prelude.Data.Time import Day, LocalTime, TimeOfDay, ZonedTime
+from prelude.Data.Word import Word64, Word8
+from prelude.Numeric.Natural import Natural
+from prelude.Toml.Codec.BiMap import TomlBiMap, TomlBiMapError
+from prelude.Toml.Codec.BiMap.Conversion import (
+    _Array, _Bool, _ByteString, _ByteStringArray, _Day, _Double, _EnumBounded, _Hardcoded, _Int, _IntSet, _Integer,
+    _LocalTime, _Natural, _NonEmpty, _Read, _Set, _Text, _TextBy, _TimeOfDay, _Validate, _Word, _Word8, _ZonedTime,
+)
+from prelude.Toml.Codec.Code import execTomlCodec
+from prelude.Toml.Codec.Di import dimap, dioptional, diwrap
+from prelude.Toml.Codec.Error import (
+    BiMapError, KeyNotFound, TableArrayNotFound, TableNotFound, TomlDecodeError,
+)
+from prelude.Toml.Codec.Types import Codec, TomlCodec, TomlState, _read, _written
+from prelude.Toml.Type.Key import Key, key as key_
+from prelude.Toml.Type.Printer import prettyKey
+from prelude.Toml.Type.PrefixTree import lookup
+from prelude.Toml.Type.TOML import TOML, insertKeyVal, insertTable, insertTableArrays
+from prelude.Toml.Type.Value import AnyValue
+from prelude.Validation import Failure, Success, Validation
+
+
+#: Haskell's String -> Key instance
+type _Name = str | Key
+
+
+# Values:
+
+
+def match_[A](b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[A] =
+    """
+    match :: TomlBiMap a AnyValue -> Key -> TomlCodec a
+    """
+    Codec(
+        toml => maybe(
+            Failure([KeyNotFound(k)]), v => whenLeftBiMapError(k, b.backward(v), Success), _at(.tomlPairs, k, toml)
+        ),
+        x => _writing(x, k, b.forward(x)),
+    ) where:
+        k = key_(name)
+
+
+def _at(where_: TOML -> T.Mapping[Key, T.Any], k: Key, toml: TOML) -> Maybe[T.Any] =
+    """
+    What's at a name, in the table that it's in, going by the document as nested
+    gives it, so that [a] and b = 1 are the same as a.b = 1.
+    """
+    _outer(k.unKey[:-1], toml) `bind` (table => (
+        Just(xs[last]) if (last := Key(k.unKey[-1:])) in (xs := where_(table)) else nothing
+    ))
+
+
+def _outer(pieces: T.Tuple[str, ...], toml: TOML) -> Maybe[TOML] =
+    reduce((table, piece) => table `bind` (t => lookup(Key((piece,)), t.tomlTables)), pieces, Just(toml))
+
+
+case def _writing[A]:
+    type(x: A, k: Key, v: Either[TomlBiMapError, AnyValue]) -> TomlState[A]
+    case(x, k, Right(v)) = TomlState(toml => (Just(x), insertKeyVal(k, v, toml)))
+    case(_, _, Left(_)) = TomlState.__empty__()
+
+
+case def whenLeftBiMapError[A, B]:
+    """
+    whenLeftBiMapError :: Key -> Either TomlBiMapError a -> (a -> Validation [TomlDecodeError] b) -> Validation [TomlDecodeError] b
+    """
+    type(
+        name: Key, e: Either[TomlBiMapError, A], func: A -> Validation[T.List[TomlDecodeError], B]
+    ) -> Validation[T.List[TomlDecodeError], B]
+    case(name, Left(e), _) = Failure([BiMapError(name, e)])
+    case(_, Right(x), func) = func(x)
+
+
+def \bool(name: _Name) -> TomlCodec[_builtins.bool] =
+    """
+    bool :: Key -> TomlCodec Bool
+    """
+    match_(_Bool, name)
+
+
+def integer(name: _Name) -> TomlCodec[_builtins.int] =
+    """
+    integer :: Key -> TomlCodec Integer
+    """
+    match_(_Integer, name)
+
+
+def \int(name: _Name) -> TomlCodec[_builtins.int] =
+    """
+    int :: Key -> TomlCodec Int
+    -- which has to fit in 64 bits
+    """
+    match_(_Int, name)
+
+
+def natural(name: _Name) -> TomlCodec[Natural] =
+    """
+    natural :: Key -> TomlCodec Natural
+    """
+    match_(_Natural, name)
+
+
+def word(name: _Name) -> TomlCodec[Word64] =
+    """
+    word :: Key -> TomlCodec Word
+    """
+    match_(_Word, name)
+
+
+def word8(name: _Name) -> TomlCodec[Word8] =
+    """
+    word8 :: Key -> TomlCodec Word8
+    """
+    match_(_Word8, name)
+
+
+def double(name: _Name) -> TomlCodec[_builtins.float] =
+    """
+    double :: Key -> TomlCodec Double
+    """
+    match_(_Double, name)
+
+
+def text(name: _Name) -> TomlCodec[_builtins.str] =
+    """
+    text :: Key -> TomlCodec Text
+    """
+    match_(_Text, name)
+
+
+# (these are the same types in Python)
+\float = double
+string = lazyText = text
+
+
+def byteString(name: _Name) -> TomlCodec[_builtins.bytes] =
+    """
+    byteString :: Key -> TomlCodec ByteString
+    -- as text
+    """
+    match_(_ByteString, name)
+
+
+def byteStringArray(name: _Name) -> TomlCodec[_builtins.bytes] =
+    """
+    byteStringArray :: Key -> TomlCodec ByteString
+    -- as an array of numbers
+    """
+    match_(_ByteStringArray, name)
+
+
+def zonedTime(name: _Name) -> TomlCodec[ZonedTime] =
+    """
+    zonedTime :: Key -> TomlCodec ZonedTime
+    """
+    match_(_ZonedTime, name)
+
+
+def localTime(name: _Name) -> TomlCodec[LocalTime] =
+    """
+    localTime :: Key -> TomlCodec LocalTime
+    """
+    match_(_LocalTime, name)
+
+
+def day(name: _Name) -> TomlCodec[Day] =
+    """
+    day :: Key -> TomlCodec Day
+    """
+    match_(_Day, name)
+
+
+def timeOfDay(name: _Name) -> TomlCodec[TimeOfDay] =
+    """
+    timeOfDay :: Key -> TomlCodec TimeOfDay
+    """
+    match_(_TimeOfDay, name)
+
+
+def textBy[A](to: A -> _builtins.str, parse: _builtins.str -> Either[_builtins.str, A], name: _Name) -> TomlCodec[A] =
+    """
+    textBy :: (a -> Text) -> (Text -> Either Text a) -> Key -> TomlCodec a
+    """
+    match_(_TextBy(to, parse), name)
+
+
+def read(tp: T.Any, name: _Name) -> TomlCodec[T.Any] =
+    """
+    read :: (Show a, Read a) => Key -> TomlCodec a
+    """
+    match_(_Read(tp), name)
+
+
+def enumBounded(tp: T.Any, name: _Name) -> TomlCodec[T.Any] =
+    """
+    enumBounded :: (Bounded a, Enum a, Show a) => Key -> TomlCodec a
+    """
+    match_(_EnumBounded(tp), name)
+
+
+def hardcoded[A](x: A, b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[A] =
+    """
+    hardcoded :: (Show a, Eq a) => a -> TomlBiMap a AnyValue -> Key -> TomlCodec a
+    """
+    match_(_Hardcoded(x).__andThen__(b), name)
+
+
+def validate[A](check: A -> Either[_builtins.str, A], b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[A] =
+    """
+    validate :: (a -> Either Text a) -> TomlBiMap a AnyValue -> Key -> TomlCodec a
+    """
+    match_(_Validate(check, b), name)
+
+
+def validateIf[A](pred: A -> _builtins.bool, b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[A] =
+    """
+    validateIf :: (a -> Bool) -> TomlBiMap a AnyValue -> Key -> TomlCodec a
+    """
+    validate(x => Right(x) if pred(x) else Left(message), b, name) where:
+        message = f"Value does not pass the validation for key: {prettyKey(key_(name))}"
+
+
+# Arrays:
+
+
+def arrayOf[A](b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[T.List[A]] =
+    """
+    arrayOf :: TomlBiMap a AnyValue -> Key -> TomlCodec [a]
+    """
+    match_(_Array(b), name)
+
+
+def arrayNonEmptyOf[A](b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[NonEmpty[A]] =
+    """
+    arrayNonEmptyOf :: TomlBiMap a AnyValue -> Key -> TomlCodec (NonEmpty a)
+    """
+    match_(_NonEmpty(b), name)
+
+
+def arraySetOf[A](b: TomlBiMap[A, AnyValue], name: _Name) -> TomlCodec[frozenset[A]] =
+    """
+    arraySetOf :: Ord a => TomlBiMap a AnyValue -> Key -> TomlCodec (Set a)
+    """
+    match_(_Set(b), name)
+
+
+arrayHashSetOf = arraySetOf
+
+
+def arrayIntSet(name: _Name) -> TomlCodec[frozenset[_builtins.int]] =
+    """
+    arrayIntSet :: Key -> TomlCodec IntSet
+    """
+    match_(_IntSet, name)
+
+
+# Tables:
+
+
+def table[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[A] =
+    """
+    table :: TomlCodec a -> Key -> TomlCodec a
+    """
+    Codec(
+        toml => maybe(
+            T.cast(T.Any, Failure([TableNotFound(k)])), handleTableErrors$(codec, k), _outer(k.unKey, toml)
+        ),
+        x => _in_table(k, _written(codec, x)),
+    ) where:
+        k = key_(name)
+
+
+def _in_table[A](k: Key, contents: TomlState[A]) -> TomlState[A]:
+    """Adds something to the table with this name, or to a new one."""
+
+    def added(toml: TOML) -> (Maybe[A]; TOML) =
+        (x, insertTable(k, new, toml)) where:
+            x, new = contents.unTomlState(maybe(TOML(), ident, lookup(k, toml.tomlTables)))
+
+    return TomlState(added)
+
+
+def handleTableErrors[A](codec: TomlCodec[A], name: Key, toml: TOML) -> Validation[T.List[TomlDecodeError], A] =
+    """
+    handleTableErrors :: TomlCodec a -> Key -> TOML -> Validation [TomlDecodeError] a
+    """
+    _read(codec, toml).__bimap__(mapTableErrors$(name), ident)
+
+
+def mapTableErrors(name: Key, errors: TomlDecodeError$[]) -> T.List[TomlDecodeError] =
+    """
+    mapTableErrors :: Key -> [TomlDecodeError] -> [TomlDecodeError]
+    -- with the name of the table that they're in
+    """
+    [_in(name, e) for e in errors]
+
+
+case def _in:
+    type(name: Key, e: TomlDecodeError) -> TomlDecodeError
+    case(name, KeyNotFound(k)) = KeyNotFound(name.__mappend__(k))
+    case(name, TableNotFound(k)) = TableNotFound(name.__mappend__(k))
+    case(name, TableArrayNotFound(k)) = TableArrayNotFound(name.__mappend__(k))
+    case(_, e) = e
+
+
+def _add_tables(k: Key, tables: T.Tuple[TOML, ...], toml: TOML) -> TOML =
+    insertTableArrays(k, (*toml.tomlTableArrays.get(k, ()), *tables), toml) if tables else toml
+
+
+def nonEmpty[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[NonEmpty[A]] =
+    """
+    nonEmpty :: TomlCodec a -> Key -> TomlCodec (NonEmpty a)
+    -- an array of tables
+    """
+    Codec(
+        toml => (
+            _tables(codec, k, toml).__fmap__(xs => NonEmpty(xs[0], xs[1:])) if _at(.tomlTableArrays, k, toml) != nothing
+            else Failure([TableArrayNotFound(k)])
+        ),
+        xs => TomlState(toml => (Just(xs), _add_tables(k, tuple(execTomlCodec(codec, x) for x in toList(xs)), toml))),
+    ) where:
+        k = key_(name)
+
+
+def _tables[A](codec: TomlCodec[A], k: Key, toml: TOML) -> Validation[T.List[TomlDecodeError], T.List[A]] =
+    asTypeOf(traverse(handleTableErrors$(codec, k), [*maybe((), ident, _at(.tomlTableArrays, k, toml))]), Success([]))
+
+
+def \list[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[T.List[A]] =
+    """
+    list :: TomlCodec a -> Key -> TomlCodec [a]
+    -- an array of tables, which isn't there if the list is empty
+    """
+    Codec(
+        toml => _tables(codec, k, toml),
+        xs => TomlState(toml => (Just(xs), _add_tables(k, tuple(execTomlCodec(codec, x) for x in toList(xs)), toml))),
+    ) where:
+        k = key_(name)
+
+
+def \set[A](codec: TomlCodec[A], name: _Name) -> TomlCodec[frozenset[A]] =
+    """
+    set :: Ord a => TomlCodec a -> Key -> TomlCodec (Set a)
+    """
+    dimap(xs => sorted(T.cast(T.Any, xs)), frozenset, \list(codec, name))
+
+
+hashSet = intSet = \set
+
+
+def \map[K, V](keyCodec: TomlCodec[K], valCodec: TomlCodec[V], name: _Name) -> TomlCodec[T.Mapping[K, V]] =
+    """
+    map :: Ord k => TomlCodec k -> TomlCodec v -> Key -> TomlCodec (Map k v)
+    -- an array of tables, each with a key and a value in it
+    """
+    dimap(m => [*m.items()], frozendict, \list(pair(keyCodec, valCodec), name))
+
+
+hashMap = intMap = \map
+
+
+def tableMap[K, V](keys: TomlBiMap[Key, K], valCodec: Key -> TomlCodec[V], name: _Name) -> TomlCodec[T.Mapping[K, V]] =
+    """
+    tableMap :: Ord k => TomlBiMap Key k -> (Key -> TomlCodec v) -> Key -> TomlCodec (Map k v)
+    -- a table whose names are the keys: tableMap(_KeyText, text, "colors")
+    """
+    Codec(
+        toml => maybe(T.cast(T.Any, Success(frozendict())), _table_map$(keys, valCodec), _outer(k.unKey, toml)),
+        m => _in_table(k, TomlState(toml => reduce(_map_entry$(keys, valCodec), m.items(), (Just(m), toml)))),
+    ) where:
+        k = key_(name)
+
+
+tableHashMap = tableIntMap = tableMap
+
+
+def _table_map[K, V](
+    keys: TomlBiMap[Key, K], valCodec: Key -> TomlCodec[V], toml: TOML
+) -> Validation[T.List[TomlDecodeError], T.Mapping[K, V]] =
+    asTypeOf(
+        traverse(
+            k => whenLeftBiMapError(k, keys.forward(k), x => _read(valCodec(k), toml).__fmap__(y => (x, y))),
+            [*toml.tomlPairs, *(Key((piece,)) for piece in toml.tomlTables), *toml.tomlTableArrays],
+        ),
+        Success([]),
+    ).__fmap__(frozendict)
+
+
+def _map_entry(
+    keys: TomlBiMap[Key, T.Any], valCodec: Key -> TomlCodec[T.Any], done: (T.Any; TOML), entry: (T.Any; T.Any)
+) -> (T.Any; TOML) =
+    match keys.backward(entry[0]):
+        case Right(k) = (done[0], _written(valCodec(k), entry[1]).unTomlState(done[1])[1])
+        case Left(_) = (nothing, done[1])
+
+
+# Tuples:
+
+
+def pair[A, B](codec1: TomlCodec[A], codec2: TomlCodec[B]) -> TomlCodec[(A; B)] =
+    """
+    pair :: TomlCodec a -> TomlCodec b -> TomlCodec (a, b)
+    """
+    _each((codec1, codec2))
+
+
+def triple[A, B, C](codec1: TomlCodec[A], codec2: TomlCodec[B], codec3: TomlCodec[C]) -> TomlCodec[(A; B; C)] =
+    """
+    triple :: TomlCodec a -> TomlCodec b -> TomlCodec c -> TomlCodec (a, b, c)
+    """
+    _each((codec1, codec2, codec3))
+
+
+def _each(codecs: T.Any[]) -> TomlCodec[T.Any] =
+    """A tuple, each of whose elements has its own codec."""
+    Codec(
+        toml => asTypeOf(traverse(c => _read(c, toml), [*codecs]), Success([])).__fmap__(tuple),
+        xs => TomlState(toml => (
+            Just(xs), reduce((t, item) => _written(item[0], item[1]).unTomlState(t)[1], zip(codecs, xs), toml)
+        )),
+    )
+
+
+# Monoids, which are mempty if they aren't there:
+
+
+def _monoid(tp: T.Any, codec: TomlCodec[T.Any]) -> TomlCodec[T.Any] =
+    dimap(x => Just(x.unwrap()), maybe$(tp.__mempty__(), tp), dioptional(codec))
+
+
+def \all(name: _Name) -> TomlCodec[All] =
+    """
+    all :: Key -> TomlCodec All
+    """
+    _monoid(All, \bool(name))
+
+
+def \any(name: _Name) -> TomlCodec[Any] =
+    """
+    any :: Key -> TomlCodec Any
+    """
+    _monoid(Any, \bool(name))
+
+
+def \sum(codec: _Name -> TomlCodec[T.Any], name: _Name) -> TomlCodec[Sum] =
+    """
+    sum :: Num a => (Key -> TomlCodec a) -> Key -> TomlCodec (Sum a)
+    """
+    _monoid(Sum, codec(name))
+
+
+def product(codec: _Name -> TomlCodec[T.Any], name: _Name) -> TomlCodec[Product] =
+    """
+    product :: Num a => (Key -> TomlCodec a) -> Key -> TomlCodec (Product a)
+    """
+    _monoid(Product, codec(name))
+
+
+def first(codec: _Name -> TomlCodec[T.Any], name: _Name) -> TomlCodec[First] =
+    """
+    first :: (Key -> TomlCodec a) -> Key -> TomlCodec (First a)
+    """
+    diwrap(First, dioptional(codec(name)))
+
+
+def last(codec: _Name -> TomlCodec[T.Any], name: _Name) -> TomlCodec[Last] =
+    """
+    last :: (Key -> TomlCodec a) -> Key -> TomlCodec (Last a)
+    """
+    diwrap(Last, dioptional(codec(name)))
+
+
+__all__ = [
+    "match_",
+    "whenLeftBiMapError",
+    "bool",
+    "integer",
+    "int",
+    "natural",
+    "word",
+    "word8",
+    "double",
+    "text",
+    "float",
+    "string",
+    "byteString",
+    "byteStringArray",
+    "zonedTime",
+    "localTime",
+    "day",
+    "timeOfDay",
+    "textBy",
+    "read",
+    "enumBounded",
+    "hardcoded",
+    "validate",
+    "validateIf",
+    "arrayOf",
+    "arrayNonEmptyOf",
+    "arraySetOf",
+    "arrayHashSetOf",
+    "arrayIntSet",
+    "table",
+    "handleTableErrors",
+    "mapTableErrors",
+    "nonEmpty",
+    "list",
+    "set",
+    "hashSet",
+    "map",
+    "hashMap",
+    "tableMap",
+    "tableHashMap",
+    "pair",
+    "triple",
+    "all",
+    "any",
+    "sum",
+    "product",
+    "first",
+    "last",
+]

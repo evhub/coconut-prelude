@@ -1,0 +1,127 @@
+"""
+Data.Cache.LRU.IO (the lrucache package): Data.Cache.LRU's in an MVar, which
+threads can share:
+
+    @do
+    async def cached(cache: AtomicLRU[str, bytes], url: str) -> IO[bytes]:
+        found = await lookup(url, cache)
+        ...
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, pure
+from prelude.base.io import IO
+from prelude.base.types import Maybe, Unit
+from prelude.Control.Concurrent.MVar import MVar, modifyMVar, modifyMVar_, newMVar, readMVar
+from prelude.Data.Cache.LRU import LRU
+import prelude.Data.Cache.LRU as LRU_
+
+
+data AtomicLRU[K, V](mvar: MVar[LRU[K, V]]):
+    """
+    newtype AtomicLRU key val
+    """
+    def __repr__(self) -> str = "<AtomicLRU>"
+
+
+def newAtomicLRU(maxSize: int? = None) -> IO[AtomicLRU[T.Any, T.Any]] =
+    """
+    newAtomicLRU :: Ord key => Maybe Integer -> IO (AtomicLRU key val)
+    """
+    fromList(maxSize, [])
+
+
+def fromList[K, V](maxSize: int?, items: (K; V)$[]) -> IO[AtomicLRU[K, V]] =
+    """
+    fromList :: Ord key => Maybe Integer -> [(key, val)] -> IO (AtomicLRU key val)
+    """
+    newMVar(LRU_.fromList(maxSize, items)) |> fmap$(AtomicLRU)
+
+
+def _reading[K, V, A](func: LRU[K, V] -> A, cache: AtomicLRU[K, V]) -> IO[A] =
+    readMVar(cache.mvar).__fmap__(func)
+
+
+def _changing[K, V, A](func: LRU[K, V] -> (LRU[K, V]; A), cache: AtomicLRU[K, V]) -> IO[A] =
+    modifyMVar(cache.mvar, func ..> pure)
+
+
+def toList[K, V](cache: AtomicLRU[K, V]) -> IO[T.List[(K; V)]] =
+    """
+    toList :: Ord key => AtomicLRU key val -> IO [(key, val)]
+    -- from the most recently used to the least
+    """
+    _reading(LRU_.toList, cache)
+
+
+def maxSize(cache: AtomicLRU[T.Any, T.Any]) -> IO[int?] =
+    """
+    maxSize :: AtomicLRU key val -> IO (Maybe Integer)
+    """
+    _reading(LRU_.maxSize, cache)
+
+
+def size(cache: AtomicLRU[T.Any, T.Any]) -> IO[int] =
+    """
+    size :: AtomicLRU key val -> IO Int
+    """
+    _reading(LRU_.size, cache)
+
+
+def insert[K, V](key: K, x: V, cache: AtomicLRU[K, V]) -> IO[Unit] =
+    """
+    insert :: Ord key => key -> val -> AtomicLRU key val -> IO ()
+    """
+    modifyAtomicLRU(LRU_.insert$(key, x), cache)
+
+
+def lookup[K, V](key: K, cache: AtomicLRU[K, V]) -> IO[Maybe[V]] =
+    """
+    lookup :: Ord key => key -> AtomicLRU key val -> IO (Maybe val)
+    """
+    _changing(LRU_.lookup$(key), cache)
+
+
+def delete[K, V](key: K, cache: AtomicLRU[K, V]) -> IO[Maybe[V]] =
+    """
+    delete :: Ord key => key -> AtomicLRU key val -> IO (Maybe val)
+    """
+    _changing(LRU_.delete$(key), cache)
+
+
+def pop[K, V](cache: AtomicLRU[K, V]) -> IO[Maybe[(K; V)]] =
+    """
+    pop :: Ord key => AtomicLRU key val -> IO (Maybe (key, val))
+    """
+    _changing(LRU_.pop, cache)
+
+
+def modifyAtomicLRU[K, V](func: LRU[K, V] -> LRU[K, V], cache: AtomicLRU[K, V]) -> IO[Unit] =
+    """
+    modifyAtomicLRU :: (LRU key val -> LRU key val) -> AtomicLRU key val -> IO ()
+    """
+    modifyAtomicLRU_(func ..> pure, cache)
+
+
+def modifyAtomicLRU_[K, V](func: LRU[K, V] -> IO[LRU[K, V]], cache: AtomicLRU[K, V]) -> IO[Unit] =
+    """
+    modifyAtomicLRU' :: (LRU key val -> IO (LRU key val)) -> AtomicLRU key val -> IO ()
+    """
+    modifyMVar_(cache.mvar, func)
+
+
+__all__ = [
+    "AtomicLRU",
+    "newAtomicLRU",
+    "fromList",
+    "toList",
+    "maxSize",
+    "size",
+    "insert",
+    "lookup",
+    "delete",
+    "pop",
+    "modifyAtomicLRU",
+    "modifyAtomicLRU_",
+]

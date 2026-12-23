@@ -1,0 +1,120 @@
+"""
+Toml.Parser.Item (the tomland package): parsers of the parts of a document.
+"""
+
+import typing as T
+
+from prelude import operator *>, operator <*, operator <|>
+from prelude.base.classes import fail, pure
+from prelude.base.do_notation import do
+from prelude.base.types import Unit
+from prelude.Text.Megaparsec import (
+    Parsec,
+    between,
+    eof,
+    getInput,
+    getOffset,
+    lazy,
+    many,
+    sepEndBy,
+    sepEndBy1,
+    try_,
+    operator <?>,
+)
+from prelude.Text.Megaparsec.Char import string
+from prelude.Toml.Parser.Core import _inline, sc, text
+from prelude.Toml.Parser.Key import keyP, tableArrayNameP, tableNameP
+from prelude.Toml.Parser.Value import anyValueP
+from prelude.Toml.Type.Key import Key
+from prelude.Toml.Type.Value import AnyValue
+
+
+data Table(unTable: T.List[T.Any]):
+    """
+    newtype Table = Table {unTable :: [TomlItem]}
+    -- an inline table, which can have others in it (tomland's can't)
+    """
+
+
+union TomlItem:
+    """
+    data TomlItem = TableName Key | TableArrayName Key | KeyVal Key AnyValue
+        | InlineTable Key Table | InlineTableArray Key (NonEmpty Table)
+    """
+    data TableName(key: Key)
+    data TableArrayName(key: Key)
+    data KeyVal(key: Key, value: AnyValue)
+    data InlineTable(key: Key, table: Table)
+    data InlineTableArray(key: Key, tables: T.List[Table])
+
+
+def setTableName(name: Key, item: TomlItem) -> TomlItem =
+    """
+    setTableName :: Key -> TomlItem -> TomlItem
+    """
+    type(item)(name) if item `isinstance` (TableName, TableArrayName) else item
+
+
+#: inlineTableP :: Parser Table
+inlineTableP: Parsec[Table] = between(text("{"), text("}"), sepEndBy(lazy(() => keyValP), text(","))).__fmap__(Table)
+
+#: inlineTableArrayP :: Parser (NonEmpty Table)
+inlineTableArrayP: Parsec[T.List[Table]] = between(text("["), text("]"), sepEndBy1(inlineTableP, text(",")))
+
+
+@do
+async def _key_val() -> Parsec[TomlItem]:
+    name = await (keyP <* _inline(string("=")))
+    return (
+        (inlineTableP.__fmap__(InlineTable$(name)) <?> "inline table")
+        <|> (try_(inlineTableArrayP).__fmap__(InlineTableArray$(name)) <?> "inline array of tables")
+        <|> (anyValueP.__fmap__(KeyVal$(name)) <?> "key-value pair")
+    )
+
+
+#: keyValP :: Parser TomlItem
+keyValP: Parsec[TomlItem] = _key_val()
+
+#: tomlItemP :: Parser TomlItem
+tomlItemP: Parsec[TomlItem] = (
+    (try_(tableNameP).__fmap__(TableName) <?> "table name")
+    <|> (tableArrayNameP.__fmap__(TableArrayName) <?> "array of tables name")
+    <|> keyValP
+)
+
+
+def _starts_line(document: str, offset: int) -> Parsec[Unit] =
+    """That nothing comes before this place in its line."""
+    pure(()) if not before.strip() else fail("each key or table name has to start on a new line") where:
+        before = document[document.rfind("\n", 0, offset) + 1 : offset]
+
+
+@do
+async def _document() -> Parsec[T.List[TomlItem]]:
+    document = await getInput
+    start = await getOffset
+    await sc
+    items = await many(getOffset.__bind__(offset => _starts_line(document, offset - start)) *> tomlItemP)
+    await eof
+    return pure(items)
+
+
+#: tomlP :: Parser [TomlItem]
+tomlP: Parsec[T.List[TomlItem]] = _document()
+
+
+__all__ = [
+    "Table",
+    "TomlItem",
+    "setTableName",
+    "inlineTableP",
+    "inlineTableArrayP",
+    "keyValP",
+    "tomlItemP",
+    "tomlP",
+    "TableName",
+    "TableArrayName",
+    "KeyVal",
+    "InlineTable",
+    "InlineTableArray",
+]

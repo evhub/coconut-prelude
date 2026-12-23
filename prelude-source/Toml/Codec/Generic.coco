@@ -1,0 +1,231 @@
+"""
+Toml.Codec.Generic (the tomland package): codecs from data types' fields.
+
+    data Server(host: str, port: int)
+    data Config(title: str, server: Server, tags: list[str], motd: Maybe[str])
+
+    decode(genericCodec(Config), text)
+    encode(genericCodec(Config), config)
+
+A field that's another data type is a table, and a list of them is an array of
+tables; a union whose constructors don't have fields is their names. For another
+way, define __hasCodec__ (a static method from a name to a codec), and
+__hasItemCodec__ for what's in a list (either Left a BiMap for a Value, or Right
+a codec for a table).
+"""
+
+import typing as T
+
+from prelude.base.classes import asTypeOf, noInstance
+from prelude.base.foldable import traverse
+from prelude.base.instances import defines, method
+from prelude.base.newtype import Wrapper
+from prelude.base.types import Either, Just, Left, Maybe, Right, either, maybe, nothing
+from prelude.Data.List.NonEmpty import NonEmpty
+from prelude.Data.Monoid import All, Any, First, Last, Product, Sum
+from prelude.Data.Time import Day, LocalTime, TimeOfDay, ZonedTime
+from prelude.Data.Word import Word64, Word8
+from prelude.Numeric.Natural import Natural
+from prelude.Toml.Codec.BiMap import iso
+from prelude.Toml.Codec.BiMap.Conversion import (
+    _Array, _Bool, _ByteString, _ByteStringArray, _Day, _Double, _EnumBounded, _Integer, _LocalTime, _Natural, _Text,
+    _TimeOfDay, _Word, _Word8, _ZonedTime,
+)
+import prelude.Toml.Codec.Combinator as Codecs
+from prelude.Toml.Codec.Di import dimap, dioptional
+from prelude.Toml.Codec.Types import Codec, TomlState, _read, _written
+from prelude.Toml.Type.Key import Key
+from prelude.Validation import Success
+from prelude.util import field_types, type_parts
+
+
+data TomlOptions(tomlOptionsFieldModifier: (T.Any, str) -> str):
+    """
+    data TomlOptions a = TomlOptions {tomlOptionsFieldModifier :: Proxy a -> String -> String}
+    -- the name in TOML for a field, given the type
+    """
+
+
+def genericCodec[A](tp: T.Type[A]) -> Codec[A, A] =
+    """
+    genericCodec :: (Generic a, GenericCodec (Rep a)) => TomlCodec a
+    """
+    genericCodecWithOptions(TomlOptions((_, name) => name), tp)
+
+
+def genericCodecWithOptions[A](options: TomlOptions, tp: T.Type[A]) -> Codec[A, A]:
+    """
+    genericCodecWithOptions :: (Generic a, GenericCodec (Rep a), Typeable a) => TomlOptions a -> TomlCodec a
+    """
+    origin, args = type_parts(tp)
+    if not origin `hasattr` "_fields":
+        return noInstance("a data type with one constructor", origin)
+    codecs = [
+        (name, hasCodec(field_type, Key((options.tomlOptionsFieldModifier(origin, name),))))
+        for name, field_type in field_types(origin, args).items()
+    ]
+    return Codec(
+        toml => asTypeOf(traverse(item => _read(item[1], toml), codecs), Success([])).__fmap__(
+            xs => origin(*xs)
+        ),
+        x => TomlState(toml => (
+            Just(x), reduce((t, item) => _written(item[1], getattr(x, item[0])).unTomlState(t)[1], codecs, toml)
+        )),
+    )
+
+
+def stripTypeNamePrefix(tp: T.Any, name: str) -> str:
+    """
+    stripTypeNamePrefix :: Typeable a => Proxy a -> String -> String
+    -- userName as a field of a User is name; if it doesn't start with the
+    --  name of the type, it's what's from the first capital on
+    """
+    start = _lower(getattr(tp, "__name__", ""))
+    rest = name[len(start) :] if start and name.startswith(start) else name.lstrip("abcdefghijklmnopqrstuvwxyz")
+    return _lower(rest.lstrip("_")) or name
+
+
+def _lower(name: str) -> str = name[:1].lower() + name[1:]
+
+
+#: stripTypeNameOptions :: Typeable a => TomlOptions a
+stripTypeNameOptions = TomlOptions(stripTypeNamePrefix)
+
+
+def stripTypeNameCodec[A](tp: T.Type[A]) -> Codec[A, A] =
+    """
+    stripTypeNameCodec :: (Generic a, GenericCodec (Rep a), Typeable a) => TomlCodec a
+    """
+    genericCodecWithOptions(stripTypeNameOptions, tp)
+
+
+# Which way to write bytes:
+
+
+data ByteStringAsText(unByteStringAsText: bytes) from Wrapper:
+    """
+    newtype ByteStringAsText = ByteStringAsText {unByteStringAsText :: ByteString}
+    """
+
+
+data ByteStringAsBytes(unByteStringAsBytes: bytes) from Wrapper:
+    """
+    newtype ByteStringAsBytes = ByteStringAsBytes {unByteStringAsBytes :: ByteString}
+    -- as an array of numbers
+    """
+
+
+# Codecs by type:
+
+
+_value_types = {
+    bool: _Bool,
+    int: _Integer,
+    float: _Double,
+    str: _Text,
+    Natural: _Natural,
+    Word64: _Word,
+    Word8: _Word8,
+    ZonedTime: _ZonedTime,
+    LocalTime: _LocalTime,
+    Day: _Day,
+    TimeOfDay: _TimeOfDay,
+    ByteStringAsText: iso(.unByteStringAsText, ByteStringAsText).__andThen__(_ByteString),
+    ByteStringAsBytes: iso(.unByteStringAsBytes, ByteStringAsBytes).__andThen__(_ByteStringArray),
+}
+
+
+def hasItemCodec(tp: T.Any) -> Either[T.Any, Codec[T.Any, T.Any]] =
+    """
+    hasItemCodec :: HasItemCodec a => Either (TomlBiMap a AnyValue) (TomlCodec a)
+    -- for what's in a list: a Value, or a table
+    """
+    _item(origin, args, tp) where:
+        origin, args = type_parts(tp)
+
+
+case def _item:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any) -> Either[T.Any, Codec[T.Any, T.Any]]
+    case(origin, _, _ if origin `defines` "__hasItemCodec__") = method(origin, "__hasItemCodec__")()
+    case(origin, _, _ if origin in _value_types) = Left(_value_types[origin])
+    case(==list, args, _) =
+        either(
+            b => Left(_Array(b)),
+            _ => noInstance("HasItemCodec (since TOML doesn't have arrays of arrays of tables)", list),
+            hasItemCodec(args[0] if args else T.Any),
+        )
+    case(origin, _, _ if _is_enumeration(origin)) = Left(_EnumBounded(origin))
+    case(origin, args, _ if origin `isinstance` type and origin `issubclass` Wrapper) =
+        match hasItemCodec(next(iter(field_types(origin, args).values()))):
+            case Left(b) = Left(iso(.unwrap(), origin).__andThen__(b))
+            case Right(codec) = Right(dimap(.unwrap(), origin, codec))
+    case(origin, _, tp if origin `hasattr` "_fields") = Right(genericCodec(tp))
+    case(==bytes, _, _):
+        raise TypeError("use ByteStringAsText or ByteStringAsBytes to say how to write bytes in TOML")
+    case(_, _, tp) = noInstance("HasItemCodec", tp)
+
+
+def _is_enumeration(origin: T.Any) -> bool =
+    bool(variants) and all(not variant._fields for variant in variants) where:
+        variants = getattr(origin, "__union_variants__", ())
+
+
+def hasCodec(tp: T.Any, name: str | Key) -> Codec[T.Any, T.Any] =
+    """
+    hasCodec :: HasCodec a => Key -> TomlCodec a
+    """
+    _codec(origin, args, tp, name) where:
+        origin, args = type_parts(tp)
+
+
+#: The codecs for a collection of what's in a list: of values, and of tables.
+_collections = {
+    list: (Codecs.arrayOf, Codecs.list),
+    NonEmpty: (Codecs.arrayNonEmptyOf, Codecs.nonEmpty),
+    frozenset: (Codecs.arraySetOf, Codecs.set),
+}
+
+
+case def _codec:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], tp: T.Any, name: str | Key) -> Codec[T.Any, T.Any]
+    case(origin, _, _, name if origin `defines` "__hasCodec__") = method(origin, "__hasCodec__")(name)
+    case(origin, args, _, name if origin in (Maybe, Just)) = dioptional(hasCodec(args[0] if args else T.Any, name))
+    case(==T.Union, args, _, name if type(None) in args) =
+        dimap(
+            x => nothing if x is None else Just(x), maybe$(None, ident), dioptional(hasCodec(inner, name))
+        ) where:
+            inner = T.Union[tuple(arg for arg in args if arg is not type(None))]
+    case(origin, args, _, name if origin in _collections):
+        of_values, of_tables = _collections[origin]
+        match hasItemCodec(args[0] if args else T.Any):
+            case Left(b):
+                return of_values(b, name)
+            case Right(codec):
+                return of_tables(codec, name)
+    case(origin, args, _, name if origin `isinstance` type and origin `issubclass` T.Mapping) =
+        Codecs.map(hasCodec(key_type, "key"), hasCodec(val_type, "val"), name) where:
+            key_type, val_type = args or (str, T.Any)
+    case(==All, _, _, name) = Codecs.all(name)
+    case(==Any, _, _, name) = Codecs.any(name)
+    case(==Sum, args, _, name) = Codecs.sum(hasCodec$(args[0]), name)
+    case(==Product, args, _, name) = Codecs.product(hasCodec$(args[0]), name)
+    case(==First, args, _, name) = Codecs.first(hasCodec$(args[0]), name)
+    case(==Last, args, _, name) = Codecs.last(hasCodec$(args[0]), name)
+    case(_, _, tp, name) =
+        match hasItemCodec(tp):
+            case Left(b) = Codecs.match_(b, name)
+            case Right(codec) = Codecs.table(codec, name)
+
+
+__all__ = [
+    "TomlOptions",
+    "genericCodec",
+    "genericCodecWithOptions",
+    "stripTypeNamePrefix",
+    "stripTypeNameOptions",
+    "stripTypeNameCodec",
+    "ByteStringAsText",
+    "ByteStringAsBytes",
+    "hasItemCodec",
+    "hasCodec",
+]

@@ -1,0 +1,74 @@
+"""
+Toml.Type.Edsl (the tomland package): writing a TOML document in a program.
+
+    from prelude import do
+    from prelude.Toml.Type.Edsl import TDSL, keyVal, mkToml, table
+
+    @do
+    async def config() -> TDSL:
+        await keyVal("title", "Example")
+        return table("server", server())
+
+    @do
+    async def server() -> TDSL:
+        await keyVal("port", 8080)
+        return keyVal("hosts", ["a", "b"])
+
+    mkToml(config())
+"""
+
+import typing as T
+
+from prelude.base.types import Unit
+from prelude.Control.Monad.State import State, execState, modify, put
+from prelude.Toml.Type.Key import Key
+from prelude.Toml.Type.TOML import TOML, insertKeyVal, insertTable, insertTableArrays
+from prelude.Toml.Type.Value import toValue
+
+
+#: type TDSL = State TOML ()
+type TDSL = State[TOML, Unit]
+
+
+def mkToml(document: TDSL) -> TOML =
+    """
+    mkToml :: TDSL -> TOML
+    """
+    execState(document, TOML())
+
+
+#: empty :: TDSL
+empty: TDSL = put(TOML())
+
+
+def keyVal(name: str | Key, x: T.Any) -> TDSL =
+    """
+    (=:) :: Key -> Value a -> TDSL
+    -- x can also be a Python value: keyVal("port", 8080) is
+    --  keyVal("port", Integer(8080)). (Operators can't have a : in them.)
+    """
+    modify(insertKeyVal$(name, toValue(x)))
+
+
+def table(name: str | Key, contents: TDSL) -> TDSL =
+    """
+    table :: Key -> TDSL -> TDSL
+    """
+    modify(insertTable$(name, mkToml(contents)))
+
+
+def tableArray(name: str | Key, tables: TDSL$[]) -> TDSL =
+    """
+    tableArray :: Key -> NonEmpty TDSL -> TDSL
+    """
+    modify(insertTableArrays$(name, [mkToml(t) for t in tables]))
+
+
+__all__ = [
+    "mkToml",
+    "empty",
+    "table",
+    "tableArray",
+    "keyVal",
+    "TDSL",
+]

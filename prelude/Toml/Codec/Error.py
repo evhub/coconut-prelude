@@ -1,0 +1,439 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+# __coconut_hash__ = 0x92c6b9f9
+
+# Compiled with Coconut version 3.4.0-post_dev22
+# This file was compiled from ../../../prelude-source/Toml/Codec/Error.coco by the Coconut compiler; edit that file rather than this one.
+# For a guide to writing Coconut, see http://coconut.readthedocs.io/en/develop/llms.txt (or run 'coconut --ai-docs').
+
+"""
+Toml.Codec.Error (the tomland package): what can go wrong in decoding.
+"""
+
+# Coconut Header: -------------------------------------------------------------
+
+from __future__ import generator_stop, annotations
+import sys as _coconut_sys
+import os as _coconut_os
+_coconut_header_info = ('3.4.0-post_dev22', '39', True)
+_coconut_cached__coconut__ = _coconut_sys.modules.get('__coconut__')
+_coconut_file_dir = _coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.dirname(_coconut_os.path.abspath(__file__))))
+_coconut_pop_path = False
+_coconut_other_header = None
+if _coconut_cached__coconut__ is None or getattr(_coconut_cached__coconut__, "_coconut_header_info", None) != _coconut_header_info and _coconut_os.path.dirname(_coconut_cached__coconut__.__file__ or "") != _coconut_file_dir:
+    # (when the header in sys.modules is another package's, compiled by another version of Coconut or with other options,
+    #  use the header that was already loaded for this package if there is one, since running it again would give
+    #  this module different built-ins than the rest of its package, and put the other package's header back afterwards)
+    _coconut_other_header = _coconut_cached__coconut__
+    if _coconut_other_header is not None:
+        _coconut_sys.modules['_coconut_cached__coconut__'] = _coconut_other_header
+    _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+    _coconut_loaded_header = _coconut_headers.get(_coconut_header_info, _coconut_headers.get(_coconut_file_dir))
+    if _coconut_loaded_header is not None:
+        _coconut_sys.modules['__coconut__'] = _coconut_loaded_header
+    else:
+        _coconut_sys.modules.pop('__coconut__', None)
+        _coconut_sys.path.insert(0, _coconut_file_dir)
+        _coconut_pop_path = True
+        _coconut_module_name = _coconut_os.path.splitext(_coconut_os.path.basename(_coconut_file_dir))[0]
+        if _coconut_module_name and _coconut_module_name[0].isalpha() and all(c.isalpha() or c.isdigit() for c in _coconut_module_name) and _coconut_os.path.exists(_coconut_os.path.join(_coconut_file_dir, "__init__.py")):
+            _coconut_full_module_name = str(_coconut_module_name + ".__coconut__")
+            import __coconut__ as _coconut__coconut__
+            _coconut__coconut__.__name__ = _coconut_full_module_name
+            for _coconut_v in vars(_coconut__coconut__).values():
+                if getattr(_coconut_v, "__module__", None) == '__coconut__':
+                    try:
+                        _coconut_v.__module__ = _coconut_full_module_name
+                    except AttributeError:
+                        _coconut_v_type = type(_coconut_v)
+                        if getattr(_coconut_v_type, "__module__", None) == '__coconut__':
+                            _coconut_v_type.__module__ = _coconut_full_module_name
+            _coconut_sys.modules[_coconut_full_module_name] = _coconut__coconut__
+from __coconut__ import *  # pyright: ignore[reportAssignmentType]
+from __coconut__ import _coconut_tail_call_of, _coconut_tco, _coconut_async_yield_from, _coconut_async_gen_return, _coconut_returning_async_gen, _namedtuple_of, _coconut, _coconut_Expected, _coconut_MatchError, _coconut_SupportsAdd, _coconut_SupportsMinus, _coconut_SupportsMul, _coconut_SupportsPow, _coconut_SupportsTruediv, _coconut_SupportsFloordiv, _coconut_SupportsMod, _coconut_SupportsAnd, _coconut_SupportsXor, _coconut_SupportsOr, _coconut_SupportsLshift, _coconut_SupportsRshift, _coconut_SupportsMatmul, _coconut_SupportsInv, _coconut_iter_getitem, _coconut_base_compose, _coconut_forward_compose, _coconut_back_compose, _coconut_forward_star_compose, _coconut_back_star_compose, _coconut_forward_dubstar_compose, _coconut_back_dubstar_compose, _coconut_pipe, _coconut_star_pipe, _coconut_dubstar_pipe, _coconut_back_pipe, _coconut_back_star_pipe, _coconut_back_dubstar_pipe, _coconut_none_pipe, _coconut_none_star_pipe, _coconut_none_dubstar_pipe, _coconut_bool_and, _coconut_bool_or, _coconut_none_coalesce, _coconut_minus, _coconut_map, _coconut_partial, _coconut_lambda_partial, _coconut_builtin_partial, _coconut_left_section, _coconut_complex_partial, _coconut_get_function_match_error, _coconut_pattern_calls, _coconut_base_pattern_func, _coconut_addpattern, _coconut_sentinel, _coconut_assert, _coconut_raise, _coconut_mark_as_match, _coconut_mark_new_as_match, _coconut_match_params, _coconut_new_match_params, _coconut_gen_return, _coconut_returning_gen, _coconut_reiterable, _coconut_self_match_types, _coconut_self_match, _coconut_caught, _coconut_except_if, _coconut_is_data_type, _coconut_match_fields, _coconut_match_data_fields, _coconut_tuple_getitem, _coconut_tuple_len, _coconut_all_fields, _coconut_dict_merge, _coconut_exec, _coconut_comma_op, _coconut_chain_op, _coconut_data_reduce, _coconut_arr_concat_op, _coconut_mk_anon_namedtuple, _coconut_mk_dict, _coconut_matmul, _coconut_py_str, _coconut_flatten, _coconut_multiset, _coconut_frozendict, _coconut_back_none_pipe, _coconut_back_none_star_pipe, _coconut_back_none_dubstar_pipe, _coconut_forward_none_compose, _coconut_back_none_compose, _coconut_forward_none_star_compose, _coconut_back_none_star_compose, _coconut_forward_none_dubstar_compose, _coconut_back_none_dubstar_compose, _coconut_call_or_coefficient, _coconut_in, _coconut_not_in, _coconut_attritemgetter, _coconut_if_op, _coconut_CoconutWarning, _coconut_lazy_module, _coconut_lazy_get, _coconut_type, _coconut_assert_msg, _coconut_eager_thunk, _coconut_update, _coconut_updater, _coconut_update_target, _coconut_match_signature, _coconut_implicit_lambda, _coconut_lazy_annotate_def, _coconut_lazy_annotate_namespace, _coconut_type_alias
+if _coconut_pop_path:
+    _coconut_sys.path.pop(0)
+    _coconut_loaded_header = _coconut_sys.modules.get('__coconut__')
+    if _coconut_loaded_header is not None:
+        _coconut_headers = _coconut_sys.__dict__.setdefault("_coconut_headers", {})
+        _coconut_headers.setdefault(getattr(_coconut_loaded_header, "_coconut_header_info", None), _coconut_loaded_header)
+        _coconut_headers.setdefault(_coconut_os.path.dirname(getattr(_coconut_loaded_header, "__file__", None) or ""), _coconut_loaded_header)
+if _coconut_other_header is not None:
+    _coconut_sys.modules['__coconut__'] = _coconut_other_header
+try:
+    __file__ = _coconut_os.path.abspath(__file__) if __file__ else __file__
+except NameError:
+    pass
+else:
+    if __file__ and '__coconut_cache__' in __file__:
+        _coconut_file_comps = []
+        while __file__:
+            __file__, _coconut_file_comp = _coconut_os.path.split(__file__)
+            if not _coconut_file_comp:
+                _coconut_file_comps.append(__file__)
+                break
+            if _coconut_file_comp != '__coconut_cache__':
+                _coconut_file_comps.append(_coconut_file_comp)
+        __file__ = _coconut_os.path.join(*reversed(_coconut_file_comps))
+
+# Compiled Coconut: -----------------------------------------------------------
+
+
+
+from prelude.Toml.Codec.BiMap import TomlBiMapError  #5 (line in Coconut source)
+from prelude.Toml.Codec.BiMap import prettyBiMapError  #5 (line in Coconut source)
+from prelude.Toml.Parser import TomlParseError  #6 (line in Coconut source)
+from prelude.Toml.Type.Key import Key  #7 (line in Coconut source)
+from prelude.Toml.Type.Printer import pretty  #8 (line in Coconut source)
+from prelude.Toml.Type.Printer import prettyKey  #8 (line in Coconut source)
+from prelude.Toml.Type.TOML import TOML  #9 (line in Coconut source)
+
+
+class _coconut_union_TomlDecodeError(_coconut.union_base):  #12 (line in Coconut source)
+    """
+    data TomlDecodeError = BiMapError Key TomlBiMapError | KeyNotFound Key | TableNotFound Key
+        | TableArrayNotFound Key | ParseError TomlParseError | NotExactDecode TOML
+    """  #16 (line in Coconut source)
+    __slots__ = ()  #12 (line in Coconut source)
+    if TYPE_CHECKING:  #12 (line in Coconut source)
+        __union_variants__: '_coconut.typing.ClassVar[_coconut.typing.Tuple[_coconut.typing.Union[_coconut.typing.Type[BiMapError], _coconut.typing.Type[KeyNotFound], _coconut.typing.Type[TableNotFound], _coconut.typing.Type[TableArrayNotFound], _coconut.typing.Type[ParseError], _coconut.typing.Type[NotExactDecode]], ...]]'  #12 (line in Coconut source)
+        __union__: '_coconut.typing.ClassVar[_coconut.typing.Type[_coconut_union_TomlDecodeError]]'  #12 (line in Coconut source)
+    else:  #12 (line in Coconut source)
+        _coconut_union_variants = ('BiMapError', 'KeyNotFound', 'TableNotFound', 'TableArrayNotFound', 'ParseError', 'NotExactDecode')  #12 (line in Coconut source)
+_coconut.class_named(_coconut_py_str('TomlDecodeError'))(_coconut_union_TomlDecodeError)  #12 (line in Coconut source)
+class BiMapError(_coconut_union_TomlDecodeError, _coconut.typing.NamedTuple("BiMapError", [("key", 'Key'), ("error", 'TomlBiMapError')]), _coconut.union_variant):  #17 (line in Coconut source)
+    __slots__ = ()  #17 (line in Coconut source)
+    _coconut_is_data = True  #17 (line in Coconut source)
+    __match_args__ = ('key', 'error')  #17 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #17 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #17 (line in Coconut source)
+    def __eq__(self, other):  #17 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #17 (line in Coconut source)
+    def __hash__(self):  #17 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #17 (line in Coconut source)
+    if not TYPE_CHECKING:  #17 (line in Coconut source)
+        key: Key  #17 (line in Coconut source)
+        error: TomlBiMapError  #17 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #17 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #17 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #17 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #17 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #17 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (key, error,) = _coconut.data_field_getters(2)  #17 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #17 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key', 'error'))  #17 (line in Coconut source)
+class KeyNotFound(_coconut_union_TomlDecodeError, _coconut.typing.NamedTuple("KeyNotFound", [("key", 'Key')]), _coconut.union_variant):  #18 (line in Coconut source)
+    __slots__ = ()  #18 (line in Coconut source)
+    _coconut_is_data = True  #18 (line in Coconut source)
+    __match_args__ = ('key',)  #18 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #18 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #18 (line in Coconut source)
+    def __eq__(self, other):  #18 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #18 (line in Coconut source)
+    def __hash__(self):  #18 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #18 (line in Coconut source)
+    if not TYPE_CHECKING:  #18 (line in Coconut source)
+        key: Key  #18 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #18 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #18 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #18 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #18 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #18 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (key,) = _coconut.data_field_getters(1)  #18 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #18 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key',))  #18 (line in Coconut source)
+class TableNotFound(_coconut_union_TomlDecodeError, _coconut.typing.NamedTuple("TableNotFound", [("key", 'Key')]), _coconut.union_variant):  #19 (line in Coconut source)
+    __slots__ = ()  #19 (line in Coconut source)
+    _coconut_is_data = True  #19 (line in Coconut source)
+    __match_args__ = ('key',)  #19 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #19 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #19 (line in Coconut source)
+    def __eq__(self, other):  #19 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #19 (line in Coconut source)
+    def __hash__(self):  #19 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #19 (line in Coconut source)
+    if not TYPE_CHECKING:  #19 (line in Coconut source)
+        key: Key  #19 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #19 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #19 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #19 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #19 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #19 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (key,) = _coconut.data_field_getters(1)  #19 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #19 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key',))  #19 (line in Coconut source)
+class TableArrayNotFound(_coconut_union_TomlDecodeError, _coconut.typing.NamedTuple("TableArrayNotFound", [("key", 'Key')]), _coconut.union_variant):  #20 (line in Coconut source)
+    __slots__ = ()  #20 (line in Coconut source)
+    _coconut_is_data = True  #20 (line in Coconut source)
+    __match_args__ = ('key',)  #20 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #20 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #20 (line in Coconut source)
+    def __eq__(self, other):  #20 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #20 (line in Coconut source)
+    def __hash__(self):  #20 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #20 (line in Coconut source)
+    if not TYPE_CHECKING:  #20 (line in Coconut source)
+        key: Key  #20 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #20 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #20 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #20 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #20 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #20 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (key,) = _coconut.data_field_getters(1)  #20 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #20 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('key',))  #20 (line in Coconut source)
+class ParseError(_coconut_union_TomlDecodeError, _coconut.typing.NamedTuple("ParseError", [("error", 'TomlParseError')]), _coconut.union_variant):  #21 (line in Coconut source)
+    __slots__ = ()  #21 (line in Coconut source)
+    _coconut_is_data = True  #21 (line in Coconut source)
+    __match_args__ = ('error',)  #21 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #21 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #21 (line in Coconut source)
+    def __eq__(self, other):  #21 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #21 (line in Coconut source)
+    def __hash__(self):  #21 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #21 (line in Coconut source)
+    if not TYPE_CHECKING:  #21 (line in Coconut source)
+        error: TomlParseError  #21 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #21 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #21 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #21 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #21 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #21 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (error,) = _coconut.data_field_getters(1)  #21 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #21 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('error',))  #21 (line in Coconut source)
+class NotExactDecode(_coconut_union_TomlDecodeError, _coconut.typing.NamedTuple("NotExactDecode", [("toml", 'TOML')]), _coconut.union_variant):  #22 (line in Coconut source)
+    __slots__ = ()  #22 (line in Coconut source)
+    _coconut_is_data = True  #22 (line in Coconut source)
+    __match_args__ = ('toml',)  #22 (line in Coconut source)
+    def __add__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __mul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    def __rmul__(self, other): return _coconut.NotImplemented  #22 (line in Coconut source)
+    __ne__ = _coconut.object.__ne__  #22 (line in Coconut source)
+    def __eq__(self, other):  #22 (line in Coconut source)
+        return (self.__class__ is other.__class__ or not _coconut.isinstance(other, _coconut.tuple)) and _coconut.tuple.__eq__(self, other)  #22 (line in Coconut source)
+    def __hash__(self):  #22 (line in Coconut source)
+        return _coconut.tuple.__hash__(self) ^ _coconut.hash(self.__class__)  #22 (line in Coconut source)
+    if not TYPE_CHECKING:  #22 (line in Coconut source)
+        toml: TOML  #22 (line in Coconut source)
+        _make = _coconut.classmethod(_coconut.data_fields_make)  #22 (line in Coconut source)
+        _replace = _coconut.data_fields_replace  #22 (line in Coconut source)
+        _asdict = _coconut.data_fields_asdict  #22 (line in Coconut source)
+        __repr__ = _coconut.data_fields_repr  #22 (line in Coconut source)
+        __replace__ = _coconut.data_copy_replace  #22 (line in Coconut source)
+        if _coconut.namedtuple_fields_use_overrides: (toml,) = _coconut.data_field_getters(1)  #22 (line in Coconut source)
+        __reduce__ = _coconut_data_reduce  #22 (line in Coconut source)
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals(), data_fields=('toml',))  #22 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #12 (line in Coconut source)
+    TomlDecodeError = BiMapError | KeyNotFound | TableNotFound | TableArrayNotFound | ParseError | NotExactDecode  #12 (line in Coconut source)
+else:  #12 (line in Coconut source)
+    _coconut_union_TomlDecodeError.__union_variants__ = (BiMapError, KeyNotFound, TableNotFound, TableArrayNotFound, ParseError, NotExactDecode)  #12 (line in Coconut source)
+    _coconut_union_TomlDecodeError.__union__ = _coconut_union_TomlDecodeError  #12 (line in Coconut source)
+    TomlDecodeError = _coconut_union_TomlDecodeError  #12 (line in Coconut source)
+
+def prettyTomlDecodeErrors(errors: _coconut.typing.Iterable[TomlDecodeError]) -> str:  #25 (line in Coconut source)
+    """
+    prettyTomlDecodeErrors :: [TomlDecodeError] -> Text
+    """  #28 (line in Coconut source)
+    _coconut_where_messages_0 = [prettyTomlDecodeError(e) for e in errors]  #30 (line in Coconut source)
+
+
+    return "".join((line + "\n" for line in (f"tomland errors number: {len(_coconut_where_messages_0)}", *_coconut_where_messages_0)))  #29 (line in Coconut source)
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyTomlDecodeErrors)  #25 (line in Coconut source)
+
+
+def prettyTomlDecodeError(e: TomlDecodeError) -> str:  #33 (line in Coconut source)
+    """
+    prettyTomlDecodeError :: TomlDecodeError -> Text
+    """  #36 (line in Coconut source)
+    return "tomland decode error:  " + _pretty(e)  #37 (line in Coconut source)
+
+
+if not TYPE_CHECKING: _coconut_lazy_annotate_def(prettyTomlDecodeError)  #33 (line in Coconut source)
+
+
+if TYPE_CHECKING:  #40 (line in Coconut source)
+    def _pretty(e: TomlDecodeError) -> str:  #40 (line in Coconut source)
+
+        return _coconut.typing.cast(_coconut.typing.Any, ...)  #40 (line in Coconut source)
+    def _coconut_case_def_exhaustiveness_check_0_0(e: TomlDecodeError) -> None:  #40 (line in Coconut source)
+        if _coconut.isinstance(e, BiMapError) or _coconut.isinstance(e, KeyNotFound) or _coconut.isinstance(e, TableNotFound) or _coconut.isinstance(e, TableArrayNotFound) or _coconut.isinstance(e, NotExactDecode):  #40 (line in Coconut source)
+            pass  #40 (line in Coconut source)
+        elif _coconut.isinstance(e, ParseError):  #40 (line in Coconut source)
+            _coconut_exhaustiveness_field_0 = e[0]  #40 (line in Coconut source)
+            if _coconut.isinstance(_coconut_exhaustiveness_field_0, TomlParseError):  #40 (line in Coconut source)
+                pass  #40 (line in Coconut source)
+            else:  #40 (line in Coconut source)
+                _coconut.match_must_be_total(_coconut_exhaustiveness_field_0)  #40 (line in Coconut source)
+        else:  #40 (line in Coconut source)
+            _coconut.match_must_be_total(e)  #40 (line in Coconut source)
+
+else:  #40 (line in Coconut source)
+    @_coconut_match_params('1 e', {"e": 'TomlDecodeError', "return": 'str'})  #40 (line in Coconut source)
+    def _pretty(*_coconut_match_args: _coconut.typing.Any, **_coconut_match_kwargs: _coconut.typing.Any):  #40 (line in Coconut source)
+
+        _coconut_match_check_0 = False  # type: _coconut.bool  #40 (line in Coconut source)
+        _coconut_FunctionMatchError = _coconut_get_function_match_error() if _coconut_pattern_calls else _coconut_MatchError  #40 (line in Coconut source)
+
+        if TYPE_CHECKING:  #40 (line in Coconut source)
+            _coconut_match_args_orig = _coconut_match_args  #40 (line in Coconut source)
+        _coconut_match_args_len = _coconut.len(_coconut_match_args)  #40 (line in Coconut source)
+        if not _coconut_match_check_0:  #42 (line in Coconut source)
+            if TYPE_CHECKING:  #42 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_sentinel  #42 (line in Coconut source)
+                _coconut_match_set_name_e = _coconut_sentinel  #42 (line in Coconut source)
+                k = _coconut_sentinel  #42 (line in Coconut source)
+                e = _coconut_sentinel  #42 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #42 (line in Coconut source)
+                _coconut_match_temp_0 = _coconut_match_args[0]  #42 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_0, BiMapError):  #42 (line in Coconut source)
+                    _coconut_match_temp_1 = _coconut_match_temp_0 if _coconut_type(_coconut_match_temp_0) is BiMapError and _coconut.len(_coconut_match_temp_0) == 2 else _coconut_match_data_fields(_coconut_match_temp_0, BiMapError, 'BiMapError', 2)  #42 (line in Coconut source)
+                    if _coconut_match_temp_1 is not None:  #42 (line in Coconut source)
+                        _coconut_match_set_name_k = _coconut_match_temp_1[0]  #42 (line in Coconut source)
+                        _coconut_match_set_name_e = _coconut_match_temp_1[1]  #42 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #42 (line in Coconut source)
+                            _coconut_match_check_0 = True  #42 (line in Coconut source)
+            if _coconut_match_check_0:  #42 (line in Coconut source)
+                k = _coconut_match_set_name_k  #42 (line in Coconut source)
+                e = _coconut_match_set_name_e  #42 (line in Coconut source)
+
+                return f"BiMap error in key '{prettyKey(k)}' : {prettyBiMapError(e)}"  #42 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #43 (line in Coconut source)
+            if TYPE_CHECKING:  #43 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #43 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_sentinel  #43 (line in Coconut source)
+                k = _coconut_sentinel  #43 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #43 (line in Coconut source)
+                _coconut_match_temp_2 = _coconut_match_args[0]  #43 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_2, KeyNotFound):  #43 (line in Coconut source)
+                    _coconut_match_temp_3 = _coconut_match_temp_2 if _coconut_type(_coconut_match_temp_2) is KeyNotFound and _coconut.len(_coconut_match_temp_2) == 1 else _coconut_match_data_fields(_coconut_match_temp_2, KeyNotFound, 'KeyNotFound', 1)  #43 (line in Coconut source)
+                    if _coconut_match_temp_3 is not None:  #43 (line in Coconut source)
+                        _coconut_match_set_name_k = _coconut_match_temp_3[0]  #43 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #43 (line in Coconut source)
+                            _coconut_match_check_0 = True  #43 (line in Coconut source)
+            if _coconut_match_check_0:  #43 (line in Coconut source)
+                k = _coconut_match_set_name_k  #43 (line in Coconut source)
+
+                return f"Key {prettyKey(k)} is not found"  #43 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #44 (line in Coconut source)
+            if TYPE_CHECKING:  #44 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #44 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_sentinel  #44 (line in Coconut source)
+                k = _coconut_sentinel  #44 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #44 (line in Coconut source)
+                _coconut_match_temp_4 = _coconut_match_args[0]  #44 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_4, TableNotFound):  #44 (line in Coconut source)
+                    _coconut_match_temp_5 = _coconut_match_temp_4 if _coconut_type(_coconut_match_temp_4) is TableNotFound and _coconut.len(_coconut_match_temp_4) == 1 else _coconut_match_data_fields(_coconut_match_temp_4, TableNotFound, 'TableNotFound', 1)  #44 (line in Coconut source)
+                    if _coconut_match_temp_5 is not None:  #44 (line in Coconut source)
+                        _coconut_match_set_name_k = _coconut_match_temp_5[0]  #44 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #44 (line in Coconut source)
+                            _coconut_match_check_0 = True  #44 (line in Coconut source)
+            if _coconut_match_check_0:  #44 (line in Coconut source)
+                k = _coconut_match_set_name_k  #44 (line in Coconut source)
+
+                return f"Table [{prettyKey(k)}] is not found"  #44 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #45 (line in Coconut source)
+            if TYPE_CHECKING:  #45 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #45 (line in Coconut source)
+                _coconut_match_set_name_k = _coconut_sentinel  #45 (line in Coconut source)
+                k = _coconut_sentinel  #45 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #45 (line in Coconut source)
+                _coconut_match_temp_6 = _coconut_match_args[0]  #45 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_6, TableArrayNotFound):  #45 (line in Coconut source)
+                    _coconut_match_temp_7 = _coconut_match_temp_6 if _coconut_type(_coconut_match_temp_6) is TableArrayNotFound and _coconut.len(_coconut_match_temp_6) == 1 else _coconut_match_data_fields(_coconut_match_temp_6, TableArrayNotFound, 'TableArrayNotFound', 1)  #45 (line in Coconut source)
+                    if _coconut_match_temp_7 is not None:  #45 (line in Coconut source)
+                        _coconut_match_set_name_k = _coconut_match_temp_7[0]  #45 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #45 (line in Coconut source)
+                            _coconut_match_check_0 = True  #45 (line in Coconut source)
+            if _coconut_match_check_0:  #45 (line in Coconut source)
+                k = _coconut_match_set_name_k  #45 (line in Coconut source)
+
+                return f"Table array [[{prettyKey(k)}]] is not found"  #45 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #46 (line in Coconut source)
+            if TYPE_CHECKING:  #46 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #46 (line in Coconut source)
+                _coconut_match_set_name_message = _coconut_sentinel  #46 (line in Coconut source)
+                message = _coconut_sentinel  #46 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #46 (line in Coconut source)
+                _coconut_match_temp_8 = _coconut_match_args[0]  #46 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_8, ParseError):  #46 (line in Coconut source)
+                    _coconut_match_temp_9 = _coconut_match_temp_8 if _coconut_type(_coconut_match_temp_8) is ParseError and _coconut.len(_coconut_match_temp_8) == 1 else _coconut_match_data_fields(_coconut_match_temp_8, ParseError, 'ParseError', 1)  #46 (line in Coconut source)
+                    if _coconut_match_temp_9 is not None:  #46 (line in Coconut source)
+                        _coconut_match_temp_10 = _coconut_match_temp_9[0]  #46 (line in Coconut source)
+                        if _coconut.isinstance(_coconut_match_temp_10, TomlParseError):  #46 (line in Coconut source)
+                            _coconut_match_temp_11 = _coconut_match_fields(_coconut_match_temp_10, TomlParseError, 'TomlParseError', 1)  #46 (line in Coconut source)
+                            if _coconut_match_temp_11 is not None:  #46 (line in Coconut source)
+                                _coconut_match_set_name_message = _coconut_match_temp_11[0]  #46 (line in Coconut source)
+                                if not _coconut_match_kwargs:  #46 (line in Coconut source)
+                                    _coconut_match_check_0 = True  #46 (line in Coconut source)
+            if _coconut_match_check_0:  #46 (line in Coconut source)
+                message = _coconut_match_set_name_message  #46 (line in Coconut source)
+
+                return f"Parse error during conversion from TOML to custom user type:\n  {message}"  #47 (line in Coconut source)
+
+        if not _coconut_match_check_0:  #48 (line in Coconut source)
+            if TYPE_CHECKING:  #48 (line in Coconut source)
+                _coconut_match_args = _coconut_match_args_orig  #48 (line in Coconut source)
+                _coconut_match_set_name_toml = _coconut_sentinel  #48 (line in Coconut source)
+                toml = _coconut_sentinel  #48 (line in Coconut source)
+            if _coconut_match_args_len == 1:  #48 (line in Coconut source)
+                _coconut_match_temp_12 = _coconut_match_args[0]  #48 (line in Coconut source)
+                if _coconut.isinstance(_coconut_match_temp_12, NotExactDecode):  #48 (line in Coconut source)
+                    _coconut_match_temp_13 = _coconut_match_temp_12 if _coconut_type(_coconut_match_temp_12) is NotExactDecode and _coconut.len(_coconut_match_temp_12) == 1 else _coconut_match_data_fields(_coconut_match_temp_12, NotExactDecode, 'NotExactDecode', 1)  #48 (line in Coconut source)
+                    if _coconut_match_temp_13 is not None:  #48 (line in Coconut source)
+                        _coconut_match_set_name_toml = _coconut_match_temp_13[0]  #48 (line in Coconut source)
+                        if not _coconut_match_kwargs:  #48 (line in Coconut source)
+                            _coconut_match_check_0 = True  #48 (line in Coconut source)
+            if _coconut_match_check_0:  #48 (line in Coconut source)
+                toml = _coconut_match_set_name_toml  #48 (line in Coconut source)
+
+                return f"The following fields are present in TOML but not used:\n{pretty(toml)}"  #48 (line in Coconut source)
+
+
+
+        if _coconut_match_check_0 is False:  #40 (line in Coconut source)
+            raise _coconut_FunctionMatchError('case def _pretty:', _coconut_match_args)  #40 (line in Coconut source)
+
+
+
+
+class LoadTomlException(Exception):  #51 (line in Coconut source)
+    """
+    data LoadTomlException = LoadTomlException FilePath Text
+    -- raised by decodeFile
+    """  #55 (line in Coconut source)
+    def __str__(self) -> str:  #56 (line in Coconut source)
+        return f"Couldnt parse file {self.args[0]}: {self.args[1]}"  #56 (line in Coconut source)
+
+
+
+    if not TYPE_CHECKING: _coconut_lazy_annotate_namespace(_coconut.locals(), _coconut.globals())  #56 (line in Coconut source)
+
+__all__ = [  #59 (line in Coconut source)
+    "TomlDecodeError",  #60 (line in Coconut source)
+    "prettyTomlDecodeErrors",  #61 (line in Coconut source)
+    "prettyTomlDecodeError",  #62 (line in Coconut source)
+    "LoadTomlException",  #63 (line in Coconut source)
+    "BiMapError",  #64 (line in Coconut source)
+    "KeyNotFound",  #65 (line in Coconut source)
+    "TableNotFound",  #66 (line in Coconut source)
+    "TableArrayNotFound",  #67 (line in Coconut source)
+    "ParseError",  #68 (line in Coconut source)
+    "NotExactDecode"]  #69 (line in Coconut source)

@@ -1,0 +1,109 @@
+"""
+Toml.Codec.Types (the tomland package): how to read a type from TOML, and to
+write it.
+"""
+
+import typing as T
+
+from prelude.base.classes import Monadic, ap, asTypeOf, \fmap
+from prelude.base.types import Either, Just, Maybe, Right, nothing
+from prelude.Toml.Type.TOML import TOML
+from prelude.Validation import Failure, Success, Validation
+
+
+data TomlState[A](unTomlState: TOML -> (Maybe[A]; TOML)) from Monadic[A]:
+    """
+    newtype TomlState a = TomlState {unTomlState :: TOML -> (Maybe a, TOML)}
+    -- adds something to a document, unless it can't
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> TomlState[B] = TomlState(toml => (Just(x), toml))
+
+    def __fmap__[B](self, func: A -> B) -> TomlState[B] =
+        TomlState(self.unTomlState ..> (def ((x, toml)) => (x |> fmap$(func), toml)))
+
+    def __ap__(self, other: T.Any) -> TomlState[T.Any] =
+        """Goes on with other even if there's nothing here, as tomland's does."""
+        TomlState(self.unTomlState ..> _applied$(other `asTypeOf` _done))
+
+    def __bind__[B](self, func: A -> TomlState[B]) -> TomlState[B] = TomlState(self.unTomlState ..> _continued$(func))
+
+    @staticmethod
+    def __empty__() -> TomlState[T.Any] = TomlState(toml => (nothing, toml))
+
+    def __alt__[B](self, other: TomlState[B]) -> TomlState[A | B] = TomlState(toml => (
+        done if (done := self.unTomlState(toml))[0] `isinstance` Just
+        else (other `asTypeOf` _done).unTomlState(toml)
+    ))
+
+    @staticmethod
+    def __state__(func: TOML -> (T.Any; TOML)) -> TomlState[T.Any] = TomlState(func ..> (def ((x, rest)) => (Just(x), rest)))
+
+
+def _applied(other: TomlState[T.Any], done: (Maybe[T.Any]; TOML)) -> (Maybe[T.Any]; TOML) =
+    (done[0] `ap` x, toml) where:
+        x, toml = other.unTomlState(done[1])
+
+
+def _continued(func: T.Any -> T.Any, done: (Maybe[T.Any]; TOML)) -> (Maybe[T.Any]; TOML) =
+    (func(done[0].x) `asTypeOf` _done).unTomlState(done[1]) if done[0] `isinstance` Just else done
+
+
+_done: TomlState[T.Any] = TomlState.__pure__(())
+
+
+def eitherToTomlState[A](e: Either[T.Any, A]) -> TomlState[A] =
+    """
+    eitherToTomlState :: Either e a -> TomlState a
+    """
+    TomlState(toml => (Just(e.x) if e `isinstance` Right else nothing, toml))
+
+
+#: type TomlEnv a = TOML -> Validation [TomlDecodeError] a
+type TomlEnv[A] = TOML -> Validation[T.List[T.Any], A]
+
+
+data Codec[I, O](codecRead: TOML -> T.Any, codecWrite: T.Any -> T.Any):
+    """
+    data Codec i o = Codec {codecRead :: TomlEnv o, codecWrite :: i -> TomlState o}
+    -- it's an Applicative, for the parts of a type, and an Alternative, for
+    --  its constructors
+    """
+    @staticmethod
+    def __pure__[B](x: B) -> Codec[T.Any, B] = Codec(_ => Success(x), _ => TomlState.__pure__(x))
+
+    def __fmap__[B](self, func: O -> B) -> Codec[I, B] =
+        Codec(self.codecRead ..> fmap$(func), self.codecWrite ..> fmap$(func))
+
+    def __ap__(self, other: T.Any) -> Codec[I, T.Any] = Codec(
+        toml => _read(self, toml).__ap__(_read(other, toml)),
+        x => _written(self, x).__ap__(_written(other, x)),
+    )
+
+    @staticmethod
+    def __empty__() -> Codec[T.Any, T.Any] = Codec(_ => Failure([]), _ => TomlState.__empty__())
+
+    def __alt__[B](self, other: Codec[I, B]) -> Codec[I, O | B] = Codec(
+        toml => _read(self, toml).__alt__(_read(other, toml)),
+        x => _written(self, x).__alt__(_written(other, x)),
+    )
+
+
+def _read(codec: Codec[T.Any, T.Any], toml: TOML) -> Validation[T.List[T.Any], T.Any] =
+    codec.codecRead(toml) `asTypeOf` Success(())
+
+
+def _written(codec: Codec[T.Any, T.Any], x: T.Any) -> TomlState[T.Any] = codec.codecWrite(x) `asTypeOf` _done
+
+
+#: type TomlCodec a = Codec a a
+type TomlCodec[A] = Codec[A, A]
+
+
+__all__ = [
+    "TomlState",
+    "eitherToTomlState",
+    "Codec",
+    "TomlEnv",
+    "TomlCodec",
+]

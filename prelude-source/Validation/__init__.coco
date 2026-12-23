@@ -1,0 +1,341 @@
+"""
+Validation (the validation-selective package): an Either that keeps every
+error, rather than only the first.
+
+    from prelude import operator <*
+    from prelude.Validation import failureIf, failureUnless
+
+    def validatePassword(password: str) -> Validation[T.List[str], str] =
+        password |> validateAll$([
+            p => failureIf(len(p) < 8, "too short"),
+            p => failureUnless(any(map(str.isdigit, p)), "no digit"),
+        ])
+
+    validatePassword("abc") == Failure(["too short", "no digit"])
+
+Unlike Data.Either.Validation's, two Successes are combined by <> into one, and
+a Failure is what's combined with a Success (so mconcat gives everything, if
+nothing failed). <|> gives the first Success. There's no Monad instance, since
+one couldn't keep the errors of what comes after a Failure: use
+Control.Selective's ifS for a check that depends on another.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, mappend, mempty, pure
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, nothing
+from prelude.util import deriving
+
+
+union Validation[E, A]:
+    """
+    data Validation e a = Failure e | Success a
+    """
+    data Failure(error: E)
+    data Success(value: A)
+
+    with:
+        @staticmethod
+        def __pure__[B](x: B) -> Validation[T.Any, B] = Success(x)
+
+        case def __fmap__[B]:
+            type(self, func: A -> B) -> Validation[E, B]
+            case(Success(x), func) = Success(func(x))
+            case(Failure(e), _) = Failure(e)
+
+        case def __ap__:
+            type(self, other: Validation[E, T.Any]) -> Validation[E, T.Any]
+            case(Failure(e1), Failure(e2)) = Failure(e1 `mappend` e2)
+            case(Failure(e), _) = Failure(e)
+            case(_, Failure(e)) = Failure(e)
+            case(Success(f), Success(x)) = Success(T.cast(T.Any, f)(x))
+
+        case def __alt__:
+            type(self, other: Validation[E, A]) -> Validation[E, A]
+            case(Failure(e1), Failure(e2)) = Failure(e1 `mappend` e2)
+            case(Failure(_), other) = other
+            case(v, _) = v
+
+        @staticmethod
+        def __empty__() -> Validation[T.Any, T.Any] = Failure(mempty)
+
+        case def __mappend__:
+            type(self, other: Validation[E, A]) -> Validation[E, A]
+            case(Failure(e1), Failure(e2)) = Failure(e1 `mappend` e2)
+            case(Failure(e), _) = Failure(e)
+            case(_, Failure(e)) = Failure(e)
+            case(Success(x), Success(y)) = Success(x `mappend` y)
+
+        @staticmethod
+        def __mempty__() -> Validation[T.Any, T.Any] = Success(mempty)
+
+        case def __bimap__[E2, B]:
+            type(self, f: E -> E2, g: A -> B) -> Validation[E2, B]
+            case(Failure(e), f, _) = Failure(f(e))
+            case(Success(x), _, g) = Success(g(x))
+
+        case def __toList__:
+            type(self) -> A[]
+            case(Success(x)) = [x]
+            case(Failure(_)) = []
+
+        case def __traverse__:
+            type(self, func: T.Any -> T.Any) -> T.Any
+            case(Success(x), func) = func(x) |> fmap$(Success)
+            case(v, _) = pure(v)
+
+        case def __select__:
+            type(self, other: Validation[E, T.Any]) -> Validation[E, T.Any]
+            case(Failure(e), _) = Failure(e)
+            case(Success(Left(x)), other) = other.__fmap__(f => f(x))
+            case(Success(Right(x)), _) = Success(x)
+            case(Success(x), _):
+                raise TypeError(f"select: expected an Either, but got {x!r}")
+
+
+deriving("Ord", "Read")(Validation)
+
+
+# Interface functions:
+
+
+def isFailure(v: Validation[T.Any, T.Any]) -> bool =
+    """
+    isFailure :: Validation e a -> Bool
+    """
+    v `isinstance` Failure
+
+
+def isSuccess(v: Validation[T.Any, T.Any]) -> bool =
+    """
+    isSuccess :: Validation e a -> Bool
+    """
+    v `isinstance` Success
+
+
+case def validation[E, A, B]:
+    """
+    validation :: (e -> x) -> (a -> x) -> Validation e a -> x
+    """
+    type(f: E -> B, g: A -> B, v: Validation[E, A]) -> B
+    case(f, _, Failure(e)) = f(e)
+    case(_, g, Success(x)) = g(x)
+
+
+def failures[E, A](vs: Validation[E, A]$[]) -> T.List[E] =
+    """
+    failures :: [Validation e a] -> [e]
+    """
+    [v.error for v in vs if v `isinstance` Failure]
+
+
+def successes[E, A](vs: Validation[E, A]$[]) -> T.List[A] =
+    """
+    successes :: [Validation e a] -> [a]
+    """
+    [v.value for v in vs if v `isinstance` Success]
+
+
+def partitionValidations[E, A](vs: Validation[E, A]$[]) -> (T.List[E]; T.List[A]) =
+    """
+    partitionValidations :: [Validation e a] -> ([e], [a])
+    """
+    (failures(items), successes(items)) where:
+        items = list(vs)
+
+
+def fromFailure[E, A](default: E, v: Validation[E, A]) -> E =
+    """
+    fromFailure :: e -> Validation e a -> e
+    """
+    v.error if v `isinstance` Failure else default
+
+
+def fromSuccess[E, A](default: A, v: Validation[E, A]) -> A =
+    """
+    fromSuccess :: a -> Validation e a -> a
+    """
+    v.value if v `isinstance` Success else default
+
+
+# Failures in a list, so that they can be combined:
+
+
+def failure[E](e: E) -> Validation[T.List[E], T.Any] =
+    """
+    failure :: e -> Validation (NonEmpty e) a
+    """
+    Failure([e])
+
+
+def failureIf[E](cond: bool, e: E) -> Validation[T.List[E], Unit] =
+    """
+    failureIf :: Bool -> e -> Validation (NonEmpty e) ()
+    """
+    failure(e) if cond else Success(())
+
+
+def failureUnless[E](cond: bool, e: E) -> Validation[T.List[E], Unit] =
+    """
+    failureUnless :: Bool -> e -> Validation (NonEmpty e) ()
+    """
+    Success(()) if cond else failure(e)
+
+
+# Conversions:
+
+
+case def validationToEither[E, A]:
+    """
+    validationToEither :: Validation e a -> Either e a
+    """
+    type(v: Validation[E, A]) -> Either[E, A]
+    case(Failure(e)) = Left(e)
+    case(Success(x)) = Right(x)
+
+
+case def eitherToValidation[E, A]:
+    """
+    eitherToValidation :: Either e a -> Validation e a
+    """
+    type(e: Either[E, A]) -> Validation[E, A]
+    case(Left(e)) = Failure(e)
+    case(Right(x)) = Success(x)
+
+
+# Combinators:
+
+
+def validateAll[E, A](checks: (A -> Validation[E, T.Any])$[], x: A) -> Validation[E, A] =
+    """
+    validateAll :: (Foldable f, Semigroup e) => f (a -> Validation e b) -> a -> Validation e a
+    -- x if it passes every check, and what every one that it doesn't pass
+    --  says if not
+    """
+    reduce(mappend, errors) |> Failure if errors else Success(x) where:
+        errors = failures(check(x) for check in checks)
+
+
+case def whenSuccess:
+    """
+    whenSuccess :: Applicative f => x -> Validation e a -> (a -> f x) -> f x
+    """
+    type(default: T.Any, v: Validation[T.Any, T.Any], func: T.Any -> T.Any) -> T.Any
+    case(_, Success(x), func) = func(x)
+    case(default, Failure(_), _) = pure(default)
+
+
+case def whenFailure:
+    """
+    whenFailure :: Applicative f => x -> Validation e a -> (e -> f x) -> f x
+    """
+    type(default: T.Any, v: Validation[T.Any, T.Any], func: T.Any -> T.Any) -> T.Any
+    case(_, Failure(e), func) = func(e)
+    case(default, Success(_), _) = pure(default)
+
+
+def whenSuccess_(v: Validation[T.Any, T.Any], func: T.Any -> T.Any) -> T.Any =
+    """
+    whenSuccess_ :: Applicative f => Validation e a -> (a -> f ()) -> f ()
+    """
+    whenSuccess((), v, func)
+
+
+def whenFailure_(v: Validation[T.Any, T.Any], func: T.Any -> T.Any) -> T.Any =
+    """
+    whenFailure_ :: Applicative f => Validation e a -> (e -> f ()) -> f ()
+    """
+    whenFailure((), v, func)
+
+
+def whenSuccessM(default: T.Any, mv: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    whenSuccessM :: Monad m => x -> m (Validation e a) -> (a -> m x) -> m x
+    """
+    mv `bind` whenSuccess$(default, ?, func)
+
+
+def whenFailureM(default: T.Any, mv: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    whenFailureM :: Monad m => x -> m (Validation e a) -> (e -> m x) -> m x
+    """
+    mv `bind` whenFailure$(default, ?, func)
+
+
+def whenSuccessM_(mv: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    whenSuccessM_ :: Monad m => m (Validation e a) -> (a -> m ()) -> m ()
+    """
+    whenSuccessM((), mv, func)
+
+
+def whenFailureM_(mv: T.Any, func: T.Any -> T.Any) -> T.Any =
+    """
+    whenFailureM_ :: Monad m => m (Validation e a) -> (e -> m ()) -> m ()
+    """
+    whenFailureM((), mv, func)
+
+
+def failureToMaybe[E, A](v: Validation[E, A]) -> Maybe[E] =
+    """
+    failureToMaybe :: Validation e a -> Maybe e
+    """
+    Just(v.error) if v `isinstance` Failure else nothing
+
+
+def successToMaybe[E, A](v: Validation[E, A]) -> Maybe[A] =
+    """
+    successToMaybe :: Validation e a -> Maybe a
+    """
+    Just(v.value) if v `isinstance` Success else nothing
+
+
+case def maybeToFailure[E, A]:
+    """
+    maybeToFailure :: a -> Maybe e -> Validation e a
+    """
+    type(x: A, m: Maybe[E]) -> Validation[E, A]
+    case(_, Just(e)) = Failure(e)
+    case(x, Nothing()) = Success(x)
+
+
+case def maybeToSuccess[E, A]:
+    """
+    maybeToSuccess :: e -> Maybe a -> Validation e a
+    """
+    type(e: E, m: Maybe[A]) -> Validation[E, A]
+    case(_, Just(x)) = Success(x)
+    case(e, Nothing()) = Failure(e)
+
+
+__all__ = [
+    "Validation",
+    "isFailure",
+    "isSuccess",
+    "validation",
+    "failures",
+    "successes",
+    "partitionValidations",
+    "fromFailure",
+    "fromSuccess",
+    "failure",
+    "failureIf",
+    "failureUnless",
+    "validationToEither",
+    "eitherToValidation",
+    "validateAll",
+    "whenSuccess",
+    "whenFailure",
+    "whenSuccess_",
+    "whenFailure_",
+    "whenSuccessM",
+    "whenFailureM",
+    "whenSuccessM_",
+    "whenFailureM_",
+    "failureToMaybe",
+    "successToMaybe",
+    "maybeToFailure",
+    "maybeToSuccess",
+    "Failure",
+    "Success",
+]

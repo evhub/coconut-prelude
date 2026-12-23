@@ -1,0 +1,34 @@
+"""
+Toml.Parser.Key (the tomland package): parsers of names.
+"""
+
+from prelude import operator <|>
+from prelude.base.types import Just
+from prelude.Text.Megaparsec import Parsec, between, sepBy1, takeWhile1P
+from prelude.Text.Megaparsec.Char import string
+from prelude.Toml.Parser.Core import _inline, text
+from prelude.Toml.Parser.String import _basic, _literal
+from prelude.Toml.Type.Key import Key, Piece
+
+
+#: keyComponentP :: Parser Piece
+keyComponentP: Parsec[Piece] = _inline(
+    takeWhile1P(Just("a name"), c => c.isalnum() or c in "_-") <|> _basic <|> _literal
+)
+
+#: keyP :: Parser Key
+keyP: Parsec[Key] = sepBy1(keyComponentP, _inline(string("."))).__fmap__(tuple ..> Key)
+
+#: tableNameP :: Parser Key
+tableNameP: Parsec[Key] = between(_inline(string("[")), text("]"), keyP)
+
+#: tableArrayNameP :: Parser Key
+tableArrayNameP: Parsec[Key] = between(_inline(string("[[")), text("]]"), keyP)
+
+
+__all__ = [
+    "keyComponentP",
+    "keyP",
+    "tableNameP",
+    "tableArrayNameP",
+]

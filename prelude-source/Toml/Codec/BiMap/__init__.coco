@@ -1,0 +1,107 @@
+"""
+Toml.Codec.BiMap (the tomland package): conversions that go both ways, either
+of which can fail. andThen (Haskell's >>>) goes on from one to another:
+
+    _Text                            # between a str and a Value
+    _EnumBoundedText(Color) `andThen` _Text
+"""
+
+import typing as T
+
+from prelude.base.classes import bind
+from prelude.base.show import show
+from prelude.base.types import Either, Left, Right
+from prelude.Data.Either.Extra import mapLeft
+from prelude.Toml.Type.AnyValue import TomlMatchError
+from prelude.Toml.Type.Value import AnyValue, Value
+
+
+data BiMap[E, A, B](forward: A -> Either[E, B], backward: B -> Either[E, A]):
+    """
+    data BiMap e a b = BiMap {forward :: a -> Either e b, backward :: b -> Either e a}
+    -- a Category
+    """
+    @staticmethod
+    def __id__() -> BiMap[T.Any, T.Any, T.Any] = BiMap(Right, Right)
+
+    def __andThen__[C](self, other: BiMap[E, B, C]) -> BiMap[E, A, C] =
+        BiMap(
+            x => bind(self.forward(x), other.forward), y => T.cast(T.Any, bind(other.backward(y), self.backward))
+        )
+
+
+def invert[E, A, B](b: BiMap[E, A, B]) -> BiMap[E, B, A] =
+    """
+    invert :: BiMap e a b -> BiMap e b a
+    """
+    BiMap(b.backward, b.forward)
+
+
+def iso[A, B](f: A -> B, g: B -> A) -> BiMap[T.Any, A, B] =
+    """
+    iso :: (a -> b) -> (b -> a) -> BiMap e a b
+    """
+    BiMap(f ..> Right, g ..> Right)
+
+
+def prism[E, A, S](review: A -> S, preview: S -> Either[E, A]) -> BiMap[E, S, A] =
+    """
+    prism :: (field -> object) -> (object -> Either error field) -> BiMap error object field
+    """
+    BiMap(preview, review ..> Right)
+
+
+union TomlBiMapError:
+    """
+    data TomlBiMapError = WrongConstructor Text Text | WrongValue MatchError | ArbitraryError Text
+    """
+    data WrongConstructor(expected: str, actual: str)
+    data WrongValue(error: TomlMatchError)
+    data ArbitraryError(message: str)
+
+
+#: type TomlBiMap = BiMap TomlBiMapError
+type TomlBiMap[A, B] = BiMap[TomlBiMapError, A, B]
+
+
+case def prettyBiMapError:
+    """
+    prettyBiMapError :: TomlBiMapError -> Text
+    """
+    type(e: TomlBiMapError) -> str
+    case(ArbitraryError(message)) = message
+    case(WrongValue(TomlMatchError(expected, actual))) = prettyBiMapError(
+        WrongConstructor(show(expected), show(actual))
+    )
+    case(WrongConstructor(expected, actual)) =
+        f"Invalid constructor\n  * Expected: {expected}\n  * Actual:   {actual}\n"
+
+
+def wrongConstructor(name: str, x: T.Any) -> Either[TomlBiMapError, T.Any] =
+    """
+    wrongConstructor :: Show a => Text -> a -> Either TomlBiMapError b
+    """
+    Left(WrongConstructor(name, show(x)))
+
+
+def mkAnyValueBiMap[A](matchValue: Value -> Either[TomlMatchError, A], make: A -> Value) -> TomlBiMap[A, AnyValue] =
+    """
+    mkAnyValueBiMap :: (forall t. Value t -> Either MatchError a) -> (a -> Value tag) -> TomlBiMap a AnyValue
+    """
+    BiMap(make ..> Right, v => mapLeft(WrongValue, matchValue(v)))
+
+
+__all__ = [
+    "BiMap",
+    "invert",
+    "iso",
+    "prism",
+    "TomlBiMapError",
+    "prettyBiMapError",
+    "wrongConstructor",
+    "mkAnyValueBiMap",
+    "TomlBiMap",
+    "WrongConstructor",
+    "WrongValue",
+    "ArbitraryError",
+]

@@ -1,0 +1,44 @@
+"""
+Toml.Parser.Core (the tomland package): what the parsers of TOML share.
+"""
+
+from prelude.base.classes import empty
+from prelude.base.types import Just, Unit
+from prelude.Text.Megaparsec import Parsec, takeWhile1P, takeWhileP
+import prelude.Text.Megaparsec.Char.Lexer as Lexer
+
+
+#: sc :: Parser ()
+#: -- skips spaces, new lines, and comments
+sc: Parsec[Unit] = Lexer.space(
+    takeWhile1P(Just("white space"), c => c in " \t\r\n").__fmap__(const(())), Lexer.skipLineComment("#"), empty
+)
+
+#: Skips only spaces and tabs.
+_line_space: Parsec[Unit] = takeWhileP(Just("white space"), c => c in " \t").__fmap__(const(()))
+
+
+def lexeme[A](p: Parsec[A]) -> Parsec[A] =
+    """
+    lexeme :: Parser a -> Parser a
+    """
+    Lexer.lexeme(sc, p)
+
+
+def text(s: str) -> Parsec[str] =
+    """
+    text :: Text -> Parser Text
+    """
+    Lexer.symbol(sc, s)
+
+
+def _inline[A](p: Parsec[A]) -> Parsec[A] =
+    """A lexeme that nothing on the next line can go on from."""
+    Lexer.lexeme(_line_space, p)
+
+
+__all__ = [
+    "sc",
+    "lexeme",
+    "text",
+]

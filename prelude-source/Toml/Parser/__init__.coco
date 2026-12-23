@@ -1,0 +1,45 @@
+"""
+Toml.Parser (the tomland package): reading TOML.
+
+    parse('port = 8080')      # Right(TOML(...))
+"""
+
+from prelude.base.types import Either, Left, Right
+from prelude import operator <*
+from prelude.Data.Either.Extra import mapLeft
+from prelude.Text.Megaparsec import eof, errorBundlePretty
+from prelude.Text.Megaparsec import parse as parse_
+from prelude.Toml.Parser.Item import tomlP
+from prelude.Toml.Parser.Key import keyP
+from prelude.Toml.Parser.Validate import validateItems
+from prelude.Toml.Type.Key import Key
+from prelude.Toml.Type.TOML import TOML
+
+
+data TomlParseError(unTomlParseError: str):
+    """
+    newtype TomlParseError = TomlParseError {unTomlParseError :: Text}
+    """
+
+
+def parse(text: str) -> Either[TomlParseError, TOML]:
+    """
+    parse :: Text -> Either TomlParseError TOML
+    """
+    return match parse_(tomlP, "", text):
+        case Left(e) = Left(TomlParseError(errorBundlePretty(e)))
+        case Right(items) = mapLeft(str ..> TomlParseError, validateItems(items))
+
+
+def parseKey(text: str) -> Either[TomlParseError, Key] =
+    """
+    parseKey :: Text -> Either TomlParseError Key
+    """
+    mapLeft(errorBundlePretty ..> TomlParseError, parse_(keyP <* eof, "", text))
+
+
+__all__ = [
+    "TomlParseError",
+    "parse",
+    "parseKey",
+]

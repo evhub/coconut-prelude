@@ -1,0 +1,277 @@
+"""
+Data.Cache (the cache package): a map in STM whose entries can expire.
+
+    from prelude.Data.Cache import fetchWithCache, newCache
+    from prelude.System.Clock import TimeSpec
+
+    @do
+    async def main() -> IO[Unit]:
+        cache = await newCache(Just(TimeSpec(60, 0)))        # for a minute each
+        page = await fetchWithCache(cache, url, download)    # downloads it if it isn't there
+        ...
+
+An entry that has expired isn't found by lookup, which then deletes it;
+purgeExpired deletes all of them. Data.Cache.LRU limits how many there are
+instead.
+"""
+
+import typing as T
+
+from prelude.base.classes import \fmap, bind, liftIO, pure, seqM
+from prelude.base.do_notation import do
+from prelude.base.foldable import traverse_
+from prelude.base.io import IO
+from prelude.base.types import Just, Maybe, Nothing, Unit, nothing
+from prelude.Control.Concurrent.STM import STM, atomically
+from prelude.System.Clock import Monotonic, TimeSpec, getTime
+import prelude.ListT as ListT_
+import prelude.StmContainers.Map as StmMap
+
+
+data CacheItem[V](item: V, itemExpiration: Maybe[TimeSpec])
+
+
+data Cache[K, V](container: StmMap.Map[K, CacheItem[V]], defaultExpiration: Maybe[TimeSpec]):
+    """
+    data Cache k v
+    -- how long an entry lasts after it's inserted is its defaultExpiration
+    """
+    def __repr__(self) -> str = f"<Cache: {self.defaultExpiration!r}>"
+
+
+def newCacheSTM(expiration: Maybe[TimeSpec]) -> STM[Cache[T.Any, T.Any]] =
+    """
+    newCacheSTM :: Maybe TimeSpec -> STM (Cache k v)
+    """
+    StmMap.new().__fmap__(Cache$(?, expiration))
+
+
+def newCache(expiration: Maybe[TimeSpec]) -> IO[Cache[T.Any, T.Any]] =
+    """
+    newCache :: Maybe TimeSpec -> IO (Cache k v)
+    -- the entries never expire if it's Nothing
+    """
+    atomically(newCacheSTM(expiration))
+
+
+def defaultExpiration(cache: Cache[T.Any, T.Any]) -> Maybe[TimeSpec] =
+    """
+    defaultExpiration :: Cache k v -> Maybe TimeSpec
+    """
+    cache.defaultExpiration
+
+
+def setDefaultExpiration[K, V](cache: Cache[K, V], expiration: Maybe[TimeSpec]) -> Cache[K, V] =
+    """
+    setDefaultExpiration :: Cache k v -> Maybe TimeSpec -> Cache k v
+    -- the same entries, and those inserted through this expire then
+    """
+    Cache(cache.container, expiration)
+
+
+@do
+async def copyCacheSTM[K, V](cache: Cache[K, V]) -> STM[Cache[K, V]]:
+    """
+    copyCacheSTM :: Cache k v -> STM (Cache k v)
+    """
+    copy = await newCacheSTM(cache.defaultExpiration)
+    entries = await _entries(cache)
+    return traverse_(entry => StmMap.insert(entry[1], entry[0], copy.container), entries) `seqM` pure(copy)
+
+
+def _entries[K, V](cache: Cache[K, V]) -> STM[T.List[(K; CacheItem[V])]] = ListT_.toList(StmMap.listT(cache.container))
+
+
+def copyCache[K, V](cache: Cache[K, V]) -> IO[Cache[K, V]] =
+    """
+    copyCache :: Cache k v -> IO (Cache k v)
+    """
+    atomically(copyCacheSTM(cache))
+
+
+def sizeSTM(cache: Cache[T.Any, T.Any]) -> STM[int] =
+    """
+    sizeSTM :: Cache k v -> STM Int
+    """
+    StmMap.size(cache.container)
+
+
+def size(cache: Cache[T.Any, T.Any]) -> IO[int] =
+    """
+    size :: Cache k v -> IO Int
+    -- including those that have expired
+    """
+    atomically(sizeSTM(cache))
+
+
+def deleteSTM[K](key: K, cache: Cache[K, T.Any]) -> STM[Unit] =
+    """
+    deleteSTM :: (Eq k, Hashable k) => k -> Cache k v -> STM ()
+    """
+    StmMap.delete(key, cache.container)
+
+
+def delete[K](cache: Cache[K, T.Any], key: K) -> IO[Unit] =
+    """
+    delete :: (Eq k, Hashable k) => Cache k v -> k -> IO ()
+    """
+    atomically(deleteSTM(key, cache))
+
+
+def _is_expired(now: TimeSpec, expiration: Maybe[TimeSpec]) -> bool =
+    expiration `isinstance` Just and expiration.x < now
+
+
+@do
+async def lookupSTM[K, V](eager: bool, key: K, cache: Cache[K, V], now: TimeSpec) -> STM[Maybe[V]]:
+    """
+    lookupSTM :: (Eq k, Hashable k) => Bool -> k -> Cache k v -> TimeSpec -> STM (Maybe v)
+    -- given the Monotonic time, and whether to delete it if it's expired
+    """
+    entry = await StmMap.lookup(key, cache.container)
+    match entry:
+        case Just(CacheItem(x, expiration)) if not _is_expired(now, expiration):
+            return pure(Just(x))
+        case Just(_) if eager:
+            return deleteSTM(key, cache) `seqM` pure(nothing)
+        case _:
+            return pure(nothing)
+
+
+def lookup[K, V](cache: Cache[K, V], key: K) -> IO[Maybe[V]] =
+    """
+    lookup :: (Eq k, Hashable k) => Cache k v -> k -> IO (Maybe v)
+    -- deletes it if it's expired
+    """
+    getTime(Monotonic()).__bind__(now => atomically(lookupSTM(True, key, cache, now)))
+
+
+def lookup_[K, V](cache: Cache[K, V], key: K) -> IO[Maybe[V]] =
+    """
+    lookup' :: (Eq k, Hashable k) => Cache k v -> k -> IO (Maybe v)
+    -- lookup that leaves it there if it's expired
+    """
+    getTime(Monotonic()).__bind__(now => atomically(lookupSTM(False, key, cache, now)))
+
+
+def insertSTM[K, V](key: K, x: V, cache: Cache[K, V], expiration: Maybe[TimeSpec]) -> STM[Unit] =
+    """
+    insertSTM :: (Eq k, Hashable k) => k -> v -> Cache k v -> Maybe TimeSpec -> STM ()
+    -- until a Monotonic time
+    """
+    StmMap.insert(CacheItem(x, expiration), key, cache.container)
+
+
+case def insert_[K, V]:
+    """
+    insert' :: (Eq k, Hashable k) => Cache k v -> Maybe TimeSpec -> k -> v -> IO ()
+    -- for this long, whatever the default is
+    """
+    type(cache: Cache[K, V], duration: Maybe[TimeSpec], key: K, x: V) -> IO[Unit]
+    case(cache, Nothing(), key, x) = atomically(insertSTM(key, x, cache, nothing))
+    case(cache, Just(duration), key, x) =
+        getTime(Monotonic()).__bind__(now => atomically(insertSTM(key, x, cache, Just(now + duration))))
+
+
+def insert[K, V](cache: Cache[K, V], key: K, x: V) -> IO[Unit] =
+    """
+    insert :: (Eq k, Hashable k) => Cache k v -> k -> v -> IO ()
+    """
+    insert_(cache, cache.defaultExpiration, key, x)
+
+
+@do
+async def fetchWithCache[K, V](cache: Cache[K, V], key: K, func: K -> T.Any) -> T.Any:
+    """
+    fetchWithCache :: (Eq k, Hashable k, MonadIO m) => Cache k v -> k -> (k -> m v) -> m v
+    -- what's at key, or else what func gives, which is inserted
+    """
+    found = await liftIO(lookup(cache, key))
+    match found:
+        case Just(x):
+            return pure(x)
+        case _:
+            new = await func(key)
+            return liftIO(insert(cache, key, new)) `seqM` pure(new)
+
+
+def keysSTM[K](cache: Cache[K, T.Any]) -> STM[T.List[K]] =
+    """
+    keysSTM :: Cache k v -> STM [k]
+    """
+    _entries(cache) |> fmap$(entries => [k for k, _ in entries])
+
+
+def keys[K](cache: Cache[K, T.Any]) -> IO[T.List[K]] =
+    """
+    keys :: Cache k v -> IO [k]
+    """
+    atomically(keysSTM(cache))
+
+
+def filterWithKey[K, V](pred: (K, V) -> bool, cache: Cache[K, V]) -> IO[Unit] =
+    """
+    filterWithKey :: (Eq k, Hashable k) => (k -> v -> Bool) -> Cache k v -> IO ()
+    """
+    atomically(_keeping((k, entry) => pred(k, entry.item), cache))
+
+
+def _keeping[K, V](pred: (K, CacheItem[V]) -> bool, cache: Cache[K, V]) -> STM[Unit] =
+    """Deletes the entries that pred isn't true of."""
+    _entries(cache) `bind` traverse_$(entry => pure(()) if pred(*entry) else deleteSTM(entry[0], cache))
+
+
+def purge(cache: Cache[T.Any, T.Any]) -> IO[Unit] =
+    """
+    purge :: (Eq k, Hashable k) => Cache k v -> IO ()
+    """
+    atomically(StmMap.reset(cache.container))
+
+
+def purgeExpiredSTM(cache: Cache[T.Any, T.Any], now: TimeSpec) -> STM[Unit] =
+    """
+    purgeExpiredSTM :: (Eq k, Hashable k) => Cache k v -> TimeSpec -> STM ()
+    """
+    _keeping((_, entry) => not _is_expired(now, entry.itemExpiration), cache)
+
+
+def purgeExpired(cache: Cache[T.Any, T.Any]) -> IO[Unit] =
+    """
+    purgeExpired :: (Eq k, Hashable k) => Cache k v -> IO ()
+    """
+    getTime(Monotonic()).__bind__(now => atomically(purgeExpiredSTM(cache, now)))
+
+
+def toList[K, V](cache: Cache[K, V]) -> IO[T.List[(K; V; Maybe[TimeSpec])]] =
+    """
+    toList :: Cache k v -> IO [(k, v, Maybe TimeSpec)]
+    -- with the Monotonic time that each expires at
+    """
+    atomically(_entries(cache)) |> fmap$(entries => [(k, x, expiration) for k, (x, expiration) in entries])
+
+
+__all__ = [
+    "purgeExpired",
+    "CacheItem",
+    "Cache",
+    "newCacheSTM",
+    "newCache",
+    "defaultExpiration",
+    "setDefaultExpiration",
+    "copyCache",
+    "sizeSTM",
+    "size",
+    "deleteSTM",
+    "delete",
+    "lookup",
+    "lookup_",
+    "insertSTM",
+    "insert_",
+    "insert",
+    "keysSTM",
+    "keys",
+    "filterWithKey",
+    "purge",
+    "purgeExpiredSTM",
+    "toList",
+]

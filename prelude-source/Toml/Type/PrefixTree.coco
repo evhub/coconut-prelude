@@ -1,0 +1,181 @@
+"""
+Toml.Type.PrefixTree (the tomland package): maps from Keys, which keep what
+their keys start with only once.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, error, nothing
+from prelude.Toml.Type.Key import Diff, Equal, FstIsPref, Key, NoPrefix, Piece, Prefix, SndIsPref, keysDiff
+
+
+#: type PrefixMap a = HashMap Piece (PrefixTree a)
+type PrefixMap[A] = T.Mapping[Piece, PrefixTree[A]]
+
+
+union PrefixTree[A]:
+    """
+    data PrefixTree a = Leaf Key a | Branch Prefix (Maybe a) (PrefixMap a)
+    -- a Branch has a value at a key, if there is one, and others whose keys
+    --  start with it
+    """
+    data Leaf(key: Key, value: A)
+    data Branch(prefix: Prefix, value: Maybe[A], children: T.Mapping[Piece, T.Any])
+
+    with:
+        def __mappend__(self, other: PrefixTree[A]) -> PrefixTree[A] =
+            reduce((tree, item) => insertT(item[0], item[1], tree), toListT(other), self)
+
+
+def singleT[A](key: Key, x: A) -> PrefixTree[A] =
+    """
+    singleT :: Key -> a -> PrefixTree a
+    """
+    Leaf(key, x)
+
+
+def single[A](key: Key, x: A) -> PrefixMap[A] =
+    """
+    single :: Key -> a -> PrefixMap a
+    """
+    frozendict({key.unKey[0]: Leaf(key, x)})
+
+
+case def addPrefixT[A]:
+    """
+    addPrefixT :: Prefix -> PrefixTree a -> PrefixTree a
+    """
+    type(prefix: Prefix, tree: PrefixTree[A]) -> PrefixTree[A]
+    case(prefix, Leaf(k, x)) = Leaf(prefix.__mappend__(k), x)
+    case(prefix, Branch(k, x, children)) = Branch(prefix.__mappend__(k), x, children)
+
+
+case def _with_prefix[A]:
+    """tree, whose key is known to be this instead."""
+    type(k: Key, tree: PrefixTree[A]) -> PrefixTree[A]
+    case(k, Leaf(_, x)) = Leaf(k, x)
+    case(k, Branch(_, x, children)) = Branch(k, x, children)
+
+
+case def _own[A]:
+    """The key of a tree, and its value there."""
+    type(tree: PrefixTree[A]) -> (Key; Maybe[A])
+    case(Leaf(k, x)) = (k, Just(x))
+    case(Branch(k, x, _)) = (k, x)
+
+
+def insertT[A](key: Key, x: A, tree: PrefixTree[A]) -> PrefixTree[A]:
+    """
+    insertT :: Key -> a -> PrefixTree a -> PrefixTree a
+    """
+    own, _ = _own(tree)
+    children = tree.children if tree `isinstance` Branch else frozendict()
+    return match keysDiff(own, key):
+        case Equal() = Leaf(key, x) if tree `isinstance` Leaf else Branch(key, Just(x), children)
+        case NoPrefix() = error("insertT: the keys must start with the same piece")
+        case FstIsPref(rest) = Branch(own, _own(tree)[1], insert(rest, x, children))
+        case SndIsPref(rest) = Branch(key, Just(x), frozendict({rest.unKey[0]: _with_prefix(rest, tree)}))
+        case Diff(prefix, rest, new) = Branch(
+            prefix, nothing, frozendict({rest.unKey[0]: _with_prefix(rest, tree), new.unKey[0]: Leaf(new, x)})
+        )
+
+
+def insert[A](key: Key, x: A, trees: PrefixMap[A]) -> PrefixMap[A] =
+    """
+    insert :: Key -> a -> PrefixMap a -> PrefixMap a
+    """
+    frozendict({**trees, first: insertT(key, x, trees[first]) if first in trees else Leaf(key, x)}) where:
+        first = key.unKey[0]
+
+
+def lookupT[A](key: Key, tree: PrefixTree[A]) -> Maybe[A] =
+    """
+    lookupT :: Key -> PrefixTree a -> Maybe a
+    """
+    match keysDiff(_own(tree)[0], key):
+        case Equal() = _own(tree)[1]
+        case FstIsPref(rest) = lookup(rest, tree.children) if tree `isinstance` Branch else nothing
+        case _ = nothing
+
+
+def lookup[A](key: Key, trees: PrefixMap[A]) -> Maybe[A] =
+    """
+    lookup :: Key -> PrefixMap a -> Maybe a
+    """
+    lookupT(key, trees[key.unKey[0]]) if key.unKey[0] in trees else nothing
+
+
+def fromList[A](items: (Key; A)$[]) -> PrefixMap[A] =
+    """
+    fromList :: [(Key, a)] -> PrefixMap a
+    """
+    reduce((trees, item) => insert(item[0], item[1], trees), items, frozendict())
+
+
+case def toListT[A]:
+    """
+    toListT :: PrefixTree a -> [(Key, a)]
+    """
+    type(tree: PrefixTree[A]) -> T.List[(Key; A)]
+    case(Leaf(k, x)) = [(k, x)]
+    case(Branch(prefix, own, children)) =
+        ([(prefix, own.x)] if own `isinstance` Just else []) + [
+            (prefix.__mappend__(k), x) for k, x in toList(children)
+        ]
+
+
+def toList[A](trees: PrefixMap[A]) -> T.List[(Key; A)] =
+    """
+    toList :: PrefixMap a -> [(Key, a)]
+    """
+    [item for tree in trees.values() for item in toListT(tree)]
+
+
+def differenceWith[A, B](func: (A, B) -> Maybe[A], xs: PrefixMap[A], ys: PrefixMap[B]) -> PrefixMap[A] =
+    """
+    differenceWith :: (a -> b -> Maybe a) -> PrefixMap a -> PrefixMap b -> PrefixMap a
+    -- what's in both is as func says, or nowhere if that's Nothing
+    """
+    fromList(
+        (k, kept.x) for k, kept in ((k, lookup(k, ys) |> _maybe_with$(func, x)) for k, x in toList(xs))
+        if kept `isinstance` Just
+    )
+
+
+case def _maybe_with[A, B]:
+    type(func: (A, B) -> Maybe[A], x: A, y: Maybe[B]) -> Maybe[A]
+    case(func, x, Just(y)) = func(x, y)
+    case(_, x, Nothing()) = Just(x)
+
+
+def differenceWithT[A, B](
+    func: (A, B) -> Maybe[A], xs: PrefixTree[A], ys: PrefixTree[B]
+) -> Maybe[PrefixTree[A]] =
+    """
+    differenceWithT :: (a -> b -> Maybe a) -> PrefixTree a -> PrefixTree b -> Maybe (PrefixTree a)
+    """
+    next(map(Just, left.values()), nothing) where:
+        left = differenceWith(func, _by_first(xs), _by_first(ys))
+
+
+def _by_first[A](tree: PrefixTree[A]) -> PrefixMap[A] = frozendict({_own(tree)[0].unKey[0]: tree})
+
+
+__all__ = [
+    "PrefixTree",
+    "singleT",
+    "single",
+    "addPrefixT",
+    "insertT",
+    "insert",
+    "lookupT",
+    "lookup",
+    "fromList",
+    "toListT",
+    "toList",
+    "differenceWith",
+    "differenceWithT",
+    "PrefixMap",
+    "Leaf",
+    "Branch",
+]

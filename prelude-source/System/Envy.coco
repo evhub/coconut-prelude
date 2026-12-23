@@ -1,0 +1,327 @@
+"""
+System.Envy (the envy package): settings from environment variables, by the
+fields of a data type.
+
+    from prelude.System.Envy import decodeEnv, decodeWithDefaults
+
+    data PGConfig(pgHost: str, pgPort: int, pgPassword: Maybe[str])
+
+    decodeEnv(PGConfig)      # Right(PGConfig("localhost", 5432, nothing)), from PG_HOST, PG_PORT, ...
+    decodeWithDefaults(PGConfig("localhost", 5432, nothing))
+
+A field's variable is its name in capitals, with an underscore between words. A
+field whose type is a Maybe (or a str?) doesn't have to have one.
+To read them another way, define __fromEnv__, a static method that's given the
+defaults (Nothing if there aren't any), and gives an ExceptT over IO:
+
+    @staticmethod
+    @do
+    async def __fromEnv__(default: Maybe[PGConfig]) -> ExceptT[str, IO, PGConfig]:
+        host = await env("PG_HOST")
+        port = await (envMaybe("PG_PORT", int) .!= 5432)
+        return pure(PGConfig(host, port, nothing))
+"""
+
+import re as _re
+import typing as T
+
+from prelude.base.classes import \fmap, bind, noInstance, pure
+from prelude.base.foldable import mapM_, traverse
+from prelude.base.instances import defines, method
+from prelude.base.io import IO
+from prelude.base.newtype import Wrapper
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, Unit, either, maybe, nothing
+from prelude.Control.Exception import throwIO, try_
+from prelude.Control.Monad.Except import ExceptT, runExceptT
+from prelude.System.Environment import getEnvironment, lookupEnv, setEnv, unsetEnv
+from prelude.Text.Read import readMaybe
+from prelude.util import field_types, type_parts
+
+
+data EnvVar(variableName: str, variableValue: str):
+    """
+    data EnvVar = EnvVar {variableName :: String, variableValue :: String}
+    -- a variable to set, usually made with envVar
+    """
+
+
+data EnvList(variables: T.List[EnvVar]):
+    """
+    newtype EnvList a = EnvList [EnvVar]
+    """
+
+
+def makeEnv(variables: EnvVar$[]) -> EnvList =
+    """
+    makeEnv :: [EnvVar] -> EnvList a
+    """
+    EnvList(list(variables))
+
+
+data Option(dropPrefixCount: int = 0, customPrefix: str = ""):
+    """
+    data Option = Option {dropPrefixCount :: Int, customPrefix :: String}
+    -- how to make a field's name into a variable's: how much of its start to
+    --  leave out first, and what to put before it, with an underscore
+    """
+
+
+#: defOption :: Option
+defOption = Option()
+
+
+# Values:
+
+
+case def toVar:
+    """
+    toVar :: Var a => a -> String
+    -- overridden by the __toVar__ method; the inverse of fromVar
+    """
+    type(x: T.Any) -> str
+    case(x if x `defines` "__toVar__") = method(x, "__toVar__")()
+    case(x `isinstance` str) = str(x)
+    case(x `isinstance` bytes) = x.decode()
+    case(x if x is None or x `isinstance` Nothing) = ""
+    case(Just(x)) = toVar(x)
+    case(x `isinstance` Wrapper) = toVar(x.unwrap())
+    case(x) = show(x)
+
+
+def fromVar(tp: T.Any, s: str) -> Maybe[T.Any] =
+    """
+    fromVar :: Var a => String -> Maybe a
+    -- given the type. A str is the whole variable, and anything else is as
+    --  read reads it (a bool is True or False). Overridden by __fromVar__, a
+    --  static method.
+    """
+    _from_var(origin, args, s) where:
+        origin, args = type_parts(tp)
+
+
+case def _from_var:
+    type(origin: T.Any, args: T.Tuple[T.Any, ...], s: str) -> Maybe[T.Any]
+    case(origin, _, s if origin `defines` "__fromVar__") = method(origin, "__fromVar__")(s)
+    case(origin, _, s if origin in (str, T.Any, object)) = Just(s)
+    case(==bytes, _, s) = Just(s.encode())
+    case(==tuple, (), _) = Just(())
+    case(origin, args, s if origin in (Maybe, Just)) =
+        Just(nothing) if s == "" else fmap(Just, fromVar(args[0] if args else T.Any, s))
+    case(==T.Union, args, s if type(None) in args) =
+        Just(None) if s == "" else fromVar(T.Union[tuple(arg for arg in args if arg is not type(None))], s)
+    case(origin, args, s if origin `isinstance` type and origin `issubclass` Wrapper) =
+        fmap(origin, fromVar(next(iter(field_types(origin, args).values()), T.Any), s))
+    case(origin, _, s) = readMaybe(s, origin)
+
+
+# Reading them:
+
+
+case def env[A]:
+    """
+    env :: Var a => String -> Parser a
+    -- the variable with this name, as a str unless a type is given
+    """
+    type(name: str) -> ExceptT[str, IO, str]
+    type(name: str, tp: T.Type[A]) -> ExceptT[str, IO, A]
+    type(name: str, tp: T.Any) -> ExceptT[str, IO, T.Any]
+    case(name, tp=str) =
+        ExceptT(lookupEnv(name) |> fmap$(maybe$(Left(f"Variable not found for: {name}"), _parsed$(name, tp))))
+
+
+def _parsed(name: str, tp: T.Any, s: str) -> Either[str, T.Any] =
+    maybe(
+        Left(f"Parse failure: could not parse variable {show(name)} into type {_type_name(tp)}"), Right, fromVar(tp, s)
+    )
+
+
+def _type_name(tp: T.Any) -> str = tp.__name__ if tp `isinstance` type else str(tp)
+
+
+case def envMaybe[A]:
+    """
+    envMaybe :: Var a => String -> Parser (Maybe a)
+    -- Nothing if it isn't there, or isn't one of its type
+    """
+    type(name: str) -> ExceptT[str, IO, Maybe[str]]
+    type(name: str, tp: T.Type[A]) -> ExceptT[str, IO, Maybe[A]]
+    type(name: str, tp: T.Any) -> ExceptT[str, IO, Maybe[T.Any]]
+    case(name, tp=str) = ExceptT(lookupEnv(name) |> fmap$(found => Right(found `bind` fromVar$(tp))))
+
+
+operator .!=
+
+
+def (parser: ExceptT[str, IO, Maybe[T.Any]]) .!= (default: T.Any) -> ExceptT[str, IO, T.Any] =
+    """
+    (.!=) :: Parser (Maybe a) -> a -> Parser a
+    """
+    parser.__fmap__(maybe$(default, ident))
+
+
+def envVar(name: str, x: T.Any) -> EnvVar =
+    """
+    (.=) :: Var a => String -> a -> EnvVar
+    -- (.= is one of Coconut's own operators)
+    """
+    EnvVar(name, toVar(x))
+
+
+def _variable(option: Option, field: str) -> str:
+    """The name of the variable for a field."""
+    name = field[option.dropPrefixCount :]
+    words = name[:1].lower() + name[1:]
+    # as in envy, the letter after a capital is part of its word, whatever it is
+    snake = _re.sub("[A-Z].?", m => "_" + m[0], words).upper()
+    return f"{option.customPrefix.upper()}_{snake}" if option.customPrefix else snake
+
+
+def gFromEnvCustom[A](option: Option, tp: T.Type[A], default: Maybe[A] = nothing) -> ExceptT[str, IO, A]:
+    """
+    gFromEnvCustom :: (Generic a, GFromEnv (Rep a)) => Option -> Maybe a -> Parser a
+    -- a data type from the variables for its fields, or the default's ones
+    """
+    origin, args = type_parts(tp)
+    if not origin `hasattr` "_fields":
+        return noInstance("FromEnv", origin)
+    fields = (
+        field_types(origin, args)
+        |> .items()
+        |> list
+    )
+    return traverse(_field$(option, default), fields) |> fmap$(xs => origin(*xs))
+
+
+case def _field:
+    """The parser of a field, given its name and type."""
+    type(option: Option, default: Maybe[T.Any], field: (str; T.Any)) -> ExceptT[str, IO, T.Any]
+    case(option, Just(x), (name, tp)) = envMaybe(_variable(option, name), tp) .!= getattr(x, name)
+    case(option, Nothing(), (name, tp)) = env(variable, tp) if absent `isinstance` Nothing else ExceptT(
+        lookupEnv(variable) |> fmap$(maybe$(Right(absent.x), _parsed$(variable, tp)))
+    ) where:
+        variable = _variable(option, name)
+        absent = fromVar(tp, "") if _is_optional(*type_parts(tp)) else nothing
+
+
+def _is_optional(origin: T.Any, args: T.Tuple[T.Any, ...]) -> bool =
+    origin in (Maybe, Just) or origin is T.Union and type(None) in args
+
+
+def fromEnv[A](tp: T.Type[A], default: Maybe[A] = nothing) -> ExceptT[str, IO, A] =
+    """
+    fromEnv :: FromEnv a => Maybe a -> Parser a
+    -- overridden by __fromEnv__, a static method that's given the default
+    """
+    (
+        method(tp, "__fromEnv__")(default) if tp `defines` "__fromEnv__"
+        else gFromEnvCustom(defOption, tp, default)
+    )
+
+
+def runEnv[A](parser: ExceptT[str, IO, A]) -> IO[Either[str, A]] =
+    """
+    runEnv :: Parser a -> IO (Either String a)
+    """
+    runExceptT(parser)
+
+
+def decodeEnv[A](tp: T.Type[A]) -> IO[Either[str, A]] =
+    """
+    decodeEnv :: FromEnv a => IO (Either String a)
+    """
+    runEnv(fromEnv(tp))
+
+
+def decode[A](tp: T.Type[A]) -> IO[Maybe[A]] =
+    """
+    decode :: FromEnv a => IO (Maybe a)
+    """
+    decodeEnv(tp).__fmap__(either$(const(nothing), Just))
+
+
+def decodeWithDefaults[A](default: A) -> IO[A] =
+    """
+    decodeWithDefaults :: FromEnv a => a -> IO a
+    -- with the default's fields for the variables that aren't there
+    """
+    runEnv(fromEnv(type(default), Just(default))) `bind` either$(ValueError ..> throwIO, pure)
+
+
+# Setting them:
+
+
+case def toEnv:
+    """
+    toEnv :: ToEnv a => a -> EnvList a
+    -- overridden by the __toEnv__ method; the variables that fromEnv would
+    --  read a data type's fields from
+    """
+    type(x: T.Any) -> EnvList
+    case(x if x `defines` "__toEnv__") = method(x, "__toEnv__")()
+    case(x if x `hasattr` "_fields") =
+        EnvList([envVar(_variable(defOption, name), getattr(x, name)) for name in x._fields])
+    case(x) = noInstance("ToEnv", x)
+
+
+def _setting(func: EnvVar -> IO[Unit], variables: EnvList) -> IO[Either[str, Unit]] =
+    try_(mapM_(func, variables.variables), OSError) |> fmap$(either$(str ..> Left, Right))
+
+
+def setEnvironment(variables: EnvList) -> IO[Either[str, Unit]] =
+    """
+    setEnvironment :: EnvList a -> IO (Either String ())
+    """
+    _setting(v => setEnv(v.variableName, v.variableValue), variables)
+
+
+def setEnvironment_(x: T.Any) -> IO[Either[str, Unit]] =
+    """
+    setEnvironment' :: ToEnv a => a -> IO (Either String ())
+    """
+    setEnvironment(toEnv(x))
+
+
+def unsetEnvironment(variables: EnvList) -> IO[Either[str, Unit]] =
+    """
+    unsetEnvironment :: EnvList a -> IO (Either String ())
+    """
+    _setting(v => unsetEnv(v.variableName), variables)
+
+
+def unsetEnvironment_(x: T.Any) -> IO[Either[str, Unit]] =
+    """
+    unsetEnvironment' :: ToEnv a => a -> IO (Either String ())
+    """
+    unsetEnvironment(toEnv(x))
+
+
+#: showEnv :: IO ()
+#: -- prints every variable
+showEnv: IO[Unit] = getEnvironment `bind` mapM_$(print)
+
+
+__all__ = [
+    "EnvVar",
+    "EnvList",
+    "makeEnv",
+    "Option",
+    "defOption",
+    "toVar",
+    "fromVar",
+    "env",
+    "envMaybe",
+    "gFromEnvCustom",
+    "fromEnv",
+    "runEnv",
+    "decodeEnv",
+    "decode",
+    "decodeWithDefaults",
+    "toEnv",
+    "setEnvironment",
+    "setEnvironment_",
+    "unsetEnvironment",
+    "unsetEnvironment_",
+    "showEnv",
+    "envVar",
+]

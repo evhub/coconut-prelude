@@ -1,0 +1,70 @@
+"""
+Toml.Codec.Error (the tomland package): what can go wrong in decoding.
+"""
+
+from prelude.Toml.Codec.BiMap import TomlBiMapError, prettyBiMapError
+from prelude.Toml.Parser import TomlParseError
+from prelude.Toml.Type.Key import Key
+from prelude.Toml.Type.Printer import pretty, prettyKey
+from prelude.Toml.Type.TOML import TOML
+
+
+union TomlDecodeError:
+    """
+    data TomlDecodeError = BiMapError Key TomlBiMapError | KeyNotFound Key | TableNotFound Key
+        | TableArrayNotFound Key | ParseError TomlParseError | NotExactDecode TOML
+    """
+    data BiMapError(key: Key, error: TomlBiMapError)
+    data KeyNotFound(key: Key)
+    data TableNotFound(key: Key)
+    data TableArrayNotFound(key: Key)
+    data ParseError(error: TomlParseError)
+    data NotExactDecode(toml: TOML)
+
+
+def prettyTomlDecodeErrors(errors: TomlDecodeError$[]) -> str =
+    """
+    prettyTomlDecodeErrors :: [TomlDecodeError] -> Text
+    """
+    "".join(line + "\n" for line in (f"tomland errors number: {len(messages)}", *messages)) where:
+        messages = [prettyTomlDecodeError(e) for e in errors]
+
+
+def prettyTomlDecodeError(e: TomlDecodeError) -> str =
+    """
+    prettyTomlDecodeError :: TomlDecodeError -> Text
+    """
+    "tomland decode error:  " + _pretty(e)
+
+
+case def _pretty:
+    type(e: TomlDecodeError) -> str
+    case(BiMapError(k, e)) = f"BiMap error in key '{prettyKey(k)}' : {prettyBiMapError(e)}"
+    case(KeyNotFound(k)) = f"Key {prettyKey(k)} is not found"
+    case(TableNotFound(k)) = f"Table [{prettyKey(k)}] is not found"
+    case(TableArrayNotFound(k)) = f"Table array [[{prettyKey(k)}]] is not found"
+    case(ParseError(TomlParseError(message))) =
+        f"Parse error during conversion from TOML to custom user type:\n  {message}"
+    case(NotExactDecode(toml)) = f"The following fields are present in TOML but not used:\n{pretty(toml)}"
+
+
+class LoadTomlException(Exception):
+    """
+    data LoadTomlException = LoadTomlException FilePath Text
+    -- raised by decodeFile
+    """
+    def __str__(self) -> str = f"Couldnt parse file {self.args[0]}: {self.args[1]}"
+
+
+__all__ = [
+    "TomlDecodeError",
+    "prettyTomlDecodeErrors",
+    "prettyTomlDecodeError",
+    "LoadTomlException",
+    "BiMapError",
+    "KeyNotFound",
+    "TableNotFound",
+    "TableArrayNotFound",
+    "ParseError",
+    "NotExactDecode",
+]

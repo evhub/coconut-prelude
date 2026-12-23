@@ -1,0 +1,157 @@
+"""
+Data.Cache.LRU (the lrucache package): a map that forgets what was used the
+longest ago when it's full. It's immutable, so looking something up gives a new
+one too (Data.Cache.LRU.IO's don't):
+
+    lru = fromList(2, [("a", 1), ("b", 2)])
+    lru2, found = lookup("b", lru)           # found == Just(2)
+    toList(insert("c", 3, lru2)) == [("c", 3), ("b", 2)]
+
+It's a queue of the keys by when each was last used (Data.OrdPSQ), so each
+operation takes logarithmic time.
+"""
+
+import typing as T
+
+from prelude.base.types import Just, Maybe, Nothing, nothing
+from prelude.Control.Lens.Fold import folding
+from prelude.Control.Lens.Type import \Fold
+from prelude.Data.OrdPSQ import OrdPSQ
+import prelude.Data.OrdPSQ as PSQ
+
+
+data LRU[K, V](maxSize: int?, now: int, queue: OrdPSQ[K, int, V]):
+    """
+    data LRU key val
+    -- maxSize is None if there isn't one, and now is how many uses there
+    --  have been
+    """
+    def __fmap__[W](self, func: V -> W) -> LRU[K, W] = LRU(
+        self.maxSize, self.now, PSQ.map((_k, _tick, x) => func(x), self.queue)
+    )
+
+    def __toList__(self) -> T.List[V] = [x for _, x in toList(self)]
+
+    def __eq__(self, other: T.Any) -> bool =
+        other `isinstance` LRU and self.maxSize == other.maxSize and toList(self) == toList(other)
+
+    def __hash__(self) -> int = hash((self.maxSize, tuple(toList(self))))
+
+    def __repr__(self) -> str = f"fromList({self.maxSize!r}, {toList(self)!r})"
+
+
+def newLRU(maxSize: int? = None) -> LRU[T.Any, T.Any] =
+    """
+    newLRU :: Ord key => Maybe Integer -> LRU key val
+    -- maxSize is the most that it holds (None for no limit)
+    """
+    LRU(maxSize, 0, PSQ.empty) if maxSize is None or maxSize > 0 else _non_positive()
+
+
+def _non_positive() -> T.NoReturn:
+    raise ValueError("non-positive size LRU")
+
+
+def fromList[K, V](maxSize: int?, items: (K; V)$[]) -> LRU[K, V] =
+    """
+    fromList :: Ord key => Maybe Integer -> [(key, val)] -> LRU key val
+    -- the first are the most recently used
+    """
+    reduce((lru, item) => insert(item[0], item[1], lru), reversed(list(items)), newLRU(maxSize))
+
+
+def toList[K, V](lru: LRU[K, V]) -> T.List[(K; V)] =
+    """
+    toList :: Ord key => LRU key val -> [(key, val)]
+    -- from the most recently used to the least
+    """
+    [(k, x) for k, _, x in sorted(PSQ.toList(lru.queue), key=.[1], reverse=True)]
+
+
+def _used[K, V](key: T.Any, x: V, lru: LRU[K, V]) -> LRU[K, V] =
+    """lru with x at key, used just now."""
+    LRU(lru.maxSize, lru.now + 1, PSQ.insert(key, lru.now, x, lru.queue))
+
+
+def insert[K, V](key: K, x: V, lru: LRU[K, V]) -> LRU[K, V] =
+    """
+    insert :: Ord key => key -> val -> LRU key val -> LRU key val
+    -- as the most recently used, which drops the least if it's full
+    """
+    insertInforming(key, x, lru)[0]
+
+
+def insertInforming[K, V](key: K, x: V, lru: LRU[K, V]) -> (LRU[K, V]; Maybe[(K; V)]) =
+    """
+    insertInforming :: Ord key => key -> val -> LRU key val -> (LRU key val, Maybe (key, val))
+    -- insert, and what it dropped, if it did
+    """
+    (added, nothing) if added.maxSize is None or size(added) <= added.maxSize else pop(added) where:
+        added = _used(key, x, lru)
+
+
+def lookup[K, V](key: K, lru: LRU[K, V]) -> (LRU[K, V]; Maybe[V]) =
+    """
+    lookup :: Ord key => key -> LRU key val -> (LRU key val, Maybe val)
+    -- what's at key, which is then the most recently used
+    """
+    match PSQ.lookup(key, lru.queue):
+        case Just((_, x)) = (_used(key, x, lru), Just(x))
+        case Nothing() = (lru, nothing)
+
+
+def delete[K, V](key: K, lru: LRU[K, V]) -> (LRU[K, V]; Maybe[V]) =
+    """
+    delete :: Ord key => key -> LRU key val -> (LRU key val, Maybe val)
+    """
+    match PSQ.deleteView(key, lru.queue):
+        case Just((_, x, rest)) = (lru |> ._replace(queue=rest), Just(x))
+        case Nothing() = (lru, nothing)
+
+
+def pop[K, V](lru: LRU[K, V]) -> (LRU[K, V]; Maybe[(K; V)]) =
+    """
+    pop :: Ord key => LRU key val -> (LRU key val, Maybe (key, val))
+    -- takes out the least recently used
+    """
+    match PSQ.minView(lru.queue):
+        case Just((k, _, x, rest)) = (lru |> ._replace(queue=rest), Just((k, x)))
+        case Nothing() = (lru, nothing)
+
+
+def size(lru: LRU[T.Any, T.Any]) -> int =
+    """
+    size :: LRU key val -> Int
+    """
+    PSQ.size(lru.queue)
+
+
+def maxSize(lru: LRU[T.Any, T.Any]) -> int? =
+    """
+    maxSize :: LRU key val -> Maybe Integer
+    """
+    lru.maxSize
+
+
+#: pairs :: Ord key => Fold (LRU key val) (key, val)
+pairs: \Fold = folding(toList)
+
+#: keys :: Ord key => Fold (LRU key val) key
+keys: \Fold = folding(lru => [k for k, _ in toList(lru)])
+
+
+__all__ = [
+    "LRU",
+    "newLRU",
+    "fromList",
+    "toList",
+    "insert",
+    "insertInforming",
+    "lookup",
+    "delete",
+    "pop",
+    "size",
+    "maxSize",
+    "pairs",
+    "keys",
+]

@@ -1,0 +1,657 @@
+"""
+Refined (the refined package): values that satisfy a predicate, which is part
+of their type.
+
+    from prelude.Refined import FromTo, Refined, refine
+
+    type Port = Refined[FromTo, int]
+
+    port = refine(FromTo(1, 65535), 8080)      # Right(Refined(FromTo(1, 65535), 8080))
+    refine(FromTo(1, 65535), 0)                # Left(...)
+
+    def listen(port: Port) -> IO[Unit] = ... unrefine(port) ...
+
+In Haskell a predicate is a type, so refine finds it from the type it's to
+give; here it's a value, given first, and a Refined holds it. For your own, make
+a data type with a __validate__ method, which gives nothing for a value that's
+fine (success), or Just a RefineException (throwRefineOtherException):
+
+    data Palindrome():
+        def __validate__(self, s: str) -> Maybe[RefineException] =
+            success if s == s[::-1] else throwRefineOtherException(self, "not a palindrome")
+"""
+
+import math as _math
+import typing as T
+
+from prelude.base.classes import \fmap, noInstance, pure
+from prelude.base.foldable import length, \toList
+from prelude.base.instances import defines, method
+from prelude.base.num import even, odd
+from prelude.base.show import show
+from prelude.base.types import Either, Just, Left, Maybe, Nothing, Right, either, nothing
+from prelude.Control.Monad.Catch import throwM
+from prelude.Control.Monad.Except import throwError
+from prelude.Control.Monad.Fail import fail
+from prelude.Data.These import That, These, This, mergeTheseWith
+
+
+# What's wrong with a value:
+
+
+class RefineException(Exception):
+    """
+    data RefineException
+    -- raised by refineThrow, and what refine gives in a Left. Its str is a
+    --  tree of what went wrong.
+    """
+    @property
+    def predicate(self) -> T.Any = self.args[0]
+
+    def __eq__(self, other: T.Any) -> bool = type(self) is type(other) and self.args == other.args
+
+    def __hash__(self) -> int = hash((type(self), self.args))
+
+    def __str__(self) -> str = displayRefineException(self)
+
+
+class RefineNotException(RefineException):
+    """
+    RefineNotException :: TypeRep -> RefineException
+    -- the predicate, Not(p)
+    """
+
+
+class RefineAndException(RefineException):
+    """
+    RefineAndException :: TypeRep -> These RefineException RefineException -> RefineException
+    """
+
+
+class RefineOrException(RefineException):
+    """
+    RefineOrException :: TypeRep -> RefineException -> RefineException -> RefineException
+    """
+
+
+class RefineXorException(RefineException):
+    """
+    RefineXorException :: TypeRep -> Maybe (RefineException, RefineException) -> RefineException
+    -- Nothing if both held
+    """
+
+
+class RefineOtherException(RefineException):
+    """
+    RefineOtherException :: TypeRep -> Text -> RefineException
+    """
+
+
+class RefineSomeException(RefineException):
+    """
+    RefineSomeException :: TypeRep -> SomeException -> RefineException
+    """
+
+
+def displayRefineException(e: RefineException) -> str =
+    """
+    displayRefineException :: RefineException -> String
+    """
+    "".join(line + "\n" for line in _shown("  ", "", "", e))
+
+
+case def _shown:
+    """The lines of a tree of exceptions, given what goes before the first (the margin, the branch, and a dash)."""
+    type(margin: str, arm: str, tie: str, e: RefineException) -> T.List[str]
+    case(margin, arm, tie, e `isinstance` RefineNotException) =
+        [f"{margin}{arm}{tie}The predicate ({show(e.predicate)}) does not hold"]
+    case(margin, arm, tie, e `isinstance` RefineOtherException) =
+        [f"{margin}{arm}{tie}The predicate ({show(e.predicate)}) failed with the message: {e.args[1]}"]
+    case(margin, arm, tie, e `isinstance` RefineSomeException) =
+        [f"{margin}{arm}{tie}The predicate ({show(e.predicate)}) failed with the exception: {e.args[1]}"]
+    case(margin, arm, tie, e if not _children(e)) = [
+        f"{margin}{arm}{tie}The predicate ({show(e.predicate)}) does not hold, because both predicates were satisfied"
+    ]
+    case(margin, arm, tie, e):
+        children = _children(e)
+        inner = margin + ("" if not arm else "    " if arm == "└" else "│   ")
+        arms = ["├"] * (len(children) - 1) + ["└"]
+        return [
+            f"{margin}{arm}{tie}{show(e.predicate)}",
+            *(line for child_arm, child in zip(arms, children) for line in _shown(inner, child_arm, "── ", child)),
+        ]
+
+
+case def _children:
+    type(e: RefineException) -> T.List[RefineException]
+    case(e `isinstance` RefineAndException) = mergeTheseWith(_one, _one, (+), e.args[1])
+    case(e `isinstance` RefineOrException) = list(e.args[1:])
+    case(e `isinstance` RefineXorException) = list(e.args[1].x) if e.args[1] `isinstance` Just else []
+    case(_) = []
+
+
+def _one[A](x: A) -> T.List[A] = [x]
+
+
+def throwRefineOtherException(predicate: T.Any, message: str) -> Maybe[RefineException] =
+    """
+    throwRefineOtherException :: TypeRep -> Text -> Maybe RefineException
+    """
+    Just(RefineOtherException(predicate, message))
+
+
+def throwRefineSomeException(predicate: T.Any, e: BaseException) -> Maybe[RefineException] =
+    """
+    throwRefineSomeException :: TypeRep -> SomeException -> Maybe RefineException
+    """
+    Just(RefineSomeException(predicate, e))
+
+
+#: success :: Maybe RefineException
+success: Maybe[RefineException] = nothing
+
+
+def _check(holds: bool, predicate: T.Any, message: str) -> Maybe[RefineException] =
+    success if holds else throwRefineOtherException(predicate, message)
+
+
+# Refined values:
+
+
+data Refined[P, A](predicate: P, value: A):
+    """
+    newtype Refined p x
+    -- make one with refine, which checks the value
+    """
+
+
+def unrefine[A](r: Refined[T.Any, A]) -> A =
+    """
+    unrefine :: Refined p x -> x
+    """
+    r.value
+
+
+def validate(predicate: T.Any, x: T.Any) -> Maybe[RefineException] =
+    """
+    validate :: Predicate p x => Proxy p -> x -> Maybe RefineException
+    """
+    method(predicate, "__validate__")(x) if predicate `defines` "__validate__" else noInstance("Predicate", predicate)
+
+
+def reifyPredicate[P, A](predicate: P, x: A) -> bool =
+    """
+    reifyPredicate :: Predicate p a => a -> Bool
+    """
+    validate(predicate, x) `isinstance` Nothing
+
+
+case def _refined[P, A]:
+    type(e: Maybe[RefineException], predicate: P, x: A) -> Either[RefineException, Refined[P, A]]
+    case(Just(e), _, _) = Left(e)
+    case(Nothing(), predicate, x) = Right(Refined(predicate, x))
+
+
+def refine[P, A](predicate: P, x: A) -> Either[RefineException, Refined[P, A]] =
+    """
+    refine :: Predicate p x => x -> Either RefineException (Refined p x)
+    """
+    _refined(validate(predicate, x), predicate, x)
+
+
+def refine_[A](predicate: T.Any, x: A) -> Either[RefineException, A] =
+    """
+    refine_ :: Predicate p x => x -> Either RefineException x
+    """
+    T.cast(Either[RefineException, A], refine(predicate, x) |> fmap$(unrefine))
+
+
+def refineThrow(predicate: T.Any, x: T.Any) -> T.Any =
+    """
+    refineThrow :: (Predicate p x, MonadThrow m) => x -> m (Refined p x)
+    """
+    either(throwM, pure, refine(predicate, x))
+
+
+def refineFail(predicate: T.Any, x: T.Any) -> T.Any =
+    """
+    refineFail :: (Predicate p x, MonadFail m) => x -> m (Refined p x)
+    """
+    either(str ..> fail, pure, refine(predicate, x))
+
+
+def refineError(predicate: T.Any, x: T.Any) -> T.Any =
+    """
+    refineError :: (Predicate p x, MonadError RefineException m) => x -> m (Refined p x)
+    """
+    either(throwError, pure, refine(predicate, x))
+
+
+def refineEither[P, A](predicate: P, x: A) -> Either[Refined[Not[P], A], Refined[P, A]] =
+    """
+    refineEither :: Predicate p x => x -> Either (Refined (Not p) x) (Refined p x)
+    """
+    Right(Refined(predicate, x)) if reifyPredicate(predicate, x) else Left(Refined(Not(predicate), x))
+
+
+# Logical predicates:
+
+
+data IdPred():
+    """
+    data IdPred = IdPred
+    -- holds for everything
+    """
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] = success
+
+
+data Not[P](predicate: P):
+    """
+    data Not p = Not
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        Just(RefineNotException(self)) if reifyPredicate(self.predicate, x) else success
+
+
+data And[L, R](left: L, right: R):
+    """
+    data And l r = And
+    -- && in Haskell's types
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        match (validate(self.left, x), validate(self.right, x)):
+            case (Just(l), Just(r)) = Just(RefineAndException(self, These(l, r)))
+            case (Just(e), _) = Just(RefineAndException(self, This(e)))
+            case (_, Just(e)) = Just(RefineAndException(self, That(e)))
+            case _ = success
+
+
+data Or[L, R](left: L, right: R):
+    """
+    data Or l r = Or
+    -- || in Haskell's types
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        match (validate(self.left, x), validate(self.right, x)):
+            case (Just(l), Just(r)) = Just(RefineOrException(self, l, r))
+            case _ = success
+
+
+data Xor[L, R](left: L, right: R):
+    """
+    data Xor l r = Xor
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        match (validate(self.left, x), validate(self.right, x)):
+            case (Just(l), Just(r)) = Just(RefineXorException(self, Just((l, r))))
+            case (Nothing(), Nothing()) = Just(RefineXorException(self, nothing))
+            case _ = success
+
+
+# Numbers:
+
+
+data LessThan(n: int | float):
+    """
+    data LessThan n = LessThan
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(x < self.n, self, f"Value is not less than {self.n}")
+
+
+data GreaterThan(n: int | float):
+    """
+    data GreaterThan n = GreaterThan
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(x > self.n, self, f"Value is not greater than {self.n}")
+
+
+data From(n: int | float):
+    """
+    data From n = From
+    -- at least n
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(x >= self.n, self, f"Value is less than {self.n}")
+
+
+data To(n: int | float):
+    """
+    data To n = To
+    -- at most n
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(x <= self.n, self, f"Value is greater than {self.n}")
+
+
+data FromTo(low: int | float, high: int | float):
+    """
+    data FromTo mn mx = FromTo
+    -- including both
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(self.low <= x <= self.high, self, f"Value is out of range (minimum: {self.low}, maximum: {self.high})")
+
+
+def NegativeFromTo(n: int, m: int) -> FromTo =
+    """
+    data NegativeFromTo n m = NegativeFromTo
+    -- from -n to m, since the numbers in Haskell's types can't be negative
+    """
+    FromTo(-n, m)
+
+
+data EqualTo(n: T.Any):
+    """
+    data EqualTo n = EqualTo
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(x == self.n, self, f"Value does not equal {self.n}")
+
+
+data NotEqualTo(n: T.Any):
+    """
+    data NotEqualTo n = NotEqualTo
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(x != self.n, self, f"Value does equal {self.n}")
+
+
+data DivisibleBy(n: int):
+    """
+    data DivisibleBy n = DivisibleBy
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(x % self.n == 0, self, f"Value is not divisible by {self.n}")
+
+
+data Odd():
+    """
+    data Odd = Odd
+    """
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] = _check(odd(x), self, "Value is not odd.")
+
+
+data Even():
+    """
+    data Even = Even
+    """
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] = _check(even(x), self, "Value is not even.")
+
+
+data NaN():
+    """
+    data NaN = NaN
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(_math.isnan(x), self, "Value is not IEEE \"not-a-number\" (NaN).")
+
+
+data Infinite():
+    """
+    data Infinite = Infinite
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(_math.isinf(x), self, "Value is not IEEE infinity or negative infinity.")
+
+
+#: type Positive = GreaterThan 0
+Positive: GreaterThan = GreaterThan(0)
+
+#: type NonPositive = To 0
+NonPositive: To = To(0)
+
+#: type Negative = LessThan 0
+Negative: LessThan = LessThan(0)
+
+#: type NonNegative = From 0
+NonNegative: From = From(0)
+
+#: type ZeroToOne = FromTo 0 1
+ZeroToOne: FromTo = FromTo(0, 1)
+
+#: type NonZero = NotEqualTo 0
+NonZero: NotEqualTo = NotEqualTo(0)
+
+
+# Containers:
+
+
+def _sized(predicate: T.Any, x: T.Any, holds: (int, int) -> bool, description: str) -> Maybe[RefineException]:
+    size = length(x)
+    kind = "Text" if x `isinstance` str else "ByteString" if x `isinstance` bytes else "Foldable"
+    return _check(
+        holds(size, predicate.n), predicate, f"Size of {kind} is not {description} {predicate.n}. Size is: {size}"
+    )
+
+
+data SizeLessThan(n: int):
+    """
+    data SizeLessThan n = SizeLessThan
+    """
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] = _sized(self, x, (<), "less than")
+
+
+data SizeGreaterThan(n: int):
+    """
+    data SizeGreaterThan n = SizeGreaterThan
+    """
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] = _sized(self, x, (>), "greater than")
+
+
+data SizeEqualTo(n: int):
+    """
+    data SizeEqualTo n = SizeEqualTo
+    """
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] = _sized(self, x, (==), "equal to")
+
+
+#: type Empty = SizeEqualTo 0
+Empty: SizeEqualTo = SizeEqualTo(0)
+
+#: type NonEmpty = SizeGreaterThan 0
+NonEmpty: SizeGreaterThan = SizeGreaterThan(0)
+
+
+def _ordered(leq: T.Any -> bool, x: T.Any) -> bool =
+    """Whether leq is true of each pair of neighbors in x."""
+    (
+        windowsof(2, toList(x))
+        |> map$(leq)
+        |> all
+    )
+
+
+data Ascending():
+    """
+    data Ascending = Ascending
+    -- each at least the one before it
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(_ordered(p => p[0] <= p[1], x), self, "Foldable is not in ascending order.")
+
+
+data Descending():
+    """
+    data Descending = Descending
+    """
+
+    def __validate__(self, x: T.Any) -> Maybe[RefineException] =
+        _check(_ordered(p => p[0] >= p[1], x), self, "Foldable is not in descending order.")
+
+
+# Weakening:
+
+
+case def _implies:
+    """Whether everything that the first predicate holds for, the second does too."""
+    type(p: T.Any, q: T.Any) -> bool
+    case(p, q if p == q) = True
+    case(LessThan(n), LessThan(m)) = n <= m
+    case(LessThan(n), To(m)) = n <= m
+    case(To(n), To(m)) = n <= m
+    case(GreaterThan(n), GreaterThan(m)) = m <= n
+    case(GreaterThan(n), From(m)) = m <= n
+    case(From(n), From(m)) = m <= n
+    case(FromTo(n, m), FromTo(p, q)) = p <= n and m <= q
+    case(FromTo(n, _), From(p)) = p <= n
+    case(FromTo(_, m), To(q)) = m <= q
+    case(SizeLessThan(n), SizeLessThan(m)) = n <= m
+    case(SizeGreaterThan(n), SizeGreaterThan(m)) = m <= n
+    case(_, _) = False
+
+
+def weaken[P, A](predicate: P, r: Refined[T.Any, A]) -> Refined[P, A]:
+    """
+    weaken :: Weaken from to => Refined from x -> Refined to x
+    -- without checking the value, if what's known of it is enough: from
+    --  LessThan(5) to LessThan(10). It's a TypeError if it isn't.
+    """
+    if not _implies(r.predicate, predicate):
+        raise TypeError(f"weaken: {show(r.predicate)} doesn't imply {show(predicate)}")
+    return Refined(predicate, r.value)
+
+
+def andLeft[P, A](r: Refined[And[P, T.Any], A]) -> Refined[P, A] =
+    """
+    andLeft :: Refined (And l r) x -> Refined l x
+    """
+    Refined(r.predicate.left, r.value)
+
+
+def andRight[P, A](r: Refined[And[T.Any, P], A]) -> Refined[P, A] =
+    """
+    andRight :: Refined (And l r) x -> Refined r x
+    """
+    Refined(r.predicate.right, r.value)
+
+
+def leftOr[P, Q, A](right: Q, r: Refined[P, A]) -> Refined[Or[P, Q], A] =
+    """
+    leftOr :: Refined l x -> Refined (Or l r) x
+    """
+    Refined(Or(r.predicate, right), r.value)
+
+
+def rightOr[P, Q, A](left: P, r: Refined[Q, A]) -> Refined[Or[P, Q], A] =
+    """
+    rightOr :: Refined r x -> Refined (Or l r) x
+    """
+    Refined(Or(left, r.predicate), r.value)
+
+
+def weakenAndLeft[P, Q, A](predicate: P, r: Refined[And[T.Any, Q], A]) -> Refined[And[P, Q], A] =
+    """
+    weakenAndLeft :: Weaken from to => Refined (And from x) a -> Refined (And to x) a
+    """
+    Refined(And(weaken(predicate, andLeft(r)).predicate, r.predicate.right), r.value)
+
+
+def weakenAndRight[P, Q, A](predicate: Q, r: Refined[And[P, T.Any], A]) -> Refined[And[P, Q], A] =
+    """
+    weakenAndRight :: Weaken from to => Refined (And x from) a -> Refined (And x to) a
+    """
+    Refined(And(r.predicate.left, weaken(predicate, andRight(r)).predicate), r.value)
+
+
+def weakenOrLeft[P, Q, A](predicate: P, r: Refined[Or[T.Any, Q], A]) -> Refined[Or[P, Q], A] =
+    """
+    weakenOrLeft :: Weaken from to => Refined (Or from x) a -> Refined (Or to x) a
+    """
+    Refined(Or(weaken(predicate, Refined(r.predicate.left, r.value)).predicate, r.predicate.right), r.value)
+
+
+def weakenOrRight[P, Q, A](predicate: Q, r: Refined[Or[P, T.Any], A]) -> Refined[Or[P, Q], A] =
+    """
+    weakenOrRight :: Weaken from to => Refined (Or x from) a -> Refined (Or x to) a
+    """
+    Refined(Or(r.predicate.left, weaken(predicate, Refined(r.predicate.right, r.value)).predicate), r.value)
+
+
+def strengthen[P, Q, A](predicate: Q, r: Refined[P, A]) -> Either[RefineException, Refined[And[P, Q], A]] =
+    """
+    strengthen :: (Predicate p x, Predicate p' x) => Refined p x -> Either RefineException (Refined (p && p') x)
+    """
+    _refined(validate(predicate, r.value), And(r.predicate, predicate), r.value)
+
+
+__all__ = [
+    "Refined",
+    "RefineException",
+    "RefineNotException",
+    "RefineAndException",
+    "RefineOrException",
+    "RefineXorException",
+    "RefineOtherException",
+    "RefineSomeException",
+    "displayRefineException",
+    "throwRefineOtherException",
+    "throwRefineSomeException",
+    "success",
+    "unrefine",
+    "validate",
+    "reifyPredicate",
+    "refine",
+    "refine_",
+    "refineThrow",
+    "refineFail",
+    "refineError",
+    "refineEither",
+    "IdPred",
+    "Not",
+    "And",
+    "Or",
+    "Xor",
+    "LessThan",
+    "GreaterThan",
+    "From",
+    "To",
+    "FromTo",
+    "NegativeFromTo",
+    "EqualTo",
+    "NotEqualTo",
+    "DivisibleBy",
+    "Odd",
+    "Even",
+    "NaN",
+    "Infinite",
+    "Positive",
+    "NonPositive",
+    "Negative",
+    "NonNegative",
+    "ZeroToOne",
+    "NonZero",
+    "SizeLessThan",
+    "SizeGreaterThan",
+    "SizeEqualTo",
+    "Empty",
+    "NonEmpty",
+    "Ascending",
+    "Descending",
+    "weaken",
+    "andLeft",
+    "andRight",
+    "leftOr",
+    "rightOr",
+    "weakenAndLeft",
+    "weakenAndRight",
+    "weakenOrLeft",
+    "weakenOrRight",
+    "strengthen",
+]
